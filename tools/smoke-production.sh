@@ -169,6 +169,7 @@ check_header_lacks https://salvageunion.io/build/assets/index-DEADBEEF.js cache-
 # refuse, so nothing is resized on request.
 check https://assets.salvageunion.io/chassis/mule-440q80.webp 200 "artwork derivative"
 check https://assets.salvageunion.io/chassis/mule-1760q80.webp 200 "artwork 2x hero derivative"
+check_header_lacks https://assets.salvageunion.io/chassis/mule-440q80.webp cf-resized "artwork derivative is baked, not resized on request" ":"
 check https://assets.salvageunion.io/cdn-cgi/image/width=100/chassis/mule.webp 403 "artwork transforms only the allowed widths"
 
 # BODY, not status: Cloudflare's zone-level managed robots.txt also answers 200
