@@ -165,8 +165,8 @@ check_header_lacks https://salvageunion.io/assets/index-DEADBEEF.js cache-contro
 check_header_lacks https://salvageunion.io/build/assets/index-DEADBEEF.js cache-control "app rotated chunk 404 is not immutable" immutable
 # A derivative, not the master: entity cards ask for `-440q80`/`-880q80` first
 # (a 2x hero `-1760q80`),
-# and a zone rewrite renders it (ADR-033). A direct /cdn-cgi/ request is the
-# WAF's to refuse, or any width would bill.
+# baked into the bucket (ADR-033). A direct /cdn-cgi/ request is the WAF's to
+# refuse, so nothing is resized on request.
 check https://assets.salvageunion.io/chassis/mule-440q80.webp 200 "artwork derivative"
 check https://assets.salvageunion.io/chassis/mule-1760q80.webp 200 "artwork 2x hero derivative"
 check https://assets.salvageunion.io/cdn-cgi/image/width=100/chassis/mule.webp 403 "artwork transforms only the allowed widths"

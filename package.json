@@ -1,7 +1,7 @@
 {
   "name": "susrd",
   "private": true,
-  "version": "4.46.3",
+  "version": "4.46.4",
   "type": "module",
   "packageManager": "bun@1.4.2",
   "license": "https://leyline.press/pages/salvage-union-open-game-licence-1-0b",
@@ -93,6 +93,7 @@
     "rules:fidelity": "bun tools/check-rules-fidelity.ts",
     "assets:export": "bun tools/export-lp-assets.ts",
     "assets:upload": "bun tools/upload-lp-assets.ts",
+    "assets:bake": "bun tools/bake-lp-derivatives.ts",
     "assets:crop": "bun tools/art-crop.ts",
     "gallery": "bun tools/gallery.ts",
     "gallery:deck": "bun apps/web/scripts/galleryDeck.ts",
