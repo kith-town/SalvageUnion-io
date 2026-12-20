@@ -2,20 +2,14 @@
  * The artwork derivative contract: which widths and which quality the artwork
  * CDN renders from a master, and the URL that names one.
  *
- * The CDN is the `su-lp-assets` R2 bucket on `assets.salvageunion.io`. Zone
- * URL-rewrite rules map `*-440q80.webp`, `*-880q80.webp` and `*-1760q80.webp` (and the older bare
- * `-440`/`-880` names) onto Image Transformations; nothing else renders, and a
- * WAF rule blocks a direct `/cdn-cgi/` request (ADR-033). The app builds
- * `srcset` candidates with {@link assetDerivativeUrl}. A width the app knew and
- * the rules did not would be a silent 404, which browsers resolve by quietly
- * falling back to the master.
- *
- * ## Why an allowlist
- *
- * Image Transformations bill by unique transformation, and the width arrives
- * in a public URL on an unauthenticated origin. An open range would let a
- * crawler walking `-1`, `-2`, `-3` exhaust the month's quota in one pass. So
- * the widths and the quality are each a closed set.
+ * The CDN is the `su-lp-assets` R2 bucket on `assets.salvageunion.io`. Each
+ * derivative is an object in the bucket, baked from its master by
+ * `tools/bake-lp-derivatives.ts` (and on ingest by `upload-lp-assets.ts`);
+ * nothing is resized on request, and a WAF rule blocks a direct `/cdn-cgi/`
+ * request (ADR-033). The app builds `srcset` candidates with
+ * {@link assetDerivativeUrl}. A width the app knew and the bucket did not
+ * would be a silent 404, which browsers resolve by quietly falling back to the
+ * master: add a width here, then run the bake.
  *
  * ## Why these numbers
  *

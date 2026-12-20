@@ -26,11 +26,18 @@
  * Re-runnable and idempotent (R2 `PUT` overwrites), which is also the workflow
  * for adding new artwork later, and for restoring from an export.
  *
+ * Each WebP master also gets its `-440q80` / `-880q80` / `-1760q80` derivatives
+ * baked from it and uploaded beside it (`bake-lp-derivatives.ts`), so nothing
+ * is ever resized on request. A derivative file whose master is in the
+ * directory too (a restore) is skipped: it is baked afresh from the master, so
+ * new art never goes up beside its old derivatives.
+ *
  * @public CLI entry — invoked by an operator, not imported.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { credentialsFromEnv, r2Client } from 'gates/lib/r2'
+import { bake, derivativesOf, isMaster } from './bake-lp-derivatives'
 
 const DEFAULT_BUCKET = 'su-lp-assets'
 
@@ -101,16 +108,36 @@ async function main(): Promise<void> {
   let ok = 0
   const failed: string[] = []
 
+  const keyOf = (file: string) => relative(root, file).split('\\').join('/')
+  const baked = new Set(
+    files
+      .map(keyOf)
+      .filter(isMaster)
+      .flatMap((m) => derivativesOf(m).map((d) => d.key))
+  )
+
+  let skipped = 0
   for (const file of files) {
-    const key = relative(root, file).split('\\').join('/')
+    const key = keyOf(file)
+    if (baked.has(key)) {
+      skipped += 1
+      continue
+    }
     const contentType = CONTENT_TYPES[file.split('.').pop()?.toLowerCase() as string] as string
     try {
       if (!client) {
         console.log(`  · ${key} (${contentType}) — dry run, not uploaded`)
       } else {
         // The content type is object metadata, and the custom domain serves it.
-        await client.write(key, readFileSync(file), { type: contentType })
+        const bytes = readFileSync(file)
+        await client.write(key, bytes, { type: contentType })
         console.log(`  ✓ ${key}`)
+        if (isMaster(key)) {
+          for (const d of derivativesOf(key)) {
+            await client.write(d.key, await bake(bytes, d.width), { type: 'image/webp' })
+            console.log(`  ✓ ${d.key}`)
+          }
+        }
       }
       ok += 1
     } catch (err) {
@@ -120,7 +147,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `\n${dryRun ? 'would upload' : 'uploaded'} ${ok}/${files.length} object(s) to bucket "${bucket}"`
+    `\n${dryRun ? 'would upload' : 'uploaded'} ${ok}/${files.length - skipped} object(s) to bucket "${bucket}"`
   )
   if (failed.length > 0) {
     console.error(`failed:\n${failed.map((k) => `  ${k}`).join('\n')}`)
