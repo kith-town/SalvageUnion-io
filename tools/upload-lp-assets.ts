@@ -26,11 +26,17 @@
  * Re-runnable and idempotent (R2 `PUT` overwrites), which is also the workflow
  * for adding new artwork later, and for restoring from an export.
  *
+ * Each WebP master also gets its `-440q80` / `-880q80` / `-1760q80` derivatives
+ * baked and uploaded beside it (`bake-lp-derivatives.ts`), so nothing is ever
+ * resized on request. A derivative already in the directory (a restore) is
+ * uploaded as it is, not baked again.
+ *
  * @public CLI entry — invoked by an operator, not imported.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { credentialsFromEnv, r2Client } from 'gates/lib/r2'
+import { bake, derivativesOf, isMaster } from './bake-lp-derivatives'
 
 const DEFAULT_BUCKET = 'su-lp-assets'
 
@@ -109,8 +115,16 @@ async function main(): Promise<void> {
         console.log(`  · ${key} (${contentType}) — dry run, not uploaded`)
       } else {
         // The content type is object metadata, and the custom domain serves it.
-        await client.write(key, readFileSync(file), { type: contentType })
+        const bytes = readFileSync(file)
+        await client.write(key, bytes, { type: contentType })
         console.log(`  ✓ ${key}`)
+        if (isMaster(key)) {
+          for (const d of derivativesOf(key)) {
+            if (files.includes(join(root, d.key))) continue
+            await client.write(d.key, await bake(bytes, d.width), { type: 'image/webp' })
+            console.log(`  ✓ ${d.key}`)
+          }
+        }
       }
       ok += 1
     } catch (err) {

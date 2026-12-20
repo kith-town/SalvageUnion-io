@@ -8,12 +8,15 @@ The one app's single `su-srd` Worker: [ADR-050](../architecture/one-app.md).
 **1. Hosting is Cloudflare.** The app is Workers Static Assets, the Discord
 bot a Worker answering HTTP interactions. Artwork is R2 `su-lp-assets` on the
 custom domain `assets.salvageunion.io` (the `su-assets` Worker it replaced was
-retired in 4.5). Zone rules on that host, descriptions starting "artwork":
-URL rewrites of `*-{440,880,1760}[q80].webp` to `/cdn-cgi/image/width=W,quality=80,format=webp/…`;
-response headers (CORS `*`, CSP `default-src 'none'; sandbox`, the site's
+retired in 4.5). Its `*-{440,880,1760}q80.webp` derivatives are objects in the
+bucket, baked by `tools/bake-lp-derivatives.ts` (and by `upload-lp-assets.ts`
+on ingest), never resized on request (amended 2026-12-20: the URL rewrites
+onto `/cdn-cgi/image/…` they replace ran the account past Image
+Transformations' free 5,000 a month). Zone rules on that host, descriptions
+starting "artwork": response headers (CORS `*`, CSP `default-src 'none'; sandbox`, the site's
 security headers, `cache-control` immutable on 200 and `no-store` otherwise);
 a cache rule; and a WAF block on `raw.http.request.uri.path` starting
-`/cdn-cgi/`, so only the two widths ever bill.
+`/cdn-cgi/`, so no request can start a transformation.
 
 **4. GitHub Actions deploys both Workers, after green CI** (amended
 2026-12-11; from 2026-12-05 it was Cloudflare Workers Builds, before that
