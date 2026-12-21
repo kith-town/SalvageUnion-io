@@ -11,8 +11,8 @@ function fakeFonts(result: Promise<FontFace[]> = Promise.resolve([])) {
       load: (font: string) => {
         asked.push(font)
         return result
-      },
-    },
+      }
+    }
   }
 }
 

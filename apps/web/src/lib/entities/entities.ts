@@ -71,7 +71,7 @@ function ensureHydrated(type: EntityType): void {
 /** Reactive list of all records of `type`. Auto-triggers lazy hydration. */
 function useEntityList<T extends EntityType>(type: T): EntityForType<T>[] {
   ensureHydrated(type)
-  return useUnits((s) => selectEntityList(s, type))
+  return useUnits(s => selectEntityList(s, type))
 }
 
 // ---------------------------------------------------------------------------
@@ -126,11 +126,11 @@ export function useOwnUnits<T extends UnitType>(type: T): EntityForType<T>[] {
  */
 export function useKeptCrawlers(runs: readonly string[]): Crawler[] {
   const own = useOwnUnits('crawler')
-  const all = useUnits((s) => s.crawlers)
+  const all = useUnits(s => s.crawlers)
   if (runs.length === 0) return own
-  const ids = new Set(own.map((c) => c.id))
+  const ids = new Set(own.map(c => c.id))
   const kept = all.filter(
-    (c) => typeof c.gameId === 'string' && runs.includes(c.gameId) && !ids.has(c.id)
+    c => typeof c.gameId === 'string' && runs.includes(c.gameId) && !ids.has(c.id)
   )
   return kept.length === 0 ? own : [...own, ...kept]
 }

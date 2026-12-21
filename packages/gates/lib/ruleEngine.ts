@@ -71,7 +71,7 @@ export function listFiles(
   dirs: readonly string[],
   extensions: readonly string[]
 ): string[] {
-  const exts = extensions.map((e) => e.replace(/^\./, ''))
+  const exts = extensions.map(e => e.replace(/^\./, ''))
   const pattern = exts.length === 1 ? `**/*.${exts[0]}` : `**/*.{${exts.join(',')}}`
   const glob = new Bun.Glob(pattern)
   const out = new Set<string>()
@@ -80,7 +80,7 @@ export function listFiles(
     if (!existsSync(base)) continue
     for (const rel of glob.scanSync({ cwd: base, dot: false, followSymlinks: false })) {
       const segments = rel.split(/[\\/]/)
-      if (segments.some((s) => SKIP_SEGMENTS.has(s) || s.startsWith('.'))) continue
+      if (segments.some(s => SKIP_SEGMENTS.has(s) || s.startsWith('.'))) continue
       out.add(`${dir.replace(/\/$/, '')}/${segments.join('/')}`)
     }
   }
@@ -93,7 +93,7 @@ export function isExempt(
   relPath: string,
   ruleId: string
 ): boolean {
-  return exemptions.some((e) => relPath.includes(e.file) && e.rules.includes(ruleId))
+  return exemptions.some(e => relPath.includes(e.file) && e.rules.includes(ruleId))
 }
 
 type RuleVerdict = {
@@ -114,7 +114,7 @@ export function evaluate(set: RuleSet, results: Record<string, Finding[]>): SetV
     const findings = results[rule.id] ?? []
     return { rule, found: findings.length, findings }
   })
-  return { set, rules, ok: rules.every((r) => r.found === 0) }
+  return { set, rules, ok: rules.every(r => r.found === 0) }
 }
 
 /** Human-readable failure report for one set. Empty when the set passed. */

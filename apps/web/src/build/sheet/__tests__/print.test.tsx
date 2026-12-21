@@ -19,7 +19,7 @@ import { crawlerFixture, mechFixture, pilotFixture } from '../../../components/_
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { Sheet } from '../Sheet'
 
@@ -38,7 +38,7 @@ const fakePilot = pilotFixture({
   equipment: ['wrench'],
   motto: 'Fix it or lose it.',
   keepsake: 'A cracked circuit board.',
-  appearance: 'Short, quick-eyed.',
+  appearance: 'Short, quick-eyed.'
 })
 
 const fakeMech = mechFixture({
@@ -56,16 +56,16 @@ const fakeMech = mechFixture({
       name: 'ration-pack',
       cat: 'SEALED' as const,
       units: 1,
-      code: 'RAT',
-    },
-  ],
+      code: 'RAT'
+    }
+  ]
 })
 
 const fakeCrawler = crawlerFixture({
   id: 'print-crawler-1',
   name: 'Print Fortress',
   crawlerBays: [{ bayRef: 'command-bay', npcCurrentHP: 4 }],
-  systems: ['crawler-turret'],
+  systems: ['crawler-turret']
 })
 
 // ---------------------------------------------------------------------------
@@ -142,13 +142,13 @@ describe('Print markup — PilotSheet', () => {
       />
     )
     const button = [...container.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Change Class'
+      b => b.textContent === 'Change Class'
     )
     expect(button).toBeTruthy()
     expect(button?.getAttribute('data-print')).toBeNull()
     // The button is wrapped in the kit's st-button; its name is the wrapper's sibling.
     const host = button?.closest('st-button') ?? button
-    const name = [...(host?.parentElement?.children ?? [])].find((el) => el !== host)
+    const name = [...(host?.parentElement?.children ?? [])].find(el => el !== host)
     expect(name?.textContent).toBe('Engineer')
     expect(name?.closest('button')).toBeNull()
   })
@@ -204,7 +204,7 @@ describe('Print markup — MechSheet', () => {
       name: 'Print Lamp',
       chassisRef: 'mule',
       systems: ['floodlights'],
-      modules: ['zoom-optics'],
+      modules: ['zoom-optics']
     })
     const { container } = render(
       <Sheet
@@ -216,7 +216,7 @@ describe('Print markup — MechSheet', () => {
     )
     const loadout = () => [...container.querySelectorAll('table.su-open--loadout')]
     const rules = () =>
-      loadout().flatMap((table) => [...table.querySelectorAll('.su-open__detail-body')])
+      loadout().flatMap(table => [...table.querySelectorAll('.su-open__detail-body')])
     expect(loadout().length).toBe(2)
     // On screen a row's rules wait behind its chevron.
     expect(container.querySelectorAll('.su-open--loadout .su-open__toggle')).toHaveLength(2)
@@ -226,8 +226,8 @@ describe('Print markup — MechSheet', () => {
     })
     // Floodlights and Zoom Optics: one rules line each, and no chevron to press.
     expect(rules()).toHaveLength(2)
-    expect(rules().every((body) => (body.textContent ?? '').length > 0)).toBe(true)
-    expect(loadout().some((table) => table.querySelector('.su-open__toggle'))).toBe(false)
+    expect(rules().every(body => (body.textContent ?? '').length > 0)).toBe(true)
+    expect(loadout().some(table => table.querySelector('.su-open__toggle'))).toBe(false)
     act(() => {
       window.dispatchEvent(new Event('afterprint'))
     })
@@ -276,7 +276,7 @@ describe('Print markup — stat pip rows', () => {
       ...fakePilot,
       id: 'pip-pilot-1',
       currentHP: 6, // PILOT_MAX_HP = 10 -> 6 filled, 4 empty
-      currentAP: 3, // PILOT_MAX_AP = 5 -> 3 filled, 2 empty
+      currentAP: 3 // PILOT_MAX_AP = 5 -> 3 filled, 2 empty
     }
     const { container } = render(
       <Sheet

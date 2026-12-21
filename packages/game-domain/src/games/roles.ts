@@ -17,7 +17,7 @@ export type RoleFlags = { mediator: boolean }
 
 /** Whether anybody in this roster mediates. */
 export function hasMediator(members: readonly RoleFlags[]): boolean {
-  return members.some((m) => m.mediator)
+  return members.some(m => m.mediator)
 }
 
 /** Whether this member runs the table: the Game's Mediator. */

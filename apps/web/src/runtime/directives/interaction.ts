@@ -69,8 +69,8 @@ const interaction: ClientDirective = (load, options, el) => {
       hydrate().catch(settle)
       return
     }
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
       observer.disconnect()
       hydrate().catch(settle)
     })

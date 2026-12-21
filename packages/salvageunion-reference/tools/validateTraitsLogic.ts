@@ -119,7 +119,7 @@ export function findTraitCasingIssues(file: string, entities: Entity[]): TraitIs
           file,
           entity: entityName(entity),
           kind: 'casing',
-          detail: `trait type "${type}" must open on a capital ("${capital}")`,
+          detail: `trait type "${type}" must open on a capital ("${capital}")`
         })
       }
     }
@@ -144,7 +144,7 @@ export function findUnresolvableRemoveTraitIssues(file: string, entities: Entity
           file,
           entity: entityName(entity),
           kind: 'unresolvable-removeTrait',
-          detail: `removeTrait "${effect.value}" targets no base trait or added trait — it would be a silent no-op (is the base trait stored in traits[]?)`,
+          detail: `removeTrait "${effect.value}" targets no base trait or added trait — it would be a silent no-op (is the base trait stored in traits[]?)`
         })
       }
     }
@@ -198,7 +198,7 @@ export function findUnknownTraitTypes(
           file: filename,
           entity: name,
           kind: 'unknown-trait-type',
-          detail: `trait type "${type}" is not defined in traits.json or keywords.json`,
+          detail: `trait type "${type}" is not defined in traits.json or keywords.json`
         })
       }
     }
@@ -228,9 +228,9 @@ export function findDeadInlineTraitLinks(
 ): TraitIssue[] {
   const traits = new Set(
     (filesByName['traits.json'] ?? [])
-      .map((t) => t.name)
+      .map(t => t.name)
       .filter((n): n is string => typeof n === 'string')
-      .map((n) => n.toLowerCase())
+      .map(n => n.toLowerCase())
   )
   const issues: TraitIssue[] = []
   for (const [filename, entities] of Object.entries(filesByName)) {
@@ -242,7 +242,7 @@ export function findDeadInlineTraitLinks(
             entity: entityName(entity),
             kind: 'inline-markup',
             detail:
-              '"the [(CHASSIS)]" renders "The The <chassis>" — the token already supplies "The"',
+              '"the [(CHASSIS)]" renders "The The <chassis>" — the token already supplies "The"'
           })
         }
         if (!text.includes('[[')) continue
@@ -254,7 +254,7 @@ export function findDeadInlineTraitLinks(
             file: filename,
             entity: entityName(entity),
             kind: 'inline-markup',
-            detail: `unreadable "[[" markup renders as raw brackets: "${text.slice(0, 80)}"`,
+            detail: `unreadable "[[" markup renders as raw brackets: "${text.slice(0, 80)}"`
           })
         }
         for (const ref of refs) {
@@ -263,7 +263,7 @@ export function findDeadInlineTraitLinks(
             file: filename,
             entity: entityName(entity),
             kind: 'dead-inline-trait',
-            detail: `inline link ${ref.fullMatch} names no trait in traits.json — unlink it, or name a real trait`,
+            detail: `inline link ${ref.fullMatch} names no trait in traits.json — unlink it, or name a real trait`
           })
         }
       }

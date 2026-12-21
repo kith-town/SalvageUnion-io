@@ -15,7 +15,7 @@ import type { EndpointModule } from '../types'
 export const searchIndexJsonEndpoint: EndpointModule = {
   pattern: 'search-index.json',
   contentType: 'application/json',
-  body: () => JSON.stringify(buildSearchIndexEntries()),
+  body: () => JSON.stringify(buildSearchIndexEntries())
 }
 
 /**
@@ -26,5 +26,5 @@ export const searchIndexJsonEndpoint: EndpointModule = {
 export const searchNamesJsonEndpoint: EndpointModule = {
   pattern: 'search-names.json',
   contentType: 'application/json',
-  body: () => JSON.stringify(searchNames(buildSearchIndexEntries())),
+  body: () => JSON.stringify(searchNames(buildSearchIndexEntries()))
 }

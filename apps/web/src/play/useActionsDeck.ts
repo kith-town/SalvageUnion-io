@@ -55,7 +55,7 @@ import {
   performCoreRoll,
   pilotMaxInventorySlots,
   resolveChassisRef,
-  resolveGauge,
+  resolveGauge
 } from 'salvageunion-reference/rules'
 import { rollForTable, toast } from '../components/index'
 import type { PlayAction, PlayActionCurrency } from '../lib/rules/actionList'
@@ -64,7 +64,7 @@ import {
   buildCompanionActions,
   buildMechActions,
   buildPilotActions,
-  isAreaSalvage,
+  isAreaSalvage
 } from '../lib/rules/actionList'
 import {
   activationHeatGate,
@@ -73,7 +73,7 @@ import {
   economyUnderScene,
   hasCurrencyChoice,
   hasVariableHot,
-  isDestructiveOutcome,
+  isDestructiveOutcome
 } from '../lib/rules/actionPatches'
 import { areaSalvageToMech, areaSalvageToPilot } from '../lib/rules/downtimeEconomy'
 import { runWrite } from '../lib/runWrite'
@@ -105,7 +105,7 @@ export function useActionsDeck({
   store,
   rollFor = rollForTable,
   heatScale = 1,
-  salvageArea,
+  salvageArea
 }: ActionsDeckProps): ActionsDeck {
   const liveStore = useUnits()
   const s: PlayStore = store ?? liveStore
@@ -120,11 +120,11 @@ export function useActionsDeck({
   // its mech.
   const companionDeck = [
     ...(pilot ? buildCompanionActions({ kind: 'pilot', id: pilot.id }, pilot.partners) : []),
-    ...(!onFoot && mech ? buildCompanionActions({ kind: 'mech', id: mech.id }, mech.partners) : []),
+    ...(!onFoot && mech ? buildCompanionActions({ kind: 'mech', id: mech.id }, mech.partners) : [])
   ]
   const deck = [
     ...(onFoot || !mech ? pilotDeck : [...buildMechActions(mech), ...pilotDeck]),
-    ...companionDeck,
+    ...companionDeck
   ]
 
   const units = { store: s, pilot, mech, crawler }
@@ -151,7 +151,7 @@ export function useActionsDeck({
   // One spend at a time: a second press while it lands pays nothing more.
   const paying = useRef(false)
 
-  const selected = resolving === null ? null : (deck.find((a) => a.key === resolving.ref) ?? null)
+  const selected = resolving === null ? null : (deck.find(a => a.key === resolving.ref) ?? null)
   const roll: CoreRollResult | null = resolving?.roll ?? null
   const activated = resolving?.activated ?? false
   const applied = resolving?.applied ?? false
@@ -162,7 +162,7 @@ export function useActionsDeck({
       : areaSalvageResult({
           areaTl: salvageRoll.areaTl,
           d20: salvageRoll.roll,
-          expert: isExpertSalvager(pilot),
+          expert: isExpertSalvager(pilot)
         })
 
   function resetLocal() {
@@ -232,7 +232,7 @@ export function useActionsDeck({
     const heatRoll = await rollFor(overloadTableName(table), {
       plainD20s: 1,
       label: playCopy('heatCheck'),
-      outcome: () => said,
+      outcome: () => said
     })
     const coreRoll = await rollFor(CORE_MECHANIC_TABLE)
     // Core Book p.234: no Push that would take Heat past the cap. The control
@@ -240,7 +240,7 @@ export function useActionsDeck({
     // The readout, a Meltdown and the reroll follow only a Push that landed.
     const pushed = pushMech(
       { store: s, mech, pilot: pilot ?? null, crawler: crawler ?? null, roll: heatRoll, heatScale },
-      (pushed) => {
+      pushed => {
         setPushLog(pushed.text)
         setMeltdown(pushed.meltdown)
         setApplyRouted(false)
@@ -299,7 +299,7 @@ export function useActionsDeck({
         rolls: [],
         label: playCopy('salvageFeedLabel'),
         outcome: feed,
-        slot: `area-salvage:${current.ref}:${Date.now()}`,
+        slot: `area-salvage:${current.ref}:${Date.now()}`
       })
     // It finishes like any other action (LG-12): the row says Done, the seat
     // stops saying it is being resolved, and a toast keeps what was loaded.
@@ -324,7 +324,7 @@ export function useActionsDeck({
       return {
         kind: 'orphan',
         text: playCopy('noLongerInThisDeck', { name: resolving.name }),
-        onClear: close,
+        onClear: close
       }
     }
 
@@ -362,7 +362,7 @@ export function useActionsDeck({
       currency: effCurrency,
       onFoot: selected.companion ? false : onFoot,
       heat: eco.heat,
-      ...actionHeat,
+      ...actionHeat
     })
     const projectedHeat = actionHeat.currentHeat + eco.heat
     const apUnavailable = effCurrency === 'AP' && !pilot
@@ -377,12 +377,12 @@ export function useActionsDeck({
       amount: eco.epCost,
       heat: heatApplies ? eco.heat : 0,
       uses: counted?.max ?? eco.maxUses,
-      ...(counted ? { usesLeft: counted.left } : {}),
+      ...(counted ? { usesLeft: counted.left } : {})
     }
     const spends = [
       ...(cost.amount > 0 ? [`${cost.amount} ${effCurrency}`] : []),
       ...(cost.heat > 0 ? [playCopy('spendsHeat', { heat: cost.heat })] : []),
-      ...(counted && counted.left > 0 ? [playCopy('spendsUse')] : []),
+      ...(counted && counted.left > 0 ? [playCopy('spendsUse')] : [])
     ]
     /**
      * Pay the cost where it is not paid yet, once, then go on with the resolve
@@ -460,7 +460,7 @@ export function useActionsDeck({
             currency,
             pilotAvailable: pilot != null,
             activated,
-            onCurrency: setCurrency,
+            onCurrency: setCurrency
           }
         : undefined,
       variableHot: variableHot
@@ -469,11 +469,11 @@ export function useActionsDeck({
             activated,
             projText: playCopy(heatOk ? 'heatProjected' : 'heatProjectedOverCap', {
               heat: projectedHeat,
-              cap: actionHeat.heatCap,
+              cap: actionHeat.heatCap
             }),
             over: !heatOk,
-            onDec: () => setHotX((x) => Math.max(1, x - 1)),
-            onInc: () => setHotX((x) => x + 1),
+            onDec: () => setHotX(x => Math.max(1, x - 1)),
+            onInc: () => setHotX(x => x + 1)
           }
         : undefined,
       controls: {
@@ -481,7 +481,7 @@ export function useActionsDeck({
         activateTitle: unpayable,
         onActivate: () => payThen(() => undefined),
         activated,
-        onRoll: () => payThen((paid) => void (salvaging ? doSalvageRoll(paid) : doRoll(paid))),
+        onRoll: () => payThen(paid => void (salvaging ? doSalvageRoll(paid) : doRoll(paid))),
         ...(!activated && unpayable !== undefined ? { rollLockedReason: unpayable } : {}),
         push:
           // A companion cannot Push (Core Book p.68).
@@ -495,10 +495,10 @@ export function useActionsDeck({
                   ? playCopy('noPushAtHeatWouldPass', {
                       heat: heatCtx.currentHeat,
                       cap: heatCtx.heatCap,
-                      gain: pushHeat,
+                      gain: pushHeat
                     })
                   : undefined,
-                onPush: () => void doPush(current),
+                onPush: () => void doPush(current)
               },
         applyLabel: applied ? 'Applied' : 'Apply',
         // Never done with its cost unpaid (r4 A1).
@@ -509,7 +509,7 @@ export function useActionsDeck({
             if (salvaged) doSalvageApply(current, salvaged)
           } else if (roll) doApply(current, roll)
         },
-        onClear: () => clear(selected),
+        onClear: () => clear(selected)
       },
       roll:
         roll && !salvaging
@@ -519,7 +519,7 @@ export function useActionsDeck({
               bandRange: CORE_ROLL_BANDS[roll.band].range,
               bandLabel: coreRollBandLabel(roll.band),
               bandSummary: coreMechanicRowText(roll.roll),
-              destructive: isDestructiveOutcome(roll.band),
+              destructive: isDestructiveOutcome(roll.band)
             }
           : null,
       pushLog,
@@ -530,7 +530,7 @@ export function useActionsDeck({
             roll: salvaged?.roll ?? null,
             rolled: salvaged
               ? { label: salvaged.label, text: areaSalvageRowText(salvaged.roll) }
-              : null,
+              : null
           }
         : undefined,
       meltdown: meltdown ? { onConfirm: meltDown, onDismiss: () => setMeltdown(false) } : null,
@@ -548,7 +548,7 @@ export function useActionsDeck({
           ? rolledSays
           : null,
       progressed: activated || roll !== null || salvageRoll !== null || applied,
-      held,
+      held
     }
   })()
 
@@ -565,12 +565,12 @@ export function useActionsDeck({
   }, [closing, closingRef])
 
   return {
-    open: (key) => {
-      const action = deck.find((a) => a.key === key)
+    open: key => {
+      const action = deck.find(a => a.key === key)
       if (action) open(action)
     },
     resolve,
     doneKey: resolving === null ? doneKey : null,
-    doneSays,
+    doneSays
   }
 }

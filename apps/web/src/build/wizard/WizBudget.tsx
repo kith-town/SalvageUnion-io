@@ -14,7 +14,7 @@ export function WizTracker({
   max,
   pips = false,
   short,
-  testId,
+  testId
 }: {
   label: string
   /** The label a phone's bar reads (`Sys`), where three budgets share one line. */
@@ -49,7 +49,7 @@ export function WizMeter({ label, value, max }: { label: string; value: number; 
     <span className="su-wiz-meter">
       <Stat label={label} value={value} max={max} />
       <span aria-hidden="true" className="su-wiz-meter__cells">
-        {cells.map((index) => (
+        {cells.map(index => (
           <span key={index} data-filled={index < value || undefined} />
         ))}
       </span>

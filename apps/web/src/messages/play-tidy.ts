@@ -6,5 +6,5 @@ export const playTidyCopy = messages({
   endEncounter: 'End {name}',
   clearTheDowned: 'Clear the downed',
   clearTheField: 'Clear the field ({count} still standing)',
-  endConditions: 'End {names}',
+  endConditions: 'End {names}'
 })

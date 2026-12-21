@@ -40,7 +40,7 @@ export function resolveBodyBlocks({
   alwaysShow,
   isGrantingAbility,
   grantedText = '',
-  entityName = '',
+  entityName = ''
 }: {
   /** The entity's own content (or the titanic meta-action's remainder). */
   content: RefObjectContentBlock[] | undefined
@@ -57,7 +57,7 @@ export function resolveBodyBlocks({
   /** The entity's name: its words do not count when a paragraph is matched to its self-action's. */
   entityName?: string
 }): { bodyBlocks: RefObjectContentBlock[]; showBody: boolean } {
-  const bodyContent = content?.filter((block) => {
+  const bodyContent = content?.filter(block => {
     if (
       damagedEffect &&
       block?.type === 'paragraph' &&
@@ -72,7 +72,7 @@ export function resolveBodyBlocks({
   const selfActionBlocks = selfActionContent ? withoutDataValues(selfActionContent) : []
   const selfActionTexts = selfActionBlocks.map(blockPlainText)
   const dedupedEntityBlocks = selfActionBlocks.length
-    ? entityBodyBlocks.filter((b) => {
+    ? entityBodyBlocks.filter(b => {
         const t = blockPlainText(b).trim()
         return t.length === 0 || !repeatsAny(t, selfActionTexts, entityName)
       })
@@ -83,7 +83,7 @@ export function resolveBodyBlocks({
   const grantedKey = proseKey(grantedText, undefined)
   const bodyBlocks =
     isGrantingAbility && !alwaysShow
-      ? allBlocks.filter((b) => {
+      ? allBlocks.filter(b => {
           const key = proseKey(blockPlainText(b), undefined)
           return key.length > 0 && !grantedKey.includes(key)
         })
@@ -101,7 +101,7 @@ function wordsOf(text: string, entityName: string): Set<string> {
   return new Set(
     proseKey(text, undefined)
       .split(' ')
-      .filter((word) => word.length > 0 && !name.has(word))
+      .filter(word => word.length > 0 && !name.has(word))
   )
 }
 
@@ -114,12 +114,12 @@ function wordsOf(text: string, entityName: string): Set<string> {
  * Energy weapon and it gains…"); the action's is the one printed.
  */
 function repeatsAny(text: string, others: readonly string[], entityName: string): boolean {
-  if (others.some((other) => other.includes(text.slice(0, 40)))) return true
+  if (others.some(other => other.includes(text.slice(0, 40)))) return true
   const words = [...wordsOf(text, entityName)]
   if (words.length === 0) return false
-  return others.some((other) => {
+  return others.some(other => {
     const theirs = wordsOf(other, entityName)
-    return words.filter((word) => theirs.has(word)).length >= words.length * REWORDED
+    return words.filter(word => theirs.has(word)).length >= words.length * REWORDED
   })
 }
 
@@ -150,7 +150,7 @@ export function proseKey(text: string, chassisName: string | undefined): string 
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .split(' ')
-    .filter((word) => word.length > 0 && word !== 'the')
+    .filter(word => word.length > 0 && word !== 'the')
     .join(' ')
 }
 
@@ -170,10 +170,10 @@ export function hideShownProse(
   chassisName: string | undefined
 ): RefObjectContentBlock[] {
   if (!shown || shown.length === 0) return blocks
-  return blocks.filter((block) => {
+  return blocks.filter(block => {
     if (block?.type !== 'paragraph') return true
     const key = proseKey(blockPlainText(block), chassisName)
-    return key.length < MIN_REPEAT_KEY || !shown.some((parent) => parent.includes(key))
+    return key.length < MIN_REPEAT_KEY || !shown.some(parent => parent.includes(key))
   })
 }
 
@@ -214,7 +214,7 @@ export function resolveBodyLayout({
   showImage,
   isPattern,
   asideLeadRequested,
-  hasTrailingSection,
+  hasTrailingSection
 }: {
   showImage: boolean
   isPattern: boolean

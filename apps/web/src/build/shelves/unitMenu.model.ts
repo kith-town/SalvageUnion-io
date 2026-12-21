@@ -46,7 +46,7 @@ type Unit = { id: string; name: string; gameId?: string | null }
 const mechRename = (unit: { id: string; name: string }): RenameSubject => ({
   name: unit.name,
   label: buildShelvesCopy('mechName'),
-  save: (name) => useUnits.getState().update('mech', unit.id, { name }, LIVE_SHEET_MANUAL),
+  save: name => useUnits.getState().update('mech', unit.id, { name }, LIVE_SHEET_MANUAL)
 })
 
 /** A pilot's Rename…: its callsign and its name, the two it goes by (r4 E20). */
@@ -58,14 +58,14 @@ const pilotRename = (pilot: Pilot): RenameSubject => ({
   save: (callsign, name) =>
     useUnits
       .getState()
-      .update('pilot', pilot.id, { callsign, name: name ?? pilot.name }, LIVE_SHEET_MANUAL),
+      .update('pilot', pilot.id, { callsign, name: name ?? pilot.name }, LIVE_SHEET_MANUAL)
 })
 
 /** Delete these Training Bay Mechs at once: one notice, one Undo (r6 E3). */
 export function deleteMechsNow(mechs: readonly { id: string; name: string }[]): void {
-  deleteMechs(mechs.map((m) => m.id)).catch((err) => {
+  deleteMechs(mechs.map(m => m.id)).catch(err => {
     // Those already gone are said by the notice; Try again takes the rest.
-    const left = mechs.filter((m) => useUnits.getState().get('mech', m.id) !== null)
+    const left = mechs.filter(m => useUnits.getState().get('mech', m.id) !== null)
     failedToast(err, buildShelvesCopy('mechNotDeleted', { name: left[0]?.name ?? '' }), () =>
       deleteMechsNow(left)
     )
@@ -80,13 +80,13 @@ function exportItem(type: EntityKind, unit: Unit, host: UnitMenuHost): HeaderMen
     label: mech
       ? buildExportCopy('exportWith', { name: unit.name, mech })
       : buildExportCopy('export'),
-    onSelect: () => host.exportUnit(type, unit.id, unit.name, mech),
+    onSelect: () => host.exportUnit(type, unit.id, unit.name, mech)
   }
 }
 
 /** Delete this Training Bay unit now; its notice undoes it, a failure says so. */
 function deleteNow(type: EntityKind, unit: Unit): void {
-  deleteUnitNow(type, unit.id).catch((err) => {
+  deleteUnitNow(type, unit.id).catch(err => {
     failedToast(err, buildShelvesCopy('mechNotDeleted', { name: unit.name }), () =>
       deleteNow(type, unit)
     )
@@ -111,7 +111,7 @@ function deleteOf(type: EntityKind, unit: Unit, host: UnitMenuHost): HeaderMenuI
         : // In a Game: gone for the whole table, which no Undo puts back.
           confirm({
             ...ROW_ACTION_COPY.deleteFromGame(unit.name, keptMech(type, unit.id)),
-            onConfirm: () => useUnits.getState().delete(type, unit.id),
+            onConfirm: () => useUnits.getState().delete(type, unit.id)
           })
   return deleteItem(host.canWrite ? run : undefined, undoable)
 }
@@ -129,14 +129,14 @@ export function copyNow(
   host: Pick<UnitMenuHost, 'confirm' | 'go' | 'rename'>
 ): void {
   void copyAsking(host.confirm, type, unit.name, copyBody, host.go, {
-    landed: (id) => {
+    landed: id => {
       showShelfRow(type, id)
       const units = useUnits.getState()
       const mech = type === 'mech' ? units.get('mech', id) : null
       const pilot = type === 'pilot' ? units.get('pilot', id) : null
       if (mech) host.rename(mechRename(mech))
       if (pilot) host.rename(pilotRename(pilot))
-    },
+    }
   })
 }
 
@@ -150,12 +150,12 @@ export function unitMenuOf(type: EntityKind, unit: Unit, host: UnitMenuHost): He
         id: 'move',
         label: buildShelvesCopy('moveToAGame'),
         onSelect:
-          canWrite && host.live ? () => host.move({ type, id: unit.id, entity: unit }) : undefined,
+          canWrite && host.live ? () => host.move({ type, id: unit.id, entity: unit }) : undefined
       },
       ...(type === 'pilot'
         ? host.pilots
-            .filter((p) => p.id === unit.id)
-            .map((p) => renameItem(pilotRename(p), canWrite ? host.rename : undefined))
+            .filter(p => p.id === unit.id)
+            .map(p => renameItem(pilotRename(p), canWrite ? host.rename : undefined))
         : []),
       ...(type === 'mech'
         ? [
@@ -163,12 +163,12 @@ export function unitMenuOf(type: EntityKind, unit: Unit, host: UnitMenuHost): He
             {
               id: 'pattern',
               label: buildShelvesCopy('saveAsPattern'),
-              onSelect: writable(() => host.savePattern(unit.id)),
-            },
+              onSelect: writable(() => host.savePattern(unit.id))
+            }
           ]
         : []),
-      exportItem(type, unit, host),
+      exportItem(type, unit, host)
     ],
-    [deleteOf(type, unit, host)],
+    [deleteOf(type, unit, host)]
   ]
 }

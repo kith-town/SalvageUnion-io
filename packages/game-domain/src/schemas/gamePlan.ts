@@ -36,7 +36,7 @@ const PlanSceneSchema = z
     title: z.string().max(GAME_PLAN_MAX_TITLE),
     note: z.string().max(GAME_PLAN_MAX_SESSION_NOTE).optional(),
     /** One of the Mediator's encounters, by id; it may since have gone. */
-    encounterId: z.string().min(1).optional(),
+    encounterId: z.string().min(1).optional()
   })
   .strict()
 
@@ -52,7 +52,7 @@ const PlanSessionSchema = z
      * The day the table played it (r8 B8): the room marks it when the group
      * session ends (`markPlayed`), and a played plan is never the next one.
      */
-    played: DaySchema.optional(),
+    played: DaySchema.optional()
   })
   .strict()
 
@@ -62,7 +62,7 @@ export const GamePlanSchema = z
   .object({
     schemaVersion: z.literal(1),
     notes: z.string().max(GAME_PLAN_MAX_NOTES),
-    sessions: z.array(PlanSessionSchema).max(GAME_PLAN_MAX_SESSIONS),
+    sessions: z.array(PlanSessionSchema).max(GAME_PLAN_MAX_SESSIONS)
   })
   .strict()
 
@@ -75,7 +75,7 @@ export const EMPTY_GAME_PLAN: GamePlan = { schemaVersion: 1, notes: '', sessions
 const AuthorNotesSchema = z
   .object({
     notes: z.string().max(GAME_PLAN_MAX_NOTES),
-    sessions: z.record(z.string(), z.string().max(GAME_PLAN_MAX_SESSION_NOTE)),
+    sessions: z.record(z.string(), z.string().max(GAME_PLAN_MAX_SESSION_NOTE))
   })
   .strict()
 
@@ -89,7 +89,7 @@ export const StoredGamePlanSchema = GamePlanSchema.extend({
   /** Whose the plan's own `notes` and `note`s are: the rows written before notes had authors. */
   author: z.string().min(1).optional(),
   /** Every other note, by the Discord id of the member who wrote it. */
-  byAuthor: z.record(z.string(), AuthorNotesSchema).optional(),
+  byAuthor: z.record(z.string(), AuthorNotesSchema).optional()
 }).strict()
 
 export type StoredGamePlan = z.infer<typeof StoredGamePlanSchema>
@@ -101,10 +101,10 @@ export function planFor(stored: StoredGamePlan, author: string): GamePlan {
   return {
     schemaVersion: 1,
     notes: mine?.notes ?? (legacy ? stored.notes : ''),
-    sessions: stored.sessions.map((session) => ({
+    sessions: stored.sessions.map(session => ({
       ...session,
-      note: mine?.sessions[session.id] ?? (legacy ? session.note : ''),
-    })),
+      note: mine?.sessions[session.id] ?? (legacy ? session.note : '')
+    }))
   }
 }
 
@@ -121,7 +121,7 @@ export function ownNotesFor(stored: StoredGamePlan, author: string): OwnPlanNote
   if (stored.byAuthor?.[author] === undefined && stored.author !== author) return null
   const mine = planFor(stored, author)
   const sessions = mine.sessions
-    .filter((session) => session.note !== '')
+    .filter(session => session.note !== '')
     .map(({ date, note }) => (date === undefined ? { note } : { date, note }))
   return mine.notes === '' && sessions.length === 0 ? null : { notes: mine.notes, sessions }
 }
@@ -137,24 +137,24 @@ export function planWith(stored: StoredGamePlan, author: string, plan: GamePlan)
   // Notes kept before they had authors move under whoever they belong to.
   if (owner !== author && byAuthor[owner] === undefined) byAuthor[owner] = notesOf(stored)
   byAuthor[author] = notesOf(plan)
-  const kept = new Set(plan.sessions.map((session) => session.id))
+  const kept = new Set(plan.sessions.map(session => session.id))
   for (const [id, notes] of Object.entries(byAuthor)) {
     byAuthor[id] = {
       notes: notes.notes,
-      sessions: Object.fromEntries(Object.entries(notes.sessions).filter(([s]) => kept.has(s))),
+      sessions: Object.fromEntries(Object.entries(notes.sessions).filter(([s]) => kept.has(s)))
     }
   }
   // The room marks a plan played (`markPlayed`): a save from a screen read before it keeps the mark.
-  const played = new Map(stored.sessions.map((session) => [session.id, session.played]))
+  const played = new Map(stored.sessions.map(session => [session.id, session.played]))
   return {
     schemaVersion: 1,
     notes: '',
-    sessions: plan.sessions.map((session) => {
+    sessions: plan.sessions.map(session => {
       const day = session.played ?? played.get(session.id)
       return { ...session, note: '', ...(day === undefined ? {} : { played: day }) }
     }),
     author: owner,
-    byAuthor,
+    byAuthor
   }
 }
 
@@ -162,8 +162,8 @@ function notesOf(plan: GamePlan): z.infer<typeof AuthorNotesSchema> {
   return {
     notes: plan.notes,
     sessions: Object.fromEntries(
-      plan.sessions.filter((session) => session.note !== '').map((s) => [s.id, s.note])
-    ),
+      plan.sessions.filter(session => session.note !== '').map(s => [s.id, s.note])
+    )
   }
 }
 
@@ -173,7 +173,7 @@ function notesOf(plan: GamePlan): z.infer<typeof AuthorNotesSchema> {
  */
 export function sessionDaysFrom(plan: GamePlan, from: string, most = 5): string[] {
   return plan.sessions
-    .flatMap((session) =>
+    .flatMap(session =>
       session.date !== undefined && session.date >= from && session.played === undefined
         ? [session.date]
         : []
@@ -189,15 +189,15 @@ export function sessionDaysFrom(plan: GamePlan, from: string, most = 5): string[
  * Null when there is none to mark.
  */
 export function markPlayed<P extends GamePlan>(plan: P, day: string): P | null {
-  const open = plan.sessions.filter((session) => session.played === undefined)
+  const open = plan.sessions.filter(session => session.played === undefined)
   const due = open
-    .filter((session) => session.date !== undefined && session.date <= day)
+    .filter(session => session.date !== undefined && session.date <= day)
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))
     .at(-1)
-  const played = due ?? open.find((session) => session.date === undefined)
+  const played = due ?? open.find(session => session.date === undefined)
   if (played === undefined) return null
   return {
     ...plan,
-    sessions: plan.sessions.map((s) => (s.id === played.id ? { ...s, played: day } : s)),
+    sessions: plan.sessions.map(s => (s.id === played.id ? { ...s, played: day } : s))
   }
 }

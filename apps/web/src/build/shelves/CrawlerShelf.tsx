@@ -12,7 +12,7 @@ import {
   crawlerFact,
   crawlerReading,
   gameRelation,
-  linkChip,
+  linkChip
 } from '../../lib/shelves/shelfItems'
 import { VITAL } from '../../lib/units/readings'
 import { buildShelvesCopy } from '../../messages/build-shelves'
@@ -37,7 +37,7 @@ export function CrawlerShelf({
   sharedByLink,
   action,
   menu,
-  copy,
+  copy
 }: CrawlerShelfProps) {
   return (
     <ShelfLedger
@@ -47,7 +47,7 @@ export function CrawlerShelf({
       columns={CRAWLER_COLUMNS}
       action={action}
       empty={buildShelvesCopy('noCrawlersYet')}
-      rows={crawlers.map((c) => {
+      rows={crawlers.map(c => {
         const r = rowStats(crawlerRailItems(c))
         return {
           id: c.id,
@@ -58,10 +58,10 @@ export function CrawlerShelf({
             crawlerFact(c) ?? '',
             inGame(gameRelation(c, games)),
             String(crawlerReading(c).value),
-            read(r, VITAL.sp),
+            read(r, VITAL.sp)
           ],
           menu: menu(c),
-          copy: copy?.(c),
+          copy: copy?.(c)
         }
       })}
     />

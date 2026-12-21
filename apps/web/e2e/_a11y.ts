@@ -13,7 +13,7 @@ export async function expectNoA11yViolations(
 ): Promise<void> {
   await testInfo.attach('a11y-report.json', {
     body: JSON.stringify(results, null, 2),
-    contentType: 'application/json',
+    contentType: 'application/json'
   })
   expect(
     violations,

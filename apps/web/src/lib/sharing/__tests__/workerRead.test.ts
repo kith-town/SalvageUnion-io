@@ -11,7 +11,7 @@ import {
   dropSharedByLink,
   holdSharedByLink,
   putSharedByLink,
-  useSharedByLinkRooms,
+  useSharedByLinkRooms
 } from '../../../replica/sharedByLink'
 import { forgetWorkerReads, workerWrite } from '../../connection/workerRead'
 import { PHOTOS_PATH, photoPath, sharedPaths } from '../paths'
@@ -33,7 +33,7 @@ describe('a write to a Worker route', () => {
     expect(
       await workerWrite<{ hidden: boolean }>(sharedPaths.hidden('pat-1'), { hidden: true })
     ).toEqual({
-      hidden: true,
+      hidden: true
     })
   })
 

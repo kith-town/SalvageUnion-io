@@ -2,7 +2,7 @@ import type { DowntimeClaim } from 'game-domain/ops/downtimeStep'
 import {
   downtimeClaimOpId,
   downtimeScrapOpId,
-  downtimeStepOpId,
+  downtimeStepOpId
 } from 'game-domain/ops/downtimeStep'
 import {
   CRAFT_STEP_NAME,
@@ -12,7 +12,7 @@ import {
   isTallyStep,
   isUpkeepStep,
   TALLY_STEP_NAME,
-  UPKEEP_STEP_NAME,
+  UPKEEP_STEP_NAME
 } from 'game-domain/rules/downtime'
 import type { ScrapByTl } from 'game-domain/rules/tallyScrap'
 import { scrapCount, scrapMove } from 'game-domain/rules/tallyScrap'
@@ -80,9 +80,9 @@ const CLAIM_STEP: Record<
 > = {
   upkeep: { inStep: isUpkeepStep, refusal: `Upkeep is paid in the ${UPKEEP_STEP_NAME} step` },
   nanites: {
-    inStep: (stepIndex) => downtimeGuideSteps()[stepIndex]?.name === CRAFT_STEP_NAME,
-    refusal: `Nanites are processed in the ${CRAFT_STEP_NAME} step`,
-  },
+    inStep: stepIndex => downtimeGuideSteps()[stepIndex]?.name === CRAFT_STEP_NAME,
+    refusal: `Nanites are processed in the ${CRAFT_STEP_NAME} step`
+  }
 }
 
 /**
@@ -156,7 +156,7 @@ export function moveScrapInStep(
     at,
     kind: 'transaction' as const,
     source: 'downtime',
-    patch,
+    patch
   })
   const step = downtimeStepOpId(running.runId, pilot.id, running.stepIndex)
   try {
@@ -180,7 +180,7 @@ export function moveScrapInStep(
 
 /** The pilots whose Scrap the running Downtime has moved to the crawler (r6 D1). */
 export function scrapMoved(store: GameStore, runId: string, pilotIds: readonly string[]): string[] {
-  return pilotIds.filter((p) => store.op(downtimeScrapOpId(runId, p))?.state === 'applied')
+  return pilotIds.filter(p => store.op(downtimeScrapOpId(runId, p))?.state === 'applied')
 }
 
 function requireRunning(place: DowntimePlace): Running {

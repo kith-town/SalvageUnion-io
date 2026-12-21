@@ -2,7 +2,7 @@ import type {
   RefEntity,
   RefMetaEntity,
   RefObjectGuideStep,
-  RefObjectTable,
+  RefObjectTable
 } from 'salvageunion-reference'
 import { isAbility, isSystemOrModule, SalvageUnionReference } from 'salvageunion-reference'
 
@@ -71,7 +71,7 @@ function getCoreTreeNames(): Set<string> {
   if (!coreTreeNames) {
     coreTreeNames = new Set(
       SalvageUnionReference.Classes.all().flatMap(
-        (c) => ((c as Record<string, unknown>).coreTrees as string[]) ?? []
+        c => ((c as Record<string, unknown>).coreTrees as string[]) ?? []
       )
     )
   }
@@ -90,7 +90,7 @@ function getCoreTreeNames(): Set<string> {
  */
 export function enrichForFiltering(entity: RefEntity): Record<string, unknown> {
   if (isSystemOrModule(entity)) {
-    const hasDamage = entity.actions.some((name) => {
+    const hasDamage = entity.actions.some(name => {
       const action = SalvageUnionReference.Actions.getByName(name)
       return action?.damage !== undefined
     })
@@ -129,7 +129,7 @@ function resolveStepEntities(step: RefObjectGuideStep): RefEntity[] {
   const filters = step.filters ?? []
   const passes = (entity: RefEntity): boolean =>
     filters.length === 0 ||
-    filters.every((filter) => matchesFilter(enrichForFiltering(entity), filter))
+    filters.every(filter => matchesFilter(enrichForFiltering(entity), filter))
 
   if (!step.schemaEntities || step.schemaEntities.length === 0) {
     return SalvageUnionReference.findAllIn(schemaName, passes) as RefEntity[]
@@ -138,11 +138,11 @@ function resolveStepEntities(step: RefObjectGuideStep): RefEntity[] {
   const wanted = new Set(step.schemaEntities)
   const found = SalvageUnionReference.findAllIn(
     schemaName,
-    (entity) => wanted.has(entity.name) && passes(entity as RefEntity)
+    entity => wanted.has(entity.name) && passes(entity as RefEntity)
   ) as RefEntity[]
-  const byName = new Map(found.map((entity) => [entity.name, entity]))
+  const byName = new Map(found.map(entity => [entity.name, entity]))
   return step.schemaEntities
-    .map((name) => byName.get(name))
+    .map(name => byName.get(name))
     .filter((entity): entity is RefEntity => entity !== undefined)
 }
 
@@ -155,7 +155,7 @@ export function resolveGuideSteps(entity: RefMetaEntity): ResolvedGuideStep[] {
   const steps = entity.steps as RefObjectGuideStep[]
 
   let number = 0
-  return steps.map((step) => {
+  return steps.map(step => {
     if (step.section) number = 0
     number += 1
 
@@ -163,7 +163,7 @@ export function resolveGuideSteps(entity: RefMetaEntity): ResolvedGuideStep[] {
       ? SalvageUnionReference.RollTables.getByName(step.rollTable)
       : undefined
     const subGuide = step.guideRef
-      ? SalvageUnionReference.findIn('guides', (g) => g.id === step.guideRef)
+      ? SalvageUnionReference.findIn('guides', g => g.id === step.guideRef)
       : undefined
 
     return {
@@ -175,7 +175,7 @@ export function resolveGuideSteps(entity: RefMetaEntity): ResolvedGuideStep[] {
         table && 'table' in table && table.table
           ? { name: table.name, table: table.table as RefObjectTable }
           : undefined,
-      subGuide: (subGuide as RefEntity | undefined) ?? undefined,
+      subGuide: (subGuide as RefEntity | undefined) ?? undefined
     }
   })
 }

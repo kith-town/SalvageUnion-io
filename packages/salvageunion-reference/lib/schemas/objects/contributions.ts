@@ -26,7 +26,7 @@ export const ContributionStatSchema = z
     // pilot
     'maxHp',
     'maxAp',
-    'inventorySlots',
+    'inventorySlots'
   ])
   .describe('The mech, pilot or slot-count stat a contribution raises or lowers')
 
@@ -58,7 +58,7 @@ export const ContributionAmountSchema = z
     z
       .object({
         flat: z.number().int().describe('The constant part').optional(),
-        perTechLevel: z.number().int().describe("Multiplied by the target's tech level"),
+        perTechLevel: z.number().int().describe("Multiplied by the target's tech level")
       })
       .strict(),
     z
@@ -68,9 +68,9 @@ export const ContributionAmountSchema = z
          * Cargo Capacity "by its System Slot Value" — a number that changes with
          * the chassis, so it cannot be written as a constant.
          */
-        fromStat: ContributionStatSchema,
+        fromStat: ContributionStatSchema
       })
-      .strict(),
+      .strict()
   ])
   .describe(
     'How much a contribution is worth: a flat integer, a per-tech-level formula, or another of the target stats'
@@ -112,7 +112,7 @@ export const ContributionSchema = z
           "the pilot's seat in the Game (ADR-038), never on the entity."
       )
       .optional(),
-    note: z.string().describe('Why this is encoded the way it is').optional(),
+    note: z.string().describe('Why this is encoded the way it is').optional()
   })
   .strict()
   .describe('A flat mechanical contribution this content makes to a stat')

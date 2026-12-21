@@ -19,5 +19,5 @@ export const activityCopy = messages({
   nothingHere: 'No Game is played here yet. Ask your Mediator to run one here, or play solo.',
   runHere: 'Run {name} here',
   runHereNote: 'Opens it for everyone who launches the Activity in this channel’s category.',
-  bindDidNotLand: 'That Game could not be run here. Try again.',
+  bindDidNotLand: 'That Game could not be run here. Try again.'
 })

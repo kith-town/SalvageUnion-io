@@ -10,7 +10,7 @@ import {
   PLAYER,
   profile,
   STRANGER,
-  table,
+  table
 } from './harness'
 
 /** A roll as Play appends it. */
@@ -26,7 +26,7 @@ describe('acts by name', () => {
       name: 'Tenacity',
       profile: profile('Player'),
       // A caller's own gameId or time is not part of the act.
-      ...({ gameId: 'g-other', at: 0 } as object),
+      ...({ gameId: 'g-other', at: 0 } as object)
     })
     expect(made).toEqual({ ok: true, value: undefined })
     expect(room.roster.read(PLAYER)).toMatchObject({ gameId: 'g-own' })
@@ -37,7 +37,7 @@ describe('acts by name', () => {
     const c = { room, actor: STRANGER, gameId: 'g1', at: AT }
     expect(runAct(c, 'downtime.begin', undefined as never)).toEqual({
       ok: false,
-      refusal: 'Not a member of this Game',
+      refusal: 'Not a member of this Game'
     })
     expect(() =>
       runAct(c, 'seats.setRange' as never, { pilotId: 'nope', range: 'Orbit' } as never)
@@ -52,14 +52,14 @@ describe('acts by name', () => {
     room.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
     const c = { room, actor: PLAYER, gameId: 'g1', at: AT }
     const mine = runAct(c, 'unitsFor', undefined as never)
-    expect(mine.ok && mine.value.map((u) => u.id).sort()).toEqual(['c1', 'p1'])
+    expect(mine.ok && mine.value.map(u => u.id).sort()).toEqual(['c1', 'p1'])
     expect(runAct(c, 'unit', { unitId: 'p2' })).toMatchObject({
       ok: true,
-      value: { id: 'p2', kind: 'pilot', ownerName: 'Med' },
+      value: { id: 'p2', kind: 'pilot', ownerName: 'Med' }
     })
     expect(runAct({ ...c, actor: STRANGER }, 'unit', { unitId: 'p1' })).toEqual({
       ok: true,
-      value: null,
+      value: null
     })
   })
 })
@@ -103,7 +103,7 @@ describe('every act reaches its part of the room', () => {
     const link = {
       type: 'mech-to-pilot',
       from: { type: 'mech', id: 'm1' },
-      to: { type: 'pilot', id: 'p1' },
+      to: { type: 'pilot', id: 'p1' }
     } as const
     ok(runAct(me, 'drawLink', { link }))
     expect(ok(runAct(me, 'links', undefined as never)).length).toBeGreaterThan(0)
@@ -124,7 +124,7 @@ describe('every act reaches its part of the room', () => {
     ok(
       runAct(me, 'seats.setResolving', {
         pilotId: 'p1',
-        resolving: { ref: 'x', name: 'X', activated: true, applied: false },
+        resolving: { ref: 'x', name: 'X', activated: true, applied: false }
       })
     )
     ok(runAct(me, 'seats.clearResolving', { pilotId: 'p1' }))
@@ -145,10 +145,10 @@ describe('every act reaches its part of the room', () => {
     expect(runAct(me, 'changeLog.broadcast', { message: 'Hold' })).toMatchObject({ ok: false })
     ok(runAct(med, 'changeLog.broadcast', { message: '  Hold the line ' }))
     expect(ok(runAct(me, 'changeLog.rolls', undefined as never))).toMatchObject([
-      { description: 'Ram: 14', actorName: 'Renamed' },
+      { description: 'Ram: 14', actorName: 'Renamed' }
     ])
     expect(ok(runAct(me, 'changeLog.alerts', undefined as never))).toMatchObject([
-      { message: 'Hold the line', actorId: MEDIATOR },
+      { message: 'Hold the line', actorId: MEDIATOR }
     ])
 
     const npc = ok(runAct(med, 'mediator.addNpc', { body: { name: 'Raider' } }))

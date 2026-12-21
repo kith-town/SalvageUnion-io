@@ -19,13 +19,13 @@ import { useWizardReturn } from './useWizardReturn'
 const NEW_PATH = {
   pilot: '/pilots/new',
   mech: '/mechs/new',
-  crawler: '/crawlers/new',
+  crawler: '/crawlers/new'
 } as const satisfies Record<SheetKind, string>
 
 const SHEET_PATH = {
   pilot: '/pilots/$id',
   mech: '/mechs/$id',
-  crawler: '/crawlers/$id',
+  crawler: '/crawlers/$id'
 } as const satisfies Record<SheetKind, string>
 
 /** What every unit wizard takes from its route. */
@@ -42,7 +42,7 @@ export function NewUnitRoute({
   kind,
   search,
   wizard,
-  book,
+  book
 }: {
   kind: SheetKind
   search: NewUnitSearch
@@ -53,14 +53,14 @@ export function NewUnitRoute({
   const navigate = useNavigate()
   const { mode, pilot: pilotId, mech: mechId, back } = search
   // Signing in from the gate comes back to this same URL, deep-link param and all.
-  const returnTo = useLocation({ select: (location) => location.href })
+  const returnTo = useLocation({ select: location => location.href })
   // A mech built for a pilot (`?pilot=`) lands in that pilot's Game.
-  const pilot = useUnits((s) =>
-    pilotId === undefined ? undefined : s.pilots.find((p) => p.id === pilotId)
+  const pilot = useUnits(s =>
+    pilotId === undefined ? undefined : s.pilots.find(p => p.id === pilotId)
   )
   // A pilot made for a mech (`?mech=`) lands in that mech's Game.
-  const mech = useUnits((s) =>
-    mechId === undefined ? undefined : s.mechs.find((m) => m.id === mechId)
+  const mech = useUnits(s =>
+    mechId === undefined ? undefined : s.mechs.find(m => m.id === mechId)
   )
   const paired = pilot ?? mech
   const ownPilots = useOwnUnits('pilot')
@@ -81,8 +81,8 @@ export function NewUnitRoute({
     if (kind !== 'mech' || search.game === undefined) return
     const gameId = search.game
     pairNewMechInGame(mechId, gameId).then(
-      (paired) => {
-        const mech = useUnits.getState().mechs.find((m) => m.id === mechId)
+      paired => {
+        const mech = useUnits.getState().mechs.find(m => m.id === mechId)
         if (paired === null) {
           // Your one pilot there already flies a Mech (a premade, say): the new
           // one is not swapped in unasked, but giving it to them is one press.
@@ -97,7 +97,7 @@ export function NewUnitRoute({
         toast.success(
           buildWizardCopy('mechAssignedTo', {
             mech: mech?.name ?? buildWizardCopy('theMech'),
-            pilot: pilotLabel(paired.pilot),
+            pilot: pilotLabel(paired.pilot)
           }),
           {
             action: {
@@ -107,8 +107,8 @@ export function NewUnitRoute({
                   .undo()
                   .catch((err: unknown) =>
                     toast.error(failureMessage(err, buildWizardCopy('couldNotUndo')))
-                  ),
-            },
+                  )
+            }
           }
         )
       },
@@ -206,7 +206,7 @@ export function NewUnitRoute({
             void navigate({
               to: NEW_PATH[kind],
               search: { mode: 'guided', game: search.game, pilot: pilotId, mech: mechId, back },
-              replace: true,
+              replace: true
             })
           }
         >
@@ -218,16 +218,16 @@ export function NewUnitRoute({
             onOffRules={() =>
               void navigate({
                 to: NEW_PATH[kind],
-                search: { mode: 'blank', game: search.game, pilot: pilotId, mech: mechId, back },
+                search: { mode: 'blank', game: search.game, pilot: pilotId, mech: mechId, back }
               })
             }
           />
         </DraftGate>
       }
-      onModeChange={(next) =>
-        void navigate({ to: NEW_PATH[kind], search: (prev) => ({ ...prev, mode: next }) })
+      onModeChange={next =>
+        void navigate({ to: NEW_PATH[kind], search: prev => ({ ...prev, mode: next }) })
       }
-      onCreated={(id) => {
+      onCreated={id => {
         if (paired !== undefined) return handleComplete(id)
         pairInGame(id)
         void navigate({ to: SHEET_PATH[kind], params: { id } })

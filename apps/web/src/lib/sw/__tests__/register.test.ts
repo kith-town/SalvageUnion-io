@@ -15,7 +15,7 @@ import {
   registerServiceWorker,
   reloadOntoNewBuild,
   serverBootsAnotherBuild,
-  UPDATE_CHECK_INTERVAL_MS,
+  UPDATE_CHECK_INTERVAL_MS
 } from '../register'
 
 type Listener = (event?: unknown) => void
@@ -39,7 +39,7 @@ function fakeContainer(controller: unknown) {
     },
     emit: (type: string) => {
       for (const fn of listeners.get(type) ?? []) fn()
-    },
+    }
   }
 }
 
@@ -52,7 +52,7 @@ describe('registerServiceWorker', () => {
     controller = {} as unknown,
     waiting = null as unknown,
     active = null as unknown,
-    fails = false,
+    fails = false
   } = {}) {
     const container = fakeContainer(controller)
     const registered: unknown[][] = []
@@ -71,7 +71,7 @@ describe('registerServiceWorker', () => {
       },
       addEventListener: (type: string, fn: Listener) => {
         registrationListeners.set(type, [...(registrationListeners.get(type) ?? []), fn])
-      },
+      }
     }
     const register = (...args: unknown[]) => {
       registered.push(args)
@@ -82,7 +82,7 @@ describe('registerServiceWorker', () => {
       const stateListeners: Listener[] = []
       const worker = {
         state: 'installing',
-        addEventListener: (_type: string, fn: Listener) => void stateListeners.push(fn),
+        addEventListener: (_type: string, fn: Listener) => void stateListeners.push(fn)
       }
       registration.installing = worker
       for (const fn of registrationListeners.get('updatefound') ?? []) fn()
@@ -95,7 +95,7 @@ describe('registerServiceWorker', () => {
       const stateListeners: Listener[] = []
       const worker = {
         state: 'installing',
-        addEventListener: (_type: string, fn: Listener) => void stateListeners.push(fn),
+        addEventListener: (_type: string, fn: Listener) => void stateListeners.push(fn)
       }
       registration.installing = worker
       return {
@@ -103,13 +103,13 @@ describe('registerServiceWorker', () => {
           registration.waiting = worker
           worker.state = 'installed'
           for (const fn of stateListeners) fn()
-        },
+        }
       }
     }
     const doc = {
       visibilityState: 'visible',
       addEventListener: () => {},
-      removeEventListener: () => {},
+      removeEventListener: () => {}
     }
     return {
       container: asAny({ ...container, register }),
@@ -118,11 +118,11 @@ describe('registerServiceWorker', () => {
       updates: () => updates,
       install,
       installingNow,
-      doc: asAny(doc),
+      doc: asAny(doc)
     }
   }
 
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
   /** Registers against `browser`, the page already loaded; counts signals and reloads. */
   function start(
@@ -135,7 +135,7 @@ describe('registerServiceWorker', () => {
         ? {
             onNewBuild: () => {
               counts.signals += 1
-            },
+            }
           }
         : {},
       browser.container,
@@ -160,9 +160,9 @@ describe('registerServiceWorker', () => {
     const browser = fakeBrowser()
     let loaded: (() => void) | undefined
     start(browser, {
-      whenLoaded: (run) => {
+      whenLoaded: run => {
         loaded = run
-      },
+      }
     })
     await settle()
     expect(browser.registered).toHaveLength(0)
@@ -295,7 +295,7 @@ describe('reloadOntoNewBuild', () => {
     const waiting = fakeWorker()
     const container = {
       ...fakeContainer({}),
-      getRegistration: async () => fakeRegistration({ waiting }),
+      getRegistration: async () => fakeRegistration({ waiting })
     }
     await reloadOntoNewBuild(asAny(container), () => {})
     expect(waiting.posted).toEqual([{ type: 'skip-waiting' }, { type: 'SKIP_WAITING' }])
@@ -313,7 +313,7 @@ describe('reloadOntoNewBuild', () => {
     let reloads = 0
     const container = {
       ...fakeContainer({}),
-      getRegistration: () => Promise.reject(new Error('SecurityError')),
+      getRegistration: () => Promise.reject(new Error('SecurityError'))
     }
     await reloadOntoNewBuild(asAny(container), () => {
       reloads += 1
@@ -333,13 +333,13 @@ function fakeDocument(initial: DocumentVisibilityState = 'visible') {
     removeEventListener: (type: string, fn: Listener) => {
       listeners.set(
         type,
-        (listeners.get(type) ?? []).filter((f) => f !== fn)
+        (listeners.get(type) ?? []).filter(f => f !== fn)
       )
     },
     show(state: DocumentVisibilityState) {
       this.visibilityState = state
       for (const fn of listeners.get('visibilitychange') ?? []) fn()
-    },
+    }
   }
 }
 
@@ -353,7 +353,7 @@ function countingRegistration(outcome: () => Promise<void> = () => Promise.resol
     update: () => {
       updates += 1
       return outcome()
-    },
+    }
   }
 }
 
@@ -371,7 +371,7 @@ describe('keepCheckingForUpdates', () => {
         return () => {
           stopped = true
         }
-      },
+      }
     })
     return {
       registration,
@@ -383,7 +383,7 @@ describe('keepCheckingForUpdates', () => {
       },
       advance(ms: number) {
         clock += ms
-      },
+      }
     }
   }
 
@@ -435,7 +435,7 @@ describe('keepCheckingForUpdates', () => {
       return Promise.reject(new TypeError('Failed to update a ServiceWorker'))
     })
     keepCheckingForUpdates(asAny(registration), asAny(fakeDocument()), {
-      every: () => () => {},
+      every: () => () => {}
     })
     // Let the rejection settle; an unhandled one would fail the run.
     await Promise.resolve()

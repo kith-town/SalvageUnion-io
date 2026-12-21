@@ -94,13 +94,13 @@ const FOLD_BUTTON = { borderColor: color.ink35 } satisfies CSSProperties
 const FOLD_BUTTON_MINI = {
   ...FOLD_BUTTON,
   paddingInline: 0,
-  width: 'var(--size-mini)',
+  width: 'var(--size-mini)'
 } satisfies CSSProperties
 
 const CHEVRON = {
   transitionProperty: 'transform, translate, scale, rotate',
   transitionTimingFunction: ease,
-  transitionDuration: 'var(--dur-base)',
+  transitionDuration: 'var(--dur-base)'
 } satisfies CSSProperties
 
 const CHEVRON_SHUT = { ...CHEVRON, rotate: '-90deg' } satisfies CSSProperties
@@ -125,7 +125,7 @@ export function SlabSection({
   bodyClassName,
   bodyStyle,
   bodyScrolls = false,
-  children,
+  children
 }: SlabSectionProps) {
   const inherited = useContext(RowDress)
   const disclosure = useDisclosure(fold !== 'closed')

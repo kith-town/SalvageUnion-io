@@ -20,7 +20,7 @@ export const TraitSchema = z
       .union([NonNegativeIntegerSchema, z.string()])
       .describe('Numeric or variable amount for this trait')
       .optional(),
-    type: z.string().describe('Trait type identifier'),
+    type: z.string().describe('Trait type identifier')
   })
   .strict()
   .describe('Special traits and properties of items, systems, or abilities')
@@ -54,7 +54,7 @@ export const StatsSchema = z
     moduleSlots: NonNegativeIntegerSchema.describe('Number of module slots available').optional(),
     cargoCapacity: NonNegativeIntegerSchema.describe('Cargo carrying capacity').optional(),
     techLevel: TechLevelSchema.optional(),
-    salvageValue: NonNegativeIntegerSchema.describe('Scrap value when salvaged').optional(),
+    salvageValue: NonNegativeIntegerSchema.describe('Scrap value when salvaged').optional()
   })
   .describe('Statistics for mechs, chassis, and vehicles')
 
@@ -69,7 +69,7 @@ export const ChassisStatsSchema = StatsSchema.required({
   moduleSlots: true,
   cargoCapacity: true,
   techLevel: true,
-  salvageValue: true,
+  salvageValue: true
 }).describe('Statistics specific to chassis — all stats required')
 
 /**
@@ -79,7 +79,7 @@ export const ChassisStatsSchema = StatsSchema.required({
  * `PatternSystemModuleSchema.head`; an item with no head sits on the chassis.
  */
 export const ChassisHeadSchema = ChassisStatsSchema.extend({
-  name: NameSchema.describe('Name of this head'),
+  name: NameSchema.describe('Name of this head')
 })
   .strict()
   .describe('A separately-crafted head of a multi-headed chassis, with its own stats')
@@ -90,7 +90,7 @@ export const ChassisHeadSchema = ChassisStatsSchema.extend({
 export const CombatEntitySchema = z
   .object({
     actions: z.array(z.string()).describe('Action names this entity can perform').optional(),
-    traits: z.array(TraitSchema).describe('Traits and special properties').optional(),
+    traits: z.array(TraitSchema).describe('Traits and special properties').optional()
   })
   .describe('Entity that can perform actions and has traits')
 
@@ -110,7 +110,7 @@ export const MechanicalEntitySchema = z
     heatCapacity: NonNegativeIntegerSchema.describe('Maximum heat before overheating').optional(),
     systemSlots: NonNegativeIntegerSchema.describe('Number of system slots available').optional(),
     moduleSlots: NonNegativeIntegerSchema.describe('Number of module slots available').optional(),
-    cargoCapacity: NonNegativeIntegerSchema.describe('Cargo carrying capacity').optional(),
+    cargoCapacity: NonNegativeIntegerSchema.describe('Cargo carrying capacity').optional()
   })
   .describe('Mechanical entity with structure points and equipment stats')
 
@@ -134,7 +134,7 @@ export const DataValueSchema = z
       .describe(
         'When set, this numeric value scales with the entity\'s effective tech level: it increases by this amount for each tech level above the first (e.g. Custom Sniper Rifle damage "+1 SP per Tech Level after the first")'
       )
-      .optional(),
+      .optional()
   })
   .strict()
   .describe(
@@ -149,7 +149,7 @@ export const DamageSchema = z
     damageType: DamageTypeSchema.describe('Whether this damages HP or SP'),
     amount: z
       .union([NonNegativeIntegerSchema, z.string()])
-      .describe('Damage amount (number or variable expression)'),
+      .describe('Damage amount (number or variable expression)')
   })
   .strict()
   .describe('Damage dealt by an action or ability')

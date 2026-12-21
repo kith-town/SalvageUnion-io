@@ -54,10 +54,10 @@ export function abilityTreeRelations(entity: RefMetaEntity): EntityRelation[] {
       ...(owner
         ? {
             ref: { schemaName: 'classes', id: owner.id, slug: getEntitySlug(owner), name: tree },
-            fragment: `#${treeAnchor(tree)}`,
+            fragment: `#${treeAnchor(tree)}`
           }
-        : {}),
-    },
+        : {})
+    }
   ]
 }
 
@@ -70,13 +70,13 @@ export function abilityTreeNeighbours(
   if (level === undefined || !SalvageUnionReference.isLoaded('abilities')) return []
   const { tree } = entity
   const atLevel = (n: number) =>
-    SalvageUnionReference.Abilities.all().filter((a) => a.tree === tree && step(a.level) === n)
+    SalvageUnionReference.Abilities.all().filter(a => a.tree === tree && step(a.level) === n)
   return (
     [
       { label: 'Preceding', abilities: atLevel(level - 1) },
-      { label: 'Next', abilities: atLevel(level + 1) },
+      { label: 'Next', abilities: atLevel(level + 1) }
     ] as const
-  ).filter((group) => group.abilities.length > 0)
+  ).filter(group => group.abilities.length > 0)
 }
 
 /**

@@ -49,7 +49,7 @@ describe('the named tables', () => {
       'Retreat',
       'Crawler Deterioration',
       'Crawler Damage',
-      'Crawler Destruction',
+      'Crawler Destruction'
     ])
   })
 

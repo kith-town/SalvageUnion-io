@@ -20,7 +20,7 @@ export function workerRoutes(): AstroIntegration {
         for (const { pattern } of WORKER_ROUTES) {
           injectRoute({ pattern, entrypoint: ENDPOINT, prerender: false })
         }
-      },
-    },
+      }
+    }
   }
 }

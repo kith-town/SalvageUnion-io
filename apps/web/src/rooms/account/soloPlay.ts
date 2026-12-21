@@ -7,7 +7,7 @@ import {
   claimInStep,
   doneSteps,
   moveDowntime,
-  moveScrapInStep,
+  moveScrapInStep
 } from '../downtime'
 import type { UnitRow } from '../game/store'
 import { fromJsonOrNull } from '../game/store'
@@ -61,7 +61,7 @@ export class AccountSoloPlay extends SeatTable {
   /** Every Shelf pilot's solo seat, for the player; a seat boarded off the Shelf reads as on foot. */
   soloSeats(actor: string): SoloSeatRead[] {
     if (this.shelf.owner() !== actor) return []
-    return this.pilotSeats().map((seat) => {
+    return this.pilotSeats().map(seat => {
       const offShelf = seat.mount.kind === 'boarded' && this.store.unit(seat.mount.mechId) === null
       const running = this.place(seat.pilotId).running()
       return {
@@ -75,8 +75,8 @@ export class AccountSoloPlay extends SeatTable {
                 stepIndex: running.stepIndex,
                 startedAt: running.startedAt,
                 upkeepSpent: claimed(this.store, running, 'upkeep'),
-                doneSteps: doneSteps(this.store, running.runId, seat.pilotId),
-              },
+                doneSteps: doneSteps(this.store, running.runId, seat.pilotId)
+              }
       }
     })
   }
@@ -84,24 +84,24 @@ export class AccountSoloPlay extends SeatTable {
   /** Begin the pilot's solo Downtime; true when this began one. */
   beginDowntime(actor: string, pilotId: string, at: number): boolean {
     // Named by its start, as Convex named a solo run, so a step op copied from there is this run's.
-    return this.asPilot(actor, pilotId, (place) => beginDowntime(place, String(at), at))
+    return this.asPilot(actor, pilotId, place => beginDowntime(place, String(at), at))
   }
 
   advanceDowntime(actor: string, pilotId: string): void {
-    this.asPilot(actor, pilotId, (place) => moveDowntime(place, (r) => r.stepIndex + 1))
+    this.asPilot(actor, pilotId, place => moveDowntime(place, r => r.stepIndex + 1))
   }
 
   setDowntimeStep(actor: string, pilotId: string, stepIndex: number): void {
-    this.asPilot(actor, pilotId, (place) => moveDowntime(place, () => stepIndex))
+    this.asPilot(actor, pilotId, place => moveDowntime(place, () => stepIndex))
   }
 
   endDowntime(actor: string, pilotId: string): void {
-    this.asPilot(actor, pilotId, (place) => place.write(null))
+    this.asPilot(actor, pilotId, place => place.write(null))
   }
 
   /** Pay the crawler's Upkeep or process its Nanites in the pilot's Downtime (`claimInStep`). */
   claim(actor: string, pilotId: string, claim: DowntimeClaim, op: OpInput): boolean {
-    return this.asPilot(actor, pilotId, (place) => {
+    return this.asPilot(actor, pilotId, place => {
       const crawler = this.shelf.writable(actor, op.unitId)
       if (crawler.kind !== 'crawler') throw new RoomRefusal('That is not a crawler')
       const room = { store: this.store, units: this.shelf.units, place }
@@ -115,7 +115,7 @@ export class AccountSoloPlay extends SeatTable {
     a: { pilotId: string; mechId: string | null; crawlerId: string },
     at: number
   ): ScrapByTl | null {
-    return this.asPilot(actor, a.pilotId, (place) => {
+    return this.asPilot(actor, a.pilotId, place => {
       const pilot = this.writable(actor, a.pilotId, 'pilot')
       const mech = a.mechId === null ? null : this.writable(actor, a.mechId, 'mech')
       const crawler = this.shelf.writable(actor, a.crawlerId)
@@ -145,13 +145,13 @@ export class AccountSoloPlay extends SeatTable {
           startedAt: kept.startedAt,
           legacyClaims: [
             ...(kept.upkeepSpent === true ? (['upkeep'] as const) : []),
-            ...(kept.nanitesSpent === true ? (['nanites'] as const) : []),
-          ],
+            ...(kept.nanitesSpent === true ? (['nanites'] as const) : [])
+          ]
         }
       },
-      write: (next) => {
+      write: next => {
         if (row() === undefined) {
-          const seat = this.pilotSeats().find((s) => s.pilotId === pilotId)
+          const seat = this.pilotSeats().find(s => s.pilotId === pilotId)
           if (seat !== undefined) this.putSeat({ ...seat, updatedAt: next?.startedAt ?? 0 })
         }
         const kept: SoloDowntime | null =
@@ -162,14 +162,14 @@ export class AccountSoloPlay extends SeatTable {
                 stepIndex: next.stepIndex,
                 startedAt: next.startedAt,
                 ...(next.legacyClaims.includes('upkeep') ? { upkeepSpent: true } : {}),
-                ...(next.legacyClaims.includes('nanites') ? { nanitesSpent: true } : {}),
+                ...(next.legacyClaims.includes('nanites') ? { nanitesSpent: true } : {})
               }
         this.store.rows(
           'update seats set downtime_state = ? where pilot_id = ?',
           kept === null ? null : JSON.stringify(kept),
           pilotId
         )
-      },
+      }
     }
   }
 }

@@ -11,11 +11,11 @@ import config, { CHECKS } from '../../gates.config'
  */
 
 const parse = (argv: string[]) => parseArgs(argv, config)
-const ids = (argv: string[]) => selectChecks(CHECKS, parse(argv)).map((c) => c.id)
+const ids = (argv: string[]) => selectChecks(CHECKS, parse(argv)).map(c => c.id)
 
 describe('selection', () => {
   test('full runs every registered check but the nightly-only ones', () => {
-    expect(ids([])).toEqual(CHECKS.filter((c) => c.profiles.join() !== 'nightly').map((c) => c.id))
+    expect(ids([])).toEqual(CHECKS.filter(c => c.profiles.join() !== 'nightly').map(c => c.id))
   })
 
   test("nightly runs only the checks too slow, or too dependent on others' services, for a PR", () => {
@@ -25,7 +25,7 @@ describe('selection', () => {
   })
 
   test('generated runs first, before anything that reads what it writes', () => {
-    expect(CHECKS.filter((c) => c.first).map((c) => c.id)).toEqual(['generated'])
+    expect(CHECKS.filter(c => c.first).map(c => c.id)).toEqual(['generated'])
   })
 
   test('fast skips the suite, the network and regeneration', () => {
@@ -82,7 +82,7 @@ describe('selection', () => {
     expect(parse(['--jobs=3', '--list', '--verbose'])).toMatchObject({
       jobs: 3,
       list: true,
-      verbose: true,
+      verbose: true
     })
     expect(() => parse(['--jobs=1.5'])).toThrow('--jobs needs a positive whole number, got "1.5"')
   })
@@ -102,7 +102,7 @@ describe('registry', () => {
     for (const c of CHECKS) {
       expect({ id: c.id, fix: c.fix.trim().length > 0 && !c.fix.includes('\n') }).toEqual({
         id: c.id,
-        fix: true,
+        fix: true
       })
     }
   })
@@ -111,14 +111,14 @@ describe('registry', () => {
     const root = join(import.meta.dir, '..', '..')
     for (const c of CHECKS) {
       // A gate given as a function (`run`) has no command of its own.
-      const script = c.cmd?.find((part) => /\.(ts|sh)$/.test(part))
+      const script = c.cmd?.find(part => /\.(ts|sh)$/.test(part))
       if (!script) continue
       expect({
         id: c.id,
-        exists: await Bun.file(join(root, c.cwd ?? '.', script)).exists(),
+        exists: await Bun.file(join(root, c.cwd ?? '.', script)).exists()
       }).toEqual({
         id: c.id,
-        exists: true,
+        exists: true
       })
     }
   })

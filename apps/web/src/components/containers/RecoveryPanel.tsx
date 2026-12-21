@@ -29,7 +29,7 @@ const ACTS = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: space[8],
-  justifyContent: 'center',
+  justifyContent: 'center'
 } satisfies CSSProperties
 
 /** The card's width. */
@@ -42,7 +42,7 @@ const MESSAGE = {
   fontFamily: font.body,
   fontSize: fontSize.body,
   lineHeight: '20px',
-  color: color.wkMuted,
+  color: color.wkMuted
 } satisfies CSSProperties
 
 /**

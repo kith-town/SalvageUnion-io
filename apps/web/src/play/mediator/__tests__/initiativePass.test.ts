@@ -23,9 +23,9 @@ const SIDES: InitiativeSide[] = [
     name: 'Opposition',
     members: [
       { id: 'r1', name: 'Raider 1' },
-      { id: 'r2', name: 'Raider 2' },
-    ],
-  },
+      { id: 'r2', name: 'Raider 2' }
+    ]
+  }
 ]
 
 describe('play passes on by itself (r7 C3)', () => {
@@ -37,7 +37,7 @@ describe('play passes on by itself (r7 C3)', () => {
     expect(passedSide({ round: 1, side: 'pilots', acted: ['p1'] }, SIDES)).toEqual({
       round: 1,
       side: 'opposition',
-      acted: ['p1'],
+      acted: ['p1']
     })
   })
 
@@ -57,12 +57,12 @@ describe('play passes on by itself (r7 C3)', () => {
     expect(actedAndPassed(start, 'r2', SIDES)).toEqual({
       round: 1,
       side: 'pilots',
-      acted: ['r1', 'r2'],
+      acted: ['r1', 'r2']
     })
     expect(actedAndPassed({ ...start, acted: [] }, 'r2', SIDES)).toEqual({
       round: 1,
       side: 'opposition',
-      acted: ['r2'],
+      acted: ['r2']
     })
   })
 })
@@ -73,31 +73,31 @@ describe('all the opposition is one side (r7 C4)', () => {
     id,
     name: id,
     down: false,
-    group,
+    group
   })
   const table = {
     seats: [{ pilotId: 'p1', name: 'Pickle' }],
-    npcs: [unit('r1', RAIDERS), unit('r2', RAIDERS), unit('grit', null), unit('mule', null)],
+    npcs: [unit('r1', RAIDERS), unit('r2', RAIDERS), unit('grit', null), unit('mule', null)]
   } as unknown as SidesOf
 
   test('however prep added them, the enemies are one Opposition side', () => {
     expect(ONE_OPPOSITION).toBe(true)
     const sides = mediatorSides(table)
-    expect(sides.map((side) => side.id)).toEqual(['pilots', 'opposition'])
-    expect(sides[1]?.members.map((m) => m.id)).toEqual(['r1', 'r2', 'grit', 'mule'])
+    expect(sides.map(side => side.id)).toEqual(['pilots', 'opposition'])
+    expect(sides[1]?.members.map(m => m.id)).toEqual(['r1', 'r2', 'grit', 'mule'])
   })
 
   test('a group the Mediator splits off is a side of its own (Core Book p.236)', () => {
     expect(fieldGroups(table)).toEqual([RAIDERS])
     const sides = mediatorSides(table, ['g-raiders'])
-    expect(sides.map((side) => side.name)).toEqual(['Pilots', 'Raider', 'Opposition'])
+    expect(sides.map(side => side.name)).toEqual(['Pilots', 'Raider', 'Opposition'])
   })
 
   test('a split stays split into the next round', () => {
     expect(newRound({ round: 1, side: 'pilots', acted: ['p1'], split: ['g'] })).toEqual({
       round: 2,
       acted: [],
-      split: ['g'],
+      split: ['g']
     })
     expect(newRound({ round: 1, acted: [] })).toEqual({ round: 2, acted: [] })
   })

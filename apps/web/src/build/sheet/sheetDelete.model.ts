@@ -27,19 +27,19 @@ export function sheetDeleteItem(
   const run = (): void =>
     undoable
       ? void import('../mech/deleteMech.model')
-          .then((m) => m.deleteUnitNow(kind, id))
-          .then(leave, (err) => failedToast(err, libGamesCopy('deleteFailed', { name }), run))
+          .then(m => m.deleteUnitNow(kind, id))
+          .then(leave, err => failedToast(err, libGamesCopy('deleteFailed', { name }), run))
       : confirm({
           ...ROW_ACTION_COPY.deleteFromGame(name, keptMech(kind, id, units)),
           onConfirm: async () => {
             await units.delete(kind, id)
             leave()
-          },
+          }
         })
   return {
     id: 'delete',
     label: buildSheetCopy(undoable ? 'deleteNow' : 'delete'),
     tone: 'danger',
-    onSelect: writable(run),
+    onSelect: writable(run)
   }
 }

@@ -12,7 +12,7 @@ import { Stat } from './Stat'
  */
 export function ChipOverflowRow({
   className,
-  style,
+  style
 }: {
   className?: string
   /** Its host's measure (a Page band's), so it lines up with what it heads. */

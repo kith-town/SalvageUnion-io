@@ -19,9 +19,9 @@ export type TradeRoll = {
 export const useTradeRolls = create<{
   byCrawler: Readonly<Record<string, TradeRoll>>
   put: (crawlerId: string, roll: TradeRoll) => void
-}>((set) => ({
+}>(set => ({
   byCrawler: {},
-  put: (crawlerId, roll) => set((was) => ({ byCrawler: { ...was.byCrawler, [crawlerId]: roll } })),
+  put: (crawlerId, roll) => set(was => ({ byCrawler: { ...was.byCrawler, [crawlerId]: roll } }))
 }))
 
 /** Forget every roll: Downtime is over. */

@@ -27,6 +27,6 @@ export {
   getSchemaCatalog,
   getUniqueSources,
   getUniqueTechLevels,
-  getUniqueTrees,
+  getUniqueTrees
 } from 'salvageunion-reference'
 export { SalvageUnionReference }

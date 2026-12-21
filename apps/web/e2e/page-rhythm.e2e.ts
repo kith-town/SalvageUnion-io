@@ -29,7 +29,7 @@ test('each kind of SRD Page keeps one rhythm', { tag: '@pr' }, async ({ page }) 
   await expectCorpusClean(page, 'page-rhythm', () => findRhythm(page), {
     routes: corpusRoutes('rhythm'),
     draws: '.su-entity__body .su-entity-page',
-    message: 'a Page off its rhythm',
+    message: 'a Page off its rhythm'
   })
 })
 
@@ -46,7 +46,7 @@ for (const [width, viewport] of Object.entries(DESIGN_VIEWPORTS)) {
       await page.getByRole('button', { name: APP_PAGE.token, exact: true }).first().click()
       await expect(page.locator('.su-entity-dialog__body .su-entity-page')).toBeVisible()
       const where = `the ${APP_PAGE.token} Page at ${width}`
-      const failures = place(where, await findRhythm(page)).map((f) => f.line)
+      const failures = place(where, await findRhythm(page)).map(f => f.line)
       expect(failures, "the app's Page off its rhythm").toEqual([])
     })
   })

@@ -48,7 +48,7 @@ export function pushMech(
     pilot,
     crawler,
     roll,
-    heatScale,
+    heatScale
   }: Crew & { store: Store; mech: Mech; roll: Roll; heatScale: number },
   onApplied: (pushed: Pushed) => void
 ): Pushed | null {
@@ -72,14 +72,14 @@ export type ReactorState = 'shutdown' | 'vulnerable'
 export function reactorStates(conditions: readonly string[]): ReactorState[] {
   return [
     ...(hasCondition(conditions, 'Shutdown') ? (['shutdown'] as const) : []),
-    ...(hasCondition(conditions, 'Vulnerable') ? (['vulnerable'] as const) : []),
+    ...(hasCondition(conditions, 'Vulnerable') ? (['vulnerable'] as const) : [])
   ]
 }
 
 /** Each state's chip. */
 export const REACTOR_STATE_TEXT: Record<ReactorState, string> = {
   shutdown: playCopy('shutDown'),
-  vulnerable: playCopy('vulnerable'),
+  vulnerable: playCopy('vulnerable')
 }
 
 /** The Feed's line, when a Heat Check shut the mech down: its time is when (r7 B2). */

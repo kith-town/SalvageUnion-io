@@ -38,7 +38,7 @@ export function usePlaySituation(target: PlayTarget): Play {
     pilotId: target.pilotId,
     viewerId: useViewerId(),
     pilots: useGameListing(inGame)?.pilots,
-    members: useTableRead('games.members', inGame === null ? 'skip' : { gameId: inGame }),
+    members: useTableRead('games.members', inGame === null ? 'skip' : { gameId: inGame })
   })
   // A Mediator plays an away player's pilot for them (ADR-069), said on the bar.
   const here = useGamePresence(inGame, 'watch')
@@ -54,8 +54,8 @@ export function usePlaySituation(target: PlayTarget): Play {
   const boardedMechId = mount.kind === 'boarded' ? mount.mechId : null
 
   const assignedId =
-    store.softLinks.find((l) => l.type === 'mech-to-pilot' && l.to.id === target.pilotId)?.from
-      .id ?? null
+    store.softLinks.find(l => l.type === 'mech-to-pilot' && l.to.id === target.pilotId)?.from.id ??
+    null
   const assigned = assignedId === null ? null : store.get('mech', assignedId)
   // Standing in, the menu is the player's: their Mechs are theirs, and no spare is assigned for them.
   const mechs =
@@ -65,8 +65,8 @@ export function usePlaySituation(target: PlayTarget): Play {
         ? boardMenu({
             pilotId: target.pilotId,
             assigned,
-            sources: { ...sources, viewerId: holder?.userId ?? null },
-          }).filter((option) => option.state !== 'spare')
+            sources: { ...sources, viewerId: holder?.userId ?? null }
+          }).filter(option => option.state !== 'spare')
         : boardMenu({ pilotId: target.pilotId, assigned, sources })
 
   const canChangeDowntime = target.gameId === null || target.mediator
@@ -81,10 +81,10 @@ export function usePlaySituation(target: PlayTarget): Play {
     setOnFoot: () => {
       if (mount.kind === 'boarded') seat.dismount()
     },
-    board: (mechId) => {
+    board: mechId => {
       if (mechId !== boardedMechId) seat.board(mechId)
     },
-    assignAndBoard: (option) => {
+    assignAndBoard: option => {
       if (option.serverId !== null && !standingIn) {
         seat.assignAndBoard({ mechId: option.mechId, serverId: option.serverId })
       }
@@ -103,6 +103,6 @@ export function usePlaySituation(target: PlayTarget): Play {
     readOnly:
       standingIn && connection.canWrite && holder !== null
         ? standInStamp(holder)
-        : playReadOnly(connection, holder),
+        : playReadOnly(connection, holder)
   }
 }

@@ -34,7 +34,7 @@ export function EntityPageHost({ children }: { children: ReactNode }) {
   })
   const surface = useMemo<Partial<EntitySurfaceValue>>(
     () => ({
-      openPage: (ref) => {
+      openPage: ref => {
         const found = SalvageUnionReference.isLoaded(ref.schemaName)
           ? (SalvageUnionReference.get(ref.schemaName, ref.id) as RefEntity | undefined)
           : undefined
@@ -43,7 +43,7 @@ export function EntityPageHost({ children }: { children: ReactNode }) {
         openDetail.current?.()
       },
       // Built once, from the whole dataset: never from a part of it.
-      ...(dataReady ? { nameRefs: nameRefIndex().index } : {}),
+      ...(dataReady ? { nameRefs: nameRefIndex().index } : {})
     }),
     [dataReady]
   )

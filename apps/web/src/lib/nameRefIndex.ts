@@ -21,7 +21,7 @@ export function nameRefIndexWithout(id: string | undefined): NameRefIndex {
   const known = perEntity.get(id)
   if (known) return known
   const own = Object.entries(index).filter(([, candidates]) =>
-    candidates.some((candidate) => candidate.ref.id === id)
+    candidates.some(candidate => candidate.ref.id === id)
   )
   if (own.length === 0) return index
   // Its own name in its own prose is itself, never a namesake ("If the Trading
@@ -30,8 +30,8 @@ export function nameRefIndexWithout(id: string | undefined): NameRefIndex {
   const without: NameRefIndex = { ...index }
   for (const [key, candidates] of own) {
     const namesakes = candidates
-      .filter((candidate) => candidate.ref.id !== id && candidate.noun)
-      .map((candidate) => ({ ...candidate, needsNoun: true }))
+      .filter(candidate => candidate.ref.id !== id && candidate.noun)
+      .map(candidate => ({ ...candidate, needsNoun: true }))
     if (namesakes.length > 0) without[key] = namesakes
     else delete without[key]
   }
@@ -49,7 +49,7 @@ function nameRefSubset(index: NameRefIndex, texts: readonly string[]): NameRefIn
     for (const match of findNameRefs(text, index)) used.add(match.ref.name.trim().toLowerCase())
   }
   if (used.size === 0) return undefined
-  return Object.fromEntries([...used].flatMap((key) => (index[key] ? [[key, index[key]]] : [])))
+  return Object.fromEntries([...used].flatMap(key => (index[key] ? [[key, index[key]]] : [])))
 }
 
 /** Every string a record holds, for the names its prose may use. */

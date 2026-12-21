@@ -5,7 +5,7 @@ import { PilotSchema } from '../pilot'
 const UPLOAD = {
   kind: 'upload',
   storageId: 'kg2abc',
-  url: 'https://example.convex.cloud/api/storage/0b1c',
+  url: 'https://example.convex.cloud/api/storage/0b1c'
 } as const
 
 describe('PhotoSchema', () => {
@@ -42,7 +42,7 @@ describe('PhotoSchema', () => {
       background: '',
       conditions: [],
       createdAt: '2020-01-01T00:00:00.000Z',
-      updatedAt: '2020-01-01T00:00:00.000Z',
+      updatedAt: '2020-01-01T00:00:00.000Z'
     }
     expect(PilotSchema.safeParse(pilot).success).toBe(true)
     expect(PilotSchema.safeParse({ ...pilot, photo: UPLOAD }).success).toBe(true)

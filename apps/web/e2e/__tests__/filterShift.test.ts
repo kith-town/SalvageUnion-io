@@ -17,14 +17,14 @@ const frame = (boxes: FilterFrame['boxes'], over: Partial<FilterFrame> = {}): Fi
   open: false,
   panelTop: Number.POSITIVE_INFINITY,
   scrollY: 0,
-  ...over,
+  ...over
 })
 
 const BASE = {
   'the band': box(0, 56, 1440, 146),
   'input "Filter items by name"': box(80, 226, 323),
   'button "Weapons only"': box(213, 282, 164),
-  'column "SLOTS"': box(436, 380, 60, 24),
+  'column "SLOTS"': box(436, 380, 60, 24)
 }
 
 describe('findFilterShiftFaults', () => {
@@ -38,11 +38,11 @@ describe('findFilterShiftFaults', () => {
     const after = {
       ...BASE,
       'button "Weapons only"': box(537, 308, 164),
-      'column "SLOTS"': box(367, 380, 60, 24),
+      'column "SLOTS"': box(367, 380, 60, 24)
     }
     expect(findFilterShiftFaults(frame(BASE), frame(after))).toEqual([
       'button "Weapons only" moved x +324px, y +26px',
-      'column "SLOTS" moved x -69px',
+      'column "SLOTS" moved x -69px'
     ])
   })
 
@@ -50,7 +50,7 @@ describe('findFilterShiftFaults', () => {
     const { 'button "Weapons only"': _gone, ...after } = BASE
     expect(findFilterShiftFaults(frame(BASE), frame(after, { scrollY: 120 }))).toEqual([
       'button "Weapons only" went',
-      'the page scrolled 120px',
+      'the page scrolled 120px'
     ])
   })
 
@@ -60,7 +60,7 @@ describe('findFilterShiftFaults', () => {
     expect(findFilterShiftFaults(before, frame(after))).toEqual([])
     // Open still, a facet that goes is a fault.
     expect(findFilterShiftFaults(before, frame(after, { open: true }))).toEqual([
-      'button "Weapons only" went',
+      'button "Weapons only" went'
     ])
   })
 })

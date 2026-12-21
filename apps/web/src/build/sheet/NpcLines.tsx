@@ -32,7 +32,7 @@ const ROW = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[2],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 const ROW_LABEL = { flexShrink: 0, lineHeight: 1 } satisfies CSSProperties
@@ -45,7 +45,7 @@ const ROW_VALUE_PROSE = {
   color: tokens.color.wkMuted, // design-tokens-ignore(muted-note): a row value, set in its row
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.chip,
-  lineHeight: 1.375,
+  lineHeight: 1.375
 } satisfies CSSProperties
 
 /** The id lines; each line's share of a row is `.su-sheet-npc-lines`' (a container query). */
@@ -56,7 +56,7 @@ const LINES = {
   flex: '1 1 0%',
   margin: 0,
   minWidth: 0,
-  rowGap: tokens.space[4],
+  rowGap: tokens.space[4]
 } satisfies CSSProperties
 
 export type NpcLinesProps = {
@@ -88,7 +88,7 @@ function NpcRow({
   grow = false,
   plain = false,
   className,
-  children,
+  children
 }: {
   label: string
   /** Let the value cell take the remaining width (multiline / editor cells). */
@@ -108,7 +108,7 @@ function NpcRow({
         style={{
           ...ROW_VALUE,
           ...(grow && ROW_VALUE_GROW),
-          ...(!plain && ROW_VALUE_PROSE),
+          ...(!plain && ROW_VALUE_PROSE)
         }}
       >
         {children}
@@ -137,7 +137,7 @@ export function NpcLines({
   onDetailChange,
   onFactsChange,
   identity = false,
-  role = '',
+  role = ''
 }: NpcLinesProps & {
   /** Lead with the name field (the head it would sit on holds no field). */
   identity?: boolean
@@ -158,7 +158,7 @@ export function NpcLines({
   const factsWell = (
     <ChipListEditor
       items={facts}
-      onChange={(next) => onFactsChange?.(next)}
+      onChange={next => onFactsChange?.(next)}
       noun="fact"
       owner={`${bayName} crew`}
       draftWidth={FACT_DRAFT}
@@ -176,7 +176,7 @@ export function NpcLines({
         <Field
           label={buildSheetCopy('name')}
           value={name}
-          onSave={(next) => onNameChange?.(next)}
+          onSave={next => onNameChange?.(next)}
           ariaLabel={buildSheetCopy('crewName', { bayName })}
           placeholder={title}
         />

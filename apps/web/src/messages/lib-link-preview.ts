@@ -10,5 +10,5 @@ export const libLinkPreviewCopy = messages({
   mediatedBy: 'Mediated by {name}.',
   aGameOn: 'A Salvage Union Game on {site}.',
   notShared: 'Its owner hasn’t shared this.',
-  madeBy: 'Made by {name}',
+  madeBy: 'Made by {name}'
 })

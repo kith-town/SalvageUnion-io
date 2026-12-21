@@ -23,7 +23,7 @@ const STAT_KEYWORDS: readonly [RegExp, string][] = [
   [/hit ?points$/i, 'hit-points'],
   [/system ?slots$/i, 'system-slots'],
   [/module ?slots$/i, 'module-slots'],
-  [/heat ?capacity$/i, 'heat'],
+  [/heat ?capacity$/i, 'heat']
 ]
 
 /** A keyword by its slug, as a ref; none where keywords are not loaded. */
@@ -64,7 +64,7 @@ const COST_KEYWORDS: Readonly<Record<string, string>> = {
   AP: 'ability-points',
   EP: 'energy-points',
   HP: 'hit-points',
-  SP: 'structure-points',
+  SP: 'structure-points'
 }
 
 /** The keyword a cost box's currency names (`4 AP` → Ability Points): what the box links to. */

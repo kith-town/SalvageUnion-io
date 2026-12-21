@@ -41,7 +41,7 @@ import { unitDisplayName } from '../../lib/entities/unitDisplayName'
 import {
   partnerDerivedStats,
   partnerTechLevel,
-  resolvePartnerStatBlock,
+  resolvePartnerStatBlock
 } from '../../lib/rules/partnerStats'
 import { chassisTechLevel, techLevelReading } from '../../lib/units/readings'
 import type { UnitReading } from '../../lib/units/unitModel'
@@ -104,14 +104,14 @@ export type AssignedSlot = {
 const NEW_PATH = {
   pilot: '/pilots/new',
   mech: '/mechs/new',
-  crawler: '/crawlers/new',
+  crawler: '/crawlers/new'
 } as const satisfies Record<SheetKind, string>
 
 /** What a withheld unit is, said in its slot ("Mech · not shared", r7 G9). */
 const KIND_WORD = {
   pilot: buildSheetCopy('pilot'),
   mech: buildSheetCopy('mech'),
-  crawler: buildSheetCopy('crawler'),
+  crawler: buildSheetCopy('crawler')
 } as const satisfies Record<SheetKind, string>
 
 /**
@@ -166,20 +166,20 @@ type Place = {
 /** A place of many is named for what it adds. */
 const MANY_PLACEHOLDER: Partial<Record<SheetKind, string>> = {
   mech: buildSheetCopy('dockAMech'),
-  pilot: buildSheetCopy('addAPilotToTheCrew'),
+  pilot: buildSheetCopy('addAPilotToTheCrew')
 }
 
 function placesOf(subject: AssignedSubject, composition: SheetComposition): Place[] {
   const one = (kind: SheetKind, entity: LinkedEntity | null): Place => ({
     kind,
     linked: entity ? [entity] : [],
-    many: false,
+    many: false
   })
   const many = (kind: SheetKind, linked: readonly LinkedEntity[]): Place => ({
     kind,
     linked,
     many: true,
-    placeholder: MANY_PLACEHOLDER[kind],
+    placeholder: MANY_PLACEHOLDER[kind]
   })
   // A crawler's bay before its crew; each place's units before its Assign.
   switch (subject.kind) {
@@ -209,7 +209,7 @@ function readingsOf(
     const pilot = subject.kind === 'pilot' ? subject.entity : composition.crawlerMechPilots[mech.id]
     return [
       ...techLevelReading(chassisTechLevel(mech.chassisRef)),
-      ...rowStats(mechRailItems(mech, pilot?.abilities)),
+      ...rowStats(mechRailItems(mech, pilot?.abilities))
     ]
   }
   if (kind === 'pilot') {
@@ -235,7 +235,7 @@ function companionsOf(
   const host = subject.entity
   const hostHref = hrefFor(subject.kind, host.id)
   const linkable = hostHref === sheetPath(subject.kind, host.id)
-  return (host.partners ?? []).map((partner) => {
+  return (host.partners ?? []).map(partner => {
     const block = resolvePartnerStatBlock(partner) as { name?: string } | null
     const max = partnerDerivedStats(partner, partnerTechLevel(partner, undefined))
     const name = partnerDisplayName(partner)
@@ -247,18 +247,18 @@ function companionsOf(
       readings: [
         {
           label: SHEET_VITALS.sp.short,
-          value: `${resolvePool(partner.currentSP, max.structurePoints)}/${max.structurePoints}`,
+          value: `${resolvePool(partner.currentSP, max.structurePoints)}/${max.structurePoints}`
         },
         {
           label: SHEET_VITALS.ep.short,
-          value: `${resolvePool(partner.currentEP, max.energyPoints)}/${max.energyPoints}`,
+          value: `${resolvePool(partner.currentEP, max.energyPoints)}/${max.energyPoints}`
         },
         {
           label: SHEET_VITALS.heat.short,
-          value: `${resolveGauge(partner.currentHeat)}/${max.heatCapacity}`,
-        },
+          value: `${resolveGauge(partner.currentHeat)}/${max.heatCapacity}`
+        }
       ],
-      href: linkable ? `${hostHref}/companions/${encodeURIComponent(partner.id)}` : undefined,
+      href: linkable ? `${hostHref}/companions/${encodeURIComponent(partner.id)}` : undefined
     }
   })
 }
@@ -272,7 +272,7 @@ function linkBetween(
   const is = (end: SoftLink['from'], ref: { type: SheetKind; id: string }) =>
     end.type === ref.type && end.id === ref.id
   return softLinks.find(
-    (l) => (is(l.from, self) && is(l.to, unit)) || (is(l.from, unit) && is(l.to, self))
+    l => (is(l.from, self) && is(l.to, unit)) || (is(l.from, unit) && is(l.to, self))
   )
 }
 
@@ -282,20 +282,20 @@ function linkBetween(
  * nobody here flies.
  */
 function crewPairs(units: readonly AssignedUnit[], composition: SheetComposition): AssignedUnit[] {
-  const crew = new Set(composition.crawlerPilots.map((pilot) => pilot.id))
+  const crew = new Set(composition.crawlerPilots.map(pilot => pilot.id))
   const flownBy = new Map<string, string>()
   for (const [mechId, pilot] of Object.entries(composition.crawlerMechPilots)) {
     if (crew.has(pilot.id)) flownBy.set(mechId, pilot.id)
   }
   const flies = new Map(
     composition.crawlerMechs
-      .filter((mech) => flownBy.has(mech.id))
-      .map((mech) => [flownBy.get(mech.id) as string, mech.name] as const)
+      .filter(mech => flownBy.has(mech.id))
+      .map(mech => [flownBy.get(mech.id) as string, mech.name] as const)
   )
   const pilots = units
-    .filter((unit) => unit.kind === 'pilot')
-    .map((unit) => (flies.has(unit.key) ? { ...unit, flies: flies.get(unit.key) } : unit))
-  const rest = units.filter((unit) => unit.kind !== 'pilot' && !flownBy.has(unit.key))
+    .filter(unit => unit.kind === 'pilot')
+    .map(unit => (flies.has(unit.key) ? { ...unit, flies: flies.get(unit.key) } : unit))
+  const rest = units.filter(unit => unit.kind !== 'pilot' && !flownBy.has(unit.key))
   return [...pilots, ...rest]
 }
 
@@ -335,9 +335,9 @@ export function assignedUnitsFor(args: {
           ? {}
           : {
               change: (control: PickerControl) =>
-                picker(kind, { filled: true, exclude: [entity.id], control }),
+                picker(kind, { filled: true, exclude: [entity.id], control })
             }),
-        onUnassign: unassignable ? () => args.unassign(link.id) : undefined,
+        onUnassign: unassignable ? () => args.unassign(link.id) : undefined
       })
     }
     // A pilot whose Mech is Destroyed is offered its replacement where the Mech
@@ -351,17 +351,17 @@ export function assignedUnitsFor(args: {
         createHref: createHrefFor(kind, subject),
         placeholder: buildSheetCopy('noWorkingMech'),
         createLabel: buildSheetCopy('buildANewMech'),
-        writerOnly: true,
+        writerOnly: true
       })
     }
-    const hidden = withheld.filter((unit) => unit.kind === kind)
+    const hidden = withheld.filter(unit => unit.kind === kind)
     const named = place.many ? hidden : place.linked.length > 0 ? [] : hidden.slice(0, 1)
     for (const unit of named) {
       units.push({
         key: place.many ? unit.key : kind,
         kind,
         // It says what it is (r7 G9): "Mech · not shared".
-        name: unit.name ?? buildSheetCopy('kindNotShared', { kind: KIND_WORD[kind] }),
+        name: unit.name ?? buildSheetCopy('kindNotShared', { kind: KIND_WORD[kind] })
       })
     }
     if (place.many) {
@@ -369,9 +369,9 @@ export function assignedUnitsFor(args: {
         key: kind,
         kind,
         many: { filled: place.linked.length + named.length > 0 },
-        assign: picker(kind, { exclude: place.linked.map((e) => e.id), size: 'mini' }),
+        assign: picker(kind, { exclude: place.linked.map(e => e.id), size: 'mini' }),
         createHref: createHrefFor(kind, subject),
-        ...(place.placeholder ? { placeholder: place.placeholder } : {}),
+        ...(place.placeholder ? { placeholder: place.placeholder } : {})
       })
     } else if (place.linked.length === 0 && named.length === 0) {
       const extra = args.extra?.[kind]
@@ -380,7 +380,7 @@ export function assignedUnitsFor(args: {
         kind,
         assign: picker(kind, { size: 'mini' }),
         createHref: createHrefFor(kind, subject),
-        ...(extra ? { extra } : {}),
+        ...(extra ? { extra } : {})
       })
     }
   }

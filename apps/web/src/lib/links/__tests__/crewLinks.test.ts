@@ -19,7 +19,7 @@ function crew(npc: string, crawler: string, slot: CrewSlot): LinkShape {
     type: 'npc-to-crawler',
     from: { type: 'npc', id: npc },
     to: { type: 'crawler', id: crawler },
-    slot,
+    slot
   }
 }
 
@@ -70,7 +70,7 @@ describe('the record: a crew link names its slot, and no other link may', () => 
       ...base,
       type: 'pilot-to-crawler',
       from: { type: 'pilot', id: 'p1' },
-      to: { type: 'crawler', id: 'c1' },
+      to: { type: 'crawler', id: 'c1' }
     }
     expect(SoftLinkSchema.safeParse(pilot).success).toBe(true)
     expect(SoftLinkSchema.safeParse({ ...pilot, slot: MED }).success).toBe(false)
@@ -84,7 +84,7 @@ describe('assignCrew', () => {
       create: async (_type: 'softLink', input: Parameters<typeof SoftLinkSchema.parse>[0]) => {
         drawn.push(input)
         return SoftLinkSchema.parse({ ...(input as object), id: 'l1', createdAt: FIXTURE_NOW })
-      },
+      }
     }
     const link = await assignCrew('n1', 'c1', MED, store)
     expect(drawn).toEqual([
@@ -92,8 +92,8 @@ describe('assignCrew', () => {
         type: 'npc-to-crawler',
         from: { type: 'npc', id: 'n1' },
         to: { type: 'crawler', id: 'c1' },
-        slot: MED,
-      },
+        slot: MED
+      }
     ])
     expect(link.slot).toEqual(MED)
   })

@@ -21,7 +21,7 @@ export function writeOverflowRow(row: HTMLElement, out: readonly HTMLElement[]):
   const drawn = drawnRow.get(row)
   // A stepped value reads anew: the same items, their text changed, or which
   // of their options is pressed (a listing's Catalog | List).
-  const said = out.map((item) => `${item.textContent ?? ''}\u0001${pressedOf(item)}`).join('\u0000')
+  const said = out.map(item => `${item.textContent ?? ''}\u0001${pressedOf(item)}`).join('\u0000')
   if (
     drawn &&
     drawn.said === said &&
@@ -62,7 +62,7 @@ const MARKED = '[aria-pressed], [aria-current]'
 /** Which of an item's toggles are pressed or current, as one string: a copy shows the same. */
 function pressedOf(item: HTMLElement): string {
   return [...(item.matches(MARKED) ? [item] : []), ...item.querySelectorAll(MARKED)]
-    .map((el) => (el.matches('[aria-pressed=true],[aria-current]') ? '1' : '0'))
+    .map(el => (el.matches('[aria-pressed=true],[aria-current]') ? '1' : '0'))
     .join('')
 }
 
@@ -75,7 +75,7 @@ function forwardClicks(copy: HTMLElement, item: HTMLElement): void {
   const own = [...(item.matches('button') ? [item] : []), ...item.querySelectorAll('button')]
   if (own.length === 0) return
   const copies = [...(copy.matches('button') ? [copy] : []), ...copy.querySelectorAll('button')]
-  copy.addEventListener('click', (event) => {
+  copy.addEventListener('click', event => {
     const pressed = (event.target as Element | null)?.closest('button')
     const index = pressed ? copies.indexOf(pressed) : -1
     if (index < 0) return

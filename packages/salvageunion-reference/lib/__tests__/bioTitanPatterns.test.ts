@@ -20,7 +20,7 @@ function typhon() {
 
 describe('Bio-Titan patterns', () => {
   it('carries the Hill Worm as a pattern of Typhon, cited to its own book', () => {
-    const hillWorm = getPatterns(typhon())?.find((p) => p.name === 'Hill Worm')
+    const hillWorm = getPatterns(typhon())?.find(p => p.name === 'Hill Worm')
     expect(hillWorm).toBeDefined()
     expect(hillWorm?.source).toBe('Rainmaker')
     expect(hillWorm?.page).toBe(80)
@@ -34,7 +34,7 @@ describe('Bio-Titan patterns', () => {
     const hillWorm = getPatterns(typhon())?.[0]
     if (!hillWorm) throw new Error('Hill Worm pattern missing')
     expect(isBioTitanPattern(hillWorm)).toBe(true)
-    expect(extractPatternActions(hillWorm).map((a) => a.name)).toEqual(['Metallic Reconstitution'])
+    expect(extractPatternActions(hillWorm).map(a => a.name)).toEqual(['Metallic Reconstitution'])
   })
 
   it('inherits the host stats rather than restating them', () => {
@@ -56,7 +56,7 @@ describe('Bio-Titan patterns', () => {
 describe('Bio-Titan patterns in search', () => {
   it('finds the host by its pattern name', () => {
     const hits = search({ query: 'Hill Worm', schemas: ['bio-titans'] })
-    expect(hits.map((h) => h.entity.name)).toContain('Typhon')
+    expect(hits.map(h => h.entity.name)).toContain('Typhon')
   })
 })
 

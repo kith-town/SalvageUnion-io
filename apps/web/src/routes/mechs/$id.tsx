@@ -12,7 +12,7 @@ export const Route = createFileRoute('/mechs/$id')({
   loader: loadSheet,
   head: sheetHead,
   component: MechSheetPage,
-  pendingComponent: SheetSkeleton,
+  pendingComponent: SheetSkeleton
 })
 
 function MechSheetPage() {

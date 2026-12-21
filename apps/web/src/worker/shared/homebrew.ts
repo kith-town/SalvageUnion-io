@@ -27,10 +27,10 @@ const HOMEBREW_SHELF = {
   tables: {
     listings: 'homebrew_patterns',
     reports: 'homebrew_reports',
-    moderation: 'homebrew_moderation',
+    moderation: 'homebrew_moderation'
   },
   key: 'app_id',
-  group: 'chassis_ref',
+  group: 'chassis_ref'
 } as const
 
 /** The shelf over the shared database. */
@@ -58,7 +58,7 @@ export const REPORT_REFUSALS: Record<ReportRefusal, string> = {
   'not-listed': 'That pattern is not shared as homebrew',
   own: 'You cannot report your own homebrew',
   empty: 'Say what is wrong with it',
-  'too-long': `Keep the reason under ${REPORT_REASON_MAX} characters`,
+  'too-long': `Keep the reason under ${REPORT_REASON_MAX} characters`
 }
 
 /**

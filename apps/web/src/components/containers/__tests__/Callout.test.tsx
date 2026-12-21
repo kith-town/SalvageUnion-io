@@ -21,7 +21,7 @@ describe('Callout', () => {
       ['pilot', 'var(--color-sheet-pilot)'],
       ['crawler', 'var(--color-sheet-crawler)'],
       ['bad', 'var(--color-status-bad)'],
-      ['mech', MECH_ACCENT],
+      ['mech', MECH_ACCENT]
     ]
     for (const [tone, accent] of cases) {
       const { container, unmount } = render(<Callout tone={tone}>body</Callout>)

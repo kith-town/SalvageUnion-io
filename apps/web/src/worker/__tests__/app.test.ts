@@ -47,13 +47,13 @@ function assetsWith(files: Record<string, { body: string; type: string }>) {
         'content-security-policy': CSP,
         'cache-control': path.startsWith(`${BASE}/assets/`)
           ? IMMUTABLE
-          : 'public, max-age=0, must-revalidate',
+          : 'public, max-age=0, must-revalidate'
       })
       if (request.headers.get('if-none-match') === etag) {
         return new Response(null, { status: 304, headers })
       }
       return new Response(file.body, { status: 200, headers })
-    },
+    }
   }
 }
 
@@ -61,7 +61,7 @@ function envWith(
   files: Record<string, { body: string; type: string }> = {
     [CHUNK]: { body: 'export const chunk = 1', type: 'text/javascript' },
     [ICON]: { body: 'PNG', type: 'image/png' },
-    '/404': { body: NOT_FOUND_PAGE, type: 'text/html; charset=utf-8' },
+    '/404': { body: NOT_FOUND_PAGE, type: 'text/html; charset=utf-8' }
   }
 ) {
   return { ASSETS: assetsWith(files) } as Env & {
@@ -103,7 +103,7 @@ describe('/assets/* — a miss must 404, never the shell', () => {
 
   it('404s it for a HEAD and for a navigation too', async () => {
     const head = new Request(`https://salvageunion.io${BASE}/assets/index-DEADBEEF.js`, {
-      method: 'HEAD',
+      method: 'HEAD'
     })
     expectNotFound(await worker.fetch(head, envWith()))
     expectNotFound(
@@ -163,7 +163,7 @@ describe("a missing FILE is the site's 404, not the shell", () => {
     '/touch-icon.png',
     '/manifest.json',
     '/deep/path/thing.txt',
-    '/missing.html',
+    '/missing.html'
   ]) {
     it(`404s ${path}`, async () => {
       await expectSiteMiss(await worker.fetch(req(path), envWith()))
@@ -173,7 +173,7 @@ describe("a missing FILE is the site's 404, not the shell", () => {
   it('sends the site’s icons, asked for under the app, to the site’s own', async () => {
     const moves: Array<[path: string, to: string]> = [
       ['/favicon.ico', '/favicon.ico'],
-      ['/apple-touch-icon-precomposed.png', '/favicons/su/favicon-180.png'],
+      ['/apple-touch-icon-precomposed.png', '/favicons/su/favicon-180.png']
     ]
     for (const [path, to] of moves) {
       const res = await worker.fetch(req(path), envWith())
@@ -249,8 +249,8 @@ describe('the shell’s Union bar is marked for the route', () => {
     const doc = new DOMParser().parseFromString(await res.text(), 'text/html')
     return {
       mode: doc.querySelector('.su-union-bar')?.getAttribute('data-mode'),
-      current: Array.from(doc.querySelectorAll('[aria-current]')).map((el) => el.textContent),
-      hidden: doc.documentElement.hasAttribute('data-union-bar-hidden'),
+      current: Array.from(doc.querySelectorAll('[aria-current]')).map(el => el.textContent),
+      hidden: doc.documentElement.hasAttribute('data-union-bar-hidden')
     }
   }
 
@@ -258,7 +258,7 @@ describe('the shell’s Union bar is marked for the route', () => {
     expect(await served('/campaigns/')).toEqual({
       mode: 'play',
       current: ['Campaigns'],
-      hidden: false,
+      hidden: false
     })
   })
 
@@ -266,7 +266,7 @@ describe('the shell’s Union bar is marked for the route', () => {
     expect(await served('/patterns/')).toEqual({
       mode: 'build',
       current: ['Build'],
-      hidden: false,
+      hidden: false
     })
     expect(await served('/')).toEqual({ mode: 'build', current: ['Build'], hidden: false })
   })
@@ -275,12 +275,12 @@ describe('the shell’s Union bar is marked for the route', () => {
     expect(await served('/campaigns/g1/mediate')).toEqual({
       mode: 'play',
       current: ['Campaigns'],
-      hidden: true,
+      hidden: true
     })
     expect(await served('/pilots/p1/play')).toEqual({
       mode: 'build',
       current: ['Build'],
-      hidden: true,
+      hidden: true
     })
   })
 })
@@ -356,7 +356,7 @@ describe('the doc pages 301 to the SRD', () => {
   const cases: [string, string][] = [
     [`https://salvageunion.io${BASE}/about`, 'https://salvageunion.io/about/'],
     [`https://salvageunion.io${BASE}/about/`, 'https://salvageunion.io/about/'],
-    [`https://salvageunion.io${BASE}/changelog`, 'https://salvageunion.io/changelog/'],
+    [`https://salvageunion.io${BASE}/changelog`, 'https://salvageunion.io/changelog/']
   ]
   for (const [from, to] of cases) {
     it(`${from} → ${to}`, async () => {
@@ -400,7 +400,7 @@ describe('a retired address 301s to where it lives now', () => {
     ['/mediator/g1', '/campaigns/g1/mediate'],
     ['/play/game/g1', '/campaigns/g1/mediate'],
     ['/invite/A1B2C3D4', '/campaigns/invite/A1B2C3D4'],
-    ['/sheet/mech/m1', `${BASE}/mechs/m1`],
+    ['/sheet/mech/m1', `${BASE}/mechs/m1`]
   ]
   for (const [from, to] of cases) {
     it(`${BASE}${from} → ${to}`, async () => {
@@ -417,7 +417,7 @@ describe('a retired address 301s to where it lives now', () => {
     ['/games', '/campaigns/'],
     ['/games/g1', '/campaigns/g1'],
     ['/games/g1/mediate', '/campaigns/g1/mediate'],
-    ['/games/invite/A1B2C3D4?ref=dm', '/campaigns/invite/A1B2C3D4?ref=dm'],
+    ['/games/invite/A1B2C3D4?ref=dm', '/campaigns/invite/A1B2C3D4?ref=dm']
   ] as const) {
     it(`${from} at the Games' retired root → ${to}`, async () => {
       const res = await worker.fetch(navigateTo(`https://salvageunion.io${from}`), envWith())

@@ -34,7 +34,7 @@ describe('crewLines', () => {
     shutdown: false,
     overheating: false,
     destroyedSystems: [],
-    destroyedModules: [],
+    destroyedModules: []
   }
   const pilot = {
     ownerId: null,
@@ -44,7 +44,7 @@ describe('crewLines', () => {
     maxHP: 10,
     maxAP: 5,
     status: calm,
-    attention: false,
+    attention: false
   }
   const mech = {
     ownerId: null,
@@ -56,7 +56,7 @@ describe('crewLines', () => {
     maxEP: 6,
     maxHeat: 4,
     status: sound,
-    attention: false,
+    attention: false
   }
   const crew: CrewVitals = {
     pilots: [
@@ -70,7 +70,7 @@ describe('crewLines', () => {
         boarded: true,
         mechId: 'magpie',
         status: { ...calm, injured: true },
-        attention: true,
+        attention: true
       },
       {
         ...pilot,
@@ -79,7 +79,7 @@ describe('crewLines', () => {
         linkId: 'rook',
         name: 'Rook',
         boarded: false,
-        mechId: 'kettle',
+        mechId: 'kettle'
       },
       {
         ...pilot,
@@ -90,8 +90,8 @@ describe('crewLines', () => {
         boarded: false,
         mechId: null,
         status: { ...calm, ejected: true },
-        attention: true,
-      },
+        attention: true
+      }
     ],
     mechs: [
       {
@@ -102,7 +102,7 @@ describe('crewLines', () => {
         name: 'Magpie',
         currentHeat: 4,
         status: { ...sound, overheating: true, destroyedSystems: ['Heat Sink'] },
-        attention: true,
+        attention: true
       },
       {
         ...mech,
@@ -111,13 +111,13 @@ describe('crewLines', () => {
         linkId: 'kettle',
         name: 'Kettle',
         status: { ...sound, destroyed: true },
-        attention: true,
-      },
-    ],
+        attention: true
+      }
+    ]
   }
   const seats: BoardSources['seats'] = [
     { pilotId: 'vex', mount: { kind: 'boarded', mechId: 'magpie' }, resolving: crush },
-    { pilotId: 'rook', mount: { kind: 'foot' }, resolving: null },
+    { pilotId: 'rook', mount: { kind: 'foot' }, resolving: null }
   ]
 
   test('one line per crewmate, this seat first, with their numbers and their problems', () => {
@@ -137,7 +137,7 @@ describe('crewLines', () => {
         problems: [],
         attention: true,
         down: false,
-        resolving: null,
+        resolving: null
       },
       {
         pilotId: 'vex',
@@ -153,7 +153,7 @@ describe('crewLines', () => {
         problems: ['Injured', 'Overheating', 'Heat Sink destroyed'],
         attention: true,
         down: false,
-        resolving: 'Vex is resolving Crush',
+        resolving: 'Vex is resolving Crush'
       },
       {
         pilotId: 'wren',
@@ -168,8 +168,8 @@ describe('crewLines', () => {
         problems: ['Ejected'],
         attention: true,
         down: false,
-        resolving: null,
-      },
+        resolving: null
+      }
     ])
   })
 
@@ -180,14 +180,14 @@ describe('crewLines', () => {
     const down: CrewVitals = {
       pilots: [
         { ...vex, currentHP: 10, status: calm, attention: false },
-        { ...rook, currentHP: 0, attention: false },
+        { ...rook, currentHP: 0, attention: false }
       ],
-      mechs: [{ ...magpie, currentSP: 0, status: sound, attention: false }],
+      mechs: [{ ...magpie, currentSP: 0, status: sound, attention: false }]
     }
     const lines = crewLines(down, [], null)
-    expect(lines.map((l) => [l.name, l.down, l.attention, l.problems[0]])).toEqual([
+    expect(lines.map(l => [l.name, l.down, l.attention, l.problems[0]])).toEqual([
       ['Vex', true, true, 'Down'],
-      ['Rook', true, true, 'Down'],
+      ['Rook', true, true, 'Down']
     ])
     // An unset vital reads full: not Down.
     const unset = crewLines({ ...down, pilots: [{ ...rook, currentHP: null }] }, [], null)
@@ -208,9 +208,9 @@ describe('crewLines', () => {
           maxHP: null,
           maxAP: null,
           boarded: false,
-          mechId: null,
-        },
-      ],
+          mechId: null
+        }
+      ]
     }
     expect(crewLines(blind, [], 'rook')[0]).toMatchObject({ hp: '7', ap: '—' })
   })
@@ -226,8 +226,8 @@ describe('crewLines', () => {
           linkId: 'rook',
           name: 'Rook',
           boarded: false,
-          mechId: 'kettle',
-        },
+          mechId: 'kettle'
+        }
       ],
       mechs: [
         {
@@ -237,9 +237,9 @@ describe('crewLines', () => {
           linkId: 'kettle',
           name: 'Kettle',
           status: { ...sound, ...status },
-          attention: true,
-        },
-      ],
+          attention: true
+        }
+      ]
     })
     const line = (status: Partial<MechStatus>) => crewLines(parked(status), [], 'rook')[0]
 
@@ -267,7 +267,7 @@ describe('crewLines', () => {
           name: 'Pre-gen',
           currentHP: 6,
           boarded: true,
-          mechId: 'pregen-mech',
+          mechId: 'pregen-mech'
         },
         {
           ...pilot,
@@ -276,8 +276,8 @@ describe('crewLines', () => {
           linkId: 'pregen-walker',
           name: 'Walker',
           boarded: false,
-          mechId: 'pregen-spare',
-        },
+          mechId: 'pregen-spare'
+        }
       ],
       mechs: [
         {
@@ -287,23 +287,23 @@ describe('crewLines', () => {
           linkId: 'pregen-mech',
           name: 'Starter',
           currentSP: 9,
-          currentHeat: 1,
+          currentHeat: 1
         },
         {
           ...mech,
           _id: 'r10',
           appId: 'pregen-spare',
           linkId: 'pregen-spare',
-          name: 'Spare',
-        },
-      ],
+          name: 'Spare'
+        }
+      ]
     }
     const templateSeats: BoardSources['seats'] = [
       {
         pilotId: 'pregen-pilot',
         mount: { kind: 'boarded', mechId: 'pregen-mech' },
-        resolving: crush,
-      },
+        resolving: crush
+      }
     ]
     const [boarded, onFoot] = crewLines(template, templateSeats, 'pregen-pilot')
     expect(boarded).toMatchObject({
@@ -313,7 +313,7 @@ describe('crewLines', () => {
       ap: '5/5',
       unit: 'In Starter · SP 9/12',
       mech: 'Starter · SP 9/12 · Heat 1/4',
-      resolving: 'Pre-gen is resolving Crush',
+      resolving: 'Pre-gen is resolving Crush'
     })
     expect(onFoot).toMatchObject({
       pilotId: 'pregen-walker',
@@ -321,7 +321,7 @@ describe('crewLines', () => {
       ap: '5/5',
       unit: 'On foot · Spare parked',
       mech: 'Spare parked',
-      mechAttention: false,
+      mechAttention: false
     })
   })
 
@@ -334,7 +334,7 @@ describe('rollLogEntry', () => {
   test("a Game row in the bot's shape, tagged as Play's", () => {
     const roll = {
       description: 'Bonesaw · Core Mechanic · 14 · Success',
-      result: { kind: 'core' as const, roll: 14, outcome: 'Success' },
+      result: { kind: 'core' as const, roll: 14, outcome: 'Success' }
     }
     expect(rollLogEntry('g1', roll, 5)).toEqual({
       gameId: 'g1',
@@ -345,7 +345,7 @@ describe('rollLogEntry', () => {
       field: 'roll',
       before: null,
       after: roll,
-      source: 'play',
+      source: 'play'
     })
   })
 })

@@ -117,7 +117,7 @@ const rowFill = (index: number, marked: boolean): CSSProperties => ({
     ? 'var(--color-ink)'
     : index % 2 === 1
       ? `var(${BAND_VAR})`
-      : 'var(--color-paper)',
+      : 'var(--color-paper)'
 })
 
 export function RollTableInstrument({
@@ -134,7 +134,7 @@ export function RollTableInstrument({
   open = true,
   panelId,
   frame = 'box',
-  density,
+  density
 }: RollTableInstrumentProps) {
   const root = useRef<HTMLDivElement>(null)
   // A Roll on an open table notes the mark it leaves; the first render that
@@ -145,7 +145,7 @@ export function RollTableInstrument({
   // hidden: the one on screen is the one to reveal.
   const marked = () => {
     const all = Array.from(root.current?.querySelectorAll('[aria-current="true"]') ?? [])
-    return all.find((at) => at.getClientRects().length > 0) ?? all[0]
+    return all.find(at => at.getClientRects().length > 0) ?? all[0]
   }
   // A row's text carries its pennant, "Rolled N", so a new roll reads anew.
   const markOf = (at: Element | null | undefined) => at?.textContent ?? ''
@@ -250,7 +250,7 @@ export function RollControl({
   onRoll,
   children,
   size = 'compact',
-  off,
+  off
 }: {
   name: string
   onRoll?: () => void
@@ -353,7 +353,7 @@ function Bands({ id, name, table }: { id?: string; name: string; table: BandsTab
 function Columns({ id, name, table }: { id?: string; name: string; table: ColumnsTable }) {
   const { columns, mark } = table
   // The entry numbers down the edges are the first column's, as the book prints them.
-  const entryKeys = columns[0]?.entries.map((entry) => entry.key) ?? []
+  const entryKeys = columns[0]?.entries.map(entry => entry.key) ?? []
   return (
     <div id={id} className="su-roll__grid">
       <table className="su-roll__table">
@@ -363,7 +363,7 @@ function Columns({ id, name, table }: { id?: string; name: string; table: Column
             <th scope="col" className="su-roll__edge">
               <span className="su-sr-only">{compositionsCopy('entry')}</span>
             </th>
-            {columns.map((column) => (
+            {columns.map(column => (
               <th
                 key={column.key}
                 scope="col"
@@ -384,7 +384,7 @@ function Columns({ id, name, table }: { id?: string; name: string; table: Column
               <th scope="row" className="su-roll__edge">
                 {rollRangeLabel(entryKey)}
               </th>
-              {columns.map((column) => {
+              {columns.map(column => {
                 const entry = column.entries[row]
                 const rolled = !!entry && mark?.column === column.key && mark.entry === entry.key
                 return (
@@ -409,7 +409,7 @@ function Columns({ id, name, table }: { id?: string; name: string; table: Column
           column's range over its entries, two up, so nothing scrolls sideways.
           One of the two shows at a time; the other is display:none. */}
       <div className="su-roll__stack">
-        {columns.map((column) => {
+        {columns.map(column => {
           const half = Math.ceil(column.entries.length / 2)
           return (
             <section
@@ -417,7 +417,7 @@ function Columns({ id, name, table }: { id?: string; name: string; table: Column
               className="su-roll__stack-col"
               aria-label={compositionsCopy('column', {
                 name,
-                rollRangeLabel: rollRangeLabel(column.key),
+                rollRangeLabel: rollRangeLabel(column.key)
               })}
             >
               <div

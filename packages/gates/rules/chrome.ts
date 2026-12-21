@@ -129,7 +129,7 @@ const FRAMES: Record<string, string> = {
   'apps/web/src/reference/HomeFront.tsx':
     "the home show's ink plates (a slide's pitch plate, the signed-in strip)",
   'apps/web/src/components/containers/ModalShell.tsx':
-    "a dialog band's control slot (ink when the band prints paper: the danger rust)",
+    "a dialog band's control slot (ink when the band prints paper: the danger rust)"
 }
 
 const isTest = (rel: string) => rel.includes('/__tests__/') || /\.test\.tsx?$/.test(rel)
@@ -147,20 +147,20 @@ const GROUND_PROPS: { pattern: RegExp; what: string }[] = [
   { pattern: /\bonInk\b/, what: 'an `onInk` prop' },
   {
     pattern: /(?<![\w-])onPaper(?:\??:\s*boolean|=\{|(?=\s*\/?>))/,
-    what: 'an `onPaper` prop (the ground, read off the frame inverted)',
+    what: 'an `onPaper` prop (the ground, read off the frame inverted)'
   },
   {
     pattern: /(?<![\w-])onDark(?:\??:\s*boolean|=\{|(?=\s*\/?>))/,
-    what: 'an `onDark` prop (the ground under another name)',
+    what: 'an `onDark` prop (the ground under another name)'
   },
   { pattern: /(?<![\w-])ground=["'{]/, what: 'a `ground` prop' },
   { pattern: /(?<![\w-])ground\??:\s*'(?:paper|ink)'/, what: 'a `ground` prop type' },
   {
     pattern: /\bsurface(?:=\{?|\??:\s*)["'](?:on-)?ink["']/,
-    what: 'an ink `surface` (the ground as a plate)',
+    what: 'an ink `surface` (the ground as a plate)'
   },
   { pattern: /["']on-ink["']/, what: "an `'on-ink'` value" },
-  { pattern: /\binverse=\{/, what: "Stat's `inverse` (the ground as a prop)" },
+  { pattern: /\binverse=\{/, what: "Stat's `inverse` (the ground as a prop)" }
 ]
 
 function scanGroundSignal(root: string): Finding[] {
@@ -178,7 +178,7 @@ function scanGroundSignal(root: string): Finding[] {
         out.push({
           file: rel,
           line: i + 1,
-          detail: `\`data-ground\` outside a frame: ${text.trim()}`,
+          detail: `\`data-ground\` outside a frame: ${text.trim()}`
         })
       }
     })
@@ -224,7 +224,7 @@ function splitTop(text: string, sep: RegExp): string[] {
     }
   }
   parts.push(text.slice(start))
-  return parts.map((p) => p.trim()).filter(Boolean)
+  return parts.map(p => p.trim()).filter(Boolean)
 }
 
 /** The focus state a selector's subject (its last compound) is in, if any. */
@@ -255,7 +255,7 @@ function scanFocusRing(root: string): Finding[] {
           out.push({
             file: rel,
             line,
-            detail: `${selectorText.replace(/\s+/g, ' ')} { ${decl} }`,
+            detail: `${selectorText.replace(/\s+/g, ' ')} { ${decl} }`
           })
         }
       }
@@ -279,7 +279,7 @@ function scanDialogWidth(root: string): Finding[] {
     for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const selectorText = (m[1] ?? '').trim()
       if (selectorText.startsWith('@')) continue
-      const dialog = splitTop(selectorText, /,/).some((sel) =>
+      const dialog = splitTop(selectorText, /,/).some(sel =>
         DIALOG_SUBJECT.test(splitTop(sel, /[\s>+~]/).at(-1) ?? '')
       )
       if (!dialog) continue
@@ -323,10 +323,10 @@ function scanOneToaster(root: string): Finding[] {
   if (found.length === 1 && found[0]?.file === TOASTER_HOME) return []
   if (found.length === 0) {
     return [
-      { file: TOASTER_HOME, line: 1, detail: 'no `<Toaster` element: toasts have nowhere to show' },
+      { file: TOASTER_HOME, line: 1, detail: 'no `<Toaster` element: toasts have nowhere to show' }
     ]
   }
-  return found.filter((f) => f.file !== TOASTER_HOME || found.length > 1)
+  return found.filter(f => f.file !== TOASTER_HOME || found.length > 1)
 }
 
 /** The one offline notice. */
@@ -340,7 +340,7 @@ function scanOfflineCopy(root: string): Finding[] {
     root,
     ['.ts', '.tsx'],
     OFFLINE_COPY,
-    (rel) => isTest(rel) || rel === OFFLINE_HOME || rel === OFFLINE_WORDS
+    rel => isTest(rel) || rel === OFFLINE_HOME || rel === OFFLINE_WORDS
   )
 }
 
@@ -361,7 +361,7 @@ const ROLE_HOMES = {
   // Its row's pick (a radio whose label is the row's name, L7) and an index's sorting head stamp (L2).
   ledger: 'apps/web/src/components/entity/Ledger.tsx',
   // The open form's row opener and a folding sub-group's head (L1, L3).
-  ledgerOpen: 'apps/web/src/components/entity/LedgerOpen.tsx',
+  ledgerOpen: 'apps/web/src/components/entity/LedgerOpen.tsx'
 } as const
 
 /** A JSX field element, to its self-closing end (`=>` in a handler holds no `/>`). */
@@ -379,8 +379,8 @@ function lineAt(text: string, index: number): number {
 /** Every `.tsx` source but the tests, comments blanked. */
 function jsxSources(root: string): [string, string][] {
   return listFiles(root, [SRC], ['.tsx'])
-    .filter((rel) => !isTest(rel))
-    .map((rel) => [rel, stripComments(readFileSync(join(root, rel), 'utf8'))])
+    .filter(rel => !isTest(rel))
+    .map(rel => [rel, stripComments(readFileSync(join(root, rel), 'utf8'))])
 }
 
 function scanRawFields(root: string): Finding[] {
@@ -393,7 +393,7 @@ function scanRawFields(root: string): Finding[] {
       out.push({
         file: rel,
         line,
-        detail: `a raw <${m[1]}>: ${text.split('\n')[line - 1]?.trim()}`,
+        detail: `a raw <${m[1]}>: ${text.split('\n')[line - 1]?.trim()}`
       })
     }
   }
@@ -404,7 +404,7 @@ function scanRawFields(root: string): Finding[] {
 function scanOutside(root: string, pattern: RegExp, ...homes: string[]): Finding[] {
   const out: Finding[] = []
   for (const [rel, text] of jsxSources(root)) {
-    if (homes.some((home) => rel.startsWith(home))) continue
+    if (homes.some(home => rel.startsWith(home))) continue
     text.split('\n').forEach((line, i) => {
       if (pattern.test(line)) out.push({ file: rel, line: i + 1, detail: line.trim() })
     })
@@ -422,7 +422,7 @@ const BUTTON_RECIPE_HOMES = new Set([
   'apps/web/src/components/atoms/buttonVariants.ts',
   'apps/web/src/components/atoms/Button.tsx',
   'apps/web/src/components/atoms/Toggle.tsx',
-  'apps/web/src/components/containers/HeaderMenu.tsx',
+  'apps/web/src/components/containers/HeaderMenu.tsx'
 ])
 
 /** A call of the button recipe. */
@@ -470,106 +470,106 @@ const RULES: ChromeRule[] = [
     mode: 'zero',
     rule: 'chrome K1 — a surface declares its ground once, `data-ground` on its frame; components read it in CSS, never through a prop',
     fix: "Drop the prop: style the component for paper, and add its ink look as `[data-ground='ink'] .su-…` in its stylesheet. A new frame (a band, plate or pill that IS a ground) sets `data-ground` and joins FRAMES in packages/gates/rules/chrome.ts.",
-    scan: scanGroundSignal,
+    scan: scanGroundSignal
   },
   {
     id: 'paper-mix',
     mode: 'zero',
     rule: 'chrome K1 — paper on ink is `--color-paper-NN` alone, never a `color-mix()` of paper',
     fix: 'Use the paper step: `var(--color-paper-85|70|60|30|15)` in CSS, `color.paper85|70|60|30|15` in a style object.',
-    scan: scanPaperMix,
+    scan: scanPaperMix
   },
   {
     id: 'focus-ring',
     mode: 'zero',
     rule: 'chrome K9 — one focus ring: a focused rule sets only `--focus-ring-shadow` (and the forced-colors transparent outline)',
     fix: 'Give the element `FOCUS_RING` (`su-focus-ring`), or make the rule `outline: 3px solid transparent; box-shadow: var(--focus-ring-shadow)` and nothing else; move a hover colour, underline or border to a `:hover` rule of its own. A clipped element draws the ring on its frame with `:has(… :focus-visible)`.',
-    scan: scanFocusRing,
+    scan: scanFocusRing
   },
   {
     id: 'dialog-width',
     mode: 'zero',
     rule: "chrome K7 — a dialog is narrow, default or page, from `ModalShell`'s `width`; no stylesheet caps a dialog",
     fix: 'Delete the cap and pass `ModalShell` `width="narrow"` (a confirm, a short prompt, a picker of one thing), `"default"` (the rest) or `"page"` (the detail Page, or a searcher that shows one).',
-    scan: scanDialogWidth,
+    scan: scanDialogWidth
   },
   {
     id: 'one-toaster',
     mode: 'zero',
     rule: 'chrome K5 — one toaster per document: the one `<Toaster` is the one `ToasterMount` draws',
     fix: "Render `<ToasterMount />` where a surface needs toasts (the app root, an SRD island that toasts); it shares the document's one toaster. Never render `<Toaster` outside components/containers/Toaster.tsx.",
-    scan: scanOneToaster,
+    scan: scanOneToaster
   },
   {
     id: 'offline-copy',
     mode: 'zero',
     rule: 'chrome K5 — offline is one notice in one wording, `SyncBadge` in the bar',
     fix: 'Withdraw the control or say the consequence here ("That change was not saved") and leave the condition to `SyncBadge`, which is in the bar whenever the app is offline.',
-    scan: scanOfflineCopy,
+    scan: scanOfflineCopy
   },
   {
     id: 'roll-tier',
     mode: 'zero',
     rule: "chrome K5 (ruleset §3.4) — the roll tiers are the Discord bot's; no web surface or notice wears one",
     fix: 'A state is `statusOk` / `statusWarn` / `statusBad` (`--color-status-*`); a roll result is the readout and the row mark, the same for every outcome; a notice is in ink. The bot reads `DISCORD_ROLL_ACCENT`.',
-    scan: scanRollTier,
+    scan: scanRollTier
   },
   {
     id: 'raw-field',
     mode: 'zero',
     rule: 'hard rule R16 (chrome Roles) — a field is `Input` or `Textarea` (16px, so an iPhone never zooms), never a raw <input> or <textarea> outside the atoms and the Ledger’s row pick (L7)',
     fix: 'Render `Input` (`size="compact"` beside Compact buttons) or `Textarea` from components/index, labelled by `Field` or an `aria-label`; a check is `Checkbox`, a choice `Radio`, a search `SearchField`.',
-    scan: scanRawFields,
+    scan: scanRawFields
   },
   {
     id: 'raw-label',
     mode: 'zero',
     rule: "hard rule R16 (chrome Roles) — a field's label is `Field`'s one treatment, never a hand-rolled <label> (the Ledger's row pick aside, L7)",
     fix: 'Wrap the control in `Field label="…" htmlFor={id}`; a lone check takes `Checkbox hitArea` for its 44px square.',
-    scan: (root) => scanOutside(root, RAW_LABEL, ATOMS, ROLE_HOMES.ledger),
+    scan: root => scanOutside(root, RAW_LABEL, ATOMS, ROLE_HOMES.ledger)
   },
   {
     id: 'breadcrumb-nav',
     mode: 'zero',
     rule: 'hard rule R16 (chrome Roles) — a trail is `BreadcrumbTrail`, which owns its `nav aria-label="Breadcrumb"`',
     fix: 'Render `BreadcrumbTrail breadcrumbs={…} placement="bar|row|band"` (`link={AppLink}` in the app); on a page band, provide it through `ChapterBandTrail`.',
-    scan: (root) => scanOutside(root, BREADCRUMB_NAV, ROLE_HOMES.breadcrumb),
+    scan: root => scanOutside(root, BREADCRUMB_NAV, ROLE_HOMES.breadcrumb)
   },
   {
     id: 'step-current',
     mode: 'zero',
     rule: 'hard rule R16 (chrome Roles) — a stepper is `WizShell`, the one `aria-current="step"`',
     fix: "Draw the steps with `WizShell` (its `band={false}` under a page's own band), driven by `useWizardFlow`'s `shell`.",
-    scan: (root) => scanOutside(root, STEP_CURRENT, ROLE_HOMES.step),
+    scan: root => scanOutside(root, STEP_CURRENT, ROLE_HOMES.step)
   },
   {
     id: 'button-href',
     mode: 'zero',
     rule: 'hard rule R16 (ruleset §6.5) — a link drawn as a button is `Button href`, a button is `Button`: the recipe `buttonVariants(` only in Button, Toggle and HeaderMenu',
     fix: "Render `<Button href=\"/route\" variant=… size=…>` (it draws the surface's `AppLink` in the app, a plain anchor on a static page; `linkAs` for a host outside the surface, `back` for a way back, drawn as BackLabel) or `<Button onClick=…>`; drop the `textDecoration: 'none'` override, `.su-btn` has none.",
-    scan: (root) =>
+    scan: root =>
       scanLines(
         root,
         ['.ts', '.tsx'],
         BUTTON_RECIPE,
-        (rel) => isTest(rel) || BUTTON_RECIPE_HOMES.has(rel)
-      ),
+        rel => isTest(rel) || BUTTON_RECIPE_HOMES.has(rel)
+      )
   },
   {
     id: 'raw-button',
     mode: 'zero',
     rule: 'hard rule R16 (ruleset §6.5) — a button is `Button` (its variant, Size and `href`), never a raw <button> outside the atoms and an index Ledger’s sorting head (L2)',
     fix: 'Render `<Button variant=… size=… onClick=…>` (`href` for a link, `back` for a way back) from components/index; a look no variant draws is an atom in components/atoms/ (`ChipButton`, `TrackStep`, `ToggleCard`, or a new one named in its law).',
-    scan: (root) => scanOutside(root, RAW_BUTTON, ATOMS, ROLE_HOMES.ledger, ROLE_HOMES.ledgerOpen),
+    scan: root => scanOutside(root, RAW_BUTTON, ATOMS, ROLE_HOMES.ledger, ROLE_HOMES.ledgerOpen)
   },
   {
     id: 'stat-text',
     mode: 'zero',
     rule: 'ruleset §3.7 — every `label | value` is a `Stat`, never JSX text such as `SP {n}`',
     fix: 'Render `<Stat label="SP" value={n} />` (with `max` for a reading out of a maximum, `size` for the line); in a sentence, say it in words around the number ("4 Hit Points"), never as a label and a value.',
-    scan: (root) => jsxSources(root).flatMap(([rel, text]) => statTextFindings(rel, text)),
+    scan: root => jsxSources(root).flatMap(([rel, text]) => statTextFindings(rel, text))
   },
-  ...MARKUP_RULES,
+  ...MARKUP_RULES
 ]
 
 export const chromeLaws: RuleSet = {
@@ -587,5 +587,5 @@ export const chromeLaws: RuleSet = {
     const out: Record<string, Finding[]> = {}
     for (const rule of RULES) out[rule.id] = rule.scan(root)
     return out
-  },
+  }
 }

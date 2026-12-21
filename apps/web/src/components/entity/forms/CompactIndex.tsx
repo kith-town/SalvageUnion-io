@@ -75,7 +75,7 @@ function tileArtWindow(url: string): CSSVarStyle | undefined {
     '--su-index-art-left': String(left),
     '--su-index-art-top': String(top),
     '--su-index-art-width': String(width),
-    '--su-index-art-height': String(height),
+    '--su-index-art-height': String(height)
   }
 }
 
@@ -101,7 +101,7 @@ export function CompactIndex({
   lead = false,
   priority = false,
   missingArt,
-  artUrl,
+  artUrl
 }: CompactIndexProps) {
   const surface = useEntitySurface()
   const target = useLinkTarget(mode, model.ref)
@@ -117,16 +117,16 @@ export function CompactIndex({
   // alone (TL, SP), so the name keeps
   // its room, and its body is the rest as chips (Upkeep, Upgrade, POP).
   const spared =
-    lead && !leadText && model.facts.some((f) => f.key.startsWith(MEASURE_KEY) && !kept.includes(f))
+    lead && !leadText && model.facts.some(f => f.key.startsWith(MEASURE_KEY) && !kept.includes(f))
   const facts = factCells(
     model.facts.filter(
-      (fact) => kept.includes(fact) || (!spared && !fact.key.startsWith(MEASURE_KEY))
+      fact => kept.includes(fact) || (!spared && !fact.key.startsWith(MEASURE_KEY))
     ),
     omit
   )
   const spare = spared
     ? factCells(
-        model.facts.filter((fact) => !kept.includes(fact)),
+        model.facts.filter(fact => !kept.includes(fact)),
         omit
       )
     : []
@@ -223,7 +223,7 @@ export function CompactIndex({
                 durations: [],
                 facts,
                 tags: [],
-                ...(model.cost ? { cost: model.cost } : {}),
+                ...(model.cost ? { cost: model.cost } : {})
               }}
               menu={contentful ? undefined : <MoreChip />}
             />

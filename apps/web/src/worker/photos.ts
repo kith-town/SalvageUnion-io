@@ -51,7 +51,7 @@ type Identify = (request: Request, env: PhotosEnv) => Promise<Identity | null>
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json;charset=UTF-8', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'application/json;charset=UTF-8', 'cache-control': 'no-store' }
   })
 }
 

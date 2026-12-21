@@ -59,9 +59,9 @@ const MOCK_TYPES: Array<RefCrawler & { schemaName: string }> = [
       choices: [
         { id: 'battle-name-1', name: 'Name' },
         { id: BATTLE_KEEPSAKE_ID, name: 'Keepsake' },
-        { id: BATTLE_MOTTO_ID, name: 'Motto' },
-      ],
-    },
+        { id: BATTLE_MOTTO_ID, name: 'Motto' }
+      ]
+    }
   },
   {
     id: 'augmented-type',
@@ -77,10 +77,10 @@ const MOCK_TYPES: Array<RefCrawler & { schemaName: string }> = [
       hitPoints: 0,
       choices: [
         { id: 'aug-name-1', name: 'Name' },
-        { id: 'aug-desc-1', name: 'Description' },
-      ],
-    },
-  },
+        { id: 'aug-desc-1', name: 'Description' }
+      ]
+    }
+  }
 ]
 
 async function patchCrawlers(): Promise<() => void> {
@@ -107,7 +107,7 @@ function makeCrawler(overrides?: Partial<Crawler>): Crawler {
     crawlerBays: [],
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -149,8 +149,8 @@ describe('CrawlerSheet — the type and its special NPC', () => {
       type: BATTLE_REF,
       typeNpc: { npcName: 'Vex' },
       bayChoices: {
-        [BATTLE_REF]: { [BATTLE_KEEPSAKE_ID]: ['A dog tag'], [BATTLE_MOTTO_ID]: ['No retreat'] },
-      },
+        [BATTLE_REF]: { [BATTLE_KEEPSAKE_ID]: ['A dog tag'], [BATTLE_MOTTO_ID]: ['No retreat'] }
+      }
     })
     renderIdentity(crawler, makeStubStore(crawler))
 
@@ -180,7 +180,7 @@ describe('CrawlerSheet — the type and its special NPC', () => {
       'crawler',
       crawler.id,
       {
-        bayChoices: { [BATTLE_REF]: { [BATTLE_MOTTO_ID]: ['No retreat'] } },
+        bayChoices: { [BATTLE_REF]: { [BATTLE_MOTTO_ID]: ['No retreat'] } }
       },
       LIVE_SHEET_MANUAL
     )
@@ -257,7 +257,7 @@ describe('CrawlerSchema — type/typeNpc legacy tolerance', () => {
     const { CrawlerSchema } = await import('game-domain/schemas/crawler')
     const typed = makeCrawler({
       type: BATTLE_REF,
-      typeNpc: { npcName: 'Vex', npcCurrentHP: 8, condition: 'intact' },
+      typeNpc: { npcName: 'Vex', npcCurrentHP: 8, condition: 'intact' }
     })
     const result = CrawlerSchema.safeParse(typed)
     expect(result.success).toBe(true)

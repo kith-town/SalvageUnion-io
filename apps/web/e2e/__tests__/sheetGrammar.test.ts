@@ -10,7 +10,7 @@ import {
   EMPTY_LINES,
   findSheetGrammar,
   SHEET_VITAL_WORDS,
-  scanSheetGrammar,
+  scanSheetGrammar
 } from '../_sheetGrammar'
 
 afterAll(() => {
@@ -35,7 +35,7 @@ const HERO = `<div class="su-sheet-hero"><div class="su-sheet-vitals">${vital('h
 const sheet = ({
   corner = `${READ_EDIT}${SHARE}`,
   body = HERO,
-  kind = 'pilot',
+  kind = 'pilot'
 }: {
   corner?: string | null
   body?: string | null
@@ -52,8 +52,7 @@ const scan = (html: string, edit = false, carries = false) => {
   document.body.innerHTML = html
   return scanSheetGrammar({ edit, carries, words: SHEET_VITAL_WORDS, emptyLines: EMPTY_LINES })
 }
-const details = (html: string, edit = false) =>
-  scan(html, edit).map((f) => `${f.rule}: ${f.detail}`)
+const details = (html: string, edit = false) => scan(html, edit).map(f => `${f.rule}: ${f.detail}`)
 
 describe('shell', () => {
   test('a Live Sheet with its corner, Read | Edit and hero is within the law', () => {
@@ -63,20 +62,20 @@ describe('shell', () => {
 
   test('a page that is no Live Sheet is one finding', () => {
     expect(details('<main><h1>Pilot</h1></main>')).toEqual([
-      'shell: no LiveSheet (`main[data-variant]`)',
+      'shell: no LiveSheet (`main[data-variant]`)'
     ])
   })
 
   test('a band with no corner, and a sheet with no body, are findings', () => {
     expect(details(sheet({ corner: null, body: null, kind: 'mech' }))).toEqual([
       'shell: mech: the band has no corner',
-      'shell: mech: no sheet body',
+      'shell: mech: no sheet body'
     ])
   })
 
   test('a writable sheet offers Read | Edit', () => {
     expect(details(sheet({ corner: SHARE }))).toEqual([
-      'shell: pilot: a writable sheet with no Read | Edit',
+      'shell: pilot: a writable sheet with no Read | Edit'
     ])
     // A sheet the viewer may only read has no Share, so no switch is owed.
     expect(scan(sheet({ corner: '' }))).toEqual([])
@@ -86,7 +85,7 @@ describe('shell', () => {
     const body = `${HERO}<button>Delete pilot</button><button aria-label="Share">⤴</button><button>Shared notes</button>`
     expect(details(sheet({ body }))).toEqual([
       'shell: pilot: "Delete pilot" in the body',
-      'shell: pilot: "Share" in the body',
+      'shell: pilot: "Share" in the body'
     ])
   })
 })
@@ -94,10 +93,10 @@ describe('shell', () => {
 describe('hero and vitals', () => {
   test('the body opens on a SheetHero with its vitals stack', () => {
     expect(details(sheet({ body: '<p>Bonesaw</p>' }))).toEqual([
-      'hero: pilot: the body opens on no SheetHero',
+      'hero: pilot: the body opens on no SheetHero'
     ])
     expect(details(sheet({ body: '<div class="su-sheet-hero"></div>' }))).toEqual([
-      'hero: pilot: no vitals stack',
+      'hero: pilot: no vitals stack'
     ])
   })
 
@@ -115,7 +114,7 @@ describe('hero and vitals', () => {
     const body = `<div class="su-sheet-hero"><div class="su-sheet-vitals">${vital('sp', 'SP')}${vital('heat', 'HEAT heat   capacity')}${vital('morale', 'Morale')}</div></div>`
     expect(details(sheet({ body, kind: 'mech' }))).toEqual([
       'vitals: mech: sp not captioned "Structure Points"',
-      'vitals: mech: a vital "morale" off the map',
+      'vitals: mech: a vital "morale" off the map'
     ])
   })
 })
@@ -129,14 +128,14 @@ describe('Read and Edit', () => {
       '<textarea name="notes"></textarea>',
       '<div role="slider" aria-label="Hit Points"></div>',
       '<button aria-label="Increase Hit Points">+</button>',
-      `<p>${EMPTY_LINES[0]}</p>`,
+      `<p>${EMPTY_LINES[0]}</p>`
     ].join('')
     expect(details(sheet({ body }))).toEqual([
       'read: pilot: a field in Read (Callsign)',
       'read: pilot: a field in Read (notes)',
       'read: pilot: a field in Read (Hit Points)',
       'read: pilot: a stepper in Read (Increase Hit Points)',
-      `read: pilot: an empty section in Read ("${EMPTY_LINES[0]}")`,
+      `read: pilot: an empty section in Read ("${EMPTY_LINES[0]}")`
     ])
   })
 
@@ -147,10 +146,10 @@ describe('Read and Edit', () => {
       '<button aria-label="Remove Ration Pack" class="su-sheet-item__remove"></button>',
       '<button aria-label="Remove Grappling Hook"></button>',
       '<button aria-label="Remove photo"></button>',
-      '<button aria-label="Add gear"></button>',
+      '<button aria-label="Add gear"></button>'
     ].join('')
     expect(details(sheet({ body }), true)).toEqual([
-      'remove: pilot: "Remove Grappling Hook" is not the one remove control',
+      'remove: pilot: "Remove Grappling Hook" is not the one remove control'
     ])
   })
 })
@@ -188,8 +187,8 @@ describe('the sidebar', () => {
       edit: false,
       carries,
       words: SHEET_VITAL_WORDS,
-      emptyLines: EMPTY_LINES,
-    }).map((f) => `${f.rule}: ${f.detail}`)
+      emptyLines: EMPTY_LINES
+    }).map(f => `${f.rule}: ${f.detail}`)
   }
 
   test('at page width it is a column beside the opening and the main column, from the top', () => {
@@ -197,14 +196,14 @@ describe('the sidebar', () => {
     const html = sheet({ body: columns(CARRIED) })
     const hero = {
       '.su-sheet-columns__hero': [0, 0, 900, 400],
-      '.su-sheet-columns__main': [0, 424, 900, 800],
+      '.su-sheet-columns__main': [0, 424, 900, 800]
     }
     expect(laidOut(html, { ...hero, '[data-sheet-aside]': [924, 0, 352, 600] })).toEqual([])
     expect(laidOut(html, { ...hero, '[data-sheet-aside]': [0, 1248, 900, 300] })).toEqual([
-      'aside: pilot: the sidebar is not beside the sheet',
+      'aside: pilot: the sidebar is not beside the sheet'
     ])
     expect(laidOut(html, { ...hero, '[data-sheet-aside]': [924, 424, 352, 600] })).toEqual([
-      'aside: pilot: the sidebar is not beside the sheet',
+      'aside: pilot: the sidebar is not beside the sheet'
     ])
   })
 
@@ -216,14 +215,14 @@ describe('the sidebar', () => {
       laidOut(html, {
         ...hero,
         '[data-sheet-aside]': [16, 624, 358, 300],
-        '.su-sheet-columns__main': [16, 948, 358, 800],
+        '.su-sheet-columns__main': [16, 948, 358, 800]
       })
     ).toEqual([])
     expect(
       laidOut(html, {
         ...hero,
         '[data-sheet-aside]': [16, 1800, 358, 300],
-        '.su-sheet-columns__main': [16, 624, 358, 800],
+        '.su-sheet-columns__main': [16, 624, 358, 800]
       })
     ).toEqual(['aside: pilot: the sidebar is not stacked under the opening'])
   })
@@ -232,14 +231,14 @@ describe('the sidebar', () => {
     wide(true)
     expect(laidOut(sheet({ body: columns(null) }), {})).toEqual(['aside: pilot: no sidebar'])
     expect(laidOut(sheet({ body: columns(CARRIED) }), {})).toEqual([
-      'aside: pilot: the sidebar is collapsed',
+      'aside: pilot: the sidebar is collapsed'
     ])
     const folding = `<div class="su-slab-section__head su-slab-section__head--fold"></div>${CARRIED}`
     expect(
       laidOut(sheet({ body: columns(folding) }), {
         '.su-sheet-columns__hero': [0, 0, 900, 400],
         '.su-sheet-columns__main': [0, 424, 900, 800],
-        '[data-sheet-aside]': [924, 0, 352, 600],
+        '[data-sheet-aside]': [924, 0, 352, 600]
       })
     ).toEqual(['aside: pilot: a section in the sidebar folds'])
   })
@@ -251,7 +250,7 @@ describe('the sidebar', () => {
       laidOut(sheet({ body: columns(bay) }), {
         '.su-sheet-columns__hero': [0, 0, 900, 400],
         '.su-sheet-columns__main': [0, 424, 900, 800],
-        '[data-sheet-aside]': [924, 0, 352, 600],
+        '[data-sheet-aside]': [924, 0, 352, 600]
       })
     ).toEqual([])
   })
@@ -263,7 +262,7 @@ describe('the sidebar', () => {
       laidOut(sheet({ body: outside, kind: 'mech' }), {
         '.su-sheet-columns__hero': [0, 0, 900, 400],
         '.su-sheet-columns__main': [0, 424, 900, 800],
-        '[data-sheet-aside]': [924, 0, 352, 600],
+        '[data-sheet-aside]': [924, 0, 352, 600]
       })
     ).toEqual(['aside: mech: carried things outside the sidebar (mech)'])
     expect(laidOut(sheet({ body: columns(null), kind: 'npc' }), {}, false)).toEqual([])
@@ -273,7 +272,7 @@ describe('the sidebar', () => {
         {
           '.su-sheet-columns__hero': [0, 0, 900, 400],
           '.su-sheet-columns__main': [0, 424, 900, 800],
-          '[data-sheet-aside]': [924, 0, 352, 600],
+          '[data-sheet-aside]': [924, 0, 352, 600]
         },
         false
       )
@@ -295,7 +294,7 @@ describe('dashboard', () => {
   test('what the unit carries is in its side column', () => {
     const body = dash('<div data-storage-side="mech"></div>', '<p>Weapons</p>')
     expect(scan(sheet({ body, kind: 'mech' }), true, true)).toEqual([
-      { rule: 'aside', detail: 'mech: carried things outside the sidebar (mech)' },
+      { rule: 'aside', detail: 'mech: carried things outside the sidebar (mech)' }
     ])
   })
 })
@@ -310,10 +309,10 @@ describe('findSheetGrammar', () => {
           waitFor: async () => {
             waited.push(selector)
             if (!opening) throw new Error('Timeout 30000ms exceeded')
-          },
-        }),
+          }
+        })
       }),
-      evaluate: async <A, R>(read: (arg: A) => R, arg: A) => read(arg),
+      evaluate: async <A, R>(read: (arg: A) => R, arg: A) => read(arg)
     }
     return { page: page as never, waited }
   }
@@ -322,7 +321,7 @@ describe('findSheetGrammar', () => {
     document.body.innerHTML = sheet({ corner: SHARE })
     const { page, waited } = browser(true)
     expect(await findSheetGrammar(page, { edit: false, carries: false })).toEqual([
-      { rule: 'shell', detail: 'pilot: a writable sheet with no Read | Edit' },
+      { rule: 'shell', detail: 'pilot: a writable sheet with no Read | Edit' }
     ])
     expect(waited).toEqual(['main[data-variant] :is(.su-sheet-hero, .su-dash)'])
   })
@@ -331,7 +330,7 @@ describe('findSheetGrammar', () => {
     document.body.innerHTML = '<main><h1>Pilot</h1></main>'
     const { page } = browser(false)
     expect(await findSheetGrammar(page, { edit: true, carries: true })).toEqual([
-      { rule: 'shell', detail: 'no LiveSheet (`main[data-variant]`)' },
+      { rule: 'shell', detail: 'no LiveSheet (`main[data-variant]`)' }
     ])
   })
 })

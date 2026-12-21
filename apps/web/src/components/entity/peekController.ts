@@ -269,7 +269,7 @@ export function installPeekController(doc: Document, callbacks: PeekControllerCa
     ['pointerup', onPointerEnd, true],
     ['pointercancel', onPointerEnd, true],
     ['click', onClick as EventListener, true],
-    ['contextmenu', onContextMenu as EventListener, true],
+    ['contextmenu', onContextMenu as EventListener, true]
   ]
   for (const [type, listener, capture] of listeners) doc.addEventListener(type, listener, capture)
 
@@ -283,6 +283,6 @@ export function installPeekController(doc: Document, callbacks: PeekControllerCa
       for (const [type, listener, capture] of listeners) {
         doc.removeEventListener(type, listener, capture)
       }
-    },
+    }
   }
 }

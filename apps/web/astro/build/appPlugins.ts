@@ -28,12 +28,12 @@ export function baseStylesheetModule(): Plugin {
     configResolved({ command }) {
       build = command === 'build'
     },
-    resolveId: (source) => (source === id ? resolved : undefined),
+    resolveId: source => (source === id ? resolved : undefined),
     async load(source) {
       if (source !== resolved) return undefined
       const href = build ? (await buildBaseStylesheet()).href : DEV_BASE_STYLESHEET
       return `export default ${JSON.stringify({ href })}`
-    },
+    }
   }
 }
 
@@ -65,7 +65,7 @@ export function appShellInDev(): Plugin {
       return () => {
         server.middlewares.stack.unshift({ route: '', handle: shell })
       }
-    },
+    }
   }
 }
 

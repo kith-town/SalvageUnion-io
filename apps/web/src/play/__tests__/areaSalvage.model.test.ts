@@ -11,7 +11,7 @@ const SCRAP: AreaSalvageResult = {
   scrapQty: 2,
   areaTl: 3,
   requiresPlayerChoice: false,
-  itemCount: 0,
+  itemCount: 0
 }
 
 const JACKPOT: AreaSalvageResult = {
@@ -20,7 +20,7 @@ const JACKPOT: AreaSalvageResult = {
   band: 'jackpot',
   scrapQty: 0,
   requiresPlayerChoice: true,
-  itemCount: 1,
+  itemCount: 1
 }
 
 const haul = (carried: number, leftBehind: number) => ({ carried, leftBehind, patch: null })

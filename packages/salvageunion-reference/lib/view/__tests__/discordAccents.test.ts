@@ -11,7 +11,7 @@ import {
   DISCORD_NEUTRAL_ACCENT,
   DISCORD_ROLL_ACCENT,
   DISCORD_TONE_ACCENT,
-  discordAccent,
+  discordAccent
 } from '../discordAccents'
 
 const css = readFileSync(

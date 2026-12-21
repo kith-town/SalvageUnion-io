@@ -10,7 +10,7 @@ import {
   PLAYER,
   profile,
   STRANGER,
-  table,
+  table
 } from './harness'
 
 describe('making a Game', () => {
@@ -20,7 +20,7 @@ describe('making a Game', () => {
       gameId: 'g1',
       name: '  Tenacity ',
       profile: profile('Org'),
-      at: AT,
+      at: AT
     })
     expect(room.roster.read(CREATOR)).toMatchObject({
       gameId: 'g1',
@@ -28,14 +28,14 @@ describe('making a Game', () => {
       mediator: true,
       tableRunner: true,
       memberCount: 1,
-      crawlerName: null,
+      crawlerName: null
     })
     expect(() =>
       emptyRoom().room.roster.create(CREATOR, {
         gameId: 'g2',
         name: ' ',
         profile: profile('O'),
-        at: AT,
+        at: AT
       })
     ).toThrow('A Game needs a name')
   })
@@ -83,8 +83,8 @@ describe('making a Game', () => {
     room.roster.setMediator(MEDIATOR, CREATOR, true)
     const mediators = room.store
       .members()
-      .filter((m) => m.mediator)
-      .map((m) => m.userId)
+      .filter(m => m.mediator)
+      .map(m => m.userId)
     expect(mediators).toEqual([CREATOR])
   })
 
@@ -104,7 +104,7 @@ describe('making a Game', () => {
     for (const statement of GAME_ROOM_ONE_GM) sql.exec(statement)
     expect(room.roster.read(MEDIATOR)).toMatchObject({ mediator: true })
     expect(room.roster.read(CREATOR)).toMatchObject({ mediator: false, tableRunner: false })
-    expect(room.roster.members(CREATOR).map((m) => m.userId)).toContain(CREATOR)
+    expect(room.roster.members(CREATOR).map(m => m.userId)).toContain(CREATOR)
   })
 })
 
@@ -116,7 +116,7 @@ describe("a Game's settings and plan (ADR-067)", () => {
     room.roster.updateSettings(MEDIATOR, { name: '  Rust Coast ', description: ' A long haul. ' })
     expect(room.roster.read(PLAYER)).toMatchObject({
       name: 'Rust Coast',
-      description: 'A long haul.',
+      description: 'A long haul.'
     })
     expect(() => room.roster.updateSettings(MEDIATOR, { name: ' ' })).toThrow('A Game needs a name')
     expect(() => room.roster.updateSettings(MEDIATOR, { description: 'x'.repeat(281) })).toThrow(
@@ -134,7 +134,7 @@ describe("a Game's settings and plan (ADR-067)", () => {
     const plan = {
       schemaVersion: 1 as const,
       notes: 'The Glass Wastes.',
-      sessions: [{ id: 's1', date: '2026-12-01', title: 'The crossing', note: 'Ambush at dusk.' }],
+      sessions: [{ id: 's1', date: '2026-12-01', title: 'The crossing', note: 'Ambush at dusk.' }]
     }
     expect(() => room.plan.write(PLAYER, plan, AT)).toThrow()
     room.plan.write(MEDIATOR, plan, AT)
@@ -142,11 +142,11 @@ describe("a Game's settings and plan (ADR-067)", () => {
     // A scene may name an encounter: the shape is there for the next layer.
     const withScene = {
       ...plan,
-      sessions: [{ ...plan.sessions[0], scenes: [{ id: 'c1', title: 'Dusk', encounterId: 'e1' }] }],
+      sessions: [{ ...plan.sessions[0], scenes: [{ id: 'c1', title: 'Dusk', encounterId: 'e1' }] }]
     }
     room.plan.write(MEDIATOR, withScene, AT + 1)
     expect(room.plan.read(MEDIATOR).sessions[0]?.scenes).toEqual([
-      { id: 'c1', title: 'Dusk', encounterId: 'e1' },
+      { id: 'c1', title: 'Dusk', encounterId: 'e1' }
     ])
   })
 })
@@ -155,7 +155,7 @@ describe('a plan’s notes are their author’s (ADR-067 §4, r2 B3)', () => {
   const plan = {
     schemaVersion: 1 as const,
     notes: 'Vex works for the corpo.',
-    sessions: [{ id: 's1', date: '2026-12-01', title: 'The crossing', note: 'Ambush at dusk.' }],
+    sessions: [{ id: 's1', date: '2026-12-01', title: 'The crossing', note: 'Ambush at dusk.' }]
   }
   const handOver = (room: ReturnType<typeof table>['room'], to: string, from: string) => {
     const c = { room, actor: from, gameId: 'g1', at: AT + 5 }
@@ -170,7 +170,7 @@ describe('a plan’s notes are their author’s (ADR-067 §4, r2 B3)', () => {
     expect(room.plan.read(PLAYER)).toEqual({
       schemaVersion: 1,
       notes: '',
-      sessions: [{ id: 's1', date: '2026-12-01', title: 'The crossing', note: '' }],
+      sessions: [{ id: 's1', date: '2026-12-01', title: 'The crossing', note: '' }]
     })
     // What the new Mediator writes is theirs, and the first one's is kept for them.
     room.plan.write(
@@ -214,7 +214,7 @@ describe('a plan’s notes are their author’s (ADR-067 §4, r2 B3)', () => {
     // Their notes, each session's with its day; the title is the table's, not theirs to read now.
     expect(room.plan.readOwn(MEDIATOR)).toEqual({
       notes: 'Vex works for the corpo.',
-      sessions: [{ date: '2026-12-01', note: 'Ambush at dusk.' }],
+      sessions: [{ date: '2026-12-01', note: 'Ambush at dusk.' }]
     })
     // The new Mediator wrote nothing, and reads nobody else's.
     expect(room.plan.readOwn(PLAYER)).toBeNull()
@@ -249,8 +249,8 @@ describe('a plan’s notes are their author’s (ADR-067 §4, r2 B3)', () => {
         sessions: [
           ...plan.sessions,
           { id: 's0', date: '2026-11-01', note: 'Past.' },
-          { id: 's2', note: 'Undated.' },
-        ],
+          { id: 's2', note: 'Undated.' }
+        ]
       },
       AT
     )
@@ -285,9 +285,9 @@ describe('the invite URL', () => {
   test('a profile change reaches the roster', () => {
     const { room } = table()
     room.roster.updateProfile(PLAYER, { displayName: 'Rook', avatarUrl: 'https://a/b.png' })
-    expect(room.roster.members(CREATOR).find((m) => m.userId === PLAYER)).toMatchObject({
+    expect(room.roster.members(CREATOR).find(m => m.userId === PLAYER)).toMatchObject({
       displayName: 'Rook',
-      avatarUrl: 'https://a/b.png',
+      avatarUrl: 'https://a/b.png'
     })
   })
 })
@@ -303,10 +303,10 @@ describe('ending a Game', () => {
 
     expect(() => room.roster.disband(CREATOR, AT)).toThrow('Only the Mediator')
     const first = room.roster.disband(MEDIATOR, AT)
-    expect(first.deliveries.map((d) => [d.parcel.unit.id, d.to]).sort()).toEqual([
+    expect(first.deliveries.map(d => [d.parcel.unit.id, d.to]).sort()).toEqual([
       ['c1', MEDIATOR],
       ['p1', PLAYER],
-      ['p2', MEDIATOR],
+      ['p2', MEDIATOR]
     ])
     expect(first.deliveries[0]?.parcel.links).toEqual([])
     // MD3-03: what is on the field goes with the Game, handed to nobody.
@@ -316,8 +316,8 @@ describe('ending a Game', () => {
       room.units.create(PLAYER, { id: 'p3', kind: 'pilot', body: bodies.pilot('p3'), at: AT })
     ).toThrow('This Game is ending')
     // Asked again, it answers the same leases, so a retry delivers each once.
-    expect(room.roster.disband(MEDIATOR, AT + 1).deliveries.map((d) => d.parcel.leaseId)).toEqual(
-      first.deliveries.map((d) => d.parcel.leaseId)
+    expect(room.roster.disband(MEDIATOR, AT + 1).deliveries.map(d => d.parcel.leaseId)).toEqual(
+      first.deliveries.map(d => d.parcel.leaseId)
     )
   })
 
@@ -326,7 +326,7 @@ describe('ending a Game', () => {
     room.units.create(MEDIATOR, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT })
     room.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
     expect(room.roster.forgetMember(MEDIATOR)).toEqual({ empty: false, promoted: CREATOR })
-    expect(room.units.list(PLAYER).map((u) => u.id)).toEqual(['c1'])
+    expect(room.units.list(PLAYER).map(u => u.id)).toEqual(['c1'])
     // The longest-standing member left is the Game's GM now.
     expect(room.roster.read(CREATOR)?.mediator).toBe(true)
     expect(room.roster.read(PLAYER)?.mediator).toBe(false)

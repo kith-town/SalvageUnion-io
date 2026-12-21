@@ -43,7 +43,7 @@ export function State({ kind, children, actions, actionsClassName, className, st
       heading: '',
       message: '',
       className: className ? `su-state ${className}` : 'su-state',
-      style,
+      style
     },
     children,
     actions ? (

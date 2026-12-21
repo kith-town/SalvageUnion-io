@@ -31,14 +31,14 @@ const STACK = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[12],
-  padding: `${space[12]} ${space[20]} ${space[20]}`,
+  padding: `${space[12]} ${space[20]} ${space[20]}`
 } satisfies CSSProperties
 
 const PICKS = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 
 /** The guides it shows, in the book's order, by slug. */
@@ -81,7 +81,7 @@ export function SetbacksDialog({ open, onOpenChange, target, onPick }: SetbacksD
           <Button size="mini" disabled={damage === null} onClick={() => pick('damage')}>
             {mediatorCopy('setbackDamage', {
               amount: SETBACK_AMOUNT,
-              unit: damage === null ? mediatorCopy('spOrHp') : fieldLabel(damage.field),
+              unit: damage === null ? mediatorCopy('spOrHp') : fieldLabel(damage.field)
             })}
           </Button>
           <Button size="mini" disabled={heat === null} onClick={() => pick('heat')}>
@@ -89,7 +89,7 @@ export function SetbacksDialog({ open, onOpenChange, target, onPick }: SetbacksD
           </Button>
         </div>
         {ready
-          ? GUIDES.map((slug) => {
+          ? GUIDES.map(slug => {
               const guide = SalvageUnionReference.Guides.getBySlug(slug)
               return guide === undefined ? null : <ReferenceEntityCard key={slug} data={guide} />
             })

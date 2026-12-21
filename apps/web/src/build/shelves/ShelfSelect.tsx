@@ -46,7 +46,7 @@ export function useShelfSelect(
   const [last, setLast] = useState<string | undefined>(undefined)
   if (remove === undefined || all.filter(pickable).length < 2)
     return { bar: undefined, check: undefined }
-  const shown = order.filter((id) => checked.has(id) && pickable(id))
+  const shown = order.filter(id => checked.has(id) && pickable(id))
   const stop = () => {
     setOn(false)
     setChecked(new Set())
@@ -55,7 +55,7 @@ export function useShelfSelect(
   const click = (id: string, event: MouseEvent<HTMLInputElement>) => {
     const next = !checked.has(id)
     const ids = rangeOf(order, last, id, event.shiftKey).filter(pickable)
-    setChecked((held) => {
+    setChecked(held => {
       const out = new Set(held)
       for (const one of ids) {
         if (next) out.add(one)
@@ -97,9 +97,9 @@ export function useShelfSelect(
               aria-label={buildShelvesCopy('selectName', { name })}
               checked={checked.has(id)}
               onChange={() => undefined}
-              onClick={(event) => click(id, event)}
+              onClick={event => click(id, event)}
             />
           ) : undefined
-      : undefined,
+      : undefined
   }
 }

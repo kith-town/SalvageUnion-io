@@ -45,5 +45,5 @@ export const momentCopy = messages({
   withdraw: 'Withdraw',
   withdrawAskOf: 'Withdraw the roll asked of {seat}',
   noSeatToAsk: 'No seat at the table yet.',
-  tableSays: '{pilot} is resolving this. Shared with the table since Activate.',
+  tableSays: '{pilot} is resolving this. Shared with the table since Activate.'
 })

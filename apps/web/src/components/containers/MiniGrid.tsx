@@ -46,7 +46,7 @@ export function MiniGrid({
   play = false,
   id,
   className,
-  style,
+  style
 }: MiniGridProps) {
   return (
     <ul

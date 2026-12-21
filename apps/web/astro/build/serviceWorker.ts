@@ -20,7 +20,7 @@ import {
   SHELL_PAGES,
   SITE_WORKER,
   strategyFor,
-  workerConfig,
+  workerConfig
 } from '../../src/pwa'
 
 const LIFECYCLE = new URL('./sw-lifecycle.js', import.meta.url)
@@ -55,10 +55,10 @@ export async function serviceWorkerFor(distDir: string): Promise<string> {
       site: 'SalvageUnion.io',
       config: workerConfig({
         version,
-        shellFiles: shellFiles.map((file) => `/${file}`),
-        precache: precached.map((file) => `/${file}`),
+        shellFiles: shellFiles.map(file => `/${file}`),
+        precache: precached.map(file => `/${file}`)
       }),
-      strategyFor,
+      strategyFor
     })}\n${lifecycle}`
   // The worker's own text too (the kit's code, the routing, the settings): a new worker under
   // the same version would fill, and on a failed install delete, the caches the live one reads.

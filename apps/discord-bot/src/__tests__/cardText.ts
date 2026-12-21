@@ -9,7 +9,7 @@ import type { ContainerData } from '../container'
 
 /** Every text the card renders, in block order — section text included. */
 export function cardTexts(data: ContainerData): string[] {
-  return data.blocks.flatMap((block) => {
+  return data.blocks.flatMap(block => {
     if (block.kind === 'text') return [block.content]
     if (block.kind === 'section') return block.text
     return []
@@ -36,5 +36,5 @@ export function cardUrl(data: ContainerData): string | undefined {
  * `**Name**\nvalue`, an inline run is `**Name** value` lines.
  */
 export function blockStarting(data: ContainerData, prefix: string): string | undefined {
-  return cardTexts(data).find((text) => text.startsWith(prefix))
+  return cardTexts(data).find(text => text.startsWith(prefix))
 }

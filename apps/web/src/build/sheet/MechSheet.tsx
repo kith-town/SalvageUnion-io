@@ -38,7 +38,7 @@ const SHEET = {
   containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[24],
+  gap: tokens.space[24]
 } satisfies CSSProperties
 
 /** "No chassis yet" and its one act, on a line. */
@@ -46,7 +46,7 @@ const NO_CHASSIS = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 type MechSheetProps = {
@@ -100,7 +100,7 @@ export function MechSheet({
   crawler = null,
   crawlerReadOnly = false,
   linkedUnits,
-  pilotAbilities,
+  pilotAbilities
 }: MechSheetProps) {
   const storeState = store()
   // Which collection's shared picker modal is open ('+ Add' — unified edit
@@ -114,7 +114,7 @@ export function MechSheet({
     readOnly,
     crawler,
     crawlerReadOnly,
-    pilotAbilities,
+    pilotAbilities
   })
   const actions = useMechSheetActions({ mech, store, storeState, crawler, pilotAbilities })
   const phone = usePhone()
@@ -125,11 +125,11 @@ export function MechSheet({
     // fixed by its stat block and never tracks the Union Crawler.
     <SlabSection fold="open" title={buildSheetCopy('partners')}>
       <Stack gap={12}>
-        {(mech.partners ?? []).map((partner) => (
+        {(mech.partners ?? []).map(partner => (
           <div key={partner.id} id={`partner-${partner.id}`} className="su-partner-anchor">
             <PartnerCard
               found={{ partner, hostKind: 'mech', host: mech }}
-              fielded={(mech.partners ?? []).filter((p) => p.hostRef === partner.hostRef).length}
+              fielded={(mech.partners ?? []).filter(p => p.hostRef === partner.hostRef).length}
               readOnly={readOnly}
               store={store}
             />

@@ -17,7 +17,7 @@ import {
   POOL_RENDER_MS,
   rail,
   setViewport,
-  threeEquipment,
+  threeEquipment
 } from './entitySearcherHarness'
 
 const initial = { width: window.innerWidth, height: window.innerHeight }
@@ -61,7 +61,7 @@ describe('EntitySearcher — a phone (390×844)', () => {
           schema="equipment"
           selected={[eq.id]}
           onToggle={() => {}}
-          idOf={(i) => i.id}
+          idOf={i => i.id}
           chosenLabel="Equipped"
           budget={{ label: 'Inventory slots', used: 2, max: 5 }}
         />
@@ -94,7 +94,7 @@ describe('EntitySearcher — a phone (390×844)', () => {
           schema="equipment"
           selected={[]}
           onToggle={() => {}}
-          idOf={(i) => i.id}
+          idOf={i => i.id}
           chosenLabel="Equipped"
           budget={{ label: 'Inventory slots', used: 2, max: 5 }}
         />
@@ -227,7 +227,7 @@ describe('EntitySearcher — the rail on a wide screen', () => {
           schema="equipment"
           selected={[eq.id]}
           onToggle={() => {}}
-          idOf={(i) => i.id}
+          idOf={i => i.id}
           chosenLabel="Equipped"
           budget={{ label: 'Inventory slots', used: 2, max: 5 }}
           onClose={() => {}}

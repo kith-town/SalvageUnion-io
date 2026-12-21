@@ -28,7 +28,7 @@ const LAST_UPDATED = '17 December 2026'
 const BASICS = privacyBasics({
   site: 'SalvageUnion.io',
   contact: 'admin@salvageunion.io',
-  signIn: 'kith',
+  signIn: 'kith'
 })
 
 /** The page's h2s, in order: its "On this page" rail. */
@@ -42,7 +42,7 @@ const CONTENTS = [
   pagesCopy('analytics'),
   pagesCopy('thirdParties'),
   pagesCopy('exportAndDelete'),
-  ...BASICS.map((section) => section.heading),
+  ...BASICS.map(section => section.heading)
 ]
 
 const TITLE = pageTitle(pagesCopy('privacyPolicy'))
@@ -60,8 +60,8 @@ function page(): PageResult {
         name: TITLE,
         description: DESCRIPTION,
         url: PAGE_URL,
-        isPartOf: WEBSITE,
-      },
+        isPartOf: WEBSITE
+      }
     },
     children: (
       <DocPage
@@ -210,7 +210,7 @@ function page(): PageResult {
             </p>
           </div>
 
-          {BASICS.map((section) => (
+          {BASICS.map(section => (
             <div key={section.id}>
               <Slab as="h2" label={section.heading} />
               {section.paragraphs.map((line, index) => (
@@ -220,7 +220,7 @@ function page(): PageResult {
               ))}
               {section.items ? (
                 <ul style={{ ...LIST, ...AFTER_LIST }}>
-                  {section.items.map((item) => (
+                  {section.items.map(item => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
@@ -229,11 +229,11 @@ function page(): PageResult {
           ))}
         </section>
       </DocPage>
-    ),
+    )
   }
 }
 
 export const privacyPage: PageModule = {
   pattern: '/privacy',
-  page,
+  page
 }

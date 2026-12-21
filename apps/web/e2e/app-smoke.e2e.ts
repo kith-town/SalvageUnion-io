@@ -14,7 +14,7 @@ test.use({ account: 'anonymous' })
  * covered, signed in, by the other e2e specs in the nightly suite.
  */
 test('the roster loads and asks a signed-out visitor to sign in', { tag: '@pr' }, async ({
-  page,
+  page
 }) => {
   await openApp(page, '/')
 

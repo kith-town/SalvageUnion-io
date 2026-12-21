@@ -5,7 +5,7 @@ const copy = messages({
   plain: 'Save',
   one: 'Upgrade to Tech {tl}',
   two: 'Step {step} of {count}',
-  twice: '{name} and {name}',
+  twice: '{name} and {name}'
 })
 
 describe('messages', () => {

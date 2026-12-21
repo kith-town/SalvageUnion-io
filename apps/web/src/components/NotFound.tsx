@@ -55,7 +55,7 @@ export function NotFound({ search, didYouMean, back }: NotFoundProps) {
         <nav className="su-not-found__chapters" aria-labelledby="not-found-chapters">
           <Slab as="h2" id="not-found-chapters" label={componentsCopy('orOpenAChapter')} flush />
           <ul className="su-grid su-not-found__chapter-list">
-            {CHAPTER_REFS.map((chapter) => (
+            {CHAPTER_REFS.map(chapter => (
               <li key={chapter.id}>
                 {/* The home index's chapter column: a top band in the
                     chapter's colour over its name (ruleset §3.10: colour

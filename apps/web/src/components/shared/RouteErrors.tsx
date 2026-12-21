@@ -54,14 +54,14 @@ const ERROR_DUMP = {
   margin: 0,
   maxWidth: '100%',
   overflow: 'auto',
-  textAlign: 'left',
+  textAlign: 'left'
 } satisfies CSSProperties
 
 /** A route's error screen: the panel centred in the route's own content. */
 const ROUTE_SHELL = {
   display: 'flex',
   justifyContent: 'center',
-  padding: space[24],
+  padding: space[24]
 } satisfies CSSProperties
 
 /** The error text itself — development builds only. */
@@ -105,7 +105,7 @@ function CrashReport({ error }: { error: unknown }) {
         variant="ghost"
         href={newIssueUrl({
           title: sharedCopy('crashIssueTitle', { route }),
-          body: sharedCopy('crashIssueBody', { details }),
+          body: sharedCopy('crashIssueBody', { details })
         })}
         linkAs="a"
         target="_blank"
@@ -126,7 +126,7 @@ export function RootErrorComponent({ error }: ErrorComponentProps) {
       <RecoveryPanel
         title={sharedCopy('somethingWentWrong')}
         message={sharedCopy('theAppHitAnUnexpected', {
-          savedWorkCopy: savedWorkCopy(currentStatus()),
+          savedWorkCopy: savedWorkCopy(currentStatus())
         })}
         action={{ label: sharedCopy('tryAgain'), onClick: () => window.location.reload() }}
         more={<CrashReport error={error} />}
@@ -151,14 +151,14 @@ export function RouteErrorComponent({ error, reset }: ErrorComponentProps) {
       <RecoveryPanel
         title={sharedCopy('thisPageHitAnError')}
         message={sharedCopy('somethingOnThisPageDid', {
-          savedWorkCopy: savedWorkCopy(currentStatus()),
+          savedWorkCopy: savedWorkCopy(currentStatus())
         })}
         action={{
           label: sharedCopy('tryAgain'),
           onClick: () => {
             reset()
             void router.invalidate()
-          },
+          }
         }}
         more={<CrashReport error={error} />}
       >

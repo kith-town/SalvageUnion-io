@@ -20,7 +20,7 @@ import {
   SHELL_PAGES,
   SITE_MANIFEST,
   strategyFor,
-  workerConfig,
+  workerConfig
 } from '../pwa'
 
 const ORIGIN = 'https://salvageunion.io'
@@ -31,7 +31,7 @@ const strategy = (path: string, mode = 'no-cors', method = 'GET') =>
 const config = workerConfig({
   version: 'v',
   shellFiles: ['/favicon.ico'],
-  precache: ['/assets/main.1a.js'],
+  precache: ['/assets/main.1a.js']
 })
 
 describe('the app paths', () => {
@@ -47,8 +47,8 @@ describe('the app paths', () => {
     '/',
     '/chassis/',
     '/builder/',
-    '/playbook/',
-  ])('%s is the app exactly where routeInApp says so', (path) => {
+    '/playbook/'
+  ])('%s is the app exactly where routeInApp says so', path => {
     expect(APP_PATH.test(path)).toBe(routeInApp(path) !== null)
   })
 
@@ -63,7 +63,7 @@ describe('the app paths', () => {
 describe('navigations', () => {
   test.each(['/chassis/', '/buildings/', '/', appPath('/pilots/x'), GAMES_ROOT])(
     '%s is a page: the network first',
-    (path) => {
+    path => {
       expect(strategy(path, 'navigate')).toBe('page')
     }
   )
@@ -114,8 +114,8 @@ describe('files', () => {
     'greembeem/toast.js',
     'Powered_by_Salvage_Black.webp',
     'web-app-manifest-192x192.png',
-    'web-app-manifest-maskable-512x512.png',
-  ])('%s is kept in the shell and served from it', (file) => {
+    'web-app-manifest-maskable-512x512.png'
+  ])('%s is kept in the shell and served from it', file => {
     expect(isShellFile(file)).toBe(true)
     expect(strategy(`/${file}`)).toBe('refresh')
   })
@@ -127,8 +127,8 @@ describe('files', () => {
     '_headers',
     'chassis/mule/index.html',
     'assets/main.1a.js',
-    'api/v1/chassis.json',
-  ])('%s is not in the shell, and not served from it', (file) => {
+    'api/v1/chassis.json'
+  ])('%s is not in the shell, and not served from it', file => {
     expect(isShellFile(file)).toBe(false)
     if (!file.startsWith('assets/')) expect(strategy(`/${file}`)).toBe('bypass')
   })
@@ -175,10 +175,10 @@ describe('the one install', () => {
   const images: Image[] = [
     ...manifest.icons,
     ...manifest.screenshots,
-    ...manifest.shortcuts.flatMap((shortcut: { icons: Image[] }) => shortcut.icons),
+    ...manifest.shortcuts.flatMap((shortcut: { icons: Image[] }) => shortcut.icons)
   ]
 
-  test.each(images.map((image) => [image.src, image] as const))(
+  test.each(images.map(image => [image.src, image] as const))(
     '%s is a PNG of the size the manifest declares',
     (_src, image) => {
       expect(image.type).toBe('image/png')
@@ -199,7 +199,7 @@ describe('the one install', () => {
 
   test.each(['wide', 'narrow'])(
     'has %s screenshots the fuller install dialog accepts, all one shape',
-    (form) => {
+    form => {
       const shots = manifest.screenshots.filter((shot: Image) => shot.form_factor === form)
       expect(shots.length).toBeGreaterThanOrEqual(1)
       const shapes = shots.map((shot: Image) => {
@@ -224,7 +224,7 @@ describe('the one install', () => {
     expect(manifest.shortcuts.map((s: { name: string; url: string }) => [s.name, s.url])).toEqual([
       ['Reference', '/reference/'],
       ['Builder', '/build/'],
-      ['Campaigns', '/campaigns/'],
+      ['Campaigns', '/campaigns/']
     ])
     for (const { url } of manifest.shortcuts) expect(url.startsWith(manifest.scope)).toBe(true)
   })

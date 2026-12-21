@@ -27,18 +27,18 @@ import { undoToast } from './undoToast.model'
 
 // Each picker is a chunk of its own, fetched when it first opens (`useOpenedOnce`).
 const MechChassisPickerModal = lazy(() =>
-  import('../mech/MechChassisPickerModal').then((m) => ({ default: m.MechChassisPickerModal }))
+  import('../mech/MechChassisPickerModal').then(m => ({ default: m.MechChassisPickerModal }))
 )
 const ChassisModderPickerModal = lazy(() =>
-  import('./ChassisModderPickerModal').then((m) => ({ default: m.ChassisModderPickerModal }))
+  import('./ChassisModderPickerModal').then(m => ({ default: m.ChassisModderPickerModal }))
 )
 
 export function ChangeChassis({ mech, patch }: { mech: Mech; patch: SheetPatch }) {
   const [open, setOpen] = useState(false)
   const mounted = useOpenedOnce(open)
-  const saved = usePatterns((s) => s.mechPatterns)
+  const saved = usePatterns(s => s.mechPatterns)
   // The pattern the band names: a new chassis unlinks it, and the picker says so (r8 E3).
-  const pattern = mechPatternStamp(mech, (id) => saved.find((each) => each.id === id)?.name)?.name
+  const pattern = mechPatternStamp(mech, id => saved.find(each => each.id === id)?.name)?.name
   return (
     <>
       <Button size="compact" onClick={() => setOpen(true)}>
@@ -58,7 +58,7 @@ export function ChangeChassis({ mech, patch }: { mech: Mech; patch: SheetPatch }
                 name: mech.name,
                 chassisRef: mech.chassisRef,
                 systems: mech.systems,
-                modules: mech.modules,
+                modules: mech.modules
               }
               const name = resolveChassisRef(chassisRef)?.name ?? chassisRef
               // A mech still named for its chassis is named for the new one (r5 C10).
@@ -90,7 +90,7 @@ export function ChangeChassis({ mech, patch }: { mech: Mech; patch: SheetPatch }
 
 export function ChassisModderControl({
   chassisModder,
-  onModChassis,
+  onModChassis
 }: {
   chassisModder: NonNullable<MechSheetModel['chassisModder']>
   /** Write the added Chassis Ability (null removes it). */

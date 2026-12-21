@@ -22,7 +22,7 @@ export const CALL_ARGS = {
   'games.names': GAME,
   'games.create': z.object({
     name: z.string(),
-    templateOrigin: z.string().optional(),
+    templateOrigin: z.string().optional()
   }),
   'games.destroy': GAME.extend({ dropTemplateUnits: z.boolean().optional() }),
   'games.setMediator': GAME.extend({ userId: z.string(), mediator: z.boolean() }),
@@ -40,7 +40,7 @@ export const CALL_ARGS = {
   'templates.list': z.object({}),
   'templates.createGame': z.object({
     templateId: z.string(),
-    name: z.string().optional(),
+    name: z.string().optional()
   }),
   'ownership.assign': GAME.extend({ entityId: z.string(), userId: z.string().optional() }),
   'ownership.unassign': GAME.extend({ entityId: z.string() }),
@@ -54,7 +54,7 @@ export const CALL_ARGS = {
   'channelBindings.bindHere': z.object({
     channelId: z.string().min(1),
     gameId: z.string(),
-    instanceId: z.string().min(1),
+    instanceId: z.string().min(1)
   }),
   'channelBindings.places': z.object({}),
   'channelBindings.bindPicked': z.object({ gameId: z.string(), channelId: z.string().min(1) }),
@@ -62,12 +62,12 @@ export const CALL_ARGS = {
   'kith.character': GAME,
   'kith.link': GAME.extend({
     link: z.string().max(500).nullable(),
-    off: z.literal(true).optional(),
+    off: z.literal(true).optional()
   }),
   'kith.hide': GAME.extend({ hidden: z.boolean() }),
   'kith.answer': GAME.extend({
     sessionId: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/),
-    intent: z.enum(['in', 'maybe', 'out']),
+    intent: z.enum(['in', 'maybe', 'out'])
   }),
   'channelBindings.postRoll': z.object({
     gameId: z.string().optional(),
@@ -75,7 +75,7 @@ export const CALL_ARGS = {
     roll: z.object({
       tableName: z.string(),
       rolls: z.array(z.number()),
-      label: z.string().optional(),
-    }),
-  }),
+      label: z.string().optional()
+    })
+  })
 } satisfies Record<GameCallName, z.ZodType>

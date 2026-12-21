@@ -18,7 +18,7 @@ const ROW = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const NOTE = { color: tokens.color.ink75, margin: 0 } satisfies CSSProperties
@@ -27,7 +27,7 @@ export function GameChannelPicker({ gameId }: { gameId: string }) {
   const places = useGamesQuery('channelBindings.places', {})
   const bind = useServerAction(useGamesCall('channelBindings.bindPicked'), {
     failure: channelPickCopy('bindPickedDidNotLand'),
-    toastId: 'game-channel-pick',
+    toastId: 'game-channel-pick'
   })
   const [picked, setPicked] = useState('')
   if (places === undefined) return <Pending label={channelPickCopy('yourChannels')} />
@@ -40,12 +40,12 @@ export function GameChannelPicker({ gameId }: { gameId: string }) {
           chevron
           aria-label={channelPickCopy('pickAChannel')}
           value={picked}
-          onChange={(e) => setPicked(e.target.value)}
+          onChange={e => setPicked(e.target.value)}
         >
           <option value="">{channelPickCopy('pickAChannel')}</option>
-          {places.servers.map((server) => (
+          {places.servers.map(server => (
             <optgroup key={server.guildId} label={server.name}>
-              {server.channels.map((c) => (
+              {server.channels.map(c => (
                 <option key={c.channelId} value={c.channelId}>
                   {c.categoryName === null ? `#${c.name}` : `${c.categoryName} · #${c.name}`}
                 </option>

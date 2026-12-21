@@ -31,7 +31,7 @@ import type { SheetPatch } from './sheetViewProps.model'
 import { undoToast } from './undoToast.model'
 
 const SavePatternDialog = lazy(() =>
-  import('../mech/Pattern/SavePatternDialog').then((m) => ({ default: m.SavePatternDialog }))
+  import('../mech/Pattern/SavePatternDialog').then(m => ({ default: m.SavePatternDialog }))
 )
 
 const LINE = {
@@ -39,7 +39,7 @@ const LINE = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[8],
-  margin: `0 0 ${tokens.space[16]}`,
+  margin: `0 0 ${tokens.space[16]}`
 } satisfies CSSProperties
 
 const WORDS = { flex: '1 1 16rem', margin: 0 } satisfies CSSProperties
@@ -57,7 +57,7 @@ async function updatePattern(mech: Mech, stamp: PatternStamp, patternId: string)
 export function PatternCatchUp({
   mech,
   stamp,
-  patch,
+  patch
 }: {
   mech: Mech
   stamp: PatternStamp & { loadout: NonNullable<PatternStamp['loadout']> }
@@ -76,7 +76,7 @@ export function PatternCatchUp({
     const wrote = { systems: [...loadout.systems], modules: [...loadout.modules] }
     patch?.(wrote)
     undoToast(buildSheetCopy('broughtUpToDate', names), () => patch?.(before), mech.id, {
-      wrote,
+      wrote
     })
   }
   return (

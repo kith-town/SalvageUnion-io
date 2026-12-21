@@ -32,7 +32,7 @@ import {
   isPicked,
   pickRadio,
   removeOne,
-  withWizardStore,
+  withWizardStore
 } from '../../__tests__/wizardHarness'
 import { CrawlerWizard } from '../CrawlerWizard'
 
@@ -64,7 +64,7 @@ async function expandRow(name: string): Promise<void> {
  */
 function weaponSystemAtTL(tl: number): { id: string; name: string } {
   const found = SalvageUnionReference.Systems.findAll(
-    (s) => typeof s.techLevel === 'number' && s.techLevel === tl && isWeaponSystem(s)
+    s => typeof s.techLevel === 'number' && s.techLevel === tl && isWeaponSystem(s)
   )[0]
   if (!found) throw new Error(`No weapons system at TL ${tl} in reference data`)
   return found as { id: string; name: string }
@@ -73,14 +73,14 @@ function weaponSystemAtTL(tl: number): { id: string; name: string } {
 /** All WEAPONS systems at or below a tech level. */
 function weaponSystemsUpToTL(tl: number): Array<{ id: string; name: string }> {
   return SalvageUnionReference.Systems.findAll(
-    (s) => typeof s.techLevel === 'number' && s.techLevel <= tl && isWeaponSystem(s)
+    s => typeof s.techLevel === 'number' && s.techLevel <= tl && isWeaponSystem(s)
   ) as Array<{ id: string; name: string }>
 }
 
 /** First NON-weapon system at a tech level — must NOT appear in the catalog. */
 function nonWeaponSystemAtTL(tl: number): { id: string; name: string } {
   const found = SalvageUnionReference.Systems.findAll(
-    (s) => typeof s.techLevel === 'number' && s.techLevel === tl && !isWeaponSystem(s)
+    s => typeof s.techLevel === 'number' && s.techLevel === tl && !isWeaponSystem(s)
   )[0]
   if (!found) throw new Error(`No non-weapon system at TL ${tl} in reference data`)
   return found as { id: string; name: string }
@@ -105,7 +105,7 @@ describe('CrawlerWizard — create mode', () => {
       body,
       headSeq: 1,
       fieldSeqs: {},
-      updatedAt: 1,
+      updatedAt: 1
     })
     await act(async () => {
       foldRoomMessage(gameScope('g1'), {
@@ -113,10 +113,10 @@ describe('CrawlerWizard — create mode', () => {
         units: [
           unit('pilot', pilotFixture({ id: 'p1', gameId: 'g1' })),
           unit('pilot', pilotFixture({ id: 'p2', gameId: 'g1' })),
-          unit('mech', mechFixture({ id: 'm1', gameId: 'g1' })),
+          unit('mech', mechFixture({ id: 'm1', gameId: 'g1' }))
         ],
         records: { game: [{ appId: 'game', body: { primaryCrawlerId: null }, updatedAt: 0 }] },
-        links: [],
+        links: []
       })
     })
     expect(view.container.textContent).toContain('(This Game has 2 Pilots and 1 Mech so far.)')
@@ -154,7 +154,7 @@ describe('CrawlerWizard — create mode', () => {
     await waitFor(() => screen.getByRole('radio', { name: 'Battle' }))
     expect(container.querySelector('.su-wiz-compare-layout--wide')).not.toBeNull()
     const head = (label: string) =>
-      [...container.querySelectorAll('thead th')].find((th) => th.textContent === label)
+      [...container.querySelectorAll('thead th')].find(th => th.textContent === label)
     expect(head('Ability')?.getAttribute('data-kind')).toBe('line')
     expect(head('Ability')?.hasAttribute('data-phone')).toBe(true)
     expect(head('Weapons')?.hasAttribute('data-phone')).toBe(false)
@@ -314,25 +314,25 @@ describe('CrawlerWizard — create mode', () => {
 
       // Base bay set seeded (expansion bays excluded), NPCs at max HP (4)
       // where the bay has one.
-      const baseBays = SalvageUnionReference.CrawlerBays.all().filter((b) => !b.expansion)
+      const baseBays = SalvageUnionReference.CrawlerBays.all().filter(b => !b.expansion)
       expect(c.crawlerBays?.length).toBe(baseBays.length)
-      const expansionBays = SalvageUnionReference.CrawlerBays.all().filter((b) => b.expansion)
+      const expansionBays = SalvageUnionReference.CrawlerBays.all().filter(b => b.expansion)
       expect(expansionBays.length).toBeGreaterThan(0)
       for (const exp of expansionBays) {
-        expect(c.crawlerBays?.some((e) => e.bayRef === getEntitySlug(exp))).toBe(false)
+        expect(c.crawlerBays?.some(e => e.bayRef === getEntitySlug(exp))).toBe(false)
       }
-      const seeded = c.crawlerBays?.find((e) => e.bayRef === getEntitySlug(commandBay))
+      const seeded = c.crawlerBays?.find(e => e.bayRef === getEntitySlug(commandBay))
       expect(seeded?.npcCurrentHP).toBe(4)
       expect(seeded?.npcName).toBe('Maddox')
 
       // Crew Keepsake routed to bayChoices; type NPC persisted to typeNpc.
       const keepsakeId = must(
-        must(must(commandBay.npc).choices).find((ch) => ch.name === 'Keepsake')
+        must(must(commandBay.npc).choices).find(ch => ch.name === 'Keepsake')
       ).id
       expect(c.bayChoices?.[getEntitySlug(commandBay)]?.[keepsakeId]).toEqual(['A medal'])
       expect(c.typeNpc?.npcName).toBe('Vex')
       expect(c.typeNpc?.npcCurrentHP).toBe(10) // the Grizzled Veteran's fixed HP
-      const mottoId = must(must(must(battle.npc).choices).find((ch) => ch.name === 'Motto')).id
+      const mottoId = must(must(must(battle.npc).choices).find(ch => ch.name === 'Motto')).id
       expect(c.bayChoices?.[getEntitySlug(battle)]?.[mottoId]).toEqual(['No retreat'])
     })
     expect(onComplete).toHaveBeenCalledTimes(1)

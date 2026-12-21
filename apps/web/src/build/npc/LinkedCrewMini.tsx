@@ -24,7 +24,7 @@ const STACK = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[6],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 type LinkedCrewMiniProps = {
@@ -62,7 +62,7 @@ export function LinkedCrewMini({ slotName, assignment, fallback }: LinkedCrewMin
         mode={{
           kind: 'link',
           href: `/npcs/${npc.id}`,
-          attrs: { 'aria-label': `Open ${npc.name}` },
+          attrs: { 'aria-label': `Open ${npc.name}` }
         }}
       />
     </div>

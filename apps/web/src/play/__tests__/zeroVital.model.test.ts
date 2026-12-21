@@ -20,18 +20,18 @@ import {
   onPlayTableAsked,
   zeroUnit,
   zeroVitalNotice,
-  zeroVitalTable,
+  zeroVitalTable
 } from '../zeroVital.model'
 
 const mech = { kind: 'mech', unit: { id: 'm-zero', name: 'Rig', chassisRef: 'mule' } } as const
 const pilot = {
   kind: 'pilot',
-  unit: { id: 'p-zero', name: 'Vex Marlow', callsign: 'Hex' },
+  unit: { id: 'p-zero', name: 'Vex Marlow', callsign: 'Hex' }
 } as const
 
-const line = (id: string) => toast.getToasts().find((t) => t.id === id)
+const line = (id: string) => toast.getToasts().find(t => t.id === id)
 /** The strip's notice for a Down unit, keyed as its toast was. */
-const onStrip = (id: string) => screenNoticesNow().find((n) => n.key === id)
+const onStrip = (id: string) => screenNoticesNow().find(n => n.key === id)
 const press = (id: string) => {
   const button = onStrip(id)?.actions as ReactElement<{ onClick: () => void }> | undefined
   button?.props.onClick()
@@ -55,11 +55,11 @@ describe('a vital at 0 says what happens next', () => {
   test('a Mech reaching 0 SP: a Feed line, and the strip leads with a button that asks for Critical Damage (r7 A1)', () => {
     const heard: PlayRoll[] = []
     const asked: string[] = []
-    const stopRolls = onPlayRoll((roll) => heard.push(roll))
-    const stopAsked = onPlayTableAsked((name) => asked.push(name))
+    const stopRolls = onPlayRoll(roll => heard.push(roll))
+    const stopAsked = onPlayTableAsked(name => asked.push(name))
     try {
       zeroVitalNotice(mech, 'currentSP', 6, 0)
-      expect(heard.map((r) => r.label)).toEqual(['Rig · SP 6→0 · roll on Critical Damage'])
+      expect(heard.map(r => r.label)).toEqual(['Rig · SP 6→0 · roll on Critical Damage'])
       expect(heard[0]?.rolls).toEqual([])
       // On the strip, never a toast that leaves on its own.
       expect(line('zero:m-zero:currentSP')).toBeUndefined()
@@ -84,7 +84,7 @@ describe('a vital at 0 says what happens next', () => {
         tableName: 'Critical Damage',
         rolls: [18],
         label: 'Critical Damage',
-        outcome: 'Core Damage',
+        outcome: 'Core Damage'
       })
       expect(downResult('m-zero')).toBe('Critical Damage · 18 · Core Damage')
       // Repaired off 0: the result is not kept any more.
@@ -104,7 +104,7 @@ describe('a vital at 0 says what happens next', () => {
         tableName: 'Critical Damage',
         rolls: [19],
         label: 'Critical Damage',
-        outcome: 'Core Damage: the whole row’s text, which the table marks',
+        outcome: 'Core Damage: the whole row’s text, which the table marks'
       })
       expect(downResult('m-zero')).toBe('Critical Damage · 19 · Core Damage')
       expect(onStrip('zero:m-zero:currentSP')).toBeUndefined()
@@ -122,10 +122,10 @@ describe('a vital at 0 says what happens next', () => {
 
   test('a Pilot reaching 0 HP names Critical Injury, by callsign', () => {
     const heard: PlayRoll[] = []
-    const stop = onPlayRoll((roll) => heard.push(roll))
+    const stop = onPlayRoll(roll => heard.push(roll))
     try {
       zeroVitalNotice(pilot, 'currentHP', 2, 0)
-      expect(heard.map((r) => r.label)).toEqual(['Hex · HP 2→0 · roll on Critical Injury'])
+      expect(heard.map(r => r.label)).toEqual(['Hex · HP 2→0 · roll on Critical Injury'])
     } finally {
       stop()
     }
@@ -155,14 +155,14 @@ describe('a vital at 0 says what happens next', () => {
 
   test('a change that does not end at 0, or began there, says nothing', () => {
     const heard: PlayRoll[] = []
-    const stop = onPlayRoll((roll) => heard.push(roll))
+    const stop = onPlayRoll(roll => heard.push(roll))
     try {
       zeroVitalNotice(mech, 'currentSP', 6, 2)
       zeroVitalNotice(mech, 'currentSP', 0, 0)
       zeroVitalNotice(mech, 'currentEP', 4, 0)
       zeroVitalNotice(null, 'currentSP', 4, 0)
       expect(heard).toEqual([])
-      expect(toast.getToasts().filter((t) => String(t.id).startsWith('zero:'))).toEqual([])
+      expect(toast.getToasts().filter(t => String(t.id).startsWith('zero:'))).toEqual([])
     } finally {
       stop()
     }
@@ -171,9 +171,7 @@ describe('a vital at 0 says what happens next', () => {
   test('the unit is read from the store; a crawler has no such roll', () => {
     const store = {
       get: (kind: 'pilot' | 'mech', id: string) =>
-        kind === 'mech' && id === 'm-zero'
-          ? (mech.unit as unknown as Mech)
-          : (null as Pilot | null),
+        kind === 'mech' && id === 'm-zero' ? (mech.unit as unknown as Mech) : (null as Pilot | null)
     }
     expect(zeroUnit(store, 'mech', 'm-zero')?.kind).toBe('mech')
     expect(zeroUnit(store, 'pilot', 'nobody')).toBeNull()

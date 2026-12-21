@@ -166,7 +166,7 @@ describe("a list's row name on a phone (r8 G4)", () => {
       matches: query.includes('hover: none'),
       media: query,
       addEventListener: () => {},
-      removeEventListener: () => {},
+      removeEventListener: () => {}
     })) as unknown as typeof window.matchMedia
     try {
       render(

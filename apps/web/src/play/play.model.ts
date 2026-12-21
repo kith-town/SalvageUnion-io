@@ -78,7 +78,7 @@ export const PHASE_TONE = {
   onFoot: 'pilot',
   boarded: 'mech',
   downtime: 'play',
-  scene: 'denizen',
+  scene: 'denizen'
 } as const satisfies Record<PlayPhase, ChapterTone>
 
 /** The band while the Stop Sign is up (play.md §17): the stop colour, on every phase. */
@@ -87,7 +87,7 @@ export function pausedBand() {
   const foreground = foregroundOn(background, 'paper')
   return {
     ground: foreground === 'paper' ? ('ink' as const) : ('paper' as const),
-    style: { background, color: `var(--color-${foreground})` } satisfies CSSProperties,
+    style: { background, color: `var(--color-${foreground})` } satisfies CSSProperties
   }
 }
 
@@ -126,12 +126,12 @@ export function pilotHolder(args: {
   members: readonly { userId: string; displayName: string }[] | undefined
 }): PilotHolder | null {
   if (args.viewerId === null) return null
-  const row = args.pilots?.find((p) => (p.appId ?? p._id) === args.pilotId)
+  const row = args.pilots?.find(p => (p.appId ?? p._id) === args.pilotId)
   if (row === undefined || row.ownerId === args.viewerId) return null
   if (row.ownerId === null) return { name: null, unassigned: true }
   return {
-    name: args.members?.find((m) => m.userId === row.ownerId)?.displayName ?? null,
-    userId: row.ownerId,
+    name: args.members?.find(m => m.userId === row.ownerId)?.displayName ?? null,
+    userId: row.ownerId
   }
 }
 
@@ -155,7 +155,7 @@ export function standInStamp(holder: PilotHolder): PlayReadOnly {
   const name = holder.name ?? mediatorCopy('theirPlayer')
   return {
     stamp: mediatorCopy('standingInFor', { name }),
-    says: mediatorCopy('standingInForSays', { name }),
+    says: mediatorCopy('standingInForSays', { name })
   }
 }
 
@@ -173,20 +173,20 @@ export function playReadOnly(
     if (holder.unassigned) {
       return {
         stamp: playCopy('readOnlyUnassigned'),
-        says: playCopy('readOnlyUnassignedSays'),
+        says: playCopy('readOnlyUnassignedSays')
       }
     }
     return holder.name === null
       ? { stamp: playCopy('readOnlyCrewmates'), says: playCopy('readOnlyCrewmatesSays') }
       : {
           stamp: playCopy('readOnlyHolders', { name: holder.name }),
-          says: playCopy('readOnlyHoldersSays', { name: holder.name }),
+          says: playCopy('readOnlyHoldersSays', { name: holder.name })
         }
   }
   if (connection.outdated) {
     return {
       stamp: 'Read-only · outdated',
-      says: playCopy('readOnlyOutdatedSays'),
+      says: playCopy('readOnlyOutdatedSays')
     }
   }
   switch (connection.status) {
@@ -214,7 +214,7 @@ export function liveLabel(here: number | null, of: number | null = null): string
 
 /** The viewer's own pilots in one Game: what its Play buttons open. */
 export function gamePilots(pilots: readonly Pilot[], gameId: string): Pilot[] {
-  return pilots.filter((pilot) => {
+  return pilots.filter(pilot => {
     const container = containerOf(pilot)
     return container.kind === 'game' && container.gameId === gameId
   })
@@ -230,6 +230,6 @@ export function phaseBand(tone: ChapterTone) {
   const foreground = foregroundOn(background, 'ink')
   return {
     ground: foreground === 'paper' ? ('ink' as const) : ('paper' as const),
-    style: { background, color: `var(--color-${foreground})` } satisfies CSSProperties,
+    style: { background, color: `var(--color-${foreground})` } satisfies CSSProperties
   }
 }

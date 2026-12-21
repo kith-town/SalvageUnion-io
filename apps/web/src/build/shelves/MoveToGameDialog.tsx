@@ -45,7 +45,7 @@ const BODY = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],
-  padding: tokens.space[20],
+  padding: tokens.space[20]
 } satisfies CSSProperties
 
 /** The mech assigned to a pilot, where it sits in the pilot's own container: it moves with them. */
@@ -53,9 +53,9 @@ function mechThatFollows(
   store: Pick<ReturnType<typeof useUnits.getState>, 'pilots' | 'mechs' | 'softLinks'>,
   pilotId: string
 ): Movable | null {
-  const pilot = store.pilots.find((p) => p.id === pilotId)
-  const link = store.softLinks.find((l) => l.type === 'mech-to-pilot' && l.to.id === pilotId)
-  const mech = link === undefined ? undefined : store.mechs.find((m) => m.id === link.from.id)
+  const pilot = store.pilots.find(p => p.id === pilotId)
+  const link = store.softLinks.find(l => l.type === 'mech-to-pilot' && l.to.id === pilotId)
+  const mech = link === undefined ? undefined : store.mechs.find(m => m.id === link.from.id)
   if (pilot === undefined || mech === undefined) return null
   if (!sameContainer(containerOf(pilot), containerOf(mech))) return null
   return { id: mech.id, name: mech.name, kind: 'mech' }
@@ -82,12 +82,12 @@ export function MoveToGameDialog({ subject, onClose, games, confirm }: MoveToGam
   const destinations =
     subject && current
       ? moveDestinations({ kind: subject.type, current, games: games ?? [] }).filter(
-          (d) => !sameContainer(d.container, current)
+          d => !sameContainer(d.container, current)
         )
       : []
 
   function gameName(gameId: string): string | null {
-    return games?.find((game) => game._id === gameId)?.name ?? null
+    return games?.find(game => game._id === gameId)?.name ?? null
   }
 
   function pick(next: Container, label: string) {
@@ -126,18 +126,18 @@ export function MoveToGameDialog({ subject, onClose, games, confirm }: MoveToGam
       confirm,
       keep,
       move,
-      moveNow: (to) => {
+      moveNow: to => {
         move(to).catch((err: unknown) =>
           toast.error(failureMessage(err, buildShelvesCopy('notMoved', { name: entity.name })))
         )
-      },
+      }
     })
   }
 
   return (
     <ModalShell
       open={subject !== null}
-      onOpenChange={(open) => {
+      onOpenChange={open => {
         if (!open) onClose()
       }}
       title={
@@ -154,11 +154,11 @@ export function MoveToGameDialog({ subject, onClose, games, confirm }: MoveToGam
           choices={
             games === undefined
               ? undefined
-              : destinations.map((d) =>
+              : destinations.map(d =>
                   d.container.kind === 'shelf' ? { ...d, label: NOT_IN_A_GAME } : d
                 )
           }
-          onPick={(choice) => pick(choice.container, choice.label)}
+          onPick={choice => pick(choice.container, choice.label)}
           loading={buildShelvesCopy('yourGames')}
           empty={
             subject?.type === 'crawler'

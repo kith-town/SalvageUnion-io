@@ -24,7 +24,7 @@ const IDENTITY_LINE = {
   fontSize: tokens.fontSize.caption,
   fontStyle: 'italic',
   margin: 0,
-  padding: `${tokens.space[6]} ${tokens.space[14]} 0`,
+  padding: `${tokens.space[6]} ${tokens.space[14]} 0`
 } satisfies CSSProperties
 
 type CardProps = ComponentProps<typeof ReferenceEntityCard>

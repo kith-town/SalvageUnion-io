@@ -38,11 +38,11 @@ export async function renderNavCatalogModule(): Promise<string> {
   const { SalvageUnionReference } = await import('salvageunion-reference')
   await SalvageUnionReference.preload('all')
   const { buildChapters } = await import('../../src/lib/chapters')
-  const sections = buildChapters().map((chapter) => ({
+  const sections = buildChapters().map(chapter => ({
     id: chapter.id,
     title: chapter.title,
     tone: chapter.tone,
-    rows: chapter.rows.map((row) => ({ label: row.label, href: row.href })),
+    rows: chapter.rows.map(row => ({ label: row.label, href: row.href }))
   }))
 
   if (sections.length === 0) {

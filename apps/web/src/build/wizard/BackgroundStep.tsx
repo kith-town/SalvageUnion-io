@@ -24,7 +24,7 @@ export function BackgroundStep({
   onChange,
   description,
   onDescriptionChange,
-  _rollDeps,
+  _rollDeps
 }: BackgroundStepProps) {
   return (
     <div className="su-wiz-stack su-wiz-stack--20" style={stepColumnStyle}>
@@ -33,14 +33,14 @@ export function BackgroundStep({
         <div className="su-wiz-stack su-wiz-stack--8">
           <RollTableButton
             field="background"
-            onRoll={(value) => onChange(value)}
+            onRoll={value => onChange(value)}
             label={buildWizardCopy('rollBackground')}
             _deps={_rollDeps}
           />
           <Textarea
             id="background-field"
             value={background}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={e => onChange(e.target.value)}
             placeholder={buildWizardCopy('whereDidYouComeFrom')}
             rows={5}
           />
@@ -50,7 +50,7 @@ export function BackgroundStep({
         <Textarea
           id="bio-field"
           value={description}
-          onChange={(e) => onDescriptionChange(e.target.value)}
+          onChange={e => onDescriptionChange(e.target.value)}
           placeholder={buildWizardCopy('theirStorySoFarHistory')}
           rows={5}
         />

@@ -14,13 +14,13 @@ const encounter = {
       refName: 'Raider',
       name: 'Raider',
       maxHp: 4,
-      statKind: 'hp',
-    },
+      statKind: 'hp'
+    }
   ],
   tables: [],
   notes: 'They come from the ridge.',
   createdAt: new Date(AT).toISOString(),
-  updatedAt: new Date(AT).toISOString(),
+  updatedAt: new Date(AT).toISOString()
 }
 
 describe('the Opposition tray', () => {
@@ -34,7 +34,7 @@ describe('the Opposition tray', () => {
     expect(room.opposition.tray(CREATOR)).toEqual([])
     room.opposition.updateNpc(MEDIATOR, id, { currentHp: 40, name: ' Raider Boss ' }, AT)
     expect(room.opposition.tray(MEDIATOR)).toEqual([
-      { id, name: 'Raider Boss', currentHp: 6, maxHp: 6 },
+      { id, name: 'Raider Boss', currentHp: 6, maxHp: 6 }
     ])
     expect(() => room.opposition.updateNpc(MEDIATOR, id, { name: '' }, AT)).toThrow('needs a name')
     room.opposition.removeNpc(MEDIATOR, id)
@@ -52,12 +52,12 @@ describe('running an encounter', () => {
     const { room } = table()
     room.opposition.addNpc(MEDIATOR, { name: 'Raider' }, AT)
     expect(room.opposition.runEncounter(MEDIATOR, encounter, { clear: false }, AT)).toEqual({
-      added: 1,
+      added: 1
     })
     // Fielded at full HP, named apart from the Raider already there.
-    expect(room.opposition.tray(MEDIATOR).map((n) => [n.name, n.currentHp])).toEqual([
+    expect(room.opposition.tray(MEDIATOR).map(n => [n.name, n.currentHp])).toEqual([
       ['Raider', undefined],
-      ['Raider 2', 4],
+      ['Raider 2', 4]
     ])
     expect(room.opposition.running(MEDIATOR)).toMatchObject({ name: 'Ambush at the Gap' })
     expect(room.opposition.running(PLAYER)).toBeNull()
@@ -65,7 +65,7 @@ describe('running an encounter', () => {
     expect(room.opposition.running(MEDIATOR)).toBeNull()
     expect(room.opposition.tray(MEDIATOR)).toHaveLength(2)
     room.opposition.runEncounter(MEDIATOR, encounter, { clear: true }, AT)
-    expect(room.opposition.tray(MEDIATOR).map((n) => n.name)).toEqual(['Raider'])
+    expect(room.opposition.tray(MEDIATOR).map(n => n.name)).toEqual(['Raider'])
   })
 })
 
@@ -92,7 +92,7 @@ describe('running an encounter and the group session (r7 C6)', () => {
     const answer = runAct(c, 'mediator.runEncounter', {
       encounter,
       clear: false,
-      ...(startSession === undefined ? {} : { startSession }),
+      ...(startSession === undefined ? {} : { startSession })
     })
     if (!answer.ok) throw new Error(answer.refusal)
     return room.session.session(PLAYER).live
@@ -124,7 +124,7 @@ describe('handing the table over mid-encounter (r6 B1)', () => {
     expect(running?.notes).toBe('')
     // The briefing is the table's to hear, and the fight stays on the field.
     expect(running?.briefing).toBe('Dust on the ridge.')
-    expect(room.opposition.tray(PLAYER).map((n) => n.name)).toEqual(['Raider'])
+    expect(room.opposition.tray(PLAYER).map(n => n.name)).toEqual(['Raider'])
   })
 
   test('appointing someone who already mediates keeps the notes', () => {
@@ -142,13 +142,13 @@ describe('units fielded in one go (r6 B5)', () => {
     const { room } = table()
     const raiders = {
       ...encounter,
-      opposition: ['o1', 'o2', 'o3'].map((id) => ({ ...encounter.opposition[0], id })),
+      opposition: ['o1', 'o2', 'o3'].map(id => ({ ...encounter.opposition[0], id }))
     }
     room.opposition.runEncounter(MEDIATOR, raiders, { clear: false }, AT)
     const groups = room.opposition
       .tray(MEDIATOR)
-      .map((n) => (n.group as { id: string; name: string } | undefined) ?? null)
-    expect(groups.every((g) => g !== null && g.id === groups[0]?.id)).toBe(true)
+      .map(n => (n.group as { id: string; name: string } | undefined) ?? null)
+    expect(groups.every(g => g !== null && g.id === groups[0]?.id)).toBe(true)
     expect(groups[0]?.name).toBe('Raider')
   })
 })
@@ -159,11 +159,11 @@ describe('the order it was prepped in (MD3-05)', () => {
     const names = Array.from({ length: 12 }, (_, i) => `Unit ${String.fromCharCode(76 - i)}`)
     const prepped = {
       ...encounter,
-      opposition: names.map((name, i) => ({ ...encounter.opposition[0], id: `o${i}`, name })),
+      opposition: names.map((name, i) => ({ ...encounter.opposition[0], id: `o${i}`, name }))
     }
     room.opposition.runEncounter(MEDIATOR, prepped, { clear: false }, AT)
-    expect(room.opposition.tray(MEDIATOR).map((n) => n.name)).toEqual(names)
-    expect(room.opposition.trayRecords(MEDIATOR).map((r) => r.body.name)).toEqual(names)
+    expect(room.opposition.tray(MEDIATOR).map(n => n.name)).toEqual(names)
+    expect(room.opposition.trayRecords(MEDIATOR).map(r => r.body.name)).toEqual(names)
   })
 })
 
@@ -172,13 +172,13 @@ describe('waves and groups', () => {
     ...encounter,
     groups: [
       { id: 'gA', name: 'Ridge', wave: 1 },
-      { id: 'gB', name: 'Relief', wave: 2 },
+      { id: 'gB', name: 'Relief', wave: 2 }
     ],
     opposition: [
       { ...encounter.opposition[0], id: 'o1', groupId: 'gA' },
       { ...encounter.opposition[0], id: 'o2', groupId: 'gA' },
-      { ...encounter.opposition[0], id: 'o3', groupId: 'gB' },
-    ],
+      { ...encounter.opposition[0], id: 'o3', groupId: 'gB' }
+    ]
   }
   const roll = { table: 'reaction', roll: 12, value: 'Wary', rolledAt: new Date(AT).toISOString() }
 
@@ -191,10 +191,10 @@ describe('waves and groups', () => {
     expect(room.opposition.bringInWave(MEDIATOR, 2, AT)).toEqual({ added: 1 })
     expect(room.opposition.running(MEDIATOR)?.held).toBeUndefined()
     // Copies fielded together are numbered from 1 (r4 D5); a later wave counts on.
-    expect(room.opposition.tray(MEDIATOR).map((n) => n.name)).toEqual([
+    expect(room.opposition.tray(MEDIATOR).map(n => n.name)).toEqual([
       'Raider 1',
       'Raider 2',
-      'Raider 3',
+      'Raider 3'
     ])
     expect(() => room.opposition.bringInWave(MEDIATOR, 2, AT)).toThrow('already in')
     expect(() => room.opposition.bringInWave(PLAYER, 2, AT)).toThrow('Only the Mediator')
@@ -206,7 +206,7 @@ describe('waves and groups', () => {
     const [first] = room.opposition.trayRecords(MEDIATOR)
     room.opposition.updateNpc(MEDIATOR, first?.appId ?? '', { currentHp: 0 }, AT)
     room.opposition.recordGroupRoll(MEDIATOR, 'gA', roll, AT)
-    expect(room.opposition.tray(MEDIATOR).map((n) => n.lastMediatorRoll)).toEqual([undefined, roll])
+    expect(room.opposition.tray(MEDIATOR).map(n => n.lastMediatorRoll)).toEqual([undefined, roll])
   })
 
   test('a unit keeps the Uses it spent and its Titanic Actions this round (r8 B3)', () => {
@@ -263,7 +263,7 @@ describe('waves and groups', () => {
     const { room } = table()
     expect(room.opposition.mediatorRecords(PLAYER)).toEqual([])
     expect(room.opposition.mediatorRecords(MEDIATOR)).toEqual([
-      { appId: 'mediator', body: { running: null, initiative: null }, updatedAt: 0 },
+      { appId: 'mediator', body: { running: null, initiative: null }, updatedAt: 0 }
     ])
     room.opposition.runEncounter(MEDIATOR, encounter, { clear: false }, AT)
     expect(room.opposition.mediatorRecords(MEDIATOR)[0]?.body.running?.name).toBe(
@@ -303,7 +303,7 @@ describe('the Group Initiative tracker (r6 B4)', () => {
     expect(room.opposition.initiative(MEDIATOR)).toEqual({
       round: 2,
       side: 'pilots',
-      acted: ['n1'],
+      acted: ['n1']
     })
     expect(room.opposition.mediatorRecords(MEDIATOR)[0]?.body.initiative?.round).toBe(2)
     // The crew do not read the Mediator's screen, and may not move it.

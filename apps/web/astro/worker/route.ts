@@ -17,6 +17,6 @@ export const ALL: APIRoute = ({ request, routePattern, locals }) => {
   return SERVE[workerRouteAt(routePattern)](
     request,
     env as unknown as Env,
-    ctx ? (work) => ctx.waitUntil(work) : undefined
+    ctx ? work => ctx.waitUntil(work) : undefined
   )
 }

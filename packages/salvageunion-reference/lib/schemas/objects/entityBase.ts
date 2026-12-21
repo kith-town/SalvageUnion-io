@@ -46,7 +46,7 @@ export const BaseEntitySchema = z
     additionalSources: z
       .array(AdditionalSourceSchema)
       .describe('Other source books where this entity is reprinted')
-      .optional(),
+      .optional()
   })
   .describe('Base entity with name, content, source, and page reference')
 
@@ -72,7 +72,7 @@ export const AdvancedClassSchema = BaseEntitySchema.extend({
     .positive()
     .describe('Maximum number of abilities this class can have'),
   advancedTree: TreeSchema.describe('Advanced ability tree for this class'),
-  legendaryTree: TreeSchema.describe('Legendary ability tree for this class'),
+  legendaryTree: TreeSchema.describe('Legendary ability tree for this class')
 })
   .strict()
   .describe('Advanced or hybrid character class')

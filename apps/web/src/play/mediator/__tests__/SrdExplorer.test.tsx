@@ -41,7 +41,7 @@ const rowLabel = (row: HTMLAnchorElement) => row.querySelector('span')?.textCont
 
 /** Find a Contents row by its label. */
 function row(container: HTMLElement, name: string): HTMLAnchorElement {
-  const found = rows(container).find((r) => rowLabel(r) === name)
+  const found = rows(container).find(r => rowLabel(r) === name)
   if (!found) throw new Error(`no Contents row "${name}"`)
   return found
 }
@@ -54,7 +54,7 @@ function poolCards(container: HTMLElement): HTMLElement[] {
 /** The way back from the entity view: a chevron and the place's name (K11). */
 function back(container: HTMLElement): HTMLButtonElement {
   return mustButton(
-    [...container.querySelectorAll('button')].find((b) => b.textContent?.includes('Search results'))
+    [...container.querySelectorAll('button')].find(b => b.textContent?.includes('Search results'))
   )
 }
 
@@ -79,14 +79,12 @@ describe('SrdExplorer', () => {
     expect(container.querySelector('input[role="combobox"]')).toBeTruthy()
 
     const expected = chapters()
-    const headings = [...container.querySelectorAll('section h2 > span:first-child')].map((h) =>
+    const headings = [...container.querySelectorAll('section h2 > span:first-child')].map(h =>
       h.textContent?.trim()
     )
-    expect(headings).toEqual(expected.map((c) => c.title))
+    expect(headings).toEqual(expected.map(c => c.title))
 
-    expect(rows(container).map(rowLabel)).toEqual(
-      expected.flatMap((c) => c.rows.map((r) => r.label))
-    )
+    expect(rows(container).map(rowLabel)).toEqual(expected.flatMap(c => c.rows.map(r => r.label)))
     // Each row is still a real link to its listing page.
     expect(row(container, 'Classes').getAttribute('href')).toBe('/classes/')
   })
@@ -182,7 +180,7 @@ describe('SrdExplorer', () => {
   test('Enter on a category row lists that category', async () => {
     const { container } = renderSrd()
     const options = await search(container, 'crawler types')
-    const index = options.findIndex((option) => option.textContent?.includes(LISTING))
+    const index = options.findIndex(option => option.textContent?.includes(LISTING))
     expect(index).toBeGreaterThanOrEqual(0)
     const box = container.querySelector('st-search') as HTMLElement
     act(() => {

@@ -38,7 +38,7 @@ import {
   mediatorOnly,
   patternChoices,
   sheetChoices,
-  sheetVisibility,
+  sheetVisibility
 } from '../../lib/sharing/visibility'
 import { appUrl } from '../../lib/site'
 import { buildSharingCopy } from '../../messages/build-sharing'
@@ -63,7 +63,7 @@ const MUTED_CAPTION = {
   color: tokens.color.wkMuted, // design-tokens-ignore(muted-note): Radio's description size, every line under Public
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.chip,
-  lineHeight: 'calc(1 / 0.75)',
+  lineHeight: 'calc(1 / 0.75)'
 } satisfies CSSProperties
 
 const QR_NOTE = { ...MUTED_CAPTION, margin: 0 } satisfies CSSProperties
@@ -85,7 +85,7 @@ function SheetShareSettings({
   appId,
   name,
   gameId = null,
-  clipboardWriter,
+  clipboardWriter
 }: ShareSettingsProps & { kind: Exclude<ShareKind, 'pattern'> }) {
   const setPublic = useSharingAct<{ kind: string; appId: string; isPublic: boolean }>(
     'publicSheet.setPublic',
@@ -104,7 +104,7 @@ function SheetShareSettings({
   const [asked, setAsked] = useState<Visibility | null>(null)
 
   const inGame = typeof gameId === 'string'
-  const gameName = games?.find((g) => g._id === gameId)?.name ?? null
+  const gameName = games?.find(g => g._id === gameId)?.name ?? null
   // `undefined` is still loading; `null` is a real "not published".
   // An NPC in a Game is its Mediator's alone, unless it crews the crawler (MD4-02).
   const softLinks = useSoftLinkList()
@@ -120,7 +120,7 @@ function SheetShareSettings({
         name={`share-${kind}-${appId}`}
         choices={sheetChoices({ inGame, gameName, mediatorOnly: withheld })}
         value={busy && asked !== null ? asked : value}
-        onChange={(next) => {
+        onChange={next => {
           setAsked(next)
           void share.run(next)
         }}
@@ -153,18 +153,18 @@ function PatternShareSettings({ appId, name, clipboardWriter }: ShareSettingsPro
       setVisibility({
         patternId: appId,
         visibility: next,
-        ...(next === 'game' && nextGame ? { gameId: nextGame } : {}),
+        ...(next === 'game' && nextGame ? { gameId: nextGame } : {})
       }),
     SHARE_FAILURE
   )
   const { pending: busy, error } = share
 
-  const mine = sharing?.find((s) => s.appId === appId)
+  const mine = sharing?.find(s => s.appId === appId)
   const value = sharing === undefined ? null : (mine?.visibility ?? 'private')
   const gameChoices = games ?? []
   // The Game it is shared with first, then the one picked, then the first.
   const gameId = pickedGame ?? mine?.gameId ?? gameChoices[0]?._id ?? null
-  const gameName = gameChoices.find((g) => g._id === gameId)?.name ?? null
+  const gameName = gameChoices.find(g => g._id === gameId)?.name ?? null
 
   const choose = (next: Visibility, nextGame: string | null = gameId) =>
     void share.run(next, nextGame)
@@ -175,7 +175,7 @@ function PatternShareSettings({ appId, name, clipboardWriter }: ShareSettingsPro
         name={`share-pattern-${appId}`}
         choices={patternChoices({ gameName: gameChoices.length > 0 ? gameName : null, maker })}
         value={value}
-        onChange={(next) => choose(next)}
+        onChange={next => choose(next)}
         disabled={busy}
         url={appUrl(publicPath('pattern', appId, name))}
         qr={<LinkQr url={appUrl(publicPath('pattern', appId, name))} />}
@@ -194,12 +194,12 @@ function PatternShareSettings({ appId, name, clipboardWriter }: ShareSettingsPro
               disabled={busy || value === null}
               id={`share-game-${appId}`}
               value={gameId ?? ''}
-              onChange={(e) => {
+              onChange={e => {
                 setPickedGame(e.target.value)
                 choose('game', e.target.value)
               }}
             >
-              {gameChoices.map((g) => (
+              {gameChoices.map(g => (
                 <option key={g._id} value={g._id}>
                   {g.name}
                 </option>
@@ -217,7 +217,7 @@ function PatternShareSettings({ appId, name, clipboardWriter }: ShareSettingsPro
 function ShareOnReference({
   appId,
   shared,
-  locked,
+  locked
 }: {
   appId: string
   shared: boolean
@@ -238,7 +238,7 @@ function ShareOnReference({
         <Switch
           checked={shared}
           disabled={write.pending || locked}
-          onChange={(next) => void write.run(next)}
+          onChange={next => void write.run(next)}
         >
           {buildSharingCopy('shareOnReference')}
         </Switch>

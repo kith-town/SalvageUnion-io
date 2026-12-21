@@ -39,9 +39,9 @@ function Ready({ card }: { card: OgCardProps }) {
     void Promise.all([
       // `document.fonts` is absent outside a real browser (the test DOM).
       document.fonts?.ready,
-      ...Array.from(document.querySelectorAll<HTMLImageElement>('[data-og-card] img')).map((img) =>
+      ...Array.from(document.querySelectorAll<HTMLImageElement>('[data-og-card] img')).map(img =>
         img.decode().catch(() => undefined)
-      ),
+      )
     ]).then(() => {
       if (live) root.setAttribute('data-og-ready', '')
     })

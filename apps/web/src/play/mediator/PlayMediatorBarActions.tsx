@@ -35,7 +35,7 @@ import { useMediatorKeys } from './useMediatorKeys'
 import type { PlayMediator } from './usePlayMediator'
 
 /** Only needed once opened: its own file (the app's bundle budget). */
-const MediatorPlan = lazy(() => import('./MediatorPlan').then((m) => ({ default: m.MediatorPlan })))
+const MediatorPlan = lazy(() => import('./MediatorPlan').then(m => ({ default: m.MediatorPlan })))
 
 /** Only once "?" is pressed (`useMediatorKeys`). */
 const PlayKeysSheet = lazy(() =>
@@ -45,7 +45,7 @@ const PlayKeysSheet = lazy(() =>
 export function PlayMediatorBarActions({
   mediator,
   wide = true,
-  channel = null,
+  channel = null
 }: {
   mediator: PlayMediator
   /** The "Discord channel" row while none is bound (`usePlayChannelControls`). */
@@ -87,8 +87,8 @@ export function PlayMediatorBarActions({
                   id: 'undo',
                   label: mediatorCopy('undoLastChange'),
                   hint: lastChange.label,
-                  onSelect: () => void undoLastChange(mediator.gameId),
-                },
+                  onSelect: () => void undoLastChange(mediator.gameId)
+                }
               ]
             : [],
           [
@@ -99,7 +99,7 @@ export function PlayMediatorBarActions({
               ...(mediator.scene.onTable === undefined
                 ? {}
                 : { hint: mediator.scene.onTable.name }),
-              onSelect: () => setPutting(true),
+              onSelect: () => setPutting(true)
             },
             {
               id: 'game',
@@ -109,10 +109,10 @@ export function PlayMediatorBarActions({
                 if (router) {
                   void router.navigate({
                     to: '/campaigns/$gameId',
-                    params: { gameId: mediator.gameId },
+                    params: { gameId: mediator.gameId }
                   })
                 } else window.location.assign(gameHref)
-              },
+              }
             },
             // From `lg` the Rules are a pane beside the board (`mediatorPanes`).
             ...(wide
@@ -121,13 +121,13 @@ export function PlayMediatorBarActions({
                   {
                     id: 'reference',
                     label: playCopy('rules'),
-                    onSelect: () => setReference(true),
+                    onSelect: () => setReference(true)
                   },
                   // From `lg` the Plan is a pane of the end column (r6 B7).
-                  { id: 'plan', label: mediatorCopy('plan'), onSelect: () => setPlanning(true) },
-                ]),
+                  { id: 'plan', label: mediatorCopy('plan'), onSelect: () => setPlanning(true) }
+                ])
           ],
-          channel ? [channel] : [],
+          channel ? [channel] : []
         ]}
       />
       {keysOpen && (

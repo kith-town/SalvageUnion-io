@@ -33,7 +33,7 @@ function sestra(overrides: Partial<Mech> = {}): Mech {
     name: 'Custos',
     chassisRef: 'little-sestra',
     partners,
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -115,9 +115,9 @@ describe('CompanionSheet', () => {
           ...drone,
           aiPersonality: 'Curious and chatty.',
           appearance: 'Dented orange shell.',
-          cargoLots: [makeUnitLot('Salvaged Radio', { units: 2 })],
-        },
-      ],
+          cargoLots: [makeUnitLot('Salvaged Radio', { units: 2 })]
+        }
+      ]
     } as Partial<Mech>)
     await seed(mech)
     await show(

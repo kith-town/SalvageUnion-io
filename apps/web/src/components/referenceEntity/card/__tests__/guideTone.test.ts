@@ -29,7 +29,7 @@ const guides = SalvageUnionReference.Guides.all()
 describe('guide tone — a guide card wears its subject, else rules blue', () => {
   test('the dataset actually exercises this (guides exist, each with a type)', () => {
     expect(guides.length).toBeGreaterThan(0)
-    expect(guides.every((guide) => typeof guide.guideType === 'string')).toBe(true)
+    expect(guides.every(guide => typeof guide.guideType === 'string')).toBe(true)
   })
 
   /** What each guide wears: its unit's colour, Heat's red, Crawler Downtime's pink, else rules blue. */
@@ -37,7 +37,7 @@ describe('guide tone — a guide card wears its subject, else rules blue', () =>
     ({
       'character-creation': 'var(--color-pilot)',
       'mech-creation': 'var(--color-mech)',
-      'crawler-creation': 'var(--color-crawler)',
+      'crawler-creation': 'var(--color-crawler)'
     })[guide.guideType as string] ??
     (
       { Heat: 'var(--color-heat)', 'Crawler Downtime': 'var(--color-crawler)' } as Record<
@@ -82,14 +82,14 @@ describe('guide tone — a guide card wears its subject, else rules blue', () =>
   })
 
   test('the creation guides wear their units, Heat its red, every other guide rules blue', () => {
-    const hues = new Set(guides.map((guide) => resolveDomainTone('guides', guide).bgColor))
+    const hues = new Set(guides.map(guide => resolveDomainTone('guides', guide).bgColor))
     expect([...hues].sort()).toEqual(
       [
         'var(--color-crawler)',
         'var(--color-heat)',
         'var(--color-mech)',
         'var(--color-pilot)',
-        'var(--color-wk-line)',
+        'var(--color-wk-line)'
       ].sort()
     )
   })
@@ -109,7 +109,7 @@ describe('guide tone — no other domain is disturbed', () => {
       'keywords',
       'distances',
       'sources',
-      'roll-tables',
+      'roll-tables'
     ] as RefEnumSchemaName[]) {
       const tone = resolveDomainTone(schemaName, malformed<RefMetaEntity>({}))
       expect(tone.bg).toBe('var(--color-wk-line)')
@@ -118,7 +118,7 @@ describe('guide tone — no other domain is disturbed', () => {
   })
 
   test('equipment wears the pilot orange, never TL blue (ruleset §3.8)', () => {
-    const item = SalvageUnionReference.Equipment.all().find((e) => typeof e.techLevel === 'number')
+    const item = SalvageUnionReference.Equipment.all().find(e => typeof e.techLevel === 'number')
     if (!item) throw new Error('no equipment with a numeric tech level')
     const tone = resolveDomainTone('equipment', item)
     expect(tone.bg).toBe('var(--color-pilot)')
@@ -128,7 +128,7 @@ describe('guide tone — no other domain is disturbed', () => {
   test('systems and modules wear their tech level’s blue, as the book heads them', () => {
     for (const [schemaName, all] of [
       ['systems', SalvageUnionReference.Systems.all()],
-      ['modules', SalvageUnionReference.Modules.all()],
+      ['modules', SalvageUnionReference.Modules.all()]
     ] as const) {
       for (const entity of all) {
         const level = entity.techLevel

@@ -9,7 +9,7 @@ import {
   fitTokenOverflow,
   stripRoom,
   watchStaticTokenOverflow,
-  watchTokenOverflow,
+  watchTokenOverflow
 } from '../parts/chipFit'
 
 describe('stripRoom', () => {
@@ -60,8 +60,8 @@ function token(
   const row = el.querySelector('[data-chip-overflow]') as HTMLElement
   const out = () =>
     [...el.querySelectorAll<HTMLElement>('.su-entity-mini__chips [data-w]')]
-      .filter((c) => c.hasAttribute('data-fill-out'))
-      .map((c) => c.textContent)
+      .filter(c => c.hasAttribute('data-fill-out'))
+      .map(c => c.textContent)
   const widen = (to: number) => {
     width = to
   }
@@ -96,7 +96,7 @@ describe('fitTokenOverflow', () => {
     expect(t.out()).toEqual(['chip 0'])
     expect(t.row.hidden).toBe(false)
     const lanes = [...t.row.children]
-    expect(lanes.map((lane) => lane.getAttribute('data-chip-class'))).toEqual(['economy'])
+    expect(lanes.map(lane => lane.getAttribute('data-chip-class'))).toEqual(['economy'])
     expect(t.row.textContent).toBe('chip 0')
     // A copy carries no id and nothing the fit wrote.
     expect(t.row.querySelector('[id], [data-fill-out]')).toBeNull()
@@ -150,8 +150,7 @@ describe('watchTokenOverflow', () => {
           size += 1
           callback(
             [...this.observed].map(
-              (target) =>
-                ({ target, contentRect: { width: size, height: 1 } }) as ResizeObserverEntry
+              target => ({ target, contentRect: { width: size, height: 1 } }) as ResizeObserverEntry
             ),
             this as unknown as ResizeObserver
           )

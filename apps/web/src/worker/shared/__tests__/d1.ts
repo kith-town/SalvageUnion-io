@@ -22,21 +22,21 @@ function statement(db: Database, sql: string, values: Binding[] = []): TestState
     bind: (...next) => statement(db, sql, next as Binding[]),
     first: async <T>() => (db.query(sql).get(...values) as T | null) ?? null,
     all: async <T>() => ({ results: db.query(sql).all(...values) as T[] }),
-    run: async () => db.query(sql).run(...values),
+    run: async () => db.query(sql).run(...values)
   }
 }
 
 export function testDb(): SharedDb & { sqlite: Database } {
   const sqlite = new Database(':memory:')
   for (const file of readdirSync(MIGRATIONS)
-    .filter((f) => f.endsWith('.sql'))
+    .filter(f => f.endsWith('.sql'))
     .sort()) {
     sqlite.exec(readFileSync(join(MIGRATIONS, file), 'utf8'))
   }
   return {
     sqlite,
-    prepare: (sql) => statement(sqlite, sql),
-    batch: async (statements) => {
+    prepare: sql => statement(sqlite, sql),
+    batch: async statements => {
       // Synchronous, as D1 runs a batch: no other write lands inside it.
       const results: unknown[] = []
       sqlite.exec('BEGIN')
@@ -48,7 +48,7 @@ export function testDb(): SharedDb & { sqlite: Database } {
         throw error
       }
       return results
-    },
+    }
   }
 }
 
@@ -77,7 +77,7 @@ export function publish(
   return new RoomPublisher(db, room, maker, () => ({
     sheets: [],
     homebrew: [],
-    ...rows,
+    ...rows
   })).republish()
 }
 
@@ -95,8 +95,8 @@ export function publishGame(
         members: [],
         invite: null,
         units: { pilots: 0, mechs: 0, crawlers: 0, npcs: 0 },
-        ...game,
-      },
-    },
+        ...game
+      }
+    }
   })
 }

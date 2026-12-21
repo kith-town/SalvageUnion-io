@@ -13,7 +13,7 @@ import {
   findDashTrees,
   MAX_ACROSS,
   SLACK,
-  scanAbilityTrees,
+  scanAbilityTrees
 } from '../_abilityTrees'
 
 const realRect = Element.prototype.getBoundingClientRect
@@ -31,7 +31,7 @@ beforeAll(() => {
       width: 100,
       height: bottom - top,
       x: left,
-      y: top,
+      y: top
     } as DOMRect
   }
 })
@@ -63,7 +63,7 @@ const tree = (name: string, left: number, tiers: [number, number][], track = 'co
 const STACKED: [number, number][] = [
   [30, 80],
   [92, 140],
-  [152, 200],
+  [152, 200]
 ]
 
 const scan = () =>
@@ -90,10 +90,10 @@ describe('scanAbilityTrees', () => {
     document.body.innerHTML = `<div>${tree('Salvaging', 0, [
       [30, 80],
       [300, 350],
-      [362, 410],
+      [362, 410]
     ])}</div>`
     expect(scan()).toEqual([
-      "column: Salvaging's tier 2 stands 220px under tier 1, past its 12px gap",
+      "column: Salvaging's tier 2 stands 220px under tier 1, past its 12px gap"
     ])
   })
 
@@ -103,7 +103,7 @@ describe('scanAbilityTrees', () => {
       0,
       [
         [30, 80],
-        [300, 350],
+        [300, 350]
       ],
       'legendary'
     )}</div>`
@@ -117,7 +117,7 @@ describe('scanAbilityTrees', () => {
  */
 describe('findDashTrees', () => {
   const page = {
-    evaluate: async <A, R>(scan: (arg: A) => R, arg: A) => scan(arg),
+    evaluate: async <A, R>(scan: (arg: A) => R, arg: A) => scan(arg)
   } as never
 
   /** A tree's group at `left top`: its stamp, then a Mini per ability named. */
@@ -126,7 +126,7 @@ describe('findDashTrees', () => {
       <div class="su-slab-section__head"><span>${name}</span></div>
       ${abilities
         .map(
-          (ability) =>
+          ability =>
             `<span class="su-entity-mini__name"><span class="su-sr-only">Ability: </span>${ability}</span>`
         )
         .join('')}
@@ -141,7 +141,7 @@ describe('findDashTrees', () => {
   const KNOWLEDGE = ['Engineering Expertise', 'Talk Shop', 'Mech Acquisition']
   const ADVANCED = ['Union Engineer', 'This one goes to 11...', 'Mass Energy Recharge']
 
-  const details = async () => (await findDashTrees(page)).map((finding) => finding.detail)
+  const details = async () => (await findDashTrees(page)).map(finding => finding.detail)
 
   test('each tree listing its own abilities, three across, passes', async () => {
     document.body.innerHTML = dash(
@@ -156,7 +156,7 @@ describe('findDashTrees', () => {
   test('every fault is a dash-tree finding', async () => {
     document.body.innerHTML = '<section><h2>Vitals</h2></section>'
     expect(await findDashTrees(page)).toEqual([
-      { rule: 'dash-tree', detail: 'group: no Abilities group on the dashboard' },
+      { rule: 'dash-tree', detail: 'group: no Abilities group on the dashboard' }
     ])
   })
 
@@ -175,7 +175,7 @@ describe('findDashTrees', () => {
     expect(await details()).toEqual([
       'tree: Forging leaves out Auto-Turret',
       'tree: Forging lists Talk Shop, of another tree',
-      'tree: "Scrapyard Poetry" is no tree in the dataset',
+      'tree: "Scrapyard Poetry" is no tree in the dataset'
     ])
   })
 
@@ -188,7 +188,7 @@ describe('findDashTrees', () => {
     )
     expect(await details()).toEqual([
       'across: 4 trees on one line (Forging, Mech-Tech, Mechanical Knowledge, Forging)',
-      'group: a tree is drawn more than once',
+      'group: a tree is drawn more than once'
     ])
   })
 })
@@ -196,11 +196,11 @@ describe('findDashTrees', () => {
 describe('findAbilityTrees', () => {
   test('reads the page’s trees, each fault a tree finding', async () => {
     const page = {
-      evaluate: async <A, R>(scanIn: (arg: A) => R, arg: A) => scanIn(arg),
+      evaluate: async <A, R>(scanIn: (arg: A) => R, arg: A) => scanIn(arg)
     } as never
     document.body.innerHTML = `<div>${[0, 120, 240, 360].map((x, i) => tree(`T${i}`, x, STACKED)).join('')}</div>`
     expect(await findAbilityTrees(page)).toEqual([
-      { rule: 'tree', detail: 'across: 4 trees on one line (T0, T1, T2, T3)' },
+      { rule: 'tree', detail: 'across: 4 trees on one line (T0, T1, T2, T3)' }
     ])
   })
 })

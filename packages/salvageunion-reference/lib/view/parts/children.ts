@@ -12,7 +12,7 @@ import type {
   RefEntity,
   RefMetaAction,
   RefMetaEntity,
-  RefObjectAnyPattern,
+  RefObjectAnyPattern
 } from '../../schemas/index'
 import { getEntitySlug } from '../../slug'
 import type { EntityRef } from '../types'
@@ -44,9 +44,9 @@ export function classTrees(entity: RefMetaEntity): NestedGroup[] {
       ? [entity.advancedTree]
       : []
   const abilities = SalvageUnionReference.Abilities.all()
-  return names.flatMap((tree) => {
+  return names.flatMap(tree => {
     const entities = abilities
-      .filter((ability) => ability.tree === tree)
+      .filter(ability => ability.tree === tree)
       .sort((a, b) => levelOrder(a.level) - levelOrder(b.level))
     return entities.length > 0 ? [{ label: tree, entities }] : []
   })
@@ -61,13 +61,13 @@ export function classAdvancement(entity: RefMetaEntity): RefEntity[] {
   if (!isCoreClass(entity) || !entity.advanceable) return []
   const names: readonly string[] = entity.coreTrees
   const requirements = new Map(
-    SalvageUnionReference.AbilityTreeRequirements.all().map((r) => [r.name, r.requirement])
+    SalvageUnionReference.AbilityTreeRequirements.all().map(r => [r.name, r.requirement])
   )
   return SalvageUnionReference.Classes.all().filter(
-    (hybrid) =>
+    hybrid =>
       isBaseAdvancedClass(hybrid) &&
       hybrid.advancedTree !== undefined &&
-      (requirements.get(hybrid.advancedTree) ?? []).some((tree) => names.includes(tree))
+      (requirements.get(hybrid.advancedTree) ?? []).some(tree => names.includes(tree))
   )
 }
 
@@ -125,7 +125,7 @@ export function nestedEntityGroups(entity: RefMetaEntity): NestedGroup[] {
       const synthesized = {
         ...embedded,
         name: npcName,
-        schemaName: 'npcs',
+        schemaName: 'npcs'
       } as unknown as RefEntity
       push(NPC_GROUP, synthesized)
     }
@@ -149,18 +149,18 @@ export function chassisCardGroups(chassis: EntityRef): { label: string; items: E
     const name = 'drone' in ability ? ability.drone : undefined
     const drone =
       typeof name === 'string' ? SalvageUnionReference.getByNameIn('drones', name) : null
-    if (!drone || drones.some((one) => one.id === drone.id)) continue
+    if (!drone || drones.some(one => one.id === drone.id)) continue
     const slug = getEntitySlug(drone as RefEntity)
     drones.push({ schemaName: 'drones', id: drone.id, slug, name: drone.name })
   }
-  const patterns = (getPatterns(record) ?? []).map((pattern) => ({
+  const patterns = (getPatterns(record) ?? []).map(pattern => ({
     ...chassis,
     name: pattern.name,
-    pattern: pattern.name,
+    pattern: pattern.name
   }))
   return [
     ...(drones.length > 0 ? [{ label: 'Drones', items: drones }] : []),
-    ...(patterns.length > 0 ? [{ label: 'Patterns', items: patterns }] : []),
+    ...(patterns.length > 0 ? [{ label: 'Patterns', items: patterns }] : [])
   ]
 }
 
@@ -207,8 +207,8 @@ export function resolveLoadout(
       SalvageUnionReference.getByNameIn(other, name)
     return found ? [found] : []
   }
-  const systems = systemNames.flatMap((name) => resolve(name, 'systems', 'modules'))
-  const modules = moduleNames.flatMap((name) => resolve(name, 'modules', 'systems'))
+  const systems = systemNames.flatMap(name => resolve(name, 'systems', 'modules'))
+  const modules = moduleNames.flatMap(name => resolve(name, 'modules', 'systems'))
   return { systems, modules }
 }
 
@@ -239,7 +239,7 @@ function vehicleItem(name: string): RefEntity | undefined {
 export function vehicleSystemNames(entity: RefMetaEntity): string[] {
   if (!isVehicle(entity)) return []
   return stringsOf('actions' in entity ? entity.actions : undefined).filter(
-    (name) => vehicleItem(name) !== undefined
+    name => vehicleItem(name) !== undefined
   )
 }
 
@@ -258,8 +258,8 @@ export function droneOwnLoadout(entity: RefMetaEntity): {
     const items = vehicleSystemNames(entity)
     if (items.length > 0) {
       return {
-        systems: items.flatMap((name) => vehicleItem(name) ?? []),
-        modules: resolveLoadout([], modules).modules,
+        systems: items.flatMap(name => vehicleItem(name) ?? []),
+        modules: resolveLoadout([], modules).modules
       }
     }
   }
@@ -280,7 +280,7 @@ export function foldedActionOf<T extends { name?: string; displayName?: string }
   foldableActions: T[],
   entityName: string
 ): T | undefined {
-  return foldableActions.find((a) => a.name === entityName || a.displayName === entityName)
+  return foldableActions.find(a => a.name === entityName || a.displayName === entityName)
 }
 
 /** An ability that grants entities: its actions belong to what it grants. */
@@ -300,10 +300,10 @@ export function entityActions(
     return { folded: undefined, others: [] }
   // A vehicle's systems are its children, not its actions.
   const systems = new Set(vehicleSystemNames(entity))
-  const visible = (extractVisibleActions(entity) ?? []).filter((a) => !systems.has(a.name))
+  const visible = (extractVisibleActions(entity) ?? []).filter(a => !systems.has(a.name))
   const folded = foldedActionOf(
-    visible.filter((a) => !isTitanicAction(a)),
+    visible.filter(a => !isTitanicAction(a)),
     entityName
   )
-  return { folded, others: visible.filter((a) => a !== folded) }
+  return { folded, others: visible.filter(a => a !== folded) }
 }

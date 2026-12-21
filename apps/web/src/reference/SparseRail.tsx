@@ -20,7 +20,7 @@ const BAND_TOKEN: Record<string, string> = {
   rules: 'wk-line',
   denizen: 'denizen-band',
   play: 'crawler-band',
-  build: 'pilot',
+  build: 'pilot'
 }
 
 /**
@@ -34,7 +34,7 @@ const USED_BY_FLOOR = 14
 export function SparseRail({
   rail,
   tone: chapterTone,
-  sideLinks,
+  sideLinks
 }: {
   rail: Rail
   tone: string
@@ -67,7 +67,7 @@ export function SparseRail({
           // that before it scrolls (`pages-docs.css`).
           style={{ '--su-used-rows': usedBy.length } as CSSProperties}
         >
-          {usedBy.map((user) => (
+          {usedBy.map(user => (
             <li key={user.ref.id} className="su-sparse-rail__row">
               <Mention entityRef={user.ref} goes>
                 {user.name}
@@ -88,7 +88,7 @@ export function SparseRail({
         bodyClassName="su-sparse-rail__body"
       >
         <ul className="su-sparse-rail__list">
-          {rules.map((rule) => (
+          {rules.map(rule => (
             <li key={rule.ref.id}>
               <Mention entityRef={rule.ref} goes>
                 {rule.name}
@@ -100,7 +100,7 @@ export function SparseRail({
     ),
     linked && sideLinks && (
       <SideLinks key="side-links" list={sideLinks} className="su-sparse-rail__piece" />
-    ),
+    )
   ].filter(Boolean)
   const [first, ...rest] = pieces
   return (

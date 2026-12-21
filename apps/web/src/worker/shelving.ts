@@ -28,7 +28,7 @@ export async function shelved(
   await handOffTogether(
     logic.transit,
     accountHome(actor),
-    going.value.map((unitId) => ({ leaseId: crypto.randomUUID(), unitId, actor, to, at }))
+    going.value.map(unitId => ({ leaseId: crypto.randomUUID(), unitId, actor, to, at }))
   )
   told()
   return going
@@ -52,7 +52,7 @@ export async function unshelved(
   await handOffTogether(
     accountHome(actor),
     logic.transit,
-    unitIds.map((unitId) => ({ leaseId: crypto.randomUUID(), unitId, actor, to, at }))
+    unitIds.map(unitId => ({ leaseId: crypto.randomUUID(), unitId, actor, to, at }))
   )
   const back = answerOrRefuse(() => {
     logic.roster.reshelved(actor, unitIds, at)

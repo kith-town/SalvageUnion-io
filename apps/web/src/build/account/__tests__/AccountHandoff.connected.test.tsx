@@ -14,8 +14,8 @@ const serverMocks = await installServerMocks({
   authReact: {
     signOut: async () => {
       signedOut++
-    },
-  },
+    }
+  }
 })
 afterAll(() => serverMocks.restore())
 
@@ -25,7 +25,7 @@ const { SyncContext } = await import('../../../replica/syncContext')
 const sync = (status: SyncState['status']): SyncState => ({
   status,
   canWrite: status === 'live',
-  outdated: false,
+  outdated: false
 })
 
 let replaced: string[] = []

@@ -10,8 +10,8 @@ function doc(prerendering: boolean) {
       prerendering,
       addEventListener: (_type: 'prerenderingchange', listener: () => void) => {
         listeners.push(listener)
-      },
-    },
+      }
+    }
   }
 }
 

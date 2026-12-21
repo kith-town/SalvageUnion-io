@@ -32,7 +32,7 @@ import {
   halfSalvageValue,
   MECH_SALVAGE_TABLE as MECH_SALVAGE,
   mechSalvageAllows,
-  mechSalvageResult,
+  mechSalvageResult
 } from 'salvageunion-reference/rules'
 import { ConfirmDialog } from '../../components/app'
 import { Button, Field, rollForTable, Select, Text, Toggle, tokens } from '../../components/index'
@@ -40,7 +40,7 @@ import {
   wreckHaulLots,
   wreckSalvageOutcome,
   wreckScrapLot,
-  wreckScrapOutcome,
+  wreckScrapOutcome
 } from '../../lib/rules/downtimeEconomy'
 import { addToExotic } from '../../lib/rules/exoticSalvage'
 import { mediatorCopy } from '../../messages/play-mediator'
@@ -56,7 +56,7 @@ const ROW = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[4],
+  gap: tokens.space[4]
 } satisfies CSSProperties
 
 /** The crawler, as the destination Select names it. */
@@ -88,7 +88,7 @@ export function PlayWreckSalvage({
   mechs = [],
   onRoll,
   onSettle,
-  rollFor = rollForTable,
+  rollFor = rollForTable
 }: PlayWreckSalvageProps) {
   const id = useId()
   // This screen's roll until the wreck's kept one says the same.
@@ -102,7 +102,7 @@ export function PlayWreckSalvage({
 
   const die = mine ?? npc.salvageRoll
   const rolled: MechSalvageResult | null = die === null ? null : mechSalvageResult(die)
-  const mech = mechs.find((m) => m.id === to) ?? null
+  const mech = mechs.find(m => m.id === to) ?? null
   const toCrawler = mech === null
   const where = mech?.label ?? mediatorCopy('wreckTheCrawler')
   // The crew picks a wreck's part (r7 D8): the Mediator's pick is an offer.
@@ -121,7 +121,7 @@ export function PlayWreckSalvage({
         : offered
           ? mediatorCopy('wreckOffered', {
               what: said,
-              to: toCrawler ? mediatorCopy('wreckTheCrew') : where,
+              to: toCrawler ? mediatorCopy('wreckTheCrew') : where
             })
           : mediatorCopy('wreckTook', { what: said, to: where })
     recordPlayRoll({
@@ -130,7 +130,7 @@ export function PlayWreckSalvage({
       label,
       veiled: true,
       outcome: rolled === null ? took : `${rolled.label} · ${took}`,
-      slot,
+      slot
     })
   }
 
@@ -159,9 +159,9 @@ export function PlayWreckSalvage({
   const destination =
     mechs.length === 0 ? null : (
       <Field label={mediatorCopy('wreckTo')} htmlFor={`${id}-to`}>
-        <Select id={`${id}-to`} value={to} disabled={!live} onChange={(e) => setTo(e.target.value)}>
+        <Select id={`${id}-to`} value={to} disabled={!live} onChange={e => setTo(e.target.value)}>
           {hasCrawler ? <option value={CRAWLER}>{mediatorCopy('wreckToCrawler')}</option> : null}
-          {mechs.map((m) => (
+          {mechs.map(m => (
             <option key={m.id} value={m.id}>
               {m.label}
             </option>
@@ -184,7 +184,7 @@ export function PlayWreckSalvage({
         disabled={!live}
         onClick={() => {
           settle(
-            (crawler) => ({ scrapPool: addToExotic(crawler.scrapPool ?? {}, 'bio', count) }),
+            crawler => ({ scrapPool: addToExotic(crawler.scrapPool ?? {}, 'bio', count) }),
             () => ({ lots: [] }),
             [mediatorCopy('wreckBioTaken', { count })]
           )
@@ -208,7 +208,7 @@ export function PlayWreckSalvage({
           disabled={!live || !canHaul}
           onClick={() =>
             settle(
-              (crawler) => wreckScrapOutcome(crawler, wreck),
+              crawler => wreckScrapOutcome(crawler, wreck),
               () => ({ lots: lot === null ? [] : [lot] }),
               [mediatorCopy('wreckScrapTaken', scrap)]
             )
@@ -227,7 +227,7 @@ export function PlayWreckSalvage({
       label,
       veiled: true as const,
       slot,
-      ...(said ? { outcome: said } : {}),
+      ...(said ? { outcome: said } : {})
     }))(20)
     said = mechSalvageResult(face).label
     setPicked([])
@@ -236,13 +236,13 @@ export function PlayWreckSalvage({
   }
 
   const parts = wreck.parts
-  const chassis = parts.find((p) => p.kind === 'chassis')
+  const chassis = parts.find(p => p.kind === 'chassis')
   const pickOf = (keys: readonly string[]) => {
-    const chosen = parts.filter((p) => keys.includes(p.key))
+    const chosen = parts.filter(p => keys.includes(p.key))
     return {
-      chassis: chosen.some((p) => p.kind === 'chassis'),
-      systems: chosen.filter((p) => p.kind === 'system').length,
-      modules: chosen.filter((p) => p.kind === 'module').length,
+      chassis: chosen.some(p => p.kind === 'chassis'),
+      systems: chosen.filter(p => p.kind === 'system').length,
+      modules: chosen.filter(p => p.kind === 'module').length
     }
   }
   const band = rolled?.band ?? null
@@ -252,7 +252,7 @@ export function PlayWreckSalvage({
   const addable = (part: WreckPart) =>
     band !== null &&
     (picked.includes(part.key) || mechSalvageAllows(band, pickOf([...picked, part.key])))
-  const pickedNames = parts.filter((p) => picked.includes(p.key)).map((p) => p.name)
+  const pickedNames = parts.filter(p => picked.includes(p.key)).map(p => p.name)
 
   return (
     <div className="su-play-resolve">
@@ -295,7 +295,7 @@ export function PlayWreckSalvage({
           onClick={() => {
             const haul = wreckHaulLots(parts, 'nuts', [])
             settle(
-              (crawler) => wreckSalvageOutcome(crawler, parts, 'nuts', []).patch,
+              crawler => wreckSalvageOutcome(crawler, parts, 'nuts', []).patch,
               () => haul,
               haul.taken
             )
@@ -304,7 +304,7 @@ export function PlayWreckSalvage({
           {mediatorCopy('wreckTakeScrap', {
             count: halfSalvageValue(chassis.salvageValue),
             tl: chassis.techLevel,
-            to: where,
+            to: where
           })}
         </Button>
       )}
@@ -312,15 +312,15 @@ export function PlayWreckSalvage({
         <>
           <Text variant="note">{mediatorCopy('wreckPickLede')}</Text>
           <div style={ROW}>
-            {parts.filter(takeable).map((part) => (
+            {parts.filter(takeable).map(part => (
               <Toggle
                 key={part.key}
                 size="mini"
                 pressed={picked.includes(part.key)}
                 disabled={!live || !addable(part)}
                 onClick={() =>
-                  setPicked((now) =>
-                    now.includes(part.key) ? now.filter((k) => k !== part.key) : [...now, part.key]
+                  setPicked(now =>
+                    now.includes(part.key) ? now.filter(k => k !== part.key) : [...now, part.key]
                   )
                 }
               >
@@ -329,7 +329,7 @@ export function PlayWreckSalvage({
                   : mediatorCopy('wreckPart', {
                       name: part.name,
                       tl: part.techLevel ?? '?',
-                      sv: part.salvageValue,
+                      sv: part.salvageValue
                     })}
               </Toggle>
             ))}
@@ -340,7 +340,7 @@ export function PlayWreckSalvage({
               disabled={!live || !canHaul || picked.length === 0}
               onClick={() =>
                 settle(
-                  (crawler) => wreckSalvageOutcome(crawler, parts, band, picked).patch,
+                  crawler => wreckSalvageOutcome(crawler, parts, band, picked).patch,
                   () => wreckHaulLots(parts, band, picked),
                   pickedNames,
                   { band, parts: parts.filter(takeable), picked: [...picked] }

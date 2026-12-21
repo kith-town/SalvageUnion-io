@@ -7,7 +7,7 @@ import {
   areaRuleConstants,
   COMPONENTS_DIR,
   main,
-  misplacedRules,
+  misplacedRules
 } from '../check-rules-home'
 
 const ROOT = join(import.meta.dir, '..', '..')
@@ -42,11 +42,11 @@ describe('misplacedRules', () => {
       [`${COMPONENTS_DIR}/dashboard/RulesPanel.tsx`]: '',
       [`${AREA_DIRS[0]}/sheet/crawlerRules.ts`]: '',
       [`${AREA_DIRS[1]}/usePlay.ts`]: '',
-      [`${AREA_DIRS[1]}/situation.model.ts`]: '',
+      [`${AREA_DIRS[1]}/situation.model.ts`]: ''
     })
     expect(
       misplacedRules(root)
-        .problems.map((p) => p.split(' is ')[0])
+        .problems.map(p => p.split(' is ')[0])
         .sort()
     ).toEqual([
       `${AREA_DIRS[0]}/sheet/crawlerRules.ts`,
@@ -54,7 +54,7 @@ describe('misplacedRules', () => {
       `${COMPONENTS_DIR}/dashboard/slotModels.ts`,
       `${COMPONENTS_DIR}/sheet/item.rules.ts`,
       `${COMPONENTS_DIR}/sheet/pilotInventory.ts`,
-      `${COMPONENTS_DIR}/sheet/userBadge.ts`,
+      `${COMPONENTS_DIR}/sheet/userBadge.ts`
     ])
   })
 })
@@ -65,15 +65,15 @@ describe('areaRuleConstants', () => {
       [`${AREA_DIRS[1]}/mediator/setbacks.model.ts`]: 'export const SETBACK_AMOUNT = 2\n',
       [`${AREA_DIRS[0]}/prep/threat.model.ts`]: 'export const TECH_LEVEL_MAX: number = 6\n',
       [`${AREA_DIRS[1]}/tables.model.ts`]: 'const FIND_LIMIT = 6\nexport const LABEL = "x"\n',
-      [`${AREA_DIRS[1]}/__tests__/fixture.ts`]: 'export const ROLL = 14\n',
+      [`${AREA_DIRS[1]}/__tests__/fixture.ts`]: 'export const ROLL = 14\n'
     })
     expect(
       areaRuleConstants(root)
-        .map((p) => p.split(' exports ')[0])
+        .map(p => p.split(' exports ')[0])
         .sort()
     ).toEqual([
       `${AREA_DIRS[0]}/prep/threat.model.ts`,
-      `${AREA_DIRS[1]}/mediator/setbacks.model.ts`,
+      `${AREA_DIRS[1]}/mediator/setbacks.model.ts`
     ])
   })
 })
@@ -91,7 +91,7 @@ describe('main', () => {
 
   test('a plain .ts in a component folder fails it, naming the file', () => {
     const files: Record<string, string> = {
-      [`${COMPONENTS_DIR}/sheet/pilotInventory.ts`]: '',
+      [`${COMPONENTS_DIR}/sheet/pilotInventory.ts`]: ''
     }
     for (let i = 0; i < 300; i++) files[`${COMPONENTS_DIR}/sheet/Card${i}.tsx`] = ''
     const errors: string[] = []
@@ -99,7 +99,7 @@ describe('main', () => {
       main(
         tree(files),
         () => {},
-        (line) => errors.push(line)
+        line => errors.push(line)
       )
     ).toBe(1)
     expect(errors.join('\n')).toContain(

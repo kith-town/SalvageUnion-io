@@ -17,15 +17,15 @@ export function shelfSnapshot(room: AccountRoomLogic, actor: string): ServerMess
   const { shelf } = room
   if (shelf.owner() !== actor) return { type: 'snapshot', units: [], records: {}, links: [] }
   const records = Object.fromEntries(
-    SHELF_RECORDS.map((table) => [
+    SHELF_RECORDS.map(table => [
       table,
       shelf.store
         .rows('select app_id, body, updated_at from records where tbl = ? order by app_id', table)
-        .map((row) => ({
+        .map(row => ({
           appId: String(row.app_id),
           body: fromJson<Record<string, unknown>>(row.body),
-          updatedAt: Number(row.updated_at),
-        })),
+          updatedAt: Number(row.updated_at)
+        }))
     ])
   )
   const area = room.soloArea.here(actor)
@@ -35,21 +35,21 @@ export function shelfSnapshot(room: AccountRoomLogic, actor: string): ServerMess
       : [{ appId: 'salvageArea', body: { ...area }, updatedAt: room.soloArea.updatedAt() }]
   return {
     type: 'snapshot',
-    units: shelf.list(actor).map((unit) => roomUnit(unit, null)),
+    units: shelf.list(actor).map(unit => roomUnit(unit, null)),
     records: {
       ...records,
       salvageArea,
-      seats: room.solo.soloSeats(actor).map((seat) => ({
+      seats: room.solo.soloSeats(actor).map(seat => ({
         appId: seat.pilotId,
         body: { ...seat },
-        updatedAt: seat.updatedAt ?? 0,
+        updatedAt: seat.updatedAt ?? 0
       })),
       sharing: room.sharing.patternSharing(actor).map(({ appId, sharing }) => ({
         appId,
         body: { ...sharing },
-        updatedAt: 0,
-      })),
+        updatedAt: 0
+      }))
     },
-    links: roomLinks(shelf.store),
+    links: roomLinks(shelf.store)
   }
 }

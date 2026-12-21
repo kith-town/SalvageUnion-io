@@ -86,26 +86,26 @@ type NameOf = (slug: string) => string | undefined
 
 /** Fields that hold a list of the book's things, and how each is named. */
 const LISTS: Record<string, NameOf> = {
-  systems: (slug) => resolveSystem(slug)?.name,
-  modules: (slug) => resolveModule(slug)?.name,
-  abilities: (slug) => SalvageUnionReference.Abilities.getBySlug(slug)?.name,
-  equipment: (slug) => resolveEquipment(slug)?.name,
+  systems: slug => resolveSystem(slug)?.name,
+  modules: slug => resolveModule(slug)?.name,
+  abilities: slug => SalvageUnionReference.Abilities.getBySlug(slug)?.name,
+  equipment: slug => resolveEquipment(slug)?.name
 }
 
 /** Fields that hold one of the book's things, as the sheet labels it. */
 const REFS: Record<string, { label: string; name: NameOf }> = {
   chassisRef: {
     label: buildSheetCopy('logChassis'),
-    name: (slug) => resolveChassisRef(slug)?.name,
+    name: slug => resolveChassisRef(slug)?.name
   },
-  classRef: { label: buildSheetCopy('logClass'), name: (slug) => resolveClass(slug)?.name },
+  classRef: { label: buildSheetCopy('logClass'), name: slug => resolveClass(slug)?.name },
   // A Mech's pattern by its name, never its id (r8 E6).
   sourcePattern: {
     label: buildSheetCopy('logPattern'),
-    name: (id) =>
-      usePatterns.getState().mechPatterns.find((each) => each.id === id)?.name ??
-      buildSheetCopy('logPatternGone'),
-  },
+    name: id =>
+      usePatterns.getState().mechPatterns.find(each => each.id === id)?.name ??
+      buildSheetCopy('logPatternGone')
+  }
 }
 
 /**
@@ -117,12 +117,12 @@ const OVERRIDES: Record<string, string> = {
   maxEpOverride: buildSheetCopy('logMaxEp'),
   maxHeatOverride: buildSheetCopy('logMaxHeat'),
   maxHpOverride: buildSheetCopy('logMaxHp'),
-  maxCargoOverride: buildSheetCopy('logMaxCargo'),
+  maxCargoOverride: buildSheetCopy('logMaxCargo')
 }
 
 const LABELS: Record<string, string> = {
   name: buildSheetCopy('logName'),
-  callsign: buildSheetCopy('logCallsign'),
+  callsign: buildSheetCopy('logCallsign')
 }
 
 /** `currentHP` → "Current HP", `maxHpOverride` → "Max HP". */
@@ -146,7 +146,7 @@ function valueText(value: unknown): string {
   if (value === undefined || value === null || value === '') return buildSheetCopy('logNone')
   if (typeof value === 'string') return value
   if (typeof value === 'number' || typeof value === 'boolean') return String(value)
-  if (Array.isArray(value) && value.every((v) => typeof v === 'string' || typeof v === 'number')) {
+  if (Array.isArray(value) && value.every(v => typeof v === 'string' || typeof v === 'number')) {
     return value.length === 0 ? buildSheetCopy('logNone') : value.join(', ')
   }
   // A list of named things (cargo lots, inventory lines) reads by their names,
@@ -165,21 +165,21 @@ const named = (value: unknown): value is Named =>
   typeof (value as { name?: unknown }).name === 'string'
 
 function nameAndCount(item: Named): string {
-  const count = [item.units, item.quantity].find((n) => typeof n === 'number' && n > 1)
+  const count = [item.units, item.quantity].find(n => typeof n === 'number' && n > 1)
   return count === undefined ? item.name : `${item.name} ×${count}`
 }
 
 const slugs = (value: unknown): string[] | null =>
   value === null || value === undefined
     ? []
-    : Array.isArray(value) && value.every((v) => typeof v === 'string')
+    : Array.isArray(value) && value.every(v => typeof v === 'string')
       ? (value as string[])
       : null
 
 /** What `from` holds that `to` does not, counting repeats. */
 function missing(from: readonly string[], to: readonly string[]): string[] {
   const left = [...to]
-  return from.filter((slug) => {
+  return from.filter(slug => {
     const at = left.indexOf(slug)
     if (at === -1) return true
     left.splice(at, 1)
@@ -192,20 +192,20 @@ function rowLines(row: EntityLogRow, defaults: LogDefaults): LogLine[] {
   const before = slugs(row.before)
   const after = slugs(row.after)
   if (nameOf && before && after) {
-    const names = (list: string[]) => list.map((slug) => nameOf(slug) ?? slug).join(', ')
+    const names = (list: string[]) => list.map(slug => nameOf(slug) ?? slug).join(', ')
     const removed = missing(before, after)
     const added = missing(after, before)
     const lines: LogLine[] = []
     if (removed.length > 0) {
       lines.push({
         key: `${row._id}:removed`,
-        text: buildSheetCopy('logRemoved', { names: names(removed) }),
+        text: buildSheetCopy('logRemoved', { names: names(removed) })
       })
     }
     if (added.length > 0) {
       lines.push({
         key: `${row._id}:added`,
-        text: buildSheetCopy('logAdded', { names: names(added) }),
+        text: buildSheetCopy('logAdded', { names: names(added) })
       })
     }
     if (lines.length > 0) return lines
@@ -225,8 +225,8 @@ function rowLines(row: EntityLogRow, defaults: LogDefaults): LogLine[] {
       key: row._id,
       label: fieldLabel(row.field),
       before: text(filled(row.before)),
-      after: text(filled(row.after)),
-    },
+      after: text(filled(row.after))
+    }
   ]
 }
 
@@ -266,14 +266,14 @@ export function logChanges(rows: readonly EntityLogRow[], defaults: LogDefaults 
         state: row.state,
         lines: [],
         fields: [],
-        ...origin(row.source),
+        ...origin(row.source)
       }
       changes.set(id, change)
     }
     change.fields.push({
       field: row.field,
       before: row.before ?? undefined,
-      after: row.after ?? undefined,
+      after: row.after ?? undefined
     })
     // The thing itself reads first: the chassis, then what came off with it.
     if (row.field in REFS) change.lines.unshift(...rowLines(row, defaults))
@@ -319,8 +319,8 @@ export function splitJustNow(
   seen: ReadonlySet<string>
 ): { justNow: LogChange[]; earlier: LogChange[] } {
   return {
-    justNow: changes.filter((change) => !seen.has(change.id)),
-    earlier: changes.filter((change) => seen.has(change.id)),
+    justNow: changes.filter(change => !seen.has(change.id)),
+    earlier: changes.filter(change => seen.has(change.id))
   }
 }
 
@@ -334,8 +334,8 @@ const idOf = (item: unknown): string | undefined =>
 /** What `from` holds that `to` does not, by value, counting repeats. */
 function without(from: readonly unknown[], to: readonly unknown[]): unknown[] {
   const left = [...to]
-  return from.filter((item) => {
-    const at = left.findIndex((other) => same(item, other))
+  return from.filter(item => {
+    const at = left.findIndex(other => same(item, other))
     if (at === -1) return true
     left.splice(at, 1)
     return false
@@ -349,7 +349,7 @@ function withoutAt(
 ): { item: unknown; at: number }[] {
   const left = [...to]
   return from.flatMap((item, at) => {
-    const found = left.findIndex((other) => same(item, other))
+    const found = left.findIndex(other => same(item, other))
     if (found === -1) return [{ item, at }]
     left.splice(found, 1)
     return []
@@ -360,12 +360,12 @@ function withoutAt(
 function placeOf(result: readonly unknown[], before: readonly unknown[], at: number): number {
   // After the nearest thing that stood before it and is still there…
   for (let earlier = at - 1; earlier >= 0; earlier--) {
-    const found = result.findIndex((other) => same(other, before[earlier]))
+    const found = result.findIndex(other => same(other, before[earlier]))
     if (found !== -1) return found + 1
   }
   // …else ahead of the nearest that stood after it, else at the end.
   for (let later = at + 1; later < before.length; later++) {
-    const found = result.findIndex((other) => same(other, before[later]))
+    const found = result.findIndex(other => same(other, before[later]))
     if (found !== -1) return found
   }
   return result.length
@@ -397,11 +397,11 @@ function reverseList(
   const removed = removedAt.map(({ item }) => item)
   for (const item of without(after, before)) {
     const id = idOf(item)
-    const was = id === undefined ? -1 : removed.findIndex((old) => idOf(old) === id)
+    const was = id === undefined ? -1 : removed.findIndex(old => idOf(old) === id)
     const at =
       id === undefined
-        ? result.findIndex((other) => same(item, other))
-        : result.findIndex((other) => idOf(other) === id)
+        ? result.findIndex(other => same(item, other))
+        : result.findIndex(other => idOf(other) === id)
     if (was !== -1) {
       // Altered, and still on the sheet: back to how it read. Gone since: left gone.
       if (at !== -1) result[at] = removed[was]
@@ -459,7 +459,7 @@ export function reverseChange(
       continue
     }
     const [wasKeyed, becameKeyed, nowKeyed] = [keyed(before), keyed(after), keyed(now[field])]
-    const maps = [before, after].some((side) => side !== null && typeof side === 'object')
+    const maps = [before, after].some(side => side !== null && typeof side === 'object')
     patch[field] =
       maps && wasKeyed && becameKeyed && nowKeyed
         ? reverseKeyed(nowKeyed, wasKeyed, becameKeyed)
@@ -475,10 +475,10 @@ export function reverseChange(
  * the fields the edit wrote.
  */
 export function takeBack<T extends object>(now: T, was: T, after: Partial<T>): Partial<T> {
-  const fields = Object.keys(after).map((field) => ({
+  const fields = Object.keys(after).map(field => ({
     field,
     before: (was as Keyed)[field],
-    after: (after as Keyed)[field],
+    after: (after as Keyed)[field]
   }))
   return reverseChange({ fields }, now as Keyed) as Partial<T>
 }
@@ -495,26 +495,26 @@ export type Reversal = { label: string; done: string; was: string }
  * the plain "Undo this change" where the change did several things.
  */
 export function reversal(change: LogChange, defaults: LogDefaults = {}): Reversal {
-  const sentences = change.lines.filter((line) => 'text' in line)
-  const values = change.lines.filter((line) => !('text' in line))
+  const sentences = change.lines.filter(line => 'text' in line)
+  const values = change.lines.filter(line => !('text' in line))
   const only = change.fields.length === 1 ? change.fields[0] : undefined
   const nameOf = only ? LISTS[only.field] : undefined
   const before = only ? slugs(only.before) : null
   const after = only ? slugs(only.after) : null
   if (only && nameOf && before && after && values.length === 0 && sentences.length === 1) {
-    const names = (items: string[]) => items.map((slug) => nameOf(slug) ?? slug).join(', ')
+    const names = (items: string[]) => items.map(slug => nameOf(slug) ?? slug).join(', ')
     const removed = missing(before, after)
     if (removed.length > 0) {
       return {
         label: buildSheetCopy('logPutBack'),
         done: buildSheetCopy('logPutBackDone', { names: names(removed) }),
-        was: buildSheetCopy('logPutBack'),
+        was: buildSheetCopy('logPutBack')
       }
     }
     return {
       label: buildSheetCopy('logTakeOff'),
       done: buildSheetCopy('logTakeOffDone', { names: names(missing(after, before)) }),
-      was: buildSheetCopy('logRemovedAgain'),
+      was: buildSheetCopy('logRemovedAgain')
     }
   }
   const value = values[0]
@@ -524,7 +524,7 @@ export function reversal(change: LogChange, defaults: LogDefaults = {}): Reversa
       return {
         label: buildSheetCopy('logClear'),
         done: buildSheetCopy('logClearDone', { label: value.label }),
-        was: buildSheetCopy('logCleared'),
+        was: buildSheetCopy('logCleared')
       }
     }
     const short = value.before.length <= SHORT_VALUE
@@ -537,13 +537,13 @@ export function reversal(change: LogChange, defaults: LogDefaults = {}): Reversa
         : buildSheetCopy('logSetBackDonePlain', { label: value.label }),
       was: short
         ? buildSheetCopy('logSetBackWasTo', { value: value.before })
-        : buildSheetCopy('logSetBackWas'),
+        : buildSheetCopy('logSetBackWas')
     }
   }
   return {
     label: buildSheetCopy('logUndoChange'),
     done: buildSheetCopy('logUndoChangeDone'),
-    was: buildSheetCopy('logUndone'),
+    was: buildSheetCopy('logUndone')
   }
 }
 
@@ -558,7 +558,7 @@ export function changeWhat(change: Pick<LogChange, 'fields' | 'lines'>): string 
   const before = only ? slugs(only.before) : null
   const after = only ? slugs(only.after) : null
   if (only && nameOf && before && after) {
-    const names = (items: string[]) => items.map((slug) => nameOf(slug) ?? slug).join(', ')
+    const names = (items: string[]) => items.map(slug => nameOf(slug) ?? slug).join(', ')
     const removed = missing(before, after)
     const added = missing(after, before)
     if (removed.length > 0 && added.length === 0)

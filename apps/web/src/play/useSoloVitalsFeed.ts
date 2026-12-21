@@ -34,7 +34,7 @@ const LABELS: Readonly<Record<string, string>> = {
   currentAP: 'AP',
   currentSP: 'SP',
   currentEP: 'EP',
-  currentHeat: 'Heat',
+  currentHeat: 'Heat'
 }
 
 /** How near in time another line of this screen saying the same change is. */
@@ -65,7 +65,7 @@ export function mechNumbers(mech: Mech, switchedOn: readonly string[]): Record<s
 
 const numbers = (vitals: Readonly<Record<string, unknown>>): Record<string, number> =>
   Object.fromEntries(
-    Object.keys(LABELS).flatMap((field) =>
+    Object.keys(LABELS).flatMap(field =>
       typeof vitals[field] === 'number' ? [[field, vitals[field] as number]] : []
     )
   )
@@ -73,10 +73,10 @@ const numbers = (vitals: Readonly<Record<string, unknown>>): Record<string, numb
 /** The line's words, or null when every vital it names is back where it began. */
 export function lineLabel(name: string, line: Pick<OpenLine, 'from' | 'to'>): string | null {
   const moved = Object.keys(LABELS).filter(
-    (field) => field in line.to && line.to[field] !== line.from[field]
+    field => field in line.to && line.to[field] !== line.from[field]
   )
   if (moved.length === 0) return null
-  return [name, ...moved.map((f) => `${LABELS[f]} ${line.from[f]}→${line.to[f]}`)].join(' · ')
+  return [name, ...moved.map(f => `${LABELS[f]} ${line.from[f]}→${line.to[f]}`)].join(' · ')
 }
 
 /**
@@ -93,7 +93,7 @@ export function soloVitalsStep(
   said: (text: string) => boolean = () => false
 ): OpenLine | null {
   const changed = Object.keys(now).filter(
-    (f) => f in before && before[f] !== now[f] && !said(`${LABELS[f]} ${before[f]}→${now[f]}`)
+    f => f in before && before[f] !== now[f] && !said(`${LABELS[f]} ${before[f]}→${now[f]}`)
   )
   if (changed.length === 0) return open
   const line =
@@ -114,14 +114,14 @@ export function useSoloVitalsFeed(units: readonly WatchedUnit[], on: boolean): v
   const lines = useRef(new Map<string, OpenLine>())
   const logRef = useRef<readonly PlayRoll[]>(log)
   logRef.current = log
-  const key = JSON.stringify(units.map((u) => [u.id, numbers(u.vitals)]))
+  const key = JSON.stringify(units.map(u => [u.id, numbers(u.vitals)]))
   // biome-ignore lint/correctness/useExhaustiveDependencies: `key` is what the units hold; the units are read through it.
   useEffect(() => {
     if (!on) return
     const at = Date.now()
     const said = (text: string) =>
       logRef.current.some(
-        (r) =>
+        r =>
           !isDiceRoll(r) && r.slot === undefined && at - r.at <= SAID_MS && r.label.includes(text)
       )
     for (const unit of units) {
@@ -158,7 +158,7 @@ function useLogOnce(table: 'pilot' | 'mech', id: string): readonly EntityLogRow[
     if (room === null) return
     let current = true
     room.act('changeLog.forEntity', { entityId: id }).then(
-      (answer) => current && setRows(answer as EntityLogRow[]),
+      answer => current && setRows(answer as EntityLogRow[]),
       () => undefined
     )
     return () => {

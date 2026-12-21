@@ -13,7 +13,7 @@ export const REFUSALS = {
   unreadable: 'That could not be read. Try again.',
   photosUnset: 'Photos are not set up here',
   notAPhoto: 'A photo must be a WebP, JPEG or PNG image under 4 MB.',
-  crossOrigin: 'Send that from this site',
+  crossOrigin: 'Send that from this site'
 } as const
 
 /**

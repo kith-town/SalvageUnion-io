@@ -57,7 +57,7 @@ const AREA = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const GROW = { flex: '1 1 0', minWidth: 0 } satisfies CSSProperties
@@ -66,7 +66,7 @@ const NOTE = {
   margin: 0,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  color: tokens.color.ink,
+  color: tokens.color.ink
 } satisfies CSSProperties
 
 export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite: boolean }) {
@@ -127,7 +127,7 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
             {playCopy('rolled', {
               roll: roll.roll,
               bandLabel: roll.bandLabel,
-              bandSummary: roll.bandSummary,
+              bandSummary: roll.bandSummary
             })}
           </p>
         )}
@@ -136,7 +136,7 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
             {playCopy('rolled', {
               roll: salvage.roll,
               bandLabel: salvage.rolled.label,
-              bandSummary: salvage.rolled.text,
+              bandSummary: salvage.rolled.text
             })}
           </p>
         )}
@@ -184,7 +184,7 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
                     : playCopy('salvageArea', {
                         name: salvage.area.name === '' ? '' : `${salvage.area.name} · `,
                         tl: salvage.area.techLevel,
-                        supply: salvage.area.supply,
+                        supply: salvage.area.supply
                       }))}
               </p>
               {salvage.onSetArea && (

@@ -44,7 +44,7 @@ export function haulText(
       ? playCopy('salvageCarried', { count: haul.carried, tl: result.areaTl, where })
       : ''
   const left = haul.leftBehind > 0 ? playCopy('salvageLeftBehind', { count: haul.leftBehind }) : ''
-  return [carried, left].filter((t) => t !== '').join(' ')
+  return [carried, left].filter(t => t !== '').join(' ')
 }
 
 /**

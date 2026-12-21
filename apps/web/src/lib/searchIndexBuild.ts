@@ -28,7 +28,7 @@ import {
   rulesSearchText,
   searchAliases,
   searchSquashedName,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 // `extractContentText` and `isSchemaName` are the package's own primitives —
 // this module is Node-only and already loads the ORM, so importing them costs
@@ -63,7 +63,7 @@ function rowModel(entity: RefEntity, pattern?: RefObjectAnyPattern): EntityFormM
     ...(m.techLevel != null ? { techLevel: m.techLevel } : {}),
     ...(m.cost ? { cost: m.cost } : {}),
     ...(m.actionType ? { actionType: m.actionType } : {}),
-    ...(m.mechActionType ? { mechActionType: m.mechActionType } : {}),
+    ...(m.mechActionType ? { mechActionType: m.mechActionType } : {})
   }
 }
 
@@ -89,16 +89,16 @@ const RULE_ROWS: readonly { name: string; text: string; guide: string; step: str
     name: TRAINING_POINTS.name,
     text: TRAINING_POINTS.text,
     guide: 'Crawler Downtime',
-    step: 'Train your Pilot',
-  },
+    step: 'Train your Pilot'
+  }
 ]
 
 /** `RULE_ROWS` as index rows: the rule's name, opening its guide at the step that tells it. */
 function ruleEntries(): CompactSearchEntry[] {
-  const schema = getEntitySchemas().find((candidate) => candidate.id === 'guides')
-  return RULE_ROWS.flatMap((rule) => {
+  const schema = getEntitySchemas().find(candidate => candidate.id === 'guides')
+  return RULE_ROWS.flatMap(rule => {
     const guide = SalvageUnionReference.Guides.getByName(rule.guide)
-    const step = guide?.steps?.find((candidate) => candidate.name === rule.step)
+    const step = guide?.steps?.find(candidate => candidate.name === rule.step)
     if (!schema || !guide || !step) return []
     const nameText = rule.name.toLowerCase()
     const aliases = searchAliases(nameText)
@@ -115,10 +115,10 @@ function ruleEntries(): CompactSearchEntry[] {
         pattern: {
           // The step's anchor on its guide's page (`guideAnchors`: its name as a slug).
           href: `${itemHref('guides', getEntitySlug(guide))}#${nameToSlug(step.name)}`,
-          kind: `${RULE_KIND} · ${guide.name}`,
+          kind: `${RULE_KIND} · ${guide.name}`
         },
-        rule: true,
-      },
+        rule: true
+      }
     ]
   })
 }
@@ -132,10 +132,10 @@ const SECTION_KIND = libCopy('referenceSection')
  * holds Classes, Abilities and Equipment (RR7-16), and both are offered.
  */
 function sectionEntries(): CompactSearchEntry[] {
-  return buildChapters().flatMap((chapter) => {
+  return buildChapters().flatMap(chapter => {
     const first = chapter.rows[0]?.schemaId
     if (!first || !isSchemaName(first)) return []
-    const schema = getEntitySchemas().find((candidate) => candidate.id === first)
+    const schema = getEntitySchemas().find(candidate => candidate.id === first)
     return [
       {
         id: `section:${chapter.id}`,
@@ -143,9 +143,9 @@ function sectionEntries(): CompactSearchEntry[] {
         slug: chapter.id,
         schemaName: first,
         schemaTitle: schema?.title ?? first,
-        text: [chapter.title, ...chapter.rows.map((row) => row.label)].join(' ').toLowerCase(),
-        pattern: { href: chapter.href, kind: SECTION_KIND },
-      },
+        text: [chapter.title, ...chapter.rows.map(row => row.label)].join(' ').toLowerCase(),
+        pattern: { href: chapter.href, kind: SECTION_KIND }
+      }
     ]
   })
 }
@@ -156,8 +156,8 @@ export function buildSearchIndexEntries(): CompactSearchEntry[] {
   // The roll tables another record prints as its own: ranked under that owner.
   // What the Roll Tables listing leaves out (`listingEntries`).
   const tables = SalvageUnionReference.RollTables.all()
-  const topLevel = new Set(listingEntries('roll-tables', tables).map((table) => table.name))
-  const embedded = new Set(tables.filter((t) => !topLevel.has(t.name)).map((t) => t.name))
+  const topLevel = new Set(listingEntries('roll-tables', tables).map(table => table.name))
+  const embedded = new Set(tables.filter(t => !topLevel.has(t.name)).map(t => t.name))
 
   for (const schema of getEntitySchemas()) {
     // Runtime-validated narrowing (string catalog id → schema name) instead
@@ -216,7 +216,7 @@ export function buildSearchIndexEntries(): CompactSearchEntry[] {
           ? { ...rowModel(entity), lead: definitionOf(entity) }
           : rowModel(entity),
         ...(aliases.length > 0 ? { aliases: [...aliases] } : {}),
-        ...(schema.id === 'roll-tables' && embedded.has(entity.name) ? { embedded: true } : {}),
+        ...(schema.id === 'roll-tables' && embedded.has(entity.name) ? { embedded: true } : {})
       })
 
       // And by its own name, as a row of its own that opens its own page
@@ -233,15 +233,15 @@ export function buildSearchIndexEntries(): CompactSearchEntry[] {
             pattern.name,
             searchSquashedName(pattern.name.toLowerCase()),
             PATTERN_KIND,
-            extractContentText(pattern.content ?? []),
+            extractContentText(pattern.content ?? [])
           ]
             .join(' ')
             .toLowerCase(),
           model: rowModel(entity, pattern),
           pattern: {
             href: patternHref(schema.id, getEntitySlug(entity), slug),
-            kind: `${PATTERN_KIND} · ${entity.name}`,
-          },
+            kind: `${PATTERN_KIND} · ${entity.name}`
+          }
         })
       }
     }

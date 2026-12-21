@@ -61,7 +61,7 @@ export async function copyStarter(
 export function starterMechOf(pilotTemplateId: string): { id: string; name: string } | null {
   const roster = rosterOf(pilotTemplateId)
   const link = roster?.softLinks.find(
-    (l) => l.type === 'mech-to-pilot' && l.to.id === pilotTemplateId
+    l => l.type === 'mech-to-pilot' && l.to.id === pilotTemplateId
   )
   const mech = link === undefined ? null : starterTemplate('mech', link.from.id)
   return mech === null ? null : { id: mech.id, name: mech.name }
@@ -87,7 +87,7 @@ export async function copyStarterPilot(
     await useUnits.getState().create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
     return { id: pilot.id, name: pilot.name, mech: { id: mech.id, name: mech.name } }
   } catch (error) {
@@ -137,7 +137,7 @@ export async function copyStarterCrew(
       await store.create('softLink', {
         from: { type: link.from.type, id: from.id },
         to: { type: link.to.type, id: toCopy.id },
-        type: link.type,
+        type: link.type
       })
       links += 1
     }

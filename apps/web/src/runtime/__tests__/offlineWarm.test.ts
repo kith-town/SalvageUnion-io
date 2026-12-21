@@ -44,10 +44,10 @@ function makeCache(): FakeCache {
   const entries = new Map<string, unknown>()
   return {
     entries,
-    match: async (k) => entries.get(k),
+    match: async k => entries.get(k),
     put: async (k, v) => {
       entries.set(k, v)
-    },
+    }
   }
 }
 
@@ -129,7 +129,7 @@ describe('an installed app ends up holding the site', () => {
 
     // A sitemap is site-controlled, but writing whatever it names into the cache
     // the app serves from is not something to do on trust.
-    expect([...cache.entries.keys()].some((k) => k.includes('evil.example.com'))).toBe(false)
+    expect([...cache.entries.keys()].some(k => k.includes('evil.example.com'))).toBe(false)
   })
 
   test('within one build, a page that is already cached is not refetched', async () => {

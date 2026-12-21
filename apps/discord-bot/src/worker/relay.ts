@@ -29,7 +29,7 @@ import {
   BOT_RELAY_CHANNEL_PATH,
   BOT_RELAY_PLACES_PATH,
   BOT_RELAY_POST_ROLL_PATH,
-  isPostableRoll,
+  isPostableRoll
 } from 'game-domain/botWire'
 import type { RelayDesign, RelayMessage, RelayRoute } from 'kithtown/bot/relay'
 import { createRelay, isChannelId, relayAnswer } from 'kithtown/bot/relay'
@@ -49,7 +49,7 @@ function relayMessage(payload: MessagePayload): RelayMessage {
   return {
     ...(typeof payload.content === 'string' ? { content: payload.content } : {}),
     ...(payload.components !== undefined ? { components: payload.components } : {}),
-    ...(payload.flags !== undefined ? { flags: payload.flags } : {}),
+    ...(payload.flags !== undefined ? { flags: payload.flags } : {})
   }
 }
 
@@ -57,7 +57,7 @@ function relayMessage(payload: MessagePayload): RelayMessage {
 const design: RelayDesign = {
   stop: () => v2Reply(stopSignContainer()),
   alert: ({ message }) => v2Reply(tableAlertContainer(message)),
-  events: ({ lines }) => v2Reply(tableEventsContainer(lines)),
+  events: ({ lines }) => v2Reply(tableEventsContainer(lines))
 }
 
 /** A request body is a roll the card can replay, or null. */
@@ -75,7 +75,7 @@ function parseRequest(body: unknown): PostRollRelayRequest | null {
     rolls,
     ...(typeof roller === 'string' && roller.length > 0 ? { roller } : {}),
     ...(typeof ownerDiscordId === 'string' && ownerDiscordId.length > 0 ? { ownerDiscordId } : {}),
-    ...(typeof label === 'string' && label.trim().length > 0 ? { label } : {}),
+    ...(typeof label === 'string' && label.trim().length > 0 ? { label } : {})
   }
 }
 
@@ -120,7 +120,7 @@ async function handleChannel(request: Request, env: Env): Promise<Response> {
     const place: ChannelPlace = {
       categoryId: channel.parent_id ?? null,
       guildId: channel.guild_id ?? null,
-      name: channel.name ?? null,
+      name: channel.name ?? null
     }
     if (typeof instanceId === 'string' && typeof discordId === 'string') {
       place.present = await presentIn(env, instanceId, channelId, discordId)
@@ -171,7 +171,7 @@ export class Relay extends WorkerEntrypoint<Env> {
       token: this.env.DISCORD_TOKEN,
       design,
       routes: { [BOT_RELAY_POST_ROLL_PATH]: postRoll },
-      onError: (error) => reportError(error, { fn: 'Relay' }),
+      onError: error => reportError(error, { fn: 'Relay' })
     })(request)
   }
 }

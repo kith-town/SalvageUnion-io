@@ -19,7 +19,7 @@ import { ClassPathPicker } from '../ClassPathPicker'
 const ALL = SalvageUnionReference.Classes.all()
 
 function idOf(name: string): string {
-  const cls = ALL.find((c) => c.name === name)
+  const cls = ALL.find(c => c.name === name)
   if (!cls) throw new Error(`no class ${name}`)
   return cls.id
 }
@@ -34,12 +34,12 @@ function Harness({ current, log }: { current: string; log: Log }) {
       allClasses={ALL}
       currentClassRef={current}
       pendingClassRef={pending}
-      onSelect={(id) => {
+      onSelect={id => {
         log.selected.push(id)
         setPending(id)
       }}
       answeredOrigin={origin}
-      onAnswerOrigin={(id) => {
+      onAnswerOrigin={id => {
         log.origins.push(id)
         setOrigin(id)
       }}
@@ -107,7 +107,7 @@ describe('ClassPathPicker — consequences', () => {
     const log = renderPicker('Hacker')
     const offRing = screen
       .getAllByRole('radio')
-      .find((el) => el.getAttribute('aria-label')?.endsWith(', asks origin'))
+      .find(el => el.getAttribute('aria-label')?.endsWith(', asks origin'))
     if (!offRing) throw new Error('no off-ring class offered')
     const offRingName = offRing.getAttribute('aria-label')?.replace(', asks origin', '') ?? ''
 

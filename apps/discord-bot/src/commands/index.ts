@@ -2,7 +2,7 @@ import type {
   ContextMenuCommandBuilder,
   SlashCommandBuilder,
   SlashCommandOptionsOnlyBuilder,
-  SlashCommandSubcommandsOnlyBuilder,
+  SlashCommandSubcommandsOnlyBuilder
 } from '@discordjs/builders'
 import type { CommandAutocompleteInteraction, CommandExecuteInteraction } from './interactions'
 import { lookUpMessageCommand } from './lookUpMessage'

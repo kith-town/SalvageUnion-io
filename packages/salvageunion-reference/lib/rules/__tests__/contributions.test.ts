@@ -14,7 +14,7 @@ import {
   mechMaxCargoParts,
   mechMaxHeatParts,
   mechMaxSPParts,
-  pilotMaxHPParts,
+  pilotMaxHPParts
 } from '../derivedStats'
 
 describe('resolveAmount', () => {
@@ -147,7 +147,7 @@ describe('named sources stay attributable', () => {
     // Heat Sink is real installed hardware and so a NAMED source, not the
     // anonymous `installed` slot; Beefcake contributes no heat at all.
     expect(parts.installed).toBe(0)
-    expect(parts.sources.map((s) => [s.source, s.amount])).toEqual([['Heat Sink', 1]])
+    expect(parts.sources.map(s => [s.source, s.amount])).toEqual([['Heat Sink', 1]])
     expect(parts.total).toBe(6)
   })
 
@@ -166,10 +166,10 @@ describe('named sources stay attributable', () => {
   it('a pilot ability is named while the injury penalty stays anonymous', () => {
     const parts = pilotMaxHPParts({
       abilities: ['bionic-legs'],
-      injuries: [{ severity: 'minor', note: '' }],
+      injuries: [{ severity: 'minor', note: '' }]
     })
     expect(parts.installed).toBe(-1) // the injury
-    expect(parts.sources.map((s) => s.source)).toEqual(['Bionic Legs'])
+    expect(parts.sources.map(s => s.source)).toEqual(['Bionic Legs'])
     expect(parts.total).toBe(11) // 10 − 1 + 2
   })
 })
@@ -190,7 +190,7 @@ describe('activated contributions — manual expiry (F1)', () => {
 
   it('and contributes once switched on', () => {
     const on = abilityContributions(['squeeze-it-in'], 'pilotedMech', 'cargoCapacity', undefined, {
-      'squeeze-it-in': true,
+      'squeeze-it-in': true
     })
     expect(sumContributions(on)).toBe(4)
     expect(on[0]?.source).toBe('Squeeze it in')

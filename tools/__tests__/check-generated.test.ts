@@ -9,7 +9,7 @@ import {
   inputHash,
   main,
   parsePorcelain,
-  runGenerators,
+  runGenerators
 } from '../check-generated'
 import { captured } from './fixtureTree'
 
@@ -21,7 +21,7 @@ describe('check-generated', () => {
     )
     expect(drift).toEqual({
       changed: ['packages/salvageunion-reference/schemas/a.json'],
-      untracked: ['packages/salvageunion-reference/schemas/new.json'],
+      untracked: ['packages/salvageunion-reference/schemas/new.json']
     })
   })
 
@@ -30,13 +30,13 @@ describe('check-generated', () => {
   })
 
   test('the generators run in parallel, so each GENERATED_PATHS entry has exactly one writer', () => {
-    const outputs = GENERATORS.flatMap((g) => g.outputs)
+    const outputs = GENERATORS.flatMap(g => g.outputs)
     expect([...outputs].sort()).toEqual([...GENERATED_PATHS].sort())
   })
 
   test('no generator reads another one’s output', () => {
     for (const gen of GENERATORS) {
-      const others = GENERATORS.filter((g) => g !== gen).flatMap((g) => g.outputs)
+      const others = GENERATORS.filter(g => g !== gen).flatMap(g => g.outputs)
       for (const input of gen.inputs) {
         for (const out of others) {
           expect(out === input || out.startsWith(`${input}/`) || input.startsWith(`${out}/`)).toBe(
@@ -79,11 +79,11 @@ describe('the cache key', () => {
     'apps/web/worker-configuration.d.ts',
     'node_modules/wrangler/package.json',
     'node_modules/zod/package.json',
-    'node_modules/@tanstack/router-plugin/package.json',
+    'node_modules/@tanstack/router-plugin/package.json'
   ]
   for (const f of FILES) write(f)
   const gen = (label: string) => {
-    const g = GENERATORS.find((x) => x.label === label)
+    const g = GENERATORS.find(x => x.label === label)
     if (!g) throw new Error(`no generator ${label}`)
     return g
   }
@@ -94,11 +94,11 @@ describe('the cache key', () => {
 
   /** Touch `rel` and report which generators' keys moved. */
   const moved = (rel: string, content = `changed ${Math.random()}`) => {
-    const before = GENERATORS.map((g) => inputHash(g, root))
+    const before = GENERATORS.map(g => inputHash(g, root))
     write(rel, content)
-    return GENERATORS.filter((g, i) => inputHash(g, root) !== before[i]).map((g) => g.label)
+    return GENERATORS.filter((g, i) => inputHash(g, root) !== before[i]).map(g => g.label)
   }
-  const ALL = GENERATORS.map((g) => g.label)
+  const ALL = GENERATORS.map(g => g.label)
 
   test('is stable while nothing changes', () => {
     for (const g of GENERATORS) expect(inputHash(g, root)).toBe(inputHash(g, root))
@@ -129,7 +129,7 @@ describe('the cache key', () => {
     ['bun.lock', ALL],
     ['package.json', ALL],
     ['biome.jsonc', ALL],
-    ['tools/check-generated.ts', ALL],
+    ['tools/check-generated.ts', ALL]
   ])('touching %s invalidates exactly %p', (rel, expected) => {
     expect(moved(rel)).toEqual(expected)
   })
@@ -159,7 +159,7 @@ describe('the cache key on an unreadable input', () => {
       cwd: '.',
       outputs: [],
       inputs: ['blocker/inner'],
-      tools: [],
+      tools: []
     }
     expect(() => inputHash(spec, root)).toThrow(/ENOTDIR/)
   })
@@ -178,7 +178,7 @@ describe('runGenerators', () => {
     cwd: '.',
     outputs: ['out.txt'] as unknown as GeneratorSpec['outputs'],
     inputs: ['in.txt'],
-    tools: [],
+    tools: []
   })
   const counting = spec('counting', 'cat in.txt > out.txt && echo run >> runs.log')
   const runs = () => readFileSync(join(root, 'runs.log'), 'utf8').split('\n').length - 1
@@ -245,7 +245,7 @@ describe('main', () => {
   const git = (...args: string[]) =>
     Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
       cwd: root,
-      env,
+      env
     })
   git('init', '--quiet')
   writeFileSync(join(root, 'in.txt'), 'v1')
@@ -259,7 +259,7 @@ describe('main', () => {
     cwd: '.',
     outputs: ['out.txt'] as unknown as GeneratorSpec['outputs'],
     inputs: ['in.txt'],
-    tools: [],
+    tools: []
   })
   const go = async (generators: GeneratorSpec[], argv: string[] = [], ci = false) => {
     const io = captured()
@@ -269,7 +269,7 @@ describe('main', () => {
       root,
       cacheFile: join(root, 'node_modules/.cache/gen.json'),
       ci,
-      ...io,
+      ...io
     })
     return { code, ...io }
   }
@@ -278,10 +278,10 @@ describe('main', () => {
     const copy = gen('copy', 'cat in.txt > out.txt')
     expect(await go([copy])).toMatchObject({
       code: 0,
-      out: ['✓ generated files: 1 generators re-run, 2 paths match what is committed'],
+      out: ['✓ generated files: 1 generators re-run, 2 paths match what is committed']
     })
     expect((await go([copy])).out).toEqual([
-      '✓ generated files: 0 generators re-run (1 skipped, inputs unchanged; --force re-runs), 2 paths match what is committed',
+      '✓ generated files: 0 generators re-run (1 skipped, inputs unchanged; --force re-runs), 2 paths match what is committed'
     ])
     expect((await go([copy], ['--force'])).out[0]).toContain('1 generators re-run,')
   })
@@ -291,7 +291,7 @@ describe('main', () => {
     expect(r.code).toBe(1)
     expect(r.err).toEqual([
       '✗ generated files: the broken generator failed (exit 4)\n',
-      'no tool\n',
+      'no tool\n'
     ])
   })
 
@@ -306,7 +306,7 @@ describe('main', () => {
       '✗ generated files are stale — the generators produced a different tree:\n',
       '    changed    out.txt',
       '    untracked  new/file.txt   (a new file nothing committed)',
-      '\n  They were regenerated in place just now; review the diff and commit it.\n  Never hand-edit these — change the generator or its source instead.',
+      '\n  They were regenerated in place just now; review the diff and commit it.\n  Never hand-edit these — change the generator or its source instead.'
     ])
   })
 

@@ -12,7 +12,7 @@ import type { ReactNode } from 'react'
 
 export function MiniGroup({
   label,
-  children,
+  children
 }: {
   /** The group's accessible name ("Mech Bay"). */
   label: string

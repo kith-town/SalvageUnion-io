@@ -74,7 +74,7 @@ describe('ShareStatusDialog — signed in but not connected', () => {
       renderDialog({
         status: 'offline',
         canWrite: false,
-        outdated: false,
+        outdated: false
       })
     })
     expect(screen.getByText(/need a live connection/i)).toBeTruthy()
@@ -94,8 +94,8 @@ describe('ShareStatusDialog — a pilot’s share is the pilot’s alone (r4 E18
       crawlers: [crawlerFixture({ id: 'c1', name: 'Tenacity' })],
       softLinks: [
         softLinkFixture('mech-to-pilot', 'm1', 'pilot-1'),
-        softLinkFixture('pilot-to-crawler', 'pilot-1', 'c1'),
-      ],
+        softLinkFixture('pilot-to-crawler', 'pilot-1', 'c1')
+      ]
     })
     await act(async () => {
       renderDialog()

@@ -11,7 +11,7 @@ import { openApp, unitNamed } from './_helpers'
 export async function openTrainingBay(page: Page): Promise<void> {
   await openApp(page, '/')
   await expect(page.getByRole('heading', { level: 1, name: 'Training Bay' })).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
 }
 

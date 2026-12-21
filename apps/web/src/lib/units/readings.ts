@@ -17,7 +17,7 @@ export const VITAL = {
   ap: 'AP',
   sp: STAT_LABELS.structurePoints.short,
   ep: STAT_LABELS.energyPoints.short,
-  heat: STAT_LABELS.heatCapacity.short,
+  heat: STAT_LABELS.heatCapacity.short
 } as const
 
 /** A vital's reading: a `UnitReading` whose label and value are always text. */
@@ -56,7 +56,7 @@ export function gauge(label: string, current: number | null, max: number | null)
  */
 export function downReading(readings: readonly UnitReading[]): UnitReading[] {
   const atZero = (label: string) =>
-    readings.some((r) => String(r.label) === label && /^0\/[1-9]\d*\b/.test(String(r.value)))
+    readings.some(r => String(r.label) === label && /^0\/[1-9]\d*\b/.test(String(r.value)))
   if (atZero(VITAL.sp)) {
     return [{ label: libCopy('down'), value: libCopy('needsRepair'), chip: 'state' }]
   }

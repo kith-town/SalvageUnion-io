@@ -17,7 +17,7 @@ export async function serviceWorkerReady(page: Page): Promise<boolean> {
     .evaluate(async () => {
       if (!('serviceWorker' in navigator)) return false
       const ready = navigator.serviceWorker.ready.then(() => true)
-      const gaveUp = new Promise<boolean>((resolve) => {
+      const gaveUp = new Promise<boolean>(resolve => {
         setTimeout(() => resolve(false), 15_000)
       })
       return await Promise.race([ready, gaveUp])

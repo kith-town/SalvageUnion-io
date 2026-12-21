@@ -58,7 +58,7 @@ const SITE_KEYWORDS = [
   libCopy('salvageUnion'),
   'TTRPG',
   'SRD',
-  libCopy('systemReferenceDocument'),
+  libCopy('systemReferenceDocument')
 ] as const
 
 /**
@@ -83,14 +83,14 @@ export function previewDescriptionFor({
   kind,
   stats,
   traits,
-  summary,
+  summary
 }: {
   kind: string
   stats: readonly { label: string; value: string | number }[]
   traits: readonly string[]
   summary: string | undefined
 }): string | undefined {
-  const statLine = stats.map((stat) => `${stat.label} ${stat.value}`).join(', ')
+  const statLine = stats.map(stat => `${stat.label} ${stat.value}`).join(', ')
   const lead = statLine ? `${[kind, statLine, traits.join(', ')].filter(Boolean).join(' · ')}.` : ''
   const line = [lead, summary?.trim()].filter(Boolean).join(' ')
   return line ? truncate(line.replace(/\s+/g, ' '), PREVIEW_DESCRIPTION_MAX) : undefined
@@ -110,15 +110,15 @@ export function entityPageHead(head: EntityPageHead): DocumentMeta {
     isPartOf: {
       '@type': head.parentPage.type,
       name: head.parentPage.name,
-      url: head.parentPage.url,
+      url: head.parentPage.url
     },
     mainEntity: {
       '@type': 'Thing',
       name,
       description,
-      ...(source ? { isPartOf: { '@type': 'Book', name: source, author: PUBLISHER } } : {}),
+      ...(source ? { isPartOf: { '@type': 'Book', name: source, author: PUBLISHER } } : {})
     },
-    ...head.additional,
+    ...head.additional
   }
 
   // Every entity previews as its own 1200 × 630 card, its art inside it when
@@ -144,6 +144,6 @@ export function entityPageHead(head: EntityPageHead): DocumentMeta {
     preloadImageSrcSet,
     // The art is the page's hero, so the preload repeats ITS `sizes`.
     preloadImageSizes: preloadImageSrcSet ? heroImageSizes(assetUrl) : undefined,
-    breadcrumbs: [SRD_CRUMB, ...head.crumbs, { name: head.crumb, url: canonical }],
+    breadcrumbs: [SRD_CRUMB, ...head.crumbs, { name: head.crumb, url: canonical }]
   }
 }

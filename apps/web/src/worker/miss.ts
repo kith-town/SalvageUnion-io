@@ -59,11 +59,11 @@ function apiNotFound(url: URL): Response {
     error: 'not_found',
     path: url.pathname,
     index: `${url.origin}${API_V1_PATH}/index.json`,
-    docs: `${url.origin}/api/`,
+    docs: `${url.origin}/api/`
   })
   return notFound(body, {
     'content-type': 'application/json',
-    'access-control-allow-origin': '*',
+    'access-control-allow-origin': '*'
   })
 }
 
@@ -97,8 +97,8 @@ export async function serveMiss(request: Request, env: { ASSETS: Assets }): Prom
       status: 301,
       headers: {
         location: `${moved}${query}`,
-        'cache-control': MOVED_CACHE,
-      },
+        'cache-control': MOVED_CACHE
+      }
     })
   }
 
@@ -111,7 +111,7 @@ export async function serveMiss(request: Request, env: { ASSETS: Assets }): Prom
     if (spelled.ok) {
       return new Response(null, {
         status: 301,
-        headers: { location: `${lower}${url.search}`, 'cache-control': MOVED_CACHE },
+        headers: { location: `${lower}${url.search}`, 'cache-control': MOVED_CACHE }
       })
     }
   }

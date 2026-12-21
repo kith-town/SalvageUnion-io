@@ -56,11 +56,11 @@ export function useStopSign(gameId: string | null): StopSign | null {
   )
   const showStop = useServerAction(useTableAct('safety.showStop', gameId), {
     failure: playSafetyCopy('couldNotShow'),
-    toastId: 'stop-sign',
+    toastId: 'stop-sign'
   })
   const liftStop = useServerAction(useTableAct('safety.liftStop', gameId), {
     failure: playSafetyCopy('couldNotResume'),
-    toastId: 'stop-sign',
+    toastId: 'stop-sign'
   })
   // The viewer's own sign, last read: gone without their lift, someone else lifted it.
   const mineAt = useRef<number | null>(null)
@@ -85,6 +85,6 @@ export function useStopSign(gameId: string | null): StopSign | null {
       if (read.stop !== null) liftedHere.set(gameId, read.stop.shownAt)
       void liftStop.run({})
     },
-    pending: showStop.pending || liftStop.pending,
+    pending: showStop.pending || liftStop.pending
   }
 }

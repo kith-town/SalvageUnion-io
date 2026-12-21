@@ -30,7 +30,7 @@ import {
   tradingAvailability,
   tradingSourceTl,
   upkeepOwed,
-  upkeepShortfall,
+  upkeepShortfall
 } from '../crawlerEconomy'
 
 /** Returns a Roll that yields the given values in order, ignoring `sides`. */
@@ -71,7 +71,7 @@ describe('drawFromPool', () => {
     expect(result?.draws).toEqual([
       { tl: 2, count: 2 },
       { tl: 3, count: 2 },
-      { tl: 4, count: 1 },
+      { tl: 4, count: 1 }
     ])
   })
 
@@ -134,7 +134,7 @@ describe('payUpkeep', () => {
     expect(payment?.pool).toEqual({ tl2: 0, tl4: 0 })
     expect(payment?.draws).toEqual([
       { tl: 2, count: 3 },
-      { tl: 4, count: 2 },
+      { tl: 4, count: 2 }
     ])
   })
 
@@ -378,25 +378,22 @@ describe('performTradingRoll', () => {
 describe('bayGate', () => {
   it('resolves presence + condition of a named bay by ref', () => {
     const crawler = {
-      crawlerBays: [
-        { bayRef: 'trading-bay' },
-        { bayRef: 'med-bay', condition: 'damaged' as const },
-      ],
+      crawlerBays: [{ bayRef: 'trading-bay' }, { bayRef: 'med-bay', condition: 'damaged' as const }]
     }
     expect(bayGate(crawler, 'trading-bay')).toEqual({
       present: true,
       damaged: false,
-      operational: true,
+      operational: true
     })
     expect(bayGate(crawler, 'med-bay')).toEqual({
       present: true,
       damaged: true,
-      operational: false,
+      operational: false
     })
     expect(bayGate(crawler, 'crafting-bay')).toEqual({
       present: false,
       damaged: false,
-      operational: false,
+      operational: false
     })
   })
 

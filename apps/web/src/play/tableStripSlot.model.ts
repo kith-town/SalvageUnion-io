@@ -40,7 +40,7 @@ let screenNotices: readonly Notice[] = []
 
 /** `source`'s notices on the strip; empty takes them down. */
 export function setScreenNotices(source: string, next: readonly Notice[]): void {
-  const sig = (list: readonly Notice[]) => list.map((n) => n.sig).join('\n')
+  const sig = (list: readonly Notice[]) => list.map(n => n.sig).join('\n')
   if (sig(next) === sig(bySource.get(source) ?? [])) return
   if (next.length === 0) bySource.delete(source)
   else bySource.set(source, next)

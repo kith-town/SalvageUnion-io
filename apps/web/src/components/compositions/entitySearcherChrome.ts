@@ -10,6 +10,6 @@ export function chevronStyle(open: boolean): CSSProperties {
     transitionDuration: 'var(--dur-base)',
     transitionProperty: 'transform',
     transitionTimingFunction: ease,
-    transform: open ? 'rotate(0deg)' : 'rotate(-90deg)',
+    transform: open ? 'rotate(0deg)' : 'rotate(-90deg)'
   }
 }

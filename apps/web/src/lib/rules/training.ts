@@ -31,10 +31,10 @@ export function abilityRequirementsUnmet(
   const before = enrichPilotSnapshot(pilot)
   const after = enrichPilotSnapshot({ ...pilot, abilities: [...pilot.abilities, slug] })
   const context = { entityType: 'pilot' as const }
-  const already = new Set(evaluateSoftWarnings(before, before, context).map((w) => w.message))
+  const already = new Set(evaluateSoftWarnings(before, before, context).map(w => w.message))
   return evaluateSoftWarnings(before, after, context)
-    .map((w) => w.message)
-    .filter((message) => !already.has(message))
+    .map(w => w.message)
+    .filter(message => !already.has(message))
 }
 
 /**
@@ -54,7 +54,7 @@ const NOT_YET_BY_CODE: Record<string, Exclude<NotYet['why'], 'tp'>> = {
   ADVANCED_ABILITY_PREREQUISITE: 'advanced',
   LEGENDARY_ABILITY_PREREQUISITE: 'legendary',
   ONE_LEGENDARY_LIMIT: 'one-legendary',
-  PILOT_ABILITY_CAP_EXCEEDED: 'cap',
+  PILOT_ABILITY_CAP_EXCEEDED: 'cap'
 }
 
 export function abilityNotYet(
@@ -66,7 +66,7 @@ export function abilityNotYet(
   const before = enrichPilotSnapshot(pilot)
   const after = enrichPilotSnapshot({ ...pilot, abilities: [...pilot.abilities, slug] })
   const context = { entityType: 'pilot' as const }
-  const already = new Set(evaluateSoftWarnings(before, before, context).map((w) => w.code))
+  const already = new Set(evaluateSoftWarnings(before, before, context).map(w => w.code))
   for (const warning of evaluateSoftWarnings(before, after, context)) {
     const why = NOT_YET_BY_CODE[warning.code]
     if (why && !already.has(warning.code)) return { why }

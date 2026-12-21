@@ -23,7 +23,7 @@ beforeAll(() => {
       width: 100,
       height: bottom - top,
       x: 0,
-      y: top,
+      y: top
     } as DOMRect
   }
 })
@@ -58,7 +58,7 @@ const token = ({
   notchBg = PAPER,
   tab = [5, 24],
   bodyTop = 24,
-  bodyBg = PAPER,
+  bodyBg = PAPER
 }: Parts = {}) => {
   const name = '<span class="su-entity-mini__name">Mule</span>'
   const head = notch
@@ -111,7 +111,7 @@ describe('token cut-out scan', () => {
     document.body.innerHTML = withPaper(holeToken({ pillBg: 'transparent', notchBg: GROUND }))
     expect(scan()).toEqual([
       `hole: Mule's tab paints ${GROUND}, not a hole`,
-      "under: Mule's hole shows transparent, not the paper",
+      "under: Mule's hole shows transparent, not the paper"
     ])
   })
 
@@ -143,7 +143,7 @@ describe('token cut-out scan', () => {
   test("a body on the page's ground, not the tab's paper, is found", () => {
     document.body.innerHTML = withPaper(token({ bodyBg: 'rgb(239, 235, 228)' }))
     expect(scan()).toEqual([
-      "ground: Mule's body is rgb(239, 235, 228), not the paper its tab is cut from",
+      "ground: Mule's body is rgb(239, 235, 228), not the paper its tab is cut from"
     ])
   })
 

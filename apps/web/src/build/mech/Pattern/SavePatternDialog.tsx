@@ -32,7 +32,7 @@ import {
   PatternListing,
   Text,
   Textarea,
-  tokens,
+  tokens
 } from '../../../components/index'
 import { useGo } from '../../../components/shared/useGo'
 import { useServerAction } from '../../../lib/connection/useServerAction'
@@ -41,7 +41,7 @@ import {
   asReferencePattern,
   patternChassis,
   patternFromMech,
-  savedPatternHref,
+  savedPatternHref
 } from '../../../lib/patterns/patterns'
 import { mechCopy } from '../../../messages/build-mech'
 import { usePatterns } from '../../../replica/collections'
@@ -83,7 +83,7 @@ type SavePatternDialogProps = {
 const BODY = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 /** The name's field fills the cut-out, at the name's own size. */
@@ -91,7 +91,7 @@ const NAME_FIELD = {
   font: 'inherit',
   minWidth: '12rem',
   textTransform: 'inherit',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 const DESCRIPTION_FIELD = { width: '100%' } satisfies CSSProperties
@@ -124,7 +124,7 @@ function SavePatternBody({
   source,
   nameRef,
   onClose,
-  onSaved,
+  onSaved
 }: {
   source: PatternSource
   nameRef: Ref<HTMLInputElement>
@@ -146,9 +146,9 @@ function SavePatternBody({
         .create(patternFromMech(source, { name: patternName, notes: description })),
     { failure: mechCopy('patternNotSaved') }
   )
-  const held = usePatterns((s) => s.mechPatterns)
+  const held = usePatterns(s => s.mechPatterns)
   const replace = useServerAction((id: string) => replacePattern(id, source, source.id), {
-    failure: mechCopy('patternNotReplaced'),
+    failure: mechCopy('patternNotReplaced')
   })
   const chassis = patternChassis(source)
   const error = invalid ?? save.error ?? replace.error
@@ -172,13 +172,13 @@ function SavePatternBody({
     const saved = result.value.name
     // The line names the pattern as it is called now (r5 C3).
     const nameNow = () =>
-      usePatterns.getState().mechPatterns.find((held) => held.id === id)?.name ?? saved
+      usePatterns.getState().mechPatterns.find(held => held.id === id)?.name ?? saved
     madeToast(
       () => mechCopy('savedPattern', { name: nameNow() }),
       mechCopy('openThePattern'),
       {
         href: savedPatternHref(id),
-        exists: () => usePatterns.getState().mechPatterns.some((held) => held.id === id),
+        exists: () => usePatterns.getState().mechPatterns.some(held => held.id === id)
       },
       go
     )
@@ -202,8 +202,8 @@ function SavePatternBody({
       ref={nameRef}
       aria-label={mechCopy('patternName')}
       value={name}
-      onChange={(e) => setName(e.target.value)}
-      onKeyDown={(e) => {
+      onChange={e => setName(e.target.value)}
+      onKeyDown={e => {
         if (e.key === 'Enter') void confirm()
       }}
       style={NAME_FIELD}
@@ -215,7 +215,7 @@ function SavePatternBody({
       aria-label={mechCopy('patternDescription')}
       placeholder={mechCopy('whatItIsForAnd')}
       value={description}
-      onChange={(e) => setDescription(e.target.value)}
+      onChange={e => setDescription(e.target.value)}
       rows={3}
       style={DESCRIPTION_FIELD}
     />

@@ -89,7 +89,7 @@ function crewVital(
 
   const flag = (v: { label: string; value: string | null }): CrewVital => ({
     ...v,
-    attention: true,
+    attention: true
   })
   if (pilot.status.dead || pilot.status.injured) return flag(hp)
   if (pilot.status.ejected) return flag({ label: 'Ejected', value: null })
@@ -143,12 +143,12 @@ export function crewSeatLines(
             ? [
                 { label: 'SP', value: vitalText('pool', mech.currentSP, mech.maxSP) },
                 { label: 'EP', value: vitalText('pool', mech.currentEP, mech.maxEP) },
-                { label: 'Heat', value: vitalText('gauge', mech.currentHeat, mech.maxHeat) },
+                { label: 'Heat', value: vitalText('gauge', mech.currentHeat, mech.maxHeat) }
               ]
-            : []),
+            : [])
         ],
-        problem: crewProblem(line),
-      },
+        problem: crewProblem(line)
+      }
     ]
   })
 }
@@ -173,7 +173,7 @@ export function crewLineLabel(line: CrewSeatLine): string {
     line.present ? 'here' : 'away',
     line.mount,
     line.problem ?? (line.vital.attention ? vital : `${vital}, fine`),
-    ...line.vitals.map((v) => `${v.label} ${v.value}`),
+    ...line.vitals.map(v => `${v.label} ${v.value}`)
   ].join(', ')
 }
 
@@ -190,5 +190,5 @@ export function hereCount(
   pilots: readonly { ownerId: string | null }[] | undefined,
   here: ReadonlySet<string> | null
 ): number {
-  return new Set((pilots ?? []).filter((p) => isHere(p, here)).map((p) => p.ownerId)).size
+  return new Set((pilots ?? []).filter(p => isHere(p, here)).map(p => p.ownerId)).size
 }

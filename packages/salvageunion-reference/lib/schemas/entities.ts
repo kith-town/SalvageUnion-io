@@ -8,7 +8,7 @@ import {
   NameSchema,
   NonNegativeIntegerSchema,
   PositiveIntegerSchema,
-  TechLevelSchema,
+  TechLevelSchema
 } from './common'
 import { ActionTypeSchema, DamageTypeSchema, SchemaNameSchema, TreeSchema } from './enums'
 import {
@@ -34,7 +34,7 @@ import {
   StructurePointsSchema,
   SystemModuleSchema,
   TableSchema,
-  TraitSchema,
+  TraitSchema
 } from './objects'
 
 /**
@@ -66,7 +66,7 @@ export const AbilitySchema = BaseEntitySchema.extend({
       'Flat stat changes this ability makes (ADR-029), so a stated mechanical ' +
         'change (Beefcake, Bionic Arms) applies rather than staying inert prose.'
     )
-    .optional(),
+    .optional()
 })
   .strict()
   .describe('Pilot abilities and skills')
@@ -77,7 +77,7 @@ export const AbilitySchema = BaseEntitySchema.extend({
 export const AbilityTreeRequirementSchema = BaseEntitySchema.extend({
   requirement: z
     .array(TreeSchema)
-    .describe('List of ability tree names required to access this tree'),
+    .describe('List of ability tree names required to access this tree')
 })
   .strict()
   .describe('Requirements for unlocking ability trees')
@@ -105,7 +105,7 @@ export const BioTitanSchema = BaseEntitySchema.extend({
   patterns: z
     .array(BioTitanPatternSchema)
     .describe('Named variants of this bio-titan, each adding actions to its stats')
-    .optional(),
+    .optional()
 })
   .strict()
   .describe('Mech-scale biological monsters')
@@ -114,7 +114,7 @@ export const BioTitanSchema = BaseEntitySchema.extend({
  * Mech chassis definitions
  */
 export const ChassisSchema = BaseEntitySchema.extend({
-  ...ChassisStatsSchema.shape,
+  ...ChassisStatsSchema.shape
 })
   .extend({
     chassisAbilities: z
@@ -127,7 +127,7 @@ export const ChassisSchema = BaseEntitySchema.extend({
         'Separately-crafted heads, each with its own stats and slots; the chassis stats are the body that carries them'
       )
       .optional(),
-    patterns: z.array(PatternSchema).describe('Available mech patterns for this chassis'),
+    patterns: z.array(PatternSchema).describe('Available mech patterns for this chassis')
   })
   .strict()
   .describe('Mech chassis definitions')
@@ -151,7 +151,7 @@ const BaseClassSchema = BaseEntitySchema.extend({
   ),
   legendaryTree: TreeSchema.optional().describe(
     'Legendary ability tree for this class (only for advanceable base classes)'
-  ),
+  )
 }).strict()
 
 /**
@@ -173,7 +173,7 @@ const CrawlerBayCostSchema = z
     ).optional(),
     bioSalvage: NonNegativeIntegerSchema.describe(
       'Amount of Bio-Salvage required to build this bay'
-    ).optional(),
+    ).optional()
   })
   .strict()
   .describe('Resource cost to build or add this bay to a Union Crawler')
@@ -207,7 +207,7 @@ export const CrawlerBaySchema = BaseEntitySchema.extend({
   choices: ChoicesSchema.describe(
     'Choices available to the player when interacting with the NPC'
   ).optional(),
-  tableName: z.string().describe('Reference to a roll table name').optional(),
+  tableName: z.string().describe('Reference to a roll table name').optional()
 })
   .strict()
   .describe('Bays and facilities on Union Crawlers')
@@ -237,7 +237,7 @@ export const CrawlerTechLevelSchema = BaseEntitySchema.extend({
     .int()
     .nonnegative()
     .nullable()
-    .describe('Maximum approximate population (null means unbounded — 25,000+)'),
+    .describe('Maximum approximate population (null means unbounded — 25,000+)')
 })
   .strict()
   .describe('Tech level progression for Union Crawlers')
@@ -251,7 +251,7 @@ export const CrawlerSchema = BaseEntitySchema.extend({
   mutations: z
     .array(CrawlerMutationSchema)
     .describe('Rule mutations applied by this crawler type')
-    .optional(),
+    .optional()
 })
   .strict()
   .describe('Union Crawler mobile bases')
@@ -260,10 +260,10 @@ export const CrawlerSchema = BaseEntitySchema.extend({
  * Creatures and wildlife
  */
 export const CreatureSchema = BaseEntitySchema.extend({
-  ...CombatEntitySchema.shape,
+  ...CombatEntitySchema.shape
 })
   .extend({
-    hitPoints: NonNegativeIntegerSchema.describe('Hit points of this creature'),
+    hitPoints: NonNegativeIntegerSchema.describe('Hit points of this creature')
   })
   .strict()
   .describe('Creatures and wildlife')
@@ -272,7 +272,7 @@ export const CreatureSchema = BaseEntitySchema.extend({
  * Distances
  */
 export const DistanceSchema = BaseEntitySchema.extend({
-  content: ContentSchema.describe('Descriptive content for this distance band').optional(),
+  content: ContentSchema.describe('Descriptive content for this distance band').optional()
 })
   .strict()
   .describe('Distance bands and ranges')
@@ -282,7 +282,7 @@ export const DistanceSchema = BaseEntitySchema.extend({
  */
 export const TechLevelEntitySchema = BaseEntitySchema.extend({
   techLevel: PositiveIntegerSchema.describe('Numeric tech level value'),
-  content: ContentSchema.describe('Descriptive content for this tech level').optional(),
+  content: ContentSchema.describe('Descriptive content for this tech level').optional()
 })
   .strict()
   .describe('Tech level descriptions')
@@ -295,7 +295,7 @@ export const TechLevelEntitySchema = BaseEntitySchema.extend({
  * Actions" entry — and equipped `modules`, mirroring a mech statblock.
  */
 export const DroneSchema = BaseEntitySchema.extend({
-  ...MechanicalEntitySchema.shape,
+  ...MechanicalEntitySchema.shape
 })
   .extend({
     actions: z.array(z.string()).describe('Action names this drone can perform').optional(),
@@ -315,7 +315,7 @@ export const DroneSchema = BaseEntitySchema.extend({
      * uniformity is the point.
      */
     bonusPerTechLevel: StatsSchema.describe('Stat bonuses gained per tech level').optional(),
-    choices: ChoicesSchema.describe('Configuration choices for this drone').optional(),
+    choices: ChoicesSchema.describe('Configuration choices for this drone').optional()
   })
   .strict()
   .describe('Autonomous drones')
@@ -338,7 +338,7 @@ export const EquipmentSchema = BaseEntitySchema.extend({ ...StatsSchema.shape })
     actions: z.array(z.string()).describe('Action names this equipment provides'),
     traits: z.array(TraitSchema).describe('Traits and special properties').optional(),
     bonusPerTechLevel: StatsSchema.describe('Stat bonuses gained per tech level').optional(),
-    choices: ChoicesSchema.describe('Configuration choices for this equipment').optional(),
+    choices: ChoicesSchema.describe('Configuration choices for this equipment').optional()
   })
   .strict()
   .describe('Pilot equipment and gear')
@@ -354,7 +354,7 @@ export const FactionSchema = BaseEntitySchema.extend({
     .array(FormationMechSchema)
     .describe('The mechs that make up this faction formation')
     .optional(),
-  content: ContentSchema.describe('Descriptive content for this faction').optional(),
+  content: ContentSchema.describe('Descriptive content for this faction').optional()
 })
   .strict()
   .describe('Faction groups and organizations')
@@ -363,7 +363,7 @@ export const FactionSchema = BaseEntitySchema.extend({
  * Game keywords and terminology
  */
 export const KeywordSchema = BaseEntitySchema.extend({
-  content: ContentSchema.describe('Definition and explanation of this keyword').optional(),
+  content: ContentSchema.describe('Definition and explanation of this keyword').optional()
 })
   .strict()
   .describe('Game keywords and terminology')
@@ -378,7 +378,7 @@ export const MeldSchema = BaseEntitySchema.extend({
   hitPoints: z.number().int().nonnegative().describe('Hit points of this meld creature').optional(),
   structurePoints: StructurePointsSchema.describe(
     'Structure points of this meld creature'
-  ).optional(),
+  ).optional()
 })
   .strict()
   .describe('Meld-infected creatures')
@@ -390,7 +390,7 @@ export const ModuleSchema = BaseEntitySchema.extend({
   ...SystemModuleSchema.shape,
   // Re-assert required name: SystemModuleSchema's optional `name` (for custom
   // system options) must not weaken the entity-level required name.
-  name: BaseEntitySchema.shape.name,
+  name: BaseEntitySchema.shape.name
 })
   .strict()
   .describe('Mech modules')
@@ -399,7 +399,7 @@ export const ModuleSchema = BaseEntitySchema.extend({
  * Non-player characters and people
  */
 export const NPCSchema = BaseEntitySchema.extend({
-  ...CombatEntitySchema.shape,
+  ...CombatEntitySchema.shape
 })
   .extend({
     hitPoints: NonNegativeIntegerSchema.describe(
@@ -410,7 +410,7 @@ export const NPCSchema = BaseEntitySchema.extend({
     ).optional(),
     bioSalvageValue: NonNegativeIntegerSchema.describe(
       'Bio-salvage value for Chimerium mutants'
-    ).optional(),
+    ).optional()
   })
   .strict()
   .describe('Non-player characters and people')
@@ -426,7 +426,7 @@ export const RollTableSchema = BaseEntitySchema.extend({
     .describe(
       'A named Salvage Union table: one of the tables @randsum/games/salvageunion rolls on, which every roll on it goes through'
     )
-    .optional(),
+    .optional()
 })
   .strict()
   .describe('Random tables and roll tables')
@@ -438,7 +438,7 @@ export const SquadSchema = BaseEntitySchema.extend({
   hitPoints: NonNegativeIntegerSchema.describe('Hit points of this squad').optional(),
   actions: z.array(z.string()).describe('Action names this squad can perform'),
   traits: z.array(TraitSchema).describe('Traits and special properties').optional(),
-  damageType: DamageTypeSchema.describe('Type of damage this squad deals').optional(),
+  damageType: DamageTypeSchema.describe('Type of damage this squad deals').optional()
 })
   .strict()
   .describe('NPC squads and groups')
@@ -454,7 +454,7 @@ export const SystemSchema = BaseEntitySchema.extend({
   // Traits printed on the system's own statline (e.g. the Salvaging Drill's
   // "Reliable // Salvaging") — distinct from its actions' traits, which are
   // not inherited from the containing system.
-  traits: z.array(TraitSchema).describe('Traits and special properties').optional(),
+  traits: z.array(TraitSchema).describe('Traits and special properties').optional()
 })
   .strict()
   .describe('Mech systems (weapons and utilities)')
@@ -463,7 +463,7 @@ export const SystemSchema = BaseEntitySchema.extend({
  * Traits and special properties
  */
 export const TraitEntitySchema = BaseEntitySchema.extend({
-  content: ContentSchema.describe('Definition and rules for this trait').optional(),
+  content: ContentSchema.describe('Definition and rules for this trait').optional()
 })
   .strict()
   .describe('Traits and special properties')
@@ -479,7 +479,7 @@ export const TraitEntitySchema = BaseEntitySchema.extend({
 export const VehicleSchema = BaseEntitySchema.extend({ ...MechanicalEntitySchema.shape })
   .omit({ systems: true })
   .extend({
-    actions: z.array(z.string()).describe('Action names this vehicle can perform').optional(),
+    actions: z.array(z.string()).describe('Action names this vehicle can perform').optional()
   })
   .strict()
   .describe('Conventional vehicles')
@@ -489,7 +489,7 @@ export const VehicleSchema = BaseEntitySchema.extend({ ...MechanicalEntitySchema
  */
 export const GuideSchema = BaseEntitySchema.extend({
   guideType: GuideTypeSchema.describe('Category of this guide'),
-  steps: z.array(GuideStepSchema).describe('Ordered sequence of steps'),
+  steps: z.array(GuideStepSchema).describe('Ordered sequence of steps')
 })
   .strict()
   .describe('Player-facing guides and processes')
@@ -507,7 +507,7 @@ export const SourceEntitySchema = BaseEntitySchema.extend({
   version: z
     .string()
     .describe('Printing/edition of the source this dataset reflects (e.g. "1.5")')
-    .optional(),
+    .optional()
 })
   .strict()
   .describe('Source books and expansions')
@@ -520,7 +520,7 @@ export const CatalogCategorySchema = z
     id: IdSchema.describe('Unique identifier for this catalog category'),
     name: NameSchema.describe('Display name of this catalog category'),
     schemas: z.array(SchemaNameSchema).describe('Schema collections included in this category'),
-    flat: z.boolean().default(false).describe('Whether to display schemas in a flat list'),
+    flat: z.boolean().default(false).describe('Whether to display schemas in a flat list')
   })
   .strict()
   .describe('Catalog categories for organizing schemas in the UI')

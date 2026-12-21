@@ -18,7 +18,7 @@ import { plainTraitText, resultForTable, SalvageUnionReference } from 'salvageun
 import type {
   DeteriorationEffect,
   TradingRollResult,
-  UpkeepPayment,
+  UpkeepPayment
 } from '../../lib/rules/crawlerEconomy'
 import { exchangeStep } from '../../lib/rules/crawlerEconomy'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -33,14 +33,14 @@ export function describeUpkeepPaid(
   upgradePool: number,
   upgradeCost: number | undefined
 ): string {
-  const drawText = payment.draws.map((d) => `${d.count}× T${d.tl}`).join(' + ')
+  const drawText = payment.draws.map(d => `${d.count}× T${d.tl}`).join(' + ')
   return buildSheetCopy('paidUpkeep', {
     drawn: payment.drawn,
     cost: payment.cost,
     draws: drawText || buildSheetCopy('paidNoDraws'),
     free: payment.freeCredit > 0 ? buildSheetCopy('paidFree', { count: payment.freeCredit }) : '',
     pool: upgradePool,
-    ofCost: upgradeCost === undefined ? '' : buildSheetCopy('paidOfCost', { cost: upgradeCost }),
+    ofCost: upgradeCost === undefined ? '' : buildSheetCopy('paidOfCost', { cost: upgradeCost })
   })
 }
 
@@ -131,7 +131,7 @@ export function describeDeterioration(effect: DeteriorationEffect, bayName: stri
     row.success ? plainTraitText(row.result.value) : '',
     bayName === null ? '' : buildSheetCopy('bayIsDamaged', { bay: bayName }),
     effect.spLoss > 0 ? buildSheetCopy('spNow', { sp: effect.nextSP }) : '',
-    effect.spLoss > 0 && effect.nextSP === 0 ? buildSheetCopy('atZeroSpRollDamage') : '',
+    effect.spLoss > 0 && effect.nextSP === 0 ? buildSheetCopy('atZeroSpRollDamage') : ''
   ]
   return `Deterioration ${effect.roll}: ${applied.filter(Boolean).join(' ')}`
 }

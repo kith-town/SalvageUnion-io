@@ -43,14 +43,14 @@ function sock(member?: string, seat?: 'seat' | 'watch'): Sock {
     sent: [],
     closed: null,
     attachment: seat === 'seat' ? { here: true } : null,
-    send: (text) => s.sent.push(text),
-    close: (code) => {
+    send: text => s.sent.push(text),
+    close: code => {
       s.closed = code
     },
-    serializeAttachment: (value) => {
+    serializeAttachment: value => {
       s.attachment = value
     },
-    deserializeAttachment: () => s.attachment,
+    deserializeAttachment: () => s.attachment
   }
   return s
 }
@@ -62,12 +62,12 @@ function roomState(sockets: Sock[], name?: string) {
     id: { name },
     storage: {
       sql: { exec: (q: string, ...b: never[]) => ({ toArray: () => sql.exec(q, ...b) }) },
-      transactionSync: <T>(fn: () => T) => sql.transaction(fn),
+      transactionSync: <T>(fn: () => T) => sql.transaction(fn)
     },
     blockConcurrencyWhile: (fn: () => Promise<void>) => fn(),
     waitUntil: (work: Promise<unknown>) => void work,
     getWebSockets: () => sockets,
-    getTags: (ws: Sock) => ws.tags,
+    getTags: (ws: Sock) => ws.tags
   }
 }
 
@@ -77,7 +77,7 @@ function gameRoom(sockets: Sock[]) {
 
 describe('an account room', () => {
   const received = (s: Sock) =>
-    s.sent.map((m) => JSON.parse(m) as { type: string; [key: string]: unknown })
+    s.sent.map(m => JSON.parse(m) as { type: string; [key: string]: unknown })
   const shelf = (...sockets: Sock[]) => {
     const room = new AccountRoom(roomState(sockets, 'd-rook') as never, {} as never)
     const body = pilotFixture({ id: 'p1', name: 'Pilot', callsign: 'p1', classRef: 'salvager' })
@@ -90,7 +90,7 @@ describe('an account room', () => {
     const room = new AccountRoom(roomState([], 'd-rook') as never, {} as never)
     const body = pilotFixture({ id: 'p1', name: 'Pilot', callsign: 'p1', classRef: 'salvager' })
     expect(() => room.accept(parcel('d-rook', 'pilot', 'p1', body), 'd-rook', 1)).not.toThrow()
-    expect(room.unitsFor('d-rook').map((unit) => unit.id)).toEqual(['p1'])
+    expect(room.unitsFor('d-rook').map(unit => unit.id)).toEqual(['p1'])
   })
 
   test('opens a socket for its player only', async () => {
@@ -108,7 +108,7 @@ describe('an account room', () => {
       rook as never,
       JSON.stringify({ type: 'ops', ops: [{ ...op, patch: { motto: 'Up' } }] })
     )
-    expect(received(rook).map((m) => m.type)).toEqual(['applied', 'ack'])
+    expect(received(rook).map(m => m.type)).toEqual(['applied', 'ack'])
     rook.sent.length = 0
     const mech = mechFixture({ id: 'm1', name: 'Rig' })
     room.accept(parcel('d-rook', 'mech', 'm1', mech), 'd-rook', 5)
@@ -117,9 +117,9 @@ describe('an account room', () => {
         type: 'snapshot',
         units: [
           expect.objectContaining({ appId: 'p1', gameId: null, headSeq: 1 }),
-          expect.objectContaining({ appId: 'm1', gameId: null }),
-        ],
-      }),
+          expect.objectContaining({ appId: 'm1', gameId: null })
+        ]
+      })
     ])
   })
 
@@ -133,13 +133,13 @@ describe('an account room', () => {
       at: 0,
       kind: 'manual',
       source: 'live-sheet',
-      patch: {},
+      patch: {}
     }
     room.webSocketMessage(wren as never, JSON.stringify({ type: 'ops', ops: [op] }))
     room.webSocketMessage(wren as never, '{}')
     expect(received(wren)).toEqual([
       expect.objectContaining({ type: 'declined', opIds: ['op-2'] }),
-      expect.objectContaining({ type: 'declined', opIds: [] }),
+      expect.objectContaining({ type: 'declined', opIds: [] })
     ])
   })
 
@@ -153,16 +153,16 @@ describe('an account room', () => {
     act('a-3', 'salvageAreas.spend', { pilotId: 'p1' })
     act('a-4', 'scenes.passHour')
     // An account room's acts answer once their (possibly awaited) work is done.
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
     const heard = received(rook)
-    expect(heard.filter((m) => m.type !== 'snapshot')).toEqual([
+    expect(heard.filter(m => m.type !== 'snapshot')).toEqual([
       { type: 'answered', id: 'a-1' },
       { type: 'answered', id: 'a-2', value: { techLevel: 3, supply: 0 } },
       { type: 'refused', id: 'a-3', reason: 'This area is picked clean' },
-      { type: 'refused', id: 'a-4', reason: 'Not an act this room takes' },
+      { type: 'refused', id: 'a-4', reason: 'Not an act this room takes' }
     ])
-    expect(heard.filter((m) => m.type === 'snapshot').at(-1)).toMatchObject({
-      records: { salvageArea: [{ appId: 'salvageArea', body: { name: 'Yard', supply: 0 } }] },
+    expect(heard.filter(m => m.type === 'snapshot').at(-1)).toMatchObject({
+      records: { salvageArea: [{ appId: 'salvageArea', body: { name: 'Yard', supply: 0 } }] }
     })
   })
 
@@ -176,40 +176,40 @@ describe('an account room', () => {
     const link = {
       type: 'mech-to-pilot',
       from: { type: 'mech', id: 'm1' },
-      to: { type: 'pilot', id: 'p1' },
+      to: { type: 'pilot', id: 'p1' }
     }
     act(rook, 'a-1', 'createUnit', { id: 'm1', kind: 'mech', body })
     act(rook, 'a-2', 'drawLink', { link })
     expect(
       room
         .unitsFor('d-rook')
-        .map((u) => u.id)
+        .map(u => u.id)
         .sort()
     ).toEqual(['m1', 'p1'])
     expect(
       received(rook)
-        .filter((m) => m.type === 'snapshot')
+        .filter(m => m.type === 'snapshot')
         .at(-1)
     ).toMatchObject({
-      links: [expect.objectContaining({ type: 'mech-to-pilot' })],
+      links: [expect.objectContaining({ type: 'mech-to-pilot' })]
     })
     act(wren, 'a-3', 'removeUnit', { unitId: 'm1' })
     act(rook, 'a-4', 'removeUnit', { unitId: 'm1' })
-    expect(room.unitsFor('d-rook').map((u) => u.id)).toEqual(['p1'])
-    expect(received(rook).filter((m) => m.type !== 'snapshot')).toEqual([
+    expect(room.unitsFor('d-rook').map(u => u.id)).toEqual(['p1'])
+    expect(received(rook).filter(m => m.type !== 'snapshot')).toEqual([
       { type: 'answered', id: 'a-1' },
       { type: 'answered', id: 'a-2' },
-      { type: 'answered', id: 'a-4' },
+      { type: 'answered', id: 'a-4' }
     ])
-    expect(received(wren).filter((m) => m.type !== 'snapshot')).toEqual([
-      { type: 'refused', id: 'a-3', reason: 'That is not your Training Bay' },
+    expect(received(wren).filter(m => m.type !== 'snapshot')).toEqual([
+      { type: 'refused', id: 'a-3', reason: 'That is not your Training Bay' }
     ])
   })
 })
 
 describe('a Game room’s socket', () => {
   const received = (s: Sock) =>
-    s.sent.map((m) => JSON.parse(m) as { type: string; [key: string]: unknown })
+    s.sent.map(m => JSON.parse(m) as { type: string; [key: string]: unknown })
   function seated() {
     const org = sock('d-org', 'seat')
     const player = sock('d-player', 'watch')
@@ -239,18 +239,18 @@ describe('a Game room’s socket', () => {
           at: 0,
           kind: 'manual',
           source: 'live-sheet',
-          patch: { motto: 'Up' },
-        },
-      ],
+          patch: { motto: 'Up' }
+        }
+      ]
     })
 
   test('an act that changes the Game sends every socket its snapshot', () => {
     const { room, org, player } = seated()
     room.act('d-player', 'removeUnit', { unitId: 'p1' })
     expect(received(org)).toMatchObject([
-      { type: 'snapshot', units: [], records: { opposition: [] }, links: [] },
+      { type: 'snapshot', units: [], records: { opposition: [] }, links: [] }
     ])
-    expect(received(player).map((m) => m.type)).toEqual(['snapshot'])
+    expect(received(player).map(m => m.type)).toEqual(['snapshot'])
     room.act('d-player', 'read', undefined as never)
     expect(player.sent).toHaveLength(1)
   })
@@ -259,26 +259,26 @@ describe('a Game room’s socket', () => {
     const { room, org, player, left } = seated()
     room.webSocketMessage(player as never, batch('op-1'))
     expect(left.sent).toEqual([])
-    expect(received(player).map((m) => m.type)).toEqual(['applied', 'record', 'ack'])
+    expect(received(player).map(m => m.type)).toEqual(['applied', 'record', 'ack'])
     expect(received(org)).toEqual([
       expect.objectContaining({
         type: 'applied',
-        unit: expect.objectContaining({ appId: 'p1', headSeq: 1 }),
+        unit: expect.objectContaining({ appId: 'p1', headSeq: 1 })
       }),
       expect.objectContaining({
         type: 'record',
         table: 'crew',
         record: expect.objectContaining({
-          body: expect.objectContaining({ pilots: [expect.objectContaining({ _id: 'p1' })] }),
-        }),
-      }),
+          body: expect.objectContaining({ pilots: [expect.objectContaining({ _id: 'p1' })] })
+        })
+      })
     ])
   })
 
   test('a Downtime step’s op sends the Game again, so its step reads as taken', () => {
     const { room, org, player } = seated()
     room.webSocketMessage(player as never, batch('downtime:run:p1:0'))
-    expect(received(org).map((m) => m.type)).toEqual(['applied', 'snapshot'])
+    expect(received(org).map(m => m.type)).toEqual(['applied', 'snapshot'])
   })
 
   test('a batch the room refuses, or a message it cannot read, is declined', () => {
@@ -287,7 +287,7 @@ describe('a Game room’s socket', () => {
     room.webSocketMessage(stranger as never, batch('op-2'))
     room.webSocketMessage(org as never, 'not json')
     expect(received(stranger)).toEqual([
-      expect.objectContaining({ type: 'declined', opIds: ['op-2'] }),
+      expect.objectContaining({ type: 'declined', opIds: ['op-2'] })
     ])
     expect(received(org)).toEqual([expect.objectContaining({ type: 'declined', opIds: [] })])
   })
@@ -305,14 +305,14 @@ describe('a Game room’s socket', () => {
         type: 'ops',
         ...(replayed ? { replayed: true } : {}),
         ops: [
-          { id, unitId: 'c1', baseSeq: 0, at: 0, kind: 'manual', source: 'live-sheet', patch: {} },
-        ],
+          { id, unitId: 'c1', baseSeq: 0, at: 0, kind: 'manual', source: 'live-sheet', patch: {} }
+        ]
       })
     room.webSocketMessage(org as never, op('op-r', true))
     room.webSocketMessage(org as never, op('op-l', false))
-    expect(received(org).filter((m) => m.type === 'ack' || m.type === 'declined')).toEqual([
+    expect(received(org).filter(m => m.type === 'ack' || m.type === 'declined')).toEqual([
       expect.objectContaining({ type: 'declined', opIds: ['op-r'] }),
-      { type: 'ack', opIds: ['op-l'], fresh: ['op-l'] },
+      { type: 'ack', opIds: ['op-l'], fresh: ['op-l'] }
     ])
   })
 
@@ -326,7 +326,7 @@ describe('a Game room’s socket', () => {
       room.webSocketMessage(rook as never, batch('op-1'))
       expect(received(rook)).toEqual([
         { type: 'refused', id: 'a-1', reason: 'Something went wrong' },
-        { type: 'declined', opIds: ['op-1'], reason: 'Something went wrong' },
+        { type: 'declined', opIds: ['op-1'], reason: 'Something went wrong' }
       ])
       expect(errors).toHaveBeenCalledTimes(2)
     } finally {
@@ -352,7 +352,7 @@ describe('a Game room’s socket', () => {
       tables: [],
       createdAt: '2026-12-01T00:00:00Z',
       updatedAt: '2026-12-01T00:00:00Z',
-      notes: 'Vex lies.',
+      notes: 'Vex lies.'
     }
     const ran = room.act('d-org', 'mediator.runEncounter', { encounter, clear: false })
     if (!ran.ok) throw new Error(ran.refusal)
@@ -364,10 +364,10 @@ describe('a Game room’s socket', () => {
   test('an act is answered to its sender, and every socket hears the Game change', () => {
     const { room, org, player } = seated()
     room.webSocketMessage(player as never, act('a-1', 'safety.showStop'))
-    expect(received(player).map((m) => m.type)).toEqual(['snapshot', 'answered'])
+    expect(received(player).map(m => m.type)).toEqual(['snapshot', 'answered'])
     expect(received(player).at(-1)).toMatchObject({ type: 'answered', id: 'a-1' })
     expect(received(org)).toMatchObject([
-      { type: 'snapshot', records: { safety: [{ body: { stop: { mine: false } } }] } },
+      { type: 'snapshot', records: { safety: [{ body: { stop: { mine: false } } }] } }
     ])
   })
 
@@ -382,7 +382,7 @@ describe('a Game room’s socket', () => {
     expect(received(player)).toEqual([
       expect.objectContaining({ type: 'refused', id: 'a-2' }),
       { type: 'refused', id: 'a-3', reason: 'Not an act this room takes' },
-      { type: 'refused', id: 'a-4', reason: 'Not what that act takes' },
+      { type: 'refused', id: 'a-4', reason: 'Not what that act takes' }
     ])
   })
 })
@@ -396,14 +396,14 @@ describe('a Game room’s presence', () => {
       ...sock('u3', 'seat'),
       send: () => {
         throw new Error('closing')
-      },
+      }
     }
     const room = gameRoom([watcher, rook, wren, throws])
     room.webSocketClose(wren as never)
     room.webSocketError(throws as never)
-    expect(watcher.sent.map((m) => JSON.parse(m))).toEqual([
+    expect(watcher.sent.map(m => JSON.parse(m))).toEqual([
       { type: 'presence', here: ['u1', 'u3'] },
-      { type: 'presence', here: ['u1', 'u2'] },
+      { type: 'presence', here: ['u1', 'u2'] }
     ])
     // The stand-in keeps listing wren, so only the first answer skips it.
     expect(wren.sent).toHaveLength(1)
@@ -421,12 +421,12 @@ describe('a Game room’s presence', () => {
     here(rook, 'h-1', true)
     here(wren, 'h-2', true)
     here(rook, 'h-3', false)
-    expect(rook.sent.map((m) => JSON.parse(m))).toEqual([
+    expect(rook.sent.map(m => JSON.parse(m))).toEqual([
       { type: 'answered', id: 'h-1', value: null },
       { type: 'presence', here: ['u1'] },
       { type: 'presence', here: ['u1', 'u2'] },
       { type: 'answered', id: 'h-3', value: null },
-      { type: 'presence', here: ['u2'] },
+      { type: 'presence', here: ['u2'] }
     ])
   })
 
@@ -442,7 +442,7 @@ describe('serveGameSocket', () => {
   const env = { SHARED: {} as never }
   const upgrade = (origin = 'https://salvageunion.io') =>
     new Request('https://salvageunion.io/__rooms/games/g1/socket', {
-      headers: { upgrade: 'websocket', origin },
+      headers: { upgrade: 'websocket', origin }
     })
   const signedIn = async () => ({ accountId: 'a1', discordId: 'd-rook', admin: false })
   const pageRequest = globalThis.Request
@@ -460,8 +460,8 @@ describe('serveGameSocket', () => {
         fetch: async (req: Request) => {
           seen.forwarded = req
           return new Response(name)
-        },
-      }),
+        }
+      })
     }
     return seen
   }
@@ -496,7 +496,7 @@ describe('serveAccountSocket', () => {
   const env = { SHARED: {} as never }
   const upgrade = (origin = 'https://salvageunion.io') =>
     new Request('https://salvageunion.io/__rooms/account/socket', {
-      headers: { upgrade: 'websocket', origin },
+      headers: { upgrade: 'websocket', origin }
     })
   const signedIn = async () => ({ accountId: 'a1', discordId: 'd-rook', admin: false })
   const signedOut = async () => null
@@ -528,8 +528,8 @@ describe('serveAccountSocket', () => {
         fetch: async (req: Request) => {
           forwarded = req
           return new Response(name)
-        },
-      }),
+        }
+      })
     }
     const res = await serveAccountSocket(upgrade(), env, signedIn)
     expect(await res.text()).toBe('d-rook')
@@ -543,7 +543,7 @@ describe('serveRoomsHealth', () => {
     namespaces.GameRoom = { getByName: () => ({ health: async () => ({ schema: 0 }) }) }
     expect(await (await serveRoomsHealth()).json()).toEqual({
       account: { schema: 0 },
-      game: { schema: 0 },
+      game: { schema: 0 }
     })
     delete namespaces.GameRoom
     const original = console.error

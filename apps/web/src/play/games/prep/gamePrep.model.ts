@@ -24,7 +24,7 @@ type Ordered = Pick<Encounter, 'id' | 'gameId' | 'order' | 'createdAt'>
  */
 export function gameEncounters<E extends Ordered>(encounters: readonly E[], gameId: string): E[] {
   return encounters
-    .filter((e) => e.gameId === gameId)
+    .filter(e => e.gameId === gameId)
     .sort(
       (a, b) =>
         (a.order ?? Number.POSITIVE_INFINITY) - (b.order ?? Number.POSITIVE_INFINITY) ||
@@ -36,7 +36,7 @@ export function gameEncounters<E extends Ordered>(encounters: readonly E[], game
 export function looseEncounters<E extends Pick<Encounter, 'gameId'>>(
   encounters: readonly E[]
 ): E[] {
-  return encounters.filter((e) => e.gameId === undefined)
+  return encounters.filter(e => e.gameId === undefined)
 }
 
 /** The `order` a new last encounter takes. */
@@ -54,7 +54,7 @@ export function moveEncounter(
   id: string,
   by: -1 | 1
 ): { id: string; order: number }[] {
-  const at = inGame.findIndex((e) => e.id === id)
+  const at = inGame.findIndex(e => e.id === id)
   const to = at + by
   if (at < 0 || to < 0 || to >= inGame.length) return []
   const next = [...inGame]
@@ -107,11 +107,11 @@ export function patchSession(
 ): GamePlan {
   return {
     ...plan,
-    sessions: plan.sessions.map((s) => {
+    sessions: plan.sessions.map(s => {
       if (s.id !== id) return s
       const { date, title, ...rest } = { ...s, ...patch }
       return { ...rest, ...(date ? { date } : {}), ...(title?.trim() ? { title } : {}) }
-    }),
+    })
   }
 }
 
@@ -140,7 +140,7 @@ export function addSession(plan: GamePlan, id: string, date: string | undefined)
 
 /** The plan without one session. */
 export function removeSession(plan: GamePlan, id: string): GamePlan {
-  return { ...plan, sessions: plan.sessions.filter((s) => s.id !== id) }
+  return { ...plan, sessions: plan.sessions.filter(s => s.id !== id) }
 }
 
 /** A session as a line names it: its title, else its day, else "Session". */

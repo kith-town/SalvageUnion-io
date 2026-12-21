@@ -33,7 +33,7 @@ const FORBIDDEN_REACT_WARNINGS = ['not wrapped in act(', 'a style property durin
 const consoleError = console.error
 console.error = (...args: unknown[]) => {
   const [message] = args
-  if (typeof message === 'string' && FORBIDDEN_REACT_WARNINGS.some((w) => message.includes(w))) {
+  if (typeof message === 'string' && FORBIDDEN_REACT_WARNINGS.some(w => message.includes(w))) {
     throw new Error(`${format(...args)}\n(test/testing-library.ts fails the test on this warning.)`)
   }
   consoleError(...args)

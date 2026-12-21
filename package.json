@@ -1,9 +1,9 @@
 {
   "name": "susrd",
   "private": true,
-  "version": "4.46.5",
+  "version": "4.46.6",
   "type": "module",
-  "packageManager": "bun@1.4.2",
+  "packageManager": "bun@1.4.5",
   "license": "https://leyline.press/pages/salvage-union-open-game-licence-1-0b",
   "workspaces": {
     "packages": [
@@ -23,20 +23,21 @@
       "react": "19.2.8",
       "react-dom": "19.2.8",
       "sharp": "0.35.5",
-      "kithtown": "2.28.0"
+      "kithtown": "2.29.0"
     }
   },
   "overrides": {
     "css-what": "8.1.0",
+    "parse5": "8.1.1",
     "miniflare": {
-      "undici": "7.30.1",
-      "ws": "8.23.0"
+      "undici": "7.30.2",
+      "ws": "8.23.1"
     },
     "@cloudflare/vite-plugin": {
-      "ws": "8.23.0"
+      "ws": "8.23.1"
     },
     "happy-dom": {
-      "ws": "8.23.0"
+      "ws": "8.23.1"
     },
     "@cloudflare/vitest-plugin": {
       "zod": "4.6.6"
@@ -51,20 +52,20 @@
     "sharp": ">=0.35.5"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.10",
-    "@cloudflare/workers-types": "5.20261001.1",
+    "@biomejs/biome": "2.6.9",
+    "@cloudflare/workers-types": "5.20261201.1",
     "@playwright/test": "1.62.1",
     "@types/node": "26.2.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
-    "bun-types": "1.4.2",
+    "bun-types": "1.4.5",
     "jrvs-works-ci": "github:jrvs-works/ci#v1",
     "knip": "6.32.2",
     "lefthook": "2.1.10",
     "salvageunion-reference": "workspace:*",
     "kithtown": "catalog:",
     "typescript": "7.0.2",
-    "wrangler": "4.147.0"
+    "wrangler": "4.171.0"
   },
   "scripts": {
     "postinstall": "ref-generate",
@@ -89,7 +90,6 @@
     "check": "bun node_modules/.bin/kithtown gates",
     "check:fast": "bun node_modules/.bin/kithtown gates --profile=fast",
     "audit": "bun audit",
-    "stamp": "review-stamp stamp",
     "rules:fidelity": "bun tools/check-rules-fidelity.ts",
     "assets:export": "bun tools/export-lp-assets.ts",
     "assets:upload": "bun tools/upload-lp-assets.ts",

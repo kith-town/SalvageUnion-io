@@ -22,7 +22,7 @@ export function unloadLot(
   const part = qty !== undefined && lot.qty !== undefined && qty < lot.qty
   const done = cargo.removeMechLot(lot.id, part ? qty : undefined)
   reportCargo(done)
-  void done.then((result) => {
+  void done.then(result => {
     if (!result.ok) return
     const back: CargoLot = part ? { ...lot, qty, units: qty * perUnitCost(lot) } : lot
     undoToast(

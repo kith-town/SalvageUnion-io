@@ -57,7 +57,7 @@ async function settle(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle').catch(() => {})
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   await expect(page.getByText(/^Loading\b.*…$/), 'the page finished loading').toHaveCount(0, {
-    timeout: 15_000,
+    timeout: 15_000
   })
   // The chip fill's later turns (`chipFillWatch.ts`): every head fitted.
   await page.waitForFunction(
@@ -70,8 +70,8 @@ async function settle(page: Page): Promise<void> {
     Promise.all(
       document
         .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY)
-        .map((a) => a.finished.catch(() => undefined))
+        .filter(a => a.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY)
+        .map(a => a.finished.catch(() => undefined))
     ).then(() => undefined)
   )
 }
@@ -128,14 +128,14 @@ export async function visitDesignViews(
   {
     seed,
     routes = designRoutes,
-    widths,
+    widths
   }: { seed?: Seed; routes?: readonly DesignRoute[]; widths?: readonly DesignWalkWidth[] } = {}
 ): Promise<void> {
   for (const route of routes) {
     const path = resolveSeedPath(route.path, seed ?? {})
     if (!path) throw new Error(`the seed made no ${route.path}`)
     // A route its table holds off the phone stays off it, whatever the walk names.
-    const held = widths?.filter((w) => w !== 'phone' || route.widths.includes('phone'))
+    const held = widths?.filter(w => w !== 'phone' || route.widths.includes('phone'))
     for (const width of held ?? route.widths) {
       const { width: w, height } = viewportFor(width)
       await page.setViewportSize({ width: w, height })
@@ -188,7 +188,7 @@ export async function walkDesignRoutes(
   const found: DesignFinding[] = []
   await visitDesignViews(
     page,
-    async (view) => {
+    async view => {
       for (const { rule, line } of await scan(view)) found.push({ family: view.family, rule, line })
     },
     options
@@ -213,12 +213,12 @@ export function expectWithinBaseline(
   for (const d of stale) {
     test.info().annotations.push({
       type: 'paid-off debt',
-      description: `${gate}: ${d.family} ${d.rule} "${d.match}" matched nothing; delete it`,
+      description: `${gate}: ${d.family} ${d.rule} "${d.match}" matched nothing; delete it`
     })
   }
   expect
     .soft(
-      fresh.map((f) => `${f.rule} ${f.line}`),
+      fresh.map(f => `${f.rule} ${f.line}`),
       `${gate}, off its baseline`
     )
     .toEqual([])
@@ -240,7 +240,7 @@ export async function expectCorpusClean(
     routes = corpusRoutes(),
     widths,
     draws,
-    message,
+    message
   }: {
     routes?: readonly DesignRoute[]
     widths?: readonly DesignWalkWidth[]
@@ -250,7 +250,7 @@ export async function expectCorpusClean(
 ): Promise<void> {
   const found = await walkDesignRoutes(
     page,
-    async (view) => {
+    async view => {
       if (draws) {
         const drawn = page.locator(draws).filter({ visible: true }).first()
         await expect(drawn, `${view.where} draws ${draws}`).toBeVisible()
@@ -260,7 +260,7 @@ export async function expectCorpusClean(
     { routes, widths }
   )
   expect(
-    holdPending(gate, found).map((f) => f.line),
+    holdPending(gate, found).map(f => f.line),
     message
   ).toEqual([])
 }

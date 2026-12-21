@@ -13,7 +13,7 @@ import {
   planShot,
   probe,
   readSeedFile,
-  WIDTHS,
+  WIDTHS
 } from '../shot'
 import { fixtureTrees } from './fixtureTree'
 
@@ -36,7 +36,7 @@ describe('parseArgs', () => {
       target: '/about',
       width: 'phone',
       out: resolve('tmp/x'),
-      signedIn: false,
+      signedIn: false
     })
     expect(parseArgs(['--width=column', '/']).width).toBe('column')
   })
@@ -54,8 +54,8 @@ describe('parseArgs', () => {
     [['atoms--button--primary']],
     // A seeded page exists only for the seeded account.
     [[':pilot']],
-    [[':ship', '--signed-in']],
-  ])('rejects %p with the usage line', (argv) => {
+    [[':ship', '--signed-in']]
+  ])('rejects %p with the usage line', argv => {
     expect(() => parseArgs(argv)).toThrow('usage: bun run shot')
   })
 })
@@ -78,7 +78,7 @@ describe('planShot', () => {
       password: 'p',
       npc: '/build/sheet/npc/n',
       playPlayer: '/pilots/x/play',
-      playMediator: '/campaigns/g/mediate',
+      playMediator: '/campaigns/g/mediate'
     }
     expect(planShot({ target: ':npc' }, seeded).path).toBe('/build/sheet/npc/n')
     expect(planShot({ target: ':play' }, seeded).path).toBe('/pilots/x/play')
@@ -92,7 +92,7 @@ describe('planShot', () => {
   test("a /route goes to this checkout's dev server as is", () => {
     expect(planShot({ target: '/chassis/mule/' })).toEqual({
       server: expect.objectContaining({ name: 'dev', port: portFor() }),
-      path: '/chassis/mule/',
+      path: '/chassis/mule/'
     })
   })
 
@@ -131,7 +131,7 @@ describe('the dev server', () => {
       port: 0,
       hostname: 'localhost',
       fetch: () =>
-        new Response('ok', { headers: checkout === null ? {} : { [CHECKOUT_HEADER]: checkout } }),
+        new Response('ok', { headers: checkout === null ? {} : { [CHECKOUT_HEADER]: checkout } })
     })
     servers.push(server)
     return server.port ?? 0
@@ -175,7 +175,7 @@ describe('the dev server', () => {
 
   test.each([
     ['/somewhere/else', 'the srd server of /somewhere/else'],
-    [null, 'a server that does not name its checkout'],
+    [null, 'a server that does not name its checkout']
   ])('refuses a server from %p', async (checkout, said) => {
     const port = serve(checkout)
     const server: Server = { name: 'srd', port, cmd: ['false'], cwd: CHECKOUT_ROOT }
@@ -195,7 +195,7 @@ describe('the dev server', () => {
           port,
           cmd: [process.execPath, '-e', script],
           cwd: CHECKOUT_ROOT,
-          env: { SHOT_TEST_ROOT: CHECKOUT_ROOT },
+          env: { SHOT_TEST_ROOT: CHECKOUT_ROOT }
         })
         expect(await probe(port)).toBe(CHECKOUT_ROOT)
         stop()
@@ -234,7 +234,7 @@ describe('the dev server', () => {
           name: 'silent',
           port,
           cmd: [process.execPath, '-e', 'setTimeout(() => {}, 30_000)'],
-          cwd: CHECKOUT_ROOT,
+          cwd: CHECKOUT_ROOT
         }
         await expect(ensureServer(server)).rejects.toThrow(
           `silent did not answer on :${port} within 90s`
@@ -259,7 +259,7 @@ describe('the dev server', () => {
           name: 'broken',
           port: closedPort(),
           cmd: [process.execPath, '-e', 'console.error("no config"); process.exit(3)'],
-          cwd: CHECKOUT_ROOT,
+          cwd: CHECKOUT_ROOT
         }
         await expect(ensureServer(server)).rejects.toThrow(
           /broken exited \(3\) before answering:\nno config/
@@ -306,15 +306,15 @@ describe('main', () => {
         first: () => ({
           waitFor: async () => {
             calls.push(`attached ${name}`)
-          },
-        }),
+          }
+        })
       }),
       waitForLoadState: async () => {
         calls.push('settle')
       },
       screenshot: async ({ path }: { path: string }) => {
         calls.push(`screenshot ${path}`)
-      },
+      }
     }
     const browser = {
       newPage: async ({ viewport }: { viewport: { width: number } }) => {
@@ -323,7 +323,7 @@ describe('main', () => {
       },
       close: async () => {
         calls.push('close')
-      },
+      }
     }
     const launch = (async () => browser) as unknown as typeof launchBrowser
     return { calls, launch }
@@ -332,9 +332,9 @@ describe('main', () => {
     const out: string[] = []
     const err: string[] = []
     const code = await main(argv, {
-      log: (l) => out.push(l),
-      error: (l) => err.push(l),
-      ...deps,
+      log: l => out.push(l),
+      error: l => err.push(l),
+      ...deps
     })
     return { code, out, err }
   }
@@ -345,7 +345,7 @@ describe('main', () => {
       ensure: async () => {
         started = true
         return () => {}
-      },
+      }
     })
     expect(r.code).toBe(2)
     expect(r.err).toHaveLength(1)
@@ -356,7 +356,7 @@ describe('main', () => {
     const r = await run(['/x'], {
       ensure: async () => {
         throw new Error('srd did not answer on :1 within 90s')
-      },
+      }
     })
     expect(r).toMatchObject({ code: 2, err: ['[shot] srd did not answer on :1 within 90s'] })
   })
@@ -367,7 +367,7 @@ describe('main', () => {
     let stopped = 0
     const r = await run(['/chassis/mule/', '--width', 'phone', '--out', out], {
       ensure: async () => () => stopped++,
-      launch,
+      launch
     })
     expect(r.code).toBe(0)
     const file = `${out}/chassis-mule-phone.png`
@@ -387,12 +387,12 @@ describe('main', () => {
     const { calls, launch } = fakeBrowser()
     let asked: Server | undefined
     const r = await run([':game', '--signed-in', '--out', out], {
-      ensure: async (server) => {
+      ensure: async server => {
         asked = server
         return () => {}
       },
       readSeed: () => ({ email: 'a@b', password: 'pw', game: '/campaigns/g' }),
-      launch,
+      launch
     })
     expect(r.code).toBe(0)
     // Never started: only the dev:backend server has a backend to sign in to.
@@ -403,7 +403,7 @@ describe('main', () => {
       'seam',
       'sign in a@b pw signIn',
       'attached /^Account menu/',
-      `goto ${base}/campaigns/g`,
+      `goto ${base}/campaigns/g`
     ])
     expect(calls).toContain('wait')
     expect(r.out).toEqual([`${out}/game-page.png`])
@@ -411,11 +411,11 @@ describe('main', () => {
 
   test('--signed-in with no seed exits 2 saying how to make one', async () => {
     const r = await run([':game', '--signed-in'], {
-      readSeed: () => readSeedFile(tree({})),
+      readSeed: () => readSeedFile(tree({}))
     })
     expect(r).toMatchObject({
       code: 2,
-      err: [expect.stringContaining('run `bun run dev:backend` first')],
+      err: [expect.stringContaining('run `bun run dev:backend` first')]
     })
     const root = tree({ '.dev-backend/seed.json': '{"email":"e","password":"p"}' })
     expect(readSeedFile(root)).toEqual({ email: 'e', password: 'p' })
@@ -428,7 +428,7 @@ describe('main', () => {
         ensure: async () => () => stopped++,
         launch: (async () => {
           throw new Error('no chrome')
-        }) as unknown as typeof launchBrowser,
+        }) as unknown as typeof launchBrowser
       })
     ).rejects.toThrow('no chrome')
     expect(stopped).toBe(1)

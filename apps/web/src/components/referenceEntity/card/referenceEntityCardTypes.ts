@@ -5,7 +5,7 @@ import type {
   RefMetaEntity,
   RefObjectAnyPattern,
   RefObjectDamage,
-  RefObjectTrait,
+  RefObjectTrait
 } from 'salvageunion-reference'
 import type { Size } from '../../../styles/sizing'
 import type { EntityStatus } from '../../atoms/entityStatus'

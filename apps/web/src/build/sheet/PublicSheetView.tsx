@@ -105,9 +105,9 @@ function useOwnPattern(
   shared: PublicPatternPage | null | undefined
 ): PublicPatternPage | null | undefined {
   const viewer = useViewerId()
-  const own = usePatterns((s) => s.mechPatterns.find((p) => segmentNames(segment, p.id)))
-  const hydrated = usePatterns((s) => s.hydrated)
-  const sharing = usePatternSharing()?.find((s) => s.appId === own?.id)
+  const own = usePatterns(s => s.mechPatterns.find(p => segmentNames(segment, p.id)))
+  const hydrated = usePatterns(s => s.hydrated)
+  const sharing = usePatternSharing()?.find(s => s.appId === own?.id)
   const me = useMe(own !== undefined)
   if (own === undefined) return viewer === null || hydrated ? null : undefined
   return {
@@ -117,7 +117,7 @@ function useOwnPattern(
     sharedAt: shared?.sharedAt ?? null,
     builtCount: sharing?.builtCount ?? shared?.builtCount ?? 0,
     mine: true,
-    visibility: sharing?.visibility ?? 'private',
+    visibility: sharing?.visibility ?? 'private'
   }
 }
 
@@ -167,7 +167,7 @@ function PublicNpcQuery({ appId, onAddress }: QueryProps) {
 export function PublicSheetView({
   kind,
   appId,
-  onAddress,
+  onAddress
 }: {
   kind: string
   appId: string

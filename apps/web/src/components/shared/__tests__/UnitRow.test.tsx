@@ -16,11 +16,11 @@ const rowOf = (name: string) => {
 
 /** A unit Compact's chips as [class, text] pairs, in the order drawn (`Chips`' lanes). */
 const lanesOf = (name: string) =>
-  [...rowOf(name).querySelectorAll('[data-chip-class]')].flatMap((lane) =>
+  [...rowOf(name).querySelectorAll('[data-chip-class]')].flatMap(lane =>
     // A bodyless Compact's +MORE is hidden until a chip does not fit (C5).
     [...lane.querySelectorAll('.su-stat-cell')]
-      .filter((cell) => !cell.closest('[hidden]'))
-      .map((cell) => [lane.getAttribute('data-chip-class'), cell.textContent])
+      .filter(cell => !cell.closest('[hidden]'))
+      .map(cell => [lane.getAttribute('data-chip-class'), cell.textContent])
   )
 
 describe('unitRowModel budget (C3): a unit Compact keeps its rank and its lead vital', () => {
@@ -33,13 +33,13 @@ describe('unitRowModel budget (C3): a unit Compact keeps its rank and its lead v
           { label: 'TL', value: 2, chip: 'rank' },
           { label: 'SP', value: '9/13' },
           { label: 'EP', value: '6/11' },
-          { label: 'Heat', value: '4/12' },
+          { label: 'Heat', value: '4/12' }
         ]}
       />
     )
     expect(lanesOf('Iron Fist')).toEqual([
       ['rank', 'TL2'],
-      ['measure', 'SP9/13'],
+      ['measure', 'SP9/13']
     ])
   })
 
@@ -51,7 +51,7 @@ describe('unitRowModel budget (C3): a unit Compact keeps its rank and its lead v
           name="Ace"
           readings={[
             { label: 'HP', value: '7/10' },
-            { label: 'AP', value: '4/6' },
+            { label: 'AP', value: '4/6' }
           ]}
         />
         <UnitRow
@@ -60,7 +60,7 @@ describe('unitRowModel budget (C3): a unit Compact keeps its rank and its lead v
           readings={[
             { label: 'TL', value: 3 },
             { label: 'SP', value: '20/25' },
-            { label: 'Bays', value: '4/5 Intact' },
+            { label: 'Bays', value: '4/5 Intact' }
           ]}
         />
       </>
@@ -68,7 +68,7 @@ describe('unitRowModel budget (C3): a unit Compact keeps its rank and its lead v
     expect(lanesOf('Ace')).toEqual([['measure', 'HP7/10']])
     expect(lanesOf('Tenacity')).toEqual([
       ['rank', 'TL3'],
-      ['measure', 'SP20/25'],
+      ['measure', 'SP20/25']
     ])
   })
 
@@ -80,12 +80,12 @@ describe('unitRowModel budget (C3): a unit Compact keeps its rank and its lead v
         { label: 'Chassis', value: 'Mule', chip: 'relation' },
         { label: 'TL', value: 1 },
         { label: 'SP', value: '9/13' },
-        { label: 'Role', value: 'Lead', chip: 'mark' },
-      ],
+        { label: 'Role', value: 'Lead', chip: 'mark' }
+      ]
     })
-    expect(model.facts.map((f) => [f.key, f.group])).toEqual([
+    expect(model.facts.map(f => [f.key, f.group])).toEqual([
       ['tech-level', 'provenance'],
-      ['SP', 'vitals'],
+      ['SP', 'vitals']
     ])
   })
 })
@@ -107,7 +107,7 @@ describe('UnitRow', () => {
           { label: 'Chassis', value: 'Mule', chip: 'relation' },
           { label: 'TL', value: 1, chip: 'rank' },
           { label: 'SP', value: '9/13' },
-          { label: 'Condition', value: 'Intact', chip: 'state' },
+          { label: 'Condition', value: 'Intact', chip: 'state' }
         ]}
       />
     )
@@ -115,7 +115,7 @@ describe('UnitRow', () => {
       ['rank', 'TL1'],
       ['measure', 'SP9/13'],
       ['relation', 'ChassisMule'],
-      ['state', 'ConditionIntact'],
+      ['state', 'ConditionIntact']
     ])
   })
 
@@ -127,14 +127,14 @@ describe('UnitRow', () => {
         readings={[
           { label: 'Class', value: 'Hacker' },
           { label: 'TL', value: 2 },
-          { label: 'HP', value: '7/10' },
+          { label: 'HP', value: '7/10' }
         ]}
       />
     )
     expect(lanesOf('Ace')).toEqual([
       ['rank', 'TL2'],
       ['measure', 'HP7/10'],
-      ['relation', 'ClassHacker'],
+      ['relation', 'ClassHacker']
     ])
   })
 
@@ -194,10 +194,10 @@ describe('UnitRow', () => {
     )
     const slot = screen.getByRole('button', { name: 'Change Mech' }).parentElement
     const names = [...(slot?.children ?? [])]
-      .filter((el) => !el.hasAttribute('hidden'))
+      .filter(el => !el.hasAttribute('hidden'))
       // A kit st-button wraps the control: name the control.
-      .map((el) => (el.matches('st-button') ? el.firstElementChild : el))
-      .map((el) => el?.getAttribute('aria-label') ?? el?.textContent)
+      .map(el => (el.matches('st-button') ? el.firstElementChild : el))
+      .map(el => el?.getAttribute('aria-label') ?? el?.textContent)
     expect(names).toEqual(['Change Mech', 'View Iron Fist', 'Unassign Iron Fist'])
   })
 })
@@ -211,7 +211,7 @@ describe('a unit Down says so wherever it is listed (r6 C6)', () => {
           name="Thresher"
           readings={[
             { label: 'TL', value: 1, chip: 'rank' },
-            { label: 'SP', value: '0/15' },
+            { label: 'SP', value: '0/15' }
           ]}
         />
         <UnitRow kind="pilot" name="Razor" readings={[{ label: 'HP', value: '0/10' }]} />

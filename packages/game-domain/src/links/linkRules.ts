@@ -75,7 +75,7 @@ const LINK_ENDS: Readonly<
   'mech-to-pilot': { from: 'mech', to: 'pilot', exclusiveTo: true, slotted: false },
   'pilot-to-crawler': { from: 'pilot', to: 'crawler', exclusiveTo: false, slotted: false },
   'mech-to-crawler': { from: 'mech', to: 'crawler', exclusiveTo: false, slotted: false },
-  'npc-to-crawler': { from: 'npc', to: 'crawler', exclusiveTo: false, slotted: true },
+  'npc-to-crawler': { from: 'npc', to: 'crawler', exclusiveTo: false, slotted: true }
 }
 
 /** The end types a link type joins, from then to. */
@@ -88,7 +88,7 @@ export function linkEnds(type: SoftLinkType): { from: EndType; to: EndType } {
 export function linkTypeFor(fromType: EndType, toType: EndType): SoftLinkType | null {
   for (const [type, ends] of Object.entries(LINK_ENDS) as [
     SoftLinkType,
-    (typeof LINK_ENDS)[SoftLinkType],
+    (typeof LINK_ENDS)[SoftLinkType]
   ][]) {
     if (ends.from === fromType && ends.to === toType) return type
   }
@@ -171,7 +171,7 @@ export function conflictingLinks<L extends LinkShape>(
   links: readonly L[],
   candidate: LinkShape
 ): L[] {
-  return links.filter((l) => conflictsWith(l, candidate))
+  return links.filter(l => conflictsWith(l, candidate))
 }
 
 /**
@@ -199,7 +199,7 @@ export function linksBrokenByMove<L extends LinkShape>(
   destination: Container,
   containerOfEnd: EndContainer
 ): L[] {
-  return links.filter((link) => {
+  return links.filter(link => {
     const fromIsMoved = link.from.type === moved.type && link.from.id === moved.id
     const toIsMoved = link.to.type === moved.type && link.to.id === moved.id
     if (!fromIsMoved && !toIsMoved) return false

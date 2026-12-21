@@ -8,7 +8,7 @@ import { listFiles } from '../lib/ruleEngine'
 
 /** Strip /* … *\/ comments so regexes never match commented-out CSS. */
 export function stripCssComments(css: string): string {
-  return css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+  return css.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
 }
 
 /**
@@ -31,7 +31,7 @@ const APP_DIR = 'apps/web/src/'
  */
 const ENTITY_HOMES = [
   'apps/web/src/components/entity/',
-  'apps/web/src/styles/partials/entity-forms.css',
+  'apps/web/src/styles/partials/entity-forms.css'
 ] as const
 
 /** An entity form's inner class: its markup, which only `components/entity/` draws. */
@@ -54,9 +54,9 @@ function scanEntityMarkup(files: readonly string[], read: (rel: string) => strin
   const out: Finding[] = []
   // A test reads the DOM it is handed; it draws nothing.
   const outside = files.filter(
-    (rel) =>
+    rel =>
       rel.startsWith(APP_DIR) &&
-      !ENTITY_HOMES.some((home) => rel.startsWith(home)) &&
+      !ENTITY_HOMES.some(home => rel.startsWith(home)) &&
       !rel.includes('__tests__/') &&
       !/\.test\.tsx?$/.test(rel)
   )

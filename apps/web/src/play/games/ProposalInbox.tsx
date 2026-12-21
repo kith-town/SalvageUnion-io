@@ -38,7 +38,7 @@ export function ProposalInbox({ gameId }: { gameId: string }) {
   const { canWrite } = useSync()
   const reply = useServerAction((send: () => Promise<unknown>) => send(), {
     failure: playGamesCopy('answerDidNotLand'),
-    toastId: 'proposal-answer',
+    toastId: 'proposal-answer'
   })
 
   if (pending === undefined) return null
@@ -54,7 +54,7 @@ export function ProposalInbox({ gameId }: { gameId: string }) {
       title={playGamesCopy('awaitingYourAnswer')}
     >
       <FeedList label={playGamesCopy('proposalsAwaitingYourAnswer')}>
-        {pending.map((p) => {
+        {pending.map(p => {
           const what = `${p.targetName ?? p.entityType} · ${proposalChange(p)}`
           return (
             <FeedLine
@@ -69,7 +69,7 @@ export function ProposalInbox({ gameId }: { gameId: string }) {
                     onClick={() =>
                       void reply
                         .run(() => apply({ opId: p._id }))
-                        .then((result) => {
+                        .then(result => {
                           if (result.ok) acceptedUndo(p)
                         })
                     }

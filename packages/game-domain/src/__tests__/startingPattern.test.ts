@@ -19,24 +19,24 @@ describe('where a mech started', () => {
       id: 'm1',
       chassisRef: 'mule',
       name: 'Bessie',
-      startingPatternRef: 'hauler',
+      startingPatternRef: 'hauler'
     })
     // A name that names no pattern of its chassis (a copied mech name) keeps nothing.
     expect(withoutRetired('mech', { ...old, patternName: 'Bessie' })).toEqual({
       id: 'm1',
       chassisRef: 'mule',
-      name: 'Bessie',
+      name: 'Bessie'
     })
     // A ref already written wins over an old name.
     expect(foldPatternName({ ...old, startingPatternRef: 'crusher' })).toMatchObject({
-      startingPatternRef: 'crusher',
+      startingPatternRef: 'crusher'
     })
   })
 
   test('every Starter Set mech that names a pattern names one its chassis has', () => {
     for (const mech of STARTER_MECHS) {
       if (mech.startingPatternRef === undefined) continue
-      const slugs = (resolveChassisRef(mech.chassisRef)?.patterns ?? []).map((p) =>
+      const slugs = (resolveChassisRef(mech.chassisRef)?.patterns ?? []).map(p =>
         startingPatternRef(mech.chassisRef, p.name)
       )
       expect(slugs).toContain(mech.startingPatternRef)

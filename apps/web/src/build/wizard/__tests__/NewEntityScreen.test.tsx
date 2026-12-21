@@ -15,7 +15,7 @@ import {
   render as rtlRender,
   screen,
   waitFor,
-  within,
+  within
 } from '@testing-library/react'
 import { PilotSchema } from 'game-domain/schemas/pilot'
 import type { ReactNode } from 'react'
@@ -46,7 +46,7 @@ withSignedInBackend()
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 function Connected({ children }: { children: ReactNode }) {
@@ -211,7 +211,7 @@ describe('NewEntityScreen — mode routing', () => {
   test('the Blank Crawler dialog opens with its name focused', async () => {
     // The dialog focuses on the next frame; the frame is run here, so the
     // test waits on no timer.
-    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation((run) => {
+    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation(run => {
       run(0)
       return 0
     })
@@ -241,7 +241,7 @@ describe('NewEntityScreen — mode routing', () => {
         kind="mech"
         mode={undefined}
         wizard={<WizStartLines active={0} redesign={false} />}
-        onModeChange={(next) => calls.push(next)}
+        onModeChange={next => calls.push(next)}
         onCreated={noop}
         forPilot="Nia Vale"
       />
@@ -295,7 +295,7 @@ describe('PatternStart — a mech’s patterns, from the wizard’s From a patte
         kind="mech"
         mode="pattern"
         wizard={<div data-testid="stub-wizard" />}
-        onModeChange={(next) => calls.push(next)}
+        onModeChange={next => calls.push(next)}
         onCreated={noop}
         forPilot="Nia Vale"
       />
@@ -312,22 +312,22 @@ describe('PatternStart — a mech’s patterns, from the wizard’s From a patte
     await chooser()
     const chassis = () =>
       [...screen.getByRole('combobox', { name: 'Chassis' }).querySelectorAll('option')]
-        .map((o) => o.textContent ?? '')
-        .filter((t) => t !== '—')
+        .map(o => o.textContent ?? '')
+        .filter(t => t !== '—')
     expect(chassis().length).toBeGreaterThan(0)
-    expect(chassis().every((t) => t.endsWith('(T1)'))).toBe(true)
+    expect(chassis().every(t => t.endsWith('(T1)'))).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'Show every Tech Level' }))
-    expect(chassis().some((t) => !t.endsWith('(T1)'))).toBe(true)
+    expect(chassis().some(t => !t.endsWith('(T1)'))).toBe(true)
   })
 
   test('a picked book pattern lists its Systems and Modules and its Scrap by Tech Level (r5 D6)', async () => {
     usePatterns.setState({ mechPatterns: [], hydrated: true })
     await chooser()
     fireEvent.change(screen.getByRole('combobox', { name: 'Chassis' }), {
-      target: { value: 'mule' },
+      target: { value: 'mule' }
     })
     const pattern = screen.getByRole('combobox', { name: 'Pattern' })
-    const first = [...pattern.querySelectorAll('option')].find((o) => o.value !== '')
+    const first = [...pattern.querySelectorAll('option')].find(o => o.value !== '')
     fireEvent.change(pattern, { target: { value: first?.value } })
     expect(screen.getByText(/^Systems: \S/)).toBeTruthy()
     expect(screen.getByText(/Scrap TL1 \d+/)).toBeTruthy()
@@ -368,7 +368,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
         mode="blank"
         wizard={null}
         onModeChange={noop}
-        onCreated={(id) => created.push(id)}
+        onCreated={id => created.push(id)}
       />
     )
     await screen.findByRole('dialog')
@@ -403,7 +403,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
         mode="blank"
         wizard={null}
         onModeChange={noop}
-        onCreated={(id) => created.push(id)}
+        onCreated={id => created.push(id)}
       />
     )
     await screen.findByRole('dialog')
@@ -421,7 +421,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
         mode="blank"
         wizard={null}
         onModeChange={noop}
-        onCreated={(id) => created.push(id)}
+        onCreated={id => created.push(id)}
       />
     )
     await screen.findByRole('dialog')
@@ -458,7 +458,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
         mode="blank"
         wizard={null}
         onModeChange={noop}
-        onCreated={(id) => created.push(id)}
+        onCreated={id => created.push(id)}
       />
     )
     await screen.findByRole('dialog')
@@ -466,7 +466,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
     expect(screen.getAllByRole('radio').length).toBe(SalvageUnionReference.Chassis.all().length)
 
     fireEvent.change(screen.getByLabelText(/search chassis/i), {
-      target: { value: 'mule' },
+      target: { value: 'mule' }
     })
     fireEvent.click(screen.getByRole('radio', { name: /mule/i }))
     // No name typed: the mech is made, named for its chassis until the sheet renames it.
@@ -487,7 +487,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
         mode="blank"
         wizard={null}
         onModeChange={noop}
-        onCreated={(id) => created.push(id)}
+        onCreated={id => created.push(id)}
         book={{ chassis: 'magpie' }}
       />
     )
@@ -539,7 +539,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
         mode={undefined}
         wizard={null}
         onModeChange={noop}
-        onCreated={(id) => created.push(id)}
+        onCreated={id => created.push(id)}
         book={{ chassis: 'magpie', pattern: 'stefanus' }}
       />
     )

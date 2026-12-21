@@ -19,7 +19,7 @@ const TURRET = 'automated-weapon-turret'
 function turretModel() {
   const system = resolveSystem(TURRET)
   const action = system ? (SalvageUnionReference.resolveActions(system) ?? [])[0] : undefined
-  const choice = action?.choices?.find((c) => c.source?.kind === 'systemVariant')
+  const choice = action?.choices?.find(c => c.source?.kind === 'systemVariant')
   const option = choice?.source?.kind === 'systemVariant' ? choice.source.options[0] : undefined
   if (!action || !choice || !option?.name) throw new Error('no Turret Model choice')
   return { action, choice, model: option.name, modelActions: option.actions ?? [] }
@@ -29,10 +29,10 @@ describe('the owner’s picks ride the row (mech.itemChoices)', () => {
   test('unpicked, the row carries its choices with nothing chosen, and no variant rows', () => {
     const { action, choice } = turretModel()
     const rows = buildMechActions(mechFixture({ id: 'm1', systems: [TURRET] }))
-    const row = rows.find((r) => r.name === action.name)
-    expect(row?.choices?.from.map((c) => c.id)).toContain(choice.id)
+    const row = rows.find(r => r.name === action.name)
+    expect(row?.choices?.from.map(c => c.id)).toContain(choice.id)
     expect(row?.choices?.selections).toEqual({})
-    expect(rows.some((r) => r.variantOf !== undefined)).toBe(false)
+    expect(rows.some(r => r.variantOf !== undefined)).toBe(false)
     expect(row ? actionRow(row).picks : null).toEqual([])
   })
 
@@ -41,15 +41,15 @@ describe('the owner’s picks ride the row (mech.itemChoices)', () => {
     const mech = mechFixture({
       id: 'm1',
       systems: [TURRET],
-      itemChoices: { [TURRET]: { [choice.id]: [model] } },
+      itemChoices: { [TURRET]: { [choice.id]: [model] } }
     })
     const rows = buildMechActions(mech)
-    const at = rows.findIndex((r) => r.name === action.name)
+    const at = rows.findIndex(r => r.name === action.name)
     const row = rows[at]
     expect(row?.choices?.selections).toEqual({ [choice.id]: [model] })
     expect(row ? actionRow(row).picks : []).toEqual([{ choice: choice.name, label: model }])
-    const variants = rows.filter((r) => r.variantOf !== undefined)
-    expect(variants.map((r) => r.name)).toEqual(modelActions)
+    const variants = rows.filter(r => r.variantOf !== undefined)
+    expect(variants.map(r => r.name)).toEqual(modelActions)
     expect(variants.length).toBeGreaterThan(0)
     for (const variant of variants) {
       expect(rows.indexOf(variant)).toBeGreaterThan(at)
@@ -60,9 +60,9 @@ describe('the owner’s picks ride the row (mech.itemChoices)', () => {
 
   test('an item installed twice lists its actions twice, each row under its own key', () => {
     const rows = buildMechActions(mechFixture({ id: 'm1', systems: [TURRET, TURRET] }))
-    const keys = rows.map((r) => r.key)
+    const keys = rows.map(r => r.key)
     expect(new Set(keys).size).toBe(keys.length)
-    expect(rows.filter((r) => r.slug === TURRET).length).toBeGreaterThan(1)
+    expect(rows.filter(r => r.slug === TURRET).length).toBeGreaterThan(1)
   })
 
   test('picks on another item do not reach this one', () => {
@@ -71,10 +71,10 @@ describe('the owner’s picks ride the row (mech.itemChoices)', () => {
       mechFixture({
         id: 'm1',
         systems: [TURRET],
-        itemChoices: { 'some-other-system': { [choice.id]: [model] } },
+        itemChoices: { 'some-other-system': { [choice.id]: [model] } }
       })
     )
-    expect(rows.some((r) => r.variantOf !== undefined)).toBe(false)
+    expect(rows.some(r => r.variantOf !== undefined)).toBe(false)
   })
 })
 
@@ -88,7 +88,7 @@ describe('a companion’s actions are rows of their own', () => {
       name: 'Rex',
       systems: [],
       modules: [],
-      ...over,
+      ...over
     }) as PartnerInstance
 
   test('no companions, no rows', () => {
@@ -97,25 +97,25 @@ describe('a companion’s actions are rows of their own', () => {
   })
 
   test('each System installed on it is a row, on the companion, keyed to it', () => {
-    const system = SalvageUnionReference.Systems.all().find((s) =>
-      (SalvageUnionReference.resolveActions(s) ?? []).some((a) => !a.hidden)
+    const system = SalvageUnionReference.Systems.all().find(s =>
+      (SalvageUnionReference.resolveActions(s) ?? []).some(a => !a.hidden)
     )
     if (!system) throw new Error('no system with an action')
     const slug = getEntitySlug(system)
     const rows = buildCompanionActions(host, [partner({ systems: [slug] })])
-    const installed = rows.filter((r) => r.kind === 'system' && r.slug === slug)
+    const installed = rows.filter(r => r.kind === 'system' && r.slug === slug)
     expect(installed.length).toBeGreaterThan(0)
     for (const row of rows) {
       expect(row.companion).toMatchObject({ id: 'pt-rex', name: 'Rex', host })
       expect(row.key.startsWith('partner:pt-rex:')).toBe(true)
     }
     // The row that only says how the companion is built is no action.
-    expect(rows.some((r) => r.name === 'Mecha Companion')).toBe(false)
+    expect(rows.some(r => r.name === 'Mecha Companion')).toBe(false)
   })
 
   test('two companions keep their rows apart', () => {
     const rows = buildCompanionActions(host, [partner(), partner({ id: 'pt-ada', name: 'Ada' })])
-    const keys = rows.map((r) => r.key)
+    const keys = rows.map(r => r.key)
     expect(new Set(keys).size).toBe(keys.length)
   })
 
@@ -129,7 +129,7 @@ describe('a companion’s actions are rows of their own', () => {
 describe('a row names the entry its action comes from (actionSource)', () => {
   test("a system's action Peeks and opens the system, not the action", () => {
     const rows = buildMechActions(mechFixture({ id: 'm1', systems: [TURRET] }))
-    const row = rows.find((r) => r.kind === 'system')
+    const row = rows.find(r => r.kind === 'system')
     if (!row) throw new Error('no system row')
     const ref = actionRow(row).model.ref
     expect(ref?.schemaName).toBe('systems')
@@ -141,11 +141,11 @@ describe('a row names the entry its action comes from (actionSource)', () => {
 describe("a row's Uses chip reads what is left", () => {
   test('with a live count the Uses trait reads left/max; without one, the printed maximum', () => {
     const row = SalvageUnionReference.Systems.all()
-      .flatMap((sys) => buildMechActions(mechFixture({ id: 'm1', systems: [getEntitySlug(sys)] })))
-      .find((r) => r.economy.maxUses > 0)
+      .flatMap(sys => buildMechActions(mechFixture({ id: 'm1', systems: [getEntitySlug(sys)] })))
+      .find(r => r.economy.maxUses > 0)
     if (!row) throw new Error('no action with Uses')
     const uses = (r: ReturnType<typeof actionRow>) =>
-      r.model.traits.find((t) => t.name.toLowerCase() === 'uses')?.param
+      r.model.traits.find(t => t.name.toLowerCase() === 'uses')?.param
     const max = row.economy.maxUses
     expect(uses(actionRow(row))).toBe(String(max))
     expect(uses(actionRow(row, { uses: { left: max - 1, max } }))).toBe(`${max - 1}/${max}`)

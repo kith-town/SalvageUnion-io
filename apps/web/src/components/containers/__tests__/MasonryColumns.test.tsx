@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import { MasonryColumns } from '../MasonryColumns'
 
 const cards = (names: string[]) =>
-  names.map((name) => (
+  names.map(name => (
     <button key={name} type="button">
       {name}
     </button>
@@ -14,7 +14,7 @@ describe('MasonryColumns', () => {
     const { container } = render(
       <MasonryColumns>{cards(['a', 'b', 'c', 'd', 'e'])}</MasonryColumns>
     )
-    const order = [...container.querySelectorAll('button')].map((b) => b.textContent)
+    const order = [...container.querySelectorAll('button')].map(b => b.textContent)
     expect(order).toEqual(['a', 'b', 'c', 'd', 'e'])
     expect(container.querySelectorAll('.su-masonry > .su-masonry__item')).toHaveLength(5)
   })

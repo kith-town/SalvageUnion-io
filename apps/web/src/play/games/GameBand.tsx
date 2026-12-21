@@ -43,7 +43,7 @@ const STAMP_AT_COMPACT = {
   alignItems: 'center',
   boxSizing: 'border-box',
   display: 'inline-flex',
-  height: 'var(--size-compact)',
+  height: 'var(--size-compact)'
 } satisfies CSSProperties
 
 /** Every door in one row, the session's state under it (r6 C3, r7 C12). */
@@ -51,20 +51,20 @@ const DOOR = {
   alignItems: 'flex-start',
   display: 'inline-flex',
   flexDirection: 'column',
-  gap: tokens.space[4],
+  gap: tokens.space[4]
 } satisfies CSSProperties
 
 /** In the band's corner the doors keep to its right edge, the state under them. */
 const DOOR_AT_CORNER = {
   ...DOOR,
   alignItems: 'flex-end',
-  textAlign: 'end',
+  textAlign: 'end'
 } satisfies CSSProperties
 
 const DOOR_STATE = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  lineHeight: 1.3,
+  lineHeight: 1.3
 } satisfies CSSProperties
 
 export function GameBand({
@@ -74,7 +74,7 @@ export function GameBand({
   actions,
   session,
   scene = '',
-  tabs,
+  tabs
 }: {
   gameId: string | null
   /** The Game's name; "Game" while it loads. */

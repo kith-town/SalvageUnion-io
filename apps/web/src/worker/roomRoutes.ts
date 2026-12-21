@@ -16,7 +16,7 @@ export async function serveRoomsHealth(): Promise<Response> {
   try {
     const [account, game] = await Promise.all([
       rooms().AccountRoom.getByName('health').health(),
-      rooms().GameRoom.getByName('health').health(),
+      rooms().GameRoom.getByName('health').health()
     ])
     return new Response(JSON.stringify({ account, game }), { headers })
   } catch (error) {

@@ -11,7 +11,7 @@ import {
   playStamp,
   playTitle,
   standInStamp,
-  standsIn,
+  standsIn
 } from '../play.model'
 
 describe('playTitle', () => {
@@ -44,7 +44,7 @@ describe('PHASE_TONE', () => {
   })
 
   test('every phase is its own colour, each with a foreground that prints on it', () => {
-    const bands = Object.values(PHASE_TONE).map((tone) => CHAPTER_BAND_COLOR[tone])
+    const bands = Object.values(PHASE_TONE).map(tone => CHAPTER_BAND_COLOR[tone])
     expect(new Set(bands).size).toBe(bands.length)
     for (const band of bands) expect(['ink', 'paper']).toContain(foregroundOn(band))
   })
@@ -65,7 +65,7 @@ describe('the landing’s pilots', () => {
   const wren = pilotFixture({ id: 'p-wren', name: 'Wren', gameId: null })
   const kite = pilotFixture({ id: 'p-kite', name: 'Kite', gameId: null })
   test('a Game’s Play doors are your pilots in that Game alone', () => {
-    expect(gamePilots([rook, wren, kite], 'g1').map((p) => p.id)).toEqual(['p-rook'])
+    expect(gamePilots([rook, wren, kite], 'g1').map(p => p.id)).toEqual(['p-rook'])
     expect(gamePilots([rook, wren, kite], 'g2')).toEqual([])
   })
 })
@@ -76,7 +76,7 @@ describe('a pilot you cannot edit', () => {
   const pilots = [
     { _id: 'p1', appId: 'p1', ownerId: 'u-me', body: {} },
     { _id: 'p2', appId: 'p2', ownerId: 'u-nell', body: {} },
-    { _id: 'p3', appId: 'p3', ownerId: null, body: {} },
+    { _id: 'p3', appId: 'p3', ownerId: null, body: {} }
   ]
   const members = [{ userId: 'u-nell', displayName: 'Nell' }]
   const live = { status: 'live', canWrite: true } as const
@@ -93,7 +93,7 @@ describe('a pilot you cannot edit', () => {
     expect(holder).toEqual({ name: 'Nell', userId: 'u-nell' })
     expect(playReadOnly(live, holder)).toEqual({
       stamp: 'Read-only · Nell’s Pilot',
-      says: 'Read-only: this Pilot is assigned to Nell. Only they can play it.',
+      says: 'Read-only: this Pilot is assigned to Nell. Only they can play it.'
     })
   })
 

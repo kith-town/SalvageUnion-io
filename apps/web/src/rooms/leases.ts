@@ -18,7 +18,7 @@ export function parcelUnit(unit: UnitRow): UnitParcel['unit'] {
     body: unit.body,
     headSeq: unit.headSeq,
     fieldSeqs: unit.fieldSeqs,
-    publicRead: unit.publicRead,
+    publicRead: unit.publicRead
   }
 }
 
@@ -33,7 +33,7 @@ export class Leases {
       unit: parcelUnit(unit),
       ops: this.store.opsOf(unit.id),
       links: this.store.linksTouching(unit.id),
-      seat,
+      seat
     }
   }
 
@@ -88,7 +88,7 @@ export class Leases {
         "select lease_id, peer from leases where direction = 'out' and state = 'offered' and at < ?",
         before
       )
-      .map((row) => ({ leaseId: String(row.lease_id), to: fromJson<HomeAddress>(row.peer) }))
+      .map(row => ({ leaseId: String(row.lease_id), to: fromJson<HomeAddress>(row.peer) }))
   }
 
   /** Refuse a lease from now on, unless it was already accepted (`settleLease`). */

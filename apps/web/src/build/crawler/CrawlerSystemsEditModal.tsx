@@ -33,14 +33,14 @@ export function CrawlerSystemsEditModal({
   open,
   onClose,
   crawler,
-  patch,
+  patch
 }: CrawlerSystemsEditModalProps) {
   const tl = crawler.techLevel
   // The type's weapon_slots mutations set the cap, as in the wizard.
   const weaponSystemsMax = crawlerWeaponSlotsFor(crawler.type ?? null)
   const weaponSystemsUsed = useMemo(
     () =>
-      crawler.systems.filter((slug) => {
+      crawler.systems.filter(slug => {
         const system = resolveSystemRef(slug)
         return system ? isWeaponSystem(system) : false
       }).length,
@@ -50,7 +50,7 @@ export function CrawlerSystemsEditModal({
   return (
     <ModalShell
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={crawlerCopy('editWeaponsSystems')}
@@ -60,7 +60,7 @@ export function CrawlerSystemsEditModal({
       <EntitySearcher
         schema="systems"
         selected={crawler.systems}
-        filter={(item) => {
+        filter={item => {
           const s = item as RefSystem
           const installed = crawler.systems.includes(nameToSlug(s.name))
           // Keep installed weapons visible/removable even above the current TL.
@@ -68,14 +68,14 @@ export function CrawlerSystemsEditModal({
           if (typeof s.techLevel !== 'number' || !craftableAtTl(s.techLevel, tl)) return false
           return isWeaponSystem(s)
         }}
-        idOf={(item) => nameToSlug(item.name)}
-        onToggle={(ref) =>
+        idOf={item => nameToSlug(item.name)}
+        onToggle={ref =>
           // Toggle exactly one weapon on the FRESHEST systems array so a rapid
           // second toggle can't overwrite the first. Weapons are unique.
-          patch((current) => ({
+          patch(current => ({
             systems: current.systems.includes(ref)
-              ? current.systems.filter((s) => s !== ref)
-              : [...current.systems, ref],
+              ? current.systems.filter(s => s !== ref)
+              : [...current.systems, ref]
           }))
         }
         railName={crawler.name}
@@ -84,7 +84,7 @@ export function CrawlerSystemsEditModal({
         budget={{
           label: crawlerCopy('weaponsSystems'),
           used: weaponSystemsUsed,
-          max: weaponSystemsMax,
+          max: weaponSystemsMax
         }}
         title={crawlerCopy('editWeaponsSystemsTechAnd', { value: tl })}
         onClose={onClose}

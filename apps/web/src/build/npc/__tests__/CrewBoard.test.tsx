@@ -25,7 +25,7 @@ withSignedInBackend()
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 /** A shelf crawler: its Med Bay's book crew already named inline. */
@@ -36,8 +36,8 @@ const SHELF_CRAWLER = crawlerFixture({
   type: 'augmented',
   crawlerBays: [
     { bayRef: 'command-bay' },
-    { bayRef: 'med-bay', npcName: 'Old Mags', npcCurrentHP: 3 },
-  ],
+    { bayRef: 'med-bay', npcName: 'Old Mags', npcCurrentHP: 3 }
+  ]
 })
 
 function Board({ crawlerId, initialSlot }: { crawlerId: string; initialSlot?: string }) {
@@ -47,7 +47,7 @@ function Board({ crawlerId, initialSlot }: { crawlerId: string; initialSlot?: st
       crawlerId={crawlerId}
       slot={slot}
       madeBy="alxjrvs"
-      onSelect={(next) => setSlot(next.slot)}
+      onSelect={next => setSlot(next.slot)}
     />
   )
 }
@@ -67,7 +67,7 @@ beforeEach(() => {
     crawlers: [SHELF_CRAWLER],
     npcs: [],
     softLinks: [],
-    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true },
+    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true }
   })
   setQueryAnswers({ 'games.listMine': [] })
 })
@@ -102,7 +102,7 @@ describe('design, assign, unassign', () => {
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/Name/), { target: { value: 'Doc Ambrose' } })
       fireEvent.change(screen.getByLabelText(/Keepsake/), {
-        target: { value: 'A dented tin of boiled sweets' },
+        target: { value: 'A dented tin of boiled sweets' }
       })
     })
     expect(screen.getAllByText('Crawler crew · Med Bay').length).toBeGreaterThan(0)
@@ -118,13 +118,13 @@ describe('design, assign, unassign', () => {
       position: 'Doc',
       hitPoints: 4,
       keepsake: 'A dented tin of boiled sweets',
-      gameId: null,
+      gameId: null
     })
     expect(useUnits.getState().softLinks[0]).toMatchObject({
       type: 'npc-to-crawler',
       from: { type: 'npc', id: npc?.id },
       to: { type: 'crawler', id: 'c1' },
-      slot: { kind: 'bay', bayRef: 'med-bay' },
+      slot: { kind: 'bay', bayRef: 'med-bay' }
     })
     // Linking wrote nothing to the crawler.
     expect(JSON.stringify(useUnits.getState().crawlers[0])).toBe(before)
@@ -165,8 +165,8 @@ describe('only whoever may write the crawler assigns its crew (D7)', () => {
         crawlers: [],
         npcs: [],
         softLinks: [],
-        primaryCrawlerId: null,
-      },
+        primaryCrawlerId: null
+      }
     })
     await renderBoard('c1')
     expect(screen.queryByRole('button', { name: 'Design Med Bay crew' })).toBeNull()
@@ -182,7 +182,7 @@ describe('below 48rem the slot opens in a modal (§5)', () => {
       matches: false,
       media: query,
       addEventListener: () => undefined,
-      removeEventListener: () => undefined,
+      removeEventListener: () => undefined
     })) as unknown as typeof window.matchMedia
     return () => {
       window.matchMedia = original

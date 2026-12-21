@@ -5,5 +5,4 @@
  * rides in this chunk, not in the script every page loads.
  */
 
-export const drawSignInNotice = () =>
-  import('./signInNoticeDrawn').then((m) => m.drawSignInNotice())
+export const drawSignInNotice = () => import('./signInNoticeDrawn').then(m => m.drawSignInNotice())

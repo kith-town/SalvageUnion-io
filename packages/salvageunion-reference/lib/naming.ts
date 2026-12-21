@@ -21,7 +21,7 @@ export function toPascalCase(id: string): string {
   if (id === 'npcs') return 'NPCs'
   return id
     .split(/[-.]/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join('')
 }
 
@@ -35,5 +35,5 @@ export function toPascalCase(id: string): string {
  *   Mule -> Mule
  */
 export function displayTitle(title: string): string {
-  return title === title.toLowerCase() ? title.replace(/\b\p{L}/gu, (c) => c.toUpperCase()) : title
+  return title === title.toLowerCase() ? title.replace(/\b\p{L}/gu, c => c.toUpperCase()) : title
 }

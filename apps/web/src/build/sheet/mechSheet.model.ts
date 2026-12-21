@@ -21,7 +21,7 @@ import {
   computeMechCapacity,
   resolveChassisRef,
   resolveGauge,
-  resolvePool,
+  resolvePool
 } from 'salvageunion-reference/rules'
 import { linesFromBreakdown } from '../../components/app'
 import type { ProvenanceLine } from '../../components/index'
@@ -29,7 +29,7 @@ import { useCargo } from '../../lib/cargo/useCargo'
 import {
   hasChassisModder,
   moddableChassisAbilities,
-  moddedChassisAbility,
+  moddedChassisAbility
 } from '../../lib/rules/chassisModder'
 import { buildSheetCopy } from '../../messages/build-sheet'
 
@@ -101,7 +101,7 @@ export function useMechSheetModel({
   readOnly,
   crawler,
   crawlerReadOnly = false,
-  pilotAbilities,
+  pilotAbilities
 }: MechSheetModelOptions): MechSheetModel {
   const chassis = resolveChassis(mech, chassisOverride)
   const cargo = useCargo({ mech, crawler, store, readOnly, crawlerReadOnly, pilotAbilities })
@@ -117,7 +117,7 @@ export function useMechSheetModel({
     heatParts,
     maxSP,
     maxEP,
-    maxHeat: heatCap,
+    maxHeat: heatCap
   } = mechMaxima(mech, pilotAbilities, [], chassis)
   const currentSP = resolvePool(mech.currentSP, maxSP)
   const currentEP = resolvePool(mech.currentEP, maxEP)
@@ -126,8 +126,8 @@ export function useMechSheetModel({
   // Slot budgets for the picker's loadout panel (soft — never blocks).
   const capacity = computeMechCapacity({
     chassisRef: mech.chassisRef,
-    systems: mech.systems.map((ref) => ({ ref })),
-    modules: mech.modules.map((ref) => ({ ref })),
+    systems: mech.systems.map(ref => ({ ref })),
+    modules: mech.modules.map(ref => ({ ref }))
   })
 
   // Chassis abilities AND the identity meta (chassis name, Tech Level, Salvage
@@ -144,13 +144,13 @@ export function useMechSheetModel({
   // Chassis Modder (Core Book p.64): one added Chassis Ability, in effect while
   // its Fabricator pilots the mech, reads after the chassis's own.
   const modded = moddedChassisAbility(mech, pilotAbilities)
-  const chassisAbilities = [...ownAbilities, ...(modded ? [modded] : [])].map((ability) => ({
+  const chassisAbilities = [...ownAbilities, ...(modded ? [modded] : [])].map(ability => ({
     ...ability,
-    content: ability.content?.map((block) =>
+    content: ability.content?.map(block =>
       typeof block.value === 'string'
         ? { ...block, value: parseContentBlockString(block, chassisName) }
         : block
-    ),
+    )
   }))
 
   // Stat provenance ledgers (ADR-029). The installed line is a single aggregate
@@ -158,17 +158,17 @@ export function useMechSheetModel({
   const spLines = linesFromBreakdown(spParts, {
     base: `${chassisName} chassis`,
     baseDetail: 'base',
-    installed: buildSheetCopy('installedSystemsAndModules'),
+    installed: buildSheetCopy('installedSystemsAndModules')
   })
   const epLines = linesFromBreakdown(epParts, {
     base: `${chassisName} chassis`,
     baseDetail: 'base',
-    installed: buildSheetCopy('installedSystemsAndModules'),
+    installed: buildSheetCopy('installedSystemsAndModules')
   })
   const heatLines = linesFromBreakdown(heatParts, {
     base: `${chassisName} chassis`,
     baseDetail: 'base',
-    installed: buildSheetCopy('installedSystemsAndModules'),
+    installed: buildSheetCopy('installedSystemsAndModules')
   })
 
   const scrapPool = crawler ? (crawler.scrapPool ?? {}) : null
@@ -176,7 +176,7 @@ export function useMechSheetModel({
   const chassisModder = hasChassisModder(pilotAbilities)
     ? {
         options: moddableChassisAbilities(mech.chassisRef, crawler?.techLevel ?? null),
-        current: modded ? (mech.moddedChassisAbility ?? null) : null,
+        current: modded ? (mech.moddedChassisAbility ?? null) : null
       }
     : null
 
@@ -200,6 +200,6 @@ export function useMechSheetModel({
     epLines,
     heatLines,
     scrapPool,
-    chassisModder,
+    chassisModder
   }
 }

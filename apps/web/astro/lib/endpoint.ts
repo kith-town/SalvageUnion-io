@@ -28,7 +28,7 @@ export function renderEndpoint<Params extends Record<string, string>, Props>(
     url: new URL(pathname, SITE_URL),
     pathname,
     // Endpoints are text outputs: nothing to point at an emitted image.
-    builtAssets: {},
+    builtAssets: {}
   })
   return new Response(body, { headers: { 'Content-Type': module.contentType } })
 }

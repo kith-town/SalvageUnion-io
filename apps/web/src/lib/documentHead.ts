@@ -30,7 +30,7 @@ export const SITE_ICONS = [
   { rel: 'icon', type: 'image/svg+xml', href: '/favicons/su/favicon.svg' },
   { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicons/su/favicon-32.png' },
   { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicons/su/favicon-16.png' },
-  { rel: 'apple-touch-icon', sizes: '180x180', href: '/favicons/su/favicon-180.png' },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: '/favicons/su/favicon-180.png' }
 ] as const
 
 /**
@@ -101,7 +101,7 @@ export function metaTags(page: PreviewMeta): HeadTag[] {
           meta({ property: 'og:image:height', content: '630' }),
           meta({ property: 'og:image:alt', content: image.alt }),
           meta({ name: 'twitter:card', content: 'summary_large_image' }),
-          meta({ name: 'twitter:image', content: image.url }),
+          meta({ name: 'twitter:image', content: image.url })
         ]
       : [meta({ name: 'twitter:card', content: 'summary' })]),
     meta({ name: 'twitter:title', content: page.title }),
@@ -112,10 +112,10 @@ export function metaTags(page: PreviewMeta): HeadTag[] {
             tag: 'script' as const,
             attrs: { id: 'discord:component-embed', type: 'application/json' },
             // Every `<` escaped, so a player-typed name cannot end the element.
-            text: escapeJsonForScript(page.componentEmbed),
-          },
+            text: escapeJsonForScript(page.componentEmbed)
+          }
         ]
-      : []),
+      : [])
   ]
 }
 
@@ -131,7 +131,7 @@ export function escapeMarkup(value: string): string {
 /** Head tags as markup, one per line, for a document written as a string. */
 export function renderTags(tags: readonly HeadTag[], indent = ''): string {
   return tags
-    .map((head) => {
+    .map(head => {
       const pairs = Object.entries(head.attrs).map(
         ([key, value]) => `${key}="${escapeMarkup(value)}"`
       )

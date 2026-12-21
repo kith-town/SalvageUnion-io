@@ -19,14 +19,14 @@ const SPEND = {
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: space[6],
+  gap: space[6]
 } satisfies CSSProperties
 
 const NO_COST = {
   fontFamily: font.cond,
   fontWeight: weight.bold,
   fontSize: fontSize.chip,
-  color: color.wkMuted, // design-tokens-ignore(muted-note): a condensed label
+  color: color.wkMuted // design-tokens-ignore(muted-note): a condensed label
 } satisfies CSSProperties
 
 /**
@@ -35,7 +35,7 @@ const NO_COST = {
  */
 export function ResolveSpend({
   cost,
-  currency,
+  currency
 }: Pick<Extract<ResolveModel, { kind: 'resolve' }>, 'cost' | 'currency'>) {
   if (cost.amount <= 0 && cost.heat <= 0 && cost.uses <= 0) {
     return <span style={NO_COST}>{playCopy('noCost')}</span>
@@ -62,7 +62,7 @@ export function ResolveSpend({
  */
 export function ResolveCost({
   currencyChoice,
-  variableHot,
+  variableHot
 }: Pick<Extract<ResolveModel, { kind: 'resolve' }>, 'currencyChoice' | 'variableHot'>) {
   return (
     <>
@@ -99,7 +99,7 @@ export function ResolveCost({
             size="mini"
             min={1}
             mode={variableHot.activated ? 'read' : 'edit'}
-            onChange={(next) => (next > variableHot.hotX ? variableHot.onInc : variableHot.onDec)()}
+            onChange={next => (next > variableHot.hotX ? variableHot.onInc : variableHot.onDec)()}
           />
           <span
             className={cn(

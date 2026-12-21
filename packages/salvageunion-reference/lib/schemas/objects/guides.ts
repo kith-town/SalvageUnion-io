@@ -24,7 +24,7 @@ const GuideStepFilterSchema = z
       .describe('Value to compare the field against')
       .optional(),
     min: NonNegativeIntegerSchema.optional(),
-    max: NonNegativeIntegerSchema.optional(),
+    max: NonNegativeIntegerSchema.optional()
   })
   .strict()
 
@@ -74,7 +74,7 @@ export const GuideStepSchema = z
         entityLayout: z
           .enum(['sidebar'])
           .describe('Layout for entity displays: sidebar places entities in a left column')
-          .optional(),
+          .optional()
       })
       .strict()
   )
@@ -90,6 +90,6 @@ export const GuideTypeSchema = z
     'crawler-creation',
     'progression',
     'downtime',
-    'gameplay',
+    'gameplay'
   ])
   .describe('Category of a guide (character creation, mech creation, etc.)')

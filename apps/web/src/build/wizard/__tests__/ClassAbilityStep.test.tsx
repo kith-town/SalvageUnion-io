@@ -67,14 +67,14 @@ describe('ClassAbilityStep — a pick on a phone', () => {
     // shadow a later file's spy on `Element.prototype`.
     const had = {
       rect: Object.getOwnPropertyDescriptor(proto, 'getBoundingClientRect'),
-      scroll: Object.getOwnPropertyDescriptor(proto, 'scrollIntoView'),
+      scroll: Object.getOwnPropertyDescriptor(proto, 'scrollIntoView')
     }
     const media = window.matchMedia
     const scrolled: string[] = []
     // A phone: no lg.
     window.matchMedia = ((query: string) => ({
       ...media.call(window, query),
-      matches: false,
+      matches: false
     })) as typeof window.matchMedia
     proto.getBoundingClientRect = () => ({ top: window.innerHeight + 200, height: 400 }) as DOMRect
     proto.scrollIntoView = function (this: HTMLElement) {
@@ -88,7 +88,7 @@ describe('ClassAbilityStep — a pick on a phone', () => {
     } finally {
       for (const [key, found] of [
         ['getBoundingClientRect', had.rect],
-        ['scrollIntoView', had.scroll],
+        ['scrollIntoView', had.scroll]
       ] as const) {
         if (found) Object.defineProperty(proto, key, found)
         else delete (proto as Partial<HTMLElement>)[key]

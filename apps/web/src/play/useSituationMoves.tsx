@@ -51,7 +51,7 @@ export function useSituationMoves(play: Play): SituationMoves {
       <>
         <ConfirmDialog
           open={leaving !== null}
-          onOpenChange={(open) => {
+          onOpenChange={open => {
             if (!open) setLeaving(null)
           }}
           tone="danger"
@@ -71,7 +71,7 @@ export function useSituationMoves(play: Play): SituationMoves {
           onClose={() => setAssigning(null)}
         />
       </>
-    ),
+    )
   }
 }
 
@@ -79,7 +79,7 @@ export function useSituationMoves(play: Play): SituationMoves {
 function endDowntimeBody(stepIndex: number | null, inGame: boolean): string {
   return playCopy(inGame ? 'endDowntimeBodyGame' : 'endDowntimeBodySolo', {
     step: (stepIndex ?? 0) + 1,
-    count: downtimeStepCount(),
+    count: downtimeStepCount()
   })
 }
 
@@ -95,7 +95,7 @@ export function situationRows({
   moves,
   tableOn,
   setTableOn,
-  trial = false,
+  trial = false
 }: {
   play: Play
   moves: SituationMoves
@@ -112,18 +112,18 @@ export function situationRows({
       id: 'on-foot',
       label: playCopy('onFoot'),
       hint: situation === 'onFoot' ? now : undefined,
-      onSelect: !canWrite || situation === 'onFoot' ? undefined : () => moves.go({ kind: 'foot' }),
+      onSelect: !canWrite || situation === 'onFoot' ? undefined : () => moves.go({ kind: 'foot' })
     },
-    ...play.mechs.filter(boardable).map((option) => ({
+    ...play.mechs.filter(boardable).map(option => ({
       id: `board-${option.mechId}`,
       label: playCopy(option.state === 'spare' ? 'assignAndBoardName' : 'boardName', {
-        name: option.name,
+        name: option.name
       }),
       hint: boardedId === option.mechId ? now : (option.note ?? undefined),
       onSelect:
         !canWrite || boardedId === option.mechId
           ? undefined
-          : () => moves.go({ kind: 'board', option }),
+          : () => moves.go({ kind: 'board', option })
     })),
     ...(trial
       ? []
@@ -135,15 +135,15 @@ export function situationRows({
             onSelect:
               canWrite && canChangeDowntime && !downtime.running
                 ? () => play.startDowntime()
-                : undefined,
-          },
+                : undefined
+          }
         ]),
     {
       id: 'table-mode',
       label: playCopy(tableOn ? 'leaveTableMode' : 'tableMode'),
       // What it is, said once: the row was unexplained (SB4-08).
       hint: tableOn ? undefined : playCopy('tableModeHint'),
-      onSelect: () => setTableOn(!tableOn),
-    },
+      onSelect: () => setTableOn(!tableOn)
+    }
   ]
 }

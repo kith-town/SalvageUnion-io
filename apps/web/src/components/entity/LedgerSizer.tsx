@@ -15,7 +15,7 @@ export function LedgerSizer({
   nameClass,
   phoneLine,
   hasTrailing,
-  hasFill,
+  hasFill
 }: {
   rows: readonly LedgerRow[]
   columns: readonly LedgerColumn[]
@@ -30,7 +30,7 @@ export function LedgerSizer({
     <tbody className="su-ledger__sizer" aria-hidden="true" inert>
       <tr>
         <th>
-          {rows.map((row) => (
+          {rows.map(row => (
             <Fragment key={row.id}>
               <span className="su-ledger__name-line">
                 <span className={nameClass}>{row.name}</span>
@@ -48,7 +48,7 @@ export function LedgerSizer({
             data-spare={column.spare || undefined}
             data-line={column.key === phoneLine || undefined}
           >
-            {rows.map((row) => (
+            {rows.map(row => (
               <div key={row.id} data-empty={isEmpty(row.cells[cell]) || undefined}>
                 {isEmpty(row.cells[cell]) ? '—' : cellBody(row.cells[cell])}
               </div>
@@ -57,7 +57,7 @@ export function LedgerSizer({
         ))}
         {hasTrailing && (
           <td data-kind="trailing" data-phone="">
-            {rows.map((row) => (
+            {rows.map(row => (
               <div key={row.id}>{row.trailing}</div>
             ))}
           </td>

@@ -34,7 +34,7 @@ export function ReferenceAbilityTrack({
   track,
   titleAs,
   size = 'compact',
-  rules,
+  rules
 }: {
   abilities: readonly RefAbility[]
   track: TreeTrack
@@ -49,7 +49,7 @@ export function ReferenceAbilityTrack({
     <AbilityTrack
       abilities={abilities}
       track={track}
-      renderAbility={(ability) =>
+      renderAbility={ability =>
         size === 'mini' ? (
           <Entity
             size="mini"

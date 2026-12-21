@@ -33,7 +33,7 @@ export type {
   MineResult,
   PilotDerived,
   SheetResult,
-  UnbindChannelResult,
+  UnbindChannelResult
 } from 'game-domain/botWire'
 export type { SheetTable } from 'game-domain/entityKinds'
 

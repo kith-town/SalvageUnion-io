@@ -17,7 +17,7 @@ const at = (over: Partial<Parameters<typeof boardCell>[0]>) =>
     seatFree: false,
     upkeepSpent: false,
     upkeepDue: true,
-    ...over,
+    ...over
   })
 
 describe('boardCell', () => {
@@ -58,11 +58,11 @@ describe('groupsOf', () => {
         { name: 'B' },
         { name: 'C' },
         { name: 'D', section: 'Pre-Session' },
-        { name: 'E' },
+        { name: 'E' }
       ])
     ).toEqual([
       { label: 'Post-Session', span: 3 },
-      { label: 'Pre-Session', span: 2 },
+      { label: 'Pre-Session', span: 2 }
     ])
   })
 
@@ -78,7 +78,7 @@ describe('shortStepName', () => {
   })
 
   test('every step of the guide has its one word (a renamed step would fall back to its name)', () => {
-    expect(downtimeGuideSteps().map((step) => shortStepName(step.name))).toEqual([
+    expect(downtimeGuideSteps().map(step => shortStepName(step.name))).toEqual([
       'Tally',
       'Upkeep',
       'Restore',
@@ -88,7 +88,7 @@ describe('shortStepName', () => {
       'Train',
       'Equipment',
       'Rumours',
-      'Prepare',
+      'Prepare'
     ])
   })
 })

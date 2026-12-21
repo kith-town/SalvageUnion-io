@@ -13,11 +13,11 @@ import { rowFacts } from './searcherFacts'
 
 /** A wide row's facts beside its Mini (r4 E6): each a `Stat`, in running text. */
 export function RowFacts({ entity, wide }: { entity: PoolEntity; wide: boolean }) {
-  const facts = rowFacts(entity).filter((each) => wide || each.always)
+  const facts = rowFacts(entity).filter(each => wide || each.always)
   if (facts.length === 0) return null
   return (
     <span className="su-searcher__facts">
-      {facts.map((each) => (
+      {facts.map(each => (
         <Stat key={each.key} surface="plain" size="mini" label={each.label} value={each.value} />
       ))}
     </span>
@@ -28,7 +28,7 @@ export function RowFacts({ entity, wide }: { entity: PoolEntity; wide: boolean }
 export function RowAdd({
   name,
   onAdd,
-  refused,
+  refused
 }: {
   name: string
   onAdd: () => void

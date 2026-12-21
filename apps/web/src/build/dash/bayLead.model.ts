@@ -25,6 +25,6 @@ export function leadOf(
     position: npc?.position ?? '',
     hp: maxHp > 0 ? `${state?.npcCurrentHP ?? maxHp}/${maxHp}` : '',
     keepsake: pick('Keepsake'),
-    motto: pick('Motto'),
+    motto: pick('Motto')
   }
 }

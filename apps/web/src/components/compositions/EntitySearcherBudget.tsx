@@ -9,7 +9,7 @@ import { Stat } from '../atoms/Stat'
 import type { BudgetConfig } from './entitySearcherTypes'
 
 export function BudgetChips({ budgets }: { budgets: BudgetConfig[] }) {
-  return budgets.map((b) => (
+  return budgets.map(b => (
     <Stat
       key={b.label}
       size="mini"

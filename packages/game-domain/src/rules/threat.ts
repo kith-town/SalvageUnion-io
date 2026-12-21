@@ -37,7 +37,7 @@ export type ThreatRead = {
 /** Whether an opponent arrives with the encounter: alone, or in a wave 1 group. */
 function arrivesFirst(encounter: Encounter, opponent: EncounterOpponent): boolean {
   if (opponent.groupId === undefined) return true
-  return (encounter.groups ?? []).find((g) => g.id === opponent.groupId)?.wave === 1
+  return (encounter.groups ?? []).find(g => g.id === opponent.groupId)?.wave === 1
 }
 
 /** The threat read of an encounter against a crew (Core Book p.255). */
@@ -46,12 +46,12 @@ export function threatRead(
   crew: Crew,
   techLevelOf: (opponent: EncounterOpponent) => number | null
 ): ThreatRead {
-  const first = encounter.opposition.filter((o) => arrivesFirst(encounter, o)).length
+  const first = encounter.opposition.filter(o => arrivesFirst(encounter, o)).length
   const levels = encounter.opposition.map(techLevelOf).filter((tl): tl is number => tl !== null)
   const techLevels =
     levels.length === 0 ? null : { low: Math.min(...levels), high: Math.max(...levels) }
   const total = (kind: 'sp' | 'hp') =>
-    encounter.opposition.filter((o) => o.statKind === kind).reduce((sum, o) => sum + o.maxHp, 0)
+    encounter.opposition.filter(o => o.statKind === kind).reduce((sum, o) => sum + o.maxHp, 0)
   return {
     first,
     heldBack: encounter.opposition.length - first,
@@ -67,6 +67,6 @@ export function threatRead(
           ? 'higher'
           : techLevels.high < crew.techLevel
             ? 'lower'
-            : null,
+            : null
   }
 }

@@ -35,7 +35,7 @@ export function PlayDowntimeTrack({
   current,
   onStep,
   canWrite,
-  skipped = [],
+  skipped = []
 }: PlayDowntimeTrackProps) {
   const [seen, setSeen] = useState({ at: current, jumped: [] as readonly number[] })
   if (seen.at !== current) {
@@ -45,7 +45,7 @@ export function PlayDowntimeTrack({
         : []
     setSeen({
       at: current,
-      jumped: [...seen.jumped.filter((i) => i !== current), ...over],
+      jumped: [...seen.jumped.filter(i => i !== current), ...over]
     })
   }
   const passedOver = new Set([...skipped, ...seen.jumped])

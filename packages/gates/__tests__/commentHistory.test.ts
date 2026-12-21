@@ -22,7 +22,7 @@ describe('historyHits', () => {
       ' * The gauge used to infer the override. Previously it sorted first.',
       ' */',
       'export const A = () => <div>{/* formerly the .pc-* scope, PR #292 */}</div>',
-      '// Print export (#82/#258).',
+      '// Print export (#82/#258).'
     ].join('\n')
     expect(hits(source, 'a.tsx')).toEqual([
       [1, 'issue-number', 'issue 1255'],
@@ -32,7 +32,7 @@ describe('historyHits', () => {
       [4, 'previously', 'Previously'],
       [6, 'issue-number', 'PR #292'],
       [6, 'previously', 'formerly'],
-      [7, 'issue-number', '#258'],
+      [7, 'issue-number', '#258']
     ])
   })
 
@@ -43,7 +43,7 @@ describe('historyHits', () => {
       '// round 8: "top border should not be pink"; the Heat red (round 4).',
       '// The release notes (ruling 2026-10-19), the trees (rounds 4–5).',
       '// The Contents page (board 06); the shelves (boards S1, N2).',
-      '// The stepper rail (mockup Screen 02 `.rlabel`).',
+      '// The stepper rail (mockup Screen 02 `.rlabel`).'
     ].join('\n')
     expect(hits(source)).toEqual([
       [1, 'owner-stamp', 'owner, round 4'],
@@ -60,7 +60,7 @@ describe('historyHits', () => {
       [5, 'board-ref', 'board 06'],
       [5, 'board-ref', 'boards S1'],
       [6, 'mockup', 'mockup'],
-      [6, 'mockup', 'Screen 02'],
+      [6, 'mockup', 'Screen 02']
     ])
   })
 
@@ -73,7 +73,7 @@ describe('historyHits', () => {
       "const a = 1 // A trailing comment runs on into the next line: owner's",
       '// call, 2026-10-14.',
       'const b = 2',
-      '// round 9: a comment after code starts its own run.',
+      '// round 9: a comment after code starts its own run.'
     ].join('\n')
     expect(hits(source)).toEqual([
       [1, 'owner-stamp', "owner's call, 2026-10"],
@@ -82,7 +82,7 @@ describe('historyHits', () => {
       [4, 'review-round', 'round 5)'],
       [5, 'owner-stamp', "owner's call, 2026-10"],
       [6, 'dated-call', 'call, 2026-10-14'],
-      [8, 'review-round', 'round 9:'],
+      [8, 'review-round', 'round 9:']
     ])
   })
 
@@ -90,7 +90,7 @@ describe('historyHits', () => {
     const source = [
       '// The round ends when every unit has acted; each round its Heat cools.',
       "// The owner's units, the owner chip, and the board's owner.",
-      "const d = '2026-10-14' // a sample date",
+      "const d = '2026-10-14' // a sample date"
     ].join('\n')
     expect(hits(source)).toEqual([])
   })
@@ -101,12 +101,12 @@ describe('historyHits', () => {
       '.a { content: "(round 4)"; }',
       '/*',
       ' * Board 06: the Contents page.',
-      ' */',
+      ' */'
     ].join('\n')
     expect(hits(source, 'a.css')).toEqual([
       [1, 'owner-stamp', 'owner, round 8'],
       [1, 'review-round', 'round 8)'],
-      [4, 'board-ref', 'Board 06'],
+      [4, 'board-ref', 'Board 06']
     ])
   })
 
@@ -114,7 +114,7 @@ describe('historyHits', () => {
     const source = [
       "const a = 'issue 1255, used to, Phase 4'",
       'const b = `Previously #1276`',
-      'const c = /#[1-9]\\d+/ // a pattern',
+      'const c = /#[1-9]\\d+/ // a pattern'
     ].join('\n')
     expect(hits(source)).toEqual([])
   })
@@ -126,7 +126,7 @@ describe('historyHits', () => {
       '// Current SP — used to apply overheat damage.',
       "// Union Crawler #430 'Tenacity', and React #418 on a hydration mismatch.",
       '// A run like `#466`, or "#430", in a sample.',
-      '// a previously-chosen value, and colours like #fff.',
+      '// a previously-chosen value, and colours like #fff.'
     ].join('\n')
     expect(hits(source)).toEqual([])
   })
@@ -166,13 +166,13 @@ describe('checkCommentHistory', () => {
     const files = {
       'apps/web/src/routes/a.ts': "// Shelves (issue 1279).\nexport const a = 'issue 1279'\n",
       'packages/x/lib/b.ts': '/**\n * The gauge used to decide this.\n */\nexport const b = 1\n',
-      'tools/c.ts': '// What is true now.\n',
+      'tools/c.ts': '// What is true now.\n'
     }
     const root = fixture(files)
     const result = checkCommentHistory(root, Object.keys(files))
     expect(result.failures).toEqual([
       'apps/web/src/routes/a.ts:1 says "issue 1279" (issue-number), history in a code comment: say what the code does; the issue is in git history.',
-      'packages/x/lib/b.ts:2 says "used to" (used-to), history in a code comment: state the invariant the old behaviour broke.',
+      'packages/x/lib/b.ts:2 says "used to" (used-to), history in a code comment: state the invariant the old behaviour broke.'
     ])
     expect(result.ok).toContain('3 source files')
     expect(checkCommentHistory(root, ['tools/c.ts']).failures).toEqual([])
@@ -181,7 +181,7 @@ describe('checkCommentHistory', () => {
   test('reads the tracked source by default, and fails a scan under its floor', () => {
     const root = fixture({
       'tools/c.ts': '// Previously, nothing.\n',
-      'docs/d.md': '# Previously\n',
+      'docs/d.md': '# Previously\n'
     })
     // lefthook's pre-push exports GIT_DIR and friends; left in, git would act
     // on the outer repo instead of the fixture.

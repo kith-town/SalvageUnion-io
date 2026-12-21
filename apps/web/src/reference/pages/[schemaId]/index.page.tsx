@@ -50,7 +50,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const data = listingEntries(schemaId, props.data)
   // The island reads its schema from the ORM, so a listing that lists fewer
   // than its schema holds hands it the ids it lists.
-  const entryIds = data.length < props.data.length ? data.map((item) => item.id) : undefined
+  const entryIds = data.length < props.data.length ? data.map(item => item.id) : undefined
 
   const schemaName = schema.displayName || 'Schema'
   const pluralName = schema.displayNamePlural || schemaName
@@ -69,7 +69,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const fields = listingFieldFacets(schemaId, data)
   const preloadSchemas = getSchemaPreloadList(schemaId)
   // Art-less tiles take the Catalog's wider columns.
-  const hasArt = data.some((item) => !!artUrlFor(item as RefMetaEntity))
+  const hasArt = data.some(item => !!artUrlFor(item as RefMetaEntity))
   // The List's groups (one, but for the classes' Core and Hybrid), so the
   // island's skeleton sets a Ledger where each will mount.
   const groups: ListingGroup[] = groupEntities(data, catalogGroupBy(schemaId))
@@ -80,12 +80,12 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
     fill: listingBandFillFor(schemaId),
     trail: [
       { name: SRD_CRUMB.name, url: '/reference/' },
-      { name: pluralName, url: schemaHref(schemaId) },
-    ],
+      { name: pluralName, url: schemaHref(schemaId) }
+    ]
   }
   const shape: ListingShape = {
     count: data.length,
-    groups: groups.map(({ key, label, items }) => ({ key, label, count: items.length })),
+    groups: groups.map(({ key, label, items }) => ({ key, label, count: items.length }))
   }
 
   return {
@@ -104,16 +104,16 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
           'TTRPG',
           'SRD',
           pagesCopy('systemReferenceDocument'),
-          schemaName,
+          schemaName
         ],
         isPartOf: WEBSITE,
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: data.length,
+          numberOfItems: data.length
         },
-        creator: PUBLISHER,
+        creator: PUBLISHER
       },
-      breadcrumbs: [SRD_CRUMB, { name: pluralName, url: canonicalUrl }],
+      breadcrumbs: [SRD_CRUMB, { name: pluralName, url: canonicalUrl }]
     },
     children: (
       <div className="su-listing-shell">
@@ -144,7 +144,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
             preloadSchemas,
             hasArt,
             shape,
-            entryIds,
+            entryIds
           }}
         >
           <SchemaViewerListing
@@ -160,12 +160,12 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
           />
         </Island>
       </div>
-    ),
+    )
   }
 }
 
 export const schemaListingPage: PageModule<Params, Props> = {
   pattern: '/[schemaId]',
   getStaticPaths: getSchemaStaticPaths,
-  page,
+  page
 }

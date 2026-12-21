@@ -19,7 +19,7 @@ export const SalvageAreaSchema = z
     /** What the table calls it ("Raider Camp"); may be empty. */
     name: z.string().max(60),
     techLevel: z.number().int().min(1).max(6),
-    supply: z.number().int().min(0).max(MAX_AREA_SUPPLY),
+    supply: z.number().int().min(0).max(MAX_AREA_SUPPLY)
   })
   .strict()
 

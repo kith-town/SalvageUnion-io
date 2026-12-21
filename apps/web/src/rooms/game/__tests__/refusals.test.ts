@@ -31,7 +31,7 @@ describe('what the room refuses', () => {
         unitId: 'c1',
         field: 'name',
         value: 'x',
-        at: AT,
+        at: AT
       })
     ).toThrow('Only a Pilot or a Mech')
   })
@@ -50,7 +50,7 @@ describe('what the room refuses', () => {
       unitId: 'p1',
       field: 'invalid',
       value: 1,
-      at: AT,
+      at: AT
     })
     expect(() => room.proposals.applyProposal(PLAYER, 'pr1', AT)).toThrow('does not fit this sheet')
   })
@@ -69,8 +69,8 @@ describe('what the room refuses', () => {
         at: AT,
         kind: 'manual',
         source: 'live-sheet',
-        patch: { destroyed: true },
-      },
+        patch: { destroyed: true }
+      }
     ])
     expect(() => room.play.board(PLAYER, 'p1', 'm1', AT)).toThrow('destroyed')
   })
@@ -81,14 +81,14 @@ describe('what the room refuses', () => {
       room.units.drawLink(PLAYER, {
         type: 'mech-to-pilot',
         from: { type: 'pilot', id: 'p1' },
-        to: { type: 'mech', id: 'm1' },
+        to: { type: 'mech', id: 'm1' }
       })
     ).toThrow('cannot join')
     expect(() =>
       room.units.drawLink(MEDIATOR, {
         type: 'npc-to-crawler',
         from: { type: 'npc', id: 'n1' },
-        to: { type: 'crawler', id: 'c1' },
+        to: { type: 'crawler', id: 'c1' }
       })
     ).toThrow('crew slot')
   })

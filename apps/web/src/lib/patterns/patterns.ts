@@ -17,7 +17,7 @@ import {
   MECH_CREATION_SCRAP_CAP,
   resolveChassisRef,
   resolveModuleRef,
-  resolveSystemRef,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
 import type { CreateInput } from '../../replica/types'
 import { mechScrap } from '../rules/mechScrap'
@@ -49,7 +49,7 @@ export function patternFromMech(
     chassisRef: mech.chassisRef,
     systems: [...mech.systems],
     modules: [...mech.modules],
-    ...(trimmedNotes ? { notes: trimmedNotes } : {}),
+    ...(trimmedNotes ? { notes: trimmedNotes } : {})
   }
 }
 
@@ -92,7 +92,7 @@ export function mechFromPattern(
     modules: [...pattern.modules],
     cargoLots: [],
     conditions: [],
-    sourcePattern: pattern.id,
+    sourcePattern: pattern.id
   }
 }
 
@@ -107,7 +107,7 @@ export function pastStartingRules(
   const scrap = mechScrap(unit)
   return (
     scrap.total > MECH_CREATION_SCRAP_CAP ||
-    scrap.byTechLevel.some((level) => !isLegalCreationChassis(level.techLevel)) ||
+    scrap.byTechLevel.some(level => !isLegalCreationChassis(level.techLevel)) ||
     mechRuleBreaks(unit).length > 0
   )
 }
@@ -118,8 +118,8 @@ export function patternLoadout(pattern: Pick<MechPattern, 'systems' | 'modules'>
   modules: RefEntity[]
 } {
   return {
-    systems: pattern.systems.flatMap((ref) => resolveSystemRef(ref) ?? []),
-    modules: pattern.modules.flatMap((ref) => resolveModuleRef(ref) ?? []),
+    systems: pattern.systems.flatMap(ref => resolveSystemRef(ref) ?? []),
+    modules: pattern.modules.flatMap(ref => resolveModuleRef(ref) ?? [])
   }
 }
 
@@ -131,8 +131,8 @@ export function patternLoadout(pattern: Pick<MechPattern, 'systems' | 'modules'>
 export function loadoutSlots(unit: Pick<MechPattern, 'chassisRef' | 'systems' | 'modules'>) {
   return computeMechCapacity({
     chassisRef: unit.chassisRef,
-    systems: unit.systems.map((ref) => ({ ref })),
-    modules: unit.modules.map((ref) => ({ ref })),
+    systems: unit.systems.map(ref => ({ ref })),
+    modules: unit.modules.map(ref => ({ ref }))
   })
 }
 
@@ -147,8 +147,8 @@ export function asReferencePattern(
   const { systems, modules } = patternLoadout(pattern)
   return {
     name: pattern.name,
-    systems: systems.map((s) => ({ name: s.name })),
-    modules: modules.map((m) => ({ name: m.name })),
+    systems: systems.map(s => ({ name: s.name })),
+    modules: modules.map(m => ({ name: m.name }))
   }
 }
 

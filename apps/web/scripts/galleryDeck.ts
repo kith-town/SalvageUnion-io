@@ -36,7 +36,7 @@ const BOTH = ['page', 'phone'] as const
 const ref = (path: string, family: DesignRoute['family'] = 'reference-page'): DesignRoute => ({
   family,
   path,
-  widths: BOTH,
+  widths: BOTH
 })
 
 /** Outliers the reference corpus does not hold: long names, many chips, art-less. */
@@ -45,7 +45,7 @@ const OUTLIERS = [
   '/systems/aerosolised-nerve-gas-sprayer/',
   '/classes/fabricator/',
   '/roll-tables/callsign-table/',
-  '/guides/heat/',
+  '/guides/heat/'
 ]
 
 /** Schemas whose rows render inside their owners' pages, never on their own. */
@@ -65,15 +65,15 @@ export function siteRoutes(): DesignRoute[] {
     ref('/api/'),
     ref('/bot/'),
     ref('/no-such-page/'),
-    { family: 'listing', path: '/drill/', widths: BOTH },
+    { family: 'listing', path: '/drill/', widths: BOTH }
   ]
   for (const file of readdirSync(dir)
-    .filter((f) => f.endsWith('.json'))
+    .filter(f => f.endsWith('.json'))
     .sort()) {
     const schema = file.replace(/\.json$/, '')
     if (META.has(schema)) continue
     const rows = JSON.parse(readFileSync(join(dir, file), 'utf8')) as { name?: string }[]
-    const named = rows.filter((r) => typeof r.name === 'string')
+    const named = rows.filter(r => typeof r.name === 'string')
     if (named.length === 0) continue
     routes.push(ref(`/${schema}/`, 'reference-index'))
     const bySize = [...named].sort((a, b) => JSON.stringify(a).length - JSON.stringify(b).length)
@@ -81,7 +81,7 @@ export function siteRoutes(): DesignRoute[] {
       schema === 'guides'
         ? named
         : [...new Set([0, Math.floor(bySize.length / 2), bySize.length - 1])].flatMap(
-            (i) => bySize[i] ?? []
+            i => bySize[i] ?? []
           )
     for (const row of picks) routes.push(ref(`/${schema}/${nameToSlug(row.name as string)}/`))
   }
@@ -92,9 +92,9 @@ export function siteRoutes(): DesignRoute[] {
   )
   // Known outliers: the reference corpus the layout gates hold
   // (`REFERENCE_CORPUS`, `_designTable.ts`) and those earlier reviews turned up.
-  const srd = REFERENCE_CORPUS.filter((p) => p.family.startsWith('reference-')).map((p) => p.path)
+  const srd = REFERENCE_CORPUS.filter(p => p.family.startsWith('reference-')).map(p => p.path)
   for (const path of [...srd, ...OUTLIERS])
-    if (!routes.some((r) => r.path === path)) routes.push(ref(path))
+    if (!routes.some(r => r.path === path)) routes.push(ref(path))
   return routes
 }
 
@@ -102,12 +102,11 @@ export function siteRoutes(): DesignRoute[] {
 export function appRoutes(): DesignRoute[] {
   return [
     ...designRoutes.filter(
-      (r) =>
-        r.family !== 'reference-page' && r.family !== 'reference-index' && r.family !== 'listing'
+      r => r.family !== 'reference-page' && r.family !== 'reference-index' && r.family !== 'listing'
     ),
-    ...REFERENCE_CORPUS.filter(
-      (p) => p.family === 'starter-set' && p.path.includes('/starter/')
-    ).map((p): DesignRoute => ({ family: p.family, path: p.path, widths: BOTH })),
+    ...REFERENCE_CORPUS.filter(p => p.family === 'starter-set' && p.path.includes('/starter/')).map(
+      (p): DesignRoute => ({ family: p.family, path: p.path, widths: BOTH })
+    )
   ]
 }
 
@@ -136,7 +135,7 @@ function measure(): ShotInfo {
   }
   const marks: Mark[] = []
   const mark = (el: Element, m: Mark) => {
-    if (!marks.some((x) => x.rule === m.rule && x.what === m.what)) marks.push(m)
+    if (!marks.some(x => x.rule === m.rule && x.what === m.what)) marks.push(m)
     const e = el as HTMLElement
     e.setAttribute('data-review-mark', m.kind)
     e.style.outline = `3px dashed ${m.kind === 'rule' ? '#e0218a' : '#1f6feb'}`
@@ -152,19 +151,19 @@ function measure(): ShotInfo {
   const HOST =
     '[data-chip-fill],.su-entity-row__head,.su-entity-token,.su-entity-tile,.su-ec-frame,.su-entity-row__frame,header'
   const strips = [...document.querySelectorAll(STRIP)]
-  for (const strip of strips.filter((s) => !strips.some((o) => o !== s && o.contains(s)))) {
+  for (const strip of strips.filter(s => !strips.some(o => o !== s && o.contains(s)))) {
     const chips = [...strip.querySelectorAll(CHIP)]
       .filter(visible)
-      .filter((c) => !c.parentElement?.closest(CHIP) || c.parentElement === strip)
-    const rects = chips.map((c) => c.getBoundingClientRect())
+      .filter(c => !c.parentElement?.closest(CHIP) || c.parentElement === strip)
+    const rects = chips.map(c => c.getBoundingClientRect())
     if (!rects.some(inView)) continue
     const host = strip.closest(HOST) ?? strip.parentElement ?? strip
     const name = NAME.split(',')
-      .flatMap((sel) => [...host.querySelectorAll(sel)])
-      .find((n) => visible(n) && !strip.contains(n) && !chips.some((c) => c.contains(n)))
+      .flatMap(sel => [...host.querySelectorAll(sel)])
+      .find(n => visible(n) && !strip.contains(n) && !chips.some(c => c.contains(n)))
     const what = text(name ?? null) || text(chips[0] ?? null)
-    const mids = rects.map((r) => (r.top + r.bottom) / 2).sort((a, b) => a - b)
-    const lineH = Math.min(...rects.map((r) => r.height))
+    const mids = rects.map(r => (r.top + r.bottom) / 2).sort((a, b) => a - b)
+    const lineH = Math.min(...rects.map(r => r.height))
     let lines = 1
     mids.forEach((mid, i) => {
       if (i > 0 && mid - (mids[i - 1] ?? mid) > lineH * 0.6) lines++
@@ -174,13 +173,13 @@ function measure(): ShotInfo {
     else if (name) {
       const n = name.getBoundingClientRect()
       const off = rects.filter(
-        (r) => (r.top + r.bottom) / 2 < n.top - 4 || (r.top + r.bottom) / 2 > n.bottom + 4
+        r => (r.top + r.bottom) / 2 < n.top - 4 || (r.top + r.bottom) / 2 > n.bottom + 4
       )
       if (off.length > 0)
         mark(host, {
           kind: 'rule',
           rule: 'C2b chips',
-          what: `${what}: ${off.length} chip(s) off the name's line`,
+          what: `${what}: ${off.length} chip(s) off the name's line`
         })
     }
   }
@@ -189,7 +188,7 @@ function measure(): ShotInfo {
     mark(el.closest(HOST) ?? el, {
       kind: 'rule',
       rule: 'C2b chips',
-      what: `"${text(el)}" drawn in the head and its first row`,
+      what: `"${text(el)}" drawn in the head and its first row`
     })
   }
 
@@ -197,9 +196,9 @@ function measure(): ShotInfo {
   const ITEMS =
     'a,button,input,select,textarea,.su-stat-cell,.su-badge-stamp,.su-chip-link,h1,h2,h3,h4,[data-fill-name]'
   const items = [...document.querySelectorAll(ITEMS)].filter(
-    (e) => visible(e) && inView(e.getBoundingClientRect())
+    e => visible(e) && inView(e.getBoundingClientRect())
   )
-  const boxes = items.map((e) => e.getBoundingClientRect())
+  const boxes = items.map(e => e.getBoundingClientRect())
   for (let i = 0; i < items.length; i++) {
     for (let j = i + 1; j < items.length; j++) {
       const a = items[i]
@@ -248,7 +247,7 @@ function measure(): ShotInfo {
       for (const m of (node.textContent ?? '').matchAll(/\S{2,}/g)) {
         range.setStart(node, m.index)
         range.setEnd(node, m.index + m[0].length)
-        const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
+        const lines = new Set([...range.getClientRects()].map(r => Math.round(r.top)))
         if (lines.size > 1)
           mark(el, { kind: 'issue', rule: 'Word broken', what: `"${m[0]}" breaks across lines` })
       }
@@ -260,14 +259,13 @@ function measure(): ShotInfo {
     mark(img, {
       kind: 'issue',
       rule: 'Broken image',
-      what: img.alt || img.currentSrc || 'an image',
+      what: img.alt || img.currentSrc || 'an image'
     })
   }
 
   const count = (sel: string) =>
-    [...document.querySelectorAll(sel)].filter(
-      (e) => visible(e) && inView(e.getBoundingClientRect())
-    ).length
+    [...document.querySelectorAll(sel)].filter(e => visible(e) && inView(e.getBoundingClientRect()))
+      .length
   const tags: string[] = []
   const tag = (n: number, label: string) => n > 0 && tags.push(`${n} ${label}`)
   tag(count('.su-chip-more'), '+MORE')
@@ -297,21 +295,21 @@ async function viewRules(
   }
   // C2b's overflow and +MORE kinds are the canon now, not faults (C2b, C5).
   await take(
-    (f) => `C2b chips · ${f.rule}`,
+    f => `C2b chips · ${f.rule}`,
     async () =>
       (await findChipStrips(page)).filter(
-        (f) => !['more-contentful', 'overflow', 'align'].includes(f.rule)
+        f => !['more-contentful', 'overflow', 'align'].includes(f.rule)
       )
   )
   await take('R38 frames', () => findFrames(page))
   await take(
-    (f) => `R39 nesting · ${f.rule}`,
+    f => `R39 nesting · ${f.rule}`,
     () => findNesting(page)
   )
   await take('§4.7 sibling heights', () => findSiblingHeights(page))
   await take('§4.7 tab size', () => findTabSizes(page))
   await take(
-    (f) => `Page rhythm · ${f.rule}`,
+    f => `Page rhythm · ${f.rule}`,
     () => findRhythm(page)
   )
   await take('Square cut-outs', () => findTokenCutouts(page))
@@ -360,7 +358,7 @@ async function shootView(
   const step = () => Math.max(Math.round(vh * 0.85), Math.ceil((total - vh) / (max - 1)))
   let k = 0
   for (let y = 0, last = false; !last; y = Math.min(y + step(), Math.max(0, total - vh))) {
-    await page.evaluate((y) => {
+    await page.evaluate(y => {
       const sc = document.querySelector('[data-review-scroller]')
       if (sc) sc.scrollTop = y
       else window.scrollTo(0, y)
@@ -368,11 +366,11 @@ async function shootView(
     await page.waitForTimeout(250)
     await page.evaluate(async () => {
       const pending = () =>
-        [...document.images].some((i) => {
+        [...document.images].some(i => {
           const r = i.getBoundingClientRect()
           return r.bottom > 0 && r.top < innerHeight && r.width > 0 && !i.complete
         })
-      for (let t = 0; t < 40 && pending(); t++) await new Promise((r) => setTimeout(r, 125))
+      for (let t = 0; t < 40 && pending(); t++) await new Promise(r => setTimeout(r, 125))
     })
     total = Math.max(total, await measureTotal())
     last = y >= total - vh - 2 || k + 1 >= max
@@ -391,15 +389,13 @@ async function shootView(
       url: new URL(page.url()).pathname,
       tags: info.tags,
       rules: [
-        ...rules.filter((r) => !ISSUE_RULES.has(r.rule)),
-        ...info.marks.filter((m) => m.kind === 'rule').map((m) => ({ rule: m.rule, line: m.what })),
+        ...rules.filter(r => !ISSUE_RULES.has(r.rule)),
+        ...info.marks.filter(m => m.kind === 'rule').map(m => ({ rule: m.rule, line: m.what }))
       ],
       issues: [
-        ...rules.filter((r) => ISSUE_RULES.has(r.rule)),
-        ...info.marks
-          .filter((m) => m.kind === 'issue')
-          .map((m) => ({ rule: m.rule, line: m.what })),
-      ],
+        ...rules.filter(r => ISSUE_RULES.has(r.rule)),
+        ...info.marks.filter(m => m.kind === 'issue').map(m => ({ rule: m.rule, line: m.what }))
+      ]
     }
     appendFileSync(join(out, 'manifest.jsonl'), `${JSON.stringify(entry)}\n`)
     k++
@@ -420,11 +416,11 @@ export async function shootDeck(base: string, out: string, filter = ''): Promise
   mkdirSync(out, { recursive: true })
   writeFileSync(join(out, 'manifest.jsonl'), '')
   const all = [...siteRoutes(), ...appRoutes()]
-  const routes = filter ? all.filter((r) => filter.split(',').some((o) => r.path.includes(o))) : all
+  const routes = filter ? all.filter(r => filter.split(',').some(o => r.path.includes(o))) : all
   writeFileSync(
     join(out, 'routes.json'),
     JSON.stringify(
-      routes.map((r) => r.path),
+      routes.map(r => r.path),
       null,
       2
     )
@@ -434,11 +430,11 @@ export async function shootDeck(base: string, out: string, filter = ''): Promise
     const context = await browser.newContext({
       baseURL: base,
       serviceWorkers: 'block',
-      bypassCSP: true,
+      bypassCSP: true
     })
     await context.addInitScript(FORCE_ONLINE)
     // Art comes through Bun's fetch, which takes the sandbox's egress proxy.
-    await context.route('https://assets.salvageunion.io/**', async (route) => {
+    await context.route('https://assets.salvageunion.io/**', async route => {
       try {
         const r = await fetch(route.request().url())
         await route.fulfill({
@@ -446,9 +442,9 @@ export async function shootDeck(base: string, out: string, filter = ''): Promise
           headers: {
             'content-type': r.headers.get('content-type') ?? 'application/octet-stream',
             'access-control-allow-origin': '*',
-            'cache-control': 'max-age=3600',
+            'cache-control': 'max-age=3600'
           },
-          body: Buffer.from(await r.arrayBuffer()),
+          body: Buffer.from(await r.arrayBuffer())
         })
       } catch (e) {
         appendFileSync(join(out, 'errors.txt'), `route ${route.request().url()}: ${e}\n`)
@@ -456,7 +452,7 @@ export async function shootDeck(base: string, out: string, filter = ''): Promise
       }
     })
     const page = await context.newPage()
-    page.on('console', (m) => {
+    page.on('console', m => {
       if (m.type() === 'error')
         appendFileSync(join(out, 'console.txt'), `${m.text().slice(0, 300)}\n`)
     })
@@ -471,7 +467,7 @@ export async function shootDeck(base: string, out: string, filter = ''): Promise
           .replace(/^-|-$/g, '')
           .toLowerCase()
           .slice(0, 80)}`
-        await shootView(page, out, slug, `${width}`.includes('phone'), where, family).catch((e) =>
+        await shootView(page, out, slug, `${width}`.includes('phone'), where, family).catch(e =>
           appendFileSync(join(out, 'errors.txt'), `${where}: ${e}\n`)
         )
       },
@@ -488,7 +484,7 @@ if (import.meta.main) {
   const base = `http://localhost:${portFor()}`
   if (
     !(await fetch(base).then(
-      (r) => r.ok,
+      r => r.ok,
       () => false
     ))
   )

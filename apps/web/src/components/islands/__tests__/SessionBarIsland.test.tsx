@@ -11,7 +11,7 @@ import {
   liveSessionsOf,
   sessionDoorHref,
   sessionKey,
-  sessionsToShow,
+  sessionsToShow
 } from '../sessionBar.model'
 
 const CHOIR = { gameId: 'g1', name: 'Rust Choir', startedAt: 100 }
@@ -112,7 +112,7 @@ describe('the session bar’s model', () => {
       },
       setItem: () => {
         throw new Error('blocked')
-      },
+      }
     }
     dismissSession(CHOIR, broken)
     expect(sessionsToShow([CHOIR], broken)).toEqual([CHOIR])

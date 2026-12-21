@@ -50,7 +50,7 @@ function crewNpcModel(npc: ResolvedNpc): EntityFormModel {
     ...npc,
     name: npc.position ?? '',
     hitPoints: npc.hitPoints ?? 0,
-    schemaName: 'npcs',
+    schemaName: 'npcs'
   }
   return toEntityModel(entity as ReferenceNpc)
 }
@@ -62,10 +62,10 @@ function crewNpcModel(npc: ResolvedNpc): EntityFormModel {
  * book's HP hint stays on the reading.
  */
 function crewHead(model: EntityFormModel): { model: EntityFormModel; hpHint?: string } {
-  const book = model.facts.find((fact) => fact.short === 'HP')
+  const book = model.facts.find(fact => fact.short === 'HP')
   return {
-    model: { ...model, facts: model.facts.filter((fact) => fact.short !== 'HP') },
-    ...(book?.hint ? { hpHint: book.hint } : {}),
+    model: { ...model, facts: model.facts.filter(fact => fact.short !== 'HP') },
+    ...(book?.hint ? { hpHint: book.hint } : {})
   }
 }
 
@@ -153,7 +153,7 @@ export function CrewLeadMini(props: CrewLeadMiniProps) {
                 >
                   {buildSheetCopy('details')}
                 </Toggle>
-              ),
+              )
             }
           : {})}
         body={
@@ -170,7 +170,7 @@ export function CrewLeadMini(props: CrewLeadMiniProps) {
                     )}
                     {hpGauge}
                   </div>
-                ),
+                )
               }
         }
       />

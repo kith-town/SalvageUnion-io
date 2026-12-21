@@ -24,7 +24,7 @@ const STEP_BUTTON = {
   fontSize: fontSize.lede,
   fontWeight: weight.bold,
   justifyContent: 'center',
-  lineHeight: 1,
+  lineHeight: 1
 } satisfies CSSProperties
 
 const SQUARE = { ...STEP_BUTTON, height: space[24], width: space[24] } satisfies CSSProperties

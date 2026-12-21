@@ -111,7 +111,7 @@ export function lastGameAmong(
   remembered: LastGameHint | null,
   games: readonly LastGameHint[]
 ): LastGameHint | null {
-  return games.find((game) => game.id === remembered?.id) ?? games[0] ?? null
+  return games.find(game => game.id === remembered?.id) ?? games[0] ?? null
 }
 
 /** Forgets who was signed in, and the Game they last opened. */

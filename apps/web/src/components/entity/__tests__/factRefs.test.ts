@@ -13,14 +13,14 @@ describe('factRef', () => {
   test('a range names its distance', () => {
     expect(factRef({ key: 'range', value: 'Long' })).toMatchObject({
       schemaName: 'distances',
-      slug: 'long',
+      slug: 'long'
     })
   })
 
   test('Salvage Value names its keyword', () => {
     expect(factRef({ key: 'book-Salvage Value', value: '8' })).toMatchObject({
       schemaName: 'keywords',
-      slug: 'salvage-value',
+      slug: 'salvage-value'
     })
   })
 
@@ -32,16 +32,16 @@ describe('factRef', () => {
         'Hit Points',
         'System Slots',
         'Module Slots',
-        'Heat Capacity',
+        'Heat Capacity'
       ] as const
-    ).map((name) => factRef({ key: `book-${name}`, value: '4' })?.slug)
+    ).map(name => factRef({ key: `book-${name}`, value: '4' })?.slug)
     expect(slugs).toEqual([
       'structure-points',
       'energy-points',
       'hit-points',
       'system-slots',
       'module-slots',
-      'heat',
+      'heat'
     ])
     // No entry: it only reads.
     expect(factRef({ key: 'book-Cargo Capacity', value: '6' })).toBeUndefined()

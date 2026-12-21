@@ -54,7 +54,7 @@ export function pageSections(doc: Document): PageSection[] {
     const id = decodeURIComponent(link.getAttribute('href')?.slice(1) ?? '')
     // A numbered entry's number and label are two spans: read them apart (RR6-05).
     const parts = link.children.length > 0 ? link.children : [link]
-    add(Array.from(parts, (part) => part.textContent).join(' '), id ? doc.getElementById(id) : null)
+    add(Array.from(parts, part => part.textContent).join(' '), id ? doc.getElementById(id) : null)
   }
   if (sections.length === 0) {
     for (const heading of main.querySelectorAll<HTMLElement>('h2')) {
@@ -111,7 +111,7 @@ export function watchPageJump(doc: Document, win: PageJumpWindow = window): void
     )
     root.toggleAttribute('data-sections', sections.length > 0)
   }
-  sheet.addEventListener('beforetoggle', (event) => {
+  sheet.addEventListener('beforetoggle', event => {
     if ((event as ToggleEvent).newState === 'open') fill()
   })
   // Search leaves the sheet for the phone's search sheet, which opens over the
@@ -119,7 +119,7 @@ export function watchPageJump(doc: Document, win: PageJumpWindow = window): void
   // (`runtime/interaction.ts`). With none, the page's own handler focuses the
   // bar's field (`data-search-open`, `islands.client.ts`).
   // The floating glass is the same press with no sheet between.
-  root.addEventListener('click', (event) => {
+  root.addEventListener('click', event => {
     if (!(event.target instanceof Element) || !event.target.closest('[data-search-open]')) return
     close()
     const trigger = doc.querySelector<HTMLElement>(SEARCH_SHEET_TRIGGER)

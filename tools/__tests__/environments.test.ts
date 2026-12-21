@@ -5,7 +5,7 @@ import type {
   GhResult,
   LiveEnvironment,
   LiveRuleset,
-  LiveState,
+  LiveState
 } from '../environments'
 import {
   apply,
@@ -17,7 +17,7 @@ import {
   REPOSITORY_SECRETS,
   RETIRED_SECRETS,
   readLive,
-  readRuleset,
+  readRuleset
 } from '../environments'
 import { ACTIONS_APP_ID, MAIN_RULESET } from '../mainRuleset'
 
@@ -28,7 +28,7 @@ import { ACTIONS_APP_ID, MAIN_RULESET } from '../mainRuleset'
  */
 
 const SPEC: EnvironmentSpec[] = [
-  { name: 'production', branches: ['main'], secrets: ['A_TOKEN', 'B_KEY'] },
+  { name: 'production', branches: ['main'], secrets: ['A_TOKEN', 'B_KEY'] }
 ]
 
 const env = (over: Partial<LiveEnvironment> = {}): LiveEnvironment => ({
@@ -37,14 +37,14 @@ const env = (over: Partial<LiveEnvironment> = {}): LiveEnvironment => ({
   branches: ['main'],
   secrets: ['A_TOKEN', 'B_KEY'],
   reviewers: [],
-  ...over,
+  ...over
 })
 
 const live = (over: Partial<LiveState> = {}): LiveState => ({
   environments: [env()],
   repositorySecrets: [],
   readableOutside: null,
-  ...over,
+  ...over
 })
 
 const failures = (state: LiveState, allowed: string[] = []) =>
@@ -61,13 +61,13 @@ describe('compare', () => {
 
   test('a missing Environment fails and points at --apply', () => {
     expect(failures(live({ environments: [] }))).toEqual([
-      expect.stringContaining('`production` does not exist'),
+      expect.stringContaining('`production` does not exist')
     ])
   })
 
   test('no branch policy (every branch) fails — the 2026-10-07 state', () => {
     expect(failures(live({ environments: [env({ policy: 'none', branches: null })] }))).toEqual([
-      expect.stringContaining('admits every branch, not only main'),
+      expect.stringContaining('admits every branch, not only main')
     ])
   })
 
@@ -85,13 +85,13 @@ describe('compare', () => {
 
   test('a required reviewer the declaration does not name fails, and a missing one too', () => {
     expect(failures(live({ environments: [env({ reviewers: ['someone'] })] }))).toEqual([
-      expect.stringContaining('requires reviewers [someone], declared []'),
+      expect.stringContaining('requires reviewers [someone], declared []')
     ])
     const gated: EnvironmentSpec[] = [
-      { ...SPEC[0], name: 'production', reviewers: ['owner'] },
+      { ...SPEC[0], name: 'production', reviewers: ['owner'] }
     ] as EnvironmentSpec[]
     expect(compare(gated, [], live()).failures).toEqual([
-      expect.stringContaining('requires reviewers [], declared [owner]'),
+      expect.stringContaining('requires reviewers [], declared [owner]')
     ])
     expect(
       compare(gated, [], live({ environments: [env({ reviewers: ['owner'] })] })).failures
@@ -100,7 +100,7 @@ describe('compare', () => {
 
   test('a missing Environment secret fails with the command that prompts for it', () => {
     expect(failures(live({ environments: [env({ secrets: ['A_TOKEN'] })] }))).toEqual([
-      expect.stringContaining('has no secret B_KEY — `gh secret set B_KEY --env production'),
+      expect.stringContaining('has no secret B_KEY — `gh secret set B_KEY --env production')
     ])
   })
 
@@ -116,10 +116,10 @@ describe('compare', () => {
       policy: 'none',
       branches: null,
       secrets: null,
-      reviewers: null,
+      reviewers: null
     })
     expect(failures(live({ environments: [env(), extra] }))).toEqual([
-      expect.stringContaining('environments/main%20-%20old-host'),
+      expect.stringContaining('environments/main%20-%20old-host')
     ])
   })
 
@@ -127,7 +127,7 @@ describe('compare', () => {
     const f = failures(live({ repositorySecrets: ['A_TOKEN', 'OLD_HOST_SITE_ID'] }))
     expect(f).toEqual([
       expect.stringContaining('A_TOKEN is still a repository secret, readable from any branch'),
-      expect.stringContaining('OLD_HOST_SITE_ID is an undeclared repository secret'),
+      expect.stringContaining('OLD_HOST_SITE_ID is an undeclared repository secret')
     ])
   })
 
@@ -144,7 +144,7 @@ describe('compare', () => {
     expect(v.failures).toEqual([])
     expect(v.notRun).toEqual([
       'production: secret names (this token cannot list secrets)',
-      'repository secrets (this token cannot list secrets)',
+      'repository secrets (this token cannot list secrets)'
     ])
     expect(v.ran).not.toContain('repository secrets')
   })
@@ -152,7 +152,7 @@ describe('compare', () => {
   test('the sentinel: an Environment secret readable outside its Environment fails', () => {
     const v = compare(SPEC, [], live({ readableOutside: ['B_KEY', 'UNRELATED'] }))
     expect(v.failures).toEqual([
-      expect.stringContaining('B_KEY is readable by a job with no Environment'),
+      expect.stringContaining('B_KEY is readable by a job with no Environment')
     ])
     expect(v.ran).toContain(
       '2 Environment secret(s) unreadable outside their Environment, 0 deploy credential(s) unreadable in GitHub'
@@ -170,7 +170,7 @@ describe('compare', () => {
       expect.stringContaining(
         'CLOUDFLARE_API_TOKEN is a deploy credential that lives in 1Password'
       ),
-      expect.stringContaining('DISCORD_TOKEN is readable in GitHub Actions'),
+      expect.stringContaining('DISCORD_TOKEN is readable in GitHub Actions')
     ])
   })
 
@@ -193,7 +193,7 @@ describe('the declaration', () => {
       { name: 'github-pages', branches: ['main'], secrets: [] },
       { name: 'production', branches: ['main'], secrets: [] },
       { name: 'su-discord-bot', branches: ['main'], secrets: [] },
-      { name: 'preview', branches: ['**'], secrets: [] },
+      { name: 'preview', branches: ['**'], secrets: [] }
     ])
   })
 
@@ -209,7 +209,7 @@ function fakeGh(routes: Record<string, GhResult>) {
   const calls: { args: string[]; input?: unknown }[] = []
   const api: GhApi = (args, input) => {
     calls.push({ args, input })
-    const path = args.find((a) => a.startsWith('repos/') || a.startsWith('users/')) ?? ''
+    const path = args.find(a => a.startsWith('repos/') || a.startsWith('users/')) ?? ''
     const method = args[0] === '-X' ? args[1] : 'GET'
     if (method !== 'GET') return { ok: true, json: null }
     const hit = Object.entries(routes).find(([prefix]) => path.startsWith(prefix))
@@ -222,7 +222,7 @@ const ok = (json: unknown): GhResult => ({ ok: true, json })
 const forbidden: GhResult = {
   ok: false,
   status: 403,
-  message: 'gh: Resource not accessible by integration (HTTP 403)',
+  message: 'gh: Resource not accessible by integration (HTTP 403)'
 }
 const E = `repos/${REPO}/environments`
 
@@ -232,8 +232,8 @@ describe('readLive', () => {
       [`${E}/github-pages/deployment-branch-policies`]: ok({
         branch_policies: [
           { id: 1, name: 'main', type: 'branch' },
-          { id: 2, name: 'v*', type: 'tag' },
-        ],
+          { id: 2, name: 'v*', type: 'tag' }
+        ]
       }),
       [`${E}/github-pages/secrets`]: ok({ secrets: [{ name: 'DISCORD_TOKEN' }] }),
       [`${E}?`]: ok({
@@ -247,19 +247,19 @@ describe('readLive', () => {
                 type: 'required_reviewers',
                 reviewers: [
                   { type: 'User', reviewer: { login: 'owner' } },
-                  { type: 'Team', reviewer: { slug: 'ops' } },
-                ],
-              },
-            ],
+                  { type: 'Team', reviewer: { slug: 'ops' } }
+                ]
+              }
+            ]
           },
           {
             name: 'staging',
-            deployment_branch_policy: { protected_branches: true, custom_branch_policies: false },
+            deployment_branch_policy: { protected_branches: true, custom_branch_policies: false }
           },
-          { name: 'old', deployment_branch_policy: null },
-        ],
+          { name: 'old', deployment_branch_policy: null }
+        ]
       }),
-      [`repos/${REPO}/actions/secrets`]: ok({ secrets: [{ name: 'OLD_HOST_SITE_ID' }] }),
+      [`repos/${REPO}/actions/secrets`]: ok({ secrets: [{ name: 'OLD_HOST_SITE_ID' }] })
     })
     expect(readLive(false, api, {})).toEqual({
       environments: [
@@ -268,19 +268,19 @@ describe('readLive', () => {
           policy: 'custom',
           branches: ['main'],
           secrets: ['DISCORD_TOKEN'],
-          reviewers: ['owner', 'team:ops'],
+          reviewers: ['owner', 'team:ops']
         },
         {
           name: 'staging',
           policy: 'protected',
           branches: null,
           secrets: null,
-          reviewers: null,
+          reviewers: null
         },
-        { name: 'old', policy: 'none', branches: null, secrets: null, reviewers: null },
+        { name: 'old', policy: 'none', branches: null, secrets: null, reviewers: null }
       ],
       repositorySecrets: ['OLD_HOST_SITE_ID'],
-      readableOutside: null,
+      readableOutside: null
     })
   })
 
@@ -288,7 +288,7 @@ describe('readLive', () => {
     const { api } = fakeGh({
       [`${E}/github-pages/secrets`]: forbidden,
       [`${E}?`]: ok({ environments: [{ name: 'github-pages', deployment_branch_policy: null }] }),
-      [`repos/${REPO}/actions/secrets`]: forbidden,
+      [`repos/${REPO}/actions/secrets`]: forbidden
     })
     const state = readLive(true, api, { DISCORD_TOKEN: 'x', CLOUDFLARE_API_TOKEN: '' })
     expect(state.environments[0]?.secrets).toBeNull()
@@ -298,43 +298,41 @@ describe('readLive', () => {
 
   test('any other API failure throws rather than reading as empty', () => {
     const { api } = fakeGh({
-      [`${E}?`]: { ok: false, status: 500, message: 'gh: boom (HTTP 500)' },
+      [`${E}?`]: { ok: false, status: 500, message: 'gh: boom (HTTP 500)' }
     })
     expect(() => readLive(false, api, {})).toThrow('GET environments: gh: boom (HTTP 500)')
   })
 })
 
 describe('apply', () => {
-  const PAGES_ONLY = ENVIRONMENTS.filter((e) => e.name === 'github-pages')
+  const PAGES_ONLY = ENVIRONMENTS.filter(e => e.name === 'github-pages')
   const policy = { protected_branches: false, custom_branch_policies: true }
 
   test('sets the policy and reviewers, adds the missing branch, removes a stale one, never touches secrets', () => {
     const { api, calls } = fakeGh({
       [`${E}/github-pages/deployment-branch-policies`]: ok({
-        branch_policies: [{ id: 7, name: 'release', type: 'branch' }],
-      }),
+        branch_policies: [{ id: 7, name: 'release', type: 'branch' }]
+      })
     })
     expect(apply(api, PAGES_ONLY)).toEqual([
       'github-pages: custom deployment branch policy',
       'github-pages: admits main',
-      'github-pages: no longer admits release',
+      'github-pages: no longer admits release'
     ])
-    const writes = calls
-      .filter((c) => c.args[0] === '-X')
-      .map((c) => [c.args[1], c.args[2], c.input])
+    const writes = calls.filter(c => c.args[0] === '-X').map(c => [c.args[1], c.args[2], c.input])
     expect(writes).toEqual([
       ['PUT', `${E}/github-pages`, { deployment_branch_policy: policy, reviewers: [] }],
       ['POST', `${E}/github-pages/deployment-branch-policies`, { name: 'main', type: 'branch' }],
-      ['DELETE', `${E}/github-pages/deployment-branch-policies/7`, undefined],
+      ['DELETE', `${E}/github-pages/deployment-branch-policies/7`, undefined]
     ])
-    expect(calls.some((c) => c.args.some((a) => a.includes('secrets')))).toBe(false)
+    expect(calls.some(c => c.args.some(a => a.includes('secrets')))).toBe(false)
   })
 
   test('is idempotent: matching Environments only re-assert the policy and reviewers', () => {
     const { api } = fakeGh({
       [`${E}/github-pages/deployment-branch-policies`]: ok({
-        branch_policies: [{ id: 3, name: 'main', type: 'branch' }],
-      }),
+        branch_policies: [{ id: 3, name: 'main', type: 'branch' }]
+      })
     })
     expect(apply(api, PAGES_ONLY)).toEqual(['github-pages: custom deployment branch policy'])
   })
@@ -348,13 +346,13 @@ describe('the main ruleset', () => {
     exclude: [],
     bypassActors: [...MAIN_RULESET.bypassActors],
     rules: [...MAIN_RULESET.rules],
-    requiredChecks: MAIN_RULESET.requiredChecks.map((context) => ({
+    requiredChecks: MAIN_RULESET.requiredChecks.map(context => ({
       context,
-      integration_id: ACTIONS_APP_ID,
+      integration_id: ACTIONS_APP_ID
     })),
     strict: true,
     codeScanning: [...MAIN_RULESET.codeScanning],
-    ...over,
+    ...over
   })
   const drift = (over: Partial<LiveRuleset>) =>
     compareRuleset(MAIN_RULESET, liveRuleset(over)).failures
@@ -367,13 +365,13 @@ describe('the main ruleset', () => {
 
   test('CodeQL gates through code_scanning; its job status is not also required', () => {
     expect(MAIN_RULESET.requiredChecks).not.toContain('Analyze (javascript-typescript)')
-    expect(MAIN_RULESET.codeScanning.map((t) => t.tool)).toEqual(['CodeQL'])
+    expect(MAIN_RULESET.codeScanning.map(t => t.tool)).toEqual(['CodeQL'])
     const extra = [
       ...liveRuleset().requiredChecks,
-      { context: 'Analyze (javascript-typescript)', integration_id: ACTIONS_APP_ID },
+      { context: 'Analyze (javascript-typescript)', integration_id: ACTIONS_APP_ID }
     ]
     expect(drift({ requiredChecks: extra })).toEqual([
-      expect.stringContaining('requires [Analyze (javascript-typescript), CI Success'),
+      expect.stringContaining('requires [Analyze (javascript-typescript), CI Success')
     ])
   })
 
@@ -387,7 +385,7 @@ describe('the main ruleset', () => {
       'Team:9:pull_request'
     )
     expect(drift({ rules: ['deletion'] })[0]).toContain('carries rules [deletion]')
-    const anySource = MAIN_RULESET.requiredChecks.map((context) => ({ context }))
+    const anySource = MAIN_RULESET.requiredChecks.map(context => ({ context }))
     expect(drift({ requiredChecks: anySource })[0]).toContain('not GitHub Actions')
     expect(drift({ strict: false })[0]).toContain('up to date')
     expect(drift({ codeScanning: [] })[0]).toContain('code scanning is []')
@@ -415,16 +413,16 @@ describe('the main ruleset', () => {
             type: 'required_status_checks',
             parameters: {
               strict_required_status_checks_policy: true,
-              required_status_checks: [{ context: 'CI Success', integration_id: ACTIONS_APP_ID }],
-            },
+              required_status_checks: [{ context: 'CI Success', integration_id: ACTIONS_APP_ID }]
+            }
           },
           {
             type: 'code_scanning',
-            parameters: { code_scanning_tools: [...MAIN_RULESET.codeScanning] },
-          },
-        ],
+            parameters: { code_scanning_tools: [...MAIN_RULESET.codeScanning] }
+          }
+        ]
       }),
-      [`repos/${REPO}/rulesets?`]: ok([{ id: 7, name: 'main' }]),
+      [`repos/${REPO}/rulesets?`]: ok([{ id: 7, name: 'main' }])
     })
     expect(readRuleset('main', api)).toEqual({
       name: 'main',
@@ -435,7 +433,7 @@ describe('the main ruleset', () => {
       rules: ['deletion', 'required_status_checks', 'code_scanning'],
       requiredChecks: [{ context: 'CI Success', integration_id: ACTIONS_APP_ID }],
       strict: true,
-      codeScanning: [...MAIN_RULESET.codeScanning],
+      codeScanning: [...MAIN_RULESET.codeScanning]
     })
     expect(readRuleset('other', api)).toBeUndefined()
     expect(readRuleset('main', fakeGh({ [`repos/${REPO}/rulesets?`]: forbidden }).api)).toBeNull()
@@ -456,7 +454,7 @@ describe('the default gh api runner', () => {
       return {
         exitCode: r.exitCode,
         stdout: Buffer.from(r.stdout),
-        stderr: Buffer.from(r.stderr ?? ''),
+        stderr: Buffer.from(r.stderr ?? '')
       }
     }) as unknown as typeof Bun.spawnSync)
     return calls
@@ -466,14 +464,14 @@ describe('the default gh api runner', () => {
   })
 
   test('runs `gh api <path>` with no stdin and parses its JSON', () => {
-    const calls = stubGh((cmd) =>
+    const calls = stubGh(cmd =>
       cmd.at(-1)?.endsWith('rulesets?per_page=100')
         ? { exitCode: 0, stdout: '[{"id":7,"name":"other"}]\n' }
         : { exitCode: 0, stdout: '' }
     )
     expect(readRuleset('main')).toBeUndefined()
     expect(calls).toEqual([
-      { cmd: ['gh', 'api', `repos/${REPO}/rulesets?per_page=100`], stdin: 'ignore' },
+      { cmd: ['gh', 'api', `repos/${REPO}/rulesets?per_page=100`], stdin: 'ignore' }
     ])
   })
 
@@ -488,13 +486,13 @@ describe('the default gh api runner', () => {
   })
 
   test('a write sends its JSON body on stdin through `--input -`; an empty answer reads as null', () => {
-    const calls = stubGh((cmd) =>
+    const calls = stubGh(cmd =>
       cmd.at(-1)?.includes('deployment-branch-policies?')
         ? { exitCode: 0, stdout: '{"branch_policies":[{"id":1,"name":"main"}]}' }
         : { exitCode: 0, stdout: '   ' }
     )
     apply()
-    const put = calls.find((c) => c.cmd.includes('PUT'))
+    const put = calls.find(c => c.cmd.includes('PUT'))
     expect(put?.cmd).toEqual([
       'gh',
       'api',
@@ -502,11 +500,11 @@ describe('the default gh api runner', () => {
       'PUT',
       `repos/${REPO}/environments/github-pages`,
       '--input',
-      '-',
+      '-'
     ])
     expect(JSON.parse(new TextDecoder().decode(put?.stdin as Uint8Array))).toEqual({
       deployment_branch_policy: { protected_branches: false, custom_branch_policies: true },
-      reviewers: [],
+      reviewers: []
     })
   })
 })
@@ -516,10 +514,10 @@ describe('main', () => {
   const declared = (): Record<string, GhResult> => {
     const routes: Record<string, GhResult> = {
       [`${E}?`]: ok({
-        environments: ENVIRONMENTS.map((e) => ({
+        environments: ENVIRONMENTS.map(e => ({
           name: e.name,
-          deployment_branch_policy: { protected_branches: false, custom_branch_policies: true },
-        })),
+          deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }
+        }))
       }),
       [`repos/${REPO}/actions/secrets`]: ok({ secrets: [] }),
       [`repos/${REPO}/rulesets?`]: ok([{ id: 9, name: 'main' }]),
@@ -529,30 +527,30 @@ describe('main', () => {
         enforcement: 'active',
         conditions: { ref_name: { include: [...MAIN_RULESET.include], exclude: [] } },
         bypass_actors: [...MAIN_RULESET.bypassActors],
-        rules: MAIN_RULESET.rules.map((type) =>
+        rules: MAIN_RULESET.rules.map(type =>
           type === 'required_status_checks'
             ? {
                 type,
                 parameters: {
                   strict_required_status_checks_policy: true,
-                  required_status_checks: MAIN_RULESET.requiredChecks.map((context) => ({
+                  required_status_checks: MAIN_RULESET.requiredChecks.map(context => ({
                     context,
-                    integration_id: ACTIONS_APP_ID,
-                  })),
-                },
+                    integration_id: ACTIONS_APP_ID
+                  }))
+                }
               }
             : type === 'code_scanning'
               ? { type, parameters: { code_scanning_tools: [...MAIN_RULESET.codeScanning] } }
               : { type }
-        ),
-      }),
+        )
+      })
     }
     for (const e of ENVIRONMENTS) {
       routes[`${E}/${encodeURIComponent(e.name)}/deployment-branch-policies`] = ok({
-        branch_policies: e.branches.map((name, id) => ({ id, name, type: 'branch' })),
+        branch_policies: e.branches.map((name, id) => ({ id, name, type: 'branch' }))
       })
       routes[`${E}/${encodeURIComponent(e.name)}/secrets`] = ok({
-        secrets: e.secrets.map((name) => ({ name })),
+        secrets: e.secrets.map(name => ({ name }))
       })
     }
     return routes
@@ -561,7 +559,7 @@ describe('main', () => {
     const out: string[] = []
     const err: string[] = []
     const { api, calls } = fakeGh(routes)
-    const code = main(argv, { api, env, log: (l) => out.push(l), error: (l) => err.push(l) })
+    const code = main(argv, { api, env, log: l => out.push(l), error: l => err.push(l) })
     return { code, out, err, calls }
   }
 
@@ -578,13 +576,13 @@ describe('main', () => {
       `\n${REPO}: Environments and the \`main\` ruleset match tools/environments.ts`
     )
     expect(r.out).toContain('checked  ruleset `main`: rules, required checks, code scanning')
-    expect(r.out.every((l) => !l.startsWith('not run'))).toBe(true)
+    expect(r.out.every(l => !l.startsWith('not run'))).toBe(true)
   })
 
   test('--apply writes first and reports each change; --secrets-from-env runs the sentinel', () => {
     const r = run(['--apply', '--secrets-from-env'], declared(), { DISCORD_TOKEN: 'leak' })
     expect(r.out[0]).toBe('applied  github-pages: custom deployment branch policy')
-    expect(r.calls.some((c) => c.args[1] === 'PUT')).toBe(true)
+    expect(r.calls.some(c => c.args[1] === 'PUT')).toBe(true)
     expect(r.code).toBe(1)
     expect(r.err[0]).toBe('\n1 drift(s) from tools/environments.ts:')
     expect(r.err[1]).toContain('DISCORD_TOKEN')

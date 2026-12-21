@@ -11,7 +11,7 @@ const fields = (body: string) =>
     body
       .trimEnd()
       .split('\n')
-      .map((line) => {
+      .map(line => {
         const at = line.indexOf(': ')
         return [line.slice(0, at), line.slice(at + 2)] as const
       })

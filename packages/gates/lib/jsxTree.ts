@@ -63,7 +63,7 @@ export function walk(
 function lineIndex(source: string): (offset: number) => number {
   const starts = [0]
   for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1)
-  return (offset) => {
+  return offset => {
     let lo = 0
     let hi = starts.length - 1
     while (lo < hi) {
@@ -83,7 +83,7 @@ export function parseTsx(rel: string, source: string): TsxFile {
     if (typeof name !== 'string' || !isNode(value)) return
     bindings.set(name, [...(bindings.get(name) ?? []), value])
   }
-  walk(program, (node) => {
+  walk(program, node => {
     if (node.type === 'VariableDeclarator' && isNode(node.id) && node.id.type === 'Identifier') {
       bind(node.id.name, node.init)
     } else if (node.type === 'FunctionDeclaration' && isNode(node.id)) {

@@ -26,7 +26,7 @@ import {
   nextSort,
   rememberSort,
   sortShelfRows,
-  storedSort,
+  storedSort
 } from './mechShelf.model'
 import { findMatches, useShelfFind } from './ShelfFind'
 import { ShelfLedger } from './ShelfLedger'
@@ -53,13 +53,13 @@ type MechLine = {
  * (only lacks what it gained), as its sheet's band offers its changes (r8 E2).
  */
 function patternCell(mech: Mech, patterns: readonly MechPattern[]): string {
-  const stamp = mechPatternStamp(mech, (id) => patterns.find((p) => p.id === id))
+  const stamp = mechPatternStamp(mech, id => patterns.find(p => p.id === id))
   if (stamp === undefined) return ''
   return stamp.lacksOnly ? buildShelvesCopy('patternBehind', { name: stamp.name }) : stamp.name
 }
 
 function ElsewherePattern({ mech, fallback }: { mech: Mech; fallback: string }) {
-  const hydrated = usePatterns((s) => s.hydrated)
+  const hydrated = usePatterns(s => s.hydrated)
   const { status } = useSync()
   const ask = hydrated && status === 'live'
   const gone = usePatternGone(mech.sourcePattern, ask)
@@ -73,7 +73,7 @@ export function MechShelf({
   line,
   action,
   empty,
-  remove,
+  remove
 }: {
   mechs: readonly Mech[]
   readings: ReadonlyMap<string, readonly UnitReading[]>
@@ -86,11 +86,11 @@ export function MechShelf({
 }) {
   // The sort is kept for the next visit (this browser's storage, a convenience).
   const [sort, setSort] = useState<LedgerSort | undefined>(storedSort)
-  const patterns = usePatterns((s) => s.mechPatterns)
+  const patterns = usePatterns(s => s.mechPatterns)
   const find = useShelfFind(buildShelvesCopy('findAMech'), mechs.length)
   // Unsorted, the Mech changed last comes first (r8 E9).
   const newestFirst = [...mechs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-  const rows = newestFirst.map((mech) => {
+  const rows = newestFirst.map(mech => {
     const r = readings.get(mech.id)
     const figures = mechBuildFigures(mech)
     const own = line(mech)
@@ -105,7 +105,7 @@ export function MechShelf({
       [buildShelvesCopy('cost')]: figures.scrap,
       [VITAL.sp]: read(r, VITAL.sp),
       [VITAL.ep]: read(r, VITAL.ep),
-      [VITAL.heat]: read(r, VITAL.heat),
+      [VITAL.heat]: read(r, VITAL.heat)
     }
     return {
       mech,
@@ -114,10 +114,10 @@ export function MechShelf({
       values,
       scrapSort: figures.scrapSort,
       over: figures.over,
-      what: figures.overWhat,
+      what: figures.overWhat
     }
   })
-  const found = rows.filter((row) =>
+  const found = rows.filter(row =>
     findMatches(find.query, [row.name, row.values.chassis, row.values.pattern])
   )
   const sorted = sortShelfRows(found, sort, (row, key) =>
@@ -126,10 +126,10 @@ export function MechShelf({
   )
   // A Mech in a Game is not Select's: its delete asks first.
   const select = useShelfSelect(
-    sorted.map((row) => row.mech.id),
-    mechs.map((m) => m.id),
-    (id) => typeof mechs.find((m) => m.id === id)?.gameId !== 'string',
-    remove && ((ids) => remove(mechs.filter((m) => ids.includes(m.id))))
+    sorted.map(row => row.mech.id),
+    mechs.map(m => m.id),
+    id => typeof mechs.find(m => m.id === id)?.gameId !== 'string',
+    remove && (ids => remove(mechs.filter(m => ids.includes(m.id))))
   )
   const shelfRow = ({ mech, own, values, over, what }: (typeof rows)[number]) => ({
     id: mech.id,
@@ -148,21 +148,21 @@ export function MechShelf({
       ) : (
         own.under
       ),
-    cells: MECH_COLUMNS.map((column) =>
+    cells: MECH_COLUMNS.map(column =>
       column.key === 'game' ? (
         inGame(own.game)
       ) : column.key === buildShelvesCopy('cost') ? (
         scrapCell(values[column.key])
       ) : column.key === 'pattern' &&
         mech.sourcePattern !== undefined &&
-        !patterns.some((p) => p.id === mech.sourcePattern) ? (
+        !patterns.some(p => p.id === mech.sourcePattern) ? (
         <ElsewherePattern key="pattern" mech={mech} fallback={String(values.pattern)} />
       ) : (
         (values[column.key] ?? '')
       )
     ),
     menu: own.menu,
-    copy: own.copy,
+    copy: own.copy
   })
   return (
     <ShelfLedger
@@ -176,14 +176,14 @@ export function MechShelf({
       }
       find={find.field}
       sort={sort}
-      onSort={(key) => {
+      onSort={key => {
         const next = nextSort(sort, key)
         rememberSort(next)
         setSort(next)
       }}
       select={select}
       rows={sorted.map(shelfRow)}
-      sizer={rows.filter((row) => !found.includes(row)).map(shelfRow)}
+      sizer={rows.filter(row => !found.includes(row)).map(shelfRow)}
     />
   )
 }

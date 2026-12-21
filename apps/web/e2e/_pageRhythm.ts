@@ -78,7 +78,7 @@ const RHYTHM_SELECTORS: RhythmSelectors = {
     ':is(.su-entity-page__stats, .su-manual__stats) .su-stat-column__stat > .su-stat-plate--label',
   start: 24,
   gap: 12,
-  tolerance: 1,
+  tolerance: 1
 }
 
 /**
@@ -115,7 +115,7 @@ function scanRhythm(a: RhythmSelectors): RhythmFinding[] {
       const frame = head.closest(a.frame) ?? head
       if (body.contains(frame)) frames.add(frame)
     }
-    const inFrame = (el: Element) => [...frames].some((f) => f !== el && f.contains(el))
+    const inFrame = (el: Element) => [...frames].some(f => f !== el && f.contains(el))
     const nameOf = (el: Element) => {
       if (el.matches(a.slab)) return `the ${text(el).slice(0, 30)} Slab`
       if (el.matches(a.tokenList))
@@ -125,25 +125,25 @@ function scanRhythm(a: RhythmSelectors): RhythmFinding[] {
         const head = el.querySelector(a.head)
         return `the ${text(head?.querySelector(a.title) ?? head).slice(0, 30)} frame`
       }
-      const part = [...el.classList].find((c) => c.startsWith('su-entity-page__'))
+      const part = [...el.classList].find(c => c.startsWith('su-entity-page__'))
       return part ? `the ${part.replace('su-entity-page__', '')}` : el.tagName.toLowerCase()
     }
 
     const candidates: Element[] = [
-      ...[...frames].filter((f) => !inFrame(f)),
-      ...[...body.querySelectorAll(a.tokenList)].filter((l) => !inFrame(l)),
+      ...[...frames].filter(f => !inFrame(f)),
+      ...[...body.querySelectorAll(a.tokenList)].filter(l => !inFrame(l)),
       ...[...body.querySelectorAll(a.token)].filter(
-        (t) => !inFrame(t) && !t.closest(a.tokenList) && !t.parentElement?.closest(a.token)
+        t => !inFrame(t) && !t.closest(a.tokenList) && !t.parentElement?.closest(a.token)
       ),
       // A ledger's tab is its section's head: the section is the whole table.
       ...[...body.querySelectorAll(a.slab)]
-        .map((s) => s.closest('table.su-open') ?? s)
-        .filter((s) => !inFrame(s)),
-      ...body.querySelectorAll(a.parts),
+        .map(s => s.closest('table.su-open') ?? s)
+        .filter(s => !inFrame(s)),
+      ...body.querySelectorAll(a.parts)
     ]
       // The Page's foot (its neighbours) stands at the page's bottom, under the
       // body and the rail both, outside the body's rhythm.
-      .filter((el) => !el.closest('.su-entity__foot'))
+      .filter(el => !el.closest('.su-entity__foot'))
       .filter(visible)
     // The prose's text: each run of children that hold no other block is one block.
     const blocks: Block[] = []
@@ -152,42 +152,42 @@ function scanRhythm(a: RhythmSelectors): RhythmFinding[] {
       let run: Element[] = []
       const flush = () => {
         if (run.length === 0) return
-        const rects = run.map((el) => el.getBoundingClientRect())
+        const rects = run.map(el => el.getBoundingClientRect())
         blocks.push({
           el: null,
           rect: {
-            top: Math.min(...rects.map((r) => r.top)),
-            bottom: Math.max(...rects.map((r) => r.bottom)),
-            left: Math.min(...rects.map((r) => r.left)),
-            right: Math.max(...rects.map((r) => r.right)),
+            top: Math.min(...rects.map(r => r.top)),
+            bottom: Math.max(...rects.map(r => r.bottom)),
+            left: Math.min(...rects.map(r => r.left)),
+            right: Math.max(...rects.map(r => r.right))
           },
-          name: 'the prose',
+          name: 'the prose'
         })
         run = []
       }
       for (const child of prose.children) {
         if (!visible(child)) continue
-        const block = candidates.some((c) => c === child || child.contains(c) || c.contains(child))
+        const block = candidates.some(c => c === child || child.contains(c) || c.contains(child))
         if (block) flush()
         else run.push(child)
       }
       flush()
     }
     // A block inside another is the outer one's.
-    const outer = candidates.filter((c) => !candidates.some((o) => o !== c && o.contains(c)))
+    const outer = candidates.filter(c => !candidates.some(o => o !== c && o.contains(c)))
     for (const el of new Set(outer)) {
       const r = el.getBoundingClientRect()
       blocks.push({
         el,
         rect: { top: r.top, bottom: r.bottom, left: r.left, right: r.right },
-        name: nameOf(el),
+        name: nameOf(el)
       })
     }
     // A prose run inside a block (a pattern row's prose) is that block's.
     const kept = blocks.filter(
-      (b) =>
+      b =>
         b.el ||
-        !outer.some((o) => {
+        !outer.some(o => {
           const r = o.getBoundingClientRect()
           return (
             r.top <= b.rect.top &&
@@ -204,11 +204,11 @@ function scanRhythm(a: RhythmSelectors): RhythmFinding[] {
     if (first && first.rect.top - bandFoot > a.start + a.tolerance)
       found.push({
         rule: 'start',
-        detail: `${first.name} starts ${round(first.rect.top - bandFoot)}px under the band`,
+        detail: `${first.name} starts ${round(first.rect.top - bandFoot)}px under the band`
       })
     for (const b of kept) {
       const above = kept.filter(
-        (o) =>
+        o =>
           o !== b &&
           o.rect.bottom <= b.rect.top + a.tolerance &&
           Math.min(o.rect.right, b.rect.right) - Math.max(o.rect.left, b.rect.left) > 1
@@ -240,5 +240,5 @@ function scanRhythm(a: RhythmSelectors): RhythmFinding[] {
 /** Every place the Page breaks its rhythm, under its rule. */
 export async function findRhythm(page: Page): Promise<Finding[]> {
   const found = await page.evaluate(scanRhythm, RHYTHM_SELECTORS)
-  return found.map((f) => ({ rule: f.rule, detail: `${f.rule} ${f.detail}` }))
+  return found.map(f => ({ rule: f.rule, detail: `${f.rule} ${f.detail}` }))
 }

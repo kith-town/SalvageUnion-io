@@ -22,7 +22,7 @@ import {
   getTechLevel,
   isBioTitanPattern,
   SalvageUnionReference,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { findNameRefs } from '../components/index'
 import type { SideLinkList } from '../components/SideLinks'
@@ -59,24 +59,24 @@ const TABLE_TARGETS: ReadonlySet<string> = new Set([
   'bio-titans',
   'meld',
   'factions',
-  'crawler-bays',
+  'crawler-bays'
 ])
 
 const all = (schema: string): RefEntity[] =>
   SalvageUnionReference.findAllIn(schema as RefEnumSchemaName, () => true) as RefEntity[]
 
 const kindNames = (): Map<string, string> =>
-  new Map(getSchemaCatalog().schemas.map((meta) => [meta.id, meta.displayName]))
+  new Map(getSchemaCatalog().schemas.map(meta => [meta.id, meta.displayName]))
 
 /** Every Page-bearing kind, in the chapters' order. */
 function pageSchemas(): string[] {
-  return buildChapters().flatMap((chapter) => chapter.rows.map((row) => row.schemaId))
+  return buildChapters().flatMap(chapter => chapter.rows.map(row => row.schemaId))
 }
 
 const rowOf = (entity: RefEntity, cells: (string | number)[] = []): RelationRow => ({
   ref: entityRef(entity as RefMetaEntity),
   name: entity.name,
-  cells,
+  cells
 })
 
 const byName = (a: RelationRow, b: RelationRow) => a.name.localeCompare(b.name)
@@ -85,20 +85,20 @@ const byName = (a: RelationRow, b: RelationRow) => a.name.localeCompare(b.name)
 function fittedIn(schema: string, item: RefEntity): RelationRow[] {
   const field = schema === 'systems' ? 'systems' : 'modules'
   const name = item.name.toLowerCase()
-  return all('chassis').flatMap((chassis) => {
+  return all('chassis').flatMap(chassis => {
     const patterns =
       'patterns' in chassis && Array.isArray(chassis.patterns) ? chassis.patterns : []
-    return patterns.flatMap((pattern) => {
+    return patterns.flatMap(pattern => {
       if (isBioTitanPattern(pattern)) return []
       const parts = (pattern[field] ?? []) as { name: string }[]
-      if (!parts.some((part) => part.name.toLowerCase() === name)) return []
+      if (!parts.some(part => part.name.toLowerCase() === name)) return []
       return [
         {
           ref: { ...entityRef(chassis as RefMetaEntity), pattern: pattern.name },
           // As the book names one: "Hauler Pattern Mule".
           name: referenceCopy('patternOf', { pattern: pattern.name, chassis: chassis.name }),
-          cells: [],
-        },
+          cells: []
+        }
       ]
     })
   })
@@ -108,11 +108,11 @@ function fittedIn(schema: string, item: RefEntity): RelationRow[] {
 function atTechLevel(level: number): RelationRow[] {
   const kinds = kindNames()
   return pageSchemas()
-    .filter((schema) => schema !== 'tech-levels')
-    .flatMap((schema) =>
+    .filter(schema => schema !== 'tech-levels')
+    .flatMap(schema =>
       all(schema)
-        .filter((entity) => getTechLevel(entity as RefMetaEntity) === level)
-        .map((entity) => rowOf(entity, [kinds.get(schema) ?? schema]))
+        .filter(entity => getTechLevel(entity as RefMetaEntity) === level)
+        .map(entity => rowOf(entity, [kinds.get(schema) ?? schema]))
         .sort(byName)
     )
 }
@@ -124,22 +124,20 @@ function pageIn(entity: RefEntity, book: string): number | undefined {
   }
   const reprints = 'additionalSources' in entity ? entity.additionalSources : undefined
   const reprint = Array.isArray(reprints)
-    ? (reprints as { source?: string; page?: number }[]).find((r) => r.source === book)
+    ? (reprints as { source?: string; page?: number }[]).find(r => r.source === book)
     : undefined
   return reprint?.page
 }
 
 /** A book's entries, one list a kind in the chapters' order, each by page. */
 function inThisBook(book: RefEntity): Relation[] {
-  const plural = new Map(
-    getSchemaCatalog().schemas.map((meta) => [meta.id, meta.displayNamePlural])
-  )
+  const plural = new Map(getSchemaCatalog().schemas.map(meta => [meta.id, meta.displayNamePlural]))
   return pageSchemas()
-    .filter((schema) => schema !== 'sources')
+    .filter(schema => schema !== 'sources')
     .flatMap((schema): Relation[] => {
       const rows = all(schema)
-        .filter((entity) => getSources(entity as RefMetaEntity).includes(book.name))
-        .map((entity) => rowOf(entity, [pageIn(entity, book.name) ?? '']))
+        .filter(entity => getSources(entity as RefMetaEntity).includes(book.name))
+        .map(entity => rowOf(entity, [pageIn(entity, book.name) ?? '']))
         .sort((a, b) => Number(a.cells[0] || 0) - Number(b.cells[0] || 0) || byName(a, b))
       if (rows.length === 0) return []
       return [
@@ -147,8 +145,8 @@ function inThisBook(book: RefEntity): Relation[] {
           key: `book:${schema}`,
           label: plural.get(schema) ?? schema,
           columns: [{ key: 'page', label: referenceCopy('relationPage'), kind: 'figure' }],
-          rows,
-        },
+          rows
+        }
       ]
     })
 }
@@ -156,7 +154,7 @@ function inThisBook(book: RefEntity): Relation[] {
 /** Whether two entries are printed in a book they share. */
 export function sharesABook(a: RefEntity, b: RefEntity): boolean {
   const books = new Set(getSources(a as RefMetaEntity))
-  return getSources(b as RefMetaEntity).some((book) => books.has(book))
+  return getSources(b as RefMetaEntity).some(book => books.has(book))
 }
 
 /** How many times `text` uses `term` as a word, its last word maybe plural. */
@@ -216,8 +214,8 @@ const listOf = (key: string, label: string, rows: RelationRow[], kind?: string):
           key,
           label,
           columns: kind ? [{ key: 'kind', label: kind, kind: 'text' }] : [],
-          rows,
-        },
+          rows
+        }
       ]
 
 /** Every list of `item`'s relations back, for its Page (`schema` its kind). */
@@ -242,37 +240,37 @@ export function relationsFor(schema: string, item: RefEntity): Relation[] {
   if (schema === 'sources') out.push(...inThisBook(item))
   if (schema === 'crawlers' || schema === 'crawler-bays') {
     const crawler = schema === 'crawlers'
-    const others = all(crawler ? 'crawler-bays' : 'crawlers').filter((other) =>
+    const others = all(crawler ? 'crawler-bays' : 'crawlers').filter(other =>
       sharesABook(item, other)
     )
     out.push(
       ...listOf(
         crawler ? 'bays' : 'crawlers',
         crawler ? referenceCopy('crawlerBays') : referenceCopy('crawlerTypes'),
-        others.map((other) => rowOf(other))
+        others.map(other => rowOf(other))
       )
     )
   }
   if (schema === 'keywords') {
-    const guides = all('guides').filter((guide) => guideExplains(guide, item))
+    const guides = all('guides').filter(guide => guideExplains(guide, item))
     out.push(
       ...listOf(
         'guides',
         referenceCopy('relatedRules'),
-        guides.map((g) => rowOf(g))
+        guides.map(g => rowOf(g))
       )
     )
   }
   if (schema === 'guides') {
     const keywords = all('keywords')
-      .filter((keyword) => guideExplains(item, keyword))
-      .map((k) => rowOf(k))
+      .filter(keyword => guideExplains(item, keyword))
+      .map(k => rowOf(k))
       .sort(byName)
     out.push(...listOf('keywords', referenceCopy('keywords'), keywords))
   }
   if (TABLE_TARGETS.has(schema)) {
     const tables = inTables(item.id)
-      .map((t) => rowOf(t))
+      .map(t => rowOf(t))
       .sort(byName)
     out.push(...listOf('tables', referenceCopy('rolledOn'), tables))
   }
@@ -284,7 +282,7 @@ const ROLLED_ON = 'tables'
 
 /** The band a list wears: its rows' kind's, or ink where they mix. */
 export function relationTone(relation: Relation): string {
-  const kinds = new Set(relation.rows.map((row) => row.ref.schemaName))
+  const kinds = new Set(relation.rows.map(row => row.ref.schemaName))
   const [first] = relation.rows
   if (kinds.size !== 1 || !first) return 'ink'
   const entity = SalvageUnionReference.get(first.ref.schemaName as never, first.ref.id)
@@ -299,14 +297,14 @@ export function sideLinksOf(relations: readonly Relation[]): {
   side: SideLinkList | undefined
   rest: readonly Relation[]
 } {
-  const rolled = relations.find((relation) => relation.key === ROLLED_ON)
+  const rolled = relations.find(relation => relation.key === ROLLED_ON)
   if (!rolled) return { side: undefined, rest: relations }
   return {
     side: {
       label: rolled.label,
       tone: relationTone(rolled),
-      rows: rolled.rows.map(({ ref, name }) => ({ ref, name })),
+      rows: rolled.rows.map(({ ref, name }) => ({ ref, name }))
     },
-    rest: relations.filter((relation) => relation !== rolled),
+    rest: relations.filter(relation => relation !== rolled)
   }
 }

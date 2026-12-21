@@ -26,7 +26,7 @@ const BAND_ONLY = new Set([
   'upkeepCost',
   'upgradeCost',
   'populationMin',
-  'populationMax',
+  'populationMax'
 ])
 const hasBody = (entity: object) =>
   Object.entries(entity).some(
@@ -108,7 +108,7 @@ describe('the swap over the server card', () => {
     resetPreloadForTests()
 
     const { container } = render(served())
-    await new Promise((resolve) => setTimeout(resolve, 20))
+    await new Promise(resolve => setTimeout(resolve, 20))
     expect(container.querySelector('[data-served]')).not.toBeNull()
     expect(container.textContent).not.toContain('Try again')
   })

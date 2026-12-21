@@ -36,7 +36,7 @@ const basePilotInput = {
   keepsake: 'Old photo.',
   appearance: 'Short.',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 beforeEach(resetStores)
@@ -61,7 +61,7 @@ describe('usePilots', () => {
       const pilots = usePilots()
       return (
         <ul>
-          {pilots.map((p) => (
+          {pilots.map(p => (
             <li key={p.id}>{p.name}</li>
           ))}
         </ul>
@@ -81,7 +81,7 @@ describe('usePilots', () => {
       ...basePilotInput,
       id: crypto.randomUUID(),
       createdAt: FIXTURE_NOW,
-      updatedAt: FIXTURE_NOW,
+      updatedAt: FIXTURE_NOW
     })
     expect(useUnits.getState().hydrated.pilots).toBe(false)
 

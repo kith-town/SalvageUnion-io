@@ -21,7 +21,7 @@ import { z } from '../zod'
 const schemaIds = Object.keys(dataLoaders)
 
 describe('committed data is parse-stable', () => {
-  test.each(schemaIds)('%s: a Zod parse returns the file unchanged', async (id) => {
+  test.each(schemaIds)('%s: a Zod parse returns the file unchanged', async id => {
     const loader = dataLoaders[id]
     const schema = zodSchemaMap[id]
     if (!loader || !schema) throw new Error(`registry is missing ${id}`)

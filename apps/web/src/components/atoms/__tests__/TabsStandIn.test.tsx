@@ -12,7 +12,7 @@ import { Tab, TabList, Tabs } from '../Tabs'
 mock.module('kithtown/ui/tab', () => ({
   get StTab(): never {
     throw new Error('offline')
-  },
+  }
 }))
 
 /** A press, as the browser sends it (`fireEvent` needs the window this document lacks). */
@@ -41,7 +41,7 @@ async function renderEarly(open: string, seen: Value[], defined: readonly string
   const { container } = render(
     <Tabs value={open as Value} onValueChange={(next: Value) => seen.push(next)}>
       <TabList label="Play">
-        {VALUES.map((v) => (
+        {VALUES.map(v => (
           <Tab key={v} value={v}>
             {v}
           </Tab>
@@ -52,7 +52,7 @@ async function renderEarly(open: string, seen: Value[], defined: readonly string
   )
   // The failed load settles (and is reported) with the row still on its stand-in.
   await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
   })
   return { get, reported, page, view: within(container) }
 }
@@ -71,10 +71,10 @@ describe('Tabs before the kit loads', () => {
     const row = tab('act').closest('st-tab-list')
     expect([row?.getAttribute('role'), row?.getAttribute('aria-label')]).toEqual([
       'tablist',
-      'Play',
+      'Play'
     ])
     expect(tab('act').getAttribute('role')).toBe('tab')
-    expect(VALUES.map((v) => tab(v).tabIndex)).toEqual([-1, 0, -1])
+    expect(VALUES.map(v => tab(v).tabIndex)).toEqual([-1, 0, -1])
     expect(spies.reported).toHaveBeenCalledTimes(1)
   })
 
@@ -82,12 +82,12 @@ describe('Tabs before the kit loads', () => {
     spies = await renderEarly('crew', [], ['st-tab-list'])
     const row = tab('act').closest('st-tab-list')
     expect([row?.getAttribute('role'), row?.getAttribute('aria-label')]).toEqual([null, null])
-    expect(VALUES.map((v) => tab(v).tabIndex)).toEqual([-1, 0, -1])
+    expect(VALUES.map(v => tab(v).tabIndex)).toEqual([-1, 0, -1])
   })
 
   it('puts the first tab in the tab order when no tab is open', async () => {
     spies = await renderEarly('units', [])
-    expect(VALUES.map((v) => tab(v).tabIndex)).toEqual([0, -1, -1])
+    expect(VALUES.map(v => tab(v).tabIndex)).toEqual([0, -1, -1])
   })
 
   it('chooses the tab pressed, or the one Enter, the arrows, Home or End land on', async () => {

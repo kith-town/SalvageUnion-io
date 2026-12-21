@@ -176,8 +176,8 @@ function pilotStatTrainingContributions(
       ref: 'Pilot Bay',
       stat,
       amount: perTier * tiers,
-      copies: 1,
-    },
+      copies: 1
+    }
   ]
 }
 
@@ -192,7 +192,7 @@ export function pilotMaxHPParts(pilot: PilotDerivationInput): StatBreakdown {
   // healing restores max HP with no bookkeeping.
   const hpSources = [
     ...pilotStatTrainingContributions(pilot.crawlerTechLevel, 'maxHp'),
-    ...abilityContributions(pilot.abilities, 'pilot', 'maxHp'),
+    ...abilityContributions(pilot.abilities, 'pilot', 'maxHp')
   ]
   const sourcedHp = sumContributions(hpSources)
   const parts = breakdownOf(
@@ -217,7 +217,7 @@ export function pilotMaxHP(pilot: PilotDerivationInput): number {
 export function pilotMaxAPParts(pilot: PilotDerivationInput): StatBreakdown {
   return breakdownOf(PILOT_BASE_AP, 0, pilot.maxApOverride, [
     ...pilotStatTrainingContributions(pilot.crawlerTechLevel, 'maxAp'),
-    ...abilityContributions(pilot.abilities, 'pilot', 'maxAp'),
+    ...abilityContributions(pilot.abilities, 'pilot', 'maxAp')
   ])
 }
 
@@ -391,7 +391,7 @@ export function breakdownOf(
     derived,
     ...(overridden ? { override } : {}),
     total: overridden ? Math.max(0, override) : derived,
-    overridden,
+    overridden
   }
 }
 
@@ -413,7 +413,7 @@ const MECH_STAT_FIELDS = {
   structurePoints: 'maxSpOverride',
   energyPoints: 'maxEpOverride',
   heatCapacity: 'maxHeatOverride',
-  cargoCapacity: 'maxCargoOverride',
+  cargoCapacity: 'maxCargoOverride'
 } as const
 
 /** One table-driven mech breakdown: chassis stat, pin, ability and installed contributions. */
@@ -432,7 +432,7 @@ function mechStatParts(
   const stats = { systemSlots: c.systemSlots ?? 0, moduleSlots: c.moduleSlots ?? 0 }
   return breakdownOf(c[stat] ?? 0, 0, mech[override], [
     ...abilityContributions(abilities, 'pilotedMech', stat, techLevel, active),
-    ...installedContributions(installed, stat, { techLevel, active, stats }),
+    ...installedContributions(installed, stat, { techLevel, active, stats })
   ])
 }
 
@@ -569,7 +569,7 @@ export function crawlerMaxSPParts(crawler: CrawlerDerivationInput): CrawlerMaxSP
   const base =
     tl === undefined
       ? 0
-      : (SalvageUnionReference.CrawlerTechLevels.find((t) => t.techLevel === tl)?.structurePoints ??
+      : (SalvageUnionReference.CrawlerTechLevels.find(t => t.techLevel === tl)?.structurePoints ??
         0)
   const typeBonus = crawlerTypeMaxSpBonus(crawler.type)
   const parts = breakdownOf(base, typeBonus, crawler.maxSpOverride)

@@ -9,7 +9,7 @@ const crawler = {
   techLevel: 2,
   systems: ['system-drill'],
   createdAt: '2026-05-18T00:00:00.000Z',
-  updatedAt: '2026-05-18T00:00:00.000Z',
+  updatedAt: '2026-05-18T00:00:00.000Z'
 }
 
 function op(patch: Record<string, unknown>, rest: Partial<OpInput> = {}): OpInput {
@@ -21,7 +21,7 @@ function op(patch: Record<string, unknown>, rest: Partial<OpInput> = {}): OpInpu
     kind: 'manual',
     source: 'test',
     patch,
-    ...rest,
+    ...rest
   }
 }
 
@@ -49,7 +49,7 @@ describe('applyOp', () => {
     expect(applyOp(unit, op({ name: 'Mine' }, { baseSeq: 2 }))).toEqual({
       ok: false,
       reason: 'conflict',
-      fields: ['name'],
+      fields: ['name']
     })
   })
 
@@ -94,7 +94,7 @@ describe('applyOp unset', () => {
     expect(applyOp(unitOf('crawler', crawler), op({}, { unset: ['notAField'] }))).toEqual({
       ok: false,
       reason: 'invalid',
-      message: 'cannot unset unknown field "notAField"',
+      message: 'cannot unset unknown field "notAField"'
     })
   })
 

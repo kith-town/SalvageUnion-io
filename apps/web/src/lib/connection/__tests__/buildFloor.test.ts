@@ -12,7 +12,7 @@ import {
   isOutdated,
   MAX_PROBE_MS,
   reloadOnceServed,
-  useBuildFloor,
+  useBuildFloor
 } from '../buildFloor'
 import { BUILD_FLOOR } from '../buildFloorStamp'
 
@@ -63,7 +63,7 @@ function drive(answers: boolean[]) {
     step,
     get reloads() {
       return reloads
-    },
+    }
   }
 }
 

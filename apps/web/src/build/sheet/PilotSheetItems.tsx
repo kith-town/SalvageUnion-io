@@ -45,11 +45,11 @@ type PilotAbilityItemProps = {
  * nested entity (a Mini nests nothing, E6).
  */
 function AbilityRules({ ability }: { ability: RefAbility }) {
-  const actions = (extractVisibleActions(ability) ?? []).filter((action) => action.content?.length)
+  const actions = (extractVisibleActions(ability) ?? []).filter(action => action.content?.length)
   if (actions.length === 0) return null
   return (
     <>
-      {actions.map((action) => (
+      {actions.map(action => (
         <div key={action.id} className="su-pilot-ability__rules">
           {action.name !== ability.name && <strong>{action.name}</strong>}
           <Content body={action.content ?? []} compact />
@@ -74,7 +74,7 @@ export function PilotAbilityItem({
   onSpend,
   onToggleUsed,
   readOnly,
-  full = false,
+  full = false
 }: PilotAbilityItemProps) {
   return (
     <SheetItemLine
@@ -117,7 +117,7 @@ export function AbilityMenu({
   currentAP,
   used,
   onSpend,
-  onToggleUsed,
+  onToggleUsed
 }: Pick<PilotAbilityItemProps, 'ability' | 'currentAP' | 'used' | 'onSpend' | 'onToggleUsed'>) {
   const apCost = resolveAbilityApCost(ability)
   const spend =
@@ -129,8 +129,8 @@ export function AbilityMenu({
             label: buildSheetCopy('spendAp', { apCost }),
             ...(currentAP < apCost
               ? { hint: buildSheetCopy('needsApLeft', { apCost, currentAP }) }
-              : { onSelect: () => onSpend(apCost) }),
-          },
+              : { onSelect: () => onSpend(apCost) })
+          }
         ]
   return (
     <HeaderMenu
@@ -143,9 +143,9 @@ export function AbilityMenu({
           {
             id: 'used',
             label: used ? buildSheetCopy('recharge') : buildSheetCopy('markUsed2'),
-            onSelect: () => onToggleUsed(!used),
-          },
-        ],
+            onSelect: () => onToggleUsed(!used)
+          }
+        ]
       ]}
     />
   )
@@ -178,7 +178,7 @@ export function GenericEntryAdder({ onAdd }: GenericEntryAdderProps) {
       id: crypto.randomUUID(),
       name: trimmed,
       slotCost: Math.max(0, slots),
-      ...(qty > 1 ? { qty } : {}),
+      ...(qty > 1 ? { qty } : {})
     })
     setName('')
     setSlots(1)
@@ -202,7 +202,7 @@ export function GenericEntryAdder({ onAdd }: GenericEntryAdderProps) {
         value={name}
         aria-label={buildSheetCopy('newItemName')}
         placeholder={buildSheetCopy('itemName')}
-        onChange={(e) => setName(e.target.value)}
+        onChange={e => setName(e.target.value)}
         style={NAME_INPUT}
       />
       <AdderField label={buildSheetCopy('slots')} htmlFor={slotsId}>
@@ -214,7 +214,7 @@ export function GenericEntryAdder({ onAdd }: GenericEntryAdderProps) {
           min={0}
           value={slots}
           aria-label={buildSheetCopy('newItemSlotCost')}
-          onChange={(e) => setSlots(Number(e.target.value))}
+          onChange={e => setSlots(Number(e.target.value))}
           style={NUMBER_INPUT}
         />
       </AdderField>
@@ -227,7 +227,7 @@ export function GenericEntryAdder({ onAdd }: GenericEntryAdderProps) {
           min={1}
           value={qty}
           aria-label={buildSheetCopy('newItemQuantity')}
-          onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
+          onChange={e => setQty(Math.max(1, Number(e.target.value)))}
           style={NUMBER_INPUT}
         />
       </AdderField>

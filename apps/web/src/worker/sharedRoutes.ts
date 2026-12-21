@@ -29,7 +29,7 @@ import {
   homebrewStanding,
   REPORT_REFUSALS,
   reportHomebrew,
-  setHomebrewHidden,
+  setHomebrewHidden
 } from './shared/homebrew'
 import { publicPage, publicPreview } from './shared/publicSheets'
 import { crossOrigin, decodeSegment, REFUSALS } from './shared/refusals'
@@ -45,7 +45,7 @@ type Identify = (request: Request, env: SharedRoutesEnv) => Promise<Identity | n
 function answer(status: number, body: unknown, cache = 'no-store'): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json;charset=UTF-8', 'cache-control': cache },
+    headers: { 'content-type': 'application/json;charset=UTF-8', 'cache-control': cache }
   })
 }
 
@@ -98,7 +98,7 @@ export async function serveShared(
         const refusal = await reportHomebrew(db, {
           appId: a,
           reporterId: who.discordId,
-          reason: typeof reason === 'string' ? reason : '',
+          reason: typeof reason === 'string' ? reason : ''
         })
         return refusal === null ? value(null) : refused(400, REPORT_REFUSALS[refusal])
       }
@@ -145,6 +145,6 @@ async function standing(db: SharedDb, appId: string, who: Identity | null) {
     hidden: row.hidden && (admin || mine),
     reported: row.reported,
     mine,
-    admin,
+    admin
   }
 }

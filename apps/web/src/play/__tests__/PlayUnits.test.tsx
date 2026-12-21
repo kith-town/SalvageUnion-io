@@ -28,7 +28,7 @@ function recordingStore() {
     update: async (type, id, patch, meta) => {
       updates.push({ type, id, patch: patch as Record<string, unknown>, meta })
       return null
-    },
+    }
   })
   return { store, updates }
 }
@@ -44,7 +44,7 @@ const mech = mechFixture({
   chassisRef: 'mule',
   currentSP: 5,
   currentEP: 2,
-  currentHeat: 3,
+  currentHeat: 3
 })
 
 describe('a live pilot', () => {
@@ -55,7 +55,7 @@ describe('a live pilot', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Increase AP' }))
     expect(updates).toEqual([
       { type: 'pilot', id: 'w-pilot', patch: { currentHP: 6 }, meta: PLAY_TXN },
-      { type: 'pilot', id: 'w-pilot', patch: { currentAP: 4 }, meta: PLAY_TXN },
+      { type: 'pilot', id: 'w-pilot', patch: { currentAP: 4 }, meta: PLAY_TXN }
     ])
   })
 
@@ -77,10 +77,10 @@ describe('a live pilot', () => {
     expect(line).toContain('HP 6')
     expect(line).toContain('5')
     fireEvent.click(undo)
-    expect(updates.map((u) => u.patch)).toEqual([
+    expect(updates.map(u => u.patch)).toEqual([
       { currentHP: 6 },
       { currentHP: 5 },
-      { currentHP: 6 },
+      { currentHP: 6 }
     ])
     // The write Undo makes says it is one, so the table's line is marked.
     expect(updates.at(-1)?.meta).toEqual(PLAY_UNDO)
@@ -95,10 +95,10 @@ describe('a live pilot', () => {
     fireEvent.click(minus)
     fireEvent.click(minus)
     fireEvent.click(minus)
-    expect(updates.map((u) => u.patch)).toEqual([
+    expect(updates.map(u => u.patch)).toEqual([
       { currentHP: 6 },
       { currentHP: 5 },
-      { currentHP: 4 },
+      { currentHP: 4 }
     ])
     // Once they have landed, a press steps from what is shown again.
     await Promise.resolve()
@@ -113,7 +113,7 @@ describe('a live pilot', () => {
     const minus = screen.getByRole('button', { name: 'Decrease AP' })
     fireEvent.click(minus)
     fireEvent.click(minus)
-    expect(updates.map((u) => u.patch)).toEqual([{ currentAP: 0 }, { currentAP: 0 }])
+    expect(updates.map(u => u.patch)).toEqual([{ currentAP: 0 }, { currentAP: 0 }])
   })
 
   // In Play ← / → move between a vital's controls (r3 J4): ↑ / ↓ set the slider.
@@ -121,7 +121,7 @@ describe('a live pilot', () => {
     const { store, updates } = recordingStore()
     render(<PlayPilotUnit pilot={pilot} crawler={null} live store={store} />)
     fireEvent.keyDown(screen.getByRole('slider', { name: 'HP' }), { key: 'ArrowUp' })
-    expect(updates.map((u) => u.patch)).toEqual([{ currentHP: 8 }])
+    expect(updates.map(u => u.patch)).toEqual([{ currentHP: 8 }])
   })
 
   test('its class, TP and injuries are chips', () => {
@@ -131,7 +131,7 @@ describe('a live pilot', () => {
         pilot={{
           ...pilot,
           trainingPoints: 2,
-          injuries: [{ severity: 'minor', note: 'cracked rib' }],
+          injuries: [{ severity: 'minor', note: 'cracked rib' }]
         }}
         crawler={null}
         live
@@ -155,7 +155,7 @@ describe('a boarded mech', () => {
     expect(updates).toEqual([
       { type: 'mech', id: 'w-mech', patch: { currentSP: 6 }, meta: PLAY_TXN },
       { type: 'mech', id: 'w-mech', patch: { currentEP: 1 }, meta: PLAY_TXN },
-      { type: 'mech', id: 'w-mech', patch: { currentHeat: 2 }, meta: PLAY_TXN },
+      { type: 'mech', id: 'w-mech', patch: { currentHeat: 2 }, meta: PLAY_TXN }
     ])
   })
 
@@ -193,7 +193,7 @@ describe('Shut down on the unit card (r7 B2)', () => {
     expect(screen.getByText('Vulnerable')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Power Buzzard back on' }))
     expect(updates).toEqual([
-      { type: 'mech', id: 'w-mech', patch: { conditions: [] }, meta: PLAY_TXN },
+      { type: 'mech', id: 'w-mech', patch: { conditions: [] }, meta: PLAY_TXN }
     ])
   })
 
@@ -235,8 +235,8 @@ describe('a Critical Injury, offered to the sheet (r7 B6)', () => {
         type: 'pilot',
         id: 'w-pilot',
         patch: { injuries: [{ severity: 'minor', note: '' }] },
-        meta: PLAY_TXN,
-      },
+        meta: PLAY_TXN
+      }
     ])
     // Applied: it is not offered again.
     expect(screen.queryByRole('button', { name: /^Apply / })).toBeNull()
@@ -272,7 +272,7 @@ describe('activated effects (ADR-029 §4)', () => {
         mech={magnetised}
         place="boarded"
         live
-        onToggleEffect={(ref) => toggled.push(ref)}
+        onToggleEffect={ref => toggled.push(ref)}
       />
     )
     expect(screen.getByRole('group', { name: 'Effects of Buzzard' })).toBeTruthy()
@@ -292,7 +292,7 @@ describe('activated effects (ADR-029 §4)', () => {
         onToggleEffect={() => undefined}
       />
     )
-    const line = [...document.querySelectorAll('p, span, div')].find((n) =>
+    const line = [...document.querySelectorAll('p, span, div')].find(n =>
       n.textContent?.startsWith('Squeeze it in: +4 Cargo Capacity · 1 AP. When activated')
     )
     expect(line).toBeTruthy()
@@ -351,7 +351,7 @@ describe('a reference unit cannot be edited', () => {
     )
     expect(screen.queryByRole('slider')).toBeNull()
     expect(screen.getByRole('img', { name: 'SP 5 of 12' })).toBeTruthy()
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Board'])
+    expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Board'])
     fireEvent.click(screen.getByRole('button', { name: 'Board Buzzard' }))
     expect(boards).toEqual(['w-mech'])
     expect(updates).toEqual([])
@@ -398,7 +398,7 @@ describe('a live crawler', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Decrease SP' }))
     expect(updates).toEqual([
-      { type: 'crawler', id: 'w-crawler', patch: { currentSP: 9 }, meta: PLAY_TXN },
+      { type: 'crawler', id: 'w-crawler', patch: { currentSP: 9 }, meta: PLAY_TXN }
     ])
   })
 })

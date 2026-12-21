@@ -7,5 +7,5 @@ export const shellCopy = messages({
   description:
     'SalvageUnion.io’s character manager for the Salvage Union TTRPG: build Pilots, Mechs and Union Crawlers in the {build} and play them in your {play}, with character sheets, rosters and shareable live sheets.',
   previewDescription:
-    'SalvageUnion.io’s character manager for the Salvage Union TTRPG: build Pilots, Mechs and Union Crawlers in the {build} and play them in your {play}.',
+    'SalvageUnion.io’s character manager for the Salvage Union TTRPG: build Pilots, Mechs and Union Crawlers in the {build} and play them in your {play}.'
 })

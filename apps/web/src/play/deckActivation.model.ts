@@ -31,7 +31,7 @@ import {
   pilotMaxAP,
   resolveChassisRef,
   resolveGauge,
-  resolvePoolStart,
+  resolvePoolStart
 } from 'salvageunion-reference/rules'
 import type { UndoChange } from '../lib/changeUndoToast'
 import { changesUndoToast } from '../lib/changeUndoToast'
@@ -70,7 +70,7 @@ export function companionNow(
     companion.host.kind === 'pilot'
       ? store.get('pilot', companion.host.id)
       : store.get('mech', companion.host.id)
-  const partner = host?.partners?.find((p) => p.id === companion.id)
+  const partner = host?.partners?.find(p => p.id === companion.id)
   if (!host || !partner) return null
   const techLevel = partnerTechLevel(
     partner,
@@ -84,7 +84,7 @@ export function companionNow(
     partner,
     maxEP: max.energyPoints,
     heatCap: max.heatCapacity,
-    currentHeat: resolveGauge(partner.currentHeat),
+    currentHeat: resolveGauge(partner.currentHeat)
   }
 }
 
@@ -188,7 +188,7 @@ function payPilot(
     id: usesBefore > 0 ? `pilot:${pilot.id}:activation` : `pilot:${pilot.id}:currentAP`,
     did: playCopy('usedAction', { name: action.name }),
     changes,
-    undo: (start) => {
+    undo: start => {
       // Read again, so Undo never drops a count another item moved since.
       const now = store.get('pilot', pilot.id) ?? fresh
       const fields: Partial<Pilot> = {}
@@ -200,7 +200,7 @@ function payPilot(
         )
       }
       runWrite(() => store.update('pilot', pilot.id, fields, PLAY_UNDO))
-    },
+    }
   })
 }
 
@@ -230,7 +230,7 @@ function payCompanion(
     currentEP: before,
     currentHeat: now.currentHeat,
     heatCap: now.heatCap,
-    prevUses: now.partner.itemUses,
+    prevUses: now.partner.itemUses
   })
   if (Object.keys(patch).length === 0) {
     onPaid()
@@ -253,10 +253,10 @@ function payCompanion(
     patch,
     before: { currentEP: before, currentHeat: now.currentHeat, itemUses: now.partner.itemUses },
     maxUses: economy.maxUses,
-    write: (fields) => {
+    write: fields => {
       const fresh = companionNow(units, companion)
       return write(fields(fresh?.partner.itemUses))
-    },
+    }
   })
 }
 
@@ -279,7 +279,7 @@ function activationUndo({
   patch,
   before,
   maxUses,
-  write,
+  write
 }: {
   id: string
   /** Whose numbers, said before each label: a companion's name. */
@@ -299,14 +299,14 @@ function activationUndo({
       key: 'currentEP',
       label: `${prefix}${playCopy('ep2')}`,
       from: before.currentEP,
-      to: patch.currentEP,
+      to: patch.currentEP
     })
   if (typeof patch.currentHeat === 'number')
     changes.push({
       key: 'currentHeat',
       label: `${prefix}${playCopy('heat')}`,
       from: before.currentHeat,
-      to: patch.currentHeat,
+      to: patch.currentHeat
     })
   const usesTo = patch.itemUses?.[action.slug]
   if (typeof usesTo === 'number')
@@ -314,23 +314,23 @@ function activationUndo({
       key: 'uses',
       label: `${prefix}${playCopy('uses')}`,
       from: Math.min(before.itemUses?.[action.slug] ?? maxUses, maxUses),
-      to: usesTo,
+      to: usesTo
     })
   if (changes.length === 0) return
   changesUndoToast({
     id,
     did: playCopy('usedAction', { name: action.name }),
     changes,
-    undo: (start) =>
+    undo: start =>
       runWrite(() =>
-        write((usesNow) => {
+        write(usesNow => {
           const fields: Partial<Mech> = {}
           if (start.currentEP !== undefined) fields.currentEP = start.currentEP
           if (start.currentHeat !== undefined) fields.currentHeat = start.currentHeat
           if (start.uses !== undefined) fields.itemUses = { ...usesNow, [action.slug]: start.uses }
           return fields
         })
-      ),
+      )
   })
 }
 
@@ -353,7 +353,7 @@ function payMech(
     currentEP: before,
     currentHeat: resolveGauge(fresh.currentHeat),
     heatCap: mechMaxHeat(fresh, chassis),
-    prevUses: fresh.itemUses,
+    prevUses: fresh.itemUses
   })
   if (Object.keys(patch).length === 0) {
     onPaid()
@@ -368,15 +368,15 @@ function payMech(
     before: {
       currentEP: before,
       currentHeat: resolveGauge(fresh.currentHeat),
-      itemUses: fresh.itemUses,
+      itemUses: fresh.itemUses
     },
     maxUses: economy.maxUses,
-    write: (fields) =>
+    write: fields =>
       store.update(
         'mech',
         mech.id,
         fields(store.get('mech', mech.id)?.itemUses ?? fresh.itemUses),
         PLAY_UNDO
-      ),
+      )
   })
 }

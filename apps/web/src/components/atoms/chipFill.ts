@@ -46,7 +46,7 @@ const NOT_CHIP_ATTRIBUTES = ['data-base-ui-focus-guard', 'data-base-ui-portal', 
 
 /** Whether a node in a chip row is one of Base UI's injected nodes rather than a chip. */
 export function isNotChip(el: Element): boolean {
-  return NOT_CHIP_ATTRIBUTES.some((attr) => el.hasAttribute(attr))
+  return NOT_CHIP_ATTRIBUTES.some(attr => el.hasAttribute(attr))
 }
 
 /** A header-only head's +MORE (C5): drawn once a chip is out, its last chip. */
@@ -278,9 +278,9 @@ const LIVE_CONTROL =
 function forwards(item: HTMLElement): boolean {
   const live = [
     ...(item.matches(LIVE_CONTROL) ? [item] : []),
-    ...item.querySelectorAll(LIVE_CONTROL),
+    ...item.querySelectorAll(LIVE_CONTROL)
   ]
-  return live.every((el) => el.matches('button:not([role])'))
+  return live.every(el => el.matches('button:not([role])'))
 }
 
 /** Whether an item's copy in the first row works as the item: a link, or nothing live. */
@@ -312,10 +312,10 @@ function planWithRoom(
   moreWidth: number | undefined,
   hasRow: boolean
 ): { out: boolean[]; more: boolean } {
-  const first = items.map((item) => isFirst(item, container))
+  const first = items.map(item => isFirst(item, container))
   const plan = overflowPlan(
     widths,
-    items.map((item) => isKept(item, container)),
+    items.map(item => isKept(item, container)),
     nameWidth,
     room,
     gap,
@@ -324,7 +324,7 @@ function planWithRoom(
   )
   if (!hasRow) return plan
   const kept = widths.reduce((sum, width, i) => (plan.out[i] ? sum : sum + gap + width), 0)
-  const unclassed = items.map((item) => classOfItem(item, container) === '' && copiesWhole(item))
+  const unclassed = items.map(item => classOfItem(item, container) === '' && copiesWhole(item))
   // A whole name (R56: a Game's on the Play hub) is never cut nor wrapped to
   // make room: where it and what stays do not share its line, the host's
   // controls (the menu lane's doors) are the first row, only the Tech Level
@@ -337,7 +337,7 @@ function planWithRoom(
           plan.out[i] ||
           (!WHOLE_STAYS.has(classOfItem(item, container)) && (copiesWhole(item) || forwards(item)))
       ),
-      more: false,
+      more: false
     }
   }
   const shortest = ellipsizes(name)
@@ -407,15 +407,15 @@ export function fitChipFill(container: HTMLElement): void {
   if (more) more.hidden = false
   const row = overflowRowOf(container)
   const all = fillItems(container, name)
-  const moreItem = more ? all.find((item) => item === more || item.contains(more)) : undefined
-  const items = all.filter((item) => item !== moreItem)
+  const moreItem = more ? all.find(item => item === more || item.contains(more)) : undefined
+  const items = all.filter(item => item !== moreItem)
   const s = getComputedStyle(container)
   const room =
     container.clientWidth -
     (Number.parseFloat(s.paddingLeft) || 0) -
     (Number.parseFloat(s.paddingRight) || 0)
   const gap = Number.parseFloat(s.columnGap) || 0
-  const widths = items.map((item) => outerWidth(item, room))
+  const widths = items.map(item => outerWidth(item, room))
   const moreWidth = moreItem ? outerWidth(moreItem, room) : undefined
   // A name that ends in "…" gives way to its chips down to half its line (or
   // its longest word, if wider): the chips stay beside it and it clips (C5:
@@ -434,7 +434,7 @@ export function fitChipFill(container: HTMLElement): void {
   const routes = room > 0 && !byCss && (!!row || moreWidth !== undefined)
   // What this fit reads: the same again (its own writes resized the name or
   // a line), and nothing changes.
-  const at = [room, gap, nameWidth, moreWidth ?? -1, ...widths].map((n) => n.toFixed(2)).join(',')
+  const at = [room, gap, nameWidth, moreWidth ?? -1, ...widths].map(n => n.toFixed(2)).join(',')
   const fitted = fittedAt.get(container)
   const plan =
     fitted?.at === at
@@ -449,14 +449,14 @@ export function fitChipFill(container: HTMLElement): void {
   if (row) writeOverflowRow(row, routes ? items.filter((_, i) => plan.out[i]) : [])
   const shown = [
     ...items.filter((_, i) => !plan.out[i]),
-    ...(plan.more && moreItem ? [moreItem] : []),
+    ...(plan.more && moreItem ? [moreItem] : [])
   ]
   shown.forEach((item, index) => {
     item.setAttribute(ITEM_ATTRIBUTE, '')
     item.setAttribute(LINE_ATTRIBUTE, '')
     item.style.setProperty('--su-fill', String(shown.length - index))
   })
-  const shownWidths = shown.map((item) =>
+  const shownWidths = shown.map(item =>
     item === moreItem ? (moreWidth as number) : (widths[items.indexOf(item)] as number)
   )
   const chipsWidth = shownWidths.reduce((sum, width) => sum + gap + width, 0)

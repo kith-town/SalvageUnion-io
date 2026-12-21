@@ -18,7 +18,7 @@ const toasts: { text: string; id: unknown }[] = []
 const serverMocks = await installServerMocks({
   call: (name, args) => {
     mutations.push({ name, args })
-  },
+  }
 })
 
 const { TableNotices } = await import('../TableNotices')
@@ -58,7 +58,7 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
     'ops.pending': [],
     'changeLog.events': [],
     'scenes.current': { conditions: [], hours: 0 },
-    ...over,
+    ...over
   }
 }
 
@@ -100,7 +100,7 @@ describe('the pinned notices', () => {
 
   test('someone else’s Stop Sign offers no Resume', async () => {
     await renderNotices({
-      'safety.stopSign': { stop: { shownAt: 1, mine: false }, mayLift: false },
+      'safety.stopSign': { stop: { shownAt: 1, mine: false }, mayLift: false }
     })
     expect(notice('stop')).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'Resume play' })).toBeNull()
@@ -115,7 +115,7 @@ describe('the pinned notices', () => {
       field: 'currentAP',
       after: 2,
       reason: 'Drained by the hack',
-      ts: 5,
+      ts: 5
     }
     await renderNotices({ 'ops.pending': [proposal] })
     expect(notice('proposal')?.textContent).toContain(
@@ -137,7 +137,7 @@ describe('the pinned notices', () => {
     })
     expect(mutations).toEqual([
       { name: 'ops.accept', args: { opId: 'p-1' } },
-      { name: 'ops.decline', args: { opId: 'p-1' } },
+      { name: 'ops.decline', args: { opId: 'p-1' } }
     ])
   })
 
@@ -155,10 +155,10 @@ describe('the pinned notices', () => {
         band: 'bits',
         parts: [
           { key: 'system:0', kind: 'system', name: 'Mining Rig', techLevel: 1, salvageValue: 1 },
-          { key: 'module:0', kind: 'module', name: 'Ammo Feed', techLevel: 2, salvageValue: 2 },
+          { key: 'module:0', kind: 'module', name: 'Ammo Feed', techLevel: 2, salvageValue: 2 }
         ],
-        picked: ['system:0'],
-      },
+        picked: ['system:0']
+      }
     }
     await renderNotices({ 'ops.pending': [offered] })
     const what = 'Tenacity Cargo → + Mining Rig (Damaged)'
@@ -185,7 +185,7 @@ describe('the pinned notices', () => {
       ts: Date.now() - 1000,
       kind: 'alert',
       text: 'Mediator · Raiders close in. Static is up next.',
-      actorId: 'gm',
+      actorId: 'gm'
     }
     await renderNotices({ 'changeLog.events': [alert] })
     expect(notice('alert')?.textContent).toContain('Raiders close in. Static is up next.')
@@ -207,11 +207,11 @@ describe('the pinned notices', () => {
       kind: 'role',
       text: 'Ash now mediates this Game',
       actorId: 'org',
-      about: 'u1',
+      about: 'u1'
     }
     await renderNotices({
       'games.listMine': [{ ...GAME, mediator: true, tableRunner: true }],
-      'changeLog.events': [made],
+      'changeLog.events': [made]
     })
     expect(notice('role')?.textContent).toContain('You now mediate · Tenacity')
     expect(notice('role')?.textContent).toContain('Notes its last Mediator wrote stay theirs.')
@@ -225,7 +225,7 @@ describe('the pinned notices', () => {
   test('a live session’s door for the Mediator is Mediate, as everywhere', async () => {
     await renderNotices({
       'games.listMine': [{ ...GAME, mediator: true, tableRunner: true }],
-      'session.state': { live: true, startedAt: 7 },
+      'session.state': { live: true, startedAt: 7 }
     })
     const door = screen.getByRole('link', { name: 'Mediate' }) as HTMLAnchorElement
     expect(door.getAttribute('href')).toBe('/campaigns/g1/mediate')
@@ -249,9 +249,9 @@ describe('the pinned notices', () => {
               kind: 'session',
               text: 'Ash ended the group session',
               actorId: 'gm',
-              session: 'end',
-            },
-          ],
+              session: 'end'
+            }
+          ]
         })
       )
     })
@@ -268,9 +268,9 @@ describe('the pinned notices', () => {
           kind: 'session',
           text: 'Ash ended the group session',
           actorId,
-          session: 'end',
-        },
-      ],
+          session: 'end'
+        }
+      ]
     })
     await renderNotices(ended('u1'), '/campaigns/g1')
     expect(notice('session-ended')).toBeNull()
@@ -294,9 +294,9 @@ describe('the pinned notices', () => {
             kind: 'session',
             text: 'Ash ended the group session',
             actorId: 'gm',
-            session: 'end',
-          },
-        ],
+            session: 'end'
+          }
+        ]
       },
       '/campaigns/g1'
     )
@@ -339,8 +339,8 @@ describe('the pinned notices', () => {
         startedAt: 5,
         completedBy: [],
         upkeepSpent: false,
-        doneSteps: [],
-      },
+        doneSteps: []
+      }
     }
     await renderNotices(running, '/campaigns/')
     expect(notice('downtime')?.textContent).toContain('Downtime has begun · Tenacity')
@@ -361,7 +361,7 @@ describe('the pinned notices', () => {
       table: 'pilot' as const,
       row: pilotFixture({ id: 'tn-theirs', gameId: 'g1' }),
       version: 1,
-      owner: 'u-crewmate',
+      owner: 'u-crewmate'
     }
     act(() => serve(gameScope('g1'), [], [theirs]))
     await renderNotices({ 'session.state': { live: true, startedAt: 7 } })
@@ -409,7 +409,7 @@ describe('the pinned notices', () => {
       ts: now - 3000,
       kind: 'alert',
       text: 'Mediator · Dust on the ridge',
-      actorId: 'gm',
+      actorId: 'gm'
     }
     const made = {
       _id: 'r-stack',
@@ -417,35 +417,35 @@ describe('the pinned notices', () => {
       kind: 'role',
       text: 'Ash now mediates this Game',
       actorId: 'org',
-      about: 'u1',
+      about: 'u1'
     }
     await renderNotices(
       {
         'games.listMine': [{ ...GAME, mediator: true, tableRunner: true }],
         'session.state': { live: true, startedAt: now - 5000 },
-        'changeLog.events': [made, alert],
+        'changeLog.events': [made, alert]
       },
       '/campaigns/g1/prep'
     )
     const strips = () => [...document.querySelectorAll('[data-table-notice]')]
     // One strip, the newest; the Mediator's alert waits behind the count too.
-    expect(strips().map((el) => el.getAttribute('data-table-notice'))).toEqual(['role'])
+    expect(strips().map(el => el.getAttribute('data-table-notice'))).toEqual(['role'])
     const more = screen.getByRole('button', { name: 'Show 2 more notices' })
     expect(more.textContent).toBe('2 more')
     expect(more.getAttribute('aria-expanded')).toBe('false')
     await act(async () => {
       fireEvent.click(more)
     })
-    expect(strips().map((el) => el.getAttribute('data-table-notice'))).toEqual([
+    expect(strips().map(el => el.getAttribute('data-table-notice'))).toEqual([
       'role',
       'alert',
-      'session',
+      'session'
     ])
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Dismiss all' }))
     })
     // The notes go; the Mediator's word stays, heard and quiet, while it holds (K19).
-    expect(strips().map((el) => el.getAttribute('data-table-notice'))).toEqual(['alert'])
+    expect(strips().map(el => el.getAttribute('data-table-notice'))).toEqual(['alert'])
     expect(strips()[0]?.hasAttribute('data-acknowledged')).toBe(true)
   })
 
@@ -458,18 +458,18 @@ describe('the pinned notices', () => {
       field: 'currentAP',
       after: 2,
       reason: null,
-      ts: 5,
+      ts: 5
     }
     const alert = {
       _id: 'a-2',
       ts: Date.now() - 1000,
       kind: 'alert',
       text: 'Mara · Pickle, you are up.',
-      actorId: 'gm',
+      actorId: 'gm'
     }
     await renderNotices({ 'ops.pending': [proposal], 'changeLog.events': [alert] })
     const strips = () =>
-      [...document.querySelectorAll('[data-table-notice]')].map((el) =>
+      [...document.querySelectorAll('[data-table-notice]')].map(el =>
         el.getAttribute('data-table-notice')
       )
     expect(strips()).toEqual(['proposal'])
@@ -502,15 +502,15 @@ describe('the pinned notices', () => {
       field: 'currentHP',
       after: 4,
       reason: null,
-      ts: 5,
+      ts: 5
     }
     await renderNotices({
       'ops.pending': [proposal],
-      'scenes.current': { conditions: [], hours: 0, upNow: 'tn-both' },
+      'scenes.current': { conditions: [], hours: 0, upNow: 'tn-both' }
     })
     const strips = [...document.querySelectorAll('[data-table-notice]')]
     // Your turn leads, End my turn on it, one control, never two; the proposal waits under it.
-    expect(strips.map((el) => el.getAttribute('data-table-notice'))).toEqual(['turn'])
+    expect(strips.map(el => el.getAttribute('data-table-notice'))).toEqual(['turn'])
     expect(screen.getByRole('button', { name: 'Show 1 more notices' })).toBeTruthy()
     expect(strips[0]?.id).toBe('su-your-turn')
     expect(screen.getAllByRole('button', { name: 'End my turn' })).toHaveLength(1)
@@ -528,7 +528,7 @@ describe('the pinned notices', () => {
       table: 'pilot' as const,
       row: pilotFixture({ id: 'tn-razor', gameId: 'g1', callsign: 'Razor', name: 'Razor' }),
       version: 1,
-      owner: 'u-crewmate',
+      owner: 'u-crewmate'
     }
     act(() => serve(gameScope('g1'), [], [theirs]))
     await renderNotices(
@@ -581,11 +581,11 @@ describe('the pinned notices', () => {
       kind: 'role',
       text: 'Ash now mediates this Game',
       actorId: 'org',
-      about: 'u1',
+      about: 'u1'
     }
     await renderNotices({
       'games.listMine': [{ ...GAME, mediator: true, tableRunner: true }],
-      'changeLog.events': [made],
+      'changeLog.events': [made]
     })
     const door = within(notice('role') as HTMLElement).getByRole('link', { name: 'Mediate' })
     expect(door.getAttribute('href')).toBe('/campaigns/g1/mediate')
@@ -597,7 +597,7 @@ describe('the pinned notices', () => {
       ts: Date.now() - 1000,
       kind: 'alert',
       text: 'Mediator · Raiders close in',
-      actorId: 'gm',
+      actorId: 'gm'
     }
     const other = { ...GAME, _id: 'g2', name: 'Other' }
     openRooms('g2')
@@ -652,14 +652,14 @@ describe('the table’s news (r6 A3)', () => {
         ts: 4,
         kind: 'vitals',
         text: 'Thresher (Razor) · SP 3 → 0',
-        actorId: 'gm',
+        actorId: 'gm'
       }
       const mine = {
         _id: 'e-2',
         ts: 3,
         kind: 'board',
         text: 'Bonesaw boards Mazona',
-        actorId: 'u1',
+        actorId: 'u1'
       }
       await act(async () => {
         serveAll(answers({ 'changeLog.events': [down, mine, theirs, old] }))
@@ -689,7 +689,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
     ts: ago(4000),
     kind: 'turn',
     text: 'Pickle ended their turn',
-    actorId: 'u2',
+    actorId: 'u2'
   }
 
   test('routine events pin nothing, on Mediate too: "ended their turn" is the Feed’s (r8 A2)', async () => {
@@ -701,7 +701,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
       kind: 'session',
       text: 'Sam started the group session',
       actorId: 'u2',
-      session: 'start',
+      session: 'start'
     }
     await act(async () => {
       serveAll(answers({ ...gm, 'changeLog.events': [endedTurn, started] }))
@@ -718,7 +718,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
       kind: 'proposal',
       text: 'Sam accepted: Scrapper SP → 0',
       actorId: 'u2',
-      answer: 'accepted',
+      answer: 'accepted'
     }
     await act(async () => {
       serveAll(answers({ ...gm, 'changeLog.events': [accepted] }))
@@ -741,7 +741,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
       field: 'currentHP',
       after: 7,
       reason: null,
-      ts: ago(500),
+      ts: ago(500)
     }
     const made = {
       _id: 'r-r7',
@@ -749,15 +749,15 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
       kind: 'role',
       text: 'Ash now mediates this Game',
       actorId: 'org',
-      about: 'u1',
+      about: 'u1'
     }
     await renderNotices({
       'games.listMine': [{ ...GAME, mediator: true, tableRunner: true }],
       'ops.pending': [proposal],
-      'changeLog.events': [made],
+      'changeLog.events': [made]
     })
     const strips = [...document.querySelectorAll('[data-table-notice]')]
-    expect(strips.map((el) => el.getAttribute('data-table-notice'))).toEqual(['role'])
+    expect(strips.map(el => el.getAttribute('data-table-notice'))).toEqual(['role'])
   })
 
   test('the Mediator hears the player who is up go Away, and passes the turn on (r7 A3)', async () => {
@@ -768,7 +768,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
       table: 'pilot' as const,
       row: pilotFixture({ id, gameId: 'g1', callsign, name: callsign }),
       version: 1,
-      owner,
+      owner
     })
     act(() => {
       serve(
@@ -816,7 +816,7 @@ describe('a notice on a Play screen (r8 A1)', () => {
       ts: 1,
       title: 'Proposal · Tenacity',
       body: 'Mara proposes Crawler Scrap → + 3 TL2 Scrap and a long reason that runs on',
-      sig: 'x',
+      sig: 'x'
     }
     render(<NoticeStack notices={[offer]} fixed />)
     const whole = notice('proposal')?.querySelector('details')

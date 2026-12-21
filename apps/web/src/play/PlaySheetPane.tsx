@@ -25,7 +25,7 @@ import { useMemo } from 'react'
 import { PartnerCard } from '../build/sheet/PartnerCard'
 import {
   makeReadOnlySheetStore,
-  sheetDataFromListing,
+  sheetDataFromListing
 } from '../build/sheet/readOnlySheetStore.model'
 import { Sheet } from '../build/sheet/Sheet'
 import type { SheetEmbed } from '../build/sheet/sheetEmbed.model'
@@ -42,14 +42,14 @@ const TOOLS = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[6],
-  justifyContent: 'flex-end',
+  justifyContent: 'flex-end'
 } satisfies CSSProperties
 
 const KIND_LABEL = {
   pilot: playCopy('kindPilot'),
   mech: playCopy('kindMech'),
   crawler: playCopy('kindCrawler'),
-  partner: playCopy('kindCompanion'),
+  partner: playCopy('kindCompanion')
 } as const
 
 type PlaySheetPaneProps = {
@@ -70,9 +70,9 @@ export function PlaySheetPane({ shown, sections, gameId, onShow, onClose }: Play
   const embed = useMemo<SheetEmbed>(
     () => ({
       show: (kind, id) => {
-        const choice = sections.flat().find((c) => c.kind === kind && c.id === id)
+        const choice = sections.flat().find(c => c.kind === kind && c.id === id)
         return choice && (() => onShow(choice))
-      },
+      }
     }),
     [sections, onShow]
   )
@@ -89,14 +89,14 @@ export function PlaySheetPane({ shown, sections, gameId, onShow, onClose }: Play
               size="mini"
               trigger={playCopy('showASheet')}
               label={playCopy('showASheet')}
-              sections={sections.map((section) =>
-                section.map((c) => ({
+              sections={sections.map(section =>
+                section.map(c => ({
                   id: `${c.kind}:${c.id}`,
                   label: c.name,
                   hint: c.yours
                     ? playCopy('kindYours', { kind: KIND_LABEL[c.kind] })
                     : KIND_LABEL[c.kind],
-                  onSelect: () => onShow(c),
+                  onSelect: () => onShow(c)
                 }))
               )}
             />
@@ -150,7 +150,7 @@ function ShownSheetBody({ shown, store }: { shown: SheetChoice; store: UnitsStor
   if (shown.kind !== 'partner')
     return <Sheet kind={shown.kind} id={shown.id} store={store} readOnly />
   const host = state.get(shown.host.kind, shown.host.id)
-  const partner = host?.partners?.find((p) => p.id === shown.id)
+  const partner = host?.partners?.find(p => p.id === shown.id)
   if (!host || !partner) return <Pending label={playCopy('theirSheet')} />
   if (shown.host.kind === 'mech')
     return (
@@ -161,7 +161,7 @@ function ShownSheetBody({ shown, store }: { shown: SheetChoice; store: UnitsStor
       />
     )
   const pilot = host as Pilot
-  const link = state.softLinks.find((l) => l.type === 'pilot-to-crawler' && l.from.id === pilot.id)
+  const link = state.softLinks.find(l => l.type === 'pilot-to-crawler' && l.from.id === pilot.id)
   const crawler = link ? state.get('crawler', link.to.id) : null
   return (
     <PartnerCard

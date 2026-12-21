@@ -16,7 +16,7 @@ import type { SoftLink } from 'game-domain/schemas/softLink'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { Sheet } from '../Sheet'
 import { fakeCrawler, fakeMech, fakePilot, mechToPilot, pilotToCrawler } from './sheetFixtures'
@@ -50,7 +50,7 @@ function renderSheet(
 const editButtons = () =>
   screen
     .queryAllByRole('button')
-    .filter((el) => (el.getAttribute('aria-label') ?? '').startsWith('Edit '))
+    .filter(el => (el.getAttribute('aria-label') ?? '').startsWith('Edit '))
 
 // ---------------------------------------------------------------------------
 // Unwired: each kind alone
@@ -61,7 +61,7 @@ describe('Sheet — one unit, no links', () => {
   test.each([
     ['pilot', /Yara Voss/, /scavenger/i],
     ['mech', 'Iron Fist', 'heavy-blaster'],
-    ['crawler', 'Iron Tortoise', null],
+    ['crawler', 'Iron Tortoise', null]
   ] as const)('the %s sheet renders its name', (kind, name, ref) => {
     renderSheet(kind)
     expect(screen.getAllByText(name).length).toBeGreaterThan(0)
@@ -133,12 +133,7 @@ describe('Sheet — mech RailEmpty on the pilot sheet', () => {
     ['no links', [], [], true],
     ['a mech wired', [fakeMech], [mechToPilot], false],
     ['a crawler but no mech', [fakeCrawler], [pilotToCrawler], true],
-    [
-      'mech and crawler (full wired)',
-      [fakeMech, fakeCrawler],
-      [mechToPilot, pilotToCrawler],
-      false,
-    ],
+    ['mech and crawler (full wired)', [fakeMech, fakeCrawler], [mechToPilot, pilotToCrawler], false]
   ] as const)('with %s, Assign mech shows: %p', (_case, others, links, shown) => {
     renderSheet('pilot', { others: [...others], links: [...links] })
     const assign = screen.queryByRole('button', { name: 'Assign Mech to Pilot' })
@@ -165,7 +160,7 @@ test('Sheet — the pilot sheet equipment carries its ConditionToggle, Intact', 
 describe('Sheet — readOnly propagates to sub-sheets', () => {
   test.each(['pilot', 'mech', 'crawler'] as const)(
     'the %s sheet has no Field edit buttons when readOnly',
-    (kind) => {
+    kind => {
       renderSheet(kind, { readOnly: true })
       expect(editButtons().length).toBe(0)
     }

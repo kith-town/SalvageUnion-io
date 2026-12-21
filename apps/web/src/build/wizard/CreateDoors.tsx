@@ -33,7 +33,7 @@ export function CreateDoors({
   forPilot,
   forMech,
   forCrew,
-  book,
+  book
 }: CreateDoorsProps) {
   if (mode === 'pattern' && kind === 'mech') {
     return (

@@ -38,7 +38,7 @@ const BODY_SM = {
   color: tokens.color.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
-  lineHeight: 'calc(1.25 / 0.875)',
+  lineHeight: 'calc(1.25 / 0.875)'
 } satisfies CSSProperties
 
 const CONFIRM = {
@@ -46,7 +46,7 @@ const CONFIRM = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],
-  padding: tokens.space[20],
+  padding: tokens.space[20]
 } satisfies CSSProperties
 
 type MechItemMiniProps = {
@@ -96,7 +96,7 @@ export function MechItemMini({
   onUsesChange,
   onRepair,
   onRemove,
-  choices,
+  choices
 }: MechItemMiniProps) {
   if (!entity) {
     // Unresolvable slug: plain chit, never a crash. The status badge still
@@ -166,7 +166,7 @@ function RepairControl({
   entity,
   scrapPool,
   scrapPoolLocked = null,
-  onRepair,
+  onRepair
 }: RepairControlProps) {
   const [confirmingRepair, setConfirmingRepair] = useState(false)
   const cost = repairScrapCost(entity.salvageValue)
@@ -187,7 +187,7 @@ function RepairControl({
   const repairModal = confirmingRepair ? (
     <ModalShell
       open={confirmingRepair}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) setConfirmingRepair(false)
       }}
       title={buildSheetCopy('repair2', { name: entity.name })}
@@ -214,7 +214,7 @@ function RepairControl({
           >
             {buildSheetCopy('deductFromTheTechPool', {
               cost,
-              value: payFromTl,
+              value: payFromTl
             })}
           </Button>
           <Button
@@ -270,7 +270,7 @@ export function MechItemControls({
   onUsesChange,
   onRepair,
   onRemove,
-  choices,
+  choices
 }: MechItemControlsProps) {
   const name = entity?.name ?? slug
   const maxUses = entity ? itemEconomy(entity).maxUses : 0

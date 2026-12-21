@@ -56,7 +56,7 @@ const LABEL_CAPS = cn('su-phone-vitals__label', capsLabel({ size: 'lede', tracki
 const GLANCE_CAPS = cn('su-phone-glance__label', capsLabel({ size: 'caption', tracking: 'snug' }))
 
 export function PhoneVitals({ label, vitals, foot, className, style }: PhoneVitalsProps) {
-  const steps = vitals.some((vital) => vital.onChange)
+  const steps = vitals.some(vital => vital.onChange)
   return (
     // biome-ignore lint/a11y/useSemanticElements: a labelled group, not a landmark
     <div
@@ -66,7 +66,7 @@ export function PhoneVitals({ label, vitals, foot, className, style }: PhoneVita
       data-steps={steps ? '' : undefined}
       style={style}
     >
-      {vitals.map((vital) => (
+      {vitals.map(vital => (
         <Row key={vital.key} vital={vital} />
       ))}
       {foot && <div className="su-phone-vitals__foot">{foot}</div>}
@@ -198,7 +198,7 @@ export type PhoneVitalCell = {
 export function PhoneVitalsGlance({ cells }: { cells: readonly PhoneVitalCell[] }) {
   return (
     <ul className="su-phone-glance">
-      {cells.map((cell) => (
+      {cells.map(cell => (
         <li key={cell.key}>
           <button
             type="button"
@@ -208,7 +208,7 @@ export function PhoneVitalsGlance({ cells }: { cells: readonly PhoneVitalCell[] 
             aria-label={atomsCopy('changeValueOfMax', {
               name: cell.name,
               value: cell.value,
-              max: cell.max,
+              max: cell.max
             })}
             disabled={!cell.onPress}
             data-hot={cell.hot ? '' : undefined}
@@ -222,7 +222,7 @@ export function PhoneVitalsGlance({ cells }: { cells: readonly PhoneVitalCell[] 
             <span className="su-phone-glance__meter" aria-hidden="true">
               <span
                 style={{
-                  width: `${cell.max > 0 ? Math.min(100, (cell.value / cell.max) * 100) : 0}%`,
+                  width: `${cell.max > 0 ? Math.min(100, (cell.value / cell.max) * 100) : 0}%`
                 }}
               />
             </span>

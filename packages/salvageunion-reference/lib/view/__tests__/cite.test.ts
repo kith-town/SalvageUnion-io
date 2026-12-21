@@ -28,7 +28,7 @@ describe('formatCite', () => {
       formatCite({
         source: 'Salvage Union Workshop Manual',
         page: 212,
-        see: [{ label: 'Crawler types', page: [216, 217] }],
+        see: [{ label: 'Crawler types', page: [216, 217] }]
       })
     ).toBe('Workshop Manual · p.212 · Crawler types pp.216–217')
   })
@@ -47,7 +47,7 @@ describe('formatProvenance', () => {
 })
 
 describe('bookName: one short name per book (ruleset Source 2)', () => {
-  const books = (sourcesData as { name: string }[]).map((book) => book.name)
+  const books = (sourcesData as { name: string }[]).map(book => book.name)
 
   test('every book in sources.json prints without the game’s name', () => {
     for (const book of books) expect(bookName(book)).not.toMatch(/^Salvage Union\b/)
@@ -63,7 +63,7 @@ describe('citeLine (every printing on one line)', () => {
     expect(
       citeLine([
         { book: 'Workshop Manual', page: 65 },
-        { book: 'Starter Set (CR)', page: 37 },
+        { book: 'Starter Set (CR)', page: 37 }
       ])
     ).toBe('Workshop Manual · p.65 // Starter Set (CR) · p.37')
   })
@@ -79,7 +79,7 @@ describe('citeLine (every printing on one line)', () => {
       name: 'X',
       source: 'Salvage Union Workshop Manual',
       page: 48,
-      additionalSources: [{ source: 'Salvage Union Starter Set', booklet: 'PC', page: 12 }],
+      additionalSources: [{ source: 'Salvage Union Starter Set', booklet: 'PC', page: 12 }]
     } as never)
     expect(cite.citation).toBe('Workshop Manual · p.48 // Starter Set (PC) · p.12')
   })

@@ -34,7 +34,7 @@ import {
   Stat,
   Text,
   toast,
-  tokens,
+  tokens
 } from '../../components/index'
 import { cn } from '../../lib/cn'
 import { failureMessage } from '../../lib/connection/useServerAction'
@@ -63,7 +63,7 @@ const REASON = {
   color: tokens.color.ink2,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 /** The members' small cards, one a line. */
@@ -73,7 +73,7 @@ const LINES = {
   gap: space[8],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 /** A member as an entity: their Discord name, in Discord's colour. */
@@ -83,7 +83,7 @@ export function TheGame({
   mediates,
   game,
   onDelete,
-  onLeft,
+  onLeft
 }: {
   gameId: string
   /** The Game's name and description, for its settings, and the days its table next meets. */
@@ -107,9 +107,9 @@ export function TheGame({
   const listing = useGameListing(gameId)
   const pilotsOf = (userId: string) =>
     (listing?.pilots ?? [])
-      .filter((p) => p.ownerId === userId && pilotLabelOf(p.body as Named) !== null)
+      .filter(p => p.ownerId === userId && pilotLabelOf(p.body as Named) !== null)
       // By callsign, as Crew names them (r7 C2, LG7-02).
-      .map((p) => ({ id: p._id, name: pilotCallsign(p.body as Named) }))
+      .map(p => ({ id: p._id, name: pilotCallsign(p.body as Named) }))
   const setMediator = useGamesCall('games.setMediator')
   const { canWrite } = useSync()
   const [handing, setHanding] = useState(false)
@@ -127,15 +127,15 @@ export function TheGame({
         : playGamesCopy('nameYou', { name: m.displayName })
   /** "Sam (Pumpkin)": a member and the Pilots they play. */
   const whoWithPilots = (m: { userId: string; displayName: string }) => {
-    const pilots = pilotsOf(m.userId).map((pilot) => pilot.name)
+    const pilots = pilotsOf(m.userId).map(pilot => pilot.name)
     return pilots.length === 0
       ? m.displayName
       : playGamesCopy('nameAndPilots', { name: m.displayName, pilots: pilots.join(', ') })
   }
-  const candidates = members?.filter((m) => !m.mediator) ?? []
+  const candidates = members?.filter(m => !m.mediator) ?? []
   // The next day the table meets, by the viewer's own clock (the room answers from yesterday on).
   const today = todayDay()
-  const nextSession = game.sessionDays?.find((day) => day >= today)
+  const nextSession = game.sessionDays?.find(day => day >= today)
 
   return (
     <SlabSection
@@ -167,17 +167,17 @@ export function TheGame({
                   {
                     id: 'settings',
                     label: playGamesCopy('gameSettingsMenu'),
-                    onSelect: canWrite ? () => setSettings(true) : undefined,
-                  },
+                    onSelect: canWrite ? () => setSettings(true) : undefined
+                  }
                 ],
                 [
                   {
                     id: 'delete',
                     label: playGamesCopy('deleteThisGame'),
                     tone: 'danger',
-                    onSelect: canWrite ? onDelete : undefined,
-                  },
-                ],
+                    onSelect: canWrite ? onDelete : undefined
+                  }
+                ]
               ]}
             />
           </>
@@ -196,9 +196,9 @@ export function TheGame({
                   onSelect:
                     canWrite && viewerId !== null
                       ? () => setGoing({ userId: viewerId, name: playGamesCopy('you') })
-                      : undefined,
-                },
-              ],
+                      : undefined
+                }
+              ]
             ]}
           />
         )
@@ -217,7 +217,7 @@ export function TheGame({
       {/* The table's people as rows — the
           name, what they run, and the pilot they hold — not painted Minis. */}
       <ul aria-label={playGamesCopy('members')} data-names-whole="" style={LINES}>
-        {members?.map((m) => (
+        {members?.map(m => (
           <li key={m.userId} className="su-game-member">
             <span className="su-game-member__name">{name(m)}</span>
             <span className="su-game-member__marks">
@@ -226,7 +226,7 @@ export function TheGame({
             {pilotsOf(m.userId).length > 0 && (
               <span className={cn('su-game-member__pilots', CAPS)}>
                 {pilotsOf(m.userId)
-                  .map((pilot) => pilot.name)
+                  .map(pilot => pilot.name)
                   .join(' · ')}
               </span>
             )}
@@ -290,8 +290,8 @@ export function TheGame({
             <span>{playGamesCopy('handOverGoes')}</span>
             <span>{playGamesCopy('handOverStays')}</span>
             <Field label={playGamesCopy('whoMediates')} htmlFor={`${id}-who`}>
-              <Select id={`${id}-who`} value={chosen} onChange={(e) => setChosen(e.target.value)}>
-                {candidates.map((m) => (
+              <Select id={`${id}-who`} value={chosen} onChange={e => setChosen(e.target.value)}>
+                {candidates.map(m => (
                   <option key={m.userId} value={m.userId}>
                     {name(m)}
                   </option>
@@ -301,7 +301,7 @@ export function TheGame({
           </>
         }
         confirmLabel={playGamesCopy('handOver')}
-        describeError={(err) => failureMessage(err, playGamesCopy('tableHandOverFailed'))}
+        describeError={err => failureMessage(err, playGamesCopy('tableHandOverFailed'))}
         onConfirm={async () => {
           if (chosen === '') return
           // Standing down by this hand over is the viewer's own doing: no notice of it.
@@ -314,11 +314,11 @@ export function TheGame({
             throw err
           }
           // It landed, said back to whoever did it (r3 A4).
-          const to = candidates.find((m) => m.userId === chosen)
+          const to = candidates.find(m => m.userId === chosen)
           toast.success(
             playGamesCopy('handedOverTo', {
               name: to === undefined ? CREWMATE : to.displayName,
-              game: game.name,
+              game: game.name
             })
           )
         }}

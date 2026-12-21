@@ -7,11 +7,11 @@ import { AT, bodies, CREATOR, MEDIATOR, op, PLAYER, STRANGER, table } from './ha
 /** A Game room as the other side of a handoff sees it. */
 function home(room: GameRoomLogic): UnitHome {
   return {
-    offer: (args) => room.transit.offer(args),
+    offer: args => room.transit.offer(args),
     accept: (parcel, actor, at) => room.transit.accept(parcel, actor, at),
-    release: (leaseId) => room.transit.release(leaseId),
-    cancel: (leaseId) => room.transit.cancel(leaseId),
-    refuseLease: (leaseId, at) => room.transit.refuseLease(leaseId, at),
+    release: leaseId => room.transit.release(leaseId),
+    cancel: leaseId => room.transit.cancel(leaseId),
+    refuseLease: (leaseId, at) => room.transit.refuseLease(leaseId, at)
   }
 }
 
@@ -24,7 +24,7 @@ function twoGames() {
   a.units.drawLink(PLAYER, {
     type: 'mech-to-pilot',
     from: { type: 'mech', id: 'm1' },
-    to: { type: 'pilot', id: 'p1' },
+    to: { type: 'pilot', id: 'p1' }
   })
   a.units.submit(PLAYER, [op('p1', { currentHP: 4 })])
   return { a, b }
@@ -41,33 +41,33 @@ describe('moving a unit between Games', () => {
       unitId: 'm1',
       actor: PLAYER,
       to: toG2,
-      at: AT,
+      at: AT
     })
     await handOff(home(a), home(b), {
       leaseId: 'L2',
       unitId: 'p1',
       actor: PLAYER,
       to: toG2,
-      at: AT,
+      at: AT
     })
 
     expect(a.units.list(PLAYER)).toEqual([])
     expect(
       b.units
         .list(PLAYER)
-        .map((u) => [u.id, u.ownerId])
+        .map(u => [u.id, u.ownerId])
         .sort()
     ).toEqual([
       ['c9', null],
       ['m1', PLAYER],
-      ['p1', PLAYER],
+      ['p1', PLAYER]
     ])
     expect(b.units.history(PLAYER, 'p1')).toHaveLength(1)
     // The mech went first, so its pairing was dropped then; both board the primary crawler here.
     expect(
       b.units
         .links(PLAYER)
-        .map((l) => `${l.from.id}>${l.to.id}`)
+        .map(l => `${l.from.id}>${l.to.id}`)
         .sort()
     ).toEqual(['m1>c9', 'p1>c9'])
   })
@@ -82,7 +82,7 @@ describe('moving a unit between Games', () => {
         unitId: 'p1',
         actor: PLAYER,
         to: { kind: 'game', gameId: 'g3' },
-        at: AT,
+        at: AT
       })
     ).rejects.toThrow('Not a member of this Game')
     expect(a.units.submit(PLAYER, [op('p1', { currentHP: 1 }, { baseSeq: 1 })]).ok).toBe(true)
@@ -118,7 +118,7 @@ describe('moving a unit between Games', () => {
     const parcel = a.transit.offer({
       ...args,
       actor: MEDIATOR,
-      to: { kind: 'account', userId: MEDIATOR },
+      to: { kind: 'account', userId: MEDIATOR }
     })
     a.transit.release(parcel.leaseId)
     expect(a.roster.read(PLAYER)?.crawlerName).toBeNull()
@@ -129,10 +129,10 @@ describe('moving a unit between Games', () => {
     const parcel = a.transit.offer({ leaseId: 'L1', unitId: 'p1', actor: PLAYER, to: toG2, at: AT })
     b.transit.accept(parcel, PLAYER, AT)
     b.transit.accept(parcel, PLAYER, AT)
-    expect(a.transit.staleOffers(AT + 1).map((o) => o.leaseId)).toEqual(['L1'])
+    expect(a.transit.staleOffers(AT + 1).map(o => o.leaseId)).toEqual(['L1'])
     expect(await settleLease(home(a), home(b), 'L1', AT + 1)).toBe('released')
-    expect(a.units.list(PLAYER).map((u) => u.id)).toEqual(['m1'])
-    expect(b.units.list(PLAYER).map((u) => u.id)).toEqual(['p1'])
+    expect(a.units.list(PLAYER).map(u => u.id)).toEqual(['m1'])
+    expect(b.units.list(PLAYER).map(u => u.id)).toEqual(['p1'])
   })
 
   test('a handoff cut off before the accept settles back to the source', async () => {
@@ -140,7 +140,7 @@ describe('moving a unit between Games', () => {
     const parcel = a.transit.offer({ leaseId: 'L1', unitId: 'p1', actor: PLAYER, to: toG2, at: AT })
     expect(await settleLease(home(a), home(b), 'L1', AT + 1)).toBe('cancelled')
     expect(() => b.transit.accept(parcel, PLAYER, AT + 2)).toThrow('called off')
-    expect(a.units.list(PLAYER).find((u) => u.id === 'p1')?.leaseId).toBeNull()
+    expect(a.units.list(PLAYER).find(u => u.id === 'p1')?.leaseId).toBeNull()
   })
 
   test('a pilot from a Training Bay keeps its seat, aboard only a free mech of theirs here', () => {
@@ -156,7 +156,7 @@ describe('moving a unit between Games', () => {
         body: bodies.pilot('p7'),
         headSeq: 0,
         fieldSeqs: {},
-        publicRead: false,
+        publicRead: false
       },
       ops: [],
       links: [],
@@ -164,8 +164,8 @@ describe('moving a unit between Games', () => {
         mount: { kind: 'boarded', mechId: 'm2' },
         range: 'Far',
         activeEffects: ['x'],
-        ejected: false,
-      },
+        ejected: false
+      }
     }
     expect(() =>
       b.transit.accept({ ...parcel, unit: { ...parcel.unit, ownerId: STRANGER } }, PLAYER, AT)
@@ -173,7 +173,7 @@ describe('moving a unit between Games', () => {
     b.transit.accept(parcel, PLAYER, AT)
     expect(b.play.seat('p7')).toMatchObject({
       mount: { kind: 'boarded', mechId: 'm2' },
-      range: 'Far',
+      range: 'Far'
     })
   })
 })

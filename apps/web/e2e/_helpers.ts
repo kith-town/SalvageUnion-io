@@ -112,7 +112,7 @@ export async function openPeek(page: Page, peek: SearchPeek): Promise<void> {
  * `floor(random * 20) + 1`); 14 is a Success.
  */
 export async function seedDice(page: Page, die = 14): Promise<void> {
-  await page.evaluate((d) => {
+  await page.evaluate(d => {
     Math.random = () => (d - 1) / 20 + 0.001
   }, die)
 }
@@ -207,7 +207,7 @@ export async function advanceUntilVisible(
     await next.click()
   }
   await expect(target, 'target step should be reachable by advancing the wizard').toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
 }
 
@@ -226,7 +226,7 @@ export async function pickByName(page: Page, name: string): Promise<void> {
   // how ~18 specs went red at once. Walk forward to wherever the card is.
   await advanceUntilVisible(page, card).catch(() => {})
   await expect(card, `card containing "${name}" should render`).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
   await card.click()
 }
@@ -241,7 +241,7 @@ export async function installLoadoutItem(page: Page, name: string): Promise<void
   // The stepper's `+` reads "Increase <name> count": each press appends one copy.
   const add = page.getByRole('button', { name: `Increase ${name} count`, exact: true })
   await expect(add, `"Increase ${name} count" should render`).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
   await add.click()
 }
@@ -362,13 +362,13 @@ export async function runWizard(page: Page, kind: WizardKind, walk: WizardWalk):
           }
         }
         await create.click()
-        await page.waitForURL((url) => isLandingPage(url.pathname), { timeout: 30_000 })
+        await page.waitForURL(url => isLandingPage(url.pathname), { timeout: 30_000 })
         // Callers go on from the Training Bay, not the new sheet.
         if (!isGamePage(new URL(page.url()).pathname)) await openApp(page, '/')
         return
       }
       await expect(next, `wizard ${kind} should offer Next or Create at step ${step}`).toBeVisible({
-        timeout: 15_000,
+        timeout: 15_000
       })
     } else if (!(await next.isVisible().catch(() => false))) {
       return
@@ -438,7 +438,7 @@ export async function runWizard(page: Page, kind: WizardKind, walk: WizardWalk):
           .catch(() => {})
       }
       await expect(next, `wizard ${kind} step ${step} should unlock after picking`).toBeEnabled({
-        timeout: 10_000,
+        timeout: 10_000
       })
       await onStep?.(name, 'picked')
     }
@@ -484,7 +484,7 @@ export async function buildPilot(
     identity: { name, callsign },
     create: /Create Pilot/i,
     prefer: ['Engineer'],
-    game,
+    game
   })
 }
 
@@ -499,7 +499,7 @@ export async function buildMech(page: Page, name: string): Promise<void> {
   await runWizard(page, 'mechs', {
     identity: { 'mech name': name },
     create: /Create Mech/i,
-    prefer: ['Mule'],
+    prefer: ['Mule']
   })
 }
 
@@ -507,7 +507,7 @@ export async function buildMech(page: Page, name: string): Promise<void> {
 export async function buildCrawler(page: Page, name: string): Promise<void> {
   await runWizard(page, 'crawlers', {
     identity: { 'crawler name': name },
-    create: /Create Crawler/i,
+    create: /Create Crawler/i
   })
 }
 
@@ -521,7 +521,7 @@ export async function openSheetFor(page: Page, name: string): Promise<void> {
   await openApp(page, '/')
   const line = sheetLink(page, name)
   await expect(line, `shelf item for "${name}" should render`).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
   await line.click()
   await page.waitForURL(/\/build\/(pilots|mechs|crawlers|npcs)\/(?!new)/, { timeout: 20_000 })

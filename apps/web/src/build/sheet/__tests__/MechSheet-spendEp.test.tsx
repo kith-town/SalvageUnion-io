@@ -14,7 +14,7 @@ function sheet(currentEP: number) {
     id: 'mech-spend-1',
     chassisRef: 'scrapper',
     modules: ['zoom-optics'],
-    currentEP,
+    currentEP
   })
   const captured: Captured[] = []
   const store = makeEntityStoreMock({
@@ -28,7 +28,7 @@ function sheet(currentEP: number) {
         captured.push({ patch, meta })
         return mech
       }
-    ),
+    )
   })
   render(<MechSheet mech={mech} store={store} />)
   return captured
@@ -41,7 +41,7 @@ describe('MechSheet — spend a Module’s EP', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Spend 1 EP for Zoom Optics' }))
     })
     expect(captured).toEqual([
-      { patch: { currentEP: 2 }, meta: { kind: 'manual', source: 'live-sheet:Zoom Optics' } },
+      { patch: { currentEP: 2 }, meta: { kind: 'manual', source: 'live-sheet:Zoom Optics' } }
     ])
   })
 

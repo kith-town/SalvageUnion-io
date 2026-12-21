@@ -20,7 +20,7 @@ const realDice = { ...(await import('../../lib/dice')) }
 mock.module('../../lib/dice', () => ({
   ...realDice,
   rollD20: () => TRADERS,
-  dieForTable: async () => () => TRADERS,
+  dieForTable: async () => () => TRADERS
 }))
 
 const { PlayTables } = await import('../PlayTables')
@@ -39,7 +39,7 @@ const TABLE = 'Arid Steppes Encounters'
 async function rollTraders(onField?: (lines: readonly RosterLine[]) => Promise<number>) {
   render(<PlayTables downtime={false} solo={false} binding={null} onField={onField} />)
   fireEvent.change(screen.getByRole('searchbox', { name: 'Roll a table' }), {
-    target: { value: 'Arid Steppes' },
+    target: { value: 'Arid Steppes' }
   })
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: new RegExp(TABLE) }))
@@ -52,14 +52,14 @@ async function rollTraders(onField?: (lines: readonly RosterLine[]) => Promise<n
 describe('an encounter table’s rolled roster', () => {
   test('lists the row’s opposition, and Add fields it on the Opposition', async () => {
     const fielded: (readonly RosterLine[])[] = []
-    await rollTraders(async (lines) => {
+    await rollTraders(async lines => {
       fielded.push(lines)
       return 5
     })
     const roster = within(screen.getByRole('region', { name: 'The rolled opposition' }))
-    expect(roster.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+    expect(roster.getAllByRole('listitem').map(li => li.textContent)).toEqual([
       '3 × Hauler Pattern Mule',
-      '2 × Opus Pattern Gopher',
+      '2 × Opus Pattern Gopher'
     ])
     await act(async () => {
       fireEvent.click(roster.getByRole('button', { name: 'Add to the Opposition' }))
@@ -100,7 +100,7 @@ describe('a table asked for by name', () => {
     const { askPlayTable } = await import('../zeroVital.model')
     const { onPlayRoll } = await import('../playRolls.model')
     const heard: string[] = []
-    const stop = onPlayRoll((roll) => heard.push(roll.tableName))
+    const stop = onPlayRoll(roll => heard.push(roll.tableName))
     try {
       render(<PlayTables downtime={false} solo binding={null} />)
       await act(async () => {

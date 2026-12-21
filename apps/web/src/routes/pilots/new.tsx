@@ -12,9 +12,9 @@ export const Route = createFileRoute('/pilots/new')({
   validateSearch: (search: Record<string, unknown>) => ({
     ...newUnitSearch(search, 'class'),
     // A mech's id is a UUID, as a Game's is: the same narrowing.
-    mech: parseGameParam(search.mech),
+    mech: parseGameParam(search.mech)
   }),
-  component: NewPilotRoute,
+  component: NewPilotRoute
 })
 
 function NewPilotRoute() {
@@ -23,7 +23,7 @@ function NewPilotRoute() {
     <NewUnitRoute
       kind="pilot"
       search={search}
-      wizard={(props) => (
+      wizard={props => (
         <PilotWizard {...props} preselectClassId={preselectedClassId(search.class)} />
       )}
     />

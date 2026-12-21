@@ -21,6 +21,6 @@ export function softLinkOf(link: LinkShape): SoftLink {
     from: { type: link.from.type, id: link.from.id },
     to: { type: link.to.type, id: link.to.id },
     type: link.type,
-    ...(link.slot === undefined ? {} : { slot: link.slot }),
+    ...(link.slot === undefined ? {} : { slot: link.slot })
   }
 }

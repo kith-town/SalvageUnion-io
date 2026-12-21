@@ -16,7 +16,7 @@ export function destroyedUndoToast(itemName: string, undo: () => void) {
   toast(buildSheetCopy('markedDestroyed', { name: itemName }), {
     action: {
       label: componentsCopy('undo'),
-      onClick: undo,
-    },
+      onClick: undo
+    }
   })
 }

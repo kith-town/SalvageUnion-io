@@ -34,7 +34,7 @@ function sheetResult(overrides: Partial<SheetResult> = {}): SheetResult {
     publicRead: false,
     ownerName: 'alxjrvs',
     body: { callsign: 'Vex' } as EntityBody,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -78,7 +78,7 @@ describe('the Share field', () => {
     // would be the first thing dropped on a large sheet. The one link that
     // works without an account should not be the one that goes.
     const texts = cardTexts(sheetCard(sheetResult({ publicRead: true })))
-    const shareAt = texts.findIndex((t) => t.startsWith('**Share**'))
+    const shareAt = texts.findIndex(t => t.startsWith('**Share**'))
     const lastCollection = texts.reduce(
       (last, t, i) => (t.startsWith('**Inventory') || t.startsWith('**Abilities') ? i : last),
       -1
@@ -98,13 +98,13 @@ describe('the Share field', () => {
 describe('/su sheet visibility', () => {
   test('replies ephemerally and posts nothing to the channel', async () => {
     const restore = setSiteClient({
-      sheet: async () => ({ kind: 'ok', value: sheetResult({ publicRead: false }) }),
+      sheet: async () => ({ kind: 'ok', value: sheetResult({ publicRead: false }) })
     } as unknown as SiteClient)
 
     try {
       const { interaction, edits, followUps, deferred } = fakeExecute({
         subcommand: 'sheet',
-        strings: { entity: 'pilots:cx1' },
+        strings: { entity: 'pilots:cx1' }
       })
       await commands.get('su')?.execute(interaction)
 
@@ -136,13 +136,13 @@ describe('/su sheet visibility', () => {
     // publish a page; they did not choose to have it posted to this channel by
     // whoever ran the command.
     const restore = setSiteClient({
-      sheet: async () => ({ kind: 'ok', value: sheetResult({ publicRead: true }) }),
+      sheet: async () => ({ kind: 'ok', value: sheetResult({ publicRead: true }) })
     } as unknown as SiteClient)
 
     try {
       const { interaction, followUps, deferred } = fakeExecute({
         subcommand: 'sheet',
-        strings: { entity: 'pilots:cx1' },
+        strings: { entity: 'pilots:cx1' }
       })
       await commands.get('su')?.execute(interaction)
 

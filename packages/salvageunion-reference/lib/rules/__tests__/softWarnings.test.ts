@@ -12,14 +12,14 @@ import {
   evaluatePilotWarnings,
   evaluateSoftWarnings,
   PILOT_ABILITY_CAP,
-  SALVAGER_ABILITY_CAP,
+  SALVAGER_ABILITY_CAP
 } from '../softWarnings'
 import type {
   AbilityInput,
   EditSnapshot,
   MechSnapshot,
   PilotSnapshot,
-  SoftWarningContext,
+  SoftWarningContext
 } from '../types'
 
 // ---------------------------------------------------------------------------
@@ -48,20 +48,20 @@ function sixCorePilot(extra: AbilityInput[] = []): PilotSnapshot {
       core('B1', 'Forging', 1),
       core('B2', 'Forging', 2),
       core('B3', 'Forging', 3),
-      ...extra,
+      ...extra
     ],
-    classTier: 'base',
+    classTier: 'base'
   }
 }
 
 const basePilot: PilotSnapshot = {
   abilities: [core('Basic Training', 'Mechanical Knowledge', 1)],
-  classTier: 'base',
+  classTier: 'base'
 }
 
 const baseMech: MechSnapshot = {
   techLevel: 2,
-  systems: [{ ref: 'Locomotion System' }],
+  systems: [{ ref: 'Locomotion System' }]
 }
 
 const pilotCtx: SoftWarningContext = { entityType: 'pilot' }
@@ -80,18 +80,18 @@ function evalPilot(before: PilotSnapshot, after: PilotSnapshot) {
 describe('evaluatePilotWarnings — tree order', () => {
   it('returns no warnings for an in-order tree', () => {
     const after: PilotSnapshot = {
-      abilities: [core('A1', 'Forging', 1), core('A2', 'Forging', 2)],
+      abilities: [core('A1', 'Forging', 1), core('A2', 'Forging', 2)]
     }
     expect(evalPilot(basePilot, after)).toHaveLength(0)
   })
 
   it('warns when a level-2 ability is taken without level 1 of its tree', () => {
     const after: PilotSnapshot = {
-      abilities: [core('Mech-Gyver', 'Forging', 2)],
+      abilities: [core('Mech-Gyver', 'Forging', 2)]
     }
     const warnings = evalPilot(basePilot, after)
-    expect(warnings.some((w) => w.code === 'ABILITY_TREE_ORDER')).toBe(true)
-    const warning = warnings.find((w) => w.code === 'ABILITY_TREE_ORDER')
+    expect(warnings.some(w => w.code === 'ABILITY_TREE_ORDER')).toBe(true)
+    const warning = warnings.find(w => w.code === 'ABILITY_TREE_ORDER')
     expect(warning?.severity).toBe('warn')
     expect(warning?.message).toContain('Mech-Gyver')
     expect(warning?.message).toContain('Forging')
@@ -99,16 +99,16 @@ describe('evaluatePilotWarnings — tree order', () => {
 
   it('lists every missing lower level', () => {
     const after: PilotSnapshot = {
-      abilities: [core('Auto-Turret', 'Forging', 3)],
+      abilities: [core('Auto-Turret', 'Forging', 3)]
     }
     const warnings = evalPilot(basePilot, after)
-    const warning = warnings.find((w) => w.code === 'ABILITY_TREE_ORDER')
+    const warning = warnings.find(w => w.code === 'ABILITY_TREE_ORDER')
     expect(warning?.message).toContain('1 and 2')
   })
 
   it('skips un-enriched abilities (no tree/level data)', () => {
     const after: PilotSnapshot = {
-      abilities: [{ ref: 'mystery-slug' }],
+      abilities: [{ ref: 'mystery-slug' }]
     }
     expect(evalPilot(basePilot, after)).toHaveLength(0)
   })
@@ -122,16 +122,16 @@ describe('evaluatePilotWarnings — advanced gate', () => {
   it('no warning when 6 core abilities incl. a complete tree are present', () => {
     const after = sixCorePilot([adv('Union Engineer')])
     expect(
-      evalPilot(basePilot, after).filter((w) => w.code === 'ADVANCED_ABILITY_PREREQUISITE')
+      evalPilot(basePilot, after).filter(w => w.code === 'ADVANCED_ABILITY_PREREQUISITE')
     ).toHaveLength(0)
   })
 
   it('warns when an advanced ability is taken without 6 core abilities', () => {
     const after: PilotSnapshot = {
-      abilities: [core('A1', 'Forging', 1), adv('Union Engineer')],
+      abilities: [core('A1', 'Forging', 1), adv('Union Engineer')]
     }
     const warnings = evalPilot(basePilot, after)
-    const warning = warnings.find((w) => w.code === 'ADVANCED_ABILITY_PREREQUISITE')
+    const warning = warnings.find(w => w.code === 'ADVANCED_ABILITY_PREREQUISITE')
     expect(warning).toBeDefined()
     expect(warning?.message).toContain('Union Engineer')
     expect(warning?.message).toContain('6 Core')
@@ -146,12 +146,12 @@ describe('evaluatePilotWarnings — advanced gate', () => {
         core('B2', 'Forging', 2),
         core('C1', 'Mech-Tech', 1),
         core('C2', 'Mech-Tech', 2),
-        adv('Union Engineer'),
-      ],
+        adv('Union Engineer')
+      ]
     }
-    expect(
-      evalPilot(basePilot, after).some((w) => w.code === 'ADVANCED_ABILITY_PREREQUISITE')
-    ).toBe(true)
+    expect(evalPilot(basePilot, after).some(w => w.code === 'ADVANCED_ABILITY_PREREQUISITE')).toBe(
+      true
+    )
   })
 })
 
@@ -161,17 +161,17 @@ describe('evaluatePilotWarnings — legendary gates', () => {
       adv('X1', 'Advanced Engineer', 1),
       adv('X2', 'Advanced Engineer', 2),
       adv('X3', 'Advanced Engineer', 3),
-      leg('Omega'),
+      leg('Omega')
     ])
     expect(
-      evalPilot(basePilot, after).filter((w) => w.code === 'LEGENDARY_ABILITY_PREREQUISITE')
+      evalPilot(basePilot, after).filter(w => w.code === 'LEGENDARY_ABILITY_PREREQUISITE')
     ).toHaveLength(0)
   })
 
   it('warns when a legendary ability lacks the 6-core + 3-advanced gate', () => {
     const after = sixCorePilot([leg('Omega')])
     const warning = evalPilot(basePilot, after).find(
-      (w) => w.code === 'LEGENDARY_ABILITY_PREREQUISITE'
+      w => w.code === 'LEGENDARY_ABILITY_PREREQUISITE'
     )
     expect(warning).toBeDefined()
     expect(warning?.message).toContain('Omega')
@@ -183,9 +183,9 @@ describe('evaluatePilotWarnings — legendary gates', () => {
       adv('X2', 'Advanced Engineer', 2),
       adv('X3', 'Advanced Engineer', 3),
       leg('Omega'),
-      leg('Alpha', 'Legendary Hauler'),
+      leg('Alpha', 'Legendary Hauler')
     ])
-    expect(evalPilot(basePilot, after).some((w) => w.code === 'ONE_LEGENDARY_LIMIT')).toBe(true)
+    expect(evalPilot(basePilot, after).some(w => w.code === 'ONE_LEGENDARY_LIMIT')).toBe(true)
   })
 })
 
@@ -198,9 +198,9 @@ describe('evaluatePilotWarnings — class prerequisite', () => {
     const after: PilotSnapshot = {
       abilities: basePilot.abilities,
       classTier: 'advanced-hybrid',
-      className: 'Cyborg',
+      className: 'Cyborg'
     }
-    const warning = evalPilot(basePilot, after).find((w) => w.code === 'CLASS_PREREQUISITE')
+    const warning = evalPilot(basePilot, after).find(w => w.code === 'CLASS_PREREQUISITE')
     expect(warning).toBeDefined()
     expect(warning?.message).toContain('Cyborg')
   })
@@ -209,10 +209,10 @@ describe('evaluatePilotWarnings — class prerequisite', () => {
     const after: PilotSnapshot = {
       ...sixCorePilot(),
       classTier: 'advanced-hybrid',
-      className: 'Cyborg',
+      className: 'Cyborg'
     }
     expect(
-      evalPilot(sixCorePilot(), after).filter((w) => w.code === 'CLASS_PREREQUISITE')
+      evalPilot(sixCorePilot(), after).filter(w => w.code === 'CLASS_PREREQUISITE')
     ).toHaveLength(0)
   })
 
@@ -220,10 +220,10 @@ describe('evaluatePilotWarnings — class prerequisite', () => {
     const specialised: PilotSnapshot = {
       abilities: basePilot.abilities,
       classTier: 'advanced-hybrid',
-      className: 'Cyborg',
+      className: 'Cyborg'
     }
     expect(
-      evalPilot(specialised, specialised).filter((w) => w.code === 'CLASS_PREREQUISITE')
+      evalPilot(specialised, specialised).filter(w => w.code === 'CLASS_PREREQUISITE')
     ).toHaveLength(0)
   })
 })
@@ -236,36 +236,36 @@ describe('evaluatePilotWarnings — ability count cap', () => {
   function pilotWithAbilities(count: number, isSalvager = false): PilotSnapshot {
     return {
       abilities: Array.from({ length: count }, (_, i) => ({
-        ref: `Ability ${i}`,
+        ref: `Ability ${i}`
       })),
-      isSalvager,
+      isSalvager
     }
   }
 
   it('no warning at the cap (10)', () => {
     const after = pilotWithAbilities(PILOT_ABILITY_CAP)
     const warnings = evaluatePilotWarnings({ before: after, after }, pilotCtx)
-    expect(warnings.filter((w) => w.code === 'PILOT_ABILITY_CAP_EXCEEDED')).toHaveLength(0)
+    expect(warnings.filter(w => w.code === 'PILOT_ABILITY_CAP_EXCEEDED')).toHaveLength(0)
   })
 
   it('warns beyond 10 abilities', () => {
     const after = pilotWithAbilities(PILOT_ABILITY_CAP + 1)
     const warnings = evaluatePilotWarnings({ before: after, after }, pilotCtx)
-    expect(warnings.some((w) => w.code === 'PILOT_ABILITY_CAP_EXCEEDED')).toBe(true)
+    expect(warnings.some(w => w.code === 'PILOT_ABILITY_CAP_EXCEEDED')).toBe(true)
   })
 
   it('Salvager cap is 12', () => {
     const at12 = pilotWithAbilities(SALVAGER_ABILITY_CAP, true)
     expect(
       evaluatePilotWarnings({ before: at12, after: at12 }, pilotCtx).filter(
-        (w) => w.code === 'PILOT_ABILITY_CAP_EXCEEDED'
+        w => w.code === 'PILOT_ABILITY_CAP_EXCEEDED'
       )
     ).toHaveLength(0)
 
     const at13 = pilotWithAbilities(SALVAGER_ABILITY_CAP + 1, true)
     expect(
       evaluatePilotWarnings({ before: at13, after: at13 }, pilotCtx).some(
-        (w) => w.code === 'PILOT_ABILITY_CAP_EXCEEDED'
+        w => w.code === 'PILOT_ABILITY_CAP_EXCEEDED'
       )
     ).toBe(true)
   })
@@ -279,7 +279,7 @@ describe('evaluateMechWarnings — system dependency', () => {
   it('returns no warnings when no systems are removed', () => {
     const snapshot: EditSnapshot<MechSnapshot> = {
       before: baseMech,
-      after: baseMech,
+      after: baseMech
     }
     const warnings = evaluateMechWarnings(snapshot, mechCtx)
     expect(warnings).toHaveLength(0)
@@ -287,16 +287,16 @@ describe('evaluateMechWarnings — system dependency', () => {
 
   it('warns when a system that another system depends on is removed', () => {
     const before: MechSnapshot = {
-      systems: [{ ref: 'Power Core' }, { ref: 'Laser Cannon', requires: ['Power Core'] }],
+      systems: [{ ref: 'Power Core' }, { ref: 'Laser Cannon', requires: ['Power Core'] }]
     }
     const after: MechSnapshot = {
-      systems: [{ ref: 'Laser Cannon', requires: ['Power Core'] }], // Power Core removed
+      systems: [{ ref: 'Laser Cannon', requires: ['Power Core'] }] // Power Core removed
     }
     const snapshot: EditSnapshot<MechSnapshot> = { before, after }
     const warnings = evaluateMechWarnings(snapshot, mechCtx)
 
-    expect(warnings.some((w) => w.code === 'SYSTEM_DEPENDENCY_REMOVED')).toBe(true)
-    const warning = warnings.find((w) => w.code === 'SYSTEM_DEPENDENCY_REMOVED')
+    expect(warnings.some(w => w.code === 'SYSTEM_DEPENDENCY_REMOVED')).toBe(true)
+    const warning = warnings.find(w => w.code === 'SYSTEM_DEPENDENCY_REMOVED')
     expect(warning?.severity).toBe('warn')
     expect(warning?.message).toContain('Laser Cannon')
     expect(warning?.message).toContain('Power Core')
@@ -304,14 +304,14 @@ describe('evaluateMechWarnings — system dependency', () => {
 
   it('does not warn when removed system has no dependents', () => {
     const before: MechSnapshot = {
-      systems: [{ ref: 'Locomotion System' }, { ref: 'Armour Plating' }],
+      systems: [{ ref: 'Locomotion System' }, { ref: 'Armour Plating' }]
     }
     const after: MechSnapshot = {
-      systems: [{ ref: 'Armour Plating' }], // Locomotion removed, nobody depends on it
+      systems: [{ ref: 'Armour Plating' }] // Locomotion removed, nobody depends on it
     }
     const snapshot: EditSnapshot<MechSnapshot> = { before, after }
     const warnings = evaluateMechWarnings(snapshot, mechCtx)
-    expect(warnings.filter((w) => w.code === 'SYSTEM_DEPENDENCY_REMOVED')).toHaveLength(0)
+    expect(warnings.filter(w => w.code === 'SYSTEM_DEPENDENCY_REMOVED')).toHaveLength(0)
   })
 })
 
@@ -323,56 +323,56 @@ describe('evaluateSoftWarnings — tech-level downgrade', () => {
   it('warns on tech-level downgrade for a mech', () => {
     const ctx: SoftWarningContext = {
       entityType: 'mech',
-      techLevelDowngraded: true,
+      techLevelDowngraded: true
     }
     const snapshot: EditSnapshot<MechSnapshot> = {
       before: baseMech,
-      after: baseMech,
+      after: baseMech
     }
     const warnings = evaluateSoftWarnings(snapshot.before, snapshot.after, ctx)
 
-    expect(warnings.some((w) => w.code === 'TECH_LEVEL_DOWNGRADE')).toBe(true)
+    expect(warnings.some(w => w.code === 'TECH_LEVEL_DOWNGRADE')).toBe(true)
   })
 
   it('adds an additional warning when scrap refund is skipped', () => {
     const ctx: SoftWarningContext = {
       entityType: 'mech',
       techLevelDowngraded: true,
-      scrapRefundSkipped: true,
+      scrapRefundSkipped: true
     }
     const snapshot: EditSnapshot<MechSnapshot> = {
       before: baseMech,
-      after: baseMech,
+      after: baseMech
     }
     const warnings = evaluateSoftWarnings(snapshot.before, snapshot.after, ctx)
 
-    expect(warnings.some((w) => w.code === 'TECH_LEVEL_DOWNGRADE')).toBe(true)
-    expect(warnings.some((w) => w.code === 'TECH_LEVEL_DOWNGRADE_NO_REFUND')).toBe(true)
+    expect(warnings.some(w => w.code === 'TECH_LEVEL_DOWNGRADE')).toBe(true)
+    expect(warnings.some(w => w.code === 'TECH_LEVEL_DOWNGRADE_NO_REFUND')).toBe(true)
   })
 
   it('does not warn when techLevelDowngraded is false', () => {
     const ctx: SoftWarningContext = {
       entityType: 'mech',
-      techLevelDowngraded: false,
+      techLevelDowngraded: false
     }
     const snapshot: EditSnapshot<MechSnapshot> = {
       before: baseMech,
-      after: baseMech,
+      after: baseMech
     }
     const warnings = evaluateSoftWarnings(snapshot.before, snapshot.after, ctx)
 
-    expect(warnings.filter((w) => w.code === 'TECH_LEVEL_DOWNGRADE')).toHaveLength(0)
+    expect(warnings.filter(w => w.code === 'TECH_LEVEL_DOWNGRADE')).toHaveLength(0)
   })
 
   it('warns on tech-level downgrade for a crawler', () => {
     const ctx: SoftWarningContext = {
       entityType: 'crawler',
-      techLevelDowngraded: true,
+      techLevelDowngraded: true
     }
     const fakeCrawler: MechSnapshot = { systems: [] }
     const warnings = evaluateSoftWarnings(fakeCrawler, fakeCrawler, ctx)
 
-    expect(warnings.some((w) => w.code === 'TECH_LEVEL_DOWNGRADE')).toBe(true)
+    expect(warnings.some(w => w.code === 'TECH_LEVEL_DOWNGRADE')).toBe(true)
   })
 })
 
@@ -383,24 +383,24 @@ describe('evaluateSoftWarnings — tech-level downgrade', () => {
 describe('evaluateSoftWarnings — dispatch by entityType', () => {
   it('dispatches pilot warnings correctly', () => {
     const after: PilotSnapshot = {
-      abilities: [core('Out of Order', 'Forging', 3)],
+      abilities: [core('Out of Order', 'Forging', 3)]
     }
     const warnings = evaluateSoftWarnings(basePilot, after, pilotCtx)
-    expect(warnings.some((w) => w.code === 'ABILITY_TREE_ORDER')).toBe(true)
+    expect(warnings.some(w => w.code === 'ABILITY_TREE_ORDER')).toBe(true)
   })
 
   it('dispatches mech warnings correctly', () => {
     const before: MechSnapshot = {
       systems: [
         { ref: 'Core', requires: [] },
-        { ref: 'Weapon', requires: ['Core'] },
-      ],
+        { ref: 'Weapon', requires: ['Core'] }
+      ]
     }
     const after: MechSnapshot = {
-      systems: [{ ref: 'Weapon', requires: ['Core'] }],
+      systems: [{ ref: 'Weapon', requires: ['Core'] }]
     }
     const warnings = evaluateSoftWarnings(before, after, mechCtx)
-    expect(warnings.some((w) => w.code === 'SYSTEM_DEPENDENCY_REMOVED')).toBe(true)
+    expect(warnings.some(w => w.code === 'SYSTEM_DEPENDENCY_REMOVED')).toBe(true)
   })
 
   it('returns empty array for an unchanged in-order pilot', () => {

@@ -20,20 +20,20 @@ describe('actionFacets', () => {
       actionType: 'Turn',
       range: ['Close', 'Medium'],
       damage: { amount: 4, damageType: 'SP' },
-      traits: [{ type: 'explosive', amount: 1 }],
+      traits: [{ type: 'explosive', amount: 1 }]
     })
-    expect(cells.map((c) => [c.label, c.value])).toEqual([
+    expect(cells.map(c => [c.label, c.value])).toEqual([
       ['Turn Action', undefined],
       ['Range', 'Close / Medium'],
       ['Damage', '4 SP'],
-      ['Explosive', '1'],
+      ['Explosive', '1']
     ])
   })
 
   test('a split action type reads Mech first, as the book prints it', () => {
-    expect(actionFacets({ actionType: 'Short' }, 'Turn').map((c) => c.label)).toEqual([
+    expect(actionFacets({ actionType: 'Short' }, 'Turn').map(c => c.label)).toEqual([
       'Turn Action (Mech)',
-      'Short Action (Pilot)',
+      'Short Action (Pilot)'
     ])
   })
 })

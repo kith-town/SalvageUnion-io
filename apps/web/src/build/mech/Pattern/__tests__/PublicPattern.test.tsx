@@ -21,7 +21,7 @@ const NOT_LISTED = { listed: false, hidden: false, reported: false, mine: false,
 // Module scope, before the imports below — see `serverMock.ts`. The mock
 // answers only the Games list; the router and sign-in are stand-ins.
 const serverMocks = await installServerMocks({
-  router: true,
+  router: true
 })
 afterAll(() => serverMocks.restore())
 
@@ -40,7 +40,7 @@ const STATUS = sharedPaths.homebrew('pat-tow-rig')
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 const SIGNED_OUT: SyncState = { ...CONNECTED, status: 'signedOut', canWrite: false }
 
@@ -53,7 +53,7 @@ const body = {
   modules: ['comms-module'],
   cargoLots: [],
   notes: 'Rig first, rivet later.',
-  createdAt: FIXTURE_NOW,
+  createdAt: FIXTURE_NOW
 }
 
 function answer(over: Record<string, unknown> = {}) {
@@ -64,7 +64,7 @@ function answer(over: Record<string, unknown> = {}) {
     builtCount: 3,
     mine: false,
     visibility: null,
-    ...over,
+    ...over
   }
 }
 
@@ -78,7 +78,7 @@ function sharing(visibility: 'private' | 'link') {
 async function settle(done: () => boolean): Promise<void> {
   for (let i = 0; i < 200 && !done(); i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
 }
@@ -94,7 +94,7 @@ function renderAs(connection: SyncState) {
 beforeEach(() => {
   useUnits.setState({
     mechs: [],
-    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true },
+    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true }
   })
   usePatterns.setState({ mechPatterns: [], hydrated: true })
   serverMocks.navigations.length = 0
@@ -157,8 +157,8 @@ describe('a shared pattern reads like the book and says a player made it', () =>
     answerRoutes({ [STATUS]: NOT_LISTED, [PAGE]: answer() })
     const { container } = renderAs(SIGNED_OUT)
 
-    const hrefs = [...container.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'))
-    expect(hrefs.filter((href) => href?.startsWith('/chassis/'))).toEqual([])
+    const hrefs = [...container.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))
+    expect(hrefs.filter(href => href?.startsWith('/chassis/'))).toEqual([])
   })
 
   test('its trail matches the top nav: Training Bay // Patterns, for a reader too (r7 G7)', () => {
@@ -166,13 +166,13 @@ describe('a shared pattern reads like the book and says a player made it', () =>
     const { container } = renderAs(SIGNED_OUT)
 
     const trail = container.querySelector('.su-crumbs--band')
-    const links = [...(trail?.querySelectorAll('a[href]') ?? [])].map((a) => [
+    const links = [...(trail?.querySelectorAll('a[href]') ?? [])].map(a => [
       a.textContent,
-      a.getAttribute('href'),
+      a.getAttribute('href')
     ])
     expect(links).toEqual([
       ['Training Bay', '/'],
-      ['Patterns', '/patterns'],
+      ['Patterns', '/patterns']
     ])
   })
 
@@ -213,19 +213,19 @@ describe('signed in', () => {
   test('its maker’s own page leads back to Training Bay // Patterns, and private it credits no one in its band (r6 E11)', () => {
     answerRoutes({
       [STATUS]: NOT_LISTED,
-      [PAGE]: answer({ mine: true, visibility: 'private' }),
+      [PAGE]: answer({ mine: true, visibility: 'private' })
     })
     usePatterns.setState({ mechPatterns: [body as never], hydrated: true })
     const { container } = renderAs(CONNECTED)
     const trail = container.querySelector('.su-crumbs--band')
     expect(
-      [...(trail?.querySelectorAll('a[href]') ?? [])].map((a) => [
+      [...(trail?.querySelectorAll('a[href]') ?? [])].map(a => [
         a.textContent,
-        a.getAttribute('href'),
+        a.getAttribute('href')
       ])
     ).toEqual([
       ['Training Bay', '/'],
-      ['Patterns', '/patterns'],
+      ['Patterns', '/patterns']
     ])
     expect(container.querySelector('.su-entity-stamps')?.textContent).not.toContain('Made by')
   })
@@ -233,7 +233,7 @@ describe('signed in', () => {
   test('its maker renames it on its page, and the tab is named for it (U11)', async () => {
     answerRoutes({
       [STATUS]: NOT_LISTED,
-      [PAGE]: answer({ mine: true, visibility: 'private' }),
+      [PAGE]: answer({ mine: true, visibility: 'private' })
     })
     usePatterns.setState({ mechPatterns: [body as never], hydrated: true })
     renderAs(CONNECTED)
@@ -255,7 +255,7 @@ describe('signed in', () => {
     await act(async () => {
       fireEvent.click(
         within(field.closest('[role="dialog"]') as HTMLElement).getByRole('button', {
-          name: 'Rename',
+          name: 'Rename'
         })
       )
     })
@@ -266,20 +266,20 @@ describe('signed in', () => {
   test('its maker edits its description on its page (r4 E13)', async () => {
     answerRoutes({
       [STATUS]: NOT_LISTED,
-      [PAGE]: answer({ mine: true, visibility: 'private' }),
+      [PAGE]: answer({ mine: true, visibility: 'private' })
     })
     usePatterns.setState({ mechPatterns: [body as never], hydrated: true })
     renderAs(CONNECTED)
     await fromMenu('Edit description')
     const field = (await screen.findByRole('textbox', {
-      name: 'Pattern description',
+      name: 'Pattern description'
     })) as HTMLTextAreaElement
     expect(field.value).toBe('Rig first, rivet later.')
     fireEvent.change(field, { target: { value: 'Tow, then weld.' } })
     await act(async () => {
       fireEvent.click(
         within(field.closest('[role="dialog"]') as HTMLElement).getByRole('button', {
-          name: 'Save',
+          name: 'Save'
         })
       )
     })
@@ -290,7 +290,7 @@ describe('signed in', () => {
   test('its maker deletes it from its page: it asks nothing, leaves for Patterns, and is deleted once its Undo is gone (r6 E3)', async () => {
     answerRoutes({
       [STATUS]: NOT_LISTED,
-      [PAGE]: answer({ mine: true, visibility: 'private' }),
+      [PAGE]: answer({ mine: true, visibility: 'private' })
     })
     usePatterns.setState({ mechPatterns: [body as never], hydrated: true })
     renderAs(CONNECTED)
@@ -342,16 +342,16 @@ describe('signed in', () => {
           name: 'Tow Rig 1',
           ...built,
           systems: body.systems,
-          modules: body.modules,
+          modules: body.modules
         }),
         mechFixture({
           id: 'm-behind',
           name: 'Tow Rig 2',
           ...built,
           systems: ['rigging-arm'],
-          modules: ['comms-module'],
-        }),
-      ],
+          modules: ['comms-module']
+        })
+      ]
     })
     answerRoutes({ [STATUS]: NOT_LISTED, [PAGE]: answer() })
     renderAs(CONNECTED)
@@ -370,16 +370,14 @@ describe('signed in', () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Bring all up to date' }))
     })
     await settle(
-      () => useUnits.getState().mechs.find((m) => m.id === 'm-behind')?.systems.length === 2
+      () => useUnits.getState().mechs.find(m => m.id === 'm-behind')?.systems.length === 2
     )
-    expect(useUnits.getState().mechs.find((m) => m.id === 'm-behind')?.systems).toEqual(
-      body.systems
-    )
+    expect(useUnits.getState().mechs.find(m => m.id === 'm-behind')?.systems).toEqual(body.systems)
     // Its notice says what it did, and its Undo puts the old loadout back.
     const { toast } = await import('../../../../components/index')
     const line = toast
       .getToasts()
-      .find((t) => 'title' in t && t.title === 'Tow Rig 2 now matches Tow Rig.') as
+      .find(t => 'title' in t && t.title === 'Tow Rig 2 now matches Tow Rig.') as
       | { action?: { onClick: (event: never) => void } }
       | undefined
     expect(line?.action).toBeDefined()
@@ -387,10 +385,10 @@ describe('signed in', () => {
       line?.action?.onClick(undefined as never)
     })
     await settle(
-      () => useUnits.getState().mechs.find((m) => m.id === 'm-behind')?.systems.length === 1
+      () => useUnits.getState().mechs.find(m => m.id === 'm-behind')?.systems.length === 1
     )
-    expect(useUnits.getState().mechs.find((m) => m.id === 'm-behind')?.systems).toEqual([
-      'rigging-arm',
+    expect(useUnits.getState().mechs.find(m => m.id === 'm-behind')?.systems).toEqual([
+      'rigging-arm'
     ])
     toast.dismiss()
   })
@@ -443,8 +441,8 @@ describe('signed in', () => {
       {
         gameId: null,
         name: 'shelf.setPatternVisibility',
-        args: { patternId: 'pat-tow-rig', visibility: 'link' },
-      },
+        args: { patternId: 'pat-tow-rig', visibility: 'link' }
+      }
     ])
   })
 

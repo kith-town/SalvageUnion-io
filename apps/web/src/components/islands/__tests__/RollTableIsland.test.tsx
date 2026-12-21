@@ -49,7 +49,7 @@ describe('the roll-table page, before a roll (the server markup)', () => {
     )
     const fills = within(table)
       .getAllByRole('listitem')
-      .map((row) => row.style.backgroundColor)
+      .map(row => row.style.backgroundColor)
     expect(fills.slice(0, 2)).toEqual(['var(--color-paper)', 'var(--su-roll-band)'])
   })
 
@@ -111,7 +111,7 @@ function rowsOffScreen() {
       height: 40,
       x: 0,
       y: below,
-      toJSON: () => ({}),
+      toJSON: () => ({})
     } as DOMRect
   })
 }
@@ -164,7 +164,7 @@ describe('RollTableIsland', () => {
     render(
       <RollTableIsland
         data={coreMechanic()}
-        dieFor={(tableName) => {
+        dieFor={tableName => {
           asked.push(tableName)
           return die()
         }}

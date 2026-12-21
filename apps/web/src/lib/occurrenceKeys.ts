@@ -12,7 +12,7 @@
  */
 export function occurrenceKeys(values: readonly string[]): string[] {
   const seen = new Map<string, number>()
-  return values.map((value) => {
+  return values.map(value => {
     const n = seen.get(value) ?? 0
     seen.set(value, n + 1)
     return `${value}#${n}`

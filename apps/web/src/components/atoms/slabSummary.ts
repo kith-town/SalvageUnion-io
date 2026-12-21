@@ -40,17 +40,17 @@ export function slabSummary(
   context: { children?: readonly SummaryFact[]; parent?: readonly SummaryFact[] } = {}
 ): SlabCount[] {
   const said = new Set([...(context.children ?? []), ...(context.parent ?? [])].map(reading))
-  return counts.filter((count) => !said.has(reading(count))).slice(0, SUMMARY_BUDGET)
+  return counts.filter(count => !said.has(reading(count))).slice(0, SUMMARY_BUDGET)
 }
 
 /** A summary's counts as `Chips` facts: measures (totals and caps), in order. */
 export function summaryFacts(counts: readonly SlabCount[]): StatItem[] {
-  return counts.map((count) => ({
+  return counts.map(count => ({
     key: `summary-${count.label}`,
     label: count.label,
     value: count.value,
     group: 'capacity',
     ...(count.max !== undefined ? { outOfMax: count.max } : {}),
-    ...(count.state ? { state: count.state } : {}),
+    ...(count.state ? { state: count.state } : {})
   }))
 }

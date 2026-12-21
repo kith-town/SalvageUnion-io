@@ -35,7 +35,7 @@ export function CallsignStep({ name, callsign, onChange, _rollDeps }: CallsignSt
           id="pilot-callsign"
           type="text"
           value={callsign}
-          onChange={(e) => onChange('callsign', e.target.value)}
+          onChange={e => onChange('callsign', e.target.value)}
           placeholder={
             (callsignRequired ? '' : name.trim()) || buildWizardCopy('yourPilotCallsign')
           }
@@ -43,7 +43,7 @@ export function CallsignStep({ name, callsign, onChange, _rollDeps }: CallsignSt
         />
         <RollTableButton
           field={PILOT_IDENTITY_ROLLS.callsign}
-          onRoll={(value) => onChange('callsign', value)}
+          onRoll={value => onChange('callsign', value)}
           ariaLabel={buildWizardCopy('roll', { lowerCase: 'callsign' })}
           _deps={_rollDeps}
         />
@@ -62,7 +62,7 @@ export function CallsignStep({ name, callsign, onChange, _rollDeps }: CallsignSt
           id="pilot-name"
           type="text"
           value={name}
-          onChange={(e) => onChange('name', e.target.value)}
+          onChange={e => onChange('name', e.target.value)}
           // Left blank, it is the Callsign: the placeholder shows it.
           placeholder={
             (callsignRequired ? callsign.trim() : '') || buildWizardCopy('yourPilotsRealName')
@@ -71,7 +71,7 @@ export function CallsignStep({ name, callsign, onChange, _rollDeps }: CallsignSt
         />
         <RollTableButton
           field={PILOT_IDENTITY_ROLLS.name}
-          onRoll={(value) => onChange('name', value)}
+          onRoll={value => onChange('name', value)}
           ariaLabel={buildWizardCopy('roll', { lowerCase: 'name' })}
           _deps={_rollDeps}
         />

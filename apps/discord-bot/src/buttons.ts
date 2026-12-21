@@ -17,7 +17,7 @@ import {
   buildPostedRollMessage,
   buildRollMessage,
   buildSeeTableMessage,
-  logPublicRoll,
+  logPublicRoll
 } from './commands/roll'
 import { v2Reply } from './container'
 import { decodeRollRequest, parseCustomId } from './customId'
@@ -42,7 +42,7 @@ export async function handleButtonInteraction(
     // Not one of our buttons, or a malformed id — nothing we can act on.
     await interaction.reply({
       content: 'This button is no longer supported.',
-      flags: MessageFlags.Ephemeral,
+      flags: MessageFlags.Ephemeral
     })
     return
   }
@@ -73,7 +73,7 @@ export async function handleButtonInteraction(
     if (!read) {
       await interaction.reply({
         content: 'That entry is no longer in the reference.',
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       })
       return
     }
@@ -89,7 +89,7 @@ export async function handleButtonInteraction(
     if (!open) {
       await interaction.reply({
         content: 'That entry is no longer in the reference.',
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       })
       return
     }
@@ -115,7 +115,7 @@ export async function handleButtonInteraction(
   if (request?.ownerId !== undefined && request.ownerId !== interaction.user.id) {
     await interaction.reply({
       content: `Only the person who rolled can roll this again. Roll it yourself with \`/su roll table: ${request.tableName}\`.`,
-      flags: MessageFlags.Ephemeral,
+      flags: MessageFlags.Ephemeral
     })
     return
   }

@@ -23,7 +23,7 @@ import {
   bookPatternsOf,
   chassisWithPatterns,
   isStartingBookPattern,
-  mechFromBookPattern,
+  mechFromBookPattern
 } from '../../../lib/patterns/bookPatterns'
 import { countedLoadout, loadoutSlots } from '../../../lib/patterns/patterns'
 import { mechScrap, scrapSplit } from '../../../lib/rules/mechScrap'
@@ -36,13 +36,13 @@ import { builtToast, mechNamesTaken } from './buildConfirm.model'
 const STACK = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 const ROW = {
   alignItems: 'flex-end',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 const PICK = { flex: '1 1 12rem', minWidth: 0 } satisfies CSSProperties
 const FILL = { width: '100%' } satisfies CSSProperties
@@ -51,12 +51,12 @@ const TOTALS = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 /** A loadout's lines, copies counted: `Mini Mortar ×2, Chainsaw Arm`. */
 const counted = (lines: readonly { name: string; count: number }[]) =>
-  lines.map((line) => (line.count > 1 ? `${line.name} ×${line.count}` : line.name)).join(', ')
+  lines.map(line => (line.count > 1 ? `${line.name} ×${line.count}` : line.name)).join(', ')
 
 type BookPatternBuildProps = {
   /** The deep link's pick, as slugs; either may name nothing. */
@@ -75,9 +75,9 @@ export function BookPatternBuild({ chassis, pattern, onBuilt, gameId }: BookPatt
   const [allLevels, setAllLevels] = useState(
     () =>
       chassis !== undefined &&
-      every.some((c) => nameToSlug(c.name) === chassis && !isLegalCreationChassis(c.techLevel))
+      every.some(c => nameToSlug(c.name) === chassis && !isLegalCreationChassis(c.techLevel))
   )
-  const pool = allLevels ? every : every.filter((c) => isLegalCreationChassis(c.techLevel))
+  const pool = allLevels ? every : every.filter(c => isLegalCreationChassis(c.techLevel))
   const [patternSlug, setPatternSlug] = useState(pattern ?? '')
   // A deep link that names a pattern lands on its Build With This, in view.
   const linked = bookPattern(chassis, pattern) !== undefined
@@ -88,9 +88,9 @@ export function BookPatternBuild({ chassis, pattern, onBuilt, gameId }: BookPatt
     act.current?.scrollIntoView?.({ block: 'center' })
   }, [linked])
   const [askSignIn, setAskSignIn] = useState(false)
-  const picked = pool.find((c) => nameToSlug(c.name) === chassisSlug)
+  const picked = pool.find(c => nameToSlug(c.name) === chassisSlug)
   const patterns = picked ? bookPatternsOf(picked) : []
-  const chosen = patterns.find((p) => nameToSlug(p.name) === patternSlug)
+  const chosen = patterns.find(p => nameToSlug(p.name) === patternSlug)
   const input = picked && chosen ? mechFromBookPattern(picked, chosen) : undefined
   const starting =
     picked !== undefined && chosen !== undefined && isStartingBookPattern(picked, chosen)
@@ -104,7 +104,7 @@ export function BookPatternBuild({ chassis, pattern, onBuilt, gameId }: BookPatt
       if (!picked || !chosen) throw new Error(mechCopy('pickAChassisFirst'))
       return useUnits.getState().create('mech', {
         ...mechFromBookPattern(picked, chosen, mechNamesTaken()),
-        ...(gameId === undefined ? {} : moveTo({ kind: 'game', gameId })),
+        ...(gameId === undefined ? {} : moveTo({ kind: 'game', gameId }))
       })
     },
     { failure: mechCopy('theMechCouldNotBe2') }
@@ -131,14 +131,14 @@ export function BookPatternBuild({ chassis, pattern, onBuilt, gameId }: BookPatt
             <Select
               aria-label={mechCopy('bookChassis')}
               value={chassisSlug}
-              onChange={(e) => {
+              onChange={e => {
                 setChassisSlug(e.target.value)
                 setPatternSlug('')
               }}
               style={FILL}
             >
               <option value="">—</option>
-              {pool.map((c) => (
+              {pool.map(c => (
                 <option key={c.name} value={nameToSlug(c.name)}>
                   {`${c.name} (T${c.techLevel})`}
                 </option>
@@ -151,12 +151,12 @@ export function BookPatternBuild({ chassis, pattern, onBuilt, gameId }: BookPatt
             <Select
               aria-label={mechCopy('bookPattern')}
               value={patternSlug}
-              onChange={(e) => setPatternSlug(e.target.value)}
+              onChange={e => setPatternSlug(e.target.value)}
               disabled={!picked}
               style={FILL}
             >
               <option value="">{picked ? '—' : mechCopy('pickAChassisFirst')}</option>
-              {patterns.map((p) => (
+              {patterns.map(p => (
                 <option key={p.name} value={nameToSlug(p.name)}>
                   {p.name}
                 </option>
@@ -189,7 +189,7 @@ export function BookPatternBuild({ chassis, pattern, onBuilt, gameId }: BookPatt
               systems: `${slots.systemSlotsUsed}/${slots.systemSlotsMax}`,
               modules: `${slots.moduleSlotsUsed}/${slots.moduleSlotsMax}`,
               // Scrap as it is paid, by Tech Level (r5 D6).
-              scrap: scrapSplit(mechScrap(input)),
+              scrap: scrapSplit(mechScrap(input))
             })}
           </Text>
           {!starting && <Stat size="mini" label={mechCopy('notAStartingBuild')} />}

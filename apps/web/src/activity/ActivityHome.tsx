@@ -43,9 +43,9 @@ function ActivityGames({ only }: { only?: string }) {
   const channels = useGamesQuery('channelBindings.mine', {}) as MyChannels | undefined
   const pilots = useOwnUnits('pilot')
   const channelOf = new Map(
-    (channels?.games ?? []).map((g) => [g.gameId, channelTag(g.binding)] as const)
+    (channels?.games ?? []).map(g => [g.gameId, channelTag(g.binding)] as const)
   )
-  const shown = only === undefined ? games : games?.filter((game) => game._id === only)
+  const shown = only === undefined ? games : games?.filter(game => game._id === only)
   const manage = `${SITE_URL}${only === undefined ? `${GAMES_ROOT}/` : gamePath(only)}`
 
   return (
@@ -67,13 +67,13 @@ function ActivityGames({ only }: { only?: string }) {
           </p>
         ) : (
           <ul className="su-activity-games">
-            {shown.map((game) => (
+            {shown.map(game => (
               <PlayGameItem
                 key={game._id}
                 game={game}
-                pilots={gamePilots(pilots, game._id).map((p) => ({
+                pilots={gamePilots(pilots, game._id).map(p => ({
                   id: p.id,
-                  name: pilotCallsign(p),
+                  name: pilotCallsign(p)
                 }))}
                 channel={channelOf.get(game._id) ?? null}
               />
@@ -102,7 +102,7 @@ function ActivityHere({ channelId, instanceId }: { channelId: string; instanceId
   const launch = useGamesQuery('channelBindings.launch', { channelId })
   const bind = useServerAction(useGamesCall('channelBindings.bindHere'), {
     failure: activityCopy('bindDidNotLand'),
-    toastId: 'activity-bind-here',
+    toastId: 'activity-bind-here'
   })
   const navigate = useNavigate()
   const open = (gameId: string) => void navigate({ to: '/campaigns/$gameId', params: { gameId } })
@@ -125,14 +125,14 @@ function ActivityHere({ channelId, instanceId }: { channelId: string; instanceId
       ) : (
         <>
           <p className="su-activity-note">{activityCopy('runHereNote')}</p>
-          {launch.bindable.map((game) => (
+          {launch.bindable.map(game => (
             <Button
               key={game.gameId}
               variant="primary"
               size="compact"
               disabled={bind.pending}
               onClick={() =>
-                void bind.run({ channelId, gameId: game.gameId, instanceId }).then((done) => {
+                void bind.run({ channelId, gameId: game.gameId, instanceId }).then(done => {
                   if (done.ok) open(game.gameId)
                 })
               }

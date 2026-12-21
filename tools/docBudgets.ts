@@ -29,13 +29,13 @@ export const COLLAPSED_DOCS: Record<string, number> = {
   'docs/design-system/hard-rules.md': 17_150,
   'docs/design-system/ledger.md': 4_210,
   'docs/design-system/ruleset.md': 14_300,
-  'docs/ops/cloud-environment.md': 3_800,
+  'docs/ops/cloud-environment.md': 3_800
 }
 
 /** The sessions the repo budgets (`gates/lib/sessionLoad`), each held to `SESSION_CEILINGS`. */
 export const SESSION_PROFILES: Record<string, SessionProfile> = {
   web: { dirs: ['apps/web'], reads: [] },
-  bot: { dirs: ['apps/discord-bot'], reads: [] },
+  bot: { dirs: ['apps/discord-bot'], reads: [] }
 }
 
 /**
@@ -45,5 +45,5 @@ export const SESSION_PROFILES: Record<string, SessionProfile> = {
  */
 export const SESSION_CEILINGS: Record<string, number> = {
   web: 22_420,
-  bot: 11_463,
+  bot: 11_463
 }

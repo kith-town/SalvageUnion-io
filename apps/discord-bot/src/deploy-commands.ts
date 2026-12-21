@@ -24,8 +24,8 @@ const guildId = process.env.DISCORD_GUILD_ID
 
 // The Entry Point command rides along: Discord launches it, so it has no handler here.
 const commandData = [
-  ...Array.from(commands.values()).map((cmd) => cmd.data.toJSON()),
-  entryPointCommand,
+  ...Array.from(commands.values()).map(cmd => cmd.data.toJSON()),
+  entryPointCommand
 ]
 
 const rest = new REST({ version: '10' }).setToken(token)
@@ -39,14 +39,14 @@ async function deployCommands(): Promise<void> {
     if (deployGlobal) {
       // Deploy globally (takes up to 1 hour to propagate)
       const data = await rest.put(Routes.applicationCommands(clientId), {
-        body: commandData,
+        body: commandData
       })
       const count = Array.isArray(data) ? data.length : 0
       console.log(`Successfully reloaded ${count} global commands.`)
     } else if (guildId) {
       // Deploy to specific guild (instant)
       const data = await rest.put(Routes.applicationGuildCommands(clientId, guildId), {
-        body: commandData,
+        body: commandData
       })
       const count = Array.isArray(data) ? data.length : 0
       console.log(`Successfully reloaded ${count} guild commands.`)

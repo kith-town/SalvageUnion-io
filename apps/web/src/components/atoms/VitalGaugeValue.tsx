@@ -11,7 +11,7 @@ export function VitalGaugeValue({
   style,
   name,
   onPress,
-  children,
+  children
 }: {
   style: CSSProperties
   /** The button's accessible name: what pressing it changes, and the value now. */

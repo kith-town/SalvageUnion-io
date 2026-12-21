@@ -12,13 +12,13 @@ import { routesCopy } from '../../messages/routes'
 
 export const Route = createFileRoute('/encounters/add')({
   validateSearch: (search: Record<string, unknown>): { from: string } => ({
-    from: typeof search.from === 'string' ? search.from : '',
+    from: typeof search.from === 'string' ? search.from : ''
   }),
   head: () => ({
-    meta: [{ title: areaTitle(routesCopy('mediatorsKit'), buildPrepCopy('addToAnEncounter')) }],
+    meta: [{ title: areaTitle(routesCopy('mediatorsKit'), buildPrepCopy('addToAnEncounter')) }]
   }),
   component: AddRoute,
-  pendingComponent: RosterSkeleton,
+  pendingComponent: RosterSkeleton
 })
 
 function AddRoute() {

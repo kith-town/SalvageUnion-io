@@ -27,8 +27,8 @@ export function CargoLotLine({ lot, actions }: { lot: LotFacts; actions?: ReactN
     kind: 'Cargo',
     facts: [
       ...(lot.tl !== undefined ? [{ label: 'TL' as const, value: lot.tl }] : []),
-      { label: 'Units', value: lot.units },
-    ],
+      { label: 'Units', value: lot.units }
+    ]
   })
   return (
     <li>

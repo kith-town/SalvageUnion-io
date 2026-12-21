@@ -40,7 +40,7 @@ import {
   resolveEntityPageMeta,
   Text,
   toast,
-  tokens,
+  tokens
 } from '../../../components/index'
 import { AppLink } from '../../../components/shared/AppLink'
 import { EntityPhoto } from '../../../components/shared/EntityPhoto'
@@ -58,7 +58,7 @@ import {
   pastStartingRules,
   patternChassis,
   patternCopy,
-  savedPatternHref,
+  savedPatternHref
 } from '../../../lib/patterns/patterns'
 import { useTabTitle } from '../../../lib/useTabTitle'
 import { mechCopy } from '../../../messages/build-mech'
@@ -79,7 +79,7 @@ import { builtToast, mechNamesTaken } from './buildConfirm.model'
 import { PatternEditControls } from './PatternEditControls'
 
 /** The viewer's Mechs built from it, and Bring all up to date (r7 G2): loaded where there are any. */
-const PatternMechs = lazy(() => import('./PatternMechs').then((m) => ({ default: m.PatternMechs })))
+const PatternMechs = lazy(() => import('./PatternMechs').then(m => ({ default: m.PatternMechs })))
 
 /** `publicSheet.pattern`'s answer, its body parsed. */
 export type PublicPatternAnswer = {
@@ -104,20 +104,20 @@ const PHOTO_FRAME = {
   borderWidth: tokens.borderWidth.hairline,
   display: 'flex',
   justifyContent: 'center',
-  overflow: 'hidden',
+  overflow: 'hidden'
 } satisfies CSSProperties
 
 /** What the page says under the loadout: who built it, who can see it. Its actions are the band's. */
 const NOTES = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const VISIBILITY_COPY: Record<PatternVisibility, string> = {
   private: mechCopy('visibilityPrivate'),
   link: mechCopy('visibilityLink'),
-  game: mechCopy('visibilityGame'),
+  game: mechCopy('visibilityGame')
 }
 
 /**
@@ -128,7 +128,7 @@ function pagePattern(pattern: MechPattern): RefObjectPattern {
   const notes = pattern.notes?.trim()
   return {
     ...asReferencePattern(pattern),
-    ...(notes ? { content: [{ type: 'paragraph', value: notes }] } : {}),
+    ...(notes ? { content: [{ type: 'paragraph', value: notes }] } : {})
   }
 }
 
@@ -142,7 +142,7 @@ function patternsTrail(pattern: string) {
   return [
     { name: PRODUCT.build, url: '/' },
     { name: buildShelvesCopy('patterns'), url: '/patterns' },
-    { name: pattern, url: '' },
+    { name: pattern, url: '' }
   ]
 }
 
@@ -182,7 +182,7 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
   // Neither connected nor reconnecting: the page offers Sign in instead.
   const signedOut = !writable && status !== 'live' && status !== 'offline'
   // The viewer's own Mechs built from it: the page lists them (r7 G2).
-  const fromIt = useUnits((s) => s.mechs.some((mech) => mech.sourcePattern === pattern.id))
+  const fromIt = useUnits(s => s.mechs.some(mech => mech.sourcePattern === pattern.id))
 
   async function build() {
     setBusy('build')
@@ -208,9 +208,9 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
         componentsCopy('openTheCopy'),
         {
           href: savedPatternHref(created.id),
-          exists: () => usePatterns.getState().mechPatterns.some((held) => held.id === created.id),
+          exists: () => usePatterns.getState().mechPatterns.some(held => held.id === created.id)
         },
-        (href) => void navigate({ to: href } as never)
+        href => void navigate({ to: href } as never)
       )
     } catch (err) {
       toast.error(playerMessage(err) ?? mechCopy('thePatternCouldNotBe'))
@@ -220,7 +220,7 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
   }
 
   const builtLine = mechCopy(builtCount === 1 ? 'builtFromItOne' : 'builtFromItMany', {
-    count: builtCount,
+    count: builtCount
   })
 
   return (
@@ -251,7 +251,7 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
                   madeBy={credited ? madeBy : undefined}
                   parent={{
                     label: mechCopy('patternOf'),
-                    ref: toEntityModel(chassis).ref,
+                    ref: toEntityModel(chassis).ref
                   }}
                 />
               ) : undefined
@@ -341,7 +341,7 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
                     }
                     name={pattern.name}
                     frame={PHOTO_FRAME}
-                    onChange={editable ? (photo) => setPatternPhoto(pattern.id, photo) : undefined}
+                    onChange={editable ? photo => setPatternPhoto(pattern.id, photo) : undefined}
                   />
                 ) : undefined
               }

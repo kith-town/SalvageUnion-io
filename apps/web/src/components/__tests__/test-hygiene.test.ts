@@ -22,7 +22,7 @@ const PRELOADED_WORKSPACES = [
   'apps/web',
   'packages/salvageunion-reference',
   // The bot has no DOM, but it reads reference data.
-  'apps/discord-bot',
+  'apps/discord-bot'
 ] as const
 
 describe('test hygiene', () => {

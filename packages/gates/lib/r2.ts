@@ -80,7 +80,7 @@ export function credentialsFromEnv(): R2Credentials {
   const missing = [
     !accountId && 'R2_ACCOUNT_ID',
     !accessKeyId && 'R2_ACCESS_KEY_ID',
-    !secretAccessKey && 'R2_SECRET_ACCESS_KEY',
+    !secretAccessKey && 'R2_SECRET_ACCESS_KEY'
   ].filter((name): name is string => typeof name === 'string')
 
   if (missing.length > 0) {
@@ -95,7 +95,7 @@ export function credentialsFromEnv(): R2Credentials {
   return {
     accountId: accountIdFrom(accountId as string),
     accessKeyId: accessKeyId as string,
-    secretAccessKey: secretAccessKey as string,
+    secretAccessKey: secretAccessKey as string
   }
 }
 
@@ -113,7 +113,7 @@ export function r2Client(
     secretAccessKey: creds.secretAccessKey,
     bucket,
     endpoint,
-    region: 'auto',
+    region: 'auto'
   })
 }
 

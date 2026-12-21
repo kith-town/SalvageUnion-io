@@ -6,5 +6,5 @@ import { routesCopy } from '../../messages/routes'
 
 export const Route = createFileRoute('/admin/metrics')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.build, routesCopy('metrics')) }] }),
-  component: MetricsScreen,
+  component: MetricsScreen
 })

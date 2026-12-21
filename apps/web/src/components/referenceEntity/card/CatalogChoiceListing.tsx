@@ -19,7 +19,7 @@ const LIST = { marginTop: space[8] } satisfies CSSProperties
 
 const chooseButtonStyle = {
   width: 'fit-content',
-  padding: `${space[4]} ${space[12]}`,
+  padding: `${space[4]} ${space[12]}`
 } satisfies CSSProperties
 
 /**
@@ -50,7 +50,7 @@ export function CatalogChoiceListing({
   techLevel,
   selections,
   onSelectionChange,
-  renderEntity,
+  renderEntity
 }: {
   choice: RefObjectChoice
   techLevel?: number
@@ -75,7 +75,7 @@ export function CatalogChoiceListing({
       return resolveCatalogChoiceEntities(
         choice,
         typeof techLevel === 'number' ? { techLevel } : undefined
-      ).find((e) => e.name === chosen)
+      ).find(e => e.name === chosen)
     } catch {
       return undefined
     }
@@ -103,7 +103,7 @@ export function CatalogChoiceListing({
           choice={choice}
           techLevel={techLevel}
           selected={selections?.[choice.id] ?? []}
-          onSelect={(values) => onSelectionChange?.({ ...(selections ?? {}), [choice.id]: values })}
+          onSelect={values => onSelectionChange?.({ ...(selections ?? {}), [choice.id]: values })}
         />
       </Stack>
     )
@@ -130,7 +130,7 @@ export function CatalogChoiceListing({
       picked = resolveCatalogChoiceEntities(
         choice,
         typeof techLevel === 'number' ? { techLevel } : undefined
-      ).find((e) => (e as { name?: string }).name === chosen)
+      ).find(e => (e as { name?: string }).name === chosen)
     } catch {
       picked = undefined
     }

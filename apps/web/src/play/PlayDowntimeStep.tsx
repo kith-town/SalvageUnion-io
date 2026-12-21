@@ -40,7 +40,7 @@ import {
   downtimeMechPatch,
   downtimePilotPatch,
   isSeatFreeStep,
-  isTallyStep,
+  isTallyStep
 } from 'game-domain/rules/downtime'
 import { lazy, Suspense, useId, useState } from 'react'
 import type { RefObjectGuideStep } from 'salvageunion-reference'
@@ -55,7 +55,7 @@ import {
   SELECT_DIM,
   Stat,
   TitledBox,
-  toast,
+  toast
 } from '../components/index'
 import { rollD20 } from '../lib/dice'
 import { runWrite } from '../lib/runWrite'
@@ -77,7 +77,7 @@ import {
   skippedSteps,
   stepNames,
   stepPlan,
-  stepsFor,
+  stepsFor
 } from './playDowntime.model'
 import { processDowntimeNanites } from './playNanites.model'
 import { recordPlayChange } from './playRolls.model'
@@ -88,7 +88,7 @@ import type { PlayActions } from './usePlayActions'
 
 /** The Trade step's roll and wares, loaded once the step is up (the sheet route's bundle budget). */
 const TradeStepBay = lazy(() =>
-  import('./PlayDowntimeCraftTrade').then((m) => ({ default: m.TradeStepBay }))
+  import('./PlayDowntimeCraftTrade').then(m => ({ default: m.TradeStepBay }))
 )
 
 /** A line's title is a caps label; its weight is the `strong`'s. */
@@ -97,7 +97,7 @@ const LINE_LABEL = cn('su-play-dt-line__label', capsLabel({ weight: 'inherit' })
 /** Each field a patch writes, as the unit held it before: what its Undo writes back. */
 function priorOf(unit: object, patch: object): Record<string, unknown> {
   const was = unit as Record<string, unknown>
-  return Object.fromEntries(Object.keys(patch).map((field) => [field, was[field]]))
+  return Object.fromEntries(Object.keys(patch).map(field => [field, was[field]]))
 }
 
 /** The caption over the step's quoted text where the step's own line says otherwise (r6 D7). */
@@ -119,7 +119,7 @@ export function PlayDowntimeStep({
   step,
   stepIndex,
   stepCount,
-  steps,
+  steps
 }: PlayDowntimeStepProps) {
   const { downtime } = play
   const inGame = play.target.gameId !== null
@@ -137,10 +137,10 @@ export function PlayDowntimeStep({
     mech,
     crawler,
     pilotCrawlerTl: actions.crawlerTechLevel,
-    upkeep: { spent: downtime.downtime.upkeepSpent, canPay },
+    upkeep: { spent: downtime.downtime.upkeepSpent, canPay }
   }
   const plan = stepPlan(planInput)
-  const applicable = plan.filter((line) => line.skippable)
+  const applicable = plan.filter(line => line.skippable)
   // Why a hurt pilot cannot heal, said first, with its page (r6 D7).
   const lead = restoreLead(planInput)
   // A Game's step with nothing for this seat counts as done for it (r6 D2).
@@ -155,8 +155,8 @@ export function PlayDowntimeStep({
   // line says so until the step is taken, never once the Scrap has moved (r8 D2).
   const tallyEmpty = isTallyStep(stepIndex) && pilot !== null && carried === null
   const members = downtime.downtime.members
-  const doneCount = downtime.downtime.completedBy.filter((m) =>
-    members.some((member) => member.userId === m.userId)
+  const doneCount = downtime.downtime.completedBy.filter(m =>
+    members.some(member => member.userId === m.userId)
   ).length
   // This pilot's step is taken (applied, skipped or marked done): never offered again this Downtime.
   const claimed = claimedHere || (downtime.doneSteps?.includes(stepIndex) ?? false)
@@ -175,9 +175,9 @@ export function PlayDowntimeStep({
   const canHealAgain = again?.skippable === true && !inGame && downtime.healAgain !== null
   const shown = claimed
     ? [
-        ...plan.filter((line) => line.steps.length === 0),
-        ...applied.filter((line) => again === null || line.key !== 'pilot'),
-        ...(again !== null && (canHealAgain || !again.skippable) ? [again] : []),
+        ...plan.filter(line => line.steps.length === 0),
+        ...applied.filter(line => again === null || line.key !== 'pilot'),
+        ...(again !== null && (canHealAgain || !again.skippable) ? [again] : [])
       ]
     : plan
   const off = !play.canWrite
@@ -202,7 +202,7 @@ export function PlayDowntimeStep({
       mech,
       crawler,
       pilotCrawlerTl: actions.crawlerTechLevel,
-      upkeep: { spent: downtime.downtime.upkeepSpent, canPay },
+      upkeep: { spent: downtime.downtime.upkeepSpent, canPay }
     })
     if (pilot === null || skipped.length === 0) play.endDowntime()
     else setEnding(skipped)
@@ -255,7 +255,7 @@ export function PlayDowntimeStep({
     const ok = await downtime.moveScrap({
       pilotId: pilot.id,
       mechId: mech?.id ?? null,
-      crawlerId: crawler.id,
+      crawlerId: crawler.id
     })
     if (!ok) return
     setClaimedHere(true)
@@ -297,28 +297,28 @@ export function PlayDowntimeStep({
       freshPilot && { id: freshPilot.id, prior: priorOf(freshPilot, pilotPatch) },
       freshMech && mechShare ? { id: freshMech.id, prior: priorOf(freshMech, mechPatch) } : null
     )
-    setApplied(plan.filter((l) => l.steps.length > 0 && l.skippable && !unticked.has(l.key)))
+    setApplied(plan.filter(l => l.steps.length > 0 && l.skippable && !unticked.has(l.key)))
     if (freshMech && mechShare) applied.push(freshMech.name)
     if (freshPilot && Object.keys(pilotPatch).length > 0) applied.push(freshPilot.name)
     // What was applied lands on the Feed as a change (play.md §8).
     if (applied.length > 0) recordPlayChange(`${step.name} · ${applied.join(', ')}`)
-    const upkeep = plan.find((l) => l.key === 'upkeep' && l.skippable && !unticked.has(l.key))
+    const upkeep = plan.find(l => l.key === 'upkeep' && l.skippable && !unticked.has(l.key))
     const paid = upkeep ? await payTheUpkeep() : null
-    const nanites = plan.find((l) => l.key === 'nanites' && l.skippable && !unticked.has(l.key))
+    const nanites = plan.find(l => l.key === 'nanites' && l.skippable && !unticked.has(l.key))
     const processed = nanites
       ? await processDowntimeNanites({
           crawler,
           store,
           rollD20,
           label: step.name,
-          claim: downtime.claim,
+          claim: downtime.claim
         })
       : null
     setNote(
       [
         applied.length > 0 ? playCopy('appliedTo', { what: applied.join(' and ') }) : null,
         paid,
-        processed,
+        processed
       ]
         .filter(Boolean)
         .join(' ') || playCopy('nothingToApply')
@@ -342,8 +342,8 @@ export function PlayDowntimeStep({
             runWrite(() => store.update('pilot', pilotBack.id, pilotBack.prior, PLAY_UNDO))
           if (onMech) runWrite(() => store.update('mech', onMech.id, onMech.prior, PLAY_UNDO))
           recordPlayChange(playDowntimeCopy('stepUndone', { step: step.name }))
-        },
-      },
+        }
+      }
     })
   }
 
@@ -378,7 +378,7 @@ export function PlayDowntimeStep({
               title: playDowntimeCopy('intoScrapPool', { crawler: moved.crawler }),
               chips: moved.chips,
               steps: [],
-              skippable: false,
+              skippable: false
             }}
             ticked
             onToggle={() => undefined}
@@ -399,7 +399,7 @@ export function PlayDowntimeStep({
                 skippable: false,
                 ...(crawler === null
                   ? { note: playCopy('scrapNeedsACrawler'), needsCrawler: true }
-                  : {}),
+                  : {})
               }}
               ticked
               onToggle={() => undefined}
@@ -419,7 +419,7 @@ export function PlayDowntimeStep({
             <p className="su-play-resolve__note">{playCopy('appliesEachLineCanBe')}</p>
           )}
           <ul className="su-play-dt-lines" aria-label={playCopy(claimed ? 'applied' : 'willApply')}>
-            {shown.map((line) => (
+            {shown.map(line => (
               <PlanLineItem
                 key={line.key}
                 line={line}
@@ -517,7 +517,7 @@ export function PlayDowntimeStep({
       </div>
       <ConfirmDialog
         open={ending !== null}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setEnding(null)
         }}
         title={playCopy('endDowntime2')}
@@ -538,7 +538,7 @@ function PlanLineItem({
   ticked,
   onToggle,
   disabled,
-  crawlerHref,
+  crawlerHref
 }: {
   line: PlanLine
   ticked: boolean
@@ -571,7 +571,7 @@ function PlanLineItem({
         <span className="su-play-act__need">{line.blocked}</span>
       ) : (
         <span className="su-play-dt-line__chips">
-          {line.chips.map((chip) => (
+          {line.chips.map(chip => (
             <Stat key={chip.label} size="mini" label={chip.label} value={chip.value} />
           ))}
         </span>

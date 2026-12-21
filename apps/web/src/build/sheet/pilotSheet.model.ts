@@ -28,7 +28,7 @@ import { readReference } from '../../lib/readReference'
 import {
   grantedEquipment,
   pilotInventoryCapacity,
-  pilotInventoryUsed,
+  pilotInventoryUsed
 } from '../../lib/rules/pilotInventory'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsState } from '../../replica/units'
@@ -91,12 +91,12 @@ function groupAbilityTrees(entries: readonly AbilityEntry[]): AbilityTreeGroup[]
   }
   const rank = (group: AbilityTreeGroup) => (group.track ? TRACK_RANK[group.track] : 3)
   const untaken = (group: AbilityTreeGroup) =>
-    group.abilities.every((entry) => entry.unlearned) ? 1 : 0
+    group.abilities.every(entry => entry.unlearned) ? 1 : 0
   return [...byTree]
     .map(([tree, abilities]) => ({
       tree,
-      track: trackForTree(abilities.map((entry) => entry.ability)),
-      abilities,
+      track: trackForTree(abilities.map(entry => entry.ability)),
+      abilities
     }))
     .sort((a, b) => untaken(a) - untaken(b) || rank(a) - rank(b))
 }
@@ -159,7 +159,7 @@ export type PilotSheetModel = {
 export function usePilotSheetModel({
   pilot,
   storeState,
-  picker,
+  picker
 }: PilotSheetModelOptions): PilotSheetModel {
   // Resolve the pilot's crawler (if any) via the pilot-to-crawler SoftLink,
   // then compute the EFFECTIVE crawler Tech Level that scales choice caps
@@ -172,9 +172,9 @@ export function usePilotSheetModel({
     entityId: pilot.id,
     // Forward the injected store snapshot so tests drive SoftLinks through the
     // same stub; in production `storeState` is the live Zustand snapshot.
-    store: storeState,
+    store: storeState
   })
-  const crawlerLink = outgoing.find((link) => link.type === 'pilot-to-crawler')
+  const crawlerLink = outgoing.find(link => link.type === 'pilot-to-crawler')
   const linkedCrawler = crawlerLink ? storeState.get('crawler', crawlerLink.to.id) : null
   // The same effective level drives the pilot's Stat Training bonus to max HP
   // and AP (always derived from the crawler tier — see `pilotMaxHPParts`), so
@@ -202,13 +202,10 @@ export function usePilotSheetModel({
   // Packmaster's two Mecha Companions two cards over one equipment slug.
   const partners = pilot.partners ?? []
   const partnerSlugs = new Set(
-    partners.filter((p) => p.hostSchema === 'equipment').map((p) => p.hostRef)
+    partners.filter(p => p.hostSchema === 'equipment').map(p => p.hostRef)
   )
   const granted = new Set(grantedEquipment(pilot))
-  const ordinaryEquipment = [
-    ...pilot.equipment.filter((slug) => !partnerSlugs.has(slug)),
-    ...granted,
-  ]
+  const ordinaryEquipment = [...pilot.equipment.filter(slug => !partnerSlugs.has(slug)), ...granted]
   // How many of each stat block is fielded, so a card can say "2 of 2".
   const fieldedByRef = partners.reduce<Record<string, number>>((acc, p) => {
     acc[p.hostRef] = (acc[p.hostRef] ?? 0) + 1
@@ -235,8 +232,8 @@ export function usePilotSheetModel({
     const cls: ClassLike | undefined = SalvageUnionReference.Classes.getById(pilot.classRef)
     if (!cls) return null
     const selectedTrees = SalvageUnionReference.Abilities.all()
-      .filter((a) => pilot.abilities.includes(getEntitySlug(a)))
-      .map((a) => a.tree)
+      .filter(a => pilot.abilities.includes(getEntitySlug(a)))
+      .map(a => a.tree)
     const origin =
       pilot.originClassRef === undefined
         ? undefined
@@ -260,8 +257,8 @@ export function usePilotSheetModel({
         'pilotSheetModel.genericAbilities',
         () =>
           SalvageUnionReference.Abilities.all()
-            .filter((ability) => ability.tree === GENERIC_TREE)
-            .map((ability) => ({ slug: getEntitySlug(ability), ability })),
+            .filter(ability => ability.tree === GENERIC_TREE)
+            .map(ability => ({ slug: getEntitySlug(ability), ability })),
         []
       ),
     []
@@ -286,7 +283,7 @@ export function usePilotSheetModel({
   // Guarded as the Generic tree is: a read-only render without the ORM prints the
   // taken abilities alone.
   const classTrees = useMemo(() => {
-    const taken = new Set(classAbilities.map((entry) => entry.ability.id))
+    const taken = new Set(classAbilities.map(entry => entry.ability.id))
     const unlearned = readReference<AbilityEntry[]>(
       'pilotSheetModel.classTrees',
       (): AbilityEntry[] => {
@@ -301,14 +298,14 @@ export function usePilotSheetModel({
           treesFor(
             cls,
             false,
-            classAbilities.map((entry) => entry.ability.tree),
+            classAbilities.map(entry => entry.ability.tree),
             origin
           )
         )
         trees.delete(GENERIC_TREE)
         return SalvageUnionReference.Abilities.all()
-          .filter((ability) => trees.has(ability.tree) && !taken.has(ability.id))
-          .map((ability) => ({ slug: getEntitySlug(ability), ability, unlearned: true as const }))
+          .filter(ability => trees.has(ability.tree) && !taken.has(ability.id))
+          .map(ability => ({ slug: getEntitySlug(ability), ability, unlearned: true as const }))
       },
       [] as AbilityEntry[]
     )
@@ -317,7 +314,7 @@ export function usePilotSheetModel({
 
   /** Slugs that resolved to no SRD ability — rendered as bare fallback rows. */
   const unresolvedAbilities = pilot.abilities.filter(
-    (slug) => !SalvageUnionReference.Abilities.getBySlug(slug)
+    slug => !SalvageUnionReference.Abilities.getBySlug(slug)
   )
 
   // Stat provenance ledgers (ADR-029). Injuries ride the contribution line —
@@ -327,7 +324,7 @@ export function usePilotSheetModel({
     base: 'Pilot',
     baseDetail: 'base',
     installed: 'Injuries',
-    installedDetail: buildSheetCopy('rulesA11'),
+    installedDetail: buildSheetCopy('rulesA11')
   })
   const apLines = linesFromBreakdown(apParts, { base: 'Pilot', baseDetail: 'base' })
   const hp = resolvePool(pilot.currentHP, maxHP)
@@ -360,7 +357,7 @@ export function usePilotSheetModel({
     maxAP,
     hp,
     ap,
-    tp,
+    tp
   }
 }
 

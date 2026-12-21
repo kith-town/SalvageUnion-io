@@ -11,7 +11,7 @@ import { PhoneVitals } from '../PhoneVitals'
 function Live({ onSp = () => {} }: { onSp?: (next: number) => void }) {
   const vitals: PhoneVital[] = [
     { key: 'sp', label: 'SP', name: 'Structure Points', value: 5, max: 8, onChange: onSp },
-    { key: 'upkeep', label: 'Upkeep', name: 'Upkeep', value: 3, note: 'Spent at Downtime' },
+    { key: 'upkeep', label: 'Upkeep', name: 'Upkeep', value: 3, note: 'Spent at Downtime' }
   ]
   return <PhoneVitals label="Custos vitals" vitals={vitals} foot={<p>Foot</p>} />
 }

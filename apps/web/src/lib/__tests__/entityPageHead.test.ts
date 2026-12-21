@@ -31,7 +31,7 @@ const head = (assetUrl: string | undefined, preview?: string) =>
     parentPage: {
       type: 'CollectionPage',
       name: 'Chassis',
-      url: 'https://salvageunion.io/chassis/',
+      url: 'https://salvageunion.io/chassis/'
     },
     source: 'Salvage Union Workshop Manual',
     assetUrl,
@@ -40,7 +40,7 @@ const head = (assetUrl: string | undefined, preview?: string) =>
     previewDescription: preview,
     componentEmbed: '{}',
     crumbs: [],
-    crumb: 'Mule',
+    crumb: 'Mule'
   })
 
 describe('previewDescriptionFor', () => {
@@ -51,10 +51,10 @@ describe('previewDescriptionFor', () => {
         stats: [
           { label: 'TL', value: '4' },
           { label: 'RNG', value: 'Long' },
-          { label: 'DMG', value: '9 SP' },
+          { label: 'DMG', value: '9 SP' }
         ],
         traits: ['Hot (3)'],
-        summary: 'A rail of magnets.',
+        summary: 'A rail of magnets.'
       })
     ).toBe('System · TL 4, RNG Long, DMG 9 SP · Hot (3). A rail of magnets.')
   })
@@ -73,7 +73,7 @@ describe('previewDescriptionFor', () => {
       kind: 'System',
       stats: [{ label: 'TL', value: '4' }],
       traits: [],
-      summary: 'word '.repeat(200),
+      summary: 'word '.repeat(200)
     })
     expect(long?.length).toBeLessThanOrEqual(200)
   })
@@ -104,8 +104,8 @@ describe('metaTags', () => {
       description: 'd',
       url: 'https://salvageunion.io/chassis/mule/',
       themeColor: '#000',
-      image: { url: 'https://salvageunion.io/chassis/mule.og.png', alt: 'Mule' },
-    }).map((tag) => tag.attrs.property ?? tag.attrs.name)
+      image: { url: 'https://salvageunion.io/chassis/mule.og.png', alt: 'Mule' }
+    }).map(tag => tag.attrs.property ?? tag.attrs.name)
 
   it('claims the card’s 1200×630 for every image, which is always a card', () => {
     expect(tags()).toContain('og:image:width')

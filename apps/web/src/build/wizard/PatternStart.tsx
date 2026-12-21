@@ -22,7 +22,7 @@ export function PatternStart({
   onGuided,
   gameId,
   book,
-  forLine,
+  forLine
 }: {
   /** Who the mech is for ("For Nia Vale: …"). */
   forLine?: string | undefined

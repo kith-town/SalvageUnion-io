@@ -20,16 +20,16 @@ describe('starting a Game from a template', () => {
       templateOrigin: 'starter-set',
       pilotCount: STARTER_PILOTS.length,
       mechCount: STARTER_PILOTS.length,
-      crawlerName: "Crawler #430 'Tenacity'",
+      crawlerName: "Crawler #430 'Tenacity'"
     })
     const units = room.store.units()
-    expect(units.every((u) => u.ownerId === null)).toBe(true)
-    expect(units.some((u) => u.id.startsWith('starter-'))).toBe(false)
-    expect(units.every((u) => u.body.id === u.id)).toBe(true)
+    expect(units.every(u => u.ownerId === null)).toBe(true)
+    expect(units.some(u => u.id.startsWith('starter-'))).toBe(false)
+    expect(units.every(u => u.body.id === u.id)).toBe(true)
     const crawler = room.units.primaryCrawler()
-    const aboard = room.store.links().filter((l) => l.type === 'pilot-to-crawler')
+    const aboard = room.store.links().filter(l => l.type === 'pilot-to-crawler')
     expect(aboard).toHaveLength(STARTER_PILOTS.length)
-    expect(aboard.every((l) => l.to.id === crawler?.id)).toBe(true)
+    expect(aboard.every(l => l.to.id === crawler?.id)).toBe(true)
   })
 
   test('a name of its own wins, starting again is a no-op, and an unknown template is refused', () => {
@@ -57,16 +57,16 @@ describe('starting a Game from a template', () => {
       id: 'mine',
       kind: 'pilot',
       body: bodies.pilot('mine'),
-      at: AT + 2,
+      at: AT + 2
     })
     // The pilot handed out took their mech with them: two are somebody's now.
-    const held = room.store.units().filter((u) => u.ownerId === CREATOR && u.id !== 'mine')
-    expect(held.map((u) => u.kind).sort()).toEqual(['mech', 'pilot'])
+    const held = room.store.units().filter(u => u.ownerId === CREATOR && u.id !== 'mine')
+    expect(held.map(u => u.kind).sort()).toEqual(['mech', 'pilot'])
     expect(room.roster.read(CREATOR)?.templateUnits).toEqual({ came: all, untouched: all - 2 })
 
     const ended = room.roster.disband(CREATOR, AT + 3, { dropTemplateUnits: true })
-    expect(ended.deliveries.map((d) => d.parcel.unit.id).sort()).toEqual(
-      [...held.map((u) => u.id), 'mine'].sort()
+    expect(ended.deliveries.map(d => d.parcel.unit.id).sort()).toEqual(
+      [...held.map(u => u.id), 'mine'].sort()
     )
   })
 
@@ -78,7 +78,7 @@ describe('starting a Game from a template', () => {
   // MD2-10: a template's pairs are handed out whole.
   test('a pilot handed to a member takes their free mech with them; a mech somebody holds stays', () => {
     const { room } = started()
-    const pair = room.store.links().find((l) => l.type === 'mech-to-pilot')
+    const pair = room.store.links().find(l => l.type === 'mech-to-pilot')
     if (pair === undefined) throw new Error('no pair')
     room.units.assign(CREATOR, pair.to.id, AT + 1)
     expect(room.store.unit(pair.from.id)?.ownerId).toBe(CREATOR)

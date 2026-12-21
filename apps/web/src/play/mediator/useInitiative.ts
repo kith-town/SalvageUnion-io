@@ -103,7 +103,7 @@ export function useInitiative(
       before,
       after,
       ...(acted === undefined ? {} : { acted }),
-      ...(passedTo === undefined ? {} : { passedTo }),
+      ...(passedTo === undefined ? {} : { passedTo })
     })
     send(after)
   }
@@ -121,7 +121,7 @@ export function useInitiative(
       }
       send(withActed(initiative, id, acted))
     },
-    markActed: (id) => {
+    markActed: id => {
       if (!TURNS_RUN_THEMSELVES || initiative === null || initiative.acted.includes(id)) return
       auto(initiative, actedAndPassed(initiative, id, sides), id)
     },
@@ -135,10 +135,10 @@ export function useInitiative(
       noteStep(gameId, {
         before,
         after,
-        ...(after.side === undefined ? {} : { passedTo: after.side }),
+        ...(after.side === undefined ? {} : { passedTo: after.side })
       })
       send(after)
-    },
+    }
   }
 }
 

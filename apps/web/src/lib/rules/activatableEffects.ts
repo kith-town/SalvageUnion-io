@@ -51,7 +51,7 @@ function describe(c: { stat: string; amount: unknown }): string {
   if (c.amount && typeof c.amount === 'object' && 'fromStat' in c.amount) {
     return libRulesCopy('statByThisMechs', {
       stat,
-      from: statName(String((c.amount as { fromStat: string }).fromStat)),
+      from: statName(String((c.amount as { fromStat: string }).fromStat))
     })
   }
   return `changes ${stat}`
@@ -64,14 +64,14 @@ type Said = { content?: Array<{ type?: string; value?: unknown }>; activationCos
  * the first sentence (a record's first lines are often its colour).
  */
 function ruleOf(records: readonly Said[]): string | null {
-  const sentences = records.flatMap((record) =>
-    (record.content ?? []).flatMap((b) =>
+  const sentences = records.flatMap(record =>
+    (record.content ?? []).flatMap(b =>
       b.type === 'paragraph' && typeof b.value === 'string'
-        ? (b.value.match(/[^.!?]+[.!?]?/g) ?? []).map((t) => t.trim()).filter(Boolean)
+        ? (b.value.match(/[^.!?]+[.!?]?/g) ?? []).map(t => t.trim()).filter(Boolean)
         : []
     )
   )
-  return sentences.find((t) => /activat/i.test(t)) ?? sentences[0] ?? null
+  return sentences.find(t => /activat/i.test(t)) ?? sentences[0] ?? null
 }
 
 function costOf(records: readonly Said[], currency: 'AP' | 'EP'): string | null {
@@ -93,17 +93,17 @@ function activatedOf(
       ? []
       : [
           record as Said,
-          ...((SalvageUnionReference.resolveActions(record as never) ?? []) as Said[]),
+          ...((SalvageUnionReference.resolveActions(record as never) ?? []) as Said[])
         ]
   return (record?.contributions ?? [])
-    .filter((c) => c.duration === 'activated')
-    .map((c) => ({
+    .filter(c => c.duration === 'activated')
+    .map(c => ({
       ref,
       name: record?.name ?? ref,
       summary: describe(c),
       rule: ruleOf(said),
       cost: costOf(said, source === 'ability' ? 'AP' : 'EP'),
-      source,
+      source
     }))
 }
 
@@ -145,6 +145,6 @@ export function effectUsed(
   active: readonly string[]
 ): string | null {
   if (action?.kind !== 'ability' || !next.activated || was?.activated === true) return null
-  const effect = effects.find((e) => e.ref === action.slug && e.source === 'ability')
+  const effect = effects.find(e => e.ref === action.slug && e.source === 'ability')
   return effect === undefined || active.includes(effect.ref) ? null : effect.ref
 }

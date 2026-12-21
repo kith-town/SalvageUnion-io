@@ -72,7 +72,7 @@ const LIST = {
   gap: tokens.space[8],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 function PickerSelect({
@@ -84,20 +84,20 @@ function PickerSelect({
   label,
   disabled,
   className,
-  style,
+  style
 }: SelectVariantProps) {
   const all = choices ?? []
-  const shelf = all.filter((c) => c.container.kind === 'shelf')
-  const games = all.filter((c) => c.container.kind === 'game')
+  const shelf = all.filter(c => c.container.kind === 'shelf')
+  const games = all.filter(c => c.container.kind === 'game')
   // Option values ARE the serialized container; an action's value is its id.
   function handleChange(e: ChangeEvent<HTMLSelectElement>) {
     const raw = e.target.value
-    const action = actions.find((a) => a.id === raw)
+    const action = actions.find(a => a.id === raw)
     if (action) {
       action.onSelect()
       return
     }
-    const choice = all.find((c) => serializeContainer(c.container) === raw)
+    const choice = all.find(c => serializeContainer(c.container) === raw)
     if (choice) onPick(choice)
   }
   return (
@@ -111,21 +111,21 @@ function PickerSelect({
       className={className}
       style={style}
     >
-      {shelf.map((c) => (
+      {shelf.map(c => (
         <option key={serializeContainer(c.container)} value={serializeContainer(c.container)}>
           {c.label}
         </option>
       ))}
       {games.length > 0 && (
         <optgroup label={entityContainerCopy('games')}>
-          {games.map((c) => (
+          {games.map(c => (
             <option key={serializeContainer(c.container)} value={serializeContainer(c.container)}>
               {c.hint ? `${c.label} · ${c.hint}` : c.label}
             </option>
           ))}
         </optgroup>
       )}
-      {actions.map((a) => (
+      {actions.map(a => (
         <option key={a.id} value={a.id}>
           {a.label}
         </option>
@@ -141,7 +141,7 @@ function PickerList({ choices, onPick, actions = [], label, loading, empty }: Li
   }
   return (
     <ul aria-label={label} style={LIST}>
-      {choices.map((c) => (
+      {choices.map(c => (
         <li key={serializeContainer(c.container)}>
           <Entity
             size="compact"
@@ -151,7 +151,7 @@ function PickerList({ choices, onPick, actions = [], label, loading, empty }: Li
           />
         </li>
       ))}
-      {actions.map((a) => (
+      {actions.map(a => (
         <li key={a.id}>
           <Button variant="ghost" style={LIST_ACTION} onClick={a.onSelect}>
             {a.label}

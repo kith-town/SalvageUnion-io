@@ -59,7 +59,7 @@ function Grouped({ entry, children }: { entry: FeedEntry; children: React.ReactN
     <>
       {entry.lead !== undefined && <span style={HEAD}>{entry.lead}</span>}
       <span style={DETAIL}>{children}</span>
-      {entry.detail?.map((line) => (
+      {entry.detail?.map(line => (
         <span key={line} style={DETAIL}>
           {line}
         </span>
@@ -73,14 +73,14 @@ const VEIL = {
   display: 'flex',
   alignItems: 'center',
   flexWrap: 'wrap',
-  gap: tokens.space[6],
+  gap: tokens.space[6]
 } satisfies CSSProperties
 
 const STATE = {
   color: tokens.color.ink75, // design-tokens-ignore(muted-note): a post's status word
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.chip,
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 
 type PlayFeedProps = {
@@ -100,12 +100,12 @@ export function PlayFeed({ gameId, entries, posts, postNow, canWrite }: PlayFeed
   const decline = useTableAct('ops.decline', gameId)
   const reply = useServerAction((send: () => Promise<unknown>) => send(), {
     failure: playCopy('answerDidNotLand'),
-    toastId: 'play-proposal-answer',
+    toastId: 'play-proposal-answer'
   })
   const reveal = useTableAct('changeLog.reveal', gameId)
   const revealing = useServerAction((rollId: string) => reveal({ rollId }), {
     failure: playCopy('revealDidNotLand'),
-    toastId: 'play-roll-reveal',
+    toastId: 'play-roll-reveal'
   })
   /** What a kept roll's line says the players miss, and the control that shows it to the table. */
   const veil = (rollId: string | undefined, text: string, kept: Kept | undefined) =>
@@ -132,7 +132,7 @@ export function PlayFeed({ gameId, entries, posts, postNow, canWrite }: PlayFeed
   const accept = (entry: Extract<FeedEntry, { kind: 'proposal' }>) => {
     void reply
       .run(() => apply({ opId: entry.proposalId }))
-      .then((result) => {
+      .then(result => {
         if (!result.ok) return
         // The table's own line says it ("You accepted: …"), once (r3 A5).
         // Theirs to undo, as any change of a live number is (r2 C6).
@@ -142,7 +142,7 @@ export function PlayFeed({ gameId, entries, posts, postNow, canWrite }: PlayFeed
 
   return (
     <FeedList label={playCopy('feed')}>
-      {entries.map((entry) => {
+      {entries.map(entry => {
         switch (entry.kind) {
           case 'proposal':
             return (
@@ -231,7 +231,7 @@ function PostState({
   post,
   roll,
   postNow,
-  canWrite,
+  canWrite
 }: {
   post: PlayPostState | undefined
   roll: PlayRoll

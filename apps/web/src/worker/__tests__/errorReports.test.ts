@@ -29,12 +29,12 @@ describe('reportError', () => {
 
   test('puts a many-line message on one line, where Workers Logs shows it', () => {
     const refused = Object.assign(new Error('Invalid Form Body\ncontent[BASE_TYPE]: refused'), {
-      name: 'DiscordAPIError[50035]',
+      name: 'DiscordAPIError[50035]'
     })
     reportError(refused, { op: 'patch-original' })
     expect(logged[0]?.[1]).toEqual({
       message: 'DiscordAPIError[50035]: Invalid Form Body content[BASE_TYPE]: refused',
-      op: 'patch-original',
+      op: 'patch-original'
     })
   })
 
@@ -65,7 +65,7 @@ describe('handleErrorReport', () => {
           url: 'https://salvageunion.io/chassis/mule/',
           release: 'abc123',
           context: { where: 'island' },
-          tags: { handler: 'error' },
+          tags: { handler: 'error' }
         }),
         { 'user-agent': 'test-agent' }
       ),
@@ -87,7 +87,7 @@ describe('handleErrorReport', () => {
       tags: { handler: 'error' },
       context: { where: 'island' },
       message: 'TypeError: x is undefined',
-      userAgent: 'test-agent',
+      userAgent: 'test-agent'
     })
   })
 
@@ -97,7 +97,7 @@ describe('handleErrorReport', () => {
       post(
         JSON.stringify({
           message: 'games.create failed [request 1b66]',
-          fingerprint: ['server-defect', 'games.create'],
+          fingerprint: ['server-defect', 'games.create']
         })
       ),
       { app: 'app' }
@@ -113,7 +113,7 @@ describe('handleErrorReport', () => {
 
   test('answers 405 to anything but POST, and logs nothing', async () => {
     const res = await handleErrorReport(new Request('https://salvageunion.io/__errors'), {
-      app: 'srd',
+      app: 'srd'
     })
     expect(res.status).toBe(405)
     expect(res.headers.get('allow')).toBe('POST')
@@ -123,7 +123,7 @@ describe('handleErrorReport', () => {
   test.each([
     ['not JSON', 'not json'],
     ['not an object', '[1, 2]'],
-    ['no message', '{"name":"Error"}'],
+    ['no message', '{"name":"Error"}']
   ])('answers 400 to a body that is %s, and logs nothing', async (_, body) => {
     const res = await handleErrorReport(post(body), { app: 'srd' })
     expect(res.status).toBe(400)
@@ -132,7 +132,7 @@ describe('handleErrorReport', () => {
 
   test('answers 413 to an oversized body', async () => {
     const res = await handleErrorReport(post(JSON.stringify({ message: 'x'.repeat(20_000) })), {
-      app: 'srd',
+      app: 'srd'
     })
     expect(res.status).toBe(413)
     expect(logged).toEqual([])
@@ -144,7 +144,7 @@ describe('handleErrorReport', () => {
       limit: async ({ key }: { key: string }) => {
         keys.push(key)
         return { success: false }
-      },
+      }
     }
     const res = await handleErrorReport(
       post('{"message":"x"}', { 'cf-connecting-ip': '203.0.113.7' }),

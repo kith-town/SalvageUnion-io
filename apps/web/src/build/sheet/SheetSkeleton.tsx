@@ -18,14 +18,14 @@ import { buildSheetCopy } from '../../messages/build-sheet'
 
 const GHOST_LABEL = {
   height: tokens.space[16],
-  backgroundColor: tokens.color.ink15,
+  backgroundColor: tokens.color.ink15
 } satisfies CSSProperties
 
 const SLAB_HEAD = {
   marginBottom: tokens.space[14],
   display: 'flex',
   alignItems: 'center',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 const SLAB_LEADER = { height: tokens.space[2], flex: '1 1 0%' } satisfies CSSProperties
@@ -33,14 +33,14 @@ const SLAB_LEADER = { height: tokens.space[2], flex: '1 1 0%' } satisfies CSSPro
 const SLAB_GRID = {
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 const SLAB_CARD = {
   height: '80px',
   borderRadius: tokens.radius.card,
   border: `${tokens.borderWidth.chrome} solid ${tokens.color.ink15}`,
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.color.paper
 } satisfies CSSProperties
 
 // The page is as tall as its content; `#root`'s
@@ -53,14 +53,14 @@ const BAR = {
   alignItems: 'center',
   gap: tokens.space[16],
   borderBottom: `${tokens.borderWidth.pill} solid ${tokens.color.ink20}`,
-  paddingBlock: tokens.space[8],
+  paddingBlock: tokens.space[8]
 } satisfies CSSProperties
 
 const BAR_ACTIONS = {
   marginLeft: 'auto',
   display: 'flex',
   alignItems: 'center',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const BAR_BUTTON = {
@@ -68,7 +68,7 @@ const BAR_BUTTON = {
   width: tokens.space[64],
   borderRadius: tokens.radius.card,
   border: `${tokens.borderWidth.chrome} solid ${tokens.color.ink10}`,
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.color.paper
 } satisfies CSSProperties
 
 const HERO = { paddingBottom: tokens.space[6] } satisfies CSSProperties
@@ -76,25 +76,25 @@ const HERO = { paddingBottom: tokens.space[6] } satisfies CSSProperties
 const HERO_FRAME = {
   borderRadius: tokens.radius.card,
   border: `${tokens.borderWidth.entity} solid ${tokens.color.ink20}`,
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.color.paper
 } satisfies CSSProperties
 
 const HERO_TITLE = {
   height: tokens.space[32],
-  backgroundColor: tokens.color.ink15,
+  backgroundColor: tokens.color.ink15
 } satisfies CSSProperties
 
 const HERO_SUB = {
   marginTop: tokens.space[12],
   height: tokens.space[16],
-  width: '33.333333%',
+  width: '33.333333%'
 } satisfies CSSProperties
 
 const HERO_STATS = {
   marginTop: tokens.space[24],
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 const HERO_STAT = {
@@ -102,7 +102,7 @@ const HERO_STAT = {
   width: '96px',
   borderRadius: tokens.radius.card,
   border: `${tokens.borderWidth.chrome} solid ${tokens.color.ink10}`,
-  backgroundColor: tokens.color.wkBg,
+  backgroundColor: tokens.color.wkBg
 } satisfies CSSProperties
 
 function SkeletonSlab() {

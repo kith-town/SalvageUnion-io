@@ -211,7 +211,7 @@ describe('ChapterBand', () => {
         </ChapterBand>
       </>
     )
-    const ids = Array.from(html.matchAll(/<filter id="([^"]+)"/g), (m) => m[1])
+    const ids = Array.from(html.matchAll(/<filter id="([^"]+)"/g), m => m[1])
     expect(ids.length).toBe(4)
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ids) expect(html).toContain(`url(#${id})`)

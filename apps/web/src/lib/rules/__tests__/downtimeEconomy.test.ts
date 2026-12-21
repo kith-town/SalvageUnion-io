@@ -17,14 +17,14 @@ import {
   wreckHaulLots,
   wreckSalvageOutcome,
   wreckScrapLot,
-  wreckScrapOutcome,
+  wreckScrapOutcome
 } from '../downtimeEconomy'
 
 const crawler = (over: Record<string, unknown> = {}) => ({
   techLevel: 3,
   scrapPool: { tl1: 10, tl2: 10, tl3: 10 },
   cargoLots: [],
-  ...over,
+  ...over
 })
 
 describe('area salvage (F2)', () => {
@@ -59,7 +59,7 @@ describe('area salvage (F2)', () => {
     expect(two.patch?.genericInventory?.[0]).toMatchObject({
       name: 'Tech 2 Scrap',
       slotCost: 3,
-      qty: 2,
+      qty: 2
     })
     const none = areaSalvageToPilot(pilot, 2, found(11))
     expect(none.patch).toBeNull()
@@ -81,7 +81,7 @@ describe('mech salvage of a wreck (F2)', () => {
   const parts: WreckPart[] = [
     { key: 'c', kind: 'chassis', name: 'Mule', techLevel: 1, salvageValue: 7 },
     { key: 's', kind: 'system', name: 'Red Laser', techLevel: 1, salvageValue: 3 },
-    { key: 'm', kind: 'module', name: 'Targeting Module', techLevel: 2, salvageValue: 2 },
+    { key: 'm', kind: 'module', name: 'Targeting Module', techLevel: 2, salvageValue: 2 }
   ]
 
   test('a 2–5 pays half the Chassis Salvage Value in Scrap of its Tech Level', () => {
@@ -110,7 +110,7 @@ describe('mech salvage of a wreck (F2)', () => {
   test('for a Mech’s hold, picks are Damaged lots and a 2–5’s Scrap is a lot (r5 B2)', () => {
     expect(wreckHaulLots(parts, 'meat', ['c']).lots[0]).toMatchObject({
       name: 'Mule (Damaged)',
-      units: 7,
+      units: 7
     })
     expect(wreckHaulLots(parts, 'nuts', []).lots[0]).toMatchObject({ cat: 'SCRAP', tl: 1, qty: 3 })
     expect(wreckHaulLots(parts, 'bits', ['c'])).toEqual({ lots: [], taken: [] })
@@ -128,7 +128,7 @@ describe('depositScrapDeposits', () => {
     const pool: ScrapPool = { tl1: 2 }
     const next = depositScrapDeposits(pool, [
       { tl: 1, count: 7 },
-      { tl: 2, count: 4 },
+      { tl: 2, count: 4 }
     ])
     expect(next).toEqual({ tl1: 9, tl2: 4 })
     // Pure — the input pool is untouched.

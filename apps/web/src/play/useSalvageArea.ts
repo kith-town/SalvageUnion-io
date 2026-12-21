@@ -39,14 +39,14 @@ export function useSalvageArea(screen: PlayScreen): SalvageAreaView {
   return {
     area: here ?? null,
     canSet: gameId === null || screen.mediator,
-    set: (area) => guarded.send(() => setArea({ area })),
-    spend: async (pilotId) => {
+    set: area => guarded.send(() => setArea({ area })),
+    spend: async pilotId => {
       let spent: { techLevel: number; supply: number } | null = null
       const ok = await guarded.ask(async () => {
         spent = await spendSupply({ pilotId })
         return true
       })
       return ok ? spent : null
-    },
+    }
   }
 }

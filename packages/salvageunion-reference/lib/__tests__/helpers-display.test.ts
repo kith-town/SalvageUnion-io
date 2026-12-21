@@ -11,7 +11,7 @@ import {
   getUniqueTechLevels,
   getUniqueTrees,
   resolveActivationCurrency,
-  resolveGrantedEntities,
+  resolveGrantedEntities
 } from '../helpers'
 import type { RefEntity } from '../index'
 import { SalvageUnionReference } from '../index'
@@ -48,7 +48,7 @@ describe('schema names', () => {
   test('the entity schema list excludes meta schemas', () => {
     const schemas = getEntitySchemas()
     expect(schemas.length).toBeGreaterThan(0)
-    expect(schemas.every((s) => !s.meta)).toBe(true)
+    expect(schemas.every(s => !s.meta)).toBe(true)
   })
 })
 
@@ -62,15 +62,15 @@ describe('grants', () => {
     // A `choice` grant names no single entity — it is a prompt resolved
     // elsewhere — so walking it here would invent a null.
     const granters = SalvageUnionReference.Abilities.all().filter(
-      (a) => 'grants' in a && Array.isArray(a.grants) && a.grants.length > 0
+      a => 'grants' in a && Array.isArray(a.grants) && a.grants.length > 0
     )
     expect(granters.length).toBeGreaterThan(0)
 
     for (const granter of granters) {
       const resolved = resolveGrantedEntities(granter as RefEntity)
       // Never a hole: unresolvable grants are dropped, not returned as null.
-      expect(resolved.every((e) => e != null && typeof e.id === 'string')).toBe(true)
-      const nonChoice = (granter.grants ?? []).filter((g) => g.schema !== 'choice')
+      expect(resolved.every(e => e != null && typeof e.id === 'string')).toBe(true)
+      const nonChoice = (granter.grants ?? []).filter(g => g.schema !== 'choice')
       expect(resolved.length).toBeLessThanOrEqual(nonChoice.length)
     }
   })
@@ -80,7 +80,7 @@ describe('classes', () => {
   test('hybrid classes are exactly those flagged hybrid', () => {
     const hybrids = getHybridClasses()
     expect(hybrids.length).toBeGreaterThan(0)
-    expect(hybrids.every((c) => c.hybrid === true)).toBe(true)
+    expect(hybrids.every(c => c.hybrid === true)).toBe(true)
   })
 })
 
@@ -113,7 +113,7 @@ describe('facets', () => {
       entityFixture('systems', { id: 'c', techLevel: 'N' }),
       entityFixture('systems', { id: 'd', techLevel: 'B' }),
       entityFixture('systems', { id: 'e', techLevel: 1 }),
-      entityFixture('abilities', { id: 'f' }),
+      entityFixture('abilities', { id: 'f' })
     ]
     expect(getUniqueTechLevels(entities)).toEqual([1, 3, 'B', 'N'])
   })
@@ -130,19 +130,19 @@ describe('facets', () => {
     const entities = malformed<RefEntity[]>([
       { id: 'a', source: 'Zephyr Expansion' },
       { id: 'b', source: 'Salvage Union Workshop Manual' },
-      { id: 'c', source: 'Alpha Expansion' },
+      { id: 'c', source: 'Alpha Expansion' }
     ])
     expect(getUniqueSources(entities)).toEqual([
       'Salvage Union Workshop Manual',
       'Alpha Expansion',
-      'Zephyr Expansion',
+      'Zephyr Expansion'
     ])
   })
 
   test('without the core book the rest are simply alphabetical', () => {
     const entities = malformed<RefEntity[]>([
       { id: 'a', source: 'Zephyr' },
-      { id: 'b', source: 'Alpha' },
+      { id: 'b', source: 'Alpha' }
     ])
     expect(getUniqueSources(entities)).toEqual(['Alpha', 'Zephyr'])
   })
@@ -152,9 +152,9 @@ describe('facets', () => {
       {
         id: 'a',
         source: 'Salvage Union Workshop Manual',
-        additionalSources: [{ source: 'Alpha', booklet: 'PC', page: 1 }],
+        additionalSources: [{ source: 'Alpha', booklet: 'PC', page: 1 }]
       },
-      { id: 'b', source: 'Zephyr' },
+      { id: 'b', source: 'Zephyr' }
     ])
     expect(getUniqueSources(entities)).toEqual(['Salvage Union Workshop Manual', 'Alpha', 'Zephyr'])
     expect(getSources(entities[0] as RefEntity)).toEqual(['Salvage Union Workshop Manual', 'Alpha'])
@@ -165,7 +165,7 @@ describe('facets', () => {
       entityFixture('abilities', { id: 'a', tree: 'Forging' }),
       entityFixture('abilities', { id: 'b', tree: 'Electronics' }),
       entityFixture('abilities', { id: 'c', tree: 'Forging' }),
-      entityFixture('systems', { id: 'd' }),
+      entityFixture('systems', { id: 'd' })
     ]
     expect(getUniqueTrees(entities)).toEqual(['Electronics', 'Forging'])
   })
@@ -203,7 +203,7 @@ describe('the static summary the SRD indexes on', () => {
     const summary = extractStaticEntitySummary(chassis)
 
     expect(summary.name.length).toBeGreaterThan(0)
-    const labels = summary.stats.map((s) => s.label)
+    const labels = summary.stats.map(s => s.label)
     expect(labels).toContain('Structure Points')
     expect(labels).toContain('Energy Points')
     expect(labels).toContain('Tech Level')
@@ -213,13 +213,13 @@ describe('the static summary the SRD indexes on', () => {
     const entity = malformed<RefEntity>({
       id: 'x',
       name: 'X',
-      content: [{ type: 'paragraph', value: 'It gains the [[Vulnerable]] Trait.' }],
+      content: [{ type: 'paragraph', value: 'It gains the [[Vulnerable]] Trait.' }]
     })
     expect(extractStaticEntitySummary(entity).contentParagraphs).toEqual([
-      'It gains the Vulnerable Trait.',
+      'It gains the Vulnerable Trait.'
     ])
     expect(extractStaticEntitySummary(entity, { keepReferences: true }).contentParagraphs).toEqual([
-      'It gains the [[Vulnerable]] Trait.',
+      'It gains the [[Vulnerable]] Trait.'
     ])
   })
 
@@ -233,8 +233,8 @@ describe('the static summary the SRD indexes on', () => {
           { value: 'untyped counts as prose' },
           { type: 'table', value: 'not prose' },
           { type: 'paragraph', value: 42 },
-          null,
-        ],
+          null
+        ]
       })
     )
 
@@ -247,11 +247,11 @@ describe('the static summary the SRD indexes on', () => {
         id: 'w',
         name: 'W',
         range: ['Close', 'Medium'],
-        damage: { amount: 3, damageType: 'Kinetic' },
+        damage: { amount: 3, damageType: 'Kinetic' }
       })
     )
 
-    const byLabel = Object.fromEntries(summary.stats.map((s) => [s.label, s.value]))
+    const byLabel = Object.fromEntries(summary.stats.map(s => [s.label, s.value]))
     expect(byLabel.Range).toBe('Close, Medium')
     expect(byLabel.Damage).toBe('3 Kinetic')
   })
@@ -261,7 +261,7 @@ describe('the static summary the SRD indexes on', () => {
       malformed<RefEntity>({
         id: 't',
         name: 'T',
-        traits: [{ type: 'reliable' }, { value: 'no type' }, null, 'bare string'],
+        traits: [{ type: 'reliable' }, { value: 'no type' }, null, 'bare string']
       })
     )
     expect(summary.traits).toEqual(['reliable'])
@@ -271,18 +271,18 @@ describe('the static summary the SRD indexes on', () => {
     // Without this a guide indexes as its title and one intro paragraph — the
     // pages holding the game's procedures were the ones with almost no text.
     const guides = SalvageUnionReference.Guides.all()
-    const withSteps = guides.filter((g) => Array.isArray(g.steps) && g.steps.length > 0)
+    const withSteps = guides.filter(g => Array.isArray(g.steps) && g.steps.length > 0)
     expect(withSteps.length).toBeGreaterThan(0)
 
     for (const guide of withSteps) {
       const summary = extractStaticEntitySummary(guide as RefEntity)
       expect(summary.sections.length).toBe(guide.steps?.length ?? 0)
-      expect(summary.sections.every((s) => s.name.length > 0)).toBe(true)
+      expect(summary.sections.every(s => s.name.length > 0)).toBe(true)
     }
 
     const totalProse = withSteps
-      .map((g) => extractStaticEntitySummary(g as RefEntity))
-      .flatMap((s) => s.sections.flatMap((sec) => sec.paragraphs))
+      .map(g => extractStaticEntitySummary(g as RefEntity))
+      .flatMap(s => s.sections.flatMap(sec => sec.paragraphs))
       .join('').length
     expect(totalProse).toBeGreaterThan(1000)
   })
@@ -296,14 +296,14 @@ describe('the static summary the SRD indexes on', () => {
           { name: 'One', content: [{ type: 'paragraph', value: 'do this' }] },
           { content: [{ type: 'paragraph', value: 'nameless' }] },
           null,
-          { name: 'Three' },
-        ],
+          { name: 'Three' }
+        ]
       })
     )
 
     expect(summary.sections).toEqual([
       { name: 'One', paragraphs: ['do this'] },
-      { name: 'Three', paragraphs: [] },
+      { name: 'Three', paragraphs: [] }
     ])
   })
 

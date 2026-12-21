@@ -14,7 +14,7 @@ import { AppLink } from '../../../components/shared/AppLink'
 import {
   asReferencePattern,
   patternChassis,
-  savedPatternHref,
+  savedPatternHref
 } from '../../../lib/patterns/patterns'
 import { useCrewPatterns } from '../../../lib/sharing/reads'
 import { mechCopy } from '../../../messages/build-mech'
@@ -25,7 +25,7 @@ const LIST = {
   '--su-grid-min': '18rem',
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSVarStyle
 
 const LINK = { color: 'inherit', display: 'block', textDecoration: 'none' } satisfies CSSProperties
@@ -34,7 +34,7 @@ export function CrewPatterns() {
   const { status } = useSync()
   const shared = useCrewPatterns(status === 'live')
 
-  const rows = (shared ?? []).flatMap((row) => {
+  const rows = (shared ?? []).flatMap(row => {
     const parsed = parseMechPattern(row.body)
     if (!parsed.success) return []
     const chassis = patternChassis(parsed.data)

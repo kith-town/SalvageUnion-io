@@ -31,7 +31,7 @@ export function ListingFrame({
   band,
   view,
   filters,
-  children,
+  children
 }: {
   band: ListingBand | undefined
   /** The List | Catalog toggle, the band's one control. */

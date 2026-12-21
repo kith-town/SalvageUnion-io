@@ -17,7 +17,7 @@ export function TypeCrewLead({
   crawler,
   typeRef,
   store,
-  assigned,
+  assigned
 }: {
   crawler: Crawler
   /** The crawler-type ref (SRD id), also the bayChoices key for its NPC. */

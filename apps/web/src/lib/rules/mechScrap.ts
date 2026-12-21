@@ -20,8 +20,8 @@ export type MechScrap = {
 export function mechScrap(mech: Pick<Mech, 'chassisRef' | 'systems' | 'modules'>): MechScrap {
   const parts = [
     mech.chassisRef ? resolveChassisRef(mech.chassisRef) : undefined,
-    ...mech.systems.map((ref) => resolveSystemRef(ref)),
-    ...mech.modules.map((ref) => resolveModuleRef(ref)),
+    ...mech.systems.map(ref => resolveSystemRef(ref)),
+    ...mech.modules.map(ref => resolveModuleRef(ref))
   ]
   const byLevel = new Map<number | string, number>()
   for (const part of parts) {
@@ -47,7 +47,7 @@ export function scrapSplit(scrap: MechScrap): string {
 
 /** The same, a part a Tech Level (`TL1 18`). */
 function scrapParts(scrap: MechScrap): string[] {
-  return scrap.byTechLevel.map((level) => `TL${level.techLevel} ${level.scrap}`)
+  return scrap.byTechLevel.map(level => `TL${level.techLevel} ${level.scrap}`)
 }
 
 /** A Tech Level's rank for sorting: the number, and Bio and Nano above every number. */

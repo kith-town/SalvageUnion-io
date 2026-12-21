@@ -13,7 +13,7 @@ import {
   RoomUnreachable,
   roomCall,
   useGamesCall,
-  useGamesQuery,
+  useGamesQuery
 } from '../roomCalls'
 import { noteRoomChange } from '../roomChanges'
 import { RoomDeclined } from '../roomSocket'
@@ -23,7 +23,7 @@ type Sent = { url: string; name: string; args: unknown }
 const realFetch = globalThis.fetch
 let sent: Sent[] = []
 let answer: (name: string) => { status?: number; body: unknown } = () => ({
-  body: { ok: true, value: [] },
+  body: { ok: true, value: [] }
 })
 
 beforeEach(() => {
@@ -59,7 +59,7 @@ describe('roomCall', () => {
     await roomCall('invites.link', { gameId: 'g1' })
     await roomCall('invites.link', { gameId: 'g1' }, { keepalive: true })
     await roomCall('invites.link', { gameId: 'g'.repeat(20_000) }, { keepalive: true })
-    expect(inits.map((init) => init.keepalive)).toEqual([undefined, true, undefined])
+    expect(inits.map(init => init.keepalive)).toEqual([undefined, true, undefined])
   })
 
   test('a refusal is a RoomDeclined with the player-facing words', async () => {
@@ -88,7 +88,7 @@ describe('roomCall', () => {
       const body = new ReadableStream({
         start(controller) {
           controller.error(new DOMException('The operation was aborted. ', 'AbortError'))
-        },
+        }
       })
       return new Response(body, { status: 200 })
     }) as unknown as typeof fetch
@@ -123,7 +123,7 @@ describe('useGamesQuery', () => {
 
   test('a skipped read sends nothing', async () => {
     const { result } = renderHook(() => useGamesQuery('games.get', 'skip'))
-    await new Promise((resolve) => setTimeout(resolve, 10))
+    await new Promise(resolve => setTimeout(resolve, 10))
     expect(result.current).toBeUndefined()
     expect(sent).toEqual([])
   })
@@ -163,13 +163,13 @@ describe('useGamesCall', () => {
     const { result } = renderHook(() => useGamesCall('ownership.assign', { gameId: 'g1' }))
     await act(() => result.current({ entityId: 'p1' }))
     expect(sent).toEqual([
-      { url: ROOMS_CALL_PATH, name: 'ownership.assign', args: { gameId: 'g1', entityId: 'p1' } },
+      { url: ROOMS_CALL_PATH, name: 'ownership.assign', args: { gameId: 'g1', entityId: 'p1' } }
     ])
   })
 
   test('every read is fetched again once a write lands, refused or not', async () => {
     let round = 0
-    answer = (name) =>
+    answer = name =>
       name === 'games.destroy'
         ? { body: { ok: false, refusal: 'Only the Organizer can end a Game' } }
         : { body: { ok: true, value: { round: ++round } } }

@@ -364,5 +364,5 @@ export const mediatorCopy = messages({
   stepShortTrain: 'Train',
   stepShortEquipment: 'Equipment',
   stepShortRumours: 'Rumours',
-  stepShortPrepare: 'Prepare',
+  stepShortPrepare: 'Prepare'
 })

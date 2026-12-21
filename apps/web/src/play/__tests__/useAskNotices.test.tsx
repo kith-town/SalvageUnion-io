@@ -12,7 +12,7 @@ mock.module('../../replica/useTable', () => ({
   ...realTable,
   useTableAct: (name: string) => async (args: unknown) => {
     sent.push({ name, args })
-  },
+  }
 }))
 afterAll(() => {
   mock.module('../../replica/useTable', () => realTable)

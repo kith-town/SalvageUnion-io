@@ -43,7 +43,7 @@ function conditionChips(condition: SceneCondition): ReactNode {
 
 export function SceneConditionMini({
   condition,
-  mode,
+  mode
 }: {
   condition: SceneCondition
   mode?: EntityMode
@@ -76,7 +76,7 @@ export function PlayScene({ scene }: { scene: SceneState }) {
         {...(scene.hours > 0 ? { count: { label: playCopy('hour'), value: scene.hours } } : {})}
       />
       <MiniGrid label={playCopy('sceneConditions')} play>
-        {conditions.map((c) => (
+        {conditions.map(c => (
           <SceneConditionMini key={c.id} condition={c} />
         ))}
       </MiniGrid>

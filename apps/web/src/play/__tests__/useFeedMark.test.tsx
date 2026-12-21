@@ -15,7 +15,7 @@ describe('useFeedMark', () => {
   test('a crewmate’s new line raises the mark while no pane shows the Feed; my own never does', () => {
     // No element wears the id: the Feed is on another phone tab.
     const view = renderHook(({ entries }) => useFeedMark(entries, 'no-feed-here'), {
-      initialProps: { entries: [line('a', 1)] },
+      initialProps: { entries: [line('a', 1)] }
     })
     // What was there at first sight is history.
     expect(view.result.current.shown).toBe(false)

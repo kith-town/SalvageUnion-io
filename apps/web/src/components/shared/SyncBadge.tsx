@@ -33,7 +33,7 @@ const DOT = {
   position: 'absolute',
   right: `-${tokens.space[4]}`,
   top: `-${tokens.space[4]}`,
-  width: tokens.space[12],
+  width: tokens.space[12]
 } satisfies CSSProperties
 
 export function SyncBadge({ dot = false }: { dot?: boolean }) {

@@ -81,9 +81,9 @@ describe('SlabSection', () => {
       </SlabSection>
     )
     const buttons = screen.getAllByRole('button')
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+    expect(buttons.map(b => b.getAttribute('aria-label'))).toEqual([
       'Manage systems',
-      'Collapse Systems',
+      'Collapse Systems'
     ])
   })
 })

@@ -20,10 +20,10 @@ export const ACTIVITY_MAPPINGS: ActivityMappings = {
       prefix: '/assets',
       target: 'salvageunion.io/assets',
       probe: '/kith-probe-missing.js',
-      expect: 404,
+      expect: 404
     },
     // POST-only: nothing to GET, so the live check skips it.
     { prefix: '/__errors', target: 'salvageunion.io/__errors' },
-    { prefix: '/', target: 'salvageunion.io', probe: '/robots.txt' },
-  ],
+    { prefix: '/', target: 'salvageunion.io', probe: '/robots.txt' }
+  ]
 }

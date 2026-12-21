@@ -19,7 +19,7 @@ export function hasIntegratedLocomotion(chassisRef: string): boolean {
     'locomotion.integrated',
     () =>
       (resolveChassisRef(chassisRef)?.chassisAbilities ?? []).some(
-        (name) =>
+        name =>
           INTEGRATED.test(name) ||
           INTEGRATED.test(JSON.stringify(SalvageUnionReference.Actions.getByName(name) ?? ''))
       ),

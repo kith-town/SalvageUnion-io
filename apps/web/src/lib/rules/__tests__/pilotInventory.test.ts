@@ -15,7 +15,7 @@ import {
   grantedEquipment,
   pilotInventoryCapacity,
   pilotInventoryUsed,
-  resolveEquipment,
+  resolveEquipment
 } from '../pilotInventory'
 
 function inventory(

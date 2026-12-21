@@ -21,15 +21,15 @@ describe('ogCardFor', () => {
     const card = ogCardFor('chassis', 'scrapper', scrapper)
     if (!('stats' in card)) throw new Error('no stats')
     // Its one chip set, in the stat order: Cargo and Heat are its Page's.
-    expect(card.stats.map((stat) => stat.label.toUpperCase())).toEqual([
+    expect(card.stats.map(stat => stat.label.toUpperCase())).toEqual([
       'TL',
       'SV',
       'SP',
       'EP',
       'SYS',
-      'MODS',
+      'MODS'
     ])
-    expect(card.stats.find((stat) => stat.label === 'SP')?.value).toBe(
+    expect(card.stats.find(stat => stat.label === 'SP')?.value).toBe(
       String(scrapper.structurePoints)
     )
   })

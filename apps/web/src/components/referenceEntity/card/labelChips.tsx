@@ -47,7 +47,7 @@ export function labelChips(
       </Badge>
     ),
     note && <Stat key="note" label={note} size={size} />,
-    ...axisMarkers.map((marker) => (
+    ...axisMarkers.map(marker => (
       <Stat key={`axis:${marker.label}`} label={marker.label} value={marker.value} size={size} />
     )),
     legalStartingPattern && (
@@ -58,6 +58,6 @@ export function labelChips(
         size={size}
       />
     ),
-    userMade && <HomebrewStamp key="homebrew" size={STAMP_RUNG[size]} />,
+    userMade && <HomebrewStamp key="homebrew" size={STAMP_RUNG[size]} />
   ].filter(Boolean)
 }

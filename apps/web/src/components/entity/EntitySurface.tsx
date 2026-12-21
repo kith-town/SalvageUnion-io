@@ -15,7 +15,7 @@ import { EntitySurfaceContext } from './entitySurfaceContext'
  */
 export function EntitySurfaceProvider({
   value,
-  children,
+  children
 }: {
   value: Partial<EntitySurfaceValue>
   children: ReactNode
@@ -33,7 +33,7 @@ export function EntitySurfaceProvider({
       ...(pageRefs ? { pageRefs } : {}),
       ...(nameRefs ? { nameRefs } : {}),
       ...(appliesRules !== undefined ? { appliesRules } : {}),
-      ...(referenceLinks !== undefined ? { referenceLinks } : {}),
+      ...(referenceLinks !== undefined ? { referenceLinks } : {})
     }),
     [parent, hrefFor, openPage, linkAs, texture, pageRefs, nameRefs, appliesRules, referenceLinks]
   )

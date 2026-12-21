@@ -12,7 +12,7 @@ import { MoveToGameDialog } from '../shelves/MoveToGameDialog'
 export function SheetMove({
   subject,
   onClose,
-  confirm,
+  confirm
 }: {
   subject: MoveSubject
   onClose: () => void

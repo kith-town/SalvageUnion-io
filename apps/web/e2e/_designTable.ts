@@ -46,7 +46,7 @@ export const DESIGN_FAMILIES = {
   'starter-set': 'manage',
   'play-player': 'play',
   'play-solo': 'play',
-  'play-mediator': 'play',
+  'play-mediator': 'play'
 } as const satisfies Record<string, DesignContext>
 
 export type DesignFamily = keyof typeof DESIGN_FAMILIES
@@ -58,8 +58,8 @@ export type DesignFamily = keyof typeof DESIGN_FAMILIES
 export const ONE_WIDTH: Partial<Record<DesignFamily, { width: DesignWidth; why: string }>> = {
   peek: {
     width: 'page',
-    why: "a Peek opens from the Union bar's search, which a phone folds into its menu",
-  },
+    why: "a Peek opens from the Union bar's search, which a phone folds into its menu"
+  }
 }
 
 export type DesignRoute = {
@@ -97,7 +97,7 @@ export const designRoutes: readonly DesignRoute[] = [
     family: 'peek',
     path: '/chassis/',
     widths: ['page'],
-    peek: { schema: 'chassis', name: 'Big Brother' },
+    peek: { schema: 'chassis', name: 'Big Brother' }
   },
   // Live Sheet, Read and Edit, each kind.
   { family: 'sheet-pilot-read', path: ':pilot', widths: BOTH },
@@ -124,7 +124,7 @@ export const designRoutes: readonly DesignRoute[] = [
   // Play: a player in a Game, solo, the Mediator; on a phone, every tab.
   { family: 'play-player', path: ':playPlayer', widths: BOTH },
   { family: 'play-solo', path: ':playSolo', widths: BOTH },
-  { family: 'play-mediator', path: ':playMediator', widths: BOTH },
+  { family: 'play-mediator', path: ':playMediator', widths: BOTH }
 ]
 
 /**
@@ -188,7 +188,7 @@ const STARTER_SHEETS = [
   'mech/starter-mech-scrapper',
   'mech/starter-mech-spectrum',
   'mech/starter-mech-thresher',
-  'crawler/starter-crawler-tenacity',
+  'crawler/starter-crawler-tenacity'
 ] as const
 
 /** Traits a Starter Set sheet carries, by sheet; the rest carry none. */
@@ -200,18 +200,18 @@ const STARTER_TRAITS: Partial<Record<(typeof STARTER_SHEETS)[number], readonly C
   'pilot/starter-pilot-pickle': ['dash-trees'],
   'pilot/starter-pilot-razor': ['dash-trees'],
   'mech/starter-mech-mule': ['contentful-mini'],
-  'crawler/starter-crawler-tenacity': ['contentful-mini'],
+  'crawler/starter-crawler-tenacity': ['contentful-mini']
 }
 
 const page = (path: string, ...traits: CorpusTrait[]): CorpusPage => ({
   family: 'reference-page',
   path,
-  ...(traits.length ? { traits } : {}),
+  ...(traits.length ? { traits } : {})
 })
 const index = (path: string, ...traits: CorpusTrait[]): CorpusPage => ({
   family: 'reference-index',
   path,
-  ...(traits.length ? { traits } : {}),
+  ...(traits.length ? { traits } : {})
 })
 
 /**
@@ -262,10 +262,10 @@ export const REFERENCE_CORPUS: readonly CorpusPage[] = [
       family: 'starter-set',
       path: at(`/starter/${sheet}`),
       // A phone's sheet keeps its lists as Ledgers under tabs (L9): no Mini, no track.
-      ...(STARTER_TRAITS[sheet] ? { traits: STARTER_TRAITS[sheet], traitWidths: ['page'] } : {}),
+      ...(STARTER_TRAITS[sheet] ? { traits: STARTER_TRAITS[sheet], traitWidths: ['page'] } : {})
     })
   ),
-  { family: 'play-hub', path: at('/campaigns/') },
+  { family: 'play-hub', path: at('/campaigns/') }
 ]
 
 /**
@@ -274,10 +274,10 @@ export const REFERENCE_CORPUS: readonly CorpusPage[] = [
  * the walk names its widths.
  */
 export function corpusRoutes(trait?: CorpusTrait): DesignRoute[] {
-  return REFERENCE_CORPUS.filter((p) => !trait || p.traits?.includes(trait)).map((p) => ({
+  return REFERENCE_CORPUS.filter(p => !trait || p.traits?.includes(trait)).map(p => ({
     family: p.family,
     path: p.path,
-    widths: trait && p.traitWidths ? p.traitWidths : BOTH,
+    widths: trait && p.traitWidths ? p.traitWidths : BOTH
   }))
 }
 
@@ -307,12 +307,12 @@ export function againstBaseline(
   const held: DesignFinding[] = []
   for (const f of findings) {
     const debt = baseline.find(
-      (d) => d.family === f.family && d.rule === f.rule && f.line.includes(d.match)
+      d => d.family === f.family && d.rule === f.rule && f.line.includes(d.match)
     )
     if (debt) {
       used.add(debt)
       held.push(f)
     } else fresh.push(f)
   }
-  return { fresh, held, stale: baseline.filter((d) => !used.has(d)) }
+  return { fresh, held, stale: baseline.filter(d => !used.has(d)) }
 }

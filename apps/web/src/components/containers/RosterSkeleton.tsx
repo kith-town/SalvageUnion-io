@@ -17,13 +17,13 @@ const COLUMN_HEAD = {
   marginBottom: space[12],
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 const COLUMN_TITLE = {
   height: space[20],
   width: '96px',
-  backgroundColor: color.ink20,
+  backgroundColor: color.ink20
 } satisfies CSSProperties
 
 const COLUMN_ACTION = {
@@ -33,7 +33,7 @@ const COLUMN_ACTION = {
   borderStyle: 'solid',
   borderWidth: borderWidth.chrome,
   borderColor: color.ink10,
-  backgroundColor: color.paper,
+  backgroundColor: color.paper
 } satisfies CSSProperties
 
 const ROWS = { display: 'flex', flexDirection: 'column', gap: space[12] } satisfies CSSProperties

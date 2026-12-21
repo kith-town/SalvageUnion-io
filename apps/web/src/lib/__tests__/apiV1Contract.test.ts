@@ -154,14 +154,14 @@ describe('contractBreaks', () => {
   test('passes an added property and an added schema', () => {
     const now = {
       chassis: { ...was.chassis, hasArtwork: 'optional boolean' },
-      drones: { name: 'required string' },
+      drones: { name: 'required string' }
     }
     expect(contractBreaks(was, now)).toEqual([])
   })
 
   test('fails a property that disappears, changes type or becomes required', () => {
     expect(contractBreaks(was, { chassis: { name: 'required string' } })).toEqual([
-      'chassis: notes is gone (was optional string)',
+      'chassis: notes is gone (was optional string)'
     ])
     expect(
       contractBreaks(was, { chassis: { name: 'required number', notes: 'optional string' } })
@@ -186,9 +186,9 @@ describe('contractBreaks', () => {
             name: { type: 'string' },
             cost: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
             tags: { type: 'array', items: { type: 'object', properties: { id: { const: 'x' } } } },
-            extras: { type: 'object', additionalProperties: { type: 'number' } },
-          },
-        },
+            extras: { type: 'object', additionalProperties: { type: 'number' } }
+          }
+        }
       })
     ).toEqual({
       '[]': 'each object',
@@ -198,7 +198,7 @@ describe('contractBreaks', () => {
       '[].name': 'required string',
       '[].tags': 'optional array',
       '[].tags[]': 'each object',
-      '[].tags[].id': 'optional string',
+      '[].tags[].id': 'optional string'
     })
   })
 })

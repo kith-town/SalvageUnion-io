@@ -34,5 +34,5 @@ export const RULE_SETS: readonly RuleSet[] = [
   controlLaws,
   hierarchy,
   copyTerms,
-  uiStrings,
+  uiStrings
 ]

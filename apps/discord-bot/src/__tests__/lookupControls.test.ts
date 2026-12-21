@@ -13,7 +13,7 @@ type Json = { components: Node[] }
 /** Every text in the container, a section's included. */
 const textOf = (arg: { components?: readonly unknown[] } | undefined): string =>
   ((arg?.components?.[0] as Json | undefined)?.components ?? [])
-    .flatMap((node) => [node.content ?? '', ...(node.components ?? []).map((c) => c.content ?? '')])
+    .flatMap(node => [node.content ?? '', ...(node.components ?? []).map(c => c.content ?? '')])
     .join('\n')
 
 describe('su:table', () => {
@@ -68,7 +68,7 @@ describe('su:open', () => {
       await handle()
       expect(replies[0]).toEqual({
         content: 'That entry is no longer in the reference.',
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       })
     }
   })

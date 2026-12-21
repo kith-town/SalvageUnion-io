@@ -60,7 +60,7 @@ export const DEFAULT_SIZE: Size = 'compact'
 export const SIZE_TYPE: Record<Size, { label: string; body: string }> = {
   full: { label: 'su-rung-label--full', body: 'su-rung-body--full' },
   compact: { label: 'su-rung-label--compact', body: 'su-rung-body--compact' },
-  mini: { label: 'su-rung-label--mini', body: 'su-rung-body--mini' },
+  mini: { label: 'su-rung-label--mini', body: 'su-rung-body--mini' }
 }
 
 /**
@@ -72,5 +72,5 @@ export const SIZE_TYPE: Record<Size, { label: string; body: string }> = {
 export const SIZE_INLINE_PADDING: Record<Size, string> = {
   full: 'su-rung-pad--full',
   compact: 'su-rung-pad--compact',
-  mini: 'su-rung-pad--mini',
+  mini: 'su-rung-pad--mini'
 }

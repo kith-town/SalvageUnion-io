@@ -8,7 +8,7 @@ import { toast } from '../../components/index'
 import {
   clampMechCreationDraft,
   mechCreationBudgetFor,
-  mechCreationStepGate,
+  mechCreationStepGate
 } from '../../lib/rules/creation'
 import { hasIntegratedLocomotion } from '../../lib/rules/locomotion'
 import { withItemChoice } from '../../lib/wizard/itemChoices'
@@ -18,7 +18,7 @@ import {
   leftoverScrapSplit,
   mechFormToCreateInput,
   withLeftoverScrap,
-  withPatternPrefill,
+  withPatternPrefill
 } from '../../lib/wizard/mechFormState'
 import { withMechPreselection } from '../../lib/wizard/preselect'
 import { mechCopy } from '../../messages/build-mech'
@@ -52,7 +52,7 @@ const STEP_LABELS: Record<MechStep, string> = {
   chassis: mechCopy('chassis'),
   loadout: mechCopy('systemsModules'),
   look: mechCopy('quirkLook'),
-  review: mechCopy('nameReview'),
+  review: mechCopy('nameReview')
 }
 
 /** Step headings. */
@@ -60,7 +60,7 @@ const STEP_TITLES: Record<MechStep, string> = {
   chassis: mechCopy('chooseAChassis'),
   loadout: mechCopy('craftYourSystemsAnd'),
   look: mechCopy('giveItAQuirk'),
-  review: mechCopy('nameYourMechAnd'),
+  review: mechCopy('nameYourMechAnd')
 }
 
 type MechWizardProps = {
@@ -82,7 +82,7 @@ type MechWizardProps = {
 const BOOK = 'Salvage Union Workshop Manual'
 const LIST_CITES = {
   systems: { source: BOOK, page: 95, see: [{ label: mechCopy('systems'), page: [162, 187] }] },
-  modules: { source: BOOK, page: 95, see: [{ label: mechCopy('modules'), page: [188, 207] }] },
+  modules: { source: BOOK, page: 95, see: [{ label: mechCopy('modules'), page: [188, 207] }] }
 } satisfies Record<string, BookCite>
 
 /**
@@ -113,7 +113,7 @@ export function MechWizard({
   onOffRules,
   gameId,
   preselectChassis,
-  preselectPattern,
+  preselectPattern
 }: MechWizardProps) {
   // The session draft (`useWizardDraft`): the deterministic knapsack clamp
   // (§5.3), and a deep-linked `?chassis=` / `?pattern=` is the baseline.
@@ -124,7 +124,7 @@ export function MechWizard({
   const { form, setForm, formDirty, draftKey } = useWizardDraft<MechWizardFormState>('mech', {
     baseline,
     clamp: clampMechCreationDraft,
-    reapply: (restored) => withMechPreselection(restored, preselectChassis, preselectPattern),
+    reapply: restored => withMechPreselection(restored, preselectChassis, preselectPattern)
   })
 
   // The step machine + the create submit, shared with the pilot, crawler and
@@ -136,7 +136,7 @@ export function MechWizard({
     steps: STEPS,
     stepLabels: STEP_LABELS,
     // A merged step answers to its book steps' own gates.
-    gateFor: (s) =>
+    gateFor: s =>
       s === 'chassis'
         ? mechCreationStepGate('chassis', form)
         : s === 'review'
@@ -150,17 +150,17 @@ export function MechWizard({
     formDirty,
     schema: MechSchema,
     // Unspent Scrap is carried in the new mech's hold as far as it fits (r3 F1).
-    toCreateInput: (f) =>
+    toCreateInput: f =>
       mechFormToCreateInput(withLeftoverScrap(f, mechCreationBudgetFor(f).remaining)),
     failureMessage: mechCopy('theMechCouldNotBe'),
     onComplete,
     onCancel,
     onOffRules,
-    gameId,
+    gameId
   })
 
   function updateForm(patch: Partial<MechWizardFormState>) {
-    setForm((prev) => ({ ...prev, ...patch }))
+    setForm(prev => ({ ...prev, ...patch }))
   }
 
   // ---------------------------------------------------------------------------
@@ -173,8 +173,8 @@ export function MechWizard({
     () =>
       computeMechCapacity({
         chassisRef: form.chassisName,
-        systems: form.systems.map((ref) => ({ ref })),
-        modules: form.modules.map((ref) => ({ ref })),
+        systems: form.systems.map(ref => ({ ref })),
+        modules: form.modules.map(ref => ({ ref }))
       }),
     [form.chassisName, form.systems, form.modules]
   )
@@ -203,7 +203,7 @@ export function MechWizard({
    * while it is empty (r8 E10).
    */
   function selectPattern(pattern: ChassisPattern) {
-    setForm((prev) => withPatternPrefill(prev, pattern))
+    setForm(prev => withPatternPrefill(prev, pattern))
     goTo('review')
   }
 
@@ -223,7 +223,7 @@ export function MechWizard({
   function setInstallCount(kind: 'systems' | 'modules', itemName: string, next: number) {
     const slug = nameToSlug(itemName)
     const isThis = (ref: string) => ref === slug
-    setForm((prev) => {
+    setForm(prev => {
       const list = prev[kind]
       const current = list.filter(isThis).length
       const target = Math.max(0, next)
@@ -231,7 +231,7 @@ export function MechWizard({
       if (target > current) {
         return {
           ...prev,
-          [kind]: [...list, ...new Array<string>(target - current).fill(slug)],
+          [kind]: [...list, ...new Array<string>(target - current).fill(slug)]
         }
       }
       let toRemove = current - target
@@ -255,7 +255,7 @@ export function MechWizard({
 
   /** An option chosen on an installed item (`Mech.itemChoices`), saved with the mech. */
   function setItemChoice(slug: string, next: ChoiceSelections) {
-    setForm((prev) => ({ ...prev, itemChoices: withItemChoice(prev.itemChoices, slug, next) }))
+    setForm(prev => ({ ...prev, itemChoices: withItemChoice(prev.itemChoices, slug, next) }))
   }
 
   // Per-step RuleBrief: the Core Book's own Mech Workshop copy, pp.94–95,
@@ -273,8 +273,8 @@ export function MechWizard({
           cite: {
             source: BOOK,
             page: 94,
-            see: [{ label: mechCopy('theUnionCrawler'), page: 212 }],
-          },
+            see: [{ label: mechCopy('theUnionCrawler'), page: 212 }]
+          }
         }
       case 'systems':
         return {
@@ -285,8 +285,8 @@ export function MechWizard({
           cite: {
             source: BOOK,
             page: 95,
-            see: [{ label: mechCopy('theSystemList'), page: 162 }],
-          },
+            see: [{ label: mechCopy('theSystemList'), page: 162 }]
+          }
         }
       case 'modules':
         return {
@@ -297,8 +297,8 @@ export function MechWizard({
           cite: {
             source: BOOK,
             page: 95,
-            see: [{ label: mechCopy('theModulesList'), page: 188 }],
-          },
+            see: [{ label: mechCopy('theModulesList'), page: 188 }]
+          }
         }
       case 'quirk':
         return {
@@ -309,8 +309,8 @@ export function MechWizard({
           cite: {
             source: BOOK,
             page: 95,
-            see: [{ label: mechCopy('quirksTable'), page: 208 }],
-          },
+            see: [{ label: mechCopy('quirksTable'), page: 208 }]
+          }
         }
       case 'appearance':
         return {
@@ -321,8 +321,8 @@ export function MechWizard({
           cite: {
             source: BOOK,
             page: 94,
-            see: [{ label: mechCopy('mechAppearanceTable'), page: 208 }],
-          },
+            see: [{ label: mechCopy('mechAppearanceTable'), page: 208 }]
+          }
         }
       case 'pattern':
         return {
@@ -333,8 +333,8 @@ export function MechWizard({
           cite: {
             source: BOOK,
             page: 94,
-            see: [{ label: mechCopy('patternNameTable'), page: 209 }],
-          },
+            see: [{ label: mechCopy('patternNameTable'), page: 209 }]
+          }
         }
     }
   }
@@ -446,8 +446,8 @@ export function MechWizard({
               page: 95,
               see: [
                 { label: mechCopy('theSystemList'), page: 162 },
-                { label: mechCopy('theModulesList'), page: 188 },
-              ],
+                { label: mechCopy('theModulesList'), page: 188 }
+              ]
             }}
             className="su-wiz-rule-brief"
             fold
@@ -460,7 +460,7 @@ export function MechWizard({
             ownLocomotion={hasIntegratedLocomotion(form.chassisName)}
             slots={{
               systems: { used: capacity.systemSlotsUsed, max: capacity.systemSlotsMax },
-              modules: { used: capacity.moduleSlotsUsed, max: capacity.moduleSlotsMax },
+              modules: { used: capacity.moduleSlotsUsed, max: capacity.moduleSlotsMax }
             }}
             choices={form.itemChoices}
             onChoices={setItemChoice}
@@ -478,7 +478,7 @@ export function MechWizard({
               field="quirk"
               label={mechCopy('quirk')}
               value={form.quirk}
-              onChange={(quirk) => updateForm({ quirk })}
+              onChange={quirk => updateForm({ quirk })}
               placeholder={mechCopy('eGRattletrapSoundsLike')}
             />
           )}
@@ -488,7 +488,7 @@ export function MechWizard({
               field="appearance"
               label={mechCopy('appearance')}
               value={form.appearance}
-              onChange={(appearance) => updateForm({ appearance })}
+              onChange={appearance => updateForm({ appearance })}
               placeholder={mechCopy('howItLooksPlatingPaint')}
               multiline
             />

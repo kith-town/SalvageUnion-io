@@ -20,7 +20,7 @@ export function PlayEndTurnStop({ gameId, pilotId }: { gameId: string; pilotId: 
   const scene = useScene(gameId)
   const endTurn = useServerAction(useTableAct('scenes.endTurn', gameId), {
     failure: playCopy('turnDidNotEnd'),
-    toastId: 'table-end-turn',
+    toastId: 'table-end-turn'
   })
   if (scene.upNow !== pilotId) return null
   return (
@@ -31,7 +31,7 @@ export function PlayEndTurnStop({ gameId, pilotId }: { gameId: string; pilotId: 
         data-end-turn=""
         disabled={!canWrite || endTurn.pending}
         onClick={() =>
-          void endTurn.run({}).then((result) => {
+          void endTurn.run({}).then(result => {
             if (result.ok) focusTheActions()
           })
         }

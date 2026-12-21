@@ -4,7 +4,7 @@ import {
   getEntitySlug,
   nameToSlug,
   srdEntityPath,
-  srdSchemaPath,
+  srdSchemaPath
 } from 'salvageunion-reference'
 
 /**
@@ -49,7 +49,7 @@ let pageSchemaIds: Set<string> | undefined
 
 /** Whether the site emits an item page for entities of this schema. */
 export function hasPage(schemaName: string): boolean {
-  pageSchemaIds ??= new Set(getEntitySchemas().map((schema) => schema.id))
+  pageSchemaIds ??= new Set(getEntitySchemas().map(schema => schema.id))
   return pageSchemaIds.has(schemaName)
 }
 

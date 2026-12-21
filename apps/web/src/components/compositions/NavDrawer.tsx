@@ -71,7 +71,7 @@ const VIEWPORT = {
   inset: 0,
   justifyContent: 'flex-end',
   position: 'fixed',
-  zIndex: layer.overlay,
+  zIndex: layer.overlay
 } satisfies CSSProperties
 
 // The hamburger. Its padding and ink are on `.su-nav-drawer__trigger`, which
@@ -85,14 +85,14 @@ const PANEL = {
   flexDirection: 'column',
   height: '100%',
   maxWidth: '85vw',
-  padding: space[16],
+  padding: space[16]
 } satisfies CSSProperties
 
 const BRAND_ROW = {
   alignItems: 'center',
   display: 'flex',
   justifyContent: 'space-between',
-  marginBottom: space[16],
+  marginBottom: space[16]
 } satisfies CSSProperties
 
 // The blocks under the search, the space between blocks apart (ruleset §4.4).
@@ -102,7 +102,7 @@ const BODY = {
   flexDirection: 'column',
   gap: space[24],
   overflowY: 'auto',
-  overscrollBehavior: 'contain',
+  overscrollBehavior: 'contain'
 } satisfies CSSProperties
 
 export function NavDrawer({
@@ -111,7 +111,7 @@ export function NavDrawer({
   categories,
   search,
   extra,
-  LinkComponent = 'a',
+  LinkComponent = 'a'
 }: NavDrawerProps) {
   // `?nav=open` starts the drawer open, for a screenshot.
   const [open, setOpen] = useState(
@@ -156,13 +156,13 @@ export function NavDrawer({
 
               {/* The index (SRD): the home page's Contents, one tap each. Its
                   anchors are the drawer's own, so the home page's stay unique. */}
-              {categories?.map((cat) => (
+              {categories?.map(cat => (
                 <ContentsChapter key={cat.id} {...cat} id={`menu-${cat.id}`} onFollow={close} />
               ))}
 
               {/* The site's pages: rows of the same index. */}
               <ul className="su-contents__rows">
-                {navItems.map((item) => {
+                {navItems.map(item => {
                   // External items render a plain anchor in a new tab; internal
                   // ones route through LinkComponent. One element either way.
                   const Link = item.external ? 'a' : LinkComponent

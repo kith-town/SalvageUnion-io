@@ -18,7 +18,7 @@ describe('CiteLine', () => {
   test('links each printing with a page, and leaves one without as text', () => {
     render(<CiteLine text={LINE} hrefs={['/sources/workshop-manual/']} />)
     const links = screen.getAllByRole('link')
-    expect(links.map((a) => a.textContent)).toEqual(['Workshop Manual · p.100'])
+    expect(links.map(a => a.textContent)).toEqual(['Workshop Manual · p.100'])
     expect(links[0]?.getAttribute('href')).toBe('/sources/workshop-manual/')
   })
 

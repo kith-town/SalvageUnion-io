@@ -22,7 +22,7 @@ import {
   accountById,
   accountForPerson,
   accountIdOfPerson,
-  personOfAccount,
+  personOfAccount
 } from 'kithtown/worker/auth'
 import type { Sql } from 'kithtown/worker/d1'
 import type {
@@ -30,7 +30,7 @@ import type {
   ProvisionInput,
   Seated,
   SeatedInput,
-  SeatInput,
+  SeatInput
 } from 'kithtown/worker/kith'
 import {
   adoptInput,
@@ -38,7 +38,7 @@ import {
   kithNamesHere,
   ProvisionRefusal,
   provisionInput,
-  seatedOf,
+  seatedOf
 } from 'kithtown/worker/kith'
 import { HAND_OFF } from '../auth'
 import type { SharedDb } from './db'
@@ -240,7 +240,7 @@ export async function provision(
   if (!theirs) {
     const made = await gameCall('games.create', { name }, who, {
       ...deps,
-      newId: () => gameId,
+      newId: () => gameId
     })
     if (made === null || !made.ok)
       throw new ProvisionRefusal(made?.ok === false ? made.refusal : 'The Game could not be made')
@@ -318,12 +318,12 @@ export async function adopt(
       )
       .bind(gameId, kithCampaignId)
       .all<Adoption>()
-      .then((rows) => rows.results)
+      .then(rows => rows.results)
   /** The adoption standing for this Game and table, or why it can't be. */
   const standing = (rows: Adoption[]) => {
-    if (rows.some((r) => r.game_id !== gameId))
+    if (rows.some(r => r.game_id !== gameId))
       throw new ProvisionRefusal('That Kith.town table is another Game’s')
-    if (rows.some((r) => r.kith_campaign_id !== kithCampaignId))
+    if (rows.some(r => r.kith_campaign_id !== kithCampaignId))
       throw new ProvisionRefusal('That Game was linked to another Kith.town table')
     return rows.length > 0
   }
@@ -343,7 +343,7 @@ export async function adopt(
     deps.db.prepare('update kith_adoptions set bound = 1 where game_id = ?1').bind(gameId).run()
   if (standing(before)) {
     // Done, channel and all: answered as it stands, so an unlink or unbind since holds.
-    if (before.every((r) => r.bound === 1)) return { gameId, url: gameUrl(gameId) }
+    if (before.every(r => r.bound === 1)) return { gameId, url: gameUrl(gameId) }
   } else {
     const linked = await deps.db
       .prepare('select kith_campaign_id from kith_links where game_id = ?1')
@@ -372,11 +372,11 @@ export async function adopt(
              and not exists (select 1 from kith_unlinked where game_id = ?1)
            on conflict (game_id) do nothing`
         )
-        .bind(gameId, discordId, kithCampaignId, now),
+        .bind(gameId, discordId, kithCampaignId, now)
     ])
     const claimed = await adoption()
     if (!standing(claimed)) throw new ProvisionRefusal('They no longer run that Game')
-    if (claimed.every((r) => r.bound === 1)) return { gameId, url: gameUrl(gameId) }
+    if (claimed.every(r => r.bound === 1)) return { gameId, url: gameUrl(gameId) }
   }
   // Linked here (now, or by a call cut off before its channel): bound into a gap, by a
   // Mediator, as a link by hand binds it, unless they unlinked it since.
@@ -436,7 +436,7 @@ export async function seat(
   // Kith seated them there: opening the Game never asks it again for this table (`seatAt`).
   // Best effort: the seat here stands whether or not its answer is kept.
   const seatedThere = () =>
-    keepSeatAnswer(deps.db, game.gameId, discordId, kithCampaignId, now).catch((error) =>
+    keepSeatAnswer(deps.db, game.gameId, discordId, kithCampaignId, now).catch(error =>
       console.warn(`[kith] seat answer for ${game.gameId} not kept`, error)
     )
   if (member !== null) {
@@ -465,7 +465,7 @@ export async function seat(
     const mediator = {
       discordId: game.mediator,
       // Minting reads only who they are on Discord; the account, when there is one.
-      accountId: (await accountIdOfPerson(deps.sql, game.mediator, HAND_OFF)) ?? '',
+      accountId: (await accountIdOfPerson(deps.sql, game.mediator, HAND_OFF)) ?? ''
     }
     const link = await gameCall('invites.link', { gameId: game.gameId }, mediator, deps)
     if (link === null || !link.ok)

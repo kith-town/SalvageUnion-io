@@ -40,7 +40,7 @@ const SHOWN = 12
 export function LastSession({
   gameId,
   plans,
-  place,
+  place
 }: {
   gameId: string
   /**
@@ -87,7 +87,7 @@ export function LastSession({
   const stillOpen = ended
     ? [
         ...(waiting ?? []).map(openLine),
-        ...(sent ?? []).filter((p) => p.state === 'proposed').map(openLine),
+        ...(sent ?? []).filter(p => p.state === 'proposed').map(openLine)
       ].filter((line, i, all) => all.indexOf(line) === i)
     : []
   const planned =
@@ -109,7 +109,7 @@ export function LastSession({
           ? playGamesCopy('sessionSince', { start: formatDateTime(record.startedAt) })
           : playGamesCopy('sessionFromTo', {
               start: formatDateTime(record.startedAt),
-              end: formatDateTime(record.endedAt),
+              end: formatDateTime(record.endedAt)
             })}
         {playGamesCopy('sessionCounts', { rolls: record.rolls, changes: record.changes })}
         {record.privateRolls > 0 &&
@@ -117,7 +117,7 @@ export function LastSession({
       </Text>
       {ended && stillOpen.length > 0 && (
         <FeedList label={playGamesCopy('recapStillOpen')}>
-          {stillOpen.map((line) => (
+          {stillOpen.map(line => (
             <FeedLine key={line} head={playGamesCopy('recapStillOpen')}>
               {line}
             </FeedLine>
@@ -126,7 +126,7 @@ export function LastSession({
       )}
       {recap !== null && recap.hurt.length > 0 && (
         <FeedList label={playGamesCopy('recapHurt')}>
-          {recap.hurt.map((v) => (
+          {recap.hurt.map(v => (
             <FeedLine
               key={`${v.who}:${v.label}`}
               end={
@@ -142,7 +142,7 @@ export function LastSession({
       )}
       {recap !== null && recap.moved.length > 0 && (
         <FeedList label={playGamesCopy('recapMoved')}>
-          {recap.moved.map((line) => (
+          {recap.moved.map(line => (
             <FeedLine key={line} head={playGamesCopy('recapMoved')}>
               {line}
             </FeedLine>
@@ -151,7 +151,7 @@ export function LastSession({
       )}
       {recap !== null && recap.damageTaken.length > 0 && (
         <FeedList label={playGamesCopy('recapDamageTaken')}>
-          {recap.damageTaken.map((line) => (
+          {recap.damageTaken.map(line => (
             <FeedLine key={line} head={playGamesCopy('recapDamageTaken')}>
               {line}
             </FeedLine>
@@ -167,14 +167,14 @@ export function LastSession({
       )}
       {ended && record.lines.length > 0 && (
         <div>
-          <Button size="compact" aria-expanded={log} onClick={() => setLog((open) => !open)}>
+          <Button size="compact" aria-expanded={log} onClick={() => setLog(open => !open)}>
             {playGamesCopy('fullLog')}
           </Button>
         </div>
       )}
       {showLines && lines.length > 0 && (
         <FeedList label={playGamesCopy('lastSession')}>
-          {lines.map((line) => (
+          {lines.map(line => (
             <FeedLine key={line._id} end={<FeedTime ts={line.ts} format="clock" />}>
               <TraitProse text={tableLine(line, viewerId)} />
             </FeedLine>

@@ -11,9 +11,9 @@ import { getEntitySchemas } from '../gameData'
  * emits. These read the endpoints exactly as the build emits them.
  */
 
-const schemaIds = getEntitySchemas().map((schema) => schema.id)
+const schemaIds = getEntitySchemas().map(schema => schema.id)
 const validators = new Map(
-  schemaIds.map((id) => [id, z.fromJSONSchema(JSON.parse(emitted(`schema/${id}.schema.json`)))])
+  schemaIds.map(id => [id, z.fromJSONSchema(JSON.parse(emitted(`schema/${id}.schema.json`)))])
 )
 
 function validator(id: string): z.ZodType {
@@ -23,7 +23,7 @@ function validator(id: string): z.ZodType {
 }
 
 describe('the JSON API', () => {
-  test.each(schemaIds)('/schema/%s.json validates against its emitted schema', (id) => {
+  test.each(schemaIds)('/schema/%s.json validates against its emitted schema', id => {
     const result = validator(id).safeParse(JSON.parse(emitted(`schema/${id}.json`)))
     expect(result.error?.issues.slice(0, 3) ?? []).toEqual([])
   })
@@ -42,15 +42,15 @@ describe('the JSON API', () => {
     expect(failures).toEqual([])
   })
 
-  test.each(schemaIds)('/schema/%s.schema.json names its own URL as $id', (id) => {
+  test.each(schemaIds)('/schema/%s.schema.json names its own URL as $id', id => {
     const outputPath = `schema/${id}.schema.json`
     expect(JSON.parse(emitted(outputPath)).$id).toBe(`${SITE_URL}/${outputPath}`)
   })
 
   test('every /schema/… and /api/v1/… json URL in llms.txt is an emitted endpoint', () => {
     const urls = emitted('llms.txt').match(/\/(?:schema|api\/v1)\/[^\s`)]+\.json/g) ?? []
-    const concrete = urls.filter((url) => !url.includes('{'))
+    const concrete = urls.filter(url => !url.includes('{'))
     expect(concrete.length).toBeGreaterThan(0)
-    expect(concrete.filter((url) => !outputs.has(url.slice(1)))).toEqual([])
+    expect(concrete.filter(url => !outputs.has(url.slice(1)))).toEqual([])
   })
 })

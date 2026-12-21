@@ -80,12 +80,12 @@ export function resolveSheetComposition({ kind, id, links, store }: ResolveArgs)
     crawlerPilots: [],
     crawlerMechs: [],
     crawlerMechPilots: {},
-    crew: [],
+    crew: []
   }
 
   /** The one entity at the far end of an outgoing link of this type. */
   const outgoing = <T extends EntityRef['type']>(type: SoftLink['type'], to: T) => {
-    const link = links.find((l) => l.type === type && l.from.id === id)
+    const link = links.find(l => l.type === type && l.from.id === id)
     return link ? store.get(to, link.to.id) : null
   }
 
@@ -99,7 +99,7 @@ export function resolveSheetComposition({ kind, id, links, store }: ResolveArgs)
 
   if (kind === 'pilot') {
     const pilot = store.get('pilot', id)
-    const mechLink = links.find((l) => l.type === 'mech-to-pilot' && l.to.id === id)
+    const mechLink = links.find(l => l.type === 'mech-to-pilot' && l.to.id === id)
     const mech = mechLink ? store.get('mech', mechLink.from.id) : null
     const crawler = outgoing('pilot-to-crawler', 'crawler')
     if (!mech && !crawler) return { ...empty, pilot }
@@ -108,19 +108,19 @@ export function resolveSheetComposition({ kind, id, links, store }: ResolveArgs)
 
   // kind === 'crawler'
   const crawler = store.get('crawler', id)
-  const crew = crewAssignmentsOf(links, id, (npcId) => store.get('npc', npcId))
+  const crew = crewAssignmentsOf(links, id, npcId => store.get('npc', npcId))
   const crawlerPilots = links
-    .filter((l) => l.type === 'pilot-to-crawler' && l.to.id === id)
-    .map((l) => store.get('pilot', l.from.id))
+    .filter(l => l.type === 'pilot-to-crawler' && l.to.id === id)
+    .map(l => store.get('pilot', l.from.id))
     .filter((p): p is Pilot => p !== null)
   const crawlerMechs = links
-    .filter((l) => l.type === 'mech-to-crawler' && l.to.id === id)
-    .map((l) => store.get('mech', l.from.id))
+    .filter(l => l.type === 'mech-to-crawler' && l.to.id === id)
+    .map(l => store.get('mech', l.from.id))
     .filter((m): m is Mech => m !== null)
   if (crawlerPilots.length === 0 && crawlerMechs.length === 0) return { ...empty, crawler, crew }
   const crawlerMechPilots: Record<string, Pilot> = {}
   for (const mech of crawlerMechs) {
-    const link = links.find((l) => l.type === 'mech-to-pilot' && l.from.id === mech.id)
+    const link = links.find(l => l.type === 'mech-to-pilot' && l.from.id === mech.id)
     const pilot = link ? store.get('pilot', link.to.id) : null
     if (pilot) crawlerMechPilots[mech.id] = pilot
   }
@@ -132,6 +132,6 @@ export function resolveSheetComposition({ kind, id, links, store }: ResolveArgs)
     crawlerPilots,
     crawlerMechs,
     crawlerMechPilots,
-    crew,
+    crew
   }
 }

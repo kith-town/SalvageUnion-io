@@ -13,7 +13,7 @@ import {
   MECH_SALVAGE_LABEL,
   mechSalvageAllows,
   mechSalvageBand,
-  mechSalvageResult,
+  mechSalvageResult
 } from '../salvage'
 
 // ---------------------------------------------------------------------------

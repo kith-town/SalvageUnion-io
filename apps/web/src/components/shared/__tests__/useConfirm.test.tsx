@@ -13,8 +13,8 @@ afterEach(() => {
 const titles = () =>
   toast
     .getToasts()
-    .filter((t) => !('dismiss' in t && t.dismiss))
-    .map((t) => (t as { title?: unknown }).title)
+    .filter(t => !('dismiss' in t && t.dismiss))
+    .map(t => (t as { title?: unknown }).title)
 
 function Asker({ onConfirm }: { onConfirm: () => Promise<void> }) {
   const { confirm, dialog } = useConfirm()

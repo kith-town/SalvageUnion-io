@@ -14,7 +14,7 @@ import { CardRollTable } from './CardRollTable'
 export function EntityRollMini({
   entity,
   disabled = false,
-  full = false,
+  full = false
 }: {
   /** In an opened row the table prints whole, rows and all. */
   full?: boolean

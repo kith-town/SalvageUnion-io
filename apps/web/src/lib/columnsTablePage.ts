@@ -30,8 +30,8 @@ export function columnsHit(
   columns: DigestedColumnsColumn[],
   roll: ColumnsRoll
 ): { column: DigestedColumnsColumn; entry: { key: string; value: string } } | undefined {
-  const column = columns.find((c) => rangeHolds(c.key, roll.column))
-  const entry = column?.entries.find((e) => rangeHolds(e.key, roll.entry))
+  const column = columns.find(c => rangeHolds(c.key, roll.column))
+  const entry = column?.entries.find(e => rangeHolds(e.key, roll.entry))
   return column && entry ? { column, entry } : undefined
 }
 
@@ -50,6 +50,6 @@ export function columnsAnnouncement(
     roll: roll.entry,
     // The book's en dash, as `rangeLabel` sets it (not imported: no ORM here).
     range: `column ${hit.column.key.replace('-', '–')}`,
-    text: hit.entry.value,
+    text: hit.entry.value
   }
 }

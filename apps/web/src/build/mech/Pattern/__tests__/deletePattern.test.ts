@@ -18,7 +18,7 @@ describe('deletePatternLines', () => {
     await adopt('mech', mechFixture({ id: 'm4' }))
     expect(deletePatternLines('p1')).toEqual([
       '2 Mechs were built from this pattern. They keep their loadout.',
-      'The pattern’s page, and any link shared to it, stops working.',
+      'The pattern’s page, and any link shared to it, stops working.'
     ])
     expect(deletePatternLines('p2')[0]).toBe(
       '1 Mech was built from this pattern. It keeps its loadout.'
@@ -27,7 +27,7 @@ describe('deletePatternLines', () => {
 
   test('with none built it says only that the page goes', () => {
     expect(deletePatternLines('p9')).toEqual([
-      'The pattern’s page, and any link shared to it, stops working.',
+      'The pattern’s page, and any link shared to it, stops working.'
     ])
   })
 })

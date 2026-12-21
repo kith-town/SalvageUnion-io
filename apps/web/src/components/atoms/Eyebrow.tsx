@@ -10,7 +10,7 @@ import { capsLabel } from './capsLabel'
 const TONE = {
   ink: 'su-eyebrow--ink',
   muted: 'su-eyebrow--muted',
-  toneDeep: 'su-eyebrow--tone-deep',
+  toneDeep: 'su-eyebrow--tone-deep'
 } as const
 
 type EyebrowTone = keyof typeof TONE
@@ -44,7 +44,7 @@ export function Eyebrow({
   id,
   htmlFor,
   className,
-  style,
+  style
 }: EyebrowProps) {
   const classes = cn(EYEBROW, TONE[tone], className)
   if (Tag === 'label') {

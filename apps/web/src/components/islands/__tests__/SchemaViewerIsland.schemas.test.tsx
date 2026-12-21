@@ -4,7 +4,7 @@ import {
   getEntitySchemas,
   getModel,
   getUniqueSources,
-  getUniqueTechLevels,
+  getUniqueTechLevels
 } from 'salvageunion-reference'
 import { SchemaViewerIsland } from '../SchemaViewerIsland'
 
@@ -63,9 +63,9 @@ describe('SchemaViewerIsland — the classes index', () => {
       />
     )
     const sections = [...container.querySelectorAll('section.su-listing__group')]
-    expect(sections.map((section) => section.getAttribute('aria-label'))).toEqual([
+    expect(sections.map(section => section.getAttribute('aria-label'))).toEqual([
       'Core Classes',
-      'Hybrid Classes',
+      'Hybrid Classes'
     ])
     // Each its own Ledger, a line a class.
     for (const section of sections) {

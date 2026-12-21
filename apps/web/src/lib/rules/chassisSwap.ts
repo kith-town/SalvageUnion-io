@@ -9,7 +9,7 @@ import {
   computeMechCapacity,
   resolveChassisRef,
   resolveModuleRef,
-  resolveSystemRef,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
 
 export type ChassisSwap = {
@@ -29,8 +29,8 @@ export function loadoutOnChassis(
   const fits = (next: { systems: string[]; modules: string[] }) => {
     const capacity = computeMechCapacity({
       chassisRef,
-      systems: next.systems.map((ref) => ({ ref })),
-      modules: next.modules.map((ref) => ({ ref })),
+      systems: next.systems.map(ref => ({ ref })),
+      modules: next.modules.map(ref => ({ ref }))
     })
     return (
       capacity.systemSlotsUsed <= capacity.systemSlotsMax &&

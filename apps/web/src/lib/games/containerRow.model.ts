@@ -19,7 +19,7 @@ export function gameRowModel(name: string): EntityFormModel {
     slug,
     name,
     kind: { label: 'Game', domain: 'crawler' },
-    tone: 'crawler',
+    tone: 'crawler'
   })
 }
 
@@ -35,6 +35,6 @@ export function hangarRowModel(name: string): EntityFormModel {
     slug,
     name,
     kind: { label: PRODUCT.build, domain: 'crawler' },
-    tone: 'ink',
+    tone: 'ink'
   })
 }

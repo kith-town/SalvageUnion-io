@@ -33,7 +33,7 @@ function makeMech(cargoLots: CargoLot[]): Mech {
     conditions: [],
     maxCargoOverride: 6,
     createdAt: FIXTURE_NOW,
-    updatedAt: FIXTURE_NOW,
+    updatedAt: FIXTURE_NOW
   }
 }
 
@@ -47,7 +47,7 @@ function makeCrawler(cargoLots: CargoLot[], scrapPool: Crawler['scrapPool']): Cr
     cargoLots,
     scrapPool,
     createdAt: FIXTURE_NOW,
-    updatedAt: FIXTURE_NOW,
+    updatedAt: FIXTURE_NOW
   }
 }
 
@@ -72,7 +72,7 @@ function makeStore(captured: CapturedUpdate[]): UnitsStore {
       async (ops: { updates?: { type: string; id: string; patch: Record<string, unknown> }[] }) => {
         for (const u of ops.updates ?? []) await update(u.type, u.id, u.patch)
       }
-    ),
+    )
   })
 }
 
@@ -82,7 +82,7 @@ const unitLot: CargoLot = {
   name: 'Spare Servo',
   cat: 'SYSTEM',
   units: 1,
-  code: 'SRV',
+  code: 'SRV'
 }
 
 // ---------------------------------------------------------------------------
@@ -94,7 +94,7 @@ describe('useCargo — persistence', () => {
       useCargo({
         mech: makeMech([unitLot]),
         crawler: makeCrawler([], {}),
-        store: makeStore(captured),
+        store: makeStore(captured)
       })
     )
 
@@ -105,7 +105,7 @@ describe('useCargo — persistence', () => {
     expect(captured[0]).toMatchObject({
       type: 'mech',
       id: 'mech-1',
-      patch: { cargoLots: [] },
+      patch: { cargoLots: [] }
     })
     expect(captured[1]?.type).toBe('crawler')
     expect(captured[1]?.patch.cargoLots).toEqual([unitLot])
@@ -119,7 +119,7 @@ describe('useCargo — persistence', () => {
       useCargo({
         mech: makeMech([]),
         crawler: makeCrawler([unitLot], { tl1: 2 }),
-        store: makeStore(captured),
+        store: makeStore(captured)
       })
     )
     expect((await result.current.takeBack(unitLot)).ok).toBe(true)
@@ -134,7 +134,7 @@ describe('useCargo — persistence', () => {
       useCargo({
         mech: makeMech([]),
         crawler: makeCrawler([], { tl1: 12 }),
-        store: makeStore(captured),
+        store: makeStore(captured)
       })
     )
     expect((await result.current.takeBack(scrap)).ok).toBe(true)
@@ -149,7 +149,7 @@ describe('useCargo — persistence', () => {
       useCargo({
         mech: makeMech([scrap]),
         crawler: makeCrawler([], { tl3: 1 }),
-        store: makeStore(captured),
+        store: makeStore(captured)
       })
     )
 
@@ -165,7 +165,7 @@ describe('useCargo — persistence', () => {
       useCargo({
         mech: makeMech([]),
         crawler: makeCrawler([], { tl2: 5 }),
-        store: makeStore(captured),
+        store: makeStore(captured)
       })
     )
 
@@ -176,7 +176,7 @@ describe('useCargo — persistence', () => {
       cat: 'SCRAP',
       tl: 2,
       qty: 3,
-      units: 3,
+      units: 3
     })
     expect(captured[1]?.patch.scrapPool).toEqual({ tl2: 2 })
   })
@@ -187,7 +187,7 @@ describe('useCargo — persistence', () => {
       useCargo({
         mech: makeMech([]),
         crawler: makeCrawler([], {}),
-        store: makeStore(captured),
+        store: makeStore(captured)
       })
     )
 
@@ -202,7 +202,7 @@ describe('useCargo — persistence', () => {
       useCargo({
         mech: makeMech([unitLot]),
         crawler: null,
-        store: makeStore(captured),
+        store: makeStore(captured)
       })
     )
 
@@ -220,7 +220,7 @@ describe('useCargo — persistence', () => {
         mech: makeMech([unitLot]),
         crawler: makeCrawler([], {}),
         store: makeStore(captured),
-        readOnly: true,
+        readOnly: true
       })
     )
 
@@ -235,7 +235,7 @@ describe('useCargo — persistence', () => {
       useCargo({
         mech: makeMech([over]),
         crawler: makeCrawler([], { tl4: 7 }),
-        store: makeStore([]),
+        store: makeStore([])
       })
     )
 
@@ -243,7 +243,7 @@ describe('useCargo — persistence', () => {
       used: 9,
       cap: 6,
       free: 0,
-      over: true,
+      over: true
     })
     expect(result.current.poolBucket(4)).toBe(7)
     expect(result.current.poolBucket(1)).toBe(0)
@@ -359,7 +359,7 @@ describe('useCargo — dispatches reduce against a fresh read', () => {
     name: 'Crate A',
     cat: 'SEALED',
     units: 1,
-    code: 'CRA',
+    code: 'CRA'
   }
   const lotB: CargoLot = {
     id: 'lot-b',
@@ -367,7 +367,7 @@ describe('useCargo — dispatches reduce against a fresh read', () => {
     name: 'Crate B',
     cat: 'SEALED',
     units: 1,
-    code: 'CRB',
+    code: 'CRB'
   }
 
   test('two Unloads before a re-render remove BOTH lots', async () => {
@@ -391,7 +391,7 @@ describe('useCargo — dispatches reduce against a fresh read', () => {
         }) => {
           for (const u of ops.updates ?? []) await update(u.type, u.id, u.patch)
         }
-      ),
+      )
     }) as UnitsStore
 
     const { result } = renderHook(() => useCargo({ mech, crawler: null, store }))
@@ -417,7 +417,7 @@ describe('useCargo — dispatches reduce against a fresh read', () => {
       }),
       transfer: mock(async () => {
         throw new Error('schema parse failed')
-      }),
+      })
     }) as UnitsStore
 
     const { result } = renderHook(() => useCargo({ mech, crawler: null, store }))

@@ -43,9 +43,9 @@ const SET: RuleSet = {
   exemptionsLive: 'nowhere',
   rules: [
     { id: 'z', rule: 'zero law', fix: 'fix z', mode: 'zero' },
-    { id: 'r', rule: 'second law', fix: 'fix r', mode: 'zero' },
+    { id: 'r', rule: 'second law', fix: 'fix r', mode: 'zero' }
   ],
-  scan: () => ({}),
+  scan: () => ({})
 }
 
 describe('ruleEngine.evaluate', () => {
@@ -56,7 +56,7 @@ describe('ruleEngine.evaluate', () => {
   test('any finding fails its rule: there is no recorded count to hide behind', () => {
     const v = evaluate(SET, { z: finding(1), r: [] })
     expect(v.ok).toBe(false)
-    expect(v.rules.find((r) => r.rule.id === 'z')?.found).toBe(1)
+    expect(v.rules.find(r => r.rule.id === 'z')?.found).toBe(1)
     expect(evaluate(SET, { z: [], r: finding(3) }).ok).toBe(false)
   })
 
@@ -77,11 +77,11 @@ describe('ruleEngine.listFiles', () => {
       'a/dist/x.ts': '',
       'a/generated/x.ts': '',
       'a/.cache/x.ts': '',
-      'a/other.md': '',
+      'a/other.md': ''
     })
     expect(listFiles(root, ['a', 'missing'], ['.ts', '.tsx'])).toEqual([
       'a/deep/keep.tsx',
-      'a/keep.ts',
+      'a/keep.ts'
     ])
   })
 })
@@ -90,12 +90,12 @@ describe('tokens rule set', () => {
   const scan = (rel: string, text: string) => scanTokenSources(new Map([[rel, text]]))
 
   test('every rule is zero', () => {
-    expect(designTokens.rules.filter((r) => r.mode !== 'zero').map((r) => r.id)).toEqual([])
+    expect(designTokens.rules.filter(r => r.mode !== 'zero').map(r => r.id)).toEqual([])
   })
 
   test('off-scale-space: space[10] and --space-10 are found; their definitions and 12 are not', () => {
     const found = (rel: string, text: string) =>
-      (scan(rel, text)['off-scale-space'] ?? []).map((f) => f.line)
+      (scan(rel, text)['off-scale-space'] ?? []).map(f => f.line)
     expect(
       found(
         'apps/web/src/build/A.tsx',
@@ -120,10 +120,10 @@ describe('tokens rule set', () => {
         "const w = { color: 'white', background: '#000' }",
         'border: 1px solid black;',
         'color: var(--color-ink);',
-        "const t = { background: 'transparent', color: color.ink }",
+        "const t = { background: 'transparent', color: color.ink }"
       ].join('\n')
     )
-    expect(found['raw-color']?.map((f) => f.line)).toEqual([1, 4, 5, 6, 7, 7, 8])
+    expect(found['raw-color']?.map(f => f.line)).toEqual([1, 4, 5, 6, 7, 7, 8])
   })
 
   test('a stylesheet comment that reads like a colour declaration is prose', () => {
@@ -141,10 +141,10 @@ describe('tokens rule set', () => {
         "const a = '#ff0000' // design-tokens-ignore(raw-color): brand",
         "const b = '#00ff00'",
         "const c = { color: '#ff0000', padding: '3px' } // design-tokens-ignore(raw-spacing): a fit",
-        "const d = '#ff0000' // design-tokens-ignore(raw-color, raw-spacing): two rules",
+        "const d = '#ff0000' // design-tokens-ignore(raw-color, raw-spacing): two rules"
       ].join('\n')
     )
-    expect(found['raw-color']?.map((f) => f.line)).toEqual([2, 3])
+    expect(found['raw-color']?.map(f => f.line)).toEqual([2, 3])
     expect(found['raw-spacing']).toEqual([])
   })
 
@@ -158,12 +158,12 @@ describe('tokens rule set', () => {
         "const d = '#ff0000' // design-tokens-ignore(ignore-marker): no",
         "const e = '#ff0000' // design-tokens-ignore(raw-color): brand",
         'const f = { color: color.wkMuted } // design-tokens-ignore(muted-note): a chrome rule',
-        '.g { margin: -1px; } /* design-tokens-ignore(raw-spacing): the hidden pattern */',
+        '.g { margin: -1px; } /* design-tokens-ignore(raw-spacing): the hidden pattern */'
       ].join('\n')
     )
-    expect(found['ignore-marker']?.map((f) => f.line)).toEqual([1, 2, 3, 4])
+    expect(found['ignore-marker']?.map(f => f.line)).toEqual([1, 2, 3, 4])
     // A bare marker waives nothing.
-    expect(found['raw-color']?.map((f) => f.line)).toEqual([1, 2, 3, 4])
+    expect(found['raw-color']?.map(f => f.line)).toEqual([1, 2, 3, 4])
   })
 
   test('the token definition file is exempt from raw-color but not from other rules', () => {
@@ -193,10 +193,10 @@ describe('tokens rule set', () => {
         'text-[9.5px] text-[0.6rem]',
         'font-size: 10px;',
         "style={{ fontSize: '10.5px' }}",
-        '<text fontSize={9}>',
+        '<text fontSize={9}>'
       ].join('\n')
     )
-    expect(found['type-floor']?.map((f) => f.detail)).toEqual([
+    expect(found['type-floor']?.map(f => f.detail)).toEqual([
       'text-nano',
       'text-micro',
       'text-label',
@@ -208,7 +208,7 @@ describe('tokens rule set', () => {
       'text-[0.6rem]',
       'font-size: 10px',
       "fontSize: '10.5px",
-      'fontSize={9',
+      'fontSize={9'
     ])
   })
 
@@ -219,7 +219,7 @@ describe('tokens rule set', () => {
         'text-badge text-note text-labels text-label-ish',
         'font-size: 11px; font-size: 0.75rem; font-size: 9pt;',
         "style={{ fontSize: 13 }} fontSize: '0.8125rem' fontSize: fontSize.badge",
-        'text-[12px] text-[clamp(26px,4vw,40px)]',
+        'text-[12px] text-[clamp(26px,4vw,40px)]'
       ].join('\n')
     )
     expect(found['type-floor']).toEqual([])
@@ -232,10 +232,10 @@ describe('tokens rule set', () => {
         'text-rust hover:text-rust border-rust/40 bg-rust-hi accent-rust',
         'outline: var(--color-rust); box-shadow: 0 0 0 3px var(--color-rust-25)',
         'backgroundColor: color.rust, color.rustHi',
-        'trust the rustic text-rusty', // not rust
+        'trust the rustic text-rusty' // not rust
       ].join('\n')
     )
-    expect(found['rust-allowlist']?.map((f) => f.detail)).toEqual([
+    expect(found['rust-allowlist']?.map(f => f.detail)).toEqual([
       'text-rust',
       'text-rust',
       'border-rust',
@@ -244,7 +244,7 @@ describe('tokens rule set', () => {
       '--color-rust',
       '--color-rust-25',
       'color.rust',
-      'color.rustHi',
+      'color.rustHi'
     ])
   })
 
@@ -253,7 +253,7 @@ describe('tokens rule set', () => {
       'apps/web/src/components/atoms/Button.tsx',
       'apps/web/src/components/atoms/buttonVariants.ts',
       'apps/web/src/components/atoms/InlineRef.tsx',
-      'apps/web/src/styles/theme.css',
+      'apps/web/src/styles/theme.css'
     ]) {
       expect(scan(file, 'bg-rust var(--color-rust)')['rust-allowlist']).toEqual([])
     }
@@ -261,7 +261,7 @@ describe('tokens rule set', () => {
       'apps/web/src/styles/index.css',
       "background: var(--color-rust); /* design-tokens-ignore(rust-allowlist): Button's rust */\nborder-color: var(--color-rust);"
     )
-    expect(css['rust-allowlist']?.map((f) => f.line)).toEqual([2])
+    expect(css['rust-allowlist']?.map(f => f.line)).toEqual([2])
   })
 
   test('texture-placement: speckle is a finding on a forbidden surface or a paper ground', () => {
@@ -273,7 +273,7 @@ describe('tokens rule set', () => {
       'apps/web/src/components/atoms/Field.tsx',
       'apps/web/src/components/atoms/inputs.tsx',
       'apps/web/src/components/atoms/SearchField.tsx',
-      'apps/web/src/components/atoms/Tooltip.tsx',
+      'apps/web/src/components/atoms/Tooltip.tsx'
     ]) {
       expect(scan(file, ref)['texture-placement']?.length, file).toBe(2)
     }
@@ -281,7 +281,7 @@ describe('tokens rule set', () => {
     for (const file of [
       'apps/web/src/play/PlayUnits.tsx',
       'apps/web/src/styles/play/units.css',
-      'apps/web/src/components/entity/PeekCard.tsx',
+      'apps/web/src/components/entity/PeekCard.tsx'
     ]) {
       expect(scan(file, ref)['texture-placement'] ?? [], file).toEqual([])
     }
@@ -290,9 +290,9 @@ describe('tokens rule set', () => {
       '<div className="bg-paper"><svg><rect filter="url(#su-speck)" /></svg></div>\n' +
         "const s = { backgroundColor: color.paper, opacity: 'var(--texture-speck-opacity)' }"
     )
-    expect(onPaper['texture-placement']?.map((f) => f.detail)).toEqual([
+    expect(onPaper['texture-placement']?.map(f => f.detail)).toEqual([
       'su-speck',
-      '--texture-speck-opacity',
+      '--texture-speck-opacity'
     ])
   })
 
@@ -302,7 +302,7 @@ describe('tokens rule set', () => {
       [
         '<div className="bg-mech"><svg><rect filter="url(#su-blot)" /></svg></div>',
         'const s = { backgroundColor: color.ink, opacity: tokens.texture.fleckOpacity }',
-        "const t = { color: color.paper, filter: 'url(#su-fleck)' }", // paper TEXT, ink ground
+        "const t = { color: color.paper, filter: 'url(#su-fleck)' }" // paper TEXT, ink ground
       ].join('\n')
     )
     expect(found['texture-placement']).toEqual([])
@@ -313,22 +313,22 @@ describe('tokens rule set', () => {
       "className='bg-wk-bg-2 hover:bg-wk-bg-2 border-wk-bg-2'",
       'background: var(--color-wk-bg-2);',
       'const s = { backgroundColor: color.wkBg2 }',
-      'bg-wk-bg text-wk-muted bg-wk-bg-20', // the warm ground and look-alikes pass
+      'bg-wk-bg text-wk-muted bg-wk-bg-20' // the warm ground and look-alikes pass
     ].join('\n')
-    expect(scan('apps/web/src/routes/x.tsx', text)['cool-ground']?.map((f) => f.detail)).toEqual([
+    expect(scan('apps/web/src/routes/x.tsx', text)['cool-ground']?.map(f => f.detail)).toEqual([
       'bg-wk-bg-2',
       'bg-wk-bg-2',
       'border-wk-bg-2',
       '--color-wk-bg-2',
-      'wkBg2',
+      'wkBg2'
     ])
     expect(scan('apps/web/src/styles/build/print.css', text)['cool-ground']).toEqual([])
   })
 
   const details = (rule: string, rel: string, text: string) =>
-    scan(rel, text)[rule]?.map((f) => f.detail) ?? []
+    scan(rel, text)[rule]?.map(f => f.detail) ?? []
   const lines = (rule: string, text: string) =>
-    scan('apps/web/src/x.tsx', text)[rule]?.map((f) => f.line) ?? []
+    scan('apps/web/src/x.tsx', text)[rule]?.map(f => f.line) ?? []
   /** A template literal's `${expr}`, spelled so the fixture stays a plain string. */
   const interp = (expr: string) => ['$', '{', expr, '}'].join('')
 
@@ -337,10 +337,10 @@ describe('tokens rule set', () => {
       'letter-spacing: 0.1em;',
       'letter-spacing: var(--tracking-caps);',
       'letter-spacing: 0;',
-      'letter-spacing: normal;',
+      'letter-spacing: normal;'
     ].join('\n')
     expect(details('raw-tracking', 'apps/web/src/styles/x.css', css)).toEqual([
-      'letter-spacing: 0.1em',
+      'letter-spacing: 0.1em'
     ])
     const ts = "const a = { letterSpacing: '-0.025em' }\nconst b = { letterSpacing: tracking.caps }"
     expect(details('raw-tracking', 'apps/web/src/x.tsx', ts)).toEqual(["letterSpacing: '-0.025em'"])
@@ -354,14 +354,14 @@ describe('tokens rule set', () => {
       'min-height: var(--size-full);',
       'height: 22px;',
       'width: 44px;', // a plain width is a box, not a Size
-      'max-width: 32rem;',
+      'max-width: 32rem;'
     ].join('\n')
     expect(lines('size-literal', css)).toEqual([1, 2, 3])
     const ts =
       "const A = { height: '18px', minHeight: size.full, width: '18px' }\nconst B = { minHeight: 44, height: 20 }"
     expect(details('size-literal', 'apps/web/src/x.tsx', ts)).toEqual([
       "height: '18px'",
-      'minHeight: 44',
+      'minHeight: 44'
     ])
   })
 
@@ -371,7 +371,7 @@ describe('tokens rule set', () => {
       'border-color: color-mix(in srgb, var(--color-ink-deep) 80%, transparent);',
       `const s = \`color-mix(in oklab, ${interp('color.ink')} 25%, transparent)\``,
       'background: var(--color-ink-75);',
-      'color: color-mix(in oklab, var(--color-paper) 60%, transparent);',
+      'color: color-mix(in oklab, var(--color-paper) 60%, transparent);'
     ].join('\n')
     expect(lines('ink-mix', text)).toEqual([1, 2, 3])
   })
@@ -385,7 +385,7 @@ describe('tokens rule set', () => {
       'border: var(--bw-chrome) solid var(--color-ink);',
       'border: 0;',
       'border-radius: 4px;', // a radius, not a weight
-      `const c = { borderWidth: \`0 0 ${interp('borderWidth.pill')}\` }`,
+      `const c = { borderWidth: \`0 0 ${interp('borderWidth.pill')}\` }`
     ].join('\n')
     expect(lines('raw-border-width', text)).toEqual([1, 2, 3, 4])
   })
@@ -399,7 +399,7 @@ describe('tokens rule set', () => {
       'border-radius: calc(var(--radius-card) - var(--bw-chrome));',
       'border-radius: 0;',
       'border-radius: 50%;',
-      'const d = { borderRadius: 5 }',
+      'const d = { borderRadius: 5 }'
     ].join('\n')
     expect(lines('raw-radius', text)).toEqual([1, 2, 3, 8])
   })
@@ -410,12 +410,12 @@ describe('tokens rule set', () => {
       'const b = { borderRadius: tokens.radius.panel }',
       'border-radius: var(--radius-panel);',
       'const c = { borderRadius: radius.card }',
-      'border-radius: var(--radius-card);',
+      'border-radius: var(--radius-card);'
     ].join('\n')
     expect(details('radius-panel', 'apps/web/src/x.tsx', text)).toEqual([
       'radius.panel',
       'radius.panel',
-      '--radius-panel',
+      '--radius-panel'
     ])
   })
 
@@ -429,7 +429,7 @@ describe('tokens rule set', () => {
       'margin: 0;',
       'const b = { paddingTop: 7, gap: 13, margin: 0, padding: space[4] }',
       'const c = { marginLeft: -1 }',
-      'const d = { padding: 2 * scale, gap: count }',
+      'const d = { padding: 2 * scale, gap: count }'
     ].join('\n')
     expect(details('raw-spacing', 'apps/web/src/x.tsx', text)).toEqual([
       'padding: 3px var(--space-6)',
@@ -437,7 +437,7 @@ describe('tokens rule set', () => {
       "marginLeft: '34px'",
       'paddingTop: 7',
       'gap: 13',
-      'marginLeft: -1',
+      'marginLeft: -1'
     ])
   })
 
@@ -461,7 +461,7 @@ describe('tokens rule set', () => {
       '  box-shadow:',
       '    0 0 0 3px var(--ground),',
       '    0 0 0 6px var(--color-ink);',
-      '}',
+      '}'
     ].join('\n')
     expect(lines('raw-shadow', text)).toEqual([1, 2, 3, 5])
   })
@@ -475,7 +475,7 @@ describe('tokens rule set', () => {
       'const c = { zIndex: layer.menu }',
       'z-index: 3;',
       'z-index: -1;',
-      'const d = { position: "absolute", zIndex: 1, top: 0 }',
+      'const d = { position: "absolute", zIndex: 1, top: 0 }'
     ].join('\n')
     expect(lines('raw-z-index', text)).toEqual([1, 2, 3])
   })
@@ -501,7 +501,7 @@ const STYLING_BASE: Record<string, string> = {
   'apps/web/src/styles/play/dashboard/canvas.css': '.su-play-used { color: red }\n',
   'apps/web/src/styles/play/dashboard/instruments.css': '',
   'apps/web/src/styles/play/dashboard/phone.css': '',
-  'apps/web/src/play/Thing.tsx': 'export const T = () => <div className="su-play-used" />\n',
+  'apps/web/src/play/Thing.tsx': 'export const T = () => <div className="su-play-used" />\n'
 }
 
 describe('styling rule set', () => {
@@ -514,7 +514,7 @@ describe('styling rule set', () => {
       'package-stylesheet-import',
       'no-tailwind',
       'style-object-annotation',
-      'entity-markup',
+      'entity-markup'
     ]) {
       expect(found[id]).toEqual([])
     }
@@ -528,7 +528,7 @@ describe('styling rule set', () => {
           '.su-play-act[data-open] .su-entity-compact__frame { border-width: 3px }',
           '/* `.su-entity-compact__main` in a comment is prose */',
           '.su-play-act { display: flex }',
-          '',
+          ''
         ].join('\n'),
         'apps/web/src/play/Pill.tsx':
           'export const P = () => <div className="su-entity-mini__pill" />\n',
@@ -541,15 +541,15 @@ describe('styling rule set', () => {
         'apps/web/src/styles/partials/controls.css':
           '.su-picker > .su-entity-compact__frame { min-height: 0 }\n',
         'apps/web/src/styles/build/print.css':
-          '@media print {\n  .su-entity-mini__pill { font-size: revert-layer }\n}\n',
+          '@media print {\n  .su-entity-mini__pill { font-size: revert-layer }\n}\n'
       })
     )
-    expect(found['entity-markup']?.map((f) => `${f.file}:${f.line}`).sort()).toEqual([
+    expect(found['entity-markup']?.map(f => `${f.file}:${f.line}`).sort()).toEqual([
       'apps/web/src/components/containers/Frame.tsx:1',
       'apps/web/src/play/Pill.tsx:1',
       'apps/web/src/styles/build/print.css:2',
       'apps/web/src/styles/partials/controls.css:1',
-      'apps/web/src/styles/play/actions.css:1',
+      'apps/web/src/styles/play/actions.css:1'
     ])
   })
 
@@ -560,7 +560,7 @@ describe('styling rule set', () => {
         'package.json': JSON.stringify(
           {
             devDependencies: { tailwindcss: '4.1.0', typescript: '5.9.0' },
-            workspaces: { packages: ['apps/*', 'packages/*', 'tools'] },
+            workspaces: { packages: ['apps/*', 'packages/*', 'tools'] }
           },
           null,
           2
@@ -583,17 +583,17 @@ describe('styling rule set', () => {
         'apps/web/src/styles/index.css':
           '/* @apply in a comment is prose */\n.su-x { color: red }\n@layer utilities {\n  .flex { display: flex }\n}\n',
         'apps/web/src/styles/global.css':
-          "@import './entry.css';\n@source '../src';\n.su-y {\n  @apply flex;\n}\n",
+          "@import './entry.css';\n@source '../src';\n.su-y {\n  @apply flex;\n}\n"
       })
     )
-    expect(found['no-tailwind']?.map((f) => `${f.file}:${f.line} ${f.detail}`)).toEqual([
+    expect(found['no-tailwind']?.map(f => `${f.file}:${f.line} ${f.detail}`)).toEqual([
       "package.json:3 devDependencies declares 'tailwindcss'",
       "apps/web/package.json:3 devDependencies declares '@tailwindcss/vite'",
       "packages/game-domain/package.json:4 dependencies declares 'tailwind-merge'",
       "tools/package.json:3 devDependencies declares '@tailwindcss/cli'",
       "apps/web/src/styles/global.css:2 Tailwind directive '@source'",
       "apps/web/src/styles/global.css:4 Tailwind directive '@apply'",
-      "apps/web/src/styles/index.css:3 Tailwind directive '@layer utilities'",
+      "apps/web/src/styles/index.css:3 Tailwind directive '@layer utilities'"
     ])
   })
 
@@ -603,25 +603,25 @@ describe('styling rule set', () => {
         ...STYLING_BASE,
         'apps/web/src/styles/extra.css':
           '@theme {\n  --color-x: red;\n}\n.never-used { color: red }\n',
-        'apps/web/src/Page.tsx': 'export const P = () => <div className="su-play-missing" />\n',
+        'apps/web/src/Page.tsx': 'export const P = () => <div className="su-play-missing" />\n'
       })
     )
     expect(found['app-theme']?.length).toBe(1) // the reserved token; the @theme block is no-tailwind's
-    expect(found['dead-app-css']?.map((f) => f.detail)).toEqual([
-      '.never-used defined but never referenced in app source',
+    expect(found['dead-app-css']?.map(f => f.detail)).toEqual([
+      '.never-used defined but never referenced in app source'
     ])
-    expect(found['dash-class-contract']?.map((f) => f.detail)[0]).toContain("'su-play-missing'")
+    expect(found['dash-class-contract']?.map(f => f.detail)[0]).toContain("'su-play-missing'")
   })
 
   test('a Play class defined but never used is found', () => {
     const found = stylingOwnership.scan(
       fixture({
         ...STYLING_BASE,
-        'apps/web/src/styles/play/dashboard/instruments.css': '.su-play-dead { color: red }\n',
+        'apps/web/src/styles/play/dashboard/instruments.css': '.su-play-dead { color: red }\n'
       })
     )
-    expect(found['dash-class-contract']?.map((f) => f.detail)).toEqual([
-      "Play class '.su-play-dead' defined but never referenced",
+    expect(found['dash-class-contract']?.map(f => f.detail)).toEqual([
+      "Play class '.su-play-dead' defined but never referenced"
     ])
   })
 
@@ -630,7 +630,7 @@ describe('styling rule set', () => {
       fixture({
         ...STYLING_BASE,
         [ENTRY]:
-          "@layer su-reset;\n@import './reset.css' layer(su-reset);\n@import './index.css';\n",
+          "@layer su-reset;\n@import './reset.css' layer(su-reset);\n@import './index.css';\n"
       })
     )
     expect(found['package-stylesheet-import']?.[0]?.detail).toContain('WITHOUT a cascade layer')
@@ -640,20 +640,20 @@ describe('styling rule set', () => {
     const noIndex = stylingOwnership.scan(
       fixture({
         ...STYLING_BASE,
-        [ENTRY]: "@layer su-reset, su-base;\n@import './reset.css' layer(su-reset);\n",
+        [ENTRY]: "@layer su-reset, su-base;\n@import './reset.css' layer(su-reset);\n"
       })
     )
-    expect(noIndex['package-stylesheet-import']?.map((f) => f.detail)).toEqual([
-      "does not import './index.css' — every `.su-*` component renders unstyled",
+    expect(noIndex['package-stylesheet-import']?.map(f => f.detail)).toEqual([
+      "does not import './index.css' — every `.su-*` component renders unstyled"
     ])
     const noReset = stylingOwnership.scan(
       fixture({
         ...STYLING_BASE,
-        [ENTRY]: "@layer su-reset, su-base;\n@import './index.css' layer(su-base);\n",
+        [ENTRY]: "@layer su-reset, su-base;\n@import './index.css' layer(su-base);\n"
       })
     )
-    expect(noReset['package-stylesheet-import']?.map((f) => f.detail)).toEqual([
-      "does not import './reset.css' — every element loses its reset",
+    expect(noReset['package-stylesheet-import']?.map(f => f.detail)).toEqual([
+      "does not import './reset.css' — every element loses its reset"
     ])
   })
 
@@ -662,11 +662,11 @@ describe('styling rule set', () => {
       fixture({
         ...STYLING_BASE,
         [ENTRY]:
-          "@layer su-reset;\n@import './reset.css' layer(su-reset);\n@import './index.css' layer(su-base);\n",
+          "@layer su-reset;\n@import './reset.css' layer(su-reset);\n@import './index.css' layer(su-base);\n"
       })
     )
     expect(
-      found['package-stylesheet-import']?.map((f) => `${f.line} ${f.detail.split(' —')[0]}`)
+      found['package-stylesheet-import']?.map(f => `${f.line} ${f.detail.split(' —')[0]}`)
     ).toEqual(['3 imports into layer(su-base) but no @layer declaration names it'])
   })
 
@@ -674,12 +674,12 @@ describe('styling rule set', () => {
     const found = stylingOwnership.scan(
       fixture({
         ...STYLING_BASE,
-        'apps/web/src/styles/extra.css': '.multi-a,\n.multi-b {\n  color: red;\n}\n',
+        'apps/web/src/styles/extra.css': '.multi-a,\n.multi-b {\n  color: red;\n}\n'
       })
     )
-    expect(found['dead-app-css']?.map((f) => `${f.line} ${f.detail}`)).toEqual([
+    expect(found['dead-app-css']?.map(f => `${f.line} ${f.detail}`)).toEqual([
       '1 .multi-a defined but never referenced in app source',
-      '2 .multi-b defined but never referenced in app source',
+      '2 .multi-b defined but never referenced in app source'
     ])
   })
 
@@ -688,7 +688,7 @@ describe('styling rule set', () => {
       fixture({
         ...STYLING_BASE,
         [ENTRY]:
-          "@layer su-base, su-reset;\n@import './reset.css' layer(su-reset);\n@import './index.css' layer(su-base);\n",
+          "@layer su-base, su-reset;\n@import './reset.css' layer(su-reset);\n@import './index.css' layer(su-base);\n"
       })
     )
     expect(found['package-stylesheet-import']?.[0]?.detail).toContain('BEFORE')
@@ -706,13 +706,13 @@ describe('styling rule set', () => {
           "const OK = { width: '100%' } satisfies CSSProperties",
           'const band = (fill: string): CSSProperties => ({ background: fill })',
           '// never `const X: CSSProperties = {}`',
-          '',
-        ].join('\n'),
+          ''
+        ].join('\n')
       })
     )
-    expect(found['style-object-annotation']?.map((f) => `${f.file}:${f.line}`)).toEqual([
+    expect(found['style-object-annotation']?.map(f => `${f.file}:${f.line}`)).toEqual([
       'apps/web/src/components/A.tsx:1',
-      'apps/web/src/components/A.tsx:2',
+      'apps/web/src/components/A.tsx:2'
     ])
   })
 
@@ -720,11 +720,11 @@ describe('styling rule set', () => {
     const found = stylingOwnership.scan(
       fixture({
         ...STYLING_BASE,
-        'apps/web/src/styles/app.css': "@import './entry.css';\n",
+        'apps/web/src/styles/app.css': "@import './entry.css';\n"
       })
     )
-    expect(found['package-stylesheet-import']?.map((f) => f.detail)).toEqual([
-      'imports the shared stylesheet entry, which the base stylesheet (apps/web/src/styles/base.css) already loads',
+    expect(found['package-stylesheet-import']?.map(f => f.detail)).toEqual([
+      'imports the shared stylesheet entry, which the base stylesheet (apps/web/src/styles/base.css) already loads'
     ])
   })
 
@@ -732,12 +732,12 @@ describe('styling rule set', () => {
     const found = stylingOwnership.scan(
       fixture({
         ...STYLING_BASE,
-        'apps/web/src/styles/base.css': "@import './index.css';\n",
+        'apps/web/src/styles/base.css': "@import './index.css';\n"
       })
     )
-    expect(found['package-stylesheet-import']?.map((f) => f.detail)).toEqual([
+    expect(found['package-stylesheet-import']?.map(f => f.detail)).toEqual([
       `does not import the shared stylesheet entry (${ENTRY})`,
-      'imports the package stylesheet or the reset itself — a second entry beside the shared one',
+      'imports the package stylesheet or the reset itself — a second entry beside the shared one'
     ])
   })
 })
@@ -746,7 +746,7 @@ describe('styling rule set', () => {
 const TOASTER_HOME = 'apps/web/src/components/containers/Toaster.tsx'
 const CHROME_BASE: Record<string, string> = {
   ...STYLING_BASE,
-  [TOASTER_HOME]: 'export function ToasterMount() {\n  return <Toaster />\n}\n',
+  [TOASTER_HOME]: 'export function ToasterMount() {\n  return <Toaster />\n}\n'
 }
 
 describe('chrome rule set', () => {
@@ -762,12 +762,12 @@ describe('chrome rule set', () => {
         'apps/web/src/components/islands/RollIsland.tsx':
           'const A = () => <>\n  <Toaster />\n</>\n',
         'apps/web/src/components/islands/__tests__/RollIsland.test.tsx': 'render(<Toaster />)\n',
-        'apps/web/src/components/islands/Other.tsx': 'const B = () => <ToasterMount />\n',
+        'apps/web/src/components/islands/Other.tsx': 'const B = () => <ToasterMount />\n'
       })
     )
-    expect(second['one-toaster']?.map((f) => `${f.file}:${f.line}`)).toEqual([
+    expect(second['one-toaster']?.map(f => `${f.file}:${f.line}`)).toEqual([
       'apps/web/src/components/containers/Toaster.tsx:2',
-      'apps/web/src/components/islands/RollIsland.tsx:2',
+      'apps/web/src/components/islands/RollIsland.tsx:2'
     ])
     const none = chromeLaws.scan(fixture(STYLING_BASE))
     expect(none['one-toaster']).toHaveLength(1)
@@ -783,12 +783,12 @@ describe('chrome rule set', () => {
         'apps/web/src/stores/backend.ts':
           "// prose may say not connected\nconst C = 'Your Games are read-only until the connection returns'\n",
         'apps/web/src/stores/fine.ts':
-          "const F = 'Read-only for now'\nimport { SyncBadge } from 'x'\n",
+          "const F = 'Read-only for now'\nimport { SyncBadge } from 'x'\n"
       })
     )
-    expect(found['offline-copy']?.map((f) => `${f.file}:${f.line}`)).toEqual([
+    expect(found['offline-copy']?.map(f => `${f.file}:${f.line}`)).toEqual([
       'apps/web/src/components/shared/Lozenge.tsx:1',
-      'apps/web/src/stores/backend.ts:2',
+      'apps/web/src/stores/backend.ts:2'
     ])
   })
 
@@ -800,13 +800,13 @@ describe('chrome rule set', () => {
         'apps/web/src/styles/build/notice.css': '.su-n { color: var(--color-roll-cascade); }\n',
         'apps/web/src/__tests__/tokens.test.ts': 'expect(color.rollNailed).toBe(1)\n',
         'apps/web/src/components/shared/Fine.tsx':
-          '/* the bot paints rollSuccess */\nconst F = { color: color.statusWarn }\n',
+          '/* the bot paints rollSuccess */\nconst F = { color: color.statusWarn }\n'
       })
     )
-    expect(found['roll-tier']?.map((f) => `${f.file}:${f.line}`).sort()).toEqual([
+    expect(found['roll-tier']?.map(f => `${f.file}:${f.line}`).sort()).toEqual([
       'apps/web/src/__tests__/tokens.test.ts:1',
       'apps/web/src/components/shared/Notice.tsx:1',
-      'apps/web/src/styles/build/notice.css:1',
+      'apps/web/src/styles/build/notice.css:1'
     ])
   })
 
@@ -829,13 +829,13 @@ describe('chrome rule set', () => {
           '<div data-grain={g} className="background" />',
           "const ground = band ? 'ink' : 'paper'",
           '// an `onInk` prop is banned; so is ground="ink"',
-          '',
+          ''
         ].join('\n'),
         'apps/web/src/components/entity/parts/Head.tsx': '<div data-ground="ink" />\n',
-        'apps/web/src/components/__tests__/A.test.tsx': '<Chips onInk />\n',
+        'apps/web/src/components/__tests__/A.test.tsx': '<Chips onInk />\n'
       })
     )
-    expect(found['ground-signal']?.map((f) => `${f.file}:${f.line}`)).toEqual([
+    expect(found['ground-signal']?.map(f => `${f.file}:${f.line}`)).toEqual([
       'apps/web/src/components/A.tsx:1',
       'apps/web/src/components/A.tsx:2',
       'apps/web/src/components/A.tsx:3',
@@ -845,7 +845,7 @@ describe('chrome rule set', () => {
       'apps/web/src/components/A.tsx:7',
       'apps/web/src/components/A.tsx:8',
       'apps/web/src/components/A.tsx:9',
-      'apps/web/src/components/A.tsx:10',
+      'apps/web/src/components/A.tsx:10'
     ])
   })
 
@@ -858,20 +858,20 @@ describe('chrome rule set', () => {
           '.b { color: var(--color-paper-60); }',
           '.c { background: color-mix(in srgb, var(--color-pilot) 25%, var(--color-paper)); }',
           '.d { border-color: color-mix(in oklab, currentcolor 40%, transparent); }',
-          '',
+          ''
         ].join('\n'),
         'apps/web/src/components/A.tsx': [
           `const T = { backgroundColor: \`color-mix(in oklab, $\{color.paper} 20%, transparent)\` }`,
           "const U = { borderColor: 'color-mix(in oklab, transparent, var(--color-paper) 55%)' }",
           'const V = { backgroundColor: color.paper15 }',
-          '',
-        ].join('\n'),
+          ''
+        ].join('\n')
       })
     )
-    expect(found['paper-mix']?.map((f) => `${f.file}:${f.line}`)).toEqual([
+    expect(found['paper-mix']?.map(f => `${f.file}:${f.line}`)).toEqual([
       'apps/web/src/components/A.tsx:1',
       'apps/web/src/components/A.tsx:2',
-      'apps/web/src/styles/partials/x.css:1',
+      'apps/web/src/styles/partials/x.css:1'
     ])
   })
 
@@ -893,18 +893,18 @@ describe('chrome rule set', () => {
           '@media (pointer: coarse) {',
           '  .e:focus-visible { text-decoration-thickness: 2px; }',
           '}',
-          '',
-        ].join('\n'),
+          ''
+        ].join('\n')
       })
     )
-    expect(found['focus-ring']?.map((f) => `${f.line} ${f.detail}`)).toEqual([
+    expect(found['focus-ring']?.map(f => `${f.line} ${f.detail}`)).toEqual([
       '1 .a:focus-visible { outline: 2px solid var(--color-ink) }',
       '1 .a:focus-visible { outline-offset: -4px }',
       '2 .b:hover, .b:focus-visible { color: var(--color-rust) }',
       '4 .c:focus-within { outline-style: dashed }',
       '5 .d:focus { border-color: var(--color-ink) }',
       '6 .bar .su-btn:focus-visible { outline-color: var(--color-paper) }',
-      '12 .e:focus-visible { text-decoration-thickness: 2px }',
+      '12 .e:focus-visible { text-decoration-thickness: 2px }'
     ])
   })
 
@@ -923,15 +923,15 @@ describe('chrome rule set', () => {
           '.su-share-dialog .su-qr { max-width: 12rem; }',
           '.su-card { max-width: 40rem; }',
           '.su-entity-dialog { padding: var(--space-12); }',
-          '',
-        ].join('\n'),
+          ''
+        ].join('\n')
       })
     )
-    expect(found['dialog-width']?.map((f) => `${f.line} ${f.detail}`)).toEqual([
+    expect(found['dialog-width']?.map(f => `${f.line} ${f.detail}`)).toEqual([
       '1 .su-share-dialog { max-width: 36rem }',
       '2 .su-x, .su-repair-modal { max-width: 24rem }',
       '4 .su-play-popup--narrow { max-inline-size: 28rem }',
-      "6 [role='dialog'] { max-width: 80vw }",
+      "6 [role='dialog'] { max-width: 80vw }"
     ])
   })
 
@@ -951,17 +951,17 @@ describe('chrome rule set', () => {
           "<button aria-current={i === active ? 'step' : undefined} />",
           'const HYDRATES = /<button\\b|<input\\b|<textarea\\b/',
           '// a raw <input /> and <label> in prose',
-          '',
+          ''
         ].join('\n'),
         'apps/web/src/components/atoms/inputs.tsx':
           '<input className="su-text-input" />\n<label />\n',
         'apps/web/src/components/atoms/BreadcrumbTrail.tsx': '<nav aria-label="Breadcrumb">\n',
         'apps/web/src/build/wizard/WizShell.tsx':
           "<button aria-current={a ? 'step' : undefined} />\n",
-        'apps/web/src/build/__tests__/A.test.tsx': '<input />\n<label />\n',
+        'apps/web/src/build/__tests__/A.test.tsx': '<input />\n<label />\n'
       })
     )
-    const at = (id: string) => found[id]?.map((f) => `${f.file}:${f.line}`)
+    const at = (id: string) => found[id]?.map(f => `${f.file}:${f.line}`)
     expect(at('raw-field')).toEqual(['apps/web/src/build/A.tsx:1', 'apps/web/src/build/A.tsx:2'])
     expect(at('raw-label')).toEqual(['apps/web/src/build/A.tsx:7'])
     expect(at('breadcrumb-nav')).toEqual(['apps/web/src/build/A.tsx:8'])
@@ -977,17 +977,17 @@ describe('chrome rule set', () => {
           "const CLASS = buttonVariants({ variant: 'primary' })",
           '// the old buttonVariants({}) spread, in prose',
           '<Button href={h} size="mini">Open</Button>',
-          '',
+          ''
         ].join('\n'),
         'apps/web/src/components/atoms/Button.tsx': 'cn(buttonVariants({ variant }), c)\n',
         'apps/web/src/components/atoms/Toggle.tsx': 'cn(buttonVariants({ size }), c)\n',
         'apps/web/src/components/containers/HeaderMenu.tsx': 'buttonVariants({ size })\n',
-        'apps/web/src/play/__tests__/A.test.tsx': 'buttonVariants({ size })\n',
+        'apps/web/src/play/__tests__/A.test.tsx': 'buttonVariants({ size })\n'
       })
     )
-    expect(found['button-href']?.map((f) => `${f.file}:${f.line}`)).toEqual([
+    expect(found['button-href']?.map(f => `${f.file}:${f.line}`)).toEqual([
       'apps/web/src/play/A.tsx:1',
-      'apps/web/src/play/A.tsx:2',
+      'apps/web/src/play/A.tsx:2'
     ])
   })
 
@@ -1002,20 +1002,20 @@ describe('chrome rule set', () => {
           '/>',
           '<Button onClick={go}>Go</Button>',
           '// a raw <button> in prose',
-          '',
+          ''
         ].join('\n'),
         'apps/web/src/components/atoms/Toggle.tsx': '<button type="button" />\n',
-        'apps/web/src/play/__tests__/A.test.tsx': '<button />\n',
+        'apps/web/src/play/__tests__/A.test.tsx': '<button />\n'
       })
     )
-    expect(found['raw-button']?.map((f) => `${f.file}:${f.line}`)).toEqual([
+    expect(found['raw-button']?.map(f => `${f.file}:${f.line}`)).toEqual([
       'apps/web/src/play/A.tsx:1',
-      'apps/web/src/play/A.tsx:2',
+      'apps/web/src/play/A.tsx:2'
     ])
   })
 
   test('stat-text: JSX text of a stat label before an expression is found, outside Stat (§3.7)', () => {
-    const lines = (rel: string, text: string) => statTextFindings(rel, text).map((f) => f.line)
+    const lines = (rel: string, text: string) => statTextFindings(rel, text).map(f => f.line)
     expect(
       lines(
         'apps/web/src/build/A.tsx',
@@ -1027,7 +1027,7 @@ describe('chrome rule set', () => {
           '<Stat label="SP" value={sp} />',
           'const label = `SP $' + '{sp}`',
           '  SP: { short: "SP" },',
-          '<p>SPACE {x}</p>',
+          '<p>SPACE {x}</p>'
         ].join('\n')
       )
     ).toEqual([1, 2, 3])
@@ -1046,16 +1046,16 @@ describe('chrome rule set', () => {
           '  </dl>',
           ')',
           'export const B = () => <details><summary>More</summary></details>',
-          '',
+          ''
         ].join('\n'),
         'apps/web/src/components/atoms/StatColumn.tsx': '<dl><dt>SP</dt><dd>4</dd></dl>\n',
-        'apps/web/src/games/__tests__/A.test.tsx': "querySelector('dl')\n<dl />\n",
+        'apps/web/src/games/__tests__/A.test.tsx': "querySelector('dl')\n<dl />\n"
       })
     )
-    expect(found['raw-dl']?.map((f) => `${f.file}:${f.line}`)).toEqual([
+    expect(found['raw-dl']?.map(f => `${f.file}:${f.line}`)).toEqual([
       'apps/web/src/games/A.tsx:2',
       'apps/web/src/games/A.tsx:3',
-      'apps/web/src/games/A.tsx:4',
+      'apps/web/src/games/A.tsx:4'
     ])
   })
 
@@ -1066,11 +1066,11 @@ describe('chrome rule set', () => {
         'apps/web/src/games/A.tsx':
           'export const A = () => (\n  <table>\n    <tbody />\n  </table>\n)\n',
         'apps/web/src/components/entity/Ledger.tsx': '<table><tbody /></table>\n',
-        'apps/web/src/games/__tests__/A.test.tsx': '<table />\n',
+        'apps/web/src/games/__tests__/A.test.tsx': '<table />\n'
       })
     )
-    expect(found['raw-table']?.map((f) => `${f.file}:${f.line}`)).toEqual([
-      'apps/web/src/games/A.tsx:2',
+    expect(found['raw-table']?.map(f => `${f.file}:${f.line}`)).toEqual([
+      'apps/web/src/games/A.tsx:2'
     ])
   })
 
@@ -1086,11 +1086,11 @@ describe('chrome rule set', () => {
       '    <Slab label="Spaced" style={SLAB} />',
       '  </section>',
       ')',
-      '',
+      ''
     ].join('\n')
     const found = markupFindings('apps/web/src/build/A.tsx', source)
-    expect(found.section.map((f) => f.line)).toEqual([3, 8])
-    expect(found.style.map((f) => f.line)).toEqual([8])
+    expect(found.section.map(f => f.line)).toEqual([3, 8])
+    expect(found.style.map(f => f.line)).toEqual([8])
     const home = markupFindings(
       'apps/web/src/components/containers/SlabSection.tsx',
       '<section>\n  <Slab label={title} flush />\n</section>\n'
@@ -1114,14 +1114,14 @@ describe('class-prefix rule set', () => {
           '/* .wiz-old in a comment is prose */\n.su-wiz-ok, .wiz-pill:hover { color: red }\n@media (min-width: 40rem) {\n  .su-wiz-ok .npc-step { color: red }\n}\n',
         'apps/web/src/styles/theme.css':
           ".sheet--pilot,\n.su-sheet--mech { --tone: red }\n@import 'x.css';\n",
-        'apps/web/src/styles/pages.css': '.srd-page { color: red }\n',
+        'apps/web/src/styles/pages.css': '.srd-page { color: red }\n'
       })
     )
-    expect(found['class-prefix']?.map((f) => `${f.file}:${f.line} ${f.detail}`)).toEqual([
+    expect(found['class-prefix']?.map(f => `${f.file}:${f.line} ${f.detail}`)).toEqual([
       'apps/web/src/styles/build/wizard.css:2 .wiz-pill is not a .su-* class',
       'apps/web/src/styles/build/wizard.css:4 .npc-step is not a .su-* class',
       'apps/web/src/styles/pages.css:1 .srd-page is not a .su-* class',
-      'apps/web/src/styles/theme.css:1 .sheet--pilot is not a .su-* class',
+      'apps/web/src/styles/theme.css:1 .sheet--pilot is not a .su-* class'
     ])
   })
 })
@@ -1156,12 +1156,12 @@ describe('srd-css rule set', () => {
         'apps/web/src/components/A.tsx': "import './a.css'\nimport { C } from './C'\n",
         'apps/web/src/components/C.tsx': "import './c.css'\n",
         'apps/web/src/components/A.test.tsx': "import './a.css'\n",
-        'apps/web/src/components/B.tsx': "import './b.css'\n",
+        'apps/web/src/components/B.tsx': "import './b.css'\n"
       })
     )
-    expect(found['srd-css-entry']?.map((f) => f.file)).toEqual([
+    expect(found['srd-css-entry']?.map(f => f.file)).toEqual([
       'apps/web/src/components/A.tsx',
-      'apps/web/src/components/C.tsx',
+      'apps/web/src/components/C.tsx'
     ])
   })
 })
@@ -1170,13 +1170,13 @@ describe('tone-ground rule set', () => {
   const gear = (techLevel: number | string) => ({
     id: `id-${techLevel}`,
     name: `TL ${techLevel}`,
-    techLevel,
+    techLevel
   })
   /** Every pending schema present and still on the ramp, so only the case under test fires. */
   const pending = Object.fromEntries(
-    Object.keys(PENDING_TL_GROUNDS).map((schema) => [
+    Object.keys(PENDING_TL_GROUNDS).map(schema => [
       `${DATA_DIR}/${schema}.json`,
-      JSON.stringify([gear(1)]),
+      JSON.stringify([gear(1)])
     ])
   )
 
@@ -1184,7 +1184,7 @@ describe('tone-ground rule set', () => {
     const root = fixture({
       ...pending,
       [`${DATA_DIR}/systems.json`]: JSON.stringify([gear(1), gear(6), gear('B'), gear('N')]),
-      [`${DATA_DIR}/modules.json`]: JSON.stringify([gear(3)]),
+      [`${DATA_DIR}/modules.json`]: JSON.stringify([gear(3)])
     })
     expect(toneGround.scan(root)['tl-ground']).toEqual([])
   })
@@ -1193,25 +1193,25 @@ describe('tone-ground rule set', () => {
     const root = fixture({
       ...pending,
       // An unlisted schema with a tech level falls through to the ramp.
-      [`${DATA_DIR}/widgets.json`]: '[\n  {"id": "w1", "name": "Widget", "techLevel": 2}\n]',
+      [`${DATA_DIR}/widgets.json`]: '[\n  {"id": "w1", "name": "Widget", "techLevel": 2}\n]'
     })
     expect(toneGround.scan(root)['tl-ground']).toEqual([
       {
         file: `${DATA_DIR}/widgets.json`,
         line: 2,
-        detail: 'widgets "Widget" paints its header on --color-tl-2',
-      },
+        detail: 'widgets "Widget" paints its header on --color-tl-2'
+      }
     ])
   })
 
   test('a pending schema that no longer paints a TL ground fails as stale', () => {
     const root = fixture({
       ...pending,
-      [`${DATA_DIR}/drones.json`]: JSON.stringify([{ id: 'd', name: 'No TL' }]),
+      [`${DATA_DIR}/drones.json`]: JSON.stringify([{ id: 'd', name: 'No TL' }])
     })
     const found = toneGround.scan(root)['tl-ground'] ?? []
-    expect(found.map((f) => f.detail)).toEqual([
-      'PENDING_TL_GROUNDS.drones is stale: no drones header paints a TL ground now',
+    expect(found.map(f => f.detail)).toEqual([
+      'PENDING_TL_GROUNDS.drones is stale: no drones header paints a TL ground now'
     ])
   })
 
@@ -1231,22 +1231,22 @@ describe('tone-ground rule set', () => {
         '.su-companion-cell {',
         '  background-color: var(--color-tl-1);',
         '  color: var(--color-ink);',
-        '}',
-      ].join('\n'),
+        '}'
+      ].join('\n')
     })
     expect(toneGround.scan(root)['tl-text']).toEqual([
       {
         file: `${STYLES_DIR}/partials/a.css`,
         line: 1,
-        detail: '.su-swatch sets words on a TL ground',
-      },
+        detail: '.su-swatch sets words on a TL ground'
+      }
     ])
   })
 
   test('an ink-banner entity is never toned', () => {
     const root = fixture({
       ...pending,
-      [`${DATA_DIR}/systems.json`]: JSON.stringify([{ ...gear(2), actionSource: 'x' }]),
+      [`${DATA_DIR}/systems.json`]: JSON.stringify([{ ...gear(2), actionSource: 'x' }])
     })
     expect(toneGround.scan(root)['tl-ground']).toEqual([])
   })

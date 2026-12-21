@@ -35,7 +35,7 @@ import {
   Mention,
   relation,
   Tag,
-  TechLevel,
+  TechLevel
 } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
@@ -47,7 +47,7 @@ import { buildCompanionActions } from '../../lib/rules/actionList'
 import {
   partnerDerivedStats,
   partnerTechLevel,
-  resolvePartnerStatBlock,
+  resolvePartnerStatBlock
 } from '../../lib/rules/partnerStats'
 import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -70,12 +70,12 @@ const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 
 const ABILITY_COLUMNS: readonly LedgerColumn[] = [
   { key: 'action', label: buildSheetCopy('action'), kind: 'text', phone: true },
-  { key: 'cost', label: buildSheetCopy('cost'), phone: true },
+  { key: 'cost', label: buildSheetCopy('cost'), phone: true }
 ]
 
 const CARGO_COLUMNS: readonly LedgerColumn[] = [
   { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
-  { key: 'slots', label: buildSheetCopy('slots'), phone: true },
+  { key: 'slots', label: buildSheetCopy('slots'), phone: true }
 ]
 
 // The page is as tall as its content; `#root`'s
@@ -86,7 +86,7 @@ const SHEET = {
   containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
-  gap: space[24],
+  gap: space[24]
 } satisfies CSSProperties
 
 const NO_CHIPS = { durations: [], facts: [], tags: [] }
@@ -142,7 +142,7 @@ export function CompanionSheet({
   hostId,
   partnerId,
   store,
-  writes,
+  writes
 }: Props & {
   /** Where the host is read: the replica (yours), or the Game's listing (a crewmate's). */
   store: UnitsStore
@@ -151,7 +151,7 @@ export function CompanionSheet({
 }) {
   const storeState = store()
   const host = storeState.get(hostKind, hostId)
-  const partner = (host?.partners ?? []).find((each) => each.id === partnerId)
+  const partner = (host?.partners ?? []).find(each => each.id === partnerId)
   const block = partner ? resolvePartnerStatBlock(partner) : null
   // An app path: the surface's router link adds the app's base.
   const hostHref = sheetPath(hostKind, hostId)
@@ -189,7 +189,7 @@ export function CompanionSheet({
       name: SHEET_VITALS.sp.label,
       value: resolvePool(partner.currentSP, max.structurePoints),
       max: max.structurePoints,
-      ...step('currentSP'),
+      ...step('currentSP')
     },
     {
       key: 'ep',
@@ -197,7 +197,7 @@ export function CompanionSheet({
       name: SHEET_VITALS.ep.label,
       value: resolvePool(partner.currentEP, max.energyPoints),
       max: max.energyPoints,
-      ...step('currentEP'),
+      ...step('currentEP')
     },
     {
       key: 'heat',
@@ -205,8 +205,8 @@ export function CompanionSheet({
       name: vitalName('heat'),
       value: resolveGauge(partner.currentHeat),
       max: max.heatCapacity,
-      ...step('currentHeat'),
-    },
+      ...step('currentHeat')
+    }
   ]
 
   // Its integrated hardware (a drone's Hover Locomotion) was seeded into its
@@ -216,7 +216,7 @@ export function CompanionSheet({
     modules: partner.modules,
     systemConditions: partner.systemConditions,
     moduleConditions: partner.moduleConditions,
-    itemUses: partner.itemUses,
+    itemUses: partner.itemUses
   }
   const systems = itemRows(fitted, 'system')
   const modules = itemRows(fitted, 'module')
@@ -225,8 +225,8 @@ export function CompanionSheet({
 
   const allActions = buildCompanionActions({ kind: hostKind, id: hostId }, [partner])
   const abilityRows: LedgerRow[] = allActions
-    .filter((action) => action.kind === 'chassis')
-    .map((action) => {
+    .filter(action => action.kind === 'chassis')
+    .map(action => {
       const actionModel = toEntityModel(action.action)
       return {
         id: action.key,
@@ -234,22 +234,22 @@ export function CompanionSheet({
         entityRef: actionModel.ref,
         cells: [
           actionModel.actionType ?? '',
-          actionModel.cost ? <Cost key="cost" cost={actionModel.cost} /> : '',
+          actionModel.cost ? <Cost key="cost" cost={actionModel.cost} /> : ''
         ],
-        detail: <RowRules entity={action.action} />,
+        detail: <RowRules entity={action.action} />
       }
     })
 
   const art = getAssetUrl(entity)
   const content = 'content' in block && Array.isArray(block.content) ? block.content : []
   const about = content
-    .map((each) => (typeof each === 'object' && each && 'value' in each ? String(each.value) : ''))
+    .map(each => (typeof each === 'object' && each && 'value' in each ? String(each.value) : ''))
     .filter(Boolean)
     .join('\n\n')
   const lines = [
     { key: 'ai', label: 'A.I. Personality', value: partner.aiPersonality },
-    { key: 'look', label: buildSheetCopy('appearance'), value: partner.appearance },
-  ].filter((line) => line.value && line.value.trim() !== '')
+    { key: 'look', label: buildSheetCopy('appearance'), value: partner.appearance }
+  ].filter(line => line.value && line.value.trim() !== '')
   const cite =
     'source' in block && typeof block.source === 'string'
       ? `${block.source.replace(/^Salvage Union /, '')}${'page' in block && block.page ? ` · p.${block.page}` : ''}`
@@ -282,7 +282,7 @@ export function CompanionSheet({
                 <>
                   <Tag
                     tag={relation('host', buildSheetCopy('companionOf'), hostName, {
-                      href: hostHref,
+                      href: hostHref
                     })}
                     linkable
                     wrap
@@ -293,14 +293,14 @@ export function CompanionSheet({
                       partner.hostSchema === 'drones' ? 'Drone' : 'Equipment',
                       model.title,
                       {
-                        ref: model.ref,
+                        ref: model.ref
                       }
                     )}
                     linkable
                     wrap
                   />
                 </>
-              ),
+              )
             }}
           />
         }
@@ -360,9 +360,9 @@ export function CompanionSheet({
                   {
                     key: 'tech-level',
                     label: buildSheetCopy('techLevel'),
-                    value: <TechLevel level={partnerTechLevel(partner, undefined)} />,
+                    value: <TechLevel level={partnerTechLevel(partner, undefined)} />
                   },
-                  ...lines,
+                  ...lines
                 ]}
               />
             }
@@ -412,18 +412,18 @@ export function CompanionSheet({
                   tally={{
                     label: buildSheetCopy('slots'),
                     value: cargoUsed,
-                    max: max.cargoCapacity,
+                    max: max.cargoCapacity
                   }}
                   columns={CARGO_COLUMNS}
                   groups={[
                     {
                       key: 'lots',
-                      rows: lots.map((lot) => ({
+                      rows: lots.map(lot => ({
                         id: lot.id,
                         name: lot.name,
-                        cells: ['', lot.units],
-                      })),
-                    },
+                        cells: ['', lot.units]
+                      }))
+                    }
                   ]}
                   empty={buildSheetCopy('nothingInTheHold')}
                   cite={

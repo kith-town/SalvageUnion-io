@@ -56,7 +56,7 @@ describe('Last time at the table', () => {
   test('play with no session started is still the last time at the table', () => {
     renderWith([
       event(1, 'Roach rolled 14', { kind: 'roll' }),
-      event(4, 'Roach took 2 SP', { kind: 'vitals' }),
+      event(4, 'Roach took 2 SP', { kind: 'vitals' })
     ])
     expect(screen.getByRole('heading', { level: 2, name: 'Last time at the table' })).toBeTruthy()
     const start = formatDateTime(T0 + 60_000)
@@ -67,7 +67,7 @@ describe('Last time at the table', () => {
   test('its Mediator is told an encounter is still running; nobody else is', () => {
     serve('g1', {
       events: [event(1, 'Roach rolled 14', { kind: 'roll' })] as never,
-      mediator: { running: { name: 'Toll Gate' } },
+      mediator: { running: { name: 'Toll Gate' } }
     })
     const mediators = render(<Both />)
     expect(
@@ -103,7 +103,7 @@ describe('Last time at the table', () => {
       event(12, 'Roach took 2 SP', { kind: 'vitals' }),
       event(13, 'Vex rolled 3', { kind: 'roll' }),
       event(20, 'Session ended', { kind: 'session', session: 'end' }),
-      event(25, 'Vex left', { kind: 'leave' }),
+      event(25, 'Vex left', { kind: 'leave' })
     ])
     expect(screen.getByRole('heading', { level: 2, name: 'Last time at the table' })).toBeTruthy()
     const start = formatDateTime(T0 + 10 * 60_000)
@@ -113,7 +113,7 @@ describe('Last time at the table', () => {
     openFullLog()
     const lines = within(screen.getByRole('list', { name: 'Last time at the table' }))
       .getAllByRole('listitem')
-      .map((li) => li.textContent)
+      .map(li => li.textContent)
     expect(lines).toHaveLength(3)
     expect(lines[0]).toContain('Vex rolled 3')
     expect(lines[2]).toContain('Roach rolled 14')
@@ -123,7 +123,7 @@ describe('Last time at the table', () => {
   test('while one runs it is "This session", since its start', () => {
     renderWith([
       event(0, 'Session began', { kind: 'session', session: 'start' }),
-      event(1, 'Roach rolled 14', { kind: 'roll' }),
+      event(1, 'Roach rolled 14', { kind: 'roll' })
     ])
     expect(screen.getByRole('heading', { level: 2, name: 'This session' })).toBeTruthy()
     expect(
@@ -140,7 +140,7 @@ describe('Last time at the table', () => {
   test('a long session shows its newest twelve lines until "Show all"', () => {
     renderWith([
       event(0, 'Session began', { kind: 'session', session: 'start' }),
-      ...Array.from({ length: 15 }, (_, i) => event(i + 1, `Roll ${i + 1}`, { kind: 'roll' })),
+      ...Array.from({ length: 15 }, (_, i) => event(i + 1, `Roll ${i + 1}`, { kind: 'roll' }))
     ])
     // Still running: the lines are the session, not folded under Full log.
     expect(screen.queryByRole('button', { name: 'Full log' })).toBeNull()
@@ -161,7 +161,7 @@ describe('Last time at the table', () => {
   test('an ended session leads with its recap: who is Down, what was salvaged, what is next', () => {
     const vital = (who: string, label: string, from: number | null, to: number) => ({
       kind: 'vitals' as const,
-      vital: { who, label, from, to },
+      vital: { who, label, from, to }
     })
     renderWith(
       [
@@ -173,19 +173,19 @@ describe('Last time at the table', () => {
         event(5, 'Ana accepted: Pumpkin · HP → 6', { kind: 'proposal', answer: 'accepted' }),
         event(6, 'Pickle moved their Scrap', { kind: 'downtime' }),
         event(5, 'Mediator began Downtime', { kind: 'downtime' }),
-        event(9, 'Session ended', { kind: 'session', session: 'end' }),
+        event(9, 'Session ended', { kind: 'session', session: 'end' })
       ],
       'The Pylon and after'
     )
     const hurt = within(screen.getByRole('list', { name: 'Hurt and Down' }))
       .getAllByRole('listitem')
-      .map((li) => li.textContent)
+      .map(li => li.textContent)
     expect(hurt[0]).toBe('Thresher (RAZOR) · SP 15 → 0Downneeds repair')
     expect(hurt[1]).toBe('GHOST · HP 10 → 8')
     const moved = within(screen.getByRole('list', { name: 'Salvage and Scrap' }))
-    expect(moved.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+    expect(moved.getAllByRole('listitem').map(li => li.textContent)).toEqual([
       'Salvage and ScrapRigging Arm to Spectrum',
-      'Salvage and ScrapPickle moved their Scrap',
+      'Salvage and ScrapPickle moved their Scrap'
     ])
     const damage = within(screen.getByRole('list', { name: 'Damage taken' }))
     expect(damage.getByText('Pumpkin · HP → 6')).toBeTruthy()
@@ -200,11 +200,11 @@ describe('Last time at the table', () => {
       events: [
         event(0, 'Session began', { kind: 'session', session: 'start' }),
         event(1, 'Roach rolled 14', { kind: 'roll' }),
-        event(9, 'Session ended', { kind: 'session', session: 'end' }),
+        event(9, 'Session ended', { kind: 'session', session: 'end' })
       ] as never,
       proposals: [
-        { _id: 'op-1', targetName: 'Pickle', field: 'currentHP', after: 7, entityId: 'p1' },
-      ] as never,
+        { _id: 'op-1', targetName: 'Pickle', field: 'currentHP', after: 7, entityId: 'p1' }
+      ] as never
     })
     render(<Both />)
     const open = within(screen.getByRole('list', { name: 'Still open' }))

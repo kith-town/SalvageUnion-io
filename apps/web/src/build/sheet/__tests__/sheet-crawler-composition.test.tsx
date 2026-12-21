@@ -20,12 +20,12 @@ import {
   crawlerFixture,
   mechFixture,
   pilotFixture,
-  softLinkFixture,
+  softLinkFixture
 } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { Sheet } from '../Sheet'
 
@@ -42,7 +42,7 @@ const fakePilot = pilotFixture({
   classRef: 'mechanic',
   motto: 'One wrench.',
   keepsake: 'Nothing.',
-  appearance: 'Scarred.',
+  appearance: 'Scarred.'
 })
 
 const fakePilot2 = pilotFixture({
@@ -51,19 +51,19 @@ const fakePilot2 = pilotFixture({
   callsign: 'Echo',
   motto: 'Move fast.',
   keepsake: 'A token.',
-  appearance: 'Wiry.',
+  appearance: 'Wiry.'
 })
 
 const fakeMech = mechFixture({
   id: 'mech-comp-1',
   name: 'Dust Hammer',
-  chassisRef: 'iron-mongrel',
+  chassisRef: 'iron-mongrel'
 })
 
 const fakeCrawler = crawlerFixture({
   id: 'crawler-comp-1',
   name: 'The Hive',
-  techLevel: 2,
+  techLevel: 2
 })
 
 // ---------------------------------------------------------------------------

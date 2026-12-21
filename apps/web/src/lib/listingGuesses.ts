@@ -28,7 +28,7 @@ function editDistance(a: string, b: string, max: number): number {
 function distanceTo(segment: string, names: readonly string[]): number {
   // A short word forgives one slip, a longer one two.
   const max = segment.length <= 5 ? 1 : 2
-  return Math.min(...names.map((name) => editDistance(segment, name, max)))
+  return Math.min(...names.map(name => editDistance(segment, name, max)))
 }
 
 /**
@@ -41,27 +41,27 @@ export function listingGuessesFor(pathname: string): ListingGuess[] {
   const segments = pathname
     .split('/')
     .map(squash)
-    .filter((segment) => segment.length >= 3)
+    .filter(segment => segment.length >= 3)
   if (segments.length === 0) return []
-  const scored = getEntitySchemas().flatMap((schema) => {
+  const scored = getEntitySchemas().flatMap(schema => {
     const names = [schema.id, schema.displayName, schema.displayNamePlural].map(squash)
-    const distance = Math.min(...segments.map((segment) => distanceTo(segment, names)))
-    const allowed = Math.max(...segments.map((segment) => (segment.length <= 5 ? 1 : 2)))
+    const distance = Math.min(...segments.map(segment => distanceTo(segment, names)))
+    const allowed = Math.max(...segments.map(segment => (segment.length <= 5 ? 1 : 2)))
     return distance <= allowed
       ? [
           {
             distance,
             schemaId: schema.id,
             label: schema.displayNamePlural,
-            href: schemaHref(schema.id),
-          },
+            href: schemaHref(schema.id)
+          }
         ]
       : []
   })
   // Only the nearest: a listing two slips away is noise beside an exact one.
-  const nearest = Math.min(...scored.map((guess) => guess.distance))
+  const nearest = Math.min(...scored.map(guess => guess.distance))
   return scored
-    .filter((guess) => guess.distance === nearest)
+    .filter(guess => guess.distance === nearest)
     .slice(0, LIMIT)
     .map(({ distance: _distance, ...guess }) => guess)
 }
@@ -74,6 +74,6 @@ export function listingGuessesFor(pathname: string): ListingGuess[] {
 export function ancestorOf(pathname: string): { schemaId: string; slug: string } | undefined {
   const [first, second, third] = pathname.split('/').filter(Boolean)
   if (!first || !second || !third) return undefined
-  const schema = getEntitySchemas().find((entry) => entry.id === first.toLowerCase())
+  const schema = getEntitySchemas().find(entry => entry.id === first.toLowerCase())
   return schema ? { schemaId: schema.id, slug: second.toLowerCase() } : undefined
 }

@@ -9,12 +9,12 @@ import {
   AUTHORED_LEADS,
   BOILERPLATE_MIN_REPEATS,
   NAME_DEVIATIONS,
-  OWNER_SUFFIX,
+  OWNER_SUFFIX
 } from 'salvageunion-reference/proseDeviations'
 import type { LockEntry, ProseItem } from './proseFidelity'
 
-const PRINTED_NAMES = new Set(NAME_DEVIATIONS.map((d) => d.name))
-const AUTHORED_LEAD_KEYS = new Set(AUTHORED_LEADS.map((d) => `${d.name}\n${d.text}`))
+const PRINTED_NAMES = new Set(NAME_DEVIATIONS.map(d => d.name))
+const AUTHORED_LEAD_KEYS = new Set(AUTHORED_LEADS.map(d => `${d.name}\n${d.text}`))
 
 /** A string's ruling, or `undefined`; `repeats` is how often its text occurs in the dataset. */
 export function ruling(

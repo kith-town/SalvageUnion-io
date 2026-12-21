@@ -12,13 +12,13 @@ import { isWeaponSystem } from '../crawlerSystems'
 const armamentBayChoice: RefObjectChoice = {
   id: 'armament-bay-weapon',
   name: 'Armament Bay Weapons System',
-  source: { kind: 'catalog', schema: ['systems'], filter: { damageType: 'SP' } },
+  source: { kind: 'catalog', schema: ['systems'], filter: { damageType: 'SP' } }
 }
 
 const shortlistChoice: RefObjectChoice = {
   id: 'weapon-type',
   name: 'Weapon Type',
-  source: { kind: 'catalog', schema: ['traits'], entities: ['ballistic', 'energy'] },
+  source: { kind: 'catalog', schema: ['traits'], entities: ['ballistic', 'energy'] }
 }
 
 describe('resolveCatalogChoiceEntities — Armament Bay Weapons System', () => {
@@ -64,17 +64,17 @@ describe('resolveCatalogChoiceEntities — Armament Bay Weapons System', () => {
 describe('resolveCatalogChoiceEntities — shortlist catalog', () => {
   test('resolves only the named shortlist entities', () => {
     const resolved = resolveCatalogChoiceEntities(shortlistChoice)
-    const names = resolved.map((e) => e.name).sort()
+    const names = resolved.map(e => e.name).sort()
     expect(names).toEqual(['Ballistic', 'Energy'])
   })
 
   test('matches shortlist names without case, as the data writes traits in Title Case', () => {
     const titleCase: RefObjectChoice = {
       ...shortlistChoice,
-      source: { kind: 'catalog', schema: ['traits'], entities: ['Ballistic', 'Energy'] },
+      source: { kind: 'catalog', schema: ['traits'], entities: ['Ballistic', 'Energy'] }
     }
     const names = resolveCatalogChoiceEntities(titleCase)
-      .map((e) => e.name)
+      .map(e => e.name)
       .sort()
     expect(names).toEqual(['Ballistic', 'Energy'])
   })
@@ -89,7 +89,7 @@ describe('resolveCatalogChoiceEntities — non-catalog', () => {
     const textChoice: RefObjectChoice = {
       id: 't',
       name: 'Name',
-      source: { kind: 'text' },
+      source: { kind: 'text' }
     }
     expect(resolveCatalogChoiceEntities(textChoice)).toEqual([])
     expect(isSchemaOnlyCatalogChoice(textChoice)).toBe(false)

@@ -16,7 +16,7 @@ import { installServerMocks, setQueryAnswers } from '../../components/__tests__/
 // Module scope, before the imports below — see `serverMock.ts`. Signed out:
 // the app's first paint for a visitor.
 const serverMocks = await installServerMocks({
-  authReact: { useSession: () => ({ isAuthenticated: false, isLoading: false }) },
+  authReact: { useSession: () => ({ isAuthenticated: false, isLoading: false }) }
 })
 afterAll(() => serverMocks.restore())
 
@@ -51,15 +51,15 @@ async function mountAt(path: string, onSite = false) {
     createRoute({
       getParentRoute: () => root,
       path: '/pilots/$id_/play',
-      component: page('The Play screen'),
+      component: page('The Play screen')
     }),
-    createRoute({ getParentRoute: () => root, path: '/og/$id', component: page('The card') }),
+    createRoute({ getParentRoute: () => root, path: '/og/$id', component: page('The card') })
   ])
   const router = createRouter({
     routeTree: tree,
     history: createMemoryHistory({ initialEntries: [path] }),
     // As the app mounts it: the site's paths in, its routes out (`APP_REWRITE`).
-    ...(onSite ? { rewrite: APP_REWRITE } : {}),
+    ...(onSite ? { rewrite: APP_REWRITE } : {})
   })
   setQueryAnswers({})
   await act(async () => {
@@ -121,13 +121,13 @@ describe('the root route in the Discord Activity', () => {
     const crew = ['Kes', 'Vane', 'Wren', 'Ash', 'Moss'].map((name, i) => ({
       id: String(i + 2),
       name,
-      avatarUrl: me.avatarUrl,
+      avatarUrl: me.avatarUrl
     }))
     activityStore.start({
       me,
       people: [me, ...crew],
       layout: 'focused',
-      openOutside: (url) => opened.push(url),
+      openOutside: url => opened.push(url)
     })
   })
   afterEach(() => {

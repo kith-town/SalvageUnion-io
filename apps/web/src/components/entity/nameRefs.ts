@@ -75,7 +75,7 @@ const GAME_NOUNS = new Set([
   'scrap',
   'check',
   'checks',
-  'condition',
+  'condition'
 ])
 
 /** Words a lower-case glossary name keeps lower case in the book's prose. */
@@ -198,7 +198,7 @@ function matchAt(
 ): NameRefMatch | undefined {
   // The owner's own name names itself: a namesake links only with its noun
   // (on the Trading Bay, "the Trading Bay Table" is the table).
-  const owned = !!owner && candidates.some((candidate) => candidate.ref.id === owner)
+  const owned = !!owner && candidates.some(candidate => candidate.ref.id === owner)
   const end = wordEnd(lower, start + key.length)
   if (end === -1) return undefined
   const name = candidates[0]?.ref.name ?? key
@@ -270,7 +270,7 @@ export function findNameRefs(
   let reach = 0
   for (const match of found) {
     if (match.start < reach) continue
-    if (skip.some((span) => match.start < span.end && match.end > span.start)) continue
+    if (skip.some(span => match.start < span.end && match.end > span.start)) continue
     reach = match.end
     const id = `${match.ref.schemaName}:${match.ref.id}`
     if (seen.has(id)) continue

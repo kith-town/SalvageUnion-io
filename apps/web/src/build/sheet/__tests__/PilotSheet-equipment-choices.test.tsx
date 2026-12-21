@@ -79,7 +79,7 @@ function makePilot(overrides?: Partial<Pilot>): Pilot {
     name: 'Zara Quinn',
     callsign: 'Hex',
     equipment: [SNIPER_ID],
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -90,11 +90,11 @@ function makePilot(overrides?: Partial<Pilot>): Pilot {
 async function readRow(name: string, open = true): Promise<HTMLElement> {
   const inventory = screen
     .getAllByRole('table')
-    .find((table) => table.querySelector('.su-rule-head__label')?.textContent === 'Inventory')
+    .find(table => table.querySelector('.su-rule-head__label')?.textContent === 'Inventory')
   if (!inventory) throw new Error('no Inventory ledger')
   const row = within(inventory)
     .getAllByRole('rowheader')
-    .find((cell) => cell.textContent?.includes(name))
+    .find(cell => cell.textContent?.includes(name))
     ?.closest<HTMLElement>('tr')
   if (!row) throw new Error(`no ${name} row`)
   const toggle = within(row).queryByRole('button', { name: `${name} rules` })
@@ -147,8 +147,8 @@ describe('PilotSheet — equipment choice cards', () => {
       pilot.id,
       {
         equipmentChoices: {
-          [SNIPER_ID]: { [WEAPON_TYPE_CHOICE_ID]: ['Ballistic'] },
-        },
+          [SNIPER_ID]: { [WEAPON_TYPE_CHOICE_ID]: ['Ballistic'] }
+        }
       },
       LIVE_SHEET_MANUAL
     )
@@ -157,8 +157,8 @@ describe('PilotSheet — equipment choice cards', () => {
   test('persisted selection renders as chosen (aria-pressed)', () => {
     const pilot = makePilot({
       equipmentChoices: {
-        [SNIPER_ID]: { [WEAPON_TYPE_CHOICE_ID]: ['Energy'] },
-      },
+        [SNIPER_ID]: { [WEAPON_TYPE_CHOICE_ID]: ['Energy'] }
+      }
     })
     const { store } = makePilotStubStore(pilot)
     render(<PilotSheet pilot={pilot} store={store} />)
@@ -176,8 +176,8 @@ describe('PilotSheet — equipment choice cards', () => {
     // the card's, shown in Edit. A read-only sheet offers no choice to toggle.
     const pilot = makePilot({
       equipmentChoices: {
-        [SNIPER_ID]: { [WEAPON_TYPE_CHOICE_ID]: ['Energy'] },
-      },
+        [SNIPER_ID]: { [WEAPON_TYPE_CHOICE_ID]: ['Energy'] }
+      }
     })
     const { store, updateMock } = makePilotStubStore(pilot)
     render(<PilotSheet pilot={pilot} store={store} readOnly />)
@@ -195,9 +195,9 @@ describe('PilotSheet — equipment choice cards', () => {
       equipmentChoices: {
         [SNIPER_ID]: {
           [WEAPON_TYPE_CHOICE_ID]: ['Energy'],
-          [MODIFICATION_CHOICE_ID]: ['Rangefinder', 'High Calibre Rounds'],
-        },
-      },
+          [MODIFICATION_CHOICE_ID]: ['Rangefinder', 'High Calibre Rounds']
+        }
+      }
     })
     const { store } = makePilotStubStore(pilot)
     render(<PilotSheet pilot={pilot} store={store} readOnly />)
@@ -218,16 +218,16 @@ describe('PilotSheet — equipment choice cards', () => {
       equipmentChoices: {
         [SNIPER_ID]: {
           [WEAPON_TYPE_CHOICE_ID]: ['Energy'],
-          [MODIFICATION_CHOICE_ID]: ['Rangefinder', 'High Calibre Rounds'],
-        },
-      },
+          [MODIFICATION_CHOICE_ID]: ['Rangefinder', 'High Calibre Rounds']
+        }
+      }
     })
     const { store } = makePilotStubStore(pilot)
     render(<PilotSheet pilot={pilot} store={store} readOnly />)
     const line = await readRow(SNIPER_NAME, false)
     const chosen = [...line.querySelectorAll('.su-stat-cell')]
-      .map((cell) => cell.textContent ?? '')
-      .filter((text) => text.startsWith('Chosen'))
+      .map(cell => cell.textContent ?? '')
+      .filter(text => text.startsWith('Chosen'))
     expect(chosen).toEqual(['ChosenEnergy', 'ChosenRangefinder', 'ChosenHigh Calibre Rounds'])
   })
 
@@ -288,9 +288,9 @@ describe('PilotSheet — equipment choice cards', () => {
       equipmentChoices: {
         [SNIPER_ID]: {
           [WEAPON_TYPE_CHOICE_ID]: ['Energy'],
-          [MODIFICATION_CHOICE_ID]: ['Rangefinder'],
-        },
-      },
+          [MODIFICATION_CHOICE_ID]: ['Rangefinder']
+        }
+      }
     })
     render(<PilotSheet pilot={made} store={makePilotStubStore(made).store} readOnly />)
     expect(rowText(await readRow(SNIPER_NAME, false))).not.toContain('Choice not made')

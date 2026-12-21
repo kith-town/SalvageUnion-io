@@ -36,7 +36,7 @@ withSignedInBackend()
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 const TENACITY = crawlerFixture({
@@ -44,13 +44,13 @@ const TENACITY = crawlerFixture({
   name: '#430 Tenacity',
   gameId: null,
   type: 'augmented',
-  crawlerBays: [{ bayRef: 'command-bay' }, { bayRef: 'med-bay', npcName: 'Old Mags' }],
+  crawlerBays: [{ bayRef: 'command-bay' }, { bayRef: 'med-bay', npcName: 'Old Mags' }]
 })
 const BULWARK = crawlerFixture({
   id: 'c2',
   name: 'Bulwark',
   gameId: null,
-  crawlerBays: [{ bayRef: 'med-bay' }],
+  crawlerBays: [{ bayRef: 'med-bay' }]
 })
 
 type Selection = { crawler?: string | undefined; slot?: string | undefined }
@@ -58,7 +58,7 @@ type Selection = { crawler?: string | undefined; slot?: string | undefined }
 function Board({
   crawlerId,
   initialSlot,
-  log,
+  log
 }: {
   crawlerId?: string
   initialSlot?: string
@@ -70,7 +70,7 @@ function Board({
       crawlerId={crawlerId}
       slot={slot}
       madeBy="alxjrvs"
-      onSelect={(next) => {
+      onSelect={next => {
         log.push(next)
         setSlot(next.slot)
       }}
@@ -103,7 +103,7 @@ function seed(state: Partial<UnitsState>) {
     npcs: [],
     softLinks: [],
     hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true },
-    ...state,
+    ...state
   })
 }
 
@@ -117,18 +117,18 @@ function gameListing() {
       {
         appId: 'n-sam',
         body: npcFixture({ id: 'n-sam', name: 'Rook', gameId: 'g1' }),
-        ownerId: 'u-sam',
+        ownerId: 'u-sam'
       },
-      { appId: 'n-bad', body: { name: 42 }, ownerId: 'u-sam' },
+      { appId: 'n-bad', body: { name: 42 }, ownerId: 'u-sam' }
     ],
     softLinks: [],
-    primaryCrawlerId: null,
+    primaryCrawlerId: null
   }
 }
 
 beforeEach(() => {
   linkWrite = 'ok'
-  roomAnswer.act = async (name) => {
+  roomAnswer.act = async name => {
     if (name !== 'drawLink') return undefined
     if (linkWrite === 'defect') throw new Error('socket closed')
     if (linkWrite === 'refused') throw new RoomDeclined('That NPC is crewing elsewhere.')
@@ -152,7 +152,7 @@ describe('which crawler', () => {
     expect(
       within(select)
         .getAllByRole('option')
-        .map((o) => o.textContent)
+        .map(o => o.textContent)
     ).toEqual(['Choose a crawler…', '#430 Tenacity', 'Bulwark'])
     await act(async () => {
       fireEvent.change(select, { target: { value: 'c2' } })
@@ -183,7 +183,7 @@ describe('designing a slot', () => {
   test('Roll fills the choice from its table and says what it rolled', async () => {
     await renderBoard('c1', 'type')
     const roll = screen.getByRole('button', {
-      name: 'Roll A.I. Personality on the A.I. Personality table',
+      name: 'Roll A.I. Personality on the A.I. Personality table'
     })
     await click(roll)
     // The field the button sits beside (the button is wrapped in the kit's st-button).
@@ -230,7 +230,7 @@ describe('assigning an NPC already here', () => {
     expect(useUnits.getState().softLinks[0]).toMatchObject({
       from: { type: 'npc', id: 'n-mags' },
       to: { type: 'crawler', id: 'c1' },
-      slot: { kind: 'bay', bayRef: 'med-bay' },
+      slot: { kind: 'bay', bayRef: 'med-bay' }
     })
     expect(await screen.findByText('Mags crews the Med Bay.')).toBeTruthy()
     expect(log.at(-1)).toEqual({ crawler: 'c1', slot: undefined })
@@ -252,7 +252,7 @@ describe('a Game crawler, crewed by its table runner', () => {
   beforeEach(() => {
     setQueryAnswers({
       'games.listMine': [{ _id: 'g1', name: 'Tenacity', tableRunner: true }],
-      'games.listing': gameListing(),
+      'games.listing': gameListing()
     })
     serve('g1', { members: [{ userId: 'u-sam', displayName: 'Sam' }] })
   })
@@ -263,9 +263,9 @@ describe('a Game crawler, crewed by its table runner', () => {
       softLinks: [
         softLinkFixture('npc-to-crawler', 'n-sam', 'c1', 'l-sam', {
           kind: 'bay',
-          bayRef: 'command-bay',
-        }),
-      ],
+          bayRef: 'command-bay'
+        })
+      ]
     })
     await renderBoard('c1', 'command-bay')
     // The slot shows the member's NPC, read live from the Game.
@@ -279,7 +279,7 @@ describe('a Game crawler, crewed by its table runner', () => {
   test('an assigned NPC that cannot be found is said so', async () => {
     seed({
       crawlers: [GAME_CRAWLER],
-      softLinks: [softLinkFixture('npc-to-crawler', 'n-gone', 'c1', 'l-gone')],
+      softLinks: [softLinkFixture('npc-to-crawler', 'n-gone', 'c1', 'l-gone')]
     })
     await renderBoard('c1', 'med-bay')
     expect(screen.getByText('Assigned NPC unavailable')).toBeTruthy()
@@ -302,7 +302,7 @@ describe('a player in someone else’s Game', () => {
     seed({ crawlers: [{ ...TENACITY, gameId: 'g1' }] })
     setQueryAnswers({
       'games.listMine': [{ _id: 'g1', name: 'Tenacity', tableRunner: false }],
-      'games.listing': gameListing(),
+      'games.listing': gameListing()
     })
     await renderBoard('c1', 'med-bay')
     expect(screen.getByText(/Old Mags, the Doc holds/)).toBeTruthy()
@@ -318,7 +318,7 @@ describe('below 48rem', () => {
       matches: false,
       media: query,
       addEventListener: () => undefined,
-      removeEventListener: () => undefined,
+      removeEventListener: () => undefined
     })) as unknown as typeof window.matchMedia
     try {
       const log = await renderBoard('c1', 'med-bay')

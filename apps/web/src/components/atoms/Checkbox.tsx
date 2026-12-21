@@ -9,7 +9,7 @@ const BOX = {
   flex: 'none',
   height: 'var(--space-24)',
   margin: 0,
-  width: 'var(--space-24)',
+  width: 'var(--space-24)'
 } satisfies CSSProperties
 
 /** The Full Size square a lone check is pressed through (`hitArea`). */
@@ -20,7 +20,7 @@ const HIT = {
   flexShrink: 0,
   justifyContent: 'center',
   minHeight: 'var(--size-full)',
-  minWidth: 'var(--size-full)',
+  minWidth: 'var(--size-full)'
 } satisfies CSSProperties
 
 /** A check and the words that name it: one press target, the words toggling it too. */
@@ -29,7 +29,7 @@ const WORDS_ROW = {
   cursor: 'pointer',
   display: 'flex',
   gap: 'var(--space-8)',
-  minHeight: 'var(--size-full)',
+  minHeight: 'var(--size-full)'
 } satisfies CSSProperties
 
 /**

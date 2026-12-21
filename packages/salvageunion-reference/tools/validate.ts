@@ -57,34 +57,34 @@ import { findTraitIssues } from './validateTraitsLogic'
 /** A key spelled twice in one object: the parsed bag cannot show it, so this reads the raw text. */
 function duplicateKeysCheckOfFiles(): Diagnostic[] {
   return duplicateKeysCheck(
-    listDataFiles().map((file) => [file, readFileSync(join(dataDir, file), 'utf-8')] as const)
+    listDataFiles().map(file => [file, readFileSync(join(dataDir, file), 'utf-8')] as const)
   )
 }
 
 function referencesCheck(data: DataBag): Diagnostic[] {
-  return findReferenceErrors(data).map((e) => ({
+  return findReferenceErrors(data).map(e => ({
     check: 'references',
     file: e.file,
     path: `"${e.entityName}".${e.field}`,
-    message: `${e.message} (referenced "${e.referencedName}")`,
+    message: `${e.message} (referenced "${e.referencedName}")`
   }))
 }
 
 function actionReferencesCheck(data: DataBag): Diagnostic[] {
-  return findActionReferenceErrors(data).map((e) => ({
+  return findActionReferenceErrors(data).map(e => ({
     check: 'actions',
     file: e.file,
     path: `"${e.entityName}".${e.field}`,
-    message: e.suggestion ? `${e.message} — ${e.suggestion}` : e.message,
+    message: e.suggestion ? `${e.message} — ${e.suggestion}` : e.message
   }))
 }
 
 function actionBackrefsCheck(data: DataBag): Diagnostic[] {
-  return runActionBackrefCheck(data).map((v) => ({
+  return runActionBackrefCheck(data).map(v => ({
     check: 'action-backrefs',
     file: `${v.source}.json`,
     path: `"${v.actionName}"`,
-    message: `Namesake action${v.actionType ? ` (${v.actionType})` : ''} exists in ${v.source}.json but is not referenced by that entity's actions[] — add "${v.actionName}" to it (or rename if coincidental)`,
+    message: `Namesake action${v.actionType ? ` (${v.actionType})` : ''} exists in ${v.source}.json but is not referenced by that entity's actions[] — add "${v.actionName}" to it (or rename if coincidental)`
   }))
 }
 
@@ -99,7 +99,7 @@ function orphansCheck(data: DataBag): Diagnostic[] {
       path: `"${orphan.name}"`,
       message:
         'Orphaned entity — not referenced by any other entity. Wire it into a pattern/loadout, ' +
-        'or add it to INTENTIONAL_ORPHANS in validateOrphansLogic.ts with a documented reason.',
+        'or add it to INTENTIONAL_ORPHANS in validateOrphansLogic.ts with a documented reason.'
     })
   }
 
@@ -110,7 +110,7 @@ function orphansCheck(data: DataBag): Diagnostic[] {
       path: `"${entry.name}"`,
       message:
         'Stale INTENTIONAL_ORPHANS entry in validateOrphansLogic.ts — no longer orphaned ' +
-        '(referenced, renamed, or removed). Remove it so it cannot mask a future orphan of the same name.',
+        '(referenced, renamed, or removed). Remove it so it cannot mask a future orphan of the same name.'
     })
   }
 
@@ -123,7 +123,7 @@ function orphansCheck(data: DataBag): Diagnostic[] {
  * of the same prose. Renders the text twice on the entity card.
  */
 function contentDupesCheck(data: DataBag): Diagnostic[] {
-  return runContentDupeCheck(data).map((dupe) => ({
+  return runContentDupeCheck(data).map(dupe => ({
     check: 'content-dupes',
     file: dupe.file,
     path: `"${dupe.record}" content[${dupe.paragraph}]`,
@@ -133,36 +133,36 @@ function contentDupesCheck(data: DataBag): Diagnostic[] {
           ? `Repeats paragraph ${dupe.duplicateOf} verbatim`
           : `Fully contains paragraph ${dupe.duplicateOf}`
       } — the card renders this prose twice. Remove the redundant paragraph, or trim ` +
-      `the containing one to the text that is genuinely its own: "${dupe.excerpt}"`,
+      `the containing one to the text that is genuinely its own: "${dupe.excerpt}"`
   }))
 }
 
 /** A Play tag whose words are not in its block once, or that overlaps another (R65). */
 function playTagsCheck(data: DataBag): Diagnostic[] {
-  return runPlayTagCheck(data).map((issue) => ({
+  return runPlayTagCheck(data).map(issue => ({
     check: 'play-tags',
     file: issue.file,
     path: `"${issue.record}" content[${issue.block}].notInPlay`,
-    message: `${issue.detail}. Copy the words exactly from the block's value, or drop the tag`,
+    message: `${issue.detail}. Copy the words exactly from the block's value, or drop the tag`
   }))
 }
 
 /** Every cited source is one book record with a store link, and every book is a cited source. */
 function sourcesCheck(data: DataBag): Diagnostic[] {
-  return findSourceIssues(SourceSchema.options, data['sources.json'] ?? []).map((issue) => ({
+  return findSourceIssues(SourceSchema.options, data['sources.json'] ?? []).map(issue => ({
     check: 'sources',
     file: 'sources.json',
     path: `"${issue.book}"`,
-    message: `${issue.detail}. Keep SourceSchema (lib/schemas/enums.ts) and sources.json one list`,
+    message: `${issue.detail}. Keep SourceSchema (lib/schemas/enums.ts) and sources.json one list`
   }))
 }
 
 function traitsCheck(data: DataBag): Diagnostic[] {
-  return findTraitIssues(data).map((issue) => ({
+  return findTraitIssues(data).map(issue => ({
     check: 'traits',
     file: issue.file,
     path: `"${issue.entity}" [${issue.kind}]`,
-    message: issue.detail,
+    message: issue.detail
   }))
 }
 
@@ -174,20 +174,20 @@ function traitsCheck(data: DataBag): Diagnostic[] {
 function parityCheck(data: DataBag): Diagnostic[] {
   const unresolved = unresolvedFindings(auditParity(data as never))
   const diagnostics: Diagnostic[] = unresolved
-    .filter((f) => !KNOWN_UNRESOLVED.includes(f.record))
-    .map((f) => ({
+    .filter(f => !KNOWN_UNRESOLVED.includes(f.record))
+    .map(f => ({
       check: 'parity',
       file: f.schema,
       path: `"${f.record}" [${f.klass}]`,
-      message: `states a mechanical change that is neither encoded nor exempt: "${f.sentence}"`,
+      message: `states a mechanical change that is neither encoded nor exempt: "${f.sentence}"`
     }))
   for (const name of KNOWN_UNRESOLVED) {
-    if (!unresolved.some((f) => f.record === name)) {
+    if (!unresolved.some(f => f.record === name)) {
       diagnostics.push({
         check: 'parity',
         file: 'tools/validateParityLogic.ts',
         path: `KNOWN_UNRESOLVED "${name}"`,
-        message: 'stale entry — now encoded or gone; remove it so the list keeps burning down',
+        message: 'stale entry — now encoded or gone; remove it so the list keeps burning down'
       })
     }
   }
@@ -216,10 +216,10 @@ const CHECK_TABLE: Record<CheckId, Omit<CheckDefinition, 'id'>> = {
   'play-tags': { label: 'Play tags', run: playTagsCheck },
   sources: { label: 'Source books', run: sourcesCheck },
   traits: { label: 'Trait data', run: traitsCheck },
-  parity: { label: 'Rules parity', run: parityCheck },
+  parity: { label: 'Rules parity', run: parityCheck }
 }
 
-const CHECKS: CheckDefinition[] = CHECK_IDS.map((id) => ({ id, ...CHECK_TABLE[id] }))
+const CHECKS: CheckDefinition[] = CHECK_IDS.map(id => ({ id, ...CHECK_TABLE[id] }))
 
 function printReport(diagnostics: Diagnostic[]): void {
   console.log(`\n${'='.repeat(80)}`)

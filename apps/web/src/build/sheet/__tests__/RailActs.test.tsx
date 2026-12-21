@@ -14,7 +14,7 @@ function mountBar(mode: string): HTMLElement {
     slot.setAttribute('data-rail-acts', '')
     // jsdom lays nothing out: a slot has a box when its rail is the bar's mode.
     Object.defineProperty(slot, 'offsetParent', {
-      get: () => (bar.getAttribute('data-mode') === area ? rail : null),
+      get: () => (bar.getAttribute('data-mode') === area ? rail : null)
     })
     rail.append(slot)
     bar.append(rail)
@@ -38,7 +38,7 @@ describe('RailActs', () => {
     window.matchMedia = (() => ({
       matches: true,
       addEventListener: () => {},
-      removeEventListener: () => {},
+      removeEventListener: () => {}
     })) as unknown as typeof window.matchMedia
     const bar = mountBar('build')
     render(

@@ -19,7 +19,7 @@ import type {
   GameActArgs,
   GameActName,
   GameActResult,
-  UnitSheet,
+  UnitSheet
 } from '../rooms/game/acts'
 import { GAME_READ_ACTS, runAct } from '../rooms/game/acts'
 import type { TableEvent } from '../rooms/game/events'
@@ -30,7 +30,7 @@ import {
   crewRecord,
   defectAnswer,
   gameSnapshot,
-  refusedBatch,
+  refusedBatch
 } from '../rooms/game/feed'
 import { GameRoomLogic } from '../rooms/game/gameRoomLogic'
 import { readerOf } from '../rooms/game/readers'
@@ -38,7 +38,7 @@ import {
   ACCOUNT_SOCKET_ACTS,
   actAnswer,
   GAME_SOCKET_ACTS,
-  socketAct,
+  socketAct
 } from '../rooms/game/socketActs'
 import type { UnitRow } from '../rooms/game/store'
 import { GameStore } from '../rooms/game/store'
@@ -114,7 +114,7 @@ export class AccountRoom extends Room {
     actor: string,
     unitId: string
   ): Promise<(UnitRow & { vitals: SheetVitals | null }) | null> {
-    const unit = this.logic.shelf.list(actor).find((u) => u.id === unitId)
+    const unit = this.logic.shelf.list(actor).find(u => u.id === unitId)
     if (unit === undefined) return null
     return { ...unit, vitals: await unitVitals(this.logic.shelf.store, unitId) }
   }
@@ -127,7 +127,7 @@ export class AccountRoom extends Room {
     const socket = this.openSocket([member], shelfSnapshot(this.logic, member))
     // A player who has never changed a thing still counts as an account.
     void this.totals.write()
-    void this.seedGames().catch((error) => reportError(error, { where: 'room.seedGames' }))
+    void this.seedGames().catch(error => reportError(error, { where: 'room.seedGames' }))
     return socket
   }
 
@@ -161,7 +161,7 @@ export class AccountRoom extends Room {
       return
     }
     const batch = said.ops
-    const opIds = batch.map((op) => op.id)
+    const opIds = batch.map(op => op.id)
     const submitted = answerOrRefuse(() => this.logic.shelf.submit(member, batch))
     if (!submitted.ok) {
       ws.send(JSON.stringify(refusedBatch(opIds, submitted.refusal)))
@@ -169,8 +169,8 @@ export class AccountRoom extends Room {
     }
     const result = submitted.value
     if (result.ok) {
-      const ids = result.applied.map((op) => op.id)
-      sendEach(this.ctx, appliedMessages(this.logic.shelf.store, ids, null), (m) => this.mine(m))
+      const ids = result.applied.map(op => op.id)
+      sendEach(this.ctx, appliedMessages(this.logic.shelf.store, ids, null), m => this.mine(m))
       // A solo Downtime step is read back off its op (the seat's `doneSteps`).
       if (ids.some(isDowntimeStepOp)) this.broadcastSnapshots()
       else this.published()
@@ -262,7 +262,7 @@ export class AccountRoom extends Room {
   }
 
   protected broadcastSnapshots(): void {
-    snapshotEach(this.ctx, (member) => shelfSnapshot(this.logic, member))
+    snapshotEach(this.ctx, member => shelfSnapshot(this.logic, member))
     this.published()
   }
 }
@@ -342,7 +342,7 @@ export class GameRoom extends Room {
       const result = answer.value as GameActResult<'submit'>
       if (name !== 'submit') this.broadcastSnapshots()
       else if (result.ok) {
-        const ids = result.applied.map((op) => op.id)
+        const ids = result.applied.map(op => op.id)
         this.broadcast(appliedMessages(this.logic.store, ids, this.gameId))
         // A Downtime step is read back off its op (`doneSteps`); a proposal's Undo off its row.
         if (ids.some(isDowntimeStepOp) || events.some(isUndone)) this.broadcastSnapshots()
@@ -350,11 +350,11 @@ export class GameRoom extends Room {
           this.broadcast([
             { type: 'record', table: 'crew', record: crewRecord(this.logic) },
             // A vital's change is no private event, so every member hears the same record.
-            ...events.map((event) => ({
+            ...events.map(event => ({
               type: 'record' as const,
               table: 'events' as const,
-              record: { appId: event._id, body: { ...event }, updatedAt: event.ts },
-            })),
+              record: { appId: event._id, body: { ...event }, updatedAt: event.ts }
+            }))
           ])
           this.published()
         }
@@ -404,8 +404,8 @@ export class GameRoom extends Room {
     const { store } = this.logic
     return store
       .members()
-      .filter((m) => store.isTableRunner(m))
-      .map((m) => m.userId)
+      .filter(m => store.isTableRunner(m))
+      .map(m => m.userId)
   }
 
   /** The actor's own units and the primary crawler, for the bot's sheets. */
@@ -466,12 +466,12 @@ export class GameRoom extends Room {
     await handOffTogether(
       this.logic.transit,
       accountHome(userId),
-      leaving.value.map((unitId) => ({
+      leaving.value.map(unitId => ({
         leaseId: crypto.randomUUID(),
         unitId,
         actor: userId,
         to,
-        at,
+        at
       }))
     )
     // The table is told of a removal, as it was of the joining (r3 A4); leaving is one's own.
@@ -505,7 +505,7 @@ export class GameRoom extends Room {
    */
   private dropStrangers(): void {
     this.broadcastSnapshots()
-    closeGone(this.ctx, (member) => this.isMember(member))
+    closeGone(this.ctx, member => this.isMember(member))
   }
 
   private isMember(member: string): boolean {
@@ -545,10 +545,10 @@ export class GameRoom extends Room {
       ws.send(JSON.stringify(actAnswer(said.id, answer)))
       return
     }
-    const opIds = said.ops.map((op) => op.id)
+    const opIds = said.ops.map(op => op.id)
     const answer = this.act(member, 'submit', {
       ops: said.ops,
-      ...(said.replayed === true ? { replayed: true } : {}),
+      ...(said.replayed === true ? { replayed: true } : {})
     })
     ws.send(
       JSON.stringify(
@@ -566,7 +566,7 @@ export class GameRoom extends Room {
   }
 
   protected broadcastSnapshots(): void {
-    snapshotEach(this.ctx, (member) => gameSnapshot(this.logic, member, this.gameId))
+    snapshotEach(this.ctx, member => gameSnapshot(this.logic, member, this.gameId))
     this.published()
   }
 
@@ -585,7 +585,7 @@ export class GameRoom extends Room {
 
   /** Who is here, to every open socket but `gone` (the one closing). */
   private broadcastPresence(gone?: RoomSocket): void {
-    const open = this.ctx.getWebSockets().filter((ws) => ws !== gone)
+    const open = this.ctx.getWebSockets().filter(ws => ws !== gone)
     const message: PresenceMessage = { type: 'presence', here: membersHere(this.ctx, gone) }
     const text = JSON.stringify(message)
     for (const ws of open) sendQuietly(ws, text)

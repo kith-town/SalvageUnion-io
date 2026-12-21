@@ -20,7 +20,7 @@ describe('EntitySearcher — the picker convention', () => {
     () => {
       // The picker focuses on the next frame; the frame is run here, so the
       // test waits on no timer another file may hold.
-      const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation((run) => {
+      const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation(run => {
         run(0)
         return 0
       })
@@ -120,7 +120,7 @@ describe('EntitySearcher — the picker convention', () => {
     'opens on the given Tech Level, and Show all Tech Levels tags what is above it',
     () => {
       const all = SalvageUnionReference.Systems.all()
-      const atOne = all.filter((s) => s.techLevel === 1).length
+      const atOne = all.filter(s => s.techLevel === 1).length
       render(
         <EntitySearcher schema="systems" mode="count" selected={[]} idOf={slug} techLevel={1} />
       )
@@ -131,7 +131,7 @@ describe('EntitySearcher — the picker convention', () => {
       expect(screen.getAllByText('Above Tech 1').length).toBe(all.length - atOne)
       expect(screen.queryByRole('button', { name: 'Show all Tech Levels' })).toBeNull()
       // A Tech 1 line is untagged.
-      const tech1 = all.find((s) => s.techLevel === 1)
+      const tech1 = all.find(s => s.techLevel === 1)
       const line = screen
         .getAllByRole('button', { name: tech1?.name ?? '' })[0]
         ?.closest<HTMLElement>('.su-searcher__item')

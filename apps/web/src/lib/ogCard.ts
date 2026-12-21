@@ -17,7 +17,7 @@ import {
   ogCardForEntity,
   ogCardThemeColor,
   ogCardTitle,
-  ogReferenceAddressFits,
+  ogReferenceAddressFits
 } from '../components/index'
 import { libCopy } from '../messages/lib'
 import { itemHref, patternHref } from './entityHref'
@@ -46,7 +46,7 @@ export function ogCardFor(
     schemaName: schemaId as RefEnumSchemaName,
     entity,
     pattern,
-    address: ogAddress(href),
+    address: ogAddress(href)
   })
 }
 
@@ -60,7 +60,7 @@ export function ogCardFor(
  * steps down to the slug alone, which holds the longest SRD slug.
  */
 export function ogAddress(href: string): string {
-  const parts = href.split('/').filter((part) => part.length > 0)
+  const parts = href.split('/').filter(part => part.length > 0)
   const path = `/${parts.join('/')}`
   return ogReferenceAddressFits(path) ? path : `/${parts.at(-1) ?? ''}`
 }
@@ -86,11 +86,11 @@ export function ogMetaFor(card: OgCardProps): {
         : pageTitle(
             libCopy('previewTitle', {
               name: displayTitle(ogCardTitle(card)),
-              kind: card.kicker.split(' · ')[0] ?? card.kicker,
+              kind: card.kicker.split(' · ')[0] ?? card.kicker
             })
           ),
     ogDescription: ogCardDescription(card),
-    themeColor: ogCardThemeColor(card),
+    themeColor: ogCardThemeColor(card)
   }
 }
 

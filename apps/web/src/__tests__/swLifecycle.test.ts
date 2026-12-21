@@ -18,7 +18,7 @@ const READER = 'https://salvageunion.io/chassis/mule/'
 
 function fakeWorker({
   active,
-  stores = {},
+  stores = {}
 }: {
   active: boolean
   stores?: Record<string, Record<string, string>>
@@ -36,7 +36,7 @@ function fakeWorker({
       put: (key: string, value: string) => {
         store.set(key, value)
         return Promise.resolve()
-      },
+      }
     }
   }
   const navigate = mock((_url: string) => Promise.resolve())
@@ -46,23 +46,23 @@ function fakeWorker({
       has: (name: string) => Promise.resolve(caches.has(name)),
       keys: () => Promise.resolve([...caches.keys()]),
       open: (name: string) => Promise.resolve(open(name)),
-      delete: (name: string) => Promise.resolve(caches.delete(name)),
+      delete: (name: string) => Promise.resolve(caches.delete(name))
     },
     clients: {
       claim: mock(() => Promise.resolve()),
-      matchAll: () => Promise.resolve([{ url: READER, navigate }]),
+      matchAll: () => Promise.resolve([{ url: READER, navigate }])
     },
     skipWaiting: mock(() => Promise.resolve()),
-    addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
+    addEventListener: (type: string, listener: Listener) => listeners.set(type, listener)
   }
   new Function('self', SOURCE)(sw)
 
   const fire = async (type: string, data?: unknown) => {
     const pending: Promise<unknown>[] = []
-    listeners.get(type)?.({ waitUntil: (promise) => pending.push(promise), data })
+    listeners.get(type)?.({ waitUntil: promise => pending.push(promise), data })
     await Promise.all(pending)
     // Let the reloads, which run after activation, settle.
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
   }
   const lifecycle = async () => {
     await fire('install')
@@ -113,22 +113,22 @@ describe('sw-lifecycle', () => {
         [PAGES_CACHE]: { 'https://salvageunion.io/': 'new home' },
         data: { 'https://salvageunion.io/search-index.json': '{}' },
         'workbox-precache-v2-https://salvageunion.io/': { x: 'y' },
-        'su-precache-abc': { z: 'z' },
-      },
+        'su-precache-abc': { z: 'z' }
+      }
     })
     await lifecycle()
     expect([...caches.keys()].sort()).toEqual([
       'su-data-v1',
       PAGES_CACHE,
       'su-precache-abc',
-      'su-sw-v1',
+      'su-sw-v1'
     ])
     expect(Object.fromEntries(caches.get('su-data-v1') ?? [])).toEqual({
-      'https://salvageunion.io/search-index.json': '{}',
+      'https://salvageunion.io/search-index.json': '{}'
     })
     expect(Object.fromEntries(caches.get(PAGES_CACHE) ?? [])).toEqual({
       'https://salvageunion.io/': 'new home',
-      [READER]: 'old mule',
+      [READER]: 'old mule'
     })
   })
 })

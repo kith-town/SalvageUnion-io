@@ -22,7 +22,7 @@ const real = {
   createImageBitmap: (globalThis as { createImageBitmap?: unknown }).createImageBitmap,
   getContext: canvasProto.getContext,
   toBlob: canvasProto.toBlob,
-  fetch: globalThis.fetch,
+  fetch: globalThis.fetch
 }
 
 let drawn: { width: number; height: number; canvas: { width: number; height: number } }[] = []
@@ -37,7 +37,7 @@ function stubImage(width: number, height: number, readable = true) {
       height,
       close: () => {
         closed += 1
-      },
+      }
     }
   }
 }
@@ -48,7 +48,7 @@ function stubCanvas({ context = true, encode }: { context?: boolean; encode: Enc
     return {
       drawImage: (_img: unknown, _x: number, _y: number, width: number, height: number) => {
         drawn.push({ width, height, canvas: { width: this.width, height: this.height } })
-      },
+      }
     }
   }
   canvasProto.toBlob = (callback: (blob: Blob | null) => void, type: string) => {
@@ -75,7 +75,7 @@ afterEach(() => {
 describe('shrinkPhoto', () => {
   test('scales a large photo to the longest-edge cap and writes WebP', async () => {
     stubImage(4000, 3000)
-    stubCanvas({ encode: (type) => new Blob(['w'], { type }) })
+    stubCanvas({ encode: type => new Blob(['w'], { type }) })
     const out = await shrinkPhoto(file)
     expect(out.type).toBe('image/webp')
     expect(drawn).toEqual([{ width: 1600, height: 1200, canvas: { width: 1600, height: 1200 } }])
@@ -86,7 +86,7 @@ describe('shrinkPhoto', () => {
   test('falls back to JPEG when the canvas hands back another type for WebP', async () => {
     stubImage(800, 600)
     stubCanvas({
-      encode: (type) => new Blob(['x'], { type: type === 'image/webp' ? 'image/png' : type }),
+      encode: type => new Blob(['x'], { type: type === 'image/webp' ? 'image/png' : type })
     })
     const out = await shrinkPhoto(file)
     expect(out.type).toBe('image/jpeg')

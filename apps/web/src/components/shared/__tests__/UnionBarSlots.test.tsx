@@ -41,7 +41,7 @@ describe('UnionBarSlots', () => {
         mobileActions={button('Avatar')}
       />
     )
-    const navs = screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))
+    const navs = screen.getAllByRole('navigation').map(nav => nav.getAttribute('aria-label'))
     expect(navs[0]).toBe('Salvage Union tools')
     for (const label of navs.slice(1)) expect(label).toMatch(/^In /)
     const header = within(screen.getByRole('banner'))
@@ -51,7 +51,7 @@ describe('UnionBarSlots', () => {
     const mobile = document.querySelector(slotSelector('mobile'))
     expect(
       Array.from(mobile?.querySelectorAll('button') ?? []).map(
-        (b) => b.textContent || b.getAttribute('aria-label')
+        b => b.textContent || b.getAttribute('aria-label')
       )
     ).toEqual(['Phone search', 'Avatar', 'Open menu'])
   })
@@ -61,13 +61,13 @@ describe('UnionBarSlots', () => {
     const current = () =>
       tools()
         .getAllByRole('link')
-        .filter((tab) => tab.getAttribute('aria-current') === 'true')
-        .map((tab) => tab.textContent)
+        .filter(tab => tab.getAttribute('aria-current') === 'true')
+        .map(tab => tab.textContent)
     const { rerender } = render(<UnionBarSlots pathname="/campaigns/" />)
     expect(
       tools()
         .getAllByRole('link')
-        .map((tab) => tab.textContent)
+        .map(tab => tab.textContent)
     ).toEqual(['Reference', 'Build', 'Campaigns', 'Buy the game (opens in a new tab)'])
     expect(current()).toEqual(['Campaigns'])
     rerender(<UnionBarSlots pathname="/starter/" />)
@@ -83,8 +83,8 @@ describe('UnionBarSlots', () => {
     const current = () =>
       tools()
         .getAllByRole('link')
-        .filter((tab) => tab.getAttribute('aria-current') === 'true')
-        .map((tab) => tab.textContent)
+        .filter(tab => tab.getAttribute('aria-current') === 'true')
+        .map(tab => tab.textContent)
     const InGame = ({ inGame }: { inGame: boolean }) => {
       useBarMode(inGame ? 'play' : null)
       return null
@@ -127,8 +127,8 @@ describe('UnionBarSlots', () => {
       drawer,
       names: drawer
         .getAllByRole('link')
-        .filter((link) => link.className.includes('su-nav-drawer__link'))
-        .map((link) => link.textContent),
+        .filter(link => link.className.includes('su-nav-drawer__link'))
+        .map(link => link.textContent)
     }
   }
 
@@ -136,7 +136,7 @@ describe('UnionBarSlots', () => {
     render(
       <UnionBarSlots
         pathname="/"
-        drawerExtra={(close) => (
+        drawerExtra={close => (
           <button type="button" onClick={close}>
             Sign in
           </button>

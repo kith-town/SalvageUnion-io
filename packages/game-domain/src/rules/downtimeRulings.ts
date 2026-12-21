@@ -29,5 +29,5 @@ export const DOWNTIME_RULINGS: {
   readonly craftSpends: CraftSpendRuling
 } = {
   scrapMove: 'each-player',
-  craftSpends: 'play-only',
+  craftSpends: 'play-only'
 }

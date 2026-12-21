@@ -16,7 +16,7 @@ import { PlayMediatorGate } from '../../../play/PlayMediatorGate'
 
 export const Route = createFileRoute('/campaigns/$gameId_/mediate')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.play, routesCopy('mediate')) }] }),
-  component: PlayMediatorPage,
+  component: PlayMediatorPage
 })
 
 function PlayMediatorPage() {

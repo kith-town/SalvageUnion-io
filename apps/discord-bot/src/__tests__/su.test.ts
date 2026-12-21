@@ -20,7 +20,7 @@ describe('/su command', () => {
   test('registers every subcommand', () => {
     const json = suCommand.data.toJSON()
     expect(json.name).toBe('su')
-    const subs = (json.options ?? []).map((o) => o.name).sort()
+    const subs = (json.options ?? []).map(o => o.name).sort()
     // The app subcommands are registered UNCONDITIONALLY — a command that
     // appears or vanishes depending on deployment configuration is harder to
     // explain than one that answers "The app is not configured for
@@ -34,7 +34,7 @@ describe('/su command', () => {
       'play',
       'roll',
       'sheet',
-      'unbind',
+      'unbind'
     ])
 
     // Discord caps a command at 25 options, and subcommands + groups both
@@ -42,8 +42,8 @@ describe('/su command', () => {
     // Discord API error, not here.
     expect(subs.length).toBeLessThanOrEqual(25)
 
-    const roll = (json.options ?? []).find((o) => o.name === 'roll')
-    const lookup = (json.options ?? []).find((o) => o.name === 'lookup')
+    const roll = (json.options ?? []).find(o => o.name === 'roll')
+    const lookup = (json.options ?? []).find(o => o.name === 'lookup')
     expect(
       (roll as { options?: { name: string; autocomplete?: boolean }[] }).options?.[0]
     ).toMatchObject({ name: 'table', autocomplete: true, required: false })
@@ -51,7 +51,7 @@ describe('/su command', () => {
       (lookup as { options?: { name: string; autocomplete?: boolean }[] }).options?.[0]
     ).toMatchObject({ name: 'entity', autocomplete: true, required: true })
 
-    const sheet = (json.options ?? []).find((o) => o.name === 'sheet')
+    const sheet = (json.options ?? []).find(o => o.name === 'sheet')
     expect(
       (sheet as { options?: { name: string; autocomplete?: boolean }[] }).options?.[0]
     ).toMatchObject({ name: 'entity', autocomplete: true, required: true })
@@ -70,7 +70,7 @@ describe('/su command', () => {
       name: 'launch',
       description: 'Open Play, the SalvageUnion.io Activity',
       type: 4,
-      handler: 2,
+      handler: 2
     })
   })
 

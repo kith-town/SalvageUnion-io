@@ -8,7 +8,7 @@ const LIST = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[16],
-  listStyle: 'none',
+  listStyle: 'none'
 } satisfies CSSProperties
 
 // The bullets. Their spacing between items and their marker colour are child /
@@ -19,7 +19,7 @@ const ITEMS = {
   fontSize: fontSize.body,
   lineHeight: '1.25rem',
   listStyleType: 'disc',
-  marginLeft: space[16],
+  marginLeft: space[16]
 } satisfies CSSProperties
 
 /** One day of `main`'s history (`gitChangelog.ts`). */
@@ -39,7 +39,7 @@ const BAND = {
   background: CHAPTER_BAND_COLOR.rules,
   color: 'var(--color-ink)',
   grain: 'ink',
-  ink: false,
+  ink: false
 } as const
 
 /**
@@ -56,7 +56,7 @@ export function Changelog({ entries }: ChangelogProps) {
 
   return (
     <ol style={LIST}>
-      {entries.map((entry) => (
+      {entries.map(entry => (
         <li key={entry.date}>
           {/* `h2`: each entry is a direct division of the changelog, under
               its one `h1`. */}
@@ -68,7 +68,7 @@ export function Changelog({ entries }: ChangelogProps) {
             paint={BAND}
           >
             <ul className="su-changelog__items" style={ITEMS}>
-              {entry.items.map((item) => (
+              {entry.items.map(item => (
                 <li key={item}>
                   <InlineMarkdown text={item} />
                 </li>

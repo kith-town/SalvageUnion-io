@@ -64,13 +64,13 @@ const VIEW_TRANSITION_OPT_IN =
  */
 const PAGE = {
   backgroundColor: color.paper,
-  position: 'relative',
+  position: 'relative'
 } satisfies CSSProperties
 
 /** The content, on the book's page ground, taking the column's spare height. */
 const MAIN = {
   backgroundColor: color.wkBg,
-  flex: 1,
+  flex: 1
 } satisfies CSSProperties
 
 export type BaseLayoutProps = {
@@ -101,14 +101,14 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
     preloadImageSrcSet,
     preloadImageSizes,
     breadcrumbs,
-    feed,
+    feed
   } = meta
 
   const canonicalUrl = canonical || new URL(pathname, SITE_URL).href
   const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, SITE_URL).href
   // The trail's links are this site's own pages, so root-relative: a Worker
   // Preview's trail stays on that Preview.
-  const trail = breadcrumbs?.map((crumb) =>
+  const trail = breadcrumbs?.map(crumb =>
     crumb.url.startsWith(SITE_URL)
       ? { ...crumb, url: crumb.url.slice(SITE_URL.length) || '/' }
       : crumb
@@ -138,8 +138,8 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
           type: ogType,
           themeColor,
           image: { url: ogImageUrl, alt: ogImageAlt ?? ogTitle },
-          ...(componentEmbed ? { componentEmbed } : {}),
-        }).map((head) => {
+          ...(componentEmbed ? { componentEmbed } : {})
+        }).map(head => {
           const { attrs } = head
           const key = `${head.tag}:${attrs.name ?? attrs.property ?? attrs.rel ?? attrs.id}`
           return head.tag === 'script' ? (
@@ -149,7 +149,7 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
             <head.tag key={key} {...attrs} />
           )
         })}
-        {SITE_ICONS.map((icon) => (
+        {SITE_ICONS.map(icon => (
           <link key={icon.href} {...icon} />
         ))}
         <link rel="manifest" href={SITE_MANIFEST} />
@@ -184,7 +184,7 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
             type="application/ld+json"
             // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD payload, JSON.stringify + script-escaped
             dangerouslySetInnerHTML={{
-              __html: escapeJsonForScript(JSON.stringify(structuredData)),
+              __html: escapeJsonForScript(JSON.stringify(structuredData))
             }}
           />
         ) : null}
@@ -198,14 +198,14 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
                 JSON.stringify(
                   breadcrumbList(
                     SITE_URL,
-                    breadcrumbs.map((crumb) => ({ name: crumb.name, path: crumb.url }))
+                    breadcrumbs.map(crumb => ({ name: crumb.name, path: crumb.url }))
                   )
                 )
-              ),
+              )
             }}
           />
         ) : null}
-        {additionalStructuredData?.map((data) => (
+        {additionalStructuredData?.map(data => (
           <script
             key={JSON.stringify(data)}
             type="application/ld+json"

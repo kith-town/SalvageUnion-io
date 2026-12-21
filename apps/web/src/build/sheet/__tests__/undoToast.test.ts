@@ -12,7 +12,7 @@ import { units } from '../../../replica/units'
 import { ruleBreakToast } from '../ruleBreakToast.model'
 import { leaveSheet, undoToast } from '../undoToast.model'
 
-const shown = () => toast.getToasts().map((t) => t.id)
+const shown = () => toast.getToasts().map(t => t.id)
 
 beforeEach(() => {
   toast.dismiss()
@@ -26,7 +26,7 @@ describe('undoToast', () => {
   test('stays 20 seconds with a close of its own, one line a sheet (r5 C3)', () => {
     undoToast('Removed Red Laser', () => {}, 'm1')
     undoToast('Chassis changed to Mazona', () => {}, 'm1')
-    const lines = toast.getToasts().filter((t) => t.id === 'undo:m1')
+    const lines = toast.getToasts().filter(t => t.id === 'undo:m1')
     expect(lines).toHaveLength(1)
     expect((lines[0] as { duration?: number }).duration).toBe(ACTION_TOAST_MS)
     expect((lines[0] as { closeButton?: boolean }).closeButton).toBe(true)
@@ -43,7 +43,7 @@ describe('undoToast', () => {
   test('Undo runs the way back once', () => {
     let undone = 0
     undoToast('Removed Red Laser', () => undone++, 'm1')
-    const line = toast.getToasts().find((t) => t.id === 'undo:m1') as unknown as {
+    const line = toast.getToasts().find(t => t.id === 'undo:m1') as unknown as {
       action: { onClick: (e: unknown) => void }
     }
     line.action.onClick({})
@@ -54,13 +54,13 @@ describe('undoToast', () => {
     const open = () =>
       toast
         .getToasts()
-        .filter((t) => !('dismiss' in t && t.dismiss))
-        .map((t) => t.id)
+        .filter(t => !('dismiss' in t && t.dismiss))
+        .map(t => t.id)
     const lines: [string, () => void][] = [
       ['undo:m1', () => undoToast('Removed Cargo Pod', () => {}, 'm1')],
       [
         'rule-break:m1:systemSlots',
-        () => ruleBreakToast('m1', [{ stat: 'systemSlots', used: 13, max: 12 }]),
+        () => ruleBreakToast('m1', [{ stat: 'systemSlots', used: 13, max: 12 }])
       ],
       [
         'mech:m1:currentEP',
@@ -70,9 +70,9 @@ describe('undoToast', () => {
             label: 'EP',
             from: 10,
             to: 8,
-            undo: () => {},
-          }),
-      ],
+            undo: () => {}
+          })
+      ]
     ]
     for (const [id, show] of lines) {
       show()
@@ -93,9 +93,9 @@ describe('undoToast', () => {
     const lines = () =>
       toast
         .getToasts()
-        .filter((t) => !('dismiss' in t && t.dismiss) && String(t.id).startsWith('undo:m1:'))
+        .filter(t => !('dismiss' in t && t.dismiss) && String(t.id).startsWith('undo:m1:'))
     // The newest stands alone; Ctrl+Z and the Change Log reach the older.
-    expect(lines().map((t) => (t as { title?: unknown }).title)).toEqual(['Removed b'])
+    expect(lines().map(t => (t as { title?: unknown }).title)).toEqual(['Removed b'])
     const newest = lines()[0] as unknown as { action: { onClick: (e: unknown) => void } }
     newest.action.onClick({})
     expect(undone).toEqual(['b'])

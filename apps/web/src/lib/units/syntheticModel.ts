@@ -22,7 +22,7 @@ export function syntheticModel({
   facts = [],
   art = { kind: 'none' },
   lead,
-  userMade = false,
+  userMade = false
 }: {
   /** The catalog it stands in: its kind for screen readers. */
   schemaName: EntitySchemaName
@@ -55,6 +55,6 @@ export function syntheticModel({
     traits: [],
     art,
     ...(lead ? { lead } : {}),
-    ...(userMade ? { userMade: true } : {}),
+    ...(userMade ? { userMade: true } : {})
   }
 }

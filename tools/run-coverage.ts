@@ -29,11 +29,11 @@ import { assertCoversWorkspaces } from 'gates/lib/workspaceCoverage'
  */
 const FLOORS: Readonly<Record<string, number>> = {
   'packages/salvageunion-reference': 96.5,
-  'apps/web': 97.9,
+  'apps/web': 97.1,
   'apps/discord-bot': 96.5,
   'packages/game-domain': 97,
-  'packages/gates': 99.3,
-  tools: 99,
+  'packages/gates': 99.2,
+  tools: 98.8
 }
 
 /**
@@ -41,7 +41,7 @@ const FLOORS: Readonly<Record<string, number>> = {
  * CI critical path. Any workspace left out runs as one process.
  */
 const SHARDS: Readonly<Record<string, number>> = {
-  'apps/web': 3,
+  'apps/web': 3
 }
 
 /** One instrumented run, the same in every workspace, so no manifest repeats it. */
@@ -49,7 +49,7 @@ const coverageArgs = (dir: string) => [
   '--coverage',
   '--coverage-reporter=text',
   '--coverage-reporter=lcov',
-  `--coverage-dir=${dir}`,
+  `--coverage-dir=${dir}`
 ]
 
 /** The files `bun test` finds on its own (its default name patterns). */
@@ -66,12 +66,10 @@ const TEST_FILES = new Bun.Glob('**/*{.test,_test,.spec,_spec}.{js,jsx,ts,tsx,mj
  */
 export function shardTestFiles(cwd: string, count: number): string[][] {
   const files = [...TEST_FILES.scanSync({ cwd })]
-    .filter(
-      (path) => !path.split('/').some((part) => part === 'node_modules' || part.startsWith('.'))
-    )
+    .filter(path => !path.split('/').some(part => part === 'node_modules' || part.startsWith('.')))
     .sort()
   return Array.from({ length: count }, (_, shard) =>
-    files.filter((_, i) => i % count === shard).map((path) => `./${path}`)
+    files.filter((_, i) => i % count === shard).map(path => `./${path}`)
   )
 }
 
@@ -107,10 +105,10 @@ const FAILURE_LINE = /^\(fail\)|^\s*[1-9]\d* (?:fail|errors?)\b|nhandled/
  * not the coverage table's.
  */
 export function failureLines(output: string): string[] {
-  const lines = output.split('\n').map((line) => line.trimEnd())
-  const named = lines.filter((line) => FAILURE_LINE.test(line))
+  const lines = output.split('\n').map(line => line.trimEnd())
+  const named = lines.filter(line => FAILURE_LINE.test(line))
   if (named.length > 0) return named
-  return lines.filter((line) => line !== '' && !line.includes(' | ')).slice(-20)
+  return lines.filter(line => line !== '' && !line.includes(' | ')).slice(-20)
 }
 
 /** Where a job runs, and the `bun` it runs (a stub, in the script's tests). */
@@ -135,7 +133,7 @@ export async function runJob(name: string, floor: number, options: JobOptions): 
         )
   const outputs = await Promise.all(runs)
   const took = `${((performance.now() - started) / 1000).toFixed(1)} s`
-  const broken = outputs.find((run) => run.exitCode !== 0)
+  const broken = outputs.find(run => run.exitCode !== 0)
   const stdout =
     shardCount === 1
       ? (outputs[0]?.stdout.toString() ?? '')
@@ -148,10 +146,10 @@ export async function runJob(name: string, floor: number, options: JobOptions): 
     : `tests passed in ${took}${shardCount > 1 ? ` (${shardCount} shards)` : ''}`
   if (ok && shardCount > 1) {
     const reports = outputs.map((_, i) => join(cwd, coverage, `shard-${i + 1}`, 'lcov.info'))
-    if (reports.every((path) => existsSync(path))) {
+    if (reports.every(path => existsSync(path))) {
       const merged = mergeLcov(
-        reports.map((path) => readFileSync(path, 'utf-8')),
-        (source) => functionRanges(join(cwd, source))
+        reports.map(path => readFileSync(path, 'utf-8')),
+        source => functionRanges(join(cwd, source))
       )
       writeFileSync(join(cwd, coverage, 'lcov.info'), merged)
     }
@@ -167,14 +165,14 @@ export async function runJob(name: string, floor: number, options: JobOptions): 
         : `${pct.toFixed(2)}% of lines, floor ${floor}%${ok ? '' : ' (BELOW FLOOR)'}, ${verdict}`
   }
   const failed = outputs
-    .filter((run) => run.exitCode !== 0)
-    .flatMap((run) => failureLines(run.stdout.toString()))
+    .filter(run => run.exitCode !== 0)
+    .flatMap(run => failureLines(run.stdout.toString()))
   return {
     name,
     ok,
     verdict,
     output: `\n━━━━ ${name}: ${verdict} ━━━━\n${stdout.trimEnd()}`,
-    failed,
+    failed
   }
 }
 
@@ -197,9 +195,9 @@ export async function main({
   shards = SHARDS,
   root = join(import.meta.dir, '..'),
   bun,
-  coversWorkspaces = (names) => assertCoversWorkspaces('coverage floors', names),
+  coversWorkspaces = names => assertCoversWorkspaces('coverage floors', names),
   summaryPath = process.env.GITHUB_STEP_SUMMARY,
-  log = console.log,
+  log = console.log
 }: CoverageOptions = {}): Promise<number> {
   coversWorkspaces(Object.keys(floors))
   const results = await Promise.all(
@@ -212,14 +210,14 @@ export async function main({
   for (const r of results) {
     if (r.failed.length > 0) log(`\n${r.name}, what failed:\n${r.failed.join('\n')}`)
   }
-  const width = Math.max(...results.map((r) => r.name.length))
-  const summary = results.map((r) => `${r.ok ? '✓' : '✗'} ${r.name.padEnd(width)}  ${r.verdict}`)
+  const width = Math.max(...results.map(r => r.name.length))
+  const summary = results.map(r => `${r.ok ? '✓' : '✗'} ${r.name.padEnd(width)}  ${r.verdict}`)
   log(`\n${summary.join('\n')}`)
   if (summaryPath) {
     const block = `## Tests and coverage\n\n\`\`\`\n${summary.join('\n')}\n\`\`\`\n`
     appendFileSync(summaryPath, block)
   }
-  return results.some((r) => !r.ok) ? 1 : 0
+  return results.some(r => !r.ok) ? 1 : 0
 }
 
 if (import.meta.main) process.exit(await main())

@@ -6,7 +6,7 @@ const mapLink = document.getElementById('map-link')
 const modal = document.getElementById('image-modal')
 const closeBtn = document.getElementById('close-modal')
 
-mapLink?.addEventListener('click', (e) => {
+mapLink?.addEventListener('click', e => {
   e.preventDefault()
   modal?.showModal()
 })
@@ -14,7 +14,7 @@ closeBtn?.addEventListener('click', () => {
   modal?.close()
   mapLink?.focus()
 })
-modal?.addEventListener('click', (e) => {
+modal?.addEventListener('click', e => {
   if (e.target === modal) {
     modal.close()
     mapLink?.focus()

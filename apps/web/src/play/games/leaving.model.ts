@@ -30,11 +30,11 @@ export function heldByMember(
 ): HeldByMember {
   const own = new Set(templateUnitIds ?? [])
   const held = [
-    ...(listing?.pilots ?? []).map((row) => ({ row, name: pilotLabel(bodyOf(row)) })),
-    ...(listing?.mechs ?? []).map((row) => ({ row, name: mechName(row) })),
+    ...(listing?.pilots ?? []).map(row => ({ row, name: pilotLabel(bodyOf(row)) })),
+    ...(listing?.mechs ?? []).map(row => ({ row, name: mechName(row) }))
   ].filter(({ row }) => row.ownerId === userId)
   return {
     home: held.filter(({ row }) => !own.has(row._id)).map(({ name }) => name),
-    staying: held.filter(({ row }) => own.has(row._id)).map(({ name }) => name),
+    staying: held.filter(({ row }) => own.has(row._id)).map(({ name }) => name)
   }
 }

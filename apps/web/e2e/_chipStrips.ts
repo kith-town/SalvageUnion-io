@@ -62,7 +62,7 @@ const STRIP = [
   '[data-chip-group]',
   '[data-chip-overflow]',
   '.su-entity-index__chips',
-  '.su-entity-mini__chips',
+  '.su-entity-mini__chips'
 ].join(',')
 
 const CHIP = [
@@ -81,7 +81,7 @@ const CHIP = [
   // A live sheet item's condition and uses stepper, in the state and uses
   // slots (C8): each one chip.
   '[data-chip-class="state"] > .su-sheet-item__condition',
-  '[data-chip-class="uses"] > *',
+  '[data-chip-class="uses"] > *'
 ].join(',')
 
 /** A contentful Mini (N3), and a header-only head's +MORE (C5): its strip's last chip. */
@@ -102,7 +102,7 @@ const FRAME = [
   '.su-entity-compact__frame',
   '.su-entity-mini__pill',
   '.su-entity-index__frame',
-  '.su-ec-frame',
+  '.su-ec-frame'
 ].join(',')
 
 /** Runs in the page; returns plain data. */
@@ -116,7 +116,7 @@ function scan({
   more,
   fill,
   overflow,
-  owner,
+  owner
 }: {
   strip: string
   chip: string
@@ -135,7 +135,7 @@ function scan({
     left: Math.max(a.left, b.left),
     top: Math.max(a.top, b.top),
     right: Math.min(a.right, b.right),
-    bottom: Math.min(a.bottom, b.bottom),
+    bottom: Math.min(a.bottom, b.bottom)
   })
   const clips = (value: string) => value === 'hidden' || value === 'clip'
   const scrolls = (value: string) => value === 'auto' || value === 'scroll'
@@ -185,7 +185,7 @@ function scan({
       s.borderTopWidth,
       s.borderRightWidth,
       s.borderBottomWidth,
-      s.borderLeftWidth,
+      s.borderLeftWidth
     ].map(Number.parseFloat) as [number, number, number, number]
     return new DOMRect(r.left + left, r.top + top, r.width - left - right, r.height - top - bottom)
   }
@@ -206,7 +206,7 @@ function scan({
         getComputedStyle(el).display !== 'contents' &&
         getComputedStyle(el).flexBasis === '100%'
     )
-    const saved = [head, name, strip, ...own].map((el) => el?.style.cssText ?? '')
+    const saved = [head, name, strip, ...own].map(el => el?.style.cssText ?? '')
     for (const el of own) el.style.display = 'none'
     const drawn = head.getBoundingClientRect().height
     const width = name.getBoundingClientRect().width
@@ -256,19 +256,19 @@ function scan({
     const items = [...row.querySelectorAll(chip)].filter(visible)
     const s = getComputedStyle(row)
     const left = row.getBoundingClientRect().left + Number.parseFloat(s.paddingLeft)
-    const start = Math.min(...items.map((el) => el.getBoundingClientRect().left))
+    const start = Math.min(...items.map(el => el.getBoundingClientRect().left))
     if (items.length > 0 && start - left > 1) {
       faults.push(`overflow: ${where} starts ${Math.round(start - left)}px in, not left-aligned`)
     }
   }
   const roots = [...document.querySelectorAll(strip)].filter(
     // A strip inside another is the outer one's (a band's Tag in its cluster).
-    (root) => !root.parentElement?.closest(strip)
+    root => !root.parentElement?.closest(strip)
   )
   for (const root of roots) {
     const inside = [...root.querySelectorAll(chip)].filter(visible)
     const set = new Set(inside)
-    const chips = inside.filter((el) => {
+    const chips = inside.filter(el => {
       for (let p = el.parentElement; p && p !== root; p = p.parentElement) {
         if (set.has(p)) return false
       }
@@ -277,7 +277,7 @@ function scan({
     // A contentful Mini's head strip; and a header-only head's +MORE, its
     // menu lane's last chip.
     const token = root.closest(`${contentful} > .su-entity-mini__head`)?.parentElement
-    const moreChip = chips.find((el) => el.matches(more))
+    const moreChip = chips.find(el => el.matches(more))
     if (chips.length === 0) continue
     const where = `${describe(chips[0] as Element)}…`
 
@@ -309,19 +309,19 @@ function scan({
     for (const el of chips) {
       const plates = [...el.querySelectorAll('.su-stat-plate')].filter(visible)
       if (plates.length < 2) continue
-      const sizes = new Set(plates.map((p) => getComputedStyle(p).fontSize))
+      const sizes = new Set(plates.map(p => getComputedStyle(p).fontSize))
       if (sizes.size > 1) faults.push(`size: "${describe(el)}" at ${[...sizes].join(' / ')}`)
     }
 
     // LINES: chips whose boxes overlap vertically by half the shorter one.
-    const boxes: Box[] = chips.map((el) => {
+    const boxes: Box[] = chips.map(el => {
       const r = drawn(el)
       return { el, x: r.left, y: r.top, w: r.width, h: r.height }
     })
     const lines: Box[][] = []
     for (const b of boxes) {
-      const line = lines.find((l) =>
-        l.some((o) => Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y) >= Math.min(o.h, b.h) / 2)
+      const line = lines.find(l =>
+        l.some(o => Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y) >= Math.min(o.h, b.h) / 2)
       )
       if (line) line.push(b)
       else lines.push([b])
@@ -331,7 +331,7 @@ function scan({
 
     // GAP: every neighbouring pair in the strip one gap apart, whatever its
     // class: chips always collapse to one side, never a gap.
-    const gaps = lines.flatMap((line) =>
+    const gaps = lines.flatMap(line =>
       line.slice(1).flatMap((b, i) => {
         const a = line[i] as Box
         return [Math.round(b.x - (a.x + a.w))]
@@ -345,8 +345,8 @@ function scan({
     // strip in a bottom-right fill shares its lines with the head's other
     // items (a band's action): the fill's own law holds them flush, below.
     if (lines.length > 1 && !root.closest(fill)) {
-      const rights = lines.map((l) => Math.round(Math.max(...l.map((b) => b.x + b.w))))
-      const lefts = lines.map((l) => Math.round(Math.min(...l.map((b) => b.x))))
+      const rights = lines.map(l => Math.round(Math.max(...l.map(b => b.x + b.w))))
+      const lefts = lines.map(l => Math.round(Math.min(...l.map(b => b.x))))
       const even = (xs: number[]) => Math.max(...xs) - Math.min(...xs) <= 1
       if (!even(rights) && !even(lefts)) {
         faults.push(`flush: ${where} lines end at ${rights.join(',')}, start at ${lefts.join(',')}`)
@@ -393,9 +393,9 @@ function scan({
     // COST: the last read chip in the source (C2: the slots, a state, uses,
     // the menu, may follow it, C8); last of all, on the lowest line,
     // rightmost there; with +MORE after it, right before +MORE there.
-    const cost = chips.find((el) => el.matches('.su-cost, .su-cost-edge'))
+    const cost = chips.find(el => el.matches('.su-cost, .su-cost-edge'))
     if (cost) {
-      const readChips = chips.filter((el) => read.includes(classOf(el)) || classOf(el) === '')
+      const readChips = chips.filter(el => read.includes(classOf(el)) || classOf(el) === '')
       const last = chips[chips.length - 1]
       const corner = (lowest[lowest.length - 1] as Box).el
       const beforeMore = lowest[lowest.length - 2]?.el
@@ -446,8 +446,8 @@ function scan({
     const lines: Element[][] = []
     for (const el of items) {
       const b = box(el)
-      const line = lines.find((l) =>
-        l.some((o) => {
+      const line = lines.find(l =>
+        l.some(o => {
           const a = box(o)
           return (
             Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) >=
@@ -474,11 +474,11 @@ function scan({
       head.closest('[data-aside="controls"]') &&
       window.innerWidth < 640
     ) {
-      const above = items.find((el) => box(el).top < nameBox.bottom - 1)
+      const above = items.find(el => box(el).top < nameBox.bottom - 1)
       if (above) faults.push(`fill: ${where} "${describe(above)}" is not under the title`)
       continue
     }
-    const nameLine = lines.find((l) => l.some(onName))
+    const nameLine = lines.find(l => l.some(onName))
     // OVERFLOW: nothing rises above the name's line (C2b).
     const risen = nameLine ? lines.slice(0, lines.indexOf(nameLine)).flat() : []
     if (risen.length > 0) {
@@ -523,7 +523,7 @@ export async function findChipStrips(page: Page): Promise<Finding[]> {
     more: MORE,
     fill: FILL,
     overflow: OVERFLOW,
-    owner: OVERFLOW_OWNER,
+    owner: OVERFLOW_OWNER
   })
   return fromFaults(faults)
 }

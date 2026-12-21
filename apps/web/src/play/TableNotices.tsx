@@ -62,23 +62,23 @@ export function TableNotices({ pathname }: { pathname: string }) {
   const [gone, setGone] = useState<readonly GoneGame[]>([])
   useEffect(() => {
     if (games === undefined) return
-    const now = games.map((game) => ({ _id: game._id, name: game.name }))
+    const now = games.map(game => ({ _id: game._id, name: game.name }))
     const lost = known.current === null ? [] : gamesGone(known.current, now)
     known.current = now
     if (lost.length > 0) {
       const at = Date.now()
-      setGone((prev) => [...prev, ...lost.map((game) => ({ ...game, at }))])
+      setGone(prev => [...prev, ...lost.map(game => ({ ...game, at }))])
     }
   }, [games])
   // Each Game's notices, as its own reads make them (`GameNotices`), for the one strip.
   const reported = useRef(new Map<string, readonly Notice[]>())
   const [, redraw] = useState(0)
   const report = useCallback((gameId: string, notices: readonly Notice[]) => {
-    const sig = (list: readonly Notice[]) => list.map((n) => n.sig).join('\n')
+    const sig = (list: readonly Notice[]) => list.map(n => n.sig).join('\n')
     const changed = sig(reported.current.get(gameId) ?? []) !== sig(notices)
     if (notices.length === 0) reported.current.delete(gameId)
     else reported.current.set(gameId, notices)
-    if (changed) redraw((n) => n + 1)
+    if (changed) redraw(n => n + 1)
   }, [])
   // The viewer's own pilots, to tell which Game's pages this is (the replica holds the crew's too).
   const pilots = useOwnUnits('pilot')
@@ -104,10 +104,10 @@ export function TableNotices({ pathname }: { pathname: string }) {
   }
   const pageGame = gameOfPage(
     pathname,
-    games.map((game) => ({
+    games.map(game => ({
       id: game._id,
       root: gamePath(game._id),
-      pilotRoots: gamePilots(pilots, game._id).map((pilot) => sheetPath('pilot', pilot.id)),
+      pilotRoots: gamePilots(pilots, game._id).map(pilot => sheetPath('pilot', pilot.id))
     }))
   )
   const removed = gone.map((game): Notice => {
@@ -119,11 +119,11 @@ export function TableNotices({ pathname }: { pathname: string }) {
       ts: game.at,
       title,
       body: playCopy('noLongerInBody'),
-      dismiss: () => setGone((prev) => prev.filter((g) => g._id !== game._id)),
-      sig: title,
+      dismiss: () => setGone(prev => prev.filter(g => g._id !== game._id)),
+      sig: title
     }
   })
-  const still = new Set(games.map((game) => game._id))
+  const still = new Set(games.map(game => game._id))
   const theirs = [...reported.current].flatMap(([gameId, notices]) =>
     still.has(gameId) ? notices : []
   )
@@ -143,12 +143,12 @@ export function TableNotices({ pathname }: { pathname: string }) {
       aria-label={fixed ? undefined : playCopy('tableNotices')}
     >
       {/* The first Tab stop while it is the viewer's turn (r5 A17). */}
-      {theirs.some((notice) => notice.kind === 'turn') && (
+      {theirs.some(notice => notice.kind === 'turn') && (
         <SkipLink to={YOUR_TURN_ID} onFollow={focusYourTurn}>
           {playCopy('skipToYourTurn')}
         </SkipLink>
       )}
-      {games.map((game) => (
+      {games.map(game => (
         <GameNotices
           key={game._id}
           gameId={game._id}

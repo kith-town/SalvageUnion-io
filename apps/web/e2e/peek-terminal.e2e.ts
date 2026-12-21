@@ -50,7 +50,7 @@ const SEARCH: readonly { schema: string; name: string }[] = [
   { schema: 'squads', name: 'Rifle Squad' },
   { schema: 'systems', name: 'Salvaging Drill' },
   { schema: 'traits', name: 'amphibious' },
-  { schema: 'vehicles', name: 'Power Loader' },
+  { schema: 'vehicles', name: 'Power Loader' }
 ]
 
 /** SRD pages whose Mentions, Tags and roll Minis Peek. */
@@ -72,7 +72,7 @@ const PAGES = [
   '/keywords/',
   // A Starter Set sheet: a crawler bay's roll Mini, folded off its own page,
   // and its actions' Mentions.
-  at('/starter/crawler/starter-crawler-tenacity'),
+  at('/starter/crawler/starter-crawler-tenacity')
 ]
 
 /** Every kind that Peeks, found when this gate landed. */
@@ -99,7 +99,7 @@ const KINDS: readonly string[] = [
   'squads',
   'systems',
   'traits',
-  'vehicles',
+  'vehicles'
 ]
 
 /** A Peek address's kind: its schema, and its part (`npc`, `table`) where it has one. */
@@ -128,7 +128,7 @@ function scanPlate(): string[] {
     '[role="button"]',
     '[role="link"]',
     '[contenteditable="true"]',
-    '[tabindex]:not([tabindex="-1"])',
+    '[tabindex]:not([tabindex="-1"])'
   ].join(',')
   for (const el of plate.querySelectorAll(controls)) {
     if (!el.hasAttribute('data-peek-open') && !el.hasAttribute('data-peek-out'))
@@ -166,7 +166,7 @@ async function peekAt(page: Page, trigger: Locator, where: string): Promise<stri
     popup.locator('.su-entity-compact__head, .su-entity-mini, .su-roll, [data-slab]').first(),
     `${where}: the Peek draws its card`
   ).toBeVisible()
-  const faults = (await page.evaluate(scanPlate)).map((f) => `${where}: ${f}`)
+  const faults = (await page.evaluate(scanPlate)).map(f => `${where}: ${f}`)
   await page.mouse.move(0, 0)
   await page.keyboard.press('Escape')
   await expect(popup).toHaveCount(0)
@@ -220,13 +220,13 @@ test('a Peek of every kind is terminal', { tag: '@pr' }, async ({ page }) => {
     for (let left = await folded.count(); left > 0; left--) await folded.first().click()
     const addresses = await page.evaluate(() =>
       [...document.querySelectorAll('[data-peek]')]
-        .filter((el) => !el.closest('[data-peek-popup], [role="listbox"]'))
+        .filter(el => !el.closest('[data-peek-popup], [role="listbox"]'))
         // Only a trigger a reader can reach: drawn, and not in a shut fold.
-        .filter((el) => {
+        .filter(el => {
           const r = el.getBoundingClientRect()
           return r.width > 0 && r.height > 0 && el.checkVisibility()
         })
-        .map((el) => el.getAttribute('data-peek') ?? '')
+        .map(el => el.getAttribute('data-peek') ?? '')
     )
     for (const address of addresses) {
       const kind = kindOf(address)

@@ -60,7 +60,7 @@ describe('smoke-production failure reporting', () => {
         cwd: ROOT,
         env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` },
         stdout: 'pipe',
-        stderr: 'pipe',
+        stderr: 'pipe'
       })
       const [stderr, exitCode] = await Promise.all([new Response(proc.stderr).text(), proc.exited])
 

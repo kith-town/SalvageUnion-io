@@ -80,12 +80,12 @@ export function NpcSheetDesign({ npc }: { npc: Npc }) {
         {/* A typed number saves when it is left, not per key; HP or SP at once. */}
         <NpcStatsFields
           form={form}
-          onChange={(patch) => change((prev) => ({ ...prev, ...patch }), 'damageType' in patch)}
+          onChange={patch => change(prev => ({ ...prev, ...patch }), 'damageType' in patch)}
           onLeave={() => commit.current()}
         />
       </SlabSection>
       <SlabSection fold="open" title={NPC_STEP_LABELS.actions}>
-        <NpcActionsFields form={form} onChange={(update) => change(update, true)} />
+        <NpcActionsFields form={form} onChange={update => change(update, true)} />
       </SlabSection>
     </>
   )
@@ -101,6 +101,6 @@ function statBlock(form: NpcFormState): StatBlock {
     actions,
     traits,
     offeredActions,
-    offeredTraits,
+    offeredTraits
   }
 }

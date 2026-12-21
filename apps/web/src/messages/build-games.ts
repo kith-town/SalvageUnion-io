@@ -19,5 +19,5 @@ export const buildGamesCopy = messages({
   newGame2: '+ New Game',
   youMediate:
     'You will be this Game’s Mediator: you run the table, invite people and keep the Game. You can hand it over to someone else on the Game’s page.',
-  gameNotCreated: 'That Game could not be created. Try again.',
+  gameNotCreated: 'That Game could not be created. Try again.'
 })

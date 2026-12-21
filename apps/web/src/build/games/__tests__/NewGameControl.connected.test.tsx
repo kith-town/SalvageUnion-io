@@ -18,7 +18,7 @@ import {
   accountAnswers,
   accountApiStub,
   accountWrites,
-  resetAccountApi,
+  resetAccountApi
 } from '../../../lib/account/__tests__/accountApiStub'
 
 let authed = true
@@ -34,7 +34,7 @@ const serverMocks = await installServerMocks({
     mutations.push({ name, args })
     return results[name]
   },
-  also: { '../../lib/account/accountApi': accountApiStub },
+  also: { '../../lib/account/accountApi': accountApiStub }
 })
 
 const { NewGameControl } = await import('../NewGameControl')
@@ -47,8 +47,8 @@ const TEMPLATES = [
     name: "Reclamation of the Wastes — Union Crawler #430 'Tenacity'",
     shortName: 'Reclamation of the Wastes',
     crawler: "Union Crawler #430 'Tenacity'",
-    description: 'Six pre-gens.',
-  },
+    description: 'Six pre-gens.'
+  }
 ]
 
 /** No router is mounted, so `useGo` falls back to `location.assign`, observed here. */
@@ -64,7 +64,7 @@ beforeEach(() => {
   mutationError = null
   results = {
     'games.create': 'g-new',
-    'templates.createGame': 'g-template',
+    'templates.createGame': 'g-template'
   }
   setQueryAnswers({ 'templates.list': TEMPLATES })
 })
@@ -127,7 +127,7 @@ describe('the dialog’s focus (MD2-04)', () => {
   test('typing starts in the name, not on Close', async () => {
     // The dialog focuses on the next frame; the frame is run here, so the
     // test waits on no timer.
-    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation((run) => {
+    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation(run => {
       run(0)
       return 0
     })
@@ -161,7 +161,7 @@ describe('starting a game', () => {
     expect(screen.getByLabelText('New Game name').getAttribute('maxlength')).toBe('80')
 
     fireEvent.change(screen.getByLabelText('New Game name'), {
-      target: { value: 'Union Crawler #430' },
+      target: { value: 'Union Crawler #430' }
     })
     // Its maker is its Mediator, and is told so; nothing is asked.
     expect(screen.getByText(/You will be this Game’s Mediator/)).toBeTruthy()
@@ -198,8 +198,8 @@ describe('starting a game', () => {
     expect(mutations).toEqual([
       {
         name: 'templates.createGame',
-        args: { templateId: 'starter-set', name: 'Reclamation of the Wastes' },
-      },
+        args: { templateId: 'starter-set', name: 'Reclamation of the Wastes' }
+      }
     ])
     expect(assigned).toEqual(['/campaigns/g-template'])
   })
@@ -219,8 +219,8 @@ describe('starting a game', () => {
     expect(mutations).toEqual([
       {
         name: 'templates.createGame',
-        args: { templateId: 'starter-set', name: 'Rust Coast' },
-      },
+        args: { templateId: 'starter-set', name: 'Rust Coast' }
+      }
     ])
   })
 
@@ -242,7 +242,7 @@ describe('the Display name', () => {
     expect((screen.getByLabelText('Display name') as HTMLInputElement).value).toBe('Sam')
     await press('Create')
     expect(accountWrites).toEqual([])
-    expect(mutations.map((m) => m.name)).toEqual(['games.create'])
+    expect(mutations.map(m => m.name)).toEqual(['games.create'])
   })
 
   // r8 C1 (MD8-13): an empty name is the account's, never "Player 1".
@@ -263,6 +263,6 @@ describe('the Display name', () => {
     fireEvent.change(screen.getByLabelText('Display name'), { target: { value: ' Jo ' } })
     await press('Create')
     expect(accountWrites).toEqual([{ name: 'updateProfile', args: { displayName: 'Jo' } }])
-    expect(mutations.map((m) => m.name)).toEqual(['games.create'])
+    expect(mutations.map(m => m.name)).toEqual(['games.create'])
   })
 })

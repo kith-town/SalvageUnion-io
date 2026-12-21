@@ -7,5 +7,5 @@ export const containersCopy = messages({
   signInDidNotFinish: 'Sign-in did not finish. Try again.',
   savedBuilds: 'saved builds',
   collapse: 'Collapse {name}',
-  expand: 'Expand {name}',
+  expand: 'Expand {name}'
 })

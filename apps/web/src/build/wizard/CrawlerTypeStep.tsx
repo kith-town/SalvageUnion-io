@@ -35,22 +35,22 @@ const TYPE_COLUMNS: readonly PickColumn<RefCrawler>[] = [
     key: 'npc',
     label: buildWizardCopy('specialNpc'),
     kind: 'text',
-    value: (type) => type.npc?.position ?? '',
+    value: type => type.npc?.position ?? ''
   },
   {
     key: 'sp',
     label: buildWizardCopy('maxSp'),
     title: buildWizardCopy('itsBonusToMax'),
-    value: (type) => {
+    value: type => {
       const bonus = crawlerMaxSpBonus(type.mutations)
       return bonus > 0 ? `+${bonus}` : ''
-    },
+    }
   },
   {
     key: 'weapons',
     label: buildWizardCopy('weapons'),
     title: buildWizardCopy('weaponsSystemsItsArmament'),
-    value: (type) => crawlerWeaponSlots(type.mutations),
+    value: type => crawlerWeaponSlots(type.mutations)
   },
   {
     key: 'ability',
@@ -59,8 +59,8 @@ const TYPE_COLUMNS: readonly PickColumn<RefCrawler>[] = [
     // keeps it over Weapons, which the picked type's card says (r5 C16).
     kind: 'line',
     phone: true,
-    value: (type) => (Array.isArray(type.actions) ? type.actions.join(', ') : ''),
-  },
+    value: type => (Array.isArray(type.actions) ? type.actions.join(', ') : '')
+  }
 ]
 
 /**
@@ -77,9 +77,9 @@ export function CrawlerTypeSelectStep({
   selectedType,
   onSelect,
   stats,
-  cite,
+  cite
 }: CrawlerTypeSelectStepProps) {
-  const selected = types.find((t) => getEntitySlug(t) === selectedType)
+  const selected = types.find(t => getEntitySlug(t) === selectedType)
   const isAugmented = selected?.id === AUGMENTED_CRAWLER_ID
 
   return (
@@ -92,7 +92,7 @@ export function CrawlerTypeSelectStep({
             note={buildWizardCopy('choose1')}
             rows={types}
             rowKey={getEntitySlug}
-            rowName={(type) => type.name}
+            rowName={type => type.name}
             columns={TYPE_COLUMNS}
             selected={selectedType ?? undefined}
             onSelect={onSelect}

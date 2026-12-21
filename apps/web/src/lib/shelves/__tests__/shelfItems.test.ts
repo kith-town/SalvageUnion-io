@@ -11,7 +11,7 @@ import {
   linkChip,
   npcChips,
   patternChips,
-  patternReading,
+  patternReading
 } from '../shelfItems'
 
 /**
@@ -21,7 +21,7 @@ import {
 
 const GAMES = [
   { _id: 'g1', name: 'Reclamation of the Wastes', mediator: false },
-  { _id: 'g2', name: 'Dustbowl Run', mediator: true },
+  { _id: 'g2', name: 'Dustbowl Run', mediator: true }
 ]
 
 const LINK: SoftLink = {
@@ -29,11 +29,11 @@ const LINK: SoftLink = {
   from: { type: 'mech', id: 'm1' },
   to: { type: 'pilot', id: 'p1' },
   type: 'mech-to-pilot',
-  createdAt: FIXTURE_NOW,
+  createdAt: FIXTURE_NOW
 } as SoftLink
 
 const chipLabels = (chips: { label: string; value?: string }[]) =>
-  chips.map((c) => (c.value ? `${c.label} | ${c.value}` : c.label))
+  chips.map(c => (c.value ? `${c.label} | ${c.value}` : c.label))
 
 describe('its Game', () => {
   test('GAME | its name, a relation opening the Game’s page in Play', () => {
@@ -42,8 +42,8 @@ describe('its Game', () => {
         key: 'game',
         label: 'Game',
         value: 'Reclamation of the Wastes',
-        href: '/campaigns/g1',
-      },
+        href: '/campaigns/g1'
+      }
     ])
   })
 
@@ -56,7 +56,7 @@ describe('its Game', () => {
     expect(gameRelation({ gameId: 'gone' }, GAMES)[0]?.value).toBe('A Game')
     expect(gameRelation({ gameId: 'g1' }, undefined)[0]).toMatchObject({
       value: 'A Game',
-      href: '/campaigns/g1',
+      href: '/campaigns/g1'
     })
   })
 })
@@ -68,7 +68,7 @@ describe('a unit’s crew link', () => {
         kind: 'pilot',
         id: 'p1',
         softLinks: [LINK],
-        names: new Map([['m1', 'Scrapper']]),
+        names: new Map([['m1', 'Scrapper']])
       })
     ).toEqual([{ key: 'mech:m1', kind: 'mech', name: 'Scrapper', href: '/mechs/m1', readings: [] }])
   })
@@ -86,7 +86,7 @@ describe('a unit’s crew link', () => {
       id: 'p1',
       softLinks: [LINK],
       names: new Map([['m1', 'Scrapper']]),
-      readings: new Map([['m1', SP]]),
+      readings: new Map([['m1', SP]])
     })
     expect(mech?.readings).toEqual(SP)
   })
@@ -126,10 +126,10 @@ describe('shared by link', () => {
     expect(chipLabels(npcChips({ npc: inGame }))).toEqual(['Only the Mediator'])
     expect(chipLabels(npcChips({ npc: inGame, crews: true }))).toEqual(['The table'])
     expect(chipLabels(npcChips({ npc: shelf, sharedByLink: true }))).toEqual([
-      'Public (anyone with the link)',
+      'Public (anyone with the link)'
     ])
     expect(chipLabels(npcChips({ npc: inGame, sharedByLink: true }))).toEqual([
-      'Public (anyone with the link)',
+      'Public (anyone with the link)'
     ])
   })
 })
@@ -168,7 +168,7 @@ describe('the line', () => {
       chassisRef: 'scrapper',
       systems: [],
       modules: [],
-      createdAt: FIXTURE_NOW,
+      createdAt: FIXTURE_NOW
     })
     expect(patternReading(towRig)?.label).toBe('SYS')
     expect(patternReading(towRig)?.value).toMatch(/^0\/\d+$/)

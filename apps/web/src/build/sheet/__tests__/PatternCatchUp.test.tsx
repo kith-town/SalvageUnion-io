@@ -15,7 +15,7 @@ const stamp = {
   changed: true as const,
   differs: 'Digger has 1 System this Mech lacks: Chainsaw Arm',
   lacksOnly: true as const,
-  loadout: { systems: ['red-laser', 'chainsaw-arm'], modules: [] },
+  loadout: { systems: ['red-laser', 'chainsaw-arm'], modules: [] }
 }
 
 describe('PatternCatchUp', () => {
@@ -32,7 +32,7 @@ describe('PatternCatchUp', () => {
     })
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(patch).toHaveBeenCalledWith({ systems: ['red-laser', 'chainsaw-arm'], modules: [] })
-    const line = toast.getToasts().find((t) => 'action' in t && t.action) as
+    const line = toast.getToasts().find(t => 'action' in t && t.action) as
       | { action: { onClick: (e: never) => void } }
       | undefined
     expect(line).toBeDefined()

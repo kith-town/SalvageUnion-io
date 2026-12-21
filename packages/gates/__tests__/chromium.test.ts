@@ -7,7 +7,7 @@ import {
   chromeExecutable,
   FORCE_ONLINE,
   headlessShell,
-  launchBrowser,
+  launchBrowser
 } from '../lib/chromium'
 
 /**
@@ -102,14 +102,14 @@ describe('launchBrowser', () => {
 
   test('SHOT_CHROME_PATH overrides every other choice', async () => {
     expect(await launchOptions(process.execPath, '/custom/chrome')).toEqual({
-      executablePath: '/custom/chrome',
+      executablePath: '/custom/chrome'
     })
   })
 
   test("passes the caller's launch options through", async () => {
     expect(await launchOptions(process.execPath, undefined, { args: ['--disable-gpu'] })).toEqual({
       args: ['--disable-gpu'],
-      executablePath: undefined,
+      executablePath: undefined
     })
   })
 })

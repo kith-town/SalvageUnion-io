@@ -120,13 +120,13 @@ describe('Peek size', () => {
       )
       const sizesOf = (selector: string, nested?: boolean) =>
         [...container.querySelectorAll(`${selector}[data-peek]`)]
-          .filter((el) => nested === undefined || !!el.closest('.su-entity-mini') === nested)
-          .map((el) => el.getAttribute(PEEK_SIZE_ATTRIBUTE))
+          .filter(el => nested === undefined || !!el.closest('.su-entity-mini') === nested)
+          .map(el => el.getAttribute(PEEK_SIZE_ATTRIBUTE))
       // The drill's trait Tags, and its actions as nested Minis.
       const sizes = {
         tags: sizesOf('.su-chip-link', false),
         nested: sizesOf('.su-chip-link', true),
-        minis: sizesOf('.su-entity-mini__head'),
+        minis: sizesOf('.su-entity-mini__head')
       }
       unmount()
       return sizes

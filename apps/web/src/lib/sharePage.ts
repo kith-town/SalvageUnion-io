@@ -33,8 +33,8 @@ function browserDeps(): SharePageDeps {
   const coarse = globalThis.matchMedia?.('(pointer:coarse)').matches ?? false
   return {
     share:
-      coarse && typeof navigator.share === 'function' ? (data) => navigator.share(data) : undefined,
-    writeClipboard: (text) => navigator.clipboard.writeText(text),
+      coarse && typeof navigator.share === 'function' ? data => navigator.share(data) : undefined,
+    writeClipboard: text => navigator.clipboard.writeText(text)
   }
 }
 
@@ -78,7 +78,7 @@ async function sharePage(button: HTMLElement, deps: SharePageDeps): Promise<void
 
 /** Answers every SHARE on `doc`, now and later, with one listener. */
 export function watchSharePage(doc: Document, deps: () => SharePageDeps = browserDeps): void {
-  doc.addEventListener('click', (event) => {
+  doc.addEventListener('click', event => {
     const target = event.target
     if (!(target instanceof Element)) return
     const button = target.closest<HTMLElement>(`[${SHARE_PAGE_ATTRIBUTE}]`)

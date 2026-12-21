@@ -8,14 +8,14 @@ import { bareAppLinkFindings, fontSizeFindings, hierarchy } from '../rules/hiera
  * and the forms it lets through.
  */
 
-const lines = (found: { line: number }[]) => found.map((f) => f.line)
+const lines = (found: { line: number }[]) => found.map(f => f.line)
 
 describe('hierarchy rule set', () => {
   test('both rules are zero', () => {
     expect(hierarchy.id).toBe('hierarchy')
-    expect(hierarchy.rules.map((r) => [r.id, r.mode])).toEqual([
+    expect(hierarchy.rules.map(r => [r.id, r.mode])).toEqual([
       ['font-size-rung', 'zero'],
-      ['bare-applink', 'zero'],
+      ['bare-applink', 'zero']
     ])
   })
 
@@ -37,8 +37,12 @@ describe('hierarchy/font-size-rung', () => {
       'const E = { fontSize: fontSize.caption }',
       "const F = { fontSize: 'var(--text-title)' }",
       '// fontSize.sm in a comment',
+      // A style object's last property, which the format gives no comma.
+      "  fontSize: '2rem'",
+      '  fontSize: 17 // tight',
+      '  fontSize: 17 /* tight */'
     ].join('\n')
-    expect(lines(fontSizeFindings(FILE, source))).toEqual([1, 2, 3, 4])
+    expect(lines(fontSizeFindings(FILE, source))).toEqual([1, 2, 3, 4, 8, 9, 10])
   })
 
   test('a retired var or a literal fails in a stylesheet', () => {
@@ -46,7 +50,7 @@ describe('hierarchy/font-size-rung', () => {
       '.a { font-size: var(--text-sm); }',
       '.b { font-size: 18px; }',
       '.c { font-size: var(--text-lede); }',
-      '.d { font-size: inherit; }',
+      '.d { font-size: inherit; }'
     ].join('\n')
     expect(lines(fontSizeFindings('apps/web/src/styles/partials/x.css', source))).toEqual([1, 2])
   })
@@ -76,7 +80,7 @@ describe('hierarchy/bare-applink', () => {
       '    <AppLink href="/">Training Bay</AppLink>',
       '    <AppLink href="/">{copy("go")}</AppLink>',
       '  </div>',
-      ')',
+      ')'
     ].join('\n')
     expect(lines(bareAppLinkFindings(FILE, source))).toEqual([3, 4])
   })
@@ -87,7 +91,7 @@ describe('hierarchy/bare-applink', () => {
       '  <AppLink href="/">',
       '    <Card />',
       '  </AppLink>',
-      ')',
+      ')'
     ].join('\n')
     expect(bareAppLinkFindings(FILE, source)).toEqual([])
     expect(bareAppLinkFindings(FILE, 'const x = 1')).toEqual([])

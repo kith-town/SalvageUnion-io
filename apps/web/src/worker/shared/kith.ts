@@ -35,7 +35,7 @@ import {
   kithTableOf,
   linkKithTable,
   siteGateway,
-  syncKithSeat,
+  syncKithSeat
 } from 'kithtown/worker/kith'
 import type { GameActAnswer } from '../../rooms/game/acts'
 import { RoomRefusal } from '../../rooms/refusal'
@@ -57,7 +57,7 @@ const KITH_REFUSALS = {
   notMediatorHide: 'Only the Game’s Mediator can hide or show its Kith.town section.',
   notLinked: 'This Game is not linked to a Kith.town table.',
   notNext: 'That is not the Kith.town table’s next session.',
-  notInGame: 'That Game could not be found, or you are not in it.',
+  notInGame: 'That Game could not be found, or you are not in it.'
 } as const
 
 export type { KithIntent }
@@ -148,7 +148,7 @@ async function bindKithChannel(
     if ((await bindingBy(deps.db, 'channel', channelId)) !== null) return
     const { servers } = await bindablePlaces(deps.bot, who.discordId)
     for (const server of servers) {
-      const channel = server.channels.find((c) => c.channelId === channelId)
+      const channel = server.channels.find(c => c.channelId === channelId)
       if (channel === undefined) continue
       // Binding into a category another Game holds would take it from that Game.
       if (channel.categoryId !== null) {
@@ -165,7 +165,7 @@ async function bindKithChannel(
         gameId,
         channelName: channel.name,
         categoryId: channel.categoryId,
-        guildId: server.guildId,
+        guildId: server.guildId
       })
       return
     }
@@ -183,9 +183,9 @@ async function pilotOf(
   const answer = await deps.game(gameId).act(who.discordId, 'units', undefined as never)
   if (!answer.ok || !Array.isArray(answer.value)) return null
   const pilot = (answer.value as { id: string; kind: string; ownerId?: string; body: unknown }[])
-    .filter((u) => u.kind === 'pilot' && u.ownerId === who.discordId)
-    .map((u) => ({ id: u.id, name: pilotLabelOf(u.body as never)?.trim() ?? '' }))
-    .find((u) => u.name !== '')
+    .filter(u => u.kind === 'pilot' && u.ownerId === who.discordId)
+    .map(u => ({ id: u.id, name: pilotLabelOf(u.body as never)?.trim() ?? '' }))
+    .find(u => u.name !== '')
   if (pilot === undefined) return null
   const shared = await deps.db
     .prepare("select 1 as yes from public_sheets where kind = 'pilot' and app_id = ?1")
@@ -193,7 +193,7 @@ async function pilotOf(
     .first<{ yes: number }>()
   return {
     name: pilot.name,
-    sheetUrl: shared === null ? null : `${SITE_ORIGIN}${publicPath('pilot', pilot.id, pilot.name)}`,
+    sheetUrl: shared === null ? null : `${SITE_ORIGIN}${publicPath('pilot', pilot.id, pilot.name)}`
   }
 }
 
@@ -444,7 +444,7 @@ async function setUpOnKith(
   const ask = () => client.siteCampaign({ siteCampaignId: a.gameId, name: a.name })
   // Kith keeps one table per Game, so a second try after a stumble is safe.
   for (const wait of [0, SETUP_RETRY_MS]) {
-    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+    if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait))
     // Ended or taken off Kith since it was made: nothing goes to Kith.
     const go = await deps.db
       .prepare(

@@ -19,7 +19,7 @@ const PILOT = {
   kind: 'pilot',
   body: { id: 'p-1', name: 'Rosa Vance', callsign: 'Bonesaw', classRef: 'engineer' },
   ownerName: 'Rosa',
-  gameName: 'Reclamation of the Wastes',
+  gameName: 'Reclamation of the Wastes'
 }
 const TOW_RIG = {
   appId: 'pat-1',
@@ -28,18 +28,18 @@ const TOW_RIG = {
   name: 'Tow Rig',
   body: { name: 'Tow Rig' },
   madeBy: 'Rosa',
-  sharedAt: 1,
+  sharedAt: 1
 }
 
 async function seeded() {
   const db = testDb()
   await publish(db, 'account:u-1', {
-    sheets: [{ kind: 'pilot', appId: 'p-1', ownerId: 'u-1', page: {}, preview: PILOT as never }],
+    sheets: [{ kind: 'pilot', appId: 'p-1', ownerId: 'u-1', page: {}, preview: PILOT as never }]
   })
   await publishGame(db, 'g-1', {
     name: 'Reclamation of the Wastes',
     mediatedBy: 'Jrvs',
-    invite: 'K7QR2XA',
+    invite: 'K7QR2XA'
   })
   await publish(db, 'account:maker', { homebrew: [TOW_RIG] }, 'maker')
   return db
@@ -48,14 +48,14 @@ async function seeded() {
 const env = (SHARED?: SharedDb): Env =>
   ({
     ASSETS: {
-      fetch: async () => new Response(SHELL, { headers: { 'content-type': 'text/html' } }),
+      fetch: async () => new Response(SHELL, { headers: { 'content-type': 'text/html' } })
     },
-    SHARED,
+    SHARED
   }) as unknown as Env
 
 const discordbot = (path: string) =>
   new Request(`https://salvageunion.io${appPath(path)}`, {
-    headers: { 'user-agent': 'Discordbot/2.0' },
+    headers: { 'user-agent': 'Discordbot/2.0' }
   })
 
 const title = (html: string) => /<title>([^<]*)<\/title>/.exec(html)?.[1]
@@ -84,7 +84,7 @@ describe('Homebrew', () => {
     const res = await serveHomebrew(at('?chassis=mule'), env(db))
     expect(res.headers.get('cache-control')).toBe('public,max-age=60')
     expect(await res.json()).toEqual([
-      { appId: 'pat-1', body: { name: 'Tow Rig' }, madeBy: 'Rosa', sharedAt: 1 },
+      { appId: 'pat-1', body: { name: 'Tow Rig' }, madeBy: 'Rosa', sharedAt: 1 }
     ])
     await setHomebrewHidden(db, 'pat-1', true)
     expect(await (await serveHomebrew(at(), env(db))).json()).toEqual([])

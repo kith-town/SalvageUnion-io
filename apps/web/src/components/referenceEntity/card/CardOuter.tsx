@@ -23,7 +23,7 @@ export function CardOuter({
   interaction,
   radio,
   peek,
-  children,
+  children
 }: CardOuterProps & { children: ReactNode }) {
   if (radio) {
     return (

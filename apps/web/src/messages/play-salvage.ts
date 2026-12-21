@@ -10,5 +10,5 @@ export const playSalvageCopy = messages({
   takeThese: 'Take these',
   pickNone: 'Pick a part to take, or decline the offer.',
   part: '{name} · T{tl} · {sv} Slots',
-  partOne: '{name} · T{tl} · 1 Slot',
+  partOne: '{name} · T{tl} · 1 Slot'
 })

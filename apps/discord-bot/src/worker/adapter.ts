@@ -32,14 +32,14 @@ import type {
   APIApplicationCommandInteractionDataOption,
   APIApplicationCommandInteractionDataSubcommandGroupOption,
   APIApplicationCommandInteractionDataSubcommandOption,
-  APIInteraction,
+  APIInteraction
 } from 'discord-api-types/v10'
 import {
   ApplicationCommandOptionType,
   ApplicationIntegrationType,
   InteractionResponseType,
   PermissionFlagsBits,
-  Routes,
+  Routes
 } from 'discord-api-types/v10'
 import type {
   CommandAutocompleteInteraction,
@@ -47,7 +47,7 @@ import type {
   CommandChoice,
   CommandExecuteInteraction,
   EditReplyPayload,
-  ReplyPayload,
+  ReplyPayload
 } from '../commands/interactions'
 import { toWire } from '../wire'
 
@@ -69,7 +69,7 @@ export class ResponseSink {
   sent: InitialResponse | null = null
 
   constructor() {
-    this.first = new Promise<InitialResponse>((resolve) => {
+    this.first = new Promise<InitialResponse>(resolve => {
       this.resolveFirst = resolve
     })
   }
@@ -129,7 +129,7 @@ function stringOption(
   name: string,
   required?: boolean
 ): string | null {
-  const found = values.find((o) => o.name === name)
+  const found = values.find(o => o.name === name)
   if (!found || found.type !== ApplicationCommandOptionType.String) {
     if (required === true) {
       throw new Error(`Required string option "${name}" was not present on the interaction`)
@@ -149,7 +149,7 @@ function booleanOption(
   values: APIApplicationCommandInteractionDataBasicOption[],
   name: string
 ): boolean | null {
-  const found = values.find((o) => o.name === name)
+  const found = values.find(o => o.name === name)
   if (!found || found.type !== ApplicationCommandOptionType.Boolean) return null
   return found.value
 }
@@ -172,7 +172,7 @@ type AdapterContext = {
 export function webhookRoutes(applicationId: string, token: string) {
   return {
     original: Routes.webhookMessage(applicationId, token, '@original'),
-    followUp: Routes.webhook(applicationId, token),
+    followUp: Routes.webhook(applicationId, token)
   }
 }
 
@@ -219,7 +219,7 @@ type RawActor = {
  */
 function actorOf(raw: RawActor): Pick<CommandExecuteInteraction, 'user'> {
   return {
-    user: { id: raw.member?.user?.id ?? raw.user?.id ?? '', displayName: displayNameOf(raw) },
+    user: { id: raw.member?.user?.id ?? raw.user?.id ?? '', displayName: displayNameOf(raw) }
   }
 }
 
@@ -258,7 +258,7 @@ function replyMembers(ctx: AdapterContext) {
       if (!ctx.sink.settled) {
         ctx.sink.send({
           type: InteractionResponseType.ChannelMessageWithSource,
-          data: toWire(payload),
+          data: toWire(payload)
         })
         return undefined
       }
@@ -268,7 +268,7 @@ function replyMembers(ctx: AdapterContext) {
     async deferReply(options?: { flags?: number }): Promise<unknown> {
       ctx.sink.send({
         type: InteractionResponseType.DeferredChannelMessageWithSource,
-        data: options?.flags === undefined ? undefined : { flags: options.flags },
+        data: options?.flags === undefined ? undefined : { flags: options.flags }
       })
       return undefined
     },
@@ -285,7 +285,7 @@ function replyMembers(ctx: AdapterContext) {
 
     async followUp(payload: ReplyPayload): Promise<unknown> {
       return ctx.rest.post(routes.followUp, { body: toWire(payload) })
-    },
+    }
   }
 }
 
@@ -324,7 +324,7 @@ export function interactionName(raw: APIInteraction): string | null {
   const { group, subcommand } = resolveOptionPath(
     (data as { options?: APIApplicationCommandInteractionDataOption[] }).options
   )
-  return [data.name, group, subcommand].filter((part) => part !== null).join(' ')
+  return [data.name, group, subcommand].filter(part => part !== null).join(' ')
 }
 
 /** Build the chat-input surface `Command.execute` expects. */
@@ -344,7 +344,7 @@ export function makeExecuteInteraction(ctx: AdapterContext): CommandExecuteInter
       // handler typed to receive a string.
       getString: ((name: string, required?: boolean) =>
         stringOption(values, name, required)) as CommandExecuteInteraction['options']['getString'],
-      getBoolean: (name: string) => booleanOption(values, name),
+      getBoolean: (name: string) => booleanOption(values, name)
     },
     ...actorOf(raw),
     channelId: raw.channel_id ?? raw.channel?.id ?? null,
@@ -357,7 +357,7 @@ export function makeExecuteInteraction(ctx: AdapterContext): CommandExecuteInter
       ? ApplicationIntegrationType.GuildInstall in raw.authorizing_integration_owners
       : true,
     targetMessage: targetMessageOf(raw.data),
-    ...replyMembers(ctx),
+    ...replyMembers(ctx)
   } as CommandExecuteInteraction
 }
 
@@ -370,7 +370,7 @@ export function makeButtonInteraction(ctx: AdapterContext): CommandButtonInterac
     values: raw.data?.values ?? [],
     ...actorOf(raw),
     channelId: (raw as { channel_id?: string }).channel_id ?? null,
-    ...replyMembers(ctx),
+    ...replyMembers(ctx)
   } as CommandButtonInteraction
 }
 
@@ -385,22 +385,22 @@ export function makeAutocompleteInteraction(ctx: AdapterContext): CommandAutocom
     data?: { options?: APIApplicationCommandInteractionDataOption[] }
   }
   const { group, subcommand, values } = resolveOptionPath(raw.data?.options)
-  const focused = values.find((o) => (o as { focused?: boolean }).focused === true)
+  const focused = values.find(o => (o as { focused?: boolean }).focused === true)
 
   return {
     options: {
       getSubcommand: () => subcommand ?? '',
       getSubcommandGroup: () => group,
       getFocused: () =>
-        focused && focused.type === ApplicationCommandOptionType.String ? focused.value : '',
+        focused && focused.type === ApplicationCommandOptionType.String ? focused.value : ''
     },
     ...actorOf(raw),
     async respond(choices: CommandChoice[]): Promise<unknown> {
       ctx.sink.send({
         type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-        data: { choices },
+        data: { choices }
       })
       return undefined
-    },
+    }
   }
 }

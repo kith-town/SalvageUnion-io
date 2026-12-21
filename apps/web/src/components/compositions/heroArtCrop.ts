@@ -41,8 +41,8 @@ export function heroArtCrop(url: string): HeroArtCrop | null {
       height: percent(1 / h),
       left: percent(-x / w),
       top: percent(-y / h),
-      width: percent(1 / w),
-    },
+      width: percent(1 / w)
+    }
   }
 }
 

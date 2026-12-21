@@ -29,7 +29,7 @@ test.describe('signed out', () => {
       {
         routes: corpusRoutes('linked-head'),
         draws: 'a.su-card-title-link',
-        message: 'linked heads with a point that opens nothing, or links to no page',
+        message: 'linked heads with a point that opens nothing, or links to no page'
       }
     )
   })
@@ -45,10 +45,10 @@ test.describe('signed out', () => {
     await expect(
       dialog.locator('.su-entity-page__neighbour-row').getByText('Mech-Gyver', { exact: true })
     ).toBeVisible()
-    expect((await findDeadLinks(page, '[role="dialog"]')).map((f) => f.detail)).toEqual([])
-    expect((await findLinkHeads(page)).map((f) => f.detail)).toEqual([])
+    expect((await findDeadLinks(page, '[role="dialog"]')).map(f => f.detail)).toEqual([])
+    expect((await findLinkHeads(page)).map(f => f.detail)).toEqual([])
     // Its foot's citation is a cut-out hanging from the band's top edge (ruleset Source 2).
-    const gap = await dialog.locator('[data-foot-band]').evaluate((foot) => {
+    const gap = await dialog.locator('[data-foot-band]').evaluate(foot => {
       const cut = foot.querySelector('span > span')
       return cut ? cut.getBoundingClientRect().top - foot.getBoundingClientRect().top : -1
     })
@@ -66,5 +66,5 @@ test('a Mini with controls opens its Page from its whole pill', async ({ page })
     page.locator("[data-acts] :is(a, [role='button']).su-entity-mini__link").first()
   ).toBeVisible()
   expect(await countLinkHeads(page)).toBeGreaterThan(0)
-  expect((await findLinkHeads(page)).map((f) => f.detail)).toEqual([])
+  expect((await findLinkHeads(page)).map(f => f.detail)).toEqual([])
 })

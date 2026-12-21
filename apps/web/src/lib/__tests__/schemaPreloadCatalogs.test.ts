@@ -34,7 +34,7 @@ describe('schemaPreloadDeps: catalog choices', () => {
         catalogSchemas(entity, needed)
         catalogSchemas(SalvageUnionReference.resolveActions(entity) ?? [], needed)
       }
-      expect([...needed].filter((name) => !preloadList.includes(name))).toEqual([])
+      expect([...needed].filter(name => !preloadList.includes(name))).toEqual([])
     })
   }
 })

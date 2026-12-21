@@ -38,7 +38,7 @@ import {
   markWizardSignIn,
   readWizardReached,
   readWizardSignIn,
-  writeWizardReached,
+  writeWizardReached
 } from '../../lib/wizard/wizardDraft'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { useSync } from '../../replica/syncContext'
@@ -64,7 +64,7 @@ type WizardValidationSchema = {
 export type WizardFlowOptions<
   TStep extends string,
   TForm extends { name: string },
-  T extends EntityKind,
+  T extends EntityKind
 > = {
   entityType: T
   /** Noun used in the success toast when the form has no name yet. */
@@ -151,7 +151,7 @@ export type WizardFlow<TStep extends string> = {
 export function useWizardFlow<
   TStep extends string,
   TForm extends { name: string },
-  T extends EntityKind,
+  T extends EntityKind
 >({
   entityType,
   noun,
@@ -170,7 +170,7 @@ export function useWizardFlow<
   onCancel,
   onOffRules,
   gameId,
-  existing,
+  existing
 }: WizardFlowOptions<TStep, TForm, T>): WizardFlow<TStep> {
   // A reload reopens at the furthest step the draft reached, short of the
   // first step whose gate its picks no longer pass.
@@ -213,7 +213,7 @@ export function useWizardFlow<
         if (draft)
           toast.info(
             buildWizardCopy(DRAFT_SCOPE === 'tab' ? 'draftKept' : 'draftKeptBrowser', {
-              label: draft.label,
+              label: draft.label
             })
           )
       })
@@ -238,10 +238,10 @@ export function useWizardFlow<
         ...rawInput,
         id: 'temp-validate-only',
         createdAt: now,
-        updatedAt: now,
+        updatedAt: now
       })
       if (!validation.success) {
-        const messages = (validation.error?.issues ?? []).map((e) => e.message).join('; ')
+        const messages = (validation.error?.issues ?? []).map(e => e.message).join('; ')
         setInvalid(buildWizardCopy('validationError', { messages }))
         return null
       }
@@ -275,10 +275,10 @@ export function useWizardFlow<
       ...input,
       id: 'temp-validate-only',
       createdAt: now,
-      updatedAt: now,
+      updatedAt: now
     })
     if (!validation.success) {
-      const messages = (validation.error?.issues ?? []).map((e) => e.message).join('; ')
+      const messages = (validation.error?.issues ?? []).map(e => e.message).join('; ')
       setInvalid(buildWizardCopy('validationError', { messages }))
       return false
     }
@@ -363,10 +363,10 @@ export function useWizardFlow<
     askSignIn: signedOut ? () => setAskSignIn(true) : undefined,
     goTo,
     shell: {
-      steps: steps.map((s) => stepLabels[s]),
+      steps: steps.map(s => stepLabels[s]),
       active: currentIndex,
       reached: open,
-      onStepClick: (i) => {
+      onStepClick: i => {
         const s = steps[i]
         if (s && i <= open) goTo(s)
       },
@@ -391,8 +391,8 @@ export function useWizardFlow<
       keepAsFile:
         signedOut && step === submitStep && entityType !== 'npc'
           ? { fileName, onDownload: download, onPrint: () => window.print() }
-          : undefined,
-    },
+          : undefined
+    }
   }
 }
 

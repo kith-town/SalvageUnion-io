@@ -26,7 +26,7 @@ const BODY = [
   '',
   '## Also closes',
   '',
-  '- Closes #1062: a plan.',
+  '- Closes #1062: a plan.'
 ].join('\n')
 
 type Call = { method: string; path: string; body?: unknown }
@@ -45,14 +45,14 @@ function harness(
       return routes[`${method} ${path}`] ?? null
     },
     repo: REPO,
-    log: (l) => out.push(l),
-    error: (l) => err.push(l),
+    log: l => out.push(l),
+    error: l => err.push(l)
   }
   return { deps, calls, out, err }
 }
 
 const merged = (body: string | null, sha = SHA) => [
-  { number: 1344, body, merged_at: '2026-10-15T00:00:00Z', merge_commit_sha: sha },
+  { number: 1344, body, merged_at: '2026-10-15T00:00:00Z', merge_commit_sha: sha }
 ]
 
 describe('whatChanged', () => {
@@ -84,27 +84,27 @@ describe('main', () => {
   test('publishes v<version> on the merge commit with the What changed notes', async () => {
     const { deps, calls, out } = harness({
       [`GET /repos/${REPO}/commits/${SHA}/pulls`]: merged(BODY),
-      [`POST /repos/${REPO}/releases`]: { html_url: 'https://github.com/r/v3.0.0' },
+      [`POST /repos/${REPO}/releases`]: { html_url: 'https://github.com/r/v3.0.0' }
     })
     expect(await main(['--sha', SHA], deps)).toBe(0)
-    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
+    expect(calls.map(c => `${c.method} ${c.path}`)).toEqual([
       `GET /repos/${REPO}/git/ref/tags/v3.0.0`,
       `GET /repos/${REPO}/commits/${SHA}/pulls`,
-      `POST /repos/${REPO}/releases`,
+      `POST /repos/${REPO}/releases`
     ])
     expect(calls[2]?.body).toEqual({
       tag_name: 'v3.0.0',
       target_commitish: SHA,
       name: 'v3.0.0',
       body: whatChanged(BODY),
-      make_latest: 'true',
+      make_latest: 'true'
     })
     expect(out.join('\n')).toContain('published v3.0.0 from #1344')
   })
 
   test('does nothing when the tag already exists', async () => {
     const { deps, calls, out } = harness({
-      [`GET /repos/${REPO}/git/ref/tags/v3.0.0`]: { ref: 'refs/tags/v3.0.0' },
+      [`GET /repos/${REPO}/git/ref/tags/v3.0.0`]: { ref: 'refs/tags/v3.0.0' }
     })
     expect(await main(['--sha', SHA], deps)).toBe(0)
     expect(calls).toHaveLength(1)
@@ -119,10 +119,10 @@ describe('main', () => {
 
   test('a dry run prints the notes and publishes nothing', async () => {
     const { deps, calls, out } = harness({
-      [`GET /repos/${REPO}/commits/${SHA}/pulls`]: merged(BODY),
+      [`GET /repos/${REPO}/commits/${SHA}/pulls`]: merged(BODY)
     })
     expect(await main(['--sha', SHA, '--dry-run'], deps)).toBe(0)
-    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+    expect(calls.some(c => c.method === 'POST')).toBe(false)
     expect(out.join('\n')).toContain('would publish v3.0.0')
   })
 
@@ -135,19 +135,19 @@ describe('main', () => {
       ['--sha', SHA],
       { [`GET /repos/${REPO}/commits/${SHA}/pulls`]: merged(BODY, 'other') },
       '3.0.0',
-      'no merged PR',
+      'no merged PR'
     ],
     [
       'a PR with no body',
       ['--sha', SHA],
       { [`GET /repos/${REPO}/commits/${SHA}/pulls`]: merged(null) },
       '3.0.0',
-      'no "## What changed" section',
-    ],
+      'no "## What changed" section'
+    ]
   ] as const)('fails on %s', async (_, argv, routes, version, message) => {
     const { deps, calls, err } = harness(routes, version)
     expect(await main([...argv], deps)).toBe(1)
-    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+    expect(calls.some(c => c.method === 'POST')).toBe(false)
     expect(err.join('\n')).toContain(message)
   })
 })
@@ -164,7 +164,7 @@ describe('isBump', () => {
     ['3.1.0', '3.0.9', false],
     ['3.0.0', '3.0.0-rc.1', false],
     ['3.0.0', 'three', false],
-    ['nope', '3.0.0', false],
+    ['nope', '3.0.0', false]
   ] as const)('%s -> %s is %p', (base, head, expected) => {
     expect(isBump(base, head)).toBe(expected)
   })
@@ -242,7 +242,7 @@ describe('release.yml', () => {
     const jobs = Object.values(workflow.jobs)
     expect(jobs).toHaveLength(1)
     expect(jobs[0]?.permissions).toEqual({ contents: 'write' })
-    const run = jobs[0]?.steps.find((s) => s.run?.includes('bun tools/release.ts'))?.run ?? ''
+    const run = jobs[0]?.steps.find(s => s.run?.includes('bun tools/release.ts'))?.run ?? ''
     expect(run).toBe('bun tools/release.ts --sha "$SHA"')
   })
 })
@@ -259,9 +259,9 @@ describe("ci.yml's version-bump job", () => {
     expect(job?.if).toBe(
       "github.base_ref == 'main' && github.event.pull_request.user.login != 'dependabot[bot]'"
     )
-    expect(
-      job?.steps?.some((s) => s.run?.includes('bun tools/release.ts --check-bump --base'))
-    ).toBe(true)
+    expect(job?.steps?.some(s => s.run?.includes('bun tools/release.ts --check-bump --base'))).toBe(
+      true
+    )
     expect(ci.jobs['quality-checks']?.needs).toContain('version-bump')
   })
 })

@@ -22,7 +22,7 @@ import type {
   RefMetaAbilityTreeRequirement,
   RefMetaAction,
   RefMetaCrawlerTechLevel,
-  RefMetaEntity,
+  RefMetaEntity
 } from '../schemas/index'
 import { registry } from '../schemas/registry'
 
@@ -40,7 +40,7 @@ describe('schema registry consistency', () => {
 
   test('the schema catalog (SCHEMA_REGISTRY surface) covers the same ids', async () => {
     const catalog = await getSchemaCatalog()
-    expect(sorted(catalog.schemas.map((schema) => schema.id))).toEqual(
+    expect(sorted(catalog.schemas.map(schema => schema.id))).toEqual(
       sorted(_registryKeySets.dataLoaders)
     )
   })
@@ -90,8 +90,6 @@ describe('generated entity unions', () => {
         `"${entry.id}": typeName and excludeFromEntityUnion disagree`
       ).toBe(entry.excludeFromEntityUnion === true)
     }
-    expect(registry.filter((e) => e.entity === false).map((e) => e.id)).toEqual([
-      'catalog-categories',
-    ])
+    expect(registry.filter(e => e.entity === false).map(e => e.id)).toEqual(['catalog-categories'])
   })
 })

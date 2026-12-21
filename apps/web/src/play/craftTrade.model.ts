@@ -49,7 +49,7 @@ function waresOf(kind: WareKind): Ware[] {
       : kind === 'module'
         ? SalvageUnionReference.Modules.all()
         : SalvageUnionReference.Chassis.all()
-  return all.flatMap((item) => {
+  return all.flatMap(item => {
     const tl = item.techLevel
     if (typeof tl !== 'number' || !isNumericTechLevel(tl)) return []
     return [
@@ -59,8 +59,8 @@ function waresOf(kind: WareKind): Ware[] {
         name: item.name,
         tl,
         salvageValue: item.salvageValue,
-        ref: entityRef(item),
-      },
+        ref: entityRef(item)
+      }
     ]
   })
 }
@@ -70,7 +70,7 @@ const byTlThenName = (a: Ware, b: Ware) => a.tl - b.tl || a.name.localeCompare(b
 /** The Systems and Modules a Crafting Bay of `crawlerTl` makes (p.222), lowest Tech Level first. */
 export function craftables(crawlerTl: number): Ware[] {
   return [...waresOf('system'), ...waresOf('module')]
-    .filter((w) => w.tl <= crawlerTl)
+    .filter(w => w.tl <= crawlerTl)
     .sort(byTlThenName)
 }
 
@@ -79,14 +79,14 @@ export function findCraftables(crawlerTl: number, query: string, limit = 8): War
   const q = query.trim().toLowerCase()
   if (q.length === 0) return []
   return craftables(crawlerTl)
-    .filter((w) => w.name.toLowerCase().includes(q))
+    .filter(w => w.name.toLowerCase().includes(q))
     .slice(0, limit)
 }
 
 /** Every ware of a kind at exactly `tl`, A–Z: what Choose instead lists. */
 export function waresAt(kind: WareKind, tl: number): Ware[] {
   return waresOf(kind)
-    .filter((w) => w.tl === tl)
+    .filter(w => w.tl === tl)
     .sort(byTlThenName)
 }
 
@@ -137,7 +137,7 @@ export function tradeOffers(
   tl: number,
   pick: (n: number) => number
 ): Ware[] {
-  return offeredKinds(availability).flatMap((kind) => {
+  return offeredKinds(availability).flatMap(kind => {
     const all = waresAt(kind, tl)
     if (all.length === 0) return []
     const chosen = all[Math.min(all.length, Math.max(1, pick(all.length))) - 1]
@@ -150,7 +150,7 @@ function storedLot(ware: Ware): CargoLot {
   return makeUnitLot(ware.name, {
     cat: 'SYSTEM',
     units: Math.max(1, ware.salvageValue),
-    tl: ware.tl,
+    tl: ware.tl
   })
 }
 
@@ -208,9 +208,9 @@ export function craftUpdates(
       ok: true,
       updates: [
         { type: 'crawler', id: crawler.id, patch: { scrapPool: spent.pool } },
-        { type: 'mech', id: mech.id, patch: mount },
+        { type: 'mech', id: mech.id, patch: mount }
       ],
-      crafted: { ware, draws: spent.draws, mechId: mech.id, lotId: null },
+      crafted: { ware, draws: spent.draws, mechId: mech.id, lotId: null }
     }
   }
   const stored = storePatch(crawler, spent.pool, ware)
@@ -221,8 +221,8 @@ export function craftUpdates(
       ware,
       draws: spent.draws,
       mechId: null,
-      lotId: stored.cargoLots?.at(-1)?.id ?? null,
-    },
+      lotId: stored.cargoLots?.at(-1)?.id ?? null
+    }
   }
 }
 
@@ -253,8 +253,7 @@ export function uncraftUpdates(
 ): CraftUpdate[] {
   const { ware, draws, mechId, lotId } = crafted
   const crawlerPatch: Partial<Crawler> = { scrapPool: refund(crawler.scrapPool ?? {}, draws) }
-  if (lotId !== null)
-    crawlerPatch.cargoLots = (crawler.cargoLots ?? []).filter((l) => l.id !== lotId)
+  if (lotId !== null) crawlerPatch.cargoLots = (crawler.cargoLots ?? []).filter(l => l.id !== lotId)
   const updates: CraftUpdate[] = [{ type: 'crawler', id: crawler.id, patch: crawlerPatch }]
   if (mechId !== null && mech !== null && mech.id === mechId) {
     updates.push({
@@ -263,7 +262,7 @@ export function uncraftUpdates(
       patch:
         ware.kind === 'module'
           ? { modules: withoutLast(mech.modules, ware.slug) }
-          : { systems: withoutLast(mech.systems, ware.slug) },
+          : { systems: withoutLast(mech.systems, ware.slug) }
     })
   }
   return updates

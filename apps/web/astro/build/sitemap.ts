@@ -31,7 +31,7 @@ const NOT_IN_SITEMAP: readonly string[] = [
   '/sign-in-unavailable',
   '/sign-in',
   '/sign-up',
-  '/reset-password',
+  '/reset-password'
 ]
 
 /**
@@ -51,7 +51,7 @@ export function lastmodFor(page: string): string | undefined {
 export const SITEMAP: SitemapOptions = {
   exclude: NOT_IN_SITEMAP,
   lastmod: lastmodFor,
-  customSitemaps: [`${SITE_URL}${appPath('/sitemap.xml')}`],
+  customSitemaps: [`${SITE_URL}${appPath('/sitemap.xml')}`]
 }
 
 /** Whether a route (`/chassis/mule/`) is listed in the sitemap. */

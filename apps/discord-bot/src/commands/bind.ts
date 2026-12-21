@@ -39,7 +39,7 @@ export const bindCommand = {
     return sub
       .setName('bind')
       .setDescription('Post Play’s rolls to this channel: a Game’s, or yours when solo')
-      .addStringOption((option) =>
+      .addStringOption(option =>
         option
           .setName('game')
           .setDescription('A Game you mediate; leave empty for solo play')
@@ -61,10 +61,10 @@ export const bindCommand = {
     }
     const focused = interaction.options.getFocused().toLowerCase()
     const choices = result.value.games
-      .filter((game) => game.mediator)
-      .filter((game) => game.name.toLowerCase().includes(focused))
+      .filter(game => game.mediator)
+      .filter(game => game.name.toLowerCase().includes(focused))
       .slice(0, 25) // Discord's hard cap on choices.
-      .map((game) => ({ name: game.name.slice(0, 100), value: game.gameId }))
+      .map(game => ({ name: game.name.slice(0, 100), value: game.gameId }))
     await interaction.respond(choices)
   },
 
@@ -82,12 +82,12 @@ export const bindCommand = {
     if (game === null && interaction.manageChannels === false) {
       await interaction.reply({
         content: BIND_NEEDS_MANAGE_CHANNELS,
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       })
       return
     }
     await respondWithSite(interaction, {
-      call: (client) =>
+      call: client =>
         client.bindChannel(
           interaction.user.id,
           channelId,
@@ -96,9 +96,9 @@ export const bindCommand = {
           interaction.manageChannels,
           { categoryId: interaction.categoryId, guildId: interaction.guildId }
         ),
-      render: (value) => boundContainer(value),
+      render: value => boundContainer(value)
     })
-  },
+  }
 }
 
 export const unbindCommand = {
@@ -113,9 +113,9 @@ export const unbindCommand = {
       return
     }
     await respondWithSite(interaction, {
-      call: (client) =>
+      call: client =>
         client.unbindChannel(interaction.user.id, channelId, interaction.manageChannels),
-      render: (value) => unboundContainer(value, channelId),
+      render: value => unboundContainer(value, channelId)
     })
-  },
+  }
 }

@@ -55,7 +55,7 @@ const RECORD_TABLE: Record<RecordTable, Table | null> = {
   alerts: null,
   events: null,
   crew: null,
-  sharing: null,
+  sharing: null
 }
 
 type RoomLink = Extract<ServerMessage, { type: 'links' }>['links'][number]
@@ -68,7 +68,7 @@ function servedUnit(unit: RoomUnit): Served {
     row: { ...unit.body, id: unit.appId, gameId: unit.gameId },
     version: unit.updatedAt,
     headSeq: unit.headSeq,
-    owner: unit.owner,
+    owner: unit.owner
   }
 }
 
@@ -83,7 +83,7 @@ function servedLink(link: RoomLink): Served {
     from: link.from as SoftLink['from'],
     to: link.to as SoftLink['to'],
     ...(link.slot === undefined ? {} : { slot: link.slot as SoftLink['slot'] }),
-    createdAt: link.createdAt,
+    createdAt: link.createdAt
   }
   return { table: 'softLink', row, version: Date.parse(link.createdAt) }
 }
@@ -106,11 +106,11 @@ export function foldRoomMessage(scope: Scope, data: unknown): void {
       })
       serve(
         scope,
-        [...ENTITY_KINDS, 'softLink', ...records.map((r) => r.table)],
+        [...ENTITY_KINDS, 'softLink', ...records.map(r => r.table)],
         [
           ...message.units.map(servedUnit),
           ...message.links.map(servedLink),
-          ...records.flatMap((r) => r.rows.map((record) => servedRecord(r.table, record))),
+          ...records.flatMap(r => r.rows.map(record => servedRecord(r.table, record)))
         ]
       )
       serveTableState(scope, message.records)
@@ -313,7 +313,7 @@ export async function roomReady(
 ): Promise<Room | null> {
   const now = standIns ? roomOrStandIn(gameId) : roomOf(gameId)
   if (now !== null || !coming.has(gameId ?? ACCOUNT)) return now
-  return await new Promise((resolve) => {
+  return await new Promise(resolve => {
     const done = (room: Room | null) => {
       clearTimeout(timer)
       stop()
@@ -388,7 +388,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       for (const batch of waiting.values()) send(batch)
       for (const listener of opened) listener()
     }
-    socket.onmessage = (event) => {
+    socket.onmessage = event => {
       let data: unknown
       try {
         data = JSON.parse(String(event.data))
@@ -420,7 +420,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
         if (reply?.type !== 'presence') noteRoomChange()
       }
     }
-    socket.onclose = (event) => {
+    socket.onclose = event => {
       if (open.get(gameId ?? ACCOUNT) === room) open.delete(gameId ?? ACCOUNT)
       holdPresence(scope, null)
       dropActs()
@@ -448,7 +448,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
         const batch: Batch = {
           ops,
           replayed: options?.replayed === true,
-          settle: (refusal, fresh = []) => (refusal === null ? resolve(fresh) : reject(refusal)),
+          settle: (refusal, fresh = []) => (refusal === null ? resolve(fresh) : reject(refusal))
         }
         waiting.set(first.id, batch)
         send(batch)
@@ -459,7 +459,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
         const id = crypto.randomUUID()
         acting.set(id, { resolve, reject })
         socket.send(JSON.stringify({ type: 'act', id, name, args }))
-      }),
+      })
   }
   connect()
   return () => {

@@ -114,7 +114,7 @@ export function PlayMountRow({ play, need }: PlayMountRowProps) {
         title={playCopy('eject2')}
         body={playCopy('ejectBody', {
           pilot: play.pilot ? pilotCallsign(play.pilot) : playCopy('yourPilotLeads'),
-          mech: boardedName ?? playCopy('theMech'),
+          mech: boardedName ?? playCopy('theMech')
         })}
         confirmLabel={playCopy('eject')}
         onConfirm={() => {

@@ -7,7 +7,7 @@ import {
   getTechLevel,
   getTree,
   getUniqueSources,
-  techLevelRank,
+  techLevelRank
 } from 'salvageunion-reference'
 import { islandsCopy } from '../messages/components-islands'
 import { libCopy } from '../messages/lib'
@@ -80,14 +80,14 @@ function groupBySource(items: RefEntity[]): ListingGroup[] {
     bySource.set(source, [...(bySource.get(source) ?? []), item])
   }
   return getUniqueSources(items)
-    .filter((source) => bySource.has(source))
-    .map((source) => ({
+    .filter(source => bySource.has(source))
+    .map(source => ({
       key: `source:${source}`,
       label: bookName(source),
       // A stable sort keeps the dataset's order on a shared page.
       items: [...(bySource.get(source) ?? [])].sort(
         (a, b) => (getPageReference(a) ?? 0) - (getPageReference(b) ?? 0)
-      ),
+      )
     }))
 }
 
@@ -107,9 +107,9 @@ export function resolveGroupBy(
 ): GroupBy {
   if (schemaId && SOURCE_LISTINGS.has(schemaId)) return 'source'
   if (trees.length > 1) return 'tree'
-  if (techLevels.length > 1 && items.every((item) => getTechLevel(item) != null)) return 'tl'
-  if (items.length > 0 && items.every((item) => 'hybrid' in item)) return 'kind'
-  if (items.length > 0 && items.every((item) => bayKind(item) != null)) return 'bay'
+  if (techLevels.length > 1 && items.every(item => getTechLevel(item) != null)) return 'tl'
+  if (items.length > 0 && items.every(item => 'hybrid' in item)) return 'kind'
+  if (items.length > 0 && items.every(item => bayKind(item) != null)) return 'bay'
   return 'none'
 }
 
@@ -152,7 +152,7 @@ export function groupEntities(items: RefEntity[], groupBy: GroupBy): ListingGrou
   if (groupBy === 'tl') {
     groups.sort((a, b) => techLevelRank(keyLevel(a.key)) - techLevelRank(keyLevel(b.key)))
   }
-  if (groupBy === 'kind') groups.sort((a) => (a.key === 'base' ? -1 : 1))
-  if (groupBy === 'bay') groups.sort((a) => (a.key === 'standard' ? -1 : 1))
+  if (groupBy === 'kind') groups.sort(a => (a.key === 'base' ? -1 : 1))
+  if (groupBy === 'bay') groups.sort(a => (a.key === 'standard' ? -1 : 1))
   return groups
 }

@@ -41,7 +41,7 @@ const STACK = MOST_ACTION_TOASTS
 let serial = 0
 
 function unstack(sheetId: string, lineId: string): void {
-  const lines = stacked.get(sheetId)?.filter((each) => each !== lineId) ?? []
+  const lines = stacked.get(sheetId)?.filter(each => each !== lineId) ?? []
   if (lines.length === 0) stacked.delete(sheetId)
   else stacked.set(sheetId, lines)
 }
@@ -66,7 +66,7 @@ export function undoToast(
   {
     stack = false,
     label = componentsCopy('undo'),
-    wrote,
+    wrote
   }: { stack?: boolean; label?: string; wrote?: Readonly<Record<string, unknown>> } = {}
 ) {
   const marks = wrote ? Object.entries(wrote).map(([field, to]) => ({ field, to })) : []
@@ -85,9 +85,9 @@ export function undoToast(
           unstack(sheetId, lineId)
           toast.dismiss(lineId)
           back()
-        },
+        }
       },
-      onDismiss: () => unstack(sheetId, lineId),
+      onDismiss: () => unstack(sheetId, lineId)
     })
     return
   }
@@ -103,9 +103,9 @@ export function undoToast(
       onClick: () => {
         standing.delete(sheetId)
         back()
-      },
+      }
     },
-    onDismiss: () => standing.delete(sheetId),
+    onDismiss: () => standing.delete(sheetId)
   })
 }
 

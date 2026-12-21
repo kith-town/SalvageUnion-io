@@ -33,8 +33,8 @@ async function ask<T>(path: string, init?: { body: unknown }): Promise<T> {
       : {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(init.body),
-        }),
+          body: JSON.stringify(init.body)
+        })
   })
   const answer = (await res.json().catch(() => null)) as { refusal?: string } | null
   if (res.status === 400 && typeof answer?.refusal === 'string') {
@@ -64,7 +64,7 @@ function load(key: string, path: string): void {
   entry.asking = true
   void ask(path)
     .then(
-      (value) => {
+      value => {
         entry.value = value
         entry.loaded = true
       },
@@ -134,7 +134,7 @@ export function useAdminMetrics(): AdminMetrics | undefined {
 /** The backend's build floor, from the Worker; `undefined` when it could not be asked. */
 export function askFloor(): Promise<number | undefined> {
   return ask<number>(ACCOUNT_PATHS.floor).then(
-    (floor) => (typeof floor === 'number' ? floor : undefined),
+    floor => (typeof floor === 'number' ? floor : undefined),
     () => undefined
   )
 }

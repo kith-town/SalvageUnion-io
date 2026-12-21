@@ -26,7 +26,7 @@ export class AccountRoomLogic {
   constructor(sql: RoomSql, deps: { applyOp: ApplyOp; newId?: () => string }) {
     this.shelf = new AccountShelf(sql, {
       applyOp: deps.applyOp,
-      newId: deps.newId ?? (() => crypto.randomUUID()),
+      newId: deps.newId ?? (() => crypto.randomUUID())
     })
     this.soloArea = new AccountSoloArea(this.shelf)
     this.solo = new AccountSoloPlay(this.shelf)

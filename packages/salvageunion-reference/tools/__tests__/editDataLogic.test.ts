@@ -40,7 +40,7 @@ const FIXTURE = `[
 function entitySpans(source: string): string[] {
   const tree = parseTree(source)
   if (!tree?.children) throw new Error('fixture did not parse to an array')
-  return tree.children.map((child) => source.slice(child.offset, child.offset + child.length))
+  return tree.children.map(child => source.slice(child.offset, child.offset + child.length))
 }
 
 describe('addEntity', () => {

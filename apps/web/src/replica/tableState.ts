@@ -32,7 +32,7 @@ const STATE_TABLES = [
   'alerts',
   'events',
   'crew',
-  'sharing',
+  'sharing'
 ] as const
 export type StateTable = (typeof STATE_TABLES)[number]
 
@@ -45,7 +45,7 @@ const ONE_ROW: ReadonlySet<StateTable> = new Set([
   'game',
   'downtime',
   'mediator',
-  'crew',
+  'crew'
 ])
 
 type Body = Record<string, unknown>
@@ -72,7 +72,7 @@ export function serveTableState(
 ): void {
   const tables = new Map<StateTable, Map<string, Body>>()
   for (const table of STATE_TABLES) {
-    tables.set(table, new Map((records[table] ?? []).map((r) => [r.appId, r.body])))
+    tables.set(table, new Map((records[table] ?? []).map(r => [r.appId, r.body])))
   }
   held.set(scope, tables)
   changed()

@@ -36,7 +36,7 @@ function importToast(summary: MergeSummary): string {
   if (made === 0 && summary.skippedDuplicates > 0) return buildExportCopy('importAlreadyHere')
   const sheets = summary.created.pilots + summary.created.mechs + summary.created.crawlers
   return buildExportCopy(sheets === 1 ? 'importCompleteOne' : 'importCompleteMany', {
-    count: sheets,
+    count: sheets
   })
 }
 
@@ -60,7 +60,7 @@ export function BackupMenu({ canImport, onResult }: BackupMenuProps) {
       failure: buildExportCopy('importFailed'),
       // A file that is not a backup is the player's to fix, and its reason is
       // written for them.
-      playerErrors: IMPORT_PLAYER_ERRORS,
+      playerErrors: IMPORT_PLAYER_ERRORS
     }
   )
   const exportAll = useServerAction(
@@ -100,7 +100,7 @@ export function BackupMenu({ canImport, onResult }: BackupMenuProps) {
       buildExportCopy('openImported', { name: first.name }),
       {
         href: sheetPath(first.type, first.id),
-        exists: () => useUnits.getState().get(first.type, first.id) !== null,
+        exists: () => useUnits.getState().get(first.type, first.id) !== null
       },
       go
     )
@@ -128,16 +128,16 @@ export function BackupMenu({ canImport, onResult }: BackupMenuProps) {
                   {
                     id: 'import',
                     label: buildExportCopy('import'),
-                    onSelect: () => fileInputRef.current?.click(),
-                  },
+                    onSelect: () => fileInputRef.current?.click()
+                  }
                 ]
               : []),
             {
               id: 'export-all',
               label: buildExportCopy('exportAll'),
-              onSelect: () => void handleExportAll(),
-            },
-          ],
+              onSelect: () => void handleExportAll()
+            }
+          ]
         ]}
       />
       {canImport && (
@@ -148,7 +148,7 @@ export function BackupMenu({ canImport, onResult }: BackupMenuProps) {
           className="su-sr-only"
           aria-hidden="true"
           tabIndex={-1}
-          onChange={(e) => void handleFileChange(e)}
+          onChange={e => void handleFileChange(e)}
         />
       )}
     </>

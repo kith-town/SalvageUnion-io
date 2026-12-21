@@ -23,20 +23,20 @@ export const ONE_FOLD = {
   /** The fold, in its tier of an ability track. */
   fold: '.su-ability-track[data-track] > .su-ability-track__tier > details.su-ability-open',
   /** What it must follow: its own Ability's Compact, the tier's first child. */
-  after: '.su-ability-track__tier > a.su-entity-compact[href^="/abilities/"]:first-child',
+  after: '.su-ability-track__tier > a.su-entity-compact[href^="/abilities/"]:first-child'
 }
 
 /** R43's pattern fold: a chassis's pattern row, opening to its loadout on a phone (r6 E5). */
 export const PATTERN_FOLD = {
   page: '^/chassis/[a-z0-9-]+/$',
-  fold: '.su-ledger__under > details.su-pattern-fold',
+  fold: '.su-ledger__under > details.su-pattern-fold'
 }
 
 /** Runs in the page; returns plain data. */
 export function scanPageWhole({
   path = location.pathname,
   one,
-  pattern,
+  pattern
 }: {
   path?: string
   one: typeof ONE_FOLD
@@ -62,7 +62,7 @@ export function scanPageWhole({
     if (el.closest('.su-rail, [data-peek-popup], [aria-hidden="true"], [inert]')) continue
     if (allowed(el)) continue
     // A shut fold may stand no taller than its summary, drawn outside it.
-    const drawn = [el, el.querySelector(':scope > summary')].some((box) => {
+    const drawn = [el, el.querySelector(':scope > summary')].some(box => {
       const r = box?.getBoundingClientRect()
       return !!r && r.width >= 1 && r.height >= 1
     })

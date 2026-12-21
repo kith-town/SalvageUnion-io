@@ -44,7 +44,7 @@ export function hourSteps(
   crew: Pick<CrewVitals, 'pilots' | 'mechs'> | null
 ): HourStep[] {
   if (crew === null) return []
-  const mechs = new Map(crew.mechs.map((m) => [m.linkId, m]))
+  const mechs = new Map(crew.mechs.map(m => [m.linkId, m]))
   return crew.pilots.flatMap((pilot): HourStep[] => {
     if (pilot.ownerId === null) return []
     const mech = pilot.boarded && pilot.mechId !== null ? mechs.get(pilot.mechId) : undefined
@@ -60,10 +60,10 @@ export function hourSteps(
           reading: {
             pool: resolvePoolStart(unset(mech.currentSP), mech.maxSP ?? 0),
             heat: resolveGauge(unset(mech.currentHeat)),
-            heatCap: mech.maxHeat ?? Number.POSITIVE_INFINITY,
+            heatCap: mech.maxHeat ?? Number.POSITIVE_INFINITY
           },
-          cost,
-        },
+          cost
+        }
       ]
     }
     const cost = sceneHourCost(conditions, 'pilot')
@@ -77,10 +77,10 @@ export function hourSteps(
         reading: {
           pool: resolvePoolStart(unset(pilot.currentHP), pilot.maxHP ?? 0),
           heat: 0,
-          heatCap: 0,
+          heatCap: 0
         },
-        cost,
-      },
+        cost
+      }
     ]
   })
 }
@@ -113,7 +113,7 @@ export function hourProposals(step: HourStep, extraDamage: number, reason: strin
       entityType: kind,
       field: kind === 'mech' ? 'currentSP' : 'currentHP',
       after: Math.max(0, step.reading.pool - damage),
-      reason,
+      reason
     })
   }
   if (kind === 'mech' && step.cost.heat > 0) {
@@ -122,7 +122,7 @@ export function hourProposals(step: HourStep, extraDamage: number, reason: strin
       entityType: 'mech',
       field: 'currentHeat',
       after: Math.min(step.reading.heatCap, step.reading.heat + step.cost.heat),
-      reason,
+      reason
     })
   }
   return out

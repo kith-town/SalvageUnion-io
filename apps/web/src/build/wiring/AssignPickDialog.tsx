@@ -41,7 +41,7 @@ const MANY: Record<Kind, string> = {
   pilot: 'pilots',
   mech: 'mechs',
   crawler: 'crawlers',
-  npc: 'NPCs',
+  npc: 'NPCs'
 }
 
 /** A candidate's Compact: its name, what it is built as, and its readings as chips. */
@@ -61,19 +61,19 @@ const pilotCandidate = (p: Pilot): Candidate => ({
   id: p.id,
   // Callsign first, as everywhere a pilot is named (`pilotLabel`).
   name: pilotLabel(p),
-  readings: [],
+  readings: []
 })
 
 const mechCandidate = (m: Mech): Candidate => ({
   id: m.id,
   name: m.name,
-  note: chassisName(m.chassisRef),
+  note: chassisName(m.chassisRef)
 })
 
 const crawlerCandidate = (c: Crawler): Candidate => ({
   id: c.id,
   name: c.name,
-  readings: [{ label: wiringCopy('tl'), value: c.techLevel }],
+  readings: [{ label: wiringCopy('tl'), value: c.techLevel }]
 })
 
 /**
@@ -93,7 +93,7 @@ function mayTakePilot(
   }
   if (mine('pilot', pilotId)) return true
   if (holders.of('pilot', pilotId) !== null) return false
-  const flies = links.find((l) => l.type === 'mech-to-pilot' && l.to.id === pilotId)?.from.id
+  const flies = links.find(l => l.type === 'mech-to-pilot' && l.to.id === pilotId)?.from.id
   return flies === undefined || flies === mechId || mine('mech', flies)
 }
 
@@ -147,7 +147,7 @@ export function AssignPickDialog({
   onAssigned,
   copy,
   open,
-  onClose,
+  onClose
 }: AssignPickDialogProps) {
   const [selectedId, setSelectedId] = useState('')
   const [pending, setPending] = useState(false)
@@ -160,7 +160,7 @@ export function AssignPickDialog({
   const liveMechs = useMechs()
   const liveCrawlers = useCrawlers()
   const me = useMyPerson()
-  const liveLinks = useUnits((s) => s.softLinks)
+  const liveLinks = useUnits(s => s.softLinks)
 
   // Signed out, there is one pile and no container to scope to.
   const scope = status === 'live' ? container : null
@@ -170,14 +170,14 @@ export function AssignPickDialog({
     list: readonly T[],
     toRow: (entity: T) => Candidate
   ): { inScope: number; rows: Candidate[] } => {
-    const here = scope === null ? list : list.filter((e) => sameContainer(containerOf(e), scope))
-    return { inScope: here.length, rows: here.filter((e) => !excluded.has(e.id)).map(toRow) }
+    const here = scope === null ? list : list.filter(e => sameContainer(containerOf(e), scope))
+    return { inScope: here.length, rows: here.filter(e => !excluded.has(e.id)).map(toRow) }
   }
   // A Mech in a Game is offered only the Pilots it may take (r5 B16).
   const holders = store?.holders ?? { me, of: holderOf }
   const links = store?.softLinks ?? liveLinks
   const pilotsHere = (store?.pilots ?? livePilots).filter(
-    (p) =>
+    p =>
       scope?.kind !== 'game' ||
       subject.type !== 'mech' ||
       mayTakePilot(p.id, subject.id, links, holders)
@@ -195,13 +195,13 @@ export function AssignPickDialog({
   const shelf =
     scope?.kind === 'game' && (pick === 'pilot' || pick === 'mech')
       ? (pick === 'pilot'
-          ? (store?.pilots ?? livePilots).map((e) => [e, pilotCandidate(e)] as const)
-          : (store?.mechs ?? liveMechs).map((e) => [e, mechCandidate(e)] as const)
+          ? (store?.pilots ?? livePilots).map(e => [e, pilotCandidate(e)] as const)
+          : (store?.mechs ?? liveMechs).map(e => [e, mechCandidate(e)] as const)
         )
           .filter(([e]) => containerOf(e).kind === 'shelf' && !excluded.has(e.id))
           .map(([, row]) => row)
       : []
-  const shelfIds = new Set(shelf.map((row) => row.id))
+  const shelfIds = new Set(shelf.map(row => row.id))
   const movesIn = shelfIds.has(selectedId) && scope?.kind === 'game' ? scope : null
 
   // In the Training Bay, a Pilot or Mech is offered your own of the other kind
@@ -221,11 +221,11 @@ export function AssignPickDialog({
     ? []
     : pick === 'pilot'
       ? (store?.pilots ?? livePilots)
-          .filter((e) => mineInAGame('pilot', e))
-          .map((e) => [containerOf(e), pilotCandidate(e)] as const)
+          .filter(e => mineInAGame('pilot', e))
+          .map(e => [containerOf(e), pilotCandidate(e)] as const)
       : (store?.mechs ?? liveMechs)
-          .filter((e) => mineInAGame('mech', e))
-          .map((e) => [containerOf(e), mechCandidate(e)] as const)
+          .filter(e => mineInAGame('mech', e))
+          .map(e => [containerOf(e), mechCandidate(e)] as const)
   /** The Game this sheet's unit follows the picked one into, or null. */
   const follows = abroad.find(([, row]) => row.id === selectedId)?.[0] ?? null
 
@@ -239,10 +239,10 @@ export function AssignPickDialog({
   const movingName =
     moving === null
       ? ''
-      : (shelf.find((row) => row.id === moving.ref.id)?.name ??
+      : (shelf.find(row => row.id === moving.ref.id)?.name ??
         (moving.ref.type === 'pilot'
-          ? held.pilots.find((p) => p.id === moving.ref.id)
-          : held.mechs.find((m) => m.id === moving.ref.id)
+          ? held.pilots.find(p => p.id === moving.ref.id)
+          : held.mechs.find(m => m.id === moving.ref.id)
         )?.name ??
         '')
   const cleared = moving === null ? [] : assignmentsClearedByMove(held, moving.ref, moving.to)
@@ -294,7 +294,7 @@ export function AssignPickDialog({
   return (
     <PickDialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) closeDialog()
       }}
       title={copy.title}
@@ -306,20 +306,20 @@ export function AssignPickDialog({
             : abroad.length > 0
               ? { title: wiringCopy('inYourTrainingBay') }
               : {}),
-          choices: candidates.map((c) => ({
+          choices: candidates.map(c => ({
             id: c.id,
             label: c.name,
-            model: unitRowModel({ kind: pick, name: c.name, note: c.note, readings: c.readings }),
-          })),
+            model: unitRowModel({ kind: pick, name: c.name, note: c.note, readings: c.readings })
+          }))
         },
         {
           key: 'shelf',
           title: wiringCopy('fromYourTrainingBay'),
-          choices: shelf.map((c) => ({
+          choices: shelf.map(c => ({
             id: c.id,
             label: c.name,
-            model: unitRowModel({ kind: pick, name: c.name, note: c.note, readings: c.readings }),
-          })),
+            model: unitRowModel({ kind: pick, name: c.name, note: c.note, readings: c.readings })
+          }))
         },
         {
           key: 'abroad',
@@ -327,9 +327,9 @@ export function AssignPickDialog({
           choices: abroad.map(([, c]) => ({
             id: c.id,
             label: c.name,
-            model: unitRowModel({ kind: pick, name: c.name, note: c.note, readings: c.readings }),
-          })),
-        },
+            model: unitRowModel({ kind: pick, name: c.name, note: c.note, readings: c.readings })
+          }))
+        }
       ]}
       empty={emptyCopy(pick, scope, inScope > 0)}
       selected={selectedId || null}
@@ -344,7 +344,7 @@ export function AssignPickDialog({
                 name: movingName,
                 kind: moving.ref.type as 'pilot' | 'mech',
                 game: null,
-                cleared,
+                cleared
               }).body.join(' ')
             : movesIn !== null
               ? wiringCopy('movesIntoThisGame', { name: movingName })

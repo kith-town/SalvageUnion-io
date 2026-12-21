@@ -7,7 +7,7 @@ import { Stat } from '../Stat'
 describe('NumeralField', () => {
   it('opens a field on a press; 8 and Enter set 8', () => {
     const set: number[] = []
-    render(<NumeralField label="T1 Scrap" value={0} onSet={(n) => set.push(n)} />)
+    render(<NumeralField label="T1 Scrap" value={0} onSet={n => set.push(n)} />)
     fireEvent.click(screen.getByRole('button', { name: 'Set T1 Scrap (now 0)' }))
     const field = screen.getByRole('spinbutton', { name: 'Set T1 Scrap' })
     fireEvent.change(field, { target: { value: '8' } })
@@ -18,7 +18,7 @@ describe('NumeralField', () => {
 
   it('keeps the count on Escape, and holds a typed number inside its bounds', () => {
     const set: number[] = []
-    render(<NumeralField label="TP" value={3} max={5} onSet={(n) => set.push(n)} />)
+    render(<NumeralField label="TP" value={3} max={5} onSet={n => set.push(n)} />)
     fireEvent.click(screen.getByRole('button', { name: 'Set TP (now 3)' }))
     const field = screen.getByRole('spinbutton', { name: 'Set TP' })
     fireEvent.change(field, { target: { value: '9' } })
@@ -40,7 +40,7 @@ describe('NumeralField', () => {
         mode="edit"
         typeable
         stepperLabel="T1 Scrap"
-        onChange={(n) => set.push(n)}
+        onChange={n => set.push(n)}
       />
     )
     expect(screen.getByRole('button', { name: 'Increase T1 Scrap' })).toBeTruthy()

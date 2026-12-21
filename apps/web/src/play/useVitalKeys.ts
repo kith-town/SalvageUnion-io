@@ -40,7 +40,7 @@ function nearestStop(row: HTMLElement, gone: HTMLElement): HTMLElement | null {
   if (at === -1) return null
   for (let step = 1; step < all.length; step++) {
     // The next one first: − emptied the vital, so + is the control beside it.
-    const near = [all[at + step], all[at - step]].find((el) => el !== undefined && pressable(el))
+    const near = [all[at + step], all[at - step]].find(el => el !== undefined && pressable(el))
     if (near !== undefined) return near
   }
   return null
@@ -80,7 +80,7 @@ export function useVitalKeys(): {
   })
   return {
     ref,
-    onKeyDownCapture: (event) => {
+    onKeyDownCapture: event => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
       if (event.altKey || event.ctrlKey || event.metaKey) return
       const row = ref.current
@@ -91,16 +91,16 @@ export function useVitalKeys(): {
       event.stopPropagation()
       next?.focus()
     },
-    onFocusCapture: (event) => {
+    onFocusCapture: event => {
       const row = ref.current
       if (row === null || !(event.target instanceof HTMLElement)) return
       within.current = true
       if (event.target.matches(CONTROLS)) current.current = rove(row, event.target)
     },
-    onBlurCapture: (event) => {
+    onBlurCapture: event => {
       // Left for somewhere else on the page; a control disabled under the focus names nowhere.
       if (event.relatedTarget instanceof Node && !ref.current?.contains(event.relatedTarget))
         within.current = false
-    },
+    }
   }
 }

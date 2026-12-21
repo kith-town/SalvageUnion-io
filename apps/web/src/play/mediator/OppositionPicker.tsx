@@ -31,7 +31,7 @@ import {
   Segmented,
   SegmentedOption,
   Select,
-  tokens,
+  tokens
 } from '../../components/index'
 import { npcAsReferenceEntity } from '../../lib/npcs/npcModel'
 import { mediatorCopy } from '../../messages/play-mediator'
@@ -41,7 +41,7 @@ import {
   patternLabel,
   patternSlugOf,
   patternsOf,
-  slugOf,
+  slugOf
 } from './opposition.model'
 
 const { space } = tokens
@@ -102,7 +102,7 @@ function savedFor(
   saved: readonly SavedPattern[]
 ): SavedPattern[] {
   if (schema !== 'chassis') return []
-  return saved.filter((p) => resolveChassisRef(p.chassisRef)?.id === entity.id)
+  return saved.filter(p => resolveChassisRef(p.chassisRef)?.id === entity.id)
 }
 
 /** An entity as the searcher takes one of the caller's own. */
@@ -115,7 +115,7 @@ const YOURS = 'yours'
 const yoursId = (item: { id?: string }) => item.id ?? ''
 
 const LEAD = {
-  padding: `${space[12]} ${space[16]} 0`,
+  padding: `${space[12]} ${space[16]} 0`
 } satisfies CSSProperties
 
 const PATTERN = { flex: '0 1 16rem', minWidth: 0 } satisfies CSSProperties
@@ -131,7 +131,7 @@ function matches(kind: Kind, query: string, yours: readonly { name: string }[]):
   const q = query.trim()
   if (q === '') return null
   if (kind === YOURS) {
-    return yours.filter((n) => n.name.toLowerCase().includes(q.toLowerCase())).length
+    return yours.filter(n => n.name.toLowerCase().includes(q.toLowerCase())).length
   }
   return searchIn(kind, q).length
 }
@@ -150,7 +150,7 @@ export function OppositionPicker({
   onAdd,
   onAddBuilt,
   title,
-  onClose,
+  onClose
 }: {
   npcs: readonly TrayNpc[]
   saved: readonly SavedPattern[]
@@ -169,31 +169,31 @@ export function OppositionPicker({
   // The Mediator's own name for the next one added, cleared once used.
   const [name, setName] = useState('')
   const ownEntities = useMemo(
-    () => yours.map((npc) => npcAsReferenceEntity(npc) as PoolEntity),
+    () => yours.map(npc => npcAsReferenceEntity(npc) as PoolEntity),
     [yours]
   )
   // Each on the field by the name it fights under ("Lookout"), not its book's (r5 B11).
   const railEntities = useMemo(
     () =>
-      npcs.flatMap((n) => (n.entity === null ? [] : [{ ...n.entity, name: n.name } as PoolEntity])),
+      npcs.flatMap(n => (n.entity === null ? [] : [{ ...n.entity, name: n.name } as PoolEntity])),
     [npcs]
   )
   const kinds: { kind: Kind; label: string }[] = [
-    ...OPPOSITION_SCHEMAS.map((s) => ({ kind: s.schema as Kind, label: s.label })),
-    ...(onAddBuilt ? [{ kind: YOURS as Kind, label: mediatorCopy('yours') }] : []),
+    ...OPPOSITION_SCHEMAS.map(s => ({ kind: s.schema as Kind, label: s.label })),
+    ...(onAddBuilt ? [{ kind: YOURS as Kind, label: mediatorCopy('yours') }] : [])
   ]
   // The search moves to the first kind that finds something when this one
   // finds nothing (r6 E8): a match never sits behind another tab.
   const findIn = (next: string) => {
     setQuery(next)
     if (matches(kind, next, yours) !== 0) return
-    const first = kinds.find((k) => (matches(k.kind, next, yours) ?? 0) > 0)
+    const first = kinds.find(k => (matches(k.kind, next, yours) ?? 0) > 0)
     if (first) setKind(first.kind)
   }
   const lead = (
     <div style={LEAD}>
       <Segmented label={mediatorCopy('drawFrom')} size="compact" wrap>
-        {kinds.map((k) => {
+        {kinds.map(k => {
           const found = matches(k.kind, query, yours)
           return (
             <SegmentedOption key={k.kind} pressed={k.kind === kind} onClick={() => setKind(k.kind)}>
@@ -214,7 +214,7 @@ export function OppositionPicker({
       placeholder={mediatorCopy('nameOptional')}
       autoComplete="off"
       style={NAME}
-      onChange={(e) => setName(e.target.value)}
+      onChange={e => setName(e.target.value)}
     />
   )
   const shared = {
@@ -229,7 +229,7 @@ export function OppositionPicker({
     emptyMessage: mediatorCopy('nothingOfThisKind'),
     // What it can do is what it is picked by (r4 D4): its Page lists its
     // weapons, as its Reference page does.
-    hide: SHOW_ACTIONS,
+    hide: SHOW_ACTIONS
   }
 
   if (kind === YOURS) {
@@ -240,14 +240,14 @@ export function OppositionPicker({
         schema="npcs"
         entities={ownEntities}
         userMade
-        selected={npcs.flatMap((n) => (n.builtFrom === null ? [] : [n.builtFrom]))}
+        selected={npcs.flatMap(n => (n.builtFrom === null ? [] : [n.builtFrom]))}
         idOf={yoursId}
         focusExtra={() => nameField}
         emptyMessage={
           yours.length === 0 ? mediatorCopy('noNpcsOfYourOwn') : mediatorCopy('nothingOfThisKind')
         }
-        onAdd={(npcId) => {
-          const npc = yours.find((n) => n.id === npcId)
+        onAdd={npcId => {
+          const npc = yours.find(n => n.id === npcId)
           if (npc === undefined) return
           onAddBuilt?.(npc, name)
           setName('')
@@ -271,22 +271,22 @@ export function OppositionPicker({
       {...shared}
       schema={schema}
       selected={npcs
-        .filter((n) => n.refSchema === schema && n.refSlug && n.builtFrom === null)
-        .map((n) => n.refSlug ?? '')}
+        .filter(n => n.refSchema === schema && n.refSlug && n.builtFrom === null)
+        .map(n => n.refSlug ?? '')}
       idOf={slugOf}
-      onAdd={(slug) => {
+      onAdd={slug => {
         const entity = findEntityBySlug(schema, slug)
         if (entity === null) return
         const value = patternOf(entity)
-        const pattern = patternsOf(entity).find((p) => bookValue(p) === value)
-        const own = savedFor(schema, entity, saved).find((p) => savedValue(p) === value)
+        const pattern = patternsOf(entity).find(p => bookValue(p) === value)
+        const own = savedFor(schema, entity, saved).find(p => savedValue(p) === value)
         onAdd(schema, entity, {
           ...(pattern ? { pattern } : own ? { saved: own } : {}),
-          ...(name.trim() === '' ? {} : { name }),
+          ...(name.trim() === '' ? {} : { name })
         })
         setName('')
       }}
-      focusExtra={(item) => {
+      focusExtra={item => {
         const entity = findEntityBySlug(schema, slugOf(item))
         if (entity === null) return nameField
         const book = patternsOf(entity)
@@ -301,11 +301,11 @@ export function OppositionPicker({
               aria-label={mediatorCopy('pattern', { name: item.name })}
               style={PATTERN}
               value={patternOf(entity)}
-              onChange={(e) => setPatterns({ ...patterns, [slugOf(item)]: e.target.value })}
+              onChange={e => setPatterns({ ...patterns, [slugOf(item)]: e.target.value })}
             >
               {own.length > 0 ? (
                 <optgroup label={mediatorCopy('savedPatterns')}>
-                  {own.map((p) => (
+                  {own.map(p => (
                     <option key={p.id} value={savedValue(p)}>
                       {listed(p.name)} · {p.madeBy}
                     </option>
@@ -314,7 +314,7 @@ export function OppositionPicker({
               ) : null}
               {book.length > 0 ? (
                 <optgroup label={mediatorCopy('fromTheBook')}>
-                  {book.map((p) => (
+                  {book.map(p => (
                     <option key={p.name} value={bookValue(p)}>
                       {listed(p.name)}
                     </option>
@@ -339,7 +339,7 @@ export function OppositionDialogs({
   removing,
   renaming,
   onClose,
-  writes,
+  writes
 }: {
   /** The NPC Delete asks about, or null. */
   removing: TrayNpc | null
@@ -352,7 +352,7 @@ export function OppositionDialogs({
     <>
       <ConfirmDialog
         open={removing !== null}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) onClose()
         }}
         tone="danger"
@@ -372,7 +372,7 @@ export function OppositionDialogs({
 function RenameDialog({
   npc,
   onClose,
-  writes,
+  writes
 }: {
   npc: TrayNpc | null
   onClose: () => void
@@ -383,7 +383,7 @@ function RenameDialog({
   return (
     <ConfirmDialog
       open={npc !== null}
-      onOpenChange={(open) => {
+      onOpenChange={open => {
         if (!open) onClose()
       }}
       title={mediatorCopy('renameNpcTitle', { name: npc?.name ?? mediatorCopy('thisNpc') })}
@@ -396,7 +396,7 @@ function RenameDialog({
             id={renameId}
             value={newName}
             autoComplete="off"
-            onChange={(e) => setNewName(e.target.value)}
+            onChange={e => setNewName(e.target.value)}
           />
         </>
       }
@@ -405,7 +405,7 @@ function RenameDialog({
         if (newName.trim() === '') throw new Error(EMPTY_NAME)
         if (npc !== null) await writes.rename(npc, newName.trim())
       }}
-      describeError={(err) =>
+      describeError={err =>
         err instanceof Error && err.message === EMPTY_NAME
           ? EMPTY_NAME
           : mediatorCopy('thatDidNotWork')

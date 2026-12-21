@@ -23,7 +23,7 @@ describe('class kind axis marker', () => {
   test('the kind sits in the labels as a [Class | KIND] axis marker', () => {
     expect(resolveAxisMarkers(classByName('Ranger'))).toEqual([{ label: 'Class', value: 'HYBRID' }])
     expect(resolveAxisMarkers(classByName('Salvager'))).toEqual([
-      { label: 'Class', value: 'NON-ADVANCEABLE' },
+      { label: 'Class', value: 'NON-ADVANCEABLE' }
     ])
     expect(resolveAxisMarkers(classByName('Soldier'))).toEqual([{ label: 'Class', value: 'BASE' }])
   })
@@ -55,7 +55,7 @@ describe('class card rendering', () => {
       <ReferenceEntityCard data={classByName('Cyborg')} size="compact" />
     )
     const stamps = [...container.querySelectorAll('.su-badge-stamp')].filter(
-      (stamp) => stamp.textContent === 'Class'
+      stamp => stamp.textContent === 'Class'
     )
     expect(stamps).toHaveLength(1)
     expect(stamps[0]?.parentElement?.classList.contains('su-stat-cell')).toBe(true)

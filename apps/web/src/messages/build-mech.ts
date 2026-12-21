@@ -209,5 +209,5 @@ export const mechCopy = messages({
   broughtOneUpToDate: '{name} now matches {pattern}.',
   broughtAllUpToDate: '{count} Mechs now match {pattern}.',
   loadoutsPutBack: 'Put their loadouts back.',
-  loadoutsNotPutBack: 'Their loadouts could not be put back. Try again.',
+  loadoutsNotPutBack: 'Their loadouts could not be put back. Try again.'
 })

@@ -50,7 +50,7 @@ export function EntityPageStamps({
   legalStartingPattern = false,
   parent,
   homebrew = false,
-  madeBy,
+  madeBy
 }: EntityPageStampsProps) {
   const cost = meta.cost
     ? meta.cost.currency
@@ -67,7 +67,7 @@ export function EntityPageStamps({
         durations: meta.actionTypes,
         facts: [...meta.stats, ...meta.facts],
         tags: meta.tags,
-        ...(cost ? { cost } : {}),
+        ...(cost ? { cost } : {})
       }}
       nodes={{
         relation: [
@@ -76,7 +76,7 @@ export function EntityPageStamps({
               key="parent"
               tag={relation('parent', parent.label, parent.ref.name, {
                 ref: parent.ref,
-                href: parent.href,
+                href: parent.href
               })}
               linkable
               size="compact"
@@ -91,8 +91,8 @@ export function EntityPageStamps({
               wrap
             />
           ),
-          ...relationChips(meta.relations, 'compact'),
-        ],
+          ...relationChips(meta.relations, 'compact')
+        ]
       }}
       marks={
         legalStartingPattern || homebrew

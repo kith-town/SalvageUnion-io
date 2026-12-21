@@ -46,7 +46,7 @@ export type IndexEntry = {
 
 /** The open PRs whose galleries may be published: same-repository heads only. */
 export function publishable(prs: readonly PullRequest[], repo: string): PullRequest[] {
-  return prs.filter((pr) => pr.head.repo?.full_name === repo)
+  return prs.filter(pr => pr.head.repo?.full_name === repo)
 }
 
 /** The site's front page: the Preview Tour when there is one, then one row per published gallery, newest PR first. */
@@ -58,7 +58,7 @@ export function renderIndex(
   const rows = [...entries]
     .sort((a, b) => b.number - a.number)
     .map(
-      (e) => `<li><a href="./${e.number}/"><strong>#${e.number}</strong> ${escapeHtml(e.title)}</a>
+      e => `<li><a href="./${e.number}/"><strong>#${e.number}</strong> ${escapeHtml(e.title)}</a>
       <span>${escapeHtml(e.sha.slice(0, 7))} · ${escapeHtml(e.capturedAt)} · <a href="${escapeHtml(e.url)}">PR</a></span></li>`
     )
     .join('\n')
@@ -114,7 +114,7 @@ export function readGalleryMeta(dir: string, pr: PullRequest): IndexEntry | unde
     title: pr.title,
     sha: typeof meta.sha === 'string' ? meta.sha : pr.head.sha,
     capturedAt: typeof meta.capturedAt === 'string' ? meta.capturedAt : '',
-    url: pr.html_url,
+    url: pr.html_url
   }
 }
 
@@ -181,7 +181,7 @@ export async function buildSite(
 
 async function api<T>(path: string, token: string): Promise<T> {
   const res = await fetch(`https://api.github.com${path}`, {
-    headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
+    headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' }
   })
   if (!res.ok) throw new Error(`GET ${path} → ${res.status}`)
   return (await res.json()) as T
@@ -202,7 +202,7 @@ async function unpackArtifact(
   label: string
 ): Promise<boolean> {
   const zip = await fetch(artifact.archive_download_url, {
-    headers: { authorization: `Bearer ${token}` },
+    headers: { authorization: `Bearer ${token}` }
   })
   if (!zip.ok) {
     console.warn(`[gallery-pages] ${label}: download → ${zip.status}`)
@@ -244,7 +244,7 @@ export function githubSource(repo: string, token: string): GallerySource {
         `/repos/${repo}/actions/artifacts?name=gallery-${pr.number}&per_page=5`,
         token
       )
-      const artifact = artifacts.find((a) => !a.expired)
+      const artifact = artifacts.find(a => !a.expired)
       if (!artifact) return false
       return unpackArtifact(artifact, dir, token, `#${pr.number}`)
     },
@@ -259,7 +259,7 @@ export function githubSource(repo: string, token: string): GallerySource {
         return false
       }
       return unpackArtifact(artifact, dir, token, 'tour')
-    },
+    }
   }
 }
 

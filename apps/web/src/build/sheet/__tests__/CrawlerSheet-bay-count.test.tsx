@@ -17,7 +17,7 @@ const crawler = crawlerFixture({
   id: 'crawler-bays-1',
   name: 'Tenacity',
   techLevel: 2,
-  crawlerBays: [{ bayRef: 'pilot-bay' }, { bayRef: 'command-bay', condition: 'damaged' }],
+  crawlerBays: [{ bayRef: 'pilot-bay' }, { bayRef: 'command-bay', condition: 'damaged' }]
 })
 
 describe('no crawler counts its bays (R46)', () => {
@@ -41,10 +41,10 @@ describe('no crawler counts its bays (R46)', () => {
   }
 
   test('the shelf and the rail', () => {
-    expect(CRAWLER_COLUMNS.map((column) => column.title ?? column.label).join(' ')).not.toMatch(
+    expect(CRAWLER_COLUMNS.map(column => column.title ?? column.label).join(' ')).not.toMatch(
       /bays/i
     )
-    expect(crawlerRailItems(crawler).map((item) => item.label)).toEqual(['SP'])
+    expect(crawlerRailItems(crawler).map(item => item.label)).toEqual(['SP'])
   })
 })
 

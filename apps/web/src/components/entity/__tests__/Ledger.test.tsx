@@ -13,7 +13,7 @@ import { Ledger } from '../Ledger'
 const COLUMNS: readonly LedgerColumn[] = [
   { key: 'slots', label: 'Slots', title: 'Slots', kind: 'figure', phone: true },
   { key: 'rng', label: 'RNG', title: 'Range', kind: 'text' },
-  { key: 'traits', label: 'Traits', kind: 'quiet' },
+  { key: 'traits', label: 'Traits', kind: 'quiet' }
 ]
 
 const ROWS: readonly LedgerRow[] = [
@@ -22,15 +22,15 @@ const ROWS: readonly LedgerRow[] = [
     name: 'Red Laser',
     entityRef: undefined,
     href: '/systems/red-laser/',
-    cells: [3, 'Long', 'Energy'],
+    cells: [3, 'Long', 'Energy']
   },
   {
     id: 'b',
     name: 'Locker',
     entityRef: undefined,
     href: '/systems/locker/',
-    cells: [0, '', undefined],
-  },
+    cells: [0, '', undefined]
+  }
 ]
 
 const draw = (props: Partial<Parameters<typeof Ledger>[0]> = {}) =>
@@ -73,7 +73,7 @@ describe('Ledger: one framed table (L1, L2)', () => {
   test('each column label is a mini ink stamp over its column', () => {
     const { container } = draw()
     const heads = Array.from(container.querySelectorAll('thead th')).slice(1)
-    expect(heads.map((th) => th.textContent)).toEqual(['Slots', 'RNG', 'Traits'])
+    expect(heads.map(th => th.textContent)).toEqual(['Slots', 'RNG', 'Traits'])
     for (const th of heads) expect(th.querySelector('[class*="su-badge"]')).not.toBeNull()
   })
 
@@ -95,17 +95,17 @@ describe('Ledger: rows and columns (L4, L5)', () => {
   test('an absent value is a dash; a zero is a value', () => {
     const { container } = draw()
     const cells = Array.from(bodyRows(container)[1]?.querySelectorAll('td') ?? [])
-    expect(cells.map((td) => td.textContent)).toEqual(['0', '—', '—'])
-    expect(cells.map((td) => td.hasAttribute('data-empty'))).toEqual([false, true, true])
+    expect(cells.map(td => td.textContent)).toEqual(['0', '—', '—'])
+    expect(cells.map(td => td.hasAttribute('data-empty'))).toEqual([false, true, true])
   })
 
   test('every row has a cell a column, in the columns order', () => {
     const { container } = draw()
     for (const row of bodyRows(container)) {
-      expect(Array.from(row.querySelectorAll('td')).map((td) => td.dataset.kind)).toEqual([
+      expect(Array.from(row.querySelectorAll('td')).map(td => td.dataset.kind)).toEqual([
         'figure',
         'text',
-        'quiet',
+        'quiet'
       ])
     }
   })
@@ -113,7 +113,7 @@ describe('Ledger: rows and columns (L4, L5)', () => {
 
 describe('Ledger: hidden rows size the columns (chrome K17)', () => {
   const HIDDEN: readonly LedgerRow[] = [
-    { id: 'c', name: 'Mega Laser Cannon', entityRef: undefined, cells: ['', '', ''] },
+    { id: 'c', name: 'Mega Laser Cannon', entityRef: undefined, cells: ['', '', ''] }
   ]
   // A list whose shown rows fill no Traits: the hidden row that does keeps it.
   const shown: readonly LedgerRow[] = [{ ...(ROWS[1] as LedgerRow), cells: [0, 'Close', ''] }]
@@ -180,7 +180,7 @@ describe('Ledger: a head stamp sorts only where the list asks (L2)', () => {
   test('its sorting labels are one Tab stop, the sorted one, and the arrows move between them (r6 E13)', () => {
     const { container } = draw({ onSort: () => {}, sort: { key: 'rng', descending: false } })
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('thead button')]
-    expect(buttons.map((b) => b.tabIndex)).toEqual([-1, -1, 0, -1])
+    expect(buttons.map(b => b.tabIndex)).toEqual([-1, -1, 0, -1])
     const rng = buttons[2] as HTMLButtonElement
     act(() => rng.focus())
     act(() => {
@@ -196,7 +196,7 @@ describe('Ledger: a head stamp sorts only where the list asks (L2)', () => {
     })
     expect(document.activeElement).toBe(buttons[3] as HTMLButtonElement)
     // The stop follows the focus, so Tab comes back where it left.
-    expect(buttons.map((b) => b.tabIndex)).toEqual([-1, -1, -1, 0])
+    expect(buttons.map(b => b.tabIndex)).toEqual([-1, -1, -1, 0])
   })
 
   test('sortTab false: the stamps sort and the tab stays a title (L2, a mark beside it)', () => {
@@ -213,10 +213,10 @@ describe('Ledger: a picker is the same Ledger in select (L7)', () => {
     const { container, getAllByRole } = draw({ select: { selected: 'b', onSelect } })
     const radios = getAllByRole('radio') as HTMLInputElement[]
     expect(radios).toHaveLength(2)
-    expect(new Set(radios.map((radio) => radio.name)).size).toBe(1)
-    expect(radios.map((radio) => radio.checked)).toEqual([false, true])
+    expect(new Set(radios.map(radio => radio.name)).size).toBe(1)
+    expect(radios.map(radio => radio.checked)).toEqual([false, true])
     const rows = bodyRows(container)
-    expect(rows.map((row) => row.hasAttribute('data-picked'))).toEqual([false, true])
+    expect(rows.map(row => row.hasAttribute('data-picked'))).toEqual([false, true])
     expect(container.querySelector('tbody a')).toBeNull()
     fireEvent.click(radios[0] as HTMLInputElement)
     expect(onSelect).toHaveBeenCalledWith('a')
@@ -253,9 +253,9 @@ describe('rules markup in a cell', () => {
           name: 'Override',
           entityRef: undefined,
           href: '/abilities/override/',
-          cells: [1, '', 'Use an Ability with the [[Hacking]] Trait'],
-        },
-      ],
+          cells: [1, '', 'Use an Ability with the [[Hacking]] Trait']
+        }
+      ]
     })
     expect(container.innerHTML).not.toContain('[[')
     expect(container.textContent).toContain('the Hacking Trait')

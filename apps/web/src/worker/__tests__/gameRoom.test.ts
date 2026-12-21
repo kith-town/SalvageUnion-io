@@ -34,7 +34,7 @@ function storage() {
     deleteAll: async () => {
       const tables = db.query("select name from sqlite_master where type = 'table'").all()
       for (const { name } of tables as { name: string }[]) db.run(`drop table "${name}"`)
-    },
+    }
   }
 }
 
@@ -48,7 +48,7 @@ function room(gameId: string, env: Record<string, unknown> = {}) {
     storage: store,
     blockConcurrencyWhile: async (fn: () => Promise<void>) => fn(),
     getWebSockets: () => [],
-    waitUntil: (promise: Promise<unknown>) => void waiting.push(promise),
+    waitUntil: (promise: Promise<unknown>) => void waiting.push(promise)
   }
   const game = new GameRoom(ctx as never, env as never)
   made.set(gameId, game)
@@ -65,10 +65,10 @@ Object.assign(exports, {
       shelves.set(userId, shelf)
       return {
         accept: async (parcel: UnitParcel) => void shelf.parcels.push(parcel),
-        leftGame: async (gameId: string) => void shelf.left.push(gameId),
+        leftGame: async (gameId: string) => void shelf.left.push(gameId)
       }
-    },
-  },
+    }
+  }
 })
 
 async function seeded(gameId: string, env: Record<string, unknown> = {}) {
@@ -89,7 +89,7 @@ describe('the Game room Durable Object', () => {
     expect(game.health().schema).toBeGreaterThan(0)
     expect(game.act(PLAYER, 'read', undefined as never)).toMatchObject({
       ok: true,
-      value: { gameId: 'g-acts', name: 'Tenacity' },
+      value: { gameId: 'g-acts', name: 'Tenacity' }
     })
     const op = {
       id: 'op-1',
@@ -98,17 +98,17 @@ describe('the Game room Durable Object', () => {
       at: 0,
       kind: 'manual' as const,
       source: 'live-sheet',
-      patch: { motto: 'Keep moving' },
+      patch: { motto: 'Keep moving' }
     }
     expect(game.act(PLAYER, 'submit', { ops: [op] })).toMatchObject({
       ok: true,
-      value: { ok: true },
+      value: { ok: true }
     })
     expect(game.unitsFor(PLAYER)).toMatchObject([{ id: 'p1', body: { motto: 'Keep moving' } }])
     expect(game.unitsFor('d-stranger')).toEqual([])
     expect(await game.unit(PLAYER, 'p1')).toMatchObject({
       ownerName: 'Player',
-      vitals: { kind: 'pilot' },
+      vitals: { kind: 'pilot' }
     })
     expect(await game.unit('d-stranger', 'p1')).toBeNull()
   })
@@ -121,7 +121,7 @@ describe('the Game room Durable Object', () => {
       unitId: 'p1',
       actor: PLAYER,
       to: { kind: 'game', gameId: 'g-to' },
-      at: Date.now() - 120_000,
+      at: Date.now() - 120_000
     })
     expect(store.state.alarm).not.toBeNull()
     await from.alarm()
@@ -140,7 +140,7 @@ describe('the Game room Durable Object', () => {
       unitId: 'p1',
       actor: PLAYER,
       to: { kind: 'game', gameId: 'g-fresh-to' },
-      at: Date.now(),
+      at: Date.now()
     })
     store.state.alarm = null
     await from.alarm()
@@ -159,13 +159,13 @@ describe('the Game room Durable Object', () => {
     game.act(CREATOR, 'mediator.addNpc', { body: { name: 'Raider' } })
     expect(await game.disband(PLAYER)).toEqual({
       ok: false,
-      refusal: 'Only the Mediator can do that',
+      refusal: 'Only the Mediator can do that'
     })
     expect(await game.disband(CREATOR)).toEqual({ ok: true, value: null })
-    expect(shelves.get(PLAYER)?.parcels.map((p) => p.unit.id)).toEqual(['p1'])
+    expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p1'])
     // What was on the field went with the Game (MD3-03): a shelf here has no
     // act that takes a tray, so handing one over would have failed the ending.
-    expect(shelves.get(CREATOR)?.parcels.map((p) => p.unit.kind)).not.toContain('npc')
+    expect(shelves.get(CREATOR)?.parcels.map(p => p.unit.kind)).not.toContain('npc')
     // Each member's room drops the Game from its list.
     expect(shelves.get(CREATOR)?.left).toEqual(['g-end'])
     expect(shelves.get(PLAYER)?.left).toEqual(['g-end'])
@@ -178,22 +178,22 @@ describe('the Game room Durable Object', () => {
     // The Mediator stays: the Game is theirs to hand over or delete.
     expect(await game.dismiss(CREATOR, CREATOR)).toEqual({
       ok: false,
-      refusal: 'The Mediator cannot leave their own Game: hand it over or delete it instead',
+      refusal: 'The Mediator cannot leave their own Game: hand it over or delete it instead'
     })
     // Nobody but the Mediator removes someone else.
     expect(await game.dismiss(PLAYER, CREATOR)).toMatchObject({ ok: false })
     expect(await game.dismiss('d-stranger', PLAYER)).toEqual({
       ok: false,
-      refusal: 'Not a member of this Game',
+      refusal: 'Not a member of this Game'
     })
     expect(await game.dismiss(PLAYER, PLAYER)).toEqual({ ok: true, value: null })
-    expect(shelves.get(PLAYER)?.parcels.map((p) => p.unit.id)).toEqual(['p1'])
+    expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p1'])
     expect(shelves.get(PLAYER)?.left).toEqual(['g-leave'])
     expect(await game.unit(CREATOR, 'p1')).toBeNull()
     expect(game.act(PLAYER, 'read', undefined as never)).toEqual({ ok: true, value: null })
     expect(game.act(CREATOR, 'read', undefined as never)).toMatchObject({
       ok: true,
-      value: { memberCount: 1 },
+      value: { memberCount: 1 }
     })
   })
 
@@ -207,17 +207,17 @@ describe('the Game room Durable Object', () => {
     const pairing = {
       type: 'mech-to-pilot' as const,
       from: { type: 'mech' as const, id: 'm1' },
-      to: { type: 'pilot' as const, id: 'p1' },
+      to: { type: 'pilot' as const, id: 'p1' }
     }
     expect(game.act(PLAYER, 'drawLink', { link: pairing })).toMatchObject({ ok: true })
     expect(await game.dismiss(PLAYER, PLAYER)).toEqual({ ok: true, value: null })
     // Both parcels carry the pairing, so the Training Bay keeps it once it
     // holds both ends (the second to arrive: `AccountTransit.accept`).
-    const pairings = (p: UnitParcel) => p.links.filter((l) => l.type === 'mech-to-pilot').length
-    const home = shelves.get(PLAYER)?.parcels.map((p) => [p.unit.id, pairings(p)])
+    const pairings = (p: UnitParcel) => p.links.filter(l => l.type === 'mech-to-pilot').length
+    const home = shelves.get(PLAYER)?.parcels.map(p => [p.unit.id, pairings(p)])
     expect(home?.sort()).toEqual([
       ['m1', 1],
-      ['p1', 1],
+      ['p1', 1]
     ])
     expect(await game.unit(CREATOR, 'p1')).toBeNull()
     expect(await game.unit(CREATOR, 'm1')).toBeNull()
@@ -227,10 +227,10 @@ describe('the Game room Durable Object', () => {
     shelves.clear()
     const { game } = await seeded('g-remove')
     expect(await game.dismiss(CREATOR, PLAYER)).toEqual({ ok: true, value: null })
-    expect(shelves.get(PLAYER)?.parcels.map((p) => p.unit.id)).toEqual(['p1'])
+    expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p1'])
     expect(game.act(CREATOR, 'members', undefined as never)).toMatchObject({
       ok: true,
-      value: [{ userId: CREATOR }],
+      value: [{ userId: CREATOR }]
     })
   })
 
@@ -239,7 +239,7 @@ describe('the Game room Durable Object', () => {
     const { game, store } = room(gameId)
     game.act(CREATOR, 'createFromTemplate', {
       templateId: 'starter-set',
-      profile: profile('Org'),
+      profile: profile('Org')
     })
     const code = game.act(CREATOR, 'inviteCode', undefined as never)
     if (!code.ok) throw new Error(code.refusal)
@@ -261,8 +261,8 @@ describe('the Game room Durable Object', () => {
         }[]
       ).sort((a, b) => a.id.localeCompare(b.id))
     const pilots = units()
-      .filter((unit) => unit.kind === 'pilot')
-      .map((unit) => unit.id)
+      .filter(unit => unit.kind === 'pilot')
+      .map(unit => unit.id)
     return { game, read, units, pilots }
   }
 
@@ -272,13 +272,13 @@ describe('the Game room Durable Object', () => {
     const { game, read, units, pilots } = await fromTemplate('g-pregen')
     const pregen = pilots[0] as string
     const before = units()
-    expect(read().templateUnitIds?.slice().sort()).toEqual(before.map((unit) => unit.id))
+    expect(read().templateUnitIds?.slice().sort()).toEqual(before.map(unit => unit.id))
     expect(game.act(CREATOR, 'assign', { unitId: pregen, userId: PLAYER }).ok).toBe(true)
     // The mech it came with was handed out with it.
     expect(
       units()
-        .filter((unit) => unit.owner_id === PLAYER)
-        .map((unit) => unit.kind)
+        .filter(unit => unit.owner_id === PLAYER)
+        .map(unit => unit.kind)
         .sort()
     ).toEqual(['mech', 'pilot'])
     const own = pilotFixture({ id: 'p-own', name: 'Own', callsign: 'OWN', classRef: 'salvager' })
@@ -286,11 +286,11 @@ describe('the Game room Durable Object', () => {
 
     expect(await game.dismiss(CREATOR, PLAYER)).toEqual({ ok: true, value: null })
     // Only what they brought went to their Training Bay.
-    expect(shelves.get(PLAYER)?.parcels.map((p) => p.unit.id)).toEqual(['p-own'])
+    expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p-own'])
     // The Game's own are all still here, and nobody holds them.
     expect(units()).toEqual(before)
-    expect(units().every((unit) => unit.owner_id === null)).toBe(true)
-    expect(read().templateUnitIds?.slice().sort()).toEqual(before.map((unit) => unit.id))
+    expect(units().every(unit => unit.owner_id === null)).toBe(true)
+    expect(read().templateUnitIds?.slice().sort()).toEqual(before.map(unit => unit.id))
   })
 
   test('a player who leaves on their own leaves the Game’s Pilots too', async () => {
@@ -309,36 +309,36 @@ describe('the Game room Durable Object', () => {
     const { game, read, units, pilots } = await fromTemplate('g-shelve')
     const [spare, taken] = pilots as [string, string]
     const before = read()
-    const kind = new Map(units().map((unit) => [unit.id, unit.kind]))
+    const kind = new Map(units().map(unit => [unit.id, unit.kind]))
     // Not a player's to do, and not one a player holds.
     expect(await game.shelve(PLAYER, spare)).toMatchObject({ ok: false })
     expect(game.act(CREATOR, 'assign', { unitId: taken, userId: PLAYER }).ok).toBe(true)
     expect(await game.shelve(CREATOR, taken)).toEqual({
       ok: false,
-      refusal: 'That Pilot is assigned to a player: unassign it first',
+      refusal: 'That Pilot is assigned to a player: unassign it first'
     })
 
     const went = await game.shelve(CREATOR, spare)
     if (!went.ok) throw new Error(went.refusal)
-    expect(went.value.map((id) => kind.get(id)).sort()).toEqual(['mech', 'pilot'])
+    expect(went.value.map(id => kind.get(id)).sort()).toEqual(['mech', 'pilot'])
     const parcels = shelves.get(CREATOR)?.parcels ?? []
-    expect(parcels.map((p) => p.unit.id).sort()).toEqual([...went.value].sort())
+    expect(parcels.map(p => p.unit.id).sort()).toEqual([...went.value].sort())
     // Both arrive the Organiser's, still assigned to each other.
     for (const parcel of parcels) {
       expect(parcel.unit.ownerId).toBe(CREATOR)
-      expect(parcel.links.filter((l) => l.type === 'mech-to-pilot')).toHaveLength(1)
+      expect(parcel.links.filter(l => l.type === 'mech-to-pilot')).toHaveLength(1)
     }
     // Seats count only the Pilots still on the roster.
     expect(read().pilotCount).toBe(before.pilotCount - 1)
     expect(read().mechCount).toBe(before.mechCount - 1)
-    expect(units().some((unit) => went.value.includes(unit.id))).toBe(false)
+    expect(units().some(unit => went.value.includes(unit.id))).toBe(false)
   })
 
   test('Undo puts back only what was taken off this roster, never another unit by id', async () => {
     shelves.clear()
     const { game, units, pilots } = await fromTemplate('g-unshelve')
     const [spare] = pilots as [string]
-    const before = units().map((unit) => unit.id)
+    const before = units().map(unit => unit.id)
     const refusal = 'Only what was taken off this roster can be put back'
     // Nothing was taken yet: no id is one the Undo may bring in.
     expect(await game.unshelve(CREATOR, ['somebody-elses-pilot'])).toEqual({ ok: false, refusal })
@@ -347,17 +347,17 @@ describe('the Game room Durable Object', () => {
     // One id it did not take refuses the whole Undo, and nothing moves in.
     expect(await game.unshelve(CREATOR, [...went.value, 'somebody-elses-pilot'])).toEqual({
       ok: false,
-      refusal,
+      refusal
     })
     expect(await game.unshelve(PLAYER, went.value)).toMatchObject({ ok: false })
-    expect(units().map((unit) => unit.id)).toEqual(before.filter((id) => !went.value.includes(id)))
+    expect(units().map(unit => unit.id)).toEqual(before.filter(id => !went.value.includes(id)))
   })
 
   test('a Pilot the Game did not come with is never taken off this way', async () => {
     const { game } = await seeded('g-shelve-own')
     expect(await game.shelve(CREATOR, 'p1')).toEqual({
       ok: false,
-      refusal: 'Only a Pilot this Game came with can be taken off its roster',
+      refusal: 'Only a Pilot this Game came with can be taken off its roster'
     })
   })
 
@@ -375,23 +375,23 @@ describe('the Game room Durable Object', () => {
     game.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
     expect(game.act(CREATOR, 'downtime.begin', undefined as never)).toEqual({
       ok: true,
-      value: true,
+      value: true
     })
     // A second press while it runs begins nothing, so counts nothing.
     expect(game.act(CREATOR, 'downtime.begin', undefined as never)).toEqual({
       ok: true,
-      value: false,
+      value: false
     })
     // A group session started counts too, once.
     expect(game.act(CREATOR, 'session.start', undefined as never)).toEqual({
       ok: true,
-      value: true,
+      value: true
     })
     game.act(CREATOR, 'session.start', undefined as never)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
     expect(db.sqlite.query('select key, count from usage_counts order by key').all()).toEqual([
       { key: 'downtime:game', count: 1 },
-      { key: 'session:game', count: 1 },
+      { key: 'session:game', count: 1 }
     ])
   })
 
@@ -400,18 +400,18 @@ describe('the Game room Durable Object', () => {
     const { game, waiting } = made
     expect(game.act(PLAYER, 'safety.showStop', undefined as never)).toEqual({
       ok: true,
-      value: true,
+      value: true
     })
     expect(waiting).toHaveLength(1)
     // No relay configured: the post is skipped, and the game stays paused.
     await Promise.all(waiting)
     expect(game.act(PLAYER, 'safety.stopSign', undefined as never)).toMatchObject({
-      value: { stop: { mine: true } },
+      value: { stop: { mine: true } }
     })
     game.act(PLAYER, 'safety.liftStop', undefined as never)
     expect(game.act(PLAYER, 'safety.showStop', undefined as never)).toEqual({
       ok: true,
-      value: false,
+      value: false
     })
     expect(waiting).toHaveLength(1)
   })
@@ -419,12 +419,12 @@ describe('the Game room Durable Object', () => {
   test('the Mediator’s alert is posted after the act; a refused one is not', async () => {
     const { game, waiting } = await seeded('g-alert')
     expect(game.act(PLAYER, 'changeLog.broadcast', { message: 'Dust storm' })).toMatchObject({
-      ok: false,
+      ok: false
     })
     expect(waiting).toHaveLength(0)
     game.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
     expect(game.act(CREATOR, 'changeLog.broadcast', { message: 'Dust storm' })).toMatchObject({
-      ok: true,
+      ok: true
     })
     expect(waiting).toHaveLength(1)
     await Promise.all(waiting)
@@ -437,7 +437,7 @@ describe('the Game room Durable Object', () => {
       unitId: 'p1',
       actor: PLAYER,
       to: { kind: 'game', gameId: 'g-nowhere' },
-      at: Date.now() - 120_000,
+      at: Date.now() - 120_000
     })
     store.state.alarm = null
     await game.alarm()

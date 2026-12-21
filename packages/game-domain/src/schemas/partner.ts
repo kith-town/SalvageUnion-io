@@ -127,7 +127,7 @@ export const PartnerInstanceSchema = z
      * Companion 3, Sestra Drone 3; Auto-Turret carries 0 and is Immobile, so its
      * hold is structurally absent rather than an empty container.
      */
-    cargoLots: z.array(CargoLotSchema).optional(),
+    cargoLots: z.array(CargoLotSchema).optional()
   })
   .strict()
 

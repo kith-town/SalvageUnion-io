@@ -49,7 +49,7 @@ import {
   TitledBox,
   tokens,
   useDisclosure,
-  useSearchCombobox,
+  useSearchCombobox
 } from '../../components/index'
 import { buildChapters } from '../../lib/chapters'
 import { useGameData } from '../../lib/useGameData'
@@ -68,20 +68,20 @@ defineSearchBox(StSearch)
  */
 const CHAPTERS = {
   columnGap: tokens.space[24],
-  columns: '3 15rem',
+  columns: '3 15rem'
 } satisfies CSSProperties
 
 /** Multi-column has no row gap, so each chapter carries its own. */
 const CHAPTER = {
   breakInside: 'avoid',
-  marginBlockEnd: tokens.space[24],
+  marginBlockEnd: tokens.space[24]
 } satisfies CSSProperties
 
 /** The results under the field: a panel of their own, scrolling past its height. */
 const LISTBOX = {
   marginTop: tokens.space[8],
   maxHeight: 260,
-  overflowY: 'auto',
+  overflowY: 'auto'
 } satisfies CSSProperties
 
 const BACK_ROW = { marginBottom: tokens.space[8] } satisfies CSSProperties
@@ -94,14 +94,14 @@ const FRAME_BODY = {
   display: 'flex',
   flexDirection: 'column',
   height: '70vh',
-  minHeight: 0,
+  minHeight: 0
 } satisfies CSSProperties
 
 /** Home view: the search box + the SRD's Contents chapters. */
 function SrdHome({
   ready,
   onPickSchema,
-  onPickEntity,
+  onPickEntity
 }: {
   ready: boolean
   onPickSchema: (schemaName: string, label: string) => void
@@ -117,16 +117,16 @@ function SrdHome({
     submit,
     listboxId,
     optionId,
-    announcement,
+    announcement
   } = useSearchCombobox({
     ready,
-    onSubmit: (result) => {
+    onSubmit: result => {
       if (result.kind === 'entity') {
         onPickEntity(result.entity)
       } else if (result.kind === 'schema') {
         onPickSchema(result.schemaId, result.title)
       }
-    },
+    }
   })
 
   // Only built once the ORM is ready — `buildChapters` reads it.
@@ -150,7 +150,7 @@ function SrdHome({
           placeholder={mediatorCopy('searchTheReferenceChassisSystems')}
           autoComplete="off"
           value={query}
-          onChange={(e) => handleInput(e.target.value)}
+          onChange={e => handleInput(e.target.value)}
           aria-label={mediatorCopy('searchTheReference')}
           // The same wiring the kit's `st-search` writes (`SearchBox`), so the
           // field is a combobox in any markup rendered without the element.
@@ -172,7 +172,7 @@ function SrdHome({
             ready={ready}
             results={results}
             optionId={optionId}
-            modelOf={(r) => (r.kind === 'entity' ? toEntityModel(r.entity) : undefined)}
+            modelOf={r => (r.kind === 'entity' ? toEntityModel(r.entity) : undefined)}
             target={{ open: submit }}
             style={LISTBOX}
           />
@@ -181,15 +181,15 @@ function SrdHome({
 
       {ready ? (
         <div style={CHAPTERS}>
-          {chapters.map((chapter) => (
+          {chapters.map(chapter => (
             <div key={chapter.id} style={CHAPTER}>
               <ContentsChapter
                 id={`srd-explorer-${chapter.id}`}
                 title={chapter.title}
                 tone={chapter.tone}
-                rows={chapter.rows.map((row) => ({
+                rows={chapter.rows.map(row => ({
                   ...row,
-                  onOpen: () => onPickSchema(row.schemaId, row.label),
+                  onOpen: () => onPickSchema(row.schemaId, row.label)
                 }))}
               />
             </div>
@@ -228,7 +228,7 @@ type SrdFrame = (body: ReactNode, top?: ReactNode) => ReactNode
 
 export function SrdExplorer({
   onClose,
-  fold,
+  fold
 }: {
   onClose?: () => void
   /**
@@ -286,7 +286,7 @@ function SrdBody({
   ready,
   view,
   setView,
-  frame,
+  frame
 }: {
   ready: boolean
   view: SrdView
@@ -323,11 +323,11 @@ function SrdBody({
         selected={NOTHING_SELECTED}
         title={label}
         emptyMessage={mediatorCopy('noEntries')}
-        onOpen={(id) => {
-          const entity = SalvageUnionReference.findIn(schemaName, (e) => e.id === id)
+        onOpen={id => {
+          const entity = SalvageUnionReference.findIn(schemaName, e => e.id === id)
           if (entity) setView({ kind: 'entity', entity, from: { schemaName, label } })
         }}
-        idOf={(item) => item.id}
+        idOf={item => item.id}
       />
     )
   }
@@ -339,7 +339,7 @@ function SrdBody({
         onPickSchema={(schemaName, label) => {
           if (isSchemaName(schemaName)) setView({ kind: 'category', schemaName, label })
         }}
-        onPickEntity={(entity) => setView({ kind: 'entity', entity, from: 'home' })}
+        onPickEntity={entity => setView({ kind: 'entity', entity, from: 'home' })}
       />
     </div>
   )

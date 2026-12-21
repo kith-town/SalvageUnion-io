@@ -16,7 +16,7 @@ import {
   resolveDroneOwnLoadout,
   resolveNestedEntities,
   resolvePatternDrones,
-  resolvePatternGroups,
+  resolvePatternGroups
 } from '../resolveNestedEntities'
 
 const chassis = (name: string): RefMetaEntity => {
@@ -27,16 +27,16 @@ const chassis = (name: string): RefMetaEntity => {
 
 const pattern = (chassisName: string, patternName: string): RefObjectPattern => {
   const patterns = (chassis(chassisName) as { patterns?: RefObjectPattern[] }).patterns ?? []
-  const match = patterns.find((p) => p.name === patternName)
+  const match = patterns.find(p => p.name === patternName)
   if (!match) throw new Error(`fixture missing: pattern ${chassisName}/${patternName}`)
   return match
 }
 
 const names = (entities: readonly RefEntity[]): string[] =>
-  entities.map((e) => ('name' in e && typeof e.name === 'string' ? e.name : '?'))
+  entities.map(e => ('name' in e && typeof e.name === 'string' ? e.name : '?'))
 
 const group = (groups: ReturnType<typeof resolveNestedEntities>, label: string) =>
-  groups.find((g) => g.label === label)
+  groups.find(g => g.label === label)
 
 describe('resolveNestedEntities', () => {
   test('an OBJECT-shaped chassis ability naming a drone resolves it into "Drones"', () => {
@@ -51,8 +51,8 @@ describe('resolveNestedEntities', () => {
           'some-ability-id',
           { name: 'Controller', drone: 'Sestra Drone' },
           { name: 'No drone here' },
-          null,
-        ],
+          null
+        ]
       })
     )
     expect(names(group(groups, 'Drones')?.entities ?? [])).toEqual(['Sestra Drone'])
@@ -64,8 +64,8 @@ describe('resolveNestedEntities', () => {
         chassisAbilities: [
           { drone: 'Sestra Drone' },
           { drone: 'Sestra Drone' },
-          { drone: 'No Such Drone' },
-        ],
+          { drone: 'No Such Drone' }
+        ]
       })
     )
     expect(group(groups, 'Drones')?.entities).toHaveLength(1)
@@ -106,16 +106,16 @@ describe('resolveNestedEntities', () => {
 describe('resolvePatternGroups', () => {
   test("a pattern's systems, modules and drones each resolve into their own group", () => {
     const groups = resolvePatternGroups(pattern('Little Sestra', 'Surveyor'))
-    expect(groups.map((g) => g.label)).toEqual(['Systems', 'Modules', 'Drones'])
+    expect(groups.map(g => g.label)).toEqual(['Systems', 'Modules', 'Drones'])
     expect(names(group(groups, 'Systems')?.entities ?? [])).toEqual([
       'Green Laser',
       'Escape Hatch',
       'Locomotion System',
-      'Tracking Node',
+      'Tracking Node'
     ])
     expect(names(group(groups, 'Modules')?.entities ?? [])).toEqual([
       'Comms Module',
-      'Reactor Flare',
+      'Reactor Flare'
     ])
     expect(names(group(groups, 'Drones')?.entities ?? [])).toEqual(['Sestra Drone'])
   })
@@ -123,7 +123,7 @@ describe('resolvePatternGroups', () => {
   test('a name that resolves to nothing is dropped rather than rendered blank', () => {
     const groups = resolvePatternGroups({
       name: 'Fake',
-      systems: [{ name: 'Green Laser' }, { name: 'No Such System' }],
+      systems: [{ name: 'Green Laser' }, { name: 'No Such System' }]
     } as RefObjectPattern)
     expect(names(group(groups, 'Systems')?.entities ?? [])).toEqual(['Green Laser'])
   })
@@ -144,7 +144,7 @@ describe('resolvePatternGroups', () => {
       'Escape Hatch',
       'Locomotion System',
       'Personnel Transport Pod',
-      'Shotgun Pit',
+      'Shotgun Pit'
     ])
   })
 
@@ -154,9 +154,9 @@ describe('resolvePatternGroups', () => {
     const systems = names(
       group(resolvePatternGroups(pattern('Leviathan', 'Destroyer')), 'Systems')?.entities ?? []
     )
-    expect(systems.filter((n) => n === '.50 Cal Machine Gun')).toHaveLength(6)
-    expect(systems.filter((n) => n === 'Red Laser')).toHaveLength(3)
-    expect(systems.filter((n) => n === '30mm Autocannon')).toHaveLength(2)
+    expect(systems.filter(n => n === '.50 Cal Machine Gun')).toHaveLength(6)
+    expect(systems.filter(n => n === 'Red Laser')).toHaveLength(3)
+    expect(systems.filter(n => n === '30mm Autocannon')).toHaveLength(2)
   })
 
   test('a multiple spelled as REPEATED ENTRIES (no `count`) also survives', () => {
@@ -167,14 +167,14 @@ describe('resolvePatternGroups', () => {
     const systems = names(
       group(resolvePatternGroups(pattern('Trooper', 'DronTek')), 'Systems')?.entities ?? []
     )
-    expect(systems.filter((n) => n === 'Articulated Rigging Arm')).toHaveLength(2)
-    expect(systems.filter((n) => n === 'Chaff Launcher')).toHaveLength(2)
+    expect(systems.filter(n => n === 'Articulated Rigging Arm')).toHaveLength(2)
+    expect(systems.filter(n => n === 'Chaff Launcher')).toHaveLength(2)
   })
 
   test('a count of 1 (or none) still renders exactly one card', () => {
     const groups = resolvePatternGroups({
       name: 'Fake',
-      systems: [{ name: 'Green Laser', count: 1 }, { name: 'Escape Hatch' }],
+      systems: [{ name: 'Green Laser', count: 1 }, { name: 'Escape Hatch' }]
     } as RefObjectPattern)
     expect(names(group(groups, 'Systems')?.entities ?? [])).toEqual(['Green Laser', 'Escape Hatch'])
   })
@@ -184,7 +184,7 @@ describe('resolvePatternGroups', () => {
     // that would invent a card the loadout does not hold.
     const groups = resolvePatternGroups({
       name: 'Fake',
-      systems: [{ name: 'Green Laser', count: 0 }, { name: 'Escape Hatch' }],
+      systems: [{ name: 'Green Laser', count: 0 }, { name: 'Escape Hatch' }]
     } as RefObjectPattern)
     expect(names(group(groups, 'Systems')?.entities ?? [])).toEqual(['Escape Hatch'])
   })
@@ -192,7 +192,7 @@ describe('resolvePatternGroups', () => {
   test('a group whose every entry has count 0 is dropped entirely', () => {
     const groups = resolvePatternGroups({
       name: 'Fake',
-      systems: [{ name: 'Green Laser', count: 0 }],
+      systems: [{ name: 'Green Laser', count: 0 }]
     } as RefObjectPattern)
     expect(group(groups, 'Systems')).toBeUndefined()
   })
@@ -200,7 +200,7 @@ describe('resolvePatternGroups', () => {
   test('a module `count` expands the same way a system count does', () => {
     const groups = resolvePatternGroups({
       name: 'Fake',
-      modules: [{ name: 'Comms Module', count: 3 }],
+      modules: [{ name: 'Comms Module', count: 3 }]
     } as RefObjectPattern)
     expect(group(groups, 'Modules')?.entities).toHaveLength(3)
   })
@@ -222,7 +222,7 @@ describe('drone loadouts', () => {
 
   test('resolveChassisDrone returns undefined when no ability names a drone', () => {
     const noDrone = SalvageUnionReference.Chassis.all().find(
-      (c) => resolveChassisDrone(c as RefMetaEntity) === undefined
+      c => resolveChassisDrone(c as RefMetaEntity) === undefined
     )
     expect(noDrone).toBeDefined()
     expect(resolveChassisDrone(noDrone as RefMetaEntity)).toBeUndefined()
@@ -235,7 +235,7 @@ describe('drone loadouts', () => {
     expect(names(loadouts[0]?.systems ?? [])).toEqual([
       'Long Barrelled Green Laser',
       'High Gain Antenna',
-      'Cargo Pod',
+      'Cargo Pod'
     ])
     expect(names(loadouts[0]?.modules ?? [])).toEqual(['Survey Scanner', 'M315 Motion Scanner'])
     // No `ref` on this config — the config name IS the stat block, so there is
@@ -249,17 +249,17 @@ describe('drone loadouts', () => {
     const loadouts = resolvePatternDrones(pattern('Big Brother', 'DronTek'))
     expect(loadouts).toHaveLength(4)
     // Each is an INSTANCE over the one shared 'Big Brother Drone' stat block.
-    expect(loadouts.map((l) => (l.drone as { name?: string }).name)).toEqual([
+    expect(loadouts.map(l => (l.drone as { name?: string }).name)).toEqual([
       'Big Brother Drone',
       'Big Brother Drone',
       'Big Brother Drone',
-      'Big Brother Drone',
+      'Big Brother Drone'
     ])
-    expect(loadouts.map((l) => l.instanceName)).toEqual([
+    expect(loadouts.map(l => l.instanceName)).toEqual([
       'Shield Drone',
       'Anti-Missile Drone',
       'Fire Support Drone',
-      'Minelayer Drone',
+      'Minelayer Drone'
     ])
     // …and each carries its OWN kit, so they don't render as four identical cards.
     expect(names(loadouts[3]?.systems ?? [])).toEqual(['Anti-Mech Mine Layer'])
@@ -277,7 +277,7 @@ describe('drone loadouts', () => {
         name: 'Fake',
         systems: [],
         modules: [],
-        drones: [{ name: 'No Such Drone', systems: [], modules: [] }],
+        drones: [{ name: 'No Such Drone', systems: [], modules: [] }]
       })
     ).toEqual([])
   })
@@ -287,7 +287,7 @@ describe('drone loadouts', () => {
       name: 'Fake',
       systems: [],
       modules: [],
-      drones: [{ name: 'Shield Drone', ref: 'Big Brother Drone', systems: [], modules: [] }],
+      drones: [{ name: 'Shield Drone', ref: 'Big Brother Drone', systems: [], modules: [] }]
     })
     expect(loadouts).toHaveLength(1)
     expect((loadouts[0]?.drone as { name?: string })?.name).toBe('Big Brother Drone')
@@ -295,7 +295,7 @@ describe('drone loadouts', () => {
   })
 
   test("resolveDroneOwnLoadout reads the drone entity's own name arrays", () => {
-    const drone = SalvageUnionReference.findIn('drones', (d) => d.name === 'Sestra Drone')
+    const drone = SalvageUnionReference.findIn('drones', d => d.name === 'Sestra Drone')
     if (!drone) throw new Error('fixture missing: Sestra Drone')
     const loadout = resolveDroneOwnLoadout(drone as RefMetaEntity)
     expect(names(loadout.systems)).toEqual(['Hover Locomotion System'])

@@ -84,7 +84,7 @@ function designGates(page: Page): Gate[] {
     // The pane stands in the centre column, from `lg`: a phone's tabs show the sheet whole.
     if ((await page.locator('.su-play-root [role="tab"]').count()) > 0) return []
     const found: Placed[] = []
-    paneSheets += await eachSheetInPane(page, async (sheet) => {
+    paneSheets += await eachSheetInPane(page, async sheet => {
       found.push(...place(`${where}, ${sheet} in the sheet pane`, await findSheetPaneLayout(page)))
     })
     return found
@@ -105,9 +105,9 @@ function designGates(page: Page): Gate[] {
           family: 'sheet-crawler-edit',
           rule: 'flush',
           match: 'flush: Wasteland Explorer',
-          why: "the crawler's type strip wraps in Edit with its lines on no common edge",
-        },
-      ],
+          why: "the crawler's type strip wraps in Edit with its lines on no common edge"
+        }
+      ]
     },
     {
       /**
@@ -125,11 +125,11 @@ function designGates(page: Page): Gate[] {
           // A Peek opens over an index (`designRoutes`), whose CompactIndexes keep their leads.
           index: family === 'reference-index' || family === 'peek',
           chassisPage: family === 'reference-page' && /\/chassis\//.test(page.url()),
-          play: DESIGN_FAMILIES[family] === 'play',
+          play: DESIGN_FAMILIES[family] === 'play'
         }
         return place(where, await findFormFits(page, context, abilities))
       },
-      baseline: [],
+      baseline: []
     },
     {
       /**
@@ -139,7 +139,7 @@ function designGates(page: Page): Gate[] {
       gate: 'nesting-depth',
       scan: async ({ where }) =>
         place(where, [...(await findNesting(page)), ...(await findFrames(page))]),
-      baseline: [],
+      baseline: []
     },
     {
       /**
@@ -154,7 +154,7 @@ function designGates(page: Page): Gate[] {
           where,
           await findHierarchy(page, { context: DESIGN_FAMILIES[family], phone: width === 'phone' })
         ),
-      baseline: [],
+      baseline: []
     },
     {
       /**
@@ -168,7 +168,7 @@ function designGates(page: Page): Gate[] {
         return []
       },
       baseline: [],
-      finish: async () => actTwins(acts),
+      finish: async () => actTwins(acts)
     },
     {
       /**
@@ -185,10 +185,10 @@ function designGates(page: Page): Gate[] {
           where,
           await findLedgers(page, {
             index: family === 'reference-index' || family === 'peek',
-            shelves: family === 'training-bay',
+            shelves: family === 'training-bay'
           })
         ),
-      baseline: [],
+      baseline: []
     },
     {
       /**
@@ -199,7 +199,7 @@ function designGates(page: Page): Gate[] {
        */
       gate: 'cutouts',
       scan: async ({ where }) => place(where, await findCutouts(page)),
-      baseline: [],
+      baseline: []
     },
     {
       /**
@@ -209,7 +209,7 @@ function designGates(page: Page): Gate[] {
        */
       gate: 'fill-grid',
       scan: async ({ where }) => place(where, await findFillGrid(page)),
-      baseline: [],
+      baseline: []
     },
     {
       /**
@@ -220,7 +220,7 @@ function designGates(page: Page): Gate[] {
        */
       gate: 'relation-chips',
       scan: async ({ where }) => place(where, await findRelationChips(page)),
-      baseline: [],
+      baseline: []
     },
     {
       /**
@@ -235,16 +235,16 @@ function designGates(page: Page): Gate[] {
        * crawler; an NPC carries nothing, so its sheet has no sidebar.
        */
       gate: 'sheet-grammar',
-      reads: (family) => DESIGN_FAMILIES[family] === 'sheet',
+      reads: family => DESIGN_FAMILIES[family] === 'sheet',
       scan: async ({ family, where }) =>
         place(
           where,
           await findSheetGrammar(page, {
             edit: family.endsWith('-edit'),
-            carries: !family.startsWith('sheet-npc-'),
+            carries: !family.startsWith('sheet-npc-')
           })
         ),
-      baseline: [],
+      baseline: []
     },
     {
       /**
@@ -264,15 +264,15 @@ function designGates(page: Page): Gate[] {
         place(where, [
           ...(await findSiblingHeights(page)),
           ...(await findTypeFloor(page)),
-          ...(await findTabSizes(page)),
+          ...(await findTabSizes(page))
         ]),
       baseline: [],
       finish: async ({ browser, seed }) => {
-        const play = designRoutes.filter((r) => DESIGN_FAMILIES[r.family] === 'play')
+        const play = designRoutes.filter(r => DESIGN_FAMILIES[r.family] === 'play')
         const mid = await walkDesignRoutes(page, typeFloor, { seed, routes: play, widths: ['mid'] })
         await expectTouchMenus(browser, page, seed)
         return mid
-      },
+      }
     },
     {
       /**
@@ -285,7 +285,7 @@ function designGates(page: Page): Gate[] {
        */
       gate: 'strip-controls',
       scan: async ({ where }) => place(where, await findStripControls(page)),
-      baseline: [],
+      baseline: []
     },
     {
       /** Chrome K10: no tab or segment label overflows (`_tabLabels.ts`). */
@@ -298,7 +298,7 @@ function designGates(page: Page): Gate[] {
       finish: async () => {
         expect.soft(labels, 'the walk read tab and segment labels').toBeGreaterThan(50)
         return []
-      },
+      }
     },
     {
       /**
@@ -313,16 +313,16 @@ function designGates(page: Page): Gate[] {
       baseline: [],
       finish: async () => {
         const seams = await walkDesignRoutes(page, ({ where }) => readValueCells(where), {
-          routes: corpusRoutes('seam'),
+          routes: corpusRoutes('seam')
         })
         test.info().annotations.push({
           type: 'read',
-          description: `value-cells: ${cells.cells} value cells, ${cells.seams} seam stamps`,
+          description: `value-cells: ${cells.cells} value cells, ${cells.seams} seam stamps`
         })
         expect.soft(cells.cells, 'the walk read value cells').toBeGreaterThan(0)
         expect.soft(cells.seams, 'the walk read seam stamps').toBeGreaterThan(0)
         return seams
-      },
+      }
     },
     {
       /**
@@ -334,21 +334,21 @@ function designGates(page: Page): Gate[] {
        * overlaps (`overlap`) or is squeezed to a word a line (`squeezed`).
        */
       gate: 'play-sheet-pane',
-      reads: (family) => family === 'play-player' || family === 'play-solo',
+      reads: family => family === 'play-player' || family === 'play-solo',
       scan: sheetPane,
       baseline: [],
       finish: async ({ seed }) => {
         const routes = designRoutes.filter(
-          (r) => r.family === 'play-player' || r.family === 'play-solo'
+          r => r.family === 'play-player' || r.family === 'play-solo'
         )
         const wider = await walkDesignRoutes(page, sheetPane, {
           seed,
           routes,
-          widths: ['mid', 1280, 1920],
+          widths: ['mid', 1280, 1920]
         })
         expect.soft(paneSheets, 'the walk read sheets in the Play pane').toBeGreaterThan(7)
         return wider
-      },
+      }
     },
     {
       /**
@@ -358,7 +358,7 @@ function designGates(page: Page): Gate[] {
        * opens a Peek by a long press, and its tabs are the walk's.
        */
       gate: 'texture',
-      reads: (family) => ['play', 'manage'].includes(DESIGN_FAMILIES[family]),
+      reads: family => ['play', 'manage'].includes(DESIGN_FAMILIES[family]),
       scan: async ({ family, width, where }) => {
         if (DESIGN_FAMILIES[family] !== 'play') return place(where, await findBand(page))
         cockpits.add(family)
@@ -376,14 +376,14 @@ function designGates(page: Page): Gate[] {
       finish: async () => {
         test.info().annotations.push({
           type: 'overlays read',
-          description: `texture: ${overlaysRead.join('; ')}`,
+          description: `texture: ${overlaysRead.join('; ')}`
         })
         expect
           .soft([...cockpits].sort(), 'the walk reached every Cockpit')
           .toEqual(['play-mediator', 'play-player', 'play-solo'])
         return []
-      },
-    },
+      }
+    }
   ]
 }
 
@@ -394,13 +394,13 @@ const PHONE_TOUCH = { viewport: { width: 412, height: 839 }, hasTouch: true, isM
 async function expectTouchMenus(browser: Browser, page: Page, seed: Seed): Promise<void> {
   const touch = await browser.newContext({
     storageState: await page.context().storageState({ indexedDB: true }),
-    ...PHONE_TOUCH,
+    ...PHONE_TOUCH
   })
   const phone = await touch.newPage()
   const short: string[] = []
   const menus = [
     { path: at('/'), trigger: /^More for / },
-    { path: seed.playMediator, trigger: /^More$/ },
+    { path: seed.playMediator, trigger: /^More$/ }
   ]
   for (const { path, trigger } of menus) {
     await phone.goto(path)
@@ -431,13 +431,13 @@ async function expectTouchMenus(browser: Browser, page: Page, seed: Seed): Promi
  */
 function selectGates(gates: Gate[], only = process.env.E2E_DESIGN_GATES): Gate[] {
   if (!only) return gates
-  const names = only.split(',').map((n) => n.trim())
-  const unknown = names.filter((n) => !gates.some((g) => g.gate === n))
+  const names = only.split(',').map(n => n.trim())
+  const unknown = names.filter(n => !gates.some(g => g.gate === n))
   if (unknown.length) throw new Error(`E2E_DESIGN_GATES names no gate: ${unknown.join(', ')}`)
-  const held = gates.filter((g) => names.includes(g.gate))
+  const held = gates.filter(g => names.includes(g.gate))
   test.info().annotations.push({
     type: 'gates held',
-    description: `${held.map((g) => g.gate).join(', ')} (E2E_DESIGN_GATES); the rest run nightly`,
+    description: `${held.map(g => g.gate).join(', ')} (E2E_DESIGN_GATES); the rest run nightly`
   })
   return held
 }
@@ -452,11 +452,11 @@ test('every context: every layout gate', { tag: '@pr' }, async ({ page, browser 
   test.setTimeout(45 * 60_000)
   const seed = await test.step('seed the account', () => seedAccount(page))
   const gates = selectGates(designGates(page))
-  const found = new Map<Gate, DesignFinding[]>(gates.map((g) => [g, []]))
+  const found = new Map<Gate, DesignFinding[]>(gates.map(g => [g, []]))
   await test.step('walk designRoutes', () =>
     visitDesignViews(
       page,
-      async (view) => {
+      async view => {
         for (const gate of gates) {
           if (gate.reads && !gate.reads(view.family)) continue
           const into = found.get(gate) ?? []

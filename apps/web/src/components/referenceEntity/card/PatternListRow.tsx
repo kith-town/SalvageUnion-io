@@ -6,7 +6,7 @@ import {
   firstParagraphText,
   isBioTitanPattern,
   normalizePatternName,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { Box } from '../../containers/Box'
 import { Head, paintFor } from '../../entity'
@@ -45,7 +45,7 @@ const DESCRIPTION_ONLY = {
   content: true,
   image: true,
   axisMarkers: true,
-  nested: true,
+  nested: true
 } as const
 
 const READ = { kind: 'read' } as const
@@ -74,7 +74,7 @@ function PatternListRow({
   pattern,
   depth,
   hostDown,
-  NestedCard,
+  NestedCard
 }: {
   chassis: ReferenceCardEntity
   chassisName: string
@@ -110,8 +110,8 @@ function PatternListRow({
               kind: 'link',
               href,
               attrs: {
-                'aria-label': `${normalizePatternName(pattern.name)} — ${chassisName} pattern`,
-              },
+                'aria-label': `${normalizePatternName(pattern.name)} — ${chassisName} pattern`
+              }
             }
           : READ
       }
@@ -128,7 +128,7 @@ export function PatternList({
   patterns,
   depth,
   hostDown,
-  NestedCard,
+  NestedCard
 }: {
   chassis: ReferenceCardEntity
   chassisName: string
@@ -140,7 +140,7 @@ export function PatternList({
 }) {
   return (
     <ul className="su-entity-mini-list">
-      {patterns.map((pat) => (
+      {patterns.map(pat => (
         <li key={pat.name}>
           <PatternListRow
             chassis={chassis}
@@ -177,7 +177,7 @@ export function PatternListing({
   pattern,
   host,
   homebrew = false,
-  edit,
+  edit
 }: {
   chassis: ReferenceCardEntity
   chassisName: string
@@ -201,7 +201,7 @@ export function PatternListing({
   const description = firstParagraphText(pattern.content)
   // Its drones leave the groups: each carries its own loadout, listed under it.
   const loadout = useMemo(
-    () => resolvePatternGroups(pattern).filter((group) => group.label !== 'Drones'),
+    () => resolvePatternGroups(pattern).filter(group => group.label !== 'Drones'),
     [pattern]
   )
   const drones = useMemo(() => resolvePatternDrones(pattern), [pattern])

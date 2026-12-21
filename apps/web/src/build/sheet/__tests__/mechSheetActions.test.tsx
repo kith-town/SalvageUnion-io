@@ -24,7 +24,7 @@ function actionsFor(start: Mech) {
     update: async (_type: string, _id: string, fields: Partial<Mech>, meta: unknown) => {
       writes.push({ fields, meta })
       current = { ...current, ...fields }
-    },
+    }
   } as unknown as UnitsState
   const store = Object.assign(() => storeState, { getState: () => storeState })
   const { result } = renderHook(() =>
@@ -36,7 +36,7 @@ function actionsFor(start: Mech) {
 const MULE = mechFixture({
   id: 'mech-1',
   systems: ['salvaging-drill'],
-  modules: ['survey-scanner', 'survey-scanner'],
+  modules: ['survey-scanner', 'survey-scanner']
 })
 
 describe('useMechSheetActions', () => {
@@ -58,11 +58,11 @@ describe('useMechSheetActions', () => {
       result.current.addItem('system', 'salvaging-drill')
       result.current.addItem('module', 'ai-co-pilot')
     })
-    expect(writes.map((w) => w.fields)).toEqual([
+    expect(writes.map(w => w.fields)).toEqual([
       { systems: ['salvaging-drill', 'salvaging-drill'] },
-      { modules: ['survey-scanner', 'survey-scanner', 'ai-co-pilot'] },
+      { modules: ['survey-scanner', 'survey-scanner', 'ai-co-pilot'] }
     ])
-    expect(writes.every((w) => w.meta === LIVE_SHEET_MANUAL)).toBe(true)
+    expect(writes.every(w => w.meta === LIVE_SHEET_MANUAL)).toBe(true)
   })
 
   test("removing a module's last copy takes its picks with it; a copy left keeps them", async () => {
@@ -100,8 +100,8 @@ describe('useMechSheetActions', () => {
     await act(async () => {
       await result.current.repairItem('module', 'survey-scanner', 1, 2)
     })
-    expect(writes.map((w) => w.fields)).toEqual([
-      { moduleConditions: { 'survey-scanner': 'intact' } },
+    expect(writes.map(w => w.fields)).toEqual([
+      { moduleConditions: { 'survey-scanner': 'intact' } }
     ])
   })
 
@@ -112,10 +112,10 @@ describe('useMechSheetActions', () => {
       result.current.saveAppearance('   ')
       result.current.saveDescription('Rust red')
     })
-    expect(writes.map((w) => w.fields)).toEqual([
+    expect(writes.map(w => w.fields)).toEqual([
       { quirk: 'Leaks oil' },
       { appearance: undefined },
-      { description: 'Rust red' },
+      { description: 'Rust red' }
     ])
   })
 })

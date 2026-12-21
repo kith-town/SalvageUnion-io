@@ -14,7 +14,7 @@ import {
   ogCardThemeColor,
   ogCardTitle,
   ogChipsLift,
-  ogTitleSize,
+  ogTitleSize
 } from '../ogCardText'
 
 /**
@@ -34,10 +34,10 @@ const SHEET: OgCardProps = {
     { label: 'HP', value: '8/10' },
     { label: 'AP', value: '3/5' },
     { label: 'TP', value: '2' },
-    { label: 'Mech', value: 'Scrapper' },
+    { label: 'Mech', value: 'Scrapper' }
   ],
   byline: "Rosa's pilot · Reclamation of the Wastes",
-  address: 'salvageunion.io/build/p/pilot/0a1b',
+  address: 'salvageunion.io/build/p/pilot/0a1b'
 }
 
 const PATTERN: OgCardProps = {
@@ -47,10 +47,10 @@ const PATTERN: OgCardProps = {
   tone: color.mech,
   stats: [
     { label: 'TL', value: '1' },
-    { label: 'SYS', value: '12/12' },
+    { label: 'SYS', value: '12/12' }
   ],
   madeBy: 'alxjrvs',
-  address: 'salvageunion.io/build/p/pattern/0a1b',
+  address: 'salvageunion.io/build/p/pattern/0a1b'
 }
 
 const NPC: OgCardProps = {
@@ -60,11 +60,11 @@ const NPC: OgCardProps = {
   tone: color.adversary,
   stats: [
     { label: 'HP', value: '9' },
-    { label: 'Actions', value: '2' },
+    { label: 'Actions', value: '2' }
   ],
   madeBy: 'alxjrvs',
   quoted: false,
-  address: 'salvageunion.io/build',
+  address: 'salvageunion.io/build'
 }
 
 const LONG = 'Sergeant Kessler of the Ninth Reclamation Wing, Retired'
@@ -79,7 +79,7 @@ const INVITE: OgCardProps = {
   tone: color.crawler,
   summary: 'Mediated by alxjrvs.',
   terms: 'Link expires 15 Oct · the Mediator lets you in',
-  address: 'salvageunion.io/build',
+  address: 'salvageunion.io/build'
 }
 
 const LONG_INVITE: OgCardProps = { ...INVITE, title: LONG } as OgCardProps
@@ -101,13 +101,13 @@ function ability(name: string): RefMetaEntity {
 const THING = ogCardForEntity({
   schemaName: 'chassis',
   entity: chassis('Scrapper'),
-  address: '/chassis/scrapper',
+  address: '/chassis/scrapper'
 })
 
 const DO = ogCardForEntity({
   schemaName: 'abilities',
   entity: ability('Mass Field Repair'),
-  address: '/abilities/mass-field-repair',
+  address: '/abilities/mass-field-repair'
 })
 
 const KINDS: [string, OgCardProps][] = [
@@ -120,7 +120,7 @@ const KINDS: [string, OgCardProps][] = [
   ['long user-made NPC name', LONG_NPC],
   ['long user-made pattern name', LONG_PATTERN],
   ['long invite name', LONG_INVITE],
-  ['private', PRIVATE],
+  ['private', PRIVATE]
 ]
 
 type Seen = {
@@ -154,19 +154,19 @@ function read(props: OgCardProps): Seen & { src: string | null } {
     title: card.getAttribute('aria-label') ?? '',
     printed: text(host.querySelector('.su-chapter-band__title')),
     tone: band.getAttribute('style')?.match(/background-color:([^;]+)/)?.[1] ?? '',
-    cells: [...card.querySelectorAll('.su-og-chips .su-stat-cell')].map((cell) => [
+    cells: [...card.querySelectorAll('.su-og-chips .su-stat-cell')].map(cell => [
       text(cell.querySelector('.su-stat-plate--label')),
-      text(cell.querySelector('.su-stat-plate--value')),
+      text(cell.querySelector('.su-stat-plate--value'))
     ]),
     lines: [
       ...[...body.querySelectorAll(':scope > p')].map(text),
       ...(cite
         ? [[...cite.querySelectorAll(':scope > span, :scope > p')].map(text).join(' · ')]
-        : []),
+        : [])
     ],
     src: foot.querySelector('img')?.getAttribute('src') ?? null,
     wordmark: text(foot.querySelector('img + span')),
-    address: text(foot.querySelector(':scope > span')),
+    address: text(foot.querySelector(':scope > span'))
   }
 }
 
@@ -185,13 +185,13 @@ const SEEN: [string, OgCardProps, Seen][] = [
         ['SP', '9'],
         ['EP', '9'],
         ['SYS', '12'],
-        ['MODS', '2'],
+        ['MODS', '2']
       ],
       // No kind on the foot; every printing on one line (rulings 1 and 3, 2026-10-19).
       lines: ['Workshop Manual · p.104 // Starter Set (PC) · p.16'],
       wordmark: 'salvageunion.io',
-      address: '/chassis/scrapper',
-    },
+      address: '/chassis/scrapper'
+    }
   ],
   [
     'reference do',
@@ -203,15 +203,15 @@ const SEEN: [string, OgCardProps, Seen][] = [
       tone: 'var(--color-pilot)',
       cells: [
         ['Long Action', ''],
-        ['RNG', 'Close'],
+        ['RNG', 'Close']
       ],
       lines: [
         'You repair any number of damaged Mech Chassis, Vehicles, Systems, or Modules within Range to Intact Condition. They must be of a Tech Level equal to or lower than your Union Crawler.',
-        'Workshop Manual · p.29 // Starter Set (PH) · p.14',
+        'Workshop Manual · p.29 // Starter Set (PH) · p.14'
       ],
       wordmark: 'salvageunion.io',
-      address: '/abilities/mass-field-repair',
-    },
+      address: '/abilities/mass-field-repair'
+    }
   ],
   [
     'player sheet',
@@ -225,12 +225,12 @@ const SEEN: [string, OgCardProps, Seen][] = [
         ['HP', '8/10'],
         ['AP', '3/5'],
         ['TP', '2'],
-        ['Mech', 'Scrapper'],
+        ['Mech', 'Scrapper']
       ],
       lines: ["Pilot · Engineer · Rosa's pilot · Reclamation of the Wastes"],
       wordmark: 'Training Bay',
-      address: 'salvageunion.io/build/p/pilot/0a1b',
-    },
+      address: 'salvageunion.io/build/p/pilot/0a1b'
+    }
   ],
   [
     'user-made pattern',
@@ -242,12 +242,12 @@ const SEEN: [string, OgCardProps, Seen][] = [
       tone: color.mech,
       cells: [
         ['TL', '1'],
-        ['SYS', '12/12'],
+        ['SYS', '12/12']
       ],
       lines: ['Mech Pattern · Scrapper · Made by alxjrvs'],
       wordmark: 'Training Bay',
-      address: 'salvageunion.io/build/p/pattern/0a1b',
-    },
+      address: 'salvageunion.io/build/p/pattern/0a1b'
+    }
   ],
   [
     'user-made NPC',
@@ -259,12 +259,12 @@ const SEEN: [string, OgCardProps, Seen][] = [
       tone: color.adversary,
       cells: [
         ['HP', '9'],
-        ['Actions', '2'],
+        ['Actions', '2']
       ],
       lines: ['NPC · From Veteran · Made by alxjrvs'],
       wordmark: 'Training Bay',
-      address: 'salvageunion.io/build',
-    },
+      address: 'salvageunion.io/build'
+    }
   ],
   [
     'game invite',
@@ -277,11 +277,11 @@ const SEEN: [string, OgCardProps, Seen][] = [
       cells: [],
       lines: [
         'Mediated by alxjrvs.',
-        'You’re invited · Player seat · Link expires 15 Oct · the Mediator lets you in',
+        'You’re invited · Player seat · Link expires 15 Oct · the Mediator lets you in'
       ],
       wordmark: 'Campaigns',
-      address: 'salvageunion.io/build',
-    },
+      address: 'salvageunion.io/build'
+    }
   ],
   [
     'long user-made NPC name',
@@ -293,12 +293,12 @@ const SEEN: [string, OgCardProps, Seen][] = [
       tone: color.adversary,
       cells: [
         ['HP', '9'],
-        ['Actions', '2'],
+        ['Actions', '2']
       ],
       lines: ['NPC · From Veteran · Made by alxjrvs'],
       wordmark: 'Training Bay',
-      address: 'salvageunion.io/build',
-    },
+      address: 'salvageunion.io/build'
+    }
   ],
   [
     'long user-made pattern name',
@@ -310,12 +310,12 @@ const SEEN: [string, OgCardProps, Seen][] = [
       tone: color.mech,
       cells: [
         ['TL', '1'],
-        ['SYS', '12/12'],
+        ['SYS', '12/12']
       ],
       lines: ['Mech Pattern · Scrapper · Made by alxjrvs'],
       wordmark: 'Training Bay',
-      address: 'salvageunion.io/build/p/pattern/0a1b',
-    },
+      address: 'salvageunion.io/build/p/pattern/0a1b'
+    }
   ],
   [
     'long invite name',
@@ -328,11 +328,11 @@ const SEEN: [string, OgCardProps, Seen][] = [
       cells: [],
       lines: [
         'Mediated by alxjrvs.',
-        'You’re invited · Player seat · Link expires 15 Oct · the Mediator lets you in',
+        'You’re invited · Player seat · Link expires 15 Oct · the Mediator lets you in'
       ],
       wordmark: 'Campaigns',
-      address: 'salvageunion.io/build',
-    },
+      address: 'salvageunion.io/build'
+    }
   ],
   [
     'private',
@@ -345,9 +345,9 @@ const SEEN: [string, OgCardProps, Seen][] = [
       cells: [],
       lines: ['Its owner hasn’t shared this.'],
       wordmark: 'Training Bay',
-      address: 'salvageunion.io/build',
-    },
-  ],
+      address: 'salvageunion.io/build'
+    }
+  ]
 ]
 
 describe('OgCard, read back per kind', () => {
@@ -374,7 +374,7 @@ describe('OgCard', () => {
   test('sets no type under 34px at source, so the floor holds at 400px wide', () => {
     for (const [, props] of KINDS) {
       const html = renderToStaticMarkup(<OgCard {...props} />)
-      const sizes = [...html.matchAll(/font-size:(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]))
+      const sizes = [...html.matchAll(/font-size:(\d+(?:\.\d+)?)px/g)].map(m => Number(m[1]))
       expect(sizes.length).toBeGreaterThan(0)
       for (const size of sizes) expect(size).toBeGreaterThanOrEqual(34)
     }
@@ -434,7 +434,7 @@ describe('OgCard', () => {
 
   test('chips ride the band beside the title, stacking before the title shrinks far', () => {
     const chassis = ['TL', 'SP', 'EP', 'SV', 'SYS', 'MODS', 'Cargo', 'Heat'].map(
-      (label) => ({ kind: 'stat', label, value: '16' }) as const
+      label => ({ kind: 'stat', label, value: '16' }) as const
     )
     const mule = ogCardLayout('Mule', chassis)
     expect(mule.chips).toBe('beside')
@@ -450,7 +450,7 @@ describe('OgCard', () => {
       chips: 'beside',
       chipsWidth: 0,
       bandHeight: 230,
-      titleSize: 120,
+      titleSize: 120
     })
   })
 
@@ -459,7 +459,7 @@ describe('OgCard', () => {
     const layout = ogCardLayout(name, [
       { kind: 'stamp', text: 'Homebrew' },
       { kind: 'stat', label: 'HP', value: '9' },
-      { kind: 'stat', label: 'Actions', value: '2' },
+      { kind: 'stat', label: 'Actions', value: '2' }
     ])
     expect(layout.chips).toBe('below')
     expect(layout.titleSize).toBe(ogTitleSize(name))
@@ -494,7 +494,7 @@ describe('OgCard', () => {
       'Monomolecular Sword',
       'Network Takeover',
       'Portable Flamethrower',
-      'FM-3 Flamethrower',
+      'FM-3 Flamethrower'
     ]) {
       expect(ogTitleSize(name)).toBeLessThan(120)
       // The old 0.52em estimate let these wrap in the real face; 0.62em holds them.
@@ -568,7 +568,7 @@ describe('ogCardForEntity', () => {
     expect(THING.kicker).toBe('Chassis')
     expect(THING.tone).toBe('var(--color-mech)')
     expect(THING.stats[0]).toEqual({ label: 'TL', value: '1' })
-    expect(THING.stats.map((s) => s.label)).toContain('MODS')
+    expect(THING.stats.map(s => s.label)).toContain('MODS')
     expect(THING.cite).toContain('p.')
   })
 
@@ -577,7 +577,7 @@ describe('ogCardForEntity', () => {
     if (!gun) throw new Error('no .50 Cal')
     const card = ogCardForEntity({ schemaName: 'systems', entity: gun, address: '/systems/x' })
     if (card.kind !== 'thing') throw new Error('a system is a thing')
-    expect(card.stats.map((s) => s.label)).toEqual([
+    expect(card.stats.map(s => s.label)).toEqual([
       'TL',
       'Slots',
       'SV',
@@ -586,7 +586,7 @@ describe('ogCardForEntity', () => {
       'DMG',
       'Ballistic',
       'Jamming',
-      'Pinning',
+      'Pinning'
     ])
   })
 
@@ -619,7 +619,7 @@ describe('ogCardForEntity', () => {
       schemaName: 'chassis',
       entity: scrapper,
       pattern: pattern as never,
-      address: '/chassis/scrapper/pattern/x',
+      address: '/chassis/scrapper/pattern/x'
     })
     expect(card.kind).toBe('thing')
     if (card.kind !== 'thing') return

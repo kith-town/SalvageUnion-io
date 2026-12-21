@@ -27,18 +27,18 @@ function primarySource(item: ProseItem): string {
 export function printSummary(results: SummaryRow[]) {
   console.log('\nVerdicts')
   for (const v of VERDICTS) {
-    const rs = results.filter((r) => r.verdict === v)
+    const rs = results.filter(r => r.verdict === v)
     if (rs.length === 0) continue
     console.log(`  ${v.padEnd(18)} ${String(rs.length).padStart(5)}`)
-    for (const [reason, n] of countBy(rs, (r) => r.reason ?? ''))
+    for (const [reason, n] of countBy(rs, r => r.reason ?? ''))
       if (reason) console.log(`    ${reason.padEnd(20)} ${String(n).padStart(5)}`)
   }
   console.log('\nBy cited source (verbatim+deviation+authored / unverified / no local text)')
-  for (const [src] of countBy(results, (r) => primarySource(r.item))) {
-    const rs = results.filter((r) => primarySource(r.item) === src)
-    const ok = rs.filter((r) => ['verbatim', 'deviation', 'authored'].includes(r.verdict)).length
-    const unv = rs.filter((r) => r.verdict === 'unverified').length
-    const nosrc = rs.filter((r) => r.verdict === 'unverified-source').length
+  for (const [src] of countBy(results, r => primarySource(r.item))) {
+    const rs = results.filter(r => primarySource(r.item) === src)
+    const ok = rs.filter(r => ['verbatim', 'deviation', 'authored'].includes(r.verdict)).length
+    const unv = rs.filter(r => r.verdict === 'unverified').length
+    const nosrc = rs.filter(r => r.verdict === 'unverified-source').length
     console.log(
       `  ${src.slice(0, 40).padEnd(41)} ${String(rs.length).padStart(5)}  ${ok}/${unv}/${nosrc}`
     )
@@ -51,10 +51,10 @@ export function printStatSummary(results: StatResult[]) {
     `${r.item.kind}${r.item.path.startsWith('.actions[') ? ' action' : ''}`
   console.log('\nStat blocks (verbatim / stat-mismatch / no-match / unverified-source)')
   for (const [k] of countBy(results, kind).sort((a, b) => a[0].localeCompare(b[0]))) {
-    const rs = results.filter((r) => kind(r) === k)
+    const rs = results.filter(r => kind(r) === k)
     const n = (f: (r: StatResult) => boolean) => rs.filter(f).length
     console.log(
-      `  ${k.padEnd(18)} ${String(rs.length).padStart(5)}  ${n((r) => r.verdict === 'verbatim')}/${n((r) => r.reason === 'stat-mismatch')}/${n((r) => r.reason === 'no-match')}/${n((r) => r.verdict === 'unverified-source')}`
+      `  ${k.padEnd(18)} ${String(rs.length).padStart(5)}  ${n(r => r.verdict === 'verbatim')}/${n(r => r.reason === 'stat-mismatch')}/${n(r => r.reason === 'no-match')}/${n(r => r.verdict === 'unverified-source')}`
     )
   }
 }

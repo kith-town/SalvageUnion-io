@@ -59,7 +59,7 @@ const KIND: Record<
   pattern: { schemaName: 'chassis', tone: 'mech', domain: 'mech', label: 'Pattern' },
   npc: { schemaName: 'npcs', tone: 'adversary', domain: 'actor', label: 'NPC' },
   // A Mediator's prepared encounter (ADR-059) wears the Opposition's tone.
-  encounter: { schemaName: 'npcs', tone: 'adversary', domain: 'actor', label: 'Encounter' },
+  encounter: { schemaName: 'npcs', tone: 'adversary', domain: 'actor', label: 'Encounter' }
 }
 
 export function unitRowModel({
@@ -69,7 +69,7 @@ export function unitRowModel({
   readings = [],
   userMade = false,
   art = { kind: 'none' },
-  lead,
+  lead
 }: {
   kind: UnitKind
   /** What it is built as, stamped where its kind is not: "Engineer", "Mule". */
@@ -98,7 +98,7 @@ export function unitRowModel({
     // rank and its context's one measure (`budgetFacts`): a roster's lead
     // vital, never every reading. Relations, marks and state are the host's
     // chips (`UnitRow`).
-    facts: readings.filter(isStat).map((r) => {
+    facts: readings.filter(isStat).map(r => {
       const label = String(r.label)
       const rank = unitChipOf(r) === 'rank'
       return {
@@ -106,11 +106,11 @@ export function unitRowModel({
         label,
         short: label,
         value: String(r.value),
-        group: rank ? ('provenance' as const) : ('vitals' as const),
+        group: rank ? ('provenance' as const) : ('vitals' as const)
       }
     }),
     art,
     lead,
-    userMade,
+    userMade
   })
 }

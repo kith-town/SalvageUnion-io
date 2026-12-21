@@ -11,7 +11,7 @@ const crawler = crawlerFixture({
   name: 'Tenacity',
   techLevel: 2,
   scrapPool: { tl2: 7 },
-  upgradePool: 0,
+  upgradePool: 0
 })
 
 const store = { get: () => crawler } as never
@@ -25,7 +25,7 @@ describe('payDowntimeUpkeep', () => {
       claim: async (...args) => {
         sent.push(args)
         return true
-      },
+      }
     })
     expect(sent).toEqual([['upkeep', 'c', { scrapPool: { tl2: 2 }, upgradePool: 5 }]])
     expect(said).toBe('Paid the Upkeep. Upgrade Pool now 5.')
@@ -41,7 +41,7 @@ describe('payDowntimeUpkeep', () => {
       claim: async (...args) => {
         sent.push(args)
         return true
-      },
+      }
     })
     expect(sent).toEqual([])
     expect(said).toBe(

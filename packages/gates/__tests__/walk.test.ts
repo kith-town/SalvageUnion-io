@@ -16,7 +16,7 @@ for (const path of ['a.ts', 'src/b.tsx', 'src/c.md', 'node_modules/d.ts', 'src/_
 }
 
 const isTs = (path: string) => /\.tsx?$/.test(path)
-const relative = (paths: string[]) => paths.map((p) => p.slice(root.length + 1)).sort()
+const relative = (paths: string[]) => paths.map(p => p.slice(root.length + 1)).sort()
 
 describe('walk', () => {
   test('returns the kept files as absolute paths, skipping node_modules by default', () => {

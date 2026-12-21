@@ -30,7 +30,7 @@ export function FlavorStep({
   onChange,
   placeholder,
   multiline = false,
-  _rollDeps,
+  _rollDeps
 }: FlavorStepProps) {
   const id = `pilot-${field}`
   return (
@@ -47,7 +47,7 @@ export function FlavorStep({
             <Textarea
               id={id}
               value={value}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={e => onChange(e.target.value)}
               placeholder={placeholder}
               rows={5}
             />
@@ -58,7 +58,7 @@ export function FlavorStep({
               id={id}
               type="text"
               value={value}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={e => onChange(e.target.value)}
               placeholder={placeholder}
             />
             <RollTableButton field={field} onRoll={onChange} _deps={_rollDeps} />

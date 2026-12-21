@@ -29,7 +29,7 @@ function Harness({ onConfirm, tone = 'danger', describeError, changes }: Harness
       </button>
       <ConfirmDialog
         open={open}
-        onOpenChange={(next) => {
+        onOpenChange={next => {
           changes?.push(next)
           setOpen(next)
         }}
@@ -54,7 +54,7 @@ const state = () => screen.getByTestId('state').textContent
  */
 async function settleFocus(): Promise<void> {
   await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
   })
 }
 

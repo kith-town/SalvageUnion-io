@@ -29,7 +29,7 @@ export function useEntityLog(entityType: string, entityId: string): EntityLogRow
     if (room === null) return
     let current = true
     room.act('changeLog.forEntity', { entityId }).then(
-      (answer) => current && setEntries(answer as EntityLogRow[]),
+      answer => current && setEntries(answer as EntityLogRow[]),
       () => current && setEntries([])
     )
     return () => {

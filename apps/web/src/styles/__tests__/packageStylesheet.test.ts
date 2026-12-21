@@ -12,12 +12,12 @@ const PARTIALS = join(import.meta.dir, '../partials')
 
 const imports = (): string[] =>
   [
-    ...readFileSync(PACKAGE_STYLESHEET, 'utf8').matchAll(/^@import '\.\/partials\/([^']+)';$/gm),
-  ].map((m) => m[1] ?? '')
+    ...readFileSync(PACKAGE_STYLESHEET, 'utf8').matchAll(/^@import '\.\/partials\/([^']+)';$/gm)
+  ].map(m => m[1] ?? '')
 
 describe('the package stylesheet', () => {
   test('imports every part exactly once', () => {
-    const parts = readdirSync(PARTIALS).filter((f) => f.endsWith('.css'))
+    const parts = readdirSync(PARTIALS).filter(f => f.endsWith('.css'))
     expect([...imports()].sort()).toEqual([...parts].sort())
   })
 

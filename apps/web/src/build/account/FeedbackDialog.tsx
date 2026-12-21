@@ -7,7 +7,7 @@ import {
   SegmentedOption,
   Stack,
   Textarea,
-  toast,
+  toast
 } from '../../components/index'
 import { CharactersLeft } from '../../components/shared/CharactersLeft'
 import { useSubmitFeedback } from '../../lib/account/accountApi'
@@ -61,7 +61,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
       confirmLabel={buildAccountCopy('send')}
       pendingLabel={buildAccountCopy('sending')}
       onConfirm={send}
-      describeError={(err) =>
+      describeError={err =>
         length < MIN
           ? buildAccountCopy('sayALittleMore', { min: MIN })
           : failureMessage(err, buildAccountCopy('yourNoteCouldNotBeSent'))
@@ -98,7 +98,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
             maxLength={MAX}
             style={BOX}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={e => setText(e.target.value)}
           />
           <CharactersLeft length={text.length} max={MAX} />
         </Stack>

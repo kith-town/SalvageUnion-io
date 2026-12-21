@@ -32,7 +32,7 @@ export function UnknownItemLine({
   readOnly,
   condition,
   onConditionCycle,
-  onRemove,
+  onRemove
 }: UnknownItemLineProps) {
   return (
     <SheetItemLine
@@ -46,7 +46,7 @@ export function UnknownItemLine({
             id: slug,
             schemaName,
             kind: 'Unknown',
-            note: buildSheetCopy('unknown'),
+            note: buildSheetCopy('unknown')
           })}
           mode={{ kind: 'read' }}
         />

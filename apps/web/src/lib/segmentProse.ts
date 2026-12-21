@@ -52,16 +52,16 @@ export function segmentProse(
   text: string,
   { nameRefs, pageRefs, owner }: ProseRefs = {}
 ): ProseSegment[] {
-  const traits = parseTraitReferences(text).map((match) => ({
+  const traits = parseTraitReferences(text).map(match => ({
     start: match.startIndex,
     end: match.startIndex + match.fullMatch.length,
     name: match.traitName,
-    param: match.parameter,
+    param: match.parameter
   }))
   const spans: Span[] = traits.map(({ start, end, name, param }) => ({
     start,
     end,
-    run: { kind: 'trait', name, param, text: param === undefined ? name : `${name} (${param})` },
+    run: { kind: 'trait', name, param, text: param === undefined ? name : `${name} (${param})` }
   }))
   for (const match of text.matchAll(/\n\n/g)) {
     spans.push({ start: match.index, end: match.index + 2, run: { kind: 'break' } })
@@ -82,7 +82,7 @@ export function segmentProse(
       spans.push({
         start: match.start,
         end: match.end,
-        run: { kind: 'name', text: words, ref: match.ref },
+        run: { kind: 'name', text: words, ref: match.ref }
       })
     }
   }

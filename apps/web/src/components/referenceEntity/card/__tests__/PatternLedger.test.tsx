@@ -38,7 +38,7 @@ describe('PatternLedger', () => {
         <PatternLedger chassis={mule} patterns={mule.patterns as RefObjectAnyPattern[]} />
       </EntitySurfaceProvider>
     )
-    const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent)
+    const heads = [...container.querySelectorAll('thead th')].map(th => th.textContent)
     expect(heads.join(' ')).not.toMatch(/Sys|Mod|Scrap/)
     const cells = [...(container.querySelector('tbody tr')?.querySelectorAll('td') ?? [])]
     // The loadout alone, beside the name.
@@ -55,7 +55,7 @@ describe('PatternLedger', () => {
     )
     expect(container.textContent).toContain('as printed in the book')
     // On the rows it describes, and on no other (r4 E16).
-    const noted = [...container.querySelectorAll('tbody tr')].filter((row) =>
+    const noted = [...container.querySelectorAll('tbody tr')].filter(row =>
       row.textContent?.includes('Over its limit as printed in the book')
     )
     expect(noted.length).toBeGreaterThan(0)

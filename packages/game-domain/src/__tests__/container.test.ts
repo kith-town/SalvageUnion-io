@@ -26,7 +26,7 @@ describe('helpers', () => {
     expect(containerOf(moveTo({ kind: 'shelf' })).kind).toBe('shelf')
     expect(containerOf(moveTo({ kind: 'game', gameId: 'g1' }))).toEqual({
       kind: 'game',
-      gameId: 'g1',
+      gameId: 'g1'
     })
   })
 

@@ -16,7 +16,7 @@ export function withFetchStub(): (handler: FetchHandler) => void {
   afterEach(() => {
     globalThis.fetch = realFetch
   })
-  return (handler) => {
+  return handler => {
     globalThis.fetch = handler as typeof fetch
   }
 }

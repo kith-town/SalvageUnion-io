@@ -17,7 +17,7 @@ import type { RefObjectPattern } from 'salvageunion-reference'
 import {
   formatProvenance,
   resolveAdditionalSources,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import { ReferenceEntityCard } from '../ReferenceEntityCard'
 
@@ -40,7 +40,7 @@ const chassisNamed = (name: string) => {
 }
 
 const patternOf = (chassis: string, pattern: string): RefObjectPattern => {
-  const found = chassisNamed(chassis).patterns?.find((p) => p.name === pattern)
+  const found = chassisNamed(chassis).patterns?.find(p => p.name === pattern)
   if (!found) throw new Error(`${chassis}/${pattern} pattern fixture missing`)
   return found
 }
@@ -64,7 +64,7 @@ describe('the one citation line', () => {
     // Pilots Handbook booklet at p.38.
     const kit = equipmentNamed('First Aid Kit')
     expect(kit.additionalSources).toEqual([
-      { source: 'Salvage Union Starter Set', booklet: 'PH', page: 38 },
+      { source: 'Salvage Union Starter Set', booklet: 'PH', page: 38 }
     ])
 
     render(<ReferenceEntityCard data={kit} />)
@@ -72,7 +72,7 @@ describe('the one citation line', () => {
     // The PRIMARY source first, then the reprint, on ONE line, `//` between.
     const line = citeLine(`Workshop Manual · p.${kit.page} // Starter Set (PH) · p.38`)
     // The `//` between two printings is bold, so the books read apart.
-    const separators = Array.from(line.children).filter((el) => el.textContent === '//')
+    const separators = Array.from(line.children).filter(el => el.textContent === '//')
     expect(separators).toHaveLength(1)
     expect((separators[0] as HTMLElement).style.fontWeight).toBeTruthy()
     expect(screen.queryByText('Also in')).toBeNull()
@@ -84,7 +84,7 @@ describe('the one citation line', () => {
     const drone = droneNamed('Survey Drone')
     expect(drone.additionalSources).toEqual([
       { source: 'Salvage Union Starter Set', booklet: 'AP', page: 2 },
-      { source: 'Reclamation of the Wastes', page: 103 },
+      { source: 'Reclamation of the Wastes', page: 103 }
     ])
 
     render(<ReferenceEntityCard data={drone} />)
@@ -136,7 +136,7 @@ describe('a pattern reprints on its own provenance', () => {
     const mule = chassisNamed('Mule')
     const hauler = patternOf('Mule', 'Hauler')
     expect(mule.additionalSources).toEqual([
-      { source: 'Salvage Union Starter Set', booklet: 'PC', page: 12 },
+      { source: 'Salvage Union Starter Set', booklet: 'PC', page: 12 }
     ])
     expect(hauler.source).toBeTruthy()
     expect(hauler.additionalSources).toBeUndefined()
@@ -176,7 +176,7 @@ describe('provenance formatting', () => {
         { source: 'Salvage Union Starter Set', page: 38 },
         { source: 'No Page' },
         { page: 12 },
-        null,
+        null
       ])
     ).toEqual([{ source: 'Salvage Union Starter Set', page: 38 }])
   })

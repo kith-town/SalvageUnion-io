@@ -21,7 +21,7 @@ export type UnionMode = 'build' | 'play'
  * its path: see `useBarMode`.
  */
 export function unionHere(path: string): UnionMode {
-  return PLAY_ROOTS.some((root) => path === root || path.startsWith(`${root}/`)) ? 'play' : 'build'
+  return PLAY_ROOTS.some(root => path === root || path.startsWith(`${root}/`)) ? 'play' : 'build'
 }
 
 /** The routes under the Games tab. */

@@ -47,7 +47,7 @@ export class GameRoomLogic {
     this.units = new GameUnits(store, deps.applyOp, newId)
     this.proposals = new GameProposals(store, this.units)
     this.plan = new GamePlanStore(store)
-    this.roster = new GameRoster(store, this.units, deps.mintCode ?? randomInviteCode, (from) =>
+    this.roster = new GameRoster(store, this.units, deps.mintCode ?? randomInviteCode, from =>
       this.plan.sessionDays(from)
     )
     this.play = new GamePlay(store, this.units, newId)

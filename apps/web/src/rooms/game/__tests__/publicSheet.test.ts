@@ -16,7 +16,7 @@ const share = (room: ReturnType<typeof table>['room'], actor: string, appId: str
   runAct({ room, actor, gameId: 'g1', at: AT }, 'publicSheet.setPublic', {
     kind: appId.startsWith('c') ? 'crawler' : 'pilot',
     appId,
-    isPublic: on,
+    isPublic: on
   })
 
 describe('publicSheet.setPublic in a Game', () => {
@@ -48,7 +48,7 @@ describe('publicSheet.setPublic in a Game', () => {
     room.store.sql.exec('update units set body = ? where id = ?', '{"id":"p2"}', 'p2')
     expect(share(room, PLAYER, 'p2', true)).toEqual({
       ok: false,
-      refusal: 'This pilot cannot be shared publicly: it is not a whole pilot',
+      refusal: 'This pilot cannot be shared publicly: it is not a whole pilot'
     })
   })
 })

@@ -53,7 +53,7 @@ export const TOKEN_CUTOUT_SELECTORS: MiniCutoutSelectors = {
   contentful: '.su-entity-mini[data-contentful]',
   pill: '.su-entity-mini__pill',
   notch: '.su-entity-mini__notch',
-  body: ':scope > .su-entity-mini__body',
+  body: ':scope > .su-entity-mini__body'
 }
 
 /** The paint above the tab, in CSS px: the header-only Mini's strip, its edge and padding. */
@@ -62,7 +62,7 @@ export const MIN_STRIP = 3
 /** Runs in the page and returns plain data: everything it needs is declared inside it. */
 export function scanMiniCutouts({
   a,
-  minStrip,
+  minStrip
 }: {
   a: MiniCutoutSelectors
   minStrip: number
@@ -173,7 +173,7 @@ export function scanMiniCutouts({
 export async function findTokenCutouts(page: Page): Promise<Finding[]> {
   const faults = await page.evaluate(scanMiniCutouts, {
     a: TOKEN_CUTOUT_SELECTORS,
-    minStrip: MIN_STRIP,
+    minStrip: MIN_STRIP
   })
   return fromFaults(faults, 'cutout')
 }

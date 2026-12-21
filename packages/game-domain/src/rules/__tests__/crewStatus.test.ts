@@ -8,7 +8,7 @@ import {
   mechStatus,
   pilotMaxima,
   pilotNeedsAttention,
-  pilotStatus,
+  pilotStatus
 } from '../crewStatus'
 
 const NOW = '2026-11-01T00:00:00.000Z'
@@ -28,7 +28,7 @@ const pilot = (overrides: Partial<Pilot> = {}): Pilot => ({
   conditions: [],
   createdAt: NOW,
   updatedAt: NOW,
-  ...overrides,
+  ...overrides
 })
 
 const mech = (overrides: Partial<Mech> = {}): Mech => ({
@@ -42,7 +42,7 @@ const mech = (overrides: Partial<Mech> = {}): Mech => ({
   conditions: [],
   createdAt: NOW,
   updatedAt: NOW,
-  ...overrides,
+  ...overrides
 })
 
 describe('pilotMaxima', () => {
@@ -73,7 +73,7 @@ describe('statuses and attention', () => {
       mech({
         conditions: ['Shutdown'],
         currentHeat: 6,
-        systemConditions: { 'no-such-system': 'destroyed' },
+        systemConditions: { 'no-such-system': 'destroyed' }
       }),
       6
     )
@@ -82,7 +82,7 @@ describe('statuses and attention', () => {
       shutdown: true,
       overheating: true,
       destroyedSystems: ['no-such-system'],
-      destroyedModules: [],
+      destroyedModules: []
     })
     expect(mechNeedsAttention(status)).toBe(true)
     expect(mechNeedsAttention(mechStatus(mech(), 6))).toBe(false)

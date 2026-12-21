@@ -12,7 +12,7 @@ import type { CssBlock, CssDecl } from '../lib/styleSource'
  */
 export const SLIDESHOW = {
   file: 'apps/web/src/styles/partials/front.css',
-  keyframes: '@keyframes su-front-show',
+  keyframes: '@keyframes su-front-show'
 } as const
 
 export const isSlideshow = (header: string, rel: string) =>
@@ -25,20 +25,20 @@ export const isSlideshow = (header: string, rel: string) =>
  */
 const slideTurnCss = (decls: CssDecl[], blocks: CssBlock[], rel: string) => {
   if (rel !== SLIDESHOW.file) return []
-  const show = blocks.find((b) => isSlideshow(b.header, rel))
+  const show = blocks.find(b => isSlideshow(b.header, rel))
   if (!show) return []
-  const stops = (header: string) => header.split(',').map((s) => s.trim())
+  const stops = (header: string) => header.split(',').map(s => s.trim())
   const hiddenAt = (stop: string, alias: string) =>
     decls.some(
-      (d) =>
+      d =>
         isSlideshow(d.context[0] ?? '', rel) &&
-        stops(d.context[1] ?? '').some((s) => s === stop || s === alias) &&
+        stops(d.context[1] ?? '').some(s => s === stop || s === alias) &&
         d.prop === 'visibility' &&
         d.value.trim() === 'hidden'
     )
   return [
     ['0%', 'from'],
-    ['100%', 'to'],
+    ['100%', 'to']
   ]
     .filter(([stop = '', alias = '']) => !hiddenAt(stop, alias))
     .map(([stop]) => ({ line: show.line, detail: `${show.header}: ${stop} is not hidden` }))
@@ -50,5 +50,5 @@ export const slideTurnRule = {
   mode: 'zero',
   rule: 'chrome K3 — the home slideshow hides a slide out of its turn',
   fix: 'In `@keyframes su-front-show` (SLIDESHOW, packages/gates/rules/slideshow.ts), set `visibility: hidden` at `0%` and at `100%` beside `opacity: 0`, so a slide before or after its turn is never hit, focused or read over the one in view.',
-  css: slideTurnCss,
+  css: slideTurnCss
 } as const

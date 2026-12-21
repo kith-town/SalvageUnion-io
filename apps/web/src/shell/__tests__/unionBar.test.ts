@@ -14,7 +14,7 @@ describe('the shell’s Union bar', () => {
   test('opens with the skip link, then the bar', () => {
     const body = bar().body
     // React hoists the mark's image preload ahead of it.
-    const [skip, header] = Array.from(body.children).filter((el) => el.tagName !== 'LINK')
+    const [skip, header] = Array.from(body.children).filter(el => el.tagName !== 'LINK')
     expect(skip?.getAttribute('href')).toBe('#main-content')
     expect(header?.tagName).toBe('HEADER')
     expect(header?.getAttribute('style')).toContain('view-transition-name:nav')
@@ -28,12 +28,12 @@ describe('the shell’s Union bar', () => {
       '/logos/su-cargo-dark.svg'
     )
     const tabs = Array.from(doc.querySelectorAll('.su-union-bar__tab'))
-    expect(tabs.map((tab) => [tab.textContent, tab.getAttribute('href')])).toEqual([
+    expect(tabs.map(tab => [tab.textContent, tab.getAttribute('href')])).toEqual([
       ['Reference', '/reference/'],
       ['Build', '/build/'],
-      ['Campaigns', '/campaigns/'],
+      ['Campaigns', '/campaigns/']
     ])
-    expect(tabs.map((tab) => tab.getAttribute('data-tool'))).toEqual(['reference', 'build', 'play'])
+    expect(tabs.map(tab => tab.getAttribute('data-tool'))).toEqual(['reference', 'build', 'play'])
     expect(tabs[1]?.getAttribute('aria-current')).toBe('true')
   })
 
@@ -45,9 +45,9 @@ describe('the shell’s Union bar', () => {
     const doc = bar()
     expect(doc.querySelector('.su-union-bar')?.getAttribute('data-mode')).toBe('build')
     expect(
-      Array.from(doc.querySelectorAll('[aria-current]')).map((el) => [
+      Array.from(doc.querySelectorAll('[aria-current]')).map(el => [
         el.textContent,
-        el.getAttribute('aria-current'),
+        el.getAttribute('aria-current')
       ])
     ).toEqual([['Build', 'true']])
   })
@@ -61,9 +61,7 @@ describe('the shell’s Union bar', () => {
     expect(nav?.lastElementChild?.className).toContain('su-union-bar__buy')
     const end = doc.querySelector('.su-union-bar__end')
     expect(
-      Array.from(end?.children ?? []).map(
-        (el) => el.className || el.getAttribute('data-union-slot')
-      )
+      Array.from(end?.children ?? []).map(el => el.className || el.getAttribute('data-union-slot'))
     ).toEqual(['su-union-bar__search', 'su-union-bar__actions'])
     expect(end?.querySelector('.su-union-bar__search > [data-union-slot="search"]')).not.toBeNull()
     expect(
@@ -78,8 +76,8 @@ function hereIn(html: string) {
   return {
     mode: doc.querySelector('.su-union-bar')?.getAttribute('data-mode'),
     current: Array.from(doc.querySelectorAll('[aria-current]')).map(
-      (el) => `${el.textContent}=${el.getAttribute('aria-current')}`
-    ),
+      el => `${el.textContent}=${el.getAttribute('aria-current')}`
+    )
   }
 }
 
@@ -91,22 +89,22 @@ describe('the shell’s Union bar, marked for its route', () => {
   test('on Your Games: the Games tab', () => {
     expect(hereIn(markUnionRoute(renderUnionBar(), '/campaigns/'))).toEqual({
       mode: 'play',
-      current: ['Campaigns=true'],
+      current: ['Campaigns=true']
     })
   })
 
   test('on the Training Bay’s pages: its tab', () => {
     expect(hereIn(markUnionRoute(renderUnionBar(), '/patterns/'))).toEqual({
       mode: 'build',
-      current: ['Build=true'],
+      current: ['Build=true']
     })
     expect(hereIn(markUnionRoute(renderUnionBar(), '/starter/pilot/x'))).toEqual({
       mode: 'build',
-      current: ['Build=true'],
+      current: ['Build=true']
     })
     expect(hereIn(markUnionRoute(renderUnionBar(), '/settings'))).toEqual({
       mode: 'build',
-      current: ['Build=true'],
+      current: ['Build=true']
     })
   })
 
@@ -118,7 +116,7 @@ describe('the shell’s Union bar, marked for its route', () => {
       '/pilots/new',
       '/campaigns/',
       '/campaigns/g1',
-      '/invite/t1',
+      '/invite/t1'
     ]) {
       expect(hereIn(markUnionRoute(renderUnionBar(), route))).toEqual(
         hereIn(renderUnionBar(unionHere(route)))

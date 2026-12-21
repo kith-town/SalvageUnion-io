@@ -80,8 +80,8 @@ export function wreckOf(
       kind: 'chassis',
       name: String(entity.name ?? 'Chassis'),
       techLevel: tierOf(entity.techLevel),
-      salvageValue: salvageValueOf(entity.salvageValue),
-    },
+      salvageValue: salvageValueOf(entity.salvageValue)
+    }
   ]
   const seen = { system: 0, module: 0 }
   for (const { kind, name, item } of mounted) {
@@ -91,7 +91,7 @@ export function wreckOf(
       kind,
       name: typeof item?.name === 'string' ? item.name : name,
       techLevel: tierOf(item?.techLevel),
-      salvageValue: salvageValueOf(item?.salvageValue),
+      salvageValue: salvageValueOf(item?.salvageValue)
     })
   }
   return { kind: 'mech', parts }

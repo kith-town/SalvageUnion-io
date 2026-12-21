@@ -25,13 +25,13 @@ const RANKS: readonly (readonly string[])[] = [
   ['dmg', 'damage'],
   ['traits'],
   ['uses'],
-  ['cost', 'ap'],
+  ['cost', 'ap']
 ]
 
 /** A head stamp's place in the stat order; none for a column of words. */
 export function ledgerRank(label: string): number | undefined {
   const key = label.trim().toLowerCase()
-  const rank = RANKS.findIndex((names) => names.includes(key))
+  const rank = RANKS.findIndex(names => names.includes(key))
   return rank === -1 ? undefined : rank
 }
 

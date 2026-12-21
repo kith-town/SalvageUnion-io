@@ -20,7 +20,7 @@ describe('mech conditions', () => {
         conditions: ['Prone', 'vulnerable', 7],
         shutdown: true,
         vulnerable: true,
-        destroyed: false,
+        destroyed: false
       })
     ).toEqual(['Prone', 'vulnerable', 'Shutdown'])
     expect(storedMechConditions({})).toEqual([])
@@ -28,7 +28,7 @@ describe('mech conditions', () => {
 
   test('folding moves the flags onto the list and drops them', () => {
     expect(foldMechFlags({ conditions: [], destroyed: true, shutdown: false })).toEqual({
-      conditions: ['Destroyed'],
+      conditions: ['Destroyed']
     })
     const plain = { conditions: ['Burn (2)'] }
     expect(foldMechFlags(plain)).toBe(plain)
@@ -48,7 +48,7 @@ describe('mech conditions', () => {
       vulnerable: true,
       destroyed: false,
       createdAt: '2026-05-18T00:00:00.000Z',
-      updatedAt: '2026-05-18T00:00:00.000Z',
+      updatedAt: '2026-05-18T00:00:00.000Z'
     })
     expect(parsed.success).toBe(true)
     expect(parsed.data?.conditions).toEqual(['Prone', 'Shutdown', 'Vulnerable'])

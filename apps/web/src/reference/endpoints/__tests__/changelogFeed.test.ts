@@ -4,9 +4,9 @@ import { changelogFeed } from '../changelogFeed'
 const feed = changelogFeed([
   {
     date: '2026-12-09',
-    items: ['marks & things ([#2011](https://github.com/kith-town/SalvageUnion-io/pull/2011))'],
+    items: ['marks & things ([#2011](https://github.com/kith-town/SalvageUnion-io/pull/2011))']
   },
-  { date: '2026-12-07', items: ['a <finishing> pass'] },
+  { date: '2026-12-07', items: ['a <finishing> pass'] }
 ])
 
 describe('changelogFeed', () => {

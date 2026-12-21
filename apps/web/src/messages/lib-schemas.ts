@@ -8,5 +8,5 @@ export const libSchemasCopy = messages({
   invalidMechData: 'Invalid Mech data: {message}',
   invalidCrawlerData: 'Invalid crawler data: {message}',
   invalidNpcData: 'Invalid NPC data: {message}',
-  unknownEntityKind: 'Unknown entity kind: {kind}',
+  unknownEntityKind: 'Unknown entity kind: {kind}'
 })

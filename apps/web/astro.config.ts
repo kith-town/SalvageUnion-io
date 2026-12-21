@@ -54,9 +54,9 @@ const graph = appGraph({
   pageEntries: [
     join(HERE, 'src/runtime/islands.client.ts'),
     ...readdirSync(ISLANDS)
-      .filter((file) => file.endsWith('Island.tsx'))
-      .map((file) => join(ISLANDS, file)),
-  ],
+      .filter(file => file.endsWith('Island.tsx'))
+      .map(file => join(ISLANDS, file))
+  ]
 })
 
 /** An app chunk group: never a module a reference page reaches (`astro/build/appGraph.ts`). */
@@ -67,9 +67,9 @@ const notOnPages =
 
 /** Plugins for the client pass alone: the app and its worker are browser code. */
 const clientOnly = (plugins: Plugin | Plugin[]): Plugin[] =>
-  [plugins].flat().map((plugin) => ({
+  [plugins].flat().map(plugin => ({
     ...plugin,
-    applyToEnvironment: (environment) => environment.name === 'client',
+    applyToEnvironment: environment => environment.name === 'client'
   }))
 
 /**
@@ -83,7 +83,7 @@ const entrySignatures = clientOnly({
   apply: 'build',
   options(options) {
     options.preserveEntrySignatures = 'allow-extension'
-  },
+  }
 })
 
 export default defineConfig({
@@ -101,7 +101,7 @@ export default defineConfig({
     prerenderEnvironment: 'node',
     imageService: 'passthrough',
     inspectorPort: false,
-    persistState: { path: DEV_STATE },
+    persistState: { path: DEV_STATE }
   }),
   session: false,
   fonts: FONTS,
@@ -135,9 +135,9 @@ export default defineConfig({
         // The Worker's catch-all would pass every link: the app's route tree says what it answers.
         deadLinks: { onDemand: APP_ANSWERS },
         // The build carries its 404 page (404.html): the Worker's miss (`notFoundPage`) reads it.
-        notFound: true,
-      },
-    }),
+        notFound: true
+      }
+    })
   ],
   devToolbar: { enabled: false },
   vite: {
@@ -152,7 +152,7 @@ export default defineConfig({
       // The UI library's stylesheet, shared by both apps.
       ...clientOnly(emitBaseStylesheet()),
       ...clientOnly(graph.plugin),
-      ...entrySignatures,
+      ...entrySignatures
     ],
     // Dev only: pre-bundle every entry point of salvageunion-reference in one
     // pass. Its ORM singletons (the per-schema LazyModels `preload` fills)
@@ -164,19 +164,19 @@ export default defineConfig({
       include: [
         'salvageunion-reference',
         'salvageunion-reference/rules',
-        'salvageunion-reference/zod',
+        'salvageunion-reference/zod'
       ],
       rolldownOptions: {
         output: {
-          intro: `/* salvageunion-reference ${referenceStamp(join(HERE, '../../packages/salvageunion-reference'))} */`,
-        },
+          intro: `/* salvageunion-reference ${referenceStamp(join(HERE, '../../packages/salvageunion-reference'))} */`
+        }
       },
       entries: [
         'src/main.tsx',
         'src/routes/**/*.{ts,tsx}',
         'src/components/islands/**/*.{ts,tsx}',
-        '!**/__tests__/**',
-      ],
+        '!**/__tests__/**'
+      ]
     },
     // A busy port is an error, not the next one: `tools/shot.ts` and the browser
     // preview wait on the port they asked for.
@@ -200,24 +200,24 @@ export default defineConfig({
                   {
                     name: 'zod',
                     test: notOnPages(/[\\/]node_modules[\\/].*[\\/]zod[\\/]/),
-                    priority: 40,
+                    priority: 40
                   },
                   {
                     name: 'react',
                     test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
-                    priority: 35,
+                    priority: 35
                   },
                   {
                     name: 'vendor',
                     test: notOnPages(/[\\/]node_modules[\\/]/),
                     tags: ['$initial'],
-                    priority: 30,
+                    priority: 30
                   },
                   {
                     name: 'reference',
                     test: notOnPages(/[\\/]packages[\\/]salvageunion-reference[\\/]lib[\\/]/),
                     tags: ['$initial'],
-                    priority: 20,
+                    priority: 20
                   },
                   {
                     name: 'app',
@@ -225,18 +225,18 @@ export default defineConfig({
                       /[\\/]apps[\\/]web[\\/]src[\\/](?!main\.tsx$)|[\\/]packages[\\/]game-domain[\\/]/
                     ),
                     tags: ['$initial'],
-                    priority: 10,
-                  },
-                ],
-              },
-            },
-          },
-        },
+                    priority: 10
+                  }
+                ]
+              }
+            }
+          }
+        }
       },
       // The stylesheet the pages import is emitted by the render pass.
       prerender: {
-        build: { rolldownOptions: { output: { assetFileNames: HASHED_NAMES.assetFileNames } } },
-      },
-    },
-  },
+        build: { rolldownOptions: { output: { assetFileNames: HASHED_NAMES.assetFileNames } } }
+      }
+    }
+  }
 })

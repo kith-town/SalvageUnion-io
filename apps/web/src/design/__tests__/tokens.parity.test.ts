@@ -15,7 +15,7 @@ import {
   space,
   texture,
   tracking,
-  weight,
+  weight
 } from '../tokens'
 
 /**
@@ -60,7 +60,7 @@ const GROUPS = {
   text: fontSize,
   texture,
   tracking,
-  z: layer,
+  z: layer
 } as const satisfies Record<string, Record<string, string | number>>
 
 /** A token that is one value, not a group: its whole custom-property name. */
@@ -95,7 +95,7 @@ function readDeclarations(): Map<string, string> {
   for (const m of css.matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/g)) {
     const [, name, value] = m
     if (!name || !value || name.includes('--')) continue
-    if (!PREFIXES.some((p) => name.startsWith(`${p}-`)) && !(name in SINGLES)) continue
+    if (!PREFIXES.some(p => name.startsWith(`${p}-`)) && !(name in SINGLES)) continue
     // A token's value is its base declaration; a later one is a media override.
     if (out.has(name)) continue
     out.set(name, value.trim().replace(/\s+/g, ' '))
@@ -156,8 +156,8 @@ describe('design token parity', () => {
 
   test('no token-namespaced custom property outlives the token it came from', () => {
     const orphans = [...declarations.keys()]
-      .filter((name) => !expected.has(name))
-      .map((name) => `--${name} is declared in styles/theme.css but is not a token`)
+      .filter(name => !expected.has(name))
+      .map(name => `--${name} is declared in styles/theme.css but is not a token`)
     expect(orphans, 'delete the property, or add the token it belongs to').toEqual([])
   })
 

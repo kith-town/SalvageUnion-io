@@ -16,13 +16,13 @@ const fig = (key: string, title: string, phone = false): LedgerColumn => ({
   label: key,
   title,
   kind: 'figure',
-  phone,
+  phone
 })
 const word = (key: string, label: string, phone = false): LedgerColumn => ({
   key,
   label,
   kind: 'text',
-  phone,
+  phone
 })
 const GAME = word('game', buildShelvesCopy('game'))
 // The one column order (ruleset §2.6): the words that place a row (its class,
@@ -32,7 +32,7 @@ export const PILOT_COLUMNS = [
   word('mech', buildShelvesCopy('mech')),
   GAME,
   fig(VITAL.hp, buildShelvesCopy('hitPoints'), true),
-  fig(VITAL.ap, buildShelvesCopy('abilityPoints')),
+  fig(VITAL.ap, buildShelvesCopy('abilityPoints'))
 ]
 // A mech a pilot flies is on that pilot's line; this shelf holds the rest.
 // Its build figures (Tech Level, slots filled, Scrap) tell two mechs on one
@@ -50,20 +50,20 @@ export const MECH_COLUMNS = [
   fig(buildShelvesCopy('sys'), buildShelvesCopy('systemSlotsUsed')),
   fig(buildShelvesCopy('mod'), buildShelvesCopy('moduleSlotsUsed')),
   spare(fig(VITAL.heat, buildShelvesCopy('heat'))),
-  fig(buildShelvesCopy('cost'), buildShelvesCopy('scrapChassisAndLoadout'), true),
+  fig(buildShelvesCopy('cost'), buildShelvesCopy('scrapChassisAndLoadout'), true)
 ]
 export const CRAWLER_COLUMNS = [
   word('type', buildShelvesCopy('type'), true),
   GAME,
   fig(buildShelvesCopy('tl'), buildShelvesCopy('techLevel')),
-  fig(VITAL.sp, buildShelvesCopy('structurePoints')),
+  fig(VITAL.sp, buildShelvesCopy('structurePoints'))
 ]
 export const NPC_COLUMNS = [
   word('position', buildShelvesCopy('position')),
   word('who', buildShelvesCopy('seenBy')),
   GAME,
   // An NPC's track is HP or SP (`SP 39/39`), so the head says both (MD3-15).
-  { ...fig(VITAL.hp, buildShelvesCopy('hitOrStructurePoints'), true), label: HP_OR_SP },
+  { ...fig(VITAL.hp, buildShelvesCopy('hitOrStructurePoints'), true), label: HP_OR_SP }
 ]
 // What tells two patterns of one name apart (r4 E13, r5 D3). Beside the other column
 // the panel is narrow: it spares all but the chassis and Systems (the Patterns
@@ -79,7 +79,7 @@ export const PATTERN_COLUMNS = [
   spare(fig(buildShelvesCopy('cost'), buildShelvesCopy('scrapChassisAndLoadout'))),
   // How many of your Mechs were built from it (r7 G2).
   spare(fig(buildShelvesCopy('usedBy'), buildShelvesCopy('mechsBuiltFromIt'))),
-  spare(word('saved', buildShelvesCopy('saved'))),
+  spare(word('saved', buildShelvesCopy('saved')))
 ]
 
 /** A build's Scrap cell, breaking between its Tech Levels (`TL1 18 · TL2 5`, r6 E4). */
@@ -88,7 +88,7 @@ export const scrapCell = (scrap: string | number | undefined): ReactNode =>
 
 /** One reading's figure (`8/10`) by its label; none draws the dash. */
 export const read = (readings: readonly UnitReading[] | undefined, label: string): string =>
-  String(readings?.find((r) => String(r.label) === label)?.value ?? '')
+  String(readings?.find(r => String(r.label) === label)?.value ?? '')
 
 /**
  * A pilot's mech, as a link to its sheet; with none, the way to add one
@@ -106,11 +106,11 @@ export const inGame = (relations: readonly { value: string; href: string }[]): R
 
 /** Who can see it, in words. */
 export const who = (chips: readonly { label: string }[]): string =>
-  chips.map((c) => c.label).join(', ')
+  chips.map(c => c.label).join(', ')
 
 /** A unit's own labels (`Shared by link`), under its name. */
 export const under = (chips: readonly { label: string }[]): string | undefined =>
-  chips.length > 0 ? chips.map((c) => c.label).join(' · ') : undefined
+  chips.length > 0 ? chips.map(c => c.label).join(' · ') : undefined
 
 /**
  * A row's labels under its name, and a pilot's mech (`flown`) as a link there

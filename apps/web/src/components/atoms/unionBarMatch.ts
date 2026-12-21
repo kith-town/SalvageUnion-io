@@ -17,7 +17,7 @@ const LEADING_BAND = `:is(${[
   // A listing's band before its island hydrates sits
   // in the island's stand-in, two wrappers deeper, so the bar stayed ink until
   // hydration (the dark bar on /chassis/ and /systems/).
-  `main > :first-child > astro-island > [data-standin] > astro-slot > ${BAND}`,
+  `main > :first-child > astro-island > [data-standin] > astro-slot > ${BAND}`
 ].join(', ')})`
 
 /** The band's attribute the rule keys on. */

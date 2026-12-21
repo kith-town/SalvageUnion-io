@@ -37,7 +37,7 @@ export function CardProse({
   body,
   context,
   className,
-  labelStampSize,
+  labelStampSize
 }: {
   body: RefObjectContentBlock[]
   context: CardProseContext
@@ -72,7 +72,7 @@ export function FoldedActionProse({
   action,
   entityName,
   content,
-  context,
+  context
 }: {
   action: { name?: string; displayName?: string }
   entityName: string
@@ -102,7 +102,7 @@ export function PatternProse({
   content,
   context,
   named = false,
-  note,
+  note
 }: {
   name: string
   content: RefObjectContentBlock[]

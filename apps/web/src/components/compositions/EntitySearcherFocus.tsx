@@ -44,7 +44,7 @@ export function FocusPane({
   budgets,
   userMade,
   onBack,
-  backRef,
+  backRef
 }: {
   entity: PoolEntity
   mode: 'toggle' | 'count' | 'single'
@@ -132,7 +132,7 @@ export function FocusPane({
         {budgets && <BudgetChips budgets={budgets} />}
         {canAdd && cost?.unmet && cost.unmet.length > 0 && (
           <ul aria-label={compositionsCopy('theBookAsksFirst')} style={UNMET_STYLE}>
-            {cost.unmet.map((line) => (
+            {cost.unmet.map(line => (
               <li key={line}>{line}</li>
             ))}
           </ul>
@@ -174,7 +174,7 @@ const BACK_BAR_STYLE = {
   display: 'flex',
   padding: `${space[12]} ${space[16]}`,
   borderBottom: `${borderWidth.hairline} solid ${color.ink20}`,
-  backgroundColor: color.paper,
+  backgroundColor: color.paper
 } satisfies CSSProperties
 
 const ACTION_BAR_STYLE = {
@@ -184,7 +184,7 @@ const ACTION_BAR_STYLE = {
   gap: space[8],
   padding: `${space[12]} ${space[16]}`,
   borderTop: `${borderWidth.chrome} solid ${color.ink}`,
-  backgroundColor: color.paper,
+  backgroundColor: color.paper
 } satisfies CSSProperties
 
 const GROW_STYLE = { flex: '1 1 auto' } satisfies CSSProperties
@@ -196,5 +196,5 @@ const UNMET_STYLE = {
   padding: 0,
   listStyle: 'none',
   fontSize: fontSize.caption,
-  color: color.ink,
+  color: color.ink
 } satisfies CSSProperties

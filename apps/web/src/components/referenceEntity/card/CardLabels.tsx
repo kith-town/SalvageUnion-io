@@ -33,7 +33,7 @@ export function CardLabels({
   note,
   axisMarkers,
   legalStartingPattern,
-  userMade = false,
+  userMade = false
 }: LabelsProps) {
   if (!seal && !note && axisMarkers.length === 0 && !legalStartingPattern && !userMade) return null
   return (
@@ -55,7 +55,7 @@ export function CardLabels({
             {note}
           </Badge>
         )}
-        {axisMarkers.map((marker) => (
+        {axisMarkers.map(marker => (
           <Stat key={marker.label} label={marker.label} value={marker.value} size="mini" />
         ))}
         {/* A pattern the book sanctions as a starting loadout wears a stamp RIGHT

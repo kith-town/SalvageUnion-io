@@ -33,7 +33,7 @@ const SOURCE = {
   name: 'Iron Jaw',
   chassisRef: 'mule',
   systems: ['red-laser'],
-  modules: ['comms-module'],
+  modules: ['comms-module']
 }
 
 function renderButton() {
@@ -100,7 +100,7 @@ describe('SavePatternDialog', () => {
       name: 'Brawler',
       chassisRef: 'mule',
       systems: ['red-laser'],
-      modules: ['comms-module'],
+      modules: ['comms-module']
     })
     expect(onSaved).toHaveBeenCalledWith(saved?.id)
     await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Pattern name' })).toBeNull())
@@ -114,7 +114,7 @@ describe('SavePatternDialog', () => {
     expect(screen.getAllByText('Comms Module').length).toBeGreaterThan(0)
     await act(async () => {
       fireEvent.change(screen.getByRole('textbox', { name: 'Pattern description' }), {
-        target: { value: 'Rig first, rivet later.' },
+        target: { value: 'Rig first, rivet later.' }
       })
     })
     await act(async () => {
@@ -158,7 +158,7 @@ describe('SavePatternDialog', () => {
       chassisRef: 'mule',
       systems: [],
       modules: [],
-      notes: 'The first cut.',
+      notes: 'The first cut.'
     })
     renderButton()
     await open()
@@ -175,7 +175,7 @@ describe('SavePatternDialog', () => {
     expect(usePatterns.getState().mechPatterns[0]).toMatchObject({
       id: held.id,
       notes: 'The first cut.',
-      modules: ['comms-module'],
+      modules: ['comms-module']
     })
     expect(await screen.findByText('Replaced pattern Iron Jaw.')).toBeTruthy()
     await act(async () => {
@@ -193,7 +193,7 @@ describe('SavePatternDialog', () => {
       name: 'Iron Jaw',
       chassisRef: 'mule',
       systems: [],
-      modules: [],
+      modules: []
     })
     await useUnits.getState().adopt(
       'mech',
@@ -203,7 +203,7 @@ describe('SavePatternDialog', () => {
         chassisRef: 'mule',
         systems: [],
         modules: [],
-        sourcePattern: held.id,
+        sourcePattern: held.id
       })
     )
     renderButton()
@@ -232,7 +232,7 @@ describe('SavePatternDialog', () => {
         name: 'Iron Jaw',
         chassisRef: 'mule',
         systems: [],
-        modules: [],
+        modules: []
       })
     await make()
     const second = await make()

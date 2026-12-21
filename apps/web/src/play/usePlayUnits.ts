@@ -77,10 +77,10 @@ export function usePlayUnits(play: Play): PlayUnits {
   const listing = useGameListing(signedIn ? target.gameId : null)
   const links: readonly ListedLink[] = [...store.softLinks, ...(listing?.softLinks ?? [])]
   const linked = (type: string, match: (l: ListedLink) => boolean) =>
-    links.find((l) => l.type === type && match(l)) ?? null
+    links.find(l => l.type === type && match(l)) ?? null
 
   // The mech: boarded, else assigned (`mech-to-pilot`), else none.
-  const assignedId = linked('mech-to-pilot', (l) => l.to.id === target.pilotId)?.from.id ?? null
+  const assignedId = linked('mech-to-pilot', l => l.to.id === target.pilotId)?.from.id ?? null
   const mechId = play.boardedMechId ?? assignedId
   const pilotAbilities =
     target.pilotId === null ? undefined : store.get('pilot', target.pilotId)?.abilities
@@ -88,7 +88,7 @@ export function usePlayUnits(play: Play): PlayUnits {
   const mech = heldMech ?? (mechId === null ? null : listed(listing?.mechs, 'mech', mechId))
 
   // The crawler: the pilot's (`pilot-to-crawler`), from the store or the listing.
-  const crawlerId = linked('pilot-to-crawler', (l) => l.from.id === target.pilotId)?.to.id ?? null
+  const crawlerId = linked('pilot-to-crawler', l => l.from.id === target.pilotId)?.to.id ?? null
   const heldCrawler = crawlerId === null ? null : store.get('crawler', crawlerId)
   const crawler =
     heldCrawler ?? (crawlerId === null ? null : listed(listing?.crawlers, 'crawler', crawlerId))
@@ -99,7 +99,7 @@ export function usePlayUnits(play: Play): PlayUnits {
     mediator: target.mediator,
     canWrite,
     mechHeld: heldMech !== null && play.boardedMechId === heldMech.id,
-    crawlerHeld: heldCrawler !== null,
+    crawlerHeld: heldCrawler !== null
   })
 
   const place: MechPlace =
@@ -110,7 +110,7 @@ export function usePlayUnits(play: Play): PlayUnits {
         : 'parked'
 
   const option: BoardOption | undefined =
-    mech === null ? undefined : play.mechs.find((o) => o.mechId === mech.id)
+    mech === null ? undefined : play.mechs.find(o => o.mechId === mech.id)
   const mayBoard =
     canWrite &&
     mech !== null &&
@@ -124,7 +124,7 @@ export function usePlayUnits(play: Play): PlayUnits {
       mechId: o.mechId,
       name: record?.name ?? o.name,
       chassis: record === null ? null : chassisName(record),
-      note: o.state === 'destroyed' ? (o.note ?? 'Destroyed') : null,
+      note: o.state === 'destroyed' ? (o.note ?? 'Destroyed') : null
     }
   })
 
@@ -144,11 +144,11 @@ export function usePlayUnits(play: Play): PlayUnits {
                     play.downtime.downtime.stepIndex
                   )
                 : {},
-            held: heldMech !== null,
+            held: heldMech !== null
           },
     crawler: crawler === null ? null : { crawler, held: heldCrawler !== null },
     hangar,
     live,
-    board: mayBoard && mech !== null ? () => play.board(mech.id) : null,
+    board: mayBoard && mech !== null ? () => play.board(mech.id) : null
   }
 }

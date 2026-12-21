@@ -12,7 +12,7 @@ const validUnitLot = {
   name: 'Ration Pack',
   cat: 'SEALED' as const,
   units: 1,
-  code: 'RAT',
+  code: 'RAT'
 }
 
 describe('CargoLotSchema', () => {
@@ -29,7 +29,7 @@ describe('CargoLotSchema', () => {
       tl: 3,
       qty: 5,
       units: 5,
-      code: 'SCR-T3',
+      code: 'SCR-T3'
     })
     expect(result.success).toBe(true)
   })
@@ -37,7 +37,7 @@ describe('CargoLotSchema', () => {
   test('REJECTS a SCRAP lot without tl (rules-critical)', () => {
     const result = CargoLotSchema.safeParse({
       ...validUnitLot,
-      cat: 'SCRAP',
+      cat: 'SCRAP'
     })
     expect(result.success).toBe(false)
     if (!result.success) {

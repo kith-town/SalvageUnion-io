@@ -27,7 +27,7 @@ const CHIPS = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[6],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /**
@@ -38,7 +38,7 @@ const CHIPS = {
 export function ReactorStates({
   mech,
   live,
-  store,
+  store
 }: {
   mech: Mech
   live: boolean
@@ -49,7 +49,7 @@ export function ReactorStates({
   const shut = states.includes('shutdown')
   return (
     <div style={CHIPS}>
-      {states.map((state) => (
+      {states.map(state => (
         <Stat
           key={state}
           size="mini"
@@ -82,7 +82,7 @@ const appliedInjuries = new Set<string>()
 export function ApplyInjury({
   pilot,
   maxHp,
-  store,
+  store
 }: {
   pilot: Pilot
   maxHp: number
@@ -98,7 +98,7 @@ export function ApplyInjury({
     const write = (injuries: Pilot['injuries']) =>
       store.getState().update('pilot', pilot.id, { injuries }, PLAY_TXN)
     appliedInjuries.add(last.id)
-    applied((n) => n + 1)
+    applied(n => n + 1)
     runWrite(
       () => write([...before, { severity: injury, note: '' }]),
       () =>
@@ -110,10 +110,10 @@ export function ApplyInjury({
               key: 'maxHp',
               label: playCopy('maxHp'),
               from: maxHp,
-              to: maxHp - (injury === 'major' ? 2 : 1),
-            },
+              to: maxHp - (injury === 'major' ? 2 : 1)
+            }
           ],
-          undo: () => runWrite(() => write(before)),
+          undo: () => runWrite(() => write(before))
         })
     )
   }

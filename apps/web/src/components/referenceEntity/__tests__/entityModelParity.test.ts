@@ -17,7 +17,7 @@ import type {
   RefEnumSchemaName,
   RefMetaEntity,
   RefObjectAnyPattern,
-  RefObjectTable,
+  RefObjectTable
 } from 'salvageunion-reference'
 import {
   EntitySchemaNames,
@@ -37,7 +37,7 @@ import {
   plainTraitText,
   resolveGrantedEntities,
   resolveTable,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { actionTypeStamps, costCell } from '../../entity'
 import type { EntityRelation } from '../card/abilityTreeRelations'
@@ -51,16 +51,16 @@ import type { ActionFields } from '../card/referenceEntityCardTypes'
 import {
   resolveDroneOwnLoadout,
   resolveNestedEntities,
-  resolvePatternGroups,
+  resolvePatternGroups
 } from '../card/resolveNestedEntities'
 import { buildReferenceEntityStats } from '../referenceEntityStatsConfig'
 
 type Schema = RefEnumSchemaName | 'actions'
 
-const ENTITIES = [...EntitySchemaNames].flatMap((schemaName) =>
-  (getModel(schemaName)?.all() ?? []).map((entity) => ({
+const ENTITIES = [...EntitySchemaNames].flatMap(schemaName =>
+  (getModel(schemaName)?.all() ?? []).map(entity => ({
     schemaName: schemaName as Schema,
-    entity: entity as RefMetaEntity,
+    entity: entity as RefMetaEntity
   }))
 )
 
@@ -79,7 +79,7 @@ function agree(id: string, actual: unknown, expected: unknown): void {
 function cardFoldedAction(schemaName: Schema, entity: RefMetaEntity) {
   if (schemaName === 'actions') return undefined
   if (isAbility(entity) && resolveGrantedEntities(entity as never).length > 0) return undefined
-  const foldable = (extractVisibleActions(entity) ?? []).filter((a) => !isTitanicAction(a))
+  const foldable = (extractVisibleActions(entity) ?? []).filter(a => !isTitanicAction(a))
   return foldedActionOf(foldable, nameOf(entity))
 }
 
@@ -90,7 +90,7 @@ function toneToken(tone: { bg: string | undefined; bgColor: string | undefined }
 
 /** How many of the model's facts are the head's: Tech Level and the stats. */
 function headFactCount(model: EntityModel): number {
-  return model.facts.filter((f) => f.key === 'tech-level' || f.key.startsWith('ref-stat-')).length
+  return model.facts.filter(f => f.key === 'tech-level' || f.key.startsWith('ref-stat-')).length
 }
 
 /** The page meta a model states, in `resolveEntityPageMeta`'s shape. */
@@ -114,39 +114,39 @@ function pageMetaOf(
     techLevel: model.techLevel != null ? String(model.techLevel) : undefined,
     // A chassis's stats (its patterns' too) are tiles in its Page's body, so
     // its band has none; every other Page's ride its band.
-    stats: (model.ref.schemaName === 'chassis' ? [] : model.bookStats).map((fact) => ({
+    stats: (model.ref.schemaName === 'chassis' ? [] : model.bookStats).map(fact => ({
       key: fact.key,
       label: fact.label,
       shortLabel: fact.short,
       // A lettered Tech Level reads spelled out on the band.
       value: fact.key === 'tech-level' ? spelled(String(fact.value), model) : fact.value,
       ...(fact.group ? { group: fact.group } : {}),
-      ...(fact.hint ? { hoverText: fact.hint } : {}),
+      ...(fact.hint ? { hoverText: fact.hint } : {})
     })),
     numeral: model.tier,
     actionTypes: actionTypeStamps(model.actionType, model.mechActionType),
     // The facts past the head's (Tech Level and the stats), label first.
     facts: model.facts
-      .filter((f) => f.key !== 'tech-level' && !f.key.startsWith('ref-stat-'))
-      .map((f) => ({
+      .filter(f => f.key !== 'tech-level' && !f.key.startsWith('ref-stat-'))
+      .map(f => ({
         key: f.key,
         label: f.short,
         value: f.value,
         ...(f.group ? { group: f.group } : {}),
-        ...(f.hint ? { hoverText: f.hint } : {}),
+        ...(f.hint ? { hoverText: f.hint } : {})
       })),
-    tags: model.traits.map((t) => ({
+    tags: model.traits.map(t => ({
       key: `${t.schemaName}-${t.name}`,
       name: MEASURED_KEYWORD_SHORT[t.name] ?? t.name,
       ...(t.param !== undefined ? { param: t.param } : {}),
-      ...(t.ref ? { ref: t.ref } : {}),
+      ...(t.ref ? { ref: t.ref } : {})
     })),
     ...(cost
       ? { cost: { value: cost.value ?? cost.label, currency: cost.value ? cost.label : '' } }
       : {}),
     // An ability's tree and its neighbours: the data's, not the model's.
     relations,
-    printings: model.cite.printings,
+    printings: model.cite.printings
   }
 }
 
@@ -183,20 +183,20 @@ describe('toEntityModel parity, every entity', () => {
         none: schemaName === 'actions',
         techLevel,
         techLevelDisplay: techLevel,
-        techLevelModified: false,
+        techLevelModified: false
       })
       const head = model.facts.slice(0, headFactCount(model))
       agree(
         label(row),
-        head.map((f) => [f.key, f.short, f.value]),
-        cells.map((c) => [c.key, c.label, c.value])
+        head.map(f => [f.key, f.short, f.value]),
+        cells.map(c => [c.key, c.label, c.value])
       )
       if (schemaName === 'actions') continue
       const full = buildReferenceEntityStats(entity, { compact: false, schemaName, techLevel })
       agree(
         label(row),
-        head.filter((f) => f.key !== 'tech-level').map((f) => f.label),
-        full.map((s) => `${s.label} ${s.bottomLabel}`)
+        head.filter(f => f.key !== 'tech-level').map(f => f.label),
+        full.map(s => `${s.label} ${s.bottomLabel}`)
       )
     }
   })
@@ -220,34 +220,34 @@ describe('toEntityModel parity, every entity', () => {
         entityChoices: choices,
         selections: undefined,
         perTechLevelByLabel,
-        effTechLevel,
+        effTechLevel
       })
-      const typeCells = cells.filter((c) => c.key.startsWith('action-type'))
-      const ruleCells = cells.filter((c) => c.entityRef)
-      const factCells = cells.filter((c) => !c.entityRef && !c.key.startsWith('action-type'))
+      const typeCells = cells.filter(c => c.key.startsWith('action-type'))
+      const ruleCells = cells.filter(c => c.entityRef)
+      const factCells = cells.filter(c => !c.entityRef && !c.key.startsWith('action-type'))
 
       const expectedTypes = model.mechActionType
         ? [
             `${formatActionType(model.mechActionType)} (Mech)`,
-            `${formatActionType(model.actionType ?? '')} (Pilot)`,
+            `${formatActionType(model.actionType ?? '')} (Pilot)`
           ]
         : model.actionType
           ? [formatActionType(model.actionType)]
           : []
       agree(
         label(row),
-        typeCells.map((c) => c.label),
+        typeCells.map(c => c.label),
         expectedTypes
       )
       agree(
         label(row),
-        model.facts.slice(headFactCount(model)).map((f) => [f.key, f.label, f.value]),
-        factCells.map((c) => [c.key, c.label, c.value ?? ''])
+        model.facts.slice(headFactCount(model)).map(f => [f.key, f.label, f.value]),
+        factCells.map(c => [c.key, c.label, c.value ?? ''])
       )
       agree(
         label(row),
-        model.traits.map((t) => [t.name, t.param, t.schemaName]),
-        ruleCells.map((c) => [c.label, c.value, c.entityRef?.schemaName])
+        model.traits.map(t => [t.name, t.param, t.schemaName]),
+        ruleCells.map(c => [c.label, c.value, c.entityRef?.schemaName])
       )
       // A resolved glossary entry is the one the cell names, case aside.
       for (const [index, trait] of model.traits.entries()) {
@@ -270,7 +270,7 @@ describe('toEntityModel parity, every entity', () => {
     for (const row of ENTITIES) {
       const { schemaName, entity } = row
       const { hintText } = resolveHeaderHint(entity, {
-        isTitanicMeta: schemaName === 'actions' && isTitanicAction(entity as { name?: string }),
+        isTitanicMeta: schemaName === 'actions' && isTitanicAction(entity as { name?: string })
       })
       const lead = hintText || firstParagraphText('content' in entity ? entity.content : undefined)
       if (!lead) continue
@@ -303,17 +303,17 @@ describe('toEntityModel parity, every entity', () => {
           ? resolveDroneOwnLoadout(entity)
           : undefined
       const expectedGroups = [
-        ...resolveNestedEntities(entity).map((g) => [g.label, g.entities.map(nameOf)]),
+        ...resolveNestedEntities(entity).map(g => [g.label, g.entities.map(nameOf)]),
         ...(droneLoadout && droneLoadout.systems.length > 0
           ? [['Systems', droneLoadout.systems.map(nameOf)]]
           : []),
         ...(droneLoadout && droneLoadout.modules.length > 0
           ? [['Modules', droneLoadout.modules.map(nameOf)]]
-          : []),
+          : [])
       ]
       agree(
         label(row),
-        model.children.map((g) => [g.label, g.items.map((i) => i.name)]),
+        model.children.map(g => [g.label, g.items.map(i => i.name)]),
         expectedGroups
       )
 
@@ -328,17 +328,17 @@ describe('toEntityModel parity, every entity', () => {
         depth: 0,
         isGrantingAbility: isAbility(entity) && resolveGrantedEntities(entity as never).length > 0,
         foldedAction: folded,
-        droneLoadout: undefined,
+        droneLoadout: undefined
       })
       agree(
         label(row),
-        model.actions.map((a) => a.id).sort(),
-        [...sections.gridActions, ...sections.titanicActions].map((a) => a.id).sort()
+        model.actions.map(a => a.id).sort(),
+        [...sections.gridActions, ...sections.titanicActions].map(a => a.id).sort()
       )
       agree(
         label(row),
-        model.abilities.map((a) => a.id),
-        sections.chassisAbilityEntities.map((a) => a.id)
+        model.abilities.map(a => a.id),
+        sections.chassisAbilityEntities.map(a => a.id)
       )
 
       // The same table, and drawn as bands unless it is a two-roll table.
@@ -357,9 +357,9 @@ describe('toEntityModel parity, every entity', () => {
 })
 
 describe('toEntityModel parity, every chassis pattern', () => {
-  const PATTERNS = (getModel('chassis')?.all() ?? []).flatMap((chassis) => {
+  const PATTERNS = (getModel('chassis')?.all() ?? []).flatMap(chassis => {
     const patterns: RefObjectAnyPattern[] = getPatterns(chassis) ?? []
-    return patterns.map((pattern) => ({ chassis: chassis as RefMetaEntity, pattern }))
+    return patterns.map(pattern => ({ chassis: chassis as RefMetaEntity, pattern }))
   })
 
   test('names its chassis as parent, with page meta and loadout as the card resolves them', () => {
@@ -372,8 +372,8 @@ describe('toEntityModel parity, every chassis pattern', () => {
       agree(id, pageMetaOf(model, [], { pattern: true }), resolveEntityPageMeta(chassis, pattern))
       agree(
         id,
-        model.children.map((g) => [g.label, g.items.map((i) => i.name)]),
-        resolvePatternGroups(pattern).map((g) => [g.label, g.entities.map(nameOf)])
+        model.children.map(g => [g.label, g.items.map(i => i.name)]),
+        resolvePatternGroups(pattern).map(g => [g.label, g.entities.map(nameOf)])
       )
     }
   })

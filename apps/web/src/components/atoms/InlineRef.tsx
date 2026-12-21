@@ -77,7 +77,7 @@ export function InlineRef({ children, href, onOpen, title, className, ...rest }:
           className
         )}
         {...shared}
-        onClick={(event) => {
+        onClick={event => {
           // A reference inside a clickable card opens ITS entity, not the card's.
           event.stopPropagation()
           onOpen()

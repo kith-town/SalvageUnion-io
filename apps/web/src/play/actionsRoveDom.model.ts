@@ -29,9 +29,9 @@ function rowStop(row: HTMLElement): HTMLElement | null {
 
 /** The rows and their stops, in the list's order. */
 function roveRows(list: HTMLElement): { row: HTMLElement; stop: HTMLElement | null }[] {
-  return [...list.querySelectorAll<HTMLElement>('.su-play-act')].map((row) => ({
+  return [...list.querySelectorAll<HTMLElement>('.su-play-act')].map(row => ({
     row,
-    stop: rowStop(row),
+    stop: rowStop(row)
   }))
 }
 
@@ -112,7 +112,7 @@ export function roveList(list: HTMLElement): () => void {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['data-open', 'disabled', 'hidden'],
+    attributeFilter: ['data-open', 'disabled', 'hidden']
   })
   list.addEventListener('focusin', onFocus)
   list.addEventListener('keydown', onKey)

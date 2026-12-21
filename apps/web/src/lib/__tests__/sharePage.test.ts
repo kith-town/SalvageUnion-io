@@ -14,7 +14,7 @@ function page(deps: SharePageDeps) {
   // Pressed on its label, as a reader does: the listener finds the button.
   const press = async () => {
     ;(button.querySelector('span') as HTMLElement).click()
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
   }
   return { doc, button, status, press }
 }
@@ -44,7 +44,7 @@ describe('watchSharePage', () => {
     await press()
     expect(share).toHaveBeenCalledWith({
       title: 'Mule // Salvage Union',
-      url: sharePageUrl(doc.location),
+      url: sharePageUrl(doc.location)
     })
     expect(writeClipboard).not.toHaveBeenCalled()
     expect(button.hasAttribute('data-copied')).toBe(false)
@@ -63,7 +63,7 @@ describe('watchSharePage', () => {
     const { button, status, press } = page({
       writeClipboard: async () => {
         throw new Error('denied')
-      },
+      }
     })
     await press()
     expect(button.hasAttribute('data-copied')).toBe(false)

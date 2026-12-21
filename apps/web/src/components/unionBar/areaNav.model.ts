@@ -25,8 +25,8 @@ export const AREA_NAV = {
       { label: unionBarCopy('navDenizens'), href: '/wasteland/' },
       { label: unionBarCopy('navRulesReference'), href: '/rules/' },
       { label: unionBarCopy('navGuides'), href: '/guides/' },
-      { label: unionBarCopy('navRollTables'), href: '/roll-tables/' },
-    ],
+      { label: unionBarCopy('navRollTables'), href: '/roll-tables/' }
+    ]
   },
   build: {
     name: unionBarCopy('navBuilder'),
@@ -38,17 +38,17 @@ export const AREA_NAV = {
       { label: unionBarCopy('navMechs'), href: appPath('/#shelf-mechs') },
       { label: unionBarCopy('navCrawlers'), href: appPath('/#shelf-crawlers') },
       { label: unionBarCopy('navPatterns'), href: appPath('/patterns') },
-      { label: unionBarCopy('navStarterSet'), href: appPath('/starter') },
-    ],
+      { label: unionBarCopy('navStarterSet'), href: appPath('/starter') }
+    ]
   },
   play: {
     name: unionBarCopy('navCampaigns'),
     links: [
       { label: unionBarCopy('navYourGames'), href: appPath('/campaigns/') },
       { label: unionBarCopy('navJoin'), href: appPath('/campaigns/#join') },
-      { label: unionBarCopy('navKit'), href: appPath('/campaigns/#mediators-kit') },
-    ],
-  },
+      { label: unionBarCopy('navKit'), href: appPath('/campaigns/#mediators-kit') }
+    ]
+  }
 } as const satisfies Record<string, AreaNav>
 
 /** The bar's areas, in its order. */
@@ -61,7 +61,7 @@ export type Area = keyof typeof AREA_NAV
  * every one.
  */
 export function areaAnchors(area: Area): string[] {
-  return AREA_NAV[area].links.flatMap((link) => {
+  return AREA_NAV[area].links.flatMap(link => {
     const hash = link.href.indexOf('#')
     return hash === -1 ? [] : [link.href.slice(hash + 1)]
   })

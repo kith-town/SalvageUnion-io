@@ -10,7 +10,7 @@ export const DOC_PAGES = {
   discord: { label: 'Discord', href: '/bot/' },
   about: { label: 'About', href: '/about/' },
   /** The site's privacy policy: accounts, sheets, Games and photos. The bot's own stays at `/bot/privacy/`. */
-  privacy: { label: 'Privacy', href: '/privacy/' },
+  privacy: { label: 'Privacy', href: '/privacy/' }
 } as const
 
 /**
@@ -23,7 +23,7 @@ export const SITE_LINKS = [
   DOC_PAGES.changelog,
   DOC_PAGES.discord,
   DOC_PAGES.api,
-  DOC_PAGES.privacy,
+  DOC_PAGES.privacy
 ]
 
 /**
@@ -31,7 +31,7 @@ export const SITE_LINKS = [
  * two nest: the bot's two policies under `/bot/` are Discord's pages.
  */
 export function siteLinkAt(pathname: string): (typeof SITE_LINKS)[number] | undefined {
-  return SITE_LINKS.filter((link) => pathname.startsWith(link.href.replace(/\/$/, ''))).sort(
+  return SITE_LINKS.filter(link => pathname.startsWith(link.href.replace(/\/$/, ''))).sort(
     (a, b) => b.href.length - a.href.length
   )[0]
 }

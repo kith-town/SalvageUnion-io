@@ -20,7 +20,7 @@ function env(overrides: Partial<Env> = {}): Env {
     DISCORD_PUBLIC_KEY: 'ab'.repeat(32),
     DISCORD_APPLICATION_ID: '111111111111111111',
     DISCORD_TOKEN: 'a-token',
-    ...overrides,
+    ...overrides
   } as Env
 }
 
@@ -31,7 +31,7 @@ function relayRequest(body: unknown, path = BOT_RELAY_POST_ROLL_PATH): Request {
   return new Request(`https://relay${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(body)
   })
 }
 
@@ -40,7 +40,7 @@ const ROLL = {
   tableName: 'Core Mechanic',
   rolls: [14],
   roller: 'Roach-Boy',
-  ownerDiscordId: '999',
+  ownerDiscordId: '999'
 }
 
 describe('the post-roll relay', () => {
@@ -50,7 +50,7 @@ describe('the post-roll relay', () => {
       posted = {
         url: String(input),
         auth: new Headers(init?.headers).get('authorization'),
-        body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+        body: JSON.parse(String(init?.body)) as Record<string, unknown>
       }
       return Response.json({ id: 'msg-1' }, { status: 200 })
     })
@@ -110,22 +110,22 @@ describe('the post-roll relay', () => {
       'another refusal names its status',
       400,
       { message: 'Bad', code: 50035 },
-      'refused the post (400)',
+      'refused the post (400)'
     ],
     ['a server error names its status', 500, 'oops', 'refused the post (500)'],
     [
       'a rate limit says to wait',
       429,
       { message: 'Slow', retry_after: 1, global: false },
-      'rate-limiting',
-    ],
+      'rate-limiting'
+    ]
   ])('%s', async (_label, status, body, words) => {
     stubFetch(async () =>
       typeof body === 'string'
         ? new Response(body, { status })
         : Response.json(body, {
             status,
-            headers: { 'retry-after': '1', 'x-ratelimit-scope': 'user' },
+            headers: { 'retry-after': '1', 'x-ratelimit-scope': 'user' }
           })
     )
     const answered = (await (await relay(relayRequest(ROLL))).json()) as RelayPostResult
@@ -142,7 +142,7 @@ describe('the post-roll relay', () => {
     expect(answered).toMatchObject({
       ok: false,
       status: null,
-      message: 'Discord could not be reached.',
+      message: 'Discord could not be reached.'
     })
   })
 
@@ -156,7 +156,7 @@ describe('the post-roll relay', () => {
     ['no channel', { ...ROLL, channelId: '' }],
     ['a die off the d20', { ...ROLL, rolls: [21] }],
     ['three dice', { ...ROLL, rolls: [1, 2, 3] }],
-    ['a separator in the table name', { ...ROLL, tableName: 'Core|Mechanic' }],
+    ['a separator in the table name', { ...ROLL, tableName: 'Core|Mechanic' }]
   ])('refuses %s without calling Discord', async (_label, body) => {
     let called = false
     stubFetch(async () => {
@@ -253,16 +253,16 @@ describe('the channel relay', () => {
         id: ROLL.channelId,
         parent_id: '222',
         guild_id: '333',
-        name: 'salvage',
+        name: 'salvage'
       })
     })
     expect(await placeOf(ROLL.channelId)).toEqual({
       categoryId: '222',
       guildId: '333',
-      name: 'salvage',
+      name: 'salvage'
     })
     expect(read).toEqual([
-      { url: `https://discord.com/api/v10/channels/${ROLL.channelId}`, auth: 'Bot a-token' },
+      { url: `https://discord.com/api/v10/channels/${ROLL.channelId}`, auth: 'Bot a-token' }
     ])
   })
 
@@ -271,7 +271,7 @@ describe('the channel relay', () => {
     expect(await placeOf(ROLL.channelId)).toEqual({
       categoryId: null,
       guildId: '333',
-      name: null,
+      name: null
     })
     stubFetch(async () =>
       Response.json({ message: 'Missing Access', code: 50001 }, { status: 403 })
@@ -279,7 +279,7 @@ describe('the channel relay', () => {
     expect(await placeOf(ROLL.channelId)).toEqual({
       categoryId: null,
       guildId: null,
-      name: null,
+      name: null
     })
   })
 
@@ -289,7 +289,7 @@ describe('the channel relay', () => {
 
   test('with an Activity instance: present only where Discord runs it there, with the caller', async () => {
     const urls: string[] = []
-    stubFetch(async (input) => {
+    stubFetch(async input => {
       const url = String(input)
       urls.push(url)
       if (url.includes('/activity-instances/'))
@@ -308,7 +308,7 @@ describe('the channel relay', () => {
     )
     expect(await presence('somebody-else')).toBe(false)
     expect(await presence('rae', '987654321098765432')).toBe(false)
-    stubFetch(async (input) =>
+    stubFetch(async input =>
       String(input).includes('/activity-instances/')
         ? Response.json({ message: 'Unknown', code: 10001 }, { status: 404 })
         : Response.json({ id: ROLL.channelId })

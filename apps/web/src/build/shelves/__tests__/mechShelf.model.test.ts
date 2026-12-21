@@ -5,7 +5,7 @@ import {
   nextSort,
   rememberSort,
   sortShelfRows,
-  storedSort,
+  storedSort
 } from '../mechShelf.model'
 
 describe('mechBuildFigures', () => {
@@ -26,7 +26,7 @@ describe('mechBuildFigures', () => {
       modules: '',
       scrap: '',
       scrapSort: 0,
-      over: false,
+      over: false
     })
   })
 
@@ -36,7 +36,7 @@ describe('mechBuildFigures', () => {
     const past = mechBuildFigures({
       chassisRef: 'scrapper',
       systems: Array.from({ length: 12 }, () => 'mini-mortar'),
-      modules: [],
+      modules: []
     })
     expect(past.over).toBe(true)
   })
@@ -58,53 +58,53 @@ describe('sortShelfRows', () => {
   const rows = [
     { name: 'Bravo', scrap: 9, sys: '12/12' },
     { name: 'alpha', scrap: 20, sys: '3/12' },
-    { name: 'Charlie', scrap: 9, sys: '10/12' },
+    { name: 'Charlie', scrap: 9, sys: '10/12' }
   ]
   const keys = (row: (typeof rows)[number], key: string) => row[key as 'scrap' | 'sys']
 
   test('unsorted keeps the order given', () => {
-    expect(sortShelfRows(rows, undefined, keys).map((r) => r.name)).toEqual([
+    expect(sortShelfRows(rows, undefined, keys).map(r => r.name)).toEqual([
       'Bravo',
       'alpha',
-      'Charlie',
+      'Charlie'
     ])
   })
 
   test('a figure sorts by its number, the name breaking a tie; a second press flips it', () => {
     const up = nextSort(undefined, 'scrap')
-    expect(sortShelfRows(rows, up, keys).map((r) => r.name)).toEqual(['Bravo', 'Charlie', 'alpha'])
+    expect(sortShelfRows(rows, up, keys).map(r => r.name)).toEqual(['Bravo', 'Charlie', 'alpha'])
     const down = nextSort(up, 'scrap')
     expect(down).toEqual({ key: 'scrap', descending: true })
-    expect(sortShelfRows(rows, down, keys).map((r) => r.name)).toEqual([
-      'alpha',
-      'Bravo',
-      'Charlie',
-    ])
+    expect(sortShelfRows(rows, down, keys).map(r => r.name)).toEqual(['alpha', 'Bravo', 'Charlie'])
   })
 
   test('used/max sorts by what is used; names sort without case', () => {
-    expect(sortShelfRows(rows, { key: 'sys', descending: false }, keys).map((r) => r.name)).toEqual(
-      ['alpha', 'Charlie', 'Bravo']
-    )
-    expect(
-      sortShelfRows(rows, { key: 'name', descending: false }, keys).map((r) => r.name)
-    ).toEqual(['alpha', 'Bravo', 'Charlie'])
+    expect(sortShelfRows(rows, { key: 'sys', descending: false }, keys).map(r => r.name)).toEqual([
+      'alpha',
+      'Charlie',
+      'Bravo'
+    ])
+    expect(sortShelfRows(rows, { key: 'name', descending: false }, keys).map(r => r.name)).toEqual([
+      'alpha',
+      'Bravo',
+      'Charlie'
+    ])
   })
 })
 
 describe('the Mechs shelf columns', () => {
   test('a narrow shelf spares the live readings and keeps what tells two builds apart', async () => {
     const { MECH_COLUMNS } = await import('../shelfColumns')
-    expect(MECH_COLUMNS.filter((column) => column.spare).map((column) => column.key)).toEqual([
+    expect(MECH_COLUMNS.filter(column => column.spare).map(column => column.key)).toEqual([
       'SP',
       'EP',
-      'Heat',
+      'Heat'
     ])
     // A phone keeps the chassis and the build's Scrap, by Tech Level: one
     // name for it wherever a build is costed (r6 E4).
-    expect(MECH_COLUMNS.filter((column) => column.phone).map((column) => column.key)).toEqual([
+    expect(MECH_COLUMNS.filter(column => column.phone).map(column => column.key)).toEqual([
       'chassis',
-      'Scrap',
+      'Scrap'
     ])
   })
 })

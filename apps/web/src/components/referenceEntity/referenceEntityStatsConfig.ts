@@ -10,7 +10,7 @@
 import type {
   RefEnumSchemaName,
   RefMetaEntity,
-  RefObjectBonusPerTechLevel,
+  RefObjectBonusPerTechLevel
 } from 'salvageunion-reference'
 import { entityStats } from 'salvageunion-reference'
 import type { StatColumnCell } from '../atoms/StatColumn'
@@ -35,7 +35,7 @@ export function buildReferenceEntityStats(
   options: BuildReferenceEntityStatsOptions
 ): StatItem[] {
   const { compact, techLevel, schemaName, every } = options
-  return entityStats(data as RefMetaEntity, { schemaName, techLevel, every }).map((fact) => {
+  return entityStats(data as RefMetaEntity, { schemaName, techLevel, every }).map(fact => {
     const [top = fact.label, ...rest] = fact.label.split(' ')
     return {
       key: fact.key,
@@ -43,7 +43,7 @@ export function buildReferenceEntityStats(
       bottomLabel: compact ? undefined : rest.join(' '),
       value: fact.value,
       ...(fact.group ? { group: fact.group } : {}),
-      hoverText: fact.hint,
+      hoverText: fact.hint
     }
   })
 }

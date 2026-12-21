@@ -10,7 +10,7 @@ import {
   EMPTY_CRAWLER_FORM_STATE,
   EMPTY_SCRAP_POOL,
   seedDefaultCrawlerBays,
-  toScrapPoolPatch,
+  toScrapPoolPatch
 } from '../crawlerFormState'
 
 /** Narrow an SRD lookup that the fixtures guarantee exists. */
@@ -29,7 +29,7 @@ describe('toScrapPoolPatch', () => {
   it('strips zero buckets and keeps positive ones', () => {
     expect(toScrapPoolPatch({ ...EMPTY_SCRAP_POOL, tl1: 2, tl6: 1 })).toEqual({
       tl1: 2,
-      tl6: 1,
+      tl6: 1
     })
   })
 
@@ -45,7 +45,7 @@ describe('crawlerFormToUpdatePatch', () => {
       name: 'Bay Wagon',
       techLevel: 1,
       type: 'battle-type-id',
-      crew: { 'some-bay': { name: 'Vex', keepsake: 'A cog' } },
+      crew: { 'some-bay': { name: 'Vex', keepsake: 'A cog' } }
     })
     expect(Object.keys(patch).sort()).toEqual([
       'description',
@@ -54,7 +54,7 @@ describe('crawlerFormToUpdatePatch', () => {
       'systems',
       'techLevel',
       'type',
-      'upgradePool',
+      'upgradePool'
     ])
     expect(patch.type).toBe('battle-type-id')
   })
@@ -69,7 +69,7 @@ describe('crawlerFormToUpdatePatch', () => {
     const patch = crawlerFormToUpdatePatch({
       ...EMPTY_CRAWLER_FORM_STATE,
       name: '  Bay Wagon  ',
-      techLevel: 1,
+      techLevel: 1
     })
     expect(patch.name).toBe('Bay Wagon')
   })
@@ -83,11 +83,11 @@ describe('crawlerFormToCreateInput', () => {
         name: 'Bay Wagon',
         techLevel: 1,
         scrapPool: { ...EMPTY_SCRAP_POOL, tl1: 3 },
-        upgradePool: 12,
+        upgradePool: 12
       },
       {
         maxSP: 20,
-        crawlerBays: [{ bayRef: 'command-bay', npcCurrentHP: 4 }],
+        crawlerBays: [{ bayRef: 'command-bay', npcCurrentHP: 4 }]
       }
     )
     expect(input.schemaVersion).toBe(1)
@@ -101,7 +101,7 @@ describe('crawlerFormToCreateInput', () => {
       ...input,
       id: 'temp',
       createdAt: FIXTURE_NOW,
-      updatedAt: FIXTURE_NOW,
+      updatedAt: FIXTURE_NOW
     })
     expect(parsed.success).toBe(true)
   })
@@ -131,18 +131,18 @@ describe('crawlerFormToCreateInput', () => {
         type: BATTLE_TYPE,
         crew: {
           [COMMAND_BAY]: { name: 'Maddox', description: 'Stern', keepsake: 'A medal' },
-          [BATTLE_TYPE]: { name: 'Vex', keepsake: 'A dog tag', motto: 'No retreat' },
-        },
+          [BATTLE_TYPE]: { name: 'Vex', keepsake: 'A dog tag', motto: 'No retreat' }
+        }
       },
       { maxSP: 20, crawlerBays: seedDefaultCrawlerBays() }
     )
 
     // Bay structured state folded in; Keepsake routed to bayChoices.
-    const seededCommand = input.crawlerBays.find((e) => e.bayRef === COMMAND_BAY)
+    const seededCommand = input.crawlerBays.find(e => e.bayRef === COMMAND_BAY)
     expect(seededCommand?.npcName).toBe('Maddox')
     expect(seededCommand?.npcDescription).toBe('Stern')
     const commandKeepsakeId = defined(
-      commandBay.npc?.choices?.find((c) => c.name === 'Keepsake'),
+      commandBay.npc?.choices?.find(c => c.name === 'Keepsake'),
       'Command Bay Keepsake choice'
     ).id
     expect(input.bayChoices?.[COMMAND_BAY]?.[commandKeepsakeId]).toEqual(['A medal'])
@@ -157,7 +157,7 @@ describe('crawlerFormToCreateInput', () => {
       ...input,
       id: 'temp',
       createdAt: FIXTURE_NOW,
-      updatedAt: FIXTURE_NOW,
+      updatedAt: FIXTURE_NOW
     })
     expect(parsed.success).toBe(true)
   })
@@ -170,7 +170,7 @@ describe('crawlerFormCrewToPatches', () => {
       'Command Bay'
     )
     const commandKeepsakeId = defined(
-      commandBay.npc?.choices?.find((c) => c.name === 'Keepsake'),
+      commandBay.npc?.choices?.find(c => c.name === 'Keepsake'),
       'Command Bay Keepsake choice'
     ).id
     const patches = crawlerFormCrewToPatches({
@@ -180,8 +180,8 @@ describe('crawlerFormCrewToPatches', () => {
       type: BATTLE_TYPE,
       crew: {
         [COMMAND_BAY]: { name: 'Maddox', keepsake: 'A medal' },
-        [BATTLE_TYPE]: { name: 'Vex', motto: 'No retreat' },
-      },
+        [BATTLE_TYPE]: { name: 'Vex', motto: 'No retreat' }
+      }
     })
     // Bay patch carries structured state only; Keepsake goes to bayChoices.
     expect(patches.bayPatches[COMMAND_BAY]).toEqual({ npcName: 'Maddox' })

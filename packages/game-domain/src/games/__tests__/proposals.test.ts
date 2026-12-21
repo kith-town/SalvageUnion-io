@@ -6,7 +6,7 @@ import {
   normalizeReason,
   PROPOSAL_REASON_MAX,
   proposalTargets,
-  proposalValueText,
+  proposalValueText
 } from '../proposals'
 
 describe('what a proposal asks, as its line reads it', () => {
@@ -64,7 +64,7 @@ describe('what a proposal can be aimed at', () => {
     maxHP: 10,
     currentAP: 2,
     maxAP: 5,
-    ...over,
+    ...over
   })
   const mech = (over: object) => ({
     _id: 'm1',
@@ -77,7 +77,7 @@ describe('what a proposal can be aimed at', () => {
     maxEP: 6,
     currentHeat: 1,
     maxHeat: 9,
-    ...over,
+    ...over
   })
 
   test('no crew, no targets', () => {
@@ -87,12 +87,12 @@ describe('what a proposal can be aimed at', () => {
   test('pilots first, a mech named by its pilot, the unowned left out', () => {
     const targets = proposalTargets({
       pilots: [pilot({}), pilot({ _id: 'p2', ownerId: null, mechId: null })],
-      mechs: [mech({}), mech({ _id: 'm2', linkId: null, name: 'Rig' }), mech({ ownerId: null })],
+      mechs: [mech({}), mech({ _id: 'm2', linkId: null, name: 'Rig' }), mech({ ownerId: null })]
     })
-    expect(targets.map((t) => [t.kind, t.label, t.pilotLinkId])).toEqual([
+    expect(targets.map(t => [t.kind, t.label, t.pilotLinkId])).toEqual([
       ['pilot', 'Pickle', 'l1'],
       ['mech', "Pickle's Spectrum", 'l1'],
-      ['mech', 'Rig', null],
+      ['mech', 'Rig', null]
     ])
     expect(targets[0]?.readings.currentHP).toEqual({ current: 6, max: 10 })
     expect(targets[1]?.readings.currentHeat).toEqual({ current: 1, max: 9 })

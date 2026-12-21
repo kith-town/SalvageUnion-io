@@ -31,7 +31,7 @@ const VARIANT_CLASS: Record<TextVariant, string> = {
   body: 'su-text--body',
   hint: 'su-text--hint',
   flavor: 'su-text--flavor',
-  note: 'su-text--note',
+  note: 'su-text--note'
 }
 
 type TextProps = {

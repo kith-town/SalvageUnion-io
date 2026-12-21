@@ -30,7 +30,7 @@ const TRIAL_SYNC: SyncState = {
   canWrite: true,
   canEditOwn: true,
   outdated: false,
-  trial: true,
+  trial: true
 }
 
 /** The trial for the book pilot `id`, or `refusal` for any other pilot. */
@@ -91,8 +91,8 @@ function KeepThisLine({ pilotId }: { pilotId: string }) {
           />
         ),
         dismiss: () => setDismissed(true),
-        sig: title,
-      },
+        sig: title
+      }
     ])
   }, [dismissed, pilotId])
   useEffect(() => () => setScreenNotices('trial', []), [])

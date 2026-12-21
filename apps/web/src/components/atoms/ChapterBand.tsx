@@ -181,7 +181,7 @@ export type ChapterBandProps = {
 
 const ROOT = {
   isolation: 'isolate',
-  position: 'relative',
+  position: 'relative'
 } satisfies CSSProperties
 
 // A bleed band's width is the stylesheet's (`.su-chapter-band[data-layout]`):
@@ -207,7 +207,7 @@ const userMadeTitle = (dash: string) =>
     borderRightWidth: dash,
     borderTopColor: color.ink,
     borderTopStyle: 'dashed',
-    borderTopWidth: dash,
+    borderTopWidth: dash
   }) satisfies CSSProperties
 
 // Its padding is the stylesheet's (`.su-chapter-band__corner`): it changes at `sm`.
@@ -217,7 +217,7 @@ const CORNER = {
   flexWrap: 'wrap',
   gap: space[8],
   justifyContent: 'flex-end',
-  marginInline: 'auto',
+  marginInline: 'auto'
 } satisfies CSSProperties
 
 const EYEBROW = {
@@ -225,7 +225,7 @@ const EYEBROW = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: space[8],
-  marginInline: 'auto',
+  marginInline: 'auto'
 } satisfies CSSProperties
 
 // `align-items` is the stylesheet's: a show page's cluster (`asideAt="notch"`)
@@ -233,7 +233,7 @@ const EYEBROW = {
 const ASIDE = {
   display: 'flex',
   flexWrap: 'wrap',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 
 // The notch: a hole, ink condensed caps, flush with the band's foot.
@@ -243,7 +243,7 @@ const TITLE = {
   fontWeight: weight.extrabold,
   lineHeight: 0.92,
   maxWidth: '100%',
-  overflowWrap: 'anywhere',
+  overflowWrap: 'anywhere'
 } satisfies CSSProperties
 /** The notch's caps; its tracking stays the face's own, as the title has always set. */
 const TITLE_CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
@@ -258,7 +258,7 @@ const PLATE = {
   display: 'flex',
   flexDirection: 'column',
   maxWidth: '100%',
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 // A page band's cut-out is a hole (`cutout.css`): it paints the band round
@@ -271,7 +271,7 @@ const LEAD = {
   flex: 'none',
   fontFamily: font.cond,
   fontWeight: weight.extrabold,
-  lineHeight: 0.92,
+  lineHeight: 0.92
 } satisfies CSSProperties
 
 export function ChapterBand({
@@ -291,7 +291,7 @@ export function ChapterBand({
   grain,
   scale = 'page',
   titleSize,
-  titleLabel,
+  titleLabel
 }: ChapterBandProps) {
   // A link preview is a picture at one size: it never bleeds.
   const bleed = scale === 'page'
@@ -303,7 +303,7 @@ export function ChapterBand({
   const titleStyle = {
     ...TITLE,
     ...(bleed ? {} : OG_CUT),
-    ...(dashes && !trail ? dashes : {}),
+    ...(dashes && !trail ? dashes : {})
   }
   // The book's crawler pink carries neither ink nor paper at 4.5:1: a band on
   // it wears the deeper crawler band, so rail, band and tables are one paint.
@@ -378,14 +378,14 @@ export function ChapterBand({
         ...(bleed
           ? ({
               '--su-strip': band,
-              ...(userMade ? { '--su-strip-image': USER_MADE_HATCH } : {}),
+              ...(userMade ? { '--su-strip-image': USER_MADE_HATCH } : {})
             } as CSSProperties)
           : {
               backgroundColor: band,
-              ...(userMade ? { backgroundImage: USER_MADE_HATCH } : {}),
+              ...(userMade ? { backgroundImage: USER_MADE_HATCH } : {})
             }),
         // The measure its row, eyebrow and corner keep (`shell.css`).
-        ...(measure ? ({ '--su-band-measure': measure } as CSSProperties) : {}),
+        ...(measure ? ({ '--su-band-measure': measure } as CSSProperties) : {})
       }}
     >
       {bleed && (
@@ -404,7 +404,7 @@ export function ChapterBand({
             ...EYEBROW,
             // In the og band's column flexbox an auto margin would shrink the
             // eyebrow to its content and centre it.
-            ...(scale === 'og' ? { marginInline: 0 } : {}),
+            ...(scale === 'og' ? { marginInline: 0 } : {})
           }}
         >
           {eyebrow}
@@ -417,7 +417,7 @@ export function ChapterBand({
               className="su-chapter-band__lead"
               style={{
                 ...LEAD,
-                color: foregroundOn(band, 'ink') === 'ink' ? color.ink : color.paper,
+                color: foregroundOn(band, 'ink') === 'ink' ? color.ink : color.paper
               }}
             >
               {lead}

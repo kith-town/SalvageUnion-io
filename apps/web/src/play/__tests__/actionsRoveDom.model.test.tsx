@@ -13,7 +13,7 @@ function Row({
   name,
   open = false,
   use = true,
-  passive = false,
+  passive = false
 }: {
   name: string
   open?: boolean
@@ -51,7 +51,7 @@ function List({ open = false }: { open?: boolean }) {
 const tab = (name: string) =>
   (
     screen.getByRole(name.startsWith('Use') || name.startsWith('Vent') ? 'button' : 'link', {
-      name,
+      name
     }) as HTMLElement
   ).tabIndex
 

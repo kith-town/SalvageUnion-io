@@ -9,7 +9,7 @@ import { ContainerPicker } from '../ContainerPicker'
 
 const CHOICES: ContainerChoice[] = [
   { container: { kind: 'shelf' }, label: 'Training Bay' },
-  { container: { kind: 'game', gameId: 'g1' }, label: 'Union Crawler #430', hint: 'Mediator' },
+  { container: { kind: 'game', gameId: 'g1' }, label: 'Union Crawler #430', hint: 'Mediator' }
 ]
 
 describe('ContainerPicker', () => {
@@ -23,19 +23,19 @@ describe('ContainerPicker', () => {
         label="Where"
         value={{ kind: 'shelf' }}
         choices={CHOICES}
-        onPick={(c) => picks.push(c)}
+        onPick={c => picks.push(c)}
         actions={[{ id: 'new-game', label: '+ New Game', onSelect: () => made++ }]}
       />
     )
     const select = screen.getByLabelText('Where') as HTMLSelectElement
-    expect([...select.options].map((o) => o.textContent)).toEqual([
+    expect([...select.options].map(o => o.textContent)).toEqual([
       'Training Bay',
       'Union Crawler #430 · Mediator',
-      '+ New Game',
+      '+ New Game'
     ])
     expect(select.querySelector('optgroup')?.getAttribute('label')).toBe('Games')
     fireEvent.change(select, { target: { value: 'game:g1' } })
-    expect(picks.map((c) => c.container)).toEqual([{ kind: 'game', gameId: 'g1' }])
+    expect(picks.map(c => c.container)).toEqual([{ kind: 'game', gameId: 'g1' }])
     fireEvent.change(select, { target: { value: 'new-game' } })
     expect(made).toBe(1)
     expect(picks).toHaveLength(1)
@@ -48,7 +48,7 @@ describe('ContainerPicker', () => {
       label: 'Where to',
       onPick: (c: ContainerChoice) => picks.push(c),
       loading: 'your Games',
-      empty: 'You are in no Game.',
+      empty: 'You are in no Game.'
     } as const
     const { rerender } = render(<ContainerPicker {...props} choices={undefined} />)
     expect(screen.getByRole('status').textContent).toContain('your Games')
@@ -61,6 +61,6 @@ describe('ContainerPicker', () => {
     expect(within(list).getByText('Mediator')).toBeTruthy()
     expect(within(list).getByRole('button', { name: 'Training Bay' })).toBeTruthy()
     fireEvent.click(game)
-    expect(picks.map((c) => c.container)).toEqual([{ kind: 'game', gameId: 'g1' }])
+    expect(picks.map(c => c.container)).toEqual([{ kind: 'game', gameId: 'g1' }])
   })
 })

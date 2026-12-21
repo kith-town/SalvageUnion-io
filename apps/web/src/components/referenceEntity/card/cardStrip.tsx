@@ -19,16 +19,16 @@ import type { ReferenceEntityControl } from '../referenceEntityControlTypes'
 export function cardStripSlots({
   controls,
   status,
-  subject,
+  subject
 }: {
   controls: readonly ReferenceEntityControl[] | undefined
   status: EntityStatus | undefined
   subject: string
 }): { state: ReactNode[]; controls: ReactNode[] } {
-  const visible = (controls ?? []).filter((c) => !c.hidden)
-  const conditions = visible.filter((c) => c.status)
-  const steppers = visible.filter((c) => c.stepper && !c.status)
-  const actions = visible.filter((c) => !c.status && !c.stepper)
+  const visible = (controls ?? []).filter(c => !c.hidden)
+  const conditions = visible.filter(c => c.status)
+  const steppers = visible.filter(c => c.stepper && !c.status)
+  const actions = visible.filter(c => !c.status && !c.stepper)
   // Print reads, pencil writes (ruleset §1.2): Intact is the default, so a
   // read card draws no condition rather than a stamp on every card.
   const read =
@@ -52,7 +52,7 @@ export function cardStripSlots({
           stepperLabel={stepper.subject}
         />
       ) : null
-    ),
+    )
   ]
   return { state, controls: controlChips(actions) }
 }

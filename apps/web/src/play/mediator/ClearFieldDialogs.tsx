@@ -19,7 +19,7 @@ const FIELDSET = {
   gap: tokens.space[8],
   margin: 0,
   minWidth: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const LEGEND = { marginBottom: tokens.space[8], padding: 0 } satisfies CSSProperties
@@ -30,7 +30,7 @@ export function ClearFieldDialog({
   open,
   onClose,
   onTray,
-  onClear,
+  onClear
 }: {
   open: boolean
   onClose: () => void
@@ -41,7 +41,7 @@ export function ClearFieldDialog({
   return (
     <ConfirmDialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       tone="danger"
@@ -65,7 +65,7 @@ export function EndEncounterDialog({
   onClose,
   onTray,
   scene = '',
-  onEnd,
+  onEnd
 }: {
   /** The running encounter's name; null shuts the dialog. */
   name: string | null
@@ -81,7 +81,7 @@ export function EndEncounterDialog({
   return (
     <ConfirmDialog
       open={name !== null}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       tone={clear ? 'danger' : 'default'}

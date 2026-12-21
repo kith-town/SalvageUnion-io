@@ -33,5 +33,5 @@ export const buildHomebrewCopy = messages({
   moderationTitle: 'Homebrew moderation',
   moderationLede:
     'Patterns readers reported, and the ones taken off the Reference. A hidden pattern stays hidden if its maker shares it again.',
-  adminsOnly: 'Only a site admin can see this page.',
+  adminsOnly: 'Only a site admin can see this page.'
 })

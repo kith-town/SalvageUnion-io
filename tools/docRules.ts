@@ -20,7 +20,7 @@ export type CheckResult = DocVerdict
 /** The docs beyond the kit's defaults that an agent follows as the repo as it is now. */
 export const LIVE_DOCS = {
   files: ['docs/ARCHITECTURE.md'],
-  dirs: ['docs/architecture', 'docs/agents'],
+  dirs: ['docs/architecture', 'docs/agents']
 } as const
 
 const read = (root: string, relPath: string): string => readFileSync(join(root, relPath), 'utf-8')
@@ -29,9 +29,9 @@ const hookScripts = (root: string): string[] => {
   const dir = join(root, '.claude/hooks')
   if (!existsSync(dir)) return []
   return readdirSync(dir)
-    .filter((name) => name.endsWith('.sh'))
+    .filter(name => name.endsWith('.sh'))
     .sort()
-    .map((name) => `.claude/hooks/${name}`)
+    .map(name => `.claude/hooks/${name}`)
 }
 
 // ─── claims ─────────────────────────────────────────────────────────────────
@@ -42,7 +42,7 @@ const RETIRED_CLAIMS: [RegExp, string][] = [
   [/no auth\/backend|do not introduce a backend/i, 'the Worker and its rooms serve (ADR-030)'],
   [
     /in-memory (?:backend|only)/i,
-    'signed out, the app is read-only: see .claude/rules/app-data-access.md',
+    'signed out, the app is read-only: see .claude/rules/app-data-access.md'
   ],
   [/\bEntityDisplay\b|\bDisplayCard\b/, 'the card shells are ReferenceEntityCard and Card'],
   [/prettier/i, 'Biome is the only formatter'],
@@ -51,22 +51,22 @@ const RETIRED_CLAIMS: [RegExp, string][] = [
   [/\/ship\b/, 'there is no /ship skill'],
   [
     /anonymous (?:play|visitors?)[^.\n]*first-class|first-class for \*?building/i,
-    'signed out, the app is read-only; building needs an account (ADR-034)',
+    'signed out, the app is read-only; building needs an account (ADR-034)'
   ],
   [/\bin[- ]memory (?:work|play)\b/i, 'signed out holds no work: it is read-only (#1117)'],
   [/\bSolo (?:build|client)\b|isConvexConfigured/, 'every app build talks to its Worker'],
   [/salvage-tolerant/i, 'cache reads are strict: an unreadable row is skipped and refilled'],
   [
     /`gh` (?:CLI )?is (?:usually )?absent|\(no `gh`/i,
-    'cloud sessions have `gh`, REST only: `gh pr`/`gh issue` get 403 (docs/ARCHITECTURE.md, Cloud sessions)',
-  ],
+    'cloud sessions have `gh`, REST only: `gh pr`/`gh issue` get 403 (docs/ARCHITECTURE.md, Cloud sessions)'
+  ]
 ]
 
 /** Every doc an agent reads as instructions: live text only, so ADR entries keep their history. */
 const agentDocs = (root: string): string[] => [
   ...liveDocs(root, { docs: LIVE_DOCS }),
   ...hookScripts(root),
-  ...['.env.example'].filter((doc) => existsSync(join(root, doc))),
+  ...['.env.example'].filter(doc => existsSync(join(root, doc)))
 ]
 
 export function checkRetiredClaims(
@@ -119,7 +119,7 @@ function filesCitingAreas(root: string): string[] {
       '-e',
       'ARCHITECTURE\\.md( \\("|, "| §)',
       '-e',
-      'Areas? +[0-9]',
+      'Areas? +[0-9]'
     ],
     { cwd: root }
   )
@@ -128,7 +128,7 @@ function filesCitingAreas(root: string): string[] {
   return out.stdout
     .toString()
     .split('\n')
-    .filter((file) => file !== '' && !AREA_CITATION_EXEMPT.has(file))
+    .filter(file => file !== '' && !AREA_CITATION_EXEMPT.has(file))
 }
 
 export function checkAreaCitations(
@@ -137,7 +137,7 @@ export function checkAreaCitations(
 ): CheckResult {
   const failures: string[] = []
   const source = read(root, AREAS_DOC)
-  const areas = entriesOf(source).filter((entry) => entry.section === 'Areas')
+  const areas = entriesOf(source).filter(entry => entry.section === 'Areas')
   if (areas.length === 0) failures.push(`${AREAS_DOC} has no numbered entries under \`## Areas\`.`)
   const seen = new Set<string>()
   for (const entry of areas) {
@@ -185,7 +185,7 @@ export function checkAreaCitations(
   }
   return {
     ok: `${areas.length} Areas anchored; ${cited} ARCHITECTURE.md# citations in ${files.length} files resolve`,
-    failures,
+    failures
   }
 }
 
@@ -215,7 +215,7 @@ export function checkTerseShape(root: string, docs: string[] = TERSE_DOCS): Chec
           `${at} runs ${extra.length} lines under its headline; the limit is ${ENTRY_LINES}. Cut it: history is in git.`
         )
       }
-      const stray = extra.findIndex((line) => !/^\s+\S/.test(line))
+      const stray = extra.findIndex(line => !/^\s+\S/.test(line))
       if (stray !== -1) {
         failures.push(
           `${doc}:${(entry.at[stray + 1] as number) + 1} is prose between entries. Fold it into an entry or cut it.`
@@ -225,7 +225,7 @@ export function checkTerseShape(root: string, docs: string[] = TERSE_DOCS): Chec
   }
   return {
     ok: `${entries} entries in ${docs.length} terse doc(s) within ${ENTRY_LINES} lines`,
-    failures,
+    failures
   }
 }
 
@@ -234,31 +234,31 @@ export const DOC_RULES: readonly DocCheck[] = [
   {
     id: 'claims',
     fix: 'state the current design instead of the retired claim (RETIRED_CLAIMS in tools/docRules.ts)',
-    run: (root) => checkRetiredClaims(root),
+    run: root => checkRetiredClaims(root)
   },
   {
     id: 'areas',
     fix: 'cite an Area as ARCHITECTURE.md#<its anchor>; end a new Area\'s headline with <a id="slug"></a>',
-    run: (root) => checkAreaCitations(root),
+    run: root => checkAreaCitations(root)
   },
   {
     id: 'decisions',
     fix: "fold a built ADR into the Area that holds its rule (its number on that Area's headline, its detail in the Area's docs/architecture/ spec), or keep entry N of ## Decisions as ADR-N, link its docs/adr/NNN-slug.md full text (no front-matter; the status lives in the entry) from its headline, and name the amending ADR in the amended one's entry",
-    run: (root) => checkDecisions(root),
+    run: root => checkDecisions(root)
   },
   {
     id: 'shape',
     fix: 'cut the entry to a headline plus at most two lines',
-    run: (root) => checkTerseShape(root),
+    run: root => checkTerseShape(root)
   },
   {
     id: 'load',
     fix: "cut what the session loads, or scope a rule's paths: tighter; lower a ceiling when the check says to",
-    run: (root) => checkSessionLoad(root, SESSION_PROFILES, SESSION_CEILINGS),
+    run: root => checkSessionLoad(root, SESSION_PROFILES, SESSION_CEILINGS)
   },
   {
     id: 'history',
     fix: 'rewrite the comment as what is true now (packages/gates/lib/commentHistory.ts lists the phrases)',
-    run: (root) => checkCommentHistory(root),
-  },
+    run: root => checkCommentHistory(root)
+  }
 ]

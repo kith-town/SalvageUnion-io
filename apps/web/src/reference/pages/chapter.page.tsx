@@ -13,7 +13,7 @@ import {
   getTechLevel,
   getTechLevelNumber,
   getTree,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import type { ContentsGroup, ContentsRow } from '../../components/index'
 import {
@@ -21,7 +21,7 @@ import {
   ChapterBand,
   ChapterBandTrail,
   ContentsChapter,
-  NeighbourRow,
+  NeighbourRow
 } from '../../components/index'
 import { indexLeadStat } from '../../components/islands/indexColumns.model'
 import { Tagline } from '../../components/Tagline'
@@ -59,7 +59,7 @@ function listingGroups(schemaId: string): ContentsGroup[] {
     () => true
   ) as RefEntity[]
   const seen = new Set<string>()
-  const items = listingEntries(schemaId, all).filter((entity) => {
+  const items = listingEntries(schemaId, all).filter(entity => {
     const href = itemHref(schemaId, getEntitySlug(entity))
     return !seen.has(href) && seen.add(href)
   })
@@ -70,7 +70,7 @@ function listingGroups(schemaId: string): ContentsGroup[] {
     return {
       label: entity.name,
       href: itemHref(schemaId, getEntitySlug(entity)),
-      ...(stat !== undefined ? { stat } : {}),
+      ...(stat !== undefined ? { stat } : {})
     }
   }
   const byName = (list: RefEntity[]) =>
@@ -87,16 +87,16 @@ function listingGroups(schemaId: string): ContentsGroup[] {
       .map(row)
   if (IN_BOOK_ORDER.has(schemaId)) return [{ label: '', rows: items.map(row) }]
   if (items.length <= GROUP_FROM) {
-    const levelled = items.every((entity) => getTechLevelNumber(entity) != null)
+    const levelled = items.every(entity => getTechLevelNumber(entity) != null)
     return [{ label: '', rows: levelled ? byLevel(items) : byName(items) }]
   }
   const trees = [...new Set(items.map(getTree).filter((t): t is string => typeof t === 'string'))]
-  const levels = [...new Set(items.map(getTechLevel).filter((tl) => tl != null))] as TechLevel[]
+  const levels = [...new Set(items.map(getTechLevel).filter(tl => tl != null))] as TechLevel[]
   const groupBy = resolveGroupBy(items, trees, levels, schemaId)
   if (groupBy !== 'none') {
-    return groupEntities(items, groupBy).map((group) => ({
+    return groupEntities(items, groupBy).map(group => ({
       label: group.label ?? '',
-      rows: byName(group.items),
+      rows: byName(group.items)
     }))
   }
   const letters = new Map<string, RefEntity[]>()
@@ -124,28 +124,28 @@ function chapterNeighbours(chapters: readonly SrdChapter[], at: number) {
     chapter ? [{ name: chapter.title, href: chapter.href }] : []
   return [
     { label: pagesCopy('previousGuide'), entities: [], links: link(chapters[at - 1]) },
-    { label: pagesCopy('nextGuide'), entities: [], links: link(chapters[at + 1]), end: true },
+    { label: pagesCopy('nextGuide'), entities: [], links: link(chapters[at + 1]), end: true }
   ]
 }
 
 function chapterPage(chapterId: string): PageResult {
   const chapters = buildChapters()
-  const at = chapters.findIndex((c) => c.id === chapterId)
+  const at = chapters.findIndex(c => c.id === chapterId)
   const chapter = chapters[at] as SrdChapter
   const title = pageTitle(chapter.title)
   const description = pagesCopy('chapterDescription', {
     chapter: chapter.title,
-    listings: chapter.rows.map((row) => row.label).join(', '),
+    listings: chapter.rows.map(row => row.label).join(', ')
   })
   const url = `${SITE_URL}${chapter.href}`
   const trail = [
     { name: SRD_CRUMB.name, url: '/reference/' },
-    { name: chapter.title, url: chapter.href },
+    { name: chapter.title, url: chapter.href }
   ]
 
-  const listed = chapter.rows.map((row) => ({ ...row, list: chapterRows(row.schemaId) }))
-  const small = listed.filter((row) => !row.list.groups)
-  const big = listed.filter((row) => row.list.groups)
+  const listed = chapter.rows.map(row => ({ ...row, list: chapterRows(row.schemaId) }))
+  const small = listed.filter(row => !row.list.groups)
+  const big = listed.filter(row => row.list.groups)
 
   return {
     meta: {
@@ -159,9 +159,9 @@ function chapterPage(chapterId: string): PageResult {
         name: title,
         description,
         url,
-        isPartOf: WEBSITE,
+        isPartOf: WEBSITE
       },
-      breadcrumbs: [SRD_CRUMB, { name: chapter.title, url }],
+      breadcrumbs: [SRD_CRUMB, { name: chapter.title, url }]
     },
     children: (
       <div className="su-front">
@@ -180,7 +180,7 @@ function chapterPage(chapterId: string): PageResult {
               rows run down the page's columns under its own heading, so no
               list is parted from it (`.su-chapter-flow`). */}
           <div className="su-chapter-flow">
-            {[...small, ...big].map((row) => (
+            {[...small, ...big].map(row => (
               <ContentsChapter
                 key={row.schemaId}
                 id={row.schemaId}
@@ -194,14 +194,14 @@ function chapterPage(chapterId: string): PageResult {
           <NeighbourRow as="h2" neighbours={chapterNeighbours(chapters, at)} />
         </div>
       </div>
-    ),
+    )
   }
 }
 
 /** One page module per chapter, each a fixed route its shell names. */
 const chapterModule = (id: string, path: string): PageModule => ({
   pattern: `/${path}`,
-  page: () => chapterPage(id),
+  page: () => chapterPage(id)
 })
 
 export const pilotBayPage = chapterModule('pilot-bay', 'pilots')

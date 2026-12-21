@@ -46,17 +46,17 @@ describe('FeedTime', () => {
       </>
     )
     const times = [...container.querySelectorAll('time')]
-    expect(times.map((t) => t.textContent)).toEqual([
+    expect(times.map(t => t.textContent)).toEqual([
       formatClock(TS),
       formatDateTime(TS),
-      formatAgo(TS, TS + 3 * 60_000),
+      formatAgo(TS, TS + 3 * 60_000)
     ])
     expect(times[0]?.getAttribute('datetime')).toBe(new Date(TS).toISOString())
     // A clock or how long ago names its full date on hover; a full one needs none.
-    expect(times.map((t) => t.getAttribute('title'))).toEqual([
+    expect(times.map(t => t.getAttribute('title'))).toEqual([
       formatDateTime(TS),
       null,
-      formatDateTime(TS),
+      formatDateTime(TS)
     ])
   })
 })

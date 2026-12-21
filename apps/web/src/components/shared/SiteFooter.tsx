@@ -26,7 +26,7 @@ const GAP = { marginTop: tokens.space[48] } satisfies CSSProperties
 const MARK = '/Powered_by_Salvage_Black.webp'
 
 export function SiteFooter() {
-  const credit = usePageCredit((state) => state.credit)
+  const credit = usePageCredit(state => state.credit)
   return (
     <div style={GAP}>
       <Footer

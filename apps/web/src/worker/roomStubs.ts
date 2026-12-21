@@ -76,6 +76,6 @@ export function backupRooms(): BackupRooms {
     }
   return {
     dump: (kind, name) => room(kind, name).dump(),
-    restore: (kind, name, dump) => room(kind, name).restore(dump),
+    restore: (kind, name, dump) => room(kind, name).restore(dump)
   }
 }

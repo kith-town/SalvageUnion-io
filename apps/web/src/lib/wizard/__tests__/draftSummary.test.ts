@@ -28,7 +28,7 @@ describe('wizardDraftSummary', () => {
     keep('pilot', { ...EMPTY_PILOT_FORM_STATE, classId: classId('Hacker') })
     expect(wizardDrafts()).toEqual([
       { kind: 'pilot', label: 'Hacker pilot' },
-      { kind: 'mech', label: 'Mule mech' },
+      { kind: 'mech', label: 'Mule mech' }
     ])
   })
 
@@ -37,7 +37,7 @@ describe('wizardDraftSummary', () => {
     keep('mech', { ...EMPTY_MECH_FORM_STATE, chassisName: 'mule', name: 'Old Faithful' })
     expect(wizardDrafts()).toEqual([
       { kind: 'pilot', label: 'Mara Quill' },
-      { kind: 'mech', label: 'Old Faithful' },
+      { kind: 'mech', label: 'Old Faithful' }
     ])
     keep('pilot', { ...EMPTY_PILOT_FORM_STATE, callsign: 'Sparks', name: 'Mara Quill' })
     expect(wizardDraftSummary('pilot')?.label).toBe('Sparks')
@@ -54,7 +54,7 @@ describe('draftConflict', () => {
     keep('pilot', { ...EMPTY_PILOT_FORM_STATE, classId: classId('Hacker') })
     expect(draftConflict('pilot', { class: 'engineer' })).toEqual({
       draft: 'Hacker pilot',
-      fresh: 'Engineer pilot',
+      fresh: 'Engineer pilot'
     })
     expect(draftConflict('pilot', { class: 'scout' })?.fresh).toBe('Scout pilot')
   })
@@ -74,14 +74,14 @@ describe('draftConflict', () => {
   test('a mech draft on another chassis asks', () => {
     keep('mech', { ...EMPTY_MECH_FORM_STATE, chassisName: 'mule' })
     const magpie = SalvageUnionReference.Chassis.all().find(
-      (c) => c.techLevel === 1 && c.name !== 'Mule'
+      c => c.techLevel === 1 && c.name !== 'Mule'
     )
     expect(magpie).toBeDefined()
     if (!magpie) return
     const slug = magpie.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
     expect(draftConflict('mech', { chassis: slug })).toEqual({
       draft: 'Mule mech',
-      fresh: `${magpie.name} mech`,
+      fresh: `${magpie.name} mech`
     })
     expect(draftConflict('mech', { chassis: 'mule', pattern: 'anything' })).toBeNull()
   })

@@ -8,44 +8,44 @@ import { findMissingActionBackrefs, runActionBackrefCheck } from '../validateAct
 describe('findMissingActionBackrefs', () => {
   it('passes when the namesake entity references its action', () => {
     const actions: ActionLike[] = [
-      { name: 'Bionic Arms', actionType: 'Passive', actionSource: 'abilities' },
+      { name: 'Bionic Arms', actionType: 'Passive', actionSource: 'abilities' }
     ]
     const entitiesBySource: Record<string, EntityLike[]> = {
-      abilities: [{ name: 'Bionic Arms', actions: ['Bionic Arms Attack', 'Bionic Arms'] }],
+      abilities: [{ name: 'Bionic Arms', actions: ['Bionic Arms Attack', 'Bionic Arms'] }]
     }
     expect(findMissingActionBackrefs(actions, entitiesBySource)).toEqual([])
   })
 
   it('flags a namesake action the source entity does not reference', () => {
     const actions: ActionLike[] = [
-      { name: 'Bionic Arms', actionType: 'Passive', actionSource: 'abilities' },
+      { name: 'Bionic Arms', actionType: 'Passive', actionSource: 'abilities' }
     ]
     const entitiesBySource: Record<string, EntityLike[]> = {
       // The ability grants only the attack, missing its own passive (the bug).
-      abilities: [{ name: 'Bionic Arms', actions: ['Bionic Arms Attack'] }],
+      abilities: [{ name: 'Bionic Arms', actions: ['Bionic Arms Attack'] }]
     }
     expect(findMissingActionBackrefs(actions, entitiesBySource)).toEqual([
-      { source: 'abilities', actionName: 'Bionic Arms', actionType: 'Passive' },
+      { source: 'abilities', actionName: 'Bionic Arms', actionType: 'Passive' }
     ])
   })
 
   it('does not apply when no same-source entity shares the action name', () => {
     const actions: ActionLike[] = [
       // Granted by the "Bionic Arms" ability under a different name — out of scope.
-      { name: 'Bionic Arms Attack', actionType: 'Turn', actionSource: 'abilities' },
+      { name: 'Bionic Arms Attack', actionType: 'Turn', actionSource: 'abilities' }
     ]
     const entitiesBySource: Record<string, EntityLike[]> = {
-      abilities: [{ name: 'Bionic Arms', actions: ['Bionic Arms Attack'] }],
+      abilities: [{ name: 'Bionic Arms', actions: ['Bionic Arms Attack'] }]
     }
     expect(findMissingActionBackrefs(actions, entitiesBySource)).toEqual([])
   })
 
   it('accepts a reference made via displayName', () => {
     const actions: ActionLike[] = [
-      { name: 'Bite', displayName: 'Bite (Bio-Maw)', actionSource: 'systems' },
+      { name: 'Bite', displayName: 'Bite (Bio-Maw)', actionSource: 'systems' }
     ]
     const entitiesBySource: Record<string, EntityLike[]> = {
-      systems: [{ name: 'Bite', actions: ['Bite (Bio-Maw)'] }],
+      systems: [{ name: 'Bite', actions: ['Bite (Bio-Maw)'] }]
     }
     expect(findMissingActionBackrefs(actions, entitiesBySource)).toEqual([])
   })
@@ -53,13 +53,13 @@ describe('findMissingActionBackrefs', () => {
   it('reports each unreferenced (source, name) pair once even with duplicate-named actions', () => {
     const actions: ActionLike[] = [
       { name: 'Overload', actionType: 'Turn', actionSource: 'systems' },
-      { name: 'Overload', actionType: 'Passive', actionSource: 'systems' },
+      { name: 'Overload', actionType: 'Passive', actionSource: 'systems' }
     ]
     const entitiesBySource: Record<string, EntityLike[]> = {
-      systems: [{ name: 'Overload', actions: [] }],
+      systems: [{ name: 'Overload', actions: [] }]
     }
     expect(findMissingActionBackrefs(actions, entitiesBySource)).toEqual([
-      { source: 'systems', actionName: 'Overload', actionType: 'Turn' },
+      { source: 'systems', actionName: 'Overload', actionType: 'Turn' }
     ])
   })
 
@@ -88,7 +88,7 @@ describe('real dataset invariant', () => {
     'npcs',
     'squads',
     'vehicles',
-    'drones',
+    'drones'
   ]
 
   it('every namesake action is referenced by its source entity', () => {

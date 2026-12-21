@@ -56,7 +56,7 @@ function newest(fallback: number) {
 
 /** A solo pilot's seat, as `seats.solo` answered: null for one not on the Shelf. */
 function soloSeat(held: unknown, args: Args): SoloSeatRead | null {
-  return (held as SoloSeatRead[]).find((seat) => seat.pilotId === args.pilotId) ?? null
+  return (held as SoloSeatRead[]).find(seat => seat.pilotId === args.pilotId) ?? null
 }
 
 /** A Downtime as one pilot reads it: the steps they took, not every pilot's. */
@@ -75,7 +75,7 @@ const NOT_RUNNING: DowntimeState = {
   completedBy: [],
   upkeepSpent: false,
   doneSteps: [],
-  doneStepsBy: {},
+  doneStepsBy: {}
 }
 
 /**
@@ -89,7 +89,7 @@ function downtimeState(held: unknown, args: Args): DowntimeState | null {
     return {
       ...game,
       doneSteps: game.doneSteps[args.pilotId ?? ''] ?? [],
-      doneStepsBy: game.doneSteps,
+      doneStepsBy: game.doneSteps
     }
   }
   const seat = soloSeat(held, args)
@@ -121,7 +121,7 @@ function memberRead(
     ...member,
     displayName: memberName(displayName, joinIndex),
     ...(unnamed ? { unnamed: true as const } : {}),
-    ...(avatarUrl === null ? {} : { avatarUrl }),
+    ...(avatarUrl === null ? {} : { avatarUrl })
   }
 }
 
@@ -134,7 +134,7 @@ export function namedMembers(
   names: Readonly<Record<string, string>> | undefined
 ): GameMemberRead[] {
   if (names === undefined) return [...members]
-  return members.map((m) => {
+  return members.map(m => {
     const name = names[m.userId]
     if (name === undefined || name === m.displayName) return m
     const { unnamed: _unnamed, ...named } = m
@@ -147,7 +147,7 @@ const ANSWERED_BY: Record<ReadName, Answer> = {
   // The roster, in join order, off the Game's snapshot.
   'games.members': {
     table: 'members',
-    answer: (held) => (held as Member[]).map((member, i) => memberRead(member, i)),
+    answer: held => (held as Member[]).map((member, i) => memberRead(member, i))
   },
   'scenes.current': { table: 'scene' },
   'salvageAreas.here': { table: 'salvageArea' },
@@ -157,24 +157,24 @@ const ANSWERED_BY: Record<ReadName, Answer> = {
   'mediator.npcs': { table: 'opposition' },
   'mediator.running': {
     table: 'mediator',
-    answer: (held) => (held as { running?: unknown } | null)?.running ?? null,
+    answer: held => (held as { running?: unknown } | null)?.running ?? null
   },
-  'mediator.amMediator': { table: 'mediator', answer: (held) => held !== null },
+  'mediator.amMediator': { table: 'mediator', answer: held => held !== null },
   // The Group Initiative tracker rides the same record (r6 B4).
   'mediator.initiative': {
     table: 'mediator',
-    answer: (held) => (held as { initiative?: unknown } | null)?.initiative ?? null,
+    answer: held => (held as { initiative?: unknown } | null)?.initiative ?? null
   },
   // The encounters run here (r8 B8), on the same record.
   'mediator.ran': {
     table: 'mediator',
-    answer: (held) => (held as { ran?: unknown } | null)?.ran ?? [],
+    answer: held => (held as { ran?: unknown } | null)?.ran ?? []
   },
   'seats.forGame': { table: 'seats' },
   'seats.solo': { table: 'seats', answer: soloSeat },
   'downtime.state': {
-    table: (args) => (args.gameId == null ? 'seats' : 'downtime'),
-    answer: downtimeState,
+    table: args => (args.gameId == null ? 'seats' : 'downtime'),
+    answer: downtimeState
   },
   'ops.pending': { table: 'proposals' },
   'ops.sent': { table: 'sentProposals', answer: newest(20) },
@@ -183,7 +183,7 @@ const ANSWERED_BY: Record<ReadName, Answer> = {
   // Deltas append, so a reader sorts by `ts` (`feed.model.ts`).
   'changeLog.events': { table: 'events' },
   'crew.vitals': { table: 'crew' },
-  'shelf.patternSharing': { table: 'sharing' },
+  'shelf.patternSharing': { table: 'sharing' }
 }
 
 /** What each read answers, as its screen reads it. */

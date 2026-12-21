@@ -49,7 +49,7 @@ describe('PopoverPanel', () => {
     dialog.setAttribute('role', 'alertdialog')
     await act(async () => {
       document.body.append(dialog)
-      await new Promise((done) => setTimeout(done, 0))
+      await new Promise(done => setTimeout(done, 0))
     })
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
@@ -62,7 +62,7 @@ describe('PopoverPanel', () => {
     const trigger = await open()
     await act(async () => {
       fireEvent.change(screen.getByRole('combobox', { name: 'Move' }), {
-        target: { value: 'game' },
+        target: { value: 'game' }
       })
     })
     expect(picks).toBe(1)
@@ -75,7 +75,7 @@ describe('PopoverPanel', () => {
     ;(document.activeElement as HTMLElement | null)?.blur()
     await act(async () => {
       fireEvent.keyDown(document.body, { key: 'Escape' })
-      await new Promise((done) => setTimeout(done, 0))
+      await new Promise(done => setTimeout(done, 0))
     })
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })

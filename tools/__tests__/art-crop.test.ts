@@ -16,7 +16,7 @@ function canvas(width: number, height: number, ink?: [number, number, number, nu
 
 test("art-crop's sharp decode feeds inkBox raw RGBA", async () => {
   const png = await sharp(canvas(8, 8, [0, 0, 4, 2]), {
-    raw: { width: 8, height: 8, channels: 4 },
+    raw: { width: 8, height: 8, channels: 4 }
   })
     .png()
     .toBuffer()

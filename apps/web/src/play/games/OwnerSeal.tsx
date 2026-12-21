@@ -34,7 +34,7 @@ export function OwnerSeal({
   name,
   assignable,
   disabled,
-  onAssign,
+  onAssign
 }: {
   owner: OwnerChip
   /** Whose seal: the button's accessible name says which one it takes. */

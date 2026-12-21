@@ -30,7 +30,7 @@ export function DraftGate({
   kind,
   picks,
   onResume,
-  children,
+  children
 }: {
   kind: SheetKind
   /** The link's picks, as the route parsed them. */

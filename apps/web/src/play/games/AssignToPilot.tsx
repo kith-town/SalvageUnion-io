@@ -33,16 +33,16 @@ export function AssignToPilot({ gameId, mech, onClose }: AssignToPilotProps) {
   const [error, setError] = useState<string | null>(null)
   // Your own pilots here, the ones you may pair it with: the replica holds
   // every crewmate's too, and theirs are not yours to re-mech (LG2-07).
-  const pilots = useOwnUnits('pilot').filter((p) => p.gameId === gameId)
+  const pilots = useOwnUnits('pilot').filter(p => p.gameId === gameId)
   const mechs = useMechs()
-  const softLinks = useUnits((s) => s.softLinks)
+  const softLinks = useUnits(s => s.softLinks)
   const mechOf = (pilotId: string) => {
-    const id = softLinks.find((l) => l.type === 'mech-to-pilot' && l.to.id === pilotId)?.from.id
-    return id === undefined ? null : (mechs.find((m) => m.id === id) ?? null)
+    const id = softLinks.find(l => l.type === 'mech-to-pilot' && l.to.id === pilotId)?.from.id
+    return id === undefined ? null : (mechs.find(m => m.id === id) ?? null)
   }
   // The pilot it is plainly for, until the player picks another.
   const selected = picked ?? soleMechlessPilot(pilots, softLinks, gameId)?.id ?? null
-  const chosen = pilots.find((p) => p.id === selected) ?? null
+  const chosen = pilots.find(p => p.id === selected) ?? null
 
   function close() {
     setPicked(null)
@@ -68,7 +68,7 @@ export function AssignToPilot({ gameId, mech, onClose }: AssignToPilotProps) {
   return (
     <PickDialog
       open={mech !== null}
-      onOpenChange={(open) => {
+      onOpenChange={open => {
         if (!open) close()
       }}
       title={playGamesCopy('assignMechToAPilot', { name: mech?.name ?? '' })}
@@ -76,7 +76,7 @@ export function AssignToPilot({ gameId, mech, onClose }: AssignToPilotProps) {
         {
           key: 'pilots',
           title: playGamesCopy('yourPilotsHere'),
-          choices: pilots.map((p) => {
+          choices: pilots.map(p => {
             const flies = mechOf(p.id)
             return {
               id: p.id,
@@ -85,10 +85,10 @@ export function AssignToPilot({ gameId, mech, onClose }: AssignToPilotProps) {
               // The mech they have now, which this assignment replaces.
               ...(flies !== null && flies.id !== mech?.id
                 ? { linked: [{ key: flies.id, kind: 'mech' as const, name: flies.name }] }
-                : {}),
+                : {})
             }
-          }),
-        },
+          })
+        }
       ]}
       empty={playGamesCopy('noPilotOfYoursHere')}
       selected={selected}

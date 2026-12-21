@@ -19,7 +19,7 @@ describe('Switch', () => {
   it('asks for the other state and waits for checked to change', async () => {
     const asked: boolean[] = []
     const { container, rerender } = render(
-      <Switch checked={false} onChange={(next) => asked.push(next)}>
+      <Switch checked={false} onChange={next => asked.push(next)}>
         Share on the Reference
       </Switch>
     )
@@ -31,7 +31,7 @@ describe('Switch', () => {
     expect(host.checked).toBe(false)
 
     rerender(
-      <Switch checked onChange={(next) => asked.push(next)}>
+      <Switch checked onChange={next => asked.push(next)}>
         Share on the Reference
       </Switch>
     )
@@ -43,7 +43,7 @@ describe('Switch', () => {
   it('ignores a press while disabled', async () => {
     const asked: boolean[] = []
     const { container } = render(
-      <Switch checked={false} disabled onChange={(next) => asked.push(next)}>
+      <Switch checked={false} disabled onChange={next => asked.push(next)}>
         Share
       </Switch>
     )

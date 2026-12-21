@@ -8,7 +8,7 @@ const e = (ts: number, over: Partial<TableEvent> = {}): TableEvent => ({
   kind: 'vitals',
   text: `line ${ts}`,
   actorId: 'u',
-  ...over,
+  ...over
 })
 
 test('nothing played, no record: a member joining is not play', () => {
@@ -30,22 +30,22 @@ test('play before Start group session belongs to the session that follows', () =
     e(4),
     e(5, { kind: 'session', session: 'start' }),
     e(6, { kind: 'roll' }),
-    e(9, { kind: 'session', session: 'end' }),
+    e(9, { kind: 'session', session: 'end' })
   ])
   expect(record).toMatchObject({ startedAt: 3, endedAt: 9, rolls: 2, changes: 1 })
-  expect(record?.lines.map((l) => l.ts)).toEqual([6, 4, 3])
+  expect(record?.lines.map(l => l.ts)).toEqual([6, 4, 3])
 })
 
 test('a session with nothing in it does not replace a real one', () => {
   const real = [
     e(1, { kind: 'session', session: 'start' }),
     e(2, { kind: 'roll' }),
-    e(3, { kind: 'session', session: 'end' }),
+    e(3, { kind: 'session', session: 'end' })
   ]
   const ended = lastSession([
     ...real,
     e(10, { kind: 'session', session: 'start' }),
-    e(11, { kind: 'session', session: 'end' }),
+    e(11, { kind: 'session', session: 'end' })
   ])
   expect(ended).toMatchObject({ startedAt: 1, endedAt: 3, rolls: 1 })
   // Nor while the empty one still runs.
@@ -62,7 +62,7 @@ test('play after the session ended, with none started, does not replace it', () 
     e(4, { kind: 'session', session: 'end' }),
     e(10, { kind: 'role' }),
     e(11, { kind: 'roll' }),
-    e(12, { kind: 'role' }),
+    e(12, { kind: 'role' })
   ])
   expect(record).toMatchObject({ startedAt: 1, endedAt: 4, rolls: 1, changes: 1 })
   // Started again, that play belongs to the new session.
@@ -71,7 +71,7 @@ test('play after the session ended, with none started, does not replace it', () 
     e(2, { kind: 'roll' }),
     e(4, { kind: 'session', session: 'end' }),
     e(11, { kind: 'roll' }),
-    e(20, { kind: 'session', session: 'start' }),
+    e(20, { kind: 'session', session: 'start' })
   ])
   expect(next).toMatchObject({ startedAt: 11, endedAt: null, rolls: 1 })
 })
@@ -79,7 +79,7 @@ test('play after the session ended, with none started, does not replace it', () 
 test('with no play anywhere, the newest session shows, empty as it is', () => {
   const record = lastSession([
     e(1, { kind: 'session', session: 'start' }),
-    e(4, { kind: 'session', session: 'end' }),
+    e(4, { kind: 'session', session: 'end' })
   ])
   expect(record).toMatchObject({ startedAt: 1, endedAt: 4, rolls: 0, lines: [] })
 })
@@ -94,12 +94,12 @@ test('the newest session: what happened between its start and its end, newest fi
     e(11, { kind: 'roll' }),
     e(12),
     e(13),
-    e(20, { kind: 'session', session: 'end' }),
+    e(20, { kind: 'session', session: 'end' })
   ]
   const record = lastSession([...events].reverse())
   // What was played between the two sessions counts with the second.
   expect(record).toMatchObject({ startedAt: 4, endedAt: 20, rolls: 1, changes: 3 })
-  expect(record?.lines.map((l) => l.ts)).toEqual([13, 12, 11, 4])
+  expect(record?.lines.map(l => l.ts)).toEqual([13, 12, 11, 4])
 })
 
 test('a session still running has no end', () => {
@@ -116,7 +116,7 @@ test('rolls and changes count the same for everyone: private rolls apart, an acc
     e(4, { kind: 'proposal', text: 'Mediator proposes Rook HP → 7' }),
     e(5, { kind: 'proposal', answer: 'accepted' }),
     e(6, { kind: 'proposal', answer: 'undone' }),
-    e(7),
+    e(7)
   ]
   const players = lastSession([start, ...table])
   expect(players).toMatchObject({ rolls: 2, privateRolls: 0, changes: 3 })

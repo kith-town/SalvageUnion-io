@@ -43,16 +43,16 @@ export function sessionPlans(
     day !== undefined && (day < today || (day === today && playedToday))
   // A plan the room marked played (r8 B8) has passed, whatever its day.
   const over = (s: PlannedSession) => s.played !== undefined || passed(s.date)
-  const upcoming = sessions.find((s) => !over(s))
+  const upcoming = sessions.find(s => !over(s))
   const past = sessions
     .filter(over)
     .sort((a, b) => String(a.played ?? a.date).localeCompare(String(b.played ?? b.date)))
     .at(-1)
-  const day = days.find((d) => !passed(d) && d >= today)
+  const day = days.find(d => !passed(d) && d >= today)
   const next = upcoming === undefined ? null : named(upcoming)
   return {
     next: next ?? (day === undefined ? null : formatDay(day)),
-    last: past === undefined ? null : named(past),
+    last: past === undefined ? null : named(past)
   }
 }
 
@@ -60,5 +60,5 @@ export function useNextSession(game: Game): PlansFor {
   // The plan is the table runner's alone (`plan.read`): nobody else asks for it.
   const plan = useGamesQuery('plan.get', game.tableRunner ? { gameId: game._id } : 'skip')
   const today = todayDay()
-  return (playedOn) => sessionPlans(plan?.sessions ?? [], game.sessionDays ?? [], today, playedOn)
+  return playedOn => sessionPlans(plan?.sessions ?? [], game.sessionDays ?? [], today, playedOn)
 }

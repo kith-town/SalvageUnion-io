@@ -27,24 +27,24 @@ const PATTERN = {
   kind: 'pattern',
   body: { id: 'pat-1', name: 'Tow Rig', chassisRef: 'scrapper', systems: [], modules: [] },
   ownerName: 'alxjrvs',
-  gameName: null,
+  gameName: null
 }
 
 /** A Component Embed as the shared database keeps it, with a `<` a player could type. */
 const EMBED = JSON.stringify({
-  component: { type: 17, components: [{ type: 10, content: '## Tow <Rig>' }] },
+  component: { type: 17, components: [{ type: 10, content: '## Tow <Rig>' }] }
 })
 
 const PILOT = {
   kind: 'pilot',
   body: { id: 'p-1', name: 'Rosa Vance', callsign: 'Bonesaw', classRef: 'engineer' },
   ownerName: 'Rosa',
-  gameName: 'Reclamation of the Wastes',
+  gameName: 'Reclamation of the Wastes'
 }
 
 const INVITE = {
   gameName: 'Reclamation of the Wastes',
-  mediatedBy: 'alxjrvs',
+  mediatedBy: 'alxjrvs'
 }
 
 const ANSWERS: Answers = {
@@ -53,9 +53,9 @@ const ANSWERS: Answers = {
     'pattern/pat-1': { ...PATTERN, componentEmbed: EMBED },
     'pilot/p-1': PILOT,
     // p-2 exists but is private: it has no row, as a missing one has none.
-    'pilot/p-2': null,
+    'pilot/p-2': null
   },
-  'publicSheet:invitePreview': { K7QR2XA: INVITE },
+  'publicSheet:invitePreview': { K7QR2XA: INVITE }
 }
 
 /** Every request the fake network and database saw. */
@@ -81,10 +81,10 @@ const SHARED = {
       }
       return {
         first: async () => row(),
-        all: async () => ({ results: [] }),
+        all: async () => ({ results: [] })
       }
-    },
-  }),
+    }
+  })
 } as unknown as SharedDb
 
 function fakeFetch(answers: Answers = ANSWERS, png = true) {
@@ -97,7 +97,7 @@ function fakeFetch(answers: Answers = ANSWERS, png = true) {
     if (url.includes('/browser-rendering/screenshot')) {
       return png
         ? new Response(new Uint8Array([137, 80, 78, 71]), {
-            headers: { 'content-type': 'image/png' },
+            headers: { 'content-type': 'image/png' }
           })
         : new Response('nope', { status: 500 })
     }
@@ -115,19 +115,19 @@ function env(over: Partial<Env> = {}): Env {
     ASSETS: {
       async fetch() {
         return new Response(SHELL, { headers: { 'content-type': 'text/html' } })
-      },
+      }
     },
     SHARED,
     CF_ACCOUNT_ID: 'acct',
     BROWSER_RENDERING_TOKEN: 'token',
-    ...over,
+    ...over
   } as Env
 }
 
 /** Discord's unfurler: no Sec-Fetch-Mode, so the request reaches the Worker. */
 const discordbot = (path: string) =>
   new Request(`https://salvageunion.io${appPath(path)}`, {
-    headers: { 'user-agent': 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)' },
+    headers: { 'user-agent': 'Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)' }
   })
 
 async function unfurl(path: string, e: Env = env()): Promise<string> {
@@ -176,9 +176,9 @@ describe('a Discordbot fetch of a shared pattern', () => {
 describe("a shared pattern's Discord card", () => {
   it('carries its Component Embed, as a book pattern page does, script-escaped', async () => {
     const html = await unfurl('/p/pattern/pat-1')
-    expect(seen.find((r) => r.url === 'd1:preview')?.body).toEqual({
+    expect(seen.find(r => r.url === 'd1:preview')?.body).toEqual({
       kind: 'pattern',
-      appId: 'pat-1',
+      appId: 'pat-1'
     })
     const block = html.slice(html.indexOf(META_START), html.indexOf(META_END))
     expect(block).toContain('<script id="discord:component-embed" type="application/json">')
@@ -193,7 +193,7 @@ describe("a shared pattern's Discord card", () => {
   it('a private pattern, or a sheet, carries none', async () => {
     globalThis.fetch = fakeFetch({
       ...ANSWERS,
-      'publicSheet:preview': { 'pattern/pat-1': null },
+      'publicSheet:preview': { 'pattern/pat-1': null }
     }) as typeof fetch
     const res = await worker.fetch(discordbot('/p/pattern/pat-1'), env())
     expect(await res.text()).not.toContain('discord:component-embed')
@@ -232,12 +232,12 @@ describe('search and a shared sheet', () => {
 })
 
 describe('a name with a $ in it', () => {
-  it.each(['$&', "$'", '$`', '$$', 'Cash $1'])('is written literally: %p', (name) => {
+  it.each(['$&', "$'", '$`', '$$', 'Cash $1'])('is written literally: %p', name => {
     const html = applyMeta(SHELL, {
       title: name,
       description: 'Pilot',
       url: 'https://salvageunion.io/build/p/pilot/p-1',
-      themeColor: color.pilot,
+      themeColor: color.pilot
     })
     const escaped = name.replace(/&/g, '&amp;')
     expect(html).toContain(`<title>${escaped}</title>`)
@@ -256,7 +256,7 @@ describe('a description longer than its room', () => {
         title: 'Razor',
         description,
         url: 'https://salvageunion.io/build/starter/pilot/starter-pilot-razor',
-        themeColor: color.pilot,
+        themeColor: color.pilot
       }),
       'description'
     ) ?? ''
@@ -309,7 +309,7 @@ describe('a Discordbot fetch of an invite', () => {
   it('sends an old /join/<code> link to /campaigns/invite/<code> before unfurling, so the bot unfurls that', async () => {
     // Where intheunionnow.com's zone Redirect Rule sends an old link.
     const old = new Request('https://salvageunion.io/build/join/K7QR2XA', {
-      headers: { 'user-agent': 'Discordbot/2.0' },
+      headers: { 'user-agent': 'Discordbot/2.0' }
     })
     const res = await worker.fetch(old, env())
     expect(res.status).toBe(301)
@@ -337,7 +337,7 @@ describe('when the shared database does not answer', () => {
     const down = {
       prepare: () => {
         throw new Error('D1 down')
-      },
+      }
     } as unknown as SharedDb
     const errors = spyOn(console, 'error').mockImplementation(() => undefined)
     try {
@@ -359,7 +359,7 @@ describe('previewRouteOf', () => {
     expect(previewRouteOf('/p/npc/abc')).toEqual({ type: 'sheet', kind: 'npc', id: 'abc' })
     expect(previewRouteOf('/campaigns/invite/0123456789ABCDEF')).toEqual({
       type: 'invite',
-      code: '0123456789ABCDEF',
+      code: '0123456789ABCDEF'
     })
     expect(previewRouteOf('/join/K7QR2XA')).toBeNull()
     expect(previewRouteOf('/play/invite')).toBeNull()
@@ -381,7 +381,7 @@ function memoryCache(): ImageCache & { keys: string[] } {
     async put(key, response) {
       this.keys.push(key.url)
       store.set(key.url, response)
-    },
+    }
   }
 }
 
@@ -394,27 +394,27 @@ describe('the picture route', () => {
     const first = await ogImage(imageRequest('/og/pattern/pat-1.png?v=stale'), env(), {
       base: '/build',
       cache,
-      fetch: fetchImpl,
+      fetch: fetchImpl
     })
     expect(first.status).toBe(200)
     expect(first.headers.get('content-type')).toBe('image/png')
     // Keyed by the CURRENT version, whatever `v` the URL carried.
     expect(cache.keys).toEqual([
-      `https://salvageunion.io/build/og/pattern/pat-1.png?v=${versionOf(PATTERN)}`,
+      `https://salvageunion.io/build/og/pattern/pat-1.png?v=${versionOf(PATTERN)}`
     ])
-    const shot = seen.find((r) => r.url.includes('/browser-rendering/screenshot'))
+    const shot = seen.find(r => r.url.includes('/browser-rendering/screenshot'))
     expect(shot?.body).toMatchObject({
       url: 'https://salvageunion.io/build/og/pattern/pat-1',
-      viewport: { width: 1200, height: 630 },
+      viewport: { width: 1200, height: 630 }
     })
 
     const again = await ogImage(imageRequest('/og/pattern/pat-1.png'), env(), {
       base: '/build',
       cache,
-      fetch: fakeFetch(),
+      fetch: fakeFetch()
     })
     expect(again.status).toBe(200)
-    expect(seen.some((r) => r.url.includes('/browser-rendering/screenshot'))).toBe(false)
+    expect(seen.some(r => r.url.includes('/browser-rendering/screenshot'))).toBe(false)
   })
 
   it('an edit is a new version, so a new render', async () => {
@@ -422,18 +422,18 @@ describe('the picture route', () => {
     await ogImage(imageRequest('/og/pattern/pat-1.png'), env(), {
       base: '/build',
       cache,
-      fetch: fakeFetch(),
+      fetch: fakeFetch()
     })
     const edited = {
       ...ANSWERS,
       'publicSheet:preview': {
-        'pattern/pat-1': { ...PATTERN, body: { ...PATTERN.body, name: 'Tow Rig II' } },
-      },
+        'pattern/pat-1': { ...PATTERN, body: { ...PATTERN.body, name: 'Tow Rig II' } }
+      }
     }
     await ogImage(imageRequest('/og/pattern/pat-1.png'), env(), {
       base: '/build',
       cache,
-      fetch: fakeFetch(edited),
+      fetch: fakeFetch(edited)
     })
     expect(cache.keys).toHaveLength(2)
   })
@@ -443,16 +443,16 @@ describe('the picture route', () => {
     await ogImage(imageRequest('/og/pattern/pat-1.png'), env(), {
       base: '/build',
       cache,
-      fetch: fakeFetch(),
+      fetch: fakeFetch()
     })
     const madePrivate = { ...ANSWERS, 'publicSheet:preview': { 'pattern/pat-1': null } }
     const res = await ogImage(imageRequest('/og/pattern/pat-1.png'), env(), {
       base: '/build',
       cache,
-      fetch: fakeFetch(madePrivate),
+      fetch: fakeFetch(madePrivate)
     })
     expect(res.status).toBe(200)
-    const shot = seen.find((r) => r.url.includes('/browser-rendering/screenshot'))
+    const shot = seen.find(r => r.url.includes('/browser-rendering/screenshot'))
     expect(shot?.body).toMatchObject({ url: 'https://salvageunion.io/build/og/private' })
   })
 
@@ -464,18 +464,18 @@ describe('the picture route', () => {
       async limit({ key }: { key: string }) {
         keys.push(key)
         return { success: allow }
-      },
+      }
     }
     await ogImage(imageRequest('/og/pattern/pat-1.png'), env({ OG_RENDER_LIMIT }), {
       base: '/build',
       cache,
-      fetch: fakeFetch(),
+      fetch: fakeFetch()
     })
     allow = false
     const cached = await ogImage(imageRequest('/og/pattern/pat-1.png'), env({ OG_RENDER_LIMIT }), {
       base: '/build',
       cache,
-      fetch: fakeFetch(),
+      fetch: fakeFetch()
     })
     expect(cached.status).toBe(200)
     expect(keys).toEqual(['og-render'])
@@ -483,11 +483,11 @@ describe('the picture route', () => {
     const capped = await ogImage(imageRequest('/og/pilot/p-1.png'), env({ OG_RENDER_LIMIT }), {
       base: '/build',
       cache,
-      fetch: fakeFetch(),
+      fetch: fakeFetch()
     })
     expect(capped.status).toBe(404)
     expect(capped.headers.get('cache-control')).toBe('no-store')
-    expect(seen.some((r) => r.url.includes('/browser-rendering/screenshot'))).toBe(false)
+    expect(seen.some(r => r.url.includes('/browser-rendering/screenshot'))).toBe(false)
   })
 
   it('404s without a renderer, a dead invite, or a failed render', async () => {
@@ -501,13 +501,13 @@ describe('the picture route', () => {
     const dead = await ogImage(imageRequest('/og/invite/DEADCODE.png'), env(), {
       base: '/build',
       cache,
-      fetch: fakeFetch(),
+      fetch: fakeFetch()
     })
     expect(dead.status).toBe(404)
     const failed = await ogImage(imageRequest('/og/pilot/p-1.png'), env(), {
       base: '/build',
       cache,
-      fetch: fakeFetch(ANSWERS, false),
+      fetch: fakeFetch(ANSWERS, false)
     })
     expect(failed.status).toBe(404)
     expect(failed.headers.get('cache-control')).toBe('no-store')

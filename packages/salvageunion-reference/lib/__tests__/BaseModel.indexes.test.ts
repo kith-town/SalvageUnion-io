@@ -28,7 +28,7 @@ const allModels = (): Array<[string, ModelWithMetadata<Compact>]> =>
     schemaId,
     (SalvageUnionReference as unknown as Record<string, ModelWithMetadata<Compact>>)[
       propName
-    ] as ModelWithMetadata<Compact>,
+    ] as ModelWithMetadata<Compact>
   ])
 
 describe('BaseModel name/slug indexes', () => {
@@ -38,7 +38,7 @@ describe('BaseModel name/slug indexes', () => {
       const rows = model.all()
       for (const row of rows) {
         if (typeof row.name !== 'string') continue
-        const viaScan = rows.find((r) => r.name === row.name)
+        const viaScan = rows.find(r => r.name === row.name)
         const viaIndex = model.getByName(row.name)
         expect(viaIndex, `${schemaId} / ${row.name}`).toBe(viaScan)
         checked++
@@ -55,7 +55,7 @@ describe('BaseModel name/slug indexes', () => {
       for (const row of rows) {
         if (typeof row.name !== 'string' || row.name === '') continue
         const slug = nameToSlug(row.name)
-        const viaScan = rows.find((r) => typeof r.name === 'string' && nameToSlug(r.name) === slug)
+        const viaScan = rows.find(r => typeof r.name === 'string' && nameToSlug(r.name) === slug)
         const viaIndex = model.getBySlug(slug)
         expect(viaIndex, `${schemaId} / ${slug}`).toBe(viaScan)
         checked++
@@ -76,7 +76,7 @@ describe('BaseModel name/slug indexes', () => {
     const rows = [
       { id: 'a', name: 'Repeated' },
       { id: 'b', name: 'Repeated' },
-      { id: 'c', name: 'Unique' },
+      { id: 'c', name: 'Unique' }
     ]
     const model = new BaseModel(rows, 'test', 'Test')
     expect(model.getByName('Repeated')?.id).toBe('a')
@@ -85,7 +85,7 @@ describe('BaseModel name/slug indexes', () => {
     // Identity against the model's own rows, not `rows`: the model stamps
     // `schemaName` on a shallow copy and never mutates what it was given.
     // biome-ignore lint/plugin/noModelFindByKey: the linear scan is the reference the index is proven against
-    expect(model.getByName('Repeated')).toBe(model.all().find((r) => r.name === 'Repeated'))
+    expect(model.getByName('Repeated')).toBe(model.all().find(r => r.name === 'Repeated'))
     expect(rows[0]).not.toHaveProperty('schemaName')
   })
 
@@ -95,7 +95,7 @@ describe('BaseModel name/slug indexes', () => {
         { id: 'a' },
         { id: 'b', name: malformed<string>(42) },
         { id: 'c', name: '' },
-        { id: 'd', name: 'Real' },
+        { id: 'd', name: 'Real' }
       ],
       'test',
       'Test'
@@ -164,7 +164,7 @@ describe('SalvageUnionReference.getByNameIn', () => {
         )
         const viaScan = SalvageUnionReference.findIn(
           schemaId as Parameters<typeof SalvageUnionReference.findIn>[0],
-          (e) => (e as Compact).name === row.name
+          e => (e as Compact).name === row.name
         )
         expect(viaIndex, `${schemaId} / ${row.name}`).toBe(viaScan as never)
         checked++

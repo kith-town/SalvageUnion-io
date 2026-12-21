@@ -19,7 +19,7 @@ import { assetSrcSetFor } from '../assetSrcSet'
  */
 
 const WITH_ARTWORK = SalvageUnionReference.Chassis.all().filter(
-  (entity) => getAssetUrl(entity) !== undefined
+  entity => getAssetUrl(entity) !== undefined
 )
 
 describe('assetSrcSetFor', () => {

@@ -21,7 +21,7 @@ import { installServerMocks } from '../../../components/__tests__/serverMock'
 import {
   accountAnswers,
   accountApiStub,
-  accountWrites,
+  accountWrites
 } from '../../../lib/account/__tests__/accountApiStub'
 import { answerRoutes, withWorkerRoutes } from '../../../lib/sharing/__tests__/workerRoutes'
 import { sharedPaths } from '../../../lib/sharing/paths'
@@ -42,12 +42,12 @@ let isAuthenticated = true
 const serverMocks = await installServerMocks({
   authReact: { useSession: () => ({ isAuthenticated, isLoading: false }) },
   router: true,
-  call: (name) => {
+  call: name => {
     mutationCalls.push(name)
     if (redeemError !== null) throw redeemError
     return redeemResult
   },
-  also: { '../../lib/account/accountApi': accountApiStub },
+  also: { '../../lib/account/accountApi': accountApiStub }
 })
 
 const navigations = serverMocks.navigations
@@ -67,7 +67,7 @@ function preview(over: Record<string, unknown> = {}) {
   return {
     gameName: 'Union Crawler #430',
     mediatedBy: 'Vex',
-    ...over,
+    ...over
   }
 }
 

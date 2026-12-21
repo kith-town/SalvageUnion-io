@@ -26,7 +26,7 @@ export function PatternSection({
   actions,
   padding,
   sectionAs,
-  host,
+  host
 }: {
   /** The pattern's `PatternProse`, or null. */
   prose: ReactNode

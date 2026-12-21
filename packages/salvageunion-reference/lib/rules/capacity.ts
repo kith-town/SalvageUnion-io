@@ -68,7 +68,7 @@ export const AS_PRINTED_OVERFLOW: readonly AsPrintedOverflow[] = [
   { chassis: 'Parasite', pattern: 'Stefanus', cite: 'False Flag p.61' },
   { chassis: 'Stolas', pattern: 'B', cite: 'Rainmaker p.63' },
   { chassis: 'Cerberus', pattern: 'TAC-OS', cite: 'Rainmaker p.75' },
-  { chassis: 'Bobcat', pattern: 'Manic Miner', cite: `${SS_PARTS} p.11` },
+  { chassis: 'Bobcat', pattern: 'Manic Miner', cite: `${SS_PARTS} p.11` }
 ]
 
 /**
@@ -99,7 +99,7 @@ export function installedSlots(loadout: {
 }) {
   return {
     systems: loadout.systems.reduce((sum, ref) => sum + resolveSystemSlotCost(ref), 0),
-    modules: loadout.modules.reduce((sum, ref) => sum + resolveModuleSlotCost(ref), 0),
+    modules: loadout.modules.reduce((sum, ref) => sum + resolveModuleSlotCost(ref), 0)
   }
 }
 
@@ -130,7 +130,7 @@ export function computeMechCapacity(mech: MechInput): MechCapacityResult {
     violations.push({
       kind: 'chassis-not-found',
       message: `Chassis "${mech.chassisRef}" was not found in the reference data.`,
-      details: { chassisRef: mech.chassisRef },
+      details: { chassisRef: mech.chassisRef }
     })
     // Return early — can't compute caps without a chassis
     return {
@@ -144,7 +144,7 @@ export function computeMechCapacity(mech: MechInput): MechCapacityResult {
         0
       ),
       moduleSlotsMax: 0,
-      violations,
+      violations
     }
   }
 
@@ -166,14 +166,14 @@ export function computeMechCapacity(mech: MechInput): MechCapacityResult {
 
   const asPrinted = asPrintedOverflowOf(chassis, mech, {
     systems: systemSlotsUsed > systemSlotsMax,
-    modules: moduleSlotsUsed > moduleSlotsMax,
+    modules: moduleSlotsUsed > moduleSlotsMax
   })
 
   if (systemSlotsUsed > systemSlotsMax && !asPrinted?.systems) {
     violations.push({
       kind: 'system-over-slots',
       message: `System Slots exceeded: ${systemSlotsUsed} used, ${systemSlotsMax} available.`,
-      details: { used: systemSlotsUsed, max: systemSlotsMax },
+      details: { used: systemSlotsUsed, max: systemSlotsMax }
     })
   }
 
@@ -181,7 +181,7 @@ export function computeMechCapacity(mech: MechInput): MechCapacityResult {
     violations.push({
       kind: 'module-over-slots',
       message: `Module slots exceeded: ${moduleSlotsUsed} used, ${moduleSlotsMax} available.`,
-      details: { used: moduleSlotsUsed, max: moduleSlotsMax },
+      details: { used: moduleSlotsUsed, max: moduleSlotsMax }
     })
   }
 
@@ -191,13 +191,13 @@ export function computeMechCapacity(mech: MechInput): MechCapacityResult {
     moduleSlotsUsed,
     moduleSlotsMax,
     violations,
-    ...(asPrinted ? { asPrinted } : {}),
+    ...(asPrinted ? { asPrinted } : {})
   }
 }
 
 /** A pattern list's slugs, one per copy (`count` expanded), sorted. */
 function patternRefs(items: RefChassis['patterns'][number]['systems']): string[] {
-  return items.flatMap((item) => Array<string>(item.count ?? 1).fill(nameToSlug(item.name))).sort()
+  return items.flatMap(item => Array<string>(item.count ?? 1).fill(nameToSlug(item.name))).sort()
 }
 
 function sameRefs(a: readonly string[], b: readonly string[]): boolean {
@@ -214,24 +214,24 @@ function asPrintedOverflowOf(
   mech: MechInput,
   over: { systems: boolean; modules: boolean }
 ): NonNullable<MechCapacityResult['asPrinted']> | undefined {
-  const entries = AS_PRINTED_OVERFLOW.filter((entry) => entry.chassis === chassis.name)
+  const entries = AS_PRINTED_OVERFLOW.filter(entry => entry.chassis === chassis.name)
   if (entries.length === 0) return undefined
-  const systems = mech.systems.map((s) => s.ref).sort()
-  const modules = mech.modules.map((m) => m.ref).sort()
-  const lines = entries.flatMap((entry) => {
-    const pattern = chassis.patterns.find((p) => p.name === entry.pattern)
+  const systems = mech.systems.map(s => s.ref).sort()
+  const modules = mech.modules.map(m => m.ref).sort()
+  const lines = entries.flatMap(entry => {
+    const pattern = chassis.patterns.find(p => p.name === entry.pattern)
     if (pattern === undefined) return []
     return [
       {
         pattern: entry.pattern,
         cite: entry.cite,
         systems: sameRefs(patternRefs(pattern.systems), systems),
-        modules: sameRefs(patternRefs(pattern.modules), modules),
-      },
+        modules: sameRefs(patternRefs(pattern.modules), modules)
+      }
     ]
   })
   return (
-    lines.find((line) => line.systems && line.modules) ??
-    lines.find((line) => (line.systems && over.systems) || (line.modules && over.modules))
+    lines.find(line => line.systems && line.modules) ??
+    lines.find(line => (line.systems && over.systems) || (line.modules && over.modules))
   )
 }

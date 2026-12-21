@@ -17,7 +17,7 @@ import { SheetPickerModal } from '../../../build/sheet/SheetPickerModal'
 import {
   openInSearcher,
   pickInSearcher,
-  searcherMini,
+  searcherMini
 } from '../../../components/__tests__/searcherPick'
 import type { TrayWrites } from '../OppositionPicker'
 import { OppositionDialogs, OppositionPicker } from '../OppositionPicker'
@@ -59,7 +59,7 @@ function trayWrites(refuse: ReadonlySet<keyof TrayWrites> = new Set()): TrayWrit
     field: async (...args: unknown[]) => {
       await record('field')(...args)
       return 0
-    },
+    }
   }
 }
 
@@ -73,8 +73,8 @@ const rifleSquad = readTrayNpc({
     refSlug: 'rifle-squad',
     currentHp: 7,
     maxHp: 10,
-    statKind: 'hp',
-  },
+    statKind: 'hp'
+  }
 })
 
 const fallenRaider = readTrayNpc({
@@ -90,16 +90,16 @@ const fallenRaider = readTrayNpc({
       roll: 3,
       label: 'Flee',
       value: 'They break and run.',
-      rolledAt: ROLLED_AT,
-    },
-  },
+      rolledAt: ROLLED_AT
+    }
+  }
 })
 
 /** The picker and the questions, opened as the Mediator's screen opens them. */
 function Harness({
   npcs,
   writes,
-  savedPatterns,
+  savedPatterns
 }: {
   npcs: readonly TrayNpc[]
   writes: TrayWrites
@@ -113,7 +113,7 @@ function Harness({
       <button type="button" onClick={() => setPicking(true)}>
         + Add
       </button>
-      {npcs.map((npc) => (
+      {npcs.map(npc => (
         <div key={npc.id}>
           <button type="button" onClick={() => setRenaming(npc)}>
             Rename {npc.name}
@@ -135,7 +135,7 @@ function Harness({
           yours={[KESSLER]}
           onAddBuilt={(npc, name) => void writes.addBuilt(npc, name)}
           onAdd={(schema, entity, draw) =>
-            void writes.add(schema, entity, draw).catch((err) => failures.push(err))
+            void writes.add(schema, entity, draw).catch(err => failures.push(err))
           }
         />
       </SheetPickerModal>
@@ -162,14 +162,14 @@ const KESSLER: Npc = {
   actions: ['rifle'],
   traits: [],
   createdAt: ROLLED_AT,
-  updatedAt: ROLLED_AT,
+  updatedAt: ROLLED_AT
 }
 
 async function renderTab(
   npcs: readonly TrayNpc[],
   {
     writes = trayWrites(),
-    savedPatterns = [],
+    savedPatterns = []
   }: { writes?: TrayWrites; savedPatterns?: readonly SavedPattern[] } = {}
 ) {
   await act(async () => {
@@ -340,13 +340,13 @@ describe('+ From the reference', () => {
       chassisRef: 'mule',
       systems: [],
       modules: [],
-      madeBy: 'Player',
+      madeBy: 'Player'
     }
     const onAnother: SavedPattern = {
       ...redLeader,
       id: 'p2',
       name: 'Elsewhere',
-      chassisRef: 'brawler',
+      chassisRef: 'brawler'
     }
     await renderTab([], { savedPatterns: [redLeader, onAnother] })
     const picker = await openPicker()
@@ -367,14 +367,14 @@ describe('+ From the reference', () => {
 
     // Saved patterns built on this chassis are offered by maker; others are not.
     const options = [...(picker.getByLabelText('Mule pattern') as HTMLSelectElement).options]
-    expect(options.map((o) => o.text)).toContain('Mule · Red Leader · Player')
-    expect(options.map((o) => o.text)).not.toContain('Elsewhere · Player')
+    expect(options.map(o => o.text)).toContain('Mule · Red Leader · Player')
+    expect(options.map(o => o.text)).not.toContain('Elsewhere · Player')
     await choose('book:crusher')
     await add('Mule')
     const [schema, entity, draw] = (calls[1]?.args ?? []) as [
       EncounterRefSchema,
       RefEntity,
-      TrayDraw,
+      TrayDraw
     ]
     expect(schema).toBe('chassis')
     expect(entity.name).toBe('Mule')
@@ -393,7 +393,7 @@ describe('+ From the reference', () => {
     await renderTab([], { writes: trayWrites(new Set(['add'])) })
     await openPicker()
     await add('Raider')
-    expect(failures.map((e) => (e as Error).message)).toEqual(['add refused'])
+    expect(failures.map(e => (e as Error).message)).toEqual(['add refused'])
   })
 
   test('closing the picker puts it away', async () => {

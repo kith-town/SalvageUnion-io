@@ -54,7 +54,7 @@ export function PartnerHold({ cargo, crawlerLinked, readOnly = false }: PartnerH
           <EmptyState variant="quiet" body={buildSheetCopy('nothingCarried')} />
         ) : (
           <ul className={LOT_LIST}>
-            {state.carrierLots.map((lot) => (
+            {state.carrierLots.map(lot => (
               <CargoLotLine
                 key={lot.id}
                 lot={lot}
@@ -99,7 +99,7 @@ export function PartnerHold({ cargo, crawlerLinked, readOnly = false }: PartnerH
             <EmptyState variant="quiet" body={buildSheetCopy('theStorageBayIsEmpty')} />
           ) : (
             <ul className={LOT_LIST}>
-              {state.depotLots.map((lot) => (
+              {state.depotLots.map(lot => (
                 <CargoLotLine
                   key={lot.id}
                   lot={lot}

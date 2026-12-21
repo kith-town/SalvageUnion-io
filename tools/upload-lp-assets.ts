@@ -56,7 +56,7 @@ const CONTENT_TYPES: Record<string, string> = {
   jpeg: 'image/jpeg',
   gif: 'image/gif',
   avif: 'image/avif',
-  svg: 'image/svg+xml',
+  svg: 'image/svg+xml'
 }
 
 function walk(dir: string): string[] {
@@ -97,7 +97,7 @@ async function main(): Promise<void> {
 
   // Reject unknown extensions BEFORE uploading anything, so a directory with one
   // stray file does not end up half-applied against production storage.
-  const unsupported = files.filter((f) => !CONTENT_TYPES[f.split('.').pop()?.toLowerCase() ?? ''])
+  const unsupported = files.filter(f => !CONTENT_TYPES[f.split('.').pop()?.toLowerCase() ?? ''])
   if (unsupported.length > 0) {
     console.error(`error: ${unsupported.length} file(s) have an extension this tool cannot type:`)
     for (const f of unsupported) console.error(`    ${relative(root, f)}`)
@@ -113,7 +113,7 @@ async function main(): Promise<void> {
     files
       .map(keyOf)
       .filter(isMaster)
-      .flatMap((m) => derivativesOf(m).map((d) => d.key))
+      .flatMap(m => derivativesOf(m).map(d => d.key))
   )
 
   let skipped = 0
@@ -150,12 +150,12 @@ async function main(): Promise<void> {
     `\n${dryRun ? 'would upload' : 'uploaded'} ${ok}/${files.length - skipped} object(s) to bucket "${bucket}"`
   )
   if (failed.length > 0) {
-    console.error(`failed:\n${failed.map((k) => `  ${k}`).join('\n')}`)
+    console.error(`failed:\n${failed.map(k => `  ${k}`).join('\n')}`)
     process.exit(1)
   }
 }
 
-main().catch((err) => {
+main().catch(err => {
   console.error(`\n✗ ${(err as Error).message}`)
   process.exit(1)
 })

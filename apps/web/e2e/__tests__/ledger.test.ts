@@ -15,7 +15,7 @@ const GOOD: LedgerRead = {
   underSlab: false,
   framedRows: 0,
   blankCells: 0,
-  unpicked: 0,
+  unpicked: 0
 }
 
 const faults = (read: Partial<LedgerRead>, index = false) =>
@@ -38,7 +38,7 @@ describe('the Ledger at render', () => {
   test('order: a column out of the stat order', () => {
     expect(faults({ stamps: ['Slots', 'Cost', 'RNG', 'DMG'] })).toEqual([
       'order: Systems: RNG after Cost',
-      'order: Systems: DMG after Cost',
+      'order: Systems: DMG after Cost'
     ])
   })
 
@@ -61,11 +61,11 @@ describe('the Ledger at render', () => {
     expect(shelf('Mechs')).toEqual([])
     expect(shelf('Patterns')).toEqual([])
     expect(faults({ label: 'Patterns', sorts: true })).toEqual([
-      'sort: Patterns: a head stamp sorts off an SRD index',
+      'sort: Patterns: a head stamp sorts off an SRD index'
     ])
     expect(shelf('Pilots')).toEqual(['sort: Pilots: a head stamp sorts off an SRD index'])
     expect(faults({ label: 'Mechs', sorts: true })).toEqual([
-      'sort: Mechs: a head stamp sorts off an SRD index',
+      'sort: Mechs: a head stamp sorts off an SRD index'
     ])
   })
 })
@@ -87,7 +87,7 @@ describe('the Ledger as the page draws it', () => {
         '<tr><th>Welder</th><td>1</td><td>2</td><td data-kind="trailing"></td></tr><tr class="su-ledger__detail"><td></td></tr>'
       ),
       `<div aria-hidden="true">${ledger('Hidden', '<th></th>', '')}</div>`,
-      '<div class="su-ledger"></div>',
+      '<div class="su-ledger"></div>'
     ].join('')
     expect(await findLedgers(page, { index: false })).toEqual([])
   })
@@ -98,7 +98,7 @@ describe('the Ledger as the page draws it', () => {
       '<th></th><th>SV</th><th>Slots</th><th><button class="su-ledger__sort">EP</button></th>',
       '<tr><th>Scanner</th><td></td><td><div class="su-box"></div>1</td><td>2</td></tr>'
     )}</div>`
-    const rules = (await findLedgers(page, { index: false })).map((finding) => finding.rule)
+    const rules = (await findLedgers(page, { index: false })).map(finding => finding.rule)
     expect(rules).toEqual(['frame', 'tab', 'tab', 'order', 'empty', 'sort'])
   })
 
@@ -109,7 +109,7 @@ describe('the Ledger as the page draws it', () => {
       '<tr data-picked="" style="background-color: red"><th>Mule</th></tr>'
     )
     expect(await findLedgers(page, { index: false })).toEqual([
-      { rule: 'picked', detail: 'picked: Chassis: 1 picked row(s) not inked' },
+      { rule: 'picked', detail: 'picked: Chassis: 1 picked row(s) not inked' }
     ])
   })
 })

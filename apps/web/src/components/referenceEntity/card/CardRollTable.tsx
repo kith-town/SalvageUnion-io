@@ -8,7 +8,7 @@ import { FOCUS_RING } from '../../atoms/interaction'
 import {
   digestColumnsTable,
   digestRollTable,
-  withNothingHappens,
+  withNothingHappens
 } from '../../compositions/digestRollTable'
 import { RollControl, RollTableInstrument } from '../../compositions/RollTableInstrument'
 import { rollRangeLabel } from '../../compositions/rollTableBands'
@@ -71,7 +71,7 @@ export function CardRollTable({
   onRollResult,
   peekAt,
   nestedSize = 'mini',
-  inline = false,
+  inline = false
 }: {
   table: RefObjectTable
   /** The table's name, for the bar. */
@@ -113,11 +113,11 @@ export function CardRollTable({
     // A named table (the Core Mechanic's own card) rolls through
     // @randsum/games/salvageunion; an entity's table gets Randsum's plain d20. Either
     // way the row is read from this table's data, by the total.
-    void dieForTable(name).then((d20) => {
+    void dieForTable(name).then(d20 => {
       const die = d20()
       const { key } = resultForTable(table, die)
       setRolled({ roll: die, key })
-      const entry = rows.find((row) => row.key === key)
+      const entry = rows.find(row => row.key === key)
       if (!entry) return
       onRollResult?.(entry.label ? `${entry.label}: ${entry.value}` : entry.value, key)
       toastRoll({
@@ -125,7 +125,7 @@ export function CardRollTable({
         roll: die,
         range: rollRangeLabel(key),
         ...(entry.label ? { label: entry.label } : {}),
-        text: plainTraitText(entry.value),
+        text: plainTraitText(entry.value)
       })
     })
   }
@@ -142,7 +142,7 @@ export function CardRollTable({
       table: name,
       roll: entryRoll,
       range: `column ${rollRangeLabel(columnKey)}`,
-      text: result.value,
+      text: result.value
     })
   }
 
@@ -186,12 +186,12 @@ export function CardRollTable({
           ? {
               kind: 'columns',
               columns: digestColumnsTable(table),
-              mark: rolledColumns ?? undefined,
+              mark: rolledColumns ?? undefined
             }
           : {
               kind: 'bands',
-              rows: rows.map((row) => ({ ...row, value: <TraitProse text={row.value} /> })),
-              mark: rolled ?? undefined,
+              rows: rows.map(row => ({ ...row, value: <TraitProse text={row.value} /> })),
+              mark: rolled ?? undefined
             }
       }
     />

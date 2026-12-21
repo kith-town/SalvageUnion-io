@@ -26,7 +26,7 @@ describe('usePilotSheetActions — a refused build edit', () => {
       update: async () => {
         attempts += 1
         throw new WritesBlockedOffline()
-      },
+      }
     } as unknown as UnitsState
     const store = Object.assign(() => storeState, { getState: () => storeState })
 
@@ -44,7 +44,7 @@ describe('usePilotSheetActions — a refused build edit', () => {
       })
       // One macrotask, so a rejection with no handler has been reported.
       await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0))
+        await new Promise(resolve => setTimeout(resolve, 0))
       })
 
       expect(attempts).toBe(1)

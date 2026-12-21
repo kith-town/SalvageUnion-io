@@ -46,8 +46,8 @@ export function resolveCrawlerTypeAbilities(typeRef: string | undefined): RefMet
     if (refs.length === 0) return []
     const actions = SalvageUnionReference.Actions.all()
     return refs
-      .map((ref) => actions.find((a) => a.id === ref || a.name === ref))
-      .filter((a) => a !== undefined)
+      .map(ref => actions.find(a => a.id === ref || a.name === ref))
+      .filter(a => a !== undefined)
   }, [])
 }
 
@@ -65,5 +65,5 @@ export function findNpcChoiceByName(
   npc: ResolvedNpc | undefined,
   name: string
 ): ResolvedNpcChoice | undefined {
-  return npc?.choices?.find((c) => c.name === name)
+  return npc?.choices?.find(c => c.name === name)
 }

@@ -14,7 +14,7 @@ import {
   isBioTitanPattern,
   nameToSlug,
   SalvageUnionReference,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { computeMechCapacity } from 'salvageunion-reference/rules'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
@@ -35,10 +35,10 @@ import type { ReferenceCardEntity } from './referenceEntityCardTypes'
  * loadout (`LoadoutFold`, r6 E5): comparing needs no page loads.
  */
 const LOADOUT: readonly LedgerColumn[] = [
-  { key: 'loadout', label: referenceEntityCopy('loadout'), kind: 'line' },
+  { key: 'loadout', label: referenceEntityCopy('loadout'), kind: 'line' }
 ]
 const ACTIONS: readonly LedgerColumn[] = [
-  { key: 'actions', label: referenceEntityCopy('actions'), kind: 'line' },
+  { key: 'actions', label: referenceEntityCopy('actions'), kind: 'line' }
 ]
 
 type Part = { name: string; count?: number; schema: 'systems' | 'modules' | 'drones'; ref?: string }
@@ -56,13 +56,13 @@ function partOf({ name, count, schema, ref }: Part): ReactNode {
 function changesOf(pattern: RefObjectAnyPattern): ReactNode {
   if (isBioTitanPattern(pattern)) return (pattern.actions ?? []).join(', ')
   const parts: Part[] = [
-    ...(pattern.systems ?? []).map((part) => ({ ...part, schema: 'systems' as const })),
-    ...(pattern.modules ?? []).map((part) => ({ ...part, schema: 'modules' as const })),
-    ...(pattern.drones ?? []).map((drone) => ({
+    ...(pattern.systems ?? []).map(part => ({ ...part, schema: 'systems' as const })),
+    ...(pattern.modules ?? []).map(part => ({ ...part, schema: 'modules' as const })),
+    ...(pattern.drones ?? []).map(drone => ({
       name: drone.name,
       schema: 'drones' as const,
-      ...(drone.ref ? { ref: drone.ref } : {}),
-    })),
+      ...(drone.ref ? { ref: drone.ref } : {})
+    }))
   ]
   if (parts.length === 0) return ''
   return parts.map((part, index) => (
@@ -77,26 +77,26 @@ function changesOf(pattern: RefObjectAnyPattern): ReactNode {
 /** The pattern's build, as the capacity rules read it. */
 function buildOf(chassisName: string, pattern: RefObjectAnyPattern) {
   const copies = (parts: readonly { name: string; count?: number | undefined }[] = []) =>
-    parts.flatMap((part) => new Array<string>(part.count ?? 1).fill(nameToSlug(part.name)))
+    parts.flatMap(part => new Array<string>(part.count ?? 1).fill(nameToSlug(part.name)))
   const mech = isBioTitanPattern(pattern) ? { systems: [], modules: [] } : pattern
   return {
     chassisRef: nameToSlug(chassisName),
     systems: copies(mech.systems),
-    modules: copies(mech.modules),
+    modules: copies(mech.modules)
   }
 }
 
 const capacityOf = (build: ReturnType<typeof buildOf>) =>
   computeMechCapacity({
     chassisRef: build.chassisRef,
-    systems: build.systems.map((ref) => ({ ref })),
-    modules: build.modules.map((ref) => ({ ref })),
+    systems: build.systems.map(ref => ({ ref })),
+    modules: build.modules.map(ref => ({ ref }))
   })
 
 /** Whether the book prints this pattern over its chassis's slots (`AS_PRINTED_OVERFLOW`). */
 function printedOver(chassisName: string, pattern: RefObjectAnyPattern): boolean {
   if (isBioTitanPattern(pattern)) return false
-  const loaded = (['chassis', 'systems', 'modules'] as const).every((schema) =>
+  const loaded = (['chassis', 'systems', 'modules'] as const).every(schema =>
     SalvageUnionReference.isLoaded(schema)
   )
   return loaded && capacityOf(buildOf(chassisName, pattern)).asPrinted !== undefined
@@ -119,7 +119,7 @@ function LoadoutFold({ changes }: { changes: ReactNode }) {
 
 export function PatternLedger({
   chassis,
-  patterns,
+  patterns
 }: {
   chassis: ReferenceCardEntity
   patterns: RefObjectAnyPattern[]
@@ -135,13 +135,13 @@ export function PatternLedger({
       nameLabel={referenceEntityCopy('patterns')}
       count={patterns.length}
       columns={titans ? ACTIONS : LOADOUT}
-      rows={patterns.map((pattern) => ({
+      rows={patterns.map(pattern => ({
         id: pattern.name,
         name: quotePatternName(pattern.name),
         entityRef: {
           ...host,
           schemaName: isBioTitanPattern(pattern) ? 'bio-titans' : 'chassis',
-          pattern: pattern.name,
+          pattern: pattern.name
         },
         stamp: isLegalStartingPatternOf(pattern) ? (
           <Stat
@@ -165,8 +165,8 @@ export function PatternLedger({
                   )}
                   {!titans && <LoadoutFold changes={changesOf(pattern)} />}
                 </>
-              ),
-            }),
+              )
+            })
       }))}
     />
   )

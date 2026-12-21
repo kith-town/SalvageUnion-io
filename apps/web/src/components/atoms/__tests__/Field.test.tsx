@@ -55,7 +55,7 @@ describe("Field's edit state", () => {
         value={props.value ?? 'Roach-Boy'}
         placeholder={props.placeholder}
         multiline={props.multiline}
-        onSave={(next) => {
+        onSave={next => {
           saved.push(next)
         }}
       />
@@ -108,7 +108,7 @@ describe("Field's edit state", () => {
     const saved: string[] = []
     render(
       <>
-        <Field label="Notes" value="" multiline onSave={(next) => void saved.push(next)} />
+        <Field label="Notes" value="" multiline onSave={next => void saved.push(next)} />
         <Field label="Briefing" value="" multiline onSave={() => {}} />
       </>
     )

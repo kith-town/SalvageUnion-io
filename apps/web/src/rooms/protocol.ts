@@ -57,7 +57,7 @@ export const RoomOpSchema = z.object({
   patch: Body,
   unset: z.array(z.string()).optional(),
   before: Body.nullable(),
-  reason: z.string().optional(),
+  reason: z.string().optional()
 })
 export type RoomOp = z.infer<typeof RoomOpSchema>
 
@@ -73,7 +73,7 @@ export const OpInputSchema = RoomOpSchema.pick({
   kind: true,
   source: true,
   patch: true,
-  unset: true,
+  unset: true
 })
 
 /** A pilot, mech, crawler or NPC as held, without its op log. @public */
@@ -88,7 +88,7 @@ export const RoomUnitSchema = z.object({
   body: Body,
   headSeq: z.number().int(),
   fieldSeqs: z.record(z.string(), z.number().int()),
-  updatedAt: z.number(),
+  updatedAt: z.number()
 })
 export type RoomUnit = z.infer<typeof RoomUnitSchema>
 
@@ -139,7 +139,7 @@ export const RECORD_TABLES = [
   'alerts',
   'events',
   'crew',
-  'sharing',
+  'sharing'
 ] as const
 /** @public */
 export type RecordTable = (typeof RECORD_TABLES)[number]
@@ -157,7 +157,7 @@ const RoomLinkSchema = z.object({
   type: z.string(),
   from: z.object({ type: z.string(), id: z.string() }),
   to: z.object({ type: z.string(), id: z.string() }),
-  slot: z.unknown().optional(),
+  slot: z.unknown().optional()
 })
 
 /** Room to client. @public */
@@ -167,7 +167,7 @@ export const ServerMessageSchema = z.discriminatedUnion('type', [
     units: z.array(RoomUnitSchema),
     /** Every table the room keeps; a Game room's `opposition` reaches its Mediator only. */
     records: z.partialRecord(z.enum(RECORD_TABLES), z.array(RoomRecordSchema)),
-    links: z.array(RoomLinkSchema),
+    links: z.array(RoomLinkSchema)
   }),
   z.object({ type: z.literal('applied'), op: RoomOpSchema, unit: RoomUnitSchema }),
   z.object({ type: z.literal('gone'), kind: z.enum(ENTITY_KINDS), appId: z.string() }),
@@ -178,12 +178,12 @@ export const ServerMessageSchema = z.discriminatedUnion('type', [
     type: z.literal('ack'),
     opIds: z.array(z.string()),
     /** The op ids this batch applied; the others had landed before (a resend, a replay). */
-    fresh: z.array(z.string()),
+    fresh: z.array(z.string())
   }),
   z.object({ type: z.literal('declined'), opIds: z.array(z.string()), reason: z.string() }),
   z.object({ type: z.literal('answered'), id: z.string(), value: z.unknown().optional() }),
   z.object({ type: z.literal('refused'), id: z.string(), reason: z.string() }),
-  z.object({ type: z.literal('presence'), here: z.array(z.string()) }),
+  z.object({ type: z.literal('presence'), here: z.array(z.string()) })
 ])
 export type ServerMessage = z.infer<typeof ServerMessageSchema>
 
@@ -196,15 +196,15 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
     type: z.literal('ops'),
     ops: z.array(OpInputSchema).min(1),
     /** Made offline and sent from the outbox: only the sender's own units. */
-    replayed: z.literal(true).optional(),
+    replayed: z.literal(true).optional()
   }),
   /** `name` is one of the room's acts, named as the client calls it (`salvageAreas.spend`, `scenes.passHour`, …). */
   z.object({
     type: z.literal('act'),
     id: z.string(),
     name: z.string(),
-    args: z.unknown().optional(),
-  }),
+    args: z.unknown().optional()
+  })
 ])
 /** @public */
 export type ClientMessage = z.infer<typeof ClientMessageSchema>

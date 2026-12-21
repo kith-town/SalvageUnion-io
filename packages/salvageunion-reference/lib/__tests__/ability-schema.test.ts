@@ -23,7 +23,7 @@ describe('AbilitySchema field optionality', () => {
     tree: 'Mechanical Knowledge',
     level: 1,
     page: 28,
-    actions: ['Engineering Expertise'],
+    actions: ['Engineering Expertise']
   }
 
   describe('required fields', () => {

@@ -9,7 +9,7 @@ import {
   rollAnnouncement,
   rollTableDensity,
   rowForRoll,
-  splitRows,
+  splitRows
 } from '../rollTablePage'
 import { rollTablePageData } from '../rollTablePageData'
 
@@ -22,7 +22,7 @@ const tableNamed = (name: string) =>
   need(SalvageUnionReference.RollTables.getByName(name), name) as RefEntity
 const firstOfType = (type: string) =>
   need(
-    SalvageUnionReference.RollTables.all().find((t) => t.table.type === type),
+    SalvageUnionReference.RollTables.all().find(t => t.table.type === type),
     `a ${type} table`
   ) as RefEntity
 
@@ -32,7 +32,7 @@ describe('refText', () => {
       schemaName: 'traits' as const,
       id: 'vulnerable-id',
       slug: 'vulnerable',
-      name: 'Vulnerable',
+      name: 'Vulnerable'
     }
     const resolve = (name: string) => (name === 'Vulnerable' ? vulnerable : undefined)
     const parts = refText('It gains the [[Vulnerable]] Trait and [[[Burn](X)]].', resolve)
@@ -41,7 +41,7 @@ describe('refText', () => {
       { text: 'Vulnerable', ref: vulnerable },
       ' Trait and ',
       { text: 'Burn (X)', ref: null },
-      '.',
+      '.'
     ])
     expect(plainText(parts)).toBe('It gains the Vulnerable Trait and Burn (X).')
   })
@@ -49,14 +49,14 @@ describe('refText', () => {
   test('the names it prints in plain words are references too, outside the markup', () => {
     const prone = { schemaName: 'keywords' as const, id: 'prone-id', slug: 'prone', name: 'prone' }
     const parts = refText('It falls Prone and gains [[Prone]].', () => undefined, {
-      nameRefs: { prone: [{ ref: prone }] },
+      nameRefs: { prone: [{ ref: prone }] }
     })
     expect(parts).toEqual([
       'It falls ',
       { text: 'Prone', ref: prone },
       ' and gains ',
       { text: 'Prone', ref: null },
-      '.',
+      '.'
     ])
   })
 
@@ -65,7 +65,7 @@ describe('refText', () => {
       schemaName: 'roll-tables' as const,
       id: 'overload-id',
       slug: 'reactor-overload',
-      name: 'Reactor Overload',
+      name: 'Reactor Overload'
     }
     const parts = refText(
       'Roll on the Reactor Overload Table p. 235.\n\nSee p. 9.',
@@ -75,7 +75,7 @@ describe('refText', () => {
     expect(parts).toEqual([
       'Roll on the Reactor Overload Table ',
       { text: 'p. 235', ref: table },
-      '.\n\nSee p. 9.',
+      '.\n\nSee p. 9.'
     ])
   })
 })
@@ -99,7 +99,7 @@ describe('rollTableDensity', () => {
   const row = (label: string | null, value: string): RollTableRow => ({
     key: '1',
     label,
-    value: [value],
+    value: [value]
   })
 
   test('bands that run long even in two columns set dense', () => {
@@ -133,7 +133,7 @@ describe('rollTablePageData', () => {
     const data = need(rollTablePageData(tableNamed('Core Mechanic')) ?? undefined, 'data')
     expect(data.name).toBe('Core Mechanic')
     expect(data.description.length).toBeGreaterThan(0)
-    expect(data.rows.map((row) => row.key)).toEqual(['20', '11-19', '6-10', '2-5', '1'])
+    expect(data.rows.map(row => row.key)).toEqual(['20', '11-19', '6-10', '2-5', '1'])
     expect(data.rows[1]?.label).toBe('Success')
   })
 
@@ -174,7 +174,7 @@ describe('rollAnnouncement — what a roll’s toast reads', () => {
 
   test('a row with no name reads its text alone', () => {
     const data = need(rollTablePageData(tableNamed('Crawler Damage')) ?? undefined, 'data')
-    const row = data.rows.find((r) => r.label === null)
+    const row = data.rows.find(r => r.label === null)
     if (!row) throw new Error('fixture: an unlabelled Crawler Damage row')
     const roll = Number(row.key.split('-')[0])
     const announced = rollAnnouncement(data, roll)
@@ -188,7 +188,7 @@ describe('rollAnnouncement — what a roll’s toast reads', () => {
       table: dramatic.name,
       roll: 5,
       range: '1–19',
-      text: 'Nothing happens.',
+      text: 'Nothing happens.'
     })
   })
 })

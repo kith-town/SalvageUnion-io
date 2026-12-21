@@ -50,17 +50,17 @@ export function relation(
     ...(target.ref ? { ref: target.ref } : {}),
     ...(target.href ? { href: target.href } : {}),
     ...(target.page ? { page: target.page } : {}),
-    ...(target.fragment ? { fragment: target.fragment } : {}),
+    ...(target.fragment ? { fragment: target.fragment } : {})
   }
 }
 
 /** The model's traits as Tags. */
 export function traitTags(traits: readonly TraitMention[]): TagItem[] {
-  return traits.map((trait) => ({
+  return traits.map(trait => ({
     key: `${trait.schemaName}-${trait.name}`,
     name: MEASURED_KEYWORD_SHORT[trait.name] ?? trait.name,
     ...(trait.param !== undefined ? { param: trait.param } : {}),
-    ...(trait.ref ? { ref: trait.ref } : {}),
+    ...(trait.ref ? { ref: trait.ref } : {})
   }))
 }
 

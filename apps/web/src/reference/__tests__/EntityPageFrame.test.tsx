@@ -33,10 +33,10 @@ describe('EntityPageFrame', () => {
     renderGuide('Create a Pilot')
     const exits = screen.getByRole('navigation', { name: 'Where next' })
     const links = within(exits).getAllByRole('link')
-    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+    expect(links.map(a => a.getAttribute('href'))).toEqual([
       `${appPath('/pilots/new?mode=guided')}`,
       '/guides/create-a-mech/',
-      STARTER_SET_HREF,
+      STARTER_SET_HREF
     ])
     expect(within(exits).getByRole('link', { name: 'Build a Pilot' })).toBeDefined()
     expect(within(exits).getByRole('link', { name: /Next: Create a Mech/ })).toBeDefined()
@@ -130,7 +130,7 @@ describe('EntityPageFrame', () => {
 
   test('a pattern page links back to its parent beside the title', () => {
     const mule = must(SalvageUnionReference.Chassis.getByName('Mule'))
-    const hauler = must(mule.patterns?.find((p) => p.name === 'Hauler'))
+    const hauler = must(mule.patterns?.find(p => p.name === 'Hauler'))
     render(
       <EntityPageFrame
         title={`"${hauler.name}"`}

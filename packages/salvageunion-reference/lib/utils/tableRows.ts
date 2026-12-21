@@ -61,7 +61,7 @@ export function tableRows(table: RefObjectTable | undefined | null): TableRow[] 
   if (!table) return []
 
   const keys = Object.keys(table)
-    .filter((key) => key !== 'type')
+    .filter(key => key !== 'type')
     .sort((a, b) => sortValue(b) - sortValue(a))
 
   const rows: TableRow[] = []
@@ -87,7 +87,7 @@ export function tableRows(table: RefObjectTable | undefined | null): TableRow[] 
         order,
         key,
         label: labelPart && labelPart !== valuePart ? labelPart : null,
-        value: valuePart || content,
+        value: valuePart || content
       })
     }
   }

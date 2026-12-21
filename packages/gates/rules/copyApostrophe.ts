@@ -27,7 +27,7 @@ export function apostropheFindings(file: string, source: string): ApostropheFind
         file,
         line: lineOf(Number(start)),
         word,
-        detail: `"${word}": write ${word.replaceAll("'", '’')}, with the typographic apostrophe (’, U+2019)`,
+        detail: `"${word}": write ${word.replaceAll("'", '’')}, with the typographic apostrophe (’, U+2019)`
       })
     }
   }
@@ -66,7 +66,7 @@ export function apostropheFindings(file: string, source: string): ApostropheFind
       case 'TemplateLiteral': {
         const quasis = Array.isArray(v.quasis) ? v.quasis : []
         const text = quasis
-          .map((q) => (isNode(q) ? (q.value as { cooked?: unknown } | undefined)?.cooked : ''))
+          .map(q => (isNode(q) ? (q.value as { cooked?: unknown } | undefined)?.cooked : ''))
           .join('{}')
         if (inCatalogue || PROSE.test(text.replace(/\{\}/g, ' '))) check(text, v.start)
         visit(v.expressions)

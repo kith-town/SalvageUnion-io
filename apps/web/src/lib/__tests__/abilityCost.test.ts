@@ -13,7 +13,7 @@ import { resolveAbilityApCost } from '../abilityCost'
 
 function findAbility(name: string): RefAbility {
   const all = SalvageUnionReference.Abilities.all() as ReadonlyArray<RefAbility>
-  const ability = all.find((a) => a.name === name)
+  const ability = all.find(a => a.name === name)
   if (!ability) throw new Error(`Ability "${name}" not found in reference data`)
   return ability
 }
@@ -43,7 +43,7 @@ describe('resolveAbilityApCost', () => {
       blackMarket: false,
       tree: 'Mechanical Knowledge',
       level: 1,
-      actions: [],
+      actions: []
     }
     expect(resolveAbilityApCost(bogus)).toBeNull()
   })

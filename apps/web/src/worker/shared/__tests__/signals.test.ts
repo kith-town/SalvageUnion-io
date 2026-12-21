@@ -5,7 +5,7 @@ import {
   putAccountTotals,
   readMetrics,
   touchGuild,
-  weekStartOf,
+  weekStartOf
 } from '../signals'
 import { publishGame, testDb } from './d1'
 
@@ -34,7 +34,7 @@ describe('the weekly counters', () => {
     const { weeks } = await readMetrics(db)
     expect(weeks).toEqual([
       { weekStart: MONDAY + 7 * DAY, counts: { 'bot:su roll': 1 } },
-      { weekStart: MONDAY, counts: { 'bot:su roll': 2, 'downtime:game': 1 } },
+      { weekStart: MONDAY, counts: { 'bot:su roll': 2, 'downtime:game': 1 } }
     ])
   })
 })
@@ -49,7 +49,7 @@ describe('the totals', () => {
       mechs: 1,
       crawlers: 1,
       npcs: 0,
-      patterns: 3,
+      patterns: 3
     })
     await putAccountTotals(db, {
       discordId: 'u-2',
@@ -57,7 +57,7 @@ describe('the totals', () => {
       mechs: 1,
       crawlers: 0,
       npcs: 4,
-      patterns: 0,
+      patterns: 0
     })
     await putAccountTotals(db, {
       discordId: 'u-3',
@@ -65,7 +65,7 @@ describe('the totals', () => {
       mechs: 9,
       crawlers: 9,
       npcs: 9,
-      patterns: 9,
+      patterns: 9
     })
     await dropAccountTotals(db, 'u-3')
     await publishGame(db, 'g-1', {
@@ -73,15 +73,15 @@ describe('the totals', () => {
       mediatedBy: null,
       members: [
         { discordId: 'u-1', mediator: true },
-        { discordId: 'u-2', mediator: false },
-      ],
+        { discordId: 'u-2', mediator: false }
+      ]
     })
     await publishGame(db, 'g-2', {
       name: 'Alone',
       mediatedBy: null,
       members: [{ discordId: 'u-1', mediator: true }],
       // A unit moved into a Game still counts.
-      units: { pilots: 1, mechs: 0, crawlers: 2, npcs: 0 },
+      units: { pilots: 1, mechs: 0, crawlers: 2, npcs: 0 }
     })
     await touchGuild(db, 'guild-old', now - 30 * DAY)
     await touchGuild(db, 'guild-new', now - DAY)
@@ -97,7 +97,7 @@ describe('the totals', () => {
       games: 2,
       sharedGames: 1,
       botGuilds: 2,
-      botGuildsThisWeek: 1,
+      botGuildsThisWeek: 1
     })
   })
 
@@ -106,12 +106,12 @@ describe('the totals', () => {
     await touchGuild(db, 'g', 1000)
     await touchGuild(db, 'g', 2000)
     expect(db.sqlite.query('select last_seen_at from bot_guilds').get()).toEqual({
-      last_seen_at: 1000,
+      last_seen_at: 1000
     })
     await touchGuild(db, 'g', 1000 + DAY)
     expect(db.sqlite.query('select first_seen_at, last_seen_at from bot_guilds').get()).toEqual({
       first_seen_at: 1000,
-      last_seen_at: 1000 + DAY,
+      last_seen_at: 1000 + DAY
     })
   })
 })

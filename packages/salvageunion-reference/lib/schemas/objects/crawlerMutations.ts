@@ -11,7 +11,7 @@ const CrawlerMutationTypeSchema = z.enum([
   'weapon_slots',
   'max_sp_bonus',
   'upkeep_reduction',
-  'downtime_upgrade_pool',
+  'downtime_upgrade_pool'
 ])
 
 /**
@@ -20,7 +20,7 @@ const CrawlerMutationTypeSchema = z.enum([
 export const CrawlerMutationSchema = z
   .object({
     type: CrawlerMutationTypeSchema.describe('Type of mutation'),
-    value: z.number().int().describe('Numeric value of the mutation modifier'),
+    value: z.number().int().describe('Numeric value of the mutation modifier')
   })
   .strict()
   .describe('A mutation applied by a crawler type that modifies game rules')

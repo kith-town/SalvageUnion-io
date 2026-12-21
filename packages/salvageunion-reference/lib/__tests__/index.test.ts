@@ -5,7 +5,7 @@ import {
   getSalvageValue,
   getSlotsRequired,
   getTechLevel,
-  getTechLevelNumber,
+  getTechLevelNumber
 } from '../entityFields'
 import {
   isAbility,
@@ -13,7 +13,7 @@ import {
   isCrawler,
   isCrawlerBay,
   isSystemOrModule,
-  isVehicle,
+  isVehicle
 } from '../entityGuards'
 import { SCHEMA_REGISTRY } from '../generated/schemaRegistry.generated'
 import { EntitySchemaNames, SalvageUnionReference } from '../index'
@@ -22,7 +22,7 @@ import { defined } from '../testing'
 describe('SalvageUnionReference static properties', () => {
   it('should have all model properties defined and returning data', () => {
     // Get all static properties from the class
-    const staticProps = Object.getOwnPropertyNames(SalvageUnionReference).filter((prop) => {
+    const staticProps = Object.getOwnPropertyNames(SalvageUnionReference).filter(prop => {
       // Filter out constructor and methods
       const methodNames = [
         'length',
@@ -41,7 +41,7 @@ describe('SalvageUnionReference static properties', () => {
         'getAllBySchemaNames',
         'preload',
         'install',
-        'isLoaded',
+        'isLoaded'
       ]
       return !methodNames.includes(prop)
     })
@@ -89,7 +89,7 @@ describe('SalvageUnionReference static properties', () => {
       'Equipment',
       'NPCs',
       'Creatures',
-      'Vehicles',
+      'Vehicles'
     ]
 
     for (const modelName of expectedModels) {
@@ -129,7 +129,7 @@ describe('SalvageUnionReference.Guides', () => {
       'crawler-creation',
       'progression',
       'downtime',
-      'gameplay',
+      'gameplay'
     ]
     const guides = SalvageUnionReference.Guides.all()
     for (const guide of guides) {
@@ -148,17 +148,14 @@ describe('SalvageUnionReference.Guides', () => {
   it('should have unique step IDs within each guide', () => {
     const guides = SalvageUnionReference.Guides.all()
     for (const guide of guides) {
-      const stepIds = guide.steps.map((s) => s.id)
+      const stepIds = guide.steps.map(s => s.id)
       const uniqueIds = new Set(stepIds)
       expect(uniqueIds.size).toBe(stepIds.length)
     }
   })
 
   it('should be accessible via findIn and findAllIn', () => {
-    const guide = SalvageUnionReference.findIn(
-      'guides',
-      (g) => g.guideType === 'character-creation'
-    )
+    const guide = SalvageUnionReference.findIn('guides', g => g.guideType === 'character-creation')
     expect(guide).toBeDefined()
     expect(guide?.guideType).toBe('character-creation')
 
@@ -182,14 +179,14 @@ describe('SalvageUnionReference.Guides', () => {
   it('should support paperOnly on guide steps', () => {
     const guide = defined(SalvageUnionReference.Guides.getByName('Create a Pilot'))
     expect(guide).toBeDefined()
-    const paperOnlySteps = guide.steps.filter((s) => s.paperOnly)
+    const paperOnlySteps = guide.steps.filter(s => s.paperOnly)
     expect(paperOnlySteps.length).toBeGreaterThan(0)
     expect(defined(paperOnlySteps[0]).paperOnly).toBe(true)
   })
 
   it('should default paperOnly to undefined when not set', () => {
     const guide = defined(SalvageUnionReference.Guides.getByName('Create a Pilot'))
-    const nonPaperStep = guide.steps.find((s) => !s.paperOnly)
+    const nonPaperStep = guide.steps.find(s => !s.paperOnly)
     expect(nonPaperStep).toBeDefined()
     expect(defined(nonPaperStep).paperOnly).toBeUndefined()
   })
@@ -199,28 +196,25 @@ describe('SalvageUnionReference.findIn', () => {
   it('should find a single ability by name', () => {
     const ability = SalvageUnionReference.findIn(
       'abilities',
-      (a) => a.name === 'Engineering Expertise'
+      a => a.name === 'Engineering Expertise'
     )
     expect(ability).toBeDefined()
     expect(ability?.name).toBe('Engineering Expertise')
   })
 
   it('should find a single system by tech level', () => {
-    const system = SalvageUnionReference.findIn('systems', (s) => s.techLevel === 1)
+    const system = SalvageUnionReference.findIn('systems', s => s.techLevel === 1)
     expect(system).toBeDefined()
     expect(system?.techLevel).toBe(1)
   })
 
   it('should return undefined when no match is found', () => {
-    const ability = SalvageUnionReference.findIn(
-      'abilities',
-      (a) => a.name === 'NonExistentAbility'
-    )
+    const ability = SalvageUnionReference.findIn('abilities', a => a.name === 'NonExistentAbility')
     expect(ability).toBeUndefined()
   })
 
   it('should work with different schema types', () => {
-    const crawler = SalvageUnionReference.findIn('crawlers', (c) => c.name === 'Augmented')
+    const crawler = SalvageUnionReference.findIn('crawlers', c => c.name === 'Augmented')
     expect(crawler).toBeDefined()
     expect(crawler?.name).toBe('Augmented')
   })
@@ -228,14 +222,14 @@ describe('SalvageUnionReference.findIn', () => {
 
 describe('SalvageUnionReference.findAllIn', () => {
   it('should find all abilities at a specific level', () => {
-    const abilities = SalvageUnionReference.findAllIn('abilities', (a) => a.level === 1)
+    const abilities = SalvageUnionReference.findAllIn('abilities', a => a.level === 1)
     expect(abilities.length).toBeGreaterThan(0)
-    expect(abilities.every((a) => a.level === 1)).toBe(true)
+    expect(abilities.every(a => a.level === 1)).toBe(true)
   })
 
   it('should find all systems with a specific trait', async () => {
     const { extractActions } = await import('../actionResolution')
-    const energySystems = SalvageUnionReference.findAllIn('systems', (s) => {
+    const energySystems = SalvageUnionReference.findAllIn('systems', s => {
       const resolvedActions = extractActions(s)
       return (
         resolvedActions?.[0]?.traits?.some((t: { type: string }) => t.type === 'Energy') ?? false
@@ -243,7 +237,7 @@ describe('SalvageUnionReference.findAllIn', () => {
     })
     expect(energySystems.length).toBeGreaterThan(0)
     expect(
-      energySystems.every((s) => {
+      energySystems.every(s => {
         const resolvedActions = extractActions(s)
         return (
           resolvedActions?.[0]?.traits?.some((t: { type: string }) => t.type === 'Energy') ?? false
@@ -253,20 +247,20 @@ describe('SalvageUnionReference.findAllIn', () => {
   })
 
   it('should return empty array when no matches are found', () => {
-    const abilities = SalvageUnionReference.findAllIn('abilities', (a) => a.level === 999)
+    const abilities = SalvageUnionReference.findAllIn('abilities', a => a.level === 999)
     expect(abilities).toEqual([])
   })
 
   it('should work with different schema types', () => {
-    const tech1Modules = SalvageUnionReference.findAllIn('modules', (m) => m.techLevel === 1)
+    const tech1Modules = SalvageUnionReference.findAllIn('modules', m => m.techLevel === 1)
     expect(tech1Modules.length).toBeGreaterThan(0)
-    expect(tech1Modules.every((m) => m.techLevel === 1)).toBe(true)
+    expect(tech1Modules.every(m => m.techLevel === 1)).toBe(true)
   })
 
   it('should find all core classes', () => {
     const coreClasses = SalvageUnionReference.findAllIn(
       'classes',
-      (c) => 'coreTrees' in c && Array.isArray(c.coreTrees)
+      c => 'coreTrees' in c && Array.isArray(c.coreTrees)
     )
     expect(coreClasses.length).toBeGreaterThan(0)
   })
@@ -337,7 +331,7 @@ describe('Shape guards hold for exactly their schemas', () => {
     { guard: isCrawler, schemas: ['crawlers'] },
     { guard: isCrawlerBay, schemas: ['crawler-bays'] },
     { guard: isSystemOrModule, schemas: ['systems', 'modules'] },
-    { guard: isVehicle, schemas: ['vehicles'] },
+    { guard: isVehicle, schemas: ['vehicles'] }
   ]
   for (const { guard, schemas } of guards) {
     it(`${guard.name} is true for every ${schemas.join(' and ')} record and no other`, () => {
@@ -502,7 +496,7 @@ describe('SalvageUnionReference.CatalogCategories', () => {
 
   it('should have correct category IDs in order', () => {
     const categories = SalvageUnionReference.CatalogCategories.all()
-    const ids = categories.map((c) => c.id)
+    const ids = categories.map(c => c.id)
     expect(ids).toEqual(['pilot', 'mech', 'crawler', 'denizens', 'reference', 'guides'])
   })
 
@@ -529,9 +523,9 @@ describe('SalvageUnionReference.CatalogCategories', () => {
 
   it('should have nonflat categories before flat categories', () => {
     const categories = SalvageUnionReference.CatalogCategories.all()
-    const firstFlatIndex = categories.findIndex((c) => c.flat)
+    const firstFlatIndex = categories.findIndex(c => c.flat)
     const lastNonflatIndex =
-      categories.length - 1 - [...categories].reverse().findIndex((c) => !c.flat)
+      categories.length - 1 - [...categories].reverse().findIndex(c => !c.flat)
     expect(firstFlatIndex).toBeGreaterThan(lastNonflatIndex)
   })
 

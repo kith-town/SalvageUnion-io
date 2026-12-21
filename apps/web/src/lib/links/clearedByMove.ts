@@ -46,7 +46,7 @@ export type ClearedAssignment = {
 }
 
 function heldEnd(held: HeldEntities, ref: Moved): HeldEntity | null {
-  return held[TABLE_OF_KIND[ref.type]].find((e) => e.id === ref.id) ?? null
+  return held[TABLE_OF_KIND[ref.type]].find(e => e.id === ref.id) ?? null
 }
 
 /**
@@ -58,7 +58,7 @@ export function linksClearedByMove<L extends LinkShape>(
   moved: Moved,
   destination: Container
 ): L[] {
-  return linksBrokenByMove(held.softLinks, moved, destination, (ref) => {
+  return linksBrokenByMove(held.softLinks, moved, destination, ref => {
     const end = heldEnd(held, ref)
     return end === null ? null : containerOf(end)
   })
@@ -74,11 +74,11 @@ export function assignmentsClearedByMove(
   moved: Moved,
   destination: Container
 ): ClearedAssignment[] {
-  return linksClearedByMove(held, moved, destination).map((link) => {
+  return linksClearedByMove(held, moved, destination).map(link => {
     const other = link.from.type === moved.type && link.from.id === moved.id ? link.to : link.from
     return {
       type: link.type,
-      other: { kind: other.type, name: heldEnd(held, other)?.name ?? null },
+      other: { kind: other.type, name: heldEnd(held, other)?.name ?? null }
     }
   })
 }

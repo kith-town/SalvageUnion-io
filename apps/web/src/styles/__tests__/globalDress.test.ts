@@ -28,7 +28,7 @@ describe('the global dress', () => {
 
   test('the window’s scrollbar is an ink thumb on the desk, set once', () => {
     expect(css.match(/scrollbar-color:[^;]*;/g)).toEqual([
-      'scrollbar-color: var(--color-ink-60) var(--color-desk);',
+      'scrollbar-color: var(--color-ink-60) var(--color-desk);'
     ])
   })
 

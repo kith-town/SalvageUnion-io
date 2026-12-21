@@ -14,13 +14,13 @@ import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsStore } from '../../replica/units'
 
 const CraftingBay = lazy(() =>
-  import('../../play/PlayDowntimeCraftTrade').then((m) => ({ default: m.CraftingBay }))
+  import('../../play/PlayDowntimeCraftTrade').then(m => ({ default: m.CraftingBay }))
 )
 
 export function BayCraft({
   crawler,
   mech,
-  store,
+  store
 }: {
   crawler: Crawler
   mech: Mech | null
@@ -31,7 +31,7 @@ export function BayCraft({
   return (
     <div className="su-play-resolve">
       <div>
-        <Button size="mini" aria-expanded={open} onClick={() => setOpen((was) => !was)}>
+        <Button size="mini" aria-expanded={open} onClick={() => setOpen(was => !was)}>
           {buildSheetCopy('craft')}
         </Button>
       </div>

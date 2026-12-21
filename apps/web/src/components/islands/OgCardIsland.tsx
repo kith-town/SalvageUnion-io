@@ -4,7 +4,7 @@ import {
   getEntitySlug,
   nameToSlug,
   SalvageUnionReference,
-  visiblePatterns,
+  visiblePatterns
 } from 'salvageunion-reference'
 import { ogCardFor } from '../../lib/ogCard'
 import { islandsCopy } from '../../messages/components-islands'
@@ -46,7 +46,7 @@ function readParams(): Target {
   return {
     schema: params.get('schema') ?? '',
     item: params.get('item') ?? '',
-    pattern: params.get('pattern') ?? '',
+    pattern: params.get('pattern') ?? ''
   }
 }
 
@@ -78,7 +78,7 @@ function OgCardResolved() {
     if (!target.schema || !target.item) return null
     try {
       const all = SalvageUnionReference.findAllIn(target.schema as RefEnumSchemaName, () => true)
-      return all.find((candidate) => getEntitySlug(candidate) === target.item) ?? null
+      return all.find(candidate => getEntitySlug(candidate) === target.item) ?? null
     } catch {
       // An unknown schema in the query string: render no card, as for an
       // unknown item. This page only exists to be screenshotted.
@@ -95,7 +95,7 @@ function OgCardResolved() {
     // `patterns` lives on chassis only, so it isn't on the RefEntity union —
     // read it through a narrow accessor rather than widening the union.
     const patterns = (entity as { patterns?: RefObjectAnyPattern[] }).patterns ?? []
-    return visiblePatterns(patterns).find((p) => nameToSlug(p.name) === target.pattern) ?? null
+    return visiblePatterns(patterns).find(p => nameToSlug(p.name) === target.pattern) ?? null
   }, [entity, target.pattern])
 
   const resolved = !!entity && (!target.pattern || !!pattern)

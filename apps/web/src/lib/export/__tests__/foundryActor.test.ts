@@ -29,7 +29,7 @@ const DECLARED = {
     'inventorySlots',
     'skillPoints',
     'appearance',
-    'healthType',
+    'healthType'
   ],
   mech: [
     'sp',
@@ -39,7 +39,7 @@ const DECLARED = {
     'energy-points',
     'heat',
     'system-slots',
-    'module-slots',
+    'module-slots'
   ],
   ability: [
     'ap',
@@ -51,7 +51,7 @@ const DECLARED = {
     'uses',
     'level',
     'range',
-    'action',
+    'action'
   ],
   equipment: [
     'ap',
@@ -64,7 +64,7 @@ const DECLARED = {
     'range',
     'action',
     'damage',
-    'techLevel',
+    'techLevel'
   ],
   chassis: [
     'description',
@@ -81,7 +81,7 @@ const DECLARED = {
     'displayName',
     'sp',
     'systemSlots',
-    'moduleSlots',
+    'moduleSlots'
   ],
   system: [
     'techLevel',
@@ -98,7 +98,7 @@ const DECLARED = {
     'uses',
     'range',
     'action',
-    'damage',
+    'damage'
   ],
   module: [
     'techLevel',
@@ -115,9 +115,9 @@ const DECLARED = {
     'uses',
     'range',
     'action',
-    'damage',
+    'damage'
   ],
-  salvage: ['description', 'salvageValue', 'techLevel'],
+  salvage: ['description', 'salvageValue', 'techLevel']
 } as const satisfies Record<string, readonly string[]>
 
 function slugOf(entity: RefEntity | undefined): string {
@@ -134,7 +134,7 @@ const comms = slugOf(SalvageUnionReference.Modules.getByName('Comms Module'))
 
 function expectDeclared(actor: FoundryActor) {
   const extra = (fields: Record<string, unknown>, type: keyof typeof DECLARED) =>
-    Object.keys(fields).filter((key) => !(DECLARED[type] as readonly string[]).includes(key))
+    Object.keys(fields).filter(key => !(DECLARED[type] as readonly string[]).includes(key))
   expect(extra(actor.system, actor.type)).toEqual([])
   for (const item of actor.items)
     expect([item.name, extra(item.system, item.type)]).toEqual([item.name, []])
@@ -152,7 +152,7 @@ describe('a pilot as a Foundry Pilot', () => {
     usedToggles: { motto: true },
     currentHP: 7,
     equipmentUses: { [firstAid]: 1 },
-    genericInventory: [{ id: 'g1', name: 'Scrap', slotCost: 3, qty: 2 }],
+    genericInventory: [{ id: 'g1', name: 'Scrap', slotCost: 3, qty: 2 }]
   })
   const actor = pilotToFoundry(pilot, null)
 
@@ -164,7 +164,7 @@ describe('a pilot as a Foundry Pilot', () => {
       motto: 'Fix it twice',
       mottoUsed: true,
       keepsakeUsed: false,
-      healthType: 'hp',
+      healthType: 'hp'
     })
   })
 
@@ -175,7 +175,7 @@ describe('a pilot as a Foundry Pilot', () => {
   })
 
   test('an ability is a copy with its cost, action, tier and text', () => {
-    const ability = actor.items.find((item) => item.type === 'ability')
+    const ability = actor.items.find(item => item.type === 'ability')
     expect(ability?.name).toBe('Engineering Expertise')
     expect(ability?.system).toMatchObject({ ap: '1', action: 't', level: 'core' })
     expect(String(ability?.system.description)).toContain('<p>You are able to answer questions')
@@ -183,21 +183,21 @@ describe('a pilot as a Foundry Pilot', () => {
   })
 
   test('equipment keeps its uses, range and traits', () => {
-    const kit = actor.items.find((item) => item.name === 'First Aid Kit')
+    const kit = actor.items.find(item => item.name === 'First Aid Kit')
     expect(kit?.system).toMatchObject({
       techLevel: 'T1',
       range: 'close',
       action: 't',
       uses: { value: 1, max: 3 },
       traits: [],
-      inventorySlots: 1,
+      inventorySlots: 1
     })
   })
 
   test("class-granted gear writes its crawler's Tech Level, else its floor", () => {
     const withGear = pilotFixture({ ...pilot, equipment: ['camo-suit', 'mecha-companion'] })
     const tlOf = (actorOf: FoundryActor, name: string) =>
-      actorOf.items.find((item) => item.name === name)?.system.techLevel
+      actorOf.items.find(item => item.name === name)?.system.techLevel
     const bare = pilotToFoundry(withGear, null)
     expect(tlOf(bare, 'Camo Suit')).toBe('T1')
     expect(tlOf(bare, 'Mecha Companion')).toBe('T3')
@@ -207,7 +207,7 @@ describe('a pilot as a Foundry Pilot', () => {
   })
 
   test('free-form inventory keeps its slots', () => {
-    const scrap = actor.items.find((item) => item.name === 'Scrap ×2')
+    const scrap = actor.items.find(item => item.name === 'Scrap ×2')
     expect(scrap?.system.inventorySlots).toBe(3)
   })
 
@@ -226,13 +226,13 @@ describe('a mech as a Foundry Mech', () => {
     currentSP: 5,
     currentHeat: 2,
     cargoLots: [
-      { id: 'l1', kind: 'bulk', name: 'Scrap', cat: 'SCRAP', tl: 2, qty: 3, units: 3, code: 'SCR' },
-    ],
+      { id: 'l1', kind: 'bulk', name: 'Scrap', cat: 'SCRAP', tl: 2, qty: 3, units: 3, code: 'SCR' }
+    ]
   })
   const actor = mechToFoundry(mech, undefined)
 
   test('the chassis Item carries the derived maxima, which the system reads', () => {
-    const chassis = actor.items.find((item) => item.type === 'chassis')
+    const chassis = actor.items.find(item => item.type === 'chassis')
     expect(chassis?.name).toBe('Mule')
     expect(chassis?.system).toMatchObject({
       sp: mechMaxSP(mech),
@@ -241,7 +241,7 @@ describe('a mech as a Foundry Mech', () => {
       cargo: mechMaxCargo(mech),
       systemSlots: 16,
       moduleSlots: 2,
-      techLevel: 'T1',
+      techLevel: 'T1'
     })
     expect(String(chassis?.system.description)).toContain('Integrated Cargo Bay')
   })
@@ -254,7 +254,7 @@ describe('a mech as a Foundry Mech', () => {
   })
 
   test('each installed copy is its own Item, with its condition and no cargo', () => {
-    const guns = actor.items.filter((item) => item.name === '.50 Cal Machine Gun')
+    const guns = actor.items.filter(item => item.name === '.50 Cal Machine Gun')
     expect(guns).toHaveLength(2)
     expect(guns[0]?.system).toMatchObject({
       status: 1,
@@ -263,14 +263,14 @@ describe('a mech as a Foundry Mech', () => {
       action: 't',
       damage: '2 SP',
       traits: ['Ballistic', 'Jamming', 'Pinning'],
-      cargo: 0,
+      cargo: 0
     })
-    const module = actor.items.find((item) => item.type === 'module')
+    const module = actor.items.find(item => item.type === 'module')
     expect(module?.system).toMatchObject({ status: 0, range: 'long', action: 'f' })
   })
 
   test('a cargo lot is Salvage sized by its slots', () => {
-    const scrap = actor.items.find((item) => item.type === 'salvage')
+    const scrap = actor.items.find(item => item.type === 'salvage')
     expect(scrap?.system).toMatchObject({ techLevel: 'T2', salvageValue: 3 })
   })
 
@@ -284,7 +284,7 @@ describe('rules text as HTML', () => {
         { type: 'paragraph', value: 'A <b> & [[Communicator]] link.' },
         { type: 'list-item', value: 'one' },
         { type: 'list-item', value: 'two' },
-        { type: 'flavor', value: 'Union says hi.' },
+        { type: 'flavor', value: 'Union says hi.' }
       ])
     ).toBe(
       '<p>A &lt;b&gt; &amp; Communicator link.</p>\n<ul><li>one</li><li>two</li></ul>\n<p><em>Union says hi.</em></p>'

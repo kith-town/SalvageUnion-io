@@ -21,7 +21,7 @@ const need = <T,>(value: T | undefined, label: string): T => {
 
 /** Each chip in the Compact's chip group, as its text. */
 const chipTexts = (container: HTMLElement) =>
-  Array.from(container.querySelector('[data-chip-group]')?.children ?? []).map((chip) =>
+  Array.from(container.querySelector('[data-chip-group]')?.children ?? []).map(chip =>
     (chip.textContent ?? '').replace(/\s+/g, ' ').trim()
   )
 
@@ -42,7 +42,7 @@ describe('Compact relations', () => {
     const pilot = chips.indexOf('PilotBonesaw')
     expect(pilot).toBeGreaterThan(-1)
     expect(chips[pilot + 1]).toBe('2 EP')
-    expect(chips.slice(0, pilot).some((chip) => chip.startsWith('Shield'))).toBe(true)
+    expect(chips.slice(0, pilot).some(chip => chip.startsWith('Shield'))).toBe(true)
   })
 
   test("a book entity's relation carries its ref: it Peeks", () => {

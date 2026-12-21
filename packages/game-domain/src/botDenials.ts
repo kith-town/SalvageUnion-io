@@ -10,7 +10,7 @@ import { PRODUCT } from './product'
 const DENIAL_MESSAGE: Record<BotDenialReason, string> = {
   unlinked: `No ${PRODUCT.wordmark} account is signed in with this Discord account.`,
   'not-found': 'That could not be found.',
-  forbidden: 'You cannot do that here.',
+  forbidden: 'You cannot do that here.'
 }
 
 /** `/su sheet`'s one answer for absent and not-yours alike: either reply would otherwise disclose. */

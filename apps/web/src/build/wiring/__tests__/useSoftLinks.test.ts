@@ -35,7 +35,7 @@ function makeSoftLink(overrides: Partial<SoftLink> = {}): SoftLink {
     to: { type: 'pilot', id: 'pilot-1' },
     type: 'mech-to-pilot',
     createdAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -48,7 +48,7 @@ function makeFakeStore(links: SoftLink[] = []): SoftLinkStore & { _links: SoftLi
       const link: SoftLink = {
         ...input,
         id: `link-${Date.now()}`,
-        createdAt: FIXTURE_NOW,
+        createdAt: FIXTURE_NOW
       }
       _links.push(link)
       return link
@@ -57,7 +57,7 @@ function makeFakeStore(links: SoftLink[] = []): SoftLinkStore & { _links: SoftLi
 
   const deleteFn = mock(async (type: 'softLink', id: string): Promise<void> => {
     void type
-    const idx = _links.findIndex((l) => l.id === id)
+    const idx = _links.findIndex(l => l.id === id)
     if (idx !== -1) _links.splice(idx, 1)
   })
 
@@ -67,7 +67,7 @@ function makeFakeStore(links: SoftLink[] = []): SoftLinkStore & { _links: SoftLi
     },
     create: createFn,
     delete: deleteFn,
-    _links,
+    _links
   }
 }
 

@@ -20,7 +20,7 @@ describe('offeredAbilityTrees', () => {
       'Sleuth',
       'Sniper',
       'Advanced Scout',
-      'Legendary Scout',
+      'Legendary Scout'
     ])
   })
 
@@ -44,7 +44,7 @@ describe('offeredAbilityTrees', () => {
       'Ranger',
       'Legendary Ranger',
       'Recon',
-      'Sleuth',
+      'Sleuth'
     ])
   })
 
@@ -63,7 +63,7 @@ describe('offeredAbilityTrees', () => {
       offeredAbilityTrees(cls('Fabricator'), {
         allLevels: true,
         originName: 'Engineer',
-        selectedTrees: ['Recon'],
+        selectedTrees: ['Recon']
       })
     ).toContain('Recon')
   })

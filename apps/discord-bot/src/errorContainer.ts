@@ -33,7 +33,7 @@ const SUGGESTIONS = 3
  */
 function suggestionButtons(query: string): ButtonSpec[] {
   const hits = searchIn<RefRollTable>('roll-tables', query, { limit: SUGGESTIONS })
-  return hits.flatMap((hit) => {
+  return hits.flatMap(hit => {
     const customId = makeCustomId('roll', hit.name)
     return customId ? [{ kind: 'action' as const, customId, label: hit.name }] : []
   })
@@ -52,15 +52,15 @@ export function unknownTableContainer(query: string, indexed: number): Container
         content:
           buttons.length > 0
             ? 'Nothing in the index matches that name. Closest matches:'
-            : 'Nothing in the index matches that name.',
+            : 'Nothing in the index matches that name.'
       },
       { kind: 'separator' },
       {
         kind: 'text',
-        content: `-# ${indexed} tables indexed · start typing in the \`table:\` option for autocomplete`,
+        content: `-# ${indexed} tables indexed · start typing in the \`table:\` option for autocomplete`
       },
-      ...(buttons.length > 0 ? [{ kind: 'buttons' as const, buttons }] : []),
-    ],
+      ...(buttons.length > 0 ? [{ kind: 'buttons' as const, buttons }] : [])
+    ]
   }
 }
 
@@ -97,8 +97,8 @@ export function noEffectContainer(
       { kind: 'text', content: rollHeadline(String(roll), NO_EFFECT.toUpperCase()) },
       { kind: 'separator' },
       { kind: 'text', content: '-# this table only triggers on a 20' },
-      ...(buttons.length > 0 ? [{ kind: 'buttons' as const, buttons }] : []),
-    ],
+      ...(buttons.length > 0 ? [{ kind: 'buttons' as const, buttons }] : [])
+    ]
   }
 }
 
@@ -127,8 +127,8 @@ export function noEntryContainer(query: string): ContainerData {
       { kind: 'separator' },
       {
         kind: 'text',
-        content: '-# start typing in the `entity:` option for autocomplete',
-      },
-    ],
+        content: '-# start typing in the `entity:` option for autocomplete'
+      }
+    ]
   }
 }

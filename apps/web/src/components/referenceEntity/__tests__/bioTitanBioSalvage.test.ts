@@ -12,7 +12,7 @@ describe('Bio-Titan bio-salvage derivation', () => {
   const bioTitan = { id: 'x', name: 'Scylla', structurePoints: 39 } as RefMetaEntity
 
   const findBioSalvage = (stats: ReturnType<typeof buildReferenceEntityStats>) =>
-    stats.find((s) => s.label === 'Bio-Salvage' && s.bottomLabel === 'Value')
+    stats.find(s => s.label === 'Bio-Salvage' && s.bottomLabel === 'Value')
 
   it('derives a Bio SV stat equal to structurePoints for bio-titans', () => {
     const stats = buildReferenceEntityStats(bioTitan, { compact: false, schemaName: 'bio-titans' })
@@ -27,7 +27,7 @@ describe('Bio-Titan bio-salvage derivation', () => {
       'meld',
       'npcs',
       'vehicles',
-      undefined,
+      undefined
     ]
     for (const schemaName of nonBioTitanSchemas) {
       const stats = buildReferenceEntityStats(bioTitan, { compact: false, schemaName })
@@ -40,7 +40,7 @@ describe('Bio-Titan bio-salvage derivation', () => {
       id: 'y',
       name: 'Chimerium Mutant',
       hitPoints: 10,
-      bioSalvageValue: 3,
+      bioSalvageValue: 3
     } as RefMetaEntity
     const stats = buildReferenceEntityStats(npc, { compact: false, schemaName: 'npcs' })
     const bioSalvage = findBioSalvage(stats)

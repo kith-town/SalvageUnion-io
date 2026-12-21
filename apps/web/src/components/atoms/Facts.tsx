@@ -46,7 +46,7 @@ export function Facts({
   className,
   itemClassName = 'su-dash-fact',
   labelClassName,
-  label,
+  label
 }: FactsProps) {
   const shown = facts.filter(
     (fact): fact is Fact =>
@@ -55,7 +55,7 @@ export function Facts({
   if (shown.length === 0) return null
   return (
     <dl className={className ?? cn('su-grid', 'su-dash-facts')} aria-label={label}>
-      {shown.map((fact) => (
+      {shown.map(fact => (
         <div
           key={fact.key}
           className={cn(itemClassName, fact.wide && 'su-dash-fact--wide')}
@@ -74,7 +74,7 @@ export function Facts({
 export function Prose({
   text,
   lines = 4,
-  children,
+  children
 }: {
   /** The text, a paragraph a blank line. */
   text?: string | undefined
@@ -93,7 +93,7 @@ export function Prose({
     if (!node || open || lines === 'all') return
     setClipped(node.scrollHeight > node.clientHeight + 1)
   }, [text, open, lines])
-  const paragraphs = (text ?? '').split(/\n\s*\n/).filter((part) => part.trim() !== '')
+  const paragraphs = (text ?? '').split(/\n\s*\n/).filter(part => part.trim() !== '')
   if (!children && paragraphs.length === 0) return null
   return (
     <>
@@ -103,7 +103,7 @@ export function Prose({
         data-clamp={open || lines === 'all' ? undefined : ''}
         style={lines === 'all' ? undefined : ({ '--lines': lines } as CSSVarStyle)}
       >
-        {children ?? paragraphs.map((part) => <p key={part}>{part}</p>)}
+        {children ?? paragraphs.map(part => <p key={part}>{part}</p>)}
       </div>
       {(clipped || open) && (
         <button

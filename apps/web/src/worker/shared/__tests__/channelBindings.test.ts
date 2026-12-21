@@ -4,7 +4,7 @@ import {
   bindingForGame,
   launchBinding,
   soloBinding,
-  unbindChannel,
+  unbindChannel
 } from '../channelBindings'
 import { publishGame, testDb } from './d1'
 
@@ -16,13 +16,13 @@ async function table() {
     mediatedBy: 'Rosa',
     members: [
       { discordId: 'rosa', mediator: true },
-      { discordId: 'tam', mediator: false },
-    ],
+      { discordId: 'tam', mediator: false }
+    ]
   })
   await publishGame(db, 'g-2', {
     name: 'Deep Salvage',
     mediatedBy: 'Tam',
-    members: [{ discordId: 'tam', mediator: true }],
+    members: [{ discordId: 'tam', mediator: true }]
   })
   return db
 }
@@ -30,7 +30,7 @@ async function table() {
 const bindGame = (gameId: string | null, channelId = 'c-1', channelName?: string) => ({
   channelId,
   gameId,
-  channelName,
+  channelName
 })
 
 describe('channel bindings', () => {
@@ -42,9 +42,9 @@ describe('channel bindings', () => {
         channelId: 'c-1',
         channelName: 'salvage-run',
         gameId: 'g-1',
-        gameName: 'Reclamation',
+        gameName: 'Reclamation'
       },
-      previousChannelId: null,
+      previousChannelId: null
     })
     expect(await bindingForGame(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
   })
@@ -62,12 +62,12 @@ describe('channel bindings', () => {
       mediatedBy: 'Rosa',
       members: [
         { discordId: 'rosa', mediator: true },
-        { discordId: 'odile', mediator: false },
-      ],
+        { discordId: 'odile', mediator: false }
+      ]
     })
     expect(await bindChannel(db, 'odile', bindGame('g-3'))).toMatchObject({
       reason: 'forbidden',
-      message: 'Only the Game’s Mediator can bind a channel to it.',
+      message: 'Only the Game’s Mediator can bind a channel to it.'
     })
     await bindChannel(db, 'rosa', bindGame('g-3'))
     expect(await unbindChannel(db, 'odile', 'c-1')).toMatchObject({ reason: 'forbidden' })
@@ -79,10 +79,10 @@ describe('channel bindings', () => {
     await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))
     expect(await bindChannel(db, 'rosa', bindGame('g-1', 'c-2'))).toMatchObject({
       binding: { channelId: 'c-2' },
-      previousChannelId: 'c-1',
+      previousChannelId: 'c-1'
     })
     expect(db.sqlite.query('select channel_id from channel_bindings').all()).toEqual([
-      { channel_id: 'c-2' },
+      { channel_id: 'c-2' }
     ])
   })
 
@@ -91,7 +91,7 @@ describe('channel bindings', () => {
     await bindChannel(db, 'rosa', bindGame('g-1', 'c-1', 'old'))
     expect(await bindChannel(db, 'rosa', bindGame('g-1', 'c-1', 'new'))).toMatchObject({
       binding: { channelName: 'new' },
-      previousChannelId: null,
+      previousChannelId: null
     })
   })
 
@@ -99,7 +99,7 @@ describe('channel bindings', () => {
     const db = await table()
     await bindChannel(db, 'tam', bindGame('g-2', 'c-1'))
     expect(await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))).toMatchObject({
-      reason: 'forbidden',
+      reason: 'forbidden'
     })
     expect(await bindingForGame(db, 'g-2')).toMatchObject({ channelId: 'c-1' })
   })
@@ -108,13 +108,13 @@ describe('channel bindings', () => {
     const db = await table()
     await bindChannel(db, 'ines', bindGame(null, 'c-9'))
     expect(await bindChannel(db, 'ines', bindGame(null, 'c-8'))).toMatchObject({
-      previousChannelId: 'c-9',
+      previousChannelId: 'c-9'
     })
     expect(await soloBinding(db, 'ines')).toMatchObject({ channelId: 'c-8', gameId: null })
     expect(await unbindChannel(db, 'rosa', 'c-8')).toMatchObject({ reason: 'forbidden' })
     expect(await unbindChannel(db, 'ines', 'c-8')).toMatchObject({
       ok: true,
-      unbound: { channelId: 'c-8' },
+      unbound: { channelId: 'c-8' }
     })
     expect(await soloBinding(db, 'ines')).toBeNull()
   })
@@ -153,10 +153,10 @@ describe('channel bindings', () => {
     expect(await unbindChannel(db, 'tam', 'c-9', false)).toMatchObject({ reason: 'forbidden' })
     expect(await unbindChannel(db, 'tam', 'c-1', false)).toMatchObject({ reason: 'forbidden' })
     expect(await unbindChannel(db, 'tam', 'c-9', true)).toMatchObject({
-      unbound: { channelId: 'c-9' },
+      unbound: { channelId: 'c-9' }
     })
     expect(await unbindChannel(db, 'tam', 'c-1', true)).toMatchObject({
-      unbound: { channelId: 'c-1', gameId: 'g-1' },
+      unbound: { channelId: 'c-1', gameId: 'g-1' }
     })
   })
 
@@ -174,13 +174,13 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
   ) => ({
     channelId,
     categoryId,
-    guildId,
+    guildId
   })
   const inCategory = (gameId: string, channelId: string, categoryId: string) => ({
     channelId,
     gameId,
     categoryId,
-    guildId: 'server',
+    guildId: 'server'
   })
 
   it('opens the Game bound in the launch channel’s category, from any channel in it', async () => {
@@ -188,7 +188,7 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
     await bindChannel(db, 'rosa', inCategory('g-1', 'c-text', 'cat-eldridge'))
     expect(await launchBinding(db, at('c-voice', 'cat-eldridge', 'server'))).toMatchObject({
       gameId: 'g-1',
-      channelId: 'c-text',
+      channelId: 'c-text'
     })
     // The bound channel itself, even when Discord names no category.
     expect(await launchBinding(db, at('c-text'))).toMatchObject({ gameId: 'g-1' })
@@ -198,12 +198,12 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
     const db = await table()
     await bindChannel(db, 'rosa', inCategory('g-1', 'c-1', 'cat-1'))
     expect(await launchBinding(db, at('c-elsewhere', 'cat-other', 'server'))).toMatchObject({
-      gameId: 'g-1',
+      gameId: 'g-1'
     })
     await bindChannel(db, 'tam', inCategory('g-2', 'c-2', 'cat-2'))
     expect(await launchBinding(db, at('c-elsewhere', 'cat-other', 'server'))).toBeNull()
     expect(await launchBinding(db, at('c-elsewhere', 'cat-2', 'server'))).toMatchObject({
-      gameId: 'g-2',
+      gameId: 'g-2'
     })
     expect(await launchBinding(db, at('c-dm'))).toBeNull()
   })
@@ -213,7 +213,7 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
     await bindChannel(db, 'rosa', inCategory('g-1', 'c-1', 'cat-1'))
     expect(await bindChannel(db, 'tam', inCategory('g-2', 'c-2', 'cat-1'))).toMatchObject({
       ok: false,
-      reason: 'forbidden',
+      reason: 'forbidden'
     })
     // Manage Channels takes nothing: a Game's channel is its Mediator's.
     expect(
@@ -223,7 +223,7 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
     // Once its Mediator lets it go, the category is free.
     await unbindChannel(db, 'rosa', 'c-1')
     expect(await bindChannel(db, 'tam', inCategory('g-2', 'c-2', 'cat-1'))).toMatchObject({
-      ok: true,
+      ok: true
     })
     expect(await launchBinding(db, at('c-9', 'cat-1'))).toMatchObject({ gameId: 'g-2' })
   })

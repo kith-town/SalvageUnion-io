@@ -60,7 +60,7 @@ export function useFeedMark(
     // the Feed moving between them (crossing `lg`) changes nothing.
     const regions = [
       ...(document.querySelector('st-live')?.shadowRoot?.querySelectorAll<HTMLElement>('[part]') ??
-        []),
+        [])
     ]
     window.addEventListener('scroll', check, { capture: true, passive: true })
     for (const region of regions) region.addEventListener('scroll', check, { passive: true })

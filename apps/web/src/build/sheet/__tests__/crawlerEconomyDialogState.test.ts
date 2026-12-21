@@ -5,7 +5,7 @@ import {
   initialTradeState,
   tradeReducer,
   tradeStep,
-  upkeepReducer,
+  upkeepReducer
 } from '../crawlerEconomyDialogState.model'
 
 describe('upkeepReducer', () => {
@@ -18,12 +18,12 @@ describe('upkeepReducer', () => {
     const next = upkeepReducer(INITIAL_UPKEEP_STATE, {
       type: 'deteriorated',
       message: 'Deterioration 7: a Bay of your choice…',
-      choosePrompt: true,
+      choosePrompt: true
     })
     expect(next).toEqual({
       result: 'Deterioration 7: a Bay of your choice…',
       choosePrompt: true,
-      done: true,
+      done: true
     })
   })
 })
@@ -35,7 +35,7 @@ describe('tradeReducer', () => {
       toTl: 2,
       count: exchangeStep(1, 2),
       convertNote: null,
-      availability: null,
+      availability: null
     })
   })
 

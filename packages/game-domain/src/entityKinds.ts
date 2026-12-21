@@ -21,7 +21,7 @@ export const TABLE_OF_KIND = {
   pilot: 'pilots',
   mech: 'mechs',
   crawler: 'crawlers',
-  npc: 'npcs',
+  npc: 'npcs'
 } as const satisfies Record<EntityKind, string>
 
 /** The table an {@link EntityKind}'s rows live in. */
@@ -46,7 +46,7 @@ const KIND_OF_TABLE: Readonly<Record<EntityTable, EntityKind>> = {
   pilots: 'pilot',
   mechs: 'mech',
   crawlers: 'crawler',
-  npcs: 'npc',
+  npcs: 'npc'
 }
 
 /** The kind a table holds: `pilots` → `pilot`. */

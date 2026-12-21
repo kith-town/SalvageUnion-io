@@ -17,10 +17,10 @@ function landing() {
 
 /** Each map's rows, by the map's id. */
 function rowsOf(container: HTMLElement, id: string) {
-  return [...container.querySelectorAll(`#${id} .su-contents__row`)].map((row) => ({
+  return [...container.querySelectorAll(`#${id} .su-contents__row`)].map(row => ({
     label: row.querySelector('span')?.textContent,
     href: row.getAttribute('href'),
-    page: row.querySelector('.su-contents__page')?.textContent,
+    page: row.querySelector('.su-contents__page')?.textContent
   }))
 }
 
@@ -37,10 +37,10 @@ describe('the Starter Set landing', () => {
   test('an entry cites the page its booklet prints it on', () => {
     const { container } = landing()
     const classes = rowsOf(container, 'pilots-handbook')
-    expect(classes.find((r) => r.label === 'Engineer')).toEqual({
+    expect(classes.find(r => r.label === 'Engineer')).toEqual({
       label: 'Engineer',
       href: '/classes/engineer/',
-      page: 'p.12',
+      page: 'p.12'
     })
     // The first session mixes booklets, so it names each, as the campaign book does.
     expect(rowsOf(container, 'first-session')[0]?.page).toBe('p.14 CR')
@@ -48,13 +48,13 @@ describe('the Starter Set landing', () => {
 
   test('a whole catalog opens filtered to the box, reprints included', () => {
     const { container } = landing()
-    const systems = rowsOf(container, 'parts-catalogue').find((r) => r.label === 'Mech Systems')
+    const systems = rowsOf(container, 'parts-catalogue').find(r => r.label === 'Mech Systems')
     expect(systems?.href).toBe('/systems/?source=Salvage+Union+Starter+Set')
   })
 
   test('the steps open the crew, the one-tap copy, and the first session', () => {
     const { container } = landing()
-    const steps = [...container.querySelectorAll('.su-start-here__step')].map((a) =>
+    const steps = [...container.querySelectorAll('.su-start-here__step')].map(a =>
       a.getAttribute('href')
     )
     expect(steps).toEqual(['/build/starter', '/build/starter?copy=crew', '#first-session'])

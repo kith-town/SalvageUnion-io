@@ -5,13 +5,13 @@ import {
   extractStaticEntitySummary,
   isBioTitanPattern,
   normalizePatternName,
-  plainTraitText,
+  plainTraitText
 } from 'salvageunion-reference'
 
 /** `[{ name, count? }]` → `"Rigging Arm, Floodlights ×2"`. */
 function loadoutLine(items: { name: string; count?: number }[] | undefined): string | undefined {
   if (!items || items.length === 0) return undefined
-  return items.map((i) => (i.count && i.count > 1 ? `${i.name} ×${i.count}` : i.name)).join(', ')
+  return items.map(i => (i.count && i.count > 1 ? `${i.name} ×${i.count}` : i.name)).join(', ')
 }
 
 /**
@@ -40,15 +40,15 @@ export function patternStaticSummary(
 
   const patternParagraphs = (pattern.content ?? [])
     .filter(
-      (block) =>
+      block =>
         block && (!block.type || block.type === 'paragraph') && typeof block.value === 'string'
     )
-    .map((block) => prose(String(block.value)))
+    .map(block => prose(String(block.value)))
 
   const systems = 'systems' in pattern ? loadoutLine(pattern.systems) : undefined
   const modules = 'modules' in pattern ? loadoutLine(pattern.modules) : undefined
   const addedActions = extractPatternActions(pattern).map(
-    (action) => `${action.name}: ${extractContentText(action.content ?? [])}`
+    action => `${action.name}: ${extractContentText(action.content ?? [])}`
   )
   const [lead, ...rest] = patternParagraphs
 
@@ -56,7 +56,7 @@ export function patternStaticSummary(
   // host section does not repeat it.
   const hostParagraphs = [
     ...(lead && hostSummary.description ? [hostSummary.description] : []),
-    ...hostSummary.contentParagraphs,
+    ...hostSummary.contentParagraphs
   ]
   const hostKind = isBioTitanPattern(pattern) ? 'Bio-Titan' : 'chassis'
 
@@ -68,13 +68,13 @@ export function patternStaticSummary(
       ...rest,
       ...(systems ? [`Systems: ${systems}.`] : []),
       ...(modules ? [`Modules: ${modules}.`] : []),
-      ...addedActions,
+      ...addedActions
     ],
     sections: [
       ...(hostParagraphs.length > 0
         ? [{ name: `${hostSummary.name} ${hostKind}`, paragraphs: hostParagraphs }]
         : []),
-      ...hostSummary.sections,
-    ],
+      ...hostSummary.sections
+    ]
   }
 }

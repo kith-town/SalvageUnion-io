@@ -23,6 +23,6 @@ export function saySignInNotice(doc: Document = document): void {
   // A failed act is `toast.error` (K8).
   toast.error(containersCopy('signInDidNotFinish'), {
     id: 'sign-in-failed',
-    duration: SIGN_IN_NOTICE_MS,
+    duration: SIGN_IN_NOTICE_MS
   })
 }

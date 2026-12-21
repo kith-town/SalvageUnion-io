@@ -19,7 +19,7 @@ import { usePickerHistory } from './usePickerHistory'
 
 const PICKER_BODY = {
   backgroundColor: tokens.color.paper,
-  padding: tokens.space[20],
+  padding: tokens.space[20]
 } satisfies CSSProperties
 
 type SheetPickerModalProps = {
@@ -54,7 +54,7 @@ export function SheetPickerModal({
   onClose,
   title,
   floating = false,
-  children,
+  children
 }: SheetPickerModalProps) {
   // Back closes the picker and stays on the sheet (r5 C5).
   usePickerHistory(open, onClose)
@@ -65,13 +65,13 @@ export function SheetPickerModal({
     const searcher = isValidElement(children)
       ? cloneElement(children as ReactElement<{ title?: string; onClose?: () => void }>, {
           title,
-          onClose,
+          onClose
         })
       : children
     return (
       <ModalShell
         open={open}
-        onOpenChange={(next) => {
+        onOpenChange={next => {
           if (!next) onClose()
         }}
         title={title}
@@ -86,7 +86,7 @@ export function SheetPickerModal({
   return (
     <ModalShell
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={title}

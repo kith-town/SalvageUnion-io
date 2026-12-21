@@ -21,7 +21,7 @@ import {
   mechMaxSP,
   resolveChassisRef,
   resolveGauge,
-  resolvePool,
+  resolvePool
 } from 'salvageunion-reference/rules'
 import { Stat } from '../../components/index'
 import { usePatternElsewhere, usePatternGone } from '../../lib/sharing/reads'
@@ -64,7 +64,7 @@ export function MechLiveSheet({
   holds,
   hrefFor,
   withheld,
-  patch,
+  patch
 }: MechLiveSheetProps) {
   const pilotAbilities = ownPilotAbilities ?? composition.pilot?.abilities
   const chassis = resolveChassisRef(mech.chassisRef)
@@ -86,20 +86,20 @@ export function MechLiveSheet({
     vitals: [
       { key: 'sp', label: buildSheetCopy('sp'), value: sp, max: maxSP },
       { key: 'ep', label: buildSheetCopy('ep'), value: ep, max: maxEP, mobilePriority: false },
-      { key: 'heat', label: buildSheetCopy('heat'), value: heat, max: maxHeat },
+      { key: 'heat', label: buildSheetCopy('heat'), value: heat, max: maxHeat }
     ],
-    cargo: { value: cargoUsed, max: maxCargo },
+    cargo: { value: cargoUsed, max: maxCargo }
   })
 
   // Related units: the pilot it carries and the crawler it docks in, both
   // its OWN links (ADR-037), each assigned, changed and unassigned on its own.
-  const savedPatterns = usePatterns((s) => s.mechPatterns)
+  const savedPatterns = usePatterns(s => s.mechPatterns)
   // A pattern this account does not hold may be a crewmate's, or one since
   // deleted: asked only once the account's own patterns are in, on a sheet
   // its viewer writes (a public sheet's reader asks only its link).
-  const patternsIn = usePatterns((s) => s.hydrated)
+  const patternsIn = usePatterns(s => s.hydrated)
   const notHeld =
-    mech.sourcePattern !== undefined && !savedPatterns.some((p) => p.id === mech.sourcePattern)
+    mech.sourcePattern !== undefined && !savedPatterns.some(p => p.id === mech.sourcePattern)
   const { status } = useSync()
   const askElsewhere = liveInRead && patternsIn && notHeld && status === 'live'
   const patternGone = usePatternGone(mech.sourcePattern, askElsewhere)
@@ -114,8 +114,8 @@ export function MechLiveSheet({
   )
   const drifting = mechPatternStamp(
     mech,
-    (id) =>
-      savedPatterns.find((p) => p.id === id) ?? (id === mech.sourcePattern ? elsewhere : undefined),
+    id =>
+      savedPatterns.find(p => p.id === id) ?? (id === mech.sourcePattern ? elsewhere : undefined),
     patternGone
   )
   // A book crew's Mech is the book's build: never flagged as differing (r8 E9).
@@ -161,7 +161,7 @@ export function MechLiveSheet({
         mechHasCondition(mech, 'Destroyed')
           ? {
               stamp: CONDITION_LABELS.destroyed,
-              note: buildSheetCopy('thisMechIsDestroyedIts'),
+              note: buildSheetCopy('thisMechIsDestroyedIts')
             }
           : undefined
       }

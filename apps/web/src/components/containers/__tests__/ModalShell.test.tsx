@@ -82,7 +82,7 @@ describe('ModalShell', () => {
       </ModalShell>
     )
     const srOnly = Array.from(document.body.querySelectorAll<HTMLElement>('.su-sr-only'))
-    expect(srOnly.filter((el) => el.textContent === 'Bare Title')).toHaveLength(1)
+    expect(srOnly.filter(el => el.textContent === 'Bare Title')).toHaveLength(1)
   })
 
   test('role="alertdialog" renders an alert dialog instead of a dialog', () => {
@@ -109,7 +109,7 @@ describe('ModalShell', () => {
   for (const [width, cap] of [
     ['narrow', '28rem'],
     ['default', '48rem'],
-    ['page', '72rem'],
+    ['page', '72rem']
   ] as const) {
     test(`width="${width}" caps the popup at ${cap}`, () => {
       render(
@@ -159,7 +159,7 @@ describe('ModalShell', () => {
   test('a backdrop press that closes a menu opened inside it leaves the dialog open', async () => {
     const changes: boolean[] = []
     const { rerender } = render(
-      <ModalShell open onOpenChange={(open) => changes.push(open)} title="With a menu">
+      <ModalShell open onOpenChange={open => changes.push(open)} title="With a menu">
         <div role="menu">Menu</div>
       </ModalShell>
     )
@@ -176,7 +176,7 @@ describe('ModalShell', () => {
     expect(changes).toEqual([false])
     // With no menu open, the backdrop closes it.
     rerender(
-      <ModalShell open onOpenChange={(open) => changes.push(open)} title="With a menu">
+      <ModalShell open onOpenChange={open => changes.push(open)} title="With a menu">
         <p>No menu</p>
       </ModalShell>
     )
@@ -187,7 +187,7 @@ describe('ModalShell', () => {
   test('a dialog the browser shut while its owner keeps it open comes back', async () => {
     const changes: boolean[] = []
     render(
-      <ModalShell open onOpenChange={(open) => changes.push(open)} title="Kept">
+      <ModalShell open onOpenChange={open => changes.push(open)} title="Kept">
         <p>Body</p>
       </ModalShell>
     )
@@ -197,7 +197,7 @@ describe('ModalShell', () => {
     // A close request the browser does not let anyone cancel.
     await act(async () => {
       dialog.close()
-      await new Promise((resolve) => setTimeout(resolve, 20))
+      await new Promise(resolve => setTimeout(resolve, 20))
     })
     expect(changes).toEqual([false])
     expect(dialog.open).toBe(true)

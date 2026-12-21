@@ -10,7 +10,7 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import { EMPTY_CRAWLER_FORM_STATE } from '../../../lib/wizard/crawlerFormState'
 import { CrawlerReviewStep } from '../CrawlerReviewStep'
 
-const techLevel = SalvageUnionReference.CrawlerTechLevels.all().find((tl) => tl.techLevel === 1)
+const techLevel = SalvageUnionReference.CrawlerTechLevels.all().find(tl => tl.techLevel === 1)
 const exploratory = SalvageUnionReference.Crawlers.getByName('Exploratory')
 
 describe('CrawlerReviewStep', () => {
@@ -22,7 +22,7 @@ describe('CrawlerReviewStep', () => {
           ...EMPTY_CRAWLER_FORM_STATE,
           name: 'Tenacity',
           type: 'exploratory',
-          scrapPool: { ...EMPTY_CRAWLER_FORM_STATE.scrapPool, tl1: 3 },
+          scrapPool: { ...EMPTY_CRAWLER_FORM_STATE.scrapPool, tl1: 3 }
         }}
         techLevel={techLevel}
         selectedType={exploratory}

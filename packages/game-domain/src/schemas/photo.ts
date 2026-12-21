@@ -30,23 +30,23 @@ export const PhotoSchema = z.discriminatedUnion('kind', [
       /** The file's key (a copied Convex `_storage` id on older photos). */
       storageId: z.string().min(1),
       /** Retired: never read, no longer written; kept optional so stored photos still parse. */
-      url: z.string().url().optional(),
+      url: z.string().url().optional()
     })
     .strict(),
   z
     .object({
       kind: z.literal('asset'),
       /** An artwork CDN object key, e.g. `starter-set/pilots/bonesaw.webp`. */
-      path: z.string().regex(/^[a-z0-9-]+(\/[a-z0-9-]+)*\.webp$/),
+      path: z.string().regex(/^[a-z0-9-]+(\/[a-z0-9-]+)*\.webp$/)
     })
-    .strict(),
+    .strict()
 ])
 
 export type Photo = z.infer<typeof PhotoSchema>
 
 /** The `photo` field, spread into each schema that carries one. */
 export const photoFields = {
-  photo: PhotoSchema.optional(),
+  photo: PhotoSchema.optional()
 }
 
 /** Where the Worker uploads (`POST`) and serves (`GET <path>/<key>`) photos, from R2. */

@@ -88,17 +88,17 @@ export const ACCOUNT_ROOM_TABLES: readonly string[] = [
   `create table imports (
         source text primary key,
         imported_at integer not null
-      )`,
+      )`
 ]
 
 /** Step 2 of `ACCOUNT_ROOM`: the links' `created_at`, as the Game room's (`GameStore.putLink`). */
 export const ACCOUNT_ROOM_STAMPS: readonly string[] = [
-  'alter table links add column created_at integer not null default 0',
+  'alter table links add column created_at integer not null default 0'
 ]
 
 /** Step 3 of `ACCOUNT_ROOM`: when each record last changed, which the socket's records carry. */
 export const ACCOUNT_ROOM_RECORD_STAMPS: readonly string[] = [
-  'alter table records add column updated_at integer not null default 0',
+  'alter table records add column updated_at integer not null default 0'
 ]
 
 /** Step 4 of `ACCOUNT_ROOM`: the solo table's salvage area, at most one, as the Game room's. */
@@ -109,7 +109,7 @@ export const ACCOUNT_ROOM_SOLO_AREA: readonly string[] = [
         tech_level integer not null,
         supply integer not null,
         updated_at integer not null
-      )`,
+      )`
 ]
 
 /**
@@ -121,7 +121,7 @@ export const ACCOUNT_ROOM_GAMES: readonly string[] = [
         game_id text primary key,
         joined_at integer not null
       )`,
-  'alter table account add column games_seeded integer not null default 0',
+  'alter table account add column games_seeded integer not null default 0'
 ]
 
 /**
@@ -130,5 +130,5 @@ export const ACCOUNT_ROOM_GAMES: readonly string[] = [
  * name the rest of the site shows: the override where set, else this.
  */
 export const ACCOUNT_ROOM_DISCORD_NAME: readonly string[] = [
-  'alter table account add column discord_name text',
+  'alter table account add column discord_name text'
 ]

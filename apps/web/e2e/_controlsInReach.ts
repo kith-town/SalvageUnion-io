@@ -21,7 +21,7 @@ import { fromFaults } from './_findings'
  * asserts none.
  */
 export async function findControlsOutOfReach(page: Page, root = 'main'): Promise<Finding[]> {
-  const faults = await page.evaluate((rootSelector) => {
+  const faults = await page.evaluate(rootSelector => {
     const CONTROLS =
       'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=radio], [role=tab], [role=checkbox], [role=switch], [role=option], [role=slider]'
     const scope = document.querySelector(rootSelector) ?? document.body

@@ -12,7 +12,7 @@ export const Route = createFileRoute('/campaigns/invite/$token')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.play, routesCopy('joinAGame')) }] }),
   validateSearch: (search: Record<string, unknown>): { join?: true } =>
     search.join === 1 || search.join === '1' || search.join === true ? { join: true } : {},
-  component: InviteRoute,
+  component: InviteRoute
 })
 
 function InviteRoute() {

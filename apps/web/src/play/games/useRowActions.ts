@@ -92,7 +92,7 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
 
   return {
     // At once, with Undo in its toast (r6 C8): Unassign takes it back, so no confirm asks first.
-    assignSelf: (row) => {
+    assignSelf: row => {
       const failed = libGamesCopy('assignSelfFailed', { name: row.name })
       // Nothing to pull down by hand: it is yours now, so it is in
       // `listMine`, and `RoomFeed` caches it from there — the row's View
@@ -107,8 +107,8 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
                 ownDoing(row, () => unassign({ entityId: row.serverId })).catch((err: unknown) =>
                   toast.error(failureMessage(err, failed))
                 )
-              },
-            },
+              }
+            }
           }),
         (err: unknown) => toast.error(failureMessage(err, failed))
       )
@@ -140,8 +140,8 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
                   ownDoing(row, back, true).catch((err: unknown) =>
                     toast.error(failureMessage(err, failed))
                   )
-                },
-              },
+                }
+              }
             }
           ),
         (err: unknown) => toast.error(failureMessage(err, failed))
@@ -153,13 +153,13 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
       // It passes through the Mediator's hands on its way out: not news to them.
       const quiet = [handedBack(row.serverId), ...(mech === null ? [] : [handedBack(mech.id)])]
       takeOff({ pilotId: row.serverId }).then(
-        (unitIds) =>
+        unitIds =>
           toast.success(
             mech !== null && unitIds.includes(mech.id)
               ? playGamesCopy('tookOffRosterWithMech', {
                   name: row.name,
                   mech: mech.name,
-                  build: PRODUCT.build,
+                  build: PRODUCT.build
                 })
               : playGamesCopy('tookOffRoster', { name: row.name, build: PRODUCT.build }),
             {
@@ -173,8 +173,8 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
                       failureMessage(err, playGamesCopy('couldNotPutBack', { name: row.name }))
                     )
                   )
-                },
-              },
+                }
+              }
             }
           ),
         (err: unknown) => {
@@ -184,7 +184,7 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
       )
     },
 
-    unassign: (row) =>
+    unassign: row =>
       confirm({
         ...ROW_ACTION_COPY.unassign(row.name, row.kind, row.owner?.mine === true),
         onConfirm: async () => {
@@ -192,7 +192,7 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
           // unassigned, and dropping it took its line off the Crew list until
           // a reload. A sheet nobody holds opens read-only.
           await ownDoing(row, () => unassign({ entityId: row.serverId }))
-        },
+        }
       }),
 
     /**
@@ -208,7 +208,7 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
           name: row.name,
           kind: row.kind,
           from: gameName,
-          to: SHELF,
+          to: SHELF
         }),
         onConfirm: async () => {
           // Unreachable from the hub, which offers this only once the copy has
@@ -216,10 +216,10 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
           if (row.localId === null)
             throw new Error('Move to your Training Bay offered with no local copy')
           await useUnits.getState().update(row.kind, row.localId, moveTo(SHELF), CONTAINER_MOVE)
-        },
+        }
       }),
 
-    remove: (row) =>
+    remove: row =>
       confirm({
         ...ROW_ACTION_COPY.deleteFromGame(row.name),
         onConfirm: async () => {
@@ -231,16 +231,16 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
           // `forget`, not `delete`: the server row is already gone, so a second
           // server delete would be a no-op at best.
           await forgetLocal(row)
-        },
+        }
       }),
 
-    scrap: (row) =>
+    scrap: row =>
       confirm({
         ...ROW_ACTION_COPY.scrap(row.name),
         onConfirm: async () => {
           await scrapCrawler({ crawlerId: row.serverId })
           await forgetLocal(row)
-        },
-      }),
+        }
+      })
   }
 }

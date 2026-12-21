@@ -108,9 +108,10 @@
    turn it is, is never dimmed. Pointing at it, or moving focus into it, brings it back to full
    strength to act on. */
 :is(.su-play-seat, .su-play-dt-seat, .su-play-crewmate, .su-play-dt-board__row)[data-away]:not(
-  [data-attention],
-  [data-up-now]
-) > * {
+    [data-attention],
+    [data-up-now]
+  )
+  > * {
   filter: grayscale(1);
   /* 0.72 keeps ink on paper above 4.5:1 (AA) while it reads as set back. */
   opacity: 0.72;

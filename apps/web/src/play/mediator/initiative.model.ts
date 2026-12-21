@@ -27,8 +27,8 @@ export function mediatorSides(mediator: SidesOf, split: readonly string[] = []):
   const ownSide = (group: { id: string } | null) =>
     grouping && group !== null && (!ONE_OPPOSITION || split.includes(group.id))
   return initiativeSides(
-    mediator.seats.map((seat) => ({ id: seat.pilotId, name: seat.name })),
-    (mediator.npcs ?? []).map((npc) => ({ ...npc, group: ownSide(npc.group) ? npc.group : null })),
+    mediator.seats.map(seat => ({ id: seat.pilotId, name: seat.name })),
+    (mediator.npcs ?? []).map(npc => ({ ...npc, group: ownSide(npc.group) ? npc.group : null })),
     { pilots: mediatorCopy('pilotsSide'), opposition: mediatorCopy('oppositionSide') }
   )
 }
@@ -63,11 +63,11 @@ export function passedSide(
   sides: readonly InitiativeSide[]
 ): Initiative | null {
   if (!TURNS_RUN_THEMSELVES || INITIATIVE_MODE !== 'rounds') return null
-  const at = sides.findIndex((side) => side.id === initiative.side)
+  const at = sides.findIndex(side => side.id === initiative.side)
   const current = sides[at]
   if (current === undefined) return null
   const done = (side: InitiativeSide) =>
-    side.members.every((member) => initiative.acted.includes(member.id))
+    side.members.every(member => initiative.acted.includes(member.id))
   if (!done(current)) return null
   for (let step = 1; step < sides.length; step++) {
     const next = sides[(at + step) % sides.length]

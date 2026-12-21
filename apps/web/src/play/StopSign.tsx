@@ -23,14 +23,14 @@ type HoldTimer = { set: (run: () => void, ms: number) => number; clear: (id: num
 
 const WINDOW_TIMER: HoldTimer = {
   set: (run, ms) => window.setTimeout(run, ms),
-  clear: (id) => window.clearTimeout(id),
+  clear: id => window.clearTimeout(id)
 }
 
 /** The phone's label beside its octagon. */
 const LABELLED = {
   alignItems: 'center',
   display: 'inline-flex',
-  gap: tokens.space[4],
+  gap: tokens.space[4]
 } satisfies CSSProperties
 
 /**
@@ -50,7 +50,7 @@ export function StopSignButton({
   sign,
   compact = false,
   inPlay = false,
-  timer = WINDOW_TIMER,
+  timer = WINDOW_TIMER
 }: {
   sign: StopSign | null
   compact?: boolean
@@ -118,8 +118,8 @@ export function StopSignButton({
         onPointerLeave={letGo}
         onPointerCancel={letGo}
         // A long press is the hold, never the browser's menu.
-        onContextMenu={(event) => event.preventDefault()}
-        onClick={(event) => {
+        onContextMenu={event => event.preventDefault()}
+        onClick={event => {
           // A pointer's click ends a tap or a hold; any other press (a key, a
           // screen reader) has no hold to make, so it fires.
           const pressed = hold.current

@@ -27,7 +27,7 @@ import {
   loadableQty,
   perUnitCost,
   scrapPoolBucket,
-  scrapYield,
+  scrapYield
 } from '../../lib/cargo/cargoTransfer'
 import { reportCargo } from '../../lib/cargo/reportCargo'
 import type { UseCargoResult } from '../../lib/cargo/useCargo'
@@ -36,7 +36,7 @@ import {
   addToExotic,
   EXOTIC_RESOURCES,
   exoticBucket,
-  hasExotic,
+  hasExotic
 } from '../../lib/rules/exoticSalvage'
 import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -51,7 +51,7 @@ import { DashGroup } from './Dash'
 import type { UnstowTo } from './UnstowDialog'
 
 /** Fetched when Unstow is pressed: the sheet's page load carries none of it. */
-const UnstowDialog = lazy(() => import('./UnstowDialog').then((m) => ({ default: m.UnstowDialog })))
+const UnstowDialog = lazy(() => import('./UnstowDialog').then(m => ({ default: m.UnstowDialog })))
 
 /**
  * Unstow `qty` of a lot (r5 B4): onto the docked Mech, or out of the bay, and
@@ -68,7 +68,7 @@ function unstow(
   if (to === 'mech') {
     const done = cargo.load(lot.id, qty)
     reportCargo(done)
-    void done.then((result) => {
+    void done.then(result => {
       if (!result.ok) return
       // A Load prepends what it moved: Undo stows that lot back.
       const moved = result.state.carrierLots[0]
@@ -84,7 +84,7 @@ function unstow(
   }
   const done = cargo.removeCrawlerLot(lot.id, part ? qty : undefined)
   reportCargo(done)
-  void done.then((result) => {
+  void done.then(result => {
     if (!result.ok) return
     const back: CargoLot = part ? { ...lot, qty, units: qty * perUnitCost(lot) } : lot
     undoToast(
@@ -106,14 +106,14 @@ function unstow(
 function breakDown(cargo: UseCargoResult, crawlerId: string, lot: CargoLot) {
   const done = cargo.scrapCrawlerLot(lot.id)
   reportCargo(done)
-  void done.then((result) => {
+  void done.then(result => {
     const scrap = result.ok ? scrapYield(lot) : null
     if (!result.ok || scrap === null) return
     undoToast(
       buildSheetCopy('brokeDownName', {
         name: lot.name,
         count: result.moved ?? scrap.count,
-        tl: scrap.tl,
+        tl: scrap.tl
       }),
       () => reportCargo(cargo.unscrapCrawlerLot(lot)),
       crawlerId,
@@ -127,12 +127,12 @@ const POOL_HEAD = capsLabel()
 const POOL_HEAD_STYLE = {
   margin: 0,
   padding: `${space[8]} ${space[8]} 0`,
-  backgroundColor: color.paper,
+  backgroundColor: color.paper
 } satisfies CSSProperties
 
 const STORED_COLUMNS: readonly LedgerColumn[] = [
   { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
-  { key: 'units', label: buildSheetCopy('units'), phone: true },
+  { key: 'units', label: buildSheetCopy('units'), phone: true }
 ]
 
 export function StorageBay({
@@ -140,7 +140,7 @@ export function StorageBay({
   mech,
   cargo,
   store,
-  edit,
+  edit
 }: {
   crawler: Crawler
   /** The docked mech: a lot's Load target. */
@@ -169,9 +169,9 @@ export function StorageBay({
     )
   }
   const setScrap = (level: number, value: number) =>
-    setPool((current) => addToScrapPool(current, level, value - scrapPoolBucket(current, level)))
+    setPool(current => addToScrapPool(current, level, value - scrapPoolBucket(current, level)))
   const setExotic = (key: ExoticKey, value: number) =>
-    setPool((current) => addToExotic(current, key, value - exoticBucket(current, key)))
+    setPool(current => addToExotic(current, key, value - exoticBucket(current, key)))
 
   return (
     <DashGroup
@@ -179,7 +179,7 @@ export function StorageBay({
       tally={buildSheetCopy('unlimited')}
       actions={
         edit ? (
-          <Button size="compact" onClick={() => setAdjusting((value) => !value)}>
+          <Button size="compact" onClick={() => setAdjusting(value => !value)}>
             {adjusting ? buildSheetCopy('done') : buildSheetCopy('adjust')}
           </Button>
         ) : undefined
@@ -194,7 +194,7 @@ export function StorageBay({
           className={stepping ? 'su-scrap su-scrap--stepping' : 'su-scrap'}
           itemClassName="su-scrap__cell"
           label={buildSheetCopy('scrapPool')}
-          facts={NUMERIC_TECH_LEVELS.map((level) => {
+          facts={NUMERIC_TECH_LEVELS.map(level => {
             const count = scrapPoolBucket(pool, level)
             return {
               key: String(level),
@@ -207,19 +207,19 @@ export function StorageBay({
                   mode="edit"
                   typeable
                   stepperLabel={buildSheetCopy('tlScrap', { t: level })}
-                  onChange={(next) => setScrap(level, next)}
+                  onChange={next => setScrap(level, next)}
                 />
               ) : (
                 count
               ),
               empty: count === 0,
-              style: { '--tl': `var(--color-tl-${level})` } as CSSVarStyle,
+              style: { '--tl': `var(--color-tl-${level})` } as CSSVarStyle
             }
           })}
         />
         {(stepping || hasExotic(pool)) && (
           <Facts
-            facts={EXOTIC_RESOURCES.map((resource) => ({
+            facts={EXOTIC_RESOURCES.map(resource => ({
               key: resource.key,
               label: EXOTIC_NAME[resource.key],
               value: stepping ? (
@@ -229,11 +229,11 @@ export function StorageBay({
                   min={0}
                   mode="edit"
                   typeable
-                  onChange={(next) => setExotic(resource.key, next)}
+                  onChange={next => setExotic(resource.key, next)}
                 />
               ) : (
                 exoticBucket(pool, resource.key)
-              ),
+              )
             }))}
           />
         )}
@@ -245,7 +245,7 @@ export function StorageBay({
           groups={[
             {
               key: 'lots',
-              rows: lots.map((lot) => ({
+              rows: lots.map(lot => ({
                 id: lot.id,
                 name: lot.name,
                 meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag cat={lot.cat} />,
@@ -261,10 +261,10 @@ export function StorageBay({
                 ) : undefined,
                 cells: [
                   lot.tl !== undefined ? <TechLevel key="tl" level={lot.tl} /> : '',
-                  lot.units,
-                ],
-              })),
-            },
+                  lot.units
+                ]
+              }))
+            }
           ]}
           empty={buildSheetCopy('nothingStored')}
           className="su-open--sub"
@@ -288,7 +288,7 @@ export function StorageBay({
           <HoldAdder
             verb="Stow"
             containerLabel={buildSheetCopy('storageBay')}
-            onAdd={(lot) => reportCargo(cargo.addCrawlerLot(lot))}
+            onAdd={lot => reportCargo(cargo.addCrawlerLot(lot))}
           />
         )}
       </div>

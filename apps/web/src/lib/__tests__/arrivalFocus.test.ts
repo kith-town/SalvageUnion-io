@@ -9,7 +9,7 @@ function frames() {
   return {
     schedule: (run: () => void) => void queue.push(run),
     step: () => queue.shift()?.(),
-    pending: () => queue.length,
+    pending: () => queue.length
   }
 }
 
@@ -55,7 +55,7 @@ function fakeRouter() {
     },
     navigate: (pathChanged = true) => listeners.get('onBeforeNavigate')?.({ pathChanged } as never),
     resolve: (event: { fromLocation?: { pathname: string }; pathChanged: boolean }) =>
-      listeners.get('onResolved')?.(event as never),
+      listeners.get('onResolved')?.(event as never)
   }
 }
 

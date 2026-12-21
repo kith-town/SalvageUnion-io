@@ -37,7 +37,7 @@ export async function crewPatternsFor(db: SharedDb, discordId: string): Promise<
     )
     .bind(discordId)
     .all<CrewColumns>()
-  return results.flatMap((row) => {
+  return results.flatMap(row => {
     const body = parseJson<unknown>(row.body)
     return body === null
       ? []
@@ -47,8 +47,8 @@ export async function crewPatternsFor(db: SharedDb, discordId: string): Promise<
             body,
             madeBy: row.made_by,
             gameId: row.game_id,
-            gameName: row.game_name,
-          },
+            gameName: row.game_name
+          }
         ]
   })
 }
@@ -59,7 +59,7 @@ export async function gamePatternsFor(
   gameId: string,
   discordId: string
 ): Promise<CrewPattern[]> {
-  return (await crewPatternsFor(db, discordId)).filter((row) => row.gameId === gameId)
+  return (await crewPatternsFor(db, discordId)).filter(row => row.gameId === gameId)
 }
 
 /**

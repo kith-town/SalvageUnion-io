@@ -62,7 +62,7 @@ import type { SoftLinkStore } from './useSoftLinks'
 
 /** The dialog, its candidates and its write: fetched when it first opens. */
 const AssignPickDialog = lazy(() =>
-  import('./AssignPickDialog').then((m) => ({ default: m.AssignPickDialog }))
+  import('./AssignPickDialog').then(m => ({ default: m.AssignPickDialog }))
 )
 
 type Kind = EntityRef['type']
@@ -111,7 +111,7 @@ const SLOT_COPY: Partial<Record<Slot, SlotCopy>> = {
     confirm: 'Assign',
     confirmAria: wiringCopy('confirmMechAssignment'),
     pending: 'Assigning…',
-    note: wiringCopy('aPilotFliesOneMech'),
+    note: wiringCopy('aPilotFliesOneMech')
   },
   'pilot.crawler': {
     assign: wiringCopy('assignCrawler'),
@@ -122,7 +122,7 @@ const SLOT_COPY: Partial<Record<Slot, SlotCopy>> = {
     confirm: 'Assign',
     confirmAria: wiringCopy('confirmCrawlerAssignment'),
     pending: 'Assigning…',
-    note: wiringCopy('aPilotCrewsOneCrawler'),
+    note: wiringCopy('aPilotCrewsOneCrawler')
   },
   'mech.pilot': {
     assign: wiringCopy('assignPilot'),
@@ -133,7 +133,7 @@ const SLOT_COPY: Partial<Record<Slot, SlotCopy>> = {
     confirm: 'Assign',
     confirmAria: wiringCopy('confirmPilotAssignment'),
     pending: 'Assigning…',
-    note: wiringCopy('aMechCarriesOnePilot'),
+    note: wiringCopy('aMechCarriesOnePilot')
   },
   'mech.crawler': {
     assign: wiringCopy('assignCrawler'),
@@ -144,7 +144,7 @@ const SLOT_COPY: Partial<Record<Slot, SlotCopy>> = {
     confirm: 'Assign',
     confirmAria: wiringCopy('confirmCrawlerAssignment'),
     pending: 'Assigning…',
-    note: wiringCopy('aMechIsAssignedTo'),
+    note: wiringCopy('aMechIsAssignedTo')
   },
   'crawler.pilot': {
     assign: wiringCopy('addCrew'),
@@ -152,7 +152,7 @@ const SLOT_COPY: Partial<Record<Slot, SlotCopy>> = {
     confirm: wiringCopy('addToCrew'),
     confirmAria: wiringCopy('confirmCrewAssignment'),
     pending: 'Adding…',
-    note: wiringCopy('aPilotCrewsOneCrawler2'),
+    note: wiringCopy('aPilotCrewsOneCrawler2')
   },
   'crawler.mech': {
     assign: wiringCopy('plusAssignMech'),
@@ -160,8 +160,8 @@ const SLOT_COPY: Partial<Record<Slot, SlotCopy>> = {
     confirm: 'Assign',
     confirmAria: wiringCopy('confirmMechAssignment'),
     pending: 'Assigning…',
-    note: wiringCopy('aMechIsAssignedTo2'),
-  },
+    note: wiringCopy('aMechIsAssignedTo2')
+  }
 }
 
 type AssignPickerProps = {
@@ -199,7 +199,7 @@ export function AssignPicker({
   size = 'compact',
   store,
   onAssigned,
-  control,
+  control
 }: AssignPickerProps) {
   const [ownOpen, setOwnOpen] = useState(false)
   const open = control ? control.open : ownOpen

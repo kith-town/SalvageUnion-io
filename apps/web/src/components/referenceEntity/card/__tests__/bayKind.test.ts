@@ -21,7 +21,7 @@ describe('crawler bay kind', () => {
 
   test('an expansion bay wears [Bay | Expansion]', () => {
     expect(resolveAxisMarkers(bayByName('Nanite Processing Bay'))).toEqual([
-      { label: 'Bay', value: 'Expansion' },
+      { label: 'Bay', value: 'Expansion' }
     ])
   })
 })

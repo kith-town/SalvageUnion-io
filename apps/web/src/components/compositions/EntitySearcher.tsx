@@ -84,7 +84,7 @@ import {
   SUMMARY_CAPS,
   SUMMARY_ROW_STYLE,
   SUMMARY_STYLE,
-  WIDE_QUERY,
+  WIDE_QUERY
 } from './entitySearcherStyles.model'
 import type { EntityLike, EntitySearcherProps, PoolEntity } from './entitySearcherTypes'
 import { NO_RESULTS } from './searchCopy'
@@ -124,7 +124,7 @@ export function EntitySearcher({
   focusExtra,
   railEntities,
   userMade,
-  frame,
+  frame
 }: EntitySearcherProps) {
   // Actions/choices are never pickable inside a picker, so they are hidden
   // unless the caller asks for them (`hide.actions: false`: a denizen's
@@ -142,7 +142,7 @@ export function EntitySearcher({
     facetRows,
     showRow,
     activeFilters,
-    showAllTechLevels,
+    showAllTechLevels
   } = useSearcherPool({
     schema,
     selected,
@@ -153,7 +153,7 @@ export function EntitySearcher({
     initialQuery,
     browse,
     chosenLabel,
-    homeTechLevel: techLevel,
+    homeTechLevel: techLevel
   })
   // The server snapshot is narrow, so a server render never commits to the
   // three columns.
@@ -217,7 +217,7 @@ export function EntitySearcher({
   const rows = useMemo(() => [...visible, ...outside], [visible, outside])
   const [cursorId, setCursorId] = useState<string | null>(null)
   const entered = useRef(false)
-  const cursor = cursorId === null ? undefined : rows.find((item) => idOf(item) === cursorId)
+  const cursor = cursorId === null ? undefined : rows.find(item => idOf(item) === cursorId)
   const rowId = useId()
   const domId = (item: PoolEntity) => `${rowId}-${item.id}`
   function moveCursor(step: 1 | -1) {
@@ -264,7 +264,7 @@ export function EntitySearcher({
     // The highlighted row; else, typed, the first row the search NAMES (r4 E5:
     // never one matched only on rules text while a name matches), else the top.
     const q = query.trim()
-    const first = cursor ?? (q ? (rows.find((item) => namedBy(item, q)) ?? visible[0]) : undefined)
+    const first = cursor ?? (q ? (rows.find(item => namedBy(item, q)) ?? visible[0]) : undefined)
     if (browse || !first || (entered.current && !cursor)) return
     const ref = idOf(first)
     if (mode === 'single') return open(ref) // A single pick applies on Choose: Enter reads.
@@ -277,22 +277,22 @@ export function EntitySearcher({
   }
 
   // ---- Toolbar: Tech level beside the search when there is room ----
-  const techRow = facetRows.find((row) => row.label === TECH_LEVEL_ROW) ?? null
+  const techRow = facetRows.find(row => row.label === TECH_LEVEL_ROW) ?? null
   const inline = wide ? techRow : null
-  const folded = [...facetRows.filter((row) => row !== inline), ...(showRow ? [showRow] : [])]
+  const folded = [...facetRows.filter(row => row !== inline), ...(showRow ? [showRow] : [])]
   const toolbar = (
     <SearcherToolbar
       search={
         <SearchField
           ref={searchRef}
           value={query}
-          onChange={(e) => {
+          onChange={e => {
             setQuery(e.target.value)
             entered.current = false
             setCursorId(null)
             onQueryChange?.(e.target.value)
           }}
-          onKeyDown={(e) => {
+          onKeyDown={e => {
             if (!browse && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
               e.preventDefault()
               moveCursor(e.key === 'ArrowDown' ? 1 : -1)
@@ -334,7 +334,7 @@ export function EntitySearcher({
           kind: 'link',
           onOpen: () => (browse ? onOpen?.(ref) : open(ref)),
           // A data attribute, so the back control can find the Mini it left.
-          attrs: { 'data-searcher-open': ref } as EntityLinkAttrs,
+          attrs: { 'data-searcher-open': ref } as EntityLinkAttrs
         }}
       />
     )
@@ -431,7 +431,7 @@ export function EntitySearcher({
     <FocusPane
       entity={focused}
       mode={focusMode}
-      count={selected.filter((ref) => ref === focusedId).length}
+      count={selected.filter(ref => ref === focusedId).length}
       chosenLabel={chosenLabel}
       railName={railName}
       listName={title}
@@ -519,7 +519,7 @@ export function EntitySearcher({
         <section aria-label={title} className="su-searcher-panel" style={HOSTED_STYLE}>
           {searcher}
         </section>
-      ),
+      )
     })
   }
 

@@ -11,7 +11,7 @@ import { routesCopy } from '../../../messages/routes'
  */
 export const Route = createFileRoute('/og/$kind/$id')({
   head: () => ({ meta: [{ title: pageTitle(routesCopy('linkPreview')) }] }),
-  component: LinkPreviewRoute,
+  component: LinkPreviewRoute
 })
 
 function LinkPreviewRoute() {

@@ -16,15 +16,15 @@ export default defineConfig(async () => ({
       wrangler: { configPath: './wrangler.jsonc' },
       miniflare: {
         bindings: {
-          TEST_MIGRATIONS: await readD1Migrations(join(import.meta.dirname, 'migrations')),
+          TEST_MIGRATIONS: await readD1Migrations(join(import.meta.dirname, 'migrations'))
         },
         // Two other Workers: the bot's relay and Kith's gateway, each away.
         serviceBindings: {
           BOT: () => new Response(null, { status: 503 }),
-          KITH: () => new Response(null, { status: 503 }),
-        },
-      },
-    }),
+          KITH: () => new Response(null, { status: 503 })
+        }
+      }
+    })
   ],
-  test: { include: ['workerd/*.workerd.ts'] },
+  test: { include: ['workerd/*.workerd.ts'] }
 }))

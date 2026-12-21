@@ -71,7 +71,7 @@ function bunAuthSql(db: Database): Sql {
     },
     async all<Row>(query: string, ...bindings: (string | number | null)[]) {
       return db.query(query).all(...bindings) as Row[]
-    },
+    }
   }
 }
 
@@ -83,13 +83,13 @@ beforeEach(() => {
 function deps(overrides: Partial<AuthDeps> = {}): AuthDeps {
   return {
     sql: bunAuthSql(testDb().sqlite),
-    removeAccount: async (who) => {
+    removeAccount: async who => {
       removed.push(who)
       return null
     },
     testAuth: true,
     discord: { clientId: 'client', clientSecret: 'secret' },
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -97,7 +97,7 @@ function post(path: string, body?: unknown, headers: Record<string, string> = {}
   return new Request(`${ORIGIN}${path}`, {
     method: 'POST',
     headers: { origin: ORIGIN, 'content-type': 'application/json', ...headers },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body)
   })
 }
 
@@ -105,7 +105,7 @@ const cookieOf = (res: Response) => res.headers.get('set-cookie')?.split(';')[0]
 
 /** The failed sign-in's mark as a response sets it (`SIGN_IN_FAILED`). */
 const failedMarkOf = (res: Response) =>
-  res.headers.getSetCookie().find((c) => c.startsWith('su_sign_in='))
+  res.headers.getSetCookie().find(c => c.startsWith('su_sign_in='))
 const FAILED_MARK = `${SIGN_IN_FAILED}; Path=/; Max-Age=60; SameSite=Lax; Secure`
 
 async function answer(request: Request, d: AuthDeps): Promise<Response> {
@@ -179,7 +179,7 @@ describe('the session', () => {
     const d = deps()
     expect((await answer(new Request(`${ORIGIN}${AUTH_PATHS.session}`), d)).status).toBe(401)
     const forged = new Request(`${ORIGIN}${AUTH_PATHS.session}`, {
-      headers: { cookie: 'su_session=forged' },
+      headers: { cookie: 'su_session=forged' }
     })
     const res = await answer(forged, d)
     expect(res.status).toBe(401)
@@ -233,18 +233,18 @@ describe('identityOf', () => {
     const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
     const back = await answer(
       new Request(`${ORIGIN}${AUTH_PATHS.callback}?code=c&state=${state}`, {
-        headers: { cookie: cookieOf(start) },
+        headers: { cookie: cookieOf(start) }
       }),
       d
     )
-    const session = back.headers.getSetCookie().find((c) => c.startsWith('su_session='))
+    const session = back.headers.getSetCookie().find(c => c.startsWith('su_session='))
     const request = new Request(`${ORIGIN}/x`, {
-      headers: { cookie: session?.split(';')[0] ?? '' },
+      headers: { cookie: session?.split(';')[0] ?? '' }
     })
     expect(await identityOf(request, { SHARED })).toEqual({
       accountId: expect.stringMatching(ACCOUNT_ID),
       discordId: '80351110224678912',
-      admin: false,
+      admin: false
     })
     const admin = await identityOf(request, { SHARED, ADMIN_DISCORD_IDS: '1, 80351110224678912' })
     expect(admin?.admin).toBe(true)
@@ -261,7 +261,7 @@ describe('identityOf', () => {
     expect(identity).toEqual({
       accountId: expect.stringMatching(ACCOUNT_ID),
       discordId: expect.stringMatching(/^test:[0-9a-f]{64}$/),
-      admin: false,
+      admin: false
     })
     expect((await identityOf(request, env))?.discordId).toBe(identity?.discordId)
   })
@@ -299,7 +299,7 @@ describe("Discord's round trip", () => {
       '/\t/evil.example',
       '/\\evil.example',
       '/\n/evil.example',
-      'https://evil.example',
+      'https://evil.example'
     ]) {
       const res = await answer(
         new Request(`${ORIGIN}${AUTH_PATHS.signIn}?to=${encodeURIComponent(to)}`),
@@ -321,13 +321,13 @@ describe("Discord's round trip", () => {
     const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
     const back = await answer(
       new Request(`${ORIGIN}${AUTH_PATHS.callback}?code=c&state=${state}`, {
-        headers: { cookie: cookieOf(start) },
+        headers: { cookie: cookieOf(start) }
       }),
       d
     )
     expect(back.status).toBe(302)
     expect(back.headers.get('location')).toBe('/campaigns/invite/abc?join=1')
-    const session = back.headers.getSetCookie().find((c) => c.startsWith('su_session='))
+    const session = back.headers.getSetCookie().find(c => c.startsWith('su_session='))
     expect(session).toBeDefined()
     // An earlier try's mark does not outlive the sign-in.
     expect(failedMarkOf(back)).toBe('su_sign_in=; Path=/; Max-Age=0; SameSite=Lax; Secure')
@@ -338,12 +338,12 @@ describe("Discord's round trip", () => {
     const start = await answer(new Request(`${ORIGIN}${AUTH_PATHS.signIn}`), d)
     const back = await answer(
       new Request(`${ORIGIN}${AUTH_PATHS.callback}?code=c&state=forged`, {
-        headers: { cookie: cookieOf(start) },
+        headers: { cookie: cookieOf(start) }
       }),
       d
     )
     expect(back.headers.get('location')).toBe('/build/')
-    expect(back.headers.getSetCookie().some((c) => c.startsWith('su_session='))).toBe(false)
+    expect(back.headers.getSetCookie().some(c => c.startsWith('su_session='))).toBe(false)
     expect(failedMarkOf(back)).toBe(FAILED_MARK)
   })
 
@@ -365,7 +365,7 @@ describe("Discord's round trip", () => {
     )
     // The address is the page's own: no marker, and nothing of Discord's answer.
     expect(back.headers.get('location')).toBe('/chassis/mule/?a=1#top')
-    expect(back.headers.getSetCookie().some((c) => c.startsWith('su_session='))).toBe(false)
+    expect(back.headers.getSetCookie().some(c => c.startsWith('su_session='))).toBe(false)
     // The page's script reads the mark, so it is not HttpOnly; it is one fixed word, briefly.
     expect(failedMarkOf(back)).toBe(FAILED_MARK)
     expect(back.headers.getSetCookie().join('\n')).not.toMatch(/access_denied|secret-detail/)
@@ -396,8 +396,8 @@ describe('a Preview signing in through the callback origin', () => {
       new Request(handed.headers.get('location') ?? '', { headers: { cookie: cookieOf(start) } }),
       preview
     )
-    expect(back.headers.getSetCookie().some((c) => c.startsWith('su_session='))).toBe(true)
-    const exchange = calls.find((c) => c.url === 'https://discord.com/api/oauth2/token')
+    expect(back.headers.getSetCookie().some(c => c.startsWith('su_session='))).toBe(true)
+    const exchange = calls.find(c => c.url === 'https://discord.com/api/oauth2/token')
     expect(String(exchange?.body)).toContain(
       `redirect_uri=${encodeURIComponent(`${ORIGIN}${AUTH_PATHS.callback}`)}`
     )
@@ -440,7 +440,7 @@ describe('the Discord Activity', () => {
     expect(set).toContain('SameSite=None')
     expect(set).toContain('Secure')
     expect(set).toContain('Partitioned')
-    const trade = calls.find((c) => c.url === 'https://discord.com/api/oauth2/token')
+    const trade = calls.find(c => c.url === 'https://discord.com/api/oauth2/token')
     const form = new URLSearchParams(String(trade?.body))
     expect(form.get('code')).toBe('sdk-code')
     expect(form.get('grant_type')).toBe('authorization_code')
@@ -477,7 +477,7 @@ describe('the Discord Activity', () => {
     const state = new URL(site.headers.get('location') ?? '').searchParams.get('state')
     await answer(
       new Request(`${ORIGIN}${AUTH_PATHS.callback}?code=c&state=${state}`, {
-        headers: { cookie: oauth },
+        headers: { cookie: oauth }
       }),
       d
     )
@@ -533,12 +533,12 @@ describe('what goes wrong', () => {
   it('a malformed OAuth cookie signs nobody in', async () => {
     const back = await answer(
       new Request(`${ORIGIN}${AUTH_PATHS.callback}?code=c&state=s`, {
-        headers: { cookie: 'su_oauth=%%%not-base64' },
+        headers: { cookie: 'su_oauth=%%%not-base64' }
       }),
       deps()
     )
     expect(back.status).toBe(302)
-    expect(back.headers.getSetCookie().some((c) => c.startsWith('su_session='))).toBe(false)
+    expect(back.headers.getSetCookie().some(c => c.startsWith('su_session='))).toBe(false)
     expect(failedMarkOf(back)).toBe(FAILED_MARK)
   })
 
@@ -558,7 +558,7 @@ describe('what goes wrong', () => {
       const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
       const back = await answer(
         new Request(`${ORIGIN}${AUTH_PATHS.callback}?code=c&state=${state}`, {
-          headers: { cookie: cookieOf(start) },
+          headers: { cookie: cookieOf(start) }
         }),
         d
       )
@@ -569,7 +569,7 @@ describe('what goes wrong', () => {
       // Reported through the kit's reportError: the error, then its context.
       expect(errors.mock.calls[0]?.[1]).toMatchObject({
         step: 'discord-sign-in',
-        message: 'Discord sign-in failed: invalid_client Invalid client secret',
+        message: 'Discord sign-in failed: invalid_client Invalid client secret'
       })
     } finally {
       errors.mockRestore()
@@ -599,7 +599,7 @@ describe('the Worker', () => {
       SHARED: testDb(),
       DISCORD_CLIENT_ID: 'client',
       DISCORD_CLIENT_SECRET: 'secret',
-      TEST_AUTH: 'true',
+      TEST_AUTH: 'true'
     } as unknown as Env
     const start = await worker.fetch(new Request(`${ORIGIN}${AUTH_PATHS.signIn}`), env)
     expect(new URL(start.headers.get('location') ?? '').origin).toBe('https://discord.com')
@@ -622,11 +622,11 @@ describe('the Worker', () => {
         fetch: async (request: Request) => {
           assets.push(new URL(request.url).pathname)
           return new Response('miss', { status: 404 })
-        },
-      },
+        }
+      }
     } as unknown as Env
     const page = new Request(`${ORIGIN}${AUTH_PATHS.signOut}`, {
-      headers: { accept: 'text/html' },
+      headers: { accept: 'text/html' }
     })
     expect((await worker.fetch(page, env)).status).not.toBe(405)
     expect(assets.length).toBeGreaterThan(0)
@@ -647,8 +647,8 @@ describe('deleting the account', () => {
       {
         accountId: expect.stringMatching(ACCOUNT_ID),
         discordId: expect.stringMatching(/^test:[0-9a-f]{64}$/),
-        admin: false,
-      },
+        admin: false
+      }
     ])
     for (const c of [cookie, cookieOf(elsewhere)]) {
       const after = new Request(`${ORIGIN}${AUTH_PATHS.session}`, { headers: { cookie: c } })
@@ -658,7 +658,7 @@ describe('deleting the account', () => {
 
   it('keeps the account and its sessions when the rooms refuse, with their reason', async () => {
     const d = deps({
-      removeAccount: async () => Response.json({ errorMessage: 'unreachable' }, { status: 409 }),
+      removeAccount: async () => Response.json({ errorMessage: 'unreachable' }, { status: 409 })
     })
     const cookie = await signedUp(d)
     const res = await answer(post(AUTH_PATHS.deleteAccount, undefined, { cookie }), d)
@@ -679,10 +679,10 @@ describe('exporting the account', () => {
   it('answers the sign-in and the site’s sections, as the signed-in player, as a download', async () => {
     const asked: unknown[] = []
     const d = deps({
-      exportAccount: async (who) => {
+      exportAccount: async who => {
         asked.push(who)
         return { pilots: [{ id: 'p1' }] }
-      },
+      }
     })
     const cookie = await signedUp(d)
     const res = await answer(
@@ -698,8 +698,8 @@ describe('exporting the account', () => {
       {
         accountId: expect.stringMatching(ACCOUNT_ID),
         discordId: expect.stringMatching(/^test:[0-9a-f]{64}$/),
-        admin: false,
-      },
+        admin: false
+      }
     ])
   })
 

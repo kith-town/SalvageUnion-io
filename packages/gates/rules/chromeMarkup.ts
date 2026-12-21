@@ -48,7 +48,7 @@ const STAT_ATOMS = [
   // A sheet's written fields, a masthead's traits, the Scrap board (§3.7, its list form).
   'apps/web/src/components/atoms/Facts.tsx',
   // A sheet masthead's fixed figures, label over figure (§3.7, the strip form).
-  'apps/web/src/components/atoms/Strip.tsx',
+  'apps/web/src/components/atoms/Strip.tsx'
 ]
 
 /** The description list's elements. */
@@ -63,7 +63,7 @@ const TABLE_HOMES: Record<string, string> = {
     "a document page's schema table: prose, no entity list",
   'apps/web/src/build/account/MetricsScreen.tsx': "the site's own metrics read-out: no entity list",
   'apps/web/src/play/mediator/DowntimeBoard.tsx':
-    "the Mediator's Crew board: a grid of each Pilot's state in each Downtime step, no entity list",
+    "the Mediator's Crew board: a grid of each Pilot's state in each Downtime step, no entity list"
 }
 
 export type MarkupFindings = {
@@ -109,7 +109,7 @@ export function markupFindings(rel: string, source: string): MarkupFindings {
       out.style.push({
         file: rel,
         line: file.lineOf(styled.start),
-        detail: `a styled Slab: ${text}`,
+        detail: `a styled Slab: ${text}`
       })
     }
     return undefined
@@ -119,8 +119,8 @@ export function markupFindings(rel: string, source: string): MarkupFindings {
 
 function scanMarkup(root: string, which: keyof MarkupFindings): Finding[] {
   return listFiles(root, [SRC], ['.tsx'])
-    .filter((rel) => !isTest(rel))
-    .flatMap((rel) => markupFindings(rel, readFileSync(join(root, rel), 'utf8'))[which])
+    .filter(rel => !isTest(rel))
+    .flatMap(rel => markupFindings(rel, readFileSync(join(root, rel), 'utf8'))[which])
 }
 
 /** The rules, spread into the `chrome` rule set. */
@@ -130,27 +130,27 @@ export const MARKUP_RULES: (Rule & { scan: (root: string) => Finding[] })[] = [
     mode: 'zero',
     rule: 'ruleset §3.7 (§6.2) — every labelled value is a `Stat`, a text value too; no hand-built <dl>, <dt> or <dd>',
     fix: 'Render `<Stat label="Mediator" value="Crewmate (you)" size="compact" wrap />` (Compact beside Compact controls); a column of them is `StatColumn`. A field to write keeps its label (`Field`, its edit state included).',
-    scan: (root) => scanMarkup(root, 'dl'),
+    scan: root => scanMarkup(root, 'dl')
   },
   {
     id: 'raw-table',
     mode: 'zero',
     rule: 'ledger.md L9 — a list compared or picked from is one `Ledger`: no raw <table> outside `Ledger`, the roll instrument and a document page',
     fix: 'Render `<Ledger tone=… nameLabel=… label=… columns={…} rows={…} />` (components/index): its columns in the stat order (§2.6), its sources on `foot`, a picker through `select`. A roll table is `RollTableInstrument`. The homes are TABLE_HOMES (packages/gates/rules/chromeMarkup.ts).',
-    scan: (root) => scanMarkup(root, 'table'),
+    scan: root => scanMarkup(root, 'table')
   },
   {
     id: 'slab-section',
     mode: 'zero',
     rule: 'hard rule R1 (ruleset §6.4) — a section a Slab heads is a `SlabSection`: the Slab, one gap, its body; never a hand-built <section> around a Slab',
     fix: 'Render `<SlabSection title="…" id="…" as="h2">` (from components/index) around the body: `count` for its hint or `SlabCount`, `actions` for its controls, `fold="open" | "closed"` for the one fold, `page` on an SRD Page (12px, R17). The body\'s own layout is `bodyStyle` / `bodyClassName`.',
-    scan: (root) => scanMarkup(root, 'section'),
+    scan: root => scanMarkup(root, 'section')
   },
   {
     id: 'slab-style',
     mode: 'zero',
     rule: "hard rule R1 (ruleset §6.4) — a Slab takes no `style`: the gap under it is its container's",
     fix: 'Put the Slab and what it heads in a `SlabSection` (8px under its Slab, 12px with `page`); a Slab in a column that already spaces its children takes `flush`. A wrap or width is a class on `className`.',
-    scan: (root) => scanMarkup(root, 'style'),
-  },
+    scan: root => scanMarkup(root, 'style')
+  }
 ]

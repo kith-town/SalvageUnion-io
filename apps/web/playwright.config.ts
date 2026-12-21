@@ -65,7 +65,7 @@ export default defineConfig(
       reporter: ci
         ? [['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
         : 'list',
-      use: { video: 'retain-on-failure' },
-    },
+      use: { video: 'retain-on-failure' }
+    }
   })
 )

@@ -41,7 +41,7 @@ export const EXOTIC_RESOURCES: readonly ExoticResource[] = [
   { key: 'bio', tradeTl: 1 },
   { key: 'chimerium', tradeTl: 6 },
   { key: 'inertNanites', tradeTl: 1 },
-  { key: 'activeNanites', tradeTl: 6 },
+  { key: 'activeNanites', tradeTl: 6 }
 ]
 
 const NANITE_PROCESSING_BAY = 'nanite-processing-bay'
@@ -61,12 +61,12 @@ export function addToExotic(pool: ScrapPool, key: ExoticKey, delta: number): Scr
 
 /** True when the pool holds any of the four. */
 export function hasExotic(pool: ScrapPool): boolean {
-  return EXOTIC_RESOURCES.some((r) => exoticBucket(pool, r.key) > 0)
+  return EXOTIC_RESOURCES.some(r => exoticBucket(pool, r.key) > 0)
 }
 
 /** The resource's definition. */
 function exoticResource(key: ExoticKey): ExoticResource {
-  return EXOTIC_RESOURCES.find((r) => r.key === key) ?? (EXOTIC_RESOURCES[0] as ExoticResource)
+  return EXOTIC_RESOURCES.find(r => r.key === key) ?? (EXOTIC_RESOURCES[0] as ExoticResource)
 }
 
 // ---------------------------------------------------------------------------
@@ -117,7 +117,7 @@ export function naniteProcessingGate(crawler: Pick<Crawler, 'crawlerBays'>) {
 export function processNanites(pool: ScrapPool, rollD20: () => number): NaniteProcessing {
   const processed = exoticBucket(pool, 'inertNanites')
   const rolls = Array.from({ length: processed }, () => rollD20())
-  const found = rolls.filter((r) => r >= ACTIVE_ON).length
+  const found = rolls.filter(r => r >= ACTIVE_ON).length
   const next = addToExotic(addToExotic(pool, 'inertNanites', -processed), 'activeNanites', found)
   return { processed, found, rolls, pool: next }
 }

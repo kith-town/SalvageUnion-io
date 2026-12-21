@@ -58,7 +58,7 @@ type UseSoftLinksOptions = {
 export function useSoftLinks({
   entityType,
   entityId,
-  store,
+  store
 }: UseSoftLinksOptions): SoftLinkActions {
   // Always call the hook (Rules of Hooks). In test-with-injection path the
   // subscription result is unused; we use the injected snapshot instead.
@@ -66,9 +66,9 @@ export function useSoftLinks({
   const allLinks: readonly SoftLink[] = store ? store.softLinks : subscribedLinks
 
   const outgoing = allLinks.filter(
-    (link) => link.from.type === entityType && link.from.id === entityId
+    link => link.from.type === entityType && link.from.id === entityId
   )
-  const incoming = allLinks.filter((link) => link.to.type === entityType && link.to.id === entityId)
+  const incoming = allLinks.filter(link => link.to.type === entityType && link.to.id === entityId)
 
   async function assign(target: AssignTarget): Promise<SoftLink> {
     const s: SoftLinkStore = store ?? useUnits.getState()

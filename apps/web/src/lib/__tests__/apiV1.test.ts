@@ -19,7 +19,7 @@ function outputPathOf(url: string): string {
   return url.slice(SITE_URL.length + 1)
 }
 
-const schemaIds = getEntitySchemas().map((schema) => schema.id)
+const schemaIds = getEntitySchemas().map(schema => schema.id)
 /** Served whole, with no page and no per-entity file. */
 const dataOnlyIds = ['actions']
 const wholeIds = [...schemaIds, ...dataOnlyIds]
@@ -32,7 +32,7 @@ describe('the Dataset API v1', () => {
     expect(manifest.schemas.map((schema: { id: string }) => schema.id)).toEqual(wholeIds)
   })
 
-  test.each(wholeIds)('%s: every manifest URL is an emitted file', (id) => {
+  test.each(wholeIds)('%s: every manifest URL is an emitted file', id => {
     const entry = manifest.schemas.find((schema: { id: string }) => schema.id === id)
     expect(outputs.has(outputPathOf(entry.data))).toBe(true)
     expect(outputs.has(outputPathOf(entry.schema))).toBe(true)
@@ -43,12 +43,12 @@ describe('the Dataset API v1', () => {
 
   test('actions is data only: no page twin under /schema/, no per-entity files', () => {
     expect(outputs.has('schema/actions.json')).toBe(false)
-    expect([...outputs.keys()].filter((path) => path.startsWith('api/v1/actions/'))).toEqual([])
+    expect([...outputs.keys()].filter(path => path.startsWith('api/v1/actions/'))).toEqual([])
   })
 
   test('every action a published entity names is in actions.json', () => {
     const names = new Set(
-      (JSON.parse(emitted('api/v1/actions.json')) as { name: string }[]).map((a) => a.name)
+      (JSON.parse(emitted('api/v1/actions.json')) as { name: string }[]).map(a => a.name)
     )
     const missing: string[] = []
     for (const id of ['systems', 'modules', 'equipment', 'abilities']) {
@@ -59,7 +59,7 @@ describe('the Dataset API v1', () => {
     expect(missing).toEqual([])
   })
 
-  test.each(wholeIds)('%s: the data is the committed file, counted and hashed', (id) => {
+  test.each(wholeIds)('%s: the data is the committed file, counted and hashed', id => {
     const body = emitted(`api/v1/${id}.json`)
     if (schemaIds.includes(id)) expect(body).toBe(emitted(`schema/${id}.json`))
     const entry = manifest.schemas.find((schema: { id: string }) => schema.id === id)
@@ -68,21 +68,21 @@ describe('the Dataset API v1', () => {
     expect(entry.sha256).toBe(digest)
   })
 
-  test.each(schemaIds)('%s: the schema names its v1 URL and differs in nothing else', (id) => {
+  test.each(schemaIds)('%s: the schema names its v1 URL and differs in nothing else', id => {
     const v1 = JSON.parse(emitted(`api/v1/${id}.schema.json`))
     const unversioned = JSON.parse(emitted(`schema/${id}.schema.json`))
     expect(v1.$id).toBe(`${SITE_URL}/api/v1/${id}.schema.json`)
     expect({ ...v1, $id: null }).toEqual({ ...unversioned, $id: null })
   })
 
-  test.each(wholeIds)('%s: the data validates against its v1 schema', (id) => {
+  test.each(wholeIds)('%s: the data validates against its v1 schema', id => {
     const schema = z.fromJSONSchema(JSON.parse(emitted(`api/v1/${id}.schema.json`)))
     const result = schema.safeParse(JSON.parse(emitted(`api/v1/${id}.json`)))
     expect(result.error?.issues.slice(0, 3) ?? []).toEqual([])
   })
 
   test('every v1 item is its /schema/ item, and every /schema/ item has one', () => {
-    const legacy = [...outputs.keys()].filter((path) =>
+    const legacy = [...outputs.keys()].filter(path =>
       /^schema\/[^/]+\/item\/[^/]+\.json$/.test(path)
     )
     expect(legacy.length).toBeGreaterThan(schemaIds.length)
@@ -97,14 +97,14 @@ describe('the Dataset API v1', () => {
 
   test('a former slug answers under v1 as it does under /schema/', () => {
     const rules = redirectRules()
-    const legacy = rules.filter((rule) => /^\/schema\/.+\/item\/.+\.json$/.test(rule.from))
+    const legacy = rules.filter(rule => /^\/schema\/.+\/item\/.+\.json$/.test(rule.from))
     expect(legacy.length).toBeGreaterThan(0)
     for (const rule of legacy) {
       const [, id, slug] = rule.from.match(/^\/schema\/([^/]+)\/item\/([^/]+)\.json$/) ?? []
       const [, , to] = rule.to.match(/^\/schema\/([^/]+)\/item\/([^/]+)\.json$/) ?? []
       expect(rules).toContainEqual({
         from: apiV1ItemPath(id ?? '', slug ?? ''),
-        to: apiV1ItemPath(id ?? '', to ?? ''),
+        to: apiV1ItemPath(id ?? '', to ?? '')
       })
     }
   })

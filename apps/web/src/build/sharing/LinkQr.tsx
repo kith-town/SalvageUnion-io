@@ -15,7 +15,7 @@ import type { CSSProperties } from 'react'
 import { lazy, Suspense } from 'react'
 import { Box, tokens } from '../../components/index'
 
-const LinkQrCode = lazy(() => import('./LinkQrCode').then((m) => ({ default: m.LinkQrCode })))
+const LinkQrCode = lazy(() => import('./LinkQrCode').then(m => ({ default: m.LinkQrCode })))
 
 type LinkQrProps = {
   /** Absolute URL to encode. */
@@ -26,7 +26,7 @@ type LinkQrProps = {
 const TILE = {
   height: '128px',
   width: '128px',
-  flexShrink: 0,
+  flexShrink: 0
 } satisfies CSSProperties
 
 /** The code's quiet margin inside the Box's frame. */

@@ -9,7 +9,7 @@ import { within } from '@testing-library/react'
 export function tabRow(name: string): HTMLElement {
   // The row whose shadow root holds the tablist of that accessible name.
   const row = [...document.querySelectorAll<HTMLElement>('st-tab-list')].find(
-    (list) =>
+    list =>
       list.shadowRoot !== null &&
       within(list.shadowRoot as ParentNode as HTMLElement).queryByRole('tablist', { name }) !== null
   )

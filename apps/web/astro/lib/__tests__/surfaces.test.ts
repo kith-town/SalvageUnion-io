@@ -86,7 +86,7 @@ describe('home: the front door, its slideshow alone', () => {
     const slides = show.split('class="su-front__show-slide"').slice(1)
     expect(slides).toHaveLength(8)
     expect(show.slice(show.indexOf('su-front__show-fixed'))).toContain('su-front__show-act')
-    const own = slides.filter((slide) => slide.includes('su-front__show-act'))
+    const own = slides.filter(slide => slide.includes('su-front__show-act'))
     expect(own.length).toBeGreaterThanOrEqual(6)
   })
 
@@ -120,7 +120,7 @@ describe('home: the front door, its slideshow alone', () => {
       'Play at the table',
       'Run the Game',
       'Get the books',
-      'Roll in Discord',
+      'Roll in Discord'
     ]) {
       expect(show).toMatch(new RegExp(`su-btn--primary[^>]*>(?:<[^>]+>)*${title}<`))
     }
@@ -130,7 +130,7 @@ describe('home: the front door, its slideshow alone', () => {
     const arts = show.match(/<img[^>]*su-front__show-art[^>]*>/g) ?? []
     // Eight slides, seven paintings (the Mediator's waits for its own), none twice.
     expect(arts).toHaveLength(7)
-    expect(new Set(arts.map((art) => art.match(/src="([^"]+)"/)?.[1])).size).toBe(7)
+    expect(new Set(arts.map(art => art.match(/src="([^"]+)"/)?.[1])).size).toBe(7)
     for (const art of arts) {
       expect(art).toContain('alt=""')
       expect(art).toMatch(/src="https:\/\/assets\.salvageunion\.io\//)
@@ -138,9 +138,9 @@ describe('home: the front door, its slideshow alone', () => {
       expect(art).toMatch(/\/[a-z-]+-880q80\.webp 880w/)
     }
     expect(arts[0]).toMatch(/fetchpriority="high"/i)
-    expect(arts.slice(1).every((art) => /fetchpriority="low"/i.test(art))).toBe(true)
+    expect(arts.slice(1).every(art => /fetchpriority="low"/i.test(art))).toBe(true)
     // The rest wait for layout, so they never share the first one's bandwidth.
-    expect(arts.slice(1).every((art) => /loading="lazy"/.test(art))).toBe(true)
+    expect(arts.slice(1).every(art => /loading="lazy"/.test(art))).toBe(true)
     expect(arts[0]).not.toMatch(/loading="lazy"/)
   })
 
@@ -172,7 +172,7 @@ describe('the Reference’s home: the manual’s Contents', () => {
       'Mech Workshop',
       'Union Crawler',
       'Denizens of the Wasteland',
-      'Rules &amp; Reference',
+      'Rules &amp; Reference'
     ]) {
       expect(html).toContain(`<span>${chapter}</span>`)
     }
@@ -198,7 +198,7 @@ describe('a chapter’s own page: its band, then its every listing', () => {
     ['/mechs', 'Mech Workshop', '/chassis/'],
     ['/union-crawler', 'Union Crawler', '/crawlers/'],
     ['/wasteland', 'Denizens of the Wasteland', '/creatures/'],
-    ['/rules', 'Rules & Reference', '/guides/'],
+    ['/rules', 'Rules & Reference', '/guides/']
   ] as const
 
   for (const [route, title, listing] of chapters) {
@@ -230,7 +230,7 @@ describe('a chapter’s own page: its band, then its every listing', () => {
 
   it('lists the guides and the distances in the book’s order, as their own listings do (r5 E6)', () => {
     const html = page('/rules')
-    const order = (hrefs: string[]) => hrefs.map((href) => html.indexOf(`href="${href}"`))
+    const order = (hrefs: string[]) => hrefs.map(href => html.indexOf(`href="${href}"`))
     const ascending = (at: number[]) =>
       at.every((n, i) => n > 0 && (i === 0 || n > (at[i - 1] ?? 0)))
     expect(
@@ -301,7 +301,7 @@ describe('a listing (a Ledger under a visible heading)', () => {
     expect(html.indexOf('data-part="filters"')).toBeLessThan(html.indexOf('su-listing__group'))
     // The skeleton takes the same group from the island's props.
     const viewer = Object.values(routeIslands('/chassis')).find(
-      (island) => island.name === 'SchemaViewerIsland'
+      island => island.name === 'SchemaViewerIsland'
     )
     expect(JSON.stringify(viewer?.props)).toContain('"groups":[{"key":"all","count":')
   })
@@ -407,10 +407,10 @@ describe('a pattern page names and links its base chassis', () => {
     )
     // The ancestors, each followed by `//`; the title names the page.
     const trail = html.slice(html.indexOf('su-crumbs--band'), html.indexOf('<h1'))
-    expect(trail.match(/<a [^>]*>([^<]*)<\/a>/g)?.map((a) => a.replace(/<[^>]*>/g, ''))).toEqual([
+    expect(trail.match(/<a [^>]*>([^<]*)<\/a>/g)?.map(a => a.replace(/<[^>]*>/g, ''))).toEqual([
       'Reference',
       'Chassis',
-      'Mazona',
+      'Mazona'
     ])
     expect(trail.match(/>\/\/</g)).toHaveLength(3)
     expect(h1s(html)).toEqual(['“Buzzard” (Pattern)'])
@@ -475,7 +475,7 @@ describe('a class page links its abilities', () => {
   it('each ability on its track opens its full rules and roll table in place (r5 E5)', () => {
     const opens = html.split('<details class="su-ability-open"').slice(1)
     expect(opens.length).toBeGreaterThan(2)
-    const dos = opens.find((one) => one.includes('Denial of Service Attack'))
+    const dos = opens.find(one => one.includes('Denial of Service Attack'))
     // The rules card: its action's roll table is inside the row's own details.
     expect(dos?.slice(0, dos.indexOf('</details>'))).toContain('su-roll')
   })
@@ -509,7 +509,7 @@ describe('a roll table rolls on its own page', () => {
  * it: the static HTML prints the plain ROLL THE DIE: stamp, never a dead button.
  */
 describe('static HTML prints the roll stamp as a label, not a button', () => {
-  it.each(['/roll-tables/core-mechanic', '/roll-tables/callsign-table'])('%s', (route) => {
+  it.each(['/roll-tables/core-mechanic', '/roll-tables/callsign-table'])('%s', route => {
     const html = page(route)
     expect(html).toMatch(
       /class="su-roll__stamp su-roll__roll[^"]*"( data-roll-pending="")?>Roll the (Die|Dice):</
@@ -534,7 +534,7 @@ describe('a columns table rolls on its own page too', () => {
 /** The first route under a prefix, so the check follows the data rather than a slug. */
 function firstUnder(prefix: string): string {
   for (const shell of shells) {
-    const found = shell.pages.find((p) => p.route.startsWith(prefix))
+    const found = shell.pages.find(p => p.route.startsWith(prefix))
     if (found) return found.route
   }
   throw new Error(`no page under ${prefix}`)
@@ -548,17 +548,17 @@ describe('every page ends on one footer', () => {
     ['a Union Crawler entity', firstUnder('/crawlers/')],
     ['a Denizens entity', firstUnder('/bio-titans/')],
     ['a roll table', '/roll-tables/core-mechanic'],
-    ['a guide', firstUnder('/guides/')],
+    ['a guide', firstUnder('/guides/')]
   ] as const
   const listings = [
     ['a Mech Workshop listing', '/chassis'],
-    ['a Union Crawler listing', '/crawlers'],
+    ['a Union Crawler listing', '/crawlers']
   ] as const
   const site = [
     ['home', '/'],
     ['about', '/about'],
     ['changelog', '/changelog'],
-    ['the 404', '/404'],
+    ['the 404', '/404']
   ] as const
 
   for (const [name, path] of [...book, ...listings, ...site]) {

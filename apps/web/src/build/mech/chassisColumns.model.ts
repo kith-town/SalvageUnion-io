@@ -13,45 +13,45 @@ export const CHASSIS_COLUMNS: readonly PickColumn<RefChassis>[] = [
     label: mechCopy('sv'),
     title: mechCopy('salvageValueItsCost'),
     phone: true,
-    value: (c) => c.salvageValue,
+    value: c => c.salvageValue
   },
   {
     key: 'sp',
     label: mechCopy('sp'),
     title: mechCopy('structurePoints'),
     phone: true,
-    value: (c) => c.structurePoints,
+    value: c => c.structurePoints
   },
   {
     key: 'ep',
     label: mechCopy('ep'),
     title: mechCopy('energyPoints'),
-    value: (c) => c.energyPoints,
+    value: c => c.energyPoints
   },
   {
     key: 'sys',
     label: mechCopy('sys'),
     title: mechCopy('systemSlots'),
-    value: (c) => c.systemSlots,
+    value: c => c.systemSlots
   },
   {
     key: 'mod',
     label: mechCopy('mod'),
     title: mechCopy('moduleSlots'),
-    value: (c) => c.moduleSlots,
+    value: c => c.moduleSlots
   },
   {
     key: 'heat',
     label: mechCopy('heat'),
     title: mechCopy('heatCapacity'),
-    value: (c) => c.heatCapacity,
+    value: c => c.heatCapacity
   },
   {
     key: 'cargo',
     label: mechCopy('cargo'),
     title: mechCopy('cargoCapacity'),
-    value: (c) => c.cargoCapacity,
-  },
+    value: c => c.cargoCapacity
+  }
 ]
 
 /** The chassis step's pattern strip, for the action bar's prompt to scroll to. */

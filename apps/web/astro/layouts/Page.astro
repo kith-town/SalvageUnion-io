@@ -19,7 +19,7 @@ const { doc } = Astro.props
 // The footer stamps' shadow roots, filled in (`lib/stamps.ts`) in the markup
 // between islands, so an island's stand-in is cut at its own `</template>`.
 const parts = await Promise.all(
-  islandParts(doc.body, doc.islands).map(async (part) =>
+  islandParts(doc.body, doc.islands).map(async part =>
     'html' in part ? { html: await renderStamps(part.html) } : part
   )
 )

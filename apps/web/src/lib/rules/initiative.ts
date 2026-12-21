@@ -36,7 +36,7 @@ export const InitiativeSchema = z
     /** The pilots and opposition units that have taken their turn this round. */
     acted: z.array(ID).max(200),
     /** The encounter groups the Mediator split off the Opposition as sides of their own (r7 C4). */
-    split: z.array(ID).max(50).optional(),
+    split: z.array(ID).max(50).optional()
   })
   .strict()
 
@@ -91,19 +91,19 @@ export function initiativeSides(
   return [
     { id: PILOTS_SIDE, name: names.pilots, members: pilots },
     ...groups.values(),
-    ...(alone.length > 0 ? [{ id: OPPOSITION_SIDE, name: names.opposition, members: alone }] : []),
+    ...(alone.length > 0 ? [{ id: OPPOSITION_SIDE, name: names.opposition, members: alone }] : [])
   ]
 }
 
 /** The side a first-side answer names here: the Pilots, or the first of the opposition. */
 export function sideFor(first: 'pilots' | 'opposition', sides: readonly InitiativeSide[]): string {
   if (first === 'pilots') return PILOTS_SIDE
-  return sides.find((side) => side.id !== PILOTS_SIDE)?.id ?? PILOTS_SIDE
+  return sides.find(side => side.id !== PILOTS_SIDE)?.id ?? PILOTS_SIDE
 }
 
 /** The side after `current`, round the table; the first when `current` is gone. */
 export function nextSide(sides: readonly InitiativeSide[], current: string | undefined): string {
-  const at = sides.findIndex((side) => side.id === current)
+  const at = sides.findIndex(side => side.id === current)
   return sides[(at + 1) % sides.length]?.id ?? PILOTS_SIDE
 }
 
@@ -118,12 +118,12 @@ export function newRound(previous: Initiative | null): Initiative {
 
 /** Mark `id` as having acted this round, or not. */
 export function withActed(initiative: Initiative, id: string, acted: boolean): Initiative {
-  const rest = initiative.acted.filter((one) => one !== id)
+  const rest = initiative.acted.filter(one => one !== id)
   return { ...initiative, acted: acted ? [...rest, id] : rest }
 }
 
 /** Everyone standing has acted: the round is over, for the Mediator to start the next. */
 export function roundDone(initiative: Initiative, sides: readonly InitiativeSide[]): boolean {
-  const all = sides.flatMap((side) => side.members.map((member) => member.id))
-  return all.length > 0 && all.every((id) => initiative.acted.includes(id))
+  const all = sides.flatMap(side => side.members.map(member => member.id))
+  return all.length > 0 && all.every(id => initiative.acted.includes(id))
 }

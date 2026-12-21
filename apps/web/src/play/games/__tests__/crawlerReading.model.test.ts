@@ -16,7 +16,7 @@ describe('readCrawler', () => {
     expect(reading.maxSP).toBeGreaterThan(7)
     expect(crawlerVitals(reading)).toEqual([
       { label: 'TL', value: '3', chip: 'rank' },
-      { label: 'SP', value: `7/${reading.maxSP}`, chip: 'measure' },
+      { label: 'SP', value: `7/${reading.maxSP}`, chip: 'measure' }
     ])
   })
 

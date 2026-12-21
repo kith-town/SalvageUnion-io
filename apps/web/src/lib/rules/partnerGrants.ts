@@ -76,7 +76,7 @@ function grantedDroneNames(chassisRef: string): string[] {
   const chassis = resolveChassisRef(chassisRef)
   if (!chassis) return []
   const abilities = SalvageUnionReference.resolveActions(chassis) ?? []
-  return abilities.map((ability) => ability.drone).filter(isString)
+  return abilities.map(ability => ability.drone).filter(isString)
 }
 
 /**
@@ -100,8 +100,8 @@ function seedFromDrone(
   const fittedModules = (fitted.modules ?? []).map(nameToSlug)
   // Guard against a pattern that re-lists integrated hardware: the same slug
   // twice would read as two installs and double-count against the slot cap.
-  const integratedSystems = slugList(record.systems).filter((s) => !fittedSystems.includes(s))
-  const integratedModules = slugList(record.modules).filter((m) => !fittedModules.includes(m))
+  const integratedSystems = slugList(record.systems).filter(s => !fittedSystems.includes(s))
+  const integratedModules = slugList(record.modules).filter(m => !fittedModules.includes(m))
 
   return [
     {
@@ -109,8 +109,8 @@ function seedFromDrone(
       hostSchema: 'drones',
       ...(fitted.instanceName !== undefined ? { name: fitted.instanceName } : {}),
       systems: [...integratedSystems, ...fittedSystems],
-      modules: [...integratedModules, ...fittedModules],
-    },
+      modules: [...integratedModules, ...fittedModules]
+    }
   ]
 }
 
@@ -131,24 +131,24 @@ export function mechPartnerSeeds(chassisRef: string, patternName?: string): Part
   const pattern =
     patternName && patternName.trim() !== ''
       ? (chassis?.patterns ?? []).find(
-          (p) => normalizePatternName(p.name) === normalizePatternName(patternName)
+          p => normalizePatternName(p.name) === normalizePatternName(patternName)
         )
       : undefined
 
   const configs = pattern?.drones ?? []
   if (configs.length > 0) {
-    return configs.flatMap((config) =>
+    return configs.flatMap(config =>
       seedFromDrone(config.ref ?? config.name, {
         systems: config.systems,
         modules: config.modules,
         // A `ref` means the config's name is an INSTANCE name riding over a
         // shared stat block; without one the config already names the record.
-        ...(config.ref ? { instanceName: config.name } : {}),
+        ...(config.ref ? { instanceName: config.name } : {})
       })
     )
   }
 
-  return droneNames.flatMap((name) => seedFromDrone(name, {}))
+  return droneNames.flatMap(name => seedFromDrone(name, {}))
 }
 
 // ─── Pilot-granted partners ──────────────────────────────────────────────────
@@ -206,7 +206,7 @@ export function partnerGrantCount(hostRef: string, abilityRefs: readonly string[
     const ability = SalvageUnionReference.Abilities.getBySlug(ref)
     if (!ability) continue
     const granted = (ability.grants ?? []).filter(
-      (grant) => grant.schema === 'equipment' && nameToSlug(grant.name) === wanted
+      grant => grant.schema === 'equipment' && nameToSlug(grant.name) === wanted
     ).length
     if (granted > most) most = granted
   }
@@ -230,12 +230,12 @@ export function pilotPartnerSeeds(
   equipment: readonly string[],
   abilityRefs: readonly string[] = []
 ): PartnerSeed[] {
-  return equipment.filter(isPartnerEquipment).flatMap((slug) =>
+  return equipment.filter(isPartnerEquipment).flatMap(slug =>
     Array.from({ length: partnerGrantCount(slug, abilityRefs) }, () => ({
       hostRef: slug,
       hostSchema: 'equipment' as const,
       systems: [],
-      modules: [],
+      modules: []
     }))
   )
 }
@@ -250,7 +250,7 @@ function newInstance(seed: PartnerSeed, id: string): PartnerInstance {
     ...(seed.name !== undefined ? { name: seed.name } : {}),
     systems: [...seed.systems],
     modules: [...seed.modules],
-    conditions: [],
+    conditions: []
   }
 }
 
@@ -309,7 +309,7 @@ export function syncPartners(
 
   const unclaimed = [...current]
   const claim = (seed: PartnerSeed): PartnerInstance | undefined => {
-    const index = unclaimed.findIndex((partner) => matchesSeed(partner, seed))
+    const index = unclaimed.findIndex(partner => matchesSeed(partner, seed))
     if (index === -1) return undefined
     const [claimed] = unclaimed.splice(index, 1)
     return claimed
@@ -318,7 +318,7 @@ export function syncPartners(
   // Two passes: every seed claims an existing instance BEFORE any seed mints a
   // new one. A single pass would let an unnamed seed claim the instance a named
   // seed needed, renaming a drone the player had already customised.
-  const claimed = seeds.map((seed) => ({ seed, instance: claim(seed) }))
+  const claimed = seeds.map(seed => ({ seed, instance: claim(seed) }))
 
   const next = claimed.map(({ seed, instance }) => {
     if (!instance) return newInstance(seed, mintId())
@@ -328,7 +328,7 @@ export function syncPartners(
       // The seed owns the LOADOUT; the instance owns everything lived-in.
       systems: [...seed.systems],
       modules: [...seed.modules],
-      ...(seed.name !== undefined ? { name: seed.name } : {}),
+      ...(seed.name !== undefined ? { name: seed.name } : {})
     }
   })
 

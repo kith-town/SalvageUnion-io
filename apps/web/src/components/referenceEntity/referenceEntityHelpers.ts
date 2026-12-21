@@ -25,7 +25,7 @@ const TEXT_BAND: Partial<Record<string, string>> = {
   // The crawler sheet's tone is the same pink under its sheet alias.
   'var(--color-sheet-crawler)': 'var(--color-crawler-band)',
   // And as the literal a surface with no stylesheet (the link preview card) is handed.
-  [color.crawler]: color.crawlerBand,
+  [color.crawler]: color.crawlerBand
 }
 
 /**

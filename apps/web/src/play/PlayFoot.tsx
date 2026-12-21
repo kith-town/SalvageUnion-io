@@ -19,7 +19,7 @@ const FOOT = {
   alignItems: 'center',
   display: 'flex',
   gap: tokens.space[16],
-  padding: `${tokens.space[4]} ${tokens.space[12]}`,
+  padding: `${tokens.space[4]} ${tokens.space[12]}`
 } satisfies CSSProperties
 
 /** Pushes the note to the foot's end. */
@@ -28,13 +28,13 @@ const SPACER = { flex: '1 1 0%' } satisfies CSSProperties
 const LINE = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 
 export function PlayFoot({
   solo,
   note,
-  tone = 'play',
+  tone = 'play'
 }: {
   /** A solo screen: nothing it does is shared. */
   solo: boolean

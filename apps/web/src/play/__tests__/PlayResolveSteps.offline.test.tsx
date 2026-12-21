@@ -36,7 +36,7 @@ function view(over: Partial<Resolving> = {}, controls: Partial<Resolving['contro
       applyDisabled: true,
       onApply: () => undefined,
       onClear: () => undefined,
-      ...controls,
+      ...controls
     },
     roll: null,
     applied: false,
@@ -45,7 +45,7 @@ function view(over: Partial<Resolving> = {}, controls: Partial<Resolving['contro
     closesItself: null,
     progressed: false,
     held: false,
-    ...over,
+    ...over
   }
   return resolve
 }
@@ -78,7 +78,7 @@ describe('offline, the resolve goes on (r6 A14)', () => {
       bandRange: '6–10',
       bandLabel: 'Failure',
       bandSummary: '',
-      destructive: false,
+      destructive: false
     }
     renderOffline(view({ roll }, { push: { disabled: false, pushed: false, heat: 2, onPush } }))
     expect(screen.queryByText(playCopy('notSentYet'))).toBeNull()

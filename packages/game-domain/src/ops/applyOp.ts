@@ -78,7 +78,7 @@ export const UNIT_SCHEMAS = {
   pilot: PilotSchema,
   mech: MechSchema,
   crawler: CrawlerSchema,
-  npc: NpcSchema,
+  npc: NpcSchema
 } as const satisfies Record<EntityKind, unknown>
 
 /**
@@ -128,7 +128,7 @@ export function applyOp(unit: Unit, op: OpInput): OpResult {
   const shape = (UNIT_SCHEMAS[unit.kind] as { shape?: Record<string, unknown> }).shape
   const retired: readonly string[] = RETIRED_FIELDS[unit.kind]
   const unknown = unset.find(
-    (field) => shape !== undefined && !Object.hasOwn(shape, field) && !retired.includes(field)
+    field => shape !== undefined && !Object.hasOwn(shape, field) && !retired.includes(field)
   )
   if (unknown !== undefined) {
     return { ok: false, reason: 'invalid', message: `cannot unset unknown field "${unknown}"` }
@@ -137,7 +137,7 @@ export function applyOp(unit: Unit, op: OpInput): OpResult {
   if (op.baseSeq !== null) {
     const baseSeq = op.baseSeq
     const fields = written.filter(
-      (field) => !BOOKKEEPING.has(field) && (unit.fieldSeqs[field] ?? 0) > baseSeq
+      field => !BOOKKEEPING.has(field) && (unit.fieldSeqs[field] ?? 0) > baseSeq
     )
     if (fields.length > 0) return { ok: false, reason: 'conflict', fields }
   }
@@ -163,10 +163,10 @@ export function applyOp(unit: Unit, op: OpInput): OpResult {
       kind: unit.kind,
       body: parsed.data as Record<string, unknown>,
       headSeq: seq,
-      fieldSeqs,
+      fieldSeqs
     },
     seq,
-    before,
+    before
   }
 }
 
@@ -189,7 +189,7 @@ export function diffBodies(
     if (value !== undefined && !sameValue(before[field], value)) patch[field] = value
   }
   const unset = Object.keys(before).filter(
-    (field) => before[field] !== undefined && after[field] === undefined
+    field => before[field] !== undefined && after[field] === undefined
   )
   return { patch, unset }
 }
@@ -197,5 +197,5 @@ export function diffBodies(
 /** Whether an op changes anything a reader would see, the bookkeeping stamp aside. */
 export function isEmptyOp(op: Pick<OpInput, 'patch' | 'unset'>): boolean {
   const fields = [...Object.keys(op.patch), ...(op.unset ?? [])]
-  return fields.every((field) => BOOKKEEPING.has(field))
+  return fields.every(field => BOOKKEEPING.has(field))
 }

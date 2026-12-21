@@ -64,7 +64,7 @@ export function parseFrozenEntity(kind: unknown, entity: unknown): FrozenParse {
       ? { ok: true, kind: 'crawler', entity: parsed.data }
       : {
           ok: false,
-          reason: libSchemasCopy('invalidCrawlerData', { message: parsed.error.message }),
+          reason: libSchemasCopy('invalidCrawlerData', { message: parsed.error.message })
         }
   }
 

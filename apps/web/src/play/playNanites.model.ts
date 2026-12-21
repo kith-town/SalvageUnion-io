@@ -33,7 +33,7 @@ export async function processDowntimeNanites({
   store,
   rollD20,
   label,
-  claim,
+  claim
 }: {
   crawler: Crawler | null
   store: Pick<PlayStore, 'get'>
@@ -55,7 +55,7 @@ export async function processDowntimeNanites({
     tableName: playCopy('processNanites'),
     rolls: result.rolls,
     label,
-    outcome: said,
+    outcome: said
   })
   return said
 }

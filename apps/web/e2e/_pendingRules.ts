@@ -33,13 +33,13 @@ export function holdPending<T extends { rule: string; line: string }>(
   }
   for (const [rule, found] of pending) {
     const { law, ceiling } = PENDING_RULES[rule] ?? { law: '', ceiling: 0 }
-    const lines = found.map((f) => f.line)
+    const lines = found.map(f => f.line)
     const shown = lines.slice(0, 20).join('\n')
     const more = lines.length > 20 ? `\n… and ${lines.length - 20} more` : ''
     const over = lines.length > ceiling
     test.info().annotations.push({
       type: 'pending rule',
-      description: `${gate}: ${rule}, ${lines.length} finding(s) against a ceiling of ${ceiling}, ${over ? 'FAILING' : 'not failing'} (${law})\n${shown}${more}`,
+      description: `${gate}: ${rule}, ${lines.length} finding(s) against a ceiling of ${ceiling}, ${over ? 'FAILING' : 'not failing'} (${law})\n${shown}${more}`
     })
     if (over) enforced.push(...found)
   }

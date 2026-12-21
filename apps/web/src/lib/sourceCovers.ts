@@ -14,7 +14,7 @@ const SOURCE_COVERS: ReadonlySet<string> = new Set([
   'reclamation-of-the-wastes',
   'the-hive',
   'thatchers-mech-base',
-  'relics-of-a-time-gone-by',
+  'relics-of-a-time-gone-by'
 ])
 
 /** Whether an entity's art is a book's cover from the list above (drawn bare, no frame). */

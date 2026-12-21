@@ -5,7 +5,7 @@ import { markPlayed, ownNotesFor, planFor, planWith, sessionDaysFrom } from '../
 const plan = (sessions: StoredGamePlan['sessions']): StoredGamePlan => ({
   schemaVersion: 1,
   notes: '',
-  sessions,
+  sessions
 })
 
 /** r8 B8 (MD8-23): ending a session marks the plan it played, so Next session moves on. */
@@ -15,7 +15,7 @@ describe('a played session plan', () => {
 
   it('marks the latest plan due by the day the table played', () => {
     const marked = markPlayed(plan([GULCH, TOLL]), '2026-11-23')
-    expect(marked?.sessions.map((s) => s.played)).toEqual(['2026-11-23', undefined])
+    expect(marked?.sessions.map(s => s.played)).toEqual(['2026-11-23', undefined])
   })
 
   it('marks a plan played late, and never one dated after the day', () => {
@@ -25,7 +25,7 @@ describe('a played session plan', () => {
 
   it('with nothing dated due, marks the first plan with no day', () => {
     const marked = markPlayed(plan([TOLL, { id: 's3', note: '' }]), '2026-11-23')
-    expect(marked?.sessions.map((s) => s.played)).toEqual([undefined, '2026-11-23'])
+    expect(marked?.sessions.map(s => s.played)).toEqual([undefined, '2026-11-23'])
   })
 
   it('never marks a plan twice: the next session due is the one after', () => {
@@ -55,7 +55,7 @@ describe('notes by author', () => {
     expect(planFor(legacy, 'b')).toEqual({
       schemaVersion: 1,
       notes: '',
-      sessions: [{ ...S1, note: '' }],
+      sessions: [{ ...S1, note: '' }]
     })
     const mine = { ...legacy, byAuthor: { b: { notes: 'mine', sessions: { s1: 'b note' } } } }
     expect(planFor(mine, 'b').sessions[0]?.note).toBe('b note')
@@ -64,7 +64,7 @@ describe('notes by author', () => {
   it('reads back a former runner’s notes with their days, and nothing for one who wrote none', () => {
     expect(ownNotesFor(legacy, 'a')).toEqual({
       notes: 'old',
-      sessions: [{ date: '2026-11-23', note: 'old note' }],
+      sessions: [{ date: '2026-11-23', note: 'old note' }]
     })
     expect(ownNotesFor(legacy, 'b')).toBeNull()
     const undated = { ...legacy, sessions: [{ id: 's2', note: 'x' }] }

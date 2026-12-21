@@ -22,7 +22,7 @@ import type {
   RefObjectAnyPattern,
   RefObjectChoice,
   RefObjectSystemModule,
-  RefObjectTrait,
+  RefObjectTrait
 } from './schemas/index'
 
 // Cached action map - built once since action data is static
@@ -32,7 +32,7 @@ function getActionMap(): Map<string, RefMetaAction> {
   const { dataMap } = getDataMaps()
   const actionsData = dataMap.actions as RefMetaAction[] | undefined
   if (!actionsData) return new Map()
-  _actionMap = new Map(actionsData.map((a) => [a.name, a]))
+  _actionMap = new Map(actionsData.map(a => [a.name, a]))
   return _actionMap
 }
 
@@ -99,7 +99,7 @@ function extractActionsFromCarrier(
 
 export function extractPatternActions(pattern: RefObjectAnyPattern): RefMetaAction[] {
   if (!('actions' in pattern)) return []
-  return (extractActionsFromCarrier(pattern) ?? []).filter((action) => !action.hidden)
+  return (extractActionsFromCarrier(pattern) ?? []).filter(action => !action.hidden)
 }
 
 /**
@@ -133,7 +133,7 @@ function findMatchingAction(entity: RefMetaEntity): RefMetaAction | undefined {
   }
 
   return visibleActions.find(
-    (action) => action.name === entityName || action.displayName === entityName
+    action => action.name === entityName || action.displayName === entityName
   )
 }
 
@@ -146,7 +146,7 @@ function findMatchingAction(entity: RefMetaEntity): RefMetaAction | undefined {
 export function extractVisibleActions(entity: RefMetaEntity): RefMetaAction[] | undefined {
   const actions = extractActions(entity)
   if (!actions) return undefined
-  return actions.filter((action) => !action.hidden)
+  return actions.filter(action => !action.hidden)
 }
 
 /**

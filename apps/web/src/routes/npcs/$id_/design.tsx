@@ -13,10 +13,10 @@ import { routesCopy } from '../../../messages/routes'
 export const Route = createFileRoute('/npcs/$id_/design')({
   loader: loadSheet,
   head: () => ({
-    meta: [{ title: areaTitle(routesCopy('mediatorsKit'), routesCopy('editDesign')) }],
+    meta: [{ title: areaTitle(routesCopy('mediatorsKit'), routesCopy('editDesign')) }]
   }),
   component: NpcDesignPage,
-  pendingComponent: SheetSkeleton,
+  pendingComponent: SheetSkeleton
 })
 
 function NpcDesignPage() {

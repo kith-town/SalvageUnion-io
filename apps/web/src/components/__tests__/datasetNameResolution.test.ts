@@ -3,7 +3,7 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import {
   CRAWLER_NAME_TABLE,
   MECH_ROLL_TABLE_NAMES,
-  PILOT_ROLL_TABLE_NAMES,
+  PILOT_ROLL_TABLE_NAMES
 } from '../../build/wizard/rollTableHelpers.model'
 
 /**

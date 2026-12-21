@@ -64,7 +64,7 @@ export function areaSalvageToMech(
   const { carried, leftBehind } = haulOf(result, carrierCargoUsage(lots, cargoCap).free)
   if (carried === 0) return { carried, leftBehind, patch: null }
   const tl = result.areaTl
-  const same = lots.findIndex((l) => l.cat === 'SCRAP' && l.kind === 'bulk' && l.tl === tl)
+  const same = lots.findIndex(l => l.cat === 'SCRAP' && l.kind === 'bulk' && l.tl === tl)
   const cargoLots =
     same === -1
       ? [...lots, makeScrapLot(tl, carried)]
@@ -96,7 +96,7 @@ export function areaSalvageToPilot(
   if (carried === 0) return { carried, leftBehind, patch: null }
   const name = pilotScrapName(result.areaTl)
   const entries = pilot.genericInventory ?? []
-  const same = entries.findIndex((e) => e.name === name && e.slotCost === PILOT_SCRAP_SLOTS)
+  const same = entries.findIndex(e => e.name === name && e.slotCost === PILOT_SCRAP_SLOTS)
   const genericInventory =
     same === -1
       ? [...entries, { id: crypto.randomUUID(), name, slotCost: PILOT_SCRAP_SLOTS, qty: carried }]
@@ -128,16 +128,16 @@ export function wreckSalvageOutcome(
   picked: readonly string[]
 ): WreckSalvageOutcome {
   if (band === 'nuts') {
-    const chassis = parts.find((p) => p.kind === 'chassis')
+    const chassis = parts.find(p => p.kind === 'chassis')
     if (chassis?.techLevel === undefined) return { patch: null, taken: [] }
     const count = halfSalvageValue(chassis.salvageValue)
     return {
       patch: {
         scrapPool: depositScrapDeposits((crawler.scrapPool ?? {}) as ScrapPool, [
-          { tl: chassis.techLevel, count },
-        ]),
+          { tl: chassis.techLevel, count }
+        ])
       },
-      taken: [`${count} ${pilotScrapName(chassis.techLevel)}`],
+      taken: [`${count} ${pilotScrapName(chassis.techLevel)}`]
     }
   }
   const { lots, taken } = wreckHaulLots(parts, band, picked)
@@ -156,29 +156,29 @@ export function wreckHaulLots(
   picked: readonly string[]
 ): { lots: CargoLot[]; taken: string[] } {
   if (band === 'nuts') {
-    const chassis = parts.find((p) => p.kind === 'chassis')
+    const chassis = parts.find(p => p.kind === 'chassis')
     if (chassis?.techLevel === undefined) return { lots: [], taken: [] }
     const count = halfSalvageValue(chassis.salvageValue)
     return {
       lots: [makeScrapLot(chassis.techLevel, count)],
-      taken: [`${count} ${pilotScrapName(chassis.techLevel)}`],
+      taken: [`${count} ${pilotScrapName(chassis.techLevel)}`]
     }
   }
-  const chosen = parts.filter((p) => picked.includes(p.key))
+  const chosen = parts.filter(p => picked.includes(p.key))
   const pick = {
-    chassis: chosen.some((p) => p.kind === 'chassis'),
-    systems: chosen.filter((p) => p.kind === 'system').length,
-    modules: chosen.filter((p) => p.kind === 'module').length,
+    chassis: chosen.some(p => p.kind === 'chassis'),
+    systems: chosen.filter(p => p.kind === 'system').length,
+    modules: chosen.filter(p => p.kind === 'module').length
   }
   if (chosen.length === 0 || !mechSalvageAllows(band, pick)) return { lots: [], taken: [] }
-  const lots = chosen.map((p) =>
+  const lots = chosen.map(p =>
     makeUnitLot(`${p.name} (Damaged)`, {
       cat: 'SYSTEM',
       units: Math.max(1, p.salvageValue),
-      ...(p.techLevel === undefined ? {} : { tl: p.techLevel }),
+      ...(p.techLevel === undefined ? {} : { tl: p.techLevel })
     })
   )
-  return { lots, taken: chosen.map((p) => p.name) }
+  return { lots, taken: chosen.map(p => p.name) }
 }
 
 /** A scrapped Vehicle's Scrap as one lot for a Mech's hold (r5 B2). */
@@ -197,8 +197,8 @@ export function wreckScrapOutcome(
   if (wreck.salvageValue <= 0) return null
   return {
     scrapPool: depositScrapDeposits((crawler.scrapPool ?? {}) as ScrapPool, [
-      { tl: wreck.techLevel, count: wreck.salvageValue },
-    ]),
+      { tl: wreck.techLevel, count: wreck.salvageValue }
+    ])
   }
 }
 

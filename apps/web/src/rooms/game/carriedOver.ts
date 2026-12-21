@@ -11,8 +11,8 @@ import type { GameStore } from './store'
 export function carriedOver(store: GameStore, labelOf: (unitId: string) => string): string | null {
   const down = store
     .units('pilot')
-    .filter((pilot) => (pilot.body as { currentHP?: unknown }).currentHP === 0)
-    .map((pilot) => `${labelOf(pilot.id)} is Down`)
+    .filter(pilot => (pilot.body as { currentHP?: unknown }).currentHP === 0)
+    .map(pilot => `${labelOf(pilot.id)} is Down`)
   const area = salvageAreaOf(store)
   const open =
     area === null

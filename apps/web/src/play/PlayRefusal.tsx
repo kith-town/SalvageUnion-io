@@ -55,7 +55,7 @@ export function PlayRefusal({
   body,
   link,
   signInTo,
-  children,
+  children
 }: PlayRefusalProps) {
   // No Play bar here, so the site's header is the way out (r8 C6, LG8-12).
   useEffect(() => pageShowsBar.hold(), [])

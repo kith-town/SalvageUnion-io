@@ -18,7 +18,7 @@ import type { NotYet } from '../../lib/rules/training'
 import {
   abilityNotYet,
   abilityRequirementsUnmet,
-  abilityTrainingCost,
+  abilityTrainingCost
 } from '../../lib/rules/training'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsStore } from '../../replica/units'
@@ -46,7 +46,7 @@ const NOT_YET_LABEL: Record<NotYet['why'], () => string> = {
   legendary: () => buildSheetCopy('notYetLegendary'),
   'one-legendary': () => buildSheetCopy('notYetOneLegendary'),
   cap: () => buildSheetCopy('notYetCap'),
-  tp: () => buildSheetCopy('notYetTp'),
+  tp: () => buildSheetCopy('notYetTp')
 }
 
 export function PilotSheetPickers({
@@ -56,7 +56,7 @@ export function PilotSheetPickers({
   model,
   actions,
   store,
-  spendOnly = false,
+  spendOnly = false
 }: {
   /** Which collection's picker is open. */
   picker: PilotPicker | null
@@ -91,10 +91,10 @@ export function PilotSheetPickers({
     const pilotNow = {
       abilities: pilot.abilities,
       classRef: pilot.classRef,
-      trainingPoints: pilot.trainingPoints ?? 0,
+      trainingPoints: pilot.trainingPoints ?? 0
     }
     return new Map(
-      SalvageUnionReference.Abilities.all().flatMap((a) => {
+      SalvageUnionReference.Abilities.all().flatMap(a => {
         const slug = nameToSlug(a.name)
         const why = abilityNotYet(pilotNow, slug)
         return why === null ? [] : [[slug, why] as const]
@@ -141,8 +141,8 @@ export function PilotSheetPickers({
           schema="abilities"
           selected={pilot.abilities}
           onToggle={toggleAbility}
-          idOf={(item) => nameToSlug(item.name)}
-          cost={(item) => {
+          idOf={item => nameToSlug(item.name)}
+          cost={item => {
             const slug = nameToSlug(item.name)
             const price = abilityTrainingCost(slug)
             if (price === null) return undefined
@@ -164,18 +164,18 @@ export function PilotSheetPickers({
               row: { label: why ? NOT_YET_LABEL[why.why]() : buildSheetCopy('tp'), value: price },
               ...(spendOnly && price > left
                 ? { refused: buildSheetCopy('costsTp', { cost: price, left }) }
-                : {}),
+                : {})
             }
           }}
           filter={
             model.abilityTrees
-              ? (item) => model.abilityTrees?.has((item as RefAbility).tree) ?? false
+              ? item => model.abilityTrees?.has((item as RefAbility).tree) ?? false
               : undefined
           }
           facets={{
-            category: { label: buildSheetCopy('tree'), of: (item) => (item as RefAbility).tree },
+            category: { label: buildSheetCopy('tree'), of: item => (item as RefAbility).tree },
             order: byTierNow,
-            later: { label: buildSheetCopy('notYet'), of: isNotYet },
+            later: { label: buildSheetCopy('notYet'), of: isNotYet }
           }}
           railName={pilotLabel(pilot)}
           chosenLabel={buildSheetCopy('learned')}
@@ -193,24 +193,24 @@ export function PilotSheetPickers({
         <EntitySearcher
           schema="equipment"
           // Granted-only gear comes from its ability, never added on its own (R63).
-          filter={(item) => !isGrantedOnly('equipment', item)}
+          filter={item => !isGrantedOnly('equipment', item)}
           selected={pilot.equipment}
           onToggle={toggleEquipment}
-          idOf={(item) => nameToSlug(item.name)}
+          idOf={item => nameToSlug(item.name)}
           railName={pilotLabel(pilot)}
           chosenLabel={buildSheetCopy('equipped')}
           emptyMessage={buildSheetCopy('noEquipmentMatchesThoseFilters')}
           budget={{
             label: buildSheetCopy('inventorySlots'),
             used: model.slotsUsed,
-            max: model.slotsCap,
+            max: model.slotsCap
           }}
         />
       </SheetPickerModal>
       {asking && askingEntity && (
         <EquipmentChoiceDialog
           open
-          onOpenChange={(open) => {
+          onOpenChange={open => {
             if (!open) setAsking(null)
           }}
           slug={asking}

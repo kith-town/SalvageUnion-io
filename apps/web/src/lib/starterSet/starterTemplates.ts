@@ -21,13 +21,13 @@ import type { SoftLink } from 'game-domain/schemas/softLink'
 import {
   QUICKSTART_MECHS,
   QUICKSTART_PILOTS,
-  QUICKSTART_SOFT_LINKS,
+  QUICKSTART_SOFT_LINKS
 } from 'game-domain/starterSet/quickstart'
 import {
   STARTER_CRAWLERS,
   STARTER_MECHS,
   STARTER_PILOTS,
-  STARTER_SOFT_LINKS,
+  STARTER_SOFT_LINKS
 } from 'game-domain/starterSet/starterSet'
 import { libStarterSetCopy } from '../../messages/lib-starter-set'
 import { areaTitle, pageTitle } from '../pageTitle'
@@ -65,7 +65,7 @@ export const STARTER_ROSTERS: readonly StarterRoster[] = [
     pilots: STARTER_PILOTS,
     mechs: STARTER_MECHS,
     crawlers: STARTER_CRAWLERS,
-    softLinks: STARTER_SOFT_LINKS,
+    softLinks: STARTER_SOFT_LINKS
   },
   {
     id: 'quickstart',
@@ -74,13 +74,13 @@ export const STARTER_ROSTERS: readonly StarterRoster[] = [
     pilots: QUICKSTART_PILOTS,
     mechs: QUICKSTART_MECHS,
     crawlers: [],
-    softLinks: QUICKSTART_SOFT_LINKS,
-  },
+    softLinks: QUICKSTART_SOFT_LINKS
+  }
 ]
 
 /** A crew by id. */
 export function starterRoster(id: StarterRosterId): StarterRoster {
-  const roster = STARTER_ROSTERS.find((r) => r.id === id)
+  const roster = STARTER_ROSTERS.find(r => r.id === id)
   if (roster === undefined) throw new Error(`There is no book crew "${id}".`)
   return roster
 }
@@ -103,14 +103,14 @@ export function starterTemplates(
 
 /** One template by kind and id, or null when there is no such template. */
 export function starterTemplate(kind: SheetKind, id: string): Pilot | Mech | Crawler | null {
-  return starterTemplates(kind).find((t) => t.id === id) ?? null
+  return starterTemplates(kind).find(t => t.id === id) ?? null
 }
 
 /** The crew a template belongs to, or null when no crew holds that id. */
 export function rosterOf(id: string): StarterRoster | null {
   return (
-    STARTER_ROSTERS.find((r) =>
-      SHEET_KINDS.some((kind) => rosterTemplates(r, kind).some((t) => t.id === id))
+    STARTER_ROSTERS.find(r =>
+      SHEET_KINDS.some(kind => rosterTemplates(r, kind).some(t => t.id === id))
     ) ?? null
   )
 }
@@ -119,7 +119,7 @@ export function rosterOf(id: string): StarterRoster | null {
 const KIND_LABEL: Record<SheetKind, string> = {
   pilot: 'Pilot',
   mech: 'Mech',
-  crawler: libStarterSetCopy('unionCrawler'),
+  crawler: libStarterSetCopy('unionCrawler')
 }
 
 /** One Starter Set build's page: its address inside the app, and its words. */
@@ -140,7 +140,7 @@ function pageOf(kind: SheetKind, template: Pilot | Mech | Crawler): StarterPage 
     path: `/starter/${kind}/${template.id}`,
     // No area in a build's title: its name and its crew's book fill the room a title has.
     title: pageTitle(`${template.name} · ${roster.name} ${label}`),
-    description: flavour ? `${intro} ${flavour}` : intro,
+    description: flavour ? `${intro} ${flavour}` : intro
   }
 }
 
@@ -153,8 +153,8 @@ export function starterPage(kind: string, id: string): StarterPage | null {
 
 /** Every build's page, crew by crew, pilots first, as each crew lists them. */
 export function starterPages(): StarterPage[] {
-  return STARTER_ROSTERS.flatMap((roster) =>
-    SHEET_KINDS.flatMap((kind) => starterTemplates(kind, roster.id).map((t) => pageOf(kind, t)))
+  return STARTER_ROSTERS.flatMap(roster =>
+    SHEET_KINDS.flatMap(kind => starterTemplates(kind, roster.id).map(t => pageOf(kind, t)))
   )
 }
 

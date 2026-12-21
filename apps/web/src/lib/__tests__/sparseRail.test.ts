@@ -6,20 +6,20 @@ import { isSparse, oneRelatedRules, sparseRailFor, tableRailFor } from '../spars
 
 const find = (schema: 'traits' | 'keywords' | 'distances', slug: string) =>
   SalvageUnionReference.findAllIn(schema, () => true).find(
-    (entity) => entity.name.toLowerCase().replace(/\s+/g, '-') === slug
+    entity => entity.name.toLowerCase().replace(/\s+/g, '-') === slug
   ) as RefEntity
 
 describe('sparseRailFor', () => {
   test('Used by is every user, each with its kind, never a capped few', () => {
     const rail = sparseRailFor('traits', find('traits', 'hacking'))
     expect(rail.usedBy.length).toBe(22)
-    expect(rail.usedBy.every((row) => row.kind.length > 0)).toBe(true)
-    expect(rail.usedBy.map((row) => row.kind)).toContain('Equipment')
+    expect(rail.usedBy.every(row => row.kind.length > 0)).toBe(true)
+    expect(rail.usedBy.map(row => row.kind)).toContain('Equipment')
   })
 
   test("a range's users fire at that range: its words in flavour text are no use (RR6-11)", () => {
     const rail = sparseRailFor('distances', find('distances', 'long'))
-    const names = rail.usedBy.map((row) => row.name)
+    const names = rail.usedBy.map(row => row.name)
     expect(names.length).toBeGreaterThan(0)
     // Its flavour says "for as long as anyone remembers"; it fires at Close.
     expect(names).not.toContain('.50 Cal Machine Gun')
@@ -39,13 +39,13 @@ describe('oneRelatedRules', () => {
     const heat = find('keywords', 'heat')
     const rail = sparseRailFor('keywords', heat)
     const relations = relationsFor('keywords', heat)
-    const explained = relations.find((relation) => relation.key === 'guides')
+    const explained = relations.find(relation => relation.key === 'guides')
     expect(explained?.rows.length).toBeGreaterThan(0)
     const one = oneRelatedRules(rail, relations)
-    expect(one.relations.some((relation) => relation.key === 'guides')).toBe(false)
-    const names = one.rail?.rules.map((rule) => rule.name) ?? []
+    expect(one.relations.some(relation => relation.key === 'guides')).toBe(false)
+    const names = one.rail?.rules.map(rule => rule.name) ?? []
     expect(names.slice(0, explained?.rows.length)).toEqual(
-      explained?.rows.map((row) => row.name) ?? []
+      explained?.rows.map(row => row.name) ?? []
     )
     // Every rule once.
     expect(new Set(names).size).toBe(names.length)
@@ -60,7 +60,7 @@ describe('oneRelatedRules', () => {
 
 describe('tableRailFor: a roll table links back to what uses it (r3 C4)', () => {
   const table = (name: string) =>
-    SalvageUnionReference.findAllIn('roll-tables', (t) => t.name === name)[0] as RefEntity
+    SalvageUnionReference.findAllIn('roll-tables', t => t.name === name)[0] as RefEntity
 
   test('a system’s table lists the system, through the action that names the table', () => {
     const rail = tableRailFor(table('Ejection System'))
@@ -71,10 +71,10 @@ describe('tableRailFor: a roll table links back to what uses it (r3 C4)', () => 
 
   test('a rules table lists the keyword and the guide whose words send a reader to it', () => {
     const rail = tableRailFor(table('Reactor Overload'))
-    expect(rail.usedBy.map((row) => row.name)).toContain('Heat Check')
+    expect(rail.usedBy.map(row => row.name)).toContain('Heat Check')
     expect(rail.rules.length).toBeGreaterThan(0)
     // A table is never its own user, and no record is listed twice.
-    const ids = rail.usedBy.map((row) => row.ref.id)
+    const ids = rail.usedBy.map(row => row.ref.id)
     expect(ids).not.toContain(table('Reactor Overload').id)
     expect(new Set(ids).size).toBe(ids.length)
   })

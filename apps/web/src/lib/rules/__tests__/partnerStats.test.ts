@@ -21,7 +21,7 @@ import {
   partnerDerivedStats,
   partnerDerivedStatsParts,
   partnerTechLevel,
-  resolvePartnerStatBlock,
+  resolvePartnerStatBlock
 } from '../partnerStats'
 
 const partner = (over: Partial<PartnerInstance>): PartnerInstance => ({
@@ -31,7 +31,7 @@ const partner = (over: Partial<PartnerInstance>): PartnerInstance => ({
   systems: [],
   modules: [],
   conditions: [],
-  ...over,
+  ...over
 })
 
 describe('resolvePartnerStatBlock — hostSchema disambiguation', () => {
@@ -148,7 +148,7 @@ describe('partnerDerivedStats', () => {
 
   test('an unresolvable partner yields zeroes rather than NaN', () => {
     const stats = partnerDerivedStats(partner({ hostRef: 'no-such-partner' }), 4)
-    expect(Object.values(stats).every((v) => v === 0)).toBe(true)
+    expect(Object.values(stats).every(v => v === 0)).toBe(true)
   })
 })
 

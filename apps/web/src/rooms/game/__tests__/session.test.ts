@@ -36,18 +36,15 @@ describe('the group session', () => {
     const { room, gameId } = table()
     const sessions = [
       { id: 's1', date: '2026-11-23', note: '' },
-      { id: 's2', date: '2026-11-30', note: '' },
+      { id: 's2', date: '2026-11-30', note: '' }
     ]
     room.plan.write(MEDIATOR, { schemaVersion: 1, notes: '', sessions }, AT)
     room.session.start(MEDIATOR, AT)
     const end = runAct({ room, actor: MEDIATOR, gameId, at: AT + 1 }, 'session.end', {
-      day: '2026-11-23',
+      day: '2026-11-23'
     })
     expect(end.ok).toBe(true)
-    expect(room.plan.read(MEDIATOR).sessions.map((s) => s.played)).toEqual([
-      '2026-11-23',
-      undefined,
-    ])
+    expect(room.plan.read(MEDIATOR).sessions.map(s => s.played)).toEqual(['2026-11-23', undefined])
     expect(room.plan.sessionDays('2026-11-22')).toEqual(['2026-11-30'])
     // A second End, with no session live, marks nothing more.
     runAct({ room, actor: MEDIATOR, gameId, at: AT + 2 }, 'session.end', { day: '2026-11-30' })
@@ -67,7 +64,7 @@ describe('the group session', () => {
     expect(line).toMatchObject({ kind: 'session', session: 'end', ts: AT + 1000 + idle })
     expect(line?.text).toContain('twelve hours')
     expect(room.session.session(PLAYER).live).toBe(false)
-    expect(room.events.list(PLAYER).map((e) => e.text)).toContain(line?.text ?? '')
+    expect(room.events.list(PLAYER).map(e => e.text)).toContain(line?.text ?? '')
     // Ended once: the next touch finds nothing to end.
     expect(room.endIdleSession(AT + 3 * idle)).toEqual([])
   })

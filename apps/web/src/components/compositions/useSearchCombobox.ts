@@ -124,7 +124,7 @@ function matchSchemas(query: string, slots: number): SearchComboboxResult[] {
   const bare = squashed(q)
 
   const literal = getEntitySchemas().filter(
-    (s) =>
+    s =>
       s.displayName.toLowerCase().includes(q) ||
       s.displayNamePlural.toLowerCase().includes(q) ||
       s.id.includes(q) ||
@@ -135,18 +135,18 @@ function matchSchemas(query: string, slots: number): SearchComboboxResult[] {
   const found =
     literal.length > 0 || q.length < SLIP_MIN_LENGTH
       ? literal
-      : getEntitySchemas().filter((s) =>
-          [s.displayName, s.displayNamePlural].some((name) =>
+      : getEntitySchemas().filter(s =>
+          [s.displayName, s.displayNamePlural].some(name =>
             searchOneSlipAway(q, name.toLowerCase())
           )
         )
 
-  return found.slice(0, slots).map((s) => ({
+  return found.slice(0, slots).map(s => ({
     kind: 'schema' as const,
     id: `schema:${s.id}`,
     title: s.displayNamePlural,
     group: 'Category',
-    schemaId: s.id as RefEnumSchemaName,
+    schemaId: s.id as RefEnumSchemaName
   }))
 }
 
@@ -160,10 +160,10 @@ function allResults(query: string, count: number): SearchComboboxResult {
     id: 'more',
     // At the count's limit there may be more than were counted, as that page says.
     title: compositionsCopy('seeAllResults', {
-      count: `${count}${count >= COUNT_LIMIT ? '+' : ''}`,
+      count: `${count}${count >= COUNT_LIMIT ? '+' : ''}`
     }),
     group: '',
-    query,
+    query
   }
 }
 
@@ -176,7 +176,7 @@ function toEntityResult(result: SearchHit): SearchComboboxResult {
     group: pattern ? pattern.kind : schemaPluralLabel(result.schemaName),
     schemaId: result.schemaName,
     entity: result.entity,
-    ...(pattern ? { page: pattern } : {}),
+    ...(pattern ? { page: pattern } : {})
   }
 }
 
@@ -188,7 +188,7 @@ export function useSearchCombobox({
   countAll,
   onSubmit,
   onSubmitQuery,
-  searchFn = search,
+  searchFn = search
 }: UseSearchComboboxOptions) {
   const [query, setQuery] = useState('')
   const [rawResults, setRawResults] = useState<SearchComboboxResult[]>([])
@@ -203,8 +203,8 @@ export function useSearchCombobox({
   // announcements and Enter navigating to an unseen row.
   const results = useMemo(() => (ready ? rawResults : []), [ready, rawResults])
   // The rows listed, "See all" apart: it is the way on, not a result.
-  const listed = results.filter((result) => result.kind !== 'more').length
-  const more = results.find((result) => result.kind === 'more')
+  const listed = results.filter(result => result.kind !== 'more').length
+  const more = results.find(result => result.kind === 'more')
 
   const performSearch = useCallback(
     (searchQuery: string) => {
@@ -313,6 +313,6 @@ export function useSearchCombobox({
     listboxId,
     optionId,
     announcement,
-    clear,
+    clear
   }
 }

@@ -32,7 +32,7 @@ function marksOn(mech: Mech): string[] {
 /** The labels of the strip figures wearing the mark. */
 function figuresMarked(container: HTMLElement): string[] {
   return [...container.querySelectorAll(MARK)].map(
-    (mark) =>
+    mark =>
       mark.closest('.su-strip__cell')?.querySelector('dt')?.textContent ?? '(outside a figure)'
   )
 }
@@ -49,7 +49,7 @@ describe('R71 — one rule-breaking mark', () => {
     const marked = marksOn(
       scrapper({
         systems: ['mini-mortar', 'mini-mortar', 'mini-mortar', 'mini-mortar'],
-        modules: [],
+        modules: []
       })
     )
     expect(marked).toHaveLength(1)
@@ -67,7 +67,7 @@ describe('R71 — one rule-breaking mark', () => {
   test('a pilot over their Inventory Slots wears the same mark', () => {
     const pilot: Pilot = pilotFixture({
       id: 'pilot-rb',
-      genericInventory: [{ id: 'g1', name: 'Scrap', slotCost: 3, qty: 3 }],
+      genericInventory: [{ id: 'g1', name: 'Scrap', slotCost: 3, qty: 3 }]
     })
     const { container } = render(
       <PilotSheet pilot={pilot} store={makeSingleUnitStore('pilot', pilot)} />
@@ -105,9 +105,9 @@ describe('R71 — one rule-breaking mark', () => {
         carrierLots: [makeUnitLot('Crate', { units })],
         carrierCargoCap: 6,
         depotLots: [],
-        scrapPool: {},
+        scrapPool: {}
       },
-      changed: { carrier: true, depot: false },
+      changed: { carrier: true, depot: false }
     })
     cargoBreakToast('mech-rb', { used: 0, cap: 6 }, landed(6))
     cargoBreakToast('mech-rb', { used: 0, cap: 6 }, { ok: false, reason: 'No.' })

@@ -57,7 +57,7 @@ function collection<K extends RecordTable, Input>(table: K, send: Send) {
     hydrate: () => untilArrived(table),
     markArrived: () => markArrived([table]),
     list,
-    get: (id) => row(table, id),
+    get: id => row(table, id),
     async create(input) {
       requireWritable()
       const record = prepareCreate(kind, input as object) as T
@@ -86,7 +86,7 @@ function collection<K extends RecordTable, Input>(table: K, send: Send) {
     },
     async forget(id) {
       drop(table, id)
-    },
+    }
   }
   return api
 }
@@ -110,13 +110,14 @@ function stateOf<K extends RecordTable, A extends object>(table: K, api: A) {
       arrived = nextArrived
       state = Object.assign(Object.create(api) as A, {
         [name]: nextRows,
-        hydrated: nextArrived,
+        hydrated: nextArrived
       }) as State
     }
     return state
   }
   function useCollection(): State
   function useCollection<T>(select: (s: State) => T): T
+  // biome-ignore lint/correctness/noComponentHookFactories: one hook per collection, each made once at module scope
   function useCollection<T>(select?: (s: State) => T): T | State {
     const read = useCallback(() => (select ? select(current()) : current()), [select])
     return useSyncExternalStore(subscribe, read, read)
@@ -149,8 +150,8 @@ const tray = {
   listForContainer(container: Container | null): EncounterNpc[] {
     const all = trayApi.list()
     if (container === null) return all
-    return all.filter((n) => sameContainer(containerOf(n), container))
-  },
+    return all.filter(n => sameContainer(containerOf(n), container))
+  }
 }
 export const useTray = stateOf('encounterNpc', tray)
 

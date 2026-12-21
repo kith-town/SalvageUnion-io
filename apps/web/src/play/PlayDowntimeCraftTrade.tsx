@@ -31,7 +31,7 @@ import { Button, capsLabel, Mention, SearchField, Stat, toast } from '../compone
 import {
   bayGate,
   performTradingRoll,
-  TRADING_AVAILABILITY_LABEL,
+  TRADING_AVAILABILITY_LABEL
 } from '../lib/rules/crawlerEconomy'
 import { runWrite } from '../lib/runWrite'
 import { componentsCopy } from '../messages/components'
@@ -49,7 +49,7 @@ import {
   TRADING_BAY_TABLE,
   tradeOffers,
   uncraftUpdates,
-  waresAt,
+  waresAt
 } from './craftTrade.model'
 import { recordPlayChange } from './playRolls.model'
 import { poolChips } from './scrapPool.model'
@@ -75,7 +75,7 @@ export function PlayDowntimeCraftTrade({
   store,
   rollFor,
   canWrite,
-  onClose,
+  onClose
 }: Props) {
   const setSheet = useOpenSheet()
   const crafting = bayGate(crawler, 'crafting-bay')
@@ -164,7 +164,7 @@ function ScrapPoolLine({ crawler }: { crawler: Crawler }) {
           {chips.length === 0 ? (
             <Stat size="mini" label={playDowntimeCopy('scrapPoolNone')} />
           ) : (
-            chips.map((chip) => (
+            chips.map(chip => (
               <Stat key={chip.label} size="mini" label={chip.label} value={chip.value} />
             ))
           )}
@@ -210,7 +210,7 @@ export function CraftingBay({
   crawler,
   mech,
   store,
-  canWrite,
+  canWrite
 }: Pick<Props, 'crawler' | 'mech' | 'store' | 'canWrite'>) {
   const [query, setQuery] = useState('')
   const [note, setNote] = useState<string | null>(null)
@@ -235,13 +235,13 @@ export function CraftingBay({
           name: ware.name,
           scrap: ware.salvageValue,
           tl: ware.tl,
-          where,
+          where
         })
         recordPlayChange(said)
         setNote(said)
         toast(said, {
           id: `craft:${crawler.id}`,
-          action: { label: componentsCopy('undo'), onClick: () => uncraft(done.crafted) },
+          action: { label: componentsCopy('undo'), onClick: () => uncraft(done.crafted) }
         })
       }
     )
@@ -268,11 +268,11 @@ export function CraftingBay({
         placeholder={playCopy('craftFind')}
         aria-label={playCopy('craftFind')}
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={e => setQuery(e.target.value)}
       />
       {found.length > 0 && (
         <ul className="su-play-dt-lines" aria-label={playCopy('craftables')}>
-          {found.map((ware) => {
+          {found.map(ware => {
             const short = shortOf(pool, ware)
             const off = !canWrite || short > 0
             return (
@@ -301,8 +301,8 @@ export function CraftingBay({
 }
 
 function TradingBay({ crawler, store, rollFor, canWrite }: TradeProps) {
-  const shared = useTradeRolls((s) => s.byCrawler[crawler.id])
-  const put = useTradeRolls((s) => s.put)
+  const shared = useTradeRolls(s => s.byCrawler[crawler.id])
+  const put = useTradeRolls(s => s.put)
   const rolled = shared?.rolled ?? null
   const offers = shared?.offers ?? []
   const bought = new Set(shared?.bought ?? [])
@@ -321,13 +321,11 @@ function TradingBay({ crawler, store, rollFor, canWrite }: TradeProps) {
       rolled: {
         roll: result.roll,
         label: TRADING_AVAILABILITY_LABEL[result.availability],
-        tl: result.sourceTl,
+        tl: result.sourceTl
       },
       // What is for sale is picked at random at the rolled Tech Level (p.223).
-      offers: tradeOffers(result.availability, result.sourceTl, (n) =>
-        Math.ceil(Math.random() * n)
-      ),
-      bought: [],
+      offers: tradeOffers(result.availability, result.sourceTl, n => Math.ceil(Math.random() * n)),
+      bought: []
     })
   }
 
@@ -343,7 +341,7 @@ function TradingBay({ crawler, store, rollFor, canWrite }: TradeProps) {
       () => {
         const said = playCopy('bought', { name: ware.name, scrap: ware.salvageValue, tl: ware.tl })
         recordPlayChange(said)
-        update((was) => ({ bought: [...was.bought, `${ware.kind}:${ware.slug}`] }))
+        update(was => ({ bought: [...was.bought, `${ware.kind}:${ware.slug}`] }))
         setNote(said)
       }
     )
@@ -389,13 +387,13 @@ function TradingBay({ crawler, store, rollFor, canWrite }: TradeProps) {
       )}
       {choosing !== null && (
         <ul className="su-play-dt-lines" aria-label={playCopy('chooseInstead')}>
-          {choices.map((ware) => (
+          {choices.map(ware => (
             <li key={ware.slug} className="su-play-dt-line">
               <Button
                 size="mini"
                 onClick={() => {
-                  update((was) => ({
-                    offers: was.offers.map((w, i) => (i === choosing ? ware : w)),
+                  update(was => ({
+                    offers: was.offers.map((w, i) => (i === choosing ? ware : w))
                   }))
                   setChoosing(null)
                 }}

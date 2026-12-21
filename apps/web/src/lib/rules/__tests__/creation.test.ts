@@ -25,18 +25,18 @@ import {
   maxAddableCopies,
   mechCreationBudgetFor,
   mechCreationStepGate,
-  pilotCreationStepGate,
+  pilotCreationStepGate
 } from '../creation'
 import { isStartingEquipment } from '../startingEquipment'
 
 function idOf(name: string, accessor: { find: (fn: (x: { name: string }) => boolean) => unknown }) {
-  const found = accessor.find((x) => x.name === name) as { id: string } | undefined
+  const found = accessor.find(x => x.name === name) as { id: string } | undefined
   if (!found) throw new Error(`Reference entity "${name}" not found`)
   return found.id
 }
 
 function tech1EquipmentSlug(): string {
-  const item = SalvageUnionReference.Equipment.find((e) =>
+  const item = SalvageUnionReference.Equipment.find(e =>
     isStartingEquipment(e as { name: string; techLevel?: number })
   )
   if (!item) throw new Error('no Tech 1 equipment loaded')
@@ -45,7 +45,7 @@ function tech1EquipmentSlug(): string {
 
 function higherTechEquipmentSlug(): string {
   const item = SalvageUnionReference.Equipment.find(
-    (e) => (e as { techLevel?: number }).techLevel === 2
+    e => (e as { techLevel?: number }).techLevel === 2
   )
   if (!item) throw new Error('no Tech 2 equipment loaded')
   return getEntitySlug(item)
@@ -58,7 +58,7 @@ function legalForm(): PilotWizardFormState {
     callsign: 'Sparks',
     classId: idOf('Engineer', SalvageUnionReference.Classes),
     abilities: [slugOf('Engineering Expertise', SalvageUnionReference.Abilities)],
-    equipment: [tech1EquipmentSlug(), tech1EquipmentSlug()],
+    equipment: [tech1EquipmentSlug(), tech1EquipmentSlug()]
   }
 }
 
@@ -76,7 +76,7 @@ describe('pilotCreationStepGate', () => {
 
     const noAbility = pilotCreationStepGate('classAbility', {
       ...legalForm(),
-      abilities: [],
+      abilities: []
     })
     expect(noAbility.ok).toBe(false)
     expect(noAbility.reason).toBe('Choose your first Ability to continue')
@@ -87,7 +87,7 @@ describe('pilotCreationStepGate', () => {
   it('classAbility: a specialisation class never passes (hard boundary)', () => {
     const result = pilotCreationStepGate('classAbility', {
       ...legalForm(),
-      classId: idOf('Cyborg', SalvageUnionReference.Classes),
+      classId: idOf('Cyborg', SalvageUnionReference.Classes)
     })
     expect(result.ok).toBe(false)
     expect(result.reason).toBe('Choose your class to continue')
@@ -96,7 +96,7 @@ describe('pilotCreationStepGate', () => {
   it("classAbility: an ability outside the class's core trees never passes", () => {
     const result = pilotCreationStepGate('classAbility', {
       ...legalForm(),
-      abilities: [slugOf('Charge', SalvageUnionReference.Abilities)], // Soldier tree
+      abilities: [slugOf('Charge', SalvageUnionReference.Abilities)] // Soldier tree
     })
     expect(result.ok).toBe(false)
     expect(result.reason).toBe('Choose your first Ability to continue')
@@ -109,7 +109,7 @@ describe('pilotCreationStepGate', () => {
 
     const one = pilotCreationStepGate('equipment', {
       ...legalForm(),
-      equipment: [tech1EquipmentSlug()],
+      equipment: [tech1EquipmentSlug()]
     })
     expect(one.ok).toBe(false)
     expect(one.reason).toBe('Choose 1 more equipment item to continue')
@@ -125,7 +125,7 @@ describe('pilotCreationStepGate', () => {
 
     const illegal = pilotCreationStepGate('equipment', {
       ...legalForm(),
-      equipment: [dup, higherTechEquipmentSlug()],
+      equipment: [dup, higherTechEquipmentSlug()]
     })
     expect(illegal.ok).toBe(false)
     expect(illegal.reason).toBe('Only Tech 1 equipment from the list is legal at creation')
@@ -134,7 +134,7 @@ describe('pilotCreationStepGate', () => {
     expect(
       pilotCreationStepGate('equipment', {
         ...legalForm(),
-        equipment: [dup, 'custom-sniper-rifle'],
+        equipment: [dup, 'custom-sniper-rifle']
       }).ok
     ).toBe(false)
   })
@@ -171,7 +171,7 @@ describe('clampPilotCreationDraft', () => {
     const result = clampPilotCreationDraft({
       ...legalForm(),
       abilities: [a1, a2, a3],
-      equipment: [item, item, item],
+      equipment: [item, item, item]
     })
     expect(result.form.abilities).toEqual([a3]) // newest pick survives
     expect(result.form.equipment).toEqual([item, item])
@@ -185,7 +185,7 @@ describe('clampPilotCreationDraft', () => {
     const result = clampPilotCreationDraft({
       ...legalForm(),
       classId: soldier,
-      abilities: [slugOf('Engineering Expertise', SalvageUnionReference.Abilities)],
+      abilities: [slugOf('Engineering Expertise', SalvageUnionReference.Abilities)]
     })
     expect(result.form.abilities).toEqual([])
     expect(result.removed).toEqual(['Engineering Expertise'])
@@ -194,7 +194,7 @@ describe('clampPilotCreationDraft', () => {
   it('clears an illegal (specialisation) class along with its abilities', () => {
     const result = clampPilotCreationDraft({
       ...legalForm(),
-      classId: idOf('Cyborg', SalvageUnionReference.Classes),
+      classId: idOf('Cyborg', SalvageUnionReference.Classes)
     })
     expect(result.form.classId).toBe('')
     expect(result.form.abilities).toEqual([])
@@ -205,7 +205,7 @@ describe('clampPilotCreationDraft', () => {
     const legal = tech1EquipmentSlug()
     const result = clampPilotCreationDraft({
       ...legalForm(),
-      equipment: [higherTechEquipmentSlug(), legal],
+      equipment: [higherTechEquipmentSlug(), legal]
     })
     expect(result.form.equipment).toEqual([legal])
     expect(result.removed.length).toBe(1)
@@ -220,13 +220,12 @@ function slugOf(
   name: string,
   accessor: { find: (fn: (x: { name?: string }) => boolean) => unknown }
 ): string {
-  if (!accessor.find((x) => x.name === name))
-    throw new Error(`Reference entity "${name}" not found`)
+  if (!accessor.find(x => x.name === name)) throw new Error(`Reference entity "${name}" not found`)
   return nameToSlug(name)
 }
 
 function higherTlChassisSlug(): string {
-  const found = SalvageUnionReference.Chassis.find((c) => c.techLevel === 2)
+  const found = SalvageUnionReference.Chassis.find(c => c.techLevel === 2)
   if (!found) throw new Error('no Tech 2 chassis loaded')
   return getEntitySlug(found)
 }
@@ -239,7 +238,7 @@ function legalMechForm(): MechWizardFormState {
     patternName: 'Iron Fist',
     chassisName: slugOf('Mule', SalvageUnionReference.Chassis),
     systems: [slugOf('Cargo Pod', SalvageUnionReference.Systems)],
-    modules: [slugOf('Comms Module', SalvageUnionReference.Modules)],
+    modules: [slugOf('Comms Module', SalvageUnionReference.Modules)]
   }
 }
 
@@ -270,7 +269,7 @@ describe('mechCreationStepGate', () => {
 
     const illegal = mechCreationStepGate('chassis', {
       ...legalMechForm(),
-      chassisName: higherTlChassisSlug(),
+      chassisName: higherTlChassisSlug()
     })
     expect(illegal.ok).toBe(false)
     expect(illegal.reason).toBe('Craft your Chassis to continue')
@@ -288,11 +287,11 @@ describe('mechCreationStepGate', () => {
   it('review: re-checks chassis, name, TL legality, and both budgets', () => {
     expect(mechCreationStepGate('review', legalMechForm()).ok).toBe(true)
 
-    const higherTlSystem = SalvageUnionReference.Systems.find((s) => s.techLevel === 2)
+    const higherTlSystem = SalvageUnionReference.Systems.find(s => s.techLevel === 2)
     if (!higherTlSystem) throw new Error('no Tech 2 system loaded')
     const illegalTl = mechCreationStepGate('review', {
       ...legalMechForm(),
-      systems: [getEntitySlug(higherTlSystem)],
+      systems: [getEntitySlug(higherTlSystem)]
     })
     expect(illegalTl.ok).toBe(false)
     expect(illegalTl.reason).toBe('Only Tech 1 Systems and Modules are legal at creation')
@@ -303,7 +302,7 @@ describe('mechCreationStepGate', () => {
     const overspent = mechCreationStepGate('review', {
       ...legalMechForm(),
       systems: new Array<string>(14).fill(pod),
-      modules: [],
+      modules: []
     })
     expect(overspent.ok).toBe(false)
     expect(overspent.reason).toBe('Over the 20 Tech 1 Scrap budget — remove items')
@@ -328,7 +327,7 @@ describe('clampMechCreationDraft (knapsack, not truncation)', () => {
     const result = clampMechCreationDraft({
       ...legalMechForm(),
       systems: new Array<string>(14).fill(pod),
-      modules: new Array<string>(3).fill(comms),
+      modules: new Array<string>(3).fill(comms)
     })
     expect(result.form.chassisName).toBe(slugOf('Mule', SalvageUnionReference.Chassis))
     expect(result.form.patternName).toBe('Iron Fist')
@@ -352,7 +351,7 @@ describe('clampMechCreationDraft (knapsack, not truncation)', () => {
       ...legalMechForm(),
       chassisName: slugOf('Mazona', SalvageUnionReference.Chassis),
       systems: new Array<string>(8).fill(pod),
-      modules: new Array<string>(2).fill(comms),
+      modules: new Array<string>(2).fill(comms)
     })
     expect(result.form.systems.length).toBe(7) // one pod dropped to fit 7 slots
     expect(result.form.modules.length).toBe(2) // both legal modules preserved
@@ -361,12 +360,12 @@ describe('clampMechCreationDraft (knapsack, not truncation)', () => {
   })
 
   it('drops non-Tech-1 installs and itemizes them by name', () => {
-    const higherTlSystem = SalvageUnionReference.Systems.find((s) => s.techLevel === 2)
+    const higherTlSystem = SalvageUnionReference.Systems.find(s => s.techLevel === 2)
     if (!higherTlSystem) throw new Error('no Tech 2 system loaded')
     const pod = slugOf('Cargo Pod', SalvageUnionReference.Systems)
     const result = clampMechCreationDraft({
       ...legalMechForm(),
-      systems: [pod, getEntitySlug(higherTlSystem)],
+      systems: [pod, getEntitySlug(higherTlSystem)]
     })
     expect(result.form.systems).toEqual([pod])
     expect(result.removed).toContain(higherTlSystem.name)
@@ -375,7 +374,7 @@ describe('clampMechCreationDraft (knapsack, not truncation)', () => {
   it('clears an illegal chassis along with the whole loadout', () => {
     const result = clampMechCreationDraft({
       ...legalMechForm(),
-      chassisName: higherTlChassisSlug(),
+      chassisName: higherTlChassisSlug()
     })
     expect(result.form.chassisName).toBe('')
     expect(result.form.systems).toEqual([])
@@ -395,9 +394,9 @@ describe('clampMechCreationDraft (knapsack, not truncation)', () => {
           tl: 1,
           qty: 3,
           units: 3,
-          code: 'SCR',
-        },
-      ],
+          code: 'SCR'
+        }
+      ]
     })
     expect(result.form.cargoLots).toEqual([])
     expect(result.removed).toContain('starting cargo')
@@ -420,7 +419,7 @@ function typeSlugOf(name: string): string {
 
 function weaponSlugAtTL(tl: number): string {
   const found = SalvageUnionReference.Systems.find(
-    (s) => typeof s.techLevel === 'number' && s.techLevel === tl && isWeaponSystem(s)
+    s => typeof s.techLevel === 'number' && s.techLevel === tl && isWeaponSystem(s)
   )
   if (!found) throw new Error(`no weapons system at TL ${tl}`)
   return getEntitySlug(found)
@@ -428,7 +427,7 @@ function weaponSlugAtTL(tl: number): string {
 
 function secondWeaponSlugAtTL(tl: number): string {
   const found = SalvageUnionReference.Systems.findAll(
-    (s) => typeof s.techLevel === 'number' && s.techLevel === tl && isWeaponSystem(s)
+    s => typeof s.techLevel === 'number' && s.techLevel === tl && isWeaponSystem(s)
   )[1]
   if (!found) throw new Error(`no second weapons system at TL ${tl}`)
   return getEntitySlug(found)
@@ -436,7 +435,7 @@ function secondWeaponSlugAtTL(tl: number): string {
 
 function nonWeaponSlugAtTL(tl: number): string {
   const found = SalvageUnionReference.Systems.find(
-    (s) => typeof s.techLevel === 'number' && s.techLevel === tl && !isWeaponSystem(s)
+    s => typeof s.techLevel === 'number' && s.techLevel === tl && !isWeaponSystem(s)
   )
   if (!found) throw new Error(`no non-weapon system at TL ${tl}`)
   return getEntitySlug(found)
@@ -511,7 +510,7 @@ describe('crawlerCreationStepGate', () => {
     const complete = crawlerForm({
       name: 'Tin Lizzy',
       type: typeSlugOf('Battle'),
-      systems: [weaponSlugAtTL(1)],
+      systems: [weaponSlugAtTL(1)]
     })
     expect(crawlerCreationStepGate('review', complete).ok).toBe(true)
     expect(crawlerCreationStepGate('review', { ...complete, systems: [] }).ok).toBe(false)
@@ -525,7 +524,7 @@ describe('clampCrawlerCreationDraft', () => {
     const form = crawlerForm({
       name: 'Tin Lizzy',
       type: typeSlugOf('Battle'),
-      systems: [weaponSlugAtTL(1)],
+      systems: [weaponSlugAtTL(1)]
     })
     const { form: clamped, removed } = clampCrawlerCreationDraft(form)
     expect(removed).toEqual([])
@@ -535,7 +534,7 @@ describe('clampCrawlerCreationDraft', () => {
   it('drops an unresolvable type (and its crew entry)', () => {
     const form = crawlerForm({
       type: 'no-such-type',
-      crew: { 'no-such-type': { name: 'Ghost' } },
+      crew: { 'no-such-type': { name: 'Ghost' } }
     })
     const { form: clamped, removed } = clampCrawlerCreationDraft(form)
     expect(clamped.type).toBeNull()
@@ -548,7 +547,7 @@ describe('clampCrawlerCreationDraft', () => {
     const w2 = secondWeaponSlugAtTL(1)
     const form = crawlerForm({
       type: typeSlugOf('Engineering'), // 1 slot
-      systems: [nonWeaponSlugAtTL(1), weaponSlugAtTL(2), w1, w2],
+      systems: [nonWeaponSlugAtTL(1), weaponSlugAtTL(2), w1, w2]
     })
     const { form: clamped, removed } = clampCrawlerCreationDraft(form)
     // Illegal entries (non-weapon, TL2) dropped; then w2 (newest) clamped.
@@ -616,12 +615,12 @@ describe('the gates a restored or hand-edited draft can still trip', () => {
     const item = tech1EquipmentSlug()
     const three = pilotCreationStepGate('equipment', {
       ...legalForm(),
-      equipment: [item, item, item],
+      equipment: [item, item, item]
     })
     expect(three).toEqual({ ok: false, reason: 'Remove 1 equipment item to continue' })
     const five = pilotCreationStepGate('equipment', {
       ...legalForm(),
-      equipment: [item, item, item, item, item],
+      equipment: [item, item, item, item, item]
     })
     expect(five).toEqual({ ok: false, reason: 'Remove 3 equipment items to continue' })
   })
@@ -630,7 +629,7 @@ describe('the gates a restored or hand-edited draft can still trip', () => {
     // Mazona: SV 4, 7 system slots, 3 module slots; each item below is SV 1.
     const mazona = {
       ...legalMechForm(),
-      chassisName: slugOf('Mazona', SalvageUnionReference.Chassis),
+      chassisName: slugOf('Mazona', SalvageUnionReference.Chassis)
     }
     const pod = slugOf('Cargo Pod', SalvageUnionReference.Systems)
     const comms = slugOf('Comms Module', SalvageUnionReference.Modules)
@@ -638,14 +637,14 @@ describe('the gates a restored or hand-edited draft can still trip', () => {
       mechCreationStepGate('review', {
         ...mazona,
         systems: new Array<string>(8).fill(pod),
-        modules: [],
+        modules: []
       })
     ).toEqual({ ok: false, reason: 'Over System Slot capacity — remove Systems' })
     expect(
       mechCreationStepGate('review', {
         ...mazona,
         systems: [],
-        modules: new Array<string>(4).fill(comms),
+        modules: new Array<string>(4).fill(comms)
       })
     ).toEqual({ ok: false, reason: 'Over Module Slot capacity — remove Modules' })
   })

@@ -85,7 +85,7 @@ const ENTITY_ANCHORS = [
   'a.su-entity-mini__link',
   'a.su-card-title-link',
   '.su-ledger__name a',
-  'a.su-class-path__link',
+  'a.su-class-path__link'
 ].join(',')
 
 /**
@@ -99,9 +99,9 @@ export async function findDeadLinks(page: Page, within = 'body'): Promise<Findin
     ({ within, anchors }) => [
       ...new Set(
         [...(document.querySelector(within)?.querySelectorAll(anchors) ?? [])].map(
-          (a) => (a as HTMLAnchorElement).href
+          a => (a as HTMLAnchorElement).href
         )
-      ),
+      )
     ],
     { within, anchors: ENTITY_ANCHORS }
   )

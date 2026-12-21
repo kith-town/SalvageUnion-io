@@ -11,7 +11,7 @@ import { Ledger } from '../../index'
 const COLUMNS: LedgerColumn[] = [{ key: 'slots', label: 'Slots' }]
 const ROWS: LedgerRow[] = [
   { id: 'a', name: 'Railgun', cells: [2], detail: <p>Railgun rules</p> },
-  { id: 'b', name: 'Firewall', cells: [1], detail: <p>Firewall rules</p> },
+  { id: 'b', name: 'Firewall', cells: [1], detail: <p>Firewall rules</p> }
 ]
 
 describe('Ledger whole', () => {

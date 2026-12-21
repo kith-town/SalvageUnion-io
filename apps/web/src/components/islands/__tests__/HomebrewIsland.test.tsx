@@ -18,11 +18,11 @@ const body = (id: string, name: string, chassisRef: string) => ({
   systems: [],
   modules: [],
   cargoLots: [],
-  createdAt: '2026-10-22T00:00:00.000Z',
+  createdAt: '2026-10-22T00:00:00.000Z'
 })
 const ROWS = [
   { appId: 'pat-a', body: body('pat-a', 'Tow Rig', 'mule'), madeBy: 'Rosa', sharedAt: 2 },
-  { appId: 'pat-b', body: body('pat-b', 'Hauler Plus', 'mule'), madeBy: 'Ash', sharedAt: 1 },
+  { appId: 'pat-b', body: body('pat-b', 'Hauler Plus', 'mule'), madeBy: 'Ash', sharedAt: 1 }
 ]
 
 let fetchSpy: ReturnType<typeof spyOn> | undefined
@@ -43,7 +43,7 @@ afterEach(() => {
 
 async function settle() {
   await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
   })
 }
 
@@ -66,7 +66,7 @@ describe('on a chassis page', () => {
     expect(screen.getByRole('button', { name: 'Hide Homebrew' }).getAttribute('aria-pressed')).toBe(
       'true'
     )
-    const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+    const links = screen.getAllByRole('link').map(a => a.getAttribute('href'))
     expect(links).toEqual(['/build/p/pattern/pat-a', '/build/p/pattern/pat-b'])
     // One Ledger, a line a pattern, all of them at every width.
     expect(screen.getAllByRole('table')).toHaveLength(1)
@@ -114,7 +114,7 @@ describe('on the Homebrew page', () => {
     await settle()
     expect(asked).toEqual(['/homebrew/patterns.json'])
     // Each pattern's name opens it, and its row says who made it.
-    const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+    const links = screen.getAllByRole('link').map(a => a.getAttribute('href'))
     expect(document.querySelector('tbody')?.textContent).toContain('Rosa')
     expect(links).toEqual(['/build/p/pattern/pat-a', '/build/p/pattern/pat-b'])
   })

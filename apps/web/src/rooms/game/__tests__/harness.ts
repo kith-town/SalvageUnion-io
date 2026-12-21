@@ -3,7 +3,7 @@ import {
   crawlerFixture,
   mechFixture,
   npcFixture,
-  pilotFixture,
+  pilotFixture
 } from '../../../components/__tests__/fixtures'
 import { bunSql } from '../../__tests__/bunSql'
 import type { UnitParcel } from '../../handoff'
@@ -23,13 +23,13 @@ export const stubApplyOp: ApplyOp = (unit, op) => {
   if ('invalid' in op.patch) return { ok: false, reason: 'invalid', message: 'not a sheet field' }
   const fields = [...Object.keys(op.patch), ...(op.unset ?? [])]
   const base = op.baseSeq ?? unit.headSeq
-  const conflicts = fields.filter((f) => (unit.fieldSeqs[f] ?? 0) > base)
+  const conflicts = fields.filter(f => (unit.fieldSeqs[f] ?? 0) > base)
   if (conflicts.length > 0) return { ok: false, reason: 'conflict', fields: conflicts }
   const seq = unit.headSeq + 1
   const body = { ...unit.body, ...op.patch }
   for (const f of op.unset ?? []) delete body[f]
-  const before = Object.fromEntries(fields.map((f) => [f, unit.body[f] ?? null]))
-  const fieldSeqs = { ...unit.fieldSeqs, ...Object.fromEntries(fields.map((f) => [f, seq])) }
+  const before = Object.fromEntries(fields.map(f => [f, unit.body[f] ?? null]))
+  const fieldSeqs = { ...unit.fieldSeqs, ...Object.fromEntries(fields.map(f => [f, seq])) }
   return { ok: true, unit: { ...unit, body, headSeq: seq, fieldSeqs }, seq, before }
 }
 
@@ -50,7 +50,7 @@ export function emptyRoom(gameId = 'g1') {
   const room = new GameRoomLogic(sql, {
     applyOp: stubApplyOp,
     newId: () => `id-${++ids}`,
-    mintCode: () => `CODE${gameId.toUpperCase()}${++codes}`,
+    mintCode: () => `CODE${gameId.toUpperCase()}${++codes}`
   })
   return { room, sql, gameId }
 }
@@ -83,7 +83,7 @@ export const bodies = {
     pilotFixture({ id, name: `Pilot ${id}`, callsign: id, classRef: 'salvager' }),
   mech: (id: string) => mechFixture({ id, name: `Mech ${id}`, chassisRef: 'iron-mongrel' }),
   crawler: (id: string) => crawlerFixture({ id, name: `Crawler ${id}`, techLevel: 1 }),
-  npc: (id: string) => npcFixture({ id }),
+  npc: (id: string) => npcFixture({ id })
 }
 
 /** An op on `unitId` from the copy at `baseSeq`. */
@@ -96,7 +96,7 @@ export function op(unitId: string, patch: Record<string, unknown>, over: Partial
     kind: 'manual',
     source: 'live-sheet',
     patch,
-    ...over,
+    ...over
   } satisfies OpInput
 }
 
@@ -117,6 +117,6 @@ export function parcel(
     unit: { id, kind, ownerId, body, headSeq: 0, fieldSeqs: {}, publicRead: false, ...over },
     ops: [],
     links: [],
-    seat: null,
+    seat: null
   }
 }

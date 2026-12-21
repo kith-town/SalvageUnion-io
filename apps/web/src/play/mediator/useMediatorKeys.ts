@@ -13,13 +13,13 @@ import { ROLL_BUTTON } from '../useFindKey'
 /** What R and N press: the open action's Roll the die, and Next side. */
 const PRESSES: Readonly<Record<string, string>> = {
   r: `.su-play-act[data-open] ${ROLL_BUTTON}`,
-  n: '[data-initiative-next]',
+  n: '[data-initiative-next]'
 }
 
 function pressable(selector: string): HTMLElement | null {
   return (
     [...document.querySelectorAll<HTMLElement>(selector)].find(
-      (el) => el.closest('[hidden]') === null && !(el as HTMLButtonElement).disabled
+      el => el.closest('[hidden]') === null && !(el as HTMLButtonElement).disabled
     ) ?? null
   )
 }

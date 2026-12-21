@@ -23,7 +23,7 @@ const tier = (
 const RULES = '<details class="su-ability-open"><summary>Rules</summary><div>card</div></details>'
 
 const folds = (path: string) =>
-  scanPageWhole({ path, one: ONE_FOLD, pattern: PATTERN_FOLD }).filter((f) => f.startsWith('fold:'))
+  scanPageWhole({ path, one: ONE_FOLD, pattern: PATTERN_FOLD }).filter(f => f.startsWith('fold:'))
 
 describe('R43: one fold, an Ability unfolding its rules on a class page', () => {
   beforeEach(() => {

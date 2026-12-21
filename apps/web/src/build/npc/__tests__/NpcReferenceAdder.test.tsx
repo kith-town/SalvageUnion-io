@@ -13,7 +13,7 @@ async function search(text: string) {
   )
   await act(async () => {
     fireEvent.change(screen.getByPlaceholderText('Add an action or trait from the reference'), {
-      target: { value: text },
+      target: { value: text }
     })
   })
 }

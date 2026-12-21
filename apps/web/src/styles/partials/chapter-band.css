@@ -38,7 +38,7 @@
    stands on the page measure, the header's edges, so the title plate and its
    buttons never sit wider than the header (Jrvs). */
 .su-chapter-band[data-measured]
-:is(.su-chapter-band__row, .su-chapter-band__eyebrow, .su-chapter-band__corner) {
+  :is(.su-chapter-band__row, .su-chapter-band__eyebrow, .su-chapter-band__corner) {
   max-width: var(--su-band-measure);
 }
 
@@ -148,10 +148,10 @@
    by the same gutters without being a `PageShell` (`LiveSheet`). It comes after
    the band's own padding so it wins at every width. */
 :is(
-  .su-page-shell > .su-chapter-band[data-layout='bleed']:first-child,
-  .su-page-gutters > .su-chapter-band[data-layout='bleed']
-):not([data-measured])
-:is(.su-chapter-band__row, .su-chapter-band__corner, .su-chapter-band__eyebrow) {
+    .su-page-shell > .su-chapter-band[data-layout='bleed']:first-child,
+    .su-page-gutters > .su-chapter-band[data-layout='bleed']
+  ):not([data-measured])
+  :is(.su-chapter-band__row, .su-chapter-band__corner, .su-chapter-band__eyebrow) {
   padding-inline: var(--su-page-gutter-inline);
 }
 

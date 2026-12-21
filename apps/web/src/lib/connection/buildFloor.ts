@@ -60,7 +60,7 @@ export function reloadOnceServed(
   let cancelTimer: (() => void) | null = null
 
   const attempt = (nextDelay: number) => {
-    void served().then((yes) => {
+    void served().then(yes => {
       if (cancelled) return
       if (yes) {
         reload()
@@ -90,7 +90,7 @@ function useFloor(): number | undefined {
   useEffect(() => {
     let live = true
     const check = () =>
-      void askFloor().then((answer) => {
+      void askFloor().then(answer => {
         if (live && answer !== undefined) setFloor(answer)
       })
     check()

@@ -84,7 +84,7 @@ export function useMechSheetActions({
   store,
   storeState,
   crawler,
-  pilotAbilities,
+  pilotAbilities
 }: MechSheetActionsOptions): MechSheetActions {
   // Soft warnings (ADR-021) on the one mech BUILD edit the rules
   // evaluate: system removal. Play-state writes (SP/EP/heat, conditions, item
@@ -94,8 +94,8 @@ export function useMechSheetActions({
   const softWarnings = useSoftWarnings({
     entityType: 'mech',
     entityId: mech.id,
-    toSnapshot: (m) => ({ systems: m.systems.map((ref) => ({ ref })) }),
-    store,
+    toSnapshot: m => ({ systems: m.systems.map(ref => ({ ref })) }),
+    store
   })
   const [warningSubtitle, setWarningSubtitle] = useState<string | null>(null)
 
@@ -132,7 +132,7 @@ export function useMechSheetActions({
   }
 
   /** Partial merge on this mech, reading the freshest record when needed. */
-  const patchMech: SheetPatch = (input) => {
+  const patchMech: SheetPatch = input => {
     const fields = typeof input === 'function' ? input(freshMech()) : input
     write(fields)
   }
@@ -245,7 +245,7 @@ export function useMechSheetActions({
     const prev = (kind === 'system' ? fresh.systemConditions : fresh.moduleConditions) ?? {}
     const nextMap: Record<string, ItemCondition> = {
       ...prev,
-      [slug]: 'intact',
+      [slug]: 'intact'
     }
     await writeAwait(
       kind === 'system' ? { systemConditions: nextMap } : { moduleConditions: nextMap }
@@ -291,7 +291,7 @@ export function useMechSheetActions({
     confirmBuildEdit: () => {
       runWrite(() => softWarnings.saveAnyway())
       setWarningSubtitle(null)
-    },
+    }
   }
 }
 

@@ -69,7 +69,7 @@ const TONE = {
   info: 'info',
   success: 'success',
   error: 'danger',
-  warning: 'warning',
+  warning: 'warning'
 } as const satisfies Record<ToastType, ToastTone>
 
 let serial = 0
@@ -113,7 +113,7 @@ export function documentToaster(doc: Document = document): StToaster {
 function load(made: StToaster): Promise<void> {
   const mine: Promise<void> = import('kithtown/ui/toaster')
     .then(
-      () => new Promise<void>((done) => setTimeout(done, settleMs)),
+      () => new Promise<void>(done => setTimeout(done, settleMs)),
       () => {
         made.remove()
       }
@@ -160,7 +160,7 @@ function lineOf(record: ReturnType<StToaster['list']>[number]): ToastLine {
   const { type, duration, closeButton } = posted.get(record.id) ?? {
     type: 'default',
     duration: TOAST_MS,
-    closeButton: false,
+    closeButton: false
   }
   return {
     id: record.id,
@@ -170,7 +170,7 @@ function lineOf(record: ReturnType<StToaster['list']>[number]): ToastLine {
     closeButton,
     ...(record.description === undefined ? {} : { description: record.description }),
     ...(record.action === undefined ? {} : { action: record.action }),
-    ...(record.cancel === undefined ? {} : { cancel: record.cancel }),
+    ...(record.cancel === undefined ? {} : { cancel: record.cancel })
   }
 }
 
@@ -182,7 +182,7 @@ function say(type: ToastType) {
     const duration = acts ? ACTION_TOAST_MS : (options.duration ?? TOAST_MS)
     // A long one carries a close (Sonner's swipe is gone), as does one with an action.
     const closeButton = acts || options.closeButton === true || duration >= ACTION_TOAST_MS
-    withToaster((toaster) => {
+    withToaster(toaster => {
       // One shown again under its id keeps its place, and is replaced in place.
       for (const old of toaster.list()) {
         if (old.id === id || (options.besideActions === true && old.action !== undefined)) continue
@@ -199,14 +199,14 @@ function say(type: ToastType) {
         ...(options.description ? { description: options.description } : {}),
         ...(options.action === undefined ? {} : { action: options.action }),
         ...(options.cancel === undefined ? {} : { cancel: options.cancel }),
-        onDismiss: (record) => {
+        onDismiss: record => {
           const line = lineOf(record)
-          if (toaster.list().every((each) => each.id !== id)) posted.delete(id)
+          if (toaster.list().every(each => each.id !== id)) posted.delete(id)
           options.onDismiss?.(line)
         },
         ...(options.onAutoClose === undefined
           ? {}
-          : { onAutoClose: (record) => options.onAutoClose?.(lineOf(record)) }),
+          : { onAutoClose: record => options.onAutoClose?.(lineOf(record)) })
       })
     })
     return id
@@ -234,7 +234,7 @@ export const toast: Say & {
   dismiss: (id?: ToastId) => {
     if (document.querySelector('st-toaster') === null) return
     // After any post still waiting on a new toaster, so it is taken away too.
-    withToaster((toaster) => toaster.dismiss(id))
+    withToaster(toaster => toaster.dismiss(id))
   },
-  getToasts: () => (loadedToaster()?.list() ?? []).map(lineOf),
+  getToasts: () => (loadedToaster()?.list() ?? []).map(lineOf)
 })

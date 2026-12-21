@@ -137,7 +137,7 @@ export function collectReferencedActionNames(input: CollectReferencedActionsInpu
     ...input.modules,
     ...input.abilities,
     ...input.equipment,
-    ...input.otherEntities,
+    ...input.otherEntities
   ]
 
   for (const name of collectActionsFromEntities(fromEntities)) {
@@ -247,8 +247,8 @@ export function findOrphans(
   referencedNames: Set<string>
 ): OrphanResult[] {
   return rows
-    .filter((row) => typeof row.name === 'string' && !referencedNames.has(row.name as string))
-    .map((row) => ({ file, name: row.name as string }))
+    .filter(row => typeof row.name === 'string' && !referencedNames.has(row.name as string))
+    .map(row => ({ file, name: row.name as string }))
 }
 
 // ─── config: intentional-orphan allowlist ──────────────────────────────────
@@ -325,7 +325,7 @@ const INTENTIONAL_ORPHANS: AllowlistEntry[] = [
   { file: 'modules.json', name: 'Reactor Transference' },
   { file: 'modules.json', name: 'Goflow Plant Growing System' },
   { file: 'modules.json', name: 'Pop Goes The Weasel' },
-  { file: 'modules.json', name: 'Meld Regenerator' },
+  { file: 'modules.json', name: 'Meld Regenerator' }
 ]
 
 export type OrphanCheckResult = {
@@ -361,8 +361,8 @@ export function runOrphanCheck(filesByName: Record<string, unknown[]>): OrphanCh
   const traits = get('traits.json')
   const keywords = get('keywords.json')
 
-  const allSystemNames = new Set(systems.map((s) => s.name as string))
-  const allModuleNames = new Set(modules.map((m) => m.name as string))
+  const allSystemNames = new Set(systems.map(s => s.name as string))
+  const allModuleNames = new Set(modules.map(m => m.name as string))
 
   const referencedActionNames = collectReferencedActionNames({
     systems,
@@ -380,8 +380,8 @@ export function runOrphanCheck(filesByName: Record<string, unknown[]>): OrphanCh
       ...squads,
       ...traits,
       ...keywords,
-      ...vehicles,
-    ],
+      ...vehicles
+    ]
   })
 
   const referencedSystemNames = collectReferencedLoadoutNames('systems', {
@@ -389,20 +389,20 @@ export function runOrphanCheck(filesByName: Record<string, unknown[]>): OrphanCh
     vehicles,
     drones,
     bioTitans,
-    knownNames: allSystemNames,
+    knownNames: allSystemNames
   })
 
   const referencedModuleNames = collectReferencedLoadoutNames('modules', {
     chassis,
     drones,
     bioTitans,
-    knownNames: allModuleNames,
+    knownNames: allModuleNames
   })
 
   const allOrphans: OrphanResult[] = [
     ...findOrphans('actions.json', actions, referencedActionNames),
     ...findOrphans('systems.json', systems, referencedSystemNames),
-    ...findOrphans('modules.json', modules, referencedModuleNames),
+    ...findOrphans('modules.json', modules, referencedModuleNames)
   ]
 
   const { unexpected, allowlisted, staleAllowlist } = partitionOrphansByAllowlist(

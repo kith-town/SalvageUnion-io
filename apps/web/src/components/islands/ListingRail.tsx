@@ -31,7 +31,7 @@ export function ListingPrinted({
   levels,
   words,
   count,
-  total,
+  total
 }: {
   levels: readonly TechLevel[]
   /** The other filters as set; an unset one is empty. */
@@ -95,7 +95,7 @@ type RailFilters = {
 const VIEW_LABELS: Record<ListingView, string> = {
   catalog: 'Catalog',
   tree: 'Tree',
-  list: 'List',
+  list: 'List'
 }
 
 const NO_FILTERS: RailFilters = { techLevels: new Set(), source: '', tree: '', name: '' }
@@ -128,7 +128,7 @@ const IDLE: RailActions = {
   setWeapons: noop,
   setView: noop,
   toggleFacets: noop,
-  focusResults: noop,
+  focusResults: noop
 }
 
 function noop() {
@@ -182,7 +182,7 @@ export function ListingRail({
   actions,
   awaitsIsland = false,
   status,
-  part = 'all',
+  part = 'all'
 }: ListingRailProps) {
   const on = actions ?? IDLE
   // One count rule: the toolbar (the name filter and every facet the listing
@@ -226,8 +226,8 @@ export function ListingRail({
           type="search"
           name="name-filter"
           value={filters.name}
-          onChange={(e) => on.setName(e.target.value)}
-          onKeyDown={(e) => {
+          onChange={e => on.setName(e.target.value)}
+          onKeyDown={e => {
             if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
             e.preventDefault()
             on.focusResults()
@@ -260,7 +260,7 @@ export function ListingRail({
       {part === 'all' && <span className="su-rail__spring" />}
       {showView && (
         <Segmented label={islandsCopy('view')} className="su-rail__view">
-          {views.map((option) => (
+          {views.map(option => (
             <SegmentedOption
               key={option}
               pressed={view === option}
@@ -281,7 +281,7 @@ export function ListingRail({
               <SegmentedOption pressed={filters.techLevels.size === 0} onClick={on.clearTechLevels}>
                 {islandsCopy('all')}
               </SegmentedOption>
-              {techLevels.map((level) => (
+              {techLevels.map(level => (
                 <SegmentedOption
                   key={String(level)}
                   numeral={typeof level === 'number'}
@@ -301,10 +301,10 @@ export function ListingRail({
               className={MENU}
               data-on={filters.source ? true : undefined}
               value={filters.source}
-              onChange={(e) => on.setSource(e.target.value)}
+              onChange={e => on.setSource(e.target.value)}
             >
               <option value="">{islandsCopy('allSources')}</option>
-              {sources.map((source) => (
+              {sources.map(source => (
                 <option key={source} value={source}>
                   {shortSource(source)}
                 </option>
@@ -318,10 +318,10 @@ export function ListingRail({
               className={MENU}
               data-on={filters.tree ? true : undefined}
               value={filters.tree}
-              onChange={(e) => on.setTree(e.target.value)}
+              onChange={e => on.setTree(e.target.value)}
             >
               <option value="">{islandsCopy('allTrees', { count: trees.length })}</option>
-              {trees.map((tree) => (
+              {trees.map(tree => (
                 <option key={tree} value={tree}>
                   {tree}
                 </option>
@@ -335,10 +335,10 @@ export function ListingRail({
               className={MENU}
               data-on={filters.trait ? true : undefined}
               value={filters.trait ?? ''}
-              onChange={(e) => on.setTrait(e.target.value)}
+              onChange={e => on.setTrait(e.target.value)}
             >
               <option value="">{islandsCopy('allTraits', { count: traits.length })}</option>
-              {traits.map((trait) => (
+              {traits.map(trait => (
                 <option key={trait} value={trait}>
                   {trait}
                 </option>
@@ -352,10 +352,10 @@ export function ListingRail({
               className={MENU}
               data-on={filters.range ? true : undefined}
               value={filters.range ?? ''}
-              onChange={(e) => on.setRange(e.target.value)}
+              onChange={e => on.setRange(e.target.value)}
             >
               <option value="">{islandsCopy('anyRange')}</option>
-              {fields?.ranges.map((range) => (
+              {fields?.ranges.map(range => (
                 <option key={range} value={range}>
                   {range}
                 </option>
@@ -369,10 +369,10 @@ export function ListingRail({
               className={MENU}
               data-on={filters.action ? true : undefined}
               value={filters.action ?? ''}
-              onChange={(e) => on.setAction(e.target.value)}
+              onChange={e => on.setAction(e.target.value)}
             >
               <option value="">{islandsCopy('anyAction')}</option>
-              {fields?.actions.map((action) => (
+              {fields?.actions.map(action => (
                 <option key={action} value={action}>
                   {action}
                 </option>

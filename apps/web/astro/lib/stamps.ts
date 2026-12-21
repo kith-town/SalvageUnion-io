@@ -40,7 +40,7 @@ function render(tag: string, markup: string): Promise<string> {
   const cached = rendered.get(markup)
   if (cached) return cached
   const html = (tag === 'randsum-rolls-by' ? renderRandsum(markup) : renderKithTown(markup)).then(
-    (out) => {
+    out => {
       // A tag the kit did not render would ship an empty box: refuse the build.
       if (!out.includes('<template shadowroot')) {
         throw new Error(`[build] ${tag} rendered no shadow root`)
@@ -78,7 +78,7 @@ async function replaceAll(
 async function renderCitation([
   ,
   attributes = '',
-  children = '',
+  children = ''
 ]: RegExpExecArray): Promise<string> {
   const empty = `<st-citation${attributes}></st-citation>`
   const html = await render('st-citation', empty)

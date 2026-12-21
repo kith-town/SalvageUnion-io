@@ -42,7 +42,7 @@ test(
       // --- 2. Invite → join: joining lands on the Game's page in Play ---
       expect(await joinByInvite(player.page, token)).toBe(gameId)
       await expect(player.page.getByRole('heading', { level: 1, name: GAME })).toBeVisible({
-        timeout: 20_000,
+        timeout: 20_000
       })
 
       // --- 3. Move the pilot in from the Training Bay, in Build ---
@@ -50,14 +50,14 @@ test(
       await expect(
         player.page.getByRole('heading', { level: 1, name: 'Training Bay' })
       ).toBeVisible({
-        timeout: 20_000,
+        timeout: 20_000
       })
       await moveToGame(player.page, PILOT, GAME)
       // His mech came with the copy and goes with him, still assigned: nothing to ask.
       await expect(
         player.page.getByText(`Moved ${PILOT} and Scrapper to ${GAME}.`).first()
       ).toBeVisible({
-        timeout: 20_000,
+        timeout: 20_000
       })
       await openApp(player.page, `/campaigns/${gameId}`)
       await expect(

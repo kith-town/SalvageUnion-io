@@ -75,7 +75,7 @@ describe('watchInteraction', () => {
 
     redraw()
     let pressed = ''
-    q('button').addEventListener('click', (e) => {
+    q('button').addEventListener('click', e => {
       pressed = (e.currentTarget as HTMLElement).dataset.tl ?? ''
     })
     replayInteraction(host, watch.finish())
@@ -113,9 +113,7 @@ describe('watchInteraction', () => {
 
     redraw()
     const changes: string[] = []
-    q('select').addEventListener('change', (e) =>
-      changes.push((e.target as HTMLSelectElement).value)
-    )
+    q('select').addEventListener('change', e => changes.push((e.target as HTMLSelectElement).value))
     const pending = watch.finish()
     expect(pending.changes).toHaveLength(1)
     replayInteraction(host, pending)
@@ -200,7 +198,7 @@ describe('watchInteraction with a page-wide trigger', () => {
     expect(tap.defaultPrevented).toBe(true)
     const heard: string[] = []
     for (const type of ['pointerdown', 'pointerup', 'click'])
-      trigger.addEventListener(type, (event) => {
+      trigger.addEventListener(type, event => {
         heard.push(`${type}:${(event as PointerEvent).pointerType ?? ''}`)
         event.preventDefault()
       })
@@ -220,8 +218,8 @@ describe('watchInteraction with a page-wide trigger', () => {
     const watch = watchInteraction(host, () => {}, { trigger: '[data-peek]' })
     trigger.focus()
     const seen: string[] = []
-    document.addEventListener('focusin', (e) => seen.push((e.target as Element).tagName), {
-      once: true,
+    document.addEventListener('focusin', e => seen.push((e.target as Element).tagName), {
+      once: true
     })
     replayInteraction(host, watch.finish())
     expect(seen).toEqual(['A'])
@@ -235,8 +233,8 @@ describe('watchInteraction with a page-wide trigger', () => {
     const hovered = (selector: string) => selector === ':hover' || matches(selector)
     spyOn(trigger, 'matches').mockImplementation(hovered as typeof trigger.matches)
     const seen: string[] = []
-    document.addEventListener('pointerover', (e) => seen.push((e.target as Element).tagName), {
-      once: true,
+    document.addEventListener('pointerover', e => seen.push((e.target as Element).tagName), {
+      once: true
     })
     replayInteraction(host, watch.finish())
     expect(seen).toEqual(['A'])

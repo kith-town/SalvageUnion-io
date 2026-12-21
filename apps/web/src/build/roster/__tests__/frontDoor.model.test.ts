@@ -23,7 +23,7 @@ function renderFrontDoor(schemas: 'subset' | 'all'): { markup: string; stderr: s
   const proc = Bun.spawnSync(['bun', '-e', script], {
     cwd: import.meta.dir,
     stdout: 'pipe',
-    stderr: 'pipe',
+    stderr: 'pipe'
   })
   expect(proc.exitCode).toBe(0)
   return { markup: proc.stdout.toString(), stderr: proc.stderr.toString() }

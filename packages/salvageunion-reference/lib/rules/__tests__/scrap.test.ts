@@ -11,7 +11,7 @@ import {
   crawlerUpkeepCost,
   nextTierUpgradeCost,
   scrapCostFor,
-  tierUpgradeCost,
+  tierUpgradeCost
 } from '../scrap'
 import type { ScrapableItem } from '../types'
 
@@ -41,7 +41,7 @@ describe('scrapCostFor', () => {
     if (!system) return
     const item: ScrapableItem = {
       salvageValue: system.salvageValue,
-      techLevel: system.techLevel as 1,
+      techLevel: system.techLevel as 1
     }
     expect(scrapCostFor(item)).toBe(system.salvageValue)
   })
@@ -79,7 +79,7 @@ describe('tierUpgradeCost', () => {
 
   it('verifies crawler tech level data is present for all levels 1-5', () => {
     for (let tl = 1; tl <= 5; tl++) {
-      const record = SalvageUnionReference.CrawlerTechLevels.find((r) => r.techLevel === tl)
+      const record = SalvageUnionReference.CrawlerTechLevels.find(r => r.techLevel === tl)
       expect(record).toBeDefined()
       expect(record?.upgradeCost).not.toBeNull()
     }
@@ -89,7 +89,7 @@ describe('tierUpgradeCost', () => {
 describe('crawler tier costs from crawler-tech-levels.json (p.218)', () => {
   it("reads each tier's Upkeep and next-tier Upgrade cost", () => {
     for (const tl of [1, 2, 3, 4, 5, 6]) {
-      const tier = SalvageUnionReference.CrawlerTechLevels.find((r) => r.techLevel === tl)
+      const tier = SalvageUnionReference.CrawlerTechLevels.find(r => r.techLevel === tl)
       expect(crawlerUpkeepCost(tl)).toBe(tier?.upkeepCost ?? -1)
       expect(nextTierUpgradeCost(tl)).toBe(tier === undefined ? -1 : tier.upgradeCost)
     }

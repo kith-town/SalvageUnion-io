@@ -28,13 +28,13 @@ import { applyEdits, modify, parse as parseJsonc } from 'jsonc-parser'
 const DEFAULT_FORMATTING: FormattingOptions = {
   tabSize: 2,
   insertSpaces: true,
-  eol: '\n',
+  eol: '\n'
 }
 
 export type EntityMatcher = { id: string } | { name: string }
 
 function findEntityIndex(entities: unknown[], matcher: EntityMatcher): number {
-  return entities.findIndex((e) => {
+  return entities.findIndex(e => {
     if (e === null || typeof e !== 'object') return false
     const record = e as Record<string, unknown>
     if ('id' in matcher) return record.id === matcher.id
@@ -73,7 +73,7 @@ export function addEntity(
 
   const edits = modify(source, [parsed.length], entity, {
     isArrayInsertion: true,
-    formattingOptions,
+    formattingOptions
   })
   return applyEdits(source, edits)
 }

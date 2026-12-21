@@ -66,7 +66,7 @@ const WORDS = {
   'copy-label': buildSharingCopy('copyPublicLink'),
   'copy-text': buildSharingCopy('copy'),
   'copied-text': atomsCopy('copied'),
-  'copy-failed': buildSharingCopy('couldNotCopy'),
+  'copy-failed': buildSharingCopy('couldNotCopy')
 }
 
 /** A slot's wrapper adds no box of its own. */
@@ -82,7 +82,7 @@ export function WhoCanSee({
   qr,
   aside,
   clipboardWriter,
-  children,
+  children
 }: WhoCanSeeProps) {
   const host = useRef<ShareHost>(null)
   const asked = useRef(onChange)
@@ -118,7 +118,7 @@ export function WhoCanSee({
       value: answer,
       label,
       description,
-      disabled: off,
+      disabled: off
     }))
     node.value = value ?? ''
     node.disabled = disabled

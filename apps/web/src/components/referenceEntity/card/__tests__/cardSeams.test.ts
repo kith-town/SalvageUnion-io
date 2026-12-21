@@ -18,7 +18,7 @@ import {
   resolveCardColors,
   resolveCardInteraction,
   resolveFrameWidth,
-  resolveHeaderHint,
+  resolveHeaderHint
 } from '../cardChrome'
 import { resolveNestedSections } from '../nestedSections'
 
@@ -27,23 +27,23 @@ const paragraph = (value: string): RefObjectContentBlock => ({ type: 'paragraph'
 describe('cardCells', () => {
   test('bonusCells drops zero and absent fields', () => {
     expect(bonusCells({ structurePoints: 2, energyPoints: 0 })).toEqual([
-      { key: 'bonus-structurePoints', label: 'Structure', bottomLabel: 'Points', value: '+2' },
+      { key: 'bonus-structurePoints', label: 'Structure', bottomLabel: 'Points', value: '+2' }
     ])
   })
 
   test('the host scaling level wins, floored at the entity base', () => {
     const entity = entityFixture('systems', { content: [] })
     const scalable = [
-      { id: 'c', cardinality: { min: 0, max: { scalesWith: 'techLevel' } } },
+      { id: 'c', cardinality: { min: 0, max: { scalesWith: 'techLevel' } } }
     ] as never
     expect(resolveTechScaling(entity, 2, scalable, { techLevel: 4 })).toMatchObject({
       effTechLevel: 4,
       techLevelDisplay: 4,
-      techLevelModified: true,
+      techLevelModified: true
     })
     expect(resolveTechScaling(entity, 3, scalable, { techLevel: 1 })).toMatchObject({
       effTechLevel: 3,
-      techLevelModified: false,
+      techLevelModified: false
     })
     // Not TL-scalable: the header keeps showing the base level.
     expect(resolveTechScaling(entity, 2, [], { techLevel: 4 }).techLevelDisplay).toBe(2)
@@ -57,16 +57,16 @@ describe('cardCells', () => {
       schemaName: 'chassis' as const,
       techLevel: 2 as const,
       techLevelDisplay: 2 as const,
-      techLevelModified: false,
+      techLevelModified: false
     }
     expect(buildHeaderStats({ ...base, asCompact: true, none: false })[0]).toMatchObject({
       key: 'tech-level',
       label: 'TL',
-      value: '2',
+      value: '2'
     })
     expect(buildHeaderStats({ ...base, asCompact: false, none: false })[0]).toMatchObject({
       label: 'Tech',
-      bottomLabel: 'Level',
+      bottomLabel: 'Level'
     })
     expect(buildHeaderStats({ ...base, asCompact: true, none: true })).toEqual([])
   })
@@ -78,13 +78,13 @@ describe('bodyBlocks', () => {
       content: [
         { type: 'paragraph', value: 'Lead.', lead: true },
         paragraph('Body.'),
-        paragraph('When damaged, it stops.'),
+        paragraph('When damaged, it stops.')
       ],
       damagedEffect: 'When damaged, it stops.',
       isGrantContext: true,
       selfActionContent: undefined,
       alwaysShow: false,
-      isGrantingAbility: false,
+      isGrantingAbility: false
     })
     expect(bodyBlocks).toEqual([paragraph('Body.')])
   })
@@ -96,11 +96,11 @@ describe('bodyBlocks', () => {
       isGrantContext: false,
       selfActionContent: [paragraph('Fires a long-range shot at a target. It is loud.')],
       alwaysShow: false,
-      isGrantingAbility: false,
+      isGrantingAbility: false
     })
     expect(bodyBlocks).toEqual([
       paragraph('A rifle.'),
-      paragraph('Fires a long-range shot at a target. It is loud.'),
+      paragraph('Fires a long-range shot at a target. It is loud.')
     ])
   })
 
@@ -110,20 +110,20 @@ describe('bodyBlocks', () => {
         paragraph(
           'Choose if your Long Rifle is a loud or quiet weapon. It gains the matching trait.'
         ),
-        paragraph('Your Long Rifle has the Hover trait.'),
+        paragraph('Your Long Rifle has the Hover trait.')
       ],
       damagedEffect: undefined,
       isGrantContext: false,
       selfActionContent: [
-        paragraph('Choose if it is a loud or quiet weapon and it gains the matching trait.'),
+        paragraph('Choose if it is a loud or quiet weapon and it gains the matching trait.')
       ],
       alwaysShow: false,
       isGrantingAbility: false,
-      entityName: 'Long Rifle',
+      entityName: 'Long Rifle'
     })
     expect(bodyBlocks).toEqual([
       paragraph('Your Long Rifle has the Hover trait.'),
-      paragraph('Choose if it is a loud or quiet weapon and it gains the matching trait.'),
+      paragraph('Choose if it is a loud or quiet weapon and it gains the matching trait.')
     ])
   })
 
@@ -134,7 +134,7 @@ describe('bodyBlocks', () => {
       isGrantContext: false,
       selfActionContent: undefined,
       isGrantingAbility: true,
-      grantedText: 'Grants a thing.',
+      grantedText: 'Grants a thing.'
     }
     expect(resolveBodyBlocks({ ...args, alwaysShow: false }).showBody).toBe(false)
     expect(resolveBodyBlocks({ ...args, alwaysShow: true }).showBody).toBe(true)
@@ -148,13 +148,13 @@ describe('bodyBlocks', () => {
     const { bodyBlocks } = resolveBodyBlocks({
       content: [
         { type: 'datavalues', label: 'You make this attack:', value: [] },
-        { type: 'datavalues', value: [] },
+        { type: 'datavalues', value: [] }
       ],
       damagedEffect: undefined,
       isGrantContext: false,
       selfActionContent: undefined,
       isGrantingAbility: false,
-      alwaysShow: false,
+      alwaysShow: false
     })
     expect(bodyBlocks).toEqual([paragraph('You make this attack:')])
   })
@@ -166,7 +166,7 @@ describe('bodyBlocks', () => {
         isPattern: false,
         asideLeadRequested: false,
         hasTrailingSection: false,
-        ...over,
+        ...over
       })
     expect(layout({})).toEqual({ asideLead: false, flat: true })
     expect(layout({ isPattern: true })).toEqual({ asideLead: true, flat: false })
@@ -185,20 +185,20 @@ describe('cardChrome', () => {
     const tl1 = { domain: 'gear' as const, bg: 'var(--color-tl-1)', bgColor: undefined }
     expect(resolveCardColors({ tone: tl1, isDown: false, fill: 'tone' })).toEqual({
       onBand: 'ink',
-      bandColor: 'var(--color-tl-1)',
+      bandColor: 'var(--color-tl-1)'
     })
     // A band it cannot resolve reads paper, the solid-tone case; a guide's
     // own colour wins over the domain tone.
     expect(resolveCardColors({ tone, isDown: false, fill: 'tone' })).toEqual({
       onBand: 'paper',
-      bandColor: 'red',
+      bandColor: 'red'
     })
   })
 
   test('an ink header is the ink banner whatever the tone; a damaged one dulls its band', () => {
     expect(resolveCardColors({ tone, isDown: false, fill: 'ink' })).toEqual({
       onBand: 'paper',
-      bandColor: 'var(--color-ink)',
+      bandColor: 'var(--color-ink)'
     })
     // Damaged dulls the band toward grey, never replacing it: the ink banner
     // stays dark and keeps paper text.
@@ -221,7 +221,7 @@ describe('cardChrome', () => {
     for (const fill of ['tone', 'ink'] as const) {
       expect(resolveCardColors({ tone, isDown: 'destroyed', fill })).toEqual({
         onBand: 'ink',
-        bandColor: GREY_HEADER,
+        bandColor: GREY_HEADER
       })
     }
   })
@@ -239,7 +239,7 @@ describe('cardChrome', () => {
     selectable: undefined,
     className: undefined,
     cardClickLabel: 'Mule',
-    frameWidth: 'var(--bw-entity)',
+    frameWidth: 'var(--bw-entity)'
   }
 
   test("the frame wears its band's paint, ink-40 with none (R38)", () => {
@@ -249,13 +249,13 @@ describe('cardChrome', () => {
       borderStyle: 'solid',
       borderTopWidth: 'var(--bw-entity)',
       // No band: never an outer frame's.
-      '--su-band': 'initial',
+      '--su-band': 'initial'
     })
     const banded = resolveCardInteraction({
       ...base,
       selectionRole: undefined,
       selected: undefined,
-      band: 'var(--color-chassis)',
+      band: 'var(--color-chassis)'
     })
     expect(banded.frameStyle).toMatchObject({ '--su-band': 'var(--color-chassis)' })
   })
@@ -275,7 +275,7 @@ describe('cardChrome', () => {
       ...base,
       onCardClick: undefined,
       selectionRole: 'radio',
-      selected: undefined,
+      selected: undefined
     }).outer
     expect(readOnly.interaction).toEqual({})
     expect(readOnly.radio).toBeUndefined()
@@ -285,13 +285,13 @@ describe('cardChrome', () => {
     const entity = Object.assign(
       entityFixture('actions', {
         name: 'Titanic Actions',
-        content: [paragraph('Intro.'), paragraph('Option one.')],
+        content: [paragraph('Intro.'), paragraph('Option one.')]
       }),
       { schemaName: 'actions' }
     )
     expect(resolveHeaderHint(entity, { isTitanicMeta: true })).toEqual({
       hintText: 'Intro.',
-      titanicBodyContent: [paragraph('Option one.')],
+      titanicBodyContent: [paragraph('Option one.')]
     })
   })
 })
@@ -307,7 +307,7 @@ describe('nestedSections', () => {
       depth: 0,
       isGrantingAbility: false,
       foldedAction: undefined,
-      droneLoadout: undefined,
+      droneLoadout: undefined
     })
     expect(page.canExpand).toBe(true)
     expect(page.patternList.length).toBeGreaterThan(0)
@@ -322,7 +322,7 @@ describe('nestedSections', () => {
       depth: 0,
       isGrantingAbility: false,
       foldedAction: undefined,
-      droneLoadout: undefined,
+      droneLoadout: undefined
     }
     for (const view of [undefined, pattern]) {
       const page = resolveNestedSections({ ...common, pattern: view, onPage: true })
@@ -343,7 +343,7 @@ describe('nestedSections', () => {
       depth: 0,
       isGrantingAbility: false,
       foldedAction: undefined,
-      droneLoadout: undefined,
+      droneLoadout: undefined
     }
     expect(resolveNestedSections(common).chassisAbilityEntities.length).toBeGreaterThan(0)
   })

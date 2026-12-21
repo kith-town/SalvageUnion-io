@@ -14,7 +14,7 @@ import type {
   RefMetaEntity,
   RefObjectBonusPerTechLevel,
   RefObjectChoice,
-  RefObjectContentBlock,
+  RefObjectContentBlock
 } from 'salvageunion-reference'
 import {
   facetCells,
@@ -23,7 +23,7 @@ import {
   laneMeasure,
   naturalContext,
   schemaDomain,
-  techLevelLabel,
+  techLevelLabel
 } from 'salvageunion-reference'
 import type { StatItem } from '../../containers/statsBarTypes'
 import type { ChoiceSelections } from '../choiceCard/choiceSelectionHelpers'
@@ -58,8 +58,8 @@ function toSubHeaderCell(cell: FacetCell): CardFacetCell {
       ...(cell.group ? { group: cell.group } : {}),
       ...(cell.actionType ? { actionType: cell.actionType } : {}),
       ...(cell.mention ? { mention: cell.mention } : {}),
-      ...(cell.modified ? { modified: true as const } : {}),
-    },
+      ...(cell.modified ? { modified: true as const } : {})
+    }
   }
 }
 
@@ -73,7 +73,7 @@ const BONUS_LABELS: [keyof RefObjectBonusPerTechLevel, string, string][] = [
   ['systemSlots', 'System', 'Slots'],
   ['moduleSlots', 'Module', 'Slots'],
   ['cargoCapacity', 'Cargo', 'Capacity'],
-  ['salvageValue', 'Salvage', 'Value'],
+  ['salvageValue', 'Salvage', 'Value']
 ]
 
 export type BonusCell = { key: string; label: string; bottomLabel: string; value: string }
@@ -146,15 +146,14 @@ export function resolveTechScaling(
             key: `dvbonus-${label.toLowerCase()}`,
             label,
             bottomLabel: typeof dv.unit === 'string' ? dv.unit : '',
-            value: `+${dv.perTechLevel}`,
+            value: `+${dv.perTechLevel}`
           })
         }
       }
     }
   }
   const isTechScalable =
-    perTechLevelByLabel.size > 0 ||
-    entityChoices.some((c) => typeof c.cardinality?.max === 'object')
+    perTechLevelByLabel.size > 0 || entityChoices.some(c => typeof c.cardinality?.max === 'object')
   // A crawler-level item reads the crawler's number wherever a crawler names
   // it, scaling or not: that number IS its Tech Level.
   const techLevelDisplay =
@@ -173,7 +172,7 @@ export function resolveTechScaling(
     techLevelDisplay,
     techLevelModified,
     perTechLevelByLabel,
-    dataValueBonuses,
+    dataValueBonuses
   }
 }
 
@@ -211,7 +210,7 @@ export function buildHeaderStats(options: {
         // Never 'actions' here — an action takes the `none` branch above.
         schemaName: schemaName === 'actions' ? undefined : schemaName,
         techLevel,
-        every: options.every,
+        every: options.every
       })
   // TECH LEVEL is a header headline stat (value box), NOT a label pill — a
   // size-aware label ("Tech Level" full / "TL" compact), placed first in the
@@ -233,7 +232,7 @@ export function buildHeaderStats(options: {
           group: 'provenance' as const,
           // A TL-scalable item shows the EFFECTIVE level; a heavier solid `modified`
           // frame when above base (controlled from without via `scalingParent`).
-          ...(options.techLevelModified ? { state: 'modified' as const } : {}),
+          ...(options.techLevelModified ? { state: 'modified' as const } : {})
         }
       : undefined
   const stats = [
@@ -241,16 +240,16 @@ export function buildHeaderStats(options: {
     // ATOM MODEL: compact = horizontal cells + SHORTFORM labels (SP, TL, Cargo, …).
     // Non-compact = the vertical value box with FULL two-line labels — the
     // slotsRequired stat reads "Slots" / "Required".
-    ...rawHeaderStats,
+    ...rawHeaderStats
   ]
   if (!options.budget) return stats
   const nature = schemaName === 'actions' || isDoEntity(entity) ? 'do' : 'have'
   const context = naturalContext({ domain: schemaDomain(schemaName), nature })
   const lane = laneMeasure(
     context,
-    stats.map((stat) => stat.label)
+    stats.map(stat => stat.label)
   )
-  return stats.filter((stat) => stat.key === 'tech-level' || stat.label === lane)
+  return stats.filter(stat => stat.key === 'tech-level' || stat.label === lane)
 }
 
 /**
@@ -283,6 +282,6 @@ export function resolveSubHeaderCells(options: {
     choices: options.entityChoices,
     selections: options.selections,
     perTechLevelByLabel: options.perTechLevelByLabel,
-    effTechLevel: options.effTechLevel,
+    effTechLevel: options.effTechLevel
   }).map(toSubHeaderCell)
 }

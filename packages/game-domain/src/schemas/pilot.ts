@@ -26,7 +26,7 @@ export const ChoiceSelectionsSchema = z.record(z.string(), z.array(z.string()))
 const InjurySchema = z
   .object({
     severity: z.enum(['minor', 'major']),
-    note: z.string(),
+    note: z.string()
   })
   .strict()
 
@@ -47,7 +47,7 @@ const GenericInventoryEntrySchema = z
 
     /** Optional quantity for stackable entries; absent means 1. */
     qty: z.number().int().min(1).optional(),
-    note: z.string().optional(),
+    note: z.string().optional()
   })
   .strict()
 
@@ -246,7 +246,7 @@ export const PilotSchema = z
       .object({
         background: z.boolean().optional(),
         keepsake: z.boolean().optional(),
-        motto: z.boolean().optional(),
+        motto: z.boolean().optional()
       })
       .strict()
       .optional(),
@@ -258,7 +258,7 @@ export const PilotSchema = z
     genericInventory: z.array(GenericInventoryEntrySchema).optional(),
 
     createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    updatedAt: z.string().datetime()
   })
   .strict()
 

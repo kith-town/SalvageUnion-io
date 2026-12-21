@@ -127,7 +127,7 @@ export function usePlayActions(play: Play, deps: PlayActionsDeps = {}): PlayActi
     kind: 'pilot',
     id: target.pilotId,
     links: liveStore.softLinks,
-    store: { get: (type, id) => store.get(type, id) },
+    store: { get: (type, id) => store.get(type, id) }
   })
   const pilot = store.get('pilot', target.pilotId) ?? play.pilot
   const crawler = composition.crawler
@@ -150,8 +150,8 @@ export function usePlayActions(play: Play, deps: PlayActionsDeps = {}): PlayActi
     // The companions' actions join the board (R65).
     companionActions: [
       ...(pilot ? buildCompanionActions({ kind: 'pilot', id: pilot.id }, pilot.partners) : []),
-      ...(mech ? buildCompanionActions({ kind: 'mech', id: mech.id }, mech.partners) : []),
-    ],
+      ...(mech ? buildCompanionActions({ kind: 'mech', id: mech.id }, mech.partners) : [])
+    ]
   })
   const { onHand, away } = splitOnHand(filterEntries(entries, filter, find))
 
@@ -196,14 +196,14 @@ export function usePlayActions(play: Play, deps: PlayActionsDeps = {}): PlayActi
     crawler,
     situation,
     resolving,
-    onResolving: (next) => {
+    onResolving: next => {
       if (next === null) return play.seat.clearResolving()
       // A Pilot ability used while Boarded switches its effect on (r8 A8):
       // the Mech's Effects list it once it is in force.
       const used = effectUsed(
         resolving,
         next,
-        entries.flatMap((e) => (e.kind === 'action' && e.key === next.ref ? [e.action] : []))[0],
+        entries.flatMap(e => (e.kind === 'action' && e.key === next.ref ? [e.action] : []))[0],
         situation === 'boarded' && mech !== null ? activatableEffects(mech, pilot?.abilities) : [],
         play.seat.seat.activeEffects
       )
@@ -214,7 +214,7 @@ export function usePlayActions(play: Play, deps: PlayActionsDeps = {}): PlayActi
     store,
     rollFor: deckRoll,
     heatScale,
-    salvageArea,
+    salvageArea
   })
 
   // Risen units are asked again the next time they go Down.
@@ -224,7 +224,7 @@ export function usePlayActions(play: Play, deps: PlayActionsDeps = {}): PlayActi
   }
   const { confirm, dialog } = useConfirm()
   const open = (key: string) => {
-    const entry = entries.find((e) => e.key === key)
+    const entry = entries.find(e => e.key === key)
     const down = entry?.kind === 'action' ? downUnit(entry.source, pilot, mech) : null
     if (down === null || actingDown.has(down.id)) return deck.open(key)
     confirm({
@@ -237,7 +237,7 @@ export function usePlayActions(play: Play, deps: PlayActionsDeps = {}): PlayActi
       onConfirm: () => {
         actingDown.add(down.id)
         deck.open(key)
-      },
+      }
     })
   }
 
@@ -269,6 +269,6 @@ export function usePlayActions(play: Play, deps: PlayActionsDeps = {}): PlayActi
     heatScale,
     closeOnly: closeRangeOnly(play.scene.conditions),
     rollFor,
-    store,
+    store
   }
 }

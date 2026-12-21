@@ -31,7 +31,7 @@ import { usePlayUnits } from './usePlayUnits'
 
 export function PlayUnitsColumn({
   play,
-  onClose,
+  onClose
 }: PlayColumnProps & {
   /** Below `lg` the pane has no tab of its own: its × goes back to Act. */
   onClose?: () => void
@@ -94,7 +94,7 @@ export function PlayUnitsColumn({
       ) : null}
       {units.hangar.length > 0 ? (
         <MiniGrid label={playCopy('hangar')} play>
-          {units.hangar.map((spare) => (
+          {units.hangar.map(spare => (
             <PlayHangarMech
               key={spare.mechId}
               name={spare.name}

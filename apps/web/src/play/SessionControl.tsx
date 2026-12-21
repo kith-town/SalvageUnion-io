@@ -21,20 +21,20 @@ const START = {
   display: 'inline-flex',
   flexDirection: 'column',
   gap: tokens.space[4],
-  maxWidth: '15rem',
+  maxWidth: '15rem'
 } satisfies CSSProperties
 
 const START_HINT = {
   color: 'inherit',
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  lineHeight: 1.3,
+  lineHeight: 1.3
 } satisfies CSSProperties
 
 export function SessionControl({
   session,
   inBar = false,
-  stay = false,
+  stay = false
 }: {
   session: GameSession | null
   /** On the Play bar's line: the hint drops under Start, over the page, on hover or focus. */

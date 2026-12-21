@@ -14,11 +14,11 @@ export function findSourceIssues(
 ): SourceIssue[] {
   const issues: SourceIssue[] = []
   for (const book of books) {
-    const found = records.filter((r) => r.name === book)
+    const found = records.filter(r => r.name === book)
     if (found.length !== 1) {
       issues.push({
         book,
-        detail: `is a source in SourceSchema but has ${found.length} records in sources.json; it needs exactly one`,
+        detail: `is a source in SourceSchema but has ${found.length} records in sources.json; it needs exactly one`
       })
     }
   }
@@ -30,7 +30,7 @@ export function findSourceIssues(
     if (record.source !== record.name) {
       issues.push({
         book: name,
-        detail: `cites "${String(record.source)}" as its source, not itself`,
+        detail: `cites "${String(record.source)}" as its source, not itself`
       })
     }
     if (typeof record.purchaseLink !== 'string' || record.purchaseLink.length === 0) {

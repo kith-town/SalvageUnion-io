@@ -14,7 +14,7 @@ import { AppBar } from '../AppBar'
 const CRUMBS = [
   { name: 'SRD', url: 'https://salvageunion.io/' },
   { name: 'Chassis', url: 'https://salvageunion.io/chassis/' },
-  { name: 'Gopher', url: 'https://salvageunion.io/chassis/gopher/' },
+  { name: 'Gopher', url: 'https://salvageunion.io/chassis/gopher/' }
 ]
 
 describe('AppBar', () => {
@@ -75,7 +75,7 @@ describe('AppBar', () => {
     expect(
       tools()
         .getAllByRole('link')
-        .map((tab) => tab.textContent)
+        .map(tab => tab.textContent)
     ).toEqual(['Reference', 'Build', 'Campaigns'])
     expect(tools().getByRole('link', { name: 'Campaigns' }).getAttribute('aria-current')).toBe(
       'true'
@@ -90,7 +90,7 @@ describe('AppBar', () => {
 
   test('one geometry for every tool: the area links, then each area’s rail; no density', () => {
     render(<AppBar product="build" referenceHref="/" buildHref="/" playHref="/campaigns/" />)
-    const navs = screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))
+    const navs = screen.getAllByRole('navigation').map(nav => nav.getAttribute('aria-label'))
     expect(navs[0]).toBe('Salvage Union tools')
     // Every other nav is an area's rail ("In …"), served for all three areas.
     expect(navs.slice(1)).toHaveLength(3)
@@ -145,18 +145,18 @@ describe('AppBar', () => {
     )
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const trails = doc.querySelectorAll('nav[aria-label="Breadcrumb"]')
-    expect(Array.from(trails).map((t) => t.className)).toEqual([
+    expect(Array.from(trails).map(t => t.className)).toEqual([
       'su-crumbs su-crumbs--bar',
-      'su-crumbs su-crumbs--row',
+      'su-crumbs su-crumbs--row'
     ])
     // The bar's trail lives inside the bar; the phone's row sits under it.
     expect(trails[0]?.closest('header')).not.toBeNull()
     expect(trails[1]?.closest('header')).toBeNull()
     for (const trail of trails) {
       expect(trail.querySelector('[aria-current="page"]')?.textContent).toBe('Gopher')
-      expect(Array.from(trail.querySelectorAll('a')).map((a) => a.textContent)).toEqual([
+      expect(Array.from(trail.querySelectorAll('a')).map(a => a.textContent)).toEqual([
         'SRD',
-        'Chassis',
+        'Chassis'
       ])
     }
     expect(doc.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0)

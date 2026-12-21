@@ -36,7 +36,7 @@ const PILOT = {
   keepsake: '',
   appearance: '',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 /** Open the sheet's "⋯" and pick `item`. */
@@ -54,7 +54,7 @@ async function confirmWith(title: string, label: string) {
   const dialog = await screen.findByRole('alertdialog', { name: title })
   await act(async () => {
     fireEvent.click(
-      Array.from(dialog.querySelectorAll('button')).find((b) => b.textContent === label) as Element
+      Array.from(dialog.querySelectorAll('button')).find(b => b.textContent === label) as Element
     )
   })
 }
@@ -69,7 +69,7 @@ describe('the sheet’s ⋯ writes', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
 
     await waitFor(() => expect(useUnits.getState().pilots).toHaveLength(2))
-    const copy = useUnits.getState().pilots.find((p) => p.id !== pilot.id)
+    const copy = useUnits.getState().pilots.find(p => p.id !== pilot.id)
     expect(copy?.name).toBe('Yara Voss 2')
     // Its callsign reads apart from the original's (r2 G6).
     expect(copy?.callsign).toBe('Ghost 2')

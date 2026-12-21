@@ -21,7 +21,7 @@ import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
   makeSingleUnitStore,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
 import { Sheet } from '../Sheet'
@@ -37,7 +37,7 @@ const basePilot = pilotFixture({
   name: 'Yara Voss',
   callsign: 'Ghost',
   currentHP: 10,
-  currentAP: 4,
+  currentAP: 4
 })
 
 function makeStubStore(pilot: Pilot, update?: ReturnType<typeof mock>) {
@@ -95,7 +95,7 @@ describe('Pilot sheet — adding conditions (#254)', () => {
       'pilot',
       basePilot.id,
       {
-        conditions: ['Exposed'],
+        conditions: ['Exposed']
       },
       LIVE_SHEET_MANUAL
     )
@@ -121,7 +121,7 @@ describe('Pilot sheet — adding conditions (#254)', () => {
       'pilot',
       pilot.id,
       {
-        conditions: ['Impaired', 'Exposed'],
+        conditions: ['Impaired', 'Exposed']
       },
       LIVE_SHEET_MANUAL
     )
@@ -172,7 +172,7 @@ describe('Pilot sheet — removing conditions (#254)', () => {
     renderPilotSheet(pilot, updateSpy)
 
     const removeButton = screen.getByRole('button', {
-      name: /remove condition exposed/i,
+      name: /remove condition exposed/i
     })
     await act(async () => {
       fireEvent.click(removeButton)
@@ -182,7 +182,7 @@ describe('Pilot sheet — removing conditions (#254)', () => {
       'pilot',
       pilot.id,
       {
-        conditions: ['Impaired'],
+        conditions: ['Impaired']
       },
       LIVE_SHEET_MANUAL
     )

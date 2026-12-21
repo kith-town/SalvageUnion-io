@@ -22,7 +22,7 @@ import {
   legacyItemHref,
   retiredDocPage,
   retiredSitePage,
-  retiredTarget,
+  retiredTarget
 } from '../redirects'
 import { getItemStaticPaths, getPatternStaticPaths, getSchemaStaticPaths } from '../staticPaths'
 
@@ -32,11 +32,11 @@ describe('_redirects', () => {
   it('sends an action’s old page to the one entity that has it', () => {
     expect(rules).toContainEqual({
       from: '/actions/hauling-all-day/',
-      to: '/abilities/hauling-all-day/',
+      to: '/abilities/hauling-all-day/'
     })
     expect(rules).toContainEqual({
       from: '/actions/armour-plating-genbu/',
-      to: '/bio-titans/genbu/',
+      to: '/bio-titans/genbu/'
     })
     // Several entities list it: the Worker sends it to the search instead.
     expect(actionMoves().some(({ from }) => from === '/actions/system-repair/')).toBe(false)
@@ -68,51 +68,51 @@ describe('_redirects', () => {
     const image = '/bio-titans/typhon/pattern/hill-worm.og.png'
     expect(rules).toContainEqual({
       from: '/schema/bio-titans/item/hill-worm-pattern-typhon.og.png',
-      to: image,
+      to: image
     })
     expect(rules).toContainEqual({ from: '/bio-titans/hill-worm-pattern-typhon.og.png', to: image })
     // The JSON API keeps its own grammar.
     expect(rules).toContainEqual({
       from: '/schema/bio-titans/item/hill-worm-pattern-typhon.json',
-      to: '/schema/bio-titans/item/typhon.json',
+      to: '/schema/bio-titans/item/typhon.json'
     })
   })
 
   it('points every page redirect at a generated pattern page', () => {
     const pages = new Set(
       getPatternStaticPaths().map(
-        (p) => `/${p.params.schemaId}/${p.params.itemId}/pattern/${p.params.patternId}/`
+        p => `/${p.params.schemaId}/${p.params.itemId}/pattern/${p.params.patternId}/`
       )
     )
-    const toPages = rules.filter((r) => r.to.includes('/pattern/') && r.to.endsWith('/'))
+    const toPages = rules.filter(r => r.to.includes('/pattern/') && r.to.endsWith('/'))
     expect(toPages.length).toBeGreaterThan(0)
     for (const rule of toPages) expect(pages.has(rule.to)).toBe(true)
   })
 
   it('points every image redirect at a generated pattern’s unfurl image', () => {
     const images = new Set(
-      getPatternStaticPaths().map((p) =>
+      getPatternStaticPaths().map(p =>
         ogImagePath(p.params.schemaId, p.params.itemId, p.params.patternId)
       )
     )
-    const toImages = rules.filter((r) => r.to.endsWith('.og.png'))
+    const toImages = rules.filter(r => r.to.endsWith('.og.png'))
     expect(toImages.length).toBeGreaterThan(0)
     for (const rule of toImages) expect(images.has(rule.to)).toBe(true)
   })
 
   it('sends Mech Monday’s old pages to pages that are still built', () => {
     const pages = new Set([
-      ...getSchemaStaticPaths().map((p) => schemaHref(p.params.schemaId)),
-      ...getItemStaticPaths().map((p) => itemHref(p.params.schemaId, p.params.itemId)),
+      ...getSchemaStaticPaths().map(p => schemaHref(p.params.schemaId)),
+      ...getItemStaticPaths().map(p => itemHref(p.params.schemaId, p.params.itemId))
     ])
     const gone = rules.filter(
-      (r) => r.from.startsWith('/sources/mech-monday') || r.from.includes('/gatecrasher/pattern/')
+      r => r.from.startsWith('/sources/mech-monday') || r.from.includes('/gatecrasher/pattern/')
     )
     expect(gone).toHaveLength(18)
     for (const rule of gone) expect(pages.has(rule.to)).toBe(true)
     expect(rules).toContainEqual({
       from: '/chassis/gatecrasher/pattern/kam/',
-      to: '/chassis/gatecrasher/',
+      to: '/chassis/gatecrasher/'
     })
   })
 
@@ -120,7 +120,7 @@ describe('_redirects', () => {
     const lines = redirectsEndpoint
       .body({} as RouteContext<Record<string, string>, unknown>)
       .split('\n')
-      .filter((line) => line.startsWith('/'))
+      .filter(line => line.startsWith('/'))
     expect(lines).toHaveLength(rules.length)
     for (const line of lines) expect(line).toMatch(/^\S+ {2}\S+ {2}301$/)
   })
@@ -164,7 +164,7 @@ describe('currentPathFor', () => {
       '/schema/',
       '/schema/chassis/item/',
       '/chassis/mule/',
-      '/about/',
+      '/about/'
     ]) {
       expect(currentPathFor(path)).toBeUndefined()
     }
@@ -219,7 +219,7 @@ describe('retiredTarget', () => {
       '/join/a/b',
       '/dashboard',
       '/sheet/nope/x',
-      '/pilots/x',
+      '/pilots/x'
     ]) {
       expect(retiredTarget(path)).toBeNull()
     }
@@ -251,7 +251,7 @@ describe('formerSitePath', () => {
       '/apple-touch-icon.png',
       '/apple-touch-icon-precomposed.png',
       '/apple-touch-icon-152x152.png',
-      '/build/apple-touch-icon-120x120-precomposed.png',
+      '/build/apple-touch-icon-120x120-precomposed.png'
     ]) {
       expect(formerSitePath(path)).toBe('/favicons/su/favicon-180.png')
     }
@@ -265,7 +265,7 @@ describe('formerSitePath', () => {
       '/actions/',
       '/actions/a/b/',
       '/roll-tables/core-mechanic-table/',
-      '/nope/',
+      '/nope/'
     ]) {
       expect(formerSitePath(path)).toBeUndefined()
     }

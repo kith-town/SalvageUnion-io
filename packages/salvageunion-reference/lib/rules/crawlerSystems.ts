@@ -20,5 +20,5 @@ import type { RefSystem } from '../schemas/index'
  */
 export function isWeaponSystem(system: RefSystem): boolean {
   const actions = SalvageUnionReference.resolveActions(system) ?? []
-  return actions.some((action) => action.damage != null)
+  return actions.some(action => action.damage != null)
 }

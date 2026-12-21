@@ -17,5 +17,5 @@ export const playSafetyCopy = messages({
   resume: 'Resume play',
   liftedYours: 'The Mediator lifted your Stop Sign. Play resumes.',
   couldNotShow: 'The Stop Sign could not be shown. Say so out loud.',
-  couldNotResume: 'Play could not be resumed. Try again.',
+  couldNotResume: 'Play could not be resumed. Try again.'
 })

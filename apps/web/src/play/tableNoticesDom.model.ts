@@ -14,7 +14,7 @@ const ROLE_SEEN = 'su-role-notice-seen'
 export function seenRoles(): string[] {
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(ROLE_SEEN) ?? '[]')
-    return Array.isArray(kept) ? kept.filter((id) => typeof id === 'string') : []
+    return Array.isArray(kept) ? kept.filter(id => typeof id === 'string') : []
   } catch {
     return []
   }
@@ -80,15 +80,15 @@ export function focusTheActions(): void {
     return
   }
   const uses = document.querySelectorAll<HTMLElement>('[data-action-key] button:not([disabled])')
-  const use = [...uses].find((button) => button.closest('[hidden]') === null)
+  const use = [...uses].find(button => button.closest('[hidden]') === null)
   ;(use ?? document.getElementById('main-content'))?.focus()
 }
 
 /** N on a Play screen (r7 A7): onto the top notice's first answer; false when it has none. */
 export function focusTopNotice(): boolean {
   const first = [
-    ...document.querySelectorAll<HTMLElement>('[data-table-notice] button:not([disabled])'),
-  ].find((button) => button.closest('[hidden]') === null)
+    ...document.querySelectorAll<HTMLElement>('[data-table-notice] button:not([disabled])')
+  ].find(button => button.closest('[hidden]') === null)
   first?.focus()
   return first !== undefined
 }

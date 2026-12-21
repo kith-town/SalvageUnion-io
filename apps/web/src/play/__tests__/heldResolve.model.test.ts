@@ -45,7 +45,7 @@ describe('HeldResolve', () => {
     const refused: HeldStep[] = []
     await held.send(
       () => Promise.reject(new Error('The table moved on while this was offline')),
-      (step) => refused.push(step)
+      step => refused.push(step)
     )
     expect(refused).toEqual([{ resolving: rolled, follows: opened }])
     expect(held.pending).toBe(false)

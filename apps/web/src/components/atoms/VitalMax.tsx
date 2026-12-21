@@ -53,7 +53,7 @@ export function VitalMax({ label, max, edit }: { label: string; max: number; edi
           inputMode="numeric"
           enterKeyHint="done"
           value={draft}
-          onChange={(event) => setDraft(event.target.value)}
+          onChange={event => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
           onBlur={commit}
           aria-label={atomsCopy('setMax', { label })}

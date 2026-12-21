@@ -23,7 +23,7 @@ export const feedbackCommand = {
       .setDescription(
         'Suggest an idea or report a problem (filed publicly on GitHub, without your name)'
       )
-      .addStringOption((option) =>
+      .addStringOption(option =>
         option
           .setName('kind')
           .setDescription('An idea, or something broken')
@@ -33,7 +33,7 @@ export const feedbackCommand = {
             { name: 'Report a problem', value: 'report' }
           )
       )
-      .addStringOption((option) =>
+      .addStringOption(option =>
         option
           .setName('text')
           .setDescription('What you would like, or what went wrong and where')
@@ -49,7 +49,7 @@ export const feedbackCommand = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral })
     const result = await site().feedback(interaction.user.id, kind, text)
     await interaction.editReply({
-      content: result.kind === 'ok' ? result.value.message : result.message,
+      content: result.kind === 'ok' ? result.value.message : result.message
     })
-  },
+  }
 }

@@ -15,7 +15,7 @@ export const SHEET_VITALS = {
   ap: { label: buildSheetCopy('abilityPoints'), short: 'AP' },
   sp: STAT_LABELS.structurePoints,
   ep: STAT_LABELS.energyPoints,
-  heat: STAT_LABELS.heatCapacity,
+  heat: STAT_LABELS.heatCapacity
 } as const satisfies Record<string, { label: string; short: string }>
 
 export type SheetVital = keyof typeof SHEET_VITALS

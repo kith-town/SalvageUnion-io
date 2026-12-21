@@ -44,7 +44,7 @@ export function newUnitSearch<K extends string>(
     mode: parseCreateMode(search.mode),
     // Always set: the root keeps the raw query, so an invalid `game` must be overwritten.
     game: parseGameParam(search.game),
-    ...slugs,
+    ...slugs
   } as NewUnitSearch<K>
 }
 

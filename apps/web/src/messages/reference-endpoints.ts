@@ -60,5 +60,5 @@ Shared sheets are public pages at {siteUrl}/build/p/{kind}/{id}`,
   llmsOtherPagesHeading: 'Other Pages',
   llmsOtherPages: `- About: {siteUrl}/about/
 - Dataset API: {siteUrl}/api/
-- Sitemap: {siteUrl}/sitemap-index.xml`,
+- Sitemap: {siteUrl}/sitemap-index.xml`
 })

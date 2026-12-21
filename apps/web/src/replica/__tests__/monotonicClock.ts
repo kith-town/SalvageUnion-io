@@ -64,7 +64,7 @@ export function installMonotonicClock(options: MonotonicClockOptions = {}): Mono
     get(target, prop, receiver) {
       if (prop === 'now') return tick
       return Reflect.get(target, prop, receiver)
-    },
+    }
   })
 
   globalThis.Date = patched
@@ -78,6 +78,6 @@ export function installMonotonicClock(options: MonotonicClockOptions = {}): Mono
     },
     peek() {
       return cursor
-    },
+    }
   }
 }

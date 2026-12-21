@@ -24,11 +24,11 @@ import { MakeACopy } from './MakeACopy'
 
 /** One store for every book crew's sheet: the templates never change, and their ids never collide. */
 const STARTER_STORE = makeReadOnlySheetStore({
-  pilots: STARTER_ROSTERS.flatMap((r) => r.pilots),
-  mechs: STARTER_ROSTERS.flatMap((r) => r.mechs),
-  crawlers: STARTER_ROSTERS.flatMap((r) => r.crawlers),
+  pilots: STARTER_ROSTERS.flatMap(r => r.pilots),
+  mechs: STARTER_ROSTERS.flatMap(r => r.mechs),
+  crawlers: STARTER_ROSTERS.flatMap(r => r.crawlers),
   npcs: [],
-  softLinks: STARTER_ROSTERS.flatMap((r) => r.softLinks),
+  softLinks: STARTER_ROSTERS.flatMap(r => r.softLinks)
 })
 
 const starterHref = (kind: EntityRef['type'], id: string) => `/starter/${kind}/${id}`

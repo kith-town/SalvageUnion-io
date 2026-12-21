@@ -24,7 +24,7 @@ export const ENCOUNTER_REF_SCHEMAS = [
   'bio-titans',
   'vehicles',
   'meld',
-  'drones',
+  'drones'
 ] as const
 const EncounterRefSchemaSchema = z.enum(ENCOUNTER_REF_SCHEMAS)
 
@@ -39,7 +39,7 @@ const MediatorTableIdSchema = z.enum([
   'retreat',
   'critical-damage',
   'critical-injury',
-  'heat-check',
+  'heat-check'
 ])
 
 /**
@@ -57,7 +57,7 @@ export const MediatorRollResultSchema = z
     /** Full outcome text from the table entry. */
     value: z.string(),
     /** ISO timestamp of when this result was rolled. */
-    rolledAt: z.string().datetime(),
+    rolledAt: z.string().datetime()
   })
   .strict()
 
@@ -87,7 +87,7 @@ export const EncounterNpcSchema = z
       .object({
         name: z.string().min(1),
         systems: z.array(z.string()),
-        modules: z.array(z.string()),
+        modules: z.array(z.string())
       })
       .strict()
       .optional(),
@@ -113,7 +113,7 @@ export const EncounterNpcSchema = z
          */
         kind: z.enum(NPC_TEMPLATE_KINDS).optional(),
         /** The design's Bio-Salvage Value, where it has one. */
-        bioSalvageValue: z.number().int().min(0).optional(),
+        bioSalvageValue: z.number().int().min(0).optional()
       })
       .strict()
       .optional(),
@@ -188,7 +188,7 @@ export const EncounterNpcSchema = z
       .optional(),
 
     createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    updatedAt: z.string().datetime()
   })
   .strict()
 

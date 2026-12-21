@@ -41,7 +41,7 @@ const blankPilot: Pilot = {
   currentHP: 10,
   currentAP: 5,
   createdAt: now,
-  updatedAt: now,
+  updatedAt: now
 }
 
 const blankMech: Mech = {
@@ -55,7 +55,7 @@ const blankMech: Mech = {
   conditions: [],
   currentHeat: 0,
   createdAt: now,
-  updatedAt: now,
+  updatedAt: now
 }
 
 const blankCrawler: Crawler = {
@@ -69,7 +69,7 @@ const blankCrawler: Crawler = {
   upgradePool: 0,
   currentSP: 20,
   createdAt: now,
-  updatedAt: now,
+  updatedAt: now
 }
 
 const lookup: EntityLookup = {
@@ -78,7 +78,7 @@ const lookup: EntityLookup = {
     if (type === 'mech' && id === blankMech.id) return blankMech
     if (type === 'crawler' && id === blankCrawler.id) return blankCrawler
     return null
-  },
+  }
 } as EntityLookup
 
 const noLinks: SoftLinkStore = makeSoftLinkStoreMock()

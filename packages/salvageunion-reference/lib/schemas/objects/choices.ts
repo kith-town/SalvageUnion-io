@@ -24,7 +24,7 @@ export const ChoiceOptionSchema = z
     label: z.string(),
     value: z.string(),
     description: z.string().optional(),
-    effects: z.array(ChoiceEffectSchema).optional(),
+    effects: z.array(ChoiceEffectSchema).optional()
   })
   .strict()
 
@@ -39,12 +39,12 @@ export const ChoiceConstraintsSchema = z
     scalesWithField: z
       .string()
       .describe('Dynamic max: resolve this field name from the parent entity to use as max')
-      .optional(),
+      .optional()
   })
   .strict()
-  .refine((data) => data.min === undefined || data.max === undefined || data.min <= data.max, {
+  .refine(data => data.min === undefined || data.max === undefined || data.min <= data.max, {
     message: 'min must be less than or equal to max',
-    path: ['min'],
+    path: ['min']
   })
 
 /**
@@ -55,7 +55,7 @@ export const ChoiceConstraintsSchema = z
 const CardinalitySchema = z
   .object({
     min: NonNegativeIntegerSchema,
-    max: z.union([NonNegativeIntegerSchema, z.object({ scalesWith: z.string() }).strict()]),
+    max: z.union([NonNegativeIntegerSchema, z.object({ scalesWith: z.string() }).strict()])
   })
   .strict()
 
@@ -81,7 +81,7 @@ const ChoiceSourceSchema = z.discriminatedUnion('kind', [
     .object({
       kind: z.literal('table'),
       rollTable: z.string(),
-      orChooseOwn: z.boolean().optional(),
+      orChooseOwn: z.boolean().optional()
     })
     .strict(),
   z.object({ kind: z.literal('options'), options: z.array(ChoiceOptionSchema) }).strict(),
@@ -95,14 +95,14 @@ const ChoiceSourceSchema = z.discriminatedUnion('kind', [
           field: z.string().optional(),
           min: NonNegativeIntegerSchema.optional(),
           max: NonNegativeIntegerSchema.optional(),
-          damageType: DamageTypeSchema.optional(),
+          damageType: DamageTypeSchema.optional()
         })
         .strict()
         .optional(),
-      reveals: z.boolean().optional(),
+      reveals: z.boolean().optional()
     })
     .strict(),
-  z.object({ kind: z.literal('systemVariant'), options: z.array(SystemModuleSchema) }).strict(),
+  z.object({ kind: z.literal('systemVariant'), options: z.array(SystemModuleSchema) }).strict()
 ])
 
 /**
@@ -123,7 +123,7 @@ export const ChoiceSchema = z
         lifetime: z
           .enum(['permanent', 'session'])
           .describe('permanent: recorded on sheet; session: made during gameplay')
-          .optional(),
+          .optional()
       })
       .strict()
   )

@@ -41,7 +41,7 @@ export const ACTION_TYPE_ORDER: readonly ActionTypeKey[] = [
   'Free',
   'Downtime',
   'Passive',
-  'Other',
+  'Other'
 ]
 
 /** The type filter above the list. */
@@ -52,7 +52,7 @@ export type TypeFilter = (typeof TYPE_FILTERS)[number]
 export function actionTypeOf(action: RefMetaAction): ActionTypeKey {
   const type = action.actionType
   if (type === 'DownTime') return 'Downtime'
-  return ACTION_TYPE_ORDER.find((t) => t === type) ?? 'Other'
+  return ACTION_TYPE_ORDER.find(t => t === type) ?? 'Other'
 }
 
 /** What an action not on hand is waiting for. */
@@ -62,7 +62,7 @@ export type Need = 'boarded' | 'downtime' | 'afterDowntime'
 export const NEED_TEXT: Record<Need, string> = {
   boarded: playCopy('needsBoarded'),
   downtime: playCopy('needsDowntime'),
-  afterDowntime: playCopy('afterDowntime'),
+  afterDowntime: playCopy('afterDowntime')
 }
 
 /** The Downtime actions the guide names that are not an action of a unit. */
@@ -71,7 +71,7 @@ export type DowntimeActionId = 'train' | 'craftTrade' | 'rumours'
 const DOWNTIME_ACTIONS: readonly { id: DowntimeActionId; name: string }[] = [
   { id: 'train', name: playCopy('trainYourPilot') },
   { id: 'craftTrade', name: 'Craft · Trade' },
-  { id: 'rumours', name: playCopy('gatherCantinaRumours') },
+  { id: 'rumours', name: playCopy('gatherCantinaRumours') }
 ]
 
 /** Whose action a row is. A companion's waits on what its host's would. */
@@ -142,12 +142,12 @@ export function buildActionList({
   pilotActions,
   mechActions,
   hasMech,
-  companionActions = [],
+  companionActions = []
 }: ActionListInput): ListEntry[] {
   const units: ListEntry[] = [
-    ...mechActions.map((action) => unitEntry(action, 'mech', situation)),
-    ...pilotActions.map((action) => unitEntry(action, 'pilot', situation)),
-    ...companionActions.map((action) => unitEntry(action, 'companion', situation)),
+    ...mechActions.map(action => unitEntry(action, 'mech', situation)),
+    ...pilotActions.map(action => unitEntry(action, 'pilot', situation)),
+    ...companionActions.map(action => unitEntry(action, 'companion', situation))
   ]
   const sorted = sayWhose(units)
   const field: Need | null = situation === 'downtime' ? 'afterDowntime' : null
@@ -161,7 +161,7 @@ export function buildActionList({
     key: `downtime:${id}`,
     id,
     name,
-    need: situation === 'downtime' ? null : 'downtime',
+    need: situation === 'downtime' ? null : 'downtime'
   }))
   return [...sorted, ...controls, ...downtime]
 }
@@ -177,7 +177,7 @@ function unitEntry(action: PlayAction, source: ActionSource, situation: Situatio
     type,
     source,
     action,
-    need: needFor(reach, type, situation),
+    need: needFor(reach, type, situation)
   }
 }
 
@@ -192,7 +192,7 @@ function sayWhose(entries: ListEntry[]): ListEntry[] {
     if (entry.kind !== 'action') continue
     sources.set(entry.name, (sources.get(entry.name) ?? new Set()).add(entry.source))
   }
-  return entries.map((entry) => {
+  return entries.map(entry => {
     if (entry.kind !== 'action' || entry.source === 'companion') return entry
     const whose = sources.get(entry.name)
     if (!(whose?.has('mech') && whose.has('pilot'))) return entry
@@ -207,7 +207,7 @@ function sayWhose(entries: ListEntry[]): ListEntry[] {
 /** Words a control row answers to in Find, besides its name. */
 const CONTROL_WORDS: Record<'reactor' | 'mount', string> = {
   reactor: playCopy('findWordsReactor'),
-  mount: playCopy('findWordsMount'),
+  mount: playCopy('findWordsMount')
 }
 
 /**
@@ -221,7 +221,7 @@ export function filterEntries(
   find: string
 ): ListEntry[] {
   const query = find.trim().toLowerCase()
-  return entries.filter((entry) => {
+  return entries.filter(entry => {
     if (filter !== 'All' && entry.kind === 'action' && entry.type !== filter) return false
     if (query === '') return true
     const words =
@@ -240,8 +240,8 @@ export function splitOnHand(entries: readonly ListEntry[]): {
   away: ListEntry[]
 } {
   return {
-    onHand: entries.filter((e) => e.need === null),
-    away: entries.filter((e) => e.need !== null),
+    onHand: entries.filter(e => e.need === null),
+    away: entries.filter(e => e.need !== null)
   }
 }
 

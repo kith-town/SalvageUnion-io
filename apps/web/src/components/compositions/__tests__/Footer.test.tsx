@@ -9,15 +9,15 @@ const LINKS = [
   { label: 'Changelog', href: '/changelog/' },
   { label: 'API', href: '/api/' },
   { label: 'Discord', href: '/bot/' },
-  { label: 'About', href: '/about/' },
+  { label: 'About', href: '/about/' }
 ]
 
 const GOPHER: FooterFoot = {
   printings: [
     { book: 'Workshop Manual', page: 112 },
-    { book: 'Starter Set (PC)', page: 26 },
+    { book: 'Starter Set (PC)', page: 26 }
   ],
-  measure: '75rem',
+  measure: '75rem'
 }
 
 /**
@@ -28,12 +28,12 @@ const GOPHER: FooterFoot = {
 const REQUIRED = [
   'Salvage Union is copyrighted by Leyline Press.',
   'Salvage Union and the “Powered by Salvage” logo are used with permission of Leyline Press, under the Salvage Union Open Game Licence 1.0b.',
-  'All Workshop Manual Images are used with special permission from Leyline Press.',
+  'All Workshop Manual Images are used with special permission from Leyline Press.'
 ]
 
 const STATES: [string, FooterFoot | undefined][] = [
   ['the rules band', undefined],
-  ['a book page’s foot', GOPHER],
+  ['a book page’s foot', GOPHER]
 ]
 
 describe('Footer', () => {
@@ -57,11 +57,11 @@ describe('Footer', () => {
           <Footer links={LINKS} poweredBySalvageUrl="/mark.webp" foot={foot} />
         )
         const marks = container.querySelector('.su-footer__marks')
-        expect([...(marks?.children ?? [])].map((child) => child.tagName.toLowerCase())).toEqual([
+        expect([...(marks?.children ?? [])].map(child => child.tagName.toLowerCase())).toEqual([
           'randsum-rolls-by',
           'st-kithtown-stamp',
           'st-jrvs-works-stamp',
-          'img',
+          'img'
         ])
       })
 
@@ -87,7 +87,7 @@ describe('Footer', () => {
           ['Changelog', '/changelog/'],
           ['API', '/api/'],
           ['Discord', '/bot/'],
-          ['About', '/about/'],
+          ['About', '/about/']
         ] as const) {
           const link = site.getByRole('link', { name: label })
           expect(link.getAttribute('href')).toBe(href)
@@ -210,7 +210,7 @@ describe('Footer in another tool', () => {
       <Footer
         links={[
           { label: 'About', href: '/about' },
-          { label: 'Changelog', href: '/changelog' },
+          { label: 'Changelog', href: '/changelog' }
         ]}
         poweredBySalvageUrl="/build/mark.webp"
         LinkComponent={RouterLink}

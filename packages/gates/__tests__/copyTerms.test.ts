@@ -18,7 +18,7 @@ import {
   productNames,
   SEARCH_COPY,
   termPattern,
-  weighTerms,
+  weighTerms
 } from '../rules/copyTerms'
 
 /**
@@ -42,7 +42,7 @@ function fixture(files: Record<string, string>): string {
   return root
 }
 
-const texts = (file: string, source: string) => extractCopy(file, source).map((c) => c.text)
+const texts = (file: string, source: string) => extractCopy(file, source).map(c => c.text)
 
 describe('extractCopy', () => {
   test('reads a catalogue message without its placeholders', () => {
@@ -60,14 +60,14 @@ describe('extractCopy', () => {
       ')',
       "const note = 'A pilot flies one mech'",
       "const key = 'mech'",
-      `const tpl = \`Build a \${x} mech now\``,
+      `const tpl = \`Build a \${x} mech now\``
     ].join('\n')
     expect(texts('a.tsx', src)).toEqual([
       'Assign a mech',
       'Your mech',
       'A pilot flies one mech',
       'Build a',
-      'mech now',
+      'mech now'
     ])
   })
 
@@ -76,7 +76,7 @@ describe('extractCopy', () => {
       "const q = bookQuote({ source: 'Salvage Union Workshop Manual', page: 3 }, 'the mech moves')",
       "console.error('[app] a mech failed')",
       "const s = z.string().describe('Mech module names')",
-      "const keep = 'a real pilot sentence'",
+      "const keep = 'a real pilot sentence'"
     ].join('\n')
     expect(texts('a.ts', src)).toEqual(['a real pilot sentence'])
   })
@@ -90,7 +90,7 @@ describe('extractCopy', () => {
 describe('termPattern', () => {
   test('matches a word and its plural, any casing, and never a slug, path or host', () => {
     const re = termPattern('mech')
-    const hits = (s: string) => [...s.matchAll(re)].map((m) => m[0])
+    const hits = (s: string) => [...s.matchAll(re)].map(m => m[0])
     expect(hits("Mechs and a mech's MECH")).toEqual(['Mechs', 'mech', 'MECH'])
     expect(hits('su-mech-card /schema/mech/ mech.salvageunion.io')).toEqual([])
   })
@@ -99,20 +99,20 @@ describe('termPattern', () => {
 describe('the term list', () => {
   const data = (keywords: string[], prose: string) =>
     fixture({
-      [`${DATA_DIR}/keywords.json`]: JSON.stringify(keywords.map((name) => ({ name }))),
-      [`${DATA_DIR}/systems.json`]: JSON.stringify([{ name: 'mech mech', description: prose }]),
+      [`${DATA_DIR}/keywords.json`]: JSON.stringify(keywords.map(name => ({ name }))),
+      [`${DATA_DIR}/systems.json`]: JSON.stringify([{ name: 'mech mech', description: prose }])
     })
 
   test('keeps a keyword the dataset capitalises, drops one it writes as plain English', () => {
     const prose = `${'The Mech and a Pilot can move. '.repeat(MIN_USES)} a pilot`
     const root = data(['mech', 'pilot', 'move', 'difficult terrain (False Flag)'], prose)
     const uses = weighTerms(root)
-    expect(uses.find((u) => u.term === 'mech')).toEqual({
+    expect(uses.find(u => u.term === 'mech')).toEqual({
       term: 'mech',
       capitalised: MIN_USES,
-      lower: 0,
+      lower: 0
     })
-    expect(uses.map((u) => u.term)).toContain('difficult terrain')
+    expect(uses.map(u => u.term)).toContain('difficult terrain')
     expect(capitalisedTerms(uses)).toEqual(['mech', 'pilot'])
   })
 
@@ -123,7 +123,7 @@ describe('the term list', () => {
       capitalisedTerms([
         { term: 'often', capitalised: n - lower, lower },
         { term: 'rare', capitalised: MIN_USES - 1, lower: 0 },
-        { term: 'kept', capitalised: MIN_USES, lower: 0 },
+        { term: 'kept', capitalised: MIN_USES, lower: 0 }
       ])
     ).toEqual(['kept'])
   })
@@ -138,10 +138,10 @@ describe('lintCopy', () => {
       ['mech', 'hit points', 'system', 'weapons system'],
       []
     )
-    expect(r['lowercase-term']?.map((f) => f.detail)).toEqual([
+    expect(r['lowercase-term']?.map(f => f.detail)).toEqual([
       '"weapons system": say Weapons System',
       '"Hit points": say Hit Points',
-      '"mech": say Mech',
+      '"mech": say Mech'
     ])
   })
 
@@ -151,7 +151,7 @@ describe('lintCopy', () => {
       ['mech'],
       []
     )
-    expect(r['lowercase-term']?.map((f) => f.detail)).toEqual(['"mech": say Mech'])
+    expect(r['lowercase-term']?.map(f => f.detail)).toEqual(['"mech": say Mech'])
   })
 
   test('bans TL in prose and Heat Cap anywhere, a bare label included', () => {
@@ -160,10 +160,10 @@ describe('lintCopy', () => {
       [],
       BANNED
     )
-    expect(r['banned-variant']?.map((f) => f.detail.split(':')[0])).toEqual([
+    expect(r['banned-variant']?.map(f => f.detail.split(':')[0])).toEqual([
       '"TL 3"',
       '"Heat Cap"',
-      '"Heat Cap"',
+      '"Heat Cap"'
     ])
     expect(lintCopy(at('Tech 3 and Heat Capacity'), [], BANNED)['banned-variant']).toEqual([])
   })
@@ -173,15 +173,15 @@ describe('lintCopy', () => {
       [
         ...at('Loading game data'),
         ...at('Please wait while we fetch it'),
-        ...at('Fetching your Games'),
+        ...at('Fetching your Games')
       ],
       [],
       BANNED
     )
-    expect(r['banned-variant']?.map((f) => f.detail.split(':')[0])).toEqual([
+    expect(r['banned-variant']?.map(f => f.detail.split(':')[0])).toEqual([
       '"Loading"',
       '"Please wait"',
-      '"Fetching"',
+      '"Fetching"'
     ])
     const atom = [{ file: LOADING_ATOM, line: 1, text: 'Loading the crew now' }]
     expect(lintCopy(atom, [], BANNED)['banned-variant']).toEqual([])
@@ -194,17 +194,17 @@ describe('lintCopy', () => {
         ...at('Retry loading game data'),
         ...at('Failed to save pilot. Please retry.'),
         ...at('Reload page now'),
-        ...at('No results found for this'),
+        ...at('No results found for this')
       ],
       [],
       BANNED
     )
-    expect(r['banned-variant']?.map((f) => f.detail.split(':')[0])).toEqual([
+    expect(r['banned-variant']?.map(f => f.detail.split(':')[0])).toEqual([
       '"Retry"',
       '"retry"',
       '"Failed to"',
       '"Reload page"',
-      '"No results found"',
+      '"No results found"'
     ])
     const searcher = [{ file: SEARCH_COPY, line: 1, text: 'No results found for this' }]
     expect(lintCopy(searcher, [], BANNED)['banned-variant']).toEqual([])
@@ -220,15 +220,15 @@ describe('lintCopy', () => {
         ...at('Scrapping…'),
         ...at('Scrap the mech into the pool.'),
         ...at('Pay 5 Scrap this Downtime. Gain 3 Scrap into the pool.'),
-        ...at('the Tech Level of the Scrap it would find'),
+        ...at('the Tech Level of the Scrap it would find')
       ],
       [],
       BANNED
     )
-    expect(r['banned-variant']?.map((f) => f.detail.split(':')[0])).toEqual([
+    expect(r['banned-variant']?.map(f => f.detail.split(':')[0])).toEqual([
       '"scrapped"',
       '"Scrapping"',
-      '"Scrap"',
+      '"Scrap"'
     ])
   })
 
@@ -245,17 +245,17 @@ describe('lintCopy', () => {
         ...at('In hangar'),
         ...at('Salvage Union SRD and Character Manager'),
         ...at('This is a System Reference Document (SRD) for the game.'),
-        ...at('SRD'),
+        ...at('SRD')
       ],
       [],
       BANNED
     )
-    expect(r['banned-variant']?.map((f) => f.detail.split(':')[0])).toEqual([
+    expect(r['banned-variant']?.map(f => f.detail.split(':')[0])).toEqual([
       '"Remove from Game"',
       '"Add from your Training Bay"',
       '"SRD"',
       '"SRD"',
-      '"Hangar"',
+      '"Hangar"'
     ])
   })
 
@@ -266,14 +266,14 @@ describe('lintCopy', () => {
         ...at('the mech is DESTROYED'),
         ...at('JSON over CORS, for the Salvage Union TTRPG, in the app'),
         ...at('-# NOTHING FOUND IN'),
-        ...at('Tech 3, HP 4'),
+        ...at('Tech 3, HP 4')
       ],
       [],
       BANNED
     )
-    expect(r['banned-variant']?.map((f) => f.detail.split(':')[0])).toEqual([
+    expect(r['banned-variant']?.map(f => f.detail.split(':')[0])).toEqual([
       '"OVERLOAD"',
-      '"DESTROYED"',
+      '"DESTROYED"'
     ])
   })
 
@@ -284,23 +284,20 @@ describe('lintCopy', () => {
       [],
       bans
     )
-    expect(r['banned-variant']?.map((f) => f.detail.split(':')[0])).toEqual([
-      '"good bay"',
-      '"HALL"',
-    ])
+    expect(r['banned-variant']?.map(f => f.detail.split(':')[0])).toEqual(['"good bay"', '"HALL"'])
   })
 })
 
 describe('the rule set', () => {
   test('a one-word area name is a common noun too: its casing is not policed', () => {
-    expect(productBans({ build: 'Training Bay', play: 'Games' }).map((b) => b.say)).toEqual([
-      'Training Bay',
+    expect(productBans({ build: 'Training Bay', play: 'Games' }).map(b => b.say)).toEqual([
+      'Training Bay'
     ])
   })
 
   test('reads the area names from game-domain, not a copy of them', () => {
     const root = fixture({
-      [PRODUCT_FILE]: "export const PRODUCT = { build: 'Some Bay', play: 'The Hall' } as const",
+      [PRODUCT_FILE]: "export const PRODUCT = { build: 'Some Bay', play: 'The Hall' } as const"
     })
     expect(productNames(root)).toEqual({ build: 'Some Bay', play: 'The Hall' })
     expect(() => productNames(fixture({ [PRODUCT_FILE]: 'export {}' }))).toThrow(PRODUCT_FILE)
@@ -312,10 +309,10 @@ describe('the rule set', () => {
       [`${DATA_DIR}/chassis.json`]: JSON.stringify([{ text: 'The Mech '.repeat(MIN_USES) }]),
       [PRODUCT_FILE]: "export const PRODUCT = { build: 'Training Bay', play: 'The Cantina' }",
       'apps/web/src/routes/A.tsx': 'export const A = () => <p>Build a mech in cantina</p>',
-      'apps/web/src/routes/__tests__/A.test.tsx': 'export const B = () => <p>a mech</p>',
+      'apps/web/src/routes/__tests__/A.test.tsx': 'export const B = () => <p>a mech</p>'
     })
     const r = copyTerms.scan(root)
-    expect(r['lowercase-term']?.map((f) => f.file)).toEqual(['apps/web/src/routes/A.tsx'])
+    expect(r['lowercase-term']?.map(f => f.file)).toEqual(['apps/web/src/routes/A.tsx'])
     expect(r['banned-variant']).toHaveLength(1)
     expect(copyTerms.summary?.(root)).toBe(
       // product.ts is shipped copy too
@@ -331,10 +328,10 @@ describe('the rule set', () => {
       [`${DATA_DIR}/chassis.json`]: JSON.stringify([{ text: 'The Mech '.repeat(MIN_USES) }]),
       [PRODUCT_FILE]: "export const PRODUCT = { build: 'Training Bay', play: 'The Cantina' }",
       [first.file]: "export const quoted = 'a merc mech pilot'",
-      'apps/web/src/routes/A.tsx': 'export const A = () => <p>Build a mech</p>',
+      'apps/web/src/routes/A.tsx': 'export const A = () => <p>Build a mech</p>'
     })
-    expect(copyTerms.scan(root)['lowercase-term']?.map((f) => f.file)).toEqual([
-      'apps/web/src/routes/A.tsx',
+    expect(copyTerms.scan(root)['lowercase-term']?.map(f => f.file)).toEqual([
+      'apps/web/src/routes/A.tsx'
     ])
     for (const e of EXEMPTIONS) {
       expect(existsSync(join(import.meta.dir, '../../..', e.file))).toBe(true)

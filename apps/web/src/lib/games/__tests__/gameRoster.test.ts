@@ -6,7 +6,7 @@ import {
   isTableRunner,
   moveDestinations,
   ownableRows,
-  tableCapabilities,
+  tableCapabilities
 } from '../gameRoster'
 
 /**
@@ -22,17 +22,17 @@ import {
 const MEDIATOR: GameMember = {
   userId: 'u-med',
   displayName: 'Mediator',
-  mediator: true,
+  mediator: true
 }
 const CREATOR: GameMember = {
   userId: 'u-org',
   displayName: 'Organizer',
-  mediator: false,
+  mediator: false
 }
 const PLAYER: GameMember = {
   userId: 'u-play',
   displayName: 'Player',
-  mediator: false,
+  mediator: false
 }
 
 const ALL = [MEDIATOR, CREATOR, PLAYER]
@@ -91,7 +91,7 @@ describe('rows carry ownership as a state, never a blank', () => {
   const rows = [
     { _id: 's1', appId: 'a1', ownerId: 'u-play', body: { name: 'Roach-Boy' } },
     { _id: 's2', appId: null, ownerId: null, body: { name: 'Pre-gen' } },
-    { _id: 's3', appId: 'a3', ownerId: 'u-med', body: { name: "Someone else's" } },
+    { _id: 's3', appId: 'a3', ownerId: 'u-med', body: { name: "Someone else's" } }
   ]
 
   const built = (viewerId: string | null, localIds: string[] = []) =>
@@ -100,7 +100,7 @@ describe('rows carry ownership as a state, never a blank', () => {
       rows,
       viewerId,
       members: ALL,
-      localIds: new Set(localIds),
+      localIds: new Set(localIds)
     })
 
   test('an unassigned pilot reads as Unassigned and offers to assign it to you', () => {
@@ -134,9 +134,9 @@ describe('rows carry ownership as a state, never a blank', () => {
     expect(roach?.can.unassign).toBe(true)
     expect(pregen?.can.unassign).toBe(false)
     // Everyone but its holder, the table runner included.
-    expect(roach?.can.assignTo.map((m) => m.userId)).toEqual(['u-med', 'u-org'])
-    expect(pregen?.can.assignTo.map((m) => m.userId)).toEqual(['u-med', 'u-org', 'u-play'])
-    expect(theirs?.can.assignTo.map((m) => m.userId)).toEqual(['u-org', 'u-play'])
+    expect(roach?.can.assignTo.map(m => m.userId)).toEqual(['u-med', 'u-org'])
+    expect(pregen?.can.assignTo.map(m => m.userId)).toEqual(['u-med', 'u-org', 'u-play'])
+    expect(theirs?.can.assignTo.map(m => m.userId)).toEqual(['u-org', 'u-play'])
     // The Organizer runs the table only while nobody mediates.
     for (const row of built('u-org')) expect(row.can.assignTo).toEqual([])
   })
@@ -152,7 +152,7 @@ describe('rows carry ownership as a state, never a blank', () => {
       rows: [{ _id: 's4', appId: null, ownerId: 'u-play', body: { id: 'bonesaw', name: 'B' } }],
       viewerId: 'u-play',
       members: ALL,
-      localIds: new Set(['bonesaw']),
+      localIds: new Set(['bonesaw'])
     })
     // `LaunchPlay` lists only rows with a local copy, so without this a
     // Starter Set table could never open Play.
@@ -165,7 +165,7 @@ describe('rows carry ownership as a state, never a blank', () => {
       rows: [{ _id: 's9', appId: null, ownerId: null, body: {} }],
       viewerId: 'u-play',
       members: ALL,
-      localIds: new Set(),
+      localIds: new Set()
     })
     expect(row?.name).toBe('Mech')
   })
@@ -175,7 +175,7 @@ describe('deleting from a game', () => {
   const rows = [
     { _id: 's1', appId: 'a1', ownerId: 'u-play', body: { name: 'Roach-Boy' } },
     { _id: 's2', appId: null, ownerId: null, body: { name: 'Pre-gen' } },
-    { _id: 's3', appId: 'a3', ownerId: 'u-med', body: { name: "Someone else's" } },
+    { _id: 's3', appId: 'a3', ownerId: 'u-med', body: { name: "Someone else's" } }
   ]
 
   const built = (viewerId: string | null) =>
@@ -235,14 +235,14 @@ describe('crawler rows are communal', () => {
       rows: two,
       tableRunner: true,
       localIds: new Set(),
-      primaryCrawlerId: two[0]?._id ?? null,
+      primaryCrawlerId: two[0]?._id ?? null
     })
-    expect(asRunner.map((r) => r.primary)).toEqual([true, false])
+    expect(asRunner.map(r => r.primary)).toEqual([true, false])
     // Already primary: nothing to make.
-    expect(asRunner.map((r) => r.can.makePrimary)).toEqual([false, true])
+    expect(asRunner.map(r => r.can.makePrimary)).toEqual([false, true])
 
     const asPlayer = crawlerRows({ rows: two, tableRunner: false, localIds: new Set() })
-    expect(asPlayer.every((r) => !r.can.makePrimary)).toBe(true)
+    expect(asPlayer.every(r => !r.can.makePrimary)).toBe(true)
   })
 
   test('only the table runner may take one out of the game (`entities.moveCrawler`)', () => {
@@ -272,15 +272,15 @@ describe('crawler rows are communal', () => {
 describe('moveDestinations — the move control lists only what the server accepts', () => {
   const games = [
     { _id: 'g1', name: 'Run by me', tableRunner: true },
-    { _id: 'g2', name: 'Run by someone else', tableRunner: false },
+    { _id: 'g2', name: 'Run by someone else', tableRunner: false }
   ]
-  const labels = (d: ReturnType<typeof moveDestinations>) => d.map((x) => x.label)
+  const labels = (d: ReturnType<typeof moveDestinations>) => d.map(x => x.label)
 
   test('a pilot or mech may go to your shelves or any Game I belong to', () => {
     expect(labels(moveDestinations({ kind: 'pilot', current: { kind: 'shelf' }, games }))).toEqual([
       'Training Bay',
       'Run by me',
-      'Run by someone else',
+      'Run by someone else'
     ])
     expect(
       labels(moveDestinations({ kind: 'mech', current: { kind: 'game', gameId: 'g2' }, games }))
@@ -306,7 +306,7 @@ describe('moveDestinations — the move control lists only what the server accep
     expect(labels(moveDestinations({ kind: 'npc', current: { kind: 'shelf' }, games }))).toEqual([
       'Mediator’s Kit',
       'Run by me',
-      'Run by someone else',
+      'Run by someone else'
     ])
   })
 
@@ -314,7 +314,7 @@ describe('moveDestinations — the move control lists only what the server accep
     const [here] = moveDestinations({
       kind: 'pilot',
       current: { kind: 'game', gameId: 'phantom' },
-      games,
+      games
     })
     expect(here?.label).toBe('Unknown Game')
     expect(here?.container).toEqual({ kind: 'game', gameId: 'phantom' })
@@ -328,17 +328,17 @@ describe('groupColumn — yours first, then everyone else', () => {
       { _id: 's1', appId: 'a1', ownerId: 'u-med', body: { name: 'Theirs' } },
       { _id: 's2', appId: 'a2', ownerId: 'u-play', body: { name: 'Mine A' } },
       { _id: 's3', appId: null, ownerId: null, body: { name: 'Pre-gen' } },
-      { _id: 's4', appId: 'a4', ownerId: 'u-play', body: { name: 'Mine B' } },
+      { _id: 's4', appId: 'a4', ownerId: 'u-play', body: { name: 'Mine B' } }
     ],
     viewerId: 'u-play',
     members: ALL,
-    localIds: new Set(),
+    localIds: new Set()
   })
 
   test("the viewer's own rows lead, in listing order; the rest follow, unassigned included", () => {
     const { yours, others } = groupColumn(ownable)
-    expect(yours.map((r) => r.name)).toEqual(['Mine A', 'Mine B'])
-    expect(others.map((r) => r.name)).toEqual(['Theirs', 'Pre-gen'])
+    expect(yours.map(r => r.name)).toEqual(['Mine A', 'Mine B'])
+    expect(others.map(r => r.name)).toEqual(['Theirs', 'Pre-gen'])
   })
 
   test('signed out of the Game (no viewer), nothing is yours', () => {
@@ -347,7 +347,7 @@ describe('groupColumn — yours first, then everyone else', () => {
       rows: [{ _id: 's2', appId: 'a2', ownerId: 'u-play', body: { name: 'Mine A' } }],
       viewerId: null,
       members: ALL,
-      localIds: new Set(),
+      localIds: new Set()
     })
     expect(groupColumn(rows).yours).toEqual([])
   })
@@ -356,14 +356,14 @@ describe('groupColumn — yours first, then everyone else', () => {
     const crawlers = crawlerRows({
       rows: [
         { _id: 'c1', appId: 'c1', body: { name: 'Old Hulk' } },
-        { _id: 'c2', appId: 'c2', body: { name: 'Tenacity' } },
+        { _id: 'c2', appId: 'c2', body: { name: 'Tenacity' } }
       ],
       tableRunner: false,
       localIds: new Set(),
-      primaryCrawlerId: 'c2',
+      primaryCrawlerId: 'c2'
     })
     const { yours, others } = groupColumn(crawlers)
     expect(yours).toEqual([])
-    expect(others.map((r) => r.name)).toEqual(['Tenacity', 'Old Hulk'])
+    expect(others.map(r => r.name)).toEqual(['Tenacity', 'Old Hulk'])
   })
 })

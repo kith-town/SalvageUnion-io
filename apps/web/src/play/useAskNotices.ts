@@ -21,9 +21,9 @@ export function useAskNotices(
 ): Notice[] {
   const answer = useServerAction(useTableAct('scenes.answerAsk', gameId), {
     failure: momentCopy('askDidNotLand'),
-    toastId: 'table-answer-ask',
+    toastId: 'table-answer-ask'
   })
-  return (asks ?? []).map((ask) => {
+  return (asks ?? []).map(ask => {
     if (!playTablesShown()) {
       return askNotice(ask, { href: cockpitPath(ask.pilotId), label: playDoorCopy('openTable') })
     }

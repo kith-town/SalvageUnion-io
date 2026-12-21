@@ -26,7 +26,7 @@ export type RangeBand = z.infer<typeof RangeBandSchema>
 /** On foot, or boarded in one mech (by app id). */
 const SeatMountSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('foot') }),
-  z.object({ kind: z.literal('boarded'), mechId: z.string().min(1) }),
+  z.object({ kind: z.literal('boarded'), mechId: z.string().min(1) })
 ])
 export type SeatMount = z.infer<typeof SeatMountSchema>
 
@@ -54,6 +54,6 @@ export const SeatResolvingSchema = z.object({
   salvage: z
     .object({ roll: z.number().int().min(1).max(20), areaTl: z.number().int().min(1).max(6) })
     .optional(),
-  applied: z.boolean(),
+  applied: z.boolean()
 })
 export type SeatResolving = z.infer<typeof SeatResolvingSchema>

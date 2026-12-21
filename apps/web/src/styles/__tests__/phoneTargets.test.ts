@@ -52,8 +52,8 @@ describe('a list count’s steps on a phone', () => {
   const steps = [
     ...ledger.matchAll(
       /\.su-ledger__table tbody \[data-kind='trailing'\] \.su-step-btn--cell\s*\{([^}]*)\}/g
-    ),
-  ].map((found) => found[1] ?? '')
+    )
+  ].map(found => found[1] ?? '')
   const step = steps[1] ?? ''
 
   test('draw 24px square at the least off the phone', () => {

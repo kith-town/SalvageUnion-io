@@ -28,7 +28,7 @@ import type {
   RefEntity,
   RefEnumSchemaName,
   RefMetaEntity,
-  RefObjectAnyPattern,
+  RefObjectAnyPattern
 } from 'salvageunion-reference'
 import {
   discordAccent,
@@ -40,7 +40,7 @@ import {
   isSchemaName,
   nameToSlug,
   resolveFormerSlug,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import type { ButtonSpec, ContainerBlock, ContainerData } from './container'
 import { V2_LIMIT } from './container'
@@ -90,7 +90,7 @@ export function entityFromKey(key: string): LookupHit | null {
 
 /** One of an entry's patterns, by its slug. */
 export function patternOf(host: RefEntity, patternSlug: string): RefObjectAnyPattern | null {
-  return (getPatterns(host) ?? []).find((p) => nameToSlug(p.name) === patternSlug) ?? null
+  return (getPatterns(host) ?? []).find(p => nameToSlug(p.name) === patternSlug) ?? null
 }
 
 /** The roll buttons: the entry's own table, then each table its actions roll on. */
@@ -98,7 +98,7 @@ function rollButtons(hit: LookupHit): ButtonSpec[] {
   const parts = partsOf(hit)
   const names = [
     ...(parts.table ? [parts.table.name] : []),
-    ...parts.actions.flatMap((action) => (action.tableName ? [action.tableName] : [])),
+    ...parts.actions.flatMap(action => (action.tableName ? [action.tableName] : []))
   ]
   const unique = [...new Set(names)].slice(0, MAX_ROLL_BUTTONS)
   return unique.flatMap((name, index) => {
@@ -122,7 +122,7 @@ function linkedMenu(hit: LookupHit): ContainerBlock | null {
   const seen = new Set<string>()
   const groups = [
     ...parts.children,
-    ...(parts.headLinks.length > 0 ? [{ label: 'Advances into', items: parts.headLinks }] : []),
+    ...(parts.headLinks.length > 0 ? [{ label: 'Advances into', items: parts.headLinks }] : [])
   ]
   for (const group of groups) {
     for (const item of group.items) {
@@ -136,7 +136,7 @@ function linkedMenu(hit: LookupHit): ContainerBlock | null {
       options.push({
         label: (item.pattern ?? item.name).slice(0, 100),
         value,
-        description: group.label.slice(0, 100),
+        description: group.label.slice(0, 100)
       })
     }
   }
@@ -146,7 +146,7 @@ function linkedMenu(hit: LookupHit): ContainerBlock | null {
     kind: 'select',
     customId,
     placeholder: 'Open a linked entry',
-    options: options.slice(0, V2_LIMIT.selectOptions),
+    options: options.slice(0, V2_LIMIT.selectOptions)
   }
 }
 
@@ -201,7 +201,7 @@ export function readCard(payload: string): ContainerData | null {
   if (!hit) return null
   const slug = payload.slice(cut + 1)
   const parts = partsOf(hit)
-  const action = parts.actions.find((one) => nameToSlug(one.name) === slug)
+  const action = parts.actions.find(one => nameToSlug(one.name) === slug)
   if (!action) return null
   const title = hit.pattern?.name ?? hit.entity.name
   return {
@@ -211,8 +211,8 @@ export function readCard(payload: string): ContainerData | null {
       { kind: 'text', content: action.text },
       { kind: 'text', content: parts.cite },
       { kind: 'separator' },
-      { kind: 'text', content: parts.footer },
-    ],
+      { kind: 'text', content: parts.footer }
+    ]
   }
 }
 
@@ -226,7 +226,7 @@ export function lookupCard(hit: LookupHit): ContainerData {
   const buttons = rollButtons(hit)
   const controls: ContainerBlock[] = [
     ...(menu ? [menu] : []),
-    ...(buttons.length > 0 ? [{ kind: 'buttons' as const, buttons }] : []),
+    ...(buttons.length > 0 ? [{ kind: 'buttons' as const, buttons }] : [])
   ]
   return { ...card, blocks: [...card.blocks, ...controls] }
 }

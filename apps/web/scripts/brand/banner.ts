@@ -41,7 +41,7 @@ export const BANNERS: Record<string, BannerLayout> = {
     align: 'right',
     mark: 0,
     word: 76,
-    kicker: 22,
+    kicker: 22
   },
   'apps/discord-bot/brand/kofi-cover.png': {
     width: 1500,
@@ -49,8 +49,8 @@ export const BANNERS: Record<string, BannerLayout> = {
     align: 'center',
     mark: 250,
     word: 118,
-    kicker: 34,
-  },
+    kicker: 34
+  }
 }
 
 function font(weight: 700 | 800): string {
@@ -105,5 +105,5 @@ body{position:relative;font-family:'Barlow Semi Condensed',sans-serif;color:${co
 .foot{position:absolute;left:0;right:0;bottom:0;height:${foot}px;display:flex}
 .foot i{flex:1}
 </style></head><body>${flecks(width, height)}<div class="stage">${lockup}</div>
-<div class="foot">${FOOT.map((c) => `<i style="background:${c}"></i>`).join('')}</div></body></html>`
+<div class="foot">${FOOT.map(c => `<i style="background:${c}"></i>`).join('')}</div></body></html>`
 }

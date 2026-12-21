@@ -536,5 +536,5 @@ export const buildSheetCopy = messages({
   installedSystemsAndModules: 'Installed Systems & Modules',
   rulesA11: 'rules A11',
   abilityPoints: 'Ability Points',
-  theCrew: 'the crew',
+  theCrew: 'the crew'
 })

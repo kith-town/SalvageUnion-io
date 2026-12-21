@@ -31,7 +31,7 @@ const PAGES = [
   // states are `play-*.e2e.ts`'s.
   '/campaigns/',
   '/pilots/a11y-probe/play',
-  '/campaigns/a11y-probe/mediate',
+  '/campaigns/a11y-probe/mediate'
 ]
 
 // A violation that fires only sometimes must not pass on a retry.
@@ -48,7 +48,7 @@ test('no accessibility violations', { tag: '@pr' }, async ({ browser, baseURL },
     baseURL: baseURL ?? '',
     pages: PAGES.map(at),
     // The reference-data gate's loading screen has no <main>.
-    ready: 'main',
+    ready: 'main'
   })
   await expectNoA11yViolations(testInfo, scan)
 })

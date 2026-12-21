@@ -8,7 +8,7 @@ import type { NameDeviation } from '../proseDeviations'
 import { AUTHORED_LEADS, NAME_DEVIATIONS } from '../proseDeviations'
 
 const named = (schema: NameDeviation['schema'], name: string) =>
-  SalvageUnionReference[schema].all().find((e) => 'name' in e && e.name === name)
+  SalvageUnionReference[schema].all().find(e => 'name' in e && e.name === name)
 
 describe('deliberate deviations from the printed name', () => {
   for (const d of NAME_DEVIATIONS) {
@@ -32,7 +32,7 @@ describe('deliberate deviations from the printed name', () => {
 
   test('every deviation is a real difference', () => {
     // A entry whose two names are equal is stale bookkeeping, not a deviation.
-    expect(NAME_DEVIATIONS.filter((d) => d.name === d.printedAs)).toEqual([])
+    expect(NAME_DEVIATIONS.filter(d => d.name === d.printedAs)).toEqual([])
   })
 })
 

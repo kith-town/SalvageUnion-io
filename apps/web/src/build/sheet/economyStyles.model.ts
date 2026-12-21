@@ -11,7 +11,7 @@ export const TEXT = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   lineHeight: 1.25 / 0.875,
-  color: tokens.color.ink,
+  color: tokens.color.ink
 } satisfies CSSProperties
 
 export const TEXT_TIGHT = { ...TEXT, margin: 0 } satisfies CSSProperties
@@ -22,13 +22,13 @@ export const PICKERS = {
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'flex-end',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 export const PICKER_LABEL = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[4],
+  gap: tokens.space[4]
 } satisfies CSSProperties
 
 /** A compact select: tighter than the `Select` skin's own padding. */
@@ -36,7 +36,7 @@ export const PICKER = { padding: `${tokens.space[6]} ${tokens.space[8]}` } satis
 
 export const QTY = {
   display: 'inline-flex',
-  paddingBottom: tokens.space[4],
+  paddingBottom: tokens.space[4]
 } satisfies CSSProperties
 
 export const ACTION_ROW = {
@@ -44,5 +44,5 @@ export const ACTION_ROW = {
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties

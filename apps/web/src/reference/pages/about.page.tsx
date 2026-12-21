@@ -67,7 +67,7 @@ const CONTENTS = [
   headingOf(aboutJrvsMd),
   componentsCopy('supportTheProject'),
   headingOf(specialThanksMd),
-  headingOf(llmStatementMd),
+  headingOf(llmStatementMd)
 ].filter(Boolean)
 
 /** The source both tools are built from, as the LLM statement below links it. */
@@ -85,7 +85,7 @@ const imageAltText = pagesCopy('mapOfTheEldridgeCoast')
 const PANEL = {
   paddingBlock: space[32],
   paddingInline: space[40],
-  position: 'relative',
+  position: 'relative'
 } satisfies CSSProperties
 
 /** The slab's carved lines, above its paint, rust and rivets. */
@@ -94,7 +94,7 @@ const PANEL_BODY = {
   flexDirection: 'column',
   gap: space[12],
   position: 'relative',
-  zIndex: 2,
+  zIndex: 2
 } satisfies CSSProperties
 
 /** A carved caps line — `.su-carved-text` (global.css) is the cut. */
@@ -102,7 +102,7 @@ const CARVED_LINE = {
   fontSize: fontSize.body,
   fontWeight: weight.medium,
   lineHeight: 'calc(1.25 / 0.875)',
-  textAlign: 'center',
+  textAlign: 'center'
 } satisfies CSSProperties
 /** The carved caps lines: the cut is `.su-carved-text`, the caps the recipe's. */
 const CARVED = cn('su-carved-text', capsLabel({ weight: 'inherit', tracking: 'snug' }))
@@ -112,7 +112,7 @@ const INSPIRATION = { ...CARVED_LINE, lineHeight: 1.625 } satisfies CSSPropertie
 const INSPIRATION_NAME = {
   fontSize: fontSize.readout,
   fontWeight: weight.bold,
-  lineHeight: 'calc(1.75 / 1.125)',
+  lineHeight: 'calc(1.75 / 1.125)'
 } satisfies CSSProperties
 
 const POINTER = { cursor: 'pointer' } satisfies CSSProperties
@@ -121,14 +121,14 @@ const PILOTS = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  justifyContent: 'center',
+  justifyContent: 'center'
 } satisfies CSSProperties
 
 const PILOT_GAP = { fontSize: fontSize.lede, lineHeight: 1.5 } satisfies CSSProperties
 
 const PILOT = {
   fontSize: fontSize.readout,
-  lineHeight: 'calc(1.75 / 1.25)',
+  lineHeight: 'calc(1.75 / 1.25)'
 } satisfies CSSProperties
 const PILOT_CAPS = capsLabel()
 
@@ -136,7 +136,7 @@ const FRIENDS = {
   ...CARVED_LINE,
   fontSize: fontSize.readout,
   fontWeight: weight.bold,
-  lineHeight: 'calc(1.75 / 1.125)',
+  lineHeight: 'calc(1.75 / 1.125)'
 } satisfies CSSProperties
 
 const PARAGRAPH = { marginBottom: space[8] } satisfies CSSProperties
@@ -148,7 +148,7 @@ const LIGHTBOX = {
   backgroundColor: 'transparent',
   margin: 'auto',
   maxWidth: '90vw',
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const RELATIVE = { position: 'relative' } satisfies CSSProperties
@@ -159,28 +159,28 @@ const LIGHTBOX_CLOSE = {
   position: 'absolute',
   right: space[8],
   top: space[8],
-  zIndex: 2,
+  zIndex: 2
 } satisfies CSSProperties
 
 const LIGHTBOX_BODY = {
   alignItems: 'stretch',
   display: 'flex',
   flexDirection: 'column',
-  gap: space[16],
+  gap: space[16]
 } satisfies CSSProperties
 
 const MAP = {
   height: 'auto',
   maxHeight: '85vh',
   objectFit: 'contain',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 const MAP_CREDIT = {
   color: color.paper,
   fontSize: fontSize.body,
   lineHeight: 'calc(1.25 / 0.875)',
-  textAlign: 'center',
+  textAlign: 'center'
 } satisfies CSSProperties
 
 /** The credit link; its hover underline is `.su-about-lightbox__credit`. */
@@ -201,8 +201,8 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
         name: TITLE,
         description: pagesCopy('aboutSalvageunionIoAnOpen'),
         url: `${SITE_URL}/about/`,
-        isPartOf: WEBSITE,
-      },
+        isPartOf: WEBSITE
+      }
     },
     children: (
       <>
@@ -233,7 +233,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
                   left: '48%',
                   width: '11px',
                   height: '11px',
-                  transform: 'rotate(15deg)',
+                  transform: 'rotate(15deg)'
                 }}
               />
               <div
@@ -252,7 +252,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
                   left: '16px',
                   width: '12px',
                   height: '12px',
-                  transform: 'rotate(-8deg)',
+                  transform: 'rotate(-8deg)'
                 }}
               />
               <div className="su-rivet-hole" style={{ top: '55%', left: '18px' }} />
@@ -268,7 +268,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
                   right: '16px',
                   width: '13px',
                   height: '13px',
-                  transform: 'rotate(5deg)',
+                  transform: 'rotate(5deg)'
                 }}
               />
               {/* Bottom edge rivets — one missing, uneven */}
@@ -283,7 +283,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
                   left: '28%',
                   width: '11px',
                   height: '11px',
-                  transform: 'rotate(-12deg)',
+                  transform: 'rotate(-12deg)'
                 }}
               />
               <div className="su-rivet-hole" style={{ bottom: '15px', left: '53%' }} />
@@ -298,7 +298,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
                   right: '24px',
                   width: '10px',
                   height: '10px',
-                  transform: 'rotate(7deg)',
+                  transform: 'rotate(7deg)'
                 }}
               />
 
@@ -552,11 +552,11 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
 
         <script src="/about-lightbox.js" />
       </>
-    ),
+    )
   }
 }
 
 export const aboutPage: PageModule = {
   pattern: '/about',
-  page,
+  page
 }

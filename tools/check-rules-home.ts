@@ -65,7 +65,7 @@ const DESIGN_SYSTEM = new Set([
   'markdownSection',
   'referenceEntity',
   'index.ts',
-  'app.ts',
+  'app.ts'
 ])
 
 /** Non-test `.ts` files under a product surface's folder that are neither a hook nor a `*.model.ts`. */
@@ -73,16 +73,16 @@ export function misplacedRules(root: string): { scanned: number; problems: strin
   const skip = (p: string) => p.endsWith(`${sep}node_modules`)
   const files = [
     ...walk(join(root, COMPONENTS_DIR), skip).filter(
-      (f) => !DESIGN_SYSTEM.has(relative(join(root, COMPONENTS_DIR), f).split(sep)[0] ?? '')
+      f => !DESIGN_SYSTEM.has(relative(join(root, COMPONENTS_DIR), f).split(sep)[0] ?? '')
     ),
-    ...AREA_DIRS.flatMap((dir) => walk(join(root, dir), skip)),
+    ...AREA_DIRS.flatMap(dir => walk(join(root, dir), skip))
   ]
   const problems = files
-    .map((f) => relative(root, f))
-    .filter((f) => f.endsWith('.ts') && !TEST_FILE.test(f) && !f.split(sep).includes('__tests__'))
-    .filter((f) => !VIEW_MODEL.test(f) && !HOOK.test(f.split(sep).join('/')))
+    .map(f => relative(root, f))
+    .filter(f => f.endsWith('.ts') && !TEST_FILE.test(f) && !f.split(sep).includes('__tests__'))
+    .filter(f => !VIEW_MODEL.test(f) && !HOOK.test(f.split(sep).join('/')))
     .map(
-      (f) =>
+      f =>
         `${f} is neither a hook (use*.ts) nor a view-model (*.model.ts): move a rule to a rules home, or rename a view-model *.model.ts`
     )
   return { scanned: files.length, problems }
@@ -94,9 +94,9 @@ const NUMERIC_EXPORT = /^export const ([A-Z][A-Z0-9_]*)\s*(?::[^=]+)?=\s*-?\d/gm
 /** Numeric constants exported from the areas' non-test modules: a rule's number outside a rules home. */
 export function areaRuleConstants(root: string): string[] {
   const skip = (p: string) => p.endsWith(`${sep}node_modules`) || p.endsWith(`${sep}__tests__`)
-  return AREA_DIRS.flatMap((dir) => walk(join(root, dir), skip))
-    .filter((f) => !TEST_FILE.test(f))
-    .flatMap((f) =>
+  return AREA_DIRS.flatMap(dir => walk(join(root, dir), skip))
+    .filter(f => !TEST_FILE.test(f))
+    .flatMap(f =>
       [...readFileSync(f, 'utf8').matchAll(NUMERIC_EXPORT)].map(
         ([, name]) =>
           `${relative(root, f)} exports the number ${name}: move a rule's constant to a rules home (game-domain/src/rules, the reference's lib/rules)`

@@ -15,7 +15,7 @@ import type {
   DesignContext,
   DesignDebt,
   DesignFamily,
-  DesignFinding,
+  DesignFinding
 } from '../_designTable'
 import {
   againstBaseline,
@@ -23,19 +23,19 @@ import {
   DESIGN_FAMILIES,
   designRoutes,
   ONE_WIDTH,
-  REFERENCE_CORPUS,
+  REFERENCE_CORPUS
 } from '../_designTable'
 
 const FAMILIES = Object.keys(DESIGN_FAMILIES) as DesignFamily[]
 const WIDTHS: readonly DesignWidth[] = ['page', 'phone']
 
 describe('designRoutes', () => {
-  test.each(FAMILIES)('%s has an entry', (family) => {
-    expect(designRoutes.filter((r) => r.family === family).length).toBeGreaterThan(0)
+  test.each(FAMILIES)('%s has an entry', family => {
+    expect(designRoutes.filter(r => r.family === family).length).toBeGreaterThan(0)
   })
 
-  test.each(FAMILIES)('%s is held at every width it must be', (family) => {
-    const held = new Set(designRoutes.filter((r) => r.family === family).flatMap((r) => r.widths))
+  test.each(FAMILIES)('%s is held at every width it must be', family => {
+    const held = new Set(designRoutes.filter(r => r.family === family).flatMap(r => r.widths))
     const only = ONE_WIDTH[family]
     expect([...held].sort()).toEqual(only ? [only.width] : [...WIDTHS].sort())
   })
@@ -48,7 +48,7 @@ describe('designRoutes', () => {
       'sheet',
       'wizard',
       'manage',
-      'play',
+      'play'
     ]
     const seen = new Set(Object.values(DESIGN_FAMILIES))
     for (const context of contexts) expect(seen.has(context)).toBe(true)
@@ -56,12 +56,12 @@ describe('designRoutes', () => {
 
   test('every Live Sheet kind is seen in Read and in Edit', () => {
     for (const kind of ['pilot', 'mech', 'crawler', 'npc']) {
-      const read = designRoutes.filter((r) => r.family === `sheet-${kind}-read`)
-      const edit = designRoutes.filter((r) => r.family === `sheet-${kind}-edit`)
+      const read = designRoutes.filter(r => r.family === `sheet-${kind}-read`)
+      const edit = designRoutes.filter(r => r.family === `sheet-${kind}-edit`)
       expect(read.length).toBeGreaterThan(0)
-      expect(read.every((r) => !r.edit)).toBe(true)
+      expect(read.every(r => !r.edit)).toBe(true)
       expect(edit.length).toBeGreaterThan(0)
-      expect(edit.every((r) => r.edit)).toBe(true)
+      expect(edit.every(r => r.edit)).toBe(true)
     }
   })
 
@@ -74,20 +74,20 @@ describe('designRoutes', () => {
   })
 
   test('the Peek is the only entry that opens one', () => {
-    expect(designRoutes.filter((r) => r.peek).map((r) => r.family)).toEqual(['peek'])
+    expect(designRoutes.filter(r => r.peek).map(r => r.family)).toEqual(['peek'])
   })
 })
 
 describe('REFERENCE_CORPUS', () => {
   test('lists each page once, signed out: no seeded path', () => {
-    const paths = REFERENCE_CORPUS.map((p) => p.path)
+    const paths = REFERENCE_CORPUS.map(p => p.path)
     expect(new Set(paths).size).toBe(paths.length)
     for (const path of paths) expect(path.startsWith('/')).toBe(true)
   })
 
   test.each(['contentful-mini', 'search', 'rhythm', 'seam'] as CorpusTrait[])(
     'some page is picked for %s',
-    (trait) => {
+    trait => {
       expect(corpusRoutes(trait).length).toBeGreaterThan(0)
     }
   )
@@ -101,13 +101,13 @@ describe('againstBaseline', () => {
   const finding = (family: DesignFamily, rule: string, line: string): DesignFinding => ({
     family,
     rule,
-    line,
+    line
   })
   const debt = (family: DesignFamily, rule: string, match: string): DesignDebt => ({
     family,
     rule,
     match,
-    why: 'a test',
+    why: 'a test'
   })
 
   test('a finding is held only by a debt on its family and rule whose match it contains', () => {
@@ -119,7 +119,7 @@ describe('againstBaseline', () => {
         'training-bay /build/ at phone, div.row: 44px button.su-btn "New Game"'
       ),
       finding('play-hub', 'sibling', 'play-hub at phone, div.row: 44px button.su-btn "New Game"'),
-      finding('training-bay', 'gap', 'training-bay at phone, gap: button.su-btn "New Game"'),
+      finding('training-bay', 'gap', 'training-bay at phone, gap: button.su-btn "New Game"')
     ]
     const { fresh, held, stale } = againstBaseline(findings, baseline)
     expect(held).toEqual([findings[0] as DesignFinding])

@@ -18,7 +18,7 @@ import {
   UNDO_SOURCE,
   VITALS,
   vitalLine,
-  withSaid,
+  withSaid
 } from './eventLines'
 import type { EventsBefore } from './eventsBefore'
 import { downtimeStepNow, eventsBefore, resolvingDone, trayNpc, unappliedOf } from './eventsBefore'
@@ -46,7 +46,7 @@ export class GameEvents {
     private readonly store: GameStore,
     private readonly newId: () => string
   ) {}
-  private readonly namesNow: NamesNow = (userId) => namesOf(this.store)(userId)
+  private readonly namesNow: NamesNow = userId => namesOf(this.store)(userId)
 
   /**
    * The newest events, newest first, and every one of the live session, so a
@@ -70,8 +70,8 @@ export class GameEvents {
          order by ts desc, id limit ?`,
         Math.min(KEPT, Math.max(SERVED, Number(inSession ?? 0)))
       )
-      .map((row) => this.read(row, member.mediator, actor))
-      .filter((event) => event.private !== true || member.mediator)
+      .map(row => this.read(row, member.mediator, actor))
+      .filter(event => event.private !== true || member.mediator)
   }
 
   /** What `after` needs from before the act ran (`eventsBefore.ts`). */
@@ -95,16 +95,16 @@ export class GameEvents {
     const who = this.memberName(actor)
     const unit = (id: unknown) => this.unitLabel(String(id))
     const say = (kind: TableEventKind, text: string, key = text) => [
-      this.note(actor, at, { kind, text, key }),
+      this.note(actor, at, { kind, text, key })
     ]
     // What the act closed unapplied, a line each (r5 A7), when it had something to apply (r7 A5).
     const closed = () =>
       (before.unapplied ?? [])
-        .filter((u) => u.owes && unappliedOf(this.store, [u.pilotId]).length === 0)
-        .map((u) =>
+        .filter(u => u.owes && unappliedOf(this.store, [u.pilotId]).length === 0)
+        .map(u =>
           this.note(actor, at, {
             kind: 'action',
-            text: `${unit(u.pilotId)} · ${u.name}: not applied`,
+            text: `${unit(u.pilotId)} · ${u.name}: not applied`
           })
         )
     // A table act that started the group session says so first (r6 C3, `startWithPlay`).
@@ -171,20 +171,20 @@ export class GameEvents {
         return value === 'joined' ? say('join', `${who} joined the Game`) : []
       case 'returned': {
         // Rejoining brought their units back (r6 C7).
-        const back = (value as string[]).map((id) => unit(id))
+        const back = (value as string[]).map(id => unit(id))
         return back.length === 0 ? [] : say('join', `${who} is back, with ${back.join(' and ')}`)
       }
       case 'session.start': {
         if (value !== true) return []
         // What the last session left open is the new one's first line (r7 C10).
-        const still = carriedOver(this.store, (id) => this.unitLabel(id))
+        const still = carriedOver(this.store, id => this.unitLabel(id))
         const started = `${this.runnerName(actor)} started the group session`
         return [
           this.note(actor, at, {
             kind: 'session',
             text: still === null ? started : `${started} · ${still}`,
-            session: 'start',
-          }),
+            session: 'start'
+          })
         ]
       }
       case 'session.end':
@@ -194,8 +194,8 @@ export class GameEvents {
               this.note(actor, at, {
                 kind: 'session',
                 text: `${this.runnerName(actor)} ended the group session`,
-                session: 'end',
-              }),
+                session: 'end'
+              })
             ]
           : []
       // The whole table's screens change with these, so each is said (r2 E2).
@@ -205,8 +205,8 @@ export class GameEvents {
               ...closed(),
               this.note(actor, at, {
                 kind: 'downtime',
-                text: `${this.runnerName(actor)} began Downtime`,
-              }),
+                text: `${this.runnerName(actor)} began Downtime`
+              })
             ]
           : []
       // Moved, the table is told where to, and which steps were passed over (r5 A3).
@@ -228,8 +228,8 @@ export class GameEvents {
           ? [
               this.note(actor, at, {
                 kind: 'downtime',
-                text: `${this.runnerName(actor)} ended Downtime`,
-              }),
+                text: `${this.runnerName(actor)} ended Downtime`
+              })
             ]
           : []
       // Tally Salvage's move and an opened area are said to the table (r6 D1, D3).
@@ -249,8 +249,8 @@ export class GameEvents {
             kind: 'proposal',
             text,
             key: text,
-            ...(about === null ? {} : { about }),
-          }),
+            ...(about === null ? {} : { about })
+          })
         ]
       }
       case 'ops.accept':
@@ -268,8 +268,8 @@ export class GameEvents {
             kind: 'proposal',
             text,
             key: text,
-            ...(name === 'ops.accept' ? { answer: 'accepted' as const } : {}),
-          }),
+            ...(name === 'ops.accept' ? { answer: 'accepted' as const } : {})
+          })
         ]
       }
       case 'changeLog.reveal': {
@@ -296,8 +296,8 @@ export class GameEvents {
             ? [
                 this.note(actor, at, {
                   kind: 'turn',
-                  text: `${this.runnerName(actor)} gave ${unit(pilotId)} the turn`,
-                }),
+                  text: `${this.runnerName(actor)} gave ${unit(pilotId)} the turn`
+                })
               ]
             : []
         return [...started(), ...closed(), ...given]
@@ -305,7 +305,7 @@ export class GameEvents {
       case 'scenes.endTurn':
         return [
           this.note(actor, at, { kind: 'turn', text: `${unit(value)} ended their turn` }),
-          ...closed(),
+          ...closed()
         ]
       case 'mediator.updateNpc': {
         // An NPC's HP moved: the Mediator's Feed says it, and its Down is the
@@ -325,8 +325,8 @@ export class GameEvents {
               ...started(),
               this.note(actor, at, {
                 kind: 'action',
-                text: `${this.runnerName(actor)} ended Group Initiative`,
-              }),
+                text: `${this.runnerName(actor)} ended Group Initiative`
+              })
             ]
           : started()
       case 'mediator.endEncounter':
@@ -335,8 +335,8 @@ export class GameEvents {
               ...started(),
               this.note(actor, at, {
                 kind: 'action',
-                text: `${this.runnerName(actor)} ended the encounter`,
-              }),
+                text: `${this.runnerName(actor)} ended the encounter`
+              })
             ]
           : started()
       case 'safety.showStop':
@@ -352,8 +352,8 @@ export class GameEvents {
           ? [
               this.note(actor, at, {
                 kind: 'stop',
-                text: `${who} lifted the Stop Sign. Play resumes.`,
-              }),
+                text: `${who} lifted the Stop Sign. Play resumes.`
+              })
             ]
           : [this.note(null, at, { kind: 'stop', text: 'The Stop Sign is lifted. Play resumes.' })]
       default:
@@ -369,7 +369,7 @@ export class GameEvents {
     return this.note(actor, at, {
       kind: 'leave',
       text: `${this.memberName(userId)} was removed from the Game`,
-      about: userId,
+      about: userId
     })
   }
 
@@ -378,7 +378,7 @@ export class GameEvents {
     return this.note(null, at, {
       kind: 'session',
       text: 'The group session ended after twelve hours with no play',
-      session: 'end',
+      session: 'end'
     })
   }
 
@@ -431,14 +431,14 @@ export class GameEvents {
           from,
           to,
           unitId: op.unitId,
-          ...(undo ? { undo: true as const } : {}),
+          ...(undo ? { undo: true as const } : {})
         }
         out.push(
           this.note(actor, at, {
             kind: 'vitals',
             text: vitalLine(vital),
             ...(nudge ? { key } : { ends: key }),
-            vital,
+            vital
           })
         )
       }
@@ -553,7 +553,7 @@ export class GameEvents {
       ...(isPrivateRoll(after) ? { private: true as const } : {}),
       ...(line.veiled === true ? { veiled: true as const } : {}),
       ...(isRevealedRoll(after) ? { revealed: true as const } : {}),
-      ...(roller?.mediator === true ? { mediator: true as const } : {}),
+      ...(roller?.mediator === true ? { mediator: true as const } : {})
     }
   }
 

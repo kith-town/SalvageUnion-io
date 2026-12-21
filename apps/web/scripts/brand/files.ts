@@ -13,8 +13,8 @@ export const SVG_FILES: Record<string, string> = {
     title: 'Salvage Union',
     avatar: true,
     flecks: true,
-    px: 1024,
-  }),
+    px: 1024
+  })
 }
 
 /**
@@ -30,14 +30,14 @@ export const PNG_FILES: readonly [string, number, string][] = [
   [
     'apps/web/public/web-app-manifest-maskable-192x192.png',
     192,
-    iconSvg({ title: '', maskable: true }),
+    iconSvg({ title: '', maskable: true })
   ],
   [
     'apps/web/public/web-app-manifest-maskable-512x512.png',
     512,
-    iconSvg({ title: '', maskable: true }),
+    iconSvg({ title: '', maskable: true })
   ],
-  ['apps/discord-bot/brand/icon.png', 1024, markSvg({ title: '', avatar: true, flecks: true })],
+  ['apps/discord-bot/brand/icon.png', 1024, markSvg({ title: '', avatar: true, flecks: true })]
 ]
 
 export const ICO_SIZES = [16, 32, 48] as const

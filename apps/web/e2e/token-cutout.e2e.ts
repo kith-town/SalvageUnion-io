@@ -22,7 +22,7 @@ test('every contentful Mini wears the cut-out head', { tag: '@pr' }, async ({ pa
   await expectCorpusClean(page, 'token-cutout', () => findTokenCutouts(page), {
     routes: corpusRoutes('contentful-mini'),
     draws: TOKEN_CUTOUT_SELECTORS.contentful,
-    message: 'contentful Minis off the cut-out',
+    message: 'contentful Minis off the cut-out'
   })
 })
 
@@ -31,6 +31,6 @@ test('every header-only Mini wears the cut-out head', { tag: '@pr' }, async ({ p
   await expectCorpusClean(page, 'token-cutout', () => findTokenCutouts(page), {
     routes: corpusRoutes('header-mini'),
     draws: `${TOKEN_CUTOUT_SELECTORS.token}:not([data-contentful])`,
-    message: 'header-only Minis off the cut-out',
+    message: 'header-only Minis off the cut-out'
   })
 })

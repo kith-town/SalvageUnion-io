@@ -6,7 +6,7 @@ name: Shared checks
 #
 # Review: every commit a PR or a push to main adds carries a passing agent
 # review stamp for its exact diff. Claude Code reviews on the owner's machine
-# (`/code-review`), then `bun run stamp pass` writes the trailer before the
+# (`/code-review`), then `bun review-stamp stamp pass` writes the trailer before the
 # push. No model and no Claude token runs in CI. A push to main is judged from
 # the last commit whose Review passed, so main stays red until a bad commit is
 # reverted or reviewed and vouched for (`bunx review-stamp vouch <sha>`).
@@ -38,7 +38,7 @@ jobs:
       contents: read
       checks: read
     with:
-      bun-version: 1.4.2 # package.json's packageManager
+      bun-version: 1.4.5 # package.json's packageManager
   review:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     uses: jrvs-works/ci/.github/workflows/review.yml@v1

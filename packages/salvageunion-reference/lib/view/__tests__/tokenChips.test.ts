@@ -14,7 +14,7 @@ const fact = (key: string, short: string, value: string): Fact => ({
   key,
   label: short,
   short,
-  value,
+  value
 })
 
 const TL = fact('tech-level', 'TL', '1')
@@ -24,7 +24,7 @@ const SYSTEM_REF = { schemaName: 'actions', id: 'a', slug: 'a', name: 'A' } as c
 const SYSTEM: MiniChipSource = {
   facts: [TL, fact('ref-stat-slots', 'Slots', '3'), fact('ref-stat-range', 'RNG', 'C')],
   actionType: 'Turn',
-  actions: [],
+  actions: []
 }
 
 const CONTEXTS: readonly ChipContext[] = ['loadout', 'play', 'inventory', 'roster', 'browse']
@@ -35,19 +35,19 @@ describe('tokenChips', () => {
       const chips = tokenChips({ ...SYSTEM, cost: '2 EP' }, context, { count: 3 })
       expect(chips.rank).toEqual({ label: 'TL', value: '1' })
       expect(chips.cost).toBe('2 EP')
-      expect(Object.keys(chips).filter((key) => key === 'lane').length).toBeLessThanOrEqual(1)
+      expect(Object.keys(chips).filter(key => key === 'lane').length).toBeLessThanOrEqual(1)
     }
   })
 
   test('loadout names what it takes: Slots, else SP, else HP', () => {
     expect(tokenChips(SYSTEM, 'loadout').lane).toEqual({
       kind: 'cell',
-      cell: { label: 'Slots', value: '3' },
+      cell: { label: 'Slots', value: '3' }
     })
     const unit: MiniChipSource = { facts: [fact('SP', 'SP', '7/9')] }
     expect(tokenChips(unit, 'loadout').lane).toEqual({
       kind: 'cell',
-      cell: { label: 'SP', value: '7/9' },
+      cell: { label: 'SP', value: '7/9' }
     })
   })
 
@@ -56,12 +56,12 @@ describe('tokenChips', () => {
     const many = { ...SYSTEM, actions: [SYSTEM_REF, SYSTEM_REF, SYSTEM_REF] }
     expect(tokenChips(many, 'play').lane).toEqual({
       kind: 'cell',
-      cell: { label: 'Actions', value: '3' },
+      cell: { label: 'Actions', value: '3' }
     })
     const folded = { ...SYSTEM, actions: [SYSTEM_REF], folded: SYSTEM_REF }
     expect(tokenChips(folded, 'play').lane).toEqual({
       kind: 'cell',
-      cell: { label: 'Actions', value: '1' },
+      cell: { label: 'Actions', value: '1' }
     })
   })
 
@@ -69,7 +69,7 @@ describe('tokenChips', () => {
     expect(tokenChips(SYSTEM, 'inventory', { count: 1 }).lane).toBeUndefined()
     expect(tokenChips(SYSTEM, 'inventory', { count: 4 }).lane).toEqual({
       kind: 'cell',
-      cell: { label: '×', value: '4' },
+      cell: { label: '×', value: '4' }
     })
   })
 
@@ -77,7 +77,7 @@ describe('tokenChips', () => {
     const pilot: MiniChipSource = { facts: [fact('HP', 'HP', '10/10')] }
     expect(tokenChips(pilot, 'roster').lane).toEqual({
       kind: 'cell',
-      cell: { label: 'HP', value: '10/10' },
+      cell: { label: 'HP', value: '10/10' }
     })
   })
 
@@ -101,7 +101,7 @@ describe('tokenChips', () => {
   test("a class's kind is its rank; an ability's tier never is", () => {
     const cls: MiniChipSource = {
       facts: [],
-      kind: { stamp: 'Class', type: 'Class', domain: 'pilot', nature: 'have', classKind: 'BASE' },
+      kind: { stamp: 'Class', type: 'Class', domain: 'pilot', nature: 'have', classKind: 'BASE' }
     }
     expect(tokenChips(cls, 'browse').rank).toEqual({ label: 'BASE' })
     expect(tokenChips({ ...cls, tier: 'I' }, 'browse').rank).toBeUndefined()
@@ -116,7 +116,7 @@ describe('tokenChips', () => {
     expect(loadout.lane).toEqual({ kind: 'cell', cell: { label: 'Slots', value: '3' } })
     expect(tokenChips(model, 'play').lane).toEqual({
       kind: 'cell',
-      cell: { label: 'Actions', value: String(model.actions.length) },
+      cell: { label: 'Actions', value: String(model.actions.length) }
     })
   })
 })
@@ -125,13 +125,13 @@ describe('a contentful Mini (N3)', () => {
   const ACTION: MiniChipSource = {
     facts: [
       { ...fact('range', 'RNG', 'C'), group: 'action' },
-      { ...fact('damage', 'DMG', '2'), group: 'action' },
+      { ...fact('damage', 'DMG', '2'), group: 'action' }
     ],
     actionType: 'Turn',
     traits: [
       { name: 'Shield', schemaName: 'traits' },
-      { name: 'Hot', param: '2', schemaName: 'traits' },
-    ],
+      { name: 'Hot', param: '2', schemaName: 'traits' }
+    ]
   }
 
   test('adds every action facet and the traits after the lane', () => {
@@ -139,7 +139,7 @@ describe('a contentful Mini (N3)', () => {
     expect(chips.lane).toEqual({ kind: 'actionType', actionType: 'Turn' })
     expect(chips.facets).toEqual([
       { label: 'RNG', value: 'C' },
-      { label: 'DMG', value: '2' },
+      { label: 'DMG', value: '2' }
     ])
     expect(chips.traits).toEqual([{ label: 'Shield' }, { label: 'Hot', value: '2' }])
   })
@@ -152,7 +152,7 @@ describe('a contentful Mini (N3)', () => {
 
   test("a unit's ungrouped readings never read as facets", () => {
     const lead: MiniChipSource = {
-      facts: [{ ...fact('HP', 'HP', '4/6'), group: 'vitals' }, fact('x', 'TL', '2')],
+      facts: [{ ...fact('HP', 'HP', '4/6'), group: 'vitals' }, fact('x', 'TL', '2')]
     }
     expect(tokenChips(lead, 'roster', { contentful: true }).facets).toBeUndefined()
   })
@@ -163,12 +163,12 @@ describe('a compact Card or Compact head (C3)', () => {
     { ...TL, group: 'provenance' },
     { ...fact('slots', 'Slots', '3'), group: 'provenance' },
     { ...fact('sv', 'SV', '2'), group: 'provenance' },
-    { ...fact('range', 'RNG', 'C'), group: 'action' },
+    { ...fact('range', 'RNG', 'C'), group: 'action' }
   ]
 
   test('keeps its Tech Level, the one measure its context names, and every action facet', () => {
-    expect(budgetFacts(stats, 'loadout').map((f) => f.short)).toEqual(['TL', 'Slots', 'RNG'])
-    expect(budgetFacts(stats, 'play').map((f) => f.short)).toEqual(['TL', 'RNG'])
+    expect(budgetFacts(stats, 'loadout').map(f => f.short)).toEqual(['TL', 'Slots', 'RNG'])
+    expect(budgetFacts(stats, 'play').map(f => f.short)).toEqual(['TL', 'RNG'])
   })
 
   test('the lane measure is the first its context weighs that the head has', () => {

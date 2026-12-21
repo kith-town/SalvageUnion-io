@@ -15,7 +15,7 @@ test('an amount is a whole number above zero', () => {
 
 test('press the number, type an amount, take it: one write', async () => {
   const writes: number[] = []
-  render(<PlayVital label="HP" value={8} max={10} tone="pilot" onChange={(n) => writes.push(n)} />)
+  render(<PlayVital label="HP" value={8} max={10} tone="pilot" onChange={n => writes.push(n)} />)
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Change HP by an amount, now 8 of 10' }))
   })
@@ -31,7 +31,7 @@ test('press the number, type an amount, take it: one write', async () => {
 test('adding stops at the maximum, and a read-out has no number to press', async () => {
   const writes: number[] = []
   const { rerender } = render(
-    <PlayVital label="SP" value={4} max={6} tone="adversary" onChange={(n) => writes.push(n)} />
+    <PlayVital label="SP" value={4} max={6} tone="adversary" onChange={n => writes.push(n)} />
   )
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: /Change SP by an amount/ }))
@@ -91,7 +91,7 @@ test('an amount typed with its sign sets the direction (r6 A15)', async () => {
   expect(signedAmountOf('3')).toEqual({ amount: 3, sign: null })
   expect(signedAmountOf('-0')).toBeNull()
   const writes: number[] = []
-  render(<PlayVital label="SP" value={4} max={20} tone="mech" onChange={(n) => writes.push(n)} />)
+  render(<PlayVital label="SP" value={4} max={20} tone="mech" onChange={n => writes.push(n)} />)
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: /Change SP by an amount/ }))
   })
@@ -109,13 +109,13 @@ test('an amount typed with its sign sets the direction (r6 A15)', async () => {
 // r3 J4: a vital is one Tab stop; ← / → move between its number, slider, − and +.
 test('a live vital is one Tab stop, and the arrow keys move between its controls', () => {
   const writes: number[] = []
-  render(<PlayVital label="HP" value={8} max={10} tone="pilot" onChange={(n) => writes.push(n)} />)
+  render(<PlayVital label="HP" value={8} max={10} tone="pilot" onChange={n => writes.push(n)} />)
   const number = screen.getByRole('button', { name: 'Change HP by an amount, now 8 of 10' })
   const slider = screen.getByRole('slider')
   const minus = screen.getByRole('button', { name: 'Decrease HP' })
   const plus = screen.getByRole('button', { name: 'Increase HP' })
   const stops = [number, slider, minus, plus]
-  expect(stops.map((el) => el.tabIndex)).toEqual([0, -1, -1, -1])
+  expect(stops.map(el => el.tabIndex)).toEqual([0, -1, -1, -1])
   number.focus()
   fireEvent.keyDown(number, { key: 'ArrowRight' })
   expect(document.activeElement).toBe(slider)
@@ -124,7 +124,7 @@ test('a live vital is one Tab stop, and the arrow keys move between its controls
   expect(document.activeElement).toBe(minus)
   expect(writes).toEqual([])
   // The row's one Tab stop is the control last used.
-  expect(stops.map((el) => el.tabIndex)).toEqual([-1, -1, 0, -1])
+  expect(stops.map(el => el.tabIndex)).toEqual([-1, -1, 0, -1])
   fireEvent.keyDown(minus, { key: 'ArrowLeft' })
   expect(document.activeElement).toBe(slider)
   // ↑ / ↓ still set the value there.
@@ -166,7 +166,7 @@ test('a read-out vital has no Tab stop to manage', () => {
 // r7 C8 (MD7-21): a digit typed on the focused number was dropped.
 test('a digit typed on the number opens the amount with that digit in it', async () => {
   const writes: number[] = []
-  render(<PlayVital label="HP" value={8} max={10} tone="pilot" onChange={(n) => writes.push(n)} />)
+  render(<PlayVital label="HP" value={8} max={10} tone="pilot" onChange={n => writes.push(n)} />)
   const number = screen.getByRole('button', { name: 'Change HP by an amount, now 8 of 10' })
   number.focus()
   await act(async () => {

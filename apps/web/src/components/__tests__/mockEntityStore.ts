@@ -61,7 +61,7 @@ const KEY = {
   mech: 'mechs',
   crawler: 'crawlers',
   npc: 'npcs',
-  softLink: 'softLinks',
+  softLink: 'softLinks'
 } as const
 
 /**
@@ -75,7 +75,7 @@ export function makeEntityStoreMock(overrides: EntityStoreMockOverrides = {}): U
     mechs: overrides.mechs ?? [],
     crawlers: overrides.crawlers ?? [],
     npcs: overrides.npcs ?? [],
-    softLinks: overrides.softLinks ?? [],
+    softLinks: overrides.softLinks ?? []
   }
 
   const listOf = <T extends EntityType>(type: T): EntityForType<T>[] =>
@@ -89,7 +89,7 @@ export function makeEntityStoreMock(overrides: EntityStoreMockOverrides = {}): U
       mechs: true,
       crawlers: true,
       npcs: true,
-      softLinks: true,
+      softLinks: true
     },
     hydrate: overrides.hydrate ?? (async () => {}),
     markArrived: overrides.markArrived ?? (() => {}),
@@ -97,7 +97,7 @@ export function makeEntityStoreMock(overrides: EntityStoreMockOverrides = {}): U
     get: overrides.get
       ? (overrides.get as UnitsState['get'])
       : <T extends EntityType>(type: T, id: string): EntityForType<T> | null =>
-          listOf(type).find((e) => e.id === id) ?? null,
+          listOf(type).find(e => e.id === id) ?? null,
     create: overrides.create
       ? (overrides.create as UnitsState['create'])
       : async () => {
@@ -127,7 +127,7 @@ export function makeEntityStoreMock(overrides: EntityStoreMockOverrides = {}): U
       overrides.transfer ??
       (async () => {
         throw new Error('entityStore mock: transfer not stubbed')
-      }),
+      })
   }
 
   return create<UnitsState>(() => state)
@@ -155,14 +155,14 @@ export function makeSingleUnitStore(
       mechs: kind === 'mech',
       crawlers: kind === 'crawler',
       npcs: kind === 'crawler',
-      softLinks: false,
+      softLinks: false
     },
     list: () => [current()],
     get: (_type, id) => (id === current().id ? current() : null),
     create: async () => current(),
     update: async () => current(),
     updateCrawlerBay: async () => current() as Crawler,
-    ...Object.fromEntries(Object.entries(overrides).filter(([, v]) => v !== undefined)),
+    ...Object.fromEntries(Object.entries(overrides).filter(([, v]) => v !== undefined))
   })
 }
 
@@ -176,7 +176,7 @@ export function makeEntityLookupMock(
   return {
     get: <T extends EntityRef['type']>(_type: T, id: string): EntityForType<T> | null =>
       // Single correlated-union assertion — same pattern as the production store.
-      (entities.find((e) => e.id === id) ?? null) as EntityForType<T> | null,
+      (entities.find(e => e.id === id) ?? null) as EntityForType<T> | null
   }
 }
 
@@ -190,6 +190,6 @@ export function makeSoftLinkStoreMock(links: SoftLink[] = []): SoftLinkStore {
     create: async (): Promise<SoftLink> => {
       throw new Error('SoftLinkStore mock: create not expected in this test')
     },
-    delete: async () => undefined,
+    delete: async () => undefined
   }
 }

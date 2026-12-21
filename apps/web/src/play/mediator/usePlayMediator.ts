@@ -43,7 +43,7 @@ import {
   REACTOR_OVERLOAD,
   rollMorale,
   rollNpcCritical,
-  rollReaction,
+  rollReaction
 } from '../../lib/rules/opposition'
 import { parseFrozenEntity } from '../../lib/schemas/frozenEntity'
 import { sharedPaths } from '../../lib/sharing/paths'
@@ -77,7 +77,7 @@ import {
   newBuiltTrayNpc,
   newTrayNpc,
   readSavedPattern,
-  readTrayNpc,
+  readTrayNpc
 } from './opposition.model'
 import type { ProposeArgs } from './ProposeDock'
 import type { SentProposal } from './proposalLine.model'
@@ -202,8 +202,7 @@ function primaryCrawler(
   },
   get: (id: string) => Crawler | null
 ): { crawler: Crawler; held: boolean } | null {
-  const row =
-    listing.crawlers.find((c) => c._id === listing.primaryCrawlerId) ?? listing.crawlers[0]
+  const row = listing.crawlers.find(c => c._id === listing.primaryCrawlerId) ?? listing.crawlers[0]
   if (row === undefined) return null
   const parsed = parseFrozenEntity('crawler', row.body)
   const id = row.appId ?? (parsed.ok ? parsed.entity.id : null)
@@ -230,16 +229,16 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
   const listing = useGameListing(id)
   const npcs = useTableRead('mediator.npcs', { gameId })
   const running = useTableRead('mediator.running', { gameId })
-  const encounters = useEncounters((s) => s.encounters)
+  const encounters = useEncounters(s => s.encounters)
   // The Mediator's own patterns, from their replica, then those crewmates
   // shared with this Game, from the shared database.
-  const ownPatterns = usePatterns((s) => s.mechPatterns)
+  const ownPatterns = usePatterns(s => s.mechPatterns)
   const gamePatterns = useWorkerRead<{ appId: string; body: unknown; madeBy: string }[]>(
     sharedPaths.gamePatterns(gameId)
   )
   const patterns = [
-    ...ownPatterns.map((p) => ({ appId: p.id, body: p, madeBy: mediatorCopy('you') })),
-    ...(gamePatterns ?? []),
+    ...ownPatterns.map(p => ({ appId: p.id, body: p, madeBy: mediatorCopy('you') })),
+    ...(gamePatterns ?? [])
   ]
   const sent = useTableRead('ops.sent', { gameId, limit: sentLimit })
   const alerts = useTableRead('changeLog.alerts', { gameId, limit: FEED_ALERTS })
@@ -270,7 +269,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
   /** A refusal reads as the server's own words; anything else is reported. */
   const onFailure = (err: unknown) => {
     toast.error(failureMessage(err, mediatorCopy('didNotReachTheTable')), {
-      id: 'mediator-write',
+      id: 'mediator-write'
     })
   }
 
@@ -311,7 +310,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
         newTrayNpc(
           schema,
           entity,
-          (tray ?? []).map((n) => n.name),
+          (tray ?? []).map(n => n.name),
           new Date().toISOString(),
           draw
         )
@@ -320,9 +319,9 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
     salvageRoll: (npc, roll) =>
       updateNpc({
         npcId: npcId(npc),
-        patch: { salvageRoll: { roll, rolledAt: new Date().toISOString() } },
+        patch: { salvageRoll: { roll, rolledAt: new Date().toISOString() } }
       }),
-    morale: async (npc) => {
+    morale: async npc => {
       // Morale is a named Salvage Union table (Core Book p.268); its die is
       // rollTable('Morale'), and rollMorale reads the row from our own data.
       const result = rollMorale(await dieForTable('Morale'), new Date().toISOString())
@@ -333,7 +332,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
         rolls: [result.roll],
         label: `${npc.name} · Morale`,
         veiled: true,
-        outcome: result.label ?? result.value,
+        outcome: result.label ?? result.value
       })
     },
     groupRoll: async (group, table) => {
@@ -347,7 +346,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
         rolls: [result.roll],
         label: `${group.name} · ${tableName}`,
         veiled: true,
-        outcome: result.label ?? result.value,
+        outcome: result.label ?? result.value
       })
     },
     setImportant: (npc, important) =>
@@ -358,16 +357,16 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
             ? {
                 important,
                 maxEp: npc.track.reactor.maxEp,
-                heatCap: npc.track.reactor.heatCap,
+                heatCap: npc.track.reactor.heatCap
               }
-            : { important },
+            : { important }
       }),
     setReactor: (npc, patch) => updateNpc({ npcId: npcId(npc), patch }),
     setUses: (npc, key, spent) =>
       updateNpc({ npcId: npcId(npc), patch: { usesSpent: { [key]: spent } } }),
     setTitanic: (npc, spent, round) =>
       updateNpc({ npcId: npcId(npc), patch: { titanicSpent: { round, spent } } }),
-    critical: async (npc) => {
+    critical: async npc => {
       if (npc.track === null) return
       const tableName = criticalTable(npc.track.critical)?.name
       if (tableName === undefined) throw new Error('The Critical table could not be read')
@@ -381,18 +380,18 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
         npcId: npcId(npc),
         patch: {
           lastImportantRoll: rolled.result,
-          ...(rolled.nextHp === null ? {} : { currentHp: rolled.nextHp }),
-        },
+          ...(rolled.nextHp === null ? {} : { currentHp: rolled.nextHp })
+        }
       })
       recordPlayRoll({
         tableName,
         rolls: [rolled.result.roll],
         label: `${npc.name} · ${tableName}`,
         veiled: true,
-        outcome: rolled.result.label ?? rolled.result.value,
+        outcome: rolled.result.label ?? rolled.result.value
       })
     },
-    heatCheck: async (npc) => {
+    heatCheck: async npc => {
       if (npc.reactor === null) return
       const overloadTable = SalvageUnionReference.RollTables.getBySlug(REACTOR_OVERLOAD)?.name
       if (overloadTable === undefined) throw new Error('The overload table could not be read')
@@ -414,16 +413,16 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
                 heat: checked.heat,
                 table: overloadTable,
                 overload: overload.roll,
-                value: overload.value,
+                value: overload.value
               }),
-        rolledAt: now,
+        rolledAt: now
       }
       await updateNpc({
         npcId: npcId(npc),
         patch: {
           lastImportantRoll: result,
-          ...(checked.nextSp === npc.currentHp ? {} : { currentHp: checked.nextSp }),
-        },
+          ...(checked.nextSp === npc.currentHp ? {} : { currentHp: checked.nextSp })
+        }
       })
       const heatCheck = mediatorCopy('heatCheck')
       recordPlayRoll({
@@ -431,33 +430,33 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
         rolls: overload === null ? [checked.roll] : [checked.roll, overload.roll],
         label: `${npc.name} · ${heatCheck}`,
         veiled: true,
-        outcome: result.label ?? result.value,
+        outcome: result.label ?? result.value
       })
     },
-    remove: (npc) => removeNpc({ npcId: npcId(npc) }),
+    remove: npc => removeNpc({ npcId: npcId(npc) }),
     clear: () => clearTray({}),
     clearDowned: async () => {
       // The rows as the room keeps them, so Undo puts each back whole, its id kept.
-      const downed = (npcs ?? []).filter((row) => readTrayNpc(row).down)
+      const downed = (npcs ?? []).filter(row => readTrayNpc(row).down)
       for (const row of downed) await removeNpc({ npcId: row._id })
       return {
         removed: downed.length,
         undo: async () => {
           for (const row of downed) await addNpc({ body: row.body })
-        },
+        }
       }
     },
     addBuilt: (npc, name) =>
       fieldNpc(
         newBuiltTrayNpc(
           npc,
-          (tray ?? []).map((n) => n.name),
+          (tray ?? []).map(n => n.name),
           new Date().toISOString(),
           name
         )
       ),
     rename: (npc, name) => updateNpc({ npcId: npcId(npc), patch: { name } }),
-    field: async (lines) => {
+    field: async lines => {
       // One at a time, each named apart from those before: four Contour Hussars come out numbered.
       const out = (tray ?? []).map(({ id, name }) => ({ id, name }))
       let added = 0
@@ -472,7 +471,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
             rolls: [count],
             label: line.text,
             veiled: true,
-            outcome: `${count}`,
+            outcome: `${count}`
           })
         }
         // Two or more from one line fight as a group (r6 B5, Core Book p.268).
@@ -481,7 +480,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
           const body = newTrayNpc(
             schema,
             entity,
-            out.map((n) => n.name),
+            out.map(n => n.name),
             new Date().toISOString(),
             pattern ? { pattern } : {}
           )
@@ -490,11 +489,11 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
         }
       }
       return added
-    },
+    }
   }
 
   const crawler =
-    listing == null ? null : primaryCrawler(listing, (crawlerId) => store.get('crawler', crawlerId))
+    listing == null ? null : primaryCrawler(listing, crawlerId => store.get('crawler', crawlerId))
 
   return {
     gameId,
@@ -523,11 +522,11 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
           onFailure(err)
           throw err
         }
-      },
+      }
     },
     npcs: tray,
     ownNpcs,
-    savedPatterns: (patterns ?? []).flatMap((row) => readSavedPattern(row) ?? []),
+    savedPatterns: (patterns ?? []).flatMap(row => readSavedPattern(row) ?? []),
     tray: trayWrites,
     salvageWreck: said(async (npc: TrayNpc, haul: WreckHaul) => {
       if (typeof haul !== 'function') {
@@ -540,7 +539,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
           field: CARGO_PROPOSAL_FIELD,
           after: haul.lots,
           reason: haul.reason,
-          ...(haul.offer === undefined ? {} : { offer: haul.offer }),
+          ...(haul.offer === undefined ? {} : { offer: haul.offer })
         })
         return
       }
@@ -560,25 +559,25 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
       // This Game's first, in the order its Prep keeps (ADR-067 §3); then the rest.
       encounters: [
         ...gameEncounters(encounters, gameId),
-        ...encounters.filter((e) => e.gameId !== gameId),
+        ...encounters.filter(e => e.gameId !== gameId)
       ],
       running: running == null ? null : readRunning(running),
       run: (encounterId, clear, startSession = true) =>
         runEncounter({
           // A Game room cannot read the Mediator's shelf: their own copy rides along.
-          encounter: encounters.find((e) => e.id === encounterId),
+          encounter: encounters.find(e => e.id === encounterId),
           clear,
           ...(flagOn('encounterSheet') ? { waves: true } : {}),
-          ...(startSession ? {} : { startSession: false }),
+          ...(startSession ? {} : { startSession: false })
         }),
-      bringIn: (wave) => bringInWave({ wave }),
+      bringIn: wave => bringInWave({ wave }),
       end: async (clear = false) => {
         await endEncounter(clear ? { clear: true } : {})
-      },
+      }
     },
     sent: sent ?? null,
     sentLimit,
-    moreSent: () => setSentLimit((n) => n + PROPOSALS_PAGE),
+    moreSent: () => setSentLimit(n => n + PROPOSALS_PAGE),
     propose: said(async (args: ProposeArgs) => {
       await proposeMutation(args)
     }),
@@ -595,6 +594,6 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
     onFailure,
     now,
     canWrite,
-    readOnly: playReadOnly(connection),
+    readOnly: playReadOnly(connection)
   }
 }

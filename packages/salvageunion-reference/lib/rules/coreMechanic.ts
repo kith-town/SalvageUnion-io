@@ -49,32 +49,32 @@ export const CORE_ROLL_BANDS: Record<CoreRollBand, CoreRollBandInfo> = {
     band: 'nailed',
     low: 20,
     range: '20',
-    summary: 'An outstanding success — take an additional bonus of your choice.',
+    summary: 'An outstanding success — take an additional bonus of your choice.'
   },
   success: {
     band: 'success',
     low: 11,
     range: '11–19',
-    summary: 'You achieve your goal without any compromises.',
+    summary: 'You achieve your goal without any compromises.'
   },
   tough: {
     band: 'tough',
     low: 6,
     range: '6–10',
-    summary: 'You succeed, but the Mediator gives you a Tough Choice with a Setback attached.',
+    summary: 'You succeed, but the Mediator gives you a Tough Choice with a Setback attached.'
   },
   failure: {
     band: 'failure',
     low: 2,
     range: '2–5',
-    summary: 'You fail, and face a Setback of the Mediator’s choice.',
+    summary: 'You fail, and face a Setback of the Mediator’s choice.'
   },
   cascade: {
     band: 'cascade',
     low: 1,
     range: '1',
-    summary: 'Something has gone terribly wrong — you suffer a severe consequence.',
-  },
+    summary: 'Something has gone terribly wrong — you suffer a severe consequence.'
+  }
 }
 
 /**
@@ -131,7 +131,7 @@ const OVERLOAD_BOOKKEEPING: Record<ReactorOverloadOutcome, string> = {
   'death-throes': '',
   'severe-pilot-overload': 'The Major Injury is applied to the Pilot.',
   'pilot-overload': 'The Minor Injury is applied to the Pilot.',
-  'bio-overload': 'Shutdown, Vulnerable and the Pilot’s HP damage are applied.',
+  'bio-overload': 'Shutdown, Vulnerable and the Pilot’s HP damage are applied.'
 }
 
 /**

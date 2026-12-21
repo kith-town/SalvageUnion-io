@@ -78,7 +78,7 @@ const ALWAYS_CORE: readonly string[] = [
   'ability-tree-requirements',
   'traits',
   'keywords',
-  'sources',
+  'sources'
 ]
 
 /** Schemas with their own `actions` field, `classes` (ability-tree lookup),
@@ -98,7 +98,7 @@ const CONTENT_BUNDLE: readonly string[] = [
   'systems',
   'vehicles',
   'actions',
-  ...ALWAYS_CORE,
+  ...ALWAYS_CORE
 ]
 
 /** `chassis` itself, and any schema that resolves a full Chassis entity
@@ -112,7 +112,7 @@ const CHASSIS_BUNDLE: readonly string[] = [
   'squads',
   'npcs',
   'actions',
-  ...ALWAYS_CORE,
+  ...ALWAYS_CORE
 ]
 
 /** `crawler-bays` — the Armament Bay's Weapons System choice is a schema-only
@@ -155,7 +155,7 @@ const SCHEMA_PRELOAD_DEPS: Readonly<Record<string, readonly string[]>> = {
   'roll-tables': ALWAYS_CORE,
   sources: ALWAYS_CORE,
   'tech-levels': ALWAYS_CORE,
-  traits: ALWAYS_CORE,
+  traits: ALWAYS_CORE
 }
 
 /**

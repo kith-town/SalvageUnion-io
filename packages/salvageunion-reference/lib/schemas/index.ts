@@ -33,7 +33,7 @@ import type {
   SystemModuleSchema,
   TableContentSchema,
   TableSchema,
-  TraitSchema,
+  TraitSchema
 } from './objects'
 
 // Inferred types, exported under the Ref* prefix used across the monorepo.

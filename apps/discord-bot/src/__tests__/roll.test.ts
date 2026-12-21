@@ -18,7 +18,7 @@ import { fakeAutocomplete, fakeExecute } from './fakeInteraction'
 function mockChatInput(table: string | null) {
   const { interaction, replies } = fakeExecute({
     subcommand: 'roll',
-    strings: { table },
+    strings: { table }
   })
   return { interaction, replies }
 }
@@ -74,12 +74,12 @@ describe('rollCommand.execute', () => {
     const { interaction, replies } = mockChatInput('criticl damage')
     await rollCommand.execute(interaction)
     const container = replies[0]?.components?.[0] as { components: unknown[] }
-    const row = container.components.find((c) => (c as { type: number }).type === 1) as
+    const row = container.components.find(c => (c as { type: number }).type === 1) as
       | { components: { label: string }[] }
       | undefined
     expect(row).toBeDefined()
     // The search index that already backs autocomplete finds the real table.
-    expect(row?.components.map((b) => b.label)).toContain('Critical Damage')
+    expect(row?.components.map(b => b.label)).toContain('Critical Damage')
   })
 })
 
@@ -96,7 +96,7 @@ describe('rollCommand.autocomplete', () => {
       expect(c.name.toLowerCase()).toContain('core')
       expect(c.value).toBe(c.name)
     }
-    expect(choices.some((c) => c.name === 'Core Mechanic')).toBe(true)
+    expect(choices.some(c => c.name === 'Core Mechanic')).toBe(true)
   })
 
   test('an empty focused value returns every table, capped at 25', async () => {
@@ -115,13 +115,13 @@ describe('rollCommand.autocomplete', () => {
 
 describe('the roll result buttons', () => {
   const buttonsOf = (data: ContainerData) =>
-    data.blocks.flatMap((block) => (block.kind === 'buttons' ? block.buttons : []))
+    data.blocks.flatMap(block => (block.kind === 'buttons' ? block.buttons : []))
 
   test('one row: Roll again, then See table, which carries the result', () => {
     const message = buildRollMessage('Reactor Overload', 'Alex', () => 14)
     if ('error' in message) throw new Error(message.error)
     const buttons = buttonsOf(message.data)
-    expect(buttons.map((button) => button.label)).toEqual(['↻ Roll again', 'See table'])
+    expect(buttons.map(button => button.label)).toEqual(['↻ Roll again', 'See table'])
     const see = buttons[1]
     expect(see?.kind === 'action' ? see.customId : '').toBe('su:table:Reactor Overload|14')
   })
@@ -129,10 +129,10 @@ describe('the roll result buttons', () => {
   test('a private roll puts Post to channel between them', () => {
     const message = buildRollMessage('Reactor Overload', 'Alex', () => 14, true)
     if ('error' in message) throw new Error(message.error)
-    expect(buttonsOf(message.data).map((button) => button.label)).toEqual([
+    expect(buttonsOf(message.data).map(button => button.label)).toEqual([
       '↻ Roll again',
       'Post to channel',
-      'See table',
+      'See table'
     ])
   })
 })
@@ -151,7 +151,7 @@ describe('buildSeeTableMessage', () => {
 
   test('an unreadable payload is an error, not a throw', () => {
     expect(buildSeeTableMessage('nonsense')).toEqual({
-      error: 'That button is no longer readable.',
+      error: 'That button is no longer readable.'
     })
   })
 })
@@ -161,10 +161,10 @@ describe('a public roll is offered to its Game’s Feed (logRoll)', () => {
   const watch = () =>
     setSiteClient({
       ...createSiteClient(undefined),
-      logRoll: (args) => {
+      logRoll: args => {
         logged.push(args)
         return Promise.resolve({ kind: 'ok', value: { ok: true, logged: true } })
-      },
+      }
     })
 
   test('a public roll names its channel, table, die and outcome', async () => {
@@ -173,7 +173,7 @@ describe('a public roll is offered to its Game’s Feed (logRoll)', () => {
     const { interaction } = fakeExecute({
       strings: { table: 'Core Mechanic' },
       userId: 'd-rosa',
-      channelId: 'c-1',
+      channelId: 'c-1'
     })
     await rollCommand.execute(interaction)
     restore()
@@ -181,7 +181,7 @@ describe('a public roll is offered to its Game’s Feed (logRoll)', () => {
     expect(logged[0]).toMatchObject({
       discordId: 'd-rosa',
       channelId: 'c-1',
-      tableName: 'Core Mechanic',
+      tableName: 'Core Mechanic'
     })
     const sent = logged[0] as { rolls: number[]; outcome: string }
     expect(sent.rolls).toHaveLength(1)
@@ -194,7 +194,7 @@ describe('a public roll is offered to its Game’s Feed (logRoll)', () => {
     const { interaction } = fakeExecute({
       strings: { table: 'Core Mechanic' },
       booleans: { private: true },
-      channelId: 'c-1',
+      channelId: 'c-1'
     })
     await rollCommand.execute(interaction)
     restore()

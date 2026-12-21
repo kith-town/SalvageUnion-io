@@ -20,7 +20,7 @@ type FactionFields = {
 const SECTIONS = [
   { field: 'goals', head: () => referenceEntityCopy('goals') },
   { field: 'assets', head: () => referenceEntityCopy('assets') },
-  { field: 'weaknesses', head: () => referenceEntityCopy('weaknesses') },
+  { field: 'weaknesses', head: () => referenceEntityCopy('weaknesses') }
 ] as const
 
 function formationLine(entry: FormationEntry): string {

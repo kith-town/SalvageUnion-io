@@ -28,10 +28,10 @@ export const Route = createFileRoute('/pilots/$id_/play')({
       store.hydrate('mech'),
       store.hydrate('pilot'),
       store.hydrate('crawler'),
-      store.hydrate('softLink'),
+      store.hydrate('softLink')
     ])
   },
-  component: PlayPage,
+  component: PlayPage
 })
 
 function PlayPage() {

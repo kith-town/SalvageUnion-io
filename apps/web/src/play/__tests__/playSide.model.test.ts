@@ -23,7 +23,7 @@ import {
   rollLogEntry,
   setPrivateRolls,
   usePlayRollLog,
-  veiledRollDescription,
+  veiledRollDescription
 } from '../playRolls.model'
 import { proposalChange } from '../proposalAnswer.model'
 import { findTables, pinnedTables } from '../tables.model'
@@ -34,7 +34,7 @@ describe('the Crew (play.md §7)', () => {
   const lines = crewSeatLines(crewAt(), [], 'bonesaw', CREW_HERE)
 
   test('one line per other seat: the pilot this screen plays is left out', () => {
-    expect(lines.map((l) => l.name)).toEqual(['Mags', 'Rook', 'Wren'])
+    expect(lines.map(l => l.name)).toEqual(['Mags', 'Rook', 'Wren'])
   })
 
   test('only who is playing: an unassigned pre-gen is no crewmate, and a line names its player (r4 B8)', () => {
@@ -48,29 +48,29 @@ describe('the Crew (play.md §7)', () => {
       appId: 'pre',
       linkId: 'pre',
       name: 'Driftwood',
-      ownerId: null,
+      ownerId: null
     })
     const listed = crewSeatLines(crew, [], 'bonesaw', CREW_HERE)
-    expect(listed.map((l) => l.name)).toEqual(['Mags', 'Rook', 'Wren'])
-    expect(listed.map((l) => l.player)).toEqual(['Ada', null, null])
+    expect(listed.map(l => l.name)).toEqual(['Mags', 'Rook', 'Wren'])
+    expect(listed.map(l => l.player)).toEqual(['Ada', null, null])
     const [first] = listed
     if (first === undefined) throw new Error('fixture')
     expect(crewLineLabel(first)).toStartWith('Mags, Played by Ada, here, ')
   })
 
   test('presence is the player having the Game open: Wren’s player has not', () => {
-    expect(lines.map((l) => [l.name, l.present])).toEqual([
+    expect(lines.map(l => [l.name, l.present])).toEqual([
       ['Mags', true],
       ['Rook', true],
-      ['Wren', false],
+      ['Wren', false]
     ])
     // Before the room answers, nobody is here.
-    expect(crewSeatLines(crewAt(), [], 'bonesaw', null).some((l) => l.present)).toBe(false)
+    expect(crewSeatLines(crewAt(), [], 'bonesaw', null).some(l => l.present)).toBe(false)
   })
 
   test('the mount: Boarded · <mech>, or On foot', () => {
-    expect(lines.map((l) => l.mount)).toEqual(['Boarded · Atlas', 'On foot', 'Boarded · Mule'])
-    expect(lines.map((l) => l.boardedIn)).toEqual(['Atlas', null, 'Mule'])
+    expect(lines.map(l => l.mount)).toEqual(['Boarded · Atlas', 'On foot', 'Boarded · Mule'])
+    expect(lines.map(l => l.boardedIn)).toEqual(['Atlas', null, 'Mule'])
   })
 
   test('one vital: what needs looking at (▲), else SP aboard or HP on foot', () => {
@@ -90,7 +90,7 @@ describe('the Crew (play.md §7)', () => {
       ...atlas,
       currentHeat: 9,
       status: { ...(atlas.status ?? ({} as never)), overheating: true },
-      attention: true,
+      attention: true
     }
     const mags = crewSeatLines(crew, [], 'bonesaw', CREW_HERE)[0]
     expect(mags?.vital).toEqual({ label: 'Heat', value: '9', attention: true })
@@ -104,23 +104,23 @@ describe('the Crew (play.md §7)', () => {
       crew.mechs[0] = {
         ...atlas,
         status: { ...(atlas.status ?? ({} as never)), ...status },
-        attention: true,
+        attention: true
       }
       return crewSeatLines(crew, [], 'bonesaw', CREW_HERE)[0]?.vital
     }
     expect(flagged({ shutdown: true })).toEqual({
       label: 'Shut down',
       value: null,
-      attention: true,
+      attention: true
     })
     expect(flagged({})).toEqual({ label: 'SP', value: '22', attention: true })
   })
 
   test('every number with its maximum: HP and AP, and aboard the mech’s SP, EP and Heat (LG-16)', () => {
-    expect(lines.map((l) => l.vitals.map((v) => `${v.label} ${v.value}`))).toEqual([
+    expect(lines.map(l => l.vitals.map(v => `${v.label} ${v.value}`))).toEqual([
       ['HP 10/10', 'AP 5/5', 'SP 22/26', 'EP 6/6', 'Heat 0/9'],
       ['HP 4/10', 'AP 5/5'],
-      ['HP 10/10', 'AP 5/5', 'SP 26/26', 'EP 6/6', 'Heat 0/9'],
+      ['HP 10/10', 'AP 5/5', 'SP 26/26', 'EP 6/6', 'Heat 0/9']
     ])
   })
 
@@ -128,7 +128,7 @@ describe('the Crew (play.md §7)', () => {
     expect(lines.map(crewLineLabel)).toEqual([
       'Mags, here, Boarded · Atlas, SP 22, fine, HP 10/10, AP 5/5, SP 22/26, EP 6/6, Heat 0/9',
       'Rook, here, On foot, Injured, HP 4/10, AP 5/5',
-      'Wren, away, Boarded · Mule, SP 26, fine, HP 10/10, AP 5/5, SP 26/26, EP 6/6, Heat 0/9',
+      'Wren, away, Boarded · Mule, SP 26, fine, HP 10/10, AP 5/5, SP 26/26, EP 6/6, Heat 0/9'
     ])
   })
 
@@ -181,11 +181,11 @@ describe('read-only, said in one place (play.md §7)', () => {
   test('signed out, or a server not taking changes, each say so', () => {
     expect(playReadOnly({ status: 'signedOut', canWrite: false })).toEqual({
       stamp: 'Read-only · signed out',
-      says: 'Read-only: sign in to play.',
+      says: 'Read-only: sign in to play.'
     })
     expect(playReadOnly({ status: 'live', canWrite: false })).toEqual({
       stamp: 'Read-only',
-      says: 'Read-only: the server is not taking changes right now.',
+      says: 'Read-only: the server is not taking changes right now.'
     })
   })
 })
@@ -195,7 +195,7 @@ const roll = (over: Partial<PlayRoll> & { id: string; at: number }): PlayRoll =>
   rolls: [14],
   label: 'Core Mechanic',
   outcome: 'Success',
-  ...over,
+  ...over
 })
 
 describe('the Feed (play.md §8)', () => {
@@ -207,14 +207,14 @@ describe('the Feed (play.md §8)', () => {
     field: 'currentHP',
     after: 5,
     reason: 'shrapnel',
-    ts: 100,
+    ts: 100
   }
   const crewRoll = (id: string, ts: number, description: string): RollLine => ({
     _id: id,
     ts,
     description,
     actorName: 'Someone',
-    source: 'play',
+    source: 'play'
   })
   const alert: AlertLine = { _id: 'a1', message: 'Storm incoming', ts: 250 }
 
@@ -225,13 +225,13 @@ describe('the Feed (play.md §8)', () => {
       kind: 'proposal',
       text,
       actorId: 'gm',
-      about: 'me',
+      about: 'me'
     })
     const events = [
       asked(100, 'Mediator proposes Bonesaw HP → 5'),
       // One already answered, and its answer: both stay.
       asked(50, 'Mediator proposes Bonesaw AP → 2'),
-      { ...asked(60, 'Ash accepted: Bonesaw AP → 2'), actorId: 'me' },
+      { ...asked(60, 'Ash accepted: Bonesaw AP → 2'), actorId: 'me' }
     ]
     const entries = playFeedEntries({
       rolls: null,
@@ -240,12 +240,12 @@ describe('the Feed (play.md §8)', () => {
       proposals: [proposal],
       mine: [],
       rollerName: 'Bonesaw',
-      viewerId: 'me',
+      viewerId: 'me'
     })
-    expect(entries.map((e) => [e.kind, e.text])).toEqual([
+    expect(entries.map(e => [e.kind, e.text])).toEqual([
       ['proposal', 'Mediator proposes Bonesaw HP → 5'],
       ['event', 'You accepted: Bonesaw AP → 2'],
-      ['event', 'Mediator proposes Bonesaw AP → 2'],
+      ['event', 'Mediator proposes Bonesaw AP → 2']
     ])
   })
 
@@ -266,7 +266,7 @@ describe('the Feed (play.md §8)', () => {
       // The room says a use once it is paid (r8 A7): its spend lands just before it.
       ev('e0', 450, 'vitals', 'Razor · AP 3 → 2'),
       // My own vital, which this screen said with what is due.
-      ev('m-v', 2000, 'vitals', 'Hotdog · HP 10 → 0', 'me'),
+      ev('m-v', 2000, 'vitals', 'Hotdog · HP 10 → 0', 'me')
     ]
     const entries = playFeedEntries({
       rolls: null,
@@ -279,22 +279,22 @@ describe('the Feed (play.md §8)', () => {
           at: 2001,
           tableName: '',
           label: 'Hotdog · HP 10→0 · roll on Critical Injury',
-          rolls: [],
-        },
+          rolls: []
+        }
       ],
       rollerName: 'Hotdog',
-      viewerId: 'me',
+      viewerId: 'me'
     })
-    expect(entries.map((e) => [e.text, e.lead, e.detail])).toEqual([
+    expect(entries.map(e => [e.text, e.lead, e.detail])).toEqual([
       ['Thresher (Razor) · SP 5 → 2', undefined, undefined],
       ['You · Hotdog · HP 10→0 · roll on Critical Injury', undefined, undefined],
       [
         'Razor · Red Laser · 18 · Success',
         'Razor uses Red Laser',
-        ['Thresher (Razor) · Heat 0 → 1'],
+        ['Thresher (Razor) · Heat 0 → 1']
       ],
       // Nothing rolled: the use is the entry, its cost under it.
-      ['Razor uses Provoke', undefined, ['Razor · AP 3 → 2']],
+      ['Razor uses Provoke', undefined, ['Razor · AP 3 → 2']]
     ])
   })
 
@@ -304,7 +304,7 @@ describe('the Feed (play.md §8)', () => {
       ts,
       kind,
       text,
-      actorId: 'me',
+      actorId: 'me'
     })
     const own = (e: TableEvent) => tableLine(e, 'me')
     expect(own(ev('t', 1, 'turn', 'Pickle ended their turn'))).toBe('You ended your turn')
@@ -324,15 +324,15 @@ describe('the Feed (play.md §8)', () => {
       alerts: [],
       events: [
         ev('r', 1300, 'roll', 'Pickle · FM-3 Flamethrower · 16 · Success'),
-        ev('u', 1000, 'action', 'Pickle uses FM-3 Flamethrower'),
+        ev('u', 1000, 'action', 'Pickle uses FM-3 Flamethrower')
       ],
       proposals: [],
       mine: [],
       rollerName: 'Pickle',
-      viewerId: 'me',
+      viewerId: 'me'
     })
-    expect(entries.map((e) => [e.text, e.lead])).toEqual([
-      ['You · FM-3 Flamethrower · 16 · Success', 'You use FM-3 Flamethrower'],
+    expect(entries.map(e => [e.text, e.lead])).toEqual([
+      ['You · FM-3 Flamethrower · 16 · Success', 'You use FM-3 Flamethrower']
     ])
   })
 
@@ -342,15 +342,15 @@ describe('the Feed (play.md §8)', () => {
       alerts: [alert],
       proposals: [proposal],
       mine: [roll({ id: 'm1', at: 400 }), roll({ id: 'm0', at: 150, label: 'Vent', rolls: [] })],
-      rollerName: 'Bonesaw',
+      rollerName: 'Bonesaw'
     })
-    expect(entries.map((e) => [e.kind, e.ts])).toEqual([
+    expect(entries.map(e => [e.kind, e.ts])).toEqual([
       ['proposal', 100],
       ['mine', 400],
       ['roll', 300],
       ['alert', 250],
       ['roll', 200],
-      ['mine', 150],
+      ['mine', 150]
     ])
     const first = entries[0]
     expect(first?.kind === 'proposal' && first.text).toBe('Mediator proposes Bonesaw HP → 5')
@@ -370,7 +370,7 @@ describe('the Feed (play.md §8)', () => {
       alerts: [],
       proposals: [{ ...proposal, current: 7 }],
       mine: [],
-      rollerName: 'Bonesaw',
+      rollerName: 'Bonesaw'
     })
     expect(first?.kind === 'proposal' && first.text).toBe('Mediator proposes Bonesaw HP 7 → 5')
   })
@@ -383,9 +383,9 @@ describe('the Feed (play.md §8)', () => {
       alerts: [],
       proposals: [],
       mine: [mine],
-      rollerName: 'Bonesaw',
+      rollerName: 'Bonesaw'
     })
-    expect(entries.map((e) => e.key)).toEqual(['m1', 'roll-r8'])
+    expect(entries.map(e => e.key)).toEqual(['m1', 'roll-r8'])
   })
 
   test('a roll of mine this screen no longer holds still reads "You"', () => {
@@ -393,16 +393,16 @@ describe('the Feed (play.md §8)', () => {
     const entries = playFeedEntries({
       rolls: [
         crewRoll('r9', 300, playRollDescription('Bonesaw', earlier)),
-        crewRoll('r8', 200, 'Mags · Core Mechanic · 14 · Success'),
+        crewRoll('r8', 200, 'Mags · Core Mechanic · 14 · Success')
       ],
       alerts: [],
       proposals: [],
       mine: [],
-      rollerName: 'Bonesaw',
+      rollerName: 'Bonesaw'
     })
-    expect(entries.map((e) => e.text)).toEqual([
+    expect(entries.map(e => e.text)).toEqual([
       'You · Core Mechanic · 14 · Success',
-      'Mags · Core Mechanic · 14 · Success',
+      'Mags · Core Mechanic · 14 · Success'
     ])
   })
 
@@ -412,11 +412,11 @@ describe('the Feed (play.md §8)', () => {
       alerts: [],
       proposals: [],
       mine: [{ ...roll({ id: 'm1', at: 400 }), private: true }],
-      rollerName: 'Mediator',
+      rollerName: 'Mediator'
     })
-    expect(entries.map((e) => e.text)).toEqual([
+    expect(entries.map(e => e.text)).toEqual([
       'You · Core Mechanic · 14 · Success · Only you',
-      'You · Morale · 4 · Only you',
+      'You · Morale · 4 · Only you'
     ])
   })
 
@@ -428,22 +428,22 @@ describe('the Feed (play.md §8)', () => {
       kind: 'roll' as const,
       text,
       actorId: 'gm',
-      veiled: true as const,
+      veiled: true as const
     })
     const entries = playFeedEntries({
       rolls: null,
       alerts: [],
       events: [
         event('e2', 400, playRollDescription('Mediator', mine)),
-        event('e1', 300, 'Mediator · Raider · Morale · 4'),
+        event('e1', 300, 'Mediator · Raider · Morale · 4')
       ],
       proposals: [],
       mine: [mine],
-      rollerName: 'Mediator',
+      rollerName: 'Mediator'
     })
-    expect(entries.map((e) => [e.kind, 'reveal' in e ? e.reveal : undefined])).toEqual([
+    expect(entries.map(e => [e.kind, 'reveal' in e ? e.reveal : undefined])).toEqual([
       ['mine', 'e2'],
-      ['roll', 'e1'],
+      ['roll', 'e1']
     ])
   })
 
@@ -451,21 +451,21 @@ describe('the Feed (play.md §8)', () => {
     const mine = {
       ...roll({ id: 'm1', at: 400, label: 'Warlord Vex · Rifle' }),
       private: true as const,
-      veiled: true as const,
+      veiled: true as const
     }
     const copy = {
       _id: 'e2',
       ts: 400,
       kind: 'roll' as const,
       text: playRollDescription('Mediator', mine),
-      actorId: 'gm',
+      actorId: 'gm'
     }
     const older = {
       _id: 'e1',
       ts: 300,
       kind: 'roll' as const,
       text: 'Mediator · Morale · 4',
-      actorId: 'gm',
+      actorId: 'gm'
     }
     const feed = (events: TableEvent[]) =>
       playFeedEntries({
@@ -475,29 +475,25 @@ describe('the Feed (play.md §8)', () => {
         proposals: [],
         mine: [mine],
         rollerName: 'Mediator',
-        viewerId: 'gm',
-      }).map((e) => [
-        e.text,
-        'reveal' in e ? e.reveal : undefined,
-        'kept' in e ? e.kept : undefined,
-      ])
+        viewerId: 'gm'
+      }).map(e => [e.text, 'reveal' in e ? e.reveal : undefined, 'kept' in e ? e.kept : undefined])
     expect(
       feed([
         { ...copy, private: true, veiled: true },
-        { ...older, private: true },
+        { ...older, private: true }
       ])
     ).toEqual([
       ['You · Warlord Vex · Rifle · 14 · Success · Only you', 'e2', 'roll'],
-      ['You · Morale · 4 · Only you', 'e1', 'roll'],
+      ['You · Morale · 4 · Only you', 'e1', 'roll']
     ])
     expect(
       feed([
         { ...copy, revealed: true },
-        { ...older, revealed: true },
+        { ...older, revealed: true }
       ])
     ).toEqual([
       ['You · Warlord Vex · Rifle · 14 · Success', undefined, undefined],
-      ['You · Morale · 4', undefined, undefined],
+      ['You · Morale · 4', undefined, undefined]
     ])
   })
 
@@ -513,19 +509,19 @@ describe('the Feed (play.md §8)', () => {
           kind: 'roll',
           text: 'Old · Vex · Rifle · 3',
           actorId: 'old',
-          private: true,
+          private: true
         },
-        { _id: 'e0', ts: 200, kind: 'roll', text: 'Mediator · Vex · Rifle · 9', actorId: 'co' },
+        { _id: 'e0', ts: 200, kind: 'roll', text: 'Mediator · Vex · Rifle · 9', actorId: 'co' }
       ],
       proposals: [],
       mine: [],
       rollerName: 'Mediator',
-      viewerId: 'me',
+      viewerId: 'me'
     })
-    expect(entries.map((e) => e.text)).toEqual([
+    expect(entries.map(e => e.text)).toEqual([
       'You · Morale · 4',
       'Old · Vex · Rifle · 3 · Only you',
-      'Mediator · Vex · Rifle · 9',
+      'Mediator · Vex · Rifle · 9'
     ])
   })
 
@@ -540,7 +536,7 @@ describe('the Feed (play.md §8)', () => {
         {
           description: 'Mediator · Veteran · 9',
           result: { kind: 'table', roll: 9, outcome: 'Tough Choice' },
-          veiled: 'Mediator rolled · 9 · Tough Choice',
+          veiled: 'Mediator rolled · 9 · Tough Choice'
         },
         1
       ).after
@@ -556,7 +552,7 @@ describe('the Feed (play.md §8)', () => {
       state: 'applied' as const,
       lines: [{ key: id, label, before, after }],
       fields: [],
-      from: 'play' as const,
+      from: 'play' as const
     })
     const visitStart = 100 * hour
     const lines = lastVisitLines(
@@ -571,36 +567,36 @@ describe('the Feed (play.md §8)', () => {
             // A week before: another visit.
             change('old', visitStart - 200 * hour, 'Current SP', '12', '6'),
             // A sheet edit is no table play.
-            { ...change('edit', visitStart - 2 * hour + 10, 'Name', 'A', 'B'), from: undefined },
-          ],
+            { ...change('edit', visitStart - 2 * hour + 10, 'Name', 'A', 'B'), from: undefined }
+          ]
         },
         {
           name: 'Ash',
-          changes: [change('p1', visitStart - 2 * hour + 30_000, 'Current HP', '9', '7')],
-        },
+          changes: [change('p1', visitStart - 2 * hour + 30_000, 'Current HP', '9', '7')]
+        }
       ],
       visitStart
     )
-    expect(lines.map((l) => l.text)).toEqual([
+    expect(lines.map(l => l.text)).toEqual([
       'Ash · HP 9→7',
       'Reaver · Heat 0→2',
-      'Reaver · SP 12→10',
+      'Reaver · SP 12→10'
     ])
     const entries = playFeedEntries({
       rolls: null,
       alerts: [],
       proposals: [],
       mine: [
-        { id: 'r1', at: visitStart + 10, tableName: 'Core Mechanic', label: 'Craft', rolls: [14] },
+        { id: 'r1', at: visitStart + 10, tableName: 'Core Mechanic', label: 'Craft', rolls: [14] }
       ],
       rollerName: 'Ash',
-      last: lines,
+      last: lines
     })
-    expect(entries.map((e) => [e.kind, 'first' in e ? e.first : undefined])).toEqual([
+    expect(entries.map(e => [e.kind, 'first' in e ? e.first : undefined])).toEqual([
       ['mine', undefined],
       ['last', true],
       ['last', undefined],
-      ['last', undefined],
+      ['last', undefined]
     ])
   })
 
@@ -610,9 +606,9 @@ describe('the Feed (play.md §8)', () => {
       alerts: [],
       proposals: [],
       mine: [roll({ id: 'm1', at: 1 })],
-      rollerName: 'Bonesaw',
+      rollerName: 'Bonesaw'
     })
-    expect(entries.map((e) => e.text)).toEqual(['You · Core Mechanic · 14 · Success'])
+    expect(entries.map(e => e.text)).toEqual(['You · Core Mechanic · 14 · Success'])
   })
 
   test('a change has no dice: "You · Vent · Heat 6→0, Vulnerable"', () => {
@@ -623,7 +619,7 @@ describe('the Feed (play.md §8)', () => {
           at: 1,
           label: 'Vent · Heat 6→0, Vulnerable',
           rolls: [],
-          outcome: undefined,
+          outcome: undefined
         })
       )
     ).toBe('You · Vent · Heat 6→0, Vulnerable')
@@ -635,17 +631,17 @@ describe('the roll log (playRolls)', () => {
 
   test('every recorded roll is heard once, with an id and a time', () => {
     const heard: PlayRoll[] = []
-    const stop = onPlayRoll((r) => heard.push(r))
+    const stop = onPlayRoll(r => heard.push(r))
     const a = recordPlayRoll({
       tableName: 'Core Mechanic',
       rolls: [7],
       label: 'Core Mechanic',
-      at: 5,
+      at: 5
     })
     const b = recordPlayChange('Applied · Bonesaw HP → 5')
     stop()
     recordPlayRoll({ tableName: 'Rumour', rolls: [3], label: 'Rumour' })
-    expect(heard.map((r) => r.id)).toEqual([a.id, b.id])
+    expect(heard.map(r => r.id)).toEqual([a.id, b.id])
     expect(a.at).toBe(5)
     expect(isDiceRoll(a)).toBe(true)
     expect(isDiceRoll(b)).toBe(false)
@@ -656,7 +652,7 @@ describe('the roll log (playRolls)', () => {
     recordPlayRoll({ tableName: 'Morale', rolls: [3], label: 'Raider' })
     recordPlayRoll({ tableName: 'Mech Salvage', rolls: [12], label: 'Wreck', slot: 'wreck:n1' })
     const { result, unmount } = renderHook(() => usePlayRollLog())
-    expect(result.current.map((r) => r.rolls[0])).toEqual([3, 12])
+    expect(result.current.map(r => r.rolls[0])).toEqual([3, 12])
     unmount()
     const logged = rollLogEntry(
       'g1',
@@ -668,7 +664,7 @@ describe('the roll log (playRolls)', () => {
 
   test('a reporting roll is recorded once, with every die it read', async () => {
     const heard: PlayRoll[] = []
-    const stop = onPlayRoll((r) => heard.push(r))
+    const stop = onPlayRoll(r => heard.push(r))
     const faces = [9, 17]
     const dice = reportingRoll(
       () => faces.shift() ?? 1,
@@ -691,13 +687,13 @@ describe('the roll log (playRolls)', () => {
       tableName: 'Reactor Overload',
       rolls: [9, 17],
       label: 'Push',
-      outcome: 'Overheat',
+      outcome: 'Overheat'
     })
     expect(heard[1]).toMatchObject({
       tableName: 'Core Mechanic',
       rolls: [14],
       label: '120mm Cannon',
-      outcome: 'Success',
+      outcome: 'Success'
     })
   })
 
@@ -725,7 +721,7 @@ describe('the Tables (play.md §8)', () => {
       'Critical Damage',
       'Reactor Overload',
       'Critical Injury',
-      'Group Initiative',
+      'Group Initiative'
     ])
     // An adventure's rumour table is never pinned for every table (False Flag p.8).
     expect(pinnedTables(true)).toEqual(['Core Mechanic', 'Critical Injury'])
@@ -737,7 +733,7 @@ describe('the Tables (play.md §8)', () => {
       'Bio-Chassis Damage Table',
       'Bio-Chassis Overload Table',
       'Critical Injury',
-      'Group Initiative',
+      'Group Initiative'
     ])
     expect(pinnedTables(true, 'bio')).toEqual(['Core Mechanic', 'Critical Injury'])
   })
@@ -795,21 +791,21 @@ describe('the Mediator on the Feed', () => {
         event('alert', 'Mediator · Dust on the ridge', 'med'),
         event('proposal', 'Mediator proposes Bonesaw HP → 5', 'med'),
         event('session', 'Mediator started the group session', 'med'),
-        event('proposal', 'Nell accepted: Bonesaw HP → 5', 'nell'),
-      ],
-    }).map((e) => e.text)
+        event('proposal', 'Nell accepted: Bonesaw HP → 5', 'nell')
+      ]
+    }).map(e => e.text)
 
   test('their own screen says You; everyone else’s says Mediator', () => {
     expect(lines('med')).toEqual([
       'You · Dust on the ridge',
       'You propose Bonesaw HP → 5',
       'You started the group session',
-      'Nell accepted: Bonesaw HP → 5',
+      'Nell accepted: Bonesaw HP → 5'
     ])
     expect(lines('nell').slice(0, 3)).toEqual([
       'Mediator · Dust on the ridge',
       'Mediator proposes Bonesaw HP → 5',
-      'Mediator started the group session',
+      'Mediator started the group session'
     ])
   })
 
@@ -820,23 +816,23 @@ describe('the Mediator on the Feed', () => {
       event('role', 'Crewmate now mediates this Game', 'org', { about: 'med' }),
       event('proposal', 'Crewmate accepted: Bonesaw HP → 5', 'nell', { answer: 'accepted' }),
       event('proposal', 'Crewmate undid: Bonesaw HP → 5', 'nell', { answer: 'undone' }),
-      event('join', 'Crewmate joined the Game', 'nell'),
+      event('join', 'Crewmate joined the Game', 'nell')
     ]
-    expect(events.map((e) => tableLine(e, 'med'))).toEqual([
+    expect(events.map(e => tableLine(e, 'med'))).toEqual([
       'You began Downtime',
       'You ended Downtime',
       'You now mediate this Game',
       'Crewmate accepted: Bonesaw HP → 5',
       'Crewmate undid: Bonesaw HP → 5',
-      'Crewmate joined the Game',
+      'Crewmate joined the Game'
     ])
-    expect(events.map((e) => tableLine(e, 'nell'))).toEqual([
+    expect(events.map(e => tableLine(e, 'nell'))).toEqual([
       'Mediator began Downtime',
       'Mediator ended Downtime',
       'Crewmate now mediates this Game',
       'You accepted: Bonesaw HP → 5',
       'You undid: Bonesaw HP → 5',
-      'You joined the Game',
+      'You joined the Game'
     ])
     // A Mediator's roll on a list that knows no roller's name ("Last session").
     const rolled = {
@@ -844,7 +840,7 @@ describe('the Mediator on the Feed', () => {
       ts: 1,
       kind: 'roll' as const,
       text: 'Mediator · Morale · 4',
-      actorId: 'med',
+      actorId: 'med'
     }
     expect(tableLine(rolled, 'med')).toBe('You · Morale · 4')
     expect(tableLine(rolled, 'nell')).toBe('Mediator · Morale · 4')

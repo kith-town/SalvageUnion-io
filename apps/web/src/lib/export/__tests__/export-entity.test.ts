@@ -13,7 +13,7 @@ import {
   mechFixture,
   npcFixture,
   pilotFixture,
-  softLinkFixture,
+  softLinkFixture
 } from '../../../components/__tests__/fixtures'
 import { resetStores } from '../../../replica/__tests__/resetStores'
 import { useUnits } from '../../../replica/units'
@@ -41,7 +41,7 @@ beforeEach(async () => {
   }
 })
 
-const ids = (rows: readonly { id: string }[]) => rows.map((r) => r.id)
+const ids = (rows: readonly { id: string }[]) => rows.map(r => r.id)
 
 describe('buildEntityExport', () => {
   test('a mech: only that mech, and only the links that touch it', async () => {

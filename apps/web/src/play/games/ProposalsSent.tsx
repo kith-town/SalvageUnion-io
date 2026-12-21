@@ -44,7 +44,7 @@ export function ProposalsSent({ gameId }: { gameId: string }) {
         proposals={sent ?? null}
         limit={limit}
         now={Date.now()}
-        onMore={() => setLimit((n) => n + PROPOSALS_PAGE)}
+        onMore={() => setLimit(n => n + PROPOSALS_PAGE)}
         onWithdraw={canWrite ? withdraw : undefined}
         empty={playGamesCopy('nothingSentYetProposeA')}
       />

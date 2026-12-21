@@ -7,7 +7,7 @@ describe('listingGuessesFor', () => {
     expect(listingGuessesFor('/chasis/')[0]).toEqual({
       schemaId: 'chassis',
       label: 'Chassis',
-      href: '/chassis/',
+      href: '/chassis/'
     })
     expect(listingGuessesFor('/sytems/')[0]?.href).toBe('/systems/')
     expect(listingGuessesFor('/Roll-Table/')[0]?.href).toBe('/roll-tables/')

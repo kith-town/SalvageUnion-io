@@ -51,7 +51,7 @@ function makePilot(overrides: Partial<Pilot> = {}): Pilot {
     currentAP: 5,
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -63,7 +63,7 @@ function makeCaptureStore(kind: 'pilot' | 'mech', unit: Pilot | Mech, captured: 
       captured.push({ type, id, patch })
       current = { ...current, ...patch } as Pilot | Mech
       return current
-    },
+    }
   })
 }
 
@@ -74,7 +74,7 @@ const fakeChassis = {
   heatCapacity: 8,
   systemSlots: 3,
   moduleSlots: 2,
-  cargoCapacity: 4,
+  cargoCapacity: 4
 }
 
 function makeMech(overrides: Partial<Mech> = {}): Mech {
@@ -90,7 +90,7 @@ function makeMech(overrides: Partial<Mech> = {}): Mech {
     currentEP: 5,
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   } as Mech
 }
 
@@ -110,7 +110,7 @@ async function removeViaPicker(manage: RegExp, item: string) {
   await act(async () => {
     fireEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', {
-        name: new RegExp(`^Remove ${item}$`, 'i'),
+        name: new RegExp(`^Remove ${item}$`, 'i')
       })
     )
   })
@@ -122,7 +122,7 @@ type BreakLine = { title: string; action: { label: string; onClick: (e: unknown)
 const breakLine = (unitId: string) =>
   toast
     .getToasts()
-    .find((t) => t.id === `rule-break:${unitId}:build` && !('dismiss' in t && t.dismiss)) as
+    .find(t => t.id === `rule-break:${unitId}:build` && !('dismiss' in t && t.dismiss)) as
     | BreakLine
     | undefined
 
@@ -261,13 +261,13 @@ describe('PilotSheet — advancing says what it breaks (r2 E4, r3 B5)', () => {
     await act(async () => {
       fireEvent.click(
         within(screen.getByRole('dialog')).getByRole('button', {
-          name: new RegExp(`^Remove ${ABILITY_L2}$`, 'i'),
+          name: new RegExp(`^Remove ${ABILITY_L2}$`, 'i')
         })
       )
     })
     expect(captured[1]?.patch).toMatchObject({
       abilities: [ABILITY_L1_SLUG],
-      trainingPoints: 1,
+      trainingPoints: 1
     })
   })
 })
@@ -297,7 +297,7 @@ describe('MechSheet — soft warnings on system removal', () => {
     await act(async () => {
       fireEvent.click(
         within(screen.getByRole('region', { name: /^Installed/i })).getByRole('button', {
-          name: /^Remove Smoke Machine$/i,
+          name: /^Remove Smoke Machine$/i
         })
       )
     })

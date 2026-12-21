@@ -41,7 +41,7 @@ const MOCK_BAYS: Array<RefCrawlerBay & { schemaName: string }> = [
     source: 'Salvage Union Workshop Manual',
     page: 1,
     blackMarket: false,
-    npc: { position: 'Princeps', hitPoints: 4 },
+    npc: { position: 'Princeps', hitPoints: 4 }
   },
   {
     id: 'mech-bay',
@@ -50,7 +50,7 @@ const MOCK_BAYS: Array<RefCrawlerBay & { schemaName: string }> = [
     source: 'Salvage Union Workshop Manual',
     page: 1,
     blackMarket: false,
-    npc: { position: 'Greaser', hitPoints: 4 },
+    npc: { position: 'Greaser', hitPoints: 4 }
   },
   {
     id: 'nanite-processing-bay',
@@ -58,8 +58,8 @@ const MOCK_BAYS: Array<RefCrawlerBay & { schemaName: string }> = [
     schemaName: 'crawler-bays',
     source: 'False Flag',
     page: 66,
-    expansion: true,
-  } as RefCrawlerBay & { schemaName: string },
+    expansion: true
+  } as RefCrawlerBay & { schemaName: string }
 ]
 
 async function patchCrawlerBays(): Promise<() => void> {
@@ -81,10 +81,10 @@ const fakeCrawler: Crawler = {
   scrapPool: { tl2: 3, tl3: 4 },
   crawlerBays: [
     { bayRef: 'command-bay', npcCurrentHP: 4, condition: 'damaged' },
-    { bayRef: 'mech-bay', npcCurrentHP: 4 },
+    { bayRef: 'mech-bay', npcCurrentHP: 4 }
   ],
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 type Spies = {
@@ -131,7 +131,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
 
     const repair = screen
       .getAllByRole('button', { name: 'Repair' })
-      .find((b) => !(b as HTMLButtonElement).disabled)
+      .find(b => !(b as HTMLButtonElement).disabled)
     expect(repair).toBeTruthy()
     await act(async () => {
       fireEvent.click(must(repair))
@@ -142,7 +142,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
       'crawler',
       fakeCrawler.id,
       {
-        scrapPool: { tl2: 0, tl3: 2 },
+        scrapPool: { tl2: 0, tl3: 2 }
       },
       LIVE_SHEET_TXN
     )
@@ -166,7 +166,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
 
     const repair = screen
       .getAllByRole('button', { name: 'Repair' })
-      .find((b) => !(b as HTMLButtonElement).disabled)
+      .find(b => !(b as HTMLButtonElement).disabled)
     expect(repair).toBeTruthy()
     await act(async () => {
       fireEvent.click(must(repair))
@@ -176,7 +176,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
       'crawler',
       broke.id,
       {
-        scrapPool: { tl2: 0 },
+        scrapPool: { tl2: 0 }
       },
       LIVE_SHEET_TXN
     )
@@ -205,7 +205,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
 
     const repair = screen
       .getAllByRole('button', { name: 'Repair' })
-      .find((b) => !(b as HTMLButtonElement).disabled)
+      .find(b => !(b as HTMLButtonElement).disabled)
     expect(repair).toBeTruthy()
     await act(async () => {
       fireEvent.click(must(repair))
@@ -233,7 +233,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
 
     // Mech Bay (intact, index 1) → Damaged.
     const intactBadge = screen.getByRole('button', {
-      name: 'Mech Bay status: Intact. Activate to mark Damaged',
+      name: 'Mech Bay status: Intact. Activate to mark Damaged'
     })
     await act(async () => {
       fireEvent.click(intactBadge)
@@ -248,7 +248,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
 
     // Command Bay (damaged, index 0) → back to Intact, not Destroyed.
     const damagedBadge = screen.getByRole('button', {
-      name: 'Command Bay status: Damaged. Activate to mark Intact',
+      name: 'Command Bay status: Damaged. Activate to mark Intact'
     })
     await act(async () => {
       fireEvent.click(damagedBadge)
@@ -374,7 +374,7 @@ describe('CrawlerSheet — breaking a stowed part down', () => {
         cat: 'SYSTEM',
         tl: 2,
         units: 5,
-        code: 'BLU',
+        code: 'BLU'
       },
       {
         id: 'lot-sealed',
@@ -382,9 +382,9 @@ describe('CrawlerSheet — breaking a stowed part down', () => {
         name: 'Sealed Crate',
         cat: 'SEALED',
         units: 1,
-        code: 'SEA',
-      },
-    ],
+        code: 'SEA'
+      }
+    ]
   }
 
   test('Scrap sends a part’s Salvage Value into its Tech Level bucket; a sealed lot has no Scrap', async () => {
@@ -399,10 +399,10 @@ describe('CrawlerSheet — breaking a stowed part down', () => {
 
     await waitFor(() => expect(transfer).toHaveBeenCalled())
     const [request] = transfer.mock.calls.at(-1) as unknown as [
-      { updates: Array<{ type: string; patch: Partial<Crawler> }> },
+      { updates: Array<{ type: string; patch: Partial<Crawler> }> }
     ]
     expect(request.updates).toHaveLength(1)
-    expect(request.updates[0]?.patch.cargoLots?.map((lot) => lot.id)).toEqual(['lot-sealed'])
+    expect(request.updates[0]?.patch.cargoLots?.map(lot => lot.id)).toEqual(['lot-sealed'])
     expect(request.updates[0]?.patch.scrapPool).toEqual({ tl2: 8, tl3: 4 })
   })
 
@@ -444,7 +444,7 @@ describe('CrawlerSheet — Bio-Salvage and Nanites, expansion bays', () => {
     const update = mock(async () => fakeCrawler)
     const installed: Crawler = {
       ...fakeCrawler,
-      crawlerBays: [...(fakeCrawler.crawlerBays ?? []), { bayRef: 'nanite-processing-bay' }],
+      crawlerBays: [...(fakeCrawler.crawlerBays ?? []), { bayRef: 'nanite-processing-bay' }]
     }
     const { unmount } = render(
       <CrawlerSheet crawler={fakeCrawler} store={makeStubStore(fakeCrawler, { update })} />

@@ -33,7 +33,7 @@ import {
   pilotMaxHPParts,
   pilotMaxInventorySlots,
   pilotMaxInventorySlotsParts,
-  pinFor,
+  pinFor
 } from '../derivedStats'
 
 // ---------------------------------------------------------------------------
@@ -54,7 +54,7 @@ describe('pilot derivation', () => {
       injuryMaxHpPenalty([
         { severity: 'minor', note: 'shrapnel' },
         { severity: 'minor', note: 'burns' },
-        { severity: 'major', note: 'poison' },
+        { severity: 'major', note: 'poison' }
       ])
     ).toBe(4)
     expect(injuryMaxHpPenalty(undefined)).toBe(0)
@@ -64,8 +64,8 @@ describe('pilot derivation', () => {
     const pilot = {
       injuries: [
         { severity: 'minor' as const, note: '' },
-        { severity: 'major' as const, note: '' },
-      ],
+        { severity: 'major' as const, note: '' }
+      ]
     }
     expect(pilotMaxHP(pilot)).toBe(10 - 3)
   })
@@ -78,8 +78,8 @@ describe('pilot derivation', () => {
     const dying = {
       injuries: Array.from({ length: 5 }, () => ({
         severity: 'major' as const,
-        note: '',
-      })),
+        note: ''
+      }))
     }
     expect(pilotMaxHP(dying)).toBe(0)
     expect(isPilotDead(dying)).toBe(true)
@@ -97,7 +97,7 @@ describe('pilot Stat Training follows the crawler tech level', () => {
     [3, 14, 7],
     [4, 16, 8],
     [5, 18, 9],
-    [6, 20, 10],
+    [6, 20, 10]
   ])('Tech %p → %i HP / %i AP', (crawlerTechLevel, hp, ap) => {
     expect(pilotMaxHP({ crawlerTechLevel })).toBe(hp)
     expect(pilotMaxAP({ crawlerTechLevel })).toBe(ap)
@@ -112,8 +112,8 @@ describe('pilot Stat Training follows the crawler tech level', () => {
         ref: 'Pilot Bay',
         stat: 'maxHp',
         amount: 4,
-        copies: 1,
-      },
+        copies: 1
+      }
     ])
     const ap = pilotMaxAPParts({ crawlerTechLevel: 3 })
     expect(ap.sources).toEqual([
@@ -122,8 +122,8 @@ describe('pilot Stat Training follows the crawler tech level', () => {
         ref: 'Pilot Bay',
         stat: 'maxAp',
         amount: 2,
-        copies: 1,
-      },
+        copies: 1
+      }
     ])
   })
 
@@ -140,7 +140,7 @@ describe('pilot Stat Training follows the crawler tech level', () => {
   it('stacks with injuries', () => {
     const pilot = {
       crawlerTechLevel: 3,
-      injuries: [{ severity: 'major' as const, note: '' }],
+      injuries: [{ severity: 'major' as const, note: '' }]
     }
     expect(pilotMaxHP(pilot)).toBe(10 + 4 - 2)
     expect(pilotMaxAP(pilot)).toBe(5 + 2)
@@ -172,7 +172,7 @@ const chassis: ChassisStats = {
   structurePoints: 10,
   energyPoints: 6,
   heatCapacity: 5,
-  cargoCapacity: 6,
+  cargoCapacity: 6
 }
 
 describe('mech derivation', () => {
@@ -239,8 +239,8 @@ describe('cap overrides — absolute pins (ADR-022 amendment)', () => {
         { severity: 'major' as const, note: '' },
         { severity: 'major' as const, note: '' },
         { severity: 'major' as const, note: '' },
-        { severity: 'major' as const, note: '' },
-      ],
+        { severity: 'major' as const, note: '' }
+      ]
     })
     expect(parts.total).toBeLessThanOrEqual(0)
     expect(
@@ -251,8 +251,8 @@ describe('cap overrides — absolute pins (ADR-022 amendment)', () => {
           { severity: 'major' as const, note: '' },
           { severity: 'major' as const, note: '' },
           { severity: 'major' as const, note: '' },
-          { severity: 'major' as const, note: '' },
-        ],
+          { severity: 'major' as const, note: '' }
+        ]
       })
     ).toBe(true)
   })
@@ -292,7 +292,7 @@ describe('cap overrides — absolute pins (ADR-022 amendment)', () => {
     expect(pinFor(0, hp)).toBe(0)
     // A dead pilot derives below 0 and displays 0: pinning 0 is no change.
     const dead = pilotMaxHPParts({
-      injuries: Array.from({ length: 6 }, () => ({ severity: 'major' as const, note: '' })),
+      injuries: Array.from({ length: 6 }, () => ({ severity: 'major' as const, note: '' }))
     })
     expect(pinFor(0, dead)).toBeUndefined()
   })
@@ -300,7 +300,7 @@ describe('cap overrides — absolute pins (ADR-022 amendment)', () => {
   it('a pilot HP pin overrides the injury penalty', () => {
     const parts = pilotMaxHPParts({
       injuries: [{ severity: 'major' as const, note: '' }],
-      maxHpOverride: 12,
+      maxHpOverride: 12
     })
     expect(parts.total).toBe(12)
     expect(parts.derived).toBe(8)
@@ -320,13 +320,13 @@ describe('pilot inventory capacity', () => {
     const parts = pilotMaxInventorySlotsParts({ abilities: ['beefcake'] })
     expect(parts.total).toBe(10)
     expect(parts.base).toBe(6)
-    expect(parts.sources.map((s) => [s.source, s.amount])).toEqual([['Beefcake', 4]])
+    expect(parts.sources.map(s => [s.source, s.amount])).toEqual([['Beefcake', 4]])
   })
 
   it('honours maxInventorySlotsOverride as an absolute pin, retaining the derived value', () => {
     const parts = pilotMaxInventorySlotsParts({
       abilities: ['beefcake'],
-      maxInventorySlotsOverride: 3,
+      maxInventorySlotsOverride: 3
     })
     expect(parts.overridden).toBe(true)
     expect(parts.total).toBe(3)
@@ -345,7 +345,7 @@ describe('installed system/module contributions', () => {
   // Installed systems' `contributions` land in named `sources`, never the
   // ANONYMOUS `installed` slot; the numbers below pin the arithmetic.
   const sourceOf = (parts: { sources: { source: string; amount: number }[] }) =>
-    parts.sources.map((s) => [s.source, s.amount])
+    parts.sources.map(s => [s.source, s.amount])
 
   it('sums a single installed item contribution into the relevant maximum', () => {
     const mech = { ...bare, systems: ['cargo-pod'] }
@@ -387,7 +387,7 @@ describe('installed system/module contributions', () => {
     const mech = {
       ...bare,
       systems: ['cargo-pod', 'transport-hold', 'made-up-system'],
-      modules: [],
+      modules: []
     }
     // base 6 + Cargo Pod 1 + Transport Hold 4 = 11; unknown item contributes 0
     expect(mechMaxCargo(mech, chassis)).toBe(11)
@@ -407,7 +407,7 @@ describe('installed system/module contributions', () => {
 
 describe('crawler derivation', () => {
   it('max SP comes from the tech level ORM record (no slug regex fallback to 0-pips)', () => {
-    const tl3 = SalvageUnionReference.CrawlerTechLevels.find((t) => t.techLevel === 3)
+    const tl3 = SalvageUnionReference.CrawlerTechLevels.find(t => t.techLevel === 3)
     expect(tl3).toBeDefined()
     expect(crawlerMaxSP({ techLevel: 3 })).toBe(tl3?.structurePoints ?? -1)
   })

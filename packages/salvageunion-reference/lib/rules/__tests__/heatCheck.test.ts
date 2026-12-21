@@ -20,7 +20,7 @@ import {
   PUSH_HEAT,
   performHeatCheck,
   performPush,
-  reactorOverloadOutcome,
+  reactorOverloadOutcome
 } from '../heatCheck'
 
 const fixedNow = () => new Date('2026-06-03T00:00:00.000Z')
@@ -165,7 +165,7 @@ describe('performPush', () => {
       heatCap: 8,
       currentSP: 10,
       roll: seqRoll(12),
-      now: fixedNow,
+      now: fixedNow
     })
     expect(nextHeat).toBe(5)
     expect(effect.result.heatAtCheck).toBe(5)
@@ -179,7 +179,7 @@ describe('performPush', () => {
       heatCap: 8,
       currentSP: 10,
       roll: seqRoll(4, 15),
-      now: fixedNow,
+      now: fixedNow
     })
     expect(nextHeat).toBe(8)
     expect(effect.result.heatAtCheck).toBe(8)
@@ -247,7 +247,7 @@ describe('the Bio-Chassis Overload Table', () => {
       'pilot-overload',
       'bio-overload',
       'bio-overload',
-      'overdrive',
+      'overdrive'
     ])
   })
 
@@ -257,7 +257,7 @@ describe('the Bio-Chassis Overload Table', () => {
       currentSP: 10,
       roll: seqRoll(3, 15),
       now: fixedNow,
-      table: 'bio',
+      table: 'bio'
     })
     expect(effect.result.outcome).toBe('bio-overload')
     expect(effect.shutdown).toBe(true)
@@ -282,7 +282,7 @@ describe('the Bio-Chassis Overload Table', () => {
       heatCap: 10,
       currentSP: 10,
       roll: seqRoll(2, 12),
-      table: 'bio',
+      table: 'bio'
     })
     expect(effect.result.outcome).toBe('bio-overload')
     expect(effect.pilotDamage).toBe(6)

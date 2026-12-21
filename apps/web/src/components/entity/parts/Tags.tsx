@@ -29,7 +29,7 @@ export function Tag({
   tag,
   linkable = false,
   size = 'compact',
-  wrap = false,
+  wrap = false
 }: {
   tag: TagItem
   linkable?: boolean
@@ -67,7 +67,7 @@ export function Tag({
 export function ChipLink({
   tag,
   linkable,
-  children,
+  children
 }: {
   tag: TagItem
   linkable: boolean
@@ -93,7 +93,7 @@ export function ChipLink({
   const shared = {
     'data-tag': '',
     ...peek,
-    ...(tag.modified ? { 'data-modified': '' } : {}),
+    ...(tag.modified ? { 'data-modified': '' } : {})
   }
   // A link or button is named for both halves: `Class: Engineer`, not "ClassEngineer".
   const named = param ? { 'aria-label': `${tag.name}: ${param}` } : {}
@@ -128,7 +128,7 @@ export function ChipLink({
   if (open) {
     return (
       <ChipButton
-        onClick={(event) => {
+        onClick={event => {
           // A tag inside a clickable card opens ITS entry, not the card.
           event.stopPropagation()
           open()
@@ -155,7 +155,7 @@ export function ChipLink({
 export function Tags({
   tags,
   linkable = false,
-  size,
+  size
 }: {
   tags: TagItem[]
   linkable?: boolean
@@ -163,7 +163,7 @@ export function Tags({
 }) {
   return (
     <>
-      {tags.map((tag) => (
+      {tags.map(tag => (
         <Tag key={tag.key} tag={tag} linkable={linkable} size={size} />
       ))}
     </>

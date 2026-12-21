@@ -238,15 +238,15 @@ type LedgerListProps = {
 function filledColumns(columns: readonly LedgerColumn[], rows: readonly LedgerRow[]): number[] {
   const all = columns.map((_, index) => index)
   if (rows.length === 0) return all
-  return all.filter((index) => rows.some((row) => !isEmpty(row.cells[index])))
+  return all.filter(index => rows.some(row => !isEmpty(row.cells[index])))
 }
 
 const keep = <T,>(cells: readonly T[], kept: readonly number[]) =>
-  kept.map((index) => cells[index] as T)
+  kept.map(index => cells[index] as T)
 
 const keepRow = (row: LedgerRow, kept: readonly number[]): LedgerRow => ({
   ...row,
-  cells: keep(row.cells, kept),
+  cells: keep(row.cells, kept)
 })
 
 /** One Ledger (L1): the open form with `open`, else the list's one block. */
@@ -254,16 +254,16 @@ export function Ledger(props: LedgerListProps | LedgerOpenProps) {
   if ('open' in props) {
     const kept = filledColumns(
       props.columns,
-      props.groups.flatMap((group) => group.rows)
+      props.groups.flatMap(group => group.rows)
     )
     if (kept.length === props.columns.length) return <LedgerOpen {...props} />
     return (
       <LedgerOpen
         {...props}
         columns={keep(props.columns, kept)}
-        groups={props.groups.map((group) => ({
+        groups={props.groups.map(group => ({
           ...group,
-          rows: group.rows.map((row) => keepRow(row, kept)),
+          rows: group.rows.map(row => keepRow(row, kept))
         }))}
       />
     )
@@ -275,9 +275,9 @@ export function Ledger(props: LedgerListProps | LedgerOpenProps) {
     <LedgerList
       {...props}
       columns={keep(props.columns, kept)}
-      rows={props.rows.map((row) => keepRow(row, kept))}
+      rows={props.rows.map(row => keepRow(row, kept))}
       {...(total ? { total: { ...total, cells: keep(total.cells, kept) } } : {})}
-      {...(sizer ? { sizer: sizer.map((row) => keepRow(row, kept)) } : {})}
+      {...(sizer ? { sizer: sizer.map(row => keepRow(row, kept)) } : {})}
     />
   )
 }
@@ -305,7 +305,7 @@ function LedgerList({
   note,
   footMeta,
   presentation = false,
-  sizer = [],
+  sizer = []
 }: LedgerListProps) {
   const group = useId()
   const surface = useEntitySurface()
@@ -315,15 +315,15 @@ function LedgerList({
     action != null ||
     note != null ||
     trailingLabel !== undefined ||
-    rows.some((row) => row.trailing != null)
+    rows.some(row => row.trailing != null)
   // With no column that takes the room left (a quiet line, a loadout), the
   // line's end does: the trailing cell, or an empty last one. The fixed
   // columns then stand beside the names instead of spreading across the frame.
-  const roomy = columns.some((column) => column.kind === 'quiet' || column.kind === 'line')
+  const roomy = columns.some(column => column.kind === 'quiet' || column.kind === 'line')
   const hasFill = !roomy && !hasTrailing
   const span = columns.length + 1 + (hasTrailing || hasFill ? 1 : 0)
   // The sorting labels are one Tab stop (r6 E13).
-  const keys = onSort ? [sortTab && 'name', rank?.key, ...columns.map((c) => c.key)] : []
+  const keys = onSort ? [sortTab && 'name', rank?.key, ...columns.map(c => c.key)] : []
   const sortRove = useSortRove(
     [...keys, onSort && trailingLabel !== undefined && !action && 'trailing'],
     sort?.key
@@ -359,9 +359,9 @@ function LedgerList({
   }
   // A phone keeps the columns marked for it; a list with none keeps its first
   // quiet line instead, dropped under the name.
-  const phoneLine = columns.some((column) => column.phone)
+  const phoneLine = columns.some(column => column.phone)
     ? undefined
-    : columns.find((column) => column.kind === 'quiet' || column.kind === 'line')?.key
+    : columns.find(column => column.kind === 'quiet' || column.kind === 'line')?.key
   const ariaSort = (key: string) =>
     sort?.key === key ? (sort.descending ? 'descending' : 'ascending') : undefined
   return (
@@ -411,7 +411,7 @@ function LedgerList({
                 )}
               </span>
             </th>
-            {columns.map((column) => (
+            {columns.map(column => (
               <th
                 key={column.key}
                 scope="col"
@@ -467,7 +467,7 @@ function LedgerList({
                         onClick: (event: MouseEvent<HTMLTableRowElement>) => {
                           if (!(event.target as Element).closest('label,button,a,input'))
                             select.onSelect(row.id)
-                        },
+                        }
                       }
                     : {})}
                 >
@@ -576,7 +576,7 @@ function LedgerList({
           wrap
           band={{
             bandColor: paint.background,
-            onBand: paint.color === 'var(--color-paper)' ? 'paper' : 'ink',
+            onBand: paint.color === 'var(--color-paper)' ? 'paper' : 'ink'
           }}
           grain={paint.grain}
         />

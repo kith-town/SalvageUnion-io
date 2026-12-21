@@ -69,7 +69,7 @@ if (import.meta.main) {
   const root = join(import.meta.dir, '..')
   const target = join(root, ROUTER_PLUGIN_OPTIONS.generatedRouteTree)
   try {
-    await replaceAtomically(target, (scratch) => generateRouteTree(root, scratch))
+    await replaceAtomically(target, scratch => generateRouteTree(root, scratch))
   } catch (error) {
     console.error(`generate-route-tree: ${error instanceof Error ? error.message : error}`)
     process.exit(1)

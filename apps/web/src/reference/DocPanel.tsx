@@ -14,7 +14,7 @@ export function DocPanel({
   titleAs = 'h3',
   chips,
   flush = false,
-  children,
+  children
 }: {
   title: string
   /** The title's heading level: `h3` under a page's sections, `h2` straight under its title. */

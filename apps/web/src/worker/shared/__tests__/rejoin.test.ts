@@ -21,7 +21,7 @@ function homes(owed: Owed, refuse: string[] = []) {
       return { leaseId, unit: { id: unitId } } as unknown as UnitParcel
     },
     release: () => undefined,
-    cancel: () => undefined,
+    cancel: () => undefined
   } as unknown as UnitHome
   const room = {
     act: (_actor: string, name: string, args: unknown) => {
@@ -32,7 +32,7 @@ function homes(owed: Owed, refuse: string[] = []) {
       if (refuse.includes(parcel.unit.id)) throw new Error('refused')
       accepted.push(parcel.unit.id)
     },
-    refuseLease: () => 'refused',
+    refuseLease: () => 'refused'
   } as unknown as GameRoomStub
   let n = 0
   const run = () => bringBack(room, account, 'g1', 'u1', () => `lease-${++n}`)

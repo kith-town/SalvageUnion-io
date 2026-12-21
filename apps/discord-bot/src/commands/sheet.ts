@@ -68,7 +68,7 @@ export const sheetCommand = {
     return sub
       .setName('sheet')
       .setDescription('Read a sheet: pick one of yours, or paste a link to any other')
-      .addStringOption((option) =>
+      .addStringOption(option =>
         option
           .setName('entity')
           .setDescription('One of your Pilots, Mechs or crawlers, or a sheet link')
@@ -92,20 +92,20 @@ export const sheetCommand = {
 
     const focused = interaction.options.getFocused().toLowerCase()
     const choices = [
-      ...result.value.pilots.map((p) => ({
+      ...result.value.pilots.map(p => ({
         name: `${pilotLabel(p.body as Record<string, unknown> | null)} — pilot`,
-        value: `pilots:${p.id}`,
+        value: `pilots:${p.id}`
       })),
-      ...result.value.mechs.map((m) => ({
+      ...result.value.mechs.map(m => ({
         name: `${bodyName(m.body, ['name'])} — mech`,
-        value: `mechs:${m.id}`,
+        value: `mechs:${m.id}`
       })),
-      ...result.value.crawlers.map((c) => ({
+      ...result.value.crawlers.map(c => ({
         name: `${bodyName(c.body, ['name'])} — crawler`,
-        value: `crawlers:${c.id}`,
-      })),
+        value: `crawlers:${c.id}`
+      }))
     ]
-      .filter((choice) => choice.name.toLowerCase().includes(focused))
+      .filter(choice => choice.name.toLowerCase().includes(focused))
       .slice(0, 25) // Discord's hard cap on choices.
 
     await interaction.respond(choices)
@@ -116,7 +116,7 @@ export const sheetCommand = {
     if (target === null) {
       await interaction.reply({
         content: 'Pick one of yours from the list, or paste a link to a sheet.',
-        flags: MessageFlags.Ephemeral,
+        flags: MessageFlags.Ephemeral
       })
       return
     }
@@ -134,8 +134,8 @@ export const sheetCommand = {
     // visibility: 'public' to make sharing easier" is exactly the plausible
     // future change that would break it silently.
     await respondWithSite(interaction, {
-      call: (client) => client.sheet(interaction.user.id, target.table, target.entityId),
-      render: (value) => sheetCard(value),
+      call: client => client.sheet(interaction.user.id, target.table, target.entityId),
+      render: value => sheetCard(value)
     })
-  },
+  }
 }

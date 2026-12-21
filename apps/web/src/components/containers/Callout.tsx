@@ -14,7 +14,7 @@ const CALLOUT_ACCENT: Record<CalloutTone, string> = {
   pilot: 'var(--color-sheet-pilot)',
   mech: 'var(--color-sheet-mech)',
   crawler: 'var(--color-sheet-crawler)',
-  bad: 'var(--color-status-bad)',
+  bad: 'var(--color-status-bad)'
 }
 
 type CalloutProps = {
@@ -33,7 +33,7 @@ type CalloutProps = {
 const NOTE_BODY = {
   fontSize: fontSize.body,
   lineHeight: 1.375,
-  color: color.ink,
+  color: color.ink
 } satisfies CSSProperties
 
 /**

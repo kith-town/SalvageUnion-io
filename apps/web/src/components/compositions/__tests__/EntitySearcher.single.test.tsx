@@ -20,11 +20,11 @@ describe('EntitySearcher — single mode', () => {
         schema="chassis"
         mode="single"
         selected={[chosen.id]}
-        onToggle={(ref) => toggled.push(ref)}
-        idOf={(i) => i.id}
+        onToggle={ref => toggled.push(ref)}
+        idOf={i => i.id}
         // A pool of every chassis took ~5 s to render on a 4-core runner, the
         // whole default budget; two make the point.
-        filter={(i) => i.id === chosen.id || i.id === other.id}
+        filter={i => i.id === chosen.id || i.id === other.id}
         chosenLabel="Chosen"
         title="Change Chassis"
         onClose={() => {}}
@@ -50,7 +50,7 @@ describe('EntitySearcher — single mode', () => {
     fireEvent.click(within(list).getByRole('button', { name: other.name }))
     fireEvent.click(
       within(screen.getByRole('group', { name: `${other.name} actions` })).getByRole('button', {
-        name: 'Choose',
+        name: 'Choose'
       })
     )
     expect(toggled).toEqual([other.id])
@@ -65,9 +65,9 @@ describe('EntitySearcher — single mode', () => {
         schema="chassis"
         mode="single"
         selected={[chosen.id]}
-        onToggle={(ref) => toggled.push(ref)}
-        idOf={(i) => i.id}
-        filter={(i) => i.id === chosen.id || i.id === other.id}
+        onToggle={ref => toggled.push(ref)}
+        idOf={i => i.id}
+        filter={i => i.id === chosen.id || i.id === other.id}
         chosenLabel="Chosen"
         title="Change Chassis"
       />

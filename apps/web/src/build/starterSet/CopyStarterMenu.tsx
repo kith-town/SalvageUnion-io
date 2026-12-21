@@ -32,12 +32,12 @@ import {
   copyStarter,
   copyStarterPilot,
   starterMechOf,
-  undoCopies,
+  undoCopies
 } from '../../lib/starterSet/copyStarter'
 import {
   rosterOf,
   STARTER_SET_PUBLISHER,
-  starterRoster,
+  starterRoster
 } from '../../lib/starterSet/starterTemplates'
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { useGamesQuery } from '../../replica/roomCalls'
@@ -61,7 +61,7 @@ function ConnectedCopyStarterMenu({
   templateId,
   name,
   size = 'mini',
-  className,
+  className
 }: CopyStarterMenuProps) {
   const games = useGamesQuery('games.listMine', {})
   const go = useGo()
@@ -83,18 +83,18 @@ function ConnectedCopyStarterMenu({
           : { ...(await copyStarter(kind, templateId, to)), mech: null }
       const made = [
         { kind, id: copy.id },
-        ...(copy.mech === null ? [] : [{ kind: 'mech' as const, id: copy.mech.id }]),
+        ...(copy.mech === null ? [] : [{ kind: 'mech' as const, id: copy.mech.id }])
       ]
       toast.success(buildStarterSetCopy('copiedTo', { name: what, label: where }), {
         description: buildStarterSetCopy('staysAsPublished', {
           roster: (rosterOf(templateId) ?? starterRoster('starter-set')).name,
           name,
-          publisher: STARTER_SET_PUBLISHER,
+          publisher: STARTER_SET_PUBLISHER
         }),
         action: {
           label: buildStarterSetCopy('undo'),
-          onClick: () => void undoCopy(made, copy.id),
-        },
+          onClick: () => void undoCopy(made, copy.id)
+        }
       })
       // Land on the copy, in Sheet mode: it is the build they came for.
       useSheetModeStore.getState().setEditing(false)
@@ -140,11 +140,11 @@ function ConnectedCopyStarterMenu({
       label={named ?? label}
       disabled={copying}
       sections={[
-        destinations.map((d) => ({
+        destinations.map(d => ({
           id: serializeContainer(d.container),
           label: d.label,
-          onSelect: () => void copyTo(d),
-        })),
+          onSelect: () => void copyTo(d)
+        }))
       ]}
     />
   )

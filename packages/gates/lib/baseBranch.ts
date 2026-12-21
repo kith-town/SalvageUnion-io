@@ -55,7 +55,7 @@ const WHY: Record<BaseSource, string> = {
   SU_BASE: 'from $SU_BASE',
   pr: "the PR's base",
   upstream: 'the upstream',
-  nearest: `nearest of ${BASE_CANDIDATES.join(' and ')}`,
+  nearest: `nearest of ${BASE_CANDIDATES.join(' and ')}`
 }
 
 /** A short phrase saying where a base came from, for status lines. */
@@ -110,7 +110,7 @@ async function run(cmd: string[], cwd: string, env: Env, timeout?: number) {
       stdout: 'pipe',
       stderr: 'ignore',
       env: { ...env, GIT_TERMINAL_PROMPT: '0' },
-      ...(timeout ? { timeout } : {}),
+      ...(timeout ? { timeout } : {})
     })
     const [code, out] = await Promise.all([proc.exited, new Response(proc.stdout).text()])
     return code === 0 ? out.trim() : null
@@ -131,7 +131,7 @@ async function lookUpPrBase(cwd: string, env: Env, branch: string, timeout: numb
       'api',
       `repos/${repo}/pulls?state=open&head=${owner}:${branch}`,
       '--jq',
-      '.[0].base.ref // empty',
+      '.[0].base.ref // empty'
     ],
     cwd,
     env,
@@ -168,9 +168,9 @@ export async function resolveBaseBranch(options: ResolveOptions = {}): Promise<B
 
   const [upstream, ...counts] = await Promise.all([
     run(['git', 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'], cwd, env),
-    ...BASE_CANDIDATES.map((candidate) =>
+    ...BASE_CANDIDATES.map(candidate =>
       run(['git', 'rev-list', '--count', `origin/${candidate}..HEAD`], cwd, env)
-    ),
+    )
   ])
   const distances = new Map<string, number>()
   BASE_CANDIDATES.forEach((candidate, i) => {
@@ -186,7 +186,7 @@ export async function resolveBaseBranch(options: ResolveOptions = {}): Promise<B
  */
 export function parseCliArgs(argv: readonly string[]): string | null | undefined {
   if (argv.includes('--no-pr')) return null
-  const given = argv.find((arg) => arg.startsWith('--pr-base='))
+  const given = argv.find(arg => arg.startsWith('--pr-base='))
   return given === undefined ? undefined : given.slice('--pr-base='.length) || null
 }
 

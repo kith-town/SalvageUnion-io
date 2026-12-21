@@ -109,7 +109,7 @@ const ROW = {
   alignItems: 'center',
   display: 'flex',
   gap: space[12],
-  marginBottom: space[14],
+  marginBottom: space[14]
 } satisfies CSSProperties
 
 const ROW_FLUSH = { ...ROW, marginBottom: 0 } satisfies CSSProperties
@@ -122,7 +122,7 @@ const COUNT = {
   fontWeight: weight.bold,
   letterSpacing: 'normal',
   lineHeight: 'calc(1 / 0.75)',
-  textTransform: 'none',
+  textTransform: 'none'
 } satisfies CSSProperties
 
 /** `countInk="inherit"`: the count takes the ground's ink. */
@@ -140,7 +140,7 @@ const COUNT_STAT = {
   alignItems: 'center',
   display: 'inline-flex',
   flexShrink: 0,
-  gap: space[6],
+  gap: space[6]
 } satisfies CSSProperties
 
 /** Composed with `POSTER_STAMP`, which supplies face, caps, weight and tracking. */
@@ -159,7 +159,7 @@ const LABEL = {
   lineHeight: 1.625,
   paddingBottom: space[2],
   paddingInline: space[8],
-  paddingTop: space[2],
+  paddingTop: space[2]
 } satisfies CSSProperties
 
 /** The Mini Size's stamp: the Mini's 18px, its chip type. */
@@ -170,7 +170,7 @@ const LABEL_MINI = {
   minHeight: 'var(--size-mini)',
   paddingBottom: 0,
   paddingInline: space[6],
-  paddingTop: 0,
+  paddingTop: 0
 } satisfies CSSProperties
 
 const ROW_MINI = { ...ROW_FLUSH, gap: space[6] } satisfies CSSProperties
@@ -181,7 +181,7 @@ const RULE = {
   borderTopWidth: borderWidth.hairline,
   flex: '1 1 0%',
   height: 0,
-  minWidth: space[12],
+  minWidth: space[12]
 } satisfies CSSProperties
 
 /**
@@ -194,7 +194,7 @@ const ACTIONS = {
   flexWrap: 'wrap',
   gap: space[6],
   justifyContent: 'flex-end',
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /**
@@ -217,7 +217,7 @@ export function Slab({
   ref,
   tabIndex,
   countAt = 'end',
-  size,
+  size
 }: SlabProps) {
   const surface = useSlabLook()
   const look = surface === 'auto' ? (size === 'mini' ? 'stamp' : 'rule') : surface
@@ -231,7 +231,7 @@ export function Slab({
   if (look === 'rule') {
     const tally = counts ? (
       <span className="su-rule-head__tallies">
-        {counts.map((entry) => (
+        {counts.map(entry => (
           <span
             key={String(entry.label)}
             className={cn('su-rule-head__tally', CAPS)}
@@ -270,7 +270,7 @@ export function Slab({
   // The summary (C10): at most two counts, drawn by `Chips` as measures; a
   // count's note ("as printed") follows the strip as muted text.
   const chips = counts && slabSummary(counts)
-  const titles = chips?.flatMap((chip) => (chip.title ? [chip.title] : [])) ?? []
+  const titles = chips?.flatMap(chip => (chip.title ? [chip.title] : [])) ?? []
   const countNode = chips ? (
     <span style={COUNT_STAT} title={titles.length ? titles.join('; ') : undefined}>
       <Chips
@@ -278,7 +278,7 @@ export function Slab({
         size={size === 'mini' ? 'mini' : 'compact'}
         chips={{ ...NO_CHIPS, facts: summaryFacts(chips) }}
       />
-      {chips.map((chip) =>
+      {chips.map(chip =>
         chip.note != null ? (
           <span key={chip.label} style={countInkStyle}>
             {chip.note}

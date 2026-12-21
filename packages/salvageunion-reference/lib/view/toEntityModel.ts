@@ -8,7 +8,7 @@ import {
   extractPatternActions,
   extractVisibleActions,
   getChassisAbilities,
-  getChoices,
+  getChoices
 } from '../actionResolution'
 import { resolveDataValueForTechLevel } from '../contentBlockHelpers'
 import { getMinimumTechLevel, getReferenceEntityName, getTechLevel } from '../entityFields'
@@ -24,7 +24,7 @@ import type {
   RefMetaEntity,
   RefObjectAnyPattern,
   RefObjectChoice,
-  RefObjectContentBlock,
+  RefObjectContentBlock
 } from '../schemas/index'
 import { getEntitySlug } from '../slug'
 import { plainTraitText } from '../traitText'
@@ -36,7 +36,7 @@ import {
   droneOwnLoadout,
   entityActions,
   nestedEntityGroups,
-  patternGroups,
+  patternGroups
 } from './parts/children'
 import { entityCite } from './parts/cite'
 import { bookStats, entityStats, techLevelFact } from './parts/facts'
@@ -47,7 +47,7 @@ import {
   entityTypeLabel,
   isDoEntity,
   schemaDomain,
-  tierNumeral,
+  tierNumeral
 } from './parts/kind'
 import { entityLead, firstParagraphText } from './parts/lead'
 import { entityTable } from './parts/table'
@@ -59,7 +59,7 @@ import type {
   EntityModel,
   EntityRef,
   Fact,
-  TraitMention,
+  TraitMention
 } from './types'
 
 function schemaNameOf(entity: RefMetaEntity): EntitySchemaName | undefined {
@@ -87,7 +87,7 @@ function groupsOf(groups: NestedGroup[], parentId: string): EntityChildGroup[] {
   return groups.map(({ label, entities }) => ({
     key: label.toLowerCase(),
     label,
-    items: entities.map((child) => entityRef(child, parentId)),
+    items: entities.map(child => entityRef(child, parentId))
   }))
 }
 
@@ -98,9 +98,9 @@ function splitFacets(cells: FacetCell[]): {
   facts: Fact[]
   traits: TraitMention[]
 } {
-  const types = cells.filter((c) => c.kind === 'action-type')
-  const mech = types.find((c) => c.key === 'action-type-mech')?.actionType
-  const own = types.find((c) => c.key === 'action-type')?.actionType
+  const types = cells.filter(c => c.kind === 'action-type')
+  const mech = types.find(c => c.key === 'action-type-mech')?.actionType
+  const own = types.find(c => c.key === 'action-type')?.actionType
   const facts = cells.flatMap((c): Fact[] =>
     c.kind === 'fact'
       ? [
@@ -110,8 +110,8 @@ function splitFacets(cells: FacetCell[]): {
             short: c.short ?? c.label,
             value: c.value ?? '',
             ...(c.shortValue ? { shortValue: c.shortValue } : {}),
-            group: c.group ?? 'action',
-          },
+            group: c.group ?? 'action'
+          }
         ]
       : []
   )
@@ -122,8 +122,8 @@ function splitFacets(cells: FacetCell[]): {
             name: c.label,
             ...(c.value !== undefined ? { param: c.value } : {}),
             schemaName: c.mention.schemaName,
-            ...withRef(glossaryRef(c.mention.schemaName, c.mention.name)),
-          },
+            ...withRef(glossaryRef(c.mention.schemaName, c.mention.name))
+          }
         ]
       : []
   )
@@ -131,7 +131,7 @@ function splitFacets(cells: FacetCell[]): {
     ...(own ? { actionType: own } : {}),
     ...(mech ? { mechActionType: mech } : {}),
     facts,
-    traits,
+    traits
   }
 }
 
@@ -175,7 +175,7 @@ function copyProse(
   selections: ChoiceSelections,
   effTechLevel: number | undefined
 ): RefObjectContentBlock[] {
-  const at = content.findIndex((c) => c.type === 'datavalues')
+  const at = content.findIndex(c => c.type === 'datavalues')
   const block = content[at]
   if (!block) return content
   const { datavalues } = resolveChoiceView({ content, choices }, selections)
@@ -185,7 +185,7 @@ function copyProse(
       : {
           ...dv,
           value:
-            resolveDataValueForTechLevel({ ...dv, perTechLevel }, effTechLevel).value ?? dv.value,
+            resolveDataValueForTechLevel({ ...dv, perTechLevel }, effTechLevel).value ?? dv.value
         }
   )
   return content.map((c, i) => (i === at ? { ...block, value: row } : c))
@@ -226,7 +226,7 @@ export function toEntityModel(
         folded: undefined,
         others: extractPatternActions(pattern).length
           ? [...extractPatternActions(pattern), ...(extractVisibleActions(entity) ?? [])]
-          : [],
+          : []
       }
     : entityActions(entity, entityName)
   const action = isAction ? (entity as ActionFacets) : undefined
@@ -251,7 +251,7 @@ export function toEntityModel(
   // A player's copy scales to its host's Tech Level, never below its own (as
   // the Card's `resolveTechScaling`), and only where something scales with it.
   const techScalable =
-    scalingByLabel.size > 0 || choices.some((c) => typeof c.cardinality?.max === 'object')
+    scalingByLabel.size > 0 || choices.some(c => typeof c.cardinality?.max === 'object')
   // A crawler-level item reads its host's level scaling or not: that number
   // IS its Tech Level.
   const hostTechLevel = techScalable || crawlerLevel ? instance?.techLevel : undefined
@@ -272,7 +272,7 @@ export function toEntityModel(
           choices,
           ...(instance?.selections ? { selections: instance.selections } : {}),
           perTechLevelByLabel: scalingByLabel,
-          effTechLevel,
+          effTechLevel
         })
   )
   const stats = isAction ? [] : entityStats(entity, { schemaName, techLevel })
@@ -283,7 +283,7 @@ export function toEntityModel(
       ? [techLevelFact(shownTechLevel, getMinimumTechLevel(entity))]
       : []),
     ...stats,
-    ...facets.facts,
+    ...facets.facts
   ]
 
   const ownContent: RefObjectContentBlock[] =
@@ -301,7 +301,7 @@ export function toEntityModel(
               ),
               baseRef.id
             )
-          : []),
+          : [])
       ]
   const links = pattern ? [] : groupsOf(classTrees(entity), baseRef.id)
   const maxAbilities =
@@ -329,7 +329,7 @@ export function toEntityModel(
       type: pattern ? 'Pattern' : entityTypeLabel(schemaName),
       domain: isAction ? 'action' : (schemaDomain(schemaName) ?? 'glossary'),
       nature,
-      ...(kindMarker ? { classKind: kindMarker } : {}),
+      ...(kindMarker ? { classKind: kindMarker } : {})
     },
     tone: entityTone(schemaName, entity),
     ...(pattern ? { parent: { label: 'Pattern of', ref: baseRef } } : {}),
@@ -348,21 +348,21 @@ export function toEntityModel(
         ? copyProse(ownContent, choices, instance?.selections ?? {}, effTechLevel)
         : ownContent,
     ...(folded ? { folded: entityRef(folded) } : {}),
-    actions: others.map((a) => entityRef(a)),
-    abilities: (getChassisAbilities(entity) ?? []).map((a) => entityRef(a)),
+    actions: others.map(a => entityRef(a)),
+    abilities: (getChassisAbilities(entity) ?? []).map(a => entityRef(a)),
     children,
     ...(links.length > 0 ? { links } : {}),
     ...(maxAbilities !== undefined && kindMarker
       ? {
           classPath: {
             maxAbilities,
-            advancesInto: classAdvancement(entity).map((c) => entityRef(c, baseRef.id)),
-          },
+            advancesInto: classAdvancement(entity).map(c => entityRef(c, baseRef.id))
+          }
         }
       : {}),
     ...(table ? { table } : {}),
     art,
     cite: entityCite(entity, pattern),
-    ...(userMade ? { userMade } : {}),
+    ...(userMade ? { userMade } : {})
   }
 }

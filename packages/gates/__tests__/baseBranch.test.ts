@@ -8,14 +8,14 @@ import {
   parseCliArgs,
   pickBase,
   repoSlug,
-  resolveBaseBranch,
+  resolveBaseBranch
 } from '../lib/baseBranch'
 
 /** Commits ahead of main, and of a branch that is no candidate. */
 const near = (main: number, release: number) =>
   new Map([
     ['main', main],
-    ['release', release],
+    ['release', release]
   ])
 
 describe('pickBase', () => {
@@ -24,7 +24,7 @@ describe('pickBase', () => {
     expect(pickBase({ ...inputs, suBase: 'origin/release' })).toEqual({
       branch: 'release',
       ref: 'origin/release',
-      source: 'SU_BASE',
+      source: 'SU_BASE'
     })
     expect(pickBase({ ...inputs, suBase: 'main' })?.ref).toBe('origin/main')
   })
@@ -33,7 +33,7 @@ describe('pickBase', () => {
     expect(pickBase({ prBase: 'release', upstream: 'origin/x', distances: near(0, 9) })).toEqual({
       branch: 'release',
       ref: 'origin/release',
-      source: 'pr',
+      source: 'pr'
     })
   })
 
@@ -47,7 +47,7 @@ describe('pickBase', () => {
     for (const upstream of ['origin/feature', 'fork/main']) {
       expect(pickBase({ upstream, current: 'feature', distances: near(5, 2) })).toMatchObject({
         branch: 'main',
-        source: 'nearest',
+        source: 'nearest'
       })
     }
   })
@@ -73,8 +73,8 @@ describe('repoSlug', () => {
   test.each([
     'https://github.com/kith-town/SalvageUnion-io.git',
     'git@github.com:kith-town/SalvageUnion-io.git',
-    'http://local_proxy@127.0.0.1:1234/git/kith-town/SalvageUnion-io',
-  ])('%s', (url) => {
+    'http://local_proxy@127.0.0.1:1234/git/kith-town/SalvageUnion-io'
+  ])('%s', url => {
     expect(repoSlug(url)).toBe('kith-town/SalvageUnion-io')
   })
 })
@@ -109,7 +109,7 @@ describe('resolveBaseBranch', () => {
         cwd,
         env,
         stdout: 'pipe',
-        stderr: 'pipe',
+        stderr: 'pipe'
       })
       await proc.exited
     }
@@ -144,7 +144,7 @@ describe('resolveBaseBranch', () => {
       expect(await resolveBaseBranch({ cwd: f.work, env, prBase: null })).toEqual({
         branch: 'main',
         ref: 'origin/main',
-        source: 'nearest',
+        source: 'nearest'
       })
     } finally {
       f.cleanup()
@@ -157,11 +157,11 @@ describe('resolveBaseBranch', () => {
       await f.git(f.work, 'branch', '-q', '--set-upstream-to=origin/main')
       expect(await resolveBaseBranch({ cwd: f.work, env, prBase: null })).toMatchObject({
         branch: 'main',
-        source: 'upstream',
+        source: 'upstream'
       })
       expect(await resolveBaseBranch({ cwd: f.work, env, prBase: 'release' })).toMatchObject({
         branch: 'release',
-        source: 'pr',
+        source: 'pr'
       })
       expect(
         await resolveBaseBranch({ cwd: f.work, env: { ...env, SU_BASE: 'main' }, prBase: 'x' })
@@ -181,7 +181,7 @@ describe('resolveBaseBranch', () => {
       expect(await resolveBaseBranch({ cwd: f.work, env: ghEnv })).toEqual({
         branch: 'main',
         ref: 'origin/main',
-        source: 'pr',
+        source: 'pr'
       })
     } finally {
       f.cleanup()
@@ -195,7 +195,7 @@ describe('resolveBaseBranch', () => {
         const ghEnv = await withGh(f, body)
         expect(await resolveBaseBranch({ cwd: f.work, env: ghEnv, timeoutMs: 200 })).toMatchObject({
           branch: 'main',
-          source: 'nearest',
+          source: 'nearest'
         })
       }
     } finally {

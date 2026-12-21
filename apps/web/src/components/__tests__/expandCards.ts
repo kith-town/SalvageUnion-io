@@ -22,7 +22,7 @@ export function expandCards(): void {
   for (let pass = 0; pass < MAX_PASSES; pass += 1) {
     const folded = screen.queryAllByRole('button', {
       name: /^Expand | details$| rules$| rules and crew$/,
-      expanded: false,
+      expanded: false
     })
     if (folded.length === 0) return
     act(() => {

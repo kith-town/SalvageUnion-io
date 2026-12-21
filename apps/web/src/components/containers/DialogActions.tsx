@@ -5,7 +5,7 @@ const ACTIONS = {
   display: 'flex',
   flexWrap: 'wrap',
   justifyContent: 'flex-end',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 
 /**

@@ -15,7 +15,7 @@ import {
   classContentsEntries,
   pathAnchor,
   REQUIRED_ID,
-  TRAINING_ID,
+  TRAINING_ID
 } from './classContents.model'
 import { Box } from './containers/Box'
 import { TermChip, TRAINING_POINTS } from './entity'
@@ -29,7 +29,7 @@ import {
   SlabSection,
   Stat,
   TitledBox,
-  tokens,
+  tokens
 } from './index'
 import { MentionProse } from './MentionProse'
 import { ReferenceAbilityTrack } from './ReferenceAbilityTrack'
@@ -99,7 +99,7 @@ function TreeSection({
   track,
   note,
   size = 'compact',
-  anchored = size === 'compact',
+  anchored = size === 'compact'
 }: AbilityTreeGroup & {
   track: TreeTrack
   note?: string
@@ -131,7 +131,7 @@ function TreeSection({
 /** A class named in the brief: a Mention, so it links and Peeks like prose does. */
 const classMention = (c: RefClass): RefText[number] => ({
   text: c.name,
-  ref: { schemaName: 'classes', id: c.id, slug: getEntitySlug(c), name: c.name },
+  ref: { schemaName: 'classes', id: c.id, slug: getEntitySlug(c), name: c.name }
 })
 
 /**
@@ -149,7 +149,7 @@ const BOOK = {
   advanced:
     'You must have the preceding Ability in the Advanced or Hybrid Ability Tree before you train the next Ability.',
   legendary:
-    'You must have 6 Core Abilities and 3 Advanced or Hybrid Class Abilities trained before you train a Legendary Ability. You may only have one Legendary Ability.',
+    'You must have 6 Core Abilities and 3 Advanced or Hybrid Class Abilities trained before you train a Legendary Ability. You may only have one Legendary Ability.'
 } as const
 
 function briefCards(plan: Exclude<ClassPlan, { kind: 'none' }>): BriefCard[] {
@@ -157,21 +157,21 @@ function briefCards(plan: Exclude<ClassPlan, { kind: 'none' }>): BriefCard[] {
     label: componentsCopy('legendary'),
     tier: 'legendary',
     cost: '3',
-    value: [BOOK.legendary],
+    value: [BOOK.legendary]
   }
   if (plan.kind === 'hybrid') {
     return [
       // The book's verb: "to advance into the Class".
       { label: componentsCopy('advance'), tier: 'core', value: [BOOK.advance] },
       { label: componentsCopy('hybrid'), tier: 'hybrid', cost: '2', value: [BOOK.advanced] },
-      legendary,
+      legendary
     ]
   }
   const core: BriefCard = {
     label: componentsCopy('core'),
     tier: 'core',
     cost: '1',
-    value: [BOOK.core],
+    value: [BOOK.core]
   }
   if (plan.paths.length === 0) return [core]
   return [
@@ -180,9 +180,9 @@ function briefCards(plan: Exclude<ClassPlan, { kind: 'none' }>): BriefCard[] {
       label: componentsCopy('advanced'),
       tier: 'advanced',
       cost: '2',
-      value: [`${BOOK.advance} ${BOOK.advanced}`],
+      value: [`${BOOK.advance} ${BOOK.advanced}`]
     },
-    legendary,
+    legendary
   ]
 }
 
@@ -191,7 +191,7 @@ const TIER_BAND: Record<TreeTrack, string> = {
   core: 'var(--color-pilot)',
   advanced: 'var(--color-tier-hybrid)',
   hybrid: 'var(--color-tier-hybrid)',
-  legendary: 'var(--color-crawler-band)',
+  legendary: 'var(--color-crawler-band)'
 }
 
 /** A cut-out head's paint in a tier's hue: the name sits on the paper tab in ink. */
@@ -199,7 +199,7 @@ const tierPaint = (tier: TreeTrack) =>
   ({
     background: TIER_BAND[tier],
     color: 'var(--color-ink)',
-    ink: false,
+    ink: false
   }) as const
 
 /** A Hybrid Class's trees, with the class that owns each branch. */
@@ -241,7 +241,7 @@ function ClassBrief({ plan }: { plan: Exclude<ClassPlan, { kind: 'none' }> }) {
       {/* Under the Training strip the tiers are rows, never a second cut-out. */}
       <ul className="su-class-brief__cards" data-rows="">
         <RowDress.Provider value>
-          {briefCards(plan).map((card) => (
+          {briefCards(plan).map(card => (
             <li key={card.label} className="su-class-brief__card">
               <TitledBox
                 title={card.label}
@@ -288,7 +288,7 @@ function PathRequirement({ path }: { path: ClassPath }) {
   const own = !path.hybrid || !path.via
   const trees = own
     ? path.requirement
-    : [path.via, ...path.requirement.filter((tree) => tree !== path.via)]
+    : [path.via, ...path.requirement.filter(tree => tree !== path.via)]
   return (
     // One chip (`su-chip-link`): its cells butt into one rounded cell.
     <span className="su-chip-link su-class-path__req-chip">
@@ -328,7 +328,7 @@ function PathCard({ path, classEntity }: { path: ClassPath; classEntity: RefClas
         article: articleFor(classEntity.name),
         className: classEntity.name,
         tree: path.advanced.tree,
-        name,
+        name
       })
   // A Hybrid Class's path wears its rust, the class's own its orange.
   const track: TreeTrack = hybrid ? 'hybrid' : 'core'
@@ -348,7 +348,7 @@ function PathCard({ path, classEntity }: { path: ClassPath; classEntity: RefClas
             <Stat key="kind" label={kind} size="mini" />,
             ...(path.hybrid && path.via
               ? []
-              : [<Stat key="only" label={`${classEntity.name} only`} size="mini" />]),
+              : [<Stat key="only" label={`${classEntity.name} only`} size="mini" />])
           ]}
           nodes={{ relation: <PathRequirement path={path} /> }}
         />
@@ -423,7 +423,7 @@ export function ClassContents({ classEntity }: ClassAbilityTreeProps) {
     >
       <Slab label={componentsCopy('onThisPage')} flush />
       <ul className="su-class-contents__list">
-        {entries.map((entry) => (
+        {entries.map(entry => (
           <li key={entry.href}>
             <a className={cn('su-class-contents__link', FOCUS_RING)} href={`#${entry.href}`}>
               {entry.label}
@@ -451,7 +451,7 @@ function coreTreesSection(trees: Extract<ClassPlan, { kind: 'core' }>['coreTrees
   return (
     <SlabSection title={componentsCopy('coreTrees')} page>
       <div className="su-class-path__trees su-class-path__trees--pair" data-entity-fit="">
-        {trees.map((group) => (
+        {trees.map(group => (
           <TreeSection key={group.tree} {...group} track="core" />
         ))}
       </div>
@@ -511,7 +511,7 @@ export function ClassAdvancement({ classEntity }: ClassAbilityTreeProps) {
         <ul className="su-class-paths">
           {[...plan.paths]
             .sort((a, b) => Number(Boolean(a.hybrid)) - Number(Boolean(b.hybrid)))
-            .map((path) => (
+            .map(path => (
               <PathCard
                 key={path.hybrid?.id ?? path.advanced.tree}
                 path={path}

@@ -17,8 +17,8 @@ function mechlessPilots<P extends Held>(
   softLinks: readonly Pick<SoftLink, 'type' | 'to'>[],
   gameId: string
 ): P[] {
-  const flying = new Set(softLinks.filter((l) => l.type === 'mech-to-pilot').map((l) => l.to.id))
-  return pilots.filter((p) => p.gameId === gameId && !flying.has(p.id))
+  const flying = new Set(softLinks.filter(l => l.type === 'mech-to-pilot').map(l => l.to.id))
+  return pilots.filter(p => p.gameId === gameId && !flying.has(p.id))
 }
 
 /** The one mech-less pilot of yours in the Game, or null when there is none or more than one. */
@@ -37,7 +37,7 @@ export function soleMechlessPilot<P extends Held>(
  * already fly one, a premade say. `pilots` are your own alone.
  */
 export function solePilotIn<P extends Held>(pilots: readonly P[], gameId: string): P | null {
-  const [only, ...rest] = pilots.filter((p) => p.gameId === gameId)
+  const [only, ...rest] = pilots.filter(p => p.gameId === gameId)
   return only !== undefined && rest.length === 0 ? only : null
 }
 

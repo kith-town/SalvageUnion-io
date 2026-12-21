@@ -38,7 +38,7 @@ const POOL_LABEL: Record<string, string> = {
   bio: 'Bio-Salvage',
   chimerium: 'Chimerium',
   inertNanites: 'Inert Nanites',
-  activeNanites: 'Active Nanites',
+  activeNanites: 'Active Nanites'
 }
 
 /** A scrap-pool bucket's chip label: `T1`…`T6`, or the expansion resource's name. */

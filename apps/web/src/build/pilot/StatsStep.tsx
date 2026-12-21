@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import {
   PILOT_BASE_AP,
   PILOT_BASE_HP,
-  PILOT_BASE_INVENTORY_SLOTS,
+  PILOT_BASE_INVENTORY_SLOTS
 } from 'salvageunion-reference/rules'
 import { Stat, tokens } from '../../components/index'
 import { pilotCopy } from '../../messages/build-pilot'
@@ -12,7 +12,7 @@ const STAT_ROW = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[16],
-  marginBottom: tokens.space[20],
+  marginBottom: tokens.space[20]
 } satisfies CSSProperties
 
 /**

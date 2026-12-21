@@ -124,7 +124,7 @@ export function useGameFeed(pilot: Pilot | null): GameFeed {
     alerts: alerts ?? [],
     events: events ?? null,
     proposals: pending ?? [],
-    crew: crew ?? null,
+    crew: crew ?? null
   }
 }
 
@@ -172,7 +172,7 @@ function mechProblems(status: CrewMech['status']): string[] {
     ...(status.destroyed ? [playCopy('mechDestroyed')] : []),
     ...(status.overheating ? ['Overheating'] : []),
     ...(status.shutdown ? [playCopy('shutDown')] : []),
-    ...[...status.destroyedSystems, ...status.destroyedModules].map((item) => `${item} destroyed`),
+    ...[...status.destroyedSystems, ...status.destroyedModules].map(item => `${item} destroyed`)
   ]
 }
 
@@ -185,7 +185,7 @@ function parkedProblems(status: CrewMech['status']): string[] {
     ...(status.destroyed ? ['destroyed'] : []),
     ...(status.overheating ? ['overheating'] : []),
     ...count(status.destroyedSystems.length, 'system'),
-    ...count(status.destroyedModules.length, 'module'),
+    ...count(status.destroyedModules.length, 'module')
   ]
 }
 
@@ -214,7 +214,7 @@ export function crewLines(
   if (crew === null) return []
   const mechs = new Map<string, CrewMech>()
   for (const m of crew.mechs) if (m.linkId !== null) mechs.set(m.linkId, m)
-  const resolvingOf = new Map(seats.map((s) => [s.pilotId, s.resolving ?? null]))
+  const resolvingOf = new Map(seats.map(s => [s.pilotId, s.resolving ?? null]))
 
   const lines: CrewLine[] = []
   for (const p of crew.pilots) {
@@ -254,7 +254,7 @@ export function crewLines(
               id: mech._id,
               name: mech.name,
               sp: vitalText('pool', mech.currentSP, mech.maxSP),
-              boarded: p.boarded,
+              boarded: p.boarded
             },
       mech: mechLine,
       mechAttention: !p.boarded && (mech?.attention ?? false),
@@ -262,11 +262,11 @@ export function crewLines(
         ...(down ? [playCopy('down')] : []),
         ...(p.status.dead ? ['Dead'] : p.status.injured ? ['Injured'] : []),
         ...(p.status.ejected ? ['Ejected'] : []),
-        ...(p.boarded && mech !== undefined ? mechProblems(mech.status) : []),
+        ...(p.boarded && mech !== undefined ? mechProblems(mech.status) : [])
       ],
       attention: down || p.attention || (mech?.attention ?? false),
       down,
-      resolving: resolving ? describeResolve(p.name, resolving) : null,
+      resolving: resolving ? describeResolve(p.name, resolving) : null
     })
   }
   return lines.sort((a, b) => Number(b.self) - Number(a.self))

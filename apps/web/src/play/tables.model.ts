@@ -23,7 +23,7 @@ const COMBAT_TABLES = [
   'Critical Damage',
   'Reactor Overload',
   'Critical Injury',
-  'Group Initiative',
+  'Group Initiative'
 ] as const
 
 /** The Core Mechanic, first of the combat tables: the table every check rolls on. */
@@ -61,7 +61,7 @@ export function findTables(names: readonly string[], query: string): string[] {
   const q = query.trim().toLowerCase()
   if (q.length === 0) return []
   return names
-    .filter((name) => name.toLowerCase().includes(q))
+    .filter(name => name.toLowerCase().includes(q))
     .sort((a, b) => {
       const starts = Number(b.toLowerCase().startsWith(q)) - Number(a.toLowerCase().startsWith(q))
       return starts !== 0 ? starts : a.localeCompare(b)

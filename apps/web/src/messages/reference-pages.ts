@@ -426,5 +426,5 @@ export const pagesCopy = messages({
   sitePrivacyDelete:
     'Deleting it removes your sign-in, your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, the sheets you shared and any feedback not yet posted. The Games you are in carry on without you, and one you are the Mediator of passes to its longest-standing member.',
   sitePrivacyOutlast:
-    'That step does not remove the files of photos you uploaded, or the backups already taken. For those, or anything else, contact',
+    'That step does not remove the files of photos you uploaded, or the backups already taken. For those, or anything else, contact'
 })

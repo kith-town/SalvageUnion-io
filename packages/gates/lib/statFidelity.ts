@@ -71,7 +71,7 @@ const ACTION_TYPE: Record<string, string> = {
   Free: 'Free Action',
   DownTime: 'Downtime Action',
   Reaction: 'Reaction',
-  Passive: 'Passive',
+  Passive: 'Passive'
 }
 
 const titleCase = (s: string) =>
@@ -104,7 +104,7 @@ function printedActionName(a: Compact): string {
   return str(a.name).replace(/ \([^)]+\)$/, '')
 }
 
-const fieldsText = (fields: StatField[]) => fields.map((f) => `${f.label}: ${f.value}`).join(' | ')
+const fieldsText = (fields: StatField[]) => fields.map(f => `${f.label}: ${f.value}`).join(' | ')
 
 /** `Name x N` for a counted entry, as the book prints a pattern's duplicates. */
 const counted = (name: string, count: number) => (count > 1 ? `${name} x ${count}` : name)
@@ -117,7 +117,7 @@ function collapse(names: string[]): string[] {
     if (last && last.name === n) last.n++
     else out.push({ name: n, n: 1 })
   }
-  return out.map((x) => counted(x.name, x.n))
+  return out.map(x => counted(x.name, x.n))
 }
 
 // ---------------------------------------------------------------------------
@@ -134,7 +134,7 @@ function load(dataDir: string, file: string): Compact[] {
 
 /** Every stat block in the dataset, in file order, each field in the book's order. */
 export function collectStats(dataDir = DATA_DIR): StatItem[] {
-  const files = new Set(readdirSync(dataDir).filter((f) => f.endsWith('.json')))
+  const files = new Set(readdirSync(dataDir).filter(f => f.endsWith('.json')))
   const actions = new Map<string, Compact>()
   for (const a of files.has('actions.json') ? load(dataDir, 'actions.json') : [])
     actions.set(str(a.name), a)
@@ -146,7 +146,7 @@ export function collectStats(dataDir = DATA_DIR): StatItem[] {
     fields: StatField[],
     extra: Partial<StatItem> = {}
   ) => {
-    if (fields.length === 0 || fields.every((f) => f.value === '')) return
+    if (fields.length === 0 || fields.every(f => f.value === '')) return
     const path = extra.path ?? ''
     out.push({
       key: `${file}#${str(e.id)}${path}@stat`,
@@ -158,7 +158,7 @@ export function collectStats(dataDir = DATA_DIR): StatItem[] {
       anchors: anchorsOf(e),
       fields,
       text: fieldsText(fields),
-      ...extra,
+      ...extra
     })
   }
   /** One block per action with a stat line; `recommended` joins the owner's own action. */
@@ -176,7 +176,7 @@ export function collectStats(dataDir = DATA_DIR): StatItem[] {
       const extra = recommended && name === str(e.name) ? [recommended] : []
       push(file, e, kind, [{ label: 'Line', value: renderStatLine(a, currency, extra) }], {
         path: `.actions[${i}]`,
-        name,
+        name
       })
     })
 
@@ -189,13 +189,13 @@ export function collectStats(dataDir = DATA_DIR): StatItem[] {
       { label: 'Module Slots', value: str(e.moduleSlots) },
       { label: 'Cargo', value: str(e.cargoCapacity) },
       { label: 'TL', value: str(e.techLevel) },
-      { label: 'SV', value: str(e.salvageValue) },
+      { label: 'SV', value: str(e.salvageValue) }
     ])
     const slots = new Map<string, number>()
     rows(e.patterns).forEach((p, i) => {
       const list = (k: string) =>
         rows(p[k])
-          .map((s) => counted(str(s.name), typeof s.count === 'number' ? s.count : 1))
+          .map(s => counted(str(s.name), typeof s.count === 'number' ? s.count : 1))
           .join(', ')
       const anchors = anchorsOf(p)
       const at = JSON.stringify(anchors[0] ?? {})
@@ -207,7 +207,7 @@ export function collectStats(dataDir = DATA_DIR): StatItem[] {
         'pattern',
         [
           { label: 'Systems', value: list('systems') },
-          { label: 'Modules', value: list('modules') },
+          { label: 'Modules', value: list('modules') }
         ],
         { path: `.patterns[${i}]`, name: str(p.name), anchors, slot }
       )
@@ -216,13 +216,13 @@ export function collectStats(dataDir = DATA_DIR): StatItem[] {
 
   for (const [file, kind, rec] of [
     ['systems.json', 'system', 'Recommended System'],
-    ['modules.json', 'module', 'Recommended Module'],
+    ['modules.json', 'module', 'Recommended Module']
   ] as const)
     for (const e of load(dataDir, file)) {
       push(file, e, kind, [
         { label: 'TL', value: str(e.techLevel) },
         { label: 'Slots', value: str(e.slotsRequired) },
-        { label: 'SV', value: str(e.salvageValue) },
+        { label: 'SV', value: str(e.salvageValue) }
       ])
       pushActions(file, e, kind, 'EP', e.recommended === true ? rec : undefined)
     }
@@ -234,13 +234,13 @@ export function collectStats(dataDir = DATA_DIR): StatItem[] {
       { label: 'SV', value: str(e.salvageValue) },
       {
         label: 'Systems',
-        value: collapse([...strings(e.systems), ...strings(e.modules)]).join(', '),
-      },
+        value: collapse([...strings(e.systems), ...strings(e.modules)]).join(', ')
+      }
     ])
 
   for (const [file, kind] of [
     ['npcs.json', 'npc'],
-    ['squads.json', 'squad'],
+    ['squads.json', 'squad']
   ] as const)
     for (const e of load(dataDir, file)) {
       push(file, e, kind, [{ label: str(e.damageType) || 'HP', value: str(e.hitPoints) }])
@@ -285,7 +285,7 @@ const PRINTED_NAMES: Record<string, string> = {
   aeonshielddome: 'shielddome', // pattern list, p.147
   advtargeting: 'advtargetingarray', // pattern lists, pp.155, 157
   concealedequipmentlocker: 'concealedlocker', // pattern list, p.135
-  emselfdestruct: 'electromagneticselfdestruct', // heading, p.203
+  emselfdestruct: 'electromagneticselfdestruct' // heading, p.203
 }
 
 /**
@@ -304,7 +304,7 @@ function listKey(v: string): string {
   return v
     .split(', ')
     .filter(Boolean)
-    .map((x) => {
+    .map(x => {
       const m = x.match(COUNT)
       return m ? `${partKey(m[1] ?? '')}x${m[2]}` : partKey(x)
     })
@@ -433,11 +433,11 @@ export function statTokens(line: string): string[] {
  */
 export function sameStatLine(data: string, book: string): boolean {
   const b = statTokens(book)
-  const typed = b.some((t) => t.startsWith('type:'))
+  const typed = b.some(t => t.startsWith('type:'))
   const d = statTokens(data)
-    .filter((t) => (typed || !t.startsWith('type:')) && !MODELLED.includes(t))
+    .filter(t => (typed || !t.startsWith('type:')) && !MODELLED.includes(t))
     // a damage the book prints without SP or HP ("Damage: 2d20") still has its amount checked
-    .map((t) =>
+    .map(t =>
       t.startsWith('damage:') && b.includes(t.replace(/(sp|hp)$/, ''))
         ? t.replace(/(sp|hp)$/, '')
         : t
@@ -505,9 +505,9 @@ export type StatContext = {
 }
 
 export function statContext(pages: Pages, dataDir = DATA_DIR): StatContext {
-  const names = (f: string) => new Set(load(dataDir, f).map((e) => partKey(str(e.name))))
+  const names = (f: string) => new Set(load(dataDir, f).map(e => partKey(str(e.name))))
   const traits = new Set(
-    load(dataDir, 'actions.json').flatMap((a) => rows(a.traits).map((t) => skel(str(t.type))))
+    load(dataDir, 'actions.json').flatMap(a => rows(a.traits).map(t => skel(str(t.type))))
   )
   return { pages, systems: names('systems.json'), modules: names('modules.json'), traits }
 }
@@ -543,8 +543,8 @@ function patternBlock(ctx: StatContext, item: StatItem, page: number): Extracted
   return {
     fields: [
       { label: 'Systems', value: systems.join(', ') },
-      { label: 'Modules', value: modules.join(', ') },
-    ],
+      { label: 'Modules', value: modules.join(', ') }
+    ]
   }
 }
 
@@ -573,7 +573,7 @@ function isPartHeading(ctx: StatContext, lines: Line[], i: number): boolean {
  */
 function partBounds(ctx: StatContext, name: string, page: number) {
   const lines = linesOf(ctx.pages, page, page + 1)
-  const next = lines.findIndex((l) => l.page === page + 1)
+  const next = lines.findIndex(l => l.page === page + 1)
   const hit = findName(lines, name, 0, next < 0 ? lines.length : next)
   if (!hit) return undefined
   const after = statSpan(ctx, lines, hit.next).end
@@ -593,9 +593,9 @@ function partBlock(ctx: StatContext, item: StatItem, page: number): Extracted {
   const book: Record<string, string> = {
     TL: b.lines[b.end]?.text.slice(1) ?? '',
     Slots: b.lines[b.end + 1]?.text ?? '',
-    SV: b.lines[b.end + 2]?.text.match(/^\d+/)?.[0] ?? '',
+    SV: b.lines[b.end + 2]?.text.match(/^\d+/)?.[0] ?? ''
   }
-  return { fields: item.fields.map((f) => ({ label: f.label, value: book[f.label] ?? '' })) }
+  return { fields: item.fields.map(f => ({ label: f.label, value: book[f.label] ?? '' })) }
 }
 
 /**
@@ -655,8 +655,8 @@ function droneBlock(ctx: StatContext, item: StatItem, page: number): Extracted {
         { label: 'SP', value: sp[1] ?? '' },
         { label: 'TL', value: tl[1] ?? '' },
         { label: 'SV', value: sv[1] ?? '' },
-        { label: 'Systems', value: names.join(', ') },
-      ],
+        { label: 'Systems', value: names.join(', ') }
+      ]
     }
   }
   return { missing: `no "${item.entityName}" stat block on p.${page}` }
@@ -709,14 +709,14 @@ const OWN: Partial<Record<StatKind, Extractor>> = {
   module: partBlock,
   drone: droneBlock,
   npc: npcBlock,
-  squad: npcBlock,
+  squad: npcBlock
 }
 const ACTION: Partial<Record<StatKind, Extractor>> = {
   system: partActionBlock,
   module: partActionBlock,
   npc: npcActionBlock,
   squad: npcActionBlock,
-  ability: abilityActionBlock,
+  ability: abilityActionBlock
 }
 
 /** The Core Book page a block is printed on, when its own citation is the Core Book. */
@@ -775,6 +775,6 @@ export function statVerdict(ctx: StatContext | undefined, item: StatItem): StatR
       .flatMap((f, i) =>
         sameField(f, got.fields[i]) ? [] : [`${f.label}: data[${f.value}] book[${book(i)}]`]
       )
-      .join(' | '),
+      .join(' | ')
   }
 }

@@ -107,6 +107,6 @@ export function decodeRollResult(payload: string): { tableName: string; rolls: n
   const tableName = parts[0]
   if (tableName === undefined || tableName.length === 0 || parts.length < 2) return null
   const rolls = parts.slice(1).map(Number)
-  if (rolls.some((n) => !Number.isInteger(n) || n < 1 || n > 20)) return null
+  if (rolls.some(n => !Number.isInteger(n) || n < 1 || n > 20)) return null
   return { tableName, rolls }
 }

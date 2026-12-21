@@ -35,7 +35,7 @@ import { credentialsFromEnv, listObjects, r2Client } from 'gates/lib/r2'
 import {
   ASSET_RENDER_QUALITY,
   ASSET_RENDER_WIDTHS,
-  assetDerivativeUrl,
+  assetDerivativeUrl
 } from 'salvageunion-reference/assetDerivatives'
 import sharp from 'sharp'
 
@@ -51,7 +51,7 @@ export function isMaster(key: string): boolean {
 
 /** One master's derivatives: each width with its object key. */
 export function derivativesOf(master: string): Array<{ width: number; key: string }> {
-  return ASSET_RENDER_WIDTHS.map((width) => ({ width, key: assetDerivativeUrl(master, width) }))
+  return ASSET_RENDER_WIDTHS.map(width => ({ width, key: assetDerivativeUrl(master, width) }))
 }
 
 /** A master resized to `width` (never wider than it is), as WebP at the render quality. */
@@ -74,10 +74,10 @@ export type BakeBucket = {
 export function bucketOn(client: S3Client): BakeBucket {
   return {
     list: () => listObjects(client),
-    bytes: (key) => client.file(key).bytes(),
+    bytes: key => client.file(key).bytes(),
     write: async (key, bytes) => {
       await client.write(key, bytes, { type: 'image/webp' })
-    },
+    }
   }
 }
 
@@ -85,10 +85,10 @@ export function bucketOn(client: S3Client): BakeBucket {
 export async function main(
   argv: readonly string[] = process.argv.slice(2),
   {
-    connect = (name) => bucketOn(r2Client(credentialsFromEnv(), name)),
+    connect = name => bucketOn(r2Client(credentialsFromEnv(), name)),
     resize = bake,
     log = console.log,
-    error = console.error,
+    error = console.error
   }: {
     connect?: (bucket: string) => BakeBucket
     resize?: (master: Uint8Array, width: number) => Promise<Uint8Array>
@@ -106,7 +106,7 @@ export async function main(
   const dryRun = argv.includes('--dry-run')
 
   const bucket = connect(bucketName)
-  const keys = new Set((await bucket.list()).map((o) => o.key))
+  const keys = new Set((await bucket.list()).map(o => o.key))
   const masters = [...keys].filter(isMaster).sort()
   if (masters.length === 0) {
     error(`error: bucket "${bucketName}" holds no WebP masters`)
@@ -116,7 +116,7 @@ export async function main(
   let baked = 0
   const failed: string[] = []
   for (const master of masters) {
-    const todo = derivativesOf(master).filter((d) => force || !keys.has(d.key))
+    const todo = derivativesOf(master).filter(d => force || !keys.has(d.key))
     if (todo.length === 0) continue
     try {
       if (dryRun) {
@@ -140,7 +140,7 @@ export async function main(
     `\n${dryRun ? 'would bake' : 'baked'} ${baked} derivative(s) of ${masters.length} master(s) in "${bucketName}"`
   )
   if (failed.length > 0) {
-    error(`failed:\n${failed.map((k) => `  ${k}`).join('\n')}`)
+    error(`failed:\n${failed.map(k => `  ${k}`).join('\n')}`)
     return 1
   }
   return 0

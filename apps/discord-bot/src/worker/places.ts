@@ -45,7 +45,7 @@ export function seesChannel(
   channel: Pick<RawChannel, 'permission_overwrites'>
 ): boolean {
   if (guild.owner_id === member.userId) return true
-  const role = new Map(guild.roles.map((r) => [r.id, BigInt(r.permissions)]))
+  const role = new Map(guild.roles.map(r => [r.id, BigInt(r.permissions)]))
   let base = role.get(guild.id) ?? 0n
   for (const id of member.roles) base |= role.get(id) ?? 0n
   if ((base & ADMINISTRATOR) !== 0n) return true
@@ -55,7 +55,7 @@ export function seesChannel(
     base &= ~BigInt(o.deny)
     base |= BigInt(o.allow)
   }
-  apply(overwrites.find((o) => o.id === guild.id))
+  apply(overwrites.find(o => o.id === guild.id))
   let allow = 0n
   let deny = 0n
   for (const o of overwrites) {
@@ -65,7 +65,7 @@ export function seesChannel(
     }
   }
   base = (base & ~deny) | allow
-  apply(overwrites.find((o) => o.type === 1 && o.id === member.userId))
+  apply(overwrites.find(o => o.type === 1 && o.id === member.userId))
   return (base & VIEW_CHANNEL) !== 0n
 }
 
@@ -78,20 +78,20 @@ export function bindableChannels(
   channels: readonly RawChannel[]
 ): BindableChannel[] {
   const category = new Map(
-    channels.filter((c) => c.type === ChannelType.GuildCategory).map((c) => [c.id, c])
+    channels.filter(c => c.type === ChannelType.GuildCategory).map(c => [c.id, c])
   )
   return channels
-    .filter((c) => TEXT.includes(c.type) && seesChannel(guild, member, c))
+    .filter(c => TEXT.includes(c.type) && seesChannel(guild, member, c))
     .sort((a, b) => {
       const ca = category.get(a.parent_id ?? '')?.position ?? -1
       const cb = category.get(b.parent_id ?? '')?.position ?? -1
       return ca - cb || (a.position ?? 0) - (b.position ?? 0)
     })
-    .map((c) => ({
+    .map(c => ({
       channelId: c.id,
       name: c.name ?? c.id,
       categoryId: c.parent_id ?? null,
-      categoryName: category.get(c.parent_id ?? '')?.name ?? null,
+      categoryName: category.get(c.parent_id ?? '')?.name ?? null
     }))
 }
 
@@ -125,11 +125,11 @@ export async function handlePlaces(request: Request, env: Env): Promise<Response
   const rest = oneShotRest(env.DISCORD_TOKEN)
   try {
     const guilds = (await rest.get(Routes.userGuilds(), {
-      query: new URLSearchParams({ limit: '200' }),
+      query: new URLSearchParams({ limit: '200' })
     })) as { id: string }[]
-    const servers = await Promise.all(guilds.map((g) => serverPlaces(rest, g.id, discordId)))
+    const servers = await Promise.all(guilds.map(g => serverPlaces(rest, g.id, discordId)))
     return Response.json({
-      servers: servers.filter((s) => s !== null),
+      servers: servers.filter(s => s !== null)
     } satisfies PlacesAnswer)
   } catch (error) {
     if (!(error instanceof DiscordAPIError || error instanceof HTTPError)) {

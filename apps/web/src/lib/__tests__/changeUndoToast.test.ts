@@ -6,7 +6,7 @@ import { toast } from '../../components/containers/toast'
 import { changeUndoToast } from '../changeUndoToast'
 
 const open = (id: string) =>
-  toast.getToasts().filter((t) => t.id === id && !('dismiss' in t && t.dismiss))
+  toast.getToasts().filter(t => t.id === id && !('dismiss' in t && t.dismiss))
 
 afterEach(() => toast.dismiss())
 

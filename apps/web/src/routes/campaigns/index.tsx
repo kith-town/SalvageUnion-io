@@ -16,7 +16,7 @@ import { PlayLanding } from '../../play/PlayLanding'
 
 export const Route = createFileRoute('/campaigns/')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.play) }] }),
-  component: GamesRoute,
+  component: GamesRoute
 })
 
 /** In the Discord Activity, the Activity's home: the same Games, as an Activity. */

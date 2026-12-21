@@ -24,7 +24,7 @@ import {
   invitePath,
   isEntityKind,
   mediatePath,
-  sheetPath,
+  sheetPath
 } from 'game-domain/entityKinds'
 import { APP_BASE, appPath, GAMES_ROOT, underBase } from './appBase'
 
@@ -61,17 +61,15 @@ export const FIXED_MOVES: readonly Move[] = [
     'pioneer',
     'the-quaestor',
     'retiarius-terebro',
-    'tsunami',
-  ].flatMap((slug) =>
-    bothSpellings(`/chassis/gatecrasher/pattern/${slug}/`, '/chassis/gatecrasher/')
-  ),
+    'tsunami'
+  ].flatMap(slug => bothSpellings(`/chassis/gatecrasher/pattern/${slug}/`, '/chassis/gatecrasher/'))
 ]
 
 /** A page's move with and without its trailing slash: a hand-typed link may have either. */
 function bothSpellings(from: string, to: string): Move[] {
   return [
     { from, to },
-    { from: from.slice(0, -1), to },
+    { from: from.slice(0, -1), to }
   ]
 }
 
@@ -184,7 +182,7 @@ export function retiredSitePage(pathname: string): string | undefined {
 export function formerSitePath(pathname: string): string | undefined {
   const icon = siteIcon(pathname)
   if (icon) return icon
-  const parts = pathname.split('/').filter((part) => part.length > 0)
+  const parts = pathname.split('/').filter(part => part.length > 0)
   const [first, second] = parts
   if (first === 'titans')
     return `/bio-titans/${parts.slice(1).join('/')}${parts.length > 1 ? '/' : ''}`
@@ -232,7 +230,7 @@ function searchFor(slug: string): string {
  */
 const RETIRED_DOC_PAGES: ReadonlyMap<string, string> = new Map([
   ['about', DOC_PAGES.about.href],
-  ['changelog', DOC_PAGES.changelog.href],
+  ['changelog', DOC_PAGES.changelog.href]
 ])
 
 /**
@@ -287,7 +285,7 @@ export function retiredDocPage(path: string): string | null {
  *   its query string, or null
  */
 export function retiredTarget(path: string): string | null {
-  const parts = path.split('/').filter((part) => part.length > 0)
+  const parts = path.split('/').filter(part => part.length > 0)
   const [first, second, third, fourth, fifth] = parts
   if (first === 'play') return playTarget(parts)
   if (first === 'sheet' && parts.length === 3 && second !== undefined && third !== undefined)

@@ -14,7 +14,7 @@ import { SUMMARY_CAPS, SUMMARY_STYLE } from './entitySearcherStyles.model'
 
 const HEAD_STYLE = {
   ...SUMMARY_STYLE,
-  margin: `${space[12]} 0 ${space[6]}`,
+  margin: `${space[12]} 0 ${space[6]}`
 } satisfies CSSProperties
 
 export function EntitySearcherSection({ label, children }: { label: string; children: ReactNode }) {

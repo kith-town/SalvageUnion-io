@@ -53,7 +53,7 @@ const SIZE = {
   lede: 'su-caps--lede',
   readout: 'su-caps--readout',
   title: 'su-caps--title',
-  display: 'su-caps--display',
+  display: 'su-caps--display'
 } as const
 
 /**
@@ -67,7 +67,7 @@ const WEIGHT = {
   inherit: '',
   normal: 'su-caps--w-normal',
   semibold: 'su-caps--w-semibold',
-  bold: 'su-caps--w-bold',
+  bold: 'su-caps--w-bold'
 } as const
 
 /**
@@ -84,7 +84,7 @@ const TRACKING = {
   snug: 'su-caps--t-snug',
   caps: 'su-caps--t-caps',
   wide: 'su-caps--t-wide',
-  eyebrow: 'su-caps--t-eyebrow',
+  eyebrow: 'su-caps--t-eyebrow'
 } as const
 
 export type CapsLabelProps = {

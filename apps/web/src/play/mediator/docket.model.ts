@@ -35,7 +35,7 @@ export function docketOf({
   crew,
   seats,
   asks,
-  grouping,
+  grouping
 }: {
   npcs: readonly TrayNpc[]
   /** Who has acted this round; null while no Group Initiative is kept. */
@@ -56,18 +56,18 @@ export function docketOf({
             kind: 'morale',
             key: `morale:${entry.npc.id}`,
             name: entry.npc.name,
-            npcId: entry.npc.id,
+            npcId: entry.npc.id
           })
         }
         continue
       }
-      const standing = entry.members.find((m) => !m.down)
+      const standing = entry.members.find(m => !m.down)
       if (standing !== undefined && groupMoraleDue(entry.members)) {
         morale.push({
           kind: 'morale',
           key: `morale:${entry.id}`,
           name: entry.name,
-          npcId: standing.id,
+          npcId: standing.id
         })
       }
     }
@@ -76,20 +76,20 @@ export function docketOf({
     acted === null
       ? []
       : npcs
-          .filter((npc) => !npc.down && !acted.includes(npc.id))
-          .map((npc) => ({ kind: 'toAct', key: `act:${npc.id}`, name: npc.name, npcId: npc.id }))
+          .filter(npc => !npc.down && !acted.includes(npc.id))
+          .map(npc => ({ kind: 'toAct', key: `act:${npc.id}`, name: npc.name, npcId: npc.id }))
   const awaiting: DocketTicket[] = sent
-    .filter((p) => p.state === 'proposed')
-    .map((p) => ({ kind: 'awaiting', key: `op:${p._id}`, line: proposalLine(p) }))
-  const named = new Map(seats.map((s) => [s.pilotId, s.name]))
+    .filter(p => p.state === 'proposed')
+    .map(p => ({ kind: 'awaiting', key: `op:${p._id}`, line: proposalLine(p) }))
+  const named = new Map(seats.map(s => [s.pilotId, s.name]))
   return [...morale, ...toAct, ...awaiting, ...owedHeat(crew, named), ...asked(asks, named)]
 }
 
 /** Each boarded seat whose Mech stands at its Heat Capacity. */
 function owedHeat(crew: CrewVitals | null, named: ReadonlyMap<string, string>): DocketTicket[] {
   if (crew === null) return []
-  const mechs = new Map(crew.mechs.map((m) => [m.linkId, m]))
-  return crew.pilots.flatMap((pilot) => {
+  const mechs = new Map(crew.mechs.map(m => [m.linkId, m]))
+  return crew.pilots.flatMap(pilot => {
     const seat = pilot.linkId === null ? undefined : named.get(pilot.linkId)
     const mech = pilot.mechId === null ? undefined : mechs.get(pilot.mechId)
     if (seat === undefined || !pilot.boarded || mech === undefined) return []
@@ -99,11 +99,11 @@ function owedHeat(crew: CrewVitals | null, named: ReadonlyMap<string, string>): 
 }
 
 function asked(asks: readonly RollAsk[], named: ReadonlyMap<string, string>): DocketTicket[] {
-  return asks.map((ask) => ({
+  return asks.map(ask => ({
     kind: 'asked',
     key: `ask:${ask.pilotId}`,
     seat: named.get(ask.pilotId) ?? '',
     pilotId: ask.pilotId,
-    table: ask.table,
+    table: ask.table
   }))
 }

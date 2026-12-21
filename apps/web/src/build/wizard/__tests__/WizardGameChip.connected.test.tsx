@@ -10,7 +10,7 @@ import { render, screen } from '@testing-library/react'
 import {
   installServerMocks,
   queryCalls,
-  setQueryAnswers,
+  setQueryAnswers
 } from '../../../components/__tests__/serverMock'
 
 const serverMocks = await installServerMocks({ router: true })

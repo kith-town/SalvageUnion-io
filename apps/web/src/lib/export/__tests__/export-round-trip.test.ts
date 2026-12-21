@@ -90,7 +90,7 @@ const richPilotInput = {
   injuries: [{ severity: 'minor' as const, note: 'Twisted ankle.' }],
   equipmentUses: { medkit: 1 },
   usedToggles: { background: true, keepsake: false, motto: true },
-  genericInventory: [{ id: 'gi-1', name: 'Scrap', slotCost: 3, qty: 2, note: 'raw' }],
+  genericInventory: [{ id: 'gi-1', name: 'Scrap', slotCost: 3, qty: 2, note: 'raw' }]
 }
 
 const richMechInput = {
@@ -106,7 +106,7 @@ const richMechInput = {
       name: 'Medkit',
       cat: 'SEALED' as const,
       units: 1,
-      code: 'MED',
+      code: 'MED'
     },
     {
       id: 'lot-bulk',
@@ -116,8 +116,8 @@ const richMechInput = {
       tl: 2,
       qty: 3,
       units: 3,
-      code: 'SCR-T2',
-    },
+      code: 'SCR-T2'
+    }
   ],
   startingPatternRef: 'scout-rig',
   appearance: 'Rust-streaked hull.',
@@ -131,7 +131,7 @@ const richMechInput = {
   itemUses: { 'welding-rig': 2 },
   shutdown: true,
   vulnerable: true,
-  destroyed: false,
+  destroyed: false
 }
 
 const richCrawlerInput = {
@@ -145,7 +145,7 @@ const richCrawlerInput = {
     npcCurrentHP: 3,
     npcDescription: 'Gravel-voiced.',
     npcFacts: ['Lost an eye at Ashford.'],
-    condition: 'damaged' as const,
+    condition: 'damaged' as const
   },
   crawlerBays: [
     {
@@ -154,8 +154,8 @@ const richCrawlerInput = {
       npcCurrentHP: 4,
       npcDescription: 'Sharp-eyed.',
       npcFacts: ['Ex-cartographer.'],
-      condition: 'intact' as const,
-    },
+      condition: 'intact' as const
+    }
   ],
   systems: ['scanner-array'],
   bayChoices: { 'command-bay': { 'comms-upgrade': ['long-range'] } },
@@ -169,10 +169,10 @@ const richCrawlerInput = {
       name: 'Spare Parts',
       cat: 'SYSTEM' as const,
       units: 2,
-      code: 'SPP',
-    },
+      code: 'SPP'
+    }
   ],
-  maxSpOverride: 30,
+  maxSpOverride: 30
 }
 
 const richPatternInput = {
@@ -180,7 +180,7 @@ const richPatternInput = {
   name: 'Heavy Loadout',
   chassisRef: 'mule-chassis',
   systems: ['sensor-suite', 'long-range-scanner'],
-  modules: ['armor-plating'],
+  modules: ['armor-plating']
 }
 
 const richEncounterNpcInput = {
@@ -198,8 +198,8 @@ const richEncounterNpcInput = {
     roll: 14,
     label: 'Steady',
     value: 'Holds the line.',
-    rolledAt: FIXTURE_NOW,
-  },
+    rolledAt: FIXTURE_NOW
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -336,12 +336,12 @@ describe('mergeImport — duplicate skip branches', () => {
     await entityStore.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
     await entityStore.create('softLink', {
       from: { type: 'pilot', id: pilot.id },
       to: { type: 'crawler', id: crawler.id },
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     })
 
     await usePatterns.getState().create(richPatternInput)
@@ -359,7 +359,7 @@ describe('mergeImport — duplicate skip branches', () => {
       npcs: 0,
       softLinks: 0,
       mechPatterns: 0,
-      encounterNpcs: 0,
+      encounterNpcs: 0
     })
     expect(summary.remappedLinks).toBe(0)
     // 1 pilot + 1 mech + 1 crawler + 2 softLinks + 1 pattern + 1 encounterNpc
@@ -401,16 +401,16 @@ describe('mergeImport — duplicate skip branches', () => {
           from: { type: 'mech', id: mech.id },
           to: { type: 'pilot', id: pilot.id },
           type: 'mech-to-pilot',
-          createdAt: FIXTURE_NOW,
+          createdAt: FIXTURE_NOW
         },
         {
           id: crypto.randomUUID(),
           from: { type: 'pilot', id: pilot.id },
           to: { type: 'crawler', id: crawler.id },
           type: 'pilot-to-crawler',
-          createdAt: FIXTURE_NOW,
-        },
-      ],
+          createdAt: FIXTURE_NOW
+        }
+      ]
     }
 
     const summary = await mergeImport(bundle, useUnits.getState())
@@ -425,8 +425,8 @@ describe('mergeImport — duplicate skip branches', () => {
     const links = verifyEntityStore.list('softLink')
     expect(links).toHaveLength(2)
 
-    const mechToPilot = links.find((l) => l.type === 'mech-to-pilot')
-    const pilotToCrawler = links.find((l) => l.type === 'pilot-to-crawler')
+    const mechToPilot = links.find(l => l.type === 'mech-to-pilot')
+    const pilotToCrawler = links.find(l => l.type === 'pilot-to-crawler')
     if (!mechToPilot || !pilotToCrawler) throw new Error('expected both imported soft links')
     expect(mechToPilot.from.id).toBe(mech.id)
     expect(mechToPilot.to.id).toBe(pilot.id)
@@ -464,13 +464,13 @@ describe('identity: what keeps an id and what earns a new one', () => {
     // Same provenance the real control passes, so this exercises the move path
     // rather than a bare patch that happens to touch the same field.
     await entityStore.update('pilot', pilot.id, { gameId: 'game-alpha' }, CONTAINER_MOVE)
-    const moved = entityStore.list('pilot').find((p) => p.id === pilot.id)
+    const moved = entityStore.list('pilot').find(p => p.id === pilot.id)
 
     expect(moved?.gameId).toBe('game-alpha')
     expect(moved?.id).toBe(pilot.id)
     // And back to the shelf, still the same sheet.
     await entityStore.update('pilot', pilot.id, { gameId: null }, CONTAINER_MOVE)
-    expect(entityStore.list('pilot').filter((p) => p.id === pilot.id)).toHaveLength(1)
+    expect(entityStore.list('pilot').filter(p => p.id === pilot.id)).toHaveLength(1)
   })
 
   test('importing a bundle into a different store mints new ids for everything', async () => {
@@ -483,7 +483,7 @@ describe('identity: what keeps an id and what earns a new one', () => {
     await entityStore.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
 
     const bundle = await buildExportBundle(entityStore)
@@ -499,7 +499,7 @@ describe('identity: what keeps an id and what earns a new one', () => {
         const row = { ...input, id: crypto.randomUUID() }
         created[type]?.push(row.id)
         return row
-      },
+      }
     }
 
     const summary = await mergeImport(
@@ -528,7 +528,7 @@ describe('identity: what keeps an id and what earns a new one', () => {
       create: async (_type: string, input: Record<string, unknown>) => {
         captured.push(input)
         return { ...input, id: crypto.randomUUID() }
-      },
+      }
     }
     await mergeImport(bundle, theirStore as unknown as Parameters<typeof mergeImport>[1])
 
@@ -551,19 +551,19 @@ describe('export round-trip — cross-entity full backup', () => {
     await entityStore.hydrate('crawler')
     const crawler = await entityStore.create('crawler', {
       ...richCrawlerInput,
-      gameId: 'game-alpha',
+      gameId: 'game-alpha'
     })
 
     await entityStore.hydrate('softLink')
     await entityStore.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
     await entityStore.create('softLink', {
       from: { type: 'pilot', id: pilot.id },
       to: { type: 'crawler', id: crawler.id },
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     })
 
     await usePatterns.getState().create(richPatternInput)
@@ -598,8 +598,8 @@ describe('export round-trip — cross-entity full backup', () => {
 
     // Both softLinks remapped to the fresh entity ids — no dangling refs.
     expect(importedLinks).toHaveLength(2)
-    const mechToPilot = importedLinks.find((l) => l.type === 'mech-to-pilot')
-    const pilotToCrawler = importedLinks.find((l) => l.type === 'pilot-to-crawler')
+    const mechToPilot = importedLinks.find(l => l.type === 'mech-to-pilot')
+    const pilotToCrawler = importedLinks.find(l => l.type === 'pilot-to-crawler')
     if (!mechToPilot || !pilotToCrawler) throw new Error('expected both imported soft links')
     expect(mechToPilot.from.id).toBe(importedMech.id)
     expect(mechToPilot.to.id).toBe(importedPilot.id)

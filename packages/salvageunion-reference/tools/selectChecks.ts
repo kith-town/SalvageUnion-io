@@ -19,7 +19,7 @@ export const CHECK_IDS = [
   'play-tags',
   'sources',
   'traits',
-  'parity',
+  'parity'
 ] as const
 
 export type CheckId = (typeof CHECK_IDS)[number]

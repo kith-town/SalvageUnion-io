@@ -35,7 +35,7 @@ export function CatalogChoiceModal({
   choice,
   techLevel,
   selected,
-  onSelect,
+  onSelect
 }: CatalogChoiceModalProps) {
   const schema = choice.source?.kind === 'catalog' ? choice.source.schema?.[0] : undefined
   // Resolve the eligible pool once (ids), then narrow the searcher to it — the
@@ -45,7 +45,7 @@ export function CatalogChoiceModal({
       choice,
       typeof techLevel === 'number' ? { techLevel } : undefined
     )
-    return new Set(list.map((e) => ('id' in e && typeof e.id === 'string' ? e.id : '')))
+    return new Set(list.map(e => ('id' in e && typeof e.id === 'string' ? e.id : '')))
   }, [choice, techLevel])
 
   const current = selected[0] ?? ''
@@ -55,7 +55,7 @@ export function CatalogChoiceModal({
   return (
     <ModalShell
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={choice.name}
@@ -67,13 +67,13 @@ export function CatalogChoiceModal({
         mode="single"
         selected={current ? [current] : []}
         // Choose is the one confirming press (r2 G3): it writes the pick and closes.
-        onToggle={(ref) => {
+        onToggle={ref => {
           if (ref !== current) onSelect([ref])
           onClose()
         }}
         // One entity is ever chosen: "Chosen only" filters nothing useful.
         facets={{ status: false }}
-        filter={(item) => eligibleIds.has(item.id)}
+        filter={item => eligibleIds.has(item.id)}
         chosenLabel={referenceEntityCopy('chosen')}
         emptyMessage={referenceEntityCopy('noMatchingEntities')}
         title={choice.name}

@@ -18,7 +18,7 @@ export const Route = createFileRoute('/npcs/$id')({
   // The NPC's own name follows from the store (`useLocatedSheet`); it is the Mediator's Kit's.
   head: () => ({ meta: [{ title: areaTitle(routesCopy('mediatorsKit'), routesCopy('npc')) }] }),
   component: NpcSheetPage,
-  pendingComponent: SheetSkeleton,
+  pendingComponent: SheetSkeleton
 })
 
 function NpcSheetPage() {

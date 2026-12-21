@@ -28,8 +28,8 @@ const crawler: Crawler = crawlerFixture({
   name: '#430 Tenacity',
   crawlerBays: [
     { bayRef: 'med-bay', npcName: 'Old Mags', npcCurrentHP: 3 },
-    { bayRef: 'command-bay', npcName: 'Ilsa Varn' },
-  ],
+    { bayRef: 'command-bay', npcName: 'Ilsa Varn' }
+  ]
 })
 
 const DOC = npcFixture({
@@ -37,7 +37,7 @@ const DOC = npcFixture({
   name: 'Doc Ambrose',
   position: 'Doc',
   hitPoints: 4,
-  motto: 'Bleed later.',
+  motto: 'Bleed later.'
 })
 
 const MED_BAY_LINK = softLinkFixture('npc-to-crawler', 'n1', 'c1')

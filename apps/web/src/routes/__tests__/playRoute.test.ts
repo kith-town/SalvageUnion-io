@@ -21,13 +21,13 @@ import { land } from './landOn'
 describe('the Games and Play routes', () => {
   test('each has a page title', async () => {
     expect((await PlayLanding.options.head?.({} as never))?.meta).toEqual([
-      { title: 'Campaigns · SalvageUnion.io' },
+      { title: 'Campaigns · SalvageUnion.io' }
     ])
     expect((await PlayPilot.options.head?.({} as never))?.meta).toEqual([
-      { title: 'Play · Training Bay · SalvageUnion.io' },
+      { title: 'Play · Training Bay · SalvageUnion.io' }
     ])
     expect((await PlayGame.options.head?.({} as never))?.meta).toEqual([
-      { title: 'Mediate · Campaigns · SalvageUnion.io' },
+      { title: 'Mediate · Campaigns · SalvageUnion.io' }
     ])
   })
 
@@ -35,15 +35,15 @@ describe('the Games and Play routes', () => {
     expect(await land('/campaigns/')).toEqual({ pathname: '/campaigns/', leaf: '/campaigns/' })
     expect(await land('/pilots/p1/play')).toEqual({
       pathname: '/pilots/p1/play',
-      leaf: '/pilots/$id_/play',
+      leaf: '/pilots/$id_/play'
     })
     expect(await land('/campaigns/g1/mediate')).toEqual({
       pathname: '/campaigns/g1/mediate',
-      leaf: '/campaigns/$gameId_/mediate',
+      leaf: '/campaigns/$gameId_/mediate'
     })
     expect(await land('/campaigns/g1')).toEqual({
       pathname: '/campaigns/g1',
-      leaf: '/campaigns/$gameId',
+      leaf: '/campaigns/$gameId'
     })
   })
 
@@ -51,17 +51,17 @@ describe('the Games and Play routes', () => {
     expect(await land('/campaigns/g1', true)).toEqual({
       pathname: '/campaigns/g1',
       address: '/campaigns/g1',
-      leaf: '/campaigns/$gameId',
+      leaf: '/campaigns/$gameId'
     })
     expect(await land('/build/pilots/p1/play', true)).toEqual({
       pathname: '/pilots/p1/play',
       address: '/build/pilots/p1/play',
-      leaf: '/pilots/$id_/play',
+      leaf: '/pilots/$id_/play'
     })
     expect(await land('/build/pilots/p1', true)).toEqual({
       pathname: '/pilots/p1',
       address: '/build/pilots/p1',
-      leaf: '/pilots/$id',
+      leaf: '/pilots/$id'
     })
   })
 })

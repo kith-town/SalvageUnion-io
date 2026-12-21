@@ -24,7 +24,7 @@ const BOOKS = {
   'Reclamation of the Wastes': book('Reclamation of the Wastes', '1.1', 120),
   'Relics of a Time Gone By': book('Relics of a Time Gone By', '1.1', 2),
   "Thatcher's Mech Base": book("Thatcher's Mech Base", '1.1', 2),
-  'The Hive': book('The Hive', '1.1', 2),
+  'The Hive': book('The Hive', '1.1', 2)
 }
 
 export const GAME: GameConfig = defineGame({
@@ -41,7 +41,7 @@ export const GAME: GameConfig = defineGame({
     text: 'verbatim',
     commercial: false,
     // The licence covers game text and mechanics only.
-    excluded: [endpointsCopy('licenceNote')],
+    excluded: [endpointsCopy('licenceNote')]
   },
-  rules: { repo: 'kith-town/su-rules', extracted: 'extracted' },
+  rules: { repo: 'kith-town/su-rules', extracted: 'extracted' }
 })

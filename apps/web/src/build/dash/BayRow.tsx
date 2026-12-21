@@ -11,7 +11,7 @@ import {
   Content,
   damagedEffectOf,
   EntityRollMini,
-  SlabSection,
+  SlabSection
 } from '../../components/index'
 import { useEntityChoices } from '../../components/shared/useEntityChoices'
 import { resolveCrawlerBay } from '../../lib/crawlerRefs'
@@ -38,7 +38,7 @@ export function BayDetail({
   edit,
   assigned,
   dockedMech,
-  contents,
+  contents
 }: {
   crawler: Crawler
   entry: CrawlerBayEntry
@@ -125,7 +125,7 @@ export function BayDetail({
               )}
               {(entry.npcFacts ?? []).length > 0 && (
                 <ul className="su-dash-prose">
-                  {(entry.npcFacts ?? []).map((fact) => (
+                  {(entry.npcFacts ?? []).map(fact => (
                     <li key={fact}>{fact}</li>
                   ))}
                 </ul>
@@ -163,7 +163,7 @@ export function BayControls({
   name,
   tl,
   store,
-  edit,
+  edit
 }: {
   crawlerId: string
   entry: CrawlerBayEntry
@@ -203,11 +203,11 @@ export function BayControls({
               ? buildSheetCopy('costsScrapTechOrHigher', {
                   bayRepairCost: BAY_REPAIR_COST,
                   crawlerTl: tl,
-                  repairShortfall: edit.repairShortfall,
+                  repairShortfall: edit.repairShortfall
                 })
               : buildSheetCopy('costsScrapTechOrHigher2', {
                   bayRepairCost: BAY_REPAIR_COST,
-                  crawlerTl: tl,
+                  crawlerTl: tl
                 })
           }
           onClick={() => edit.repairBay(entry, index)}

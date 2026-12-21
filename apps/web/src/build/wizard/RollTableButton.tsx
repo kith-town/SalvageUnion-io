@@ -39,12 +39,12 @@ export function RollTableButton({
   onRoll,
   label = 'Roll',
   ariaLabel,
-  _deps,
+  _deps
 }: RollTableButtonProps) {
   function handleClick() {
     const result =
       table !== undefined ? rollOnNamedTable(table, _deps) : rollForPilotField(field, _deps)
-    void result.then((value) => {
+    void result.then(value => {
       if (value !== null) onRoll(value)
     })
   }

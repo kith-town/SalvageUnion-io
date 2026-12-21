@@ -18,7 +18,7 @@ function anchorIn(markup: string, modal: boolean | 'unknown' = false): Element {
         if (selector !== ':modal') return matches(selector)
         if (modal === 'unknown') throw new SyntaxError(`'${selector}' is not a valid selector`)
         return modal
-      },
+      }
     })
   }
   return anchor

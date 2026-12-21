@@ -27,7 +27,7 @@ export function useWakeLock(active: boolean): void {
     const acquire = () => {
       if (done || document.visibilityState !== 'visible') return
       lock.request('screen').then(
-        (held) => {
+        held => {
           if (done) void held.release().catch(() => undefined)
           else sentinel = held
         },

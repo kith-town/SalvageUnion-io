@@ -27,22 +27,22 @@ export function StarterAside({ signedIn }: { signedIn: boolean }) {
           {
             key: 'sign-in',
             text: buildStarterSetCopy('stepSignIn'),
-            link: { href: SIGN_IN_HREF, label: buildStarterSetCopy('signIn') },
-          },
+            link: { href: SIGN_IN_HREF, label: buildStarterSetCopy('signIn') }
+          }
         ]),
     { key: 'copy', text: buildStarterSetCopy('stepCopy') },
     {
       key: 'game',
       text: buildStarterSetCopy('stepGame'),
-      link: { href: appPath('/campaigns/'), label: buildStarterSetCopy('yourGames') },
+      link: { href: appPath('/campaigns/'), label: buildStarterSetCopy('yourGames') }
     },
-    { key: 'play', text: buildStarterSetCopy('stepPlay') },
+    { key: 'play', text: buildStarterSetCopy('stepPlay') }
   ]
   return (
     <aside className="su-starter-aside" aria-label={buildStarterSetCopy('fromCrewToTable')}>
       <TitledBox title={buildStarterSetCopy('fromCrewToTable')} titleAs="h2" tone="pilot">
         <ol className="su-starter-aside__steps">
-          {steps.map((step) => (
+          {steps.map(step => (
             <li key={step.key}>
               {step.text}
               {step.link && (

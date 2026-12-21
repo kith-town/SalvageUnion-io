@@ -17,7 +17,7 @@ const log = spyOn(console, 'log').mockImplementation(() => {})
 afterAll(() => log.mockRestore())
 
 const SITE = 'http://site.test'
-const ALL = GALLERY_SECTIONS.flatMap((s) => s.pages)
+const ALL = GALLERY_SECTIONS.flatMap(s => s.pages)
 
 type Fn = (...args: unknown[]) => unknown
 
@@ -45,16 +45,16 @@ async function inPage(world: World, fn: Fn, arg?: unknown): Promise<unknown> {
   const meta: Record<string, string | undefined> = {
     'og:image': world.ogImage,
     'og:title': 'Title',
-    'og:description': 'Description',
+    'og:description': 'Description'
   }
   g.document = {
     querySelector: (selector: string) => {
       const key = /property="([^"]+)"/.exec(selector)?.[1] ?? ''
       return meta[key] === undefined ? null : { getAttribute: () => meta[key] ?? null }
     },
-    querySelectorAll: () => world.links.map((href) => ({ getAttribute: () => href })),
+    querySelectorAll: () => world.links.map(href => ({ getAttribute: () => href })),
     documentElement: { hasAttribute: () => true },
-    fonts: { ready: Promise.resolve() },
+    fonts: { ready: Promise.resolve() }
   }
   g.__ogSetEntity = (...entity: unknown[]) => world.calls.push(`og-entity ${entity.join(' ')}`)
   g.__appTestSignIn = async (email: string) => {
@@ -79,17 +79,17 @@ function locator(world: World, name: string): Record<string, Fn> {
     count: async () => 1,
     click: async () => world.calls.push(`click ${name}`),
     waitFor: async () => {},
-    fill: async (text) => world.calls.push(`fill ${name} ${text}`),
-    screenshot: async (opts) => world.calls.push(`card ${(opts as { path: string }).path}`),
+    fill: async text => world.calls.push(`fill ${name} ${text}`),
+    screenshot: async opts => world.calls.push(`card ${(opts as { path: string }).path}`)
   }
   return self
 }
 
 function fakePage(world: World): Record<string, Fn> {
   return {
-    setViewportSize: async (size) =>
+    setViewportSize: async size =>
       world.calls.push(`viewport ${(size as { width: number }).width}`),
-    goto: async (url) => {
+    goto: async url => {
       world.url = url as string
       world.calls.push(`goto ${url}`)
       if (world.broken.has(url as string)) throw new Error(`net::ERR at ${url}\nstack`)
@@ -103,24 +103,24 @@ function fakePage(world: World): Record<string, Fn> {
     },
     url: () => world.url,
     evaluate: (fn, arg) => inPage(world, fn as Fn, arg),
-    screenshot: async (opts) => world.calls.push(`shot ${(opts as { path: string }).path}`),
-    locator: (selector) => locator(world, selector as string),
+    screenshot: async opts => world.calls.push(`shot ${(opts as { path: string }).path}`),
+    locator: selector => locator(world, selector as string),
     getByRole: (role, opts) =>
       locator(world, `${role}${opts ? `:${(opts as { name: unknown }).name}` : ''}`),
-    getByText: (text) => locator(world, String(text)),
-    getByLabel: (label) => locator(world, label as string),
-    close: async () => {},
+    getByText: text => locator(world, String(text)),
+    getByLabel: label => locator(world, label as string),
+    close: async () => {}
   }
 }
 
 function fakeBrowser(world: World): () => Promise<Browser> {
   const context = {
     newPage: async () => fakePage(world),
-    close: async () => world.calls.push('context closed'),
+    close: async () => world.calls.push('context closed')
   }
   const browser = {
     newContext: async () => context,
-    close: async () => world.calls.push('browser closed'),
+    close: async () => world.calls.push('browser closed')
   }
   return async () => browser as unknown as Browser
 }
@@ -131,7 +131,7 @@ const world = (over: Partial<World> = {}): World => ({
   broken: new Set(),
   links: [],
   url: '',
-  ...over,
+  ...over
 })
 
 const gallery = async (argv: string[], w: World, seed?: GalleryDeps['seed']) => {
@@ -140,8 +140,8 @@ const gallery = async (argv: string[], w: World, seed?: GalleryDeps['seed']) => 
   const code = await main([...argv, '--out', out, '--sha', 'abc'], {
     launch: fakeBrowser(w),
     now: () => new Date('2026-10-14T12:34:56Z'),
-    progress: (d) => dots.push(d),
-    ...(seed ? { seed } : {}),
+    progress: d => dots.push(d),
+    ...(seed ? { seed } : {})
   })
   const manifest = JSON.parse(readFileSync(join(out, 'gallery.json'), 'utf8'))
   return { code, out, dots, manifest }
@@ -154,7 +154,7 @@ describe('gallery run', () => {
       launch: async () => {
         throw new Error('launched')
       },
-      error: (l) => errors.push(l),
+      error: l => errors.push(l)
     })
     expect(code).toBe(2)
     expect(errors[0]).toStartWith('--base needs a value')
@@ -171,19 +171,19 @@ describe('gallery run', () => {
       sha: 'abc',
       capturedAt: '2026-10-14 12:34 UTC',
       pages: targets.length,
-      failures: [],
+      failures: []
     })
     const first = targets[0]
     if (!first) throw new Error('no targets')
     expect(w.calls).toContain(`shot ${join(r.out, 'shots', `${first.slug}-desk.jpg`)}`)
     expect(w.calls).toContain(`shot ${join(r.out, 'shots', `${first.slug}-phone.jpg`)}`)
     // Entity pages get their card rendered on /og-card/; nothing else is fetched.
-    const cards = w.calls.filter((c) => c.startsWith('card '))
+    const cards = w.calls.filter(c => c.startsWith('card '))
     expect(cards.length).toBeGreaterThan(0)
     expect(w.calls).toContain(`goto ${SITE}/og-card/`)
-    expect(w.calls.filter((c) => c.startsWith('og-entity'))).toHaveLength(cards.length)
+    expect(w.calls.filter(c => c.startsWith('og-entity'))).toHaveLength(cards.length)
     expect(w.calls.at(-1)).toBe('browser closed')
-    expect(w.calls.some((c) => c.includes('sign-in'))).toBe(false)
+    expect(w.calls.some(c => c.includes('sign-in'))).toBe(false)
   })
 
   test('a page that errors or answers 4xx is a failure line; the rest are still shot', async () => {
@@ -194,7 +194,7 @@ describe('gallery run', () => {
     expect(r.code).toBe(1)
     expect(r.manifest.failures).toEqual([
       `${a.page.path}: ${a.url} answered 404`,
-      `${b.page.path}: net::ERR at ${b.url}`,
+      `${b.page.path}: net::ERR at ${b.url}`
     ])
     expect(r.manifest.pages).toBe(signedOutTargets(SITE).length - 2)
   })
@@ -204,7 +204,7 @@ describe('gallery run', () => {
     const seeded = {
       pilot: '/build/sheet/pilot/p1',
       mech: '/build/sheet/mech/m1',
-      game: '/campaigns/g1',
+      game: '/campaigns/g1'
     }
     const seeds: string[] = []
     const r = await gallery(['--base', SITE, '--signed-in'], w, async (_page, base) => {
@@ -217,10 +217,10 @@ describe('gallery run', () => {
     expect(r.code).toBe(1)
     expect(seeds).toEqual([SITE])
     // An edit page switches to Edit before each width is shot.
-    const pilot = ALL.find((p) => p.path === ':pilot')
+    const pilot = ALL.find(p => p.path === ':pilot')
     if (!pilot) throw new Error('no :pilot page')
     expect(w.calls).toContain(`shot ${join(r.out, 'shots', `${pageSlug(pilot)}-desk.jpg`)}`)
-    expect(w.calls.filter((c) => c.startsWith('click radio:Edit')).length).toBeGreaterThan(0)
+    expect(w.calls.filter(c => c.startsWith('click radio:Edit')).length).toBeGreaterThan(0)
   })
 
   test('the default seed signs a fresh account up through the seam on the app root', async () => {
@@ -254,7 +254,7 @@ describe('gallery run', () => {
       const r = await gallery(['--base', SITE], world({ ogImage: 'https://cdn.example/og/x.png' }))
       expect(r.code).toBe(0)
       expect(fetched.length).toBeGreaterThan(0)
-      expect(fetched.every((u) => u === `${SITE}/og/x.png`)).toBe(true)
+      expect(fetched.every(u => u === `${SITE}/og/x.png`)).toBe(true)
     } finally {
       globalThis.fetch = realFetch
     }

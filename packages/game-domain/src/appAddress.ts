@@ -33,9 +33,7 @@ export const RETIRED_ROOTS = [RETIRED_PLAY_ROOT, RETIRED_GAMES_ROOT] as const
 
 /** Whether a route inside the app is served at its own root (`/campaigns/…`, or a retired `/play/…` or `/games/…`). */
 function isRootRoute(route: string): boolean {
-  return [GAMES_ROOT, ...RETIRED_ROOTS].some(
-    (root) => route === root || route.startsWith(`${root}/`)
-  )
+  return [GAMES_ROOT, ...RETIRED_ROOTS].some(root => route === root || route.startsWith(`${root}/`))
 }
 
 /**

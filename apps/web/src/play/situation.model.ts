@@ -41,13 +41,13 @@ export function soloMechOptions(
   softLinks: readonly SoftLink[]
 ): BoardOption[] {
   const assigned =
-    softLinks.find((l) => l.type === 'mech-to-pilot' && l.to.id === pilotId)?.from.id ?? null
+    softLinks.find(l => l.type === 'mech-to-pilot' && l.to.id === pilotId)?.from.id ?? null
   // A mech another of your pilots is assigned: it still boards, and says whose.
   const others = new Set(
-    softLinks.filter((l) => l.type === 'mech-to-pilot' && l.to.id !== pilotId).map((l) => l.from.id)
+    softLinks.filter(l => l.type === 'mech-to-pilot' && l.to.id !== pilotId).map(l => l.from.id)
   )
   return mechs
-    .filter((mech) => containerOf(mech).kind === 'shelf')
+    .filter(mech => containerOf(mech).kind === 'shelf')
     .map((mech): BoardOption => {
       const destroyed = mechHasCondition(mech, 'Destroyed')
       const flownByOther = others.has(mech.id) && mech.id !== assigned
@@ -57,7 +57,7 @@ export function soloMechOptions(
         name: mech.name,
         state: destroyed ? 'destroyed' : 'yours',
         note: destroyed ? 'Destroyed' : flownByOther ? playCopy('anotherPilotsMech') : null,
-        ...(flownByOther ? { flownByOther } : {}),
+        ...(flownByOther ? { flownByOther } : {})
       }
     })
     .sort((a, b) => Number(b.mechId === assigned) - Number(a.mechId === assigned))

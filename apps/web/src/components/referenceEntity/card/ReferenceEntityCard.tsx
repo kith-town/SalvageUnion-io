@@ -14,7 +14,7 @@ import {
   isCrawler,
   isTitanicAction,
   resolveGrantedEntities,
-  resolveProvenance,
+  resolveProvenance
 } from 'salvageunion-reference'
 import { space } from '../../../design/tokens'
 import { artUrlFor, isBookCover } from '../../../lib/sourceCovers'
@@ -46,7 +46,7 @@ import {
   resolveCardInteraction,
   resolveFrameWidth,
   resolveHeaderFill,
-  resolveHeaderHint,
+  resolveHeaderHint
 } from './cardChrome'
 import type { CardGrain } from './cardGrain'
 import {
@@ -55,7 +55,7 @@ import {
   namesOwnPage,
   resolveHide,
   schemaOf,
-  sectionHeadingLevel,
+  sectionHeadingLevel
 } from './cardHelpers'
 import { CRAWLER_ABILITY_SEAL, resolveCardSections } from './cardSections'
 import { cardStripSlots } from './cardStrip'
@@ -65,7 +65,7 @@ import {
   resolveAxisMarkers,
   resolveCardTone,
   resolveSeamLabel,
-  resolveTierNumeral,
+  resolveTierNumeral
 } from './entityCardTone'
 import { splitFacets } from './facetSplit'
 import { labelChips } from './labelChips'
@@ -77,7 +77,7 @@ import { PickSurface } from './PickSurface'
 import type {
   ActionFields,
   ReferenceCardEntity,
-  ReferenceEntityCardProps,
+  ReferenceEntityCardProps
 } from './referenceEntityCardTypes'
 import { stripHostParenthetical } from './stripHostParenthetical'
 
@@ -123,7 +123,7 @@ import { stripHostParenthetical } from './stripHostParenthetical'
  */
 function PageSubLine({
   extra,
-  children,
+  children
 }: {
   extra: ReactNode
   /** The leading stamp ("Suggested"). */
@@ -186,7 +186,7 @@ function ReferenceEntityCardInner({
   footMeta,
   className,
   titleAs,
-  scalingParent,
+  scalingParent
 }: ReferenceEntityCardProps) {
   // Section bands are h2s (nested titles h3s) only when this card IS the page
   // (`sectionHeadingLevel`), whatever `titleAs` says: its h1 is the chapter band.
@@ -231,7 +231,7 @@ function ReferenceEntityCardInner({
     techLevelDisplay,
     techLevelModified,
     perTechLevelByLabel,
-    dataValueBonuses,
+    dataValueBonuses
   } = resolveTechScaling(entity, techLevel, entityChoices, scalingParent)
   const entityName = getReferenceEntityName(entity) ?? ('name' in entity ? String(entity.name) : '')
   const assetUrl = artUrlFor(entity)
@@ -278,7 +278,7 @@ function ReferenceEntityCardInner({
     !isPattern &&
     depth < MAX_DEPTH &&
     !(isAbility(entity) && resolveGrantedEntities(entity as RefEntity).length > 0)
-      ? (extractVisibleActions(entity) ?? []).filter((a) => !isTitanicAction(a))
+      ? (extractVisibleActions(entity) ?? []).filter(a => !isTitanicAction(a))
       : []
   const foldedAction = foldedActionOf(foldableActions, entityName)
   const foldedActionFields: ActionFields | undefined = foldedAction ?? undefined
@@ -290,7 +290,7 @@ function ReferenceEntityCardInner({
     note: parentSeal ? undefined : kicker,
     axisMarkers,
     legalStartingPattern: isLegalStartingPatternCard,
-    userMade,
+    userMade
   }
   // HEADER value cells — the short `[label | value]` form; compact, the budget (C3); a Peek, every stat.
   const headerStats: StatItem[] = buildHeaderStats({
@@ -301,7 +301,7 @@ function ReferenceEntityCardInner({
     none: isAction,
     techLevel,
     techLevelDisplay,
-    techLevelModified,
+    techLevelModified
   })
   const effectiveHeaderStats: StatItem[] = statsOverride ?? headerStats
 
@@ -323,7 +323,7 @@ function ReferenceEntityCardInner({
     cardClickLabel,
     selected,
     frameWidth: resolveFrameWidth(size),
-    band: bandColor,
+    band: bandColor
   })
 
   // SUGGESTED — an ink stamp leading the "//" line, marking a recommended
@@ -349,7 +349,7 @@ function ReferenceEntityCardInner({
     entityChoices,
     selections,
     perTechLevelByLabel,
-    effTechLevel,
+    effTechLevel
   })
   // E17: every chip in ONE group, in the stat order (`Chips`).
   const facets = splitFacets(cells)
@@ -357,7 +357,7 @@ function ReferenceEntityCardInner({
     durations: facets.stamps,
     ...(costLabel ? { cost: costLabel } : {}),
     facts: [...effectiveHeaderStats, ...facets.facts],
-    tags: facets.tags,
+    tags: facets.tags
   }
   const tree = isAction || isPattern ? undefined : treeRelationNodes(entity) // its tree's chips
   // A page's chips ride its band (`resolveEntityPageMeta`); its body keeps "Suggested".
@@ -447,7 +447,7 @@ function ReferenceEntityCardInner({
     onSelectionChange,
     afterExtraContent,
     showChassisAbility,
-    NestedCard: ReferenceEntityCardInner,
+    NestedCard: ReferenceEntityCardInner
   }
   const resolved = resolveBodyProse(bodyInput)
   const { chassisAbilityEntities, gridActions, titanicActions, patternList, nestedHost } = resolved
@@ -461,7 +461,7 @@ function ReferenceEntityCardInner({
     actionsNode,
     patternSection,
     pageLoadout,
-    nestedGroupsNode,
+    nestedGroupsNode
   } = resolveCardSections(bodyInput, resolved)
 
   // A PAGE: the card's parts laid out as a page (`CardPage`).
@@ -501,7 +501,7 @@ function ReferenceEntityCardInner({
           NestedCard: ReferenceEntityCardInner,
           hostDown: isDown,
           hostName: entityName,
-          chassisName: resolvedChassisName,
+          chassisName: resolvedChassisName
         }}
       />
     )

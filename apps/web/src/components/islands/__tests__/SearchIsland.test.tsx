@@ -68,7 +68,7 @@ describe('SearchIsland', () => {
       (url: string | URL | Request) =>
         String(url).endsWith('/search-names.json')
           ? Promise.resolve(new Response(JSON.stringify(searchNames(index))))
-          : new Promise<Response>((res) => (resolveIndex = res)),
+          : new Promise<Response>(res => (resolveIndex = res)),
       { preconnect: fetch.preconnect }
     )
     fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(slow)
@@ -144,7 +144,7 @@ describe('SearchIsland', () => {
     render(<SearchIsland />)
     await typeAndSettle(screen.getByRole('combobox'), 'zzzzxxxxxnonsense99999')
     const listbox = screen.getByRole('listbox')
-    const links = [...listbox.querySelectorAll('a')].map((a) => a.getAttribute('href'))
+    const links = [...listbox.querySelectorAll('a')].map(a => a.getAttribute('href'))
     expect(links).toEqual(['/reference/', '/rules/'])
     expect(listbox.textContent).not.toContain('Did you mean')
   })
@@ -311,7 +311,7 @@ describe('SearchIsland', () => {
     let resolveFetch!: (res: Response) => void
     fetchSpy?.mockRestore()
     const pendingFetch: typeof fetch = Object.assign(
-      () => new Promise<Response>((res) => (resolveFetch = res)),
+      () => new Promise<Response>(res => (resolveFetch = res)),
       { preconnect: fetch.preconnect }
     )
     fetchSpy = spyOn(globalThis, 'fetch').mockImplementation(pendingFetch)
@@ -352,13 +352,11 @@ describe('SearchIsland', () => {
     await typeAndSettle(input, 'c')
 
     // Ten rows, then "See all N results" (r8 G2).
-    const options = screen
-      .getAllByRole('option')
-      .filter((o) => !o.textContent?.startsWith('See all'))
+    const options = screen.getAllByRole('option').filter(o => !o.textContent?.startsWith('See all'))
     expect(options.length).toBeLessThanOrEqual(10)
 
     // Count category rows (schema: 'Category')
-    const categoryRows = options.filter((opt) => opt.textContent?.includes('Category'))
+    const categoryRows = options.filter(opt => opt.textContent?.includes('Category'))
     expect(categoryRows.length).toBeLessThanOrEqual(3)
   })
 
@@ -533,10 +531,10 @@ describe('SearchIsland', () => {
     // Every result, and "See all", a same-tab link to the page of every result (r8 G2).
     const options = screen.getAllByRole('option')
     expect(options.length).toBeGreaterThan(0)
-    const all = options.find((option) => option.textContent?.startsWith('See all'))
+    const all = options.find(option => option.textContent?.startsWith('See all'))
     expect(all?.getAttribute('href')).toBe('/search/?q=mule')
     expect(all?.hasAttribute('data-router')).toBe(false)
-    for (const option of options.filter((o) => o !== all)) {
+    for (const option of options.filter(o => o !== all)) {
       expect(option.tagName).toBe('A')
       expect(option.hasAttribute('data-router')).toBe(false)
       expect(option.hasAttribute('target')).toBe(false)

@@ -16,7 +16,7 @@ const scene = { appId: 'scene', body: { conditions: ['freezing'], hours: 2 }, up
 const line = (id: string, displayName: string) => ({
   appId: id,
   body: { userId: id, displayName },
-  updatedAt: 1,
+  updatedAt: 1
 })
 
 beforeEach(resetReplica)
@@ -44,15 +44,15 @@ describe('a Game room’s table state', () => {
 
     foldRoomMessage(G1, { type: 'record', table: 'members', record: line('b2', 'Drowning') })
     foldRoomMessage(G1, { type: 'record', table: 'scene', record: scene })
-    expect((readTableState(G1, 'members') as { userId: string }[]).map((b) => b.userId)).toEqual([
+    expect((readTableState(G1, 'members') as { userId: string }[]).map(b => b.userId)).toEqual([
       'b1',
-      'b2',
+      'b2'
     ])
     expect(readTableState(G1, 'scene')).toEqual({ conditions: ['freezing'], hours: 2 })
 
     foldRoomMessage(G1, { type: 'recordGone', table: 'members', appId: 'b1' })
-    expect((readTableState(G1, 'members') as { userId: string }[]).map((b) => b.userId)).toEqual([
-      'b2',
+    expect((readTableState(G1, 'members') as { userId: string }[]).map(b => b.userId)).toEqual([
+      'b2'
     ])
   })
 
@@ -79,7 +79,7 @@ describe('a Game room’s Opposition, for its Mediator', () => {
     const mediator = { appId: 'mediator', body: { running: null }, updatedAt: 0 }
     foldRoomMessage(G1, snapshot({ opposition: [npc], mediator: [mediator] }))
     expect(readTableState(G1, 'opposition')).toEqual([
-      { _id: 'n1', body: { id: 'n1', name: 'Raider' } },
+      { _id: 'n1', body: { id: 'n1', name: 'Raider' } }
     ])
     expect(readTableState(G1, 'mediator')).toEqual({ running: null })
     foldRoomMessage(G2, snapshot({}))

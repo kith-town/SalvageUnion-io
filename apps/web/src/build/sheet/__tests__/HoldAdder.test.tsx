@@ -7,7 +7,7 @@ import { HoldAdder } from '../HoldAdder'
 
 function adder() {
   const added: CargoLot[] = []
-  render(<HoldAdder onAdd={(lot) => added.push(lot)} verb="Load" containerLabel="the hold" />)
+  render(<HoldAdder onAdd={lot => added.push(lot)} verb="Load" containerLabel="the hold" />)
   const name = screen.getByRole('textbox', { name: 'New cargo name' })
   const slots = screen.getByRole('spinbutton', { name: 'New cargo slot cost' })
   return { added, name, slots }

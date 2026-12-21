@@ -71,7 +71,7 @@ export const RUN_WORKER_FIRST = [
   `${APP_BASE}/*`,
   GAMES_ROOT,
   `${GAMES_ROOT}/*`,
-  ...RETIRED_ROOTS.flatMap((root) => [root, `${root}/*`]),
+  ...RETIRED_ROOTS.flatMap(root => [root, `${root}/*`])
 ]
 
 type Assets = { fetch(request: Request): Promise<Response> }
@@ -94,16 +94,16 @@ export function spaAssets(assets: Assets, base: string): Assets {
       if (res.status !== 404 || route === null || route === '/') return res
       const shell = new Request(new URL(`${base}/`, request.url), {
         method: request.method,
-        headers: request.headers,
+        headers: request.headers
       })
       return assets.fetch(shell)
-    },
+    }
   }
 }
 
 /** Whether a site path is under a retired root, `/play` or `/games` (ADR-066). */
 function retiredRoot(pathname: string): boolean {
-  return RETIRED_ROOTS.some((root) => pathname === root || pathname.startsWith(`${root}/`))
+  return RETIRED_ROOTS.some(root => pathname === root || pathname.startsWith(`${root}/`))
 }
 
 /** The Cache API's default cache, where the runtime has one (never under Bun). */
@@ -169,7 +169,7 @@ export async function serveApp(
   const bare = hidesUnionBar(path)
   return robotsFor(
     path,
-    await rewritten(res, (shell) => {
+    await rewritten(res, shell => {
       const marked = markUnionRoute(shell, path)
       return bare ? hideUnionBar(marked) : marked
     })
@@ -240,7 +240,7 @@ async function sharedShell(
   const shell = await shellOf(url, env, base)
   if (!shell.ok) return shell
   const meta = await metaFor(route, url, env, base)
-  const res = meta === null ? shell : await rewritten(shell, (html) => applyMeta(html, meta))
+  const res = meta === null ? shell : await rewritten(shell, html => applyMeta(html, meta))
   // A missing or private sheet answers like a page: search must not list it.
   return meta?.canonical === undefined ? noindexed(res) : res
 }
@@ -252,7 +252,7 @@ async function sharedShell(
 async function frontDoor(url: URL, env: AppEnv, base: string): Promise<Response> {
   const shell = await shellOf(url, env, base)
   if (!shell.ok) return shell
-  return rewritten(shell, (html) => frontDoorShell(html, url.origin, base))
+  return rewritten(shell, html => frontDoorShell(html, url.origin, base))
 }
 
 /** The shell, read as the base's directory rather than `index.html`. */

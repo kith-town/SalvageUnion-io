@@ -61,7 +61,7 @@ export async function shrinkPhoto(file: Blob): Promise<Blob> {
   bitmap.close()
 
   const encode = (type: string) =>
-    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, QUALITY))
+    new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, QUALITY))
   const webp = await encode('image/webp')
   if (webp?.type === 'image/webp') return webp
   const jpeg = await encode('image/jpeg')

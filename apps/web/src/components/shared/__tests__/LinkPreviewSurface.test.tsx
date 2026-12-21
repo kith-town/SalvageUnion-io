@@ -16,7 +16,7 @@ const PATTERN = {
   kind: 'pattern',
   body: { name: 'Tow Rig', chassisRef: 'scrapper', systems: [], modules: [] },
   ownerName: 'alxjrvs',
-  gameName: null,
+  gameName: null
 }
 
 describe('LinkPreviewSurface', () => {
@@ -53,8 +53,8 @@ describe('LinkPreviewSurface', () => {
     answerRoutes({
       [sharedPaths.invite('K7QR2XA')]: {
         gameName: 'Reclamation of the Wastes',
-        mediatedBy: 'alxjrvs',
-      },
+        mediatedBy: 'alxjrvs'
+      }
     })
     render(<LinkPreviewSurface kind="invite" id="K7QR2XA" />)
     expect(await screen.findByRole('heading', { name: 'Reclamation of the Wastes' })).toBeTruthy()

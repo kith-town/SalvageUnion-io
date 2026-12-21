@@ -53,7 +53,7 @@ describe('checkRetiredClaims', () => {
       '.env.example': '# unset = in-memory only\n',
       'CLAUDE.md': 'Commit with /ship.\n',
       'docs/ARCHITECTURE.md':
-        '# Architecture\n\n## Decisions\n\n1. **ADR-001 Local-first, no backend**\n   Superseded.\n',
+        '# Architecture\n\n## Decisions\n\n1. **ADR-001 Local-first, no backend**\n   Superseded.\n'
     })
     const failures = checkRetiredClaims(root).failures.join('\n')
     expect(failures).toContain('.claude/rules/x.md:1 matches /in-memory (?:backend|only)/i')
@@ -72,11 +72,11 @@ describe('checkRetiredClaims', () => {
       '.claude/rules/e.md': 'Guard on isConvexConfigured().\n',
       '.claude/rules/f.md': 'Reads are salvage-tolerant.\n',
       'docs/ARCHITECTURE.md':
-        '# Architecture\n\n## Decisions\n\n1. **ADR-001 Old**\n   Superseded: anonymous play stayed first-class.\n',
+        '# Architecture\n\n## Decisions\n\n1. **ADR-001 Old**\n   Superseded: anonymous play stayed first-class.\n'
     })
     const failures = checkRetiredClaims(root).failures
     for (const doc of ['a', 'b', 'c', 'd', 'e', 'f']) {
-      expect(failures.some((f) => f.startsWith(`.claude/rules/${doc}.md:1 matches`))).toBe(true)
+      expect(failures.some(f => f.startsWith(`.claude/rules/${doc}.md:1 matches`))).toBe(true)
     }
     expect(failures.join('\n')).not.toContain('ARCHITECTURE')
   })
@@ -85,7 +85,7 @@ describe('checkRetiredClaims', () => {
     const root = fixture({
       'CLAUDE.md':
         'Signed out, the app is read-only. Use `bun run test`.\n' +
-        'The bot is a first-class authenticated client.\n',
+        'The bot is a first-class authenticated client.\n'
     })
     expect(checkRetiredClaims(root).failures).toEqual([])
   })
@@ -101,7 +101,7 @@ describe('checkAreaCitations', () => {
         '1. **CI** <a id="ci"></a>\n   Runs.\n2. **Repository settings** <a id="repo-settings"></a>\n   Pinned.\n'
       ),
       'ci.yml': '# why: docs/ARCHITECTURE.md#ci and ARCHITECTURE.md#repo-settings.\n',
-      'docs/README.md': '[CI](ARCHITECTURE.md#ci); [ADRs](ARCHITECTURE.md#decisions).\n',
+      'docs/README.md': '[CI](ARCHITECTURE.md#ci); [ADRs](ARCHITECTURE.md#decisions).\n'
     })
     const result = checkAreaCitations(root, ['ci.yml', 'docs/README.md'])
     expect(result.failures).toEqual([])
@@ -116,14 +116,14 @@ describe('checkAreaCitations', () => {
           '2. **Deploy**',
           '3. **Previews** <a id="ci"></a>',
           '4. **Sentry** <a id="Sentry"></a>',
-          '',
+          ''
         ].join('\n')
-      ),
+      )
     })
     expect(checkAreaCitations(root, []).failures).toEqual([
       'docs/ARCHITECTURE.md:6 is an Area with no anchor. End its headline line with ` <a id="slug"></a>` (lowercase, hyphenated).',
       'docs/ARCHITECTURE.md:7 repeats the anchor #ci. Give each Area its own.',
-      'docs/ARCHITECTURE.md:8 is an Area with no anchor. End its headline line with ` <a id="slug"></a>` (lowercase, hyphenated).',
+      'docs/ARCHITECTURE.md:8 is an Area with no anchor. End its headline line with ` <a id="slug"></a>` (lowercase, hyphenated).'
     ])
   })
 
@@ -132,7 +132,7 @@ describe('checkAreaCitations', () => {
       'docs/ARCHITECTURE.md': doc('1. **CI** <a id="ci"></a>\n'),
       'docs/README.md': 'Combat: Areas 17\u201320; settings: Area 9.\n[x](ARCHITECTURE.md#areas)\n',
       'tools/x.ts':
-        '// see docs/ARCHITECTURE.md#ci-runs.\n// docs/ARCHITECTURE.md ("CI gate"); ARCHITECTURE.md § CI\n',
+        '// see docs/ARCHITECTURE.md#ci-runs.\n// docs/ARCHITECTURE.md ("CI gate"); ARCHITECTURE.md § CI\n'
     })
     expect(checkAreaCitations(root, ['docs/README.md', 'tools/x.ts']).failures).toEqual([
       'docs/README.md:1 cites "Areas 17" by number, which shifts when an Area is inserted. Cite its anchor: `ARCHITECTURE.md#slug`.',
@@ -140,7 +140,7 @@ describe('checkAreaCitations', () => {
       "docs/README.md:2 cites ARCHITECTURE.md#areas, the whole section. Cite the Area's own anchor.",
       'tools/x.ts:1 cites ARCHITECTURE.md#ci-runs, which is no heading or anchor in docs/ARCHITECTURE.md.',
       'tools/x.ts:2 cites ARCHITECTURE.md by a section title (` ("`), which nothing resolves. Cite its anchor: `ARCHITECTURE.md#slug`.',
-      'tools/x.ts:2 cites ARCHITECTURE.md by a section title (` §`), which nothing resolves. Cite its anchor: `ARCHITECTURE.md#slug`.',
+      'tools/x.ts:2 cites ARCHITECTURE.md by a section title (` §`), which nothing resolves. Cite its anchor: `ARCHITECTURE.md#slug`.'
     ])
   })
 
@@ -149,10 +149,10 @@ describe('checkAreaCitations', () => {
       'docs/ARCHITECTURE.md': doc('1. **CI** <a id="ci"></a>\n'),
       'docs/README.md': 'See ARCHITECTURE.md#gone.\n',
       'notes.txt': 'Nothing to see.\n',
-      'tools/docRules.ts': '// ARCHITECTURE.md#also-gone is a fixture.\n',
+      'tools/docRules.ts': '// ARCHITECTURE.md#also-gone is a fixture.\n'
     })
     expect(checkAreaCitations(root).failures).toEqual([
-      'docs/README.md:1 cites ARCHITECTURE.md#gone, which is no heading or anchor in docs/ARCHITECTURE.md.',
+      'docs/README.md:1 cites ARCHITECTURE.md#gone, which is no heading or anchor in docs/ARCHITECTURE.md.'
     ])
   })
 
@@ -164,7 +164,7 @@ describe('checkAreaCitations', () => {
   it('fails a doc with no Areas', () => {
     const root = fixture({ 'docs/ARCHITECTURE.md': doc('') })
     expect(checkAreaCitations(root, []).failures).toEqual([
-      'docs/ARCHITECTURE.md has no numbered entries under `## Areas`.',
+      'docs/ARCHITECTURE.md has no numbered entries under `## Areas`.'
     ])
   })
 })
@@ -177,13 +177,13 @@ describe('checkDecisions', () => {
   it('fails, and stops, when the doc that holds the ADRs is missing', () => {
     expect(checkDecisions(fixture({}), 2)).toEqual({
       ok: '',
-      failures: ['docs/ARCHITECTURE.md, which holds the ADRs, does not exist.'],
+      failures: ['docs/ARCHITECTURE.md, which holds the ADRs, does not exist.']
     })
   })
 
   it('passes ADR-001 to the floor, entry N naming ADR-N under ## Decisions', () => {
     const root = fixture({
-      'docs/ARCHITECTURE.md': doc(entry(1, 'Accepted.') + entry(2, 'Accepted.')),
+      'docs/ARCHITECTURE.md': doc(entry(1, 'Accepted.') + entry(2, 'Accepted.'))
     })
     expect(checkDecisions(root, 2).failures).toEqual([])
   })
@@ -205,8 +205,8 @@ describe('checkDecisions', () => {
         '',
         '```md',
         '7. **ADR-007 Fenced**',
-        '```',
-      ].join('\n'),
+        '```'
+      ].join('\n')
     })
     const failures = checkDecisions(root, 4).failures.join('\n')
     expect(failures).toContain('docs/ARCHITECTURE.md:3 is an ADR entry outside `## Decisions`')
@@ -220,21 +220,21 @@ describe('checkDecisions', () => {
   it('passes a gap named on the Retired line, and fails one listed both ways', () => {
     const retired = 'Retired (superseded; text in git): ADR-002, ADR-003.\n\n'
     const passing = fixture({
-      'docs/ARCHITECTURE.md': doc(retired + entry(1, 'Accepted.') + entry(4, 'Accepted.')),
+      'docs/ARCHITECTURE.md': doc(retired + entry(1, 'Accepted.') + entry(4, 'Accepted.'))
     })
     expect(checkDecisions(passing, 4).failures).toEqual([])
     const failing = fixture({
-      'docs/ARCHITECTURE.md': doc(retired + entry(1, 'Accepted.') + entry(2, 'Accepted.')),
+      'docs/ARCHITECTURE.md': doc(retired + entry(1, 'Accepted.') + entry(2, 'Accepted.'))
     })
     expect(checkDecisions(failing, 3).failures).toEqual([
-      'docs/ARCHITECTURE.md lists ADR-002 as an entry and as retired. Keep one.',
+      'docs/ARCHITECTURE.md lists ADR-002 as an entry and as retired. Keep one.'
     ])
   })
 
   it('passes an ADR folded into the one Area whose headline names it', () => {
     const areas = '## Areas\n\n1. **Data** · ADR-002, ADR-003 <a id="data"></a>\n   The rule.\n\n'
     const root = fixture({
-      'docs/ARCHITECTURE.md': `# Architecture\n\n${areas}## Decisions\n\n${entry(1, 'Accepted.')}`,
+      'docs/ARCHITECTURE.md': `# Architecture\n\n${areas}## Decisions\n\n${entry(1, 'Accepted.')}`
     })
     expect(checkDecisions(root, 3).failures).toEqual([])
   })
@@ -246,14 +246,14 @@ describe('checkDecisions', () => {
       '1. **Data** · ADR-001, ADR-002 <a id="data"></a>',
       '2. **Pages (ADR-003)** <a id="pages"></a>',
       '3. **Rules** · ADR-002 <a id="rules"></a>',
-      '',
+      ''
     ].join('\n')
     const root = fixture({
-      'docs/ARCHITECTURE.md': `${areas}\n## Decisions\n\n${entry(1, 'Accepted.')}${entry(3, 'Accepted.')}`,
+      'docs/ARCHITECTURE.md': `${areas}\n## Decisions\n\n${entry(1, 'Accepted.')}${entry(3, 'Accepted.')}`
     })
     expect(checkDecisions(root, 3).failures).toEqual([
       'docs/ARCHITECTURE.md lists ADR-001 as an entry and as folded. Keep one.',
-      "docs/ARCHITECTURE.md folds ADR-002 into 2 Areas (lines 3, 5). A rule lives once: name it on one Area's headline.",
+      "docs/ARCHITECTURE.md folds ADR-002 into 2 Areas (lines 3, 5). A rule lives once: name it on one Area's headline."
     ])
   })
 
@@ -263,11 +263,11 @@ describe('checkDecisions', () => {
         entry(1, 'Accepted; amended by ADR-003.') +
           entry(2, 'Accepted.') +
           entry(3, 'Accepted. Amends ADR-001; supersedes ADR-002.')
-      ),
+      )
     })
     expect(checkDecisions(root, 3).failures).toEqual([
       "docs/ARCHITECTURE.md: ADR-003 supersedes ADR-002, but ADR-002's entry does not name " +
-        'ADR-003. Add "amended by ADR-003" there.',
+        'ADR-003. Add "amended by ADR-003" there.'
     ])
   })
   it('passes a full-text ADR file linked from its entry', () => {
@@ -275,7 +275,7 @@ describe('checkDecisions', () => {
       'docs/ARCHITECTURE.md': doc(
         `1. **ADR-001 Title** · [full text](adr/001-one.md)\n   Accepted.\n${entry(2, 'Accepted.')}`
       ),
-      'docs/adr/001-one.md': '# ADR-001: One\n\nBody.\n',
+      'docs/adr/001-one.md': '# ADR-001: One\n\nBody.\n'
     })
     expect(checkDecisions(root, 2).failures).toEqual([])
   })
@@ -287,7 +287,7 @@ describe('checkDecisions', () => {
       'docs/adr/002-two.md': '# ADR-003: Wrong\n',
       'docs/adr/002-again.md': '---\nstatus: accepted\n---\n\n# ADR-002: Again\n',
       'docs/adr/009-orphan.md': '# ADR-009: Orphan\n',
-      'docs/adr/ADR-004.md': '# ADR-004\n',
+      'docs/adr/ADR-004.md': '# ADR-004\n'
     })
     const failures = checkDecisions(root, 2).failures.join('\n')
     expect(failures).toContain('docs/adr/ADR-004.md is not an ADR file')
@@ -307,7 +307,7 @@ describe('checkTerseShape', () => {
   it('passes headline entries of at most two indented lines', () => {
     const root = fixture({
       'docs/ARCHITECTURE.md':
-        '# A\n\nIntro.\n\n## Areas\n\n1. **One**\n   a\n   b\n10. **Ten**\n    c\n',
+        '# A\n\nIntro.\n\n## Areas\n\n1. **One**\n   a\n   b\n10. **Ten**\n    c\n'
     })
     expect(checkTerseShape(root, ['docs/ARCHITECTURE.md']).failures).toEqual([])
   })
@@ -315,13 +315,13 @@ describe('checkTerseShape', () => {
   it('fails a long entry, prose between entries, and a missing doc', () => {
     const root = fixture({
       'docs/ARCHITECTURE.md':
-        '## Areas\n\n1. **One**\n   a\n   b\n   c\n2. **Two**\n\nA paragraph.\n',
+        '## Areas\n\n1. **One**\n   a\n   b\n   c\n2. **Two**\n\nA paragraph.\n'
     })
     const failures = checkTerseShape(root, ['docs/ARCHITECTURE.md', 'docs/GONE.md']).failures
     expect(failures).toEqual([
       'docs/ARCHITECTURE.md:3 runs 3 lines under its headline; the limit is 2. Cut it: history is in git.',
       'docs/ARCHITECTURE.md:9 is prose between entries. Fold it into an entry or cut it.',
-      'TERSE_DOCS names docs/GONE.md, which does not exist. Remove the entry.',
+      'TERSE_DOCS names docs/GONE.md, which does not exist. Remove the entry.'
     ])
   })
 })

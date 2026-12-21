@@ -45,7 +45,7 @@ export function EntityCardStatic({
   pattern,
   pageRefs,
   nameRefs,
-  sideLinks,
+  sideLinks
 }: EntityCardStaticProps) {
   const classEntity = classOf(item)
   const aside =

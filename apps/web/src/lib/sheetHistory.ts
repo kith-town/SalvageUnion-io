@@ -41,7 +41,7 @@ export function stepBackOr(
     return
   }
   void step(marks).then(
-    (done) => {
+    done => {
       if (!done) fallback()
     },
     () => fallback()

@@ -7,11 +7,11 @@ import { ApplicationIntegrationType, InteractionContextType } from 'discord-api-
  */
 export const INSTALLS = [
   ApplicationIntegrationType.GuildInstall,
-  ApplicationIntegrationType.UserInstall,
+  ApplicationIntegrationType.UserInstall
 ]
 
 export const REACH = [
   InteractionContextType.Guild,
   InteractionContextType.BotDM,
-  InteractionContextType.PrivateChannel,
+  InteractionContextType.PrivateChannel
 ]

@@ -17,14 +17,14 @@ async function runFloor(scanned: number, floor: number) {
       '-e',
       `import { assertScanFloor } from ${JSON.stringify(join(TOOLS, 'lib/scanFloor.ts'))}
        assertScanFloor('probe', ${scanned}, ${floor})
-       console.log('REACHED-SUCCESS-PATH')`,
+       console.log('REACHED-SUCCESS-PATH')`
     ],
     { stdout: 'pipe', stderr: 'pipe' }
   )
   const [stdout, stderr, exitCode] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
-    proc.exited,
+    proc.exited
   ])
   return { stdout, stderr, exitCode }
 }

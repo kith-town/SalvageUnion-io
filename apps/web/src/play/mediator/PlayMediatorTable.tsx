@@ -67,7 +67,7 @@ export function PlayMediatorTable({ mediator, picked, onPick }: PlayMediatorTabl
           aria-label={mediatorCopy('seats')}
           data-play-list=""
         >
-          {seats.map((seat) => (
+          {seats.map(seat => (
             <PlayMediatorSeat
               key={seat.pilotId}
               seat={seat}
@@ -75,7 +75,7 @@ export function PlayMediatorTable({ mediator, picked, onPick }: PlayMediatorTabl
               onPick={() => onPick(seat)}
               onOpenSheet={() => setCrewSheet(seat)}
               upNow={mediator.scene.upNow === seat.pilotId}
-              asked={mediator.scene.asks?.find((ask) => ask.pilotId === seat.pilotId)?.table}
+              asked={mediator.scene.asks?.find(ask => ask.pilotId === seat.pilotId)?.table}
               hits={canWrite ? seatHits(seat, targets, mediator.propose) : undefined}
               standInHref={canWrite && presence !== null ? cockpitPath(seat.pilotId) : undefined}
               acted={
@@ -85,7 +85,7 @@ export function PlayMediatorTable({ mediator, picked, onPick }: PlayMediatorTabl
                       acted: kept.acted.includes(seat.pilotId),
                       onToggle: canWrite
                         ? () => tracker.setActed(seat.pilotId, !kept.acted.includes(seat.pilotId))
-                        : undefined,
+                        : undefined
                     }
               }
               onUpNow={
@@ -146,12 +146,12 @@ function seatHits(
   targets: readonly ProposalTarget[],
   propose: (args: ProposeArgs) => Promise<void>
 ): SeatHit[] {
-  const pilot = targets.find((t) => t.kind === 'pilot' && t.id === seat.rowId)
-  const mech = targets.find((t) => t.kind === 'mech' && t.pilotLinkId === seat.pilotId)
+  const pilot = targets.find(t => t.kind === 'pilot' && t.id === seat.rowId)
+  const mech = targets.find(t => t.kind === 'mech' && t.pilotLinkId === seat.pilotId)
   const hits: SeatHit[] = []
   for (const [target, field, label] of [
     [pilot, 'currentHP', 'HP'],
-    [mech, 'currentSP', 'SP'],
+    [mech, 'currentSP', 'SP']
   ] as const) {
     const reading = target?.readings[field]
     const max = reading?.max ?? null
@@ -162,7 +162,7 @@ function seatHits(
       target: target.label,
       value,
       max,
-      onPropose: (after) =>
+      onPropose: after =>
         void propose({ entityId: target.id, entityType: target.kind, field, after })
           .then(() =>
             toast.success(
@@ -170,7 +170,7 @@ function seatHits(
             )
           )
           // The caller has already said why.
-          .catch(() => undefined),
+          .catch(() => undefined)
     })
   }
   return hits

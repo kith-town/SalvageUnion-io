@@ -16,12 +16,12 @@ const MEDIATOR_KEYS = [
   ['T', playKeysCopy('keyTell')],
   ['R', playKeysCopy('keyRollNpc')],
   ['N', playKeysCopy('keyNextSide')],
-  ['?', playCopy('keyThisSheet')],
+  ['?', playCopy('keyThisSheet')]
 ] as const
 
 export function PlayKeysSheet({
   onClose,
-  mediator = false,
+  mediator = false
 }: {
   onClose: () => void
   /** Mediate's keys, not a player's turn's (r8 B10). */
@@ -35,13 +35,13 @@ export function PlayKeysSheet({
     ['A', playCopy('keyApply')],
     ['E', playCopy('keyEndTurn')],
     ['N', playCopy('keyNotice')],
-    ['?', playCopy('keyThisSheet')],
+    ['?', playCopy('keyThisSheet')]
   ] as const
   const keys = mediator ? MEDIATOR_KEYS : player
   return (
     <ModalShell
       open
-      onOpenChange={(open) => {
+      onOpenChange={open => {
         if (!open) onClose()
       }}
       title={playCopy('playKeys')}

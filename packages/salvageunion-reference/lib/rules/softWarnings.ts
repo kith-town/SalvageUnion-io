@@ -17,7 +17,7 @@ import type {
   MechSnapshot,
   PilotSnapshot,
   SoftWarning,
-  SoftWarningContext,
+  SoftWarningContext
 } from './types'
 
 // ---------------------------------------------------------------------------
@@ -43,7 +43,7 @@ function abilityLabel(a: AbilityInput): string {
 
 /** Count of abilities in the given tier. */
 function tierCount(abilities: AbilityInput[], tier: AbilityTier): number {
-  return abilities.filter((a) => a.tier === tier).length
+  return abilities.filter(a => a.tier === tier).length
 }
 
 /** True when at least one core tree has 3+ selected abilities (a complete tree). */
@@ -53,7 +53,7 @@ function hasCompleteCoreTree(abilities: AbilityInput[]): boolean {
     if (a.tier !== 'core' || a.tree === undefined) continue
     perTree.set(a.tree, (perTree.get(a.tree) ?? 0) + 1)
   }
-  return [...perTree.values()].some((n) => n >= 3)
+  return [...perTree.values()].some(n => n >= 3)
 }
 
 /**
@@ -96,7 +96,7 @@ function checkTreeOrder(after: PilotSnapshot): SoftWarning[] {
  * core tree (rules: "6 Core abilities incl. all 3 in the linked tree").
  */
 function checkAdvancedGate(after: PilotSnapshot): SoftWarning[] {
-  const advanced = after.abilities.filter((a) => a.tier === 'advanced')
+  const advanced = after.abilities.filter(a => a.tier === 'advanced')
   const first = advanced[0]
   if (!first) return []
   const coreCount = tierCount(after.abilities, 'core')
@@ -106,13 +106,13 @@ function checkAdvancedGate(after: PilotSnapshot): SoftWarning[] {
       'ADVANCED_ABILITY_PREREQUISITE',
       `"${abilityLabel(first)}" is an Advanced/Hybrid ability — it normally requires ` +
         `6 Core Abilities including a complete core tree (this Pilot has ${coreCount}).`
-    ),
+    )
   ]
 }
 
 /** Legendary abilities require 6 Core + 3 Advanced/Hybrid abilities. */
 function checkLegendaryGate(after: PilotSnapshot): SoftWarning[] {
-  const legendary = after.abilities.filter((a) => a.tier === 'legendary')
+  const legendary = after.abilities.filter(a => a.tier === 'legendary')
   const firstLegendary = legendary[0]
   if (!firstLegendary) return []
   const warnings: SoftWarning[] = []
@@ -154,7 +154,7 @@ function checkClassPrerequisite(before: PilotSnapshot, after: PilotSnapshot): So
       'CLASS_PREREQUISITE',
       `${after.className ?? 'This specialisation'} is an Advanced/Hybrid class — it normally ` +
         `requires 6 Core Abilities including a complete core tree (this Pilot has ${coreCount}).`
-    ),
+    )
   ]
 }
 
@@ -183,7 +183,7 @@ function checkAbilityCountCap(after: PilotSnapshot): SoftWarning[] {
       'PILOT_ABILITY_CAP_EXCEEDED',
       `This Pilot has ${after.abilities.length} abilities; the rules cap is ${cap}` +
         `${after.isSalvager ? ' (Salvager)' : ''}.`
-    ),
+    )
   ]
 }
 
@@ -201,8 +201,8 @@ function checkAbilityCountCap(after: PilotSnapshot): SoftWarning[] {
 function checkSystemDependencies(before: MechSnapshot, after: MechSnapshot): SoftWarning[] {
   const warnings: SoftWarning[] = []
 
-  const afterRefs = new Set(after.systems.map((s) => s.ref))
-  const removedRefs = new Set(before.systems.filter((s) => !afterRefs.has(s.ref)).map((s) => s.ref))
+  const afterRefs = new Set(after.systems.map(s => s.ref))
+  const removedRefs = new Set(before.systems.filter(s => !afterRefs.has(s.ref)).map(s => s.ref))
 
   if (removedRefs.size === 0) return warnings
 
@@ -236,7 +236,7 @@ function checkTechLevelDowngrade(context: SoftWarningContext): SoftWarning[] {
     warn(
       'TECH_LEVEL_DOWNGRADE',
       'Tech Level is being reduced. Per the rules, a scrap refund may be applicable.'
-    ),
+    )
   ]
 
   if (context.scrapRefundSkipped) {

@@ -20,17 +20,17 @@ import {
   answerActs,
   closeRooms,
   openRooms,
-  serveReads,
+  serveReads
 } from '../../../replica/__tests__/fakeRooms'
 import {
   MEDIATOR_MEMBERS,
   MEDIATOR_SEATS,
   mediatorCrewAt,
-  TABLE_HERE,
+  TABLE_HERE
 } from '../../__tests__/mediatorFixture'
 
 const serverMocks = await installServerMocks({
-  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => TABLE_HERE }) },
+  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => TABLE_HERE }) }
 })
 afterAll(() => serverMocks.restore())
 
@@ -64,7 +64,7 @@ afterEach(() => {
 
 const RAIDER_ROW = {
   _id: 'n-1',
-  body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', currentHp: 3, maxHp: 3 },
+  body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', currentHp: 3, maxHp: 3 }
 }
 
 function answers(over: QueryAnswers = {}): QueryAnswers {
@@ -78,7 +78,7 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
       npcs: [],
       softLinks: [],
       crawlers: [],
-      primaryCrawlerId: null,
+      primaryCrawlerId: null
     },
     'scenes.current': { conditions: [], hours: 0 },
     'downtime.state': { running: false, stepIndex: null, completedBy: [], upkeepSpent: false },
@@ -93,7 +93,7 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
     'channelBindings.current': null,
     'safety.stopSign': null,
     'account.me': { _id: 'u-gm', displayName: 'GM', avatarUrl: null, email: null },
-    ...over,
+    ...over
   }
 }
 
@@ -118,15 +118,15 @@ async function mediator(over: QueryAnswers = {}) {
 async function said(text: string | RegExp): Promise<HTMLElement> {
   for (let i = 0; i < 40 && screen.queryByText(text) === null; i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
   return screen.getByText(text)
 }
 
 /** The acts the room was sent under `name`, as their args. */
-const sent = (name: string) => acts.filter((a) => a.name === name).map((a) => a.args)
-const bodies = () => sent('mediator.addNpc').map((a) => a.body as { name: string })
+const sent = (name: string) => acts.filter(a => a.name === name).map(a => a.args)
+const bodies = () => sent('mediator.addNpc').map(a => a.body as { name: string })
 
 describe('the tray’s writes', () => {
   test('a draw from the reference joins the tray, numbered past the names already on it', async () => {
@@ -181,8 +181,8 @@ describe('the tray’s writes', () => {
         refSlug: 'mule',
         currentHp: 12,
         maxHp: 12,
-        statKind: 'sp',
-      },
+        statKind: 'sp'
+      }
     }
     const m = await mediator({ 'mediator.npcs': [mule] })
     const [npc] = m().npcs ?? []
@@ -197,10 +197,10 @@ describe('the tray’s writes', () => {
         patch: {
           important: true,
           maxEp: npc.track.reactor.maxEp,
-          heatCap: npc.track.reactor.heatCap,
-        },
+          heatCap: npc.track.reactor.heatCap
+        }
       },
-      { npcId: 'n-mule', patch: { important: false } },
+      { npcId: 'n-mule', patch: { important: false } }
     ])
   })
 })
@@ -214,8 +214,8 @@ describe('fielding an encounter row’s roster', () => {
       added = await m().tray.field(lines)
     })
     expect(added).toBe(2)
-    expect(bodies().map((b) => b.name)).toHaveLength(2)
-    expect(new Set(bodies().map((b) => b.name)).size).toBe(2)
+    expect(bodies().map(b => b.name)).toHaveLength(2)
+    expect(new Set(bodies().map(b => b.name)).size).toBe(2)
     expect(bodies()[0]).toMatchObject({ refSchema: 'chassis' })
   })
 
@@ -224,7 +224,7 @@ describe('fielding an encounter row’s roster', () => {
     const [line] = readRoster(['2 × Contour Pattern Drop Bear'])
     if (line === undefined) throw new Error('no line')
     const rolled: { tableName?: string; label?: string; rolls: number[] }[] = []
-    const stop = onPlayRoll((roll) => rolled.push(roll))
+    const stop = onPlayRoll(roll => rolled.push(roll))
     let added = 0
     await act(async () => {
       added = await m().tray.field([{ ...line, count: 'd20' }])
@@ -307,16 +307,16 @@ describe('the Game’s crawler', () => {
     npcs: [],
     softLinks: [],
     crawlers: [{ _id: 's-c1', appId, ownerId: 'u-rook', body }],
-    primaryCrawlerId: 's-c1',
+    primaryCrawlerId: 's-c1'
   })
 
   test('one the Mediator does not hold is read from the Game’s listing, and may not be written', async () => {
     const m = await mediator({
-      'games.listing': listingWith(crawlerFixture({ id: 'c-1', name: 'The Long Haul' })),
+      'games.listing': listingWith(crawlerFixture({ id: 'c-1', name: 'The Long Haul' }))
     })
     expect(m().crawler).toMatchObject({
       held: false,
-      crawler: { id: 'c-1', name: 'The Long Haul' },
+      crawler: { id: 'c-1', name: 'The Long Haul' }
     })
   })
 
@@ -325,7 +325,7 @@ describe('the Game’s crawler', () => {
       await useUnits.getState().adopt('crawler', crawlerFixture({ id: 'c-1', name: 'Held' }))
     })
     const m = await mediator({
-      'games.listing': listingWith(crawlerFixture({ id: 'c-1', name: 'Stale' })),
+      'games.listing': listingWith(crawlerFixture({ id: 'c-1', name: 'Stale' }))
     })
     expect(m().crawler).toMatchObject({ held: true, crawler: { name: 'Held' } })
     await act(async () => {

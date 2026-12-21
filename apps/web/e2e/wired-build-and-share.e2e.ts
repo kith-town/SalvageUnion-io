@@ -6,7 +6,7 @@ import {
   buildCrawler,
   buildMech,
   buildPilot,
-  openSheetFor,
+  openSheetFor
 } from './_helpers'
 import { expect, test } from './fixtures'
 
@@ -109,7 +109,7 @@ test('publish the live public sheet and open it with no account', async ({ page,
     const banner = publicPage.getByRole('note', { name: 'Read-only sheet' })
     await expect(banner).toBeVisible()
     expect(
-      await banner.evaluate((note) => {
+      await banner.evaluate(note => {
         const box = note.getBoundingClientRect()
         const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
         return hit !== null && note.contains(hit)

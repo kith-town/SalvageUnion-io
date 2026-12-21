@@ -28,7 +28,7 @@ describe('SalvageUnionReference.resolveActions', () => {
 
     it('should handle chassis with empty chassisAbilities', () => {
       const chassis = SalvageUnionReference.Chassis.find(
-        (c) => !c.chassisAbilities || c.chassisAbilities.length === 0
+        c => !c.chassisAbilities || c.chassisAbilities.length === 0
       )
       if (chassis) {
         const actions = SalvageUnionReference.resolveActions(chassis)

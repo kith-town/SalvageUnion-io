@@ -40,7 +40,7 @@ const TOLERANCE = 1
 function rowsOf(cells: Box[]): Box[][] {
   const rows: Box[][] = []
   for (const cell of cells) {
-    const row = rows.find((r) => Math.abs((r[0]?.top ?? 0) - cell.top) <= TOLERANCE)
+    const row = rows.find(r => Math.abs((r[0]?.top ?? 0) - cell.top) <= TOLERANCE)
     if (row) row.push(cell)
     else rows.push([cell])
   }
@@ -55,7 +55,7 @@ export function findFillGridFaults(grids: GridBoxes[]): string[] {
   for (const grid of grids) {
     if (grid.cells.length === 0) continue
     if (grid.kind === 'column') {
-      const right = Math.max(...grid.cells.map((c) => c.right))
+      const right = Math.max(...grid.cells.map(c => c.right))
       const short = grid.list.right - right
       if (short > TOLERANCE + (grid.slack ?? 0))
         faults.push(`column: ${grid.label} leaves ${round(short)}px of columns empty`)
@@ -65,8 +65,8 @@ export function findFillGridFaults(grids: GridBoxes[]): string[] {
     rows.forEach((row, index) => {
       // A hand-built grid is judged on its last row alone: the rows above fill by count.
       if (grid.kind === 'orphan' && index < rows.length - 1) return
-      const gapLeft = Math.min(...row.map((c) => c.left)) - grid.list.left
-      const gapRight = grid.list.right - Math.max(...row.map((c) => c.right))
+      const gapLeft = Math.min(...row.map(c => c.left)) - grid.list.left
+      const gapRight = grid.list.right - Math.max(...row.map(c => c.right))
       if (gapLeft > TOLERANCE || gapRight > TOLERANCE)
         faults.push(
           `${grid.kind}: ${grid.label}: row ${index + 1} of ${rows.length} (${row.length} items) leaves ${round(gapLeft)}px left, ${round(gapRight)}px right`
@@ -85,7 +85,7 @@ function measureGrids(page: Page): Promise<GridBoxes[]> {
       return r.width >= 1 && r.height >= 1 && !el.closest('[aria-hidden="true"], [inert]')
     }
     const name = (el: Element) => {
-      const cls = [...el.classList].filter((c) => c.startsWith('su-') && c !== 'su-grid')[0]
+      const cls = [...el.classList].filter(c => c.startsWith('su-') && c !== 'su-grid')[0]
       return el.getAttribute('aria-label') ?? `${el.tagName.toLowerCase()}${cls ? `.${cls}` : ''}`
     }
     const content = (el: Element) => {
@@ -95,11 +95,11 @@ function measureGrids(page: Page): Promise<GridBoxes[]> {
       return {
         left: r.left + px(s.paddingLeft) + px(s.borderLeftWidth),
         right: r.right - px(s.paddingRight) - px(s.borderRightWidth),
-        top: r.top,
+        top: r.top
       }
     }
     const items = (el: Element) =>
-      [...el.children].filter((child) => {
+      [...el.children].filter(child => {
         const s = getComputedStyle(child)
         return drawn(child) && s.position !== 'absolute' && s.position !== 'fixed'
       })
@@ -116,7 +116,7 @@ function measureGrids(page: Page): Promise<GridBoxes[]> {
       const s = getComputedStyle(el)
       if (el.classList.contains('su-grid')) {
         // The Stat drawn in a stat cell is the frame the reader sees, not the li.
-        const cells = items(el).map((cell) =>
+        const cells = items(el).map(cell =>
           box(
             (cell.querySelector(':scope > .su-stat-column__stat') ?? cell).getBoundingClientRect()
           )
@@ -125,25 +125,25 @@ function measureGrids(page: Page): Promise<GridBoxes[]> {
       } else if (s.display === 'grid' || s.display === 'inline-grid') {
         const tracks = s.gridTemplateColumns
           .split(' ')
-          .map((t) => Number.parseFloat(t))
-          .filter((t) => t > 0)
-        const equal = tracks.length >= 2 && tracks.every((t) => Math.abs(t - (tracks[0] ?? 0)) <= 1)
+          .map(t => Number.parseFloat(t))
+          .filter(t => t > 0)
+        const equal = tracks.length >= 2 && tracks.every(t => Math.abs(t - (tracks[0] ?? 0)) <= 1)
         const cells = items(el)
         // Two or more whole items in equal tracks: a list, not a page's two halves.
-        if (equal && cells.length >= 2 && cells.every((c) => c.tagName === cells[0]?.tagName))
+        if (equal && cells.length >= 2 && cells.every(c => c.tagName === cells[0]?.tagName))
           out.push({
             kind: 'orphan',
             label: name(el),
             list: content(el),
-            cells: cells.map((c) => box(c.getBoundingClientRect())),
+            cells: cells.map(c => box(c.getBoundingClientRect()))
           })
       } else if (el.matches('.su-masonry, .su-mini-grid')) {
         out.push({
           kind: 'column',
           label: name(el),
           list: content(el),
-          cells: items(el).map((c) => box(c.getBoundingClientRect())),
-          slack: Number.parseFloat(s.columnGap) || 0,
+          cells: items(el).map(c => box(c.getBoundingClientRect())),
+          slack: Number.parseFloat(s.columnGap) || 0
         })
       }
     }

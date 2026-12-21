@@ -18,7 +18,7 @@ export function trapExit(): { errors: string[] } {
   let restore: (() => void)[] = []
   beforeEach(() => {
     captured.errors.length = 0
-    const exit = spyOn(process, 'exit').mockImplementation((code) => {
+    const exit = spyOn(process, 'exit').mockImplementation(code => {
       throw new Exited(code)
     })
     const error = spyOn(console, 'error').mockImplementation((...args: unknown[]) => {

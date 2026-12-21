@@ -28,7 +28,7 @@ import {
   metaTags,
   renderTags,
   SITE_ICONS,
-  THEME_COLOR,
+  THEME_COLOR
 } from '../lib/documentHead'
 import { areaTitle } from '../lib/pageTitle'
 import { appUrl, originOf } from '../lib/site'
@@ -49,7 +49,7 @@ const SHELL_DESCRIPTION = shellCopy('description', { build: BUILD_NAME, play: PL
 /** The link preview's description: the meta description without its last clause. */
 const PREVIEW_DESCRIPTION = shellCopy('previewDescription', {
   build: BUILD_NAME,
-  play: PLAY_NAME,
+  play: PLAY_NAME
 })
 
 /** The app's front door on production's origin; a Preview's build names its own (`shellOrigin`). */
@@ -68,7 +68,7 @@ function previewTags(): string {
       previewDescription: PREVIEW_DESCRIPTION,
       url: siteUrl,
       themeColor: THEME_COLOR,
-      image: { url: ogImage, alt: SHELL_TITLE },
+      image: { url: ogImage, alt: SHELL_TITLE }
     })
   )
 }
@@ -83,7 +83,7 @@ function headTags(): string {
       meta({ name: 'viewport', content: 'width=device-width, initial-scale=1.0' }),
       meta({ name: 'color-scheme', content: 'light' }),
       meta({ name: 'text-scale', content: 'scale' }),
-      ...SITE_ICONS.map((icon) => createElement('link', { key: icon.href, ...icon })),
+      ...SITE_ICONS.map(icon => createElement('link', { key: icon.href, ...icon })),
       createElement('title', null, SHELL_TITLE)
     )
   )
@@ -130,6 +130,6 @@ export function renderShell(): string {
     `<head>${headTags()}${META_START}${previewTags()}${META_END}</head>`,
     `<body>${bodyTags()}</body>`,
     '</html>',
-    '',
+    ''
   ].join('\n')
 }

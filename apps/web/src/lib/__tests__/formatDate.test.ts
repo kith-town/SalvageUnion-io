@@ -28,7 +28,7 @@ describe('formatDate', () => {
       new Date(Date.UTC(2026, 11, 7)).toLocaleDateString(undefined, {
         day: 'numeric',
         month: 'short',
-        timeZone: 'UTC',
+        timeZone: 'UTC'
       })
     )
   })

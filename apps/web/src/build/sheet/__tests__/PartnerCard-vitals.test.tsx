@@ -31,7 +31,7 @@ function sestra(over: Partial<PartnerInstance> = {}): { mech: Mech; partner: Par
     id: 'mech-sestra',
     chassisRef: 'little-sestra',
     startingPatternRef: 'surveyor',
-    partners: [partner],
+    partners: [partner]
   })
   return { mech, partner }
 }

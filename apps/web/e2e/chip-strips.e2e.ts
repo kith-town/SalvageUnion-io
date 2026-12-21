@@ -24,11 +24,11 @@ test.use({ account: 'anonymous' })
 test.describe.configure({ retries: 0 })
 
 test('every chip strip is one size, one gap, its cost in the corner', { tag: '@pr' }, async ({
-  page,
+  page
 }) => {
   test.setTimeout(20 * 60_000)
   await expectCorpusClean(page, 'chip-strips', () => findChipStrips(page), {
     widths: ['page', 1024, 680, 'phone'],
-    message: 'chip strips off the §4.7 law',
+    message: 'chip strips off the §4.7 law'
   })
 })

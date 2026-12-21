@@ -9,7 +9,7 @@ import {
   IdSchema,
   NameSchema,
   PositiveIntegerSchema,
-  TechLevelSchema,
+  TechLevelSchema
 } from '../common'
 import { ActionTypeSchema, RangeSchema, SchemaNameSchema, SourceSchema } from '../enums'
 import { ChoiceSchema } from './choices'
@@ -62,7 +62,7 @@ export const ActionSchema = z
         source: SourceSchema.describe('Source book for this action').optional(),
         page: PositiveIntegerSchema.describe('Page number in the source book').optional(),
         actionSource: SchemaNameSchema.describe('Schema this action originates from').optional(),
-        drone: z.string().describe('Drone name this action is associated with').optional(),
+        drone: z.string().describe('Drone name this action is associated with').optional()
       })
       .strict()
   )

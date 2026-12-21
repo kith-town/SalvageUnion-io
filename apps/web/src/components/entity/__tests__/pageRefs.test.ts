@@ -12,32 +12,32 @@ const ref = (schemaName: EntitySchemaName, name: string): EntityRef => ({
   schemaName,
   id: `${schemaName}-${name}`,
   slug: name.toLowerCase().replaceAll(' ', '-'),
-  name,
+  name
 })
 
 // The Workshop Manual's p. 248, 249, 212 and 172, as the SRD indexes them.
 const index: PageRefIndex = {
   172: [
     { ref: ref('systems', 'Torpedo Tubes'), noun: 'system' },
-    { ref: ref('systems', 'Welding Laser'), noun: 'system' },
+    { ref: ref('systems', 'Welding Laser'), noun: 'system' }
   ],
   212: [{ ref: ref('guides', 'Create a Crawler'), noun: 'guide', guide: true }],
   248: [
     { ref: ref('roll-tables', 'Area Salvage'), noun: 'roll table' },
-    { ref: ref('abilities', 'Area Salvage'), noun: 'ability' },
+    { ref: ref('abilities', 'Area Salvage'), noun: 'ability' }
   ],
   249: [
     { ref: ref('abilities', 'Mount'), noun: 'ability' },
-    { ref: ref('abilities', 'Patch Up'), noun: 'ability' },
-  ],
+    { ref: ref('abilities', 'Patch Up'), noun: 'ability' }
+  ]
 }
 
 describe('findPageRefs', () => {
   test('finds "p. N" and "p.N", not a word ending in p', () => {
     const text = 'roll on the table p. 235, as in step. 4 (see p.181)'
-    expect(findPageRefs(text).map((m) => [m.page, text.slice(m.start, m.end)])).toEqual([
+    expect(findPageRefs(text).map(m => [m.page, text.slice(m.start, m.end)])).toEqual([
       [235, 'p. 235'],
-      [181, 'p.181'],
+      [181, 'p.181']
     ])
   })
 })

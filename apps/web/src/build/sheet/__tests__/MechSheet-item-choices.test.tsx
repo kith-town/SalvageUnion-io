@@ -31,7 +31,7 @@ const fakeChassis = {
   heatCapacity: 8,
   systemSlots: 12,
   moduleSlots: 2,
-  cargoCapacity: 4,
+  cargoCapacity: 4
 }
 
 function makeMech(overrides: Partial<Mech>): Mech {
@@ -46,7 +46,7 @@ function makeMech(overrides: Partial<Mech>): Mech {
     conditions: [],
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -139,7 +139,7 @@ describe('MechSheet — an item’s chosen options', () => {
     expect(read(makeMech({ systems: [TURRET] }))).toContain('Choice not made')
     expect(read(makeMech({ systems: [PLAIN] }))).not.toContain('Choice not made')
     const turret = must(resolveSystem(TURRET))
-    const picks = Object.fromEntries(choicesOf(turret).map((choice) => [choice.id, ['Picked']]))
+    const picks = Object.fromEntries(choicesOf(turret).map(choice => [choice.id, ['Picked']]))
     expect(read(makeMech({ systems: [TURRET], itemChoices: { [TURRET]: picks } }))).not.toContain(
       'Choice not made'
     )

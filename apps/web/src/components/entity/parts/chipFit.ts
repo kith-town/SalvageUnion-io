@@ -99,7 +99,7 @@ function readToken(
   const pillGap = Number.parseFloat(ps.columnGap) || 0
   // What else stands on the line: the note stamp, the tier (not the name's cut-out).
   const others = [...pill.children]
-    .filter((el) => el !== strip && !el.classList.contains('su-entity-mini__notch'))
+    .filter(el => el !== strip && !el.classList.contains('su-entity-mini__notch'))
     .map(width)
   const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
   const room = stripRoom(content, others, pillGap, rem)
@@ -109,12 +109,12 @@ function readToken(
   // counts a gap before each, so the name it is given is minus one gap.
   const plan = overflowPlan(
     widths,
-    chips.map((chip) => isKept(chip, strip)),
+    chips.map(chip => isKept(chip, strip)),
     -gap,
     room,
     gap,
     undefined,
-    chips.map((chip) => isFirst(chip, strip))
+    chips.map(chip => isFirst(chip, strip))
   )
   return { token, row, chips, out: plan.out }
 }
@@ -128,7 +128,7 @@ function readToken(
  * Minis lays out once for its reads, not once a Mini (TBT on /chassis/mule/).
  */
 function fitTokensOverflow(tokens: readonly HTMLElement[]): void {
-  const found = tokens.flatMap((token) => {
+  const found = tokens.flatMap(token => {
     const parts = partsOf(token)
     return parts ? [{ token, ...parts }] : []
   })

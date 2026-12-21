@@ -16,7 +16,7 @@ afterEach(() => resetSync())
 
 function StripTitles() {
   const notices = useScreenNotices()
-  return <output aria-label="strip">{notices.map((n) => n.title).join('|')}</output>
+  return <output aria-label="strip">{notices.map(n => n.title).join('|')}</output>
 }
 
 describe('the trial', () => {

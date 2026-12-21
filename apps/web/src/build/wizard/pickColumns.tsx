@@ -11,7 +11,7 @@ import type {
   RefMetaEntity,
   RefModule,
   RefObjectChoice,
-  RefSystem,
+  RefSystem
 } from 'salvageunion-reference'
 import { resolveChoiceView, SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { Stat } from '../../components/index'
@@ -67,13 +67,13 @@ function resolved(entity: RefMetaEntity, selections: ChoiceSelections | undefine
     {
       content: (action?.content ?? ('content' in entity ? entity.content : undefined)) as never,
       traits: (action?.traits ?? []) as never,
-      choices: choicesOf(entity),
+      choices: choicesOf(entity)
     },
     selections
   )
 }
 
-const titleCase = (text: string) => text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
+const titleCase = (text: string) => text.replace(/\b[a-z]/g, letter => letter.toUpperCase())
 
 /** Traits that are facts with a column of their own, or say only the kind. */
 const NOT_A_TRAIT = /^(range|damage|pilot equipment)$/i
@@ -81,10 +81,10 @@ const NOT_A_TRAIT = /^(range|damage|pilot equipment)$/i
 type Selected<T> = (row: T) => ChoiceSelections | undefined
 
 function factValue(model: EntityModel, key: string): string {
-  const found = model.facts.find((entry) => entry.key === key)
+  const found = model.facts.find(entry => entry.key === key)
   if (found) return String(found.value)
   // A custom weapon prints its range and damage as keyword values.
-  const keyword = model.traits.find((trait) => trait.name.toLowerCase() === key)
+  const keyword = model.traits.find(trait => trait.name.toLowerCase() === key)
   return keyword?.param ? String(keyword.param) : ''
 }
 
@@ -95,7 +95,7 @@ function dataValue<T extends RefMetaEntity>(
 ): string {
   const view = resolved(row, selected?.(row))
   const found = view?.datavalues.find(
-    (value) => String(value.label).toLowerCase() === label.toLowerCase()
+    value => String(value.label).toLowerCase() === label.toLowerCase()
   )
   if (found && found.value !== undefined) {
     const unit = 'unit' in found && found.unit ? ` ${found.unit}` : ''
@@ -106,12 +106,12 @@ function dataValue<T extends RefMetaEntity>(
 
 function traitLine<T extends RefMetaEntity>(row: T, selected: Selected<T> | undefined): string {
   const names = modelOf(row)
-    .traits.filter((trait) => !NOT_A_TRAIT.test(trait.name))
-    .map((trait) => (trait.param ? `${trait.name} ${trait.param}` : trait.name))
+    .traits.filter(trait => !NOT_A_TRAIT.test(trait.name))
+    .map(trait => (trait.param ? `${trait.name} ${trait.param}` : trait.name))
   const view = resolved(row, selected?.(row))
   for (const trait of view?.traits ?? []) {
     const name = titleCase(String((trait as { type?: string }).type ?? ''))
-    if (name && !NOT_A_TRAIT.test(name) && !names.some((known) => known.startsWith(name)))
+    if (name && !NOT_A_TRAIT.test(name) && !names.some(known => known.startsWith(name)))
       names.push(name)
   }
   return names.join(', ')
@@ -124,23 +124,23 @@ function actionColumns<T extends RefMetaEntity>(selected?: Selected<T>): PickCol
       key: 'action',
       label: 'Action',
       kind: 'text',
-      value: (row) => modelOf(row).actionType ?? '',
+      value: row => modelOf(row).actionType ?? ''
     },
     {
       key: 'range',
       label: 'RNG',
       title: 'Range',
       kind: 'text',
-      value: (row) => dataValue(row, 'Range', selected),
+      value: row => dataValue(row, 'Range', selected)
     },
     {
       key: 'damage',
       label: 'DMG',
       title: 'Damage',
       kind: 'text',
-      value: (row) => dataValue(row, 'Damage', selected),
+      value: row => dataValue(row, 'Damage', selected)
     },
-    { key: 'traits', label: 'Traits', kind: 'quiet', value: (row) => traitLine(row, selected) },
+    { key: 'traits', label: 'Traits', kind: 'quiet', value: row => traitLine(row, selected) }
   ]
 }
 
@@ -154,16 +154,16 @@ export function loadoutColumns<T extends RefSystem | RefModule>(
       label: buildWizardCopy('slots'),
       title: buildWizardCopy('slotsRequired'),
       phone: true,
-      value: (row) => row.slotsRequired,
+      value: row => row.slotsRequired
     },
     {
       key: 'sv',
       label: buildWizardCopy('sv'),
       title: buildWizardCopy('salvageValueItsCost'),
       phone: true,
-      value: (row) => row.salvageValue,
+      value: row => row.salvageValue
     },
-    ...actionColumns<T>(selected),
+    ...actionColumns<T>(selected)
   ]
 }
 
@@ -182,7 +182,7 @@ export function abilityColumns<T extends RefMetaEntity>(): PickColumn<T>[] {
       label: 'Tree',
       kind: 'text',
       phone: true,
-      value: (row) => ('tree' in row && typeof row.tree === 'string' ? row.tree : ''),
+      value: row => ('tree' in row && typeof row.tree === 'string' ? row.tree : '')
     },
     action as PickColumn<T>,
     range as PickColumn<T>,
@@ -191,18 +191,18 @@ export function abilityColumns<T extends RefMetaEntity>(): PickColumn<T>[] {
       label: buildWizardCopy('whatItDoes'),
       // It wraps: cut to one line it said 'Craft improv…' (r4 E8).
       kind: 'line',
-      value: (row) => modelOf(row).lead ?? '',
+      value: row => modelOf(row).lead ?? ''
     },
     {
       key: 'ap',
       label: 'AP',
       title: buildWizardCopy('abilityPointsToUse'),
       phone: true,
-      value: (row) => {
+      value: row => {
         const cost = actionOf(row)?.activationCost
         return cost === undefined ? '' : String(cost)
-      },
-    },
+      }
+    }
   ]
 }
 
@@ -215,7 +215,7 @@ export function chosenChips(
   selections: ChoiceSelections | undefined
 ): ReactNode {
   if (!selections) return undefined
-  const made = choicesOf(entity).flatMap((choice) => {
+  const made = choicesOf(entity).flatMap(choice => {
     const picks = selections[choice.id] ?? []
     return picks.length > 0 ? [{ choice, picks }] : []
   })
@@ -234,7 +234,7 @@ export function unmadeChoiceChip(
   choices: readonly RefObjectChoice[],
   selections: ChoiceSelections | undefined
 ): ReactNode {
-  const open = choices.some((choice) => (selections?.[choice.id]?.length ?? 0) === 0)
+  const open = choices.some(choice => (selections?.[choice.id]?.length ?? 0) === 0)
   if (!open) return undefined
   return <Stat key="choice-not-made" label={buildWizardCopy('choiceNotMade')} size="mini" hollow />
 }
@@ -244,12 +244,12 @@ export function openChoices(
   entity: RefMetaEntity,
   selections: ChoiceSelections | undefined
 ): number {
-  return choicesOf(entity).filter((choice) => (selections?.[choice.id]?.length ?? 0) === 0).length
+  return choicesOf(entity).filter(choice => (selections?.[choice.id]?.length ?? 0) === 0).length
 }
 
 /** A crawler weapon's columns: it costs nothing to mount, so what it does. */
 export function weaponColumns<T extends RefMetaEntity>(): PickColumn<T>[] {
-  return actionColumns<T>().map((column) =>
+  return actionColumns<T>().map(column =>
     column.key === 'range' || column.key === 'damage' ? { ...column, phone: true } : column
   )
 }

@@ -32,7 +32,7 @@ const BAR = {
   zIndex: tokens.layer.sticky,
   transitionDuration: 'var(--dur-fast)',
   transitionProperty: 'opacity, visibility, translate',
-  transitionTimingFunction: tokens.ease,
+  transitionTimingFunction: tokens.ease
 } satisfies CSSProperties
 
 /** Scrolled past the sentinel: the bar fades in. */
@@ -40,7 +40,7 @@ export const BAR_SHOWN = {
   ...BAR,
   opacity: 1,
   translate: '0 0',
-  visibility: 'visible',
+  visibility: 'visible'
 } satisfies CSSProperties
 
 /** At rest it is not there to see, click or read. */
@@ -49,7 +49,7 @@ export const BAR_HIDDEN = {
   opacity: 0,
   pointerEvents: 'none',
   translate: '0 -100%',
-  visibility: 'hidden',
+  visibility: 'hidden'
 } satisfies CSSProperties
 
 /**
@@ -62,7 +62,7 @@ const PANS = {
   minWidth: 0,
   overflowX: 'auto',
   overscrollBehaviorX: 'contain',
-  scrollbarWidth: 'none',
+  scrollbarWidth: 'none'
 } satisfies CSSProperties
 
 const STRIP = {
@@ -73,7 +73,7 @@ const STRIP = {
   gap: tokens.space[8],
   transitionDuration: 'var(--dur-base)',
   transitionProperty: 'opacity, transform',
-  transitionTimingFunction: tokens.ease,
+  transitionTimingFunction: tokens.ease
 } satisfies CSSProperties
 
 export const STRIP_SHOWN = { ...STRIP, opacity: 1, translate: '0 0' } satisfies CSSProperties
@@ -86,7 +86,7 @@ export const STRIP_HIDDEN = {
   pointerEvents: 'none',
   position: 'absolute',
   translate: '0 5px',
-  visibility: 'hidden',
+  visibility: 'hidden'
 } satisfies CSSProperties
 
 export const BAR_END = {
@@ -96,5 +96,5 @@ export const BAR_END = {
   flexShrink: 0,
   flexWrap: 'nowrap',
   gap: tokens.space[8],
-  marginLeft: 'auto',
+  marginLeft: 'auto'
 } satisfies CSSProperties

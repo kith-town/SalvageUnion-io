@@ -13,12 +13,12 @@ export function documentPage(): { page: Page; restore: () => void } {
   Element.prototype.getBoundingClientRect = function (this: Element) {
     const [left = 0, top = 0, width = 100, height = 20] = (this.getAttribute('data-box') ?? '')
       .split(',')
-      .filter((part) => part !== '')
+      .filter(part => part !== '')
       .map(Number)
     return new DOMRect(left, top, width, height)
   }
   const page = {
-    evaluate: async (read: (arg?: unknown) => unknown, arg?: unknown) => read(arg),
+    evaluate: async (read: (arg?: unknown) => unknown, arg?: unknown) => read(arg)
   } as unknown as Page
   return {
     page,
@@ -26,6 +26,6 @@ export function documentPage(): { page: Page; restore: () => void } {
       Element.prototype.getBoundingClientRect = original
       // The document is shared with every later file in the run: leave it empty.
       document.body.innerHTML = ''
-    },
+    }
   }
 }

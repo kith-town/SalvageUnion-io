@@ -9,6 +9,6 @@ export function navigateControl(onClick: () => void): ReferenceEntityControl {
     onClick,
     ariaLabel: referenceEntityCopy('viewDetails'),
     hidden: true,
-    cardClick: true,
+    cardClick: true
   }
 }

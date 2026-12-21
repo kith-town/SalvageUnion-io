@@ -8,7 +8,7 @@ import {
   isAbility,
   isDoEntity as isDoRecord,
   schemaDomain,
-  tierNumeral,
+  tierNumeral
 } from 'salvageunion-reference'
 import type { Size } from '../../../styles/sizing'
 /** The six card domains + `action` — the entity model's (`EntityDomain`). */
@@ -66,7 +66,7 @@ const TONE_TOKENS: ReadonlySet<string> = new Set([
   'tl-5',
   'tl-6',
   'tl-b',
-  'tl-n',
+  'tl-n'
 ])
 
 /** A tone token as its CSS colour, or `undefined` outside `TONE_TOKENS`. */

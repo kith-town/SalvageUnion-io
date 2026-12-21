@@ -14,7 +14,7 @@ import { crawlerFixture, mechFixture, pilotFixture } from '../../../components/_
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { must } from '../../../components/__tests__/must'
 import { mechPartnerSeeds, pilotPartnerSeeds, syncPartners } from '../../../lib/rules/partnerGrants'
@@ -33,13 +33,13 @@ const pilot: Pilot = pilotFixture({
   id: 'p-rel',
   name: 'Bonesaw',
   equipment: ['survey-drone'],
-  partners: partners(pilotPartnerSeeds(['survey-drone'])),
+  partners: partners(pilotPartnerSeeds(['survey-drone']))
 })
 const mech: Mech = mechFixture({
   id: 'm-rel',
   name: 'Custos',
   chassisRef: 'little-sestra',
-  partners: partners(mechPartnerSeeds('little-sestra', 'Surveyor')),
+  partners: partners(mechPartnerSeeds('little-sestra', 'Surveyor'))
 })
 const crawler = crawlerFixture({ id: 'c-rel', name: 'Tenacity' })
 

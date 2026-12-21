@@ -31,5 +31,5 @@ export const entityCopy = messages({
     'What a Pilot carries on them. A Pilot starts with 6 Inventory Slots, and most Pilot Equipment fills one.',
   termTrainingPoints: 'Training Points',
   termTrainingPointsIs:
-    'What a Pilot spends to train an Ability, in the Pilot Bay during Downtime: 1 for a Core Ability, 2 for an Advanced or Hybrid Class Ability, 3 for a Legendary Ability.',
+    'What a Pilot spends to train an Ability, in the Pilot Bay during Downtime: 1 for a Core Ability, 2 for an Advanced or Hybrid Class Ability, 3 for a Legendary Ability.'
 })

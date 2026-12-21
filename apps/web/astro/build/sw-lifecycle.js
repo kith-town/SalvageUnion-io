@@ -21,23 +21,23 @@
  * Plain JS: it runs in the worker's global scope, after the kit's worker.
  * `src/__tests__/swLifecycle.test.ts` runs it against fakes.
  */
-;((sw) => {
+;(sw => {
   const MARKER = 'su-sw-v1'
   // Each Workbox-era cache and the kit's cache its copies move to (`PAGES_CACHE` in
   // src/pwa.ts and the kit's data cache, spelled out: this file is plain text in the worker).
   const MOVES = { pages: 'su-pages-v1', data: 'su-data-v1' }
   let legacy = false
 
-  sw.addEventListener('install', (event) => {
+  sw.addEventListener('install', event => {
     event.waitUntil(
-      sw.caches.has(MARKER).then((seen) => {
+      sw.caches.has(MARKER).then(seen => {
         legacy = Boolean(sw.registration.active) && !seen
         if (legacy) return sw.skipWaiting()
       })
     )
   })
 
-  sw.addEventListener('message', (event) => {
+  sw.addEventListener('message', event => {
     if (event.data && event.data.type === 'SKIP_WAITING') event.waitUntil(sw.skipWaiting())
   })
 
@@ -58,7 +58,7 @@
       if (name in MOVES || name.startsWith('workbox-')) await sw.caches.delete(name)
   }
 
-  sw.addEventListener('activate', (event) => {
+  sw.addEventListener('activate', event => {
     const ready = sw.caches
       .open(MARKER)
       .then(() => retireWorkbox().catch(() => undefined))
@@ -69,7 +69,7 @@
     // activation to finish — awaiting them here would hold activation open.
     ready
       .then(() => sw.clients.matchAll({ type: 'window' }))
-      .then((windows) => {
+      .then(windows => {
         for (const client of windows) client.navigate(client.url).catch(() => undefined)
       })
       .catch(() => undefined)

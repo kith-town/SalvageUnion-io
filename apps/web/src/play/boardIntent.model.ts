@@ -22,7 +22,7 @@ export function useBoardOnArrival(play: Play): void {
   const option =
     asked === null || asked.pilotId !== pilotId
       ? null
-      : (play.mechs.find((mech) => mech.mechId === asked?.mechId) ?? null)
+      : (play.mechs.find(mech => mech.mechId === asked?.mechId) ?? null)
   const boardedId = play.situation === 'boarded' ? (play.boardedMech?.id ?? null) : null
   const running = play.downtime.downtime.running
   useEffect(() => {

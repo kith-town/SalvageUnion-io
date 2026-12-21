@@ -67,7 +67,7 @@ export function legalCreationAbilities<T extends CreationAbilityInput>(
   abilities: readonly T[],
   coreTrees: CreationCoreTrees
 ): T[] {
-  return abilities.filter((ability) => isLegalCreationAbility(ability, coreTrees))
+  return abilities.filter(ability => isLegalCreationAbility(ability, coreTrees))
 }
 
 /**
@@ -149,7 +149,7 @@ export function isLegalStartingPattern(legalStarting: boolean | undefined): bool
 
 /** Filters a chassis's patterns down to the stored-`legalStarting` set. */
 export function legalStartingPatterns<T extends CreationPatternInput>(patterns: readonly T[]): T[] {
-  return patterns.filter((pattern) => isLegalStartingPattern(pattern.legalStarting))
+  return patterns.filter(pattern => isLegalStartingPattern(pattern.legalStarting))
 }
 
 /**
@@ -197,7 +197,7 @@ export function mechCreationBudget(input: MechCreationBudgetInput): MechCreation
     cap: MECH_CREATION_SCRAP_CAP,
     spent,
     remaining,
-    perItemAffordable: (sv: number) => sv <= remaining,
+    perItemAffordable: (sv: number) => sv <= remaining
   }
 }
 
@@ -241,7 +241,7 @@ export type CrawlerMutationInput = { type: string; value: number }
  */
 export function crawlerWeaponSlots(mutations: readonly CrawlerMutationInput[] | undefined): number {
   const bonus = (mutations ?? [])
-    .filter((m) => m.type === 'weapon_slots')
+    .filter(m => m.type === 'weapon_slots')
     .reduce((sum, m) => sum + m.value, 0)
   return 1 + bonus
 }
@@ -254,7 +254,7 @@ export function crawlerWeaponSlots(mutations: readonly CrawlerMutationInput[] | 
  */
 export function crawlerMaxSpBonus(mutations: readonly CrawlerMutationInput[] | undefined): number {
   return (mutations ?? [])
-    .filter((m) => m.type === 'max_sp_bonus')
+    .filter(m => m.type === 'max_sp_bonus')
     .reduce((sum, m) => sum + m.value, 0)
 }
 

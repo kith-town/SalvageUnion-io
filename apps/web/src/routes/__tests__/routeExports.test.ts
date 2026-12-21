@@ -60,13 +60,10 @@ describe('route modules', () => {
     expect(files.length).toBeGreaterThan(15)
   })
 
-  test.each(files.map((f) => [relative(routesDir, f), f]))(
-    '%s exports only Route',
-    (_name, file) => {
-      const exports = valueExports(readFileSync(file, 'utf8'))
-      expect(exports).toEqual(['Route'])
-    }
-  )
+  test.each(files.map(f => [relative(routesDir, f), f]))('%s exports only Route', (_name, file) => {
+    const exports = valueExports(readFileSync(file, 'utf8'))
+    expect(exports).toEqual(['Route'])
+  })
 })
 
 /**
@@ -75,7 +72,7 @@ describe('route modules', () => {
  * nothing and keep the root's default.
  */
 describe('route titles', () => {
-  const pages = routeFiles(routesDir).filter((file) => {
+  const pages = routeFiles(routesDir).filter(file => {
     const name = relative(routesDir, file)
     if (name === '__root.tsx') return false
     return readFileSync(file, 'utf8').includes('component:')
@@ -85,7 +82,7 @@ describe('route titles', () => {
     expect(pages.length).toBeGreaterThan(10)
   })
 
-  test.each(pages.map((f) => [relative(routesDir, f), f]))('%s sets a head', (_name, file) => {
+  test.each(pages.map(f => [relative(routesDir, f), f]))('%s sets a head', (_name, file) => {
     expect(readFileSync(file, 'utf8')).toContain('head:')
   })
 })

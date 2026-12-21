@@ -19,7 +19,7 @@ const ENTITY_FRAME_CLASSES = [
   'su-ec-frame',
   'su-entity-mini__pill',
   'su-entity-mini__body',
-  'su-mini-group',
+  'su-mini-group'
 ]
 
 /** Where a style object paints an entity's frame (a Card's, a choice option's, a contentful Mini's body, a MiniGroup's). */
@@ -27,7 +27,7 @@ export const ENTITY_FRAME_STYLE_FILES: readonly string[] = [
   'apps/web/src/components/referenceEntity/card/cardChrome.ts',
   'apps/web/src/components/referenceEntity/choiceCard/ChoiceGroups.tsx',
   'apps/web/src/components/entity/forms/Mini.tsx',
-  'apps/web/src/components/entity/forms/MiniGroup.tsx',
+  'apps/web/src/components/entity/forms/MiniGroup.tsx'
 ]
 
 const FRAME_COLOUR_PROP =
@@ -36,21 +36,21 @@ const SOLID_INK = /var\(--color-ink(?:-2|-deep)?\)/
 
 /** Does any selector of the list draw its subject on an entity frame (its last compound names one)? */
 function framesAnEntity(header: string): boolean {
-  return header.split(',').some((sel) => {
+  return header.split(',').some(sel => {
     const subject =
       sel
         .trim()
         .split(/\s*[\s>+~]\s*/)
         .at(-1) ?? ''
-    return ENTITY_FRAME_CLASSES.some((c) => new RegExp(`\\.${c}(?![\\w-])`).test(subject))
+    return ENTITY_FRAME_CLASSES.some(c => new RegExp(`\\.${c}(?![\\w-])`).test(subject))
   })
 }
 
 export const entityFrameInkCss = (decls: CssDecl[]) =>
   decls
-    .filter((d) => FRAME_COLOUR_PROP.test(d.prop) && !/-width$|-style$/.test(d.prop))
-    .filter((d) => SOLID_INK.test(d.value) && framesAnEntity(d.context.at(-1) ?? ''))
-    .map((d) => ({ line: d.line, detail: `${d.context.at(-1)} { ${d.prop}: ${d.value} }` }))
+    .filter(d => FRAME_COLOUR_PROP.test(d.prop) && !/-width$|-style$/.test(d.prop))
+    .filter(d => SOLID_INK.test(d.value) && framesAnEntity(d.context.at(-1) ?? ''))
+    .map(d => ({ line: d.line, detail: `${d.context.at(-1)} { ${d.prop}: ${d.value} }` }))
 
 /** The values a frame's `borderColor` may take: the subtle ink, clear, or the hook chain (tree, pattern, band). */
 const FRAME_COLOUR_OK =
@@ -61,6 +61,6 @@ export const entityFrameInkScript = (text: string, rel: string) =>
     ? matchesIn(
         text,
         /\bborderColor\s*:\s*('[^'\n]*'|"[^"\n]*"|`[^`\n]*`|[^,}\n]+)/g,
-        (m) => !FRAME_COLOUR_OK.test((m[1] ?? '').trim())
+        m => !FRAME_COLOUR_OK.test((m[1] ?? '').trim())
       )
     : []

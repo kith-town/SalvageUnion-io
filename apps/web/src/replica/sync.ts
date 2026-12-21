@@ -107,13 +107,13 @@ const BLOCKED_WRITE_COPY: Record<BlockedWriteReason, string> = {
   // The act, not the condition: the bar's sync status says why.
   offline: sharedCopy('writeBlockedOffline'),
   signedOut: sharedCopy('writeBlockedSignedOut'),
-  outdated: sharedCopy('writeBlockedOutdated'),
+  outdated: sharedCopy('writeBlockedOutdated')
 }
 
 const REASON_OF: Record<Exclude<SyncStatus, 'live'>, BlockedWriteReason> = {
   signedOut: 'signedOut',
   syncing: 'settling',
-  offline: 'offline',
+  offline: 'offline'
 }
 
 /**

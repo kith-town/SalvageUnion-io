@@ -7,7 +7,7 @@ import {
   openSheetFor,
   openWizard,
   pickByName,
-  waitForReady,
+  waitForReady
 } from './_helpers'
 import { expect, test } from './fixtures'
 
@@ -51,7 +51,7 @@ test('build a mech from scratch', async ({ page }) => {
   // A finished build opens its new sheet.
   await page.waitForURL(/\/build\/mechs\/(?!new)/, { timeout: 15_000 })
   await expect(page.getByText('Iron Fist').first()).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
 })
 

@@ -34,7 +34,7 @@ function buildTreeTierIndex(): TreeTierIndex {
   const index: TreeTierIndex = {
     core: new Set(),
     advanced: new Set(),
-    legendary: new Set(),
+    legendary: new Set()
   }
   for (const cls of SalvageUnionReference.Classes.all()) {
     if ('coreTrees' in cls && Array.isArray(cls.coreTrees)) {
@@ -73,7 +73,7 @@ function resolveClass(ref: string | undefined) {
   return (
     SalvageUnionReference.Classes.getById(ref) ??
     SalvageUnionReference.Classes.getByName(ref) ??
-    SalvageUnionReference.Classes.find((c) => c.name.toLowerCase() === ref.toLowerCase())
+    SalvageUnionReference.Classes.find(c => c.name.toLowerCase() === ref.toLowerCase())
   )
 }
 
@@ -91,7 +91,7 @@ export function enrichPilotSnapshot(pilot: {
 }): PilotSnapshot {
   const treeIndex = buildTreeTierIndex()
 
-  const abilities: AbilityInput[] = pilot.abilities.map((ref) => {
+  const abilities: AbilityInput[] = pilot.abilities.map(ref => {
     const ability = SalvageUnionReference.Abilities.getBySlug(ref)
     if (!ability) return { ref }
     const level = ability.level
@@ -101,7 +101,7 @@ export function enrichPilotSnapshot(pilot: {
       name: ability.name,
       tree: ability.tree,
       level,
-      tier,
+      tier
     }
   })
 
@@ -123,6 +123,6 @@ export function enrichPilotSnapshot(pilot: {
         ? cls.maxAbilities
         : undefined,
     classTier: hasCoreTrees ? 'base' : isSpecialisation ? 'advanced-hybrid' : undefined,
-    className: cls?.name,
+    className: cls?.name
   }
 }

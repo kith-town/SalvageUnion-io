@@ -46,7 +46,7 @@ const SETS: [RuleSet, string][] = [
   [toneGround, 'tone-ground (header grounds): scanned 0 files'],
   [chromeLaws, 'chrome (app source): scanned 0 files'],
   [controlLaws, 'controls (lucide glyphs): scanned 0 files'],
-  [selectMode, 'select-mode (app source): scanned 0 files'],
+  [selectMode, 'select-mode (app source): scanned 0 files']
 ]
 
 describe('rule set preflights', () => {
@@ -68,7 +68,7 @@ describe('rule set preflights', () => {
     writeFileSync(join(root, 'packages/salvageunion-reference/data/meta.json'), '{"a": 1}')
     writeFileSync(join(root, 'packages/salvageunion-reference/data/notes.txt'), '')
     expect(toneGround.scan(root)).toEqual(
-      Object.fromEntries(toneGround.rules.map((r) => [r.id, expect.any(Array)]))
+      Object.fromEntries(toneGround.rules.map(r => [r.id, expect.any(Array)]))
     )
     expect(() => toneGround.preflight?.(root)).toThrow(new Exited(1))
   })
@@ -81,14 +81,14 @@ describe('designTokens.scan on a tree', () => {
       'apps/web/src/A.tsx': 'const c = "#ff0000"\n',
       'apps/web/src/__tests__/A.test.tsx': 'const c = "#ff0000"\n',
       'apps/web/src/B.test.ts': 'const c = "#ff0000"\n',
-      'apps/web/src/routeTree.gen.ts': 'const c = "#ff0000"\n',
+      'apps/web/src/routeTree.gen.ts': 'const c = "#ff0000"\n'
     }
     for (const [rel, text] of Object.entries(files)) {
       mkdirSync(join(root, rel, '..'), { recursive: true })
       writeFileSync(join(root, rel), text)
     }
     const found = designTokens.scan(root)
-    expect(found['raw-color']?.map((f) => f.file)).toEqual(['apps/web/src/A.tsx'])
+    expect(found['raw-color']?.map(f => f.file)).toEqual(['apps/web/src/A.tsx'])
     expect(designTokens.summary?.(root)).toBe('1 files scanned')
   })
 })

@@ -39,7 +39,7 @@ function defaultSeat(pilotId: string): SeatRead {
     activeEffects: [],
     resolving: null,
     ejected: false,
-    updatedAt: null,
+    updatedAt: null
   }
 }
 
@@ -52,9 +52,9 @@ export abstract class SeatTable {
   /** One seat per pilot the room holds; a pilot that never sat down has the default. */
   pilotSeats(): SeatRead[] {
     const rows = new Map(
-      this.store.rows('select * from seats').map((row) => [String(row.pilot_id), seatOf(row)])
+      this.store.rows('select * from seats').map(row => [String(row.pilot_id), seatOf(row)])
     )
-    return this.store.units('pilot').map((p) => rows.get(p.id) ?? defaultSeat(p.id))
+    return this.store.units('pilot').map(p => rows.get(p.id) ?? defaultSeat(p.id))
   }
 
   seat(pilotId: string): SeatRead | null {
@@ -68,7 +68,7 @@ export abstract class SeatTable {
    * assigns: the mech-to-pilot link is untouched.
    */
   board(actor: string, pilotId: string, mechId: string, at: number): void {
-    this.write(actor, pilotId, at, (seat) => {
+    this.write(actor, pilotId, at, seat => {
       const mech = this.writable(actor, mechId, 'mech')
       // A Mediator standing in may write both, but a pilot boards only its own player's mech.
       if (mech.ownerId !== this.store.unit(pilotId)?.ownerId) {
@@ -87,12 +87,12 @@ export abstract class SeatTable {
 
   /** Climb out, back on foot. */
   dismount(actor: string, pilotId: string, at: number): void {
-    this.write(actor, pilotId, at, (seat) => ({ ...remount(seat, FOOT), ejected: false }))
+    this.write(actor, pilotId, at, seat => ({ ...remount(seat, FOOT), ejected: false }))
   }
 
   /** The emergency exit: on foot, and marked ejected until the pilot next boards or dismounts. */
   eject(actor: string, pilotId: string, at: number): void {
-    this.write(actor, pilotId, at, (seat) => ({ ...remount(seat, FOOT), ejected: true }))
+    this.write(actor, pilotId, at, seat => ({ ...remount(seat, FOOT), ejected: true }))
   }
 
   setRange(actor: string, pilotId: string, range: string, at: number): void {
@@ -103,10 +103,10 @@ export abstract class SeatTable {
 
   /** Switch an activated effect on or off, by the ref that declares it (ADR-029 §4). */
   toggleEffect(actor: string, pilotId: string, ref: string, at: number): void {
-    this.write(actor, pilotId, at, (seat) => ({
+    this.write(actor, pilotId, at, seat => ({
       activeEffects: seat.activeEffects.includes(ref)
-        ? seat.activeEffects.filter((r) => r !== ref)
-        : [...seat.activeEffects, ref],
+        ? seat.activeEffects.filter(r => r !== ref)
+        : [...seat.activeEffects, ref]
     }))
   }
 
@@ -123,14 +123,14 @@ export abstract class SeatTable {
     follows?: unknown
   ): void {
     const parsed = SeatResolvingSchema.parse(resolving)
-    this.write(actor, pilotId, at, (seat) => {
+    this.write(actor, pilotId, at, seat => {
       followsSeat(seat, follows)
       return { resolving: parsed }
     })
   }
 
   clearResolving(actor: string, pilotId: string, at: number, follows?: unknown): void {
-    this.write(actor, pilotId, at, (seat) => {
+    this.write(actor, pilotId, at, seat => {
       followsSeat(seat, follows)
       return { resolving: null }
     })
@@ -206,6 +206,6 @@ export function seatOf(row: Record<string, unknown>): SeatRead {
     activeEffects: fromJson<string[]>(row.active_effects as string),
     resolving: fromJsonOrNull<SeatResolving>(row.resolving as string | null),
     ejected: row.ejected === 1,
-    updatedAt: Number(row.updated_at),
+    updatedAt: Number(row.updated_at)
   }
 }

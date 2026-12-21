@@ -25,18 +25,18 @@ describe('Read | Edit | Play', () => {
     )
     const group = screen.getByRole('group', { name: /pilot/i })
     const options = within(group).getAllByRole('button')
-    expect(options.map((o) => o.textContent)).toEqual(['Sheet', 'Edit', 'Open table'])
-    expect(options.map((o) => o.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false'])
+    expect(options.map(o => o.textContent)).toEqual(['Sheet', 'Edit', 'Open table'])
+    expect(options.map(o => o.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false'])
     fireEvent.click(within(group).getByRole('button', { name: 'Open table as Rook' }))
     expect(onPlay).toHaveBeenCalledTimes(1)
   })
 
   test('with nothing to play, Read | Edit alone; with no writes, Play alone', () => {
     const { unmount } = render(<SheetModeToggle mode={mode(true)} kind="mech" />)
-    expect(screen.getAllByRole('button').map((o) => o.textContent)).toEqual(['Sheet', 'Edit'])
+    expect(screen.getAllByRole('button').map(o => o.textContent)).toEqual(['Sheet', 'Edit'])
     unmount()
     render(<SheetModeToggle mode={null} kind="pilot" play={{ name: 'Rook', onPlay: () => {} }} />)
-    expect(screen.getAllByRole('button').map((o) => o.textContent)).toEqual(['Play solo'])
+    expect(screen.getAllByRole('button').map(o => o.textContent)).toEqual(['Play solo'])
   })
 
   // SB4-08: "Open table" read as something for a shared table to a Pilot with none.

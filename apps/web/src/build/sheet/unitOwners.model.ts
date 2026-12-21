@@ -23,12 +23,12 @@ export function ownersFromListing(
 ): OwnerOf {
   const lookup = {
     viewerId,
-    namesById: new Map(members.map((member) => [member.userId, member.displayName])),
+    namesById: new Map(members.map(member => [member.userId, member.displayName]))
   }
   const byKey = new Map<string, OwnerChip>()
   for (const [kind, rows] of [
     ['pilot', listing.pilots],
-    ['mech', listing.mechs],
+    ['mech', listing.mechs]
   ] as const) {
     for (const row of rows) {
       const id = rowAppId(row)

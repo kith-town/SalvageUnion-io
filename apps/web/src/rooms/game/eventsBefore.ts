@@ -63,7 +63,7 @@ export function trayNpc(
   const body = JSON.parse(String(row.body)) as { name?: unknown; currentHp?: unknown }
   return {
     name: typeof body.name === 'string' ? body.name : 'An NPC',
-    hp: typeof body.currentHp === 'number' ? body.currentHp : null,
+    hp: typeof body.currentHp === 'number' ? body.currentHp : null
   }
 }
 
@@ -96,7 +96,7 @@ function beforeAct(store: GameStore, name: GameActName, args: unknown): EventsBe
     case 'seats.toggleEffect': {
       const row = store.rows('select * from seats where pilot_id = ?', String(a.pilotId))[0]
       return {
-        effectOn: row !== undefined && seatOf(row).activeEffects.includes(String(a.ref)),
+        effectOn: row !== undefined && seatOf(row).activeEffects.includes(String(a.ref))
       }
     }
     case 'assign':
@@ -111,7 +111,7 @@ function beforeAct(store: GameStore, name: GameActName, args: unknown): EventsBe
     case 'session.end':
       return {
         session: store.rows('select 1 from session where id = 1').length > 0,
-        unapplied: unappliedOf(store, null),
+        unapplied: unappliedOf(store, null)
       }
     case 'downtime.advance':
     case 'downtime.setStep':
@@ -129,14 +129,13 @@ function beforeAct(store: GameStore, name: GameActName, args: unknown): EventsBe
       const was = name === 'downtime.begin' ? upNowOf(store) : null
       return {
         downtime: store.rows('select 1 from downtime_run where id = 1').length > 0,
-        unapplied: was === null ? [] : unappliedOf(store, [was]),
+        unapplied: was === null ? [] : unappliedOf(store, [was])
       }
     }
     case 'changeLog.reveal': {
       const row = store.rows('select after from change_log where id = ?', String(a.rollId))[0]
       return {
-        revealed:
-          typeof row?.after === 'string' && isRevealedRoll(JSON.parse(row.after) as unknown),
+        revealed: typeof row?.after === 'string' && isRevealedRoll(JSON.parse(row.after) as unknown)
       }
     }
     case 'scenes.setUpNow': {
@@ -154,7 +153,7 @@ function beforeAct(store: GameStore, name: GameActName, args: unknown): EventsBe
       )[0]
       return {
         stop: row !== undefined,
-        stopBy: (row?.shown_by as string | null | undefined) ?? null,
+        stopBy: (row?.shown_by as string | null | undefined) ?? null
       }
     }
     default:
@@ -181,22 +180,22 @@ export function unappliedOf(
 ): { pilotId: string; name: string; owes: boolean }[] {
   return store
     .rows('select pilot_id, resolving from seats where resolving is not null')
-    .map((row) => ({
+    .map(row => ({
       pilotId: String(row.pilot_id),
       resolving: JSON.parse(String(row.resolving)) as {
         name?: string
         applied?: boolean
         roll?: { band?: string }
         salvage?: unknown
-      },
+      }
     }))
     .filter(
-      (s) => (pilotIds === null || pilotIds.includes(s.pilotId)) && s.resolving.applied !== true
+      s => (pilotIds === null || pilotIds.includes(s.pilotId)) && s.resolving.applied !== true
     )
-    .map((s) => ({
+    .map(s => ({
       pilotId: s.pilotId,
       name: s.resolving.name ?? '',
-      owes: s.resolving.salvage != null || s.resolving.roll?.band === 'cascade',
+      owes: s.resolving.salvage != null || s.resolving.roll?.band === 'cascade'
     }))
 }
 

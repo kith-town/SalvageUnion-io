@@ -11,7 +11,7 @@ function makeControl(overrides: Partial<ReferenceEntityControl> = {}): Reference
     label: 'Test',
     onClick: () => {},
     ariaLabel: 'Test action',
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -19,13 +19,13 @@ function makeControl(overrides: Partial<ReferenceEntityControl> = {}): Reference
 const variantClass = (variant: 'default' | 'primary' | 'ink') =>
   buttonVariants({ variant })
     .split(' ')
-    .find((c) => c.startsWith('su-btn--')) as string
+    .find(c => c.startsWith('su-btn--')) as string
 
 describe('controlChips', () => {
   test('renders a button for each control', () => {
     const controls = [
       makeControl({ key: 'a', ariaLabel: 'Action A', label: 'A' }),
-      makeControl({ key: 'b', ariaLabel: 'Action B', label: 'B' }),
+      makeControl({ key: 'b', ariaLabel: 'Action B', label: 'B' })
     ]
     render(controlChips(controls))
     expect(screen.getByLabelText('Action A')).toBeTruthy()
@@ -107,7 +107,7 @@ describe('controlChips', () => {
   test('hidden controls are not rendered', () => {
     const controls = [
       makeControl({ key: 'visible', ariaLabel: 'Visible', label: 'Visible' }),
-      makeControl({ key: 'hidden', ariaLabel: 'Hidden', label: 'Hidden', hidden: true }),
+      makeControl({ key: 'hidden', ariaLabel: 'Hidden', label: 'Hidden', hidden: true })
     ]
     render(controlChips(controls))
     expect(screen.getByLabelText('Visible')).toBeTruthy()
@@ -142,7 +142,7 @@ describe('controlChips', () => {
   test('icon + no label renders an icon-only square button', () => {
     render(
       controlChips([
-        makeControl({ label: undefined, ariaLabel: 'Remove Charge', icon: RemoveGlyph }),
+        makeControl({ label: undefined, ariaLabel: 'Remove Charge', icon: RemoveGlyph })
       ])
     )
     const button = screen.getByLabelText('Remove Charge')
@@ -157,7 +157,7 @@ describe('controlChips', () => {
     // or pseudo-element utility that merely CONTAINS a size (`before:h-8`,
     // `sm:w-8`) — which sizes something other than this box, and is not what
     // this assertion is about.
-    const sized = button.className.split(/\s+/).filter((c) => /^[hw]-\d/.test(c))
+    const sized = button.className.split(/\s+/).filter(c => /^[hw]-\d/.test(c))
     expect(sized).toEqual([])
     // The provided icon renders inside.
     expect(screen.getByTestId('remove-glyph')).toBeTruthy()
@@ -170,8 +170,8 @@ describe('controlChips', () => {
           label: undefined,
           ariaLabel: 'Remove Charge',
           icon: RemoveGlyph,
-          variant: 'danger',
-        }),
+          variant: 'danger'
+        })
       ])
     )
     // Remove is the one control in the strip that DESTROYS something; in
@@ -202,8 +202,8 @@ describe('controlChips', () => {
           label: undefined,
           ariaLabel: 'Remove',
           icon: RemoveGlyph,
-          onClick: handleClick,
-        }),
+          onClick: handleClick
+        })
       ])
     )
     fireEvent.click(screen.getByLabelText('Remove'))

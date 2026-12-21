@@ -39,8 +39,8 @@ function keys(): ReadonlySet<string> {
  */
 export function grantorsOf(schema: string, entity: { name: string }): RefAbility[] {
   if (!isGrantedOnly(schema, entity)) return []
-  return SalvageUnionReference.Abilities.all().filter((ability) =>
-    (ability.grants ?? []).some((grant) => grant.schema === schema && grant.name === entity.name)
+  return SalvageUnionReference.Abilities.all().filter(ability =>
+    (ability.grants ?? []).some(grant => grant.schema === schema && grant.name === entity.name)
   )
 }
 

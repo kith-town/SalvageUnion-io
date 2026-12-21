@@ -16,14 +16,14 @@ export type ReactorCondition = 'Shutdown' | 'Vulnerable' | 'Destroyed'
 const FLAGS = [
   ['shutdown', 'Shutdown'],
   ['vulnerable', 'Vulnerable'],
-  ['destroyed', 'Destroyed'],
+  ['destroyed', 'Destroyed']
 ] as const satisfies readonly (readonly [string, ReactorCondition])[]
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.toLowerCase()
 
 /** The list carries the label, in any case. */
 export function hasCondition(conditions: readonly string[], label: string): boolean {
-  return conditions.some((c) => same(c, label))
+  return conditions.some(c => same(c, label))
 }
 
 /** The list with the label on (added once) or off (every spelling of it removed). */
@@ -32,7 +32,7 @@ export function withCondition(
   label: ReactorCondition,
   on: boolean
 ): string[] {
-  if (!on) return conditions.filter((c) => !same(c, label))
+  if (!on) return conditions.filter(c => !same(c, label))
   return hasCondition(conditions, label) ? [...conditions] : [...conditions, label]
 }
 

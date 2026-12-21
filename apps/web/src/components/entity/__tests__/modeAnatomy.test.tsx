@@ -20,7 +20,7 @@ const MODES: Record<string, EntityMode> = {
   read: { kind: 'read' },
   link: { kind: 'link', href: '/systems/salvaging-drill/' },
   'select, chosen': { kind: 'select', role: 'radio', selected: true, onSelect: () => {} },
-  'select, not chosen': { kind: 'select', role: 'toggle', selected: false, onSelect: () => {} },
+  'select, not chosen': { kind: 'select', role: 'toggle', selected: false, onSelect: () => {} }
 }
 
 /** The form's parts in document order, and its chips' text. */
@@ -28,10 +28,10 @@ function anatomy(size: 'compact' | 'mini', mode: EntityMode) {
   const { container, unmount } = render(
     <Entity size={size} context="loadout" entity={drill()} mode={mode} />
   )
-  const parts = [...container.querySelectorAll('[class*="su-entity-"]')].map((el) =>
-    [...el.classList].filter((c) => c.startsWith('su-entity-')).join('.')
+  const parts = [...container.querySelectorAll('[class*="su-entity-"]')].map(el =>
+    [...el.classList].filter(c => c.startsWith('su-entity-')).join('.')
   )
-  const chips = [...container.querySelectorAll('[data-chip-class]')].map((lane) =>
+  const chips = [...container.querySelectorAll('[data-chip-class]')].map(lane =>
     (lane.textContent ?? '').replace(/\s+/g, ' ').trim()
   )
   unmount()

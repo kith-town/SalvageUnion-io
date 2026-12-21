@@ -15,7 +15,7 @@ const TURRET = 'automated-weapon-turret'
 function turretModel() {
   const system = resolveSystem(TURRET)
   const action = system ? (SalvageUnionReference.resolveActions(system) ?? [])[0] : undefined
-  const choice = action?.choices?.find((c) => c.source?.kind === 'systemVariant')
+  const choice = action?.choices?.find(c => c.source?.kind === 'systemVariant')
   const option = choice?.source?.kind === 'systemVariant' ? choice.source.options[0] : undefined
   if (!choice || !option?.name) throw new Error('no Turret Model choice')
   return { choice, model: option.name }

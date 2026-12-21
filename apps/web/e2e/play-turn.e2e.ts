@@ -11,7 +11,7 @@ import {
   pilotPlayPath,
   pinnedVitals,
   situation,
-  WIDE,
+  WIDE
 } from './_play'
 import { findSearchWidths } from './_searchWidth'
 import { setUpTable } from './_table'
@@ -95,7 +95,7 @@ async function boardedTurn(page: Page): Promise<string> {
 async function expectOnFeed(page: Page, action: string): Promise<void> {
   const feed = page.getByRole('list', { name: 'Feed' })
   await expect(feed.getByText(new RegExp(`^You · ${escapeRegExp(action)} · 14\\b`))).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
 }
 
@@ -131,7 +131,7 @@ test('a boarded turn on the columns: board, use, roll, apply', { tag: '@pr' }, a
 })
 
 test('a boarded turn on a 390 × 844 phone: the Act tab, then Rolls', { tag: '@pr' }, async ({
-  page,
+  page
 }) => {
   test.setTimeout(6 * 60_000)
   await setUpTable(page)
@@ -168,7 +168,7 @@ test('a boarded turn on a 390 × 844 phone: the Act tab, then Rolls', { tag: '@p
 })
 
 test('table mode on a 390 × 844 phone: one tap a roll, one tap a vital, remembered', {
-  tag: '@pr',
+  tag: '@pr'
 }, async ({ page }) => {
   test.setTimeout(6 * 60_000)
   await setUpTable(page)

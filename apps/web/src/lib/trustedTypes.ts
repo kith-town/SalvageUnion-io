@@ -54,6 +54,6 @@ export function installTrustedTypesPolicy(
   if (!factory || factory.defaultPolicy) return
   const { origin } = host.location
   factory.createPolicy('default', {
-    createScriptURL: (input) => allowScriptUrl(input, origin),
+    createScriptURL: input => allowScriptUrl(input, origin)
   })
 }

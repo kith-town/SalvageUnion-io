@@ -8,7 +8,7 @@ export const Route = createFileRoute('/sign-out')({
   head: () => ({ meta: [{ title: pageTitle(routesCopy('signOut')) }] }),
   validateSearch: (search: Record<string, unknown>): { to?: string } =>
     typeof search.to === 'string' ? { to: search.to } : {},
-  component: SignOutRoute,
+  component: SignOutRoute
 })
 
 function SignOutRoute() {

@@ -71,7 +71,7 @@ export function UnionBarSlots({
   mobileActions,
   drawerSearch,
   drawerExtra,
-  barHidden = false,
+  barHidden = false
 }: UnionBarSlotsProps) {
   // No router in a component test: the bar's links then stay plain anchors.
   const router = useRouter({ warn: false })
@@ -96,7 +96,7 @@ export function UnionBarSlots({
   // route it was served on (`markUnionRoute`), and this moves the mark with
   // you. A layout effect, so a route change repaints the bar with the page.
   // A page may say its own tab (a pilot in a Game is under Games, `useBarMode`).
-  const held = useBarModeStore((s) => s.mode)
+  const held = useBarModeStore(s => s.mode)
   const mode = held ?? unionHere(pathname)
   useLayoutEffect(() => {
     const bar = document.querySelector('.su-union-bar')
@@ -115,7 +115,7 @@ export function UnionBarSlots({
   const fill: Record<UnionSlot, ReactNode> = { search, actions, mobile }
   return (
     <>
-      {UNION_SLOTS.map((name) => {
+      {UNION_SLOTS.map(name => {
         const element = slots[name]
         return element && fill[name] ? createPortal(fill[name], element, name) : null
       })}

@@ -37,7 +37,7 @@ import {
   Tags,
   toast,
   tokens,
-  traitTags,
+  traitTags
 } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import type { Confirm } from '../../components/shared/useConfirm'
@@ -51,7 +51,7 @@ import {
   npcCurrentHP,
   npcDesignHref,
   resolveNpcAction,
-  slotPhrase,
+  slotPhrase
 } from '../../lib/npcs/npcModel'
 import { npcTemplateArt } from '../../lib/photos/defaultArt'
 import { runWrite } from '../../lib/runWrite'
@@ -83,7 +83,7 @@ import { deleteNpcDesign } from './redesign.model'
 
 // Edit's stat block: only an Edit press loads the designer's fields.
 const NpcSheetDesign = lazy(() =>
-  import('./NpcSheetDesign').then((m) => ({ default: m.NpcSheetDesign }))
+  import('./NpcSheetDesign').then(m => ({ default: m.NpcSheetDesign }))
 )
 
 /** Where the NPC crews, when it does. */
@@ -119,14 +119,14 @@ const FIELDS = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 const SHEET = {
   containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[24],
+  gap: tokens.space[24]
 } satisfies CSSProperties
 
 /** How long the copy's toast stays: long enough to reach for "Open the copy". */
@@ -135,7 +135,7 @@ const COPY_TOAST_MS = 20_000
 const ACTIONS = {
   alignItems: 'center',
   display: 'flex',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 export function NpcSheet({
@@ -146,7 +146,7 @@ export function NpcSheet({
   confirm,
   onDeleted,
   onOpenCopy,
-  readOnlyNote,
+  readOnlyNote
 }: NpcSheetProps) {
   const [shareOpen, setShareOpen] = useState(false)
   const { canWrite, status } = useSync()
@@ -175,7 +175,7 @@ export function NpcSheet({
         // With the way to the copy it stays as a toast with an action does (K5).
         ...(onOpenCopy
           ? { action: { label: npcCopy('openTheCopy'), onClick: () => onOpenCopy(created.id) } }
-          : { duration: COPY_TOAST_MS }),
+          : { duration: COPY_TOAST_MS })
       })
     })
   }
@@ -198,7 +198,7 @@ export function NpcSheet({
     }
     const asked = ROW_ACTION_COPY.deleteNpc(
       npc.name,
-      fielding.map((encounter) => encounter.name)
+      fielding.map(encounter => encounter.name)
     )
     confirm?.({
       ...asked,
@@ -207,15 +207,15 @@ export function NpcSheet({
             npcCopy('deleteBodyCrewing', {
               name: npc.name,
               slot: slotPhrase(crewing.slot),
-              crawler: crewing.crawlerName,
+              crawler: crewing.crawlerName
             }),
-            ...asked.body.slice(1),
+            ...asked.body.slice(1)
           ]
         : asked.body,
       onConfirm: async () => {
         await deleteNpcDesign(npc.id)
         onDeleted?.()
-      },
+      }
     })
   }
 
@@ -287,9 +287,9 @@ export function NpcSheet({
 
   const hp = npcCurrentHP(view)
   const npcActions = npc.actions
-    .map((slug) => resolveNpcAction(slug))
-    .filter((action) => action !== null)
-    .map((action) => ({ ...action, schemaName: 'actions' }))
+    .map(slug => resolveNpcAction(slug))
+    .filter(action => action !== null)
+    .map(action => ({ ...action, schemaName: 'actions' }))
   const traits = traitTags(toEntityModel(npcAsReferenceEntity(view)).traits)
 
   return (
@@ -330,7 +330,7 @@ export function NpcSheet({
                           name={npc.name}
                           onChange={
                             editable
-                              ? (photo) =>
+                              ? photo =>
                                   useUnits
                                     .getState()
                                     .update('npc', npc.id, { photo }, LIVE_SHEET_MANUAL)
@@ -364,7 +364,7 @@ export function NpcSheet({
                                   patch({ motto: next.trim() || undefined }),
                                 onDetailChange: (next: string) =>
                                   patch({ description: next.trim() || undefined }),
-                                onFactsChange: (next: string[]) => patch({ facts: next }),
+                                onFactsChange: (next: string[]) => patch({ facts: next })
                               }
                             : {})}
                         />
@@ -388,7 +388,7 @@ export function NpcSheet({
                         vital={npc.damageType === 'SP' ? 'sp' : 'hp'}
                         value={hp}
                         max={npc.hitPoints}
-                        onChange={editable ? (next) => patch({ currentHP: next }) : undefined}
+                        onChange={editable ? next => patch({ currentHP: next }) : undefined}
                         readOnly={!editable}
                       />
                     ) : undefined

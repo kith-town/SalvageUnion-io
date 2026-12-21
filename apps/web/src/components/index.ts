@@ -126,12 +126,12 @@ export { defineSearchBox } from './compositions/defineSearchBox'
 // digestColumnsTable — a two-roll columns table (Callsign) as its columns
 export type {
   DigestedColumnsColumn,
-  RollTableType,
+  RollTableType
 } from './compositions/digestRollTable'
 export {
   digestColumnsTable,
   digestRollTable,
-  withNothingHappens,
+  withNothingHappens
 } from './compositions/digestRollTable'
 export { EntitySearcher } from './compositions/EntitySearcher'
 export type { FooterFoot } from './compositions/Footer'
@@ -151,7 +151,7 @@ export {
   ogCardDescription,
   ogCardThemeColor,
   ogCardTitle,
-  ogReferenceAddressFits,
+  ogReferenceAddressFits
 } from './compositions/ogCardText'
 // PickDialog — the one pick dialog (ruleset §6.6): Compacts in select mode, one radio group.
 // RollTableInstrument — THE roll table (hard rule R8): a card's, a guide step's and
@@ -240,7 +240,7 @@ export {
   relation,
   Tag,
   Tags,
-  traitTags,
+  traitTags
 } from './entity'
 // THE ENTITY DISPLAY LANGUAGE (docs/design-system/entity-display-language.md):
 // `<Entity form mode>` draws a game entity from its model; the surface supplies
@@ -260,7 +260,7 @@ export type {
   LedgerGroup,
   LedgerRow,
   LedgerSelect,
-  LedgerSort,
+  LedgerSort
 } from './entity/Ledger'
 export { Ledger } from './entity/Ledger'
 export type { LinkedUnit } from './entity/LinkedUnits'
@@ -281,7 +281,7 @@ export type { EntityFormModel, EntityMode } from './entity/types'
 export { Content } from './referenceEntity/Content'
 export {
   abilityTreeNeighbours,
-  grantedByNeighbours,
+  grantedByNeighbours
 } from './referenceEntity/card/abilityTreeRelations'
 // EntityCardIdentityFooter — a card's foot band and its cite cut-out (ruleset
 // Source 2); a Ledger, a rule brief and the Buy panel wear it too.

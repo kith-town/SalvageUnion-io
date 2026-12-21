@@ -31,7 +31,7 @@ const juryRig = () => need(SalvageUnionReference.Abilities.getByName('Jury Rig')
 const auger = () => need(SalvageUnionReference.Actions.getByName('Auger'), 'auger')
 
 const fills = (container: HTMLElement) =>
-  [...container.querySelectorAll<HTMLElement>('[data-fill]')].map((el) => el.dataset.fill)
+  [...container.querySelectorAll<HTMLElement>('[data-fill]')].map(el => el.dataset.fill)
 
 describe('have vs do', () => {
   test('decided by data shape: an ability and an action DO, a system HAS', () => {
@@ -64,9 +64,9 @@ describe('actions nest', () => {
     // A card is level 1, so its actions are level 2: no frame inside its own.
     expect(container.querySelectorAll('.su-ec-frame .su-ec-frame')).toHaveLength(0)
     const tokens = container.querySelectorAll('.su-entity-mini[data-contentful]')
-    expect([...tokens].map((t) => t.querySelector('.su-entity-mini__name')?.textContent)).toEqual([
+    expect([...tokens].map(t => t.querySelector('.su-entity-mini__name')?.textContent)).toEqual([
       'Auger (Action)',
-      'Drill (Action)',
+      'Drill (Action)'
     ])
     // The card's own tone header is its only band.
     expect(fills(container)).toEqual(['tone'])
@@ -92,13 +92,13 @@ describe('actions nest', () => {
     const heads = [
       ...container.querySelectorAll<HTMLElement>(
         '.su-entity-mini[data-contentful] .su-entity-mini__chips'
-      ),
+      )
     ]
     expect(heads).toHaveLength(2)
     for (const chips of heads) {
       // A lane with a chip in it; +MORE's slot (C5) holds none until it is drawn.
       const last = [...chips.children]
-        .filter((lane) => lane.querySelector(':scope > :not(.su-chip-more-slot)'))
+        .filter(lane => lane.querySelector(':scope > :not(.su-chip-more-slot)'))
         .at(-1)
       const cost = last?.querySelector('.su-cost') ?? last
       expect(cost?.textContent).toContain('1 EP')
@@ -149,7 +149,7 @@ describe('nesting legibility', () => {
   test('the drone stacks with no stamp or tray label, and hides the prose its parent prints', () => {
     // On a Page the drone is a level-1 card (N1).
     const { container } = render(<ReferenceEntityCard data={sestra()} presentation="page" />)
-    const drone = [...container.querySelectorAll<HTMLElement>('.su-ec-frame')].find((frame) =>
+    const drone = [...container.querySelectorAll<HTMLElement>('.su-ec-frame')].find(frame =>
       frame.textContent?.includes('Hover Locomotion System')
     )
     if (!drone) throw new Error('no drone card')
@@ -180,7 +180,7 @@ describe('nesting legibility', () => {
     expect(screen.queryByRole('button', { name: 'Open Hover Locomotion System' })).toBeNull()
     // One card: its patterns are Minis with their description (E6), never a frame of the drone's.
     const frames = [...container.querySelectorAll('.su-ec-frame')]
-    expect(frames.filter((f) => !f.closest('.su-entity-mini-list'))).toHaveLength(1)
+    expect(frames.filter(f => !f.closest('.su-entity-mini-list'))).toHaveLength(1)
   })
 
   test('proseKey matches the same sentence through the chassis token', () => {
@@ -190,7 +190,7 @@ describe('nesting legibility', () => {
     const kept = hideShownProse(
       [
         { type: 'paragraph', value: 'The Little Sestra comes with a single Sestra Drone.' },
-        { type: 'paragraph', value: 'It functions effectively as a Mech, but cannot Push.' },
+        { type: 'paragraph', value: 'It functions effectively as a Mech, but cannot Push.' }
       ],
       [parent],
       'Little Sestra'
@@ -207,7 +207,7 @@ describe('the user-made flag', () => {
     const stamp = screen.getByText('Homebrew')
     expect(stamp.getAttribute('title')).toBe('Made by a player, not from the Workshop Manual')
     const dashed = [...container.querySelectorAll<HTMLElement>('div')].filter(
-      (el) => el.style.borderStyle === 'dashed' || el.style.borderTopStyle === 'dashed'
+      el => el.style.borderStyle === 'dashed' || el.style.borderTopStyle === 'dashed'
     )
     // No dashed frame or foot rule: the stamp marks it.
     expect(dashed).toEqual([])

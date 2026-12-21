@@ -74,7 +74,7 @@ function world(over: Partial<CallDeps> = {}) {
           if (error instanceof RoomRefusal) return { ok: false, refusal: error.message }
           throw error
         }
-      },
+      }
     } as unknown as GameRoomStub
     games.set(gameId, stub)
     return stub
@@ -102,11 +102,11 @@ function world(over: Partial<CallDeps> = {}) {
         },
         leftGame: async (gameId: string) => {
           notesOf(discordId).delete(gameId)
-        },
+        }
       }) as never,
     bot: undefined,
     newId: () => `id-${++ids}`,
-    ...over,
+    ...over
   }
   const call = async (
     name: string,
@@ -131,7 +131,7 @@ describe('the Games calls', () => {
     await game(live).act(ORG.discordId, 'session.start', {} as never)
     // Its creator is its Mediator: their door is Mediate.
     expect(await call('games.liveSessions', {})).toEqual([
-      { gameId: live, name: 'Rust Choir', startedAt: expect.any(Number), mediator: true },
+      { gameId: live, name: 'Rust Choir', startedAt: expect.any(Number), mediator: true }
     ])
     // Somebody who is in neither Game hears of none.
     expect(await call('games.liveSessions', {}, PLAYER)).toEqual([])
@@ -141,10 +141,10 @@ describe('the Games calls', () => {
     await game(live).act(PLAYER.discordId, 'createUnit', {
       id: 'p1',
       kind: 'pilot',
-      body: pilotFixture({ id: 'p1', name: 'Brick' }),
+      body: pilotFixture({ id: 'p1', name: 'Brick' })
     } as never)
     expect(await call('games.liveSessions', {}, PLAYER)).toEqual([
-      { gameId: live, name: 'Rust Choir', startedAt: expect.any(Number), pilotId: 'p1' },
+      { gameId: live, name: 'Rust Choir', startedAt: expect.any(Number), pilotId: 'p1' }
     ])
     expect(quiet).not.toBe(live)
   })
@@ -153,22 +153,22 @@ describe('the Games calls', () => {
     const { call, deps, game } = world()
     const gameId = (await call('games.create', { name: ' Tenacity ' })) as string
     expect(await call('games.listMine', {})).toEqual([
-      expect.objectContaining({ _id: gameId, name: 'Tenacity', memberCount: 1 }),
+      expect.objectContaining({ _id: gameId, name: 'Tenacity', memberCount: 1 })
     ])
     const code = (await call('invites.link', { gameId })) as string
     expect(await invitePreview(deps.db, code.toLowerCase())).toEqual({
       gameName: 'Tenacity',
-      mediatedBy: 'Org',
+      mediatedBy: 'Org'
     })
     expect(await call('invites.redeem', { code }, PLAYER)).toEqual({ kind: 'joined', gameId })
     expect(await call('games.listMine', {}, PLAYER)).toEqual([
-      expect.objectContaining({ _id: gameId }),
+      expect.objectContaining({ _id: gameId })
     ])
     const members = await game(gameId).act('d-org', 'members', undefined as never)
     if (!members.ok) throw new Error(members.refusal)
-    expect(members.value.map((m) => [m.userId, m.displayName])).toEqual([
+    expect(members.value.map(m => [m.userId, m.displayName])).toEqual([
       ['d-org', 'Org'],
-      ['d-player', 'Rosa'],
+      ['d-player', 'Rosa']
     ])
     // Handed over: the player keeps the Game now, and its creator plays on.
     await call('games.setMediator', { gameId, userId: 'd-player', mediator: true })
@@ -185,16 +185,16 @@ describe('the Games calls', () => {
     await call('games.update', { gameId, name: 'Rust Coast', description: 'A long haul north.' })
     expect(await call('games.get', { gameId }, PLAYER)).toMatchObject({
       name: 'Rust Coast',
-      description: 'A long haul north.',
+      description: 'A long haul north.'
     })
     expect(await invitePreview(deps.db, code)).toEqual({
       gameName: 'Rust Coast',
       mediatedBy: 'Org',
-      description: 'A long haul north.',
+      description: 'A long haul north.'
     })
     expect(await gameCall('games.update', { gameId, name: 'Mine' }, PLAYER, deps)).toEqual({
       ok: false,
-      refusal: 'Only the Mediator can do that',
+      refusal: 'Only the Mediator can do that'
     })
   })
 
@@ -206,7 +206,7 @@ describe('the Games calls', () => {
     const plan = {
       schemaVersion: 1,
       notes: 'Glass Wastes',
-      sessions: [{ id: 's1', date: '2026-12-01', note: 'Ambush' }],
+      sessions: [{ id: 's1', date: '2026-12-01', note: 'Ambush' }]
     }
     await call('plan.set', { gameId, plan })
     expect(await call('plan.get', { gameId })).toEqual(plan)
@@ -215,12 +215,12 @@ describe('the Games calls', () => {
     expect(await gameCall('plan.mine', { gameId }, PLAYER, deps)).toEqual({ ok: true, value: null })
     expect(await call('plan.mine', { gameId })).toEqual({
       notes: 'Glass Wastes',
-      sessions: [{ date: '2026-12-01', note: 'Ambush' }],
+      sessions: [{ date: '2026-12-01', note: 'Ambush' }]
     })
     // What is not a plan is refused before it reaches the room.
     expect(await gameCall('plan.set', { gameId, plan: { notes: 1 } }, ORG, deps)).toEqual({
       ok: false,
-      refusal: 'Not what that call takes',
+      refusal: 'Not what that call takes'
     })
   })
 
@@ -229,7 +229,7 @@ describe('the Games calls', () => {
     const mine = (await call('games.create', { name: 'Tenacity' })) as string
     expect(await call('games.get', { gameId: mine })).toMatchObject({
       mediator: true,
-      tableRunner: true,
+      tableRunner: true
     })
   })
 
@@ -244,7 +244,7 @@ describe('the Games calls', () => {
     // A profile name outranks Discord's; Discord's is read as it is now.
     expect(await call('games.names', { gameId }, PLAYER)).toEqual({
       'd-org': 'Org',
-      'd-player': 'Rosa',
+      'd-player': 'Rosa'
     })
     await db.prepare("update accounts set name = 'Rosa B' where discord_id = 'd-player'").run()
     expect(await call('games.names', { gameId })).toEqual({ 'd-org': 'Org', 'd-player': 'Rosa B' })
@@ -257,7 +257,7 @@ describe('the Games calls', () => {
     const { call, deps, notesOf } = world()
     const gameId = (await call('games.create', { name: 'Tenacity' })) as string
     const fromTemplate = (await call('templates.createGame', {
-      templateId: 'starter-set',
+      templateId: 'starter-set'
     })) as string
     await call('invites.redeem', { code: await call('invites.link', { gameId }) }, PLAYER)
     expect(await gameCall('games.create', { name: ' ' }, ORG, deps)).toMatchObject({ ok: false })
@@ -269,13 +269,13 @@ describe('the Games calls', () => {
     const w = world()
     const templates = (await w.call('templates.list', {}, null)) as { id: string }[]
     const gameId = (await w.call('templates.createGame', {
-      templateId: templates[0]?.id,
+      templateId: templates[0]?.id
     })) as string
     const listed = await listing(w, gameId)
     expect(listed.pilots).toHaveLength(6)
-    expect(listed.pilots.every((p) => p.ownerId === null)).toBe(true)
+    expect(listed.pilots.every(p => p.ownerId === null)).toBe(true)
     expect(listed.primaryCrawlerId).toBe(listed.crawlers[0]?._id as string)
-    expect(listed.softLinks.filter((l) => l.type === 'pilot-to-crawler')).toHaveLength(6)
+    expect(listed.softLinks.filter(l => l.type === 'pilot-to-crawler')).toHaveLength(6)
     expect(await listing(w, gameId, PLAYER.discordId)).toMatchObject({ pilots: [] })
   })
 
@@ -283,12 +283,12 @@ describe('the Games calls', () => {
     const { deps } = world()
     expect(await gameCall('games.listMine', {}, null, deps)).toEqual({
       ok: false,
-      refusal: 'Sign in first',
+      refusal: 'Sign in first'
     })
     expect(await gameCall('games.nope', {}, ORG, deps)).toBeNull()
     expect(await gameCall('invites.redeem', { code: 'NOPE' }, ORG, deps)).toEqual({
       ok: false,
-      refusal: 'That invite link is not valid',
+      refusal: 'That invite link is not valid'
     })
   })
 
@@ -300,7 +300,7 @@ describe('the Games calls', () => {
     expect(await gameCall('games.get', null, ORG, deps)).toEqual(refused)
     expect(await gameCall('games.create', { name: 'x'.repeat(81) }, ORG, deps)).toEqual({
       ok: false,
-      refusal: 'A Game’s name is at most 80 characters',
+      refusal: 'A Game’s name is at most 80 characters'
     })
   })
 })
@@ -309,7 +309,7 @@ describe('the Games calls', () => {
 async function listing(w: ReturnType<typeof world>, gameId: string, actor = 'd-org') {
   const room = w.game(gameId)
   const [units, links, read] = await Promise.all(
-    (['units', 'links', 'read'] as const).map((name) => room.act(actor, name, undefined as never))
+    (['units', 'links', 'read'] as const).map(name => room.act(actor, name, undefined as never))
   )
   const value = <T>(answer: unknown) => (answer as { ok: boolean; value: T }).value
   const listed =
@@ -318,11 +318,11 @@ async function listing(w: ReturnType<typeof world>, gameId: string, actor = 'd-o
     ) ?? []
   return {
     pilots: listed
-      .filter((u) => u.kind === 'pilot')
-      .map((u) => ({ _id: u.id, ownerId: u.ownerId, body: u.body })),
-    crawlers: listed.filter((u) => u.kind === 'crawler').map((u) => ({ _id: u.id })),
+      .filter(u => u.kind === 'pilot')
+      .map(u => ({ _id: u.id, ownerId: u.ownerId, body: u.body })),
+    crawlers: listed.filter(u => u.kind === 'crawler').map(u => ({ _id: u.id })),
     softLinks: value<{ type: string }[]>(links) ?? [],
-    primaryCrawlerId: value<{ primaryCrawlerId: string | null } | null>(read)?.primaryCrawlerId,
+    primaryCrawlerId: value<{ primaryCrawlerId: string | null } | null>(read)?.primaryCrawlerId
   }
 }
 
@@ -340,7 +340,7 @@ describe('who holds what in a Game', () => {
     const [pilot, other] = listed.pilots
     const crawler = listed.crawlers[0]?._id as string
     const ownerOf = async (id: string | undefined) =>
-      (await listing(w, gameId)).pilots.find((p) => p._id === id)?.ownerId
+      (await listing(w, gameId)).pilots.find(p => p._id === id)?.ownerId
     await w.call('ownership.assign', { gameId, entityId: pilot?._id })
     expect(await ownerOf(pilot?._id)).toBe('d-org')
     await w.call('ownership.unassign', { gameId, entityId: pilot?._id })
@@ -356,7 +356,7 @@ describe('who holds what in a Game', () => {
     expect(await w.call('invites.reset', { gameId })).toEqual(expect.any(String))
     expect(await gameCall('games.destroy', { gameId }, PLAYER, w.deps)).toEqual({
       ok: false,
-      refusal: expect.any(String),
+      refusal: expect.any(String)
     })
     expect(await w.call('games.destroy', { gameId })).toBeNull()
   })
@@ -385,7 +385,7 @@ describe('where a unit is, and a move between rooms', () => {
     refuseLease: async () => {
       calls.push('refuseLease')
       return 'refused'
-    },
+    }
   })
 
   test('a unit on the shelf, in a Game, or nowhere the player can see', async () => {
@@ -396,15 +396,15 @@ describe('where a unit is, and a move between rooms', () => {
     expect(await w.call('entities.locate', { kind: 'pilot', id: 'shelf-1' })).toEqual({
       id: 'shelf-1',
       gameId: null,
-      mayEdit: true,
+      mayEdit: true
     })
     expect(await w.call('entities.locate', { kind: 'pilot', id: pilot })).toEqual({
       id: pilot,
       gameId,
-      mayEdit: false,
+      mayEdit: false
     })
     expect(await w.call('entities.locate', { kind: 'crawler', id: crawler })).toMatchObject({
-      mayEdit: true,
+      mayEdit: true
     })
     expect(await w.call('entities.locate', { kind: 'crawler', id: crawler }, PLAYER)).toMatchObject(
       { mayEdit: false }
@@ -417,13 +417,13 @@ describe('where a unit is, and a move between rooms', () => {
     const base = world()
     const w = world({
       account: () => shelf(calls) as never,
-      game: (id) => ({ ...base.game(id), ...shelf(calls) }) as never,
+      game: id => ({ ...base.game(id), ...shelf(calls) }) as never
     })
     const move = (gameId: string | null, appId = 'shelf-1') =>
       gameCall('entities.move', { kind: 'pilot', appId, gameId }, ORG, w.deps)
     expect(await move(null, 'gone')).toEqual({
       ok: false,
-      refusal: 'That build could not be found',
+      refusal: 'That build could not be found'
     })
     expect(await move(null)).toEqual({ ok: true, value: null })
     expect(calls).toEqual([])
@@ -438,13 +438,13 @@ describe('where a unit is, and a move between rooms', () => {
     const base = world()
     const w = world({
       account: () => shelf(calls) as never,
-      game: (id) =>
+      game: id =>
         ({
           ...base.game(id),
           ...shelf(calls, () => {
             throw failure
-          }),
-        }) as never,
+          })
+        }) as never
     })
     const move = () =>
       gameCall('entities.move', { kind: 'pilot', appId: 'shelf-1', gameId: 'g-1' }, ORG, w.deps)
@@ -477,13 +477,13 @@ describe("Discord's channels", () => {
           gameName: expect.any(String),
           // Its creator is its Mediator, who binds its channel (ADR-068 §6).
           mayBind: true,
-          binding: { channelId: 'c-game', channelName: '#c-game', boundAt: 5 },
-        },
-      ],
+          binding: { channelId: 'c-game', channelName: '#c-game', boundAt: 5 }
+        }
+      ]
     })
     expect(await w.call('channelBindings.current', {})).toMatchObject({ channelId: 'c-solo' })
     expect(await w.call('channelBindings.current', { gameId })).toMatchObject({
-      channelId: 'c-game',
+      channelId: 'c-game'
     })
     expect(await w.call('channelBindings.current', {}, PLAYER)).toBeNull()
     expect(await w.call('channelBindings.current', { gameId: 'g-elsewhere' })).toBeNull()
@@ -498,13 +498,13 @@ describe("Discord's channels", () => {
       channelId: 'c-solo',
       channelName: '#c-solo',
       boundAt: 5,
-      own: true,
+      own: true
     })
     bind(w, 'c-game', gameId)
     expect(await w.call('channelBindings.current', { gameId })).toEqual({
       channelId: 'c-game',
       channelName: '#c-game',
-      boundAt: 5,
+      boundAt: 5
     })
   })
 
@@ -515,17 +515,17 @@ describe("Discord's channels", () => {
       gameCall('channelBindings.postRoll', { roll, ...args }, who, w.deps)
     expect(await post({ gameId: 'g-elsewhere' })).toEqual({
       ok: false,
-      refusal: 'Not a member of this Game',
+      refusal: 'Not a member of this Game'
     })
     expect(await post({ gameId })).toEqual({ ok: true, value: { kind: 'unbound' } })
     bind(w, 'c-game', gameId)
     expect(await post({ gameId, roll: { tableName: 'Core Mechanic', rolls: [0] } })).toEqual({
       ok: true,
-      value: { kind: 'failed', channelId: 'c-game', message: 'That roll cannot be posted.' },
+      value: { kind: 'failed', channelId: 'c-game', message: 'That roll cannot be posted.' }
     })
     expect(await post({ gameId })).toEqual({
       ok: true,
-      value: { kind: 'failed', channelId: 'c-game', message: 'Posting to Discord is not set up.' },
+      value: { kind: 'failed', channelId: 'c-game', message: 'Posting to Discord is not set up.' }
     })
   })
 
@@ -537,8 +537,8 @@ describe("Discord's channels", () => {
         fetch: (async (url: string, init: RequestInit) => {
           sent.push({ url, body: JSON.parse(init.body as string) })
           return reply()
-        }) as never,
-      },
+        }) as never
+      }
     })
     const { gameId, listed } = await starterGame(w)
     const pilot = listed.pilots[0]
@@ -548,7 +548,7 @@ describe("Discord's channels", () => {
       gameCall('channelBindings.postRoll', { roll, ...args }, ORG, w.deps)
     expect(await post({ gameId, pilotId: pilot?._id })).toEqual({
       ok: true,
-      value: { kind: 'posted', channelId: 'c-game', messageId: 'm-1' },
+      value: { kind: 'posted', channelId: 'c-game', messageId: 'm-1' }
     })
     expect(sent[0]?.url).toBe(relayUrl(BOT_RELAY_POST_ROLL_PATH))
     expect(sent[0]?.body).toMatchObject({
@@ -556,26 +556,26 @@ describe("Discord's channels", () => {
       tableName: 'Core Mechanic',
       rolls: [17],
       roller: pilot?.body.callsign ?? pilot?.body.name,
-      ownerDiscordId: 'd-org',
+      ownerDiscordId: 'd-org'
     })
     await post({})
     expect(sent[1]?.body).toMatchObject({ channelId: 'c-solo', roller: 'Org' })
     reply = async () => Response.json({ ok: false, message: 'Missing access' }, { status: 403 })
     expect(await post({})).toEqual({
       ok: true,
-      value: { kind: 'failed', channelId: 'c-solo', message: 'Missing access' },
+      value: { kind: 'failed', channelId: 'c-solo', message: 'Missing access' }
     })
     reply = async () => new Response('nope', { status: 502 })
     expect(await post({})).toMatchObject({ value: { message: 'The bot did not answer.' } })
     reply = () => Promise.reject(new Error('down'))
     expect(await post({})).toMatchObject({
-      value: { message: 'The bot could not be reached; the post may still arrive.' },
+      value: { message: 'The bot could not be reached; the post may still arrive.' }
     })
     reply = async () => Response.json({ ok: true, messageId: 'm-2' })
     w.db.sqlite.query('delete from channel_bindings where channel_id = ?1').run('c-game')
     expect(await post({ gameId })).toEqual({
       ok: true,
-      value: { kind: 'posted', channelId: 'c-solo', messageId: 'm-2' },
+      value: { kind: 'posted', channelId: 'c-solo', messageId: 'm-2' }
     })
   })
 })
@@ -593,13 +593,13 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
     startsAt: 1_800_000_000,
     tally: { in: 1, maybe: 0, out: 0 },
     canAnswer: true,
-    myIntent: null as string | null,
+    myIntent: null as string | null
   }
   /** The player's seat, with what they wrote about their character on Kith. */
   const seat = {
     name: null as string | null,
     sheetUrl: null as string | null,
-    description: 'Owes the Union' as string | null,
+    description: 'Owes the Union' as string | null
   }
   const binding = {
     fetch: async (request: Request) => {
@@ -629,10 +629,10 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
           id: 'hollow',
           listing: {
             name: 'The Hollow Crown',
-            channelUrl: 'https://discord.com/channels/111111111111111111/222222222222222222',
+            channelUrl: 'https://discord.com/channels/111111111111111111/222222222222222222'
           },
           member: viewer === PLAYER.discordId,
-          canEdit: viewer === ORG.discordId,
+          canEdit: viewer === ORG.discordId
         })
       if (path === '/campaigns/hollow/roster')
         return Response.json({
@@ -644,7 +644,7 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
               description: null,
               mine: viewer === ORG.discordId,
               role: 'gm',
-              state: 'in',
+              state: 'in'
             },
             {
               person: null,
@@ -653,14 +653,14 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
               description: seat.description,
               mine: viewer === PLAYER.discordId,
               role: 'player',
-              state: 'in',
-            },
-          ],
+              state: 'in'
+            }
+          ]
         })
       if (path === '/campaigns/hollow/sessions')
         return Response.json({ upcoming: [entry], past: [] })
       return Response.json({ error: { code: 'not_found', message: 'No.' } }, { status: 404 })
-    },
+    }
   }
   return { binding, writes }
 }
@@ -678,21 +678,21 @@ const KITH_BOT = {
               channelId: '222222222222222222',
               name: 'hollow',
               categoryId: 'cat',
-              categoryName: 'Games',
+              categoryName: 'Games'
             },
             { channelId: 'c-war', name: 'war-room', categoryId: null, categoryName: null },
-            { channelId: 'c-cat', name: 'other', categoryId: 'cat', categoryName: 'Games' },
-          ],
-        },
-      ],
-    }),
+            { channelId: 'c-cat', name: 'other', categoryId: 'cat', categoryName: 'Games' }
+          ]
+        }
+      ]
+    })
 }
 
 /** A Game its Mediator took off Kith.town before that was retired: its link gone, its row kept. */
 async function takenOffBefore(db: CallDeps['db'], gameId: string) {
   await db.batch([
     db.prepare('delete from kith_links where game_id = ?1').bind(gameId),
-    db.prepare('insert into kith_unlinked (game_id, unlinked_at) values (?1, 1)').bind(gameId),
+    db.prepare('insert into kith_unlinked (game_id, unlinked_at) values (?1, 1)').bind(gameId)
   ])
 }
 
@@ -713,20 +713,20 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(await call('kith.table', { gameId })).toEqual({ campaignId: null, table: null })
     const linked = (await call('kith.link', {
       gameId,
-      link: 'https://kith.town/table/campaign/hollow',
+      link: 'https://kith.town/table/campaign/hollow'
     })) as { campaignId: string; table: { name: string; runs: boolean } }
     expect(linked).toMatchObject({
       campaignId: 'hollow',
-      table: { name: 'The Hollow Crown', runs: true },
+      table: { name: 'The Hollow Crown', runs: true }
     })
     expect(await call('channelBindings.current', { gameId })).toMatchObject({
-      channelId: '222222222222222222',
+      channelId: '222222222222222222'
     })
     // The player reads it too, but may not relink it.
     expect(await call('kith.table', { gameId }, PLAYER)).toMatchObject({ campaignId: 'hollow' })
     expect(await gameCall('kith.link', { gameId, link: null }, PLAYER, deps)).toEqual({
       ok: false,
-      refusal: 'Only the Game’s Mediator can link it to Kith.',
+      refusal: 'Only the Game’s Mediator can link it to Kith.'
     })
     // A blank link alone (an older page's Unlink) only unlinks: Kith may link it again.
     await call('kith.link', { gameId, link: '' })
@@ -750,19 +750,19 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(await w.call('kith.table', { gameId })).toMatchObject({ table: { runs: true } })
     expect(await w.call('kith.table', { gameId }, RILEY)).toMatchObject({
       campaignId: 'hollow',
-      table: { name: 'The Hollow Crown', runs: false },
+      table: { name: 'The Hollow Crown', runs: false }
     })
-    expect(kith.writes.filter((x) => x.path === '/campaigns/hollow/seat')).toEqual([
-      { viewer: RILEY.discordId, method: 'PUT', path: '/campaigns/hollow/seat', body: {} },
+    expect(kith.writes.filter(x => x.path === '/campaigns/hollow/seat')).toEqual([
+      { viewer: RILEY.discordId, method: 'PUT', path: '/campaigns/hollow/seat', body: {} }
     ])
     // Seated once: the next read asks nothing more.
     await w.call('kith.table', { gameId }, RILEY)
-    expect(kith.writes.filter((x) => x.path === '/campaigns/hollow/seat')).toHaveLength(1)
+    expect(kith.writes.filter(x => x.path === '/campaigns/hollow/seat')).toHaveLength(1)
     // They leave the table on Kith.town (their record there stays): opening the Game never
     // seats them there again; only leaving the Game and joining it again would.
     seatedOnKith.delete(RILEY.discordId)
     expect(await w.call('kith.table', { gameId }, RILEY)).toMatchObject({ table: null })
-    expect(kith.writes.filter((x) => x.path === '/campaigns/hollow/seat')).toHaveLength(1)
+    expect(kith.writes.filter(x => x.path === '/campaigns/hollow/seat')).toHaveLength(1)
   })
 
   test('Kith.town away seats nobody: the player’s read waits on one call, not two', async () => {
@@ -776,9 +776,9 @@ describe('a Game run on Kith (ADR-070)', () => {
           if (up) return kith.binding.fetch(request)
           whileAway.push(`${request.method} ${new URL(request.url).pathname}`)
           return Promise.resolve(new Response('Bad gateway', { status: 502 }))
-        },
+        }
       } as never,
-      bot: KITH_BOT as never,
+      bot: KITH_BOT as never
     })
     const gameId = (await w.call('games.create', { name: 'Tenacity', mediator: true })) as string
     const code = (await w.call('invites.link', { gameId })) as string
@@ -787,13 +787,13 @@ describe('a Game run on Kith (ADR-070)', () => {
     up = false
     expect(await w.call('kith.table', { gameId }, RILEY)).toEqual({
       campaignId: 'hollow',
-      table: null,
+      table: null
     })
-    expect(whileAway.filter((x) => x.startsWith('PUT'))).toEqual([])
+    expect(whileAway.filter(x => x.startsWith('PUT'))).toEqual([])
     // Back: the seat Kith never answered is asked again.
     up = true
     expect(await w.call('kith.table', { gameId }, RILEY)).toMatchObject({
-      table: { name: 'The Hollow Crown' },
+      table: { name: 'The Hollow Crown' }
     })
   })
 
@@ -802,32 +802,32 @@ describe('a Game run on Kith (ADR-070)', () => {
     await call('kith.link', { gameId, link: 'hollow' })
     expect(await gameCall('kith.hide', { gameId, hidden: true }, PLAYER, deps)).toEqual({
       ok: false,
-      refusal: 'Only the Game’s Mediator can hide or show its Kith.town section.',
+      refusal: 'Only the Game’s Mediator can hide or show its Kith.town section.'
     })
     expect(await call('kith.hide', { gameId, hidden: true })).toEqual({
       campaignId: 'hollow',
       table: null,
-      hidden: true,
+      hidden: true
     })
     // Still run on Kith.town: only the section is hidden, for the player too, whose pilot
     // still goes on their seat there.
     await game(gameId).act(PLAYER.discordId, 'createUnit', {
       id: 'p1',
       kind: 'pilot',
-      body: pilotFixture({ id: 'p1', name: 'Brick' }),
+      body: pilotFixture({ id: 'p1', name: 'Brick' })
     } as never)
     expect(await call('kith.table', { gameId }, PLAYER)).toEqual({
       campaignId: 'hollow',
       table: null,
-      hidden: true,
+      hidden: true
     })
-    expect(kith.writes.filter((w) => w.path === '/homes/hollow/character')).toHaveLength(1)
+    expect(kith.writes.filter(w => w.path === '/homes/hollow/character')).toHaveLength(1)
     expect(await call('kith.hide', { gameId, hidden: false })).toMatchObject({
       campaignId: 'hollow',
-      table: { name: 'The Hollow Crown' },
+      table: { name: 'The Hollow Crown' }
     })
     expect(await call('kith.table', { gameId }, PLAYER)).toMatchObject({
-      table: { name: 'The Hollow Crown' },
+      table: { name: 'The Hollow Crown' }
     })
   })
 
@@ -836,11 +836,11 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(await call('kith.hide', { gameId, hidden: true })).toEqual({
       campaignId: null,
       table: null,
-      hidden: true,
+      hidden: true
     })
     expect(await call('kith.hide', { gameId, hidden: false })).toEqual({
       campaignId: null,
-      table: null,
+      table: null
     })
   })
 
@@ -866,7 +866,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     await call('channelBindings.bindPicked', { gameId: other, channelId: 'c-cat' })
     await call('kith.link', { gameId, link: 'hollow' })
     expect(await call('channelBindings.current', { gameId: other })).toMatchObject({
-      channelId: 'c-cat',
+      channelId: 'c-cat'
     })
     expect(await call('channelBindings.current', { gameId })).toBeNull()
   })
@@ -889,7 +889,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     )
     expect(await gameCall('kith.link', { gameId, link: 'hollow' }, PLAYER, deps)).toEqual({
       ok: false,
-      refusal: 'Only someone who runs that table on Kith.town can link this Game to it.',
+      refusal: 'Only someone who runs that table on Kith.town can link this Game to it.'
     })
     expect(
       await gameCall('kith.link', { gameId, link: 'https://example.com/x' }, PLAYER, deps)
@@ -902,11 +902,11 @@ describe('a Game run on Kith (ADR-070)', () => {
     await game(gameId).act(PLAYER.discordId, 'createUnit', {
       id: 'p1',
       kind: 'pilot',
-      body: pilotFixture({ id: 'p1', name: 'Brick' }),
+      body: pilotFixture({ id: 'p1', name: 'Brick' })
     } as never)
     await call('kith.character', { gameId }, PLAYER)
     await call('kith.character', { gameId }, PLAYER)
-    const seats = kith.writes.filter((w) => w.path === '/homes/hollow/character')
+    const seats = kith.writes.filter(w => w.path === '/homes/hollow/character')
     // Unshared, the seat gets the name and no sheet, keeping what was written on Kith; and only
     // once while it stays so.
     expect(seats).toEqual([
@@ -914,8 +914,8 @@ describe('a Game run on Kith (ADR-070)', () => {
         viewer: PLAYER.discordId,
         method: 'PUT',
         path: '/homes/hollow/character',
-        body: { name: 'Brick', sheetUrl: null, description: 'Owes the Union' },
-      },
+        body: { name: 'Brick', sheetUrl: null, description: 'Owes the Union' }
+      }
     ])
     const answered = (await call(
       'kith.answer',
@@ -937,13 +937,13 @@ describe('a Game run on Kith (ADR-070)', () => {
 
   test('a Game made here asks Kith.town for its side at once, as its Mediator', async () => {
     const { kith, gameId } = await linkedWorld()
-    expect(kith.writes.filter((w) => w.path === '/site-campaigns')).toEqual([
+    expect(kith.writes.filter(w => w.path === '/site-campaigns')).toEqual([
       {
         viewer: ORG.discordId,
         method: 'POST',
         path: '/site-campaigns',
-        body: { siteCampaignId: gameId, name: 'Tenacity' },
-      },
+        body: { siteCampaignId: gameId, name: 'Tenacity' }
+      }
     ])
   })
 
@@ -968,7 +968,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(gameId).toMatchObject({ ok: true })
     expect(deferred).toHaveLength(1)
     await Promise.all(deferred)
-    expect(kith.writes.filter((x) => x.path === '/site-campaigns')).toHaveLength(1)
+    expect(kith.writes.filter(x => x.path === '/site-campaigns')).toHaveLength(1)
   })
 
   test('a Mediator can no longer take a Game off Kith.town, only hide its section', async () => {
@@ -977,7 +977,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(await gameCall('kith.link', { gameId, link: null, off: true }, ORG, deps)).toEqual({
       ok: false,
       refusal:
-        'A Game can’t be taken off Kith.town, which keeps every campaign. Its Mediator can hide its Kith.town section instead.',
+        'A Game can’t be taken off Kith.town, which keeps every campaign. Its Mediator can hide its Kith.town section instead.'
     })
     expect(await call('kith.table', { gameId })).toMatchObject({ campaignId: 'hollow' })
   })
@@ -995,7 +995,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(await call('kith.table', { gameId })).toEqual({
       campaignId: null,
       table: null,
-      off: true,
+      off: true
     })
   })
 
@@ -1004,7 +1004,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     await takenOffBefore(deps.db, gameId)
     expect(await gameCall('kith.link', { gameId, link: 'hollow' }, ORG, deps as never)).toEqual({
       ok: false,
-      refusal: 'Its Mediator took this Game off Kith.town for good.',
+      refusal: 'Its Mediator took this Game off Kith.town for good.'
     })
     expect(await call('kith.table', { gameId })).toMatchObject({ off: true })
   })
@@ -1037,7 +1037,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     avatarUrl: null,
     aliases: [],
     kithCampaignId: 'hollow-crown',
-    campaignName: 'The Hollow Crown',
+    campaignName: 'The Hollow Crown'
   }
   const kithWorld = () => {
     const w = world()
@@ -1049,7 +1049,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     const kith = fakeKith()
     const w = world({ kith: kith.binding })
     await provision(INPUT, { ...w.deps, sql: d1Sql(w.db as never) }, 5000)
-    expect(kith.writes.filter((x) => x.path === '/site-campaigns')).toEqual([])
+    expect(kith.writes.filter(x => x.path === '/site-campaigns')).toEqual([])
   })
 
   test('makes the Mediator an account, a Game named for the Kith table they mediate, linked to it', async () => {
@@ -1094,7 +1094,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
       db.prepare('delete from kith_links where game_id = ?1').bind(made.gameId),
       db
         .prepare('insert into kith_unlinked (game_id, unlinked_at) values (?1, 1)')
-        .bind(made.gameId),
+        .bind(made.gameId)
     ])
     await expect(provision(INPUT, deps)).rejects.toThrow('took that Game off Kith.town')
     const links = await db.prepare('select count(*) as n from kith_links').first<{ n: number }>()
@@ -1150,16 +1150,16 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
               throw new Error('room away')
             }
             return room.republish()
-          },
+          }
         } as unknown as GameRoomStub
-      },
+      }
     }
     await expect(provision(INPUT, flaky)).rejects.toThrow('room away')
     const made = await provision(INPUT, flaky)
     const chosen = await db
       .prepare('select game_id from kith_provisions')
       .all<{ game_id: string }>()
-    expect(chosen.results.map((r) => r.game_id)).toEqual([made.gameId])
+    expect(chosen.results.map(r => r.game_id)).toEqual([made.gameId])
     const games = await db.prepare('select count(*) as n from games').first<{ n: number }>()
     expect(games?.n).toBe(1)
   })
@@ -1203,7 +1203,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
         if (headers.get('kith-viewer') === INPUT.discordId)
           headers.set('kith-viewer', ORG.discordId)
         return kith.binding.fetch(new Request(request, { headers }))
-      },
+      }
     }
     const w = world({ kith: binding as never, bot: KITH_BOT as never })
     const deps = { ...w.deps, sql: d1Sql(w.db as never) }
@@ -1270,7 +1270,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
       { name: 'Own' },
       {
         discordId: INPUT.discordId,
-        accountId: 'a-me',
+        accountId: 'a-me'
       }
     )) as string
     await db
@@ -1332,7 +1332,7 @@ describe('a Game made here alone, linked to the Kith table back-ported for it (A
     const input = { discordId: ME.discordId, gameId, kithCampaignId: 'alone' }
     expect(await adopt(input, deps, 7)).toEqual({
       gameId,
-      url: `https://salvageunion.io/campaigns/${gameId}`,
+      url: `https://salvageunion.io/campaigns/${gameId}`
     })
     expect(await adopt(input, deps)).toEqual(await adopt(input, deps))
     expect((await linkOf(db, gameId))?.kith_campaign_id).toBe('alone')
@@ -1439,7 +1439,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     avatarUrl: null,
     aliases: [],
     kithCampaignId: 'hollow-crown',
-    campaignName: 'The Hollow Crown',
+    campaignName: 'The Hollow Crown'
   }
   const RILEY = {
     discordId: '333333333333333333',
@@ -1447,7 +1447,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     avatarUrl: null,
     aliases: [],
     kithCampaignId: 'hollow-crown',
-    gm: '111111111111111111',
+    gm: '111111111111111111'
   }
   const kithWorld = () => {
     const w = world()
@@ -1475,7 +1475,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: true, gm: GM.discordId })
     expect(await seated(db, deps.sql, { ...RILEY, discordId: GM.discordId })).toEqual({
       seated: false,
-      gm: GM.discordId,
+      gm: GM.discordId
     })
   })
 
@@ -1487,7 +1487,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
       accountId: (await deps.sql.first<{ account_id: string }>(
         'select account_id from accounts where discord_id = ?',
         GM.discordId
-      ))!.account_id,
+      ))!.account_id
     }
     const code = (await call('invites.link', { gameId: made.gameId }, me)) as string
     await seat(RILEY, deps)
@@ -1517,7 +1517,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     )
     expect(await seated(db, deps.sql, { ...RILEY, discordId: 'x' })).toEqual({
       seated: false,
-      gm: null,
+      gm: null
     })
   })
 
@@ -1550,8 +1550,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(await seated(db, deps.sql, riley)).toEqual({ seated: true, gm: 'account:k-gm' })
     // Named in the Game's roster by their sign-in, as anybody with Discord is.
     expect(
-      (await memberAccountNames(db, made.gameId)).find((m) => m.discordId === 'account:k-riley')
-        ?.name
+      (await memberAccountNames(db, made.gameId)).find(m => m.discordId === 'account:k-riley')?.name
     ).toBe(RILEY.name)
     // Riley attached Discord on Kith since: Kith names them by it, with their older name.
     const attached = { ...riley, discordId: RILEY.discordId, aliases: ['account:k-riley'] }
@@ -1598,7 +1597,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     await seat(RILEY, deps)
     const me = {
       discordId: GM.discordId,
-      accountId: (await accountIdOf(deps.sql, GM.discordId)) ?? '',
+      accountId: (await accountIdOf(deps.sql, GM.discordId)) ?? ''
     }
     await call('games.removeMember', { gameId: made.gameId, userId: RILEY.discordId }, me)
     expect(await memberOf(db, made.gameId, RILEY.discordId)).toBeNull()
@@ -1607,7 +1606,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     const code = (await call('invites.link', { gameId: made.gameId }, me)) as string
     const riley = {
       discordId: RILEY.discordId,
-      accountId: (await accountIdOf(deps.sql, RILEY.discordId)) ?? '',
+      accountId: (await accountIdOf(deps.sql, RILEY.discordId)) ?? ''
     }
     await call('invites.redeem', { code }, riley)
     expect(await db.prepare('select 1 from kith_seat_removals').first()).toBeNull()
@@ -1626,7 +1625,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     const made = await provision(GM, deps)
     const me = {
       discordId: GM.discordId,
-      accountId: (await accountIdOf(deps.sql, GM.discordId)) ?? '',
+      accountId: (await accountIdOf(deps.sql, GM.discordId)) ?? ''
     }
     const code = (await call('invites.link', { gameId: made.gameId }, me)) as string
     const asked: string[] = []
@@ -1639,13 +1638,13 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
           `${request.method} ${new URL(request.url).pathname} ${request.headers.get('kith-viewer')}`
         )
         return Response.json({ seated: true })
-      },
+      }
     }
     const redeem = (who: { discordId: string; accountId: string }) =>
       gameCall('invites.redeem', { code }, who, {
         ...deps,
         kith: kith as never,
-        waitUntil: (work) => later.push(work),
+        waitUntil: work => later.push(work)
       })
     expect((await redeem({ discordId: RILEY.discordId, accountId: 'a-riley' }))?.ok).toBe(true)
     expect(later).toHaveLength(1)

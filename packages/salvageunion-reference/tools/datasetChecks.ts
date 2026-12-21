@@ -19,7 +19,7 @@ import {
   findDuplicateIds,
   findDuplicateKeys,
   findSelfCitations,
-  findSlugCollisions,
+  findSlugCollisions
 } from 'kithtown'
 import { nameToSlug } from '../lib/nameToSlug'
 
@@ -69,34 +69,34 @@ function slugsRepeatedInRow(data: Data): Diagnostic[] {
       const seen = new Set<string>()
       const repeated = new Set<string>()
       for (const slug of slugsOf(row)) (seen.has(slug) ? repeated : seen).add(slug)
-      return [...repeated].map((slug) => ({
+      return [...repeated].map(slug => ({
         check: 'slugs',
         file,
         path: `[${index}]`,
-        message: `${labelOf(row)} answers to the slug "${slug}" twice (its name or a pattern's former slugs)`,
+        message: `${labelOf(row)} answers to the slug "${slug}" twice (its name or a pattern's former slugs)`
       }))
     })
   )
 }
 
 export const slugsCheck = (data: Data): Diagnostic[] =>
-  [...findSlugCollisions(data, { slugsOf, labelOf }), ...slugsRepeatedInRow(data)].map((d) => ({
+  [...findSlugCollisions(data, { slugsOf, labelOf }), ...slugsRepeatedInRow(data)].map(d => ({
     ...d,
-    message: `${d.message}: disambiguate the names so every entity keeps a reachable URL`,
+    message: `${d.message}: disambiguate the names so every entity keeps a reachable URL`
   }))
 
 export const selfCitationsCheck = (data: Data): Diagnostic[] =>
-  findSelfCitations(data).map((d) => ({
+  findSelfCitations(data).map(d => ({
     ...d,
-    message: `${d.message}: remove the entry, and the array if it is left empty`,
+    message: `${d.message}: remove the entry, and the array if it is left empty`
   }))
 
 /** Duplicate keys in each data file's raw text, `[file name, text]`. */
 export const duplicateKeysCheck = (files: readonly (readonly [string, string])[]): Diagnostic[] =>
   files.flatMap(([file, text]) =>
-    findDuplicateKeys(text, file).map((d) => ({
+    findDuplicateKeys(text, file).map(d => ({
       ...d,
       path: d.path || '(root)',
-      message: `${d.message}: delete the stale one`,
+      message: `${d.message}: delete the stale one`
     }))
   )

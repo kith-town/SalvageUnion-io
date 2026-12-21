@@ -13,15 +13,15 @@ import { auditParity, unresolvedFindings } from '../validateParityLogic'
 const ability = (over: Record<string, unknown>) => ({
   name: 'Test Ability',
   content: [{ type: 'paragraph', value: 'Nothing mechanical here.' }],
-  ...over,
+  ...over
 })
 
 describe('parity audit — detection', () => {
   it('flags a stated cap change that carries no structured data', () => {
     const findings = auditParity({
       'abilities.json': [
-        ability({ content: [{ value: "You increase your Pilot's Max HP by 2." }] }),
-      ],
+        ability({ content: [{ value: "You increase your Pilot's Max HP by 2." }] })
+      ]
     })
     expect(findings).toHaveLength(1)
     expect(findings[0]).toMatchObject({ klass: 'cap', encoded: false })
@@ -33,9 +33,9 @@ describe('parity audit — detection', () => {
       'abilities.json': [
         ability({
           content: [{ value: "You increase your Pilot's Max HP by 2." }],
-          contributions: [{ stat: 'maxHp', target: 'pilot', amount: 2 }],
-        }),
-      ],
+          contributions: [{ stat: 'maxHp', target: 'pilot', amount: 2 }]
+        })
+      ]
     })
     expect(findings[0]?.encoded).toBe(true)
     expect(unresolvedFindings(findings)).toHaveLength(0)
@@ -47,9 +47,9 @@ describe('parity audit — detection', () => {
         {
           name: 'Test Sink',
           content: [{ value: 'This increases the Maximum Heat Capacity of a Mech by 1.' }],
-          contributions: [{ stat: 'heatCapacity', amount: 1, target: 'self' }],
-        },
-      ],
+          contributions: [{ stat: 'heatCapacity', amount: 1, target: 'self' }]
+        }
+      ]
     })
     expect(unresolvedFindings(findings)).toHaveLength(0)
   })
@@ -64,9 +64,9 @@ describe('parity audit — detection', () => {
       'actions.json': [
         {
           name: 'Test Armour',
-          content: [{ value: "This System increases your Mech's Max SP by 5." }],
-        },
-      ],
+          content: [{ value: "This System increases your Mech's Max SP by 5." }]
+        }
+      ]
     })
     expect(findings).toHaveLength(1)
     expect(findings[0]).toMatchObject({ record: 'Test Armour', schema: 'systems.json' })
@@ -76,8 +76,8 @@ describe('parity audit — detection', () => {
     const findings = auditParity({
       'npcs.json': [{ name: 'Nasty', content: [{ value: 'The target gains the Prone Trait.' }] }],
       'creatures.json': [
-        { name: 'Beast', content: [{ value: 'Deals an additional 2 SP damage.' }] },
-      ],
+        { name: 'Beast', content: [{ value: 'Deals an additional 2 SP damage.' }] }
+      ]
     })
     expect(findings).toHaveLength(0)
   })
@@ -88,10 +88,10 @@ describe('parity audit — detection', () => {
         ability({
           content: [
             { value: "You increase your Pilot's Max HP by 2." },
-            { value: 'You also increase your Pilot’s Max AP by 1.' },
-          ],
-        }),
-      ],
+            { value: 'You also increase your Pilot’s Max AP by 1.' }
+          ]
+        })
+      ]
     })
     expect(findings).toHaveLength(1)
   })
@@ -103,9 +103,9 @@ describe('parity audit — exemptions', () => {
       'chassis.json': [
         {
           name: 'Integrated Cargo Bay',
-          content: [{ value: 'Increases the Cargo Capacity of the Mule by 10, to 16.' }],
-        },
-      ],
+          content: [{ value: 'Increases the Cargo Capacity of the Mule by 10, to 16.' }]
+        }
+      ]
     })
     expect(findings[0]?.exempt).toContain('chassis-integrated')
     expect(unresolvedFindings(findings)).toHaveLength(0)

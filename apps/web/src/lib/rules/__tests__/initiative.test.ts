@@ -8,7 +8,7 @@ import {
   PILOTS_SIDE,
   roundDone,
   sideFor,
-  withActed,
+  withActed
 } from '../initiative'
 
 const NAMES = { pilots: 'Pilots', opposition: 'Opposition' }
@@ -16,7 +16,7 @@ const raider = (id: string, group: { id: string; name: string } | null = null, d
   id,
   name: id,
   down,
-  group,
+  group
 })
 const LANCE = { id: 'g1', name: 'Corpo lance' }
 
@@ -28,7 +28,7 @@ describe('Group Initiative (Core Book p.235–236)', () => {
       'opposition',
       'pilots',
       'pilots',
-      'pilots',
+      'pilots'
     ])
   })
 
@@ -38,10 +38,10 @@ describe('Group Initiative (Core Book p.235–236)', () => {
       [raider('n1', LANCE), raider('n2'), raider('n3', LANCE), raider('n4', null, true)],
       NAMES
     )
-    expect(sides.map((s) => [s.id, s.members.map((m) => m.id)])).toEqual([
+    expect(sides.map(s => [s.id, s.members.map(m => m.id)])).toEqual([
       [PILOTS_SIDE, ['p1']],
       ['g1', ['n1', 'n3']],
-      [OPPOSITION_SIDE, ['n2']],
+      [OPPOSITION_SIDE, ['n2']]
     ])
     expect(sideFor('opposition', sides)).toBe('g1')
     expect(sideFor('pilots', sides)).toBe(PILOTS_SIDE)

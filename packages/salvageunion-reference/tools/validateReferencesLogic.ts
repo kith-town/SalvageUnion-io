@@ -39,9 +39,9 @@ function buildNameIndex(filesByName: Record<string, unknown[]>): Record<string, 
     const fold = CASE_INSENSITIVE_SCHEMAS.has(schema)
     index[schema] = new Set(
       (rows as Rec[])
-        .map((r) => r.name)
+        .map(r => r.name)
         .filter((n): n is string => typeof n === 'string')
-        .map((n) => (fold ? n.toLowerCase() : n))
+        .map(n => (fold ? n.toLowerCase() : n))
     )
   }
   return index
@@ -111,7 +111,7 @@ function validateNestedRefs(
         return
       }
       for (const entityRef of entities) {
-        if (!schemas.some((schema) => hasName(index, schema, entityRef))) {
+        if (!schemas.some(schema => hasName(index, schema, entityRef))) {
           push(
             at(path, 'source.entities'),
             entityRef,
@@ -144,30 +144,30 @@ function validateFormation(
           entityName,
           field,
           referencedName: name,
-          message: `"${name}" not found in ${member.schema}.json`,
+          message: `"${name}" not found in ${member.schema}.json`
         })
       }
       continue
     }
-    const host = chassis.find((c) => c.name === name)
+    const host = chassis.find(c => c.name === name)
     if (!host) {
       errors.push({
         file: 'factions.json',
         entityName,
         field,
         referencedName: name,
-        message: `Chassis "${name}" not found in chassis.json (a non-chassis member needs a schema)`,
+        message: `Chassis "${name}" not found in chassis.json (a non-chassis member needs a schema)`
       })
       continue
     }
     const patterns = (host.patterns ?? []) as Array<{ name?: string }>
-    if (member.pattern && !patterns.some((p) => p.name === member.pattern)) {
+    if (member.pattern && !patterns.some(p => p.name === member.pattern)) {
       errors.push({
         file: 'factions.json',
         entityName,
         field,
         referencedName: member.pattern,
-        message: `Pattern "${member.pattern}" not found on chassis "${name}"`,
+        message: `Pattern "${member.pattern}" not found on chassis "${name}"`
       })
     }
   }
@@ -192,7 +192,7 @@ function validateGrants(
   if (!Array.isArray(grants)) return
   const entityName = String(row.name ?? 'unknown')
   const typed = grants as Array<{ schema?: string; name?: string }>
-  const ownChoices = typed.some((g) => g.schema === 'choice') ? choiceNames(row) : new Set<string>()
+  const ownChoices = typed.some(g => g.schema === 'choice') ? choiceNames(row) : new Set<string>()
   for (const [i, grant] of typed.entries()) {
     const name = grant.name ?? ''
     const found =
@@ -208,7 +208,7 @@ function validateGrants(
         message:
           grant.schema === 'choice'
             ? `No choice named "${name}" on this entity`
-            : `"${name}" not found in ${grant.schema}.json`,
+            : `"${name}" not found in ${grant.schema}.json`
       })
     }
   }
@@ -227,13 +227,13 @@ function validateGuideSteps(
     if (!step.schemaEntities) continue
     const schemas = step.schema ?? []
     for (const entityRef of step.schemaEntities) {
-      if (!schemas.some((schema) => hasName(index, schema, entityRef))) {
+      if (!schemas.some(schema => hasName(index, schema, entityRef))) {
         errors.push({
           file: 'guides.json',
           entityName: String(guide.name ?? 'unknown'),
           field: `steps[${i}].schemaEntities`,
           referencedName: entityRef,
-          message: `Entity "${entityRef}" not found in schemas: ${schemas.join(', ') || '(none named)'}`,
+          message: `Entity "${entityRef}" not found in schemas: ${schemas.join(', ') || '(none named)'}`
         })
       }
     }
@@ -260,8 +260,8 @@ export const KNOWN_UNRESOLVED_REFS: ReadonlyArray<{
     referencedName: 'Chimerium Mutant Mob',
     reason:
       'WWHF p60 prints "Chimerium Mutant Mob" in the Red Mesa Mutants formation, but no entity ' +
-      'has that name (npcs.json has Chimerium Mutant Squad). Repointing or renaming is an owner call.',
-  },
+      'has that name (npcs.json has Chimerium Mutant Squad). Repointing or renaming is an owner call.'
+  }
 ]
 
 type ChoiceSource = {
@@ -301,13 +301,13 @@ function isChoiceValue(
 ): boolean {
   switch (source?.kind) {
     case 'options':
-      return (source.options ?? []).some((o) => o.value === value)
+      return (source.options ?? []).some(o => o.value === value)
     case 'systemVariant':
-      return (source.options ?? []).some((o) => o.name === value)
+      return (source.options ?? []).some(o => o.name === value)
     case 'catalog':
       return source.entities?.length
         ? source.entities.includes(value)
-        : (source.schema ?? []).some((schema) => hasName(index, schema, value))
+        : (source.schema ?? []).some(schema => hasName(index, schema, value))
     default:
       return true
   }
@@ -325,15 +325,15 @@ export function findReferenceErrors(
     e.field === k.field &&
     e.referencedName === k.referencedName
   const stale: ValidationError[] = known
-    .filter((k) => !errors.some((e) => isKnown(e, k)))
-    .map((k) => ({
+    .filter(k => !errors.some(e => isKnown(e, k)))
+    .map(k => ({
       file: 'tools/validateReferencesLogic.ts',
       entityName: 'KNOWN_UNRESOLVED_REFS',
       field: k.file,
       referencedName: k.referencedName,
-      message: 'stale entry — the ref now resolves or is gone; remove it',
+      message: 'stale entry — the ref now resolves or is gone; remove it'
     }))
-  return [...errors.filter((e) => !known.some((k) => isKnown(e, k))), ...stale]
+  return [...errors.filter(e => !known.some(k => isKnown(e, k))), ...stale]
 }
 
 function findAllReferenceErrors(filesByName: Record<string, unknown[]>): ValidationError[] {
@@ -344,16 +344,16 @@ function findAllReferenceErrors(filesByName: Record<string, unknown[]>): Validat
   const index = buildNameIndex(filesByName)
   const systemNames = index.systems ?? new Set<string>()
   const moduleNames = index.modules ?? new Set<string>()
-  const actionsByName = new Map(bag(filesByName, 'actions.json').map((a) => [a.name as string, a]))
+  const actionsByName = new Map(bag(filesByName, 'actions.json').map(a => [a.name as string, a]))
   const itemsByName = new Map(
-    [...bag(filesByName, 'systems.json'), ...bag(filesByName, 'modules.json')].map((r) => [
+    [...bag(filesByName, 'systems.json'), ...bag(filesByName, 'modules.json')].map(r => [
       r.name as string,
-      r,
+      r
     ])
   )
   const guideIds = new Set(
     bag(filesByName, 'guides.json')
-      .map((g) => g.id)
+      .map(g => g.id)
       .filter((id): id is string => typeof id === 'string')
   )
 
@@ -380,7 +380,7 @@ function findAllReferenceErrors(filesByName: Record<string, unknown[]>): Validat
                 referencedName: value,
                 message: choice
                   ? `"${value}" is not an option of choice ${choiceId} on "${entry.name}"`
-                  : `"${entry.name}" has no choice with id ${choiceId}`,
+                  : `"${entry.name}" has no choice with id ${choiceId}`
               })
             }
           }
@@ -396,7 +396,7 @@ function findAllReferenceErrors(filesByName: Record<string, unknown[]>): Validat
               entityName: String(chassisItem.name ?? 'unknown'),
               field: `patterns.${(pattern as { name?: string }).name ?? 'unknown'}.systems`,
               referencedName: systemName,
-              message: `System "${systemName}" not found in systems.json`,
+              message: `System "${systemName}" not found in systems.json`
             })
           }
         }
@@ -411,7 +411,7 @@ function findAllReferenceErrors(filesByName: Record<string, unknown[]>): Validat
               entityName: String(chassisItem.name ?? 'unknown'),
               field: `patterns.${(pattern as { name?: string }).name ?? 'unknown'}.modules`,
               referencedName: moduleName,
-              message: `Module "${moduleName}" not found in modules.json`,
+              message: `Module "${moduleName}" not found in modules.json`
             })
           }
         }
@@ -431,7 +431,7 @@ function findAllReferenceErrors(filesByName: Record<string, unknown[]>): Validat
               entityName: String(chassisItem.name ?? 'unknown'),
               field: `patterns.${(pattern as { name?: string }).name ?? 'unknown'}.drones.${droneName}.ref`,
               referencedName: droneConfig.ref,
-              message: `Drone "${droneConfig.ref}" not found in drones.json`,
+              message: `Drone "${droneConfig.ref}" not found in drones.json`
             })
           }
           if (droneConfig.systems && Array.isArray(droneConfig.systems)) {
@@ -442,7 +442,7 @@ function findAllReferenceErrors(filesByName: Record<string, unknown[]>): Validat
                   entityName: String(chassisItem.name ?? 'unknown'),
                   field: `patterns.${(pattern as { name?: string }).name ?? 'unknown'}.drones.${droneName}.systems`,
                   referencedName: systemName,
-                  message: `Drone system "${systemName}" not found in systems.json`,
+                  message: `Drone system "${systemName}" not found in systems.json`
                 })
               }
             }
@@ -456,7 +456,7 @@ function findAllReferenceErrors(filesByName: Record<string, unknown[]>): Validat
                   entityName: String(chassisItem.name ?? 'unknown'),
                   field: `patterns.${(pattern as { name?: string }).name ?? 'unknown'}.drones.${droneName}.modules`,
                   referencedName: moduleName,
-                  message: `Drone module "${moduleName}" not found in modules.json`,
+                  message: `Drone module "${moduleName}" not found in modules.json`
                 })
               }
             }
@@ -478,7 +478,7 @@ function findAllReferenceErrors(filesByName: Record<string, unknown[]>): Validat
             entityName: String(drone.name ?? 'unknown'),
             field: 'systems',
             referencedName: systemName,
-            message: `"${systemName}" not found in systems.json or modules.json`,
+            message: `"${systemName}" not found in systems.json or modules.json`
           })
         }
       }
@@ -492,7 +492,7 @@ function findAllReferenceErrors(filesByName: Record<string, unknown[]>): Validat
             entityName: String(drone.name ?? 'unknown'),
             field: 'modules',
             referencedName: moduleName,
-            message: `Module "${moduleName}" not found in modules.json`,
+            message: `Module "${moduleName}" not found in modules.json`
           })
         }
       }

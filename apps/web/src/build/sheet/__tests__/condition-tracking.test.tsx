@@ -47,7 +47,7 @@ const fakeChassis = {
   heatCapacity: 8,
   systemSlots: 3,
   moduleSlots: 2,
-  cargoCapacity: 4,
+  cargoCapacity: 4
 }
 
 const fakeMech: Mech = {
@@ -60,14 +60,14 @@ const fakeMech: Mech = {
   cargoLots: [],
   conditions: [],
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 const fakeMechWithConditions: Mech = {
   ...fakeMech,
   id: 'mech-cond-stored',
   systemConditions: { 'plasma-torch': 'damaged' },
-  moduleConditions: { 'reinforced-hull': 'destroyed' },
+  moduleConditions: { 'reinforced-hull': 'destroyed' }
 }
 
 const fakePilot: Pilot = {
@@ -84,13 +84,13 @@ const fakePilot: Pilot = {
   background: '',
   conditions: [],
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 const fakePilotWithConditions: Pilot = {
   ...fakePilot,
   id: 'pilot-cond-stored',
-  equipmentConditions: { pistol: 'damaged' },
+  equipmentConditions: { pistol: 'damaged' }
 }
 
 // ---------------------------------------------------------------------------
@@ -116,7 +116,7 @@ describe('MechSheet — system status badge (#240)', () => {
       'mech',
       mech.id,
       {
-        systemConditions: { 'plasma-torch': 'damaged' },
+        systemConditions: { 'plasma-torch': 'damaged' }
       },
       LIVE_SHEET_MANUAL
     )
@@ -173,7 +173,7 @@ describe('MechSheet — module status badge (#240)', () => {
       'mech',
       mech.id,
       {
-        moduleConditions: { 'reinforced-hull': 'damaged' },
+        moduleConditions: { 'reinforced-hull': 'damaged' }
       },
       LIVE_SHEET_MANUAL
     )
@@ -200,7 +200,7 @@ describe('PilotSheet — equipment condition toggle (#240)', () => {
       'pilot',
       fakePilot.id,
       {
-        equipmentConditions: { pistol: 'damaged' },
+        equipmentConditions: { pistol: 'damaged' }
       },
       LIVE_SHEET_MANUAL
     )
@@ -246,7 +246,7 @@ describe('MechSheet — condition merge reads live store, not stale prop (#240 r
     const propMech: Mech = { ...fakeMech, systemConditions: {} }
     const freshMech: Mech = {
       ...fakeMech,
-      systemConditions: { 'prior-system': 'destroyed' },
+      systemConditions: { 'prior-system': 'destroyed' }
     }
     // The store holds the FRESH mech (with the prior condition), unlike the prop.
     const store = makeSingleUnitStore('mech', freshMech, { update: updateSpy })
@@ -255,7 +255,7 @@ describe('MechSheet — condition merge reads live store, not stale prop (#240 r
 
     const badge = must(
       screen.getAllByRole('button', {
-        name: /status: intact/i,
+        name: /status: intact/i
       })[0]
     )
     await act(async () => {
@@ -270,8 +270,8 @@ describe('MechSheet — condition merge reads live store, not stale prop (#240 r
       {
         systemConditions: {
           'prior-system': 'destroyed',
-          'plasma-torch': 'damaged',
-        },
+          'plasma-torch': 'damaged'
+        }
       },
       LIVE_SHEET_MANUAL
     )

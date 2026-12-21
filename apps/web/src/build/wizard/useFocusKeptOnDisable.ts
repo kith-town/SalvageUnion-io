@@ -14,7 +14,7 @@ const LIVE = [
   'input:not([disabled])',
   'select:not([disabled])',
   'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
+  '[tabindex]:not([tabindex="-1"])'
 ].join(',')
 
 /** The first live control after `from` in the document's order; null when none follows. */
@@ -34,7 +34,7 @@ export function useFocusKeptOnDisable(): void {
     const remember = (event: FocusEvent) => {
       last = event.target instanceof Element ? event.target : null
     }
-    const observer = new MutationObserver((records) => {
+    const observer = new MutationObserver(records => {
       for (const { target } of records) {
         if (!(target instanceof HTMLButtonElement) || !target.disabled) continue
         const active = document.activeElement
@@ -49,7 +49,7 @@ export function useFocusKeptOnDisable(): void {
     observer.observe(document.body, {
       attributes: true,
       attributeFilter: ['disabled'],
-      subtree: true,
+      subtree: true
     })
     return () => {
       document.removeEventListener('focusin', remember)

@@ -62,20 +62,20 @@ const serverMocks = await installServerMocks({
           p.wizard as ReactNode,
           call('Choose blank', () => (p.onModeChange as (m: string) => void)('blank')),
           call('Created', () => (p.onCreated as (id: string) => void)('new-id'))
-        ),
+        )
     }),
     '../../build/mech/MechWizard': () => ({
       MechWizard: wizardStub(
         'Mech wizard',
-        (p) =>
+        p =>
           `${named(p.preselectChassis)} / ${named((p.preselectPattern as { name?: string } | undefined)?.name)}`
-      ),
+      )
     }),
     '../../build/pilot/PilotWizard': () => ({
-      PilotWizard: wizardStub('Pilot wizard', (p) => (p.preselectClassId ? 'a class' : 'none')),
+      PilotWizard: wizardStub('Pilot wizard', p => (p.preselectClassId ? 'a class' : 'none'))
     }),
     '../../build/crawler/CrawlerWizard': () => ({
-      CrawlerWizard: wizardStub('Crawler builder', (p) => named(p.preselectType)),
+      CrawlerWizard: wizardStub('Crawler builder', p => named(p.preselectType))
     }),
     '../../build/npc/NpcDesignerPage': () => ({
       NpcDesignerPage: (p: Props) =>
@@ -93,37 +93,37 @@ const serverMocks = await installServerMocks({
           call('Pick a crew slot', () =>
             (p.onCrewSelect as (n: { crawler?: string; slot?: string }) => void)({
               crawler: 'c9',
-              slot: 'command-bay',
+              slot: 'command-bay'
             })
           ),
           call('Designed', () => (p.onCreated as (id: string) => void)('npc-7')),
           call('Cancel design', p.onCancel as () => void)
-        ),
+        )
     }),
     '../../lib/links/assignLink': () => ({
       assignLink: async (from: { id: string }, to: { id: string }) => {
         assignedPairs.push(`${from.id} → ${to.id}`)
-      },
+      }
     }),
     '../../build/sheet/SheetView': () => ({
-      SheetView: (p: Props) => h('p', null, `Live sheet: ${String(p.kind)} ${String(p.id)}`),
+      SheetView: (p: Props) => h('p', null, `Live sheet: ${String(p.kind)} ${String(p.id)}`)
     }),
     '../../build/npc/NpcSheetView': () => ({
-      NpcSheetView: (p: Props) => h('p', null, `NPC sheet: ${String(p.id)}`),
+      NpcSheetView: (p: Props) => h('p', null, `NPC sheet: ${String(p.id)}`)
     }),
     '../../play/PlayGate': () => ({
-      PlayGate: (p: Props) => h('p', null, `Play gate for ${String(p.id)}`),
+      PlayGate: (p: Props) => h('p', null, `Play gate for ${String(p.id)}`)
     }),
     '../../activity/ActivityHome': () => ({
-      ActivityHome: (p: Props) => h('p', null, `Activity home ${String(p.only ?? 'all')}`),
+      ActivityHome: (p: Props) => h('p', null, `Activity home ${String(p.only ?? 'all')}`)
     }),
     '../../play/games/GamePage': () => ({
-      GamePage: (p: Props) => h('p', null, `Game page for ${String(p.gameId)}`),
+      GamePage: (p: Props) => h('p', null, `Game page for ${String(p.gameId)}`)
     }),
     '../../play/PlayMediatorGate': () => ({
-      PlayMediatorGate: (p: Props) => h('p', null, `Mediate gate for ${String(p.gameId)}`),
-    }),
-  },
+      PlayMediatorGate: (p: Props) => h('p', null, `Mediate gate for ${String(p.gameId)}`)
+    })
+  }
 })
 afterAll(() => serverMocks.restore())
 
@@ -136,7 +136,7 @@ type AppRouter = ReturnType<typeof createRouter>
 async function mountAt(path: string, answers: Record<string, unknown> = {}): Promise<AppRouter> {
   const router = createRouter({
     routeTree,
-    history: createMemoryHistory({ initialEntries: [path] }),
+    history: createMemoryHistory({ initialEntries: [path] })
   }) as unknown as AppRouter
   setQueryAnswers(answers)
   await act(async () => {
@@ -182,7 +182,7 @@ describe('/mechs/new', () => {
     await press('Choose blank')
     expect(at(router)).toEqual({
       pathname: '/mechs/new',
-      search: { chassis: 'mule', mode: 'blank' },
+      search: { chassis: 'mule', mode: 'blank' }
     })
     await press('Mech wizard: off rules')
     expect(at(router).search).toEqual({ mode: 'blank' })
@@ -414,7 +414,7 @@ describe('a wizard started from a Game’s page (`?game=`, ADR-052 §3)', () => 
   for (const [path, name] of [
     ['/pilots/new', 'Pilot wizard'],
     ['/mechs/new', 'Mech wizard'],
-    ['/crawlers/new', 'Crawler builder'],
+    ['/crawlers/new', 'Crawler builder']
   ] as const) {
     test(`${path}: the unit lands in that Game, and finishing returns to its page`, async () => {
       const router = await mountAt(`${path}?mode=guided&game=g1`)

@@ -5,7 +5,7 @@ import type {
   RefObjectChoice,
   RefObjectContentBlock,
   RefObjectDataValue,
-  RefObjectTrait,
+  RefObjectTrait
 } from '../schemas/index'
 
 /**
@@ -42,7 +42,7 @@ function entity(parts: {
       ? [{ type: 'datavalues', value: parts.datavalues } satisfies RefObjectContentBlock]
       : undefined,
     traits: parts.traits,
-    choices: parts.choices,
+    choices: parts.choices
   }
 }
 
@@ -56,7 +56,7 @@ const addDamage = (value: number, unit?: string): ChoiceEffect =>
 const option = (value: string, effects?: ChoiceEffect[]): ChoiceOption => ({
   value,
   label: value,
-  ...(effects ? { effects } : {}),
+  ...(effects ? { effects } : {})
 })
 
 /** An inline structured option list — `source.kind: 'options'`. */
@@ -69,7 +69,7 @@ function optionChoice(
     id,
     name: opts.name ?? id,
     source: { kind: 'options', options },
-    ...(opts.cardinality ? { cardinality: opts.cardinality } : {}),
+    ...(opts.cardinality ? { cardinality: opts.cardinality } : {})
   }
 }
 
@@ -86,22 +86,22 @@ function traitSchemaChoice(
     id,
     name: opts.name ?? id,
     source: { kind: 'catalog', entities },
-    ...(opts.cardinality ? { cardinality: opts.cardinality } : {}),
+    ...(opts.cardinality ? { cardinality: opts.cardinality } : {})
   }
 }
 
 // --- accessors --------------------------------------------------------------
 
 type View = ReturnType<typeof resolveChoiceView>
-const datavalue = (view: View, label: string) => view.datavalues.find((d) => d.label === label)
+const datavalue = (view: View, label: string) => view.datavalues.find(d => d.label === label)
 const damage = (view: View) => datavalue(view, 'Damage')?.value
 const range = (view: View) => datavalue(view, 'Range')?.value
-const traitTypes = (view: View) => view.traits.map((t) => t.type)
-const traitAmount = (view: View, type: string) => view.traits.find((t) => t.type === type)?.amount
+const traitTypes = (view: View) => view.traits.map(t => t.type)
+const traitAmount = (view: View, type: string) => view.traits.find(t => t.type === type)?.amount
 
 const DV: RefObjectDataValue[] = [
   { label: 'Damage', type: 'keyword', value: 2 },
-  { label: 'Range', type: 'keyword', value: 'Long' },
+  { label: 'Range', type: 'keyword', value: 'Long' }
 ]
 
 // ---------------------------------------------------------------------------
@@ -123,8 +123,8 @@ describe('resolveChoiceView — base datavalues', () => {
     const e = entity({
       datavalues: DV,
       choices: [
-        optionChoice('mod', [option('boost', [addDamage(1)])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('boost', [addDamage(1)])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     const before = JSON.stringify(e.content)
     resolveChoiceView(e, { mod: ['boost'] })
@@ -137,8 +137,8 @@ describe('resolveChoiceView — setRange effect', () => {
     const e = entity({
       datavalues: DV,
       choices: [
-        optionChoice('mod', [option('rf', [setRange('Far')])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('rf', [setRange('Far')])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     const view = resolveChoiceView(e, { mod: ['rf'] })
     expect(range(view)).toBe('Far')
@@ -149,8 +149,8 @@ describe('resolveChoiceView — setRange effect', () => {
     const e = entity({
       datavalues: [{ label: 'Damage', type: 'keyword', value: 2 }],
       choices: [
-        optionChoice('mod', [option('rf', [setRange('Close')])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('rf', [setRange('Close')])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     const view = resolveChoiceView(e, { mod: ['rf'] })
     expect(range(view)).toBe('Close')
@@ -162,8 +162,8 @@ describe('resolveChoiceView — addDamage effect', () => {
     const e = entity({
       datavalues: DV,
       choices: [
-        optionChoice('mod', [option('hc', [addDamage(1)])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('hc', [addDamage(1)])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     expect(damage(resolveChoiceView(e, { mod: ['hc'] }))).toBe(3)
   })
@@ -172,8 +172,8 @@ describe('resolveChoiceView — addDamage effect', () => {
     const e = entity({
       datavalues: [{ label: 'Damage', type: 'keyword', value: '2' }],
       choices: [
-        optionChoice('mod', [option('hc', [addDamage(2)])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('hc', [addDamage(2)])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     expect(damage(resolveChoiceView(e, { mod: ['hc'] }))).toBe(4)
   })
@@ -182,8 +182,8 @@ describe('resolveChoiceView — addDamage effect', () => {
     const e = entity({
       datavalues: [{ label: 'Range', type: 'keyword', value: 'Long' }],
       choices: [
-        optionChoice('mod', [option('hc', [addDamage(1, 'SP')])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('hc', [addDamage(1, 'SP')])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     const view = resolveChoiceView(e, { mod: ['hc'] })
     expect(damage(view)).toBe(1)
@@ -194,8 +194,8 @@ describe('resolveChoiceView — addDamage effect', () => {
     const e = entity({
       datavalues: [{ label: 'Damage', type: 'keyword', value: '2d6' }],
       choices: [
-        optionChoice('mod', [option('hc', [addDamage(1, 'SP')])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('hc', [addDamage(1, 'SP')])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     expect(damage(resolveChoiceView(e, { mod: ['hc'] }))).toBe('2d6 / +1 SP')
   })
@@ -206,9 +206,9 @@ describe('resolveChoiceView — addTrait effect', () => {
     const e = entity({
       choices: [
         optionChoice('mod', [option('dd', [addTrait('Anti-Organic')])], {
-          cardinality: OPTIONAL_MULTI,
-        }),
-      ],
+          cardinality: OPTIONAL_MULTI
+        })
+      ]
     })
     expect(traitTypes(resolveChoiceView(e, { mod: ['dd'] }))).toEqual(['Anti-Organic'])
   })
@@ -217,9 +217,9 @@ describe('resolveChoiceView — addTrait effect', () => {
     const e = entity({
       choices: [
         optionChoice('mod', [option('napalm', [addTrait('Burn', 1)])], {
-          cardinality: OPTIONAL_MULTI,
-        }),
-      ],
+          cardinality: OPTIONAL_MULTI
+        })
+      ]
     })
     expect(traitAmount(resolveChoiceView(e, { mod: ['napalm'] }), 'Burn')).toBe(1)
   })
@@ -229,13 +229,13 @@ describe('resolveChoiceView — addTrait effect', () => {
       traits: [{ type: 'Explosive', amount: 1 }],
       choices: [
         optionChoice('mod', [option('boom', [addTrait('Explosive', 2)])], {
-          cardinality: OPTIONAL_MULTI,
-        }),
-      ],
+          cardinality: OPTIONAL_MULTI
+        })
+      ]
     })
     const view = resolveChoiceView(e, { mod: ['boom'] })
     expect(traitAmount(view, 'Explosive')).toBe(2)
-    expect(view.traits.filter((t) => t.type === 'Explosive')).toHaveLength(1)
+    expect(view.traits.filter(t => t.type === 'Explosive')).toHaveLength(1)
   })
 
   it('does not duplicate an existing trait when no new amount is given', () => {
@@ -243,9 +243,9 @@ describe('resolveChoiceView — addTrait effect', () => {
       traits: [{ type: 'Ballistic' }],
       choices: [
         optionChoice('mod', [option('again', [addTrait('Ballistic')])], {
-          cardinality: OPTIONAL_MULTI,
-        }),
-      ],
+          cardinality: OPTIONAL_MULTI
+        })
+      ]
     })
     expect(traitTypes(resolveChoiceView(e, { mod: ['again'] }))).toEqual(['Ballistic'])
   })
@@ -257,9 +257,9 @@ describe('resolveChoiceView — removeTrait effect', () => {
       traits: [{ type: 'Heavy' }, { type: 'Missile' }],
       choices: [
         optionChoice('mod', [option('portable', [removeTrait('Heavy')])], {
-          cardinality: OPTIONAL_MULTI,
-        }),
-      ],
+          cardinality: OPTIONAL_MULTI
+        })
+      ]
     })
     expect(traitTypes(resolveChoiceView(e, { mod: ['portable'] }))).toEqual(['Missile'])
   })
@@ -269,9 +269,9 @@ describe('resolveChoiceView — removeTrait effect', () => {
       traits: [{ type: 'Missile' }],
       choices: [
         optionChoice('mod', [option('portable', [removeTrait('Heavy')])], {
-          cardinality: OPTIONAL_MULTI,
-        }),
-      ],
+          cardinality: OPTIONAL_MULTI
+        })
+      ]
     })
     expect(traitTypes(resolveChoiceView(e, { mod: ['portable'] }))).toEqual(['Missile'])
   })
@@ -287,7 +287,7 @@ describe('resolveChoiceView — inferred trait choices (catalog entities)', () =
 
   it('adds one trait per selection for a multi-select trait-schema choice', () => {
     const e = entity({
-      choices: [traitSchemaChoice('opt', ['A', 'B'], { cardinality: OPTIONAL_MULTI })],
+      choices: [traitSchemaChoice('opt', ['A', 'B'], { cardinality: OPTIONAL_MULTI })]
     })
     expect(traitTypes(resolveChoiceView(e, { opt: ['A', 'B'] }))).toEqual(['A', 'B'])
   })
@@ -296,11 +296,11 @@ describe('resolveChoiceView — inferred trait choices (catalog entities)', () =
 describe('resolveChoiceView — prompts for unresolved choices', () => {
   it('emits a prompt for an unresolved exclusive trait-schema choice', () => {
     const e = entity({
-      choices: [traitSchemaChoice('wt', ['Ballistic', 'Energy'], { name: 'Weapon Type' })],
+      choices: [traitSchemaChoice('wt', ['Ballistic', 'Energy'], { name: 'Weapon Type' })]
     })
     const view = resolveChoiceView(e, {})
     expect(view.prompts).toEqual([
-      { choiceId: 'wt', label: 'Weapon Type', text: 'Choose: Ballistic or Energy' },
+      { choiceId: 'wt', label: 'Weapon Type', text: 'Choose: Ballistic or Energy' }
     ])
   })
 
@@ -321,7 +321,7 @@ describe('resolveChoiceView — prompts for unresolved choices', () => {
 
   it('does not prompt for a multi-select choice with zero selections', () => {
     const e = entity({
-      choices: [traitSchemaChoice('opt', ['A', 'B'], { cardinality: OPTIONAL_MULTI })],
+      choices: [traitSchemaChoice('opt', ['A', 'B'], { cardinality: OPTIONAL_MULTI })]
     })
     expect(resolveChoiceView(e, {}).prompts).toEqual([])
   })
@@ -334,8 +334,8 @@ describe('resolveChoiceView — prompts for unresolved choices', () => {
   it('treats cardinality.min > 0 as required and prompts', () => {
     const e = entity({
       choices: [
-        optionChoice('mod', [option('a'), option('b')], { cardinality: { min: 1, max: 1 } }),
-      ],
+        optionChoice('mod', [option('a'), option('b')], { cardinality: { min: 1, max: 1 } })
+      ]
     })
     expect(resolveChoiceView(e, {}).prompts[0]?.text).toBe('Choose: a or b')
   })
@@ -344,8 +344,8 @@ describe('resolveChoiceView — prompts for unresolved choices', () => {
     const e = entity({
       choices: [
         traitSchemaChoice('wt', ['A', 'B']),
-        optionChoice('opt', [option('x')], { cardinality: { min: 0, max: 1 } }),
-      ],
+        optionChoice('opt', [option('x')], { cardinality: { min: 0, max: 1 } })
+      ]
     })
     const prompts = resolveChoiceView(e, {}).prompts
     expect(prompts).toHaveLength(1)
@@ -363,11 +363,11 @@ describe('resolveChoiceView — combined effects', () => {
           [
             option('rf', [setRange('Far')]),
             option('hc', [addDamage(1)]),
-            option('dd', [addTrait('Anti-Organic')]),
+            option('dd', [addTrait('Anti-Organic')])
           ],
           { cardinality: OPTIONAL_MULTI }
-        ),
-      ],
+        )
+      ]
     })
     const view = resolveChoiceView(e, { mod: ['rf', 'hc', 'dd'] })
     expect(range(view)).toBe('Far')
@@ -380,8 +380,8 @@ describe('resolveChoiceView — combined effects', () => {
       datavalues: DV,
       choices: [
         traitSchemaChoice('wt', ['Ballistic', 'Energy']),
-        optionChoice('mod', [option('rf', [setRange('Far')])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('rf', [setRange('Far')])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     const view = resolveChoiceView(e, { wt: ['Ballistic'], mod: ['rf'] })
     expect(traitTypes(view)).toContain('Ballistic')
@@ -393,8 +393,8 @@ describe('resolveChoiceView — combined effects', () => {
     const e = entity({
       choices: [
         traitSchemaChoice('wt', ['Ballistic', 'Energy']),
-        optionChoice('mod', [option('rf', [setRange('Far')])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('rf', [setRange('Far')])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     expect(resolveChoiceView(e, { mod: ['rf'] }).prompts[0]?.choiceId).toBe('wt')
   })
@@ -406,9 +406,9 @@ describe('resolveChoiceView — purity and determinism', () => {
       traits: [{ type: 'Heavy' }],
       choices: [
         optionChoice('mod', [option('dd', [addTrait('Anti-Organic')])], {
-          cardinality: OPTIONAL_MULTI,
-        }),
-      ],
+          cardinality: OPTIONAL_MULTI
+        })
+      ]
     })
     const view = resolveChoiceView(e, { mod: ['dd'] })
     expect(traitTypes(view)).toEqual(['Heavy', 'Anti-Organic'])
@@ -420,9 +420,9 @@ describe('resolveChoiceView — purity and determinism', () => {
       traits: [{ type: 'Heavy' }, { type: 'Explosive', amount: 1 }],
       choices: [
         optionChoice('mod', [option('p', [removeTrait('Heavy'), addTrait('Explosive', 2)])], {
-          cardinality: OPTIONAL_MULTI,
-        }),
-      ],
+          cardinality: OPTIONAL_MULTI
+        })
+      ]
     })
     resolveChoiceView(e, { mod: ['p'] })
     expect(e.traits).toEqual([{ type: 'Heavy' }, { type: 'Explosive', amount: 1 }])
@@ -437,8 +437,8 @@ describe('resolveChoiceView — purity and determinism', () => {
           'mod',
           [option('rf', [setRange('Far')]), option('dd', [addTrait('Anti-Organic')])],
           { cardinality: OPTIONAL_MULTI }
-        ),
-      ],
+        )
+      ]
     })
     const selections: ChoiceSelections = { wt: ['Energy'], mod: ['rf', 'dd'] }
     expect(resolveChoiceView(e, selections)).toEqual(resolveChoiceView(e, selections))
@@ -457,8 +457,8 @@ describe('resolveChoiceView — edge cases', () => {
     const e = entity({
       datavalues: DV,
       choices: [
-        optionChoice('mod', [option('real', [addTrait('T')])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('real', [addTrait('T')])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     const view = resolveChoiceView(e, { mod: ['nope'] })
     expect(view.traits).toEqual([])
@@ -469,8 +469,8 @@ describe('resolveChoiceView — edge cases', () => {
     const e = entity({
       datavalues: DV,
       choices: [
-        optionChoice('mod', [option('real', [addTrait('T')])], { cardinality: OPTIONAL_MULTI }),
-      ],
+        optionChoice('mod', [option('real', [addTrait('T')])], { cardinality: OPTIONAL_MULTI })
+      ]
     })
     const view = resolveChoiceView(e, { bogus: ['x'] })
     expect(view.traits).toEqual([])
@@ -481,7 +481,7 @@ describe('resolveChoiceView — edge cases', () => {
   it('treats a selected option without effects as a no-op on the row', () => {
     const e = entity({
       datavalues: DV,
-      choices: [optionChoice('mod', [option('plain')], { cardinality: OPTIONAL_MULTI })],
+      choices: [optionChoice('mod', [option('plain')], { cardinality: OPTIONAL_MULTI })]
     })
     const view = resolveChoiceView(e, { mod: ['plain'] })
     expect(damage(view)).toBe(2)

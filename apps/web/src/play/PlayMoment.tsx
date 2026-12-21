@@ -25,7 +25,7 @@ const STEP_WORDS = {
   activate: momentCopy('activate'),
   roll: momentCopy('roll'),
   push: momentCopy('push'),
-  apply: momentCopy('apply'),
+  apply: momentCopy('apply')
 } as const
 
 /** A beat's steps: done inked, the current one underlined, the rest to come. */
@@ -33,7 +33,7 @@ function BeatTrack({ steps }: { steps: readonly TrackStep[] }) {
   if (steps.length === 0) return null
   return (
     <ol className="su-play-moment__track" aria-label={momentCopy('steps')}>
-      {steps.map((step) => (
+      {steps.map(step => (
         <li
           key={step.key}
           data-state={step.state}
@@ -55,7 +55,7 @@ export function PlayMoment({
   onList,
   actionKey,
   table = false,
-  children,
+  children
 }: {
   /** The beat's name: the action, or what is owed. */
   title: string

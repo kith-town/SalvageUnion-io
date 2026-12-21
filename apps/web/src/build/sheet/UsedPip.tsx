@@ -8,13 +8,13 @@ const PIP = {
   display: 'inline-block',
   flexShrink: 0,
   height: '12px',
-  width: '16px',
+  width: '16px'
 } satisfies CSSProperties
 
 /** Set: the pip fills with the sheet's tone. */
 const PIP_SET = {
   backgroundColor: 'var(--tone, var(--color-pilot))',
-  borderColor: 'var(--tone, var(--color-pilot))',
+  borderColor: 'var(--tone, var(--color-pilot))'
 } satisfies CSSProperties
 
 /**

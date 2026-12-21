@@ -21,8 +21,8 @@ const SOURCES = ['lib', 'data']
 /** Every file under `dir`, tests left out, in a stable order. */
 function filesUnder(dir: string): string[] {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !join(entry.parentPath, entry.name).includes('__tests__'))
-    .map((entry) => join(entry.parentPath, entry.name))
+    .filter(entry => entry.isFile() && !join(entry.parentPath, entry.name).includes('__tests__'))
+    .map(entry => join(entry.parentPath, entry.name))
     .sort()
 }
 

@@ -52,16 +52,16 @@ export function ChipListEditor({
   draftWidth,
   unique = false,
   tone,
-  readOnly = false,
+  readOnly = false
 }: ChipListEditorProps) {
   const subject = owner ? `${owner} ${noun}` : noun
   const draft = useChipDraft({
     disabled: readOnly,
-    onCommit: async (value) => {
-      const repeat = items.some((item) => item.trim().toLowerCase() === value.toLowerCase())
+    onCommit: async value => {
+      const repeat = items.some(item => item.trim().toLowerCase() === value.toLowerCase())
       if (unique && repeat) return
       await onChange([...items, value])
-    },
+    }
   })
 
   /** Remove by position: two chips may read the same. */
@@ -83,7 +83,7 @@ export function ChipListEditor({
           conditions={[...items]}
           tone={tone}
           onRemove={readOnly ? undefined : (_item, index) => void removeAt(index)}
-          removeLabel={(item) => buildSheetCopy('removeSubjectItem', { subject, item })}
+          removeLabel={item => buildSheetCopy('removeSubjectItem', { subject, item })}
           onAdd={readOnly || draft.adding ? undefined : draft.startAdd}
           addLabel={buildSheetCopy('add', { subject })}
         />

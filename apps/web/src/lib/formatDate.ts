@@ -33,7 +33,7 @@ export function formatDay(day: string): string {
   return new Date(year, month - 1, date).toLocaleDateString(LOCALE, {
     weekday: 'short',
     day: 'numeric',
-    month: 'short',
+    month: 'short'
   })
 }
 
@@ -42,7 +42,7 @@ export function formatWeek(weekStart: number): string {
   return new Date(weekStart).toLocaleDateString(LOCALE, {
     day: 'numeric',
     month: 'short',
-    timeZone: 'UTC',
+    timeZone: 'UTC'
   })
 }
 

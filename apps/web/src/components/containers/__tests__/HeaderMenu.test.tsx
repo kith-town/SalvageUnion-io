@@ -40,9 +40,9 @@ describe('HeaderMenu', () => {
         [{ id: 'a', label: 'Training Bay', onSelect: () => {} }],
         [
           { id: 'b', label: 'Union Crawler #430', hint: 'Mediator', onSelect: () => {} },
-          { id: 'c', label: 'The Long Haul', hint: 'Player', onSelect: () => {} },
+          { id: 'c', label: 'The Long Haul', hint: 'Player', onSelect: () => {} }
         ],
-        [],
+        []
       ])
     )
     expect(within(menu).getAllByRole('menuitem')).toHaveLength(3)
@@ -94,7 +94,7 @@ describe('HeaderMenu', () => {
   test('an avatar-only trigger takes its name from `label`, and can drop the chevron', () => {
     const trigger = setup([[{ id: 'a', label: 'Settings', onSelect: () => {} }]], {
       label: 'Account menu for Beefcake',
-      chevron: false,
+      chevron: false
     })
     expect(trigger.querySelector('svg')).toBeNull()
   })

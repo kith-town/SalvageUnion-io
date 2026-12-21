@@ -11,31 +11,31 @@ export const EXEMPTIONS: readonly Exemption[] = [
     file: 'packages/game-domain/src/starterSet/starterSet.ts',
     rules: ['lowercase-term'],
     reason:
-      'The Starter Set crew\'s backstories, mech descriptions and quirks are the book\'s own words (Reclamation of the Wastes pre-generated sheets), kept as printed: "merc pilots", "comms module", and plain English the term list also matches ("packing heat", "a wide range of utility"). game-domain cannot hold them in a `bookQuote`, which lives in salvageunion-reference.',
+      'The Starter Set crew\'s backstories, mech descriptions and quirks are the book\'s own words (Reclamation of the Wastes pre-generated sheets), kept as printed: "merc pilots", "comms module", and plain English the term list also matches ("packing heat", "a wide range of utility"). game-domain cannot hold them in a `bookQuote`, which lives in salvageunion-reference.'
   },
   {
     file: 'apps/web/src/components/referenceEntity/card/choiceAnchoring.ts',
     rules: ['lowercase-term'],
     reason:
-      'Its `tech level` strings are search keys matched against lower-cased block text (`blockLowerText`), never shown; capitalised they would match nothing.',
+      'Its `tech level` strings are search keys matched against lower-cased block text (`blockLowerText`), never shown; capitalised they would match nothing.'
   },
   {
     file: 'packages/game-domain/src/links/linkRules.ts',
     rules: ['lowercase-term'],
     reason:
-      "A thrown programming error lists the supported pairings by their type ids (`mech→pilot`), the same ids it interpolates beside them; they are identifiers, not the game's nouns.",
+      "A thrown programming error lists the supported pairings by their type ids (`mech→pilot`), the same ids it interpolates beside them; they are identifiers, not the game's nouns."
   },
   {
     file: 'packages/salvageunion-reference/lib/searchRanking.ts',
     rules: ['lowercase-term'],
     reason:
-      'Its `ALIASES_AS_PRINTED` phrases are search keys matched lower-cased against what a reader types ("long range", "my mech hits 0 SP"), never shown as copy, and its keys are entity names as the dataset spells them (the keyword "Turn action").',
-  },
+      'Its `ALIASES_AS_PRINTED` phrases are search keys matched lower-cased against what a reader types ("long range", "my mech hits 0 SP"), never shown as copy, and its keys are entity names as the dataset spells them (the keyword "Turn action").'
+  }
 ]
 
 /** The `lowercase-term` findings outside the exempt files. */
 export const notExempt = (findings: readonly Finding[]): Finding[] =>
-  findings.filter((f) => !isExempt(EXEMPTIONS, f.file, 'lowercase-term'))
+  findings.filter(f => !isExempt(EXEMPTIONS, f.file, 'lowercase-term'))
 
 /**
  * The `straight-apostrophe` rule's exemptions: one file, the words in it that
@@ -58,24 +58,24 @@ export const APOSTROPHE_EXEMPTIONS: readonly ApostropheExemption[] = [
       "he'll",
       "Takeda's",
       "Snow's",
-      "Pickle's",
+      "Pickle's"
     ],
     reason:
-      "The Starter Set crew's backstories and mech descriptions are the book's own words (Reclamation of the Wastes pre-generated sheets), kept character for character as the dataset keeps its text: the book's apostrophe is not the app's to restyle.",
+      "The Starter Set crew's backstories and mech descriptions are the book's own words (Reclamation of the Wastes pre-generated sheets), kept character for character as the dataset keeps its text: the book's apostrophe is not the app's to restyle."
   },
   {
     file: 'packages/salvageunion-reference/lib/dataRulings.ts',
     words: ["gear's", "Crawler's", "Companion's", "Pilot's"],
     reason:
-      "A ruling's summary is the owner's record of a game-data decision, kept as ruled and never drawn: it names a test, not a line of the interface.",
+      "A ruling's summary is the owner's record of a game-data decision, kept as ruled and never drawn: it names a test, not a line of the interface."
   },
   {
     file: 'apps/discord-bot/src/sampleReplies.ts',
     words: ["bot's", "page's"],
     reason:
-      'The header comment its renderer writes into a generated module: source code for a developer, never drawn.',
-  },
+      'The header comment its renderer writes into a generated module: source code for a developer, never drawn.'
+  }
 ]
 
 export const isApostropheExempt = (file: string, word: string): boolean =>
-  APOSTROPHE_EXEMPTIONS.some((e) => e.file === file && e.words.includes(word))
+  APOSTROPHE_EXEMPTIONS.some(e => e.file === file && e.words.includes(word))

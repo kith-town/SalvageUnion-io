@@ -10,14 +10,14 @@ import type { EntityStatus } from './entityStatus'
 const STATUS_TONES: Record<EntityStatus, BadgeTone> = {
   intact: 'ok',
   damaged: 'warn',
-  destroyed: 'bad',
+  destroyed: 'bad'
 }
 
 /** The cycle the handler walks, so the label can name the state it leads to. */
 const NEXT_STATUS: Record<EntityStatus, EntityStatus> = {
   intact: 'damaged',
   damaged: 'destroyed',
-  destroyed: 'intact',
+  destroyed: 'intact'
 }
 
 const CYCLE_BUTTON = { cursor: 'pointer', display: 'inline-flex' } satisfies CSSProperties
@@ -83,7 +83,7 @@ export function StatusBadge({ status, onClick, subject, next }: StatusBadgeProps
           }}
           aria-label={atomsCopy('activateToMark', {
             current,
-            value: CONDITION_LABELS[next ?? NEXT_STATUS[status]],
+            value: CONDITION_LABELS[next ?? NEXT_STATUS[status]]
           })}
           style={CYCLE_BUTTON}
         >

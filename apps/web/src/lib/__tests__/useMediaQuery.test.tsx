@@ -15,14 +15,14 @@ function fakeViewport(initial: boolean) {
     },
     media: query,
     addEventListener: (_: string, fn: () => void) => listeners.add(fn),
-    removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+    removeEventListener: (_: string, fn: () => void) => listeners.delete(fn)
   })) as unknown as typeof window.matchMedia
   return {
     listeners,
     set(next: boolean) {
       matches = next
       for (const fn of listeners) fn()
-    },
+    }
   }
 }
 

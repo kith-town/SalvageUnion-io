@@ -29,7 +29,7 @@ export const CANON_DOCS = {
   edl: 'docs/design-system/entity-display-language.md',
   chips: 'docs/design-system/chips-and-actions.md',
   ledger: 'docs/design-system/ledger.md',
-  hard: 'docs/design-system/hard-rules.md',
+  hard: 'docs/design-system/hard-rules.md'
 } as const
 
 /** Each law and what holds it. */
@@ -57,13 +57,13 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'StartHere.test.tsx',
     'frontSignedIn.test.ts',
     '_hierarchy.ts#door-rust',
-    'tokens/gradient',
+    'tokens/gradient'
   ],
   '§1.9': [
     'ContainerControls.test.tsx',
     'ContainerPicker.test.tsx',
     'R1',
-    '_hierarchy.ts#door-rust',
+    '_hierarchy.ts#door-rust'
   ],
   '§1.10': ['_hierarchy.ts#measure', '_hierarchy.ts#first-screen'],
   '§2': ['roster.test.ts'],
@@ -78,14 +78,14 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'tokens/rust-allowlist',
     'Btn.test.tsx',
     '_hierarchy.ts#use-rust',
-    'deleteMech.model.test.ts',
+    'deleteMech.model.test.ts'
   ],
   '§3.2': ['R1', 'C11'],
   '§3.3': [
     'Btn.test.tsx',
     'damagedEffect.test.tsx',
     'paint.test.ts',
-    'Mini.test.tsx#data-peek-down',
+    'Mini.test.tsx#data-peek-down'
   ],
   '§3.4': ['chrome/roll-tier', 'R8'],
   '§3.5': ['tokens/gradient', 'tokens/raw-color'],
@@ -101,7 +101,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'copy/banned-variant',
     'copy/lowercase-term',
     'chrome-tokens/hand-caps',
-    'chrome-tokens/badge-caps-snug',
+    'chrome-tokens/badge-caps-snug'
   ],
   '§3.13': ['_hierarchy.ts#use-rust', '_hierarchy.ts#band-keyline', '_hierarchy.ts#stamp-twin'],
   '§3.14': ['design-walk.e2e.ts#act-twin', '_hierarchy.ts#act-twin', '_hierarchy.ts#door-rust'],
@@ -118,7 +118,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'tokens/radius-panel',
     'tokens/raw-spacing',
     'tokens/off-scale-space',
-    'K4',
+    'K4'
   ],
   '§4.5': ['pipRows.test.ts'],
   '§4.6': ['R12', 'tokens/type-floor', 'sizeHeights.test.ts'],
@@ -128,7 +128,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     '_hierarchy.ts#type-ladder',
     'tokens.parity.test.ts#type ladder is rem',
     'design-walk.e2e.ts#findHierarchy',
-    '_hierarchy.ts',
+    '_hierarchy.ts'
   ],
   '§4.9': ['_hierarchy.ts#slab-size', 'R53'],
   '§4.10': ['important/important'],
@@ -162,7 +162,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'chrome-tokens/raw-duration',
     'chrome-tokens/raw-easing',
     'chrome-tokens/motion-loop',
-    'chrome-tokens/slide-turn',
+    'chrome-tokens/slide-turn'
   ],
   K4: ['tokens/raw-shadow', 'tokens/raw-z-index'],
   K5: [
@@ -170,13 +170,13 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'chrome/offline-copy',
     'EntityPageFrame.test.tsx',
     'ToasterMount.test.tsx',
-    'copiedToast.test.ts',
+    'copiedToast.test.ts'
   ],
   K6: [
     'chrome-tokens/loading-mark',
     'copy/banned-variant',
     'SearchListbox.test.tsx',
-    'Pending.test.tsx',
+    'Pending.test.tsx'
   ],
   K7: ['chrome/dialog-width', 'ModalShell.test.tsx', 'biome.jsonc#K7'],
   K8: [
@@ -184,7 +184,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'copy/banned-variant',
     'SheetFallback.test.tsx',
     'signInNotice.test.tsx',
-    'failedToast.test.ts',
+    'failedToast.test.ts'
   ],
   K9: ['chrome/focus-ring', 'focusRing.contrast.test.ts'],
   K10: ['controls/tab-role', 'controls/pressed', '_tabLabels.ts'],
@@ -200,12 +200,12 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'play.model.test.ts',
     'playSide.model.test.ts',
     'PlayUnitsColumn.test.tsx',
-    'PlayCockpit.test.tsx',
+    'PlayCockpit.test.tsx'
   ],
   K19: [
     'tableNotices.model.test.ts',
     'TableNotices.connected.test.tsx',
-    'PlayMediatorCockpit.connected.test.tsx',
+    'PlayMediatorCockpit.connected.test.tsx'
   ],
   K20: ['pressAndHover.test.ts'],
   K21: ['globalDress.test.ts'],
@@ -247,7 +247,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'interaction.test.ts',
     'Mention.test.tsx',
     'RelationTag.test.tsx',
-    'E16',
+    'E16'
   ],
   N1: ['nesting-depth.e2e.ts', '_nestingDepth.ts'],
   N2: ['entity-nesting/head-only-token'],
@@ -295,13 +295,13 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     '_typeFloor.ts',
     'sizeHeights.test.ts',
     'phoneTargets.test.ts',
-    'biome.jsonc#R12',
+    'biome.jsonc#R12'
   ],
   R15: [
     'select-mode/picker-opacity',
     'select-mode/level-2-seal',
     'cardSelectSeal.test.tsx',
-    '_ledger.ts#picked',
+    '_ledger.ts#picked'
   ],
   R16: [
     'chrome/raw-field',
@@ -310,7 +310,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'chrome/step-current',
     'chrome/button-href',
     'chrome/raw-button',
-    'ChipListEditor.test.tsx',
+    'ChipListEditor.test.tsx'
   ],
   R17: ['page-rhythm.e2e.ts', '_pageRhythm.ts'],
   R18: ['entity-nesting/named-block'],
@@ -319,7 +319,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'chrome-tokens/entity-frame-ink',
     '_entityFrames.ts',
     'TitledBox.test.tsx',
-    'StartHere.test.tsx',
+    'StartHere.test.tsx'
   ],
   R39: ['_nestingDepth.ts#N8', '_ledger.ts'],
   R42: ['_entityFrames.ts#bottom-edge', 'DocPanel.test.tsx'],
@@ -329,14 +329,14 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'pagePresentation.test.tsx',
     'abilityTreeRelations.test.tsx',
     'rollTablePage.test.ts',
-    'pageDescription.test.tsx',
+    'pageDescription.test.tsx'
   ],
   R44: [
     '_pageWhole.ts#scroll',
     'chapters.test.ts',
     'guideTone.test.ts',
     'toEntityModel.test.ts',
-    '_hierarchy.ts#band-keyline',
+    '_hierarchy.ts#band-keyline'
   ],
   R45: ['token-cutout.e2e.ts'],
   R46: [
@@ -344,13 +344,13 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'CrawlerSheet-bay-fold.test.tsx',
     'CrewLeadMini.test.tsx',
     'toEntityModel.test.ts#counts its bays',
-    'CrawlerSheet-bay-count.test.tsx',
+    'CrawlerSheet-bay-count.test.tsx'
   ],
   R47: ['CrawlerTechLevelPage.test.tsx', 'CompactIndex.test.tsx'],
   R48: [
     'SchemaViewerIsland.schemas.test.tsx',
     'PilotSheet-abilities.test.tsx',
-    'ability-trees.e2e.ts',
+    'ability-trees.e2e.ts'
   ],
   R49: ['Box.test.tsx', 'RelatedUnits.test.tsx', 'unitOwners.model.test.ts'],
   R50: ['GameHub.connected.test.tsx', 'Roster.test.tsx'],
@@ -363,7 +363,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
     'PlayLanding.connected.test.tsx',
     'GameHub.connected.test.tsx',
     'indexName.test.ts',
-    'PlaySide.connected.test.tsx',
+    'PlaySide.connected.test.tsx'
   ],
   R57: ['Sheet-pilot-hero.test.tsx'],
   R58: ['StatusBadge.test.tsx', 'CrawlerSheet-editable.test.tsx'],
@@ -377,7 +377,7 @@ export const CANON: Readonly<Record<string, readonly string[]>> = {
   R68: ['_fillGrid.ts', 'fill-grid.e2e.ts', 'chrome-tokens/item-grid', 'Grid.test.tsx'],
   R70: ['Sheet-related-units.test.tsx', 'RelatedUnits.test.tsx'],
   R71: ['ruleBreakMark.test.tsx', 'ruleBreaks.test.ts', 'PatternTotals.test.tsx'],
-  R72: ['CharactersLeft.test.tsx'],
+  R72: ['CharactersLeft.test.tsx']
 }
 
 /** A law's id as the canon and its citations spell it. */
@@ -386,12 +386,11 @@ const LAW_ID = /^(?:R\d+a?|[EN]\d+|C\d+[ab]?|K\d+|L\d+|§\d+(?:\.\d+)*|Source \d
 /** The ids each canon doc defines, in order. */
 export function lawsIn(doc: keyof typeof CANON_DOCS, text: string): string[] {
   const lines = text.split('\n')
-  if (doc === 'hard') return lines.flatMap((l) => l.match(/^- \*\*([RK]\d+a?) /)?.slice(1) ?? [])
-  if (doc === 'ledger') return lines.flatMap((l) => l.match(/^- \*\*(L\d+) /)?.slice(1) ?? [])
-  if (doc === 'chips')
-    return lines.flatMap((l) => l.match(/^- \*\*(C\d+[ab]?)\*\*/)?.slice(1) ?? [])
+  if (doc === 'hard') return lines.flatMap(l => l.match(/^- \*\*([RK]\d+a?) /)?.slice(1) ?? [])
+  if (doc === 'ledger') return lines.flatMap(l => l.match(/^- \*\*(L\d+) /)?.slice(1) ?? [])
+  if (doc === 'chips') return lines.flatMap(l => l.match(/^- \*\*(C\d+[ab]?)\*\*/)?.slice(1) ?? [])
   if (doc === 'edl')
-    return lines.flatMap((l) => [...l.matchAll(/\*\*([EN]\d+)\*\*/g)].map((m) => m[1] ?? ''))
+    return lines.flatMap(l => [...l.matchAll(/\*\*([EN]\d+)\*\*/g)].map(m => m[1] ?? ''))
   return rulesetLaws(lines)
 }
 
@@ -474,7 +473,7 @@ export function canonFaults(
     }
   }
   for (const [id, refs] of Object.entries(canon)) {
-    const named = refs.length > 0 && refs.every((ref) => !LAW_ID.test(ref) || ref in canon)
+    const named = refs.length > 0 && refs.every(ref => !LAW_ID.test(ref) || ref in canon)
     if (laws.has(id) && named && !reachesGate(id, canon, new Set())) {
       faults.push(`${id} is held only by laws that lead back to it: name a gate`)
     }
@@ -487,7 +486,7 @@ function gateFilesByName(root: string): Map<string, string[]> {
   const byName = new Map<string, string[]>()
   for (const file of [
     ...listFiles(root, GATE_DIRS, GATE_EXTS),
-    ...(existsSync(join(root, 'biome.jsonc')) ? ['biome.jsonc'] : []),
+    ...(existsSync(join(root, 'biome.jsonc')) ? ['biome.jsonc'] : [])
   ]) {
     byName.set(basename(file), [...(byName.get(basename(file)) ?? []), file])
   }
@@ -518,13 +517,13 @@ export function gateTier(root: string): (ref: string) => GateTier {
     existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf-8') : ''
   const pendingText = read(PENDING_RULES_FILE)
   const pendingRules = new Set(
-    [...pendingText.matchAll(/^ {2}'?([\w-]+)'?:\s*\{/gm)].map((m) => m[1] ?? '')
+    [...pendingText.matchAll(/^ {2}'?([\w-]+)'?:\s*\{/gm)].map(m => m[1] ?? '')
   )
   const prSpecs = listFiles(root, [E2E_DIR], ['.ts'])
-    .filter((f) => f.endsWith('.e2e.ts') && f !== DESIGN_WALK)
+    .filter(f => f.endsWith('.e2e.ts') && f !== DESIGN_WALK)
     .map(read)
-    .filter((text) => text.includes("'@pr'"))
-  return (ref) => {
+    .filter(text => text.includes("'@pr'"))
+  return ref => {
     if (LAW_ID.test(ref) || ref.startsWith('check:')) return 'pr'
     const [file = '', token] = ref.split('#')
     if (!file.includes('.')) return 'pr'
@@ -533,7 +532,7 @@ export function gateTier(root: string): (ref: string) => GateTier {
     if (path === PENDING_RULES_FILE || (token && pendingRules.has(token))) return 'pending'
     if (path.endsWith('.e2e.ts')) return read(path).includes("'@pr'") ? 'pr' : 'nightly'
     const specifier = `'./${basename(path).replace(/\.ts$/, '')}'`
-    return prSpecs.some((text) => text.includes(specifier)) ? 'pr' : 'nightly'
+    return prSpecs.some(text => text.includes(specifier)) ? 'pr' : 'nightly'
   }
 }
 
@@ -577,7 +576,7 @@ function reachesGate(
 ): boolean {
   if (seen.has(id)) return false
   seen.add(id)
-  return (canon[id] ?? []).some((ref) => !LAW_ID.test(ref) || reachesGate(ref, canon, seen))
+  return (canon[id] ?? []).some(ref => !LAW_ID.test(ref) || reachesGate(ref, canon, seen))
 }
 
 /** Each law's gates, laws it names followed through to theirs, for `--list`. */

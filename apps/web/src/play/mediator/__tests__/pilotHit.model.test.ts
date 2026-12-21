@@ -10,7 +10,7 @@ const roll = (description: string, over: Record<string, unknown> = {}) => ({
   description,
   actorName: 'Sam',
   source: 'play',
-  ...over,
+  ...over
 })
 
 describe('a Pilot’s hit (r7 C5)', () => {
@@ -19,7 +19,7 @@ describe('a Pilot’s hit (r7 C5)', () => {
       rollId: 'r-1',
       who: 'Hotdog',
       weapon: 'Improvised Melee Weapon',
-      damage: { damageType: 'HP', amount: 2 },
+      damage: { damageType: 'HP', amount: 2 }
     })
   })
 
@@ -38,9 +38,7 @@ describe('a Pilot’s hit (r7 C5)', () => {
   test('only the newest roll, and never one already applied', () => {
     const older = roll('Hotdog · Knife · 14 · Success', { _id: 'old', ts: 1 })
     const newer = roll('Mags · Core Mechanic · 12 · Success', { _id: 'new', ts: 2 })
-    expect(
-      newestHit([older, newer], new Set(), (w) => (w === 'Knife' ? TWO_HP() : null))
-    ).toBeNull()
+    expect(newestHit([older, newer], new Set(), w => (w === 'Knife' ? TWO_HP() : null))).toBeNull()
     expect(newestHit([older], new Set(['old']), TWO_HP)).toBeNull()
     expect(newestHit([older], new Set(), TWO_HP)?.rollId).toBe('old')
   })

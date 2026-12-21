@@ -57,7 +57,7 @@ const NO_HOUR: ConditionHour = {
   mechTable: null,
   pilotDamage: 0,
   pilotInjury: null,
-  table: null,
+  table: null
 }
 
 export const SCENE_CONDITIONS: Record<SceneConditionId, SceneCondition> = {
@@ -70,7 +70,7 @@ export const SCENE_CONDITIONS: Record<SceneConditionId, SceneCondition> = {
     source: 'Salvage Union Workshop Manual',
     heatScale: 2,
     hour: { ...NO_HOUR, mechDamage: 2, mechHeat: 2, heatCheck: true, pilotInjury: 'major' },
-    closeRangeOnly: false,
+    closeRangeOnly: false
   },
   // Mechs gain 1 Heat every hour; exposed Pilots a Major Injury every day (p.323).
   irradiated: {
@@ -80,7 +80,7 @@ export const SCENE_CONDITIONS: Record<SceneConditionId, SceneCondition> = {
     source: 'Salvage Union Workshop Manual',
     heatScale: 1,
     hour: { ...NO_HOUR, mechHeat: 1 },
-    closeRangeOnly: false,
+    closeRangeOnly: false
   },
   // Heat gained is halved; each hour a Mech rolls on the Freezing table, and
   // an unprotected Pilot takes 2 HP and a Minor Injury (False Flag p.9).
@@ -91,7 +91,7 @@ export const SCENE_CONDITIONS: Record<SceneConditionId, SceneCondition> = {
     source: 'False Flag',
     heatScale: 0.5,
     hour: { ...NO_HOUR, mechTable: 'Freezing', pilotDamage: 2, pilotInjury: 'minor' },
-    closeRangeOnly: false,
+    closeRangeOnly: false
   },
   'low-visibility': {
     id: 'low-visibility',
@@ -100,7 +100,7 @@ export const SCENE_CONDITIONS: Record<SceneConditionId, SceneCondition> = {
     source: 'False Flag',
     heatScale: 1,
     hour: null,
-    closeRangeOnly: true,
+    closeRangeOnly: true
   },
   'difficult-terrain': {
     id: 'difficult-terrain',
@@ -109,7 +109,7 @@ export const SCENE_CONDITIONS: Record<SceneConditionId, SceneCondition> = {
     source: 'False Flag',
     heatScale: 1,
     hour: null,
-    closeRangeOnly: false,
+    closeRangeOnly: false
   },
   'anomalous-zone': {
     id: 'anomalous-zone',
@@ -118,19 +118,19 @@ export const SCENE_CONDITIONS: Record<SceneConditionId, SceneCondition> = {
     source: 'False Flag',
     heatScale: 1,
     hour: { ...NO_HOUR, table: 'Anomalous Zone' },
-    closeRangeOnly: false,
-  },
+    closeRangeOnly: false
+  }
 }
 
 /** The conditions in catalogue order, each once, whatever order they were given in. */
 export function sceneConditionsOf(ids: readonly string[]): SceneCondition[] {
-  return SCENE_CONDITION_IDS.filter((id) => ids.includes(id)).map((id) => SCENE_CONDITIONS[id])
+  return SCENE_CONDITION_IDS.filter(id => ids.includes(id)).map(id => SCENE_CONDITIONS[id])
 }
 
 /** A condition's rules text, verbatim: its keyword's paragraphs (`keywords.json`). */
 export function sceneConditionText(condition: SceneCondition): string[] {
   const keyword = SalvageUnionReference.Keywords.getById(condition.keyword)
-  return (keyword?.content ?? []).flatMap((block) =>
+  return (keyword?.content ?? []).flatMap(block =>
     block.type === 'paragraph' && typeof block.value === 'string' ? [block.value] : []
   )
 }
@@ -155,7 +155,7 @@ export function pushHeatAt(scale: number): number {
 
 /** Whether any condition limits sight and targeting to Close Range. */
 export function closeRangeOnly(ids: readonly string[]): boolean {
-  return sceneConditionsOf(ids).some((c) => c.closeRangeOnly)
+  return sceneConditionsOf(ids).some(c => c.closeRangeOnly)
 }
 
 /** What an hour does to one exposed Mech, or to one Pilot on foot, before its rolls. */
@@ -182,7 +182,7 @@ export function sceneHourCost(ids: readonly string[], exposed: 'mech' | 'pilot')
     heatCheck: false,
     tables: [],
     injuries: [],
-    from: [],
+    from: []
   }
   for (const c of sceneConditionsOf(ids)) {
     const hour = c.hour
@@ -205,7 +205,7 @@ export function sceneHourCost(ids: readonly string[], exposed: 'mech' | 'pilot')
 
 /** The tables the Mediator rolls once for the whole Scene each hour. */
 export function sceneHourTables(ids: readonly string[]): string[] {
-  return sceneConditionsOf(ids).flatMap((c) => (c.hour?.table == null ? [] : [c.hour.table]))
+  return sceneConditionsOf(ids).flatMap(c => (c.hour?.table == null ? [] : [c.hour.table]))
 }
 
 /**

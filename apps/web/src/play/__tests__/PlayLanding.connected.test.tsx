@@ -20,7 +20,7 @@ import { FIXTURE_NOW, mechFixture, pilotFixture } from '../../components/__tests
 import {
   installServerMocks,
   queryCalls,
-  setQueryAnswers,
+  setQueryAnswers
 } from '../../components/__tests__/serverMock'
 import { closeRooms, serveReads } from '../../replica/__tests__/fakeRooms'
 import type { SyncStatus } from '../../replica/sync'
@@ -29,7 +29,7 @@ import { crewPilot } from './crewRows'
 // Who each Game's room says is here (`useGamePresence`): nobody, unless a test says.
 const presence: { here: ReadonlySet<string> | null } = { here: null }
 const serverMocks = await installServerMocks({
-  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => presence.here }) },
+  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => presence.here }) }
 })
 
 const { PlayLanding } = await import('../PlayLanding')
@@ -47,7 +47,7 @@ const TENACITY = {
   memberCount: 3,
   pilotCount: 2,
   mechCount: 1,
-  crawlerName: null,
+  crawlerName: null
 }
 const WASTES = {
   ...SUMMARY,
@@ -57,7 +57,7 @@ const WASTES = {
   memberCount: 4,
   pilotCount: 3,
   mechCount: 2,
-  crawlerName: 'Rover',
+  crawlerName: 'Rover'
 }
 const IN_DOWNTIME = { running: true, stepIndex: 2, completedBy: [], upkeepSpent: false }
 
@@ -69,9 +69,9 @@ const QUIET = {
     mechs: [],
     crawlers: [],
     softLinks: [],
-    primaryCrawlerId: null,
+    primaryCrawlerId: null
   },
-  'crew.vitals': { viewerId: 'u-me', pilots: [], mechs: [] },
+  'crew.vitals': { viewerId: 'u-me', pilots: [], mechs: [] }
 }
 
 beforeAll(async () => {
@@ -93,7 +93,7 @@ beforeAll(async () => {
     type: 'mech-to-pilot',
     from: { type: 'mech', id: 'land-mech' },
     to: { type: 'pilot', id: 'land-wren' },
-    createdAt: FIXTURE_NOW,
+    createdAt: FIXTURE_NOW
   })
 })
 
@@ -111,7 +111,7 @@ async function renderAs(status: SyncStatus) {
   const state = {
     status,
     canWrite: status === 'live',
-    outdated: false,
+    outdated: false
   }
   await act(async () => {
     render(
@@ -140,8 +140,8 @@ describe('the Play landing', () => {
     const crew = within(screen.getByRole('table', { name: 'Pilots & their Mechs' }))
     // A line a Pilot, their Mech on it.
     expect(crew.getAllByRole('row').length).toBeGreaterThan(6)
-    const sheets = crew.getAllByRole('link').map((link) => link.getAttribute('href') ?? '')
-    expect(sheets.filter((href) => href.startsWith('/starter/pilot/')).length).toBe(6)
+    const sheets = crew.getAllByRole('link').map(link => link.getAttribute('href') ?? '')
+    expect(sheets.filter(href => href.startsWith('/starter/pilot/')).length).toBe(6)
     expect(queryCalls()).toHaveLength(0)
   })
 
@@ -149,7 +149,7 @@ describe('the Play landing', () => {
     answerReads({
       'games.listMine': [TENACITY, WASTES],
       'downtime.state': IN_DOWNTIME,
-      ...QUIET,
+      ...QUIET
     })
     await renderAs('live')
     const tenacity = card('Tenacity')
@@ -238,7 +238,7 @@ describe('the Play landing', () => {
 
   // MD3-04: a paste on arrival lands in the dialog's only field.
   test('Join a Game opens with the cursor in Invite link', async () => {
-    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation((run) => {
+    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation(run => {
       run(0)
       return 0
     })
@@ -262,7 +262,7 @@ describe('the Play landing', () => {
     expect(screen.queryByRole('dialog', { name: 'Join a Game' })).toBeNull()
     const nav = document.createElement('a')
     nav.href = '/campaigns/#join'
-    nav.addEventListener('click', (event) => event.preventDefault())
+    nav.addEventListener('click', event => event.preventDefault())
     document.body.append(nav)
     try {
       await act(async () => {
@@ -287,8 +287,8 @@ describe('the Play landing', () => {
             table: 'pilot',
             row: pilotFixture({ id: 'land-nell', name: 'Nell Vance', gameId: 'land-g1' }),
             version: 1,
-            owner: 'u-crewmate',
-          },
+            owner: 'u-crewmate'
+          }
         ]
       )
     )
@@ -305,7 +305,7 @@ describe('the Play landing', () => {
       'games.listMine': [TENACITY],
       'downtime.state': IN_DOWNTIME,
       'session.state': { live: true, startedAt: 1 },
-      ...QUIET,
+      ...QUIET
     })
     await renderAs('live')
     const tenacity = card('Tenacity')
@@ -326,19 +326,19 @@ describe('the Play landing', () => {
       kind: 'action',
       text: 'Played',
       actorId: 'u-me',
-      ...more,
+      ...more
     })
     answerReads({
       'games.listMine': [{ ...TENACITY, sessionDays: ['2999-01-02'] }],
       'ops.pending': [
-        { _id: 'pr1', entityType: 'pilot', field: 'currentHP', after: 3, reason: null },
+        { _id: 'pr1', entityType: 'pilot', field: 'currentHP', after: 3, reason: null }
       ],
       'changeLog.events': [
         at(ended - 60_000, { kind: 'session', session: 'start' }),
         at(ended - 30_000, { kind: 'roll' }),
-        at(ended, { kind: 'session', session: 'end' }),
+        at(ended, { kind: 'session', session: 'end' })
       ],
-      ...QUIET,
+      ...QUIET
     })
     await renderAs('live')
     const tenacity = card('Tenacity')
@@ -353,15 +353,15 @@ describe('the Play landing', () => {
     answerReads({
       'games.listMine': [{ ...TENACITY, _id: 'land-g9', name: 'Elsewhere' }],
       'downtime.state': { running: false, stepIndex: null, completedBy: [], upkeepSpent: false },
-      ...QUIET,
+      ...QUIET
     })
     await renderAs('live')
     const elsewhere = card('Elsewhere')
     expect(elsewhere.queryByText('Downtime')).toBeNull()
     expect(elsewhere.queryByText('Scene')).toBeNull()
     // Its page is one tap away, and the only link on the Compact.
-    expect(elsewhere.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
-      '/campaigns/land-g9',
+    expect(elsewhere.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual([
+      '/campaigns/land-g9'
     ])
   })
 
@@ -446,7 +446,7 @@ describe('the Play landing', () => {
       expect(assigned).toEqual([])
 
       fireEvent.change(field, {
-        target: { value: 'https://salvageunion.io/build/invite/AB12CD34EF56' },
+        target: { value: 'https://salvageunion.io/build/invite/AB12CD34EF56' }
       })
       expect(screen.queryByText('That is not an invite link.')).toBeNull()
       await act(async () => {
@@ -483,11 +483,11 @@ describe('the Play landing', () => {
             gameId: 'land-g1',
             gameName: 'Tenacity',
             mayBind: true,
-            binding: { channelId: 'c-1', channelName: 'salvage-run', boundAt: FIXTURE_NOW },
+            binding: { channelId: 'c-1', channelName: 'salvage-run', boundAt: FIXTURE_NOW }
           },
-          { gameId: 'land-g2', gameName: 'Wastes', mayBind: false, binding: null },
-        ],
-      },
+          { gameId: 'land-g2', gameName: 'Wastes', mayBind: false, binding: null }
+        ]
+      }
     })
     await renderAs('live')
     expect(card('Tenacity').getByText('#salvage-run')).toBeTruthy()
@@ -505,7 +505,7 @@ describe('the Play landing', () => {
         mechs: [],
         crawlers: [{ _id: 'c1', appId: 'a-c1', body: { id: 'a-c1', name: 'Big Sal' } }],
         softLinks: [],
-        primaryCrawlerId: 'c1',
+        primaryCrawlerId: 'c1'
       },
       'crew.vitals': {
         viewerId: 'u-me',
@@ -521,7 +521,7 @@ describe('the Play landing', () => {
             currentAP: null,
             maxAP: 5,
             boarded: true,
-            mechId: 'a-m1',
+            mechId: 'a-m1'
           },
           {
             _id: 'p2',
@@ -534,8 +534,8 @@ describe('the Play landing', () => {
             currentAP: null,
             maxAP: 4,
             boarded: false,
-            mechId: 'a-m2',
-          },
+            mechId: 'a-m2'
+          }
         ],
         mechs: [
           {
@@ -549,7 +549,7 @@ describe('the Play landing', () => {
             currentEP: null,
             maxEP: 5,
             currentHeat: 2,
-            maxHeat: 9,
+            maxHeat: 9
           },
           {
             _id: 'm2',
@@ -562,15 +562,15 @@ describe('the Play landing', () => {
             currentEP: null,
             maxEP: 6,
             currentHeat: null,
-            maxHeat: 10,
-          },
-        ],
-      },
+            maxHeat: 10
+          }
+        ]
+      }
     })
     await renderAs('live')
     const tenacity = screen.getByRole('heading', { name: 'Tenacity (Game)' }).closest('li')
     const minis = [...(tenacity?.querySelectorAll('[data-entity-linked] > *') ?? [])].map(
-      (mini) => mini.textContent ?? ''
+      mini => mini.textContent ?? ''
     )
     // The crawler first; Rook is aboard, so the Mini is the mech's (its stats)
     // still named Rook, with a MECH chip for Spectrum; Vesper is on foot, so the
@@ -584,7 +584,7 @@ describe('the Play landing', () => {
     expect(minis[2]).toContain('Thresher')
     expect(minis[2]).toContain('HP')
     // Each opens its sheet in Build.
-    const hrefs = [...(tenacity?.querySelectorAll('[data-entity-linked] a') ?? [])].map((a) =>
+    const hrefs = [...(tenacity?.querySelectorAll('[data-entity-linked] a') ?? [])].map(a =>
       a.getAttribute('href')
     )
     // A pair opens its pilot's sheet, aboard or on foot.
@@ -602,10 +602,10 @@ describe('the Play landing', () => {
         pilots: [
           crewPilot('p1', 'Mags', 'u-mags'),
           crewPilot('p2', 'Rook', 'u-rook'),
-          crewPilot('p3', 'Wren', 'u-wren'),
+          crewPilot('p3', 'Wren', 'u-wren')
         ],
-        mechs: [],
-      },
+        mechs: []
+      }
     })
     presence.here = new Set(['u-mags', 'u-rook', 'u-mediator'])
     try {

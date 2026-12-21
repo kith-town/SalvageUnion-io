@@ -46,7 +46,7 @@ const KINDS: readonly Kind[] = ['systems', 'modules']
 
 const TITLES: Record<Kind, string> = {
   systems: mechCopy('tech1S', { noun: 'System' }),
-  modules: mechCopy('tech1S', { noun: 'Module' }),
+  modules: mechCopy('tech1S', { noun: 'Module' })
 }
 
 const byName = (a: Item, b: Item) => a.name.localeCompare(b.name)
@@ -60,7 +60,7 @@ export function MechLoadoutStep({
   choices,
   onChoices,
   cites,
-  ownLocomotion = false,
+  ownLocomotion = false
 }: MechLoadoutStepProps) {
   const isSuggested = (item: Item) =>
     'recommended' in item &&
@@ -69,11 +69,11 @@ export function MechLoadoutStep({
   const pools = useMemo(
     () => ({
       systems: SalvageUnionReference.Systems.all()
-        .filter((s) => isLegalCreationSystem(s.techLevel))
+        .filter(s => isLegalCreationSystem(s.techLevel))
         .sort(byName) as Item[],
       modules: SalvageUnionReference.Modules.all()
-        .filter((m) => isLegalCreationModule(m.techLevel))
-        .sort(byName) as Item[],
+        .filter(m => isLegalCreationModule(m.techLevel))
+        .sort(byName) as Item[]
     }),
     []
   )
@@ -84,19 +84,19 @@ export function MechLoadoutStep({
   // its count's stepper inside its frame at every width.
   const columns = useMemo(
     () =>
-      loadoutColumns<Item>((item) => choices?.[getEntitySlug(item)]).filter(
-        (column) => column.key !== 'traits'
+      loadoutColumns<Item>(item => choices?.[getEntitySlug(item)]).filter(
+        column => column.key !== 'traits'
       ),
     [choices]
   )
 
   const picked = (kind: Kind) =>
-    installed[kind].flatMap((ref) => {
-      const found = pools[kind].find((item) => getEntitySlug(item) === ref)
+    installed[kind].flatMap(ref => {
+      const found = pools[kind].find(item => getEntitySlug(item) === ref)
       return found ? [found] : []
     })
   const copies = (kind: Kind, item: Item) =>
-    installed[kind].filter((ref) => ref === getEntitySlug(item)).length
+    installed[kind].filter(ref => ref === getEntitySlug(item)).length
   const slotsLeft = (kind: Kind) => Math.max(0, slots[kind].max - slots[kind].used)
   const room = (kind: Kind, item: Item) =>
     maxAddableCopies(item, { scrapRemaining, slotsRemaining: slotsLeft(kind) })
@@ -126,7 +126,7 @@ export function MechLoadoutStep({
         {...(asks
           ? {
               selections: choices?.[slug] ?? {},
-              onSelectionChange: (next: ChoiceSelections) => onChoices(slug, next),
+              onSelectionChange: (next: ChoiceSelections) => onChoices(slug, next)
             }
           : {})}
         // Under its line the SV column has said the cost; the foot is the source.
@@ -136,10 +136,10 @@ export function MechLoadoutStep({
             : [
                 {
                   label: mechCopy('costs'),
-                  value: mechCopy('scrapCost', { count: item.salvageValue }),
-                },
+                  value: mechCopy('scrapCost', { count: item.salvageValue })
+                }
               ]),
-          ...(reason && count === 0 ? [{ label: reason, value: '' }] : []),
+          ...(reason && count === 0 ? [{ label: reason, value: '' }] : [])
         ]}
       />
     )
@@ -147,7 +147,7 @@ export function MechLoadoutStep({
 
   const band = (kind: Kind) => {
     const shown = focus[kind] ?? (pools[kind][0] ? getEntitySlug(pools[kind][0]) : undefined)
-    const focused = pools[kind].find((item) => getEntitySlug(item) === shown)
+    const focused = pools[kind].find(item => getEntitySlug(item) === shown)
     return (
       <div key={kind} className="su-wiz-compare-layout su-wiz-compare-layout--wide">
         <div className="su-wiz-compare-main">
@@ -155,33 +155,33 @@ export function MechLoadoutStep({
             title={TITLES[kind]}
             rows={pools[kind]}
             rowKey={getEntitySlug}
-            rowName={(item) => item.name}
+            rowName={item => item.name}
             columns={columns}
             selected={shown}
-            onSelect={(slug) => setFocus((was) => ({ ...was, [kind]: slug }))}
+            onSelect={slug => setFocus(was => ({ ...was, [kind]: slug }))}
             count={{
               label: mechCopy('qty'),
-              value: (item) => copies(kind, item),
-              max: (item) => copies(kind, item) + room(kind, item),
+              value: item => copies(kind, item),
+              max: item => copies(kind, item) + room(kind, item),
               onChange: (item, next) => {
-                setFocus((was) => ({ ...was, [kind]: getEntitySlug(item) }))
+                setFocus(was => ({ ...was, [kind]: getEntitySlug(item) }))
                 onCountChange(kind, item.name, next)
-              },
+              }
             }}
-            stamp={(item) =>
+            stamp={item =>
               isSuggested(item) ? (
                 <Badge shape="stamp" size="mini" surface="inverse">
                   {mechCopy('suggested')}
                 </Badge>
               ) : undefined
             }
-            under={(item) => chosenChips(item, choices?.[getEntitySlug(item)])}
-            disabled={(item) => blocked(kind, item)}
-            why={(item) => limit(kind, item)}
-            detail={(item) => card(kind, item, true)}
+            under={item => chosenChips(item, choices?.[getEntitySlug(item)])}
+            disabled={item => blocked(kind, item)}
+            why={item => limit(kind, item)}
+            detail={item => card(kind, item, true)}
             foot={{
               cite: cites[kind],
-              meta: { label: mechCopy('costs'), value: mechCopy('itsSvInTech1') },
+              meta: { label: mechCopy('costs'), value: mechCopy('itsSvInTech1') }
             }}
           />
         </div>

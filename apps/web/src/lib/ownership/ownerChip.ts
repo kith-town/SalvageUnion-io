@@ -55,6 +55,6 @@ export function ownerChipFor(ownerId: string | null | undefined, lookup: OwnerLo
     // Mediator an entity that already belongs to somebody.
     label: name ?? 'Crewmate',
     unassigned: false,
-    mine: false,
+    mine: false
   }
 }

@@ -21,7 +21,7 @@ export async function staticPageLinkProblems(
 ): Promise<string[]> {
   const build = await readBuild(distDir)
   const astro = new Set(rendered.map(trim))
-  const pages = build.pages.filter((page) => !astro.has(trim(page.route)))
+  const pages = build.pages.filter(page => !astro.has(trim(page.route)))
   if (pages.length === 0) return []
   const moved = build.files.has('/_redirects')
     ? redirectsFile(await readFile(join(distDir, '_redirects'), 'utf-8'))
@@ -32,7 +32,7 @@ export async function staticPageLinkProblems(
       redirects: moved.sources,
       onDemand: [],
       // The kit writes the sitemap after this check.
-      served: [...moved.patterns, /^\/sitemap-[a-z0-9-]+\.xml$/],
+      served: [...moved.patterns, /^\/sitemap-[a-z0-9-]+\.xml$/]
     },
     { onDemand: answers }
   )

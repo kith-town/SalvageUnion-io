@@ -24,7 +24,7 @@ import { BaseModel } from './BaseModel'
 import {
   dataLoaders,
   listDataLoaders,
-  schemaDisplayNames,
+  schemaDisplayNames
 } from './generated/modelFactoryRegistry.generated'
 import { toPascalCase } from './naming'
 import { SchemaNotLoadedError } from './SchemaNotLoadedError'
@@ -80,14 +80,14 @@ export async function loadSchemas(
   const ids = schemas === 'all' ? Object.keys(dataLoaders) : schemas
 
   // Only load schemas not yet loaded (in the projection asked for)
-  const pending = ids.filter((id) => !isSchemaLoaded(id, projection))
+  const pending = ids.filter(id => !isSchemaLoaded(id, projection))
   if (pending.length === 0) return
 
   for (const id of pending) {
     if (!dataLoaders[id]) throw new Error(`No loader found for schema ID: ${id}`)
   }
 
-  await Promise.all(pending.map((id) => loadSingleSchema(id, projection)))
+  await Promise.all(pending.map(id => loadSingleSchema(id, projection)))
 }
 
 async function loadSingleSchema(schemaId: string, projection: LoadProjection): Promise<void> {
@@ -117,14 +117,14 @@ function registerSchema(schemaId: string, rawData: unknown[]): void {
       value: schemaId,
       writable: false,
       enumerable: true,
-      configurable: false,
+      configurable: false
     },
     displayName: {
       value: displayNameValue,
       writable: false,
       enumerable: true,
-      configurable: false,
-    },
+      configurable: false
+    }
   })
 
   const propertyName = toPascalCase(schemaId)
@@ -213,7 +213,7 @@ export function getDataMaps(): {
  */
 export const _registryKeySets = {
   dataLoaders: Object.keys(dataLoaders),
-  listDataLoaders: Object.keys(listDataLoaders),
+  listDataLoaders: Object.keys(listDataLoaders)
 }
 
 /**
@@ -246,10 +246,10 @@ export function getSchemaCatalog(): {
 } {
   return {
     ...schemaIndex,
-    schemas: schemaIndex.schemas.map((schema) => ({
+    schemas: schemaIndex.schemas.map(schema => ({
       ...schema,
       displayName: schemaDisplayNames[schema.id]?.singular || schema.title,
-      displayNamePlural: schemaDisplayNames[schema.id]?.plural || schema.title,
-    })),
+      displayNamePlural: schemaDisplayNames[schema.id]?.plural || schema.title
+    }))
   }
 }

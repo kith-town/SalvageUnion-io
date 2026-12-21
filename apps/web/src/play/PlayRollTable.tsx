@@ -11,7 +11,7 @@ import {
   RollTableInstrument,
   TraitProse,
   toast,
-  tokens,
+  tokens
 } from '../components/index'
 import { dieForTable } from '../lib/dice'
 import { playCopy } from '../messages/play'
@@ -44,7 +44,7 @@ export function PlayRollTable({
   size = 'full',
   tone,
   onRollResult,
-  rollNow = false,
+  rollNow = false
 }: {
   table: RollTableType
   /** Roll once as it opens: a press made elsewhere for it (the zero toast's, r5 A1). */
@@ -77,7 +77,7 @@ export function PlayRollTable({
   const roll = () => {
     setWhole(false)
     dieForTable(name)
-      .then((d20) => {
+      .then(d20 => {
         const outcome = rollOnTable(table as RefObjectTable, d20)
         if (!outcome.success) return
         if (outcome.kind === 'columns') {
@@ -94,9 +94,9 @@ export function PlayRollTable({
         }
         const { key, roll: die } = outcome
         // The row as this table draws it, by the same key.
-        const entry = rows.find((row) => row.key === key) ?? {
+        const entry = rows.find(row => row.key === key) ?? {
           label: outcome.label,
-          value: outcome.value,
+          value: outcome.value
         }
         const text = entry.label ? `${entry.label}: ${entry.value}` : entry.value
         setLanded({ kind: 'bands', key, roll: die, text })
@@ -122,7 +122,7 @@ export function PlayRollTable({
 
   const landedKey = landed?.kind === 'bands' ? landed.key : null
   const folded = fold && !whole && landedKey !== null
-  const bands = folded ? rows.filter((row) => row.key === landedKey) : rows
+  const bands = folded ? rows.filter(row => row.key === landedKey) : rows
 
   return (
     <RollTableInstrument
@@ -176,12 +176,12 @@ export function PlayRollTable({
               mark:
                 landed?.kind === 'columns'
                   ? { column: landed.column, entry: landed.entry }
-                  : undefined,
+                  : undefined
             }
           : {
               kind: 'bands',
-              rows: bands.map((row) => ({ ...row, value: <TraitProse text={row.value} /> })),
-              mark: landed?.kind === 'bands' ? { key: landed.key, roll: landed.roll } : undefined,
+              rows: bands.map(row => ({ ...row, value: <TraitProse text={row.value} /> })),
+              mark: landed?.kind === 'bands' ? { key: landed.key, roll: landed.roll } : undefined
             }
       }
     />

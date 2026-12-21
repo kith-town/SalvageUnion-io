@@ -19,7 +19,7 @@ const PAGES = [
   '/chassis/',
   '/chassis/aegis/',
   '/roll-tables/ai-personality/',
-  '/guides/activating-and-shutting-down-a-mech/',
+  '/guides/activating-and-shutting-down-a-mech/'
 ]
 
 test.use({ account: 'anonymous' })

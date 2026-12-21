@@ -19,7 +19,7 @@ export function islandDirectives(): AstroIntegration {
       'astro:config:setup': ({ addClientDirective }) => {
         addClientDirective({ name: 'interaction', entrypoint: directive('interaction.ts') })
         addClientDirective({ name: 'signedIn', entrypoint: directive('signedIn.ts') })
-      },
-    },
+      }
+    }
   }
 }

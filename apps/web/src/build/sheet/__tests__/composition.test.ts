@@ -29,7 +29,7 @@ const pilot: Pilot = {
   background: '',
   conditions: [],
   createdAt: now,
-  updatedAt: now,
+  updatedAt: now
 }
 
 const pilot2: Pilot = { ...pilot, id: 'p2', name: 'Rook' }
@@ -44,7 +44,7 @@ const mech: Mech = {
   cargoLots: [],
   conditions: [],
   createdAt: now,
-  updatedAt: now,
+  updatedAt: now
 }
 
 const crawler: Crawler = {
@@ -54,7 +54,7 @@ const crawler: Crawler = {
   techLevel: 3,
   systems: [],
   createdAt: now,
-  updatedAt: now,
+  updatedAt: now
 }
 
 function lookup(entities: Array<Pilot | Mech | Crawler>): EntityLookup {
@@ -73,7 +73,7 @@ function link(id: string, type: SoftLink['type'], fromId: string, toId: string):
     type,
     from: { type: fromType, id: fromId },
     to: { type: toType, id: toId },
-    createdAt: now,
+    createdAt: now
   }
 }
 
@@ -83,7 +83,7 @@ describe('resolveSheetComposition — only modes', () => {
       kind: 'pilot',
       id: 'p1',
       links: [],
-      store: lookup([pilot]),
+      store: lookup([pilot])
     })
     expect(c.mode).toBe('pilot-only')
     expect(c.pilot?.name).toBe('Vex')
@@ -96,7 +96,7 @@ describe('resolveSheetComposition — only modes', () => {
       kind: 'mech',
       id: 'm1',
       links: [],
-      store: lookup([mech]),
+      store: lookup([mech])
     })
     expect(c.mode).toBe('mech-only')
     expect(c.mech?.name).toBe('Mongrel')
@@ -108,7 +108,7 @@ describe('resolveSheetComposition — only modes', () => {
       kind: 'crawler',
       id: 'c1',
       links: [],
-      store: lookup([crawler]),
+      store: lookup([crawler])
     })
     expect(c.mode).toBe('crawler-only')
     expect(c.crawler?.name).toBe('Kettle')
@@ -122,7 +122,7 @@ describe('resolveSheetComposition — wired one-hop', () => {
       kind: 'mech',
       id: 'm1',
       links: [link('l1', 'mech-to-pilot', 'm1', 'p1')],
-      store: lookup([mech, pilot]),
+      store: lookup([mech, pilot])
     })
     expect(c.mode).toBe('wired')
     expect(c.pilot?.id).toBe('p1')
@@ -134,7 +134,7 @@ describe('resolveSheetComposition — wired one-hop', () => {
       kind: 'pilot',
       id: 'p1',
       links: [link('l1', 'mech-to-pilot', 'm1', 'p1'), link('l2', 'pilot-to-crawler', 'p1', 'c1')],
-      store: lookup([pilot, mech, crawler]),
+      store: lookup([pilot, mech, crawler])
     })
     expect(c.mode).toBe('wired')
     expect(c.mech?.id).toBe('m1')
@@ -147,12 +147,12 @@ describe('resolveSheetComposition — wired one-hop', () => {
       id: 'c1',
       links: [
         link('l1', 'pilot-to-crawler', 'p1', 'c1'),
-        link('l2', 'pilot-to-crawler', 'p2', 'c1'),
+        link('l2', 'pilot-to-crawler', 'p2', 'c1')
       ],
-      store: lookup([crawler, pilot, pilot2]),
+      store: lookup([crawler, pilot, pilot2])
     })
     expect(c.mode).toBe('wired')
-    expect(c.crawlerPilots.map((p) => p.id)).toEqual(['p1', 'p2'])
+    expect(c.crawlerPilots.map(p => p.id)).toEqual(['p1', 'p2'])
     expect(c.pilot?.id).toBe('p1')
   })
 })
@@ -163,7 +163,7 @@ describe('resolveSheetComposition — every relationship is one hop (ADR-037)', 
       kind: 'mech',
       id: 'm1',
       links: [link('l1', 'mech-to-crawler', 'm1', 'c1')],
-      store: lookup([mech, crawler]),
+      store: lookup([mech, crawler])
     })
     // Wired with no pilot at all: a mech is assigned independently.
     expect(c.mode).toBe('wired')
@@ -176,7 +176,7 @@ describe('resolveSheetComposition — every relationship is one hop (ADR-037)', 
       kind: 'mech',
       id: 'm1',
       links: [link('l1', 'mech-to-pilot', 'm1', 'p1'), link('l2', 'pilot-to-crawler', 'p1', 'c1')],
-      store: lookup([mech, pilot, crawler]),
+      store: lookup([mech, pilot, crawler])
     })
     expect(c.mode).toBe('wired')
     expect(c.pilot?.id).toBe('p1')
@@ -191,9 +191,9 @@ describe('resolveSheetComposition — every relationship is one hop (ADR-037)', 
       links: [
         link('l1', 'mech-to-pilot', 'm1', 'p1'),
         link('l2', 'pilot-to-crawler', 'p1', 'c1'),
-        link('l3', 'mech-to-crawler', 'm1', 'c2'),
+        link('l3', 'mech-to-crawler', 'm1', 'c2')
       ],
-      store: lookup([mech, pilot, crawler, other]),
+      store: lookup([mech, pilot, crawler, other])
     })
     expect(c.crawler?.id).toBe('c2')
   })
@@ -208,13 +208,13 @@ describe('resolveSheetComposition — every relationship is one hop (ADR-037)', 
         // p1 flies m1, but m1 is not docked here…
         link('l2', 'mech-to-pilot', 'm1', 'p1'),
         // …while m2, with no pilot, is.
-        link('l3', 'mech-to-crawler', 'm2', 'c1'),
+        link('l3', 'mech-to-crawler', 'm2', 'c1')
       ],
-      store: lookup([crawler, pilot, mech, mech2]),
+      store: lookup([crawler, pilot, mech, mech2])
     })
     expect(c.mode).toBe('wired')
-    expect(c.crawlerPilots.map((p) => p.id)).toEqual(['p1'])
-    expect(c.crawlerMechs.map((m) => m.id)).toEqual(['m2'])
+    expect(c.crawlerPilots.map(p => p.id)).toEqual(['p1'])
+    expect(c.crawlerMechs.map(m => m.id)).toEqual(['m2'])
     expect(c.mech?.id).toBe('m2')
     expect(c.crawlerMechPilots).toEqual({})
   })
@@ -224,7 +224,7 @@ describe('resolveSheetComposition — every relationship is one hop (ADR-037)', 
       kind: 'crawler',
       id: 'c1',
       links: [link('l1', 'mech-to-crawler', 'm1', 'c1'), link('l2', 'mech-to-pilot', 'm1', 'p1')],
-      store: lookup([crawler, pilot, mech]),
+      store: lookup([crawler, pilot, mech])
     })
     expect(c.crawlerMechPilots.m1?.id).toBe('p1')
   })
@@ -234,7 +234,7 @@ describe('resolveSheetComposition — every relationship is one hop (ADR-037)', 
       kind: 'crawler',
       id: 'c1',
       links: [link('l1', 'mech-to-crawler', 'm1', 'c1')],
-      store: lookup([crawler, mech]),
+      store: lookup([crawler, mech])
     })
     expect(c.mode).toBe('wired')
     expect(c.pilot).toBeNull()
@@ -247,7 +247,7 @@ describe('resolveSheetComposition — orphaned links', () => {
       kind: 'mech',
       id: 'm1',
       links: [link('l1', 'mech-to-pilot', 'm1', 'gone')],
-      store: lookup([mech]),
+      store: lookup([mech])
     })
     expect(c.mode).toBe('mech-only')
     expect(c.pilot).toBeNull()
@@ -259,12 +259,12 @@ describe('resolveSheetComposition — orphaned links', () => {
       id: 'c1',
       links: [
         link('l1', 'pilot-to-crawler', 'gone', 'c1'),
-        link('l2', 'pilot-to-crawler', 'p2', 'c1'),
+        link('l2', 'pilot-to-crawler', 'p2', 'c1')
       ],
-      store: lookup([crawler, pilot2]),
+      store: lookup([crawler, pilot2])
     })
     expect(c.mode).toBe('wired')
-    expect(c.crawlerPilots.map((p) => p.id)).toEqual(['p2'])
+    expect(c.crawlerPilots.map(p => p.id)).toEqual(['p2'])
     expect(c.pilot?.id).toBe('p2')
   })
 })

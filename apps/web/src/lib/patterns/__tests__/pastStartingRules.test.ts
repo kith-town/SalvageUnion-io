@@ -20,7 +20,7 @@ describe('pastStartingRules', () => {
       pastStartingRules({
         chassisRef: 'mule',
         systems: Array.from({ length: 30 }, () => 'escape-hatch'),
-        modules: [],
+        modules: []
       })
     ).toBe(true)
   })
@@ -35,7 +35,7 @@ describe('mechFromPattern', () => {
       chassisRef: 'mule',
       systems: [],
       modules: [],
-      createdAt: '2026-01-01T00:00:00.000Z',
+      createdAt: '2026-01-01T00:00:00.000Z'
     }
     expect(mechFromPattern(pattern).name).toBe('Leaky Hauler 1')
     expect(mechFromPattern(pattern, ['Leaky Hauler 1', 'Leaky Hauler 2']).name).toBe(

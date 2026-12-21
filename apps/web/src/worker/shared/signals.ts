@@ -145,7 +145,7 @@ export async function readMetrics(db: SharedDb, now = Date.now()): Promise<Metri
     countTotals(db, now),
     db
       .prepare('select max(week_start) as week_start from usage_counts')
-      .first<{ week_start: number | null }>(),
+      .first<{ week_start: number | null }>()
   ])
   const weeks: MetricsRead['weeks'] = []
   if (latest?.week_start != null) {

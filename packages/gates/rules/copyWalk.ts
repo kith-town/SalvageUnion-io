@@ -17,7 +17,7 @@ export const NON_COPY_ATTRS = new Set([
   'srcSet',
   'media',
   'accept',
-  'autoComplete',
+  'autoComplete'
 ])
 
 /** Two words separated by whitespace: the shortest string literal read as copy. */
@@ -29,7 +29,7 @@ export const isNode = (v: unknown): v is Node => !!v && typeof v === 'object' &&
 export function lineIndex(source: string): (offset: number) => number {
   const starts = [0]
   for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1)
-  return (offset) => {
+  return offset => {
     let lo = 0
     let hi = starts.length - 1
     while (lo < hi) {

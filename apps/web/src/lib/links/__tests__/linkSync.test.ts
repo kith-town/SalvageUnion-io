@@ -9,7 +9,7 @@ function served(slot?: LinkShape['slot']): LinkShape {
     from: { type: 'npc', id: 'n1' },
     to: { type: 'crawler', id: 'c1' },
     type: 'npc-to-crawler',
-    ...(slot === undefined ? {} : { slot }),
+    ...(slot === undefined ? {} : { slot })
   }
 }
 
@@ -19,7 +19,7 @@ describe('softLinkOf', () => {
       id: 'npc-to-crawler:n1:c1',
       from: { type: 'npc', id: 'n1' },
       to: { type: 'crawler', id: 'c1' },
-      type: 'npc-to-crawler',
+      type: 'npc-to-crawler'
     })
   })
 

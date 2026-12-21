@@ -24,7 +24,7 @@ export function toAdvancementClass(cls: RefClass): AdvancementClassInput {
     advancedTree: 'advancedTree' in cls ? cls.advancedTree : undefined,
     legendaryTree: 'legendaryTree' in cls ? cls.legendaryTree : undefined,
     hybrid: 'hybrid' in cls ? cls.hybrid : undefined,
-    advanceable: 'advanceable' in cls ? cls.advanceable : undefined,
+    advanceable: 'advanceable' in cls ? cls.advanceable : undefined
   }
 }
 
@@ -38,10 +38,10 @@ export function toAdvancementClass(cls: RefClass): AdvancementClassInput {
 export function liveAdvancementDataset(): AdvancementDataset {
   return {
     classes: (SalvageUnionReference.Classes.all() as RefClass[]).map(toAdvancementClass),
-    requirements: SalvageUnionReference.AbilityTreeRequirements.all().map((r) => ({
+    requirements: SalvageUnionReference.AbilityTreeRequirements.all().map(r => ({
       name: r.name,
-      requirement: r.requirement,
-    })),
+      requirement: r.requirement
+    }))
   }
 }
 
@@ -84,8 +84,8 @@ export function offeredAbilityTrees(
       const origins =
         originName !== undefined && reachable.includes(originName) ? [originName] : reachable
       const originTrees = data.classes
-        .filter((c) => origins.includes(c.name))
-        .flatMap((c) => c.coreTrees ?? [])
+        .filter(c => origins.includes(c.name))
+        .flatMap(c => c.coreTrees ?? [])
       for (const tree of [...hybridGrantedTrees(data, cls.name), ...originTrees]) {
         if (!trees.includes(tree)) trees.push(tree)
       }

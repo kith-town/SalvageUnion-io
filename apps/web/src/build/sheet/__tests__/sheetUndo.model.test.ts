@@ -39,7 +39,7 @@ const change = (id: string): LogChange => ({
   kind: 'manual',
   state: 'applied',
   lines: [],
-  fields: [{ field: 'currentSP', before: 5, after: 4 }],
+  fields: [{ field: 'currentSP', before: 5, after: 4 }]
 })
 
 describe('lastUndoableHere', () => {
@@ -60,7 +60,7 @@ describe('lastUndoableHere', () => {
     } finally {
       globalThis.crypto.randomUUID = send as typeof globalThis.crypto.randomUUID
     }
-    const mine = ids.find((each) => lastUndoableHere([change(each)]) !== undefined)
+    const mine = ids.find(each => lastUndoableHere([change(each)]) !== undefined)
     expect(mine).toBeDefined()
     // Another tab's change is newer in the log, yet Ctrl+Z here passes it by.
     const theirs = change('from-another-tab')
@@ -84,13 +84,13 @@ describe('Redo in the ⋯ menu (r7 G8)', () => {
         gameId: null,
         storeState: useUnits.getState(),
         defaults: {},
-        blocked: false,
+        blocked: false
       })
     )
     expect(result.current.redoNext).toBeNull()
     const added: LogChange = {
       ...change('c-add'),
-      fields: [{ field: 'systems', before: [], after: ['armour-plating'] }],
+      fields: [{ field: 'systems', before: [], after: ['armour-plating'] }]
     }
     await act(async () => {
       await result.current.reverse(added, { done: 'Removed Armour Plating.' } as never)
@@ -128,8 +128,8 @@ describe('Undo of a craft (r7 D6)', () => {
         {
           updates: [
             { type: 'crawler', id: 'c-craft', patch: { scrapPool: { tl1: 1 } } },
-            { type: 'mech', id: 'm-craft', patch: { systems: ['armour-plating'] } },
-          ],
+            { type: 'mech', id: 'm-craft', patch: { systems: ['armour-plating'] } }
+          ]
         },
         PLAY_TXN
       )
@@ -144,15 +144,15 @@ describe('Undo of a craft (r7 D6)', () => {
         gameId: null,
         storeState: useUnits.getState(),
         defaults: {},
-        blocked: false,
+        blocked: false
       })
     )
     // The mech's half as its log reads it: the op the mech's write made.
-    const made = ids.filter((each) => lastUndoableHere([change(each)]) !== undefined)
+    const made = ids.filter(each => lastUndoableHere([change(each)]) !== undefined)
     const crafted = (id: string): LogChange => ({
       ...change(id),
       kind: 'transaction',
-      fields: [{ field: 'systems', before: [], after: ['armour-plating'] }],
+      fields: [{ field: 'systems', before: [], after: ['armour-plating'] }]
     })
     // The mech's op is the second the transfer made (after the crawler's).
     await act(async () => {
@@ -164,7 +164,7 @@ describe('Undo of a craft (r7 D6)', () => {
     await act(async () => {
       result.current.redoLast()
     })
-    await new Promise((settle) => setTimeout(settle, 0))
+    await new Promise(settle => setTimeout(settle, 0))
     expect(useUnits.getState().get('mech', 'm-craft')?.systems).toEqual(['armour-plating'])
     expect(useUnits.getState().get('crawler', 'c-craft')?.scrapPool).toEqual({ tl1: 1 })
   })
@@ -184,9 +184,9 @@ describe("a toast's Undo is a step of the sheet's history (r8 E1)", () => {
       const { entityId } = args as { entityId: string }
       return roomOps
         .flatMap(({ ops }) => ops)
-        .filter((op) => op.unitId === entityId)
+        .filter(op => op.unitId === entityId)
         .reverse()
-        .flatMap((op) =>
+        .flatMap(op =>
           Object.entries(op.patch as Record<string, unknown>).map(([field, after]) => ({
             _id: `${op.id}:${field}`,
             ts: op.at,
@@ -195,7 +195,7 @@ describe("a toast's Undo is a step of the sheet's history (r8 E1)", () => {
             before: null,
             after,
             source: op.source,
-            state: 'applied',
+            state: 'applied'
           }))
         )
     }
@@ -209,7 +209,7 @@ describe("a toast's Undo is a step of the sheet's history (r8 E1)", () => {
           gameId: null,
           storeState: useUnits.getState(),
           defaults: { currentSP: 10, currentHeat: 0 },
-          blocked: false,
+          blocked: false
         })
       )
       // SP −4, then Heat +2, each said in a toast as the sheet says it.
@@ -223,15 +223,15 @@ describe("a toast's Undo is a step of the sheet's history (r8 E1)", () => {
         label: 'Heat',
         from: 0,
         to: 2,
-        undo: (value) => undone.push(value),
-        sheet: { id: 'm-toast', field: 'currentHeat' },
+        undo: value => undone.push(value),
+        sheet: { id: 'm-toast', field: 'currentHeat' }
       })
-      const line = toast.getToasts().find((each) => each.id === 'mech:m-toast:currentHeat') as {
+      const line = toast.getToasts().find(each => each.id === 'mech:m-toast:currentHeat') as {
         action?: { onClick: (e: never) => void }
       }
       await act(async () => {
         line.action?.onClick(undefined as never)
-        await new Promise((settle) => setTimeout(settle, 0))
+        await new Promise(settle => setTimeout(settle, 0))
       })
       // The history took it back: no second write of its own, Heat at 0, Redo in reach.
       expect(undone).toEqual([])
@@ -261,10 +261,10 @@ describe("a toast's Undo is a step of the sheet's history (r8 E1)", () => {
       label: 'Heat',
       from: 0,
       to: 2,
-      undo: (value) => undone.push(value),
-      sheet: { id: 'nobody', field: 'currentHeat' },
+      undo: value => undone.push(value),
+      sheet: { id: 'nobody', field: 'currentHeat' }
     })
-    const line = toast.getToasts().find((each) => each.id === 'mech:nobody:currentHeat') as {
+    const line = toast.getToasts().find(each => each.id === 'mech:nobody:currentHeat') as {
       action?: { onClick: (e: never) => void }
     }
     line.action?.onClick(undefined as never)
@@ -290,10 +290,10 @@ describe('changeForMarks (r8 E1)', () => {
     } finally {
       globalThis.crypto.randomUUID = send as typeof globalThis.crypto.randomUUID
     }
-    const mine = ids.find((each) => lastUndoableHere([change(each)]) !== undefined) ?? ''
+    const mine = ids.find(each => lastUndoableHere([change(each)]) !== undefined) ?? ''
     const heat: LogChange = {
       ...change(mine),
-      fields: [{ field: 'currentHeat', before: 0, after: 2 }],
+      fields: [{ field: 'currentHeat', before: 0, after: 2 }]
     }
     expect(changeForMarks([heat], [{ field: 'currentHeat', to: 2 }])?.id).toBe(mine)
     // The log says another value: it has not caught up, so the toast writes its own.

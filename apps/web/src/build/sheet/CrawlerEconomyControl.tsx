@@ -51,7 +51,7 @@ import {
   Slab,
   Stack,
   Stat,
-  tokens,
+  tokens
 } from '../../components/index'
 import { scrapPoolBucket } from '../../lib/cargo/cargoTransfer'
 import { resolveCrawlerBay } from '../../lib/crawlerRefs'
@@ -67,7 +67,7 @@ import {
   poolAvailableAtOrAbove,
   TRADING_AVAILABILITY_LABEL,
   tradingSourceTl,
-  upkeepShortfall,
+  upkeepShortfall
 } from '../../lib/rules/crawlerEconomy'
 import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -80,7 +80,7 @@ import {
   initialTradeState,
   tradeReducer,
   tradeStep,
-  upkeepReducer,
+  upkeepReducer
 } from './crawlerEconomyDialogState.model'
 import { ExoticTrade } from './ExoticTrade'
 import {
@@ -91,7 +91,7 @@ import {
   QTY,
   TEXT,
   TEXT_AFTER,
-  TEXT_TIGHT,
+  TEXT_TIGHT
 } from './economyStyles.model'
 import { freshEntity } from './freshEntity.model'
 
@@ -100,7 +100,7 @@ const BODY = {
   flexDirection: 'column',
   gap: tokens.space[16],
   backgroundColor: tokens.color.paper,
-  padding: tokens.space[20],
+  padding: tokens.space[20]
 } satisfies CSSProperties
 
 const MUTED = { ...TEXT, color: tokens.color.wkMuted } satisfies CSSProperties
@@ -108,7 +108,7 @@ const MUTED = { ...TEXT, color: tokens.color.wkMuted } satisfies CSSProperties
 const CONTRIBUTE_LABEL = {
   fontSize: tokens.fontSize.chip,
   lineHeight: 1 / 0.75,
-  color: tokens.color.ink,
+  color: tokens.color.ink
 } satisfies CSSProperties
 const CONTRIBUTE_LABEL_CAPS = capsLabel({ tracking: 'snug' })
 
@@ -139,7 +139,7 @@ export function CrawlerEconomyControl({
   store,
   open,
   onClose,
-  rollFor = rollForTable,
+  rollFor = rollForTable
 }: CrawlerEconomyControlProps) {
   // Each dialog mounts only while open so its roll/result state resets.
   return (
@@ -194,7 +194,7 @@ function UpkeepDialog({ crawler, store, rollFor, onClose }: DialogProps & RollFo
       () =>
         dispatch({
           type: 'paid',
-          message: describeUpkeepPaid(paid.payment, paid.patch.upgradePool, quote?.cost),
+          message: describeUpkeepPaid(paid.payment, paid.patch.upgradePool, quote?.cost)
         })
     )
   }
@@ -229,7 +229,7 @@ function UpkeepDialog({ crawler, store, rollFor, onClose }: DialogProps & RollFo
       dispatch({
         type: 'deteriorated',
         message: describeDeterioration(effect, bayName),
-        choosePrompt: effect.requiresPlayerChoice,
+        choosePrompt: effect.requiresPlayerChoice
       })
     })
   }
@@ -237,13 +237,13 @@ function UpkeepDialog({ crawler, store, rollFor, onClose }: DialogProps & RollFo
   return (
     <ModalShell
       open
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={buildSheetCopy('payUpkeep')}
       subtitle={buildSheetCopy('techScrapPerDowntime', {
         downtimeUpkeepScrap: upkeepCost,
-        tl,
+        tl
       })}
       width="narrow"
     >
@@ -251,7 +251,7 @@ function UpkeepDialog({ crawler, store, rollFor, onClose }: DialogProps & RollFo
         <p style={MUTED}>
           {buildSheetCopy('upkeepCostsScrapOfTech', {
             downtimeUpkeepScrap: upkeepCost,
-            tl,
+            tl
           })}
         </p>
         <p style={TEXT}>
@@ -322,7 +322,7 @@ function UpgradeDialog({ crawler, store, onClose }: DialogProps) {
         crawler.id,
         {
           scrapPool: result.pool,
-          upgradePool: (fresh.upgradePool ?? 0) + contribution,
+          upgradePool: (fresh.upgradePool ?? 0) + contribution
         },
         LIVE_SHEET_TXN
       )
@@ -337,11 +337,11 @@ function UpgradeDialog({ crawler, store, onClose }: DialogProps) {
     if (!freshQuote?.affordable) return
     const patch: Partial<Crawler> = {
       techLevel: freshQuote.toTl,
-      upgradePool: freshQuote.remainingPool,
+      upgradePool: freshQuote.remainingPool
     }
     const bays = fresh.crawlerBays ?? []
-    if (bays.some((bay) => (bay.condition ?? 'intact') === 'damaged')) {
-      patch.crawlerBays = bays.map((bay) => ({ ...bay, condition: 'intact' as const }))
+    if (bays.some(bay => (bay.condition ?? 'intact') === 'damaged')) {
+      patch.crawlerBays = bays.map(bay => ({ ...bay, condition: 'intact' as const }))
     }
     runWrite(() => storeState.update('crawler', crawler.id, patch, LIVE_SHEET_TXN), onClose)
   }
@@ -349,7 +349,7 @@ function UpgradeDialog({ crawler, store, onClose }: DialogProps) {
   return (
     <ModalShell
       open
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={buildSheetCopy('upgradeCrawler')}
@@ -455,7 +455,7 @@ function TradeDialog({ crawler, store, rollFor, onClose }: DialogProps & RollFor
       () =>
         dispatch({
           type: 'converted',
-          note: buildSheetCopy('tradedTForT', { count, fromTl, toCount: result.toCount, toTl }),
+          note: buildSheetCopy('tradedTForT', { count, fromTl, toCount: result.toCount, toTl })
         })
     )
   }
@@ -469,7 +469,7 @@ function TradeDialog({ crawler, store, rollFor, onClose }: DialogProps & RollFor
   return (
     <ModalShell
       open
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={buildSheetCopy('tradingBay')}
@@ -496,13 +496,13 @@ function TradeDialog({ crawler, store, rollFor, onClose }: DialogProps & RollFor
                     id="trade-from-tl"
                     style={PICKER}
                     value={fromTl}
-                    onChange={(e) => dispatch({ type: 'pickFrom', tl: Number(e.target.value) })}
+                    onChange={e => dispatch({ type: 'pickFrom', tl: Number(e.target.value) })}
                   >
-                    {NUMERIC_TECH_LEVELS.map((t) => (
+                    {NUMERIC_TECH_LEVELS.map(t => (
                       <option key={t} value={t}>
                         {buildSheetCopy('techInPool', {
                           t,
-                          scrapPoolBucket: scrapPoolBucket(pool, t),
+                          scrapPoolBucket: scrapPoolBucket(pool, t)
                         })}
                       </option>
                     ))}
@@ -514,9 +514,9 @@ function TradeDialog({ crawler, store, rollFor, onClose }: DialogProps & RollFor
                     id="trade-to-tl"
                     style={PICKER}
                     value={toTl}
-                    onChange={(e) => dispatch({ type: 'pickTo', tl: Number(e.target.value) })}
+                    onChange={e => dispatch({ type: 'pickTo', tl: Number(e.target.value) })}
                   >
-                    {NUMERIC_TECH_LEVELS.map((t) => (
+                    {NUMERIC_TECH_LEVELS.map(t => (
                       <option key={t} value={t}>
                         {buildSheetCopy('tech', { t })}
                       </option>
@@ -532,7 +532,7 @@ function TradeDialog({ crawler, store, rollFor, onClose }: DialogProps & RollFor
                     step={step}
                     mode="edit"
                     stepperLabel={buildSheetCopy('tradeAmountBy', { step })}
-                    onChange={(next) => dispatch({ type: 'setCount', count: next })}
+                    onChange={next => dispatch({ type: 'setCount', count: next })}
                   />
                 </span>
               </div>

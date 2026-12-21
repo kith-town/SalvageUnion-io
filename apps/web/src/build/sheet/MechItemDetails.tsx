@@ -65,7 +65,7 @@ export function MechItemChoiceDialog({
   entity,
   mechId,
   seed,
-  store,
+  store
 }: MechItemDetailsProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { selections, setSelections } = useEntityChoices(
     'mech',

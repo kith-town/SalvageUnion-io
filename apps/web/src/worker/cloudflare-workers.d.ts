@@ -10,7 +10,7 @@ declare module 'cloudflare:workers' {
     DurableObjectState,
     ExecutionContext,
     Rpc,
-    WebSocket,
+    WebSocket
   } from '@cloudflare/workers-types'
 
   export abstract class DurableObject<Env = unknown> implements Rpc.DurableObjectBranded {

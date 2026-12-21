@@ -16,7 +16,7 @@ import { installServerMocks, setQueryAnswers } from '../../../components/__tests
 import {
   accountAnswers,
   accountApiStub,
-  resetAccountApi,
+  resetAccountApi
 } from '../../../lib/account/__tests__/accountApiStub'
 import { closeRooms, serve } from '../../../replica/__tests__/fakeRooms'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
@@ -25,7 +25,7 @@ import type { SyncState } from '../../../replica/syncContext'
 // Module scope, before the imports below — see `serverMock.ts`.
 const serverMocks = await installServerMocks({
   router: true,
-  also: { '../../lib/account/accountApi': accountApiStub },
+  also: { '../../lib/account/accountApi': accountApiStub }
 })
 afterEach(closeRooms)
 afterAll(() => serverMocks.restore())
@@ -40,7 +40,7 @@ function connection(status: SyncState['status']): SyncState {
   return {
     status,
     canWrite: status === 'live',
-    outdated: false,
+    outdated: false
   }
 }
 
@@ -60,10 +60,10 @@ function gameListing(npcBody: unknown = THEIRS) {
         from: { type: 'npc', id: 'n-theirs' },
         to: { type: 'crawler', id: 'c-game' },
         type: 'npc-to-crawler',
-        slot: { kind: 'bay', bayRef: 'med-bay' },
-      },
+        slot: { kind: 'bay', bayRef: 'med-bay' }
+      }
     ],
-    primaryCrawlerId: null,
+    primaryCrawlerId: null
   }
 }
 
@@ -95,13 +95,13 @@ beforeEach(async () => {
     npcs: [],
     crawlers: [TENACITY],
     softLinks: [softLinkFixture('npc-to-crawler', 'n-mine', 'c1')],
-    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true },
+    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true }
   })
   await useUnits.getState().adopt('npc', MINE)
   setQueryAnswers({
     'games.listMine': [],
     'account.me': { displayName: 'alxjrvs' },
-    'entities.locate': { id: 'n-mine', gameId: null, mayEdit: true },
+    'entities.locate': { id: 'n-mine', gameId: null, mayEdit: true }
   })
   resetAccountApi()
   accountAnswers.me = { displayName: 'alxjrvs' }
@@ -144,7 +144,7 @@ describe('a crewmate’s, in a Game you belong to', () => {
       'games.listMine': [],
       'account.me': { displayName: 'alxjrvs' },
       'entities.locate': { id: 'n-theirs', gameId: 'g1', mayEdit: false },
-      'games.listing': gameListing(),
+      'games.listing': gameListing()
     })
     serve('g1', { members: [{ userId: 'u-sam', displayName: 'Sam' }] })
     await renderView('n-theirs')
@@ -164,7 +164,7 @@ describe('a crewmate’s, in a Game you belong to', () => {
       'games.listMine': [],
       'account.me': { displayName: 'alxjrvs' },
       'entities.locate': { id: 'n-theirs', gameId: 'g1', mayEdit: false },
-      'games.listing': gameListing(),
+      'games.listing': gameListing()
     })
     serve('g1', { members: [] })
     await renderView('n-theirs')
@@ -175,7 +175,7 @@ describe('a crewmate’s, in a Game you belong to', () => {
     setQueryAnswers({
       'account.me': { displayName: 'alxjrvs' },
       'entities.locate': { id: 'n-theirs', gameId: 'g1', mayEdit: false },
-      'games.listing': gameListing({ name: 42 }),
+      'games.listing': gameListing({ name: 42 })
     })
     serve('g1', { members: [] })
     await renderView('n-theirs')
@@ -186,7 +186,7 @@ describe('a crewmate’s, in a Game you belong to', () => {
     setQueryAnswers({
       'account.me': { displayName: 'alxjrvs' },
       'entities.locate': { id: 'n-theirs', gameId: 'g1', mayEdit: false },
-      'games.listing': undefined,
+      'games.listing': undefined
     })
     await renderView('n-theirs')
     expect(screen.getByRole('status', { name: 'Loading the sheet…' })).toBeTruthy()
@@ -211,7 +211,7 @@ describe('neither', () => {
   test('yours on the server but not here yet: a skeleton while it arrives', async () => {
     setQueryAnswers({
       'account.me': null,
-      'entities.locate': { id: 'n-missing', gameId: null, mayEdit: true },
+      'entities.locate': { id: 'n-missing', gameId: null, mayEdit: true }
     })
     await renderView('n-missing')
     expect(screen.getByRole('status', { name: 'Loading the sheet…' })).toBeTruthy()

@@ -64,7 +64,7 @@ const RUNNING = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 type PlayMediatorOppositionProps = {
@@ -81,7 +81,7 @@ export function PlayMediatorOpposition({
   mediator,
   rollFor,
   hit,
-  notes,
+  notes
 }: PlayMediatorOppositionProps) {
   const { npcs, tray, prep, canWrite, onFailure } = mediator
   // The units whose actions are open, each in its own card.
@@ -104,7 +104,7 @@ export function PlayMediatorOpposition({
       who: pilotHit.who,
       amount: pilotHit.damage.amount,
       unit: pilotHit.damage.damageType,
-      name: npc.name,
+      name: npc.name
     }
     return {
       label: mediatorCopy('pilotHit', words),
@@ -113,17 +113,17 @@ export function PlayMediatorOpposition({
         const before = npc.currentHp
         const after = Math.max(0, before - pilotHit.damage.amount)
         const { rollId } = pilotHit
-        setSpent((ids) => new Set([...ids, rollId]))
+        setSpent(ids => new Set([...ids, rollId]))
         fail(tray.setHp(npc, after))
         undoToast(
           mediatorCopy('pilotHitApplied', { ...words, before, after }),
           () => {
-            setSpent((ids) => new Set([...ids].filter((id) => id !== rollId)))
+            setSpent(ids => new Set([...ids].filter(id => id !== rollId)))
             fail(tray.setHp(npc, before))
           },
           `opposition-${mediator.gameId}`
         )
-      },
+      }
     }
   }
   // A vital's change is undoable (r8 B4): the sheet's Undo toast, and the ⋯'s Undo last change.
@@ -171,12 +171,12 @@ export function PlayMediatorOpposition({
       ? []
       : grouping
         ? trayEntries(npcs)
-        : npcs.map((npc) => ({ kind: 'alone' as const, npc }))
+        : npcs.map(npc => ({ kind: 'alone' as const, npc }))
   const held = grouping && prep.running !== null ? heldWaves(prep.running) : []
   // The crew's Mechs, whose holds a wreck's haul can be proposed to (r5 B2).
   const wreckMechs = proposalTargets(mediator.crew)
-    .filter((t) => t.kind === 'mech')
-    .map((t) => ({ id: t.id, label: t.label }))
+    .filter(t => t.kind === 'mech')
+    .map(t => ({ id: t.id, label: t.label }))
 
   // A group's roll reads once, under its header (r7 C7, MD7-08): never again on its members.
   const box = (unit: TrayNpc, groupLast: MoraleRoll | null = null) => {
@@ -192,8 +192,8 @@ export function PlayMediatorOpposition({
       npc={npc}
       chosen={openIds.includes(npc.id)}
       onChoose={() =>
-        setOpenIds((ids) =>
-          ids.includes(npc.id) ? ids.filter((id) => id !== npc.id) : [...ids, npc.id]
+        setOpenIds(ids =>
+          ids.includes(npc.id) ? ids.filter(id => id !== npc.id) : [...ids, npc.id]
         )
       }
       actions={
@@ -209,14 +209,14 @@ export function PlayMediatorOpposition({
             counts={{
               round: initiative?.round ?? 0,
               onUses: (key, spent) => fail(tray.setUses(npc, key, spent)),
-              onTitanic: (spent) => fail(tray.setTitanic(npc, spent, initiative?.round ?? 0)),
+              onTitanic: spent => fail(tray.setTitanic(npc, spent, initiative?.round ?? 0))
             }}
           />
         ) : null
       }
       canWrite={canWrite}
-      onHp={(next) =>
-        changed(npc, npc.statKind === 'sp' ? 'SP' : 'HP', npc.currentHp, next, (v) =>
+      onHp={next =>
+        changed(npc, npc.statKind === 'sp' ? 'SP' : 'HP', npc.currentHp, next, v =>
           tray.setHp(npc, v)
         )
       }
@@ -227,16 +227,16 @@ export function PlayMediatorOpposition({
       mechs={wreckMechs}
       onSalvageRoll={tray.salvageRoll}
       rollFor={rollFor}
-      onImportant={(important) => fail(tray.setImportant(npc, important))}
-      onReactor={(patch) => {
+      onImportant={important => fail(tray.setImportant(npc, important))}
+      onReactor={patch => {
         const reactor = npc.reactor
         if (reactor === null) return
         if (patch.currentEp !== undefined) {
-          changed(npc, mediatorCopy('ep'), reactor.ep, patch.currentEp, (v) =>
+          changed(npc, mediatorCopy('ep'), reactor.ep, patch.currentEp, v =>
             tray.setReactor(npc, { currentEp: v })
           )
         } else if (patch.currentHeat !== undefined) {
-          changed(npc, mediatorCopy('heat'), reactor.heat, patch.currentHeat, (v) =>
+          changed(npc, mediatorCopy('heat'), reactor.heat, patch.currentHeat, v =>
             tray.setReactor(npc, { currentHeat: v })
           )
         }
@@ -253,7 +253,7 @@ export function PlayMediatorOpposition({
               acted: initiative.acted.includes(npc.id),
               onToggle: canWrite
                 ? () => setActed(npc.id, !initiative.acted.includes(npc.id))
-                : undefined,
+                : undefined
             }
       }
     />
@@ -302,8 +302,8 @@ export function PlayMediatorOpposition({
       <PlayMediatorDocket
         mediator={mediator}
         acted={initiative?.acted ?? null}
-        onOpen={(id) => {
-          setOpenIds((ids) => (ids.includes(id) ? ids : [...ids, id]))
+        onOpen={id => {
+          setOpenIds(ids => (ids.includes(id) ? ids : [...ids, id]))
           requestAnimationFrame(() => {
             const box = document.querySelector<HTMLElement>(`[data-npc-id="${id}"]`)
             box?.scrollIntoView?.({ block: 'nearest' })
@@ -329,12 +329,12 @@ export function PlayMediatorOpposition({
         </div>
       )}
       {prep.running !== null &&
-        held.map((wave) => (
+        held.map(wave => (
           <div key={wave} style={RUNNING} role="status">
             <Stat
               label={mediatorCopy('wave', { wave })}
               value={mediatorCopy('waveHeld', {
-                groups: heldGroups(prep.running, wave).join(', '),
+                groups: heldGroups(prep.running, wave).join(', ')
               })}
               size="mini"
             />
@@ -356,7 +356,7 @@ export function PlayMediatorOpposition({
             value={mediatorCopy('areaValue', {
               name: area.area.name === '' ? '' : `${area.area.name} · `,
               tl: area.area.techLevel,
-              supply: area.area.supply,
+              supply: area.area.supply
             })}
             size="mini"
           />
@@ -377,7 +377,7 @@ export function PlayMediatorOpposition({
         <EmptyState variant="inline" body={mediatorCopy('noOppositionYetAddNpcs')} />
       ) : (
         <ul className="su-play-npcs" aria-label={mediatorCopy('opposition')}>
-          {entries.map((entry) =>
+          {entries.map(entry =>
             entry.kind === 'alone' ? (
               box(entry.npc)
             ) : (
@@ -387,9 +387,9 @@ export function PlayMediatorOpposition({
                 name={entry.name}
                 members={entry.members}
                 canWrite={canWrite}
-                onRoll={(table) => fail(tray.groupRoll(entry, table))}
+                onRoll={table => fail(tray.groupRoll(entry, table))}
               >
-                {entry.members.map((npc) => box(npc, groupRoll(entry.members)))}
+                {entry.members.map(npc => box(npc, groupRoll(entry.members)))}
               </PlayNpcGroup>
             )
           )}
@@ -398,7 +398,7 @@ export function PlayMediatorOpposition({
       {npcs !== null && npcs.length > 0 && (
         <div style={RUNNING}>
           {/* One press for every downed unit, with Undo, never a confirm each (r6 B8). */}
-          {npcs.some((npc) => npc.down) && (
+          {npcs.some(npc => npc.down) && (
             <Button variant="ghost" size="mini" disabled={!canWrite} onClick={clearDowned}>
               {mediatorCopy('clearTheDowned')}
             </Button>
@@ -495,7 +495,7 @@ function OppositionJumps({ npcs }: { npcs: readonly TrayNpc[] }) {
   const focus = (selector: string) => document.querySelector<HTMLElement>(selector)?.focus()
   return (
     <nav aria-label={mediatorCopy('oppositionUnits')} data-opposition-units="">
-      {npcs.map((npc) => (
+      {npcs.map(npc => (
         <SkipLink
           key={npc.id}
           to="mediate-opposition"

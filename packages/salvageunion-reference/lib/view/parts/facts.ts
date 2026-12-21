@@ -19,7 +19,7 @@ import {
   getSystemSlots,
   getUpgradeCost,
   getUpkeepCost,
-  techLevelLabel,
+  techLevelLabel
 } from '../../entityFields'
 import type { RefEnumSchemaName, RefMetaEntity } from '../../schemas/index'
 import type { Fact, StatGroup } from '../types'
@@ -50,7 +50,7 @@ export const STAT_LABELS = {
   cargoCapacity: { label: 'Cargo Capacity', short: 'Cargo' },
   heatCapacity: { label: 'Heat Capacity', short: 'Heat' },
   upkeepCost: { label: 'Upkeep Cost', short: 'Upkeep' },
-  upgradeCost: { label: 'Upgrade Cost', short: 'Upgrade' },
+  upgradeCost: { label: 'Upgrade Cost', short: 'Upgrade' }
 } as const satisfies Record<string, StatLabel>
 
 type StatKey = keyof typeof STAT_LABELS
@@ -62,7 +62,7 @@ type StatKey = keyof typeof STAT_LABELS
 export const CONDITION_LABELS = {
   intact: 'Intact',
   damaged: 'Damaged',
-  destroyed: 'Destroyed',
+  destroyed: 'Destroyed'
 } as const
 
 export type ItemCondition = keyof typeof CONDITION_LABELS
@@ -80,7 +80,7 @@ export const ACTION_TYPE_LABELS = {
   Long: 'Long Action',
   DownTime: 'Downtime Action',
   Reaction: 'Reaction',
-  Passive: 'Passive',
+  Passive: 'Passive'
 } as const satisfies Record<string, string>
 
 type StatConfig = {
@@ -107,7 +107,7 @@ const STATS: StatConfig[] = [
     key: 'slotsRequired',
     getter: getSlotsRequired,
     group: 'provenance',
-    hint: 'The number of slots required to install this System or Module on a Mech.',
+    hint: 'The number of slots required to install this System or Module on a Mech.'
   },
   {
     key: 'salvageValue',
@@ -116,7 +116,7 @@ const STATS: StatConfig[] = [
     hint: bookQuote(
       { source: 'Salvage Union Workshop Manual', page: 97 },
       "Salvage Value represents the sum of a Mech, System, or Module's material components. As such it's the amount of Scrap you receive when breaking down a Chassis, System, or Module, as well as the amount of Scrap required to craft a Mech, System, or Module."
-    ),
+    )
   },
   {
     key: 'structurePoints',
@@ -125,7 +125,7 @@ const STATS: StatConfig[] = [
     hint: bookQuote(
       { source: 'Salvage Union Workshop Manual', page: 97 },
       'Structure Points represent how tough and sturdy your Mech is, and how much damage it can take. This is an abstract measure representing a broad range of factors ranging from sheer bulk and armour to wider defensive capabilities.'
-    ),
+    )
   },
   {
     key: 'hitPoints',
@@ -134,7 +134,7 @@ const STATS: StatConfig[] = [
     hint: bookQuote(
       { source: 'Salvage Union Workshop Manual', page: 20 },
       'Hit Points are an abstract measure of how resilient your Pilot and NPCs are. This can represent a wide variety of different factors, including their ability to mitigate harm and defend themselves, their general toughness, as well as good fortune.'
-    ),
+    )
   },
   {
     key: 'energyPoints',
@@ -143,13 +143,13 @@ const STATS: StatConfig[] = [
     hint: bookQuote(
       { source: 'Salvage Union Workshop Manual', page: 96 },
       'Energy Points abstractly represents the energy output and efficiency of your Mechs reactor as well as its stored power. You can spend these points to activate your Systems, Modules, and Chassis Abilities.'
-    ),
+    )
   },
   {
     key: 'bioSalvageValue',
     getter: getBioSalvageValue,
     group: 'vitals',
-    hint: 'Bio-Salvage Value represents the biological material that can be harvested from this creature or NPC.',
+    hint: 'Bio-Salvage Value represents the biological material that can be harvested from this creature or NPC.'
   },
   {
     key: 'systemSlots',
@@ -158,7 +158,7 @@ const STATS: StatConfig[] = [
     hint: bookQuote(
       { source: 'Salvage Union Workshop Manual', page: 97 },
       'Each System has a System Slot value which represents how much space it takes up on a Mech, conversely a Mechs System Slot value represents how many Systems it can mount. This is an abstract value that covers not only size, but energy requirements, ammo storage and a host of other factors.'
-    ),
+    )
   },
   {
     key: 'moduleSlots',
@@ -167,7 +167,7 @@ const STATS: StatConfig[] = [
     hint: bookQuote(
       { source: 'Salvage Union Workshop Manual', page: 97 },
       "Each Module has a Module Slot value which represents how much space it takes up on a Mech, conversely a Mech's Module Slot value represents how many Modules it can mount."
-    ),
+    )
   },
   {
     key: 'heatCapacity',
@@ -176,7 +176,7 @@ const STATS: StatConfig[] = [
     hint: bookQuote(
       { source: 'Salvage Union Workshop Manual', page: 97 },
       'Your Mech generates Heat when you activate some Systems and Modules or when you Push your reactor, its Heat Capacity represents its ability to operate under these conditions. If you reach your Heat Capacity your reactor will be at risk of overloading, with potentially catastrophic results.'
-    ),
+    )
   },
   {
     key: 'cargoCapacity',
@@ -185,7 +185,7 @@ const STATS: StatConfig[] = [
     hint: bookQuote(
       { source: 'Salvage Union Workshop Manual', page: 97 },
       "A Mech's Cargo Slots represents how much it can carry. By default a Mech has 6 Cargo Slots. Cargo Capacity can be increased by installing Systems such as Transport Holds or Cargo Bays into your Mech, as well as from some unique Chassis and Pilot Abilities."
-    ),
+    )
   },
   // A Union Crawler's economy (Workshop Manual p.218): only
   // `crawler-tech-levels` carries these.
@@ -193,14 +193,14 @@ const STATS: StatConfig[] = [
     key: 'upkeepCost',
     getter: getUpkeepCost,
     group: 'capacity',
-    hint: 'Upkeep Cost is the Scrap of the Union Crawler’s own Tech Level you must pay each Downtime to keep it running. Pay it in full and the same amount goes into your Upgrade Pool; fail to pay and the Crawler deteriorates.',
+    hint: 'Upkeep Cost is the Scrap of the Union Crawler’s own Tech Level you must pay each Downtime to keep it running. Pay it in full and the same amount goes into your Upgrade Pool; fail to pay and the Crawler deteriorates.'
   },
   {
     key: 'upgradeCost',
     getter: getUpgradeCost,
     group: 'capacity',
-    hint: 'Upgrade Cost is the Upgrade Pool total that unlocks the next Tech Level. The pool fills from the Upkeep you pay (and any extra Scrap you add during Downtime); the upgrade itself then takes one week. The maximum Tech Level has no upgrade cost, so it shows none.',
-  },
+    hint: 'Upgrade Cost is the Upgrade Pool total that unlocks the next Tech Level. The pool fills from the Upkeep you pay (and any extra Scrap you add during Downtime); the upgrade itself then takes one week. The maximum Tech Level has no upgrade cost, so it shows none.'
+  }
 ]
 
 /** A stat's value, or `undefined` when absent or zero (zeros are not printed). */
@@ -228,7 +228,7 @@ const CHASSIS_CHIPS: ReadonlySet<StatKey> = new Set([
   'structurePoints',
   'energyPoints',
   'systemSlots',
-  'moduleSlots',
+  'moduleSlots'
 ])
 
 type StatOptions = {
@@ -244,7 +244,7 @@ function orderedStats(
   options: StatOptions
 ): { config: StatConfig; value: string; names: StatLabel }[] {
   const isBio = options.techLevel === 'B'
-  return STATS.flatMap((config) => {
+  return STATS.flatMap(config => {
     const value = statValue(config, entity, options.schemaName)
     if (value === undefined) return []
     // On a Bio tech-level entity the salvage value is its BIO-SALVAGE value.
@@ -269,7 +269,7 @@ export function entityStats(entity: RefMetaEntity, options: StatOptions): Fact[]
       short: names.short,
       value,
       group: config.group,
-      hint: config.hint,
+      hint: config.hint
     }))
 }
 
@@ -281,7 +281,7 @@ export function techLevelFact(techLevel: number | 'B' | 'N' | 'C', minimum?: num
     short: 'TL',
     // Class-granted gear reads "CL", Crawler Level (Mecha Companion "CL 3+"), never "C".
     value: techLevelLabel(techLevel, minimum),
-    group: 'provenance',
+    group: 'provenance'
   }
 }
 
@@ -301,8 +301,8 @@ export function bookStats(entity: RefMetaEntity, options: StatOptions): Fact[] {
       short: STAT_LABELS[config.key].short,
       value,
       group: config.group,
-      hint: config.hint,
-    })),
+      hint: config.hint
+    }))
   ]
 }
 

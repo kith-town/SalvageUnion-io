@@ -21,7 +21,7 @@ describe('EquipmentStep', () => {
       />
     )
     const row = (name: string) => {
-      const found = screen.getAllByText(name).find((node) => node.closest('tr'))
+      const found = screen.getAllByText(name).find(node => node.closest('tr'))
       if (!found) throw new Error(`no row: ${name}`)
       return found.closest('tr') as HTMLElement
     }
@@ -44,7 +44,7 @@ describe('EquipmentStep', () => {
     )
     const { rerender } = render(view([]))
     const press = (name: string) => {
-      const label = screen.getAllByText(name).find((node) => node.closest('label'))
+      const label = screen.getAllByText(name).find(node => node.closest('label'))
       fireEvent.click(label?.closest('label') as HTMLElement)
     }
     press('First Aid Kit')

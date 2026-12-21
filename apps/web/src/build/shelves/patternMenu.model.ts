@@ -39,7 +39,7 @@ export function buildFromPattern(
       .getState()
       .create('mech', mechFromPattern(pattern, mechNamesTaken()))
       .then(
-        (mech) => {
+        mech => {
           builtToast(mech, pastStartingRules(pattern))
           go(`/mechs/${mech.id}`)
         },
@@ -67,12 +67,12 @@ async function deletePattern(id: string): Promise<void> {
  */
 export function deletePatternsHeld(patterns: readonly MechPattern[]): void {
   if (patterns.length === 0) return
-  const names = new Map(patterns.map((p) => [p.id, p.name]))
+  const names = new Map(patterns.map(p => [p.id, p.name]))
   holdDelete(
-    patterns.map((p) => p.id),
+    patterns.map(p => p.id),
     deletedLine(patterns),
     deletePattern,
-    (id) => buildShelvesCopy('patternNotDeleted', { name: names.get(id) ?? '' })
+    id => buildShelvesCopy('patternNotDeleted', { name: names.get(id) ?? '' })
   )
 }
 
@@ -81,7 +81,7 @@ function sharedByLink(ids: ReadonlySet<string>): boolean {
   const sharing = readTableState('account', 'sharing') as
     | readonly { appId: string; visibility: string }[]
     | undefined
-  return (sharing ?? []).some((each) => ids.has(each.appId) && each.visibility === 'link')
+  return (sharing ?? []).some(each => ids.has(each.appId) && each.visibility === 'link')
 }
 
 /**
@@ -91,7 +91,7 @@ function sharedByLink(ids: ReadonlySet<string>): boolean {
  */
 export function deletedLine(patterns: readonly MechPattern[]): string {
   const line = usedLine(patterns)
-  if (!sharedByLink(new Set(patterns.map((p) => p.id)))) return line
+  if (!sharedByLink(new Set(patterns.map(p => p.id)))) return line
   return patterns.length === 1
     ? buildShelvesCopy('deletedLinkStops', { line })
     : buildShelvesCopy('deletedLinksStop', { line })
@@ -102,11 +102,11 @@ function usedLine(patterns: readonly MechPattern[]): string {
     patterns.length === 1
       ? buildShelvesCopy('deletedName', { name: patterns[0]?.name ?? '' })
       : buildShelvesCopy('deletedCount', { count: String(patterns.length) })
-  const ids = new Set(patterns.map((p) => p.id))
+  const ids = new Set(patterns.map(p => p.id))
   const used = useUnits
     .getState()
     .list('mech')
-    .filter((mech) => mech.sourcePattern !== undefined && ids.has(mech.sourcePattern)).length
+    .filter(mech => mech.sourcePattern !== undefined && ids.has(mech.sourcePattern)).length
   if (used === 0) return deleted
   if (patterns.length > 1)
     return used === 1
@@ -121,7 +121,7 @@ function usedLine(patterns: readonly MechPattern[]): string {
 const patternRename = (pattern: MechPattern): RenameSubject => ({
   name: pattern.name,
   label: buildShelvesCopy('patternName'),
-  save: (name) => usePatterns.getState().update(pattern.id, { name }),
+  save: name => usePatterns.getState().update(pattern.id, { name })
 })
 
 /**
@@ -132,7 +132,7 @@ export const copyPatternNow = (
   pattern: MechPattern,
   go: (href: string) => void,
   rename: (subject: RenameSubject) => void
-): Promise<void> => copyPattern(pattern, go, (copy) => rename(patternRename(copy)))
+): Promise<void> => copyPattern(pattern, go, copy => rename(patternRename(copy)))
 
 export function patternMenuOf(
   pattern: MechPattern,
@@ -157,8 +157,8 @@ export function patternMenuOf(
             {
               id: 'share',
               label: buildShelvesCopy('share'),
-              onSelect: writable(() => host.share?.(pattern)),
-            },
+              onSelect: writable(() => host.share?.(pattern))
+            }
           ]
         : []),
       {
@@ -167,8 +167,8 @@ export function patternMenuOf(
         onSelect: () => {
           downloadJson(exportFileName('pattern', pattern.name), buildPatternExport(pattern))
           toast.success(`Exported ${pattern.name}.`)
-        },
-      },
+        }
+      }
     ],
     [
       // With Undo it asks nothing (r6 E3, `PATTERN_DELETE_SKIPS_CONFIRM`).
@@ -178,11 +178,11 @@ export function patternMenuOf(
             ? deletePatternsHeld([pattern])
             : confirm({
                 ...deletePatternCopy(pattern),
-                onConfirm: () => deletePatternsHeld([pattern]),
+                onConfirm: () => deletePatternsHeld([pattern])
               })
         ),
         PATTERN_DELETE_SKIPS_CONFIRM
-      ),
-    ],
+      )
+    ]
   ]
 }

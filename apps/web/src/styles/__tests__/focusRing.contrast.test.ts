@@ -48,14 +48,14 @@ const GROUNDS = {
   wkBg: parseRgb(color.wkBg),
   bandCream: parseRgb(color.bandCream),
   ink: parseRgb(color.ink),
-  inkDeep: parseRgb(color.inkDeep),
+  inkDeep: parseRgb(color.inkDeep)
 } as const
 
 /** The two rings `--focus-ring-shadow` is built from, innermost first. */
 function ringLayers(): { offset: [number, number, number]; ring: [number, number, number] } {
   const decl = css.match(/--focus-ring-shadow:\s*([^;]+);/)
   if (!decl?.[1]) throw new Error('--focus-ring-shadow is not declared in the package stylesheet')
-  const vars = [...decl[1].matchAll(/var\(--color-([a-z0-9-]+)\)/g)].map((m) => m[1])
+  const vars = [...decl[1].matchAll(/var\(--color-([a-z0-9-]+)\)/g)].map(m => m[1])
   if (vars.length !== 2) {
     throw new Error(`expected a two-ring shadow built from two colour tokens, got: ${decl[1]}`)
   }

@@ -13,7 +13,7 @@ import { PeekCard } from '../../../entity/PeekCard'
 import {
   abilityTreeNeighbours,
   abilityTreeRelations,
-  grantedByNeighbours,
+  grantedByNeighbours
 } from '../abilityTreeRelations'
 import { EntityPageStamps } from '../EntityPageStamps'
 import { resolveEntityPageMeta } from '../entityPage'
@@ -29,19 +29,19 @@ const read = (name: string) =>
   abilityTreeRelations(ability(name)).map(({ label, value, ref }) => [
     label,
     value,
-    ref?.schemaName,
+    ref?.schemaName
   ])
 
 /** A strip's relation chips, as `LABEL | value`. */
 const relationLane = (root: ParentNode) =>
-  [...root.querySelectorAll("[data-chip-class='relation'] .su-stat-cell")].map((cell) =>
-    [...cell.querySelectorAll('.su-stat-plate')].map((p) => p.textContent).join(' | ')
+  [...root.querySelectorAll("[data-chip-class='relation'] .su-stat-cell")].map(cell =>
+    [...cell.querySelectorAll('.su-stat-plate')].map(p => p.textContent).join(' | ')
   )
 
 const neighbours = (name: string) =>
   abilityTreeNeighbours(ability(name)).map(({ label, abilities }) => [
     label,
-    abilities.map((a) => a.name),
+    abilities.map(a => a.name)
   ])
 
 describe('abilityTreeRelations', () => {
@@ -55,7 +55,7 @@ describe('abilityTreeRelations', () => {
     expect(neighbours('Folk Song')).toEqual([['Next', ['Behemoth']]])
     expect(neighbours('Behemoth')).toEqual([
       ['Preceding', ['Folk Song']],
-      ['Next', ['Valiant Speech']],
+      ['Next', ['Valiant Speech']]
     ])
     expect(neighbours('Valiant Speech')).toEqual([['Preceding', ['Behemoth']]])
     expect(neighbours('Network Takeover')).toEqual([])
@@ -95,12 +95,12 @@ describe('the tree chips on each form', () => {
       </EntitySurfaceProvider>
     )
     expect(relationLane(container)).toEqual(['Tree | Leadership'])
-    const lanes = [...container.querySelectorAll('[data-chip-class]')].map((lane) =>
+    const lanes = [...container.querySelectorAll('[data-chip-class]')].map(lane =>
       lane.getAttribute('data-chip-class')
     )
     expect(lanes.indexOf('relation')).toBeLessThan(lanes.indexOf('cost'))
     const links = [...container.querySelectorAll("[data-chip-class='relation'] a")]
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/classes/hauler/#tree-leadership'])
+    expect(links.map(a => a.getAttribute('href'))).toEqual(['/classes/hauler/#tree-leadership'])
   })
 
   test('a Card head carries them too', () => {
@@ -124,7 +124,7 @@ describe('Granted by (R63)', () => {
     expect(group?.label).toBe('Granted by')
     expect(group?.abilities.length).toBeGreaterThan(0)
     for (const ability of group?.abilities ?? [])
-      expect(ability.grants?.some((g) => g.name === 'Hacking Kit')).toBe(true)
+      expect(ability.grants?.some(g => g.name === 'Hacking Kit')).toBe(true)
   })
 
   test('shelf gear and an unknown schema name no grantor', () => {

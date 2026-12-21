@@ -26,7 +26,7 @@ withSignedInBackend()
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 const KESSLER = npcFixture({
@@ -34,7 +34,7 @@ const KESSLER = npcFixture({
   name: 'Sergeant Kessler',
   position: 'Union Quartermaster',
   actions: ['green-laser-rifle-veteran'],
-  templateRef: { schema: 'npcs', slug: 'veteran' },
+  templateRef: { schema: 'npcs', slug: 'veteran' }
 })
 
 /** "Made by [maker]": the band's label-first chip (`MADE BY | Sam`). */
@@ -82,7 +82,7 @@ async function renderInMode(editing: boolean) {
 beforeEach(async () => {
   useUnits.setState({
     npcs: [],
-    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true },
+    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true }
   })
   // Into the cache the way a synced row arrives, so an edit has a record to merge onto.
   await useUnits.getState().adopt('npc', KESSLER)
@@ -168,20 +168,20 @@ describe('the sheet', () => {
               name: 'Sergeant Kessler',
               maxHp: 4,
               statKind: 'hp',
-              built: { npcId: 'n1', name: 'Sergeant Kessler', actions: [], traits: [] },
-            },
+              built: { npcId: 'n1', name: 'Sergeant Kessler', actions: [], traits: [] }
+            }
           ],
           tables: [],
           notes: '',
           createdAt: now,
-          updatedAt: now,
-        },
+          updatedAt: now
+        }
       ],
-      hydrated: true,
+      hydrated: true
     } as never)
     const asked: Parameters<NonNullable<Parameters<typeof NpcSheet>[0]['confirm']>>[0][] = []
     let deleted = 0
-    await renderSheet({ confirm: (request) => asked.push(request), onDeleted: () => deleted++ })
+    await renderSheet({ confirm: request => asked.push(request), onDeleted: () => deleted++ })
     await openMenu()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete Sergeant Kessler' }))
@@ -190,7 +190,7 @@ describe('the sheet', () => {
     expect(asked[0]?.title).toBe('Delete Sergeant Kessler?')
     expect(asked[0]?.body).toEqual([
       'This cannot be undone. Sergeant Kessler will be removed from your Mediator’s Kit.',
-      'Sergeant Kessler is in The Relay, and will be removed from it.',
+      'Sergeant Kessler is in The Relay, and will be removed from it.'
     ])
     await act(async () => {
       await asked[0]?.onConfirm()
@@ -220,7 +220,7 @@ describe('the sheet', () => {
       readOnly: true,
       confirm: undefined,
       madeBy: 'Sam',
-      readOnlyNote: 'You are reading a crewmate’s NPC.',
+      readOnlyNote: 'You are reading a crewmate’s NPC.'
     })
     expect(screen.queryByRole('button', { name: 'Delete Sergeant Kessler' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Share Sergeant Kessler' })).toBeNull()
@@ -233,8 +233,8 @@ describe('the sheet', () => {
       crewing: {
         crawlerId: 'c1',
         crawlerName: '#430 Tenacity',
-        slot: { kind: 'bay', bayRef: 'med-bay' },
-      },
+        slot: { kind: 'bay', bayRef: 'med-bay' }
+      }
     })
     expect(screen.getByText(/Crews the Med Bay on/)).toBeTruthy()
     expect(screen.getByRole('link', { name: '#430 Tenacity' })).toBeTruthy()

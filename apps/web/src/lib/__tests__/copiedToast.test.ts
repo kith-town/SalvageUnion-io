@@ -17,7 +17,7 @@ import { ROW_ACTION_COPY } from '../games/rowActionCopy'
 
 withSignedInBackend()
 
-const open = () => toast.getToasts().filter((t) => !('dismiss' in t && t.dismiss))
+const open = () => toast.getToasts().filter(t => !('dismiss' in t && t.dismiss))
 
 beforeEach(() => {
   resetStores()
@@ -36,9 +36,9 @@ async function copied() {
     make: async () => ({
       name: 'COPY OF Leaky',
       href: '/mechs/copy-1',
-      exists: () => useUnits.getState().get('mech', 'copy-1') !== null,
+      exists: () => useUnits.getState().get('mech', 'copy-1') !== null
     }),
-    go: () => {},
+    go: () => {}
   })
 }
 
@@ -80,7 +80,7 @@ describe('madeToast (r5 C3)', () => {
 
   test('one toast stands at a time: the newest replaces the older (r7 A4)', () => {
     for (const n of [1, 2, 3, 4, 5]) madeToast(`Made ${n}.`, 'Open', { href: '/x' }, () => {})
-    expect(open().map((t) => (t as { title?: unknown }).title)).toEqual(['Made 5.'])
+    expect(open().map(t => (t as { title?: unknown }).title)).toEqual(['Made 5.'])
     expect(open()).toHaveLength(MOST_ACTION_TOASTS)
   })
 })
@@ -96,13 +96,13 @@ describe('a Mech sheet’s Make a copy opens the copy (r7 G4)', () => {
       'mech',
       mech.name,
       mech,
-      (href) => went.push(href),
+      href => went.push(href),
       {
         openCopy: true,
-        landed: (id) => landed.push(id),
+        landed: id => landed.push(id)
       }
     )
-    const copy = useUnits.getState().mechs.find((m) => m.id !== 'm-a')
+    const copy = useUnits.getState().mechs.find(m => m.id !== 'm-a')
     expect(copy?.name).toBe('Mule Hauler A 2')
     expect(landed).toEqual([copy?.id ?? ''])
     // No press on the notice to get there.
@@ -126,7 +126,7 @@ async function ghostAndRig() {
   await units.create('softLink', {
     from: { type: 'mech', id: 'm-rig' },
     to: { type: 'pilot', id: 'p-ghost' },
-    type: 'mech-to-pilot',
+    type: 'mech-to-pilot'
   })
   return pilot
 }
@@ -143,19 +143,19 @@ describe('copying a pilot (r2 G6)', () => {
     const asked: Asked[] = []
     const landed: string[] = []
     await copyAsking(
-      (request) => asked.push(request),
+      request => asked.push(request),
       'pilot',
       pilot.name,
       pilot,
       () => {},
       {
-        landed: (id) => landed.push(id),
+        landed: id => landed.push(id)
       }
     )
     expect(asked).toHaveLength(0)
     const pilots = useUnits.getState().pilots
-    expect(pilots.map((p) => p.callsign).sort()).toEqual(['Ghost', 'Ghost 2'])
-    expect(landed).toEqual([pilots.find((p) => p.callsign === 'Ghost 2')?.id ?? ''])
+    expect(pilots.map(p => p.callsign).sort()).toEqual(['Ghost', 'Ghost 2'])
+    expect(landed).toEqual([pilots.find(p => p.callsign === 'Ghost 2')?.id ?? ''])
     expect(open()).toHaveLength(1)
   })
 
@@ -163,7 +163,7 @@ describe('copying a pilot (r2 G6)', () => {
     const pilot = await ghostAndRig()
     const asked: Asked[] = []
     void copyAsking(
-      (request) => asked.push(request),
+      request => asked.push(request),
       'pilot',
       pilot.name,
       pilot,
@@ -180,7 +180,7 @@ describe('copying a pilot (r2 G6)', () => {
     const pilot = await ghostAndRig()
     const asked: Asked[] = []
     void copyAsking(
-      (request) => asked.push(request),
+      request => asked.push(request),
       'pilot',
       pilot.name,
       pilot,
@@ -188,13 +188,13 @@ describe('copying a pilot (r2 G6)', () => {
     )
     await asked[0]?.onConfirm()
     const { pilots, mechs, softLinks } = useUnits.getState()
-    const copy = pilots.find((p) => p.id !== 'p-ghost')
-    const twin = mechs.find((m) => m.id !== 'm-rig')
+    const copy = pilots.find(p => p.id !== 'p-ghost')
+    const twin = mechs.find(m => m.id !== 'm-rig')
     expect(copy?.callsign).toBe('Ghost 2')
     expect(twin?.name).toBe('Rig 2')
     expect(
       softLinks.some(
-        (l) => l.type === 'mech-to-pilot' && l.from.id === twin?.id && l.to.id === copy?.id
+        l => l.type === 'mech-to-pilot' && l.from.id === twin?.id && l.to.id === copy?.id
       )
     ).toBe(true)
     expect(String((open()[0] as { title?: unknown }).title)).toContain('with Rig.')
@@ -204,7 +204,7 @@ describe('copying a pilot (r2 G6)', () => {
     const pilot = await ghostAndRig()
     const asked: Asked[] = []
     void copyAsking(
-      (request) => asked.push(request),
+      request => asked.push(request),
       'pilot',
       pilot.name,
       pilot,
@@ -229,7 +229,7 @@ describe('copying an NPC', () => {
       npc,
       () => {}
     )
-    return useUnits.getState().npcs.find((n) => n.id !== 'n-vex')
+    return useUnits.getState().npcs.find(n => n.id !== 'n-vex')
   }
 
   test('the copy stays in the Game its original is in', async () => {

@@ -29,9 +29,9 @@ type Props = { schemaFile: string }
  * correspond to. Pinned by `schemaSurfaceParity.test.ts`.
  */
 function getStaticPaths(): StaticPath<Params, Props>[] {
-  return getEntitySchemas().map((schema) => ({
+  return getEntitySchemas().map(schema => ({
     params: { schemaId: schema.id },
-    props: { schemaFile: schema.schemaFile },
+    props: { schemaFile: schema.schemaFile }
   }))
 }
 
@@ -39,5 +39,5 @@ export const schemaDefinitionJsonEndpoint: EndpointModule<Params, Props> = {
   pattern: 'schema/[schemaId].schema.json',
   getStaticPaths,
   contentType: 'application/json',
-  body: ({ props }) => readReferenceFile(props.schemaFile),
+  body: ({ props }) => readReferenceFile(props.schemaFile)
 }

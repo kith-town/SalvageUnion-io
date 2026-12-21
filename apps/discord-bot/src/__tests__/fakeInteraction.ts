@@ -1,6 +1,6 @@
 import type {
   CommandAutocompleteInteraction,
-  CommandExecuteInteraction,
+  CommandExecuteInteraction
 } from '../commands/interactions'
 
 /**
@@ -95,7 +95,7 @@ export function fakeExecute(options: FakeExecuteOptions = {}): FakeExecute {
       getSubcommand: () => options.subcommand ?? 'roll',
       getSubcommandGroup: () => options.subcommandGroup ?? null,
       getString,
-      getBoolean: (name: string) => booleans[name] ?? null,
+      getBoolean: (name: string) => booleans[name] ?? null
     },
     user: { id: options.userId ?? 'discord-tester', displayName: options.displayName },
     channelId: options.channelId === undefined ? 'channel-1' : options.channelId,
@@ -127,7 +127,7 @@ export function fakeExecute(options: FakeExecuteOptions = {}): FakeExecute {
     launchActivity: () => {
       launched.count += 1
       return Promise.resolve()
-    },
+    }
   }
 
   return { interaction, replies, edits, followUps, sent, deferred, launched }
@@ -154,13 +154,13 @@ export function fakeAutocomplete(
     options: {
       getSubcommand: () => options.subcommand ?? 'roll',
       getSubcommandGroup: () => options.subcommandGroup ?? null,
-      getFocused: () => options.focused ?? '',
+      getFocused: () => options.focused ?? ''
     },
     user: { id: options.userId ?? 'discord-tester', displayName: options.displayName },
     respond: (choices: { name: string; value: string }[]) => {
       responses.push(choices)
       return Promise.resolve()
-    },
+    }
   }
 
   return { interaction, responses }

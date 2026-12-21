@@ -25,7 +25,7 @@ import { FRONT_DOOR_SCHEMAS } from '../roster/frontDoor.model'
  */
 export const SIGNED_OUT_VIEWS = {
   '/': FRONT_DOOR_SCHEMAS,
-  '/npcs/new': [],
+  '/npcs/new': []
 } as const satisfies Record<string, readonly string[]>
 
 export type SignedOutViewRoute = keyof typeof SIGNED_OUT_VIEWS

@@ -75,8 +75,8 @@ describe('N1: three levels', () => {
       {
         rule: 'N1',
         chain: 'Shield Drone (Drone) > Refractive Shield Projector (System)',
-        detail: 'a headed frame at level 2',
-      },
+        detail: 'a headed frame at level 2'
+      }
     ])
   })
 
@@ -86,9 +86,9 @@ describe('N1: three levels', () => {
       'Chassis',
       card('Shield Drone', 'Drone', row('Hover', 'System'))
     )
-    expect(scan(html).map((f) => `${f.chain}: ${f.detail}`)).toEqual([
+    expect(scan(html).map(f => `${f.chain}: ${f.detail}`)).toEqual([
       'Big Brother (Chassis) > Shield Drone (Drone): a headed frame at level 2',
-      'Big Brother (Chassis) > Shield Drone (Drone) > Hover (System): a headed frame at level 3',
+      'Big Brother (Chassis) > Shield Drone (Drone) > Hover (System): a headed frame at level 3'
     ])
   })
 
@@ -107,8 +107,8 @@ describe('N1: three levels', () => {
       {
         rule: 'N1',
         chain: 'Mount (dialog) > Mini Mortar (Weapon System) > Fire (Action)',
-        detail: 'a headed frame at level 2',
-      },
+        detail: 'a headed frame at level 2'
+      }
     ])
   })
 
@@ -122,8 +122,8 @@ describe('N1: three levels', () => {
       {
         rule: 'N1',
         chain: 'Legendary Engineer (TitledBox) > Jury Rig (Ability)',
-        detail: 'a headed frame at level 2',
-      },
+        detail: 'a headed frame at level 2'
+      }
     ])
   })
 
@@ -153,7 +153,7 @@ describe('N3: a Mini nests nothing', () => {
     expect(scan(html)).toContainEqual({
       rule: 'N3',
       chain: 'Crew Lead (NPC) > Fire (Action)',
-      detail: 'an entity inside a Mini',
+      detail: 'an entity inside a Mini'
     })
   })
 
@@ -169,7 +169,7 @@ describe('N3: a Mini nests nothing', () => {
   test('a Mini in a MiniGroup nests nothing either: a bay is a Ledger row now (R46)', () => {
     const crew = token('Quartermaster', 'NPC')
     const html = `<div class="su-mini-group"><div class="su-entity-mini"><div class="su-entity-mini__head"><span class="su-entity-mini__pill"><span class="su-entity-mini__name">Storage Bay</span></span></div><div class="su-entity-mini__body">${crew}</div></div></div>`
-    expect(scan(html).filter((f) => f.rule === 'N3')).toHaveLength(1)
+    expect(scan(html).filter(f => f.rule === 'N3')).toHaveLength(1)
   })
 })
 
@@ -180,13 +180,13 @@ describe('N5: no titled box inside an entity', () => {
       {
         rule: 'N1',
         chain: 'Armament Bay (Crawler Bay) > When Damaged (TitledBox)',
-        detail: 'a headed frame at level 2',
+        detail: 'a headed frame at level 2'
       },
       {
         rule: 'N5',
         chain: 'Armament Bay (Crawler Bay) > When Damaged (TitledBox)',
-        detail: 'a TitledBox inside an entity',
-      },
+        detail: 'a TitledBox inside an entity'
+      }
     ])
   })
 
@@ -198,12 +198,12 @@ describe('N5: no titled box inside an entity', () => {
 describe("N6: a wizard step's entities are untitled", () => {
   test("a titled step box around the step's entities breaks N6", () => {
     const html = `<main class="su-wiz-main">${box(card('Mule', 'Chassis'), 'Craft your Mech Chassis')}</main>`
-    expect(scan(html).filter((f) => f.rule === 'N6')).toEqual([
+    expect(scan(html).filter(f => f.rule === 'N6')).toEqual([
       {
         rule: 'N6',
         chain: 'Craft your Mech Chassis (TitledBox)',
-        detail: "a TitledBox around a wizard step's entities",
-      },
+        detail: "a TitledBox around a wizard step's entities"
+      }
     ])
   })
 
@@ -222,9 +222,9 @@ describe('N7: a Mini takes no select mode', () => {
   test('a radio or pressed Mini breaks N7', () => {
     const radio = `<div role="radio" aria-checked="false" class="su-entity-mini"><span class="su-entity-mini__pill"><span class="su-entity-mini__name">Hacker</span></span></div>`
     const pressed = `<div class="su-entity-mini" data-contentful=""><a aria-pressed="true" class="su-entity-mini__head"><span class="su-entity-mini__pill"><span class="su-entity-mini__name">Auger</span></span></a></div>`
-    expect(scan(card('Pick', 'Class', radio + pressed)).filter((f) => f.rule === 'N7')).toEqual([
+    expect(scan(card('Pick', 'Class', radio + pressed)).filter(f => f.rule === 'N7')).toEqual([
       { rule: 'N7', chain: 'Pick (Class) > Hacker', detail: 'a Mini in select mode' },
-      { rule: 'N7', chain: 'Pick (Class) > Auger', detail: 'a Mini in select mode' },
+      { rule: 'N7', chain: 'Pick (Class) > Auger', detail: 'a Mini in select mode' }
     ])
   })
 
@@ -239,8 +239,8 @@ describe('N7: a Mini takes no select mode', () => {
       {
         rule: 'N7',
         chain: 'Armament Bay (Crawler Bay) > Missile Pod',
-        detail: 'a Mini in select mode',
-      },
+        detail: 'a Mini in select mode'
+      }
     ])
   })
 
@@ -262,10 +262,10 @@ describe('N8: one level deep is a Compact', () => {
       {
         rule: 'N8',
         chain: 'The Smith (NPC)',
-        detail: 'a Mini one level deep: a Compact drawn open with all its content',
-      },
+        detail: 'a Mini one level deep: a Compact drawn open with all its content'
+      }
     ])
-    expect(deep(page(box(token('Hacker', 'Class'), 'Choose 1'))).map((f) => f.rule)).toEqual(['N8'])
+    expect(deep(page(box(token('Hacker', 'Class'), 'Choose 1'))).map(f => f.rule)).toEqual(['N8'])
   })
 
   test("a Compact on a Page, a Mini in a Card, a search list's Mini and a Peek's are no N8", () => {
@@ -294,7 +294,7 @@ describe('N8: one level deep is a Compact', () => {
 
 describe('findNesting', () => {
   const browser = {
-    evaluate: async <A, R>(read: (arg: A) => R, arg: A) => read(arg),
+    evaluate: async <A, R>(read: (arg: A) => R, arg: A) => read(arg)
   } as never
 
   test('reads the page, each finding saying its rule, its chain and what is wrong', async () => {

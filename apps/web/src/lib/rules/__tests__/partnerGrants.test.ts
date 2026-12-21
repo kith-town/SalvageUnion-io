@@ -22,7 +22,7 @@ import {
   mechPartnerSeeds,
   partnerGrantCount,
   pilotPartnerSeeds,
-  syncPartners,
+  syncPartners
 } from '../partnerGrants'
 
 /** Deterministic ids so a reconciliation result can be asserted whole. */
@@ -45,7 +45,7 @@ describe('mechPartnerSeeds — the chassis ability grants, the pattern kits', ()
       'hover-locomotion-system',
       'long-barrelled-green-laser',
       'high-gain-antenna',
-      'cargo-pod',
+      'cargo-pod'
     ])
     expect(drone?.modules).toEqual(['survey-scanner', 'm315-motion-scanner'])
   })
@@ -62,18 +62,18 @@ describe('mechPartnerSeeds — the chassis ability grants, the pattern kits', ()
   test('Big Brother / DronTek: FOUR drones, one stat block, four instance names', () => {
     const seeds = mechPartnerSeeds('big-brother', 'DronTek')
     expect(seeds).toHaveLength(4)
-    expect(seeds.map((s) => s.name)).toEqual([
+    expect(seeds.map(s => s.name)).toEqual([
       'Shield Drone',
       'Anti-Missile Drone',
       'Fire Support Drone',
-      'Minelayer Drone',
+      'Minelayer Drone'
     ])
     // All four ride the same stat block — that is what `ref` is for.
-    expect(new Set(seeds.map((s) => s.hostRef))).toEqual(new Set(['big-brother-drone']))
+    expect(new Set(seeds.map(s => s.hostRef))).toEqual(new Set(['big-brother-drone']))
     expect(seeds[0]?.systems).toEqual([
       'hover-locomotion-system',
       'refractive-shield-projector',
-      'electro-magnetic-shield-projector',
+      'electro-magnetic-shield-projector'
     ])
     expect(seeds[0]?.modules).toEqual(['energy-cell'])
   })
@@ -101,16 +101,16 @@ describe('pilotPartnerSeeds — equipment carrying a stat block is a partner', (
 
   test('seeds one bare partner per granting slug, ignoring ordinary gear', () => {
     const seeds = pilotPartnerSeeds(['cutting-torch', 'survey-drone', 'auto-turret'])
-    expect(seeds.map((s) => s.hostRef)).toEqual(['survey-drone', 'auto-turret'])
-    expect(seeds.every((s) => s.hostSchema === 'equipment')).toBe(true)
+    expect(seeds.map(s => s.hostRef)).toEqual(['survey-drone', 'auto-turret'])
+    expect(seeds.every(s => s.hostSchema === 'equipment')).toBe(true)
     // Pilot partners arrive empty; a mech's arrives wearing its pattern.
-    expect(seeds.every((s) => s.systems.length === 0 && s.modules.length === 0)).toBe(true)
+    expect(seeds.every(s => s.systems.length === 0 && s.modules.length === 0)).toBe(true)
   })
 
   test('Mecha Packmaster turns one equipment entry into TWO seeds', () => {
     const seeds = pilotPartnerSeeds(['mecha-companion'], ['mecha-companion', 'mecha-packmaster'])
     expect(seeds).toHaveLength(2)
-    expect(seeds.every((s) => s.hostRef === 'mecha-companion')).toBe(true)
+    expect(seeds.every(s => s.hostRef === 'mecha-companion')).toBe(true)
   })
 })
 
@@ -154,7 +154,7 @@ describe('syncPartners — the grant is the lifecycle', () => {
     systems: [],
     modules: [],
     conditions: [],
-    ...over,
+    ...over
   })
 
   test('a host with no grant and no partners stays absent, not an empty array', () => {
@@ -168,7 +168,7 @@ describe('syncPartners — the grant is the lifecycle', () => {
   test('a new grant mints an instance carrying its seed loadout', () => {
     const [drone] = syncPartners(undefined, mechPartnerSeeds('little-sestra', 'Surveyor'), {
       reseedLoadout: true,
-      mintId: mintSequential(),
+      mintId: mintSequential()
     }) as PartnerInstance[]
     expect(drone?.id).toBe('new-1')
     expect(drone?.hostRef).toBe('sestra-drone')
@@ -183,10 +183,10 @@ describe('syncPartners — the grant is the lifecycle', () => {
       currentSP: 2,
       currentHeat: 3,
       conditions: ['jammed'],
-      systems: ['hover-locomotion-system', 'long-barrelled-green-laser'],
+      systems: ['hover-locomotion-system', 'long-barrelled-green-laser']
     })
     const [drone] = syncPartners([damaged], mechPartnerSeeds('little-sestra', 'Scrounger'), {
-      reseedLoadout: true,
+      reseedLoadout: true
     }) as PartnerInstance[]
 
     // Identity and damage survive the pattern change...
@@ -200,7 +200,7 @@ describe('syncPartners — the grant is the lifecycle', () => {
       'hover-locomotion-system',
       'red-laser',
       'fabrication-arm',
-      'high-gain-antenna',
+      'high-gain-antenna'
     ])
   })
 
@@ -208,27 +208,27 @@ describe('syncPartners — the grant is the lifecycle', () => {
     const seeds = mechPartnerSeeds('big-brother', 'DronTek')
     const first = syncPartners(undefined, seeds, {
       reseedLoadout: true,
-      mintId: mintSequential(),
+      mintId: mintSequential()
     }) as PartnerInstance[]
-    const damaged = first.map((p) => (p.name === 'Minelayer Drone' ? { ...p, currentSP: 1 } : p))
+    const damaged = first.map(p => (p.name === 'Minelayer Drone' ? { ...p, currentSP: 1 } : p))
 
     const second = syncPartners(damaged, seeds, { reseedLoadout: true }) as PartnerInstance[]
-    expect(second.map((p) => p.id)).toEqual(first.map((p) => p.id))
-    expect(second.find((p) => p.name === 'Minelayer Drone')?.currentSP).toBe(1)
+    expect(second.map(p => p.id)).toEqual(first.map(p => p.id))
+    expect(second.find(p => p.name === 'Minelayer Drone')?.currentSP).toBe(1)
     // The other three were never touched.
-    expect(second.filter((p) => p.currentSP !== undefined)).toHaveLength(1)
+    expect(second.filter(p => p.currentSP !== undefined)).toHaveLength(1)
   })
 
   test('MECH: a chassis swap drops the drone the new chassis does not grant', () => {
     const result = syncPartners([existing({})], mechPartnerSeeds('bad-penny', 'Hauler'), {
-      reseedLoadout: true,
+      reseedLoadout: true
     })
     expect(result).toEqual([])
   })
 
   const twoCompanions = () => [
     existing({ id: 'a', hostRef: 'mecha-companion', hostSchema: 'equipment' }),
-    existing({ id: 'b', hostRef: 'mecha-companion', hostSchema: 'equipment' }),
+    existing({ id: 'b', hostRef: 'mecha-companion', hostSchema: 'equipment' })
   ]
 
   test('PILOT: Mecha Packmaster keeps BOTH companions off one equipment slug', () => {
@@ -236,7 +236,7 @@ describe('syncPartners — the grant is the lifecycle', () => {
       twoCompanions(),
       pilotPartnerSeeds(['mecha-companion'], ['mecha-companion', 'mecha-packmaster'])
     ) as PartnerInstance[]
-    expect(result.map((p) => p.id).sort()).toEqual(['a', 'b'])
+    expect(result.map(p => p.id).sort()).toEqual(['a', 'b'])
   })
 
   test('PILOT: dropping Packmaster retires the second companion, keeping the first', () => {
@@ -252,14 +252,14 @@ describe('syncPartners — the grant is the lifecycle', () => {
 
   test('PILOT: taking Packmaster mints the second, leaving the first untouched', () => {
     const one = [
-      existing({ id: 'a', hostRef: 'mecha-companion', hostSchema: 'equipment', currentSP: 4 }),
+      existing({ id: 'a', hostRef: 'mecha-companion', hostSchema: 'equipment', currentSP: 4 })
     ]
     const result = syncPartners(
       one,
       pilotPartnerSeeds(['mecha-companion'], ['mecha-companion', 'mecha-packmaster']),
       { mintId: mintSequential() }
     ) as PartnerInstance[]
-    expect(result.map((p) => p.id)).toEqual(['a', 'new-1'])
+    expect(result.map(p => p.id)).toEqual(['a', 'new-1'])
     expect(result[0]?.currentSP).toBe(4)
     expect(result[1]?.currentSP).toBeUndefined()
   })
@@ -272,7 +272,7 @@ describe('syncPartners — the grant is the lifecycle', () => {
     const kitted = existing({
       hostRef: 'survey-drone',
       hostSchema: 'equipment',
-      systems: ['red-laser'],
+      systems: ['red-laser']
     })
     const [drone] = syncPartners([kitted], pilotPartnerSeeds(['survey-drone'])) as PartnerInstance[]
     expect(drone?.systems).toEqual(['red-laser'])

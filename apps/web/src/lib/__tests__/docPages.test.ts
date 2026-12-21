@@ -3,12 +3,12 @@ import { DOC_PAGES, SITE_LINKS, siteLinkAt } from '../docPages'
 
 describe('the site’s own pages', () => {
   test('are listed in one order, the policy last', () => {
-    expect(SITE_LINKS.map((link) => link.label)).toEqual([
+    expect(SITE_LINKS.map(link => link.label)).toEqual([
       'About',
       'Changelog',
       'Discord',
       'API',
-      'Privacy',
+      'Privacy'
     ])
   })
 

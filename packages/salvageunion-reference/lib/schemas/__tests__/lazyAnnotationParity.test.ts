@@ -28,7 +28,7 @@ import {
   ContentBlockSchema,
   GuideStepSchema,
   NpcSchema,
-  PatternSchema,
+  PatternSchema
 } from '../objects'
 
 // --- 1. the annotation may not come back -----------------------------------
@@ -76,7 +76,7 @@ const CONTENT_BLOCK_KEYS = [
   'lead',
   'notInPlay',
   'choiceId',
-  'items',
+  'items'
 ] as const
 
 const CHOICE_KEYS = ['id', 'name', 'content', 'source', 'cardinality', 'lifetime'] as const
@@ -97,7 +97,7 @@ const PATTERN_KEYS = [
   'additionalSources',
   'systems',
   'modules',
-  'drones',
+  'drones'
 ] as const
 
 const ACTION_KEYS = [
@@ -126,7 +126,7 @@ const ACTION_KEYS = [
   'source',
   'page',
   'actionSource',
-  'drone',
+  'drone'
 ] as const
 
 const GUIDE_STEP_KEYS = [
@@ -144,7 +144,7 @@ const GUIDE_STEP_KEYS = [
   'guideRef',
   'optional',
   'paperOnly',
-  'entityLayout',
+  'entityLayout'
 ] as const
 
 // Compile-time half. A dropped optional key makes `Exact` false, and the call
@@ -163,7 +163,7 @@ describe('lazy schema runtime shape matches the committed key list', () => {
     ['NpcSchema', NpcSchema, NPC_KEYS],
     ['PatternSchema', PatternSchema, PATTERN_KEYS],
     ['ActionSchema', ActionSchema, ACTION_KEYS],
-    ['GuideStepSchema', GuideStepSchema, GUIDE_STEP_KEYS],
+    ['GuideStepSchema', GuideStepSchema, GUIDE_STEP_KEYS]
   ]
 
   for (const [name, schema, keys] of cases) {

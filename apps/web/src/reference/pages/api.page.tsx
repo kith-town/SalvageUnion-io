@@ -22,7 +22,7 @@ import {
   ITALIC,
   inlineCode,
   PROSE,
-  PROSE_12,
+  PROSE_12
 } from '../../lib/docPageStyles'
 import { itemHref, schemaHref } from '../../lib/entityHref'
 import { getEntitySchemas } from '../../lib/gameData'
@@ -51,14 +51,14 @@ const CODE_SAMPLE = {
   borderRadius: radius.card,
   fontSize: fontSize.chip,
   lineHeight: 1.625,
-  overflowX: 'auto',
+  overflowX: 'auto'
 } satisfies CSSProperties
 
 // — The schema table. Its narrow-screen column drop is `.su-api__wide-cell`. —
 const TABLE = {
   fontSize: fontSize.body,
   lineHeight: 'calc(1.25 / 0.875)',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 const TABLE_HEAD = {
@@ -66,13 +66,13 @@ const TABLE_HEAD = {
   borderColor: color.wkFaint,
   borderStyle: 'solid',
   borderWidth: `0 0 ${borderWidth.pill}`,
-  color: color.paper,
+  color: color.paper
 } satisfies CSSProperties
 
 const TABLE_ROW = {
   borderColor: color.wkFaint,
   borderStyle: 'solid',
-  borderWidth: `0 0 ${borderWidth.hairline}`,
+  borderWidth: `0 0 ${borderWidth.hairline}`
 } satisfies CSSProperties
 
 const TD = { paddingBlock: space[8], paddingInline: space[16] } satisfies CSSProperties
@@ -81,7 +81,7 @@ const TH = {
   ...TD,
   fontSize: fontSize.chip,
   lineHeight: 'calc(1 / 0.75)',
-  textAlign: 'left',
+  textAlign: 'left'
 } satisfies CSSProperties
 const TH_CAPS = capsLabel()
 
@@ -97,7 +97,7 @@ const SCHEMA_ID = {
   fontFamily: font.body,
   fontSize: fontSize.chip,
   fontWeight: weight.bold,
-  lineHeight: 'calc(1 / 0.75)',
+  lineHeight: 'calc(1 / 0.75)'
 } satisfies CSSProperties
 
 /**
@@ -170,7 +170,7 @@ function buildSamples() {
     fetch: `const response = await fetch('${BASE}/chassis.json')
 const chassis = await response.json()
 console.log(chassis[0].name) // ${JSON.stringify(name)}`,
-    manifest: manifestSample(),
+    manifest: manifestSample()
   }
 }
 
@@ -215,8 +215,8 @@ function page(): PageResult {
         name: pagesCopy('datasetApiV1'),
         description: pagesCopy('documentationForThePublicJson'),
         url: `${SITE_URL}/api/`,
-        isPartOf: WEBSITE,
-      },
+        isPartOf: WEBSITE
+      }
     },
     children: (
       <DocPage title={pagesCopy('datasetApi')} measure="64rem" gap={space[32]}>
@@ -253,7 +253,7 @@ function page(): PageResult {
           <p style={ASIDE}>
             {pagesCopy('theOlderUnversionedUrls', {
               data: '/schema/chassis.json',
-              item: `/schema/chassis/item/${samples.slug}.json`,
+              item: `/schema/chassis/item/${samples.slug}.json`
             })}
           </p>
         </SlabSection>
@@ -389,7 +389,7 @@ function page(): PageResult {
                     key={schema.id}
                     style={{
                       ...TABLE_ROW,
-                      backgroundColor: i % 2 === 0 ? color.paper : color.wkBg,
+                      backgroundColor: i % 2 === 0 ? color.paper : color.wkBg
                     }}
                   >
                     <td style={TD}>
@@ -445,11 +445,11 @@ function page(): PageResult {
           </p>
         </SlabSection>
       </DocPage>
-    ),
+    )
   }
 }
 
 export const apiPage: PageModule = {
   pattern: '/api',
-  page,
+  page
 }

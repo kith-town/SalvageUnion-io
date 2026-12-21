@@ -21,16 +21,16 @@ function harness(outcome: () => Promise<unknown> = async () => undefined) {
   const hook = renderHook(() =>
     useAutosavedText({
       kept: 'Kept.',
-      save: (text) => {
+      save: text => {
         saved.push(text)
         return outcome()
       },
-      schedule,
+      schedule
     })
   )
   const rest = async () => {
     await act(async () => {
-      for (const t of timers.filter((t) => t.live)) {
+      for (const t of timers.filter(t => t.live)) {
         t.live = false
         t.run()
       }

@@ -41,7 +41,7 @@ function makePartner(id: string, cargoLots: CargoLot[], name?: string): PartnerI
     systems: [],
     modules: [],
     conditions: [],
-    cargoLots,
+    cargoLots
   }
 }
 
@@ -61,7 +61,7 @@ function makeHost(partners: PartnerInstance[]): Mech {
     cargoLots: [],
     partners,
     createdAt: FIXTURE_NOW,
-    updatedAt: FIXTURE_NOW,
+    updatedAt: FIXTURE_NOW
   }
 }
 
@@ -74,7 +74,7 @@ function makeCrawler(cargoLots: CargoLot[]): Crawler {
     systems: [],
     cargoLots,
     createdAt: FIXTURE_NOW,
-    updatedAt: FIXTURE_NOW,
+    updatedAt: FIXTURE_NOW
   }
 }
 
@@ -95,7 +95,7 @@ function makeStore(
       async (ops: { updates?: { type: string; id: string; patch: Record<string, unknown> }[] }) => {
         for (const u of ops.updates ?? []) captured.push(u)
       }
-    ),
+    )
   })
 }
 
@@ -117,10 +117,10 @@ describe('usePartnerCargo — fresh-read guard', () => {
         found: {
           hostKind: 'mech',
           host: makeHost([makePartner('partner-1', staleLots)]),
-          partner: makePartner('partner-1', staleLots),
+          partner: makePartner('partner-1', staleLots)
         },
         techLevel: 3,
-        store: makeStore(captured, { host: freshHost }),
+        store: makeStore(captured, { host: freshHost })
       })
     )
 
@@ -142,10 +142,10 @@ describe('usePartnerCargo — fresh-read guard', () => {
         found: {
           hostKind: 'mech',
           host: makeHost([makePartner('partner-1', staleLots)]),
-          partner: makePartner('partner-1', staleLots),
+          partner: makePartner('partner-1', staleLots)
         },
         techLevel: 3,
-        store: makeStore(captured, { host: freshHost }),
+        store: makeStore(captured, { host: freshHost })
       })
     )
 
@@ -159,11 +159,11 @@ describe('usePartnerCargo — fresh-read guard', () => {
     // A sibling partner was renamed after this component last rendered.
     const staleHost = makeHost([
       makePartner('partner-1', lots),
-      makePartner('partner-2', [], 'Old Name'),
+      makePartner('partner-2', [], 'Old Name')
     ])
     const freshHost = makeHost([
       makePartner('partner-1', lots),
-      makePartner('partner-2', [], 'New Name'),
+      makePartner('partner-2', [], 'New Name')
     ])
     const captured: CapturedUpdate[] = []
 
@@ -171,7 +171,7 @@ describe('usePartnerCargo — fresh-read guard', () => {
       usePartnerCargo({
         found: { hostKind: 'mech', host: staleHost, partner: makePartner('partner-1', lots) },
         techLevel: 3,
-        store: makeStore(captured, { host: freshHost }),
+        store: makeStore(captured, { host: freshHost })
       })
     )
 
@@ -192,23 +192,20 @@ describe('usePartnerCargo — fresh-read guard', () => {
         found: {
           hostKind: 'mech',
           host: makeHost([makePartner('partner-1', carried)]),
-          partner: makePartner('partner-1', carried),
+          partner: makePartner('partner-1', carried)
         },
         techLevel: 3,
         crawler: makeCrawler([]),
-        store: makeStore(captured, { host: freshHost, crawler: freshCrawler }),
+        store: makeStore(captured, { host: freshHost, crawler: freshCrawler })
       })
     )
 
     const outcome = await result.current.stow('lot-a')
     expect(outcome.ok).toBe(true)
 
-    const depot = captured.find((u) => u.type === 'crawler')
+    const depot = captured.find(u => u.type === 'crawler')
     if (!depot) throw new Error('expected a crawler update to have been captured')
-    expect((depot.patch.cargoLots as CargoLot[]).map((l) => l.id).sort()).toEqual([
-      'lot-a',
-      'lot-z',
-    ])
+    expect((depot.patch.cargoLots as CargoLot[]).map(l => l.id).sort()).toEqual(['lot-a', 'lot-z'])
   })
 
   test('a read-only sheet refuses every move without touching the store', async () => {
@@ -220,11 +217,11 @@ describe('usePartnerCargo — fresh-read guard', () => {
         found: {
           hostKind: 'mech',
           host: makeHost([makePartner('partner-1', carried)]),
-          partner: makePartner('partner-1', carried),
+          partner: makePartner('partner-1', carried)
         },
         techLevel: 3,
         readOnly: true,
-        store: makeStore(captured),
+        store: makeStore(captured)
       })
     )
 
@@ -245,7 +242,7 @@ describe('usePartnerCargo — a crawler the viewer may not write (ADR-038 §5)',
         techLevel: 3,
         crawler: makeCrawler([lot('lot-z', 'Fuel Cell')]),
         crawlerReadOnly: true,
-        store: makeStore(captured, { host }),
+        store: makeStore(captured, { host })
       })
     )
 
@@ -258,6 +255,6 @@ describe('usePartnerCargo — a crawler the viewer may not write (ADR-038 §5)',
 
     // Unloading off the partner writes only its host, which is the player's.
     expect((await result.current.removeLot('lot-a')).ok).toBe(true)
-    expect(captured.map((u) => u.type)).toEqual(['mech'])
+    expect(captured.map(u => u.type)).toEqual(['mech'])
   })
 })

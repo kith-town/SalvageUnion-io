@@ -25,5 +25,5 @@ export const routesCopy = messages({
   game: 'Game',
   mediate: 'Mediate',
   prep: 'Prep',
-  joinAGame: 'Join a Game',
+  joinAGame: 'Join a Game'
 })

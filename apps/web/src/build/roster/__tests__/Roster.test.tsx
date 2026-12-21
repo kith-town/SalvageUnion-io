@@ -38,7 +38,7 @@ afterAll(() => serverMocks.restore())
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 // ---------------------------------------------------------------------------
@@ -56,7 +56,7 @@ const basePilotInput = {
   keepsake: 'A compass.',
   appearance: 'Tall.',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 const baseMechInput = {
@@ -66,7 +66,7 @@ const baseMechInput = {
   systems: [],
   modules: [],
   cargoLots: [],
-  conditions: [],
+  conditions: []
 }
 
 /**
@@ -77,7 +77,7 @@ const baseMechInput = {
 async function settle(done: () => boolean): Promise<void> {
   for (let i = 0; i < 200 && !done(); i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
 }
@@ -136,7 +136,7 @@ beforeEach(async () => {
   setQueryAnswers({
     'games.listMine': [],
     'shelf.patternSharing': [],
-    'shelf.sharedByLink': [],
+    'shelf.sharedByLink': []
   })
   // The NPC shelf also lists encounter NPCs; an earlier file in the same
   // process can leave some in memory, so every store starts empty.
@@ -195,7 +195,7 @@ describe('Roster — signed out, it is the front door', () => {
     expect(within(how).getAllByRole('heading', { level: 3 }).map(spoken)).toEqual([
       'Create a Pilot',
       'Create a Mech',
-      'Join or make a Crawler',
+      'Join or make a Crawler'
     ])
   })
 
@@ -239,7 +239,7 @@ describe('Training Bay — the band', () => {
     expect(
       within(backups)
         .getAllByRole('menuitem')
-        .map((item) => item.textContent)
+        .map(item => item.textContent)
     ).toEqual(['Import…', 'Export all'])
     fireEvent.keyDown(backups, { key: 'Escape' })
     // A Game is started on the Play hub, never in Build (ADR-052 §1).
@@ -305,7 +305,7 @@ describe('Training Bay — one shelf per kind', () => {
       hitPoints: 6,
       damageType: 'HP',
       actions: [],
-      traits: [],
+      traits: []
     })
     await renderKit()
 
@@ -319,7 +319,7 @@ describe('Training Bay — one shelf per kind', () => {
     expect(
       within(line as HTMLElement)
         .getAllByRole('cell')
-        .map((td) => td.textContent)
+        .map(td => td.textContent)
         .slice(0, 3)
     ).toEqual(['Doc', 'Only me', '6/6'])
     expect(within(npcs).getByRole('button', { name: 'More for Doc Marrow' })).toBeTruthy()
@@ -378,7 +378,7 @@ describe('Training Bay — items', () => {
     await store.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
 
     await renderShelves()
@@ -389,9 +389,9 @@ describe('Training Bay — items', () => {
     const itsMech = within(
       within(pilots).getByRole('link', { name: 'Ghost' }).closest('tr') as HTMLElement
     ).getAllByRole('link', { name: 'Iron Fist' })
-    expect(itsMech.map((a) => a.getAttribute('href'))).toEqual([
+    expect(itsMech.map(a => a.getAttribute('href'))).toEqual([
       `/mechs/${mech.id}`,
-      `/mechs/${mech.id}`,
+      `/mechs/${mech.id}`
     ])
     // The Mechs ledger lists it too, as a line that names its pilot (r4 E20): never "None".
     const mechs = screen.getByRole('region', { name: 'Mechs' })
@@ -409,7 +409,7 @@ describe('Training Bay — items', () => {
     expect(
       within(menu)
         .getAllByRole('menuitem')
-        .map((item) => item.textContent)
+        .map(item => item.textContent)
     ).toEqual(['Open', 'Move to a Game…', 'Rename…', 'Save as pattern', 'Export', 'Delete'])
   })
 
@@ -436,7 +436,7 @@ describe('Training Bay — items', () => {
     const check = (name: string) => within(mechs).getByRole('checkbox', { name: `Select ${name}` })
     const [first, , last] = within(mechs)
       .getAllByRole('checkbox')
-      .map((box) => box.getAttribute('aria-label')?.replace('Select ', '') ?? '')
+      .map(box => box.getAttribute('aria-label')?.replace('Select ', '') ?? '')
     fireEvent.click(check(first ?? ''))
     fireEvent.click(check(last ?? ''), { shiftKey: true })
     await act(async () => {
@@ -456,8 +456,8 @@ describe('Training Bay — items', () => {
     const names = () =>
       within(mechs)
         .getAllByRole('link')
-        .map((a) => a.textContent)
-        .filter((text) => text === 'Alpha' || text === 'Bravo')
+        .map(a => a.textContent)
+        .filter(text => text === 'Alpha' || text === 'Bravo')
     expect(within(mechs).getByRole('button', { name: /sort by scrap/i })).toBeTruthy()
     const byName = () => within(mechs).getByRole('button', { name: /sort by mechs/i })
     fireEvent.click(byName())
@@ -490,7 +490,7 @@ describe('Training Bay — Make a copy', () => {
     const names = useUnits
       .getState()
       .list('pilot')
-      .map((p) => p.name)
+      .map(p => p.name)
     expect(names.sort()).toEqual(['Fen Oya', 'Fen Oya 2'])
   })
 })
@@ -506,8 +506,8 @@ describe('Training Bay — delete flow', () => {
       fireEvent.click(within(menu).getByRole('menuitem', { name: 'Delete' }))
     })
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    await settle(() => screen.queryAllByText('Ghost').filter((n) => n.isConnected).length === 0)
+    await settle(() => screen.queryAllByText('Ghost').filter(n => n.isConnected).length === 0)
 
-    expect(screen.queryAllByText('Ghost').filter((n) => n.isConnected)).toHaveLength(0)
+    expect(screen.queryAllByText('Ghost').filter(n => n.isConnected)).toHaveLength(0)
   })
 })

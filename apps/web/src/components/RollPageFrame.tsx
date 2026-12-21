@@ -23,7 +23,7 @@ type RollPageFrameProps = {
 export function RollPageFrame({ density, description, children }: RollPageFrameProps) {
   return (
     <div className="su-roll-page" data-density={density}>
-      {description.map((paragraph) => (
+      {description.map(paragraph => (
         <p key={plainText(paragraph)} className="su-roll-page__description">
           <MentionProse parts={paragraph} />
         </p>

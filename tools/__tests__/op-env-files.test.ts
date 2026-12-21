@@ -55,14 +55,14 @@ describe('plaintextValues', () => {
     expect(plaintextValues('A=abc\nexport B="xyz"\nnot an assignment\n')).toEqual([
       { line: 1, key: 'A', value: 'abc' },
       { line: 2, key: 'B', value: 'xyz' },
-      { line: 3, key: '(unparsed)', value: 'not an assignment' },
+      { line: 3, key: '(unparsed)', value: 'not an assignment' }
     ])
   })
 })
 
 describe('committed op env files', () => {
   const tracked = trackedEnvFiles()
-  const discovered = tracked.filter((path) => read(path).includes('op://'))
+  const discovered = tracked.filter(path => read(path).includes('op://'))
   const checked = [...new Set([...OP_ENV_FILES, ...discovered])].sort()
 
   test('every declared file is tracked and holds a reference', () => {
@@ -72,13 +72,13 @@ describe('committed op env files', () => {
     }
   })
 
-  test.each(checked)('%s holds only op:// references or empty values', (path) => {
+  test.each(checked)('%s holds only op:// references or empty values', path => {
     expect(plaintextValues(read(path))).toEqual([])
   })
 
   // A reference by item ID breaks silently when the item moves, since a move
   // gives it a new ID. Name the item instead.
-  test.each(checked)('%s names its items rather than using item IDs', (path) => {
+  test.each(checked)('%s names its items rather than using item IDs', path => {
     const byId = assignments(read(path)).filter(({ value }) =>
       /^op:\/\/[^/]+\/[a-z0-9]{26}\//.test(value)
     )

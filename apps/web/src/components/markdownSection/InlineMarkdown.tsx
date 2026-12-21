@@ -7,7 +7,7 @@ import { parseInline } from './parseMarkdownSection'
 /** Pair each run with its start offset in the text — a stable React key. */
 function withOffsets(nodes: InlineNode[]): Array<{ node: InlineNode; offset: number }> {
   let offset = 0
-  return nodes.map((node) => {
+  return nodes.map(node => {
     const at = offset
     offset += node.text.length
     return { node, offset: at }

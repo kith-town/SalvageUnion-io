@@ -11,5 +11,5 @@ export const TRANSITION_COLORS = {
   transitionDuration: 'var(--dur-fast)',
   transitionProperty:
     'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
-  transitionTimingFunction: ease,
+  transitionTimingFunction: ease
 } satisfies CSSProperties

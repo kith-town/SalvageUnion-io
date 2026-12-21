@@ -22,7 +22,7 @@ import {
   crawlerFormToCreateInput,
   EMPTY_CRAWLER_FORM_STATE,
   EMPTY_SCRAP_POOL,
-  seedDefaultCrawlerBays,
+  seedDefaultCrawlerBays
 } from './crawlerFormState'
 import { EMPTY_MECH_FORM_STATE, mechFormToCreateInput } from './mechFormState'
 import { EMPTY_PILOT_FORM_STATE, pilotFormToCreateInput } from './pilotFormState'
@@ -96,7 +96,7 @@ export async function createBlank(
           ...EMPTY_PILOT_FORM_STATE,
           name,
           callsign,
-          classId: classRef ?? '',
+          classId: classRef ?? ''
         }),
         where.gameId
       )
@@ -113,7 +113,7 @@ export async function createBlank(
         mechFormToCreateInput({
           ...EMPTY_MECH_FORM_STATE,
           name,
-          chassisName: chassisRef ?? '',
+          chassisName: chassisRef ?? ''
         }),
         where.gameId
       )
@@ -127,7 +127,7 @@ export async function createBlank(
   // the ORM; the default SRD bay set is seeded exactly like the wizard path.
   // No crawler type is picked — the schema reads absent `type` as untyped.
   const maxSP = SalvageUnionReference.CrawlerTechLevels.find(
-    (t) => t.techLevel === tl
+    t => t.techLevel === tl
   )?.structurePoints
   const created = await store.create(
     'crawler',
@@ -137,11 +137,11 @@ export async function createBlank(
           ...EMPTY_CRAWLER_FORM_STATE,
           name,
           techLevel: tl,
-          scrapPool: { ...EMPTY_SCRAP_POOL },
+          scrapPool: { ...EMPTY_SCRAP_POOL }
         },
         {
           ...(maxSP !== undefined ? { maxSP } : {}),
-          crawlerBays: seedDefaultCrawlerBays(),
+          crawlerBays: seedDefaultCrawlerBays()
         }
       ),
       where.gameId

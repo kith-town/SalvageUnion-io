@@ -91,7 +91,7 @@ export const STRIP_CONTROL_SELECTORS: StripControlSelectors = {
     'input:not([type="hidden"])',
     'select',
     'textarea',
-    'summary',
+    'summary'
   ].join(', '),
   entity: '.su-entity-compact, .su-entity-mini, .su-entity-index',
   surface: '.su-entity-compact__cover, .su-entity-mini__head, .su-entity-mini__link',
@@ -105,7 +105,7 @@ export const STRIP_CONTROL_SELECTORS: StripControlSelectors = {
   section:
     'section, article, aside, nav, main, header, footer, form, dialog, fieldset, [role="group"], [role="region"], [role="tabpanel"], [role="dialog"]',
   prepCard: '[data-prep-card]',
-  ledger: '.su-ledger',
+  ledger: '.su-ledger'
 }
 
 /**
@@ -206,7 +206,7 @@ export function scanStripControls(a: StripControlSelectors): string[] {
       if (sibling.matches(a.entity) || sibling.querySelector(a.entity) !== null) continue
       const controls = [
         ...(sibling.matches(a.control) ? [sibling] : []),
-        ...sibling.querySelectorAll(a.control),
+        ...sibling.querySelectorAll(a.control)
       ]
       for (const control of controls) {
         // A Mention in a line of prose (a wizard step's "Or: Start blank") is

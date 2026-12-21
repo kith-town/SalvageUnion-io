@@ -68,7 +68,7 @@ export function captureFormState(container: HTMLElement): CarriedFormState {
           name: active.name,
           start: active.selectionStart,
           end: active.selectionEnd,
-          direction: active.selectionDirection,
+          direction: active.selectionDirection
         }
       : null
   return { values, focus }

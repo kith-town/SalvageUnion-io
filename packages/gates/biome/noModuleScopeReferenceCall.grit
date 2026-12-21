@@ -30,6 +30,6 @@ or {
     JsSetterClassMember(),
     JsSetterObjectMember(),
     JsConstructorClassMember()
-  } ,
+  },
   register_diagnostic(span=$call, message="This SalvageUnionReference call runs at import time, before preload(), and throws 'Schema not loaded'. Move it inside a function, hook or effect (docs/ARCHITECTURE.md#lazy-loading).", severity="error")
 }

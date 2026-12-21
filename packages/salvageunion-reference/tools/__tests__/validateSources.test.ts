@@ -7,7 +7,7 @@ const book = (name: string, extra: Record<string, unknown> = {}) => ({
   name,
   source: name,
   purchaseLink: 'https://example.test/book',
-  ...extra,
+  ...extra
 })
 
 describe('findSourceIssues', () => {

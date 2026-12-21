@@ -13,5 +13,5 @@ export {
   toComponentsV2,
   type V2Block,
   type V2Button,
-  type V2Container,
+  type V2Container
 } from 'kithtown/bot/components'

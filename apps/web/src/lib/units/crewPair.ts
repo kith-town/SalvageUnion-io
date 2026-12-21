@@ -35,7 +35,7 @@ export function pairSide(kind: 'pilot' | 'mech', side: PairSide): LinkedUnit {
     kind,
     name: side.name,
     href: side.href,
-    readings: side.readings ?? [],
+    readings: side.readings ?? []
   }
 }
 
@@ -52,14 +52,14 @@ export function crewPair(args: {
       // they are aboard is the chip, as it is on foot.
       name: pilot.name,
       href: pilot.href,
-      relations: [relation(`mech-${mech.id}`, 'Mech', mech.name, { href: mech.href })],
+      relations: [relation(`mech-${mech.id}`, 'Mech', mech.name, { href: mech.href })]
     }
   }
   return {
     ...pairSide('pilot', pilot),
     ...(mech === null
       ? {}
-      : { relations: [relation(`mech-${mech.id}`, 'Mech', mech.name, { href: mech.href })] }),
+      : { relations: [relation(`mech-${mech.id}`, 'Mech', mech.name, { href: mech.href })] })
   }
 }
 

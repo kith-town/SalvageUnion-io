@@ -39,7 +39,7 @@ type CatalogFilter = {
 /** True when any of `entity`'s resolved actions deals `damageType` damage. */
 function dealsDamageType(entity: RefMetaEntity, damageType: DamageType): boolean {
   const actions: RefMetaAction[] = SalvageUnionReference.resolveActions(entity) ?? []
-  return actions.some((action) => action.damage?.damageType === damageType)
+  return actions.some(action => action.damage?.damageType === damageType)
 }
 
 /** Apply a catalog `filter` to a single candidate entity. */
@@ -77,7 +77,7 @@ function catalogSpec(choice: RefObjectChoice): {
     return {
       schema: choice.source.schema,
       shortlist: choice.source.entities,
-      filter: choice.source.filter,
+      filter: choice.source.filter
     }
   }
   return {}
@@ -102,24 +102,24 @@ export function resolveCatalogChoiceEntities(
 
   // Granted-only gear is never a pick of its own (R63): only its grantor gives it.
   const all = SalvageUnionReference.getAllBySchemaNames(schema)
-    .filter((row) => !isGrantedOnly(row.schemaName, row.entity))
-    .map((row) => row.entity)
+    .filter(row => !isGrantedOnly(row.schemaName, row.entity))
+    .map(row => row.entity)
 
   let entities: RefMetaEntity[]
   if (shortlist && shortlist.length > 0) {
     // Without case: a trait shortlist may name traits in the rules text's
     // Title Case ("Heat Spike"), traits.json in sentence case ("Heat spike").
-    const names = new Set(shortlist.map((n) => n.toLowerCase()))
-    entities = all.filter((e) => typeof e.name === 'string' && names.has(e.name.toLowerCase()))
+    const names = new Set(shortlist.map(n => n.toLowerCase()))
+    entities = all.filter(e => typeof e.name === 'string' && names.has(e.name.toLowerCase()))
   } else if (filter) {
-    entities = all.filter((e) => matchesFilter(e, filter))
+    entities = all.filter(e => matchesFilter(e, filter))
   } else {
     entities = all
   }
 
   if (typeof opts?.techLevel === 'number') {
     const cap = opts.techLevel
-    entities = entities.filter((e) => {
+    entities = entities.filter(e => {
       if (!('techLevel' in e)) return true // no Tech Level → not capped
       const tl = e.techLevel
       // "of the Tech Level or lower" — numeric ≤ cap; a non-numeric Tech Level

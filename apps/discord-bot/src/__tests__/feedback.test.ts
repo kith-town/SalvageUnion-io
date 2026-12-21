@@ -29,14 +29,14 @@ function client(overrides: Partial<SiteClient>): SiteClient {
     usage: unexpected,
     feedback: unexpected,
     logRoll: unexpected,
-    ...overrides,
+    ...overrides
   }
 }
 
 describe('/su feedback', () => {
   test('is registered under /su, with a description that says the note goes public', () => {
     const json = suCommand.data.toJSON()
-    const sub = json.options?.find((option) => option.name === 'feedback')
+    const sub = json.options?.find(option => option.name === 'feedback')
     expect(sub?.description).toContain('publicly on GitHub')
     expect(sub?.description.length).toBeLessThanOrEqual(100)
   })
@@ -49,15 +49,15 @@ describe('/su feedback', () => {
           asked = args
           return Promise.resolve({
             kind: 'ok',
-            value: { ok: true, accepted: true, message: 'Thank you!' },
+            value: { ok: true, accepted: true, message: 'Thank you!' }
           })
-        },
+        }
       })
     )
     const { interaction, edits, deferred } = fakeExecute({
       subcommand: 'feedback',
       userId: 'discord-me',
-      strings: { kind: 'report', text: 'The Mule page has a typo' },
+      strings: { kind: 'report', text: 'The Mule page has a typo' }
     })
     await feedbackCommand.execute(interaction)
     expect(asked).toEqual(['discord-me', 'report', 'The Mule page has a typo'])
@@ -71,13 +71,13 @@ describe('/su feedback', () => {
         feedback: () =>
           Promise.resolve({
             kind: 'ok',
-            value: { ok: true, accepted: false, message: 'That is 5 notes today.' },
-          }),
+            value: { ok: true, accepted: false, message: 'That is 5 notes today.' }
+          })
       })
     )
     const refused = fakeExecute({
       subcommand: 'feedback',
-      strings: { kind: 'suggestion', text: 'More tables please' },
+      strings: { kind: 'suggestion', text: 'More tables please' }
     })
     await feedbackCommand.execute(refused.interaction)
     expect(refused.edits[0]?.content).toBe('That is 5 notes today.')
@@ -86,7 +86,7 @@ describe('/su feedback', () => {
     restore = setSiteClient(createSiteClient(undefined))
     const down = fakeExecute({
       subcommand: 'feedback',
-      strings: { kind: 'suggestion', text: 'More tables please' },
+      strings: { kind: 'suggestion', text: 'More tables please' }
     })
     await feedbackCommand.execute(down.interaction)
     expect(down.deferred.ephemeral).toBe(true)

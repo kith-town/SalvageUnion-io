@@ -17,8 +17,8 @@ import { gamePrepPath } from './prep/gamePrep.model'
 export function MediatorPrep({ gameId }: { gameId: string }) {
   useHydrateEntities(['npc'])
   useHydrateOnMount(() => useEncounters.getState().hydrate())
-  const encounters = useEncounters((s) => s.encounters.filter((e) => e.gameId === gameId).length)
-  const npcs = useOwnUnits('npc').filter((n) => n.gameId === gameId).length
+  const encounters = useEncounters(s => s.encounters.filter(e => e.gameId === gameId).length)
+  const npcs = useOwnUnits('npc').filter(n => n.gameId === gameId).length
   return (
     <SlabSection
       as="h2"
@@ -27,7 +27,7 @@ export function MediatorPrep({ gameId }: { gameId: string }) {
       panel
       count={[
         { label: playGamesCopy('encounters'), value: encounters },
-        { label: playGamesCopy('npcs'), value: npcs },
+        { label: playGamesCopy('npcs'), value: npcs }
       ]}
     >
       {/* The door is the section's body, under its title: beside it, it would

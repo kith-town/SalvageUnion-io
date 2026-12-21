@@ -11,7 +11,7 @@ const COMMITTED = join(import.meta.dir, '../../../web/src/generated/discordComma
 
 describe('the /su command list', () => {
   test('lists every leaf subcommand in registration order', () => {
-    expect(commandList().map((c) => c.name)).toEqual([
+    expect(commandList().map(c => c.name)).toEqual([
       'roll',
       'lookup',
       'me',
@@ -20,26 +20,26 @@ describe('the /su command list', () => {
       'bind',
       'unbind',
       'play',
-      'feedback',
+      'feedback'
     ])
   })
 
   test('only the reference tools and feedback answer without an account', () => {
     expect(
       commandList()
-        .filter((c) => !c.needsAccount)
-        .map((c) => c.name)
+        .filter(c => !c.needsAccount)
+        .map(c => c.name)
     ).toEqual(['roll', 'lookup', 'feedback'])
   })
 
   test('carries each description and option, required or not', () => {
-    const roll = commandList().find((c) => c.name === 'roll')
+    const roll = commandList().find(c => c.name === 'roll')
     expect(roll?.description).toBe('Roll on a Salvage Union table')
     expect(roll?.options).toEqual([
       { name: 'table', required: false },
-      { name: 'private', required: false },
+      { name: 'private', required: false }
     ])
-    const sheet = commandList().find((c) => c.name === 'sheet')
+    const sheet = commandList().find(c => c.name === 'sheet')
     expect(sheet?.options).toEqual([{ name: 'entity', required: true }])
   })
 
@@ -52,12 +52,12 @@ describe('the /su command list', () => {
           type: 2,
           name: 'game',
           description: 'A group',
-          options: [{ type: 1, name: 'roll', description: 'A leaf' }],
-        },
-      ],
+          options: [{ type: 1, name: 'roll', description: 'A leaf' }]
+        }
+      ]
     })
     expect(list).toEqual([
-      { name: 'game roll', description: 'A leaf', options: [], needsAccount: true },
+      { name: 'game roll', description: 'A leaf', options: [], needsAccount: true }
     ])
   })
 

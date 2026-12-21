@@ -102,20 +102,20 @@ function validateRegistry(entries: RegistryEntry[]): void {
 
 /** Registry entries in the RefMetaEntity union: every entity schema. */
 function metaEntityMembers(entries: RegistryEntry[]): RegistryEntry[] {
-  return entries.filter((e) => e.entity !== false)
+  return entries.filter(e => e.entity !== false)
 }
 
 /** Registry entries in the narrower RefEntity union: entities that are not rules metadata. */
 function entityMembers(entries: RegistryEntry[]): RegistryEntry[] {
-  return metaEntityMembers(entries).filter((e) => !e.excludeFromEntityUnion)
+  return metaEntityMembers(entries).filter(e => !e.excludeFromEntityUnion)
 }
 
 function generateEntityTypes(entries: RegistryEntry[]): string {
-  const zodImports = entries.map((e) => `  ${e.zodExportName},`).join('\n')
+  const zodImports = entries.map(e => `  ${e.zodExportName},`).join('\n')
   const aliases = entries
-    .map((e) => `export type ${e.typeName} = z.infer<typeof ${e.zodExportName}>`)
+    .map(e => `export type ${e.typeName} = z.infer<typeof ${e.zodExportName}>`)
     .join('\n')
-  const union = (members: RegistryEntry[]) => members.map((e) => `  | ${e.typeName}`).join('\n')
+  const union = (members: RegistryEntry[]) => members.map(e => `  | ${e.typeName}`).join('\n')
 
   return (
     GENERATED_HEADER +
@@ -145,22 +145,22 @@ ${union(metaEntityMembers(entries))}
 function generateModelFactoryRegistry(entries: RegistryEntry[]): string {
   const dataLoaders = entries
     .map(
-      (e) =>
+      e =>
         `  '${e.id}': () => import('../../data/${e.id}.json').then((m) => m.default as unknown[]),`
     )
     .join('\n')
 
   const listDataLoaders = entries
-    .filter((e) => e.listProjection)
+    .filter(e => e.listProjection)
     .map(
-      (e) =>
+      e =>
         `  '${e.id}': () => import('./${e.id}.list.generated.json').then((m) => m.default as unknown[]),`
     )
     .join('\n')
 
   const schemaDisplayNames = entries
     .map(
-      (e) =>
+      e =>
         `  '${e.id}': { singular: ${JSON.stringify(e.singular)}, plural: ${JSON.stringify(e.plural)} },`
     )
     .join('\n')
@@ -204,8 +204,8 @@ ${schemaDisplayNames}
 // ---------------------------------------------------------------------------
 
 function generateZodSchemaMap(entries: RegistryEntry[]): string {
-  const zodImports = entries.map((e) => `  ${e.zodExportName},`).join('\n')
-  const zodSchemaMap = entries.map((e) => `  '${e.id}': ${e.zodExportName},`).join('\n')
+  const zodImports = entries.map(e => `  ${e.zodExportName},`).join('\n')
+  const zodSchemaMap = entries.map(e => `  '${e.id}': ${e.zodExportName},`).join('\n')
 
   return (
     GENERATED_HEADER +
@@ -235,13 +235,13 @@ ${zodSchemaMap}
 // ---------------------------------------------------------------------------
 
 function generateSchemaRegistry(entries: RegistryEntry[]): string {
-  const typeImports = entries.map((e) => `  ${e.typeName},`).join('\n')
+  const typeImports = entries.map(e => `  ${e.typeName},`).join('\n')
 
-  const schemaToEntityMap = entries.map((e) => `  '${e.id}': ${e.typeName}`).join('\n')
+  const schemaToEntityMap = entries.map(e => `  '${e.id}': ${e.typeName}`).join('\n')
 
   const lazyModelMapEntries = entries
     .map(
-      (e) =>
+      e =>
         `  '${e.id}': new LazyModel<SchemaToEntityMap['${e.id}']>(\n` +
         `    '${e.id}',\n` +
         `    '${toPascalCase(e.id)}',\n` +
@@ -251,7 +251,7 @@ function generateSchemaRegistry(entries: RegistryEntry[]): string {
     .join('\n')
 
   const schemaRegistryEntries = entries
-    .map((e) => {
+    .map(e => {
       const entitySuffix = e.entity === false ? `, entity: false as const` : ''
       return `  '${e.id}': { model: '${toPascalCase(e.id)}', display: ${JSON.stringify(e.singular)}${entitySuffix} },`
     })
@@ -305,7 +305,7 @@ const BEGIN_MARKER = '  // GENERATED:BEGIN — see tools/generateRegistry.ts'
 const END_MARKER = '  // GENERATED:END'
 
 function generateStaticAccessorsBlock(entries: RegistryEntry[]): string {
-  const lines = entries.map((e) => {
+  const lines = entries.map(e => {
     // Dot access when the schema id is a valid identifier (Biome's
     // lint/complexity/useLiteralKeys); bracket access for hyphenated ids.
     const access = /^[A-Za-z_$][\w$]*$/.test(e.id)
@@ -366,7 +366,7 @@ async function main() {
   writeFileSync(schemaRegistryOut, formatGenerated(generateSchemaRegistry(registry)))
   console.log('✓ Generated lib/generated/schemaRegistry.generated.ts')
 
-  for (const entry of registry.filter((e) => e.listProjection)) {
+  for (const entry of registry.filter(e => e.listProjection)) {
     const rows: Record<string, unknown>[] = JSON.parse(
       readFileSync(join(packageRoot, 'data', `${entry.id}.json`), 'utf-8')
     )

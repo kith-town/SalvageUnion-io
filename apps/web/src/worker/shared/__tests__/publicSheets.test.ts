@@ -9,7 +9,7 @@ const PREVIEW = {
   kind: 'pilot' as const,
   body: { name: 'Rosa' },
   ownerName: 'Rosa',
-  gameName: null,
+  gameName: null
 }
 const PAGE = {
   kind: 'pilot',
@@ -17,14 +17,14 @@ const PAGE = {
   body: { name: 'Rosa' },
   links: [],
   linked: [],
-  withheld: [],
+  withheld: []
 }
 
 describe('a public sheet', () => {
   it('serves its page and preview at its short address and its app id, as written', async () => {
     const db = testDb()
     await publish(db, 'account:u-1', {
-      sheets: [{ kind: 'pilot', appId: APP_ID, ownerId: 'u-1', page: PAGE, preview: PREVIEW }],
+      sheets: [{ kind: 'pilot', appId: APP_ID, ownerId: 'u-1', page: PAGE, preview: PREVIEW }]
     })
     expect(await publicPage(db, 'pilot', 'rosa-0a1b2c3d4e5f')).toEqual(PAGE)
     expect(await publicPreview(db, 'pilot', APP_ID)).toEqual(PREVIEW)

@@ -4,7 +4,7 @@ import type { SeamAccount } from 'gates/lib/testSignIn'
 import {
   seamIsPresent as seamPresent,
   signInThroughSeam,
-  TEST_SIGN_IN_GLOBAL,
+  TEST_SIGN_IN_GLOBAL
 } from 'gates/lib/testSignIn'
 import { at } from './_base'
 import { waitForReady } from './_helpers'
@@ -122,7 +122,7 @@ export const test = base.extend<AccountFixture>({
       await signInFresh(page)
     }
     await use(page)
-  },
+  }
 })
 
 export { expect }

@@ -83,7 +83,7 @@ export const HAND_OFF = {
   self: 'salvageunion',
   sites: { [KITH.name]: KITH.handOff },
   trusts: KITH.name,
-  centralNames: true,
+  centralNames: true
 } as const
 
 /**
@@ -96,14 +96,14 @@ export type Identity = { accountId: string; discordId: string; admin: boolean }
 const narrow = ({ accountId, discordId, admin }: KitIdentity): Identity => ({
   accountId,
   discordId,
-  admin,
+  admin
 })
 
 /** The kit's `exportAccount`, from the site's, or nothing: unset, the route is not served. */
 function exportOf(site: AuthDeps['exportAccount']): {
   exportAccount?: (who: KitIdentity) => Promise<Record<string, unknown> | Response>
 } {
-  return site ? { exportAccount: (who) => site(narrow(who)) } : {}
+  return site ? { exportAccount: who => site(narrow(who)) } : {}
 }
 
 function authFor(deps: AuthDeps): Auth {
@@ -115,7 +115,7 @@ function authFor(deps: AuthDeps): Auth {
     frontDoor: `${APP_BASE}/`,
     failedMark: SIGN_IN_FAILED,
     adminIds: deps.adminIds,
-    removeAccount: (who) => deps.removeAccount(narrow(who)),
+    removeAccount: who => deps.removeAccount(narrow(who)),
     ...exportOf(deps.exportAccount),
     activity: true,
     callbackOrigin: deps.callbackOrigin,
@@ -125,9 +125,9 @@ function authFor(deps: AuthDeps): Auth {
       ...HAND_OFF,
       // Signed out of Kith.town, Sign in lands on this site's own page.
       ownSignIn: SIGN_IN_PAGES.signIn,
-      ...(deps.kith ? { relay: deps.kith } : {}),
+      ...(deps.kith ? { relay: deps.kith } : {})
     },
-    ...(deps.now ? { now: deps.now } : {}),
+    ...(deps.now ? { now: deps.now } : {})
   })
 }
 
@@ -153,7 +153,7 @@ export async function identityOf(
     adminIds: env.ADMIN_DISCORD_IDS,
     removeAccount: async () => null,
     testAuth: false,
-    now: () => now,
+    now: () => now
   }).identityOf(request)
   return who === null ? null : narrow(who)
 }

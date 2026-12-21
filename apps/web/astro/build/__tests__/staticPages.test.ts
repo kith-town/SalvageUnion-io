@@ -23,13 +23,13 @@ describe("public/'s own HTML pages", () => {
       'egg/toast.js': '',
       'egg/index.html':
         '<script src="/egg/toast.js"></script><a href="/titans/">t</a><a href="/build/mechs/new">n</a>' +
-        '<a href="/nope/">x</a><a href="/chassis/550e8400-e29b-41d4-a716-446655440000/">u</a>',
+        '<a href="/nope/">x</a><a href="/chassis/550e8400-e29b-41d4-a716-446655440000/">u</a>'
     })
     try {
       expect(await staticPageLinkProblems(dir, ['/'], answers)).toEqual([
         'dead link: /egg/ → /nope/',
         'dead link: /egg/ → /chassis/550e8400-e29b-41d4-a716-446655440000/',
-        'UUID in a link (use the slug): /egg/ → /chassis/550e8400-e29b-41d4-a716-446655440000/',
+        'UUID in a link (use the slug): /egg/ → /chassis/550e8400-e29b-41d4-a716-446655440000/'
       ])
     } finally {
       rmSync(dir, { recursive: true })

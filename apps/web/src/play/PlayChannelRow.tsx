@@ -19,7 +19,7 @@ const ROW = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[8],
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 const TEXT = {
@@ -29,7 +29,7 @@ const TEXT = {
   flexDirection: 'column',
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 const LABEL = { color: tokens.color.ink75 } satisfies CSSProperties

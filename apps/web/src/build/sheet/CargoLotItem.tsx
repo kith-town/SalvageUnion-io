@@ -15,7 +15,7 @@ import { CargoLotLine } from './CargoLotLine'
 import { undoToast } from './undoToast.model'
 
 /** How many to take out: fetched when a stack's Unload first asks. */
-const UnloadDialog = lazy(() => import('./UnloadDialog').then((m) => ({ default: m.UnloadDialog })))
+const UnloadDialog = lazy(() => import('./UnloadDialog').then(m => ({ default: m.UnloadDialog })))
 
 export type StorageManifestSide = 'mech' | 'crawler'
 
@@ -117,7 +117,7 @@ export function CargoLotControls({
   cargo,
   linked,
   onRemove,
-  onScrap,
+  onScrap
 }: Omit<CargoLotItemProps, 'readOnly'>) {
   const { label, disabledReason } = moveAffordance(lot, side, cargo, linked)
   const scrap = onScrap ? scrapYield(lot) : null
@@ -131,7 +131,7 @@ export function CargoLotControls({
     // stowed twice by mistake was counted twice, and nothing had said it moved.
     const stowed = cargo.stow(lot.id)
     report(stowed)
-    void stowed.then((result) => {
+    void stowed.then(result => {
       if (!result.ok || cargo.carrierId === null) return
       undoToast(
         buildSheetCopy('stowedName', { name: lot.name }),
@@ -162,7 +162,7 @@ export function CargoLotControls({
           variant="pencil"
           size="mini"
           aria-label={buildSheetCopy(side === 'mech' ? 'unloadName' : 'unstowName', {
-            name: lot.name,
+            name: lot.name
           })}
           title={
             side === 'mech'
@@ -194,7 +194,7 @@ export function CargoLotControls({
           <UnloadDialog
             lot={lot}
             onClose={() => setAsking(false)}
-            onUnload={(qty) => {
+            onUnload={qty => {
               setAsking(false)
               onRemove(qty)
             }}

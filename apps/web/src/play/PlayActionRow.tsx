@@ -139,7 +139,7 @@ export function PlayActionRow({
   techLevel,
   uses = null,
   unpowered = null,
-  moment,
+  moment
 }: PlayActionRowProps) {
   const usesLeft = uses?.left
   const usesMax = uses?.max
@@ -148,7 +148,7 @@ export function PlayActionRow({
       actionRow(entry.action, {
         techLevel,
         uses:
-          usesLeft === undefined || usesMax === undefined ? null : { left: usesLeft, max: usesMax },
+          usesLeft === undefined || usesMax === undefined ? null : { left: usesLeft, max: usesMax }
       }),
     [entry.action, techLevel, usesLeft, usesMax]
   )
@@ -230,7 +230,7 @@ export function PlayActionRow({
   const chosen =
     picks.length > 0 && (open || entry.type === 'Passive') ? (
       <div className="su-play-act__picks">
-        {picks.map((pick) => (
+        {picks.map(pick => (
           <Stat
             key={`${pick.choice}-${pick.label}`}
             size="mini"
@@ -313,7 +313,7 @@ export function PlayActionRow({
               {chosen}
               {steps}
             </>
-          ),
+          )
         }}
       />
     </li>

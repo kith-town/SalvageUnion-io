@@ -23,7 +23,7 @@ export function dialogLoader(importDialog: () => Promise<{ StDialog?: unknown }>
       )
       return loading
     },
-    asked: () => loading !== undefined,
+    asked: () => loading !== undefined
   }
 }
 

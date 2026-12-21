@@ -9,7 +9,7 @@ import type {
   RefEnumSchemaName,
   RefMetaAction,
   RefMetaEntity,
-  RefObjectAnyPattern,
+  RefObjectAnyPattern
 } from 'salvageunion-reference'
 import {
   extractPatternActions,
@@ -18,7 +18,7 @@ import {
   getPatterns,
   isChassis,
   isTitanicAction,
-  vehicleSystemNames,
+  vehicleSystemNames
 } from 'salvageunion-reference'
 import { MAX_DEPTH } from './cardHelpers'
 import type { DroneLoadout } from './resolveNestedEntities'
@@ -27,7 +27,7 @@ import {
   resolveDroneOwnLoadout,
   resolveNestedEntities,
   resolvePatternDrones,
-  resolvePatternGroups,
+  resolvePatternGroups
 } from './resolveNestedEntities'
 
 export function resolveNestedSections({
@@ -39,7 +39,7 @@ export function resolveNestedSections({
   depth,
   isGrantingAbility,
   foldedAction,
-  droneLoadout,
+  droneLoadout
 }: {
   entity: RefMetaEntity
   schemaName: RefEnumSchemaName | 'actions'
@@ -78,7 +78,7 @@ export function resolveNestedSections({
   const vehicleSystems = new Set(vehicleSystemNames(entity))
   const allActions =
     canExpand && !isGrantingAbility
-      ? (extractVisibleActions(entity) ?? []).filter((a) => !vehicleSystems.has(a.name))
+      ? (extractVisibleActions(entity) ?? []).filter(a => !vehicleSystems.has(a.name))
       : []
 
   // PATTERN view: the chosen pattern's systems/modules loadout (its drones render
@@ -86,18 +86,18 @@ export function resolveNestedSections({
   // host: the list of patterns. In the body, a pattern is always the FULL view
   // (a listing row returns before the body).
   const patternGroups = pattern
-    ? resolvePatternGroups(pattern).filter((group) => group.label !== 'Drones')
+    ? resolvePatternGroups(pattern).filter(group => group.label !== 'Drones')
     : []
   const patternActions: RefMetaAction[] = pattern && canExpand ? extractPatternActions(pattern) : []
   const patternList: RefObjectAnyPattern[] = !isPattern ? (getPatterns(entity) ?? []) : []
 
   // TITANIC actions always get their own full-width row (never the masonry).
   const titanicActions = allActions.filter(isTitanicAction)
-  const normalActions = allActions.filter((a) => !isTitanicAction(a))
+  const normalActions = allActions.filter(a => !isTitanicAction(a))
   // Every action EXCEPT the folded one renders as its own grid card — so a
   // multi-action entity keeps its siblings.
   const gridActions = foldedAction
-    ? normalActions.filter((a) => a.name !== foldedAction.name)
+    ? normalActions.filter(a => a.name !== foldedAction.name)
     : normalActions
 
   // DRONE — a chassis controls a drone (named by a chassis ability); a pattern
@@ -130,6 +130,6 @@ export function resolveNestedSections({
     gridActions,
     droneInfos,
     droneSystems: ownDroneLoadout?.systems ?? [],
-    droneModules: ownDroneLoadout?.modules ?? [],
+    droneModules: ownDroneLoadout?.modules ?? []
   }
 }

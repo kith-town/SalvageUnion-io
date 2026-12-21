@@ -27,7 +27,7 @@ const OR_STAMP = cn(
 export function AbilityTrack({
   abilities,
   track,
-  renderAbility,
+  renderAbility
 }: {
   abilities: readonly RefAbility[]
   track: TreeTrack

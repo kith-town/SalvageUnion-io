@@ -39,7 +39,7 @@ export async function assignLink(
   return await drawLink(store, {
     from: { type: from.type, id: from.id },
     to: { type: to.type, id: to.id },
-    type,
+    type
   })
 }
 
@@ -58,7 +58,7 @@ export async function assignCrew(
     from: { type: 'npc', id: npcId },
     to: { type: 'crawler', id: crawlerId },
     type: 'npc-to-crawler',
-    slot,
+    slot
   })
 }
 

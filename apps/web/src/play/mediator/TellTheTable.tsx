@@ -29,7 +29,7 @@ const SCROLL = {
   padding: space[12],
   display: 'flex',
   flexDirection: 'column',
-  gap: space[12],
+  gap: space[12]
 } satisfies CSSProperties
 
 /** A sent alert's end: when, then Withdraw. */
@@ -67,7 +67,7 @@ const FORM = {
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) auto',
   gap: space[8],
-  alignItems: 'end',
+  alignItems: 'end'
 } satisfies CSSProperties
 
 /** A Game's Tell the table draft, in this tab. */
@@ -82,7 +82,7 @@ export function TellTheTable({
   onWithdraw,
   onSent,
   field,
-  gameId,
+  gameId
 }: {
   alerts: readonly AlertLine[]
   now: number
@@ -131,8 +131,8 @@ export function TellTheTable({
             value={message}
             placeholder={mediatorCopy('contactFrontTwoSquads')}
             disabled={!canWrite}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyDown={(e) => {
+            onChange={e => setMessage(e.target.value)}
+            onKeyDown={e => {
               if (e.key === 'Enter' && message.trim() !== '' && canWrite) send()
             }}
           />
@@ -150,7 +150,7 @@ export function TellTheTable({
         <EmptyState variant="quiet" body={mediatorCopy('nothingSentYet')} />
       ) : (
         <FeedList label={mediatorCopy('sentToTheTable')}>
-          {alerts.slice(0, 5).map((a) => (
+          {alerts.slice(0, 5).map(a => (
             <FeedLine
               key={a._id}
               end={

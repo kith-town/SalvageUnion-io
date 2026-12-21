@@ -75,7 +75,7 @@ export const DEFAULT_SEAT: SeatView = {
   mount: { kind: 'foot' },
   range: 'Close',
   activeEffects: [],
-  resolving: null,
+  resolving: null
 }
 
 /** Which seat `useSeatAt` reads and writes. */
@@ -122,7 +122,7 @@ export function useSeatAt({ gameId, pilotId }: SeatAddress): SeatHandle {
     ? (soloRow ?? undefined)
     : pilotId === null
       ? undefined
-      : seats?.find((s) => s.pilotId === pilotId)
+      : seats?.find(s => s.pilotId === pilotId)
   const served: SeatView = row ?? DEFAULT_SEAT
   const seat: SeatView = hold.pending
     ? { ...served, resolving: hold.view(served.resolving), held: true }
@@ -138,8 +138,8 @@ export function useSeatAt({ gameId, pilotId }: SeatAddress): SeatHandle {
   function step(next: SeatResolving | null) {
     if (pilotId === null) return
     if (status === 'offline' || hold.pending) return hold.hold(next, served.resolving)
-    if (next === null) send((args) => clearResolving(args))
-    else send((args) => setResolving({ ...args, resolving: next }))
+    if (next === null) send(args => clearResolving(args))
+    else send(args => setResolving({ ...args, resolving: next }))
   }
 
   // Back online: what was held goes, oldest first, each after the step it follows.
@@ -154,7 +154,7 @@ export function useSeatAt({ gameId, pilotId }: SeatAddress): SeatHandle {
       recordPlayChange(
         playCopy('heldStepRefused', {
           name: refused.resolving?.name ?? refused.follows?.name ?? '',
-          reason: failureMessage(err, playCopy('heldStepRefusedReason')),
+          reason: failureMessage(err, playCopy('heldStepRefusedReason'))
         })
       )
     )
@@ -162,17 +162,17 @@ export function useSeatAt({ gameId, pilotId }: SeatAddress): SeatHandle {
 
   return {
     seat,
-    board: (mechId) => send((args) => board({ ...args, mechId })),
+    board: mechId => send(args => board({ ...args, mechId })),
     assignAndBoard: ({ mechId, serverId }) =>
-      send(async (args) => {
+      send(async args => {
         await assign({ entityId: serverId })
         await board({ ...args, mechId })
       }),
-    dismount: () => send((args) => dismount(args)),
-    eject: () => send((args) => eject(args)),
-    setRange: (range) => send((args) => setRange({ ...args, range })),
-    toggleEffect: (ref) => send((args) => toggleEffect({ ...args, ref })),
-    setResolving: (resolving) => step(resolving),
-    clearResolving: () => step(null),
+    dismount: () => send(args => dismount(args)),
+    eject: () => send(args => eject(args)),
+    setRange: range => send(args => setRange({ ...args, range })),
+    toggleEffect: ref => send(args => toggleEffect({ ...args, ref })),
+    setResolving: resolving => step(resolving),
+    clearResolving: () => step(null)
   }
 }

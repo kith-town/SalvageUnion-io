@@ -29,12 +29,12 @@ function namedElsewhere(kind: ItemKind, query: string): string | undefined {
   const names = (k: ItemKind) =>
     (k === 'system' ? SalvageUnionReference.Systems : SalvageUnionReference.Modules)
       .all()
-      .map((item) => item.name)
-  if (names(kind).some((name) => name.toLowerCase().includes(q))) return undefined
+      .map(item => item.name)
+  if (names(kind).some(name => name.toLowerCase().includes(q))) return undefined
   const other = names(kind === 'system' ? 'module' : 'system')
   return (
-    other.find((name) => name.toLowerCase() === q) ??
-    other.find((name) => name.toLowerCase().includes(q))
+    other.find(name => name.toLowerCase() === q) ??
+    other.find(name => name.toLowerCase().includes(q))
   )
 }
 
@@ -45,7 +45,7 @@ export function MechSheetPickers({
   mech,
   model,
   actions,
-  store,
+  store
 }: {
   /** Which collection's picker is open. */
   picker: ItemKind | null
@@ -84,7 +84,7 @@ export function MechSheetPickers({
   const searched = (kind: ItemKind) => ({
     initialQuery: query,
     onQueryChange: setQuery,
-    lead: pointer(kind),
+    lead: pointer(kind)
   })
   const askingEntity = asking
     ? asking.kind === 'system'
@@ -106,7 +106,7 @@ export function MechSheetPickers({
   // sheet's tiles say it (r4 E10, E11): worth, never a cost the sheet charges.
   const worth = mechScrap(mech).byTechLevel.map(({ techLevel, scrap }) => ({
     label: buildSheetCopy('worthInScrap', { tl: techLevel }),
-    used: scrap,
+    used: scrap
   }))
   return (
     <>
@@ -121,10 +121,10 @@ export function MechSheetPickers({
           schema="systems"
           mode="count"
           selected={mech.systems}
-          idOf={(item) => nameToSlug(item.name)}
+          idOf={item => nameToSlug(item.name)}
           techLevel={techLevel}
-          onAdd={(slug) => add('system', slug)}
-          onRemove={(index) => actions.removeItem('system', index)}
+          onAdd={slug => add('system', slug)}
+          onRemove={index => actions.removeItem('system', index)}
           railName={mech.name || chassis?.name || mech.chassisRef || 'Mech'}
           chosenLabel={buildSheetCopy('installed')}
           emptyMessage={buildSheetCopy('noSystemsMatchThoseFilters')}
@@ -139,10 +139,10 @@ export function MechSheetPickers({
                 ? buildSheetCopy('systemSlotsAsPrinted')
                 : buildSheetCopy('systemSlots'),
               used: capacity.systemSlotsUsed,
-              max: capacity.systemSlotsMax,
+              max: capacity.systemSlotsMax
             },
             ...worth,
-            { label: buildSheetCopy('energy'), used: model.currentEP, max: maxEP },
+            { label: buildSheetCopy('energy'), used: model.currentEP, max: maxEP }
           ]}
         />
       </SheetPickerModal>
@@ -157,10 +157,10 @@ export function MechSheetPickers({
           schema="modules"
           mode="count"
           selected={mech.modules}
-          idOf={(item) => nameToSlug(item.name)}
+          idOf={item => nameToSlug(item.name)}
           techLevel={techLevel}
-          onAdd={(slug) => add('module', slug)}
-          onRemove={(index) => actions.removeItem('module', index)}
+          onAdd={slug => add('module', slug)}
+          onRemove={index => actions.removeItem('module', index)}
           railName={mech.name || chassis?.name || mech.chassisRef || 'Mech'}
           chosenLabel={buildSheetCopy('installed')}
           emptyMessage={buildSheetCopy('noModulesMatchThoseFilters')}
@@ -175,17 +175,17 @@ export function MechSheetPickers({
                 ? buildSheetCopy('moduleSlotsAsPrinted')
                 : buildSheetCopy('moduleSlots'),
               used: capacity.moduleSlotsUsed,
-              max: capacity.moduleSlotsMax,
+              max: capacity.moduleSlotsMax
             },
             ...worth,
-            { label: buildSheetCopy('energy'), used: model.currentEP, max: maxEP },
+            { label: buildSheetCopy('energy'), used: model.currentEP, max: maxEP }
           ]}
         />
       </SheetPickerModal>
       {asking && askingEntity && (
         <MechItemChoiceDialog
           open
-          onOpenChange={(open) => {
+          onOpenChange={open => {
             if (!open) setAsking(null)
           }}
           slug={asking.slug}

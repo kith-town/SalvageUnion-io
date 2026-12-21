@@ -13,7 +13,7 @@ import { useSync } from '../../replica/syncContext'
 
 export const Route = createFileRoute('/patterns/')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.build, mechsCopy('mechPatterns')) }] }),
-  component: MechPatternsPage,
+  component: MechPatternsPage
 })
 
 function MechPatternsPage() {

@@ -25,7 +25,7 @@ import {
   expect,
   mock,
   spyOn,
-  test,
+  test
 } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { CRAFT_STEP_NAME, downtimeStepNames } from 'game-domain/rules/downtime'
@@ -39,20 +39,20 @@ import {
   answerActs,
   closeRooms,
   openRooms,
-  serveReads,
+  serveReads
 } from '../../replica/__tests__/fakeRooms'
 import { MEDIATOR_MEMBERS, MEDIATOR_SEATS, mediatorCrewAt, TABLE_HERE } from './mediatorFixture'
 import { narrowViewport } from './narrowViewport'
 
 const LOG = 'changeLog.appendChangeLog'
 /** Every act the Game's room was sent, its name and args; a roll's log row is `logged()`'s. */
-const sent = () => acts.filter((a) => a.name !== LOG).map(({ name, args }) => ({ name, args }))
+const sent = () => acts.filter(a => a.name !== LOG).map(({ name, args }) => ({ name, args }))
 /** The rows this screen's rolls put on the Game's log. */
 const logged = () =>
   acts
-    .filter((a) => a.name === LOG)
+    .filter(a => a.name === LOG)
     .flatMap(
-      (a) =>
+      a =>
         (
           a.args as {
             entries: {
@@ -65,7 +65,7 @@ const logged = () =>
 const postRoll = mock(async (_args: unknown) => ({
   kind: 'posted',
   channelId: 'c-1',
-  messageId: 'm-1',
+  messageId: 'm-1'
 }))
 
 /** What the room answers each act this screen sends. */
@@ -77,7 +77,7 @@ function answerAct({ name }: { name: string }): unknown {
 
 const serverMocks = await installServerMocks({
   call: (name, args) => (name === 'channelBindings.postRoll' ? postRoll(args) : undefined),
-  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => TABLE_HERE }) },
+  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => TABLE_HERE }) }
 })
 
 const { PlayMediatorCockpit } = await import('../PlayMediatorCockpit')
@@ -111,7 +111,7 @@ const tenacity = crawlerFixture({
   name: 'Tenacity',
   techLevel: 2,
   currentSP: 18,
-  scrapPool: { tl2: 7 },
+  scrapPool: { tl2: 7 }
 })
 
 beforeAll(async () => {
@@ -128,8 +128,8 @@ const NPCS = [
       refSlug: 'super-android-strikebreaker',
       currentHp: 10,
       maxHp: 15,
-      statKind: 'hp',
-    },
+      statKind: 'hp'
+    }
   },
   {
     _id: 'n-scylla',
@@ -139,13 +139,13 @@ const NPCS = [
       refSlug: 'scylla',
       currentHp: 30,
       maxHp: 39,
-      statKind: 'sp',
-    },
+      statKind: 'sp'
+    }
   },
   {
     _id: 'n-raider',
-    body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', currentHp: 0, maxHp: 3 },
-  },
+    body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', currentHp: 0, maxHp: 3 }
+  }
 ]
 
 const HAULER = {
@@ -161,8 +161,8 @@ const HAULER = {
     currentEp: 4,
     maxEp: 4,
     currentHeat: 2,
-    heatCap: 6,
-  },
+    heatCap: 6
+  }
 }
 
 const HAULER_CRITICAL = {
@@ -175,9 +175,9 @@ const HAULER_CRITICAL = {
       roll: 12,
       label: 'Core Damage',
       value: 'The chassis is damaged.',
-      rolledAt: new Date(0).toISOString(),
-    },
-  },
+      rolledAt: new Date(0).toISOString()
+    }
+  }
 }
 
 const SENT_PROPOSAL = {
@@ -189,7 +189,7 @@ const SENT_PROPOSAL = {
   reason: null,
   state: 'pending',
   mine: true,
-  actorName: 'GM',
+  actorName: 'GM'
 }
 
 function answers(over: QueryAnswers = {}): QueryAnswers {
@@ -203,7 +203,7 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
       npcs: [],
       softLinks: [],
       crawlers: [{ _id: 'c-ten', appId: 'med-tenacity', body: tenacity }],
-      primaryCrawlerId: 'c-ten',
+      primaryCrawlerId: 'c-ten'
     },
     'scenes.current': { conditions: [], hours: 0 },
     'downtime.state': { running: false, stepIndex: null, completedBy: [], upkeepSpent: false },
@@ -220,15 +220,15 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
         ts: NOW - 20_000,
         description: 'Mags · Core Mechanic · 20 · Nailed it',
         actorName: 'Mags',
-        source: 'play',
-      },
+        source: 'play'
+      }
     ],
     'channelBindings.current': { channelId: 'c-1', boundAt: 1 },
     'games.listMine': [],
     'safety.stopSign': null,
     'account.me': { _id: 'u-gm', displayName: 'GM', avatarUrl: null, email: null },
     'plan.get': null,
-    ...over,
+    ...over
   }
 }
 
@@ -239,10 +239,10 @@ function downtimeAt(stepIndex: number, upkeepSpent = false): QueryAnswers {
       stepIndex,
       completedBy: [
         { userId: 'u-mags', displayName: 'Mags' },
-        { userId: 'u-rook', displayName: 'Teo' },
+        { userId: 'u-rook', displayName: 'Teo' }
       ],
-      upkeepSpent,
-    },
+      upkeepSpent
+    }
   }
 }
 
@@ -256,7 +256,7 @@ async function renderCockpit(over: QueryAnswers = {}, canWrite = true, die = 14)
         value={{
           status: canWrite ? 'live' : 'offline',
           canWrite,
-          outdated: false,
+          outdated: false
         }}
       >
         <PlayMediatorCockpit
@@ -277,7 +277,7 @@ async function restoreCrawler() {
       tenacity.id,
       {
         cargoLots: tenacity.cargoLots ?? [],
-        scrapPool: tenacity.scrapPool,
+        scrapPool: tenacity.scrapPool
       },
       PLAY_TXN
     )
@@ -292,11 +292,11 @@ async function click(el: HTMLElement) {
 
 const named = (name: string | RegExp) => screen.getByRole('button', { name })
 const region = (name: string) => within(screen.getByRole('region', { name }))
-const names = () => sent().map((s) => s.name)
+const names = () => sent().map(s => s.name)
 const feedLines = () =>
   within(screen.getByRole('list', { name: 'Feed' }))
     .getAllByRole('listitem')
-    .map((li) => li.textContent ?? '')
+    .map(li => li.textContent ?? '')
 
 describe('the bar', () => {
   test('the Mediator stamp, the Game’s name, and LIVE "3 of 4 here"', async () => {
@@ -355,7 +355,7 @@ describe('the bar', () => {
   // MD8-19: Tell the table was twenty Shift+Tabs away, and "?" showed nothing.
   test('T opens Tell the table, N moves initiative on, "?" lists the keys (r8 B10)', async () => {
     await renderCockpit({ 'mediator.initiative': { round: 2, side: 'pilots', acted: [] } })
-    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation((run) => {
+    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation(run => {
       run(0)
       return 0
     })
@@ -373,8 +373,8 @@ describe('the bar', () => {
     })
     expect(
       sent()
-        .filter((s) => s.name === 'mediator.setInitiative')
-        .map((s) => s.args.initiative)
+        .filter(s => s.name === 'mediator.setInitiative')
+        .map(s => s.args.initiative)
     ).toEqual([{ round: 2, side: 'opposition', acted: [] }])
     await act(async () => {
       fireEvent.keyDown(document.body, { key: '?' })
@@ -387,7 +387,7 @@ describe('the bar', () => {
     await renderCockpit()
     // The dialog focuses on the next frame; the frame is run here, so the
     // test waits on no timer.
-    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation((run) => {
+    const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation(run => {
       run(0)
       return 0
     })
@@ -418,7 +418,7 @@ describe('the Scene', () => {
     expect(named('An hour passes').hasAttribute('disabled')).toBe(true)
     await click(storm)
     expect(sent()).toEqual([
-      { name: 'scenes.setConditions', args: { conditions: ['radiation-storm'] } },
+      { name: 'scenes.setConditions', args: { conditions: ['radiation-storm'] } }
     ])
   })
 
@@ -429,7 +429,7 @@ describe('the Scene', () => {
     expect(
       grid()
         .getAllByRole('button')
-        .map((b) => b.getAttribute('aria-label'))
+        .map(b => b.getAttribute('aria-label'))
     ).toEqual(['The Scene is under Radiation Storm'])
     await click(named('Change the Scene conditions'))
     expect(grid().getAllByRole('button').length).toBeGreaterThan(1)
@@ -453,7 +453,7 @@ describe('the Scene', () => {
     expect(screen.getByRole('alertdialog', { name: 'Pass hour 3?' })).toBeTruthy()
     // r4 A9: the dialog says how each cost reaches its player.
     expect(dialog.getByText(/reaches its player as a notice to apply by hand/)).toBeTruthy()
-    const rows = dialog.getAllByRole('listitem').map((li) => li.textContent)
+    const rows = dialog.getAllByRole('listitem').map(li => li.textContent)
     expect(rows).toContain(
       'Bonesaw’s Buzzard · Radiation Stormproposed its change, and a notice to apply by hand'
     )
@@ -463,26 +463,26 @@ describe('the Scene', () => {
     await click(dialog.getByRole('button', { name: 'An hour passes' }))
     expect(names()[0]).toBe('scenes.passHour')
     const proposals = sent()
-      .filter((s) => s.name === 'ops.propose')
-      .map((s) => s.args)
+      .filter(s => s.name === 'ops.propose')
+      .map(s => s.args)
     expect(proposals).toContainEqual({
       entityId: 'row-buzzard',
       entityType: 'mech',
       field: 'currentSP',
       after: 12,
-      reason: 'Radiation Storm, hour 3',
+      reason: 'Radiation Storm, hour 3'
     })
     expect(proposals).toContainEqual({
       entityId: 'row-buzzard',
       entityType: 'mech',
       field: 'currentHeat',
       after: 5,
-      reason: 'Radiation Storm, hour 3',
+      reason: 'Radiation Storm, hour 3'
     })
     // Rook on foot takes no SP and no HP: a Major Injury is theirs to mark.
-    expect(proposals.some((p) => p.entityId === 'row-rook')).toBe(false)
-    expect(proposals.some((p) => p.entityId === 'row-mule')).toBe(false)
-    const alert = sent().find((s) => s.name === 'changeLog.broadcast')?.args.message
+    expect(proposals.some(p => p.entityId === 'row-rook')).toBe(false)
+    expect(proposals.some(p => p.entityId === 'row-mule')).toBe(false)
+    const alert = sent().find(s => s.name === 'changeLog.broadcast')?.args.message
     expect(alert).toBe(
       'Hour 3 under Radiation Storm. Bonesaw’s Buzzard: make a Heat Check. Mags’s Atlas: make a Heat Check. Rook: suffer a Major Injury. Apply this on your sheet.'
     )
@@ -496,10 +496,10 @@ describe('the Scene', () => {
     )
     // The dice read 14: 11–19, 1 SP from cold erosion.
     const sp = sent()
-      .filter((s) => s.name === 'ops.propose' && s.args.entityId === 'row-buzzard')
-      .map((s) => [s.args.field, s.args.after])
+      .filter(s => s.name === 'ops.propose' && s.args.entityId === 'row-buzzard')
+      .map(s => [s.args.field, s.args.after])
     expect(sp).toEqual([['currentSP', 13]])
-    const alert = String(sent().find((s) => s.name === 'changeLog.broadcast')?.args.message)
+    const alert = String(sent().find(s => s.name === 'changeLog.broadcast')?.args.message)
     expect(alert).toContain(
       'Bonesaw’s Buzzard: Freezing 14: The Mech takes 1 SP damage from cold erosion.'
     )
@@ -510,7 +510,7 @@ describe('the table', () => {
   test('a seat per player: presence, mount Mini, every vital, ▲ on what needs the Mediator', async () => {
     await renderCockpit()
     const seats = within(screen.getByRole('list', { name: 'Seats' }))
-    const items = seats.getAllByRole('listitem').filter((li) => li.className === 'su-play-seat')
+    const items = seats.getAllByRole('listitem').filter(li => li.className === 'su-play-seat')
     expect(items).toHaveLength(4)
     const bonesaw = within(items[0] as HTMLElement)
     expect(bonesaw.getByText('Buzzard')).toBeTruthy()
@@ -548,8 +548,8 @@ describe('the table', () => {
     // Being here is the normal state: it says nothing.
     expect(list.queryByText('Here')).toBeNull()
     expect(list.getAllByText('Away')).toHaveLength(1)
-    const asked = seats().filter((seat) => within(seat).queryByText('Roll asked') !== null)
-    expect(asked.map((seat) => seat.dataset.seatId)).toEqual([rook.dataset.seatId])
+    const asked = seats().filter(seat => within(seat).queryByText('Roll asked') !== null)
+    expect(asked.map(seat => seat.dataset.seatId)).toEqual([rook.dataset.seatId])
     expect(within(asked[0] as HTMLElement).getByText('Critical Injury')).toBeTruthy()
   })
 
@@ -569,8 +569,8 @@ describe('the table', () => {
     expect(sent()).toEqual([
       {
         name: 'ops.propose',
-        args: { entityId: 'row-rook', entityType: 'pilot', field: 'currentHP', after: 1 },
-      },
+        args: { entityId: 'row-rook', entityType: 'pilot', field: 'currentHP', after: 1 }
+      }
     ])
     expect(screen.queryByLabelText('HP amount')).toBeNull()
   })
@@ -590,8 +590,8 @@ describe('the table', () => {
     expect(sent()).toEqual([
       {
         name: 'ops.propose',
-        args: { entityId: 'row-rook', entityType: 'pilot', field: 'currentHP', after: 1 },
-      },
+        args: { entityId: 'row-rook', entityType: 'pilot', field: 'currentHP', after: 1 }
+      }
     ])
   })
 
@@ -611,8 +611,8 @@ describe('the table', () => {
     expect(sent()).toEqual([
       {
         name: 'ops.propose',
-        args: { entityId: 'row-bonesaw', entityType: 'pilot', field: 'currentHP', after: 5 },
-      },
+        args: { entityId: 'row-bonesaw', entityType: 'pilot', field: 'currentHP', after: 5 }
+      }
     ])
   })
 
@@ -634,12 +634,12 @@ describe('the table', () => {
     await renderCockpit()
     const dock = region('Propose')
     const target = dock.getByLabelText('Target') as HTMLSelectElement
-    const atlas = [...target.options].find((o) => o.textContent === "Mags's Atlas")
+    const atlas = [...target.options].find(o => o.textContent === "Mags's Atlas")
     await act(async () => {
       fireEvent.change(target, { target: { value: atlas?.value } })
     })
     const field = dock.getByLabelText('Field') as HTMLSelectElement
-    expect([...field.options].map((o) => o.textContent)).toEqual(['SP', 'EP', 'Heat'])
+    expect([...field.options].map(o => o.textContent)).toEqual(['SP', 'EP', 'Heat'])
     await act(async () => {
       fireEvent.change(field, { target: { value: 'currentEP' } })
     })
@@ -671,7 +671,7 @@ describe('the table', () => {
     await renderCockpit()
     const propose = within(screen.getByRole('region', { name: 'Propose' }))
     expect(propose.getByText(/Tenacity is yours to change/)).toBeTruthy()
-    const options = propose.getAllByRole('option').map((o) => o.textContent)
+    const options = propose.getAllByRole('option').map(o => o.textContent)
     expect(options).not.toContain('Tenacity')
     await click(propose.getByRole('button', { name: 'Go to its SP' }))
     const crawler = screen.getByRole('region', { name: 'Crawler: Tenacity' })
@@ -694,7 +694,7 @@ describe('the Opposition', () => {
     const scylla = within(screen.getByRole('region', { name: 'Bio-Titan: Scylla' }))
     await click(scylla.getByRole('button', { name: 'Decrease SP' }))
     expect(sent()).toEqual([
-      { name: 'mediator.updateNpc', args: { npcId: 'n-scylla', patch: { currentHp: 29 } } },
+      { name: 'mediator.updateNpc', args: { npcId: 'n-scylla', patch: { currentHp: 29 } } }
     ])
   })
 
@@ -713,7 +713,7 @@ describe('the Opposition', () => {
       within(screen.getByRole('menu')).getByRole('menuitem', { name: /^Undo last change/ })
     )
     expect(sent()).toEqual([
-      { name: 'mediator.updateNpc', args: { npcId: 'n-scylla', patch: { currentHp: 30 } } },
+      { name: 'mediator.updateNpc', args: { npcId: 'n-scylla', patch: { currentHp: 30 } } }
     ])
     // Spent: the ⋯ offers it no more.
     await click(screen.getByRole('button', { name: 'More' }))
@@ -752,7 +752,7 @@ describe('the Opposition', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
     await click(await screen.findByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(names()).toContain('mediator.addNpc'))
-    const added = sent().find((s) => s.name === 'mediator.addNpc')?.args as {
+    const added = sent().find(s => s.name === 'mediator.addNpc')?.args as {
       body: { id?: string }
     }
     expect(added.body.id ?? 'n-raider').toBe('n-raider')
@@ -767,8 +767,8 @@ describe('the Opposition', () => {
         refSlug: 'tank',
         currentHp: 0,
         maxHp: 6,
-        statKind: 'sp',
-      },
+        statKind: 'sp'
+      }
     }
     await renderCockpit({ 'mediator.npcs': [tank] })
     const box = within(screen.getByRole('region', { name: 'Vehicle: Tank, down' }))
@@ -777,7 +777,7 @@ describe('the Opposition', () => {
       expect(useUnits.getState().get('crawler', tenacity.id)?.scrapPool?.tl3).toBe(4)
     )
     expect(sent()).toEqual([
-      { name: 'mediator.updateNpc', args: { npcId: 'n-tank', patch: { salvaged: true } } },
+      { name: 'mediator.updateNpc', args: { npcId: 'n-tank', patch: { salvaged: true } } }
     ])
     await restoreCrawler()
   })
@@ -791,8 +791,8 @@ describe('the Opposition', () => {
         refSlug: 'mule',
         currentHp: 0,
         maxHp: 12,
-        statKind: 'sp',
-      },
+        statKind: 'sp'
+      }
     }
     await renderCockpit({ 'mediator.npcs': [mule] })
     const box = within(screen.getByRole('region', { name: /^Mech: Mule, down/ }))
@@ -811,14 +811,14 @@ describe('the Opposition', () => {
     }
     expect(offer.entityId).toBe(tenacity.id)
     expect(offer.field).toBe('cargoLots')
-    expect(offer.after.map((l) => l.name)).toEqual(['Mule (Damaged)'])
+    expect(offer.after.map(l => l.name)).toEqual(['Mule (Damaged)'])
     expect(offer.offer.picked).toHaveLength(1)
     // Nothing is written to the crawler until the crew answers.
     expect(
       useUnits
         .getState()
         .get('crawler', tenacity.id)
-        ?.cargoLots?.some((c) => c.name === 'Mule (Damaged)')
+        ?.cargoLots?.some(c => c.name === 'Mule (Damaged)')
     ).not.toBe(true)
     await restoreCrawler()
   })
@@ -847,8 +847,8 @@ describe('the Opposition', () => {
         currentHp: 0,
         maxHp: 6,
         statKind: 'sp',
-        salvaged: true,
-      },
+        salvaged: true
+      }
     }
     await renderCockpit({ 'mediator.npcs': [tank] })
     // Nothing left to do with it: it folds to its one line (r6 B8).
@@ -894,9 +894,9 @@ describe('the Opposition', () => {
       'mediator.npcs': [
         {
           _id: 'n-raider',
-          body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', currentHp: 3, maxHp: 3 },
-        },
-      ],
+          body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', currentHp: 3, maxHp: 3 }
+        }
+      ]
     })
     await click(named('Raider’s actions'))
     const list = within(screen.getByRole('list', { name: 'Raider’s actions' }))
@@ -913,11 +913,11 @@ describe('the Opposition', () => {
     await click(offer)
     // HP damage goes to the Pilots first, then to the Mechs at half (r8 B6);
     // each says what it is left with.
-    const seats = screen.getAllByRole('menuitem').map((item) => item.textContent)
-    expect(seats.some((s) => s?.startsWith('Rook') && s.includes('HP 4 → 1'))).toBe(true)
-    const mech = seats.findIndex((s) => s?.includes('Buzzard') === true)
+    const seats = screen.getAllByRole('menuitem').map(item => item.textContent)
+    expect(seats.some(s => s?.startsWith('Rook') && s.includes('HP 4 → 1'))).toBe(true)
+    const mech = seats.findIndex(s => s?.includes('Buzzard') === true)
     expect(seats[mech]).toMatch(/SP (\d+) → /)
-    expect(mech).toBeGreaterThan(seats.findIndex((s) => s?.startsWith('Rook') === true))
+    expect(mech).toBeGreaterThan(seats.findIndex(s => s?.startsWith('Rook') === true))
     await click(screen.getByRole('menuitem', { name: /^Rook/ }))
     await waitFor(() =>
       expect(sent()).toEqual([
@@ -928,9 +928,9 @@ describe('the Opposition', () => {
             entityType: 'pilot',
             field: 'currentHP',
             after: 1,
-            reason: 'Mediator rolled · NPC Action',
-          },
-        },
+            reason: 'Mediator rolled · NPC Action'
+          }
+        }
       ])
     )
   })
@@ -941,9 +941,9 @@ describe('the Opposition', () => {
         'mediator.npcs': [
           {
             _id: 'n-raider',
-            body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', currentHp: 3, maxHp: 3 },
-          },
-        ],
+            body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', currentHp: 3, maxHp: 3 }
+          }
+        ]
       },
       true,
       3
@@ -953,7 +953,7 @@ describe('the Opposition', () => {
     await click(list.getByRole('button', { name: /^Use Improvised Firearm.* for Raider$/ }))
     await click(list.getByRole('button', { name: 'Roll the die on NPC Action' }))
     // Its line is on the Feed, and the panel is done with: one Roll the die is ever open.
-    await waitFor(() => expect(feedLines().some((l) => / · 3 · Failure/.test(l))).toBe(true))
+    await waitFor(() => expect(feedLines().some(l => / · 3 · Failure/.test(l))).toBe(true))
     expect(list.queryByRole('button', { name: 'Roll the die on NPC Action' })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Propose 3 HP/ })).toBeNull()
   })
@@ -968,7 +968,7 @@ describe('the Opposition', () => {
     // One roll control: the table's stamp (R8).
     await click(list.getByRole('button', { name: 'Roll the die on NPC Action' }))
     await waitFor(() =>
-      expect(feedLines().some((l) => /^You · Strikebreaker · .* · 14 · Success/.test(l))).toBe(true)
+      expect(feedLines().some(l => /^You · Strikebreaker · .* · 14 · Success/.test(l))).toBe(true)
     )
     expect(postRoll).toHaveBeenCalledTimes(1)
     // On the Game's log, so the players' Feeds show it and a reload keeps it (B8).
@@ -991,11 +991,11 @@ describe('the Opposition', () => {
           kind: 'roll',
           text: 'Mediator · Strikebreaker · Fists · 9 · Tough Choice',
           actorId: 'u-gm',
-          veiled: true,
-        },
-      ],
+          veiled: true
+        }
+      ]
     })
-    expect(feedLines().some((l) => l.includes('Players see the result, not the names'))).toBe(true)
+    expect(feedLines().some(l => l.includes('Players see the result, not the names'))).toBe(true)
     await click(named(/^Reveal to the table: /))
     expect(sent()).toEqual([{ name: 'changeLog.reveal', args: { rollId: 'e-veiled' } }])
   })
@@ -1010,11 +1010,11 @@ describe('the Opposition', () => {
           text: 'Mediator · Strikebreaker · Fists · 15 · Success',
           actorId: 'u-gm',
           private: true,
-          veiled: true,
-        },
-      ],
+          veiled: true
+        }
+      ]
     })
-    const line = feedLines().find((l) => l.includes('Strikebreaker · Fists')) ?? ''
+    const line = feedLines().find(l => l.includes('Strikebreaker · Fists')) ?? ''
     expect(line).toContain('· Only you')
     expect(line).toContain('Only the Mediator sees this roll')
     expect(line).not.toContain('Players see the result')
@@ -1032,7 +1032,7 @@ describe('the Opposition', () => {
     await click(named('Strikebreaker’s actions'))
     await click(named('Roll privately on Morale'))
     await waitFor(() =>
-      expect(feedLines().some((l) => /^You · Strikebreaker · Morale · .* · Only you/.test(l))).toBe(
+      expect(feedLines().some(l => /^You · Strikebreaker · Morale · .* · Only you/.test(l))).toBe(
         true
       )
     )
@@ -1069,12 +1069,12 @@ describe('the Opposition', () => {
           source: 'play',
           description: 'Mediator · Strikebreaker · Morale · 4 · Holds',
           actorName: 'Med',
-          private: true,
-        },
-      ],
+          private: true
+        }
+      ]
     })
     expect(
-      feedLines().some((l) => l.startsWith('You · Strikebreaker · Morale · 4 · Holds · Only you'))
+      feedLines().some(l => l.startsWith('You · Strikebreaker · Morale · 4 · Holds · Only you'))
     ).toBe(true)
   })
 
@@ -1103,7 +1103,7 @@ describe('the Opposition', () => {
     const patch = sent()[0]?.args.patch as { lastMediatorRoll?: { table: string } }
     expect(patch.lastMediatorRoll?.table).toBe('morale')
     await waitFor(() =>
-      expect(feedLines().some((l) => l.startsWith('You · Strikebreaker · Morale'))).toBe(true)
+      expect(feedLines().some(l => l.startsWith('You · Strikebreaker · Morale'))).toBe(true)
     )
   })
 
@@ -1112,7 +1112,7 @@ describe('the Opposition', () => {
     await click(named('More for Strikebreaker'))
     await click(screen.getByRole('menuitem', { name: 'Mark important' }))
     expect(sent()).toEqual([
-      { name: 'mediator.updateNpc', args: { npcId: 'n-strike', patch: { important: true } } },
+      { name: 'mediator.updateNpc', args: { npcId: 'n-strike', patch: { important: true } } }
     ])
     await click(named('More for Scylla'))
     expect(screen.queryByRole('menuitem', { name: 'Mark important' })).toBeNull()
@@ -1124,7 +1124,7 @@ describe('the Opposition', () => {
     expect(hauler.getByText('Mech · important')).toBeTruthy()
     await click(hauler.getByRole('button', { name: 'Increase Heat' }))
     expect(sent()).toEqual([
-      { name: 'mediator.updateNpc', args: { npcId: 'n-hauler', patch: { currentHeat: 3 } } },
+      { name: 'mediator.updateNpc', args: { npcId: 'n-hauler', patch: { currentHeat: 3 } } }
     ])
     acts.length = 0
     await click(hauler.getByRole('button', { name: 'Heat Check for Hauler' }))
@@ -1132,7 +1132,7 @@ describe('the Opposition', () => {
     const patch = sent()[0]?.args.patch as { lastImportantRoll?: { table: string } }
     expect(patch.lastImportantRoll?.table).toBe('heat-check')
     await waitFor(() =>
-      expect(feedLines().some((l) => l.startsWith('You · Hauler · Heat Check'))).toBe(true)
+      expect(feedLines().some(l => l.startsWith('You · Hauler · Heat Check'))).toBe(true)
     )
   })
 
@@ -1165,9 +1165,9 @@ describe('the Opposition', () => {
           tables: ['Morale'],
           notes: '',
           createdAt: '2026-10-22T00:00:00.000Z',
-          updatedAt: '2026-10-22T00:00:00.000Z',
-        },
-      ],
+          updatedAt: '2026-10-22T00:00:00.000Z'
+        }
+      ]
     })
     await renderCockpit()
     await click(named('Run an encounter'))
@@ -1175,9 +1175,9 @@ describe('the Opposition', () => {
     expect(dialog.getByText('0 opposition · 1 table')).toBeTruthy()
     await click(dialog.getByRole('radio', { name: /^Clear it first/ }))
     await click(dialog.getByRole('button', { name: 'Run Ambush' }))
-    expect(sent().find((s) => s.name === 'mediator.runEncounter')?.args).toMatchObject({
+    expect(sent().find(s => s.name === 'mediator.runEncounter')?.args).toMatchObject({
       encounter: { id: 'enc-1', name: 'Ambush' },
-      clear: true,
+      clear: true
     })
     act(() => useEncounters.setState({ encounters: [] }))
   })
@@ -1188,7 +1188,7 @@ describe('the Opposition', () => {
     const dialog = within(screen.getByRole('alertdialog', { name: 'Run an encounter' }))
     expect(dialog.getByRole('link', { name: 'Mediator’s Kit' })).toBeTruthy()
     await click(dialog.getAllByRole('button', { name: 'Close' }).at(-1) as HTMLElement)
-    expect(sent().some((s) => s.name === 'mediator.runEncounter')).toBe(false)
+    expect(sent().some(s => s.name === 'mediator.runEncounter')).toBe(false)
   })
 
   test('a running encounter names itself, shows its notes, and End stops it', async () => {
@@ -1198,8 +1198,8 @@ describe('the Opposition', () => {
         name: 'Ambush',
         tables: ['Morale'],
         notes: 'Behind the crusher.',
-        startedAt: '2026-10-22T00:00:00.000Z',
-      },
+        startedAt: '2026-10-22T00:00:00.000Z'
+      }
     })
     expect(screen.getByText('Behind the crusher.')).toBeTruthy()
     expect(screen.getByRole('list', { name: 'This encounter’s tables' })).toBeTruthy()
@@ -1219,8 +1219,8 @@ describe('the Opposition', () => {
         name: 'Ambush',
         tables: [],
         notes: '',
-        startedAt: '2026-10-22T00:00:00.000Z',
-      },
+        startedAt: '2026-10-22T00:00:00.000Z'
+      }
     })
     expect(within(screen.getByRole('banner')).getByText('Scene · Radiation Storm')).toBeTruthy()
     await click(named('End encounter: Ambush'))
@@ -1240,8 +1240,8 @@ describe('the Opposition', () => {
         tables: [],
         notes: '',
         briefing: 'Smoke rises from the crusher.',
-        startedAt: '2026-10-22T00:00:00.000Z',
-      },
+        startedAt: '2026-10-22T00:00:00.000Z'
+      }
     })
     expect(screen.queryByText('Smoke rises from the crusher.')).toBeNull()
   })
@@ -1281,7 +1281,7 @@ describe('Downtime', () => {
     await click(ask.getByRole('button', { name: 'Move on' }))
     expect(sent()).toEqual([
       { name: 'downtime.setStep', args: { stepIndex: 1 } },
-      { name: 'downtime.advance', args: {} },
+      { name: 'downtime.advance', args: {} }
     ])
     acts.length = 0
     await click(named('Next: Step 4'))
@@ -1299,12 +1299,12 @@ describe('Downtime', () => {
 
   // r7 D3 (LG7-23): a step every seat had finished still waited for the Mediator's Next.
   test('a step every seat has finished moves on by itself, once, and says so', async () => {
-    const everyone = ['u-bonesaw', 'u-mags', 'u-rook', 'u-wren'].map((userId) => ({
+    const everyone = ['u-bonesaw', 'u-mags', 'u-rook', 'u-wren'].map(userId => ({
       userId,
-      displayName: userId,
+      displayName: userId
     }))
     await renderCockpit({
-      'downtime.state': { running: true, stepIndex: 5, completedBy: everyone, upkeepSpent: true },
+      'downtime.state': { running: true, stepIndex: 5, completedBy: everyone, upkeepSpent: true }
     })
     expect(sent()).toEqual([{ name: 'downtime.advance', args: { auto: true } }])
     expect(screen.getByText(/^Moved on by itself, nothing left to do: 6 /)).toBeTruthy()
@@ -1314,12 +1314,12 @@ describe('Downtime', () => {
     await renderCockpit(downtimeAt(5))
     expect(names()).toEqual([])
     cleanup()
-    const everyone = ['u-bonesaw', 'u-mags', 'u-rook', 'u-wren'].map((userId) => ({
+    const everyone = ['u-bonesaw', 'u-mags', 'u-rook', 'u-wren'].map(userId => ({
       userId,
-      displayName: userId,
+      displayName: userId
     }))
     await renderCockpit({
-      'downtime.state': { running: true, stepIndex: 9, completedBy: everyone, upkeepSpent: true },
+      'downtime.state': { running: true, stepIndex: 9, completedBy: everyone, upkeepSpent: true }
     })
     expect(names()).toEqual([])
   })
@@ -1368,9 +1368,9 @@ describe('Downtime', () => {
         name: 'downtime.claim',
         args: {
           claim: 'upkeep',
-          op: { unitId: tenacity.id, patch: { scrapPool: expect.objectContaining({ tl2: 2 }) } },
-        },
-      },
+          op: { unitId: tenacity.id, patch: { scrapPool: expect.objectContaining({ tl2: 2 }) } }
+        }
+      }
     ])
   })
 
@@ -1403,7 +1403,7 @@ describe('Downtime', () => {
     await store.adopt('crawler', {
       ...before,
       crawlerBays: [{ bayRef: 'nanite-processing-bay' }],
-      scrapPool: { ...before.scrapPool, inertNanites: 2 },
+      scrapPool: { ...before.scrapPool, inertNanites: 2 }
     })
     try {
       await renderCockpit(downtimeAt(0))
@@ -1417,8 +1417,8 @@ describe('Downtime', () => {
       expect(sent()).toMatchObject([
         {
           name: 'downtime.claim',
-          args: { claim: 'nanites', op: { patch: { scrapPool: { inertNanites: 0 } } } },
-        },
+          args: { claim: 'nanites', op: { patch: { scrapPool: { inertNanites: 0 } } } }
+        }
       ])
     } finally {
       cleanup()
@@ -1467,8 +1467,8 @@ describe('every Mediator capability is reachable here', () => {
         npcs: [],
         softLinks: [],
         crawlers: [],
-        primaryCrawlerId: null,
-      },
+        primaryCrawlerId: null
+      }
     })
     // It points at the Game page's add controls, where a crawler is added.
     expect(
@@ -1486,7 +1486,7 @@ describe('every Mediator capability is reachable here', () => {
     })
     await click(dialog.getByRole('button', { name: 'Rename' }))
     expect(sent()).toEqual([
-      { name: 'mediator.updateNpc', args: { npcId: 'n-strike', patch: { name: 'Red Leader' } } },
+      { name: 'mediator.updateNpc', args: { npcId: 'n-strike', patch: { name: 'Red Leader' } } }
     ])
   })
 
@@ -1507,8 +1507,8 @@ describe('every Mediator capability is reachable here', () => {
     await renderCockpit({
       'ops.sent': [
         { ...SENT_PROPOSAL, state: 'proposed' },
-        { ...SENT_PROPOSAL, _id: 'p-0', targetName: 'Mags', state: 'applied' },
-      ],
+        { ...SENT_PROPOSAL, _id: 'p-0', targetName: 'Mags', state: 'applied' }
+      ]
     })
     await click(named('All proposals'))
     const dialog = within(screen.getByRole('dialog', { name: 'Proposals you sent' }))
@@ -1540,8 +1540,8 @@ describe('every Mediator capability is reachable here', () => {
   test('the Game’s rolls and the alerts sent are the Feed', async () => {
     await renderCockpit()
     const lines = feedLines()
-    expect(lines.some((l) => l.includes('Mags · Core Mechanic · 20 · Nailed it'))).toBe(true)
-    expect(lines.some((l) => l.includes('Mediator · Contact front'))).toBe(true)
+    expect(lines.some(l => l.includes('Mags · Core Mechanic · 20 · Nailed it'))).toBe(true)
+    expect(lines.some(l => l.includes('Mediator · Contact front'))).toBe(true)
   })
 
   test('offline, every control is withdrawn and the bar says why', async () => {
@@ -1551,7 +1551,7 @@ describe('every Mediator capability is reachable here', () => {
     expect(
       (
         within(screen.getByRole('group', { name: 'Game state' })).getByRole('button', {
-          name: 'Begin Downtime',
+          name: 'Begin Downtime'
         }) as HTMLButtonElement
       ).disabled
     ).toBe(true)
@@ -1570,7 +1570,7 @@ describe('below `lg`, on a phone (play.md §11)', () => {
   const openPanel = () => {
     const open = screen
       .getAllByRole('tabpanel')
-      .filter((p) => !p.hidden && !p.hasAttribute('data-live-shut'))
+      .filter(p => !p.hidden && !p.hasAttribute('data-live-shut'))
     expect(open).toHaveLength(1)
     return within(open[0] as HTMLElement)
   }
@@ -1580,7 +1580,7 @@ describe('below `lg`, on a phone (play.md §11)', () => {
     await renderCockpit()
     expect(screen.queryByRole('region', { name: 'The table' })).toBeNull()
     const tabs = within(tabRow('Play')).getAllByRole('tab')
-    expect(tabs.map((t) => t.textContent)).toEqual(['Table', 'Opposition', 'Rolls', 'Propose'])
+    expect(tabs.map(t => t.textContent)).toEqual(['Table', 'Opposition', 'Rolls', 'Propose'])
     expect(document.querySelector('.su-play-frame__pinned')).toBeNull()
     expect(openPanel().getByRole('group', { name: 'Game state' })).toBeTruthy()
     expect(openPanel().getByRole('heading', { name: 'The table' })).toBeTruthy()
@@ -1596,7 +1596,7 @@ describe('below `lg`, on a phone (play.md §11)', () => {
     expect(
       openPanel()
         .getAllByRole('heading', { level: 2 })
-        .map((h) => h.textContent)
+        .map(h => h.textContent)
     ).toEqual(['Rolls'])
     await click(phoneTab('Propose'))
     expect(openPanel().getByRole('region', { name: 'Propose' })).toBeTruthy()
@@ -1618,8 +1618,8 @@ describe('below `lg`, on a phone (play.md §11)', () => {
         name: 'Ambush',
         tables: [],
         notes: 'The gantry gives way on a Cascade Failure.',
-        startedAt: '2026-10-22T00:00:00.000Z',
-      },
+        startedAt: '2026-10-22T00:00:00.000Z'
+      }
     })
     await click(phoneTab('Opposition'))
     const panel = openPanel()
@@ -1635,11 +1635,11 @@ describe('below `lg`, on a phone (play.md §11)', () => {
   test('four skip links lead the screen, whatever the fight; each opens its tab and moves focus into its pane (r4 D6, r6 B11)', async () => {
     await renderCockpit()
     const jumps = within(screen.getByRole('navigation', { name: 'Jump to' })).getAllByRole('link')
-    expect(jumps.map((j) => j.textContent)).toEqual([
+    expect(jumps.map(j => j.textContent)).toEqual([
       'Skip to The table',
       'Skip to Opposition',
       'Skip to Rolls',
-      'Skip to Feed',
+      'Skip to Feed'
     ])
     // Skip to Feed points at the Feed, never at the Table pane (r7 C8, MD7-21).
     expect(jumps[3]?.getAttribute('href')).toBe('#mediate-feed')
@@ -1650,9 +1650,9 @@ describe('below `lg`, on a phone (play.md §11)', () => {
     expect(document.activeElement?.textContent).toBe('Opposition')
     const units = within(screen.getByRole('navigation', { name: 'Opposition units' }))
       .getAllByRole('link')
-      .map((link) => link as HTMLElement)
+      .map(link => link as HTMLElement)
     expect(units.at(-1)?.textContent).toBe('Skip to Add opposition')
-    const strike = units.find((j) => j.textContent === 'Skip to Strikebreaker’s vitals')
+    const strike = units.find(j => j.textContent === 'Skip to Strikebreaker’s vitals')
     expect(strike).toBeTruthy()
     await click(strike as HTMLElement)
     expect(document.activeElement?.closest('[data-npc-id]')?.textContent).toContain('Strikebreaker')
@@ -1679,8 +1679,8 @@ describe('from `lg`: the Mediator’s jumps and notes', () => {
       'plan.get': {
         schemaVersion: 1,
         notes: 'The bridge is out.',
-        sessions: [{ id: 's1', date: '2999-01-01', title: 'The Pylon', note: 'Kessler turns.' }],
-      },
+        sessions: [{ id: 's1', date: '2999-01-01', title: 'The Pylon', note: 'Kessler turns.' }]
+      }
     })
     const plan = await screen.findByRole('region', { name: 'Plan' })
     expect(within(plan).getByLabelText('Session plan · The Pylon')).toBeTruthy()
@@ -1694,8 +1694,8 @@ describe('from `lg`: the Mediator’s jumps and notes', () => {
         name: 'Ambush',
         tables: [],
         notes: 'Hold fire.',
-        startedAt: '2026-10-22T00:00:00.000Z',
-      },
+        startedAt: '2026-10-22T00:00:00.000Z'
+      }
     })
     const main = screen.getByRole('main')
     const first = main.querySelector('a, button') as HTMLElement
@@ -1707,7 +1707,7 @@ describe('from `lg`: the Mediator’s jumps and notes', () => {
     expect(within(pane).getByRole('heading', { name: 'Notes' })).toBeTruthy()
     expect(
       within(screen.getByRole('region', { name: 'Opposition' })).queryByRole('heading', {
-        name: 'Notes',
+        name: 'Notes'
       })
     ).toBeNull()
   })
@@ -1720,7 +1720,7 @@ describe('a Pilot’s hit on the Opposition (r7 C5)', () => {
     ts: NOW - 1_000,
     description: 'Hotdog · Improvised Melee Weapon · 11 · Success',
     actorName: 'Sam',
-    source: 'play',
+    source: 'play'
   }
 
   test('a landed hit is one press on each unit it can land on, and applies its damage', async () => {
@@ -1731,8 +1731,8 @@ describe('a Pilot’s hit on the Opposition (r7 C5)', () => {
     expect(screen.queryByRole('button', { name: /hit, 2 HP, to Scylla/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /hit, 2 HP, to Raider/ })).toBeNull()
     await click(apply)
-    expect(sent().filter((s) => s.name === 'mediator.updateNpc')).toEqual([
-      { name: 'mediator.updateNpc', args: { npcId: 'n-strike', patch: { currentHp: 8 } } },
+    expect(sent().filter(s => s.name === 'mediator.updateNpc')).toEqual([
+      { name: 'mediator.updateNpc', args: { npcId: 'n-strike', patch: { currentHp: 8 } } }
     ])
     // Applied once: the offer goes.
     expect(screen.queryByRole('button', { name: /^Apply Hotdog’s hit/ })).toBeNull()
@@ -1740,9 +1740,7 @@ describe('a Pilot’s hit on the Opposition (r7 C5)', () => {
 
   test('a miss offers nothing', async () => {
     await renderCockpit({
-      'changeLog.rolls': [
-        { ...HIT, description: 'Hotdog · Improvised Melee Weapon · 3 · Failure' },
-      ],
+      'changeLog.rolls': [{ ...HIT, description: 'Hotdog · Improvised Melee Weapon · 3 · Failure' }]
     })
     expect(screen.queryByRole('button', { name: /^Apply Hotdog’s hit/ })).toBeNull()
   })
@@ -1752,8 +1750,8 @@ describe('a Pilot’s hit on the Opposition (r7 C5)', () => {
 describe('Group Initiative on the table (r6 B4)', () => {
   const initiative = () =>
     sent()
-      .filter((s) => s.name === 'mediator.setInitiative')
-      .map((s) => s.args.initiative)
+      .filter(s => s.name === 'mediator.setInitiative')
+      .map(s => s.args.initiative)
 
   test('Start keeps round 1, who acts first not yet said', async () => {
     await renderCockpit()
@@ -1771,7 +1769,7 @@ describe('Group Initiative on the table (r6 B4)', () => {
     // `firstSideOf`'s (lib/rules), whatever die this run's table serves.
     const roll = tracker
       .getAllByRole('button')
-      .find((b) => /^Roll/.test(b.getAttribute('aria-label') ?? b.textContent ?? ''))
+      .find(b => /^Roll/.test(b.getAttribute('aria-label') ?? b.textContent ?? ''))
     await click(roll as HTMLElement)
     await waitFor(() => expect(initiative()).toHaveLength(1))
     const [answered] = initiative() as { side?: string }[]
@@ -1781,12 +1779,12 @@ describe('Group Initiative on the table (r6 B4)', () => {
   test('the round, whose side is to act, each mark, Next side and New round', async () => {
     const seat = MEDIATOR_SEATS[0]?.pilotId ?? ''
     await renderCockpit({
-      'mediator.initiative': { round: 2, side: 'pilots', acted: [seat] },
+      'mediator.initiative': { round: 2, side: 'pilots', acted: [seat] }
     })
     const tracker = region('Group Initiative')
     expect(tracker.getByText('Pilots to act')).toBeTruthy()
     const marks = screen.getAllByRole('button', { name: /^(Acted|To act): / })
-    expect(marks.map((m) => m.getAttribute('aria-pressed'))).toContain('true')
+    expect(marks.map(m => m.getAttribute('aria-pressed'))).toContain('true')
     // Its name says what it shows (r8 B5, MD8-26).
     const strike = named('To act: Strikebreaker')
     expect(strike.getAttribute('aria-pressed')).toBe('false')

@@ -27,7 +27,7 @@ export function GameSettingsDialog({
   gameId,
   description,
   open,
-  onOpenChange,
+  onOpenChange
 }: {
   gameId: string
   description: string | null
@@ -53,7 +53,7 @@ export function GameSettingsDialog({
               value={draft.description}
               rows={3}
               maxLength={GAME_MAX_DESCRIPTION}
-              onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+              onChange={e => setDraft({ ...draft, description: e.target.value })}
             />
           </Field>
           <CharactersLeft length={draft.description.length} max={GAME_MAX_DESCRIPTION} />
@@ -61,7 +61,7 @@ export function GameSettingsDialog({
         </>
       }
       confirmLabel={playGamesCopy('saveSettings')}
-      describeError={(err) => failureMessage(err, playGamesCopy('settingsNotSaved'))}
+      describeError={err => failureMessage(err, playGamesCopy('settingsNotSaved'))}
       onConfirm={async () => {
         await update(draft)
       }}
@@ -87,7 +87,7 @@ export function LeaveGameDialog({
   self,
   held,
   onClose,
-  onLeft,
+  onLeft
 }: {
   gameId: string
   gameName: string
@@ -108,7 +108,7 @@ export function LeaveGameDialog({
       {held !== undefined && held.home.length > 0 && (
         <Text variant="hint">
           {playGamesCopy(self ? 'goesBackToYours' : 'goesBackToTheirs', {
-            names: held.home.join(', '),
+            names: held.home.join(', ')
           })}
         </Text>
       )}
@@ -116,7 +116,7 @@ export function LeaveGameDialog({
         <Text variant="hint">
           {/* A removal is undone by rejoining (r6 C7, `rooms/game/rejoin.ts`); a leave is not (r8 C6). */}
           {playGamesCopy(self ? 'staysUnassigned' : 'staysUnassignedForRejoin', {
-            names: held.staying.join(', '),
+            names: held.staying.join(', ')
           })}
         </Text>
       )}
@@ -125,7 +125,7 @@ export function LeaveGameDialog({
   return (
     <ConfirmDialog
       open={member !== null}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) {
           onClose()
           setResetLink(false)
@@ -150,7 +150,7 @@ export function LeaveGameDialog({
             {/* The words name the tick and toggle it (`Checkbox words`, R16). */}
             <Checkbox
               checked={resetLink}
-              onChange={(e) => setResetLink(e.target.checked)}
+              onChange={e => setResetLink(e.target.checked)}
               words={playGamesCopy('resetInviteLinkToo')}
             />
           </>
@@ -159,7 +159,7 @@ export function LeaveGameDialog({
       confirmLabel={
         self ? playGamesCopy('leave') : playGamesCopy('removeWho', { name: member?.name ?? '' })
       }
-      describeError={(err) => failureMessage(err, playGamesCopy('couldNotLeave'))}
+      describeError={err => failureMessage(err, playGamesCopy('couldNotLeave'))}
       onConfirm={async () => {
         if (member === null) return
         if (self) {
@@ -177,7 +177,7 @@ export function LeaveGameDialog({
         await remove({ userId: member.userId })
         if (!resetLink) {
           toast.success(playGamesCopy('removedFrom', { name: member.name, game: gameName }), {
-            id: 'member-removed',
+            id: 'member-removed'
           })
           return
         }
@@ -185,11 +185,11 @@ export function LeaveGameDialog({
         try {
           await reset({ gameId })
           toast.success(playGamesCopy('removedAndReset', { name: member.name, game: gameName }), {
-            id: 'member-removed',
+            id: 'member-removed'
           })
         } catch {
           toast.warning(playGamesCopy('removedNotReset', { name: member.name, game: gameName }), {
-            id: 'member-removed',
+            id: 'member-removed'
           })
         }
       }}

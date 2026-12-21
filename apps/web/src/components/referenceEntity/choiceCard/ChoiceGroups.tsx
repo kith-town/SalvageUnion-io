@@ -28,7 +28,7 @@ import {
   getChoiceTableName,
   isMultiSelectChoice,
   resolveMultiSelectCap,
-  toggleSelection,
+  toggleSelection
 } from './choiceSelectionHelpers'
 
 /** An option's name: bold condensed caps, from the recipe. */
@@ -96,7 +96,7 @@ function resolveOptionEntity(option: ChoiceCardOption): RefEntity | undefined {
     const target = option.value.toLowerCase()
     const found = SalvageUnionReference.findIn(
       option.schema,
-      (e) => 'name' in e && String(e.name).toLowerCase() === target
+      e => 'name' in e && String(e.name).toLowerCase() === target
     )
     return found && 'id' in found && typeof found.id === 'string' ? (found as RefEntity) : undefined
   } catch {
@@ -110,7 +110,7 @@ const chosenValueStyle = {
   fontSize: fontSize.chip,
   lineHeight: '1rem',
   fontWeight: weight.bold,
-  color: color.ink,
+  color: color.ink
 } satisfies CSSProperties
 
 /** One option's cell: room above for the top rail. */
@@ -120,7 +120,7 @@ const optionCellStyle = { paddingTop: space[12] } satisfies CSSProperties
 const optionNameStyle = {
   color: color.ink,
   fontSize: fontSize.caption,
-  lineHeight: 1.15,
+  lineHeight: 1.15
 } satisfies CSSProperties
 
 /** Off a Page, an option's text at the card body's size. */
@@ -128,7 +128,7 @@ const optionTextStyle = {
   color: color.ink,
   fontSize: fontSize.chip,
   lineHeight: 1.5,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 /**
@@ -157,7 +157,7 @@ function ChoiceOption({
   disabled,
   onToggle,
   toneColor,
-  onPage,
+  onPage
 }: {
   label: string
   description?: string
@@ -242,7 +242,7 @@ function optionPaint(toneColor: string | undefined): Paint {
   return {
     background: band,
     color: onTone(band, 'ink') === 'paper' ? color.paper : color.ink,
-    ink: false,
+    ink: false
   }
 }
 
@@ -255,7 +255,7 @@ function ChoiceTextField({
   label,
   value,
   multiline,
-  onChange,
+  onChange
 }: {
   label: string
   value: string
@@ -266,9 +266,9 @@ function ChoiceTextField({
   return (
     <Field label={label} htmlFor={id}>
       {multiline ? (
-        <Textarea id={id} rows={2} value={value} onChange={(e) => onChange(e.target.value)} />
+        <Textarea id={id} rows={2} value={value} onChange={e => onChange(e.target.value)} />
       ) : (
-        <Input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
+        <Input id={id} value={value} onChange={e => onChange(e.target.value)} />
       )}
     </Field>
   )
@@ -286,7 +286,7 @@ function ChoiceOptionGroup({
   compact,
   toneColor,
   renderEntityOption,
-  onPage,
+  onPage
 }: {
   choice: RefObjectChoice
   selected: string[]
@@ -353,7 +353,7 @@ function ChoiceOptionGroup({
             nestedSize={compact ? 'mini' : 'compact'}
             peekAt={tablePeekAddress(tableEntity)}
             disabled={false}
-            onRollResult={readOnly ? undefined : (text) => onFreeTextChange(text)}
+            onRollResult={readOnly ? undefined : text => onFreeTextChange(text)}
           />
         )}
       </div>
@@ -369,7 +369,7 @@ function ChoiceOptionGroup({
   // (deselecting a chosen option stays available).
   const atCap = multi && typeof cap === 'number' && selected.length >= cap
   const options = getChoiceCardOptions(choice)
-  const entities = options.map((option) =>
+  const entities = options.map(option =>
     renderEntityOption ? resolveOptionEntity(option) : undefined
   )
   // On its Page an entity option is a contentful Mini a line wide (R39,
@@ -383,7 +383,7 @@ function ChoiceOptionGroup({
             color: color.wkMuted, // design-tokens-ignore(muted-note): the choice counter
             fontFamily: font.body,
             fontSize: fontSize.badge,
-            marginBottom: space[4],
+            marginBottom: space[4]
           }}
         >
           {counter}
@@ -407,7 +407,7 @@ function ChoiceOptionGroup({
                   chosen,
                   readOnly: !!readOnly,
                   disabled,
-                  onToggle,
+                  onToggle
                 })
               ) : (
                 <ChoiceOption
@@ -438,7 +438,7 @@ export function ChoiceGroups({
   compact,
   toneColor,
   renderEntityOption,
-  onPage,
+  onPage
 }: ChoiceGroupsProps) {
   const isControlled = controlled !== undefined
   const [internal, setInternal] = useState<ChoiceSelections>({})
@@ -463,7 +463,7 @@ export function ChoiceGroups({
           value,
           isMultiSelectChoice(choice),
           resolveMultiSelectCap(choice, parent)
-        ),
+        )
       })
     },
     [selections, commit, parent]
@@ -478,14 +478,14 @@ export function ChoiceGroups({
   if (choices.length === 0) return null
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? space[12] : space[16] }}>
-      {choices.map((choice) => (
+      {choices.map(choice => (
         <ChoiceOptionGroup
           key={choice.id}
           choice={choice}
           selected={selections[choice.id] ?? []}
           cap={resolveMultiSelectCap(choice, parent)}
-          onToggleOption={(value) => toggleOption(choice, value)}
-          onFreeTextChange={(value) => freeTextChange(choice, value)}
+          onToggleOption={value => toggleOption(choice, value)}
+          onFreeTextChange={value => freeTextChange(choice, value)}
           readOnly={readOnly}
           compact={compact}
           toneColor={toneColor}

@@ -24,7 +24,7 @@ import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
   makeSingleUnitStore,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { must } from '../../../components/__tests__/must'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
@@ -47,7 +47,7 @@ function makePilot(overrides: Partial<Pilot> = {}): Pilot {
     background: 'Union-born.',
     currentHP: 10,
     currentAP: 4,
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -111,8 +111,8 @@ describe('Pilot hero — HP/AP trackers', () => {
         currentHP: 10,
         injuries: [
           { severity: 'minor', note: 'sprain' },
-          { severity: 'major', note: 'shrapnel' },
-        ],
+          { severity: 'major', note: 'shrapnel' }
+        ]
       })
     )
     // current clamps to the derived max for display
@@ -147,7 +147,7 @@ describe('Pilot hero — TP tracker', () => {
       'pilot',
       pilot.id,
       {
-        trainingPoints: 3,
+        trainingPoints: 3
       },
       LIVE_SHEET_MANUAL
     )
@@ -172,7 +172,7 @@ describe('Pilot hero — identity used-toggles', () => {
       'pilot',
       pilot.id,
       {
-        usedToggles: { motto: true },
+        usedToggles: { motto: true }
       },
       LIVE_SHEET_MANUAL
     )
@@ -191,7 +191,7 @@ describe('Pilot hero — identity used-toggles', () => {
       'pilot',
       pilot.id,
       {
-        usedToggles: { motto: false, keepsake: true },
+        usedToggles: { motto: false, keepsake: true }
       },
       LIVE_SHEET_MANUAL
     )
@@ -215,7 +215,7 @@ const DEAD_INJURIES: Pilot['injuries'] = [
   { severity: 'major', note: '' },
   { severity: 'major', note: '' },
   { severity: 'major', note: '' },
-  { severity: 'major', note: '' },
+  { severity: 'major', note: '' }
 ]
 
 describe('Pilot hero — dead state', () => {

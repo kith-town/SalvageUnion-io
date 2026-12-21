@@ -77,7 +77,7 @@ async function ensureServiceWorkerControls(page: Page): Promise<boolean> {
 
   return await page
     .waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, {
-      timeout: 20_000,
+      timeout: 20_000
     })
     .then(() => true)
     .catch(() => false)
@@ -115,7 +115,7 @@ test.describe('the one install', { tag: '@pr' }, () => {
     expect(active, 'no service worker became active').toBe(true)
     // With no app tab open, the worker claims the page it installed from.
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, {
-      timeout: 20_000,
+      timeout: 20_000
     })
 
     await context.setOffline(true)
@@ -167,7 +167,7 @@ test.describe('signed out: the shell', { tag: '@pr' }, () => {
 
   test('an unvisited route also resolves offline — the shell is not one page', async ({
     page,
-    context,
+    context
   }) => {
     await openApp(page, '/')
 
@@ -200,7 +200,7 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
    */
   test('the open sheet stays up, and editable, when the network drops mid-session', async ({
     page,
-    context,
+    context
   }) => {
     await buildPilot(page, 'Lantern', 'Offline Keeper')
     await openSheetFor(page, 'Offline Keeper')
@@ -230,7 +230,7 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
 
     test('edits made offline survive a reload and reach the server on reconnect', async ({
       page,
-      context,
+      context
     }) => {
       await buildMech(page, 'Outbox Mule')
       await buildPilot(page, 'Ember', 'Kept On This Device')

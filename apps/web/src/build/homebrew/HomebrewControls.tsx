@@ -20,7 +20,7 @@ export function HomebrewControls({ appId, name }: HomebrewControlsProps) {
   const [reporting, setReporting] = useState(false)
   const hide = useServerAction((hidden: boolean) => setHidden({ appId, hidden }), {
     failure: buildHomebrewCopy('didNotSave'),
-    toastId: 'homebrew-hide',
+    toastId: 'homebrew-hide'
   })
 
   if (status === undefined) return null

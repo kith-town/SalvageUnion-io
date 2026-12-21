@@ -20,7 +20,7 @@ const ENTITY_FRAMES = [
   '.su-ec-frame',
   '.su-entity-mini__pill',
   '.su-entity-mini__body',
-  '.su-mini-group',
+  '.su-mini-group'
 ].join(',')
 
 /** `--color-ink-40` as computed: warm ink at 0.4. */

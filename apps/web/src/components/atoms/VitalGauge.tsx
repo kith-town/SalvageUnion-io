@@ -22,7 +22,7 @@ import {
   C_SHELL,
   C_VALUE,
   STEP,
-  STEPPERS,
+  STEPPERS
 } from './vitalGaugeCompact'
 import {
   CAPTION,
@@ -45,7 +45,7 @@ import {
   STEP_FULL,
   STEPPERS_END,
   STEPPERS_FULL,
-  SUB_LABEL,
+  SUB_LABEL
 } from './vitalGaugeFull'
 import {
   M_CELL,
@@ -54,7 +54,7 @@ import {
   M_LABEL,
   M_SHELL,
   M_VALUE,
-  miniColumns,
+  miniColumns
 } from './vitalGaugeMini'
 import { segment } from './vitalGaugeSegment'
 
@@ -191,7 +191,7 @@ export function VitalGauge({
   danger,
   size = 'full',
   style,
-  className,
+  className
 }: VitalGaugeProps) {
   const editable = !readOnly && onChange !== undefined
   const editableMax = !readOnly && onMaxChange !== undefined
@@ -313,12 +313,12 @@ export function VitalGauge({
   // it (`miniColumns`), lit from the first, and value/max under the block in
   // smaller type.
   if (size === 'mini') {
-    const cells = Array.from({ length: segCount }, (_, n) => n).map((i) =>
+    const cells = Array.from({ length: segCount }, (_, n) => n).map(i =>
       segment(i, trackSegmentState(i, shown, max, dangerFrom), M_CELL, editable)
     )
     const gridStyle = {
       ...M_GRID,
-      gridTemplateColumns: `repeat(${miniColumns(segCount)}, ${M_CELL_SIDE})`,
+      gridTemplateColumns: `repeat(${miniColumns(segCount)}, ${M_CELL_SIDE})`
     } satisfies CSSProperties
     return (
       // biome-ignore lint/a11y/useAriaPropsSupportedByRole: role is dynamically group|img — both support aria-label — but biome can't resolve the ternary
@@ -345,9 +345,9 @@ export function VitalGauge({
   if (size === 'compact') {
     const compactRows = (
       <>
-        {statBlockRowStarts(segCount).map((segRow) => (
+        {statBlockRowStarts(segCount).map(segRow => (
           <div key={segRow.start} style={C_ROW}>
-            {Array.from({ length: segRow.count }, (_, c) => segRow.start + c).map((i) =>
+            {Array.from({ length: segRow.count }, (_, c) => segRow.start + c).map(i =>
               segment(i, trackSegmentState(i, shown, max, dangerFrom), C_PIP, editable)
             )}
           </div>
@@ -405,14 +405,14 @@ export function VitalGauge({
   const trackStyle = {
     display: 'flex',
     flexDirection: 'column',
-    gap: trackGap,
+    gap: trackGap
   } satisfies CSSProperties
   const pipBase = { ...PIP, ...(isDense ? PIP_DENSE : PIP_ROOMY) } satisfies CSSProperties
   const fullRows = (
     <>
-      {statBlockRowStarts(segCount).map((segRow) => (
+      {statBlockRowStarts(segCount).map(segRow => (
         <div key={segRow.start} style={{ display: 'flex', gap: trackGap }}>
-          {Array.from({ length: segRow.count }, (_, c) => segRow.start + c).map((i) =>
+          {Array.from({ length: segRow.count }, (_, c) => segRow.start + c).map(i =>
             segment(i, trackSegmentState(i, shown, max, dangerFrom), pipBase, editable)
           )}
         </div>
@@ -453,7 +453,7 @@ export function VitalGauge({
             style={{
               fontWeight: weight.bold,
               color: isOver ? color.statusBad : color.ink,
-              fontSize: isDense ? fontSize.displayLg : fontSize.displayLg,
+              fontSize: isDense ? fontSize.displayLg : fontSize.displayLg
             }}
           >
             {shown}
@@ -472,7 +472,7 @@ export function VitalGauge({
               pattern="[0-9]*"
               enterKeyHint="done"
               value={maxDraft}
-              onChange={(event) => setMaxDraft(event.target.value)}
+              onChange={event => setMaxDraft(event.target.value)}
               onKeyDown={onMaxKeyDown}
               onBlur={commitMax}
               aria-label={atomsCopy('setMax', { label })}

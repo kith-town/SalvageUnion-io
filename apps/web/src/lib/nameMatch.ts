@@ -15,6 +15,6 @@ export function nameMatches(name: string, query: string): boolean {
   return matchSearchTokens(
     tokens,
     searchNameWords(lowered),
-    (token) => lowered.includes(token) || haystack.includes(token)
+    token => lowered.includes(token) || haystack.includes(token)
   ).matches
 }

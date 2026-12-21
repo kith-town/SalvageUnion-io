@@ -15,7 +15,7 @@ function l(type: LinkShape['type'], from: string, to: string): LinkShape {
     'mech-to-pilot': ['mech', 'pilot'],
     'pilot-to-crawler': ['pilot', 'crawler'],
     'mech-to-crawler': ['mech', 'crawler'],
-    'npc-to-crawler': ['npc', 'crawler'],
+    'npc-to-crawler': ['npc', 'crawler']
   } as const
   const [fromType, toType] = ends[type]
   return { type, from: { type: fromType, id: from }, to: { type: toType, id: to } }
@@ -29,17 +29,17 @@ function held(softLinks: LinkShape[]): HeldEntities {
     pilots: [{ id: 'p1', name: 'Mira Cole', gameId: null }],
     mechs: [
       { id: 'm1', name: 'Thresher', gameId: null },
-      { id: 'mg', name: 'Iron Mongrel', gameId: 'g1' },
+      { id: 'mg', name: 'Iron Mongrel', gameId: 'g1' }
     ],
     crawlers: [
       { id: 'c1', name: 'Big Sal', gameId: null },
-      { id: 'cg', name: '#430 Tenacity', gameId: 'g1' },
+      { id: 'cg', name: '#430 Tenacity', gameId: 'g1' }
     ],
     npcs: [
       { id: 'n1', name: 'Doc Ambrose', gameId: null },
-      { id: 'ng', name: 'Ilsa Varn', gameId: 'g1' },
+      { id: 'ng', name: 'Ilsa Varn', gameId: 'g1' }
     ],
-    softLinks,
+    softLinks
   }
 }
 
@@ -48,7 +48,7 @@ const PILOT = { type: 'pilot', id: 'p1' } as const
 describe('assignmentsClearedByMove', () => {
   test('a pilot moving into a game loses its pairing with a mech left in your shelves', () => {
     expect(assignmentsClearedByMove(held([l('mech-to-pilot', 'm1', 'p1')]), PILOT, G1)).toEqual([
-      { type: 'mech-to-pilot', other: { kind: 'mech', name: 'Thresher' } },
+      { type: 'mech-to-pilot', other: { kind: 'mech', name: 'Thresher' } }
     ])
   })
 
@@ -61,7 +61,7 @@ describe('assignmentsClearedByMove', () => {
       )
     ).toEqual([
       { type: 'mech-to-pilot', other: { kind: 'mech', name: 'Thresher' } },
-      { type: 'pilot-to-crawler', other: { kind: 'crawler', name: 'Big Sal' } },
+      { type: 'pilot-to-crawler', other: { kind: 'crawler', name: 'Big Sal' } }
     ])
   })
 
@@ -70,11 +70,11 @@ describe('assignmentsClearedByMove', () => {
       l('pilot-to-crawler', 'p1', 'c1'),
       l('mech-to-crawler', 'm1', 'c1'),
       // Somebody else's link entirely: not the crawler's to lose.
-      l('mech-to-crawler', 'mg', 'cg'),
+      l('mech-to-crawler', 'mg', 'cg')
     ]
     expect(assignmentsClearedByMove(held(links), { type: 'crawler', id: 'c1' }, G1)).toEqual([
       { type: 'pilot-to-crawler', other: { kind: 'pilot', name: 'Mira Cole' } },
-      { type: 'mech-to-crawler', other: { kind: 'mech', name: 'Thresher' } },
+      { type: 'mech-to-crawler', other: { kind: 'mech', name: 'Thresher' } }
     ])
   })
 
@@ -97,7 +97,7 @@ describe('assignmentsClearedByMove', () => {
 
   test('an other end this browser does not hold is cleared, and named by kind alone', () => {
     expect(assignmentsClearedByMove(held([l('mech-to-pilot', 'gone', 'p1')]), PILOT, G1)).toEqual([
-      { type: 'mech-to-pilot', other: { kind: 'mech', name: null } },
+      { type: 'mech-to-pilot', other: { kind: 'mech', name: null } }
     ])
   })
 })

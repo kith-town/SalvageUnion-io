@@ -21,7 +21,7 @@ import {
   PICKERS,
   QTY,
   TEXT_AFTER,
-  TEXT_TIGHT,
+  TEXT_TIGHT
 } from './economyStyles.model'
 import { EXOTIC_NAME } from './exoticNames.model'
 import { freshEntity } from './freshEntity.model'
@@ -34,11 +34,11 @@ import { freshEntity } from './freshEntity.model'
 export function ExoticTrade({ crawler, store }: { crawler: Crawler; store: UnitsStore }) {
   const storeState = store()
   const pool = crawler.scrapPool ?? {}
-  const held = EXOTIC_RESOURCES.filter((r) => exoticBucket(pool, r.key) > 0)
+  const held = EXOTIC_RESOURCES.filter(r => exoticBucket(pool, r.key) > 0)
   const [picked, setPicked] = useState<ExoticKey | null>(null)
   const [count, setCount] = useState(1)
   const [note, setNote] = useState<string | null>(null)
-  const resource = held.find((r) => r.key === picked) ?? held[0]
+  const resource = held.find(r => r.key === picked) ?? held[0]
   if (!resource)
     return note ? (
       <p role="status" style={TEXT_AFTER}>
@@ -63,7 +63,7 @@ export function ExoticTrade({ crawler, store }: { crawler: Crawler; store: Units
             count,
             name: EXOTIC_NAME[resource.key],
             scrap: result.scrap,
-            tl: result.tl,
+            tl: result.tl
           })
         )
         setCount(1)
@@ -84,16 +84,16 @@ export function ExoticTrade({ crawler, store }: { crawler: Crawler; store: Units
             id="trade-exotic"
             style={PICKER}
             value={resource.key}
-            onChange={(e) => {
+            onChange={e => {
               setPicked(e.target.value as ExoticKey)
               setCount(1)
             }}
           >
-            {held.map((r) => (
+            {held.map(r => (
               <option key={r.key} value={r.key}>
                 {buildSheetCopy('exoticInPool', {
                   name: EXOTIC_NAME[r.key],
-                  count: exoticBucket(pool, r.key),
+                  count: exoticBucket(pool, r.key)
                 })}
               </option>
             ))}
@@ -118,7 +118,7 @@ export function ExoticTrade({ crawler, store }: { crawler: Crawler; store: Units
             count,
             name: EXOTIC_NAME[resource.key],
             scrap: count,
-            tl: resource.tradeTl,
+            tl: resource.tradeTl
           })}
         </p>
         <Button

@@ -38,7 +38,7 @@ export function CrawlerTypeEditModal({
   open,
   onClose,
   crawler,
-  storeState,
+  storeState
 }: CrawlerTypeEditModalProps) {
   const [selected, setSelected] = useState<string | null>(crawler.type ?? null)
   const [confirming, setConfirming] = useState(false)
@@ -85,7 +85,7 @@ export function CrawlerTypeEditModal({
     <>
       <ModalShell
         open={open && !confirming}
-        onOpenChange={(next) => {
+        onOpenChange={next => {
           if (!next) onClose()
         }}
         title={crawlerCopy('changeCrawlerType')}
@@ -97,12 +97,12 @@ export function CrawlerTypeEditModal({
           mode="single"
           selected={selected ? [selected] : []}
           // Choose picks the type and asks at once: the confirm is its one guard.
-          onToggle={(ref) => {
+          onToggle={ref => {
             setSelected(ref)
             setConfirming(true)
           }}
           // The crawler record stores its type as a slug.
-          idOf={(item) => nameToSlug(item.name)}
+          idOf={item => nameToSlug(item.name)}
           // Five types — a Tech-Level / status facet row would be chrome over a
           // list short enough to read whole.
           facets={{ status: false, techLevel: false, traits: false }}
@@ -122,7 +122,7 @@ export function CrawlerTypeEditModal({
       <ConfirmDialog
         open={confirming && changed}
         // Backing out drops the pick: the picker shows the crawler's own type again.
-        onOpenChange={(next) => {
+        onOpenChange={next => {
           setConfirming(next)
           if (!next) setSelected(currentType)
         }}

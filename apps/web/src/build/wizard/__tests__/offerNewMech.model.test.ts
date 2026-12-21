@@ -21,10 +21,10 @@ describe('offerNewMechToPilot', () => {
   const pairs = () =>
     useUnits
       .getState()
-      .softLinks.filter((l) => l.type === 'mech-to-pilot')
-      .map((l) => [l.from.id, l.to.id])
+      .softLinks.filter(l => l.type === 'mech-to-pilot')
+      .map(l => [l.from.id, l.to.id])
   const settle = async (done: () => boolean) => {
-    for (let i = 0; i < 200 && !done(); i++) await new Promise((r) => setTimeout(r, 5))
+    for (let i = 0; i < 200 && !done(); i++) await new Promise(r => setTimeout(r, 5))
   }
 
   test('says the new mech has no pilot, and gives it to yours in one press', async () => {

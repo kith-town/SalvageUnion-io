@@ -21,7 +21,7 @@ export function CrewParty({
   gameId,
   pilotId,
   hrefFor,
-  ownerOf,
+  ownerOf
 }: {
   gameId: string
   pilotId: string
@@ -36,7 +36,7 @@ export function CrewParty({
             pilotId,
             listing,
             hrefFor,
-            playerOf: (id) => ownerOf?.('pilot', id)?.label,
+            playerOf: id => ownerOf?.('pilot', id)?.label
           })
         : null,
     [listing, pilotId, hrefFor, ownerOf]
@@ -52,7 +52,7 @@ export function CrewParty({
         <p className="su-dash-quiet">{buildSheetCopy('nobodyElseInThisGame')}</p>
       ) : (
         <MiniGrid label={buildSheetCopy('party')} edit={false}>
-          {party.map((member) => (
+          {party.map(member => (
             <li key={member.pilot.id} data-party-member="">
               <Entity
                 size="mini"
@@ -62,9 +62,9 @@ export function CrewParty({
                   ? { mode: { kind: 'link' as const, href: member.pilot.href } }
                   : {})}
                 {...(member.player ? { state: <Stat label={member.player} size="mini" /> } : {})}
-                relations={member.mechs.map((mech) =>
+                relations={member.mechs.map(mech =>
                   relation(`party-mech-${mech.id}`, buildSheetCopy('mech'), mech.name, {
-                    href: mech.href,
+                    href: mech.href
                   })
                 )}
               />

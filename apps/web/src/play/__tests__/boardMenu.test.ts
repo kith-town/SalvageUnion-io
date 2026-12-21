@@ -23,7 +23,7 @@ function link(type: string, from: string, to: string): CrewLink {
 /** Rook (mine) crews Hen; Vex (a crewmate's) too. */
 const pilots = [row('rook', ME, { name: 'Rook' }), row('vex', VEX_OWNER, { name: 'Vex' })]
 const crew = [link('pilot-to-crawler', 'rook', 'hen'), link('pilot-to-crawler', 'vex', 'hen')]
-const onHen = (...ids: string[]) => ids.map((id) => link('mech-to-crawler', id, 'hen'))
+const onHen = (...ids: string[]) => ids.map(id => link('mech-to-crawler', id, 'hen'))
 
 const assigned = mechFixture({ id: 'thresher', name: 'thresher' })
 
@@ -38,10 +38,10 @@ function sources(
     listing: {
       pilots,
       mechs,
-      softLinks: extra.links ?? [...crew, ...onHen(...mechs.map((m) => m.appId ?? ''))],
+      softLinks: extra.links ?? [...crew, ...onHen(...mechs.map(m => m.appId ?? ''))]
     },
     seats: extra.seats ?? [],
-    viewerId: ME,
+    viewerId: ME
   }
 }
 
@@ -50,7 +50,7 @@ function menuFor(mechs: CrewRow[], extra: Parameters<typeof sources>[1] = {}, me
 }
 
 function option(menu: ReturnType<typeof boardMenu>, mechId: string) {
-  const found = menu.find((o) => o.mechId === mechId)
+  const found = menu.find(o => o.mechId === mechId)
   if (found === undefined) throw new Error(`${mechId} is not listed`)
   return found
 }
@@ -90,7 +90,7 @@ describe('each state', () => {
 
   test('a mech another seat is boarded in is disabled, naming who', () => {
     const menu = menuFor([row('thresher', ME), row('hauler', VEX_OWNER)], {
-      seats: [{ pilotId: 'vex', mount: { kind: 'boarded', mechId: 'hauler' } }],
+      seats: [{ pilotId: 'vex', mount: { kind: 'boarded', mechId: 'hauler' } }]
     })
     expect(option(menu, 'hauler')).toMatchObject({ state: 'aboard', note: 'Vex is aboard' })
     expect(boardable(option(menu, 'hauler'))).toBe(false)
@@ -98,7 +98,7 @@ describe('each state', () => {
 
   test("the pilot's own seat is not another seat", () => {
     const menu = menuFor([row('thresher', ME)], {
-      seats: [{ pilotId: 'rook', mount: { kind: 'boarded', mechId: 'thresher' } }],
+      seats: [{ pilotId: 'rook', mount: { kind: 'boarded', mechId: 'thresher' } }]
     })
     expect(option(menu, 'thresher').state).toBe('yours')
   })
@@ -110,16 +110,16 @@ describe('what is listed, and in what order', () => {
       row('hauler', VEX_OWNER),
       row('spare', null),
       row('mine-too', ME),
-      row('thresher', ME),
+      row('thresher', ME)
     ])
-    expect(menu.map((o) => o.mechId)).toEqual(['thresher', 'mine-too', 'hauler', 'spare'])
+    expect(menu.map(o => o.mechId)).toEqual(['thresher', 'mine-too', 'hauler', 'spare'])
   })
 
   test('a mech on another crawler is not listed', () => {
     const menu = menuFor([row('thresher', ME), row('elsewhere', ME)], {
-      links: [...crew, ...onHen('thresher'), link('mech-to-crawler', 'elsewhere', 'other')],
+      links: [...crew, ...onHen('thresher'), link('mech-to-crawler', 'elsewhere', 'other')]
     })
-    expect(menu.map((o) => o.mechId)).toEqual(['thresher'])
+    expect(menu.map(o => o.mechId)).toEqual(['thresher'])
   })
 
   test('with no crawler, only your own mechs are listed', () => {
@@ -127,7 +127,7 @@ describe('what is listed, and in what order', () => {
       [row('thresher', ME), row('mine-too', ME), row('hauler', VEX_OWNER), row('spare', null)],
       { links: [] }
     )
-    expect(menu.map((o) => o.mechId)).toEqual(['thresher', 'mine-too'])
+    expect(menu.map(o => o.mechId)).toEqual(['thresher', 'mine-too'])
   })
 })
 
@@ -135,7 +135,7 @@ describe('the assigned mech', () => {
   test('is listed first', () => {
     expect(menuFor([row('thresher', ME)])[0]).toMatchObject({
       mechId: 'thresher',
-      state: 'yours',
+      state: 'yours'
     })
   })
 
@@ -143,9 +143,9 @@ describe('the assigned mech', () => {
     const menu = boardMenu({
       pilotId: 'rook',
       assigned: null,
-      sources: sources([row('spare', null), row('mine', ME)]),
+      sources: sources([row('spare', null), row('mine', ME)])
     })
-    expect(menu.map((o) => o.mechId)).toEqual(['mine', 'spare'])
+    expect(menu.map(o => o.mechId)).toEqual(['mine', 'spare'])
   })
 
   // A body saved before the flag moved onto the conditions list still reads destroyed.

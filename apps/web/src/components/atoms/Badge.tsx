@@ -43,7 +43,7 @@ const BADGE_TONES: Record<BadgeTone, string> = {
   game: 'su-badge--tone-game',
   ok: 'su-badge--tone-ok',
   warn: 'su-badge--tone-warn',
-  bad: 'su-badge--tone-bad',
+  bad: 'su-badge--tone-bad'
 }
 
 /** Per-surface geometry — every chip is a fixed 22px, rounded-badge stamp-chip. */
@@ -53,7 +53,7 @@ const BADGE_SURFACE: Record<BadgeSurface, string> = {
   outline: 'su-badge--outline',
   tone: 'su-badge--tone',
   // Its ground is a style object (`QUIET_GROUND`): nothing on a chip changes it.
-  quiet: 'su-badge--quiet',
+  quiet: 'su-badge--quiet'
 }
 
 /**
@@ -71,14 +71,14 @@ const QUIET_GROUND = { backgroundColor: color.wkBg } satisfies CSSProperties
 const STAMP_SIZE: Record<StampSize, string> = {
   full: cn(SIZE_INLINE_PADDING.full, SIZE_TYPE.full.label),
   compact: cn(SIZE_INLINE_PADDING.compact, SIZE_TYPE.compact.label),
-  mini: cn(SIZE_INLINE_PADDING.mini, SIZE_TYPE.mini.label),
+  mini: cn(SIZE_INLINE_PADDING.mini, SIZE_TYPE.mini.label)
 }
 
 /** Stamp plate fills — the square label/header shape. */
 const STAMP_SURFACE: Record<StampSurface, string> = {
   solid: 'su-badge--stamp-solid',
   inverse: 'su-badge--inverse',
-  dashed: 'su-badge--dashed',
+  dashed: 'su-badge--dashed'
 }
 
 /** The tech-level swatch: a 14px ink-ruled square before the label. */
@@ -90,7 +90,7 @@ const SWATCH = {
   display: 'block',
   flexShrink: 0,
   height: space[14],
-  width: space[14],
+  width: space[14]
 } satisfies CSSProperties
 
 /** The rounded chip (default): a keyword / status / action-economy stamp-chip. */

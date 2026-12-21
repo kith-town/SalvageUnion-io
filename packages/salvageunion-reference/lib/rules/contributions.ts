@@ -138,7 +138,7 @@ export function abilityContributions(
         ref,
         stat,
         amount,
-        copies: 1,
+        copies: 1
       })
     }
   }
@@ -195,7 +195,7 @@ export function installedContributions(
         ref,
         stat,
         amount,
-        copies: c.stacks === false ? 1 : copies,
+        copies: c.stacks === false ? 1 : copies
       })
     }
   }

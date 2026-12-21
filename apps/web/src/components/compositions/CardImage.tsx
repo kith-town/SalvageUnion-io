@@ -5,7 +5,7 @@ import {
   CARD_IMAGE_CONTAINER_WIDTH,
   cardImageSizes,
   heroImageSizes,
-  plateImageSizes,
+  plateImageSizes
 } from './cardImageSizes'
 import { heroArtCrop } from './heroArtCrop'
 
@@ -61,7 +61,7 @@ const IMG = {
   objectFit: 'contain',
   transitionProperty: 'opacity',
   transitionTimingFunction: ease,
-  transitionDuration: 'var(--dur-fast)',
+  transitionDuration: 'var(--dur-fast)'
 } satisfies CSSProperties
 
 export function CardImage({
@@ -72,7 +72,7 @@ export function CardImage({
   aside,
   hero,
   plate,
-  bare = false,
+  bare = false
 }: CardImageProps) {
   const [showImage, setShowImage] = useState(true)
   // The fade-in is a CLIENT-ONLY enhancement, so it starts already-`loaded` on
@@ -161,7 +161,7 @@ export function CardImage({
         style={{
           position: 'relative',
           overflow: 'hidden',
-          ...(loaded ? {} : { minHeight: compact ? 120 : 200 }),
+          ...(loaded ? {} : { minHeight: compact ? 120 : 200 })
         }}
       >
         <img

@@ -27,7 +27,7 @@ export function PatternShelf({
   games,
   action,
   line,
-  remove,
+  remove
 }: {
   patterns: readonly MechPattern[]
   /** Who can see each; undefined while it loads, or with no server to ask. */
@@ -50,28 +50,28 @@ export function PatternShelf({
 }) {
   const [sort, setSort] = useState<LedgerSort | undefined>(undefined)
   // A delete held under its notice's Undo is gone from the shelf (r6 E3).
-  const held = useHeldDeletes((s) => s.held)
-  const kept = patterns.filter((p) => !held.has(p.id))
+  const held = useHeldDeletes(s => s.held)
+  const kept = patterns.filter(p => !held.has(p.id))
   const find = useShelfFind(buildShelvesCopy('findAPattern'), kept.length)
   // Its Used by: how many of the account's Mechs were built from it (r7 G2).
-  const mechs = useUnits((s) => s.mechs)
-  const lines = kept.map((pattern) => ({
+  const mechs = useUnits(s => s.mechs)
+  const lines = kept.map(pattern => ({
     pattern,
     name: pattern.name,
-    ...patternLine(pattern, sharing, games, mechs),
+    ...patternLine(pattern, sharing, games, mechs)
   }))
   // Its find box keeps the lines whose name, chassis or description match (r5 D4).
-  const rows = lines.filter((row) =>
+  const rows = lines.filter(row =>
     findMatches(find.query, [row.name, row.values.chassis, row.pattern.notes])
   )
   const sorted = sortShelfRows(rows, sort, (row, key) =>
     key === buildShelvesCopy('cost') ? row.values.scrapSort : row.values[key]
   )
   const select = useShelfSelect(
-    sorted.map((row) => row.pattern.id),
-    kept.map((p) => p.id),
+    sorted.map(row => row.pattern.id),
+    kept.map(p => p.id),
     () => true,
-    remove && ((ids) => remove(kept.filter((p) => ids.includes(p.id))))
+    remove && (ids => remove(kept.filter(p => ids.includes(p.id))))
   )
   const shelfRow = ({ pattern, values, saved, over, about }: (typeof lines)[number]) => {
     const { under, ...rest } = line(pattern, over)
@@ -79,7 +79,7 @@ export function PatternShelf({
       id: pattern.id,
       name: pattern.name,
       href: savedPatternHref(pattern.id),
-      cells: PATTERN_COLUMNS.map((column) =>
+      cells: PATTERN_COLUMNS.map(column =>
         column.key === 'saved'
           ? saved
           : column.key === buildShelvesCopy('cost')
@@ -96,7 +96,7 @@ export function PatternShelf({
             {under}
           </>
         ),
-      ...rest,
+      ...rest
     }
   }
   return (
@@ -114,10 +114,10 @@ export function PatternShelf({
       }
       find={find.field}
       sort={sort}
-      onSort={(key) => setSort(nextSort(sort, key))}
+      onSort={key => setSort(nextSort(sort, key))}
       select={select}
       rows={sorted.map(shelfRow)}
-      sizer={lines.filter((row) => !rows.includes(row)).map(shelfRow)}
+      sizer={lines.filter(row => !rows.includes(row)).map(shelfRow)}
     />
   )
 }

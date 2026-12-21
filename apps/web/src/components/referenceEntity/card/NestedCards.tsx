@@ -22,7 +22,7 @@ import { nestsMinis } from './nestingLevel'
 import type {
   NestedCard,
   ReferenceCardEntity,
-  ReferenceEntityCardHideConfig,
+  ReferenceEntityCardHideConfig
 } from './referenceEntityCardTypes'
 import type { DroneLoadout } from './resolveNestedEntities'
 import { stripHostParenthetical } from './stripHostParenthetical'
@@ -73,7 +73,7 @@ export type NestedWrite = {
 const STACK_MARGIN: Record<Size, string> = {
   full: `${space[4]} ${space[14]} ${space[14]}`,
   compact: `${space[2]} ${space[12]} ${space[12]}`,
-  mini: `${space[2]} ${space[8]} ${space[8]}`,
+  mini: `${space[2]} ${space[8]} ${space[8]}`
 }
 
 /**
@@ -90,7 +90,7 @@ const stack = (size: Size, flush: boolean): CSSProperties => ({
   display: 'flex',
   flexDirection: 'column',
   gap: flush ? space[12] : space[14],
-  ...(flush ? {} : { margin: STACK_MARGIN[size] }),
+  ...(flush ? {} : { margin: STACK_MARGIN[size] })
 })
 
 /**
@@ -103,7 +103,7 @@ const stack = (size: Size, flush: boolean): CSSProperties => ({
 export function CardStack({
   size,
   flush = false,
-  children,
+  children
 }: {
   size: Size
   flush?: boolean
@@ -121,7 +121,7 @@ export function CardLead({
   bare,
   nested,
   table,
-  size,
+  size
 }: {
   /** Nothing (no body, no sub-line) pads the head. */
   bare: boolean
@@ -165,7 +165,7 @@ function PeekMinis({ entities }: { entities: ReferenceCardEntity[] }) {
 export function EmbeddedNpcMinis({
   entities,
   host,
-  peekAt,
+  peekAt
 }: {
   entities: ReferenceCardEntity[]
   host: NestedCardHost
@@ -195,7 +195,7 @@ function NestedCardList({
   entities,
   seal,
   host,
-  write,
+  write
 }: {
   entities: ReferenceCardEntity[]
   seal?: { label: string; tone: string }
@@ -206,7 +206,7 @@ function NestedCardList({
   // A Peek draws its children as Minis only (E16).
   if (useContext(InsidePeekContext)) return <PeekMinis entities={entities} />
   if (nestsMinis(host)) {
-    return <NestedMinis items={entities.map((data) => ({ data }))} host={host} />
+    return <NestedMinis items={entities.map(data => ({ data }))} host={host} />
   }
   return entities.map((nested, index) => (
     <NestedCard
@@ -258,7 +258,7 @@ function NestedMinis({ items, host }: { items: NestedMiniItem[]; host: NestedCar
 function NestedMini({
   data,
   title: titleOverride,
-  host,
+  host
 }: {
   data: ReferenceCardEntity
   title: string | undefined
@@ -281,7 +281,7 @@ function NestedMini({
       : {
           kind: 'link',
           onOpen: () => setOpen(true),
-          attrs: { 'aria-label': `Open ${title}` },
+          attrs: { 'aria-label': `Open ${title}` }
         }
   return (
     <>
@@ -317,7 +317,7 @@ export function NestedCardGroup({
   entities,
   seal,
   host,
-  write,
+  write
 }: {
   entities: ReferenceCardEntity[]
   seal?: { label: string; tone: string }
@@ -346,7 +346,7 @@ export function DroneCards({ drones, host }: { drones: DroneLoadout[]; host: Nes
   if (insidePeek) {
     return (
       <CardStack size={host.size}>
-        <PeekMinis entities={drones.map((info) => info.drone)} />
+        <PeekMinis entities={drones.map(info => info.drone)} />
       </CardStack>
     )
   }
@@ -354,7 +354,7 @@ export function DroneCards({ drones, host }: { drones: DroneLoadout[]; host: Nes
     return (
       <CardStack size={host.size}>
         <NestedMinis
-          items={drones.map((info) => ({ data: info.drone, title: info.instanceName }))}
+          items={drones.map(info => ({ data: info.drone, title: info.instanceName }))}
           host={host}
         />
       </CardStack>
@@ -396,7 +396,7 @@ export function DroneCards({ drones, host }: { drones: DroneLoadout[]; host: Nes
  */
 export function InlineActions({
   actions,
-  host,
+  host
 }: {
   actions: ReferenceCardEntity[]
   host: NestedCardHost
@@ -435,7 +435,7 @@ export function ActionMinis({
   hostName,
   chassisName,
   hostDown,
-  grid = false,
+  grid = false
 }: {
   actions: readonly ReferenceCardEntity[]
   /** The size a table opens at. */
@@ -481,9 +481,9 @@ export function ActionMinis({
                       inline
                       peekAt={tablePeekAddress(action)}
                     />
-                  ),
+                  )
                 }
-              : {}),
+              : {})
           }}
         />
       </li>

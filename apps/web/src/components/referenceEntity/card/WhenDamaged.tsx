@@ -7,7 +7,7 @@ import { TraitProse } from '../../TraitProse'
 const EFFECT = {
   color: color.ink,
   lineHeight: 1.5,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 /** On a page, at the page's reading size: the prose column's, as its Bay
@@ -15,7 +15,7 @@ const EFFECT = {
 const EFFECT_PAGE = {
   ...EFFECT,
   fontSize: 'inherit',
-  lineHeight: 'inherit',
+  lineHeight: 'inherit'
 } satisfies CSSProperties
 
 /** In a card (a live sheet's bay, a Peek), at the card body's size. */
@@ -40,7 +40,7 @@ export function WhenDamaged({
   subject,
   onPage = false,
   fold,
-  size,
+  size
 }: {
   effect: string
   /** The bay's name, so each bay's fold is named for it ("Expand Pilot Bay When Damaged"). */

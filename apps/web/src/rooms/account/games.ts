@@ -24,7 +24,7 @@ export class AccountGames {
   list(): string[] {
     return this.sql
       .exec<{ game_id: string }>('select game_id from games order by joined_at, game_id')
-      .map((row) => row.game_id)
+      .map(row => row.game_id)
   }
 
   /** Whether the room is claimed and has not yet seeded its list from the shared database. */

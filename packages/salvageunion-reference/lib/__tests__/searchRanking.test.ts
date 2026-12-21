@@ -9,7 +9,7 @@ import {
   searchSquashedName,
   searchWordStem,
   suggestSearchQuery,
-  tokenizeSearchQuery,
+  tokenizeSearchQuery
 } from '../searchRanking'
 import { searchNamesTerm, searchTermScore } from '../searchTerms'
 
@@ -17,7 +17,7 @@ describe('tokenizeSearchQuery', () => {
   test('lowers, trims and splits on whitespace', () => {
     expect(tokenizeSearchQuery('  Heavy   LASER ')).toEqual({
       loweredQuery: 'heavy laser',
-      tokens: ['heavy', 'laser'],
+      tokens: ['heavy', 'laser']
     })
   })
 
@@ -38,7 +38,7 @@ describe('matchSearchTokens', () => {
   test('every token must land (AND)', () => {
     expect(matchSearchTokens(['heavy', 'laser'], [], literal('heavy arc laser'))).toEqual({
       matches: true,
-      usedTypo: false,
+      usedTypo: false
     })
     expect(matchSearchTokens(['heavy', 'plasma'], [], literal('heavy arc laser')).matches).toBe(
       false
@@ -48,7 +48,7 @@ describe('matchSearchTokens', () => {
   test('a 4+ character token may be one edit from a NAME word', () => {
     expect(matchSearchTokens(['hellfyre'], ['hellfire'], literal(''))).toEqual({
       matches: true,
-      usedTypo: true,
+      usedTypo: true
     })
   })
 
@@ -180,7 +180,7 @@ describe('scoreSearchMatch', () => {
     const owner = score('system and software hacker', 'hacker', { schemaName: 'abilities' })
     const table = score('system and software hacker', 'hacker', {
       schemaName: 'roll-tables',
-      embedded: true,
+      embedded: true
     })
     expect(table).toBe(owner - 1)
     // A table under its own heading keeps the rules' place.
@@ -200,7 +200,7 @@ describe('question filler and word forms', () => {
       loweredQuery: 'salvaging',
       tokens: ['salvaging'],
       rawQuery: 'how does salvaging work?',
-      question: true,
+      question: true
     })
     // Nothing but filler: the query is matched as typed.
     expect(tokenizeSearchQuery('the works')?.tokens).toEqual(['the', 'works'])
@@ -211,14 +211,14 @@ describe('question filler and word forms', () => {
       loweredQuery: 'mech 0 sp',
       tokens: ['mech', '0', 'sp'],
       rawQuery: 'what happens when my mech hits 0 sp',
-      question: true,
+      question: true
     })
     expect(tokenizeSearchQuery('my mech has no energy points left?')?.tokens).toEqual([
       'mech',
       'no',
       'energy',
       'points',
-      'left',
+      'left'
     ])
     // A short query keeps a rule's own words: "hit" is Hit Points', not a question's.
     expect(tokenizeSearchQuery('hit points')?.tokens).toEqual(['hit', 'points'])
@@ -263,7 +263,7 @@ describe('question filler and word forms', () => {
     const literal = (text: string) => (token: string) => text.includes(token)
     expect(matchSearchTokens(['overheating'], [], literal('your reactor may overheat'))).toEqual({
       matches: true,
-      usedTypo: false,
+      usedTypo: false
     })
   })
 
@@ -291,7 +291,7 @@ describe('searchOneSlipAway (r3 D1)', () => {
   test('matchSearchTokens forgives a swap in a name word', () => {
     expect(matchSearchTokens(['exlposive'], ['explosive'], () => false)).toEqual({
       matches: true,
-      usedTypo: true,
+      usedTypo: true
     })
   })
 })
@@ -353,7 +353,7 @@ describe('everyday phrasing (r8 G1)', () => {
   test('a word naming a kind is read as the kind, the rest as the query', () => {
     expect(searchKindQuery(tokenizeSearchQuery('engineer class'))).toEqual({
       schemaName: 'classes',
-      query: 'engineer',
+      query: 'engineer'
     })
     expect(searchKindQuery(tokenizeSearchQuery('Railgun systems'))?.schemaName).toBe('systems')
     expect(searchKindQuery(tokenizeSearchQuery('hot trait'))?.query).toBe('hot')
@@ -368,12 +368,10 @@ describe('everyday phrasing (r8 G1)', () => {
   test('another form of the word finds it: "grapple" finds Grappling', () => {
     const text = 'grappling harpoon fires a hook'
     expect(
-      matchSearchTokens(['grapple'], ['grappling', 'harpoon'], (t) => text.includes(t)).matches
+      matchSearchTokens(['grapple'], ['grappling', 'harpoon'], t => text.includes(t)).matches
     ).toBe(true)
     // A short word is not cut to a stub: "move" never finds "mov…".
-    expect(matchSearchTokens(['move'], ['removal'], (t) => 'removal'.includes(t)).matches).toBe(
-      false
-    )
+    expect(matchSearchTokens(['move'], ['removal'], t => 'removal'.includes(t)).matches).toBe(false)
     const grapple = tokenizeSearchQuery('grapple')
     if (!grapple) throw new Error('blank query in test')
     expect(

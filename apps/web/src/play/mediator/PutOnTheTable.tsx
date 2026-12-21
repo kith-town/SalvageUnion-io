@@ -22,7 +22,7 @@ const STACK = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[12],
-  padding: space[12],
+  padding: space[12]
 } satisfies CSSProperties
 
 const ROW = {
@@ -30,7 +30,7 @@ const ROW = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: space[8],
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 const LIST = {
@@ -39,7 +39,7 @@ const LIST = {
   gap: space[6],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 export function PutOnTheTable({ mediator }: { mediator: PlayMediator }) {
@@ -47,21 +47,21 @@ export function PutOnTheTable({ mediator }: { mediator: PlayMediator }) {
   const { gameId, canWrite, scene } = mediator
   const put = useServerAction(useTableAct('scenes.putOnTable', gameId), {
     failure: momentCopy('putDidNotLand'),
-    toastId: 'table-put',
+    toastId: 'table-put'
   })
   const hold = useServerAction(useTableAct('scenes.hold', gameId), {
     failure: momentCopy('putDidNotLand'),
-    toastId: 'table-hold',
+    toastId: 'table-hold'
   })
   const ask = useServerAction(useTableAct('scenes.askRoll', gameId), {
     failure: momentCopy('askDidNotLand'),
-    toastId: 'table-ask',
+    toastId: 'table-ask'
   })
   const tables = SalvageUnionReference.RollTables.all()
   const [table, setTable] = useState(tables[0]?.name ?? '')
   const seats = mediator.seats
   const [seatId, setSeatId] = useState<string | null>(null)
-  const seat = seats.find((s) => s.pilotId === seatId) ?? seats[0] ?? null
+  const seat = seats.find(s => s.pilotId === seatId) ?? seats[0] ?? null
   const [asked, setAsked] = useState(tables[0]?.name ?? '')
   const off = !canWrite || put.pending
   const onTable = scene.onTable ?? null
@@ -87,7 +87,7 @@ export function PutOnTheTable({ mediator }: { mediator: PlayMediator }) {
           <EmptyState variant="inline" body={momentCopy('noNpcToReveal')} />
         ) : (
           <ul style={LIST}>
-            {npcs.map((npc) => (
+            {npcs.map(npc => (
               <li key={npc.id} style={ROW}>
                 <span>{npc.name}</span>
                 <Button
@@ -105,8 +105,8 @@ export function PutOnTheTable({ mediator }: { mediator: PlayMediator }) {
       </section>
       <div style={ROW}>
         <Field label={momentCopy('aRollTable')} htmlFor={`${id}-table`}>
-          <Select id={`${id}-table`} value={table} onChange={(e) => setTable(e.target.value)}>
-            {tables.map((t) => (
+          <Select id={`${id}-table`} value={table} onChange={e => setTable(e.target.value)}>
+            {tables.map(t => (
               <option key={t.name} value={t.name}>
                 {t.name}
               </option>
@@ -132,9 +132,9 @@ export function PutOnTheTable({ mediator }: { mediator: PlayMediator }) {
               <Select
                 id={`${id}-seat`}
                 value={seat.pilotId}
-                onChange={(e) => setSeatId(e.target.value)}
+                onChange={e => setSeatId(e.target.value)}
               >
-                {seats.map((s) => (
+                {seats.map(s => (
                   <option key={s.pilotId} value={s.pilotId}>
                     {s.name}
                   </option>
@@ -142,8 +142,8 @@ export function PutOnTheTable({ mediator }: { mediator: PlayMediator }) {
               </Select>
             </Field>
             <Field label={momentCopy('aRollTable')} htmlFor={`${id}-ask`}>
-              <Select id={`${id}-ask`} value={asked} onChange={(e) => setAsked(e.target.value)}>
-                {tables.map((t) => (
+              <Select id={`${id}-ask`} value={asked} onChange={e => setAsked(e.target.value)}>
+                {tables.map(t => (
                   <option key={t.name} value={t.name}>
                     {t.name}
                   </option>

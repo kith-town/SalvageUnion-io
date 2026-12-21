@@ -12,7 +12,7 @@ const ref = (schemaName: EntitySchemaName, name: string): EntityRef => ({
   schemaName,
   id: `${schemaName}-${name}`,
   slug: name.toLowerCase().replaceAll(' ', '-'),
-  name,
+  name
 })
 
 const entry = (
@@ -28,7 +28,7 @@ const index: NameRefIndex = {
   'critical damage': [entry('roll-tables', 'Critical Damage', { noun: 'Table', nounInLink: true })],
   morale: [
     entry('keywords', 'morale'),
-    entry('roll-tables', 'Morale', { noun: 'Table', needsNoun: true, nounInLink: true }),
+    entry('roll-tables', 'Morale', { noun: 'Table', needsNoun: true, nounInLink: true })
   ],
   close: [entry('distances', 'Close', { noun: 'Range', range: true })],
   repair: [entry('abilities', 'Repair', { noun: 'Ability', needsNoun: true })],
@@ -37,14 +37,14 @@ const index: NameRefIndex = {
   system: [entry('keywords', 'system')],
   intact: [entry('keywords', 'intact')],
   'a.i. personality': [
-    entry('roll-tables', 'A.I. Personality', { noun: 'Table', nounInLink: true }),
+    entry('roll-tables', 'A.I. Personality', { noun: 'Table', nounInLink: true })
   ],
-  '.50 cal machine gun': [entry('systems', '.50 Cal Machine Gun', { noun: 'System' })],
+  '.50 cal machine gun': [entry('systems', '.50 Cal Machine Gun', { noun: 'System' })]
 }
 
 /** Each match as the words it links and the kind it means. */
 const linked = (text: string, owner?: string) =>
-  findNameRefs(text, index, [], owner).map((m) => [text.slice(m.start, m.end), m.ref.schemaName])
+  findNameRefs(text, index, [], owner).map(m => [text.slice(m.start, m.end), m.ref.schemaName])
 
 describe('findNameRefs', () => {
   test('links a trait the prose names, the name alone, never the noun after it', () => {
@@ -55,7 +55,7 @@ describe('findNameRefs', () => {
     ).toEqual([
       ['Dependable', 'traits'],
       ['Critical Damage Table', 'roll-tables'],
-      ['Heat Checks', 'keywords'],
+      ['Heat Checks', 'keywords']
     ])
   })
 
@@ -99,14 +99,14 @@ describe('findNameRefs', () => {
 
   test('finds a name whose first word carries punctuation', () => {
     expect(linked('Roll on the A.I. Personality Table')).toEqual([
-      ['A.I. Personality Table', 'roll-tables'],
+      ['A.I. Personality Table', 'roll-tables']
     ])
   })
 
   test("never links its owner's name; a namesake only by its noun", () => {
     expect(linked('the Morale of the crew', 'keywords-morale')).toEqual([])
     expect(linked('roll on the Morale Table', 'keywords-morale')).toEqual([
-      ['Morale Table', 'roll-tables'],
+      ['Morale Table', 'roll-tables']
     ])
   })
 

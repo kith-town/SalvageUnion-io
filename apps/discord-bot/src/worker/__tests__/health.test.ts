@@ -32,7 +32,7 @@ function envWith(overrides: Partial<Env> = {}): Env {
     DISCORD_APPLICATION_ID: '111111111111111111',
     DISCORD_TOKEN: 'a-token',
     SITE: { answer: async () => null },
-    ...overrides,
+    ...overrides
   } as Env
 }
 
@@ -74,7 +74,7 @@ describe('/health', () => {
 
   test.each([
     ['a Discord outage', 500],
-    ['a rate limit', 429],
+    ['a rate limit', 429]
   ])('503s on %s, reporting the status without retrying', async (_label, status) => {
     let calls = 0
     stubFetch(async () => {

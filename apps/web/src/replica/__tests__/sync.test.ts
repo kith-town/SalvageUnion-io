@@ -14,7 +14,7 @@ import {
   subscribeSync,
   syncStatusOf,
   WritesBlockedOffline,
-  writable,
+  writable
 } from '../sync'
 
 afterEach(() => {
@@ -26,7 +26,7 @@ const inputs = (over: Partial<SyncInputs>): SyncInputs => ({
   signedIn: false,
   online: true,
   storedSession: false,
-  ...over,
+  ...over
 })
 
 describe('syncStatusOf', () => {

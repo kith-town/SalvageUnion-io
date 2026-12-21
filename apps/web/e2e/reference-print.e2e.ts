@@ -9,7 +9,7 @@ test.use({ account: 'anonymous' })
  */
 test.describe('Reference print', () => {
   test('a filtered listing prints without the site chrome and says its filter', {
-    tag: '@pr',
+    tag: '@pr'
   }, async ({ page }) => {
     await page.setViewportSize({ width: 794, height: 1123 })
     await page.goto('/chassis/?tl=2')

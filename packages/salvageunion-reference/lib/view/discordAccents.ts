@@ -34,7 +34,7 @@ export const DISCORD_TONE_ACCENT: Readonly<Record<string, number>> = {
   'tl-n': 0x8664a9,
   'wk-line': 0x8fc3d8,
   ink: 0x8fc3d8,
-  'ink-2': 0x8fc3d8,
+  'ink-2': 0x8fc3d8
 }
 
 /** A tone's accent; an unknown tone takes the rules blue. */
@@ -58,7 +58,7 @@ export const DISCORD_ROLL_ACCENT = {
   /** 2–5 · Failure — ember, `--color-status-warn`. */
   failure: 0xc07a2f,
   /** 1 · Cascade Failure — brick, `--color-status-bad`. */
-  cascade: 0xb0432b,
+  cascade: 0xb0432b
 } as const
 
 /**

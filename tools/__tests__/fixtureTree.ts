@@ -12,7 +12,7 @@ export function fixtureTrees(prefix: string): (files: Record<string, string>) =>
   afterAll(() => {
     for (const root of roots) rmSync(root, { recursive: true, force: true })
   })
-  return (files) => {
+  return files => {
     const root = mkdtempSync(join(tmpdir(), `${prefix}-`))
     roots.push(root)
     writeTree(root, files)
@@ -41,6 +41,6 @@ export function captured(): {
     log: (...parts) => out.push(parts.map(String).join(' ')),
     error: (...parts) => err.push(parts.map(String).join(' ')),
     out,
-    err,
+    err
   }
 }

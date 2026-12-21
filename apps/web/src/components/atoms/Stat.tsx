@@ -52,21 +52,21 @@ const STATE_BORDER_CLASS: Record<StatBorderState, string | undefined> = {
   good: 'su-stat-cell--good',
   modified: undefined,
   caution: 'su-stat-cell--caution',
-  critical: 'su-stat-cell--critical',
+  critical: 'su-stat-cell--critical'
 }
 
 /** The cell's height, its Size's (`.su-stat-cell--<size>`), as a button's at that Size. */
 const CELL_SIZE: Record<Size, string> = {
   full: 'su-stat-cell--full',
   compact: 'su-stat-cell--compact',
-  mini: 'su-stat-cell--mini',
+  mini: 'su-stat-cell--mini'
 }
 
 /** The plate halves' type, by rung (`.su-stat-plate--<rung>`). */
 const PLATE_SIZE: Record<Size, string> = {
   full: 'su-stat-plate--full',
   compact: 'su-stat-plate--compact',
-  mini: 'su-stat-plate--mini',
+  mini: 'su-stat-plate--mini'
 }
 
 /** `modified`'s extra 1px ink ring rides a class, not the style object. */
@@ -215,7 +215,7 @@ function HorizontalValue({
   typeable = false,
   hoverText,
   wrap = false,
-  className,
+  className
 }: HorizontalValueProps) {
   // The hover explanation rides the OUTERMOST node of whichever anatomy we
   // return, so it works on the bare cell, the running-text finish and the
@@ -367,7 +367,7 @@ function HorizontalValue({
   const stepStyle = {
     fontSize: size === 'mini' ? fontSize.chip : fontSize.body,
     lineHeight: size === 'mini' ? LINE_HEIGHT_XS : LINE_HEIGHT_SM,
-    width: size === 'mini' ? space[16] : space[20],
+    width: size === 'mini' ? space[16] : space[20]
   } satisfies CSSProperties
 
   const stepName = stepperLabel ?? label
@@ -390,7 +390,7 @@ function HorizontalValue({
       <StepButton
         fit="cell"
         aria-label={atomsCopy('increase', { stepName })}
-        onClick={(event) => {
+        onClick={event => {
           const next = Math.min(top, numericValue + step)
           press(next)(event)
           // At the ceiling the + turns off: the focus steps to its − rather

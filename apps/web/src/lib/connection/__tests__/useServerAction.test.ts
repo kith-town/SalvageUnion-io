@@ -29,9 +29,9 @@ const serverMocks = await installServerMocks({
       ...realObservability,
       captureException: (error: unknown) => {
         captured.push(error)
-      },
-    }),
-  },
+      }
+    })
+  }
 })
 
 const { WritesBlockedOffline } = await import('../../../replica/sync')
@@ -138,8 +138,8 @@ describe('useServerAction', () => {
   test('is pending from the press until the write settles', async () => {
     let land: (value: string) => void = () => {}
     const hook = renderHook(() =>
-      useServerAction(() => new Promise<string>((resolve) => (land = resolve)), {
-        failure: FAILURE,
+      useServerAction(() => new Promise<string>(resolve => (land = resolve)), {
+        failure: FAILURE
       })
     )
     let running: Promise<ServerActionResult<string>> = Promise.resolve({ ok: false, error: '' })

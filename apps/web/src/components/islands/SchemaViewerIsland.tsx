@@ -6,7 +6,7 @@ import {
   getSources,
   getTechLevel,
   getTree,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { itemHref, srdHrefFor } from '../../lib/entityHref'
 import type { ListingFieldFacets } from '../../lib/listingFacets'
@@ -16,7 +16,7 @@ import {
   catalogGroupBy,
   groupEntities,
   orderTechLevels,
-  resolveGroupBy,
+  resolveGroupBy
 } from '../../lib/listingGroups'
 import { keepListingScroll } from '../../lib/listingScroll'
 import { entityTraitNames } from '../../lib/listingTraits'
@@ -38,7 +38,7 @@ import {
   EntitySurfaceProvider,
   Skeleton,
   Slab,
-  trackForTree,
+  trackForTree
 } from '../index'
 import { ReferenceAbilityTrack } from '../ReferenceAbilityTrack'
 import { IndexLedger } from './IndexLedger'
@@ -53,7 +53,7 @@ import {
   ListingPrinted,
   ListingRail,
   RESULTS_ID,
-  TOOLBAR_MIN_ENTRIES,
+  TOOLBAR_MIN_ENTRIES
 } from './ListingRail'
 
 type RailPart = 'all' | 'view' | 'filters'
@@ -188,7 +188,7 @@ function SchemaViewer({
   fields,
   hasArt,
   listingView,
-  serverRender = false,
+  serverRender = false
 }: Omit<SchemaViewerIslandProps, 'preloadSchemas' | 'shape'> & {
   listingView: ReturnType<typeof useListingView>
   /** The server render: the rail has no actions until the island mounts. */
@@ -201,7 +201,7 @@ function SchemaViewer({
     const all = getModel(schemaId)?.all() ?? []
     if (!entryIds) return all
     const listed = new Set(entryIds)
-    return all.filter((item) => listed.has(item.id))
+    return all.filter(item => listed.has(item.id))
   }, [schemaId, entryIds])
 
   // A catalog with art keeps every tile's art place: an art-less entity wears a
@@ -227,13 +227,13 @@ function SchemaViewer({
     weapons: weaponsOnly,
     name: nameFilter,
     toggleTechLevel,
-    clear: clearFilters,
+    clear: clearFilters
   } = filters
   // On a phone the facets fold behind one button (the CSS decides when).
   const [facetsOpen, setFacetsOpen] = useState(false)
 
   const filteredData = useMemo(() => {
-    return initialData.filter((item) => {
+    return initialData.filter(item => {
       if (techLevelFilters.size > 0) {
         const itemTechLevel = getTechLevel(item)?.toString()
         if (!itemTechLevel || !techLevelFilters.has(itemTechLevel)) return false
@@ -261,7 +261,7 @@ function SchemaViewer({
     rangeFilter,
     actionFilter,
     weaponsOnly,
-    nameFilter,
+    nameFilter
   ])
 
   // The Catalog is one flat grid, no group headings (a tree listing's by
@@ -283,7 +283,7 @@ function SchemaViewer({
   const groups = useMemo(() => grouped(filteredData), [grouped, filteredData])
   // Each List's every entry, unfiltered: what sets its columns (chrome K17).
   const unfiltered = useMemo(
-    () => new Map(grouped(initialData).map((group) => [group.key, group.items])),
+    () => new Map(grouped(initialData).map(group => [group.key, group.items])),
     [grouped, initialData]
   )
   // The Tree draws each tree on its track, as the class page does: a Core,
@@ -292,7 +292,7 @@ function SchemaViewer({
     () =>
       new Map(
         groupBy === 'tree'
-          ? groups.map((group) => [group.key, trackForTree(group.items as RefAbility[])])
+          ? groups.map(group => [group.key, trackForTree(group.items as RefAbility[])])
           : []
       ),
     [groups, groupBy]
@@ -312,7 +312,7 @@ function SchemaViewer({
     techLevelFilters.size > 0 ||
     weaponsOnly ||
     [sourceFilter, treeFilter, traitFilter, rangeFilter, actionFilter, nameFilter].some(
-      (filter) => filter !== ''
+      filter => filter !== ''
     )
   // A sorted List offers its way back on the rail's status line.
   const backTo = view === 'list' && filters.sort != null ? (byName ? 'az' : 'book') : undefined
@@ -336,8 +336,8 @@ function SchemaViewer({
     setAction: choosing(filters.setAction),
     setWeapons: choosing(filters.setWeapons),
     setView,
-    toggleFacets: () => setFacetsOpen((open) => !open),
-    focusResults: () => focusFirstResult(),
+    toggleFacets: () => setFacetsOpen(open => !open),
+    focusResults: () => focusFirstResult()
   }
 
   const renderRail = (part: RailPart) => (
@@ -351,7 +351,7 @@ function SchemaViewer({
         trees,
         traits,
         fields,
-        views,
+        views
       }}
       filters={{
         techLevels: techLevelFilters,
@@ -361,7 +361,7 @@ function SchemaViewer({
         range: rangeFilter,
         action: actionFilter,
         weapons: weaponsOnly,
-        name: nameFilter,
+        name: nameFilter
       }}
       facetsOpen={facetsOpen}
       view={view}
@@ -399,7 +399,7 @@ function SchemaViewer({
 
         {hasActiveFilters && (
           <ListingPrinted
-            levels={orderedTechLevels.filter((tl) => techLevelFilters.has(String(tl)))}
+            levels={orderedTechLevels.filter(tl => techLevelFilters.has(String(tl)))}
             words={[
               sourceFilter,
               treeFilter,
@@ -407,7 +407,7 @@ function SchemaViewer({
               rangeFilter,
               actionFilter,
               weaponsOnly ? islandsCopy('weaponsOnly') : '',
-              nameFilter && `“${nameFilter}”`,
+              nameFilter && `“${nameFilter}”`
             ]}
             count={filteredData.length}
             total={initialData.length}
@@ -523,7 +523,7 @@ function ListingSkeleton({
   hasArt,
   shape,
   view,
-  views,
+  views
 }: Omit<SchemaViewerIslandProps, 'preloadSchemas' | 'schemaId' | 'entryIds'> & {
   view: ListingView
   views: readonly ListingView[]
@@ -546,7 +546,7 @@ function ListingSkeleton({
           trees,
           traits,
           fields,
-          views,
+          views
         }}
         view={view}
       />
@@ -561,25 +561,25 @@ function ListingSkeleton({
       >
         {!band && renderRail('all')}
         <div className="su-listing__groups">
-          {groups.map((group) => (
+          {groups.map(group => (
             <section key={group.key} className="su-listing__group">
               {group.label && catalog && <Slab label={group.label} />}
               {catalog ? (
                 <ul className="su-listing__tiles">
-                  {placeholders(group.count).map((key) => (
+                  {placeholders(group.count).map(key => (
                     <li key={key} className="su-listing__tile-skeleton" />
                   ))}
                 </ul>
               ) : view === 'list' ? (
                 // The Ledger's frame and its lines, a line an entity.
                 <ul className="su-listing__lines">
-                  {placeholders(group.count).map((key) => (
+                  {placeholders(group.count).map(key => (
                     <li key={key} />
                   ))}
                 </ul>
               ) : (
                 <ul className="su-listing__cards">
-                  {placeholders(group.count).map((key) => (
+                  {placeholders(group.count).map(key => (
                     <li key={key}>
                       <Skeleton />
                     </li>
@@ -596,5 +596,5 @@ function ListingSkeleton({
 
 /** The island as Astro hydrates it: swapped in over `SchemaViewerListing` once its schemas are in (`clientSwap`). */
 export const SchemaViewerIslandClient = clientSwap('SchemaViewerIsland', SchemaViewerIsland, {
-  prepare: prepareSchemaViewerIsland,
+  prepare: prepareSchemaViewerIsland
 })

@@ -4,15 +4,15 @@ import { StatColumn } from '../StatColumn'
 
 const STATS = [
   { key: 'sp', label: 'Structure Points', value: '12' },
-  { key: 'ep', label: 'Energy Points', value: '4', hoverText: 'Energy' },
+  { key: 'ep', label: 'Energy Points', value: '4', hoverText: 'Energy' }
 ]
 
 describe('StatColumn', () => {
   test('a layout of Stats: label then value, in the given order', () => {
     const { container } = render(<StatColumn stats={STATS} label="Mule stats" />)
     const list = container.querySelector('ul[aria-label="Mule stats"]')
-    const pairs = [...(list?.querySelectorAll('li > .su-stat-cell') ?? [])].map((cell) =>
-      [...cell.querySelectorAll('.su-stat-plate')].map((plate) => plate.textContent).join(' ')
+    const pairs = [...(list?.querySelectorAll('li > .su-stat-cell') ?? [])].map(cell =>
+      [...cell.querySelectorAll('.su-stat-plate')].map(plate => plate.textContent).join(' ')
     )
     expect(pairs).toEqual(['Structure Points 12', 'Energy Points 4'])
     expect(list?.children[1]?.getAttribute('title')).toBe('Energy')
@@ -32,12 +32,12 @@ describe('StatColumn', () => {
           key: String(index),
           label: `Stat ${index}`,
           value: '1',
-          ...(group ? { group: group as 'vitals' } : {}),
+          ...(group ? { group: group as 'vitals' } : {})
         }))}
         label="Stats"
       />
     )
-    return [...container.querySelectorAll('li')].map((li) =>
+    return [...container.querySelectorAll('li')].map(li =>
       li.classList.contains('su-stat-column__cell--lone')
     )
   }

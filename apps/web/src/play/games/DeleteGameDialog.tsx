@@ -88,7 +88,7 @@ const SURVIVOR_LIST = {
   flexDirection: 'column',
   gap: space[4],
   listStyleType: 'disc',
-  paddingLeft: space[20],
+  paddingLeft: space[20]
 } satisfies CSSProperties
 
 /** "4 pilots", "1 pilot", or null when there are none to mention. */
@@ -102,7 +102,7 @@ const endsFor = (members: number) =>
   members <= 1
     ? playGamesCopy('thisEndsYourTable')
     : playGamesCopy('thisEndsTheTableFor', {
-        who: members === 2 ? 'both of you' : `all ${members} of you`,
+        who: members === 2 ? 'both of you' : `all ${members} of you`
       })
 
 const unitCount = (n: number) => `${n} ${n === 1 ? 'unit' : 'units'}`
@@ -124,12 +124,12 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
     const undo = leavingOnPurpose(game._id)
     // Nor is each unit that comes to them announced: one toast reports the move (MD4-10).
     const free = [...(listing?.pilots ?? []), ...(listing?.mechs ?? [])].filter(
-      (unit) => unit.ownerId === null
+      unit => unit.ownerId === null
     )
     // The untouched ones a tick deletes are among the free ones, the crawler included.
     const left = free.length + (listing?.crawlers.length ?? 0)
     const coming = listing === undefined ? 0 : Math.max(0, left - (also ? untouched : 0))
-    const quiet = viewerId === null ? [] : free.map((unit) => handedBack(unit._id))
+    const quiet = viewerId === null ? [] : free.map(unit => handedBack(unit._id))
     try {
       await destroy({ gameId: game._id, ...(also ? { dropTemplateUnits: true } : {}) })
     } catch (err) {
@@ -143,7 +143,7 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
         ? playGamesCopy('gameDeletedMoved', {
             game: game.name,
             count: unitCount(coming),
-            build: PRODUCT.build,
+            build: PRODUCT.build
           })
         : playGamesCopy('gameDeleted', { game: game.name })
     )
@@ -155,13 +155,13 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
   // row: only the kinds actually present are mentioned.
   const surviving = [
     countPhrase(game?.pilotCount ?? 0, 'pilot'),
-    countPhrase(game?.mechCount ?? 0, 'mech'),
+    countPhrase(game?.mechCount ?? 0, 'mech')
   ].filter((part): part is string => part !== null)
 
   return (
     <ConfirmDialog
       open={game !== null}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={playGamesCopy('delete', { value: game?.name ?? '' })}
@@ -175,7 +175,7 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
       // generic line and an operator report instead. Either way the dialog
       // stays open with the reason on it; closing silently would look like the
       // game had been deleted.
-      describeError={(err) => failureMessage(err, playGamesCopy('gameDeleteFailed'))}
+      describeError={err => failureMessage(err, playGamesCopy('gameDeleteFailed'))}
       body={
         <>
           <Text>{endsFor(game?.memberCount ?? 0)}</Text>
@@ -192,7 +192,7 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
                     <Text variant="hint">
                       {playGamesCopy('goBackToWhoeverOwnsThem', {
                         who: surviving.join(' and '),
-                        bay: PRODUCT.build,
+                        bay: PRODUCT.build
                       })}
                     </Text>
                   </li>
@@ -203,7 +203,7 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
                       ? playGamesCopy('anythingUnassignedComesToYou', { build: PRODUCT.build })
                       : playGamesCopy('andAnythingUnassignedComeTo', {
                           crawlerName: game.crawlerName,
-                          build: PRODUCT.build,
+                          build: PRODUCT.build
                         })}
                   </Text>
                 </li>
@@ -220,7 +220,7 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
               {/* The words name the tick and toggle it (`Checkbox words`, R16). */}
               <Checkbox
                 checked={also}
-                onChange={(event) => setChosen(event.target.checked)}
+                onChange={event => setChosen(event.target.checked)}
                 words={
                   untouched === came
                     ? playGamesCopy('alsoDeleteTemplateUnits', { count: unitCount(untouched) })

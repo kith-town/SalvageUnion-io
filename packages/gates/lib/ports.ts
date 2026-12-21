@@ -59,7 +59,7 @@ export function portOffset(root: string, primary: boolean): number {
 /** The port the dev server listens on in this checkout (CI always uses the base port). */
 export function portFor({
   root = CHECKOUT_ROOT,
-  ci = Boolean(process.env.CI),
+  ci = Boolean(process.env.CI)
 }: {
   root?: string
   ci?: boolean

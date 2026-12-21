@@ -51,7 +51,7 @@ const WORDS: Record<DowntimeCell, () => string> = {
   skipped: () => mediatorCopy('skipped'),
   working: () => mediatorCopy('working'),
   away: () => mediatorCopy('away'),
-  ahead: () => '',
+  ahead: () => ''
 }
 
 export function DowntimeBoard({
@@ -63,7 +63,7 @@ export function DowntimeBoard({
   upkeepSpent,
   upkeepDue,
   onStep,
-  canWrite,
+  canWrite
 }: DowntimeBoardProps) {
   const groups = groupsOf(steps)
   return (
@@ -73,13 +73,13 @@ export function DowntimeBoard({
         <colgroup>
           <col className="su-play-dt-board__names" />
         </colgroup>
-        {groups.map((group) => (
+        {groups.map(group => (
           <colgroup key={group.label} span={group.span} />
         ))}
         <thead>
           <tr className="su-play-dt-board__groups">
             <td />
-            {groups.map((group) => (
+            {groups.map(group => (
               <th key={group.label} scope="colgroup" colSpan={group.span}>
                 {group.label}
               </th>
@@ -115,7 +115,7 @@ export function DowntimeBoard({
           </tr>
         </thead>
         <tbody>
-          {seats.map((seat) => (
+          {seats.map(seat => (
             <tr
               key={seat.pilotId}
               className="su-play-dt-board__row"
@@ -136,7 +136,7 @@ export function DowntimeBoard({
                   present: seat.present,
                   seatFree: isSeatFreeStep(i),
                   upkeepSpent,
-                  upkeepDue,
+                  upkeepDue
                 })
                 return (
                   <td
@@ -183,7 +183,7 @@ const GLYPHS: Record<DowntimeCell, string> = {
   skipped: '–',
   working: '…',
   away: '○',
-  ahead: '',
+  ahead: ''
 }
 
 /** What a cell shows: a tick for done, otherwise its word. */

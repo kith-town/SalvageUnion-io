@@ -10,19 +10,19 @@ const OFFER: SalvageOffer = {
   band: 'meat',
   parts: [
     { key: 'chassis', kind: 'chassis', name: 'Bobcat', techLevel: 1, salvageValue: 3 },
-    { key: 'system:0', kind: 'system', name: 'Mining Rig', techLevel: 1, salvageValue: 1 },
+    { key: 'system:0', kind: 'system', name: 'Mining Rig', techLevel: 1, salvageValue: 1 }
   ],
-  picked: ['system:0'],
+  picked: ['system:0']
 }
 
 describe('the crew’s pick of a wreck (r7 D8)', () => {
   test('a part joins the pick only while the roll allows it; a picked one can always go', () => {
     const choices = offerChoices(OFFER, ['system:0'])
-    expect(choices.map((c) => [c.part.key, c.pressed, c.enabled])).toEqual([
+    expect(choices.map(c => [c.part.key, c.pressed, c.enabled])).toEqual([
       ['chassis', false, false],
-      ['system:0', true, true],
+      ['system:0', true, true]
     ])
-    expect(offerChoices(OFFER, []).every((c) => c.enabled)).toBe(true)
+    expect(offerChoices(OFFER, []).every(c => c.enabled)).toBe(true)
   })
 
   test('pressing a part toggles it; the answer is changed only when the pick differs', () => {

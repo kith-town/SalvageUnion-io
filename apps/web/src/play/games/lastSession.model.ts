@@ -34,7 +34,7 @@ const NOT_PLAY: ReadonlySet<TableEventKind> = new Set([
   'join',
   'leave',
   'role',
-  'assign',
+  'assign'
 ])
 
 const isPlay = (event: TableEvent) => !NOT_PLAY.has(event.kind)
@@ -59,26 +59,26 @@ function stretches(ordered: readonly TableEvent[]): Stretch[] {
 export function lastSession(events: readonly TableEvent[]): SessionRecord | null {
   const ordered = [...events].sort((a, b) => a.ts - b.ts)
   const cut = stretches(ordered)
-  const started = (stretch: Stretch) => stretch.events.some((event) => event.session === 'start')
+  const started = (stretch: Stretch) => stretch.events.some(event => event.session === 'start')
   const played = (stretch: Stretch) => stretch.events.some(isPlay)
   // A group session's stretch: started, or cut by its end (its start may have scrolled off).
   const held = (stretch: Stretch) => started(stretch) || stretch.end !== null
   // The newest group session with play in it; with none, the newest play;
   // with none anywhere, the newest session, empty as it is.
   const shown =
-    cut.findLast((s) => held(s) && played(s)) ?? cut.findLast(played) ?? cut.findLast(started)
+    cut.findLast(s => held(s) && played(s)) ?? cut.findLast(played) ?? cut.findLast(started)
   if (shown === undefined) return null
   // It opens at its first play or its session's start, whichever came first.
-  const first = shown.events.find((event) => isPlay(event) || event.session === 'start')
+  const first = shown.events.find(event => isPlay(event) || event.session === 'start')
   if (first === undefined) return null
-  const within = shown.events.filter((event) => event.ts >= first.ts && event.kind !== 'session')
+  const within = shown.events.filter(event => event.ts >= first.ts && event.kind !== 'session')
   const running = shown.end === null && shown === cut.at(-1) && started(shown)
   return {
     startedAt: first.ts,
     endedAt: running ? null : (shown.end?.ts ?? within.at(-1)?.ts ?? first.ts),
     lines: within.reverse(),
-    rolls: within.filter((event) => event.kind === 'roll' && event.private !== true).length,
-    privateRolls: within.filter((event) => event.kind === 'roll' && event.private === true).length,
-    changes: within.filter((event) => event.kind === 'vitals' || event.answer !== undefined).length,
+    rolls: within.filter(event => event.kind === 'roll' && event.private !== true).length,
+    privateRolls: within.filter(event => event.kind === 'roll' && event.private === true).length,
+    changes: within.filter(event => event.kind === 'vitals' || event.answer !== undefined).length
   }
 }

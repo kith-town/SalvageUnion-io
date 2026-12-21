@@ -13,7 +13,7 @@ import { starterPageTitle } from '../../../lib/starterSet/starterTemplates'
  */
 export const Route = createFileRoute('/starter/$kind/$id')({
   head: ({ params }) => ({ meta: [{ title: starterPageTitle(params.kind, params.id) }] }),
-  component: StarterSheetRoute,
+  component: StarterSheetRoute
 })
 
 function StarterSheetRoute() {

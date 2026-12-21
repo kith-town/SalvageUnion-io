@@ -28,7 +28,7 @@ export function upkeepShort(crawler: Pick<Crawler, 'scrapPool' | 'techLevel' | '
 export async function payDowntimeUpkeep({
   crawler,
   store,
-  claim,
+  claim
 }: {
   crawler: Crawler | null
   store: Pick<PlayStore, 'get'>

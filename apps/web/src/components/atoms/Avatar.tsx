@@ -44,12 +44,12 @@ function initialsOf(name: string): string | null {
   const words = name
     .trim()
     .split(/\s+/)
-    .filter((word) => word.length > 0)
+    .filter(word => word.length > 0)
   // `Array.from` splits by code point, so a name starting with an emoji or an
   // astral-plane letter yields the whole character rather than half a pair.
   const chars =
     words.length >= 2
-      ? words.slice(0, 2).map((word) => Array.from(word)[0] ?? '')
+      ? words.slice(0, 2).map(word => Array.from(word)[0] ?? '')
       : Array.from(words[0] ?? '').slice(0, 2)
   const initials = chars.join('')
   return initials === '' ? null : initials.toLocaleUpperCase()
@@ -78,7 +78,7 @@ export function Avatar({ src, name, size = 28 }: AvatarProps) {
     lineHeight: 1,
     overflow: 'hidden',
     userSelect: 'none',
-    width: `${size}px`,
+    width: `${size}px`
   } satisfies CSSProperties
 
   return (
@@ -95,5 +95,5 @@ const IMAGE = {
   display: 'block',
   height: '100%',
   objectFit: 'cover',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties

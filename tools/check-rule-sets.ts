@@ -56,31 +56,31 @@ const COPY_SETS: ReadonlySet<RuleSet> = new Set([copyTerms, uiStrings])
 const groupOf = (set: RuleSet): Group => (COPY_SETS.has(set) ? 'copy' : 'styling')
 
 function selectedSets(argv: readonly string[]): RuleSet[] {
-  const group = argv.find((a) => a.startsWith('--group='))?.slice('--group='.length)
+  const group = argv.find(a => a.startsWith('--group='))?.slice('--group='.length)
   if (group !== undefined) {
     if (!(GROUPS as readonly string[]).includes(group)) {
       console.error(`✗ unknown group: ${group}. Known: ${GROUPS.join(', ')}`)
       process.exit(2)
     }
-    return RULE_SETS.filter((s) => groupOf(s) === group)
+    return RULE_SETS.filter(s => groupOf(s) === group)
   }
-  const only = argv.find((a) => a.startsWith('--only='))?.slice('--only='.length)
+  const only = argv.find(a => a.startsWith('--only='))?.slice('--only='.length)
   if (!only) return [...RULE_SETS]
   const ids = only.split(',').filter(Boolean)
-  const unknown = ids.filter((id) => !RULE_SETS.some((s) => s.id === id))
+  const unknown = ids.filter(id => !RULE_SETS.some(s => s.id === id))
   if (unknown.length > 0) {
     console.error(
-      `✗ unknown rule set(s): ${unknown.join(', ')}. Known: ${RULE_SETS.map((s) => s.id).join(', ')}`
+      `✗ unknown rule set(s): ${unknown.join(', ')}. Known: ${RULE_SETS.map(s => s.id).join(', ')}`
     )
     process.exit(2)
   }
-  return RULE_SETS.filter((s) => ids.includes(s.id))
+  return RULE_SETS.filter(s => ids.includes(s.id))
 }
 
 function main(argv: readonly string[]): void {
   const sets = selectedSets(argv)
   for (const set of sets) set.preflight?.(ROOT)
-  const results = new Map(sets.map((set) => [set, set.scan(ROOT)] as const))
+  const results = new Map(sets.map(set => [set, set.scan(ROOT)] as const))
 
   if (argv.includes('--report')) {
     for (const set of sets) {

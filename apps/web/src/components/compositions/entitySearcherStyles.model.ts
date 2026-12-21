@@ -25,7 +25,7 @@ export const HOSTED_STYLE = {
   display: 'flex',
   flexDirection: 'column',
   height: '100%',
-  minHeight: 0,
+  minHeight: 0
 } satisfies CSSProperties
 
 /** The subtitle: a line of the paper under the cut-out, as ModalShell's. */
@@ -34,12 +34,12 @@ export const SUBTITLE_STYLE = {
   padding: `${space[12]} ${space[16]} 0`,
   fontSize: fontSize.chip,
   lineHeight: 1.2,
-  color: color.wkMuted, // design-tokens-ignore(muted-note): the dialog subtitle, in caps
+  color: color.wkMuted // design-tokens-ignore(muted-note): the dialog subtitle, in caps
 } satisfies CSSProperties
 export const SUBTITLE_CAPS = capsLabel()
 
 export const LIST_SCROLL_STYLE = {
-  padding: `${space[12]} ${space[16]} ${space[16]}`,
+  padding: `${space[12]} ${space[16]} ${space[16]}`
 } satisfies CSSProperties
 export const SUMMARY_ROW_STYLE = {
   display: 'flex',
@@ -47,17 +47,17 @@ export const SUMMARY_ROW_STYLE = {
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: space[8],
-  margin: `0 0 ${space[8]}`,
+  margin: `0 0 ${space[8]}`
 } satisfies CSSProperties
 export const SUMMARY_STYLE = {
   margin: 0,
-  color: color.wkMuted,
+  color: color.wkMuted
 } satisfies CSSProperties
 /** A row's "Above Tech N" tag: beside the Mini, never shrinking or taking its press. */
 export const ROW_TAG_STYLE = {
   alignSelf: 'center',
   flex: 'none',
   pointerEvents: 'none',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 export const SUMMARY_CAPS = capsLabel({ size: 'badge' })

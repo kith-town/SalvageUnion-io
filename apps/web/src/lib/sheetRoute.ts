@@ -24,7 +24,7 @@ export async function loadSheet(): Promise<void> {
     store.hydrate('mech'),
     store.hydrate('crawler'),
     store.hydrate('npc'),
-    store.hydrate('softLink'),
+    store.hydrate('softLink')
   ])
 }
 

@@ -45,7 +45,7 @@ export const MechPatternSchema = z
     notes: z.string().optional(),
     /** The pattern's own picture, in place of its chassis art; see `PhotoSchema`. */
     ...photoFields,
-    createdAt: z.string().datetime(),
+    createdAt: z.string().datetime()
   })
   .strict()
 

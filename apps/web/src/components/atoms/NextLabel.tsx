@@ -16,7 +16,7 @@ import { atomsCopy } from '../../messages/components-atoms'
 export function NextLabel({
   to,
   size = 'compact',
-  wordClassName,
+  wordClassName
 }: {
   /** The place's name. */
   to: ReactNode

@@ -24,7 +24,7 @@ function getSchemaFiles(): string[] {
   const schemasDir = path.join(PACKAGE_DIR, 'schemas')
   return fs
     .readdirSync(schemasDir)
-    .filter((file) => file.endsWith('.schema.json') && file !== 'index.json')
+    .filter(file => file.endsWith('.schema.json') && file !== 'index.json')
     .sort()
 }
 
@@ -53,7 +53,7 @@ function parseSchemaFile(schemaFile: string): SchemaInfo | null {
       description: schema.description || '',
       dataFile,
       schemaFile: `schemas/${schemaFile}`,
-      itemCount: getItemCount(dataFile),
+      itemCount: getItemCount(dataFile)
     }
 
     // Add $comment if present
@@ -91,7 +91,7 @@ type SchemaIndex = {
 }
 
 /** Ids whose catalog entry is `meta` — the registry's `meta` flag. */
-const META_IDS = new Set(registry.filter((e) => e.meta).map((e) => e.id))
+const META_IDS = new Set(registry.filter(e => e.meta).map(e => e.id))
 
 function generateSchemaIndex(schemas: SchemaInfo[]): void {
   const outputPath = path.join(PACKAGE_DIR, 'schemas', 'index.json')
@@ -100,14 +100,14 @@ function generateSchemaIndex(schemas: SchemaInfo[]): void {
     $schema: 'http://json-schema.org/draft-07/schema#',
     title: 'Salvage Union Data Schema Catalog',
     description: 'Catalog of all available schemas in the salvageunion-data repository',
-    schemas: schemas.map((s) => {
+    schemas: schemas.map(s => {
       const entry: SchemaIndex['schemas'][0] = {
         id: s.id,
         title: s.title,
         description: s.description,
         dataFile: s.dataFile,
         schemaFile: s.schemaFile,
-        itemCount: s.itemCount,
+        itemCount: s.itemCount
       }
       // Only include comment if it exists
       if (s.comment) {
@@ -117,7 +117,7 @@ function generateSchemaIndex(schemas: SchemaInfo[]): void {
         entry.meta = true
       }
       return entry
-    }),
+    })
   }
 
   // Publish the file as ONE atomic step: write the full contents to a temp

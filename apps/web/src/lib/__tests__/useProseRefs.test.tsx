@@ -14,9 +14,9 @@ const NAMES: NameRefIndex = {
   dependable: [
     {
       ref: { schemaName: 'traits', id: 'dependable-id', slug: 'dependable', name: 'dependable' },
-      noun: 'Trait',
-    },
-  ],
+      noun: 'Trait'
+    }
+  ]
 }
 
 describe('useParseTraitReferences', () => {
@@ -33,7 +33,7 @@ describe('useParseTraitReferences', () => {
       </EntitySurfaceProvider>
     )
     const paragraphs = () =>
-      [...container.querySelectorAll('p')].map((p) => p.querySelectorAll('a').length)
+      [...container.querySelectorAll('p')].map(p => p.querySelectorAll('a').length)
     expect(paragraphs()).toEqual([1, 0, 1])
     expect(container.querySelectorAll('p')[1]?.textContent).toBe(
       'A Dependable Trait holds, and the Dependable Trait again.'
@@ -58,14 +58,14 @@ describe('useParseTraitReferences', () => {
       schemaName: 'crawler-bays' as const,
       id: 'pilot-bay-id',
       slug: 'pilot-bay',
-      name: 'Pilot Bay',
+      name: 'Pilot Bay'
     }
     const { container } = render(
       <EntitySurfaceProvider
         value={{
           hrefFor: srdHrefFor,
           nameRefs: { 'pilot bay': [{ ref, noun: 'Bay' }] },
-          pageRefs: { 223: [{ ref, noun: 'crawler bay', guide: true }] },
+          pageRefs: { 223: [{ ref, noun: 'crawler bay', guide: true }] }
         }}
       >
         <Prose text="Full details on the Pilot Bay can be found on p. 223." />
@@ -73,9 +73,7 @@ describe('useParseTraitReferences', () => {
       </EntitySurfaceProvider>
     )
     const [first, second] = [...container.querySelectorAll('p')]
-    expect([...(first?.querySelectorAll('a') ?? [])].map((a) => a.textContent)).toEqual([
-      'Pilot Bay',
-    ])
+    expect([...(first?.querySelectorAll('a') ?? [])].map(a => a.textContent)).toEqual(['Pilot Bay'])
     expect(first?.textContent).toContain('on p. 223.')
     // Alone, the citation links.
     expect(second?.querySelector('a')?.textContent).toBe('p. 223')
@@ -135,9 +133,9 @@ describe('useParseTraitReferences', () => {
     )
     const links = [...container.querySelectorAll('a')]
     // Every mention is still a link a pointer can follow.
-    expect(links.map((a) => a.textContent)).toEqual(['Hot', 'Hot (3)', 'Burn', 'Hot'])
+    expect(links.map(a => a.textContent)).toEqual(['Hot', 'Hot (3)', 'Burn', 'Hot'])
     // The keyboard stops once a term a paragraph.
-    expect(links.map((a) => a.getAttribute('tabindex'))).toEqual([null, '-1', null, null])
+    expect(links.map(a => a.getAttribute('tabindex'))).toEqual([null, '-1', null, null])
   })
 })
 
@@ -153,7 +151,7 @@ describe('the book’s italics (r5 E13)', () => {
       'It cuts rock. Regulation requires the Dependable Trait when firing.'
     )
     const ems = [...container.querySelectorAll('em')]
-    expect(ems.map((e) => e.textContent).join('')).toBe(
+    expect(ems.map(e => e.textContent).join('')).toBe(
       'Regulation requires the Dependable Trait when firing.'
     )
     expect(container.querySelector('em a')?.textContent).toContain('Dependable')

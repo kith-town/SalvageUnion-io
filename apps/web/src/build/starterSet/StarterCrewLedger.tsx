@@ -26,7 +26,7 @@ import {
   mechMaxSP,
   pilotMaxAP,
   pilotMaxHP,
-  resolveChassisRef,
+  resolveChassisRef
 } from 'salvageunion-reference/rules'
 import type { LedgerColumn, LedgerRow } from '../../components/index'
 import { CiteLine, capsLabel, InlineRef, Ledger, TechLevel } from '../../components/index'
@@ -39,7 +39,7 @@ import {
   QUICKSTART_BOOK,
   STARTER_SET_ADVENTURE,
   STARTER_SET_PUBLISHER,
-  starterRoster,
+  starterRoster
 } from '../../lib/starterSet/starterTemplates'
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { CopyStarterMenu } from './CopyStarterMenu'
@@ -49,7 +49,7 @@ const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 
 const BOOK: Record<StarterRosterId, string> = {
   'starter-set': STARTER_SET_ADVENTURE,
-  quickstart: QUICKSTART_BOOK,
+  quickstart: QUICKSTART_BOOK
 }
 
 const PAIR_COLUMNS: readonly LedgerColumn[] = [
@@ -59,19 +59,19 @@ const PAIR_COLUMNS: readonly LedgerColumn[] = [
   { key: 'tl', label: buildStarterSetCopy('tl'), title: buildStarterSetCopy('techLevel') },
   { key: 'sp', label: buildStarterSetCopy('sp') },
   { key: 'ep', label: buildStarterSetCopy('ep') },
-  { key: 'heat', label: buildStarterSetCopy('heat') },
+  { key: 'heat', label: buildStarterSetCopy('heat') }
 ]
 
 const CRAWLER_COLUMNS: readonly LedgerColumn[] = [
   { key: 'type', label: buildStarterSetCopy('type'), kind: 'text', phone: true },
   { key: 'tl', label: buildStarterSetCopy('tl'), title: buildStarterSetCopy('techLevel') },
   { key: 'sp', label: buildStarterSetCopy('sp'), phone: true },
-  { key: 'bays', label: buildStarterSetCopy('bays') },
+  { key: 'bays', label: buildStarterSetCopy('bays') }
 ]
 
 /** The mech each pilot fields, from the book's own links. */
 function pairing(roster: ReturnType<typeof starterRoster>): Map<string, Mech> {
-  const byId = new Map(roster.mechs.map((mech) => [mech.id, mech]))
+  const byId = new Map(roster.mechs.map(mech => [mech.id, mech]))
   const pairs = new Map<string, Mech>()
   for (const link of roster.softLinks) {
     if (link.type !== 'mech-to-pilot') continue
@@ -101,7 +101,7 @@ function mechCells(mech: Mech | undefined) {
     chassis?.techLevel !== undefined ? <TechLevel key="tl" level={chassis.techLevel} /> : '',
     mechMaxSP(mech, chassis),
     mechMaxEP(mech, chassis),
-    mechMaxHeat(mech, chassis),
+    mechMaxHeat(mech, chassis)
   ]
 }
 
@@ -115,7 +115,7 @@ function pilotRow(pilot: Pilot, mech: Mech | undefined, confirm: Confirm | undef
     stamp: confirm ? (
       <CopyStarterMenu kind="pilot" templateId={pilot.id} name={pilot.name} />
     ) : undefined,
-    cells: [pilotMaxHP(pilot), pilotMaxAP(pilot), ...mechCells(mech)],
+    cells: [pilotMaxHP(pilot), pilotMaxAP(pilot), ...mechCells(mech)]
   }
 }
 
@@ -132,8 +132,8 @@ function crawlerRow(crawler: Crawler, confirm: Confirm | undefined): LedgerRow {
       type?.name ?? '',
       <TechLevel key="tl" level={crawler.techLevel} />,
       crawlerMaxSP(crawler),
-      (crawler.crawlerBays ?? []).length,
-    ],
+      (crawler.crawlerBays ?? []).length
+    ]
   }
 }
 
@@ -147,12 +147,12 @@ type StarterCrewLedgerProps = {
 export function StarterCrewLedger({
   roster = 'starter-set',
   confirm,
-  as = 'h3',
+  as = 'h3'
 }: StarterCrewLedgerProps) {
   const crew = starterRoster(roster)
   const pairs = pairing(crew)
-  const paired = new Set([...pairs.values()].map((mech) => mech.id))
-  const loose = crew.mechs.filter((mech) => !paired.has(mech.id))
+  const paired = new Set([...pairs.values()].map(mech => mech.id))
+  const loose = crew.mechs.filter(mech => !paired.has(mech.id))
   return (
     <div className="su-dash-group__body">
       <Ledger
@@ -164,12 +164,12 @@ export function StarterCrewLedger({
         groups={[
           {
             key: 'pairs',
-            rows: crew.pilots.map((pilot) => pilotRow(pilot, pairs.get(pilot.id), confirm)),
+            rows: crew.pilots.map(pilot => pilotRow(pilot, pairs.get(pilot.id), confirm))
           },
           {
             key: 'loose',
             label: buildStarterSetCopy('mechsWithNoPilot'),
-            rows: loose.map((mech) => ({
+            rows: loose.map(mech => ({
               id: mech.id,
               name: mech.name,
               href: `/starter/mech/${mech.id}`,
@@ -177,9 +177,9 @@ export function StarterCrewLedger({
               stamp: confirm ? (
                 <CopyStarterMenu kind="mech" templateId={mech.id} name={mech.name} />
               ) : undefined,
-              cells: ['', '', '', ...mechCells(mech).slice(1)],
-            })),
-          },
+              cells: ['', '', '', ...mechCells(mech).slice(1)]
+            }))
+          }
         ]}
         {...(crew.crawlers.length === 0
           ? { cite: <CiteLine text={`${BOOK[roster]} // ${STARTER_SET_PUBLISHER}`} /> }
@@ -191,7 +191,7 @@ export function StarterCrewLedger({
           as={as}
           title={buildStarterSetCopy('unionCrawler')}
           columns={CRAWLER_COLUMNS}
-          groups={[{ key: 'crawlers', rows: crew.crawlers.map((c) => crawlerRow(c, confirm)) }]}
+          groups={[{ key: 'crawlers', rows: crew.crawlers.map(c => crawlerRow(c, confirm)) }]}
           cite={<CiteLine text={`${BOOK[roster]} // ${STARTER_SET_PUBLISHER}`} />}
         />
       )}

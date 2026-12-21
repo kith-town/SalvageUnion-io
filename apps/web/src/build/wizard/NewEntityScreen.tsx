@@ -41,10 +41,10 @@ import type { WizStarts } from './wizStarts.model'
 import { forLine, WizStartsContext } from './wizStarts.model'
 
 /** The doors and the Blank dialog, with the pattern lists they carry: not the guided wizard's to download. */
-const CreateDoors = lazy(() => import('./CreateDoors').then((m) => ({ default: m.CreateDoors })))
+const CreateDoors = lazy(() => import('./CreateDoors').then(m => ({ default: m.CreateDoors })))
 /** The Blank dialog over the wizard: only after its link is pressed. */
 const BlankCreateDialog = lazy(() =>
-  import('./BlankCreateDialog').then((m) => ({ default: m.BlankCreateDialog }))
+  import('./BlankCreateDialog').then(m => ({ default: m.BlankCreateDialog }))
 )
 
 type NewEntityScreenProps = {
@@ -84,7 +84,7 @@ export function NewEntityScreen({
   forPilot,
   forMech,
   forCrew,
-  book,
+  book
 }: NewEntityScreenProps) {
   const connection = useSync()
   const mode = shownMode(asked, kind, book?.pattern)
@@ -109,8 +109,8 @@ export function NewEntityScreen({
               '',
               window.location.pathname + window.location.search
             )
-            setRun((n) => n + 1)
-          },
+            setRun(n => n + 1)
+          }
         }
 
   // The NPC designer is its own `<main>`; a unit's screen is in this one.

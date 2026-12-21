@@ -17,7 +17,7 @@ import {
   SearchField,
   SlabSection,
   Stack,
-  tokens,
+  tokens
 } from '../../components/index'
 import { buildPrepCopy } from '../../messages/build-prep'
 import { PlayRollTable } from '../../play/PlayRollTable'
@@ -31,7 +31,7 @@ export function EncounterTables({
   tables,
   canWrite,
   onPin,
-  onUnpin,
+  onUnpin
 }: {
   tables: readonly string[]
   canWrite: boolean
@@ -40,9 +40,9 @@ export function EncounterTables({
 }) {
   const [open, setOpen] = useState<string | null>(null)
   const [query, setQuery] = useState('')
-  const all = SalvageUnionReference.RollTables.all().map((t) => t.name)
+  const all = SalvageUnionReference.RollTables.all().map(t => t.name)
   const found = findTables(
-    all.filter((name) => !tables.includes(name)),
+    all.filter(name => !tables.includes(name)),
     query
   )
   const table = open === null ? undefined : SalvageUnionReference.RollTables.getByName(open)
@@ -61,15 +61,15 @@ export function EncounterTables({
           placeholder={buildPrepCopy('pinATablePlaceholder')}
           aria-label={buildPrepCopy('pinATable')}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
+          onChange={e => setQuery(e.target.value)}
+          onKeyDown={e => {
             if (e.key === 'Escape') setQuery('')
           }}
         />
       )}
       {found.length > 0 && (
         <MiniGrid label={buildPrepCopy('tablesFound')} style={TABLE_LIST}>
-          {found.map((name) => (
+          {found.map(name => (
             <li key={name} data-choice-toggle="">
               <RollMini
                 name={name}
@@ -78,7 +78,7 @@ export function EncounterTables({
                   onToggle: () => {
                     onPin(name)
                     setQuery('')
-                  },
+                  }
                 }}
               />
             </li>
@@ -89,14 +89,14 @@ export function EncounterTables({
         <EmptyState variant="inline" body={buildPrepCopy('noTables')} />
       ) : (
         <MiniGrid label={buildPrepCopy('pinnedTables')} style={TABLE_LIST}>
-          {tables.map((name) => (
+          {tables.map(name => (
             <li key={name} data-choice-toggle="">
               <RollMini
                 name={name}
                 toggle={{
                   pressed: open === name,
-                  onToggle: () => setOpen((current) => (current === name ? null : name)),
-                  dim: open !== null && open !== name,
+                  onToggle: () => setOpen(current => (current === name ? null : name)),
+                  dim: open !== null && open !== name
                 }}
               />
             </li>

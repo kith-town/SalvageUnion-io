@@ -51,7 +51,7 @@ export function refText(
 
 /** The same prose as plain text, each reference by its name. */
 export function plainText(parts: RefText): string {
-  return parts.map((part) => (typeof part === 'string' ? part : part.text)).join('')
+  return parts.map(part => (typeof part === 'string' ? part : part.text)).join('')
 }
 
 /** One banded row, as the page prints it. */
@@ -141,7 +141,7 @@ export function rowForRoll(
 ): RollTableRow | undefined {
   const outcome = resultForTable(table, roll)
   if (!outcome.success) return undefined
-  return rows.find((row) => row.key === outcome.key)
+  return rows.find(row => row.key === outcome.key)
 }
 
 /**
@@ -157,6 +157,6 @@ export function rollAnnouncement(data: RollTablePageData, roll: number): Announc
     roll,
     range: rangeLabel(row.key),
     ...(row.label ? { label: row.label } : {}),
-    text: plainText(row.value),
+    text: plainText(row.value)
   }
 }

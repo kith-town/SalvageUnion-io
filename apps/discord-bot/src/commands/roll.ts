@@ -7,7 +7,7 @@ import {
   discordCardParts,
   rollOnTable,
   SalvageUnionReference,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import type { ButtonSpec, ContainerData } from '../container'
 import { containerTextLength, V2_LIMIT, v2Reply } from '../container'
@@ -28,7 +28,7 @@ type RollTable = ReturnType<typeof SalvageUnionReference.RollTables.all>[number]
 function findRollTable(name: string): RollTable | undefined {
   return (
     SalvageUnionReference.RollTables.getByName(name) ??
-    SalvageUnionReference.RollTables.all().find((t) => t.name.toLowerCase() === name.toLowerCase())
+    SalvageUnionReference.RollTables.all().find(t => t.name.toLowerCase() === name.toLowerCase())
   )
 }
 
@@ -89,7 +89,7 @@ export async function logPublicRoll(
     discordId: interaction.user.id,
     channelId,
     ...message.rolled,
-    ...(interaction.user.displayName ? { roller: interaction.user.displayName } : {}),
+    ...(interaction.user.displayName ? { roller: interaction.user.displayName } : {})
   })
 }
 
@@ -118,12 +118,12 @@ function rollButtons(
             kind: 'action' as const,
             customId: rerollId,
             label: '↻ Roll again',
-            style: ButtonStyle.Primary,
-          },
+            style: ButtonStyle.Primary
+          }
         ]
       : []),
     ...between,
-    ...(tableId ? [{ kind: 'action' as const, customId: tableId, label: 'See table' }] : []),
+    ...(tableId ? [{ kind: 'action' as const, customId: tableId, label: 'See table' }] : [])
   ]
 }
 
@@ -184,14 +184,14 @@ export function buildRollMessage(
       result,
       { id: ownerId, isPrivate },
       postId ? [{ kind: 'action', customId: postId, label: 'Post to channel' }] : []
-    ),
+    )
   })
 
   return {
     ...v2Reply(data, isPrivate),
     data,
     rolled: { tableName: table.name, rolls, outcome: outcome.label ?? outcome.value },
-    ...(isPrivate ? { ephemeral: true as const } : {}),
+    ...(isPrivate ? { ephemeral: true as const } : {})
   }
 }
 
@@ -223,12 +223,12 @@ export function buildPostedRollMessage(
 
   const data = buildRollContainerData(table, outcome, {
     roller,
-    ...(label === undefined ? {} : { label }),
+    ...(label === undefined ? {} : { label })
   })
   // Posted, so public: its re-roll is public too.
   data.blocks.push({
     kind: 'buttons',
-    buttons: rollButtons(table.name, payload, { id: ownerId, isPrivate: false }),
+    buttons: rollButtons(table.name, payload, { id: ownerId, isPrivate: false })
   })
 
   return {
@@ -237,8 +237,8 @@ export function buildPostedRollMessage(
     rolled: {
       tableName: table.name,
       rolls: replayed.decoded.rolls,
-      outcome: outcome.label ?? outcome.value,
-    },
+      outcome: outcome.label ?? outcome.value
+    }
   }
 }
 
@@ -268,15 +268,12 @@ export function buildSeeTableMessage(
   const card = discordCard(parts, {
     ...(markedRow ? { markedRow } : {}),
     markedNote: roller ? `ROLLED ${die} · ${roller}` : `ROLLED ${die}`,
-    fits: (candidate) =>
-      containerTextLength({ accent: 0, blocks: candidate.blocks }) <= V2_LIMIT.totalText,
+    fits: candidate =>
+      containerTextLength({ accent: 0, blocks: candidate.blocks }) <= V2_LIMIT.totalText
   })
   const data: ContainerData = {
     accent: discordAccent(card.tone),
-    blocks: [
-      ...card.blocks,
-      ...(buttons.length > 0 ? [{ kind: 'buttons' as const, buttons }] : []),
-    ],
+    blocks: [...card.blocks, ...(buttons.length > 0 ? [{ kind: 'buttons' as const, buttons }] : [])]
   }
   return { ...v2Reply(data, true), data }
 }
@@ -288,7 +285,7 @@ export const rollCommand = {
       sub
         .setName('roll')
         .setDescription('Roll on a Salvage Union table')
-        .addStringOption((option) =>
+        .addStringOption(option =>
           option
             .setName('table')
             .setDescription('The table to roll on (defaults to Core Mechanic)')
@@ -297,7 +294,7 @@ export const rollCommand = {
         )
         // Mediator rolls behind the screen, and solo prep. Off by default: a die
         // roll is a social act, and hiding it by default would break the table.
-        .addBooleanOption((option) =>
+        .addBooleanOption(option =>
           option
             .setName('private')
             .setDescription('Show the result only to you, with a button to post it')
@@ -310,11 +307,11 @@ export const rollCommand = {
     const focusedValue = interaction.options.getFocused().toLowerCase()
 
     const filtered = SalvageUnionReference.RollTables.all()
-      .map((t) => t.name)
-      .filter((name) => name.toLowerCase().includes(focusedValue))
+      .map(t => t.name)
+      .filter(name => name.toLowerCase().includes(focusedValue))
       .slice(0, 25) // Discord limits to 25 choices
 
-    await interaction.respond(filtered.map((name) => ({ name, value: name })))
+    await interaction.respond(filtered.map(name => ({ name, value: name })))
   },
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {
@@ -333,5 +330,5 @@ export const rollCommand = {
     }
     await interaction.reply(message)
     await logPublicRoll(interaction, message)
-  },
+  }
 }

@@ -35,13 +35,13 @@ const COPY = {
   systems: {
     act: mechCopy('editSystems'),
     slots: mechCopy('systemSlots'),
-    empty: mechCopy('noSystemsMatch'),
+    empty: mechCopy('noSystemsMatch')
   },
   modules: {
     act: mechCopy('editModules'),
     slots: mechCopy('moduleSlots'),
-    empty: mechCopy('noModulesMatch'),
-  },
+    empty: mechCopy('noModulesMatch')
+  }
 } as const
 
 /**
@@ -51,7 +51,7 @@ const COPY = {
  */
 async function patchPattern(id: string, patch: Partial<MechPattern>): Promise<void> {
   await usePatterns.getState().hydrate()
-  const before = usePatterns.getState().mechPatterns.find((p) => p.id === id)
+  const before = usePatterns.getState().mechPatterns.find(p => p.id === id)
   await usePatterns.getState().update(id, patch)
   if (!before) return
   ruleBreakToast(
@@ -67,14 +67,14 @@ export function PatternEditControls({ pattern }: { pattern: MechPattern }) {
   const navigate = useNavigate()
   const [editing, setEditing] = useState<Part | null>(null)
   // The shelf's copy, live under the picker; the page's own until it arrives.
-  const own = usePatterns((s) => s.mechPatterns.find((p) => p.id === pattern.id)) ?? pattern
+  const own = usePatterns(s => s.mechPatterns.find(p => p.id === pattern.id)) ?? pattern
   const slots = loadoutSlots(own)
   // The pickers open on the pattern's Tech Level, as a mech's do; a lettered one (Bio) shows all.
   const chassisTl = patternChassis(own)?.techLevel
   const techLevel = typeof chassisTl === 'number' ? chassisTl : undefined
   const budget = {
     systems: { used: slots.systemSlotsUsed, max: slots.systemSlotsMax },
-    modules: { used: slots.moduleSlotsUsed, max: slots.moduleSlotsMax },
+    modules: { used: slots.moduleSlotsUsed, max: slots.moduleSlotsMax }
   }
   return (
     <>
@@ -91,13 +91,13 @@ export function PatternEditControls({ pattern }: { pattern: MechPattern }) {
             {
               id: 'describe',
               label: mechCopy('editDescription'),
-              onSelect: () => setDescribing(true),
+              onSelect: () => setDescribing(true)
             },
-            ...(['systems', 'modules'] as const).map((part) => ({
+            ...(['systems', 'modules'] as const).map(part => ({
               id: part,
               label: COPY[part].act,
-              onSelect: () => setEditing(part),
-            })),
+              onSelect: () => setEditing(part)
+            }))
           ],
           [
             {
@@ -113,9 +113,9 @@ export function PatternEditControls({ pattern }: { pattern: MechPattern }) {
                 }
                 if (PATTERN_DELETE_SKIPS_CONFIRM) leave()
                 else confirm({ ...deletePatternCopy(own), onConfirm: leave })
-              },
-            },
-          ],
+              }
+            }
+          ]
         ]}
       />
       {dialog}
@@ -124,7 +124,7 @@ export function PatternEditControls({ pattern }: { pattern: MechPattern }) {
         onClose={() => setDescribing(false)}
         name={own.name}
         description={own.notes ?? ''}
-        save={(notes) => patchPattern(own.id, { notes: notes || undefined })}
+        save={notes => patchPattern(own.id, { notes: notes || undefined })}
       />
       <RenameDialog
         subject={
@@ -132,13 +132,13 @@ export function PatternEditControls({ pattern }: { pattern: MechPattern }) {
             ? {
                 name: own.name,
                 label: mechCopy('patternName'),
-                save: (name) => patchPattern(own.id, { name }),
+                save: name => patchPattern(own.id, { name })
               }
             : null
         }
         onClose={() => setRenaming(false)}
       />
-      {(['systems', 'modules'] as const).map((part) => (
+      {(['systems', 'modules'] as const).map(part => (
         <SheetPickerModal
           key={part}
           open={editing === part}
@@ -150,10 +150,10 @@ export function PatternEditControls({ pattern }: { pattern: MechPattern }) {
             schema={part}
             mode="count"
             selected={own[part]}
-            idOf={(item) => nameToSlug(item.name)}
+            idOf={item => nameToSlug(item.name)}
             techLevel={techLevel}
-            onAdd={(slug) => void patchPattern(own.id, { [part]: [...own[part], slug] })}
-            onRemove={(index) =>
+            onAdd={slug => void patchPattern(own.id, { [part]: [...own[part], slug] })}
+            onRemove={index =>
               void patchPattern(own.id, { [part]: own[part].filter((_, i) => i !== index) })
             }
             railName={own.name}

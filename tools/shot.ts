@@ -64,7 +64,7 @@ const REPO = resolve(import.meta.dir, '..')
 export const WIDTHS = {
   phone: DESIGN_VIEWPORTS.phone.width,
   column: 480,
-  page: DESIGN_VIEWPORTS.page.width,
+  page: DESIGN_VIEWPORTS.page.width
 } as const
 type Width = keyof typeof WIDTHS
 
@@ -91,7 +91,7 @@ const DEV: Server = {
   // `--ignore-lock`: in the foreground, where Astro would background itself for an agent.
   // Under Node, not `bun --bun`: Miniflare, which runs the Worker in dev, needs it.
   cmd: ['bunx', 'astro', 'dev', '--ignore-lock'],
-  cwd: join(REPO, 'apps/web'),
+  cwd: join(REPO, 'apps/web')
 }
 
 const USAGE =
@@ -100,18 +100,18 @@ const USAGE =
 /** Short names for two seeded Play screens. */
 const ALIASES: Readonly<Record<string, SeedKey>> = {
   play: 'playPlayer',
-  mediate: 'playMediator',
+  mediate: 'playMediator'
 }
 
 /** The seed key a `:name` target names, or undefined when it names none. */
 function seedKeyOf(target: string): SeedKey | undefined {
   if (!target.startsWith(':')) return undefined
   const name = target.slice(1)
-  return ALIASES[name] ?? SEED_KEYS.find((key) => key === name)
+  return ALIASES[name] ?? SEED_KEYS.find(key => key === name)
 }
 
 /** Every `:name` target, for the usage line. */
-const SEEDED = [...SEED_KEYS, ...Object.keys(ALIASES)].map((key) => `:${key}`)
+const SEEDED = [...SEED_KEYS, ...Object.keys(ALIASES)].map(key => `:${key}`)
 
 const isWidth = (value: string): value is Width => Object.hasOwn(WIDTHS, value)
 
@@ -187,7 +187,7 @@ export function fileName({ target, width }: Pick<ShotArgs, 'target' | 'width'>):
 export async function probe(port: number): Promise<string | null | undefined> {
   try {
     const response = await fetch(`http://localhost:${port}/`, {
-      signal: AbortSignal.timeout(2000),
+      signal: AbortSignal.timeout(2000)
     })
     await response.body?.cancel()
     return response.headers.get(CHECKOUT_HEADER)
@@ -231,7 +231,7 @@ export async function ensureServer(server: Server): Promise<() => void> {
     env: { ...process.env, ...server.env, PORT: String(server.port) },
     stdout: 'ignore',
     stderr: 'pipe',
-    detached: true,
+    detached: true
   })
   const stop = () => {
     // Signal the whole group: the server and anything it spawned.
@@ -308,7 +308,7 @@ export async function main(
     readSeed = readSeedFile,
     launch = launchBrowser,
     log = console.log,
-    error = console.error,
+    error = console.error
   }: ShotDeps = {}
 ): Promise<number> {
   let args: ShotArgs
@@ -336,14 +336,14 @@ export async function main(
     const browser = await launch()
     try {
       const page = await browser.newPage({
-        viewport: { width: WIDTHS[args.width], height: 800 },
+        viewport: { width: WIDTHS[args.width], height: 800 }
       })
       // A sandbox's Chromium reports itself offline, and the app then waits on nothing.
       await page.addInitScript(FORCE_ONLINE)
       if (seeded) {
         await page.goto(`http://localhost:${server.port}${APP_BASE}/`, {
           waitUntil: 'networkidle',
-          timeout: 60_000,
+          timeout: 60_000
         })
         await signInThroughSeam(page, seeded, { flow: 'signIn' })
       }

@@ -10,12 +10,12 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import { readRoster } from '../encounterRoster.model'
 import { OPPOSITION_SCHEMAS } from '../opposition.model'
 
-const index = rosterIndex(OPPOSITION_SCHEMAS.map((s) => s.schema))
+const index = rosterIndex(OPPOSITION_SCHEMAS.map(s => s.schema))
 const readRosterLine = (text: string) => readLineIn(text, index)
 
 /** Every roster line in the data, with the table and row it is on. */
 function everyLine(): { table: string; key: string; line: string }[] {
-  return SalvageUnionReference.RollTables.all().flatMap((t) =>
+  return SalvageUnionReference.RollTables.all().flatMap(t =>
     Object.entries(t.table).flatMap(([key, row]) =>
       typeof row === 'object' && row !== null && 'roster' in row && Array.isArray(row.roster)
         ? row.roster.map((line: string) => ({ table: t.name, key, line }))
@@ -27,7 +27,7 @@ function everyLine(): { table: string; key: string; line: string }[] {
 describe('the region encounter tables (Workshop Manual pp.270-274)', () => {
   test('ten region tables, each six rows with a roster', () => {
     const encounter = SalvageUnionReference.RollTables.all().filter(
-      (t) => t.table.type === 'encounter'
+      t => t.table.type === 'encounter'
     )
     expect(encounter).toHaveLength(10)
     for (const t of encounter) {
@@ -62,13 +62,13 @@ describe('reading a line', () => {
 
   test('the book’s shorthand: plurals, a missing hyphen, a host by its last word', () => {
     expect(readRosterLine('3 × Shepherd Pattern Threshers')?.draw?.entity).toMatchObject({
-      name: 'Thresher',
+      name: 'Thresher'
     })
     expect(readRosterLine('3 × Ascension Pattern NeuraPhage')?.draw?.entity).toMatchObject({
-      name: 'Neura-Phage',
+      name: 'Neura-Phage'
     })
     expect(readRosterLine('2 × Surveyor Pattern Sestra')?.draw?.entity).toMatchObject({
-      name: 'Little Sestra',
+      name: 'Little Sestra'
     })
   })
 

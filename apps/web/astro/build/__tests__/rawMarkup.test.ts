@@ -62,14 +62,14 @@ describe('rendered pages', () => {
       '/classes/fabricator',
       // The Compact title's attributes are its classes' and the hand-back's to
       // change; the hybrid's own title is what this pins.
-      'title="Hybrid"><span>Hybrid</span>',
+      'title="Hybrid"><span>Hybrid</span>'
     ],
     ['a two-roll columns table', '/roll-tables/callsign-table', 'data-island="ColumnsTableIsland"'],
     [
       'a server-rendered card with its trait chips',
       '/abilities/auto-turret',
-      'data-chip-class="traits"',
-    ],
+      'data-chip-class="traits"'
+    ]
   ])('renders %s without raw markup', (_label, route, marker) => {
     const html = renderRoute(route)
     expect(renderedBody(html)).toContain(marker)

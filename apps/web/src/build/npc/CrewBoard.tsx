@@ -44,7 +44,7 @@ import {
   Textarea,
   toast,
   tokens,
-  useMediaQuery,
+  useMediaQuery
 } from '../../components/index'
 import { UnitRow } from '../../components/shared/UnitRow'
 import { useServerAction } from '../../lib/connection/useServerAction'
@@ -56,7 +56,7 @@ import {
   crewAssignmentsOf,
   crewSlotsOf,
   slotFromParam,
-  slotParam,
+  slotParam
 } from '../../lib/npcs/npcModel'
 import { npcNameGate } from '../../lib/rules/creation'
 import type { UnitReading } from '../../lib/units/unitModel'
@@ -65,7 +65,7 @@ import type { CrewDraft } from '../../lib/wizard/crewFormState'
 import {
   crewChoiceField,
   crewDraftToCreateInput,
-  crewDraftView,
+  crewDraftView
 } from '../../lib/wizard/crewFormState'
 import { npcCopy } from '../../messages/build-npc'
 import { useGameListing } from '../../replica/gameListing'
@@ -92,13 +92,13 @@ const GAME_RULE = npcCopy('gameRule')
 /** The phone modal's body: the gutter and rhythm the wide column gets from the page. */
 const MODAL_BODY = {
   ...COLUMN,
-  padding: tokens.space[20],
+  padding: tokens.space[20]
 } satisfies CSSProperties
 
 const FIELD_ROW = {
   alignItems: 'stretch',
   display: 'flex',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 type CrewBoardProps = {
@@ -122,13 +122,11 @@ export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect }: CrewBo
   /** Whether the viewer may write this crawler: its owner on a shelf, the table runner in a Game. */
   const mayWrite = (c: Crawler) => {
     const where = containerOf(c)
-    return (
-      where.kind === 'shelf' || games?.find((g) => g._id === where.gameId)?.tableRunner === true
-    )
+    return where.kind === 'shelf' || games?.find(g => g._id === where.gameId)?.tableRunner === true
   }
-  const candidates = crawlers.filter((c) => mayWrite(c))
+  const candidates = crawlers.filter(c => mayWrite(c))
   const crawler =
-    (crawlerId === undefined ? undefined : crawlers.find((c) => c.id === crawlerId)) ??
+    (crawlerId === undefined ? undefined : crawlers.find(c => c.id === crawlerId)) ??
     (crawlerId === undefined && candidates.length === 1 ? candidates[0] : undefined)
 
   if (!hydrated) return null
@@ -146,10 +144,10 @@ export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect }: CrewBo
               <Select
                 id="crew-crawler"
                 value=""
-                onChange={(e) => onSelect({ crawler: e.target.value || undefined })}
+                onChange={e => onSelect({ crawler: e.target.value || undefined })}
               >
                 <option value="">{npcCopy('chooseACrawler')}</option>
-                {candidates.map((c) => (
+                {candidates.map(c => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
@@ -169,7 +167,7 @@ export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect }: CrewBo
       canWrite={canWrite}
       selectedParam={slotArg}
       madeBy={madeBy}
-      onSelect={(slot) => onSelect({ crawler: crawler.id, slot })}
+      onSelect={slot => onSelect({ crawler: crawler.id, slot })}
     />
   )
 }
@@ -180,7 +178,7 @@ function CrewSlots({
   canWrite,
   selectedParam,
   madeBy,
-  onSelect,
+  onSelect
 }: {
   crawler: Crawler
   /** The viewer may write this crawler (D7). */
@@ -200,33 +198,33 @@ function CrewSlots({
   const members = useTableRead('games.members', gameId === null ? 'skip' : { gameId })
   /** Other members' NPCs in this Game, read-only from its rows. */
   const theirs = useMemo<Npc[]>(() => {
-    return (listing?.npcs ?? []).flatMap((row) => {
+    return (listing?.npcs ?? []).flatMap(row => {
       const parsed = NpcSchema.safeParse(row.body)
       return parsed.success ? [{ ...parsed.data, id: rowAppId(row) ?? parsed.data.id }] : []
     })
   }, [listing])
 
   const lookupNpc = (id: string) =>
-    npcs.find((n) => n.id === id) ?? theirs.find((n) => n.id === id) ?? null
+    npcs.find(n => n.id === id) ?? theirs.find(n => n.id === id) ?? null
   /** Who made an NPC: the viewer for their own, else its owner by display name. */
   const makerOf = (npc: Npc) => {
-    if (npcs.some((own) => own.id === npc.id)) return madeBy
-    const ownerId = listing?.npcs.find((row) => rowAppId(row) === npc.id)?.ownerId
-    return members?.find((m) => m.userId === ownerId)?.displayName ?? 'a player'
+    if (npcs.some(own => own.id === npc.id)) return madeBy
+    const ownerId = listing?.npcs.find(row => rowAppId(row) === npc.id)?.ownerId
+    return members?.find(m => m.userId === ownerId)?.displayName ?? 'a player'
   }
   const crew = crewAssignmentsOf(links, crawler.id, lookupNpc)
   const slots = crewSlotsOf(crawler)
   const selectedSlot = slotFromParam(selectedParam)
   const selected =
-    selectedSlot === undefined ? undefined : slots.find((s) => s.key === slotKey(selectedSlot))
+    selectedSlot === undefined ? undefined : slots.find(s => s.key === slotKey(selectedSlot))
 
   /** Every NPC in the crawler's container: the ones that could be assigned. */
   const inContainer = [
-    ...npcs.filter((n) => sameContainer(containerOf(n), where)),
-    ...theirs.filter((n) => !npcs.some((own) => own.id === n.id)),
+    ...npcs.filter(n => sameContainer(containerOf(n), where)),
+    ...theirs.filter(n => !npcs.some(own => own.id === n.id))
   ]
   const allowed = writer && canWrite
-  const typeName = slots.find((s) => s.slot.kind === 'type')?.name
+  const typeName = slots.find(s => s.slot.kind === 'type')?.name
 
   /** In the modal the slot's name is the modal title, so the panel drops its own. */
   const panel = (inModal: boolean) =>
@@ -258,7 +256,7 @@ function CrewSlots({
         </p>
         {!writer && <p style={NOTE}>{npcCopy('onlyTheMediatorAssignsCrawler')}</p>}
         <ul style={LIST} aria-label={npcCopy('crewSlots2', { name: crawler.name })}>
-          {slots.map((s) => (
+          {slots.map(s => (
             <SlotRow
               key={s.key}
               slot={s}
@@ -278,7 +276,7 @@ function CrewSlots({
       ) : (
         <ModalShell
           open={selected !== undefined}
-          onOpenChange={(open) => {
+          onOpenChange={open => {
             if (!open) onSelect(undefined)
           }}
           title={selected ? slotTitle(selected) : npcCopy('crewSlot')}
@@ -308,7 +306,7 @@ function SlotRow({
   assignment,
   current,
   allowed,
-  onOpen,
+  onOpen
 }: {
   slot: CrewSlotView
   assignment: CrewAssignment | undefined
@@ -327,12 +325,12 @@ function SlotRow({
     ? npc
       ? [
           { label: npcCopy('role'), value: npc.position ?? slot.position },
-          { label: npcCopy('hp'), value: npc.hitPoints },
+          { label: npcCopy('hp'), value: npc.hitPoints }
         ]
       : []
     : [
         ...(designing || !slot.bookName ? [] : [{ label: npcCopy('role'), value: slot.position }]),
-        { label: npcCopy('hp'), value: slot.hitPoints },
+        { label: npcCopy('hp'), value: slot.hitPoints }
       ]
   return (
     <li>
@@ -343,7 +341,7 @@ function SlotRow({
           name,
           note: slot.label,
           userMade: !!assignment && npc !== null,
-          readings,
+          readings
         })}
         mode={{
           kind: 'select',
@@ -352,7 +350,7 @@ function SlotRow({
           onSelect: onOpen,
           ...(designing ? { seal: 'Editing' } : {}),
           label:
-            assignment && npc ? `${slot.label}: ${npc.name}` : `${slot.label}: ${slot.position}`,
+            assignment && npc ? `${slot.label}: ${npc.name}` : `${slot.label}: ${slot.position}`
         }}
         labels={
           assignment ? undefined : (
@@ -390,7 +388,7 @@ function SlotPanel({
   makerOf,
   gameId,
   titled = true,
-  onDone,
+  onDone
 }: {
   crawler: Crawler
   slot: CrewSlotView
@@ -417,7 +415,7 @@ function SlotPanel({
   // Said by the caller as a toast: a failed assignment after a save that
   // landed has to say the NPC was saved.
   const assign = useServerAction((npcId: string) => assignCrew(npcId, crawler.id, slot.slot), {
-    failure: npcCopy('npcNotAssignedTo', { slot: slot.name }),
+    failure: npcCopy('npcNotAssignedTo', { slot: slot.name })
   })
   const busy = save.pending || assign.pending
   const error = invalid ?? save.error
@@ -513,14 +511,14 @@ function SlotPanel({
       <p style={HINT}>
         {npcCopy('theSlotFixesTheTemplate', { position: slot.position, hitPoints: slot.hitPoints })}
       </p>
-      {slot.choices.map((choice) => {
+      {slot.choices.map(choice => {
         const id = `crew-${nameToSlug(slot.key)}-${nameToSlug(choice.name)}`
         const source = choice.source
         const multiline = source?.kind === 'text' && source.multiline === true
         const table = source?.kind === 'table' ? source.rollTable : undefined
         const ownAllowed = source?.kind !== 'table' || source.orChooseOwn === true
         const value = draft[choice.name] ?? ''
-        const set = (next: string) => setDraft((prev) => ({ ...prev, [choice.name]: next }))
+        const set = (next: string) => setDraft(prev => ({ ...prev, [choice.name]: next }))
         return (
           <Field
             key={choice.id}
@@ -534,7 +532,7 @@ function SlotPanel({
                   id={id}
                   rows={2}
                   value={value}
-                  onChange={(e) => set(e.target.value)}
+                  onChange={e => set(e.target.value)}
                   style={{ ...PENCIL, flex: 1 }}
                 />
               ) : (
@@ -542,7 +540,7 @@ function SlotPanel({
                   id={id}
                   value={value}
                   readOnly={!ownAllowed}
-                  onChange={(e) => set(e.target.value)}
+                  onChange={e => set(e.target.value)}
                   style={{ ...PENCIL, flex: 1 }}
                 />
               )}
@@ -550,7 +548,7 @@ function SlotPanel({
                 <RollTableButton
                   table={table}
                   ariaLabel={npcCopy('rollOnTheTable', { name: choice.name, table })}
-                  onRoll={(rolled) => {
+                  onRoll={rolled => {
                     set(rolled)
                     setAnnouncement(`Rolled: ${rolled}`)
                   }}
@@ -586,7 +584,7 @@ function SlotPanel({
             {npcCopy('orAssignAnNpcAlready')}
           </p>
           <ul style={LIST} aria-label={npcCopy('npcsThatCanCrewThe', { name: slot.name })}>
-            {candidates.map((npc) => (
+            {candidates.map(npc => (
               <li key={npc.id}>
                 <UnitRow
                   kind="npc"

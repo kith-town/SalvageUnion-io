@@ -17,7 +17,7 @@ const LEDE = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   lineHeight: 'calc(1.25 / 0.875)',
-  color: 'currentcolor',
+  color: 'currentcolor'
 } satisfies CSSProperties
 
 type NpcSource = {
@@ -63,7 +63,7 @@ export function CrawlerCrewStep({ bays, selectedType, crew, onChange }: CrawlerC
     sources.push({
       ref: getEntitySlug(selectedType),
       entity: selectedType,
-      npc: typeNpc,
+      npc: typeNpc
     })
   }
 
@@ -79,7 +79,7 @@ export function CrawlerCrewStep({ bays, selectedType, crew, onChange }: CrawlerC
 
   // The crew as one list in the Ledger form (`PickList`): a line a crewed Bay
   // (its lead, their HP, the name given), the open line's fields under it.
-  const open = sources.find((source) => expanded.has(source.ref))
+  const open = sources.find(source => expanded.has(source.ref))
   const fieldsFor = (source: NpcSource) => {
     const value = crew[source.ref] ?? {}
     const showKeepsake = findNpcChoiceByName(source.npc, 'Keepsake') !== undefined
@@ -89,14 +89,14 @@ export function CrawlerCrewStep({ bays, selectedType, crew, onChange }: CrawlerC
         <WizTextField
           label={crawlerCopy('name')}
           value={value.name ?? ''}
-          onChange={(next) => updateNpc(source.ref, { name: next })}
+          onChange={next => updateNpc(source.ref, { name: next })}
           placeholder={crawlerCopy('nameThisCrewLead')}
           ariaLabel={`${source.npc.position ?? 'crew'} name`}
         />
         <WizTextField
           label={crawlerCopy('background')}
           value={value.description ?? ''}
-          onChange={(next) => updateNpc(source.ref, { description: next })}
+          onChange={next => updateNpc(source.ref, { description: next })}
           placeholder={crawlerCopy('appearanceAndPersonality')}
           ariaLabel={`${source.npc.position ?? 'crew'} background`}
         />
@@ -104,7 +104,7 @@ export function CrawlerCrewStep({ bays, selectedType, crew, onChange }: CrawlerC
           <WizTextField
             label={crawlerCopy('keepsake')}
             value={value.keepsake ?? ''}
-            onChange={(next) => updateNpc(source.ref, { keepsake: next })}
+            onChange={next => updateNpc(source.ref, { keepsake: next })}
             placeholder={crawlerCopy('aPersonalItem')}
             ariaLabel={`${source.npc.position ?? 'crew'} keepsake`}
           />
@@ -113,7 +113,7 @@ export function CrawlerCrewStep({ bays, selectedType, crew, onChange }: CrawlerC
           <WizTextField
             label={crawlerCopy('motto')}
             value={value.motto ?? ''}
-            onChange={(next) => updateNpc(source.ref, { motto: next })}
+            onChange={next => updateNpc(source.ref, { motto: next })}
             placeholder={crawlerCopy('aPersonalSaying')}
             ariaLabel={`${source.npc.position ?? 'crew'} motto`}
           />
@@ -128,11 +128,11 @@ export function CrawlerCrewStep({ bays, selectedType, crew, onChange }: CrawlerC
         title={crawlerCopy('crew')}
         note={crawlerCopy('optional')}
         rows={sources}
-        rowKey={(source) => source.ref}
-        rowName={(source) => source.entity.name}
+        rowKey={source => source.ref}
+        rowName={source => source.entity.name}
         columns={CREW_COLUMNS(crew)}
         selected={open?.ref}
-        onSelect={(ref) => setExpanded(new Set([ref]))}
+        onSelect={ref => setExpanded(new Set([ref]))}
         detail={fieldsFor}
         detailAt="always"
       />
@@ -147,19 +147,19 @@ const CREW_COLUMNS = (crew: Record<string, CrewNpcForm>): readonly PickColumn<Np
     label: crawlerCopy('lead'),
     kind: 'text',
     phone: true,
-    value: (source) => source.npc.position ?? '',
+    value: source => source.npc.position ?? ''
   },
   {
     key: 'hp',
     label: crawlerCopy('hp'),
     title: crawlerCopy('hitPoints'),
     phone: true,
-    value: (source) => (source.npc.hitPoints ? source.npc.hitPoints : ''),
+    value: source => (source.npc.hitPoints ? source.npc.hitPoints : '')
   },
   {
     key: 'name',
     label: crawlerCopy('name'),
     kind: 'quiet',
-    value: (source) => crew[source.ref]?.name ?? '',
-  },
+    value: source => crew[source.ref]?.name ?? ''
+  }
 ]

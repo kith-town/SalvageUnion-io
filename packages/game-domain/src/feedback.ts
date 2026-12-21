@@ -31,7 +31,7 @@ export const FEEDBACK_THANKS = 'Thank you! Your note is on its way to the worksh
 export const FEEDBACK_REFUSAL = {
   short: `Say a little more: at least ${FEEDBACK_MIN} characters.`,
   long: `That is over ${FEEDBACK_MAX} characters. Trim it a little.`,
-  limit: `That is ${FEEDBACK_DAILY_LIMIT} notes today. Thank you! Send more tomorrow.`,
+  limit: `That is ${FEEDBACK_DAILY_LIMIT} notes today. Thank you! Send more tomorrow.`
 } as const
 
 /** The page a note was sent from, as the issue names it: a site path and nothing else (the kit's). */
@@ -40,5 +40,5 @@ export const pagePath: (raw: string | undefined) => string | null = feedbackPage
 /** Each source's "Sent from …" words on the issue. */
 export const FEEDBACK_SOURCES: Readonly<Record<FeedbackSource, string>> = {
   app: 'the app’s Suggest or report',
-  bot: 'the Discord bot (/su feedback)',
+  bot: 'the Discord bot (/su feedback)'
 }

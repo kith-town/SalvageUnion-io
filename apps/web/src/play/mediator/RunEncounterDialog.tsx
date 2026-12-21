@@ -29,7 +29,7 @@ const FIELDSET = {
   gap: tokens.space[8],
   margin: 0,
   minWidth: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const LEGEND = { marginBottom: tokens.space[8], padding: 0 } satisfies CSSProperties
@@ -56,7 +56,7 @@ export function RunEncounterDialog({
   gameId,
   onTray,
   sessionLive,
-  onRun,
+  onRun
 }: RunEncounterDialogProps) {
   const id = useId()
   const [chosen, setChosen] = useState<string | null>(null)
@@ -64,24 +64,20 @@ export function RunEncounterDialog({
   // Running starts the group session, said and ticked, so a test run can say no (r7 C6).
   const [startSession, setStartSession] = useState(true)
   const games = useGamesQuery('games.listMine', open ? {} : 'skip')
-  const choices = runChoices(
-    mine,
-    gameId,
-    (other) => games?.find((g) => g._id === other)?.name ?? null
-  )
-  const encounters = choices.map((c) => c.encounter)
+  const choices = runChoices(mine, gameId, other => games?.find(g => g._id === other)?.name ?? null)
+  const encounters = choices.map(c => c.encounter)
   // The first not yet run at this table leads (r8 B8, MD8-09): last week's fight is never preselected.
   const ran = new Set(useTableRead('mediator.ran', open ? { gameId } : 'skip') ?? [])
   const picked =
-    encounters.find((e) => e.id === chosen) ??
-    encounters.find((e) => !ran.has(e.id)) ??
+    encounters.find(e => e.id === chosen) ??
+    encounters.find(e => !ran.has(e.id)) ??
     encounters[0] ??
     null
 
   return (
     <ConfirmDialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={mediatorCopy('runAnEncounter')}
@@ -133,7 +129,7 @@ export function RunEncounterDialog({
             {!sessionLive && (
               <Checkbox
                 checked={startSession}
-                onChange={(e) => setStartSession(e.target.checked)}
+                onChange={e => setStartSession(e.target.checked)}
                 words={mediatorCopy('startTheSessionToo')}
               />
             )}

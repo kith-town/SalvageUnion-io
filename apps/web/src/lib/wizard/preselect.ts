@@ -17,7 +17,7 @@ import { nameToSlug, SalvageUnionReference, visiblePatterns } from 'salvageunion
 import {
   isLegalCreationChassis,
   isLegalCreationClass,
-  legalStartingPatterns,
+  legalStartingPatterns
 } from 'salvageunion-reference/rules'
 import { readReference } from '../readReference'
 import type { MechPattern, MechWizardFormState } from './mechFormState'
@@ -60,7 +60,7 @@ export function preselectedPattern(
   )
   if (!chassis) return undefined
   return legalStartingPatterns(visiblePatterns(chassis.patterns)).find(
-    (pattern) => nameToSlug(pattern.name) === patternSlug
+    pattern => nameToSlug(pattern.name) === patternSlug
   )
 }
 

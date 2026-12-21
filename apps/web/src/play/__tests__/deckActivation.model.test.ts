@@ -18,8 +18,8 @@ const pilot = {
   id: 'p1',
   name: 'Bonesaw',
   partners: [
-    { id: 'pt-rex', hostRef: 'combat-drone', hostSchema: 'drones', systems: [], modules: [] },
-  ],
+    { id: 'pt-rex', hostRef: 'combat-drone', hostSchema: 'drones', systems: [], modules: [] }
+  ]
 } as unknown as Pilot
 
 const action = (over: Partial<PlayAction> = {}): PlayAction =>
@@ -69,7 +69,7 @@ describe('a spend says itself with Undo', () => {
   afterEach(() => toast.dismiss())
 
   const undoOf = (id: string) => {
-    const line = toast.getToasts().find((t) => t.id === id)
+    const line = toast.getToasts().find(t => t.id === id)
     const action = line && 'action' in line ? line.action : undefined
     return action && typeof action === 'object' && 'onClick' in action ? action.onClick : undefined
   }
@@ -98,7 +98,7 @@ describe("a mech's activation: Undo writes back everything it spent", () => {
   afterEach(() => toast.dismiss())
 
   const undoOf = (id: string) => {
-    const line = toast.getToasts().find((t) => t.id === id)
+    const line = toast.getToasts().find(t => t.id === id)
     const action = line && 'action' in line ? line.action : undefined
     return action && typeof action === 'object' && 'onClick' in action ? action.onClick : undefined
   }
@@ -120,15 +120,15 @@ describe("a mech's activation: Undo writes back everything it spent", () => {
       {
         type: 'mech',
         id: 'm-all',
-        patch: { currentEP: 4, currentHeat: 2, itemUses: { 'hold-fast': 1, other: 1 } },
-      },
+        patch: { currentEP: 4, currentHeat: 2, itemUses: { 'hold-fast': 1, other: 1 } }
+      }
     ])
     undoOf('mech:m-all:activation')?.({} as never)
     await Promise.resolve()
     expect(calls.at(-1)).toEqual({
       type: 'mech',
       id: 'm-all',
-      patch: { currentEP: 6, currentHeat: 1, itemUses: { 'hold-fast': 2, other: 1 } },
+      patch: { currentEP: 6, currentHeat: 1, itemUses: { 'hold-fast': 2, other: 1 } }
     })
   })
 
@@ -168,7 +168,7 @@ describe("a mech's activation: Undo writes back everything it spent", () => {
     expect(calls.at(-1)).toEqual({
       type: 'mech',
       id: 'm-uses',
-      patch: { itemUses: { 'hold-fast': 2 } },
+      patch: { itemUses: { 'hold-fast': 2 } }
     })
   })
 })
@@ -181,7 +181,7 @@ describe("a pilot's gear with Uses is counted", () => {
   })
 
   const undoOf = (id: string) => {
-    const line = toast.getToasts().find((t) => t.id === id)
+    const line = toast.getToasts().find(t => t.id === id)
     const action = line && 'action' in line ? line.action : undefined
     return action && typeof action === 'object' && 'onClick' in action ? action.onClick : undefined
   }
@@ -190,7 +190,7 @@ describe("a pilot's gear with Uses is counted", () => {
     name: 'First Aid Kit',
     slug: 'first-aid-kit',
     kind: 'equipment',
-    ownerName: 'First Aid Kit',
+    ownerName: 'First Aid Kit'
   })
   const USES = { epCost: 0, heat: 0, maxUses: 3 }
 
@@ -199,12 +199,12 @@ describe("a pilot's gear with Uses is counted", () => {
     const { store, calls, metas } = stubStore(medic)
     const onPaid = mock(() => {})
     const fed: string[] = []
-    const unhear = onPlayRoll((roll) => fed.push(roll.label ?? ''))
+    const unhear = onPlayRoll(roll => fed.push(roll.label ?? ''))
     payActivation({ store, pilot: medic, mech: null, crawler: null }, kit, 'AP', USES, onPaid)
     // The sheet's key and shape (`equipmentUses`: uses remaining), and nothing else:
     // healing stays the player's own HP change.
     expect(calls).toEqual([
-      { type: 'pilot', id: 'p-kit', patch: { equipmentUses: { 'first-aid-kit': 2 } } },
+      { type: 'pilot', id: 'p-kit', patch: { equipmentUses: { 'first-aid-kit': 2 } } }
     ])
     await Promise.resolve()
     expect(onPaid).toHaveBeenCalledTimes(1)
@@ -214,7 +214,7 @@ describe("a pilot's gear with Uses is counted", () => {
     expect(calls.at(-1)).toEqual({
       type: 'pilot',
       id: 'p-kit',
-      patch: { equipmentUses: { 'first-aid-kit': 3 } },
+      patch: { equipmentUses: { 'first-aid-kit': 3 } }
     })
     expect(metas.at(-1)?.source).toBe('play-undo')
     expect(fed.at(-1)).toBe('Undo · First Aid Kit · Uses 2→3')
@@ -226,12 +226,12 @@ describe("a pilot's gear with Uses is counted", () => {
       ...pilot,
       id: 'p-kit2',
       equipment: ['first-aid-kit'],
-      equipmentUses: { 'first-aid-kit': 1, flare: 2 },
+      equipmentUses: { 'first-aid-kit': 1, flare: 2 }
     } as unknown as Pilot
     const { store, calls } = stubStore(medic)
     payActivation({ store, pilot: medic, mech: null, crawler: null }, kit, 'AP', USES, () => {})
     expect(calls).toEqual([
-      { type: 'pilot', id: 'p-kit2', patch: { equipmentUses: { 'first-aid-kit': 0, flare: 2 } } },
+      { type: 'pilot', id: 'p-kit2', patch: { equipmentUses: { 'first-aid-kit': 0, flare: 2 } } }
     ])
     const spent = { ...medic, id: 'p-kit3', equipmentUses: { 'first-aid-kit': 0 } } as Pilot
     const none = stubStore(spent)
@@ -270,7 +270,7 @@ describe('the Uses an action has left', () => {
     const { store } = stubStore(mech)
     expect(actionUsesLeft({ store, pilot, mech, crawler: null }, mortar)).toEqual({
       left: 4,
-      max: 5,
+      max: 5
     })
     const unspent = { id: 'm-full' } as unknown as Mech
     expect(
@@ -286,7 +286,7 @@ describe('the Uses an action has left', () => {
       slug: 'first-aid-kit',
       kind: 'equipment',
       currency: 'AP',
-      economy: { epCost: 0, heat: 0, maxUses: 3 },
+      economy: { epCost: 0, heat: 0, maxUses: 3 }
     })
     const medic = { ...pilot, id: 'p-left', equipmentUses: { 'first-aid-kit': 1 } } as Pilot
     const { store } = stubStore(medic)

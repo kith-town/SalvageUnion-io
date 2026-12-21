@@ -94,20 +94,20 @@ function spelledTechLevel(value: string, entity: RefMetaEntity): string {
 }
 
 function bookStatsOf(model: EntityModel, entity: RefMetaEntity): BookStat[] {
-  return model.bookStats.map((fact) => ({
+  return model.bookStats.map(fact => ({
     key: fact.key,
     label: fact.label,
     shortLabel: fact.short,
     value: fact.key === 'tech-level' ? spelledTechLevel(String(fact.value), entity) : fact.value,
     ...(fact.group ? { group: fact.group } : {}),
-    ...(fact.hint ? { hoverText: fact.hint } : {}),
+    ...(fact.hint ? { hoverText: fact.hint } : {})
   }))
 }
 
 /** The stats that lead a page's body, inline: a chassis's, less its Tech Level and Salvage Value; nothing else's. */
 export function pageBodyStats(entity: RefMetaEntity): BookStat[] {
   return statsInBody(entity)
-    ? bookStatsOf(toEntityModel(entity), entity).filter((stat) => !isBandStat(stat))
+    ? bookStatsOf(toEntityModel(entity), entity).filter(stat => !isBandStat(stat))
     : []
 }
 
@@ -119,7 +119,7 @@ export function pageBodyStats(entity: RefMetaEntity): BookStat[] {
 export function pageStatLine(entity: RefMetaEntity): BookStat[] {
   if (!statsInBody(entity)) return []
   // The numeral's frame holds a letter, not a word: a Bio-Chassis reads `B`.
-  return bookStatsOf(toEntityModel(entity), entity).map((stat) =>
+  return bookStatsOf(toEntityModel(entity), entity).map(stat =>
     stat.key === 'tech-level' ? { ...stat, value: String(stat.value).charAt(0) } : stat
   )
 }
@@ -140,7 +140,7 @@ export function resolveEntityPageMeta(
     numeral: model.tier,
     actionTypes: actionTypeStamps(model.actionType, model.mechActionType),
     facts: factCells(
-      model.facts.filter((fact) => !isOwnStat(fact.key)),
+      model.facts.filter(fact => !isOwnStat(fact.key)),
       [],
       'full'
     ),
@@ -149,6 +149,6 @@ export function resolveEntityPageMeta(
     ...(cost
       ? { cost: { value: cost.value ?? cost.label, currency: cost.value ? cost.label : '' } }
       : {}),
-    printings: model.cite.printings,
+    printings: model.cite.printings
   }
 }

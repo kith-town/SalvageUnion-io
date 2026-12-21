@@ -52,7 +52,7 @@ export function renderDocument<Params extends Record<string, string>, Props>(
     props,
     url: new URL(pathname, SITE_URL),
     pathname,
-    builtAssets: assets.built,
+    builtAssets: assets.built
   })
   beginIslandCollection()
   let markup: string
@@ -78,6 +78,6 @@ export function renderDocument<Params extends Record<string, string>, Props>(
     // Every section head a link can name (`headingAnchors`).
     body: anchorHeadings(body),
     islands,
-    scriptFont: Boolean(result.meta.preloadScriptFont),
+    scriptFont: Boolean(result.meta.preloadScriptFont)
   }
 }

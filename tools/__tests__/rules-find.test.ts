@@ -28,19 +28,19 @@ describe('sources', () => {
     'False Flag Digital Edition 2.0a.txt',
     'We Were Here First Digital Edition 2.0.txt',
     'SUSS Core Rulebook 1.1.txt',
-    'Leyline Changelog Errata.txt',
+    'Leyline Changelog Errata.txt'
   ]
 
   test('defaults to the latest edition of each book, when it is 2.0a', () => {
     expect(sources(files, false)).toEqual([
       { label: 'Core Book', file: 'Salvage Union Digital Edition 2.0a.txt' },
       { label: 'False Flag', file: 'False Flag Digital Edition 2.0a.txt' },
-      { label: 'Errata', file: 'Leyline Changelog Errata.txt' },
+      { label: 'Errata', file: 'Leyline Changelog Errata.txt' }
     ])
   })
 
   test('--all takes every text, labelled by file name', () => {
-    expect(sources(files, true).map((s) => s.label)).toEqual(files.map((f) => f.slice(0, -4)))
+    expect(sources(files, true).map(s => s.label)).toEqual(files.map(f => f.slice(0, -4)))
   })
 })
 
@@ -60,9 +60,9 @@ describe('main', () => {
       process.exitCode = 0
       main(args, () => dir)
       return {
-        out: out.mock.calls.map((c) => String(c[0])),
-        err: err.mock.calls.map((c) => String(c[0])),
-        code: process.exitCode,
+        out: out.mock.calls.map(c => String(c[0])),
+        err: err.mock.calls.map(c => String(c[0])),
+        code: process.exitCode
       }
     } finally {
       out.mockRestore()
@@ -93,7 +93,7 @@ describe('main', () => {
     const { out } = run(['heat', 'check', '--all', '--raw'], dir)
     expect(out.slice(0, 2).sort()).toEqual([
       'Salvage Union Digital Edition 2.0 p.1: a Heat Check',
-      'Salvage Union Digital Edition 2.0a p.1: the Heat Check',
+      'Salvage Union Digital Edition 2.0a p.1: the Heat Check'
     ])
     expect(out[2]).toContain('2 passages with "heat check" in 2 texts (raw layer,')
     expect(out[2]).not.toContain('--all searches')
@@ -115,8 +115,8 @@ describe('main', () => {
     [['heat', '--frob']],
     [['heat', '--limit=-1']],
     [['heat', '--limit=two']],
-    [['\u00ad']],
-  ])('refuses %p with the usage line', (args) => {
+    [['\u00ad']]
+  ])('refuses %p with the usage line', args => {
     const { out, err, code } = run(args, extract({ [core]: ['Heat'] }))
     expect(code).toBe(2)
     expect(err[0]).toStartWith('Usage: kithtown-rules find')

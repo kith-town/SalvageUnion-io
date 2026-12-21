@@ -58,13 +58,13 @@ describe('SchemaViewerIsland skeleton', () => {
     // The view toggle, then the Tech Level toggle in the book's order whatever
     // order it was handed.
     const toggles = [...(rail?.querySelectorAll('button[aria-pressed]') ?? [])].map(
-      (b) => b.textContent
+      b => b.textContent
     )
     expect(toggles).toEqual(['List', 'Catalog', 'All', '1', '2'])
 
     // One group with no heading: a line per entity of the shape's count.
     const groups = [...listing.querySelectorAll('.su-listing__group')]
-    expect(groups.map((g) => g.textContent)).toEqual([''])
+    expect(groups.map(g => g.textContent)).toEqual([''])
     expect(listing.querySelectorAll('.su-listing__lines > li').length).toBe(14)
     expect(listing.querySelector('.su-listing__tiles')).toBeNull()
     expect(preloadSpy).toHaveBeenCalledWith(['chassis'], { projection: 'list' })
@@ -75,14 +75,14 @@ describe('SchemaViewerIsland skeleton', () => {
       count: 11,
       groups: [
         { key: 'core', label: 'Core Classes', count: 6 },
-        { key: 'hybrid', label: 'Hybrid Classes', count: 5 },
-      ],
+        { key: 'hybrid', label: 'Hybrid Classes', count: 5 }
+      ]
     }
     const { container } = render(
       <SchemaViewerIsland schemaId="classes" techLevels={[]} sources={[]} shape={classes} />
     )
     const lines = [...skeleton(container).querySelectorAll('.su-listing__lines')]
-    expect(lines.map((ul) => ul.children.length)).toEqual([6, 5])
+    expect(lines.map(ul => ul.children.length)).toEqual([6, 5])
   })
 
   it('without a shape it is a flat run of twelve lines and no rail', () => {
@@ -110,7 +110,7 @@ describe('SchemaViewerIsland skeleton', () => {
     expect(listing.getAttribute('data-view')).toBe('tree')
     // A Tree's groups are not known until its schema loads.
     const cards = [...listing.querySelectorAll('.su-listing__cards')]
-    expect(cards.map((ul) => ul.children.length)).toEqual([14])
+    expect(cards.map(ul => ul.children.length)).toEqual([14])
   })
 
   it('a ?view=catalog link shapes the skeleton as one run of tiles, wider with no art', () => {
@@ -128,7 +128,7 @@ describe('SchemaViewerIsland skeleton', () => {
     expect(listing.getAttribute('data-view')).toBe('catalog')
     expect(listing.hasAttribute('data-catalog')).toBe(true)
     const tiles = [...listing.querySelectorAll('.su-listing__tiles')]
-    expect(tiles.map((ul) => ul.children.length)).toEqual([14])
+    expect(tiles.map(ul => ul.children.length)).toEqual([14])
     expect(listing.querySelectorAll('li.su-listing__tile-skeleton').length).toBe(14)
   })
 })

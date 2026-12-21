@@ -31,11 +31,11 @@ function GameFeed({ gameId }: { gameId: string }) {
  * socket, so nothing retries) and the player is told, with the way back in.
  */
 function askWhetherLapsed(): void {
-  void sessionLapsed().then((lapsed) => {
+  void sessionLapsed().then(lapsed => {
     if (!lapsed) return
     toast(sharedCopy('signInLapsed'), {
       id: 'session-lapsed',
-      action: { label: sharedCopy('signInAgain'), onClick: () => signIn(hereInApp()) },
+      action: { label: sharedCopy('signInAgain'), onClick: () => signIn(hereInApp()) }
     })
   })
 }
@@ -53,7 +53,7 @@ export function RoomFeed() {
   const was = useRef<readonly string[]>([])
   useEffect(() => {
     if (games === undefined) return
-    const now = games.map((g) => g._id)
+    const now = games.map(g => g._id)
     for (const gameId of was.current) {
       if (now.includes(gameId)) continue
       serve(gameScope(gameId), TABLES, [])
@@ -66,7 +66,7 @@ export function RoomFeed() {
   if (person === null) return null
   return (
     <>
-      {games?.map((game) => (
+      {games?.map(game => (
         <GameFeed key={`${person}:${game._id}`} gameId={game._id} />
       ))}
     </>

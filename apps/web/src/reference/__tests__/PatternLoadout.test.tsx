@@ -11,7 +11,7 @@ import { PatternLoadout } from '../PatternLoadout'
 
 function loadout(chassisName: string, patternName: string): string {
   const chassis = SalvageUnionReference.Chassis.getByName(chassisName) as RefChassis
-  const pattern = chassis.patterns.find((p) => p.name === patternName)
+  const pattern = chassis.patterns.find(p => p.name === patternName)
   if (!pattern) throw new Error(`${patternName} fixture missing`)
   return renderToStaticMarkup(<PatternLoadout chassis={chassis} pattern={pattern} />)
 }

@@ -106,7 +106,7 @@ describe('EntityPageHost', () => {
     })
     const chassisPage = screen
       .getAllByRole('dialog')
-      .find((d) => within(d).queryByRole('heading', { name: /^Mule\b/ }))
+      .find(d => within(d).queryByRole('heading', { name: /^Mule\b/ }))
     expect(chassisPage).toBeTruthy()
   })
 })

@@ -28,7 +28,7 @@ export function exportToFoundry(props: FoundryExport): void {
   toast.success(
     buildExportCopy('exportedToFoundry', {
       name: props.entity.name,
-      kind: props.kind === 'pilot' ? 'Pilot' : 'Mech',
+      kind: props.kind === 'pilot' ? 'Pilot' : 'Mech'
     })
   )
 }

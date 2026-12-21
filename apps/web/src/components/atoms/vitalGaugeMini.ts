@@ -10,7 +10,7 @@ export const M_CELL_SIDE = '8px'
 export const M_SHELL = {
   display: 'inline-flex',
   flexDirection: 'column',
-  gap: space[4],
+  gap: space[4]
 } satisfies CSSProperties
 export const M_LABEL = C_LABEL
 /** The value under the cells, a rung smaller than the compact read-out's. */
@@ -18,13 +18,13 @@ export const M_VALUE = { ...C_VALUE, fontSize: fontSize.badge } satisfies CSSPro
 export const M_GRID = {
   display: 'grid',
   gap: space[2],
-  justifyContent: 'start',
+  justifyContent: 'start'
 } satisfies CSSProperties
 export const M_CELL = {
   height: M_CELL_SIDE,
   width: M_CELL_SIDE,
   borderStyle: 'solid',
-  borderWidth: borderWidth.hairline,
+  borderWidth: borderWidth.hairline
 } satisfies CSSProperties
 
 /** Columns that make the cells a square block: 9 HP is 3x3, 10 is 4 + 4 + 2. */

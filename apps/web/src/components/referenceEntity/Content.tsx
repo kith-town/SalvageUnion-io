@@ -3,7 +3,7 @@ import type { RefObjectContentBlock, RefObjectDataValue } from 'salvageunion-ref
 import {
   glossaryRef,
   MEASURED_KEYWORD_SHORT,
-  parseContentBlockString,
+  parseContentBlockString
 } from 'salvageunion-reference'
 import { statesMechanicalChange } from 'salvageunion-reference/rules'
 import { space, fontSize as typeScale, weight } from '../../design/tokens'
@@ -32,7 +32,7 @@ export type ContentFontSize = 'xs' | 'sm' | 'inherit'
 const FONT_SIZE_STYLE: Record<ContentFontSize, CSSProperties> = {
   xs: { fontSize: typeScale.chip, lineHeight: '1rem' },
   sm: { fontSize: typeScale.body, lineHeight: '1.25rem' },
-  inherit: {},
+  inherit: {}
 }
 
 const breakWord = { overflowWrap: 'break-word' } satisfies CSSProperties
@@ -44,13 +44,13 @@ const dataValuesStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: space[4],
+  gap: space[4]
 } satisfies CSSProperties
 
 /** The AUTO stamp's seat at the head of a rules-bearing paragraph: on the line, before the words. */
 const autoStampStyle = {
   marginRight: space[6],
-  verticalAlign: 'text-bottom',
+  verticalAlign: 'text-bottom'
 } satisfies CSSProperties
 
 /** What the AUTO stamp says, to a pointer's hover and to a screen reader. */
@@ -59,7 +59,7 @@ const AUTO_NOTE = referenceEntityCopy('theAppAppliesThisRule')
 const listItemStyle = {
   display: 'flex',
   gap: space[8],
-  marginBottom: space[4],
+  marginBottom: space[4]
 } satisfies CSSProperties
 
 const labelStampStyle = { display: 'block', marginBottom: space[4] } satisfies CSSProperties
@@ -100,7 +100,7 @@ function DataValueChip({ item, compact }: { item: RefObjectDataValue; compact?: 
           key: `${schemaName}-${name}`,
           name,
           ...(value == null ? {} : { param: String(value) }),
-          ...(ref ? { ref } : {}),
+          ...(ref ? { ref } : {})
         }}
       />
     )
@@ -172,7 +172,7 @@ export function Content({
   rulesBearing = false,
   grouped = false,
   className,
-  labelStampSize = 'compact',
+  labelStampSize = 'compact'
 }: ContentProps) {
   if (!rawContent || rawContent.length === 0) {
     return null
@@ -181,7 +181,7 @@ export function Content({
   // `choice` blocks are position markers consumed by interleaving-aware renderers
   // (the NEW card's editable walk); they carry no display content, so strip them
   // here — read-only output is identical to data without them.
-  const content = rawContent.filter((b) => b?.type !== 'choice')
+  const content = rawContent.filter(b => b?.type !== 'choice')
   if (content.length === 0) {
     return null
   }
@@ -222,7 +222,7 @@ export function Content({
 
   return (
     <div className={className}>
-      {sections.map((section) => {
+      {sections.map(section => {
         if (!section.startsSection) {
           return section.blocks.map(({ block, originalIndex }) => (
             <ContentBlock
@@ -300,7 +300,7 @@ function ContentBlock({
   chassisName,
   rulesBearing = false,
   labelStampSize = 'compact',
-  omitLabel = false,
+  omitLabel = false
 }: {
   block: RefObjectContentBlock
   fontSize: ContentFontSize

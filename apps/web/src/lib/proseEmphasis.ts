@@ -12,9 +12,9 @@ const ITALIC = /(?<!\*)\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?!\*)/g
 
 /** The italic runs in `text`, in order. */
 export function emphasisRuns(text: string): EmphasisRun[] {
-  return [...text.matchAll(ITALIC)].map((match) => ({
+  return [...text.matchAll(ITALIC)].map(match => ({
     open: match.index,
-    close: match.index + match[0].length - 1,
+    close: match.index + match[0].length - 1
   }))
 }
 
@@ -46,5 +46,5 @@ export function splitEmphasis(text: string, start: number, runs: EmphasisRun[]):
 
 /** Whether the character at `index` sits between an italic run's asterisks. */
 export function inside(index: number, runs: EmphasisRun[]): boolean {
-  return runs.some((run) => index > run.open && index < run.close)
+  return runs.some(run => index > run.open && index < run.close)
 }

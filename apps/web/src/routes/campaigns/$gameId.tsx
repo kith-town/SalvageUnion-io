@@ -25,7 +25,7 @@ export const Route = createFileRoute('/campaigns/$gameId')({
     const tab = parseGameTab(search.tab)
     return tab === 'overview' ? {} : { tab }
   },
-  component: GamePageRoute,
+  component: GamePageRoute
 })
 
 function GamePageRoute() {

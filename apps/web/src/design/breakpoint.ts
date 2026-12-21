@@ -8,7 +8,7 @@ export const breakpoint = {
   sm: '40rem',
   md: '48rem',
   lg: '64rem',
-  xl: '80rem',
+  xl: '80rem'
 } as const
 
 /** A rung as a media condition, `(width >= 48rem)`: for `matchMedia` and an image's `sizes`. */

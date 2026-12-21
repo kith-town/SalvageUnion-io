@@ -7,5 +7,5 @@ import type { CSSProperties } from 'react'
  */
 export const PEEK_PLATE = {
   filter: 'drop-shadow(4px 4px 0 var(--color-ink))',
-  maxWidth: 'min(500px, calc(100vw - 16px), calc(var(--available-width, 100vw) - 4px))',
+  maxWidth: 'min(500px, calc(100vw - 16px), calc(var(--available-width, 100vw) - 4px))'
 } satisfies CSSProperties

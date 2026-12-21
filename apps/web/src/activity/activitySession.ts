@@ -15,7 +15,7 @@
 import type { ActivityPerson, SdkForSignIn } from 'kithtown/worker/activity/browser'
 import {
   activityClientId as kitClientId,
-  signInActivity as kitSignIn,
+  signInActivity as kitSignIn
 } from 'kithtown/worker/activity/browser'
 import { AUTH_PATHS } from '../lib/auth/paths'
 import { activityCopy } from '../messages/activity'
@@ -25,7 +25,7 @@ export {
   ActivitySignInError,
   launchOf,
   layoutModeOf,
-  personOf,
+  personOf
 } from 'kithtown/worker/activity/browser'
 
 /** The Worker's client id for the SDK; `null` where sign-in is not set up. */
@@ -45,6 +45,6 @@ export function signInActivity(
   return kitSignIn(sdk, clientId, {
     path: AUTH_PATHS.activity,
     refused: activityCopy('refused'),
-    fetcher,
+    fetcher
   })
 }

@@ -44,13 +44,13 @@ export function acceptingRooms(): void {
   roomAnswer.open = true
 }
 
-standInRooms((gameId) =>
+standInRooms(gameId =>
   (typeof roomAnswer.open === 'function' ? roomAnswer.open(gameId) : roomAnswer.open)
     ? {
         submit: async (ops: readonly OpInput[], options?: { replayed?: boolean }) => {
           const fresh = await roomAnswer.submit(ops)
           roomOps.push({ gameId, ops, replayed: options?.replayed === true })
-          const applied = fresh ?? ops.map((op) => op.id).filter((id) => !landed.has(id))
+          const applied = fresh ?? ops.map(op => op.id).filter(id => !landed.has(id))
           for (const id of applied) landed.add(id)
           return applied
         },
@@ -58,7 +58,7 @@ standInRooms((gameId) =>
           const answer = await roomAnswer.act(name, args)
           roomActs.push({ gameId, name, args })
           return answer
-        },
+        }
       }
     : null
 )

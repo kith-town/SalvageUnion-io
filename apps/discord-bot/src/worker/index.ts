@@ -54,7 +54,7 @@ import {
   makeButtonInteraction,
   makeExecuteInteraction,
   ResponseSink,
-  webhookRoutes,
+  webhookRoutes
 } from './adapter'
 import { probeDiscord } from './healthProbe'
 import { viaFetch } from './oneShotRest'
@@ -80,12 +80,12 @@ function fallbackResponse(raw: APIInteraction, content: string): InitialResponse
   if (raw.type === InteractionType.ApplicationCommandAutocomplete) {
     return {
       type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-      data: { choices: [] },
+      data: { choices: [] }
     }
   }
   return {
     type: InteractionResponseType.ChannelMessageWithSource,
-    data: toWire({ content, flags: MessageFlags.Ephemeral }),
+    data: toWire({ content, flags: MessageFlags.Ephemeral })
   }
 }
 
@@ -126,7 +126,7 @@ async function dispatch(
     raw,
     applicationId: env.DISCORD_APPLICATION_ID,
     rest,
-    sink,
+    sink
   }
 
   // One line per interaction, so usage can be counted per command in Workers
@@ -158,7 +158,7 @@ async function dispatch(
     work = Promise.resolve()
   }
 
-  const guarded = work.catch(async (error) => {
+  const guarded = work.catch(async error => {
     reportError(error, { fn: 'dispatch', type: raw.type })
 
     // Two different repairs, because the sink can already be spent.
@@ -174,7 +174,7 @@ async function dispatch(
       // @original with the same rest client the adapter uses.
       try {
         await rest.patch(webhookRoutes(env.DISCORD_APPLICATION_ID, raw.token).original, {
-          body: toWire(errorEdit(sink.sent)),
+          body: toWire(errorEdit(sink.sent))
         })
       } catch (patchError) {
         // The interaction token has a 15-minute life and Discord can refuse.
@@ -231,7 +231,7 @@ async function health(env: Env): Promise<Response> {
     publicKey: Boolean(env.DISCORD_PUBLIC_KEY),
     token: Boolean(env.DISCORD_TOKEN),
     // Without it every Game command would answer that the app cannot be reached.
-    site: Boolean(env.SITE),
+    site: Boolean(env.SITE)
   }
 
   if (!configured.token) {
@@ -246,7 +246,7 @@ async function health(env: Env): Promise<Response> {
       {
         ok: false,
         reason: 'the site service binding is missing',
-        configured,
+        configured
       },
       { status: 503 }
     )
@@ -271,7 +271,7 @@ async function health(env: Env): Promise<Response> {
       // Discord having a bad day.
       discordStatus,
       botUser,
-      configured,
+      configured
     },
     { status: tokenValid ? 200 : 503 }
   )
@@ -299,7 +299,7 @@ export default {
       publicKey: env.DISCORD_PUBLIC_KEY,
       signature: request.headers.get(SIGNATURE_HEADER),
       timestamp: request.headers.get(TIMESTAMP_HEADER),
-      rawBody,
+      rawBody
     })
     if (!valid) {
       // Discord actively probes this: saving the endpoint URL sends a
@@ -324,5 +324,5 @@ export default {
     }
 
     return Response.json(await dispatch(interaction, env, ctx))
-  },
+  }
 }

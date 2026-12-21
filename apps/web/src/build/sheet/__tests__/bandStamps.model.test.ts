@@ -8,7 +8,7 @@ const none = () => undefined
 describe('mechPatternStamp', () => {
   test('a saved pattern: its name, linked to its page', () => {
     expect(
-      mechPatternStamp({ chassisRef: 'mule', sourcePattern: 'p1' }, (id) =>
+      mechPatternStamp({ chassisRef: 'mule', sourcePattern: 'p1' }, id =>
         id === 'p1' ? 'Nimble Hauler' : undefined
       )
     ).toEqual({ name: 'Nimble Hauler', href: '/p/pattern/p1' })
@@ -22,7 +22,7 @@ describe('mechPatternStamp', () => {
 
   test('a saved pattern that is gone says so, and is not a link (r3 G3)', () => {
     expect(mechPatternStamp({ chassisRef: 'mule', sourcePattern: 'p1' }, none, true)).toEqual({
-      name: 'Deleted pattern',
+      name: 'Deleted pattern'
     })
     // One this browser holds is never gone, whatever was asked.
     expect(
@@ -53,7 +53,7 @@ describe('mechPatternStamp', () => {
     if (!chassis || !pattern) throw new Error('the Mule has a pattern')
     const ref = nameToSlug(pattern.name)
     const slugs = (items: readonly { name: string; count?: number }[]) =>
-      items.flatMap((i) => new Array<string>(i.count ?? 1).fill(nameToSlug(i.name)))
+      items.flatMap(i => new Array<string>(i.count ?? 1).fill(nameToSlug(i.name)))
     const asBuilt = { systems: slugs(pattern.systems), modules: slugs(pattern.modules) }
 
     test('a book pattern’s own loadout, in any order, is still the pattern', () => {
@@ -62,7 +62,7 @@ describe('mechPatternStamp', () => {
           chassisRef: 'mule',
           startingPatternRef: ref,
           systems: [...asBuilt.systems].reverse(),
-          modules: asBuilt.modules,
+          modules: asBuilt.modules
         },
         none
       )
@@ -75,7 +75,7 @@ describe('mechPatternStamp', () => {
           chassisRef: 'mule',
           startingPatternRef: ref,
           systems: [...asBuilt.systems, 'red-laser'],
-          modules: asBuilt.modules,
+          modules: asBuilt.modules
         },
         none
       )
@@ -104,14 +104,14 @@ describe('mechPatternStamp', () => {
         name: 'Digger',
         chassisRef: 'mule',
         systems: ['chainsaw-arm', 'red-laser'],
-        modules: [],
+        modules: []
       }
       const stamp = mechPatternStamp(
         {
           chassisRef: 'mule',
           sourcePattern: 'p1',
           systems: ['red-laser', 'red-laser'],
-          modules: [],
+          modules: []
         },
         () => saved
       )
@@ -128,7 +128,7 @@ describe('mechPatternStamp', () => {
         name: 'Longhaul',
         chassisRef: 'mule',
         systems: ['red-laser', 'hydraulic-crusher', 'green-laser', 'floodlights'],
-        modules: ['comms-module'],
+        modules: ['comms-module']
       }
       const stamp = mechPatternStamp(
         { chassisRef: 'mule', sourcePattern: 'p1', systems: ['floodlights'], modules: [] },
@@ -172,7 +172,7 @@ describe('a book crew’s Mech (r8 E9)', () => {
         changed: true,
         differs: 'Survivor has 1 System this Mech lacks: High Pressure Hose',
         lacksOnly: true,
-        loadout: { systems: [], modules: [] },
+        loadout: { systems: [], modules: [] }
       })
     ).toEqual({ name: 'Survivor', page: '/x/' })
   })

@@ -47,7 +47,7 @@ export function CrawlerCrewLead({
   selections,
   setSelections,
   onPatch,
-  assigned,
+  assigned
 }: CrawlerCrewLeadProps) {
   const maxHP = npc?.hitPoints ?? 0
 
@@ -69,7 +69,7 @@ export function CrawlerCrewLead({
       {...(npc
         ? {
             npc,
-            peekAt: embeddedPeekAddress(slot.schemaName, slot.id, 'npc'),
+            peekAt: embeddedPeekAddress(slot.schemaName, slot.id, 'npc')
           }
         : { model: unitRowModel({ kind: 'npc', name: 'Crew' }) })}
       instance={{ title: state?.npcName?.trim() || npc?.position || buildSheetCopy('crew2') }}
@@ -91,7 +91,7 @@ export function CrawlerCrewLead({
             onKeepsakeChange: keepsake.set,
             onMottoChange: motto.set,
             onDetailChange: (next: string) => patch({ npcDescription: next }),
-            onFactsChange: (next: string[]) => patch({ npcFacts: next }),
+            onFactsChange: (next: string[]) => patch({ npcFacts: next })
           }
         : {})}
     />

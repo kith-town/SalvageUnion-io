@@ -7,13 +7,13 @@ const PILOT = {
   id: 'p1',
   name: 'Rook',
   href: '/pilots/p1',
-  readings: [{ label: 'HP', value: '4/10' }],
+  readings: [{ label: 'HP', value: '4/10' }]
 }
 const MECH = {
   id: 'm1',
   name: 'Spectrum',
   href: '/mechs/m1',
-  readings: [{ label: 'SP', value: '6/9' }],
+  readings: [{ label: 'SP', value: '6/9' }]
 }
 
 describe('crewPair', () => {
@@ -21,8 +21,8 @@ describe('crewPair', () => {
     const unit = crewPair({ pilot: PILOT, mech: MECH, boarded: true })
     expect(unit).toMatchObject({ kind: 'mech', name: 'Rook', href: '/pilots/p1' })
     expect(unit.readings).toEqual([{ label: 'SP', value: '6/9' }])
-    expect(unit.relations?.map((r) => [r.name, r.param, r.href])).toEqual([
-      ['Mech', 'Spectrum', '/mechs/m1'],
+    expect(unit.relations?.map(r => [r.name, r.param, r.href])).toEqual([
+      ['Mech', 'Spectrum', '/mechs/m1']
     ])
   })
 
@@ -30,7 +30,7 @@ describe('crewPair', () => {
     const unit = crewPair({ pilot: PILOT, mech: MECH, boarded: false })
     expect(unit).toMatchObject({ kind: 'pilot', name: 'Rook', href: '/pilots/p1' })
     expect(unit.readings).toEqual([{ label: 'HP', value: '4/10' }])
-    expect(unit.relations?.map((r) => [r.name, r.param])).toEqual([['Mech', 'Spectrum']])
+    expect(unit.relations?.map(r => [r.name, r.param])).toEqual([['Mech', 'Spectrum']])
   })
 
   test('no mech: the pilot alone, boarded or not', () => {

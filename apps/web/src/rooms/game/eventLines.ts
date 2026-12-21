@@ -4,7 +4,7 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import {
   resolveInstalledRef,
   resolveModuleRef,
-  resolveSystemRef,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
 import { seatOf } from '../seats'
 import type { TableEvent, TableEventKind } from './events'
@@ -22,20 +22,20 @@ export const VITALS: Readonly<Record<string, string>> = {
   currentAP: 'AP',
   currentSP: 'SP',
   currentEP: 'EP',
-  currentHeat: 'Heat',
+  currentHeat: 'Heat'
 }
 
 /** A mech's item conditions, by the sheet field that holds them (`ItemConditionMapSchema`). */
 export const CONDITIONS = {
   systemConditions: resolveSystemRef,
-  moduleConditions: resolveModuleRef,
+  moduleConditions: resolveModuleRef
 } as const
 
 /** A system or module's new condition, in the line's words. */
 export const CONDITION_WORDS: Readonly<Record<string, string>> = {
   intact: 'is repaired',
   damaged: 'is damaged',
-  destroyed: 'is destroyed',
+  destroyed: 'is destroyed'
 }
 
 /** What a stored event row carries beside its line. */
@@ -163,9 +163,9 @@ export function crewedLabel(store: GameStore, unitId: string, label: string): st
   const aboard = store
     .rows('select * from seats')
     .map(seatOf)
-    .find((seat) => seat.mount.kind === 'boarded' && seat.mount.mechId === unitId)?.pilotId
+    .find(seat => seat.mount.kind === 'boarded' && seat.mount.mechId === unitId)?.pilotId
   const pilotId =
-    aboard ?? store.linksTouching(unitId).find((link) => link.type === 'mech-to-pilot')?.to.id
+    aboard ?? store.linksTouching(unitId).find(link => link.type === 'mech-to-pilot')?.to.id
   const pilot = pilotId === undefined ? null : store.unit(pilotId)
   return pilot === null ? label : `${label} (${pilotCallsign(pilot.body)})`
 }
@@ -199,7 +199,7 @@ export function eventOf(
     ...(stored.about === undefined ? {} : { about: stored.about }),
     ...(stored.standIn === undefined ? {} : { standIn: stored.standIn.userId }),
     // What a vital's line changed, for a session's recap (r6 C1).
-    ...(stored.vital === undefined ? {} : { vital: stored.vital }),
+    ...(stored.vital === undefined ? {} : { vital: stored.vital })
   }
 }
 
@@ -211,9 +211,9 @@ export function eventOf(
  * mediates"). Null for someone no longer a member.
  */
 export function namesOf(store: GameStore): NamesNow {
-  return (userId) => {
+  return userId => {
     const members = store.members()
-    const at = members.findIndex((member) => member.userId === userId)
+    const at = members.findIndex(member => member.userId === userId)
     const member = members[at]
     if (member === undefined) return null
     const name = memberName(member.displayName, at)
@@ -230,7 +230,7 @@ export function withSaid(now: NamesNow, actor: string | null, line: Stored): Sto
     ...line,
     said: {
       ...(by === null ? {} : { by: [by.name, by.runner] }),
-      ...(about === null ? {} : { about: about.name }),
-    },
+      ...(about === null ? {} : { about: about.name })
+    }
   }
 }

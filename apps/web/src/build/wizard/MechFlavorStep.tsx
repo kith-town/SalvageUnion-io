@@ -10,7 +10,7 @@ const noteStyle = {
   color: 'currentcolor',
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 type MechFlavorStepProps = {
@@ -45,7 +45,7 @@ export function MechFlavorStep({
   multiline = false,
   note,
   onEnter,
-  _deps,
+  _deps
 }: MechFlavorStepProps) {
   return (
     <div className="su-wiz-stack su-wiz-stack--12" style={stepColumnStyle}>

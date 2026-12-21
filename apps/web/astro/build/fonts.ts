@@ -25,7 +25,7 @@ function face(pkg: string, weight: number) {
   return {
     weight,
     style: 'normal' as const,
-    src: [join(files, `${pkg}-latin-${weight}-normal.woff2`)] as [string],
+    src: [join(files, `${pkg}-latin-${weight}-normal.woff2`)] as [string]
   }
 }
 
@@ -36,14 +36,14 @@ function family(
   weights: number[],
   fallback: string
 ) {
-  const [first, ...rest] = weights.map((weight) => face(pkg, weight))
+  const [first, ...rest] = weights.map(weight => face(pkg, weight))
   if (!first) throw new Error(`[fonts] ${name} names no weight`)
   return {
     provider: fontProviders.local(),
     name,
     cssVariable,
     fallbacks: [fallback],
-    options: { variants: [first, ...rest] as [typeof first, ...(typeof first)[]] },
+    options: { variants: [first, ...rest] as [typeof first, ...(typeof first)[]] }
   }
 }
 
@@ -56,5 +56,5 @@ export const FONTS = [
     [500, 600, 700],
     'sans-serif'
   ),
-  family('Caveat', '--font-caveat', 'caveat', [700], 'cursive'),
+  family('Caveat', '--font-caveat', 'caveat', [700], 'cursive')
 ]

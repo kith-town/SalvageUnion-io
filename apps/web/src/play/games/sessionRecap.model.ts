@@ -50,24 +50,24 @@ export function sessionRecap(lines: readonly TableEvent[]): SessionRecap | null 
     net.set(key, { ...withFrom(vital, was?.from ?? null), to: vital.to })
   }
   const hurt = [...net.values()]
-    .flatMap((v) =>
+    .flatMap(v =>
       v.from !== null && v.to < v.from
         ? [{ who: v.who, label: v.label, from: v.from, to: v.to, down: v.to === 0 }]
         : []
     )
     .sort((a, b) => Number(b.down) - Number(a.down))
   const accepted = ordered
-    .filter((event) => event.kind === 'proposal' && event.answer === 'accepted')
-    .map((event) => event.text.replace(ACCEPTED, ''))
-  const damageTaken = accepted.filter((line) => VITAL_WRITE.test(line))
-  const moved = ordered.flatMap((event) => {
+    .filter(event => event.kind === 'proposal' && event.answer === 'accepted')
+    .map(event => event.text.replace(ACCEPTED, ''))
+  const damageTaken = accepted.filter(line => VITAL_WRITE.test(line))
+  const moved = ordered.flatMap(event => {
     if (event.kind === 'downtime' && MOVED_SCRAP.test(event.text)) return [event.text]
     if (event.kind !== 'proposal' || event.answer !== 'accepted') return []
     const line = event.text.replace(ACCEPTED, '')
     return VITAL_WRITE.test(line) ? [] : [line]
   })
   const downtime = ordered.some(
-    (event) => event.kind === 'downtime' && /began Downtime$/.test(event.text)
+    event => event.kind === 'downtime' && /began Downtime$/.test(event.text)
   )
   if (hurt.length === 0 && moved.length === 0 && damageTaken.length === 0 && !downtime) return null
   return { hurt, moved, damageTaken, downtime }

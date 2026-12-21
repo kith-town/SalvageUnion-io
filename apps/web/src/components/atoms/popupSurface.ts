@@ -24,14 +24,14 @@ export const POPUP_SURFACE = {
     borderStyle: 'solid',
     borderWidth: borderWidth.pill,
     boxShadow: shadow.lift,
-    color: color.ink,
+    color: color.ink
   },
   ink: {
     backgroundColor: color.ink,
     borderRadius: radius.card,
     boxShadow: shadow.lift,
-    color: color.paper,
-  },
+    color: color.paper
+  }
 } as const satisfies Record<'paper' | 'ink', CSSProperties>
 
 /**
@@ -41,5 +41,5 @@ export const POPUP_SURFACE = {
  */
 export const INK_POPUP = {
   ...POPUP_SURFACE.ink,
-  paddingInline: space[12],
+  paddingInline: space[12]
 } satisfies CSSProperties

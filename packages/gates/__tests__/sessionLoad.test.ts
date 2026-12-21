@@ -13,7 +13,7 @@ import {
   gitignoredMatcher,
   rulePaths,
   SESSION_SLACK,
-  sessionLoad,
+  sessionLoad
 } from '../lib/sessionLoad'
 
 const fixtureRoots: string[] = []
@@ -78,7 +78,7 @@ describe('sessionLoad and checkSessionLoad', () => {
       '.gitignore': 'dist\n',
       '.claude/rules/srd.md': "---\npaths:\n  - 'apps/web/**'\n---\n",
       '.claude/rules/css.md': "---\npaths:\n  - '**/*.css'\n---\n",
-      '.claude/rules/always.md': '# no paths\n',
+      '.claude/rules/always.md': '# no paths\n'
     })
 
   it('loads the root CLAUDE.md with its imports, nested CLAUDE.mds, matching rules and reads', () => {
@@ -90,14 +90,14 @@ describe('sessionLoad and checkSessionLoad', () => {
       'apps/web/src/deep/CLAUDE.md',
       '.claude/rules/always.md',
       '.claude/rules/srd.md',
-      'docs/GUIDE.md',
+      'docs/GUIDE.md'
     ])
     expect(sessionLoad(root, { dirs: ['apps/bot'], reads: [] })).toEqual([
       'CLAUDE.md',
       'AGENTS.md',
       'apps/bot/CLAUDE.md',
       '.claude/rules/always.md',
-      '.claude/rules/css.md',
+      '.claude/rules/css.md'
     ])
   })
 
@@ -108,7 +108,7 @@ describe('sessionLoad and checkSessionLoad', () => {
       'AGENTS.md',
       'apps/web/CLAUDE.md',
       '.claude/rules/always.md',
-      '.claude/rules/srd.md',
+      '.claude/rules/srd.md'
     ])
   })
 
@@ -126,7 +126,7 @@ describe('sessionLoad and checkSessionLoad', () => {
       checkSessionLoad(root, profiles, { srd: total + SESSION_SLACK + 1 }).failures.join('\n')
     ).toContain(`Lower SESSION_CEILINGS.srd to ${total}.`)
     expect(checkSessionLoad(root, profiles, {}).failures).toEqual([
-      `SESSION_CEILINGS has no entry for srd. Add it at ${total}.`,
+      `SESSION_CEILINGS has no entry for srd. Add it at ${total}.`
     ])
     expect(
       checkSessionLoad(
@@ -136,10 +136,10 @@ describe('sessionLoad and checkSessionLoad', () => {
       ).failures
     ).toEqual([
       'SESSION_PROFILES.gone names apps/gone, which does not exist.',
-      'SESSION_PROFILES.gone names docs/GONE.md, which does not exist.',
+      'SESSION_PROFILES.gone names docs/GONE.md, which does not exist.'
     ])
     expect(checkSessionLoad(root, {}, { old: 1 }).failures).toEqual([
-      'SESSION_CEILINGS names old, which is not a profile. Remove the entry.',
+      'SESSION_CEILINGS names old, which is not a profile. Remove the entry.'
     ])
   })
 })

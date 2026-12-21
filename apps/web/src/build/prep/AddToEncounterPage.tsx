@@ -23,20 +23,20 @@ const BODY = {
   alignItems: 'stretch',
   display: 'flex',
   flexDirection: 'column',
-  gap: space[12],
+  gap: space[12]
 } satisfies CSSProperties
 const ROW = {
   alignItems: 'center',
   display: 'flex',
   gap: space[12],
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 export function AddToEncounterPage({ schema, slug }: { schema: string; slug: string }) {
   const { canWrite } = useSync()
   const go = useGo()
   const hydrated = useHydrateOnMount(() => useEncounters.getState().hydrate())
-  const encounters = useEncounters((s) => s.encounters)
+  const encounters = useEncounters(s => s.encounters)
   const entity = isDenizenKind(schema) ? denizenTemplate({ schema, slug }) : null
 
   if (entity === null || !isDenizenKind(schema)) {
@@ -56,7 +56,7 @@ export function AddToEncounterPage({ schema, slug }: { schema: string; slug: str
     const target =
       encounterId === null
         ? await store.create(blankEncounter())
-        : store.encounters.find((e) => e.id === encounterId)
+        : store.encounters.find(e => e.id === encounterId)
     if (target === undefined) return
     const opposition = oppositionWith(
       target,
@@ -90,7 +90,7 @@ export function AddToEncounterPage({ schema, slug }: { schema: string; slug: str
                   ? buildPrepCopy('noEncountersToAddTo')
                   : buildPrepCopy('pickAnEncounter')}
               </Text>
-              {encounters.map((encounter) => (
+              {encounters.map(encounter => (
                 <div key={encounter.id} style={ROW}>
                   <Text>{encounter.name}</Text>
                   <Button

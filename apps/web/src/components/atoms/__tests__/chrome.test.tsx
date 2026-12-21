@@ -343,7 +343,7 @@ describe('StatusBadge', () => {
     render(<StatusBadge status="intact" onClick={() => {}} subject="Plasma Torch" />)
     expect(
       screen.getByRole('button', {
-        name: 'Plasma Torch status: Intact. Activate to mark Damaged',
+        name: 'Plasma Torch status: Intact. Activate to mark Damaged'
       })
     ).toBeTruthy()
   })

@@ -24,7 +24,7 @@ function lineTotalsByFile(lcov: string): Map<string, { found: number; hit: numbe
 /** One Bun-shaped lcov record: `DA` per entry of `lines` (line → hits). */
 function record(path: string, lines: Record<number, number>, fn = { found: 1, hit: 1 }): string {
   const das = Object.entries(lines).map(([at, hits]) => `DA:${at},${hits}`)
-  const hit = Object.values(lines).filter((hits) => hits > 0).length
+  const hit = Object.values(lines).filter(hits => hits > 0).length
   return [
     'TN:',
     `SF:${path}`,
@@ -34,7 +34,7 @@ function record(path: string, lines: Record<number, number>, fn = { found: 1, hi
     `LF:${das.length}`,
     `LH:${hit}`,
     'end_of_record',
-    '',
+    ''
   ].join('\n')
 }
 
@@ -51,7 +51,7 @@ function linesOf(lcov: string, path: string): Record<number, number> {
 
 const merge = (runs: Record<number, number>[], functions: FunctionRange[]) =>
   mergeLcov(
-    runs.map((lines) => record('a.ts', lines)),
+    runs.map(lines => record('a.ts', lines)),
     () => functions
   )
 
@@ -81,7 +81,7 @@ describe('mergeLcov', () => {
     const merged = merge(
       [
         { 1: 1, 10: 5, 11: 5, 15: 5, 16: 0, 19: 5 },
-        { 1: 1, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 1 },
+        { 1: 1, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 1 }
       ],
       [[10, 20]]
     )
@@ -92,7 +92,7 @@ describe('mergeLcov', () => {
     const merged = merge(
       [
         { 1: 1, 10: 0, 11: 0, 12: 0 },
-        { 1: 2, 10: 0, 11: 0, 12: 0, 30: 1 },
+        { 1: 2, 10: 0, 11: 0, 12: 0, 30: 1 }
       ],
       [[10, 14]]
     )
@@ -105,11 +105,11 @@ describe('mergeLcov', () => {
     const merged = merge(
       [
         { 1: 1, 11: 3, 12: 3, 13: 3, 16: 3, 17: 3 },
-        { 1: 1, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0 },
+        { 1: 1, 11: 0, 12: 0, 13: 0, 14: 0, 15: 0, 16: 0, 17: 0, 18: 0, 19: 0 }
       ],
       [
         [10, 20],
-        [13, 16],
+        [13, 16]
       ]
     )
     expect(Object.keys(linesOf(merged, 'a.ts')).map(Number)).toEqual([1, 11, 12, 13, 16, 17])
@@ -119,7 +119,7 @@ describe('mergeLcov', () => {
     const merged = merge(
       [
         { 1: 3, 3: 3, 5: 3 },
-        { 1: 3, 3: 0, 4: 0, 5: 0 },
+        { 1: 3, 3: 0, 4: 0, 5: 0 }
       ],
       []
     )
@@ -132,12 +132,12 @@ describe('mergeLcov', () => {
     const merged = merge(
       [
         { 2: 1, 5: 1, 6: 1, 8: 1, 11: 1, 12: 1, 14: 1 },
-        { 2: 1, 5: 1, 6: 1, 8: 1, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0 },
+        { 2: 1, 5: 1, 6: 1, 8: 1, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0 }
       ],
       [
         [1, 30],
         [5, 9],
-        [11, 15],
+        [11, 15]
       ]
     )
     expect(linesOf(merged, 'a.ts')).toEqual({ 2: 1, 5: 1, 6: 1, 8: 1, 11: 1, 12: 1, 14: 1 })
@@ -147,7 +147,7 @@ describe('mergeLcov', () => {
     const merged = mergeLcov(
       [
         record('a.ts', { 1: 1 }, { found: 4, hit: 1 }),
-        record('a.ts', { 1: 1 }, { found: 4, hit: 3 }),
+        record('a.ts', { 1: 1 }, { found: 4, hit: 3 })
       ],
       () => []
     )
@@ -173,7 +173,7 @@ describe('functionRanges', () => {
           '  m() {', // 8
           '    return function () {}', // 9
           '  },', // 10
-          '}', // 11
+          '}' // 11
         ].join('\n')
       )
       expect(functionRanges(path).sort(([a], [b]) => a - b)).toEqual([
@@ -181,7 +181,7 @@ describe('functionRanges', () => {
         [2, 4],
         [5, 5],
         [8, 10],
-        [9, 9],
+        [9, 9]
       ])
     } finally {
       rmSync(dir, { recursive: true, force: true })

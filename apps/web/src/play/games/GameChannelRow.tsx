@@ -14,7 +14,7 @@ import { GameChannelPicker } from './GameChannelPicker'
 export function GameChannelRow({
   gameId,
   gameName,
-  mayBind,
+  mayBind
 }: {
   gameId: string
   gameName: string

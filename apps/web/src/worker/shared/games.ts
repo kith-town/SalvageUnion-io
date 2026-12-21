@@ -30,10 +30,10 @@ export async function gamesOf(db: SharedDb, discordId: string): Promise<MemberGa
     )
     .bind(discordId)
     .all<MemberGameColumns>()
-  return results.map((row) => ({
+  return results.map(row => ({
     gameId: row.game_id,
     name: row.name,
-    mediator: row.mediator === 1,
+    mediator: row.mediator === 1
   }))
 }
 
@@ -43,7 +43,7 @@ export async function membershipGameIds(db: SharedDb, discordId: string): Promis
     .prepare('select game_id from memberships where discord_id = ?1')
     .bind(discordId)
     .all<{ game_id: string }>()
-  return results.map((row) => row.game_id)
+  return results.map(row => row.game_id)
 }
 
 /**
@@ -91,7 +91,7 @@ export async function memberAccountNames(
     )
     .bind(gameId)
     .all<{ discord_id: string; name: string | null }>()
-  return results.map((row) => ({ discordId: row.discord_id, name: row.name }))
+  return results.map(row => ({ discordId: row.discord_id, name: row.name }))
 }
 
 /** The Game an invite code joins, or null for a code that is no Game's now. */
@@ -123,6 +123,6 @@ export async function invitePreview(
     : {
         gameName: row.name,
         mediatedBy: row.mediated_by,
-        ...(row.description ? { description: row.description } : {}),
+        ...(row.description ? { description: row.description } : {})
       }
 }

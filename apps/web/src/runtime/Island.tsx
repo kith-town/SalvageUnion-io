@@ -123,7 +123,7 @@ export function Island({
   children,
   hydrate = false,
   trigger,
-  when,
+  when
 }: IslandProps) {
   if (!active) {
     throw new Error(

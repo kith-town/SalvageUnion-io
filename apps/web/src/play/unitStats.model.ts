@@ -15,7 +15,7 @@ import {
   crawlerMaxSPParts,
   mechMaxCargo,
   resolveGauge,
-  resolvePool,
+  resolvePool
 } from 'salvageunion-reference/rules'
 import { resolveCrawlerBay } from '../lib/crawlerRefs'
 import { playCopy } from '../messages/play'
@@ -35,14 +35,14 @@ export function pilotVitals(
   return {
     gauges: [
       { label: 'HP', value: resolvePool(pilot.currentHP, maxHP), max: maxHP },
-      { label: 'AP', value: resolvePool(pilot.currentAP, maxAP), max: maxAP },
-    ],
+      { label: 'AP', value: resolvePool(pilot.currentAP, maxAP), max: maxAP }
+    ]
   }
 }
 
 /** Each injury, as the Units box and the Crew read it ("Major injury: broken arm"). */
 export function injuryLines(pilot: Pilot): string[] {
-  return (pilot.injuries ?? []).map((injury) => {
+  return (pilot.injuries ?? []).map(injury => {
     const kind = playCopy(injury.severity === 'major' ? 'majorInjury' : 'minorInjury')
     return injury.note ? `${kind}: ${injury.note}` : kind
   })
@@ -77,7 +77,7 @@ export function mechStats(
     sp: resolvePool(mech.currentSP, maxSP),
     ep: resolvePool(mech.currentEP, maxEP),
     heat: resolveGauge(mech.currentHeat, maxHeat),
-    cargo: totalLotUnits(mech.cargoLots),
+    cargo: totalLotUnits(mech.cargoLots)
   }
 }
 
@@ -94,12 +94,12 @@ export function hullGauge(crawler: Crawler): UnitGauge {
 export function bayConditions(
   crawler: Crawler
 ): { name: string; entity: RefCrawlerBay | null; damaged: boolean }[] {
-  return (crawler.crawlerBays ?? []).map((bay) => {
+  return (crawler.crawlerBays ?? []).map(bay => {
     const entity = resolveCrawlerBay(bay.bayRef)
     return {
       name: entity?.name ?? bay.bayRef,
       entity,
-      damaged: (bay.condition ?? 'intact') === 'damaged',
+      damaged: (bay.condition ?? 'intact') === 'damaged'
     }
   })
 }

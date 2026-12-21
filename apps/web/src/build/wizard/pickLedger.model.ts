@@ -13,13 +13,13 @@ export type PickColumn<T> = Omit<LedgerColumn, 'kind'> & {
 export const WIZ_PAINT: Paint = {
   background: 'var(--tone-band,var(--tone))',
   color: 'var(--on-tone-band,var(--color-ink))',
-  ink: false,
+  ink: false
 }
 
 /** The Ledger's columns for a wizard list's. */
 export function ledgerColumns<T>(columns: readonly PickColumn<T>[]): LedgerColumn[] {
   return columns.map(({ value: _value, kind, ...column }) => ({
     ...column,
-    kind: kind ?? 'figure',
+    kind: kind ?? 'figure'
   }))
 }

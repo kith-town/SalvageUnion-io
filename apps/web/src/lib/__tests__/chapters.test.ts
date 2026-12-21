@@ -8,7 +8,7 @@ import {
   CONTENTS,
   chapterForSchema,
   listingBandFillFor,
-  sectionHrefFor,
+  sectionHrefFor
 } from '../chapters'
 
 /**
@@ -19,29 +19,29 @@ describe('buildChapters', () => {
   const chapters = buildChapters()
 
   test('the book’s five chapters, in its order, each in its colour', () => {
-    expect(chapters.map((c) => [c.title, c.tone])).toEqual([
+    expect(chapters.map(c => [c.title, c.tone])).toEqual([
       ['Pilot Bay', 'pilot'],
       ['Mech Workshop', 'mech'],
       ['Union Crawler', 'crawler'],
       ['Denizens of the Wasteland', 'adversary'],
-      ['Rules & Reference', 'rules'],
+      ['Rules & Reference', 'rules']
     ])
   })
 
   test('every catalogued schema is in exactly one chapter, so nothing drops off the index', () => {
-    const catalogued = SalvageUnionReference.CatalogCategories.all().flatMap((c) => c.schemas)
-    const indexed = chapters.flatMap((c) => c.rows.map((row) => row.schemaId))
+    const catalogued = SalvageUnionReference.CatalogCategories.all().flatMap(c => c.schemas)
+    const indexed = chapters.flatMap(c => c.rows.map(row => row.schemaId))
     expect([...indexed].sort()).toEqual([...new Set(catalogued)].sort())
     expect(new Set(indexed).size).toBe(indexed.length)
   })
 
   test('Rules & Reference leads with what a table reaches for: guides, then roll tables', () => {
-    const rules = chapters.find((c) => c.id === 'rules-reference')
-    expect(rules?.rows.slice(0, 2).map((row) => row.schemaId)).toEqual(['guides', 'roll-tables'])
+    const rules = chapters.find(c => c.id === 'rules-reference')
+    expect(rules?.rows.slice(0, 2).map(row => row.schemaId)).toEqual(['guides', 'roll-tables'])
   })
 
   test('rows link to their listing; chapters to their anchor on the Reference’s home', () => {
-    const mech = chapters.find((c) => c.id === 'mech-workshop')
+    const mech = chapters.find(c => c.id === 'mech-workshop')
     expect(mech?.href).toBe('/mechs/')
     expect(mech?.rows[0]?.href).toBe('/chassis/')
   })
@@ -73,7 +73,7 @@ describe('listingBandFillFor', () => {
 
 describe('bandFillFor', () => {
   const systemAt = (techLevel: number | 'B' | 'N') => {
-    const system = SalvageUnionReference.Systems.all().find((s) => s.techLevel === techLevel)
+    const system = SalvageUnionReference.Systems.all().find(s => s.techLevel === techLevel)
     if (!system) throw new Error(`no system at tech level ${techLevel}`)
     return system
   }
@@ -82,14 +82,14 @@ describe('bandFillFor', () => {
     expect(bandFillFor('systems', systemAt(1))).toBe('var(--color-tl-1)')
     expect(bandFillFor('systems', systemAt(6))).toBe('var(--color-tl-6)')
     expect(bandFillFor('systems', systemAt('B'))).toBe('var(--color-tl-b)')
-    const module = SalvageUnionReference.Modules.all().find((m) => m.techLevel === 2)
+    const module = SalvageUnionReference.Modules.all().find(m => m.techLevel === 2)
     if (!module) throw new Error('no module at tech level 2')
     expect(bandFillFor('modules', module)).toBe('var(--color-tl-2)')
   })
 
   test('drones and vehicles wear their tech level’s band, equipment its chapter’s, as their cards do', () => {
-    const equipment = SalvageUnionReference.Equipment.all().find((e) => e.techLevel === 1)
-    const drone = SalvageUnionReference.Drones.all().find((e) => e.techLevel === 5)
+    const equipment = SalvageUnionReference.Equipment.all().find(e => e.techLevel === 1)
+    const drone = SalvageUnionReference.Drones.all().find(e => e.techLevel === 5)
     const vehicle = SalvageUnionReference.Vehicles.all()[0]
     if (!equipment || !drone || !vehicle) throw new Error('fixtures missing')
     expect(bandFillFor('equipment', equipment)).toBeUndefined()
@@ -99,8 +99,8 @@ describe('bandFillFor', () => {
 
   test('a Hybrid Class wears the tier rust; a Core class and a chassis their chapter’s', () => {
     const classes = SalvageUnionReference.Classes.all()
-    const hybrid = classes.find((c) => 'hybrid' in c && c.hybrid === true)
-    const core = classes.find((c) => !('hybrid' in c && c.hybrid === true))
+    const hybrid = classes.find(c => 'hybrid' in c && c.hybrid === true)
+    const core = classes.find(c => !('hybrid' in c && c.hybrid === true))
     const chassis = SalvageUnionReference.Chassis.all()[0]
     if (!hybrid || !core || !chassis) throw new Error('fixtures missing')
     expect(bandFillFor('classes', hybrid)).toBe('var(--color-tier-hybrid)')
@@ -115,7 +115,7 @@ describe('bandFillFor', () => {
 
   test('an ability’s show page wears its tier’s colour, as its Compact does on the index', () => {
     const inTree = (tree: string) => {
-      const ability = SalvageUnionReference.Abilities.all().find((a) => a.tree === tree)
+      const ability = SalvageUnionReference.Abilities.all().find(a => a.tree === tree)
       if (!ability) throw new Error(`no ability in ${tree}`)
       return ability
     }
@@ -138,13 +138,13 @@ describe('the sub-navigation and the chapters', () => {
 
   test('a chapter has one name: the sub-navigation says what its page and the Contents say', () => {
     for (const chapter of CHAPTER_REFS) {
-      const link = links.find((item) => item.href === chapter.href)
+      const link = links.find(item => item.href === chapter.href)
       expect(link?.label).toBe(chapter.title)
     }
   })
 
   test('a page sits under its section: its own listing, else its chapter', () => {
-    const hrefs = links.map((link) => link.href)
+    const hrefs = links.map(link => link.href)
     expect(sectionHrefFor('/pilots/', hrefs)).toBe('/pilots/')
     expect(sectionHrefFor('/guides/heat/', hrefs)).toBe('/guides/')
     expect(sectionHrefFor('/roll-tables/', hrefs)).toBe('/roll-tables/')

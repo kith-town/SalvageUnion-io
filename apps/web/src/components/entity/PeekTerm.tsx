@@ -10,7 +10,7 @@ const TEXT = { margin: 0 } satisfies CSSProperties
 const CITE = {
   fontSize: fontSize.caption,
   margin: `${space[8]} 0 0`,
-  textAlign: 'right',
+  textAlign: 'right'
 } satisfies CSSProperties
 
 /**

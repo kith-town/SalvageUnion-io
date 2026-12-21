@@ -18,7 +18,7 @@ import { HINT } from './npcStyles.model'
 const PICK_ROW = {
   alignItems: 'center',
   display: 'flex',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const GROW = { flex: 1, minWidth: 0 } satisfies CSSProperties
@@ -32,7 +32,7 @@ function PickRow({
   label,
   carried,
   onToggle,
-  children,
+  children
 }: {
   label: string
   carried: boolean
@@ -56,7 +56,7 @@ function PickRow({
 export function ActionPick({
   slug,
   carried,
-  onToggle,
+  onToggle
 }: {
   slug: string
   carried: boolean
@@ -69,7 +69,7 @@ export function ActionPick({
   const name = action?.name ?? npcActionName(slug)
   return (
     <PickRow label={npcCopy('carry', { name })} carried={carried} onToggle={onToggle}>
-      {(carry) => (
+      {carry => (
         <>
           {action ? (
             <div style={GROW}>
@@ -79,7 +79,7 @@ export function ActionPick({
                 mode={{
                   kind: 'link',
                   onOpen: () => detail.control.onClick?.(),
-                  attrs: { 'aria-label': `Open ${name}` },
+                  attrs: { 'aria-label': `Open ${name}` }
                 }}
                 controls={carry}
               />
@@ -101,7 +101,7 @@ export function TraitPick({
   type,
   amount,
   carried,
-  onToggle,
+  onToggle
 }: {
   type: string
   amount: number | string | undefined
@@ -122,7 +122,7 @@ export function TraitPick({
   const label = amount === undefined ? name : `${name} (${amount})`
   return (
     <PickRow label={npcCopy('carry2', { label })} carried={carried} onToggle={onToggle}>
-      {(carry) => (
+      {carry => (
         <>
           {trait ? (
             <div style={GROW}>
@@ -133,7 +133,7 @@ export function TraitPick({
                 mode={{
                   kind: 'link',
                   onOpen: () => detail.control.onClick?.(),
-                  attrs: { 'aria-label': `Open ${label}` },
+                  attrs: { 'aria-label': `Open ${label}` }
                 }}
                 controls={carry}
               />

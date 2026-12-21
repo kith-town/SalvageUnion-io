@@ -9,7 +9,7 @@ import {
   collectReferencedLoadoutNames,
   findOrphans,
   partitionOrphansByAllowlist,
-  runOrphanCheck,
+  runOrphanCheck
 } from '../validateOrphansLogic'
 
 // ─── Fixtures ───────────────────────────────────────────────────────────────
@@ -18,18 +18,18 @@ const ACTIONS = [
   { id: 'a1', name: 'Shoot', actionSource: 'systems' },
   { id: 'a2', name: 'Ram', actionSource: 'systems' },
   { id: 'a3', name: 'Pilot Jump', actionSource: 'abilities' },
-  { id: 'a4', name: 'Ghost Protocol', actionSource: 'equipment' },
+  { id: 'a4', name: 'Ghost Protocol', actionSource: 'equipment' }
 ]
 
 const SYSTEMS = [
   { id: 's1', name: 'Laser Cannon', actions: ['Shoot'] },
   { id: 's2', name: 'Ram Plate', actions: ['Ram'] },
-  { id: 's3', name: 'Orphan System' }, // not referenced by any chassis
+  { id: 's3', name: 'Orphan System' } // not referenced by any chassis
 ]
 
 const MODULES = [
   { id: 'm1', name: 'Shield Module', actions: [] },
-  { id: 'm2', name: 'Orphan Module' }, // not referenced
+  { id: 'm2', name: 'Orphan Module' } // not referenced
 ]
 
 const CHASSIS = [
@@ -40,16 +40,16 @@ const CHASSIS = [
       {
         name: 'Base Pattern',
         systems: [{ name: 'Laser Cannon' }],
-        modules: [{ name: 'Shield Module' }],
-      },
+        modules: [{ name: 'Shield Module' }]
+      }
     ],
-    chassisAbilities: ['Pilot Jump'],
-  },
+    chassisAbilities: ['Pilot Jump']
+  }
 ]
 
 const ABILITIES = [
   { id: 'ab1', name: 'Pilot Jump', actions: ['Pilot Jump'] },
-  { id: 'ab2', name: 'Ghost Walk', actions: ['Ghost Protocol'] },
+  { id: 'ab2', name: 'Ghost Walk', actions: ['Ghost Protocol'] }
 ]
 
 const EQUIPMENT = [{ id: 'eq1', name: 'Sniper Rifle', actions: ['Shoot'] }]
@@ -64,7 +64,7 @@ describe('collectReferencedActionNames', () => {
       abilities: [],
       equipment: [],
       chassis: [],
-      otherEntities: [],
+      otherEntities: []
     })
     expect(refs.has('Shoot')).toBe(true)
     expect(refs.has('Ram')).toBe(true)
@@ -77,7 +77,7 @@ describe('collectReferencedActionNames', () => {
       abilities: ABILITIES,
       equipment: [],
       chassis: [],
-      otherEntities: [],
+      otherEntities: []
     })
     expect(refs.has('Pilot Jump')).toBe(true)
     expect(refs.has('Ghost Protocol')).toBe(true)
@@ -90,7 +90,7 @@ describe('collectReferencedActionNames', () => {
       abilities: [],
       equipment: EQUIPMENT,
       chassis: [],
-      otherEntities: [],
+      otherEntities: []
     })
     expect(refs.has('Shoot')).toBe(true)
   })
@@ -102,7 +102,7 @@ describe('collectReferencedActionNames', () => {
       abilities: [],
       equipment: [],
       chassis: CHASSIS,
-      otherEntities: [],
+      otherEntities: []
     })
     expect(refs.has('Pilot Jump')).toBe(true)
   })
@@ -115,14 +115,14 @@ describe('collectReferencedActionNames', () => {
       abilities: [],
       equipment: [],
       chassis: [],
-      otherEntities,
+      otherEntities
     })
     expect(refs.has('Crush')).toBe(true)
   })
 
   it('collects the actions a Bio-Titan pattern adds', () => {
     const otherEntities = [
-      { name: 'Bio Titan', actions: ['Crush'], patterns: [{ name: 'P', actions: ['Regrow'] }] },
+      { name: 'Bio Titan', actions: ['Crush'], patterns: [{ name: 'P', actions: ['Regrow'] }] }
     ]
     const refs = collectReferencedActionNames({
       systems: [],
@@ -130,7 +130,7 @@ describe('collectReferencedActionNames', () => {
       abilities: [],
       equipment: [],
       chassis: [],
-      otherEntities,
+      otherEntities
     })
     expect(refs.has('Regrow')).toBe(true)
   })
@@ -142,14 +142,14 @@ describe('collectReferencedActionNames', () => {
       abilities: [],
       equipment: [],
       chassis: [],
-      otherEntities: [],
+      otherEntities: []
     })
     expect(refs.size).toBe(0)
   })
 
   it('handles object-style action references', () => {
     const systemsWithObjActions = [
-      { id: 's1', name: 'Fancy System', actions: [{ name: 'Fancy Shot' }] },
+      { id: 's1', name: 'Fancy System', actions: [{ name: 'Fancy Shot' }] }
     ]
     const refs = collectReferencedActionNames({
       systems: systemsWithObjActions,
@@ -157,7 +157,7 @@ describe('collectReferencedActionNames', () => {
       abilities: [],
       equipment: [],
       chassis: [],
-      otherEntities: [],
+      otherEntities: []
     })
     expect(refs.has('Fancy Shot')).toBe(true)
   })
@@ -174,7 +174,7 @@ describe("collectReferencedLoadoutNames('systems')", () => {
       vehicles: [],
       drones: [],
       bioTitans: [],
-      knownNames: NO_NAMES,
+      knownNames: NO_NAMES
     })
     expect(refs.has('Laser Cannon')).toBe(true)
   })
@@ -186,7 +186,7 @@ describe("collectReferencedLoadoutNames('systems')", () => {
       vehicles,
       drones: [],
       bioTitans: [],
-      knownNames: NO_NAMES,
+      knownNames: NO_NAMES
     })
     expect(refs.has('Ram Plate')).toBe(true)
   })
@@ -198,7 +198,7 @@ describe("collectReferencedLoadoutNames('systems')", () => {
       vehicles: [],
       drones,
       bioTitans: [],
-      knownNames: new Set(['Sensor Array']),
+      knownNames: new Set(['Sensor Array'])
     })
     expect(refs.has('Sensor Array')).toBe(true)
   })
@@ -210,7 +210,7 @@ describe("collectReferencedLoadoutNames('systems')", () => {
       vehicles: [],
       drones,
       bioTitans: [],
-      knownNames: NO_NAMES, // Shield Module is not a system
+      knownNames: NO_NAMES // Shield Module is not a system
     })
     expect(refs.has('Shield Module')).toBe(false)
   })
@@ -220,15 +220,15 @@ describe("collectReferencedLoadoutNames('systems')", () => {
       {
         id: 'c1',
         name: 'Stomper',
-        patterns: [{ name: 'Base', systems: ['Laser Cannon'] }],
-      },
+        patterns: [{ name: 'Base', systems: ['Laser Cannon'] }]
+      }
     ]
     const refs = collectReferencedLoadoutNames('systems', {
       chassis: chassisWithStrings,
       vehicles: [],
       drones: [],
       bioTitans: [],
-      knownNames: NO_NAMES,
+      knownNames: NO_NAMES
     })
     expect(refs.has('Laser Cannon')).toBe(true)
   })
@@ -242,17 +242,17 @@ describe("collectReferencedLoadoutNames('systems')", () => {
           {
             name: 'Drone Pattern',
             systems: [],
-            drones: [{ name: 'Scout', systems: ['Scout Sensor'] }],
-          },
-        ],
-      },
+            drones: [{ name: 'Scout', systems: ['Scout Sensor'] }]
+          }
+        ]
+      }
     ]
     const refs = collectReferencedLoadoutNames('systems', {
       chassis: chassisWithDrones,
       vehicles: [],
       drones: [],
       bioTitans: [],
-      knownNames: NO_NAMES,
+      knownNames: NO_NAMES
     })
     expect(refs.has('Scout Sensor')).toBe(true)
   })
@@ -268,7 +268,7 @@ describe("collectReferencedLoadoutNames('modules')", () => {
       chassis: CHASSIS,
       drones: [],
       bioTitans: [],
-      knownNames: NO_NAMES,
+      knownNames: NO_NAMES
     })
     expect(refs.has('Shield Module')).toBe(true)
   })
@@ -282,16 +282,16 @@ describe("collectReferencedLoadoutNames('modules')", () => {
           {
             name: 'Drone Pattern',
             modules: [],
-            drones: [{ name: 'Scout', modules: ['Stealth Module'] }],
-          },
-        ],
-      },
+            drones: [{ name: 'Scout', modules: ['Stealth Module'] }]
+          }
+        ]
+      }
     ]
     const refs = collectReferencedLoadoutNames('modules', {
       chassis: chassisWithDrones,
       drones: [],
       bioTitans: [],
-      knownNames: NO_NAMES,
+      knownNames: NO_NAMES
     })
     expect(refs.has('Stealth Module')).toBe(true)
   })
@@ -302,7 +302,7 @@ describe("collectReferencedLoadoutNames('modules')", () => {
       chassis: [],
       drones,
       bioTitans: [],
-      knownNames: new Set(['Shield Module']),
+      knownNames: new Set(['Shield Module'])
     })
     expect(refs.has('Shield Module')).toBe(true)
   })
@@ -321,7 +321,7 @@ describe('findOrphans: actions', () => {
     const referencedNames = new Set(['Shoot', 'Ram'])
     const orphans = findOrphans('actions.json', ACTIONS, referencedNames)
     expect(orphans).toHaveLength(2)
-    const orphanNames = orphans.map((o) => o.name)
+    const orphanNames = orphans.map(o => o.name)
     expect(orphanNames).toContain('Pilot Jump')
     expect(orphanNames).toContain('Ghost Protocol')
   })
@@ -337,7 +337,7 @@ describe('findOrphans: actions', () => {
     expect(orphan).toBeDefined()
     expect(orphan).toMatchObject({
       file: 'actions.json',
-      name: 'Lonely Action',
+      name: 'Lonely Action'
     } satisfies OrphanResult)
   })
 })
@@ -384,19 +384,19 @@ describe('partitionOrphansByAllowlist', () => {
   const ORPHANS: OrphanResult[] = [
     { file: 'actions.json', name: 'Automated Machine Gun Turret' },
     { file: 'systems.json', name: 'Meld Injector' },
-    { file: 'actions.json', name: 'Bionic Arms' },
+    { file: 'actions.json', name: 'Bionic Arms' }
   ]
 
   const ALLOWLIST: AllowlistEntry[] = [
     { file: 'actions.json', name: 'Automated Machine Gun Turret' },
-    { file: 'systems.json', name: 'Meld Injector' },
+    { file: 'systems.json', name: 'Meld Injector' }
   ]
 
   it('separates allowlisted orphans from unexpected ones', () => {
     const { unexpected, allowlisted } = partitionOrphansByAllowlist(ORPHANS, ALLOWLIST)
-    expect(allowlisted.map((o) => o.name).sort()).toEqual([
+    expect(allowlisted.map(o => o.name).sort()).toEqual([
       'Automated Machine Gun Turret',
-      'Meld Injector',
+      'Meld Injector'
     ])
     expect(unexpected).toEqual([{ file: 'actions.json', name: 'Bionic Arms' }])
   })
@@ -404,7 +404,7 @@ describe('partitionOrphansByAllowlist', () => {
   it('matches on file AND name so same-named entries in different files do not collide', () => {
     const orphans: OrphanResult[] = [
       { file: 'systems.json', name: 'Overlap' },
-      { file: 'modules.json', name: 'Overlap' },
+      { file: 'modules.json', name: 'Overlap' }
     ]
     // Only the systems.json variant is allowlisted.
     const allowlist: AllowlistEntry[] = [{ file: 'systems.json', name: 'Overlap' }]
@@ -416,7 +416,7 @@ describe('partitionOrphansByAllowlist', () => {
   it('flags an allowlist entry that is no longer an orphan as stale', () => {
     const allowlist: AllowlistEntry[] = [
       ...ALLOWLIST,
-      { file: 'modules.json', name: 'Now Referenced Module' }, // no longer an orphan
+      { file: 'modules.json', name: 'Now Referenced Module' } // no longer an orphan
     ]
     const { staleAllowlist } = partitionOrphansByAllowlist(ORPHANS, allowlist)
     expect(staleAllowlist).toEqual([{ file: 'modules.json', name: 'Now Referenced Module' }])
@@ -430,7 +430,7 @@ describe('partitionOrphansByAllowlist', () => {
   it('deduplicates repeated stale allowlist entries', () => {
     const allowlist: AllowlistEntry[] = [
       { file: 'modules.json', name: 'Dupe' },
-      { file: 'modules.json', name: 'Dupe' },
+      { file: 'modules.json', name: 'Dupe' }
     ]
     const { staleAllowlist } = partitionOrphansByAllowlist(ORPHANS, allowlist)
     expect(staleAllowlist).toEqual([{ file: 'modules.json', name: 'Dupe' }])

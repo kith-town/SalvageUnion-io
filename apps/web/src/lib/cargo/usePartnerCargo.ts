@@ -38,7 +38,7 @@ import type {
   CargoBoundaryState,
   CargoTransferAction,
   CargoTransferResult,
-  CargoUsage,
+  CargoUsage
 } from './cargoTransfer'
 import { cargoTransfer, carrierCargoUsage } from './cargoTransfer'
 import { CRAWLER_KEPT_BY_MEDIATOR } from './useCargo'
@@ -82,7 +82,7 @@ export function usePartnerCargo({
   store = useUnits,
   readOnly = false,
   crawlerReadOnly = false,
-  meta = LIVE_SHEET_MANUAL,
+  meta = LIVE_SHEET_MANUAL
 }: UsePartnerCargoOptions): UsePartnerCargoResult {
   const { partner, hostKind, host } = found
   const storeState = store()
@@ -92,7 +92,7 @@ export function usePartnerCargo({
     carrierLots: partner.cargoLots ?? [],
     carrierCargoCap: partnerDerivedStats(partner, techLevel).cargoCapacity,
     depotLots: crawler?.cargoLots ?? [],
-    scrapPool: crawler?.scrapPool ?? {},
+    scrapPool: crawler?.scrapPool ?? {}
   }
 
   async function dispatch(
@@ -104,7 +104,7 @@ export function usePartnerCargo({
     if (needsDepot && !crawler) {
       return {
         ok: false,
-        reason: libCargoCopy('noCrawlerToTransfer'),
+        reason: libCargoCopy('noCrawlerToTransfer')
       }
     }
     if (needsDepot && crawlerLocked !== null) return { ok: false, reason: crawlerLocked }
@@ -119,7 +119,7 @@ export function usePartnerCargo({
     // rebuilds the WHOLE `partners` array, so a stale host would also revert
     // any concurrent edit to a sibling partner.
     const freshHost = storeState.get(hostKind, host.id) ?? host
-    const freshPartner = (freshHost.partners ?? []).find((p) => p.id === partner.id) ?? partner
+    const freshPartner = (freshHost.partners ?? []).find(p => p.id === partner.id) ?? partner
     const freshCrawler = crawler ? (storeState.get('crawler', crawler.id) ?? crawler) : null
 
     const result = cargoTransfer(
@@ -127,7 +127,7 @@ export function usePartnerCargo({
         carrierLots: freshPartner.cargoLots ?? [],
         carrierCargoCap: partnerDerivedStats(freshPartner, techLevel).cargoCapacity,
         depotLots: freshCrawler?.cargoLots ?? [],
-        scrapPool: freshCrawler?.scrapPool ?? {},
+        scrapPool: freshCrawler?.scrapPool ?? {}
       },
       action
     )
@@ -144,16 +144,16 @@ export function usePartnerCargo({
         // the one thing that differs from useCargo.
         patch: {
           partners: replacePartner(freshHost.partners, partner.id, {
-            cargoLots: result.state.carrierLots,
-          }),
-        },
+            cargoLots: result.state.carrierLots
+          })
+        }
       })
     }
     if (result.changed.depot && crawler) {
       updates.push({
         type: 'crawler',
         id: crawler.id,
-        patch: { cargoLots: result.state.depotLots, scrapPool: result.state.scrapPool },
+        patch: { cargoLots: result.state.depotLots, scrapPool: result.state.scrapPool }
       })
     }
     if (updates.length === 0) return result
@@ -164,7 +164,7 @@ export function usePartnerCargo({
     } catch (error) {
       return {
         ok: false,
-        reason: failureMessage(error, libCargoCopy('changeNotSaved')),
+        reason: failureMessage(error, libCargoCopy('changeNotSaved'))
       }
     }
   }
@@ -173,9 +173,9 @@ export function usePartnerCargo({
     state,
     crawlerLocked,
     usage: carrierCargoUsage(state.carrierLots, state.carrierCargoCap),
-    stow: (lotId) => dispatch({ type: 'stow', lotId }, true),
+    stow: lotId => dispatch({ type: 'stow', lotId }, true),
     load: (lotId, qty) => dispatch({ type: 'load', lotId, qty }, true),
-    addLot: (lot) => dispatch({ type: 'add-carrier-lot', lot }, false),
-    removeLot: (lotId) => dispatch({ type: 'remove-carrier-lot', lotId }, false),
+    addLot: lot => dispatch({ type: 'add-carrier-lot', lot }, false),
+    removeLot: lotId => dispatch({ type: 'remove-carrier-lot', lotId }, false)
   }
 }

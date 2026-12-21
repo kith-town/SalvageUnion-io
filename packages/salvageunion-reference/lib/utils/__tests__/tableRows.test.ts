@@ -22,7 +22,7 @@ import { tableRows } from '../tableRows'
 const ALL = SalvageUnionReference.RollTables.all()
 
 /** The non-columns tables, which are the ones the static path renders. */
-const FLAT = ALL.filter((entity) => !isColumnsTable(entity.table))
+const FLAT = ALL.filter(entity => !isColumnsTable(entity.table))
 
 describe('roll-table rows reach the static summary', () => {
   test('there are roll tables to check', () => {
@@ -34,7 +34,7 @@ describe('roll-table rows reach the static summary', () => {
   test('every non-columns table yields one row per bucket', () => {
     const wrong: string[] = []
     for (const entity of FLAT) {
-      const buckets = Object.keys(entity.table).filter((k) => k !== 'type').length
+      const buckets = Object.keys(entity.table).filter(k => k !== 'type').length
       const rows = tableRows(entity.table)
       if (rows.length !== buckets) {
         wrong.push(`${entity.name}: ${rows.length} rows for ${buckets} buckets`)
@@ -56,17 +56,17 @@ describe('roll-table rows reach the static summary', () => {
   test('the static summary exposes those rows — the no-JS path', () => {
     // The actual regression surface: a page renders nothing without JS if the
     // summary is empty, however healthy `tableRows` itself is.
-    const bare = FLAT.filter((entity) => extractStaticEntitySummary(entity).table.length === 0).map(
-      (entity) => entity.name
+    const bare = FLAT.filter(entity => extractStaticEntitySummary(entity).table.length === 0).map(
+      entity => entity.name
     )
     expect(bare, 'these roll-table pages would render no rows without JavaScript').toEqual([])
   })
 
   test('rows are ordered highest roll first, as printed', () => {
-    const standard = FLAT.find((entity) => entity.table.type === 'standard')
+    const standard = FLAT.find(entity => entity.table.type === 'standard')
     expect(standard).toBeDefined()
     if (!standard) return
-    const leading = tableRows(standard.table).map((r) =>
+    const leading = tableRows(standard.table).map(r =>
       Number.parseInt(r.key.split('-')[0] ?? '0', 10)
     )
     expect(leading).toEqual([...leading].sort((a, b) => b - a))
@@ -75,7 +75,7 @@ describe('roll-table rows reach the static summary', () => {
   test('columns tables are excluded rather than flattened wrong', () => {
     // A two-roll table flattened to one row list would look right and be wrong,
     // which is worse than rendering nothing.
-    const columnsTable = ALL.find((entity) => isColumnsTable(entity.table))
+    const columnsTable = ALL.find(entity => isColumnsTable(entity.table))
     if (!columnsTable) return
     expect(extractStaticEntitySummary(columnsTable).table).toEqual([])
   })

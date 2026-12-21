@@ -6,7 +6,7 @@ import {
   discordCardParts,
   rangeLabel,
   toEntityModel,
-  truncate,
+  truncate
 } from 'salvageunion-reference'
 import type { ContainerBlock, ContainerData } from '../container'
 import { v2Reply } from '../container'
@@ -32,7 +32,7 @@ function termRow(term: FoundTerm): ContainerBlock {
   const model = toEntityModel(term.hit.entity)
   const parts = discordCardParts(model)
   // The head is an optional `-#` kicker, then the `## ` title, then the facts.
-  const at = parts.head.findIndex((line) => line.startsWith('## '))
+  const at = parts.head.findIndex(line => line.startsWith('## '))
   const title = parts.head[at]?.replace(/^## /, '### ') ?? `### ${model.title}`
   // The row never names the entity's kind (E9): only which table row matched.
   const matched = term.row ? `\n-# matched “${term.matched}”, its ${rangeLabel(term.row)}` : ''
@@ -43,7 +43,7 @@ function termRow(term: FoundTerm): ContainerBlock {
     text: [`${title}${matched}`, ...(what ? [truncate(what, LEAD_MAX)] : [])],
     ...(postId
       ? { button: { kind: 'action' as const, customId: postId, label: 'Post to channel' } }
-      : {}),
+      : {})
   }
 }
 
@@ -62,13 +62,13 @@ export function lookUpMessageContainer(text: string, author?: string): Container
         {
           kind: 'text',
           content:
-            'No Salvage Union term in it, as the book capitalises one. Try `/su lookup` with the name.',
-        },
-      ],
+            'No Salvage Union term in it, as the book capitalises one. Try `/su lookup` with the name.'
+        }
+      ]
     }
   }
   const blocks: ContainerBlock[] = [
-    { kind: 'text', content: `-# FOUND IN ${whose} (${terms.length})` },
+    { kind: 'text', content: `-# FOUND IN ${whose} (${terms.length})` }
   ]
   for (const [index, term] of terms.entries()) {
     if (index > 0) blocks.push({ kind: 'separator' })
@@ -93,5 +93,5 @@ export const lookUpMessageCommand = {
     const target = interaction.targetMessage
     const data = lookUpMessageContainer(target?.content ?? '', target?.author)
     await interaction.reply(v2Reply(data, true))
-  },
+  }
 }

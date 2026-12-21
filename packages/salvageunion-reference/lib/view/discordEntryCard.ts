@@ -17,7 +17,7 @@
 import {
   COMPONENT_EMBED_MAX_BYTES,
   componentEmbedBytes,
-  componentEmbedJson as containerEmbedJson,
+  componentEmbedJson as containerEmbedJson
 } from 'kithtown/bot/components'
 import { sourceField } from 'kithtown/bot/credit'
 import { SRD_SITE_URL } from '../origin'
@@ -66,7 +66,7 @@ function withSrdOrigin(card: DiscordCard, origin: string): DiscordCard {
     text.replaceAll(from, to).replaceAll(site, `](${origin.slice(0, end)})`)
   return {
     ...card,
-    blocks: card.blocks.map((block) => {
+    blocks: card.blocks.map(block => {
       switch (block.kind) {
         case 'text':
           return { ...block, content: rebase(block.content) }
@@ -75,7 +75,7 @@ function withSrdOrigin(card: DiscordCard, origin: string): DiscordCard {
         default:
           return block
       }
-    }),
+    })
   }
 }
 
@@ -95,7 +95,7 @@ function cardWithinBudget(parts: DiscordCardParts, srdOrigin?: string): DiscordC
     return discordCard(parts, { fits: fitsDiscordEntryBudget })
   }
   const rebase = (card: DiscordCard) => withSrdOrigin(card, srdOrigin)
-  return rebase(discordCard(parts, { fits: (card) => fitsDiscordEntryBudget(rebase(card)) }))
+  return rebase(discordCard(parts, { fits: card => fitsDiscordEntryBudget(rebase(card)) }))
 }
 
 /**
@@ -142,7 +142,7 @@ export function discordHomebrewPatternCard(
 ): DiscordCard {
   const parts = discordCardParts(toEntityModel(chassis, undefined, { pattern }))
   const bookUrl = parts.url
-  const head = parts.head.map((line) => {
+  const head = parts.head.map(line => {
     if (line.startsWith('-# ')) return `-# HOMEBREW · ${line.slice(3)}`
     if (line.startsWith('## ') && bookUrl)
       return line.replace(`](${bookUrl})`, `](${homebrew.url})`)
@@ -152,7 +152,7 @@ export function discordHomebrewPatternCard(
     ...parts,
     url: homebrew.url,
     head,
-    cite: sourceField(`Homebrew // Made by ${escapeMarkdown(homebrew.madeBy)}`),
+    cite: sourceField(`Homebrew // Made by ${escapeMarkdown(homebrew.madeBy)}`)
   }
   return cardWithinBudget(own, options.srdOrigin)
 }

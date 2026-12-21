@@ -94,7 +94,7 @@ export class GameLog {
    * the line that says what was taken, is one line on every Feed (r5 B1).
    */
   append(actor: string, entries: readonly LogEntry[]): void {
-    if (entries.some((e) => e.field === 'alert')) {
+    if (entries.some(e => e.field === 'alert')) {
       throw new RoomRefusal('Alerts are written by the Mediator, not by a client append')
     }
     this.store.sql.transaction(() => {
@@ -179,19 +179,19 @@ export class GameLog {
           ...rollLineFor(after, mediates),
           actorName:
             actorId === null ? null : (this.store.member(actorId)?.displayName ?? 'Crewmate'),
-          ...(hidden ? { private: true as const } : {}),
-        },
+          ...(hidden ? { private: true as const } : {})
+        }
       ]
     })
   }
 
   /** The newest alerts, newest first. */
   alerts(actor: string): AlertRow[] {
-    return this.newest(actor, 'alert').map((row) => ({
+    return this.newest(actor, 'alert').map(row => ({
       _id: String(row.id),
       message: String(parsed(row.after)),
       ts: Number(row.ts),
-      actorId: row.actor_id === null ? null : String(row.actor_id),
+      actorId: row.actor_id === null ? null : String(row.actor_id)
     }))
   }
 

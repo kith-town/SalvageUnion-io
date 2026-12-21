@@ -22,18 +22,18 @@ const pilot = pilotFixture({
   id: 'form-pilot',
   classRef: 'scavenger',
   abilities: ['talk-shop'],
-  equipment: ['rifle'],
+  equipment: ['rifle']
 })
 const mech = mechFixture({
   id: 'form-mech',
   chassisRef: 'iron-mongrel',
   systems: ['autocannon'],
-  modules: ['ai-module'],
+  modules: ['ai-module']
 })
 const crawler = crawlerFixture({
   id: 'form-crawler',
   crawlerBays: [{ bayRef: 'command-bay' }, { bayRef: 'armament-bay' }],
-  systems: ['mini-mortar'],
+  systems: ['mini-mortar']
 })
 
 /** Each list's form by its section's title. */
@@ -55,26 +55,26 @@ function forms(view: ReactElement): Map<string, string> {
 const SHEETS: [string, (readOnly: boolean) => ReactElement][] = [
   [
     'pilot',
-    (readOnly) => (
+    readOnly => (
       <PilotSheet pilot={pilot} store={makeSingleUnitStore('pilot', pilot)} readOnly={readOnly} />
-    ),
+    )
   ],
   [
     'mech',
-    (readOnly) => (
+    readOnly => (
       <MechSheet mech={mech} store={makeSingleUnitStore('mech', mech)} readOnly={readOnly} />
-    ),
+    )
   ],
   [
     'crawler',
-    (readOnly) => (
+    readOnly => (
       <CrawlerSheet
         crawler={crawler}
         store={makeSingleUnitStore('crawler', crawler)}
         readOnly={readOnly}
       />
-    ),
-  ],
+    )
+  ]
 ]
 
 describe('R11a: Read and Edit draw each list in one form', () => {

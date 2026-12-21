@@ -14,7 +14,7 @@ const ruleOfFault = (fault: string): string => fault.slice(0, fault.indexOf(':')
 
 /** Findings from fault strings: each under `rule`, or under the kind its text leads with. */
 export function fromFaults(faults: readonly string[], rule?: string): Finding[] {
-  return faults.map((fault) => ({ rule: rule ?? ruleOfFault(fault), detail: fault }))
+  return faults.map(fault => ({ rule: rule ?? ruleOfFault(fault), detail: fault }))
 }
 
 /** Place findings on the view `where`, one line per distinct fault, a repeat counted (`×n`). */

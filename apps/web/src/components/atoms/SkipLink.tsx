@@ -20,7 +20,7 @@ const SKIP_LINK = cn('su-skip-link', capsLabel())
 export function SkipLink({
   to = 'main-content',
   children = atomsCopy('skipToContent'),
-  onFollow,
+  onFollow
 }: {
   /** The id of what it skips to. */
   to?: string
@@ -34,7 +34,7 @@ export function SkipLink({
       className={SKIP_LINK}
       onClick={
         onFollow
-          ? (event) => {
+          ? event => {
               event.preventDefault()
               onFollow()
             }

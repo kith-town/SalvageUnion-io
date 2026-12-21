@@ -4,7 +4,7 @@ import {
   CROSS_CONTAINER_REFUSAL,
   conflictingLinks,
   endsMatchType,
-  isSlotted,
+  isSlotted
 } from 'game-domain/links/linkRules'
 import { parseUnit } from 'game-domain/ops/applyOp'
 import { pilotLabelOf } from 'game-domain/pilotLabel'
@@ -126,7 +126,7 @@ export class GameUnits {
         publicRead: false,
         createdAt: args.at,
         updatedAt: args.at,
-        leaseId: null,
+        leaseId: null
       }
       this.store.putUnit(unit)
       this.arrived(unit)
@@ -155,7 +155,7 @@ export class GameUnits {
    * Game-wide act, waits for a connection.
    */
   submit(actor: string, ops: readonly OpInput[], { replayed = false } = {}): SubmitResult {
-    return this.applyBatch(actor, ops, (input) => {
+    return this.applyBatch(actor, ops, input => {
       if (SERVER_SOURCES.has(input.source)) throw new RoomRefusal(SERVER_ONLY)
       const unit = this.store.requireUnit(input.unitId)
       this.assertMayPlay(actor, unit)
@@ -209,7 +209,7 @@ export class GameUnits {
               opId: input.id,
               reason: 'conflict',
               fields: result.fields,
-              ...(this.metOwn(unit, input, result.fields, author) ? { own: true as const } : {}),
+              ...(this.metOwn(unit, input, result.fields, author) ? { own: true as const } : {})
             }
           : { ok: false, opId: input.id, reason: 'invalid', message: result.message }
       )
@@ -221,14 +221,14 @@ export class GameUnits {
       seq: result.seq,
       before: result.before,
       ...(reason === undefined ? {} : { reason }),
-      supersededBy: null,
+      supersededBy: null
     })
     this.store.putUnit({
       ...unit,
       body: result.unit.body,
       headSeq: result.seq,
       fieldSeqs: result.unit.fieldSeqs,
-      updatedAt: input.at,
+      updatedAt: input.at
     })
     return result.seq
   }
@@ -242,9 +242,9 @@ export class GameUnits {
     const base = input.baseSeq ?? 0
     const met = this.store
       .opsOf(unit.id)
-      .filter((op) => op.state === 'applied' && (op.seq ?? 0) > base)
-      .filter((op) => fields.some((f) => f in op.patch || (op.unset ?? []).includes(f)))
-    return met.length > 0 && met.every((op) => op.author === author)
+      .filter(op => op.state === 'applied' && (op.seq ?? 0) > base)
+      .filter(op => fields.some(f => f in op.patch || (op.unset ?? []).includes(f)))
+    return met.length > 0 && met.every(op => op.author === author)
   }
 
   /**
@@ -307,7 +307,7 @@ export class GameUnits {
   links(actor: string): LinkShape[] {
     if (this.store.member(actor) === null) return []
     const hidden = hiddenFrom(this.store, actor)
-    return this.store.links().filter((l) => !hidden.has(l.from.id) && !hidden.has(l.to.id))
+    return this.store.links().filter(l => !hidden.has(l.from.id) && !hidden.has(l.to.id))
   }
 
   /** One unit's op log, newest first, for its Change Log. */
@@ -407,7 +407,7 @@ export class GameUnits {
       state: 'applied',
       seq,
       before: { ownerId: unit.ownerId },
-      supersededBy: null,
+      supersededBy: null
     })
     this.store.putUnit({ ...unit, ownerId, headSeq: seq, updatedAt: at })
   }
@@ -478,7 +478,7 @@ export class GameUnits {
       if (from === null) return
       this.assertMayWrite(actor, from)
       if (to === null) throw new RoomRefusal(CROSS_CONTAINER_REFUSAL)
-      this.writeLink(link, (conflict) => {
+      this.writeLink(link, conflict => {
         if (conflict.from.id === link.from.id || to.ownerId === actor) return
         const otherMech = this.store.unit(conflict.from.id)
         if (otherMech === null || otherMech.ownerId === actor) return
@@ -526,7 +526,7 @@ export class GameUnits {
   primaryCrawler(): UnitRow | null {
     const crawlers = this.store.units('crawler')
     const stored = this.store.game()?.primaryCrawlerId
-    return crawlers.find((c) => c.id === stored) ?? crawlers[0] ?? null
+    return crawlers.find(c => c.id === stored) ?? crawlers[0] ?? null
   }
 
   /** Name the primary crawler. Table runner only; it moves nobody. */
@@ -552,7 +552,7 @@ export class GameUnits {
     this.writeLink({
       from: { type: kind, id: unit.id },
       to: { type: 'crawler', id: crawler.id },
-      type: kind === 'pilot' ? 'pilot-to-crawler' : 'mech-to-crawler',
+      type: kind === 'pilot' ? 'pilot-to-crawler' : 'mech-to-crawler'
     })
   }
 
@@ -562,9 +562,9 @@ export class GameUnits {
    * current primary is written down, so a later arrival never reshuffles it.
    */
   private crawlerEntered(crawler: UnitRow): void {
-    const crawlers = this.store.units('crawler').filter((c) => c.id !== crawler.id)
+    const crawlers = this.store.units('crawler').filter(c => c.id !== crawler.id)
     const stored = this.store.game()?.primaryCrawlerId
-    const current = crawlers.find((c) => c.id === stored) ?? crawlers[0] ?? null
+    const current = crawlers.find(c => c.id === stored) ?? crawlers[0] ?? null
     if (current !== null) {
       if (stored !== current.id) this.store.setPrimaryCrawlerId(current.id)
       return
@@ -573,7 +573,7 @@ export class GameUnits {
     const links = this.store.links()
     for (const unit of [...this.store.units('pilot'), ...this.store.units('mech')]) {
       const type = unit.kind === 'pilot' ? 'pilot-to-crawler' : 'mech-to-crawler'
-      if (!links.some((l) => l.type === type && l.from.id === unit.id)) {
+      if (!links.some(l => l.type === type && l.from.id === unit.id)) {
         this.linkToCrawler(unit, crawler)
       }
     }
@@ -582,7 +582,7 @@ export class GameUnits {
   /** A crawler left: if it was primary, the oldest left takes over. Nobody is reassigned. */
   private crawlerLeft(crawlerId: string): void {
     if (this.store.game()?.primaryCrawlerId !== crawlerId) return
-    const next = this.store.units('crawler').find((c) => c.id !== crawlerId)
+    const next = this.store.units('crawler').find(c => c.id !== crawlerId)
     this.store.setPrimaryCrawlerId(next?.id ?? null)
   }
 }
@@ -595,6 +595,6 @@ export function crawlerHasSlot(
   if (slot.kind === 'type') return typeof body.type === 'string' && body.type.length > 0
   const bays = body.crawlerBays
   return (
-    Array.isArray(bays) && bays.some((bay) => (bay as { bayRef?: unknown })?.bayRef === slot.bayRef)
+    Array.isArray(bays) && bays.some(bay => (bay as { bayRef?: unknown })?.bayRef === slot.bayRef)
   )
 }

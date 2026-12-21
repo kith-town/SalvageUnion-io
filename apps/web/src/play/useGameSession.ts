@@ -35,11 +35,11 @@ export function useGameSession(gameId: string | null): GameSession | null {
   )
   const start = useServerAction(useTableAct('session.start', gameId), {
     failure: playCopy('couldNotStartSession'),
-    toastId: 'group-session',
+    toastId: 'group-session'
   })
   const end = useServerAction(useTableAct('session.end', gameId), {
     failure: playCopy('couldNotEndSession'),
-    toastId: 'group-session',
+    toastId: 'group-session'
   })
   if (gameId === null || read == null) return null
   return {
@@ -56,6 +56,6 @@ export function useGameSession(gameId: string | null): GameSession | null {
     // The day by this clock: the room marks the plan played on it (r8 B8).
     end: async () => (await end.run({ day: todayDay() })).ok,
     pending: start.pending || end.pending,
-    gameId,
+    gameId
   }
 }

@@ -108,6 +108,6 @@ export function resolvePageRef(
   }
   if (best) return best.candidate.ref
 
-  const guides = candidates.filter((candidate) => candidate.guide)
+  const guides = candidates.filter(candidate => candidate.guide)
   return guides.length === 1 ? guides[0]?.ref : undefined
 }

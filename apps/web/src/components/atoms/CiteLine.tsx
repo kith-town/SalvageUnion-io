@@ -30,7 +30,7 @@ const PLAIN = { display: 'inline' } satisfies CSSProperties
  */
 export function CiteLine({
   text,
-  hrefs = [],
+  hrefs = []
 }: {
   text: string
   /** Each printing's book page, by position; absent, that printing is plain text. */

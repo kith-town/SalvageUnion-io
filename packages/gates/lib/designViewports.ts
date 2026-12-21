@@ -10,5 +10,5 @@ export type DesignWidth = 'phone' | 'page'
 
 export const DESIGN_VIEWPORTS: Record<DesignWidth, { width: number; height: number }> = {
   page: { width: 1440, height: 900 },
-  phone: { width: 390, height: 844 },
+  phone: { width: 390, height: 844 }
 }

@@ -13,7 +13,7 @@ mock.module('../../../replica/useTable', () => ({
   ...realTable,
   useTableAct: (name: string) => async (args: unknown) => {
     sent.push({ name, args })
-  },
+  }
 }))
 afterAll(() => {
   mock.module('../../../replica/useTable', () => realTable)
@@ -31,11 +31,11 @@ function mediator(over: Record<string, unknown> = {}): Mediator {
     npcs: [{ id: 'n1', name: 'Raider 2', down: false, group: null }],
     seats: [
       { pilotId: 'p1', name: 'Bonesaw' },
-      { pilotId: 'p2', name: 'Judge' },
+      { pilotId: 'p2', name: 'Judge' }
     ],
     sent: [],
     crew: null,
-    ...over,
+    ...over
   } as unknown as Mediator
 }
 
@@ -55,12 +55,12 @@ describe('the Put on the table sheet', () => {
     await press('Show Raider 2')
     await act(async () => {
       fireEvent.change(screen.getByRole('combobox', { name: 'A seat' }), {
-        target: { value: 'p2' },
+        target: { value: 'p2' }
       })
     })
     await press(/^Ask Judge to roll /)
     await press('Hold the table')
-    expect(sent.map((s) => s.name)).toEqual(['scenes.putOnTable', 'scenes.askRoll', 'scenes.hold'])
+    expect(sent.map(s => s.name)).toEqual(['scenes.putOnTable', 'scenes.askRoll', 'scenes.hold'])
     expect(sent[0]?.args).toEqual({ put: { kind: 'npc', npcId: 'n1' } })
     expect(sent[1]?.args).toMatchObject({ pilotId: 'p2' })
     expect(sent[2]?.args).toEqual({ hold: true })
@@ -75,7 +75,7 @@ describe('the Put on the table sheet', () => {
           mediator={mediator({
             npcs: [],
             seats: [],
-            scene: { conditions: [], hours: 0, onTable: { kind: 'table', name: 'Core Mechanic' } },
+            scene: { conditions: [], hours: 0, onTable: { kind: 'table', name: 'Core Mechanic' } }
           })}
         />
       )
@@ -94,10 +94,10 @@ describe('the Docket', () => {
     sent.length = 0
     const opened: string[] = []
     const asked = mediator({
-      scene: { conditions: [], hours: 0, asks: [{ pilotId: 'p1', table: 'Core Mechanic' }] },
+      scene: { conditions: [], hours: 0, asks: [{ pilotId: 'p1', table: 'Core Mechanic' }] }
     })
     await act(async () => {
-      render(<PlayMediatorDocket mediator={asked} acted={[]} onOpen={(id) => opened.push(id)} />)
+      render(<PlayMediatorDocket mediator={asked} acted={[]} onOpen={id => opened.push(id)} />)
     })
     expect(screen.getByText('Bonesaw · Core Mechanic')).toBeTruthy()
     await press('Open Raider 2')

@@ -104,7 +104,7 @@ export function Box({
   fill = false,
   shrink = false,
   select,
-  children,
+  children
 }: BoxProps) {
   const hasBody = children !== null && children !== undefined && children !== false
   const frame = (
@@ -118,7 +118,7 @@ export function Box({
           ? {
               ...(weight === 'hairline' ? HAIRLINE : {}),
               ...(frameColor ? ({ '--su-compact-frame': frameColor } as CSSProperties) : {}),
-              ...(select?.selected && SELECTED_RING),
+              ...(select?.selected && SELECTED_RING)
             }
           : undefined
       }
@@ -155,7 +155,7 @@ export function Box({
       role: role ?? LANDMARK[as === 'section' && !label ? 'div' : as],
       'aria-label': as === 'section' ? label : undefined,
       class: cn(ROW_ROOT, 'su-box', className),
-      'data-fill': fill || undefined,
+      'data-fill': fill || undefined
     },
     frame
   )

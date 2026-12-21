@@ -25,13 +25,13 @@ const PUBLIC = join(import.meta.dir, '../../public')
 /** The two shapes: CSS pixels, and the device pixel ratio the file is taken at. */
 const FORM_FACTORS = {
   wide: { width: 1280, height: 720, scale: 2 },
-  narrow: { width: 390, height: 844, scale: 2 },
+  narrow: { width: 390, height: 844, scale: 2 }
 } as const
 
 /** The pages shown, the Reference first: [file stem, path]. */
 const PAGES = [
   ['reference', '/reference/'],
-  ['training-bay', '/build/'],
+  ['training-bay', '/build/']
 ] as const
 
 function log(message: string) {
@@ -41,7 +41,7 @@ function log(message: string) {
 
 const base = `http://localhost:${portFor()}`
 const up = await fetch(base, { signal: AbortSignal.timeout(5000) }).then(
-  (response) => response.ok,
+  response => response.ok,
   () => false
 )
 if (!up) throw new Error(`no dev server on ${base}: start one with \`bun run dev\``)
@@ -53,7 +53,7 @@ try {
       const context = await browser.newContext({
         viewport: { width, height },
         deviceScaleFactor: scale,
-        reducedMotion: 'reduce',
+        reducedMotion: 'reduce'
       })
       const page = await context.newPage()
       await page.goto(base + path, { waitUntil: 'load' })

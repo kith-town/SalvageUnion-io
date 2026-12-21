@@ -32,16 +32,16 @@ export function ReviewLedger<T extends RefMetaEntity>({
   choices,
   empty,
   total,
-  cite,
+  cite
 }: ReviewLedgerProps<T>) {
   const rows: { entity: T; count: number }[] = []
   for (const entity of entities) {
-    const known = rows.find((row) => row.entity === entity)
+    const known = rows.find(row => row.entity === entity)
     if (known) known.count += 1
     else rows.push({ entity, count: 1 })
   }
   // A Qty column only where a pick has copies: one of each says nothing there.
-  const copies = rows.some((row) => row.count > 1)
+  const copies = rows.some(row => row.count > 1)
   return (
     <Ledger
       label={title}
@@ -53,9 +53,9 @@ export function ReviewLedger<T extends RefMetaEntity>({
         id: entity.id,
         name: entity.name,
         entityRef: modelOf(entity).ref,
-        cells: columns.map((column) => column.value(entity)),
+        cells: columns.map(column => column.value(entity)),
         ...(copies ? { trailing: count > 1 ? `×${count}` : '1' } : {}),
-        under: chosenChips(entity, choices?.[nameToSlug(entity.name)]),
+        under: chosenChips(entity, choices?.[nameToSlug(entity.name)])
       }))}
       {...(copies ? { trailingLabel: buildWizardCopy('qty') } : {})}
       empty={empty}

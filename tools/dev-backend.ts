@@ -46,7 +46,7 @@ export const STATE_DIR = '.dev-backend'
 /** The account the seed makes and `bun run shot --signed-in` signs in as. Local only. */
 export const SEED_ACCOUNT: SeamAccount = {
   email: 'agent@example.com',
-  password: 'agent-dev-pass-1',
+  password: 'agent-dev-pass-1'
 }
 
 /** What `seed.json` holds: the account, and the seeded pages' app paths. */
@@ -100,12 +100,12 @@ export const realSys: Sys = {
       cwd,
       env: { ...process.env, ...env },
       stdout: 'pipe',
-      stderr: 'pipe',
+      stderr: 'pipe'
     })
     const [stdout, stderr, code] = await Promise.all([
       new Response(proc.stdout).text(),
       new Response(proc.stderr).text(),
-      proc.exited,
+      proc.exited
     ])
     return { code, stdout, stderr }
   },
@@ -116,7 +116,7 @@ export const realSys: Sys = {
       env: { ...process.env, ...env },
       stdout: log,
       stderr: log,
-      detached: true,
+      detached: true
     })
     return {
       exited: proc.exited,
@@ -127,7 +127,7 @@ export const realSys: Sys = {
         } catch {
           proc.kill()
         }
-      },
+      }
     }
   },
   async probe(url) {
@@ -139,16 +139,16 @@ export const realSys: Sys = {
       return undefined
     }
   },
-  sleep: (ms) => Bun.sleep(ms),
+  sleep: ms => Bun.sleep(ms),
   interrupted: () =>
-    new Promise((resolve) => {
+    new Promise(resolve => {
       process.once('SIGINT', () => resolve())
       process.once('SIGTERM', () => resolve())
     }),
   launch: () => launchBrowser(),
   seed,
-  log: (line) => console.log(line),
-  error: (line) => console.error(line),
+  log: line => console.log(line),
+  error: line => console.error(line)
 }
 
 /** Polls until `url` answers, for at most `seconds`. */
@@ -256,12 +256,12 @@ export async function main(
         `[dev-backend] ready: ${appRoot(base)}`,
         `  sign in: __appTestSignIn('${SEED_ACCOUNT.email}', '${SEED_ACCOUNT.password}', 'signIn')`,
         `  shoot:   bun run shot :pilot --signed-in   (seeded pages: ${join(STATE_DIR, 'seed.json')})`,
-        `  log:     ${join(STATE_DIR, 'dev.log')}`,
+        `  log:     ${join(STATE_DIR, 'dev.log')}`
       ].join('\n')
     )
     const which = await Promise.race([
       sys.interrupted().then(() => 'interrupted' as const),
-      server.exited.then(() => 'exited' as const),
+      server.exited.then(() => 'exited' as const)
     ])
     if (which === 'exited') {
       sys.error(`[dev-backend] the dev server exited: see ${join(STATE_DIR, 'dev.log')}`)

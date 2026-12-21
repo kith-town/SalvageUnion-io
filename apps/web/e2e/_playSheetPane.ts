@@ -25,7 +25,7 @@ const LAYOUTS = [
   '.su-strip__vitals',
   '.su-mast-traits',
   '.su-dash',
-  '.su-sheet-columns',
+  '.su-sheet-columns'
 ]
 
 /** A masthead line under this many px is a word a line. */
@@ -38,11 +38,11 @@ export async function findSheetPaneLayout(page: Page): Promise<Finding[]> {
       const pane = document.querySelector<HTMLElement>(paneSelector)
       if (!pane) return [{ rule: 'missing', detail: 'missing: no sheet pane is open' }]
       const name = (el: Element) =>
-        `.${[...el.classList].find((c) => c.startsWith('su-')) ?? el.tagName.toLowerCase()}`
+        `.${[...el.classList].find(c => c.startsWith('su-')) ?? el.tagName.toLowerCase()}`
       if (pane.scrollWidth > pane.clientWidth + 1)
         found.push({
           rule: 'overflow',
-          detail: `overflow: the pane is ${pane.clientWidth}px and its sheet ${pane.scrollWidth}px`,
+          detail: `overflow: the pane is ${pane.clientWidth}px and its sheet ${pane.scrollWidth}px`
         })
       const close = pane.querySelector<HTMLElement>('[aria-label="Back to Actions"]')
       if (!close)
@@ -53,7 +53,7 @@ export async function findSheetPaneLayout(page: Page): Promise<Finding[]> {
         if (top && !el.contains(top) && !top.contains(el))
           found.push({
             rule: 'covered',
-            detail: `covered: the pane's head lies under ${name(top)}`,
+            detail: `covered: the pane's head lies under ${name(top)}`
           })
       }
       const drawn = (el: Element) => {
@@ -73,7 +73,7 @@ export async function findSheetPaneLayout(page: Page): Promise<Finding[]> {
               if (w > 1 && h > 1)
                 found.push({
                   rule: 'overlap',
-                  detail: `overlap: ${selector}'s ${name(kids[i] as Element)} and ${name(kids[j] as Element)} by ${Math.round(w)}×${Math.round(h)}px`,
+                  detail: `overlap: ${selector}'s ${name(kids[i] as Element)} and ${name(kids[j] as Element)} by ${Math.round(w)}×${Math.round(h)}px`
                 })
             }
           }
@@ -84,7 +84,7 @@ export async function findSheetPaneLayout(page: Page): Promise<Finding[]> {
         if (width > 0 && width < floor)
           found.push({
             rule: 'squeezed',
-            detail: `squeezed: a masthead line is ${Math.round(width)}px wide`,
+            detail: `squeezed: a masthead line is ${Math.round(width)}px wide`
           })
       }
       return found
@@ -115,7 +115,7 @@ export async function eachSheetInPane(
   await picker.click()
   const lines = page.getByRole('menuitem')
   await expect(lines.first()).toBeVisible()
-  const names = (await lines.allTextContents()).map((text) => text.split(',')[0]?.trim() ?? '')
+  const names = (await lines.allTextContents()).map(text => text.split(',')[0]?.trim() ?? '')
   await page.keyboard.press('Escape')
   for (const [i, name] of names.entries()) {
     await picker.click()

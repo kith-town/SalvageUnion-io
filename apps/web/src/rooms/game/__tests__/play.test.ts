@@ -4,7 +4,7 @@ import {
   CRAFT_STEP_NAME,
   downtimeStepCount,
   downtimeStepNames,
-  isUpkeepStep,
+  isUpkeepStep
 } from 'game-domain/rules/downtime'
 import { AT, bodies, CREATOR, MEDIATOR, op, PLAYER, STRANGER, table } from './harness'
 
@@ -25,11 +25,11 @@ describe('seats', () => {
       mount: { kind: 'foot' as const },
       activeEffects: [],
       resolving: null,
-      ejected: false,
+      ejected: false
     }
     expect(room.play.seats(CREATOR)).toEqual([
       { pilotId: 'p1', ...foot, range: 'Long', updatedAt: AT },
-      { pilotId: 'p2', ...foot, range: 'Close', updatedAt: null },
+      { pilotId: 'p2', ...foot, range: 'Close', updatedAt: null }
     ])
     expect(room.play.seats(STRANGER)).toEqual([])
   })
@@ -115,13 +115,13 @@ describe('Downtime', () => {
     expect(room.play.downtime(PLAYER)?.completedBy).toEqual([])
     room.units.submit(PLAYER, [take('p1', 0)])
     expect(room.play.downtime(PLAYER)?.completedBy).toEqual([
-      { userId: PLAYER, displayName: 'Player' },
+      { userId: PLAYER, displayName: 'Player' }
     ])
     room.play.setDowntimeStep(MEDIATOR, 2)
     expect(room.play.downtime(PLAYER)).toMatchObject({ stepIndex: 2, completedBy: [] })
     // Back to a step already taken: still done, never offered again.
     room.play.setDowntimeStep(MEDIATOR, 0)
-    expect(room.play.downtime(PLAYER)?.completedBy.map((m) => m.userId)).toEqual([PLAYER])
+    expect(room.play.downtime(PLAYER)?.completedBy.map(m => m.userId)).toEqual([PLAYER])
     room.play.setDowntimeStep(MEDIATOR, 999)
     expect(room.play.downtime(PLAYER)?.stepIndex).toBe(downtimeStepCount() - 1)
     room.play.endDowntime(MEDIATOR)
@@ -137,7 +137,7 @@ describe('Downtime', () => {
     room.units.submit(PLAYER, [take('p1')])
     expect(room.play.downtime(PLAYER)?.completedBy).toEqual([])
     room.units.submit(PLAYER, [take('p3')])
-    expect(room.play.downtime(PLAYER)?.completedBy.map((m) => m.userId)).toEqual([PLAYER])
+    expect(room.play.downtime(PLAYER)?.completedBy.map(m => m.userId)).toEqual([PLAYER])
   })
 
   // r6 D2 (LG6-13): Upkeep has nothing for a player's seat, so nobody presses Mark done on it.
@@ -147,7 +147,7 @@ describe('Downtime', () => {
     const upkeep = Array.from({ length: downtimeStepCount() }, (_, i) => i).find(isUpkeepStep)
     if (upkeep === undefined) throw new Error('the guide has no upkeep step')
     room.play.setDowntimeStep(MEDIATOR, upkeep)
-    expect(room.play.downtime(PLAYER)?.completedBy.map((m) => m.userId)).toEqual(
+    expect(room.play.downtime(PLAYER)?.completedBy.map(m => m.userId)).toEqual(
       [CREATOR, PLAYER].sort()
     )
     room.play.advanceDowntime(MEDIATOR)
@@ -162,14 +162,14 @@ describe('Downtime', () => {
       op('p1', {
         genericInventory: [
           { id: 'a', name: 'Tech 1 Scrap', slotCost: 3, qty: 2 },
-          { id: 'b', name: 'Rope', slotCost: 1 },
-        ],
+          { id: 'b', name: 'Rope', slotCost: 1 }
+        ]
       }),
       op('m1', {
         cargoLots: [
-          { id: 'l', kind: 'bulk', name: 'Tech 2 Scrap', cat: 'SCRAP', tl: 2, qty: 3, units: 3 },
-        ],
-      }),
+          { id: 'l', kind: 'bulk', name: 'Tech 2 Scrap', cat: 'SCRAP', tl: 2, qty: 3, units: 3 }
+        ]
+      })
     ])
     const args = { pilotId: 'p1', mechId: 'm1', crawlerId: 'c1' }
     expect(() => room.play.moveScrap(PLAYER, args, AT)).toThrow('Downtime is not running')
@@ -180,13 +180,13 @@ describe('Downtime', () => {
     expect(room.play.moveScrap(PLAYER, args, AT)).toEqual({ 1: 2, 2: 3 })
     expect(room.store.unit('c1')?.body).toMatchObject({ scrapPool: { tl1: 2, tl2: 3 } })
     expect(room.store.unit('p1')?.body.genericInventory).toEqual([
-      { id: 'b', name: 'Rope', slotCost: 1 },
+      { id: 'b', name: 'Rope', slotCost: 1 }
     ])
     expect(room.store.unit('m1')?.body.cargoLots).toEqual([])
     const read = room.play.downtime(MEDIATOR)
     expect(read?.scrapMoved).toEqual(['p1'])
     // The move took the step.
-    expect(read?.completedBy.map((m) => m.userId)).toEqual([PLAYER])
+    expect(read?.completedBy.map(m => m.userId)).toEqual([PLAYER])
     expect(room.play.moveScrap(PLAYER, args, AT)).toBeNull()
     expect(room.store.unit('c1')?.body).toMatchObject({ scrapPool: { tl1: 2, tl2: 3 } })
     // Out of Tally Salvage, and with nothing to move, it is refused in words.
@@ -277,7 +277,7 @@ describe('Downtime', () => {
     )
     room.units.submit(PLAYER, [step])
     room.units.submit(PLAYER, [{ ...step, patch: { currentHP: 99 } }])
-    expect(room.units.list(PLAYER).find((u) => u.id === 'p1')?.body.currentHP).toBe(10)
+    expect(room.units.list(PLAYER).find(u => u.id === 'p1')?.body.currentHP).toBe(10)
     expect(room.play.downtime(CREATOR)?.doneSteps).toEqual({ p1: [0], p2: [] })
   })
 })

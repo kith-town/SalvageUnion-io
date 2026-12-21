@@ -18,7 +18,7 @@ function fakeWindow() {
     },
     removeEventListener: (type: string, listener: EventListenerOrEventListenerObject) => {
       if (type === 'beforeunload') held.delete(listener)
-    },
+    }
   }
 }
 
@@ -29,7 +29,7 @@ describe('guardLeaving', () => {
     expect(win.held.size).toBe(0)
 
     let land: () => void = () => undefined
-    const write = noteWrite(new Promise<void>((resolve) => (land = resolve)))
+    const write = noteWrite(new Promise<void>(resolve => (land = resolve)))
     expect(hasUnsaved()).toBe(true)
     expect(win.held.size).toBe(1)
 

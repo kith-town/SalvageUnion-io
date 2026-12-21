@@ -67,25 +67,25 @@ export type AccountExport = ShelfExport & Awaited<ReturnType<typeof exportedRows
 
 const ProfileSchema = z.object({
   displayName: z.string().max(200).nullable().optional(),
-  avatarUrl: z.string().max(2000).nullable().optional(),
+  avatarUrl: z.string().max(2000).nullable().optional()
 })
 
 const RestoreSchema = z.object({
   day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   kind: z.enum(['account', 'game']),
-  name: z.string().min(1).max(200),
+  name: z.string().min(1).max(200)
 })
 
 const FeedbackSchema = z.object({
   kind: z.enum(['suggestion', 'report']),
   text: z.string(),
-  page: z.string().optional(),
+  page: z.string().optional()
 })
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
   })
 }
 
@@ -145,7 +145,7 @@ export async function serveAccount(
         source: 'app',
         kind: note.kind,
         text: note.text,
-        page: pagePath(note.page),
+        page: pagePath(note.page)
       })
       return refusal === null ? json(null) : refused(FEEDBACK_REFUSAL[refusal])
     }
@@ -175,7 +175,7 @@ async function me(env: AccountEnv, who: Identity): Promise<Me> {
   const room = accountRoom(who.discordId)
   const [account, own] = await Promise.all([
     signInProfile(shared(env), who.accountId),
-    room.profile(who.discordId),
+    room.profile(who.discordId)
   ])
   // Sign-in refreshes the Discord name; the room and the rosters follow when it changed.
   if (await room.noteDiscordName(who.discordId, account?.name ?? null)) {
@@ -186,7 +186,7 @@ async function me(env: AccountEnv, who: Identity): Promise<Me> {
     discordId: who.discordId,
     ...shownProfile(own, account),
     email: account?.email ?? null,
-    admin: who.admin,
+    admin: who.admin
   }
 }
 
@@ -195,7 +195,7 @@ async function showOnRosters(env: AccountEnv, who: Identity): Promise<void> {
   const [account, own, games] = await Promise.all([
     signInProfile(shared(env), who.accountId),
     accountRoom(who.discordId).profile(who.discordId),
-    gamesOf(shared(env), who.discordId),
+    gamesOf(shared(env), who.discordId)
   ])
   const profile = shownProfile(own, account)
   await Promise.all(
@@ -208,10 +208,10 @@ export async function accountExportOf(env: AccountEnv, who: Identity): Promise<A
   const room = accountRoom(who.discordId)
   const [shelf, rows] = await Promise.all([
     room.exportFor(who.discordId),
-    room.gameIds().then((noted) => exportedRows(shared(env), who, noted)),
+    room.gameIds().then(noted => exportedRows(shared(env), who, noted))
   ])
   return {
     ...(shelf ?? { pilots: [], mechs: [], npcs: [], mechPatterns: [], encounters: [] }),
-    ...rows,
+    ...rows
   }
 }

@@ -60,7 +60,7 @@ describe('trait tags (E17)', () => {
     // An action's classification and its measured cells lead the line and are
     // not glossary terms — they must stay bare text nodes, not armed spans.
     const { container } = render(<ReferenceEntityCard data={action('Beta Fission Gun')} />)
-    const armed = [...container.querySelectorAll(`${TRIGGER}, ${PEEK}`)].map((el) => el.textContent)
+    const armed = [...container.querySelectorAll(`${TRIGGER}, ${PEEK}`)].map(el => el.textContent)
     expect(armed).not.toContain('Turn Action')
     expect(armed).not.toContain('Range: Medium')
   })
@@ -82,7 +82,7 @@ describe('trait tags (E17)', () => {
  */
 const bandLeaf = (container: HTMLElement, text: string) =>
   [...container.querySelectorAll('*')]
-    .filter((el) => el.textContent === text && !el.closest('.su-entity-mini'))
+    .filter(el => el.textContent === text && !el.closest('.su-entity-mini'))
     .at(-1)
 
 describe('header stat cluster', () => {

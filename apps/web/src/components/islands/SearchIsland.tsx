@@ -27,7 +27,7 @@ import {
   RESULTS_PAGE,
   resultsHref,
   SEARCH_PAGE,
-  searchQuery,
+  searchQuery
 } from '../../lib/searchHref'
 import { isSearchShortcut } from '../../lib/searchShortcut'
 import { useSearchIndex } from '../../lib/useSearchIndex'
@@ -76,7 +76,7 @@ const LISTBOX = {
   overscrollBehavior: 'contain',
   position: 'absolute',
   top: '100%',
-  zIndex: layer.overlay,
+  zIndex: layer.overlay
 } satisfies CSSProperties
 
 const LISTBOX_HERO = { ...LISTBOX, left: 0, width: '100%' } satisfies CSSProperties
@@ -87,7 +87,7 @@ const LISTBOX_BAR = {
   right: 0,
   // A reading width, never wider than the screen less its gutters.
   maxWidth: '92vw',
-  width: '34rem',
+  width: '34rem'
 } satisfies CSSProperties
 
 /** The bar's box: the list hangs from it. */
@@ -129,7 +129,7 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
   const early = !ready && nameRows.length > 0
   const matched = ready ? index : nameRows
   // Each entity result is drawn from the index's slim model (no corpus).
-  const models = useMemo(() => new Map(index.map((entry) => [entry.id, entry.model])), [index])
+  const models = useMemo(() => new Map(index.map(entry => [entry.id, entry.model])), [index])
   // The dropdown answers: what only mentions the query is left out once a result names it.
   const searchFn = useMemo(
     () => (options: Parameters<typeof searchCompactIndex>[1]) =>
@@ -173,17 +173,17 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
     listboxId,
     optionId,
     announcement,
-    clear,
+    clear
   } = useSearchCombobox({
     ready: ready || early,
     countAll,
-    onSubmit: (result) => {
+    onSubmit: result => {
       markAtContent(resultUrl(result))
       doNavigate(resultUrl(result))
     },
     // Enter with no row highlighted, or "See all": the page of every result.
-    onSubmitQuery: (term) => doNavigate(resultsHref(term)),
-    searchFn,
+    onSubmitQuery: term => doNavigate(resultsHref(term)),
+    searchFn
   })
 
   const onInput = useCallback(
@@ -212,7 +212,7 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
 
   // An empty result's next step: the query with its slipped words put right,
   // where that finds something ("Did you mean").
-  const names = useMemo(() => index.map((entry) => entry.name), [index])
+  const names = useMemo(() => index.map(entry => entry.name), [index])
   const empty = ready && hasSearched && results.length === 0
   const suggestion = useMemo(() => {
     if (!empty) return null
@@ -306,7 +306,7 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
       placeholder={hero ? HERO_SEARCH_PLACEHOLDER : islandsCopy('searchTheReference')}
       shortcut={shortcut}
       value={query}
-      onChange={(e) => onInput(e.target.value)}
+      onChange={e => onInput(e.target.value)}
       onKeyDown={onKeyDown}
       onFocus={() => {
         load()
@@ -340,7 +340,7 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
         ready={ready || (early && !pending)}
         results={results}
         optionId={optionId}
-        modelOf={(result) => models.get(result.id)}
+        modelOf={result => models.get(result.id)}
         target={{ href: resultUrl }}
         query={query}
         style={hero ? LISTBOX_HERO : LISTBOX_BAR}

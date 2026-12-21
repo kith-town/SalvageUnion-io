@@ -41,7 +41,7 @@ export function site({ appAnswers }: { appAnswers: (path: string) => boolean }):
         const routes = pages
           .map(({ pathname }) => routeOf(pathname))
           // Endpoints: a file name (`llms.txt`, `_redirects`), not a page.
-          .filter((route) => !/^[_.]|\./.test(route.split('/').pop() ?? ''))
+          .filter(route => !/^[_.]|\./.test(route.split('/').pop() ?? ''))
 
         // The kit's home check takes any <style> for a stylesheet, and every page
         // has the fonts' inline one: refuse a home page that links no bundled CSS.
@@ -78,7 +78,7 @@ export function site({ appAnswers }: { appAnswers: (path: string) => boolean }):
 
         await writeServiceWorker(distDir)
         logger.info('sw.js over the finished site')
-      },
-    },
+      }
+    }
   }
 }

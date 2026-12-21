@@ -43,8 +43,8 @@ export function confirmCopyCrew(
         : buildStarterSetCopy('copyTheWholeCrewBody', { label: target.label }),
       buildStarterSetCopy('theStarterSetStaysAs', {
         crew: starterRoster(roster).name,
-        publisher: STARTER_SET_PUBLISHER,
-      }),
+        publisher: STARTER_SET_PUBLISHER
+      })
     ],
     confirmLabel: buildStarterSetCopy('copyTheCrew'),
     pendingLabel: buildStarterSetCopy('copying'),
@@ -53,7 +53,7 @@ export function confirmCopyCrew(
     onConfirm: async () => {
       const { builds } = await copyStarterCrew(target.container, roster)
       toast.success(buildStarterSetCopy('copiedBuildsTo', { builds, label: target.label }))
-    },
+    }
   })
 }
 

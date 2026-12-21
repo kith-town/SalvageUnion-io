@@ -13,7 +13,7 @@ export function startingPatternRef(chassisRef: string, patternName: string): str
   const wanted = normalizePatternName(patternName.trim())
   if (wanted === '') return undefined
   const pattern = (resolveChassisRef(chassisRef)?.patterns ?? []).find(
-    (p) => normalizePatternName(p.name) === wanted
+    p => normalizePatternName(p.name) === wanted
   )
   return pattern === undefined ? undefined : nameToSlug(pattern.name)
 }

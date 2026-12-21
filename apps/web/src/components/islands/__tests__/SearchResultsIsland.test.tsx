@@ -41,12 +41,12 @@ describe('SearchResultsIsland (r5 E3)', () => {
     expect(all.length).toBeGreaterThan(10)
     // The count said is the rows listed.
     expect(screen.getByText(`${all.length} results for “shield”`)).toBeTruthy()
-    const links = screen.getAllByRole('link').filter((a) => a.closest('table'))
+    const links = screen.getAllByRole('link').filter(a => a.closest('table'))
     expect(links).toHaveLength(all.length)
-    const kinds = groupResults(all).map((group) => group.kind)
+    const kinds = groupResults(all).map(group => group.kind)
     expect(kinds.length).toBeGreaterThan(1)
-    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent ?? '')
-    for (const kind of kinds) expect(headings.some((h) => h.includes(kind))).toBe(true)
+    const headings = screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent ?? '')
+    for (const kind of kinds) expect(headings.some(h => h.includes(kind))).toBe(true)
   })
 
   test("a row says what the dropdown says: a term's definition, a weapon's reach (r7 E2)", async () => {
@@ -63,7 +63,7 @@ describe('SearchResultsIsland (r5 E3)', () => {
   test('a result followed marks its page to open at its content (r8 G3)', async () => {
     await renderOn('?q=hot')
     const hot = screen.getAllByRole('link', { name: /^Hot$/ })[0] as HTMLAnchorElement
-    hot.addEventListener('click', (event) => event.preventDefault())
+    hot.addEventListener('click', event => event.preventDefault())
     fireEvent.click(hot)
     expect(sessionStorage.getItem('su-at-content')).toBe(hot.getAttribute('href'))
     sessionStorage.clear()
@@ -72,7 +72,7 @@ describe('SearchResultsIsland (r5 E3)', () => {
   test('keeps the query in a field on the page, to refine it (RR6-02)', async () => {
     await renderOn('?q=railgun%20damage')
     const field = screen.getByRole('searchbox', {
-      name: 'Search the Reference',
+      name: 'Search the Reference'
     }) as HTMLInputElement
     expect(field.value).toBe('railgun damage')
     expect(field.closest('form')?.getAttribute('action')).toBe('/search/')

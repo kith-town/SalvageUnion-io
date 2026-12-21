@@ -38,7 +38,7 @@ const SPLASH = {
   justifyContent: 'center',
   minHeight: '100dvh',
   padding: space[24],
-  textAlign: 'center',
+  textAlign: 'center'
 } satisfies CSSProperties
 
 const MARK = { margin: 0 } satisfies CSSProperties
@@ -64,7 +64,7 @@ function standInAsked(): boolean {
 const STAND_IN_PEOPLE = ['Tester', 'Mediator', 'Crew'].map((name, index) => ({
   id: String(index),
   name,
-  avatarUrl: `https://cdn.discordapp.com/embed/avatars/${index}.png`,
+  avatarUrl: `https://cdn.discordapp.com/embed/avatars/${index}.png`
 }))
 
 /** Where the sign-in is: under way, or stopped with a reason. */
@@ -72,7 +72,7 @@ type Phase = { kind: 'signing-in' } | { kind: 'stopped'; reason: string }
 
 export function ActivityBoot({
   app,
-  standIn = standInAsked(),
+  standIn = standInAsked()
 }: {
   app: ReactNode
   /** Runs the test seam's stand-in in place of Discord's sign-in. */
@@ -91,9 +91,9 @@ export function ActivityBoot({
           layout: 'focused',
           // No Discord to open a browser for: the link is left on `<html>`
           // for a test to read, and the frame stays where it is.
-          openOutside: (url) => {
+          openOutside: url => {
             document.documentElement.dataset.activityOutside = url
-          },
+          }
         })
       }
       return
@@ -101,7 +101,7 @@ export function ActivityBoot({
     return startActivity({
       store: activityStore,
       path: AUTH_PATHS.activity,
-      loadSdk: async (clientId) => {
+      loadSdk: async clientId => {
         const { DiscordSDK } = await import('@discord/embedded-app-sdk')
         // The SDK's class, read through the slice the kit drives.
         const sdk: ActivitySdk = new DiscordSDK(clientId)
@@ -110,9 +110,9 @@ export function ActivityBoot({
       words: {
         unset: activityCopy('unset'),
         refused: activityCopy('refused'),
-        wentWrong: activityCopy('wentWrong'),
+        wentWrong: activityCopy('wentWrong')
       },
-      onStopped: (reason) => setPhase({ kind: 'stopped', reason }),
+      onStopped: reason => setPhase({ kind: 'stopped', reason })
     })
   }, [standIn])
 

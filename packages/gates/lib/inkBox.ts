@@ -34,6 +34,6 @@ export function inkBox(px: Uint8Array, width: number, height: number): Box | nul
     round(top / height),
     round((right + 1 - left) / width),
     round((bottom + 1 - top) / height),
-    round((right + 1 - left) / (bottom + 1 - top)),
+    round((right + 1 - left) / (bottom + 1 - top))
   ]
 }

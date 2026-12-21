@@ -20,7 +20,7 @@ export function PilotAbilityTrainer({
   pilot,
   onClose,
   store = useUnits,
-  spendOnly = false,
+  spendOnly = false
 }: {
   pilot: Pilot
   onClose: () => void
@@ -36,7 +36,7 @@ export function PilotAbilityTrainer({
     pilot: fresh,
     store,
     storeState,
-    crawlerTechLevel: model.effectiveCrawlerLevel,
+    crawlerTechLevel: model.effectiveCrawlerLevel
   })
   return (
     <PilotSheetPickers

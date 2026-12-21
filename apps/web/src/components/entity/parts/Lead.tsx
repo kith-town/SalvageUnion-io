@@ -11,7 +11,7 @@ const LEAD = {
   margin: 0,
   overflow: 'hidden',
   WebkitBoxOrient: 'vertical',
-  WebkitLineClamp: 3,
+  WebkitLineClamp: 3
 } satisfies CSSProperties
 
 /**

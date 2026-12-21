@@ -58,13 +58,13 @@ export function NpcDesignerPage({
   onCreated,
   onCancel,
   from,
-  gameId,
+  gameId
 }: NpcDesignerPageProps) {
   const { status } = useSync()
   const signedIn = isSignedIn(status)
   const me = useMe(signedIn)
   const madeBy = me?.displayName ?? 'you'
-  const crawler = useUnits((s) => (crawlerId ? s.get('crawler', crawlerId) : null))
+  const crawler = useUnits(s => (crawlerId ? s.get('crawler', crawlerId) : null))
   const typeName = crawler?.type ? resolveCrawlerType(crawler.type)?.name : undefined
 
   const crew = view === 'crew'

@@ -28,7 +28,7 @@ export function toastRoll({ table, roll, range, label, text }: AnnouncedRoll): v
       id: rollToastId(table),
       description: label ? `${label}: ${text}` : text,
       duration: 8000,
-      besideActions: true,
+      besideActions: true
     })
   )
 }

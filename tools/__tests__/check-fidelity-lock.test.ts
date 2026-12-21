@@ -12,7 +12,7 @@ describe('check-fidelity-lock — main', () => {
   const { $comment, editions } = (readLockFile() ?? {}) as { $comment?: string; editions?: object }
   const ITEMS = [
     { key: 'a', text: 'Verbatim words.' },
-    { key: 'b', text: 'Paraphrased words.' },
+    { key: 'b', text: 'Paraphrased words.' }
   ]
   const collect = () => ({ prose: ITEMS, stats: [] })
   let n = 0
@@ -33,14 +33,14 @@ describe('check-fidelity-lock — main', () => {
       collect,
       lockPath,
       baselinePath,
-      log: (l) => out.push(l),
-      error: (l) => err.push(l),
+      log: l => out.push(l),
+      error: l => err.push(l)
     })
     return { code, out, err, lockPath, baselinePath }
   }
   const LOCKED = {
     a: `${proseHash('Verbatim words.')} 0123456789ab verbatim`,
-    b: `${proseHash('Paraphrased words.')} 0123456789ab deviation paraphrase`,
+    b: `${proseHash('Paraphrased words.')} 0123456789ab deviation paraphrase`
   }
 
   test('the real repository passes', () => {
@@ -58,8 +58,8 @@ describe('check-fidelity-lock — main', () => {
     const code = main([], {
       collect,
       lockPath: join(dir, 'none.json'),
-      error: (l) => out.push(l),
-      log: () => {},
+      error: l => out.push(l),
+      log: () => {}
     })
     expect(code).toBe(1)
     expect(out[0]).toContain('is missing or not JSON')
@@ -91,7 +91,7 @@ describe('check-fidelity-lock — main', () => {
       lockPath,
       baselinePath: join(dir, 'none.json'),
       log: () => {},
-      error: (l) => out.push(l),
+      error: l => out.push(l)
     })
     expect(out).toContain('  … and 2 more')
   })
@@ -109,7 +109,7 @@ describe('check-fidelity-lock — main', () => {
     expect(JSON.parse(readFileSync(lower.baselinePath, 'utf8'))).toEqual({
       deviation: 1,
       unverified: 0,
-      'unverified-source': 0,
+      'unverified-source': 0
     })
     const raise = run(['--update-baseline'], LOCKED, null)
     expect(raise.code).toBe(1)

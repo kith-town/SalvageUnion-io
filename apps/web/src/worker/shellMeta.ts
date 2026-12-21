@@ -55,7 +55,7 @@ function renderMeta(meta: ShellMeta): string {
     ...meta,
     title: tidy(meta.title, 70),
     description: tidy(meta.description, 200),
-    ...(meta.image ? { image: { ...meta.image, alt: tidy(meta.image.alt, 120) } } : {}),
+    ...(meta.image ? { image: { ...meta.image, alt: tidy(meta.image.alt, 120) } } : {})
   })
   return [META_START, renderTags(tags, '    '), META_END].join('\n    ')
 }
@@ -118,7 +118,7 @@ function withAttribute(tag: string, name: string, value: string | null): string 
 /** The shell's title as it is built, and as a Games route is served it. */
 const AREA_TITLE = {
   build: `<title>${escapeMarkup(areaTitle(PRODUCT.build))}</title>`,
-  play: `<title>${escapeMarkup(areaTitle(PRODUCT.play))}</title>`,
+  play: `<title>${escapeMarkup(areaTitle(PRODUCT.play))}</title>`
 } as const
 
 /**
@@ -140,7 +140,7 @@ function titledFor(mode: ReturnType<typeof unionHere>, shell: string): string {
  */
 export function markUnionRoute(shell: string, route: string): string {
   const mode = unionHere(route)
-  return titledFor(mode, shell).replace(/<(?:header|a)\s[^>]*>/g, (tag) => {
+  return titledFor(mode, shell).replace(/<(?:header|a)\s[^>]*>/g, tag => {
     if (tag.includes('class="su-union-bar"')) return withAttribute(tag, 'data-mode', mode)
     const tool = /\sdata-tool="([^"]*)"/.exec(tag)?.[1]
     if (tool !== undefined) return withAttribute(tag, 'aria-current', tool === mode ? 'true' : null)

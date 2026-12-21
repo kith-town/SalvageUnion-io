@@ -10,7 +10,7 @@ import type {
   RefEntity,
   RefMetaEntity,
   RefObjectContentBlock,
-  RefObjectGuideStep,
+  RefObjectGuideStep
 } from '../../schemas/index'
 import { plainTraitText } from '../../traitText'
 
@@ -18,7 +18,7 @@ import { plainTraitText } from '../../traitText'
 export function firstParagraphText(
   content: RefObjectContentBlock[] | undefined
 ): string | undefined {
-  const paragraph = content?.find((block) => block?.type === 'paragraph')
+  const paragraph = content?.find(block => block?.type === 'paragraph')
   return paragraph ? parseContentBlockString(paragraph) : undefined
 }
 

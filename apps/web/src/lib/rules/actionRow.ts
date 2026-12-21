@@ -46,7 +46,7 @@ export function actionRow(pa: PlayAction, { techLevel, uses }: ActionRowOptions 
     pa.action,
     {
       ...(selections ? { selections } : {}),
-      ...(techLevel !== undefined ? { techLevel } : {}),
+      ...(techLevel !== undefined ? { techLevel } : {})
     },
     pa.choices ? { choices: pa.choices.from } : undefined
   )
@@ -55,7 +55,7 @@ export function actionRow(pa: PlayAction, { techLevel, uses }: ActionRowOptions 
   // row reads the chassis's own name, in the short line and the whole effect.
   const named = (text: string) =>
     pa.kind === 'chassis' ? text.replaceAll('[(CHASSIS)]', pa.ownerName) : text
-  const own = actionEffect(pa.action).map((block) =>
+  const own = actionEffect(pa.action).map(block =>
     typeof block.value === 'string' && block.value.includes('[(CHASSIS)]')
       ? { ...block, value: named(block.value) }
       : block
@@ -64,9 +64,9 @@ export function actionRow(pa: PlayAction, { techLevel, uses }: ActionRowOptions 
     ...own,
     ...picks.flatMap((pick): RefObjectContentBlock[] =>
       pick.text ? [{ type: 'list-item', label: pick.label, value: pick.text }] : []
-    ),
+    )
   ]
-  const first = effect.find((block) => typeof block.value === 'string')
+  const first = effect.find(block => typeof block.value === 'string')
   const summary =
     first && typeof first.value === 'string'
       ? first.label
@@ -79,16 +79,16 @@ export function actionRow(pa: PlayAction, { techLevel, uses }: ActionRowOptions 
       ...base,
       ...(source ? { ref: entityRef(source) } : {}),
       traits: base.traits
-        .filter((trait) => !SOURCE_TRAIT.test(trait.name))
-        .map((trait) =>
+        .filter(trait => !SOURCE_TRAIT.test(trait.name))
+        .map(trait =>
           uses && trait.name.toLowerCase() === 'uses'
             ? { ...trait, param: `${uses.left}/${uses.max}` }
             : trait
         ),
-      prose: effect,
+      prose: effect
     },
     effect,
     summary,
-    picks,
+    picks
   }
 }

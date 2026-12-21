@@ -20,7 +20,7 @@ describe('renderStamps', () => {
     for (const [tag, href] of [
       ['st-kithtown-stamp', 'https://dev.kith.town'],
       ['st-jrvs-works-stamp', 'https://jrvs.works'],
-      ['randsum-rolls-by', 'https://randsum.dev'],
+      ['randsum-rolls-by', 'https://randsum.dev']
     ] as const) {
       const at = html.indexOf(`<${tag}`)
       expect(at).toBeGreaterThan(-1)

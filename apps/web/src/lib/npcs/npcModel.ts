@@ -104,7 +104,7 @@ export function npcAsReferenceEntity(npc: NpcView): ReferenceNpc {
     actions: npc.actions.map(npcActionName),
     traits: npc.traits,
     ...(npc.bioSalvageValue === undefined ? {} : { bioSalvageValue: npc.bioSalvageValue }),
-    ...(description ? { content: [{ type: 'paragraph' as const, value: description }] } : {}),
+    ...(description ? { content: [{ type: 'paragraph' as const, value: description }] } : {})
   }
 }
 
@@ -193,7 +193,7 @@ export const DENIZEN_KIND_LABEL: Record<NpcTemplateKind, string> = {
   vehicles: 'Vehicles',
   drones: 'Drones',
   meld: 'Meld',
-  'bio-titans': 'Bio-Titans',
+  'bio-titans': 'Bio-Titans'
 }
 
 /** Whether a template's schema is one of the Reference's denizen kinds. */
@@ -252,7 +252,7 @@ export function statFillFromReference(
       (t): NpcTrait =>
         t.amount === undefined ? { type: t.type } : { type: t.type, amount: t.amount }
     ),
-    ...(ref.bioSalvageValue === undefined ? {} : { bioSalvageValue: ref.bioSalvageValue }),
+    ...(ref.bioSalvageValue === undefined ? {} : { bioSalvageValue: ref.bioSalvageValue })
   }
 }
 
@@ -309,7 +309,7 @@ export function crewSlotsOf(
         hitPoints: npc.hitPoints,
         choices: npc.choices ?? [],
         templateRef: { schema: 'crawlers', slug: crawler.type },
-        bookName: crawler.typeNpc?.npcName?.trim() || undefined,
+        bookName: crawler.typeNpc?.npcName?.trim() || undefined
       })
     }
   }
@@ -334,7 +334,7 @@ export function crewSlotsOf(
       hitPoints: npc.hitPoints,
       choices: npc.choices ?? [],
       templateRef: { schema: 'crawler-bays', slug: entry.bayRef },
-      bookName: entry.npcName?.trim() || undefined,
+      bookName: entry.npcName?.trim() || undefined
     })
   }
   return slots
@@ -360,12 +360,12 @@ export function crewAssignmentsOf(
   lookupNpc: (id: string) => Npc | null
 ): CrewAssignment[] {
   return links
-    .filter((l) => l.type === 'npc-to-crawler' && l.to.id === crawlerId && l.slot !== undefined)
-    .map((link) => ({
+    .filter(l => l.type === 'npc-to-crawler' && l.to.id === crawlerId && l.slot !== undefined)
+    .map(link => ({
       link,
       slot: link.slot as CrewSlot,
       npcId: link.from.id,
-      npc: lookupNpc(link.from.id),
+      npc: lookupNpc(link.from.id)
     }))
 }
 
@@ -375,12 +375,12 @@ export function assignmentFor(
   slot: CrewSlot
 ): CrewAssignment | undefined {
   const key = slotKey(slot)
-  return crew?.find((a) => slotKey(a.slot) === key)
+  return crew?.find(a => slotKey(a.slot) === key)
 }
 
 /** The crew link an NPC holds, if it crews anything. */
 export function crewLinkOf(links: readonly SoftLink[], npcId: string): SoftLink | undefined {
-  return links.find((l) => l.type === 'npc-to-crawler' && l.from.id === npcId)
+  return links.find(l => l.type === 'npc-to-crawler' && l.from.id === npcId)
 }
 
 /** A slot param (`&slot=<bayRef|type>`, D8) as the slot it names. */

@@ -10,12 +10,12 @@ import { installPeekController } from './peekController'
 import { installPeekHistory } from './peekHistory'
 
 /** The popup, the card inside it and the data it reads load on the first Peek. */
-const PeekPopup = lazy(() => import('./PeekPopup').then((m) => ({ default: m.PeekPopup })))
+const PeekPopup = lazy(() => import('./PeekPopup').then(m => ({ default: m.PeekPopup })))
 
 /** Make one schema readable. The default loads exactly that schema. */
 export type PeekLoader = (schemaName: string) => Promise<void>
 
-const loadOneSchema: PeekLoader = (schemaName) => SalvageUnionReference.preload([schemaName])
+const loadOneSchema: PeekLoader = schemaName => SalvageUnionReference.preload([schemaName])
 
 type Active = {
   anchor: HTMLElement
@@ -50,7 +50,7 @@ let hostMounted = false
  */
 export function PeekHost({
   load = loadOneSchema,
-  backCloses = false,
+  backCloses = false
 }: {
   load?: PeekLoader
   /**
@@ -82,7 +82,7 @@ export function PeekHost({
       close: () => {
         setActive(null)
         history?.closed()
-      },
+      }
     })
     return () => {
       history?.uninstall()

@@ -7,13 +7,13 @@ import {
   getEntitySlug,
   getModel,
   resetAllForTesting,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import {
   Entity,
   EntitySurfaceProvider,
   ReferenceEntityCard,
-  Skeleton,
+  Skeleton
 } from '../../components/index'
 import { itemHref, srdHrefFor } from '../entityHref'
 import { getSchemaPreloadList } from '../schemaPreloadDeps'
@@ -96,7 +96,7 @@ function renderIndexCompact(schemaId: string, entity: RefEntity): string {
  */
 function shardSchemas(shard: number) {
   return getEntitySchemas()
-    .map((schema) => ({ schema, size: getModel(schema.id)?.all().length ?? 0 }))
+    .map(schema => ({ schema, size: getModel(schema.id)?.all().length ?? 0 }))
     .sort((a, b) => b.size - a.size || a.schema.id.localeCompare(b.schema.id))
     .filter((_, index) => index % SHARD_COUNT === shard)
     .map(({ schema }) => schema)
@@ -118,11 +118,11 @@ export function describePreloadEquivalence(shard: number): void {
         try {
           resetAllForTesting()
           await SalvageUnionReference.preload('all')
-          const baseline = entities.map((entity) => renderEntity(entity))
+          const baseline = entities.map(entity => renderEntity(entity))
 
           resetAllForTesting()
           await SalvageUnionReference.preload(preloadList)
-          const computed = entities.map((entity) => renderEntity(entity))
+          const computed = entities.map(entity => renderEntity(entity))
 
           expect(computed).toEqual(baseline)
         } finally {
@@ -134,14 +134,14 @@ export function describePreloadEquivalence(shard: number): void {
       it(`${schema.id}: listing rows render identically from the list projection`, async () => {
         const entities: RefEntity[] = getModel(schema.id)?.all() ?? []
         try {
-          const baseline = entities.map((entity) => renderIndexCompact(schema.id, entity))
+          const baseline = entities.map(entity => renderIndexCompact(schema.id, entity))
 
           resetAllForTesting()
           await SalvageUnionReference.preload(preloadList, { projection: 'list' })
           if (preloadList.includes('actions')) {
             expect(SalvageUnionReference.isLoaded('actions')).toBe(false)
           }
-          const listed = entities.map((entity) => renderIndexCompact(schema.id, entity))
+          const listed = entities.map(entity => renderIndexCompact(schema.id, entity))
 
           expect(listed).toEqual(baseline)
         } finally {

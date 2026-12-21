@@ -41,7 +41,7 @@ const stamp = (date: string) => `${date}T00:00:00Z`
 
 function entryXml(entry: ChangelogEntry): string {
   const url = `${PAGE}#${entry.date}`
-  const content = `<ul>${entry.items.map((item) => `<li>${itemHtml(item)}</li>`).join('')}</ul>`
+  const content = `<ul>${entry.items.map(item => `<li>${itemHtml(item)}</li>`).join('')}</ul>`
   return [
     '<entry>',
     `<title>${entry.date}</title>`,
@@ -49,7 +49,7 @@ function entryXml(entry: ChangelogEntry): string {
     `<link href="${url}"/>`,
     `<updated>${stamp(entry.date)}</updated>`,
     `<content type="html">${escapeMarkup(content)}</content>`,
-    '</entry>',
+    '</entry>'
   ].join('')
 }
 
@@ -67,12 +67,12 @@ export function changelogFeed(entries: readonly ChangelogEntry[]): string {
     `<updated>${updated}</updated>`,
     `<author><name>${escapeMarkup(SITE_NAME)}</name></author>`,
     ...entries.map(entryXml),
-    '</feed>',
+    '</feed>'
   ].join('')
 }
 
 export const changelogFeedEndpoint: EndpointModule = {
   pattern: CHANGELOG_FEED_PATH.slice(1),
   contentType: 'application/atom+xml; charset=utf-8',
-  body: () => changelogFeed(readChangelog()),
+  body: () => changelogFeed(readChangelog())
 }

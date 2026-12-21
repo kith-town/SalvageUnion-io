@@ -40,7 +40,7 @@ const GRID = {
   alignItems: 'center',
   display: 'inline-flex',
   flexDirection: 'column',
-  gap: space[4],
+  gap: space[4]
 } satisfies CSSProperties
 
 const ROW = { display: 'flex', gap: space[4], justifyContent: 'center' } satisfies CSSProperties
@@ -52,14 +52,14 @@ const CELL = {
   borderWidth: borderWidth.chrome,
   display: 'inline-block',
   height: '1.25rem',
-  width: '1.25rem',
+  width: '1.25rem'
 } satisfies CSSProperties
 
 /** A mini cell: a table head's or cell's line, two rows to its height. */
 const MINI_CELL = {
   borderWidth: borderWidth.hairline,
   height: space[12],
-  width: space[12],
+  width: space[12]
 } satisfies CSSProperties
 
 const MINI_GAP = { gap: space[2] } satisfies CSSProperties
@@ -70,7 +70,7 @@ const CELL_STATE = {
   empty: { backgroundColor: color.paper, borderColor: color.ink40, borderStyle: 'dashed' },
   /** Read-only: a plain outline at ink 30%, a step under the fillable one's 40. */
   emptyReadOnly: { backgroundColor: color.paper, borderColor: color.ink30 },
-  over: { backgroundColor: color.statusBad, borderColor: color.statusBad },
+  over: { backgroundColor: color.statusBad, borderColor: color.statusBad }
 } satisfies Record<string, CSSProperties>
 
 export function SlotGrid({
@@ -79,7 +79,7 @@ export function SlotGrid({
   label,
   readOnly = false,
   perRow,
-  size = 'sheet',
+  size = 'sheet'
 }: SlotGridProps) {
   const mini = size === 'mini'
   const safeCap = Math.max(0, Math.floor(cap))
@@ -94,7 +94,7 @@ export function SlotGrid({
       aria-label={over ? atomsCopy('overCapacity', { summary }) : summary}
       style={mini ? { ...GRID, ...MINI_GAP } : GRID}
     >
-      {statBlockRowStarts(total, perRow).map((row) => (
+      {statBlockRowStarts(total, perRow).map(row => (
         <span key={row.start} style={mini ? { ...ROW, ...MINI_GAP } : ROW}>
           {Array.from({ length: row.count }, (_, c) => {
             const i = row.start + c
@@ -106,7 +106,7 @@ export function SlotGrid({
                 style={{
                   ...CELL,
                   ...(mini ? MINI_CELL : {}),
-                  ...CELL_STATE[state === 'empty' && readOnly ? 'emptyReadOnly' : state],
+                  ...CELL_STATE[state === 'empty' && readOnly ? 'emptyReadOnly' : state]
                 }}
               />
             )

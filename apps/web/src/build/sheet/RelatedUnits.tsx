@@ -26,7 +26,7 @@ import {
   MiniGrid,
   relation,
   SlabSection,
-  Stat,
+  Stat
 } from '../../components/index'
 import { unitRowModel } from '../../lib/units/unitModel'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -36,7 +36,7 @@ import { FoldEmptyRelated } from './relatedUnitsFold.model'
 const KIND_NAME: Record<SheetKind, string> = {
   pilot: 'Pilot',
   mech: 'Mech',
-  crawler: 'Crawler',
+  crawler: 'Crawler'
 }
 
 /** A place's empty name: "No mech", "No pilot" (each key a literal, for the catalogue). */
@@ -51,7 +51,7 @@ export function RelatedUnits({
   units,
   slots = [],
   editable,
-  writes = editable,
+  writes = editable
 }: {
   units: readonly AssignedUnit[]
   slots?: readonly AssignedSlot[]
@@ -63,7 +63,7 @@ export function RelatedUnits({
   const [changing, setChanging] = useState<string | null>(null)
   // A place of many (a crawler's bay) that holds some reads by its units alone
   // to a viewer who cannot add one.
-  const open = slots.filter((slot) => writes || (!slot.many?.filled && !slot.writerOnly))
+  const open = slots.filter(slot => writes || (!slot.many?.filled && !slot.writerOnly))
   const fold = useContext(FoldEmptyRelated) && units.length === 0 && open.length > 0
   return (
     <SlabSection
@@ -71,12 +71,12 @@ export function RelatedUnits({
       title={buildSheetCopy('relatedUnits')}
       bodyClassName="su-sheet-linked"
       {...(fold
-        ? { fold: 'closed' as const, count: open.map((slot) => noneOf(slot.kind)).join(' · ') }
+        ? { fold: 'closed' as const, count: open.map(slot => noneOf(slot.kind)).join(' · ') }
         : {})}
     >
       {units.length > 0 && (
         <MiniGrid label={buildSheetCopy('relatedUnits')} edit={editable}>
-          {units.map((unit) => (
+          {units.map(unit => (
             <li key={unit.key} data-assigned-unit="" data-related-kind={unit.kind}>
               <Entity
                 size="mini"
@@ -88,7 +88,7 @@ export function RelatedUnits({
                   note:
                     unit.kind === 'companion'
                       ? (unit.note ?? buildSheetCopy('companion'))
-                      : unit.note,
+                      : unit.note
                 })}
                 {...(unit.href ? { mode: { kind: 'link' as const, href: unit.href } } : {})}
                 {...(unit.owner ? { state: <Stat label={unit.owner} size="mini" /> } : {})}
@@ -99,7 +99,7 @@ export function RelatedUnits({
                   text: false,
                   children: unit.readings?.length ? (
                     <Cluster gap={4}>
-                      {unit.readings.map((reading) => (
+                      {unit.readings.map(reading => (
                         <Stat
                           key={String(reading.label)}
                           label={reading.label}
@@ -108,7 +108,7 @@ export function RelatedUnits({
                         />
                       ))}
                     </Cluster>
-                  ) : undefined,
+                  ) : undefined
                 }}
                 {...(writes && unit.kind !== 'companion' && (unit.change || unit.onUnassign)
                   ? {
@@ -125,10 +125,10 @@ export function RelatedUnits({
                                     {
                                       id: 'change',
                                       label: buildSheetCopy('changeKind', {
-                                        kind: KIND_NAME[unit.kind as SheetKind],
+                                        kind: KIND_NAME[unit.kind as SheetKind]
                                       }),
-                                      onSelect: () => setChanging(unit.key),
-                                    },
+                                      onSelect: () => setChanging(unit.key)
+                                    }
                                   ]
                                 : []),
                               ...(unit.onUnassign
@@ -136,14 +136,14 @@ export function RelatedUnits({
                                     {
                                       id: 'unassign',
                                       label: buildSheetCopy('unassign'),
-                                      onSelect: unit.onUnassign,
-                                    },
+                                      onSelect: unit.onUnassign
+                                    }
                                   ]
-                                : []),
-                            ],
+                                : [])
+                            ]
                           ]}
                         />
-                      ),
+                      )
                     }
                   : {})}
               />
@@ -156,14 +156,14 @@ export function RelatedUnits({
       {/* Each place to fill, a placeholder of its kind: for a writer with
           Assign and + Create inside it, and in Edit what stands in for it (a
           stepper is not a button's Size, C1a) its body. */}
-      {open.map((slot) => (
+      {open.map(slot => (
         <Fragment key={slot.key}>
           <Entity
             size="mini"
             context="roster"
             model={unitRowModel({
               kind: slot.kind,
-              name: writes && slot.placeholder ? slot.placeholder : noneOf(slot.kind),
+              name: writes && slot.placeholder ? slot.placeholder : noneOf(slot.kind)
             })}
             {...(editable && slot.extra ? { body: { text: false, children: slot.extra } } : {})}
             {...(writes
@@ -175,7 +175,7 @@ export function RelatedUnits({
                         {slot.createLabel ?? buildSheetCopy('create')}
                       </Button>
                     </>
-                  ),
+                  )
                 }
               : {})}
           />

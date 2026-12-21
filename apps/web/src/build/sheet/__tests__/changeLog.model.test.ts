@@ -12,7 +12,7 @@ import {
   reverseChange,
   reversible,
   splitJustNow,
-  takeBack,
+  takeBack
 } from '../changeLog.model'
 import { logStory } from '../changeStory.model'
 
@@ -25,10 +25,10 @@ const row = (over: Partial<EntityLogRow>): EntityLogRow => ({
   after: 'B',
   source: 'live-sheet',
   state: 'applied',
-  ...over,
+  ...over
 })
 
-const texts = (rows: EntityLogRow[]) => logChanges(rows).map((c) => c.lines.map(lineText))
+const texts = (rows: EntityLogRow[]) => logChanges(rows).map(c => c.lines.map(lineText))
 
 describe('logChanges', () => {
   test('names a chassis and the systems taken off, in full', () => {
@@ -38,18 +38,18 @@ describe('logChanges', () => {
       'locomotion-system',
       'rigging-arm',
       'red-laser',
-      'mini-mortar',
+      'mini-mortar'
     ]
     const changes = logChanges([
       row({ _id: 'op2:systems', field: 'systems', before, after: before.slice(0, 3) }),
-      row({ _id: 'op2:chassisRef', field: 'chassisRef', before: 'scrapper', after: 'mazona' }),
+      row({ _id: 'op2:chassisRef', field: 'chassisRef', before: 'scrapper', after: 'mazona' })
     ])
     expect(changes).toHaveLength(1)
     expect(changes[0]?.lines.map(lineText)).toEqual([
       'Chassis: Scrapper to Mazona',
-      'Removed Rigging Arm, Red Laser, Mini Mortar',
+      'Removed Rigging Arm, Red Laser, Mini Mortar'
     ])
-    expect(changes[0]?.fields.map((f) => f.field)).toEqual(['systems', 'chassisRef'])
+    expect(changes[0]?.fields.map(f => f.field)).toEqual(['systems', 'chassisRef'])
   })
 
   test('counts repeats: one of two taken off is one removed', () => {
@@ -59,19 +59,19 @@ describe('logChanges', () => {
           _id: 'o:systems',
           field: 'systems',
           before: ['red-laser', 'red-laser'],
-          after: ['red-laser', 'mini-mortar'],
-        }),
+          after: ['red-laser', 'mini-mortar']
+        })
       ])
     ).toEqual([['Removed Red Laser', 'Added Mini Mortar']])
   })
 
   test('an override that was absent reverses to absent, and reads as the book (r8 E6)', () => {
     const [change] = logChanges([
-      row({ _id: 'o:maxHpOverride', field: 'maxHpOverride', before: null, after: 14 }),
+      row({ _id: 'o:maxHpOverride', field: 'maxHpOverride', before: null, after: 14 })
     ])
     expect(change?.lines.map(lineText)).toEqual(['Max HP: book to 14'])
     expect(change && reverseChange(change, { maxHpOverride: 14 })).toEqual({
-      maxHpOverride: undefined,
+      maxHpOverride: undefined
     })
     expect(change && reversal(change).label).toBe('Clear')
   })
@@ -80,14 +80,14 @@ describe('logChanges', () => {
     const { usePatterns } = await import('../../../replica/collections')
     usePatterns.setState({
       mechPatterns: [{ id: 'p-new', name: 'Hauler Laser' } as never],
-      hydrated: true,
+      hydrated: true
     })
     try {
       const [change] = logChanges([
-        row({ _id: 'o:sourcePattern', field: 'sourcePattern', before: 'p-gone', after: 'p-new' }),
+        row({ _id: 'o:sourcePattern', field: 'sourcePattern', before: 'p-gone', after: 'p-new' })
       ])
       expect(change?.lines.map(lineText)).toEqual([
-        'Pattern: A pattern no longer here to Hauler Laser',
+        'Pattern: A pattern no longer here to Hauler Laser'
       ])
     } finally {
       usePatterns.setState({ mechPatterns: [], hydrated: false })
@@ -97,12 +97,12 @@ describe('logChanges', () => {
   test('a number written over nothing reads from what nothing stood for (r3 B4)', () => {
     const rows = [
       row({ _id: 'a:currentSP', field: 'currentSP', before: null, after: 4 }),
-      row({ _id: 'b:trainingPoints', field: 'trainingPoints', before: null, after: 1 }),
+      row({ _id: 'b:trainingPoints', field: 'trainingPoints', before: null, after: 1 })
     ]
     const changes = logChanges(rows, { currentSP: 5, trainingPoints: 0 })
-    expect(changes.map((c) => c.lines.map(lineText))).toEqual([
+    expect(changes.map(c => c.lines.map(lineText))).toEqual([
       ['Current SP: 5 to 4'],
-      ['Training points: 0 to 1'],
+      ['Training points: 0 to 1']
     ])
     expect(changes[0] && reversal(changes[0], { currentSP: 5 }).label).toBe('Set back to 5')
   })
@@ -114,8 +114,8 @@ describe('logChanges', () => {
         field: 'currentEP',
         before: 4,
         after: 3,
-        source: 'live-sheet:Zoom Optics',
-      }),
+        source: 'live-sheet:Zoom Optics'
+      })
     ])
     expect([change?.from, change?.did]).toEqual([undefined, 'Zoom Optics'])
   })
@@ -124,12 +124,12 @@ describe('logChanges', () => {
     const changes = logChanges([
       row({ _id: 'a:currentAP', field: 'currentAP', before: 5, after: 4, source: 'play:Spotter' }),
       row({ _id: 'b:trainingPoints', field: 'trainingPoints', source: 'downtime' }),
-      row({ _id: 'c:name', source: 'live-sheet' }),
+      row({ _id: 'c:name', source: 'live-sheet' })
     ])
-    expect(changes.map((c) => [c.from, c.did])).toEqual([
+    expect(changes.map(c => [c.from, c.did])).toEqual([
       ['play', 'Spotter'],
       ['downtime', undefined],
-      [undefined, undefined],
+      [undefined, undefined]
     ])
   })
 
@@ -138,7 +138,7 @@ describe('logChanges', () => {
       Array.from({ length: 30 }, (_, i) => [`system-${i}`, 'damaged'])
     )
     const [line] = texts([
-      row({ _id: 'o:systemConditions', field: 'systemConditions', before: {}, after: long }),
+      row({ _id: 'o:systemConditions', field: 'systemConditions', before: {}, after: long })
     ])
     expect(line?.[0]).toContain('system-29')
   })
@@ -161,9 +161,9 @@ describe('a list of named things', () => {
         before: null,
         after: [
           { id: 'x', kind: 'unit', name: 'Salvaged Plating', units: 1 },
-          { id: 'y', kind: 'unit', name: 'Scrap', units: 3 },
-        ],
-      }),
+          { id: 'y', kind: 'unit', name: 'Scrap', units: 3 }
+        ]
+      })
     ])
     expect(line?.[0]).toContain('Salvaged Plating, Scrap ×3')
     expect(line?.[0]).not.toContain('{')
@@ -182,16 +182,16 @@ describe('reversing one change (r3 B1)', () => {
       _id: 'o:systems',
       field: 'systems',
       before: ['red-laser', 'mini-mortar', 'riveting-gun'],
-      after: ['red-laser', 'riveting-gun'],
+      after: ['red-laser', 'riveting-gun']
     })
     // Since then the Riveting Gun came off too: it stays off.
     expect(reverseChange(removed, { systems: ['red-laser'] })).toEqual({
-      systems: ['red-laser', 'mini-mortar'],
+      systems: ['red-laser', 'mini-mortar']
     })
     expect(reversal(removed)).toEqual({
       label: 'Put back',
       done: 'Put back Mini Mortar.',
-      was: 'Put back',
+      was: 'Put back'
     })
   })
 
@@ -200,7 +200,7 @@ describe('reversing one change (r3 B1)', () => {
       _id: 'o:systems',
       field: 'systems',
       before: ['locomotion-system', 'escape-hatch', 'chainsaw-arm', 'red-laser'],
-      after: ['locomotion-system', 'escape-hatch', 'red-laser'],
+      after: ['locomotion-system', 'escape-hatch', 'red-laser']
     })
     expect(
       reverseChange(removed, { systems: ['locomotion-system', 'escape-hatch', 'red-laser'] })
@@ -209,10 +209,10 @@ describe('reversing one change (r3 B1)', () => {
       _id: 'p:systems',
       field: 'systems',
       before: ['chainsaw-arm', 'red-laser'],
-      after: ['red-laser'],
+      after: ['red-laser']
     })
     expect(reverseChange(first, { systems: ['red-laser'] })).toEqual({
-      systems: ['chainsaw-arm', 'red-laser'],
+      systems: ['chainsaw-arm', 'red-laser']
     })
   })
 
@@ -221,7 +221,7 @@ describe('reversing one change (r3 B1)', () => {
       _id: 'o:systems',
       field: 'systems',
       before: ['red-laser', 'mini-mortar'],
-      after: ['red-laser'],
+      after: ['red-laser']
     })
     expect(changeWhat(removed)).toBe('remove Mini Mortar')
     const set = one({ _id: 'o:currentSP', field: 'currentSP', before: 5, after: 3 })
@@ -233,7 +233,7 @@ describe('reversing one change (r3 B1)', () => {
       _id: 'o:systems',
       field: 'systems',
       before: ['red-laser'],
-      after: ['red-laser', 'armour-plating'],
+      after: ['red-laser', 'armour-plating']
     })
     expect(reverseChange(added, { systems: ['red-laser', 'armour-plating', 'cargo-pod'] })).toEqual(
       { systems: ['red-laser', 'cargo-pod'] }
@@ -241,7 +241,7 @@ describe('reversing one change (r3 B1)', () => {
     expect(reversal(added)).toEqual({
       label: 'Remove',
       done: 'Removed Armour Plating.',
-      was: 'Removed again',
+      was: 'Removed again'
     })
   })
 
@@ -250,7 +250,7 @@ describe('reversing one change (r3 B1)', () => {
       _id: 'o:systems',
       field: 'systems',
       before: [],
-      after: ['armour-plating'],
+      after: ['armour-plating']
     })
     expect(reverseChange(added, { systems: ['red-laser'] })).toEqual({ systems: ['red-laser'] })
   })
@@ -261,7 +261,7 @@ describe('reversing one change (r3 B1)', () => {
     expect(reversal(set)).toEqual({
       label: 'Set back to 5',
       done: 'Current SP set back to 5.',
-      was: 'Set back to 5',
+      was: 'Set back to 5'
     })
   })
 
@@ -269,19 +269,19 @@ describe('reversing one change (r3 B1)', () => {
     const rows = [
       row({ _id: 'a:currentHeat', field: 'currentHeat', before: 1, after: null }),
       row({ _id: 'b:currentSP', field: 'currentSP', before: 9, after: null }),
-      row({ _id: 'c:currentSP', field: 'currentSP', before: null, after: 9 }),
+      row({ _id: 'c:currentSP', field: 'currentSP', before: null, after: 9 })
     ]
     const defaults = { currentHeat: 0, currentSP: 10 }
     const changes = logChanges(rows, defaults)
-    expect(changes.map((c) => c.lines.map(lineText))).toEqual([
+    expect(changes.map(c => c.lines.map(lineText))).toEqual([
       ['Current heat: 1 to 0'],
       ['Current SP: 9 to 10'],
-      ['Current SP: 10 to 9'],
+      ['Current SP: 10 to 9']
     ])
-    expect(changes.map((c) => reversal(c, defaults).label)).toEqual([
+    expect(changes.map(c => reversal(c, defaults).label)).toEqual([
       'Set back to 1',
       'Set back to 9',
-      'Set back to 10',
+      'Set back to 10'
     ])
   })
 
@@ -291,11 +291,11 @@ describe('reversing one change (r3 B1)', () => {
       _id: 'o:cargoLots',
       field: 'cargoLots',
       before: [scrap(3)],
-      after: [scrap(5)],
+      after: [scrap(5)]
     })
     const later = { id: 'z', name: 'Salvaged Plating', units: 1 }
     expect(reverseChange(altered, { cargoLots: [scrap(5), later] })).toEqual({
-      cargoLots: [scrap(3), later],
+      cargoLots: [scrap(3), later]
     })
   })
 
@@ -306,8 +306,8 @@ describe('reversing one change (r3 B1)', () => {
         _id: 'op:systems',
         field: 'systems',
         before: ['red-laser', 'rigging-arm'],
-        after: ['red-laser'],
-      }),
+        after: ['red-laser']
+      })
     ])
     if (!swap) throw new Error('no change')
     expect(
@@ -315,7 +315,7 @@ describe('reversing one change (r3 B1)', () => {
     ).toEqual({
       chassisRef: 'scrapper',
       // Back where it stood, after the Red Laser (r6 E15).
-      systems: ['red-laser', 'rigging-arm', 'cargo-pod'],
+      systems: ['red-laser', 'rigging-arm', 'cargo-pod']
     })
     expect(reversal(swap).label).toBe('Undo this change')
   })
@@ -339,7 +339,7 @@ describe('a change is taken back once (r4 E2, E3)', () => {
     const changes = logChanges([
       removed('op3', 'live-sheet-redo:op1'),
       added('op2', 'live-sheet-undo:op1'),
-      removed('op1'),
+      removed('op1')
     ])
     expect(changes[2]?.reversed).toBeUndefined()
     expect(lastUndoable(changes)?.id).toBe('op1')
@@ -361,8 +361,8 @@ describe('a change is taken back once (r4 E2, E3)', () => {
   test('changes that arrive while the dialog is open sit apart, and the rest keep their order', () => {
     const changes = logChanges([removed('op3'), removed('op2'), row({ _id: 'op1:name' })])
     const { justNow, earlier } = splitJustNow(changes, new Set(['op2', 'op1']))
-    expect(justNow.map((c) => c.id)).toEqual(['op3'])
-    expect(earlier.map((c) => c.id)).toEqual(['op2', 'op1'])
+    expect(justNow.map(c => c.id)).toEqual(['op3'])
+    expect(earlier.map(c => c.id)).toEqual(['op2', 'op1'])
   })
 })
 
@@ -383,7 +383,7 @@ describe('takeBack: a removal put back on the sheet as it is now (r4 E3)', () =>
     const now: Loadout = { systems: ['z'], itemChoices: { b: { y: 'three' } } }
     expect(takeBack(now, was, after)).toEqual({
       systems: ['z', 'a'],
-      itemChoices: { a: { x: 'one' }, b: { y: 'three' } },
+      itemChoices: { a: { x: 'one' }, b: { y: 'three' } }
     })
   })
 })
@@ -415,13 +415,13 @@ describe("the log as the sheet's story (r6 E14)", () => {
       logChanges([
         sp('b', later, 9, 8),
         row({ _id: 'h:currentHeat', field: 'currentHeat', ts: 1500, before: 0, after: 2 }),
-        sp('a', 1000, 10, 9),
+        sp('a', 1000, 10, 9)
       ])
     )
-    expect(story.map((c) => c.lines.map(lineText))).toEqual([
+    expect(story.map(c => c.lines.map(lineText))).toEqual([
       ['Current SP: 9 to 8'],
       ['Current heat: 0 to 2'],
-      ['Current SP: 10 to 9'],
+      ['Current SP: 10 to 9']
     ])
   })
 
@@ -433,7 +433,7 @@ describe("the log as the sheet's story (r6 E14)", () => {
       ts: 2,
       before: ['red-laser'],
       after: [],
-      source: 'live-sheet-undo:a',
+      source: 'live-sheet-undo:a'
     })
     expect(logStory(logChanges([undo, add]))).toEqual([])
     const redo = row({
@@ -442,9 +442,9 @@ describe("the log as the sheet's story (r6 E14)", () => {
       ts: 3,
       before: [],
       after: ['red-laser'],
-      source: 'live-sheet-redo:a',
+      source: 'live-sheet-redo:a'
     })
-    expect(logStory(logChanges([redo, undo, add])).map((c) => c.id)).toEqual(['a'])
+    expect(logStory(logChanges([redo, undo, add])).map(c => c.id)).toEqual(['a'])
   })
 
   test('a run that ends where it started says nothing', () => {

@@ -28,6 +28,6 @@ export function renderReference<Params extends Record<string, string>, Props>(
 ): ReferenceDocument {
   return renderDocument(module, astroParams, props, {
     stylesheet: BASE_STYLESHEET,
-    built: BUILT_ASSETS,
+    built: BUILT_ASSETS
   })
 }

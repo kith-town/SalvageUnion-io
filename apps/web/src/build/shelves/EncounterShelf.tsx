@@ -28,7 +28,7 @@ import { typeNameOnArrival } from '../sheet/nameOnArrival.model'
 import { ShelfLedger } from './ShelfLedger'
 
 export function EncounterShelf({
-  games,
+  games
 }: {
   /** The viewer's Games, to name the one an encounter is prepared for. */
   games?: readonly { _id: string; name: string }[] | undefined
@@ -36,7 +36,7 @@ export function EncounterShelf({
   const { canWrite } = useSync()
   const go = useGo()
   const hydrated = useHydrateOnMount(() => useEncounters.getState().hydrate())
-  const encounters = useEncounters((s) => s.encounters)
+  const encounters = useEncounters(s => s.encounters)
 
   /** Write verbs exist only where a write could land. */
   const writable = (run: () => void): (() => void) | undefined => (canWrite ? run : undefined)
@@ -61,13 +61,13 @@ export function EncounterShelf({
                     name: created.name,
                     href: encounterHref(created.id),
                     exists: () =>
-                      useEncounters.getState().encounters.some((held) => held.id === created.id),
+                      useEncounters.getState().encounters.some(held => held.id === created.id)
                   }
                 },
-                go,
+                go
               })
-          ),
-        },
+          )
+        }
       ],
       [
         {
@@ -75,9 +75,9 @@ export function EncounterShelf({
           // At once: its notice's Undo is the way back.
           label: buildShelvesCopy('deleteNow'),
           tone: 'danger',
-          onSelect: writable(() => runWrite(() => deleteEncounterNow(encounter.id))),
-        },
-      ],
+          onSelect: writable(() => runWrite(() => deleteEncounterNow(encounter.id)))
+        }
+      ]
     ]
   }
 
@@ -96,7 +96,7 @@ export function EncounterShelf({
       columns={[
         { key: 'game', label: 'Game', kind: 'text' },
         { key: 'opp', label: 'Opposition', kind: 'figure' },
-        { key: 'tables', label: 'Tables', kind: 'figure' },
+        { key: 'tables', label: 'Tables', kind: 'figure' }
       ]}
       action={
         canWrite ? (
@@ -106,16 +106,16 @@ export function EncounterShelf({
         ) : undefined
       }
       empty={hydrated ? buildPrepCopy('noEncounters') : ''}
-      rows={encounters.map((e) => ({
+      rows={encounters.map(e => ({
         id: e.id,
         name: e.name,
         href: encounterHref(e.id),
         cells: [
-          games?.find((g) => g._id === e.gameId)?.name ?? '',
+          games?.find(g => g._id === e.gameId)?.name ?? '',
           String(encounterReading(e).value),
-          String(e.tables.length || ''),
+          String(e.tables.length || '')
         ],
-        menu: menu(e),
+        menu: menu(e)
       }))}
     />
   )

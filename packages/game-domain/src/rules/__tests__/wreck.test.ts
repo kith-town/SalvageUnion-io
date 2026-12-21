@@ -5,7 +5,7 @@ describe('wreckOf (Core Book p.246)', () => {
   it('a Bio-Titan leaves Bio-Salvage equal to its SP (Core Book p.275, r8 B7)', () => {
     expect(wreckOf('bio-titans', { name: 'Scylla', structurePoints: 39 }, [])).toEqual({
       kind: 'bio',
-      bioSalvage: 39,
+      bioSalvage: 39
     })
     expect(wreckOf('bio-titans', { name: 'Odd' }, [])).toBeNull()
   })
@@ -25,9 +25,9 @@ describe('wreckOf (Core Book p.246)', () => {
 
   it('a Mech leaves its Chassis and what its pattern mounted', () => {
     const wreck = wreckOf('chassis', { name: 'Mule', techLevel: 1, salvageValue: 4 }, [
-      { kind: 'system', name: 'Floodlights', item: { techLevel: 1, salvageValue: 1 } },
+      { kind: 'system', name: 'Floodlights', item: { techLevel: 1, salvageValue: 1 } }
     ])
     expect(wreck?.kind).toBe('mech')
-    expect(wreck?.kind === 'mech' && wreck.parts.map((p) => p.kind)).toEqual(['chassis', 'system'])
+    expect(wreck?.kind === 'mech' && wreck.parts.map(p => p.kind)).toEqual(['chassis', 'system'])
   })
 })

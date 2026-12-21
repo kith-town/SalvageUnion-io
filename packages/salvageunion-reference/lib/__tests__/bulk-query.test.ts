@@ -17,15 +17,15 @@ describe('SalvageUnionReference.getAllBySchemaNames', () => {
     const results = SalvageUnionReference.getAllBySchemaNames(['systems', 'modules'])
     expect(results.length).toBeGreaterThan(0)
 
-    const schemaNames = new Set(results.map((r) => r.schemaName))
+    const schemaNames = new Set(results.map(r => r.schemaName))
     expect(schemaNames.has('systems')).toBe(true)
     expect(schemaNames.has('modules')).toBe(true)
   })
 
   it('should tag each entity with the correct schema name', () => {
     const results = SalvageUnionReference.getAllBySchemaNames(['chassis', 'creatures'])
-    const chassisResults = results.filter((r) => r.schemaName === 'chassis')
-    const creatureResults = results.filter((r) => r.schemaName === 'creatures')
+    const chassisResults = results.filter(r => r.schemaName === 'chassis')
+    const creatureResults = results.filter(r => r.schemaName === 'creatures')
 
     expect(chassisResults.length).toBeGreaterThan(0)
     expect(creatureResults.length).toBeGreaterThan(0)
@@ -46,7 +46,7 @@ describe('SalvageUnionReference.getAllBySchemaNames', () => {
     const allSystems = SalvageUnionReference.Systems.all()
     expect(results.length).toBe(allSystems.length)
 
-    const ids = results.map((r) => r.entity.id)
+    const ids = results.map(r => r.entity.id)
     const uniqueIds = new Set(ids)
     expect(uniqueIds.size).toBe(ids.length)
   })

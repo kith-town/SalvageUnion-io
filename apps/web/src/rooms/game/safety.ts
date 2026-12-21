@@ -42,7 +42,7 @@ export class GameSafety {
     const mine = up && row.shownBy === actor
     return {
       stop: up ? { shownAt: Number(row.shownAt), mine } : null,
-      mayLift: up && (mine || runner),
+      mayLift: up && (mine || runner)
     }
   }
 
@@ -61,7 +61,7 @@ export class GameSafety {
         shownBy: actor,
         shownAt: at,
         postedAt: post ? at : row.postedAt,
-        updatedAt: at,
+        updatedAt: at
       })
       return post
     })
@@ -99,7 +99,7 @@ export class GameSafety {
       updatedAt: Number(row.updated_at),
       shownBy: (row.shown_by as string | null) ?? null,
       shownAt: row.shown_at === null ? null : Number(row.shown_at),
-      postedAt: row.posted_at === null ? null : Number(row.posted_at),
+      postedAt: row.posted_at === null ? null : Number(row.posted_at)
     }
   }
 

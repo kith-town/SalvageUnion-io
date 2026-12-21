@@ -19,7 +19,7 @@ const NOTES = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[16],
-  padding: tokens.space[20],
+  padding: tokens.space[20]
 } satisfies CSSProperties
 
 export function FormerNotes({ gameId }: { gameId: string }) {

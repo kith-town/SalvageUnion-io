@@ -22,7 +22,7 @@ type Slide = { file: string; key: string; changed?: boolean | null }
 const slides = readFileSync(join(src, 'manifest.jsonl'), 'utf8')
   .split('\n')
   .filter(Boolean)
-  .map((l) => JSON.parse(l) as Slide)
+  .map(l => JSON.parse(l) as Slide)
 
 // The latest earlier shot of each screen at each scroll depth, a later
 // baseline winning: the same view (its file name less the number and the
@@ -79,7 +79,7 @@ for (const [index, group] of sheets.entries()) {
   if (!head) continue
   const { w, h } = head
   await sharp({
-    create: { width: w, height: h * group.length, channels: 3, background: '#ffffff' },
+    create: { width: w, height: h * group.length, channels: 3, background: '#ffffff' }
   })
     .composite(group.map((g, i) => ({ input: join(src, g.file), top: i * h, left: 0 })))
     .jpeg({ quality: 72, mozjpeg: true })
@@ -96,5 +96,5 @@ writeFileSync(
   JSON.stringify({ commit, shotAt: new Date().toISOString(), slides })
 )
 console.log(
-  `slides ${slides.length} · sheets ${sheets.length} · changed ${changed} · baselined ${slides.filter((s) => s.changed !== null).length}`
+  `slides ${slides.length} · sheets ${sheets.length} · changed ${changed} · baselined ${slides.filter(s => s.changed !== null).length}`
 )

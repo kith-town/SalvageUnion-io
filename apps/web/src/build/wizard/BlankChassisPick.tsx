@@ -22,7 +22,7 @@ const TECH_LEVEL: PickColumn<RefChassis> = {
   label: buildWizardCopy('tl3'),
   title: buildWizardCopy('techLevel'),
   phone: true,
-  value: (c) => c.techLevel,
+  value: c => c.techLevel
 }
 /**
  * A dialog's width holds the Tech Level and the four figures a build starts
@@ -33,16 +33,16 @@ const KEPT = new Set(['sv', 'sp', 'ep', 'sys', 'mod'])
 const ON_PHONE = new Set(['sp', 'sys', 'mod'])
 const COLUMNS = [
   TECH_LEVEL,
-  ...CHASSIS_COLUMNS.filter((column) => KEPT.has(column.key)).map((column) => ({
+  ...CHASSIS_COLUMNS.filter(column => KEPT.has(column.key)).map(column => ({
     ...column,
-    phone: ON_PHONE.has(column.key),
-  })),
+    phone: ON_PHONE.has(column.key)
+  }))
 ]
 
 const COLUMN = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 /** The list scrolls in the dialog; the search and the actions stay in reach. */
 const LIST = { maxHeight: '40dvh', overflowY: 'auto' } satisfies CSSProperties
@@ -51,7 +51,7 @@ export function BlankChassisPick({
   value,
   onChange,
   onEnter,
-  searchRef,
+  searchRef
 }: {
   /** The picked chassis's slug; '' while none is. */
   value: string
@@ -74,8 +74,8 @@ export function BlankChassisPick({
   )
   const needle = query.trim().toLowerCase()
   // Forgiving, as the System picker's search is (r4 E14).
-  const rows = needle === '' ? all : all.filter((c) => nameMatches(c.name, needle))
-  const slugs = rows.map((c) => nameToSlug(c.name))
+  const rows = needle === '' ? all : all.filter(c => nameMatches(c.name, needle))
+  const slugs = rows.map(c => nameToSlug(c.name))
   // Down and Up move the pick through the rows shown; Enter takes it (r4 E4).
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -106,7 +106,7 @@ export function BlankChassisPick({
         ref={searchRef}
         onKeyDown={onKeyDown}
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={e => setQuery(e.target.value)}
         placeholder={buildWizardCopy('searchChassis')}
         aria-label={buildWizardCopy('searchChassis')}
         autoComplete="off"
@@ -119,8 +119,8 @@ export function BlankChassisPick({
           title={buildWizardCopy('chassis')}
           note={buildWizardCopy('optionalDecideOnTheSheet')}
           rows={rows}
-          rowKey={(c) => nameToSlug(c.name)}
-          rowName={(c) => c.name}
+          rowKey={c => nameToSlug(c.name)}
+          rowName={c => c.name}
           columns={COLUMNS}
           selected={value || undefined}
           onSelect={onChange}

@@ -15,13 +15,13 @@ import {
   accountAnswers,
   accountApiStub,
   accountReads,
-  resetAccountApi,
+  resetAccountApi
 } from '../../../lib/account/__tests__/accountApiStub'
 import type { SyncState } from '../../../replica/syncContext'
 
 // Module scope, before the imports below — see `serverMock.ts`.
 const serverMocks = await installServerMocks({
-  also: { '../../lib/account/accountApi': accountApiStub },
+  also: { '../../lib/account/accountApi': accountApiStub }
 })
 afterAll(() => serverMocks.restore())
 
@@ -33,7 +33,7 @@ function connection(status: SyncState['status']): SyncState {
   return {
     status,
     canWrite: status === 'live',
-    outdated: false,
+    outdated: false
   }
 }
 
@@ -42,7 +42,7 @@ const TENACITY = crawlerFixture({
   name: '#430 Tenacity',
   gameId: null,
   type: 'augmented',
-  crawlerBays: [{ bayRef: 'med-bay' }],
+  crawlerBays: [{ bayRef: 'med-bay' }]
 })
 
 type Props = Parameters<typeof NpcDesignerPage>[0]
@@ -52,7 +52,7 @@ async function renderPage(props: Partial<Props> = {}, status: SyncState['status'
     onViewChange: mock((_view: string) => {}),
     onCrewSelect: mock(() => {}),
     onCreated: mock(() => {}),
-    onCancel: mock(() => {}),
+    onCancel: mock(() => {})
   }
   await act(async () => {
     render(
@@ -75,7 +75,7 @@ beforeEach(() => {
     crawlers: [TENACITY],
     npcs: [],
     softLinks: [],
-    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true },
+    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true }
   })
   resetAccountApi()
   setQueryAnswers({ 'games.listMine': [] })

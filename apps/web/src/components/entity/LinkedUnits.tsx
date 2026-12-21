@@ -29,7 +29,7 @@ export type LinkedUnit = {
 export function LinkedUnits({ linked }: { linked: readonly LinkedUnit[] }) {
   return (
     <div className="su-entity-linked" data-entity-linked="">
-      {linked.map((unit) => (
+      {linked.map(unit => (
         <Entity
           key={unit.key}
           size="mini"

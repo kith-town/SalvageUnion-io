@@ -37,9 +37,9 @@ function page(): PageResult {
         name: TITLE,
         description: DESCRIPTION,
         url: `${SITE_URL}/changelog/`,
-        isPartOf: WEBSITE,
+        isPartOf: WEBSITE
       },
-      breadcrumbs: [SRD_CRUMB, { name: 'Changelog', url: `${SITE_URL}/changelog/` }],
+      breadcrumbs: [SRD_CRUMB, { name: 'Changelog', url: `${SITE_URL}/changelog/` }]
     },
     children: (
       <DocPage title={pagesCopy('changelog')} measure="48rem" gap={space[32]}>
@@ -58,11 +58,11 @@ function page(): PageResult {
 
         <Changelog entries={entries} />
       </DocPage>
-    ),
+    )
   }
 }
 
 export const changelogPage: PageModule = {
   pattern: '/changelog',
-  page,
+  page
 }

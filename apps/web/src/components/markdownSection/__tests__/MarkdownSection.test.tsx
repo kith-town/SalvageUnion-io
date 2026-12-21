@@ -10,19 +10,19 @@ import { parseInline, parseMarkdownSection } from '../parseMarkdownSection'
 const DOCS = [
   // The bio is jrvs-works/about's, through the kit; the kit's own copy keeps this offline.
   { name: 'about.md', markdown: ABOUT_FALLBACK },
-  ...['LLM_STATEMENT.md', 'SPECIAL_THANKS.md'].map((name) => ({
+  ...['LLM_STATEMENT.md', 'SPECIAL_THANKS.md'].map(name => ({
     name,
-    markdown: readFileSync(join(import.meta.dir, '../../../../../..', name), 'utf8'),
-  })),
+    markdown: readFileSync(join(import.meta.dir, '../../../../../..', name), 'utf8')
+  }))
 ]
 
 /** The prose of a block, for assertions that don't care about list vs paragraph. */
 const textsOf = (content: ReturnType<typeof parseMarkdownSection>): string[] =>
-  content.blocks.flatMap((block) => (block.kind === 'list' ? block.items : [block.text]))
+  content.blocks.flatMap(block => (block.kind === 'list' ? block.items : [block.text]))
 
 describe('parseMarkdownSection', () => {
   test('drops the HTML comment header and reads each heading', () => {
-    const headings = DOCS.map((doc) => parseMarkdownSection(doc.markdown).heading)
+    const headings = DOCS.map(doc => parseMarkdownSection(doc.markdown).heading)
     expect(headings).toEqual(['About the Dev', 'LLM Statement', 'Special Thanks'])
   })
 
@@ -30,14 +30,14 @@ describe('parseMarkdownSection', () => {
     const { blocks } = parseMarkdownSection('# Head\n\nfirst line\nsecond line\n\nnext block\n')
     expect(blocks).toEqual([
       { kind: 'paragraph', text: 'first line second line' },
-      { kind: 'paragraph', text: 'next block' },
+      { kind: 'paragraph', text: 'next block' }
     ])
   })
 
   test('tolerates a file with no heading', () => {
     expect(parseMarkdownSection('just prose')).toEqual({
       heading: '',
-      blocks: [{ kind: 'paragraph', text: 'just prose' }],
+      blocks: [{ kind: 'paragraph', text: 'just prose' }]
     })
   })
 
@@ -64,7 +64,7 @@ describe('parseMarkdownSection — bullet lists', () => {
     const { blocks } = parseMarkdownSection('# Head\n\nlead in\n\n- one\n- two\n- three\n')
     expect(blocks).toEqual([
       { kind: 'paragraph', text: 'lead in' },
-      { kind: 'list', items: ['one', 'two', 'three'] },
+      { kind: 'list', items: ['one', 'two', 'three'] }
     ])
   })
 
@@ -90,7 +90,7 @@ describe('parseInline', () => {
     expect(parseInline('see [the site](https://alxjrvs.com) for more')).toEqual([
       { text: 'see ' },
       { text: 'the site', href: 'https://alxjrvs.com' },
-      { text: ' for more' },
+      { text: ' for more' }
     ])
   })
 
@@ -102,7 +102,7 @@ describe('parseInline', () => {
     // A `javascript:` href must never become a live link.
     expect(parseInline('[x](javascript:alert(1))')).toEqual([
       { text: '[' },
-      { text: 'x](javascript:alert(1))' },
+      { text: 'x](javascript:alert(1))' }
     ])
   })
 
@@ -127,7 +127,7 @@ describe('the repo-root prose documents', () => {
   test.each(DOCS)('$name links, if any, resolve to a real target', ({ markdown }) => {
     const links = textsOf(parseMarkdownSection(markdown))
       .flatMap(parseInline)
-      .filter((node) => node.href)
+      .filter(node => node.href)
     for (const link of links) {
       expect(link.href).toMatch(/^https?:\/\/|^\//)
       expect(link.text.length).toBeGreaterThan(0)
@@ -144,10 +144,10 @@ describe('MarkdownSection', () => {
 
     // Compared against the rendered text, not the raw source: link syntax is
     // replaced by its label, so `[Jrvs](https://…)` reads as "Jrvs".
-    const rendered = [...document.querySelectorAll('p, li')].map((el) => el.textContent)
+    const rendered = [...document.querySelectorAll('p, li')].map(el => el.textContent)
     for (const text of textsOf(content)) {
       const expected = parseInline(text)
-        .map((node) => node.text)
+        .map(node => node.text)
         .join('')
       expect(rendered).toContain(expected)
     }
@@ -156,16 +156,16 @@ describe('MarkdownSection', () => {
   test('renders a bullet block as a list, one item per entry', () => {
     render(<MarkdownSection markdown={'# Head\n\n- Tommy_Dude\n- lunarsignals\n'} />)
 
-    const items = screen.getAllByRole('listitem').map((li) => li.textContent)
+    const items = screen.getAllByRole('listitem').map(li => li.textContent)
     expect(items).toEqual(['Tommy_Dude', 'lunarsignals'])
     expect(screen.getAllByRole('list')).toHaveLength(1)
   })
 
   test('the real SPECIAL_THANKS.md renders its crew as a list, not literal dashes', () => {
-    const markdown = DOCS.find((doc) => doc.name === 'SPECIAL_THANKS.md')?.markdown ?? ''
+    const markdown = DOCS.find(doc => doc.name === 'SPECIAL_THANKS.md')?.markdown ?? ''
     render(<MarkdownSection markdown={markdown} />)
 
-    const items = screen.getAllByRole('listitem').map((li) => li.textContent)
+    const items = screen.getAllByRole('listitem').map(li => li.textContent)
     expect(items).toContain('Tommy_Dude')
     expect(items).toContain('Saving Throw')
     // The failure this catches: a list that didn't parse renders as one

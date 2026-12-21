@@ -12,20 +12,20 @@ const PIP_EDITABLE = {
   cursor: 'pointer',
   transitionProperty: 'transform, translate, scale, rotate',
   transitionDuration: 'var(--dur-base)',
-  transitionTimingFunction: 'var(--ease)',
+  transitionTimingFunction: 'var(--ease)'
 } satisfies CSSProperties
 
 // An empty segment is paper, outlined.
 const EMPTY_FILL = {
   borderColor: color.ink50,
-  backgroundColor: color.paper,
+  backgroundColor: color.paper
 } satisfies CSSProperties
 // An unlit pip past the redline keeps the empty ground and takes the
 // status-bad outline (ruleset §4.5): the redline reads before the value
 // reaches it — on the sheet and in Play alike, since both draw this gauge.
 const REDLINE_FILL = {
   borderColor: color.statusBad,
-  backgroundColor: color.paper,
+  backgroundColor: color.paper
 } satisfies CSSProperties
 
 function segFill(state: SegmentState): CSSProperties {

@@ -16,7 +16,7 @@ const LINE = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 type RollTheRestProps = {
@@ -27,7 +27,7 @@ type RollTheRestProps = {
 }
 
 export function RollTheRest({ values, onRolled, _rollDeps }: RollTheRestProps) {
-  const anyEmpty = ROLLED_BY_THE_REST.some((field) => values[field].trim() === '')
+  const anyEmpty = ROLLED_BY_THE_REST.some(field => values[field].trim() === '')
   return (
     <p style={LINE}>
       <Button

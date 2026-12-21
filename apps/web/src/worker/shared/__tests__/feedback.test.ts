@@ -15,7 +15,7 @@ const note = (over: Partial<FeedbackNote> = {}): FeedbackNote => ({
   kind: 'report',
   text: 'The Mule page lists no systems.',
   page: '/chassis/mule/',
-  ...over,
+  ...over
 })
 
 /** A stand-in GitHub that numbers each issue it opens upward from a hundred, or refuses every one. */
@@ -57,18 +57,15 @@ describe('sweepFeedback', () => {
     expect(await sweepFeedback(db, 'token', gh.fetchImpl, NOW + 1)).toEqual({
       filed: 2,
       failed: 0,
-      dropped: 0,
+      dropped: 0
     })
-    expect(gh.posted.map((p) => [p.url, p.body.labels])).toEqual([
+    expect(gh.posted.map(p => [p.url, p.body.labels])).toEqual([
       ['https://api.github.com/repos/kith-town/SalvageUnion-io/issues', ['feedback', 'bug']],
-      [
-        'https://api.github.com/repos/kith-town/SalvageUnion-io/issues',
-        ['feedback', 'enhancement'],
-      ],
+      ['https://api.github.com/repos/kith-town/SalvageUnion-io/issues', ['feedback', 'enhancement']]
     ])
     expect(rows(db)).toEqual([
       { id: 1, text: null, issue: 100, attempts: 0 },
-      { id: 2, text: null, issue: 101, attempts: 0 },
+      { id: 2, text: null, issue: 101, attempts: 0 }
     ])
     await sweepFeedback(db, 'token', gh.fetchImpl, NOW + 2)
     expect(gh.posted).toHaveLength(2)
@@ -82,7 +79,7 @@ describe('sweepFeedback', () => {
     expect(gh.posted).toHaveLength(0)
     expect(await sweepFeedback(db, 'token', gh.fetchImpl, NOW)).toMatchObject({ failed: 1 })
     expect(rows(db)).toEqual([
-      { id: 1, text: 'The Mule page lists no systems.', issue: null, attempts: 1 },
+      { id: 1, text: 'The Mule page lists no systems.', issue: null, attempts: 1 }
     ])
   })
 

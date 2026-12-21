@@ -14,40 +14,40 @@ const PILOT: PreviewAnswer = {
   kind: 'pilot',
   body: { name: 'Rosa Vance', callsign: 'Bonesaw', classRef: 'engineer', currentHP: 8 },
   ownerName: 'Rosa',
-  gameName: 'Reclamation of the Wastes',
+  gameName: 'Reclamation of the Wastes'
 }
 
 const MECH: PreviewAnswer = {
   kind: 'mech',
   body: { name: 'Gravedigger', chassisRef: 'scrapper', currentSP: 4 },
   ownerName: 'Rosa',
-  gameName: null,
+  gameName: null
 }
 
 const CRAWLER: PreviewAnswer = {
   kind: 'crawler',
   body: { name: 'Tenacity', type: 'augmented', techLevel: 2 },
   ownerName: null,
-  gameName: 'Reclamation of the Wastes',
+  gameName: 'Reclamation of the Wastes'
 }
 
 const PATTERN: PreviewAnswer = {
   kind: 'pattern',
   body: { name: 'Tow Rig', chassisRef: 'scrapper', systems: [], modules: [] },
   ownerName: 'alxjrvs',
-  gameName: null,
+  gameName: null
 }
 
 const NPC: PreviewAnswer = {
   kind: 'npc',
   body: { name: 'Old Mags', position: 'Medic', hitPoints: 6, currentHP: 4, damageType: 'HP' },
   ownerName: 'Rosa',
-  gameName: null,
+  gameName: null
 }
 
 const INVITE: InvitePreviewAnswer = {
   gameName: 'Reclamation of the Wastes',
-  mediatedBy: 'alxjrvs',
+  mediatedBy: 'alxjrvs'
 }
 
 const ADDRESS = 'intheunionnow.com/p/pilot/p-1'
@@ -59,7 +59,7 @@ const CARDS: [string, PreviewCard][] = [
   ['pattern', fullSheetCard(PATTERN, ADDRESS)],
   ['npc', fullSheetCard(NPC, ADDRESS)],
   ['invite', inviteCard(INVITE, 'intheunionnow.com')],
-  ['private', privateCard('intheunionnow.com')],
+  ['private', privateCard('intheunionnow.com')]
 ]
 
 describe('the words beside the image are the words on it', () => {
@@ -81,14 +81,14 @@ describe('sheetCard', () => {
       title: 'Bonesaw',
       kicker: 'Pilot · Engineer',
       byline: "Rosa's pilot · Reclamation of the Wastes",
-      tone: color.pilot,
+      tone: color.pilot
     })
   })
 
   test("a Game's crawler is named by its Game", () => {
     expect(sheetCard(CRAWLER, titleCaseSlug, ADDRESS)).toMatchObject({
       byline: 'Crew crawler · Reclamation of the Wastes',
-      tone: color.crawler,
+      tone: color.crawler
     })
   })
 
@@ -96,7 +96,7 @@ describe('sheetCard', () => {
     expect(sheetCard(PATTERN, titleCaseSlug, ADDRESS)).toMatchObject({
       kind: 'userMade',
       kicker: 'Mech Pattern · Scrapper',
-      madeBy: 'alxjrvs',
+      madeBy: 'alxjrvs'
     })
   })
 
@@ -106,13 +106,13 @@ describe('sheetCard', () => {
       title: 'Old Mags',
       kicker: 'NPC · Medic',
       tone: color.adversary,
-      madeBy: 'Rosa',
+      madeBy: 'Rosa'
     })
   })
 
   test('an unassigned sheet says so plainly', () => {
     expect(sheetCard({ ...MECH, ownerName: null }, titleCaseSlug, ADDRESS)).toMatchObject({
-      byline: 'A mech',
+      byline: 'A mech'
     })
   })
 })
@@ -123,7 +123,7 @@ describe('inviteCard', () => {
       kind: 'invite',
       title: 'Reclamation of the Wastes',
       kicker: 'You’re invited · Player seat',
-      summary: 'Mediated by alxjrvs.',
+      summary: 'Mediated by alxjrvs.'
     })
   })
 })
@@ -131,7 +131,7 @@ describe('inviteCard', () => {
 describe('previewStats', () => {
   test('a pilot reads its pools as the sheet does', () => {
     const stats = previewStats(PILOT)
-    expect(stats.map((s) => s.label)).toEqual(['HP', 'AP', 'TP', 'Mech'])
+    expect(stats.map(s => s.label)).toEqual(['HP', 'AP', 'TP', 'Mech'])
     expect(stats[0]?.value).toMatch(/^8\/\d+$/)
     // No published mech: the cell is empty, and names nobody's private mech.
     expect(stats[3]?.value).toBe('—')
@@ -151,7 +151,7 @@ describe('previewStats', () => {
   })
 
   test('a pattern reads its chassis: TL, slots and SP', () => {
-    expect(previewStats(PATTERN).map((s) => s.label)).toEqual(['TL', 'SYS', 'MOD', 'SP'])
+    expect(previewStats(PATTERN).map(s => s.label)).toEqual(['TL', 'SYS', 'MOD', 'SP'])
     expect(previewStats({ ...PATTERN, body: { chassisRef: 'no-such' } })).toEqual([])
   })
 
@@ -160,8 +160,8 @@ describe('previewStats', () => {
   })
 
   test('a mech and a crawler read their structure', () => {
-    expect(previewStats(MECH).map((s) => s.label)).toEqual(['SP', 'EP', 'Heat'])
-    expect(previewStats(CRAWLER).map((s) => s.label)).toEqual(['TL', 'SP'])
+    expect(previewStats(MECH).map(s => s.label)).toEqual(['SP', 'EP', 'Heat'])
+    expect(previewStats(CRAWLER).map(s => s.label)).toEqual(['TL', 'SP'])
     expect(previewStats(CRAWLER)[0]).toEqual({ label: 'TL', value: '2' })
   })
 

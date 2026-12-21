@@ -31,7 +31,7 @@ import { forgetTableState, serveTableState } from '../../../replica/tableState'
 const serverMocks = await installServerMocks()
 
 /** The acts' args, in order. */
-const mutations = () => roomActs.map((a) => a.args)
+const mutations = () => roomActs.map(a => a.args)
 
 /** A sheet's room says whether it is shared by link; on the shelf, the account room. */
 function sheetShared(appId: string, publicRead: boolean, gameId: string | null = null) {
@@ -41,7 +41,7 @@ function sheetShared(appId: string, publicRead: boolean, gameId: string | null =
 /** The account room's `sharing` records. */
 function patternSharing(...records: { appId: string; [k: string]: unknown }[]) {
   serveTableState('account', {
-    sharing: records.map(({ appId, ...body }) => ({ appId, body })),
+    sharing: records.map(({ appId, ...body }) => ({ appId, body }))
   })
 }
 
@@ -51,7 +51,7 @@ const { SyncContext } = await import('../../../replica/syncContext')
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 const GAMES = [{ _id: 'game-1', name: 'The Long Haul', mediator: false }]
@@ -60,7 +60,7 @@ function renderDialog({
   kind = 'pilot',
   id = 'pilot-1',
   gameId = null,
-  clipboardWriter,
+  clipboardWriter
 }: {
   kind?: ShareKind
   id?: string
@@ -96,7 +96,7 @@ function shadow(): ShadowRoot {
 const ANSWERS: [RegExp, string][] = [
   [/only me/i, 'private'],
   [/my game’s crew/i, 'game'],
-  [/^public/i, 'link'],
+  [/^public/i, 'link']
 ]
 
 function radio(name: RegExp): HTMLInputElement {
@@ -167,13 +167,13 @@ describe('ShareStatusDialog — a Public pilot shares their crew in the same dia
       crawlers: [crawlerFixture({ id: 'c1', name: 'Tenacity' })],
       softLinks: [
         softLinkFixture('mech-to-pilot', 'm1', 'pilot-1'),
-        softLinkFixture('pilot-to-crawler', 'pilot-1', 'c1'),
-      ],
+        softLinkFixture('pilot-to-crawler', 'pilot-1', 'c1')
+      ]
     })
     holdSharedByLink('account', [
       { appId: 'pilot-1', publicRead: false },
       { appId: 'm1', publicRead: false },
-      { appId: 'c1', publicRead: false },
+      { appId: 'c1', publicRead: false }
     ])
     await act(async () => {
       renderDialog()
@@ -184,7 +184,7 @@ describe('ShareStatusDialog — a Public pilot shares their crew in the same dia
       holdSharedByLink('account', [
         { appId: 'pilot-1', publicRead: true },
         { appId: 'm1', publicRead: false },
-        { appId: 'c1', publicRead: false },
+        { appId: 'c1', publicRead: false }
       ])
     })
     await act(async () => {
@@ -192,7 +192,7 @@ describe('ShareStatusDialog — a Public pilot shares their crew in the same dia
     })
     expect(mutations()).toEqual([
       { kind: 'mech', appId: 'm1', isPublic: true },
-      { kind: 'crawler', appId: 'c1', isPublic: true },
+      { kind: 'crawler', appId: 'c1', isPublic: true }
     ])
     act(() => useUnits.setState({ mechs: [], crawlers: [], softLinks: [] }))
   })
@@ -213,9 +213,9 @@ describe('ShareStatusDialog — a sheet shared by link', () => {
     const writes: string[] = []
     await act(async () => {
       renderDialog({
-        clipboardWriter: async (text) => {
+        clipboardWriter: async text => {
           writes.push(text)
-        },
+        }
       })
     })
 
@@ -307,7 +307,7 @@ describe('ShareStatusDialog — a mech pattern', () => {
       visibility: 'private',
       gameId: null,
       gameName: null,
-      builtCount: 0,
+      builtCount: 0
     })
     setQueryAnswers({ 'games.listMine': GAMES })
     await act(async () => {
@@ -326,7 +326,7 @@ describe('ShareStatusDialog — a mech pattern', () => {
 
     expect(mutations()).toEqual([
       { patternId: 'pattern-1', visibility: 'game', gameId: 'game-1' },
-      { patternId: 'pattern-1', visibility: 'link' },
+      { patternId: 'pattern-1', visibility: 'link' }
     ])
   })
 
@@ -336,10 +336,10 @@ describe('ShareStatusDialog — a mech pattern', () => {
       visibility: 'game',
       gameId: 'game-1',
       gameName: 'The Long Haul',
-      builtCount: 0,
+      builtCount: 0
     })
     setQueryAnswers({
-      'games.listMine': [...GAMES, { _id: 'game-2', name: 'Dust Runners', mediator: false }],
+      'games.listMine': [...GAMES, { _id: 'game-2', name: 'Dust Runners', mediator: false }]
     })
     await act(async () => {
       renderDialog({ kind: 'pattern', id: 'pattern-1' })
@@ -359,7 +359,7 @@ describe('ShareStatusDialog — a mech pattern', () => {
       renderDialog({
         clipboardWriter: async () => {
           throw new Error('denied')
-        },
+        }
       })
     })
     await act(async () => {
@@ -376,7 +376,7 @@ describe('ShareStatusDialog — a mech pattern', () => {
       visibility: 'link',
       gameId: null,
       gameName: null,
-      builtCount: 2,
+      builtCount: 2
     })
     setQueryAnswers({ 'games.listMine': [] })
     await act(async () => {
@@ -397,7 +397,7 @@ describe('ShareStatusDialog — a mech pattern', () => {
         gameId: null,
         gameName: null,
         builtCount: 0,
-        homebrew,
+        homebrew
       })
       setQueryAnswers({ 'games.listMine': [] })
     }
@@ -407,8 +407,8 @@ describe('ShareStatusDialog — a mech pattern', () => {
       [
         ...document.querySelectorAll<
           HTMLElement & { checked: boolean; updateComplete: Promise<boolean> }
-        >('st-switch'),
-      ].find((host) => host.textContent?.trim() === 'Share on the Reference') ?? null
+        >('st-switch')
+      ].find(host => host.textContent?.trim() === 'Share on the Reference') ?? null
     const press = async (host: ReturnType<typeof onReference>) => {
       await host?.updateComplete
       const button = host?.shadowRoot?.querySelector('button')
@@ -435,7 +435,7 @@ describe('ShareStatusDialog — a mech pattern', () => {
     await press(onReference())
     expect(mutations()).toEqual([
       { patternId: 'pattern-1', shared: true },
-      { patternId: 'pattern-1', shared: false },
+      { patternId: 'pattern-1', shared: false }
     ])
   })
 })

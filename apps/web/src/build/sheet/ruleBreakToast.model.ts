@@ -17,7 +17,7 @@ const STAT_NAME: Record<RuleBreakStat, () => string> = {
   systemSlots: () => buildSheetCopy('systemSlots'),
   moduleSlots: () => buildSheetCopy('moduleSlots'),
   cargoCapacity: () => buildSheetCopy('cargo'),
-  inventorySlots: () => buildSheetCopy('inventorySlots'),
+  inventorySlots: () => buildSheetCopy('inventorySlots')
 }
 
 /** The line for one break. */
@@ -26,7 +26,7 @@ export function ruleBreakLine(made: RuleBreak): string {
     stat: STAT_NAME[made.stat](),
     used: made.used,
     max: made.max,
-    over: made.used - made.max,
+    over: made.used - made.max
   })
 }
 
@@ -48,7 +48,7 @@ const buildToastId = (unitId: string) => `rule-break:${unitId}:build`
 export function buildBreakToast(unitId: string, broken: readonly string[], undo: () => void) {
   toast.warning(buildSheetCopy('savedBreaking', { rules: broken.join(' ') }), {
     id: buildToastId(unitId),
-    action: { label: componentsCopy('undo'), onClick: undo },
+    action: { label: componentsCopy('undo'), onClick: undo }
   })
 }
 

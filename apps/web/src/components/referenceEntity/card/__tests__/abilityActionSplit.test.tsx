@@ -53,7 +53,7 @@ describe('ability card action split', () => {
   })
 
   test('every ability carrying a mech variant renders both halves', () => {
-    const split = SalvageUnionReference.Abilities.all().filter((a) => a.mechActionType)
+    const split = SalvageUnionReference.Abilities.all().filter(a => a.mechActionType)
     expect(split.length).toBeGreaterThan(0)
 
     for (const entity of split) {

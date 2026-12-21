@@ -8,7 +8,7 @@ const [first, second] = SalvageUnionReference.Systems.all().slice(0, 2)
 if (!first || !second) throw new Error('no systems')
 
 function press(name: string) {
-  const label = screen.getAllByText(name).find((node) => node.closest('label'))
+  const label = screen.getAllByText(name).find(node => node.closest('label'))
   fireEvent.click(label?.closest('label') as HTMLElement)
 }
 
@@ -21,7 +21,7 @@ describe('SystemsList', () => {
         selectedSystemSlugs={selected}
         maxSelectable={1}
         installedWeaponCount={selected.length}
-        onChange={(slugs) => changes.push(slugs)}
+        onChange={slugs => changes.push(slugs)}
         cite={undefined}
       />
     )
@@ -41,7 +41,7 @@ describe('SystemsList', () => {
         selectedSystemSlugs={[getEntitySlug(first)]}
         maxSelectable={2}
         installedWeaponCount={1}
-        onChange={(slugs) => changes.push(slugs)}
+        onChange={slugs => changes.push(slugs)}
         cite={undefined}
       />
     )

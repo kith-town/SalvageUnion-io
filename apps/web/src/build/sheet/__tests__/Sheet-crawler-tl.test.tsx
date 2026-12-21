@@ -25,7 +25,7 @@ const crawlerInput = {
   schemaVersion: 1 as const,
   name: 'Iron Tortoise',
   techLevel: 2,
-  systems: [],
+  systems: []
 }
 
 beforeEach(() => {

@@ -12,7 +12,7 @@ import { ownerChipFor, UNASSIGNED_LABEL } from '../ownerChip'
 
 const lookup = (viewerId: string | null, names: Array<[string, string]> = []) => ({
   viewerId,
-  namesById: new Map(names),
+  namesById: new Map(names)
 })
 
 describe('unassigned is a rendered state, not a blank', () => {

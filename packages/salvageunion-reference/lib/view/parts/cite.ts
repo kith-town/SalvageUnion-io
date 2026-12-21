@@ -16,7 +16,7 @@ import type { EntityCite, EntityPrinting } from '../types'
 const CORE_BOOK = {
   source: 'Salvage Union Workshop Manual',
   name: 'Workshop Manual',
-  aliases: ['Core Book'],
+  aliases: ['Core Book']
 } as const
 
 /** The game's name, which every book's title but a few opens with; a cite drops it. */
@@ -30,7 +30,7 @@ const GAME_PREFIX = /^Salvage Union\s+/i
 export function bookName(source: string): string {
   const key = source.trim().toLowerCase()
   const core = [CORE_BOOK.source, CORE_BOOK.name, ...CORE_BOOK.aliases]
-  if (core.some((name) => name.toLowerCase() === key)) return CORE_BOOK.name
+  if (core.some(name => name.toLowerCase() === key)) return CORE_BOOK.name
   return source.trim().replace(GAME_PREFIX, '')
 }
 
@@ -56,7 +56,7 @@ export function formatCite({ source, page, see = [] }: BookCite): string {
   return [
     bookName(source),
     pageLabel(page),
-    ...see.map((entry) => `${entry.label} ${pageLabel(entry.page)}`),
+    ...see.map(entry => `${entry.label} ${pageLabel(entry.page)}`)
   ].join(' · ')
 }
 
@@ -117,7 +117,7 @@ export function resolveProvenance(
       source: pattern.source,
       booklet: 'booklet' in pattern ? pattern.booklet : undefined,
       page: pattern.page,
-      additionalSources: resolveAdditionalSources(pattern.additionalSources),
+      additionalSources: resolveAdditionalSources(pattern.additionalSources)
     }
   }
   return {
@@ -126,7 +126,7 @@ export function resolveProvenance(
     page: getPageReference(entity),
     additionalSources: resolveAdditionalSources(
       'additionalSources' in entity ? entity.additionalSources : undefined
-    ),
+    )
   }
 }
 
@@ -157,15 +157,15 @@ export function provenancePrintings(provenance: Provenance): EntityPrinting[] {
           {
             book,
             ...(provenance.page !== undefined ? { page: provenance.page } : {}),
-            ...(provenance.source ? { source: provenance.source } : {}),
-          },
+            ...(provenance.source ? { source: provenance.source } : {})
+          }
         ]
       : []),
-    ...provenance.additionalSources.map((entry) => ({
+    ...provenance.additionalSources.map(entry => ({
       book: formatProvenance(entry.source, entry.booklet, undefined) ?? entry.source,
       page: entry.page,
-      source: entry.source,
-    })),
+      source: entry.source
+    }))
   ]
 }
 
@@ -179,6 +179,6 @@ export function entityCite(entity: RefMetaEntity, pattern?: RefObjectAnyPattern)
     ...(provenance.booklet ? { booklet: provenance.booklet } : {}),
     ...(provenance.page !== undefined ? { page: provenance.page } : {}),
     ...(citation ? { citation } : {}),
-    printings,
+    printings
   }
 }

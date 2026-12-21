@@ -23,7 +23,7 @@ export const TRIGGER = {
   // The Union bar's one control height (`--su-union-bar-control`), so the
   // account menu matches the search and buttons beside it.
   height: 'var(--su-union-bar-control, auto)',
-  padding: `${space[4]} 0`,
+  padding: `${space[4]} 0`
 } satisfies CSSProperties
 
 export const TRIGGER_CAPS = capsLabel({ size: 'lede' })
@@ -35,18 +35,18 @@ export const ITEM = {
   flexDirection: 'column',
   gap: space[2],
   padding: `${space[8]} ${space[14]}`,
-  userSelect: 'none',
+  userSelect: 'none'
 } satisfies CSSProperties
 
 export const ITEM_LABEL = {
   fontFamily: font.body,
   fontSize: fontSize.body,
   lineHeight: 1.3,
-  overflowWrap: 'anywhere',
+  overflowWrap: 'anywhere'
 } satisfies CSSProperties
 
 export const SEPARATOR = {
   backgroundColor: color.ink15,
   height: borderWidth.hairline,
-  margin: `${space[4]} 0`,
+  margin: `${space[4]} 0`
 } satisfies CSSProperties

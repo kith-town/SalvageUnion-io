@@ -17,7 +17,7 @@ import {
   restoreAgainLine,
   restoreLead,
   stepPlan,
-  stepsFor,
+  stepsFor
 } from '../playDowntime.model'
 
 const RESTORE = 'Restore your Mech & Pilot'
@@ -31,8 +31,8 @@ const crawler = (techLevel: number, mechBay: Condition = 'intact'): Crawler =>
     techLevel,
     crawlerBays: [
       { bayRef: 'mech-bay', condition: mechBay },
-      { bayRef: 'med-bay', condition: 'intact' },
-    ],
+      { bayRef: 'med-bay', condition: 'intact' }
+    ]
   })
 
 const plan = (over: Partial<StepPlanInput>) =>
@@ -43,7 +43,7 @@ const plan = (over: Partial<StepPlanInput>) =>
     crawler: null,
     pilotCrawlerTl: 1,
     upkeep: { spent: false, canPay: true },
-    ...over,
+    ...over
   })
 
 describe('the restore step', () => {
@@ -59,8 +59,8 @@ describe('the restore step', () => {
         chips: [],
         steps: ['restoreMechs', 'repairItems'],
         skippable: false,
-        blocked: 'Mech Bay damaged: no restore or repair this Downtime',
-      },
+        blocked: 'Mech Bay damaged: no restore or repair this Downtime'
+      }
     ])
   })
 
@@ -70,8 +70,8 @@ describe('the restore step', () => {
       name: 'Bonesaw',
       injuries: [
         { severity: 'minor', note: 'sprain' },
-        { severity: 'major', note: 'break' },
-      ],
+        { severity: 'major', note: 'break' }
+      ]
     })
     const [line] = plan({ pilot, crawler: crawler(3), pilotCrawlerTl: 3 })
     expect(line?.key).toBe('pilot')
@@ -83,19 +83,19 @@ describe('the restore step', () => {
     const pilot = pilotFixture({
       id: 'p',
       name: 'Bonesaw',
-      equipmentUses: { 'first-aid-kit': 0, 'orbital-lance-controller': 1, 'no-such-kit': 2 },
+      equipmentUses: { 'first-aid-kit': 0, 'orbital-lance-controller': 1, 'no-such-kit': 2 }
     })
-    const uses = plan({ mech, pilot }).find((l) => l.key === 'uses')
+    const uses = plan({ mech, pilot }).find(l => l.key === 'uses')
     expect(uses).toEqual({
       key: 'uses',
       title: 'Uses recharge',
       chips: [
         { label: '.50 Cal Machine Gun', value: '1→full' },
         { label: 'First Aid Kit', value: '0→full' },
-        { label: 'no-such-kit', value: '2→full' },
+        { label: 'no-such-kit', value: '2→full' }
       ],
       steps: ['rechargeUses'],
-      skippable: true,
+      skippable: true
     })
   })
 
@@ -113,16 +113,16 @@ describe('a hurt pilot with no Med Bay (r5 A12)', () => {
     crawler: null,
     pilotCrawlerTl: 1,
     upkeep: { spent: false, canPay: true },
-    ...over,
+    ...over
   })
 
   test('with no crawler the restore step says the HP stays, and links to making one', () => {
-    const line = plan({ pilot: hurt() }).find((l) => l.key === 'pilot')
+    const line = plan({ pilot: hurt() }).find(l => l.key === 'pilot')
     expect(line).toMatchObject({
       key: 'pilot',
       skippable: false,
       blocked: 'HP stays 0',
-      needsCrawler: true,
+      needsCrawler: true
     })
   })
 
@@ -130,9 +130,9 @@ describe('a hurt pilot with no Med Bay (r5 A12)', () => {
     const site = crawlerFixture({
       id: 'c',
       techLevel: 1,
-      crawlerBays: [{ bayRef: 'med-bay', condition: 'damaged' }],
+      crawlerBays: [{ bayRef: 'med-bay', condition: 'damaged' }]
     })
-    const line = plan({ pilot: hurt(), crawler: site }).find((l) => l.key === 'pilot')
+    const line = plan({ pilot: hurt(), crawler: site }).find(l => l.key === 'pilot')
     expect(line?.blocked).toBe('HP stays 0')
     expect(line?.needsCrawler).toBe(false)
   })
@@ -145,7 +145,7 @@ describe('a hurt pilot with no Med Bay (r5 A12)', () => {
     const damaged = crawlerFixture({
       id: 'c',
       techLevel: 1,
-      crawlerBays: [{ bayRef: 'med-bay', condition: 'damaged' }],
+      crawlerBays: [{ bayRef: 'med-bay', condition: 'damaged' }]
     })
     expect(restoreLead(input({ pilot: hurt(), crawler: damaged }))).toMatch(/damaged/)
     expect(restoreLead(input({ pilot: hurt(), crawler: crawler(1) }))).toBeNull()
@@ -158,7 +158,7 @@ describe('a hurt pilot with no Med Bay (r5 A12)', () => {
     expect(restoreAgainLine(input({ pilot }))?.blocked).toBe('HP stays 0')
     const again = restoreAgainLine(input({ pilot, crawler: crawler(1) }))
     expect(again?.skippable).toBe(true)
-    expect(again?.chips.map((c) => c.label)).toEqual(['HP'])
+    expect(again?.chips.map(c => c.label)).toEqual(['HP'])
     expect(healAgainPatch(pilot, crawler(1), 1).currentHP).toBe(10)
   })
 
@@ -175,7 +175,7 @@ describe('the Reactor’s conditions (r7 D2)', () => {
     const [line] = plan({ mech })
     expect(line?.chips).toEqual([
       { label: 'Shutdown', value: 'clears' },
-      { label: 'Vulnerable', value: 'clears' },
+      { label: 'Vulnerable', value: 'clears' }
     ])
     expect(line?.steps).toContain('restoreMechs')
   })
@@ -186,7 +186,7 @@ describe('what else the restore step resets', () => {
     const mech = mechFixture({ id: 'm', name: 'Buzzard', chassisRef: 'mule', currentEP: 1 })
     const [line] = plan({ mech, crawler: crawler(1) })
     expect(line?.key).toBe('mech')
-    const ep = line?.chips.find((chip) => chip.label === 'EP')
+    const ep = line?.chips.find(chip => chip.label === 'EP')
     expect(ep?.value).toMatch(/^1→\d+$/)
   })
 
@@ -195,18 +195,18 @@ describe('what else the restore step resets', () => {
       id: 'p',
       name: 'Bonesaw',
       usedAbilities: ['jury-rig', 'talk-shop'],
-      usedToggles: { motto: true },
+      usedToggles: { motto: true }
     })
-    const resets = plan({ pilot }).find((l) => l.key === 'resets')
+    const resets = plan({ pilot }).find(l => l.key === 'resets')
     expect(resets).toEqual({
       key: 'resets',
       title: 'Once-per-Downtime resets',
       chips: [
         { label: 'Abilities used', value: '2→0' },
-        { label: 'Once per Downtime', value: 'reset' },
+        { label: 'Once per Downtime', value: 'reset' }
       ],
       steps: ['clearUsed'],
-      skippable: true,
+      skippable: true
     })
     expect(stepsFor([resets as never], new Set()).clearUsed).toBe(true)
   })
@@ -219,7 +219,7 @@ describe('the other steps', () => {
     expect(line).toMatchObject({
       key: 'train',
       chips: [{ label: 'TP', value: '2→3' }],
-      steps: ['trainPilots'],
+      steps: ['trainPilots']
     })
   })
 
@@ -271,7 +271,7 @@ describe('the craft step: Process Nanites (False Flag p.66)', () => {
       name: 'Tenacity',
       techLevel: 2,
       crawlerBays: [{ bayRef: 'nanite-processing-bay', condition }],
-      scrapPool: { inertNanites },
+      scrapPool: { inertNanites }
     })
 
   test('a crawler with piles and the bay offers the line to whoever pays Upkeep', () => {
@@ -281,8 +281,8 @@ describe('the craft step: Process Nanites (False Flag p.66)', () => {
         title: 'Process Nanites',
         chips: [{ label: 'Inert piles', value: '4' }, { label: 'd20 each · 20 is Active' }],
         steps: [],
-        skippable: true,
-      },
+        skippable: true
+      }
     ])
   })
 
@@ -290,7 +290,7 @@ describe('the craft step: Process Nanites (False Flag p.66)', () => {
     const [line] = plan({
       stepName: CRAFT,
       crawler: site('intact', 4),
-      upkeep: { spent: false, canPay: false },
+      upkeep: { spent: false, canPay: false }
     })
     expect(line?.skippable).toBe(false)
     expect(line?.chips[1]).toEqual({ label: 'The Mediator processes them' })
@@ -328,7 +328,7 @@ describe('a step that passes by itself (r7 D3)', () => {
     crawler: true,
     carried: 0,
     upkeepUnpaid: false,
-    nanitesWaiting: false,
+    nanitesWaiting: false
   }
 
   test('nobody acts in Trade or Craft with no crawler, nor in Tally with no Scrap carried', () => {
@@ -337,7 +337,7 @@ describe('a step that passes by itself (r7 D3)', () => {
       nobodyActs({
         stepName: 'Craft Mech Chassis, Systems, and Modules',
         crawler: false,
-        carried: 3,
+        carried: 3
       })
     ).toBe(true)
     expect(nobodyActs({ stepName: 'Trade', crawler: true, carried: 0 })).toBe(false)
@@ -364,7 +364,7 @@ describe('a step that passes by itself (r7 D3)', () => {
         ...base,
         stepName: 'Craft Mech Chassis, Systems, and Modules',
         crawler: false,
-        nanitesWaiting: true,
+        nanitesWaiting: true
       })
     ).toBe(false)
   })

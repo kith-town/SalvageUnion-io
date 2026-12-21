@@ -8,7 +8,7 @@ import {
   readLastGame,
   STORED_SESSION_KEY,
   writeAccountHint,
-  writeLastGame,
+  writeLastGame
 } from '../../lib/accountHint'
 import { markLastGame } from '../../lib/accountState'
 import { SESSION_KEY } from '../../lib/auth/storedSession'
@@ -21,14 +21,14 @@ function memoryStorage(entries: Record<string, string> = {}): Storage {
       return map.size
     },
     clear: () => map.clear(),
-    getItem: (key) => map.get(key) ?? null,
-    key: (index) => [...map.keys()][index] ?? null,
-    removeItem: (key) => {
+    getItem: key => map.get(key) ?? null,
+    key: index => [...map.keys()][index] ?? null,
+    removeItem: key => {
       map.delete(key)
     },
     setItem: (key, value) => {
       map.set(key, value)
-    },
+    }
   }
 }
 
@@ -44,7 +44,7 @@ describe('account hint', () => {
     writeAccountHint({ name: 'Rae Voss', avatarUrl: 'https://cdn.example/a.png' }, storage)
     expect(readAccountHint(storage)).toEqual({
       name: 'Rae Voss',
-      avatarUrl: 'https://cdn.example/a.png',
+      avatarUrl: 'https://cdn.example/a.png'
     })
   })
 
@@ -103,9 +103,9 @@ describe('account hint', () => {
   test('the home’s strip names the last Game and links to it; with none the link stays out', () => {
     document.body.innerHTML = '<a data-last-game href="/build/games/" hidden></a>'
     const link = document.querySelector('a') as HTMLAnchorElement
-    markLastGame(document, null, (id) => `/build/games/${id}`)
+    markLastGame(document, null, id => `/build/games/${id}`)
     expect(link.hidden).toBe(true)
-    markLastGame(document, { id: 'g1', name: 'Rust Run' }, (id) => `/build/games/${id}`)
+    markLastGame(document, { id: 'g1', name: 'Rust Run' }, id => `/build/games/${id}`)
     expect(link.hidden).toBe(false)
     expect(link.textContent).toBe('Rust Run')
     expect(link.getAttribute('href')).toBe('/build/games/g1')
@@ -116,7 +116,7 @@ describe('account hint', () => {
 describe('the Game the home names (r3 I4)', () => {
   const games = [
     { id: 'g1', name: 'Rust Belt' },
-    { id: 'g2', name: 'Deep Salvage' },
+    { id: 'g2', name: 'Deep Salvage' }
   ]
 
   test('a device that has opened none names the account’s first Game', () => {
@@ -126,7 +126,7 @@ describe('the Game the home names (r3 I4)', () => {
   test('the one last opened here stays, under its current name', () => {
     expect(lastGameAmong({ id: 'g2', name: 'Old name' }, games)).toEqual({
       id: 'g2',
-      name: 'Deep Salvage',
+      name: 'Deep Salvage'
     })
   })
 

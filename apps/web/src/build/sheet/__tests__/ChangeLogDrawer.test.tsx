@@ -16,7 +16,7 @@ import {
   answerActs,
   batches,
   closeRooms,
-  openRooms,
+  openRooms
 } from '../../../replica/__tests__/fakeRooms'
 
 const serverMocks = await installServerMocks()
@@ -48,7 +48,7 @@ const row = (over: Record<string, unknown>) => ({
   after: 'Wraith',
   source: 'live-sheet',
   state: 'applied',
-  ...over,
+  ...over
 })
 
 const basePilotInput = {
@@ -62,7 +62,7 @@ const basePilotInput = {
   keepsake: 'A compass.',
   appearance: 'Tall.',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 beforeEach(() => {
@@ -83,10 +83,10 @@ describe('ChangeLogDrawer', () => {
         before: null,
         after: 3,
         state: 'proposed',
-        source: 'mediator-proposal',
+        source: 'mediator-proposal'
       }),
       row({ _id: 'r2', kind: 'override', field: 'maxHpOverride', before: 14, after: null }),
-      row({ _id: 'r1' }),
+      row({ _id: 'r1' })
     ]
     answerActs(({ name }) => (name === 'changeLog.forEntity' ? entries : undefined))
 
@@ -121,13 +121,13 @@ describe('ChangeLogDrawer', () => {
       'escape-hatch',
       'locomotion-system',
       'rigging-arm',
-      'red-laser',
+      'red-laser'
     ]
     const entries = [
       row({ _id: 'op2:chassisRef', field: 'chassisRef', before: 'scrapper', after: 'mazona' }),
       row({ _id: 'op2:systems', field: 'systems', before: systems, after: systems.slice(0, 3) }),
       row({ _id: 'op1:name', ts: 1_600_000_000_000, field: 'name', before: 'A', after: 'B' }),
-      row({ _id: 'op0:currentHP', ts: 1_500_000_000_000, state: 'proposed', field: 'currentHP' }),
+      row({ _id: 'op0:currentHP', ts: 1_500_000_000_000, state: 'proposed', field: 'currentHP' })
     ]
     answerActs(({ name }) => (name === 'changeLog.forEntity' ? entries : undefined))
     const restored: string[][] = []
@@ -139,7 +139,7 @@ describe('ChangeLogDrawer', () => {
         entityName="Leaky"
         open
         onOpenChange={() => {}}
-        onRestore={(change) => restored.push(change.fields.map((f) => f.field))}
+        onRestore={change => restored.push(change.fields.map(f => f.field))}
       />
     )
 
@@ -163,10 +163,10 @@ describe('ChangeLogDrawer', () => {
         field: 'equipment',
         before: [],
         after: ['rope'],
-        source: 'live-sheet-undo:op1',
+        source: 'live-sheet-undo:op1'
       }),
       row({ _id: 'op1:equipment', field: 'equipment', before: ['rope'], after: [] }),
-      row({ _id: 'op0:name', field: 'name', before: 'A', after: 'B' }),
+      row({ _id: 'op0:name', field: 'name', before: 'A', after: 'B' })
     ]
     answerActs(({ name }) => (name === 'changeLog.forEntity' ? entries : undefined))
 
@@ -287,12 +287,12 @@ describe('Sheet — Change Log menu wiring', () => {
     const pilot = await useUnits.getState().create('pilot', {
       ...basePilotInput,
       callsign: 'Spook',
-      motto: 'Old words.',
+      motto: 'Old words.'
     })
     openRooms(null)
     // Two changes this tab made (r5 C2: Ctrl+Z reaches only those), and one
     // from another tab, newest in the log, that it passes by.
-    const opIds = () => batches.flatMap((batch) => batch.ops.map((op) => (op as { id: string }).id))
+    const opIds = () => batches.flatMap(batch => batch.ops.map(op => (op as { id: string }).id))
     await useUnits
       .getState()
       .update('pilot', pilot.id, { motto: 'Everything burns.' }, LIVE_SHEET_MANUAL)
@@ -306,13 +306,13 @@ describe('Sheet — Change Log menu wiring', () => {
         _id: `${op1}:motto`,
         field: 'motto',
         before: 'Old words.',
-        after: 'Everything burns.',
-      }),
+        after: 'Everything burns.'
+      })
     ]
     answerActs(({ name }) => (name === 'changeLog.forEntity' ? entries : undefined))
     connected(<Sheet kind="pilot" id={pilot.id} />)
     const sources = () =>
-      batches.flatMap((batch) => batch.ops.map((op) => (op as { source?: string }).source))
+      batches.flatMap(batch => batch.ops.map(op => (op as { source?: string }).source))
 
     await act(async () => {
       fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
@@ -327,7 +327,7 @@ describe('Sheet — Change Log menu wiring', () => {
     })
     await waitFor(() => expect(sources()).toContain(`live-sheet-undo:${op1}`))
     expect(useUnits.getState().get('pilot', pilot.id)?.motto).toBe('Old words.')
-    expect(sources().filter((source) => source === `live-sheet-undo:${op2}`)).toHaveLength(1)
+    expect(sources().filter(source => source === `live-sheet-undo:${op2}`)).toHaveLength(1)
 
     // Ctrl+Shift+Z puts back the newest undone, and Ctrl+Y the one before (r5 C2).
     await act(async () => {
@@ -362,7 +362,7 @@ describe('Sheet — Change Log menu wiring', () => {
     })
     box.remove()
     await waitFor(() =>
-      expect(sources().filter((source) => source === `live-sheet-undo:${op2}`)).toHaveLength(2)
+      expect(sources().filter(source => source === `live-sheet-undo:${op2}`)).toHaveLength(2)
     )
   })
 })

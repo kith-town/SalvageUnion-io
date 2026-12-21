@@ -51,7 +51,7 @@ export function isHiddenPattern(hidden: boolean | undefined): boolean {
  */
 
 export function visiblePatterns<T extends { hidden?: boolean }>(patterns: readonly T[]): T[] {
-  return patterns.filter((pattern) => !isHiddenPattern(pattern.hidden))
+  return patterns.filter(pattern => !isHiddenPattern(pattern.hidden))
 }
 
 /**

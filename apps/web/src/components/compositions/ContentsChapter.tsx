@@ -68,17 +68,17 @@ export function ContentsChapter({
   rows,
   groups,
   href,
-  onFollow,
+  onFollow
 }: ContentsChapterProps) {
   const headingId = `${id}-heading`
   const renderRows = (list: ContentsRow[]) => (
     <ul className="su-contents__rows">
-      {list.map((row) => (
+      {list.map(row => (
         <li key={row.href}>
           <a
             href={row.href}
             className="su-contents__row"
-            onClick={(event) => {
+            onClick={event => {
               onFollow?.()
               if (!row.onOpen || !isPlainClick(event)) return
               event.preventDefault()
@@ -107,7 +107,7 @@ export function ContentsChapter({
       </h2>
       <div className="su-contents__body">
         {groups
-          ? groups.map((group) => (
+          ? groups.map(group => (
               <section
                 key={group.label}
                 className={cn(

@@ -25,10 +25,10 @@ test('no chunk of the runtime bundle contains Zod or the entity schemas', async 
     entrypoints: [join(libDir, 'index.ts'), join(libDir, 'rules', 'index.ts')],
     target: 'browser',
     splitting: true,
-    minify: false,
+    minify: false
   })
   if (!result.success) throw new Error(`bundle failed:\n${result.logs.join('\n')}`)
-  expect(result.outputs.filter((o) => o.kind === 'entry-point')).toHaveLength(2)
+  expect(result.outputs.filter(o => o.kind === 'entry-point')).toHaveLength(2)
 
   for (const output of result.outputs) {
     const text = await output.text()

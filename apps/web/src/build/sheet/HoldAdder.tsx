@@ -50,7 +50,7 @@ function coerceTl(raw: string): number {
 export function HoldAdder({
   onAdd,
   verb,
-  containerLabel,
+  containerLabel
 }: {
   onAdd: (lot: CargoLot) => void
   verb: string
@@ -93,7 +93,7 @@ export function HoldAdder({
     <AdderBox style={ADDER}>
       {/* Kind toggle — Cargo (named lot) vs Scrap (TL bulk lot). */}
       <Segmented label={buildSheetCopy('cargoKind')} size="compact">
-        {(['cargo', 'scrap'] as const).map((k) => (
+        {(['cargo', 'scrap'] as const).map(k => (
           <SegmentedOption key={k} pressed={kind === k} onClick={() => setKind(k)}>
             {k === 'cargo' ? buildSheetCopy('cargo') : buildSheetCopy('scrap')}
           </SegmentedOption>
@@ -108,7 +108,7 @@ export function HoldAdder({
           aria-label={buildSheetCopy('newCargoName')}
           placeholder={buildSheetCopy('cargoName')}
           ref={nameRef}
-          onChange={(e) => setName(e.target.value)}
+          onChange={e => setName(e.target.value)}
           onKeyDown={onEnter}
           style={NAME_INPUT}
         />
@@ -124,7 +124,7 @@ export function HoldAdder({
             step={1}
             value={tl}
             aria-label={buildSheetCopy('scrapTechLevel')}
-            onChange={(e) => setTl(coerceTl(e.target.value))}
+            onChange={e => setTl(coerceTl(e.target.value))}
             onKeyDown={onEnter}
             style={NUMBER_INPUT}
           />
@@ -151,7 +151,7 @@ export function HoldAdder({
           // parse on commit — and since the form clears itself immediately, the
           // cargo would just vanish. Coerce at the edge instead.
           ref={amountRef}
-          onChange={(e) => setAmount(coerceSlots(e.target.value))}
+          onChange={e => setAmount(coerceSlots(e.target.value))}
           onKeyDown={onEnter}
           style={NUMBER_INPUT}
         />

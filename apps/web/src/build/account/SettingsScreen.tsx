@@ -11,7 +11,7 @@ import {
   SlabSection,
   Stack,
   Text,
-  tokens,
+  tokens
 } from '../../components/index'
 import { useMe, useUpdateProfile } from '../../lib/account/accountApi'
 import { deleteAccount, exportAccount } from '../../lib/auth/session'
@@ -47,7 +47,7 @@ const KITH = kithAccountSettings('SalvageUnion.io')
 const BODY = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 const NOTE = { margin: 0 } satisfies CSSProperties
@@ -82,13 +82,13 @@ function Section({ id, title, children }: SectionProps) {
 function SignedInAccount() {
   const me = useMe()
   const save = useServerAction(useUpdateProfile(), {
-    failure: buildAccountCopy('displayNameNotSaved'),
+    failure: buildAccountCopy('displayNameNotSaved')
   })
   const exported = useServerAction(exportAccount, {
-    failure: buildAccountCopy('dataNotGathered'),
+    failure: buildAccountCopy('dataNotGathered')
   })
   const erase = useServerAction(deleteAccount, {
-    failure: buildAccountCopy('accountNotDeleted'),
+    failure: buildAccountCopy('accountNotDeleted')
   })
 
   const [name, setName] = useState<string | null>(null)
@@ -108,7 +108,7 @@ function SignedInAccount() {
   const value = name ?? me.displayName ?? ''
   const saveName = () => {
     setSaved(false)
-    void save.run({ displayName: value }).then((answer) => setSaved(answer.ok))
+    void save.run({ displayName: value }).then(answer => setSaved(answer.ok))
   }
 
   return (
@@ -124,12 +124,12 @@ function SignedInAccount() {
             placeholder={buildAccountCopy('yourDiscordName')}
             style={GROW}
             value={value}
-            onChange={(e) => {
+            onChange={e => {
               setSaved(false)
               setName(e.target.value)
             }}
             // Enter saves, as Save does (r5 C4).
-            onKeyDown={(e) => {
+            onKeyDown={e => {
               if (e.key !== 'Enter' || save.pending) return
               e.preventDefault()
               saveName()
@@ -172,7 +172,7 @@ function SignedInAccount() {
             className={ACTION}
             disabled={exported.pending}
             onClick={() =>
-              void exported.run().then((answer) => {
+              void exported.run().then(answer => {
                 if (answer.ok) saveFile('salvageunion-account-export.json', answer.value)
               })
             }
@@ -194,7 +194,7 @@ function SignedInAccount() {
         </Cluster>
         <ConfirmDialog
           open={confirming}
-          onOpenChange={(open) => {
+          onOpenChange={open => {
             if (!open) erase.clearError()
             setConfirming(open)
           }}

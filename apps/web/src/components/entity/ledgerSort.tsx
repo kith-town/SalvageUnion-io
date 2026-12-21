@@ -17,17 +17,17 @@ export function useSortRove(
   const sortKeys = keys.filter((key): key is string => typeof key === 'string')
   const [roving, setRoving] = useState<string | undefined>(undefined)
   const stop =
-    [roving, sorted].find((key) => key !== undefined && sortKeys.includes(key)) ?? sortKeys[0]
+    [roving, sorted].find(key => key !== undefined && sortKeys.includes(key)) ?? sortKeys[0]
   const rove = (key: string) => ({
     tabIndex: key === stop ? 0 : -1,
-    onFocus: () => setRoving(key),
+    onFocus: () => setRoving(key)
   })
   const onKeyDown = (event: KeyboardEvent<HTMLTableRowElement>) => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[event.key]
     const edge = event.key === 'Home' ? 0 : event.key === 'End' ? -1 : undefined
     if (step === undefined && edge === undefined) return
     const buttons = [
-      ...event.currentTarget.querySelectorAll<HTMLButtonElement>('button.su-ledger__sort'),
+      ...event.currentTarget.querySelectorAll<HTMLButtonElement>('button.su-ledger__sort')
     ]
     const at = buttons.indexOf(event.target as HTMLButtonElement)
     if (at < 0) return

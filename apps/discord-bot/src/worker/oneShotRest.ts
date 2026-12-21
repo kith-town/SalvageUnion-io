@@ -20,6 +20,6 @@ export function oneShotRest(token: string): REST {
     version: '10',
     retries: 0,
     rejectOnRateLimit: () => true,
-    makeRequest: viaFetch,
+    makeRequest: viaFetch
   }).setToken(token)
 }

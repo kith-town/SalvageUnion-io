@@ -25,7 +25,7 @@ const INDEXES: RefEnumSchemaName[] = [
   'squads',
   'bio-titans',
   'drones',
-  'vehicles',
+  'vehicles'
 ]
 
 describe("every SRD index's List keeps the stat order", () => {
@@ -36,7 +36,7 @@ describe("every SRD index's List keeps the stat order", () => {
       const { container } = render(<IndexLedger schemaId={schema} noun={schema} items={items} />)
       const stamps = Array.from(container.querySelectorAll('thead th'))
         .slice(1)
-        .map((th) => (th.textContent ?? '').trim())
+        .map(th => (th.textContent ?? '').trim())
       expect(stamps.length).toBeGreaterThan(0)
       expect(ledgerOrderFaults(stamps)).toEqual([])
     })

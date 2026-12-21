@@ -45,7 +45,7 @@ export const EMPTY_PILOT_FORM_STATE: PilotWizardFormState = {
   keepsake: '',
   appearance: '',
   background: '',
-  description: '',
+  description: ''
 }
 
 /** Wizard-owned pilot fields — the ones the form captures. */
@@ -109,7 +109,7 @@ export function pilotFormToUpdatePatch(form: PilotWizardFormState): PilotWizardP
     appearance: form.appearance.trim(),
     background: form.background.trim(),
     description: form.description.trim(),
-    ...(equipmentChoices ? { equipmentChoices } : {}),
+    ...(equipmentChoices ? { equipmentChoices } : {})
   }
 }
 
@@ -145,6 +145,6 @@ export function pilotFormToCreateInput(form: PilotWizardFormState) {
     conditions: [],
     currentHP: pilotMaxHP({ abilities: form.abilities }),
     currentAP: pilotMaxAP({ abilities: form.abilities }),
-    ...(partners !== undefined ? { partners } : {}),
+    ...(partners !== undefined ? { partners } : {})
   }
 }

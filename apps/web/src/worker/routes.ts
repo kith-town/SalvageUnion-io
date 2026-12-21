@@ -34,7 +34,7 @@ import {
   accountSocketPath,
   gameOfSocketPath,
   ROOMS_CALL_PATH,
-  ROOMS_HEALTH_PATH,
+  ROOMS_HEALTH_PATH
 } from '../rooms/routes'
 import { accountExportOf, isAccountPath, serveAccount } from './accountRoutes'
 import { serveApp } from './app'
@@ -70,15 +70,15 @@ async function auth(request: Request, env: Env): Promise<Response> {
         : undefined,
     callbackOrigin: env.AUTH_CALLBACK_ORIGIN,
     adminIds: env.ADMIN_DISCORD_IDS,
-    removeAccount: (who) =>
+    removeAccount: who =>
       deleteRoomAccount(who, {
         db: env.SHARED as unknown as SharedDb,
-        game: (gameId) => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
-        account: (discordId) => rooms().AccountRoom.getByName(discordId),
+        game: gameId => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
+        account: discordId => rooms().AccountRoom.getByName(discordId)
       }),
-    exportAccount: (who) => accountExportOf(env, who).catch(exportFailed),
+    exportAccount: who => accountExportOf(env, who).catch(exportFailed),
     testAuth: env.TEST_AUTH === 'true',
-    kith: env.KITH,
+    kith: env.KITH
   })
   if (res?.status === 503 && request.method === 'GET' && isPage(request)) {
     return unavailablePage(request, env, res)
@@ -157,5 +157,5 @@ export const SERVE: Record<WorkerRouteName, Serve> = {
       : serveMiss(request, env),
   homebrew: (request, env) =>
     request.method === 'GET' ? serveHomebrew(new URL(request.url), env) : serveMiss(request, env),
-  miss: serveMiss,
+  miss: serveMiss
 }

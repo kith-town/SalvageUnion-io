@@ -4,7 +4,7 @@ import { ENTITY_KINDS } from '../entityKinds'
 export const EntityRefSchema = z
   .object({
     type: z.enum(ENTITY_KINDS),
-    id: z.string(),
+    id: z.string()
   })
   .strict()
 
@@ -21,5 +21,5 @@ export const containerFields = {
    * the replica stamps the unit's Game into it as its room serves it.
    * Read it through `containerOf()`.
    */
-  gameId: z.string().nullable().optional(),
+  gameId: z.string().nullable().optional()
 }

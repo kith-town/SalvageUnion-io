@@ -88,7 +88,7 @@ export class GameScene {
       ...(round === null ? {} : { round }),
       ...(onTable === null ? {} : { onTable }),
       ...(hold ? { hold: true as const } : {}),
-      ...(asks.length === 0 ? {} : { asks }),
+      ...(asks.length === 0 ? {} : { asks })
     }
   }
 
@@ -263,7 +263,7 @@ export class GameScene {
   setConditions(actor: string, wanted: readonly string[], at: number): void {
     this.store.sql.transaction(() => {
       this.store.requireMediator(actor)
-      const conditions = SCENE_CONDITION_IDS.filter((id) => wanted.includes(id))
+      const conditions = SCENE_CONDITION_IDS.filter(id => wanted.includes(id))
       const hours = conditions.length === 0 ? 0 : (this.current()?.hours ?? 0)
       this.store.rows(
         `insert into scene (id, conditions, hours, updated_at) values (1, ?, ?, ?)
@@ -326,9 +326,9 @@ export class GameScene {
     if (table !== 'scene') return at
     const marks = [
       this.upNow()?.at,
-      ...(['onTable', 'hold', 'asks'] as const).map((f) => this.kept(f)?.at),
+      ...(['onTable', 'hold', 'asks'] as const).map(f => this.kept(f)?.at)
     ]
-    return Math.max(at, this.roundAt(), ...marks.map((m) => m ?? 0))
+    return Math.max(at, this.roundAt(), ...marks.map(m => m ?? 0))
   }
 
   private upNow(): { pilotId: string | null; at: number } | null {

@@ -12,7 +12,7 @@ import {
   PARAM_TRAIT,
   PARAM_TREE,
   PARAM_VIEW,
-  PARAM_WEAPONS,
+  PARAM_WEAPONS
 } from './listingParams'
 
 /** A listing's sort: the column's key, and which way. */
@@ -80,7 +80,7 @@ export function useListingFilters({
   schemaId,
   techLevels,
   view,
-  viewInUrl,
+  viewInUrl
 }: {
   /** The listing: the phone columns last chosen on it are remembered in this browser. */
   schemaId?: string
@@ -158,17 +158,17 @@ export function useListingFilters({
     columns,
     columnsInUrl,
     view,
-    viewInUrl,
+    viewInUrl
   ])
 
   const toggleTechLevel = useCallback(
     (level: TechLevel) => {
-      setTechLevelFilters((prev) => {
+      setTechLevelFilters(prev => {
         const next = new Set(prev)
         const key = String(level)
         if (next.has(key)) next.delete(key)
         else next.add(key)
-        if (techLevels.every((tl) => next.has(String(tl)))) return new Set()
+        if (techLevels.every(tl => next.has(String(tl)))) return new Set()
         return next
       })
     },
@@ -181,7 +181,7 @@ export function useListingFilters({
    */
   const sortBy = useCallback(
     (key: string, highFirst = false) =>
-      setSort((now) => ({ key, descending: now?.key === key ? !now.descending : highFirst })),
+      setSort(now => ({ key, descending: now?.key === key ? !now.descending : highFirst })),
     []
   )
   const clearSort = useCallback(() => setSort(undefined), [])
@@ -219,6 +219,6 @@ export function useListingFilters({
     clearTechLevels,
     sortBy,
     clearSort,
-    clear,
+    clear
   }
 }

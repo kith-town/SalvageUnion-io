@@ -7,7 +7,7 @@ import {
   bindPicked,
   launchAnswer,
   NOT_PRESENT,
-  NOT_YOURS_TO_BIND,
+  NOT_YOURS_TO_BIND
 } from '../launchBinding'
 import { publishGame, testDb } from './d1'
 
@@ -19,8 +19,8 @@ async function table() {
     mediatedBy: 'Rosa',
     members: [
       { discordId: 'rosa', mediator: true },
-      { discordId: 'tam', mediator: false },
-    ],
+      { discordId: 'tam', mediator: false }
+    ]
   })
   return db
 }
@@ -41,9 +41,9 @@ function bot(asked: string[] = []): BotRelay {
         categoryId: 'cat-eldridge',
         guildId: 'server',
         name: `ch-${channelId}`,
-        ...(instanceId === undefined ? {} : { present: instanceId === `inst-${channelId}` }),
+        ...(instanceId === undefined ? {} : { present: instanceId === `inst-${channelId}` })
       })
-    },
+    }
   }
 }
 
@@ -55,7 +55,7 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
     const db = await table()
     expect(await launchAnswer(db, bot(), 'rosa', '100')).toEqual({
       game: null,
-      bindable: [{ gameId: 'g-1', gameName: 'Reclamation' }],
+      bindable: [{ gameId: 'g-1', gameName: 'Reclamation' }]
     })
     expect(await launchAnswer(db, bot(), 'tam', '100')).toEqual({ game: null, bindable: [] })
   })
@@ -65,16 +65,16 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
     const asked: string[] = []
     expect(await bindHere(db, bot(asked), 'rosa', HERE)).toEqual({
       gameId: 'g-1',
-      gameName: 'Reclamation',
+      gameName: 'Reclamation'
     })
     expect(asked).toEqual([BOT_RELAY_CHANNEL_PATH])
     expect(await bindingForGame(db, 'g-1')).toMatchObject({
       channelId: '100',
-      channelName: 'ch-100',
+      channelName: 'ch-100'
     })
     expect(await launchAnswer(db, bot(), 'tam', '200')).toEqual({
       game: { gameId: 'g-1', gameName: 'Reclamation' },
-      bindable: [],
+      bindable: []
     })
     // Somebody not in the Game is offered nothing to take over.
     expect(await launchAnswer(db, bot(), 'ines', '200')).toEqual({ game: null, bindable: [] })
@@ -101,7 +101,7 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
     const broken: BotRelay = {
       fetch: async () => {
         throw new Error('down')
-      },
+      }
     }
     expect(await launchAnswer(db, broken, 'rosa', '100')).toMatchObject({ game: null })
   })
@@ -109,7 +109,7 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
   it('binds a channel picked on the site, only one the bot says the caller manages', async () => {
     const db = await table()
     const places: BotRelay = {
-      fetch: async (url) => {
+      fetch: async url => {
         expect(new URL(url).pathname).toBe(BOT_RELAY_PLACES_PATH)
         return Response.json({
           servers: [
@@ -117,12 +117,12 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
               guildId: 'server',
               name: 'The Wastes',
               channels: [
-                { channelId: '300', name: 'rolls', categoryId: 'cat-1', categoryName: 'Salvage' },
-              ],
-            },
-          ],
+                { channelId: '300', name: 'rolls', categoryId: 'cat-1', categoryName: 'Salvage' }
+              ]
+            }
+          ]
         })
-      },
+      }
     }
     await expect(
       bindPicked(db, places, 'rosa', { gameId: 'g-1', channelId: '999' })
@@ -132,16 +132,16 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
     ).rejects.toThrow(NOT_YOURS_TO_BIND)
     expect(await bindPicked(db, places, 'rosa', { gameId: 'g-1', channelId: '300' })).toEqual({
       gameId: 'g-1',
-      gameName: 'Reclamation',
+      gameName: 'Reclamation'
     })
     expect(await bindingForGame(db, 'g-1')).toMatchObject({
       channelId: '300',
-      channelName: 'rolls',
+      channelName: 'rolls'
     })
     // Its category came with it: the Activity launched anywhere in it opens the Game.
     expect((await launchAnswer(db, undefined, 'tam', '301')).game).toBeNull()
     const inCategory: BotRelay = {
-      fetch: async () => Response.json({ categoryId: 'cat-1', guildId: 'server', name: 'x' }),
+      fetch: async () => Response.json({ categoryId: 'cat-1', guildId: 'server', name: 'x' })
     }
     expect((await launchAnswer(db, inCategory, 'tam', '301')).game?.gameId).toBe('g-1')
     // A player still cannot: the pick is the Mediator's.

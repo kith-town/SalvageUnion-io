@@ -11,7 +11,7 @@ import type {
   EnhancedSchemaMetadata,
   RefChassis,
   RefEntity,
-  RefObjectAnyPattern,
+  RefObjectAnyPattern
 } from 'salvageunion-reference'
 import { isBioTitanPattern, toEntityModel } from 'salvageunion-reference'
 import { isLegalStartingPatternOf, resolveEntityPageMeta } from '../../../../../components/index'
@@ -23,7 +23,7 @@ import { itemHref, patternHref, schemaHref } from '../../../../../lib/entityHref
 import {
   entityPageHead,
   metaDescriptionOf,
-  previewDescriptionFor,
+  previewDescriptionFor
 } from '../../../../../lib/entityPageHead'
 import { getReferenceEntityData } from '../../../../../lib/gameData'
 import { dataModifiedFor } from '../../../../../lib/gitDataDates'
@@ -88,14 +88,14 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
         kind: `${hostName} Pattern`,
         stats: [],
         traits: [],
-        summary: firstParagraph || undefined,
+        summary: firstParagraph || undefined
       }),
       componentEmbed: componentEmbedFor(host, pattern),
       crumbs: [
         { name: pluralName, url: `${SITE_URL}${schemaHref(schemaId)}` },
-        { name: hostName, url: hostUrl },
+        { name: hostName, url: hostUrl }
       ],
-      crumb: patternName,
+      crumb: patternName
     }),
     foot: { printings: pageMeta.printings },
     children: (
@@ -108,7 +108,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
         parent={{
           label: pagesCopy('patternOf'),
           entityRef: toEntityModel(host).ref,
-          href: itemHref(schemaId, itemId),
+          href: itemHref(schemaId, itemId)
         }}
         legalStartingPattern={isLegalStartingPatternOf(pattern)}
         build={patternBuildLinkFor(schemaId, host, pattern)}
@@ -122,12 +122,12 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
         )}
         <EntityView item={host} schemaId={schemaId} pattern={pattern} />
       </EntityPageFrame>
-    ),
+    )
   }
 }
 
 export const patternPage: PageModule<Params, Props> = {
   pattern: '/[schemaId]/[itemId]/pattern/[patternId]',
   getStaticPaths: getPatternStaticPaths,
-  page,
+  page
 }

@@ -41,7 +41,7 @@ const SECTION = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[8],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /** The crawler's line in Propose: why it is not a target, then the way to its SP. */
@@ -49,7 +49,7 @@ const CRAWLER_NOTE = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const MUTED_NOTE = { ...MUTED, margin: 0 } satisfies CSSProperties
@@ -62,7 +62,7 @@ const NOTES = {
   lineHeight: 1.45,
   margin: 0,
   overflowWrap: 'anywhere',
-  whiteSpace: 'pre-line',
+  whiteSpace: 'pre-line'
 } satisfies CSSProperties
 
 /**
@@ -101,7 +101,7 @@ export function MediatorTablesAndFeed({
   mediator,
   side,
   actions,
-  notes = true,
+  notes = true
 }: {
   mediator: PlayMediator
   side: SideFeed
@@ -146,7 +146,7 @@ export function PlayMediatorProposeSection({
   targetId,
   onTarget,
   toRef,
-  onCrawler,
+  onCrawler
 }: ProposeProps) {
   const [allOpen, setAllOpen] = useState(false)
   // The crawler is the table runner's to write, never a player's to answer (ADR-038 §5):

@@ -12,7 +12,7 @@ import { routesSCopy } from '../../messages/routes-s'
 
 export const Route = createFileRoute('/s/$id')({
   head: () => ({ meta: [{ title: pageTitle(routesCopy('retiredLink')) }] }),
-  component: RetiredShareLink,
+  component: RetiredShareLink
 })
 
 function RetiredShareLink() {

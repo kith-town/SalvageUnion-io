@@ -19,7 +19,7 @@ import {
   expect,
   jest,
   mock,
-  test,
+  test
 } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { PostRollResult } from 'game-domain/games/discord'
@@ -36,7 +36,7 @@ import { CREW_HERE, crewAt } from './crewFixture'
 let postResult: () => Promise<PostRollResult> = async () => ({
   kind: 'posted',
   channelId: 'c-1',
-  messageId: 'm-1',
+  messageId: 'm-1'
 })
 const postRoll = mock((_args: unknown) => postResult())
 const presence: { here: ReadonlySet<string> | null } = { here: CREW_HERE }
@@ -44,7 +44,7 @@ const presence: { here: ReadonlySet<string> | null } = { here: CREW_HERE }
 const serverMocks = await installServerMocks({
   call: (name, args) => (name === 'channelBindings.postRoll' ? postRoll(args) : undefined),
   // Who the Game's room says is here (`useGamePresence`); a test changes it and rerenders.
-  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => presence.here }) },
+  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => presence.here }) }
 })
 
 const { PlayCrewSection, PlayerTablesAndFeed } = await import('../PlaySideColumn')
@@ -79,7 +79,7 @@ const PROPOSAL = {
   field: 'currentHP',
   after: 5,
   reason: 'shrapnel',
-  ts: NOW - 60_000,
+  ts: NOW - 60_000
 }
 
 /** The Games reads answered, and the Game room's records served, as these reads answer. */
@@ -92,8 +92,8 @@ function answers(over: Record<string, unknown> = {}) {
         ts: NOW - 30_000,
         description: 'Mags · Core Mechanic · 20 · Nailed it',
         actorName: 'Mags',
-        source: 'play',
-      },
+        source: 'play'
+      }
     ],
     'changeLog.alerts': [],
     'ops.pending': [PROPOSAL],
@@ -103,7 +103,7 @@ function answers(over: Record<string, unknown> = {}) {
     'seats.forGame': [],
     'channelBindings.current': BOUND,
     'safety.stopSign': null,
-    ...over,
+    ...over
   }
   setQueryAnswers(all)
   serveReads(GAME, all)
@@ -114,14 +114,14 @@ function playFor(target: PlayTarget, canWrite: boolean): Play {
     id: 'bonesaw',
     name: 'Bonesaw',
     callsign: 'Bonesaw',
-    gameId: target.gameId,
+    gameId: target.gameId
   })
   return {
     target,
     pilot,
     situation: 'onFoot',
     canWrite,
-    readOnly: canWrite ? null : { stamp: 'Offline · read-only', says: 'offline' },
+    readOnly: canWrite ? null : { stamp: 'Offline · read-only', says: 'offline' }
   } as unknown as Play
 }
 
@@ -137,14 +137,14 @@ async function renderSide(
     pilotId: 'bonesaw',
     gameId,
     gameName: gameId === null ? null : 'Rust Belt Run',
-    mediator,
+    mediator
   }
   const tree = () => (
     <SyncContext.Provider
       value={{
         status,
         canWrite,
-        outdated: false,
+        outdated: false
       }}
     >
       <ShowSheetContext.Provider value={show}>
@@ -168,7 +168,7 @@ const feed = () => within(screen.getByRole('list', { name: 'Feed' }))
 const feedLines = () =>
   feed()
     .getAllByRole('listitem')
-    .map((li) => li.textContent ?? '')
+    .map(li => li.textContent ?? '')
 
 async function roll(rolls: number[]) {
   await act(async () => {
@@ -176,7 +176,7 @@ async function roll(rolls: number[]) {
       tableName: 'Core Mechanic',
       rolls,
       label: 'Core Mechanic',
-      outcome: 'Success',
+      outcome: 'Success'
     })
   })
 }
@@ -204,30 +204,30 @@ describe('the Crew (play.md §7)', () => {
     await renderSide()
     const crew = within(screen.getByRole('list', { name: 'Crew' }))
     const links = crew.getAllByRole('button', { name: /Open their sheet/ })
-    expect(links.map((l) => l.getAttribute('aria-label'))).toEqual([
+    expect(links.map(l => l.getAttribute('aria-label'))).toEqual([
       'Mags, here, Boarded · Atlas, SP 22, fine, HP 10/10, AP 5/5, SP 22/26, EP 6/6, Heat 0/9. Open their sheet',
       'Rook, here, On foot, Injured, HP 4/10, AP 5/5. Open their sheet',
-      'Wren, away, Boarded · Mule, SP 26, fine, HP 10/10, AP 5/5, SP 26/26, EP 6/6, Heat 0/9. Open their sheet',
+      'Wren, away, Boarded · Mule, SP 26, fine, HP 10/10, AP 5/5, SP 26/26, EP 6/6, Heat 0/9. Open their sheet'
     ])
     expect(crew.getByText('▲ HP')).toBeTruthy()
     // A crewmate's name is whole (R56, r2 I3): its Mini wraps its chips rather than cut it.
     const pills = [
-      ...screen.getByRole('list', { name: 'Crew' }).querySelectorAll('.su-entity-mini__pill'),
+      ...screen.getByRole('list', { name: 'Crew' }).querySelectorAll('.su-entity-mini__pill')
     ]
     expect(pills).toHaveLength(3)
-    expect(pills.every((pill) => pill.hasAttribute('data-whole-name'))).toBe(true)
+    expect(pills.every(pill => pill.hasAttribute('data-whole-name'))).toBe(true)
     // Presence is a chip on each crewmate's Mini (ruleset §1.3): two here, one away.
     expect(crew.getAllByText('Here')).toHaveLength(2)
     expect(crew.getByText('Away')).toBeTruthy()
     // The away one is dimmed (`data-away`), the two here are not.
     const lines = [...screen.getByRole('list', { name: 'Crew' }).querySelectorAll('li')]
-    expect(lines.filter((li) => li.dataset.away === 'true')).toHaveLength(1)
+    expect(lines.filter(li => li.dataset.away === 'true')).toHaveLength(1)
     // On foot is the pair's form (the pilot's Mini, MECH chip), never a chip of its own,
     // so a crewmate's name keeps its room beside their mech's.
     expect(crew.queryByText('On foot')).toBeNull()
     // Each line is a Mini, never a listing Compact.
     expect(document.querySelectorAll('[data-play-list] .su-entity-compact')).toHaveLength(0)
-    expect(crew.getAllByRole('listitem').every((li) => li.querySelector('.su-entity-mini'))).toBe(
+    expect(crew.getAllByRole('listitem').every(li => li.querySelector('.su-entity-mini'))).toBe(
       true
     )
   })
@@ -244,7 +244,7 @@ describe('the Crew (play.md §7)', () => {
 
       // Rook climbs into Mule, healed; Mags takes a hit. The crew read answers anew.
       const crew = crewAt()
-      crew.pilots = crew.pilots.map((p) => {
+      crew.pilots = crew.pilots.map(p => {
         if (p.linkId === 'rook') {
           return {
             ...p,
@@ -252,7 +252,7 @@ describe('the Crew (play.md §7)', () => {
             mechId: 'mule',
             currentHP: 10,
             status: { ...p.status, injured: false },
-            attention: false,
+            attention: false
           }
         }
         if (p.linkId === 'mags') {
@@ -282,7 +282,7 @@ describe('the Crew (play.md §7)', () => {
   test('tapping a crewmate puts their pilot’s sheet on the screen (play.md §18)', async () => {
     answers()
     const shown: SheetTarget[] = []
-    await renderSide({}, 'live', (t) => shown.push(t))
+    await renderSide({}, 'live', t => shown.push(t))
     const mags = screen.getByRole('button', { name: /^Mags, here/ })
     await act(async () => mags.click())
     expect(shown).toEqual([{ kind: 'pilot', id: expect.any(String), name: 'Mags' }])
@@ -303,7 +303,7 @@ describe('the Crew (play.md §7)', () => {
     expect(crew.getAllByText('Up now')).toHaveLength(1)
     expect(
       crew.getByRole('button', {
-        name: 'Mags, here, Boarded · Atlas, SP 22, fine, HP 10/10, AP 5/5, SP 22/26, EP 6/6, Heat 0/9, Up now. Open their sheet',
+        name: 'Mags, here, Boarded · Atlas, SP 22, fine, HP 10/10, AP 5/5, SP 22/26, EP 6/6, Heat 0/9, Up now. Open their sheet'
       })
     ).toBeTruthy()
     cleanup()
@@ -331,7 +331,7 @@ describe('the Feed (play.md §8)', () => {
     expect(feedLines()).toEqual([
       expect.stringContaining('Mediator proposes Bonesaw HP → 5'),
       expect.stringContaining('You · Core Mechanic · 14 · Success'),
-      expect.stringContaining('Mags · Core Mechanic · 20 · Nailed it'),
+      expect.stringContaining('Mags · Core Mechanic · 20 · Nailed it')
     ])
   })
 
@@ -344,7 +344,7 @@ describe('the Feed (play.md §8)', () => {
     await waitFor(() =>
       expect(acts).toEqual([{ gameId: GAME, name: 'ops.accept', args: { opId: 'p-1' } }])
     )
-    expect(feedLines().some((line) => line.includes('Applied'))).toBe(false)
+    expect(feedLines().some(line => line.includes('Applied'))).toBe(false)
   })
 
   test('solo shows only my own', async () => {
@@ -364,7 +364,7 @@ describe('Discord (play.md §9)', () => {
     expect(postRoll.mock.calls[0]?.[0]).toEqual({
       gameId: GAME,
       pilotId: 'bonesaw',
-      roll: { tableName: 'Core Mechanic', rolls: [14] },
+      roll: { tableName: 'Core Mechanic', rolls: [14] }
     })
     await waitFor(() => expect(feed().getByText('Posted')).toBeTruthy())
   })
@@ -383,9 +383,9 @@ describe('Discord (play.md §9)', () => {
     })
     expect(postRoll).toHaveBeenCalledTimes(1)
     expect(postRoll.mock.calls[0]?.[0]).toMatchObject({
-      roll: { tableName: 'Core Mechanic', rolls: [14] },
+      roll: { tableName: 'Core Mechanic', rolls: [14] }
     })
-    expect(feedLines().some((line) => line.startsWith('You · 120mm Cannon · 14 · Success'))).toBe(
+    expect(feedLines().some(line => line.startsWith('You · 120mm Cannon · 14 · Success'))).toBe(
       true
     )
   })
@@ -397,12 +397,12 @@ describe('Discord (play.md §9)', () => {
       recordPlayChange('Vent · Heat 6→0, Vulnerable')
     })
     // My own line carries its time, as the table's do (r5 A9).
-    expect(feedLines().some((line) => line.startsWith('You · Vent · Heat 6→0, Vulnerable'))).toBe(
+    expect(feedLines().some(line => line.startsWith('You · Vent · Heat 6→0, Vulnerable'))).toBe(
       true
     )
     const vent = feed()
       .getAllByRole('listitem')
-      .find((li) => li.textContent?.startsWith('You · Vent'))
+      .find(li => li.textContent?.startsWith('You · Vent'))
     expect(vent?.querySelector('time')).not.toBeNull()
     expect(postRoll).not.toHaveBeenCalled()
   })
@@ -412,7 +412,7 @@ describe('Discord (play.md §9)', () => {
     postResult = async () => ({
       kind: 'failed',
       channelId: 'c-1',
-      message: 'The Discord bot could not be reached.',
+      message: 'The Discord bot could not be reached.'
     })
     await renderSide()
     await roll([14])
@@ -492,19 +492,19 @@ describe('the Tables (play.md §8)', () => {
     await renderSide()
     // A list of roll table Minis, one a line; the open one is the pressed toggle.
     const pins = within(screen.getByRole('list', { name: 'Pinned tables' }))
-    expect(pins.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+    expect(pins.getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual([
       'Core Mechanic',
       'Critical Damage',
       'Reactor Overload',
       'Critical Injury',
-      'Group Initiative',
+      'Group Initiative'
     ])
     const damage = pins.getByRole('button', { name: 'Critical Damage' })
     expect(damage.getAttribute('aria-pressed')).toBe('false')
     await act(async () => damage.click())
     expect(damage.getAttribute('aria-pressed')).toBe('true')
     const rollButton = await screen.findByRole('button', {
-      name: /Roll the die on Critical Damage/,
+      name: /Roll the die on Critical Damage/
     })
     await act(async () => rollButton.click())
     await waitFor(() => expect(feed().getByText(/^You · Critical Damage · \d+ · /)).toBeTruthy())
@@ -521,9 +521,7 @@ describe('the Tables (play.md §8)', () => {
       find.dispatchEvent(new Event('input', { bubbles: true }))
     })
     const found = within(screen.getByRole('list', { name: 'Tables found' }))
-    expect(found.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toContain(
-      'Rumour'
-    )
+    expect(found.getAllByRole('button').map(b => b.getAttribute('aria-label'))).toContain('Rumour')
   })
 })
 
@@ -534,7 +532,7 @@ describe('read-only (play.md §7)', () => {
     expect(
       (
         feed().getByRole('button', {
-          name: 'Accept: Mediator proposes Bonesaw HP → 5',
+          name: 'Accept: Mediator proposes Bonesaw HP → 5'
         }) as HTMLButtonElement
       ).disabled
     ).toBe(true)
@@ -544,7 +542,7 @@ describe('read-only (play.md §7)', () => {
     // Nothing failed, and Discord is not what it waits on.
     expect(feed().queryByRole('alert')).toBeNull()
     const retry = feed().getByRole('button', {
-      name: 'Try again: send Core Mechanic to the table',
+      name: 'Try again: send Core Mechanic to the table'
     }) as HTMLButtonElement
     expect(retry.disabled).toBe(true)
   })
@@ -555,7 +553,7 @@ describe('read-only (play.md §7)', () => {
       pilotId: 'bonesaw',
       gameId: GAME,
       gameName: 'Rust Belt Run',
-      mediator: false,
+      mediator: false
     }
     const tree = (live: boolean) => (
       <SyncContext.Provider

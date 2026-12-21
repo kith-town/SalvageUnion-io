@@ -11,7 +11,7 @@ function entry(name: string, text = name.toLowerCase()): CompactSearchEntry {
     slug: name.toLowerCase().replace(/\s+/g, '-'),
     schemaName: 'systems',
     schemaTitle: 'Systems',
-    text,
+    text
   }
 }
 
@@ -21,12 +21,12 @@ const INDEX = [
   entry('Laser'),
   entry('Heavy Laser'),
   entry('Hellfire Missiles'),
-  entry('Scrap Cannon', 'scrap cannon fires scrap and the odd laser'),
+  entry('Scrap Cannon', 'scrap cannon fires scrap and the odd laser')
 ]
 
 describe('searchCompactIndex', () => {
   test('ranks by the shared name-priority tiers', () => {
-    const names = searchCompactIndex(INDEX, { query: 'laser' }).map((r) => r.entityName)
+    const names = searchCompactIndex(INDEX, { query: 'laser' }).map(r => r.entityName)
     // exact (100) → prefix (50) → contains (25, twice) → prose-only hit (0).
     expect(names[0]).toBe('Laser')
     expect(names[1]).toBe('Laser Rifle')
@@ -42,7 +42,7 @@ describe('searchCompactIndex', () => {
           nameText,
           loweredQuery: 'heavy laser',
           tokens: ['heavy', 'laser'],
-          usedTypo: false,
+          usedTypo: false
         })
       )
     }
@@ -66,16 +66,16 @@ describe('searchCompactIndex', () => {
       schemaName: 'guides',
       pattern: {
         href: '/guides/crawler-downtime/#train-your-pilot',
-        kind: 'Rule · Crawler Downtime',
+        kind: 'Rule · Crawler Downtime'
       },
-      rule: true,
+      rule: true
     }
     const guide: CompactSearchEntry = {
       ...entry('Crawler Downtime', 'crawler downtime tp training points'),
-      schemaName: 'guides',
+      schemaName: 'guides'
     }
     const names = (query: string) =>
-      searchCompactIndex([rule, guide], { query }).map((r) => r.entityName)
+      searchCompactIndex([rule, guide], { query }).map(r => r.entityName)
     expect(names('tp')).toEqual(['Training Points', 'Crawler Downtime'])
     expect(names('training points')).toEqual(['Training Points', 'Crawler Downtime'])
     expect(searchCompactIndex([rule, guide], { query: 'tp' })[0]?.pattern?.href).toBe(
@@ -87,7 +87,7 @@ describe('searchCompactIndex', () => {
 describe('aboveFloor: the dropdown leaves out what only mentions the query (SB6-28)', () => {
   test('"pinning" is Pinning, never the entries whose words say it', () => {
     const results = aboveFloor(searchCompactIndex(buildSearchIndexEntries(), { query: 'pinning' }))
-    const names = results.map((r) => r.entityName)
+    const names = results.map(r => r.entityName)
     expect(names[0]).toBe('Pinning')
     for (const prose of ['Retreat', 'Leviathan', 'Mazona']) expect(names).not.toContain(prose)
   })
@@ -104,14 +104,14 @@ describe('a question finds the rules term it holds (r7 E1)', () => {
   const first = (query: string, n = 1) =>
     aboveFloor(searchCompactIndex(index, { query }))
       .slice(0, n)
-      .map((r) => `${r.entityName} (${r.schemaName})`)
+      .map(r => `${r.entityName} (${r.schemaName})`)
 
   test('the term leads the phrase it is in', () => {
     expect(first('overheat mech')).toEqual(['Overheat (traits)'])
     expect(first('what happens when my mech overheats')).toEqual(['Overheat (traits)'])
     expect(first('how far can my mech move', 2).sort()).toEqual([
       'Map Movement (guides)',
-      'Move (keywords)',
+      'Move (keywords)'
     ])
   })
 
@@ -121,7 +121,7 @@ describe('a question finds the rules term it holds (r7 E1)', () => {
 
   test('the prose that holds the rest stays under the term', () => {
     const names = aboveFloor(searchCompactIndex(index, { query: 'overheat mech' })).map(
-      (r) => r.entityName
+      r => r.entityName
     )
     expect(names).toContain('Pushing a Mech')
   })
@@ -132,9 +132,9 @@ describe("'pilot bay' offers the Crawler Bay and the Reference's section (RR7-16
     const results = aboveFloor(
       searchCompactIndex(buildSearchIndexEntries(), { query: 'pilot bay' })
     )
-    expect(results.map((r) => r.pattern?.href ?? r.schemaName).slice(0, 2)).toEqual([
+    expect(results.map(r => r.pattern?.href ?? r.schemaName).slice(0, 2)).toEqual([
       'crawler-bays',
-      '/pilots/',
+      '/pilots/'
     ])
   })
 })

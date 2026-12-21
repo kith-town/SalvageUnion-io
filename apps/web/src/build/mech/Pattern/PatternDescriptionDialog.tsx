@@ -13,7 +13,7 @@ import { mechCopy } from '../../../messages/build-mech'
 const BODY = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 const FIELD = { width: '100%' } satisfies CSSProperties
 
@@ -30,7 +30,7 @@ export function PatternDescriptionDialog({ open, onClose, name, description, sav
   return (
     <ModalShell
       open={open}
-      onOpenChange={(next) => !next && onClose()}
+      onOpenChange={next => !next && onClose()}
       title={mechCopy('editDescriptionOf', { name })}
       width="default"
     >
@@ -43,7 +43,7 @@ export function PatternDescriptionDialog({ open, onClose, name, description, sav
 function Body({ description, save, onClose }: Pick<Props, 'description' | 'save' | 'onClose'>) {
   const [text, setText] = useState(description)
   const write = useServerAction((next: string) => save(next), {
-    failure: mechCopy('descriptionNotSaved'),
+    failure: mechCopy('descriptionNotSaved')
   })
 
   async function confirm() {
@@ -61,7 +61,7 @@ function Body({ description, save, onClose }: Pick<Props, 'description' | 'save'
         aria-label={mechCopy('patternDescription')}
         placeholder={mechCopy('whatItIsForAnd')}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={e => setText(e.target.value)}
         rows={5}
         autoFocus
         style={FIELD}

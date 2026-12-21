@@ -143,7 +143,7 @@
    so every band draws its noise once at one size; the hatch is one tile the
    size of the paint, so its stripes never restart. */
 .su-chapter-band[data-band-grain]
-:is(.su-chapter-band__plate, .su-chapter-band__title:not(.su-chapter-band__plate > *))::before {
+  :is(.su-chapter-band__plate, .su-chapter-band__title:not(.su-chapter-band__plate > *))::before {
   background-color: var(--su-strip);
   background-image: var(--su-strip-grain), var(--su-strip-image, none);
   background-origin: border-box;

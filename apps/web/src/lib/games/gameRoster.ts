@@ -132,7 +132,7 @@ export type TableCapabilities = {
  */
 export function isTableRunner(viewerId: string | null, members: readonly GameMember[]): boolean {
   if (viewerId === null) return false
-  const me = members.find((m) => m.userId === viewerId)
+  const me = members.find(m => m.userId === viewerId)
   if (me === undefined) return false
   return runsTable(me)
 }
@@ -151,7 +151,7 @@ export function tableCapabilities(args: {
 }): TableCapabilities {
   const tableRunner = isTableRunner(args.viewerId, args.members)
   const hasCrawler = args.crawlerCount > 0
-  const canAddCrew = args.viewerId !== null && args.members.some((m) => m.userId === args.viewerId)
+  const canAddCrew = args.viewerId !== null && args.members.some(m => m.userId === args.viewerId)
 
   return {
     tableRunner,
@@ -159,7 +159,7 @@ export function tableCapabilities(args: {
     canRaiseCrawler: tableRunner,
     canAddCrew,
     addCrewBlocked: canAddCrew ? null : libGamesCopy('onlyMembersCanBring'),
-    canOfferUnassigned: tableRunner,
+    canOfferUnassigned: tableRunner
   }
 }
 
@@ -206,11 +206,11 @@ export function moveDestinations(args: {
   const shelf: MoveDestination = { container: { kind: 'shelf' }, label: homeName(args.kind) }
   const toGame = (g: MoveTargetGame): MoveDestination => ({
     container: { kind: 'game', gameId: g._id },
-    label: g.name,
+    label: g.name
   })
   const { current } = args
   const currentGame =
-    current.kind === 'game' ? args.games.find((g) => g._id === current.gameId) : undefined
+    current.kind === 'game' ? args.games.find(g => g._id === current.gameId) : undefined
   // A record filed under a Game the viewer is not in (left, or a v13 phantom)
   // is shown as such rather than as Shelves, which would lie about where it is.
   const here: MoveDestination =
@@ -220,15 +220,15 @@ export function moveDestinations(args: {
         ? toGame(currentGame)
         : { container: current, label: libGamesCopy('unknownGame') }
   const others = (destinations: MoveDestination[]) =>
-    destinations.filter((d) => !sameContainer(d.container, current))
+    destinations.filter(d => !sameContainer(d.container, current))
 
   if (args.kind !== 'crawler') {
     return [here, ...others([shelf, ...args.games.map(toGame)])]
   }
   if (current.kind === 'shelf') {
-    return [here, ...others(args.games.filter((g) => g.tableRunner).map(toGame))]
+    return [here, ...others(args.games.filter(g => g.tableRunner).map(toGame))]
   }
-  const runsThisTable = args.games.some((g) => g._id === current.gameId && g.tableRunner)
+  const runsThisTable = args.games.some(g => g._id === current.gameId && g.tableRunner)
   return runsThisTable ? [here, shelf] : [here]
 }
 
@@ -249,9 +249,9 @@ export type RosterColumnGroups = {
  * is the one a reader looks for. The order is otherwise the listing's.
  */
 export function groupColumn(rows: readonly RosterRow[]): RosterColumnGroups {
-  const yours = rows.filter((row) => row.owner?.mine === true)
+  const yours = rows.filter(row => row.owner?.mine === true)
   const others = rows
-    .filter((row) => row.owner?.mine !== true)
+    .filter(row => row.owner?.mine !== true)
     .sort((a, b) => Number(b.primary) - Number(a.primary))
   return { yours, others }
 }
@@ -319,14 +319,14 @@ export function ownableRows(args: {
   members: readonly GameMember[]
   localIds: ReadonlySet<string>
 }): RosterRow[] {
-  const namesById = new Map(args.members.map((m) => [m.userId, m.displayName]))
+  const namesById = new Map(args.members.map(m => [m.userId, m.displayName]))
   const lookup = { viewerId: args.viewerId, namesById }
   const memberOfGame = args.viewerId !== null
   // Mirrors `ownership.assign` and `unassign`: the table runner places and
   // takes back any pilot or mech in the Game.
   const tableRunner = isTableRunner(args.viewerId, args.members)
 
-  return args.rows.map((row) => {
+  return args.rows.map(row => {
     const owner = ownerChipFor(row.ownerId, lookup)
     const mine = owner.mine
     // A template pre-gen has no app id: an assigned one is held here under its
@@ -347,13 +347,13 @@ export function ownableRows(args: {
       can: {
         openSheet: mine,
         assignSelf: memberOfGame && owner.unassigned,
-        assignTo: tableRunner ? args.members.filter((m) => m.userId !== row.ownerId) : [],
+        assignTo: tableRunner ? args.members.filter(m => m.userId !== row.ownerId) : [],
         unassign: !owner.unassigned && (mine || tableRunner),
         scrap: false,
         makePrimary: false,
         removeFromGame: mine,
-        delete: mine,
-      },
+        delete: mine
+      }
     }
   })
 }
@@ -371,7 +371,7 @@ export function crawlerRows(args: {
   /** The listing's `primaryCrawlerId` — the Game's primary, or null. */
   primaryCrawlerId?: string | null
 }): RosterRow[] {
-  return args.rows.map((row) => {
+  return args.rows.map(row => {
     const primary = row._id === args.primaryCrawlerId
     return {
       kind: 'crawler' as const,
@@ -396,8 +396,8 @@ export function crawlerRows(args: {
         // A crawler is destroyed by scrapping it, which is the table runner's act
         // and already has its own control. A second delete verb beside it would
         // be the same destruction under a name the rules do not use.
-        delete: false,
-      },
+        delete: false
+      }
     }
   })
 }

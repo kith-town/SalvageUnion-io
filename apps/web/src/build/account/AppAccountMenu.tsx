@@ -9,7 +9,7 @@ import { useSignOut } from './useSignOut'
 
 /** Suggest or report, a chunk of its own: fetched when it first opens. */
 const FeedbackDialog = lazy(() =>
-  import('./FeedbackDialog').then((m) => ({ default: m.FeedbackDialog }))
+  import('./FeedbackDialog').then(m => ({ default: m.FeedbackDialog }))
 )
 
 /**

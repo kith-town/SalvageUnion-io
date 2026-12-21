@@ -38,7 +38,7 @@ export const ExportBundleSchema = z.object({
      * Built NPCs (ADR-044). Defaulted, as the arrays below are, so a bundle
      * written before NPCs existed still imports.
      */
-    npcs: z.array(NpcSchema).default([]),
+    npcs: z.array(NpcSchema).default([])
   }),
   softLinks: z.array(SoftLinkSchema),
   /**
@@ -53,7 +53,7 @@ export const ExportBundleSchema = z.object({
    * silently dropped GM tray state). Defaulted so bundles written before this
    * field existed still import cleanly.
    */
-  encounterNpcs: z.array(EncounterNpcSchema).default([]),
+  encounterNpcs: z.array(EncounterNpcSchema).default([])
 })
 
 export type ExportBundle = z.infer<typeof ExportBundleSchema>

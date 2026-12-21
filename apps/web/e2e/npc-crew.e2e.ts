@@ -23,7 +23,7 @@ function medBayCrew(page: Page) {
 }
 
 test('design an NPC from a template, crew a bay with it, and give the bay back', async ({
-  page,
+  page
 }) => {
   await buildCrawler(page, 'Tin Lizzy')
 
@@ -64,7 +64,7 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
   await page.getByRole('button', { name: 'Design Med Bay crew' }).click()
   await page.getByRole('button', { name: 'Assign Sergeant Kessler to Med Bay' }).click()
   await expect(page.getByRole('radio', { name: 'Med Bay: Sergeant Kessler' })).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
 
   // The bay's line names the NPC in place of its inline crew.
@@ -79,7 +79,7 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
   await page.getByRole('radio', { name: 'Med Bay: Sergeant Kessler' }).click()
   await page.getByRole('button', { name: 'Unassign Sergeant Kessler from Med Bay' }).click()
   await expect(page.getByRole('button', { name: 'Design Med Bay crew' })).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
 
   await openSheetFor(page, 'Tin Lizzy')

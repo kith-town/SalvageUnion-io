@@ -16,5 +16,5 @@ export const playCommand = {
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {
     await interaction.launchActivity()
-  },
+  }
 }

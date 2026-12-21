@@ -46,7 +46,7 @@ export function sessionsToShow(
   live: readonly LiveSession[],
   storage: TabStorage | null
 ): LiveSession[] {
-  return live.filter((session) => {
+  return live.filter(session => {
     try {
       return storage?.getItem(sessionKey(session)) == null
     } catch {
@@ -79,8 +79,8 @@ export function liveSessionsOf(answer: unknown): LiveSession[] {
         name,
         startedAt: typeof startedAt === 'number' ? startedAt : null,
         ...(mediator === true ? { mediator: true } : {}),
-        ...(typeof pilotId === 'string' ? { pilotId } : {}),
-      },
+        ...(typeof pilotId === 'string' ? { pilotId } : {})
+      }
     ]
   })
 }

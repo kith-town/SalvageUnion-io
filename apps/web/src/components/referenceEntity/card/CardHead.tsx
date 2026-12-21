@@ -52,7 +52,7 @@ export function CardHead({
   controls,
   affordance,
   grain,
-  overflow,
+  overflow
 }: CardHeadProps) {
   return (
     <Head
@@ -64,7 +64,7 @@ export function CardHead({
         background: bandColor ?? 'var(--color-paper)',
         color: titleColor ?? 'var(--color-ink)',
         ink: fill === 'ink',
-        ...(grain ? { grain } : {}),
+        ...(grain ? { grain } : {})
       }}
       tier={numeral}
       chips={chips}

@@ -48,7 +48,7 @@ import {
   SlabSection,
   Stat,
   TechLevel,
-  Text,
+  Text
 } from '../../components/index'
 import type { UnitRow } from '../../components/shared/UnitRow'
 import { useConfirm } from '../../components/shared/useConfirm'
@@ -64,7 +64,7 @@ import {
   groupColumn,
   ownableRows,
   rosterSheetHref,
-  tableCapabilities,
+  tableCapabilities
 } from '../../lib/games/gameRoster'
 import { gauge, pool } from '../../lib/units/crewPair'
 import { techLevelReading, VITAL } from '../../lib/units/readings'
@@ -105,7 +105,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   const [pairing, setPairing] = useState<{ id: string; name: string } | null>(null)
   // The pilot "Change Mech…" is open for, and the Mech they fly now.
   const [meching, setMeching] = useState<{ id: string; flies: string | undefined } | null>(null)
-  const softLinks = useUnits((s) => s.softLinks)
+  const softLinks = useUnits(s => s.softLinks)
   const go = useGo()
 
   const members = useTableRead('games.members', { gameId })
@@ -116,7 +116,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   const seated = useTableRead('seats.forGame', { gameId })
 
   const makePrimary = useServerAction(useGamesCall('games.setPrimaryCrawler'), {
-    failure: playGamesCopy('primaryCrawlerFailed'),
+    failure: playGamesCopy('primaryCrawlerFailed')
   })
   const busy = makePrimary.pending
   const error = makePrimary.error
@@ -133,7 +133,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   const caps = tableCapabilities({
     viewerId,
     members: roster,
-    crawlerCount: listing?.crawlers.length ?? 0,
+    crawlerCount: listing?.crawlers.length ?? 0
   })
 
   const pilots = ownableRows({
@@ -141,7 +141,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     rows: listing?.pilots ?? [],
     viewerId,
     members: roster,
-    localIds: new Set(localPilots.map((p) => p.id)),
+    localIds: new Set(localPilots.map(p => p.id))
   })
   // A piloted mech rides its pilot's row (`rowChips`) only, where it is held
   // as its pilot is: both one member's, or both free, as a template's pairs
@@ -149,7 +149,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   // otherwise it keeps a row of its own, so its seal or menu can set it right.
   const idOf = (row: { appId: string | null; body: unknown }) =>
     row.appId ?? bodyIdOf(row.body) ?? ''
-  const holderOf = new Map((listing?.pilots ?? []).map((p) => [idOf(p), p.ownerId]))
+  const holderOf = new Map((listing?.pilots ?? []).map(p => [idOf(p), p.ownerId]))
   // The Pilot each Mech is listed under: the one aboard it, else its assigned one (r8 C5).
   const pilotOf = new Map(
     listing === undefined
@@ -164,16 +164,16 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   }
   const mechs = ownableRows({
     kind: 'mech',
-    rows: (listing?.mechs ?? []).filter((m) => !ridesItsPilot(m)),
+    rows: (listing?.mechs ?? []).filter(m => !ridesItsPilot(m)),
     viewerId,
     members: roster,
-    localIds: new Set(localMechs.map((m) => m.id)),
+    localIds: new Set(localMechs.map(m => m.id))
   })
   const crawlers = crawlerRows({
     rows: listing?.crawlers ?? [],
     tableRunner: caps.tableRunner,
-    localIds: new Set(localCrawlers.map((c) => c.id)),
-    primaryCrawlerId: listing?.primaryCrawlerId ?? null,
+    localIds: new Set(localCrawlers.map(c => c.id)),
+    primaryCrawlerId: listing?.primaryCrawlerId ?? null
   })
   // The seats are no section of their own: each pilot's HP and mech ride its row, the
   // head counts the assigned ones, the crawler's row its vitals.
@@ -181,8 +181,8 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     listing === undefined || members === undefined
       ? null
       : seatRows(listing, members, viewerId, vitals)
-  const seatOf = new Map<string, SeatRow>(seats?.rows.map((seat) => [seat.key, seat]) ?? [])
-  const crawlerOf = new Map((listing?.crawlers ?? []).map((c) => [c._id as string, readCrawler(c)]))
+  const seatOf = new Map<string, SeatRow>(seats?.rows.map(seat => [seat.key, seat]) ?? [])
+  const crawlerOf = new Map((listing?.crawlers ?? []).map(c => [c._id as string, readCrawler(c)]))
 
   /**
    * A row's readings and linked units: a pilot's seat (HP, its mech), a
@@ -197,7 +197,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     if (row.kind === 'mech') {
       // A mech on its own row reads its vitals as one
       // riding its pilot's row does, in the same order: TL, SP, EP, Heat.
-      const live = vitals?.mechs.find((m) => m._id === row.serverId)
+      const live = vitals?.mechs.find(m => m._id === row.serverId)
       return live == null
         ? {}
         : {
@@ -205,19 +205,19 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
               ...techLevelReading(live.techLevel),
               ...pool(VITAL.sp, live.currentSP, live.maxSP),
               ...pool(VITAL.ep, live.currentEP, live.maxEP),
-              ...gauge(VITAL.heat, live.currentHeat, live.maxHeat),
-            ],
+              ...gauge(VITAL.heat, live.currentHeat, live.maxHeat)
+            ]
           }
     }
     if (row.kind !== 'pilot') return {}
     const seat = seatOf.get(row.serverId)
     if (!seat?.pilot) return {}
     const { mech, mechHref } = seat.pilot
-    const live = vitals?.pilots.find((p) => p._id === row.serverId)
+    const live = vitals?.pilots.find(p => p._id === row.serverId)
     const mechLive =
       live?.mechId == null
         ? undefined
-        : vitals?.mechs.find((m) => (m.linkId ?? m._id) === live.mechId)
+        : vitals?.mechs.find(m => (m.linkId ?? m._id) === live.mechId)
     return {
       ...(seat.hp === null ? {} : { readings: [{ label: playGamesCopy('hp'), value: seat.hp }] }),
       // The mech the pilot is assigned, its header-only Mini opening its sheet,
@@ -237,12 +237,12 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
                       ...techLevelReading(mechLive.techLevel),
                       ...pool(VITAL.sp, mechLive.currentSP, mechLive.maxSP),
                       ...pool(VITAL.ep, mechLive.currentEP, mechLive.maxEP),
-                      ...gauge(VITAL.heat, mechLive.currentHeat, mechLive.maxHeat),
+                      ...gauge(VITAL.heat, mechLive.currentHeat, mechLive.maxHeat)
                     ]
-                  : [],
-              },
-            ],
-          }),
+                  : []
+              }
+            ]
+          })
     }
   }
 
@@ -253,16 +253,16 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   function rowMenu(row: RosterRow): HeaderMenuItem[][] {
     const act = (run: () => void) => (busy ? undefined : run)
     const verbs: HeaderMenuItem[] = [
-      { id: 'open', label: playGamesCopy('openSheet'), onSelect: () => go(rosterSheetHref(row)) },
+      { id: 'open', label: playGamesCopy('openSheet'), onSelect: () => go(rosterSheetHref(row)) }
     ]
     // Taking a free one is the row's Assign to me button (`OwnerSeal`), and
     // the menu says it in the same words (r3 L3); the table runner's own row
     // of that name is among their Assign to… rows below.
-    if (row.can.assignSelf && !row.can.assignTo.some((member) => member.userId === viewerId)) {
+    if (row.can.assignSelf && !row.can.assignTo.some(member => member.userId === viewerId)) {
       verbs.push({
         id: 'assign-self',
         label: playGamesCopy('assignToMe'),
-        onSelect: act(() => rowActions.assignSelf(row)),
+        onSelect: act(() => rowActions.assignSelf(row))
       })
     }
     // Any holder may hand back, not just the table runner: ADR-030 §4 makes an
@@ -271,7 +271,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
       verbs.push({
         id: 'unassign',
         label: playGamesCopy('unassign'),
-        onSelect: act(() => rowActions.unassign(row)),
+        onSelect: act(() => rowActions.unassign(row))
       })
     }
     // Pair your mech with a pilot of yours here: the link is the mech's to
@@ -280,11 +280,11 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     // their sheet (`AssignPicker`, which also offers your Training Bay's).
     if (row.kind === 'pilot' && row.owner?.mine === true && row.localId !== null) {
       const pilotId = row.localId
-      const flies = softLinks.find((l) => l.type === 'mech-to-pilot' && l.to.id === pilotId)
+      const flies = softLinks.find(l => l.type === 'mech-to-pilot' && l.to.id === pilotId)
       verbs.push({
         id: 'change-mech',
         label: playGamesCopy(flies === undefined ? 'assignAMech' : 'changeMech'),
-        onSelect: act(() => setMeching({ id: pilotId, flies: flies?.from.id })),
+        onSelect: act(() => setMeching({ id: pilotId, flies: flies?.from.id }))
       })
     }
     if (row.kind === 'mech' && row.owner?.mine === true && row.localId !== null) {
@@ -292,7 +292,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
       verbs.push({
         id: 'assign-pilot',
         label: playGamesCopy('assignToAPilot'),
-        onSelect: act(() => setPairing(mech)),
+        onSelect: act(() => setPairing(mech))
       })
     }
     if (row.can.makePrimary) {
@@ -303,9 +303,9 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
           () =>
             void makePrimary.run({
               gameId: gameId,
-              crawlerId: row.serverId,
+              crawlerId: row.serverId
             })
-        ),
+        )
       })
     }
     // An unused pre-gen leaves the roster for the Mediator's Training Bay,
@@ -313,7 +313,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     if (row.kind === 'pilot' && row.owner?.unassigned && pregens?.includes(row.serverId)) {
       const pilotId = row.appId ?? bodyIdOf(row.body) ?? row.serverId
       const flown = (listing?.mechs ?? []).find(
-        (m) => pilotOf.get(idOf(m)) === pilotId && m.ownerId === null
+        m => pilotOf.get(idOf(m)) === pilotId && m.ownerId === null
       )
       const mech =
         flown === undefined
@@ -322,7 +322,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
       verbs.push({
         id: 'off-roster',
         label: playGamesCopy('takeOffRoster'),
-        onSelect: act(() => rowActions.takeOffRoster(row, mech)),
+        onSelect: act(() => rowActions.takeOffRoster(row, mech))
       })
     }
     // The move out (ADR-037): your own pilot or mech, or (for the table
@@ -331,7 +331,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
       verbs.push({
         id: 'remove',
         label: playGamesCopy('moveToYour', { build: PRODUCT.build }),
-        onSelect: act(() => rowActions.removeFromGame(row, gameName)),
+        onSelect: act(() => rowActions.removeFromGame(row, gameName))
       })
     }
     // Leaving the table's roster for good: your own build, or (for the table
@@ -342,18 +342,18 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
         id: 'delete',
         label: playGamesCopy('delete2'),
         tone: 'danger',
-        onSelect: act(() => (row.can.delete ? rowActions.remove(row) : rowActions.scrap(row))),
+        onSelect: act(() => (row.can.delete ? rowActions.remove(row) : rowActions.scrap(row)))
       })
     }
     // The table runner places it with anyone in the Game (ADR-030 §4).
-    const assign: HeaderMenuItem[] = row.can.assignTo.map((member) => {
+    const assign: HeaderMenuItem[] = row.can.assignTo.map(member => {
       const self = member.userId === viewerId
       return {
         id: `assign-${member.userId}`,
         label: self
           ? playGamesCopy('assignToMe')
           : playGamesCopy('assignTo', { name: member.displayName }),
-        onSelect: act(() => rowActions.assignTo(row, member, self)),
+        onSelect: act(() => rowActions.assignTo(row, member, self))
       }
     })
     return [verbs, assign, danger]
@@ -370,12 +370,12 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     { key: 'hp', label: 'HP', phone: true },
     { key: 'sp', label: 'SP', phone: true },
     { key: 'ep', label: 'EP' },
-    { key: 'heat', label: 'Heat' },
+    { key: 'heat', label: 'Heat' }
   ]
   const readingOf = (
     chips: Pick<Parameters<typeof UnitRow>[0], 'readings' | 'linked'>,
     label: string
-  ) => chips.readings?.find((reading) => reading.label === label)?.value ?? ''
+  ) => chips.readings?.find(reading => reading.label === label)?.value ?? ''
   const classNameOf = (row: RosterRow) =>
     row.kind === 'pilot' && typeof row.body.classRef === 'string'
       ? (resolveClass(row.body.classRef)?.name ?? '')
@@ -384,10 +384,10 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     const chips = rowChips(row)
     const linked = chips.linked?.[0]
     const mech = linked?.readings ?? []
-    const mechOf = (label: string) => mech.find((reading) => reading.label === label)?.value ?? ''
+    const mechOf = (label: string) => mech.find(reading => reading.label === label)?.value ?? ''
     const tl = readingOf(chips, 'TL') || mechOf('TL')
     const ids = [row.serverId, row.appId, row.localId]
-    const at = seated?.find((one) => ids.includes(one.pilotId))
+    const at = seated?.find(one => ids.includes(one.pilotId))
     const where =
       linked?.name === undefined
         ? ''
@@ -453,8 +453,8 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
         readingOf(chips, 'HP'),
         readingOf(chips, 'SP') || mechOf('SP'),
         readingOf(chips, 'EP') || mechOf('EP'),
-        readingOf(chips, 'Heat') || mechOf('Heat'),
-      ],
+        readingOf(chips, 'Heat') || mechOf('Heat')
+      ]
     }
   }
 
@@ -524,9 +524,9 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
                     max: seats.total,
                     title: playGamesCopy('seatsMeans', {
                       claimed: seats.claimed,
-                      total: seats.total,
-                    }),
-                  },
+                      total: seats.total
+                    })
+                  }
                 }
               : {})}
             lead={note}
@@ -536,13 +536,13 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
               {
                 key: 'mechs',
                 label: playGamesCopy('mechsGroup'),
-                rows: ordered(mechs).map(manifestRow),
+                rows: ordered(mechs).map(manifestRow)
               },
               {
                 key: 'crawlers',
                 label: playGamesCopy('crawlerGroup'),
-                rows: [...ordered(crawlers).map(manifestRow)],
-              },
+                rows: [...ordered(crawlers).map(manifestRow)]
+              }
             ]}
             empty={playGamesCopy('nobodyHasBroughtAUnit')}
           />

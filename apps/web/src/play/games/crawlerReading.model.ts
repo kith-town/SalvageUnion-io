@@ -27,7 +27,7 @@ export function readCrawler(row: { appId: string | null; body: unknown }): Crawl
     name: crawler.name,
     sp: resolvePool(crawler.currentSP, maxSP),
     maxSP,
-    techLevel: crawler.techLevel,
+    techLevel: crawler.techLevel
   }
 }
 
@@ -40,6 +40,6 @@ export function crawlerVitals(
 ): { label: string; value: string; chip: 'rank' | 'measure' }[] {
   return [
     { label: 'TL', value: String(crawler.techLevel), chip: 'rank' as const },
-    { label: 'SP', value: `${crawler.sp}/${crawler.maxSP}`, chip: 'measure' as const },
+    { label: 'SP', value: `${crawler.sp}/${crawler.maxSP}`, chip: 'measure' as const }
   ]
 }

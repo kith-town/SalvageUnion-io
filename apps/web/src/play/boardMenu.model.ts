@@ -92,15 +92,15 @@ export function boardMenuSections(
   choose: (option: BoardOption) => void
 ): HeaderMenuItem[][] {
   return [
-    mechs.map((option) => ({
+    mechs.map(option => ({
       id: option.mechId,
       label:
         option.state === 'spare'
           ? playCopy('assignAndBoardName', { name: option.name })
           : option.name,
       hint: option.state === 'spare' ? undefined : (option.note ?? undefined),
-      onSelect: boardable(option) ? () => choose(option) : undefined,
-    })),
+      onSelect: boardable(option) ? () => choose(option) : undefined
+    }))
   ]
 }
 
@@ -108,13 +108,13 @@ export function boardMenuSections(
 export function boardedMechName({
   boardedMech,
   boardedMechId,
-  mechs,
+  mechs
 }: {
   boardedMech: { name: string } | null
   boardedMechId: string | null
   mechs: readonly BoardOption[]
 }): string | null {
-  return boardedMech?.name ?? mechs.find((m) => m.mechId === boardedMechId)?.name ?? null
+  return boardedMech?.name ?? mechs.find(m => m.mechId === boardedMechId)?.name ?? null
 }
 
 function bodyOf(body: unknown): Record<string, unknown> {
@@ -187,8 +187,8 @@ export function boardMenu(args: {
     ...stateOf({
       destroyed: mechHasCondition(mech, 'Destroyed'),
       aboard: aboard.get(mech.id) ?? null,
-      owner: 'yours',
-    }),
+      owner: 'yours'
+    })
   })
 
   if (listing === null || viewerId === null) {
@@ -196,12 +196,12 @@ export function boardMenu(args: {
   }
 
   const crawlerId =
-    listing.softLinks.find((l) => l.type === 'pilot-to-crawler' && l.from.id === pilotId)?.to.id ??
+    listing.softLinks.find(l => l.type === 'pilot-to-crawler' && l.from.id === pilotId)?.to.id ??
     null
   const onCrawler = new Set(
     listing.softLinks
-      .filter((l) => l.type === 'mech-to-crawler' && l.to.id === crawlerId)
-      .map((l) => l.from.id)
+      .filter(l => l.type === 'mech-to-crawler' && l.to.id === crawlerId)
+      .map(l => l.from.id)
   )
 
   // The pilot's own first: the assigned mech, then the viewer's, then the rest
@@ -221,12 +221,12 @@ export function boardMenu(args: {
       ...stateOf({
         destroyed: hasCondition(storedMechConditions(bodyOf(row.body)), 'Destroyed'),
         aboard: aboard.get(mechId) ?? null,
-        owner: row.ownerId === null ? 'spare' : row.ownerId === viewerId ? 'yours' : 'others',
-      }),
+        owner: row.ownerId === null ? 'spare' : row.ownerId === viewerId ? 'yours' : 'others'
+      })
     }
     // One of yours another of your pilots is assigned: boardable, and says whose.
     const flownBy = listing.softLinks.find(
-      (l) => l.type === 'mech-to-pilot' && l.from.id === mechId && l.to.id !== pilotId
+      l => l.type === 'mech-to-pilot' && l.from.id === mechId && l.to.id !== pilotId
     )?.to.id
     if (option.state === 'yours' && flownBy !== undefined && mechId !== assigned?.id) {
       const flier = pilotName.get(flownBy)
@@ -235,8 +235,8 @@ export function boardMenu(args: {
     }
     ranked.push({ option, rank: mechId === assigned?.id ? 0 : row.ownerId === viewerId ? 1 : 2 })
   }
-  const options = ranked.sort((a, b) => a.rank - b.rank).map((r) => r.option)
+  const options = ranked.sort((a, b) => a.rank - b.rank).map(r => r.option)
 
-  if (assigned === null || options.some((o) => o.mechId === assigned.id)) return options
+  if (assigned === null || options.some(o => o.mechId === assigned.id)) return options
   return [local(assigned), ...options]
 }

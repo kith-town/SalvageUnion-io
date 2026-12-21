@@ -41,7 +41,7 @@ import { ShownSheetContext } from './useShownSheet'
 
 // Only a signed-out reader of a pilot meets it: loaded then (r7 G9).
 const PublicNextSteps = lazy(() =>
-  import('./PublicNextSteps').then((m) => ({ default: m.PublicNextSteps }))
+  import('./PublicNextSteps').then(m => ({ default: m.PublicNextSteps }))
 )
 
 type PublicSheetProps = {
@@ -67,7 +67,7 @@ const BANNER_LINE = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: `${tokens.space[8]} ${tokens.space[16]}`,
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 export function PublicSheet({ appId, answer }: PublicSheetProps) {

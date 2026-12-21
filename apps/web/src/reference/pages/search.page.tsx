@@ -23,7 +23,7 @@ function page(): PageResult {
       description: pagesCopy('searchResultsDescription'),
       canonical: url,
       noindex: true,
-      breadcrumbs: [SRD_CRUMB, { name: pagesCopy('searchResults'), url }],
+      breadcrumbs: [SRD_CRUMB, { name: pagesCopy('searchResults'), url }]
     },
     children: (
       <DocPage title={pagesCopy('searchResults')} measure="full" gap={space[24]}>
@@ -34,11 +34,11 @@ function page(): PageResult {
           </Island>
         </div>
       </DocPage>
-    ),
+    )
   }
 }
 
 export const searchResultsPage: PageModule = {
   pattern: '/search',
-  page,
+  page
 }

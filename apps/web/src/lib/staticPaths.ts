@@ -4,25 +4,25 @@ import {
   getPatterns,
   isSchemaName,
   nameToSlug,
-  normalizePatternName,
+  normalizePatternName
 } from 'salvageunion-reference'
 import {
   getEntitySchemas,
   getModel,
   getReferenceEntityData,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from './gameData'
 
 export function getSchemaStaticPaths() {
-  return getEntitySchemas().map((schema) => {
+  return getEntitySchemas().map(schema => {
     const model = getModel(schema.id)
     const data: RefEntity[] = model ? model.all() : []
     return {
       params: { schemaId: schema.id },
       props: {
         schema,
-        data,
-      },
+        data
+      }
     }
   })
 }
@@ -65,8 +65,8 @@ export function getItemStaticPaths() {
           // The page's words outside CSS (<title>, meta, JSON-LD,
           // breadcrumbs) print a glossary name as the book does.
           itemName: displayTitle(displayData.name),
-          itemDescription: displayData.description ?? '',
-        },
+          itemDescription: displayData.description ?? ''
+        }
       })
     }
   }
@@ -110,15 +110,15 @@ export function getPatternStaticPaths() {
           params: {
             schemaId: schema.id,
             itemId: displayData.slug,
-            patternId: nameToSlug(pattern.name),
+            patternId: nameToSlug(pattern.name)
           },
           props: {
             host,
             schema,
             pattern,
             hostName: displayData.name,
-            patternName: normalizePatternName(pattern.name),
-          },
+            patternName: normalizePatternName(pattern.name)
+          }
         })
       }
     }

@@ -20,11 +20,11 @@ import type { CrewNpcForm } from '../../../lib/wizard/crawlerFormState'
 import { CrawlerCrewStep } from '../CrawlerCrewStep'
 
 function crewedBays() {
-  return SalvageUnionReference.CrawlerBays.all().filter((b) => b.npc != null)
+  return SalvageUnionReference.CrawlerBays.all().filter(b => b.npc != null)
 }
 
 function bayByName(name: string) {
-  return must(crewedBays().find((b) => b.name === name))
+  return must(crewedBays().find(b => b.name === name))
 }
 
 /** Open a roster row's fields: the row's radio, named for its Bay or type. */
@@ -103,14 +103,14 @@ describe('CrawlerCrewStep', () => {
     expandRow('Command Bay')
     fireEvent.change(field('princeps name'), { target: { value: 'Maddox' } })
     expect(onChange).toHaveBeenCalledWith({
-      crew: { [getEntitySlug(command)]: { name: 'Maddox' } },
+      crew: { [getEntitySlug(command)]: { name: 'Maddox' } }
     })
   })
 
   it('renders existing crew values in the expanded row', () => {
     const command = bayByName('Command Bay')
     const crew: Record<string, CrewNpcForm> = {
-      [getEntitySlug(command)]: { name: 'Maddox', motto: 'Hold the line' },
+      [getEntitySlug(command)]: { name: 'Maddox', motto: 'Hold the line' }
     }
     render(
       <CrawlerCrewStep bays={[command]} selectedType={undefined} crew={crew} onChange={() => {}} />

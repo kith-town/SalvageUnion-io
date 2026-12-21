@@ -37,14 +37,14 @@ import {
   Ledger,
   Mention,
   Stat,
-  TechLevel,
+  TechLevel
 } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import type { UseCargoResult } from '../../lib/cargo/useCargo'
 import {
   resolveCrawlerBay,
   resolveCrawlerType,
-  resolveCrawlerTypeAbilities,
+  resolveCrawlerTypeAbilities
 } from '../../lib/crawlerRefs'
 import type { CrewAssignment } from '../../lib/npcs/npcModel'
 import { assignmentFor } from '../../lib/npcs/npcModel'
@@ -71,17 +71,17 @@ const BAY_COLUMNS: readonly LedgerColumn[] = [
   { key: 'lead', label: buildSheetCopy('crewLeadColumn'), kind: 'text', phone: true },
   { key: 'keepsake', label: buildSheetCopy('keepsake'), kind: 'text' },
   { key: 'motto', label: buildSheetCopy('motto'), kind: 'text' },
-  { key: 'hp', label: buildSheetCopy('hp'), phone: true },
+  { key: 'hp', label: buildSheetCopy('hp'), phone: true }
 ]
 
 const WEAPON_COLUMNS: readonly LedgerColumn[] = [
   { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
   { key: 'range', label: buildSheetCopy('rng'), title: buildSheetCopy('range'), phone: true },
-  { key: 'damage', label: buildSheetCopy('dmg'), title: buildSheetCopy('damage'), phone: true },
+  { key: 'damage', label: buildSheetCopy('dmg'), title: buildSheetCopy('damage'), phone: true }
 ]
 
 const TYPE_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'hp', label: buildSheetCopy('hp'), phone: true },
+  { key: 'hp', label: buildSheetCopy('hp'), phone: true }
 ]
 
 /** Edit's writes, from `CrawlerSheet`; absent, the dashboard reads. */
@@ -135,7 +135,7 @@ export function CrawlerDash({
   linkedUnits,
   crew,
   edit,
-  phone,
+  phone
 }: CrawlerDashProps) {
   const tab = useSheetTab()
   const editing = edit !== undefined
@@ -143,14 +143,14 @@ export function CrawlerDash({
   const bays = crawler.crawlerBays ?? []
   const type = crawler.type ? resolveCrawlerType(crawler.type) : null
   const abilities = resolveCrawlerTypeAbilities(crawler.type)
-  const gauges = vitals.filter((vital) => vital.max !== undefined)
-  const upkeep = vitals.find((vital) => vital.key === 'upkeep')
+  const gauges = vitals.filter(vital => vital.max !== undefined)
+  const upkeep = vitals.find(vital => vital.key === 'upkeep')
 
-  const weapons: LedgerRow[] = crawler.systems.map((slug) => {
+  const weapons: LedgerRow[] = crawler.systems.map(slug => {
     const system = resolveCrawlerSystem(slug)
     const model = system ? toEntityModel(system) : undefined
     const short = (key: string) => {
-      const found = model?.facts.find((fact) => fact.key === key)
+      const found = model?.facts.find(fact => fact.key === key)
       return found ? (found.shortValue ?? found.value) : ''
     }
     return {
@@ -164,8 +164,8 @@ export function CrawlerDash({
       cells: [
         model?.techLevel !== undefined ? <TechLevel key="tl" level={model.techLevel} /> : '',
         short('range'),
-        short('damage'),
-      ],
+        short('damage')
+      ]
     }
   })
   const weaponsLedger =
@@ -190,7 +190,7 @@ export function CrawlerDash({
   const bayRows: LedgerRow[] = bays.map((entry, index) => {
     const bay = resolveCrawlerBay(entry.bayRef)
     // Only a bay's first slot is crewed by a built NPC (D8).
-    const first = bays.findIndex((other) => other.bayRef === entry.bayRef) === index
+    const first = bays.findIndex(other => other.bayRef === entry.bayRef) === index
     const assigned = first ? assignmentFor(crew, { kind: 'bay', bayRef: entry.bayRef }) : undefined
     const lead = leadOf(bay?.npc, entry, crawler.bayChoices?.[entry.bayRef], assigned)
     const damaged = (entry.condition ?? 'intact') === 'damaged'
@@ -226,7 +226,7 @@ export function CrawlerDash({
         ),
         lead.keepsake,
         lead.motto,
-        lead.hp,
+        lead.hp
       ],
       ...(bay
         ? {
@@ -252,9 +252,9 @@ export function CrawlerDash({
                   ) : undefined
                 }
               />
-            ),
+            )
           }
-        : {}),
+        : {})
     }
   })
 
@@ -294,7 +294,7 @@ export function CrawlerDash({
   )
   const actionsFoot =
     vitalActions.length > 0
-      ? vitalActions.map((action) => (
+      ? vitalActions.map(action => (
           <Button key={action.key} size="compact" onClick={action.onClick}>
             {action.label}
           </Button>
@@ -308,7 +308,7 @@ export function CrawlerDash({
       frame={STRIP_ART}
       onChange={
         edit
-          ? (photo) => store.getState().update('crawler', crawler.id, { photo }, LIVE_SHEET_MANUAL)
+          ? photo => store.getState().update('crawler', crawler.id, { photo }, LIVE_SHEET_MANUAL)
           : undefined
       }
     />
@@ -325,8 +325,8 @@ export function CrawlerDash({
           value: (
             <Prose text={crawler.description} lines={tab === 'story' ? 'all' : phone ? 3 : 5} />
           ),
-          wide: true,
-        },
+          wide: true
+        }
       ]}
     />
   ) : undefined
@@ -366,11 +366,11 @@ export function CrawlerDash({
                           trigger={buildSheetCopy('addBay')}
                           label={buildSheetCopy('addAnExpansionBay')}
                           sections={[
-                            edit.installable.map((b) => ({
+                            edit.installable.map(b => ({
                               id: b.slug,
                               label: b.name,
-                              onSelect: () => edit.addBay(b.slug),
-                            })),
+                              onSelect: () => edit.addBay(b.slug)
+                            }))
                           ]}
                         />
                       )}
@@ -379,7 +379,7 @@ export function CrawlerDash({
                           href={edit.crewHref}
                           size="compact"
                           aria-label={buildSheetCopy('crewDesignAndAssignCrawler', {
-                            name: crawler.name,
+                            name: crawler.name
                           })}
                         >
                           {buildSheetCopy('crew')}
@@ -402,7 +402,7 @@ export function CrawlerDash({
               {weaponsLedger}
               {type && (
                 <DashGroup title={buildSheetCopy('crawlerType', { type: type.name })}>
-                  {abilities.map((ability) => {
+                  {abilities.map(ability => {
                     const model = toEntityModel(ability)
                     return (
                       <div key={ability.id} className="su-dash-item">
@@ -449,15 +449,15 @@ export function CrawlerDash({
                                       typeLead.keepsake &&
                                         `${buildSheetCopy('keepsake')}: ${typeLead.keepsake}`,
                                       typeLead.motto &&
-                                        `${buildSheetCopy('motto')}: ${typeLead.motto}`,
+                                        `${buildSheetCopy('motto')}: ${typeLead.motto}`
                                     ]
                                       .filter(Boolean)
                                       .join(' · ')}
                                   </p>
-                                ) : undefined,
-                            },
-                          ],
-                        },
+                                ) : undefined
+                            }
+                          ]
+                        }
                       ]}
                       className="su-open--sub"
                     />
@@ -475,6 +475,6 @@ export function CrawlerDash({
 /** The Armament Bay's own weapon choice holds a pick. */
 function armamentPicked(crawler: Crawler): boolean {
   return Object.values(crawler.bayChoices?.['armament-bay'] ?? {}).some(
-    (picks) => Array.isArray(picks) && picks.length > 0
+    picks => Array.isArray(picks) && picks.length > 0
   )
 }

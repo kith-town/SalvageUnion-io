@@ -43,8 +43,8 @@ export function linesFromBreakdown(
       kind: 'base',
       label: labels.base,
       ...(labels.baseDetail ? { detail: labels.baseDetail } : {}),
-      amount: parts.base,
-    },
+      amount: parts.base
+    }
   ]
 
   if (parts.installed !== 0) {
@@ -52,7 +52,7 @@ export function linesFromBreakdown(
       kind: 'contribution',
       label: labels.installed ?? atomsCopy('installedItems'),
       ...(labels.installedDetail ? { detail: labels.installedDetail } : {}),
-      amount: parts.installed,
+      amount: parts.installed
     })
   }
 
@@ -64,7 +64,7 @@ export function linesFromBreakdown(
       kind: 'contribution',
       label: source.source,
       ...(source.copies > 1 ? { detail: `×${source.copies}` } : {}),
-      amount: source.amount,
+      amount: source.amount
     })
   }
 
@@ -76,7 +76,7 @@ export function linesFromBreakdown(
       kind: 'override',
       label: 'Override',
       detail: atomsCopy('pinnedByHand'),
-      amount: parts.override ?? parts.total,
+      amount: parts.override ?? parts.total
     })
   }
 

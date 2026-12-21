@@ -58,20 +58,20 @@ export function isMultiSelectChoice(choice: RefObjectChoice): boolean {
 export function getChoiceCardOptions(choice: RefObjectChoice): ChoiceCardOption[] {
   const source = choice.source
   if (source?.kind === 'options') {
-    return source.options.map((option) => ({
+    return source.options.map(option => ({
       value: option.value,
       label: option.label,
-      description: option.description,
+      description: option.description
     }))
   }
   if (source?.kind === 'systemVariant') {
     return source.options
       .filter((o): o is typeof o & { name: string } => typeof o.name === 'string')
-      .map((o) => ({ value: o.name, label: o.name }))
+      .map(o => ({ value: o.name, label: o.name }))
   }
   if (source?.kind === 'catalog') {
     const schema = source.schema?.[0]
-    return (source.entities ?? []).map((name) => ({ value: name, label: name, schema }))
+    return (source.entities ?? []).map(name => ({ value: name, label: name, schema }))
   }
   return []
 }
@@ -124,7 +124,7 @@ export function toggleSelection(
   }
 
   if (isSelected) {
-    return current.filter((v) => v !== value)
+    return current.filter(v => v !== value)
   }
 
   if (typeof cap === 'number' && current.length >= cap) {

@@ -5,7 +5,7 @@ import { Button } from '../atoms/Button'
 import { StatusBadge } from '../atoms/StatusBadge'
 import type {
   ReferenceEntityControl,
-  ReferenceEntityControlVariant,
+  ReferenceEntityControlVariant
 } from '../referenceEntity/referenceEntityControlTypes'
 
 /**
@@ -16,7 +16,7 @@ import type {
 const WORDED = {
   primary: 'ink',
   danger: 'ink',
-  ghost: 'default',
+  ghost: 'default'
 } as const satisfies Record<ReferenceEntityControlVariant, string>
 
 /**
@@ -78,7 +78,7 @@ function controlChip(control: ReferenceEntityControl): ReactNode {
     'aria-label': control.ariaLabel,
     disabled: isDisabled,
     'aria-disabled': isDisabled || undefined,
-    onClick: isDisabled ? undefined : (e: MouseEvent) => onClickWithStop(e, onClick),
+    onClick: isDisabled ? undefined : (e: MouseEvent) => onClickWithStop(e, onClick)
   } as const
 
   // Icon-only control (design-spec `.ctl`) — the live-sheet per-card
@@ -113,5 +113,5 @@ function controlChip(control: ReferenceEntityControl): ReactNode {
  * the strip keeps one even gap and counts each one (`Chips`).
  */
 export function controlChips(controls: readonly ReferenceEntityControl[]): ReactNode[] {
-  return controls.filter((c) => !c.hidden).map(controlChip)
+  return controls.filter(c => !c.hidden).map(controlChip)
 }

@@ -183,6 +183,6 @@ export function workerConfig(build: {
     maxData: 10,
     pageTimeout: NAVIGATION_TIMEOUT_MS,
     // A request on install may wait this long for an answer; a slow download is let finish.
-    installTimeout: 30_000,
+    installTimeout: 30_000
   }
 }

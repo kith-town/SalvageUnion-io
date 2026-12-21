@@ -69,7 +69,7 @@ export class GameTransit {
    * the oldest left. Releasing twice is a no-op.
    */
   release(leaseId: string): void {
-    this.leases.close(leaseId, (unit) => this.units.drop(unit))
+    this.leases.close(leaseId, unit => this.units.drop(unit))
   }
 
   /** The target refused it: the unit stays, writable again. */
@@ -115,7 +115,7 @@ export class GameTransit {
         ownerId: unit.kind === 'crawler' ? null : actor,
         createdAt: at,
         updatedAt: at,
-        leaseId: null,
+        leaseId: null
       }
       this.store.putUnit(row)
       for (const op of parcel.ops) this.store.putOp({ supersededBy: null, ...op })
@@ -143,7 +143,7 @@ export class GameTransit {
       const pilot = this.store.unit(pilotId)
       const aboard = this.store
         .rows('select mount from seats where pilot_id != ?', pilotId)
-        .some((row) => {
+        .some(row => {
           const other = fromJson<ParcelSeat['mount']>(row.mount)
           return other.kind === 'boarded' && other.mechId === mechId
         })
@@ -161,7 +161,7 @@ export class GameTransit {
       activeEffects: seat.activeEffects,
       resolving: null,
       ejected: mount.kind === 'foot' && seat.ejected,
-      updatedAt: at,
+      updatedAt: at
     })
   }
 }

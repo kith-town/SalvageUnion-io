@@ -14,9 +14,9 @@ const mockStandardTable: RefRollTable = {
     '6-10': { value: 'Partial Success' },
     '11-19': { value: 'Success' },
     '20': { value: 'Critical Success' },
-    type: 'standard',
+    type: 'standard'
   },
-  page: 1,
+  page: 1
 }
 
 const mockFlatTable: RefRollTable = {
@@ -45,9 +45,9 @@ const mockFlatTable: RefRollTable = {
     '18': { value: 'Result 18' },
     '19': { value: 'Result 19' },
     '20': { value: 'Result 20' },
-    type: 'flat',
+    type: 'flat'
   },
-  page: 1,
+  page: 1
 }
 
 const mockFullTable: RefRollTable = {
@@ -76,9 +76,9 @@ const mockFullTable: RefRollTable = {
     '18': { value: 'Full Result 18' },
     '19': { value: 'Full Result 19' },
     '20': { value: 'Full Result 20' },
-    type: 'flat',
+    type: 'flat'
   },
-  page: 1,
+  page: 1
 }
 
 describe('resultForTable', () => {
@@ -263,9 +263,9 @@ describe('resultForTable', () => {
         '6-10': { label: 'Partial Success', value: 'You succeed but at a cost' },
         '11-19': { value: 'Success' },
         '20': { label: 'Critical Success', value: 'Outstanding success' },
-        type: 'standard',
+        type: 'standard'
       },
-      page: 1,
+      page: 1
     }
 
     it('should return label and value when both are present', () => {
@@ -300,9 +300,9 @@ describe('resultForTable', () => {
         table: malformed<RefObjectTable>({
           '1': 'Label: Value with colon',
           '20': 'Just a value',
-          type: 'standard',
+          type: 'standard'
         }),
-        page: 1,
+        page: 1
       }
 
       const result1 = resultForTable(mockOldFormatTable.table, 1)
@@ -349,7 +349,7 @@ function buildColumn(prefix: string): ColumnEntries {
     '17': entry(17),
     '18': entry(18),
     '19': entry(19),
-    '20': entry(20),
+    '20': entry(20)
   }
 }
 
@@ -359,7 +359,7 @@ const mockColumnsTable: RefObjectTable = {
   '5-8': buildColumn('B'),
   '9-12': buildColumn('C'),
   '13-16': buildColumn('D'),
-  '17-20': buildColumn('E'),
+  '17-20': buildColumn('E')
 }
 
 describe('isColumnsTable', () => {

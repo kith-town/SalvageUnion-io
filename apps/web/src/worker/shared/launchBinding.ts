@@ -33,7 +33,7 @@ async function channelPlace(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ channelId, ...presence }),
-      signal: AbortSignal.timeout(5_000),
+      signal: AbortSignal.timeout(5_000)
     })
     if (!res.ok) return NOWHERE
     const place = (await res.json()) as Partial<ChannelPlace>
@@ -41,7 +41,7 @@ async function channelPlace(
       categoryId: typeof place.categoryId === 'string' ? place.categoryId : null,
       guildId: typeof place.guildId === 'string' ? place.guildId : null,
       name: typeof place.name === 'string' ? place.name : null,
-      present: place.present === true,
+      present: place.present === true
     }
   } catch {
     return NOWHERE
@@ -64,7 +64,7 @@ export async function launchAnswer(
   const place = await channelPlace(bot, channelId)
   const bound = await launchBinding(db, { channelId, ...place })
   const games = await gamesOf(db, discordId)
-  const mine = bound === null ? undefined : games.find((g) => g.gameId === bound.gameId)
+  const mine = bound === null ? undefined : games.find(g => g.gameId === bound.gameId)
   if (mine !== undefined)
     return { game: { gameId: mine.gameId, gameName: mine.name }, bindable: [] }
   return {
@@ -72,8 +72,8 @@ export async function launchAnswer(
     // A Game bound here already that the caller is not in is not theirs to take.
     bindable:
       bound === null
-        ? games.filter(mayBindChannel).map((g) => ({ gameId: g.gameId, gameName: g.name }))
-        : [],
+        ? games.filter(mayBindChannel).map(g => ({ gameId: g.gameId, gameName: g.name }))
+        : []
   }
 }
 
@@ -93,7 +93,7 @@ export async function bindHere(
 ): Promise<LaunchGame> {
   const place = await channelPlace(bot, args.channelId, {
     instanceId: args.instanceId,
-    discordId,
+    discordId
   })
   if (place.present !== true) throw new RoomRefusal(NOT_PRESENT)
   const result = await bindChannel(db, discordId, {
@@ -101,7 +101,7 @@ export async function bindHere(
     gameId: args.gameId,
     channelName: place.name,
     categoryId: place.categoryId,
-    guildId: place.guildId,
+    guildId: place.guildId
   })
   if (!result.ok) throw new RoomRefusal(result.message ?? 'That channel could not be bound.')
   return { gameId: args.gameId, gameName: result.binding.gameName ?? '' }
@@ -122,7 +122,7 @@ export async function bindablePlaces(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ discordId }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(10_000)
     })
     if (!res.ok) return { servers: [] }
     const answer = (await res.json()) as Partial<PlacesAnswer>
@@ -149,7 +149,7 @@ export async function bindPicked(
   const { servers } = await bindablePlaces(bot, discordId)
   let picked: { channel: BindableChannel; guildId: string } | null = null
   for (const server of servers) {
-    const channel = server.channels.find((c) => c.channelId === args.channelId)
+    const channel = server.channels.find(c => c.channelId === args.channelId)
     if (channel !== undefined) picked = { channel, guildId: server.guildId }
   }
   if (picked === null) throw new RoomRefusal(NOT_YOURS_TO_BIND)
@@ -158,7 +158,7 @@ export async function bindPicked(
     gameId: args.gameId,
     channelName: picked.channel.name,
     categoryId: picked.channel.categoryId,
-    guildId: picked.guildId,
+    guildId: picked.guildId
   })
   if (!result.ok) throw new RoomRefusal(result.message ?? 'That channel could not be bound.')
   return { gameId: args.gameId, gameName: result.binding.gameName ?? '' }

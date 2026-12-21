@@ -75,7 +75,7 @@ export async function deleteRoomAccount(
       // `discord:` as the Worker and the bot write it; `user:` as older site feedback was filed.
       db
         .prepare('delete from feedback where sender in (?1, ?2)')
-        .bind(`discord:${discordId}`, `user:${who.accountId}`),
+        .bind(`discord:${discordId}`, `user:${who.accountId}`)
     ])
     return null
   } catch (error) {

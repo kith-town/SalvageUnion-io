@@ -11,12 +11,12 @@ import { scanSelectCss, scanSelectSources, selectMode } from '../rules/selectMod
  */
 
 const scan = (rel: string, text: string) => scanSelectSources(new Map([[rel, text]]))
-const lines = (found: ReturnType<typeof scan>, id: string) => found[id]?.map((f) => f.line)
+const lines = (found: ReturnType<typeof scan>, id: string) => found[id]?.map(f => f.line)
 
 describe('select-mode rule set', () => {
   test('every rule is zero', () => {
     expect(selectMode.id).toBe('select-mode')
-    expect(selectMode.rules.filter((r) => r.mode !== 'zero').map((r) => r.id)).toEqual([])
+    expect(selectMode.rules.filter(r => r.mode !== 'zero').map(r => r.id)).toEqual([])
   })
 })
 
@@ -29,7 +29,7 @@ describe('select-mode/picker-opacity', () => {
       [
         '<Card selectionRole="radio" />',
         'const DIMMED = { opacity: 0.7 }',
-        "<div className='opacity-50' />",
+        "<div className='opacity-50' />"
       ].join('\n')
     )
     expect(lines(found, 'picker-opacity')).toEqual([2, 3])
@@ -42,10 +42,10 @@ describe('select-mode/picker-opacity', () => {
       '<Checkbox checked />',
       '<Radio label="x" />',
       '<input type="radio" />',
-      '<EntitySearcher />',
+      '<EntitySearcher />'
     ]) {
       expect(lines(scan(PICKER, `${mark}\nconst A = { opacity: 0.5 }`), 'picker-opacity')).toEqual([
-        2,
+        2
       ])
     }
   })
@@ -56,7 +56,7 @@ describe('select-mode/picker-opacity', () => {
       '<Card selectionRole="toggle" />',
       "const T = { transition: `opacity 120ms`,transitionProperty: 'opacity' }",
       '// a picker never sets opacity: 0.5',
-      '/* opacity: 0.3 */',
+      '/* opacity: 0.3 */'
     ].join('\n')
     expect(lines(scan(PICKER, ok), 'picker-opacity')).toEqual([])
     expect(
@@ -74,9 +74,9 @@ describe('select-mode/picker-opacity', () => {
       '.c:checked + span { opacity: 0.4; }',
       '.d[data-selected] { opacity: 1; }',
       '.e:hover { opacity: 0.7; }',
-      '.su-select-dim { opacity: 0.5; }',
+      '.su-select-dim { opacity: 0.5; }'
     ].join('\n')
-    expect(scanSelectCss(new Map([['x.css', css]])).map((f) => f.line)).toEqual([1, 2, 3])
+    expect(scanSelectCss(new Map([['x.css', css]])).map(f => f.line)).toEqual([1, 2, 3])
   })
 })
 
@@ -95,7 +95,7 @@ describe('select-mode/level-2-seal', () => {
       'apps/web/src/components/referenceEntity/card/ReferenceEntityCard.tsx',
       'apps/web/src/components/containers/TitledBox.tsx',
       'apps/web/src/components/referenceEntity/choiceCard/ChoiceGroups.tsx',
-      'apps/web/src/components/compositions/EntitySearcher.tsx',
+      'apps/web/src/components/compositions/EntitySearcher.tsx'
     ]) {
       expect(lines(scan(rel, '<SelectedSeal />'), 'level-2-seal')).toEqual([])
     }
@@ -124,14 +124,14 @@ describe('select-mode scan', () => {
       'apps/web/src/build/__tests__/Step.tsx': '<Checkbox />\nconst A = { opacity: 0.5 }\n',
       'apps/web/src/styles/pick.css':
         '.a[data-selected] { opacity: 0.4; }\n.b:checked { opacity: 1; }\n',
-      'apps/web/src/build/Seal.tsx': '<SelectedSeal />\n',
+      'apps/web/src/build/Seal.tsx': '<SelectedSeal />\n'
     })
     const found = selectMode.scan(root)
-    expect(found['picker-opacity']?.map((f) => [f.file, f.line])).toEqual([
+    expect(found['picker-opacity']?.map(f => [f.file, f.line])).toEqual([
       ['apps/web/src/build/Step.tsx', 2],
-      ['apps/web/src/styles/pick.css', 1],
+      ['apps/web/src/styles/pick.css', 1]
     ])
-    expect(found['level-2-seal']?.map((f) => f.file)).toEqual(['apps/web/src/build/Seal.tsx'])
+    expect(found['level-2-seal']?.map(f => f.file)).toEqual(['apps/web/src/build/Seal.tsx'])
     expect(selectMode.summary?.(root)).toBe('1 picker file(s) scanned')
   })
 })

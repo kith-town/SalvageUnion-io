@@ -26,7 +26,7 @@ function rowAt(top: number, parent: HTMLElement = document.body) {
 
 const reducedMotion = (reduce: boolean) => {
   window.matchMedia = ((query: string) => ({
-    matches: reduce && query === '(prefers-reduced-motion: reduce)',
+    matches: reduce && query === '(prefers-reduced-motion: reduce)'
   })) as typeof window.matchMedia
 }
 

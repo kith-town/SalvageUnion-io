@@ -36,7 +36,7 @@ export function CompactFrame({
   shrink = false,
   band,
   style,
-  children,
+  children
 }: RowFrameProps) {
   return (
     <div
@@ -59,7 +59,7 @@ export function CompactFrame({
  */
 export function CompactBody({
   style,
-  children,
+  children
 }: {
   style?: CSSProperties | undefined
   children: ReactNode

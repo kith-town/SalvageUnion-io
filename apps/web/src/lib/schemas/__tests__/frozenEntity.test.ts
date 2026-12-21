@@ -9,7 +9,7 @@ import {
   crawlerFixture,
   mechFixture,
   npcFixture,
-  pilotFixture,
+  pilotFixture
 } from '../../../components/__tests__/fixtures'
 import { parseFrozenEntity } from '../frozenEntity'
 
@@ -19,7 +19,7 @@ describe('parseFrozenEntity', () => {
       ['pilot', pilotFixture({ id: 'p1' })],
       ['mech', mechFixture({ id: 'm1' })],
       ['crawler', crawlerFixture({ id: 'c1' })],
-      ['npc', npcFixture({ id: 'n1' })],
+      ['npc', npcFixture({ id: 'n1' })]
     ] as const
     for (const [kind, body] of cases) {
       const parsed = parseFrozenEntity(kind, body)
@@ -31,7 +31,7 @@ describe('parseFrozenEntity', () => {
     for (const body of [null, undefined, 'pilot', 7, [pilotFixture({ id: 'p1' })]]) {
       expect(parseFrozenEntity('pilot', body)).toEqual({
         ok: false,
-        reason: 'Entity data is missing or invalid.',
+        reason: 'Entity data is missing or invalid.'
       })
     }
   })
@@ -41,7 +41,7 @@ describe('parseFrozenEntity', () => {
       ['pilot', 'Pilot'],
       ['mech', 'Mech'],
       ['crawler', 'crawler'],
-      ['npc', 'NPC'],
+      ['npc', 'NPC']
     ] as const) {
       const parsed = parseFrozenEntity(kind, { id: 7 })
       expect(parsed.ok).toBe(false)
@@ -52,11 +52,11 @@ describe('parseFrozenEntity', () => {
   test('a kind the app does not know is named', () => {
     expect(parseFrozenEntity('vehicle', { id: 'v1' })).toEqual({
       ok: false,
-      reason: 'Unknown entity kind: vehicle',
+      reason: 'Unknown entity kind: vehicle'
     })
     expect(parseFrozenEntity(undefined, { id: 'v1' })).toEqual({
       ok: false,
-      reason: 'Unknown entity kind: undefined',
+      reason: 'Unknown entity kind: undefined'
     })
   })
 })

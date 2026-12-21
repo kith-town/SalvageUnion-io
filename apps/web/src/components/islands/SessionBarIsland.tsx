@@ -37,7 +37,7 @@ const BARS = {
   insetInline: 0,
   padding: `0 ${space[12]} ${space[8]}`,
   position: 'fixed',
-  zIndex: layer.sticky,
+  zIndex: layer.sticky
 } satisfies CSSProperties
 
 const BAR = {
@@ -45,7 +45,7 @@ const BAR = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: space[8],
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 const ACTIONS = { display: 'flex', flexWrap: 'wrap', gap: space[6] } satisfies CSSProperties
@@ -59,7 +59,7 @@ async function askWorker(): Promise<LiveSession[]> {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ name: 'games.liveSessions', args: {} }),
+      body: JSON.stringify({ name: 'games.liveSessions', args: {} })
     })
     return res.ok ? liveSessionsOf(await res.json()) : []
   } catch {
@@ -82,7 +82,7 @@ export function SessionBar({ ask = askWorker }: { ask?: () => Promise<LiveSessio
     let over = false
     const read = () => {
       if (document.visibilityState !== 'visible') return
-      void ask().then((sessions) => {
+      void ask().then(sessions => {
         if (!over) setLive(sessions)
       })
     }
@@ -102,7 +102,7 @@ export function SessionBar({ ask = askWorker }: { ask?: () => Promise<LiveSessio
   if (shown.length === 0) return null
   return (
     <section aria-label={islandsCopy('yourGames')} style={BARS}>
-      {shown.map((session) => {
+      {shown.map(session => {
         const what = islandsCopy('sessionLiveIn', { game: session.name })
         return (
           <div key={session.gameId} role="status" data-table-notice="session">
@@ -120,7 +120,7 @@ export function SessionBar({ ask = askWorker }: { ask?: () => Promise<LiveSessio
                     aria-label={islandsCopy('dismissWhat', { what })}
                     onClick={() => {
                       dismissSession(session, tabStorage())
-                      redraw((n) => n + 1)
+                      redraw(n => n + 1)
                     }}
                   >
                     {islandsCopy('dismiss')}

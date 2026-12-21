@@ -14,7 +14,7 @@ const CREDIT = {
   color: tokens.color.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.lede,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 type StarterSetCrewProps = {

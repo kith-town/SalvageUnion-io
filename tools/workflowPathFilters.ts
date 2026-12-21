@@ -37,12 +37,12 @@ const MANIFEST_STEP = 'manifest'
 function manifestStepProblems(ci: Yaml, groups: Map<string, string[]>): string[] | null {
   const changes = isObject(ci.jobs) && isObject(ci.jobs.changes) ? ci.jobs.changes : {}
   const steps = Array.isArray(changes.steps) ? changes.steps : []
-  if (!steps.some((step) => isObject(step) && step.id === MANIFEST_STEP)) return null
+  if (!steps.some(step => isObject(step) && step.id === MANIFEST_STEP)) return null
   const shared = groups.get('shared') ?? []
   const outputs = isObject(changes.outputs) ? changes.outputs : {}
   const read = `steps.${MANIFEST_STEP}.outputs.changed`
   return [...groups]
-    .filter(([group, patterns]) => group !== 'shared' && shared.every((p) => patterns.includes(p)))
+    .filter(([group, patterns]) => group !== 'shared' && shared.every(p => patterns.includes(p)))
     .filter(([group]) => !String(outputs[group] ?? '').includes(read))
     .map(
       ([group]) =>
@@ -56,7 +56,7 @@ function manifestStepProblems(ci: Yaml, groups: Map<string, string[]>): string[]
 function fileOverrideDirs(manifests: WorkflowContext['manifests']): string[] {
   return Object.values(manifests.get('package.json')?.overrides ?? {})
     .filter((spec): spec is string => typeof spec === 'string' && spec.startsWith('file:'))
-    .map((spec) => spec.slice('file:'.length).replace(/^\.\//, '').replace(/\/$/, ''))
+    .map(spec => spec.slice('file:'.length).replace(/^\.\//, '').replace(/\/$/, ''))
 }
 
 /** The `dorny/paths-filter` groups in ci.yml's `changes` job, aliases expanded. */
@@ -74,7 +74,7 @@ function filterGroups(ci: Yaml): Map<string, string[]> {
         group,
         (Array.isArray(patterns) ? patterns.flat(Number.POSITIVE_INFINITY) : []).filter(
           (p): p is string => typeof p === 'string'
-        ),
+        )
       ])
     )
   }
@@ -83,7 +83,7 @@ function filterGroups(ci: Yaml): Map<string, string[]> {
 
 /** Does a directory glob in `patterns` cover files under `dir`? */
 function covers(patterns: readonly string[], dir: string): boolean {
-  return patterns.some((pattern) => {
+  return patterns.some(pattern => {
     const prefix = pattern.replace(/\/\*\*\/\*$/, '').replace(/\/\*\*$/, '')
     if (prefix === pattern) return false
     return prefix === dir || dir.startsWith(`${prefix}/`)
@@ -91,7 +91,7 @@ function covers(patterns: readonly string[], dir: string): boolean {
 }
 
 export function checkPathFilters(ctx: WorkflowContext): CheckResult {
-  const ci = ctx.files.find((f) => f.path === CI)?.doc
+  const ci = ctx.files.find(f => f.path === CI)?.doc
   if (!ci) return { ok: '', failures: [`${CI} is missing`] }
   const groups = filterGroups(ci)
   const failures: string[] = []
@@ -107,7 +107,7 @@ export function checkPathFilters(ctx: WorkflowContext): CheckResult {
     if (manifest.name && dir !== 'package.json') workspaceDirs.set(manifest.name, dir)
   }
   const apps = [...ctx.manifests.keys()]
-    .map((p) => p.match(/^apps\/([^/]+)\/package\.json$/)?.[1])
+    .map(p => p.match(/^apps\/([^/]+)\/package\.json$/)?.[1])
     .filter((a): a is string => a !== undefined)
     .sort()
   if (apps.length < 2) failures.push(`found ${apps.length} app(s); expected at least 2.`)
@@ -129,7 +129,7 @@ export function checkPathFilters(ctx: WorkflowContext): CheckResult {
     const manifest = ctx.manifests.get(`apps/${app}/package.json`) ?? {}
     for (const [name, range] of Object.entries({
       ...manifest.dependencies,
-      ...manifest.devDependencies,
+      ...manifest.devDependencies
     })) {
       if (!range.startsWith('workspace:')) continue
       const dir = workspaceDirs.get(name)
@@ -168,6 +168,6 @@ export function checkPathFilters(ctx: WorkflowContext): CheckResult {
     ok:
       `${edges} workspace dependency edge(s) across ${apps.length} app(s) covered by their ` +
       `filter groups; ${overrides.length} \`file:\` override(s) in \`shared\``,
-    failures,
+    failures
   }
 }

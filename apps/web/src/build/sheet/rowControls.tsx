@@ -16,7 +16,7 @@ import {
   ReferenceEntityCard,
   Stat,
   StatusBadge,
-  tokens,
+  tokens
 } from '../../components/index'
 import { useEntityChoices } from '../../components/shared/useEntityChoices'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -27,7 +27,7 @@ export function ConditionStep({
   name,
   condition,
   onCycle,
-  next,
+  next
 }: {
   name: string
   condition: ItemCondition
@@ -52,7 +52,7 @@ export function UsesStep({
   name,
   remaining,
   max,
-  onChange,
+  onChange
 }: {
   name: string
   remaining: number
@@ -142,7 +142,7 @@ export function EquipmentChoiceDialog({
   pilotId,
   seed,
   scalingParent,
-  store,
+  store
 }: EquipmentChoiceProps & { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { selections, setSelections } = useEntityChoices(
     'pilot',

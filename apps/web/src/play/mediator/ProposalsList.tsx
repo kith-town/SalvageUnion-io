@@ -30,7 +30,7 @@ export function ProposalsList({
   now,
   onMore,
   onWithdraw,
-  empty = mediatorCopy('noProposalsYet'),
+  empty = mediatorCopy('noProposalsYet')
 }: {
   /** Null while the first answer is on its way. */
   proposals: readonly SentProposal[] | null
@@ -47,7 +47,7 @@ export function ProposalsList({
   return (
     <div style={COLUMN}>
       <FeedList label={mediatorCopy('proposals')}>
-        {proposals.map((p) => (
+        {proposals.map(p => (
           <ProposalRow key={p._id} proposal={p} now={now} onWithdraw={onWithdraw} />
         ))}
       </FeedList>

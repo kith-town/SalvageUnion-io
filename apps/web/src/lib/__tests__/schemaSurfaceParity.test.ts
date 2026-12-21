@@ -35,7 +35,7 @@ describe('schema surface parity', () => {
   })
 
   test('every meta schema is excluded from the entity set', () => {
-    const entityIds = new Set(getEntitySchemas().map((s) => s.id))
+    const entityIds = new Set(getEntitySchemas().map(s => s.id))
     for (const id of META_SCHEMAS) {
       expect(entityIds.has(id)).toBe(false)
     }
@@ -43,16 +43,16 @@ describe('schema surface parity', () => {
 
   test('the HTML listing routes are exactly the entity schemas', () => {
     const routed = getSchemaStaticPaths()
-      .map((p) => p.params.schemaId)
+      .map(p => p.params.schemaId)
       .sort()
     const expected = getEntitySchemas()
-      .map((s) => s.id)
+      .map(s => s.id)
       .sort()
     expect(routed).toEqual(expected)
   })
 
   test('no item page is generated for a meta schema', () => {
-    const itemSchemas = new Set(getItemStaticPaths().map((p) => p.params.schemaId))
+    const itemSchemas = new Set(getItemStaticPaths().map(p => p.params.schemaId))
     for (const id of META_SCHEMAS) {
       expect(itemSchemas.has(id)).toBe(false)
     }
@@ -62,7 +62,7 @@ describe('schema surface parity', () => {
     // The JSON routes derive from the same helper as the page routes, so this
     // asserts the property that matters — a JSON endpoint always has a page it
     // belongs to — rather than re-listing the three ids.
-    const pageSchemas = new Set(getSchemaStaticPaths().map((p) => p.params.schemaId))
+    const pageSchemas = new Set(getSchemaStaticPaths().map(p => p.params.schemaId))
     for (const schema of getEntitySchemas()) {
       expect(pageSchemas.has(schema.id)).toBe(true)
     }

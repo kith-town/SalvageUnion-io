@@ -22,7 +22,7 @@ const LIST = {
   gap: space[4],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 export function SideLinks({ list, className }: { list: SideLinkList; className?: string }) {
@@ -30,7 +30,7 @@ export function SideLinks({ list, className }: { list: SideLinkList; className?:
   return (
     <TitledBox title={list.label} titleAs="h2" tone={list.tone} className={className}>
       <ul style={LIST}>
-        {list.rows.map((row) => (
+        {list.rows.map(row => (
           <li key={`${row.ref.schemaName}:${row.ref.id}`}>
             <Mention entityRef={row.ref} goes>
               {row.name}

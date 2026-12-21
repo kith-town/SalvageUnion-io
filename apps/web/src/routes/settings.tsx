@@ -5,5 +5,5 @@ import { routesCopy } from '../messages/routes'
 
 export const Route = createFileRoute('/settings')({
   head: () => ({ meta: [{ title: pageTitle(routesCopy('settings')) }] }),
-  component: SettingsScreen,
+  component: SettingsScreen
 })

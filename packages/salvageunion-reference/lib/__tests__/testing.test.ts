@@ -7,7 +7,7 @@ describe('entityFixture', () => {
   // The header promises the defaulted base fields are valid for every entity
   // schema. A default that drifts out of BaseEntitySchema (a renamed source, a
   // page of 0) would make every fixture quietly malformed.
-  it.each([...EntitySchemaNames])('defaults pass BaseEntitySchema for %s', (schemaName) => {
+  it.each([...EntitySchemaNames])('defaults pass BaseEntitySchema for %s', schemaName => {
     expect(BaseEntitySchema.safeParse(entityFixture(schemaName)).success).toBe(true)
   })
 

@@ -58,7 +58,7 @@ export function chunkGuideStepProse(
               kind: 'aside',
               text: block.value,
               flavor: false,
-              ...(block.label ? { label: block.label } : {}),
+              ...(block.label ? { label: block.label } : {})
             }
       )
       continue

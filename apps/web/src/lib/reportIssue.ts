@@ -23,7 +23,7 @@ export function crashDetails(
   {
     route,
     build = import.meta.env.VITE_COMMIT_REF ?? 'unversioned',
-    at,
+    at
   }: { route: string; build?: string; at: Date }
 ): string {
   const what = error instanceof Error ? `${error.name}: ${error.message}` : String(error)

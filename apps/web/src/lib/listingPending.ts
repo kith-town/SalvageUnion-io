@@ -44,6 +44,6 @@ export function listingPendingScript(): string {
     `var lift=function(){d.removeAttribute(${attribute})};`,
     `document.addEventListener(${commit},lift,{once:true});`,
     `setTimeout(lift,${LIMIT_MS})`,
-    '})()',
+    '})()'
   ].join('')
 }

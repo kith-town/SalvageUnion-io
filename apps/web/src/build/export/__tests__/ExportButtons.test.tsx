@@ -86,7 +86,7 @@ describe('BackupMenu — Export all', () => {
 
     await waitFor(() => expect(downloads).toHaveLength(1))
     expect(downloads[0]?.filename).toMatch(/^salvageunion-backup-\d{4}-\d{2}-\d{2}\.json$/)
-    expect((await downloaded()).entities.pilots.map((p) => p.name)).toEqual(['Rook'])
+    expect((await downloaded()).entities.pilots.map(p => p.name)).toEqual(['Rook'])
   })
 
   test('a failed download says so in its own words, and a retry that lands clears it', async () => {
@@ -121,7 +121,7 @@ describe('BackupMenu — Export all', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Backups: import and export' }))
 
     const rows = await screen.findAllByRole('menuitem')
-    expect(rows.map((row) => row.textContent)).toEqual(['Export all'])
+    expect(rows.map(row => row.textContent)).toEqual(['Export all'])
     expect(document.querySelector('input[type="file"]')).toBeNull()
   })
 })
@@ -135,7 +135,7 @@ describe('BackupMenu — Import', () => {
 
   type Line = { title?: unknown; action?: { label: string } }
   const lines = () =>
-    toast.getToasts().filter((t) => !('dismiss' in t && t.dismiss)) as unknown as Line[]
+    toast.getToasts().filter(t => !('dismiss' in t && t.dismiss)) as unknown as Line[]
 
   test('a valid backup lands in the store and says what it created, in a toast that opens it (r5 C12)', async () => {
     toast.dismiss()
@@ -146,20 +146,20 @@ describe('BackupMenu — Import', () => {
         pilots: [pilotFixture({ id: 'from-file', name: 'Imported' })],
         mechs: [],
         crawlers: [],
-        npcs: [],
+        npcs: []
       },
       softLinks: [],
       mechPatterns: [],
-      encounterNpcs: [],
+      encounterNpcs: []
     }
     render(<Backups />)
 
     choose(JSON.stringify(bundle))
 
     await waitFor(() =>
-      expect(lines().some((t) => t.title === 'Import complete: 1 sheet added.')).toBe(true)
+      expect(lines().some(t => t.title === 'Import complete: 1 sheet added.')).toBe(true)
     )
-    expect(lines().find((t) => t.action)?.action?.label).toBe('Open Imported')
+    expect(lines().find(t => t.action)?.action?.label).toBe('Open Imported')
     // The result is the toast; the line above the title is for a refusal.
     expect(screen.getByRole('status').textContent).toBe('')
     toast.dismiss()
@@ -168,7 +168,7 @@ describe('BackupMenu — Import', () => {
       useUnits
         .getState()
         .list('pilot')
-        .map((p) => p.name)
+        .map(p => p.name)
     ).toEqual(['Imported'])
   })
 
@@ -187,7 +187,7 @@ describe('BackupMenu — Import', () => {
       entities: { pilots: [held], mechs: [], crawlers: [], npcs: [] },
       softLinks: [],
       mechPatterns: [],
-      encounterNpcs: [],
+      encounterNpcs: []
     }
     render(<Backups />)
 
@@ -197,7 +197,7 @@ describe('BackupMenu — Import', () => {
     await waitFor(() =>
       expect(
         lines().some(
-          (t) => t.title === 'Nothing to import: every sheet in that backup is already here.'
+          t => t.title === 'Nothing to import: every sheet in that backup is already here.'
         )
       ).toBe(true)
     )

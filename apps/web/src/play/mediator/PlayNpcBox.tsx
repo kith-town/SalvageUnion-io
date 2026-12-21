@@ -99,7 +99,7 @@ export function PlayNpcBox({
   moraleDue = false,
   onMorale,
   acted,
-  hit,
+  hit
 }: PlayNpcBoxProps) {
   const detail = useDetailModal(npc.entity ?? undefined, { pattern: npc.pattern ?? undefined })
   const stat = npc.statKind === 'sp' ? 'SP' : 'HP'
@@ -121,7 +121,7 @@ export function PlayNpcBox({
         title={npc.name}
         label={mediatorCopy(npc.down ? 'npcLabelDown' : 'npcLabel', {
           kind: npcKind(npc),
-          name: npc.name,
+          name: npc.name
         })}
         tone="adversary"
         className="su-play-unit"
@@ -131,9 +131,9 @@ export function PlayNpcBox({
             label={[
               npcKind(npc),
               npc.important ? mediatorCopy('important') : null,
-              npc.down ? mediatorCopy('down') : null,
+              npc.down ? mediatorCopy('down') : null
             ]
-              .filter((part) => part !== null)
+              .filter(part => part !== null)
               .join(' · ')}
             size="mini"
           />
@@ -163,8 +163,8 @@ export function PlayNpcBox({
                         {
                           id: 'card',
                           label: mediatorCopy('referenceCard'),
-                          onSelect: () => detail.control.onClick?.(),
-                        },
+                          onSelect: () => detail.control.onClick?.()
+                        }
                       ]),
                   ...(track === null
                     ? []
@@ -172,8 +172,8 @@ export function PlayNpcBox({
                         {
                           id: 'important',
                           label: mediatorCopy(npc.important ? 'notImportant' : 'markImportant'),
-                          onSelect: canWrite ? () => onImportant(!npc.important) : undefined,
-                        },
+                          onSelect: canWrite ? () => onImportant(!npc.important) : undefined
+                        }
                       ]),
                   // The Mediator's call on the spot, whatever the book prompts (r6 B5).
                   ...(npc.down
@@ -182,21 +182,21 @@ export function PlayNpcBox({
                         {
                           id: 'morale',
                           label: mediatorCopy('rollMoraleMenu'),
-                          onSelect: canWrite && onMorale ? onMorale : undefined,
-                        },
+                          onSelect: canWrite && onMorale ? onMorale : undefined
+                        }
                       ]),
                   {
                     id: 'rename',
                     label: mediatorCopy('rename2'),
-                    onSelect: canWrite ? onRename : undefined,
+                    onSelect: canWrite ? onRename : undefined
                   },
                   {
                     id: 'remove',
                     label: mediatorCopy('delete3'),
                     tone: 'danger' as const,
-                    onSelect: canWrite ? onRemove : undefined,
-                  },
-                ],
+                    onSelect: canWrite ? onRemove : undefined
+                  }
+                ]
               ]}
             />
           </span>
@@ -227,7 +227,7 @@ export function PlayNpcBox({
                   value={reactor.ep}
                   max={reactor.maxEp}
                   tone="adversary"
-                  onChange={canWrite ? (v) => onReactor({ currentEp: v }) : undefined}
+                  onChange={canWrite ? v => onReactor({ currentEp: v }) : undefined}
                 />
                 <PlayVital
                   label={mediatorCopy('heat')}
@@ -235,7 +235,7 @@ export function PlayNpcBox({
                   max={reactor.heatCap}
                   tone="adversary"
                   danger={reactor.heatCap > 0 ? heatDangerFrom(reactor.heatCap) : undefined}
-                  onChange={canWrite ? (v) => onReactor({ currentHeat: v }) : undefined}
+                  onChange={canWrite ? v => onReactor({ currentHeat: v }) : undefined}
                 />
               </>
             ) : null}
@@ -260,7 +260,7 @@ export function PlayNpcBox({
                     disabled={!canWrite}
                     aria-label={mediatorCopy('rollTableFor', {
                       table: tableName(critical),
-                      name: npc.name,
+                      name: npc.name
                     })}
                     onClick={onCritical}
                   >

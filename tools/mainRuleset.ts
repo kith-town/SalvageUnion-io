@@ -49,15 +49,15 @@ export const MAIN_RULESET: RulesetSpec = {
     'non_fast_forward',
     'required_status_checks',
     'code_scanning',
-    'pull_request',
+    'pull_request'
   ],
   requiredChecks: [
     'CI Success',
     'PR title is a conventional commit',
     'review / Review',
-    'audit / Audit',
+    'audit / Audit'
   ],
   codeScanning: [
-    { tool: 'CodeQL', security_alerts_threshold: 'high_or_higher', alerts_threshold: 'errors' },
-  ],
+    { tool: 'CodeQL', security_alerts_threshold: 'high_or_higher', alerts_threshold: 'errors' }
+  ]
 }

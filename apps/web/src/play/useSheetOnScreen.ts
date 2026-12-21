@@ -60,7 +60,7 @@ export function useSheetOnScreen(target: PlayTarget, play: Play, units: PlayUnit
   return {
     shown,
     sections: sheetChoiceSections(choices, play.pilot?.id ?? null),
-    show: (t) => setShown({ ...t, yours: heldTarget(t) }),
-    close: () => setShown(null),
+    show: t => setShown({ ...t, yours: heldTarget(t) }),
+    close: () => setShown(null)
   }
 }

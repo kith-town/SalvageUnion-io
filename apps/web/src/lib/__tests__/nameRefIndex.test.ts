@@ -20,7 +20,7 @@ const UNLINKED: Record<string, string> = {
   'Anomaly Table': 'printed in an adventure; the SRD has no such table',
   'A.I. Personality Trait Table': "the book's other name for the A.I. Personality Table",
   'Climb Trait': 'the book misprints the Climbing Trait',
-  'Random Encounter Table': "the Atychos module's name for its own Wasteland Encounter Table",
+  'Random Encounter Table': "the Atychos module's name for its own Wasteland Encounter Table"
 }
 
 /** The rules text of a record: its paragraphs, descriptions and table results. */
@@ -36,7 +36,7 @@ function prose(value: unknown, into: string[] = [], key = ''): string[] {
 
 function entities(): RefEntity[] {
   return getEntitySchemas().flatMap(
-    (schema) => SalvageUnionReference.findAllIn(schema.id as never, () => true) as RefEntity[]
+    schema => SalvageUnionReference.findAllIn(schema.id as never, () => true) as RefEntity[]
   )
 }
 
@@ -48,11 +48,11 @@ describe('nameRefIndex', () => {
     const text =
       'This Chassis gains the Dependable Trait. Additionally, you may re-roll results on the Critical Damage Table and on failed Heat Checks.'
     expect(
-      findNameRefs(text, nameRefIndex().index).map((m) => [m.ref.schemaName, m.ref.name])
+      findNameRefs(text, nameRefIndex().index).map(m => [m.ref.schemaName, m.ref.name])
     ).toEqual([
       ['traits', 'Dependable'],
       ['roll-tables', 'Critical Damage'],
-      ['keywords', 'Heat Check'],
+      ['keywords', 'Heat Check']
     ])
   })
 
@@ -61,14 +61,14 @@ describe('nameRefIndex', () => {
   })
 
   test("an entity's index drops its own name, keeping a namesake that needs its noun", () => {
-    const bay = SalvageUnionReference.findAllIn('crawler-bays', (b) => b.name === 'Trading Bay')[0]
+    const bay = SalvageUnionReference.findAllIn('crawler-bays', b => b.name === 'Trading Bay')[0]
     if (!bay) throw new Error('fixture missing: Trading Bay')
     const own = nameRefIndexWithout(bay.id)['trading bay']
-    expect(own?.map((c) => [c.ref.schemaName, c.needsNoun])).toEqual([['roll-tables', true]])
+    expect(own?.map(c => [c.ref.schemaName, c.needsNoun])).toEqual([['roll-tables', true]])
   })
 
   test("an island's index holds just the names its prose uses", () => {
-    const trooper = SalvageUnionReference.findAllIn('chassis', (c) => c.name === 'Trooper')[0]
+    const trooper = SalvageUnionReference.findAllIn('chassis', c => c.name === 'Trooper')[0]
     if (!trooper) throw new Error('fixture missing: Trooper')
     // Its chassis ability is drawn by the card, not held in its record.
     const keys = Object.keys(
@@ -85,17 +85,17 @@ describe('nameRefIndex', () => {
     for (const entity of entities()) {
       const index = nameRefIndexWithout(entity.id)
       for (const text of prose(entity)) {
-        const traits = parseTraitReferences(text).map((r) => ({
+        const traits = parseTraitReferences(text).map(r => ({
           start: r.startIndex,
-          end: r.startIndex + r.fullMatch.length,
+          end: r.startIndex + r.fullMatch.length
         }))
         const found = findNameRefs(text, index, traits)
-        const names = new Set(found.map((m) => m.ref.name.toLowerCase()))
+        const names = new Set(found.map(m => m.ref.name.toLowerCase()))
         for (const tagged of text.matchAll(TAGGED)) {
           const start = tagged.index
           const end = start + tagged[0].length
-          if (traits.some((span) => start < span.end && end > span.start)) continue
-          if (found.some((m) => m.start >= start && m.end <= end)) continue
+          if (traits.some(span => start < span.end && end > span.start)) continue
+          if (found.some(m => m.start >= start && m.end <= end)) continue
           const name = `${tagged[1]} `.replace(DETERMINER, '').trim()
           const phrase = tagged[0].replace(DETERMINER, '').replace(/s$/, '')
           const own = entity.name.toLowerCase()

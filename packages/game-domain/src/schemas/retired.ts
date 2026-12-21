@@ -29,11 +29,11 @@ export const RETIRED_FIELDS = {
     'vulnerable',
     'destroyed',
     // Resolved into `startingPatternRef` first (`foldPatternName`) when it names a book pattern.
-    'patternName',
+    'patternName'
   ],
   crawler: ['maxSpModifier'],
   npc: [],
-  pattern: ['cargoLots'],
+  pattern: ['cargoLots']
 } as const satisfies Record<string, readonly string[]>
 
 export type RetiredKind = keyof typeof RETIRED_FIELDS
@@ -48,7 +48,7 @@ export function withoutRetired(kind: RetiredKind, rawBody: unknown): unknown {
   const body =
     kind === 'mech' ? foldPatternName(foldMechFlags(rawBody as Record<string, unknown>)) : rawBody
   const fields: readonly string[] = RETIRED_FIELDS[kind]
-  if (!fields.some((field) => Object.hasOwn(body, field))) return body
+  if (!fields.some(field => Object.hasOwn(body, field))) return body
   const kept: Record<string, unknown> = { ...body }
   for (const field of fields) delete kept[field]
   return kept
@@ -56,5 +56,5 @@ export function withoutRetired(kind: RetiredKind, rawBody: unknown): unknown {
 
 /** A stored body's schema that drops its kind's retired fields before it parses. */
 export function storedSchema<T extends z.ZodType>(kind: RetiredKind, schema: T) {
-  return z.preprocess((body) => withoutRetired(kind, body), schema)
+  return z.preprocess(body => withoutRetired(kind, body), schema)
 }

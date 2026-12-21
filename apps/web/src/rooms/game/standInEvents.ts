@@ -39,7 +39,7 @@ export class StandInEvents extends GameEvents {
     const actPilot =
       (SEAT_ACTS.has(name) || name === 'scenes.endTurn') && typeof said === 'string' ? said : null
     const names = namesOf(this.rows)
-    return events.map((event) => {
+    return events.map(event => {
       const row = this.rows.rows('select after from change_log where id = ?', event._id)[0]
       if (row === undefined) return event
       const stored = JSON.parse(String(row.after)) as Stored
@@ -52,7 +52,7 @@ export class StandInEvents extends GameEvents {
       const next: Stored = {
         ...stored,
         text: `${stored.text}${suffix}`,
-        standIn: { userId: unit.ownerId, said: suffix },
+        standIn: { userId: unit.ownerId, said: suffix }
       }
       this.rows.rows(
         'update change_log set after = ? where id = ?',
@@ -72,7 +72,7 @@ const SEAT_ACTS: ReadonlySet<GameActName> = new Set<GameActName>([
   'seats.toggleEffect',
   'seats.setResolving',
   'downtime.moveScrap',
-  'salvageAreas.spend',
+  'salvageAreas.spend'
 ])
 
 /** The unit a vital's line changed: its key is `v:<unit id>:<field>`. */

@@ -27,7 +27,7 @@ describe('page-anchors', () => {
     const log = spyOn(console, 'log').mockImplementation(() => {})
     const dist = site({
       '': '<a href="/classes/hacker/#training">t</a>',
-      'classes/hacker': '<h2 id="training">T</h2><a href="#training">t</a>',
+      'classes/hacker': '<h2 id="training">T</h2><a href="#training">t</a>'
     })
     expect(await main(dist)).toBe(0)
     log.mockRestore()
@@ -37,7 +37,7 @@ describe('page-anchors', () => {
     const error = spyOn(console, 'error').mockImplementation(() => {})
     const dist = site({
       '': '<a href="/classes/hacker/#kit">k</a>',
-      'classes/hacker': '<h2 id="training">T</h2><a href="#join">j</a>',
+      'classes/hacker': '<h2 id="training">T</h2><a href="#join">j</a>'
     })
     expect(await main(dist)).toBe(1)
     const said = String(error.mock.calls[0]?.[0])
@@ -51,7 +51,7 @@ describe('page-anchors', () => {
     const log = spyOn(console, 'log').mockImplementation(() => {})
     const dist = site({
       '': '<a href="/build/#pilots">p</a><a href="/campaigns/#join">j</a>',
-      build: '<div id="root"></div><a href="#never">n</a>',
+      build: '<div id="root"></div><a href="#never">n</a>'
     })
     expect(await main(dist)).toBe(0)
     log.mockRestore()

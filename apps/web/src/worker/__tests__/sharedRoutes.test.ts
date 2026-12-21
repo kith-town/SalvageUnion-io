@@ -34,13 +34,13 @@ const listing = {
   name: 'Tow Rig',
   body: { name: 'Tow Rig' },
   madeBy: 'Rosa',
-  sharedAt: 1,
+  sharedAt: 1
 }
 
 const LONG_HAUL = {
   name: 'The Long Haul',
   mediatedBy: null,
-  members: ['d-1', 'd-2'].map((discordId) => ({ discordId, mediator: false })),
+  members: ['d-1', 'd-2'].map(discordId => ({ discordId, mediator: false }))
 }
 
 async function world() {
@@ -52,8 +52,8 @@ async function world() {
         appId: 'pat-1',
         ownerId: 'd-1',
         page: { appId: 'pat-1', body: { name: 'Tow Rig' }, madeBy: 'Rosa' },
-        preview: { kind: 'pattern', body: { name: 'Tow Rig' }, ownerName: 'Rosa', gameName: null },
-      },
+        preview: { kind: 'pattern', body: { name: 'Tow Rig' }, ownerName: 'Rosa', gameName: null }
+      }
     ],
     homebrew: [listing],
     crew: [
@@ -63,9 +63,9 @@ async function world() {
         gameId: 'g1',
         body: { name: 'Crew Rig' },
         madeBy: 'Rosa',
-        sharedAt: 2,
-      },
-    ],
+        sharedAt: 2
+      }
+    ]
   }))
   await maker.republish()
   await publishGame(db, 'g1', LONG_HAUL)
@@ -80,11 +80,11 @@ function ask(
 ) {
   const request = new Request(`${ORIGIN}${path}`, {
     method: body === undefined ? 'GET' : 'POST',
-    ...(body === undefined ? {} : { body: JSON.stringify(body), headers: { origin: ORIGIN } }),
+    ...(body === undefined ? {} : { body: JSON.stringify(body), headers: { origin: ORIGIN } })
   })
-  return serveShared(request, { SHARED: db as never }, async () => who).then(async (res) => ({
+  return serveShared(request, { SHARED: db as never }, async () => who).then(async res => ({
     status: res.status,
-    body: (await res.json()) as { value?: unknown; refusal?: string },
+    body: (await res.json()) as { value?: unknown; refusal?: string }
   }))
 }
 
@@ -94,13 +94,13 @@ describe('serveShared', () => {
     const page = await ask(db, sharedPaths.sheet('pattern', 'pat-1'), null)
     expect(page).toEqual({
       status: 200,
-      body: { value: { appId: 'pat-1', body: { name: 'Tow Rig' }, madeBy: 'Rosa' } },
+      body: { value: { appId: 'pat-1', body: { name: 'Tow Rig' }, madeBy: 'Rosa' } }
     })
     const preview = await ask(db, sharedPaths.preview('pattern', 'pat-1'), null)
     expect(preview.body.value).toMatchObject({ ownerName: 'Rosa' })
     expect((await ask(db, sharedPaths.sheet('pilot', 'nope'), null)).body).toEqual({ value: null })
     expect((await ask(db, sharedPaths.sheet('spaceship', 'x'), null)).body).toEqual({
-      value: null,
+      value: null
     })
   })
 
@@ -111,17 +111,17 @@ describe('serveShared', () => {
       hidden: false,
       reported: false,
       mine: false,
-      admin: false,
+      admin: false
     })
     expect((await ask(db, sharedPaths.homebrew('pat-1'), MAKER)).body.value).toMatchObject({
-      mine: true,
+      mine: true
     })
     expect((await ask(db, sharedPaths.homebrew('nope'), ADMIN)).body.value).toEqual({
       listed: false,
       hidden: false,
       reported: false,
       mine: false,
-      admin: true,
+      admin: true
     })
   })
 
@@ -131,12 +131,12 @@ describe('serveShared', () => {
     for (const [path, body] of [
       [sharedPaths.report('pat-1'), { reason: 'Book text' }],
       [sharedPaths.hidden('pat-1'), { hidden: true }],
-      [sharedPaths.dismiss('pat-1'), {}],
+      [sharedPaths.dismiss('pat-1'), {}]
     ] as const) {
       const request = new Request(`${ORIGIN}${path}`, {
         method: 'POST',
         body: JSON.stringify(body),
-        headers: { origin: 'https://elsewhere.example' },
+        headers: { origin: 'https://elsewhere.example' }
       })
       const res = await serveShared(request, { SHARED: db as never }, async () => {
         asked = true
@@ -147,7 +147,7 @@ describe('serveShared', () => {
     expect(asked).toBe(false)
     expect((await ask(db, sharedPaths.homebrew('pat-1'), READER)).body.value).toMatchObject({
       reported: false,
-      hidden: false,
+      hidden: false
     })
   })
 
@@ -162,14 +162,14 @@ describe('serveShared', () => {
     expect((await ask(db, sharedPaths.report('pat-1'), null, { reason: 'x' })).status).toBe(401)
     expect(await ask(db, sharedPaths.report('pat-1'), MAKER, { reason: 'x' })).toEqual({
       status: 400,
-      body: { refusal: 'You cannot report your own homebrew' },
+      body: { refusal: 'You cannot report your own homebrew' }
     })
     expect((await ask(db, sharedPaths.report('pat-1'), READER, { reason: ' ' })).status).toBe(400)
     expect(
       (await ask(db, sharedPaths.report('pat-1'), READER, { reason: 'Book text' })).status
     ).toBe(200)
     expect((await ask(db, sharedPaths.homebrew('pat-1'), READER)).body.value).toMatchObject({
-      reported: true,
+      reported: true
     })
   })
 
@@ -181,18 +181,18 @@ describe('serveShared', () => {
       reported: { appId: string; reasons: string[] }[]
     }
     expect(queue.reported).toEqual([
-      expect.objectContaining({ appId: 'pat-1', reasons: ['Book text'] }),
+      expect.objectContaining({ appId: 'pat-1', reasons: ['Book text'] })
     ])
     expect((await ask(db, sharedPaths.hidden('pat-1'), READER, { hidden: true })).status).toBe(403)
     expect((await ask(db, sharedPaths.hidden('pat-1'), ADMIN, { hidden: true })).body).toEqual({
-      value: { hidden: true },
+      value: { hidden: true }
     })
     expect((await ask(db, sharedPaths.homebrew('pat-1'), MAKER)).body.value).toMatchObject({
       listed: false,
-      hidden: true,
+      hidden: true
     })
     expect((await ask(db, sharedPaths.homebrew('pat-1'), READER)).body.value).toMatchObject({
-      hidden: false,
+      hidden: false
     })
     expect((await ask(db, sharedPaths.dismiss('pat-1'), ADMIN, {})).status).toBe(200)
   })
@@ -205,8 +205,8 @@ describe('serveShared', () => {
         body: { name: 'Crew Rig' },
         madeBy: 'Rosa',
         gameId: 'g1',
-        gameName: 'The Long Haul',
-      },
+        gameName: 'The Long Haul'
+      }
     ])
     expect((await ask(db, sharedPaths.gamePatterns('g1'), READER)).body.value).toHaveLength(1)
     expect((await ask(db, sharedPaths.gamePatterns('g2'), READER)).body.value).toEqual([])
@@ -232,7 +232,7 @@ describe('serveShared', () => {
     const db = await world()
     await publishGame(db, 'g1', { ...LONG_HAUL, invite: 'K7QR2XA' })
     expect((await ask(db, sharedPaths.invite('K7QR2XA'), null)).body.value).toMatchObject({
-      gameName: 'The Long Haul',
+      gameName: 'The Long Haul'
     })
     expect((await ask(db, sharedPaths.invite('NOPE'), null)).body.value).toBeNull()
   })
@@ -243,7 +243,7 @@ describe('serveShared', () => {
     const broken = {
       prepare: () => {
         throw new Error('D1 is down')
-      },
+      }
     }
     const quiet = console.error
     console.error = () => {}
@@ -263,18 +263,18 @@ function bucket() {
       files.set(key, {
         bytes: value,
         type: options.httpMetadata.contentType,
-        owner: options.customMetadata.owner,
+        owner: options.customMetadata.owner
       })
     },
-    get: async (key) => {
+    get: async key => {
       const file = files.get(key)
       if (file === undefined) return null
       return {
         body: new Response(file.bytes).body as ReadableStream,
         httpMetadata: { contentType: file.type },
-        httpEtag: '"e"',
+        httpEtag: '"e"'
       }
-    },
+    }
   }
   return { it, files }
 }
@@ -283,7 +283,7 @@ function bucket() {
 const MAGIC: Record<string, number[]> = {
   'image/webp': [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50],
   'image/jpeg': [0xff, 0xd8, 0xff],
-  'image/png': [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  'image/png': [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 }
 
 /** A body of `bytes` bytes, starting the way a real `type` file does (`magic` false: zeros). */
@@ -304,7 +304,7 @@ function upload(
   const request = new Request(`${ORIGIN}${PHOTOS_PATH}`, {
     method: 'POST',
     headers: { 'content-type': type, origin },
-    body: fileOf(type, bytes, magic),
+    body: fileOf(type, bytes, magic)
   })
   return servePhotos(
     request,
@@ -324,7 +324,7 @@ describe('servePhotos', () => {
 
     const served = await servePhotos(new Request(`${ORIGIN}${PHOTOS_PATH}/${key}`), {
       SHARED: {} as never,
-      PHOTOS: photos,
+      PHOTOS: photos
     })
     expect(served.headers.get('content-type')).toBe('image/webp')
     expect(served.headers.get('cache-control')).toContain('immutable')
@@ -342,7 +342,7 @@ describe('servePhotos', () => {
     const { it: photos } = bucket()
     await photos.put('kg2a8b9c0d1e2f3g4h5j6k7m8n9p0q1r', new ArrayBuffer(7), {
       httpMetadata: { contentType: 'image/jpeg' },
-      customMetadata: {},
+      customMetadata: {}
     })
     const served = await servePhotos(
       new Request(`${ORIGIN}${PHOTOS_PATH}/kg2a8b9c0d1e2f3g4h5j6k7m8n9p0q1r`),

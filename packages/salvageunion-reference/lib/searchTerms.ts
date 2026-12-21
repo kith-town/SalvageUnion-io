@@ -12,7 +12,7 @@ import {
   searchAliases,
   searchNameWords,
   searchWordForm,
-  withoutSentenceMarks,
+  withoutSentenceMarks
 } from './searchRanking'
 
 /** Whether `words` holds `run` as consecutive words. */
@@ -63,7 +63,7 @@ export function searchNamesTerm(
   const name = forms(searchNameWords(nameText))
   if (holdsRun(forms(query.tokens.map(withoutSentenceMarks)), name) || holdsRun(forms(said), name))
     return true
-  return searchAliases(nameText).some((alias) => holdsRun(said, alias.split(/\s+/)))
+  return searchAliases(nameText).some(alias => holdsRun(said, alias.split(/\s+/)))
 }
 
 /**

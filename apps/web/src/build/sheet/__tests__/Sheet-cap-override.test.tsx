@@ -17,7 +17,7 @@ const serverMocks = await installServerMocks()
 const logged = () =>
   roomOps.flatMap(({ ops }) =>
     ops.flatMap(({ kind, patch, unset = [] }) =>
-      [...Object.keys(patch), ...unset].map((field) => ({ kind, field }))
+      [...Object.keys(patch), ...unset].map(field => ({ kind, field }))
     )
   )
 
@@ -44,7 +44,7 @@ const basePilotInput = {
   keepsake: 'A compass.',
   appearance: 'Tall.',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 beforeEach(() => {
@@ -79,6 +79,6 @@ describe('Live Sheet — cap override (P2.2)', () => {
     })
 
     // …and the revert is an `override` op.
-    expect(logged().some((e) => e.kind === 'override' && e.field === 'maxHpOverride')).toBe(true)
+    expect(logged().some(e => e.kind === 'override' && e.field === 'maxHpOverride')).toBe(true)
   })
 })

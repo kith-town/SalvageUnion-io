@@ -25,7 +25,7 @@ import { openApp, pageOverflow, seedDice, unitNamed } from './_helpers'
 const PLAY_VIEWPORTS = [
   { name: 'wide', layout: 'columns', width: 1440, height: 900 },
   { name: 'mid-size window', layout: 'columns', width: 1024, height: 700 },
-  { name: 'phone', layout: 'tabs', width: 390, height: 844 },
+  { name: 'phone', layout: 'tabs', width: 390, height: 844 }
 ] as const
 
 /** A desktop window: the three columns with room. */
@@ -44,8 +44,8 @@ export const PHONE = PLAY_VIEWPORTS[2]
  */
 export async function openPlay(page: Page, path: string, { dice = false } = {}): Promise<void> {
   const socket = page.waitForEvent('websocket', {
-    predicate: (ws) => new URL(ws.url()).pathname.startsWith(`${ROOMS_PATH}/`),
-    timeout: 60_000,
+    predicate: ws => new URL(ws.url()).pathname.startsWith(`${ROOMS_PATH}/`),
+    timeout: 60_000
   })
   await openApp(page, path)
   await socket
@@ -161,7 +161,7 @@ export async function expectNoPageScroll(page: Page, state: string): Promise<voi
     // The frame measures its host on resize; let it settle a frame or two.
     await expect.poll(() => layoutOf(page), { timeout: 10_000 }).toBe(viewport.layout)
     await page.evaluate(
-      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     )
     const over = await pageOverflow(page)
     if (over.down > 0 || over.across > 0) {
@@ -191,7 +191,7 @@ export async function axeViolations(page: Page, state: string): Promise<string[]
     // control's colour eases to its new ground (`--dur-fast`): axe reads the
     // page at rest, not mid-transition.
     await page.evaluate(() =>
-      Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)))
+      Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined)))
     )
     const ids = await runAxeOnPage(page)
     for (const id of ids) found.push(`${state} (${viewport.name}): ${id}`)

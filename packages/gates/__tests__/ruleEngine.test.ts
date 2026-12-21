@@ -22,9 +22,9 @@ const SET: RuleSet = {
   exemptionsLive: 'packages/gates/rules/demo.ts',
   rules: [
     { id: 'z', rule: 'zero law', fix: 'fix z', mode: 'zero' },
-    { id: 'r', rule: 'second law', fix: 'fix r', mode: 'zero' },
+    { id: 'r', rule: 'second law', fix: 'fix r', mode: 'zero' }
   ],
-  scan: () => ({}),
+  scan: () => ({})
 }
 
 describe('formatFailures', () => {
@@ -44,7 +44,7 @@ describe('formatFailures', () => {
 
   test('more than 25 findings are capped with a count of the rest', () => {
     const lines = formatFailures(evaluate(SET, { z: findings(30), r: [] }))
-    expect(lines.filter((l) => /^ {3}src\/f\d+\.ts:/.test(l))).toHaveLength(25)
+    expect(lines.filter(l => /^ {3}src\/f\d+\.ts:/.test(l))).toHaveLength(25)
     expect(lines).toContain('   … and 5 more')
     expect(lines.join('\n')).not.toContain('src/f25.ts')
   })

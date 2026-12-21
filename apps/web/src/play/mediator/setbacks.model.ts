@@ -31,7 +31,7 @@ export function setbackDraft(
         ? mediatorCopy('setbackReasonHeat', { amount: SETBACK_AMOUNT })
         : mediatorCopy('setbackReasonDamage', {
             amount: SETBACK_AMOUNT,
-            unit: fieldLabel(change.field),
-          }),
+            unit: fieldLabel(change.field)
+          })
   }
 }

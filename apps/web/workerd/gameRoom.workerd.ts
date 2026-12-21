@@ -26,7 +26,7 @@ const profile = (displayName: string) => ({ displayName, avatarUrl: null })
 async function game(gameId: string) {
   const room = exports.GameRoom.getByName(gameId)
   expect(await room.act(CREATOR, 'create', { name: 'Tenacity', profile: profile('Org') })).toEqual({
-    ok: true,
+    ok: true
   })
   const code = await room.act(CREATOR, 'inviteCode', undefined as never)
   if (!code.ok) throw new Error(code.refusal)
@@ -49,11 +49,11 @@ function handedIn(id: string, body: Record<string, unknown>, over: { publicRead?
       headSeq: 0,
       fieldSeqs: {},
       publicRead: false,
-      ...over,
+      ...over
     },
     ops: [],
     links: [],
-    seat: null,
+    seat: null
   }
 }
 
@@ -65,7 +65,7 @@ const motto = (motto: string, over: object = {}) => ({
   kind: 'manual' as const,
   source: 'live-sheet',
   patch: { motto },
-  ...over,
+  ...over
 })
 
 describe('the Game room over RPC', () => {
@@ -74,13 +74,13 @@ describe('the Game room over RPC', () => {
     expect(
       await room.act(CREATOR, 'createFromTemplate', {
         templateId: 'starter-set',
-        profile: profile('Org'),
+        profile: profile('Org')
       })
     ).toEqual({ ok: true })
     const read = await room.act(CREATOR, 'read', undefined as never)
     expect(read).toMatchObject({
       ok: true,
-      value: { pilotCount: 6, templateOrigin: 'starter-set' },
+      value: { pilotCount: 6, templateOrigin: 'starter-set' }
     })
     await room.republish()
     const row = await SHARED.prepare(
@@ -97,15 +97,15 @@ describe('the Game room over RPC', () => {
     const op = motto('Keep moving')
     expect(await room.act(PLAYER, 'submit', { ops: [op] })).toEqual({
       ok: true,
-      value: { ok: true, applied: [{ id: op.id, seq: 1 }], fresh: [op.id] },
+      value: { ok: true, applied: [{ id: op.id, seq: 1 }], fresh: [op.id] }
     })
     expect(await room.unitsFor(PLAYER)).toMatchObject([
-      { id: 'p1', body: { motto: 'Keep moving' } },
+      { id: 'p1', body: { motto: 'Keep moving' } }
     ])
     expect(await room.unit(PLAYER, 'p1')).toMatchObject({ ownerName: 'Player' })
     expect(await room.act('d-stranger', 'downtime.begin', undefined as never)).toEqual({
       ok: false,
-      refusal: 'Not a member of this Game',
+      refusal: 'Not a member of this Game'
     })
     // Not a pilot's field: the schema refuses it, and nothing lands.
     const bad = await room.act(PLAYER, 'submit', { ops: [motto('x', { patch: { motto: 3 } })] })
@@ -123,10 +123,10 @@ describe('the Game room over RPC', () => {
       unitId: 'p2',
       actor: PLAYER,
       to: { kind: 'game', gameId: 'g-to' },
-      at: Date.now(),
+      at: Date.now()
     })
-    expect((await from.unitsFor(PLAYER)).map((u) => u.id)).toEqual(['p1'])
-    expect((await to.unitsFor(PLAYER)).map((u) => u.id).sort()).toEqual(['p1', 'p2'])
+    expect((await from.unitsFor(PLAYER)).map(u => u.id)).toEqual(['p1'])
+    expect((await to.unitsFor(PLAYER)).map(u => u.id).sort()).toEqual(['p1', 'p2'])
   })
 
   it('the alarm settles an offer its target never answered', async () => {
@@ -137,7 +137,7 @@ describe('the Game room over RPC', () => {
       unitId: 'p1',
       actor: PLAYER,
       to: { kind: 'game', gameId: 'g-stale-to' },
-      at: Date.now() - 120_000,
+      at: Date.now() - 120_000
     })
     const leaving = await from.act(PLAYER, 'submit', { ops: [motto('Wait', { baseSeq: null })] })
     expect(leaving).toMatchObject({ ok: false, refusal: expect.stringContaining('on its way') })
@@ -154,18 +154,18 @@ describe('the table’s state', () => {
     await room.act(CREATOR, 'scenes.setConditions', { conditions: ['freezing'] })
     expect(await room.act(CREATOR, 'scenes.passHour', undefined as never)).toEqual({
       ok: true,
-      value: 1,
+      value: 1
     })
     await room.act(CREATOR, 'salvageAreas.set', {
-      area: { name: 'Camp', techLevel: 2, supply: 3 },
+      area: { name: 'Camp', techLevel: 2, supply: 3 }
     })
     expect(await room.act(PLAYER, 'salvageAreas.spend', { pilotId: 'p1' })).toEqual({
       ok: true,
-      value: { techLevel: 2, supply: 2 },
+      value: { techLevel: 2, supply: 2 }
     })
     await room.act(PLAYER, 'safety.showStop', undefined as never)
     expect(await room.act(CREATOR, 'safety.stopSign', undefined as never)).toMatchObject({
-      value: { stop: { mine: false }, mayLift: true },
+      value: { stop: { mine: false }, mayLift: true }
     })
   })
 })
@@ -181,7 +181,7 @@ describe('ending a Game', () => {
         }
       }
     ).AccountRoom.getByName(PLAYER)
-    expect((await shelf.unitsFor(PLAYER)).map((u) => u.id)).toEqual(['p1'])
+    expect((await shelf.unitsFor(PLAYER)).map(u => u.id)).toEqual(['p1'])
     expect(await room.act(CREATOR, 'read', undefined as never)).toEqual({ ok: true, value: null })
   })
 })
@@ -214,18 +214,18 @@ describe('the Game room’s socket', () => {
       fetch(url: string, init: RequestInit): Promise<Response>
     }
     const res = await room.fetch('https://room/', {
-      headers: { upgrade: 'websocket', 'x-su-member': PLAYER },
+      headers: { upgrade: 'websocket', 'x-su-member': PLAYER }
     })
     const ws = res.webSocket
     if (ws === null) throw new Error('no socket')
     const heard: { type: string; [key: string]: unknown }[] = []
-    ws.addEventListener('message', (e) => heard.push(JSON.parse(String(e.data))))
+    ws.addEventListener('message', e => heard.push(JSON.parse(String(e.data))))
     ws.accept()
-    const settle = () => new Promise((resolve) => setTimeout(resolve, 50))
+    const settle = () => new Promise(resolve => setTimeout(resolve, 50))
     await settle()
     expect(heard[0]).toMatchObject({
       type: 'snapshot',
-      units: [{ appId: 'p1', gameId: 'g-socket' }],
+      units: [{ appId: 'p1', gameId: 'g-socket' }]
     })
 
     const op = motto('Up')
@@ -234,7 +234,7 @@ describe('the Game room’s socket', () => {
     expect(heard.slice(-3)).toMatchObject([
       { type: 'applied', unit: { appId: 'p1', headSeq: 1 } },
       { type: 'record', table: 'crew' },
-      { type: 'ack', opIds: [op.id] },
+      { type: 'ack', opIds: [op.id] }
     ])
     ws.close(1000)
   })

@@ -16,7 +16,7 @@ function at(href: string): HistoryLocation {
     pathname: url.pathname,
     search: url.search,
     hash: url.hash,
-    state: { __TSR_index: 0 },
+    state: { __TSR_index: 0 }
   }
 }
 
@@ -33,13 +33,13 @@ function setup() {
         return () => {
           unblocked += 1
         }
-      },
+      }
     },
-    preloadRoute: realPreload,
+    preloadRoute: realPreload
   } as unknown as SoftUpdateRouter
   const loads: string[] = []
   const signal = createBuildSignal()
-  const teardown = installSoftUpdate(router, signal, (href) => void loads.push(href))
+  const teardown = installSoftUpdate(router, signal, href => void loads.push(href))
   const navigate = (
     from: string,
     to: string,
@@ -59,7 +59,7 @@ function setup() {
     navigate,
     get unblocked() {
       return unblocked
-    },
+    }
   }
 }
 
@@ -115,9 +115,9 @@ describe('installSoftUpdate', () => {
         block: () => {
           blocked += 1
           return () => undefined
-        },
+        }
       },
-      preloadRoute: async () => undefined,
+      preloadRoute: async () => undefined
     } as unknown as SoftUpdateRouter
     installSoftUpdate(router, signal, () => undefined)
     expect(blocked).toBe(1)

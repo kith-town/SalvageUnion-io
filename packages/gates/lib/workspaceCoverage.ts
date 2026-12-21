@@ -73,13 +73,13 @@ export function assertCoversWorkspaces(
     process.exit(1)
   }
 
-  const normalised = scanned.map((entry) => entry.replace(/\/\*\*.*$/, '').replace(/\/$/, ''))
+  const normalised = scanned.map(entry => entry.replace(/\/\*\*.*$/, '').replace(/\/$/, ''))
   const uncovered = workspaces.filter(
-    (ws) => !normalised.some((entry) => entry === ws || entry.startsWith(`${ws}/`))
+    ws => !normalised.some(entry => entry === ws || entry.startsWith(`${ws}/`))
   )
 
-  const undeclared = uncovered.filter((ws) => !(ws in exemptions))
-  const stale = Object.keys(exemptions).filter((ws) => !uncovered.includes(ws))
+  const undeclared = uncovered.filter(ws => !(ws in exemptions))
+  const stale = Object.keys(exemptions).filter(ws => !uncovered.includes(ws))
 
   if (undeclared.length === 0 && stale.length === 0) return
 

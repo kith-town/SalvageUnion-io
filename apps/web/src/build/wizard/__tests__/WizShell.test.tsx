@@ -160,7 +160,7 @@ describe('WizShell', () => {
             ? {
                 fileName: 'salvageunion-mech-diva.json',
                 onDownload: () => kept.push('file') > 0,
-                onPrint: () => kept.push('paper'),
+                onPrint: () => kept.push('paper')
               }
             : undefined
         }

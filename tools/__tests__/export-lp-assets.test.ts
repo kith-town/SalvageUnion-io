@@ -30,16 +30,16 @@ describe('main', () => {
     const served = new Map(Object.entries(reads).map(([k, v]) => [k, [...v]]))
     const asked: Array<{ bucket: string; prefix: string | undefined }> = []
     const connect = (name: string): ExportSource => ({
-      list: async (prefix) => {
+      list: async prefix => {
         asked.push({ bucket: name, prefix })
-        return Object.keys(objects).map((key) => ({ key }))
+        return Object.keys(objects).map(key => ({ key }))
       },
-      bytes: async (key) => {
+      bytes: async key => {
         const next = served.get(key)?.shift()
         const text = next ?? objects[key]
         if (text === undefined) throw new Error('no such key')
         return enc(text)
-      },
+      }
     })
     return { connect, asked }
   }
@@ -67,7 +67,7 @@ describe('main', () => {
     const r = await run([tree({}), '--bucket', 'other'], bucket({}).connect)
     expect(r.code).toBe(1)
     expect(r.err).toEqual([
-      'error: bucket "other" reported 0 objects — refusing to write an empty export',
+      'error: bucket "other" reported 0 objects — refusing to write an empty export'
     ])
   })
 
@@ -84,7 +84,7 @@ describe('main', () => {
     expect(manifest.objects[0]).toEqual({
       key: 'chassis/mule.webp',
       bytes: 4,
-      sha256: createHash('sha256').update('mule').digest('hex'),
+      sha256: createHash('sha256').update('mule').digest('hex')
     })
     expect(r.out[0]).toBe('bucket "su-lp-assets" reports 2 object(s) under "chassis/"')
     expect(r.out.at(-1)).toContain('✓ exported and verified 2 object(s), 6 bytes total')
@@ -111,15 +111,15 @@ describe('main', () => {
       // First read exports; the second is the verify pass.
       { 'a.webp': ['aaaa', 'aaa'], 'b.webp': ['bbbb'] }
     ).connect
-    const flaky: (name: string) => ExportSource = (name) => {
+    const flaky: (name: string) => ExportSource = name => {
       const inner = connect(name)
       let bReads = 0
       return {
         list: inner.list,
-        bytes: async (key) => {
+        bytes: async key => {
           if (key === 'b.webp' && bReads++ > 0) throw new Error('reset')
           return inner.bytes(key)
-        },
+        }
       }
     }
     const r = await run([out], flaky)
@@ -127,7 +127,7 @@ describe('main', () => {
     expect(r.err).toEqual([
       '\n✗ 2 object(s) did not match on re-download:',
       '    a.webp',
-      '    b.webp (reset)',
+      '    b.webp (reset)'
     ])
     expect(existsSync(join(out, 'manifest.json'))).toBe(false)
   })

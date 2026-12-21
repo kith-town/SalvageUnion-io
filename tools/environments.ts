@@ -92,20 +92,20 @@ export const ENVIRONMENTS: readonly EnvironmentSpec[] = [
     // holds; it needs no secret (the job's own token deploys).
     name: 'github-pages',
     branches: ['main'],
-    secrets: [],
+    secrets: []
   },
   {
     // `deploy.yml`'s `site` job on main (the shared Deploy from jrvs-works/ci,
     // ADR-033 §4). Its credentials come from 1Password, so it holds no secret.
     name: 'production',
     branches: ['main'],
-    secrets: [],
+    secrets: []
   },
   {
     // `deploy.yml`'s `bot` job on main.
     name: 'su-discord-bot',
     branches: ['main'],
-    secrets: [],
+    secrets: []
   },
   {
     // `deploy.yml`'s `site` job for a PR labelled `preview`. Any PR branch may
@@ -114,8 +114,8 @@ export const ENVIRONMENTS: readonly EnvironmentSpec[] = [
     // maintainer labelled gets it.
     name: 'preview',
     branches: ['**'],
-    secrets: [],
-  },
+    secrets: []
+  }
 ]
 
 /**
@@ -178,7 +178,7 @@ export function compare(
   const failures: string[] = []
   const notRun: string[] = []
   const ran: string[] = []
-  const byName = new Map(live.environments.map((e) => [e.name, e]))
+  const byName = new Map(live.environments.map(e => [e.name, e]))
 
   if (spec.length === 0)
     failures.push('no Environment is declared — this would pass by doing nothing')
@@ -217,13 +217,13 @@ export function compare(
       notRun.push(`${want.name}: secret names (this token cannot list secrets)`)
     } else {
       ran.push(`${want.name}: secret names`)
-      for (const name of want.secrets.filter((s) => !have.secrets?.includes(s))) {
+      for (const name of want.secrets.filter(s => !have.secrets?.includes(s))) {
         failures.push(
           `Environment \`${want.name}\` has no secret ${name} — ` +
             `\`gh secret set ${name} --env ${want.name} --repo ${REPO}\` (prompts for the value)`
         )
       }
-      for (const name of have.secrets.filter((s) => !want.secrets.includes(s))) {
+      for (const name of have.secrets.filter(s => !want.secrets.includes(s))) {
         failures.push(
           `Environment \`${want.name}\` holds undeclared secret ${name} — declare it in ` +
             `tools/environments.ts or \`gh secret delete ${name} --env ${want.name} --repo ${REPO}\``
@@ -232,8 +232,8 @@ export function compare(
     }
   }
 
-  const declared = new Set(spec.map((e) => e.name))
-  for (const extra of live.environments.filter((e) => !declared.has(e.name))) {
+  const declared = new Set(spec.map(e => e.name))
+  for (const extra of live.environments.filter(e => !declared.has(e.name))) {
     failures.push(
       `Environment \`${extra.name}\` is not declared — declare it in tools/environments.ts or ` +
         `\`gh api -X DELETE "repos/${REPO}/environments/${encodeURIComponent(extra.name)}"\``
@@ -241,12 +241,12 @@ export function compare(
   }
   ran.push('no undeclared Environment')
 
-  const envSecrets = new Set(spec.flatMap((e) => e.secrets))
+  const envSecrets = new Set(spec.flatMap(e => e.secrets))
   if (live.repositorySecrets === null) {
     notRun.push('repository secrets (this token cannot list secrets)')
   } else {
     ran.push('repository secrets')
-    for (const name of live.repositorySecrets.filter((s) => !allowedRepoSecrets.includes(s))) {
+    for (const name of live.repositorySecrets.filter(s => !allowedRepoSecrets.includes(s))) {
       failures.push(
         retired.includes(name)
           ? `${name} is a deploy credential that lives in 1Password now — ` +
@@ -265,13 +265,13 @@ export function compare(
       `${envSecrets.size} Environment secret(s) unreadable outside their Environment, ` +
         `${retired.length} deploy credential(s) unreadable in GitHub`
     )
-    for (const name of live.readableOutside.filter((s) => envSecrets.has(s))) {
+    for (const name of live.readableOutside.filter(s => envSecrets.has(s))) {
       failures.push(
         `${name} is readable by a job with no Environment, so a repository- or organisation-level ` +
           'copy exists — delete that copy; the Environment keeps its own'
       )
     }
-    for (const name of live.readableOutside.filter((s) => retired.includes(s))) {
+    for (const name of live.readableOutside.filter(s => retired.includes(s))) {
       failures.push(
         `${name} is readable in GitHub Actions, so a repository- or organisation-level copy ` +
           'exists — delete it; the credential lives in the kith-town-ci 1Password Environment'
@@ -309,7 +309,7 @@ export function compareRuleset(spec: RulesetSpec, have: LiveRuleset | null | und
     return {
       failures: [`${what} does not exist — create it as tools/environments.ts declares`],
       notRun: [],
-      ran: [],
+      ran: []
     }
   }
   if (have.enforcement !== 'active') failures.push(`${what} is \`${have.enforcement}\`, not active`)
@@ -320,7 +320,7 @@ export function compareRuleset(spec: RulesetSpec, have: LiveRuleset | null | und
     )
   }
   const actors = (l: readonly BypassActorSpec[]) =>
-    l.map((a) => `${a.actor_type}:${a.actor_id ?? '-'}:${a.bypass_mode}`)
+    l.map(a => `${a.actor_type}:${a.actor_id ?? '-'}:${a.bypass_mode}`)
   if (have.bypassActors !== null && !same(actors(have.bypassActors), actors(spec.bypassActors)))
     failures.push(
       `${what} has bypass actors [${actors(have.bypassActors)}], declared [${actors(spec.bypassActors)}]`
@@ -330,14 +330,14 @@ export function compareRuleset(spec: RulesetSpec, have: LiveRuleset | null | und
       `${what} carries rules [${sorted(have.rules).join(', ')}], declared [${sorted(spec.rules).join(', ')}]`
     )
   }
-  const contexts = have.requiredChecks.map((c) => c.context)
+  const contexts = have.requiredChecks.map(c => c.context)
   if (!same(contexts, spec.requiredChecks)) {
     failures.push(
       `${what} requires [${sorted(contexts).join(', ')}], declared ` +
         `[${sorted(spec.requiredChecks).join(', ')}]`
     )
   }
-  for (const c of have.requiredChecks.filter((c) => c.integration_id !== ACTIONS_APP_ID)) {
+  for (const c of have.requiredChecks.filter(c => c.integration_id !== ACTIONS_APP_ID)) {
     failures.push(
       `${what} takes \`${c.context}\` from ${c.integration_id ?? 'any source'}, not GitHub Actions ` +
         `(${ACTIONS_APP_ID}) — any app could post it`
@@ -371,7 +371,7 @@ const gh: GhApi = (args, input) => {
     {
       stdin: input === undefined ? 'ignore' : new TextEncoder().encode(JSON.stringify(input)),
       stdout: 'pipe',
-      stderr: 'pipe',
+      stderr: 'pipe'
     }
   )
   const out = proc.stdout.toString()
@@ -391,7 +391,7 @@ function secretNames(api: GhApi, path: string): string[] | null {
   const res = api([`${path}?per_page=100`])
   if (!res.ok && (res.status === 403 || res.status === 404)) return null
   const body = must(res, `GET ${path}`) as { secrets: { name: string }[] }
-  return body.secrets.map((s) => s.name)
+  return body.secrets.map(s => s.name)
 }
 
 type ApiEnvironment = {
@@ -406,15 +406,15 @@ type ApiEnvironment = {
 /** An Environment's required reviewers: a user's login, or `team:<slug>`. */
 const reviewerLogins = (e: ApiEnvironment): string[] =>
   (e.protection_rules ?? [])
-    .filter((r) => r.type === 'required_reviewers')
-    .flatMap((r) => r.reviewers ?? [])
-    .map((r) => (r.type === 'User' ? r.reviewer?.login : `team:${r.reviewer?.slug ?? '?'}`))
+    .filter(r => r.type === 'required_reviewers')
+    .flatMap(r => r.reviewers ?? [])
+    .map(r => (r.type === 'User' ? r.reviewer?.login : `team:${r.reviewer?.slug ?? '?'}`))
     .filter((l): l is string => typeof l === 'string')
 
 function branchPolicies(api: GhApi, env: string): { id: number; name: string; type?: string }[] {
   const body = must(
     api([
-      `repos/${REPO}/environments/${encodeURIComponent(env)}/deployment-branch-policies?per_page=100`,
+      `repos/${REPO}/environments/${encodeURIComponent(env)}/deployment-branch-policies?per_page=100`
     ]),
     `GET ${env} branch policies`
   ) as { branch_policies: { id: number; name: string; type?: string }[] }
@@ -429,7 +429,7 @@ export function readLive(
   const body = must(api([`repos/${REPO}/environments?per_page=100`]), 'GET environments') as {
     environments: ApiEnvironment[]
   }
-  const declared = new Set(ENVIRONMENTS.map((e) => e.name))
+  const declared = new Set(ENVIRONMENTS.map(e => e.name))
   const environments = body.environments.map((e): LiveEnvironment => {
     const p = e.deployment_branch_policy
     const policy = !p ? 'none' : p.custom_branch_policies ? 'custom' : 'protected'
@@ -440,20 +440,20 @@ export function readLive(
       branches:
         tracked && policy === 'custom'
           ? branchPolicies(api, e.name)
-              .filter((b) => (b.type ?? 'branch') === 'branch')
-              .map((b) => b.name)
+              .filter(b => (b.type ?? 'branch') === 'branch')
+              .map(b => b.name)
           : null,
       secrets: tracked
         ? secretNames(api, `repos/${REPO}/environments/${encodeURIComponent(e.name)}/secrets`)
         : null,
-      reviewers: tracked ? reviewerLogins(e) : null,
+      reviewers: tracked ? reviewerLogins(e) : null
     }
   })
-  const envSecrets = [...ENVIRONMENTS.flatMap((e) => e.secrets), ...RETIRED_SECRETS]
+  const envSecrets = [...ENVIRONMENTS.flatMap(e => e.secrets), ...RETIRED_SECRETS]
   return {
     environments,
     repositorySecrets: secretNames(api, `repos/${REPO}/actions/secrets`),
-    readableOutside: secretsFromEnv ? envSecrets.filter((name) => (env[name] ?? '') !== '') : null,
+    readableOutside: secretsFromEnv ? envSecrets.filter(name => (env[name] ?? '') !== '') : null
   }
 }
 
@@ -471,11 +471,11 @@ type ApiRuleset = {
 export function readRuleset(name: string, api: GhApi = gh): LiveRuleset | null | undefined {
   const list = api([`repos/${REPO}/rulesets?per_page=100`])
   if (!list.ok && (list.status === 403 || list.status === 404)) return null
-  const id = (must(list, 'GET rulesets') as ApiRuleset[]).find((r) => r.name === name)?.id
+  const id = (must(list, 'GET rulesets') as ApiRuleset[]).find(r => r.name === name)?.id
   if (id === undefined) return undefined
   const r = must(api([`repos/${REPO}/rulesets/${id}`]), `GET ruleset ${name}`) as ApiRuleset
   const rules = r.rules ?? []
-  const params = (type: string) => rules.find((x) => x.type === type)?.parameters ?? {}
+  const params = (type: string) => rules.find(x => x.type === type)?.parameters ?? {}
   const checks = params('required_status_checks')
   return {
     name: r.name,
@@ -483,12 +483,12 @@ export function readRuleset(name: string, api: GhApi = gh): LiveRuleset | null |
     include: r.conditions?.ref_name?.include ?? [],
     exclude: r.conditions?.ref_name?.exclude ?? [],
     bypassActors: r.bypass_actors ?? null,
-    rules: rules.map((x) => x.type),
+    rules: rules.map(x => x.type),
     requiredChecks:
       (checks.required_status_checks as LiveRuleset['requiredChecks'] | undefined) ?? [],
     strict: checks.strict_required_status_checks_policy === true,
     codeScanning:
-      (params('code_scanning').code_scanning_tools as CodeScanningSpec[] | undefined) ?? [],
+      (params('code_scanning').code_scanning_tools as CodeScanningSpec[] | undefined) ?? []
   }
 }
 
@@ -505,28 +505,28 @@ export function apply(
   const done: string[] = []
   for (const env of environments) {
     const path = `repos/${REPO}/environments/${encodeURIComponent(env.name)}`
-    const reviewers = (env.reviewers ?? []).map((login) => {
+    const reviewers = (env.reviewers ?? []).map(login => {
       const user = must(api([`users/${login}`]), `GET user ${login}`) as { id: number }
       return { type: 'User', id: user.id }
     })
     must(
       api(['-X', 'PUT', path], {
         deployment_branch_policy: { protected_branches: false, custom_branch_policies: true },
-        reviewers,
+        reviewers
       }),
       `PUT ${env.name}`
     )
     done.push(`${env.name}: custom deployment branch policy`)
     if (reviewers.length > 0) done.push(`${env.name}: requires ${env.reviewers?.join(', ')}`)
     const have = branchPolicies(api, env.name)
-    for (const branch of env.branches.filter((b) => !have.some((h) => h.name === b))) {
+    for (const branch of env.branches.filter(b => !have.some(h => h.name === b))) {
       must(
         api(['-X', 'POST', `${path}/deployment-branch-policies`], { name: branch, type: 'branch' }),
         `POST ${env.name} branch policy ${branch}`
       )
       done.push(`${env.name}: admits ${branch}`)
     }
-    for (const stale of have.filter((h) => !env.branches.includes(h.name))) {
+    for (const stale of have.filter(h => !env.branches.includes(h.name))) {
       must(
         api(['-X', 'DELETE', `${path}/deployment-branch-policies/${stale.id}`]),
         `DELETE ${stale.name}`
@@ -544,7 +544,7 @@ export function main(
     api = gh,
     env = process.env,
     log = console.log,
-    error = console.error,
+    error = console.error
   }: {
     api?: GhApi
     env?: Record<string, string | undefined>
@@ -569,14 +569,14 @@ export function main(
       readLive(args.has('--secrets-from-env'), api, env),
       RETIRED_SECRETS
     ),
-    compareRuleset(MAIN_RULESET, readRuleset(MAIN_RULESET.name, api)),
+    compareRuleset(MAIN_RULESET, readRuleset(MAIN_RULESET.name, api))
   ]
-  const notRun = verdicts.flatMap((v) => v.notRun)
+  const notRun = verdicts.flatMap(v => v.notRun)
   const failures = [
-    ...verdicts.flatMap((v) => v.failures),
-    ...(args.has('--require-all') ? notRun.map((line) => `not run: ${line}`) : []),
+    ...verdicts.flatMap(v => v.failures),
+    ...(args.has('--require-all') ? notRun.map(line => `not run: ${line}`) : [])
   ]
-  for (const line of verdicts.flatMap((v) => v.ran)) log(`checked  ${line}`)
+  for (const line of verdicts.flatMap(v => v.ran)) log(`checked  ${line}`)
   for (const line of notRun) log(`not run  ${line}`)
   if (notRun.length > 0 && env.GITHUB_ACTIONS === 'true') {
     log(

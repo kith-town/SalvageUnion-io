@@ -21,7 +21,7 @@ import { showsSignedOutView } from '../account/signedOutView.model'
 import { BuildFrontDoor } from './FrontDoor'
 
 /** Signed in only, so the front door's first load leaves the Shelves' code for later. */
-const Shelves = lazy(() => import('../shelves/Shelves').then((m) => ({ default: m.Shelves })))
+const Shelves = lazy(() => import('../shelves/Shelves').then(m => ({ default: m.Shelves })))
 
 export function Roster() {
   const { status } = useSync()

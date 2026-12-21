@@ -28,7 +28,7 @@ const SHELL = {
   backgroundColor: color.wkBg,
   display: 'flex',
   justifyContent: 'center',
-  padding: space[24],
+  padding: space[24]
 } satisfies CSSProperties
 
 /** The 404 card's width; its body's padding opens up from `sm` (routeStates.css). */
@@ -72,7 +72,7 @@ export function NotFoundPanel({
   title,
   message,
   back = { href: '/', label: sharedCopy('trainingBay') },
-  action,
+  action
 }: NotFoundPanelProps) {
   return (
     <FullPageShell>

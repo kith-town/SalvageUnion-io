@@ -5,7 +5,7 @@ import { useTabTitle } from '../useTabTitle'
 describe('useTabTitle', () => {
   test('names the tab, and follows a rename', () => {
     const { rerender } = renderHook(({ title }) => useTabTitle(title), {
-      initialProps: { title: 'Bonesaw · Play' as string | null },
+      initialProps: { title: 'Bonesaw · Play' as string | null }
     })
     expect(document.title).toBe('Bonesaw · Play')
     rerender({ title: 'Sawbones · Play' })

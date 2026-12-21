@@ -55,7 +55,7 @@ type SearchListboxProps = {
 /** The loading and empty lines' place in the list. */
 const STATUS = {
   paddingBlock: space[12],
-  paddingInline: space[16],
+  paddingInline: space[16]
 } satisfies CSSProperties
 
 /** The empty line over the host's next step. */
@@ -63,7 +63,7 @@ const STATUS_NEXT = {
   ...STATUS,
   display: 'flex',
   flexDirection: 'column',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 
 /** Compacts one a line, 8px apart. */
@@ -75,7 +75,7 @@ const CATEGORY = {
   fontSize: fontSize.body,
   lineHeight: 'calc(1.25 / 0.875)',
   paddingBlock: space[12],
-  paddingInline: space[16],
+  paddingInline: space[16]
 } satisfies CSSProperties
 
 const CATEGORY_ACT = { ...CATEGORY, cursor: 'pointer' } satisfies CSSProperties
@@ -86,7 +86,7 @@ const CATEGORY_GROUP = {
   color: color.wkMuted, // design-tokens-ignore(muted-note): a category group label
   fontSize: fontSize.chip,
   lineHeight: 'calc(1 / 0.75)',
-  marginTop: space[2],
+  marginTop: space[2]
 } satisfies CSSProperties
 
 type Indexed = { result: SearchComboboxResult; index: number }
@@ -140,7 +140,7 @@ export function SearchListbox({
       id: optionId(index),
       role: 'option',
       // A link stays a link; an act is reached through the combobox alone.
-      ...('open' in target ? { tabIndex: -1 } : {}),
+      ...('open' in target ? { tabIndex: -1 } : {})
     }) as const
   const line = ({ result, index }: Indexed) => {
     const body = (
@@ -198,7 +198,7 @@ export function SearchListbox({
     )
   }
   // The names more than one result carries.
-  const titles = results.map((result) => result.title)
+  const titles = results.map(result => result.title)
   const shared = new Set(titles.filter((title, i) => titles.indexOf(title) !== i))
   const isEntity = (result: SearchComboboxResult) =>
     result.kind === 'entity' && modelOf(result) !== undefined
@@ -214,7 +214,7 @@ export function SearchListbox({
           {none}
         </div>
       ) : form.size === 'mini' ? (
-        runs(results, isEntity).map((run) =>
+        runs(results, isEntity).map(run =>
           'entities' in run ? (
             <SearchLedger
               key={run.entities[0]?.result.id}
@@ -246,18 +246,18 @@ const SEARCH_COLUMNS: readonly LedgerColumn[] = [
     label: compositionsCopy('tl'),
     title: compositionsCopy('techLevel'),
     kind: 'figure',
-    phone: true,
+    phone: true
   },
   // How far and how hard, as the results page's chips say (RR6-04): the commonest
   // question at the table, answered without a page.
   { key: 'rng', label: compositionsCopy('rng'), title: compositionsCopy('range'), kind: 'text' },
   { key: 'dmg', label: compositionsCopy('dmg'), title: compositionsCopy('damage'), kind: 'text' },
-  { key: 'cost', label: compositionsCopy('cost'), kind: 'text' },
+  { key: 'cost', label: compositionsCopy('cost'), kind: 'text' }
 ]
 
 /** A fact's compact value (`RNG Close/Medium`, `DMG 4 SP`), or nothing. */
 function factOf(model: EntityFormModel, key: string): string {
-  const fact = model.facts.find((entry) => entry.key === key)
+  const fact = model.facts.find(entry => entry.key === key)
   return fact ? String(fact.shortValue ?? fact.value) : ''
 }
 
@@ -266,7 +266,7 @@ const INK_PAINT: Paint = {
   background: 'var(--color-ink)',
   color: 'var(--color-paper)',
   grain: 'paper',
-  ink: true,
+  ink: true
 }
 
 /** A run of entity results as one Ledger: the highlighted row filled with ink (`.su-search-ledger`). */
@@ -275,7 +275,7 @@ function SearchLedger({
   optionId,
   modelOf,
   target,
-  query,
+  query
 }: Pick<SearchListboxProps, 'optionId' | 'modelOf' | 'query'> & {
   run: readonly Indexed[]
   target: LinkTarget
@@ -306,16 +306,16 @@ function SearchLedger({
           // The option is the name alone, its kind in the next cell: named
           // with it, so four results called Stefanus are told apart by ear
           // as they are by eye ("Stefanus, Pattern · Magpie").
-          'aria-label': `${model.title}, ${kind}`,
+          'aria-label': `${model.title}, ${kind}`
         },
         cells: [
           kind,
           model.techLevel != null ? String(model.techLevel) : '',
           factOf(model, 'range'),
           factOf(model, 'damage'),
-          model.cost ?? '',
-        ],
-      },
+          model.cost ?? ''
+        ]
+      }
     ]
   })
   return (

@@ -9,5 +9,5 @@ export const channelPickCopy = messages({
   noChannelToPick: 'No channel to pick: the bot is in no server you are in.',
   pickAChannel: 'Pick a channel',
   bindThisChannel: 'Bind',
-  bindPickedDidNotLand: 'That channel could not be bound. Try again.',
+  bindPickedDidNotLand: 'That channel could not be bound. Try again.'
 })

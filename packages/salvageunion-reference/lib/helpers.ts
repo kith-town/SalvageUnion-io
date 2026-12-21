@@ -14,7 +14,7 @@ import {
   getSource,
   getSources,
   getTechLevel,
-  getTree,
+  getTree
 } from './entityFields'
 import { lazyModelMap } from './generated/schemaRegistry.generated'
 import { SalvageUnionReference, SchemaToDisplayName } from './index'
@@ -24,7 +24,7 @@ import type {
   RefEntity,
   RefEnumSchemaName,
   RefMetaEntity,
-  RefObjectAdvancedClass,
+  RefObjectAdvancedClass
 } from './schemas/index'
 import { getEntitySlug } from './slug'
 import { plainTraitText } from './traitText'
@@ -71,7 +71,7 @@ export function resolveGrantedEntities(entity: RefEntity): RefEntity[] {
   const grants = 'grants' in entity && Array.isArray(entity.grants) ? entity.grants : []
   return (
     grants
-      .filter((grant) => grant.schema !== 'choice')
+      .filter(grant => grant.schema !== 'choice')
       // `getByName` (the model's name index), not a `.find` predicate: this walk
       // runs per grant per render, and the predicate form scanned the whole
       // target schema each time.
@@ -139,7 +139,7 @@ export function actionCostCurrency(action: {
  */
 
 export function getEntitySchemas(): EnhancedSchemaMetadata[] {
-  return getSchemaCatalog().schemas.filter((s) => !s.meta)
+  return getSchemaCatalog().schemas.filter(s => !s.meta)
 }
 
 // ============================================================================
@@ -227,7 +227,7 @@ export function getUniqueSources(entities: RefEntity[]): string[] {
   const PRIMARY_SOURCE = 'Salvage Union Workshop Manual'
   const sorted = Array.from(sourceSet).sort()
   if (sorted.includes(PRIMARY_SOURCE)) {
-    return [PRIMARY_SOURCE, ...sorted.filter((s) => s !== PRIMARY_SOURCE)]
+    return [PRIMARY_SOURCE, ...sorted.filter(s => s !== PRIMARY_SOURCE)]
   }
   return sorted
 }
@@ -283,7 +283,7 @@ export function getReferenceEntityData(entity: RefEntity): ReferenceEntityData {
     source: getSource(entity),
     page: getPageReference(entity),
     techLevel: getTechLevel(entity),
-    assetUrl: getAssetUrl(entity),
+    assetUrl: getAssetUrl(entity)
   }
 }
 
@@ -371,8 +371,8 @@ export function extractStaticEntitySummary(
   // The stats in the order every surface keeps (`bookStats`): Tech Level,
   // then each group, under its full name; zeros are not printed.
   const stats: { label: string; value: string | number }[] = bookStats(entity as RefMetaEntity, {
-    techLevel,
-  }).map((fact) => ({ label: fact.label, value: fact.value }))
+    techLevel
+  }).map(fact => ({ label: fact.label, value: fact.value }))
 
   const actionType = getActionType(entity)
   if (actionType) stats.push({ label: 'Action Type', value: actionType })
@@ -384,7 +384,7 @@ export function extractStaticEntitySummary(
   if (damage)
     stats.push({
       label: 'Damage',
-      value: `${damage.amount} ${damage.damageType}`,
+      value: `${damage.amount} ${damage.damageType}`
     })
 
   // Extract trait names
@@ -426,7 +426,7 @@ export function extractStaticEntitySummary(
   // note on `StaticEntitySummary.table`.
   const table =
     'table' in entity && entity.table && !isColumnsTable(entity.table)
-      ? tableRows(entity.table).map((row) => ({ ...row, value: prose(row.value) }))
+      ? tableRows(entity.table).map(row => ({ ...row, value: prose(row.value) }))
       : []
 
   return {
@@ -440,6 +440,6 @@ export function extractStaticEntitySummary(
     stats,
     traits,
     sections,
-    table,
+    table
   }
 }

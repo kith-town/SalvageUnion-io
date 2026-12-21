@@ -19,7 +19,7 @@ export function LinkSurface({
   peek,
   className,
   style,
-  children,
+  children
 }: {
   target: LinkTarget
   label: string
@@ -55,7 +55,7 @@ export function LinkSurface({
         tabIndex: 0,
         'aria-label': label,
         onClick: open,
-        onKeyDown: activateOnKey(open),
+        onKeyDown: activateOnKey(open)
       }
     : {}
   return (

@@ -37,7 +37,7 @@ export function classContentsEntries(classEntity: RefClass): PageContentsEntry[]
   const entries: PageContentsEntry[] = [{ href: TRAINING_ID, label: componentsCopy('training') }]
   if (plan.kind === 'hybrid') {
     entries.push({ href: ABILITIES_ID, label: componentsCopy('abilities') })
-    if (plan.branches.some((branch) => branch.group))
+    if (plan.branches.some(branch => branch.group))
       entries.push({ href: REQUIRED_ID, label: componentsCopy('requiredTrees') })
   } else {
     for (const group of plan.coreTrees)

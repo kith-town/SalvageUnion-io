@@ -14,7 +14,7 @@ import {
   hear,
   openRooms,
   reopen,
-  seatActs,
+  seatActs
 } from '../../replica/__tests__/fakeRooms'
 import { useGamePresence } from '../useGamePresence'
 
@@ -29,16 +29,16 @@ function Probe({ name, gameId, role }: Probe) {
   return null
 }
 
-const mount = (probes: Probe[]) => render(probes.map((p) => <Probe key={p.name} {...p} />))
+const mount = (probes: Probe[]) => render(probes.map(p => <Probe key={p.name} {...p} />))
 
-const seats = () => seatActs.map((a) => a.args.here)
+const seats = () => seatActs.map(a => a.args.here)
 
 describe('useGamePresence', () => {
   test('hears who the room says is here, and forgets it when the socket drops', () => {
     openRooms('g1')
     mount([
       { name: 'a', gameId: 'g1', role: 'watch' },
-      { name: 'none', gameId: null, role: 'watch' },
+      { name: 'none', gameId: null, role: 'watch' }
     ])
     expect(seen.a).toBeNull()
     hear('g1', { type: 'presence', here: ['u1', 'u2'] })

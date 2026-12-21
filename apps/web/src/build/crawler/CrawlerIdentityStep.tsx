@@ -45,7 +45,7 @@ export function CrawlerIdentityStep({
   description,
   scrapPool,
   onChange,
-  _deps,
+  _deps
 }: CrawlerIdentityStepProps) {
   const scrapId = useId()
 
@@ -54,12 +54,12 @@ export function CrawlerIdentityStep({
       <WizTextField
         label={crawlerCopy('crawlerName')}
         value={name}
-        onChange={(next) => onChange({ name: next })}
+        onChange={next => onChange({ name: next })}
         placeholder={crawlerCopy('eGCrawler132Aka')}
         labelAction={
           <RollTableButton
             table={CRAWLER_NAME_TABLE}
-            onRoll={(next) => onChange({ name: next })}
+            onRoll={next => onChange({ name: next })}
             _deps={_deps}
           />
         }
@@ -69,7 +69,7 @@ export function CrawlerIdentityStep({
         label={crawlerCopy('description')}
         value={description}
         multiline
-        onChange={(next) => onChange({ description: next })}
+        onChange={next => onChange({ description: next })}
         placeholder={crawlerCopy('whatTheCrawlerIsIts')}
       />
 
@@ -89,12 +89,12 @@ export function CrawlerIdentityStep({
                   numeric
                   min={0}
                   value={scrapPool[bucket]}
-                  onChange={(e) =>
+                  onChange={e =>
                     onChange({
                       scrapPool: {
                         ...scrapPool,
-                        [bucket]: parseCount(e.target.value),
-                      },
+                        [bucket]: parseCount(e.target.value)
+                      }
                     })
                   }
                 />

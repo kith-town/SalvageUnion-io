@@ -35,7 +35,7 @@ import type {
   OverloadTable,
   PushResult,
   ReactorOverloadOutcome,
-  Roll,
+  Roll
 } from './types'
 
 /**
@@ -160,7 +160,7 @@ export function performHeatCheck({
   currentSP,
   roll,
   now,
-  table = 'reactor',
+  table = 'reactor'
 }: HeatCheckInput): HeatCheckEffect {
   const clock = now ?? (() => new Date())
   const heatCheckRoll = roll(20)
@@ -175,13 +175,13 @@ export function performHeatCheck({
         heatCheckRoll,
         heatAtCheck: heat,
         overloaded: false,
-        rolledAt: clock().toISOString(),
+        rolledAt: clock().toISOString()
       },
       nextSP: currentSP,
       shutdown: false,
       vulnerable: false,
       destroyed: false,
-      requiresPlayerChoice: false,
+      requiresPlayerChoice: false
     }
   }
 
@@ -212,7 +212,7 @@ export function performHeatCheck({
       overloaded: true,
       overloadRoll,
       outcome,
-      rolledAt: clock().toISOString(),
+      rolledAt: clock().toISOString()
     },
     nextSP,
     shutdown: overheat || bioOverload,
@@ -220,7 +220,7 @@ export function performHeatCheck({
     destroyed,
     requiresPlayerChoice,
     ...(bioOverload && heat > 0 ? { pilotDamage: heat } : {}),
-    ...(pilotInjury === undefined ? {} : { pilotInjury }),
+    ...(pilotInjury === undefined ? {} : { pilotInjury })
   }
 }
 
@@ -252,7 +252,7 @@ export function performPush({
   roll,
   gain = PUSH_HEAT,
   now,
-  table,
+  table
 }: PushInput): PushResult {
   const nextHeat = clampHeat(heat + gain, heatCap)
   const effect = performHeatCheck({
@@ -260,7 +260,7 @@ export function performPush({
     currentSP,
     roll,
     ...(now === undefined ? {} : { now }),
-    ...(table === undefined ? {} : { table }),
+    ...(table === undefined ? {} : { table })
   })
   return { nextHeat, effect }
 }

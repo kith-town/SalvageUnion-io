@@ -21,7 +21,7 @@ export const CATALOG_LISTINGS: ReadonlySet<string> = new Set([
   'distances',
   'factions',
   'sources',
-  'crawler-bays',
+  'crawler-bays'
 ])
 
 /**
@@ -47,7 +47,7 @@ function parseView(
   raw: string | null | undefined,
   views: readonly ListingView[]
 ): ListingView | null {
-  return views.find((view) => view === raw) ?? null
+  return views.find(view => view === raw) ?? null
 }
 
 /** A view the URL names, or null. SSR-safe. */

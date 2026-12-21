@@ -21,7 +21,7 @@ import {
   DISCORD_USER_INSTALL_URL,
   SITE_URL,
   SRD_CRUMB,
-  WEBSITE,
+  WEBSITE
 } from '../../lib/constants'
 import {
   ASIDE,
@@ -31,7 +31,7 @@ import {
   ITALIC,
   inlineCode,
   PROSE_12,
-  proseColumn,
+  proseColumn
 } from '../../lib/docPageStyles'
 import { SalvageUnionReference } from '../../lib/gameData'
 import { pageTitle } from '../../lib/pageTitle'
@@ -79,14 +79,14 @@ const KEY_CAP = {
   fontFamily: font.body,
   fontSize: fontSize.chip,
   lineHeight: 'calc(1 / 0.75)',
-  paddingInline: space[6],
+  paddingInline: space[6]
 } satisfies CSSProperties
 
 const LEGAL = {
   color: color.wkMuted, // design-tokens-ignore(muted-note): the legal line
   fontSize: fontSize.chip,
   lineHeight: 'calc(1 / 0.75)',
-  textAlign: 'center',
+  textAlign: 'center'
 } satisfies CSSProperties
 
 const ATTRIBUTION = {
@@ -94,7 +94,7 @@ const ATTRIBUTION = {
   borderColor: color.wkFaint,
   borderStyle: 'solid',
   borderWidth: `${borderWidth.hairline} 0 0`,
-  paddingTop: space[24],
+  paddingTop: space[24]
 } satisfies CSSProperties
 
 const LEGAL_DOT = { color: color.wkFaint, paddingInline: space[6] } satisfies CSSProperties
@@ -104,7 +104,7 @@ function Usage({ command }: { command: DiscordCommand }) {
   return (
     <>
       {pagesCopy('su')} {command.name}
-      {command.options.map((option) => (
+      {command.options.map(option => (
         <span key={option.name} style={ITALIC}>
           {' '}
           {option.required ? option.name : `[${option.name}]`}
@@ -180,8 +180,8 @@ function commandDetail(
 
 function page(): PageResult {
   const examples = buildExamples()
-  const reference = DISCORD_COMMANDS.filter((command) => !command.needsAccount)
-  const withAccount = DISCORD_COMMANDS.filter((command) => command.needsAccount)
+  const reference = DISCORD_COMMANDS.filter(command => !command.needsAccount)
+  const withAccount = DISCORD_COMMANDS.filter(command => command.needsAccount)
 
   return {
     meta: {
@@ -196,9 +196,9 @@ function page(): PageResult {
         description: pagesCopy('rollOnSalvageUnionTables'),
         url: `${SITE_URL}/bot/`,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        isPartOf: WEBSITE,
+        isPartOf: WEBSITE
       },
-      breadcrumbs: [SRD_CRUMB, { name: pagesCopy('discordBot'), url: `${SITE_URL}/bot/` }],
+      breadcrumbs: [SRD_CRUMB, { name: pagesCopy('discordBot'), url: `${SITE_URL}/bot/` }]
     },
     children: (
       <DocPage
@@ -252,7 +252,7 @@ function page(): PageResult {
         <Stack as="section" gap={24}>
           <Slab as="h2" label={pagesCopy('commands')} />
 
-          {reference.map((command) => (
+          {reference.map(command => (
             <DocPanel key={command.name} title={`/su ${command.name}`} tone="discord">
               <p style={BREAKABLE_BOLD}>
                 <code>
@@ -273,7 +273,7 @@ function page(): PageResult {
             {pagesCopy('withTheSameDiscordAccount')}
           </p>
           <ul style={LIST_8}>
-            {withAccount.map((command) => (
+            {withAccount.map(command => (
               <li key={command.name}>
                 <code style={CODE}>
                   <Usage command={command} />
@@ -332,11 +332,11 @@ function page(): PageResult {
           <InlineRef href="/bot/privacy/">{pagesCopy('privacyPolicy')}</InlineRef>
         </p>
       </DocPage>
-    ),
+    )
   }
 }
 
 export const discordPage: PageModule = {
   pattern: '/bot',
-  page,
+  page
 }

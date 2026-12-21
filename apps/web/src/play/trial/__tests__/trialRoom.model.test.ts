@@ -18,7 +18,7 @@ describe('the trial room', () => {
     expect(trialCrew('not-a-book-pilot')).toBeNull()
     const crew = trialCrew('starter-pilot-bonesaw')
     expect(crew?.pilot.name).toBe('Bonesaw')
-    expect(crew?.mechs.map((m) => m.id)).toEqual(['starter-mech-scrapper'])
+    expect(crew?.mechs.map(m => m.id)).toEqual(['starter-mech-scrapper'])
   })
 
   test('opens writable over the crew, takes a vital and a boarding, and leaves nothing', async () => {
@@ -33,7 +33,7 @@ describe('the trial room', () => {
 
     await roomOf(null)?.act('seats.board', {
       pilotId: crew.pilot.id,
-      mechId: 'starter-mech-scrapper',
+      mechId: 'starter-mech-scrapper'
     })
     const seats = readTableState('account', 'seats') as { mount: { kind: string } }[]
     expect(seats[0]?.mount.kind).toBe('boarded')

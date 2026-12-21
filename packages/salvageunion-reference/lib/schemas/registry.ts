@@ -72,7 +72,7 @@ export const registry: RegistryEntry[] = [
     typeName: 'RefAbility',
     zodExportName: 'AbilitySchema',
     singular: 'Ability',
-    plural: 'Abilities',
+    plural: 'Abilities'
   },
   {
     id: 'ability-tree-requirements',
@@ -81,7 +81,7 @@ export const registry: RegistryEntry[] = [
     singular: 'Ability Tree Requirement',
     plural: 'Ability Tree Requirements',
     excludeFromEntityUnion: true,
-    meta: true,
+    meta: true
   },
   {
     id: 'actions',
@@ -91,28 +91,28 @@ export const registry: RegistryEntry[] = [
     plural: 'Actions',
     excludeFromEntityUnion: true,
     meta: true,
-    listProjection: true,
+    listProjection: true
   },
   {
     id: 'chassis',
     typeName: 'RefChassis',
     zodExportName: 'ChassisSchema',
     singular: 'Chassis',
-    plural: 'Chassis',
+    plural: 'Chassis'
   },
   {
     id: 'classes',
     typeName: 'RefClass',
     zodExportName: 'ClassSchema',
     singular: 'Class',
-    plural: 'Classes',
+    plural: 'Classes'
   },
   {
     id: 'crawler-bays',
     typeName: 'RefCrawlerBay',
     zodExportName: 'CrawlerBaySchema',
     singular: 'Crawler Bay',
-    plural: 'Crawler Bays',
+    plural: 'Crawler Bays'
   },
   {
     id: 'crawler-tech-levels',
@@ -120,77 +120,77 @@ export const registry: RegistryEntry[] = [
     zodExportName: 'CrawlerTechLevelSchema',
     singular: 'Crawler Tech Level',
     plural: 'Crawler Tech Levels',
-    excludeFromEntityUnion: true,
+    excludeFromEntityUnion: true
   },
   {
     id: 'crawlers',
     typeName: 'RefCrawler',
     zodExportName: 'CrawlerSchema',
     singular: 'Crawler',
-    plural: 'Crawler Types',
+    plural: 'Crawler Types'
   },
   {
     id: 'creatures',
     typeName: 'RefCreature',
     zodExportName: 'CreatureSchema',
     singular: 'Creature',
-    plural: 'Creatures',
+    plural: 'Creatures'
   },
   {
     id: 'distances',
     typeName: 'RefDistance',
     zodExportName: 'DistanceSchema',
     singular: 'Distance',
-    plural: 'Distances',
+    plural: 'Distances'
   },
   {
     id: 'drones',
     typeName: 'RefDrone',
     zodExportName: 'DroneSchema',
     singular: 'Drone',
-    plural: 'Drones',
+    plural: 'Drones'
   },
   {
     id: 'equipment',
     typeName: 'RefEquipment',
     zodExportName: 'EquipmentSchema',
     singular: 'Equipment',
-    plural: 'Equipment',
+    plural: 'Equipment'
   },
   {
     id: 'factions',
     typeName: 'RefFaction',
     zodExportName: 'FactionSchema',
     singular: 'Faction',
-    plural: 'Factions',
+    plural: 'Factions'
   },
   {
     id: 'guides',
     typeName: 'RefGuide',
     zodExportName: 'GuideSchema',
     singular: 'Guide',
-    plural: 'Guides',
+    plural: 'Guides'
   },
   {
     id: 'keywords',
     typeName: 'RefKeyword',
     zodExportName: 'KeywordSchema',
     singular: 'Keyword',
-    plural: 'Keywords',
+    plural: 'Keywords'
   },
   {
     id: 'meld',
     typeName: 'RefMeld',
     zodExportName: 'MeldSchema',
     singular: 'Meld',
-    plural: 'Meld',
+    plural: 'Meld'
   },
   {
     id: 'modules',
     typeName: 'RefModule',
     zodExportName: 'ModuleSchema',
     singular: 'Module',
-    plural: 'Modules',
+    plural: 'Modules'
   },
   { id: 'npcs', typeName: 'RefNPC', zodExportName: 'NPCSchema', singular: 'NPC', plural: 'NPCs' },
   {
@@ -198,56 +198,56 @@ export const registry: RegistryEntry[] = [
     typeName: 'RefRollTable',
     zodExportName: 'RollTableSchema',
     singular: 'Roll Table',
-    plural: 'Roll Tables',
+    plural: 'Roll Tables'
   },
   {
     id: 'squads',
     typeName: 'RefSquad',
     zodExportName: 'SquadSchema',
     singular: 'Squad',
-    plural: 'Squads',
+    plural: 'Squads'
   },
   {
     id: 'systems',
     typeName: 'RefSystem',
     zodExportName: 'SystemSchema',
     singular: 'System',
-    plural: 'Systems',
+    plural: 'Systems'
   },
   {
     id: 'bio-titans',
     typeName: 'RefBioTitan',
     zodExportName: 'BioTitanSchema',
     singular: 'Bio-Titan',
-    plural: 'Bio-Titans',
+    plural: 'Bio-Titans'
   },
   {
     id: 'traits',
     typeName: 'RefTrait',
     zodExportName: 'TraitEntitySchema',
     singular: 'Trait',
-    plural: 'Traits',
+    plural: 'Traits'
   },
   {
     id: 'vehicles',
     typeName: 'RefVehicle',
     zodExportName: 'VehicleSchema',
     singular: 'Vehicle',
-    plural: 'Vehicles',
+    plural: 'Vehicles'
   },
   {
     id: 'sources',
     typeName: 'RefSource',
     zodExportName: 'SourceEntitySchema',
     singular: 'Source',
-    plural: 'Sources',
+    plural: 'Sources'
   },
   {
     id: 'tech-levels',
     typeName: 'RefTechLevel',
     zodExportName: 'TechLevelEntitySchema',
     singular: 'Tech Level',
-    plural: 'Tech Levels',
+    plural: 'Tech Levels'
   },
   {
     id: 'catalog-categories',
@@ -256,6 +256,6 @@ export const registry: RegistryEntry[] = [
     singular: 'Catalog Category',
     plural: 'Catalog Categories',
     entity: false,
-    meta: true,
-  },
+    meta: true
+  }
 ]

@@ -17,7 +17,7 @@ import type {
   ChoiceSelections,
   RefMetaAction,
   RefObjectChoice,
-  RefObjectContentBlock,
+  RefObjectContentBlock
 } from 'salvageunion-reference'
 
 /** Tokens a full stop follows without ending a sentence. */
@@ -39,7 +39,7 @@ function sentencesOf(text: string): string[] {
   return out
 }
 
-const matches = (tests: readonly RegExp[], text: string) => tests.some((t) => t.test(text))
+const matches = (tests: readonly RegExp[], text: string) => tests.some(t => t.test(text))
 
 /** The block's words with its tagged words taken out, the spacing they leave tidied. */
 function withoutTagged(value: string, cuts: readonly string[]): string {
@@ -72,8 +72,8 @@ export function actionEffect(action: RefMetaAction): RefObjectContentBlock[] {
       kept.push(block)
       continue
     }
-    const cuts = tags.map((t) => t.text)
-    if (cuts.some((c) => c === undefined)) continue
+    const cuts = tags.map(t => t.text)
+    if (cuts.some(c => c === undefined)) continue
     const { notInPlay: _tags, ...rest } = block
     const value = withoutTagged(block.value, cuts as string[])
     if (value) kept.push({ ...rest, value })
@@ -100,7 +100,7 @@ const RESTATES = [
   /gains the \[\[[^\]]+\]\] trait\.?$/i,
   /^it also gains the/i,
   /increases its range to/i,
-  /deals an additional \d+ (SP|HP) damage/i,
+  /deals an additional \d+ (SP|HP) damage/i
 ]
 
 /**
@@ -118,17 +118,17 @@ export function actionPicks(
     const picked = selections[choice.id] ?? []
     const options = choice.source?.kind === 'options' ? choice.source.options : []
     for (const value of picked) {
-      const option = options.find((o) => o.value === value || o.label === value)
+      const option = options.find(o => o.value === value || o.label === value)
       const label = option?.label ?? value
       const text = option?.description
         ? sentencesOf(option.description)
-            .filter((s) => !matches(RESTATES, s))
+            .filter(s => !matches(RESTATES, s))
             .join(' ')
         : ''
       out.push({
         choice: choice.name,
         label,
-        ...(text && /\b(may|spend|when|if|instead|once)\b/i.test(text) ? { text } : {}),
+        ...(text && /\b(may|spend|when|if|instead|once)\b/i.test(text) ? { text } : {})
       })
     }
   }

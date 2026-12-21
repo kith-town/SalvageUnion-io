@@ -78,7 +78,7 @@ export function assertNoRawMarkup(offenders: readonly string[]): void {
   const shown = offenders.slice(0, 10)
   throw new Error(
     `[build] refusing to finish: ${offenders.length} page(s) render raw [[markup]].\n` +
-      shown.map((offender) => `  ${offender}`).join('\n') +
+      shown.map(offender => `  ${offender}`).join('\n') +
       (offenders.length > shown.length
         ? `\n  ...and ${offenders.length - shown.length} more\n`
         : '\n') +

@@ -32,7 +32,7 @@ export function assignedCrewControls(
     key: 'open',
     href: `/npcs/${npc.id}`,
     label: 'Open',
-    ariaLabel: `Open ${npc.name}`,
+    ariaLabel: `Open ${npc.name}`
   }
   if (!unassign) return [open]
   return [
@@ -42,7 +42,7 @@ export function assignedCrewControls(
       label: 'Unassign',
       ariaLabel: unassign.label,
       variant: 'ghost',
-      onClick: unassign.onClick,
-    },
+      onClick: unassign.onClick
+    }
   ]
 }

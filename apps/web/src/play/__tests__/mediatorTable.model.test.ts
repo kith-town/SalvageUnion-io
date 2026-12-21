@@ -14,21 +14,21 @@ import {
   hereOf,
   mediatorSeats,
   seatDone,
-  seatStepLine,
+  seatStepLine
 } from '../mediator/mediatorTable.model'
 import { npcActions, npcKind } from '../mediator/npcActions.model'
 import { MEDIATOR_MEMBERS, MEDIATOR_SEATS, mediatorCrewAt, TABLE_HERE } from './mediatorFixture'
 
 const seats = mediatorSeats(mediatorCrewAt(), MEDIATOR_SEATS, MEDIATOR_MEMBERS, TABLE_HERE)
 const seat = (name: string) => {
-  const found = seats.find((s) => s.name === name)
+  const found = seats.find(s => s.name === name)
   if (found === undefined) throw new Error(`no seat for ${name}`)
   return found
 }
 
 describe('mediatorSeats', () => {
   test('one seat per claimed pilot, in the order their players joined; a pre-gen is no seat', () => {
-    expect(seats.map((s) => s.name)).toEqual(['Bonesaw', 'Mags', 'Rook', 'Wren'])
+    expect(seats.map(s => s.name)).toEqual(['Bonesaw', 'Mags', 'Rook', 'Wren'])
     expect(seat('Bonesaw').rowId).toBe('row-bonesaw')
   })
 
@@ -46,16 +46,16 @@ describe('mediatorSeats', () => {
   })
 
   test('presence comes from the Game room: Wren is away', () => {
-    expect(seats.map((s) => s.present)).toEqual([true, true, true, false])
+    expect(seats.map(s => s.present)).toEqual([true, true, true, false])
   })
 
   test('aboard, every live vital: HP, AP, SP, EP and Heat', () => {
-    expect(seat('Bonesaw').vitals.map((v) => `${v.label} ${v.value}`)).toEqual([
+    expect(seat('Bonesaw').vitals.map(v => `${v.label} ${v.value}`)).toEqual([
       'HP 7/10',
       'AP 3/5',
       'SP 14/20',
       'EP 4/6',
-      'Heat 3/10',
+      'Heat 3/10'
     ])
     expect(seat('Bonesaw').mount).toBe('Boarded · Buzzard')
     expect(seat('Bonesaw').mech).toMatchObject({ name: 'Buzzard', sp: '14/20', boarded: true })
@@ -64,9 +64,9 @@ describe('mediatorSeats', () => {
   test('on foot, the pilot’s own; the vital that needs the Mediator is flagged', () => {
     const rook = seat('Rook')
     expect(rook.mount).toBe('On foot')
-    expect(rook.vitals.map((v) => `${v.label} ${v.value}`)).toEqual(['HP 4/10', 'AP 1/5'])
+    expect(rook.vitals.map(v => `${v.label} ${v.value}`)).toEqual(['HP 4/10', 'AP 1/5'])
     expect(rook.attention).toBe(true)
-    expect(rook.vitals.find((v) => v.label === 'HP')?.attention).toBe(true)
+    expect(rook.vitals.find(v => v.label === 'HP')?.attention).toBe(true)
     expect(rook.problem).toBe('Injured')
     expect(seat('Mags').attention).toBe(false)
     expect(seat('Mags').problem).toBeNull()
@@ -90,7 +90,7 @@ describe('mediatorSeats', () => {
     const two = [
       { ownerId: 'u-a', present: true },
       { ownerId: 'u-a', present: true },
-      { ownerId: 'u-b', present: false },
+      { ownerId: 'u-b', present: false }
     ]
     expect(hereOf(two)).toEqual({ here: 1, of: 2 })
     expect(doneOf(two, [{ userId: 'u-a' }])).toEqual({ done: 1, of: 2 })
@@ -123,9 +123,9 @@ describe('npcActions', () => {
     const entity = findEntityBySlug('npcs', 'super-android-strikebreaker')
     expect(entity).not.toBeNull()
     const actions = npcActions({ id: 'n1', entity, pattern: null })
-    expect(actions.map((a) => a.type)).toEqual(['Turn', 'Reaction', 'Free'])
+    expect(actions.map(a => a.type)).toEqual(['Turn', 'Reaction', 'Free'])
     expect(actions[0]?.name).toContain('Hooves and Clubs')
-    expect(new Set(actions.map((a) => a.key)).size).toBe(actions.length)
+    expect(new Set(actions.map(a => a.key)).size).toBe(actions.length)
   })
 
   test('a mech drawn as a pattern lists its Systems’ and Modules’ actions too', () => {
@@ -134,7 +134,7 @@ describe('npcActions', () => {
     const bare = npcActions({ id: 'm1', entity: mule, pattern: null })
     const hauler = npcActions({ id: 'm1', entity: mule, pattern: mule.patterns[0] })
     expect(hauler.length).toBeGreaterThan(bare.length)
-    expect(hauler.some((a) => a.source === '.50 Cal Machine Gun')).toBe(true)
+    expect(hauler.some(a => a.source === '.50 Cal Machine Gun')).toBe(true)
   })
 
   test('a saved pattern’s items read by name, whether a name or an installed item', () => {
@@ -144,10 +144,10 @@ describe('npcActions', () => {
     const saved = {
       name: 'Red Leader',
       systems: [{ name: '.50 Cal Machine Gun' }, 7, { slot: 1 }],
-      modules: 'none',
+      modules: 'none'
     } as unknown as Parameters<typeof npcActions>[0]['pattern']
     const actions = npcActions({ id: 'm1', entity: mule, pattern: saved })
-    expect(actions.filter((a) => a.source === '.50 Cal Machine Gun').length).toBe(
+    expect(actions.filter(a => a.source === '.50 Cal Machine Gun').length).toBe(
       actions.length - bare.length
     )
     expect(actions.length).toBeGreaterThan(bare.length)

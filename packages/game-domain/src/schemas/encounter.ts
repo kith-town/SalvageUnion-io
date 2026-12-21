@@ -43,13 +43,13 @@ const EncounterOpponentSchema = EncounterNpcSchema.pick({
   built: true,
   name: true,
   maxHp: true,
-  statKind: true,
+  statKind: true
 })
   .extend({
     /** The opponent's own id inside the encounter, so a row can be renamed or removed. */
     id: z.string(),
     /** The group it fights in, one of the encounter's `groups`; absent, it fights alone. */
-    groupId: z.string().optional(),
+    groupId: z.string().optional()
   })
   .strict()
 
@@ -65,7 +65,7 @@ const EncounterGroupSchema = z
   .object({
     id: z.string(),
     name: z.string().trim().min(1).max(ENCOUNTER_MAX_GROUP_NAME),
-    wave: z.number().int().min(1).max(ENCOUNTER_MAX_WAVE),
+    wave: z.number().int().min(1).max(ENCOUNTER_MAX_WAVE)
   })
   .strict()
 
@@ -100,17 +100,17 @@ export const EncounterSchema = z
     /** Its place among that Game's encounters, lowest first; absent, last. */
     order: z.number().finite().optional(),
     createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    updatedAt: z.string().datetime()
   })
   .strict()
   .superRefine((encounter, ctx) => {
-    const groups = new Set((encounter.groups ?? []).map((g) => g.id))
+    const groups = new Set((encounter.groups ?? []).map(g => g.id))
     encounter.opposition.forEach((opponent, i) => {
       if (opponent.groupId !== undefined && !groups.has(opponent.groupId)) {
         ctx.addIssue({
           code: 'custom',
           path: ['opposition', i, 'groupId'],
-          message: 'An opponent can only join one of the encounter’s groups',
+          message: 'An opponent can only join one of the encounter’s groups'
         })
       }
     })
@@ -139,7 +139,7 @@ export const RunningEncounterSchema = z
      * joins it when the Mediator brings its wave in (`mediator.bringInWave`).
      */
     held: z.array(EncounterOpponentSchema).max(ENCOUNTER_MAX_OPPOSITION).optional(),
-    startedAt: z.string().datetime(),
+    startedAt: z.string().datetime()
   })
   .strict()
 

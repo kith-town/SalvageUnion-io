@@ -14,7 +14,7 @@ describe('credentialsFromEnv', () => {
   // Restores the three keys in place: reassigning `process.env` replaces the
   // object other suites' `import.meta.env` reads through, in a shared process.
   function withEnv(values: Partial<Record<(typeof NAMES)[number], string>>, run: () => void) {
-    const saved = Object.fromEntries(NAMES.map((k) => [k, process.env[k]]))
+    const saved = Object.fromEntries(NAMES.map(k => [k, process.env[k]]))
     for (const k of NAMES) {
       const v = values[k]
       if (v === undefined) delete process.env[k]
@@ -45,7 +45,7 @@ describe('credentialsFromEnv', () => {
         expect(credentialsFromEnv()).toEqual({
           accountId: 'acct',
           accessKeyId: 'akid',
-          secretAccessKey: 'secret',
+          secretAccessKey: 'secret'
         })
       }
     )
@@ -58,7 +58,7 @@ describe('listObjects', () => {
   let server: ReturnType<typeof Bun.serve>
 
   beforeAll(() => {
-    server = Bun.serve({ port: 0, fetch: (req) => respond(new URL(req.url)) })
+    server = Bun.serve({ port: 0, fetch: req => respond(new URL(req.url)) })
   })
   afterAll(() => server.stop(true))
 
@@ -76,7 +76,7 @@ describe('listObjects', () => {
 
     expect(await listObjects(client())).toEqual([
       { key: 'classes/salvager.webp', size: 12345 },
-      { key: 'chassis/mule.webp', size: 67 },
+      { key: 'chassis/mule.webp', size: 67 }
     ])
   })
 
@@ -84,7 +84,7 @@ describe('listObjects', () => {
     // The failure this guards: a truncated listing that looks complete would
     // produce a backup silently missing everything after key 1000.
     const tokens: (string | null)[] = []
-    respond = (url) => {
+    respond = url => {
       const token = url.searchParams.get('continuation-token')
       tokens.push(token)
       return token === null
@@ -97,7 +97,7 @@ describe('listObjects', () => {
 
     const objects = await listObjects(client())
     expect(tokens).toEqual([null, 'PAGE2'])
-    expect(objects.map((o) => o.key)).toEqual(['a.webp', 'b.webp'])
+    expect(objects.map(o => o.key)).toEqual(['a.webp', 'b.webp'])
   })
 
   test('a truncated page with no continuation token throws instead of ending the listing', async () => {
@@ -117,7 +117,7 @@ describe('listObjects', () => {
   test('surfaces the R2 error code rather than a bare status', async () => {
     respond = () =>
       new Response('<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>', {
-        status: 403,
+        status: 403
       })
     await expect(listObjects(client())).rejects.toMatchObject({ code: 'AccessDenied' })
   })

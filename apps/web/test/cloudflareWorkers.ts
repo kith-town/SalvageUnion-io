@@ -19,5 +19,5 @@ mock.module('cloudflare:workers', () => ({
       readonly ctx: unknown,
       readonly env: unknown
     ) {}
-  },
+  }
 }))

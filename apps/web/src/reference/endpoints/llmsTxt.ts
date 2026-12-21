@@ -19,10 +19,10 @@ function body(): string {
   const entitySchemas = getEntitySchemas()
 
   const contentCategories = entitySchemas
-    .map((s) => `- ${s.displayNamePlural} (${s.description}): ${SITE_URL}${schemaHref(s.id)}`)
+    .map(s => `- ${s.displayNamePlural} (${s.description}): ${SITE_URL}${schemaHref(s.id)}`)
     .join('\n')
 
-  const schemaIds = entitySchemas.map((s) => `- \`${s.id}\` — ${s.description}`).join('\n')
+  const schemaIds = entitySchemas.map(s => `- \`${s.id}\` — ${s.description}`).join('\n')
 
   const sampleSlug = getEntitySlug(apiSampleChassis())
 
@@ -36,12 +36,12 @@ function body(): string {
     sections: [
       {
         heading: endpointsCopy('llmsCategoriesHeading'),
-        text: endpointsCopy('llmsCategories', { contentCategories }),
+        text: endpointsCopy('llmsCategories', { contentCategories })
       },
       { heading: endpointsCopy('llmsLicensingHeading'), text: endpointsCopy('llmsLicensing') },
       {
         heading: endpointsCopy('llmsRulesMapHeading'),
-        text: endpointsCopy('llmsRulesMap', { guidesUrl, siteUrl: SITE_URL, slug: '{slug}' }),
+        text: endpointsCopy('llmsRulesMap', { guidesUrl, siteUrl: SITE_URL, slug: '{slug}' })
       },
       {
         heading: endpointsCopy('llmsJsonApiHeading'),
@@ -50,27 +50,27 @@ function body(): string {
           sampleSlug,
           schemaIds,
           schemaId: '{schemaId}',
-          slug: '{slug}',
-        }),
+          slug: '{slug}'
+        })
       },
       {
         heading: endpointsCopy('llmsCharacterManagerHeading'),
         text: endpointsCopy('llmsCharacterManager', {
           siteUrl: SITE_URL,
           kind: '{kind}',
-          id: '{id}',
-        }),
+          id: '{id}'
+        })
       },
       {
         heading: endpointsCopy('llmsOtherPagesHeading'),
-        text: endpointsCopy('llmsOtherPages', { siteUrl: SITE_URL }),
-      },
-    ],
+        text: endpointsCopy('llmsOtherPages', { siteUrl: SITE_URL })
+      }
+    ]
   })
 }
 
 export const llmsTxtEndpoint: EndpointModule = {
   pattern: 'llms.txt',
   contentType: 'text/plain; charset=utf-8',
-  body,
+  body
 }

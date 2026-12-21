@@ -4,7 +4,7 @@ import type {
   BotOpName,
   BotUsageArgs,
   LogRollArgs,
-  UnbindChannelArgs,
+  UnbindChannelArgs
 } from 'game-domain/botWire'
 import { PRODUCT } from 'game-domain/product'
 import { reportError } from '../reportError'
@@ -20,7 +20,7 @@ import type {
   SheetResult,
   SheetTable,
   SiteResult,
-  UnbindChannelResult,
+  UnbindChannelResult
 } from './types'
 
 /**
@@ -115,7 +115,7 @@ export function interpret<T>(body: unknown): SiteResult<T> {
     return {
       kind: 'denied',
       reason: body.reason,
-      message: body.message ?? 'That is not available to you.',
+      message: body.message ?? 'That is not available to you.'
     }
   }
   return { kind: 'unavailable', message: `${PRODUCT.wordmark} returned an unexpected response.` }
@@ -123,7 +123,7 @@ export function interpret<T>(body: unknown): SiteResult<T> {
 
 const UNCONFIGURED: SiteResult<never> = {
   kind: 'unavailable',
-  message: `${PRODUCT.wordmark} is not configured for this bot.`,
+  message: `${PRODUCT.wordmark} is not configured for this bot.`
 }
 
 /**
@@ -144,7 +144,7 @@ export function createSiteClient(gateway: SiteGateway | undefined): SiteClient {
       const answered = forAutocomplete
         ? await Promise.race([
             asked,
-            new Promise<null>((done) => setTimeout(() => done(null), AUTOCOMPLETE_TIMEOUT_MS)),
+            new Promise<null>(done => setTimeout(() => done(null), AUTOCOMPLETE_TIMEOUT_MS))
           ])
         : await asked
       if (answered !== null) return interpret<T>(answered)
@@ -155,11 +155,11 @@ export function createSiteClient(gateway: SiteGateway | undefined): SiteClient {
   }
 
   return {
-    me: (discordId) => call('me', { discordId }),
-    games: (discordId) => call('games', { discordId }),
-    mineForAutocomplete: (discordId) => call('mine', { discordId }, true),
+    me: discordId => call('me', { discordId }),
+    games: discordId => call('games', { discordId }),
+    mineForAutocomplete: discordId => call('mine', { discordId }, true),
     sheet: (discordId, table, entityId) => call('sheet', { discordId, table, entityId }),
-    gamesForAutocomplete: (discordId) => call('games', { discordId }, true),
+    gamesForAutocomplete: discordId => call('games', { discordId }, true),
     bindChannel: (discordId, channelId, game, channelName, manageChannels, place) => {
       const args: BindChannelArgs = {
         discordId,
@@ -168,7 +168,7 @@ export function createSiteClient(gateway: SiteGateway | undefined): SiteClient {
         ...(game === null ? {} : { game }),
         ...(typeof manageChannels === 'boolean' ? { manageChannels } : {}),
         ...(place?.categoryId ? { categoryId: place.categoryId } : {}),
-        ...(place?.guildId ? { guildId: place.guildId } : {}),
+        ...(place?.guildId ? { guildId: place.guildId } : {})
       }
       return call('bindChannel', args)
     },
@@ -176,7 +176,7 @@ export function createSiteClient(gateway: SiteGateway | undefined): SiteClient {
       const args: UnbindChannelArgs = {
         discordId,
         channelId,
-        ...(typeof manageChannels === 'boolean' ? { manageChannels } : {}),
+        ...(typeof manageChannels === 'boolean' ? { manageChannels } : {})
       }
       return call('unbindChannel', args)
     },
@@ -184,10 +184,10 @@ export function createSiteClient(gateway: SiteGateway | undefined): SiteClient {
       const args: BotUsageArgs = { name, ...(guildId === null ? {} : { guildId }) }
       return call('usage', args)
     },
-    logRoll: (args) => call('logRoll', args),
+    logRoll: args => call('logRoll', args),
     feedback: (discordId, kind, text) => {
       const args: BotFeedbackArgs = { discordId, kind, text }
       return call('feedback', args)
-    },
+    }
   }
 }

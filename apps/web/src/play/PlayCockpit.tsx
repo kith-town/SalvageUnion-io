@@ -115,7 +115,7 @@ const RULES_PANE = { value: 'rules', label: playCopy('rules'), column: 'end' } a
 const SKIP_TO_ACTIONS = {
   pane: 'act',
   label: playCopy('skipToActions'),
-  first: '[data-action-key] button:not([disabled])',
+  first: '[data-action-key] button:not([disabled])'
 } as const
 
 /** The Feed section's id (`PlayFeedSection`, `idPrefix` "play"): where the bar's mark jumps. */
@@ -125,7 +125,7 @@ const FEED_ID = 'play-feed'
 const PHASE_WORDS = {
   onFoot: playCopy('onFoot'),
   boarded: playCopy('boarded'),
-  downtime: playCopy('downtimeWord'),
+  downtime: playCopy('downtimeWord')
 } as const
 
 type PlayCockpitProps = {
@@ -158,15 +158,15 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
   // The round, the side acting and who else is up, on the bar (r8 A3).
   const scene = useScene(target.gameId)
   const everyPilot = usePilots()
-  const upPilot = everyPilot.find((pilot) => pilot.id === scene.upNow)
+  const upPilot = everyPilot.find(pilot => pilot.id === scene.upNow)
   const turnLine = tableTurnLine(
     scene.round,
     upPilot === undefined || upPilot.id === target.pilotId ? null : pilotLabel(upPilot),
     {
-      round: (n) => playCopy('roundOf', { n }),
+      round: n => playCopy('roundOf', { n }),
       pilots: playCopy('pilotsToAct'),
       opposition: playCopy('oppositionToAct'),
-      up: (name) => playCopy('nameIsUp', { name }),
+      up: name => playCopy('nameIsUp', { name })
     }
   )
   const wide = usePlayWide()
@@ -181,7 +181,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
     owner: solo ? { kind: 'solo' } : { kind: 'game', gameName: target.gameName },
     binding,
     mayBind: solo || mayBindChannel({ mediator: target.mediator }),
-    compact: !wide,
+    compact: !wide
   })
   const [tableOn, setTableOn] = useTableMode()
   const moves = useSituationMoves(play)
@@ -193,7 +193,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
     crawler: units.crawler?.crawler ?? null,
     boardedMech: play.boardedMech,
     activeEffects: play.seat.seat.activeEffects,
-    downtimeMech: units.mech?.mech ?? null,
+    downtimeMech: units.mech?.mech ?? null
   })
   const inDowntime = play.situation === 'downtime'
   const pilotId = play.pilot?.id ?? null
@@ -209,8 +209,8 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
     if (id === null) return
     // The change says itself, with Undo.
     const shown = tableUnits(pinned)
-      .find((u) => u.kind === kind)
-      ?.vitals.find((v) => v.field === field)
+      .find(u => u.kind === kind)
+      ?.vitals.find(v => v.field === field)
     // A press steps from where the vital is heading, so quick ones all apply (LG-03).
     const key = `${id}:${field}`
     // Undo takes back this change alone: from where the vital stood just before it (r3 B2).
@@ -230,10 +230,10 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
         to,
         // An amount more than there was says it was capped (r2 C6).
         ...(note === undefined ? {} : { did: note }),
-        undo: (value) => {
+        undo: value => {
           runWrite(() => useUnits.getState().update(kind, id, { [field]: value }, PLAY_UNDO))
           zeroVitalNotice(zeroUnit(useUnits.getState(), kind, id), field, to, value)
-        },
+        }
       })
     // At 0 SP or 0 HP: what is due, on the Feed and with its table's button (r4 A5).
     if (from !== undefined)
@@ -260,7 +260,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
     const asked = () => {
       closeSheet()
       if (!wide) setTab('rules')
-      setToRules((n) => n + 1)
+      setToRules(n => n + 1)
     }
     window.addEventListener(PLAY_RULES_ASKED, asked)
     return () => window.removeEventListener(PLAY_RULES_ASKED, asked)
@@ -268,7 +268,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
   useEffect(() => {
     if (toRules === 0) return
     const field = [...document.querySelectorAll<HTMLInputElement>(RULES_SEARCH)].find(
-      (input) => input.closest('[hidden]') === null
+      input => input.closest('[hidden]') === null
     )
     afterKit(field ?? null, () => field?.focus())
   }, [toRules])
@@ -314,7 +314,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
           <SrdExplorer />
         </div>
       </>
-    ),
+    )
   }
   // Who is playing, on the band's cut-out.
   const pilotWord = pilotName ?? playCopy('pilot2')
@@ -323,7 +323,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
       ? playCopy('pilotInMech', { pilot: pilotWord, mech: play.boardedMech.name })
       : pilotWord
   // A proposal awaiting this player's answer sits in the Feed, its own tab on a phone.
-  const waiting = side.entries.some((entry) => entry.kind === 'proposal')
+  const waiting = side.entries.some(entry => entry.kind === 'proposal')
   // Somebody else's line landed while the Feed was out of sight (r4 B7): the
   // bar says so, and its press goes there (on a phone, by way of the Feed tab).
   const feedMark = useFeedMark(side.entries, FEED_ID)
@@ -337,7 +337,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
   const jumpToFeed = () => {
     feedMark.clear()
     if (!wide) openTab('feed')
-    setToFeed((n) => n + 1)
+    setToFeed(n => n + 1)
   }
 
   return (
@@ -354,7 +354,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
                   ? undefined
                   : {
                       game: target.gameName,
-                      phase: PHASE_WORDS[play.situation],
+                      phase: PHASE_WORDS[play.situation]
                     }
               }
               stamp={playStamp(target)}
@@ -433,7 +433,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
           ? [...playerPanes(solo), RULES_PANE]
           : // New in the Feed marks the Feed tab too, its bar icon gone (r7 B7).
             playerPhonePanes(solo, waiting || feedMark.shown ? 'feed' : null)
-        ).map((p) => ({ ...p, node: nodes[p.value] }))}
+        ).map(p => ({ ...p, node: nodes[p.value] }))}
         tabs={PLAYER_TABS}
         tab={tab}
         onTab={openTab}
@@ -484,7 +484,7 @@ function CockpitMenu({
   onScreen,
   situation,
   onUnits,
-  onFeed,
+  onFeed
 }: {
   gameId: string | null
   gameName: string | null
@@ -515,8 +515,8 @@ function CockpitMenu({
               {
                 id: 'sheet',
                 label: playCopy('showASheet'),
-                onSelect: () => onScreen.show(onScreen.shown ?? first),
-              },
+                onSelect: () => onScreen.show(onScreen.shown ?? first)
+              }
             ],
         gameId === null
           ? []
@@ -528,10 +528,10 @@ function CockpitMenu({
                 onSelect: () => {
                   if (router) void router.navigate({ to: '/campaigns/$gameId', params: { gameId } })
                   else window.location.assign(gamePath(gameId))
-                },
-              },
+                }
+              }
             ],
-        channel ? [channel] : [],
+        channel ? [channel] : []
       ]}
     />
   )

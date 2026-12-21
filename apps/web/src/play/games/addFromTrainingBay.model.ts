@@ -40,36 +40,36 @@ export function bringChoices(args: {
   crawler: boolean
 }): { pilots: BringChoice[]; mechs: BringChoice[]; crawlers: BringChoice[]; owned: number } {
   const onShelf = <T extends Held>(list: readonly T[]) =>
-    list.filter((e) => containerOf(e).kind === 'shelf')
+    list.filter(e => containerOf(e).kind === 'shelf')
   const mechs = onShelf(args.mechs)
   const flown = new Map<string, Movable>()
   for (const link of args.softLinks) {
     if (link.type !== 'mech-to-pilot') continue
-    const mech = mechs.find((m) => m.id === link.from.id)
+    const mech = mechs.find(m => m.id === link.from.id)
     if (mech) flown.set(link.to.id, { id: mech.id, name: mech.name, kind: 'mech' })
   }
-  const paired = new Set([...flown.values()].map((m) => m.id))
+  const paired = new Set([...flown.values()].map(m => m.id))
   const pilots = onShelf(args.pilots).map(
     (p): BringChoice => ({
       id: p.id,
       name: p.label ?? p.name,
       kind: 'pilot',
-      mech: flown.get(p.id) ?? null,
+      mech: flown.get(p.id) ?? null
     })
   )
   // A mech whose pilot is on offer rides that pilot's line, not its own.
-  const offered = new Set(pilots.flatMap((p) => (p.mech ? [p.mech.id] : [])))
+  const offered = new Set(pilots.flatMap(p => (p.mech ? [p.mech.id] : [])))
   return {
     pilots,
     mechs: mechs
-      .filter((m) => !(paired.has(m.id) && offered.has(m.id)))
+      .filter(m => !(paired.has(m.id) && offered.has(m.id)))
       .map((m): BringChoice => ({ id: m.id, name: m.name, kind: 'mech', mech: null })),
     crawlers: args.crawler
       ? onShelf(args.crawlers).map(
           (c): BringChoice => ({ id: c.id, name: c.name, kind: 'crawler', mech: null })
         )
       : [],
-    owned: args.pilots.length + args.mechs.length,
+    owned: args.pilots.length + args.mechs.length
   }
 }
 
@@ -86,9 +86,9 @@ export function bringPlan<L extends LinkEnds>(
   picked: readonly BringChoice[],
   softLinks: readonly L[]
 ): { moves: Movable[]; keep: L[]; pair: { mech: Movable; pilot: Movable } | null } {
-  const onFoot = picked.filter((c) => c.kind === 'pilot' && c.mech === null)
-  const flown = new Set(softLinks.filter((l) => l.type === 'mech-to-pilot').map((l) => l.from.id))
-  const free = picked.filter((c) => c.kind === 'mech' && !flown.has(c.id))
+  const onFoot = picked.filter(c => c.kind === 'pilot' && c.mech === null)
+  const flown = new Set(softLinks.filter(l => l.type === 'mech-to-pilot').map(l => l.from.id))
+  const free = picked.filter(c => c.kind === 'mech' && !flown.has(c.id))
   const [pilot, mech] = [onFoot[0], free[0]]
   const pair =
     onFoot.length === 1 && free.length === 1 && pilot !== undefined && mech !== undefined
@@ -100,11 +100,11 @@ export function bringPlan<L extends LinkEnds>(
   })
   const rank = (m: Movable) => (m.kind === 'crawler' ? 0 : m.kind === 'pilot' ? 1 : 2)
   const moves = [...units].sort((a, b) => rank(a) - rank(b))
-  const moving = new Set(moves.map((m) => m.id))
+  const moving = new Set(moves.map(m => m.id))
   return {
     moves,
-    keep: softLinks.filter((l) => moving.has(l.from.id) && moving.has(l.to.id)),
-    pair,
+    keep: softLinks.filter(l => moving.has(l.from.id) && moving.has(l.to.id)),
+    pair
   }
 }
 

@@ -8,5 +8,5 @@ export const libStarterSetCopy = messages({
   salvageUnionQuickstart: 'Salvage Union Quickstart',
   starterSet: 'Starter Set',
   fromTheStarterSet: 'the Salvage Union Starter Set, {adventure}',
-  unionCrawler: 'Union Crawler',
+  unionCrawler: 'Union Crawler'
 })

@@ -30,9 +30,9 @@ function page(): PageResult {
         name: title,
         description,
         url,
-        isPartOf: WEBSITE,
+        isPartOf: WEBSITE
       },
-      breadcrumbs: [SRD_CRUMB, { name: pagesCopy('homebrew'), url }],
+      breadcrumbs: [SRD_CRUMB, { name: pagesCopy('homebrew'), url }]
     },
     children: (
       <DocPage title={pagesCopy('homebrew')} measure="64rem" gap={space[24]} userMade>
@@ -41,11 +41,11 @@ function page(): PageResult {
           <HomebrewIsland />
         </Island>
       </DocPage>
-    ),
+    )
   }
 }
 
 export const homebrewPage: PageModule = {
   pattern: '/homebrew',
-  page,
+  page
 }

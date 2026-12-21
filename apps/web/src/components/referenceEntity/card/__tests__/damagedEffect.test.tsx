@@ -20,7 +20,7 @@ describe('When Damaged', () => {
     const { container } = render(<ReferenceEntityCard data={bay} size="compact" />)
     expect(container.querySelector('.su-box')).toBeNull()
     const label = Array.from(container.querySelectorAll('span')).find(
-      (el) => el.textContent === 'When Damaged'
+      el => el.textContent === 'When Damaged'
     )
     if (!label) throw new Error('no When Damaged label')
     expect(label.closest('.su-ec-block')?.textContent).toContain(effect)
@@ -30,12 +30,12 @@ describe('When Damaged', () => {
     const { bay, effect } = cantina()
     const { container } = render(<ReferenceEntityCard data={bay} presentation="page" />)
     const notch = Array.from(container.querySelectorAll('.su-box .su-entity-compact__notch')).find(
-      (n) => n.textContent === 'When Damaged'
+      n => n.textContent === 'When Damaged'
     )
     expect(notch).toBeUndefined()
     // On a Page it is a page section: the Slab, then its body.
     const slab = Array.from(container.querySelectorAll('[data-slab]')).find(
-      (el) => el.textContent === 'When Damaged'
+      el => el.textContent === 'When Damaged'
     )
     if (!slab) throw new Error('no When Damaged Slab')
     expect(slab.nextElementSibling?.textContent).toContain(effect)

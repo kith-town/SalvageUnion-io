@@ -61,7 +61,7 @@ const validPatternBase = {
   name: 'Scout Loadout',
   chassisRef: 'mule',
   systems: ['targeting-system'],
-  modules: ['armor-plating'],
+  modules: ['armor-plating']
 }
 
 describe('MechPatternSchema — valid input', () => {
@@ -69,7 +69,7 @@ describe('MechPatternSchema — valid input', () => {
     const result = MechPatternSchema.safeParse({
       id: 'pattern-1',
       createdAt: FIXTURE_NOW,
-      ...validPatternBase,
+      ...validPatternBase
     })
     expect(result.success).toBe(true)
   })
@@ -82,7 +82,7 @@ describe('MechPatternSchema — valid input', () => {
       name: 'Bare Chassis',
       chassisRef: 'iron-mongrel',
       systems: [],
-      modules: [],
+      modules: []
     })
     expect(result.success).toBe(true)
   })
@@ -95,7 +95,7 @@ describe('MechPatternSchema — invalid input', () => {
     const result = MechPatternSchema.safeParse({
       id: 'p',
       createdAt: FIXTURE_NOW,
-      ...withoutName,
+      ...withoutName
     })
     expect(result.success).toBe(false)
   })
@@ -105,7 +105,7 @@ describe('MechPatternSchema — invalid input', () => {
       id: 'p',
       createdAt: FIXTURE_NOW,
       ...validPatternBase,
-      name: '',
+      name: ''
     })
     expect(result.success).toBe(false)
   })
@@ -116,7 +116,7 @@ describe('MechPatternSchema — invalid input', () => {
     const result = MechPatternSchema.safeParse({
       id: 'p',
       createdAt: FIXTURE_NOW,
-      ...withoutChassisRef,
+      ...withoutChassisRef
     })
     expect(result.success).toBe(false)
   })
@@ -124,7 +124,7 @@ describe('MechPatternSchema — invalid input', () => {
   test('rejects missing id', () => {
     const result = MechPatternSchema.safeParse({
       createdAt: FIXTURE_NOW,
-      ...validPatternBase,
+      ...validPatternBase
     })
     expect(result.success).toBe(false)
   })
@@ -134,7 +134,7 @@ describe('MechPatternSchema — invalid input', () => {
       id: 'p',
       createdAt: FIXTURE_NOW,
       ...validPatternBase,
-      unknownField: 'should fail',
+      unknownField: 'should fail'
     })
     expect(result.success).toBe(false)
   })
@@ -144,7 +144,7 @@ describe('MechPatternSchema — invalid input', () => {
       id: 'p',
       createdAt: FIXTURE_NOW,
       ...validPatternBase,
-      schemaVersion: 2,
+      schemaVersion: 2
     })
     expect(result.success).toBe(false)
   })
@@ -231,7 +231,7 @@ describe('instantiate from pattern — fresh mech with pattern fields', () => {
       name: 'Heavy Hauler',
       chassisRef: 'mule',
       systems: ['sys-a', 'sys-b'],
-      modules: ['mod-x'],
+      modules: ['mod-x']
     })
 
     // Instantiate through the same builder InstantiateFromPattern uses

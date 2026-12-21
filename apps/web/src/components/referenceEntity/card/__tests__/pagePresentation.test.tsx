@@ -46,28 +46,28 @@ const BOOK_EIGHT = [
   'System Slots',
   'Module Slots',
   'Heat Capacity',
-  'Cargo Capacity',
+  'Cargo Capacity'
 ]
 
 describe('resolveEntityPageMeta — what the page’s bands say', () => {
   test('a chassis’s stats read the manual’s eight, in the stat order, all in its Page’s body: its band has none', () => {
     expect(resolveEntityPageMeta(gopher()).stats).toEqual([])
     const line = pageStatLine(gopher())
-    expect(line.map((s) => s.label)).toEqual(BOOK_EIGHT)
+    expect(line.map(s => s.label)).toEqual(BOOK_EIGHT)
     expect(line[2]?.value).toBe(String(gopher().structurePoints))
   })
 
   test('a pattern’s page is its chassis’s: no stat on the band, the eight in the body', () => {
     const pattern = need(gopher().patterns?.[0], 'gopher pattern')
     expect(resolveEntityPageMeta(gopher(), pattern).stats).toEqual([])
-    expect(pageStatLine(gopher()).map((s) => s.label)).toEqual(BOOK_EIGHT)
+    expect(pageStatLine(gopher()).map(s => s.label)).toEqual(BOOK_EIGHT)
     const stats = pageBodyStats(gopher())
-    expect(stats.map((s) => s.label)).toEqual(BOOK_EIGHT.slice(2))
+    expect(stats.map(s => s.label)).toEqual(BOOK_EIGHT.slice(2))
     expect(stats[0]?.value).toBe(String(gopher().structurePoints))
   })
 
   test('stats drop what the entity does not carry, and the TL when it has none', () => {
-    const labels = pageStatLine(juryRig()).map((s) => s.label)
+    const labels = pageStatLine(juryRig()).map(s => s.label)
     expect(labels).not.toContain('Tech Level')
     expect(labels).not.toContain('Structure Points')
   })
@@ -79,12 +79,12 @@ describe('resolveEntityPageMeta — what the page’s bands say', () => {
     expect(meta.printings[0]).toEqual({
       book: 'Workshop Manual',
       page: gopher().page,
-      source: 'Salvage Union Workshop Manual',
+      source: 'Salvage Union Workshop Manual'
     })
     expect(meta.printings[1]).toEqual({
       book: 'Starter Set (PC)',
       page: 26,
-      source: 'Salvage Union Starter Set',
+      source: 'Salvage Union Starter Set'
     })
   })
 
@@ -101,11 +101,11 @@ describe('resolveEntityPageMeta — what the page’s bands say', () => {
     const missilePod = need(SalvageUnionReference.Systems.getByName('Missile Pod'), 'Missile Pod')
     const meta = resolveEntityPageMeta(missilePod)
     expect(meta.actionTypes).toEqual(['Turn Action'])
-    expect(meta.facts.map((f) => [f.label, f.value])).toEqual([
+    expect(meta.facts.map(f => [f.label, f.value])).toEqual([
       ['RNG', 'Long'],
-      ['DMG', '8 SP'],
+      ['DMG', '8 SP']
     ])
-    expect(meta.tags.map((t) => t.name)).toEqual(['Explosive', 'Hot', 'Missile', 'Uses'])
+    expect(meta.tags.map(t => t.name)).toEqual(['Explosive', 'Hot', 'Missile', 'Uses'])
   })
 
   test('a chassis has no chips past its stats', () => {
@@ -120,13 +120,13 @@ describe('resolveEntityPageMeta — what the page’s bands say', () => {
     const chassis = need(SalvageUnionReference.Chassis.getByName('Stormterror'), 'Stormterror')
     const pattern = need(chassis.patterns?.[0], 'stormterror pattern')
     const tl = (stats: { key: string; value: string | number }[]) =>
-      stats.find((s) => s.key === 'tech-level')?.value
+      stats.find(s => s.key === 'tech-level')?.value
     expect(tl(resolveEntityPageMeta(chassis, pattern).stats)).toBeUndefined()
     // The numeral's frame holds a letter, not a word.
     expect(tl(pageStatLine(chassis))).toBe('B')
-    const nanite = SalvageUnionReference.Systems.all().find((s) => s.techLevel === 'N')
+    const nanite = SalvageUnionReference.Systems.all().find(s => s.techLevel === 'N')
     if (nanite) expect(tl(resolveEntityPageMeta(nanite).stats)).toBe('Nanite')
-    const bioTech = SalvageUnionReference.Systems.all().find((s) => s.techLevel === 'B')
+    const bioTech = SalvageUnionReference.Systems.all().find(s => s.techLevel === 'B')
     if (bioTech) expect(tl(resolveEntityPageMeta(bioTech).stats)).toBe('Bio-Tech')
   })
 
@@ -188,7 +188,7 @@ describe('the card as a page', () => {
     const column = container.querySelector('.su-manual__main > ul.su-manual__stats')
     expect(column?.getAttribute('aria-label')).toBe('Gopher stats')
     const labels = [...(column?.querySelectorAll('.su-stat-label--long') ?? [])].map(
-      (label) => label.textContent
+      label => label.textContent
     )
     expect(labels).toEqual(BOOK_EIGHT)
     // The stat column leads the main track; the chassis ability follows it (RR6-06).
@@ -224,7 +224,7 @@ describe('the card as a page', () => {
   test('a pattern page lists its loadout after its opening, as open Ledger rows', () => {
     const chassis = gopher()
     const pattern = need(
-      chassis.patterns?.find((p) => (p.systems?.length ?? 0) > 0),
+      chassis.patterns?.find(p => (p.systems?.length ?? 0) > 0),
       'gopher pattern with systems'
     )
     const { container } = render(
@@ -250,16 +250,16 @@ describe('the card as a page', () => {
   test('a part fitted twice is one loadout line with its count (RR-15)', () => {
     const atlas = need(SalvageUnionReference.Chassis.getByName('Atlas'), 'atlas')
     const pattern = need(
-      atlas.patterns?.find((p) => p.name === 'Throne'),
+      atlas.patterns?.find(p => p.name === 'Throne'),
       'throne'
     )
     const { container } = render(
       <ReferenceEntityCard data={atlas} pattern={pattern} presentation="page" />
     )
     const names = [
-      ...container.querySelectorAll('.su-entity-page__loadout tr.su-open__row .su-open__name'),
-    ].map((node) => node.textContent ?? '')
-    const flamethrowers = names.filter((name) => name.includes('FM-3 Flamethrower'))
+      ...container.querySelectorAll('.su-entity-page__loadout tr.su-open__row .su-open__name')
+    ].map(node => node.textContent ?? '')
+    const flamethrowers = names.filter(name => name.includes('FM-3 Flamethrower'))
     expect(flamethrowers).toHaveLength(1)
     expect(flamethrowers[0]).toContain('×2')
   })
@@ -287,11 +287,11 @@ describe('the card as a page', () => {
     expect(line).toContain('Shield Drone')
     expect(line).toContain('Minelayer Drone')
     const multiple = SalvageUnionReference.Chassis.all()
-      .flatMap((c) => (c.patterns ?? []).map((p) => ({ c, p })))
-      .find(({ p }) => p.systems?.some((s) => (s.count ?? 1) > 1))
+      .flatMap(c => (c.patterns ?? []).map(p => ({ c, p })))
+      .find(({ p }) => p.systems?.some(s => (s.count ?? 1) > 1))
     const { c, p } = need(multiple, 'a pattern with a counted system')
     const part = need(
-      p.systems?.find((s) => (s.count ?? 1) > 1),
+      p.systems?.find(s => (s.count ?? 1) > 1),
       'counted system'
     )
     render(<ReferenceEntityCard data={c} presentation="page" />)
@@ -314,7 +314,7 @@ describe('the card as a page', () => {
       'the actions section'
     )
     const names = [...section.querySelectorAll('.su-entity-mini[data-contentful]')].map(
-      (mini) => mini.querySelector('.su-entity-mini__name')?.textContent
+      mini => mini.querySelector('.su-entity-mini__name')?.textContent
     )
     expect(names).toContain('Tail Sweep (Action)')
     expect(section.querySelectorAll('h3, h4, h5, h6')).toHaveLength(0)
@@ -336,7 +336,7 @@ describe('the card as a page', () => {
     // One level deep on the Page: the NPC's own card, its heading and its text…
     expect(screen.getByRole('heading', { name: 'Chef (NPC)', level: 2 })).toBeTruthy()
     // …and no Mini for it.
-    const token = Array.from(document.querySelectorAll('.su-entity-mini')).find((t) =>
+    const token = Array.from(document.querySelectorAll('.su-entity-mini')).find(t =>
       t.textContent?.startsWith('Chef')
     )
     expect(token).toBeUndefined()
@@ -346,7 +346,7 @@ describe('the card as a page', () => {
     const bay = need(SalvageUnionReference.CrawlerBays.getByName('Cantina'), 'cantina')
     render(<ReferenceEntityCard data={bay} />)
     const token = need(
-      Array.from(document.querySelectorAll('.su-entity-mini')).find((t) =>
+      Array.from(document.querySelectorAll('.su-entity-mini')).find(t =>
         t.textContent?.startsWith('Chef')
       ),
       'crew token'
@@ -359,7 +359,7 @@ describe('the card as a page', () => {
     render(<ReferenceEntityCard data={bay} selections={{}} onSelectionChange={() => {}} />)
     const npc = need(bay.npc && 'position' in bay.npc ? bay.npc.position : undefined, 'npc')
     const token = need(
-      Array.from(document.querySelectorAll('.su-entity-mini')).find((t) =>
+      Array.from(document.querySelectorAll('.su-entity-mini')).find(t =>
         t.textContent?.startsWith(npc)
       ),
       'crew token'
@@ -373,7 +373,7 @@ describe('the card as a page', () => {
     const { container } = render(<ReferenceEntityCard data={bay} presentation="page" />)
     const slab = need(
       Array.from(container.querySelectorAll('[data-slab]')).find(
-        (n) => n.textContent === 'When Damaged'
+        n => n.textContent === 'When Damaged'
       ),
       'slab'
     )
@@ -386,9 +386,9 @@ describe('the card as a page', () => {
   // `heading-order`, which the reference a11y gate runs).
   const outlineSkips = (page: ReturnType<typeof render>) =>
     Array.from(page.container.querySelectorAll('h1, h2, h3, h4, h5, h6'))
-      .map((h) => ({ level: Number(h.tagName[1]), text: h.textContent ?? '' }))
+      .map(h => ({ level: Number(h.tagName[1]), text: h.textContent ?? '' }))
       .filter((h, i, all) => i > 0 && h.level > (all[i - 1]?.level ?? 0) + 1)
-      .map((h) => `h${h.level} ${h.text}`)
+      .map(h => `h${h.level} ${h.text}`)
   type CardProps = Parameters<typeof ReferenceEntityCard>[0]
   const asPage = (data: CardProps['data'], pattern?: CardProps['pattern']) =>
     render(
@@ -400,12 +400,12 @@ describe('the card as a page', () => {
   // The headings between a band's h2 and the next h2: what the band holds.
   const underBand = (page: ReturnType<typeof render>, band: string) => {
     const headings = Array.from(page.container.querySelectorAll('h1, h2, h3, h4, h5, h6'))
-    const start = headings.findIndex((h) => h.tagName === 'H2' && h.textContent === band)
+    const start = headings.findIndex(h => h.tagName === 'H2' && h.textContent === band)
     if (start === -1) return []
     const end = headings.findIndex((h, i) => i > start && Number(h.tagName[1]) <= 2)
     return headings
       .slice(start + 1, end === -1 ? undefined : end)
-      .map((h) => `${h.tagName.toLowerCase()} ${h.textContent ?? ''}`)
+      .map(h => `${h.tagName.toLowerCase()} ${h.textContent ?? ''}`)
   }
 
   test('a basic chassis page’s outline never skips a level from its h1', () => {
@@ -419,9 +419,9 @@ describe('the card as a page', () => {
   // Every chassis page renders here (about a second alone, several under a
   // loaded parallel run), so it takes a longer timeout than the default 5s.
   test('no chassis page skips a heading level', () => {
-    const skips = SalvageUnionReference.Chassis.all().flatMap((chassis) => {
+    const skips = SalvageUnionReference.Chassis.all().flatMap(chassis => {
       const page = asPage(chassis)
-      const found = outlineSkips(page).map((skip) => `${chassis.name}: ${skip}`)
+      const found = outlineSkips(page).map(skip => `${chassis.name}: ${skip}`)
       page.unmount()
       return found
     })
@@ -431,7 +431,7 @@ describe('the card as a page', () => {
   test('a Bio-Titan pattern page titles its own actions h3 under "Pattern Actions"', () => {
     const typhon = need(SalvageUnionReference.BioTitans.getByName('Typhon'), 'typhon')
     const hillWorm = need(
-      typhon.patterns?.find((p) => p.name === 'Hill Worm'),
+      typhon.patterns?.find(p => p.name === 'Hill Worm'),
       'typhon hill worm pattern'
     )
     const page = asPage(typhon, hillWorm)
@@ -443,14 +443,14 @@ describe('the card as a page', () => {
   // Skip-free alone is not enough: a "Pattern Actions" h2 over span titles
   // skips nothing yet holds nothing, so each page's band must hold h3s too.
   test('every Bio-Titan pattern page holds its actions as h3s and skips no level', () => {
-    const problems = SalvageUnionReference.BioTitans.all().flatMap((titan) =>
-      (titan.patterns ?? []).flatMap((pattern) => {
+    const problems = SalvageUnionReference.BioTitans.all().flatMap(titan =>
+      (titan.patterns ?? []).flatMap(pattern => {
         const page = asPage(titan, pattern)
         const label = `${titan.name} / ${pattern.name}`
-        const found = outlineSkips(page).map((skip) => `${label}: ${skip}`)
+        const found = outlineSkips(page).map(skip => `${label}: ${skip}`)
         if ((pattern.actions?.length ?? 0) > 0) {
           const held = underBand(page, 'Pattern Actions')
-          if (held.length === 0 || !held.every((h) => h.startsWith('h3 '))) {
+          if (held.length === 0 || !held.every(h => h.startsWith('h3 '))) {
             found.push(`${label}: Pattern Actions holds [${held.join(', ')}]`)
           }
         }
@@ -484,7 +484,7 @@ describe('nested cards read at one body size, their host’s', () => {
           '.su-ec-frame .su-ec-block, .su-ec-frame .su-ec-block *'
         )
       )
-        .map((el) => el.style.fontSize)
+        .map(el => el.style.fontSize)
         .filter(Boolean)
     )
 
@@ -503,7 +503,7 @@ describe('nested cards read at one body size, their host’s', () => {
     expect(text).not.toContain('Ability and NPC')
     expect(text).toContain('Crawler Ability')
     const npcSeal = Array.from(container.querySelectorAll('.su-badge-stamp')).find(
-      (el) => el.textContent === 'NPC'
+      el => el.textContent === 'NPC'
     )
     expect(npcSeal).toBeTruthy()
   })
@@ -534,9 +534,9 @@ describe("an ability's Page: Preceding and Next on one row", () => {
     )
     const row = container.querySelector('.su-entity-page__neighbour-row')
     const sections = [...(row?.children ?? [])]
-    expect(sections.map((s) => s.querySelector('.su-slab-section__head')?.textContent)).toEqual([
+    expect(sections.map(s => s.querySelector('.su-slab-section__head')?.textContent)).toEqual([
       'Preceding:\u00a0Bionic Senses',
-      'Next:\u00a0Bionic Legs',
+      'Next:\u00a0Bionic Legs'
     ])
     expect(sections[1]?.classList.contains('su-entity-page__section--end')).toBe(true)
     expect(sections[0]?.classList.contains('su-entity-page__section--end')).toBe(false)

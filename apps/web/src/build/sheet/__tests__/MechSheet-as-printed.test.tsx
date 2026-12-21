@@ -24,7 +24,7 @@ const MANIC_MINER_SYSTEMS = [
   'riveting-gun',
   'floodlights',
   'cargo-pod',
-  'cargo-pod',
+  'cargo-pod'
 ]
 
 function makeMech(systems: string[], modules = ['comms-module', 'survey-scanner']): Mech {
@@ -39,7 +39,7 @@ function makeMech(systems: string[], modules = ['comms-module', 'survey-scanner'
     cargoLots: [],
     conditions: [],
     createdAt: FIXTURE_NOW,
-    updatedAt: FIXTURE_NOW,
+    updatedAt: FIXTURE_NOW
   }
 }
 
@@ -78,6 +78,6 @@ describe('MechSheet — patterns printed over their slots', () => {
     expect(slabCountCritical(systems)).toBe(false)
     // The edited line is counted as any loadout's, and only it breaks a rule.
     expect(slabCountCritical(must(slabChip('Modules')))).toBe(true)
-    expect(mechRuleBreaks(mech).map((b) => b.stat)).toEqual(['moduleSlots'])
+    expect(mechRuleBreaks(mech).map(b => b.stat)).toEqual(['moduleSlots'])
   })
 })

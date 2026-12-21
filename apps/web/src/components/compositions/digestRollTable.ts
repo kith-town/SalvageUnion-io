@@ -24,7 +24,7 @@ export type RollTableType =
  */
 export function withNothingHappens<T extends RollTableType>(table: T): T {
   if (!table || table.type === 'columns') return table
-  const keys = Object.keys(table).filter((key) => key !== 'type')
+  const keys = Object.keys(table).filter(key => key !== 'type')
   if (keys.length !== 1 || keys[0] !== '20') return table
   return { ...table, '1-19': { value: compositionsCopy('nothingHappens') } }
 }
@@ -45,7 +45,7 @@ export function digestRollTable(table: RollTableType): DigestedRollTable[] {
   }
 
   const sorted = Object.keys(table)
-    .filter((key) => key !== 'type')
+    .filter(key => key !== 'type')
     .sort((a, b) => {
       const aNum = getSortValue(a)
       const bNum = getSortValue(b)
@@ -68,7 +68,7 @@ export function digestRollTable(table: RollTableType): DigestedRollTable[] {
           order,
           label: tableContent.label || null,
           value: tableContent.value,
-          key,
+          key
         }
       }
 
@@ -81,7 +81,7 @@ export function digestRollTable(table: RollTableType): DigestedRollTable[] {
         order,
         label: labelPart && labelPart !== valuePart ? labelPart : null,
         value: valuePart || fullDescription,
-        key,
+        key
       }
     })
     .filter((item): item is DigestedRollTable => item.value !== undefined)

@@ -27,7 +27,7 @@ export function shownProfile(
 ): Profile {
   return {
     displayName: own?.displayName ?? discord?.name ?? null,
-    avatarUrl: own?.avatarUrl ?? discord?.avatar_url ?? null,
+    avatarUrl: own?.avatarUrl ?? discord?.avatar_url ?? null
   }
 }
 
@@ -83,7 +83,7 @@ export async function exportedRows(
       .prepare(sql)
       .bind(...binds)
       .all<Row>()
-      .then((r) => r.results)
+      .then(r => r.results)
   const [
     reports,
     roles,
@@ -96,7 +96,7 @@ export async function exportedRows(
     feedback,
     provisions,
     adoptions,
-    seatAnswers,
+    seatAnswers
   ] = await Promise.all([
     homebrewShelf(db).reportsBy(discordId),
     all<{ game_id: string; mediator: number }>(
@@ -173,16 +173,16 @@ export async function exportedRows(
     all<{ kith_campaign_id: string; game_id: string; answered_at: number }>(
       'select kith_campaign_id, game_id, answered_at from kith_seat_asks where discord_id = ?1 order by answered_at',
       discordId
-    ),
+    )
   ])
-  const roleOf = new Map(roles.map((g) => [g.game_id, g]))
+  const roleOf = new Map(roles.map(g => [g.game_id, g]))
   // D1 binds at most 100 values a query, so a long-running Mediator's Games go in batches.
   const batches: string[][] = []
   for (let at = 0; at < gameIds.length; at += LINK_BATCH)
     batches.push(gameIds.slice(at, at + LINK_BATCH))
   const links = (
     await Promise.all(
-      batches.map((ids) =>
+      batches.map(ids =>
         all<{ game_id: string; kith_campaign_id: string }>(
           `select game_id, kith_campaign_id from kith_links where game_id in (${ids.map((_, n) => `?${n + 1}`).join(', ')})`,
           ...ids
@@ -190,65 +190,65 @@ export async function exportedRows(
       )
     )
   ).flat()
-  const kithOf = new Map(links.map((l) => [l.game_id, l.kith_campaign_id]))
+  const kithOf = new Map(links.map(l => [l.game_id, l.kith_campaign_id]))
   return {
     homebrewReports: reports,
-    games: gameIds.map((gameId) => ({
+    games: gameIds.map(gameId => ({
       gameId,
       mediator: roleOf.get(gameId)?.mediator === 1,
-      kithTable: kithOf.get(gameId) ?? null,
+      kithTable: kithOf.get(gameId) ?? null
     })),
-    homebrew: homebrew.map((h) => ({
+    homebrew: homebrew.map(h => ({
       appId: h.app_id,
       chassis: h.chassis_ref,
       name: h.name,
       madeBy: h.made_by,
       sharedAt: h.shared_at,
-      body: parsed(h.body),
+      body: parsed(h.body)
     })),
-    crewPatterns: crews.map((c) => ({
+    crewPatterns: crews.map(c => ({
       appId: c.app_id,
       gameId: c.game_id,
       madeBy: c.made_by,
       sharedAt: c.shared_at,
-      body: parsed(c.body),
+      body: parsed(c.body)
     })),
-    publicSheets: sheets.map((p) => ({
+    publicSheets: sheets.map(p => ({
       kind: p.kind,
       appId: p.app_id,
       page: p.page,
       createdAt: p.created_at,
-      updatedAt: p.updated_at,
+      updatedAt: p.updated_at
     })),
     totals: totals[0] ?? null,
-    discordChannels: channels.map((c) => ({
+    discordChannels: channels.map(c => ({
       channelId: c.channel_id,
       guildId: c.guild_id,
       channelName: c.channel_name,
       gameId: c.game_id,
-      boundAt: c.bound_at,
+      boundAt: c.bound_at
     })),
-    feedback: feedback.map((f) => ({
+    feedback: feedback.map(f => ({
       kind: f.kind,
       text: f.text,
       page: f.page,
       sentAt: f.created_at,
-      issue: f.issue,
+      issue: f.issue
     })),
-    kithProvisions: provisions.map((k) => ({
+    kithProvisions: provisions.map(k => ({
       kithTable: k.kith_campaign_id,
       gameId: k.game_id,
-      madeAt: k.made_at,
+      madeAt: k.made_at
     })),
-    kithAdoptions: adoptions.map((k) => ({
+    kithAdoptions: adoptions.map(k => ({
       kithTable: k.kith_campaign_id,
       gameId: k.game_id,
-      adoptedAt: k.adopted_at,
+      adoptedAt: k.adopted_at
     })),
-    kithSeatAnswers: seatAnswers.map((k) => ({
+    kithSeatAnswers: seatAnswers.map(k => ({
       kithTable: k.kith_campaign_id,
       gameId: k.game_id,
-      answeredAt: k.answered_at,
-    })),
+      answeredAt: k.answered_at
+    }))
   }
 }

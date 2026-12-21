@@ -59,7 +59,7 @@ function inputClassStrings(source: string): string[] {
 
 describe('text-entry controls hold a 16px floor', () => {
   test('the guard actually found the controls', () => {
-    const total = PRIMITIVES.flatMap((f) =>
+    const total = PRIMITIVES.flatMap(f =>
       inputClassStrings(readFileSync(join(import.meta.dir, '..', f), 'utf8'))
     )
     // A renamed file or a reshaped element would otherwise pass vacuously.

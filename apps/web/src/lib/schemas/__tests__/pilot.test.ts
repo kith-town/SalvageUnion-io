@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { PilotSchema } from 'game-domain/schemas/pilot'
 import {
   PILOT_CREATION_ABILITY_PICKS,
-  PILOT_CREATION_EQUIPMENT_PICKS,
+  PILOT_CREATION_EQUIPMENT_PICKS
 } from 'salvageunion-reference/rules'
 
 const validPilot = {
@@ -18,7 +18,7 @@ const validPilot = {
   appearance: 'Tall, with oil-stained overalls.',
   conditions: [],
   createdAt: '2026-05-18T00:00:00.000Z',
-  updatedAt: '2026-05-18T00:00:00.000Z',
+  updatedAt: '2026-05-18T00:00:00.000Z'
 }
 
 function omit<T extends object, K extends keyof T>(obj: T, key: K): Omit<T, K> {

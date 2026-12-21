@@ -22,7 +22,7 @@ const SECTION = {
   flexDirection: 'column',
   gap: space[12],
   fontSize: fontSize.lede,
-  lineHeight: 1.625,
+  lineHeight: 1.625
 } satisfies CSSProperties
 
 const LIST = {
@@ -30,7 +30,7 @@ const LIST = {
   listStyleType: 'disc',
   flexDirection: 'column',
   gap: space[4],
-  paddingLeft: space[20],
+  paddingLeft: space[20]
 } satisfies CSSProperties
 
 /**
@@ -48,10 +48,10 @@ const LIST = {
 export function MarkdownSection({ markdown }: MarkdownSectionProps) {
   const { heading, blocks } = parseMarkdownSection(markdown)
 
-  const body = blocks.map((block) =>
+  const body = blocks.map(block =>
     block.kind === 'list' ? (
       <ul key={block.items.join('|')} style={LIST}>
-        {block.items.map((item) => (
+        {block.items.map(item => (
           <li key={item}>
             <InlineMarkdown text={item} />
           </li>

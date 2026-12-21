@@ -20,7 +20,7 @@ import {
   mechFixture,
   npcFixture,
   pilotFixture,
-  softLinkFixture,
+  softLinkFixture
 } from '../../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { areaAnchors } from '../../../components/unionBar/areaNav.model'
@@ -49,7 +49,7 @@ function connection(status: SyncState['status']): SyncState {
   return {
     status,
     canWrite: status === 'live',
-    outdated: false,
+    outdated: false
   }
 }
 
@@ -70,7 +70,7 @@ const PATTERN: MechPattern = {
   chassisRef: 'titan',
   systems: [],
   modules: [],
-  createdAt: FIXTURE_NOW,
+  createdAt: FIXTURE_NOW
 }
 
 const GRUNT: EncounterNpc = {
@@ -86,7 +86,7 @@ const GRUNT: EncounterNpc = {
   statKind: 'hp',
   conditions: [],
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 // --- observed browser calls ------------------------------------------------
@@ -138,7 +138,7 @@ beforeEach(async () => {
     [
       { table: 'pilot', row: CREWMATE, version: 1, owner: 'someone-else' },
       { table: 'mech', row: SPARE, version: 1, owner: null },
-      { table: 'crawler', row: TABLE_CRAWLER, version: 1, owner: null },
+      { table: 'crawler', row: TABLE_CRAWLER, version: 1, owner: null }
     ]
   )
   usePatterns.setState({ mechPatterns: [PATTERN], hydrated: true })
@@ -159,7 +159,7 @@ afterEach(() => {
 async function settle(done: () => boolean): Promise<void> {
   for (let i = 0; i < 200 && !done(); i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
 }
@@ -238,8 +238,8 @@ describe('a unit’s Game', () => {
     await renderShelves()
     const pilots = screen.getByRole('region', { name: 'Pilots' })
     const games = [...pilots.querySelectorAll('a[href^="/campaigns/"]')]
-    expect(games.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Tenacity', '/campaigns/g1'],
+    expect(games.map(a => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Tenacity', '/campaigns/g1']
     ])
     expect(within(pilots).getByText('Tenacity').closest('tr')?.textContent).toContain('Rook')
     expect(within(pilots).queryByText('Unassigned')).toBeNull()
@@ -278,8 +278,8 @@ describe('Crawlers', () => {
     setQueryAnswers({
       'games.listMine': [
         { _id: 'g1', name: 'Tenacity', tableRunner: false },
-        { _id: 'g2', name: 'Long Haul', tableRunner: true },
-      ],
+        { _id: 'g2', name: 'Long Haul', tableRunner: true }
+      ]
     })
     await renderShelves()
     const crawlers = screen.getByRole('region', { name: 'Crawlers' })
@@ -295,12 +295,12 @@ describe('What a shelf says of a unit (L9)', () => {
     const pilots = screen.getByRole('region', { name: 'Pilots' })
     const columns = within(pilots)
       .getAllByRole('columnheader')
-      .map((th) => th.textContent)
+      .map(th => th.textContent)
     // No pilot here has a mech: each line offers "+ Add a mech" (ADR-066 §4).
     expect(columns.slice(1, 6)).toEqual(['Class', 'Mech', 'Game', 'HP', 'AP'])
     const cells = within(within(pilots).getByText('Nia Vale').closest('tr') as HTMLElement)
       .getAllByRole('cell')
-      .map((td) => td.textContent)
+      .map(td => td.textContent)
     // Its class, its mech (none: the door to add one), no Game, then HP and AP.
     expect(cells.slice(0, 5)).toEqual(['scavenger', '+ Add a Mech', '—', '10/10', '5/5'])
     const add = within(pilots).getAllByRole('link', { name: '+ Add a Mech' })[0]
@@ -317,7 +317,7 @@ describe('+ New Mech', () => {
     })
     const items = within(screen.getByRole('menu'))
       .getAllByRole('menuitem')
-      .map((item) => item.textContent)
+      .map(item => item.textContent)
     // Rook is in Tenacity: built for them it lands there, theirs to fly.
     expect(items).toEqual(['For Rook in Tenacity', 'For the Training Bay'])
   })
@@ -343,8 +343,8 @@ describe('+ Add a Mech', () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Assign' }))
     })
     await settle(() => useUnits.getState().softLinks.length === 1)
-    expect(useUnits.getState().softLinks.map((l) => [l.type, l.from.id, l.to.id])).toEqual([
-      ['mech-to-pilot', 'm-jaw', 'p-nia'],
+    expect(useUnits.getState().softLinks.map(l => [l.type, l.from.id, l.to.id])).toEqual([
+      ['mech-to-pilot', 'm-jaw', 'p-nia']
     ])
     expect(await screen.findByText('Assigned Iron Jaw to Nia Vale.')).toBeTruthy()
   })
@@ -402,10 +402,8 @@ describe('a pilot’s Rename… (r4 E20)', () => {
     await act(async () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Rename' }))
     })
-    await settle(
-      () => useUnits.getState().pilots.find((p) => p.id === 'p-nia')?.callsign === 'Wren'
-    )
-    const renamed = useUnits.getState().pilots.find((p) => p.id === 'p-nia')
+    await settle(() => useUnits.getState().pilots.find(p => p.id === 'p-nia')?.callsign === 'Wren')
+    const renamed = useUnits.getState().pilots.find(p => p.id === 'p-nia')
     expect([renamed?.callsign, renamed?.name]).toEqual(['Wren', 'Nia Vale II'])
   })
 })
@@ -544,7 +542,7 @@ describe('Patterns', () => {
     })
     expect(screen.queryByRole('alertdialog')).toBeNull()
     await settle(() => assigned.length > 0)
-    const built = useUnits.getState().mechs.find((m) => m.name === 'Brawler 1')
+    const built = useUnits.getState().mechs.find(m => m.name === 'Brawler 1')
     expect(built?.chassisRef).toBe('titan')
     expect(assigned).toEqual([`/mechs/${built?.id}`])
   })
@@ -576,7 +574,7 @@ describe('Patterns', () => {
     expect(
       usePatterns
         .getState()
-        .mechPatterns.map((p) => p.name)
+        .mechPatterns.map(p => p.name)
         .sort()
     ).toEqual(['Brawler', 'Brawler 2'])
     expect(await screen.findByText('Copied Brawler.')).toBeTruthy()
@@ -587,7 +585,7 @@ describe('Patterns', () => {
       fireEvent.keyDown(field, { key: 'Escape' })
     })
     await settle(() => screen.queryByRole('textbox', { name: 'Pattern name' }) === null)
-    const copy = usePatterns.getState().mechPatterns.find((p) => p.name === 'Brawler 2')
+    const copy = usePatterns.getState().mechPatterns.find(p => p.name === 'Brawler 2')
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Open the copy' }))
     })
@@ -623,9 +621,9 @@ describe('Patterns', () => {
       sharing: [
         {
           appId: 'pat-1',
-          body: { visibility: 'link', gameId: null, builtCount: 0, homebrew: false },
-        },
-      ],
+          body: { visibility: 'link', gameId: null, builtCount: 0, homebrew: false }
+        }
+      ]
     })
     await renderShelves()
     await choose(await openMenu('Brawler'), 'Delete')
@@ -666,12 +664,12 @@ describe('the Mechs shelf (r8 E2, E9)', () => {
         name: 'Newest',
         chassisRef: 'titan',
         gameId: null,
-        updatedAt: '2099-01-01T00:00:00.000Z',
+        updatedAt: '2099-01-01T00:00:00.000Z'
       })
     )
     usePatterns.setState({
       mechPatterns: [{ ...PATTERN, systems: ['armour-plating'] }],
-      hydrated: true,
+      hydrated: true
     })
     await store.adopt(
       'mech',
@@ -682,15 +680,15 @@ describe('the Mechs shelf (r8 E2, E9)', () => {
         gameId: null,
         systems: [],
         modules: [],
-        sourcePattern: 'pat-1',
+        sourcePattern: 'pat-1'
       })
     )
     await renderShelves()
     const shelf = screen.getByRole('region', { name: 'Mechs' })
     const names = within(shelf)
       .getAllByRole('link')
-      .map((link) => link.textContent)
-      .filter((text) => text === 'Newest' || text === 'Iron Jaw')
+      .map(link => link.textContent)
+      .filter(text => text === 'Newest' || text === 'Iron Jaw')
     expect(names[0]).toBe('Newest')
     expect(within(shelf).getByText('Brawler · behind')).toBeTruthy()
   })
@@ -769,7 +767,7 @@ describe('deleting an NPC from the Kit', () => {
       name: 'Warlord Vex',
       maxHp: 6,
       statKind: 'hp' as const,
-      built: { npcId: 'n-vex', name: 'Warlord Vex', actions: [], traits: [] },
+      built: { npcId: 'n-vex', name: 'Warlord Vex', actions: [], traits: [] }
     }
     const raider = { ...fielded, id: 'o-raider', refSlug: 'raider', name: 'Raider' }
     const { built: _built, ...bookRaider } = raider
@@ -781,15 +779,15 @@ describe('deleting an NPC from the Kit', () => {
       tables: [],
       notes: '',
       createdAt: now,
-      updatedAt: now,
+      updatedAt: now
     })
     useEncounters.setState({
       encounters: [
         encounter('e1', 'The Relay', [fielded, bookRaider]),
         encounter('e2', 'The Gap', [fielded]),
-        encounter('e3', 'Elsewhere', [bookRaider]),
+        encounter('e3', 'Elsewhere', [bookRaider])
       ],
-      hydrated: true,
+      hydrated: true
     } as never)
     await renderShelves('live', 'kit')
     await choose(await openMenu('Warlord Vex'), 'Delete…')
@@ -802,9 +800,11 @@ describe('deleting an NPC from the Kit', () => {
     await settle(() => useUnits.getState().npcs.length === 0)
     await settle(() => useEncounters.getState().get('e2')?.opposition.length === 0)
     expect(useUnits.getState().npcs).toHaveLength(0)
-    expect(useEncounters.getState().encounters.map((e) => e.opposition.map((o) => o.name))).toEqual(
-      [['Raider'], [], ['Raider']]
-    )
+    expect(useEncounters.getState().encounters.map(e => e.opposition.map(o => o.name))).toEqual([
+      ['Raider'],
+      [],
+      ['Raider']
+    ])
   })
 })
 
@@ -827,7 +827,7 @@ describe('finding a Mech, and its pattern (r5 D4)', () => {
         name: 'Digger 2',
         chassisRef: 'titan',
         gameId: null,
-        sourcePattern: 'pat-1',
+        sourcePattern: 'pat-1'
       })
     )
     await renderShelves()

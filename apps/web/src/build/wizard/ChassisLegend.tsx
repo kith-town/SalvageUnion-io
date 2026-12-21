@@ -16,7 +16,7 @@ import { CHASSIS_COLUMNS } from '../mech/chassisColumns.model'
 const STAT_KEY: Readonly<Record<string, string>> = {
   sys: 'systemSlots',
   mod: 'moduleSlots',
-  cargo: 'cargoCapacity',
+  cargo: 'cargoCapacity'
 }
 
 const LINE = { margin: `${tokens.space[12]} 0 0` } satisfies CSSProperties

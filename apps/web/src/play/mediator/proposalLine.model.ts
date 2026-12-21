@@ -27,9 +27,9 @@ export function proposalLine(p: SentProposal): string {
     p.targetName ?? 'A sheet',
     `${fieldLabel(p.field)} → ${value}`,
     p.reason === null ? null : `“${p.reason}”`,
-    p.mine || p.actorName === null ? null : `from ${p.actorName}`,
+    p.mine || p.actorName === null ? null : `from ${p.actorName}`
   ]
-    .filter((part) => part !== null)
+    .filter(part => part !== null)
     .join(' · ')
 }
 
@@ -98,7 +98,7 @@ function scaled(damage: HitDamage, unit: 'HP' | 'SP'): number {
 export function hitTargets(damage: HitDamage, targets: readonly ProposalTarget[]): HitTarget[] {
   const own = damage.damageType === 'HP' ? 'pilot' : 'mech'
   const order = [...targets].sort((a, b) => Number(b.kind === own) - Number(a.kind === own))
-  return order.flatMap((target) => {
+  return order.flatMap(target => {
     const unit = target.kind === 'pilot' ? 'HP' : 'SP'
     const field: ProposalField = unit === 'HP' ? 'currentHP' : 'currentSP'
     const amount = scaled(damage, unit)

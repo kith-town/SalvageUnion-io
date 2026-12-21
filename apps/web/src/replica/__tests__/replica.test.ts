@@ -17,24 +17,24 @@ import {
   restore,
   serve,
   setRowsComing,
-  untilArrived,
+  untilArrived
 } from '../replica'
 
 const pilot = (id: string, name = `Pilot ${id}`) =>
   pilotFixture({ id, name, callsign: id, classRef: 'salvager' })
 const crawler = (id: string, gameId: string | null) => ({
   ...crawlerFixture({ id, name: `Crawler ${id}`, techLevel: 1 }),
-  gameId,
+  gameId
 })
 const link = (id: string, from: string, to: string) => ({
   id,
   type: 'pilot-to-crawler' as const,
   from: { type: 'pilot' as const, id: from },
   to: { type: 'crawler' as const, id: to },
-  createdAt: '2026-10-25T00:00:00.000Z',
+  createdAt: '2026-10-25T00:00:00.000Z'
 })
 
-const ids = (rows: readonly { id: string }[]) => rows.map((r) => r.id).sort()
+const ids = (rows: readonly { id: string }[]) => rows.map(r => r.id).sort()
 
 beforeEach(() => {
   resetReplica()
@@ -94,7 +94,7 @@ describe('a scope snapshot', () => {
       table: 'pilot' as const,
       row: { ...pilot('p1', 'A'), gameId },
       version,
-      headSeq: 4,
+      headSeq: 4
     })
     serve(gameScope('g1'), ['pilot'], [at('g1', 9)])
     serve('account', ['pilot'], [at(null, 12)])
@@ -161,7 +161,7 @@ describe('the device copy', () => {
         row: pilot('p1', 'Kept'),
         version: 1,
         headSeq: undefined,
-        scopes: ['account'],
+        scopes: ['account']
       },
       {
         table: 'pilot',
@@ -169,10 +169,10 @@ describe('the device copy', () => {
         row: pilot('p2'),
         version: 1,
         headSeq: undefined,
-        scopes: ['account'],
-      },
+        scopes: ['account']
+      }
     ])
-    expect(getView().pilots.find((p) => p.id === 'p1')?.name).toBe('Live')
+    expect(getView().pilots.find(p => p.id === 'p1')?.name).toBe('Live')
     expect(ids(getView().pilots)).toEqual(['p1', 'p2'])
   })
 
@@ -183,7 +183,7 @@ describe('the device copy', () => {
       row: crawler(id, 'g1'),
       version: 1,
       headSeq: undefined,
-      scopes: scopes as never,
+      scopes: scopes as never
     })
     restore([kept('c1', ['wiring']), kept('c2', ['wiring', gameScope('g1')])])
     expect(ids(getView().crawlers)).toEqual(['c2'])
@@ -224,7 +224,7 @@ describe('the caller’s own rows (what Build reads)', () => {
       [
         { table: 'pilot', row: inGame('mine-in-game'), version: 1, owner: 'me' },
         { table: 'pilot', row: inGame('crewmate'), version: 1, owner: 'them' },
-        { table: 'pilot', row: inGame('spare'), version: 1, owner: null },
+        { table: 'pilot', row: inGame('spare'), version: 1, owner: null }
       ]
     )
     expect(ids(getView().pilots)).toEqual(['crewmate', 'mine', 'mine-in-game', 'spare'])

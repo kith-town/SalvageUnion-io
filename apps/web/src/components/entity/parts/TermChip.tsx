@@ -15,7 +15,7 @@ export function TermChip({
   term,
   value,
   above = false,
-  children,
+  children
 }: {
   term: StatTerm
   /**

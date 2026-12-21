@@ -9,7 +9,7 @@ import {
   digestColumnsTable,
   digestRollTable,
   mentionRef,
-  withNothingHappens,
+  withNothingHappens
 } from '../components/index'
 import type { ColumnsTablePageData } from './columnsTablePage'
 import { nameRefIndexWithout } from './nameRefIndex'
@@ -44,7 +44,7 @@ export function rollTablePageData(item: RefEntity): RollTablePageData | null {
   const rows = digestRollTable(table).map(({ key, label, value }) => ({
     key,
     label,
-    value: parts.resolve(value),
+    value: parts.resolve(value)
   }))
   if (rows.length === 0) return null
   return { name: parts.name, description: parts.description, rows, table }

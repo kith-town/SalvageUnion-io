@@ -75,7 +75,7 @@ function seatVitals(
 ): SeatVital[] {
   const vitals: SeatVital[] = [
     { label: 'HP', value: vitalText('pool', pilot.currentHP, pilot.maxHP), attention: false },
-    { label: 'AP', value: vitalText('pool', pilot.currentAP, pilot.maxAP), attention: false },
+    { label: 'AP', value: vitalText('pool', pilot.currentAP, pilot.maxAP), attention: false }
   ]
   if (pilot.boarded && mech !== undefined) {
     vitals.push(
@@ -85,7 +85,7 @@ function seatVitals(
     )
   }
   if (!flagged.attention) return vitals
-  const match = vitals.find((v) => v.label === flagged.label)
+  const match = vitals.find(v => v.label === flagged.label)
   if (match !== undefined) {
     match.attention = true
     return vitals
@@ -113,14 +113,14 @@ export function mediatorSeats(
   here: ReadonlySet<string> | null
 ): MediatorSeat[] {
   if (crew === null) return []
-  const joined = new Map(members.map((m) => [m.userId, m.joinedAt]))
+  const joined = new Map(members.map(m => [m.userId, m.joinedAt]))
   const pilots = new Map<string, CrewPilot>()
   for (const p of crew.pilots) if (p.linkId !== null) pilots.set(p.linkId, p)
   const mechs = new Map<string, CrewMech>()
   for (const m of crew.mechs) if (m.linkId !== null) mechs.set(m.linkId, m)
 
   // No pilot is "self" here: the Mediator reads the whole table alike.
-  const seated = crewSeatLines(crew, seats, null, here).flatMap((line) => {
+  const seated = crewSeatLines(crew, seats, null, here).flatMap(line => {
     const pilot = pilots.get(line.pilotId)
     if (pilot === undefined || pilot.ownerId === null) return []
     const mech = pilot.mechId === null ? undefined : mechs.get(pilot.mechId)
@@ -139,9 +139,7 @@ export function mediatorSeats(
       attention: line.attention,
       // The first problem, and how many more; not the word the head's chip
       // already says ("Down" is said once, r6 A4).
-      problem: problemLine(
-        problems.filter((p) => !(line.vital.attention && p === line.vital.label))
-      ),
+      problem: problemLine(problems.filter(p => !(line.vital.attention && p === line.vital.label))),
       resolving: line.resolving,
       label: [
         line.name,
@@ -151,8 +149,8 @@ export function mediatorSeats(
         spoken(line.unit.replace(' · ', ', ')),
         problems.length === 0
           ? 'fine'
-          : mediatorCopy('needsAttention', { problems: problems.join(', ').toLowerCase() }),
-      ].join(', '),
+          : mediatorCopy('needsAttention', { problems: problems.join(', ').toLowerCase() })
+      ].join(', ')
     }
     return [{ seat, joinedAt: joined.get(pilot.ownerId) ?? Number.POSITIVE_INFINITY }]
   })
@@ -181,7 +179,7 @@ export function hereOf(seats: readonly Pick<MediatorSeat, 'ownerId' | 'present'>
   of: number
 } {
   const all = players(seats)
-  return { here: all.filter((own) => own.some((s) => s.present)).length, of: all.length }
+  return { here: all.filter(own => own.some(s => s.present)).length, of: all.length }
 }
 
 /** Whether a seat's player has marked the current Downtime step done. */
@@ -189,7 +187,7 @@ export function seatDone(
   seat: Pick<MediatorSeat, 'ownerId'>,
   completedBy: readonly { userId: string }[]
 ): boolean {
-  return seat.ownerId !== null && completedBy.some((m) => m.userId === seat.ownerId)
+  return seat.ownerId !== null && completedBy.some(m => m.userId === seat.ownerId)
 }
 
 /** A seat's Downtime line: "Step 3 · done ✓", "Step 3 · working", or away. */
@@ -205,8 +203,8 @@ export function doneOf(
 ): { done: number; of: number } {
   const all = players(seats)
   return {
-    done: all.filter((own) => own.some((s) => seatDone(s, completedBy))).length,
-    of: all.length,
+    done: all.filter(own => own.some(s => seatDone(s, completedBy))).length,
+    of: all.length
   }
 }
 

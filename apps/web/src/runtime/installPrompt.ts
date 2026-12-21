@@ -25,10 +25,10 @@ export function watchInstall(
   host: OfferHost = window,
   load: () => Promise<InstallKit> = () => import('./installKit')
 ): void {
-  host.addEventListener('beforeinstallprompt', (event) => {
+  host.addEventListener('beforeinstallprompt', event => {
     event.preventDefault()
     void load()
-      .then((kit) => kit.holdInstallOffer(event))
+      .then(kit => kit.holdInstallOffer(event))
       .catch(() => undefined)
   })
 }

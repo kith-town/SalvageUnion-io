@@ -93,7 +93,7 @@ export function lucideNames(program: unknown): Set<string> {
   }
   if (names.size === 0) return names
   const declarators = [...nodes(program)].filter(
-    (n) =>
+    n =>
       n.type === 'VariableDeclarator' &&
       isNode(n.id) &&
       n.id.type === 'Identifier' &&
@@ -107,7 +107,7 @@ export function lucideNames(program: unknown): Set<string> {
     for (const d of declarators) {
       const id = (d.id as Node).name as string
       if (names.has(id)) continue
-      if ([...identifiers(d.init)].some((x) => names.has(x))) {
+      if ([...identifiers(d.init)].some(x => names.has(x))) {
         names.add(id)
         grew = true
       }
@@ -137,7 +137,7 @@ export function iconSizeFindings(file: string, source: string): Finding[] {
         out.push({
           file,
           line,
-          detail: `<${glyph} ${prop}>: the stroke is lucide's 2 and the size is \`size\``,
+          detail: `<${glyph} ${prop}>: the stroke is lucide's 2 and the size is \`size\``
         })
       }
       if (prop !== 'size') continue
@@ -169,7 +169,7 @@ function scanIconSize(root: string): Finding[] {
 const TABS_HOME = 'apps/web/src/components/atoms/Tabs.tsx'
 const PRESSED_HOMES = new Set([
   'apps/web/src/components/atoms/Segmented.tsx',
-  'apps/web/src/components/atoms/Toggle.tsx',
+  'apps/web/src/components/atoms/Toggle.tsx'
 ])
 
 /**
@@ -184,7 +184,7 @@ export const ONE_ON_OFF: Record<string, string> = {
   'apps/web/src/components/atoms/ToggleCard.tsx':
     "a choice card's chosen state, the on/off whose face is its option's card (R15)",
   'apps/web/src/components/entity/modes/toggle.ts':
-    "the toggle Mini's chosen state, Play's seats and Tables (R15)",
+    "the toggle Mini's chosen state, Play's seats and Tables (R15)"
 }
 
 /** Every JSX attribute or object key `name` in one file, with its value's source. */
@@ -200,7 +200,7 @@ function attributes(source: string, program: unknown, name: string) {
     const value = n.value as Node | null
     out.push({
       line: lineOf(source, n.start ?? 0),
-      value: value ? source.slice(value.start ?? 0, value.end ?? 0) : '',
+      value: value ? source.slice(value.start ?? 0, value.end ?? 0) : ''
     })
   }
   return out
@@ -245,7 +245,7 @@ function scanSwitching(root: string): SwitchingFindings {
       out.pressed.push({
         file,
         line: 1,
-        detail: 'a stale ONE_ON_OFF entry: it sets no aria-pressed',
+        detail: 'a stale ONE_ON_OFF entry: it sets no aria-pressed'
       })
     }
   }
@@ -260,22 +260,22 @@ const RULES: ControlRule[] = [
     mode: 'zero',
     rule: "chrome K11 — an icon is its line's Size, `iconSize` (Mini 12, Compact 14, Full 18), at lucide's stroke 2",
     fix: 'Pass `size={iconSize.mini|compact|full}` (`tokens.iconSize` through the components index), the Size of the line the glyph sits on, and drop `strokeWidth`, `width`, `height` and any style-object width.',
-    scan: scanIconSize,
+    scan: scanIconSize
   },
   {
     id: 'tab-role',
     mode: 'zero',
     rule: 'chrome K10 — a row of tabs switches what a region shows, and is `Tabs`: `role="tablist"` and `role="tab"` live only in Tabs.tsx',
     fix: 'Compose `Tabs` › `TabList` › `Tab`, one `TabPanel` per tab. If the row sets a value rather than switching a region, it is a `Segmented`.',
-    scan: (root) => scanSwitching(root)['tab-role'],
+    scan: root => scanSwitching(root)['tab-role']
   },
   {
     id: 'pressed',
     mode: 'zero',
     rule: 'chrome K10 — `aria-pressed` lives only in `Segmented` (options that set a value) and `Toggle` (one on/off)',
     fix: 'A row of options is `Segmented` › `SegmentedOption` (`wrap` for many); one on/off is `Toggle`. A single control another rule owns goes in ONE_ON_OFF (packages/gates/rules/controls.ts) with that rule named.',
-    scan: (root) => scanSwitching(root).pressed,
-  },
+    scan: root => scanSwitching(root).pressed
+  }
 ]
 
 export const controlLaws: RuleSet = {
@@ -285,7 +285,7 @@ export const controlLaws: RuleSet = {
   exemptionsLive: 'packages/gates/rules/controls.ts (ONE_ON_OFF)',
   preflight(root) {
     // A catastrophe floor far below today's ~30 files that draw a lucide glyph.
-    const drawing = listFiles(root, [SRC], ['.tsx']).filter((rel) =>
+    const drawing = listFiles(root, [SRC], ['.tsx']).filter(rel =>
       readFileSync(join(root, rel), 'utf8').includes('lucide-react')
     )
     assertScanFloor('controls (lucide glyphs)', drawing.length, 15)
@@ -294,5 +294,5 @@ export const controlLaws: RuleSet = {
     const out: Record<string, Finding[]> = {}
     for (const rule of RULES) out[rule.id] = rule.scan(root)
     return out
-  },
+  }
 }

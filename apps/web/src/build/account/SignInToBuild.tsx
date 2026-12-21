@@ -27,7 +27,7 @@ const COLUMN = {
   marginInline: 'auto',
   maxWidth: MEASURE,
   padding: `${tokens.space[32]} ${tokens.space[16]}`,
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 type SignInToBuildProps = {

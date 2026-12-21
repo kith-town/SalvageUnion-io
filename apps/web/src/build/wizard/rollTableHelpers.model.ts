@@ -14,7 +14,7 @@ export const PILOT_ROLL_TABLE_NAMES = {
   motto: 'Motto',
   keepsake: 'Keepsake',
   appearance: 'Pilot Appearance',
-  background: 'Background',
+  background: 'Background'
 } as const
 
 export type PilotRollField = keyof typeof PILOT_ROLL_TABLE_NAMES
@@ -24,7 +24,7 @@ export type PilotRollField = keyof typeof PILOT_ROLL_TABLE_NAMES
 export const MECH_ROLL_TABLE_NAMES = {
   quirk: 'Quirks',
   appearance: 'Mech Appearance',
-  patternName: 'Mech Pattern Names',
+  patternName: 'Mech Pattern Names'
 } as const
 
 export type MechRollField = keyof typeof MECH_ROLL_TABLE_NAMES
@@ -47,8 +47,8 @@ export type RollTableDeps = {
  * choice can point at Critical Injury), Randsum's plain d20 otherwise.
  */
 const defaultRollTableDeps: RollTableDeps = {
-  findTable: (name) => SalvageUnionReference.RollTables.getByName(name),
-  d20For: dieForTable,
+  findTable: name => SalvageUnionReference.RollTables.getByName(name),
+  d20For: dieForTable
 }
 
 /**
@@ -99,7 +99,7 @@ export const PILOT_IDENTITY_ROLLS = {
   motto: 'motto',
   keepsake: 'keepsake',
   background: 'background',
-  appearance: 'appearance',
+  appearance: 'appearance'
 } as const satisfies Record<string, PilotRollField>
 
 export type PilotIdentityField = keyof typeof PILOT_IDENTITY_ROLLS
@@ -111,7 +111,7 @@ export type PilotIdentityField = keyof typeof PILOT_IDENTITY_ROLLS
  */
 export const ROLLED_BY_THE_REST = (
   Object.keys(PILOT_IDENTITY_ROLLS) as PilotIdentityField[]
-).filter((field) => field !== 'name')
+).filter(field => field !== 'name')
 
 /**
  * "Roll the rest" (r7 F7): every identity field still empty but the Name
@@ -123,10 +123,10 @@ export async function rollTheRest(
   values: Record<PilotIdentityField, string>,
   deps: RollTableDeps = defaultRollTableDeps
 ): Promise<Partial<Record<PilotIdentityField, string>>> {
-  const empty = ROLLED_BY_THE_REST.filter((field) => values[field].trim() === '')
+  const empty = ROLLED_BY_THE_REST.filter(field => values[field].trim() === '')
   const rolled = await Promise.all(
     empty.map(
-      async (field) => [field, await rollForPilotField(PILOT_IDENTITY_ROLLS[field], deps)] as const
+      async field => [field, await rollForPilotField(PILOT_IDENTITY_ROLLS[field], deps)] as const
     )
   )
   return Object.fromEntries(

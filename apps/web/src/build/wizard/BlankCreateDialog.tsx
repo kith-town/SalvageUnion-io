@@ -50,7 +50,7 @@ type BlankCreateDialogProps = {
 const KIND_LABEL: Record<SheetKind, string> = {
   pilot: 'Pilot',
   mech: 'Mech',
-  crawler: 'Crawler',
+  crawler: 'Crawler'
 }
 
 type RefOption = { value: string; label: string }
@@ -59,7 +59,7 @@ type RefOption = { value: string; label: string }
 function classOptions(): RefOption[] {
   return readReference(
     'BlankCreateDialog.classOptions',
-    () => SalvageUnionReference.Classes.all().map((c) => ({ value: c.id, label: c.name })),
+    () => SalvageUnionReference.Classes.all().map(c => ({ value: c.id, label: c.name })),
     []
   )
 }
@@ -71,9 +71,9 @@ function techLevelOptions(): RefOption[] {
     () =>
       [...SalvageUnionReference.CrawlerTechLevels.all()]
         .sort((a, b) => a.techLevel - b.techLevel)
-        .map((t) => ({
+        .map(t => ({
           value: String(t.techLevel),
-          label: buildWizardCopy('tl2', { techLevel: t.techLevel, name: t.name }),
+          label: buildWizardCopy('tl2', { techLevel: t.techLevel, name: t.name })
         })),
     []
   )
@@ -85,7 +85,7 @@ export function BlankCreateDialog({
   onClose,
   onCreated,
   gameId,
-  chassis,
+  chassis
 }: BlankCreateDialogProps) {
   const [name, setName] = useState('')
   const [callsign, setCallsign] = useState('')
@@ -120,7 +120,7 @@ export function BlankCreateDialog({
           {
             name: name.trim(),
             callsign: storedCallsign(callsign, name),
-            ...(refPick !== '' ? { classRef: refPick } : {}),
+            ...(refPick !== '' ? { classRef: refPick } : {})
           },
           { gameId }
         )
@@ -160,7 +160,7 @@ export function BlankCreateDialog({
   return (
     <ModalShell
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={buildWizardCopy('blank', { label })}
@@ -175,7 +175,7 @@ export function BlankCreateDialog({
             value={refPick}
             onChange={setRefPick}
             searchRef={chassisSearch}
-            onEnter={(pick) => {
+            onEnter={pick => {
               if (!pending) void handleCreate(pick)
             }}
           />
@@ -190,7 +190,7 @@ export function BlankCreateDialog({
             ref={nameField}
             id={`blank-${kind}-name`}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={e => setName(e.target.value)}
             onKeyDown={createOnEnter}
             placeholder={
               kind === 'mech' ? buildWizardCopy('nameItLaterOnTheSheet') : `${label} name`
@@ -204,7 +204,7 @@ export function BlankCreateDialog({
             <Input
               id="blank-pilot-callsign"
               value={callsign}
-              onChange={(e) => setCallsign(e.target.value)}
+              onChange={e => setCallsign(e.target.value)}
               onKeyDown={createOnEnter}
               placeholder={name.trim() || buildWizardCopy('callsign')}
               autoComplete="off"
@@ -217,10 +217,10 @@ export function BlankCreateDialog({
             <Select
               id={`blank-${kind}-pick`}
               value={refPick}
-              onChange={(e) => setRefPick(e.target.value)}
+              onChange={e => setRefPick(e.target.value)}
             >
               <option value="">{buildWizardCopy('noneDecideOnTheSheet')}</option>
-              {pickOptions.map((option) => (
+              {pickOptions.map(option => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -234,9 +234,9 @@ export function BlankCreateDialog({
             <Select
               id="blank-crawler-tl"
               value={String(techLevel)}
-              onChange={(e) => setTechLevel(Number(e.target.value))}
+              onChange={e => setTechLevel(Number(e.target.value))}
             >
-              {tlOptions.map((option) => (
+              {tlOptions.map(option => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>

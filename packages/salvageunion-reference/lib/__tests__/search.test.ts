@@ -9,7 +9,7 @@ describe('Search API', () => {
       const results = search({ query: 'Railgun' })
 
       expect(results.length).toBeGreaterThan(0)
-      const railgun = results.find((r) => r.entityName === 'Railgun' && r.schemaName === 'systems')
+      const railgun = results.find(r => r.entityName === 'Railgun' && r.schemaName === 'systems')
       expect(railgun).toBeDefined()
       expect(railgun?.schemaName).toBe('systems')
     })
@@ -19,8 +19,8 @@ describe('Search API', () => {
 
       expect(results.length).toBeGreaterThan(0)
       // Should find various laser systems
-      const laserNames = results.map((r) => r.entityName)
-      expect(laserNames.some((name) => name.toLowerCase().includes('laser'))).toBe(true)
+      const laserNames = results.map(r => r.entityName)
+      expect(laserNames.some(name => name.toLowerCase().includes('laser'))).toBe(true)
     })
 
     test('should find entities by description match', () => {
@@ -28,7 +28,7 @@ describe('Search API', () => {
 
       expect(results.length).toBeGreaterThan(0)
       // Should find entities with "damage" in description
-      const hasDescriptionMatch = results.some((r) => r.matchedFields.includes('description'))
+      const hasDescriptionMatch = results.some(r => r.matchedFields.includes('description'))
       expect(hasDescriptionMatch).toBe(true)
     })
 
@@ -45,23 +45,23 @@ describe('Search API', () => {
     test('should filter by specific schemas', () => {
       const results = search({
         query: 'laser',
-        schemas: ['systems'],
+        schemas: ['systems']
       })
 
       expect(results.length).toBeGreaterThan(0)
       // All results should be from systems schema
-      expect(results.every((r) => r.schemaName === 'systems')).toBe(true)
+      expect(results.every(r => r.schemaName === 'systems')).toBe(true)
     })
 
     test('should filter by multiple schemas', () => {
       const results = search({
         query: 'targeting',
-        schemas: ['systems', 'modules'],
+        schemas: ['systems', 'modules']
       })
 
       expect(results.length).toBeGreaterThan(0)
       // All results should be from systems or modules
-      expect(results.every((r) => r.schemaName === 'systems' || r.schemaName === 'modules')).toBe(
+      expect(results.every(r => r.schemaName === 'systems' || r.schemaName === 'modules')).toBe(
         true
       )
     })
@@ -69,7 +69,7 @@ describe('Search API', () => {
     test('should respect limit option', () => {
       const results = search({
         query: 'a', // Common letter, should match many
-        limit: 10,
+        limit: 10
       })
 
       expect(results.length).toBeLessThanOrEqual(10)
@@ -112,27 +112,27 @@ describe('Search API', () => {
       const results = search({ query: 'mining laser' })
 
       expect(results.length).toBeGreaterThan(0)
-      const topNames = results.slice(0, 3).map((r) => r.entityName.toLowerCase())
-      expect(topNames.some((n) => n.includes('mining') && n.includes('laser'))).toBe(true)
+      const topNames = results.slice(0, 3).map(r => r.entityName.toLowerCase())
+      expect(topNames.some(n => n.includes('mining') && n.includes('laser'))).toBe(true)
     })
 
     test('tokens may match across different fields (AND semantics)', () => {
       const results = search({ query: 'heavy laser' })
       // Every result contains every token SOMEWHERE (name or other fields).
       expect(results.length).toBeGreaterThan(0)
-      expect(results.every((r) => r.matchedFields.length > 0)).toBe(true)
+      expect(results.every(r => r.matchedFields.length > 0)).toBe(true)
     })
 
     test('single-character typos in the name still match ("railgon")', () => {
       const results = search({ query: 'railgon' })
-      expect(results.some((r) => r.entityName === 'Railgun')).toBe(true)
+      expect(results.some(r => r.entityName === 'Railgun')).toBe(true)
     })
 
     test('typo-assisted matches rank below literal matches', () => {
       const literal = search({ query: 'railgun' })
       const typo = search({ query: 'railgon' })
-      const literalTop = literal.find((r) => r.entityName === 'Railgun')
-      const typoTop = typo.find((r) => r.entityName === 'Railgun')
+      const literalTop = literal.find(r => r.entityName === 'Railgun')
+      const typoTop = typo.find(r => r.entityName === 'Railgun')
       expect(literalTop).toBeDefined()
       expect(typoTop).toBeDefined()
       expect(defined(typoTop).matchScore).toBeLessThan(defined(literalTop).matchScore)
@@ -168,7 +168,7 @@ describe('Search API', () => {
     })
 
     test('another form of a word finds its rule', () => {
-      const names = search({ query: 'overheating', limit: 5 }).map((r) => r.entityName)
+      const names = search({ query: 'overheating', limit: 5 }).map(r => r.entityName)
       expect(names).toContain('Overheat')
     })
 
@@ -180,7 +180,7 @@ describe('Search API', () => {
 
     test('a full question finds rules by its key words (r2 H7)', () => {
       const names = search({ query: 'what happens when my mech hits 0 sp', limit: 10 }).map(
-        (r) => r.entityName
+        r => r.entityName
       )
       expect(names).toContain('Mech Damage')
     })
@@ -190,14 +190,14 @@ describe('Search API', () => {
     })
 
     test("a guide's step and a roll table's result are searched", () => {
-      const heat = search({ query: 'venting heat' }).find((r) => r.entityName === 'Heat')
+      const heat = search({ query: 'venting heat' }).find(r => r.entityName === 'Heat')
       expect(heat?.matchedFields).toContain('rules')
       expect(first('nat 20')?.entityName).toBe('Core Mechanic')
-      expect(search({ query: 'nailed it' }).map((r) => r.entityName)).toContain('Core Mechanic')
+      expect(search({ query: 'nailed it' }).map(r => r.entityName)).toContain('Core Mechanic')
     })
 
     test("prose-only matches put the rules' own kinds first", () => {
-      const kinds = search({ query: 'turn order', limit: 3 }).map((r) => r.schemaName)
+      const kinds = search({ query: 'turn order', limit: 3 }).map(r => r.schemaName)
       expect(kinds[0]).toBe('roll-tables')
     })
   })
@@ -208,7 +208,7 @@ describe('Search API', () => {
 
       expect(systems.length).toBeGreaterThan(0)
       // All results should have system properties
-      expect(systems.every((s) => 'name' in s)).toBe(true)
+      expect(systems.every(s => 'name' in s)).toBe(true)
     })
 
     test('should return typed results', () => {
@@ -252,10 +252,10 @@ describe('Search API', () => {
 
       // Search different schema - index already built, just filtered
       const modules = search({ query: 'targeting', schemas: ['modules'] })
-      expect(modules.every((r) => r.schemaName === 'modules')).toBe(true)
+      expect(modules.every(r => r.schemaName === 'modules')).toBe(true)
 
       // Verify both searches still work correctly
-      expect(systems.every((r) => r.schemaName === 'systems')).toBe(true)
+      expect(systems.every(r => r.schemaName === 'systems')).toBe(true)
     })
 
     test('should produce consistent results across multiple searches', () => {
@@ -320,7 +320,7 @@ describe('the thing named, however it is typed (r4 F1)', () => {
   test("a trait with its number finds the trait: 'hot 3'", () => {
     expect(search({ query: 'hot 3', limit: 3 })[0]).toMatchObject({
       entityName: 'Hot',
-      schemaName: 'traits',
+      schemaName: 'traits'
     })
   })
 
@@ -328,15 +328,15 @@ describe('the thing named, however it is typed (r4 F1)', () => {
     for (const query of ['Hot (3)', 'hot(3)']) {
       expect(search({ query, limit: 3 })[0]).toMatchObject({
         entityName: 'Hot',
-        schemaName: 'traits',
+        schemaName: 'traits'
       })
     }
   })
 
   test("an ability's own roll table ranks under the ability", () => {
     const found = search({ query: 'system and software hacker' })
-      .filter((result) => result.entityName === 'System and Software Hacker')
-      .map((result) => result.schemaName)
+      .filter(result => result.entityName === 'System and Software Hacker')
+      .map(result => result.schemaName)
     expect(found.indexOf('abilities')).toBeLessThan(found.indexOf('roll-tables'))
     expect(found).toContain('roll-tables')
   })
@@ -345,7 +345,7 @@ describe('the thing named, however it is typed (r4 F1)', () => {
 describe('a question finds the rules term it holds, as the compact index does (r7 E1)', () => {
   test('the term leads the phrase it is in, the rarer first', () => {
     const names = search({ query: 'what happens when my mech overheats' }).map(
-      (r) => `${r.entityName} (${r.schemaName})`
+      r => `${r.entityName} (${r.schemaName})`
     )
     expect(names.slice(0, 2)).toEqual(['Overheat (traits)', 'Mech (keywords)'])
   })

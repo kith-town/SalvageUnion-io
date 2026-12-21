@@ -16,7 +16,7 @@ const crates: CargoLot = {
   cat: 'SEALED',
   qty: 6,
   units: 6,
-  code: 'RAT',
+  code: 'RAT'
 }
 
 function open(mechName: string | null, fits: number) {

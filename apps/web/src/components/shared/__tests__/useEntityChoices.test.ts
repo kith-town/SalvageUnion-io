@@ -32,7 +32,7 @@ function makePilot(equipmentChoices?: Pilot['equipmentChoices']): Pilot {
     name: 'Test Pilot',
     callsign: 'Tester',
     equipment: ['custom-sniper-rifle', 'auto-turret'],
-    equipmentChoices,
+    equipmentChoices
   })
 }
 
@@ -113,8 +113,8 @@ describe('useEntityChoices — setSelections persistence', () => {
       PILOT_ID,
       {
         equipmentChoices: {
-          'custom-sniper-rifle': { 'choice-weapon-type': ['Ballistic'] },
-        },
+          'custom-sniper-rifle': { 'choice-weapon-type': ['Ballistic'] }
+        }
       },
       LIVE_SHEET_MANUAL
     )
@@ -122,7 +122,7 @@ describe('useEntityChoices — setSelections persistence', () => {
 
   test('merges into the per-item map without clobbering sibling items', async () => {
     const pilot = makePilot({
-      'auto-turret': { 'choice-name': ['Sentinel'] },
+      'auto-turret': { 'choice-name': ['Sentinel'] }
     })
     const { store, updateFn } = makeStore(pilot)
     const { result } = renderHook(() =>
@@ -146,8 +146,8 @@ describe('useEntityChoices — setSelections persistence', () => {
       {
         equipmentChoices: {
           'auto-turret': { 'choice-name': ['Sentinel'] },
-          'custom-sniper-rifle': { 'choice-weapon-type': ['Energy'] },
-        },
+          'custom-sniper-rifle': { 'choice-weapon-type': ['Energy'] }
+        }
       },
       LIVE_SHEET_MANUAL
     )
@@ -173,7 +173,7 @@ describe('useEntityChoices — setSelections persistence', () => {
       'pilot',
       PILOT_ID,
       {
-        equipmentChoices: { 'auto-turret': { 'choice-name': ['Sentinel'] } },
+        equipmentChoices: { 'auto-turret': { 'choice-name': ['Sentinel'] } }
       },
       LIVE_SHEET_MANUAL
     )
@@ -188,12 +188,12 @@ describe('useEntityChoices — setSelections persistence', () => {
     expect(lastCall?.[2]).toEqual({
       equipmentChoices: {
         'auto-turret': { 'choice-name': ['Sentinel'] },
-        'custom-sniper-rifle': { 'choice-weapon-type': ['Energy'] },
-      },
+        'custom-sniper-rifle': { 'choice-weapon-type': ['Energy'] }
+      }
     })
     expect(getCurrent().equipmentChoices).toEqual({
       'auto-turret': { 'choice-name': ['Sentinel'] },
-      'custom-sniper-rifle': { 'choice-weapon-type': ['Energy'] },
+      'custom-sniper-rifle': { 'choice-weapon-type': ['Energy'] }
     })
   })
 })

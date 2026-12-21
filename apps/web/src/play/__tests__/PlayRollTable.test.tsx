@@ -42,7 +42,7 @@ mock.module('../../lib/dice', () => ({
   dieForTable: async (tableName: string) => {
     asked.push(tableName)
     return () => nextRoll()
-  },
+  }
 }))
 
 const { PlayRollTable } = await import('../PlayRollTable')
@@ -68,8 +68,8 @@ beforeAll(() => {
       writeText: (text: string) => {
         copied.push(text)
         return Promise.resolve()
-      },
-    },
+      }
+    }
   })
 })
 
@@ -90,7 +90,7 @@ async function roll(): Promise<void> {
 /** The rows (or cells) the instrument marks as rolled. */
 // The grid's marks (a columns table's narrow stack marks the same entry again).
 const marked = () => [
-  ...document.querySelectorAll('.su-roll [aria-current="true"]:not(.su-roll__stack-entry)'),
+  ...document.querySelectorAll('.su-roll [aria-current="true"]:not(.su-roll__stack-entry)')
 ]
 
 // ---------------------------------------------------------------------------
@@ -102,7 +102,7 @@ const FLAT_TABLE = {
   type: 'flat' as const,
   ...Object.fromEntries(
     Array.from({ length: 20 }, (_, i) => [`${i + 1}`, `Outcome ${i + 1}: it happens ${i + 1}`])
-  ),
+  )
 }
 
 /** A range table, the shape most shipped tables use. */
@@ -111,7 +111,7 @@ const RANGE_TABLE = {
   '20': 'Nailed It: nothing goes wrong',
   '11-19': 'Success: it works',
   '2-10': 'Tough Choice: it works, but',
-  '1': 'Cascade Failure: it all goes wrong',
+  '1': 'Cascade Failure: it all goes wrong'
 }
 
 const COLUMN_KEYS = ['1-4', '5-8', '9-12', '13-16', '17-20'] as const
@@ -120,13 +120,13 @@ const COLUMN_KEYS = ['1-4', '5-8', '9-12', '13-16', '17-20'] as const
 const COLUMNS_TABLE = {
   type: 'columns' as const,
   ...Object.fromEntries(
-    COLUMN_KEYS.map((col) => [
+    COLUMN_KEYS.map(col => [
       col,
       Object.fromEntries(
         Array.from({ length: 20 }, (_, i) => [`${i + 1}`, { value: `${col} entry ${i + 1}` }])
-      ),
+      )
     ])
-  ),
+  )
 } as never
 
 // ---------------------------------------------------------------------------
@@ -198,8 +198,8 @@ describe('rolling a standard table', () => {
     queued = [20]
     render(<PlayRollTable table={RANGE_TABLE} name="Core Mechanic" />)
     const rolls = () => screen.queryAllByRole('button', { name: /^Roll/ })
-    expect(rolls().map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Roll the die on Core Mechanic',
+    expect(rolls().map(b => b.getAttribute('aria-label'))).toEqual([
+      'Roll the die on Core Mechanic'
     ])
     expect(screen.queryByLabelText('Copy result to clipboard')).toBeNull()
     await roll()
