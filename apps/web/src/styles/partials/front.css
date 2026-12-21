@@ -122,12 +122,6 @@
    whole height between the header and the footer; the footer always sits at
    the foot of the screen. Each slide's art covers the ground; the words stand
    on paper plates of their own, so the art is never dimmed. */
-body:has(.su-front--show) > div {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
 body:has(.su-front--show) main {
   display: flex;
   flex: 1 1 auto;

@@ -26,7 +26,6 @@
  * convenience.
  */
 
-import type { REST } from '@discordjs/rest'
 import type {
   APIApplicationCommandInteractionDataBasicOption,
   APIApplicationCommandInteractionDataOption,
@@ -41,6 +40,8 @@ import {
   PermissionFlagsBits,
   Routes
 } from 'discord-api-types/v10'
+import type { DiscordRest } from 'kithtown/bot/rest'
+import { DiscordRestError } from 'kithtown/bot/rest'
 import type {
   CommandAutocompleteInteraction,
   CommandButtonInteraction,
@@ -157,7 +158,7 @@ function booleanOption(
 type AdapterContext = {
   raw: APIInteraction
   applicationId: string
-  rest: REST
+  rest: DiscordRest
   sink: ResponseSink
 }
 
@@ -241,6 +242,26 @@ function manageChannelsOf(raw: RawActor): boolean | null {
   return (bits & grants) !== 0n
 }
 
+/**
+ * Post a follow-up, once more after a server error, a dropped connection or a
+ * timeout. The kit never sends a POST twice, since Discord may have carried it
+ * out; here a card posted twice is better than an answer lost. A rate limit the
+ * kit gave up on is final: waiting longer risks the Worker's 30 seconds, and
+ * with them the error message.
+ */
+async function postFollowUp(
+  rest: DiscordRest,
+  path: string,
+  payload: ReplyPayload
+): Promise<unknown> {
+  try {
+    return await rest.post(path, toWire(payload))
+  } catch (error) {
+    if (error instanceof DiscordRestError && error.status < 500) throw error
+    return rest.post(path, toWire(payload))
+  }
+}
+
 function replyMembers(ctx: AdapterContext) {
   const token = (ctx.raw as { token: string }).token
   const routes = webhookRoutes(ctx.applicationId, token)
@@ -262,7 +283,7 @@ function replyMembers(ctx: AdapterContext) {
         })
         return undefined
       }
-      return ctx.rest.post(routes.followUp, { body: toWire(payload) })
+      return postFollowUp(ctx.rest, routes.followUp, payload)
     },
 
     async deferReply(options?: { flags?: number }): Promise<unknown> {
@@ -280,11 +301,11 @@ function replyMembers(ctx: AdapterContext) {
     },
 
     async editReply(payload: EditReplyPayload): Promise<unknown> {
-      return ctx.rest.patch(routes.original, { body: toWire(payload) })
+      return ctx.rest.patch(routes.original, toWire(payload))
     },
 
     async followUp(payload: ReplyPayload): Promise<unknown> {
-      return ctx.rest.post(routes.followUp, { body: toWire(payload) })
+      return postFollowUp(ctx.rest, routes.followUp, payload)
     }
   }
 }

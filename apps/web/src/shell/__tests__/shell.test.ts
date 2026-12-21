@@ -14,7 +14,7 @@ describe('renderShell', () => {
     expect(html).toStartWith('<!doctype html>')
     expect(html.match(/<script/g)).toEqual(['<script'])
     expect(html).toContain('<script type="module" src="/src/main.tsx"></script>')
-    expect(html).toContain('<div id="root"></div>')
+    expect(html).toContain('<div id="root" data-main=""></div>')
     expect(html).not.toContain('rel="canonical"')
   })
 })

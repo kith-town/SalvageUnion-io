@@ -8,12 +8,12 @@
  * never the browser's.
  */
 
-import type { REST } from '@discordjs/rest'
-import { DiscordAPIError, HTTPError } from '@discordjs/rest'
 import { ChannelType, Routes } from 'discord-api-types/v10'
 import type { BindableChannel, PlacesAnswer } from 'game-domain/botWire'
+import type { DiscordRest } from 'kithtown/bot/rest'
+import { discordRest } from 'kithtown/bot/rest'
 import { reportError } from '../reportError'
-import { oneShotRest } from './oneShotRest'
+import { isRefusal } from './isRefusal'
 
 const ADMINISTRATOR = 8n
 const VIEW_CHANNEL = 1024n
@@ -97,18 +97,18 @@ export function bindableChannels(
 
 /** A server's places for `userId`, or null where they are not a member or Discord says no. */
 async function serverPlaces(
-  rest: REST,
+  rest: DiscordRest,
   guildId: string,
   userId: string
 ): Promise<PlacesAnswer['servers'][number] | null> {
   try {
-    const member = (await rest.get(Routes.guildMember(guildId, userId))) as { roles?: string[] }
-    const guild = (await rest.get(Routes.guild(guildId))) as RawGuild
-    const channels = (await rest.get(Routes.guildChannels(guildId))) as RawChannel[]
+    const member = await rest.get<{ roles?: string[] }>(Routes.guildMember(guildId, userId))
+    const guild = await rest.get<RawGuild>(Routes.guild(guildId))
+    const channels = await rest.get<RawChannel[]>(Routes.guildChannels(guildId))
     const found = bindableChannels(guild, { userId, roles: member.roles ?? [] }, channels)
     return found.length === 0 ? null : { guildId, name: guild.name, channels: found }
   } catch (error) {
-    if (!(error instanceof DiscordAPIError || error instanceof HTTPError)) {
+    if (!isRefusal(error)) {
       reportError(error, { fn: 'serverPlaces' })
     }
     return null
@@ -122,17 +122,15 @@ export async function handlePlaces(request: Request, env: Env): Promise<Response
   if (typeof discordId !== 'string' || !/^\d{1,25}$/.test(discordId)) {
     return Response.json({ servers: [] } satisfies PlacesAnswer, { status: 400 })
   }
-  const rest = oneShotRest(env.DISCORD_TOKEN)
+  const rest = discordRest(env.DISCORD_TOKEN)
   try {
-    const guilds = (await rest.get(Routes.userGuilds(), {
-      query: new URLSearchParams({ limit: '200' })
-    })) as { id: string }[]
+    const guilds = await rest.get<{ id: string }[]>(Routes.userGuilds(), { limit: '200' })
     const servers = await Promise.all(guilds.map(g => serverPlaces(rest, g.id, discordId)))
     return Response.json({
       servers: servers.filter(s => s !== null)
     } satisfies PlacesAnswer)
   } catch (error) {
-    if (!(error instanceof DiscordAPIError || error instanceof HTTPError)) {
+    if (!isRefusal(error)) {
       reportError(error, { fn: 'handlePlaces' })
     }
     return Response.json({ servers: [] } satisfies PlacesAnswer)

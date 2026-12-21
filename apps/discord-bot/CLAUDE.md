@@ -6,7 +6,7 @@ HTTP-interactions Cloudflare Worker (`src/worker/index.ts`): no gateway, no
 
 - **Never add `discord.js`**, even for a type: its value import cannot run on
   workerd. Wire types and `Routes` come from `discord-api-types`, transport
-  from `@discordjs/rest`, payloads are `src/commands/interactions.ts`'s.
+  from `kithtown/bot/rest`, payloads are `src/commands/interactions.ts`'s.
 - Data from `salvageunion-reference` (its pure rules, preloaded at startup) and
   `game-domain`; never `apps/web/src/components`.
 - Everything hangs off `/su` (`src/commands/su.ts`), one file per command in

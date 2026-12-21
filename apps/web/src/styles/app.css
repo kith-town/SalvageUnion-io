@@ -29,14 +29,14 @@ body {
   min-height: 100dvh;
 }
 
-/* The page column: the bar, the route, the foot, at least a screen tall, so
-   a short route's foot still sits on the window's bottom edge, as the SRD's
-   does (`BaseLayout.tsx`). The route's block takes the spare height; banners,
-   modals and the Peek keep their own size. */
+/* The page is the kit's shell (`st-page`, `shell/shell.ts`), at least a screen
+   tall: the bar, then this root, which takes the spare height. In it the
+   route's block takes that height in turn, so a short route's foot sits on the
+   window's bottom edge with no scroll; banners, modals and the Peek keep their
+   own size. */
 #root {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
 }
 
 #main-content {
@@ -65,21 +65,4 @@ h6 {
   font-family: var(--font-cond);
   font-weight: 700;
   letter-spacing: var(--tracking-caps-tight);
-}
-
-/* ── No page taller than it needs ─────────────────
-   The window is the column: the bar, the route, the foot; the route takes
-   only the spare height, so a short page ends on the window's edge with no
-   scroll, and a long one scrolls by its content alone. (`#root` stood a full
-   window tall with the foot outside it: a short page always scrolled by the
-   foot's height.) */
-body:has(> #root) {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-body > #root {
-  flex: 1 0 auto;
-  min-height: 0;
 }
