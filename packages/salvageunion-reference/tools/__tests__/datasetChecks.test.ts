@@ -70,6 +70,20 @@ describe('slugs', () => {
     expect(slugsOf(row)).toEqual(['mule', 'hauler'])
     expect(slugsCheck({ 'chassis.json': [row, { name: 'Hauler' }] })).toHaveLength(1)
   })
+
+  test("a former slug that is the row's own, or repeats in it, is caught", () => {
+    const own = { name: 'Mule', patterns: [{ name: 'Old', formerSlugs: ['mule'] }] }
+    const twice = {
+      name: 'Atlas',
+      patterns: [
+        { name: 'A', formerSlugs: ['old'] },
+        { name: 'B', formerSlugs: ['old'] },
+      ],
+    }
+    const found = slugsCheck({ 'chassis.json': [own, twice] })
+    expect(found.map((d) => d.path)).toEqual(['[0]', '[1]'])
+    expect(found[0]?.message).toStartWith('"Mule" answers to the slug "mule" twice')
+  })
 })
 
 describe('duplicate keys and self-citations', () => {

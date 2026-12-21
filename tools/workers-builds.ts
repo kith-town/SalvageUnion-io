@@ -105,10 +105,22 @@ export function buildEnv(env: BuildEnv, branch: string, sha: string): Record<str
 
 const commands = deployPreset(PRESET)
 const deployBot = commands['deploy-bot']
+const kitBuild = commands.build
 
 const run = workersBuilds(
   {
     ...commands,
+    // Refused when git cannot answer: the kit would build the changelog from a shallow clone,
+    // or name the release 'unknown'.
+    build: (env, sh) => {
+      if (sh.read(['git', 'rev-parse', '--is-shallow-repository']) == null)
+        throw new Error(
+          'git cannot say whether the clone is shallow: the changelog needs its history'
+        )
+      if (!env.WORKERS_CI_COMMIT_SHA && !sh.read(['git', 'rev-parse', 'HEAD'])?.trim())
+        throw new Error('no commit: WORKERS_CI_COMMIT_SHA is unset and git rev-parse HEAD failed')
+      kitBuild?.(env, sh)
+    },
     // Refused before anything ships: without the token the slash commands could not be registered.
     'deploy-bot': (env, sh) => {
       if (!env.DISCORD_TOKEN) {

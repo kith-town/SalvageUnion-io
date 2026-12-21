@@ -59,8 +59,28 @@ function labelOf(row: unknown): string {
 export const idsCheck = (data: Data): Diagnostic[] =>
   findDuplicateIds(data, { format: isUuidV4, formatExempt: SLUG_ID_FILES })
 
+/**
+ * A slug one row answers to twice: a pattern's former slug that is the row's own, or two former
+ * slugs alike. The kit counts each row's slugs once, so it cannot see these.
+ */
+function slugsRepeatedInRow(data: Data): Diagnostic[] {
+  return Object.entries(data).flatMap(([file, rows]) =>
+    rows.flatMap((row, index) => {
+      const seen = new Set<string>()
+      const repeated = new Set<string>()
+      for (const slug of slugsOf(row)) (seen.has(slug) ? repeated : seen).add(slug)
+      return [...repeated].map((slug) => ({
+        check: 'slugs',
+        file,
+        path: `[${index}]`,
+        message: `${labelOf(row)} answers to the slug "${slug}" twice (its name or a pattern's former slugs)`,
+      }))
+    })
+  )
+}
+
 export const slugsCheck = (data: Data): Diagnostic[] =>
-  findSlugCollisions(data, { slugsOf, labelOf }).map((d) => ({
+  [...findSlugCollisions(data, { slugsOf, labelOf }), ...slugsRepeatedInRow(data)].map((d) => ({
     ...d,
     message: `${d.message}: disambiguate the names so every entity keeps a reachable URL`,
   }))
