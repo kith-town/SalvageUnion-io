@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { checkAllFiles, checkFile, validateUUID } from '../checkUniqueIdsLogic'
-import { CHECK_IDS, selectChecks } from '../selectChecks'
+import { selectChecks } from 'kithtown'
+import { CHECK_IDS } from '../selectChecks'
 import { findActionReferenceErrors } from '../validateActionReferencesLogic'
 import { findReferenceErrors } from '../validateReferencesLogic'
-import { findSlugCollisions } from '../validateSlugsLogic'
 
 /**
- * Fixture tests for the four data validators that gate merges through
- * `tools/validate.ts` and had no test of their own: ids, slugs, references
- * and actions. Each runs against a tiny hand-built data bag, so a
+ * Fixture tests for the data validators that gate merges through
+ * `tools/validate.ts` and had no test of their own: references and actions
+ * (ids and slugs are the kit's, set up in `datasetChecks.ts`). Each runs against a tiny hand-built data bag, so a
  * detector that silently stops detecting fails here — the real dataset is
  * clean, which means a broken validator and a working one look identical on it.
  */
@@ -18,80 +17,6 @@ const B = '22222222-2222-4222-8222-222222222222'
 
 /** The reference check with no known-unresolved allowlist, so a fixture sees every error. */
 const refs = (bag: Record<string, unknown[]>) => findReferenceErrors(bag, [])
-
-describe('ids', () => {
-  test('accepts a v4 UUID and rejects anything else', () => {
-    expect(validateUUID(A)).toBe(true)
-    expect(validateUUID('11111111-1111-1111-1111-111111111111')).toBe(false) // not v4
-    expect(validateUUID('pilot')).toBe(false)
-  })
-
-  test('finds invalid and in-file duplicate ids, including nested action ids', () => {
-    const r = checkFile('systems.json', [{ id: A, actions: [{ id: 'bad', name: 'x' }] }, { id: A }])
-    expect(r.invalidUUIDs).toEqual([{ id: 'bad', index: 0, context: 'root.actions[0]' }])
-    expect(r.duplicatesInFile).toEqual([{ id: A, indices: [0, 1], contexts: ['root', 'root'] }])
-  })
-
-  test('an id at any depth is checked, guide steps included, with the path of each copy', () => {
-    const guide = { id: B, steps: [{ id: A }, { id: 'bad' }], blocks: [{ deep: [{ id: A }] }] }
-    const r = checkFile('guides.json', [guide])
-    expect(r.invalidUUIDs).toEqual([{ id: 'bad', index: 0, context: 'root.steps[1]' }])
-    expect(r.duplicatesInFile).toEqual([
-      { id: A, indices: [0, 0], contexts: ['root.steps[0]', 'root.blocks[0].deep[0]'] },
-    ])
-  })
-
-  test('a non-string id is visited, so the format check rejects it', () => {
-    const r = checkFile('systems.json', [{ id: A, actions: [{ id: 12345 }] }])
-    expect(r.invalidUUIDs).toEqual([{ id: '12345', index: 0, context: 'root.actions[0]' }])
-  })
-
-  test('a nested id that repeats an entity id in another file is a global duplicate', () => {
-    const r = checkAllFiles({
-      'chassis.json': [{ id: A }],
-      'guides.json': [{ id: B, steps: [{ id: A }] }],
-    })
-    expect(r.globalDuplicates).toEqual([
-      {
-        id: A,
-        files: [
-          { file: 'chassis.json', indices: [0] },
-          { file: 'guides.json', indices: [0] },
-        ],
-      },
-    ])
-  })
-
-  test('an id repeated within one file is not also reported as a cross-file duplicate', () => {
-    const r = checkAllFiles({ 'a.json': [{ id: A }, { id: A }] })
-    expect(r.globalDuplicates).toEqual([])
-    expect(r.files[0]?.duplicatesInFile).toHaveLength(1)
-  })
-
-  test('slug-id files are exempt from the UUID format but not from duplicates', () => {
-    const r = checkFile('catalog-categories.json', [{ id: 'pilot' }, { id: 'pilot' }])
-    expect(r.invalidUUIDs).toEqual([])
-    expect(r.duplicatesInFile).toHaveLength(1)
-  })
-
-  test('an id reused across files is a global duplicate', () => {
-    const r = checkAllFiles({ 'a.json': [{ id: A }], 'b.json': [{ id: A }, { id: B }] })
-    expect(r.globalDuplicates.map((d) => d.id)).toEqual([A])
-    expect(r.uniqueIds).toBe(2)
-  })
-})
-
-describe('slugs', () => {
-  test('two names that slug identically collide; different files do not', () => {
-    const collisions = findSlugCollisions({
-      'systems.json': [{ name: 'Heavy Arm' }, { name: 'Heavy-Arm' }, { name: 'Light Arm' }],
-      'modules.json': [{ name: 'Heavy Arm' }],
-    })
-    expect(collisions).toHaveLength(1)
-    expect(collisions[0]?.file).toBe('systems.json')
-    expect(collisions[0]?.slug).toBe('heavy-arm')
-  })
-})
 
 describe('references', () => {
   const base = {

@@ -26,9 +26,10 @@ itself (`findExtractDir` in `tools/rulesExtract.ts`).
   keeps a paragraph whole).
 - It prints the first 40 hits and says how many there were; narrow the term
   before reaching for `--limit=0`.
-- A snippet is a window. To quote a whole rule, Read the page: its last
-  line names each book's file and the extract directory; the page is the text
-  after `<!-- page N -->` in that file.
+- A snippet is a window. To quote a whole rule, Read the page: the summary
+  names the extract directory and the last line each book's file (with
+  `--all` a hit is cited by its file); the page is the text after
+  `<!-- page N -->` in that file.
 - To find a section rather than a word, read the book's contents page,
   `toc/<file>.md` in the extract directory: its bookmarks, with pages.
   `manifest.json` beside `extracted/` says which file is which edition.

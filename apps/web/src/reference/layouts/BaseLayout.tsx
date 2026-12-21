@@ -10,6 +10,7 @@
  * hard rule 1.
  */
 
+import { breadcrumbList, speculationRules } from 'kithtown/astro/head'
 import type { CSSProperties, ReactNode } from 'react'
 import { Footer, SkipLink } from '../../components/app'
 import type { FooterFoot } from '../../components/index'
@@ -33,25 +34,15 @@ import type { DocumentMeta } from '../types'
  */
 const NOT_SPECULATED = ['/build', '/build/*', '/play', '/play/*', '/api/*', '/auth/*']
 
-/** The same-site links a speculation may load: the reference, not the app. */
-const SPECULATED_LINKS = {
-  and: [
-    { href_matches: '/*' },
-    ...NOT_SPECULATED.map((href_matches) => ({ not: { href_matches } })),
-  ],
-}
-
 /**
- * Speculation Rules, browser-native and zero JS: a hovered reference link is
- * prerendered (static and edge-cached, so cheap), and the same links are
- * prefetched for browsers that prerender less. With the cross-document view
- * transition (`base.css`) the click lands on a page that is already drawn.
- * `islands.client.ts` holds a prerendered page's background work until shown.
+ * Speculation Rules, browser-native and zero JS (the kit's `speculationRules`):
+ * a hovered reference link is prerendered (static and edge-cached, so cheap),
+ * and the same links are prefetched for browsers that prerender less. With the
+ * cross-document view transition (`base.css`) the click lands on a page that
+ * is already drawn. `islands.client.ts` holds a prerendered page's background
+ * work until shown.
  */
-const SPECULATION_RULES = JSON.stringify({
-  prerender: [{ source: 'document', where: SPECULATED_LINKS, eagerness: 'moderate' }],
-  prefetch: [{ source: 'document', where: SPECULATED_LINKS, eagerness: 'moderate' }],
-})
+const SPECULATION_RULES = JSON.stringify(speculationRules({ exclude: NOT_SPECULATED }))
 
 /**
  * The cross-document view-transition opt-in (`base.css` has the same rule and
@@ -204,16 +195,12 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
             // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD payload, JSON.stringify + script-escaped
             dangerouslySetInnerHTML={{
               __html: escapeJsonForScript(
-                JSON.stringify({
-                  '@context': 'https://schema.org',
-                  '@type': 'BreadcrumbList',
-                  itemListElement: breadcrumbs.map((crumb, index) => ({
-                    '@type': 'ListItem',
-                    position: index + 1,
-                    name: crumb.name,
-                    item: crumb.url,
-                  })),
-                })
+                JSON.stringify(
+                  breadcrumbList(
+                    SITE_URL,
+                    breadcrumbs.map((crumb) => ({ name: crumb.name, path: crumb.url }))
+                  )
+                )
               ),
             }}
           />

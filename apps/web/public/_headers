@@ -21,7 +21,7 @@
   # executes and CSP's primary XSS control is gone. The inline scripts the
   # site does run (Astro's island runtime and directives, and the speculation
   # rules) are named by hash: the build adds every one it wrote to this line in
-  # dist/_headers (astro/build/inlineScripts.ts), so an inline <script> the
+  # dist/_headers (`csp` in astro.config.ts, kithtown/astro), so an inline <script> the
   # build did not write is BLOCKED. A page's own script loads by URL, as the
   # /about and /greembeem scripts do from public/.
   #

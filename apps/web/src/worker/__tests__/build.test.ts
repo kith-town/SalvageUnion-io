@@ -66,7 +66,7 @@ const req = (path: string, init?: RequestInit) =>
   new Request(`https://salvageunion.io${path}`, init)
 
 describe('wrangler.jsonc agrees with the Worker', () => {
-  // Bun's JSONC loader, as tools/check-workers.ts reads it.
+  // Bun's JSONC loader, as the `workers` gate reads it.
   const config = WRANGLER as {
     assets: { run_worker_first: unknown }
     previews: {

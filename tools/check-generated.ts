@@ -68,7 +68,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { WORKER_APPS } from './check-workers'
+import { WORKER_APPS } from './workers'
 
 const ROOT = join(import.meta.dir, '..')
 

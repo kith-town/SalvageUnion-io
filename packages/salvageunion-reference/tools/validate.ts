@@ -6,10 +6,10 @@
  * One shared data-load pass over the ~1.3MB `data/*.json` corpus, fed to all
  * 13 checks:
  *
- *   - ids              (checkUniqueIdsLogic.ts)
- *   - duplicate-keys   (validateDuplicateKeysLogic.ts — reads the raw text)
- *   - self-citations   (validateDuplicateKeysLogic.ts)
- *   - slugs            (validateSlugsLogic.ts)
+ *   - ids              (datasetChecks.ts, on the kit's findDuplicateIds)
+ *   - duplicate-keys   (datasetChecks.ts, the kit's — reads the raw text)
+ *   - self-citations   (datasetChecks.ts, the kit's)
+ *   - slugs            (datasetChecks.ts, the kit's findSlugCollisions)
  *   - references       (validateReferencesLogic.ts)
  *   - actions          (validateActionReferencesLogic.ts)
  *   - action-backrefs  (validateActionBackrefsLogic.ts)
@@ -20,8 +20,8 @@
  *   - traits           (validateTraitsLogic.ts)
  *   - parity           (validateParityLogic.ts)
  *
- * Every check's detection logic lives in its own `*Logic.ts` module, which is
- * where its tests live too. This file is the ONLY command-line entry: it loads
+ * Every check's detection logic lives in its own module (`*Logic.ts`, or the
+ * Kith Framework's, set up in `datasetChecks.ts`), which is where its tests live too. This file is the ONLY command-line entry: it loads
  * the corpus once and prints one report format; `--only` picks checks.
  *
  * Usage:
@@ -34,102 +34,31 @@
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import type { Diagnostic } from 'kithtown'
+import { groupByCheck, selectChecks } from 'kithtown'
 import { SourceSchema } from '../lib/schemas/enums'
-import { checkAllFiles } from './checkUniqueIdsLogic'
+import { duplicateKeysCheck, idsCheck, selfCitationsCheck, slugsCheck } from './datasetChecks'
 import type { DataBag } from './loadData'
 import { dataDir, listDataFiles, loadAllDataFiles } from './loadData'
 import type { CheckId } from './selectChecks'
-import { CHECK_IDS, selectChecks } from './selectChecks'
+import { CHECK_IDS } from './selectChecks'
 import { runActionBackrefCheck } from './validateActionBackrefsLogic'
 import { findActionReferenceErrors } from './validateActionReferencesLogic'
 import { runContentDupeCheck } from './validateContentDupesLogic'
-import { findDuplicateKeys, findSelfCitations } from './validateDuplicateKeysLogic'
 import { runOrphanCheck } from './validateOrphansLogic'
 import { auditParity, KNOWN_UNRESOLVED, unresolvedFindings } from './validateParityLogic'
 import { runPlayTagCheck } from './validatePlayTagsLogic'
 import { findReferenceErrors } from './validateReferencesLogic'
-import { findSlugCollisions } from './validateSlugsLogic'
 import { findSourceIssues } from './validateSourcesLogic'
 import { findTraitIssues } from './validateTraitsLogic'
-import type { Diagnostic } from './validationTypes'
-import { groupByCheck } from './validationTypes'
 
 // ─── per-check adapters: native result shape -> Diagnostic[] ───────────────
 
-function idsCheck(data: DataBag): Diagnostic[] {
-  const result = checkAllFiles(data)
-  const diagnostics: Diagnostic[] = []
-
-  for (const fileResult of result.files) {
-    for (const { id, index, context } of fileResult.invalidUUIDs) {
-      diagnostics.push({
-        check: 'ids',
-        file: fileResult.file,
-        path: `${context}[${index}]`,
-        message: `Invalid UUID "${id}" (must be UUIDv4)`,
-      })
-    }
-    for (const { id, indices, contexts } of fileResult.duplicatesInFile) {
-      const where = indices.map((index, i) => `[${index}] ${contexts[i]}`).join(', ')
-      diagnostics.push({
-        check: 'ids',
-        file: fileResult.file,
-        path: `[${indices.join(', ')}]`,
-        message: `Duplicate ID "${id}" reused within this file at ${where}`,
-      })
-    }
-  }
-
-  for (const { id, files } of result.globalDuplicates) {
-    for (const { file, indices } of files) {
-      diagnostics.push({
-        check: 'ids',
-        file,
-        path: `[${indices.join(', ')}]`,
-        message: `ID "${id}" is duplicated across files: ${files.map((f) => f.file).join(', ')}`,
-      })
-    }
-  }
-
-  return diagnostics
-}
-
-/**
- * A key spelled twice in one object. The parsed bag cannot show it (the last
- * value wins), so this check reads each file's raw text.
- */
-function duplicateKeysCheck(): Diagnostic[] {
-  return listDataFiles().flatMap((file) =>
-    findDuplicateKeys(readFileSync(join(dataDir, file), 'utf-8')).map(({ path, key, lines }) => ({
-      check: 'duplicate-keys',
-      file,
-      path: path || '(root)',
-      message: `"${key}" is spelled ${lines.length} times in one object (lines ${lines.join(', ')}); JSON keeps only the last, so delete the stale one`,
-    }))
+/** A key spelled twice in one object: the parsed bag cannot show it, so this reads the raw text. */
+function duplicateKeysCheckOfFiles(): Diagnostic[] {
+  return duplicateKeysCheck(
+    listDataFiles().map((file) => [file, readFileSync(join(dataDir, file), 'utf-8')] as const)
   )
-}
-
-function selfCitationsCheck(data: DataBag): Diagnostic[] {
-  return findSelfCitations(data).map(({ file, path, source }) => ({
-    check: 'self-citations',
-    file,
-    path,
-    message: `repeats its own primary citation (${source}) — remove the entry, and the array if it is left empty`,
-  }))
-}
-
-function slugsCheck(data: DataBag): Diagnostic[] {
-  return findSlugCollisions(data).map(({ file, slug, entities }) => ({
-    check: 'slugs',
-    file,
-    path: `slug:"${slug}"`,
-    message: `Shared by ${entities.length} entities: ${entities
-      .map((e) => {
-        const where = e.source ? ` (${e.source}${e.page ? ` p.${e.page}` : ''})` : ''
-        return `"${e.name}"${where}`
-      })
-      .join(', ')} — disambiguate the names so every entity keeps a reachable URL`,
-  }))
 }
 
 function referencesCheck(data: DataBag): Diagnostic[] {
@@ -276,7 +205,7 @@ type CheckDefinition = {
 // A Record, so a check id added to CHECK_IDS without an entry here fails typecheck.
 const CHECK_TABLE: Record<CheckId, Omit<CheckDefinition, 'id'>> = {
   ids: { label: 'Unique IDs', run: idsCheck },
-  'duplicate-keys': { label: 'Duplicate JSON keys', run: duplicateKeysCheck },
+  'duplicate-keys': { label: 'Duplicate JSON keys', run: duplicateKeysCheckOfFiles },
   'self-citations': { label: 'Self-repeating additional sources', run: selfCitationsCheck },
   slugs: { label: 'Slug uniqueness', run: slugsCheck },
   references: { label: 'Cross-references', run: referencesCheck },

@@ -10,13 +10,13 @@
 
 import type { WorkflowVerdict as CheckResult, WorkflowContext, Yaml } from 'kithtown/gates'
 import { isObject, stepsOf } from 'kithtown/gates'
-import { WORKERS } from './check-workers'
+import { WORKERS } from './workers'
 
 const CI = '.github/workflows/ci.yml'
 
 /**
  * Which filter group gates each app's build job: `ciFilter` in WORKERS
- * (tools/check-workers.ts), the one list of apps. An app missing from both
+ * (tools/workers.ts), the one list of apps. An app missing from both
  * this and NO_FILTER_GROUP is a hard failure.
  */
 const APP_TO_FILTER: Record<string, string> = Object.fromEntries(

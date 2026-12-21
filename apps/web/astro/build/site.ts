@@ -6,8 +6,9 @@
  * which keep a broken build from looking like a finished one, the app's
  * public pages, and the service worker over the site (`./serviceWorker`),
  * since its lists and version are read from the finished files.
- * `kithtown/astro` runs after this: its refusals (dead links, UUID links, an
- * unstyled home page) and the sitemap, which the service worker does not keep.
+ * `kithtown/astro` runs after this: the CSP's script hashes, read from the pages
+ * as this step leaves them, its refusals (dead links, UUID links, an unstyled
+ * home page) and the sitemap, which the service worker does not keep.
  */
 
 import { readFile, writeFile } from 'node:fs/promises'
@@ -18,14 +19,10 @@ import { BuildRefusal } from 'kithtown/astro'
 import { writePublicPages } from './appPlugins'
 import { assertUrlSafeAssets } from './assetNames'
 import { assertNoDeadAnchors } from './deadAnchors'
-import { executableInlineScripts, scriptHash, withScriptHashes } from './inlineScripts'
 import { assertNoRawMarkup, findRawMarkup } from './rawMarkup'
 import { blockRenderOnEntry, entryImports, entryOf } from './renderBlockingEntry'
 import { writeServiceWorker } from './serviceWorker'
 import { staticPageLinkProblems } from './staticPages'
-
-/** Astro's island runtime and its directives, with room to spare. */
-const MAX_INLINE_SCRIPTS = 12
 
 /** A built page's route without its trailing slash (`/` stays `/`). */
 const routeOf = (pathname: string): string => `/${pathname.replace(/^\/+|\/+$/g, '')}`
@@ -62,7 +59,6 @@ export function site({ appAnswers }: { appAnswers: (path: string) => boolean }):
         const imports = await entryImports(distDir, entry)
 
         const raw: string[] = []
-        const inline = new Set<string>()
         for (const route of routes) {
           const file = join(distDir, fileOf(route))
           const built = await readFile(file, 'utf-8')
@@ -70,19 +66,8 @@ export function site({ appAnswers }: { appAnswers: (path: string) => boolean }):
           if (html !== built) await writeFile(file, html)
           const found = findRawMarkup(html)
           if (found !== undefined) raw.push(`${route}: ${found}`)
-          for (const script of executableInlineScripts(html)) inline.add(script)
         }
         assertNoRawMarkup(raw)
-        // Astro's island runtime and directives: a handful, the same on every
-        // page. Many more means a page inlines a script of its own.
-        if (inline.size > MAX_INLINE_SCRIPTS) {
-          throw new Error(
-            `[build] ${inline.size} distinct inline scripts (at most ${MAX_INLINE_SCRIPTS}): load a page's own script by URL`
-          )
-        }
-        const headersFile = join(distDir, '_headers')
-        const headers = await readFile(headersFile, 'utf-8')
-        await writeFile(headersFile, withScriptHashes(headers, [...inline].map(scriptHash)))
         await assertUrlSafeAssets(distDir)
         // `public/`'s own HTML, which the kit's refusals (after this) leave alone.
         const links = await staticPageLinkProblems(distDir, routes, appAnswers)

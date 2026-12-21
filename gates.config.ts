@@ -28,6 +28,7 @@ import {
   migrations,
   observability,
   testLayout,
+  workers,
   workflows,
 } from 'kithtown/gates'
 import {
@@ -40,6 +41,7 @@ import { DOC_RULES, LIVE_DOCS } from './tools/docRules'
 import { ENVIRONMENTS, RETIRED_SECRETS, SECRET_SENTINEL } from './tools/environments'
 import { MAIN_RULESET } from './tools/mainRuleset'
 import { checkPathFilters } from './tools/workflowPathFilters'
+import { WORKER_APPS } from './tools/workers'
 
 const ALL = ['full', 'fast', 'pre-push', 'ci'] as const
 const REPO_INVARIANT = ['code', 'docs'] as const
@@ -181,20 +183,21 @@ export const CHECKS: readonly CheckSpec[] = [
     entries: ['apps/web/src/runtime/islands.client.ts', 'apps/web/src/main.tsx'],
     worker: 'apps/web/src/worker/routes.ts',
     // The CSP Workers Static Assets serves, with Cloudflare Web Analytics' origins. A Worker's
-    // own Issues settings are the `workers` check's (tools/check-workers.ts).
+    // own Issues settings are the `workers` check's.
     headers: 'apps/web/public/_headers',
     areas: REPO_INVARIANT,
     profiles: ALL,
   }),
-  {
-    id: 'workers',
-    guards:
-      'the Workers share one shape: src/worker/index.ts, one script set, Env types, equal shared wrangler keys, Workers Logs + Issues + source maps on',
-    fix: 'make the app match the others (tools/check-workers.ts names each rule); a new Worker joins WORKERS there',
-    cmd: ['bun', 'tools/check-workers.ts'],
+  // Every Worker one shape: src/worker/index.ts, one script set (deploy and the
+  // bundle alike), Env types, equal shared wrangler keys, Logs + Issues +
+  // source maps on. A new Worker joins WORKERS in tools/workers.ts.
+  workers({
+    workers: WORKER_APPS,
+    scripts: ['dev', 'test', 'typecheck', 'deploy', 'worker:bundle'],
+    sameScripts: ['deploy', 'worker:bundle'],
     areas: ['code'],
     profiles: ALL,
-  },
+  }),
   {
     id: 'rules-home',
     guards:
