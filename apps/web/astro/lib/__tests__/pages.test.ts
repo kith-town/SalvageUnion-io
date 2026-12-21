@@ -8,11 +8,11 @@
 import { describe, expect, it } from 'bun:test'
 import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { executableInlineScripts } from 'kithtown/astro'
 import { getModel } from 'salvageunion-reference'
 import { APP_BASE } from '../../../src/lib/appBase'
 import { listingEntries } from '../../../src/lib/listingEntries'
 import { listingPendingScript } from '../../../src/lib/listingPending'
-import { executableInlineScripts } from '../../build/inlineScripts'
 import { inSitemap } from '../../build/sitemap'
 import { shells } from './pages'
 
@@ -56,7 +56,7 @@ describe('the page shells', () => {
     // A page's only inline scripts are its speculation rules and, on a
     // listing, the one that holds the served rows back (`listingPending`); the
     // build hashes both into the CSP with Astro's island scripts
-    // (`inlineScripts.ts`).
+    // (`csp` in astro.config.ts, the kit's).
     const own = executableInlineScripts(html).filter((body) => !body.startsWith('{"prerender"'))
     expect(own).toEqual(pattern === '/[schemaId]' ? [listingPendingScript()] : [])
   })

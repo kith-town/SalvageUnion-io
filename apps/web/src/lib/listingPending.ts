@@ -28,7 +28,7 @@ const LIMIT_MS = 4000
 /**
  * The inline script, as text. One text for every listing (the page's schema
  * is its address's first segment, `/chassis/`), so the site's CSP names one
- * hash for it (`astro/build/inlineScripts.ts`), not one per listing.
+ * hash for it (the kit's `csp`, astro.config.ts), not one per listing.
  */
 export function listingPendingScript(): string {
   const keys = JSON.stringify(LISTING_PARAMS)

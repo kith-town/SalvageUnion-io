@@ -34,7 +34,7 @@ Canonical URLs always carry a trailing slash.
 1. **Astro renders the islands.** `<Island>` leaves a `<template data-island data-island-id>` marker holding its stand-in; `layouts/Page.astro` renders the island there (`components/Islands.astro`, `@astrojs/react`), props serialized on it.
 2. **Swap, unless `hydrate`.** `useGameData`'s server snapshot is `false`, so a game-data island cannot hydrate: it hydrates its stand-in (`ssr`, else nothing) and swaps itself in, carrying typed text and focus (`src/runtime/clientSwap.tsx`). `hydrate` is for an island reading no game data: Astro server-renders it from its props.
 3. **Directives.** `load`, `idle` (2 s `timeout`), `visible`, `only`: Astro's. `interaction` (`client:interaction`) waits for the reader's first reach (with `trigger`, one on a matching element, or any touch) and replays it, a tap as a tap (`src/runtime/interaction.ts`); `src/runtime/mountNow.ts` says when it cannot wait. `when="signed-in"` is `client:signedIn`: idle, under the account hint, else `data-island-skipped`. React loads only with an island.
-4. **Inline scripts are hashed.** Astro inlines its island runtime and directives; the build adds their hashes to the deployed CSP (`build/inlineScripts.ts`).
+4. **Inline scripts are hashed.** Astro inlines its island runtime and directives; the kit adds their hashes to the deployed CSP (`csp` in `astro.config.ts`).
 5. **Props designed out.** An island whose props would repeat on every page computes them in its own chunk: `MobileNavIsland` takes none; `SchemaViewerIsland` reads its preloaded schema.
 
 ## Per-island table

@@ -124,6 +124,10 @@ export default defineConfig({
       previews: ogCardPreviews,
       // The Kith.town baseline headers, in front of public/_headers.
       headers: true,
+      // A strict CSP: every inline script the pages run (Astro's island runtime and directives,
+      // the speculation rules) named by hash in public/_headers' script-src, so it needs no
+      // 'unsafe-inline' and one the build did not write is blocked.
+      csp: { hashInlineScripts: true },
       refuse: {
         home: { script: true },
         // Every rendered page has a title (the kit's default, named here).

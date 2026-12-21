@@ -107,6 +107,15 @@ describe('the commands', () => {
     expect(calls[1]?.env).toEqual({ VITE_COMMIT_REF: 'sha1', VITE_SITE_ORIGIN: '' })
   })
 
+  it('refuses to build when git cannot answer, rather than ship a shallow or unnamed build', () => {
+    const shallowUnknown = fakeShell({ 'git rev-parse HEAD': 'sha1\n' })
+    expect(cli(['build'], { WORKERS_CI_BRANCH: 'main' }, shallowUnknown.sh)).toBe(1)
+    expect(shallowUnknown.ran()).toEqual([])
+    const noCommit = fakeShell({ 'git rev-parse --is-shallow-repository': 'false\n' })
+    expect(cli(['build'], { WORKERS_CI_BRANCH: 'main' }, noCommit.sh)).toBe(1)
+    expect(noCommit.ran()).toEqual([])
+  })
+
   it("on a CI runner, installs Playwright's Chromium first: the build photographs the reference cards", () => {
     const { sh, ran } = fakeShell(GIT)
     expect(cli(['build'], { CI: 'true', WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)

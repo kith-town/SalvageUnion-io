@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 /**
  * workers-builds — the commands that build and deploy our two Workers
- * (ADR-033 §4), on the kit's `kithtown/gates/workers-builds`. `deploy.yml`
+ * (ADR-033 §4), the kit's `deployPreset` (`kithtown/gates/workers-builds`)
+ * with Salvage Union's settings. `deploy.yml`
  * (the shared Deploy from jrvs-works/ci) calls them once CI is green, naming
  * the branch and commit as `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`
  * (Cloudflare Workers Builds' names, from when it ran them), so what a deploy
@@ -35,24 +36,18 @@
 import { join, resolve } from 'node:path'
 import type { BuildEnv, Shell } from 'kithtown/gates/workers-builds'
 import {
-  branchOf,
-  commitOf,
-  deployPreview,
+  deployBuildEnv,
+  deployPreset,
   previewName as kitPreviewName,
   previewOrigin as kitPreviewOrigin,
   nodeShell,
-  onlyOn,
   workersBuilds,
 } from 'kithtown/gates/workers-builds'
 
 export type { Shell }
 
 const ROOT = resolve(import.meta.dir, '..')
-const WEB = join(ROOT, 'apps/web')
 const BOT = join(ROOT, 'apps/discord-bot')
-
-/** The branch that deploys to production. */
-const PRODUCTION_BRANCH = 'main'
 
 /** The site's Worker, and the account's workers.dev subdomain its Previews answer on. */
 const WORKER = 'su-srd'
@@ -71,75 +66,71 @@ export const previewOrigin = (name: string): string => kitPreviewOrigin(name, WO
 /** The real one: processes run from the repo root. */
 export const SHELL: Shell = nodeShell(ROOT)
 
+const PRESET = {
+  root: ROOT,
+  site: {
+    dir: 'apps/web',
+    commitVar: 'VITE_COMMIT_REF',
+    // The changelog page is main's history (ADR-041): a shallow clone is deepened first.
+    fullHistory: true,
+    // The build photographs every reference card in Chromium (apps/web/astro/build/ogCards.ts):
+    // the deploy runner has none until this. A laptop's build uses its own (gates/lib/chromium).
+    beforeBuild: (_env: BuildEnv, sh: Shell) =>
+      sh.run(['bunx', 'playwright', 'install', 'chromium', '--only-shell']),
+    database: {
+      production: 'su-shared',
+      preview: 'su-shared-preview',
+      migrate: (name: string, sh: Shell) => sh.run(['bun', 'tools/d1-migrate.ts', name]),
+    },
+    preview: { worker: WORKER, subdomain: WORKERS_DEV, originVar: 'VITE_SITE_ORIGIN' },
+    afterDeploy: (_env: BuildEnv, sh: Shell) => sh.run(['bash', 'tools/smoke-production.sh']),
+  },
+  bot: {
+    dir: 'apps/discord-bot',
+    afterDeploy(_env: BuildEnv, sh: Shell) {
+      // The application id is public, written once in the bot's wrangler.jsonc.
+      const id = sh
+        .file(join(BOT, 'wrangler.jsonc'))
+        .match(/"DISCORD_APPLICATION_ID":\s*"(\d+)"/)?.[1]
+      if (!id) throw new Error('no DISCORD_APPLICATION_ID in apps/discord-bot/wrangler.jsonc')
+      sh.run(['bun', 'run', 'deploy-commands:global'], { cwd: BOT, env: { DISCORD_CLIENT_ID: id } })
+    },
+  },
+}
+
 /** The variables the site's build reads: its commit, and off `main` its Preview's origin. */
 export function buildEnv(env: BuildEnv, branch: string, sha: string): Record<string, string> {
-  return {
-    VITE_COMMIT_REF: env.WORKERS_CI_COMMIT_SHA || sha,
-    VITE_SITE_ORIGIN: branch === PRODUCTION_BRANCH ? '' : previewOrigin(previewName(branch)),
-  }
+  return deployBuildEnv(PRESET, branch, env.WORKERS_CI_COMMIT_SHA || sha)
 }
 
-function git(sh: Shell, args: string[]): string {
-  const out = sh.read(['git', ...args])
-  if (out === null) throw new Error(`git ${args.join(' ')} failed`)
-  return out.trim()
-}
-
-function build(env: BuildEnv, sh: Shell): void {
-  // The whole history, for the changelog page: a shallow clone renders only its last commits.
-  if (git(sh, ['rev-parse', '--is-shallow-repository']) === 'true') {
-    sh.run(['git', 'fetch', '--unshallow', '--no-tags', 'origin'])
-  }
-  const branch = branchOf(env, sh)
-  const vars = buildEnv(env, branch, git(sh, ['rev-parse', 'HEAD']))
-  console.log(
-    `Building ${branch} at ${vars.VITE_COMMIT_REF} for ${vars.VITE_SITE_ORIGIN || 'production'}`
-  )
-  // The build photographs every reference card in Chromium (apps/web/astro/build/ogCards.ts):
-  // the deploy runner has none until this. Workers Builds sets WORKERS_CI (CI too, on a
-  // GitHub runner). A laptop's build uses its own (gates/lib/chromium).
-  if (env.CI || env.WORKERS_CI)
-    sh.run(['bunx', 'playwright', 'install', 'chromium', '--only-shell'])
-  sh.run(['bun', '--filter', 'web', 'build'], { env: vars })
-}
-
-function deploy(env: BuildEnv, sh: Shell): void {
-  onlyOn(branchOf(env, sh), PRODUCTION_BRANCH, true, 'deploy')
-  sh.run(['bun', 'tools/d1-migrate.ts', 'su-shared'])
-  sh.run(['bunx', 'wrangler', 'deploy'], { cwd: WEB })
-  sh.run(['bash', 'tools/smoke-production.sh'])
-}
-
-function preview(env: BuildEnv, sh: Shell): void {
-  const branch = branchOf(env, sh)
-  onlyOn(branch, PRODUCTION_BRANCH, false, 'preview')
-  const name = previewName(branch)
-  sh.run(['bun', 'tools/d1-migrate.ts', 'su-shared-preview'])
-  const url = deployPreview(sh, {
-    name,
-    commit: commitOf(env, sh),
-    cwd: WEB,
-    origin: previewOrigin(name),
-  })
-  console.log(`Preview: ${url} (the app: ${url}/build)`)
-}
-
-function deployBot(env: BuildEnv, sh: Shell): void {
-  onlyOn(branchOf(env, sh), PRODUCTION_BRANCH, true, 'deploy-bot')
-  if (!env.DISCORD_TOKEN) {
-    throw new Error(
-      'no DISCORD_TOKEN (SU_DISCORD_TOKEN in the kith-town-ci 1Password Environment), so the slash commands could not be registered'
-    )
-  }
-  sh.run(['bunx', 'wrangler', 'deploy'], { cwd: BOT })
-  // The application id is public, written once in the bot's wrangler.jsonc.
-  const id = sh.file(join(BOT, 'wrangler.jsonc')).match(/"DISCORD_APPLICATION_ID":\s*"(\d+)"/)?.[1]
-  if (!id) throw new Error('no DISCORD_APPLICATION_ID in apps/discord-bot/wrangler.jsonc')
-  sh.run(['bun', 'run', 'deploy-commands:global'], { cwd: BOT, env: { DISCORD_CLIENT_ID: id } })
-}
+const commands = deployPreset(PRESET)
+const deployBot = commands['deploy-bot']
+const kitBuild = commands.build
 
 const run = workersBuilds(
-  { build, deploy, preview, 'deploy-bot': deployBot },
+  {
+    ...commands,
+    // Refused when git cannot answer: the kit would build the changelog from a shallow clone,
+    // or name the release 'unknown'.
+    build: (env, sh) => {
+      if (sh.read(['git', 'rev-parse', '--is-shallow-repository']) == null)
+        throw new Error(
+          'git cannot say whether the clone is shallow: the changelog needs its history'
+        )
+      if (!env.WORKERS_CI_COMMIT_SHA && !sh.read(['git', 'rev-parse', 'HEAD'])?.trim())
+        throw new Error('no commit: WORKERS_CI_COMMIT_SHA is unset and git rev-parse HEAD failed')
+      kitBuild?.(env, sh)
+    },
+    // Refused before anything ships: without the token the slash commands could not be registered.
+    'deploy-bot': (env, sh) => {
+      if (!env.DISCORD_TOKEN) {
+        throw new Error(
+          'no DISCORD_TOKEN (SU_DISCORD_TOKEN in the kith-town-ci 1Password Environment), so the slash commands could not be registered'
+        )
+      }
+      deployBot?.(env, sh)
+    },
+  },
   { script: 'bun tools/workers-builds.ts' }
 )
 

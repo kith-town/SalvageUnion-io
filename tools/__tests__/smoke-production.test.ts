@@ -21,12 +21,13 @@ const workflow = (name: string) => readFileSync(join(WORKFLOWS, name), 'utf-8')
 
 describe('smoke-production wiring', () => {
   test('the production deploy runs the script after the Worker ships', () => {
-    // deploy.yml runs `bun tools/workers-builds.ts deploy` (ADR-033 §4).
+    // deploy.yml runs `bun tools/workers-builds.ts deploy` (ADR-033 §4), the kit's deployPreset,
+    // which runs the site's afterDeploy once the Worker ships; the order itself is asserted in
+    // workers-builds.test.ts ("deploys main: migrations, the Worker, then the smoke list").
     const deploy = readFileSync(join(ROOT, 'tools', 'workers-builds.ts'), 'utf-8')
-    const ship = deploy.indexOf("sh.run(['bunx', 'wrangler', 'deploy'], { cwd: WEB })")
-    const smoke = deploy.indexOf("sh.run(['bash', 'tools/smoke-production.sh'])")
-    expect(ship).toBeGreaterThan(-1)
-    expect(smoke).toBeGreaterThan(ship)
+    expect(deploy).toMatch(
+      /afterDeploy: \([^)]*\) => sh\.run\(\['bash', 'tools\/smoke-production\.sh'\]\)/
+    )
   })
 
   test('the nightly workflow runs it unconditionally and its notifier judges it', () => {
