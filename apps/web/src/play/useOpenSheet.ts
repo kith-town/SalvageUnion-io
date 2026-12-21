@@ -26,7 +26,7 @@ export function useOpenSheet(): (target: SheetTarget) => void {
   const show = useContext(ShowSheetContext)
   return (
     show ??
-    ((target) =>
+    (target =>
       go(
         target.kind === 'partner'
           ? sheetPath(target.host.kind, target.host.id)

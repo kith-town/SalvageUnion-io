@@ -34,7 +34,7 @@ async function openListing(page: Page, route: string): Promise<void> {
 /** A frame after layout has settled: two frames on from the press. */
 async function settled(page: Page): Promise<FilterFrame> {
   await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
   )
   return measureFilterFrame(page)
 }
@@ -54,8 +54,8 @@ async function presses(page: Page): Promise<
   for (let i = 1; i < levelCount; i++) {
     out.push({
       label: `Tech Level ${(await levels.nth(i).textContent())?.trim()}`,
-      press: (r) => r.locator('.su-rail__facets .su-seg__option').nth(i).click(),
-      undo: (r) => r.locator('.su-rail__facets .su-seg__option').nth(0).click(),
+      press: r => r.locator('.su-rail__facets .su-seg__option').nth(i).click(),
+      undo: r => r.locator('.su-rail__facets .su-seg__option').nth(0).click()
     })
   }
   const menus = rail.locator('.su-rail__facets select')
@@ -64,14 +64,14 @@ async function presses(page: Page): Promise<
     const values = (
       await menu
         .locator('option')
-        .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value))
+        .evaluateAll(options => options.map(option => (option as HTMLOptionElement).value))
     ).filter(Boolean)
     for (const value of new Set([values[0], values.at(-1)])) {
       if (!value) continue
       out.push({
         label: `${await menu.getAttribute('aria-label')} = ${value}`,
-        press: (r) => r.locator('.su-rail__facets select').nth(i).selectOption(value),
-        undo: (r) => r.locator('.su-rail__facets select').nth(i).selectOption(''),
+        press: r => r.locator('.su-rail__facets select').nth(i).selectOption(value),
+        undo: r => r.locator('.su-rail__facets select').nth(i).selectOption('')
       })
     }
   }
@@ -81,15 +81,15 @@ async function presses(page: Page): Promise<
       r.locator('.su-rail__facets button[aria-pressed]:not(.su-seg__option)').nth(i)
     out.push({
       label: `${(await toggles.nth(i).textContent())?.trim()}`,
-      press: (r) => at(r).click(),
-      undo: (r) => at(r).click(),
+      press: r => at(r).click(),
+      undo: r => at(r).click()
     })
   }
   for (const query of ['me', 'zzqx']) {
     out.push({
       label: `the name filter "${query}"`,
-      press: (r) => r.locator('input[type="search"]').fill(query),
-      undo: (r) => r.locator('input[type="search"]').fill(''),
+      press: r => r.locator('input[type="search"]').fill(query),
+      undo: r => r.locator('input[type="search"]').fill('')
     })
   }
   return out
@@ -120,7 +120,7 @@ for (const width of ['page', 'phone'] as const) {
           const before = await settled(page)
           await press(rail)
           const after = await settled(page)
-          faults.push(...findFilterShiftFaults(before, after).map((f) => `${label}: ${f}`))
+          faults.push(...findFilterShiftFaults(before, after).map(f => `${label}: ${f}`))
           await open()
           await undo(rail)
         }
@@ -130,7 +130,7 @@ for (const width of ['page', 'phone'] as const) {
           const before = await settled(page)
           await sort.click()
           const after = await settled(page)
-          faults.push(...findFilterShiftFaults(before, after).map((f) => `a sort: ${f}`))
+          faults.push(...findFilterShiftFaults(before, after).map(f => `a sort: ${f}`))
         }
         expect(faults, 'a filter moved its controls, the page above them or its columns').toEqual(
           []

@@ -48,13 +48,13 @@ function fixture(files: Record<string, string>): string {
 /** `file:line detail` for one rule's findings in a fixture tree. */
 function found(rule: string, files: Record<string, string>): string[] {
   const results = entityNesting.scan(fixture(files))
-  return (results[rule] ?? []).map((f) => `${f.file}:${f.line} ${f.detail}`)
+  return (results[rule] ?? []).map(f => `${f.file}:${f.line} ${f.detail}`)
 }
 
 describe('head-only-token (N2)', () => {
   test('an adapter that draws a Compact is a finding; one that draws none passes', () => {
     expect(found('head-only-token', { [ADAPTER]: ROW_ADAPTER })).toEqual([
-      `${CARD}/ReferenceEntityCard.tsx:3 the adapter draws a Compact`,
+      `${CARD}/ReferenceEntityCard.tsx:3 the adapter draws a Compact`
     ])
     expect(found('head-only-token', { [ADAPTER]: TOKEN_ADAPTER })).toEqual([])
   })
@@ -74,17 +74,17 @@ describe('head-only-token (N2)', () => {
         '}',
         'function Minied({ data }) {',
         '  return <Entity size="mini" entity={data} />',
-        '}',
+        '}'
       ].join('\n'),
       [`${C}/entity/PeekCard.tsx`]: 'export const PeekCard = () => <Compact />\n',
       [`${C}/entity/Entity.tsx`]: 'export function Entity() {\n  return <Compact />\n}\n',
       [`${C}/entity/forms/Mini.tsx`]: 'export const Mini = () => <Compact />\n',
       [`${C}/sheet/PilotSheetItems.tsx`]: 'export const Item = () => <Entity size="compact" />\n',
-      [`${CARD}/CardPage.tsx`]: 'export const CardPage = () => <Entity size="compact" />\n',
+      [`${CARD}/CardPage.tsx`]: 'export const CardPage = () => <Entity size="compact" />\n'
     }
     expect(found('head-only-token', files)).toEqual([
       `${C}/entity/PeekCard.tsx:1 a Compact inside an entity`,
-      `${CARD}/NestedCards.tsx:2 a Compact inside an entity`,
+      `${CARD}/NestedCards.tsx:2 a Compact inside an entity`
     ])
   })
 })
@@ -97,7 +97,7 @@ describe('no-titled-box (N5)', () => {
       'export function ModalShell({ children }) {\n  return <Dialog.Portal><TitledBox>{children}</TitledBox></Dialog.Portal>\n}\n',
     [`${C}/sheet/NpcInset.tsx`]: 'export function NpcInset() {\n  return <Inset />\n}\n',
     [`${C}/npc/LinkedCrewInset.tsx`]:
-      'export function LinkedCrewInset() {\n  return <div><NpcInset /></div>\n}\n',
+      'export function LinkedCrewInset() {\n  return <div><NpcInset /></div>\n}\n'
   }
 
   test("a titled box in an entity's own component fails unless it is the Page's (onPage)", () => {
@@ -112,19 +112,19 @@ describe('no-titled-box (N5)', () => {
         '}',
         'export function Boxed() {',
         '  return <TitledBox title="When Damaged" />',
-        '}',
+        '}'
       ].join('\n'),
       [`${CARD}/Notes.tsx`]: [
         'export const Note = () => <Callout>a note</Callout>',
         'export const Titled = () => <Callout label="Reminder">a note</Callout>',
         'export const Unset = () => <Callout label={undefined}>a note</Callout>',
-        "export const Page = ({ presentation }) => presentation === 'page' ? <Inset /> : null",
+        "export const Page = ({ presentation }) => presentation === 'page' ? <Inset /> : null"
       ].join('\n'),
-      [`${C}/wizard/Step.tsx`]: 'export const Step = () => <TitledBox title="Step" />\n',
+      [`${C}/wizard/Step.tsx`]: 'export const Step = () => <TitledBox title="Step" />\n'
     }
     expect(found('no-titled-box', files)).toEqual([
       `${CARD}/DamagedEffect.tsx:8 a TitledBox drawn in an entity's own component`,
-      `${CARD}/Notes.tsx:2 a labelled Callout drawn in an entity's own component`,
+      `${CARD}/Notes.tsx:2 a labelled Callout drawn in an entity's own component`
     ])
   })
 
@@ -141,13 +141,13 @@ describe('no-titled-box (N5)', () => {
         '      afterExtraContent={<Callout label="Hold">cargo</Callout>}',
         '    />',
         '  )',
-        '}',
-      ].join('\n'),
+        '}'
+      ].join('\n')
     }
     expect(found('no-titled-box', files)).toEqual([
       `${C}/sheet/BayCard.tsx:3 LinkedCrewInset, which draws a titled box in <ReferenceEntityCard>'s \`expand\` slot`,
       `${C}/sheet/BayCard.tsx:2 NpcInset, which draws a titled box in <ReferenceEntityCard>'s \`expand\` slot`,
-      `${C}/sheet/BayCard.tsx:7 a labelled Callout in <ReferenceEntityCard>'s \`afterExtraContent\` slot`,
+      `${C}/sheet/BayCard.tsx:7 a labelled Callout in <ReferenceEntityCard>'s \`afterExtraContent\` slot`
     ])
   })
 
@@ -179,12 +179,12 @@ describe('no-titled-box (N5)', () => {
         '    <ReferenceEntityCard expand={<><DamagedEffectCallout /><Sections /></>} />',
         '    <ReferenceEntityCard expand={<DamagedEffectCallout onPage />} />',
         '  </>',
-        '}',
-      ].join('\n'),
+        '}'
+      ].join('\n')
     }
     expect(found('no-titled-box', files)).toEqual([
       `${C}/sheet/Cards.tsx:6 AsideOpener, which draws a titled box in <ReferenceEntityCard>'s \`expand\` slot`,
-      `${C}/sheet/Cards.tsx:8 DamagedEffectCallout, which draws a titled box in <ReferenceEntityCard>'s \`expand\` slot`,
+      `${C}/sheet/Cards.tsx:8 DamagedEffectCallout, which draws a titled box in <ReferenceEntityCard>'s \`expand\` slot`
     ])
   })
 })
@@ -216,12 +216,12 @@ describe('nested-card-level (N3)', () => {
         '  return <>',
         '    <NestedCard data={data} presentation="page" />',
         '  </>',
-        '}',
-      ].join('\n'),
+        '}'
+      ].join('\n')
     }
     expect(found('nested-card-level', files)).toEqual([
       `${NESTED_GROUPS}:3 a NestedCard drawn below level 1 (in InlineActions)`,
-      `${NESTED_GROUPS}:17 a NestedCard drawn below level 1 (in Depth)`,
+      `${NESTED_GROUPS}:17 a NestedCard drawn below level 1 (in Depth)`
     ])
   })
 
@@ -249,12 +249,12 @@ describe('nested-card-level (N3)', () => {
         'function E({ host, data }) {',
         '  const { NestedCard } = host',
         '  return host.flag ?? <NestedCard data={data} />',
-        '}',
-      ].join('\n'),
+        '}'
+      ].join('\n')
     }
     expect(found('nested-card-level', files)).toEqual([
       `${NESTED_GROUPS}:9 a NestedCard drawn below level 1 (in B)`,
-      `${NESTED_GROUPS}:21 a NestedCard drawn below level 1 (in E)`,
+      `${NESTED_GROUPS}:21 a NestedCard drawn below level 1 (in E)`
     ])
   })
 })
@@ -269,11 +269,11 @@ describe('named-block (R18)', () => {
         [RENDERER]: renderer,
         [`${CARD}/cardBodyProse.tsx`]:
           "const a = 'damagedEffect' in entity ? entity.damagedEffect : undefined\n",
-        'apps/web/src/build/sheet/Bay.ts': 'export const t = (bay as any)?.damagedEffect\n',
+        'apps/web/src/build/sheet/Bay.ts': 'export const t = (bay as any)?.damagedEffect\n'
       })
     ).toEqual([
       "apps/web/src/build/sheet/Bay.ts:1 reads `damagedEffect` off an entity outside its block's model (whenDamaged.model.ts)",
-      `${CARD}/cardBodyProse.tsx:1 reads \`damagedEffect\` off an entity outside its block's model (whenDamaged.model.ts)`,
+      `${CARD}/cardBodyProse.tsx:1 reads \`damagedEffect\` off an entity outside its block's model (whenDamaged.model.ts)`
     ])
   })
 
@@ -283,7 +283,7 @@ describe('named-block (R18)', () => {
         [RENDERER]: renderer,
         [`${CARD}/cardSections.tsx`]:
           'const show = !hide?.damagedEffect && !!damagedEffectOf(entity)\nconst HIDE = { damagedEffect: true }\n// reads entity.damagedEffect\n',
-        [`${CARD}/__tests__/a.test.ts`]: 'expect(bay.damagedEffect).toBe(1)\n',
+        [`${CARD}/__tests__/a.test.ts`]: 'expect(bay.damagedEffect).toBe(1)\n'
       })
     ).toEqual([])
   })
@@ -294,7 +294,7 @@ describe('the corpus', () => {
     const root = fixture({
       [`${CARD}/__tests__/A.test.tsx`]: 'export const A = () => <TitledBox />\n',
       [`${CARD}/B.tsx`]: 'export const B = () => <Slab />\n',
-      [`${C}/sheet/C.tsx`]: 'export const C = () => <Slab />\n',
+      [`${C}/sheet/C.tsx`]: 'export const C = () => <Slab />\n'
     })
     expect(entityNesting.scan(root)['no-titled-box']).toEqual([])
     expect(entityNesting.summary?.(root)).toBe('2 components, 1 in the entity trees')
@@ -308,11 +308,11 @@ describe('the corpus', () => {
     }
     expect(stringValues(expr("open ? 'full' : 'head'"))).toEqual({
       values: ['full', 'head'],
-      open: false,
+      open: false
     })
     expect(stringValues(expr("(size as string) || 'mini'"))).toEqual({
       values: ['mini'],
-      open: true,
+      open: true
     })
     expect(stringValues(null)).toEqual({ values: [], open: true })
   })

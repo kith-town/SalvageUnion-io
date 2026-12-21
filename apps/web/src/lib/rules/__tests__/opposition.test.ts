@@ -17,7 +17,7 @@ import {
   rollMorale,
   rollNpcCritical,
   rollReaction,
-  trackOf,
+  trackOf
 } from '../opposition'
 
 const NOW = '2026-10-09T12:00:00.000Z'
@@ -55,7 +55,7 @@ describe('rollMorale', () => {
       table: 'morale',
       roll: 7,
       label: 'Fighting Retreat',
-      rolledAt: NOW,
+      rolledAt: NOW
     })
     expect(rollMorale(() => 20, NOW)?.label).toBe('Fight to the Death')
   })
@@ -66,7 +66,7 @@ describe('rollReaction', () => {
     expect(rollReaction(() => 4, NOW)).toMatchObject({
       table: 'reaction',
       roll: 4,
-      label: 'Hostile',
+      label: 'Hostile'
     })
   })
 })
@@ -112,7 +112,7 @@ describe('units added in one go (r6 B5)', () => {
     refSchema: 'npcs',
     refSlug: 'raider',
     refName: 'Raider',
-    name: `Raider ${n}`,
+    name: `Raider ${n}`
   })
   test('two or more of one kind form one group, named for what they are', () => {
     let ids = 0
@@ -120,11 +120,11 @@ describe('units added in one go (r6 B5)', () => {
       [raider(1), raider(2), { refSchema: 'chassis', refSlug: 'mule', name: 'Mule' }, raider(3)],
       () => `g${++ids}`
     )
-    expect(out.map((b) => (b as { group?: { id: string } }).group?.id ?? null)).toEqual([
+    expect(out.map(b => (b as { group?: { id: string } }).group?.id ?? null)).toEqual([
       'g1',
       'g1',
       null,
-      'g1',
+      'g1'
     ])
     expect((out[0] as { group?: { name: string } }).group?.name).toBe('Raider')
   })
@@ -156,7 +156,7 @@ describe('importantTrackOf (Workshop Manual p.255)', () => {
     if (mule === undefined) throw new Error('no Mule in the reference')
     expect(importantTrackOf('chassis', mule, 'sp')).toEqual({
       reactor: { maxEp: mule.energyPoints, heatCap: mule.heatCapacity },
-      critical: 'critical-damage',
+      critical: 'critical-damage'
     })
   })
 
@@ -165,7 +165,7 @@ describe('importantTrackOf (Workshop Manual p.255)', () => {
     if (npc === undefined) throw new Error('no NPCs in the reference')
     expect(importantTrackOf('npcs', npc, 'hp')).toEqual({
       reactor: null,
-      critical: 'critical-injury',
+      critical: 'critical-injury'
     })
   })
 
@@ -181,7 +181,7 @@ describe('rollNpcCritical', () => {
     expect(rolled?.result).toMatchObject({
       table: 'critical-damage',
       roll: 12,
-      label: 'Core Damage',
+      label: 'Core Damage'
     })
     expect(rolled?.nextHp).toBeNull()
     expect(isImportantRoll(rolled?.result)).toBe(true)
@@ -200,7 +200,7 @@ describe('npcHeatCheck (Core Book p.234)', () => {
       roll: 9,
       heat: 4,
       overload: null,
-      nextSp: 10,
+      nextSp: 10
     })
   })
 

@@ -6,7 +6,7 @@ import {
   leftoverScrapSplit,
   mechFormToCreateInput,
   mechFormToUpdatePatch,
-  withLeftoverScrap,
+  withLeftoverScrap
 } from '../mechFormState'
 
 describe('mechFormToUpdatePatch', () => {
@@ -14,7 +14,7 @@ describe('mechFormToUpdatePatch', () => {
     const patch = mechFormToUpdatePatch({
       ...EMPTY_MECH_FORM_STATE,
       name: '  Iron Fist  ',
-      chassisName: 'mule',
+      chassisName: 'mule'
     })
     expect(patch.name).toBe('Iron Fist')
   })
@@ -38,7 +38,7 @@ describe('mechFormToCreateInput', () => {
     const input = mechFormToCreateInput({
       ...EMPTY_MECH_FORM_STATE,
       name: 'Iron Fist',
-      chassisName: 'mule',
+      chassisName: 'mule'
     })
     expect(input.schemaVersion).toBe(1)
     expect(input.chassisRef).toBe('mule')
@@ -52,7 +52,7 @@ describe('mechFormToCreateInput', () => {
     const input = mechFormToCreateInput({
       ...EMPTY_MECH_FORM_STATE,
       name: 'Iron Fist',
-      chassisName: 'mule',
+      chassisName: 'mule'
     })
     // Absent, not an empty array — the field only exists when it means something.
     expect(input).not.toHaveProperty('partners')
@@ -65,7 +65,7 @@ describe('mechFormToCreateInput', () => {
       ...EMPTY_MECH_FORM_STATE,
       name: 'Custos',
       chassisName: 'little-sestra',
-      patternName: 'Surveyor',
+      patternName: 'Surveyor'
     })
     expect(input.partners).toHaveLength(1)
     const [drone] = input.partners ?? []
@@ -82,17 +82,17 @@ describe('mechFormToCreateInput', () => {
       ...EMPTY_MECH_FORM_STATE,
       name: 'Panopticon',
       chassisName: 'big-brother',
-      patternName: 'DronTek',
+      patternName: 'DronTek'
     })
     expect(input.partners).toHaveLength(4)
-    expect((input.partners ?? []).map((p) => p.name)).toEqual([
+    expect((input.partners ?? []).map(p => p.name)).toEqual([
       'Shield Drone',
       'Anti-Missile Drone',
       'Fire Support Drone',
-      'Minelayer Drone',
+      'Minelayer Drone'
     ])
     // Distinct ids, or they would collide in the host's array.
-    expect(new Set((input.partners ?? []).map((p) => p.id)).size).toBe(4)
+    expect(new Set((input.partners ?? []).map(p => p.id)).size).toBe(4)
   })
 })
 
@@ -105,7 +105,7 @@ describe('withLeftoverScrap (r2 E7, r3 F1)', () => {
       cat: 'SCRAP',
       tl: 1,
       qty: 6,
-      name: 'Tech 1 Scrap',
+      name: 'Tech 1 Scrap'
     })
     expect(mechFormToCreateInput(form).cargoLots).toEqual(form.cargoLots)
   })
@@ -121,7 +121,7 @@ describe('withLeftoverScrap (r2 E7, r3 F1)', () => {
     const form = { ...EMPTY_MECH_FORM_STATE, chassisName: 'mazona' }
     expect(leftoverScrapSplit(form, cap + 10)).toEqual({ stowed: cap, banked: 10 })
     const made = withLeftoverScrap(form, cap + 10)
-    expect(made.cargoLots.map((lot) => lot.units)).toEqual([cap])
+    expect(made.cargoLots.map(lot => lot.units)).toEqual([cap])
   })
 
   it('counts what the hold already carries, and a full hold takes none', () => {

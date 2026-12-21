@@ -76,7 +76,7 @@ const DISCORD_CITED_NAMES = [
   'keepsake',
   'motto',
   'core mechanic',
-  'green laser',
+  'green laser'
 ]
 
 const failures: string[] = []
@@ -96,14 +96,14 @@ const apiHtml = readFileSync(join(DIST, 'api/index.html'), 'utf8')
 const documentedUrls = [
   ...new Set(
     [...apiHtml.matchAll(new RegExp(`${RegExp.escape(SITE_URL)}/[a-z0-9\\-./{}]*`, 'gi'))]
-      .map((m) => m[0])
+      .map(m => m[0])
       // `/schema/{schemaId}.json` and friends are illustrative, not real.
-      .filter((u) => !u.includes('{'))
-      .map((u) => u.replace(/[.,]$/, ''))
+      .filter(u => !u.includes('{'))
+      .map(u => u.replace(/[.,]$/, ''))
       // The app's (the Union bar's Build tab): another app's Worker serves it on
       // this origin (ADR-048), so the reference site's `dist` never holds it.
-      .filter((u) => !u.startsWith(`${SITE_URL}${appPath('/')}`))
-  ),
+      .filter(u => !u.startsWith(`${SITE_URL}${appPath('/')}`))
+  )
 ]
 
 check(

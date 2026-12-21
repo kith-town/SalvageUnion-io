@@ -14,20 +14,20 @@ describe('CrawlerBays expansion tag', () => {
     'Bio-Mech Bay',
     'Bio-Crafting Bay',
     'Nanite Processing Bay',
-    'VR Tubes',
+    'VR Tubes'
   ]
 
   it('tags exactly the expansion-source bays with expansion: true', () => {
     const tagged = SalvageUnionReference.CrawlerBays.all()
-      .filter((bay) => bay.expansion === true)
-      .map((bay) => bay.name)
+      .filter(bay => bay.expansion === true)
+      .map(bay => bay.name)
       .sort()
     expect(tagged).toEqual([...EXPANSION_BAY_NAMES].sort())
   })
 
   it('tags the base facilities expansion: false, so every bay carries the tag', () => {
     const baseBays = SalvageUnionReference.CrawlerBays.all().filter(
-      (bay) => !EXPANSION_BAY_NAMES.includes(bay.name)
+      bay => !EXPANSION_BAY_NAMES.includes(bay.name)
     )
     expect(baseBays.length).toBe(10)
     for (const bay of baseBays) {
@@ -37,7 +37,7 @@ describe('CrawlerBays expansion tag', () => {
 
   it('reads the tag as the bay kind: Standard or Expansion', () => {
     const kinds = Object.fromEntries(
-      SalvageUnionReference.CrawlerBays.all().map((bay) => [bay.name, bayKind(bay)])
+      SalvageUnionReference.CrawlerBays.all().map(bay => [bay.name, bayKind(bay)])
     )
     expect(kinds['Med Bay']).toBe('Standard')
     expect(kinds.Cantina).toBe('Standard')

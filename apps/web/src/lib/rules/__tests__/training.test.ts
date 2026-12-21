@@ -10,7 +10,7 @@ describe('abilityTrainingCost', () => {
   })
 
   test('a Legendary ability costs 3', () => {
-    const legendary = SalvageUnionReference.Abilities.all().find((a) => a.level === 'L')
+    const legendary = SalvageUnionReference.Abilities.all().find(a => a.level === 'L')
     expect(legendary && abilityTrainingCost(nameToSlug(legendary.name))).toBe(3)
   })
 
@@ -45,7 +45,7 @@ describe('abilityRequirementsUnmet (Core Book p.23)', () => {
   })
 
   test('a Legendary ability on a new pilot names its bar', () => {
-    const legendary = SalvageUnionReference.Abilities.all().find((a) => a.level === 'L')
+    const legendary = SalvageUnionReference.Abilities.all().find(a => a.level === 'L')
     const unmet = legendary ? abilityRequirementsUnmet(engineer, nameToSlug(legendary.name)) : []
     expect(unmet.join(' ')).toMatch(/6 Core and 3 Advanced/)
   })
@@ -62,16 +62,16 @@ describe('abilityNotYet (Core Book p.224)', () => {
   test('too few Training Points is why, with the price', () => {
     expect(abilityNotYet({ ...engineer, trainingPoints: 0 }, 'engineering-expertise')).toEqual({
       why: 'tp',
-      cost: 1,
+      cost: 1
     })
   })
 
   test('out of its tree’s order, an Advanced or a Legendary one each say why', () => {
     expect(abilityNotYet(engineer, 'mech-acquisition')?.why).toBe('tree-order')
     const advanced = SalvageUnionReference.Abilities.all().find(
-      (a) => a.level === 1 && abilityTrainingCost(nameToSlug(a.name)) === 2
+      a => a.level === 1 && abilityTrainingCost(nameToSlug(a.name)) === 2
     )
-    const legendary = SalvageUnionReference.Abilities.all().find((a) => a.level === 'L')
+    const legendary = SalvageUnionReference.Abilities.all().find(a => a.level === 'L')
     const rich = { ...engineer, trainingPoints: 9 }
     expect(advanced && abilityNotYet(rich, nameToSlug(advanced.name))?.why).toBe('advanced')
     expect(legendary && abilityNotYet(rich, nameToSlug(legendary.name))?.why).toBe('legendary')

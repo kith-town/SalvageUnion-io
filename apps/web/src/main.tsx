@@ -13,7 +13,7 @@ import { announceArrivals } from './lib/arrivalFocus'
 import {
   initBrowserObservability,
   installChunkRecovery,
-  reactRootErrorHandlers,
+  reactRootErrorHandlers
 } from './lib/observability'
 import { preloadScriptFont, SCRIPT_FONT_VARIABLE } from './lib/scriptFont'
 import { registerServiceWorker } from './lib/sw/register'
@@ -52,7 +52,7 @@ const router = createRouter({
   // hydrates.
   defaultPreload: 'intent',
   // Backing out of a sheet returns the Roster to where the player left it.
-  scrollRestoration: true,
+  scrollRestoration: true
 })
 
 declare module '@tanstack/react-router' {
@@ -136,7 +136,7 @@ const stopWaiting = router.subscribe('onResolved', () => {
 if (activityLaunch === null && document.documentElement.hasAttribute(SIGNED_OUT_VIEW_ATTRIBUTE)) {
   firstRender = Promise.allSettled([
     preloadGameData(firstPaintSchemas(window.location.pathname), 'full'),
-    router.load(),
+    router.load()
   ]).then(() => renderApp(rootEl))
 } else {
   renderApp(rootEl)
@@ -157,7 +157,7 @@ if (activityLaunch === null)
     // This module IS the entry chunk, so its URL carries this build's content
     // hash — which is what the server's current shell is compared against.
     entryChunk: new URL(import.meta.url).pathname,
-    onNewBuild: newBuild.markLive,
+    onNewBuild: newBuild.markLive
   })
 
 // A compatible new build is picked up at the next page change, as a full load

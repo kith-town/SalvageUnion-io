@@ -11,7 +11,7 @@ import { routeInApp } from 'game-domain/appAddress'
 import type { ActivityLinkTarget } from 'kithtown/worker/activity/browser'
 import {
   activityLinkTarget as kitLinkTarget,
-  mapActivityUrls as kitMapUrls,
+  mapActivityUrls as kitMapUrls
 } from 'kithtown/worker/activity/browser'
 import { browserMappings } from 'kithtown/worker/activity/mappings'
 import { ACTIVITY_MAPPINGS } from './mappings'
@@ -40,5 +40,5 @@ export function activityLinkTarget(
   frameOrigin: string,
   siteOrigin: string
 ): ActivityLinkTarget | null {
-  return kitLinkTarget(href, frameOrigin, siteOrigin, (path) => routeInApp(path) !== null)
+  return kitLinkTarget(href, frameOrigin, siteOrigin, path => routeInApp(path) !== null)
 }

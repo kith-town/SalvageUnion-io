@@ -56,6 +56,6 @@ describe('readReference', () => {
     read('a', fail, null)
     read('a', fail, null)
     read('b', fail, null)
-    expect(reports.map((r) => r.source)).toEqual(['a', 'b'])
+    expect(reports.map(r => r.source)).toEqual(['a', 'b'])
   })
 })

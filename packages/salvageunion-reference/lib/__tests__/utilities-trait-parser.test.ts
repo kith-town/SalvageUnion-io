@@ -241,7 +241,7 @@ describe('parseTraitReferences separator tolerance', () => {
 
 describe('replaceTraitReferences', () => {
   test('rewrites both bracket forms and leaves surrounding prose intact', () => {
-    const out = replaceTraitReferences('Has [[Shield]] and deals [[[Hot] (3)]] damage.', (ref) =>
+    const out = replaceTraitReferences('Has [[Shield]] and deals [[[Hot] (3)]] damage.', ref =>
       ref.parameter ? `<${ref.traitName}:${ref.parameter}>` : `<${ref.traitName}>`
     )
 
@@ -256,9 +256,9 @@ describe('replaceTraitReferences', () => {
     // The substitution and the position-aware parse must agree — they are the
     // two shapes of one grammar, not two grammars.
     const text = 'A [[One]] B [[[Two] (2)]] C [[Three]]'
-    const spans = parseTraitReferences(text).map((ref) => ref.fullMatch)
+    const spans = parseTraitReferences(text).map(ref => ref.fullMatch)
     const collected: string[] = []
-    replaceTraitReferences(text, (ref) => {
+    replaceTraitReferences(text, ref => {
       collected.push(ref.fullMatch)
       return ''
     })

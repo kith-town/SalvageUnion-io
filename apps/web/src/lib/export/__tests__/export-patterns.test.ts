@@ -32,9 +32,9 @@ const patternInput = {
       name: 'medkit',
       cat: 'SEALED' as const,
       units: 1,
-      code: 'MED',
-    },
-  ],
+      code: 'MED'
+    }
+  ]
 }
 
 describe('buildExportBundle — mech patterns', () => {
@@ -84,7 +84,7 @@ describe('parseImportBundle — additive arrays', () => {
       schemaVersion: 2,
       exportedAt: FIXTURE_NOW,
       entities: { pilots: [], mechs: [], crawlers: [] },
-      softLinks: [],
+      softLinks: []
     }
 
     const parsed = parseImportBundle(JSON.stringify(bundle))

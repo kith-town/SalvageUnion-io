@@ -24,7 +24,7 @@ import {
   accountAnswers,
   accountApiStub,
   accountFailures,
-  resetAccountApi,
+  resetAccountApi
 } from '../../../lib/account/__tests__/accountApiStub'
 
 let authed = true
@@ -61,9 +61,9 @@ const serverMocks = await installServerMocks({
   authReact: {
     deleteAccount,
     exportAccount,
-    useSession: () => ({ isAuthenticated: authed, isLoading: false }),
+    useSession: () => ({ isAuthenticated: authed, isLoading: false })
   },
-  also: { '../../lib/account/accountApi': accountApiStub },
+  also: { '../../lib/account/accountApi': accountApiStub }
 })
 
 const { SettingsScreen } = await import('../SettingsScreen')
@@ -284,7 +284,7 @@ describe('a write the server does not take says so', () => {
     await press('Save')
     expect(screen.getByText('Saved').getAttribute('role')).toBe('status')
     fireEvent.change(screen.getByRole('textbox', { name: 'Display name' }), {
-      target: { value: 'Beef' },
+      target: { value: 'Beef' }
     })
     expect(screen.queryByText('Saved')).toBeNull()
   })

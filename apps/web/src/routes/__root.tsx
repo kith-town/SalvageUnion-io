@@ -7,7 +7,7 @@ import { AccountHintSync } from '../build/account/AccountHintSync'
 import {
   HeaderActions,
   HeaderDrawerAccount,
-  HeaderMobileActions,
+  HeaderMobileActions
 } from '../build/account/HeaderAccount'
 import { firstPaintSchemas, routeSchemas } from '../build/account/signedOutView.model'
 import { TestAuthBridge } from '../build/account/TestAuthBridge'
@@ -59,14 +59,14 @@ void preloadGameData(firstPaintSchemas(window.location.pathname), 'full')
 const ENTITY_SURFACE: Partial<EntitySurfaceValue> = {
   linkAs: AppLink,
   appliesRules: true,
-  referenceLinks: true,
+  referenceLinks: true
 }
 
 export const Route = createRootRoute({
   // The default tab title, the front door's; a page with its own sets it in its route's `head`.
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.build) }] }),
   component: RootComponent,
-  errorComponent: RootErrorComponent,
+  errorComponent: RootErrorComponent
 })
 
 /**
@@ -93,7 +93,7 @@ function RootHeader({ pathname, barHidden }: { pathname: string; barHidden: bool
  *  Play screen signed out: a signed-out reader has no Games, but the trial's
  *  own line ("nothing is kept", r7 F2) stands on its strip. */
 const TableNotices = lazy(() =>
-  import('../play/TableNotices').then((m) => ({ default: m.TableNotices }))
+  import('../play/TableNotices').then(m => ({ default: m.TableNotices }))
 )
 
 function TableNoticesMount({ pathname, inPlay }: { pathname: string; inPlay: boolean }) {
@@ -108,7 +108,7 @@ function TableNoticesMount({ pathname, inPlay }: { pathname: string; inPlay: boo
 
 /** The Discord Activity's shell, loaded only in the Activity (`activity/`). */
 const ActivityShell = lazy(() =>
-  import('../activity/ActivityShell').then((m) => ({ default: m.ActivityShell }))
+  import('../activity/ActivityShell').then(m => ({ default: m.ActivityShell }))
 )
 
 /**
@@ -139,7 +139,7 @@ function ActivityRoot({ activity, pathname }: { activity: ActivityState; pathnam
 }
 
 function RootComponent() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const pathname = useRouterState({ select: s => s.location.pathname })
   const activity = useActivity()
   // A Play screen draws its own bar at every width, so it has no masthead
   // (ADR-051 §2): the Play bar, at every width. Nor

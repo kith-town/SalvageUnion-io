@@ -30,7 +30,7 @@ type PlayNpcGroupProps = {
 }
 
 export function PlayNpcGroup({ id, name, members, canWrite, onRoll, children }: PlayNpcGroupProps) {
-  const down = members.filter((m) => m.down).length
+  const down = members.filter(m => m.down).length
   const due = groupMoraleDue(members)
   const last = groupRoll(members)
   const live = canWrite && down < members.length

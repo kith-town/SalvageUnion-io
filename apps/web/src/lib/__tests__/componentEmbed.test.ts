@@ -28,13 +28,13 @@ describe('componentEmbedFor', () => {
   it('holds every entity and pattern page under Discord’s 3,000 bytes, with no nested container', () => {
     const pages = [
       ...getItemStaticPaths().map(({ props }) => componentEmbedFor(props.item)),
-      ...getPatternStaticPaths().map(({ props }) => componentEmbedFor(props.host, props.pattern)),
+      ...getPatternStaticPaths().map(({ props }) => componentEmbedFor(props.host, props.pattern))
     ]
     expect(pages.length).toBeGreaterThan(500)
     for (const json of pages) {
       expect(bytes(json)).toBeLessThanOrEqual(COMPONENT_EMBED_MAX_BYTES)
       const { component } = parse(json)
-      expect(component.components.every((child) => child.type !== 17)).toBe(true)
+      expect(component.components.every(child => child.type !== 17)).toBe(true)
     }
   })
 })

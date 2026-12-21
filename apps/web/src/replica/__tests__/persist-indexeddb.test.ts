@@ -17,7 +17,7 @@ import {
   keepOutbox,
   readOutbox,
   resetPersist,
-  setReplicaStorage,
+  setReplicaStorage
 } from '../persist'
 import { getView, hold } from '../replica'
 import { resetStores } from './resetStores'
@@ -36,7 +36,7 @@ function fakeIndexedDb() {
         error: new Error('refused'),
         onupgradeneeded: null as (() => void) | null,
         onsuccess: null as (() => void) | null,
-        onerror: null as (() => void) | null,
+        onerror: null as (() => void) | null
       }
       queueMicrotask(() => {
         if (state.refuse === 'open') return request.onerror?.()
@@ -61,21 +61,21 @@ function fakeIndexedDb() {
                   getAll: () => settled([...held.values()]),
                   put: (value: unknown, key: string) => settled(held.set(key, value) && key),
                   delete: (key: string) => settled(held.delete(key)),
-                  clear: () => settled(held.clear()),
+                  clear: () => settled(held.clear())
                 }
-              },
+              }
             }
             queueMicrotask(() =>
               state.refuse === 'transaction' ? tx.onabort?.() : tx.oncomplete?.()
             )
             return tx
-          },
+          }
         }
         if (fresh) request.onupgradeneeded?.()
         request.onsuccess?.()
       })
       return request
-    },
+    }
   }
   return { indexedDB, stores, state }
 }
@@ -84,7 +84,7 @@ const realIdb = (globalThis as { indexedDB?: unknown }).indexedDB
 let device: ReturnType<typeof fakeIndexedDb>
 
 /** Let the write queue drain. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
 /** The page reloads: memory is gone, the device is not. */
 function reload() {
@@ -113,7 +113,7 @@ const holdPilot = (id: string, name: string) =>
 /** The pilots on screen, by name. */
 const onScreen = () =>
   getView()
-    .pilots.map((p) => p.name)
+    .pilots.map(p => p.name)
     .sort()
 
 describe('the device’s copy, in IndexedDB', () => {

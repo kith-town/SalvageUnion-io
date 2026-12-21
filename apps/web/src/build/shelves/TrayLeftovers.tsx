@@ -18,12 +18,12 @@ const LINE = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[8],
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 export function TrayLeftovers({
   tray,
-  confirm,
+  confirm
 }: {
   tray: readonly { id: string; name: string }[]
   /** Absent where nothing can be written: the line stands with no act. */
@@ -35,7 +35,7 @@ export function TrayLeftovers({
     <p style={LINE}>
       <Text as="span" variant="note">
         {buildShelvesCopy(one ? 'leftOnTheFieldOne' : 'leftOnTheFieldMany', {
-          count: tray.length,
+          count: tray.length
         })}
       </Text>
       {confirm && (
@@ -44,10 +44,10 @@ export function TrayLeftovers({
           size="mini"
           onClick={() =>
             confirm({
-              ...ROW_ACTION_COPY.removeLeftovers(tray.map((npc) => npc.name)),
+              ...ROW_ACTION_COPY.removeLeftovers(tray.map(npc => npc.name)),
               onConfirm: async () => {
                 for (const npc of tray) await useTray.getState().delete(npc.id)
-              },
+              }
             })
           }
         >

@@ -22,7 +22,7 @@ import {
   freezingDamage,
   SCENE_CONDITIONS,
   sceneConditionsOf,
-  sceneHourTables,
+  sceneHourTables
 } from 'game-domain/rules/sceneConditions'
 import type { SceneConditionId } from 'game-domain/schemas/scene'
 import { SCENE_CONDITION_IDS } from 'game-domain/schemas/scene'
@@ -41,7 +41,7 @@ import type { PlayMediator } from './usePlayMediator'
 /** Why An hour passes is off, said on the page: a phone has no hover title. */
 const NOTE = {
   fontSize: tokens.fontSize.caption,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 /** How a unit's cost reaches its player, in the dialog's words. */
@@ -56,13 +56,13 @@ const LIST = {
   gap: tokens.space[8],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const ROW = {
   alignItems: 'center',
   display: 'flex',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 /** The row of a roll table, verbatim. */
@@ -104,16 +104,16 @@ export function PlayMediatorScene({ mediator, rollFor = rollForTable }: PlayMedi
   const on = new Set<SceneConditionId>(scene.conditions)
   // One row until Change opens it in place, whatever is on (r7 C8, MD7-16).
   const folded = !changing
-  const shown = folded ? SCENE_CONDITION_IDS.filter((id) => on.has(id)) : SCENE_CONDITION_IDS
+  const shown = folded ? SCENE_CONDITION_IDS.filter(id => on.has(id)) : SCENE_CONDITION_IDS
   const names = sceneConditionsOf(scene.conditions)
-    .map((c) => c.name)
+    .map(c => c.name)
     .join(', ')
   const steps = hourSteps(scene.conditions, crew)
   const tables = sceneHourTables(scene.conditions)
   const hourly = steps.length > 0 || tables.length > 0
 
   function toggle(id: SceneConditionId) {
-    const next = on.has(id) ? scene.conditions.filter((c) => c !== id) : [...scene.conditions, id]
+    const next = on.has(id) ? scene.conditions.filter(c => c !== id) : [...scene.conditions, id]
     // A refusal is said by `scene.set` (`usePlayMediator`'s toast).
     scene.set(next).catch(() => undefined)
   }
@@ -133,7 +133,7 @@ export function PlayMediatorScene({ mediator, rollFor = rollForTable }: PlayMedi
       for (const table of step.cost.tables) {
         rolls.push({
           table,
-          roll: await roll(table, mediatorCopy('hourRollLabel', { label: step.label, table })),
+          roll: await roll(table, mediatorCopy('hourRollLabel', { label: step.label, table }))
         })
       }
       const extra = rolls.reduce(
@@ -153,7 +153,7 @@ export function PlayMediatorScene({ mediator, rollFor = rollForTable }: PlayMedi
         mediatorCopy('hourAlert', { hour, conditions: names }),
         ...lines,
         // What is said is the player's to do by hand: the notice says so (r4 A9).
-        ...(lines.length > 0 ? [mediatorCopy('hourApplyByHand')] : []),
+        ...(lines.length > 0 ? [mediatorCopy('hourApplyByHand')] : [])
       ].join(' ')
     )
   }
@@ -199,7 +199,7 @@ export function PlayMediatorScene({ mediator, rollFor = rollForTable }: PlayMedi
       )}
       {shown.length === 0 ? null : (
         <MiniGrid label={mediatorCopy('sceneConditions')} play>
-          {shown.map((id) => {
+          {shown.map(id => {
             const condition = SCENE_CONDITIONS[id]
             return (
               <SceneConditionMini
@@ -213,7 +213,7 @@ export function PlayMediatorScene({ mediator, rollFor = rollForTable }: PlayMedi
                     if (canWrite) toggle(id)
                   },
                   seal: mediatorCopy('on'),
-                  label: mediatorCopy('sceneUnder', { name: condition.name }),
+                  label: mediatorCopy('sceneUnder', { name: condition.name })
                 }}
               />
             )
@@ -252,7 +252,7 @@ export function PlayMediatorScene({ mediator, rollFor = rollForTable }: PlayMedi
                     <span id={`${id}-${i}-label`}>
                       {mediatorCopy('exposedLine', {
                         label: step.label,
-                        from: step.cost.from.join(', '),
+                        from: step.cost.from.join(', ')
                       })}
                     </span>
                     {/* How its cost reaches its player: a proposal, or a notice (r4 A9). */}

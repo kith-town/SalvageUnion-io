@@ -26,13 +26,13 @@ type BannerProps = {
  */
 const SEVERITY_PILL: Record<BannerSeverity, CSSProperties> = {
   info: { borderColor: color.wkLine, backgroundColor: color.wkBg, color: color.ink },
-  warn: { borderColor: color.statusWarn, backgroundColor: color.caution25, color: color.ink },
+  warn: { borderColor: color.statusWarn, backgroundColor: color.caution25, color: color.ink }
 }
 
 const ROOT = {
   fontFamily: font.body,
   fontSize: fontSize.caption,
-  color: color.ink,
+  color: color.ink
 } satisfies CSSProperties
 
 const LIST = { display: 'flex', flexDirection: 'column', gap: space[6] } satisfies CSSProperties
@@ -44,18 +44,18 @@ const PILL = {
   borderRadius: radius.card,
   borderStyle: 'solid',
   borderWidth: borderWidth.chrome,
-  padding: `${space[8]} ${space[12]}`,
+  padding: `${space[8]} ${space[12]}`
 } satisfies CSSProperties
 
 const ICON = {
   marginTop: space[2],
-  flexShrink: 0,
+  flexShrink: 0
 } satisfies CSSProperties
 
 /** The severity's icon, from the one icon set at a Compact's Size (K11), never a character. */
 const SEVERITY_ICON: Record<BannerSeverity, LucideIcon> = {
   info: Info,
-  warn: TriangleAlert,
+  warn: TriangleAlert
 }
 
 function SeverityIcon({ severity }: { severity: BannerSeverity }) {

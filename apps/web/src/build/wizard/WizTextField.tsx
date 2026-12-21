@@ -33,7 +33,7 @@ export function WizTextField({
   required = false,
   ariaLabel,
   labelAction,
-  onEnter,
+  onEnter
 }: WizTextFieldProps) {
   const id = useId()
   return (
@@ -45,7 +45,7 @@ export function WizTextField({
           rows={4}
           aria-label={ariaLabel}
           placeholder={placeholder}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={e => onChange(e.target.value)}
         />
       ) : (
         <Input
@@ -55,10 +55,10 @@ export function WizTextField({
           aria-label={ariaLabel}
           placeholder={placeholder}
           required={required}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={e => onChange(e.target.value)}
           onKeyDown={
             onEnter &&
-            ((e) => {
+            (e => {
               if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
               e.preventDefault()
               onEnter()

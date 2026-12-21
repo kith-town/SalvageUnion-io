@@ -32,7 +32,7 @@ function requiredEntityFields(schemaName: EntitySchemaName) {
     id: `fixture-${schemaName}`,
     name: `Fixture ${schemaName}`,
     source: 'Salvage Union Workshop Manual' as const,
-    page: 1,
+    page: 1
   }
 }
 

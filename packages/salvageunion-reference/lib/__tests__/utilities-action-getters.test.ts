@@ -5,7 +5,7 @@ import {
   getChoices,
   getDamage,
   getRange,
-  getTraits,
+  getTraits
 } from '../actionResolution'
 import { getDescription } from '../entityFields'
 import { SalvageUnionReference } from '../index'
@@ -41,14 +41,14 @@ describe('Action Property Getters', () => {
       // the original test deliberately searches for it (dead branch preserved).
       const actionsData: Array<{ id: string; name: string; actionType?: string }> =
         SalvageUnionReference.Actions.all()
-      const testAction = actionsData.find((a) => a.actionType === 'Attack')
+      const testAction = actionsData.find(a => a.actionType === 'Attack')
 
       if (testAction?.actionType) {
         // Entity name must match action name for extraction to work
         const entity = {
           id: 'test',
           name: testAction.name, // Match action name
-          actions: [testAction.name], // Use action name, not object
+          actions: [testAction.name] // Use action name, not object
         }
         expect(getActionType(entity as never)).toBe('Attack')
       }
@@ -58,13 +58,13 @@ describe('Action Property Getters', () => {
       // Checked widening — see the note on the previous test.
       const actionsData: Array<{ id: string; name: string; actionType?: string }> =
         SalvageUnionReference.Actions.all()
-      const testAction = actionsData.find((a) => a.actionType === 'Attack')
+      const testAction = actionsData.find(a => a.actionType === 'Attack')
 
       if (testAction) {
         const entity = {
           id: 'test',
           name: 'Different Entity Name', // Different from action name
-          actions: [testAction.name], // Use action name, not object
+          actions: [testAction.name] // Use action name, not object
         }
         expect(getActionType(entity as never)).toBeUndefined()
       }
@@ -75,16 +75,16 @@ describe('Action Property Getters', () => {
       const actionsData: Array<{ id: string; name: string; actionType?: string }> =
         SalvageUnionReference.Actions.all()
 
-      const matchingAction = actionsData.find((a) => a.actionType === 'Attack')
+      const matchingAction = actionsData.find(a => a.actionType === 'Attack')
       const otherAction = actionsData.find(
-        (a) => a.actionType === 'Reaction' && a.name !== matchingAction?.name
+        a => a.actionType === 'Reaction' && a.name !== matchingAction?.name
       )
 
       if (matchingAction?.actionType && otherAction) {
         const entity = {
           id: 'test-multi-action',
           name: matchingAction.name, // Match one action name
-          actions: [otherAction.name, matchingAction.name], // Multiple actions
+          actions: [otherAction.name, matchingAction.name] // Multiple actions
         }
         expect(getActionType(entity as never)).toBe(matchingAction.actionType)
       }
@@ -103,14 +103,14 @@ describe('Action Property Getters', () => {
 
     test('should extract from action when action name matches entity name', () => {
       const actionsData = SalvageUnionReference.Actions.all()
-      const testAction = actionsData.find((a) => a.range && a.range.length > 0)
+      const testAction = actionsData.find(a => a.range && a.range.length > 0)
 
       if (testAction?.range) {
         // Entity name must match action name for extraction to work
         const entity = {
           id: 'test',
           name: testAction.name, // Match action name
-          actions: [testAction.name], // Use action name, not object
+          actions: [testAction.name] // Use action name, not object
         }
         expect(getRange(entity as never)).toEqual(testAction.range)
       }
@@ -118,13 +118,13 @@ describe('Action Property Getters', () => {
 
     test('should return undefined when action name does not match entity name', () => {
       const actionsData = SalvageUnionReference.Actions.all()
-      const testAction = actionsData.find((a) => a.range && a.range.length > 0)
+      const testAction = actionsData.find(a => a.range && a.range.length > 0)
 
       if (testAction) {
         const entity = {
           id: 'test',
           name: 'Different Entity Name', // Different from action name
-          actions: [testAction.name], // Use action name, not object
+          actions: [testAction.name] // Use action name, not object
         }
         expect(getRange(entity as never)).toBeUndefined()
       }
@@ -143,7 +143,7 @@ describe('Action Property Getters', () => {
     })
 
     test('should get damage from chassis action (base level)', () => {
-      const chassis = SalvageUnionReference.Chassis.all().find((c) => {
+      const chassis = SalvageUnionReference.Chassis.all().find(c => {
         const abilities = getChassisAbilities(c)
         return abilities && abilities.length > 0 && abilities[0]?.damage !== undefined
       })
@@ -155,14 +155,14 @@ describe('Action Property Getters', () => {
 
     test('should extract from action when action name matches entity name', () => {
       const actionsData = SalvageUnionReference.Actions.all()
-      const testAction = actionsData.find((a) => a.damage)
+      const testAction = actionsData.find(a => a.damage)
 
       if (testAction?.damage) {
         // Entity name must match action name for extraction to work
         const entity = {
           id: 'test',
           name: testAction.name, // Match action name
-          actions: [testAction.name], // Use action name, not object
+          actions: [testAction.name] // Use action name, not object
         }
         expect(getDamage(entity as never)).toEqual(testAction.damage)
       }
@@ -170,13 +170,13 @@ describe('Action Property Getters', () => {
 
     test('should return undefined when action name does not match entity name', () => {
       const actionsData = SalvageUnionReference.Actions.all()
-      const testAction = actionsData.find((a) => a.damage)
+      const testAction = actionsData.find(a => a.damage)
 
       if (testAction) {
         const entity = {
           id: 'test',
           name: 'Different Entity Name', // Different from action name
-          actions: [testAction.name], // Use action name, not object
+          actions: [testAction.name] // Use action name, not object
         }
         expect(getDamage(entity as never)).toBeUndefined()
       }
@@ -185,7 +185,7 @@ describe('Action Property Getters', () => {
 
   describe('getTraits', () => {
     test('should get traits from system (action property)', () => {
-      const system = SalvageUnionReference.Systems.all().find((s) => {
+      const system = SalvageUnionReference.Systems.all().find(s => {
         const traits = getTraits(s)
         return traits && traits.length > 0
       })
@@ -206,14 +206,14 @@ describe('Action Property Getters', () => {
 
     test('should extract from action when action name matches entity name', () => {
       const actionsData = SalvageUnionReference.Actions.all()
-      const testAction = actionsData.find((a) => a.traits && a.traits.length > 0)
+      const testAction = actionsData.find(a => a.traits && a.traits.length > 0)
 
       if (testAction?.traits) {
         // Entity name must match action name for extraction to work
         const entity = {
           id: 'test',
           name: testAction.name, // Match action name
-          actions: [testAction.name], // Use action name, not object
+          actions: [testAction.name] // Use action name, not object
         }
         expect(getTraits(entity as never)).toEqual(testAction.traits)
       }
@@ -221,13 +221,13 @@ describe('Action Property Getters', () => {
 
     test('should return undefined when action name does not match entity name', () => {
       const actionsData = SalvageUnionReference.Actions.all()
-      const testAction = actionsData.find((a) => a.traits && a.traits.length > 0)
+      const testAction = actionsData.find(a => a.traits && a.traits.length > 0)
 
       if (testAction) {
         const entity = {
           id: 'test',
           name: 'Different Entity Name', // Different from action name
-          actions: [testAction.name], // Use action name, not object
+          actions: [testAction.name] // Use action name, not object
         }
         expect(getTraits(entity as never)).toBeUndefined()
       }
@@ -236,7 +236,7 @@ describe('Action Property Getters', () => {
 
   describe('getChoices', () => {
     test('should get choices from equipment (action property)', () => {
-      const equipment = SalvageUnionReference.Equipment.all().find((e) => {
+      const equipment = SalvageUnionReference.Equipment.all().find(e => {
         const choices = getChoices(e)
         return choices && choices.length > 0
       })
@@ -256,12 +256,12 @@ describe('Action Property Getters', () => {
     // `name` alone silently dropped its range/damage/traits.
     test('Bio-Rifle equipment resolves facets from its (Equipment)-suffixed action', () => {
       const bioRifle = defined(
-        SalvageUnionReference.Equipment.all().find((e) => 'name' in e && e.name === 'Bio-Rifle')
+        SalvageUnionReference.Equipment.all().find(e => 'name' in e && e.name === 'Bio-Rifle')
       )
       expect(getActionType(bioRifle)).toBe('Turn')
       expect(getRange(bioRifle)).toEqual(['Medium'])
       expect(defined(getDamage(bioRifle)).amount).toBe(4)
-      expect(defined(getTraits(bioRifle)).map((t) => t.type)).toContain('Pinning')
+      expect(defined(getTraits(bioRifle)).map(t => t.type)).toContain('Pinning')
     })
   })
 })

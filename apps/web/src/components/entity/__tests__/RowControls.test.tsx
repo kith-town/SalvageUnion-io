@@ -18,7 +18,7 @@ const MODEL: EntityFormModel = {
   tone: 'pilot',
   facts: [{ key: 'HP', label: 'HP', short: 'HP', value: '8/10' }],
   traits: [],
-  art: { kind: 'none' },
+  art: { kind: 'none' }
 }
 
 const unassign = () => (
@@ -111,10 +111,10 @@ describe('Compact controls', () => {
     const lane = screen.getByRole('button', { name: 'Unassign' }).closest('[data-chip-class]')
     expect(lane?.getAttribute('data-chip-class')).toBe('menu')
     // A bodyless Compact's +MORE (hidden until a chip does not fit, C5) ends it.
-    expect([...(lane?.children ?? [])].map((el) => el.textContent)).toEqual([
+    expect([...(lane?.children ?? [])].map(el => el.textContent)).toEqual([
       'Unassign',
       'More for Ace',
-      '+MORE',
+      '+MORE'
     ])
   })
 

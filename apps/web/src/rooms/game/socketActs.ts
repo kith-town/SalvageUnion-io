@@ -17,13 +17,13 @@ const NONE = z.unknown()
 const ENTRY = z.looseObject({ id: z.string() })
 
 const SALVAGE_AREA_SET = z.object({
-  area: z.object({ name: z.string(), techLevel: z.number(), supply: z.number() }).nullable(),
+  area: z.object({ name: z.string(), techLevel: z.number(), supply: z.number() }).nullable()
 })
 const SALVAGE_AREA_SPEND = z.object({ pilotId: z.string() })
 const SET_PUBLIC = z.object({
   kind: z.enum(['pilot', 'mech', 'crawler', 'npc']),
   appId: z.string(),
-  isPublic: z.boolean(),
+  isPublic: z.boolean()
 })
 
 /** What a wreck's salvage proposal offers the crew (r7 D8): its band, parts and pick. */
@@ -35,10 +35,10 @@ const SALVAGE_OFFER = z.object({
       kind: z.enum(['chassis', 'system', 'module']),
       name: z.string(),
       techLevel: z.number().optional(),
-      salvageValue: z.number(),
+      salvageValue: z.number()
     })
   ),
-  picked: z.array(z.string()),
+  picked: z.array(z.string())
 })
 
 /** A unit made, or deleted, in the room it lives in; its body is the kind's schema's to check. */
@@ -50,8 +50,8 @@ const LINK = z.object({
     type: SoftLinkSchema.shape.type,
     from: EntityRefSchema,
     to: EntityRefSchema,
-    slot: CrewSlotSchema.optional(),
-  }),
+    slot: CrewSlotSchema.optional()
+  })
 })
 
 /** What either room takes for its units: making one, deleting one, and wiring them. */
@@ -59,7 +59,7 @@ const UNIT_ACTS = {
   createUnit: CREATE_UNIT,
   removeUnit: REMOVE_UNIT,
   drawLink: LINK,
-  removeLink: LINK,
+  removeLink: LINK
 }
 
 /** A tray NPC's fight patch (`opposition.ts`'s `TrayPatch`); what each field may hold is the act's to refuse. */
@@ -77,7 +77,7 @@ const TRAY_PATCH = z.object({
   currentHeat: z.number().optional(),
   lastImportantRoll: z.unknown().optional(),
   usesSpent: z.record(z.string(), z.number()).optional(),
-  titanicSpent: z.unknown().optional(),
+  titanicSpent: z.unknown().optional()
 })
 
 const SEAT = z.object({ pilotId: z.string() })
@@ -90,7 +90,7 @@ const SEAT_ACTS = {
   'seats.toggleEffect': SEAT.extend({ ref: z.string() }),
   // `follows`: the step a held one was taken after (r6 A14), refused if the seat moved on.
   'seats.setResolving': SEAT.extend({ resolving: z.unknown(), follows: z.unknown().optional() }),
-  'seats.clearResolving': SEAT.extend({ follows: z.unknown().optional() }),
+  'seats.clearResolving': SEAT.extend({ follows: z.unknown().optional() })
 }
 
 /** A Downtime's moves; solo, `pilotId` names the pilot whose it is. */
@@ -106,8 +106,8 @@ const DOWNTIME_ACTS = {
   'downtime.moveScrap': z.object({
     pilotId: z.string(),
     mechId: z.string().nullable(),
-    crawlerId: z.string(),
-  }),
+    crawlerId: z.string()
+  })
 }
 
 /** A unit's Change Log, as the drawer reads it. */
@@ -126,7 +126,7 @@ export const GAME_SOCKET_ACTS = {
     clear: z.boolean(),
     waves: z.boolean().optional(),
     /** False: a test run, with no group session started for it (r7 C6). */
-    startSession: z.boolean().optional(),
+    startSession: z.boolean().optional()
   }),
   'mediator.bringInWave': z.object({ wave: z.number().int() }),
   'mediator.endEncounter': z.object({ clear: z.boolean().optional() }).optional(),
@@ -140,9 +140,9 @@ export const GAME_SOCKET_ACTS = {
     put: z
       .discriminatedUnion('kind', [
         z.object({ kind: z.literal('npc'), npcId: z.string().min(1) }),
-        z.object({ kind: z.literal('table'), name: z.string().min(1) }),
+        z.object({ kind: z.literal('table'), name: z.string().min(1) })
       ])
-      .nullable(),
+      .nullable()
   }),
   'scenes.hold': z.object({ hold: z.boolean() }),
   'scenes.askRoll': z.object({ pilotId: z.string().min(1), table: z.string().min(1).nullable() }),
@@ -158,7 +158,7 @@ export const GAME_SOCKET_ACTS = {
       day: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/)
-        .optional(),
+        .optional()
     })
     .optional(),
 
@@ -169,7 +169,7 @@ export const GAME_SOCKET_ACTS = {
     field: z.string(),
     after: z.unknown(),
     reason: z.string().optional(),
-    offer: SALVAGE_OFFER.optional(),
+    offer: SALVAGE_OFFER.optional()
   }),
   'ops.accept': z.object({ opId: z.string(), picked: z.array(z.string()).optional() }),
   'ops.decline': z.object({ opId: z.string() }),
@@ -181,15 +181,15 @@ export const GAME_SOCKET_ACTS = {
         field: z.string(),
         after: z.unknown().optional(),
         source: z.string(),
-        ts: z.number(),
+        ts: z.number()
       })
-    ),
+    )
   }),
   'changeLog.broadcast': z.object({ message: z.string() }),
   'changeLog.withdrawAlert': z.object({ alertId: z.string() }),
   'changeLog.reveal': z.object({ rollId: z.string() }),
   'changeLog.forEntity': FOR_ENTITY,
-  'publicSheet.setPublic': SET_PUBLIC,
+  'publicSheet.setPublic': SET_PUBLIC
 } satisfies Partial<Record<GameActName, z.ZodType>>
 
 /** An account room's Shelf: the records its player keeps there, and who may read what. */
@@ -203,10 +203,10 @@ export const SHELF_ACTS = {
   'shelf.setPatternVisibility': z.object({
     patternId: z.string(),
     visibility: z.enum(['private', 'link', 'game']),
-    gameId: z.string().optional(),
+    gameId: z.string().optional()
   }),
   'homebrew.setShared': z.object({ patternId: z.string(), shared: z.boolean() }),
-  'publicSheet.setPublic': SET_PUBLIC,
+  'publicSheet.setPublic': SET_PUBLIC
 }
 
 /** An account room's: its player's units and solo table, its seats, Downtime and salvage area, and its Shelf's records. */
@@ -217,7 +217,7 @@ export const ACCOUNT_SOCKET_ACTS = {
   'salvageAreas.spend': SALVAGE_AREA_SPEND,
   ...SEAT_ACTS,
   ...DOWNTIME_ACTS,
-  'changeLog.forEntity': FOR_ENTITY,
+  'changeLog.forEntity': FOR_ENTITY
 }
 
 type ActMessage = Extract<ClientMessage, { type: 'act' }>

@@ -31,13 +31,13 @@ const FACES = 5
 
 export function ActivityShell({
   activity,
-  children,
+  children
 }: {
   activity: ActivityState
   children: ReactNode
 }) {
   const router = useRouter()
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const pathname = useRouterState({ select: s => s.location.pathname })
   const route = routeInApp(pathname) ?? pathname
   const home = route === ACTIVITY_HOME || route === GAMES_ROOT
   const { openOutside } = activity
@@ -95,7 +95,7 @@ export function ActivityShell({
             {activityCopy('site')}
           </Button>
           <ul className="su-activity-faces" aria-label={activityCopy('atTheTable')}>
-            {faces.map((person) => (
+            {faces.map(person => (
               <li key={person.id} className="su-activity-face" title={person.name}>
                 <img src={person.avatarUrl} alt={person.name} />
               </li>

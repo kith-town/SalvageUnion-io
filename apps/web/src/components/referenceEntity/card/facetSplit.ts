@@ -29,7 +29,7 @@ export type CardFacetCell = {
 export type SplitFacets = { stamps: string[]; facts: StatItem[]; tags: TagItem[] }
 
 export function splitFacets(cells: readonly CardFacetCell[]): SplitFacets {
-  const typeOf = (key: string) => cells.find((c) => c.key === key)?.facet?.actionType
+  const typeOf = (key: string) => cells.find(c => c.key === key)?.facet?.actionType
   const stamps = actionTypeStamps(typeOf('action-type'), typeOf('action-type-mech'))
   const facts: StatItem[] = []
   const tags: TagItem[] = []
@@ -44,7 +44,7 @@ export function splitFacets(cells: readonly CardFacetCell[]): SplitFacets {
         // A Card is no Page: its range is the book's code (`RNG | C`, ruleset §2.6).
         value: cell.facet?.shortValue ?? value,
         group: cell.facet?.group ?? 'action',
-        ...(modified ? { state: 'modified' as const } : {}),
+        ...(modified ? { state: 'modified' as const } : {})
       })
     } else if (kind === 'trait') {
       const mention = cell.facet?.mention
@@ -54,7 +54,7 @@ export function splitFacets(cells: readonly CardFacetCell[]): SplitFacets {
         name: cell.label,
         ...(value !== undefined ? { param: value } : {}),
         ...(ref ? { ref } : {}),
-        ...(modified ? { modified: true } : {}),
+        ...(modified ? { modified: true } : {})
       })
     }
   }

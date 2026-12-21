@@ -104,7 +104,7 @@ export function newsOver(event: TableEvent, events: readonly TableEvent[]): bool
     later.session !== undefined ||
     later.kind === 'downtime' ||
     (later.kind === 'turn' && (event.kind === 'turn' || event.kind === 'roll'))
-  return events.some((later) => later.ts > event.ts && later._id !== event._id && ends(later))
+  return events.some(later => later.ts > event.ts && later._id !== event._id && ends(later))
 }
 
 /**
@@ -127,16 +127,16 @@ export function eventsToTell(
   /** The strip's ruling (`STRIP_PINS`, r8 A2); a test names the other. */
   pins: typeof STRIP_PINS = STRIP_PINS
 ): { tell: TableEvent[]; heard: Heard } {
-  const next = new Map(events.map((event) => [event._id, event.text]))
+  const next = new Map(events.map(event => [event._id, event.text]))
   if (heard === null) return { tell: [], heard: next }
   // Nothing from before the viewer joined is news to them (r8 A4, MD8-14).
   const joined = joinedAt(events, viewerId)
   const tell = events
-    .filter((event) => heard.get(event._id) !== event.text)
-    .filter((event) => event.ts >= joined)
-    .filter((event) => event.actorId !== viewerId)
-    .filter((event) => event.private !== true && event.veiled !== true)
-    .filter((event) => needsALook(event, mediates, pins))
+    .filter(event => heard.get(event._id) !== event.text)
+    .filter(event => event.ts >= joined)
+    .filter(event => event.actorId !== viewerId)
+    .filter(event => event.private !== true && event.veiled !== true)
+    .filter(event => needsALook(event, mediates, pins))
     .sort((a, b) => a.ts - b.ts)
   // An id the stream no longer serves stays heard: a line that scrolled off is never told again.
   return { tell, heard: new Map([...heard, ...next]) }
@@ -155,7 +155,7 @@ export function doneToMine(
 ): TableEvent | null {
   if (heard === null) return null
   const done = events.filter(
-    (event) =>
+    event =>
       event.kind === 'vitals' &&
       event.actorId !== null &&
       event.actorId !== viewerId &&
@@ -203,18 +203,18 @@ export function pinnedSays(event: TableEvent, pinned: PinnedNow, viewerId: strin
 
 /** When the newest group session the stream holds began; 0 with none. */
 function sessionStart(events: readonly TableEvent[]): number {
-  return Math.max(0, ...events.filter((event) => event.session === 'start').map((e) => e.ts))
+  return Math.max(0, ...events.filter(event => event.session === 'start').map(e => e.ts))
 }
 
 /** When the newest group session the stream holds ended; 0 with none. */
 function sessionEnd(events: readonly TableEvent[]): number {
-  return Math.max(0, ...events.filter((event) => event.session === 'end').map((e) => e.ts))
+  return Math.max(0, ...events.filter(event => event.session === 'end').map(e => e.ts))
 }
 
 /** When the viewer joined the Game, as the stream says it; 0 when that line is gone. */
 function joinedAt(events: readonly TableEvent[], viewerId: string | null): number {
-  const joins = events.filter((event) => event.kind === 'join' && event.actorId === viewerId)
-  return Math.max(0, ...joins.map((e) => e.ts))
+  const joins = events.filter(event => event.kind === 'join' && event.actorId === viewerId)
+  return Math.max(0, ...joins.map(e => e.ts))
 }
 
 /**
@@ -232,9 +232,9 @@ export function pinnedAlert(
 ): TableEvent | null {
   const since = Math.max(sessionStart(events), sessionEnd(events), joinedAt(events, viewerId))
   const alerts = events
-    .filter((event) => event.kind === 'alert' && event.actorId !== viewerId)
-    .filter((event) => event.ts >= since)
-    .filter((event) => now - event.ts < ALERT_PINNED_MS && !dismissed.has(event._id))
+    .filter(event => event.kind === 'alert' && event.actorId !== viewerId)
+    .filter(event => event.ts >= since)
+    .filter(event => now - event.ts < ALERT_PINNED_MS && !dismissed.has(event._id))
     .sort((a, b) => b.ts - a.ts)
   return alerts[0] ?? null
 }
@@ -250,7 +250,7 @@ export function pinnedRole(
   viewerId: string | null,
   now: number
 ): TableEvent | null {
-  const last = events.filter((event) => event.kind === 'role').sort((a, b) => b.ts - a.ts)[0]
+  const last = events.filter(event => event.kind === 'role').sort((a, b) => b.ts - a.ts)[0]
   if (last === undefined || last.about !== viewerId || last.actorId === viewerId) return null
   return now - last.ts < ROLE_PINNED_MS && !dismissed.has(last._id) ? last : null
 }
@@ -269,11 +269,11 @@ export function endedSession(
   now: number,
   viewerId: string | null = null
 ): number | null {
-  const last = events.filter((event) => event.session !== undefined).sort((a, b) => b.ts - a.ts)[0]
+  const last = events.filter(event => event.session !== undefined).sort((a, b) => b.ts - a.ts)[0]
   if (last === undefined || last.session !== 'end') return null
   if (viewerId !== null && last.actorId === viewerId) return null
   // Downtime began since: the end is over too (r7 A1).
-  if (events.some((event) => event.kind === 'downtime' && event.ts > last.ts)) return null
+  if (events.some(event => event.kind === 'downtime' && event.ts > last.ts)) return null
   if (joinedAt(events, viewerId) > last.ts || !sameDay(last.ts, now)) return null
   return now - last.ts < ALERT_PINNED_MS ? last.ts : null
 }
@@ -294,7 +294,7 @@ export function onGamePages(
   pilotRoots: readonly string[]
 ): boolean {
   const path = pathname.replace(/\/$/, '')
-  return [gameRoot, ...pilotRoots].some((root) => path === root || path.startsWith(`${root}/`))
+  return [gameRoot, ...pilotRoots].some(root => path === root || path.startsWith(`${root}/`))
 }
 
 /**
@@ -306,7 +306,7 @@ export function gameOfPage(
   pathname: string,
   games: readonly { id: string; root: string; pilotRoots: readonly string[] }[]
 ): string | null {
-  return games.find((game) => onGamePages(pathname, game.root, game.pilotRoots))?.id ?? null
+  return games.find(game => onGamePages(pathname, game.root, game.pilotRoots))?.id ?? null
 }
 
 /**
@@ -344,7 +344,7 @@ const SEVERITY: Record<StackedNotice['rank'], Severity> = {
   alert: 'heed',
   role: 'note',
   turn: 'note',
-  news: 'note',
+  news: 'note'
 }
 
 /** A notice's severity (K19). */
@@ -364,7 +364,7 @@ const TONE: Record<StackedNotice['rank'], 'ink' | 'pilot' | 'bad'> = {
   alert: 'ink',
   role: 'ink',
   turn: 'ink',
-  news: 'ink',
+  news: 'ink'
 }
 
 /** A notice's frame (K19); an acknowledged one wears none (`quiet`). */
@@ -382,7 +382,7 @@ const FIRST: Partial<Record<StackedNotice['rank'], number>> = {
   yours: 1,
   role: 2,
   down: 3,
-  answer: 4,
+  answer: 4
 }
 
 const lead = (notice: StackedNotice): number => FIRST[notice.rank] ?? 5
@@ -419,7 +419,7 @@ export function myTurn<P extends { id: string }>(
   upNow: string | undefined,
   pilots: readonly P[]
 ): P | null {
-  return upNow === undefined ? null : (pilots.find((pilot) => pilot.id === upNow) ?? null)
+  return upNow === undefined ? null : (pilots.find(pilot => pilot.id === upNow) ?? null)
 }
 
 /**
@@ -441,7 +441,7 @@ export function tableTurnLine(
     ...(round === undefined ? [] : [words.round(round.n)]),
     ...(round?.acting === 'pilots' ? [words.pilots] : []),
     ...(round?.acting === 'opposition' ? [words.opposition] : []),
-    ...(upName === null ? [] : [words.up(upName)]),
+    ...(upName === null ? [] : [words.up(upName)])
   ]
   return parts.length === 0 ? null : parts.join(' · ')
 }
@@ -456,9 +456,9 @@ export function passTurnTo(
   upNow: string,
   here: ReadonlySet<string>
 ): string | null {
-  const at = pilots.findIndex((pilot) => pilot.id === upNow)
+  const at = pilots.findIndex(pilot => pilot.id === upNow)
   const after = [...pilots.slice(at + 1), ...pilots.slice(0, Math.max(0, at))]
-  return after.find((pilot) => pilot.holder != null && here.has(pilot.holder))?.id ?? null
+  return after.find(pilot => pilot.holder != null && here.has(pilot.holder))?.id ?? null
 }
 
 /** The tab's title while a Stop Sign is up. */
@@ -491,8 +491,8 @@ export function leavingOnPurpose(gameId: string): () => void {
  * this their Play screen just turns into a solo one.
  */
 export function gamesGone(before: readonly KnownGame[], now: readonly KnownGame[]): KnownGame[] {
-  const still = new Set(now.map((game) => game._id))
-  return before.filter((game) => !still.has(game._id) && !ownLeaving.delete(game._id))
+  const still = new Set(now.map(game => game._id))
+  return before.filter(game => !still.has(game._id) && !ownLeaving.delete(game._id))
 }
 
 /** Games whose Mediator role the viewer is handing on themselves: their own doing, so not announced. */
@@ -543,7 +543,7 @@ export function holdNotice(
     acknowledged: heard.acknowledged,
     acknowledge: heard.acknowledge,
     title: momentCopy('tableHeld'),
-    sig: `hold:${gameId}:${heard.acknowledged}`,
+    sig: `hold:${gameId}:${heard.acknowledged}`
   }
 }
 
@@ -572,6 +572,6 @@ export function askNotice(
     ts: 0,
     title,
     actions: action,
-    sig: `ask:${ask.pilotId}:${ask.table}:${'href' in to ? to.href : to.pending}`,
+    sig: `ask:${ask.pilotId}:${ask.table}:${'href' in to ? to.href : to.pending}`
   }
 }

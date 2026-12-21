@@ -11,7 +11,7 @@ import { useParseTraitReferences } from '../lib/useProseRefs'
 export function TraitProse({
   text,
   as,
-  className,
+  className
 }: {
   text: string
   /** The paragraph it is, when it is one. */

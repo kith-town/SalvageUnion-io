@@ -19,9 +19,9 @@ const serverMocks = await installServerMocks({
     // Relative to `serverMock.ts`, not this file.
     '../../play/PlayMediatorCockpit': () => ({
       PlayMediatorCockpit: ({ gameName }: { gameName: string }) =>
-        createElement('p', null, `Mediating ${gameName}`),
-    }),
-  },
+        createElement('p', null, `Mediating ${gameName}`)
+    })
+  }
 })
 
 const { PlayMediatorGate } = await import('../PlayMediatorGate')
@@ -35,7 +35,7 @@ function renderAs(status: Mode) {
   const state = {
     status,
     canWrite: status === 'live',
-    outdated: false,
+    outdated: false
   }
   return render(
     <SyncContext.Provider value={state}>

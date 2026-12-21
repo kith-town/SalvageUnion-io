@@ -27,46 +27,46 @@ const TERMS: readonly (StatTerm & { names: RegExp })[] = [
     names: /cargo ?capacity$/i,
     name: entityCopy('termCargoCapacity'),
     text: entityCopy('termCargoCapacityIs'),
-    cite: cite(97),
+    cite: cite(97)
   },
   {
     key: 'slots-required',
     names: /slots ?required$/i,
     name: entityCopy('termSlotsRequired'),
     text: entityCopy('termSlotsRequiredIs'),
-    cite: cite(97),
+    cite: cite(97)
   },
   {
     key: 'damage',
     names: /^damage$/i,
     name: entityCopy('termDamage'),
     text: entityCopy('termDamageIs'),
-    cite: cite(241),
+    cite: cite(241)
   },
   {
     key: 'training-points',
     names: /^training-points$/i,
     name: entityCopy('termTrainingPoints'),
     text: entityCopy('termTrainingPointsIs'),
-    cite: cite(23),
+    cite: cite(23)
   },
   {
     key: 'inventory',
     names: /^inventory$/i,
     name: entityCopy('termInventory'),
     text: entityCopy('termInventoryIs'),
-    cite: cite(20),
-  },
+    cite: cite(20)
+  }
 ]
 
 /** The term a fact's key names (a book stat's is `book-<its name>`), or none. */
 export function statTerm(fact: { key: string }): StatTerm | undefined {
-  return TERMS.find((term) => term.names.test(fact.key))
+  return TERMS.find(term => term.names.test(fact.key))
 }
 
 /** The term at a Peek address's id, or none. */
 export function termAt(key: string): StatTerm | undefined {
-  return TERMS.find((term) => term.key === key)
+  return TERMS.find(term => term.key === key)
 }
 
 /** What a class's training costs are counted in. */

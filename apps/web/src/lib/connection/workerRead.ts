@@ -37,7 +37,7 @@ function ask(path: string): Promise<void> {
   if (out !== undefined) return out
   const next = fetch(path, { credentials: 'same-origin' })
     .then(answerOf)
-    .then((value) => {
+    .then(value => {
       answers.set(path, value)
       changed()
     })
@@ -62,7 +62,7 @@ export function useWorkerRead<T>(path: string | null): T | undefined {
 /** Ask again every held read whose address starts with `prefix`. */
 export function refreshWorkerReads(prefix: string): Promise<void> {
   return Promise.all(
-    [...answers.keys()].filter((path) => path.startsWith(prefix)).map((path) => ask(path))
+    [...answers.keys()].filter(path => path.startsWith(prefix)).map(path => ask(path))
   ).then(() => undefined)
 }
 
@@ -72,7 +72,7 @@ export async function workerWrite<T>(path: string, body: unknown = {}): Promise<
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(body)
   })
   return (await answerOf(res)) as T
 }

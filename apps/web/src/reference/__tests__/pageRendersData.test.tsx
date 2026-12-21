@@ -61,7 +61,7 @@ const NOT_TEXT = new Set([
   // A pattern prints on its own page, walked there.
   'patterns',
   // Play tags quote their block's own words, which the page prints in full.
-  'notInPlay',
+  'notInPlay'
 ])
 
 /**
@@ -95,7 +95,7 @@ const NOT_PRINTED: Record<string, string> = {
   // no place on its page.
   'chassis .systems[].preselectedChoices.*': 'known gap: not read by any surface',
   'sources .purchaseLink': "a link: the band's Buy this book",
-  'sources .version': 'known gap: no edition on a source page',
+  'sources .version': 'known gap: no edition on a source page'
 }
 
 /**
@@ -107,9 +107,9 @@ const NOT_PRINTED: Record<string, string> = {
 const REWORDED_BY_THE_ACTION: Record<string, readonly string[]> = {
   '/equipment/custom-sniper-rifle/ .content[].value': [
     'Choose if your Custom Sniper Rifle is',
-    'At each Tech Level, you may select',
+    'At each Tech Level, you may select'
   ],
-  '/equipment/custom-missile-launcher/ .content[].value': ['At each Tech Level, you may select'],
+  '/equipment/custom-missile-launcher/ .content[].value': ['At each Tech Level, you may select']
 }
 
 type Found = { path: string; text: string }
@@ -139,7 +139,7 @@ function walk(x: unknown, path: string, out: Found[], seen: Set<unknown>): void 
     if (NOT_TEXT.has(key)) continue
     // The record's own name is the page's title, outside the card.
     if (path === '' && key === 'name') continue
-    if (key === 'actions' && Array.isArray(value) && value.every((v) => typeof v === 'string')) {
+    if (key === 'actions' && Array.isArray(value) && value.every(v => typeof v === 'string')) {
       for (const name of value as string[]) {
         const action = SalvageUnionReference.Actions.getByName(name)
         if (!action) out.push({ path: `${path}.actions(unresolved)`, text: name })
@@ -206,7 +206,7 @@ function drops(): { missing: Map<string, string[]>; reworded: Set<string> } {
         props: route.props,
         url: new URL(pathname, SITE_URL),
         pathname,
-        builtAssets: {},
+        builtAssets: {}
       }
       const text = pageText(module.page(ctx as never).children, item, pattern)
       const found: Found[] = []
@@ -215,9 +215,9 @@ function drops(): { missing: Map<string, string[]>; reworded: Set<string> } {
         // `[(CHASSIS)]` prints as the host's name, article and all ("The E-Boat"):
         // each run of text around it must print.
         const runs = value.split('[(CHASSIS)]').map(fold)
-        if (runs.every((run) => text.includes(run)) || text.includes(fold(bare(value)))) continue
+        if (runs.every(run => text.includes(run)) || text.includes(fold(bare(value)))) continue
         const page = `${pathname} ${path}`
-        const opening = REWORDED_BY_THE_ACTION[page]?.find((words) => value.startsWith(words))
+        const opening = REWORDED_BY_THE_ACTION[page]?.find(words => value.startsWith(words))
         if (opening) {
           reworded.add(`${page} ${opening}`)
           continue
@@ -243,13 +243,13 @@ describe('every entity page prints its record', () => {
   })
 
   test('every NOT_PRINTED entry still names a real gap', () => {
-    const stale = Object.keys(NOT_PRINTED).filter((key) => !missing.has(key))
+    const stale = Object.keys(NOT_PRINTED).filter(key => !missing.has(key))
     expect(stale).toEqual([])
   })
 
   test('every reworded paragraph is still one the page leaves to its action', () => {
     const stale = Object.entries(REWORDED_BY_THE_ACTION).flatMap(([page, openings]) =>
-      openings.map((opening) => `${page} ${opening}`).filter((key) => !reworded.has(key))
+      openings.map(opening => `${page} ${opening}`).filter(key => !reworded.has(key))
     )
     expect(stale).toEqual([])
   })

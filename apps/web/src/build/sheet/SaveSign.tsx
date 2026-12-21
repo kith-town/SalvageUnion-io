@@ -28,7 +28,7 @@ export function SaveSign() {
       return () => clearTimeout(timer)
     }
     if (state === 'saved') {
-      setShown((was) => (was === 'saving' ? 'saved' : null))
+      setShown(was => (was === 'saving' ? 'saved' : null))
       const timer = setTimeout(() => setShown(null), SAVED_SIGN_MS)
       return () => clearTimeout(timer)
     }

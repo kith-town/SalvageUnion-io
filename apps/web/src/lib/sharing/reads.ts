@@ -99,7 +99,7 @@ export function usePatternGone(appId: string | undefined, ask: boolean): boolean
   const byLink = usePatternByLink(asked ? appId : undefined)
   const crew = useCrewPatterns(asked)
   if (!asked || byLink !== null || crew === undefined) return false
-  return !crew.some((pattern) => pattern.appId === appId)
+  return !crew.some(pattern => pattern.appId === appId)
 }
 
 /**
@@ -117,7 +117,7 @@ export function usePatternElsewhere(
   const byLink = usePatternByLink(asked ? appId : undefined)
   const crew = useCrewPatterns(asked && crewsToo)
   if (!asked) return undefined
-  const body = byLink?.body ?? crew?.find((pattern) => pattern.appId === appId)?.body
+  const body = byLink?.body ?? crew?.find(pattern => pattern.appId === appId)?.body
   const parsed = body === undefined ? undefined : parseMechPattern(body)
   return parsed?.success ? parsed.data : undefined
 }
@@ -160,7 +160,7 @@ export function useSharingAct<A>(
 function refreshHomebrew(): Promise<void> {
   return Promise.all([
     refreshWorkerReads(`${SHARED_PATH}/homebrew/`),
-    refreshWorkerReads(sharedPaths.moderation()),
+    refreshWorkerReads(sharedPaths.moderation())
   ]).then(() => undefined)
 }
 

@@ -47,14 +47,14 @@ function fakeSys(over: Partial<World> = {}): { sys: Sys; world: World } {
     comesUp: new Map(),
     run: () => ok(),
     ending: 'interrupt',
-    ...over,
+    ...over
   }
   let release: (() => void) | undefined
-  const ended = new Promise<void>((resolve) => {
+  const ended = new Promise<void>(resolve => {
     release = resolve
   })
   const sys: Sys = {
-    run: async (cmd) => {
+    run: async cmd => {
       world.calls.push(`run ${cmd.join(' ')}`)
       return world.run(cmd)
     },
@@ -63,10 +63,10 @@ function fakeSys(over: Partial<World> = {}): { sys: Sys; world: World } {
       for (const [url, header] of world.comesUp) world.up.set(url, header)
       return {
         exited: world.ending === 'exit' ? Promise.resolve(1) : ended.then(() => 0),
-        stop: () => world.calls.push('stop'),
+        stop: () => world.calls.push('stop')
       }
     },
-    probe: async (url) => (world.up.has(url) ? world.up.get(url) : undefined),
+    probe: async url => (world.up.has(url) ? world.up.get(url) : undefined),
     sleep: async () => {},
     interrupted: () =>
       world.ending === 'interrupt'
@@ -77,19 +77,19 @@ function fakeSys(over: Partial<World> = {}): { sys: Sys; world: World } {
         newPage: async () => ({
           addInitScript: async () => {
             world.calls.push('force online')
-          },
+          }
         }),
         close: async () => {
           world.calls.push('browser close')
-        },
+        }
       }) as unknown as Browser,
     seed: async (_page, base, account) => {
       world.calls.push(`seed ${base} ${account?.email}`)
       if (world.seedFails) throw new Error('no chrome\nstack')
       return { pilot: '/build/pilots/p', game: '/campaigns/g' }
     },
-    log: (line) => world.logs.push(line),
-    error: (line) => world.errors.push(line),
+    log: line => world.logs.push(line),
+    error: line => world.errors.push(line)
   }
   return { sys, world }
 }
@@ -118,7 +118,7 @@ describe('main', () => {
     expect(JSON.parse(readFileSync(join(state, 'seed.json'), 'utf8'))).toEqual({
       ...SEED_ACCOUNT,
       pilot: '/build/pilots/p',
-      game: '/campaigns/g',
+      game: '/campaigns/g'
     })
     expect(world.logs.at(-1)).toContain('ready:')
     expect(world.calls.at(-1)).toBe('stop')
@@ -127,14 +127,14 @@ describe('main', () => {
     const again = fakeSys({ comesUp: world.comesUp })
     again.world.up.clear()
     expect(await main([], again.sys, s)).toBe(0)
-    expect(again.world.calls.some((c) => c.startsWith('seed'))).toBe(false)
+    expect(again.world.calls.some(c => c.startsWith('seed'))).toBe(false)
 
     // --fresh wipes it.
     writeFileSync(join(state, 'marker'), '')
     const fresh = fakeSys({ comesUp: world.comesUp })
     expect(await main(['--fresh'], fresh.sys, s)).toBe(0)
     expect(existsSync(join(state, 'marker'))).toBe(false)
-    expect(fresh.world.calls.some((c) => c.startsWith('seed'))).toBe(true)
+    expect(fresh.world.calls.some(c => c.startsWith('seed'))).toBe(true)
   })
 
   test('already running: exits 0 without starting anything', async () => {
@@ -178,7 +178,7 @@ describe('main', () => {
     const s = setup()
     const { sys, world } = fakeSys({
       comesUp: new Map([[`${s.dev}/`, s.root]]),
-      run: () => ({ code: 1, stdout: '', stderr: 'offline' }),
+      run: () => ({ code: 1, stdout: '', stderr: 'offline' })
     })
     sys.launch = async () => {
       throw new Error('nope')
@@ -212,7 +212,7 @@ describe('main', () => {
     expect(world.errors[0]).toContain(
       'Chromium could not start: Target page, context or browser has been closed)'
     )
-    expect(world.calls.some((c) => c.includes('playwright install'))).toBe(false)
+    expect(world.calls.some(c => c.includes('playwright install'))).toBe(false)
   })
 
   test('a failed seed warns and the site still runs; a server that exits ends it with 1', async () => {
@@ -220,7 +220,7 @@ describe('main', () => {
     const { sys, world } = fakeSys({
       comesUp: new Map([[`${s.dev}/`, s.root]]),
       seedFails: true,
-      ending: 'exit',
+      ending: 'exit'
     })
     expect(await main([], sys, s)).toBe(1)
     expect(world.errors[0]).toContain('the seed failed, so nothing is signed in (no chrome)')
@@ -234,7 +234,7 @@ describe('realSys', () => {
   const dir = tree({})
   const server = Bun.serve({
     port: 0,
-    fetch: () => new Response('payload', { headers: { [CHECKOUT_HEADER]: '/x' } }),
+    fetch: () => new Response('payload', { headers: { [CHECKOUT_HEADER]: '/x' } })
   })
   afterAll(() => server.stop(true))
   const url = `http://localhost:${server.port}`

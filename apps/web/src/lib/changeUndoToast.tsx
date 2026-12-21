@@ -48,7 +48,7 @@ function arrow(): SVGSVGElement {
     ['stroke-width', '2'],
     ['stroke-linecap', 'round'],
     ['stroke-linejoin', 'round'],
-    ['aria-label', componentsCopy('changedTo')],
+    ['aria-label', componentsCopy('changedTo')]
   ] as const)
     svg.setAttribute(name, value)
   svg.style.display = 'inline-block'
@@ -91,7 +91,7 @@ function watchFocus(): void {
   note(document.activeElement)
   if (watching) return
   watching = true
-  document.addEventListener('focusin', (event) => note(event.target as Element | null))
+  document.addEventListener('focusin', event => note(event.target as Element | null))
 }
 
 export function changeUndoToast({
@@ -101,7 +101,7 @@ export function changeUndoToast({
   to,
   undo,
   did,
-  sheet,
+  sheet
 }: {
   /** The number's own key (`mech:<id>:currentEP`): one line a number. */
   id: string
@@ -120,8 +120,8 @@ export function changeUndoToast({
     id,
     did,
     changes: [{ key: 'value', label, from, to }],
-    undo: (start) => undo(start.value ?? from),
-    ...(sheet && { sheet: { id: sheet.id, fields: { value: sheet.field } } }),
+    undo: start => undo(start.value ?? from),
+    ...(sheet && { sheet: { id: sheet.id, fields: { value: sheet.field } } })
   })
 }
 
@@ -135,7 +135,7 @@ export function changesUndoToast({
   did,
   changes,
   undo,
-  sheet,
+  sheet
 }: {
   id: string
   did?: string
@@ -149,9 +149,9 @@ export function changesUndoToast({
    */
   sheet?: { id: string; fields: Record<string, string> }
 }) {
-  const moved = changes.filter((c) => c.from !== c.to)
+  const moved = changes.filter(c => c.from !== c.to)
   if (moved.length === 0) return
-  const start = Object.fromEntries(changes.map((c) => [c.key, c.from]))
+  const start = Object.fromEntries(changes.map(c => [c.key, c.from]))
   watchFocus()
   open.add(id)
   toast(figuresLine(did, moved), {
@@ -161,7 +161,7 @@ export function changesUndoToast({
       onClick: () => {
         open.delete(id)
         const marks = sheet
-          ? moved.flatMap((c) => {
+          ? moved.flatMap(c => {
               const field = sheet.fields[c.key]
               return field === undefined ? [] : [{ field, to: c.to }]
             })
@@ -169,9 +169,9 @@ export function changesUndoToast({
         if (sheet) stepBackOr(sheet.id, marks, () => undo(start))
         else undo(start)
         if (lastUsed instanceof HTMLElement && lastUsed.isConnected) lastUsed.focus()
-      },
+      }
     },
     onDismiss: () => open.delete(id),
-    onAutoClose: () => open.delete(id),
+    onAutoClose: () => open.delete(id)
   })
 }

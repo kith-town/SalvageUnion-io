@@ -42,7 +42,7 @@ function fromStore<T>(store: {
     async list() {
       await store.getState().hydrate()
       return store.getState().list()
-    },
+    }
   }
 }
 
@@ -64,7 +64,7 @@ export async function buildExportBundle(
     entityStore.hydrate('mech'),
     entityStore.hydrate('crawler'),
     entityStore.hydrate('npc'),
-    entityStore.hydrate('softLink'),
+    entityStore.hydrate('softLink')
   ])
 
   const bundle: ExportBundle = {
@@ -74,11 +74,11 @@ export async function buildExportBundle(
       pilots: entityStore.list('pilot'),
       mechs: entityStore.list('mech'),
       crawlers: entityStore.list('crawler'),
-      npcs: entityStore.list('npc'),
+      npcs: entityStore.list('npc')
     },
     softLinks: entityStore.list('softLink'),
     mechPatterns,
-    encounterNpcs,
+    encounterNpcs
   }
   return bundle
 }
@@ -102,62 +102,62 @@ export async function buildEntityExport(
   await Promise.all([
     entityStore.hydrate(type),
     entityStore.hydrate('softLink'),
-    ...(type === 'pilot' ? [entityStore.hydrate('mech')] : []),
+    ...(type === 'pilot' ? [entityStore.hydrate('mech')] : [])
   ])
 
   const allSoftLinks = entityStore.list('softLink')
-  const attachedLinks = allSoftLinks.filter((l) => l.from.id === id || l.to.id === id)
+  const attachedLinks = allSoftLinks.filter(l => l.from.id === id || l.to.id === id)
 
   const emptyEntities = { pilots: [], mechs: [], crawlers: [], npcs: [] }
 
   switch (type) {
     case 'pilot': {
-      const pilot = entityStore.list('pilot').find((p) => p.id === id)
+      const pilot = entityStore.list('pilot').find(p => p.id === id)
       // The Mech they fly: the far end of their mech-to-pilot link.
       const flown = new Set(
-        attachedLinks.filter((l) => l.type === 'mech-to-pilot').map((l) => l.from.id)
+        attachedLinks.filter(l => l.type === 'mech-to-pilot').map(l => l.from.id)
       )
-      const mechs = pilot ? entityStore.list('mech').filter((m) => flown.has(m.id)) : []
+      const mechs = pilot ? entityStore.list('mech').filter(m => flown.has(m.id)) : []
       return {
         schemaVersion: 2,
         exportedAt: new Date().toISOString(),
         entities: { ...emptyEntities, pilots: pilot ? [pilot] : [], mechs },
         softLinks: attachedLinks,
         mechPatterns: [],
-        encounterNpcs: [],
+        encounterNpcs: []
       }
     }
     case 'mech': {
-      const mech = entityStore.list('mech').find((m) => m.id === id)
+      const mech = entityStore.list('mech').find(m => m.id === id)
       return {
         schemaVersion: 2,
         exportedAt: new Date().toISOString(),
         entities: { ...emptyEntities, mechs: mech ? [mech] : [] },
         softLinks: attachedLinks,
         mechPatterns: [],
-        encounterNpcs: [],
+        encounterNpcs: []
       }
     }
     case 'crawler': {
-      const crawler = entityStore.list('crawler').find((c) => c.id === id)
+      const crawler = entityStore.list('crawler').find(c => c.id === id)
       return {
         schemaVersion: 2,
         exportedAt: new Date().toISOString(),
         entities: { ...emptyEntities, crawlers: crawler ? [crawler] : [] },
         softLinks: attachedLinks,
         mechPatterns: [],
-        encounterNpcs: [],
+        encounterNpcs: []
       }
     }
     case 'npc': {
-      const npc = entityStore.list('npc').find((n) => n.id === id)
+      const npc = entityStore.list('npc').find(n => n.id === id)
       return {
         schemaVersion: 2,
         exportedAt: new Date().toISOString(),
         entities: { ...emptyEntities, npcs: npc ? [npc] : [] },
         softLinks: attachedLinks,
         mechPatterns: [],
-        encounterNpcs: [],
+        encounterNpcs: []
       }
     }
   }
@@ -175,6 +175,6 @@ export function buildPatternExport(pattern: MechPattern): ExportBundle {
     entities: { pilots: [], mechs: [], crawlers: [], npcs: [] },
     softLinks: [],
     mechPatterns: [pattern],
-    encounterNpcs: [],
+    encounterNpcs: []
   }
 }

@@ -42,10 +42,10 @@ function bookLines(level: TechLevel): BookLine[] {
     level.upgradeCost == null
       ? {
           label: referenceCopy('upgrade'),
-          rest: referenceCopy('highestTechLevel', { tech: level.techLevel }),
+          rest: referenceCopy('highestTechLevel', { tech: level.techLevel })
         }
       : { label: referenceCopy('upgrade'), figure: `${level.upgradeCost}×`, rest: scrap },
-    { label: referenceCopy('approximatePopulation'), figure: population(level) },
+    { label: referenceCopy('approximatePopulation'), figure: population(level) }
   ]
 }
 
@@ -53,7 +53,7 @@ export function CrawlerTechLevelPage({ item }: { item: RefEntity }) {
   const ladder = [...SalvageUnionReference.CrawlerTechLevels.all()].sort(
     (a, b) => a.techLevel - b.techLevel
   )
-  const level = ladder.find((rung) => rung.id === item.id)
+  const level = ladder.find(rung => rung.id === item.id)
   if (!level) throw new Error(`${item.id} is not a Union Crawler Tech Level`)
   return (
     <div className="su-tech-level">
@@ -77,7 +77,7 @@ export function CrawlerTechLevelPage({ item }: { item: RefEntity }) {
       <aside className="su-tech-level__ladder" aria-label={referenceCopy('unionCrawlerTechLevels')}>
         <Slab as="h2" label={referenceCopy('techLevels')} />
         <ol className="su-tech-level__rungs">
-          {ladder.map((rung) => {
+          {ladder.map(rung => {
             const here = rung.id === item.id
             return (
               <li key={rung.id} aria-current={here ? 'page' : undefined}>
@@ -89,8 +89,8 @@ export function CrawlerTechLevelPage({ item }: { item: RefEntity }) {
                     : {
                         mode: {
                           kind: 'link' as const,
-                          href: itemHref('crawler-tech-levels', getEntitySlug(rung)),
-                        },
+                          href: itemHref('crawler-tech-levels', getEntitySlug(rung))
+                        }
                       })}
                 />
               </li>

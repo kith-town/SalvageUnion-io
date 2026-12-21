@@ -48,9 +48,9 @@ function mergeRun(run: readonly LogChange[]): LogChange | undefined {
   if (from.before === to.after) return undefined
   return {
     ...newest,
-    id: run.map((change) => change.id).join(MERGED),
+    id: run.map(change => change.id).join(MERGED),
     fields: [{ field: last.field, before: first.before, after: last.after }],
-    lines: [{ ...to, before: from.before }],
+    lines: [{ ...to, before: from.before }]
   }
 }
 
@@ -61,7 +61,7 @@ function mergeRun(run: readonly LogChange[]): LogChange | undefined {
  * `SP 10 → 6`, whose Set back takes the whole run back.
  */
 export function logStory(changes: readonly LogChange[]): LogChange[] {
-  const standing = changes.filter((change) => !change.reverses && !change.reversed)
+  const standing = changes.filter(change => !change.reverses && !change.reversed)
   const story: LogChange[] = []
   let run: LogChange[] = []
   const close = () => {

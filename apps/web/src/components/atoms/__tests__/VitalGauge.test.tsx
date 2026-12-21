@@ -75,7 +75,7 @@ describe('VitalGauge — click to set', () => {
 describe('VitalGauge — slider', () => {
   test.each(['full', 'compact'] as const)(
     'a %s editable gauge is ONE focusable slider carrying the value',
-    (size) => {
+    size => {
       render(<VitalGauge label="Cargo" value={5} max={16} onChange={() => {}} size={size} />)
       const slider = screen.getByRole('slider', { name: 'Cargo' })
       expect(slider.tabIndex).toBe(0)
@@ -109,7 +109,7 @@ describe('VitalGauge — slider', () => {
     const onChange = mock((v: number) => v)
     render(<VitalGauge label="SP" value={9} max={13} onChange={onChange} onMaxChange={() => {}} />)
     fireEvent.keyDown(screen.getByRole('button', { name: /override sp max/i }), {
-      key: 'ArrowUp',
+      key: 'ArrowUp'
     })
     expect(onChange).not.toHaveBeenCalled()
   })
@@ -310,10 +310,10 @@ describe('VitalGauge — danger', () => {
     const segments = Array.from(group.querySelectorAll<HTMLElement>('[data-pip="on"]'))
     expect(segments.length).toBe(9)
     // Segments 8 and 9 (index 7, 8) are past the danger line → red fill.
-    const dangerSegs = segments.filter((s) => must(s).style.backgroundColor === color.statusBad)
+    const dangerSegs = segments.filter(s => must(s).style.backgroundColor === color.statusBad)
     expect(dangerSegs.length).toBe(2)
     // Segments below the danger line keep the accent tone.
-    const toneSegs = segments.filter((s) => must(s).style.backgroundColor === 'var(--tone)')
+    const toneSegs = segments.filter(s => must(s).style.backgroundColor === 'var(--tone)')
     expect(toneSegs.length).toBe(7)
   })
 
@@ -322,9 +322,9 @@ describe('VitalGauge — danger', () => {
     const track = screen.getByRole('img', { name: 'Heat 0 of 8' })
     const unlit = Array.from(track.querySelectorAll<HTMLElement>('[data-pip="off"]'))
     expect(unlit.length).toBe(8)
-    const redline = unlit.filter((s) => must(s).style.borderColor === color.statusBad)
+    const redline = unlit.filter(s => must(s).style.borderColor === color.statusBad)
     expect(redline.length).toBe(3)
-    expect(redline.every((s) => must(s).style.backgroundColor !== color.statusBad)).toBe(true)
+    expect(redline.every(s => must(s).style.backgroundColor !== color.statusBad)).toBe(true)
   })
 })
 
@@ -334,14 +334,14 @@ describe('VitalGauge — compact pip rows', () => {
   test.each([
     [6, [6]],
     [12, [6, 6]],
-    [16, [5, 5, 6]],
+    [16, [5, 5, 6]]
   ])('max %i splits into rows %p', (max, rows) => {
     const { container } = render(
       <VitalGauge size="compact" label="SP" value={1} max={max} readOnly />
     )
     const pips = Array.from(container.querySelectorAll('[data-pip]'))
-    const perRow = Array.from(new Set(pips.map((p) => p.parentElement))).map(
-      (row) => row?.children.length
+    const perRow = Array.from(new Set(pips.map(p => p.parentElement))).map(
+      row => row?.children.length
     )
     expect(perRow).toEqual(rows)
     cleanup()

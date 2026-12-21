@@ -27,7 +27,7 @@ export {
   coreRollBandLabel,
   describeOverloadOutcome,
   describePushOutcome,
-  performCoreRoll,
+  performCoreRoll
 } from './coreMechanic'
 export { isWeaponSystem } from './crawlerSystems'
 export type { CrawlerMutationInput, MechCreationBudget } from './creation'
@@ -51,7 +51,7 @@ export {
   mechCreationBudget,
   PILOT_CREATION_ABILITY_PICKS,
   PILOT_CREATION_EQUIPMENT_PICKS,
-  pilotEquipmentPicksRemaining,
+  pilotEquipmentPicksRemaining
 } from './creation'
 export type { StatBreakdown } from './derivedStats'
 export {
@@ -78,7 +78,7 @@ export {
   pinFor,
   resolveGauge,
   resolvePool,
-  resolvePoolStart,
+  resolvePoolStart
 } from './derivedStats'
 export { grantorsOf, isGrantedOnly } from './grantedOnly'
 export {
@@ -90,7 +90,7 @@ export {
   overloadTableOf,
   PUSH_HEAT,
   performHeatCheck,
-  performPush,
+  performPush
 } from './heatCheck'
 export { enrichPilotSnapshot } from './pilotSnapshot'
 export {
@@ -99,13 +99,13 @@ export {
   resolveCrawlerRef,
   resolveInstalledRef,
   resolveModuleRef,
-  resolveSystemRef,
+  resolveSystemRef
 } from './resolveRefs'
 export { statesMechanicalChange } from './rulesBearing'
 export type {
   AreaSalvageResult,
   MechSalvageBand,
-  MechSalvageResult,
+  MechSalvageResult
 } from './salvage'
 export {
   AREA_SALVAGE_TABLE,
@@ -113,12 +113,12 @@ export {
   halfSalvageValue,
   MECH_SALVAGE_TABLE,
   mechSalvageAllows,
-  mechSalvageResult,
+  mechSalvageResult
 } from './salvage'
 export {
   crawlerTypeDowntimeUpgradeBonus,
   crawlerUpkeepCost,
-  nextTierUpgradeCost,
+  nextTierUpgradeCost
 } from './scrap'
 export { evaluateSoftWarnings } from './softWarnings'
 export type {
@@ -128,6 +128,6 @@ export type {
   PilotSnapshot,
   Roll,
   SoftWarning,
-  SoftWarningContext,
+  SoftWarningContext
 } from './types'
 export { isNumericTechLevel, NUMERIC_TECH_LEVELS, TECH_LEVEL_MAX } from './types'

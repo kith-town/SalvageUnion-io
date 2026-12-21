@@ -9,7 +9,7 @@ const validCrawler = {
   crawlerBays: [{ bayRef: 'command-bay', npcName: 'Old Maddox', npcCurrentHP: 4 }],
   systems: ['system-drill'],
   createdAt: '2026-05-18T00:00:00.000Z',
-  updatedAt: '2026-05-18T00:00:00.000Z',
+  updatedAt: '2026-05-18T00:00:00.000Z'
 }
 
 function omit<T extends object, K extends keyof T>(obj: T, key: K): Omit<T, K> {
@@ -34,14 +34,14 @@ describe('CrawlerSchema', () => {
   test('happy path: crawlerBays tracks per-bay NPC state', () => {
     const result = CrawlerSchema.parse(validCrawler)
     expect(result.crawlerBays).toEqual([
-      { bayRef: 'command-bay', npcName: 'Old Maddox', npcCurrentHP: 4 },
+      { bayRef: 'command-bay', npcName: 'Old Maddox', npcCurrentHP: 4 }
     ])
   })
 
   test('happy path: crawlerBays entry only requires bayRef', () => {
     const result = CrawlerSchema.parse({
       ...validCrawler,
-      crawlerBays: [{ bayRef: 'mech-bay' }],
+      crawlerBays: [{ bayRef: 'mech-bay' }]
     })
     expect(result.crawlerBays).toEqual([{ bayRef: 'mech-bay' }])
   })
@@ -55,11 +55,11 @@ describe('CrawlerSchema', () => {
     const result = CrawlerSchema.parse({
       ...validCrawler,
       bayChoices: {
-        'armament-bay': { 'weapon-choice': ['Autocannon'] },
-      },
+        'armament-bay': { 'weapon-choice': ['Autocannon'] }
+      }
     })
     expect(result.bayChoices).toEqual({
-      'armament-bay': { 'weapon-choice': ['Autocannon'] },
+      'armament-bay': { 'weapon-choice': ['Autocannon'] }
     })
   })
 
@@ -78,8 +78,8 @@ describe('CrawlerSchema', () => {
         npcCurrentHP: 8,
         npcDescription: 'A scarred veteran.',
         npcFacts: ['Owes a debt'],
-        condition: 'damaged',
-      },
+        condition: 'damaged'
+      }
     })
     expect(result.type).toBe('battle-type-id')
     expect(result.typeNpc).toEqual({
@@ -87,7 +87,7 @@ describe('CrawlerSchema', () => {
       npcCurrentHP: 8,
       npcDescription: 'A scarred veteran.',
       npcFacts: ['Owes a debt'],
-      condition: 'damaged',
+      condition: 'damaged'
     })
   })
 

@@ -60,9 +60,9 @@ describe('the session', () => {
       account: async () => null,
       rows: async () => [],
       write: async () => {},
-      drop: async (keepWaiting) => {
+      drop: async keepWaiting => {
         drops.push(keepWaiting === true)
-      },
+      }
     })
     const view = render(tree('offline'))
     await act(async () => view.rerender(tree('signedOut')))
@@ -77,13 +77,13 @@ describe('the session', () => {
       row: pilotFixture({ id: 'p1', name: 'Kept' }),
       version: 1,
       headSeq: 1,
-      scopes: ['account' as const],
+      scopes: ['account' as const]
     }
     setReplicaStorage({
       account: async () => 'u1',
       rows: async () => [kept],
       write: async () => {},
-      drop: async () => {},
+      drop: async () => {}
     })
 
     // What `SyncProvider` publishes to the replica's writers.
@@ -93,7 +93,7 @@ describe('the session', () => {
     await act(async () => {
       await useUnits.getState().hydrate('pilot')
     })
-    expect(getView().pilots.map((p) => p.name)).toEqual(['Kept'])
+    expect(getView().pilots.map(p => p.name)).toEqual(['Kept'])
     expect(getView().hydrated.mechs).toBe(true)
   })
 

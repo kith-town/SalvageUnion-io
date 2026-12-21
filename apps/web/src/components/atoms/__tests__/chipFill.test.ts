@@ -11,7 +11,7 @@ describe('overflowPlan', () => {
   test('nothing leaves when every chip fits beside the name', () => {
     expect(overflowPlan([20, 20, 20], [false, false, true], 100, 200, 4)).toEqual({
       out: [false, false, false],
-      more: false,
+      more: false
     })
   })
 
@@ -19,7 +19,7 @@ describe('overflowPlan', () => {
     // 100 + 4 + 20 (kept) = 124; + 34 = 158 fits; + 44 = 202 does not.
     expect(overflowPlan([50, 40, 30, 20], [false, false, false, true], 100, 200, 4)).toEqual({
       out: [true, true, false, false],
-      more: false,
+      more: false
     })
   })
 
@@ -27,7 +27,7 @@ describe('overflowPlan', () => {
     expect(overflowPlan([5, 90, 10], [false, false, true], 100, 150, 4).out).toEqual([
       false,
       true,
-      false,
+      false
     ])
   })
 
@@ -38,7 +38,7 @@ describe('overflowPlan', () => {
         false,
         true,
         false,
-        false,
+        false
       ]).out
     ).toEqual([false, false, true, true])
   })
@@ -48,7 +48,7 @@ describe('overflowPlan', () => {
       overflowPlan([20, 120, 10], [true, false, false], 100, 150, 4, undefined, [
         false,
         true,
-        false,
+        false
       ]).out
     ).toEqual([false, true, false])
   })
@@ -58,7 +58,7 @@ describe('overflowPlan', () => {
       false,
       true,
       false,
-      false,
+      false
     ])
   })
 
@@ -66,7 +66,7 @@ describe('overflowPlan', () => {
     // 100 + 24 (kept) + 29 (+MORE) = 153; + 34 = 187 fits; + 44 does not.
     expect(overflowPlan([50, 40, 30, 20], [false, false, false, true], 100, 200, 4, 25)).toEqual({
       out: [true, true, false, false],
-      more: true,
+      more: true
     })
     expect(overflowPlan([20], [false], 100, 200, 4, 25)).toEqual({ out: [false], more: false })
   })
@@ -135,7 +135,7 @@ function menuDoor(): HTMLElement {
 
 const items = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('[data-fill-item]')]
 const out = (el: HTMLElement) =>
-  [...el.querySelectorAll<HTMLElement>('[data-fill-out]')].map((chip) => chip.textContent)
+  [...el.querySelectorAll<HTMLElement>('[data-fill-out]')].map(chip => chip.textContent)
 const prop = (el: HTMLElement, name: string) => el.style.getPropertyValue(name)
 
 describe('watchChipFill', () => {
@@ -146,11 +146,11 @@ describe('watchChipFill', () => {
   test('orders every chip from the end, all beside the name when they fit', () => {
     const { el } = head([20, 20, 20], { room: 200, name: 100, route: 'body' })
     const stop = watchChipFill(el)
-    expect(items(el).map((item) => prop(item, '--su-fill'))).toEqual(['3', '2', '1'])
+    expect(items(el).map(item => prop(item, '--su-fill'))).toEqual(['3', '2', '1'])
     expect(prop(el, '--su-beside')).toBe('3')
     expect(prop(el, '--su-items')).toBe('3')
     expect(prop(el, '--su-name-basis')).toBe('auto')
-    expect(items(el).every((item) => item.hasAttribute('data-fill-line'))).toBe(true)
+    expect(items(el).every(item => item.hasAttribute('data-fill-line'))).toBe(true)
     expect(out(el)).toEqual([])
     // Watched once: a second watch is a no-op.
     watchChipFill(el)()
@@ -254,9 +254,9 @@ describe('watchChipFill', () => {
     watchStaticChipFill()
     expect(document.documentElement.hasAttribute('data-chip-fitting')).toBe(true)
     while (document.documentElement.hasAttribute('data-chip-fitting')) {
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await new Promise(resolve => setTimeout(resolve, 0))
     }
-    expect(heads.map((el) => prop(el, '--su-beside'))).toEqual(Array(6).fill('2'))
+    expect(heads.map(el => prop(el, '--su-beside'))).toEqual(Array(6).fill('2'))
   })
 
   test('heads the browser skips (content-visibility) are not measured to place them, and fit in later turns', async () => {
@@ -274,11 +274,11 @@ describe('watchChipFill', () => {
     }
     watchStaticChipFill()
     expect(placed).toBe(0)
-    expect(heads.map((el) => prop(el, '--su-beside'))).toEqual(Array(6).fill(''))
+    expect(heads.map(el => prop(el, '--su-beside'))).toEqual(Array(6).fill(''))
     while (document.documentElement.hasAttribute('data-chip-fitting')) {
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await new Promise(resolve => setTimeout(resolve, 0))
     }
-    expect(heads.map((el) => prop(el, '--su-beside'))).toEqual(Array(6).fill('2'))
+    expect(heads.map(el => prop(el, '--su-beside'))).toEqual(Array(6).fill('2'))
   })
 
   test('a head with no name is left alone', () => {

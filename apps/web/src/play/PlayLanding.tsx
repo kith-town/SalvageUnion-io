@@ -62,7 +62,7 @@ import {
   SlabSection,
   Stat,
   Text,
-  tokens,
+  tokens
 } from '../components/index'
 import { RoutePending } from '../components/shared/RouteFallbacks'
 import { useGo } from '../components/shared/useGo'
@@ -101,7 +101,7 @@ const ITEM = { listStyle: 'none', minWidth: 0 } satisfies CSSProperties
 const BODY = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[32],
+  gap: tokens.space[32]
 } satisfies CSSProperties
 
 /** The Your Games shelf's controls, at its rule's end. */
@@ -110,7 +110,7 @@ const CONTROLS = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[8],
-  justifyContent: 'flex-end',
+  justifyContent: 'flex-end'
 } satisfies CSSProperties
 
 const JOIN = {
@@ -118,7 +118,7 @@ const JOIN = {
   flexDirection: 'column',
   gap: tokens.space[12],
   margin: 0,
-  padding: tokens.space[20],
+  padding: tokens.space[20]
 } satisfies CSSProperties
 
 const JOIN_TEXT = { margin: 0 } satisfies CSSProperties
@@ -127,7 +127,7 @@ const JOIN_ROW = {
   alignItems: 'flex-start',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const JOIN_FIELD = {
@@ -135,7 +135,7 @@ const JOIN_FIELD = {
   flex: '1 1 14rem',
   flexDirection: 'column',
   gap: tokens.space[4],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 const JOIN_INPUT = { height: 'var(--size-compact)', width: '100%' } satisfies CSSProperties
@@ -150,20 +150,20 @@ const AT_THE_TABLE: readonly StartHereStep[] = [
     key: 'pilot',
     title: playCopy('runYourPilot'),
     tone: 'pilot',
-    body: playCopy('runYourPilotBody'),
+    body: playCopy('runYourPilotBody')
   },
   {
     key: 'table',
     title: playCopy('shareOneTable'),
     tone: 'crawler',
-    body: playCopy('shareOneTableBody'),
+    body: playCopy('shareOneTableBody')
   },
   {
     key: 'mediate',
     title: playCopy('mediate'),
     tone: 'ink',
-    body: playCopy('mediateBody'),
-  },
+    body: playCopy('mediateBody')
+  }
 ]
 
 /** A tile's art from R2, by its object key. */
@@ -180,7 +180,7 @@ const JOIN_ROUTE = '/campaigns/#join'
 const AT_THE_TABLE_ART = [
   tileArt('classes/scout.webp', playCopy('artScout')),
   tileArt('chassis/mazona.webp', playCopy('artMazona')),
-  tileArt('bio-titans/scylla.webp', playCopy('artScylla')),
+  tileArt('bio-titans/scylla.webp', playCopy('artScylla'))
 ]
 
 /**
@@ -267,14 +267,14 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
   // The Kit is a Mediator's (r8 C8, LG8-19): shown to whoever runs a table,
   // and to anyone whose Kit already holds something, so nothing made is out of reach.
   const npcs = useOwnUnits('npc')
-  const encounters = useEncounters((s) => s.encounters)
+  const encounters = useEncounters(s => s.encounters)
   const showsKit =
     connected &&
-    ((games ?? []).some((g) => g.mediator || g.tableRunner) ||
+    ((games ?? []).some(g => g.mediator || g.tableRunner) ||
       npcs.length > 0 ||
       encounters.length > 0)
   const channelOf = new Map(
-    (channels?.games ?? []).map((g) => [g.gameId, channelTag(g.binding)] as const)
+    (channels?.games ?? []).map(g => [g.gameId, channelTag(g.binding)] as const)
   )
 
   return (
@@ -309,14 +309,14 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
             )
           }
         >
-          {games?.map((game) => (
+          {games?.map(game => (
             <PlayGameItem
               key={game._id}
               game={game}
               // The seat's door is told apart by callsign when there are several (`gameDoors`).
-              pilots={gamePilots(pilots, game._id).map((p) => ({
+              pilots={gamePilots(pilots, game._id).map(p => ({
                 id: p.id,
-                name: pilotCallsign(p),
+                name: pilotCallsign(p)
               }))}
               channel={channelOf.get(game._id) ?? null}
             />
@@ -418,7 +418,7 @@ function JoinGame() {
                 aria-label={playCopy('inviteLink')}
                 placeholder={playCopy('pasteAnInviteLink')}
                 value={pasted}
-                onChange={(e) => {
+                onChange={e => {
                   setPasted(e.target.value)
                   setWrong(false)
                 }}
@@ -457,9 +457,9 @@ function useCampaign(game: GameSummary) {
     endedAt === null ? null : todayDay(new Date(endedAt))
   )
   return {
-    pending: (waiting?.length ?? 0) + (sent ?? []).filter((p) => p.state === 'proposed').length,
+    pending: (waiting?.length ?? 0) + (sent ?? []).filter(p => p.state === 'proposed').length,
     played: endedAt === null ? null : formatAgo(endedAt, Date.now()),
-    next: plans.next,
+    next: plans.next
   }
 }
 
@@ -472,7 +472,7 @@ function useCampaign(game: GameSummary) {
 export function PlayGameItem({
   game,
   pilots,
-  channel,
+  channel
 }: {
   game: GameSummary
   pilots: readonly { id: string; name: string }[]
@@ -498,7 +498,7 @@ export function PlayGameItem({
             crawlers: listing.crawlers,
             primaryCrawlerId: listing.primaryCrawlerId,
             pilots: vitals.pilots,
-            mechs: vitals.mechs,
+            mechs: vitals.mechs
           },
           viewerId,
           game.mediator || game.tableRunner
@@ -514,7 +514,7 @@ export function PlayGameItem({
         // row when they don't fit beside it.
         wholeName
         mode={{ kind: 'link', href: gamePath(game._id) }}
-        labels={chips.map((chip) => (
+        labels={chips.map(chip => (
           <Stat key={chip.key} label={chip.label} value={chip.value} size="mini" />
         ))}
         {...(crew.length > 0 ? { linked: crew } : {})}
@@ -536,7 +536,7 @@ export function PlayGameItem({
                     data-role-door=""
                     disabled={session === null || !session.canWrite || session.pending}
                     onClick={() => {
-                      void session?.start().then((started) => {
+                      void session?.start().then(started => {
                         if (started) go(door.href)
                       })
                     }}

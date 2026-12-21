@@ -25,7 +25,7 @@ export function interleaveBody({
   renderChoice,
   bonusNode,
   bonusAnchored,
-  prose,
+  prose
 }: {
   blocks: AnchoredContentBlock[]
   choices: RefObjectChoice[]
@@ -39,7 +39,7 @@ export function interleaveBody({
   prose: CardProseContext
 }): ReactNode[] {
   const nodes: ReactNode[] = []
-  const choiceById = new Map(choices.map((c) => [c.id, c] as const))
+  const choiceById = new Map(choices.map(c => [c.id, c] as const))
   const rendered = new Set<string>()
   let buffer: RefObjectContentBlock[] = []
   let seg = 0

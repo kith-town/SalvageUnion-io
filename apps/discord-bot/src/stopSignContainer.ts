@@ -19,7 +19,7 @@ export function stopSignContainer(): ContainerData {
     blocks: [
       { kind: 'text', content: `## ${words.title}` },
       { kind: 'text', content: words.body },
-      { kind: 'text', content: `-# ${words.note}` },
-    ],
+      { kind: 'text', content: `-# ${words.note}` }
+    ]
   }
 }

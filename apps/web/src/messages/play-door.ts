@@ -18,5 +18,5 @@ export const playDoorCopy = messages({
   joinSessionAs: 'Join session as {name}',
   openTableAs: 'Open table as {name}',
   joinSessionAsIn: 'Join session as {name} in {game}',
-  openTableAsIn: 'Open table as {name} in {game}',
+  openTableAsIn: 'Open table as {name} in {game}'
 })

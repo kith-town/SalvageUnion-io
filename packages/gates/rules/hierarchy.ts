@@ -26,12 +26,13 @@ const SRC = 'apps/web/src'
 const RETIRED = ['xs', 'sm', 'base', 'lg', 'xl', '2xl', 'note', 'display']
 
 const RETIRED_SCRIPT = new RegExp(
-  `fontSize\\.(?:${RETIRED.filter((r) => /^\w+$/.test(r)).join('|')})\\b|fontSize\\[['"]2xl['"]\\]`
+  `fontSize\\.(?:${RETIRED.filter(r => /^\w+$/.test(r)).join('|')})\\b|fontSize\\[['"]2xl['"]\\]`
 )
 const RETIRED_VAR = new RegExp(`var\\(--text-(?:${RETIRED.join('|')})\\)`)
 const LITERAL_CSS = /font-size:\s*-?[\d.]+(?:px|rem|em)\b/
 const OG_SELECTOR = /[-_]og\b|'og'/
-const LITERAL_SCRIPT = /fontSize:\s*['"`]?-?[\d.]+(?:px|rem|em)?['"`]?\s*[,}]/
+/** The last property of a style object has no comma after it: its line, or a comment, ends the value. */
+const LITERAL_SCRIPT = /fontSize:\s*['"`]?-?[\d.]+(?:px|rem|em)?['"`]?\s*(?:[,}]|\/\*|$)/
 
 /** The ladder's own home, the browser reset, and the link preview's (chrome K12), which draws at its own sizes. */
 const OWNERS = [
@@ -41,7 +42,7 @@ const OWNERS = [
   'apps/web/src/components/compositions/OgCard.tsx',
   'apps/web/src/components/compositions/BrandCard.tsx',
   'apps/web/src/components/shared/LinkPreviewSurface.tsx',
-  'apps/web/src/components/islands/OgCardIsland.tsx',
+  'apps/web/src/components/islands/OgCardIsland.tsx'
 ]
 
 const isTest = (rel: string) => rel.split('/').includes('__tests__') || /\.test\.tsx?$/.test(rel)
@@ -54,7 +55,7 @@ function codeOf(line: string): string {
 }
 
 export function fontSizeFindings(rel: string, source: string): Finding[] {
-  if (OWNERS.some((o) => rel.startsWith(o))) return []
+  if (OWNERS.some(o => rel.startsWith(o))) return []
   const out: Finding[] = []
   const css = rel.endsWith('.css')
   // A stylesheet rule for the link preview (`og` in its selector) is the preview's own scale.
@@ -71,7 +72,7 @@ export function fontSizeFindings(rel: string, source: string): Finding[] {
       out.push({
         file: rel,
         line: i + 1,
-        detail: `\`${hit.trim()}\`: a size off the type ladder (§4.8)`,
+        detail: `\`${hit.trim()}\`: a size off the type ladder (§4.8)`
       })
     }
   })
@@ -82,11 +83,11 @@ export function bareAppLinkFindings(rel: string, source: string): Finding[] {
   if (!source.includes('<AppLink')) return []
   const tree = parseTsx(rel, source)
   const out: Finding[] = []
-  walk(tree.program, (node) => {
+  walk(tree.program, node => {
     if (node.type !== 'JSXElement' || elementName(node) !== 'AppLink') return undefined
     const children = Array.isArray(node.children) ? node.children.filter(isNode) : []
     const words = children.every(
-      (c) =>
+      c =>
         c.type === 'JSXText' ||
         (c.type === 'JSXExpressionContainer' &&
           isNode(c.expression) &&
@@ -100,7 +101,7 @@ export function bareAppLinkFindings(rel: string, source: string): Finding[] {
         file: rel,
         line: tree.lineOf(node.start),
         detail:
-          'an AppLink of plain words: a standalone link is `Button href`, one in prose `InlineRef` (R54)',
+          'an AppLink of plain words: a standalone link is `Button href`, one in prose `InlineRef` (R54)'
       })
     }
     return undefined
@@ -113,18 +114,18 @@ const RULES: readonly Rule[] = [
     id: 'font-size-rung',
     mode: 'zero',
     rule: 'ruleset §4.8 — every font size is a rung of the type ladder (`--text-*`)',
-    fix: 'Use a rung: badge 11, chip 12, caption 13, body 14, lede 16, readout 17, title 22, display 31, hero 38, chapter 64 (`fontSize.*`, `var(--text-*)`). The rem aliases, `note` and the 26px `display` are retired; no literal size.',
+    fix: 'Use a rung: badge 11, chip 12, caption 13, body 14, lede 16, readout 17, title 22, display 31, hero 38, chapter 64 (`fontSize.*`, `var(--text-*)`). The rem aliases, `note` and the 26px `display` are retired; no literal size.'
   },
   {
     id: 'bare-applink',
     mode: 'zero',
     rule: 'hard rule R54 — a link looks like a link',
-    fix: 'Draw a standalone link as `<Button href>`, a link in a sentence as `InlineRef`; an `AppLink` wraps a whole card or row, never bare words.',
-  },
+    fix: 'Draw a standalone link as `<Button href>`, a link in a sentence as `InlineRef`; an `AppLink` wraps a whole card or row, never bare words.'
+  }
 ]
 
 function sources(root: string): string[] {
-  return listFiles(root, [SRC], ['.ts', '.tsx', '.css']).filter((rel) => !isTest(rel))
+  return listFiles(root, [SRC], ['.ts', '.tsx', '.css']).filter(rel => !isTest(rel))
 }
 
 /** About 1,100 files today; a scan that finds far fewer has lost its way. */
@@ -147,5 +148,5 @@ export const hierarchy: RuleSet = {
     }
     return { 'font-size-rung': sizes, 'bare-applink': links }
   },
-  exemptionsLive: 'packages/gates/rules/hierarchy.ts (OWNERS)',
+  exemptionsLive: 'packages/gates/rules/hierarchy.ts (OWNERS)'
 }

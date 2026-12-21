@@ -23,7 +23,7 @@ import {
   crawlerFixture,
   FIXTURE_NOW,
   mechFixture,
-  pilotFixture,
+  pilotFixture
 } from '../../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 
@@ -37,7 +37,7 @@ const serverMocks = await installServerMocks({
   call: (name, args) => {
     if (failWrites) throw new Error('entities.move answered 500')
     serverWrites.push({ name, args: args as Record<string, unknown> })
-  },
+  }
 })
 
 const { MoveToContainerControl } = await import('../MoveToContainerControl')
@@ -55,7 +55,7 @@ afterAll(() => {
 
 const GAMES = [
   { _id: 'g1', name: 'Union Crawler #430' },
-  { _id: 'g2', name: 'The Long Haul' },
+  { _id: 'g2', name: 'The Long Haul' }
 ]
 
 const wrap = (ui: ReactNode) => render(<SyncProvider>{ui}</SyncProvider>)
@@ -109,7 +109,7 @@ async function pairedWithShelfMech() {
     type: 'mech-to-pilot',
     from: { type: 'mech', id: 'm1' },
     to: { type: 'pilot', id: 'p1' },
-    createdAt: FIXTURE_NOW,
+    createdAt: FIXTURE_NOW
   })
 }
 
@@ -123,11 +123,11 @@ async function crewingShelfCrawler() {
     type: 'pilot-to-crawler',
     from: { type: 'pilot', id: 'p1' },
     to: { type: 'crawler', id: 'c1' },
-    createdAt: FIXTURE_NOW,
+    createdAt: FIXTURE_NOW
   })
 }
 
-const linkIds = () => useUnits.getState().softLinks.map((l) => l.id)
+const linkIds = () => useUnits.getState().softLinks.map(l => l.id)
 
 describe('MoveToContainerControl', () => {
   test('renders nothing for somebody who is not signed in', () => {
@@ -149,7 +149,7 @@ describe('MoveToContainerControl', () => {
     )
 
     fireEvent.change(screen.getByLabelText('Move to a Game or your Training Bay'), {
-      target: { value: 'game:g1' },
+      target: { value: 'game:g1' }
     })
 
     await waitFor(() => expect(changed).toBe(1))
@@ -160,12 +160,12 @@ describe('MoveToContainerControl', () => {
     const pilots = useUnits.getState().list('pilot')
     // One entity, moved — never a copy. A copy would leave two of the same
     // character with no way to tell which one the table can see.
-    expect(pilots.map((p) => [p.id, p.gameId])).toEqual([['p1', 'g1']])
+    expect(pilots.map(p => [p.id, p.gameId])).toEqual([['p1', 'g1']])
     // A move is a handoff between rooms (`entities.move`).
-    expect(serverWrites.find((w) => w.name === 'entities.move')?.args).toEqual({
+    expect(serverWrites.find(w => w.name === 'entities.move')?.args).toEqual({
       kind: 'pilot',
       appId: 'p1',
-      gameId: 'g1',
+      gameId: 'g1'
     })
   })
 
@@ -173,8 +173,8 @@ describe('MoveToContainerControl', () => {
     setQueryAnswers({
       'games.listMine': [
         { _id: 'g1', name: 'Run by me', tableRunner: true },
-        { _id: 'g2', name: 'Not mine to run', tableRunner: false },
-      ],
+        { _id: 'g2', name: 'Not mine to run', tableRunner: false }
+      ]
     })
     const crawler = crawlerFixture({ id: 'c1', gameId: null })
     setSyncStatus('live')
@@ -191,15 +191,15 @@ describe('MoveToContainerControl', () => {
 
     const select = screen.getByLabelText('Move to a Game or your Training Bay') as HTMLSelectElement
     // Only a Game this user runs is on offer for a crawler (ADR-037).
-    expect([...select.options].map((o) => o.textContent)).toEqual(['Training Bay', 'Run by me'])
+    expect([...select.options].map(o => o.textContent)).toEqual(['Training Bay', 'Run by me'])
 
     fireEvent.change(select, { target: { value: 'game:g1' } })
 
     await waitFor(() => expect(changed).toBe(1))
-    expect(serverWrites.find((w) => w.name === 'entities.move')?.args).toEqual({
+    expect(serverWrites.find(w => w.name === 'entities.move')?.args).toEqual({
       kind: 'crawler',
       appId: 'c1',
-      gameId: 'g1',
+      gameId: 'g1'
     })
   })
 
@@ -213,7 +213,7 @@ describe('MoveToContainerControl', () => {
       />
     )
     const select = screen.getByLabelText('Move to a Game or your Training Bay') as HTMLSelectElement
-    expect([...select.options].map((o) => o.textContent)).toEqual(['Not mine'])
+    expect([...select.options].map(o => o.textContent)).toEqual(['Not mine'])
     expect(select.disabled).toBe(true)
   })
 
@@ -283,10 +283,10 @@ describe('MoveToContainerControl — moving into a Game clears an assignment', (
     await waitFor(() => expect(changed).toBe(1))
     expect(gameIdOf()).toBe('g1')
     expect(linkIds()).toEqual([])
-    expect(serverWrites.find((w) => w.name === 'entities.move')?.args).toEqual({
+    expect(serverWrites.find(w => w.name === 'entities.move')?.args).toEqual({
       kind: 'pilot',
       appId: 'p1',
-      gameId: 'g1',
+      gameId: 'g1'
     })
   })
 })
@@ -297,7 +297,7 @@ describe('MoveToContainerControl — taking a build out of a Game', () => {
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
     fireEvent.change(screen.getByLabelText('Move to a Game or your Training Bay'), {
-      target: { value: 'shelf' },
+      target: { value: 'shelf' }
     })
 
     const dialog = screen.getByRole('alertdialog')
@@ -316,7 +316,7 @@ describe('MoveToContainerControl — taking a build out of a Game', () => {
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
     fireEvent.change(screen.getByLabelText('Move to a Game or your Training Bay'), {
-      target: { value: 'shelf' },
+      target: { value: 'shelf' }
     })
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
@@ -334,7 +334,7 @@ describe('MoveToContainerControl — taking a build out of a Game', () => {
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
     fireEvent.change(screen.getByLabelText('Move to a Game or your Training Bay'), {
-      target: { value: 'shelf' },
+      target: { value: 'shelf' }
     })
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Move to your Training Bay' }))
@@ -342,10 +342,10 @@ describe('MoveToContainerControl — taking a build out of a Game', () => {
 
     await waitFor(() => expect(gameIdOf()).toBeNull())
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(serverWrites.find((w) => w.name === 'entities.move')?.args).toEqual({
+    expect(serverWrites.find(w => w.name === 'entities.move')?.args).toEqual({
       kind: 'pilot',
       appId: 'p1',
-      gameId: null,
+      gameId: null
     })
   })
 
@@ -354,7 +354,7 @@ describe('MoveToContainerControl — taking a build out of a Game', () => {
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
     fireEvent.change(screen.getByLabelText('Move to a Game or your Training Bay'), {
-      target: { value: 'game:g2' },
+      target: { value: 'game:g2' }
     })
 
     const dialog = screen.getByRole('alertdialog')
@@ -368,7 +368,7 @@ describe('MoveToContainerControl — taking a build out of a Game', () => {
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
     fireEvent.change(screen.getByLabelText('Move to a Game or your Training Bay'), {
-      target: { value: 'shelf' },
+      target: { value: 'shelf' }
     })
     failWrites = true
     await act(async () => {
@@ -397,22 +397,22 @@ function DialogHarness(props: DialogProps) {
 }
 
 /** `GAMES`, with who runs each — the shape the move rules read. */
-const GAMES_RUN = GAMES.map((g) => ({ ...g, tableRunner: false }))
+const GAMES_RUN = GAMES.map(g => ({ ...g, tableRunner: false }))
 
 describe('MoveToGameDialog — "Move to a Game…" in a Training Bay item', () => {
   const RUN_AND_NOT = [
     { _id: 'g1', name: 'Run by me', tableRunner: true },
-    { _id: 'g2', name: 'Not mine to run', tableRunner: false },
+    { _id: 'g2', name: 'Not mine to run', tableRunner: false }
   ]
   // Each destination is a Compact (ruleset §1.9), the whole Compact the pick.
   const choices = () =>
     within(screen.getByRole('list', { name: 'Where to' }))
       .getAllByRole('button')
-      .map((row) => row.getAttribute('aria-label'))
+      .map(row => row.getAttribute('aria-label'))
   const pilotIn = (gameId: string | null) => ({
     type: 'pilot' as const,
     id: 'p1',
-    entity: { name: 'Mira Cole', gameId },
+    entity: { name: 'Mira Cole', gameId }
   })
 
   test('a pilot or mech may go into any of my Games', () => {
@@ -449,12 +449,12 @@ describe('MoveToGameDialog — "Move to a Game…" in a Training Bay item', () =
       useUnits
         .getState()
         .list('pilot')
-        .map((p) => p.id)
+        .map(p => p.id)
     ).toEqual(['p1'])
-    expect(serverWrites.find((w) => w.name === 'entities.move')?.args).toEqual({
+    expect(serverWrites.find(w => w.name === 'entities.move')?.args).toEqual({
       kind: 'pilot',
       appId: 'p1',
-      gameId: 'g2',
+      gameId: 'g2'
     })
   })
 
@@ -470,13 +470,14 @@ describe('MoveToGameDialog — "Move to a Game…" in a Training Bay item', () =
     expect(screen.queryByRole('alertdialog')).toBeNull()
     // The pairing came through the move: redrawn once both ends are in the Game.
     await waitFor(() =>
-      expect(useUnits.getState().softLinks.map((l) => [l.type, l.from.id, l.to.id])).toEqual([
-        ['mech-to-pilot', 'm1', 'p1'],
+      expect(useUnits.getState().softLinks.map(l => [l.type, l.from.id, l.to.id])).toEqual([
+        ['mech-to-pilot', 'm1', 'p1']
       ])
     )
-    expect(serverWrites.filter((w) => w.name === 'entities.move').map((w) => w.args.appId)).toEqual(
-      ['p1', 'm1']
-    )
+    expect(serverWrites.filter(w => w.name === 'entities.move').map(w => w.args.appId)).toEqual([
+      'p1',
+      'm1'
+    ])
   })
 
   test('a move that clears an assignment asks first and writes nothing until confirmed', async () => {
@@ -507,10 +508,10 @@ describe('MoveToGameDialog — "Move to a Game…" in a Training Bay item', () =
     await waitFor(() => expect(gameIdOf()).toBe('g2'))
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(linkIds()).toEqual([])
-    expect(serverWrites.find((w) => w.name === 'entities.move')?.args).toEqual({
+    expect(serverWrites.find(w => w.name === 'entities.move')?.args).toEqual({
       kind: 'pilot',
       appId: 'p1',
-      gameId: 'g2',
+      gameId: 'g2'
     })
   })
 

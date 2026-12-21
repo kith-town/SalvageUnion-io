@@ -113,7 +113,7 @@ describe('Model Metadata', () => {
         'squads',
         'systems',
         'traits',
-        'vehicles',
+        'vehicles'
       ]
 
       for (const schema of expectedSchemas) {
@@ -141,7 +141,7 @@ describe('Model Metadata', () => {
         SalvageUnionReference.Classes,
         SalvageUnionReference.Systems,
         SalvageUnionReference.Drones,
-        SalvageUnionReference.Vehicles,
+        SalvageUnionReference.Vehicles
       ]
 
       for (const model of models) {

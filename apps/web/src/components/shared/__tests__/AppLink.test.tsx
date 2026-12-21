@@ -5,7 +5,7 @@ import {
   createRoute,
   createRouter,
   Outlet,
-  RouterProvider,
+  RouterProvider
 } from '@tanstack/react-router'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
@@ -20,7 +20,7 @@ function underRouter(links: ReactNode) {
   const router = createRouter({
     routeTree: root.addChildren([home, starter]),
     basepath: APP_BASE,
-    history: createMemoryHistory({ initialEntries: [appPath('/')] }),
+    history: createMemoryHistory({ initialEntries: [appPath('/')] })
   })
   return <RouterProvider router={router} />
 }

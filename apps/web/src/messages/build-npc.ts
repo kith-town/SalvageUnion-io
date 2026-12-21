@@ -145,5 +145,5 @@ export const npcCopy = messages({
   crewsSlotOn: 'Crews {slot} on',
   whoeverRunsThatCrawler: '. Whoever runs that crawler assigns and unassigns its crew.',
   carryToggle: 'Carry',
-  backToTheBooksCrewLine: '{slot} is back to the book’s crew line.',
+  backToTheBooksCrewLine: '{slot} is back to the book’s crew line.'
 })

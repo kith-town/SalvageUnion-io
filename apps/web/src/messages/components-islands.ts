@@ -94,5 +94,5 @@ export const islandsCopy = messages({
   joinSession: 'Join session',
   mediate: 'Mediate',
   dismiss: 'Dismiss',
-  dismissWhat: 'Dismiss: {what}',
+  dismissWhat: 'Dismiss: {what}'
 })

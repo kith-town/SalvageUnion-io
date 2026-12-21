@@ -19,7 +19,7 @@ import {
   getTechLevel,
   getTechLevelNumber,
   getUpgradeCost,
-  getUpkeepCost,
+  getUpkeepCost
 } from '../entityFields'
 import { SalvageUnionReference } from '../index'
 import { SRD_SITE_URL } from '../origin'
@@ -194,7 +194,7 @@ describe('Property Extractors', () => {
       'Squads',
       'Systems',
       'Traits',
-      'Vehicles',
+      'Vehicles'
     ] as const
 
     for (const schemaName of schemasWithPages) {
@@ -468,7 +468,7 @@ describe('Property Extractors', () => {
 
   describe('getUpkeepCost / getUpgradeCost', () => {
     const tier = (techLevel: number) =>
-      defined(SalvageUnionReference.CrawlerTechLevels.find((t) => t.techLevel === techLevel))
+      defined(SalvageUnionReference.CrawlerTechLevels.find(t => t.techLevel === techLevel))
 
     it('should extract both costs from a crawler tech level', () => {
       const hamlet = tier(1)
@@ -528,7 +528,7 @@ describe('Property Extractors', () => {
 
     it('should extract asset_url from core classes', () => {
       const coreClass = SalvageUnionReference.Classes.find(
-        (c) => c.name === 'Engineer' && 'coreTrees' in c && Array.isArray(c.coreTrees)
+        c => c.name === 'Engineer' && 'coreTrees' in c && Array.isArray(c.coreTrees)
       )
       const assetUrl = getAssetUrl(defined(coreClass))
       expect(assetUrl).toBeDefined()
@@ -539,7 +539,7 @@ describe('Property Extractors', () => {
     it('should extract asset_url from hybrid classes', () => {
       // Hybrid classes have hybrid: true
       const hybridClass = SalvageUnionReference.Classes.find(
-        (c) => c.name === 'Cyborg' && 'hybrid' in c && c.hybrid === true
+        c => c.name === 'Cyborg' && 'hybrid' in c && c.hybrid === true
       )
       const assetUrl = getAssetUrl(defined(hybridClass))
       expect(assetUrl).toBeDefined()
@@ -597,7 +597,7 @@ describe('normalizePatternName', () => {
         const chassis = SalvageUnionReference.getByNameIn('chassis', member.chassis)
         if (!chassis) continue
         const wanted = normalizePatternName(member.pattern)
-        const pattern = getPatterns(chassis)?.find((p) => normalizePatternName(p.name) === wanted)
+        const pattern = getPatterns(chassis)?.find(p => normalizePatternName(p.name) === wanted)
         if (!pattern) continue
         checked++
         expect(normalizePatternName(pattern.name)).toBe(wanted)
@@ -678,7 +678,7 @@ describe('visiblePatterns (stored data tag — never computed)', () => {
 
   it('getPatterns never returns a hidden pattern', () => {
     for (const chassis of SalvageUnionReference.Chassis.all()) {
-      expect((getPatterns(chassis) ?? []).some((p) => p.hidden)).toBe(false)
+      expect((getPatterns(chassis) ?? []).some(p => p.hidden)).toBe(false)
     }
   })
 

@@ -18,7 +18,7 @@ import { NextLabel } from '../NextLabel'
 const variantClass = (variant: 'default' | 'primary' | 'ghost') =>
   buttonVariants({ variant })
     .split(' ')
-    .find((c) => c.startsWith('su-btn--')) as string
+    .find(c => c.startsWith('su-btn--')) as string
 
 type Size = 'full' | 'compact' | 'mini' | 'iconOnly'
 
@@ -36,7 +36,7 @@ const sizeClass = (size: Size) => {
   const baseline = new Set(buttonVariants({ size: other }).split(' '))
   return buttonVariants({ size })
     .split(' ')
-    .find((c) => c.startsWith('su-btn--') && !baseline.has(c)) as string
+    .find(c => c.startsWith('su-btn--') && !baseline.has(c)) as string
 }
 
 describe('Button', () => {

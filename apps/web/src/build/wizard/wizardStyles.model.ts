@@ -19,7 +19,7 @@ export const fieldRowStyle = { display: 'flex', gap: tokens.space[8] } satisfies
  */
 export const textSmStyle = {
   fontSize: tokens.fontSize.body,
-  lineHeight: 'calc(1.25 / 0.875)',
+  lineHeight: 'calc(1.25 / 0.875)'
 } satisfies CSSProperties
 
 /** A pick step's full-width body. */
@@ -31,12 +31,12 @@ export const dialogBodyStyle = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[16],
-  padding: tokens.space[20],
+  padding: tokens.space[20]
 } satisfies CSSProperties
 
 /** The dialog's explanatory line. */
 export const dialogNoteStyle = {
   ...textSmStyle,
   color: tokens.color.wkMuted,
-  fontFamily: tokens.font.body,
+  fontFamily: tokens.font.body
 } satisfies CSSProperties

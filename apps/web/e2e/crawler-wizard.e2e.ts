@@ -6,7 +6,7 @@ import {
   openSheetFor,
   openWizard,
   pickByName,
-  waitForReady,
+  waitForReady
 } from './_helpers'
 import { expect, test } from './fixtures'
 
@@ -55,7 +55,7 @@ test('build a crawler from scratch', async ({ page }) => {
   await page.waitForURL(/\/build\/crawlers\/(?!new)/, { timeout: 15_000 })
   await waitForReady(page)
   await expect(page.getByText('Iron Wagon').first()).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
 })
 

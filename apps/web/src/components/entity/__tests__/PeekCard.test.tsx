@@ -69,7 +69,7 @@ describe('Peek footer', () => {
     // The frame's `--su-band` keeps the mix as written; only the paint is read here.
     // A head's paint is its `--su-strip`, kept as written: the plain tone, never the mix.
     const painted = [...container.querySelectorAll<HTMLElement>('[style]')].filter(
-      (el) =>
+      el =>
         /--color-pilot/.test(el.style.background + el.style.backgroundColor) ||
         el.style.getPropertyValue('--su-strip').trim() === 'var(--color-pilot)'
     )
@@ -134,7 +134,7 @@ describe('Peek of a chassis', () => {
 describe('a Peek holds only Minis', () => {
   const headedFrames = (container: HTMLElement) => ({
     heads: container.querySelectorAll('.su-entity-compact__head, .su-entity-index__band').length,
-    frames: container.querySelectorAll('.su-ec-frame, .su-entity-compact__frame').length,
+    frames: container.querySelectorAll('.su-ec-frame, .su-entity-compact__frame').length
   })
 
   test("a Bio-Titan's Peek lists none of its patterns; its actions are contentful Minis", () => {

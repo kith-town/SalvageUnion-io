@@ -4,7 +4,7 @@ import { computeMechCapacity } from 'salvageunion-reference/rules'
 import { loadoutOnChassis, namedForChassis } from '../chassisSwap'
 
 const one = nameToSlug(
-  (SalvageUnionReference.Systems.all().find((s) => s.slotsRequired === 1) ?? { name: '' }).name
+  (SalvageUnionReference.Systems.all().find(s => s.slotsRequired === 1) ?? { name: '' }).name
 )
 
 describe('loadoutOnChassis', () => {
@@ -13,7 +13,7 @@ describe('loadoutOnChassis', () => {
     expect(loadoutOnChassis('mule', { systems, modules: [] })).toEqual({
       systems,
       modules: [],
-      dropped: [],
+      dropped: []
     })
   })
 

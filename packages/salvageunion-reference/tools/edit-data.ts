@@ -60,7 +60,7 @@ function usageAndExit(message?: string): never {
       '',
       'Examples:',
       '  bun tools/edit-data.ts add traits.json --json \'{"name":"New Trait"}\'   (mints the id)',
-      '  bun tools/edit-data.ts set chassis.json --name "Mule" --field page --value 101',
+      '  bun tools/edit-data.ts set chassis.json --name "Mule" --field page --value 101'
     ].join('\n')
   )
   process.exit(1)

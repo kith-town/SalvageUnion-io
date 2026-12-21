@@ -17,7 +17,7 @@ export const READ_ONLY_BANNER = {
   fontSize: tokens.fontSize.body,
   fontWeight: tokens.weight.semibold,
   lineHeight: 'calc(1.25 / 0.875)',
-  paddingBlock: tokens.space[8],
+  paddingBlock: tokens.space[8]
 } satisfies CSSProperties
 
 /**

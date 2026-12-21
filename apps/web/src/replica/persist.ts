@@ -84,7 +84,7 @@ const indexedDbStorage: ReplicaStorage = {
   },
   async rows() {
     if (!hasIdb()) return []
-    return (await withDb<KeptRow[]>('readonly', (rows) => rows.getAll())) ?? []
+    return (await withDb<KeptRow[]>('readonly', rows => rows.getAll())) ?? []
   },
   async write(account, puts, drops) {
     if (!hasIdb()) return
@@ -103,7 +103,7 @@ const indexedDbStorage: ReplicaStorage = {
       else meta.clear()
       return undefined
     })
-  },
+  }
 }
 
 let storage: ReplicaStorage = indexedDbStorage
@@ -148,7 +148,7 @@ function kept(changes: readonly Change[]): { puts: KeptRow[]; drops: string[] } 
         version: c.held.version,
         headSeq: c.held.headSeq,
         owner: c.held.owner,
-        scopes: [...c.held.scopes],
+        scopes: [...c.held.scopes]
       })
   }
   return { puts, drops }
@@ -164,7 +164,7 @@ let stopKeeping: (() => void) | null = null
  */
 export async function keepOnDevice(account: string): Promise<void> {
   stopKeeping?.()
-  stopKeeping = onChanges((changes) => {
+  stopKeeping = onChanges(changes => {
     const { puts, drops } = kept(changes)
     void enqueue(() => storage.write(account, puts, drops))
   })

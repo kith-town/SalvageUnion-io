@@ -14,13 +14,13 @@ import type { EntitySchemaName, RefEntity } from 'salvageunion-reference'
 import {
   EntitySchemaNames,
   SalvageUnionReference,
-  topLevelRollTables,
+  topLevelRollTables
 } from 'salvageunion-reference'
 import { isGrantedOnly } from 'salvageunion-reference/rules'
 
 export function listingEntries(schemaId: string, data: RefEntity[]): RefEntity[] {
   if (schemaId !== 'roll-tables') {
-    const listed = data.filter((entity) => !isGrantedOnly(schemaId, entity))
+    const listed = data.filter(entity => !isGrantedOnly(schemaId, entity))
     return listed.length === data.length ? data : listed
   }
   const others = [...EntitySchemaNames].filter(

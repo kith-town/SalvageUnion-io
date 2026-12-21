@@ -28,7 +28,7 @@ function makeMech(overrides: Partial<Mech>): Mech {
     id: 'mech-hold-1',
     name: 'Hold Test Mech',
     chassisRef: 'scrapper', // real chassis — useCargo derives cargo cap (6) from the ORM
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -39,7 +39,7 @@ function makeCrawler(overrides: Partial<Crawler> = {}): Crawler {
     techLevel: 2,
     cargoLots: [],
     scrapPool: {},
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -73,7 +73,7 @@ function makeStore(mech: Mech, captured: CapturedUpdate[], crawler?: Crawler) {
         for (const u of ops.updates ?? []) captured.push({ type: u.type, id: u.id, patch: u.patch })
       }
     ),
-    delete: mock(async () => {}),
+    delete: mock(async () => {})
   })
 }
 
@@ -93,7 +93,7 @@ describe('MechSheet — The Hold (Stow)', () => {
     expect(captured[0]).toEqual({
       type: 'mech',
       id: mech.id,
-      patch: { cargoLots: [] },
+      patch: { cargoLots: [] }
     })
     expect(must(captured[1]).type).toBe('crawler')
     expect(must(captured[1]).patch.cargoLots).toEqual([lot])
@@ -155,13 +155,13 @@ describe('MechSheet — The Hold (Stow)', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /unload sealed crate/i }))
     })
-    expect(captured.map((u) => u.type)).toEqual(['mech'])
+    expect(captured.map(u => u.type)).toEqual(['mech'])
   })
 
   test('over capacity reads in the head, never clamped', () => {
     // Cap 6 (Scrapper) but 8 units held.
     const mech = makeMech({
-      cargoLots: [makeUnitLot('Big Thing', { units: 8 })],
+      cargoLots: [makeUnitLot('Big Thing', { units: 8 })]
     })
     const { container } = render(<MechSheet mech={mech} store={makeStore(mech, [])} />)
     const tally = must(holdTally(container))
@@ -173,7 +173,7 @@ describe('MechSheet — The Hold (Stow)', () => {
 
   test("the head reads the hold's slots truthfully, without tallying its lots", () => {
     const mech = makeMech({
-      cargoLots: [makeUnitLot('Sealed Crate', { units: 2 }), makeScrapLot(1, 1)],
+      cargoLots: [makeUnitLot('Sealed Crate', { units: 2 }), makeScrapLot(1, 1)]
     })
     const { container } = render(<MechSheet mech={mech} store={makeStore(mech, [])} />)
 
@@ -211,10 +211,10 @@ describe('MechSheet — The Hold (standalone Load / Unload, no crawler)', () => 
 
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/new cargo name/i), {
-        target: { value: 'Water Barrel' },
+        target: { value: 'Water Barrel' }
       })
       fireEvent.change(screen.getByLabelText(/new cargo slot cost/i), {
-        target: { value: '3' },
+        target: { value: '3' }
       })
     })
     await act(async () => {
@@ -261,10 +261,10 @@ describe('MechSheet — The Hold (standalone Load / Unload, no crawler)', () => 
 
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/new cargo name/i), {
-        target: { value: 'Fuel Drum' },
+        target: { value: 'Fuel Drum' }
       })
       fireEvent.change(screen.getByLabelText(/new cargo slot cost/i), {
-        target: { value: '2.7' },
+        target: { value: '2.7' }
       })
     })
     await act(async () => {

@@ -41,7 +41,7 @@ export function RadioCardGroup({ label, className, style, children }: RadioCardG
       <RadioGroup<string | null>
         aria-label={label}
         value={checked}
-        onValueChange={(value) => {
+        onValueChange={value => {
           if (value !== null) selects.get(value)?.()
         }}
         className={className}
@@ -75,7 +75,7 @@ export function RadioCard({
   style,
   'aria-label': ariaLabel,
   fill = false,
-  children,
+  children
 }: RadioCardProps) {
   const value = useId()
   const group = useContext(RadioCardContext)
@@ -93,7 +93,7 @@ export function RadioCard({
   useLayoutEffect(() => {
     if (!group || !selected) return
     group.setChecked(value)
-    return () => group.setChecked((current) => (current === value ? null : current))
+    return () => group.setChecked(current => (current === value ? null : current))
   }, [group, value, selected])
 
   return (
@@ -105,7 +105,7 @@ export function RadioCard({
       style={style}
       data-fill={fill || undefined}
       render={<div />}
-      onClick={(event) => {
+      onClick={event => {
         // The press is the card's own: skip Base UI's, which would check the
         // radio through the group a second time.
         event.preventBaseUIHandler()

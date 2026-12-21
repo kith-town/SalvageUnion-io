@@ -45,7 +45,7 @@ installTrustedTypesPolicy()
 // account islands read the same hint (`directives/signedIn.ts`).
 markSignedIn(document, readAccountHint(browserStorage()) !== null)
 // The home's welcome-back strip names the Game last opened, where the device remembers one.
-markLastGame(document, readLastGame(browserStorage()), (gameId) =>
+markLastGame(document, readLastGame(browserStorage()), gameId =>
   appPath(`/campaigns/${encodeURIComponent(gameId)}`)
 )
 
@@ -53,7 +53,7 @@ markLastGame(document, readLastGame(browserStorage()), (gameId) =>
 // in a toaster drawn for it (`signInNoticeDoor.ts`, a chunk only that page loads).
 // The mark is `SIGN_IN_FAILED` (lib/auth/signInMark.ts), spelled out so no module rides every page for it.
 if (document.cookie.includes('su_sign_in=failed')) {
-  void import('./signInNoticeDoor').then((m) => m.drawSignInNotice()).catch(() => undefined)
+  void import('./signInNoticeDoor').then(m => m.drawSignInNotice()).catch(() => undefined)
 }
 
 // A contentful Mini's chips that do not fit beside its name go to its body's first row (C2b); an island's fit from `Mini`.
@@ -63,7 +63,7 @@ watchStaticChipFill()
 
 /** Set once a search field has mounted; its own listener then answers Cmd+K. */
 let searchMounted = false
-document.addEventListener(ISLAND_COMMIT, (event) => {
+document.addEventListener(ISLAND_COMMIT, event => {
   if ((event.target as HTMLElement).dataset.island === 'SearchIsland') searchMounted = true
 })
 
@@ -94,7 +94,7 @@ function onSearchShortcut(event: KeyboardEvent): void {
 document.addEventListener('keydown', onSearchShortcut)
 // A link that opens search where the page has one (the home's "Look something
 // up"): with none, or without this script, it goes where it points.
-document.addEventListener('click', (event) => {
+document.addEventListener('click', event => {
   const link = event.target instanceof Element ? event.target.closest('[data-search-open]') : null
   if (!link || event.defaultPrevented) return
   if (event instanceof MouseEvent && (event.metaKey || event.ctrlKey || event.shiftKey)) return
@@ -117,7 +117,7 @@ function startPageJump(): void {
 phone.addEventListener('change', startPageJump)
 startPageJump()
 // A section followed from the band's menu closes it.
-contentsMenu?.addEventListener('click', (event) => {
+contentsMenu?.addEventListener('click', event => {
   if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
     contentsMenu.hidePopover?.()
   }
@@ -133,7 +133,7 @@ watchSlideshow(document)
 const guidePages = document.querySelectorAll('.su-guide--page')
 if (guidePages.length > 0) {
   void import('../components/referenceEntity/card/guideContents')
-    .then((m) => {
+    .then(m => {
       for (const root of guidePages) m.watchGuideContents(root)
     })
     .catch((error: unknown) => {
@@ -157,7 +157,7 @@ watchInstall()
 function startOfflineWarm(): void {
   if (!isInstalledApp()) return
   void import('./offlineWarm.client')
-    .then((m) => m.warmOfflineCacheIfInstalled())
+    .then(m => m.warmOfflineCacheIfInstalled())
     .catch((error: unknown) => {
       // Offline caching is a progressive enhancement; the site reads fine
       // without it, so a failure here is logged and nothing else.

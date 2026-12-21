@@ -9,7 +9,7 @@ import {
   scoreSearchMatch as kitScoreSearchMatch,
   searchAliases as kitSearchAliases,
   searchAliasTable,
-  searchNameWords,
+  searchNameWords
 } from 'kithtown'
 
 export {
@@ -21,7 +21,7 @@ export {
   searchWordForm,
   searchWordStem,
   suggestSearchQuery,
-  tokenizeSearchQuery,
+  tokenizeSearchQuery
 } from 'kithtown'
 
 /**
@@ -54,7 +54,7 @@ const ALIASES_AS_PRINTED: Readonly<Record<string, readonly string[]>> = {
   'Tech Level': ['TL'],
   // A rule with no entry of its own: the site's index gives it a row (`searchIndexBuild`).
   'Training Points': ['TP'],
-  'Turn action': ['can I shoot twice'],
+  'Turn action': ['can I shoot twice']
 }
 
 /**
@@ -67,7 +67,7 @@ export const RULES_KIND_BOOST: Readonly<Record<string, number>> = {
   guides: 4,
   keywords: 3,
   traits: 3,
-  'roll-tables': 2,
+  'roll-tables': 2
 }
 
 let ranking: SearchRanking | undefined

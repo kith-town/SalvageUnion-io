@@ -46,10 +46,10 @@ let socket: FakeSocket
 async function answer(
   reply: { type: 'ack'; fresh?: string[] } | { type: 'declined'; reason: string }
 ) {
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await new Promise(resolve => setTimeout(resolve, 0))
   const batch = socket.sent.at(-1)
   socket.onmessage?.({
-    data: JSON.stringify({ ...reply, opIds: batch?.ops.map((o) => o.id) ?? [] }),
+    data: JSON.stringify({ ...reply, opIds: batch?.ops.map(o => o.id) ?? [] })
   })
 }
 
@@ -99,7 +99,7 @@ describe('fed by the rooms', () => {
     const units = useUnits.getState()
     const first = units.update('pilot', 'gp', { currentHP: 8 }, TXN)
     const second = units.update('pilot', 'gp', { currentHP: 8, currentAP: 3 }, TXN)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
     // Only the first has gone: the second is not built until it lands.
     expect(socket.sent).toHaveLength(1)
     const unit = {
@@ -111,7 +111,7 @@ describe('fed by the rooms', () => {
       body: { ...pilotFixture({ id: 'gp', name: 'Before', gameId: 'g1' }), currentHP: 8 },
       headSeq: 1,
       fieldSeqs: { currentHP: 1 },
-      updatedAt: 1,
+      updatedAt: 1
     }
     const op = { ...socket.sent[0]?.ops[0], author: 'u1', state: 'applied', seq: 1, before: {} }
     socket.onmessage?.({ data: JSON.stringify({ type: 'applied', op, unit }) })

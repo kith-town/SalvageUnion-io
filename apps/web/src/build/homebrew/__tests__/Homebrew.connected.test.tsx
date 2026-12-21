@@ -11,7 +11,7 @@ import { installServerMocks } from '../../../components/__tests__/serverMock'
 import {
   answerRoutes,
   routeWrites,
-  withWorkerRoutes,
+  withWorkerRoutes
 } from '../../../lib/sharing/__tests__/workerRoutes'
 import { sharedPaths } from '../../../lib/sharing/paths'
 
@@ -38,12 +38,12 @@ const QUEUE = {
       madeBy: 'Rosa',
       reportCount: 2,
       reasons: ['Copied book text', 'Spam'],
-      hiddenAt: null,
-    },
+      hiddenAt: null
+    }
   ],
   hidden: [
-    { appId: 'pat-gone', name: 'Gone', madeBy: 'Ash', reportCount: 0, reasons: [], hiddenAt: 5 },
-  ],
+    { appId: 'pat-gone', name: 'Gone', madeBy: 'Ash', reportCount: 0, reasons: [], hiddenAt: 5 }
+  ]
 }
 
 async function press(name: string | RegExp) {
@@ -61,12 +61,12 @@ describe('a shared pattern’s page controls', () => {
     await press('Report Tow Rig')
     await act(async () => {
       fireEvent.change(screen.getByLabelText('What is wrong with it'), {
-        target: { value: 'Copied book text' },
+        target: { value: 'Copied book text' }
       })
     })
     await press(/^Report$/)
     expect(routeWrites).toEqual([
-      { path: sharedPaths.report('pat-tow-rig'), body: { reason: 'Copied book text' } },
+      { path: sharedPaths.report('pat-tow-rig'), body: { reason: 'Copied book text' } }
     ])
   })
 
@@ -103,7 +103,7 @@ describe('a shared pattern’s page controls', () => {
     await press('Put back in Homebrew')
     expect(routeWrites).toEqual([
       { path: sharedPaths.hidden('pat-tow-rig'), body: { hidden: true } },
-      { path: sharedPaths.hidden('pat-tow-rig'), body: { hidden: false } },
+      { path: sharedPaths.hidden('pat-tow-rig'), body: { hidden: false } }
     ])
   })
 })
@@ -121,7 +121,7 @@ describe('the admin queue', () => {
     expect(routeWrites).toEqual([
       { path: sharedPaths.hidden('pat-tow-rig'), body: { hidden: true } },
       { path: sharedPaths.dismiss('pat-tow-rig'), body: {} },
-      { path: sharedPaths.hidden('pat-gone'), body: { hidden: false } },
+      { path: sharedPaths.hidden('pat-gone'), body: { hidden: false } }
     ])
   })
 
@@ -129,8 +129,8 @@ describe('the admin queue', () => {
     answerRoutes({
       [MODERATION]: {
         reported: [{ ...QUEUE.reported[0], reportCount: 1, reasons: ['Spam'] }],
-        hidden: [],
-      },
+        hidden: []
+      }
     })
     const { unmount } = render(<HomebrewModerationScreen />)
     expect(screen.getByRole('button', { name: 'Dismiss report' })).toBeTruthy()

@@ -13,7 +13,7 @@ export function tableAlertContainer(message: string): ContainerData {
     accent: DISCORD_NEUTRAL_ACCENT,
     blocks: [
       { kind: 'text', content: '## From the Mediator' },
-      { kind: 'text', content: message },
-    ],
+      { kind: 'text', content: message }
+    ]
   }
 }

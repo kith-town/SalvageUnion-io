@@ -21,7 +21,7 @@ import {
   pickable,
   SORT_TECH_LEVEL,
   sortModels,
-  withPhoneColumns,
+  withPhoneColumns
 } from './indexColumns.model'
 
 /**
@@ -59,7 +59,7 @@ function ledgerRow(row: {
     stamp: row.techLevel ? (
       <Stat label={islandsCopy('tl')} value={row.techLevel} size="mini" />
     ) : undefined,
-    cells: row.cells,
+    cells: row.cells
   }
 }
 
@@ -99,20 +99,20 @@ export function IndexLedger({
   items,
   all = items,
   order,
-  phone,
+  phone
 }: IndexLedgerProps) {
   const surface = useEntitySurface()
   // The listing's own order (the book's) until the reader sorts.
   const [ownSort, setOwnSort] = useState<LedgerSort | undefined>(undefined)
   const sort = order ? order.sort : ownSort
   const allModels = useMemo(
-    () => all.map((item) => ({ item, model: toEntityModel(item as RefMetaEntity) })),
+    () => all.map(item => ({ item, model: toEntityModel(item as RefMetaEntity) })),
     [all]
   )
   const models = useMemo(() => {
-    const byId = new Map(allModels.map((entry) => [entry.item.id, entry]))
+    const byId = new Map(allModels.map(entry => [entry.item.id, entry]))
     return items.map(
-      (item) => byId.get(item.id) ?? { item, model: toEntityModel(item as RefMetaEntity) }
+      item => byId.get(item.id) ?? { item, model: toEntityModel(item as RefMetaEntity) }
     )
   }, [items, allModels])
   const found = useMemo(() => indexColumns(schemaId, allModels), [schemaId, allModels])
@@ -133,7 +133,7 @@ export function IndexLedger({
           entityRef: model.ref,
           techLevel,
           tone: model.tone,
-          cells: columns.map((column) => {
+          cells: columns.map(column => {
             const text = column.value(item, model)
             const terms = text && column.terms?.(item, model)
             return terms && terms.length > 0 ? (
@@ -141,7 +141,7 @@ export function IndexLedger({
             ) : (
               text
             )
-          }),
+          })
         }
       }),
     [columns, schemaId]
@@ -150,12 +150,12 @@ export function IndexLedger({
   // The rows the filters hide: they size the columns, drawn in no line.
   const hidden = useMemo(() => {
     if (all === items) return []
-    const shownIds = new Set(items.map((item) => item.id))
+    const shownIds = new Set(items.map(item => item.id))
     return buildRows(allModels.filter(({ item }) => !shownIds.has(item.id)))
   }, [all, items, allModels, buildRows])
   const rows = useMemo(() => {
     if (!sort) return built
-    const rowOf = new Map(built.map((row) => [row.id, row]))
+    const rowOf = new Map(built.map(row => [row.id, row]))
     return sortModels(models, columns, schemaId, sort).flatMap(({ item }) => {
       const row = rowOf.get(item.id)
       return row ? [row] : []
@@ -164,22 +164,22 @@ export function IndexLedger({
   // MOCK (best, revision 8): no count on the tab and no books on a foot cut-out.
   const first = built[0]
   if (!first) return null
-  const hasTechLevels = built.some((row) => row.techLevel) || hidden.some((row) => row.techLevel)
+  const hasTechLevels = built.some(row => row.techLevel) || hidden.some(row => row.techLevel)
   // Words sort by spelling, measures by size.
   const measures = (key: string | undefined) =>
     key === SORT_TECH_LEVEL ||
-    columns.find((column) => column.key === key)?.kind === 'figure' ||
+    columns.find(column => column.key === key)?.kind === 'figure' ||
     ['range', 'damage'].includes(key ?? '')
   // A measure's first press is highest first: the biggest is nearly always the question.
   const sortBy = (key: string) =>
     order
       ? order.sortBy(key, measures(key))
-      : setOwnSort((now) => ({
+      : setOwnSort(now => ({
           key,
-          descending: now?.key === key ? !now.descending : measures(key),
+          descending: now?.key === key ? !now.descending : measures(key)
         }))
   const shown = pickable(columns)
-  const onPhone = shown.filter((column) => column.phone).map((column) => column.key)
+  const onPhone = shown.filter(column => column.phone).map(column => column.key)
   /** Slot `slot` of the phone's row shows `key`; the other slot keeps its own, or swaps. */
   const pickColumn = (slot: number, key: string) => {
     const next = [...onPhone]
@@ -202,9 +202,9 @@ export function IndexLedger({
               chevron
               aria-label={islandsCopy('columnSlot', { slot: slot + 1 })}
               value={onPhone[slot] ?? ''}
-              onChange={(e) => pickColumn(slot, e.target.value)}
+              onChange={e => pickColumn(slot, e.target.value)}
             >
-              {shown.map((column) => (
+              {shown.map(column => (
                 <option key={column.key} value={column.key}>
                   {column.title ?? column.label}
                 </option>
@@ -230,8 +230,8 @@ export function IndexLedger({
                 rank: {
                   key: SORT_TECH_LEVEL,
                   label: islandsCopy('tl'),
-                  title: islandsCopy('techLevel'),
-                },
+                  title: islandsCopy('techLevel')
+                }
               }
             : {})}
           dense={shown.length >= DENSE_COLUMNS}

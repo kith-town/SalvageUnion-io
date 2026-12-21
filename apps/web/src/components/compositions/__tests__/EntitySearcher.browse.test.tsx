@@ -22,8 +22,8 @@ describe('EntitySearcher — browse mode', () => {
           schema="chassis"
           mode="browse"
           selected={[]}
-          onOpen={(ref) => opened.push(ref)}
-          idOf={(i) => i.id}
+          onOpen={ref => opened.push(ref)}
+          idOf={i => i.id}
           chosenLabel="Chosen"
         />
       )

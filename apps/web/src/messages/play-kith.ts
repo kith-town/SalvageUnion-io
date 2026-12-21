@@ -13,5 +13,5 @@ export const playKithCopy = messages({
     'You hid the Kith.town section, for everyone in this Game. Kith.town still keeps its schedule and recaps.',
   offKith: 'Its Mediator took this Game off Kith.town. It plays on here alone.',
   hideDidNotLand: 'That did not save. Try again.',
-  answerDidNotLand: 'Your answer did not reach Kith.town. Try again.',
+  answerDidNotLand: 'Your answer did not reach Kith.town. Try again.'
 })

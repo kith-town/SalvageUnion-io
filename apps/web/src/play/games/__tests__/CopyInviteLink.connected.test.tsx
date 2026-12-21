@@ -22,7 +22,7 @@ const serverMocks = await installServerMocks({
   call: (name, args) => {
     mutations.push({ name, args })
     return 'TOKEN0123456789A'
-  },
+  }
 })
 
 const { InviteLink } = await import('../CopyInviteLink')
@@ -46,7 +46,7 @@ afterAll(() => {
 const URL = `${pageOrigin()}/campaigns/invite/TOKEN0123456789A`
 
 async function renderPanel(
-  writer: (text: Promise<string>) => Promise<void> = async (text) => {
+  writer: (text: Promise<string>) => Promise<void> = async text => {
     copied.push(await text)
   },
   share?: (data: ShareData) => Promise<void>
@@ -92,7 +92,7 @@ describe('the invite link', () => {
 
   test('a phone shares it; a desktop is offered no Share', async () => {
     const shared: ShareData[] = []
-    await renderPanel(undefined, async (data) => {
+    await renderPanel(undefined, async data => {
       shared.push(data)
     })
     await act(async () => {

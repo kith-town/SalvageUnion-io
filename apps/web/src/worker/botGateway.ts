@@ -27,7 +27,7 @@ import type {
   LogRollResult,
   MeResult,
   UnbindChannelArgs,
-  UnbindChannelResult,
+  UnbindChannelResult
 } from 'game-domain/botWire'
 import { CORE_MECHANIC_TABLE, isPostableRoll } from 'game-domain/botWire'
 import type { SheetTable } from 'game-domain/entityKinds'
@@ -41,7 +41,7 @@ import {
   bindingBy,
   CHANNEL_NOT_FOUND,
   GAME_NOT_FOUND,
-  unbindChannel,
+  unbindChannel
 } from './shared/channelBindings'
 import type { SharedDb } from './shared/db'
 import { acceptFeedback } from './shared/feedback'
@@ -64,9 +64,9 @@ async function me(
     user: {
       userId: account.account_id,
       displayName: await shownName(rooms, discordId, account),
-      avatarUrl: account.avatar_url,
+      avatarUrl: account.avatar_url
     },
-    games: await gamesOf(db, discordId),
+    games: await gamesOf(db, discordId)
   }
 }
 
@@ -93,7 +93,7 @@ async function feedback(db: SharedDb, args: BotFeedbackArgs): Promise<BotFeedbac
     source: 'bot',
     kind: args.kind,
     text: args.text,
-    page: null,
+    page: null
   })
   return refusal === null
     ? { ok: true, accepted: true, message: FEEDBACK_THANKS }
@@ -108,7 +108,7 @@ async function callerGame(db: SharedDb, discordId: string, raw: string): Promise
   const text = raw.trim()
   if ((await membershipOf(db, text, discordId)) !== null) return text
   const named = (await gamesOf(db, discordId)).find(
-    (game) => game.name.trim().toLowerCase() === text.toLowerCase()
+    game => game.name.trim().toLowerCase() === text.toLowerCase()
   )
   return named?.gameId ?? null
 }
@@ -137,7 +137,7 @@ async function bind(
     channelName: args.channelName ?? null,
     manageChannels: manageChannelsOf(args),
     categoryId: snowflakeOf(args.categoryId),
-    guildId: snowflakeOf(args.guildId),
+    guildId: snowflakeOf(args.guildId)
   })
 }
 
@@ -202,13 +202,13 @@ async function logRoll(
           result: {
             kind: tableName === CORE_MECHANIC_TABLE ? 'core' : 'table',
             roll: rolls[0] ?? null,
-            outcome,
-          },
+            outcome
+          }
         },
         source: 'discord',
-        ts: Date.now(),
-      },
-    ],
+        ts: Date.now()
+      }
+    ]
   })
   return { ok: true, logged: answer.ok }
 }
@@ -269,9 +269,8 @@ function workerRooms(): BotRooms {
     { getByName(name: string): unknown }
   >
   return {
-    account: (discordId) =>
-      named.AccountRoom.getByName(discordId) as ReturnType<BotRooms['account']>,
-    game: (gameId) => named.GameRoom.getByName(gameId) as ReturnType<BotRooms['game']>,
+    account: discordId => named.AccountRoom.getByName(discordId) as ReturnType<BotRooms['account']>,
+    game: gameId => named.GameRoom.getByName(gameId) as ReturnType<BotRooms['game']>
   }
 }
 
@@ -284,7 +283,7 @@ export class BotGateway extends WorkerEntrypoint<GatewayEnv> {
       op,
       args,
       rooms,
-      (gameId) => rooms.game(gameId) as unknown as ReturnType<RollLog>
+      gameId => rooms.game(gameId) as unknown as ReturnType<RollLog>
     )
   }
 }

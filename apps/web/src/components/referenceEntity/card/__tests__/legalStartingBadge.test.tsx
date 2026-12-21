@@ -14,7 +14,7 @@ describe('the pattern card’s legal starting label', () => {
   const mule = SalvageUnionReference.Chassis.getByName('Mule') as RefChassis
 
   const labelPresent = (patternName: string): boolean => {
-    const pattern = mule.patterns.find((p) => p.name === patternName)
+    const pattern = mule.patterns.find(p => p.name === patternName)
     if (!pattern) throw new Error(`fixture missing: Mule pattern ${patternName}`)
     render(<ReferenceEntityCard data={mule} pattern={pattern} size="compact" />)
     return screen.queryByText('Legal Starting Pattern') !== null

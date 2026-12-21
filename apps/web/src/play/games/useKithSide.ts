@@ -21,7 +21,7 @@ export function useKithSide(gameId: string) {
   useEffect(() => {
     let live = true
     roomCall('kith.table', { gameId }).then(
-      (read) => {
+      read => {
         if (live) setSide(read)
         // A seated player's pilot goes on their Kith seat, after the table is drawn.
         if (read.table?.member) void roomCall('kith.character', { gameId }).catch(() => undefined)

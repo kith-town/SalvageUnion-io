@@ -19,7 +19,7 @@ import type { CargoTransferResult } from './cargoTransfer'
 
 /** Fire a cargo dispatch and surface its refusal reason as an error toast. */
 export function reportCargo(pending: Promise<CargoTransferResult>): void {
-  void pending.then((result) => {
+  void pending.then(result => {
     if (!result.ok) toast.error(result.reason)
   })
 }

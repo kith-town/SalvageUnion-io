@@ -11,7 +11,7 @@ import {
   isSchemaName,
   SalvageUnionReference,
   searchIn,
-  techLevelRank,
+  techLevelRank
 } from 'salvageunion-reference'
 import { compositionsCopy } from '../../messages/components-compositions'
 import type {
@@ -19,7 +19,7 @@ import type {
   FacetConfig,
   FacetRowConfig,
   PoolEntity,
-  TechLevelLike,
+  TechLevelLike
 } from './entitySearcherTypes'
 import { carriedTraits, namedBy } from './searcherFacts'
 
@@ -106,7 +106,7 @@ export function useSearcherPool({
   initialQuery = '',
   browse,
   chosenLabel,
-  homeTechLevel,
+  homeTechLevel
 }: SearcherPoolOptions): SearcherPool {
   const [query, setQuery] = useState(initialQuery)
   // Opens on the home Tech Level and every numbered one under it; the chips
@@ -123,8 +123,8 @@ export function useSearcherPool({
   // Base pool — the whole collection, optionally narrowed, sorted by TL then name.
   const pool = useMemo(() => {
     const items: PoolEntity[] = entities
-      ? entities.filter((item) => (filter ? filter(item) : true))
-      : SalvageUnionReference.findAllIn(schema, (item) => (filter ? filter(item) : true))
+      ? entities.filter(item => (filter ? filter(item) : true))
+      : SalvageUnionReference.findAllIn(schema, item => (filter ? filter(item) : true))
     return [...items].sort(
       facets?.order ??
         ((a, b) => {
@@ -140,9 +140,7 @@ export function useSearcherPool({
   // Available facet options, derived from the pool. A facet with <2 options is
   // useless, so it hides itself (also hides TL/traits on schemas that lack them).
   const tlOptions = useMemo(() => {
-    const present = new Set(
-      pool.map((i) => i.techLevel).filter((t): t is TechLevelLike => t != null)
-    )
+    const present = new Set(pool.map(i => i.techLevel).filter((t): t is TechLevelLike => t != null))
     return [...present].sort((a, b) => techLevelRank(a) - techLevelRank(b))
   }, [pool])
 
@@ -168,7 +166,7 @@ export function useSearcherPool({
   const showStatus = !browse && facets?.status !== false
 
   // Identity helpers — detection and emission share `idOf`.
-  const countOf = (item: EntityLike) => selected.filter((ref) => ref === idOf(item)).length
+  const countOf = (item: EntityLike) => selected.filter(ref => ref === idOf(item)).length
 
   // Text search preserves the ranked order the package returns.
   const searchOrder = useMemo(() => {
@@ -179,7 +177,7 @@ export function useSearcherPool({
     const ranked: EntityLike[] =
       isSchemaName(schema) && !entities
         ? searchIn(schema, q)
-        : pool.filter((item) => item.name.toLowerCase().includes(q.toLowerCase()))
+        : pool.filter(item => item.name.toLowerCase().includes(q.toLowerCase()))
     const order = new Map<string, number>()
     ranked.forEach((e, i) => {
       order.set(e.id, i)
@@ -190,7 +188,7 @@ export function useSearcherPool({
     if (trait.length >= TRAIT_QUERY_MIN) {
       for (const item of pool) {
         if (order.has(item.id)) continue
-        if (carriedTraits(item).some((name) => name.toLowerCase().startsWith(trait))) {
+        if (carriedTraits(item).some(name => name.toLowerCase().startsWith(trait))) {
           order.set(item.id, order.size)
         }
       }
@@ -205,7 +203,7 @@ export function useSearcherPool({
     let list = pool
     if (searchOrder) {
       list = list
-        .filter((i) => searchOrder.has(i.id))
+        .filter(i => searchOrder.has(i.id))
         .sort((a, b) => (searchOrder.get(a.id) ?? 0) - (searchOrder.get(b.id) ?? 0))
     }
     const inTl = (item: PoolEntity) =>
@@ -213,7 +211,7 @@ export function useSearcherPool({
     const passes = (item: PoolEntity) => {
       if (showTraits && activeTraits.size) {
         const types = new Set(carriedTraits(item))
-        if (![...activeTraits].some((t) => types.has(t))) return false
+        if (![...activeTraits].some(t => types.has(t))) return false
       }
       if (showCat && activeCats.size && categoryOf) {
         const c = categoryOf(item)
@@ -227,11 +225,11 @@ export function useSearcherPool({
       return true
     }
     const q = query.trim()
-    const shown = list.filter((item) => inTl(item) && passes(item))
+    const shown = list.filter(item => inTl(item) && passes(item))
     // What the pick does not meet yet goes last, in its own order (r7 D5).
     return {
-      visible: later ? [...shown.filter((i) => !later(i)), ...shown.filter(later)] : shown,
-      outside: q ? list.filter((item) => !inTl(item) && passes(item) && namedBy(item, q)) : [],
+      visible: later ? [...shown.filter(i => !later(i)), ...shown.filter(later)] : shown,
+      outside: q ? list.filter(item => !inTl(item) && passes(item) && namedBy(item, q)) : []
     }
   }, [
     query,
@@ -248,11 +246,11 @@ export function useSearcherPool({
     status,
     selected,
     idOf,
-    later,
+    later
   ])
 
   const totalOnSheet = useMemo(
-    () => pool.reduce((n, item) => n + selected.filter((ref) => ref === idOf(item)).length, 0),
+    () => pool.reduce((n, item) => n + selected.filter(ref => ref === idOf(item)).length, 0),
     [pool, selected, idOf]
   )
 
@@ -262,33 +260,33 @@ export function useSearcherPool({
   if (showTl)
     facetRows.push({
       label: TECH_LEVEL_ROW,
-      chips: tlOptions.map((tl) => ({
+      chips: tlOptions.map(tl => ({
         key: String(tl),
         label: tlLabel(tl),
         active: activeTls.has(tl),
         onClick: () => toggleIn(activeTls, tl, setActiveTls),
-        swatchStyle: tlSwatch(tl),
-      })),
+        swatchStyle: tlSwatch(tl)
+      }))
     })
   if (showCat && facets?.category)
     facetRows.push({
       label: facets.category.label,
-      chips: catOptions.map((c) => ({
+      chips: catOptions.map(c => ({
         key: c,
         label: c,
         active: activeCats.has(c),
-        onClick: () => toggleIn(activeCats, c, setActiveCats),
-      })),
+        onClick: () => toggleIn(activeCats, c, setActiveCats)
+      }))
     })
   if (showTraits)
     facetRows.push({
       label: 'Traits',
-      chips: traitOptions.map((t) => ({
+      chips: traitOptions.map(t => ({
         key: t,
         label: t,
         active: activeTraits.has(t),
-        onClick: () => toggleIn(activeTraits, t, setActiveTraits),
-      })),
+        onClick: () => toggleIn(activeTraits, t, setActiveTraits)
+      }))
     })
   const showRow: FacetRowConfig | null = showStatus
     ? {
@@ -297,14 +295,14 @@ export function useSearcherPool({
           [
             ['all', 'All'],
             ['equipped', `${chosenLabel} only`],
-            ['available', compositionsCopy('notYetAdded')],
+            ['available', compositionsCopy('notYetAdded')]
           ] as const
         ).map(([value, label]) => ({
           key: value,
           label,
           active: status === value,
-          onClick: () => setStatus(value),
-        })),
+          onClick: () => setStatus(value)
+        }))
       }
     : null
 
@@ -326,6 +324,6 @@ export function useSearcherPool({
     facetRows,
     showRow,
     activeFilters,
-    showAllTechLevels: showTl && activeTls.size > 0 ? () => setActiveTls(new Set()) : null,
+    showAllTechLevels: showTl && activeTls.size > 0 ? () => setActiveTls(new Set()) : null
   }
 }

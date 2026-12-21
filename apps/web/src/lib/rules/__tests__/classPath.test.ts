@@ -9,12 +9,12 @@ import { classChangePatch, classPathConsequence, classPathGroups } from '../clas
 
 const all = () => SalvageUnionReference.Classes.all() as RefClass[]
 const idOf = (name: string): string => {
-  const cls = all().find((c) => c.name === name)
+  const cls = all().find(c => c.name === name)
   if (cls === undefined) throw new Error(`no such class: ${name}`)
   return cls.id
 }
 const namesIn = (kind: string, groups: ReturnType<typeof classPathGroups>): string[] =>
-  groups.find((g) => g.kind === kind)?.options.map((o) => o.cls.name) ?? []
+  groups.find(g => g.kind === kind)?.options.map(o => o.cls.name) ?? []
 
 describe('classPathGroups', () => {
   it('leads with the two hybrids this pilot can actually reach', () => {
@@ -26,33 +26,33 @@ describe('classPathGroups', () => {
 
   it('names the gate tree on each reachable destination', () => {
     const groups = classPathGroups(all(), idOf('Hacker'))
-    const cyborg = groups[0]?.options.find((o) => o.cls.name === 'Cyborg')
+    const cyborg = groups[0]?.options.find(o => o.cls.name === 'Cyborg')
     expect(cyborg?.note).toBe('via Augmentation')
   })
 
   it('still offers the other three hybrids, demoted rather than withheld', () => {
     const groups = classPathGroups(all(), idOf('Hacker'))
     expect(namesIn('off-ring', groups).sort()).toEqual(['Ranger', 'Smuggler', 'Union Rep'])
-    expect(groups.find((g) => g.kind === 'off-ring')?.options[0]?.note).toBe('asks origin')
+    expect(groups.find(g => g.kind === 'off-ring')?.options[0]?.note).toBe('asks origin')
   })
 
   it('offers every Core class as a re-home, marking the current one', () => {
     const groups = classPathGroups(all(), idOf('Hacker'))
     expect(namesIn('core', groups)).toHaveLength(6)
-    const current = groups.find((g) => g.kind === 'core')?.options.filter((o) => o.current)
-    expect(current?.map((o) => o.cls.name)).toEqual(['Hacker'])
+    const current = groups.find(g => g.kind === 'core')?.options.filter(o => o.current)
+    expect(current?.map(o => o.cls.name)).toEqual(['Hacker'])
   })
 
   it('offers a Salvager no reachable group at all', () => {
     const groups = classPathGroups(all(), idOf('Salvager'))
-    expect(groups.some((g) => g.kind === 'reachable')).toBe(false)
+    expect(groups.some(g => g.kind === 'reachable')).toBe(false)
     expect(namesIn('core', groups)).toHaveLength(6)
   })
 
   it('offers a pilot who has already advanced no reachable group', () => {
     // The choice has been made; every hybrid is off-ring from here.
     const groups = classPathGroups(all(), idOf('Cyborg'))
-    expect(groups.some((g) => g.kind === 'reachable')).toBe(false)
+    expect(groups.some(g => g.kind === 'reachable')).toBe(false)
     expect(namesIn('off-ring', groups)).toHaveLength(5)
   })
 })
@@ -73,7 +73,7 @@ describe('classPathConsequence', () => {
     const c = classPathConsequence(all(), idOf('Hacker'), idOf('Cyborg'))
     expect(c?.lose).toContain('Advanced Hacking — forever')
     expect(c?.lose).toContain('Fabricator — forever')
-    expect(c?.lose.some((l) => l.includes('Hacking and Electronics seal'))).toBe(true)
+    expect(c?.lose.some(l => l.includes('Hacking and Electronics seal'))).toBe(true)
   })
 
   it('always leads KEEP with the retained abilities', () => {
@@ -94,13 +94,13 @@ describe('classPathConsequence', () => {
     expect(c?.impliedOrigin).toBeUndefined()
     expect(c?.originChoices.slice().sort()).toEqual(['Engineer', 'Hauler'])
     // With no origin, nothing is promised as sealed.
-    expect(c?.lose.some((l) => l.includes('seal'))).toBe(false)
+    expect(c?.lose.some(l => l.includes('seal'))).toBe(false)
   })
 
   it('seals the other pair when reached from the other end', () => {
     const c = classPathConsequence(all(), idOf('Soldier'), idOf('Cyborg'))
     expect(c?.title).toBe('Soldier → Cyborg')
-    expect(c?.lose.some((l) => l.includes('Survivalist and Tactical Warfare seal'))).toBe(true)
+    expect(c?.lose.some(l => l.includes('Survivalist and Tactical Warfare seal'))).toBe(true)
   })
 
   it('promises no losses for a plain Core class', () => {
@@ -119,7 +119,7 @@ describe('classPathConsequence — what the book asks first (Core Book p.23)', (
 
   it('a hybrid names its bar, and what a new pilot has not met of it', () => {
     const c = classPathConsequence(all(), idOf('Engineer'), idOf('Union Rep'), [
-      'engineering-expertise',
+      'engineering-expertise'
     ])
     expect(c?.needs).toEqual(['6 Core Abilities, 3 of them one whole Core tree'])
     expect(c?.missing).toEqual(['1 of 6 Core Abilities trained', 'No Core tree complete'])
@@ -132,7 +132,7 @@ describe('classPathConsequence — what the book asks first (Core Book p.23)', (
       'mech-acquisition',
       'jury-rig',
       'mech-gyver',
-      'auto-turret',
+      'auto-turret'
     ])
     expect(c?.needs).toHaveLength(1)
     expect(c?.missing).toEqual([])

@@ -14,7 +14,7 @@ describe('draftExportBundle', () => {
       ...EMPTY_PILOT_FORM_STATE,
       name: 'Ada Test',
       callsign: 'Ghost',
-      classId: hacker?.id ?? '',
+      classId: hacker?.id ?? ''
     })
     const bundle = draftExportBundle('pilot', input, '2026-11-21T00:00:00.000Z', 'draft-1')
     const read = parseImportBundle(JSON.stringify(bundle))
@@ -27,7 +27,7 @@ describe('draftExportBundle', () => {
     const input = mechFormToCreateInput({
       ...EMPTY_MECH_FORM_STATE,
       name: 'Bullseye',
-      chassisName: 'mule',
+      chassisName: 'mule'
     })
     const read = parseImportBundle(
       JSON.stringify(draftExportBundle('mech', input, '2026-11-21T00:00:00.000Z', 'draft-2'))

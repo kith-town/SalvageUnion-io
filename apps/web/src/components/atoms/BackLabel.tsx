@@ -13,7 +13,7 @@ import { atomsCopy } from '../../messages/components-atoms'
  */
 export function BackLabel({
   to,
-  size = 'compact',
+  size = 'compact'
 }: {
   /** The place's name. */
   to: ReactNode

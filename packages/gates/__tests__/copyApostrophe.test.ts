@@ -5,7 +5,7 @@ import { apostropheFindings } from '../rules/copyApostrophe'
 import { APOSTROPHE_EXEMPTIONS } from '../rules/copyExemptions'
 
 const ROOT = join(import.meta.dir, '../../..')
-const words = (file: string, source: string) => apostropheFindings(file, source).map((f) => f.word)
+const words = (file: string, source: string) => apostropheFindings(file, source).map(f => f.word)
 
 describe('one apostrophe (’)', () => {
   test('finds a straight apostrophe between letters in prose, JSX text and a template', () => {
@@ -13,7 +13,7 @@ describe('one apostrophe (’)', () => {
       "const a = 'The world\\'s best mech game'",
       "const b = <p>Don't leave yet</p>",
       // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture is source text
-      "const c = `${name}'s Game is ready`",
+      "const c = `${name}'s Game is ready`"
     ].join('\n')
     expect(words('apps/web/src/x.tsx', source)).toEqual(["world's", "Don't", "'s"])
   })
@@ -28,7 +28,7 @@ describe('one apostrophe (’)', () => {
       "const a = 'The world’s best mech game'",
       "const b = 'She said \\'go now\\' and left'",
       "import x from './it\\'s a path'",
-      "console.log('it\\'s only a log line')",
+      "console.log('it\\'s only a log line')"
     ].join('\n')
     expect(words('apps/web/src/x.ts', source)).toEqual([])
   })

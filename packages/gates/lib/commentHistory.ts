@@ -31,24 +31,24 @@ const HISTORY_PHRASES: readonly HistoryPhrase[] = [
     // sample), a crawler's name, or one of React's error codes.
     pattern:
       /\b(?:issues?|PRs?|epic)\s+#?[1-9]\d{2,}\b|(?<![\w&/"`[]|(?:Crawler|React|Scrap) )#[1-9]\d{2,3}\b|(?<=#\d+\/)#[1-9]\d{2,3}\b/gi,
-    instead: 'say what the code does; the issue is in git history',
+    instead: 'say what the code does; the issue is in git history'
   },
   {
     id: 'phase-number',
     pattern: /\bphase \d/gi,
-    instead: 'name the step by what it does',
+    instead: 'name the step by what it does'
   },
   {
     id: 'used-to',
     // The passive ("is used to scope", a doc comment's capitalised opener) is
     // not history.
     pattern: /(?<!\b(?:be|is|are|been|being)\s|—\s)\bused to\b/g,
-    instead: 'state the invariant the old behaviour broke',
+    instead: 'state the invariant the old behaviour broke'
   },
   {
     id: 'previously',
     pattern: /\bPreviously\b|\b[Ff]ormerly\b/g,
-    instead: 'state what is true now',
+    instead: 'state what is true now'
   },
   {
     id: 'owner-stamp',
@@ -56,7 +56,7 @@ const HISTORY_PHRASES: readonly HistoryPhrase[] = [
     // spell them out). A unit's owner is not one.
     pattern:
       /\bowner(?:['’]s)?(?: (?:calls?|rules?|review|ask|notes?))?[,:]?\s+(?:rounds? \d|20\d\d-\d\d)/gi,
-    instead: CITE_THE_RULE,
+    instead: CITE_THE_RULE
   },
   {
     id: 'review-round',
@@ -64,7 +64,7 @@ const HISTORY_PHRASES: readonly HistoryPhrase[] = [
     // before a colon. A game's round is prose ("the round ends"), never a
     // numbered citation.
     pattern: /\(rounds? \d|\brounds? \d+(?:[–-]\d+)?(?:\)|:|,| review)/gi,
-    instead: CITE_THE_RULE,
+    instead: CITE_THE_RULE
   },
   {
     id: 'dated-call',
@@ -72,20 +72,20 @@ const HISTORY_PHRASES: readonly HistoryPhrase[] = [
     // re-baseline), or a date alone in parentheses.
     pattern:
       /\b(?:ruling|rul(?:e|ed)|calls?|chose|decided|review(?:ed)?|re-?baselined|raised)\b[^.\n]{0,24}?\b20\d\d-\d\d-\d\d|\(20\d\d-\d\d-\d\d\)/gi,
-    instead: CITE_THE_RULE,
+    instead: CITE_THE_RULE
   },
   {
     id: 'board-ref',
     // A board of a design canvas, by its number or its letter and number.
     pattern: /\bboards? (?:\d{2}[a-z]?|[A-Z]{1,2}\d+[a-z]?)\b/gi,
-    instead: CITE_THE_RULE,
+    instead: CITE_THE_RULE
   },
   {
     id: 'mockup',
     // A design's mock-up, or a numbered screen of one.
     pattern: /\bmockups?\b|\bScreen \d{2}\b/gi,
-    instead: CITE_THE_RULE,
-  },
+    instead: CITE_THE_RULE
+  }
 ]
 
 /** One phrase found in one comment line: the phrase's id, and the words that matched. */
@@ -106,10 +106,10 @@ type Comment = { type: 'Line' | 'Block'; value: string; start: number }
 /** Each comment's kind, text and offset: a stylesheet's block comments, or the parser's. */
 function commentsOf(file: string, source: string): Comment[] {
   if (file.endsWith('.css')) {
-    return [...source.matchAll(CSS_COMMENT)].map((m) => ({
+    return [...source.matchAll(CSS_COMMENT)].map(m => ({
       type: 'Block',
       value: m[1] ?? '',
-      start: m.index,
+      start: m.index
     }))
   }
   return parseSync(file, source).comments
@@ -193,7 +193,7 @@ const SOURCE_FLOOR = 1_330
 function trackedSource(root: string, env: Record<string, string | undefined>): string[] {
   const out = Bun.spawnSync(['git', 'ls-files', '-z', '--', 'apps', 'packages', 'tools'], {
     cwd: root,
-    env,
+    env
   })
   if (out.exitCode !== 0) throw new Error(`git ls-files failed: ${out.stderr.toString()}`)
   return out.stdout.toString().split('\0').filter(isCommentSource)
@@ -212,7 +212,7 @@ export function checkCommentHistory(
   env: Record<string, string | undefined> = process.env
 ): CheckResult {
   const sources = files ?? trackedSource(root, env)
-  const failures = sources.flatMap((file) =>
+  const failures = sources.flatMap(file =>
     historyHits(file, readFileSync(join(root, file), 'utf-8')).map(
       ({ line, phrase, match }) =>
         `${file}:${line} says "${match}" (${phrase.id}), history in a code comment: ${phrase.instead}.`

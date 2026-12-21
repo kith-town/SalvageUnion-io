@@ -27,13 +27,13 @@ export const PROPOSAL_REASON_MAX = 140
 export const PROPOSAL_FIELDS = {
   pilot: [
     { field: 'currentHP', label: 'HP' },
-    { field: 'currentAP', label: 'AP' },
+    { field: 'currentAP', label: 'AP' }
   ],
   mech: [
     { field: 'currentSP', label: 'SP' },
     { field: 'currentEP', label: 'EP' },
-    { field: 'currentHeat', label: 'Heat' },
-  ],
+    { field: 'currentHeat', label: 'Heat' }
+  ]
 } as const
 
 type ProposalTargetKind = keyof typeof PROPOSAL_FIELDS
@@ -59,8 +59,8 @@ export type SalvageOffer = {
 }
 
 const FIELD_LABEL: Record<string, string> = Object.fromEntries([
-  ...[...PROPOSAL_FIELDS.pilot, ...PROPOSAL_FIELDS.mech].map((f) => [f.field, f.label]),
-  [CARGO_PROPOSAL_FIELD, 'Cargo'],
+  ...[...PROPOSAL_FIELDS.pilot, ...PROPOSAL_FIELDS.mech].map(f => [f.field, f.label]),
+  [CARGO_PROPOSAL_FIELD, 'Cargo']
 ])
 
 /** "HP" for `currentHP`; an unknown field reads as itself. */
@@ -89,7 +89,7 @@ export const PROPOSAL_STATE_WORD = {
   declined: 'Declined',
   superseded: 'Superseded',
   withdrawn: 'Withdrawn',
-  undone: 'Undone',
+  undone: 'Undone'
 } as const
 
 /**
@@ -161,7 +161,7 @@ export function proposalTargets(crew: TargetCrew | null): ProposalTarget[] {
     if (p.mechId !== null) pilotOfMech.set(p.mechId, { name: p.name, linkId: p.linkId })
   }
   const pilots = crew.pilots
-    .filter((p) => p.ownerId !== null)
+    .filter(p => p.ownerId !== null)
     .map(
       (p): ProposalTarget => ({
         id: p._id,
@@ -170,12 +170,12 @@ export function proposalTargets(crew: TargetCrew | null): ProposalTarget[] {
         pilotLinkId: p.linkId,
         readings: {
           currentHP: { current: p.currentHP, max: p.maxHP },
-          currentAP: { current: p.currentAP, max: p.maxAP },
-        },
+          currentAP: { current: p.currentAP, max: p.maxAP }
+        }
       })
     )
   const mechs = crew.mechs
-    .filter((m) => m.ownerId !== null)
+    .filter(m => m.ownerId !== null)
     .map((m): ProposalTarget => {
       const pilot = m.linkId === null ? undefined : pilotOfMech.get(m.linkId)
       return {
@@ -186,8 +186,8 @@ export function proposalTargets(crew: TargetCrew | null): ProposalTarget[] {
         readings: {
           currentSP: { current: m.currentSP, max: m.maxSP },
           currentEP: { current: m.currentEP, max: m.maxEP },
-          currentHeat: { current: m.currentHeat, max: m.maxHeat },
-        },
+          currentHeat: { current: m.currentHeat, max: m.maxHeat }
+        }
       }
     })
   return [...pilots, ...mechs]

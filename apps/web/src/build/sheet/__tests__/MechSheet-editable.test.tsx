@@ -36,7 +36,7 @@ const fakeChassis = {
   heatCapacity: 8,
   systemSlots: 3,
   moduleSlots: 2,
-  cargoCapacity: 4,
+  cargoCapacity: 4
 }
 
 function makeMech(overrides: Partial<Mech>): Mech {
@@ -52,7 +52,7 @@ function makeMech(overrides: Partial<Mech>): Mech {
     currentEP: 5,
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -67,7 +67,7 @@ function makeCrawler(overrides: Partial<Crawler> = {}): Crawler {
     scrapPool: { tl2: 5 },
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   } as Crawler
 }
 
@@ -96,7 +96,7 @@ function makeStore(mech: Mech, captured: CapturedUpdate[], crawler?: Crawler) {
       if (type === 'mech') currentMech = { ...currentMech, ...patch }
       return currentMech
     }),
-    delete: mock(async () => {}),
+    delete: mock(async () => {})
   })
 }
 
@@ -123,13 +123,13 @@ describe('MechSheet — Damaged promotes Repair', () => {
   test('Damaged: Repair primary with half-SV cost', () => {
     const mech = makeMech({
       systems: ['smoke-machine'],
-      systemConditions: { 'smoke-machine': 'damaged' },
+      systemConditions: { 'smoke-machine': 'damaged' }
     })
     render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStore(mech, [])} />)
 
     // Smoke Machine SV 2 → half SV = 1 Scrap, shown on the button.
     const repair = screen.getByRole('button', {
-      name: /^repair smoke machine$/i,
+      name: /^repair smoke machine$/i
     })
     expect(repair.textContent).toMatch(/1 scrap/i)
   })
@@ -138,7 +138,7 @@ describe('MechSheet — Damaged promotes Repair', () => {
     const captured: CapturedUpdate[] = []
     const mech = makeMech({
       systems: ['smoke-machine'],
-      systemConditions: { 'smoke-machine': 'damaged' },
+      systemConditions: { 'smoke-machine': 'damaged' }
     })
     // No crawler linked — the deduction option is disabled, repair is not.
     render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStore(mech, captured)} />)
@@ -157,7 +157,7 @@ describe('MechSheet — Damaged promotes Repair', () => {
     expect(captured.length).toBe(1)
     expect(must(captured[0]).type).toBe('mech')
     expect(must(captured[0]).patch).toEqual({
-      systemConditions: { 'smoke-machine': 'intact' },
+      systemConditions: { 'smoke-machine': 'intact' }
     })
   })
 
@@ -165,7 +165,7 @@ describe('MechSheet — Damaged promotes Repair', () => {
     const captured: CapturedUpdate[] = []
     const mech = makeMech({
       systems: ['smoke-machine'],
-      systemConditions: { 'smoke-machine': 'damaged' },
+      systemConditions: { 'smoke-machine': 'damaged' }
     })
     const crawler = makeCrawler({ scrapPool: { tl2: 5 } })
     render(
@@ -186,7 +186,7 @@ describe('MechSheet — Damaged promotes Repair', () => {
 
     expect(captured.length).toBe(2)
     expect(must(captured[0]).patch).toEqual({
-      systemConditions: { 'smoke-machine': 'intact' },
+      systemConditions: { 'smoke-machine': 'intact' }
     })
     expect(must(captured[1]).type).toBe('crawler')
     expect(must(captured[1]).patch).toEqual({ scrapPool: { tl2: 4 } })
@@ -198,7 +198,7 @@ describe('MechSheet — per-item uses counters', () => {
     const captured: CapturedUpdate[] = []
     const mech = makeMech({
       systems: ['aff-coolant-foam'],
-      itemUses: { 'aff-coolant-foam': 3 },
+      itemUses: { 'aff-coolant-foam': 3 }
     })
     render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStore(mech, captured)} />)
 
@@ -214,7 +214,7 @@ describe('MechSheet — per-item uses counters', () => {
     const captured: CapturedUpdate[] = []
     const mech = makeMech({
       systems: ['aff-coolant-foam'],
-      itemUses: { 'aff-coolant-foam': 3 },
+      itemUses: { 'aff-coolant-foam': 3 }
     })
     render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStore(mech, captured)} />)
 

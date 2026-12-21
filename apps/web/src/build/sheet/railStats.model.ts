@@ -52,7 +52,7 @@ export function mechRailItems(mech: Mech, pilotAbilities: string[] | undefined):
   return [
     { label: SP, value: resolvePool(mech.currentSP, maxSP), max: maxSP },
     { label: EP, value: resolvePool(mech.currentEP, maxEP), max: maxEP },
-    { label: HEAT, value: resolveGauge(mech.currentHeat, maxHeat), max: maxHeat },
+    { label: HEAT, value: resolveGauge(mech.currentHeat, maxHeat), max: maxHeat }
   ]
 }
 
@@ -70,7 +70,7 @@ export function pilotRailItems(
   const { maxHP, maxAP } = pilotMaxima(pilot, crawler)
   return [
     { label: HP, value: resolvePool(pilot.currentHP, maxHP), max: maxHP },
-    { label: AP, value: resolvePool(pilot.currentAP, maxAP), max: maxAP },
+    { label: AP, value: resolvePool(pilot.currentAP, maxAP), max: maxAP }
   ]
 }
 
@@ -86,22 +86,22 @@ export function crewReadings(
   links: readonly Pick<SoftLink, 'type' | 'from' | 'to'>[]
 ) {
   const linkedTo = (type: string, fromId: string) =>
-    links.find((l) => l.type === type && l.from.id === fromId)?.to.id
-  const pilot = (id: string | undefined) => pilots.find((p) => p.id === id)
-  const crawler = (id: string | undefined) => crawlers.find((c) => c.id === id) ?? null
+    links.find(l => l.type === type && l.from.id === fromId)?.to.id
+  const pilot = (id: string | undefined) => pilots.find(p => p.id === id)
+  const crawler = (id: string | undefined) => crawlers.find(c => c.id === id) ?? null
   return {
     pilotReadings: new Map(
-      pilots.map((p) => [
+      pilots.map(p => [
         p.id,
-        rowStats(pilotRailItems(p, crawler(linkedTo('pilot-to-crawler', p.id)))),
+        rowStats(pilotRailItems(p, crawler(linkedTo('pilot-to-crawler', p.id))))
       ])
     ),
     mechReadings: new Map(
-      mechs.map((m) => [
+      mechs.map(m => [
         m.id,
-        rowStats(mechRailItems(m, pilot(linkedTo('mech-to-pilot', m.id))?.abilities)),
+        rowStats(mechRailItems(m, pilot(linkedTo('mech-to-pilot', m.id))?.abilities))
       ])
-    ),
+    )
   }
 }
 
@@ -119,5 +119,5 @@ export function crawlerRailItems(crawler: Crawler): RailStat[] {
  * `current/max` reading every unit surface shows (`lib/units/readings.ts`).
  */
 export function rowStats(items: RailStat[]): VitalReading[] {
-  return items.map((item) => vitalReading(item.label, item.value, item.max, item.suffix))
+  return items.map(item => vitalReading(item.label, item.value, item.max, item.suffix))
 }

@@ -5,7 +5,7 @@ import {
   isUuidV4,
   selfCitationsCheck,
   slugsCheck,
-  slugsOf,
+  slugsOf
 } from '../datasetChecks'
 
 /**
@@ -27,12 +27,12 @@ describe('ids', () => {
   test('finds a bad id and a repeat at any depth, within and across files', () => {
     const found = idsCheck({
       'systems.json': [{ id: A, actions: [{ id: 'bad', name: 'x' }] }, { id: A }],
-      'guides.json': [{ id: B, steps: [{ id: B }] }],
+      'guides.json': [{ id: B, steps: [{ id: B }] }]
     })
-    expect(found.map((d) => [d.file, d.path])).toEqual([
+    expect(found.map(d => [d.file, d.path])).toEqual([
       ['systems.json', '[0].actions[0]'],
       ['systems.json', '[1]'],
-      ['guides.json', '[0].steps[0]'],
+      ['guides.json', '[0].steps[0]']
     ])
   })
 
@@ -42,8 +42,8 @@ describe('ids', () => {
 
   test('slug-id files are exempt from the UUID format but not from duplicates', () => {
     const found = idsCheck({ 'catalog-categories.json': [{ id: 'pilot' }, { id: 'pilot' }] })
-    expect(found.map((d) => d.message)).toEqual([
-      'id "pilot" is also used at catalog-categories.json [0]',
+    expect(found.map(d => d.message)).toEqual([
+      'id "pilot" is also used at catalog-categories.json [0]'
     ])
   })
 })
@@ -54,9 +54,9 @@ describe('slugs', () => {
       'systems.json': [
         { name: 'Heavy Arm', source: 'Core', page: 3 },
         { name: 'Heavy-Arm' },
-        { name: 'Light Arm' },
+        { name: 'Light Arm' }
       ],
-      'modules.json': [{ name: 'Heavy Arm' }],
+      'modules.json': [{ name: 'Heavy Arm' }]
     })
     expect(found).toHaveLength(1)
     expect(found[0]).toMatchObject({ file: 'systems.json', path: 'heavy-arm' })
@@ -77,11 +77,11 @@ describe('slugs', () => {
       name: 'Atlas',
       patterns: [
         { name: 'A', formerSlugs: ['old'] },
-        { name: 'B', formerSlugs: ['old'] },
-      ],
+        { name: 'B', formerSlugs: ['old'] }
+      ]
     }
     const found = slugsCheck({ 'chassis.json': [own, twice] })
-    expect(found.map((d) => d.path)).toEqual(['[0]', '[1]'])
+    expect(found.map(d => d.path)).toEqual(['[0]', '[1]'])
     expect(found[0]?.message).toStartWith('"Mule" answers to the slug "mule" twice')
   })
 })
@@ -99,12 +99,12 @@ describe('duplicate keys and self-citations', () => {
     const found = selfCitationsCheck({
       'chassis.json': [
         { ...pc, additionalSources: [{ ...pc, page: 25 }, pc] },
-        { source: 'X', page: 1, patterns: [{ ...pc, additionalSources: [pc] }] },
-      ],
+        { source: 'X', page: 1, patterns: [{ ...pc, additionalSources: [pc] }] }
+      ]
     })
-    expect(found.map((d) => d.path)).toEqual([
+    expect(found.map(d => d.path)).toEqual([
       '[0].additionalSources[1]',
-      '[1].patterns[0].additionalSources[0]',
+      '[1].patterns[0].additionalSources[0]'
     ])
   })
 })

@@ -38,7 +38,7 @@ export function seedShelf(room: AccountRoomLogic, seed: ShelfSeed, at: number): 
       publicRead: unit.publicRead ?? false,
       createdAt: at,
       updatedAt: at,
-      leaseId: null,
+      leaseId: null
     })
   }
   for (const link of seed.links ?? []) store.putLink(link, at)
@@ -48,7 +48,7 @@ export function seedShelf(room: AccountRoomLogic, seed: ShelfSeed, at: number): 
       resolving: null,
       ejected: false,
       ...seat,
-      updatedAt: seat.updatedAt ?? at,
+      updatedAt: seat.updatedAt ?? at
     })
   }
   for (const record of seed.records ?? []) {

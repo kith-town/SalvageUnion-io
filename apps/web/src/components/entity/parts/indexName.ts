@@ -18,6 +18,6 @@ export const INDEX_NAME = {
   lineHeight: 1.05,
   margin: 0,
   minWidth: 0,
-  overflowWrap: 'break-word',
+  overflowWrap: 'break-word'
 } satisfies CSSProperties
 export const INDEX_NAME_CAPS = capsLabel({ size: 'title', weight: 'inherit' })

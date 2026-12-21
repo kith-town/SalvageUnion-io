@@ -33,7 +33,7 @@ function pattern(id: string, name = 'Mule Pattern'): MechPattern {
     chassisRef: 'mule',
     systems: [],
     modules: [],
-    createdAt: FIXTURE_NOW,
+    createdAt: FIXTURE_NOW
   }
 }
 
@@ -52,7 +52,7 @@ describe('adopt', () => {
       usePatterns
         .getState()
         .list()
-        .map((r) => r.id)
+        .map(r => r.id)
     ).toEqual(['p1'])
   })
 

@@ -22,33 +22,30 @@ const SHELF_VITALS: SheetVitals = {
   maxEP: 6,
   maxHeat: 8,
   status: null,
-  attention: false,
+  attention: false
 }
 
 /** Rooms that answer only Rosa: her Shelf, and Reclamation where Tam plays too. */
 const rooms: BotRooms = {
-  account: (discordId) => ({
-    unitsFor: async (actor) => (actor === discordId && actor === 'd-rosa' ? [SHELF_MECH] : []),
+  account: discordId => ({
+    unitsFor: async actor => (actor === discordId && actor === 'd-rosa' ? [SHELF_MECH] : []),
     unit: async (actor, id) =>
       actor === 'd-rosa' && discordId === 'd-rosa' && id === SHELF_MECH.id
         ? { ...SHELF_MECH, vitals: SHELF_VITALS }
         : null,
     // Rosa named herself; Discord calls her `rosa`.
-    profile: async (actor) =>
-      actor === 'd-rosa' && discordId === 'd-rosa'
-        ? { displayName: 'Rosa', avatarUrl: null }
-        : null,
+    profile: async actor =>
+      actor === 'd-rosa' && discordId === 'd-rosa' ? { displayName: 'Rosa', avatarUrl: null } : null
   }),
-  game: (gameId) => ({
-    unitsFor: async (actor) =>
-      gameId === 'g-1' && actor === 'd-rosa' ? [ROSA_PILOT, CRAWLER] : [],
+  game: gameId => ({
+    unitsFor: async actor => (gameId === 'g-1' && actor === 'd-rosa' ? [ROSA_PILOT, CRAWLER] : []),
     unit: async (actor, id) => {
       if (gameId !== 'g-1' || actor !== 'd-rosa') return null
-      const unit = [ROSA_PILOT, TAM_PILOT, CRAWLER].find((u) => u.id === id)
+      const unit = [ROSA_PILOT, TAM_PILOT, CRAWLER].find(u => u.id === id)
       if (unit === undefined) return null
       return { ...unit, ownerName: unit === TAM_PILOT ? 'Tam' : unit === CRAWLER ? null : 'Rosa' }
-    },
-  }),
+    }
+  })
 }
 
 async function table() {
@@ -61,7 +58,7 @@ async function table() {
   await publishGame(db, 'g-1', {
     name: 'Reclamation',
     mediatedBy: 'Rosa',
-    members: [{ discordId: 'd-rosa', mediator: true }],
+    members: [{ discordId: 'd-rosa', mediator: true }]
   })
   return db
 }
@@ -73,7 +70,7 @@ describe('mine', () => {
       ok: true,
       pilots: [{ id: 'p-rosa', body: ROSA_PILOT.body }],
       mechs: [{ id: 'm-shelf', body: SHELF_MECH.body }],
-      crawlers: [{ id: 'c-1', body: CRAWLER.body }],
+      crawlers: [{ id: 'c-1', body: CRAWLER.body }]
     })
   })
 
@@ -95,7 +92,7 @@ describe('sheet', () => {
       publicRead: false,
       ownerName: 'Rosa',
       body: SHELF_MECH.body,
-      vitals: SHELF_VITALS,
+      vitals: SHELF_VITALS
     })
   })
 
@@ -124,9 +121,9 @@ describe('sheet', () => {
           appId: 'p-tam',
           ownerId: 'd-tam',
           page: { kind: 'pilot', appId: 'p-tam', body: TAM_PILOT.body },
-          preview: { kind: 'pilot', title: 'Tam', description: '' } as never,
-        },
-      ],
+          preview: { kind: 'pilot', title: 'Tam', description: '' } as never
+        }
+      ]
     })
     expect(
       await sheet(db, rooms, { discordId: 'd-nobody', table: 'pilots', entityId: 'p-tam' })
@@ -137,7 +134,7 @@ describe('sheet', () => {
       appId: 'p-tam',
       publicRead: true,
       ownerName: null,
-      body: TAM_PILOT.body,
+      body: TAM_PILOT.body
     })
     expect(
       await sheet(db, rooms, { discordId: 'd-rosa', table: 'pilots', entityId: 'p-tam' })

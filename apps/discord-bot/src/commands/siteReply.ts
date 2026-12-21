@@ -66,7 +66,7 @@ async function explainFailure(
 ): Promise<void> {
   await interaction.editReply({
     content:
-      result.kind === 'denied' ? denialMessage(result.reason, result.message) : result.message,
+      result.kind === 'denied' ? denialMessage(result.reason, result.message) : result.message
   })
 }
 
@@ -110,7 +110,7 @@ export async function respondWithSite<T>(
   // `content` on a V2 message). Resolved first, the placeholder is an ordinary
   // message, and the follow-up is a new one with its own flags.
   await interaction.editReply({
-    content: ephemeral ? 'Rendered below.' : 'Posted to the channel.',
+    content: ephemeral ? 'Rendered below.' : 'Posted to the channel.'
   })
   // Always a follow-up: a new message carries the V2 flag from creation,
   // where an edit of the deferred placeholder would be a toggle Discord

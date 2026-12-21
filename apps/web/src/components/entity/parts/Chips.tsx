@@ -52,7 +52,7 @@ export function Chips({
   nodes,
   align = 'start',
   as: Tag = 'div',
-  className,
+  className
 }: {
   chips: ChipSet
   size: Size
@@ -81,8 +81,8 @@ export function Chips({
   className?: string
 }) {
   const { stats, action } = splitStatLine(chips.facts)
-  const rank = stats.filter((stat) => stat.key === RANK_KEY)
-  const measure = stats.filter((stat) => stat.key !== RANK_KEY)
+  const rank = stats.filter(stat => stat.key === RANK_KEY)
+  const measure = stats.filter(stat => stat.key !== RANK_KEY)
   const tags = (items: TagItem[] | undefined, key: string, links = linkable) =>
     items?.length ? [<Tags key={key} tags={items} linkable={links} size={size} />] : []
   // The model's chips by class, each node with how many chips it draws.
@@ -90,17 +90,17 @@ export function Chips({
     mark: { nodes: [], count: 0 },
     rank: {
       nodes: rank.length ? [<Facts key="rank" cells={rank} size={size} linkable={linkable} />] : [],
-      count: rank.length,
+      count: rank.length
     },
     measure: {
       nodes: measure.length
         ? [<Facts key="measure" cells={measure} size={size} linkable={linkable} />]
         : [],
-      count: measure.length,
+      count: measure.length
     },
     economy: {
       nodes: [
-        ...chips.durations.map((duration) => {
+        ...chips.durations.map(duration => {
           const cell = (
             <Stat
               key={duration}
@@ -119,39 +119,39 @@ export function Chips({
         }),
         ...(action.length
           ? [<Facts key="action" cells={action} size={size} linkable={linkable} />]
-          : []),
+          : [])
       ],
-      count: chips.durations.length + action.length,
+      count: chips.durations.length + action.length
     },
     traits: { nodes: tags(chips.tags, 'traits'), count: chips.tags.length },
     relation: {
       nodes: tags(chips.relations, 'relations', relationsLinkable),
-      count: chips.relations?.length ?? 0,
+      count: chips.relations?.length ?? 0
     },
     cost: {
       nodes: chips.cost
         ? [<CostBox key="cost" cost={chips.cost} size={size} linkable={linkable} />]
         : [],
-      count: chips.cost ? 1 : 0,
+      count: chips.cost ? 1 : 0
     },
     state: { nodes: [], count: 0 },
     uses: { nodes: [], count: 0 },
-    menu: { nodes: [], count: 0 },
+    menu: { nodes: [], count: 0 }
   }
   const host: Partial<Record<ChipClass, ReactNode>> = {
     ...nodes,
     mark: marks ?? nodes?.mark,
     state: state ?? nodes?.state,
     uses: uses ?? nodes?.uses,
-    menu: menu ?? nodes?.menu,
+    menu: menu ?? nodes?.menu
   }
-  const lanes = CHIP_CLASSES.map((cls) => {
+  const lanes = CHIP_CLASSES.map(cls => {
     // A host's node is one chip; a Fragment is its children, each a chip, so
     // the lanes before it count what it draws (a Compact's View and Unassign).
     const extra = chipNodes(host[cls])
     return { cls, nodes: [...own[cls].nodes, ...extra], count: own[cls].count + extra.length }
   })
-  if (lanes.every((lane) => lane.nodes.length === 0)) return null
+  if (lanes.every(lane => lane.nodes.length === 0)) return null
   return (
     <Tag
       data-chip-group=""
@@ -163,7 +163,7 @@ export function Chips({
             key={lane.cls}
             className="su-chip-lane"
             data-chip-class={lane.cls}
-            style={laneEnd(lanes.slice(index + 1).map((after) => after.count))}
+            style={laneEnd(lanes.slice(index + 1).map(after => after.count))}
           >
             {lane.nodes}
           </span>

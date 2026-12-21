@@ -24,7 +24,7 @@ function tabLabel(tab: GameTab): string {
 export function GameTabs({ gameId, tab }: { gameId: string; tab: GameTab }) {
   return (
     <nav aria-label={playGamesCopy('gameTabs')} className="su-rail su-game-tabs">
-      {GAME_TABS.map((name) => (
+      {GAME_TABS.map(name => (
         <Button
           key={name}
           href={gameTabPath(gameId, name)}

@@ -45,7 +45,7 @@ const RESOLVING = {
   color: tokens.color.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.chip,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 /** A crewmate's numbers, each with its maximum, on one wrapping line. */
@@ -66,7 +66,7 @@ export function PlayCrew({ gameId, selfPilotId, crew, seats }: PlayCrewProps) {
   const openSheet = useOpenSheet()
   const lines = crewSeatLines(crew, seats, selfPilotId, here)
   const { upNow } = useScene(gameId)
-  const upName = crew?.pilots.find((p) => p.linkId === upNow)?.name
+  const upName = crew?.pilots.find(p => p.linkId === upNow)?.name
 
   return (
     <>
@@ -83,7 +83,7 @@ export function PlayCrew({ gameId, selfPilotId, crew, seats }: PlayCrewProps) {
         <EmptyState variant="inline" body={playCopy('noOneElseIsSeated')} />
       ) : (
         <MiniGrid label={playCopy('crew')} play>
-          {lines.map((line) => (
+          {lines.map(line => (
             <li
               key={line.pilotId}
               className="su-play-crewmate"
@@ -110,7 +110,7 @@ export function PlayCrew({ gameId, selfPilotId, crew, seats }: PlayCrewProps) {
 function CrewLine({
   line,
   upNow,
-  onOpen,
+  onOpen
 }: {
   line: CrewSeatLine
   upNow: boolean
@@ -122,7 +122,7 @@ function CrewLine({
   const pair = crewPair({
     pilot: { id: line.pilotId, name: line.name },
     mech: pairedMech(line),
-    boarded: line.boardedIn !== null,
+    boarded: line.boardedIn !== null
   })
   return (
     <Entity
@@ -136,9 +136,9 @@ function CrewLine({
         onOpen,
         attrs: {
           'aria-label': playCopy('openTheirSheet', {
-            label: `${crewLineLabel(line)}${upNow ? `, ${playCopy('upNow')}` : ''}`,
-          }),
-        },
+            label: `${crewLineLabel(line)}${upNow ? `, ${playCopy('upNow')}` : ''}`
+          })
+        }
       }}
       {...(pair.relations ? { relations: [...pair.relations] } : {})}
       state={
@@ -164,13 +164,13 @@ function CrewLine({
               <Text variant="note">{playCopy('playedBy', { name: line.player })}</Text>
             )}
             <div style={VITALS}>
-              {line.vitals.map((v) => (
+              {line.vitals.map(v => (
                 <Stat key={v.label} size="mini" surface="plain" label={v.label} value={v.value} />
               ))}
             </div>
             {line.resolving ? <p style={RESOLVING}>{line.resolving}</p> : null}
           </>
-        ),
+        )
       }}
     />
   )

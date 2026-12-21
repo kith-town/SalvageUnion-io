@@ -27,8 +27,8 @@ async function redirectOf(path: string) {
       fetch: async (request: Request) => {
         asked.push(new URL(request.url).pathname)
         return new Response(null, { status: 404 })
-      },
-    },
+      }
+    }
   } as unknown as Env
   const res = await worker.fetch(new Request(`https://salvageunion.io${path}`), env)
   return { status: res.status, location: res.headers.get('location'), asked }
@@ -61,7 +61,7 @@ describe('the retired app addresses', () => {
     ['/build/sheet/pilot/p1', '/build/pilots/p1', '/pilots/$id'],
     ['/build/sheet/npc/n1/', '/build/npcs/n1', '/npcs/$id'],
     ['/build/mechs/patterns', '/build/patterns/', '/patterns/'],
-    ['/build/mechs/patterns/', '/build/patterns/', '/patterns/'],
+    ['/build/mechs/patterns/', '/build/patterns/', '/patterns/']
   ] as const) {
     test(`${from} 301s to ${to} in one hop, keeping the id and the query`, async () => {
       const { status, location, asked } = await redirectOf(`${from}?x=1`)
@@ -80,7 +80,7 @@ describe('the retired app addresses', () => {
       '/campaigns/',
       '/campaigns/g1',
       '/build/pilots/p1/play',
-      '/campaigns/invite/AB12',
+      '/campaigns/invite/AB12'
     ]) {
       const { status } = await redirectOf(path)
       expect(status).not.toBe(301)

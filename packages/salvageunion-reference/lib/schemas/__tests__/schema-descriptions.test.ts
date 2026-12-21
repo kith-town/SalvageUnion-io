@@ -14,7 +14,7 @@ import {
   NameSchema,
   NonNegativeIntegerSchema,
   PositiveIntegerSchema,
-  TechLevelSchema,
+  TechLevelSchema
 } from '../common'
 import {
   AbilitySchema,
@@ -43,7 +43,7 @@ import {
   SystemSchema,
   TechLevelEntitySchema,
   TraitEntitySchema,
-  VehicleSchema,
+  VehicleSchema
 } from '../entities'
 import {
   ActionTypeSchema,
@@ -53,7 +53,7 @@ import {
   RangeSchema,
   SchemaNameSchema,
   SourceSchema,
-  TreeSchema,
+  TreeSchema
 } from '../enums'
 import * as objectSchemaModule from '../objects'
 
@@ -74,7 +74,7 @@ type JsonSchemaObject = {
 function toJsonSchema(zodSchema: z.ZodType): JsonSchemaObject {
   return z.toJSONSchema(zodSchema, {
     target: 'draft-07',
-    unrepresentable: 'any',
+    unrepresentable: 'any'
   }) as JsonSchemaObject
 }
 
@@ -91,7 +91,7 @@ function getRequiredProperties(jsonSchema: JsonSchemaObject): string[] {
   const branches = [
     ...(jsonSchema.anyOf ?? []),
     ...(jsonSchema.allOf ?? []),
-    ...(jsonSchema.oneOf ?? []),
+    ...(jsonSchema.oneOf ?? [])
   ]
 
   const allRequired = new Set<string>()
@@ -116,7 +116,7 @@ function getProperties(jsonSchema: JsonSchemaObject): Record<string, { descripti
   const branches = [
     ...(jsonSchema.anyOf ?? []),
     ...(jsonSchema.allOf ?? []),
-    ...(jsonSchema.oneOf ?? []),
+    ...(jsonSchema.oneOf ?? [])
   ]
 
   const allProps: Record<string, { description?: string }> = {}
@@ -155,7 +155,7 @@ const entitySchemas: Record<string, z.ZodType> = {
   GuideSchema,
   SourceEntitySchema,
   TechLevelEntitySchema,
-  CatalogCategorySchema,
+  CatalogCategorySchema
 }
 
 // Object schemas -- shared building blocks.
@@ -181,7 +181,7 @@ const enumSchemas: Record<string, z.ZodType> = {
   ActionTypeSchema,
   DamageTypeSchema,
   TreeSchema,
-  SchemaNameSchema,
+  SchemaNameSchema
 }
 
 // Common schemas
@@ -191,7 +191,7 @@ const commonSchemas: Record<string, z.ZodType> = {
   NonNegativeIntegerSchema,
   PositiveIntegerSchema,
   ActivationCostSchema,
-  TechLevelSchema,
+  TechLevelSchema
 }
 
 describe('Schema descriptions', () => {

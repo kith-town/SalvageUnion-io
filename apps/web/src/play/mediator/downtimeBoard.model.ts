@@ -76,5 +76,5 @@ const SHORT: Readonly<Record<string, () => string>> = {
   'Train your Pilot': () => mediatorCopy('stepShortTrain'),
   'Obtain Pilot Equipment': () => mediatorCopy('stepShortEquipment'),
   'Gather Cantina Rumours': () => mediatorCopy('stepShortRumours'),
-  'Prepare for the next Salvage Run': () => mediatorCopy('stepShortPrepare'),
+  'Prepare for the next Salvage Run': () => mediatorCopy('stepShortPrepare')
 }

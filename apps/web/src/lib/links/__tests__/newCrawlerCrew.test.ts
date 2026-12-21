@@ -3,7 +3,7 @@ import {
   crawlerFixture,
   mechFixture,
   pilotFixture,
-  softLinkFixture,
+  softLinkFixture
 } from '../../../components/__tests__/fixtures'
 import { resetStores } from '../../../replica/__tests__/resetStores'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
@@ -23,20 +23,20 @@ describe('crewFor (r4 E19)', () => {
   test('from a pilot: the pilot and the mech they fly', () => {
     expect(crewFor({ type: 'pilot', id: 'mara' }, units)).toEqual([
       { type: 'pilot', id: 'mara' },
-      { type: 'mech', id: 'disco' },
+      { type: 'mech', id: 'disco' }
     ])
   })
 
   test('from a mech: the mech and its pilot', () => {
     expect(crewFor({ type: 'mech', id: 'disco' }, units)).toEqual([
       { type: 'mech', id: 'disco' },
-      { type: 'pilot', id: 'mara' },
+      { type: 'pilot', id: 'mara' }
     ])
   })
 
   test('unpaired, or paired across containers: the unit alone', () => {
     expect(crewFor({ type: 'pilot', id: 'mara' }, { ...units, softLinks: [] })).toEqual([
-      { type: 'pilot', id: 'mara' },
+      { type: 'pilot', id: 'mara' }
     ])
     const away = { ...units, mechs: [{ ...DISCO, gameId: 'g1' }] }
     expect(crewFor({ type: 'pilot', id: 'mara' }, away)).toEqual([{ type: 'pilot', id: 'mara' }])
@@ -58,11 +58,11 @@ describe('crewNewCrawler', () => {
 
     const aboard = useUnits
       .getState()
-      .softLinks.filter((l) => l.to.id === 'hauler')
-      .map((l) => `${l.type}:${l.from.id}`)
+      .softLinks.filter(l => l.to.id === 'hauler')
+      .map(l => `${l.type}:${l.from.id}`)
       .sort()
     expect(aboard).toEqual(['mech-to-crawler:disco', 'pilot-to-crawler:mara'])
     // The pair itself stands.
-    expect(useUnits.getState().softLinks.some((l) => l.type === 'mech-to-pilot')).toBe(true)
+    expect(useUnits.getState().softLinks.some(l => l.type === 'mech-to-pilot')).toBe(true)
   })
 })

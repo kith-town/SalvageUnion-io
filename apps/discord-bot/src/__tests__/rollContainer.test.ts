@@ -11,7 +11,7 @@ import {
   DISCORD_NEUTRAL_ACCENT,
   DISCORD_ROLL_ACCENT,
   rollOnTable,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import { buildPostedRollMessage, buildRollMessage } from '../commands/roll'
 import type { ContainerData } from '../container'
@@ -38,13 +38,13 @@ function rollOf(name: string, roll: number, context = {}): ContainerData {
 }
 
 function text(data: ContainerData): string {
-  return data.blocks.map((b) => (b.kind === 'text' ? b.content : '')).join('\n')
+  return data.blocks.map(b => (b.kind === 'text' ? b.content : '')).join('\n')
 }
 
 function headline(data: ContainerData): string {
   return text(data)
     .split('\n')
-    .find((line) => line.startsWith('## ')) as string
+    .find(line => line.startsWith('## ')) as string
 }
 
 describe('the headline is never a bare die number', () => {
@@ -82,7 +82,7 @@ describe('the headline is never a bare die number', () => {
     expect(headline(data)).toContain('INOPERABLE AND GROUNDED')
     const body = text(data)
       .split('\n')
-      .filter((line) => !line.startsWith('#') && !line.startsWith('-#'))
+      .filter(line => !line.startsWith('#') && !line.startsWith('-#'))
       .join('\n')
     expect(body).toContain('Its Bays are Intact')
     expect(body).not.toContain('inoperable and grounded.')
@@ -125,7 +125,7 @@ describe('the tier word is withheld outside the Core Mechanic', () => {
 describe('every roll renders the same furniture', () => {
   // One shape for every result: a Block-Elements banner on a 1 and a 20 only
   // would make a table look like a different bot depending on what came up.
-  test.each([1, 2, 10, 19, 20])('a %i draws no banner', (roll) => {
+  test.each([1, 2, 10, 19, 20])('a %i draws no banner', roll => {
     const body = text(rollOf('Core Mechanic', roll))
     expect(body).not.toContain('▓')
     expect(body).not.toContain('█')
@@ -167,7 +167,7 @@ describe('every roll renders the same furniture', () => {
 
   test('three small lines: the context, where it landed, and the footer, with the source a field', () => {
     const lines = text(rollOf('Crawler Damage', 14)).split('\n')
-    const small = lines.filter((line) => line.startsWith('-# '))
+    const small = lines.filter(line => line.startsWith('-# '))
     expect(small).toHaveLength(3)
     expect(small[1]).toBe('-# Lands on 11–19')
     expect(small.at(-1)).toBe(
@@ -196,10 +196,10 @@ describe('a dramatic table miss is a result, not an error', () => {
   // rollOnTable answers `no-effect` on 19 of every 20 rolls. resultForTable's
   // internal diagnostic — "No result found for roll 7" — must never reach the
   // user as an error. That is not an error; it is what the book means.
-  test.each([1, 7, 19])('a %i renders NO EFFECT publicly', (roll) => {
+  test.each([1, 7, 19])('a %i renders NO EFFECT publicly', roll => {
     const message = buildRollMessage('Bio-Talon', 'Vex Marrow', () => roll)
     if ('error' in message) throw new Error('a miss must not be an error')
-    const body = message.data.blocks.map((b) => (b.kind === 'text' ? b.content : '')).join('\n')
+    const body = message.data.blocks.map(b => (b.kind === 'text' ? b.content : '')).join('\n')
     expect(body).toContain('NO EFFECT')
     expect(body).toContain('only triggers on a 20')
     expect(body).not.toContain('No result found')
@@ -210,7 +210,7 @@ describe('a dramatic table miss is a result, not an error', () => {
   test('a 20 still rolls the real entry', () => {
     const message = buildRollMessage('Bio-Talon', 'Vex Marrow', () => 20)
     if ('error' in message) throw new Error('expected a roll')
-    const body = message.data.blocks.map((b) => (b.kind === 'text' ? b.content : '')).join('\n')
+    const body = message.data.blocks.map(b => (b.kind === 'text' ? b.content : '')).join('\n')
     expect(body).not.toContain('NO EFFECT')
     expect(body).toContain('## 20')
   })
@@ -222,9 +222,9 @@ describe('private rolls and Post to channel', () => {
     if ('error' in message) throw new Error('expected a roll')
     expect(message.ephemeral).toBe(true)
     expect(Number(message.flags) & MessageFlags.Ephemeral).toBe(MessageFlags.Ephemeral)
-    const row = message.data.blocks.find((b) => b.kind === 'buttons')
+    const row = message.data.blocks.find(b => b.kind === 'buttons')
     const labels =
-      row?.kind === 'buttons' ? row.buttons.map((b) => ('label' in b ? b.label : '')) : []
+      row?.kind === 'buttons' ? row.buttons.map(b => ('label' in b ? b.label : '')) : []
     expect(labels).toContain('Post to channel')
   })
 
@@ -232,9 +232,9 @@ describe('private rolls and Post to channel', () => {
     const message = buildRollMessage('Core Mechanic', 'Vex Marrow', () => 14, false)
     if ('error' in message) throw new Error('expected a roll')
     expect(message.ephemeral).toBeUndefined()
-    const row = message.data.blocks.find((b) => b.kind === 'buttons')
+    const row = message.data.blocks.find(b => b.kind === 'buttons')
     const labels =
-      row?.kind === 'buttons' ? row.buttons.map((b) => ('label' in b ? b.label : '')) : []
+      row?.kind === 'buttons' ? row.buttons.map(b => ('label' in b ? b.label : '')) : []
     expect(labels).not.toContain('Post to channel')
   })
 
@@ -243,10 +243,10 @@ describe('private rolls and Post to channel', () => {
     // would silently share a different outcome from the one on screen.
     const priv = buildRollMessage('Core Mechanic', 'Vex Marrow', () => 20, true)
     if ('error' in priv) throw new Error('expected a roll')
-    const row = priv.data.blocks.find((b) => b.kind === 'buttons')
+    const row = priv.data.blocks.find(b => b.kind === 'buttons')
     const post =
       row?.kind === 'buttons'
-        ? row.buttons.find((b) => 'label' in b && b.label === 'Post to channel')
+        ? row.buttons.find(b => 'label' in b && b.label === 'Post to channel')
         : undefined
     if (post === undefined || post.kind !== 'action') throw new Error('expected a post button')
 
@@ -259,21 +259,19 @@ describe('private rolls and Post to channel', () => {
     expect(posted.data.accent).toBe(DISCORD_ROLL_ACCENT.nailed)
     // Public, and it carries no Post button of its own.
     expect(Number(posted.flags) & MessageFlags.Ephemeral).toBe(0)
-    const postedRow = posted.data.blocks.find((b) => b.kind === 'buttons')
+    const postedRow = posted.data.blocks.find(b => b.kind === 'buttons')
     const postedLabels =
-      postedRow?.kind === 'buttons'
-        ? postedRow.buttons.map((b) => ('label' in b ? b.label : ''))
-        : []
+      postedRow?.kind === 'buttons' ? postedRow.buttons.map(b => ('label' in b ? b.label : '')) : []
     expect(postedLabels).not.toContain('Post to channel')
   })
 
   test('a columns roll round-trips both dice', () => {
     const priv = buildRollMessage('Callsign Table', undefined, () => 7, true)
     if ('error' in priv) throw new Error('expected a roll')
-    const row = priv.data.blocks.find((b) => b.kind === 'buttons')
+    const row = priv.data.blocks.find(b => b.kind === 'buttons')
     const post =
       row?.kind === 'buttons'
-        ? row.buttons.find((b) => 'label' in b && b.label === 'Post to channel')
+        ? row.buttons.find(b => 'label' in b && b.label === 'Post to channel')
         : undefined
     if (post === undefined || post.kind !== 'action') throw new Error('expected a post button')
     const posted = buildPostedRollMessage(post.customId.replace(/^su:post:/, ''), undefined)

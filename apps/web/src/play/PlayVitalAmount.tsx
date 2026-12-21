@@ -23,7 +23,7 @@ const AMOUNT = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[6],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /** What the amount typed will come to, or why it is no amount: its own line under the row. */
@@ -32,7 +32,7 @@ const HINT = {
   flexBasis: '100%',
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.chip,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 const AMOUNT_INPUT = { flex: '1 1 3rem', minWidth: '3rem', width: '3rem' } satisfies CSSProperties
@@ -44,7 +44,7 @@ export function PlayVitalAmount({
   onChange,
   onClose,
   size = 'compact',
-  initial = '',
+  initial = ''
 }: {
   /** The stamp: HP, AP, SP, EP, Heat. */
   label: string
@@ -78,18 +78,18 @@ export function PlayVitalAmount({
         : playCopy('amountMustBe')
       : [
           ...(n > value ? [playCopy('takeCapped', { left: value, amount: n })] : []),
-          ...(n > room ? [playCopy('addCapped', { room, amount: n, max })] : []),
+          ...(n > room ? [playCopy('addCapped', { room, amount: n, max })] : [])
         ].join(' ')
   return (
     <form
       style={AMOUNT}
       aria-label={playCopy('changeByAmount', { label })}
       noValidate
-      onSubmit={(event) => {
+      onSubmit={event => {
         event.preventDefault()
         change(way)
       }}
-      onKeyDown={(event) => {
+      onKeyDown={event => {
         if (event.key === 'Escape') onClose()
       }}
     >
@@ -105,12 +105,12 @@ export function PlayVitalAmount({
         pattern={undefined}
         value={amount}
         // The caret after a digit carried in, so the next one follows it.
-        onFocus={(event) => {
+        onFocus={event => {
           const end = event.currentTarget.value.length
           event.currentTarget.setSelectionRange(end, end)
         }}
         aria-label={playCopy('amountOf', { label })}
-        onChange={(event) => setAmount(event.target.value)}
+        onChange={event => setAmount(event.target.value)}
       />
       <Button
         type="button"

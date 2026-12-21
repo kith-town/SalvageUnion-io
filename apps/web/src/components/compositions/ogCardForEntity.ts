@@ -5,7 +5,7 @@ import type {
   RefMetaAction,
   RefMetaEntity,
   RefObjectAnyPattern,
-  RefObjectContentBlock,
+  RefObjectContentBlock
 } from 'salvageunion-reference'
 import {
   citeLine,
@@ -16,7 +16,7 @@ import {
   getReferenceEntityName,
   isAbility,
   splitStatLine,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { actionTypeStamps } from '../entity'
@@ -69,7 +69,7 @@ export function ogCardForEntity(options: {
       rules: rulesText(entity, selfAction(entity, name)),
       cite,
       ...art,
-      address,
+      address
     }
   }
 
@@ -82,7 +82,7 @@ export function ogCardForEntity(options: {
     ...(model.cost ? { cost: model.cost } : {}),
     ...(cite ? { cite } : {}),
     ...art,
-    address,
+    address
   }
 }
 
@@ -96,12 +96,12 @@ function chipsOf(model: EntityModel): OgCardStat[] {
   const chip = (fact: Fact): OgCardStat => ({ label: fact.short, value: fact.value })
   return [
     ...stats.map(chip),
-    ...actionTypeStamps(model.actionType, model.mechActionType).map((label) => ({ label })),
+    ...actionTypeStamps(model.actionType, model.mechActionType).map(label => ({ label })),
     ...action.map(chip),
-    ...model.traits.map((trait) => ({
+    ...model.traits.map(trait => ({
       label: trait.name,
-      ...(trait.param?.trim() ? { value: trait.param } : {}),
-    })),
+      ...(trait.param?.trim() ? { value: trait.param } : {})
+    }))
   ]
 }
 

@@ -19,7 +19,7 @@ function shelf() {
   const unit = (kind: 'pilot' | 'mech' | 'crawler', id: string) => ({
     kind,
     id,
-    body: bodies[kind](id) as Record<string, unknown>,
+    body: bodies[kind](id) as Record<string, unknown>
   })
   seedShelf(
     room,
@@ -30,12 +30,12 @@ function shelf() {
         {
           type: 'mech-to-pilot',
           from: { type: 'mech', id: 'm1' },
-          to: { type: 'pilot', id: 'p1' },
-        },
+          to: { type: 'pilot', id: 'p1' }
+        }
       ],
       seats: [
-        { pilotId: 'p1', mount: { kind: 'boarded', mechId: 'm1' }, range: 'Far', ejected: true },
-      ],
+        { pilotId: 'p1', mount: { kind: 'boarded', mechId: 'm1' }, range: 'Far', ejected: true }
+      ]
     },
     AT
   )
@@ -50,7 +50,7 @@ describe('unitVitals', () => {
       maxHP,
       maxAP,
       status: { ejected: true },
-      attention: true,
+      attention: true
     })
   })
 
@@ -77,13 +77,13 @@ describe('crewVitals', () => {
         id,
         kind: 'mech',
         body: { ...bodies.mech(id), chassisRef },
-        at: AT,
+        at: AT
       })
     mech('m1', 'mule')
     // A chassis the reference does not hold has none to show.
     mech('m2', 'nope')
     const tl = (resolveChassisRef('mule') as { techLevel?: number } | null)?.techLevel
     expect(tl).toBeNumber()
-    expect(crewVitals(room.store).mechs.map((m) => m.techLevel)).toEqual([tl as number, null])
+    expect(crewVitals(room.store).mechs.map(m => m.techLevel)).toEqual([tl as number, null])
   })
 })

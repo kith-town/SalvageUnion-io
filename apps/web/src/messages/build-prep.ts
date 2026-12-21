@@ -104,5 +104,5 @@ export const buildPrepCopy = messages({
   noLoadout: 'Drawn as the bare Chassis: no Systems or Modules.',
   scrap: '{value} Scrap',
   scrapTech: '{value} Tech {tech} Scrap',
-  bioSalvage: '{value} Bio-Salvage',
+  bioSalvage: '{value} Bio-Salvage'
 })

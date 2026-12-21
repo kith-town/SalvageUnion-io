@@ -19,5 +19,5 @@ export default {
     const gameId = gameOfSocketPath(pathname)
     if (gameId !== null) return serveGameSocket(request, gameId, env)
     return serveAccountSocket(request, env)
-  },
+  }
 }

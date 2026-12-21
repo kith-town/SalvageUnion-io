@@ -27,19 +27,19 @@ function listingOrder(schemaId: string): readonly RefEntity[] {
   const named = TREE_LISTINGS.has(schemaId)
     ? [...data].sort((a, b) => a.name.localeCompare(b.name))
     : data
-  const order = groupEntities(named, catalogGroupBy(schemaId)).flatMap((group) => group.items)
+  const order = groupEntities(named, catalogGroupBy(schemaId)).flatMap(group => group.items)
   orders.set(schemaId, order)
   return order
 }
 
 export function listingNeighbours(schemaId: string, item: { id: string }): Neighbour[] {
   const order = listingOrder(schemaId)
-  const at = order.findIndex((entry) => entry.id === item.id)
+  const at = order.findIndex(entry => entry.id === item.id)
   if (at < 0) return []
   const before = order[at - 1] as RefMetaEntity | undefined
   const after = order[at + 1] as RefMetaEntity | undefined
   return [
     { label: pagesCopy('previousGuide'), entities: before ? [before] : [] },
-    { label: pagesCopy('nextGuide'), entities: after ? [after] : [], end: true },
+    { label: pagesCopy('nextGuide'), entities: after ? [after] : [], end: true }
   ]
 }

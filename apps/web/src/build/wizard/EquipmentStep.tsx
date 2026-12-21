@@ -61,7 +61,7 @@ export function EquipmentStep({
   choices,
   onChoices,
   cite,
-  _sur,
+  _sur
 }: EquipmentStepProps) {
   const surEquipment = _sur?.Equipment ?? SalvageUnionReference.Equipment
 
@@ -72,16 +72,16 @@ export function EquipmentStep({
   ) as RefEquipment[]
 
   const copies = (item: RefEquipment) =>
-    selectedEquipment.filter((slug) => slug === getEntitySlug(item)).length
+    selectedEquipment.filter(slug => slug === getEntitySlug(item)).length
   const remaining = Math.max(0, budget - selectedEquipment.length)
   const [focus, setFocus] = useState<string | undefined>(undefined)
   const shown = focus ?? (equipment[0] ? getEntitySlug(equipment[0]) : undefined)
-  const focused = equipment.find((item) => getEntitySlug(item) === shown)
-  const picked = selectedEquipment.flatMap((slug) => {
-    const found = equipment.find((item) => getEntitySlug(item) === slug)
+  const focused = equipment.find(item => getEntitySlug(item) === shown)
+  const picked = selectedEquipment.flatMap(slug => {
+    const found = equipment.find(item => getEntitySlug(item) === slug)
     return found ? [found] : []
   })
-  const columns = equipmentColumns<RefEquipment>((item) => choices?.[getEntitySlug(item)])
+  const columns = equipmentColumns<RefEquipment>(item => choices?.[getEntitySlug(item)])
 
   const card = (item: RefEquipment) => {
     const slug = getEntitySlug(item)
@@ -98,7 +98,7 @@ export function EquipmentStep({
         {...(asks
           ? {
               selections: choices?.[slug] ?? {},
-              onSelectionChange: (next: ChoiceSelections) => onChoices(slug, next),
+              onSelectionChange: (next: ChoiceSelections) => onChoices(slug, next)
             }
           : {})}
         {...(open > 0
@@ -134,12 +134,12 @@ export function EquipmentStep({
               title={buildWizardCopy('tech1Equipment')}
               rows={equipment}
               rowKey={getEntitySlug}
-              rowName={(item) => item.name}
+              rowName={item => item.name}
               columns={columns}
               // Only a row pressed is the radio's: the first card shown by
               // default is not, so a press on it still picks it.
               selected={focus}
-              onSelect={(slug) => {
+              onSelect={slug => {
                 setFocus(slug)
                 // A press picks the row (r6 F4): a first copy, while picks
                 // remain; its + is for a second.
@@ -148,22 +148,22 @@ export function EquipmentStep({
               count={{
                 label: buildWizardCopy('qty'),
                 value: copies,
-                max: (item) => copies(item) + remaining,
+                max: item => copies(item) + remaining,
                 onChange: (item, next) => {
                   setFocus(getEntitySlug(item))
                   onCountChange(getEntitySlug(item), next)
-                },
+                }
               }}
               // The list's foot cites the step's book; an item printed in
               // another says its own book and page on its line (SB-03).
-              stamp={(item) =>
+              stamp={item =>
                 cite && item.source && item.source !== cite.source ? (
                   <Badge shape="stamp" size="mini">
                     {formatProvenance(item.source, undefined, item.page)}
                   </Badge>
                 ) : undefined
               }
-              under={(item) => chosenChips(item, choices?.[getEntitySlug(item)])}
+              under={item => chosenChips(item, choices?.[getEntitySlug(item)])}
               detail={card}
               {...(cite
                 ? {
@@ -171,9 +171,9 @@ export function EquipmentStep({
                       cite,
                       meta: {
                         label: buildWizardCopy('choose'),
-                        value: buildWizardCopy('duplicatesAllowed', { count: budget }),
-                      },
-                    },
+                        value: buildWizardCopy('duplicatesAllowed', { count: budget })
+                      }
+                    }
                   }
                 : {})}
             />

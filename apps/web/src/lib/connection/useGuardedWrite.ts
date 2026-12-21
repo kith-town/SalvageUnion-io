@@ -31,9 +31,9 @@ export function useGuardedWrite(): GuardedWrite {
   }
 
   return {
-    send: (write) => {
+    send: write => {
       if (!blocked()) runWrite(write)
     },
-    ask: async (write) => (blocked() ? false : await askWrite(write)),
+    ask: async write => (blocked() ? false : await askWrite(write))
   }
 }

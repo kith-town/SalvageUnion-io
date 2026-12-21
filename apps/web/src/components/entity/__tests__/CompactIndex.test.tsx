@@ -70,7 +70,7 @@ describe('CompactIndex cells', () => {
     const cyborg = need(SalvageUnionReference.Classes.getByName('Cyborg'), 'cyborg')
     const { container } = render(<Entity size="compact" layout="index" entity={cyborg} lead />)
     const req = [...chipsOf(container).querySelectorAll('.su-stat-cell')].find(
-      (cell) => cell.firstElementChild?.textContent === 'REQ'
+      cell => cell.firstElementChild?.textContent === 'REQ'
     )
     expect(req?.classList.contains('su-stat-cell--wrap')).toBe(true)
   })
@@ -162,7 +162,7 @@ describe('CompactIndex chips for systems and modules', () => {
     // A header-only CompactIndex's +MORE is hidden until a chip does not fit (C5).
     return Array.from(
       chipsOf(container).querySelectorAll(':scope > .su-chip-lane > :not([hidden])')
-    ).map((chip) => (chip.textContent ?? '').replace(/\s+/g, ' ').trim())
+    ).map(chip => (chip.textContent ?? '').replace(/\s+/g, ' ').trim())
   }
 
   test("a system's chips are one strip in the stat order, without SV, its range spelled out (RR6-09)", () => {
@@ -173,14 +173,14 @@ describe('CompactIndex chips for systems and modules', () => {
 
   test("a module's salvage value stays off its tile; its cost is its last chip", () => {
     const strip = chips('modules', 'Laser Guidance')
-    expect(strip.some((chip) => chip.startsWith('SV'))).toBe(false)
+    expect(strip.some(chip => chip.startsWith('SV'))).toBe(false)
     expect(strip.at(-1)).toBe('3 EP')
   })
 
   test('no tile splits its chips into lines', () => {
     for (const [schema, name] of [
       ['systems', 'Cargo Pod'],
-      ['systems', 'Red Laser'],
+      ['systems', 'Red Laser']
     ] as const) {
       const entity = need(SalvageUnionReference.getByNameIn(schema as never, name), name)
       const { container } = render(

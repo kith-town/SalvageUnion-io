@@ -37,7 +37,7 @@ function client(overrides: Partial<SiteClient>): SiteClient {
     usage: unexpected,
     feedback: unexpected,
     logRoll: unexpected,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -48,18 +48,18 @@ const BOUND_GAME: SiteResult<BindChannelResult> = {
       channelId: 'channel-1',
       channelName: 'salvage-run',
       gameId: 'game-1',
-      gameName: 'Tenacity',
+      gameName: 'Tenacity'
     },
-    previousChannelId: null,
-  },
+    previousChannelId: null
+  }
 }
 
 const BOUND_SOLO: SiteResult<BindChannelResult> = {
   kind: 'ok',
   value: {
     binding: { channelId: 'channel-1', channelName: null, gameId: null, gameName: null },
-    previousChannelId: 'channel-0',
-  },
+    previousChannelId: 'channel-0'
+  }
 }
 
 describe('/su bind', () => {
@@ -70,7 +70,7 @@ describe('/su bind', () => {
         bindChannel: (...args) => {
           asked = args
           return Promise.resolve(BOUND_GAME)
-        },
+        }
       })
     )
     const { interaction, followUps, deferred } = fakeExecute({
@@ -81,7 +81,7 @@ describe('/su bind', () => {
       manageChannels: true,
       categoryId: 'category-1',
       guildId: 'guild-1',
-      strings: { game: 'game-1' },
+      strings: { game: 'game-1' }
     })
     await bindCommand.execute(interaction)
     // The channel's name rides beside its id, so Play can show `#salvage-run`;
@@ -93,7 +93,7 @@ describe('/su bind', () => {
       'game-1',
       'salvage-run',
       true,
-      { categoryId: 'category-1', guildId: 'guild-1' },
+      { categoryId: 'category-1', guildId: 'guild-1' }
     ])
     expect(deferred).toEqual({ called: true, ephemeral: true })
     expect(followUps[0]?.flags).toBe(MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral)
@@ -106,7 +106,7 @@ describe('/su bind', () => {
         bindChannel: (...args) => {
           asked = args
           return Promise.resolve(BOUND_SOLO)
-        },
+        }
       })
     )
     const { interaction, followUps } = fakeExecute({ subcommand: 'bind', userId: 'discord-me' })
@@ -117,7 +117,7 @@ describe('/su bind', () => {
       null,
       'salvage-run',
       null,
-      { categoryId: null, guildId: null },
+      { categoryId: null, guildId: null }
     ])
     expect(followUps).toHaveLength(1)
   })
@@ -129,7 +129,7 @@ describe('/su bind', () => {
         bindChannel: (_d, _c, g) => {
           game = g
           return Promise.resolve(BOUND_SOLO)
-        },
+        }
       })
     )
     const { interaction } = fakeExecute({ subcommand: 'bind', strings: { game: '   ' } })
@@ -141,12 +141,12 @@ describe('/su bind', () => {
     const message = 'Only the Game’s Mediator can bind a channel to it.'
     restore = setSiteClient(
       client({
-        bindChannel: () => Promise.resolve({ kind: 'denied', reason: 'forbidden', message }),
+        bindChannel: () => Promise.resolve({ kind: 'denied', reason: 'forbidden', message })
       })
     )
     const { interaction, edits, followUps, deferred } = fakeExecute({
       subcommand: 'bind',
-      strings: { game: 'game-1' },
+      strings: { game: 'game-1' }
     })
     await bindCommand.execute(interaction)
     expect(deferred.ephemeral).toBe(true)
@@ -158,7 +158,7 @@ describe('/su bind', () => {
     restore = setSiteClient(
       client({
         bindChannel: () =>
-          Promise.resolve({ kind: 'denied', reason: 'unlinked', message: 'No account.' }),
+          Promise.resolve({ kind: 'denied', reason: 'unlinked', message: 'No account.' })
       })
     )
     const { interaction, edits } = fakeExecute({ subcommand: 'bind' })
@@ -171,7 +171,7 @@ describe('/su bind', () => {
     restore = setSiteClient(
       client({
         bindChannel: () =>
-          Promise.resolve({ kind: 'unavailable', message: 'The app could not be reached.' }),
+          Promise.resolve({ kind: 'unavailable', message: 'The app could not be reached.' })
       })
     )
     const { interaction, edits } = fakeExecute({ subcommand: 'bind' })
@@ -186,13 +186,13 @@ describe('/su bind', () => {
         bindChannel: () => {
           asked = true
           return Promise.resolve(BOUND_GAME)
-        },
+        }
       })
     )
     const { interaction, replies } = fakeExecute({
       subcommand: 'bind',
       manageChannels: false,
-      strings: { game: 'game-1' },
+      strings: { game: 'game-1' }
     })
     await bindCommand.execute(interaction)
     expect(asked).toBe(true)
@@ -203,7 +203,7 @@ describe('/su bind', () => {
     restore = setSiteClient(client({}))
     const { interaction, replies, deferred } = fakeExecute({
       subcommand: 'bind',
-      manageChannels: false,
+      manageChannels: false
     })
     await bindCommand.execute(interaction)
     expect(deferred.called).toBe(false)
@@ -216,7 +216,7 @@ describe('/su bind', () => {
     const { interaction, replies, deferred } = fakeExecute({
       subcommand: 'bind',
       strings: { game: 'game-1' },
-      botPresent: false,
+      botPresent: false
     })
     await bindCommand.execute(interaction)
     expect(deferred.called).toBe(false)
@@ -239,9 +239,9 @@ describe('/su bind', () => {
         games: [
           { gameId: 'g-med', name: 'Tenacity', mediator: true },
           { gameId: 'g-org', name: 'Tin Can', mediator: false },
-          { gameId: 'g-play', name: 'Tempest', mediator: false },
-        ],
-      },
+          { gameId: 'g-play', name: 'Tempest', mediator: false }
+        ]
+      }
     }
     restore = setSiteClient(client({ gamesForAutocomplete: () => Promise.resolve(games) }))
     const { interaction, responses } = fakeAutocomplete({ subcommand: 'bind', focused: 't' })
@@ -252,7 +252,7 @@ describe('/su bind', () => {
   test('autocomplete is empty when the app cannot answer', async () => {
     restore = setSiteClient(
       client({
-        gamesForAutocomplete: () => Promise.resolve({ kind: 'unavailable', message: 'down' }),
+        gamesForAutocomplete: () => Promise.resolve({ kind: 'unavailable', message: 'down' })
       })
     )
     const { interaction, responses } = fakeAutocomplete({ subcommand: 'bind' })
@@ -275,18 +275,18 @@ describe('/su unbind', () => {
                 channelId: 'channel-9',
                 channelName: 'salvage-run',
                 gameId: 'game-1',
-                gameName: 'Tenacity',
-              },
-            },
+                gameName: 'Tenacity'
+              }
+            }
           })
-        },
+        }
       })
     )
     const { interaction, followUps } = fakeExecute({
       subcommand: 'unbind',
       userId: 'discord-me',
       channelId: 'channel-9',
-      manageChannels: false,
+      manageChannels: false
     })
     await suCommand.execute(interaction)
     // Without Manage Channels it still asks: whoever bound the channel may unbind it.
@@ -298,7 +298,7 @@ describe('/su unbind', () => {
     const message = 'Only the Game’s Mediator can unbind its channel.'
     restore = setSiteClient(
       client({
-        unbindChannel: () => Promise.resolve({ kind: 'denied', reason: 'forbidden', message }),
+        unbindChannel: () => Promise.resolve({ kind: 'denied', reason: 'forbidden', message })
       })
     )
     const { interaction, edits, followUps } = fakeExecute({ subcommand: 'unbind' })

@@ -15,9 +15,9 @@ export const Route = createFileRoute('/crawlers/new')({
     pilot: parseGameParam(search.pilot),
     mech: parseGameParam(search.mech),
     // From a solo Downtime: finishing returns to it (r5 A13)
-    back: search.back === 'play' ? 'play' : undefined,
+    back: search.back === 'play' ? 'play' : undefined
   }),
-  component: CrawlersNewPage,
+  component: CrawlersNewPage
 })
 
 function CrawlersNewPage() {
@@ -26,7 +26,7 @@ function CrawlersNewPage() {
     <NewUnitRoute
       kind="crawler"
       search={search}
-      wizard={(props) => (
+      wizard={props => (
         <CrawlerWizard {...props} preselectType={preselectedCrawlerType(search.type)} />
       )}
     />

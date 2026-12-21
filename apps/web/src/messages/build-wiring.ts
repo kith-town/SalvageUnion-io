@@ -56,5 +56,5 @@ export const wiringCopy = messages({
   noneInThisGameYet: 'No {many} in this Game yet.',
   noOtherInYourTrainingBay: 'No other {many} in your Training Bay.',
   noneInYourTrainingBay: 'No {many} in your Training Bay.',
-  assignmentNotSaved: 'That assignment could not be saved. Try again.',
+  assignmentNotSaved: 'That assignment could not be saved. Try again.'
 })

@@ -39,11 +39,11 @@ export function mechRuleBreaks(
 ): RuleBreak[] {
   const capacity = computeMechCapacity({
     chassisRef: mech.chassisRef,
-    systems: mech.systems.map((ref) => ({ ref })),
-    modules: mech.modules.map((ref) => ({ ref })),
+    systems: mech.systems.map(ref => ({ ref })),
+    modules: mech.modules.map(ref => ({ ref }))
   })
   // An unresolved chassis has no cap to break.
-  if (capacity.violations.some((v) => v.kind === 'chassis-not-found')) return []
+  if (capacity.violations.some(v => v.kind === 'chassis-not-found')) return []
   const cargo = cargoRuleBreaks(
     carrierCargoUsage(mech.cargoLots ?? [], mechMaxCargo(mech, undefined, { abilities }))
   )
@@ -56,7 +56,7 @@ export function mechRuleBreaks(
     ...(capacity.asPrinted?.modules
       ? []
       : over('moduleSlots', capacity.moduleSlotsUsed, capacity.moduleSlotsMax)),
-    ...cargo,
+    ...cargo
   ]
 }
 
@@ -74,8 +74,8 @@ export function ruleBreaksMade(
   before: readonly RuleBreak[],
   after: readonly RuleBreak[]
 ): RuleBreak[] {
-  return after.filter((now) => {
-    const was = before.find((b) => b.stat === now.stat)
+  return after.filter(now => {
+    const was = before.find(b => b.stat === now.stat)
     return !was || now.used - now.max > was.used - was.max
   })
 }

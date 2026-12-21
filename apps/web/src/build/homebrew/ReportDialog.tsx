@@ -47,7 +47,7 @@ export function ReportDialog({ appId, name, open, onOpenChange }: ReportDialogPr
               id={fieldId}
               value={reason}
               maxLength={REASON_MAX}
-              onChange={(e) => setReason(e.target.value)}
+              onChange={e => setReason(e.target.value)}
               placeholder={buildHomebrewCopy('reasonPlaceholder')}
             />
           </Field>
@@ -57,7 +57,7 @@ export function ReportDialog({ appId, name, open, onOpenChange }: ReportDialogPr
       pendingLabel={buildHomebrewCopy('reporting')}
       tone="default"
       onConfirm={send}
-      describeError={(err) =>
+      describeError={err =>
         err instanceof Error && err.message === 'empty'
           ? buildHomebrewCopy('sayWhatIsWrong')
           : failureMessage(err, buildHomebrewCopy('reportFailed'))

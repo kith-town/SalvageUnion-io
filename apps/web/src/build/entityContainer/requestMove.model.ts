@@ -46,15 +46,15 @@ export function requestMove(args: {
         name,
         kind: entityType,
         from: gameName(current.gameId),
-        to: next.kind === 'shelf' ? next : { kind: 'game', name: gameName(next.gameId) },
+        to: next.kind === 'shelf' ? next : { kind: 'game', name: gameName(next.gameId) }
       }),
-      onConfirm: () => args.move(next),
+      onConfirm: () => args.move(next)
     })
     return
   }
   const store = useUnits.getState()
-  const kept = new Set((args.keep ?? []).map((link) => link.id))
-  const held = { ...store, softLinks: store.softLinks.filter((link) => !kept.has(link.id)) }
+  const kept = new Set((args.keep ?? []).map(link => link.id))
+  const held = { ...store, softLinks: store.softLinks.filter(link => !kept.has(link.id)) }
   const cleared =
     next.kind === 'game'
       ? assignmentsClearedByMove(held, { type: entityType, id: entityId }, next)
@@ -68,8 +68,8 @@ export function requestMove(args: {
       name,
       kind: entityType,
       game: gameName(next.gameId),
-      cleared,
+      cleared
     }),
-    onConfirm: () => args.move(next),
+    onConfirm: () => args.move(next)
   })
 }

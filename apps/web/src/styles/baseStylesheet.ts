@@ -56,15 +56,15 @@ async function run(): Promise<BaseStylesheet> {
     build: {
       write: false,
       emptyOutDir: false,
-      rolldownOptions: { input: { base: SOURCE } },
-    },
+      rolldownOptions: { input: { base: SOURCE } }
+    }
   })) as Output | Output[]
   const outputs = Array.isArray(result) ? result : [result]
   const files = outputs
-    .flatMap((o) => o.output)
-    .filter((file) => file.type === 'asset' && file.source !== undefined)
-    .map((file) => ({ fileName: file.fileName, source: file.source as string | Uint8Array }))
-  const css = files.filter((file) => file.fileName.endsWith('.css'))
+    .flatMap(o => o.output)
+    .filter(file => file.type === 'asset' && file.source !== undefined)
+    .map(file => ({ fileName: file.fileName, source: file.source as string | Uint8Array }))
+  const css = files.filter(file => file.fileName.endsWith('.css'))
   if (css.length !== 1) {
     throw new Error(`[base-stylesheet] expected one stylesheet, built ${css.length}`)
   }
@@ -83,6 +83,6 @@ export function emitBaseStylesheet(): Plugin {
       for (const { fileName, source } of (await buildBaseStylesheet()).files) {
         this.emitFile({ type: 'asset', fileName, source })
       }
-    },
+    }
   }
 }

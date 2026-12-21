@@ -11,7 +11,7 @@ import {
   pickByName,
   selectedOption,
   unselectedOptions,
-  waitForReady,
+  waitForReady
 } from './_helpers'
 import { openTrainingBay, shelf } from './_trainingBay'
 import { expect, test } from './fixtures'
@@ -74,7 +74,7 @@ test('build a pilot from scratch, then edit to add a second ability', async ({ p
   await page.waitForURL(/\/build\/pilots\/(?!new)/, { timeout: 15_000 })
   await waitForReady(page)
   await expect(page.getByText('Sparks').first()).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
 
   // --- Advancement, on the live sheet ---
@@ -91,14 +91,14 @@ test('build a pilot from scratch, then edit to add a second ability', async ({ p
   await addThroughPicker(page, /^Manage abilities$/i, 'Talk Shop')
 
   await expect(page.getByText('Talk Shop').first()).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
 
   // Reload — the edit persisted on the server (no duplicate pilot).
   await page.reload()
   await waitForReady(page)
   await expect(page.getByText('Talk Shop').first()).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
   await openApp(page, '/')
   // One sheet link on the roster, matched by href: this asserts a COUNT across

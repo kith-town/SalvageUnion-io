@@ -41,7 +41,7 @@ function crewingOf(
   return {
     crawlerId: link.to.id,
     crawlerName: crawlerName(link.to.id) ?? 'a crawler',
-    slot: link.slot,
+    slot: link.slot
   }
 }
 
@@ -49,7 +49,7 @@ export function NpcSheetView({ id }: { id: string }) {
   const navigate = useNavigate()
   const { confirm, dialog } = useConfirm()
   const links = useSoftLinkList()
-  const crawlers = useUnits((s) => s.crawlers)
+  const crawlers = useUnits(s => s.crawlers)
   const { status: sync } = useSync()
   const { status, held, listing, listedRow, members, me, sheetMode, crew } = useLocatedSheet(
     'npc',
@@ -65,7 +65,7 @@ export function NpcSheetView({ id }: { id: string }) {
 
   // Yours: the local copy, editable.
   if (status === 'yours' && held !== null) {
-    const crawlerName = (crawlerId: string) => crawlers.find((c) => c.id === crawlerId)?.name
+    const crawlerName = (crawlerId: string) => crawlers.find(c => c.id === crawlerId)?.name
     return (
       <SheetModeContext.Provider value={sheetMode}>
         <NpcSheet
@@ -75,7 +75,7 @@ export function NpcSheetView({ id }: { id: string }) {
           crewing={crewingOf(links, id, crawlerName)}
           confirm={confirm}
           onDeleted={() => void navigate({ to: '/' })}
-          onOpenCopy={(npcId) => void navigate({ to: '/npcs/$id', params: { id: npcId } })}
+          onOpenCopy={npcId => void navigate({ to: '/npcs/$id', params: { id: npcId } })}
         />
         {dialog}
       </SheetModeContext.Provider>
@@ -95,11 +95,11 @@ export function NpcSheetView({ id }: { id: string }) {
 
   const gameLinks = (listing?.softLinks ?? []).map(softLinkOf)
   const gameCrawlerName = (crawlerId: string) => {
-    const row = listing?.crawlers.find((c) => rowAppId(c) === crawlerId)
+    const row = listing?.crawlers.find(c => rowAppId(c) === crawlerId)
     const crawlerBodyName = (row?.body as { name?: unknown } | undefined)?.name
     return typeof crawlerBodyName === 'string' ? crawlerBodyName : undefined
   }
-  const maker = members?.find((m) => m.userId === listedRow.ownerId)?.displayName
+  const maker = members?.find(m => m.userId === listedRow.ownerId)?.displayName
   return (
     <CrewSheetBanner kind="npc">
       <NpcSheet

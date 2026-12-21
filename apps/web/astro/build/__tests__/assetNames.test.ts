@@ -18,7 +18,7 @@ describe('assetNames', () => {
   it('finds every asset a URL path would have to encode', () => {
     expect(unsafeAssetNames(['app-1.js', 'index@_@astro-2.css', 'a b.css'])).toEqual([
       'index@_@astro-2.css',
-      'a b.css',
+      'a b.css'
     ])
   })
 })

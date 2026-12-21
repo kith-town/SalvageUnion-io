@@ -38,7 +38,7 @@ for (const r of results) {
       `activity-mappings: ${r.prefix} FAILED: ${r.reason} (${r.proxied} vs ${r.direct})`
     )
 }
-if (results.some((r) => !r.ok)) {
+if (results.some(r => !r.ok)) {
   console.error(`activity-mappings: make the portal match the list: ${PORTAL}`)
   process.exit(1)
 }

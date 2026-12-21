@@ -29,7 +29,7 @@ type SystemsListProps = {
 
 // No Traits column: the line's card beside it says them, and the line keeps
 // its mount's stepper inside its frame at every width.
-const COLUMNS = weaponColumns<RefSystem>().filter((column) => column.key !== 'traits')
+const COLUMNS = weaponColumns<RefSystem>().filter(column => column.key !== 'traits')
 
 /**
  * Arm the Armament Bay (Union Crawler p.213), as a picker in the Ledger form (`PickList`, its count pick): the Tech 1
@@ -46,7 +46,7 @@ export function SystemsList({
   maxSelectable,
   installedWeaponCount,
   onChange,
-  cite,
+  cite
 }: SystemsListProps) {
   const atCap = installedWeaponCount >= maxSelectable
   const [focus, setFocus] = useState<string | undefined>(undefined)
@@ -62,7 +62,7 @@ export function SystemsList({
   const mounted = (system: RefSystem) => selectedSystemSlugs.includes(getEntitySlug(system))
   const weaponSlugs = new Set(systems.map(getEntitySlug))
   const shown = focus ?? selectedSystemSlugs[0] ?? getEntitySlug(systems[0] as RefSystem)
-  const focused = systems.find((system) => getEntitySlug(system) === shown)
+  const focused = systems.find(system => getEntitySlug(system) === shown)
   const full = buildWizardCopy('armamentBayFullMounted', { installedWeaponCount })
   const card = (system: RefSystem) => (
     <ReferenceEntityCard
@@ -83,35 +83,35 @@ export function SystemsList({
               title={buildWizardCopy('tech1WeaponsSystems')}
               rows={systems}
               rowKey={getEntitySlug}
-              rowName={(system) => system.name}
+              rowName={system => system.name}
               columns={COLUMNS}
               // Only a row pressed, or the mounted one, is the radio's: a press
               // on the card shown by default still mounts it.
-              selected={focus ?? selectedSystemSlugs.find((slug) => weaponSlugs.has(slug))}
-              onSelect={(slug) => {
+              selected={focus ?? selectedSystemSlugs.find(slug => weaponSlugs.has(slug))}
+              onSelect={slug => {
                 setFocus(slug)
                 // A press mounts the row (r6 F4): it replaces the mount where
                 // the bay takes one, and adds while mounts remain.
                 if (selectedSystemSlugs.includes(slug)) return
                 if (maxSelectable === 1)
-                  onChange([...selectedSystemSlugs.filter((s) => !weaponSlugs.has(s)), slug])
+                  onChange([...selectedSystemSlugs.filter(s => !weaponSlugs.has(s)), slug])
                 else if (!atCap) onChange([...selectedSystemSlugs, slug])
               }}
               count={{
                 label: buildWizardCopy('mount'),
-                value: (system) => (mounted(system) ? 1 : 0),
-                max: (system) => (mounted(system) || !atCap ? 1 : 0),
+                value: system => (mounted(system) ? 1 : 0),
+                max: system => (mounted(system) || !atCap ? 1 : 0),
                 onChange: (system, next) => {
                   const slug = getEntitySlug(system)
                   setFocus(slug)
                   onChange(
                     next > 0
                       ? [...selectedSystemSlugs, slug]
-                      : selectedSystemSlugs.filter((s) => s !== slug)
+                      : selectedSystemSlugs.filter(s => s !== slug)
                   )
-                },
+                }
               }}
-              disabled={(system) => (atCap && !mounted(system) ? full : undefined)}
+              disabled={system => (atCap && !mounted(system) ? full : undefined)}
               detail={card}
               {...(cite ? { foot: { cite } } : {})}
             />

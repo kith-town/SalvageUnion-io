@@ -11,7 +11,7 @@ import { crawlerFixture, mechFixture, pilotFixture } from '../../../components/_
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
 
@@ -33,7 +33,7 @@ const pilot = pilotFixture({
   id: 'pilot-pages-1',
   callsign: 'Wren',
   motto: 'Never twice',
-  description: LONG,
+  description: LONG
 })
 const mech = mechFixture({ id: 'mech-pages-1', name: 'Mule', chassisRef: 'mule' })
 

@@ -37,7 +37,7 @@ import {
   declaredValue,
   keepLengthLiteral,
   logicalLine,
-  outsideTokens,
+  outsideTokens
 } from '../lib/cssDeclarations'
 import type { Exemption, Finding, Rule, RuleSet } from '../lib/ruleEngine'
 import { isExempt, listFiles } from '../lib/ruleEngine'
@@ -61,7 +61,7 @@ const SCAN_DIRS = [
   // takes; those two files are exempt below, so a new literal anywhere else in
   // the bot still fails.
   'apps/discord-bot/src',
-  'packages/game-domain/src',
+  'packages/game-domain/src'
 ]
 
 // greembeem (a MediaWiki-palette novelty page) ships as a static file under
@@ -120,7 +120,7 @@ const TEXTURE_FORBIDDEN: readonly RegExp[] = [
   /\/(?:atoms|containers)\/(?:Field|FieldError|inputs|Radio|RadioCardGroup)\.tsx$/,
   /\/SearchField\.tsx$/,
   // Tooltips: the tooltip primitive.
-  /Tooltip\w*\.tsx$/,
+  /Tooltip\w*\.tsx$/
 ]
 
 /** A paper GROUND on the same line — the speckle never sits on paper. */
@@ -164,7 +164,7 @@ const TOKEN_RULES: TokenRule[] = [
     // are plain CSS class names in an app stylesheet, not @theme tokens, so the
     // boundary here is the utility-prefix / var() form, not the bare string.
     pattern:
-      /(?:\b(?:bg|text|border|ring|outline|fill|stroke|decoration|from|via|to|shadow|accent|caret|divide)-su-[a-z0-9-]+)|(?:--color-su-[a-z0-9-]+)/g,
+      /(?:\b(?:bg|text|border|ring|outline|fill|stroke|decoration|from|via|to|shadow|accent|caret|divide)-su-[a-z0-9-]+)|(?:--color-su-[a-z0-9-]+)/g
   },
   {
     id: 'raw-color',
@@ -210,7 +210,7 @@ const TOKEN_RULES: TokenRule[] = [
       // solid fill: rust at 40% is a pastel salmon") is not a value.
       if (file.endsWith('.css') && !/^\s*[\w-]+\s*:/.test(line)) return false
       return COLOR_VALUE_ONLY.test(value)
-    },
+    }
   },
   {
     id: 'gradient',
@@ -224,7 +224,7 @@ const TOKEN_RULES: TokenRule[] = [
     // Deliberately blunt: a false positive costs one exemption line, a false
     // negative lets real shading ship.
     fix: 'Use a solid token fill, or hard colour stops if you mean a pattern. Half-fills and X marks are clip-path or SVG, never gradient fills.',
-    pattern: /linear-gradient|radial-gradient|conic-gradient/g,
+    pattern: /linear-gradient|radial-gradient|conic-gradient/g
   },
   {
     id: 'type-floor',
@@ -240,10 +240,10 @@ const TOKEN_RULES: TokenRule[] = [
     fix: 'Use `fontSize.badge` / `var(--text-badge)` / `text-badge` (11px) — the floor. A caps label at the floor reads at `tracking.capsSnug` (0.06em). Nothing renders smaller, seam and roll-table stamps included.',
     pattern:
       /(?<![\w-])text-(?:nano|micro|label(?:-lg)?)(?![\w-])|--text-(?:nano|micro|label(?:-lg)?)(?![\w-])|\bfontSize\.(?:nano|micro|label|labelLg)\b|\bsu-caps--(?:nano|micro|label(?:-lg)?)\b|text-\[\d*\.?\d+(?:px|rem)\]|font-size\s*:\s*\d*\.?\d+(?:px|rem)?(?![\w.])|\bfont[sS]ize\s*[=:]\s*\{?\s*['"`]?\d*\.?\d+(?:px|rem)?(?![\w.])/g,
-    keep: (match) => {
+    keep: match => {
       const px = fontSizePx(match)
       return px === undefined || px < TYPE_FLOOR_PX
-    },
+    }
   },
   {
     id: 'rust-allowlist',
@@ -258,7 +258,7 @@ const TOKEN_RULES: TokenRule[] = [
     // variant prefix, and the `color.rust*` token keys.
     fix: 'Rust is painted only by `Button` / `buttonVariants` (every action) and `InlineRef` (an inline link). A link in prose is `InlineRef`; a heading or a "here" state is ink (an ink Slab, an inverse stamp); a focus or selection ring is ink. Never alias a token to rust.',
     pattern:
-      /--color-rust(?:-[a-z0-9]+)?(?![\w-])|\b(?:bg|text|border(?:-[trblxy])?|ring|ring-offset|outline|fill|stroke|decoration|from|via|to|shadow|accent|caret|divide)-rust(?:-hi|-25)?(?![\w-])|\bcolor\.rust(?:Hi|25)?\b/g,
+      /--color-rust(?:-[a-z0-9]+)?(?![\w-])|\b(?:bg|text|border(?:-[trblxy])?|ring|ring-offset|outline|fill|stroke|decoration|from|via|to|shadow|accent|caret|divide)-rust(?:-hi|-25)?(?![\w-])|\bcolor\.rust(?:Hi|25)?\b/g
   },
   {
     id: 'texture-placement',
@@ -276,7 +276,7 @@ const TOKEN_RULES: TokenRule[] = [
     pattern:
       /\bsu-(?:blot|speck|fleck)\b|--texture-[a-z-]+|\b(?:texture|speckle)\.(?:blotOpacity|speckOpacity|fleckOpacity|filters|grains)\b|\btokens\.(?:texture|speckle)\b/g,
     keep: (_match, line, file) =>
-      TEXTURE_FORBIDDEN.some((zone) => zone.test(file)) || PAPER_GROUND.test(line),
+      TEXTURE_FORBIDDEN.some(zone => zone.test(file)) || PAPER_GROUND.test(line)
   },
   {
     id: 'cool-ground',
@@ -292,7 +292,7 @@ const TOKEN_RULES: TokenRule[] = [
     // theme.css / tokens.ts still DEFINE it and are exempt below like every
     // other definition rule.
     fix: 'Use the workshop ground: `color.wkBg` / `var(--color-wk-bg)` for the step off paper, or `color.paper` / `var(--color-paper)` for the surface itself.',
-    pattern: /--color-wk-bg-2(?![\w-])|(?<![\w-])[a-z]+(?:-[trblxy])?-wk-bg-2(?![\w-])|\bwkBg2\b/g,
+    pattern: /--color-wk-bg-2(?![\w-])|(?<![\w-])[a-z]+(?:-[trblxy])?-wk-bg-2(?![\w-])|\bwkBg2\b/g
   },
   {
     id: 'raw-tracking',
@@ -302,7 +302,7 @@ const TOKEN_RULES: TokenRule[] = [
     // nobody chose. `0`, `normal` and the CSS-wide keywords are not tracking.
     fix: 'Use a rung of the ladder: `tracking.<rung>` in a style object, `var(--tracking-<rung>)` in a stylesheet — `capsTight` (0.04em) the label default, `capsSnug` (0.06em) at the 11px floor, `caps` (0.08em) chips, `capsWide` (0.12em) header stamps, `eyebrow` (0.22em) the brand caption. Body text takes no tracking (`normal`).',
     pattern: declaration('letter-spacing', 'letterSpacing'),
-    keep: keepLengthLiteral,
+    keep: keepLengthLiteral
   },
   {
     id: 'size-literal',
@@ -318,12 +318,12 @@ const TOKEN_RULES: TokenRule[] = [
       '(?:min-|max-)?(?:height|block-size)|min-width',
       '(?:min|max)?(?:[hH]eight|[bB]lockSize)|minWidth'
     ),
-    keep: (match) => {
+    keep: match => {
       const value = declaredValue(match)
       return (
         SIZE_LITERAL.test(outsideTokens(value)) || [18, 32, 44].includes(bareNumber(value) ?? 0)
       )
-    },
+    }
   },
   {
     id: 'ink-mix',
@@ -333,7 +333,7 @@ const TOKEN_RULES: TokenRule[] = [
     // spelling of `--color-ink-NN`, or an opaque grey, which §4.1 rules out.
     fix: 'Use a rung of the ink ramp: `color.ink<NN>` / `var(--color-ink-<NN>)` (85, 75, 60, 55, 50, 40, 35, 30, 20, 15, 10, 8, 5). It is translucent over whatever ground it sits on; a shade with no rung takes the nearest one.',
     pattern:
-      /color-mix\(\s*in\s+[a-z]+\s*,\s*(?:var\(--color-ink(?:-[a-z0-9]+)?\)|\$\{(?:tokens\.)?color\.ink\w*\})/g,
+      /color-mix\(\s*in\s+[a-z]+\s*,\s*(?:var\(--color-ink(?:-[a-z0-9]+)?\)|\$\{(?:tokens\.)?color\.ink\w*\})/g
   },
   {
     id: 'raw-border-width',
@@ -346,7 +346,7 @@ const TOKEN_RULES: TokenRule[] = [
       'border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-width)?',
       'border(?:Top|Right|Bottom|Left|Block|Inline)?(?:Start|End)?(?:Width)?'
     ),
-    keep: keepLengthLiteral,
+    keep: keepLengthLiteral
   },
   {
     id: 'raw-radius',
@@ -357,7 +357,7 @@ const TOKEN_RULES: TokenRule[] = [
       'border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius',
       'border(?:Top|Bottom|Start|End)?(?:Left|Right|Start|End)?Radius'
     ),
-    keep: keepLengthLiteral,
+    keep: keepLengthLiteral
   },
   {
     id: 'radius-panel',
@@ -368,7 +368,7 @@ const TOKEN_RULES: TokenRule[] = [
     // token is deleted; this keeps a spelling of it from coming back, in a
     // style object or as a stylesheet's custom property.
     fix: 'Use `radius.card` / `var(--radius-card)` (3px): a frame that is no entity (a Box, a pick card, a dialog, a button) is 3px; an entity frame or stamp sets none (square).',
-    pattern: /\bradius\.panel\b|--radius-panel(?![\w-])/g,
+    pattern: /\bradius\.panel\b|--radius-panel(?![\w-])/g
   },
   {
     id: 'raw-shadow',
@@ -381,8 +381,8 @@ const TOKEN_RULES: TokenRule[] = [
     // whole (`joinValue`).
     fix: 'Use the lift: `shadow.lift` in a style object, `var(--shadow-lift)` in a stylesheet — for a popup, Peek plate, toast, dialog or sticky bar. Focus is `var(--focus-ring-shadow)`. A ring or frame is a spread-only (`0 0 0 Npx`) or inset box-shadow, which casts nothing.',
     pattern: declaration('box-shadow', 'boxShadow'),
-    keep: (match) => castsShadow(declaredValue(match)),
-    joinValue: true,
+    keep: match => castsShadow(declaredValue(match)),
+    joinValue: true
   },
   {
     id: 'raw-z-index',
@@ -392,10 +392,8 @@ const TOKEN_RULES: TokenRule[] = [
     // anything above competes with the page's layers and belongs to one.
     fix: 'Above the page, use a layer: `layer.<name>` / `var(--z-<name>)` — sticky (40), popover (45), overlay (50), menu (60), skip (100). Within a component, stack with 0–3.',
     pattern: declaration('z-index|zIndex', 'zIndex'),
-    keep: (match) =>
-      (outsideTokens(declaredValue(match)).match(/-?\d+/g) ?? []).some(
-        (n) => Number(n) > LOCAL_Z_MAX
-      ),
+    keep: match =>
+      (outsideTokens(declaredValue(match)).match(/-?\d+/g) ?? []).some(n => Number(n) > LOCAL_Z_MAX)
   },
   {
     id: 'raw-spacing',
@@ -410,7 +408,7 @@ const TOKEN_RULES: TokenRule[] = [
       '(?:padding|margin)(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?|(?:row-|column-)?gap',
       '(?:padding|margin)(?:Top|Right|Bottom|Left|Block|Inline)?(?:Start|End)?|(?:row|column)?[gG]ap'
     ),
-    keep: keepLengthLiteral,
+    keep: keepLengthLiteral
   },
   {
     id: 'off-scale-space',
@@ -423,7 +421,7 @@ const TOKEN_RULES: TokenRule[] = [
     fix: 'Move to a rung on the scale: `space[8]` / `var(--space-8)` or `space[12]` / `var(--space-12)`, and check the page with `bun run shot`.',
     pattern: /(?<![\w-])(?:space\[10\]|--space-10)(?![\w-])/g,
     // Where the rung is defined: the token files, not a use.
-    skip: ['apps/web/src/styles/theme.css', 'apps/web/src/design/tokens.ts'],
+    skip: ['apps/web/src/styles/theme.css', 'apps/web/src/design/tokens.ts']
   },
   {
     id: 'ignore-marker',
@@ -434,14 +432,14 @@ const TOKEN_RULES: TokenRule[] = [
     // silent no-op.
     fix: 'Write `design-tokens-ignore(<rule-id>): <reason>` — the tokens or chrome-tokens rule the line breaks (`raw-spacing`, `muted-note`, …), comma-separated for more than one, and why the literal is right here.',
     pattern: /design-tokens-ignore[^\n]*/g,
-    keep: (match) => markerProblems(match, KNOWN_RULE_IDS).length > 0,
-  },
+    keep: match => markerProblems(match, KNOWN_RULE_IDS).length > 0
+  }
 ]
 
 /** The rules a `design-tokens-ignore` may name: this set's and chrome-tokens'. */
 const KNOWN_RULE_IDS: ReadonlySet<string> = new Set([
-  ...TOKEN_RULES.map((r) => r.id).filter((id) => id !== 'ignore-marker'),
-  ...CHROME_RULE_IDS,
+  ...TOKEN_RULES.map(r => r.id).filter(id => id !== 'ignore-marker'),
+  ...CHROME_RULE_IDS
 ])
 
 /**
@@ -453,80 +451,80 @@ const EXEMPTIONS: Exemption[] = [
     file: 'apps/web/src/styles/theme.css',
     rules: ['raw-color', 'rust-allowlist', 'cool-ground'],
     reason:
-      'The token definitions themselves — this file is where colour is allowed to be a literal, and where `--color-rust` is DEFINED (rust-allowlist governs who paints with it, not where it is declared).',
+      'The token definitions themselves — this file is where colour is allowed to be a literal, and where `--color-rust` is DEFINED (rust-allowlist governs who paints with it, not where it is declared).'
   },
   {
     file: 'apps/web/src/design/tokens.ts',
     rules: ['raw-color', 'cool-ground'],
     reason:
-      'The TypeScript mirror of theme.css above: a token-definition file, so it is where colour is allowed to be a literal. Every value is ported verbatim from theme.css — nothing here is a new colour, and `src/design/__tests__/tokens.parity.test.ts` fails if the two ever disagree.',
+      'The TypeScript mirror of theme.css above: a token-definition file, so it is where colour is allowed to be a literal. Every value is ported verbatim from theme.css — nothing here is a new colour, and `src/design/__tests__/tokens.parity.test.ts` fails if the two ever disagree.'
   },
   {
     file: 'apps/web/src/components/atoms/Button.tsx',
     rules: ['rust-allowlist'],
     reason:
-      'THE rust allowlist (ruleset §3.1): rust means "do something", and Button is the thing that does. Every action, in Play too, is painted here or by buttonVariants.',
+      'THE rust allowlist (ruleset §3.1): rust means "do something", and Button is the thing that does. Every action, in Play too, is painted here or by buttonVariants.'
   },
   {
     file: 'apps/web/src/components/atoms/buttonVariants.ts',
     rules: ['rust-allowlist'],
     reason:
-      "THE rust allowlist (ruleset §3.1): Button's class-string recipe, which links styled as buttons use. Its stylesheet half is `.su-btn--primary` in styles/partials/button.css, whose rust lines carry a `design-tokens-ignore(rust-allowlist)` naming this allowlist (the file is shared, so it cannot be exempted whole).",
+      "THE rust allowlist (ruleset §3.1): Button's class-string recipe, which links styled as buttons use. Its stylesheet half is `.su-btn--primary` in styles/partials/button.css, whose rust lines carry a `design-tokens-ignore(rust-allowlist)` naming this allowlist (the file is shared, so it cannot be exempted whole)."
   },
   {
     file: 'apps/web/src/components/atoms/InlineRef.tsx',
     rules: ['rust-allowlist'],
     reason:
-      'THE rust allowlist (ruleset §3.1): the one Reference exception — an inline link. Its paint lives in the stylesheet half, `.su-inline-ref--link` in styles/partials/inline-ref.css, whose rust lines carry a `design-tokens-ignore(rust-allowlist)` naming this allowlist; this entry keeps the component itself sanctioned to name rust.',
+      'THE rust allowlist (ruleset §3.1): the one Reference exception — an inline link. Its paint lives in the stylesheet half, `.su-inline-ref--link` in styles/partials/inline-ref.css, whose rust lines carry a `design-tokens-ignore(rust-allowlist)` naming this allowlist; this entry keeps the component itself sanctioned to name rust.'
   },
   {
     file: 'packages/salvageunion-reference/lib/view/discordAccents.ts',
     rules: ['raw-color', 'rust-allowlist'],
     reason:
-      "Discord's accent stripe takes a `0xRRGGBB` integer, never a CSS token, so every Discord accent (the reference cards' tones, the bot's roll ramp and its rust) mirrors the palette as integers, in this one file. A token-definition mirror like `design/tokens.ts`: every value is theme.css's, and `discordAccents.test.ts` fails if one drifts. Its one departure, ink painting the rules blue on Discord's dark theme, is written in the table's own comment. rust-allowlist rides along because the neutral accent IS `--color-rust`, named so the lockstep test can read it: the bot's system replies wear it, a Discord surface the §3.1 Button/InlineRef law does not reach.",
+      "Discord's accent stripe takes a `0xRRGGBB` integer, never a CSS token, so every Discord accent (the reference cards' tones, the bot's roll ramp and its rust) mirrors the palette as integers, in this one file. A token-definition mirror like `design/tokens.ts`: every value is theme.css's, and `discordAccents.test.ts` fails if one drifts. Its one departure, ink painting the rules blue on Discord's dark theme, is written in the table's own comment. rust-allowlist rides along because the neutral accent IS `--color-rust`, named so the lockstep test can read it: the bot's system replies wear it, a Discord surface the §3.1 Button/InlineRef law does not reach."
   },
   {
     file: 'apps/discord-bot/src',
     rules: ['rust-allowlist'],
     reason:
-      "Not a web surface. The bot's embed accent is rust in lockstep with theme.css (`themeLockstep.test.ts`), and Discord renders it as a container edge, not a button or a link; the matches here are the doc comments that cite `--color-rust` as that lockstep's source. Discord's own palette rules are the bot's (ruleset §3.4), not this allowlist's.",
+      "Not a web surface. The bot's embed accent is rust in lockstep with theme.css (`themeLockstep.test.ts`), and Discord renders it as a container edge, not a button or a link; the matches here are the doc comments that cite `--color-rust` as that lockstep's source. Discord's own palette rules are the bot's (ruleset §3.4), not this allowlist's."
   },
   {
     file: 'apps/web/src/components/atoms/userMadeHatch.ts',
     rules: ['gradient'],
     reason:
-      'The user-made hatch (ruleset §3.5 and §3.9): a HARD-STOP `repeating-linear-gradient(135deg, …)` — coincident stops on `--color-ink-20` over the band\'s own colour — so it paints rules and never blends. Ruled in the ruleset before it was built ("it joins EXEMPTIONS when it lands"); alone in its file so the exemption covers this one constant.',
+      'The user-made hatch (ruleset §3.5 and §3.9): a HARD-STOP `repeating-linear-gradient(135deg, …)` — coincident stops on `--color-ink-20` over the band\'s own colour — so it paints rules and never blends. Ruled in the ruleset before it was built ("it joins EXEMPTIONS when it lands"); alone in its file so the exemption covers this one constant.'
   },
   {
     file: 'apps/web/src/styles/pilot-panel.css',
     rules: ['gradient', 'raw-color', 'raw-border-width', 'raw-shadow'],
     reason:
-      'Ruleset §3.5 THE one-off: the .su-pilot-panel junk slab on srd /about (a torn-off hull panel with the dedication carved into it) is a CSS illustration, ruled a sanctioned one-off. It is the single place smooth shading is allowed, and it is allowed because it is a picture of salvaged junk rather than a UI surface. Not precedent — no second one-off without an explicit ruling. raw-color rides along because it is the SAME illustration: the rust, the painted hull, the rivet heads and the carved lettering are one picture, and a picture needs more shades than a UI palette has — the rivets alone spend nine greys on lit/worn/green/flush/hole. Tokenising them would add a dozen tokens nothing else could ever reuse. raw-border-width rides along for the same picture: the plate bevel is four light-catch and underside edges of 1 and 2px, drawn as borders, not frame weights, and raw-shadow for its rivets, whose inset bevels are the lighting of the picture, not a lift. Alone in its file (global.css imports it) so the exemption covers the picture only.',
+      'Ruleset §3.5 THE one-off: the .su-pilot-panel junk slab on srd /about (a torn-off hull panel with the dedication carved into it) is a CSS illustration, ruled a sanctioned one-off. It is the single place smooth shading is allowed, and it is allowed because it is a picture of salvaged junk rather than a UI surface. Not precedent — no second one-off without an explicit ruling. raw-color rides along because it is the SAME illustration: the rust, the painted hull, the rivet heads and the carved lettering are one picture, and a picture needs more shades than a UI palette has — the rivets alone spend nine greys on lit/worn/green/flush/hole. Tokenising them would add a dozen tokens nothing else could ever reuse. raw-border-width rides along for the same picture: the plate bevel is four light-catch and underside edges of 1 and 2px, drawn as borders, not frame weights, and raw-shadow for its rivets, whose inset bevels are the lighting of the picture, not a lift. Alone in its file (global.css imports it) so the exemption covers the picture only.'
   },
   {
     file: 'apps/web/src/components/referenceEntity/card/cardChrome.ts',
     rules: ['ink-mix'],
     reason:
-      "A down entity's band: a damaged band dulls toward a grey and a destroyed one goes flat grey, ink mixed into PAPER, not over transparent. A band carries text, so it must be opaque: `foregroundOn` and `contrast.test.ts` read these `color-mix(in srgb, …)` values to hold its contrast, which a translucent rung over an unknown ground would not let them do. Not a shade of ink at opacity, so not the ramp's to spell.",
+      "A down entity's band: a damaged band dulls toward a grey and a destroyed one goes flat grey, ink mixed into PAPER, not over transparent. A band carries text, so it must be opaque: `foregroundOn` and `contrast.test.ts` read these `color-mix(in srgb, …)` values to hold its contrast, which a translucent rung over an unknown ground would not let them do. Not a shade of ink at opacity, so not the ramp's to spell."
   },
   {
     file: 'apps/web/src/styles/discord-reply.css',
     rules: ['raw-color', 'raw-border-width', 'raw-radius', 'raw-spacing'],
     reason:
-      "EXTERNAL BRAND colours, not ours: the /discord page's screenshots (`reference/DiscordReply.tsx`) draw the bot's reply as Discord shows it, in Discord's dark-theme greys, its blurple and its link blue, with its 4px accent stripe and 3px button corners. A picture of Discord is recognisable BECAUSE it is Discord's, so resolving it to our tokens would misrepresent the app it pictures (the KofiButton rule for third-party marks). Alone in its file so the exemption covers the picture only.",
+      "EXTERNAL BRAND colours, not ours: the /discord page's screenshots (`reference/DiscordReply.tsx`) draw the bot's reply as Discord shows it, in Discord's dark-theme greys, its blurple and its link blue, with its 4px accent stripe and 3px button corners. A picture of Discord is recognisable BECAUSE it is Discord's, so resolving it to our tokens would misrepresent the app it pictures (the KofiButton rule for third-party marks). Alone in its file so the exemption covers the picture only."
   },
   {
     file: 'apps/web/src/components/atoms/KofiButton.tsx',
     rules: ['raw-color'],
     reason:
-      "EXTERNAL BRAND colour, not ours. #2e66c4 is Ko-fi's blue, darkened: the widget sets its label in white on this fill, and Ko-fi's own #72a4f2 measured 2.5:1 against it where WCAG AA wants 4.5:1 (#2e66c4 gives 5.5:1 at nearly the same hue). The widget is recognisable BECAUSE it is blue, so resolving it to a Salvage Union token would misrepresent someone else's mark. This is the standing rule for third-party marks: a colour we source from an external brand keeps the external hue, and anything sourced to OUR design uses the canonical set.",
+      "EXTERNAL BRAND colour, not ours. #2e66c4 is Ko-fi's blue, darkened: the widget sets its label in white on this fill, and Ko-fi's own #72a4f2 measured 2.5:1 against it where WCAG AA wants 4.5:1 (#2e66c4 gives 5.5:1 at nearly the same hue). The widget is recognisable BECAUSE it is blue, so resolving it to a Salvage Union token would misrepresent someone else's mark. This is the standing rule for third-party marks: a colour we source from an external brand keeps the external hue, and anything sourced to OUR design uses the canonical set."
   },
   {
     file: 'apps/web/src/styles/build/print.css',
     rules: ['raw-color', 'cool-ground', 'raw-border-width'],
     reason:
-      'PRINT MEDIA. Inside `@media print` the surface is physical paper and the ink is real ink, so #fff / #000 are the correct values rather than the screen palette — warm paper (#fbfaf7) printed as a fill wastes toner and reads grey. theme.css already carves out exactly this exception in its paper note ("the only remaining #ffffff is one scoped exception: the @media print sheet"); this is that exception, in the app that owns the sheet. cool-ground rides along because the print sheet whites `--color-wk-bg-2` out with the other themed grounds, so nothing that still reads it prints a tint. raw-border-width rides along for the same paper: a printed frame is a 1px rule of real ink, not a screen border weight.',
-  },
+      'PRINT MEDIA. Inside `@media print` the surface is physical paper and the ink is real ink, so #fff / #000 are the correct values rather than the screen palette — warm paper (#fbfaf7) printed as a fill wastes toner and reads grey. theme.css already carves out exactly this exception in its paper note ("the only remaining #ffffff is one scoped exception: the @media print sheet"); this is that exception, in the app that owns the sheet. cool-ground rides along because the print sheet whites `--color-wk-bg-2` out with the other themed grounds, so nothing that still reads it prints a tint. raw-border-width rides along for the same paper: a printed frame is a 1px rule of real ink, not a screen border weight.'
+  }
 ]
 
 /**
@@ -538,7 +536,7 @@ const SCAN_FLOOR = 500
 
 function scannedFiles(root: string): string[] {
   return listFiles(root, SCAN_DIRS, SCAN_EXTENSIONS).filter(
-    (rel) =>
+    rel =>
       // Generated files and test fixtures are not authored surfaces. Tests are a
       // category rather than an EXEMPTIONS entry: a colour literal in a test is
       // an ASSERTION about behaviour (an arbitrary override passing through
@@ -558,7 +556,7 @@ export function scanTokenSources(sources: ReadonlyMap<string, string>): Record<s
     const lines = text.split('\n')
     for (const rule of TOKEN_RULES) {
       if (isExempt(EXEMPTIONS, rel, rule.id)) continue
-      if (rule.skip?.some((s) => rel.includes(s))) continue
+      if (rule.skip?.some(s => rel.includes(s))) continue
       lines.forEach((raw, i) => {
         const line = rule.joinValue ? logicalLine(lines, i) : raw
         // A line may opt out of a rule it names, with a reason; never out of
@@ -586,7 +584,7 @@ export const designTokens: RuleSet = {
     // floor is blind to it. See packages/gates/lib/workspaceCoverage.ts.
     assertCoversWorkspaces('design tokens', SCAN_DIRS, {
       'packages/gates':
-        'the gates themselves: the rule sets quote the literals they forbid, and nothing here renders.',
+        'the gates themselves: the rule sets quote the literals they forbid, and nothing here renders.'
     })
   },
   scan(root) {
@@ -594,5 +592,5 @@ export const designTokens: RuleSet = {
     for (const rel of scannedFiles(root)) sources.set(rel, readFileSync(join(root, rel), 'utf8'))
     return scanTokenSources(sources)
   },
-  summary: (root) => `${scannedFiles(root).length} files scanned`,
+  summary: root => `${scannedFiles(root).length} files scanned`
 }

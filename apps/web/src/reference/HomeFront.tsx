@@ -67,7 +67,7 @@ function heroSlides(): Slide[] {
       title: referenceCopy('showReference'),
       body: referenceCopy('showReferenceBody'),
       href: '/reference/',
-      art: painting('slide-city'),
+      art: painting('slide-city')
     },
     {
       key: 'build',
@@ -75,7 +75,7 @@ function heroSlides(): Slide[] {
       title: referenceCopy('showBuild'),
       body: referenceCopy('showBuildBody'),
       href: appPath('/'),
-      art: painting('build'),
+      art: painting('build')
     },
     {
       key: 'play',
@@ -83,7 +83,7 @@ function heroSlides(): Slide[] {
       title: referenceCopy('showPlay'),
       body: referenceCopy('showPlayBody'),
       href: appPath('/campaigns/'),
-      art: painting('slide-union'),
+      art: painting('slide-union')
     },
     // The Mediator's side of Play: prep, then the table. On the ink ground
     // until its painting is in the bucket (`hero/slide-mediator.webp`).
@@ -93,7 +93,7 @@ function heroSlides(): Slide[] {
       title: referenceCopy('showMediate'),
       body: referenceCopy('showMediateBody'),
       href: appPath('/campaigns/'),
-      art: undefined,
+      art: undefined
     },
     {
       key: 'buy',
@@ -102,7 +102,7 @@ function heroSlides(): Slide[] {
       body: referenceCopy('showBuyBody'),
       href: BUY_HREF,
       external: true,
-      art: painting('slide-everything'),
+      art: painting('slide-everything')
     },
     {
       key: 'discord',
@@ -111,10 +111,10 @@ function heroSlides(): Slide[] {
       body: referenceCopy('showDiscordBody'),
       href: DISCORD_INSTALL_URL,
       external: true,
-      art: painting('slide-buggy'),
+      art: painting('slide-buggy')
     },
     // The tagline every landing page says, last.
-    { key: 'union', kind: 'quote', art: painting('play') },
+    { key: 'union', kind: 'quote', art: painting('play') }
   ]
 }
 

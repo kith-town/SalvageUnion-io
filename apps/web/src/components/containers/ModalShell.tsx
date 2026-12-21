@@ -7,7 +7,7 @@ import {
   useId,
   useLayoutEffect,
   useRef,
-  useState,
+  useState
 } from 'react'
 import { createPortal } from 'react-dom'
 import { color, fontSize, layer, space } from '../../design/tokens'
@@ -105,7 +105,7 @@ const CONTAINED_POPUP = {
   height: 'auto',
   maxWidth: 'none',
   maxHeight: 'none',
-  outline: 'none',
+  outline: 'none'
 } satisfies CSSProperties
 
 /** The default popup: a fit-height box centred over the scrim (`::backdrop`, `.su-modal`). */
@@ -116,7 +116,7 @@ const POPUP = {
   maxHeight: 'calc(100dvh - 4rem)',
   width: '100%',
   backgroundColor: 'transparent',
-  outline: 'none',
+  outline: 'none'
 } satisfies CSSProperties
 
 /** An overlay a shell's own content opened in it: a press outside it closes that, not the shell. */
@@ -138,7 +138,7 @@ const SUBTITLE = {
   padding: `${space[12]} ${space[20]} 0`,
   fontSize: fontSize.chip,
   lineHeight: 1.2,
-  color: color.wkMuted,
+  color: color.wkMuted
 } satisfies CSSProperties
 const SUBTITLE_CAPS = capsLabel()
 
@@ -164,13 +164,13 @@ export function ModalShell({
   bare = false,
   container,
   finalFocus,
-  children,
+  children
 }: ModalShellProps) {
   // `tone` is the whole API: a union, never a raw class string compared by
   // value, so a token rename cannot silently change the behaviour.
   const surface = useEntitySurface()
   const paint = paintFor(tone === 'danger' ? 'status-bad' : 'pilot', {
-    texture: surface.texture,
+    texture: surface.texture
   })
   const titleId = useId()
   const descriptionId = useId()
@@ -206,7 +206,7 @@ export function ModalShell({
   useEffect(() => {
     if (ready || (open === false && kitDialog.asked())) return
     let live = true
-    void kitDialog.load().then((defined) => {
+    void kitDialog.load().then(defined => {
       if (live && defined) setReady(true)
     })
     return () => {
@@ -258,7 +258,7 @@ export function ModalShell({
     ...POPUP,
     ...(bare ? { overflow: 'hidden' } : { overflowY: 'auto', overscrollBehavior: 'contain' }),
     maxWidth: DIALOG_WIDTH[width],
-    margin: align === 'center' && !bare ? 'auto' : `${space[32]} auto auto`,
+    margin: align === 'center' && !bare ? 'auto' : `${space[32]} auto auto`
   } satisfies CSSProperties
 
   // The kit's st-dialog drives SU's own <dialog> (`native`): a modal one in
@@ -272,7 +272,7 @@ export function ModalShell({
         native: true,
         open: true,
         alert: role === 'alertdialog' || undefined,
-        contained: container ? true : undefined,
+        contained: container ? true : undefined
       },
       container ? <div className="su-backdrop" style={CONTAINED_BACKDROP} /> : null,
       // Rendered open, so it is there (and readable) at once: the kit makes it

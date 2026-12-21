@@ -14,7 +14,7 @@ function widget() {
   return {
     init: mock((_text: string, _color: string, _id: string) => {}),
     getHTML: mock(() => '<a class="kofi-widget">Ko-fi widget</a>'),
-    draw: mock(() => {}),
+    draw: mock(() => {})
   }
 }
 

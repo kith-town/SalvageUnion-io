@@ -36,12 +36,12 @@ type Run = (args: string[]) => Promise<{ exitCode: number; stdout: string; stder
 /** A `Run` over `cmd` (wrangler, or a stub in the tests), from `apps/web`. */
 export const runner =
   (cmd: readonly string[]): Run =>
-  async (args) => {
+  async args => {
     const proc = Bun.spawn([...cmd, ...args], { cwd: WEB, stdout: 'pipe', stderr: 'pipe' })
     const [stdout, stderr, exitCode] = await Promise.all([
       new Response(proc.stdout).text(),
       new Response(proc.stderr).text(),
-      proc.exited,
+      proc.exited
     ])
     return { exitCode, stdout, stderr }
   }
@@ -54,8 +54,8 @@ export function migrationConfig(name: string): Record<string, unknown> {
     name: 'su-srd',
     compatibility_date: '2026-07-13',
     d1_databases: [
-      { binding: 'SHARED', database_name: name, migrations_dir: join(WEB, 'migrations') },
-    ],
+      { binding: 'SHARED', database_name: name, migrations_dir: join(WEB, 'migrations') }
+    ]
   }
 }
 

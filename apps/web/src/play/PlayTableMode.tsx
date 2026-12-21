@@ -29,14 +29,14 @@ import { TABLE_ROLL } from './tableMode.model'
 const ROOT = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 /** The roll and its result, a block of their own above the vitals. */
 const ROLL_BLOCK = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const ROLL = { width: '100%' } satisfies CSSProperties
@@ -46,7 +46,7 @@ const RESULT = {
   display: 'flex',
   gap: tokens.space[8],
   justifyContent: 'center',
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 const RESULT_DIE = {
@@ -54,7 +54,7 @@ const RESULT_DIE = {
   fontSize: tokens.fontSize.displayLg,
   fontVariantNumeric: 'tabular-nums',
   fontWeight: tokens.weight.bold,
-  lineHeight: 1,
+  lineHeight: 1
 } satisfies CSSProperties
 const RESULT_BAND = capsLabel({ size: 'readout' })
 
@@ -62,14 +62,14 @@ const UNIT = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[8],
-  padding: tokens.space[8],
+  padding: tokens.space[8]
 } satisfies CSSProperties
 
 const UNIT_NAME = {
   margin: 0,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 const UNIT_NAME_CAPS = capsLabel({ size: 'caption' })
 
@@ -83,7 +83,7 @@ const GAUGES = {
   gap: tokens.space[12],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const GAUGE = { flex: '1 1 40%', minWidth: 0 } satisfies CSSProperties
@@ -91,7 +91,7 @@ const GAUGE = { flex: '1 1 40%', minWidth: 0 } satisfies CSSProperties
 /** The gauge's `--tone` pair per unit, as `PlayVital` sets it. */
 const TONES: Record<TableUnit['kind'], CSSVarStyle> = {
   pilot: { '--tone': 'var(--color-pilot)', '--tone-deep': 'var(--color-sheet-pilot-deep)' },
-  mech: { '--tone': 'var(--color-mech)', '--tone-deep': 'var(--color-sheet-mech-deep)' },
+  mech: { '--tone': 'var(--color-mech)', '--tone-deep': 'var(--color-sheet-mech-deep)' }
 }
 
 type LastRoll = { die: number; band: string }
@@ -114,7 +114,7 @@ export function PlayTableMode({
   units,
   live,
   onWrite,
-  rollDie = coreMechanicDie,
+  rollDie = coreMechanicDie
 }: PlayTableModeProps) {
   const [last, setLast] = useState<LastRoll | null>(null)
   const [rolling, setRolling] = useState(false)
@@ -152,7 +152,7 @@ export function PlayTableMode({
         <EmptyState variant="inline" body={playCopy('nothingToTrackInDowntime')} />
       ) : (
         <section aria-label={playCopy('vitals')} style={ROOT}>
-          {units.map((unit) => (
+          {units.map(unit => (
             <Box
               key={unit.kind}
               frameColor={`var(--color-${unit.kind})`}
@@ -163,7 +163,7 @@ export function PlayTableMode({
                 {unit.name}
               </p>
               <ul aria-label={playCopy('unitVitals', { name: unit.name })} style={GAUGES}>
-                {unit.vitals.map((v) => (
+                {unit.vitals.map(v => (
                   <li key={v.label} style={GAUGE}>
                     <VitalGauge
                       label={v.label}
@@ -172,7 +172,7 @@ export function PlayTableMode({
                       danger={v.label === 'Heat' && v.max > 0 ? heatDangerFrom(v.max) : undefined}
                       readOnly={!live[unit.kind]}
                       onChange={
-                        live[unit.kind] ? (next) => onWrite(unit.kind, v.field, next) : undefined
+                        live[unit.kind] ? next => onWrite(unit.kind, v.field, next) : undefined
                       }
                       steppers={live[unit.kind]}
                       style={TONES[unit.kind]}

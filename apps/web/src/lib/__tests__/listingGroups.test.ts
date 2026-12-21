@@ -28,22 +28,22 @@ describe('roll tables by source', () => {
   })
 
   test('the core book under its cite name, then the supplements by name, each with its tables', () => {
-    expect(groups.map((group) => [group.label, group.items.length])).toEqual([
+    expect(groups.map(group => [group.label, group.items.length])).toEqual([
       ['Workshop Manual', 35],
       ['False Flag', 4],
       ['Reclamation of the Wastes', 11],
       ['Relics of a Time Gone By', 2],
       ["Thatcher's Mech Base", 1],
       ['The Hive', 2],
-      ['We Were Here First!', 9],
+      ['We Were Here First!', 9]
     ])
   })
 
   test('every listed table is in exactly one group, under its own book', () => {
-    const grouped = groups.flatMap((group) => group.items.map((item) => item.id))
+    const grouped = groups.flatMap(group => group.items.map(item => item.id))
     expect([...grouped].sort()).toEqual(
       listed()
-        .map((table) => table.id)
+        .map(table => table.id)
         .sort()
     )
     for (const group of groups)
@@ -52,7 +52,7 @@ describe('roll tables by source', () => {
 
   test('within a group, the book’s order: by page', () => {
     for (const group of groups) {
-      const pages = group.items.map((item) => getPageReference(item) ?? 0)
+      const pages = group.items.map(item => getPageReference(item) ?? 0)
       expect(pages).toEqual([...pages].sort((a, b) => a - b))
     }
   })
@@ -61,10 +61,10 @@ describe('roll tables by source', () => {
 describe('crawler bay listing groups', () => {
   test('groups the bays into Standard, then Expansion', () => {
     const groups = defaultGroups(SalvageUnionReference.CrawlerBays.all(), [], [5], 'crawler-bays')
-    expect(groups.map((group) => [group.label, group.items.length])).toEqual([
+    expect(groups.map(group => [group.label, group.items.length])).toEqual([
       ['Standard Bays', 10],
-      ['Expansion Bays', 4],
+      ['Expansion Bays', 4]
     ])
-    expect(groups[0]?.items.map((bay) => bay.name)).toContain('Med Bay')
+    expect(groups[0]?.items.map(bay => bay.name)).toContain('Med Bay')
   })
 })

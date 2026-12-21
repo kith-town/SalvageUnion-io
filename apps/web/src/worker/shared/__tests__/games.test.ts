@@ -12,14 +12,14 @@ async function table() {
     mediatedBy: 'Jrvs',
     members: [
       { discordId: 'u-1', mediator: true },
-      { discordId: 'u-2', mediator: false },
+      { discordId: 'u-2', mediator: false }
     ],
-    invite: 'K7QR2XA',
+    invite: 'K7QR2XA'
   })
   await publishGame(db, 'g-2', {
     name: 'Ashfall',
     mediatedBy: null,
-    members: [{ discordId: 'u-1', mediator: false }],
+    members: [{ discordId: 'u-1', mediator: false }]
   })
   return db
 }
@@ -29,7 +29,7 @@ describe('memberships', () => {
     const db = await table()
     expect(await gamesOf(db, 'u-1')).toEqual([
       { gameId: 'g-2', name: 'Ashfall', mediator: false },
-      { gameId: 'g-1', name: 'Reclamation', mediator: true },
+      { gameId: 'g-1', name: 'Reclamation', mediator: true }
     ])
     expect(await gamesOf(db, 'nobody')).toEqual([])
     expect((await membershipOf(db, 'g-1', 'u-2'))?.mediator).toBe(false)
@@ -42,7 +42,7 @@ describe('invites', () => {
     const db = await table()
     expect(await invitePreview(db, ' k7qr2xa ')).toEqual({
       gameName: 'Reclamation',
-      mediatedBy: 'Jrvs',
+      mediatedBy: 'Jrvs'
     })
     expect(await gameOfInvite(db, 'K7QR2XA')).toBe('g-1')
   })
@@ -57,7 +57,7 @@ describe('a player’s Games, for export and deletion', () => {
     ).toEqual([
       { gameId: 'g-3', mediator: false, kithTable: null },
       { gameId: 'g-1', mediator: true, kithTable: null },
-      { gameId: 'g-2', mediator: false, kithTable: null },
+      { gameId: 'g-2', mediator: false, kithTable: null }
     ])
   })
 })

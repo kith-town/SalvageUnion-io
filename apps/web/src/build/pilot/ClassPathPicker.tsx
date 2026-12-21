@@ -23,7 +23,7 @@ import {
   SlabSection,
   Stack,
   Text,
-  tokens,
+  tokens
 } from '../../components/index'
 import { cn } from '../../lib/cn'
 import type { ClassPathConsequence } from '../../lib/rules/classPath'
@@ -34,14 +34,14 @@ import { pilotCopy } from '../../messages/build-pilot'
 /** The caps note's place under a class card ("current", "via Hacker", …). */
 const OPTION_NOTE = {
   margin: `0 0 ${tokens.space[8]}`,
-  paddingLeft: tokens.space[4],
+  paddingLeft: tokens.space[4]
 } satisfies CSSProperties
 
 /** A line that names no entity (a tree, what it costs), in the body face. */
 const LEDGER_LINE = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
-  lineHeight: 'calc(1.25 / 0.875)',
+  lineHeight: 'calc(1.25 / 0.875)'
 } satisfies CSSProperties
 
 /** List and consequences; the column split is `.su-wiz-class-path`. */
@@ -70,7 +70,7 @@ function OptionCard({
   selected,
   dimmed,
   note,
-  onSelect,
+  onSelect
 }: {
   cls: RefClass
   selected: boolean
@@ -92,7 +92,7 @@ function OptionCard({
             role: 'radio',
             selected,
             onSelect,
-            label: note === undefined ? cls.name : `${cls.name}, ${note}`,
+            label: note === undefined ? cls.name : `${cls.name}, ${note}`
           }}
         />
       </div>
@@ -113,7 +113,7 @@ function OptionCard({
 function LedgerList({
   label,
   items,
-  allClasses,
+  allClasses
 }: {
   label: string
   items: readonly string[]
@@ -123,8 +123,8 @@ function LedgerList({
   return (
     <SlabSection title={label} aria-label={label}>
       <ul className="su-entity-mini-list">
-        {items.map((item) => {
-          const cls = allClasses.find((c) => c.name === item)
+        {items.map(item => {
+          const cls = allClasses.find(c => c.name === item)
           return (
             <li key={item}>
               {cls ? (
@@ -142,7 +142,7 @@ function LedgerList({
 
 function Ledger({
   consequence,
-  allClasses,
+  allClasses
 }: {
   consequence: ClassPathConsequence
   allClasses: readonly RefClass[]
@@ -169,22 +169,22 @@ export function ClassPathPicker({
   abilities,
   onSelect,
   answeredOrigin,
-  onAnswerOrigin,
+  onAnswerOrigin
 }: ClassPathPickerProps) {
   const groups = classPathGroups(allClasses, currentClassRef)
   const consequence = classPathConsequence(allClasses, currentClassRef, pendingClassRef, abilities)
 
   const originChoiceClasses = (consequence?.originChoices ?? [])
-    .map((name) => allClasses.find((c) => c.name === name))
+    .map(name => allClasses.find(c => c.name === name))
     .filter((c): c is RefClass => c !== undefined)
 
   return (
     <div className="su-wiz-class-path" style={PICKER}>
       <RadioCardGroup label={pilotCopy('class')}>
-        {groups.map((group) => (
+        {groups.map(group => (
           <div key={group.kind} style={GROUP}>
             <Slab label={group.label} />
-            {group.options.map((option) => (
+            {group.options.map(option => (
               <OptionCard
                 key={option.cls.id}
                 cls={option.cls}
@@ -217,14 +217,14 @@ export function ClassPathPicker({
                     <strong>{pilotCopy('whereDidTheyComeFrom')}</strong>{' '}
                     {pilotCopy('reachedFrom', {
                       title: consequence.title,
-                      origins: consequence.originChoices.join(' or '),
+                      origins: consequence.originChoices.join(' or ')
                     })}{' '}
                     <strong>{pilotCopy('eachAnswerSealsADifferent')}</strong>{' '}
                     {pilotCopy('youCanLeaveItUnanswered')}
                   </p>
                 </Callout>
                 <RadioCardGroup label={pilotCopy('originClass')}>
-                  {originChoiceClasses.map((cls) => (
+                  {originChoiceClasses.map(cls => (
                     <div key={cls.id} className="su-wiz-class-card">
                       <Entity
                         size="compact"
@@ -235,7 +235,7 @@ export function ClassPathPicker({
                           role: 'radio',
                           selected: cls.id === answeredOrigin,
                           onSelect: () => onAnswerOrigin(cls.id),
-                          label: pilotCopy('cameFrom', { name: cls.name }),
+                          label: pilotCopy('cameFrom', { name: cls.name })
                         }}
                       />
                     </div>

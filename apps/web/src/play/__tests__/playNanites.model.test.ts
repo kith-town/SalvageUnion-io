@@ -16,7 +16,7 @@ function memoryStore(initial: Crawler) {
     update: async (_kind: string, _id: string, patch: Partial<Crawler>) => {
       current = { ...current, ...patch }
     },
-    read: () => current,
+    read: () => current
   }
 }
 
@@ -26,7 +26,7 @@ const tenacity = (condition: 'intact' | 'damaged' = 'intact') =>
     name: 'Tenacity',
     techLevel: 3,
     crawlerBays: [{ bayRef: 'nanite-processing-bay', condition }],
-    scrapPool: { tl1: 2, inertNanites: 3 },
+    scrapPool: { tl1: 2, inertNanites: 3 }
   })
 
 const LABEL = 'Craft'
@@ -53,19 +53,19 @@ describe('processDowntimeNanites', () => {
     const store = memoryStore(crawler)
     const rolls = [20, 3, 11]
     const heard: PlayRoll[] = []
-    const off = onPlayRoll((roll) => heard.push(roll))
+    const off = onPlayRoll(roll => heard.push(roll))
     const said = await processDowntimeNanites({
       crawler,
       store: store as never,
       rollD20: () => rolls.shift() ?? 1,
       label: LABEL,
-      claim: onceClaim(store),
+      claim: onceClaim(store)
     })
     expect(said).toBe('Processed 3 Inert Meld Nanite piles and found 1 Active Meld Nanites.')
     expect(store.read().scrapPool).toEqual({ tl1: 2, inertNanites: 0, activeNanites: 1 })
     off()
     expect(heard).toMatchObject([
-      { tableName: 'Process Nanites', rolls: [20, 3, 11], label: LABEL, outcome: said },
+      { tableName: 'Process Nanites', rolls: [20, 3, 11], label: LABEL, outcome: said }
     ])
     expect(
       await processDowntimeNanites({
@@ -73,7 +73,7 @@ describe('processDowntimeNanites', () => {
         store: store as never,
         rollD20: () => 20,
         label: LABEL,
-        claim: onceClaim(store),
+        claim: onceClaim(store)
       })
     ).toBe('No Inert Meld Nanites to process.')
   })
@@ -100,7 +100,7 @@ describe('processDowntimeNanites', () => {
         store: store as never,
         rollD20: () => 20,
         label: LABEL,
-        claim: onceClaim(store),
+        claim: onceClaim(store)
       })
     ).toBeNull()
     expect(
@@ -109,14 +109,14 @@ describe('processDowntimeNanites', () => {
         store: store as never,
         rollD20: () => 20,
         label: LABEL,
-        claim: onceClaim(store),
+        claim: onceClaim(store)
       })
     ).toBeNull()
     expect(naniteStatus(crawler)).toEqual({
       present: true,
       damaged: true,
       operational: false,
-      inert: 3,
+      inert: 3
     })
     expect(naniteStatus(null).present).toBe(false)
   })

@@ -15,7 +15,7 @@ import { EmptyState, SlabSection, Text, tokens } from '../../components/index'
 const BODY = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[4],
+  gap: tokens.space[4]
 } satisfies CSSProperties
 
 const LIST = {
@@ -24,7 +24,7 @@ const LIST = {
   gap: tokens.space[12],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 type ShelfProps = {

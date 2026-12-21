@@ -25,7 +25,7 @@ describe('equipment copies keep their own condition', () => {
   test('an item carried once stays keyed by its slug', () => {
     expect(withCopyCondition({ rope: 'intact' }, IMW, 1, 1, 'damaged')).toEqual({
       rope: 'intact',
-      [IMW]: 'damaged',
+      [IMW]: 'damaged'
     })
   })
 
@@ -33,7 +33,7 @@ describe('equipment copies keep their own condition', () => {
     expect(copiesOf([IMW, 'rope', IMW])).toEqual([
       { slug: IMW, copy: 1, count: 2 },
       { slug: 'rope', copy: 1, count: 1 },
-      { slug: IMW, copy: 2, count: 2 },
+      { slug: IMW, copy: 2, count: 2 }
     ])
   })
 })

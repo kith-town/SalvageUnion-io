@@ -595,5 +595,5 @@ export const playCopy = messages({
   mechDestroyed: 'Mech destroyed',
   inAMech: 'In a Mech',
   onFootMechParked: 'On foot · {mech} parked',
-  rollDidNotReachDiscord: 'The roll did not reach Discord.',
+  rollDidNotReachDiscord: 'The roll did not reach Discord.'
 })

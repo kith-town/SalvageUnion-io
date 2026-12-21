@@ -25,7 +25,7 @@ export function boundContainer(result: BindChannelResult): ContainerData {
   const lines = [
     binding.gameId === null
       ? 'Rolls you make in Play outside a Game post here.'
-      : 'Rolls made in Play in this Game post here, unless the roller keeps one private.',
+      : 'Rolls made in Play in this Game post here, unless the roller keeps one private.'
   ]
   if (previousChannelId !== null && previousChannelId !== binding.channelId) {
     lines.push(`-# Moved from ${channelMention(previousChannelId)}, which no longer receives them.`)
@@ -35,11 +35,11 @@ export function boundContainer(result: BindChannelResult): ContainerData {
     blocks: [
       {
         kind: 'text',
-        content: `## ${channelMention(binding.channelId)} is bound to ${whose(binding)}`,
+        content: `## ${channelMention(binding.channelId)} is bound to ${whose(binding)}`
       },
       { kind: 'text', content: lines.join('\n') },
-      { kind: 'text', content: '-# `/su unbind` here stops it.' },
-    ],
+      { kind: 'text', content: '-# `/su unbind` here stops it.' }
+    ]
   }
 }
 
@@ -49,8 +49,8 @@ export function unboundContainer(result: UnbindChannelResult, channelId: string)
       accent: DISCORD_NEUTRAL_ACCENT,
       blocks: [
         { kind: 'text', content: `## ${channelMention(channelId)} was not bound` },
-        { kind: 'text', content: 'No rolls post here. `/su bind` binds it.' },
-      ],
+        { kind: 'text', content: 'No rolls post here. `/su bind` binds it.' }
+      ]
     }
   }
   return {
@@ -58,9 +58,9 @@ export function unboundContainer(result: UnbindChannelResult, channelId: string)
     blocks: [
       {
         kind: 'text',
-        content: `## ${channelMention(channelId)} is no longer bound to ${whose(result.unbound)}`,
+        content: `## ${channelMention(channelId)} is no longer bound to ${whose(result.unbound)}`
       },
-      { kind: 'text', content: 'Rolls stop posting here.' },
-    ],
+      { kind: 'text', content: 'Rolls stop posting here.' }
+    ]
   }
 }

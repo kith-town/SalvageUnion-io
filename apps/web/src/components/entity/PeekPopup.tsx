@@ -7,7 +7,7 @@ import {
   EntitySchemaNames,
   nestedEntityGroups,
   resolveTable,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import { borderWidth, color, layer, space, widthAtLeast } from '../../design/tokens'
 import { captureException } from '../../lib/observability'
@@ -35,7 +35,7 @@ const PEEK_OUT = {
   background: color.paper,
   border: `${borderWidth.entityCompact} solid ${color.ink}`,
   borderTop: 'none',
-  padding: `${space[4]} ${space[8]}`,
+  padding: `${space[4]} ${space[8]}`
 } satisfies CSSProperties
 
 /** A peek hangs at the overlay layer, over the page and its sticky bars. */
@@ -56,7 +56,7 @@ const PEEK_SHEET = {
   flexDirection: 'column',
   maxHeight: '80dvh',
   borderTop: `${borderWidth.entityCompact} solid ${color.ink}`,
-  background: color.paper,
+  background: color.paper
 } satisfies CSSProperties
 
 /**
@@ -68,7 +68,7 @@ const PEEK_SHEET_HEAD = {
   display: 'flex',
   flex: 'none',
   justifyContent: 'flex-end',
-  padding: `${space[4]} ${space[8]}`,
+  padding: `${space[4]} ${space[8]}`
 } satisfies CSSProperties
 
 /** The sheet's card scrolls inside it, so its way out stays at the foot. */
@@ -76,14 +76,14 @@ const PEEK_SHEET_CARD = {
   flex: '1 1 auto',
   minHeight: 0,
   overflowY: 'auto',
-  overscrollBehavior: 'contain',
+  overscrollBehavior: 'contain'
 } satisfies CSSProperties
 
 /** The sheet's way out, pinned under the scrolling card. */
 const PEEK_SHEET_OUT = {
   ...PEEK_OUT,
   flex: 'none',
-  borderTop: PEEK_OUT.border,
+  borderTop: PEEK_OUT.border
 } satisfies CSSProperties
 
 /** A list's row (a Ledger's): a Peek from it stands clear of the row's columns (r6 G7). */
@@ -104,9 +104,9 @@ function underRow(trigger: HTMLElement, row: HTMLElement, whole = false) {
         x: own.left,
         y: line.top,
         width: own.width,
-        height: line.height,
+        height: line.height
       })
-    },
+    }
   }
 }
 
@@ -125,7 +125,7 @@ function besideList(trigger: HTMLElement, row: HTMLElement, width: number) {
     const box = list.getBoundingClientRect()
     return side === 'right' ? window.innerWidth - box.right : box.left
   }
-  const side = (['right', 'left'] as const).find((edge) => room(edge) >= width + 16)
+  const side = (['right', 'left'] as const).find(edge => room(edge) >= width + 16)
   if (!side)
     return { at: underRow(trigger, row, true), side: 'bottom' as const, align: 'end' as const }
   return {
@@ -135,10 +135,10 @@ function besideList(trigger: HTMLElement, row: HTMLElement, width: number) {
         const box = list.getBoundingClientRect()
         const line = row.getBoundingClientRect()
         return DOMRect.fromRect({ x: box.left, y: line.top, width: box.width, height: line.height })
-      },
+      }
     },
     side,
-    align: 'start' as const,
+    align: 'start' as const
   }
 }
 
@@ -185,7 +185,7 @@ function subjectAt(schemaName: string, id: string): PeekSubject | undefined {
   }
   const npc =
     part === 'npc'
-      ? nestedEntityGroups(host).find((group) => group.kind === 'npc')?.entities[0]
+      ? nestedEntityGroups(host).find(group => group.kind === 'npc')?.entities[0]
       : undefined
   return npc ? { kind: 'entity', entity: npc as RefEntity } : undefined
 }
@@ -228,7 +228,7 @@ export function PeekPopup({
   size = 'compact',
   how = 'hover',
   load,
-  onDismiss,
+  onDismiss
 }: {
   id: string
   anchor: HTMLElement
@@ -325,7 +325,7 @@ export function PeekPopup({
   return (
     <PreviewCard.Root
       open
-      onOpenChange={(open) => {
+      onOpenChange={open => {
         if (!open) onDismiss()
       }}
     >
@@ -357,7 +357,7 @@ export function PeekPopup({
               background: 'transparent',
               maxHeight: '80vh',
               overflowY: 'auto',
-              width: `${plateWidth(size)}px`,
+              width: `${plateWidth(size)}px`
             }}
           >
             {card ? (

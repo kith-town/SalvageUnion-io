@@ -99,7 +99,7 @@ const GAME_ACTS = {
       value: a.after,
       ...(a.reason === undefined ? {} : { reason: a.reason }),
       ...(a.offer === undefined ? {} : { offer: a.offer }),
-      at: c.at,
+      at: c.at
     })
     return id
   },
@@ -261,18 +261,18 @@ const GAME_ACTS = {
     const crawler = c.room.units.primaryCrawler()
     return c.room.units
       .list(c.actor)
-      .filter((u) => u.ownerId === c.actor || u.id === crawler?.id)
+      .filter(u => u.ownerId === c.actor || u.id === crawler?.id)
       .map(sheetOf)
   },
   unit: (
     c: ActContext,
     a: { unitId: string }
   ): (UnitSheet & { ownerName: string | null }) | null => {
-    const found = c.room.units.list(c.actor).find((u) => u.id === a.unitId)
+    const found = c.room.units.list(c.actor).find(u => u.id === a.unitId)
     if (found === undefined) return null
-    const owner = c.room.roster.members(c.actor).find((m) => m.userId === found.ownerId)
+    const owner = c.room.roster.members(c.actor).find(m => m.userId === found.ownerId)
     return { ...sheetOf(found), ownerName: owner?.displayName ?? null }
-  },
+  }
 } satisfies Record<string, (c: ActContext, a: never) => unknown>
 
 function sheetOf(u: UnitSheet): UnitSheet {
@@ -313,7 +313,7 @@ export const GAME_READ_ACTS: ReadonlySet<GameActName> = new Set<GameActName>([
   'session.state',
   'plan.get',
   'plan.mine',
-  'plan.set',
+  'plan.set'
 ])
 
 /** A refusal the player reads, apart from a defect, which the Worker logs. */

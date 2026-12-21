@@ -55,7 +55,7 @@ async function assignToMe(page: Page, name: string): Promise<void> {
   // At once, with Undo in its toast (r6 C8): the row's seal goes once it lands.
   await row.getByRole('button', { name: /^Assign to me: / }).click()
   await expect(row.getByRole('button', { name: /^Assign to me: / })).toBeHidden({
-    timeout: 15_000,
+    timeout: 15_000
   })
 }
 

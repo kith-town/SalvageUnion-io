@@ -59,7 +59,7 @@ function rowsOf<K extends EntityKind>(listing: GameListing, kind: K): readonly L
     pilot: listing.pilots,
     mech: listing.mechs,
     crawler: listing.crawlers,
-    npc: listing.npcs,
+    npc: listing.npcs
   }[kind]
   return rows as readonly ListedRow<K>[]
 }
@@ -68,10 +68,10 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
   const { status: sync } = useSync()
   const router = useRouter({ warn: false })
   // Read | Edit, held for the visit as on every sheet (`sheetMode.model.ts`).
-  const editing = useSheetModeStore((s) => s.editing)
-  const setEditing = useSheetModeStore((s) => s.setEditing)
+  const editing = useSheetModeStore(s => s.editing)
+  const setEditing = useSheetModeStore(s => s.setEditing)
   const sheetMode = useMemo(() => ({ editing, setEditing }), [editing, setEditing])
-  const held = useUnits((s) => s.get(kind, id))
+  const held = useUnits(s => s.get(kind, id))
 
   const online = sync === 'live'
   const located = useGamesQuery('entities.locate', online ? { kind, id } : 'skip')
@@ -108,7 +108,7 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
   }, [canonical, id, kind, router])
 
   const listedRow =
-    listing === undefined ? undefined : rowsOf(listing, kind).find((row) => rowAppId(row) === id)
+    listing === undefined ? undefined : rowsOf(listing, kind).find(row => rowAppId(row) === id)
 
   const status: LocatedStatus =
     held !== null && (located == null || located.mayEdit)
@@ -143,7 +143,6 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
     viewerId,
     sheetMode,
     /** The way back from a crewmate's sheet: that Game's own page, in Play. */
-    crew:
-      gameId === null ? undefined : { href: gamePath(gameId), label: buildSheetCopy('theCrew') },
+    crew: gameId === null ? undefined : { href: gamePath(gameId), label: buildSheetCopy('theCrew') }
   }
 }

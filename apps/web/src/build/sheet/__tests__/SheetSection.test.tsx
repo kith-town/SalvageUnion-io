@@ -49,7 +49,7 @@ const PILOT: Pilot = {
   currentHP: 10,
   currentAP: 5,
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 const store = () => makeSingleUnitStore('pilot', PILOT)

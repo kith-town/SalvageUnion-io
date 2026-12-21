@@ -19,7 +19,7 @@ const NOW = '2026-10-24T00:00:00.000Z'
 
 function downedHauler() {
   const mule = SalvageUnionReference.Chassis.getByName('Mule')
-  const hauler = mule?.patterns?.find((p) => p.name === 'Hauler')
+  const hauler = mule?.patterns?.find(p => p.name === 'Hauler')
   if (mule === undefined || hauler === undefined) throw new Error('no Mule Hauler')
   const body = { ...newTrayNpc('chassis', mule, [], NOW, { pattern: hauler }), currentHp: 0 }
   return readTrayNpc({ _id: 'n1', body })
@@ -37,7 +37,7 @@ describe('wreckOf', () => {
     if (wreck?.kind !== 'mech') throw new Error('expected a mech wreck')
     expect(wreck.parts[0]).toMatchObject({ kind: 'chassis', name: 'Mule', techLevel: 1 })
     expect(wreck.parts.length).toBeGreaterThan(1)
-    expect(wreck.parts.slice(1).every((p) => p.kind !== 'chassis')).toBe(true)
+    expect(wreck.parts.slice(1).every(p => p.kind !== 'chassis')).toBe(true)
   })
 
   test('a Vehicle is scrapped for its Salvage Value; a squad leaves nothing', () => {
@@ -49,7 +49,7 @@ describe('wreckOf', () => {
     ).toEqual({
       kind: 'scrap',
       techLevel: vehicle.techLevel as number,
-      salvageValue: vehicle.salvageValue as number,
+      salvageValue: vehicle.salvageValue as number
     })
     expect(
       wreckOf(readTrayNpc({ _id: 's', body: newTrayNpc('squads', squad, [], NOW) }))
@@ -62,7 +62,7 @@ describe('wreckOf', () => {
     const npc = readTrayNpc({ _id: 'v', body: newTrayNpc('vehicles', vehicle, [], NOW) })
     const withEntity = (over: Record<string, unknown>) => ({
       ...npc,
-      entity: { ...npc.entity, ...over } as typeof npc.entity,
+      entity: { ...npc.entity, ...over } as typeof npc.entity
     })
     expect(wreckOf(withEntity({ techLevel: 7 }))).toBeNull()
     expect(wreckOf(withEntity({ salvageValue: 0 }))).toBeNull()
@@ -115,8 +115,8 @@ describe('the Salvage control', () => {
     // Picking the Chassis uses the band's one pick: every other part waits.
     const others = screen
       .getAllByRole('button', { pressed: false })
-      .filter((b) => b.textContent?.includes(' · T'))
-    expect(others.every((b) => (b as HTMLButtonElement).disabled)).toBe(true)
+      .filter(b => b.textContent?.includes(' · T'))
+    expect(others.every(b => (b as HTMLButtonElement).disabled)).toBe(true)
     // The crew picks a wreck's part (r7 D8): the Mediator's pick goes to the table.
     await act(async () => {
       fireEvent.click(screen.getByText('Offer to the crew'))
@@ -127,7 +127,7 @@ describe('the Salvage control', () => {
     expect(haul.mechId).toBeNull()
     expect(haul.lots[0]).toMatchObject({ name: 'Mule (Damaged)' })
     expect(haul.offer?.band).toBe('meat')
-    const chassisKey = haul.offer?.parts.find((p) => p.kind === 'chassis')?.key
+    const chassisKey = haul.offer?.parts.find(p => p.kind === 'chassis')?.key
     expect(haul.offer?.picked).toEqual(chassisKey === undefined ? [] : [chassisKey])
     expect(chassisKey).toBeDefined()
     expect(haul.offer?.parts.length).toBeGreaterThan(1)
@@ -216,7 +216,7 @@ describe('a downed Bio-Titan (r8 B7)', () => {
     if (titan === undefined) throw new Error('no Scylla')
     return readTrayNpc({
       _id: 's1',
-      body: { ...newTrayNpc('bio-titans', titan, [], NOW), currentHp: 0 },
+      body: { ...newTrayNpc('bio-titans', titan, [], NOW), currentHp: 0 }
     })
   }
 
@@ -243,7 +243,7 @@ describe('a downed Bio-Titan (r8 B7)', () => {
     const haul = settled[0]
     if (typeof haul !== 'function') throw new Error('expected a crawler haul')
     expect(haul({ scrapPool: { bio: 2 }, cargoLots: [] } as unknown as Crawler)).toEqual({
-      scrapPool: { bio: 41 },
+      scrapPool: { bio: 41 }
     })
   })
 })

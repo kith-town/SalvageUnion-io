@@ -110,10 +110,10 @@ export async function mergeImport(
     entityStore.hydrate('mech'),
     entityStore.hydrate('crawler'),
     entityStore.hydrate('npc'),
-    entityStore.hydrate('softLink'),
+    entityStore.hydrate('softLink')
   ])
 
-  const existingSoftLinkIds = new Set(entityStore.list('softLink').map((l) => l.id))
+  const existingSoftLinkIds = new Set(entityStore.list('softLink').map(l => l.id))
 
   /** old id → new id for every entity that will be created */
   const idMap = new Map<string, string>()
@@ -126,10 +126,10 @@ export async function mergeImport(
       npcs: 0,
       softLinks: 0,
       mechPatterns: 0,
-      encounterNpcs: 0,
+      encounterNpcs: 0
     },
     remappedLinks: 0,
-    skippedDuplicates: 0,
+    skippedDuplicates: 0
   }
 
   /**
@@ -142,7 +142,7 @@ export async function mergeImport(
     records: EntityForType<T>[],
     countKey: EntityTable
   ): Promise<void> {
-    const existing = new Set(entityStore.list(type).map((e) => e.id))
+    const existing = new Set(entityStore.list(type).map(e => e.id))
     for (const record of records) {
       if (existing.has(record.id)) {
         summary.skippedDuplicates++
@@ -187,7 +187,7 @@ export async function mergeImport(
     await entityStore.create('softLink', {
       ...rest,
       from: { ...link.from, id: newFromId },
-      to: { ...link.to, id: newToId },
+      to: { ...link.to, id: newToId }
     })
     summary.created.softLinks++
   }
@@ -195,7 +195,7 @@ export async function mergeImport(
   // Mech patterns — fresh UUIDs, exact-id dedupe (same policy as entities).
   // Patterns reference no other bundle entities, so no remapping needed.
   await patternStore.hydrate()
-  const existingPatternIds = new Set(patternStore.list().map((p) => p.id))
+  const existingPatternIds = new Set(patternStore.list().map(p => p.id))
   for (const pattern of bundle.mechPatterns) {
     if (existingPatternIds.has(pattern.id)) {
       summary.skippedDuplicates++
@@ -210,7 +210,7 @@ export async function mergeImport(
   // Container handling matches pilot/mech/crawler: everything lands on the
   // Shelf.
   await encounterNpcStore.hydrate()
-  const existingEncounterNpcIds = new Set(encounterNpcStore.list().map((n) => n.id))
+  const existingEncounterNpcIds = new Set(encounterNpcStore.list().map(n => n.id))
   for (const npc of bundle.encounterNpcs) {
     if (existingEncounterNpcIds.has(npc.id)) {
       summary.skippedDuplicates++
@@ -220,7 +220,7 @@ export async function mergeImport(
 
     await encounterNpcStore.create({
       ...rest,
-      gameId: null,
+      gameId: null
     })
     summary.created.encounterNpcs++
   }

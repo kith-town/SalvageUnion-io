@@ -25,12 +25,12 @@ import { useSync } from '../replica/syncContext'
 const COLUMNS = [
   { key: 'class', label: playCopy('pilotClass'), kind: 'text', phone: true },
   { key: 'mech', label: playCopy('kindMech'), kind: 'text' },
-  { key: 'game', label: playCopy('game'), kind: 'text' },
+  { key: 'game', label: playCopy('game'), kind: 'text' }
 ] as const
 
 export function YourPilots({
   games,
-  makes = true,
+  makes = true
 }: {
   games: readonly ShelfGame[] | undefined
   /** Offers "+ New Pilot"; the Discord Activity, which only plays, does not. */
@@ -41,7 +41,7 @@ export function YourPilots({
   const pilots = useOwnUnits('pilot')
   const mechs = useOwnUnits('mech')
   const softLinks = useSoftLinkList()
-  const mechNames = new Map(mechs.map((m) => [m.id, m.name]))
+  const mechNames = new Map(mechs.map(m => [m.id, m.name]))
 
   return (
     <ShelfLedger
@@ -57,20 +57,20 @@ export function YourPilots({
         ) : undefined
       }
       empty={playCopy('noPilotsPlayWorksSolo')}
-      rows={pilots.map((p) => ({
+      rows={pilots.map(p => ({
         id: p.id,
         name: pilotLabel(p),
         href: `/pilots/${p.id}`,
         cells: [
           pilotFact(p) ?? '',
           paired(crewLinked({ kind: 'pilot', id: p.id, softLinks, names: mechNames })),
-          inGame(gameRelation(p, games ? [...games] : undefined)),
+          inGame(gameRelation(p, games ? [...games] : undefined))
         ],
         menu: [],
         play: cockpitPath(p.id),
         playGameId: p.gameId ?? null,
         // While its Game's session is live, the Game's card above has the one Join (r6 C4).
-        playYieldsWhileLive: true,
+        playYieldsWhileLive: true
       }))}
     />
   )

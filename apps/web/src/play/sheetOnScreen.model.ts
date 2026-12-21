@@ -31,7 +31,7 @@ const KIND_ORDER: Record<SheetChoice['kind'], number> = {
   pilot: 0,
   mech: 1,
   crawler: 2,
-  partner: 3,
+  partner: 3
 }
 
 const byKindThenName = (a: SheetChoice, b: SheetChoice) =>
@@ -48,7 +48,7 @@ export function sheetChoiceSections(
   selfPilotId: string | null
 ): SheetChoice[][] {
   const seen = new Set<string>()
-  const unique = choices.filter((c) => {
+  const unique = choices.filter(c => {
     const key = `${c.kind}:${c.id}`
     if (seen.has(key) || c.name.trim() === '') return false
     seen.add(key)
@@ -56,10 +56,10 @@ export function sheetChoiceSections(
   })
   const lead = (c: SheetChoice) => (c.kind === 'pilot' && c.id === selfPilotId ? 0 : 1)
   const yours = unique
-    .filter((c) => c.yours)
+    .filter(c => c.yours)
     .sort((a, b) => lead(a) - lead(b) || byKindThenName(a, b))
-  const theirs = unique.filter((c) => !c.yours).sort(byKindThenName)
-  return [yours, theirs].filter((section) => section.length > 0)
+  const theirs = unique.filter(c => !c.yours).sort(byKindThenName)
+  return [yours, theirs].filter(section => section.length > 0)
 }
 
 /** A listed row's name: its body's `name`, else empty (left out of the picker). */
@@ -78,7 +78,7 @@ export function partnerChoices(
   yours: boolean
 ): SheetChoice[] {
   const list = Array.isArray(host.partners) ? (host.partners as unknown[]) : []
-  return list.flatMap((raw) => {
+  return list.flatMap(raw => {
     const p = raw as Partial<PartnerInstance> | null
     if (!p || typeof p.id !== 'string' || typeof p.hostRef !== 'string') return []
     return [
@@ -87,8 +87,8 @@ export function partnerChoices(
         id: p.id,
         name: partnerDisplayName(p as PartnerInstance),
         yours,
-        host: { kind: host.kind, id: host.id },
-      },
+        host: { kind: host.kind, id: host.id }
+      }
     ]
   })
 }

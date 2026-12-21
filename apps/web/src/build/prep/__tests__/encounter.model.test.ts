@@ -3,7 +3,7 @@ import type { Encounter, EncounterOpponent } from 'game-domain/schemas/encounter
 import {
   ENCOUNTER_MAX_NAME,
   ENCOUNTER_MAX_OPPOSITION,
-  ENCOUNTER_MAX_TABLES,
+  ENCOUNTER_MAX_TABLES
 } from 'game-domain/schemas/encounter'
 import { encounterLine, trayChoiceLabel } from '../../../play/mediator/runEncounter.model'
 import {
@@ -21,7 +21,7 @@ import {
   redesignedOpposition,
   restoredOpponent,
   unpinTable,
-  withoutDesign,
+  withoutDesign
 } from '../encounter.model'
 
 const NOW = '2026-10-22T00:00:00.000Z'
@@ -32,7 +32,7 @@ const band: EncounterOpponent = {
   refSlug: 'raider-band',
   name: 'Raider Band',
   maxHp: 6,
-  statKind: 'hp',
+  statKind: 'hp'
 }
 
 const ambush: Encounter = {
@@ -43,7 +43,7 @@ const ambush: Encounter = {
   tables: ['Morale'],
   notes: 'Behind the crusher.',
   createdAt: NOW,
-  updatedAt: NOW,
+  updatedAt: NOW
 }
 
 describe('an encounter on the shelf', () => {
@@ -57,7 +57,7 @@ describe('an encounter on the shelf', () => {
       name: 'New encounter',
       opposition: [],
       tables: [],
-      notes: '',
+      notes: ''
     })
   })
 
@@ -81,7 +81,7 @@ describe('its opposition', () => {
         currentHp: 2,
         conditions: ['Prone'],
         createdAt: NOW,
-        updatedAt: NOW,
+        updatedAt: NOW
       },
       'o9'
     )
@@ -139,7 +139,7 @@ describe('what a row is, beside its name (MD-18)', () => {
           refSchema: 'bio-titans',
           refSlug: 'scylla',
           name: 'The Relay Lurker',
-          statKind: 'sp',
+          statKind: 'sp'
         })
       )
     ).toBe('Bio-Titan · Scylla')
@@ -160,7 +160,7 @@ describe('what a row is, beside its name (MD-18)', () => {
           refSlug: 'mule',
           refPattern: 'hauler',
           name: 'Mule · Hauler',
-          statKind: 'sp',
+          statKind: 'sp'
         })
       )
     ).toBe('Mech')
@@ -176,7 +176,7 @@ describe('what a row is, beside its name (MD-18)', () => {
           refSlug: '',
           name: 'The Relay Lurker',
           statKind: 'sp',
-          built: { ...built, kind: 'bio-titans' },
+          built: { ...built, kind: 'bio-titans' }
         })
       )
     ).toBe('Bio-Titan')
@@ -202,18 +202,18 @@ describe('Make a copy of a row (MD-27)', () => {
   test('the copy follows its source, named apart, in the same group', () => {
     const grouped = { ...band, groupId: 'g' }
     const next = duplicateOpponent({ opposition: [grouped, { ...band, id: 'o2' }] }, 'o1', 'new')
-    expect(next.map((o) => [o.id, o.name, o.groupId])).toEqual([
+    expect(next.map(o => [o.id, o.name, o.groupId])).toEqual([
       // The second of a kind numbers the first (r4 D5).
       ['o1', 'Raider Band 1', 'g'],
       ['new', 'Raider Band 2', 'g'],
-      ['o2', 'Raider Band', undefined],
+      ['o2', 'Raider Band', undefined]
     ])
   })
 
   test('a full encounter, or a row that is gone, changes nothing', () => {
     const full = Array.from({ length: ENCOUNTER_MAX_OPPOSITION }, (_, i) => ({
       ...band,
-      id: `o${i}`,
+      id: `o${i}`
     }))
     expect(duplicateOpponent({ opposition: full }, 'o1', 'new')).toHaveLength(
       ENCOUNTER_MAX_OPPOSITION
@@ -245,12 +245,12 @@ describe('redesignedOpposition', () => {
     name: 'Captain Vex',
     maxHp: 6,
     statKind: 'hp',
-    built,
+    built
   }
   const design = {
     built: { ...built, name: 'Warlord Vex', actions: ['rifle', 'pistol'] },
     maxHp: 12,
-    statKind: 'hp' as const,
+    statKind: 'hp' as const
   }
 
   test('each opponent drawn from it takes the new stat block, and the new name it went by', () => {
@@ -277,10 +277,10 @@ describe('restoredOpponent', () => {
 
   test('puts it back where it stood, once, and alone when its group has gone', () => {
     const rest = [o('a'), o('c')]
-    expect(restoredOpponent({ opposition: rest }, o('b'), 1).map((x) => x.id)).toEqual([
+    expect(restoredOpponent({ opposition: rest }, o('b'), 1).map(x => x.id)).toEqual([
       'a',
       'b',
-      'c',
+      'c'
     ])
     expect(restoredOpponent({ opposition: [o('a'), o('b')] }, o('b'), 0)).toHaveLength(2)
     const kept = restoredOpponent(
@@ -305,20 +305,20 @@ describe('deleting a design', () => {
     name: 'Warlord Vex',
     maxHp: 6,
     statKind: 'hp',
-    built,
+    built
   }
   const relay = { ...ambush, id: 'enc-2', name: 'The Relay', opposition: [band, vex] }
   const gap = {
     ...ambush,
     id: 'enc-3',
     name: 'The Gap',
-    opposition: [vex, { ...vex, id: 'o-vex-2', name: 'Red Leader' }],
+    opposition: [vex, { ...vex, id: 'o-vex-2', name: 'Red Leader' }]
   }
 
   test('the encounters that field it are named, each once, in their order', () => {
-    expect(encountersFielding([ambush, relay, gap], 'n1').map((e) => e.name)).toEqual([
+    expect(encountersFielding([ambush, relay, gap], 'n1').map(e => e.name)).toEqual([
       'The Relay',
-      'The Gap',
+      'The Gap'
     ])
     expect(encountersFielding([ambush, relay], 'n2')).toEqual([])
   })

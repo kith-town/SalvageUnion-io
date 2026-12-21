@@ -45,7 +45,7 @@ export function Speckle({ grain }: SpeckleProps) {
   const uid = useId().replace(/[^\w-]/g, '')
   return (
     <>
-      {speckle.grains[grain].map((layer) => {
+      {speckle.grains[grain].map(layer => {
         const filter = speckle.filters[layer.filter]
         const id = `${filter.id}-${uid}`
         return (

@@ -18,5 +18,5 @@ export const buildDashCopy = messages({
   rng: 'RNG',
   range: 'Range',
   dmg: 'DMG',
-  damage: 'Damage',
+  damage: 'Damage'
 })

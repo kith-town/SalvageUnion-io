@@ -39,7 +39,7 @@ describe('DraftGate', () => {
     const { rerender } = render(gate({ class: 'scout' }))
     expect(
       screen.getByRole('heading', {
-        name: 'Resume your Hacker pilot draft, or start a new Scout pilot?',
+        name: 'Resume your Hacker pilot draft, or start a new Scout pilot?'
       })
     ).toBeTruthy()
     expect(screen.queryByText('the wizard')).toBeNull()

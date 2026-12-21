@@ -16,7 +16,7 @@ export function narrowViewport(width = 390): () => void {
       matches: rem !== null && width >= Number(rem[1]) * 16,
       media: query,
       addEventListener: () => undefined,
-      removeEventListener: () => undefined,
+      removeEventListener: () => undefined
     }
   }) as unknown as typeof window.matchMedia
   return () => {

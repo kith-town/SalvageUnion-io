@@ -39,7 +39,7 @@ import {
   installedSlots,
   pinFor,
   resolveGauge,
-  resolvePoolStart,
+  resolvePoolStart
 } from 'salvageunion-reference/rules'
 import { heatDangerFrom, linesFromBreakdown, summarizeBreakdown } from '../../components/app'
 import type { ReferenceEntityControl, StatItem } from '../../components/index'
@@ -50,7 +50,7 @@ import {
   MiniGrid,
   ReferenceEntityCard,
   SlabSection,
-  Stack,
+  Stack
 } from '../../components/index'
 import { usePartnerCargo } from '../../lib/cargo/usePartnerCargo'
 import { occurrenceKeys } from '../../lib/occurrenceKeys'
@@ -64,7 +64,7 @@ import {
   partnerDerivedStats,
   partnerDerivedStatsParts,
   partnerTechLevel,
-  resolvePartnerStatBlock,
+  resolvePartnerStatBlock
 } from '../../lib/rules/partnerStats'
 import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -125,7 +125,7 @@ export function PartnerCard({
   readOnly = false,
   crawlerReadOnly = false,
   store = useUnits,
-  presentation = 'card',
+  presentation = 'card'
 }: PartnerCardProps) {
   const { partner, hostKind, host } = found
   const storeState = store()
@@ -146,7 +146,7 @@ export function PartnerCard({
   const scalingHover = (key: keyof typeof maxParts): string =>
     summarizeBreakdown(maxParts[key], {
       base: 'Base',
-      installed: `Tech ${techLevel} scaling`,
+      installed: `Tech ${techLevel} scaling`
     })
 
   const cargo = usePartnerCargo({
@@ -155,7 +155,7 @@ export function PartnerCard({
     crawler,
     store,
     readOnly,
-    crawlerReadOnly,
+    crawlerReadOnly
   })
 
   // The stored value as it is: Free Edit may take a vital past its derived
@@ -173,7 +173,7 @@ export function PartnerCard({
         hostKind,
         host.id,
         {
-          partners: replacePartner(host.partners, partner.id, fields),
+          partners: replacePartner(host.partners, partner.id, fields)
         },
         meta
       )
@@ -198,9 +198,9 @@ export function PartnerCard({
     value: number
     write: (next: number) => Partial<PartnerInstance>
   }[] = [
-    { vital: 'sp', key: 'structurePoints', value: sp, write: (n) => ({ currentSP: n }) },
-    { vital: 'ep', key: 'energyPoints', value: ep, write: (n) => ({ currentEP: n }) },
-    { vital: 'heat', key: 'heatCapacity', value: heat, write: (n) => ({ currentHeat: n }) },
+    { vital: 'sp', key: 'structurePoints', value: sp, write: n => ({ currentSP: n }) },
+    { vital: 'ep', key: 'energyPoints', value: ep, write: n => ({ currentEP: n }) },
+    { vital: 'heat', key: 'heatCapacity', value: heat, write: n => ({ currentHeat: n }) }
   ]
   const gauges = vitals.map(({ vital, key, value, write }) => {
     const parts = maxParts[key]
@@ -211,15 +211,15 @@ export function PartnerCard({
         value={value}
         max={parts.total}
         danger={vital === 'heat' && parts.total > 0 ? heatDangerFrom(parts.total) : undefined}
-        onChange={editable ? (next) => patch(write(floor(next))) : undefined}
-        onMaxChange={editable ? (next) => overrideMax(key, pinFor(next, parts)) : undefined}
+        onChange={editable ? next => patch(write(floor(next))) : undefined}
+        onMaxChange={editable ? next => overrideMax(key, pinFor(next, parts)) : undefined}
         breakdown={editable ? parts : undefined}
         provenance={
           editable
             ? linesFromBreakdown(parts, {
                 base: statBlock?.name ?? buildSheetCopy('unnamed'),
                 baseDetail: 'base',
-                installed: `Tech ${techLevel} scaling`,
+                installed: `Tech ${techLevel} scaling`
               })
             : undefined
         }
@@ -243,35 +243,35 @@ export function PartnerCard({
       group: 'vitals',
       label: buildSheetCopy('sp'),
       value: max.structurePoints,
-      hoverText: scalingHover('structurePoints'),
+      hoverText: scalingHover('structurePoints')
     },
     {
       key: 'ep',
       group: 'vitals',
       label: buildSheetCopy('ep'),
       value: max.energyPoints,
-      hoverText: scalingHover('energyPoints'),
+      hoverText: scalingHover('energyPoints')
     },
     {
       key: 'heat',
       group: 'vitals',
       label: buildSheetCopy('heat'),
       value: max.heatCapacity,
-      hoverText: scalingHover('heatCapacity'),
+      hoverText: scalingHover('heatCapacity')
     },
     {
       key: 'sys',
       label: buildSheetCopy('systemSlots'),
       value: slotsFilled.systems,
       outOfMax: max.systemSlots,
-      group: 'capacity',
+      group: 'capacity'
     },
     {
       key: 'mod',
       label: buildSheetCopy('moduleSlots'),
       value: slotsFilled.modules,
       outOfMax: max.moduleSlots,
-      group: 'capacity',
+      group: 'capacity'
     },
     ...(max.cargoCapacity > 0
       ? [
@@ -280,10 +280,10 @@ export function PartnerCard({
             label: buildSheetCopy('cargo'),
             value: cargo.usage.used,
             outOfMax: cargo.usage.cap,
-            group: 'capacity' as const,
-          },
+            group: 'capacity' as const
+          }
         ]
-      : []),
+      : [])
   ]
 
   // Over-cap is SHOWN, never blocked (ADR-007; the sheet is a Free-Edit surface
@@ -358,7 +358,7 @@ export function PartnerCard({
                   scrapPool={null}
                   readOnly={readOnly}
                   onStatusCycle={() => cycleItemCondition(kind, slug)}
-                  onUsesChange={(next) =>
+                  onUsesChange={next =>
                     patch({ itemUses: { ...(partner.itemUses ?? {}), [slug]: next } })
                   }
                   // Repair means REPAIR: straight to Intact, not the next step of
@@ -399,9 +399,9 @@ export function PartnerCard({
           schema={isSystem ? 'systems' : 'modules'}
           mode="count"
           selected={slugs}
-          idOf={(item) => nameToSlug(item.name)}
-          onAdd={(slug) => write([...slugs, slug])}
-          onRemove={(index) => write(slugs.filter((_, i) => i !== index))}
+          idOf={item => nameToSlug(item.name)}
+          onAdd={slug => write([...slugs, slug])}
+          onRemove={index => write(slugs.filter((_, i) => i !== index))}
           railName={partnerDisplayName(partner)}
           chosenLabel={buildSheetCopy('installed')}
           emptyMessage={
@@ -413,9 +413,9 @@ export function PartnerCard({
             {
               label: isSystem ? buildSheetCopy('systemSlots') : buildSheetCopy('moduleSlots'),
               used: isSystem ? slotsFilled.systems : slotsFilled.modules,
-              max: isSystem ? max.systemSlots : max.moduleSlots,
+              max: isSystem ? max.systemSlots : max.moduleSlots
             },
-            { label: buildSheetCopy('energy'), used: ep, max: max.energyPoints },
+            { label: buildSheetCopy('energy'), used: ep, max: max.energyPoints }
           ]}
         />
       </SheetPickerModal>
@@ -443,14 +443,14 @@ export function PartnerCard({
                 value={partner.name ?? ''}
                 placeholder={statBlock?.name ?? buildSheetCopy('unnamed')}
                 ariaLabel={buildSheetCopy('editName')}
-                onSave={editable ? (next) => patch({ name: next }) : undefined}
+                onSave={editable ? next => patch({ name: next }) : undefined}
               />
               <Field
                 label={buildSheetCopy('aIPersonality')}
                 value={partner.aiPersonality ?? ''}
                 placeholder={buildSheetCopy('rollOnTheAI')}
                 ariaLabel={buildSheetCopy('editAIPersonality')}
-                onSave={editable ? (next) => patch({ aiPersonality: next }) : undefined}
+                onSave={editable ? next => patch({ aiPersonality: next }) : undefined}
               />
               <Field
                 label={buildSheetCopy('appearance')}
@@ -459,7 +459,7 @@ export function PartnerCard({
                 fill
                 placeholder={buildSheetCopy('howeverYouWish')}
                 ariaLabel={buildSheetCopy('editAppearance')}
-                onSave={editable ? (next) => patch({ appearance: next }) : undefined}
+                onSave={editable ? next => patch({ appearance: next }) : undefined}
               />
             </Stack>
 

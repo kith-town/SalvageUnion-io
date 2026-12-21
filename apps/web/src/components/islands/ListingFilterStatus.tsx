@@ -10,7 +10,7 @@ import { shortSource, tlButtonLabel } from './ListingRail'
 function FilterToken({
   label,
   name,
-  onRemove,
+  onRemove
 }: {
   label: string
   name: string
@@ -34,7 +34,7 @@ export function ListingFilterStatus({
   techLevels,
   filters,
   filtered = true,
-  backTo,
+  backTo
 }: {
   /** Every Tech Level the listing offers, in the book's order. */
   techLevels: readonly TechLevel[]
@@ -58,15 +58,15 @@ export function ListingFilterStatus({
 
 function FilterTokens({
   techLevels,
-  filters,
+  filters
 }: {
   techLevels: readonly TechLevel[]
   filters: ReturnType<typeof useListingFilters>
 }) {
   return (
     <>
-      {[...filters.techLevelFilters].map((key) => {
-        const level = techLevels.find((tl) => String(tl) === key)
+      {[...filters.techLevelFilters].map(key => {
+        const level = techLevels.find(tl => String(tl) === key)
         if (level == null) return null
         return (
           <FilterToken

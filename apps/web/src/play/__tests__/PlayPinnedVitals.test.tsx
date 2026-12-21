@@ -19,8 +19,8 @@ const PINNED: PinnedUnit[] = [
     name: 'Bonesaw',
     vitals: [
       { label: 'HP', value: 7, max: 10 },
-      { label: 'AP', value: 3, max: 5 },
-    ],
+      { label: 'AP', value: 3, max: 5 }
+    ]
   },
   {
     kind: 'mech',
@@ -28,9 +28,9 @@ const PINNED: PinnedUnit[] = [
     vitals: [
       { label: 'SP', value: 4, max: 10 },
       { label: 'EP', value: 4, max: 6 },
-      { label: 'Heat', value: 3, max: 9 },
-    ],
-  },
+      { label: 'Heat', value: 3, max: 9 }
+    ]
+  }
 ]
 
 const cell = (label: string) => screen.getByRole('button', { name: new RegExp(` ${label} \\d`) })

@@ -68,7 +68,7 @@ const KINDS: readonly {
   { schema: 'tech-levels' },
   { schema: 'abilities', noun: 'Ability', needsNoun: 'one-word' },
   { schema: 'roll-tables', noun: 'Table', needsNoun: 'one-word', nounInLink: true },
-  { schema: 'guides', needsNoun: 'always' },
+  { schema: 'guides', needsNoun: 'always' }
 ]
 
 type Built = { index: NameRefIndex; ambiguous: Map<string, EntityRef[]> }
@@ -78,7 +78,7 @@ let built: Built | undefined
 /** The index, and the names two entries of one kind share. Built once. */
 export function nameRefIndex(): Readonly<Built> {
   if (built) return built
-  const entities = new Set(getSchemaCatalog().schemas.flatMap((s) => (s.meta ? [] : [s.id])))
+  const entities = new Set(getSchemaCatalog().schemas.flatMap(s => (s.meta ? [] : [s.id])))
   const { dataMap } = getDataMaps()
   const byName = new Map<string, NameRefCandidate[]>()
   const ambiguous = new Map<string, EntityRef[]>()
@@ -94,7 +94,7 @@ export function nameRefIndex(): Readonly<Built> {
         schemaName,
         id: entity.id,
         slug: getEntitySlug(entity),
-        name: entity.name,
+        name: entity.name
       }
       own.set(key, [...(own.get(key) ?? []), ref])
     }
@@ -112,7 +112,7 @@ export function nameRefIndex(): Readonly<Built> {
         ...(kind.noun ? { noun: kind.noun } : {}),
         ...(needsNoun ? { needsNoun: true } : {}),
         ...(kind.range ? { range: true } : {}),
-        ...(kind.nounInLink ? { nounInLink: true } : {}),
+        ...(kind.nounInLink ? { nounInLink: true } : {})
       }
       byName.set(key, [...(byName.get(key) ?? []), candidate])
     }

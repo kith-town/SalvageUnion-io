@@ -26,7 +26,7 @@ describe('interpret', () => {
   test('an ok payload becomes a value', () => {
     expect(interpret({ ok: true, games: [] })).toEqual({
       kind: 'ok',
-      value: { ok: true, games: [] },
+      value: { ok: true, games: [] }
     })
   })
 
@@ -34,13 +34,13 @@ describe('interpret', () => {
     expect(interpret({ ok: false, reason: 'unlinked', message: 'nope' })).toEqual({
       kind: 'denied',
       reason: 'unlinked',
-      message: 'nope',
+      message: 'nope'
     })
     // `/su bind`'s refusal is a denial too, never an outage.
     expect(interpret({ ok: false, reason: 'forbidden', message: 'not yours' })).toEqual({
       kind: 'denied',
       reason: 'forbidden',
-      message: 'not yours',
+      message: 'not yours'
     })
   })
 
@@ -61,7 +61,7 @@ function gateway(answer: () => Promise<unknown> = async () => ({ ok: true })) {
     answer: (op, args) => {
       asked.push({ op, args })
       return answer()
-    },
+    }
   }
   return { asked, site }
 }
@@ -76,30 +76,30 @@ describe('the gateway', () => {
     [
       'sheet',
       (c: Client) => c.sheet('d1', 'pilots', 'p1'),
-      { discordId: 'd1', table: 'pilots', entityId: 'p1' },
+      { discordId: 'd1', table: 'pilots', entityId: 'p1' }
     ],
     ['games', (c: Client) => c.gamesForAutocomplete('d1'), { discordId: 'd1' }],
     [
       'bindChannel',
       (c: Client) => c.bindChannel('d1', 'ch1', 'g1'),
-      { discordId: 'd1', channelId: 'ch1', game: 'g1' },
+      { discordId: 'd1', channelId: 'ch1', game: 'g1' }
     ],
     [
       'bindChannel',
       (c: Client) => c.bindChannel('d1', 'ch1', 'g1', 'salvage-run'),
-      { discordId: 'd1', channelId: 'ch1', channelName: 'salvage-run', game: 'g1' },
+      { discordId: 'd1', channelId: 'ch1', channelName: 'salvage-run', game: 'g1' }
     ],
     [
       'bindChannel',
       // Solo play: no `game` key at all.
       (c: Client) => c.bindChannel('d1', 'ch1', null),
-      { discordId: 'd1', channelId: 'ch1' },
+      { discordId: 'd1', channelId: 'ch1' }
     ],
     [
       'bindChannel',
       // In a server: whether the caller holds Manage Channels there.
       (c: Client) => c.bindChannel('d1', 'ch1', null, null, false),
-      { discordId: 'd1', channelId: 'ch1', manageChannels: false },
+      { discordId: 'd1', channelId: 'ch1', manageChannels: false }
     ],
     [
       'bindChannel',
@@ -112,19 +112,19 @@ describe('the gateway', () => {
         game: 'g1',
         manageChannels: true,
         categoryId: 'cat1',
-        guildId: 'gd1',
-      },
+        guildId: 'gd1'
+      }
     ],
     [
       'unbindChannel',
       (c: Client) => c.unbindChannel('d1', 'ch1'),
-      { discordId: 'd1', channelId: 'ch1' },
+      { discordId: 'd1', channelId: 'ch1' }
     ],
     [
       'unbindChannel',
       (c: Client) => c.unbindChannel('d1', 'ch1', true),
-      { discordId: 'd1', channelId: 'ch1', manageChannels: true },
-    ],
+      { discordId: 'd1', channelId: 'ch1', manageChannels: true }
+    ]
   ])('%s sends the arguments the site reads', async (op, call, expected) => {
     // The one untyped seam: the gateway reads these by name, so a renamed
     // field would fail at run time rather than at build.
@@ -138,7 +138,7 @@ describe('the gateway', () => {
     expect(await createSiteClient(site).games('d1')).toEqual({
       kind: 'denied',
       reason: 'unlinked',
-      message: 'nope',
+      message: 'nope'
     })
   })
 

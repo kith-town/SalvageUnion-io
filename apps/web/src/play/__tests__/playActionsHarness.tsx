@@ -71,7 +71,7 @@ export function useHarnessPlay({
   payUpkeep = async () => true,
   canWrite = true,
   scene = CLEAR_SCENE,
-  writes,
+  writes
 }: Omit<HarnessProps, 'store' | 'rollFor'>): Play {
   const [resolving, setResolving] = useState<SeatResolving | null>(initialResolving)
   const [situation, setSituation] = useState<Situation>(initialSituation)
@@ -100,11 +100,11 @@ export function useHarnessPlay({
       record('setOnFoot')
       setSituation('onFoot')
     },
-    board: (mechId) => {
+    board: mechId => {
       record('board', mechId)
       setSituation('boarded')
     },
-    assignAndBoard: (option) => record('assignAndBoard', option.mechId),
+    assignAndBoard: option => record('assignAndBoard', option.mechId),
     canChangeDowntime: solo || mediator,
     startDowntime: () => record('startDowntime'),
     endDowntime: () => record('endDowntime'),
@@ -114,22 +114,22 @@ export function useHarnessPlay({
         mount:
           boardedMechId === null ? { kind: 'foot' } : { kind: 'boarded', mechId: boardedMechId },
         range: 'Close',
-        resolving,
+        resolving
       },
-      board: (mechId) => record('seat.board', mechId),
+      board: mechId => record('seat.board', mechId),
       assignAndBoard: () => record('seat.assignAndBoard'),
       dismount: () => record('seat.dismount'),
       eject: () => record('seat.eject'),
-      setRange: (next) => record('seat.setRange', next),
-      toggleEffect: (ref) => record('seat.toggleEffect', ref),
-      setResolving: (next) => {
+      setRange: next => record('seat.setRange', next),
+      toggleEffect: ref => record('seat.toggleEffect', ref),
+      setResolving: next => {
         record('seat.setResolving', next)
         setResolving(next)
       },
       clearResolving: () => {
         record('seat.clearResolving')
         setResolving(null)
-      },
+      }
     },
     scene,
     downtime: {
@@ -138,17 +138,17 @@ export function useHarnessPlay({
         stepIndex: situation === 'downtime' ? stepIndex : null,
         completedBy: done,
         upkeepSpent: false,
-        members,
+        members
       },
       locked: !solo && !mediator,
       begin: () => record('downtime.begin'),
       advance: () => {
         record('downtime.advance')
-        setStepIndex((i) => i + 1)
+        setStepIndex(i => i + 1)
         setDone([])
       },
       setStep: solo
-        ? (i) => {
+        ? i => {
             record('downtime.setStep', i)
             setStepIndex(i)
           }
@@ -159,11 +159,11 @@ export function useHarnessPlay({
       markStepDone: async (i, patch, mech) => {
         record('downtime.markStepDone', { stepIndex: i, patch, ...(mech ? { mech } : {}) })
         if (doneSteps.includes(i)) return false
-        setDoneSteps((d) => [...d, i])
+        setDoneSteps(d => [...d, i])
         // In a Game the room reads the member done off the step op they took.
         if (!solo) {
-          const self = members.find((m) => m.userId === ME) ?? { userId: ME, displayName: 'Me' }
-          setDone((d) => [...d, self])
+          const self = members.find(m => m.userId === ME) ?? { userId: ME, displayName: 'Me' }
+          setDone(d => [...d, self])
         }
         return true
       },
@@ -180,14 +180,14 @@ export function useHarnessPlay({
         return claim === 'upkeep' ? payUpkeep() : true
       },
       // Tally Salvage's move into the crawler (`downtime.moveScrap`, r6 D1); it takes the step.
-      moveScrap: async (move) => {
+      moveScrap: async move => {
         record('downtime.moveScrap', move)
-        setDoneSteps((d) => (d.includes(stepIndex) ? d : [...d, stepIndex]))
+        setDoneSteps(d => (d.includes(stepIndex) ? d : [...d, stepIndex]))
         return true
-      },
+      }
     },
     canWrite,
-    readOnly: canWrite ? null : { stamp: 'Read-only', says: 'Read-only.' },
+    readOnly: canWrite ? null : { stamp: 'Read-only', says: 'Read-only.' }
   }
   return play
 }

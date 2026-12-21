@@ -25,7 +25,7 @@ import { render, screen } from '@testing-library/react'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { hasTabRow } from '../../../components/__tests__/tabRow'
 import { Field } from '../../../components/index'

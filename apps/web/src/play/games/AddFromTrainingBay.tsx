@@ -38,13 +38,13 @@ import type { BringChoice } from './addFromTrainingBay.model'
 import { bringChoices, bringPlan } from './addFromTrainingBay.model'
 
 // Only an empty dialog needs the Starter Set's templates.
-const StarterHere = lazy(() => import('./StarterHere').then((m) => ({ default: m.StarterHere })))
+const StarterHere = lazy(() => import('./StarterHere').then(m => ({ default: m.StarterHere })))
 
 export function AddFromTrainingBay({
   gameId,
   gameName,
   crawler,
-  confirm,
+  confirm
 }: {
   gameId: string
   gameName: string | null
@@ -62,26 +62,26 @@ export function AddFromTrainingBay({
   const pilots = useOwnUnits('pilot')
   const mechs = useOwnUnits('mech')
   const crawlers = useCrawlers()
-  const softLinks = useUnits((s) => s.softLinks)
+  const softLinks = useUnits(s => s.softLinks)
   const offer = bringChoices({
-    pilots: pilots.map((p) => ({ ...p, label: pilotLabel(p) })),
+    pilots: pilots.map(p => ({ ...p, label: pilotLabel(p) })),
     mechs,
     crawlers,
     softLinks,
-    crawler,
+    crawler
   })
   const all = [...offer.pilots, ...offer.mechs, ...offer.crawlers]
-  const picked = all.filter((choice) => selected.includes(choice.id))
+  const picked = all.filter(choice => selected.includes(choice.id))
   const group = (key: string, title: string, units: readonly BringChoice[]) => ({
     key,
     title,
-    choices: units.map((u) => ({
+    choices: units.map(u => ({
       id: u.id,
       label: u.name,
       model: unitRowModel({ kind: u.kind as 'pilot' | 'mech' | 'crawler', name: u.name }),
       // Their mech comes with them, as its Mini says.
-      ...(u.mech ? { linked: [{ key: u.mech.id, kind: 'mech' as const, name: u.mech.name }] } : {}),
-    })),
+      ...(u.mech ? { linked: [{ key: u.mech.id, kind: 'mech' as const, name: u.mech.name }] } : {})
+    }))
   })
 
   function bring(choices: readonly BringChoice[]) {
@@ -89,12 +89,12 @@ export function AddFromTrainingBay({
     const store = useUnits.getState()
     const { moves, keep, pair } = bringPlan(choices, store.softLinks)
     // What the move clears, less the links that come through it.
-    const held = { ...store, softLinks: store.softLinks.filter((l) => !keep.includes(l)) }
-    const clearing = moves.flatMap((unit) => {
+    const held = { ...store, softLinks: store.softLinks.filter(l => !keep.includes(l)) }
+    const clearing = moves.flatMap(unit => {
       const cleared = assignmentsClearedByMove(held, { type: unit.kind, id: unit.id }, next)
       return cleared.length === 0 ? [] : [{ unit, cleared }]
     })
-    const names = moves.map((m) => m.name)
+    const names = moves.map(m => m.name)
     const move = async () => {
       for (const unit of moves) {
         await useUnits.getState().update(unit.kind, unit.id, moveTo(next), CONTAINER_MOVE)
@@ -125,8 +125,8 @@ export function AddFromTrainingBay({
         {
           action: {
             label: componentsCopy('undo'),
-            onClick: () => void useUnits.getState().delete('softLink', drawn.id),
-          },
+            onClick: () => void useUnits.getState().delete('softLink', drawn.id)
+          }
         }
       )
     }
@@ -152,13 +152,13 @@ export function AddFromTrainingBay({
             // Each unit's own lines, named, between the dialog's first and last.
             body: [
               ...clearing.flatMap(({ unit }, i) =>
-                (asked[i]?.body ?? []).slice(1, -1).map((line) => `${unit.name}: ${line}`)
+                (asked[i]?.body ?? []).slice(1, -1).map(line => `${unit.name}: ${line}`)
               ),
-              playGamesCopy('moveTheseBack'),
+              playGamesCopy('moveTheseBack')
             ],
-            failure,
+            failure
           }),
-      onConfirm: move,
+      onConfirm: move
     })
   }
 
@@ -182,7 +182,7 @@ export function AddFromTrainingBay({
         groups={[
           group('pilots', playGamesCopy('bringPilots'), offer.pilots),
           group('mechs', playGamesCopy('bringMechs'), offer.mechs),
-          group('crawlers', playGamesCopy('bringCrawlers'), offer.crawlers),
+          group('crawlers', playGamesCopy('bringCrawlers'), offer.crawlers)
         ]}
         empty={
           offer.owned === 0
@@ -213,8 +213,8 @@ export function AddFromTrainingBay({
         }
         selected={null}
         many={selected}
-        onSelect={(id) =>
-          setSelected((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]))
+        onSelect={id =>
+          setSelected(now => (now.includes(id) ? now.filter(x => x !== id) : [...now, id]))
         }
         // Said of the units that move, so never under the Starter Set's copies (r6 C10).
         note={all.length > 0 ? playGamesCopy('bringNote') : undefined}

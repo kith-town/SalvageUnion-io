@@ -87,20 +87,20 @@ const runBun: RunTests = async (cwd, files, outfile) => {
       '--no-isolate',
       '--reporter=junit',
       `--reporter-outfile=${outfile}`,
-      ...files,
+      ...files
     ],
     {
       cwd,
       stdin: 'ignore',
       stdout: 'pipe',
       stderr: 'pipe',
-      env: { ...process.env, FORCE_COLOR: '0' },
+      env: { ...process.env, FORCE_COLOR: '0' }
     }
   )
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
-    proc.exited,
+    proc.exited
   ])
   return { code, output: `${out}${err}` }
 }
@@ -137,7 +137,7 @@ export async function checkWorkspace(
         tests: 0,
         leaks: [],
         flaky: [],
-        error: `no test reported in path order:\n${forward.output.trim().slice(-2000)}`,
+        error: `no test reported in path order:\n${forward.output.trim().slice(-2000)}`
       }
     const backward = [...files].reverse()
     const first = orderLeaks(forward.results, (await report(backward, 'reversed')).results)
@@ -148,8 +148,8 @@ export async function checkWorkspace(
     return {
       dir,
       tests: forward.results.size,
-      leaks: first.filter((id) => again.has(id)),
-      flaky: first.filter((id) => !again.has(id)),
+      leaks: first.filter(id => again.has(id)),
+      flaky: first.filter(id => !again.has(id))
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true })
@@ -158,7 +158,7 @@ export async function checkWorkspace(
 
 /** Every workspace whose manifest has a `test` script. */
 export function testWorkspaces(root = ROOT): string[] {
-  return discoverWorkspaceDirs(root, { withTools: true }).filter((dir) => {
+  return discoverWorkspaceDirs(root, { withTools: true }).filter(dir => {
     try {
       const manifest = JSON.parse(readFileSync(join(root, dir, 'package.json'), 'utf8'))
       return typeof manifest.scripts?.test === 'string'

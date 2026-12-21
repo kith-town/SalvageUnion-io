@@ -15,9 +15,9 @@ const OFFER: SalvageOffer = {
   parts: [
     { key: 'chassis', kind: 'chassis', name: 'Bobcat', techLevel: 1, salvageValue: 3 },
     { key: 'system:0', kind: 'system', name: 'Mining Rig', techLevel: 1, salvageValue: 1 },
-    { key: 'module:0', kind: 'module', name: 'Ammo Feed', techLevel: 2, salvageValue: 2 },
+    { key: 'module:0', kind: 'module', name: 'Ammo Feed', techLevel: 2, salvageValue: 2 }
   ],
-  picked: ['system:0'],
+  picked: ['system:0']
 }
 
 const lot = (name: string) => ({
@@ -26,7 +26,7 @@ const lot = (name: string) => ({
   name: `${name} (Damaged)`,
   cat: 'SYSTEM',
   units: 1,
-  tl: 1,
+  tl: 1
 })
 
 function crew() {
@@ -42,7 +42,7 @@ function crew() {
       value: [lot('Mining Rig')],
       reason: 'Mech Salvage',
       offer: { ...OFFER, ...over },
-      at: AT,
+      at: AT
     })
   const act = <N extends GameActName>(actor: string, name: N, args: GameActArgs<N>, at = AT) => {
     const before = room.events.before(name, args)
@@ -51,7 +51,7 @@ function crew() {
     return room.events.after(actor, name, args, answer.value, before, at)
   }
   const hold = (id = 'c1') =>
-    ((room.store.unit(id)?.body.cargoLots ?? []) as { name: string }[]).map((l) => l.name)
+    ((room.store.unit(id)?.body.cargoLots ?? []) as { name: string }[]).map(l => l.name)
   return { ...made, offer, act, hold }
 }
 
@@ -62,7 +62,7 @@ describe('a wreck’s salvage offered to the crew (r7 D8)', () => {
     const [mine] = room.proposals.pending(PLAYER)
     expect(mine).toMatchObject({ _id: 's1', entityId: 'c1', entityType: 'crawler' })
     expect(mine?.offer).toEqual(OFFER)
-    expect(room.proposals.pending(CREATOR).map((p) => p._id)).toEqual(['s1'])
+    expect(room.proposals.pending(CREATOR).map(p => p._id)).toEqual(['s1'])
     expect(room.proposals.pending(MEDIATOR)).toEqual([])
     expect(room.proposals.pending(STRANGER)).toEqual([])
   })
@@ -75,7 +75,7 @@ describe('a wreck’s salvage offered to the crew (r7 D8)', () => {
         unitId: 'c1',
         field: CARGO_PROPOSAL_FIELD,
         value: [lot('Mining Rig')],
-        at: AT,
+        at: AT
       })
     ).toThrow('Only a Pilot or a Mech')
     // Bits and Pieces: one System or Module, never the Chassis.
@@ -102,7 +102,7 @@ describe('a wreck’s salvage offered to the crew (r7 D8)', () => {
     )
     expect(room.proposals.applyProposal(PLAYER, 's1', AT + 1, ['module:0']).ok).toBe(true)
     expect(hold()).toEqual(['Ammo Feed (Damaged)'])
-    const sent = room.proposals.sent(MEDIATOR).map((p) => [p._id, p.state])
+    const sent = room.proposals.sent(MEDIATOR).map(p => [p._id, p.state])
     expect(sent).toContainEqual(['s1', 'superseded'])
     expect(sent).toContainEqual(['s1:picked', 'applied'])
   })
@@ -112,7 +112,7 @@ describe('a wreck’s salvage offered to the crew (r7 D8)', () => {
     offer()
     expect(() => room.proposals.declineProposal(STRANGER, 's1')).toThrow()
     room.proposals.declineProposal(PLAYER, 's1')
-    expect(room.proposals.sent(MEDIATOR).find((p) => p._id === 's1')?.state).toBe('declined')
+    expect(room.proposals.sent(MEDIATOR).find(p => p._id === 's1')?.state).toBe('declined')
     expect(hold()).toEqual([])
   })
 

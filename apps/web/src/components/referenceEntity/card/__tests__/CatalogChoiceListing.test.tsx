@@ -43,12 +43,12 @@ describe('Armament Bay — Weapons System catalog listing', () => {
       <ReferenceEntityCard
         data={armamentBay()}
         selections={{}}
-        onSelectionChange={(next) => calls.push(next)}
+        onSelectionChange={next => calls.push(next)}
       />
     )
     // editable shows a launcher button, not the inline read-only listing
     const launch = screen.getByRole('button', {
-      name: /Choose Armament Bay Weapons System/i,
+      name: /Choose Armament Bay Weapons System/i
     })
     fireEvent.click(launch)
     // the modal (EntitySearcher) opens: its search field + the weapons pool appear
@@ -64,7 +64,7 @@ describe('Armament Bay — Weapons System catalog listing', () => {
     expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull()
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Red Laser actions' })).getByRole('button', {
-        name: 'Choose',
+        name: 'Choose'
       })
     )
     expect(calls.at(-1)).toMatchObject({ [armamentBay().choices?.[0]?.id ?? '']: ['Red Laser'] })
@@ -77,7 +77,7 @@ describe('Armament Bay — Weapons System catalog listing', () => {
       <ReferenceEntityCard
         data={armamentBay()}
         selections={{}}
-        onSelectionChange={(next) => calls.push(next)}
+        onSelectionChange={next => calls.push(next)}
       />
     )
     fireEvent.click(screen.getByRole('button', { name: /Choose Armament Bay Weapons System/i }))
@@ -91,7 +91,7 @@ describe('Armament Bay — Weapons System catalog listing', () => {
 
   test('R60: read-only with a pick, the pick reads as made: its Mini, no Show options', () => {
     const bay = armamentBay()
-    const choice = bay.choices?.find((c) => c.name.includes('Weapons System'))
+    const choice = bay.choices?.find(c => c.name.includes('Weapons System'))
     if (!choice) throw new Error('Armament Bay Weapons System choice missing')
     render(<ReferenceEntityCard data={bay} selections={{ [choice.id]: ['Red Laser'] }} />)
     expect(screen.getByText('Red Laser')).toBeTruthy()

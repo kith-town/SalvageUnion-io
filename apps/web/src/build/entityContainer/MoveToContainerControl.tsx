@@ -101,7 +101,7 @@ function ConnectedMoveToContainerControl({
   entity,
   confirm,
   onChanged,
-  className,
+  className
 }: MoveToContainerControlProps) {
   const games = useGamesQuery('games.listMine', {})
 
@@ -116,13 +116,13 @@ function ConnectedMoveToContainerControl({
 
   /** A Game's name as the reader knows it, or null when it is not one of theirs. */
   function gameName(gameId: string): string | null {
-    return games?.find((game) => game._id === gameId)?.name ?? null
+    return games?.find(game => game._id === gameId)?.name ?? null
   }
 
   async function move(next: Container) {
     await useUnits.getState().update(entityType, entityId, moveTo(next), CONTAINER_MOVE)
     // The move says where the build went, as a shelf row's does (MD2-14).
-    const label = destinations.find((d) => sameContainer(d.container, next))?.label
+    const label = destinations.find(d => sameContainer(d.container, next))?.label
     if (label !== undefined) {
       toast.success(buildShelvesCopy('movedTo', { name: entity.name, label }))
     }
@@ -145,7 +145,7 @@ function ConnectedMoveToContainerControl({
       gameName,
       confirm,
       move,
-      moveNow: (to) => void moveNow.run(to),
+      moveNow: to => void moveNow.run(to)
     })
   }
 
@@ -163,7 +163,7 @@ function ConnectedMoveToContainerControl({
           label={entityContainerCopy('moveToAGameOr')}
           value={current}
           choices={destinations}
-          onPick={(choice) => handlePick(choice.container)}
+          onPick={choice => handlePick(choice.container)}
           disabled={pending || destinations.length <= 1}
           className="su-container-select su-move-to-container__select"
           style={SELECT}

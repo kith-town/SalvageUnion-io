@@ -7,7 +7,7 @@ import type { TableName } from './useTableName'
 /** The Display name field itself, on the door's own form. */
 export function TableNameField({
   name,
-  onEnter,
+  onEnter
 }: {
   name: TableName
   /** Enter in the name presses the door's button. */
@@ -23,8 +23,8 @@ export function TableNameField({
         // The account's own cap on a name (`worker/accountRoutes.ts`).
         maxLength={200}
         autoComplete="nickname"
-        onChange={(e) => name.setValue(e.target.value)}
-        onKeyDown={(e) => {
+        onChange={e => name.setValue(e.target.value)}
+        onKeyDown={e => {
           if (e.key !== 'Enter' || onEnter === undefined) return
           e.preventDefault()
           onEnter()

@@ -11,7 +11,7 @@ import { capsLabel, tokens } from '../../components/index'
 export const PAGE = {
   backgroundColor: tokens.color.wkBg,
   minHeight: '100%',
-  paddingBottom: tokens.space[48],
+  paddingBottom: tokens.space[48]
 } satisfies CSSProperties
 
 /** The board's `Grid` (26rem items, a 32px gap): two columns where there is room, one where not. */
@@ -19,20 +19,20 @@ export const COLUMNS = {
   alignItems: 'start',
   margin: '0 auto',
   maxWidth: '80rem',
-  padding: `${tokens.space[24]} ${tokens.space[16]} 0`,
+  padding: `${tokens.space[24]} ${tokens.space[16]} 0`
 } satisfies CSSProperties
 
 export const COLUMN = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /** Condensed caps over a field or a region ("LIVE PREVIEW · …", "TEMPLATE"). */
 export const CAPS = {
   color: tokens.color.ink,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 /** The caps label those regions wear (`capsLabel`). */
 export const CAPS_LABEL = capsLabel({ size: 'badge' })
@@ -44,7 +44,7 @@ export const EYEBROW_LABEL = capsLabel({ size: 'caption', tracking: 'snug' })
 export const EYEBROW = {
   ...CAPS,
   color: tokens.color.paper,
-  fontSize: tokens.fontSize.caption,
+  fontSize: tokens.fontSize.caption
 } satisfies CSSProperties
 
 /** The pencil look of a field the player writes (ruleset §1, the edit field). */
@@ -54,7 +54,7 @@ export const ROW = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 export const LIST = {
@@ -63,7 +63,7 @@ export const LIST = {
   gap: tokens.space[8],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 /** A dashed note: the rule, said once where the player is about to make something. */
@@ -75,14 +75,14 @@ export const NOTE = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
   margin: 0,
-  padding: tokens.space[12],
+  padding: tokens.space[12]
 } satisfies CSSProperties
 
 export const HINT = {
   color: tokens.color.ink2,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 /** The name field: the one page a template opens onto focuses it (WizShell's `focusId`, r6 B3). */

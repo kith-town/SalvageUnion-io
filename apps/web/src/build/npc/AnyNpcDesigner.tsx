@@ -38,7 +38,7 @@ import {
   SearchField,
   Segmented,
   SegmentedOption,
-  TitledBox,
+  TitledBox
 } from '../../components/index'
 import type { DenizenTemplate } from '../../lib/npcs/npcModel'
 import { DENIZEN_KIND_LABEL, denizenTemplate, isDenizenKind } from '../../lib/npcs/npcModel'
@@ -55,7 +55,7 @@ import {
   npcFormFromNpc,
   npcFormToCreateInput,
   npcFormView,
-  statsEditedSinceFill,
+  statsEditedSinceFill
 } from '../../lib/wizard/npcFormState'
 import { npcCopy } from '../../messages/build-npc'
 import { useSync } from '../../replica/syncContext'
@@ -68,7 +68,7 @@ import {
   NpcActionsFields,
   NpcIdentityFields,
   NpcNameField,
-  NpcStatsFields,
+  NpcStatsFields
 } from './NpcDesignFields'
 import { CAPS, CAPS_LABEL, COLUMN, HINT, LIST, NOTE, NPC_NAME_ID, ROW } from './npcStyles.model'
 import { saveNpcRedesign } from './redesign.model'
@@ -78,7 +78,7 @@ const STEP_INTRO: Record<NpcStepId, string> = {
   stats: npcCopy('introStats'),
   actions: npcCopy('introActions'),
   identity: npcCopy('introIdentity'),
-  design: npcCopy('introDesign'),
+  design: npcCopy('introDesign')
 }
 
 /** The step beside its live preview, where there is room for both; stacked where not. */
@@ -109,7 +109,7 @@ export function NpcRedesigner({
   npc,
   madeBy,
   onSaved,
-  onCancel,
+  onCancel
 }: {
   npc: Npc
   madeBy: string
@@ -139,7 +139,7 @@ function NpcDesignerSteps({
   startFrom,
   gameId,
   draft,
-  existing,
+  existing
 }: AnyNpcDesignerProps & {
   draft: WizardDraft<NpcFormState>
   /** The saved NPC being redesigned; absent, a new one is designed. */
@@ -158,7 +158,7 @@ function NpcDesignerSteps({
     noun: 'NPC',
     steps: onePage ? NPC_TEMPLATE_STEPS : NPC_STEPS,
     stepLabels: NPC_STEP_LABELS,
-    gateFor: (s) => npcCreationStepGate(s, form),
+    gateFor: s => npcCreationStepGate(s, form),
     initialStep: 'template',
     submitStep: onePage ? 'design' : 'identity',
     form,
@@ -171,8 +171,8 @@ function NpcDesignerSteps({
     onCancel,
     gameId,
     existing: existing
-      ? { id: existing.id, save: (next) => saveNpcRedesign(existing, next) }
-      : undefined,
+      ? { id: existing.id, save: next => saveNpcRedesign(existing, next) }
+      : undefined
   })
   const { step, gate, submitError, shell } = flow
 
@@ -190,11 +190,11 @@ function NpcDesignerSteps({
     const entity = denizenTemplate(startFrom)
     if (entity === null || !isDenizenKind(startFrom.schema)) return
     const schema = startFrom.schema
-    setForm((prev) => (prev.templateChosen ? prev : applyNpcTemplate(prev, entity, schema)))
+    setForm(prev => (prev.templateChosen ? prev : applyNpcTemplate(prev, entity, schema)))
   }, [startFrom, setForm])
 
   function update(patch: Partial<NpcFormState>) {
-    setForm((prev) => ({ ...prev, ...patch }))
+    setForm(prev => ({ ...prev, ...patch }))
   }
 
   /** Choose a template: fill at once, or ask first when the stats were edited (D4). */
@@ -203,7 +203,7 @@ function NpcDesignerSteps({
       setPendingStart(start)
       return
     }
-    setForm((prev) => applyNpcTemplate(prev, start.entity, start.schema))
+    setForm(prev => applyNpcTemplate(prev, start.entity, start.schema))
   }
 
   /** Start blank: the same question as a template, since it clears the same fields (D4). */
@@ -212,7 +212,7 @@ function NpcDesignerSteps({
       setPendingStart('blank')
       return
     }
-    setForm((prev) => applyBlankStart(prev))
+    setForm(prev => applyBlankStart(prev))
   }
 
   const preview = <NpcCard npc={npcFormView(form)} madeBy={madeBy} />
@@ -327,14 +327,14 @@ function NpcDesignerSteps({
 
       <ConfirmDialog
         open={pendingStart !== null}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setPendingStart(null)
         }}
         title={
           pendingStart === 'blank'
             ? npcCopy('startBlank')
             : npcCopy('startAgainFrom', {
-                name: pendingStart?.entity.name ?? npcCopy('thisTemplate'),
+                name: pendingStart?.entity.name ?? npcCopy('thisTemplate')
               })
         }
         body={
@@ -346,8 +346,8 @@ function NpcDesignerSteps({
         tone="danger"
         onConfirm={() => {
           const start = pendingStart
-          if (start === 'blank') setForm((prev) => applyBlankStart(prev))
-          else if (start) setForm((prev) => applyNpcTemplate(prev, start.entity, start.schema))
+          if (start === 'blank') setForm(prev => applyBlankStart(prev))
+          else if (start) setForm(prev => applyNpcTemplate(prev, start.entity, start.schema))
           setPendingStart(null)
         }}
       />
@@ -359,7 +359,7 @@ function NpcDesignerSteps({
 function TemplateStep({
   form,
   onTemplate,
-  onBlank,
+  onBlank
 }: {
   form: NpcFormState
   onTemplate: (start: Start) => void
@@ -390,10 +390,10 @@ function TemplateStep({
         aria-label={npcCopy('findATemplate')}
         placeholder={npcCopy('findAnNpcInThe')}
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={e => setQuery(e.target.value)}
       />
       <Segmented label={npcCopy('templateKind')} size="compact" wrap>
-        {NPC_TEMPLATE_KINDS.map((k) => (
+        {NPC_TEMPLATE_KINDS.map(k => (
           <SegmentedOption
             key={k}
             pressed={typed === '' && k === kind}
@@ -418,7 +418,7 @@ function TemplateStep({
                 role: 'radio',
                 selected: blankChosen,
                 onSelect: onBlank,
-                label: npcCopy('startBlank2'),
+                label: npcCopy('startBlank2')
               }}
             >
               <span style={HINT}>{npcCopy('noTemplateSetTheStats')}</span>
@@ -437,7 +437,7 @@ function TemplateStep({
                     form.templateRef?.schema === schemaName &&
                     form.templateRef.slug === nameToSlug(entity.name),
                   onSelect: () => onTemplate({ schema: schemaName, entity }),
-                  label: npcCopy('startFrom', { name: entity.name }),
+                  label: npcCopy('startFrom', { name: entity.name })
                 }}
               />
             </li>

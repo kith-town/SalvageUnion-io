@@ -27,16 +27,16 @@ type NpcsNewSearch = {
  */
 export const Route = createFileRoute('/npcs/new')({
   head: () => ({
-    meta: [{ title: areaTitle(routesCopy('mediatorsKit'), routesCopy('designAnNpc')) }],
+    meta: [{ title: areaTitle(routesCopy('mediatorsKit'), routesCopy('designAnNpc')) }]
   }),
   validateSearch: (search: Record<string, unknown>): NpcsNewSearch => ({
     view: search.view === 'crew' ? 'crew' : 'any',
     ...(typeof search.crawler === 'string' && search.crawler ? { crawler: search.crawler } : {}),
     ...(typeof search.slot === 'string' && search.slot ? { slot: search.slot } : {}),
     ...(typeof search.from === 'string' && search.from ? { from: search.from } : {}),
-    ...(parseGameParam(search.game) ? { game: parseGameParam(search.game) } : {}),
+    ...(parseGameParam(search.game) ? { game: parseGameParam(search.game) } : {})
   }),
-  component: NpcsNewPage,
+  component: NpcsNewPage
 })
 
 function NpcsNewPage() {
@@ -64,26 +64,26 @@ function NpcsNewPage() {
           slot={slot}
           from={startFrom}
           gameId={game}
-          onViewChange={(next) =>
+          onViewChange={next =>
             void navigate({
               to: '/npcs/new',
               search:
                 next === 'crew'
                   ? { view: next, ...(crawler ? { crawler } : {}), ...inGame }
                   : { view: next, ...inGame },
-              replace: true,
+              replace: true
             })
           }
-          onCrewSelect={(next) =>
+          onCrewSelect={next =>
             void navigate({
               to: '/npcs/new',
               search: {
                 view: 'crew',
                 ...(next.crawler ? { crawler: next.crawler } : {}),
                 ...(next.slot ? { slot: next.slot } : {}),
-                ...inGame,
+                ...inGame
               },
-              replace: true,
+              replace: true
             })
           }
           onCreated={created}

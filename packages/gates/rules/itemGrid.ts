@@ -26,16 +26,16 @@ const itemGridCss = (decls: CssDecl[], _blocks: unknown, rel: string) =>
     ? []
     : decls
         .filter(
-          (d) =>
+          d =>
             (d.prop === 'grid-template-columns' || d.prop === 'grid-template') &&
             REPEATED_TRACKS.test(d.value)
         )
-        .map((d) => ({ line: d.line, detail: `${d.context.at(-1)} { ${d.prop}: ${d.value} }` }))
+        .map(d => ({ line: d.line, detail: `${d.context.at(-1)} { ${d.prop}: ${d.value} }` }))
 
 /** The gauges: a pip track is one reading split into rows (ruleset §4.5), no list of items. */
 const PIP_TRACKS: readonly string[] = [
   'apps/web/src/components/atoms/VitalGauge.tsx',
-  'apps/web/src/components/atoms/PhoneVitals.tsx',
+  'apps/web/src/components/atoms/PhoneVitals.tsx'
 ]
 
 /** A style object's `gridTemplateColumns` of repeated tracks. */
@@ -43,8 +43,8 @@ const itemGridScript = (text: string, rel: string) =>
   PIP_TRACKS.includes(rel)
     ? []
     : [...text.matchAll(/gridTemplateColumns\s*:\s*(['"`])((?:(?!\1)[^\n])*)\1/g)]
-        .filter((m) => REPEATED_TRACKS.test(m[2] ?? ''))
-        .map((m) => ({ offset: m.index ?? 0, detail: `gridTemplateColumns: ${m[2]}` }))
+        .filter(m => REPEATED_TRACKS.test(m[2] ?? ''))
+        .map(m => ({ offset: m.index ?? 0, detail: `gridTemplateColumns: ${m[2]}` }))
 
 /** The rule, spread into the `chrome-tokens` rule set. */
 export const itemGridRule = {
@@ -53,5 +53,5 @@ export const itemGridRule = {
   rule: 'hard rule R68 — a grid of items is the one item grid, `.su-grid`: never a CSS grid of repeated equal tracks, whose last row orphans a cell',
   fix: 'Give the list `su-grid` (or render `Grid`) and set what varies in its own class: `--su-grid-min` (an item’s narrowest), `--su-grid-max` (the most a row holds), `--su-grid-gap` / `--su-grid-row-gap`; an item that takes a row of its own sets `flex-basis: 100%`. Drop `display: grid` and `grid-template-columns`. A fixed matrix that is no list (a track’s ten steps, a roll table’s halves) takes `design-tokens-ignore(item-grid): <what it is>` on its line.',
   css: itemGridCss,
-  script: itemGridScript,
+  script: itemGridScript
 } as const

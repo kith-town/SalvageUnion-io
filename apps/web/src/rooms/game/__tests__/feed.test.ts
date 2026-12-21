@@ -7,7 +7,7 @@ import {
   CHANGED_FIRST,
   CHANGED_FIRST_BY_YOU,
   gameSnapshot,
-  readClientMessage,
+  readClientMessage
 } from '../feed'
 import { readerOf } from '../readers'
 import { AT, bodies, MEDIATOR, op, PLAYER, STRANGER, table } from './harness'
@@ -21,7 +21,7 @@ function wired() {
   room.units.drawLink(PLAYER, {
     type: 'mech-to-pilot',
     from: { type: 'mech', id: 'm1' },
-    to: { type: 'pilot', id: 'p1' },
+    to: { type: 'pilot', id: 'p1' }
   })
   room.opposition.addNpc(MEDIATOR, { name: 'Raider' }, AT)
   return made
@@ -32,17 +32,17 @@ describe('what a Game room tells a socket', () => {
     const { room } = wired()
     const snapshot = ServerMessageSchema.parse(gameSnapshot(room, PLAYER, 'g1'))
     if (snapshot.type !== 'snapshot') throw new Error(snapshot.type)
-    expect(snapshot.units.map((u) => [u.appId, u.gameId, u.owner])).toEqual([
+    expect(snapshot.units.map(u => [u.appId, u.gameId, u.owner])).toEqual([
       ['m1', 'g1', PLAYER],
-      ['p1', 'g1', PLAYER],
+      ['p1', 'g1', PLAYER]
     ])
     expect(snapshot.links).toEqual([
-      expect.objectContaining({ id: 'mech-to-pilot:m1:p1:', from: { type: 'mech', id: 'm1' } }),
+      expect.objectContaining({ id: 'mech-to-pilot:m1:p1:', from: { type: 'mech', id: 'm1' } })
     ])
     expect(Date.parse(snapshot.links[0]?.createdAt ?? '')).toBeGreaterThan(0)
     expect(snapshot.records).toMatchObject({ opposition: [], salvageArea: [] })
     expect(snapshot.records.game).toEqual([
-      { appId: 'game', body: { primaryCrawlerId: null }, updatedAt: 0 },
+      { appId: 'game', body: { primaryCrawlerId: null }, updatedAt: 0 }
     ])
   })
 
@@ -53,7 +53,7 @@ describe('what a Game room tells a socket', () => {
     const ids = (actor: string) => {
       const snapshot = gameSnapshot(room, actor, 'g1')
       if (snapshot.type !== 'snapshot') throw new Error(snapshot.type)
-      return snapshot.units.map((u) => u.appId).sort()
+      return snapshot.units.map(u => u.appId).sort()
     }
     expect(ids(MEDIATOR)).toEqual(['m1', 'n1', 'n2', 'p1'])
     // A player reads their own NPC, never the Mediator's.
@@ -64,7 +64,7 @@ describe('what a Game room tells a socket', () => {
     expect(opened(PLAYER)).toEqual({ ok: true, value: null })
     expect(opened(MEDIATOR)).toMatchObject({ ok: true, value: { id: 'n1' } })
     runAct({ room, actor: MEDIATOR, gameId, at: AT }, 'submit', {
-      ops: [op('n1', { currentHP: 1 })],
+      ops: [op('n1', { currentHP: 1 })]
     })
     expect(room.units.history(PLAYER, 'n1')).toEqual([])
     expect(room.units.history(MEDIATOR, 'n1').length).toBeGreaterThan(0)
@@ -75,13 +75,11 @@ describe('what a Game room tells a socket', () => {
       type: 'npc-to-crawler',
       from: { type: 'npc', id: 'n1' },
       to: { type: 'crawler', id: 'c1' },
-      slot: { kind: 'type' },
+      slot: { kind: 'type' }
     })
     expect(ids(PLAYER)).toEqual(['c1', 'm1', 'n1', 'n2', 'p1'])
     const snapshot = gameSnapshot(room, PLAYER, 'g1')
-    expect(snapshot.type === 'snapshot' && snapshot.links.some((l) => l.from.id === 'n1')).toBe(
-      true
-    )
+    expect(snapshot.type === 'snapshot' && snapshot.links.some(l => l.from.id === 'n1')).toBe(true)
   })
 
   test('the primary crawler rides as the `game` record', () => {
@@ -102,14 +100,14 @@ describe('what a Game room tells a socket', () => {
       records: {
         scene: [{ appId: 'scene', body: { conditions: ['freezing'], hours: 0 }, updatedAt: AT }],
         salvageArea: [{ body: { name: 'Camp', techLevel: 2, supply: 3 } }],
-        safety: [{ body: { stop: { shownAt: AT + 1, mine: true } }, updatedAt: AT + 1 }],
-      },
+        safety: [{ body: { stop: { shownAt: AT + 1, mine: true } }, updatedAt: AT + 1 }]
+      }
     })
     const theirs = gameSnapshot(room, MEDIATOR, 'g1')
     expect(theirs).toMatchObject({
       records: {
-        safety: [{ body: { stop: { mine: false }, mayLift: true } }],
-      },
+        safety: [{ body: { stop: { mine: false }, mayLift: true } }]
+      }
     })
     if (theirs.type !== 'snapshot') throw new Error(theirs.type)
     expect(JSON.stringify(theirs.records.safety)).not.toContain(PLAYER)
@@ -124,18 +122,18 @@ describe('what a Game room tells a socket', () => {
       unitId: 'p1',
       field: 'motto',
       value: 'Go',
-      at: AT,
+      at: AT
     })
     room.log.broadcast(MEDIATOR, 'Incoming', AT)
     const mine = ServerMessageSchema.parse(gameSnapshot(room, PLAYER, 'g1'))
     expect(mine).toMatchObject({
       records: {
         members: expect.arrayContaining([
-          { appId: PLAYER, body: expect.objectContaining({ userId: PLAYER }), updatedAt: AT + 1 },
+          { appId: PLAYER, body: expect.objectContaining({ userId: PLAYER }), updatedAt: AT + 1 }
         ]),
         seats: [{ appId: 'p1', body: { mount: { kind: 'boarded', mechId: 'm1' } }, updatedAt: AT }],
         downtime: [
-          { appId: 'downtime', body: { running: true, stepIndex: 0, doneSteps: { p1: [] } } },
+          { appId: 'downtime', body: { running: true, stepIndex: 0, doneSteps: { p1: [] } } }
         ],
         proposals: [{ appId: 'pr1', body: { entityId: 'p1', after: 'Go' } }],
         sentProposals: [],
@@ -146,16 +144,16 @@ describe('what a Game room tells a socket', () => {
             appId: 'crew',
             body: {
               pilots: [
-                { _id: 'p1', ownerId: PLAYER, ownerName: 'Player', boarded: true, mechId: 'm1' },
+                { _id: 'p1', ownerId: PLAYER, ownerName: 'Player', boarded: true, mechId: 'm1' }
               ],
-              mechs: [{ _id: 'm1', ownerId: PLAYER }],
-            },
-          },
-        ],
-      },
+              mechs: [{ _id: 'm1', ownerId: PLAYER }]
+            }
+          }
+        ]
+      }
     })
     expect(gameSnapshot(room, MEDIATOR, 'g1')).toMatchObject({
-      records: { proposals: [], sentProposals: [{ appId: 'pr1', body: { mine: true } }] },
+      records: { proposals: [], sentProposals: [{ appId: 'pr1', body: { mine: true } }] }
     })
   })
 
@@ -163,13 +161,13 @@ describe('what a Game room tells a socket', () => {
     const { room } = wired()
     const mediator = gameSnapshot(room, MEDIATOR, 'g1')
     expect(mediator).toMatchObject({
-      records: { opposition: [{ body: { name: 'Raider' }, updatedAt: AT }] },
+      records: { opposition: [{ body: { name: 'Raider' }, updatedAt: AT }] }
     })
     expect(gameSnapshot(room, STRANGER, 'g1')).toEqual({
       type: 'snapshot',
       units: [],
       records: {},
-      links: [],
+      links: []
     })
   })
 
@@ -182,7 +180,7 @@ describe('what a Game room tells a socket', () => {
     expect(ServerMessageSchema.parse(applied)).toMatchObject({
       type: 'applied',
       op: { id: sent.id, seq: 1, state: 'applied' },
-      unit: { appId: 'p1', headSeq: 1, body: { motto: 'Keep moving' } },
+      unit: { appId: 'p1', headSeq: 1, body: { motto: 'Keep moving' } }
     })
   })
 })
@@ -194,9 +192,9 @@ describe('what the sender of a batch hears', () => {
         ok: true,
         applied: [
           { id: 'a', seq: 1 },
-          { id: 'b', seq: 2 },
+          { id: 'b', seq: 2 }
         ],
-        fresh: ['b'],
+        fresh: ['b']
       })
     ).toEqual({ type: 'ack', opIds: ['a', 'b'], fresh: ['b'] })
     expect(
@@ -212,7 +210,7 @@ describe('what the sender of a batch hears', () => {
     expect(batchAnswer(['a'], { ok: false, opId: 'a', reason: 'invalid', message: 'No' })).toEqual({
       type: 'declined',
       opIds: ['a'],
-      reason: 'No',
+      reason: 'No'
     })
   })
 })
@@ -227,8 +225,8 @@ describe('what a Game room reads from a socket', () => {
         at: AT,
         kind: 'manual' as const,
         source: 's',
-        patch: {},
-      },
+        patch: {}
+      }
     ]
     expect(readClientMessage(JSON.stringify({ type: 'ops', ops }))).toEqual({ type: 'ops', ops })
     const act = { type: 'act' as const, id: 'a-1', name: 'scenes.passHour' }

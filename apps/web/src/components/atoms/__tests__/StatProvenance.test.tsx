@@ -15,7 +15,7 @@ import { StatProvenance } from '../StatProvenance'
 const LINES: ProvenanceLine[] = [
   { kind: 'base', label: 'Atlas chassis', detail: 'base', amount: 18 },
   { kind: 'contribution', label: 'Composite Armour', detail: '×2 installed', amount: 10 },
-  { kind: 'contribution', label: 'Beefcake', amount: 2 },
+  { kind: 'contribution', label: 'Beefcake', amount: 2 }
 ]
 
 function renderPanel(props: Partial<Parameters<typeof StatProvenance>[0]> = {}) {
@@ -71,9 +71,9 @@ describe('StatProvenance', () => {
     renderPanel({
       lines: [
         { kind: 'base', label: 'Pilot', amount: 10 },
-        { kind: 'contribution', label: 'Major Injury', amount: -2 },
+        { kind: 'contribution', label: 'Major Injury', amount: -2 }
       ],
-      total: 8,
+      total: 8
     })
     fireEvent.click(screen.getByRole('button'))
     await waitFor(() => expect(screen.getByText('Major Injury')).toBeTruthy())
@@ -85,10 +85,10 @@ describe('StatProvenance', () => {
       lines: [
         ...LINES,
         { kind: 'derived', label: 'Derived', amount: 30 },
-        { kind: 'override', label: 'Override', detail: 'pinned by hand', amount: 36 },
+        { kind: 'override', label: 'Override', detail: 'pinned by hand', amount: 36 }
       ],
       total: 36,
-      overridden: true,
+      overridden: true
     })
     fireEvent.click(screen.getByRole('button'))
     await waitFor(() => expect(screen.getByText('Override')).toBeTruthy())

@@ -28,7 +28,7 @@ import {
   RESTORE_STEP_NAME,
   repairableItems,
   TRAIN_STEP_NAME,
-  UPKEEP_STEP_NAME,
+  UPKEEP_STEP_NAME
 } from '../downtime'
 
 // ---------------------------------------------------------------------------
@@ -53,7 +53,7 @@ function makePilot(overrides: Partial<Pilot> = {}): Pilot {
     conditions: [],
     createdAt: NOW,
     updatedAt: NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -70,7 +70,7 @@ function makeMech(overrides: Partial<Mech> = {}): Mech {
     conditions: [],
     createdAt: NOW,
     updatedAt: NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -83,7 +83,7 @@ function makeCrawler(overrides: Partial<Crawler> = {}): Crawler {
     systems: [],
     createdAt: NOW,
     updatedAt: NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -95,7 +95,7 @@ function medBay(overrides: Partial<MedBayStatus> = {}): MedBayStatus {
     operational: true,
     healsMinor: true,
     healsMajor: true,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -107,7 +107,7 @@ function noSteps(): DowntimeSteps {
     healInjuries: false,
     trainPilots: false,
     rechargeUses: false,
-    clearUsed: false,
+    clearUsed: false
   }
 }
 
@@ -118,7 +118,7 @@ const ORBITAL_LANCE = 'orbital-lance-controller'
 
 function findHighTlSystemSlug(minTl: number): string {
   const system = SalvageUnionReference.Systems.find(
-    (s) => typeof s.techLevel === 'number' && s.techLevel >= minTl
+    s => typeof s.techLevel === 'number' && s.techLevel >= minTl
   )
   if (!system) throw new Error(`No system at TL >= ${minTl} in reference data`)
   return getEntitySlug(system)
@@ -174,7 +174,7 @@ describe('medBayStatus', () => {
     const status = medBayStatus(
       makeCrawler({
         techLevel: 6,
-        crawlerBays: [{ bayRef: 'med-bay', condition: 'damaged' }],
+        crawlerBays: [{ bayRef: 'med-bay', condition: 'damaged' }]
       })
     )
     expect(status.present).toBe(true)
@@ -240,9 +240,9 @@ describe('repairableItems', () => {
       systemConditions: {
         [TL1_SYSTEM]: 'damaged',
         [highTl]: 'damaged',
-        'custom-widget': 'damaged',
+        'custom-widget': 'damaged'
       },
-      moduleConditions: { [TL1_MODULE]: 'damaged' },
+      moduleConditions: { [TL1_MODULE]: 'damaged' }
     })
     const result = repairableItems(mech, 3)
     expect(result.repairable.sort()).toEqual([TL1_SYSTEM, TL1_MODULE].sort())
@@ -262,7 +262,7 @@ describe('repairableItems', () => {
     // Unresolvable chassis ref → never auto-repaired.
     const custom = makeMech({
       chassisRef: 'custom-chassis',
-      conditions: [CHASSIS_DAMAGED_CONDITION],
+      conditions: [CHASSIS_DAMAGED_CONDITION]
     })
     expect(repairableItems(custom, 6).chassisRepairable).toBe(false)
   })
@@ -296,7 +296,7 @@ describe('downtimeMechPatch', () => {
     const mech = makeMech({ conditions: ['Prone', 'Shutdown', 'vulnerable'] })
     expect(downtimeMechPatch(mech, undefined, 3, allDowntimeSteps()).conditions).toEqual(['Prone'])
     const blocked = downtimeMechPatch(mech, undefined, 3, allDowntimeSteps(), {
-      operational: false,
+      operational: false
     })
     expect(blocked.conditions).toBeUndefined()
     const both = downtimeMechPatch(
@@ -320,7 +320,7 @@ describe('downtimeMechPatch', () => {
       currentHeat: 4,
       systemConditions: { [TL1_SYSTEM]: 'damaged' },
       conditions: [CHASSIS_DAMAGED_CONDITION],
-      itemUses: { [TL1_SYSTEM]: 1 },
+      itemUses: { [TL1_SYSTEM]: 1 }
     })
     const patch = downtimeMechPatch(mech, undefined, 3, allDowntimeSteps(), { operational: false })
     // No SP/EP/Heat restore, no repairs…
@@ -345,7 +345,7 @@ describe('downtimeMechPatch', () => {
     const mech = makeMech({
       systemConditions: { [TL1_SYSTEM]: 'damaged', [highTl]: 'damaged' },
       moduleConditions: { [TL1_MODULE]: 'damaged' },
-      conditions: ['Prone', CHASSIS_DAMAGED_CONDITION],
+      conditions: ['Prone', CHASSIS_DAMAGED_CONDITION]
     })
     const patch = downtimeMechPatch(mech, undefined, 3, allDowntimeSteps())
     expect(patch.systemConditions).toEqual({ [TL1_SYSTEM]: 'intact', [highTl]: 'damaged' })
@@ -355,7 +355,7 @@ describe('downtimeMechPatch', () => {
 
   it('leaves destroyed item conditions untouched', () => {
     const mech = makeMech({
-      systemConditions: { [TL1_SYSTEM]: 'destroyed' },
+      systemConditions: { [TL1_SYSTEM]: 'destroyed' }
     })
     const patch = downtimeMechPatch(mech, undefined, 6, allDowntimeSteps())
     expect(patch.systemConditions).toBeUndefined()
@@ -372,7 +372,7 @@ describe('downtimeMechPatch', () => {
       conditions: ['Destroyed'],
       currentSP: 0,
       currentHeat: 9,
-      itemUses: { a: 0 },
+      itemUses: { a: 0 }
     })
     expect(downtimeMechPatch(mech, undefined, 6, allDowntimeSteps())).toEqual({})
   })
@@ -382,7 +382,7 @@ describe('downtimeMechPatch', () => {
       currentSP: 1,
       currentHeat: 5,
       systemConditions: { [TL1_SYSTEM]: 'damaged' },
-      itemUses: { [TL1_SYSTEM]: 0 },
+      itemUses: { [TL1_SYSTEM]: 0 }
     })
     expect(downtimeMechPatch(mech, undefined, 6, noSteps())).toEqual({})
   })
@@ -390,11 +390,11 @@ describe('downtimeMechPatch', () => {
   it('honours individual step toggles (repair off, restore on)', () => {
     const mech = makeMech({
       currentHeat: 5,
-      systemConditions: { [TL1_SYSTEM]: 'damaged' },
+      systemConditions: { [TL1_SYSTEM]: 'damaged' }
     })
     const patch = downtimeMechPatch(mech, undefined, 6, {
       ...allDowntimeSteps(),
-      repairItems: false,
+      repairItems: false
     })
     expect(patch.currentHeat).toBe(0)
     expect(patch.systemConditions).toBeUndefined()
@@ -411,8 +411,8 @@ describe('downtimePilotPatch', () => {
       currentHP: 3,
       injuries: [
         { severity: 'minor', note: 'sprain' },
-        { severity: 'major', note: 'break' },
-      ],
+        { severity: 'major', note: 'break' }
+      ]
     })
     // Tech 3-4 bay: minor heals, major stays → maxHP = 10 − 2 = 8.
     const patch = downtimePilotPatch(pilot, medBay({ healsMajor: false }), allDowntimeSteps())
@@ -433,8 +433,8 @@ describe('downtimePilotPatch', () => {
       currentHP: 0,
       injuries: [
         { severity: 'minor', note: 'sprain' },
-        { severity: 'major', note: 'break' },
-      ],
+        { severity: 'major', note: 'break' }
+      ]
     })
     const patch = downtimePilotPatch(pilot, medBay(), allDowntimeSteps())
     expect(patch.injuries).toEqual([])
@@ -445,13 +445,13 @@ describe('downtimePilotPatch', () => {
     const pilot = makePilot({
       currentHP: 2,
       currentAP: 1,
-      injuries: [{ severity: 'minor', note: 'sprain' }],
+      injuries: [{ severity: 'minor', note: 'sprain' }]
     })
     const offline = medBay({
       damaged: true,
       operational: false,
       healsMinor: false,
-      healsMajor: false,
+      healsMajor: false
     })
     const patch = downtimePilotPatch(pilot, offline, allDowntimeSteps())
     expect(patch.currentAP).toBe(5)
@@ -476,7 +476,7 @@ describe('downtimePilotPatch', () => {
 
   it('recharges equipmentUses but keeps the Orbital Lance Controller count', () => {
     const pilot = makePilot({
-      equipmentUses: { 'first-aid-kit': 0, [ORBITAL_LANCE]: 1 },
+      equipmentUses: { 'first-aid-kit': 0, [ORBITAL_LANCE]: 1 }
     })
     const patch = downtimePilotPatch(pilot, medBay(), allDowntimeSteps())
     expect(patch.equipmentUses).toEqual({ [ORBITAL_LANCE]: 1 })
@@ -491,7 +491,7 @@ describe('downtimePilotPatch', () => {
   it('clears usedAbilities and the once-per-Downtime usedToggles', () => {
     const pilot = makePilot({
       usedAbilities: ['power-slide'],
-      usedToggles: { background: true, motto: false },
+      usedToggles: { background: true, motto: false }
     })
     const patch = downtimePilotPatch(pilot, medBay(), allDowntimeSteps())
     expect(patch.usedAbilities).toEqual([])
@@ -502,7 +502,7 @@ describe('downtimePilotPatch', () => {
     const pilot = makePilot()
     const patch = downtimePilotPatch(pilot, medBay(), {
       ...allDowntimeSteps(),
-      trainPilots: false,
+      trainPilots: false
     })
     expect(patch).toEqual({})
   })
@@ -514,7 +514,7 @@ describe('downtimePilotPatch', () => {
       injuries: [{ severity: 'minor', note: 'sprain' }],
       usedAbilities: ['x'],
       usedToggles: { keepsake: true },
-      equipmentUses: { 'first-aid-kit': 0 },
+      equipmentUses: { 'first-aid-kit': 0 }
     })
     expect(downtimePilotPatch(pilot, medBay(), noSteps())).toEqual({})
   })

@@ -13,7 +13,7 @@ import {
   sameStatLine,
   statContext,
   statTokens,
-  statVerdict,
+  statVerdict
 } from '../lib/statFidelity'
 
 /**
@@ -58,24 +58,24 @@ const DATA = fixture({
           source: CORE,
           page: 11,
           systems: [{ name: 'Rivet Driver', count: 2 }, { name: 'Loudspeakers' }],
-          modules: [{ name: 'Comms Module' }, { name: 'Adv. Signal Booster' }],
+          modules: [{ name: 'Comms Module' }, { name: 'Adv. Signal Booster' }]
         },
         {
           name: 'Sprinter',
           source: CORE,
           page: 11,
           systems: [{ name: 'Mech Melee Armament' }, { name: 'Loudspeakers' }],
-          modules: [{ name: 'Comms Module' }],
+          modules: [{ name: 'Comms Module' }]
         },
         {
           name: 'Expansion',
           source: 'False Flag',
           page: 50,
           systems: [{ name: 'Loudspeakers' }],
-          modules: [],
-        },
-      ],
-    },
+          modules: []
+        }
+      ]
+    }
   ],
   'systems.json': [
     {
@@ -86,7 +86,7 @@ const DATA = fixture({
       techLevel: 2,
       slotsRequired: 3,
       salvageValue: 2,
-      actions: ['Rivet Driver', 'Patch (Rivet Driver)'],
+      actions: ['Rivet Driver', 'Patch (Rivet Driver)']
     },
     {
       id: 'sys-2',
@@ -97,7 +97,7 @@ const DATA = fixture({
       slotsRequired: 1,
       salvageValue: 1,
       recommended: true,
-      actions: ['Loudspeakers'],
+      actions: ['Loudspeakers']
     },
     {
       id: 'sys-3',
@@ -107,7 +107,7 @@ const DATA = fixture({
       techLevel: 3,
       slotsRequired: 4,
       salvageValue: 3,
-      actions: ['Mech Melee Armament'],
+      actions: ['Mech Melee Armament']
     },
     {
       id: 'sys-4',
@@ -117,8 +117,8 @@ const DATA = fixture({
       techLevel: 4,
       slotsRequired: 5,
       salvageValue: 4,
-      actions: ['Hover Skids'],
-    },
+      actions: ['Hover Skids']
+    }
   ],
   'modules.json': [
     {
@@ -129,7 +129,7 @@ const DATA = fixture({
       techLevel: 1,
       slotsRequired: 1,
       salvageValue: 1,
-      actions: [],
+      actions: []
     },
     {
       id: 'mod-2',
@@ -139,8 +139,8 @@ const DATA = fixture({
       techLevel: 3,
       slotsRequired: 1,
       salvageValue: 2,
-      actions: [],
-    },
+      actions: []
+    }
   ],
   'actions.json': [
     {
@@ -149,14 +149,14 @@ const DATA = fixture({
       actionType: 'Turn',
       range: ['Close'],
       damage: { damageType: 'SP', amount: 3 },
-      traits: [{ type: 'ballistic' }, { type: 'hot', amount: 2 }],
+      traits: [{ type: 'ballistic' }, { type: 'hot', amount: 2 }]
     },
     {
       id: 'a-2',
       name: 'Patch (Rivet Driver)',
       actionType: 'Turn',
       activationCost: 2,
-      range: ['Close'],
+      range: ['Close']
     },
     { id: 'a-3', name: 'Loudspeakers', actionType: 'Free', range: ['Medium'] },
     { id: 'a-4', name: 'Mech Melee Armament', range: ['Close'], traits: [{ type: 'melee' }] },
@@ -167,11 +167,11 @@ const DATA = fixture({
       displayName: 'Bash',
       actionType: 'Turn',
       range: ['Close'],
-      damage: { damageType: 'HP', amount: 2 },
+      damage: { damageType: 'HP', amount: 2 }
     },
     { id: 'a-7', name: 'Pockets (NPC)', displayName: 'Pockets' },
     { id: 'a-8', name: 'Tinker', actionType: 'Turn', activationCost: 1 },
-    { id: 'a-9', name: 'Overclock', actionType: 'Long', activationCost: 'X', range: ['Close'] },
+    { id: 'a-9', name: 'Overclock', actionType: 'Long', activationCost: 'X', range: ['Close'] }
   ],
   'drones.json': [
     {
@@ -182,8 +182,8 @@ const DATA = fixture({
       structurePoints: 2,
       techLevel: 1,
       salvageValue: 1,
-      systems: ['Hover Skids', 'Rivet Driver', 'Rivet Driver'],
-    },
+      systems: ['Hover Skids', 'Rivet Driver', 'Rivet Driver']
+    }
   ],
   'npcs.json': [
     {
@@ -192,8 +192,8 @@ const DATA = fixture({
       source: CORE,
       page: 41,
       hitPoints: 3,
-      actions: ['Bash (Thug)', 'Pockets (NPC)'],
-    },
+      actions: ['Bash (Thug)', 'Pockets (NPC)']
+    }
   ],
   'squads.json': [
     {
@@ -203,25 +203,25 @@ const DATA = fixture({
       page: 70,
       hitPoints: 8,
       damageType: 'SP',
-      actions: ['Bash (Thug)'],
-    },
+      actions: ['Bash (Thug)']
+    }
   ],
   'abilities.json': [
     { id: 'ab-1', name: 'Tinker', source: CORE, page: 5, actions: ['Tinker'] },
-    { id: 'ab-2', name: 'Overclock', source: CORE, page: 5, actions: ['Overclock'] },
-  ],
+    { id: 'ab-2', name: 'Overclock', source: CORE, page: 5, actions: ['Overclock'] }
+  ]
 })
 
 const items = collectStats(DATA)
 const byKey = (k: string) => {
-  const i = items.find((x) => x.key === k)
+  const i = items.find(x => x.key === k)
   if (!i) throw new Error(`no stat block ${k}`)
   return i
 }
 
 describe('collectStats', () => {
   test('keys every block by entity id and path, apart from prose keys', () => {
-    expect(items.map((i) => i.key)).toEqual([
+    expect(items.map(i => i.key)).toEqual([
       'chassis.json#ch-1@stat',
       'chassis.json#ch-1.patterns[0]@stat',
       'chassis.json#ch-1.patterns[1]@stat',
@@ -243,7 +243,7 @@ describe('collectStats', () => {
       'squads.json#sq-1@stat',
       'squads.json#sq-1.actions[0]@stat',
       'abilities.json#ab-1.actions[0]@stat',
-      'abilities.json#ab-2.actions[0]@stat',
+      'abilities.json#ab-2.actions[0]@stat'
     ])
   })
 
@@ -261,14 +261,14 @@ describe('collectStats', () => {
       'Systems: Rivet Driver x 2, Loudspeakers | Modules: Comms Module, Adv. Signal Booster'
     )
     expect(byKey('chassis.json#ch-1.patterns[2]@stat').anchors).toEqual([
-      { source: 'False Flag', page: 50 },
+      { source: 'False Flag', page: 50 }
     ])
   })
 
   test('an action line as the book sets it, the owner suffix dropped', () => {
     expect(byKey('systems.json#sys-1.actions[1]@stat')).toMatchObject({
       name: 'Patch',
-      text: 'Line: 2EP Turn Action // Range: Close',
+      text: 'Line: 2EP Turn Action // Range: Close'
     })
     expect(byKey('systems.json#sys-2.actions[0]@stat').text).toBe(
       'Line: Free Action // Range: Medium // Recommended System'
@@ -279,7 +279,7 @@ describe('collectStats', () => {
   })
 
   test('skips an action with no stat line, and a drone repeats as a count', () => {
-    expect(items.some((i) => i.key === 'npcs.json#npc-1.actions[1]@stat')).toBe(false)
+    expect(items.some(i => i.key === 'npcs.json#npc-1.actions[1]@stat')).toBe(false)
     expect(byKey('drones.json#dr-1@stat').text).toBe(
       'SP: 2 | TL: 1 | SV: 1 | Systems: Hover Skids, Rivet Driver x 2'
     )
@@ -289,15 +289,15 @@ describe('collectStats', () => {
   test('the lock gate holds stat blocks like prose: an edited number is unverified', () => {
     const comment = JSON.parse(serializeLock({ editions: {}, entries: {} })).$comment as string
     const entries = Object.fromEntries(
-      items.map((i) => [i.key, `${proseHash(i.text)} 000000000000 verbatim`])
+      items.map(i => [i.key, `${proseHash(i.text)} 000000000000 verbatim`])
     )
     const file = { $comment: comment, editions: {}, entries } as LockFile
     expect(compareWithLock(items, file).unverified).toEqual([])
-    const edited = items.map((i) =>
+    const edited = items.map(i =>
       i.key === 'chassis.json#ch-1@stat' ? { ...i, text: i.text.replace('SP: 12', 'SP: 13') } : i
     )
-    expect(compareWithLock(edited, file).unverified.map((u) => u.item.key)).toEqual([
-      'chassis.json#ch-1@stat',
+    expect(compareWithLock(edited, file).unverified.map(u => u.item.key)).toEqual([
+      'chassis.json#ch-1@stat'
     ])
   })
 })
@@ -311,7 +311,7 @@ describe('stat lines', () => {
           actionType: 'Short',
           range: ['Close', 'Long'],
           damage: { amount: 4, damageType: 'SP' },
-          traits: [{ type: 'multi-attack', amount: 2 }, { type: 'anti-organic' }],
+          traits: [{ type: 'multi-attack', amount: 2 }, { type: 'anti-organic' }]
         },
         'EP'
       )
@@ -325,7 +325,7 @@ describe('stat lines', () => {
       'cost:2ep',
       'type:short',
       'range:long',
-      'explosive(1)',
+      'explosive(1)'
     ])
   })
 
@@ -444,7 +444,7 @@ const PAGES = parsePages(
     'Bash',
     'Range: Close // Damage: 2 HP',
     'Pockets',
-    'HP 3',
+    'HP 3'
   ].join('\n')
 )
 
@@ -468,7 +468,7 @@ describe('Core Book extractors', () => {
       'npcs.json#npc-1@stat',
       'npcs.json#npc-1.actions[0]@stat',
       'abilities.json#ab-1.actions[0]@stat',
-      'abilities.json#ab-2.actions[0]@stat',
+      'abilities.json#ab-2.actions[0]@stat'
     ])
       expect([k, verdict(k)]).toMatchObject([k, { verdict: 'verbatim' }])
   })
@@ -478,7 +478,7 @@ describe('Core Book extractors', () => {
       item: byKey('systems.json#sys-3@stat'),
       verdict: 'unverified',
       reason: 'stat-mismatch',
-      diff: 'SV: data[3] book[9]',
+      diff: 'SV: data[3] book[9]'
     })
   })
 
@@ -486,8 +486,8 @@ describe('Core Book extractors', () => {
     const [sp] = collectStats(
       fixture({
         'npcs.json': [
-          { id: 'npc-sp', name: 'Thug', source: CORE, page: 41, hitPoints: 3, damageType: 'SP' },
-        ],
+          { id: 'npc-sp', name: 'Thug', source: CORE, page: 41, hitPoints: 3, damageType: 'SP' }
+        ]
       })
     )
     if (!sp) throw new Error('no stat block for npc-sp')
@@ -495,21 +495,21 @@ describe('Core Book extractors', () => {
     expect(statVerdict(ctx, sp)).toMatchObject({
       verdict: 'unverified',
       reason: 'stat-mismatch',
-      diff: 'SP: data[3] book[HP 3]',
+      diff: 'SP: data[3] book[HP 3]'
     })
   })
 
   test('a pattern list that differs is a stat-mismatch; its modules end at the first non-module', () => {
     expect(verdict('chassis.json#ch-1.patterns[1]@stat')).toMatchObject({
       reason: 'stat-mismatch',
-      diff: 'Systems: data[Mech Melee Armament, Loudspeakers] book[Mech Melee Armament (Iron Spear), Loudspeakers, Hover Skids]',
+      diff: 'Systems: data[Mech Melee Armament, Loudspeakers] book[Mech Melee Armament (Iron Spear), Loudspeakers, Hover Skids]'
     })
   })
 
   test('a block the extractor cannot find is no-match', () => {
     expect(verdict('modules.json#mod-1@stat')).toMatchObject({
       verdict: 'unverified',
-      reason: 'no-match',
+      reason: 'no-match'
     })
   })
 

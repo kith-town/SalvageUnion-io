@@ -19,7 +19,7 @@ describe('ledgerOrderFaults', () => {
   test('a moved column fails, named with the stat it stands after', () => {
     expect(ledgerOrderFaults(['Slots', 'Cost', 'RNG', 'DMG'])).toEqual([
       'RNG after Cost',
-      'DMG after Cost',
+      'DMG after Cost'
     ])
     expect(ledgerOrderFaults(['SP', 'EP', 'SV'])).toEqual(['SV after EP'])
   })

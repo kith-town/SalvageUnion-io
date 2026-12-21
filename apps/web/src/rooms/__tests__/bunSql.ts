@@ -6,6 +6,6 @@ export function bunSql(db = new Database(':memory:', { strict: true })): RoomSql
   return {
     exec: <Row extends SqlRow>(query: string, ...bindings: SqlValue[]) =>
       db.query(query).all(...bindings) as Row[],
-    transaction: (fn) => db.transaction(fn)(),
+    transaction: fn => db.transaction(fn)()
   }
 }

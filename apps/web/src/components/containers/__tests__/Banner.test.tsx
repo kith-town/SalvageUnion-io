@@ -16,12 +16,12 @@ import { Banner } from '../Banner'
 
 const warnWarning: BannerWarning = {
   message: '"Shield Gen" depends on "Power Core", which was removed from this mech.',
-  severity: 'warn',
+  severity: 'warn'
 }
 
 const infoWarning: BannerWarning = {
   message: '"Elite Strike" is normally available at level 5. This pilot is level 3.',
-  severity: 'info',
+  severity: 'info'
 }
 
 describe('Banner', () => {

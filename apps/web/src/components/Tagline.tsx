@@ -13,14 +13,14 @@ const QUOTE = {
   fontSize: tokens.fontSize.hero,
   fontWeight: tokens.weight.bold,
   lineHeight: 1,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 const QUOTE_BY = {
   fontStyle: 'italic',
   fontWeight: tokens.weight.bold,
   // Flush under the quote: no gap, only each line's own leading between them.
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 /**

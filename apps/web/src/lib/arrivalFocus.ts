@@ -107,7 +107,7 @@ export function announceArrivals(
     const heading = arrivedHeading()
     leaving = { heading, words: heading?.textContent ?? '' }
   })
-  const stopResolved = router.subscribe('onResolved', (event) => {
+  const stopResolved = router.subscribe('onResolved', event => {
     // The first load is the browser's own, and a query or hash change stays on the page.
     if (event.fromLocation === undefined || !event.pathChanged) return
     arrival += 1

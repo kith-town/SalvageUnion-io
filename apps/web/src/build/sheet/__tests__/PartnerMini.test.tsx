@@ -19,14 +19,14 @@ const companion = {
   name: 'Rex',
   systems: ['high-gain-antenna'],
   modules: [],
-  conditions: [],
+  conditions: []
 } as PartnerInstance
 
 function renderMini(readOnly = false) {
   const pilot = pilotFixture({
     id: 'pilot-1',
     equipment: ['mecha-companion'],
-    partners: [companion],
+    partners: [companion]
   })
   const store = makeSingleUnitStore('pilot', pilot, { update: mock(async () => pilot) })
   render(

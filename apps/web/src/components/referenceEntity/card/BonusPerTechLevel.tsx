@@ -12,7 +12,7 @@ const SHORT_LABEL: Record<string, string> = {
   'Module Slots': 'MODS',
   'Cargo Capacity': 'Cargo',
   'Salvage Value': 'SV',
-  Damage: 'DMG',
+  Damage: 'DMG'
 }
 
 /**
@@ -27,7 +27,7 @@ export function BonusPerTechLevel({ cells, compact }: { cells: BonusCell[]; comp
   return (
     <div className={cn('su-ec-block', 'su-bonus-strip')} data-bonus-per-tech-level="">
       <Stat label={referenceEntityCopy('perTechLevel')} hollow size={size} />
-      {cells.map((cell) => {
+      {cells.map(cell => {
         const damage = cell.label.toLowerCase() === 'damage'
         const unit = cell.bottomLabel ? ` ${cell.bottomLabel}` : ''
         const name = damage ? cell.label : `${cell.label}${unit}`

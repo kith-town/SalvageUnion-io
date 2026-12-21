@@ -87,7 +87,7 @@ const panelStyle = {
   flexDirection: 'column',
   gap: space[16],
   padding: space[20],
-  backgroundColor: color.paper,
+  backgroundColor: color.paper
 } satisfies CSSProperties
 
 // The body's paragraphs sit on the panel's own 16px rhythm, which is the gap
@@ -102,7 +102,7 @@ const bodyStyle = {
   // `text-sm`'s paired line height. The hand-rolled confirms this replaces
   // got it from the utility; an inline font-size carries none of its own.
   lineHeight: '20px',
-  color: color.wkMuted,
+  color: color.wkMuted
 } satisfies CSSProperties
 
 /** The one-line fields whose Enter confirms: typed text, never a tick or a choice. */
@@ -120,7 +120,7 @@ export function ConfirmDialog({
   onConfirm,
   alternate,
   describeError = () => GENERIC_FAILURE,
-  initialFocus,
+  initialFocus
 }: ConfirmDialogProps) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<ReactNode>(null)
@@ -182,7 +182,7 @@ export function ConfirmDialog({
           style={bodyStyle}
           // Enter in a one-line field is the dialog's yes, as in any form
           // (MD2-20); a danger confirm is never one keypress away.
-          onKeyDown={(event) => {
+          onKeyDown={event => {
             if (event.key !== 'Enter' || danger || event.defaultPrevented) return
             if (!(event.target instanceof HTMLInputElement) || !TYPED.has(event.target.type)) return
             event.preventDefault()

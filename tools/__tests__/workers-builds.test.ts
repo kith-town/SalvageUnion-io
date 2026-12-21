@@ -18,14 +18,14 @@ function fakeShell(reads: Record<string, string> = {}, files: Record<string, str
       const hit = Object.entries(files).find(([end]) => path.endsWith(end))
       if (!hit) throw new Error(`no file ${path}`)
       return hit[1]
-    },
+    }
   }
-  return { sh, calls, ran: () => calls.map((c) => c.cmd) }
+  return { sh, calls, ran: () => calls.map(c => c.cmd) }
 }
 
 const GIT = {
   'git rev-parse --is-shallow-repository': 'false\n',
-  'git rev-parse HEAD': 'abcdef1234567890\n',
+  'git rev-parse HEAD': 'abcdef1234567890\n'
 }
 
 describe('previewName', () => {
@@ -50,14 +50,14 @@ describe('buildEnv', () => {
   it('builds main for production', () => {
     expect(buildEnv({ WORKERS_CI_COMMIT_SHA: 'abc' }, 'main', 'local')).toEqual({
       VITE_COMMIT_REF: 'abc',
-      VITE_SITE_ORIGIN: '',
+      VITE_SITE_ORIGIN: ''
     })
   })
 
   it('builds any other branch for its own Preview', () => {
     expect(buildEnv({}, 'claude/x', 'local')).toEqual({
       VITE_COMMIT_REF: 'local',
-      VITE_SITE_ORIGIN: 'https://claude-x-su-srd.alxjrvs.workers.dev',
+      VITE_SITE_ORIGIN: 'https://claude-x-su-srd.alxjrvs.workers.dev'
     })
     expect(previewOrigin('claude-x')).toBe('https://claude-x-su-srd.alxjrvs.workers.dev')
   })
@@ -89,7 +89,7 @@ describe('cli', () => {
 describe('the commands', () => {
   let logged: ReturnType<typeof spyOn>[]
   beforeEach(() => {
-    logged = [spyOn(console, 'log'), spyOn(console, 'error')].map((s) =>
+    logged = [spyOn(console, 'log'), spyOn(console, 'error')].map(s =>
       s.mockImplementation(() => {})
     )
   })
@@ -100,7 +100,7 @@ describe('the commands', () => {
   it('builds main for production at the build commit, deepening a shallow clone', () => {
     const { sh, calls, ran } = fakeShell({
       ...GIT,
-      'git rev-parse --is-shallow-repository': 'true\n',
+      'git rev-parse --is-shallow-repository': 'true\n'
     })
     expect(cli(['build'], { WORKERS_CI_BRANCH: 'main', WORKERS_CI_COMMIT_SHA: 'sha1' }, sh)).toBe(0)
     expect(ran()).toEqual(['git fetch --unshallow --no-tags origin', 'bun --filter web build'])
@@ -121,7 +121,7 @@ describe('the commands', () => {
     expect(cli(['build'], { CI: 'true', WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran()).toEqual([
       'bunx playwright install chromium --only-shell',
-      'bun --filter web build',
+      'bun --filter web build'
     ])
   })
 
@@ -130,7 +130,7 @@ describe('the commands', () => {
     expect(cli(['build'], { WORKERS_CI: '1', WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran()).toEqual([
       'bunx playwright install chromium --only-shell',
-      'bun --filter web build',
+      'bun --filter web build'
     ])
   })
 
@@ -139,7 +139,7 @@ describe('the commands', () => {
     expect(cli(['build'], {}, sh)).toBe(0)
     expect(calls[0]?.env).toEqual({
       VITE_COMMIT_REF: 'abcdef1234567890',
-      VITE_SITE_ORIGIN: 'https://feat-x-su-srd.alxjrvs.workers.dev',
+      VITE_SITE_ORIGIN: 'https://feat-x-su-srd.alxjrvs.workers.dev'
     })
   })
 
@@ -153,13 +153,13 @@ describe('the commands', () => {
     expect(ran()).toEqual([
       'bun tools/d1-migrate.ts su-shared',
       'bunx wrangler deploy',
-      'bash tools/smoke-production.sh',
+      'bash tools/smoke-production.sh'
     ])
   })
 
   const ORIGIN = 'https://claude-x-su-srd.alxjrvs.workers.dev'
   const OUT = {
-    'preview.ndjson': `${JSON.stringify({ type: 'preview', preview_urls: [`${ORIGIN}/`] })}\n`,
+    'preview.ndjson': `${JSON.stringify({ type: 'preview', preview_urls: [`${ORIGIN}/`] })}\n`
   }
   const OWN = 'bunx wrangler preview secret list --name claude-x --json'
   const BASE = 'bunx wrangler preview base-config secret list --json'
@@ -170,7 +170,7 @@ describe('the commands', () => {
     expect(cli(['preview'], env, sh)).toBe(0)
     expect(ran()).toEqual([
       'bun tools/d1-migrate.ts su-shared-preview',
-      'bunx wrangler preview --name claude-x --message claude-x@abcdef123456',
+      'bunx wrangler preview --name claude-x --message claude-x@abcdef123456'
     ])
     expect(calls[1]?.env?.WRANGLER_OUTPUT_FILE_PATH).toEndWith('preview.ndjson')
   })
@@ -185,7 +185,7 @@ describe('the commands', () => {
 
     const whole = fakeShell({ ...GIT, [OWN]: '[{"name":"A"}]', [BASE]: '[{"name":"A"}]' }, OUT)
     expect(cli(['preview'], { WORKERS_CI_BRANCH: 'claude/x' }, whole.sh)).toBe(0)
-    expect(whole.ran().some((c) => c.includes('delete'))).toBe(false)
+    expect(whole.ran().some(c => c.includes('delete'))).toBe(false)
 
     // An existing Preview whose base secrets can't be listed is never trusted blind.
     const unknown = fakeShell({ ...GIT, [OWN]: '[{"name":"A"}]' }, OUT)
@@ -196,8 +196,8 @@ describe('the commands', () => {
     const elsewhere = {
       'preview.ndjson': JSON.stringify({
         type: 'preview',
-        preview_urls: ['https://other.workers.dev'],
-      }),
+        preview_urls: ['https://other.workers.dev']
+      })
     }
     const { sh } = fakeShell(GIT, elsewhere)
     expect(cli(['preview'], { WORKERS_CI_BRANCH: 'claude/x' }, sh)).toBe(1)

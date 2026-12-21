@@ -54,7 +54,7 @@ beforeEach(async () => {
       testEmail: null,
       name: 'rosa',
       avatarUrl: 'https://cdn/discord.png',
-      email: 'rosa@example.com',
+      email: 'rosa@example.com'
     },
     1
   )
@@ -75,9 +75,9 @@ beforeEach(async () => {
         mechs: [],
         npcs: [],
         mechPatterns: [],
-        encounters: [],
-      }),
-    }),
+        encounters: []
+      })
+    })
   }
 })
 
@@ -95,7 +95,7 @@ function call(
   const request = new Request(`${ORIGIN}${path}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: { origin, 'content-type': 'application/json' },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
   })
   return serveAccount(
     request,
@@ -122,7 +122,7 @@ describe('the account’s routes', () => {
       displayName: 'rosa',
       avatarUrl: 'https://cdn/discord.png',
       email: 'rosa@example.com',
-      admin: false,
+      admin: false
     })
     expect((await call(ACCOUNT_PATHS.profile, PLAYER, { displayName: 'Bonesaw' })).status).toBe(200)
     const after = (await (await call(ACCOUNT_PATHS.me, PLAYER)).json()) as Me
@@ -133,7 +133,7 @@ describe('the account’s routes', () => {
     await publishGame(db, 'g-1', {
       name: 'Reclamation',
       mediatedBy: null,
-      members: [{ discordId: 'd-1', mediator: false }],
+      members: [{ discordId: 'd-1', mediator: false }]
     })
     const acts: unknown[] = []
     namespaces.GameRoom = {
@@ -141,8 +141,8 @@ describe('the account’s routes', () => {
         act: async (actor: string, name: string, args: unknown) => {
           acts.push({ gameId, actor, name, args })
           return { ok: true, value: null }
-        },
-      }),
+        }
+      })
     }
     try {
       await call(ACCOUNT_PATHS.profile, PLAYER, { displayName: 'Bonesaw' })
@@ -154,8 +154,8 @@ describe('the account’s routes', () => {
         gameId: 'g-1',
         actor: 'd-1',
         name: 'updateProfile',
-        args: { profile: { displayName: 'Bonesaw', avatarUrl: 'https://cdn/discord.png' } },
-      },
+        args: { profile: { displayName: 'Bonesaw', avatarUrl: 'https://cdn/discord.png' } }
+      }
     ])
   })
 
@@ -163,7 +163,7 @@ describe('the account’s routes', () => {
     await publishGame(db, 'g-1', {
       name: 'Reclamation',
       mediatedBy: null,
-      members: [{ discordId: 'd-1', mediator: false }],
+      members: [{ discordId: 'd-1', mediator: false }]
     })
     const acts: unknown[] = []
     namespaces.GameRoom = {
@@ -171,8 +171,8 @@ describe('the account’s routes', () => {
         act: async (_actor: string, name: string, args: unknown) => {
           acts.push({ name, args })
           return { ok: true, value: null }
-        },
-      }),
+        }
+      })
     }
     try {
       await call(ACCOUNT_PATHS.me, PLAYER)
@@ -187,8 +187,8 @@ describe('the account’s routes', () => {
     expect(acts).toEqual([
       {
         name: 'updateProfile',
-        args: { profile: { displayName: 'rosa', avatarUrl: 'https://cdn/discord.png' } },
-      },
+        args: { profile: { displayName: 'rosa', avatarUrl: 'https://cdn/discord.png' } }
+      }
     ])
   })
 
@@ -219,7 +219,7 @@ describe('the account’s routes', () => {
     const both = await exportOf()
     expect(both.games).toEqual([
       { gameId: 'g-2', mediator: false, kithTable: null },
-      { gameId: 'g-1', mediator: true, kithTable: null },
+      { gameId: 'g-1', mediator: true, kithTable: null }
     ])
     expect(mine.homebrewReports).toEqual([])
   })
@@ -233,7 +233,7 @@ describe('the account’s routes', () => {
       .run()
     const mine = await accountExportOf({ SHARED: db as never }, PLAYER)
     expect(mine.games).toHaveLength(150)
-    expect(mine.games.find((g) => g.gameId === 'g-140')?.kithTable).toBe('kith-140')
+    expect(mine.games.find(g => g.gameId === 'g-140')?.kithTable).toBe('kith-140')
   })
 
   test('export: every section deletion takes from the shared database, and nobody else’s', async () => {
@@ -292,16 +292,16 @@ describe('the account’s routes', () => {
     expect(mine.games).toEqual([{ gameId: 'g-1', mediator: true, kithTable: 'kith-1' }])
     expect(mine.kithSeatAnswers).toEqual([{ kithTable: 'kith-1', gameId: 'g-1', answeredAt: 8 }])
     expect(mine.homebrew).toEqual([
-      { appId: 'hb-d-1', chassis: 'c', name: 'Lark', madeBy: 'rosa', sharedAt: 5, body: { a: 1 } },
+      { appId: 'hb-d-1', chassis: 'c', name: 'Lark', madeBy: 'rosa', sharedAt: 5, body: { a: 1 } }
     ])
     expect(mine.crewPatterns).toEqual([
-      { appId: 'cp-d-1', gameId: 'g-1', madeBy: 'rosa', sharedAt: null, body: {} },
+      { appId: 'cp-d-1', gameId: 'g-1', madeBy: 'rosa', sharedAt: null, body: {} }
     ])
     expect(mine.publicSheets).toEqual([
-      { kind: 'pilot', appId: 'ps-d-1', page: '/p/', createdAt: 1, updatedAt: 2 },
+      { kind: 'pilot', appId: 'ps-d-1', page: '/p/', createdAt: 1, updatedAt: 2 }
     ])
     expect(mine.discordChannels).toEqual([
-      { channelId: 'ch-d-1', guildId: null, channelName: 'table', gameId: null, boundAt: 3 },
+      { channelId: 'ch-d-1', guildId: null, channelName: 'table', gameId: null, boundAt: 3 }
     ])
     expect(mine.kithProvisions).toEqual([{ kithTable: 'k-d-1', gameId: 'g-1', madeAt: 4 }])
     expect(mine.kithAdoptions).toEqual([{ kithTable: 'kith-1', gameId: 'g-1', adoptedAt: 7 }])
@@ -311,9 +311,9 @@ describe('the account’s routes', () => {
       crawlers: 0,
       npcs: 0,
       patterns: 1,
-      updated_at: 8,
+      updated_at: 8
     })
-    expect(mine.feedback.map((f) => f.text)).toEqual(['Broke', 'Old'])
+    expect(mine.feedback.map(f => f.text)).toEqual(['Broke', 'Old'])
   })
 
   test('feedback waits under the Discord id; a short note is refused in its words', async () => {
@@ -323,7 +323,7 @@ describe('the account’s routes', () => {
     const sent = await call(ACCOUNT_PATHS.feedback, PLAYER, {
       kind: 'suggestion',
       text: 'A dark mode for the Cockpit, please',
-      page: '/campaigns/',
+      page: '/campaigns/'
     })
     expect(sent.status).toBe(200)
     const row = await db
@@ -349,17 +349,17 @@ describe('the account’s routes', () => {
       put: async (key, value) => {
         objects.set(key, value)
       },
-      get: async (key) => {
+      get: async key => {
         const value = objects.get(key)
         return value === undefined ? null : { text: async () => value }
-      },
+      }
     }
     const restored: string[] = []
     const rooms: BackupRooms = {
       dump: async () => DUMP,
       restore: async (kind, name) => {
         restored.push(`${kind}/${name}`)
-      },
+      }
     }
     const extra = { ARCHIVE, rooms }
     expect((await call(ACCOUNT_PATHS.backup, null, {}, ORIGIN, extra)).status).toBe(401)

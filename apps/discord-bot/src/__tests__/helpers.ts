@@ -26,7 +26,7 @@ export function buttonInteractionHandlerFor(
     reply: (arg: ReplyArg) => {
       replies.push(arg)
       return Promise.resolve()
-    },
+    }
   }
 
   return { handle: () => handleButtonInteraction(interaction), replies }

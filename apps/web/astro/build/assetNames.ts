@@ -21,12 +21,12 @@ export const HASHED_NAMES = {
   entryFileNames: (chunk: { name: string }) => `assets/${urlSafeName(chunk.name)}-[hash].js`,
   chunkFileNames: (chunk: { name: string }) => `assets/${urlSafeName(chunk.name)}-[hash].js`,
   assetFileNames: (asset: { names?: readonly string[] }) =>
-    `assets/${urlSafeName(stem(asset.names?.[0] ?? 'asset'))}-[hash][extname]`,
+    `assets/${urlSafeName(stem(asset.names?.[0] ?? 'asset'))}-[hash][extname]`
 }
 
 /** The files in `assets/` whose names a URL path would have to encode. */
 export function unsafeAssetNames(files: readonly string[]): string[] {
-  return files.filter((file) => urlSafeName(file) !== file)
+  return files.filter(file => urlSafeName(file) !== file)
 }
 
 /** Refuse a build that wrote an asset a browser cannot fetch by its own name. */

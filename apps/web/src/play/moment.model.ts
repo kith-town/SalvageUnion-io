@@ -33,7 +33,7 @@ export type Moment = { beat: Beat; next: readonly Beat[] }
 export function momentOf({
   stop,
   action,
-  owed,
+  owed
 }: {
   /** The Stop Sign is up. */
   stop: boolean
@@ -44,7 +44,7 @@ export function momentOf({
 }): Moment {
   const waiting: Beat[] = [
     ...(action === null ? [] : [{ kind: 'action', key: action } as const]),
-    ...owed.map((key) => ({ kind: 'owed', key }) as const),
+    ...owed.map(key => ({ kind: 'owed', key }) as const)
   ]
   if (stop) return { beat: { kind: 'stop' }, next: waiting }
   const [first, ...rest] = waiting
@@ -74,13 +74,13 @@ export function beatTrack(view: Resolving): TrackStep[] {
     ...(controls.push === undefined
       ? []
       : [{ key: 'push' as const, done: controls.push.pushed || view.applied }]),
-    ...(view.nothingToApply ? [] : [{ key: 'apply' as const, done: view.applied }]),
+    ...(view.nothingToApply ? [] : [{ key: 'apply' as const, done: view.applied }])
   ]
   // A Push is offered, never owed: once rolled, the next step is Apply's.
-  const current = steps.find((step) => !step.done && !(step.key === 'push' && rolled))
-  return steps.map((step) => ({
+  const current = steps.find(step => !step.done && !(step.key === 'push' && rolled))
+  return steps.map(step => ({
     key: step.key,
-    state: step.done ? 'done' : step === current ? 'on' : 'todo',
+    state: step.done ? 'done' : step === current ? 'on' : 'todo'
   }))
 }
 
@@ -109,7 +109,7 @@ export function tableBeat(
     if (seat.pilotId === selfPilotId || resolving === null || resolving.applied) continue
     if (!resolving.activated && resolving.roll === undefined && resolving.salvage === undefined)
       continue
-    const pilot = pilots.find((p) => p.linkId === seat.pilotId)
+    const pilot = pilots.find(p => p.linkId === seat.pilotId)
     if (pilot === undefined) continue
     return { pilotId: seat.pilotId, pilot: pilot.name, boarded: pilot.boarded, resolving }
   }
@@ -126,11 +126,11 @@ export function tableTrack(resolving: SeatResolving): TrackStep[] {
   const steps: { key: StepKey; done: boolean }[] = [
     { key: 'activate', done: resolving.activated || rolled },
     { key: 'roll', done: rolled },
-    { key: 'apply', done: resolving.applied },
+    { key: 'apply', done: resolving.applied }
   ]
-  const current = steps.find((step) => !step.done)
-  return steps.map((step) => ({
+  const current = steps.find(step => !step.done)
+  return steps.map(step => ({
     key: step.key,
-    state: step.done ? 'done' : step === current ? 'on' : 'todo',
+    state: step.done ? 'done' : step === current ? 'on' : 'todo'
   }))
 }

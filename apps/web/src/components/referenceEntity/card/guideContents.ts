@@ -86,7 +86,7 @@ export function watchGuideContents(root: ParentNode & Node): (() => void) | unde
     const next =
       followed ??
       currentHeading(
-        targets.map((target) => ({ id: target.id, top: target.getBoundingClientRect().top })),
+        targets.map(target => ({ id: target.id, top: target.getBoundingClientRect().top })),
         readingLine(win.innerHeight, left)
       )
     if (next === current) return

@@ -22,7 +22,7 @@ export function appRouteMatchers(routeTreeSource: string): RegExp[] {
   return [...union.matchAll(/'([^']*)'/g)].map(([, route]) => {
     const source = bare(route as string)
       .split('/')
-      .map((segment) =>
+      .map(segment =>
         segment.startsWith('$') ? '[^/]+' : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       )
       .join('/')
@@ -33,9 +33,9 @@ export function appRouteMatchers(routeTreeSource: string): RegExp[] {
 /** Whether a site path is a page of the app: a path under its roots that its route tree names. */
 export function appAnswers(routeTreeSource: string): (path: string) => boolean {
   const routes = appRouteMatchers(routeTreeSource)
-  return (path) => {
+  return path => {
     const route = routeInApp(bare(path))
-    return route !== null && routes.some((matcher) => matcher.test(bare(route)))
+    return route !== null && routes.some(matcher => matcher.test(bare(route)))
   }
 }
 
@@ -45,7 +45,7 @@ export function appAnswers(routeTreeSource: string): (path: string) => boolean {
  */
 export function appAnswersFrom(routeTreeFile: string): (path: string) => boolean {
   let answers: ((path: string) => boolean) | undefined
-  return (path) => {
+  return path => {
     answers ??= appAnswers(readFileSync(routeTreeFile, 'utf-8'))
     return answers(path)
   }

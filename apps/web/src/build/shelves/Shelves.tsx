@@ -61,7 +61,7 @@ import {
   useHydrateEntities,
   useKeptCrawlers,
   useOwnUnits,
-  useSoftLinkList,
+  useSoftLinkList
 } from '../../lib/entities'
 import { useHydrateOnMount } from '../../lib/entities/useHydrateEntities'
 import { buildEntityExport } from '../../lib/export/buildExportBundle'
@@ -81,7 +81,7 @@ import {
   linkChip,
   npcChips,
   npcReading,
-  pilotFact,
+  pilotFact
 } from '../../lib/shelves/shelfItems'
 import { VITAL } from '../../lib/units/readings'
 import { newMechForPilotHref } from '../../lib/wizard/fromGame'
@@ -107,7 +107,7 @@ import {
   buildFromPattern,
   copyPatternNow,
   deletePatternsHeld,
-  patternMenuOf,
+  patternMenuOf
 } from './patternMenu.model'
 import { RenameDialog } from './RenameDialog'
 import { ShelfLedger } from './ShelfLedger'
@@ -120,7 +120,7 @@ import {
   read,
   underPilot,
   underWith,
-  who,
+  who
 } from './shelfColumns'
 import type { RenameSubject } from './shelfMenu.model'
 import { deleteItem } from './shelfMenu.model'
@@ -161,7 +161,7 @@ export function Shelves() {
 
 /** A pattern's Share… from its row (r8 E4): the dialog its page opens, fetched when first asked. */
 const ShareStatusDialog = lazy(() =>
-  import('../sharing/ShareStatusDialog').then((m) => ({ default: m.ShareStatusDialog }))
+  import('../sharing/ShareStatusDialog').then(m => ({ default: m.ShareStatusDialog }))
 )
 
 function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
@@ -190,34 +190,32 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   const pilots = useOwnUnits('pilot')
   const mechs = useOwnUnits('mech')
   // A Game's crawler is the crew's: in your Training Bay only where you run the table.
-  const crawlers = useKeptCrawlers((games ?? []).filter((g) => g.tableRunner).map((g) => g._id))
+  const crawlers = useKeptCrawlers((games ?? []).filter(g => g.tableRunner).map(g => g._id))
   const npcs = useOwnUnits('npc')
   const softLinks = useSoftLinkList()
-  const patterns = usePatterns((s) => s.mechPatterns)
-  const trayNpcs = useTray((s) => s.encounterNpcs)
+  const patterns = usePatterns(s => s.mechPatterns)
+  const trayNpcs = useTray(s => s.encounterNpcs)
   // The Kit's own list (`EncounterShelf` loads it): what an NPC's delete names.
-  const encounters = useEncounters((s) => s.encounters)
+  const encounters = useEncounters(s => s.encounters)
 
   // Chip names from your own units alone: a link to a crewmate's names nothing here.
-  const pilotNames = new Map(pilots.map((p) => [p.id, pilotLabel(p)]))
-  const mechNames = new Map(mechs.map((m) => [m.id, m.name]))
+  const pilotNames = new Map(pilots.map(p => [p.id, pilotLabel(p)]))
+  const mechNames = new Map(mechs.map(m => [m.id, m.name]))
   // A pilot's max HP and AP follow the crawler they are aboard, a Game's
   // crawler too, which is no shelf item of theirs (C13) but still read here.
   const anyCrawlers = useCrawlers()
   const { pilotReadings, mechReadings } = crewReadings(pilots, mechs, anyCrawlers, softLinks)
-  const patternSource = mechs.find((m) => m.id === savingPattern)
+  const patternSource = mechs.find(m => m.id === savingPattern)
   // A mech a pilot of yours flies rides that pilot's line (ADR-066: the pilot
   // is the anchor); the rest are the ones "+ Add a Mech" offers.
   const flown = new Set(
-    softLinks
-      .filter((l) => l.type === 'mech-to-pilot' && pilotNames.has(l.to.id))
-      .map((l) => l.from.id)
+    softLinks.filter(l => l.type === 'mech-to-pilot' && pilotNames.has(l.to.id)).map(l => l.from.id)
   )
-  const spareMechs = mechs.filter((m) => !flown.has(m.id))
+  const spareMechs = mechs.filter(m => !flown.has(m.id))
   /** A pilot line's "+ Add a mech": the mech wizard, its mech assigned to that pilot. */
   const newMechFor = (pilotId: string) => `/mechs/new?pilot=${encodeURIComponent(pilotId)}`
   // The personal tray is in the Training Bay alone.
-  const tray = trayNpcs.filter((n) => typeof n.gameId !== 'string')
+  const tray = trayNpcs.filter(n => typeof n.gameId !== 'string')
 
   // -- the verbs ------------------------------------------------------------
 
@@ -256,7 +254,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
       move: setMoving,
       rename: setRenaming,
       savePattern: setSavingPattern,
-      exportUnit: (...args) => void exportUnit(...args),
+      exportUnit: (...args) => void exportUnit(...args)
     })
 
   function trayMenu(npc: { id: string; name: string }): HeaderMenuItem[][] {
@@ -266,11 +264,11 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
           writable(() =>
             confirm({
               ...ROW_ACTION_COPY.deleteBuild(npc.name),
-              onConfirm: () => useTray.getState().delete(npc.id),
+              onConfirm: () => useTray.getState().delete(npc.id)
             })
           )
-        ),
-      ],
+        )
+      ]
     ]
   }
 
@@ -290,7 +288,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   // + New Mech asks who it is for while a pilot of yours is in a Game: built
   // for them it lands in their Game, theirs to fly; built here it would stand
   // in the Training Bay, a move away from them.
-  const gamePilots = pilots.filter((p) => typeof p.gameId === 'string')
+  const gamePilots = pilots.filter(p => typeof p.gameId === 'string')
   const newMech =
     gamePilots.length === 0 || !canWrite ? (
       newLink('/mechs/new', buildShelvesCopy('newMech'))
@@ -302,21 +300,21 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
         label={buildShelvesCopy('newMech')}
         chevron={false}
         sections={[
-          gamePilots.map((p) => ({
+          gamePilots.map(p => ({
             id: p.id,
             label: buildShelvesCopy('newMechForPilotInGame', {
               pilot: pilotLabel(p),
-              game: games?.find((g) => g._id === p.gameId)?.name ?? buildShelvesCopy('aGame'),
+              game: games?.find(g => g._id === p.gameId)?.name ?? buildShelvesCopy('aGame')
             }),
-            onSelect: () => go(newMechForPilotHref(p.id, p.gameId ?? null)),
+            onSelect: () => go(newMechForPilotHref(p.id, p.gameId ?? null))
           })),
           [
             {
               id: 'training-bay',
               label: buildShelvesCopy('newMechForTheTrainingBay'),
-              onSelect: () => go('/mechs/new'),
-            },
-          ],
+              onSelect: () => go('/mechs/new')
+            }
+          ]
         ]}
       />
     )
@@ -324,10 +322,10 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   const fromAMech: HeaderMenuItem[] =
     mechs.length === 0
       ? [{ id: 'none', label: buildShelvesCopy('buildAMechFirst') }]
-      : mechs.map((m) => ({
+      : mechs.map(m => ({
           id: m.id,
           label: m.name,
-          onSelect: () => setSavingPattern(m.id),
+          onSelect: () => setSavingPattern(m.id)
         }))
 
   const ready = hydratedUnits && hydratedPatterns && hydratedTray
@@ -355,7 +353,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
         under: over === undefined ? undefined : <RuleBreakMark what={over} />,
         act: buildFromPattern(p, { go, canWrite }),
         menu: patternMenu(p),
-        copy: writable(() => void copyPatternNow(p, go, setRenaming)),
+        copy: writable(() => void copyPatternNow(p, go, setRenaming))
       })}
       remove={canWrite ? deletePatternsHeld : undefined}
     />
@@ -371,7 +369,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
             id={sharingPattern.id}
             name={sharingPattern.name}
             open
-            onOpenChange={(open) => {
+            onOpenChange={open => {
               if (!open) setSharingPattern(null)
             }}
           />
@@ -380,7 +378,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
       <SavePatternDialog
         source={patternSource ?? { name: '', chassisRef: '', systems: [], modules: [] }}
         open={patternSource !== undefined}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setSavingPattern(null)
         }}
       />
@@ -413,7 +411,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
             action={newLink('/npcs/new', buildShelvesCopy('designAnNpc'))}
             empty={buildShelvesCopy('noNpcsYet')}
             rows={[
-              ...npcs.map((n) => ({
+              ...npcs.map(n => ({
                 id: n.id,
                 name: n.name,
                 href: `/npcs/${n.id}`,
@@ -423,26 +421,26 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
                     npcChips({
                       npc: n,
                       sharedByLink: sharedByLink?.includes(n.id) ?? false,
-                      crews: crewLinkOf(softLinks, n.id) !== undefined,
+                      crews: crewLinkOf(softLinks, n.id) !== undefined
                     })
                   ),
                   inGame(gameRelation(n, games)),
-                  hpColumnCell(npcReading(n)),
+                  hpColumnCell(npcReading(n))
                 ],
                 menu: unitMenu('npc', n),
-                copy: unitCopy('npc', n, n),
+                copy: unitCopy('npc', n, n)
               })),
-              ...tray.map((n) => ({
+              ...tray.map(n => ({
                 id: n.id,
                 name: n.name,
                 cells: [
                   buildShelvesCopy('tray'),
                   who(encounterNpcChips()),
                   '',
-                  hpColumnCell(encounterNpcReading(n)),
+                  hpColumnCell(encounterNpcReading(n))
                 ],
-                menu: trayMenu(n),
-              })),
+                menu: trayMenu(n)
+              }))
             ]}
           />
         </div>
@@ -504,7 +502,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
                 columns={PILOT_COLUMNS}
                 action={newLink('/pilots/new', buildShelvesCopy('newPilot'))}
                 empty={buildShelvesCopy('noPilotsYet')}
-                rows={pilots.map((p) => {
+                rows={pilots.map(p => {
                   const r = pilotReadings.get(p.id)
                   const flies = crewLinked({ kind: 'pilot', id: p.id, softLinks, names: mechNames })
                   // By callsign, as everywhere a pilot is named (r8 F1).
@@ -523,7 +521,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
                         canWrite ? (
                           <AddAMech
                             pilot={{ id: p.id, name }}
-                            spares={spareMechs.filter((m) =>
+                            spares={spareMechs.filter(m =>
                               sameContainer(containerOf(m), containerOf(p))
                             )}
                             newHref={newMechFor(p.id)}
@@ -532,14 +530,14 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
                       ),
                       inGame(gameRelation(p, games)),
                       read(r, VITAL.hp),
-                      read(r, VITAL.ap),
+                      read(r, VITAL.ap)
                     ],
                     menu: unitMenu('pilot', { id: p.id, name, gameId: p.gameId }),
                     copy: unitCopy('pilot', { id: p.id, name }, p),
                     // Play runs a pilot (ADR-066): one press from the Training Bay.
                     ...(status === 'signedOut'
                       ? {}
-                      : { play: cockpitPath(p.id), playGameId: p.gameId ?? null }),
+                      : { play: cockpitPath(p.id), playGameId: p.gameId ?? null })
                   }
                 })}
               />
@@ -550,14 +548,14 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
                 readings={mechReadings}
                 action={newMech}
                 empty={buildShelvesCopy('noMechsYet')}
-                line={(m) => ({
+                line={m => ({
                   under: underPilot(
                     linkChip(sharedByLink, m.id),
                     crewLinked({ kind: 'mech', id: m.id, softLinks, names: pilotNames })
                   ),
                   game: gameRelation(m, games),
                   menu: unitMenu('mech', m),
-                  copy: unitCopy('mech', m, m),
+                  copy: unitCopy('mech', m, m)
                 })}
                 remove={canWrite ? deleteMechsNow : undefined}
               />
@@ -566,8 +564,8 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
                 games={games}
                 sharedByLink={sharedByLink}
                 action={newLink('/crawlers/new', buildShelvesCopy('newCrawler'))}
-                menu={(c) => unitMenu('crawler', c)}
-                copy={(c) => unitCopy('crawler', c, c)}
+                menu={c => unitMenu('crawler', c)}
+                copy={c => unitCopy('crawler', c, c)}
               />
             </div>
             <div className="su-shelf-ledgers__col">

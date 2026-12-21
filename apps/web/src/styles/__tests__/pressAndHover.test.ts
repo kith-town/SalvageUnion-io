@@ -14,7 +14,7 @@ import { join, relative } from 'node:path'
 const STYLES = join(import.meta.dir, '..')
 
 function stylesheets(dir: string = STYLES): string[] {
-  return readdirSync(dir).flatMap((name) => {
+  return readdirSync(dir).flatMap(name => {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) return name === '__tests__' ? [] : stylesheets(path)
     return path.endsWith('.css') ? [path] : []
@@ -35,7 +35,7 @@ function rulesOf(source: string): Rule[] {
     else if (char === '{') {
       const prelude = css.slice(from, i).trim().replace(/\s+/g, ' ')
       if (!prelude.startsWith('@')) {
-        rules.push({ selector: prelude, media: open.filter((p) => p.startsWith('@media')) })
+        rules.push({ selector: prelude, media: open.filter(p => p.startsWith('@media')) })
       }
       open.push(prelude)
       from = i + 1
@@ -48,7 +48,7 @@ function rulesOf(source: string): Rule[] {
 }
 
 /** A selector list's parts, split at its top-level commas. */
-const parts = (selector: string) => selector.split(/,(?![^(]*\))/).map((part) => part.trim())
+const parts = (selector: string) => selector.split(/,(?![^(]*\))/).map(part => part.trim())
 
 /**
  * A hover of the element's own: `:hover` outside any `:is(…)` or `:has(…)`
@@ -57,17 +57,17 @@ const parts = (selector: string) => selector.split(/,(?![^(]*\))/).map((part) =>
 const ownHover = (part: string) =>
   part.replace(/:(?:is|has|where)\([^()]*(?:\([^()]*\)[^()]*)*\)/g, '').includes(':hover')
 
-const all = stylesheets().map((path) => ({
+const all = stylesheets().map(path => ({
   file: relative(STYLES, path),
-  rules: rulesOf(readFileSync(path, 'utf8')),
+  rules: rulesOf(readFileSync(path, 'utf8'))
 }))
 const everyRule = all.flatMap(({ rules }) => rules)
-const has = (selector: string) => everyRule.some((rule) => parts(rule.selector).includes(selector))
+const has = (selector: string) => everyRule.some(rule => parts(rule.selector).includes(selector))
 
 describe('hover and pressed', () => {
   test('the guard actually parsed the stylesheets', () => {
     expect(everyRule.length).toBeGreaterThan(1000)
-    expect(everyRule.filter((rule) => rule.selector.includes(':hover')).length).toBeGreaterThan(40)
+    expect(everyRule.filter(rule => rule.selector.includes(':hover')).length).toBeGreaterThan(40)
   })
 
   test('every hover paint is behind `@media (hover: hover)`', () => {
@@ -75,9 +75,9 @@ describe('hover and pressed', () => {
     // its hover) is that state's own rule: it holds a paint, it adds none.
     const ungated = all.flatMap(({ file, rules }) =>
       rules
-        .filter((rule) => parts(rule.selector).every(ownHover))
-        .filter((rule) => !rule.media.some((media) => media.includes('hover: hover')))
-        .map((rule) => `${file}: ${rule.selector}`)
+        .filter(rule => parts(rule.selector).every(ownHover))
+        .filter(rule => !rule.media.some(media => media.includes('hover: hover')))
+        .map(rule => `${file}: ${rule.selector}`)
     )
     expect(
       ungated,
@@ -87,14 +87,13 @@ describe('hover and pressed', () => {
 
   test('every Button variant that answers the pointer answers a press', () => {
     const variants = everyRule
-      .flatMap((rule) => parts(rule.selector))
+      .flatMap(rule => parts(rule.selector))
       .map(
-        (part) =>
-          part.match(/^(\.su-btn--[a-z]+(?:\.su-btn--[a-z]+)?):hover:not\(:disabled\)$/)?.[1]
+        part => part.match(/^(\.su-btn--[a-z]+(?:\.su-btn--[a-z]+)?):hover:not\(:disabled\)$/)?.[1]
       )
       .filter((variant): variant is string => variant !== undefined)
     expect(variants.length).toBeGreaterThanOrEqual(6)
-    expect(variants.filter((variant) => !has(`${variant}:active:not(:disabled)`))).toEqual([])
+    expect(variants.filter(variant => !has(`${variant}:active:not(:disabled)`))).toEqual([])
   })
 
   test('the other pressed controls answer a press: tab, option, step, picker, choice', () => {
@@ -108,14 +107,14 @@ describe('hover and pressed', () => {
       '.su-choice',
       '.su-open__toggle',
       '.su-union-bar__tab',
-      '.su-inline-ref--link',
+      '.su-inline-ref--link'
     ]
-    expect(controls.filter((control) => !has(`${control}:active`))).toEqual([])
+    expect(controls.filter(control => !has(`${control}:active`))).toEqual([])
   })
 
   test('a Segmented shows keyboard focus on its frame, which clips an option’s own ring', () => {
     const frame = everyRule.find(
-      (rule) => rule.selector === '.su-seg:has(.su-seg__option:focus-visible)'
+      rule => rule.selector === '.su-seg:has(.su-seg__option:focus-visible)'
     )
     expect(frame).toBeDefined()
   })

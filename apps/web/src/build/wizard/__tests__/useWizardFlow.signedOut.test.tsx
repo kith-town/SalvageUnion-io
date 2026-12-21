@@ -55,8 +55,8 @@ describe('useWizardFlow — signed out', () => {
             throw new Error('a signed-out Save must not build a create input')
           },
           failureMessage: 'The mech could not be saved. Try again.',
-          onComplete: (id) => completed.push(id),
-          onCancel: () => {},
+          onComplete: id => completed.push(id),
+          onCancel: () => {}
         }),
       { wrapper }
     )
@@ -96,7 +96,7 @@ describe('useWizardFlow — signed out', () => {
       toCreateInput: () => ({}) as never,
       failureMessage: 'The mech could not be saved. Try again.',
       onComplete: () => {},
-      onCancel: () => {},
+      onCancel: () => {}
     }
     const out = renderHook(() => useWizardFlow(options), { wrapper })
     expect(out.result.current.shell.signedInBack).toBe(false)
@@ -109,7 +109,7 @@ describe('useWizardFlow — signed out', () => {
     const back = renderHook(() => useWizardFlow(options), {
       wrapper: ({ children }: { children: ReactNode }) => (
         <SyncContext.Provider value={LIVE}>{children}</SyncContext.Provider>
-      ),
+      )
     })
     expect(back.result.current.shell.signedInBack).toBe(true)
     back.unmount()
@@ -118,7 +118,7 @@ describe('useWizardFlow — signed out', () => {
     const fresh = renderHook(() => useWizardFlow(options), {
       wrapper: ({ children }: { children: ReactNode }) => (
         <SyncContext.Provider value={LIVE}>{children}</SyncContext.Provider>
-      ),
+      )
     })
     expect(fresh.result.current.shell.signedInBack).toBe(false)
   })
@@ -142,7 +142,7 @@ describe('useWizardFlow — signed out', () => {
           toCreateInput: () => ({}) as never,
           failureMessage: 'no',
           onComplete: () => {},
-          onCancel: () => {},
+          onCancel: () => {}
         }),
       { wrapper }
     )
@@ -186,7 +186,7 @@ describe('useWizardFlow — signed out', () => {
           },
           failureMessage: 'The mech could not be saved. Try again.',
           onComplete: () => {},
-          onCancel: () => {},
+          onCancel: () => {}
         }),
       { wrapper }
     )

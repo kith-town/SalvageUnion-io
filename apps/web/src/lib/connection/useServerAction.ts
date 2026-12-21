@@ -34,7 +34,7 @@ const STORE_PLAYER_ERRORS: readonly PlayerError[] = [
   RoomDeclined,
   WritesBlockedOffline,
   StaleWriteRefused,
-  LinkRefused,
+  LinkRefused
 ]
 
 /**
@@ -45,7 +45,7 @@ export function playerMessage(
   err: unknown,
   playerErrors: readonly PlayerError[] = []
 ): string | null {
-  const said = [...STORE_PLAYER_ERRORS, ...playerErrors].some((kind) => err instanceof kind)
+  const said = [...STORE_PLAYER_ERRORS, ...playerErrors].some(kind => err instanceof kind)
   return said && err instanceof Error ? err.message : null
 }
 
@@ -118,7 +118,7 @@ export function useServerAction<A extends unknown[], R>(
 
   const run = useCallback(
     (...args: A) =>
-      new Promise<ServerActionResult<R>>((resolve) => {
+      new Promise<ServerActionResult<R>>(resolve => {
         setError(null)
         startTransition(async () => {
           try {

@@ -15,7 +15,7 @@ export function findMatches(
 ): boolean {
   const wanted = query.trim().toLowerCase()
   if (wanted === '') return true
-  return words.some((word) => word !== undefined && String(word).toLowerCase().includes(wanted))
+  return words.some(word => word !== undefined && String(word).toLowerCase().includes(wanted))
 }
 
 /** The query and its field; no field for a shelf of fewer than two lines. */
@@ -26,7 +26,7 @@ export function useShelfFind(label: string, lines: number): { query: string; fie
       <SearchField
         type="search"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={event => setQuery(event.target.value)}
         placeholder={label}
         aria-label={label}
         autoComplete="off"

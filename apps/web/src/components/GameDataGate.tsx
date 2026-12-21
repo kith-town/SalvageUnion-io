@@ -9,7 +9,7 @@ import { RecoveryPanel } from './index'
 const FAILED = {
   display: 'flex',
   justifyContent: 'center',
-  padding: space[24],
+  padding: space[24]
 } satisfies CSSProperties
 
 /**
@@ -23,7 +23,7 @@ export function GameDataGate({
   children,
   fallback,
   schemas,
-  projection,
+  projection
 }: {
   children: ReactNode
   fallback?: ReactNode

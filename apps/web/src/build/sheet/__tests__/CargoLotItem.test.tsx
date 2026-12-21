@@ -29,7 +29,7 @@ const scrap: CargoLot = {
   tl: 2,
   qty: 6,
   units: 6,
-  code: 'T2',
+  code: 'T2'
 }
 
 const crate: CargoLot = {
@@ -38,7 +38,7 @@ const crate: CargoLot = {
   name: 'Sealed Crate',
   cat: 'SEALED',
   units: 3,
-  code: 'SEA',
+  code: 'SEA'
 }
 
 const relic: CargoLot = {
@@ -48,7 +48,7 @@ const relic: CargoLot = {
   cat: 'SCRAP',
   tl: 3,
   units: 1,
-  code: 'CIR',
+  code: 'CIR'
 }
 
 type Move = { move: 'stow' | 'load' | 'takeBack'; lotId: string }
@@ -56,7 +56,7 @@ type Move = { move: 'stow' | 'load' | 'takeBack'; lotId: string }
 function cargoWith({
   free = 10,
   locked = null,
-  outcome = { ok: true, state: {}, changed: { carrier: true, depot: true } },
+  outcome = { ok: true, state: {}, changed: { carrier: true, depot: true } }
 }: {
   free?: number
   locked?: string | null
@@ -79,7 +79,7 @@ function cargoWith({
       moves.push({ move: 'takeBack', lotId: lot.id })
       return answer()
     },
-    carrierId: 'mech-1',
+    carrierId: 'mech-1'
   } as unknown as UseCargoResult
   return { cargo, moves }
 }
@@ -90,7 +90,7 @@ async function renderLot({
   cargo = cargoWith().cargo,
   linked = true,
   readOnly = false,
-  onRemove,
+  onRemove
 }: {
   lot: CargoLot
   side: StorageManifestSide
@@ -135,8 +135,8 @@ afterEach(() => {
 
 /** The lot row's label-first chips, as `LABEL value` strings. */
 function chips(): string[] {
-  return [...screen.getByRole('listitem').querySelectorAll('.su-stat-cell')].map((cell) =>
-    [...cell.children].map((part) => part.textContent).join(' ')
+  return [...screen.getByRole('listitem').querySelectorAll('.su-stat-cell')].map(cell =>
+    [...cell.children].map(part => part.textContent).join(' ')
   )
 }
 
@@ -157,7 +157,7 @@ describe("the crawler's Storage Bay", () => {
     const tile = await renderLot({
       lot: scrap,
       side: 'crawler',
-      cargo: cargoWith({ free: 4 }).cargo,
+      cargo: cargoWith({ free: 4 }).cargo
     })
     expect(tile.getByRole('button', { name: 'Load T2 Scrap' }).textContent).toBe('Load 4')
   })
@@ -166,7 +166,7 @@ describe("the crawler's Storage Bay", () => {
     const tile = await renderLot({
       lot: crate,
       side: 'crawler',
-      cargo: cargoWith({ free: 2 }).cargo,
+      cargo: cargoWith({ free: 2 }).cargo
     })
     expect(chips()).toEqual(['Units 3'])
     const load = tile.getByRole('button', { name: 'Load Sealed Crate' }) as HTMLButtonElement
@@ -183,7 +183,7 @@ describe("the crawler's Storage Bay", () => {
       cat: 'POWER',
       qty: 6,
       units: 2,
-      code: 'FUE',
+      code: 'FUE'
     }
     const tile = await renderLot({ lot: fuel, side: 'crawler' })
     const item = screen.getByRole('listitem')
@@ -226,7 +226,7 @@ describe("the crawler's Storage Bay", () => {
       lot: scrap,
       side: 'crawler',
       readOnly: true,
-      onRemove: () => {},
+      onRemove: () => {}
     })
     expect(tile.queryAllByRole('button')).toHaveLength(0)
   })
@@ -254,7 +254,7 @@ describe("the mech hold's lot", () => {
     await click(screen.getByRole('button', { name: 'Undo' }))
     expect(moves).toEqual([
       { move: 'stow', lotId: 'lot-scrap' },
-      { move: 'takeBack', lotId: 'lot-scrap' },
+      { move: 'takeBack', lotId: 'lot-scrap' }
     ])
   })
 
@@ -264,7 +264,7 @@ describe("the mech hold's lot", () => {
       lot: crate,
       side: 'mech',
       linked: false,
-      onRemove: () => (removed += 1),
+      onRemove: () => (removed += 1)
     })
     const stow = chit.getByRole('button', { name: 'Stow Sealed Crate' }) as HTMLButtonElement
     expect(stow.disabled).toBe(true)

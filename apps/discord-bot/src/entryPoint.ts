@@ -10,5 +10,5 @@ export const entryPointCommand = {
   name: 'launch',
   description: 'Open Play, the SalvageUnion.io Activity',
   type: ApplicationCommandType.PrimaryEntryPoint,
-  handler: EntryPointCommandHandlerType.DiscordLaunchActivity,
+  handler: EntryPointCommandHandlerType.DiscordLaunchActivity
 } as const

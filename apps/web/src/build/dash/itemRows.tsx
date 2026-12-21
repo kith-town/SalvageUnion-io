@@ -13,7 +13,7 @@ import {
   itemEconomy,
   itemUsesRemaining,
   resolveModule,
-  resolveSystem,
+  resolveSystem
 } from '../../lib/rules/mechItems'
 import { buildDashCopy } from '../../messages/build-dash'
 import type { ItemKind } from '../sheet/mechSheetActions.model'
@@ -30,7 +30,7 @@ export const ITEM_COLUMNS: readonly LedgerColumn[] = [
     key: 'slots',
     label: STAT_LABELS.slotsRequired.short,
     title: STAT_LABELS.slotsRequired.label,
-    phone: true,
+    phone: true
   },
   { key: 'sv', label: STAT_LABELS.salvageValue.short, title: STAT_LABELS.salvageValue.label },
   { key: 'action', label: buildDashCopy('action'), kind: 'text' },
@@ -44,8 +44,8 @@ export const ITEM_COLUMNS: readonly LedgerColumn[] = [
     title: buildDashCopy('activationCost'),
     phone: true,
     // Its stamp opens what an EP cost is, as the strip's labels do (r5 C8).
-    statKey: 'cost',
-  },
+    statKey: 'cost'
+  }
 ]
 
 const typeWord = (type: string | undefined) => (type === 'DownTime' ? 'Downtime' : (type ?? ''))
@@ -78,7 +78,7 @@ export function itemRows(
     const ep = economy?.epCost ?? 0
     const model = entity ? toEntityModel(entity) : undefined
     const fact = (key: string) => {
-      const found = model?.facts.find((entry) => entry.key === key)
+      const found = model?.facts.find(entry => entry.key === key)
       return found ? (found.shortValue ?? found.value) : ''
     }
     // Traits stay out of the collapsed row; the row's
@@ -129,7 +129,7 @@ export function itemRows(
             key="cost"
             aria-label={buildDashCopy('spendEpFor', { ep, name: entity.name })}
             title={buildDashCopy('spendEpFor', { ep, name: entity.name })}
-            onClick={(event) => {
+            onClick={event => {
               // The press spends; it never opens the row.
               event.stopPropagation()
               spend(entity.name, ep)
@@ -139,10 +139,10 @@ export function itemRows(
           </ChipButton>
         ) : (
           <Cost key="cost" cost={model.cost} />
-        ),
+        )
       ],
       dim: condition === 'destroyed',
-      detail: entity ? <RowRules entity={entity} /> : undefined,
+      detail: entity ? <RowRules entity={entity} /> : undefined
     }
   })
 }
@@ -172,8 +172,8 @@ export function stackedRows(rows: readonly LedgerRow[], slugs: readonly string[]
         name: buildDashCopy('stacked', { name: String(row.name), count }),
         cells: row.cells.map((cell, at) =>
           COUNTED_CELLS.includes(at) && typeof cell === 'number' ? cell * count : cell
-        ),
-      },
+        )
+      }
     ]
   })
 }

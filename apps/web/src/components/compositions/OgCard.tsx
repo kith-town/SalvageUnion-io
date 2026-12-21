@@ -24,7 +24,7 @@ import {
   ogCardPrintedTitle,
   ogCardTitle,
   ogChipsLift,
-  REFERENCE_KINDS,
+  REFERENCE_KINDS
 } from './ogCardText'
 
 /**
@@ -95,7 +95,7 @@ const CARD = {
   height: OG_CARD_HEIGHT,
   overflow: 'hidden',
   position: 'relative',
-  width: OG_CARD_WIDTH,
+  width: OG_CARD_WIDTH
 } satisfies CSSProperties
 
 /**
@@ -107,14 +107,14 @@ const CARD = {
 const BAND_SLOT = { flex: '1 1 auto', minHeight: 0 } satisfies CSSProperties
 
 const CAPS = {
-  lineHeight: 1.1,
+  lineHeight: 1.1
 } satisfies CSSProperties
 const CAPS_LABEL = capsLabel()
 
 /** The page ground under the notch: the rules text, or a strip the notch stands on. */
 const BODY = {
   flex: 'none',
-  padding: `${space[24]} ${OG_GUTTER}`,
+  padding: `${space[24]} ${OG_GUTTER}`
 } satisfies CSSProperties
 
 const STRIP = { ...BODY, paddingBlock: space[12] } satisfies CSSProperties
@@ -131,14 +131,14 @@ const FOOT = {
   isolation: 'isolate',
   justifyContent: 'space-between',
   padding: `${space[20]} ${OG_GUTTER}`,
-  position: 'relative',
+  position: 'relative'
 } satisfies CSSProperties
 
 const FOOT_KIND = {
   ...CAPS,
   flex: 'none',
   fontSize: '34px',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 
 const FOOT_BYLINE = {
@@ -151,7 +151,7 @@ const FOOT_BYLINE = {
   overflow: 'hidden',
   textAlign: 'right',
   textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 
 const PROSE = {
@@ -164,7 +164,7 @@ const PROSE = {
   margin: 0,
   overflow: 'hidden',
   WebkitBoxOrient: 'vertical',
-  WebkitLineClamp: 2,
+  WebkitLineClamp: 2
 } satisfies CSSProperties
 
 // The Union bar's foot: the ink-deep ground with paper flecks, the mark, the
@@ -182,14 +182,14 @@ const BAR = {
   isolation: 'isolate',
   justifyContent: 'space-between',
   padding: `0 ${OG_GUTTER}`,
-  position: 'relative',
+  position: 'relative'
 } satisfies CSSProperties
 
 const LOCKUP = {
   alignItems: 'center',
   display: 'flex',
   flex: 'none',
-  gap: space[16],
+  gap: space[16]
 } satisfies CSSProperties
 
 const WORDMARK = { ...CAPS, fontSize: '40px', fontWeight: weight.extrabold } satisfies CSSProperties
@@ -201,7 +201,7 @@ const ADDRESS = {
   minWidth: 0,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 
 /**
@@ -219,7 +219,7 @@ const PARTS = {
   display: 'flex',
   flex: '1 1 auto',
   flexDirection: 'column',
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 const ART = {
@@ -230,7 +230,7 @@ const ART = {
   height: '100%',
   objectFit: 'contain',
   padding: space[16],
-  width: OG_ART_WIDTH,
+  width: OG_ART_WIDTH
 } satisfies CSSProperties
 
 /** The chips under a name too long to share its line: a left-aligned row on the page ground. */
@@ -247,7 +247,7 @@ function Chips({
   cost,
   userMade,
   width,
-  baseline,
+  baseline
 }: {
   stats: OgCardStat[]
   cost?: string | undefined
@@ -262,7 +262,7 @@ function Chips({
     <div className="su-og-chips" style={style}>
       {/* The atoms, at the preview's scale: the stamp by `.su-og-chips`, as its Stat cells are. */}
       {userMade && <HomebrewStamp />}
-      {stats.map((stat) => (
+      {stats.map(stat => (
         <Stat
           key={`${stat.label}-${stat.value ?? ''}`}
           label={stat.label}
@@ -278,7 +278,7 @@ function Chips({
 function UnionFoot({
   name,
   address,
-  markSrc,
+  markSrc
 }: {
   /** The wordmark: the site's on a reference card, the area's on one of the app's. */
   name: string
@@ -321,8 +321,8 @@ export function OgCard({ markSrc = MARK_SRC, ...props }: OgCardProps & { markSrc
   const cost = 'cost' in props ? props.cost : undefined
   const chips: OgCardChip[] = [
     ...(userMade ? [{ kind: 'stamp', text: HOMEBREW } as const] : []),
-    ...stats.map((stat) => ({ kind: 'stat', label: stat.label, value: stat.value }) as const),
-    ...(cost ? [{ kind: 'cost', text: cost } as const] : []),
+    ...stats.map(stat => ({ kind: 'stat', label: stat.label, value: stat.value }) as const),
+    ...(cost ? [{ kind: 'cost', text: cost } as const] : [])
   ]
   const art = ogCardArt(props)
   const layout = ogCardLayout(tier ? `${tier} ${printed}` : printed, chips, art !== undefined)

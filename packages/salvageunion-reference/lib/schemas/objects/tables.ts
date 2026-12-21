@@ -17,7 +17,7 @@ export const TableContentSchema = z
       .describe(
         'The opposition this result fields, one line each as printed ("2 × Contour Pattern Drop Bear")'
       )
-      .optional(),
+      .optional()
   })
   .strict()
   .describe('Table content with label and value for roll table entries')
@@ -49,7 +49,7 @@ const ColumnEntriesSchema = z
     '17': TableContentSchema,
     '18': TableContentSchema,
     '19': TableContentSchema,
-    '20': TableContentSchema,
+    '20': TableContentSchema
   })
   .strict()
 
@@ -66,7 +66,7 @@ export const TableSchema = z
         '20': TableContentSchema,
         '11-19': TableContentSchema,
         '6-10': TableContentSchema,
-        '2-5': TableContentSchema,
+        '2-5': TableContentSchema
       })
       .strict(),
     // Alternate roll table
@@ -77,7 +77,7 @@ export const TableSchema = z
         '19-20': TableContentSchema,
         '11-18': TableContentSchema,
         '6-10': TableContentSchema,
-        '2-5': TableContentSchema,
+        '2-5': TableContentSchema
       })
       .strict(),
     // Flat roll table with individual outcomes: the discriminant plus the same
@@ -85,14 +85,14 @@ export const TableSchema = z
     z
       .object({
         type: z.literal('flat'),
-        ...ColumnEntriesSchema.shape,
+        ...ColumnEntriesSchema.shape
       })
       .strict(),
     // Dramatic roll table
     z
       .object({
         type: z.literal('dramatic'),
-        '20': TableContentSchema,
+        '20': TableContentSchema
       })
       .strict(),
     // Duos roll table
@@ -108,7 +108,7 @@ export const TableSchema = z
         '13-14': TableContentSchema,
         '15-16': TableContentSchema,
         '17-18': TableContentSchema,
-        '19-20': TableContentSchema,
+        '19-20': TableContentSchema
       })
       .strict(),
     // Bio-chassis roll table
@@ -121,7 +121,7 @@ export const TableSchema = z
         '6-8': TableContentSchema,
         '9-10': TableContentSchema,
         '11-19': TableContentSchema,
-        '20': TableContentSchema,
+        '20': TableContentSchema
       })
       .strict(),
     // Multi-column roll table (two d20 rolls: column then entry)
@@ -132,7 +132,7 @@ export const TableSchema = z
         '5-8': ColumnEntriesSchema,
         '9-12': ColumnEntriesSchema,
         '13-16': ColumnEntriesSchema,
-        '17-20': ColumnEntriesSchema,
+        '17-20': ColumnEntriesSchema
       })
       .strict(),
     // Salvage cache roll table (singletons at 1 and 20, paired buckets in between)
@@ -149,7 +149,7 @@ export const TableSchema = z
         '14-15': TableContentSchema,
         '16-17': TableContentSchema,
         '18-19': TableContentSchema,
-        '20': TableContentSchema,
+        '20': TableContentSchema
       })
       .strict(),
     // Encounter table: the Workshop Manual's region encounter tables (p.270)
@@ -161,7 +161,7 @@ export const TableSchema = z
         '11-15': TableContentSchema,
         '6-10': TableContentSchema,
         '2-5': TableContentSchema,
-        '1': TableContentSchema,
+        '1': TableContentSchema
       })
       .strict(),
     // Octet roll table (singletons at 1 and 20, six 3-wide buckets in between)
@@ -175,8 +175,8 @@ export const TableSchema = z
         '11-13': TableContentSchema,
         '14-16': TableContentSchema,
         '17-19': TableContentSchema,
-        '20': TableContentSchema,
+        '20': TableContentSchema
       })
-      .strict(),
+      .strict()
   ])
   .describe('Roll table for random outcomes based on d20 rolls')

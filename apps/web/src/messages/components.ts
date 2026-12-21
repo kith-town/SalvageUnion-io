@@ -61,5 +61,5 @@ export const componentsCopy = messages({
   rollTheDice: 'Roll the Dice:',
   thisPageWasBrokenDown:
     'This page was broken down, relocated, or never existed. Search the Reference for it, or open a chapter.',
-  rollsBy: 'Rolls by',
+  rollsBy: 'Rolls by'
 })

@@ -51,13 +51,13 @@ export function slotCount(
       value: used,
       max,
       note: buildSheetCopy('asPrinted'),
-      title: `${printed.pattern}, ${printed.cite}`,
+      title: `${printed.pattern}, ${printed.cite}`
     }
   }
   return {
     label: buildSheetCopy('slots'),
     value: used,
     max,
-    ...(used > max ? { state: 'critical' } : {}),
+    ...(used > max ? { state: 'critical' } : {})
   }
 }

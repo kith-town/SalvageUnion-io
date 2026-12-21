@@ -65,7 +65,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
-  writeFileSync,
+  writeFileSync
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { WORKER_APPS } from './workers'
@@ -77,7 +77,7 @@ export const GENERATED_PATHS = [
   'packages/salvageunion-reference/lib/index.ts',
   'apps/web/src/routeTree.gen.ts',
   'apps/web/worker-configuration.d.ts',
-  'apps/discord-bot/worker-configuration.d.ts',
+  'apps/discord-bot/worker-configuration.d.ts'
 ] as const
 
 export type GeneratorSpec = {
@@ -98,7 +98,7 @@ const SHARED_INPUTS = [
   'bun.lock',
   'bunfig.toml',
   'biome.jsonc',
-  'tools/check-generated.ts',
+  'tools/check-generated.ts'
 ]
 
 const workerTypes = (app: (typeof WORKER_APPS)[number]): GeneratorSpec => ({
@@ -115,9 +115,9 @@ const workerTypes = (app: (typeof WORKER_APPS)[number]): GeneratorSpec => ({
     `${app}/.env`,
     `${app}/.env.local`,
     `${app}/src/worker/index.ts`,
-    `${app}/worker-configuration.d.ts`,
+    `${app}/worker-configuration.d.ts`
   ],
-  tools: ['wrangler'],
+  tools: ['wrangler']
 })
 
 export const GENERATORS: GeneratorSpec[] = [
@@ -128,7 +128,7 @@ export const GENERATORS: GeneratorSpec[] = [
     outputs: ['packages/salvageunion-reference/lib/index.ts'],
     // The whole package: data, lib (the registry and zod schemas), tools.
     inputs: ['packages/salvageunion-reference'],
-    tools: ['zod', '@biomejs/biome'],
+    tools: ['zod', '@biomejs/biome']
   },
   {
     label: 'apps/web route tree',
@@ -139,11 +139,11 @@ export const GENERATORS: GeneratorSpec[] = [
       'apps/web/src/routes',
       'apps/web/routeTree.config.ts',
       'apps/web/scripts/generate-route-tree.ts',
-      'apps/web/package.json',
+      'apps/web/package.json'
     ],
-    tools: ['@tanstack/router-plugin'],
+    tools: ['@tanstack/router-plugin']
   },
-  ...WORKER_APPS.map(workerTypes),
+  ...WORKER_APPS.map(workerTypes)
 ]
 
 export type Drift = { changed: string[]; untracked: string[] }
@@ -251,7 +251,7 @@ async function run(
   const [stdout, stderr, status] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
-    proc.exited,
+    proc.exited
   ])
   return { status, output: `${stdout}${stderr}` }
 }
@@ -272,7 +272,7 @@ export async function runGenerators(
   {
     root = ROOT,
     cacheFile = join(ROOT, 'node_modules/.cache/check-generated.json'),
-    useCache = true,
+    useCache = true
   } = {}
 ): Promise<GeneratorResult[]> {
   const cache = useCache ? readCache(cacheFile) : {}
@@ -323,15 +323,15 @@ export async function main(
     cacheFile = join(root, 'node_modules/.cache/check-generated.json'),
     ci = Boolean(process.env.CI),
     log = console.log,
-    error = console.error,
+    error = console.error
   }: GeneratedOptions = {}
 ): Promise<number> {
   const results = await runGenerators(generators, {
     root,
     cacheFile,
-    useCache: !ci && !argv.includes('--force'),
+    useCache: !ci && !argv.includes('--force')
   })
-  const failed = results.filter((r) => r.status !== 0)
+  const failed = results.filter(r => r.status !== 0)
   for (const r of failed) {
     error(`✗ generated files: the ${r.gen.label} generator failed (exit ${r.status})\n`)
     error(r.output)
@@ -349,7 +349,7 @@ export async function main(
   }
   const { changed, untracked } = parsePorcelain(status.output)
   if (changed.length === 0 && untracked.length === 0) {
-    const skipped = results.filter((r) => r.skipped).length
+    const skipped = results.filter(r => r.skipped).length
     log(
       `✓ generated files: ${generators.length - skipped} generators re-run` +
         (skipped > 0 ? ` (${skipped} skipped, inputs unchanged; --force re-runs)` : '') +

@@ -48,8 +48,8 @@ function env(): Env & { asked: string[] } {
       async fetch(request: Request) {
         asked.push(new URL(request.url).pathname)
         return new Response(SHELL, { headers: { 'content-type': 'text/html', etag: '"shell"' } })
-      },
-    },
+      }
+    }
   } as Env & { asked: string[] }
 }
 
@@ -59,7 +59,7 @@ const crawl = (path: string, origin = PROD) => new Request(`${origin}${appPath(p
 /** A page's pre-rendered shell by its path inside the app, as the build writes it. */
 function shellFor(path: string, origin = PROD): string {
   const file = `${path.slice(1)}.html`
-  const page = publicShells(SHELL, origin, BASE).find((shell) => shell.file === file)
+  const page = publicShells(SHELL, origin, BASE).find(shell => shell.file === file)
   if (!page) throw new Error(`no pre-rendered shell for ${path}`)
   return page.html
 }
@@ -70,7 +70,7 @@ function meta(html: string, key: string): string | undefined {
 }
 
 function canonical(html: string): string[] {
-  return [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1] ?? '')
+  return [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map(m => m[1] ?? '')
 }
 
 function title(html: string): string | undefined {
@@ -137,13 +137,13 @@ describe('the Starter Set’s pre-rendered shell, and the front door', () => {
   })
 
   it('writes one shell per page, at its route plus `.html`', () => {
-    expect(publicShells(SHELL, PROD, BASE).map((shell) => shell.file)).toEqual([
+    expect(publicShells(SHELL, PROD, BASE).map(shell => shell.file)).toEqual([
       'starter.html',
-      ...STARTER_PILOTS.map((t) => `starter/pilot/${t.id}.html`),
-      ...STARTER_MECHS.map((t) => `starter/mech/${t.id}.html`),
-      ...STARTER_CRAWLERS.map((t) => `starter/crawler/${t.id}.html`),
-      ...QUICKSTART_PILOTS.map((t) => `starter/pilot/${t.id}.html`),
-      ...QUICKSTART_MECHS.map((t) => `starter/mech/${t.id}.html`),
+      ...STARTER_PILOTS.map(t => `starter/pilot/${t.id}.html`),
+      ...STARTER_MECHS.map(t => `starter/mech/${t.id}.html`),
+      ...STARTER_CRAWLERS.map(t => `starter/crawler/${t.id}.html`),
+      ...QUICKSTART_PILOTS.map(t => `starter/pilot/${t.id}.html`),
+      ...QUICKSTART_MECHS.map(t => `starter/mech/${t.id}.html`)
     ])
   })
 
@@ -201,21 +201,21 @@ describe('a private or signed-in route gets no canonical', () => {
 
 describe('sitemap.xml', () => {
   const locs = (origin = PROD) =>
-    [...sitemapXml(origin, BASE).matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1] ?? '')
+    [...sitemapXml(origin, BASE).matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1] ?? '')
 
   it('lists the front door, the Starter Set and every build, and nothing else', () => {
     expect(sitemapXml(PROD, BASE)).toStartWith('<?xml version="1.0" encoding="UTF-8"?><urlset ')
     const builds = [
-      ...STARTER_PILOTS.map((t) => `/starter/pilot/${t.id}`),
-      ...STARTER_MECHS.map((t) => `/starter/mech/${t.id}`),
-      ...STARTER_CRAWLERS.map((t) => `/starter/crawler/${t.id}`),
-      ...QUICKSTART_PILOTS.map((t) => `/starter/pilot/${t.id}`),
-      ...QUICKSTART_MECHS.map((t) => `/starter/mech/${t.id}`),
+      ...STARTER_PILOTS.map(t => `/starter/pilot/${t.id}`),
+      ...STARTER_MECHS.map(t => `/starter/mech/${t.id}`),
+      ...STARTER_CRAWLERS.map(t => `/starter/crawler/${t.id}`),
+      ...QUICKSTART_PILOTS.map(t => `/starter/pilot/${t.id}`),
+      ...QUICKSTART_MECHS.map(t => `/starter/mech/${t.id}`)
     ]
     expect(locs()).toEqual([
       `${PROD}${BASE}/`,
       `${PROD}${BASE}/starter`,
-      ...builds.map((p) => `${PROD}${BASE}${p}`),
+      ...builds.map(p => `${PROD}${BASE}${p}`)
     ])
   })
 
@@ -226,7 +226,7 @@ describe('sitemap.xml', () => {
   })
 
   it("names a Preview's pages on the Preview", () => {
-    expect(locs(PREVIEW).every((loc) => loc.startsWith(`${PREVIEW}${BASE}/`))).toBe(true)
+    expect(locs(PREVIEW).every(loc => loc.startsWith(`${PREVIEW}${BASE}/`))).toBe(true)
   })
 
   it('is a file the asset server answers, not one the Worker makes', async () => {

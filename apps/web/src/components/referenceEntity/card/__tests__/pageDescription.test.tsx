@@ -19,15 +19,15 @@ test('the entity’s own words are plain prose, under no Description heading', (
   expect(container.querySelector('.su-manual__lore')).toBeNull()
   const prose = container.querySelector('.su-manual__main .su-entity-page__prose')
   expect(prose?.textContent).toContain('Gopher')
-  expect(
-    [...container.querySelectorAll('h2, h3')].some((h) => h.textContent === 'Description')
-  ).toBe(false)
+  expect([...container.querySelectorAll('h2, h3')].some(h => h.textContent === 'Description')).toBe(
+    false
+  )
 })
 
 test('a chassis reads stats, its ability, then its words; the side column holds the art (RR6-06)', () => {
   const container = page()
   const main = container.querySelector('.su-manual__main')
-  const kids = [...(main?.children ?? [])].map((kid) => kid.className)
+  const kids = [...(main?.children ?? [])].map(kid => kid.className)
   expect(kids[0]).toContain('su-manual__stats')
   expect(kids[1]).toContain('su-manual__ability')
   expect(kids[2]).toContain('su-entity-page__prose')

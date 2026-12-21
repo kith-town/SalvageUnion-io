@@ -30,7 +30,7 @@ import type { Encounter, EncounterGroup, EncounterOpponent } from 'game-domain/s
 import {
   ENCOUNTER_MAX_BRIEFING,
   ENCOUNTER_MAX_NAME,
-  ENCOUNTER_MAX_NOTES,
+  ENCOUNTER_MAX_NOTES
 } from 'game-domain/schemas/encounter'
 import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -47,7 +47,7 @@ import {
   Stat,
   Text,
   toast,
-  tokens,
+  tokens
 } from '../../components/index'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { UnitRow } from '../../components/shared/UnitRow'
@@ -96,7 +96,7 @@ import {
   restoredOpponent,
   setGroupWave,
   unpinTable,
-  withCopies,
+  withCopies
 } from './encounter.model'
 import { crawlerTech } from './threat.model'
 import { useEncounterGame, useRunGames } from './useEncounterGame'
@@ -107,7 +107,7 @@ const LIST = {
   gap: tokens.space[8],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const ROW = { alignItems: 'start' } satisfies CSSProperties
@@ -117,12 +117,12 @@ const SHEET = {
   containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[24],
+  gap: tokens.space[24]
 } satisfies CSSProperties
 
 /** The page, or why there is none: the encounter is the owner's alone, so absent is not found. */
 export function EncounterPage({ id }: { id: string }) {
-  const encounter = useEncounters((s) => s.encounters.find((e) => e.id === id) ?? null)
+  const encounter = useEncounters(s => s.encounters.find(e => e.id === id) ?? null)
   if (encounter === null) {
     return (
       <NotFoundPanel
@@ -162,9 +162,9 @@ function OpponentRow({ opponent, menu }: { opponent: EncounterOpponent; menu: Re
           ? {
               mode: {
                 kind: 'link',
-                onOpen: () => setOpen((was) => !was),
-                attrs: { 'aria-expanded': open, 'aria-controls': cardId },
-              },
+                onOpen: () => setOpen(was => !was),
+                attrs: { 'aria-expanded': open, 'aria-controls': cardId }
+              }
             }
           : {})}
       />
@@ -190,7 +190,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
   useEffect(() => {
     if (typeName) nameTyped(encounter.id)
   }, [typeName, encounter.id])
-  const patterns = usePatterns((s) => s.mechPatterns)
+  const patterns = usePatterns(s => s.mechPatterns)
   const ownNpcs = useOwnUnits('npc')
   const [picking, setPicking] = useState(false)
   const [renaming, setRenaming] = useState<TrayNpc | null>(null)
@@ -199,7 +199,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
   const grouping = flagOn('encounterSheet')
   const groups = groupsOf(encounter)
   // The Game it is prepared for, where the viewer runs it: its Pilots are the crew a threat is read against.
-  const gameCrew = useRunGames(connected).find((g) => g._id === encounter.gameId)?.pilotCount
+  const gameCrew = useRunGames(connected).find(g => g._id === encounter.gameId)?.pilotCount
   // Its crew's Tech Level: the Game's primary crawler's (r7 C13), which bounds what they field.
   const listing = useGameListing(gameCrew === undefined ? null : (encounter.gameId ?? null))
   const gameTech = crawlerTech(listing)
@@ -224,58 +224,58 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
 
   // The picker fields the Mediator's own saved patterns: an encounter is on
   // their shelf, in no Game whose crew could have shared one.
-  const saved: SavedPattern[] = patterns.map((p) => ({
+  const saved: SavedPattern[] = patterns.map(p => ({
     id: p.id,
     name: p.name,
     chassisRef: p.chassisRef,
     systems: p.systems,
     modules: p.modules,
-    madeBy: 'You',
+    madeBy: 'You'
   }))
   const fielded = encounter.opposition.map(opponentAsTray)
 
   // At once, as every edit here is, with the way back (MD2-20): Undo puts it
   // where it stood, unless it is back already.
   const remove = (opponent: EncounterOpponent) => {
-    const at = encounter.opposition.findIndex((o) => o.id === opponent.id)
-    fire((current) => ({
-      opposition: current.opposition.filter((o) => o.id !== opponent.id),
+    const at = encounter.opposition.findIndex(o => o.id === opponent.id)
+    fire(current => ({
+      opposition: current.opposition.filter(o => o.id !== opponent.id)
     }))
     undoToast(
       buildPrepCopy('removedOpponent', { name: opponent.name }),
-      () => fire((current) => ({ opposition: restoredOpponent(current, opponent, at) })),
+      () => fire(current => ({ opposition: restoredOpponent(current, opponent, at) })),
       encounter.id
     )
   }
 
   const move = (opponent: EncounterOpponent, groupId: string | null) =>
-    fire((current) => ({
-      opposition: moveToGroup(current.opposition, opponent.id, groupId),
+    fire(current => ({
+      opposition: moveToGroup(current.opposition, opponent.id, groupId)
     }))
 
   const opponentMenu = (opponent: EncounterOpponent): HeaderMenuItem[][] => {
     if (!canWrite) return []
-    const moves = grouping ? moveMenu(opponent, groups, (groupId) => move(opponent, groupId)) : []
+    const moves = grouping ? moveMenu(opponent, groups, groupId => move(opponent, groupId)) : []
     return [
       [
         {
           id: 'rename',
           label: 'Rename…',
-          onSelect: () => setRenaming(opponentAsTray(opponent)),
+          onSelect: () => setRenaming(opponentAsTray(opponent))
         },
         {
           id: 'copy',
           label: buildPrepCopy('makeACopy'),
           onSelect: hasRoomFor(encounter)
             ? () =>
-                fire((current) => ({
-                  opposition: duplicateOpponent(current, opponent.id, crypto.randomUUID()),
+                fire(current => ({
+                  opposition: duplicateOpponent(current, opponent.id, crypto.randomUUID())
                 }))
-            : undefined,
+            : undefined
         },
-        { id: 'remove', label: 'Remove', onSelect: () => remove(opponent) },
+        { id: 'remove', label: 'Remove', onSelect: () => remove(opponent) }
       ],
-      ...(moves.length > 0 ? [moves] : []),
+      ...(moves.length > 0 ? [moves] : [])
     ]
   }
 
@@ -298,7 +298,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
   const saveGroupName = async (name: string) => {
     if (naming === undefined) return
     const renamed = naming
-    await write((current) =>
+    await write(current =>
       renamed === null
         ? { groups: addGroup(current, name, crypto.randomUUID()) }
         : { groups: renameGroup(groupsOf(current), renamed.id, name) }
@@ -336,7 +336,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                     <SheetModeToggle mode={mode} kind={buildPrepCopy('encounterKind')} />
                   </>
                 ),
-                game: inGame,
+                game: inGame
               }
             : undefined
         }
@@ -360,7 +360,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
               <Field
                 label={buildPrepCopy('name')}
                 value={encounter.name}
-                onSave={(next) => {
+                onSave={next => {
                   const name = next.trim()
                   if (name === '') {
                     toast.error(buildPrepCopy('needsAName'))
@@ -375,7 +375,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
             {canWrite && (
               <EncounterGameField
                 encounter={encounter}
-                onChange={(gameId) => fire(() => ({ gameId, order: undefined }))}
+                onChange={gameId => fire(() => ({ gameId, order: undefined }))}
               />
             )}
             <Grid min="20rem" gap={32} style={ROW}>
@@ -418,19 +418,19 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                           row={opponentRow}
                           canWrite={canWrite}
                           writes={{
-                            rename: (group) => setNaming(group),
+                            rename: group => setNaming(group),
                             setWave: (group, wave) =>
-                              fire((current) => ({
-                                groups: setGroupWave(groupsOf(current), group.id, wave),
+                              fire(current => ({
+                                groups: setGroupWave(groupsOf(current), group.id, wave)
                               })),
-                            remove: (group) => fire((current) => removeGroup(current, group.id)),
+                            remove: group => fire(current => removeGroup(current, group.id))
                           }}
                         />
                       ) : encounter.opposition.length === 0 ? (
                         <EmptyState variant="inline" body={buildPrepCopy('noOpposition')} />
                       ) : (
                         <ul style={LIST} aria-label={buildPrepCopy('opposition')}>
-                          {encounter.opposition.map((opponent) => (
+                          {encounter.opposition.map(opponent => (
                             <li key={opponent.id}>{opponentRow(opponent)}</li>
                           ))}
                         </ul>
@@ -450,11 +450,9 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                   <EncounterTables
                     tables={encounter.tables}
                     canWrite={canWrite}
-                    onPin={(name) =>
-                      fire((current) => ({ tables: pinTable(current.tables, name) }))
-                    }
-                    onUnpin={(name) =>
-                      fire((current) => ({ tables: unpinTable(current.tables, name) }))
+                    onPin={name => fire(current => ({ tables: pinTable(current.tables, name) }))}
+                    onUnpin={name =>
+                      fire(current => ({ tables: unpinTable(current.tables, name) }))
                     }
                   />
                 )}
@@ -474,7 +472,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                         value={encounter.notes}
                         max={ENCOUNTER_MAX_NOTES}
                         placeholder={buildPrepCopy('notesPlaceholder')}
-                        onSave={(notes) => write(() => ({ notes }))}
+                        onSave={notes => write(() => ({ notes }))}
                       />
                     ) : (
                       <Field label={buildPrepCopy('yourNotes')} value={encounter.notes} multiline />
@@ -495,7 +493,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                         max={ENCOUNTER_MAX_BRIEFING}
                         rows={3}
                         placeholder={buildPrepCopy('briefingPlaceholder')}
-                        onSave={(briefing) => write(() => ({ briefing }))}
+                        onSave={briefing => write(() => ({ briefing }))}
                       />
                     ) : (
                       <Field
@@ -524,17 +522,17 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
           yours={ownNpcs}
           // Each + is one more, numbered in place, however many are in (r8 B11).
           onAddBuilt={(npc, name) =>
-            void write((current) => ({
-              opposition: withCopies(current.opposition, 1, (names) =>
+            void write(current => ({
+              opposition: withCopies(current.opposition, 1, names =>
                 newBuiltTrayNpc(npc, names, new Date().toISOString(), name)
-              ),
+              )
             })).catch(() => undefined)
           }
           onAdd={(schema, entity, draw) =>
-            void write((current) => ({
-              opposition: withCopies(current.opposition, 1, (names) =>
+            void write(current => ({
+              opposition: withCopies(current.opposition, 1, names =>
                 newTrayNpc(schema, entity, names, new Date().toISOString(), draw)
-              ),
+              )
             })).catch(() => undefined)
           }
         />
@@ -546,9 +544,9 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
         writes={{
           remove: async () => undefined,
           rename: (npc, name) =>
-            write((current) => ({
-              opposition: current.opposition.map((o) => (o.id === npc.id ? { ...o, name } : o)),
-            })),
+            write(current => ({
+              opposition: current.opposition.map(o => (o.id === npc.id ? { ...o, name } : o))
+            }))
         }}
       />
       <GroupNameDialog

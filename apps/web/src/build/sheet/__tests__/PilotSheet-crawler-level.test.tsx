@@ -55,7 +55,7 @@ function makePilot(overrides?: Partial<Pilot>): Pilot {
     name: 'Zara Quinn',
     callsign: 'Hex',
     equipment: [SNIPER_ID],
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -64,7 +64,7 @@ function makeCrawler(overrides?: Partial<Crawler>): Crawler {
     id: 'crawler-1',
     name: 'The Wanderer',
     techLevel: 3,
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -103,7 +103,7 @@ function makeStore(opts: {
     }),
     create: mock(async () => pilot),
     update: updateMock,
-    delete: mock(async () => {}),
+    delete: mock(async () => {})
   })
   return { store, updateMock }
 }
@@ -114,7 +114,7 @@ function pilotToCrawlerLink(pilotId: string, crawlerId: string): SoftLink {
     from: { type: 'pilot', id: pilotId },
     to: { type: 'crawler', id: crawlerId },
     type: 'pilot-to-crawler',
-    createdAt: FIXTURE_NOW,
+    createdAt: FIXTURE_NOW
   }
 }
 
@@ -139,7 +139,7 @@ describe('PilotSheet — Crawler Level slab dropped (poster redesign, #410)', ()
     const { store } = makeStore({
       pilot,
       crawler,
-      softLinks: [pilotToCrawlerLink(pilot.id, crawler.id)],
+      softLinks: [pilotToCrawlerLink(pilot.id, crawler.id)]
     })
     render(<PilotSheet pilot={pilot} store={store} />)
     expandCards()
@@ -156,7 +156,7 @@ describe('PilotSheet — Crawler Level slab dropped (poster redesign, #410)', ()
     const { store } = makeStore({
       pilot,
       crawler,
-      softLinks: [pilotToCrawlerLink(pilot.id, crawler.id)],
+      softLinks: [pilotToCrawlerLink(pilot.id, crawler.id)]
     })
     render(<PilotSheet pilot={pilot} store={store} />)
     expandCards()

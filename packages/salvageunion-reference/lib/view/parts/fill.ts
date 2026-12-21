@@ -24,7 +24,7 @@ const RULES_BLUE = 'wk-line'
 const CREATION_TONE: Readonly<Record<string, string>> = {
   'character-creation': 'pilot',
   'mech-creation': 'mech',
-  'crawler-creation': 'crawler',
+  'crawler-creation': 'crawler'
 }
 
 export function guideTone(entity: RefMetaEntity): string | undefined {
@@ -57,7 +57,7 @@ function abilityTierTone(entity: RefMetaEntity): string {
     legendary:
       ('level' in entity && String(entity.level).toUpperCase() === 'L') ||
       tree.includes('Legendary'),
-    advanced: isHybridTree(tree) || tree.includes('Advanced'),
+    advanced: isHybridTree(tree) || tree.includes('Advanced')
   })
 }
 
@@ -65,7 +65,7 @@ function treeRequirementTone(entity: RefMetaEntity): string {
   const name = 'name' in entity ? String(entity.name).toLowerCase() : ''
   return tierTone({
     legendary: name.includes('legendary'),
-    advanced: name.includes('hybrid') || name.includes('advanced'),
+    advanced: name.includes('hybrid') || name.includes('advanced')
   })
 }
 
@@ -87,7 +87,7 @@ const SCHEMA_TONE: Partial<Record<RefEnumSchemaName, string>> = {
   guides: RULES_BLUE,
   'roll-tables': RULES_BLUE,
   sources: RULES_BLUE,
-  classes: 'pilot',
+  classes: 'pilot'
 }
 
 /**

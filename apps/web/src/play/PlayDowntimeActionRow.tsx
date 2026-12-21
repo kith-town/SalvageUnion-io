@@ -40,7 +40,7 @@ import type { PlayActions } from './usePlayActions'
 
 /** Craft · Trade's panel, loaded once Open is pressed (the sheet route's bundle budget). */
 const PlayDowntimeCraftTrade = lazy(() =>
-  import('./PlayDowntimeCraftTrade').then((m) => ({ default: m.PlayDowntimeCraftTrade }))
+  import('./PlayDowntimeCraftTrade').then(m => ({ default: m.PlayDowntimeCraftTrade }))
 )
 
 type PlayDowntimeActionRowProps = {
@@ -80,7 +80,7 @@ export function PlayDowntimeActionRow({
   canWrite,
   solo = false,
   mech = null,
-  store,
+  store
 }: PlayDowntimeActionRowProps) {
   const [rumour, setRumour] = useState<{ roll: number; text: string } | null>(null)
   const [training, setTraining] = useState(false)
@@ -146,7 +146,7 @@ export function PlayDowntimeActionRow({
         solo && crafting ? playDowntimeCopy('closeCraftTrade') : 'Open',
         // Solo the crawler is the player's own: its Crafting and Trading Bays
         // open here, inside Downtime (r6 D4), never in an Edit sheet.
-        solo ? () => setCrafting((was) => !was) : undefined
+        solo ? () => setCrafting(was => !was) : undefined
       )
     ) : solo ? (
       // Solo the crawler is the player's own to make; a Game's is its table runner's.
@@ -195,8 +195,8 @@ export function PlayDowntimeActionRow({
                       onClose={() => setCrafting(false)}
                     />
                   </Suspense>
-                ),
-              },
+                )
+              }
             }
           : {})}
         {...(rumours
@@ -216,8 +216,8 @@ export function PlayDowntimeActionRow({
                       </Button>
                     )}
                   </div>
-                ),
-              },
+                )
+              }
             }
           : {})}
       />

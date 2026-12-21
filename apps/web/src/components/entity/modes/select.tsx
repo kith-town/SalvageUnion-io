@@ -32,7 +32,7 @@ export function SelectedSeal({ word = 'Selected' }: { word?: string }) {
 export function SelectCheck({
   mode,
   label,
-  accent,
+  accent
 }: {
   mode: SelectMode
   label: string
@@ -63,7 +63,7 @@ export function SelectSurface({
   className,
   style,
   fill = false,
-  children,
+  children
 }: {
   mode: SelectMode
   label: string

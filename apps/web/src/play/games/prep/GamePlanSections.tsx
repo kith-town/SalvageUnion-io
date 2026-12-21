@@ -18,7 +18,7 @@ import {
   GAME_PLAN_MAX_NOTES,
   GAME_PLAN_MAX_SESSION_NOTE,
   GAME_PLAN_MAX_SESSIONS,
-  GAME_PLAN_MAX_TITLE,
+  GAME_PLAN_MAX_TITLE
 } from 'game-domain/schemas/gamePlan'
 import type { CSSProperties } from 'react'
 import { useEffect, useId, useState } from 'react'
@@ -30,7 +30,7 @@ import {
   SlabSection,
   Text,
   Textarea,
-  tokens,
+  tokens
 } from '../../../components/index'
 import { CharactersLeft } from '../../../components/shared/CharactersLeft'
 import type { Confirm } from '../../../components/shared/useConfirm'
@@ -43,7 +43,7 @@ import {
   nextSessionDay,
   patchSession,
   removeSession,
-  sessionName,
+  sessionName
 } from './gamePrep.model'
 import type { PlanSaveSign } from './usePlanDraft'
 import { usePlanDraft } from './usePlanDraft'
@@ -59,7 +59,7 @@ const SESSIONS = {
   gap: space[16],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const SESSION = {
@@ -67,7 +67,7 @@ const SESSION = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[8],
-  paddingTop: space[12],
+  paddingTop: space[12]
 } satisfies CSSProperties
 
 /** The day and the title share a line where there is room, the day never wider than a date. */
@@ -78,7 +78,7 @@ const ROW_END = {
   alignItems: 'center',
   display: 'flex',
   gap: space[12],
-  justifyContent: 'flex-end',
+  justifyContent: 'flex-end'
 } satisfies CSSProperties
 /** The saved sign sits at the row's start, away from the button. */
 const SIGN = { margin: 0, marginRight: 'auto' } satisfies CSSProperties
@@ -104,7 +104,7 @@ const NUMBER = { margin: 0 } satisfies CSSProperties
 export function GamePlanSections({
   gameId,
   canWrite,
-  confirm,
+  confirm
 }: {
   gameId: string
   canWrite: boolean
@@ -119,7 +119,7 @@ export function GamePlanSections({
   // The order the list last settled in: a new day waits for the form to be left.
   const [held, setHeld] = useState<string[] | null>(null)
   const sessions = heldSessions(plan, held)
-  const hold = () => setHeld(sessions.map((session) => session.id))
+  const hold = () => setHeld(sessions.map(session => session.id))
   const settle = () => setHeld(null)
   // A session just added, brought into view: on a phone its form lands off screen (MD3-07).
   const [added, setAdded] = useState<string | null>(null)
@@ -139,7 +139,7 @@ export function GamePlanSections({
             value={plan.notes}
             maxLength={GAME_PLAN_MAX_NOTES}
             disabled={!canWrite || loading}
-            onChange={(e) => edit({ ...plan, notes: e.target.value }, 'notes')}
+            onChange={e => edit({ ...plan, notes: e.target.value }, 'notes')}
             onBlur={leave}
           />
         </Field>
@@ -162,7 +162,7 @@ export function GamePlanSections({
               style={SESSION}
               // Hold the order while this form has the cursor; sort again on leaving it.
               onFocus={hold}
-              onBlur={(e) => {
+              onBlur={e => {
                 if (!e.currentTarget.contains(e.relatedTarget)) settle()
               }}
             >
@@ -177,7 +177,7 @@ export function GamePlanSections({
                       type="date"
                       value={session.date ?? ''}
                       disabled={!canWrite}
-                      onChange={(e) =>
+                      onChange={e =>
                         edit(patchSession(plan, session.id, { date: e.target.value }), session.id)
                       }
                       onBlur={leave}
@@ -195,7 +195,7 @@ export function GamePlanSections({
                       maxLength={GAME_PLAN_MAX_TITLE}
                       autoComplete="off"
                       disabled={!canWrite}
-                      onChange={(e) =>
+                      onChange={e =>
                         edit(patchSession(plan, session.id, { title: e.target.value }), session.id)
                       }
                       onBlur={leave}
@@ -213,7 +213,7 @@ export function GamePlanSections({
                   value={session.note}
                   maxLength={GAME_PLAN_MAX_SESSION_NOTE}
                   disabled={!canWrite}
-                  onChange={(e) =>
+                  onChange={e =>
                     edit(patchSession(plan, session.id, { note: e.target.value }), session.id)
                   }
                   onBlur={leave}
@@ -238,7 +238,7 @@ export function GamePlanSections({
                         const next = removeSession(plan, session.id)
                         replace(next)
                         await save({ plan: next })
-                      },
+                      }
                     })
                   }
                 >

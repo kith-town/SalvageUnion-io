@@ -68,5 +68,5 @@ export const buildStarterSetCopy = messages({
     'The {roster}’s {name} stays as {publisher} published it. Don’t want the copy later? Delete it like any other build.',
   notCopied: '{name} could not be copied. Try again.',
   thePreGeneratedCrewOwnedBy:
-    'The pre-generated crew of {adventure}, owned by {publisher}. Read-only reference: open any sheet to read it.',
+    'The pre-generated crew of {adventure}, owned by {publisher}. Read-only reference: open any sheet to read it.'
 })

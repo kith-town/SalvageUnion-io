@@ -35,7 +35,7 @@ const pillRing = (token: HTMLElement) =>
 /** The Mini whose name is `name`, by its name element. */
 function tokenNamed(container: HTMLElement, name: string): HTMLElement {
   const names = [...container.querySelectorAll('.su-entity-mini__name')]
-  const match = names.find((el) => el.firstChild?.textContent === name)
+  const match = names.find(el => el.firstChild?.textContent === name)
   const token = match?.closest<HTMLElement>('.su-entity-mini')
   if (!token) throw new Error(`no Mini named ${name}`)
   return token
@@ -94,7 +94,7 @@ describe('ChoiceRegion — editable entity options', () => {
       <ReferenceEntityCard
         data={bionicSenses()}
         selections={{}}
-        onSelectionChange={(next) => calls.push(next)}
+        onSelectionChange={next => calls.push(next)}
       />
     )
     fireEvent.click(screen.getByRole('button', { name: 'Zoom Optics' }))

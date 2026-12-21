@@ -18,7 +18,7 @@ import { documentHtml } from './pages'
 
 const ASSETS: PageAssets = {
   stylesheet: { href: '/assets/base-CAFEBABE.css' },
-  built: { 'src/assets/map.webp': '/assets/map-F00D.webp' },
+  built: { 'src/assets/map.webp': '/assets/map-F00D.webp' }
 }
 
 type Input = {
@@ -57,7 +57,7 @@ function renderBare(children: ReactNode): string {
         </head>
         <body>{children}</body>
       </html>
-    ),
+    )
   })
 }
 
@@ -82,7 +82,7 @@ describe('document head', () => {
   it('asks its head for the tagline’s hand only on a page that sets it', () => {
     const module = (meta: DocumentMeta) => ({
       pattern: '/',
-      page: () => ({ meta, children: null }),
+      page: () => ({ meta, children: null })
     })
     const render = (meta: DocumentMeta) => renderParts(module(meta), {}, undefined, ASSETS)
     expect(render({ title: 'Home', preloadScriptFont: true }).scriptFont).toBe(true)
@@ -112,8 +112,8 @@ function bareIslands(children: ReactNode) {
           </head>
           <body>{children}</body>
         </html>
-      ),
-    }),
+      )
+    })
   }
   return renderParts(module, {}, undefined, ASSETS).islands
 }
@@ -139,14 +139,14 @@ describe('collected islands', () => {
     // take the first ids and the page's own island follows them.
     const module = { pattern: '/about/', page: () => ({ meta: {}, children: <p>body</p> }) }
     const { islands } = renderParts(module, {}, undefined, ASSETS)
-    expect(Object.values(islands).map((island) => `${island.name}:${island.client}`)).toEqual([
+    expect(Object.values(islands).map(island => `${island.name}:${island.client}`)).toEqual([
       'SearchIsland:interaction',
       'AccountIsland:idle',
       'MobileSearchIsland:interaction',
       'AccountAvatarIsland:idle',
       'MobileNavIsland:interaction',
       'SessionBarIsland:idle',
-      'PeekIsland:interaction',
+      'PeekIsland:interaction'
     ])
     // …and none of them carries props. MobileNavIsland taking zero props is
     // what removed 17.3 MB from the build.
@@ -169,8 +169,8 @@ describe('collected islands', () => {
         props: { q: 'after' },
         hydrate: false,
         trigger: undefined,
-        when: undefined,
-      },
+        when: undefined
+      }
     })
   })
 })
@@ -234,7 +234,7 @@ describe('head assembly from DocumentMeta', () => {
       description: 'The body, for search.',
       ogTitle: 'Scrapper',
       ogDescription: 'Chassis · Tech Level 1 · Workshop Manual · p.104',
-      themeColor: 'var-free-tone',
+      themeColor: 'var-free-tone'
     })
     expect(html).toContain('<title>Scrapper - Chassis - Salvage Union SRD</title>')
     expect(metaContent(html, 'description')).toBe('The body, for search.')
@@ -273,18 +273,18 @@ describe('JSON-LD', () => {
       structuredData: { '@type': 'WebSite', name: 'SRD' },
       additionalStructuredData: [
         { '@type': 'BreadcrumbList', itemListElement: [] },
-        { '@type': 'Product', name: 'Aegis' },
-      ],
+        { '@type': 'Product', name: 'Aegis' }
+      ]
     })
 
     const blocks = [
-      ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
-    ].map((match) => JSON.parse(match[1] ?? 'null') as unknown)
+      ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)
+    ].map(match => JSON.parse(match[1] ?? 'null') as unknown)
 
     expect(blocks).toEqual([
       { '@type': 'WebSite', name: 'SRD' },
       { '@type': 'BreadcrumbList', itemListElement: [] },
-      { '@type': 'Product', name: 'Aegis' },
+      { '@type': 'Product', name: 'Aegis' }
     ])
   })
 })
@@ -294,16 +294,16 @@ describe('the breadcrumb JSON-LD', () => {
     const html = renderAbout({
       breadcrumbs: [
         { name: 'Contents', url: 'https://salvageunion.io/' },
-        { name: 'About', url: 'https://salvageunion.io/about/' },
-      ],
+        { name: 'About', url: 'https://salvageunion.io/about/' }
+      ]
     })
     const [list] = [
-      ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
-    ].map((match) => JSON.parse(match[1] ?? 'null') as { itemListElement: { item: string }[] })
+      ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)
+    ].map(match => JSON.parse(match[1] ?? 'null') as { itemListElement: { item: string }[] })
 
-    expect(list?.itemListElement.map((crumb) => crumb.item)).toEqual([
+    expect(list?.itemListElement.map(crumb => crumb.item)).toEqual([
       'https://salvageunion.io/',
-      'https://salvageunion.io/about/',
+      'https://salvageunion.io/about/'
     ])
     expect(html).toContain('href="/"')
   })
@@ -326,7 +326,7 @@ describe("the 'bare' shell", () => {
             <Island name="OgCardIsland" props={{ slug: 'aegis' }} />
           </body>
         </html>
-      ),
+      )
     })
 
     expect(html).toContain('<title>og card</title>')

@@ -13,7 +13,7 @@ export function ProseSection({ children }: { children: ReactNode }) {
         const held = claims.current.get(term)
         if (held === undefined) claims.current.set(term, by)
         return held === undefined || held === by
-      },
+      }
     }),
     []
   )

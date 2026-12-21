@@ -31,7 +31,7 @@ export type SyntheticItem = {
 const KEY: Record<SyntheticFact['label'], string> = {
   TL: 'tech-level',
   Slots: 'slots',
-  Units: 'units',
+  Units: 'units'
 }
 
 export function syntheticItemModel(item: SyntheticItem): EntityFormModel {
@@ -42,12 +42,12 @@ export function syntheticItemModel(item: SyntheticItem): EntityFormModel {
     name: item.name,
     kind: { label: item.kind, domain: 'gear', note: item.note },
     tone: 'ink',
-    facts: (item.facts ?? []).map((fact) => ({
+    facts: (item.facts ?? []).map(fact => ({
       key: KEY[fact.label],
       label: fact.label,
       short: fact.label,
       value: String(fact.value),
-      group: fact.label === 'TL' ? 'provenance' : 'capacity',
-    })),
+      group: fact.label === 'TL' ? 'provenance' : 'capacity'
+    }))
   })
 }

@@ -29,7 +29,7 @@ function session(live: boolean, calls: string[]): GameSession {
       calls.push('end')
       return true
     },
-    gameId: 'g1',
+    gameId: 'g1'
   }
 }
 
@@ -51,7 +51,7 @@ test('End group session asks first, and ends only on the confirm', async () => {
   expect(calls).toEqual([])
   const dialog = screen.getByRole('alertdialog', { name: 'End the group session?' })
   const confirm = [...dialog.querySelectorAll('button')].find(
-    (b) => b.textContent === 'End group session'
+    b => b.textContent === 'End group session'
   )
   await act(async () => {
     fireEvent.click(confirm as HTMLButtonElement)
@@ -70,7 +70,7 @@ test('Ended from Mediate, the Mediator stays there, and a toast opens the recap 
   })
   const dialog = screen.getByRole('alertdialog', { name: 'End the group session?' })
   const confirm = [...dialog.querySelectorAll('button')].find(
-    (b) => b.textContent === 'End group session'
+    b => b.textContent === 'End group session'
   )
   await act(async () => {
     fireEvent.click(confirm as HTMLButtonElement)
@@ -97,7 +97,7 @@ test('ending with a fight over tidies it in the same press, its boxes ticked (r6
   openRooms('g1')
   serve('g1', {
     mediator: { id: 'mediator', running: { name: 'Ambush at the Pylon' } },
-    opposition: [{ id: 'n1', maxHp: 6, currentHp: 0 }],
+    opposition: [{ id: 'n1', maxHp: 6, currentHp: 0 }]
   })
   const calls: string[] = []
   render(<SessionControl session={session(true, calls)} />)
@@ -111,14 +111,11 @@ test('ending with a fight over tidies it in the same press, its boxes ticked (r6
     (within(dialog).getByRole('checkbox', { name: 'Clear the downed' }) as HTMLInputElement).checked
   ).toBe(true)
   const confirm = [...dialog.querySelectorAll('button')].find(
-    (b) => b.textContent === 'End group session'
+    b => b.textContent === 'End group session'
   )
   await act(async () => {
     fireEvent.click(confirm as HTMLButtonElement)
   })
-  expect(acts.map((a) => [a.name, a.args])).toContainEqual([
-    'mediator.endEncounter',
-    { clear: true },
-  ])
+  expect(acts.map(a => [a.name, a.args])).toContainEqual(['mediator.endEncounter', { clear: true }])
   expect(calls).toEqual(['end'])
 })

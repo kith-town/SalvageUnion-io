@@ -56,14 +56,14 @@ export function* ogCards(): Generator<[string, OgCardTarget]> {
 
 /** How `/og-card/` draws a card, for `pageShots`. */
 export const OG_CARD_SHOTS: Omit<PageShotOptions<OgCardTarget>, 'list' | 'browser'> = {
-  path: (card) => {
+  path: card => {
     const query = new URLSearchParams({ schema: card.schema, item: card.item })
     if (card.pattern) query.set('pattern', card.pattern)
     return `/og-card/?${query}`
   },
-  ready: (card) => `html[data-og-current="${keyOf(card)}"]`,
-  redraw: (card) =>
-    `window.__ogSetEntity(${JSON.stringify(card.schema)}, ${JSON.stringify(card.item)}, ${JSON.stringify(card.pattern ?? '')})`,
+  ready: card => `html[data-og-current="${keyOf(card)}"]`,
+  redraw: card =>
+    `window.__ogSetEntity(${JSON.stringify(card.schema)}, ${JSON.stringify(card.item)}, ${JSON.stringify(card.pattern ?? '')})`
 }
 
 // Imported while the config loads: Vite's module runner, which loads it, is
@@ -78,5 +78,5 @@ export const ogCardPreviews: Previews<OgCardTarget> = pageShots({
     const { chromium } = await playwright
     // As gates' launchBrowser chooses it: Playwright's own, else this checkout's or the image's.
     return chromium.launch({ executablePath: chromeExecutable(chromium.executablePath()) })
-  },
+  }
 })

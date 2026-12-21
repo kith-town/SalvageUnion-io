@@ -8,7 +8,7 @@ import { usePatternElsewhere, usePatternGone } from '../reads'
 const crew = (appIds: string[]) =>
   holdWorkerRead(
     sharedPaths.crewPatterns(),
-    appIds.map((appId) => ({ appId, body: {}, madeBy: 'Sam', gameId: 'g1', gameName: 'The Run' }))
+    appIds.map(appId => ({ appId, body: {}, madeBy: 'Sam', gameId: 'g1', gameName: 'The Run' }))
   )
 
 describe('usePatternGone', () => {
@@ -42,13 +42,13 @@ describe('usePatternElsewhere (r5 D3)', () => {
     chassisRef: 'mule',
     systems: [],
     modules: [],
-    createdAt: '2026-11-01T10:00:00.000Z',
+    createdAt: '2026-11-01T10:00:00.000Z'
   })
 
   test('names a pattern read by its link, or shared by a crew', () => {
     holdWorkerRead(sharedPaths.sheet('pattern', 'link-9'), {
       appId: 'link-9',
-      body: body('link-9', 'Digger'),
+      body: body('link-9', 'Digger')
     })
     holdWorkerRead(sharedPaths.sheet('pattern', 'crew-9'), null)
     holdWorkerRead(sharedPaths.crewPatterns(), [
@@ -57,8 +57,8 @@ describe('usePatternElsewhere (r5 D3)', () => {
         body: body('crew-9', 'Hauler'),
         madeBy: 'Sam',
         gameId: 'g1',
-        gameName: 'The Run',
-      },
+        gameName: 'The Run'
+      }
     ])
     expect(renderHook(() => usePatternElsewhere('link-9', true)).result.current?.name).toBe(
       'Digger'

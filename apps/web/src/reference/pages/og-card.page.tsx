@@ -71,11 +71,11 @@ function page(): PageResult {
           </div>
         </body>
       </html>
-    ),
+    )
   }
 }
 
 export const ogCardPage: PageModule = {
   pattern: '/og-card',
-  page,
+  page
 }

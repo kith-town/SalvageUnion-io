@@ -110,7 +110,7 @@ export function Head({
   labels,
   overflow = 'body',
   top,
-  whole = false,
+  whole = false
 }: HeadProps) {
   // Under a titled strip a Compact is a row.
   const row = useContext(RowDress)
@@ -245,7 +245,7 @@ function asStrip(chips: ReactNode, controls: ReactNode, more: boolean): ReactNod
   if (none(chips) && none(controls)) return undefined
   const tail = more ? <MoreChip key="more" /> : undefined
   const last = (nodes: ReactNode[]) => {
-    const drawn = nodes.filter((node) => !none(node))
+    const drawn = nodes.filter(node => !none(node))
     return drawn.length === 0 ? undefined : drawn.length === 1 ? drawn[0] : drawn
   }
   if (isValidElement<ChipsProps>(chips) && chips.type === Chips) {

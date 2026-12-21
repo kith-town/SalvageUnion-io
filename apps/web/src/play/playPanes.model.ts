@@ -63,12 +63,12 @@ const PLAYER_PANES: readonly PaneSpec<PlayerPane>[] = [
   { value: 'units', label: 'Units', column: 'start' },
   { value: 'act', label: 'Act', column: 'centre' },
   { value: 'crew', label: 'Crew', column: 'end' },
-  { value: 'tables', label: playCopy('rolls'), column: 'end' },
+  { value: 'tables', label: playCopy('rolls'), column: 'end' }
 ]
 
 /** The player's panes in reading order; Crew only in a Game. */
 export function playerPanes(solo: boolean): readonly PaneSpec<PlayerPane>[] {
-  return solo ? PLAYER_PANES.filter((p) => p.value !== 'crew') : PLAYER_PANES
+  return solo ? PLAYER_PANES.filter(p => p.value !== 'crew') : PLAYER_PANES
 }
 
 /**
@@ -81,11 +81,11 @@ export function playerPhonePanes(
   waiting: PlayerPane | null
 ): readonly PaneSpec<PlayerPane>[] {
   const panes: readonly PaneSpec<PlayerPane>[] = [
-    ...playerPanes(solo).filter((p) => p.value !== 'tables'),
+    ...playerPanes(solo).filter(p => p.value !== 'tables'),
     { value: 'feed', label: playCopy('feed'), column: 'end' },
-    { value: 'rules', label: playCopy('rules'), column: 'end' },
+    { value: 'rules', label: playCopy('rules'), column: 'end' }
   ]
-  return panes.map((p) => (p.value === waiting ? { ...p, dot: true } : p))
+  return panes.map(p => (p.value === waiting ? { ...p, dot: true } : p))
 }
 
 /**
@@ -99,20 +99,20 @@ const MEDIATOR_PANES: readonly PaneSpec<MediatorPane>[] = [
   { value: 'table', label: 'Table', column: 'start' },
   { value: 'opposition', label: 'Opposition', column: 'centre' },
   { value: 'tables', label: playCopy('rolls'), column: 'end' },
-  { value: 'propose', label: 'Propose', column: 'end', dock: true },
+  { value: 'propose', label: 'Propose', column: 'end', dock: true }
 ]
 
 /** The session plan and Game notes from Prep (r6 B7): a phone opens them from the ⋯. */
 const MEDIATOR_PLAN: PaneSpec<MediatorPane> = {
   value: 'plan',
   label: mediatorCopy('plan'),
-  column: 'end',
+  column: 'end'
 }
 
 const MEDIATOR_RULES: PaneSpec<MediatorPane> = {
   value: 'rules',
   label: playCopy('rules'),
-  column: 'end',
+  column: 'end'
 }
 
 /**
@@ -123,12 +123,12 @@ export function mediatorPanes(downtime: boolean, wide = false): readonly PaneSpe
   // From `lg` the Plan and the Rules stand in the end column, under the Rolls
   // and above the Propose dock.
   const panes = wide
-    ? MEDIATOR_PANES.flatMap((p) =>
+    ? MEDIATOR_PANES.flatMap(p =>
         p.value === 'propose' ? [MEDIATOR_PLAN, MEDIATOR_RULES, p] : [p]
       )
     : MEDIATOR_PANES
   if (!downtime) return panes
-  return panes.map((p) => (p.value === 'opposition' ? { ...p, label: 'Downtime' } : p))
+  return panes.map(p => (p.value === 'opposition' ? { ...p, label: 'Downtime' } : p))
 }
 
 /** One unit's pinned vitals, under its name. */
@@ -160,7 +160,7 @@ export function pinnedUnits({
   crawler,
   boardedMech,
   activeEffects,
-  downtimeMech = null,
+  downtimeMech = null
 }: PinnedArgs): PinnedUnit[] {
   if (pilot === null) return []
   // In Downtime the numbers a step restores stay on screen too (r4 A10).
@@ -169,8 +169,8 @@ export function pinnedUnits({
     {
       kind: 'pilot',
       name: pilotLabel(pilot),
-      vitals: pilotVitals(pilot, crawler).gauges,
-    },
+      vitals: pilotVitals(pilot, crawler).gauges
+    }
   ]
   if (situation !== 'onFoot' && mech !== null) {
     const s = mechStats(mech, pilot.abilities, activeEffects)
@@ -180,9 +180,9 @@ export function pinnedUnits({
       vitals: [
         { label: 'SP', value: s.sp, max: s.maxSP },
         { label: 'EP', value: s.ep, max: s.maxEP },
-        { label: 'Heat', value: s.heat, max: s.maxHeat },
+        { label: 'Heat', value: s.heat, max: s.maxHeat }
       ],
-      states: reactorStates(mech.conditions),
+      states: reactorStates(mech.conditions)
     })
   }
   return units

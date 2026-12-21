@@ -17,7 +17,7 @@ const COLUMN = {
   maxWidth: '28rem',
   marginInline: 'auto',
   paddingBlock: space[40],
-  paddingInline: space[16],
+  paddingInline: space[16]
 } as const
 
 function pageFor(view: SignInView, title: string): () => PageResult {
@@ -25,25 +25,25 @@ function pageFor(view: SignInView, title: string): () => PageResult {
     meta: {
       title: pageTitle(title),
       description: pagesCopy('signInDescription'),
-      noindex: true,
+      noindex: true
     },
     children: (
       <div className="su-page-body" style={COLUMN}>
         <Island name="SignInIsland" client="only" props={{ view }} />
       </div>
-    ),
+    )
   })
 }
 
 export const signInPage: PageModule = {
   pattern: '/sign-in',
-  page: pageFor('sign-in', pagesCopy('signInTitle')),
+  page: pageFor('sign-in', pagesCopy('signInTitle'))
 }
 export const signUpPage: PageModule = {
   pattern: '/sign-up',
-  page: pageFor('sign-up', pagesCopy('signUpTitle')),
+  page: pageFor('sign-up', pagesCopy('signUpTitle'))
 }
 export const resetPasswordPage: PageModule = {
   pattern: '/reset-password',
-  page: pageFor('reset', pagesCopy('resetPasswordTitle')),
+  page: pageFor('reset', pagesCopy('resetPasswordTitle'))
 }

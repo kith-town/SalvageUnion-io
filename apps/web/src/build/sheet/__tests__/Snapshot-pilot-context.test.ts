@@ -17,7 +17,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   abilityContributions,
   mechMaxSPParts,
-  sumContributions,
+  sumContributions
 } from 'salvageunion-reference/rules'
 
 describe('frozen-sheet pilot context', () => {

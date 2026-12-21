@@ -24,7 +24,7 @@ export function newMechForPilotHref(pilotId: string, gameId: string | null, from
   const search = new URLSearchParams({
     ...(gameId === null ? {} : { game: gameId }),
     pilot: pilotId,
-    ...(fromPlay ? { back: 'play' } : {}),
+    ...(fromPlay ? { back: 'play' } : {})
   })
   return `/mechs/new?${search}`
 }

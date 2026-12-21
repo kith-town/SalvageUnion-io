@@ -24,7 +24,7 @@ export const AdditionalSourceSchema = z
         'Booklet code within a multi-booklet source (e.g. "CR", "PH", "PC", "RR", "AP" for the Salvage Union Starter Set — Core Rulebook / Pilots Handbook / Parts Catalogue / Rules Reference / Asset Pack). Omit for single-volume sources.'
       )
       .optional(),
-    page: PositiveIntegerSchema.describe('Page number in the secondary source book'),
+    page: PositiveIntegerSchema.describe('Page number in the secondary source book')
   })
   .strict()
   .describe('A secondary source where this entity is reprinted (e.g. condensed in a Starter Set)')

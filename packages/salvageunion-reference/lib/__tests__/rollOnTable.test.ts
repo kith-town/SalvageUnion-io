@@ -25,7 +25,7 @@ describe('rollOnTable', () => {
   })
 
   test('columns table: two rolls in column-then-entry order', () => {
-    const columns = SalvageUnionReference.RollTables.all().find((t) => isColumnsTable(t.table))
+    const columns = SalvageUnionReference.RollTables.all().find(t => isColumnsTable(t.table))
     expect(columns).toBeDefined()
     const outcome = rollOnTable(defined(columns).table, fixedRoller(3, 17))
     if (!outcome.success || outcome.kind !== 'columns') throw new Error('expected columns success')
@@ -47,7 +47,7 @@ describe('rollOnTable', () => {
       expect(rollOnTable(defined(bioTalon).table, fixedRoller(roll))).toEqual({
         success: true,
         kind: 'no-effect',
-        roll,
+        roll
       })
     }
     const twenty = rollOnTable(defined(bioTalon).table, fixedRoller(20))
@@ -72,7 +72,7 @@ describe('d20ForTable', () => {
   const dice = {
     names: ['Core Mechanic', 'Morale'],
     rollTable: (name: string) => ({ total: name === 'Morale' ? 17 : 14 }),
-    rollD20: plain,
+    rollD20: plain
   }
 
   test("a named table's die is rollTable's total, whatever the name's case", () => {

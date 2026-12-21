@@ -34,7 +34,7 @@ function define(): Promise<unknown> {
 export function GameKith({
   gameId,
   mediator,
-  kith,
+  kith
 }: {
   gameId: string
   mediator: boolean
@@ -96,7 +96,7 @@ export function GameKith({
 function KithHide({
   gameId,
   hidden,
-  onSide,
+  onSide
 }: {
   gameId: string
   hidden: boolean
@@ -122,7 +122,7 @@ function KithHide({
 function KithSection({
   gameId,
   table,
-  onAnswered,
+  onAnswered
 }: {
   gameId: string
   table: NonNullable<Side['table']>
@@ -147,7 +147,7 @@ function KithSection({
   const onStAnswer = useCallback(
     (event: CustomEvent<CampaignCardAnswerDetail>) => {
       if (next === null || answer.pending) {
-        redraw((n) => n + 1)
+        redraw(n => n + 1)
         return
       }
       void answer.run({ sessionId: next.sessionId, intent: event.detail.answer })

@@ -16,13 +16,13 @@ type Units = Pick<ReturnType<typeof useUnits.getState>, 'pilots' | 'mechs' | 'so
 /** The pilot and mech a crawler started from `origin` takes: the unit, and the other half of its pair. */
 export function crewFor(origin: EntityRef, units: Units): EntityRef[] {
   const pair = units.softLinks.find(
-    (link) =>
+    link =>
       link.type === 'mech-to-pilot' &&
       (origin.type === 'pilot' ? link.to : link.from).id === origin.id
   )
   const other = pair === undefined ? undefined : origin.type === 'pilot' ? pair.from : pair.to
   const held = (ref: EntityRef) =>
-    (ref.type === 'pilot' ? units.pilots : units.mechs).find((unit) => unit.id === ref.id)
+    (ref.type === 'pilot' ? units.pilots : units.mechs).find(unit => unit.id === ref.id)
   const first = held(origin)
   const second = other === undefined ? undefined : held(other)
   const together =

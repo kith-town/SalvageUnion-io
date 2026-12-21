@@ -18,7 +18,7 @@ import type {
   RefObjectChoice,
   RefObjectContentBlock,
   RefObjectDamage,
-  RefObjectTrait,
+  RefObjectTrait
 } from '../../schemas/index'
 import type { StatGroup } from '../types'
 import { ACTION_TYPE_LABELS } from './facts'
@@ -81,7 +81,7 @@ export function formatCost(cost: string | number, currency: string | number | un
  */
 export const MEASURED_KEYWORD_SHORT: Readonly<Record<string, string>> = {
   Damage: 'DMG',
-  Range: 'RNG',
+  Range: 'RNG'
 }
 
 /**
@@ -95,12 +95,12 @@ function rangeBands(range: readonly string[]): string {
 
 /** Traits → cells: "Explosive (1)" is name Explosive, value 1. */
 function traitFacets(traits: RefObjectTrait[]): FacetCell[] {
-  return traits.map((trait) => ({
+  return traits.map(trait => ({
     key: `trait-${trait.type}`,
     label: capitalize(trait.type),
     ...(trait.amount != null ? { value: String(trait.amount) } : {}),
     kind: 'trait' as const,
-    mention: { schemaName: 'traits' as const, name: trait.type },
+    mention: { schemaName: 'traits' as const, name: trait.type }
   }))
 }
 
@@ -116,20 +116,20 @@ export function actionFacets(action: ActionFacets, mechActionType?: string): Fac
       key: 'action-type-mech',
       label: `${formatActionType(mechActionType)} (Mech)`,
       kind: 'action-type',
-      actionType: mechActionType,
+      actionType: mechActionType
     })
     cells.push({
       key: 'action-type',
       label: `${formatActionType(action.actionType)} (Pilot)`,
       kind: 'action-type',
-      actionType: action.actionType,
+      actionType: action.actionType
     })
   } else if (action.actionType) {
     cells.push({
       key: 'action-type',
       label: formatActionType(action.actionType),
       kind: 'action-type',
-      actionType: action.actionType,
+      actionType: action.actionType
     })
   }
   if (action.range && action.range.length > 0) {
@@ -139,7 +139,7 @@ export function actionFacets(action: ActionFacets, mechActionType?: string): Fac
       short: 'RNG',
       value: action.range.join(' / '),
       shortValue: rangeBands(action.range),
-      kind: 'fact',
+      kind: 'fact'
     })
   }
   if (action.damage) {
@@ -149,7 +149,7 @@ export function actionFacets(action: ActionFacets, mechActionType?: string): Fac
       short: 'DMG',
       // "4 SP": the amount and the pool it comes off are two facts.
       value: [action.damage.amount, action.damage.damageType].filter(Boolean).join(' '),
-      kind: 'fact',
+      kind: 'fact'
     })
   }
   if (action.traits) cells.push(...traitFacets(action.traits))
@@ -205,7 +205,7 @@ export function facetCells(options: {
       : undefined
   const foldedCells = foldedAction ? actionFacets(foldedAction, mechActionType) : []
   const entityTraitCells = traitFacets(getTraits(entity) ?? []).filter(
-    (cell) => !foldedCells.some((folded) => folded.key === cell.key)
+    cell => !foldedCells.some(folded => folded.key === cell.key)
   )
   const requirements = classRequirements(entity)
   const requirementCells: FacetCell[] =
@@ -218,8 +218,8 @@ export function facetCells(options: {
             short: 'REQ',
             // A disjunction: a pilot advances from ONE of the trees.
             value: requirements.join(' or '),
-            kind: 'fact',
-          },
+            kind: 'fact'
+          }
         ]
       : []
   const population = populationRange(entity)
@@ -231,8 +231,8 @@ export function facetCells(options: {
           short: 'POP',
           value: population,
           kind: 'fact',
-          group: 'capacity',
-        },
+          group: 'capacity'
+        }
       ]
     : []
   const baseCells = action
@@ -248,18 +248,18 @@ export function facetCells(options: {
   const resolvable = { content: dvContent, traits: getTraits(entity) ?? [], choices }
   const resolved = resolveChoiceView(resolvable, options.selections ?? {})
   const base = resolveChoiceView(resolvable, {})
-  const baseTraits = new Set(base.traits.map((t) => String(t.type).toLowerCase()))
+  const baseTraits = new Set(base.traits.map(t => String(t.type).toLowerCase()))
   const addedTraitCells = traitFacets(
-    resolved.traits.filter((t) => !baseTraits.has(String(t.type).toLowerCase()))
-  ).map((cell) => ({ ...cell, modified: true as const }))
+    resolved.traits.filter(t => !baseTraits.has(String(t.type).toLowerCase()))
+  ).map(cell => ({ ...cell, modified: true as const }))
   const baseValues = new Map(
     base.datavalues
-      .filter((d) => d.label != null)
-      .map((d) => [String(d.label).toLowerCase(), formatDataValue(d)])
+      .filter(d => d.label != null)
+      .map(d => [String(d.label).toLowerCase(), formatDataValue(d)])
   )
-  const taken = new Set(baseCells.map((c) => c.label.toLowerCase()))
+  const taken = new Set(baseCells.map(c => c.label.toLowerCase()))
   const datavalueCells = resolved.datavalues
-    .filter((d) => d.label != null && !taken.has(String(d.label).toLowerCase()))
+    .filter(d => d.label != null && !taken.has(String(d.label).toLowerCase()))
     .map((d): FacetCell => {
       const label = String(d.label)
       const perTechLevel = options.perTechLevelByLabel.get(label.toLowerCase())
@@ -285,7 +285,7 @@ export function facetCells(options: {
         ...(schemaName
           ? { kind: 'trait' as const, mention: { schemaName, name: label } }
           : { kind: 'fact' as const, short: label }),
-        ...(changed ? { modified: true as const } : {}),
+        ...(changed ? { modified: true as const } : {})
       }
     })
   return orderTraits([...baseCells, ...addedTraitCells, ...datavalueCells])
@@ -300,11 +300,11 @@ export function facetCells(options: {
 function orderTraits(cells: FacetCell[]): FacetCell[] {
   const rank = (cell: FacetCell) => (cell.label.toLowerCase() === 'uses' ? 1 : 0)
   const traits = cells
-    .filter((cell) => cell.kind === 'trait')
+    .filter(cell => cell.kind === 'trait')
     .sort(
       (a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label, 'en', { sensitivity: 'base' })
     )
-  return [...cells.filter((cell) => cell.kind !== 'trait'), ...traits]
+  return [...cells.filter(cell => cell.kind !== 'trait'), ...traits]
 }
 
 /**

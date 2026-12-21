@@ -33,7 +33,7 @@ const serverWrites: { name: string; args: Record<string, unknown> }[] = []
 const serverMocks = await installServerMocks({
   call: (name, args) => {
     serverWrites.push({ name, args: args as Record<string, unknown> })
-  },
+  }
 })
 
 const { Roster } = await import('../Roster')
@@ -47,7 +47,7 @@ const { forgetTableState, serveTableState } = await import('../../../replica/tab
 
 const GAMES = [
   { _id: 'g1', name: 'Union Crawler #430', mediator: false, tableRunner: false },
-  { _id: 'g2', name: 'The Long Haul', mediator: true, tableRunner: true },
+  { _id: 'g2', name: 'The Long Haul', mediator: true, tableRunner: true }
 ]
 
 const GAME_G1 = {
@@ -56,7 +56,7 @@ const GAME_G1 = {
   memberCount: 2,
   crawlerName: null,
   pilotCount: 2,
-  mechCount: 0,
+  mechCount: 0
 }
 
 /** g1 as its room serves it: one pilot of mine, one of a crewmate's. */
@@ -66,18 +66,18 @@ const LISTING = {
       _id: 's-theirs',
       appId: 'a-theirs',
       ownerId: 'u-bly',
-      body: { id: 'a-theirs', name: 'Ash' },
+      body: { id: 'a-theirs', name: 'Ash' }
     },
     {
       _id: 's-mine',
       appId: 'a-mine',
       ownerId: 'u-me',
-      body: { id: 'a-mine', name: 'Roach-Boy' },
-    },
+      body: { id: 'a-mine', name: 'Roach-Boy' }
+    }
   ],
   mechs: [],
   crawlers: [],
-  softLinks: [],
+  softLinks: []
 }
 
 function answers(over: QueryAnswers = {}): QueryAnswers {
@@ -90,7 +90,7 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
     'ops.pending': [],
     'downtime.state': { running: false, stepIndex: null, completedBy: [], upkeepSpent: false },
     'mediator.amMediator': false,
-    ...over,
+    ...over
   }
 }
 
@@ -139,7 +139,7 @@ async function renderHub(): Promise<void> {
 async function settle(done: () => boolean): Promise<void> {
   for (let i = 0; i < 100 && !done(); i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
 }
@@ -160,8 +160,8 @@ describe('Training Bay: everything you own', () => {
     expect(within(pilots).getByText('Roach-Boy')).toBeTruthy()
     expect(within(pilots).getByText('Mira Cole')).toBeTruthy()
     const games = pilots.querySelectorAll('a[href^="/campaigns/"]')
-    expect([...games].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Union Crawler #430', '/campaigns/g1'],
+    expect([...games].map(a => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Union Crawler #430', '/campaigns/g1']
     ])
     // A unit in no Game leaves the column empty: never "Unassigned".
     expect(within(pilots).queryByText('Unassigned')).toBeNull()
@@ -186,12 +186,12 @@ describe('Training Bay: everything you own', () => {
       chassisRef: 'scrapper',
       systems: [],
       modules: [],
-      createdAt: '2026-01-01T00:00:00.000Z',
+      createdAt: '2026-01-01T00:00:00.000Z'
     })
     serveTableState('account', {
       sharing: [
-        { appId: 'pat-tow-rig', body: { visibility: 'link', gameName: null, builtCount: 2 } },
-      ],
+        { appId: 'pat-tow-rig', body: { visibility: 'link', gameName: null, builtCount: 2 } }
+      ]
     })
     await renderHub()
 
@@ -225,10 +225,10 @@ describe('Move to a Game…', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(useUnits.getState().get('pilot', 'p-shelf')?.gameId).toBe('g1')
     expect(useUnits.getState().list('pilot')).toHaveLength(1)
-    expect(serverWrites.find((w) => w.name === 'entities.move')?.args).toEqual({
+    expect(serverWrites.find(w => w.name === 'entities.move')?.args).toEqual({
       kind: 'pilot',
       appId: 'p-shelf',
-      gameId: 'g1',
+      gameId: 'g1'
     })
     // Still in the Training Bay, now named by its Game.
     const pilots = screen.getByRole('region', { name: 'Pilots' })

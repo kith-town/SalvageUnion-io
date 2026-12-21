@@ -35,5 +35,5 @@ export const sharedPaths = {
   /** `GET`: the patterns crewmates shared with the reader's Games. */
   crewPatterns: () => `${SHARED_PATH}/crew-patterns`,
   /** `GET`: the patterns crewmates shared with one of the reader's Games. */
-  gamePatterns: (gameId: string) => `${SHARED_PATH}/games/${part(gameId)}/patterns`,
+  gamePatterns: (gameId: string) => `${SHARED_PATH}/games/${part(gameId)}/patterns`
 } as const

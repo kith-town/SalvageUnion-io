@@ -92,7 +92,7 @@ export function useEntityChoices<T extends EntityType>(
       const fresh = storeState.get(entityType, entityId)
       const prevAll = (fresh?.[field] as Record<string, ChoiceSelections> | undefined) ?? {}
       const patch = {
-        [field]: { ...prevAll, [itemSlug]: next },
+        [field]: { ...prevAll, [itemSlug]: next }
       } as Partial<EntityForType<T>>
       runWrite(() => storeState.update(entityType, entityId, patch, LIVE_SHEET_MANUAL))
     },

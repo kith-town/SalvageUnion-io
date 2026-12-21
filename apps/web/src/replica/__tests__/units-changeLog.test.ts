@@ -16,7 +16,7 @@ import { installServerMocks } from '../../components/__tests__/serverMock'
 type Sent = { gameId: string | null; op: OpInput }
 
 /** Each op the rooms took, with the Game whose room it went to. */
-const sent = (): Sent[] => roomOps.flatMap(({ gameId, ops }) => ops.map((op) => ({ gameId, op })))
+const sent = (): Sent[] => roomOps.flatMap(({ gameId, ops }) => ops.map(op => ({ gameId, op })))
 
 const serverMocks = await installServerMocks()
 
@@ -43,7 +43,7 @@ const basePilotInput = {
   keepsake: 'A compass.',
   appearance: 'Tall.',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 beforeEach(() => {
@@ -55,10 +55,10 @@ async function seedPilot() {
   return useUnits.getState().create('pilot', basePilotInput)
 }
 
-const opsFor = (id: string) => sent().filter((s) => s.op.unitId === id)
+const opsFor = (id: string) => sent().filter(s => s.op.unitId === id)
 /** The fields an op writes, the bookkeeping stamp aside. */
 const fields = (s: Sent | undefined) =>
-  Object.keys(s?.op.patch ?? {}).filter((f) => f !== 'updatedAt')
+  Object.keys(s?.op.patch ?? {}).filter(f => f !== 'updatedAt')
 
 describe('ops — the write-through chokepoint', () => {
   test('an update sends one op naming only what moved, tagged and made against the copy held', async () => {
@@ -91,11 +91,11 @@ describe('ops — the write-through chokepoint', () => {
     await store.update('pilot', pilot.id, { callsign: 'B' }, LIVE_SHEET_OVERRIDE)
     await store.update('pilot', pilot.id, { callsign: 'C' }, PLAY_TXN)
 
-    const ops = opsFor(pilot.id).map((s) => s.op)
-    expect(ops.map((o) => o.patch.callsign)).toEqual(['A', 'B', 'C'])
-    expect(ops.map((o) => o.baseSeq)).toEqual([0, 0, 0])
-    expect(ops.map((o) => o.kind)).toEqual(['manual', 'override', 'transaction'])
-    expect(new Set(ops.map((o) => o.id)).size).toBe(3)
+    const ops = opsFor(pilot.id).map(s => s.op)
+    expect(ops.map(o => o.patch.callsign)).toEqual(['A', 'B', 'C'])
+    expect(ops.map(o => o.baseSeq)).toEqual([0, 0, 0])
+    expect(ops.map(o => o.kind)).toEqual(['manual', 'override', 'transaction'])
+    expect(new Set(ops.map(o => o.id)).size).toBe(3)
   })
 
   test('a cleared field travels as unset', async () => {

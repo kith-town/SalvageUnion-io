@@ -8,7 +8,7 @@
  */
 export const WORKERS = [
   { app: 'web', ciFilter: 'web' },
-  { app: 'discord-bot', ciFilter: 'workers' },
+  { app: 'discord-bot', ciFilter: 'workers' }
 ] as const
 
 /** `WORKERS` as repo-relative app directories, e.g. `apps/web`. */

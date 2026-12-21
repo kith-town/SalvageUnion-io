@@ -137,8 +137,8 @@ export function lastVisitLines(
   const all = units
     .flatMap(({ name, changes }) =>
       changes
-        .filter((change) => change.from === 'play' && change.ts < before)
-        .map((change) => ({ name, change }))
+        .filter(change => change.from === 'play' && change.ts < before)
+        .map(change => ({ name, change }))
     )
     .sort((a, b) => b.change.ts - a.change.ts)
   const visit: typeof all = []
@@ -148,7 +148,7 @@ export function lastVisitLines(
     visit.push(each)
   }
   return visit.slice(0, LAST_LINES).map(({ name, change }) => {
-    const said = change.lines.map((line) =>
+    const said = change.lines.map(line =>
       'text' in line
         ? line.text
         : `${line.label.replace(/^Current /, '')} ${line.before}→${line.after}`
@@ -156,7 +156,7 @@ export function lastVisitLines(
     return {
       key: `last:${change.id}`,
       ts: change.ts,
-      text: [name, ...said, ...(change.did ? [change.did] : [])].join(' · '),
+      text: [name, ...said, ...(change.did ? [change.did] : [])].join(' · ')
     }
   })
 }
@@ -174,7 +174,7 @@ const OWN: ReadonlySet<TableEvent['kind']> = new Set([
   'session',
   'downtime',
   'join',
-  'stop',
+  'stop'
 ])
 
 /**
@@ -191,7 +191,7 @@ const DID = [
   ' declined: ',
   ' undid: ',
   ` ${playCopy('saidJoined')}`,
-  ` ${playCopy('saidLiftedStop')}`,
+  ` ${playCopy('saidLiftedStop')}`
 ] as const
 
 /** "Mara proposes Bonesaw HP → 5", or a line from before names were said, "Mediator proposes …". */
@@ -217,16 +217,16 @@ function asMine(e: TableEvent): string {
  * its player reads it (r7 A5): "You use Red Laser", as their rolls say "You".
  */
 const SEAT_ACTS: readonly [RegExp, (what: string) => string][] = [
-  [/^.+? boards (.+)$/, (mech) => playCopy('youBoard', { mech })],
+  [/^.+? boards (.+)$/, mech => playCopy('youBoard', { mech })],
   [/^.+? climbs out, on foot$/, () => playCopy('youClimbOut')],
   [/^.+? ejects$/, () => playCopy('youEject')],
-  [/^.+? uses (.+)$/, (what) => playCopy('youUse', { what })],
-  [/^.+? switches (.+)$/, (what) => playCopy('youSwitch', { what })],
+  [/^.+? uses (.+)$/, what => playCopy('youUse', { what })],
+  [/^.+? switches (.+)$/, what => playCopy('youSwitch', { what })],
   [/^.+? ended their turn$/, () => playCopy('youEndedTurn')],
   // The Mediator's own "Mara gave Razor the turn" (r8 A4).
-  [/^.+? gave (.+) the turn$/, (who) => playCopy('youGaveTurn', { who })],
+  [/^.+? gave (.+) the turn$/, who => playCopy('youGaveTurn', { who })],
   [/^.+? moved their Scrap$/, () => playCopy('youMovedScrap')],
-  [/^.+? · (.+: not applied)$/, (what) => `${playCopy('feedYou')} · ${what}`],
+  [/^.+? · (.+: not applied)$/, what => `${playCopy('feedYou')} · ${what}`]
 ]
 
 /** The seat acts a player's own line is reworded in. */
@@ -286,7 +286,7 @@ export function mineText(roll: PlayRoll, hidden = roll.private === true): string
     roll.label,
     ...(roll.rolls.length > 0 ? [roll.rolls.join(', ')] : []),
     ...(roll.outcome ? [roll.outcome] : []),
-    ...(hidden ? [playCopy('privateRoll')] : []),
+    ...(hidden ? [playCopy('privateRoll')] : [])
   ].join(' · ')
 }
 
@@ -338,12 +338,12 @@ function groupActions(
     // The span ends at the same actor's next use.
     const next = [...entries]
       .reverse()
-      .find((e) => mine(e) && e.ts >= use.ts && sources.get(e.key)?.kind === 'action')
+      .find(e => mine(e) && e.ts >= use.ts && sources.get(e.key)?.kind === 'action')
     const end = Math.min(use.ts + ACTION_SPAN_MS, next?.ts ?? Number.POSITIVE_INFINITY)
     // A spend just before a use is that use's (r8 A7): the nearest use after it claims it.
     const usesAfter = (e: FeedEntry) =>
       entries.filter(
-        (u) =>
+        u =>
           sources.get(u.key)?.kind === 'action' &&
           sources.get(u.key)?.actor === from.actor &&
           u.ts >= e.ts &&
@@ -351,25 +351,25 @@ function groupActions(
       )
     const claims = (e: FeedEntry) => {
       if (e.ts < use.ts)
-        return e.ts >= use.ts - COST_LEAD_MS && usesAfter(e).every((u) => u.ts >= use.ts)
-      return e.ts <= end && usesAfter(e).every((u) => u.key === use.key)
+        return e.ts >= use.ts - COST_LEAD_MS && usesAfter(e).every(u => u.ts >= use.ts)
+      return e.ts <= end && usesAfter(e).every(u => u.key === use.key)
     }
     const after = (e: FeedEntry) => !folded.has(e.key) && mine(e) && claims(e)
     const rolled = [...entries]
       .reverse()
       .find(
-        (e) =>
+        e =>
           after(e) &&
           (e.kind === 'roll' || (e.kind === 'mine' && e.roll.rolls.length > 0)) &&
           e.text.includes(` · ${name} · `)
       )
     const until = rolled?.ts ?? end
     const costs = entries.filter(
-      (e) =>
+      e =>
         after(e) && e.ts <= until && sources.get(e.key)?.kind === 'vitals' && COST_LINE.test(e.text)
     )
     if (rolled === undefined && costs.length === 0) continue
-    const detail = costs.reverse().map((e) => e.text)
+    const detail = costs.reverse().map(e => e.text)
     for (const e of costs) folded.add(e.key)
     if (rolled === undefined) {
       grouped.set(use.key, { ...use, detail })
@@ -378,7 +378,7 @@ function groupActions(
     folded.add(use.key)
     grouped.set(rolled.key, { ...rolled, lead: use.text, detail })
   }
-  return entries.filter((e) => !folded.has(e.key)).map((e) => grouped.get(e.key) ?? e)
+  return entries.filter(e => !folded.has(e.key)).map(e => grouped.get(e.key) ?? e)
 }
 
 /** How near in time the table's line for my own change and this screen's are. */
@@ -392,20 +392,20 @@ export function playFeedEntries({
   mine,
   rollerName,
   viewerId = null,
-  last = [],
+  last = []
 }: FeedSources): FeedEntry[] {
   const said = (e: TableEvent) => tableLine(e, viewerId)
   const echoKey = (r: PlayRoll) => `${r.at}|${playRollDescription(rollerName, r)}`
   // A line in a slot reaches the log without dice (r6 D3), so its copy is an echo too.
-  const echoes = new Set(mine.filter((r) => isDiceRoll(r) || r.slot !== undefined).map(echoKey))
+  const echoes = new Set(mine.filter(r => isDiceRoll(r) || r.slot !== undefined).map(echoKey))
   // The log's copy of a roll this screen holds: its id is what Reveal names,
   // and it says whether the roll is private still.
   const copies = new Map(
-    (events ?? []).filter((e) => e.kind === 'roll').map((e) => [`${e.ts}|${e.text}`, e])
+    (events ?? []).filter(e => e.kind === 'roll').map(e => [`${e.ts}|${e.text}`, e])
   )
   const pending: FeedEntry[] = [...proposals]
     .sort((a, b) => b.ts - a.ts)
-    .map((p) => ({
+    .map(p => ({
       kind: 'proposal',
       key: `proposal-${p._id}`,
       ts: p.ts,
@@ -413,10 +413,10 @@ export function playFeedEntries({
       change: proposalWhat(p),
       text: playCopy('mediatorProposes', {
         name: p.byName ?? playCopy('feedMediator'),
-        what: proposalWhat(p),
+        what: proposalWhat(p)
       }),
       proposal: p,
-      reason: p.reason,
+      reason: p.reason
     }))
   // A roll of mine this screen no longer holds (made before a reload, or on
   // another screen) still reads as mine. The room says whose each event is, so
@@ -427,7 +427,7 @@ export function playFeedEntries({
     if (viewerId !== null && typeof actorId === 'string' && actorId !== viewerId) return description
     // Known to be mine, whatever name this screen rolls under: a Mediator's on their pilot's Play.
     const known = viewerId !== null && actorId === viewerId
-    const prefix = prefixes.slice(0, known ? 2 : 1).find((p) => description.startsWith(p))
+    const prefix = prefixes.slice(0, known ? 2 : 1).find(p => description.startsWith(p))
     return prefix === undefined ? description : `You · ${description.slice(prefix.length)}`
   }
   // A private roll says so on the Feeds that may read it (the Mediators').
@@ -437,25 +437,25 @@ export function playFeedEntries({
       : mineAs(description, actorId)
   // The table's line for a proposal still awaiting my answer: the entry with
   // Accept and Decline says it (r4 B5). The room stamps both with one time.
-  const awaiting = new Set(proposals.map((p) => p.ts))
+  const awaiting = new Set(proposals.map(p => p.ts))
   const asked = (e: TableEvent) =>
     e.kind === 'proposal' && awaiting.has(e.ts) && PROPOSES.test(e.text)
   // My own change this screen wrote says itself: the table's line for it is not said twice (r5 A9).
-  const changes = mine.filter((r) => !isDiceRoll(r))
+  const changes = mine.filter(r => !isDiceRoll(r))
   const saidHere = (e: TableEvent) =>
     e.kind === 'vitals' &&
     viewerId !== null &&
     e.actorId === viewerId &&
-    changes.some((r) => Math.abs(r.at - e.ts) <= SAME_CHANGE_MS)
+    changes.some(r => Math.abs(r.at - e.ts) <= SAME_CHANGE_MS)
   const sources = new Map<string, Source>()
   for (const e of events ?? []) sources.set(`event-${e._id}`, { actor: e.actorId, kind: e.kind })
   for (const r of mine) sources.set(r.id, { actor: viewerId, kind: 'mine' })
   const logged: FeedEntry[] =
     events !== null
       ? events
-          .filter((e) => !asked(e))
-          .filter((e) => !saidHere(e))
-          .filter((e) => e.kind !== 'roll' || !echoes.has(`${e.ts}|${e.text}`))
+          .filter(e => !asked(e))
+          .filter(e => !saidHere(e))
+          .filter(e => e.kind !== 'roll' || !echoes.has(`${e.ts}|${e.text}`))
           .map(
             (e): FeedEntry => ({
               kind: e.kind === 'roll' || e.kind === 'alert' ? e.kind : 'event',
@@ -463,18 +463,18 @@ export function playFeedEntries({
               ts: e.ts,
               text: e.kind === 'roll' ? rollText(e.text, e.private, e.actorId) : said(e),
               ...keptOf(e),
-              ...(viewerId !== null && e.actorId === viewerId ? { own: true as const } : {}),
+              ...(viewerId !== null && e.actorId === viewerId ? { own: true as const } : {})
             })
           )
       : [
           ...(rolls ?? [])
-            .filter((r) => !echoes.has(`${r.ts}|${r.description}`))
+            .filter(r => !echoes.has(`${r.ts}|${r.description}`))
             .map(
               (r): FeedEntry => ({
                 kind: 'roll',
                 key: `roll-${r._id}`,
                 ts: r.ts,
-                text: rollText(r.description, r.private),
+                text: rollText(r.description, r.private)
               })
             ),
           ...alerts.map(
@@ -482,9 +482,9 @@ export function playFeedEntries({
               kind: 'alert',
               key: `alert-${a._id}`,
               ts: a.ts,
-              text: `Mediator · ${a.message}`,
+              text: `Mediator · ${a.message}`
             })
-          ),
+          )
         ]
   const rest: FeedEntry[] = [
     ...logged,
@@ -496,15 +496,15 @@ export function playFeedEntries({
         ts: r.at,
         text: mineText(r, copy === undefined ? r.private === true : copy.private === true),
         roll: r,
-        ...(copy === undefined ? {} : keptOf(copy)),
+        ...(copy === undefined ? {} : keptOf(copy))
       }
-    }),
+    })
   ].sort((a, b) => b.ts - a.ts)
   const lastTime = last.map(
     (line, i): FeedEntry => ({
       kind: 'last',
       ...line,
-      ...(i === 0 ? { first: true as const } : {}),
+      ...(i === 0 ? { first: true as const } : {})
     })
   )
   return [...pending, ...(events === null ? rest : groupActions(rest, sources)), ...lastTime]

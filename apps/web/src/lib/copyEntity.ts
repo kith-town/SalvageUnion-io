@@ -91,7 +91,7 @@ function numberedFrom(name: string, taken: readonly string[]): string {
 }
 
 /** The names on a shelf, as `copyName` takes them. */
-export const namesOn = (rows: readonly { name: string }[]): string[] => rows.map((row) => row.name)
+export const namesOn = (rows: readonly { name: string }[]): string[] => rows.map(row => row.name)
 
 /**
  * Build the create-input for a copy of `source`, destined for the copier's shelf.
@@ -137,7 +137,7 @@ const PLAYED_MECH_FIELDS = [
   'currentEP',
   'currentHeat',
   'systemConditions',
-  'moduleConditions',
+  'moduleConditions'
 ] as const
 
 /**

@@ -11,7 +11,7 @@ export const Route = createFileRoute('/starter/')({
   head: () => ({ meta: [{ title: STARTER_SET_TITLE }] }),
   validateSearch: (search: Record<string, unknown>): { copy?: string } =>
     typeof search.copy === 'string' ? { copy: search.copy } : {},
-  component: StarterSetRoute,
+  component: StarterSetRoute
 })
 
 function StarterSetRoute() {

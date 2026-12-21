@@ -20,7 +20,7 @@ export async function serveRoot(request: Request, assets: Assets): Promise<Respo
   return (
     (await serveActivityLaunch(request, assets, {
       appPath: `${APP_BASE}/`,
-      rewrite: hideUnionBar,
+      rewrite: hideUnionBar
     })) ?? assets.fetch(request)
   )
 }

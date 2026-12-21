@@ -52,7 +52,7 @@ export function RollMini({
   onRoll,
   peekAt,
   toggle,
-  size = 'mini',
+  size = 'mini'
 }: {
   /** The table's name, on the cut-out. */
   name: string

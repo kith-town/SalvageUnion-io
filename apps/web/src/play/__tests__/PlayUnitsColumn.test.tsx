@@ -19,7 +19,7 @@ import {
   crawlerFixture,
   mechFixture,
   pilotFixture,
-  softLinkFixture,
+  softLinkFixture
 } from '../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../components/__tests__/serverMock'
 import type { BoardOption } from '../boardMenu.model'
@@ -41,14 +41,14 @@ const MECH = 'units-buzzard'
 const SPARE = 'units-old-faithful'
 const CRAWLER = 'units-tenacity'
 const GAME_CRAWLER = 'units-game-crawler'
-const RESTORE_STEP = downtimeGuideSteps().findIndex((s) => s.name === RESTORE_STEP_NAME)
+const RESTORE_STEP = downtimeGuideSteps().findIndex(s => s.name === RESTORE_STEP_NAME)
 
 const pilot = pilotFixture({
   id: PILOT,
   name: 'Bonesaw',
   callsign: 'Bonesaw',
   currentHP: 7,
-  currentAP: 3,
+  currentAP: 3
 })
 
 beforeAll(async () => {
@@ -63,7 +63,7 @@ beforeAll(async () => {
       chassisRef: 'mule',
       currentSP: 5,
       currentEP: 2,
-      currentHeat: 3,
+      currentHeat: 3
     })
   )
   await store.adopt('mech', mechFixture({ id: SPARE, name: 'Old Faithful', chassisRef: 'mule' }))
@@ -78,8 +78,8 @@ beforeAll(async () => {
         { bayRef: 'med-bay' },
         { bayRef: 'pilot-bay', condition: 'damaged' },
         { bayRef: 'storage-bay' },
-        { bayRef: 'trading-bay' },
-      ],
+        { bayRef: 'trading-bay' }
+      ]
     })
   )
   await store.adopt('softLink', softLinkFixture('mech-to-pilot', MECH, PILOT, 'units-l1'))
@@ -102,7 +102,7 @@ const yours = (mechId: string, name: string): BoardOption => ({
   serverId: null,
   name,
   state: 'yours',
-  note: null,
+  note: null
 })
 
 /** A `Play` as `usePlaySituation` would hand it, with its writes recorded. */
@@ -111,7 +111,7 @@ function playFor({
   gameId = null,
   mediator = false,
   stepIndex = null,
-  pilotRecord = pilot,
+  pilotRecord = pilot
 }: {
   situation: Situation
   gameId?: string | null
@@ -128,7 +128,7 @@ function playFor({
       pilotId: pilotRecord.id,
       gameId,
       gameName: gameId ? 'The Rust Belt Run' : null,
-      mediator,
+      mediator
     },
     pilot: pilotRecord,
     situation,
@@ -136,7 +136,7 @@ function playFor({
     boardedMechId: boarded ? MECH : null,
     mechs: [yours(MECH, 'Buzzard'), yours(SPARE, 'Old Faithful')],
     setOnFoot: () => {},
-    board: (mechId) => boards.push(mechId),
+    board: mechId => boards.push(mechId),
     assignAndBoard: () => {},
     canChangeDowntime: gameId === null || mediator,
     startDowntime: () => {},
@@ -149,7 +149,7 @@ function playFor({
         stepIndex,
         completedBy: [],
         upkeepSpent: false,
-        members: [],
+        members: []
       },
       locked: gameId !== null && !mediator,
       begin: () => {},
@@ -160,10 +160,10 @@ function playFor({
       markStepDone: gameId === null ? async () => true : null,
       healAgain: null,
       claim: async () => true,
-      moveScrap: null,
+      moveScrap: null
     },
     canWrite: true,
-    readOnly: null,
+    readOnly: null
   }
   return { play, seatCalls: seat.calls, boards }
 }
@@ -171,7 +171,7 @@ function playFor({
 const CONNECTED = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 } as const
 
 async function renderColumn(play: Play, show?: (target: SheetTarget) => void) {
@@ -198,10 +198,10 @@ describe('the Units column (play.md §4)', () => {
     setQueryAnswers({})
     await renderColumn(playFor({ situation: 'onFoot' }).play)
     expect(screen.getByRole('heading', { level: 2, name: 'Units' })).toBeTruthy()
-    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
+    expect(screen.getAllByRole('region').map(r => r.getAttribute('aria-label'))).toEqual([
       'Pilot: Bonesaw',
       'Mech: Buzzard',
-      'Crawler: Tenacity',
+      'Crawler: Tenacity'
     ])
   })
 
@@ -231,7 +231,7 @@ describe('the Units column (play.md §4)', () => {
     expect(
       within(mechBox)
         .getAllByRole('button')
-        .map((b) => b.textContent)
+        .map(b => b.textContent)
     ).toEqual(['Board'])
 
     fireEvent.click(within(mechBox).getByRole('button', { name: 'Board Buzzard' }))
@@ -313,7 +313,7 @@ describe('the Units column (play.md §4)', () => {
     expect(
       within(bays)
         .getAllByRole('listitem')
-        .map((li) => li.textContent)
+        .map(li => li.textContent)
     ).toEqual(['Pilot Bay · damaged', 'Mech Bay', 'Med Bay', 'Storage Bay', 'Trading Bay'])
   })
 })
@@ -328,16 +328,16 @@ describe('in a Game', () => {
       {
         _id: 'r-crawler',
         appId: GAME_CRAWLER,
-        body: crawlerFixture({ id: GAME_CRAWLER, name: 'The Long Haul', techLevel: 3 }),
-      },
+        body: crawlerFixture({ id: GAME_CRAWLER, name: 'The Long Haul', techLevel: 3 })
+      }
     ],
     softLinks: [
       {
         type: 'pilot-to-crawler',
         from: { type: 'pilot', id: 'units-rook' },
-        to: { type: 'crawler', id: GAME_CRAWLER },
-      },
-    ],
+        to: { type: 'crawler', id: GAME_CRAWLER }
+      }
+    ]
   }
   const rook = pilotFixture({ id: 'units-rook', name: 'Rook' })
 
@@ -365,7 +365,7 @@ describe('in a Game', () => {
 describe('Sheet', () => {
   test('on the player’s screen, puts the unit’s sheet on the screen (play.md §18)', async () => {
     const shown: SheetTarget[] = []
-    await renderColumn(playFor({ situation: 'onFoot' }).play, (t) => shown.push(t))
+    await renderColumn(playFor({ situation: 'onFoot' }).play, t => shown.push(t))
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Open Bonesaw’s sheet' }))
     })
@@ -375,12 +375,10 @@ describe('Sheet', () => {
   test('a pilot’s companion is a Mini under the pilot; tapping it puts its card on the screen', async () => {
     const withCompanion = {
       ...pilot,
-      partners: [
-        { id: 'pt-rex', hostRef: 'mecha-companion', hostSchema: 'equipment', name: 'Rex' },
-      ],
+      partners: [{ id: 'pt-rex', hostRef: 'mecha-companion', hostSchema: 'equipment', name: 'Rex' }]
     } as Pilot
     const shown: SheetTarget[] = []
-    await renderColumn(playFor({ situation: 'onFoot', pilotRecord: withCompanion }).play, (t) =>
+    await renderColumn(playFor({ situation: 'onFoot', pilotRecord: withCompanion }).play, t =>
       shown.push(t)
     )
     const list = screen.getByRole('list', { name: 'Bonesaw’s companions' })
@@ -388,7 +386,7 @@ describe('Sheet', () => {
       fireEvent.click(within(list).getByRole('button', { name: 'Open Rex’s sheet' }))
     })
     expect(shown).toEqual([
-      { kind: 'partner', id: 'pt-rex', name: 'Rex', host: { kind: 'pilot', id: PILOT } },
+      { kind: 'partner', id: 'pt-rex', name: 'Rex', host: { kind: 'pilot', id: PILOT } }
     ])
   })
 

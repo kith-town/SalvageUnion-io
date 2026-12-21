@@ -30,11 +30,11 @@ function containerTextOf(reply: ReplyArg): string {
   const container = reply.components?.[0] as { components: unknown[] } | undefined
   if (!container) throw new Error('expected a container on the reply')
   return container.components
-    .flatMap((c) => {
+    .flatMap(c => {
       const node = c as { content?: string; components?: { content?: string }[] }
       if (node.content !== undefined) return [node.content]
       // a section's text lives one level down, beside its thumbnail accessory
-      return (node.components ?? []).map((t) => t.content ?? '')
+      return (node.components ?? []).map(t => t.content ?? '')
     })
     .join('\n')
 }
@@ -78,7 +78,7 @@ describe('lookupCommand.execute', () => {
 
   test('autocomplete offers a pattern as an entry of its own, ahead of its host', () => {
     const choices = lookupChoices('Hauler')
-    const pattern = choices.findIndex((choice) => choice.value === 'chassis::mule::hauler')
+    const pattern = choices.findIndex(choice => choice.value === 'chassis::mule::hauler')
     expect(choices[pattern]?.name).toBe('Hauler (Mule pattern)')
     expect(choices[pattern + 1]?.value).toBe('chassis::mule')
     expect(choices.length).toBeLessThanOrEqual(25)
@@ -116,7 +116,7 @@ describe('buildTableLookupMessage — the "See table" button target', () => {
     expect('error' in message).toBe(false)
     if ('error' in message) return
     const text = message.data.blocks
-      .map((b) => (b.kind === 'text' ? b.content : b.kind === 'section' ? b.text.join('\n') : ''))
+      .map(b => (b.kind === 'text' ? b.content : b.kind === 'section' ? b.text.join('\n') : ''))
       .join('\n')
     // The title survives the move as a masked link — a container has no title
     // slot, and masked links do render inside a TextDisplay.
@@ -124,7 +124,7 @@ describe('buildTableLookupMessage — the "See table" button target', () => {
     // Full rows are still inlined (backtick roll keys), not just a link-out.
     expect(text).toContain('`20`')
     // A roll-table lookup offers a one-click "Roll the Die" button.
-    expect(message.data.blocks.some((b) => b.kind === 'buttons')).toBe(true)
+    expect(message.data.blocks.some(b => b.kind === 'buttons')).toBe(true)
   })
 
   test('returns an error for an unknown table name', () => {

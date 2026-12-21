@@ -23,7 +23,7 @@ export const ContentBlockSchema = z
         value: z
           .union([
             z.string(),
-            z.array(DataValueSchema).describe("Array of data values when type is 'datavalues'"),
+            z.array(DataValueSchema).describe("Array of data values when type is 'datavalues'")
           ])
           .optional(),
         label: z.string().optional(),
@@ -44,7 +44,7 @@ export const ContentBlockSchema = z
                   .describe(
                     "The exact words of this block's value to leave out, found once in it; absent means the whole block"
                   )
-                  .optional(),
+                  .optional()
               })
               .strict()
           )
@@ -69,15 +69,15 @@ export const ContentBlockSchema = z
                     z.string(),
                     z
                       .array(DataValueSchema)
-                      .describe("Array of data values when type is 'datavalues'"),
+                      .describe("Array of data values when type is 'datavalues'")
                   ])
                   .optional(),
                 label: z.string().optional(),
-                level: z.number().int().min(1).max(6).optional(),
+                level: z.number().int().min(1).max(6).optional()
               })
               .strict()
           )
-          .optional(),
+          .optional()
       })
       .strict()
   )

@@ -24,7 +24,7 @@ export function Dash({ children, cols = 3 }: { children: ReactNode; cols?: 2 | 3
 export function DashColumn({
   children,
   wide = false,
-  label,
+  label
 }: {
   children: ReactNode
   /** Takes two of the three columns (a crawler's bays). */
@@ -48,7 +48,7 @@ export function DashGroup({
   title,
   tally,
   actions,
-  children,
+  children
 }: {
   title: ReactNode
   tally?: ReactNode | SlabCount | readonly SlabCount[]
@@ -76,7 +76,7 @@ export function DashGroup({
 export function DashStory({
   strip,
   lines,
-  about,
+  about
 }: {
   strip?: ReactNode
   lines?: ReactNode

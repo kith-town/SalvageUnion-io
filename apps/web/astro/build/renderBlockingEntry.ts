@@ -73,7 +73,7 @@ export function blockRenderOnEntry(html: string, imports: readonly string[]): st
   const head = html.slice(0, end)
   const match = head.match(ENTRY_TAG)
   if (!match) return html
-  const preloads = imports.map((href) => `<link rel="modulepreload" href="${href}">`).join('')
+  const preloads = imports.map(href => `<link rel="modulepreload" href="${href}">`).join('')
   const tag = `${preloads}<script type="module" blocking="render" src="${match[1]}"></script>${PHONE_RELEASE}`
   return head.replace(match[0], tag) + html.slice(end)
 }
@@ -82,5 +82,5 @@ export function blockRenderOnEntry(html: string, imports: readonly string[]): st
 export async function entryImports(distDir: string, entry: string): Promise<string[]> {
   const chunk = await readFile(join(distDir, entry), 'utf-8')
   const base = entry.slice(0, entry.lastIndexOf('/') + 1)
-  return staticImports(chunk).map((spec) => base + spec.slice(2))
+  return staticImports(chunk).map(spec => base + spec.slice(2))
 }

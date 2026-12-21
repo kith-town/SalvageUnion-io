@@ -21,7 +21,7 @@ function relay(answer: () => Promise<Response>) {
     fetch: async (url: string, init?: RequestInit) => {
       calls.push({ url, init })
       return answer()
-    },
+    }
   }
   return { calls, BOT }
 }
@@ -61,9 +61,9 @@ describe('posting the Stop Sign', () => {
     await postStopSign({ SHARED: db, BOT }, 'g-2')
     await postStopSign({ SHARED: db, BOT }, 'g-2', ['d-nobody', 'd-med'])
     await postStopSign({ SHARED: db, BOT }, 'g-1', ['d-med'])
-    expect(calls.map((c) => JSON.parse(String(c.init?.body)))).toEqual([
+    expect(calls.map(c => JSON.parse(String(c.init?.body)))).toEqual([
       { channelId: 'c-med' },
-      { channelId: 'c-1' },
+      { channelId: 'c-1' }
     ])
   })
 
@@ -99,13 +99,13 @@ describe('posting the Mediator’s alert', () => {
     await postTableAlert({ SHARED: db, BOT }, 'g-1', 'Dust storm')
     await postTableAlert({ SHARED: db, BOT }, 'g-2', 'Dust storm', ['d-med'])
     await postTableAlert({ SHARED: db, BOT }, 'g-2', 'Dust storm')
-    expect(calls.map((c) => new URL(c.url).pathname)).toEqual([
+    expect(calls.map(c => new URL(c.url).pathname)).toEqual([
       RELAY_POST_ALERT_PATH,
-      RELAY_POST_ALERT_PATH,
+      RELAY_POST_ALERT_PATH
     ])
-    expect(calls.map((c) => JSON.parse(String(c.init?.body)))).toEqual([
+    expect(calls.map(c => JSON.parse(String(c.init?.body)))).toEqual([
       { channelId: 'c-1', message: 'Dust storm' },
-      { channelId: 'c-med', message: 'Dust storm' },
+      { channelId: 'c-med', message: 'Dust storm' }
     ])
   })
 })

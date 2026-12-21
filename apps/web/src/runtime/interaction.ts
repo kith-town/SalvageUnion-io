@@ -113,7 +113,7 @@ export function watchInteraction(
     focus: null,
     changes: [],
     trigger: null,
-    tap: null,
+    tap: null
   }
   let woken = false
   /** The last press was a finger's. */
@@ -170,7 +170,7 @@ export function watchInteraction(
     if (!(menu instanceof HTMLSelectElement)) return
     const path = pathTo(el, menu)
     if (!path) return
-    pending.changes = pending.changes.filter((change) => change.path.join() !== path.join())
+    pending.changes = pending.changes.filter(change => change.path.join() !== path.join())
     pending.changes.push({ path, value: menu.value })
   }
 
@@ -194,7 +194,7 @@ export function watchInteraction(
         el.removeEventListener('change', onChange, true)
       }
       return pending
-    },
+    }
   }
 }
 

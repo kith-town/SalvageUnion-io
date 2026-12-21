@@ -35,7 +35,7 @@ export const SESSION_ENDS_IDLE_MS: number | null = 12 * 60 * 60 * 1000
 export const STARTS_THE_SESSION = [
   'mediator.runEncounter',
   'scenes.setUpNow',
-  'changeLog.broadcast',
+  'changeLog.broadcast'
 ] as const
 
 const NOT_LIVE: SessionRead = { live: false, startedAt: null }

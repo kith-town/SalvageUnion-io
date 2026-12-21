@@ -125,5 +125,5 @@ export const buildShelvesCopy = messages({
   onlyTheMediator: 'Only the Mediator',
   theTable: 'The table',
   sharedWithACrew: 'Shared with a crew',
-  sharedWith: 'Shared with {game}',
+  sharedWith: 'Shared with {game}'
 })

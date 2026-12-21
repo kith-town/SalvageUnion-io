@@ -42,7 +42,7 @@ const footStyle = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[8],
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 const ruleStyle = {
@@ -51,7 +51,7 @@ const ruleStyle = {
   fontSize: tokens.fontSize.body,
   lineHeight: 1.625,
   margin: 0,
-  maxWidth: '70ch', // the brief's own width follows it (`.su-wiz-rule-brief`)
+  maxWidth: '70ch' // the brief's own width follows it (`.su-wiz-rule-brief`)
 } satisfies CSSProperties
 
 /** The cite under the rule: plain text, as every foot cites (E9). */
@@ -121,7 +121,7 @@ export function RuleBrief({ rule, cite, className, fold = false, children }: Rul
                 className="su-wiz-rule-toggle"
                 aria-expanded={open}
                 aria-controls={ruleId}
-                onClick={() => setOpen((was) => !was)}
+                onClick={() => setOpen(was => !was)}
               >
                 {buildWizardCopy(open ? 'foldTheRule' : 'readTheRule')}
               </Button>
@@ -159,7 +159,7 @@ export function RuleBrief({ rule, cite, className, fold = false, children }: Rul
               className="su-wiz-rule-toggle"
               aria-expanded={open}
               aria-controls={ruleId}
-              onClick={() => setOpen((was) => !was)}
+              onClick={() => setOpen(was => !was)}
             >
               {buildWizardCopy(open ? 'foldTheRule' : 'readTheRule')}
             </Button>

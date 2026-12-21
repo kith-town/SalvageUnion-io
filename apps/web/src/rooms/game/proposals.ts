@@ -3,7 +3,7 @@ import type { SalvageOffer } from 'game-domain/games/proposals'
 import {
   CARGO_PROPOSAL_FIELD,
   normalizeReason,
-  PROPOSAL_REASON_MAX,
+  PROPOSAL_REASON_MAX
 } from 'game-domain/games/proposals'
 import { mechSalvageAllows } from 'salvageunion-reference/rules'
 import { wreckHaulLots } from '../../lib/rules/downtimeEconomy'
@@ -74,14 +74,14 @@ const PICK_REFUSED = 'That pick is not one the roll allows'
 
 /** Whether `picked` names parts of `offer`'s wreck that its band lets the salvager take. */
 function allowed(offer: SalvageOffer, picked: readonly string[]): boolean {
-  const keys = new Set(offer.parts.map((p) => p.key))
+  const keys = new Set(offer.parts.map(p => p.key))
   if (picked.length === 0 || new Set(picked).size !== picked.length) return false
-  if (!picked.every((key) => keys.has(key))) return false
-  const chosen = offer.parts.filter((p) => picked.includes(p.key))
+  if (!picked.every(key => keys.has(key))) return false
+  const chosen = offer.parts.filter(p => picked.includes(p.key))
   return mechSalvageAllows(offer.band, {
-    chassis: chosen.some((p) => p.kind === 'chassis'),
-    systems: chosen.filter((p) => p.kind === 'system').length,
-    modules: chosen.filter((p) => p.kind === 'module').length,
+    chassis: chosen.some(p => p.kind === 'chassis'),
+    systems: chosen.filter(p => p.kind === 'system').length,
+    modules: chosen.filter(p => p.kind === 'module').length
   })
 }
 
@@ -155,7 +155,7 @@ export class GameProposals {
         seq: null,
         before: null,
         ...(reason === undefined ? {} : { reason }),
-        supersededBy: null,
+        supersededBy: null
       })
       if (args.offer !== undefined) this.putOffer(args.id, args.offer)
     })
@@ -204,7 +204,7 @@ export class GameProposals {
         ...read,
         current: typeof held === 'number' ? held : unsetVital(this.store, unit.id, read.field),
         byName: this.store.member(op.author)?.displayName ?? null,
-        ...(offer === null ? {} : { offer }),
+        ...(offer === null ? {} : { offer })
       })
     }
     return out.sort((a, b) => b.ts - a.ts)
@@ -243,7 +243,7 @@ export class GameProposals {
                 ? 'undone'
                 : op.state,
         mine: op.author === actor,
-        actorName: this.store.member(op.author)?.displayName ?? null,
+        actorName: this.store.member(op.author)?.displayName ?? null
       })
     }
     return out
@@ -288,7 +288,7 @@ export class GameProposals {
             ...proposal,
             id: pickedId(proposal.id),
             author: actor,
-            patch: { [CARGO_PROPOSAL_FIELD]: wreckHaulLots(offer.parts, offer.band, picked).lots },
+            patch: { [CARGO_PROPOSAL_FIELD]: wreckHaulLots(offer.parts, offer.band, picked).lots }
           }
           this.store.putOp({ ...proposal, state: 'declined', supersededBy: answer.id })
           this.putOffer(answer.id, { ...offer, picked: [...picked] })
@@ -377,7 +377,7 @@ export function undoes(store: GameStore, op: StoredOp, field: string): StoredOp 
   const earlier = store
     .opsOf(op.unitId)
     .filter(
-      (o) =>
+      o =>
         o.state === 'applied' &&
         o.seq !== null &&
         o.seq < (op.seq ?? 0) &&
@@ -396,7 +396,7 @@ function undoneBy(store: GameStore, proposal: StoredOp): StoredOp | null {
   const next = store
     .opsOf(proposal.unitId)
     .find(
-      (o) =>
+      o =>
         o.state === 'applied' &&
         o.seq !== null &&
         o.seq > (proposal.seq ?? 0) &&
@@ -416,6 +416,6 @@ function proposalRead(op: StoredOp, unit: UnitRow | null): ProposalRead {
     field,
     after,
     reason: op.reason ?? null,
-    ts: op.at,
+    ts: op.at
   }
 }

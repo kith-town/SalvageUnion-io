@@ -69,12 +69,12 @@ export async function gameFor(
     )
     .bind(kithCampaignId)
     .all<{ game_id: string; discord_id: string | null; provisioned: number }>()
-  const games = new Set(results.map((r) => r.game_id))
+  const games = new Set(results.map(r => r.game_id))
   // Several linked: the one Kith made (or adopted) here for the table now (a Game made again after its
   // Mediator left the first leaves that one linked for those still in it).
-  const named = results.filter((r) => r.provisioned === 1)
+  const named = results.filter(r => r.provisioned === 1)
   const pick =
-    games.size === 1 ? results : new Set(named.map((r) => r.game_id)).size === 1 ? named : null
+    games.size === 1 ? results : new Set(named.map(r => r.game_id)).size === 1 ? named : null
   const [first] = pick ?? []
   if (games.size === 0) return null
   if (first === undefined) return 'ambiguous'
@@ -201,14 +201,14 @@ export function notingHidden(kith: KithBinding): { binding: KithBinding; hidden:
   let hidden = false
   return {
     binding: {
-      fetch: async (request) => {
+      fetch: async request => {
         const response = await kith.fetch(request)
         // The campaign's own read: not its sessions, nor anything else Kith may not have.
         if (response.status === 404 && CAMPAIGN_READ.test(new URL(request.url).pathname))
           hidden = true
         return response
-      },
+      }
     },
-    hidden: () => hidden,
+    hidden: () => hidden
   }
 }

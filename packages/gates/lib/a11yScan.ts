@@ -49,7 +49,7 @@ export async function runAxeOnPage(page: Page): Promise<string[]> {
  */
 const EMULATIONS: Record<string, BrowserContextOptions> = {
   desktop: { viewport: { width: 1280, height: 900 } },
-  'Pixel 7': (({ defaultBrowserType: _browser, ...emulation }) => emulation)(devices['Pixel 7']),
+  'Pixel 7': (({ defaultBrowserType: _browser, ...emulation }) => emulation)(devices['Pixel 7'])
 }
 
 const SETTLE_TIMEOUT_MS = 15_000
@@ -145,7 +145,7 @@ function unsettled(): string {
 /** Resolves after two animation frames. Runs in the page. */
 function twoFrames(): Promise<void> {
   const page = globalThis as unknown as InPage
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     page.requestAnimationFrame(() => page.requestAnimationFrame(() => resolve()))
   })
 }
@@ -161,17 +161,17 @@ async function runAxe(tags: string[]): Promise<Omit<PageResult, 'page' | 'device
     violations: res.violations.length,
     passes: res.passes.length,
     incomplete: res.incomplete.length,
-    details: res.violations.map((v) => ({
+    details: res.violations.map(v => ({
       id: v.id,
       impact: v.impact,
       description: v.description,
       helpUrl: v.helpUrl,
-      nodes: v.nodes.slice(0, 5).map((n) => ({
+      nodes: v.nodes.slice(0, 5).map(n => ({
         html: n.html.substring(0, 200),
         target: n.target,
-        failureSummary: n.failureSummary,
-      })),
-    })),
+        failureSummary: n.failureSummary
+      }))
+    }))
   }
 }
 
@@ -199,7 +199,7 @@ async function waitUntilSettled(
     }
   } catch (error) {
     const why = (await page.evaluate(unsettled).catch(() => '')) || 'nothing pending in the DOM'
-    const requests = [...inFlight].map((r) => r.url()).join(', ') || 'none'
+    const requests = [...inFlight].map(r => r.url()).join(', ') || 'none'
     throw new Error(
       `the page did not settle within ${SETTLE_TIMEOUT_MS} ms: ${why}; requests in flight: ${requests}`,
       { cause: error }
@@ -230,17 +230,17 @@ async function scanAs(
     // activating mid-navigation can abort the goto, and the production CSP
     // `bun run preview` serves would refuse the injected axe script.
     serviceWorkers: 'block',
-    bypassCSP: true,
+    bypassCSP: true
   })
   const page = await context.newPage()
   // Only requests that can change the DOM; an image or a font still loading cannot.
   const domInputs = new Set(['document', 'script', 'stylesheet', 'fetch', 'xhr'])
   const inFlight = new Set<Request>()
-  page.on('request', (request) => {
+  page.on('request', request => {
     if (domInputs.has(request.resourceType())) inFlight.add(request)
   })
-  page.on('requestfinished', (request) => inFlight.delete(request))
-  page.on('requestfailed', (request) => inFlight.delete(request))
+  page.on('requestfinished', request => inFlight.delete(request))
+  page.on('requestfailed', request => inFlight.delete(request))
 
   const results: PageResult[] = []
   for (const pathname of pages) {
@@ -260,7 +260,7 @@ async function scanAs(
         violations: -1,
         passes: 0,
         incomplete: 0,
-        details: [],
+        details: []
       })
     }
   }

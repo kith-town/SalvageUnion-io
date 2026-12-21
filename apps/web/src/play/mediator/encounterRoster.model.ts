@@ -11,5 +11,5 @@ import { OPPOSITION_SCHEMAS } from './opposition.model'
 
 /** Read every line of a row's roster; lines that are no roster line are dropped. */
 export function readRoster(lines: readonly string[]): RosterLine[] {
-  return readRosterIn(lines, rosterIndex(OPPOSITION_SCHEMAS.map((s) => s.schema)))
+  return readRosterIn(lines, rosterIndex(OPPOSITION_SCHEMAS.map(s => s.schema)))
 }

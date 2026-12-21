@@ -16,7 +16,7 @@ import {
   downtimeGuideSteps,
   downtimeMechPatch,
   mechBayStatus,
-  RESTORE_STEP_NAME,
+  RESTORE_STEP_NAME
 } from 'game-domain/rules/downtime'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
@@ -38,7 +38,7 @@ export function unitLiveness({
   mediator,
   canWrite,
   mechHeld,
-  crawlerHeld,
+  crawlerHeld
 }: {
   situation: Situation
   /** The pilot plays from the shelf (no Game). */
@@ -54,7 +54,7 @@ export function unitLiveness({
   return {
     pilot: canWrite,
     mech: canWrite && mechHeld && situation === 'boarded',
-    crawler: canWrite && crawlerHeld && ((solo && situation === 'downtime') || mediator),
+    crawler: canWrite && crawlerHeld && ((solo && situation === 'downtime') || mediator)
   }
 }
 
@@ -86,7 +86,7 @@ export function mechRestorePreview(
   return {
     ...(patch.currentSP === undefined ? {} : { sp: patch.currentSP }),
     ...(patch.currentEP === undefined ? {} : { ep: patch.currentEP }),
-    ...(patch.currentHeat === undefined ? {} : { heat: patch.currentHeat }),
+    ...(patch.currentHeat === undefined ? {} : { heat: patch.currentHeat })
   }
 }
 
@@ -100,7 +100,7 @@ export type BayChip = { name: string; damaged: boolean }
  */
 export function bayChips(crawler: Crawler): BayChip[] {
   const bays = bayConditions(crawler).map(({ name, damaged }) => ({ name, damaged }))
-  return [...bays.filter((b) => b.damaged), ...bays.filter((b) => !b.damaged)]
+  return [...bays.filter(b => b.damaged), ...bays.filter(b => !b.damaged)]
 }
 
 /**
@@ -111,7 +111,7 @@ export function bayChips(crawler: Crawler): BayChip[] {
  */
 export function hangarMechs(options: readonly BoardOption[], shownId: string | null) {
   return options.filter(
-    (option) =>
+    option =>
       option.mechId !== shownId &&
       option.flownByOther !== true &&
       (option.state === 'yours' || option.state === 'destroyed')

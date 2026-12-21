@@ -35,7 +35,7 @@ export {
   ContributionAmountSchema,
   ContributionSchema,
   ContributionStatSchema,
-  ContributionTargetSchema,
+  ContributionTargetSchema
 } from './objects/contributions'
 export { CrawlerMutationSchema } from './objects/crawlerMutations'
 export { ChoiceEffectSchema, EffectTargetSchema } from './objects/effects'
@@ -46,7 +46,7 @@ export {
   BioTitanPatternSchema,
   PatternDroneConfigSchema,
   PatternSchema,
-  PatternSystemModuleSchema,
+  PatternSystemModuleSchema
 } from './objects/patterns'
 export {
   ChassisHeadSchema,
@@ -57,12 +57,12 @@ export {
   MechanicalEntitySchema,
   StatsSchema,
   StructurePointsSchema,
-  TraitSchema,
+  TraitSchema
 } from './objects/primitives'
 export {
   FormationMechSchema,
   GrantSchema,
-  SchemaNameWithActionsSchema,
+  SchemaNameWithActionsSchema
 } from './objects/references'
 export { AdditionalSourceSchema } from './objects/sources'
 export { SystemModuleSchema } from './objects/systemModule'

@@ -43,7 +43,7 @@ function declarations(css: string, selector: string): string {
 describe('one height per Size', () => {
   const pkg = readPackageStylesheet().replace(/\/\*[\s\S]*?\*\//g, '')
 
-  test.each([...SIZES])('a %s button and a %s chip are its token high', (size) => {
+  test.each([...SIZES])('a %s button and a %s chip are its token high', size => {
     expect(declarations(pkg, `.su-btn--${size}`)).toMatch(
       new RegExp(`(?:^|;|\\s)height:\\s*var\\(--size-${size}\\)`)
     )

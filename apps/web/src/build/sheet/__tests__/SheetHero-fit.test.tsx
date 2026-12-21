@@ -21,7 +21,7 @@ const viewport = (wide: (query: string) => boolean) => {
     matches: wide(query),
     media: query,
     addEventListener: () => undefined,
-    removeEventListener: () => undefined,
+    removeEventListener: () => undefined
   })) as never
 }
 

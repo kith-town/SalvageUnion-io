@@ -20,7 +20,7 @@ const fakeChassis = {
   heatCapacity: 8,
   systemSlots: 12,
   moduleSlots: 2,
-  cargoCapacity: 4,
+  cargoCapacity: 4
 }
 
 const mech: Mech = {
@@ -33,13 +33,13 @@ const mech: Mech = {
   cargoLots: [],
   conditions: [],
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 function renderSheet() {
   const update = mock(async (_t: string, _id: string, patch: Partial<Mech>) => ({
     ...mech,
-    ...patch,
+    ...patch
   }))
   const store = makeSingleUnitStore('mech', () => mech, { update })
   render(<MechSheet mech={mech} chassis={fakeChassis} store={store} />)
@@ -50,7 +50,7 @@ describe('MechSheetPickers — the other kind’s item', () => {
     renderSheet()
     fireEvent.click(screen.getByRole('button', { name: 'Manage Systems' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), {
-      target: { value: 'Comms Module' },
+      target: { value: 'Comms Module' }
     })
     expect(screen.getByText('Comms Module is a Module.')).toBeDefined()
     await act(async () => {
@@ -65,7 +65,7 @@ describe('MechSheetPickers — the other kind’s item', () => {
     renderSheet()
     fireEvent.click(screen.getByRole('button', { name: 'Manage Systems' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Search' }), {
-      target: { value: 'Cargo' },
+      target: { value: 'Cargo' }
     })
     expect(screen.queryByRole('button', { name: 'Find it in Modules' })).toBeNull()
   })

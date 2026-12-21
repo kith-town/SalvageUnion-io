@@ -44,8 +44,8 @@ function seed() {
 function deps(overrides: Partial<AccountDeletionDeps> = {}): AccountDeletionDeps {
   return {
     db,
-    game: (gameId) => ({
-      forget: async (userId) => {
+    game: gameId => ({
+      forget: async userId => {
         calls.push(`forget ${gameId} ${userId}`)
       },
       // The last member out: the Game's publish drops its row.
@@ -53,15 +53,15 @@ function deps(overrides: Partial<AccountDeletionDeps> = {}): AccountDeletionDeps
         calls.push(`republish ${gameId}`)
         if (gameId === 'g-alone') db.sqlite.run("delete from games where game_id = 'g-alone'")
         return { sheets: 0, homebrew: 0 }
-      },
+      }
     }),
-    account: (discordId) => ({
+    account: discordId => ({
       gameIds: async () => noted,
-      forget: async (actor) => {
+      forget: async actor => {
         calls.push(`wipe ${discordId} as ${actor}`)
-      },
+      }
     }),
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -82,22 +82,22 @@ describe('deleteRoomAccount', () => {
       'forget g-shared d-1',
       'republish g-alone',
       'republish g-shared',
-      'wipe d-1 as d-1',
+      'wipe d-1 as d-1'
     ])
     // A Game's channel stays with the Game, unless the Game ended.
     expect(left('select channel_id from channel_bindings order by channel_id')).toEqual([
       { channel_id: 'c-other' },
-      { channel_id: 'c-shared' },
+      { channel_id: 'c-shared' }
     ])
     expect(left('select app_id from homebrew_patterns')).toEqual([{ app_id: 'pat-2' }])
     expect(left('select app_id, reporter_id from homebrew_reports')).toEqual([
-      { app_id: 'pat-2', reporter_id: 'd-9' },
+      { app_id: 'pat-2', reporter_id: 'd-9' }
     ])
     expect(left('select app_id from homebrew_moderation')).toEqual([{ app_id: 'pat-2' }])
     expect(left('select app_id from crew_patterns')).toEqual([{ app_id: 'pat-2' }])
     expect(left('select app_id from public_sheets')).toEqual([{ app_id: 'p-2' }])
     expect(left('select game_id, discord_id from memberships')).toEqual([
-      { game_id: 'g-shared', discord_id: 'd-2' },
+      { game_id: 'g-shared', discord_id: 'd-2' }
     ])
     expect(left('select discord_id from account_totals')).toEqual([{ discord_id: 'd-2' }])
     expect(left('select sender from feedback')).toEqual([{ sender: 'discord:d-2' }])
@@ -108,7 +108,7 @@ describe('deleteRoomAccount', () => {
     db.sqlite.run("delete from memberships where game_id = 'g-shared' and discord_id = 'd-1'")
     expect(await deleteRoomAccount(WHO, deps())).toBeNull()
     expect(calls).toContain('forget g-shared d-1')
-    expect(calls.filter((c) => c === 'forget g-shared d-1')).toHaveLength(1)
+    expect(calls.filter(c => c === 'forget g-shared d-1')).toHaveLength(1)
   })
 
   test('a second run finds nothing left and still answers null', async () => {
@@ -126,8 +126,8 @@ describe('deleteRoomAccount', () => {
           gameIds: async () => [],
           forget: async () => {
             throw error
-          },
-        }),
+          }
+        })
       })
     const refused = await deleteRoomAccount(WHO, refusing(new RoomRefusal('Not yours')))
     expect(refused?.status).toBe(409)
@@ -136,7 +136,7 @@ describe('deleteRoomAccount', () => {
     expect(await broken?.json()).toEqual({ errorMessage: 'unreachable' })
     // Nothing of theirs left the shared database before the room did.
     expect(left("select count(*) as n from homebrew_patterns where owner_id = 'd-1'")).toEqual([
-      { n: 1 },
+      { n: 1 }
     ])
   })
 })

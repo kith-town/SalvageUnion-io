@@ -9,7 +9,7 @@ import {
   mediatePath,
   publicPath,
   sheetPath,
-  TABLE_OF_KIND,
+  TABLE_OF_KIND
 } from '../entityKinds'
 
 describe('kinds and tables', () => {

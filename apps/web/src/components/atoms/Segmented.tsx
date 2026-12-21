@@ -39,7 +39,7 @@ export function Segmented({
   wrap = false,
   id,
   className,
-  style,
+  style
 }: {
   /** The group's accessible name ("View", "Showing"). */
   label: string
@@ -72,7 +72,7 @@ export function Segmented({
       'data-fill': fill || undefined,
       'data-wrap': wrap || undefined,
       id,
-      style,
+      style
     },
     children
   )

@@ -40,7 +40,7 @@ export function SheetBarStrip({
   title,
   nameAside,
   kind,
-  items,
+  items
 }: {
   title: ReactNode
   nameAside?: ReactNode
@@ -55,7 +55,7 @@ export function SheetBarStrip({
         {nameAside && <span>{nameAside}</span>}
         <small>{kind}</small>
       </span>
-      {items.map((item) => {
+      {items.map(item => {
         const fill = fillOf(item)
         return (
           <span

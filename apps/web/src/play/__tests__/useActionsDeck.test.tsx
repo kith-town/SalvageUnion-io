@@ -23,7 +23,7 @@ import {
   mechMaxHeat,
   mechMaxSP,
   pilotMaxAP,
-  resolveChassisRef,
+  resolveChassisRef
 } from 'salvageunion-reference/rules'
 import { mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import { hydrateStores } from '../../components/__tests__/hydrateStores'
@@ -63,7 +63,7 @@ beforeAll(async () => {
     if (!sys.id) continue
     const resolved = resolveSystem(getEntitySlug(sys))
     const acts = resolved ? (SalvageUnionReference.resolveActions(resolved) ?? []) : []
-    const hit = acts.find((a) => !a.hidden && hasVariableHot(a))
+    const hit = acts.find(a => !a.hidden && hasVariableHot(a))
     if (hit) {
       varHotSystem = { id: getEntitySlug(sys), actionName: hit.name }
       break
@@ -74,7 +74,7 @@ beforeAll(async () => {
     if (!mod.id) continue
     const resolved = resolveModule(getEntitySlug(mod))
     const acts = resolved ? (SalvageUnionReference.resolveActions(resolved) ?? []) : []
-    const hit = acts.find((a) => !a.hidden && hasCurrencyChoice(a) && a.activationCost === 1)
+    const hit = acts.find(a => !a.hidden && hasCurrencyChoice(a) && a.activationCost === 1)
     if (hit) {
       epApModule = { id: getEntitySlug(mod), actionName: hit.name }
       break
@@ -89,7 +89,7 @@ function makeMech(): Mech {
     chassisRef: 'unknown-chassis',
     systems: [costedSystemId],
     currentEP: 6,
-    currentHeat: 0,
+    currentHeat: 0
   })
 }
 
@@ -135,21 +135,21 @@ function ActionsDeck({
     ...props,
     situation,
     resolving,
-    onResolving: (next) => {
+    onResolving: next => {
       written.push(next)
       setResolving(next)
-    },
+    }
   })
   const onFoot = situation === 'onFoot'
   const actions = [
     ...(onFoot || !props.mech ? [] : buildMechActions(props.mech)),
-    ...(props.pilot ? buildPilotActions(props.pilot) : []),
+    ...(props.pilot ? buildPilotActions(props.pilot) : [])
   ]
   const view = deck.resolve
   return (
     <>
       <ul aria-label="Deck">
-        {actions.map((a) => (
+        {actions.map(a => (
           <li key={a.key}>
             <button type="button" aria-label={`Resolve ${a.name}`} onClick={() => deck.open(a.key)}>
               {a.name}
@@ -192,7 +192,7 @@ function deckLabel(el: HTMLElement): string | undefined {
 
 /** Use the action whose name matches exactly. */
 function clickActionByName(container: HTMLElement, name: string) {
-  const card = deckCards(container).find((el) => deckLabel(el) === name)
+  const card = deckCards(container).find(el => deckLabel(el) === name)
   fireEvent.click(card as Element)
 }
 
@@ -201,8 +201,8 @@ function clickPrimaryAction(container: HTMLElement): { epCost: number } {
   const item = resolveSystem(costedSystemId)
   if (!item) throw new Error(`unresolved system ${costedSystemId}`)
   const actions = SalvageUnionReference.resolveActions(item) ?? []
-  const primary = actions.find((a) => typeof a.activationCost === 'number') ?? actions[0]
-  const card = deckCards(container).find((el) => deckLabel(el) === (primary?.name ?? ''))
+  const primary = actions.find(a => typeof a.activationCost === 'number') ?? actions[0]
+  const card = deckCards(container).find(el => deckLabel(el) === (primary?.name ?? ''))
   fireEvent.click(card as Element)
   const epCost = typeof primary?.activationCost === 'number' ? primary.activationCost : 0
   return { epCost }
@@ -219,7 +219,7 @@ describe('the resolve', () => {
       name: 'Rig',
       chassisRef: 'leviathan',
       systems: ['red-laser'],
-      currentHeat: 0,
+      currentHeat: 0
     })
     const { store, calls } = stubStore(mech)
     const { container } = renderDeck(mech, store)
@@ -313,10 +313,10 @@ describe('the resolve', () => {
   })
 
   test('an action with no cost has no Activate: Roll the die alone (r4 A2)', async () => {
-    const free = SalvageUnionReference.Systems.all().find((sys) => {
+    const free = SalvageUnionReference.Systems.all().find(sys => {
       const resolved = sys.id ? resolveSystem(getEntitySlug(sys)) : undefined
       const acts = resolved ? (SalvageUnionReference.resolveActions(resolved) ?? []) : []
-      const first = acts.find((a) => !a.hidden)
+      const first = acts.find(a => !a.hidden)
       const eco = first ? actionEconomy(first) : null
       return eco !== null && eco.epCost === 0 && eco.heat === 0 && eco.maxUses === 0
     })
@@ -326,7 +326,7 @@ describe('the resolve', () => {
       name: 'Rig',
       chassisRef: 'unknown-chassis',
       systems: [getEntitySlug(free)],
-      currentEP: 6,
+      currentEP: 6
     })
     const { store, calls } = stubStore(mech)
     const { container } = renderDeck(mech, store)
@@ -352,7 +352,7 @@ describe('the resolve', () => {
   test('a roll the seat holds unpaid cannot be applied (r4 A1)', () => {
     const mech = makeMech()
     const { store } = stubStore(mech)
-    const key = buildMechActions(mech).find((a) => typeof a.action.activationCost === 'number')?.key
+    const key = buildMechActions(mech).find(a => typeof a.action.activationCost === 'number')?.key
     render(
       <ActionsDeck
         mech={mech}
@@ -362,7 +362,7 @@ describe('the resolve', () => {
           name: 'x',
           activated: false,
           applied: false,
-          roll: { roll: 14, band: 'success' },
+          roll: { roll: 14, band: 'success' }
         }}
       />
     )
@@ -384,7 +384,7 @@ describe('the resolve', () => {
           name: action.name,
           activated: true,
           roll: { roll: 1, band: 'cascade' },
-          applied: false,
+          applied: false
         }}
       />
     )
@@ -405,7 +405,7 @@ describe('the resolve', () => {
       systems: [sys.id],
       currentEP: 6,
       currentHeat: 0,
-      maxHeatOverride: 50,
+      maxHeatOverride: 50
     })
     const { store, calls } = stubStore(mech)
     const { container } = renderDeck(mech, store)
@@ -421,7 +421,7 @@ describe('the resolve', () => {
     const resolvedSystem = resolveSystem(sys.id)
     if (!resolvedSystem) throw new Error(`unresolved system ${sys.id}`)
     const action = SalvageUnionReference.resolveActions(resolvedSystem)?.find(
-      (a) => a.name === sys.actionName
+      a => a.name === sys.actionName
     )
     if (!action) throw new Error(`missing action ${sys.actionName}`)
     const expectedHeat = heatAt(action, 2)
@@ -438,7 +438,7 @@ describe('the resolve', () => {
       chassisRef: 'unknown-chassis',
       modules: [mod.id],
       currentEP: 6,
-      currentHeat: 0,
+      currentHeat: 0
     })
     const pilot = pilotFixture({ id: 'p1', name: 'Vex', currentAP: 5 })
     const calls: Call[] = []
@@ -452,7 +452,7 @@ describe('the resolve', () => {
       update: async (type, id, patch) => {
         calls.push({ type, id, patch })
         return mech
-      },
+      }
     }).getState()
     const { container } = render(
       <ActionsDeck mech={mech} pilot={pilot} situation="boarded" store={store} />
@@ -487,7 +487,7 @@ describe('the resolve — unrecorded live stats default to full, not empty', () 
       name: 'Rig',
       chassisRef: CHASSIS,
       systems: [costedSystemId],
-      currentHeat: 0,
+      currentHeat: 0
     })
     expect(mech.currentEP).toBeUndefined()
     const { store, calls } = stubStore(mech)
@@ -510,7 +510,7 @@ describe('the resolve — unrecorded live stats default to full, not empty', () 
       name: 'Rig',
       chassisRef: CHASSIS,
       modules: [mod.id],
-      currentHeat: 0,
+      currentHeat: 0
     })
     const pilot = pilotFixture({ id: 'p1', name: 'Vex' })
     expect(pilot.currentAP).toBeUndefined()
@@ -525,7 +525,7 @@ describe('the resolve — unrecorded live stats default to full, not empty', () 
       update: async (type, id, patch) => {
         calls.push({ type, id, patch })
         return mech
-      },
+      }
     }).getState()
     const { container } = render(
       <ActionsDeck mech={mech} pilot={pilot} situation="boarded" store={store} />
@@ -553,7 +553,7 @@ describe('the resolve — unrecorded live stats default to full, not empty', () 
       name: 'Rig',
       chassisRef: CHASSIS,
       systems: [costedSystemId],
-      currentHeat: 16,
+      currentHeat: 16
     })
     expect(mech.currentSP).toBeUndefined()
     const chassis = resolveChassisRef(CHASSIS)
@@ -571,7 +571,7 @@ describe('the resolve — unrecorded live stats default to full, not empty', () 
     await clickRolling('Push · +2 Heat')
 
     const spWrites = calls
-      .map((c) => c.patch.currentSP)
+      .map(c => c.patch.currentSP)
       .filter((v): v is number => typeof v === 'number')
     expect(spWrites.length).toBeGreaterThan(0)
     // Not Math.max(0, 0 - heat) === 0, which records an undamaged mech at SP 0,
@@ -603,7 +603,7 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
     seen.done = deck.doneKey
     seen.says = deck.doneSays
     const action = props.mech
-      ? buildMechActions(props.mech).find((a) => typeof a.action.activationCost === 'number')
+      ? buildMechActions(props.mech).find(a => typeof a.action.activationCost === 'number')
       : undefined
     return (
       <button type="button" aria-label="Resolve" onClick={() => action && deck.open(action.key)}>
@@ -619,7 +619,7 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
       name: 'Rig',
       chassisRef: 'leviathan',
       systems: [costedSystemId],
-      currentHeat: heat,
+      currentHeat: heat
     })
     expect(mechMaxHeat(mech, resolveChassisRef('leviathan'))).toBe(18)
     const { store, calls } = stubStore(mech)
@@ -651,7 +651,7 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
       name: 'Rig',
       chassisRef: 'leviathan',
       systems: [costedSystemId],
-      currentHeat: 17,
+      currentHeat: 17
     })
     const { store } = stubStore(mech)
     const seen: { view: ResolveModel | null; done?: string | null; says?: string } = { view: null }
@@ -683,7 +683,7 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
       name: 'Rig',
       chassisRef: 'leviathan',
       systems: [costedSystemId],
-      currentHeat: 16,
+      currentHeat: 16
     })
     const { store } = stubStore(mech)
     const asked: { table: string; label?: string; outcome?: () => string | undefined }[] = []
@@ -700,7 +700,7 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
     await act(async () => {
       if (seen.view?.kind === 'resolve') seen.view.controls.push?.onPush()
     })
-    const check = asked.find((each) => each.label === 'Heat Check')
+    const check = asked.find(each => each.label === 'Heat Check')
     expect(check?.table).toBe('Reactor Overload')
     // 14 against Heat 18 overloads: it says so, and which row it was.
     expect(check?.outcome?.()).toStartWith('Failed · Reactor Overload 14: ')
@@ -749,7 +749,7 @@ describe('the resolve on the seat', () => {
       ...store,
       update: async () => {
         throw new Error('refused')
-      },
+      }
     }
     const quiet = spyOn(console, 'error').mockImplementation(() => undefined)
     const written: (SeatResolving | null)[] = []
@@ -775,7 +775,7 @@ describe('the resolve on the seat', () => {
           name: action.name,
           activated: true,
           roll: { roll: 14, band: 'success' },
-          applied: false,
+          applied: false
         }}
       />
     )
@@ -817,7 +817,7 @@ describe('Area Salvage (Core Book p.248)', () => {
       spend: async (pilotId: string) => {
         spent.push(pilotId)
         return area === null ? null : { techLevel: area.techLevel, supply: area.supply - 1 }
-      },
+      }
     }
   }
 
@@ -858,9 +858,9 @@ describe('Area Salvage (Core Book p.248)', () => {
     await clickRolling('Roll the Die')
     expect(spent).toEqual(['p1'])
     fireEvent.click(screen.getByText('Apply'))
-    const cargo = calls.find((c) => c.type === 'mech' && 'cargoLots' in c.patch)
+    const cargo = calls.find(c => c.type === 'mech' && 'cargoLots' in c.patch)
     expect(cargo?.patch.cargoLots).toEqual([
-      expect.objectContaining({ cat: 'SCRAP', tl: 2, qty: 3, units: 3 }),
+      expect.objectContaining({ cat: 'SCRAP', tl: 2, qty: 3, units: 3 })
     ])
     // Apply finishes it like any other action (LG-12): the resolve closes, and
     // what was loaded is said by a toast.
@@ -870,7 +870,7 @@ describe('Area Salvage (Core Book p.248)', () => {
 
   test('on foot, the Scrap goes into the pilot’s inventory at three Slots each', async () => {
     const heard: PlayRoll[] = []
-    const stop = onPlayRoll((roll) => heard.push(roll))
+    const stop = onPlayRoll(roll => heard.push(roll))
     const pilot = pilotFixture({ id: 'p1', name: 'Rook', callsign: 'Rook' })
     const { store, calls } = stubStore(pilot)
     const { container } = render(
@@ -888,10 +888,10 @@ describe('Area Salvage (Core Book p.248)', () => {
     clickActionByName(container, 'Area Salvage')
     await clickRolling('Roll the Die')
     fireEvent.click(screen.getByText('Apply'))
-    const carried = calls.find((c) => c.type === 'pilot' && 'genericInventory' in c.patch)
+    const carried = calls.find(c => c.type === 'pilot' && 'genericInventory' in c.patch)
     // Six Slots carry two Scrap of the three found.
     expect(carried?.patch.genericInventory).toEqual([
-      expect.objectContaining({ name: 'Tech 2 Scrap', slotCost: 3, qty: 2 }),
+      expect.objectContaining({ name: 'Tech 2 Scrap', slotCost: 3, qty: 2 })
     ])
     expect(
       await screen.findByText(/1 more stays in the area: there is no room for it\./)
@@ -921,7 +921,7 @@ describe('Area Salvage (Core Book p.248)', () => {
     expect(screen.getByText(/No area to salvage/)).toBeTruthy()
     // The roll stands as a Button, off, saying why: never a heading that looks pressable (r3 L4).
     const off = screen.getByRole<HTMLButtonElement>('button', {
-      name: 'Roll the die on Area Salvage',
+      name: 'Roll the die on Area Salvage'
     })
     expect(off.disabled).toBe(true)
     expect(off.title).toMatch(/No area to salvage/)

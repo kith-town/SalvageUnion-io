@@ -23,7 +23,7 @@ export function nth(list: Equip[], i: number): Equip {
 
 /** Three equipment items with distinct names, so their Remove buttons differ. */
 export function threeEquipment(): [Equip, Equip, Equip] {
-  const byName = new Map(allEquipment().map((e) => [e.name, e]))
+  const byName = new Map(allEquipment().map(e => [e.name, e]))
   const [a, b, c] = [...byName.values()]
   if (!a || !b || !c) throw new Error('Need three distinctly-named equipment items')
   return [a, b, c]
@@ -36,10 +36,8 @@ export function ControlledEquipment({ initial }: { initial: string[] }) {
     <EntitySearcher
       schema="equipment"
       selected={selected}
-      onToggle={(ref) =>
-        setSelected((s) => (s.includes(ref) ? s.filter((r) => r !== ref) : [...s, ref]))
-      }
-      idOf={(i) => i.id}
+      onToggle={ref => setSelected(s => (s.includes(ref) ? s.filter(r => r !== ref) : [...s, ref]))}
+      idOf={i => i.id}
       chosenLabel="Equipped"
     />
   )

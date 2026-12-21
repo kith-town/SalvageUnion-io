@@ -9,7 +9,7 @@ const GAME = { _id: 'g1', name: 'The Rust Belt Run', mediator: false }
 describe('its chips', () => {
   test('Session live follows your role while a group session runs', () => {
     expect(
-      gameChips({ mediator: false, live: true, here: 0, downtime: undefined }).map((c) => c.label)
+      gameChips({ mediator: false, live: true, here: 0, downtime: undefined }).map(c => c.label)
     ).toEqual(['Player', 'Session live'])
   })
 
@@ -19,7 +19,7 @@ describe('its chips', () => {
     ).toEqual([
       { key: 'role', label: 'Player' },
       { key: 'here', label: '3 here' },
-      { key: 'downtime', label: 'Downtime', value: 'Step 4' },
+      { key: 'downtime', label: 'Downtime', value: 'Step 4' }
     ])
   })
 
@@ -28,7 +28,7 @@ describe('its chips', () => {
       gameChips({ mediator: true, here: 0, downtime: { running: false, stepIndex: null } })
     ).toEqual([{ key: 'role', label: 'Mediator' }])
     expect(gameChips({ mediator: true, here: 0, downtime: undefined })).toEqual([
-      { key: 'role', label: 'Mediator' },
+      { key: 'role', label: 'Mediator' }
     ])
   })
 
@@ -43,25 +43,25 @@ describe('its doors', () => {
   const MEDIATE = {
     label: 'Mediate',
     href: '/campaigns/g1/mediate',
-    ariaLabel: 'Mediate The Rust Belt Run',
+    ariaLabel: 'Mediate The Rust Belt Run'
   }
   const BONESAW = {
     label: 'Open table',
     href: '/pilots/p1/play',
-    ariaLabel: 'Open table as Bonesaw in The Rust Belt Run',
+    ariaLabel: 'Open table as Bonesaw in The Rust Belt Run'
   }
 
   const PREP = {
     label: 'Prep',
     href: '/campaigns/g1/prep',
-    ariaLabel: 'Prep for The Rust Belt Run',
+    ariaLabel: 'Prep for The Rust Belt Run'
   }
 
   const START = {
     label: 'Start session',
     href: '/campaigns/g1/mediate',
     ariaLabel: 'Start session of The Rust Belt Run',
-    start: true,
+    start: true
   }
 
   test('a Mediator who also plays gets their door, then their pilot', () => {
@@ -70,13 +70,13 @@ describe('its doors', () => {
       START,
       MEDIATE,
       PREP,
-      BONESAW,
+      BONESAW
     ])
     // Before the room answers, Mediate: never a Start that cannot be pressed.
     expect(gameDoors({ ...GAME, mediator: true }, [{ id: 'p1', name: 'Bonesaw' }])).toEqual([
       MEDIATE,
       PREP,
-      BONESAW,
+      BONESAW
     ])
   })
 
@@ -85,7 +85,7 @@ describe('its doors', () => {
   })
 
   test('a player is offered neither Mediate nor Prep', () => {
-    const labels = gameDoors(GAME, [{ id: 'p1', name: 'Bonesaw' }], false).map((d) => d.label)
+    const labels = gameDoors(GAME, [{ id: 'p1', name: 'Bonesaw' }], false).map(d => d.label)
     expect(labels).toEqual(['Open table'])
   })
 
@@ -93,15 +93,15 @@ describe('its doors', () => {
     expect(
       gameDoors(GAME, [
         { id: 'p1', name: 'Bonesaw' },
-        { id: 'p2', name: 'Driftwood' },
+        { id: 'p2', name: 'Driftwood' }
       ])
     ).toEqual([
       { ...BONESAW, label: 'Open table · Bonesaw' },
       {
         label: 'Open table · Driftwood',
         href: '/pilots/p2/play',
-        ariaLabel: 'Open table as Driftwood in The Rust Belt Run',
-      },
+        ariaLabel: 'Open table as Driftwood in The Rust Belt Run'
+      }
     ])
   })
 
@@ -116,8 +116,8 @@ describe('its doors', () => {
       {
         label: 'Join session',
         href: '/pilots/p1/play',
-        ariaLabel: 'Join session as Bonesaw in The Rust Belt Run',
-      },
+        ariaLabel: 'Join session as Bonesaw in The Rust Belt Run'
+      }
     ])
   })
 })
@@ -138,7 +138,7 @@ describe('its crew', () => {
       maxAP: 5,
       boarded: false,
       mechId: null,
-      ...over,
+      ...over
     }) as Pilot
   const mech = (over: Record<string, unknown>): Mech =>
     ({
@@ -153,7 +153,7 @@ describe('its crew', () => {
       maxEP: 5,
       currentHeat: 0,
       maxHeat: 9,
-      ...over,
+      ...over
     }) as Mech
   const crawler = (id: string, name: string) => ({ _id: id, appId: `a-${id}`, body: { name } })
 
@@ -163,22 +163,22 @@ describe('its crew', () => {
       primaryCrawlerId: 'c1',
       pilots: [
         pilot({ boarded: true, mechId: 'a-m1' }),
-        pilot({ _id: 'p2', linkId: 'a-p2', name: 'Vesper' }),
+        pilot({ _id: 'p2', linkId: 'a-p2', name: 'Vesper' })
       ],
-      mechs: [mech({}), mech({ _id: 'm2', linkId: 'a-m2', name: 'Thresher' })],
+      mechs: [mech({}), mech({ _id: 'm2', linkId: 'a-m2', name: 'Thresher' })]
     })
-    expect(crew.map((u) => [u.kind, u.name])).toEqual([
+    expect(crew.map(u => [u.kind, u.name])).toEqual([
       ['crawler', 'Big Sal'],
       ['crawler', 'Second Wind'],
       // Boarded: the mech's Mini, still under the pilot's name.
       ['mech', 'Rook'],
       ['pilot', 'Vesper'],
-      ['mech', 'Thresher'],
+      ['mech', 'Thresher']
     ])
     expect(crew[2]?.readings).toEqual([
       { label: 'SP', value: '6/9' },
       { label: 'EP', value: '5/5' },
-      { label: 'Heat', value: '0/9' },
+      { label: 'Heat', value: '0/9' }
     ])
     expect(crew[2]?.relations?.[0]?.param).toBe('Spectrum')
     expect(crew[3]?.href).toBe('/pilots/a-p2')
@@ -191,21 +191,21 @@ describe('its crew', () => {
         primaryCrawlerId: 'c1',
         pilots: [
           pilot({ ownerId: 'u2', name: 'Vesper', _id: 'p2', linkId: 'a-p2' }),
-          pilot({ boarded: true, mechId: 'a-m1' }),
+          pilot({ boarded: true, mechId: 'a-m1' })
         ],
-        mechs: [mech({}), mech({ _id: 'm2', linkId: 'a-m2', ownerId: 'u1', name: 'Thresher' })],
+        mechs: [mech({}), mech({ _id: 'm2', linkId: 'a-m2', ownerId: 'u1', name: 'Thresher' })]
       },
       'u1'
     )
-    expect(crew.map((u) => [u.kind, u.name])).toEqual([
+    expect(crew.map(u => [u.kind, u.name])).toEqual([
       ['mech', 'Rook'],
       ['crawler', 'Big Sal'],
       ['pilot', 'Vesper'],
       // A spare mech of theirs is no pilot: it keeps its place.
-      ['mech', 'Thresher'],
+      ['mech', 'Thresher']
     ])
-    expect(crew[0]?.relations?.map((r) => r.name)).toEqual(['Mech', 'Yours'])
-    expect(crew.slice(1).some((u) => u.relations?.some((r) => r.key === 'yours'))).toBe(false)
+    expect(crew[0]?.relations?.map(r => r.name)).toEqual(['Mech', 'Yours'])
+    expect(crew.slice(1).some(u => u.relations?.some(r => r.key === 'yours'))).toBe(false)
   })
 
   // r8 C5 (LG8-09): a pregen's spare, taken and boarded by another player, shows once, under them.
@@ -219,14 +219,14 @@ describe('its crew', () => {
           ownerId: 'u2',
           name: 'Magpie',
           boarded: true,
-          mechId: 'a-m1',
-        }),
+          mechId: 'a-m1'
+        })
       ],
-      mechs: [mech({ ownerId: 'u2', name: 'Mazona' })],
+      mechs: [mech({ ownerId: 'u2', name: 'Mazona' })]
     })
-    expect(crew.map((c) => [c.unit.kind, c.unit.name])).toEqual([
+    expect(crew.map(c => [c.unit.kind, c.unit.name])).toEqual([
       ['pilot', 'Hotdog'],
-      ['mech', 'Magpie'],
+      ['mech', 'Magpie']
     ])
     // Hotdog is on foot with no Mech: Mazona is Magpie's alone.
     expect(crew[0]?.unit.relations ?? []).toEqual([])
@@ -238,20 +238,20 @@ describe('its crew', () => {
       crawlers: [],
       primaryCrawlerId: null,
       pilots: [pilot({}), pilot({ _id: 'p9', linkId: 'a-p9', ownerId: null, name: 'Spare' })],
-      mechs: [mech({ _id: 'm9', linkId: 'a-m9', ownerId: null, name: 'Loose' })],
+      mechs: [mech({ _id: 'm9', linkId: 'a-m9', ownerId: null, name: 'Loose' })]
     }
-    expect(gameCrew(sources, 'u1', false).map((u) => u.name)).toEqual(['Rook'])
-    expect(gameCrew(sources, 'u1', true).map((u) => u.name)).toEqual(['Rook', 'Spare', 'Loose'])
+    expect(gameCrew(sources, 'u1', false).map(u => u.name)).toEqual(['Rook'])
+    expect(gameCrew(sources, 'u1', true).map(u => u.name)).toEqual(['Rook', 'Spare', 'Loose'])
   })
 
   test('a member’s own: each unit carries whose it is', () => {
     const crew = pairedCrew({
       pilots: [pilot({ mechId: 'a-m1' })],
-      mechs: [mech({}), mech({ _id: 'm3', linkId: 'a-m3', ownerId: 'u2', name: 'Kite' })],
+      mechs: [mech({}), mech({ _id: 'm3', linkId: 'a-m3', ownerId: 'u2', name: 'Kite' })]
     })
-    expect(crew.map((c) => [c.ownerId, c.unit.name])).toEqual([
+    expect(crew.map(c => [c.ownerId, c.unit.name])).toEqual([
       ['u1', 'Rook'],
-      ['u2', 'Kite'],
+      ['u2', 'Kite']
     ])
   })
 })
@@ -266,14 +266,14 @@ describe('where the campaign is (r7 C11)', () => {
         channel: '#salvage-run',
         pending: 2,
         played: '3 days ago',
-        next: 'Sat 28 Nov',
+        next: 'Sat 28 Nov'
       })
     ).toEqual([
       { key: 'role', label: 'Player' },
       { key: 'pending', label: 'Proposals', value: '2 pending' },
       { key: 'played', label: 'Last played', value: '3 days ago' },
       { key: 'next', label: 'Next', value: 'Sat 28 Nov' },
-      { key: 'channel', label: '#salvage-run' },
+      { key: 'channel', label: '#salvage-run' }
     ])
   })
 
@@ -290,7 +290,7 @@ describe('its channel chip', () => {
       gameChips({ mediator: true, here: 0, downtime: undefined, channel: '#salvage-run' })
     ).toEqual([
       { key: 'role', label: 'Mediator' },
-      { key: 'channel', label: '#salvage-run' },
+      { key: 'channel', label: '#salvage-run' }
     ])
   })
 })

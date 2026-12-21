@@ -17,7 +17,7 @@ import {
   lockReason,
   NEED_TEXT,
   needFor,
-  splitOnHand,
+  splitOnHand
 } from '../playActions.model'
 import type { Situation } from '../situation.model'
 
@@ -39,7 +39,7 @@ function action(
     slug: key,
     economy: { epCost: 1, heat: 0, maxUses: 0 },
     action: { id: key, name: key, actionType, ...extra } as RefMetaAction,
-    condition: 'intact',
+    condition: 'intact'
   }
 }
 
@@ -47,13 +47,13 @@ const MECH = [
   action('cannon', 'Turn', 'EP'),
   action('ability', 'Short', 'EP'),
   action('repair', 'DownTime', 'EP'),
-  action('brace', 'Reaction', 'EP'),
+  action('brace', 'Reaction', 'EP')
 ]
 const PILOT = [
   action('pistol', 'Turn', 'AP'),
   action('kit', 'Long', 'AP'),
   action('dash', 'Free', 'AP'),
-  action('hack', 'DownTime', 'AP'),
+  action('hack', 'DownTime', 'AP')
 ]
 
 const SITUATIONS: Situation[] = ['onFoot', 'boarded', 'downtime']
@@ -62,11 +62,11 @@ function list(situation: Situation, hasMech = true): ListEntry[] {
   return buildActionList({ situation, pilotActions: PILOT, mechActions: MECH, hasMech })
 }
 
-const keys = (entries: readonly ListEntry[]) => entries.map((e) => e.key)
+const keys = (entries: readonly ListEntry[]) => entries.map(e => e.key)
 
 describe('the order', () => {
   test('as carried, never by action type: the mech’s, then the pilot’s, each in its own order', () => {
-    const units = list('boarded').filter((e) => e.kind === 'action')
+    const units = list('boarded').filter(e => e.kind === 'action')
     expect(keys(units)).toEqual([
       'cannon',
       'ability',
@@ -75,7 +75,7 @@ describe('the order', () => {
       'pistol',
       'kit',
       'dash',
-      'hack',
+      'hack'
     ])
   })
 
@@ -85,7 +85,7 @@ describe('the order', () => {
       'mount',
       'downtime:train',
       'downtime:craftTrade',
-      'downtime:rumours',
+      'downtime:rumours'
     ])
   })
 
@@ -105,7 +105,7 @@ describe('on hand, by Situation', () => {
   test('on foot: the pilot’s own; the mech’s need Boarded, Downtime’s need Downtime', () => {
     const { onHand, away } = splitOnHand(list('onFoot'))
     expect(keys(onHand)).toEqual(['pistol', 'kit', 'dash', 'mount'])
-    const why = Object.fromEntries(away.map((e) => [e.key, e.need]))
+    const why = Object.fromEntries(away.map(e => [e.key, e.need]))
     expect(why.cannon).toBe('boarded')
     expect(why.reactor).toBe('boarded')
     expect(why.hack).toBe('downtime')
@@ -122,7 +122,7 @@ describe('on hand, by Situation', () => {
       'kit',
       'dash',
       'reactor',
-      'mount',
+      'mount'
     ])
   })
 
@@ -133,9 +133,9 @@ describe('on hand, by Situation', () => {
       'hack',
       'downtime:train',
       'downtime:craftTrade',
-      'downtime:rumours',
+      'downtime:rumours'
     ])
-    expect(new Set(away.map((e) => e.need))).toEqual(new Set(['afterDowntime']))
+    expect(new Set(away.map(e => e.need))).toEqual(new Set(['afterDowntime']))
   })
 
   test('the reasons, as a row says them', () => {
@@ -145,9 +145,9 @@ describe('on hand, by Situation', () => {
   })
 
   test('no action is unreachable: each is listed once, in every Situation', () => {
-    const every = [...MECH, ...PILOT].map((a) => a.key).sort()
+    const every = [...MECH, ...PILOT].map(a => a.key).sort()
     for (const situation of SITUATIONS) {
-      const units = list(situation).filter((e) => e.kind === 'action')
+      const units = list(situation).filter(e => e.kind === 'action')
       expect(keys(units).sort()).toEqual(every)
       for (const entry of units) {
         if (entry.need !== null) expect(NEED_TEXT[entry.need]).toBeTruthy()
@@ -160,15 +160,15 @@ describe('one name, two actions (r7 B5)', () => {
   test('a Mech System and a Pilot ability that share a name each say whose', () => {
     const shared = (key: string, currency: 'EP' | 'AP') => ({
       ...action(key, 'Short', currency),
-      name: 'System Repair',
+      name: 'System Repair'
     })
     const entries = buildActionList({
       situation: 'boarded',
       pilotActions: [shared('p-repair', 'AP'), ...PILOT],
       mechActions: [shared('m-repair', 'EP'), ...MECH],
-      hasMech: true,
+      hasMech: true
     })
-    const names = entries.flatMap((e) => (e.kind === 'action' ? [e.name] : []))
+    const names = entries.flatMap(e => (e.kind === 'action' ? [e.name] : []))
     expect(names).toContain('System Repair · Mech')
     expect(names).toContain('System Repair · Pilot')
     expect(names).not.toContain('System Repair')
@@ -189,7 +189,7 @@ describe('the filter and Find', () => {
       'mount',
       'downtime:train',
       'downtime:craftTrade',
-      'downtime:rumours',
+      'downtime:rumours'
     ])
   })
 

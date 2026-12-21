@@ -18,7 +18,7 @@ import {
   REFUSALS_BEFORE_ASKING,
   RoomDeclined,
   roomOf,
-  roomReady,
+  roomReady
 } from '../roomSocket'
 import { WritesBlockedOffline } from '../sync'
 import { resetStores } from './resetStores'
@@ -32,7 +32,7 @@ const unit = (kind: 'pilot' | 'crawler', body: { id: string }, gameId: string | 
   body,
   headSeq: seq,
   fieldSeqs: {},
-  updatedAt: seq,
+  updatedAt: seq
 })
 
 const link = {
@@ -40,7 +40,7 @@ const link = {
   createdAt: FIXTURE_NOW,
   type: 'pilot-to-crawler',
   from: { type: 'pilot', id: 'p1' },
-  to: { type: 'crawler', id: 'c1' },
+  to: { type: 'crawler', id: 'c1' }
 }
 
 const pattern = {
@@ -54,8 +54,8 @@ const pattern = {
     systems: [],
     modules: [],
     cargoLots: [],
-    createdAt: FIXTURE_NOW,
-  },
+    createdAt: FIXTURE_NOW
+  }
 }
 
 const snapshot = (units: unknown[], extra: object = {}) => ({
@@ -63,10 +63,10 @@ const snapshot = (units: unknown[], extra: object = {}) => ({
   units,
   records: {},
   links: [],
-  ...extra,
+  ...extra
 })
 
-const ids = (rows: readonly { id: string }[]) => rows.map((r) => r.id)
+const ids = (rows: readonly { id: string }[]) => rows.map(r => r.id)
 const G1 = gameScope('g1')
 
 beforeEach(resetStores)
@@ -76,7 +76,7 @@ describe('a snapshot', () => {
     foldRoomMessage(
       'account',
       snapshot([unit('pilot', pilotFixture({ id: 'p1' }), null)], {
-        records: { patterns: [pattern] },
+        records: { patterns: [pattern] }
       })
     )
     foldRoomMessage(
@@ -124,9 +124,9 @@ describe('deltas', () => {
         source: 'sheet',
         state: 'applied',
         patch: { name },
-        before: null,
+        before: null
       },
-      unit: unit('pilot', pilotFixture({ id: 'p1', name }), null, seq),
+      unit: unit('pilot', pilotFixture({ id: 'p1', name }), null, seq)
     })
     foldRoomMessage('account', applied('New', 3))
     foldRoomMessage('account', applied('Stale', 2))
@@ -217,7 +217,7 @@ describe('openRoom', () => {
     at: 1,
     kind: 'manual' as const,
     source: 'sheet',
-    patch: { name: 'X' },
+    patch: { name: 'X' }
   })
 
   test('opens on the session cookie, folds what the room says, and closes for good', () => {
@@ -370,7 +370,7 @@ describe('openRoom', () => {
     first.onclose?.({ code: 1006 })
     expect(roomOf('g1')).toBeNull()
 
-    await new Promise((resolve) => setTimeout(resolve, 1_050))
+    await new Promise(resolve => setTimeout(resolve, 1_050))
     const second = FakeSocket.all[1] as FakeSocket
     second.opens()
     expect(second.sent).toEqual([{ type: 'ops', ops: [op('o1')] }])
@@ -386,7 +386,7 @@ describe('openRoom', () => {
     const sent = roomOf('g1')?.submit([op('o1')], { replayed: true })
     expect(first.sent).toEqual([{ type: 'ops', ops: [op('o1')], replayed: true }])
     first.onclose?.({ code: 1006 })
-    await new Promise((resolve) => setTimeout(resolve, 1_050))
+    await new Promise(resolve => setTimeout(resolve, 1_050))
     const second = FakeSocket.all[1] as FakeSocket
     second.opens()
     expect(second.sent).toEqual([{ type: 'ops', ops: [op('o1')], replayed: true }])
@@ -403,7 +403,7 @@ describe('openRoom', () => {
     socket.onclose?.({ code: ROOM_GONE })
     await expect(sent).rejects.toBeInstanceOf(WritesBlockedOffline)
     expect(roomOf('g1')).toBeNull()
-    await new Promise((resolve) => setTimeout(resolve, 1_050))
+    await new Promise(resolve => setTimeout(resolve, 1_050))
     expect(FakeSocket.all).toHaveLength(1)
     close()
   })

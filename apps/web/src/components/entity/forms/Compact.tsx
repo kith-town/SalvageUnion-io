@@ -120,7 +120,7 @@ export function Compact({
   lead = false,
   omit = [],
   peek = false,
-  slots = {},
+  slots = {}
 }: RowProps) {
   const surface = useEntitySurface()
   const target = useLinkTarget(mode, model.ref)
@@ -141,7 +141,7 @@ export function Compact({
     ...(model.cost ? { cost: model.cost } : {}),
     facts: factCells(budgetFacts(model.facts, context ?? naturalContext(model.kind)), omit),
     tags: slots.tags ?? traitTags(model.traits),
-    ...(slots.relations ? { relations: slots.relations } : {}),
+    ...(slots.relations ? { relations: slots.relations } : {})
   }
   const leadText = lead ? model.lead : undefined
   const hasBody = !!slots.leading || !!leadText || !!slots.linked
@@ -185,7 +185,7 @@ export function Compact({
     ? [
         slots.extraLabels,
         note && <Stat key="note" label={note} size="mini" />,
-        userMade && <HomebrewStamp key="homebrew" size="compact" />,
+        userMade && <HomebrewStamp key="homebrew" size="compact" />
       ]
     : undefined
 

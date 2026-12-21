@@ -24,7 +24,7 @@ import { getEntitySlug, nameToSlug, SalvageUnionReference } from 'salvageunion-r
 import {
   isLegalCreationChassis,
   isLegalCreationClass,
-  isLegalStartingPattern,
+  isLegalStartingPattern
 } from 'salvageunion-reference/rules'
 import { referenceCopy } from '../messages/reference'
 import { appPath } from './appBase'
@@ -68,21 +68,21 @@ export function buildLinkFor(schemaId: string, item: RefEntity): BuildLink | nul
             ? wizardHref('/mechs/new', { chassis: slug })
             : `${appPath('/mechs/new')}?${new URLSearchParams({ mode: 'blank', chassis: slug })}`,
         label: BUILD_WITH_THIS,
-        ariaLabel: `${BUILD_WITH_THIS}: a mech`,
+        ariaLabel: `${BUILD_WITH_THIS}: a mech`
       }
     case 'classes':
       return 'coreTrees' in item && isLegalCreationClass(item.coreTrees)
         ? {
             href: wizardHref('/pilots/new', { class: slug }),
             label: BUILD_WITH_THIS,
-            ariaLabel: `${BUILD_WITH_THIS}: a pilot`,
+            ariaLabel: `${BUILD_WITH_THIS}: a pilot`
           }
         : null
     case 'crawlers':
       return {
         href: wizardHref('/crawlers/new', { type: slug }),
         label: BUILD_WITH_THIS,
-        ariaLabel: `${BUILD_WITH_THIS}: a crawler`,
+        ariaLabel: `${BUILD_WITH_THIS}: a crawler`
       }
     // A denizen's page leads into the Mediator's Kit, signed in or out (r5 B19):
     // static markup, so the Reference page loads no script for it.
@@ -93,7 +93,7 @@ export function buildLinkFor(schemaId: string, item: RefEntity): BuildLink | nul
     case 'guides': {
       // A creation guide's band opens the builder for what it creates.
       const step = CREATION_GUIDES.find(
-        (guide) => 'guideType' in item && guide.guideType === item.guideType
+        guide => 'guideType' in item && guide.guideType === item.guideType
       )
       return step ? { href: wizardHref(step.build.path), label: step.build.label } : null
     }
@@ -124,13 +124,13 @@ export function mediatorLinksFor(schemaId: string, item: RefEntity): MediatorLin
   return {
     add: {
       href: `${appPath('/encounters/add')}?${from}`,
-      label: referenceCopy('addToAnEncounter'),
+      label: referenceCopy('addToAnEncounter')
     },
     // Where the band already carries it (`buildLinkFor`), the foot does not repeat it.
     design:
       buildLinkFor(schemaId, item) === null
         ? { href: designHref(schemaId, item), label: referenceCopy('designFromThis') }
-        : null,
+        : null
   }
 }
 
@@ -153,7 +153,7 @@ export function patternBuildLinkFor(
   const pick = {
     chassis: getEntitySlug(host),
     pattern: nameToSlug(pattern.name),
-    build: 'now',
+    build: 'now'
   }
   const starting =
     isLegalCreationChassis(host.techLevel) &&
@@ -164,7 +164,7 @@ export function patternBuildLinkFor(
       ? wizardHref('/mechs/new', pick)
       : `${appPath('/mechs/new')}?${new URLSearchParams(pick)}`,
     label: BUILD_WITH_THIS,
-    ariaLabel: `${BUILD_WITH_THIS}: the ${pattern.name} mech`,
+    ariaLabel: `${BUILD_WITH_THIS}: the ${pattern.name} mech`
   }
 }
 
@@ -185,26 +185,26 @@ export type GuideExits = {
 const CREATION_GUIDES = [
   {
     guideType: 'character-creation',
-    build: { path: '/pilots/new', label: referenceCopy('buildAPilot') },
+    build: { path: '/pilots/new', label: referenceCopy('buildAPilot') }
   },
   { guideType: 'mech-creation', build: { path: '/mechs/new', label: referenceCopy('buildAMech') } },
   {
     guideType: 'crawler-creation',
-    build: { path: '/crawlers/new', label: referenceCopy('buildACrawler') },
-  },
+    build: { path: '/crawlers/new', label: referenceCopy('buildACrawler') }
+  }
 ] as const
 
 /** A creation guide's exits, or `null` for any other page. */
 export function guideExitsFor(schemaId: string, item: RefEntity): GuideExits | null {
   if (schemaId !== 'guides' || !('guideType' in item)) return null
-  const index = CREATION_GUIDES.findIndex((guide) => guide.guideType === item.guideType)
+  const index = CREATION_GUIDES.findIndex(guide => guide.guideType === item.guideType)
   const step = CREATION_GUIDES[index]
   if (!step) return null
   const following = CREATION_GUIDES[index + 1]
   const nextGuide = following
     ? SalvageUnionReference.findIn(
         'guides',
-        (guide) => 'guideType' in guide && guide.guideType === following.guideType
+        guide => 'guideType' in guide && guide.guideType === following.guideType
       )
     : undefined
   return {
@@ -212,6 +212,6 @@ export function guideExitsFor(schemaId: string, item: RefEntity): GuideExits | n
     next: nextGuide
       ? { href: itemHref('guides', getEntitySlug(nextGuide)), label: nextGuide.name }
       : null,
-    starterSet: { href: STARTER_SET_HREF, label: referenceCopy('orPlayTheStarterSet') },
+    starterSet: { href: STARTER_SET_HREF, label: referenceCopy('orPlayTheStarterSet') }
   }
 }

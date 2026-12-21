@@ -26,7 +26,7 @@ const headBand = (card: Element) =>
 
 /** A class Page's trees: the Core trees, then its Advancement (the side track). */
 function ClassPage({
-  classEntity,
+  classEntity
 }: {
   classEntity: Parameters<typeof ClassAbilityTree>[0]['classEntity']
 }) {
@@ -42,14 +42,14 @@ function ClassPage({
 describe('ClassAbilityTree headings', () => {
   test('each tree is an h2 and each Ability under it an h3', () => {
     render(<ClassPage classEntity={classNamed('Engineer')} />)
-    const trees = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    const trees = screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)
     expect(trees).toContain('Mech-Tech')
     expect(trees).toContain('Legendary Engineer')
-    const abilities = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
+    const abilities = screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)
     expect(abilities).toContain('Jury Rig')
     // Every Ability Compact in a tree titles itself with a heading.
     const tiers = [...document.querySelectorAll('.su-ability-track__tier')]
-    const rows = tiers.filter((tier) => !tier.closest('.su-class-path'))
+    const rows = tiers.filter(tier => !tier.closest('.su-class-path'))
     expect(abilities).toHaveLength(rows.length)
   })
 
@@ -70,7 +70,7 @@ describe('ClassAbilityTree headings', () => {
 
   test('a Hybrid Class: its own trees and its required trees are h2s', () => {
     render(<ClassPage classEntity={classNamed('Fabricator')} />)
-    const trees = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    const trees = screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)
     expect(trees).toContain('Fabricator')
     expect(trees).toContain('Legendary Fabricator')
     expect(trees).toContain('Forging')
@@ -81,7 +81,7 @@ describe('ClassAbilityTree banners and track', () => {
   test('every ability banner wears its tier; a tracked tier sets its numeral in its band', () => {
     render(<ClassPage classEntity={classNamed('Engineer')} />)
     const heads = [
-      ...document.querySelectorAll<HTMLElement>('.su-ability-track__tier .su-entity-compact__head'),
+      ...document.querySelectorAll<HTMLElement>('.su-ability-track__tier .su-entity-compact__head')
     ]
     expect(heads.length).toBeGreaterThan(0)
     for (const head of heads) expect(head.dataset.fill).toBe('tone')
@@ -89,14 +89,14 @@ describe('ClassAbilityTree banners and track', () => {
     const bandsOf = (tree: string) =>
       screen
         .getAllByRole('heading', { level: 2, name: tree })
-        .flatMap((h) => [
+        .flatMap(h => [
           ...(h
             .closest('section')
-            ?.querySelectorAll<HTMLElement>('.su-entity-compact__frame, .su-entity-mini') ?? []),
+            ?.querySelectorAll<HTMLElement>('.su-entity-compact__frame, .su-entity-mini') ?? [])
         ])
         // An Ability's rules opened in place (r5 E5) are its card's, not the track's.
-        .filter((frame) => !frame.closest('.su-ability-open'))
-        .map((frame) => frame.style.getPropertyValue('--su-band'))
+        .filter(frame => !frame.closest('.su-ability-open'))
+        .map(frame => frame.style.getPropertyValue('--su-band'))
     // The Core track's Compacts wear the Core orange.
     expect(new Set(bandsOf('Forging'))).toEqual(new Set(['var(--color-pilot)']))
     // A path card's Mini under its strip is a plain row (L-6): no band of its own.
@@ -110,7 +110,7 @@ describe('ClassAbilityTree banners and track', () => {
     // The numeral leads the band, left of the name, as every ability Compact sets it.
     expect(
       tiers.map(
-        (tier) =>
+        tier =>
           tier.querySelector('.su-entity-compact__line > .su-entity-compact__tier:first-child')
             ?.textContent
       )
@@ -121,8 +121,8 @@ describe('ClassAbilityTree banners and track', () => {
     render(<ClassPage classEntity={classNamed('Engineer')} />)
     const legendary = screen
       .getAllByRole('heading', { level: 2, name: 'Legendary Engineer' })
-      .map((h) => h.closest('section'))
-      .find((section) => section?.querySelector('.su-ability-track'))
+      .map(h => h.closest('section'))
+      .find(section => section?.querySelector('.su-ability-track'))
     if (!legendary) throw new Error('no Legendary tree')
     expect(legendary.querySelector('.su-ability-track')?.getAttribute('data-track')).toBe(
       'legendary'
@@ -130,10 +130,10 @@ describe('ClassAbilityTree banners and track', () => {
     expect(legendary.querySelector('.su-entity-compact__tier, .su-entity-mini__tier')).toBeNull()
     // The "or" is its own row on the track, between each pick and the next.
     const track = legendary.querySelector('.su-ability-track')
-    expect([...(track?.children ?? [])].map((li) => li.className)).toEqual([
+    expect([...(track?.children ?? [])].map(li => li.className)).toEqual([
       'su-ability-track__tier',
       'su-ability-track__or',
-      'su-ability-track__tier',
+      'su-ability-track__tier'
     ])
     expect(track?.querySelector('.su-ability-track__or')?.textContent).toBe('or')
   })
@@ -181,11 +181,7 @@ describe('ClassAbilityTree advancement paths', () => {
     const chips = [...(group?.querySelectorAll(':scope > .su-chip-lane > *') ?? [])]
     // One chip line in the class order: the kind and "Hacker only" (marks),
     // then the requirement (its relation), as siblings.
-    expect(chips.map((chip) => chip.textContent)).toEqual([
-      'Legendary',
-      'Hacker only',
-      'REQHacking',
-    ])
+    expect(chips.map(chip => chip.textContent)).toEqual(['Legendary', 'Hacker only', 'REQHacking'])
   })
 
   test('a Hybrid Class’s requirement is one chip naming its trees, no owning class', () => {
@@ -198,7 +194,7 @@ describe('ClassAbilityTree advancement paths', () => {
       expect(chips?.querySelectorAll(':scope > .su-chip-lane > *').length).toBe(2)
       const req = chips?.querySelector(':scope > .su-chip-lane > .su-class-path__req-chip')
       const labels = [...(req?.querySelectorAll('.su-stat-plate--label') ?? [])].map(
-        (label) => label.textContent
+        label => label.textContent
       )
       expect(labels[0]).toBe('REQ')
       expect(labels.slice(1)).toEqual(labels.slice(1).map(() => 'or'))
@@ -222,7 +218,7 @@ describe('ClassAbilityTree advancement paths', () => {
     const core = document.querySelector('.su-class-path__trees--pair')
     expect(core?.querySelectorAll(':scope > .su-ability-tree__group').length).toBeGreaterThan(1)
     expect(core?.querySelector('.su-class-path')).toBeNull()
-    const kinds = [...document.querySelectorAll('.su-class-paths > .su-class-path')].map((path) =>
+    const kinds = [...document.querySelectorAll('.su-class-paths > .su-class-path')].map(path =>
       path.getAttribute('data-kind')
     )
     expect(kinds[0]).toBe('legendary')
@@ -236,8 +232,8 @@ describe('ClassAbilityTree training brief', () => {
   test("a Hybrid Class's brief says what it takes to advance, in the book's verb (p.23)", () => {
     render(<ClassPage classEntity={classNamed('Fabricator')} />)
     const labels = [
-      ...document.querySelectorAll('.su-class-brief__card .su-entity-compact__notch'),
-    ].map((tab) => tab.textContent)
+      ...document.querySelectorAll('.su-class-brief__card .su-entity-compact__notch')
+    ].map(tab => tab.textContent)
     expect(labels).toEqual(['Advance', 'Hybrid', 'Legendary'])
     expect(labels).not.toContain('Entry')
     // Its trees, with the classes that own them, follow the cards.
@@ -249,14 +245,16 @@ describe('ClassAbilityTree training brief', () => {
     const brief = screen.getByRole('complementary', { name: 'Training' })
     const cards = [...brief.querySelectorAll<HTMLElement>('.su-class-brief__card')]
     // Each head wears its tier's book hue (§3.8), the trees' own.
-    expect(cards.map((card) => headBand(card))).toEqual([
+    expect(cards.map(card => headBand(card))).toEqual([
       'var(--color-pilot)',
       'var(--color-tier-hybrid)',
-      'var(--color-crawler-band)',
+      'var(--color-crawler-band)'
     ])
-    expect(
-      cards.map((card) => card.querySelector('.su-entity-compact__head')?.textContent)
-    ).toEqual(['Core1 TP', 'Advanced2 TP', 'Legendary3 TP'])
+    expect(cards.map(card => card.querySelector('.su-entity-compact__head')?.textContent)).toEqual([
+      'Core1 TP',
+      'Advanced2 TP',
+      'Legendary3 TP'
+    ])
     expect(brief.textContent).toContain('Up to 10')
     // The Workshop Manual's words (p.23), not a paraphrase.
     expect(cards[2]?.textContent).toContain('You may only have one Legendary Ability.')
@@ -266,7 +264,7 @@ describe('ClassAbilityTree training brief', () => {
     render(<ClassPage classEntity={classNamed('Salvager')} />)
     const brief = screen.getByRole('complementary', { name: 'Training' })
     const cards = [...brief.querySelectorAll<HTMLElement>('.su-class-brief__card')]
-    expect(cards.map((card) => headBand(card))).toEqual(['var(--color-pilot)'])
+    expect(cards.map(card => headBand(card))).toEqual(['var(--color-pilot)'])
     expect(cards[0]?.querySelector('.su-entity-compact__head')?.textContent).toBe('Core1 TP')
     expect(cards[0]?.textContent).toContain(
       'You must have the preceding skill in a Core Ability Tree to train the next Ability.'
@@ -300,7 +298,7 @@ describe('ClassAbilityTree contents (On this page)', () => {
     const { container } = render(<ClassPage classEntity={classNamed('Hacker')} />)
     const nav = screen.getByRole('navigation', { name: 'On this page' })
     const links = [...nav.querySelectorAll('a')]
-    const names = links.map((link) => link.textContent)
+    const names = links.map(link => link.textContent)
     expect(names.slice(0, 4)).toEqual(['Training', 'Hacking', 'Electronics', 'Augmentation'])
     expect(names).toContain('Advanced Hacking')
     expect(names).toContain('Fabricator')
@@ -315,7 +313,7 @@ describe('ClassAbilityTree contents (On this page)', () => {
   test('a Hybrid Class lists its own sections too', () => {
     render(<ClassPage classEntity={classNamed('Fabricator')} />)
     const nav = screen.getByRole('navigation', { name: 'On this page' })
-    const names = [...nav.querySelectorAll('a')].map((link) => link.textContent)
+    const names = [...nav.querySelectorAll('a')].map(link => link.textContent)
     expect(names[0]).toBe('Training')
     expect(names).toContain('Abilities')
   })
@@ -325,7 +323,7 @@ describe("a class Page's markup reads in the order a phone draws it", () => {
   test('On this page, the art, then the description, Training and Core trees, then Advancement', () => {
     const { container } = render(<EntityCardStatic item={classNamed('Hacker')} />)
     const page = container.querySelector('.su-manual')
-    const tracks = [...(page?.children ?? [])].map((track) => track.className)
+    const tracks = [...(page?.children ?? [])].map(track => track.className)
     // Two side tracks: the art before the main track, what stands under it after.
     // On this page leads them, at every width (RR-13): a phone reader meets
     // it over the art, before the long scroll, and a desktop one over both tracks.
@@ -333,11 +331,11 @@ describe("a class Page's markup reads in the order a phone draws it", () => {
       'su-manual__lead',
       'su-manual__side',
       'su-manual__main',
-      'su-manual__side su-manual__side--after',
+      'su-manual__side su-manual__side--after'
     ])
     expect(page?.children[0]?.querySelector('nav')?.getAttribute('aria-label')).toBe('On this page')
     expect(page?.children[1]?.querySelector('.su-manual__art')).not.toBeNull()
-    const headings = [...container.querySelectorAll('h2')].map((h) => h.textContent)
+    const headings = [...container.querySelectorAll('h2')].map(h => h.textContent)
     expect(headings.indexOf('Hacking')).toBeGreaterThan(-1)
     expect(headings.indexOf('Advanced Hacking')).toBeGreaterThan(-1)
     expect(headings.indexOf('Augmentation')).toBeLessThan(headings.indexOf('Advanced Hacking'))

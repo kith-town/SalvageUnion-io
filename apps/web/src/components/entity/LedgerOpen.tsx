@@ -37,7 +37,7 @@ function Row({
   span,
   band,
   gutter,
-  whole,
+  whole
 }: {
   row: LedgerRow
   columns: readonly LedgerColumn[]
@@ -79,7 +79,7 @@ function Row({
                   row.detailLabel ??
                   entityCopy('rowRules', { name: typeof row.name === 'string' ? row.name : '' })
                 }
-                onClick={() => setOpen((value) => !value)}
+                onClick={() => setOpen(value => !value)}
               >
                 <ChevronDown aria-hidden="true" size={tokens.iconSize.mini} />
               </button>
@@ -145,7 +145,7 @@ function Group({
   columns,
   span,
   gutter,
-  whole,
+  whole
 }: {
   group: LedgerGroup
   columns: readonly LedgerColumn[]
@@ -165,7 +165,7 @@ function Group({
                   type="button"
                   className="su-open__group-fold"
                   aria-expanded={open}
-                  onClick={() => setOpen((value) => !value)}
+                  onClick={() => setOpen(value => !value)}
                 >
                   <ChevronDown aria-hidden="true" size={tokens.iconSize.mini} />
                   {group.label}
@@ -208,13 +208,12 @@ export function LedgerOpen({
   empty,
   cite,
   whole = false,
-  className,
+  className
 }: LedgerOpenProps) {
   const span = columns.length + 1
   const tallies = tally === undefined ? [] : Array.isArray(tally) ? tally : [tally as SlabCount]
-  const filled = groups.filter((group) => group.rows.length > 0)
-  const gutter =
-    !whole && filled.some((group) => group.rows.some((row) => row.detail !== undefined))
+  const filled = groups.filter(group => group.rows.length > 0)
+  const gutter = !whole && filled.some(group => group.rows.some(row => row.detail !== undefined))
   // The table is named by its title, as a screen reader lists it.
   const titleId = useId()
   const meaning = useContext(StatMeaningContext)
@@ -231,7 +230,7 @@ export function LedgerOpen({
               </Heading>
               {tallies.length > 0 && (
                 <span className="su-rule-head__tallies">
-                  {tallies.map((entry) => (
+                  {tallies.map(entry => (
                     <span
                       key={entry.label}
                       className={cn('su-rule-head__tally', CAPS)}
@@ -250,7 +249,7 @@ export function LedgerOpen({
               {actions && <div className="su-rule-head__actions">{actions}</div>}
             </span>
           </th>
-          {columns.map((column) => (
+          {columns.map(column => (
             <th
               key={column.key}
               scope="col"
@@ -287,7 +286,7 @@ export function LedgerOpen({
           </tr>
         </tbody>
       ) : (
-        filled.map((group) => (
+        filled.map(group => (
           <Group
             key={group.key}
             group={group}

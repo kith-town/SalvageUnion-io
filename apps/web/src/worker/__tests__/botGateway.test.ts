@@ -17,7 +17,7 @@ async function filled() {
   await publishGame(db, 'g-1', {
     name: 'Reclamation',
     mediatedBy: 'Rosa',
-    members: [{ discordId: 'd-rosa', mediator: true }],
+    members: [{ discordId: 'd-rosa', mediator: true }]
   })
   return db
 }
@@ -37,18 +37,18 @@ describe('answerBot', () => {
     expect(await answerBot(db, 'me', { discordId: 'd-rosa' })).toEqual({
       ok: true,
       user: { userId: 'acct-rosa', displayName: 'rosa', avatarUrl: null },
-      games: [RECLAMATION],
+      games: [RECLAMATION]
     })
     // The name she set herself, which her account room keeps, wins over Discord's.
     const named = {
-      account: () => ({ profile: async () => ({ displayName: 'Rosa', avatarUrl: null }) }),
+      account: () => ({ profile: async () => ({ displayName: 'Rosa', avatarUrl: null }) })
     } as unknown as BotRooms
     expect(await answerBot(db, 'me', { discordId: 'd-rosa' }, named)).toMatchObject({
-      user: { displayName: 'Rosa' },
+      user: { displayName: 'Rosa' }
     })
     expect(await answerBot(db, 'games', { discordId: 'd-rosa' })).toEqual({
       ok: true,
-      games: [RECLAMATION],
+      games: [RECLAMATION]
     })
   })
 
@@ -56,20 +56,20 @@ describe('answerBot', () => {
     const db = await filled()
     expect(await answerBot(db, 'games', { discordId: 'd-nobody' })).toMatchObject({
       ok: false,
-      reason: 'unlinked',
+      reason: 'unlinked'
     })
   })
 
   it('counts a command and its server', async () => {
     const db = await filled()
     expect(await answerBot(db, 'usage', { name: ' roll ', guildId: 'guild-1' })).toEqual({
-      ok: true,
+      ok: true
     })
     expect(db.sqlite.query('select key, count from usage_counts').all()).toEqual([
-      { key: 'bot:roll', count: 1 },
+      { key: 'bot:roll', count: 1 }
     ])
     expect(db.sqlite.query('select guild_id from bot_guilds').all()).toEqual([
-      { guild_id: 'guild-1' },
+      { guild_id: 'guild-1' }
     ])
   })
 
@@ -79,15 +79,15 @@ describe('answerBot', () => {
     expect(await answerBot(db, 'feedback', note)).toEqual({
       ok: true,
       accepted: true,
-      message: FEEDBACK_THANKS,
+      message: FEEDBACK_THANKS
     })
     expect(await answerBot(db, 'feedback', { ...note, text: 'hm' })).toEqual({
       ok: true,
       accepted: false,
-      message: FEEDBACK_REFUSAL.short,
+      message: FEEDBACK_REFUSAL.short
     })
     expect(db.sqlite.query('select sender, source from feedback').all()).toEqual([
-      { sender: 'discord:d-rosa', source: 'bot' },
+      { sender: 'discord:d-rosa', source: 'bot' }
     ])
   })
 
@@ -96,20 +96,20 @@ describe('answerBot', () => {
     const bind = { discordId: 'd-rosa', channelId: 'c-1', channelName: 'salvage-run' }
     expect(await answerBot(db, 'bindChannel', { ...bind, game: 'reclamation' })).toMatchObject({
       ok: true,
-      binding: { channelId: 'c-1', gameId: 'g-1', gameName: 'Reclamation' },
+      binding: { channelId: 'c-1', gameId: 'g-1', gameName: 'Reclamation' }
     })
     expect(await answerBot(db, 'bindChannel', { ...bind, game: 'g-1' })).toMatchObject({ ok: true })
     expect(await answerBot(db, 'bindChannel', { ...bind, game: 'Nowhere' })).toMatchObject({
-      reason: 'not-found',
+      reason: 'not-found'
     })
     expect(
       await answerBot(db, 'unbindChannel', { discordId: 'd-rosa', channelId: 'c-1' })
     ).toMatchObject({
       ok: true,
-      unbound: { channelId: 'c-1' },
+      unbound: { channelId: 'c-1' }
     })
     expect(await answerBot(db, 'bindChannel', { ...bind, discordId: 'd-nobody' })).toMatchObject({
-      reason: 'unlinked',
+      reason: 'unlinked'
     })
   })
 
@@ -118,10 +118,10 @@ describe('answerBot', () => {
     signedIn(db, { accountId: 'acct-tam', discordId: 'd-tam', name: 'tam' })
     const bind = { discordId: 'd-rosa', channelId: 'c-1' }
     expect(await answerBot(db, 'bindChannel', { ...bind, manageChannels: false })).toMatchObject({
-      reason: 'forbidden',
+      reason: 'forbidden'
     })
     expect(await answerBot(db, 'bindChannel', { ...bind, manageChannels: true })).toMatchObject({
-      ok: true,
+      ok: true
     })
     const unbind = { discordId: 'd-tam', channelId: 'c-1' }
     expect(await answerBot(db, 'unbindChannel', unbind)).toMatchObject({ reason: 'forbidden' })
@@ -136,18 +136,18 @@ describe('answerBot', () => {
     await answerBot(db, 'bindChannel', { discordId: 'd-rosa', channelId: 'c-1', game: 'g-1' })
     const acts: unknown[] = []
     const rooms = {
-      account: () => ({ profile: async () => null }),
+      account: () => ({ profile: async () => null })
     } as unknown as BotRooms
     const log = (gameId: string) => ({
       act: async (actor: string, name: string, args: unknown) => {
         acts.push({ gameId, actor, name, args })
         return { ok: true }
-      },
+      }
     })
     const roll = { channelId: 'c-1', tableName: 'Core Mechanic', rolls: [14], outcome: 'Success' }
     expect(await answerBot(db, 'logRoll', { ...roll, discordId: 'd-rosa' }, rooms, log)).toEqual({
       ok: true,
-      logged: true,
+      logged: true
     })
     expect(acts).toHaveLength(1)
     expect(acts[0]).toMatchObject({
@@ -162,11 +162,11 @@ describe('answerBot', () => {
             source: 'discord',
             after: {
               description: 'rosa · Core Mechanic · 14 · Success',
-              result: { kind: 'core', roll: 14, outcome: 'Success' },
-            },
-          },
-        ],
-      },
+              result: { kind: 'core', roll: 14, outcome: 'Success' }
+            }
+          }
+        ]
+      }
     })
     // Somebody not in the Game, an unbound channel, a roll no die made: nothing is logged.
     const none = { ok: true, logged: false }
@@ -197,7 +197,7 @@ describe('answerBot', () => {
       },
       unit: async () => {
         throw new TypeError('unit is not a function')
-      },
+      }
     })
     const rooms = { account: () => ({ ...cannot(), profile: async () => null }), game: cannot }
     const args = { discordId: 'd-rosa', table: 'pilots', entityId: 'p-1' }
@@ -222,13 +222,13 @@ describe('the gateway the bot’s binding names', () => {
       getByName: (discordId: string) => {
         reached.push(`account:${discordId}`)
         return { profile: async () => ({ displayName: 'Rosa', avatarUrl: null }) }
-      },
+      }
     }
     namespaces.GameRoom = { getByName: (gameId: string) => reached.push(`game:${gameId}`) }
     const gateway = new BotGateway({} as never, { SHARED: db } as never)
     expect(await gateway.answer('me', { discordId: 'd-rosa' })).toMatchObject({
       ok: true,
-      user: { displayName: 'Rosa' },
+      user: { displayName: 'Rosa' }
     })
     expect(reached).toEqual(['account:d-rosa'])
   })

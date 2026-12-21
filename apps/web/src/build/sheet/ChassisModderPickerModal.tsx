@@ -26,7 +26,7 @@ export function ChassisModderPickerModal({
   onOpenChange,
   options,
   current,
-  onApply,
+  onApply
 }: ChassisModderPickerModalProps) {
   const allowed = new Set(options)
 
@@ -43,12 +43,12 @@ export function ChassisModderPickerModal({
         mode="single"
         selected={current ? [current] : []}
         // Choose is the one confirming press (r2 G3).
-        onToggle={(ref) => {
+        onToggle={ref => {
           if (ref !== current) onApply(ref)
           onOpenChange(false)
         }}
-        idOf={(item) => nameToSlug(item.name)}
-        filter={(item) => allowed.has(nameToSlug(item.name))}
+        idOf={item => nameToSlug(item.name)}
+        filter={item => allowed.has(nameToSlug(item.name))}
         facets={{ status: false }}
         chosenLabel={buildSheetCopy('added')}
         title={buildSheetCopy('chassisModder')}

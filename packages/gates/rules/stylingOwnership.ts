@@ -31,7 +31,7 @@ import { scanEntityMarkupIn, stripCssComments, stripTsComments } from './entityM
 const APP_DIRS = ['apps/web/src'] as const
 /** The component library's own stylesheet (`entry.css` and what it imports): the owner, not an app. */
 const LIB_CSS = new Set(
-  ['entry.css', 'index.css', 'reset.css', 'theme.css'].map((f) => `apps/web/src/styles/${f}`)
+  ['entry.css', 'index.css', 'reset.css', 'theme.css'].map(f => `apps/web/src/styles/${f}`)
 )
 const notLib = (rel: string) =>
   !LIB_CSS.has(rel) && !rel.startsWith('apps/web/src/styles/partials/')
@@ -56,7 +56,7 @@ function corpus(root: string): Corpus {
     // Not `packages/gates`: its rule sets and their fixtures name the classes
     // they check, and would count as usages.
     allTs: listFiles(root, ['apps', 'packages'], ['.tsx', '.ts']).filter(
-      (rel) => !rel.startsWith('packages/gates/')
+      rel => !rel.startsWith('packages/gates/')
     ),
     read(rel) {
       let text = cache.get(rel)
@@ -65,7 +65,7 @@ function corpus(root: string): Corpus {
         cache.set(rel, text)
       }
       return text
-    },
+    }
   }
 }
 
@@ -131,7 +131,7 @@ function scanAppTheme(c: Corpus): Finding[] {
         out.push({
           file: relPath,
           line: i + 1,
-          detail: `reserved-namespace token defined outside @media print: ${text.trim()}`,
+          detail: `reserved-namespace token defined outside @media print: ${text.trim()}`
         })
       }
     })
@@ -207,7 +207,7 @@ function scanDeadAppCss(c: Corpus): Finding[] {
         out.push({
           file: relPath,
           line,
-          detail: `.${name} defined but never referenced in app source`,
+          detail: `.${name} defined but never referenced in app source`
         })
       }
     }
@@ -267,7 +267,7 @@ function scanDashContract(c: Corpus): Finding[] {
       out.push({
         file: where.file,
         line: where.line,
-        detail: `Play class '${name}' used but not defined in styles/play/**/*.css`,
+        detail: `Play class '${name}' used but not defined in styles/play/**/*.css`
       })
     }
   }
@@ -277,7 +277,7 @@ function scanDashContract(c: Corpus): Finding[] {
       out.push({
         file: where.file,
         line: where.line,
-        detail: `Play class '.${name}' defined but never referenced`,
+        detail: `Play class '.${name}' defined but never referenced`
       })
     }
   }
@@ -293,7 +293,7 @@ const STYLESHEET_ENTRY = 'apps/web/src/styles/entry.css'
 const ENTRY_CONSUMERS = [
   'apps/web/src/styles/base.css',
   'apps/web/src/styles/app.css',
-  'apps/web/src/styles/global.css',
+  'apps/web/src/styles/global.css'
 ] as const
 
 /**
@@ -338,18 +338,18 @@ function scanPackageStylesheetImport(c: Corpus): Finding[] {
         line: 1,
         detail: imports
           ? `imports the shared stylesheet entry, which the base stylesheet (${ENTRY_CONSUMERS[0]}) already loads`
-          : `does not import the shared stylesheet entry (${STYLESHEET_ENTRY})`,
+          : `does not import the shared stylesheet entry (${STYLESHEET_ENTRY})`
       })
     }
     const own = css
       .split('\n')
-      .findIndex((l) => /@import\s+['"][^'"]*\/(?:index|reset)\.css['"]/.test(l))
+      .findIndex(l => /@import\s+['"][^'"]*\/(?:index|reset)\.css['"]/.test(l))
     if (own !== -1) {
       out.push({
         file: rel,
         line: own + 1,
         detail:
-          'imports the package stylesheet or the reset itself — a second entry beside the shared one',
+          'imports the package stylesheet or the reset itself — a second entry beside the shared one'
       })
     }
   }
@@ -357,17 +357,17 @@ function scanPackageStylesheetImport(c: Corpus): Finding[] {
   const css = stripCssComments(c.read(STYLESHEET_ENTRY))
   const lines = css.split('\n')
   const orderDecl = css.match(/@layer\s+([a-z0-9,\s-]+);/i)
-  const order = orderDecl?.[1]?.split(',').map((n) => n.trim()) ?? []
+  const order = orderDecl?.[1]?.split(',').map(n => n.trim()) ?? []
   const layers: number[] = []
   for (const file of ['reset.css', 'index.css']) {
-    const importLine = lines.findIndex((l) =>
+    const importLine = lines.findIndex(l =>
       new RegExp(`@import\\s+['"]\\./${file.replace('.', '\\.')}['"]`).test(l)
     )
     if (importLine === -1) {
       out.push({
         file: STYLESHEET_ENTRY,
         line: 1,
-        detail: `does not import './${file}' — ${file === 'index.css' ? 'every `.su-*` component renders unstyled' : 'every element loses its reset'}`,
+        detail: `does not import './${file}' — ${file === 'index.css' ? 'every `.su-*` component renders unstyled' : 'every element loses its reset'}`
       })
       return out
     }
@@ -376,7 +376,7 @@ function scanPackageStylesheetImport(c: Corpus): Finding[] {
       out.push({
         file: STYLESHEET_ENTRY,
         line: importLine + 1,
-        detail: `imports './${file}' WITHOUT a cascade layer — unlayered, it competes with the apps' own rules on specificity`,
+        detail: `imports './${file}' WITHOUT a cascade layer — unlayered, it competes with the apps' own rules on specificity`
       })
       return out
     }
@@ -384,7 +384,7 @@ function scanPackageStylesheetImport(c: Corpus): Finding[] {
       out.push({
         file: STYLESHEET_ENTRY,
         line: importLine + 1,
-        detail: `imports into layer(${layerName}) but no @layer declaration names it — layer order then depends on emission order`,
+        detail: `imports into layer(${layerName}) but no @layer declaration names it — layer order then depends on emission order`
       })
       return out
     }
@@ -395,7 +395,7 @@ function scanPackageStylesheetImport(c: Corpus): Finding[] {
       file: STYLESHEET_ENTRY,
       line: 1,
       detail:
-        "the reset's layer is not declared BEFORE the package stylesheet's — the reset then overrides the components",
+        "the reset's layer is not declared BEFORE the package stylesheet's — the reset then overrides the components"
     })
   }
   return out
@@ -415,7 +415,7 @@ function manifests(root: string): string[] {
   }
   const ws = rootManifest.workspaces
   const patterns = (Array.isArray(ws) ? ws : (ws?.packages ?? [])).filter(
-    (pattern) => !pattern.startsWith('!')
+    pattern => !pattern.startsWith('!')
   )
   const found = new Set<string>()
   for (const pattern of patterns) {
@@ -432,7 +432,7 @@ const DEPENDENCY_FIELDS = [
   'dependencies',
   'devDependencies',
   'peerDependencies',
-  'optionalDependencies',
+  'optionalDependencies'
 ] as const
 
 /**
@@ -461,7 +461,7 @@ function scanNoTailwind(c: Corpus): Finding[] {
       if (deps === null || typeof deps !== 'object') continue
       for (const name of Object.keys(deps)) {
         if (!TAILWIND_PACKAGE.test(name)) continue
-        const line = lines.findIndex((l) => l.includes(`"${name}"`))
+        const line = lines.findIndex(l => l.includes(`"${name}"`))
         out.push({ file: rel, line: line + 1, detail: `${field} declares '${name}'` })
       }
     }
@@ -512,50 +512,50 @@ const RULES: OwnershipRule[] = [
     mode: 'zero',
     rule: 'source-of-truth §src/components owns shared styling — no app-local design tokens',
     fix: 'Move the token into apps/web/src/styles/theme.css, the one source. A print-time re-point of an EXISTING lib token belongs inside @media print (already allowed).',
-    scan: scanAppTheme,
+    scan: scanAppTheme
   },
   {
     id: 'dead-app-css',
     mode: 'zero',
     rule: 'source-of-truth §authored CSS must have a consumer — orphaned app CSS is drift',
     fix: 'Delete the unreferenced selector, or wire it up. If it is shared styling, it belongs in a src/components component, not an app stylesheet.',
-    scan: scanDeadAppCss,
+    scan: scanDeadAppCss
   },
   {
     id: 'dash-class-contract',
     mode: 'zero',
     rule: 'source-of-truth §the Play class contract is closed and bidirectional',
     fix: 'used-but-undefined: define the `su-play-*` class in apps/web/src/styles/play/**/*.css (or fix the className typo in the .tsx). defined-but-unused: delete the dead rule, or reference it. Match the EXACT class name — su-play-step and su-play-step-num are different classes.',
-    scan: scanDashContract,
+    scan: scanDashContract
   },
   {
     id: 'package-stylesheet-import',
     mode: 'zero',
     rule: 'ruleset §the package stylesheet is the ONE stylesheet a consumer loads, layered under the apps (#799, epic #802)',
     fix: "The base stylesheet the app links (apps/web/src/styles/base.css) imports './entry.css'; nothing imports index.css or reset.css itself. That one entry declares the order (`@layer su-kit, su-reset, su-base;`) and imports 'kithtown/ui/prose.css' layer(su-kit), './reset.css' layer(su-reset) and './index.css' layer(su-base), after the theme.css import.",
-    scan: scanPackageStylesheetImport,
+    scan: scanPackageStylesheetImport
   },
   {
     id: 'no-tailwind',
     mode: 'zero',
     rule: 'ADR-046 §no utility framework: Tailwind stays removed',
     fix: "Remove the Tailwind package or directive. A value goes in theme.css (and tokens.ts), a style in a style object or a `.su-*` rule in index.css (an app's own stylesheet when only that app uses it); see .claude/rules/styling.md.",
-    scan: scanNoTailwind,
+    scan: scanNoTailwind
   },
   {
     id: 'style-object-annotation',
     mode: 'zero',
     rule: '.claude/rules/styling.md §the written form: a style object is `const NAME = { … } satisfies CSSProperties`',
     fix: 'Write `const NAME = { … } satisfies CSSProperties` instead of `const NAME: CSSProperties = { … }`. A value that varies by instance spreads the object (`style={{ ...NAME, color }}`); a stateful, responsive or repeated property is a `.su-*` class.',
-    scan: scanStyleObjectAnnotation,
+    scan: scanStyleObjectAnnotation
   },
   {
     id: 'entity-markup',
     mode: 'zero',
     rule: 'hard-rules R7 §Entity markup lives only in entity/: components/entity/ draws it and entity-forms.css styles it',
     fix: "Draw the entity through its form (`Compact`, `CompactFrame`, `CompactBody`, `Entity`) and say what the host needs with the form's props (`Box`'s `reference`, `fill` or `shrink`, `Compact`'s `dim`); a rule about a form's own parts goes in `styles/partials/entity-forms.css`, and a cascade handback names a part by `[data-handback]`. Never select or draw a `su-entity-compact__*` / `su-entity-mini__*` element anywhere else in apps/web/src.",
-    scan: (c) => scanEntityMarkupIn(c.root, c.appSource, c.read),
-  },
+    scan: c => scanEntityMarkupIn(c.root, c.appSource, c.read)
+  }
 ]
 
 // ── preconditions ───────────────────────────────────────────────────────────
@@ -591,7 +591,7 @@ function preflight(root: string): void {
     'packages/game-domain':
       'schemas and rules shared with the Worker and the bot; no components and no stylesheet.',
     'packages/salvageunion-reference': 'data and ORM; no components and no stylesheet.',
-    'packages/gates': 'the gates themselves; no components and no stylesheet.',
+    'packages/gates': 'the gates themselves; no components and no stylesheet.'
   })
 }
 
@@ -606,5 +606,5 @@ export const stylingOwnership: RuleSet = {
     const out: Record<string, Finding[]> = {}
     for (const rule of RULES) out[rule.id] = rule.scan(c)
     return out
-  },
+  }
 }

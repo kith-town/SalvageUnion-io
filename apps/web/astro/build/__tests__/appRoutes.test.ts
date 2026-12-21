@@ -22,7 +22,7 @@ describe('the app answers', () => {
       '/build/starter/pilot/starter-pilot-bonesaw',
       '/build/mechs/new',
       '/campaigns/',
-      '/campaigns/abc/mediate',
+      '/campaigns/abc/mediate'
     ]) {
       expect(answers(path)).toBe(true)
     }

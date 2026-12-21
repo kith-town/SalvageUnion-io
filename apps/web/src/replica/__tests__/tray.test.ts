@@ -25,7 +25,7 @@ const baseNpcInput: EncounterNpcCreateInput = {
   currentHp: 3,
   maxHp: 3,
   statKind: 'hp',
-  conditions: [],
+  conditions: []
 }
 
 beforeEach(() => {
@@ -71,8 +71,8 @@ describe('encounterStore — update', () => {
         roll: 4,
         label: 'Retreat',
         value: 'The NPCs flee the fight.',
-        rolledAt: FIXTURE_NOW,
-      },
+        rolledAt: FIXTURE_NOW
+      }
     })
 
     expect(updated.currentHp).toBe(1)
@@ -103,12 +103,12 @@ describe('encounterStore — container scoping', () => {
 
     const state = useTray.getState()
     expect(state.listForContainer(null).length).toBe(3)
-    expect(state.listForContainer({ kind: 'game', gameId: 'game-1' }).map((n) => n.name)).toEqual([
-      'Raider',
+    expect(state.listForContainer({ kind: 'game', gameId: 'game-1' }).map(n => n.name)).toEqual([
+      'Raider'
     ])
-    expect(state.listForContainer({ kind: 'game', gameId: 'game-2' }).map((n) => n.name)).toEqual([
-      'Wastelander',
+    expect(state.listForContainer({ kind: 'game', gameId: 'game-2' }).map(n => n.name)).toEqual([
+      'Wastelander'
     ])
-    expect(state.listForContainer(SHELF).map((n) => n.name)).toEqual(['Shelved'])
+    expect(state.listForContainer(SHELF).map(n => n.name)).toEqual(['Shelved'])
   })
 })

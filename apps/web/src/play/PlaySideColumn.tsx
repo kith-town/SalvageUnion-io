@@ -59,7 +59,7 @@ export function PlayTablesSection({
   prepared,
   mechTables,
   onField,
-  actions,
+  actions
 }: SideSectionProps & {
   downtime: boolean
   solo: boolean
@@ -90,7 +90,7 @@ export function PlayFeedSection({
   side,
   idPrefix,
   canWrite,
-  own = false,
+  own = false
 }: SideSectionProps & {
   canWrite: boolean
   /** The Feed scrolls its own lines under its head (`.su-play-split__feed`), from `lg`. */
@@ -121,7 +121,7 @@ export function PlayerTablesAndFeed({
   target,
   play,
   side,
-  feed = true,
+  feed = true
 }: PlayColumnProps & {
   side: SideFeed
   /** False from `lg`, where the Feed sits under the Units so both side columns end together. */

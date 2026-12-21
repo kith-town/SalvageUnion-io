@@ -17,7 +17,7 @@ const MODEL: EntityFormModel = {
   tone: 'ink',
   facts: [],
   traits: [],
-  art: { kind: 'none' },
+  art: { kind: 'none' }
 }
 
 const TOKEN = <Entity size="mini" context="loadout" model={MODEL} mode={{ kind: 'read' }} />
@@ -72,7 +72,7 @@ describe('SheetItemLine — Edit', () => {
       />
     )
     const badge = screen.getByRole('button', {
-      name: 'Data Scanner status: Intact. Activate to mark Damaged',
+      name: 'Data Scanner status: Intact. Activate to mark Damaged'
     })
     expect(badge.closest('.su-sheet-item__condition')).toBeTruthy()
     expect(groupOf(badge)).toBeTruthy()
@@ -94,7 +94,7 @@ describe('SheetItemLine — Edit', () => {
     expect(cell?.classList.contains('su-stat-cell')).toBe(true)
     expect(cell?.textContent).toBe('Uses3/3')
     const add = screen.getByRole<HTMLButtonElement>('button', {
-      name: 'Increase First Aid Kit uses',
+      name: 'Increase First Aid Kit uses'
     })
     expect(add.disabled).toBe(true)
     expect(groupOf(add)).toBeTruthy()

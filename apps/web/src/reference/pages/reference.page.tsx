@@ -22,7 +22,7 @@ import '../../lib/gameData'
 
 /** An entity's page by name, or nothing when the dataset no longer has it. */
 function hrefByName(schemaName: RefEnumSchemaName, name: string): string | undefined {
-  const entity = SalvageUnionReference.findIn(schemaName, (e) => e.name === name)
+  const entity = SalvageUnionReference.findIn(schemaName, e => e.name === name)
   return entity ? itemHref(schemaName, getEntitySlug(entity)) : undefined
 }
 
@@ -32,7 +32,7 @@ const AT_THE_TABLE: { schema: RefEnumSchemaName; name: string; label: string }[]
   { schema: 'guides', name: 'Heat', label: pagesCopy('heat') },
   { schema: 'guides', name: 'Mech Damage', label: pagesCopy('mechDamage') },
   { schema: 'guides', name: 'Tough Choices', label: pagesCopy('toughChoices') },
-  { schema: 'guides', name: 'Salvaging', label: pagesCopy('salvaging') },
+  { schema: 'guides', name: 'Salvaging', label: pagesCopy('salvaging') }
 ]
 
 function page(): PageResult {
@@ -56,8 +56,8 @@ function page(): PageResult {
         name: title,
         description,
         url,
-        isPartOf: WEBSITE,
-      },
+        isPartOf: WEBSITE
+      }
     },
     children: (
       <div className="su-front">
@@ -67,7 +67,7 @@ function page(): PageResult {
         <div className="su-front__body su-page-body">
           <section id="contents" aria-label={pagesCopy('contents')}>
             <div className="su-home__index su-front__index">
-              {chapters.map((chapter) => (
+              {chapters.map(chapter => (
                 <ContentsChapter
                   key={chapter.id}
                   id={chapter.id}
@@ -93,11 +93,11 @@ function page(): PageResult {
           </section>
         </div>
       </div>
-    ),
+    )
   }
 }
 
 export const referenceHomePage: PageModule = {
   pattern: '/reference',
-  page,
+  page
 }

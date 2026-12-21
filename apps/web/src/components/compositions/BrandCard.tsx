@@ -49,7 +49,7 @@ const CARD = {
   isolation: 'isolate',
   overflow: 'hidden',
   position: 'relative',
-  width: OG_CARD_WIDTH,
+  width: OG_CARD_WIDTH
 } satisfies CSSProperties
 
 /**
@@ -63,14 +63,14 @@ const BODY = {
   flexDirection: 'column',
   gap: space[24],
   minHeight: 0,
-  padding: `${space[24]} ${OG_GUTTER} 0`,
+  padding: `${space[24]} ${OG_GUTTER} 0`
 } satisfies CSSProperties
 
 const KICKER = {
   fontSize: '52px',
   fontWeight: weight.extrabold,
   lineHeight: 1,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 const KICKER_CAPS = capsLabel({ weight: 'inherit' })
 
@@ -90,7 +90,7 @@ const NOTCH = {
   // wordmark starts wherever its own width puts it, never on the grid.
   paddingInline: OG_NOTCH_INSET,
   // Caps sit low in their line box; this centres the ink, not the box.
-  paddingBottom: space[24],
+  paddingBottom: space[24]
 } satisfies CSSProperties
 
 const TITLE = {
@@ -99,7 +99,7 @@ const TITLE = {
   lineHeight: 0.84,
   // The face's side bearing grows with its size: pull the wordmark's ink back
   // onto the inset an entity card's 120px title starts on.
-  margin: '0 0 0 -0.03em', // design-tokens-ignore(raw-spacing): a fit, the face's side bearing at this size
+  margin: '0 0 0 -0.03em' // design-tokens-ignore(raw-spacing): a fit, the face's side bearing at this size
 } satisfies CSSProperties
 const TITLE_CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 
@@ -111,7 +111,7 @@ const FOOT = {
   borderTopStyle: 'solid',
   borderTopWidth: FRAME_WIDTH,
   display: 'flex',
-  flex: '0 0 28px',
+  flex: '0 0 28px'
 } satisfies CSSProperties
 
 export function BrandCard({ kicker }: BrandCardProps) {
@@ -134,7 +134,7 @@ export function BrandCard({ kicker }: BrandCardProps) {
         </div>
       </div>
       <div aria-hidden="true" style={FOOT}>
-        {FOOT_TONES.map((tone) => (
+        {FOOT_TONES.map(tone => (
           <span key={tone} style={{ backgroundColor: CHAPTER_BAND_COLOR[tone], flex: '1 1 0' }} />
         ))}
       </div>

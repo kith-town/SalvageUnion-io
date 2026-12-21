@@ -18,7 +18,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { buttonVariants } from '../../../components/index'
 import { Sheet } from '../Sheet'
@@ -144,7 +144,7 @@ describe('Sheet — mobile segment switch', () => {
     const variantClass = (variant: 'primary' | 'ink') =>
       buttonVariants({ variant })
         .split(' ')
-        .find((c) => c.startsWith('su-btn--')) as string
+        .find(c => c.startsWith('su-btn--')) as string
     const active = nav.querySelector('[aria-current="page"]')
     expect(active?.textContent).toBe('Pilot')
     expect(active?.className).not.toContain(variantClass('primary'))
@@ -152,13 +152,13 @@ describe('Sheet — mobile segment switch', () => {
     expect(active?.tagName).not.toBe('A')
 
     // The other segments navigate to the wired counterparts' sheets.
-    const links = Array.from(nav.querySelectorAll('a')).map((a) => [
+    const links = Array.from(nav.querySelectorAll('a')).map(a => [
       a.textContent,
-      a.getAttribute('href'),
+      a.getAttribute('href')
     ])
     expect(links).toEqual([
       ['Mech', '/mechs/mech-1'],
-      ['Crawler', '/crawlers/crawler-1'],
+      ['Crawler', '/crawlers/crawler-1']
     ])
   })
 
@@ -174,7 +174,7 @@ describe('Sheet — mobile segment switch', () => {
     const nav = screen.getByRole('navigation', { name: /assigned sheets/i })
     const active = nav.querySelector('[aria-current="page"]')
     expect(active?.textContent).toBe('Mech')
-    const links = Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'))
+    const links = Array.from(nav.querySelectorAll('a')).map(a => a.getAttribute('href'))
     expect(links).toEqual(['/pilots/pilot-1'])
   })
 
@@ -196,7 +196,7 @@ describe('Sheet — mobile segment switch', () => {
       <SheetEmbedContext.Provider
         value={{
           // The host offers the mech, not the crawler: that one keeps its link.
-          show: (kind, id) => (kind === 'mech' ? () => shown.push(`${kind}:${id}`) : undefined),
+          show: (kind, id) => (kind === 'mech' ? () => shown.push(`${kind}:${id}`) : undefined)
         }}
       >
         <Sheet
@@ -210,7 +210,7 @@ describe('Sheet — mobile segment switch', () => {
     )
     expect(container.querySelector('main')).toBeNull()
     const nav = screen.getByRole('navigation', { name: /assigned sheets/i })
-    const mech = Array.from(nav.querySelectorAll('button')).find((b) => b.textContent === 'Mech')
+    const mech = Array.from(nav.querySelectorAll('button')).find(b => b.textContent === 'Mech')
     expect(mech).toBeTruthy()
     expect(nav.querySelector('a[href*="mech-1"]')).toBeNull()
     fireEvent.click(mech as HTMLElement)

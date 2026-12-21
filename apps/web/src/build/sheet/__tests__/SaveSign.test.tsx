@@ -21,7 +21,7 @@ afterEach(() => jest.useRealTimers())
 /** A write the test lands. */
 function write() {
   let land: () => void = () => undefined
-  const run = noteWrite(new Promise<void>((resolve) => (land = resolve)))
+  const run = noteWrite(new Promise<void>(resolve => (land = resolve)))
   return async () => {
     await act(async () => {
       land()

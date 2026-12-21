@@ -29,7 +29,7 @@ import {
   searchNamesTerm,
   searchNameWords,
   searchTermScore,
-  tokenizeSearchQuery,
+  tokenizeSearchQuery
 } from 'salvageunion-reference'
 import type { CompactSearchEntry } from './searchIndexTypes'
 
@@ -81,7 +81,7 @@ export function searchCompactIndex(
     const { matches, usedTypo } = matchSearchTokens(
       tokens,
       searchNameWords(nameText),
-      (token) => entry.text.includes(token) || haystack.includes(token)
+      token => entry.text.includes(token) || haystack.includes(token)
     )
     if (!matches) continue
 
@@ -92,7 +92,7 @@ export function searchCompactIndex(
       nameText,
       usedTypo,
       ...(entry.pattern && !entry.rule ? {} : { schemaName: entry.schemaName }),
-      ...(entry.embedded ? { embedded: true } : {}),
+      ...(entry.embedded ? { embedded: true } : {})
     })
 
     results.push({
@@ -103,13 +103,13 @@ export function searchCompactIndex(
       entity: {
         id: entry.id,
         name: entry.name,
-        schemaName: entry.schemaName,
+        schemaName: entry.schemaName
       } as SearchResult['entity'],
       entityId: entry.id,
       entityName: entry.name,
       matchedFields: [],
       matchScore: score,
-      ...(entry.pattern ? { pattern: entry.pattern } : {}),
+      ...(entry.pattern ? { pattern: entry.pattern } : {})
     })
   }
 
@@ -118,16 +118,16 @@ export function searchCompactIndex(
   if (kind && (!schemasToSearch || schemasToSearch.has(kind.schemaName))) {
     for (const hit of searchCompactIndex(index, {
       query: kind.query,
-      schemas: [kind.schemaName],
+      schemas: [kind.schemaName]
     })) {
-      const found = results.find((result) => result.entityId === hit.entityId)
+      const found = results.find(result => result.entityId === hit.entityId)
       if (found) found.matchScore = Math.max(found.matchScore, hit.matchScore)
       else results.push(hit)
     }
   }
 
   // Nothing names the query: a rules term inside it leads (r7 E1).
-  if (!results.some((result) => result.matchScore >= NAMES_IT)) {
+  if (!results.some(result => result.matchScore >= NAMES_IT)) {
     rankTermsInQuery(index, parsed, schemasToSearch, results)
   }
 
@@ -154,9 +154,9 @@ function rankTermsInQuery(
     if (entry.pattern && !entry.rule) continue
     const nameText = entry.name.toLowerCase()
     if (!searchNamesTerm(parsed, nameText, entry.schemaName)) continue
-    const share = index.filter((other) => other.text.includes(nameText)).length / index.length
+    const share = index.filter(other => other.text.includes(nameText)).length / index.length
     const score = searchTermScore(entry.schemaName, share)
-    const found = results.find((result) => result.entityId === entry.id)
+    const found = results.find(result => result.entityId === entry.id)
     if (found) {
       found.matchScore = Math.max(found.matchScore, score)
       found.term = true
@@ -168,14 +168,14 @@ function rankTermsInQuery(
       entity: {
         id: entry.id,
         name: entry.name,
-        schemaName: entry.schemaName,
+        schemaName: entry.schemaName
       } as SearchResult['entity'],
       entityId: entry.id,
       entityName: entry.name,
       matchedFields: [],
       matchScore: score,
       ...(entry.pattern ? { pattern: entry.pattern } : {}),
-      term: true,
+      term: true
     })
   }
 }
@@ -194,6 +194,6 @@ export function aboveFloor<R extends { matchScore: number; term?: true }>(
 ): R[] {
   // A rules term inside the query leads, but names no more than its own word:
   // the prose that holds the rest of the query stays under it.
-  const named = results.some((result) => result.matchScore >= NAMES_IT && !result.term)
-  return named ? results.filter((result) => result.matchScore >= RELEVANCE_FLOOR) : [...results]
+  const named = results.some(result => result.matchScore >= NAMES_IT && !result.term)
+  return named ? results.filter(result => result.matchScore >= RELEVANCE_FLOOR) : [...results]
 }

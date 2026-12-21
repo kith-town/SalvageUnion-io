@@ -7,7 +7,7 @@ import {
   SlabSection,
   Stack,
   Stat,
-  tokens,
+  tokens
 } from '../../components/index'
 import type { AdminMetrics as AdminMetricsRead } from '../../lib/account/accountApi'
 import { useAdminMetrics } from '../../lib/account/accountApi'
@@ -39,7 +39,7 @@ const TOTALS: ReadonlyArray<[keyof Counts, string]> = [
   ['games', buildAccountCopy('games')],
   ['sharedGames', buildAccountCopy('gamesWithTwoOrMore')],
   ['botGuilds', buildAccountCopy('botServers')],
-  ['botGuildsThisWeek', buildAccountCopy('botServersSevenDays')],
+  ['botGuildsThisWeek', buildAccountCopy('botServersSevenDays')]
 ]
 
 /** A tally key as a row label: `downtime:game` → "Downtime at a Game", `bot:su roll` → "/su roll". */
@@ -55,14 +55,14 @@ const TABLE = {
   borderCollapse: 'collapse',
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 const CELL = {
   borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.color.wkFaint}`,
   padding: `${tokens.space[4]} ${tokens.space[8]}`,
   textAlign: 'right',
-  fontVariantNumeric: 'tabular-nums',
+  fontVariantNumeric: 'tabular-nums'
 } satisfies CSSProperties
 
 const LABEL_CELL = { ...CELL, textAlign: 'left' } satisfies CSSProperties
@@ -73,7 +73,7 @@ function WeeklyTable({ weeks }: { weeks: Metrics['weeks'] }) {
   if (weeks.length === 0) {
     return <EmptyState variant="quiet" body={buildAccountCopy('nothingTalliedYet')} />
   }
-  const keys = [...new Set(weeks.flatMap((week) => Object.keys(week.counts)))].sort()
+  const keys = [...new Set(weeks.flatMap(week => Object.keys(week.counts)))].sort()
   return (
     <div style={SCROLL}>
       <table style={TABLE}>
@@ -82,7 +82,7 @@ function WeeklyTable({ weeks }: { weeks: Metrics['weeks'] }) {
             <th scope="col" style={LABEL_CELL}>
               {buildAccountCopy('weekOf')}
             </th>
-            {weeks.map((week) => (
+            {weeks.map(week => (
               <th key={week.weekStart} scope="col" style={CELL}>
                 {formatWeek(week.weekStart)}
               </th>
@@ -90,12 +90,12 @@ function WeeklyTable({ weeks }: { weeks: Metrics['weeks'] }) {
           </tr>
         </thead>
         <tbody>
-          {keys.map((key) => (
+          {keys.map(key => (
             <tr key={key}>
               <th scope="row" style={LABEL_CELL}>
                 {tallyLabel(key)}
               </th>
-              {weeks.map((week) => (
+              {weeks.map(week => (
                 <td key={week.weekStart} style={CELL}>
                   {week.counts[key] ?? 0}
                 </td>

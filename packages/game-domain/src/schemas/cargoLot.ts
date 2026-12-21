@@ -30,7 +30,7 @@ export const CargoLotSchema = z
     /** Cargo-slot cost of the whole lot. */
     units: z.number().int().min(0),
     /** Short display code for cargo chits. */
-    code: z.string(),
+    code: z.string()
   })
   .strict()
   .superRefine((lot, ctx) => {
@@ -38,7 +38,7 @@ export const CargoLotSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: 'A Scrap lot must carry a Tech Level (tl)',
-        path: ['tl'],
+        path: ['tl']
       })
     }
   })
@@ -70,7 +70,7 @@ export function makeUnitLot(
     cat,
     ...(tl !== undefined ? { tl } : {}),
     units,
-    code: codeFromName(name),
+    code: codeFromName(name)
   }
 }
 
@@ -84,7 +84,7 @@ export function makeScrapLot(tl: number, qty: number): CargoLot {
     tl,
     qty,
     units: qty,
-    code: `SCR-T${tl}`,
+    code: `SCR-T${tl}`
   }
 }
 

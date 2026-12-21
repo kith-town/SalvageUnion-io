@@ -6,7 +6,7 @@ import { sheetTabHref } from './sheetTab.model'
 const TAB_LABEL: Record<SheetTab, string> = {
   sheet: buildSheetCopy('sheetTab'),
   story: buildSheetCopy('storyTab'),
-  log: buildSheetCopy('logTab'),
+  log: buildSheetCopy('logTab')
 }
 
 /**
@@ -20,7 +20,7 @@ export function SheetPages({
   tabs,
   here,
   path,
-  pick,
+  pick
 }: {
   tabs: readonly SheetTab[]
   here: SheetTab
@@ -34,7 +34,7 @@ export function SheetPages({
       data-fill-copy=""
       data-print="hide"
     >
-      {tabs.map((tab) => (
+      {tabs.map(tab => (
         <Button
           key={tab}
           {...(pick

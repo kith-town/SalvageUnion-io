@@ -16,9 +16,9 @@ function assets() {
       const url = new URL(request.url)
       asked.push(`${url.pathname}${url.search}`)
       return new Response('<html lang="en"><body></body></html>', {
-        headers: { 'content-type': 'text/html' },
+        headers: { 'content-type': 'text/html' }
       })
-    },
+    }
   }
 }
 
@@ -46,7 +46,7 @@ describe('crossOrigin', () => {
   const write = (origin: string) =>
     ({
       url: 'https://salvageunion.io/__rooms/call',
-      headers: { get: (name: string) => (name === 'origin' ? origin : null) },
+      headers: { get: (name: string) => (name === 'origin' ? origin : null) }
     }) as unknown as Request
 
   it("takes this site's own pages and its Activity's frame as this site", () => {

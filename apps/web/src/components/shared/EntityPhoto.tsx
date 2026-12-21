@@ -42,7 +42,7 @@ const FIGURE = {
   flexDirection: 'column',
   margin: 0,
   minWidth: 0,
-  position: 'relative',
+  position: 'relative'
 } satisfies CSSProperties
 
 const FRAME = {
@@ -51,14 +51,14 @@ const FRAME = {
   display: 'flex',
   justifyContent: 'center',
   overflow: 'hidden',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 const EMPTY = {
   ...FRAME,
   border: `${tokens.borderWidth.pill} dashed currentColor`,
   padding: tokens.space[12],
-  textAlign: 'center',
+  textAlign: 'center'
 } satisfies CSSProperties
 
 const IMG = { height: '100%', objectFit: 'contain', width: '100%' } satisfies CSSProperties
@@ -71,7 +71,7 @@ const IMG = { height: '100%', objectFit: 'contain', width: '100%' } satisfies CS
 const CONTROLS = {
   display: 'flex',
   gap: tokens.space[8],
-  marginTop: tokens.space[8],
+  marginTop: tokens.space[8]
 } satisfies CSSProperties
 
 const CONTROL = { flex: '1 1 0%', minWidth: 0 } satisfies CSSProperties
@@ -97,12 +97,12 @@ export function EntityPhoto({ photo, fallback, name, onChange, frame }: EntityPh
     {
       failure: sharedCopy('photoNotSaved'),
       toastId: 'entity-photo',
-      playerErrors: PHOTO_PLAYER_ERRORS,
+      playerErrors: PHOTO_PLAYER_ERRORS
     }
   )
   const removal = useServerAction(async () => onChange?.(undefined), {
     failure: sharedCopy('photoNotRemoved'),
-    toastId: 'entity-photo',
+    toastId: 'entity-photo'
   })
   const busy = upload.pending || removal.pending
 
@@ -169,7 +169,7 @@ export function EntityPhoto({ photo, fallback, name, onChange, frame }: EntityPh
             className="su-sr-only"
             aria-hidden="true"
             tabIndex={-1}
-            onChange={(e) => {
+            onChange={e => {
               const file = e.currentTarget.files?.[0]
               e.currentTarget.value = ''
               if (file) void upload.run(file)

@@ -43,7 +43,7 @@ export function dataModifiedFor(schemaId: string): string | undefined {
   const file = `${REFERENCE}/data/${schemaId}.json`
   const tracked = !shallow && git(['ls-files', '--', `:(top)${file}`])
   const date = tracked
-    ? git(['log', '-1', '--format=%cI', '--', ...[file, ...SHARED].map((p) => `:(top)${p}`)]) ||
+    ? git(['log', '-1', '--format=%cI', '--', ...[file, ...SHARED].map(p => `:(top)${p}`)]) ||
       undefined
     : undefined
   dates.set(schemaId, date)

@@ -18,7 +18,7 @@ const BODY = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],
-  padding: tokens.space[16],
+  padding: tokens.space[16]
 } satisfies CSSProperties
 
 /** Where an unstowed lot goes. */
@@ -29,7 +29,7 @@ export function UnstowDialog({
   mechName,
   fits,
   onClose,
-  onUnstow,
+  onUnstow
 }: {
   lot: CargoLot
   /** The docked Mech, by name; null when none is docked. */
@@ -48,7 +48,7 @@ export function UnstowDialog({
   return (
     <ModalShell
       open
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={buildSheetCopy('unstowName', { name: lot.name })}
@@ -72,7 +72,7 @@ export function UnstowDialog({
           disabled={!canLoad}
           onChange={() => setTo('mech')}
           label={buildSheetCopy('unstowOnto', {
-            mech: mechName ?? buildSheetCopy('theDockedMech'),
+            mech: mechName ?? buildSheetCopy('theDockedMech')
           })}
           description={
             mechName === null

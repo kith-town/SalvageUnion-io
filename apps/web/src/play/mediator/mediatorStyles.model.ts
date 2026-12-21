@@ -17,7 +17,7 @@ const BODY = {
   fontFamily: font.body,
   fontSize: fontSize.caption,
   lineHeight: 1.45,
-  color: color.ink,
+  color: color.ink
 } satisfies CSSProperties
 
 export const MUTED = { ...BODY, color: color.ink75 } satisfies CSSProperties
@@ -30,7 +30,7 @@ export const NOTE = {
   color: color.ink,
   fontFamily: font.body,
   fontSize: fontSize.chip,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 export const NOTE_MUTED = { ...NOTE, color: color.ink75 } satisfies CSSProperties
@@ -41,5 +41,5 @@ export const STRONG = { fontWeight: tokens.weight.bold } satisfies CSSProperties
 export const CONTROLS = {
   alignItems: 'center',
   display: 'flex',
-  gap: tokens.space[4],
+  gap: tokens.space[4]
 } satisfies CSSProperties

@@ -25,7 +25,7 @@ export type Neighbour = {
  */
 export function NeighbourRow({
   neighbours,
-  as,
+  as
 }: {
   neighbours: readonly Neighbour[]
   as?: ElementType
@@ -52,7 +52,7 @@ export function NeighbourRow({
                   </Mention>
                 </span>
               ))}
-              {links?.map((link) => (
+              {links?.map(link => (
                 <InlineRef key={link.href} href={link.href}>
                   {link.name}
                 </InlineRef>

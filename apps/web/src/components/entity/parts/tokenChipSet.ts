@@ -28,7 +28,7 @@ export function tokenChipSet(
       key: RANK_KEY,
       label: chips.rank.label,
       value: chips.rank.value,
-      group: 'provenance',
+      group: 'provenance'
     })
   for (const [index, lane] of [chips.lane, chips.economy].entries()) {
     if (lane?.kind === 'actionType') {
@@ -47,16 +47,16 @@ export function tokenChipSet(
       key: `facet-${cell.label}`,
       label: cell.label,
       value: cell.value,
-      group: 'action',
+      group: 'action'
     })
   }
-  const tags: TagItem[] = (chips.traits ?? []).map((cell) => ({
+  const tags: TagItem[] = (chips.traits ?? []).map(cell => ({
     key: `trait-${cell.label}`,
     name: cell.label,
-    ...(cell.value !== undefined ? { param: cell.value } : {}),
+    ...(cell.value !== undefined ? { param: cell.value } : {})
   }))
   return {
     set: { durations, facts, tags, ...(cost ? { cost } : {}) },
-    ...(quantity ? { quantity } : {}),
+    ...(quantity ? { quantity } : {})
   }
 }

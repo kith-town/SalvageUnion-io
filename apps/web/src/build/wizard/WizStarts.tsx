@@ -25,13 +25,13 @@ const LINE = {
   ...tryNoteStyle,
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 const ACTS = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 /**
@@ -43,7 +43,7 @@ const ACTS = {
 export function WizStartLines({
   active,
   tryNote,
-  redesign,
+  redesign
 }: {
   active: number
   tryNote?: string | undefined

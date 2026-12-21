@@ -30,7 +30,7 @@ export const TECH_LEVEL_MAX: NumericTechLevel = 6
 
 /** Whether `tl` is one of the numeric Tech Levels (an integer 1–6). */
 export function isNumericTechLevel(tl: number): tl is NumericTechLevel {
-  return NUMERIC_TECH_LEVELS.some((t) => t === tl)
+  return NUMERIC_TECH_LEVELS.some(t => t === tl)
 }
 
 /**

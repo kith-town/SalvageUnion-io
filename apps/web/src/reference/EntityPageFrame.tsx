@@ -129,7 +129,7 @@ export function EntityPageFrame({
   mediator,
   rail,
   foot,
-  children,
+  children
 }: EntityPageFrameProps) {
   return (
     <article className="su-entity">
@@ -163,8 +163,8 @@ export function EntityPageFrame({
                     title: referenceCopy('correctionTitle', { name: title }),
                     body: referenceCopy('correctionBody', {
                       name: title,
-                      kind: meta.typeLabel ?? '',
-                    }),
+                      kind: meta.typeLabel ?? ''
+                    })
                   })}
                   linkAs="a"
                   target="_blank"

@@ -27,7 +27,7 @@ withSignedInBackend()
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 let created: string[] = []
@@ -38,7 +38,7 @@ async function renderDesigner() {
       <SyncContext.Provider value={CONNECTED}>
         <AnyNpcDesigner
           madeBy="alxjrvs"
-          onCreated={(id) => created.push(id)}
+          onCreated={id => created.push(id)}
           onCancel={() => undefined}
         />
       </SyncContext.Provider>
@@ -64,7 +64,7 @@ beforeEach(() => {
   acceptingRooms()
   useUnits.setState({
     npcs: [],
-    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true },
+    hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true }
   })
   setQueryAnswers({})
 })
@@ -119,7 +119,7 @@ describe('adding a trait', () => {
     await click('Next: Design')
     await act(async () => {
       fireEvent.change(screen.getByPlaceholderText('Add an action or trait from the reference'), {
-        target: { value: 'vulnerable' },
+        target: { value: 'vulnerable' }
       })
     })
     await click(/^Add Vulnerable/)
@@ -226,7 +226,7 @@ describe('saving', () => {
       hitPoints: 9,
       damageType: 'HP',
       actions: ['green-laser-rifle-veteran'],
-      templateRef: { schema: 'npcs', slug: 'veteran' },
+      templateRef: { schema: 'npcs', slug: 'veteran' }
     })
     // The template's own words pre-fill the description, and the player may edit them.
     expect(npc?.description).toContain('seasoned soldier')
@@ -235,7 +235,7 @@ describe('saving', () => {
     expect(roomActs).toContainEqual({
       gameId: null,
       name: 'createUnit',
-      args: expect.objectContaining({ id: npc?.id, kind: 'npc' }),
+      args: expect.objectContaining({ id: npc?.id, kind: 'npc' })
     })
   })
 
@@ -266,7 +266,7 @@ describe('redesigning a saved NPC', () => {
     position: 'Raider warlord',
     hitPoints: 6,
     actions: ['green-laser-rifle-veteran'],
-    templateRef: { schema: 'npcs', slug: 'veteran' },
+    templateRef: { schema: 'npcs', slug: 'veteran' }
   })
   const NOW = '2026-11-21T00:00:00.000Z'
   const built = { npcId: 'n-vex', name: 'Captain Vex', actions: VEX.actions, traits: [] }
@@ -277,7 +277,7 @@ describe('redesigning a saved NPC', () => {
     name,
     maxHp: 6,
     statKind: 'hp' as const,
-    built,
+    built
   })
   let saved: string[] = []
 
@@ -293,10 +293,10 @@ describe('redesigning a saved NPC', () => {
           tables: [],
           notes: '',
           createdAt: NOW,
-          updatedAt: NOW,
-        },
+          updatedAt: NOW
+        }
       ],
-      hydrated: true,
+      hydrated: true
     } as never)
     saved = []
     await act(async () => {
@@ -305,7 +305,7 @@ describe('redesigning a saved NPC', () => {
           <NpcRedesigner
             npc={VEX}
             madeBy="alxjrvs"
-            onSaved={(id) => saved.push(id)}
+            onSaved={id => saved.push(id)}
             onCancel={() => undefined}
           />
         </SyncContext.Provider>
@@ -343,13 +343,13 @@ describe('redesigning a saved NPC', () => {
     expect(npcs).toHaveLength(1)
     expect(npcs[0]).toMatchObject({ id: 'n-vex', name: 'Warlord Vex', hitPoints: 12 })
     expect(npcs[0]?.position).toBeUndefined()
-    expect(roomActs.some((a) => a.name === 'createUnit')).toBe(false)
+    expect(roomActs.some(a => a.name === 'createUnit')).toBe(false)
 
     const opposition = useEncounters.getState().get('enc-1')?.opposition ?? []
-    expect(opposition.map((o) => [o.name, o.maxHp, o.built?.name])).toEqual([
+    expect(opposition.map(o => [o.name, o.maxHp, o.built?.name])).toEqual([
       ['Warlord Vex', 12, 'Warlord Vex'],
       // One the Mediator named apart keeps its name.
-      ['Red Leader', 12, 'Warlord Vex'],
+      ['Red Leader', 12, 'Warlord Vex']
     ])
   })
 

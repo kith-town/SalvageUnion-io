@@ -12,7 +12,7 @@ const others = [...EntitySchemaNames].filter(
 )
 const records = () => SalvageUnionReference.getAllBySchemaNames(others).map(({ entity }) => entity)
 const tables = () => SalvageUnionReference.RollTables.all()
-const listed = () => new Set(topLevelRollTables(tables(), records()).map((table) => table.name))
+const listed = () => new Set(topLevelRollTables(tables(), records()).map(table => table.name))
 
 describe('topLevelRollTables', () => {
   test('a table another record names by `tableName` is embedded, at any depth', () => {
@@ -21,9 +21,9 @@ describe('topLevelRollTables', () => {
       { name: 'Owner', tableName: 'A' },
       { name: 'Nested', actions: [{ name: 'Inner', tableName: 'B' }] },
       { name: 'Pointer', steps: [{ rollTable: 'C' }] },
-      { name: 'Blank', tableName: '' },
+      { name: 'Blank', tableName: '' }
     ]
-    expect(topLevelRollTables(rows, owners).map((row) => row.name)).toEqual(['C', 'D'])
+    expect(topLevelRollTables(rows, owners).map(row => row.name)).toEqual(['C', 'D'])
   })
 
   test('keeps the given order and every table when nothing claims one', () => {
@@ -43,7 +43,7 @@ describe('topLevelRollTables', () => {
 
   test('every embedded table still resolves from the record that claims it', () => {
     const top = listed()
-    const embedded = tables().filter((table) => !top.has(table.name))
+    const embedded = tables().filter(table => !top.has(table.name))
     expect(embedded.length).toBeGreaterThan(0)
     for (const table of embedded)
       expect(SalvageUnionReference.RollTables.getByName(table.name)?.table).toBeDefined()

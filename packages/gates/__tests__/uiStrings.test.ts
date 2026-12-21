@@ -13,7 +13,7 @@ import { Exited, trapExit } from './trapExit'
  */
 
 const found = (file: string, source: string) =>
-  uiStringFindings(file, source).hardCoded.map((f) => f.detail)
+  uiStringFindings(file, source).hardCoded.map(f => f.detail)
 
 describe('isCopyAttr', () => {
   test('reads label-like names, alone or as a suffix', () => {
@@ -37,14 +37,14 @@ describe('uiStringFindings', () => {
       "    {open ? 'Hide' : 'Show'}",
       '    Your crew',
       '  </Button>',
-      ')',
+      ')'
     ].join('\n')
     expect(found('a.tsx', src)).toEqual([
       '"Pilot"',
       '"Open the sheet"',
       '"Hide"',
       '"Show"',
-      '"Your crew"',
+      '"Your crew"'
     ])
   })
 
@@ -55,7 +55,7 @@ describe('uiStringFindings', () => {
       "const o = { 'two words': 1, note: 'This sheet is read-only.' }",
       "throw new Error('a dev message')",
       "console.log('a dev message')",
-      "const one = 'mech'",
+      "const one = 'mech'"
     ].join('\n')
     expect(found('a.ts', src)).toEqual(['"This sheet is read-only."'])
   })
@@ -63,7 +63,7 @@ describe('uiStringFindings', () => {
   test('a key said to the catalogue is not a UI string', () => {
     const src = [
       "import { sheetCopy } from '../messages/build-sheet'",
-      "export const A = () => <p title={sheetCopy('payUpkeep')}>{sheetCopy('done')}</p>",
+      "export const A = () => <p title={sheetCopy('payUpkeep')}>{sheetCopy('done')}</p>"
     ].join('\n')
     expect(found('a.tsx', src)).toEqual([])
   })
@@ -72,10 +72,10 @@ describe('uiStringFindings', () => {
     const src = [
       "import { sheetCopy } from '../messages/build-sheet'",
       "const a = sheetCopy(open ? 'hide' : 'show')",
-      'const b = sheetCopy(key)',
+      'const b = sheetCopy(key)'
     ].join('\n')
     const { computedKeys } = uiStringFindings('a.ts', src)
-    expect(computedKeys.map((f) => f.line)).toEqual([3])
+    expect(computedKeys.map(f => f.line)).toEqual([3])
   })
 })
 
@@ -85,7 +85,7 @@ describe('lintUiStrings', () => {
     'export const sheetCopy = messages({',
     "  done: 'Done',",
     "  unsaid: 'Nobody says this',",
-    '})',
+    '})'
   ].join('\n')
 
   test('a key nothing says is a finding; a said one is not', () => {
@@ -93,12 +93,12 @@ describe('lintUiStrings', () => {
       ['apps/web/src/messages/build-sheet.ts', catalogue],
       [
         'apps/web/src/build/sheet/A.tsx',
-        "import { sheetCopy } from '../../messages/build-sheet'\nexport const A = () => sheetCopy('done')",
-      ],
+        "import { sheetCopy } from '../../messages/build-sheet'\nexport const A = () => sheetCopy('done')"
+      ]
     ])
     const result = lintUiStrings(sources)
-    expect(result.catalogue?.map((f) => f.detail)).toEqual([
-      "sheetCopy('unsaid') is said nowhere: delete it",
+    expect(result.catalogue?.map(f => f.detail)).toEqual([
+      "sheetCopy('unsaid') is said nowhere: delete it"
     ])
     expect(result['hard-coded']).toEqual([])
   })
@@ -107,13 +107,11 @@ describe('lintUiStrings', () => {
     const sources = new Map([
       ['apps/web/src/messages/a.ts', catalogue],
       ['apps/web/src/messages/b.ts', catalogue],
-      ['apps/web/src/build/Own.ts', "import { messages } from '../messages/define'\n"],
+      ['apps/web/src/build/Own.ts', "import { messages } from '../messages/define'\n"]
     ])
-    const details = lintUiStrings(sources).catalogue?.map((f) => f.detail) ?? []
-    expect(details.some((d) => d.includes('also exported by apps/web/src/messages/a.ts'))).toBe(
-      true
-    )
-    expect(details.some((d) => d.startsWith('messages(…) outside'))).toBe(true)
+    const details = lintUiStrings(sources).catalogue?.map(f => f.detail) ?? []
+    expect(details.some(d => d.includes('also exported by apps/web/src/messages/a.ts'))).toBe(true)
+    expect(details.some(d => d.startsWith('messages(…) outside'))).toBe(true)
   })
 })
 
@@ -136,13 +134,13 @@ describe('what else counts', () => {
           'export const LIMIT = 3',
           'export const sheetCopy = messages({',
           "  done: 'Done',",
-          '})',
-        ].join('\n'),
+          '})'
+        ].join('\n')
       ],
       [
         'apps/web/src/build/sheet/A.tsx',
-        "import { LIMIT, sheetCopy } from '../../messages/build-sheet'\nexport const A = () => sheetCopy('done').slice(0, LIMIT)",
-      ],
+        "import { LIMIT, sheetCopy } from '../../messages/build-sheet'\nexport const A = () => sheetCopy('done').slice(0, LIMIT)"
+      ]
     ])
     expect(lintUiStrings(sources).catalogue).toEqual([])
   })
@@ -193,10 +191,10 @@ describe('uiStrings preflight and scan', () => {
       'apps/web/src/rooms/game/store.tsx': typed,
       'apps/web/src/worker/auth/session.tsx': typed,
       // Outside the app: another workspace's words are not this gate's.
-      'apps/discord-bot/src/reply.tsx': typed,
+      'apps/discord-bot/src/reply.tsx': typed
     })
     const result = uiStrings.scan(root)
-    expect(result['hard-coded']?.map((f) => f.file)).toEqual(['apps/web/src/build/A.tsx'])
+    expect(result['hard-coded']?.map(f => f.file)).toEqual(['apps/web/src/build/A.tsx'])
     expect(result.catalogue).toEqual([])
     expect(uiStrings.summary?.(root)).toBe('3 files, 1 catalogue modules')
   })
@@ -216,7 +214,7 @@ describe('EXEMPTIONS', () => {
 
   test('every exemption says why, and names strings its file still holds', () => {
     const root = join(import.meta.dir, '../../..')
-    const files = EXEMPTIONS.map((e) => e.file)
+    const files = EXEMPTIONS.map(e => e.file)
     expect(new Set(files).size).toBe(files.length)
     for (const e of EXEMPTIONS) {
       expect(e.reason.length).toBeGreaterThan(20)

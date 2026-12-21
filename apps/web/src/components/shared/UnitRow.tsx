@@ -70,7 +70,7 @@ export function UnitRow({
   controls,
   mode,
   art,
-  unkinded = false,
+  unkinded = false
 }: UnitRowProps) {
   const all =
     controls || href !== undefined || onUnassign ? (
@@ -103,24 +103,24 @@ export function UnitRow({
   // Each reading in its class's lane (C2): the rank and measures are the
   // model's facts, kept to its budget (a roster's lead vital, C3); a relation,
   // a mark and a state are the Compact's own chips.
-  const byChip = (chip: string) => (readings ?? []).filter((r) => unitChipOf(r) === chip)
+  const byChip = (chip: string) => (readings ?? []).filter(r => unitChipOf(r) === chip)
   const cell = (r: UnitReading) => (
     <Stat key={String(r.label)} label={r.label} value={r.value} size="mini" />
   )
   const allRelations = [
-    ...byChip('relation').map((r) =>
+    ...byChip('relation').map(r =>
       relation(`reading-${r.label}`, String(r.label), String(r.value))
     ),
-    ...(relations ?? []),
+    ...(relations ?? [])
   ]
   // Leaving the kind out takes the Compact's own note with it, so the note
   // rides the marks lane, where the Compact would have set it.
   const noteMark = unkinded && note ? [<Stat key="note" label={note} size="mini" />] : []
-  const marks = [...noteMark, ...byChip('mark').map((r) => cell(r))]
+  const marks = [...noteMark, ...byChip('mark').map(r => cell(r))]
   // A unit at 0 SP or 0 HP says Down, wherever it is listed (r6 C6).
   const state = [
     ...byChip('state').map(cell),
-    ...(isDown(readings) ? [<UnitDown key="down" readings={readings} />] : []),
+    ...(isDown(readings) ? [<UnitDown key="down" readings={readings} />] : [])
   ]
   return (
     <Entity
@@ -132,7 +132,7 @@ export function UnitRow({
         note,
         userMade,
         readings: readings ?? [],
-        ...(art ? { art } : {}),
+        ...(art ? { art } : {})
       })}
       mode={mode}
       labels={marks.length > 0 ? [...(labels ? [labels] : []), ...marks] : labels}

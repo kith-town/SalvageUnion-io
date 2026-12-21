@@ -70,7 +70,7 @@ export function SheetItemLine({
   stamp,
   uses,
   actions,
-  onRemove,
+  onRemove
 }: SheetItemLineProps) {
   // Mini, a chip's height, on a Mini and on a Compact's head alike (C1a).
   const size = 'mini'
@@ -102,7 +102,7 @@ export function SheetItemLine({
         </>
       ),
       // The stepper is a control: the name is then the link, never around it.
-      stateActs: true,
+      stateActs: true
     })
   }
   if (readOnly) {
@@ -119,7 +119,7 @@ export function SheetItemLine({
           )}
           {stampChip}
         </>
-      ),
+      )
     })
   }
 
@@ -142,7 +142,7 @@ export function SheetItemLine({
               max={uses.max}
               onChange={uses.onChange}
             />
-          ),
+          )
         }
       : {}),
     // Always given in Edit: a Mini with controls is the one whose name is
@@ -152,7 +152,7 @@ export function SheetItemLine({
         {actions}
         {onRemove && <SheetRemoveButton name={name} onRemove={onRemove} />}
       </>
-    ),
+    )
   })
   return item
 }

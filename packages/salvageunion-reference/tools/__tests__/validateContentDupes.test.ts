@@ -4,7 +4,7 @@ import {
   findDupesInContent,
   MIN_WORDS,
   normalizeParagraph,
-  runContentDupeCheck,
+  runContentDupeCheck
 } from '../validateContentDupesLogic'
 
 /** A paragraph long enough to clear MIN_WORDS, so fixtures test the real path. */
@@ -42,9 +42,9 @@ describe('findDupesInContent', () => {
     const dupes = findDupesInContent([para(blob), para(LONG_A), para(LONG_B)])
 
     expect(dupes).toHaveLength(2)
-    expect(dupes.every((d) => d.kind === 'contains')).toBe(true)
-    expect(dupes.every((d) => d.paragraph === 1)).toBe(true)
-    expect(dupes.map((d) => d.duplicateOf).sort()).toEqual([2, 3])
+    expect(dupes.every(d => d.kind === 'contains')).toBe(true)
+    expect(dupes.every(d => d.paragraph === 1)).toBe(true)
+    expect(dupes.map(d => d.duplicateOf).sort()).toEqual([2, 3])
   })
 
   it('detects containment across differing trait markup', () => {
@@ -79,7 +79,7 @@ describe('findDupesInContent', () => {
 describe('runContentDupeCheck', () => {
   it('reports the owning file and record name', () => {
     const dupes = runContentDupeCheck({
-      'actions.json': [{ name: 'Some Action', content: [para(LONG_A), para(LONG_A)] }],
+      'actions.json': [{ name: 'Some Action', content: [para(LONG_A), para(LONG_A)] }]
     })
 
     expect(dupes).toHaveLength(1)
@@ -91,8 +91,8 @@ describe('runContentDupeCheck', () => {
     const dupes = runContentDupeCheck({
       'actions.json': [
         { name: 'First', content: [para(LONG_A)] },
-        { name: 'Second', content: [para(LONG_A)] },
-      ],
+        { name: 'Second', content: [para(LONG_A)] }
+      ]
     })
 
     expect(dupes).toEqual([])
@@ -103,9 +103,9 @@ describe('runContentDupeCheck', () => {
       'chassis.json': [
         {
           name: 'Some Chassis',
-          patterns: [{ name: 'Some Pattern', content: [para(LONG_B), para(LONG_B)] }],
-        },
-      ],
+          patterns: [{ name: 'Some Pattern', content: [para(LONG_B), para(LONG_B)] }]
+        }
+      ]
     })
 
     expect(dupes).toHaveLength(1)
@@ -120,6 +120,6 @@ describe('the real data corpus', () => {
     // Named regressions from the `Break out Actions (#66)` migration. Listed
     // explicitly so a re-introduction fails with a readable message rather than
     // a bare count mismatch.
-    expect(dupes.map((d) => `${d.file} :: ${d.record}`)).toEqual([])
+    expect(dupes.map(d => `${d.file} :: ${d.record}`)).toEqual([])
   })
 })

@@ -19,7 +19,7 @@ import { FIXTURE_NOW, mechFixture, pilotFixture } from '../../components/__tests
 import {
   installServerMocks,
   queryCalls,
-  setQueryAnswers,
+  setQueryAnswers
 } from '../../components/__tests__/serverMock'
 import type { SyncStatus } from '../../replica/sync'
 import type { PlayTarget } from '../play.model'
@@ -32,9 +32,9 @@ const serverMocks = await installServerMocks({
     // Relative to `serverMock.ts`, not this file.
     '../../play/PlayCockpit': () => ({
       PlayCockpit: ({ target }: { target: PlayTarget }) =>
-        createElement('p', null, `Cockpit for ${JSON.stringify(target)}`),
-    }),
-  },
+        createElement('p', null, `Cockpit for ${JSON.stringify(target)}`)
+    })
+  }
 })
 
 const { PlayGate } = await import('../PlayGate')
@@ -60,7 +60,7 @@ beforeAll(async () => {
     type: 'mech-to-pilot',
     from: { type: 'mech', id: 'play-mech' },
     to: { type: 'pilot', id: 'play-rook' },
-    createdAt: FIXTURE_NOW,
+    createdAt: FIXTURE_NOW
   })
 })
 
@@ -79,7 +79,7 @@ function connection(status: SyncStatus) {
   return {
     status,
     canWrite: status === 'live' || status === 'signedOut',
-    outdated: false,
+    outdated: false
   }
 }
 
@@ -117,7 +117,7 @@ describe('the signed-out trial (r6 F1)', () => {
       pilotId: 'starter-pilot-bonesaw',
       gameId: null,
       gameName: null,
-      mediator: false,
+      mediator: false
     })
     expect(queryCalls()).toHaveLength(0)
   })
@@ -194,7 +194,7 @@ describe('Play opens', () => {
       pilotId: 'play-wren',
       gameId: null,
       gameName: null,
-      mediator: false,
+      mediator: false
     })
     expect(queryCalls()).toHaveLength(0)
   })
@@ -206,10 +206,10 @@ describe('Play opens', () => {
       pilotId: 'play-rook',
       gameId: GAME_ID,
       gameName: 'Tenacity',
-      mediator: false,
+      mediator: false
     })
     // No roster is asked for: Play does not wait on a Mediator.
-    expect(queryCalls().map((c) => c.name)).toEqual(['games.get'])
+    expect(queryCalls().map(c => c.name)).toEqual(['games.get'])
   })
 
   test('as the Game’s Mediator, which the target says', async () => {
@@ -225,7 +225,7 @@ describe('Play opens', () => {
       pilotId: 'play-rook',
       gameId: GAME_ID,
       gameName: null,
-      mediator: false,
+      mediator: false
     })
   })
 
@@ -243,7 +243,7 @@ describe('old mech-keyed URLs', () => {
     setQueryAnswers({ 'games.get': GAME })
     await renderGate('play-mech')
     expect(serverMocks.navigations).toEqual([
-      { to: '/pilots/$id/play', params: { id: 'play-rook' }, replace: true },
+      { to: '/pilots/$id/play', params: { id: 'play-rook' }, replace: true }
     ])
     expect(opened()?.pilotId).toBe('play-rook')
   })

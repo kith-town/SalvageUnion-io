@@ -92,7 +92,7 @@ export function usePilotSheetActions({
   pilot,
   store,
   storeState,
-  crawlerTechLevel,
+  crawlerTechLevel
 }: PilotSheetActionsOptions): PilotSheetActions {
   // Soft warnings (ADR-021) on BUILD edits only — ability add/remove
   // and the class change. Advisory, never blocking, and never asked first (r3
@@ -105,8 +105,8 @@ export function usePilotSheetActions({
   const softWarnings = useSoftWarnings({
     entityType: 'pilot',
     entityId: pilot.id,
-    toSnapshot: (p) => enrichPilotSnapshot(p),
-    store,
+    toSnapshot: p => enrichPilotSnapshot(p),
+    store
   })
 
   /** Freshest pilot record from the store, falling back to the render prop. */
@@ -150,11 +150,11 @@ export function usePilotSheetActions({
     runWrite(() => softWarnings.saveAnyway())
     if (broken.length === 0) return false
     const prior = Object.fromEntries(
-      Object.keys(fields).map((key) => [key, before[key as keyof Pilot]])
+      Object.keys(fields).map(key => [key, before[key as keyof Pilot]])
     )
     buildBreakToast(
       pilot.id,
-      broken.map((warning) => warning.message),
+      broken.map(warning => warning.message),
       () => write(prior)
     )
     return true
@@ -168,7 +168,7 @@ export function usePilotSheetActions({
    * so it routes through the soft-warning flow. Every other field here
    * (vitals, TP, identity text) writes straight through.
    */
-  const patchPilot: SheetPatch = (input) => {
+  const patchPilot: SheetPatch = input => {
     const fields = typeof input === 'function' ? input(freshPilot()) : input
     if ('classRef' in fields) {
       saveBuildEdit(fields)
@@ -215,7 +215,7 @@ export function usePilotSheetActions({
     // said as it saves, never refused.
     const unpaid = !pay && price > left
     const abilities = removing
-      ? current.abilities.filter((a) => a !== slug)
+      ? current.abilities.filter(a => a !== slug)
       : [...current.abilities, slug]
     const broke = saveBuildEdit(
       {
@@ -231,15 +231,15 @@ export function usePilotSheetActions({
         // Taken back in the visit that bought it: its points come back (r5 C1).
         ...(removing && refund > 0
           ? { trainingPoints: (current.trainingPoints ?? 0) + refund }
-          : {}),
+          : {})
       },
       unpaid
         ? [
             {
               code: 'TRAINING_POINTS_SHORT',
               message: buildSheetCopy('costsTpPilotHas', { name, cost: price, left }),
-              severity: 'warn',
-            },
+              severity: 'warn'
+            }
           ]
         : []
     )
@@ -257,7 +257,7 @@ export function usePilotSheetActions({
                 pilotPartnerSeeds(current.equipment, abilities)
               ),
               // A refund taken back is spent again.
-              ...(refund > 0 ? { trainingPoints: (current.trainingPoints ?? 0) + refund } : {}),
+              ...(refund > 0 ? { trainingPoints: (current.trainingPoints ?? 0) + refund } : {})
             })
           ),
         pilot.id,
@@ -279,7 +279,7 @@ export function usePilotSheetActions({
     const current = freshPilot()
     const removing = current.equipment.includes(slug)
     const equipment = removing
-      ? current.equipment.filter((e) => e !== slug)
+      ? current.equipment.filter(e => e !== slug)
       : [...current.equipment, slug]
     write({
       equipment,
@@ -288,9 +288,9 @@ export function usePilotSheetActions({
             partners: syncPartners(
               current.partners,
               pilotPartnerSeeds(equipment, current.abilities)
-            ),
+            )
           }
-        : {}),
+        : {})
     })
     if (removing) {
       const name = SalvageUnionReference.Equipment.getBySlug(slug)?.name ?? slug
@@ -305,9 +305,9 @@ export function usePilotSheetActions({
                     partners: syncPartners(
                       current.partners,
                       pilotPartnerSeeds(equipment, current.abilities)
-                    ),
+                    )
                   }
-                : {}),
+                : {})
             })
           ),
         pilot.id,
@@ -362,7 +362,7 @@ export function usePilotSheetActions({
     const before = freshPilot().genericInventory ?? []
     write({ genericInventory: next })
     if (next.length < before.length) {
-      const gone = before.find((entry) => !next.some((kept) => kept.id === entry.id))
+      const gone = before.find(entry => !next.some(kept => kept.id === entry.id))
       undoToast(
         buildSheetCopy('removedName', { name: gone?.name ?? buildSheetCopy('item') }),
         () =>
@@ -384,14 +384,14 @@ export function usePilotSheetActions({
     overridePilotMax,
     toggleUsed,
     handleConditionsChange,
-    toggleAbility: (slug) => toggleAbility(slug),
-    trainAbility: (slug) => toggleAbility(slug, true),
+    toggleAbility: slug => toggleAbility(slug),
+    trainAbility: slug => toggleAbility(slug, true),
     untrainAbility: (slug, refund) => toggleAbility(slug, false, refund),
     toggleEquipment,
     handleEquipmentConditionChange,
     handleUsesChange,
     handleSpendAP,
     handleAbilityUsedChange,
-    handleGenericInventoryChange,
+    handleGenericInventoryChange
   }
 }

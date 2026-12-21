@@ -22,7 +22,7 @@ function sheet(table: SheetTable, body: EntityBody, overrides: Partial<SheetResu
     publicRead: false,
     ownerName: 'alxjrvs',
     body,
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -60,11 +60,11 @@ describe('pilot sheet', () => {
     const card = sheet('pilots', {
       callsign: 'Vex',
       classRef: 'salvager',
-      abilities: ['engineering-expertise', 'talk-shop'],
+      abilities: ['engineering-expertise', 'talk-shop']
     })
-    const trees = cardTexts(card).filter((t) => /^\*\*.* known\*\*\n/.test(t))
+    const trees = cardTexts(card).filter(t => /^\*\*.* known\*\*\n/.test(t))
     expect(trees.length).toBeGreaterThan(0)
-    expect(trees.some((t) => t.startsWith('**Mechanical Knowledge'))).toBe(true)
+    expect(trees.some(t => t.startsWith('**Mechanical Knowledge'))).toBe(true)
   })
 
   test('leads with the vitals rail', () => {
@@ -75,7 +75,7 @@ describe('pilot sheet', () => {
       rail
         ?.split('\n')
         .slice(0, 2)
-        .map((line) => line.slice(0, line.indexOf('** ') + 2))
+        .map(line => line.slice(0, line.indexOf('** ') + 2))
     ).toEqual(['**Hit Points**', '**Ability Points**'])
   })
 
@@ -83,7 +83,7 @@ describe('pilot sheet', () => {
     const card = sheet('pilots', {
       callsign: 'Vex',
       classRef: 'salvager',
-      motto: 'Never met a wreck',
+      motto: 'Never met a wreck'
     })
     expect(cardText(card)).toContain('> Never met a wreck')
   })
@@ -100,7 +100,7 @@ describe('mech sheet', () => {
       name: 'Rustjaw',
       chassisRef: 'mule',
       systems: ['armour-plating'],
-      systemConditions: { 'armour-plating': 'damaged' },
+      systemConditions: { 'armour-plating': 'damaged' }
     })
     const systems = blockStarting(card, '**Systems')
     expect(systems).toContain('Armour Plating')
@@ -113,7 +113,7 @@ describe('mech sheet', () => {
       name: 'Rustjaw',
       chassisRef: 'mule',
       systems: ['armour-plating'],
-      systemConditions: { 'armour-plating': 'destroyed' },
+      systemConditions: { 'armour-plating': 'destroyed' }
     })
     const systems = blockStarting(card, '**Systems')
     expect(systems).toContain('~~')
@@ -125,11 +125,11 @@ describe('mech sheet', () => {
       name: 'Rustjaw',
       chassisRef: 'mule',
       shutdown: true,
-      vulnerable: true,
+      vulnerable: true
     })
     const status = cardText(card)
       .split('\n')
-      .find((line) => line.startsWith('**Status** '))
+      .find(line => line.startsWith('**Status** '))
     expect(status).toContain('Shutdown')
     expect(status).toContain('Vulnerable')
   })
@@ -141,7 +141,7 @@ describe('crawler sheet', () => {
     const card = sheet('crawlers', {
       name: 'The Ossuary',
       techLevel: '3',
-      crawlerBays: [{ bayRef: 'command-bay' }, { bayRef: 'mech-bay' }],
+      crawlerBays: [{ bayRef: 'command-bay' }, { bayRef: 'mech-bay' }]
     })
     const bays = blockStarting(card, '**Bays')
     expect(bays?.split('\n')[0]).toContain('2')
@@ -154,7 +154,7 @@ describe('crawler sheet', () => {
     const card = sheet('crawlers', { name: 'The Ossuary', techLevel: '1', type: 'exploratory' })
     const sp = cardText(card)
       .split('\n')
-      .find((line) => line.startsWith('**Structure Points** '))
+      .find(line => line.startsWith('**Structure Points** '))
     expect(sp).toStartWith('**Structure Points** 20/20')
     expect(cardText(card)).toContain('**Tech Level** 1')
   })
@@ -163,7 +163,7 @@ describe('crawler sheet', () => {
     const card = sheet('crawlers', {
       name: 'The Ossuary',
       techLevel: '1',
-      scrapPool: { tl1: 3, tl2: 0, tl4: 1 },
+      scrapPool: { tl1: 3, tl2: 0, tl4: 1 }
     })
     expect(blockStarting(card, '**Scrap Pool')).toContain('**T1** 3 · **T4** 1')
     expect(cardText(card)).not.toContain('×')
@@ -209,7 +209,7 @@ describe('robustness', () => {
     const card = sheet('mechs', {
       name: 'Rustjaw',
       systems: 'not-an-array',
-      systemConditions: 42,
+      systemConditions: 42
     })
     expect(cardHeading(card)).toContain('Rustjaw')
   })

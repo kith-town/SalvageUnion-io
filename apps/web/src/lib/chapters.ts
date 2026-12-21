@@ -21,7 +21,7 @@ import {
   entityTone,
   getSchemaCatalog,
   isSchemaName,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import type { ChapterTone } from '../components/index'
 import { libCopy } from '../messages/lib'
@@ -51,21 +51,21 @@ const CHAPTER_DEFINITIONS: readonly ChapterDefinition[] = [
     path: 'pilots',
     title: libCopy('pilotBay'),
     tone: 'pilot',
-    categories: ['pilot'],
+    categories: ['pilot']
   },
   {
     id: 'mech-workshop',
     path: 'mechs',
     title: libCopy('mechWorkshop'),
     tone: 'mech',
-    categories: ['mech'],
+    categories: ['mech']
   },
   {
     id: 'union-crawler',
     path: 'union-crawler',
     title: libCopy('unionCrawler'),
     tone: 'crawler',
-    categories: ['crawler'],
+    categories: ['crawler']
   },
   {
     id: 'denizens',
@@ -73,7 +73,7 @@ const CHAPTER_DEFINITIONS: readonly ChapterDefinition[] = [
     title: libCopy('denizensOfTheWasteland'),
     // The adversary brown its entities' cards wear.
     tone: 'adversary',
-    categories: ['denizens'],
+    categories: ['denizens']
   },
   {
     id: 'rules-reference',
@@ -81,8 +81,8 @@ const CHAPTER_DEFINITIONS: readonly ChapterDefinition[] = [
     title: 'Rules & Reference',
     tone: 'rules',
     categories: ['guides', 'reference'],
-    lead: ['guides', 'roll-tables', 'keywords', 'traits'],
-  },
+    lead: ['guides', 'roll-tables', 'keywords', 'traits']
+  }
 ]
 
 /** One row of a chapter: a schema's listing. */
@@ -104,11 +104,11 @@ export type SrdChapter = {
 /** The chapters, each with its schemas' listings. */
 export function buildChapters(): SrdChapter[] {
   const categories = SalvageUnionReference.CatalogCategories.all()
-  const schemas = new Map(getSchemaCatalog().schemas.map((schema) => [schema.id, schema]))
+  const schemas = new Map(getSchemaCatalog().schemas.map(schema => [schema.id, schema]))
 
-  return CHAPTER_DEFINITIONS.map((definition) => {
+  return CHAPTER_DEFINITIONS.map(definition => {
     const ids = definition.categories.flatMap(
-      (categoryId) => categories.find((category) => category.id === categoryId)?.schemas ?? []
+      categoryId => categories.find(category => category.id === categoryId)?.schemas ?? []
     )
     const lead = definition.lead ?? []
     const rank = (id: string) => {
@@ -131,7 +131,7 @@ export function buildChapters(): SrdChapter[] {
       title: definition.title,
       tone: definition.tone,
       href: chapterHref(definition.path),
-      rows,
+      rows
     }
   })
 }
@@ -148,7 +148,7 @@ export const CHAPTER_REFS: readonly ChapterRef[] = CHAPTER_DEFINITIONS.map(
     id,
     title,
     tone,
-    href: chapterHref(path),
+    href: chapterHref(path)
   })
 )
 
@@ -157,7 +157,7 @@ export const CONTENTS: ChapterRef = {
   id: 'contents',
   title: 'Contents',
   tone: 'rules',
-  href: '/',
+  href: '/'
 }
 
 /**
@@ -167,14 +167,12 @@ export const CONTENTS: ChapterRef = {
  */
 export function chapterForSchema(schemaId: string): ChapterRef {
   const categories = SalvageUnionReference.CatalogCategories.all()
-  const definition = CHAPTER_DEFINITIONS.find((chapter) =>
-    chapter.categories.some((categoryId) =>
-      categories
-        .find((category) => category.id === categoryId)
-        ?.schemas.some((id) => id === schemaId)
+  const definition = CHAPTER_DEFINITIONS.find(chapter =>
+    chapter.categories.some(categoryId =>
+      categories.find(category => category.id === categoryId)?.schemas.some(id => id === schemaId)
     )
   )
-  return CHAPTER_REFS.find((ref) => ref.id === definition?.id) ?? CONTENTS
+  return CHAPTER_REFS.find(ref => ref.id === definition?.id) ?? CONTENTS
 }
 
 /**

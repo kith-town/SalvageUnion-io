@@ -44,7 +44,7 @@ export const SHEET_VITAL_WORDS: Record<string, string> = {
   ap: 'Ability Points',
   sp: 'Structure Points',
   ep: 'Energy Points',
-  heat: 'Heat Capacity',
+  heat: 'Heat Capacity'
 }
 
 /** What an empty section says when Edit could fill it; Read leaves the section out. */
@@ -54,7 +54,7 @@ export const EMPTY_LINES = [
   'No systems installed.',
   'No modules installed.',
   'No weapons mounted.',
-  'Hold empty.',
+  'Hold empty.'
 ]
 
 export type SheetGrammarFinding = { rule: string; detail: string }
@@ -76,7 +76,7 @@ export function scanSheetGrammar({
   edit,
   carries,
   words,
-  emptyLines,
+  emptyLines
 }: SheetGrammarArgs): SheetGrammarFinding[] {
   const found: { rule: string; detail: string }[] = []
   const main = document.querySelector<HTMLElement>('main[data-variant]')
@@ -116,10 +116,10 @@ export function scanSheetGrammar({
   // From the 64rem rung a sheet with a sidebar draws its vitals at its head.
   const asideVitals = body.querySelector<HTMLElement>('.su-sheet-aside-vitals')
   const vitalsHome = [hero, asideVitals].filter((el): el is Element => el !== null)
-  const vitals = vitalsHome.some((el) => el.querySelector('.su-sheet-vitals'))
+  const vitals = vitalsHome.some(el => el.querySelector('.su-sheet-vitals'))
   if (hero && !vitals) found.push({ rule: 'hero', detail: `${kind}: no vitals stack` })
   const inVitals = (selector: string) =>
-    vitalsHome.flatMap((el) => [...el.querySelectorAll<HTMLElement>(selector)])
+    vitalsHome.flatMap(el => [...el.querySelectorAll<HTMLElement>(selector)])
   for (const pip of inVitals('[data-pip]')) {
     // A Mini's own gauge (a crew lead's HP cells, R46) is the entity's, not a sheet vital.
     if (!pip.closest('[data-vital]') && !pip.closest('.su-entity-mini')) {
@@ -156,7 +156,7 @@ export function scanSheetGrammar({
     // An entity's own sections (a bay's Bay Info and When Damaged, R46) are its
     // to fold; the sidebar's sections are not.
     const folds = [...aside.querySelectorAll('.su-slab-section__head--fold')]
-    if (folds.some((head) => !head.closest('.su-entity-mini'))) {
+    if (folds.some(head => !head.closest('.su-entity-mini'))) {
       found.push({ rule: 'aside', detail: `${kind}: a section in the sidebar folds` })
     }
     const opening = body.querySelector('.su-sheet-columns__hero')?.getBoundingClientRect()
@@ -212,7 +212,7 @@ export function scanSheetGrammar({
       if (!b.classList.contains('su-sheet-item__remove')) {
         found.push({
           rule: 'remove',
-          detail: `${kind}: "${name}" is not the one remove control`,
+          detail: `${kind}: "${name}" is not the one remove control`
         })
       }
     }
@@ -234,6 +234,6 @@ export async function findSheetGrammar(
     edit: state.edit,
     carries: state.carries,
     words: SHEET_VITAL_WORDS,
-    emptyLines: EMPTY_LINES,
+    emptyLines: EMPTY_LINES
   })
 }

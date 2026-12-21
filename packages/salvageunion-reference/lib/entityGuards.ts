@@ -21,7 +21,7 @@ import type {
   RefModule,
   RefObjectAdvancedClass,
   RefSystem,
-  RefVehicle,
+  RefVehicle
 } from './schemas/index'
 
 // ============================================================================

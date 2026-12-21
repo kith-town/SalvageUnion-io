@@ -72,7 +72,7 @@ export function PickList<T>({
   why,
   detail,
   detailAt,
-  foot,
+  foot
 }: PickListProps<T>) {
   return (
     <Ledger
@@ -83,7 +83,7 @@ export function PickList<T>({
       columns={ledgerColumns(columns)}
       select={{ selected, onSelect, ...(detailAt ? { detailAt } : {}) }}
       {...(count ? { trailingLabel: count.label } : {})}
-      rows={rows.map((row) => {
+      rows={rows.map(row => {
         const key = rowKey(row)
         const name = rowName(row)
         const copies = count?.value(row) ?? 0
@@ -106,7 +106,7 @@ export function PickList<T>({
                 </span>
               </>
             ),
-          cells: columns.map((column) => column.value(row)),
+          cells: columns.map(column => column.value(row)),
           under: underOf(picked ? under?.(row) : undefined, phoneUnder?.(row)),
           ...(count ? { picked } : {}),
           ...(blocked !== undefined ? { blocked } : {}),
@@ -119,11 +119,11 @@ export function PickList<T>({
                     label={count.label}
                     copies={copies}
                     most={count.max(row)}
-                    onChange={(next) => count.onChange(row, next)}
+                    onChange={next => count.onChange(row, next)}
                   />
-                ),
+                )
               }
-            : {}),
+            : {})
         }
       })}
       {...(foot?.cite ? { foot: <CiteLine text={formatCite(foot.cite)} /> } : {})}
@@ -152,7 +152,7 @@ function PickStepper({
   label,
   copies,
   most,
-  onChange,
+  onChange
 }: {
   name: string
   label: string

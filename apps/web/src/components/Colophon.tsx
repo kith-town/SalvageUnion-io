@@ -36,7 +36,7 @@ export function Colophon({
   aboutMarkdown,
   llmMarkdown,
   specialThanksMarkdown,
-  support,
+  support
 }: ColophonProps) {
   return (
     <div className="su-grid su-colophon" data-gap={32}>

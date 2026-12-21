@@ -17,10 +17,10 @@ function archive(): ArchiveBucket & { objects: Map<string, string> } {
     put: async (key, value) => {
       objects.set(key, value)
     },
-    get: async (key) => {
+    get: async key => {
       const value = objects.get(key)
       return value === undefined ? null : { text: async () => value }
-    },
+    }
   }
 }
 
@@ -54,20 +54,20 @@ describe('the nightly backup', () => {
     const bucket = archive()
     const rooms: BackupRooms = {
       dump: async (_kind, name) => (name === 'd-2' ? EMPTY : FULL),
-      restore: async () => {},
+      restore: async () => {}
     }
     const manifest = await backUpRooms(seeded(), bucket, rooms, NOW)
     expect(manifest).toEqual({
       takenAt: '2026-10-30T04:43:00.000Z',
       written: 3,
       empty: 1,
-      failed: [],
+      failed: []
     })
     expect([...bucket.objects.keys()].sort()).toEqual([
       'rooms/2026-10-30/account/d-1.json',
       'rooms/2026-10-30/game/g-1.json',
       'rooms/2026-10-30/game/g-2.json',
-      'rooms/2026-10-30/manifest.json',
+      'rooms/2026-10-30/manifest.json'
     ])
     expect(JSON.parse(bucket.objects.get('rooms/2026-10-30/game/g-1.json') ?? '')).toEqual(FULL)
   })
@@ -79,7 +79,7 @@ describe('the nightly backup', () => {
         if (kind === 'game' && name === 'g-1') throw new Error('room down')
         return FULL
       },
-      restore: async () => {},
+      restore: async () => {}
     }
     await expect(backUpRooms(seeded(), bucket, rooms, NOW)).rejects.toThrow('game/g-1')
     const manifest = JSON.parse(bucket.objects.get('rooms/2026-10-30/manifest.json') ?? '')
@@ -96,14 +96,14 @@ describe('restoring a room', () => {
   it('loads the dump that day holds into its room', async () => {
     const bucket = archive()
     await bucket.put(backupKey('2026-10-29', 'account', 'd-1'), JSON.stringify(FULL), {
-      httpMetadata: { contentType: 'application/json' },
+      httpMetadata: { contentType: 'application/json' }
     })
     const loaded: [RoomKind, string, RoomDump][] = []
     const rooms: BackupRooms = {
       dump: async () => EMPTY,
       restore: async (kind, name, dump) => {
         loaded.push([kind, name, dump])
-      },
+      }
     }
     expect(
       await restoreRoom(bucket, rooms, { day: '2026-10-29', kind: 'account', name: 'd-1' })

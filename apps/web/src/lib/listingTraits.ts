@@ -8,9 +8,7 @@ import { toEntityModel } from 'salvageunion-reference'
  */
 export function entityTraitNames(model: Pick<EntityModel, 'traits'>): string[] {
   return [
-    ...new Set(
-      model.traits.filter((trait) => trait.schemaName === 'traits').map((trait) => trait.name)
-    ),
+    ...new Set(model.traits.filter(trait => trait.schemaName === 'traits').map(trait => trait.name))
   ]
 }
 
@@ -34,7 +32,7 @@ function traitLabel(trait: { name: string; param?: string | number | undefined }
  * (`entityTraitNames`).
  */
 export function entityTraitLabels(model: Pick<EntityModel, 'traits'>): string[] {
-  return [...new Set(model.traits.filter((trait) => trait.schemaName === 'traits').map(traitLabel))]
+  return [...new Set(model.traits.filter(trait => trait.schemaName === 'traits').map(traitLabel))]
 }
 
 /**

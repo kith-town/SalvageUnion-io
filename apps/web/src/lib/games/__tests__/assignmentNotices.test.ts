@@ -10,19 +10,19 @@ const held = (owner: string | null, name = 'Sparrow', kind: 'pilot' | 'mech' = '
   kind,
   id: 'p1',
   name,
-  owner,
+  owner
 })
 
 describe('what a player is told when an assignment leaves them', () => {
   test('unassigned by somebody else: it says so, and what they can still do', () => {
     expect(assignmentNotices([held('u-me')], [held(null)], 'u-me')).toEqual([
-      'Sparrow is no longer assigned to you: whoever runs the table unassigned it. You can still read it.',
+      'Sparrow is no longer assigned to you: whoever runs the table unassigned it. You can still read it.'
     ])
   })
 
   test('handed to a crewmate', () => {
     expect(assignmentNotices([held('u-me')], [held('u-other')], 'u-me')).toEqual([
-      'Sparrow is now assigned to a crewmate. You can still read it.',
+      'Sparrow is now assigned to a crewmate. You can still read it.'
     ])
   })
 
@@ -47,7 +47,7 @@ describe('what a player is told when an assignment leaves them', () => {
 
   test('assigned to them by whoever runs the table: they are told; one they took themselves is not news (r3 A4)', () => {
     expect(assignmentNotices([held(null)], [held('u-me')], 'u-me')).toEqual([
-      'Sparrow is now assigned to you.',
+      'Sparrow is now assigned to you.'
     ])
     expect(assignmentNotices([held('u-other')], [held('u-me')], 'u-me')).toHaveLength(1)
     // One that was not in the Game before is theirs by bringing it, not by assignment.
@@ -61,12 +61,12 @@ describe('what a player is told when an assignment leaves them', () => {
       kind,
       id,
       name,
-      owner,
+      owner
     })
     const free = [unit('pilot', 'razor', 'Razor', null), unit('mech', 'thresher', 'Thresher', null)]
     const mine = [
       unit('pilot', 'razor', 'Razor', 'u-me'),
-      unit('mech', 'thresher', 'Thresher', 'u-me'),
+      unit('mech', 'thresher', 'Thresher', 'u-me')
     ]
     handedBack('razor')
     expect(assignmentNotices(free, mine, 'u-me')).toEqual([])

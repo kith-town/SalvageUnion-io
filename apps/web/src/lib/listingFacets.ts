@@ -18,7 +18,7 @@ export type ListingFieldFacets = {
 type Facts = Pick<EntityModel, 'facts'>
 
 const factOf = (model: Facts, key: string): string => {
-  const found = model.facts.find((entry) => entry.key === key)
+  const found = model.facts.find(entry => entry.key === key)
   return found ? String(found.value) : ''
 }
 
@@ -26,7 +26,7 @@ const factOf = (model: Facts, key: string): string => {
 export function entityRanges(model: Facts): string[] {
   return factOf(model, 'range')
     .split('/')
-    .map((band) => band.trim())
+    .map(band => band.trim())
     .filter(Boolean)
 }
 
@@ -70,6 +70,6 @@ export function listingFieldFacets(
   return {
     ranges: [...ranges].sort((a, b) => bandRank(a) - bandRank(b)),
     actions: [...actions].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([a]) => a),
-    weapons: weapons > 0 && weapons < entities.length,
+    weapons: weapons > 0 && weapons < entities.length
   }
 }

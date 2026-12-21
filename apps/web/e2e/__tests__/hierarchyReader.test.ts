@@ -38,7 +38,7 @@ async function faults(
 ): Promise<string[]> {
   document.head.innerHTML = SHEET
   document.body.innerHTML = body
-  return (await findHierarchy(page, { context, phone })).map((f) => f.detail)
+  return (await findHierarchy(page, { context, phone })).map(f => f.detail)
 }
 
 describe('the type ladder and the titles (§4.8, E24)', () => {
@@ -58,7 +58,7 @@ describe('the type ladder and the titles (§4.8, E24)', () => {
     expect(await faults(band(64))).toEqual([])
     expect(await faults(band(38), { phone: true })).toEqual([])
     expect(await faults(band(38))).toEqual([
-      'title-size: 38px, not 64px, h1.su-chapter-band__title "Mule"',
+      'title-size: 38px, not 64px, h1.su-chapter-band__title "Mule"'
     ])
   })
 
@@ -79,7 +79,7 @@ describe('Slabs (§4.9)', () => {
     expect(await faults(slab(false, 14))).toEqual([])
     expect(await faults(slab(true, 12))).toEqual([])
     expect(await faults(slab(false, 12))).toEqual([
-      'slab-size: 12px, not 14px, span.su-poster-stamp "Gear"',
+      'slab-size: 12px, not 14px, span.su-poster-stamp "Gear"'
     ])
   })
 
@@ -133,7 +133,7 @@ describe('emphasis (§3.13, §3.14)', () => {
     // A Mark used toggle reads "Use" while unset: a state, never rust.
     expect(await faults('<button aria-pressed="false">Use</button>')).toEqual([])
     expect(await faults(`<button style="${rust}">+ New Pilot</button>`)).toEqual([
-      'door-rust: button "+ New Pilot" is rust; a make is outlined',
+      'door-rust: button "+ New Pilot" is rust; a make is outlined'
     ])
   })
 
@@ -186,7 +186,7 @@ describe('the band title on the page', () => {
       <main><p data-box="0,${top},390,20">The first words</p></main>`
     expect(await faults(page(200), { phone: true })).toEqual([])
     expect(await faults(page(2000), { phone: true })).toEqual([
-      `first-screen: the first content starts at 2000px, under a ${innerHeight}px screen`,
+      `first-screen: the first content starts at 2000px, under a ${innerHeight}px screen`
     ])
   })
 })
@@ -202,7 +202,7 @@ describe('the acts on a page (§3.14)', () => {
       <button class="su-btn su-btn--quiet" data-box="0,0,1,1">Tiny</button>`
     expect(await readActs(page, { family: 'build', where: '/build/' })).toEqual([
       { act: 'share', variant: 'primary', family: 'build', where: '/build/' },
-      { act: '+ New…', variant: 'default', family: 'build', where: '/build/' },
+      { act: '+ New…', variant: 'default', family: 'build', where: '/build/' }
     ])
   })
 })

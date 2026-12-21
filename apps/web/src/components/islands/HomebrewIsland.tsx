@@ -28,7 +28,7 @@ import {
   homebrewItems,
   playerHomebrewEntry,
   readShowHomebrew,
-  writeShowHomebrew,
+  writeShowHomebrew
 } from '../../lib/homebrew/homebrew'
 import { getSchemaPreloadList } from '../../lib/schemaPreloadDeps'
 import { islandsCopy } from '../../messages/components-islands'
@@ -61,7 +61,7 @@ function useHomebrew(on: boolean, chassisRef: string | undefined): Load {
     let live = true
     setLoad({ state: 'loading' })
     fetchHomebrewPatterns(chassisRef).then(
-      (rows) => {
+      rows => {
         if (live) setLoad({ state: 'ready', rows })
       },
       () => {
@@ -102,17 +102,17 @@ function HomebrewList({ load, empty }: { load: Load; empty: ReactNode }) {
 const HOMEBREW_COLUMNS: readonly LedgerColumn[] = [
   { key: 'chassis', label: islandsCopy('chassis'), kind: 'text', phone: true },
   { key: 'by', label: islandsCopy('madeBy'), kind: 'text' },
-  { key: 'loadout', label: islandsCopy('loadout'), kind: 'line' },
+  { key: 'loadout', label: islandsCopy('loadout'), kind: 'line' }
 ]
 
 /** A loadout's names as running text. */
 const names = (list: readonly { name: string }[] | undefined) =>
-  (list ?? []).map((entry) => entry.name)
+  (list ?? []).map(entry => entry.name)
 
 /** The rows that draw, once the reference data they resolve against is loaded. */
 function HomebrewLedger({
   rows,
-  empty,
+  empty
 }: {
   rows: HomebrewRow[]
   /** Said when there are none; null while the players' are still coming. */
@@ -127,13 +127,13 @@ function HomebrewLedger({
       label={islandsCopy('homebrewPatterns')}
       // The band is the chassis's (a mech's tone), as the book's patterns' is.
       paint={paintFor(toEntityModel(first.chassis as RefMetaEntity).tone, {
-        texture: surface.texture,
+        texture: surface.texture
       })}
       nameLabel={islandsCopy('patterns')}
       count={entries.length}
       mark={<HomebrewStamp size="mini" />}
       columns={HOMEBREW_COLUMNS}
-      rows={entries.map((entry) => ({
+      rows={entries.map(entry => ({
         id: entry.key,
         name: quotePatternName(entry.pattern.name),
         entityRef: undefined,
@@ -141,8 +141,8 @@ function HomebrewLedger({
         cells: [
           entry.chassis.name,
           entry.madeBy,
-          [...names(entry.pattern.systems), ...names(entry.pattern.modules)].join(', '),
-        ],
+          [...names(entry.pattern.systems), ...names(entry.pattern.modules)].join(', ')
+        ]
       }))}
       foot={<CiteLine text={islandsCopy('homebrewCite')} />}
     />

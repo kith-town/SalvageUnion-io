@@ -16,7 +16,7 @@
 import {
   ABANDONED_VIEW_TRANSITIONS,
   createBrowserObservability,
-  ERROR_REPORT_PATH,
+  ERROR_REPORT_PATH
 } from 'kithtown/worker/errors/browser'
 
 /**
@@ -33,7 +33,7 @@ export function initBrowserObservability(): () => void {
   if (!import.meta.env.PROD) return () => undefined
   return observability.init({
     endpoint: ERROR_REPORT_PATH,
-    release: import.meta.env.VITE_COMMIT_REF,
+    release: import.meta.env.VITE_COMMIT_REF
   })
 }
 
@@ -90,5 +90,5 @@ export const reactRootErrorHandlers = {
       { componentStack: errorInfo.componentStack ?? undefined },
       { tags: { boundary: 'uncaught' } }
     )
-  },
+  }
 }

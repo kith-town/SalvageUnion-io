@@ -41,7 +41,7 @@ const pilotInput = {
   appearance: '',
   background: '',
   conditions: [],
-  gameId: 'g1',
+  gameId: 'g1'
 }
 
 const mechInput = {
@@ -52,7 +52,7 @@ const mechInput = {
   modules: [],
   cargoLots: [],
   conditions: [],
-  gameId: 'g1',
+  gameId: 'g1'
 }
 
 const crawlerInput = {
@@ -60,7 +60,7 @@ const crawlerInput = {
   name: 'Iron Tortoise',
   techLevel: 2,
   systems: [],
-  gameId: 'g1',
+  gameId: 'g1'
 }
 
 beforeEach(async () => {
@@ -70,7 +70,7 @@ beforeEach(async () => {
     store.hydrate('pilot'),
     store.hydrate('mech'),
     store.hydrate('crawler'),
-    store.hydrate('softLink'),
+    store.hydrate('softLink')
   ])
 })
 
@@ -88,7 +88,7 @@ function connected(ui: ReactElement) {
   )
 }
 
-const tick = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms))
+const tick = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms))
 
 /**
  * Confirm, and keep the whole write inside `act`.
@@ -125,7 +125,7 @@ describe('AssignPicker — through the store', () => {
     await store.create('softLink', {
       from: { type: 'pilot', id: pilot.id },
       to: { type: 'crawler', id: first.id },
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     })
 
     connected(
@@ -152,7 +152,7 @@ describe('AssignPicker — through the store', () => {
     await store.create('softLink', {
       from: { type: 'mech', id: fist.id },
       to: { type: 'pilot', id: dag.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
 
     connected(
@@ -171,7 +171,7 @@ describe('AssignPicker — through the store', () => {
     await store.create('softLink', {
       from: { type: 'mech', id: premade.id },
       to: { type: 'pilot', id: yara.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
     const built = await store.create('mech', { ...mechInput, name: 'Hangar Queen', gameId: null })
 
@@ -185,7 +185,7 @@ describe('AssignPicker — through the store', () => {
     await pick(/assign pilot to mech/i, 'Ghost', /confirm pilot assignment/i)
 
     // The mech moved into the pilot's Game, and replaced the one they flew.
-    expect(useUnits.getState().mechs.find((m) => m.id === built.id)?.gameId).toBe('g1')
+    expect(useUnits.getState().mechs.find(m => m.id === built.id)?.gameId).toBe('g1')
     expect(live()).toEqual([`mech-to-pilot:${built.id}>${yara.id}`])
   })
 
@@ -197,7 +197,7 @@ describe('AssignPicker — through the store', () => {
     await store.create('softLink', {
       from: { type: 'pilot', id: nia.id },
       to: { type: 'crawler', id: home.id },
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     })
 
     connected(
@@ -213,7 +213,7 @@ describe('AssignPicker — through the store', () => {
     expect(screen.getByText(/Home/)).toBeTruthy()
     await confirmAndSettle(/confirm mech assignment/i)
 
-    expect(useUnits.getState().pilots.find((p) => p.id === nia.id)?.gameId).toBe('g1')
+    expect(useUnits.getState().pilots.find(p => p.id === nia.id)?.gameId).toBe('g1')
     expect(live()).toEqual([`mech-to-pilot:${fist.id}>${nia.id}`])
   })
 
@@ -226,12 +226,12 @@ describe('AssignPicker — through the store', () => {
     await store.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
     await store.create('softLink', {
       from: { type: 'pilot', id: pilot.id },
       to: { type: 'crawler', id: home.id },
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     })
 
     connected(
@@ -247,7 +247,7 @@ describe('AssignPicker — through the store', () => {
       [
         `mech-to-crawler:${mech.id}>${bay.id}`,
         `mech-to-pilot:${mech.id}>${pilot.id}`,
-        `pilot-to-crawler:${pilot.id}>${home.id}`,
+        `pilot-to-crawler:${pilot.id}>${home.id}`
       ].sort()
     )
   })

@@ -29,7 +29,7 @@ export function rollD20(): number {
  */
 export async function dieForTable(tableName: string): Promise<() => number> {
   const tables = SalvageUnionReference.RollTables.all()
-  const names = tables.filter((t) => t.indexable === true).map((t) => t.name)
+  const names = tables.filter(t => t.indexable === true).map(t => t.name)
   const rollTable = (name: string) => rollOnNamedTable({ tableName: name, tables })
   return d20ForTable(tableName, { names, rollTable, rollD20 })
 }

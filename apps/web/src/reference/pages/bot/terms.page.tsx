@@ -20,7 +20,7 @@ function page(): PageResult {
   return {
     meta: {
       title: pageTitle(pagesCopy('discordBotTermsTitle')),
-      description: pagesCopy('termsOfServiceForThe'),
+      description: pagesCopy('termsOfServiceForThe')
     },
     children: (
       <DocPage title={pagesCopy('salvageUnionBotTermsOf')} measure="48rem" gap={space[24]}>
@@ -88,11 +88,11 @@ function page(): PageResult {
           </p>
         </section>
       </DocPage>
-    ),
+    )
   }
 }
 
 export const botTermsPage: PageModule = {
   pattern: '/bot/terms',
-  page,
+  page
 }

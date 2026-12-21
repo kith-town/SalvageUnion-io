@@ -23,7 +23,7 @@ export function SaveSignInDialog({
   open,
   onClose,
   pick,
-  keep,
+  keep
 }: {
   open: boolean
   onClose: () => void
@@ -38,7 +38,7 @@ export function SaveSignInDialog({
   return (
     <ModalShell
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={buildWizardCopy('signInToSave')}

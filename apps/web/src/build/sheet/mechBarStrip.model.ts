@@ -22,7 +22,7 @@ export function mechBarStrip(args: {
     key: 'cargo',
     label: STAT_LABELS.cargoCapacity.short,
     ...args.cargo,
-    mobilePriority: false,
+    mobilePriority: false
   }
   if (!args.building) return [...args.vitals, cargo]
   const slots = loadoutSlots(args.mech)
@@ -31,14 +31,14 @@ export function mechBarStrip(args: {
       key: 'systemSlots',
       label: STAT_LABELS.systemSlots.short,
       value: slots.systemSlotsUsed,
-      max: slots.systemSlotsMax,
+      max: slots.systemSlotsMax
     },
     {
       key: 'moduleSlots',
       label: STAT_LABELS.moduleSlots.short,
       value: slots.moduleSlotsUsed,
-      max: slots.moduleSlotsMax,
+      max: slots.moduleSlotsMax
     },
-    cargo,
+    cargo
   ]
 }

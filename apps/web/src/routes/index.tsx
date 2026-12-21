@@ -9,7 +9,7 @@ import { areaTitle } from '../lib/pageTitle'
  */
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.build) }] }),
-  component: IndexPage,
+  component: IndexPage
 })
 
 function IndexPage() {

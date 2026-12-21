@@ -25,7 +25,7 @@ export const dataDir = join(__dirname, '..', 'data')
 /** Every `*.json` filename in `data/`, sorted for deterministic ordering. */
 export function listDataFiles(): string[] {
   return readdirSync(dataDir)
-    .filter((f) => f.endsWith('.json'))
+    .filter(f => f.endsWith('.json'))
     .sort()
 }
 

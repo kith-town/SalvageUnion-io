@@ -16,7 +16,7 @@ import { useMemo } from 'react'
 import { SheetBannerContext } from '../build/sheet/readOnlyBanner.model'
 import {
   makeReadOnlySheetStore,
-  sheetDataFromListing,
+  sheetDataFromListing
 } from '../build/sheet/readOnlySheetStore.model'
 import { Sheet } from '../build/sheet/Sheet'
 import { SheetOwnsPage } from '../build/sheet/sheetTab.model'
@@ -36,7 +36,7 @@ export function PlayCrewSheet({ gameId, pilotId, name, onClose }: PlayCrewSheetP
   return (
     <ModalShell
       open={pilotId !== null}
-      onOpenChange={(open) => {
+      onOpenChange={open => {
         if (!open) onClose()
       }}
       title={playCopy('readOnly', { name })}

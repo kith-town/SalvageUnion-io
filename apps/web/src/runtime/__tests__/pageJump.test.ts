@@ -10,7 +10,7 @@ import {
   PAGE_JUMP_LIST_ATTRIBUTE,
   PAGE_JUMP_SHEET_ID,
   pageSections,
-  watchPageJump,
+  watchPageJump
 } from '../pageJump'
 
 const JUMP = `
@@ -37,7 +37,7 @@ function fakeWindow(innerHeight: number) {
     innerHeight,
     scrollY: 0,
     location: { hash: '' },
-    addEventListener: (type: string, listener: () => void) => listeners.set(type, listener),
+    addEventListener: (type: string, listener: () => void) => listeners.set(type, listener)
   }
   return {
     win: win as unknown as Window,
@@ -45,14 +45,14 @@ function fakeWindow(innerHeight: number) {
     scrollTo(y: number) {
       win.scrollY = y
       listeners.get('scroll')?.()
-    },
+    }
   }
 }
 
 const tall = (height: number) =>
   Object.defineProperty(document.documentElement, 'scrollHeight', {
     configurable: true,
-    value: height,
+    value: height
   })
 
 afterEach(() => {
@@ -66,7 +66,7 @@ describe('pageSections', () => {
       <nav data-page-contents><a href="#a">Alpha</a><a href="#b">Beta</a></nav>
       <nav data-page-contents><a href="#a">Alpha</a><a href="#b">Beta</a></nav>
       <h2 id="a">Alpha tree</h2><h2 id="b">Beta tree</h2><h2>Not listed</h2>`)
-    expect(pageSections(document).map((section) => section.label)).toEqual(['Alpha', 'Beta'])
+    expect(pageSections(document).map(section => section.label)).toEqual(['Alpha', 'Beta'])
   })
 
   test('a numbered entry reads its number and its label apart: "1 Tally Salvage" (RR6-05)', () => {
@@ -75,16 +75,16 @@ describe('pageSections', () => {
         <a href="#a"><span>1</span><span>Tally Salvage</span></a><a href="#b"><span>2</span><span>Upkeep</span></a>
       </nav>
       <h2 id="a">Tally Salvage</h2><h2 id="b">Upkeep</h2>`)
-    expect(pageSections(document).map((section) => section.label)).toEqual([
+    expect(pageSections(document).map(section => section.label)).toEqual([
       '1 Tally Salvage',
-      '2 Upkeep',
+      '2 Upkeep'
     ])
   })
 
   test('with no contents of its own, its second-level headings', () => {
     page('<h2>Chassis Ability</h2><h3>Not a section</h3><h2> Systems </h2>')
     const sections = pageSections(document)
-    expect(sections.map((section) => section.label)).toEqual(['Chassis Ability', 'Systems'])
+    expect(sections.map(section => section.label)).toEqual(['Chassis Ability', 'Systems'])
     expect(sections[1]?.target.tagName).toBe('H2')
   })
 
@@ -165,7 +165,7 @@ describe('watchPageJump', () => {
     const opening = new Event('beforetoggle')
     Object.defineProperty(opening, 'newState', { value: 'open' })
     sheet.dispatchEvent(opening)
-    expect(items().map((item) => item.textContent)).toEqual(['One', 'Two'])
+    expect(items().map(item => item.textContent)).toEqual(['One', 'Two'])
     expect(root.hasAttribute('data-sections')).toBe(true)
     const two = document.querySelectorAll('h2')[1] as HTMLElement
     let scrolled = false

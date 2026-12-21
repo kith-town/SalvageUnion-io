@@ -45,7 +45,7 @@ const basePilotInput = {
   keepsake: 'A compass.',
   appearance: 'Tall.',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 // ---------------------------------------------------------------------------
@@ -79,7 +79,7 @@ describe('entityStore — hydration', () => {
     const pilots = useUnits.getState().list('pilot')
 
     expect(pilots.length).toBe(2)
-    const names = pilots.map((p) => p.name)
+    const names = pilots.map(p => p.name)
     expect(names).toContain('Alpha')
     expect(names).toContain('Beta')
   })
@@ -125,7 +125,7 @@ describe('entityStore — update', () => {
       created.id,
       {
         name: 'New Name',
-        callsign: 'Wraith',
+        callsign: 'Wraith'
       },
       LIVE_SHEET_MANUAL
     )

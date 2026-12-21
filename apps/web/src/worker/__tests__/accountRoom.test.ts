@@ -38,10 +38,10 @@ function shelf() {
       deleteAll: async () => {
         const tables = db.query("select name from sqlite_master where type = 'table'").all()
         for (const { name } of tables as { name: string }[]) db.run(`drop table "${name}"`)
-      },
+      }
     },
     blockConcurrencyWhile: async (fn: () => Promise<void>) => fn(),
-    getWebSockets: () => [],
+    getWebSockets: () => []
   }
   const room = new AccountRoom(ctx as never, {} as never)
   room.accept(parcel(PLAYER, 'pilot', 'p1', bodies.pilot('p1')), PLAYER, 0)
@@ -51,7 +51,7 @@ function shelf() {
       unitId: 'p1',
       actor: PLAYER,
       to: { kind: 'game', gameId: 'g1' },
-      at,
+      at
     })
   return { room, state, offer }
 }
@@ -64,7 +64,7 @@ describe('the account room’s alarm', () => {
     gameAnswering('refused')
     state.alarm = null
     await room.alarm()
-    expect(room.unitsFor(PLAYER).map((u) => u.leaseId)).toEqual([null])
+    expect(room.unitsFor(PLAYER).map(u => u.leaseId)).toEqual([null])
     expect(state.alarm).toBeNull()
   })
 
@@ -82,7 +82,7 @@ describe('the account room’s alarm', () => {
     state.alarm = null
     await room.alarm()
     expect(state.alarm).not.toBeNull()
-    expect(room.unitsFor(PLAYER).map((u) => u.leaseId)).toEqual(['L1'])
+    expect(room.unitsFor(PLAYER).map(u => u.leaseId)).toEqual(['L1'])
   })
 })
 
@@ -95,7 +95,7 @@ describe('the account room’s other doors', () => {
     // A Request here drops `upgrade`, so the headers are handed in as the Worker sets them.
     const headers = new Map([
       ['x-su-member', 'd-stranger'],
-      ['upgrade', 'websocket'],
+      ['upgrade', 'websocket']
     ])
     const stranger = { headers: { get: (name: string) => headers.get(name) ?? null } }
     expect((await room.fetch(stranger as never)).status).toBe(403)
@@ -111,7 +111,7 @@ describe('the account room’s other doors', () => {
     expect(room.exportFor(PLAYER)).toMatchObject({ pilots: [], mechs: [] })
     // Signing straight back in, a Game can hand them a unit again.
     room.accept(parcel(PLAYER, 'pilot', 'p2', bodies.pilot('p2')), PLAYER, 1)
-    expect(room.unitsFor(PLAYER).map((u) => u.id)).toEqual(['p2'])
+    expect(room.unitsFor(PLAYER).map(u => u.id)).toEqual(['p2'])
   })
 
   test('keeps the Games its player joins until each ends, and forgets them with the account', async () => {

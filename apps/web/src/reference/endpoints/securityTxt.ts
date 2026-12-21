@@ -33,12 +33,12 @@ export function securityTxt(now: Date): string {
     'Preferred-Languages: en',
     `Canonical: ${SITE_URL}/${SECURITY_TXT_PATH}`,
     `Policy: ${REPO}/blob/main/SECURITY.md`,
-    '',
+    ''
   ].join('\n')
 }
 
 export const securityTxtEndpoint: EndpointModule = {
   pattern: SECURITY_TXT_PATH,
   contentType: 'text/plain; charset=utf-8',
-  body: () => securityTxt(new Date()),
+  body: () => securityTxt(new Date())
 }

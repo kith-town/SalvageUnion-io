@@ -16,7 +16,7 @@ import {
   crawlerMaxSPParts,
   nextTierUpgradeCost,
   pinFor,
-  resolvePool,
+  resolvePool
 } from 'salvageunion-reference/rules'
 import { linesFromBreakdown } from '../../components/app'
 import type { PhoneVital } from '../../components/index'
@@ -62,7 +62,7 @@ export function CrawlerLiveSheet({
   holds,
   hrefFor,
   withheld,
-  patch,
+  patch
 }: CrawlerLiveSheetProps) {
   // Crawler-economy dialog behind the UPKEEP/UPGRADE/TRADE lozenges.
   const [econDialog, setEconDialog] = useState<CrawlerEconomyDialog | null>(null)
@@ -72,7 +72,7 @@ export function CrawlerLiveSheet({
   const spLines = linesFromBreakdown(spParts, {
     base: `Tech ${crawler.techLevel} Crawler`,
     baseDetail: 'base',
-    installed: buildSheetCopy('crawlerTypeBonus'),
+    installed: buildSheetCopy('crawlerTypeBonus')
   })
   const sp = resolvePool(crawler.currentSP, maxSP)
   // Cap override (ADR-022, Free Edit): pin Max SP as an absolute
@@ -90,7 +90,7 @@ export function CrawlerLiveSheet({
   const upgradeCost = nextTierUpgradeCost(tl)
 
   const strip: LiveSheetStripItem[] = [
-    { key: 'sp', label: buildSheetCopy('sp'), value: sp, max: maxSP },
+    { key: 'sp', label: buildSheetCopy('sp'), value: sp, max: maxSP }
   ]
   // The Trading Bay sources TL+1 wares (p.223): its dialog is Trade.
   const trading = bayGate(crawler, 'trading-bay')
@@ -118,8 +118,8 @@ export function CrawlerLiveSheet({
             label,
             from,
             to: next,
-            undo: (value) => patch({ [field]: value }),
-            sheet: { id: crawler.id, field },
+            undo: value => patch({ [field]: value }),
+            sheet: { id: crawler.id, field }
           })
         }
       : undefined
@@ -130,7 +130,7 @@ export function CrawlerLiveSheet({
         ...(upgradeCost === null
           ? []
           : [{ label: buildSheetCopy('fund'), dialog: 'upgrade' as const }]),
-        ...(trading.present ? [{ label: buildSheetCopy('trade'), dialog: 'trade' as const }] : []),
+        ...(trading.present ? [{ label: buildSheetCopy('trade'), dialog: 'trade' as const }] : [])
       ]
     : []
   const onSp = liveNumber('currentSP', SHEET_VITALS.sp.short, sp)
@@ -153,10 +153,10 @@ export function CrawlerLiveSheet({
                 overrideCrawlerMax({ maxSpOverride: pinFor(next, spParts) }),
               breakdown: spParts,
               provenance: spLines,
-              onRevertOverride: () => overrideCrawlerMax({ maxSpOverride: undefined }),
-            },
+              onRevertOverride: () => overrideCrawlerMax({ maxSpOverride: undefined })
+            }
           }
-        : {}),
+        : {})
     },
     ...(upgradeCost === null
       ? []
@@ -167,8 +167,8 @@ export function CrawlerLiveSheet({
             name: buildSheetCopy('upgradePool'),
             value: crawler.upgradePool ?? 0,
             max: upgradeCost,
-            ...(onUpgrade ? { onChange: onUpgrade } : {}),
-          },
+            ...(onUpgrade ? { onChange: onUpgrade } : {})
+          }
         ]),
     {
       key: 'upkeep',
@@ -178,13 +178,13 @@ export function CrawlerLiveSheet({
         upkeep.less > 0
           ? `${buildSheetCopy('tScrapEachDowntime', { tl })} ${buildSheetCopy('upkeepWorking', upkeep)}`
           : buildSheetCopy('tScrapEachDowntime', { tl }),
-      value: upkeep.owed,
-    },
+      value: upkeep.owed
+    }
   ]
-  const vitalActions = economyActions.map((action) => ({
+  const vitalActions = economyActions.map(action => ({
     key: action.dialog,
     label: action.label,
-    onClick: () => setEconDialog(action.dialog),
+    onClick: () => setEconDialog(action.dialog)
   }))
 
   return (
@@ -210,7 +210,7 @@ export function CrawlerLiveSheet({
               label={buildSheetCopy('tl')}
               value={tl}
               mode="edit"
-              onChange={(next) => patch({ techLevel: next })}
+              onChange={next => patch({ techLevel: next })}
               min={NUMERIC_TECH_LEVELS[0]}
               ceiling={NUMERIC_TECH_LEVELS[NUMERIC_TECH_LEVELS.length - 1]}
               stepperLabel={buildSheetCopy('techLevel')}

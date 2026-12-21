@@ -13,14 +13,14 @@ type Block = Record<string, unknown>
 const LD = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g
 
 function blocks(html: string): Block[] {
-  return [...html.matchAll(LD)].map((match) => JSON.parse(match[1] ?? '') as Block)
+  return [...html.matchAll(LD)].map(match => JSON.parse(match[1] ?? '') as Block)
 }
 
 const first = (pattern: string): string =>
-  shells.find((shell) => shell.module.pattern === pattern)?.pages[0]?.render() ?? ''
+  shells.find(shell => shell.module.pattern === pattern)?.pages[0]?.render() ?? ''
 
 describe('structured data', () => {
-  it.each(shells.map((shell) => shell.module.pattern))('parses on the first %s page', (pattern) => {
+  it.each(shells.map(shell => shell.module.pattern))('parses on the first %s page', pattern => {
     for (const block of blocks(first(pattern))) {
       expect(block['@context']).toBe('https://schema.org')
       expect(typeof block['@type']).toBe('string')
@@ -37,16 +37,16 @@ describe('structured data', () => {
         '@type': 'SearchAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: `${SITE_URL}/search/?q={search_term_string}`,
+          urlTemplate: `${SITE_URL}/search/?q={search_term_string}`
         },
-        'query-input': 'required name=search_term_string',
-      },
+        'query-input': 'required name=search_term_string'
+      }
     })
   })
 
   it('gives an entity page its trail as a BreadcrumbList of absolute, numbered items', () => {
     const trail = blocks(first('/[schemaId]/[itemId]')).find(
-      (block) => block['@type'] === 'BreadcrumbList'
+      block => block['@type'] === 'BreadcrumbList'
     )
     const items = (trail?.itemListElement ?? []) as {
       position: number

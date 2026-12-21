@@ -30,7 +30,7 @@ function renderModal(crawler: Crawler) {
       open
       onClose={onClose}
       crawler={crawler}
-      patch={(p) => {
+      patch={p => {
         patches.push(p)
       }}
     />
@@ -80,7 +80,7 @@ describe('CrawlerSystemsEditModal', () => {
       // a write that landed in between (here, Mini Mortar) survives.
       const fresher = { ...crawler, systems: ['ion-cannon', 'mini-mortar'] }
       expect(applyPatch(patches[0], fresher)).toEqual({
-        systems: ['ion-cannon', 'mini-mortar', 'red-laser'],
+        systems: ['ion-cannon', 'mini-mortar', 'red-laser']
       })
 
       await act(async () => {

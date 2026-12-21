@@ -46,7 +46,7 @@ test('chassis schema index renders entities', { tag: '@pr' }, async ({ page }) =
   await expect(
     page.locator('.su-ledger__name a[href^="/chassis/"]:not([href="/chassis/"])').first()
   ).toBeVisible({
-    timeout: 30_000,
+    timeout: 30_000
   })
 })
 
@@ -61,7 +61,7 @@ test('a chassis entity page renders its card', { tag: '@pr' }, async ({ page }) 
   // `visible`: the trail is drawn twice — in the Union bar on desktop, on its
   // own row on a phone — and the first copy in the DOM is hidden on a phone.
   await expect(page.getByText(/Mule/i).filter({ visible: true }).first()).toBeVisible({
-    timeout: 30_000,
+    timeout: 30_000
   })
 })
 
@@ -69,7 +69,7 @@ test('a chassis entity page renders its card', { tag: '@pr' }, async ({ page }) 
 // each part of the site, each named for its slide. The manual's Contents is
 // the Reference's home (`/reference/`), every chapter under its own heading.
 test('the home page opens every way in; the Reference indexes the book’s chapters', {
-  tag: '@pr',
+  tag: '@pr'
 }, async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'SalvageUnion.io' })).toBeVisible()
@@ -77,7 +77,7 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
   for (const [name, href] of [
     ['Know the rules', '/reference/'],
     ['Build your crew', '/build/'],
-    ['Play at the table', '/campaigns/'],
+    ['Play at the table', '/campaigns/']
   ] as const) {
     await expect(show.getByRole('link', { name, includeHidden: true })).toHaveAttribute(
       'href',
@@ -105,7 +105,7 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
     'Mech Workshop',
     'Union Crawler',
     'Denizens of the Wasteland',
-    'Rules & Reference',
+    'Rules & Reference'
   ]) {
     // The heading is the chapter's name alone: no count.
     await expect(page.getByRole('heading', { level: 2, name: chapter, exact: true })).toBeVisible()
@@ -118,7 +118,7 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
 // it), beside the side column's art from `lg`, and nothing scrolls sideways.
 for (const width of [375, 1440]) {
   test(`an entity page at ${width}px keeps its stats clear of its title`, { tag: '@pr' }, async ({
-    page,
+    page
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/chassis/gopher/')
@@ -145,15 +145,15 @@ for (const width of [375, 1440]) {
 // A listing line names its entity: the name never loses a character to the cells.
 for (const width of [375, 1440]) {
   test(`a chassis listing line at ${width}px shows its name in full`, { tag: '@pr' }, async ({
-    page,
+    page
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/chassis/')
     const name = page.locator('.su-ledger__name', {
-      has: page.getByRole('link', { name: 'Scrapper', exact: true }),
+      has: page.getByRole('link', { name: 'Scrapper', exact: true })
     })
     await expect(name).toBeVisible({ timeout: 30_000 })
-    const fits = await name.evaluate((el) => el.scrollWidth <= el.clientWidth)
+    const fits = await name.evaluate(el => el.scrollWidth <= el.clientWidth)
     expect(fits).toBe(true)
     expect((await pageOverflow(page)).across).toBeLessThanOrEqual(0)
   })
@@ -165,17 +165,17 @@ for (const width of [375, 1440]) {
 // systems CompactIndex's frame; an ability Compact's head, on the Tree.
 for (const [schema, view, part] of [
   ['systems', 'catalog', '.su-listing__tiles a[aria-label] .su-entity-index__frame'],
-  ['abilities', 'tree', '.su-listing a[aria-label] [data-fill]'],
+  ['abilities', 'tree', '.su-listing a[aria-label] [data-fill]']
 ] as const) {
   test(`every ${schema} listing card at 375px keeps its parts inside it`, { tag: '@pr' }, async ({
-    page,
+    page
   }) => {
     await page.setViewportSize({ width: 375, height: 900 })
     await page.goto(`/${schema}/?view=${view}`)
     const headers = page.locator(part)
     await expect(headers.first()).toBeVisible({ timeout: 30_000 })
-    const broken = await headers.evaluateAll((rows) =>
-      rows.flatMap((header) => {
+    const broken = await headers.evaluateAll(rows =>
+      rows.flatMap(header => {
         const name = header.closest('a')?.getAttribute('aria-label') ?? '?'
         const box = header.getBoundingClientRect()
         const problems: string[] = []
@@ -220,7 +220,7 @@ for (const width of [1440, 390]) {
 // (h) The abilities open on their List, as every listing does, and offer
 // their Tree (each tree on its track) and a flat Catalog under no tree heading.
 test('the abilities open on their List and offer a Tree and a flat Catalog', {
-  tag: '@pr',
+  tag: '@pr'
 }, async ({ page }) => {
   await page.setViewportSize(DESIGN_VIEWPORTS.page)
   await page.goto('/abilities/')

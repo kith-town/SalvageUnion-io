@@ -145,7 +145,7 @@ function readCutouts(page: Page): Promise<CutoutRead[]> {
             what: 'band',
             label: words(label),
             off: 0,
-            ground: { cut: paper, body: ground },
+            ground: { cut: paper, body: ground }
           })
       }
     }
@@ -157,7 +157,7 @@ function readCutouts(page: Page): Promise<CutoutRead[]> {
         out.push({
           what: 'home',
           label: words(name),
-          off: name.getBoundingClientRect().top - edge.top,
+          off: name.getBoundingClientRect().top - edge.top
         })
       for (const plate of document.querySelectorAll('.su-front__show-copy')) {
         // Only the slide in view: the others are faded out.
@@ -166,7 +166,7 @@ function readCutouts(page: Page): Promise<CutoutRead[]> {
         out.push({
           what: 'home',
           label: words(plate),
-          off: edge.bottom - plate.getBoundingClientRect().bottom,
+          off: edge.bottom - plate.getBoundingClientRect().bottom
         })
       }
     }

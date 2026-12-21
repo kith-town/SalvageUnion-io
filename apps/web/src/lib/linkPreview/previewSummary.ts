@@ -60,8 +60,8 @@ export type NameOf = (schema: 'classes' | 'chassis' | 'crawlers', slug: string) 
 export const titleCaseSlug: NameOf = (_schema, slug) =>
   slug
     .split('-')
-    .filter((word) => word.length > 0)
-    .map((word) => word[0]?.toUpperCase() + word.slice(1))
+    .filter(word => word.length > 0)
+    .map(word => word[0]?.toUpperCase() + word.slice(1))
     .join(' ')
 
 /**
@@ -103,7 +103,7 @@ export function sheetCard(answer: PreviewAnswer, nameOf: NameOf, address: string
         tone: color.pilot,
         stats: [],
         byline: joinParts([owned(ownerName, 'pilot'), gameName]),
-        address,
+        address
       }
     }
     case 'mech': {
@@ -115,7 +115,7 @@ export function sheetCard(answer: PreviewAnswer, nameOf: NameOf, address: string
         tone: color.mech,
         stats: [],
         byline: joinParts([owned(ownerName, 'mech'), gameName]),
-        address,
+        address
       }
     }
     case 'crawler': {
@@ -124,7 +124,7 @@ export function sheetCard(answer: PreviewAnswer, nameOf: NameOf, address: string
         kind: 'sheet',
         kicker: joinParts([
           libLinkPreviewCopy('unionCrawler'),
-          type ? nameOf('crawlers', type) : undefined,
+          type ? nameOf('crawlers', type) : undefined
         ]),
         title: text(body, 'name') ?? libLinkPreviewCopy('unionCrawler'),
         tone: color.crawler,
@@ -133,7 +133,7 @@ export function sheetCard(answer: PreviewAnswer, nameOf: NameOf, address: string
         byline: gameName
           ? joinParts([libLinkPreviewCopy('crewCrawler'), gameName])
           : owned(ownerName, 'crawler'),
-        address,
+        address
       }
     }
     case 'npc':
@@ -145,7 +145,7 @@ export function sheetCard(answer: PreviewAnswer, nameOf: NameOf, address: string
         tone: color.adversary,
         stats: [],
         madeBy: ownerName ?? 'a player',
-        address,
+        address
       }
     case 'pattern': {
       const chassisRef = text(body, 'chassisRef')
@@ -153,13 +153,13 @@ export function sheetCard(answer: PreviewAnswer, nameOf: NameOf, address: string
         kind: 'userMade',
         kicker: joinParts([
           libLinkPreviewCopy('mechPattern'),
-          chassisRef ? nameOf('chassis', chassisRef) : undefined,
+          chassisRef ? nameOf('chassis', chassisRef) : undefined
         ]),
         title: text(body, 'name') ?? libLinkPreviewCopy('mechPattern'),
         tone: color.mech,
         stats: [],
         madeBy: ownerName ?? 'a player',
-        address,
+        address
       }
     }
   }
@@ -175,7 +175,7 @@ export function inviteCard(answer: InvitePreviewAnswer, address: string): Previe
     summary: answer.mediatedBy
       ? libLinkPreviewCopy('mediatedBy', { name: answer.mediatedBy })
       : libLinkPreviewCopy('aGameOn', { site: PRODUCT.wordmark }),
-    address,
+    address
   }
 }
 
@@ -202,25 +202,25 @@ export function previewWords(card: PreviewCard): {
       return {
         title: 'Private',
         description: libLinkPreviewCopy('notShared'),
-        themeColor: color.inkDeep,
+        themeColor: color.inkDeep
       }
     case 'sheet':
       return {
         title: card.title,
         description: joinParts([card.kicker, card.byline]),
-        themeColor: bandOf(card.tone),
+        themeColor: bandOf(card.tone)
       }
     case 'userMade':
       return {
         title: card.title,
         description: joinParts([card.kicker, libLinkPreviewCopy('madeBy', { name: card.madeBy })]),
-        themeColor: bandOf(card.tone),
+        themeColor: bandOf(card.tone)
       }
     case 'invite':
       return {
         title: card.title,
         description: joinParts([card.kicker, card.summary]),
-        themeColor: bandOf(card.tone),
+        themeColor: bandOf(card.tone)
       }
   }
 }

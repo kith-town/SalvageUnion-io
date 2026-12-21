@@ -12,7 +12,7 @@ import {
   endsMatchType,
   linksBrokenByMove,
   linkTypeFor,
-  resolveLinkType,
+  resolveLinkType
 } from '../linkRules'
 
 function l(type: LinkShape['type'], from: string, to: string): LinkShape {
@@ -20,7 +20,7 @@ function l(type: LinkShape['type'], from: string, to: string): LinkShape {
     'mech-to-pilot': ['mech', 'pilot'],
     'pilot-to-crawler': ['pilot', 'crawler'],
     'mech-to-crawler': ['mech', 'crawler'],
-    'npc-to-crawler': ['npc', 'crawler'],
+    'npc-to-crawler': ['npc', 'crawler']
   } as const
   const [fromType, toType] = ends[type]
   return { type, from: { type: fromType, id: from }, to: { type: toType, id: to } }
@@ -47,7 +47,7 @@ describe('link types', () => {
       endsMatchType({
         type: 'mech-to-crawler',
         from: { type: 'pilot', id: 'p' },
-        to: { type: 'crawler', id: 'c' },
+        to: { type: 'crawler', id: 'c' }
       })
     ).toBe(false)
   })
@@ -59,18 +59,18 @@ describe('conflictingLinks — what a new link replaces', () => {
     l('pilot-to-crawler', 'p2', 'c1'),
     l('mech-to-crawler', 'm1', 'c1'),
     l('mech-to-pilot', 'm1', 'p1'),
-    l('mech-to-pilot', 'm2', 'p2'),
+    l('mech-to-pilot', 'm2', 'p2')
   ]
 
   test("a pilot's second crawler replaces the first", () => {
     expect(conflictingLinks(existing, l('pilot-to-crawler', 'p1', 'c2'))).toEqual([
-      l('pilot-to-crawler', 'p1', 'c1'),
+      l('pilot-to-crawler', 'p1', 'c1')
     ])
   })
 
   test("a mech's second crawler replaces the first", () => {
     expect(conflictingLinks(existing, l('mech-to-crawler', 'm1', 'c2'))).toEqual([
-      l('mech-to-crawler', 'm1', 'c1'),
+      l('mech-to-crawler', 'm1', 'c1')
     ])
   })
 
@@ -83,7 +83,7 @@ describe('conflictingLinks — what a new link replaces', () => {
     // m1 now flies p2: m1's old pilot link AND p2's old mech link both go.
     expect(conflictingLinks(existing, l('mech-to-pilot', 'm1', 'p2'))).toEqual([
       l('mech-to-pilot', 'm1', 'p1'),
-      l('mech-to-pilot', 'm2', 'p2'),
+      l('mech-to-pilot', 'm2', 'p2')
     ])
   })
 
@@ -101,7 +101,7 @@ describe('linksBrokenByMove — the links a move cannot take along', () => {
     p1: SHELF,
     c1: SHELF,
     cg: game('g1'),
-    m1: game('g1'),
+    m1: game('g1')
   }
   const lookup = (ref: { id: string }) => where[ref.id] ?? null
 
@@ -109,11 +109,11 @@ describe('linksBrokenByMove — the links a move cannot take along', () => {
     const links = [
       l('pilot-to-crawler', 'p1', 'c1'),
       l('mech-to-pilot', 'm1', 'p1'),
-      l('mech-to-crawler', 'm1', 'cg'),
+      l('mech-to-crawler', 'm1', 'cg')
     ]
     // p1 moves into g1: its shelf crawler stays behind, its g1 mech is already there.
     expect(linksBrokenByMove(links, { type: 'pilot', id: 'p1' }, game('g1'), lookup)).toEqual([
-      l('pilot-to-crawler', 'p1', 'c1'),
+      l('pilot-to-crawler', 'p1', 'c1')
     ])
   })
 

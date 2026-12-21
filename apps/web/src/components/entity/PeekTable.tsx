@@ -25,10 +25,10 @@ export function PeekTable({ name, table }: { name: string; table: RefObjectTable
             ? { kind: 'columns', columns: digestColumnsTable(table) }
             : {
                 kind: 'bands',
-                rows: digestRollTable(table).map((row) => ({
+                rows: digestRollTable(table).map(row => ({
                   ...row,
-                  value: plainTraitText(row.value),
-                })),
+                  value: plainTraitText(row.value)
+                }))
               }
         }
       />

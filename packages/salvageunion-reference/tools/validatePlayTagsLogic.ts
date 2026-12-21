@@ -23,7 +23,7 @@ export function findTagIssuesInBlock(block: Record<string, unknown>): string[] {
   const value = block.value
   if (typeof value !== 'string') return ['tags a block whose value is not text']
   const issues: string[] = []
-  const whole = (tags as Tag[]).filter((t) => t.text === undefined)
+  const whole = (tags as Tag[]).filter(t => t.text === undefined)
   if (whole.length > 0 && tags.length > 1) {
     issues.push('leaves out the whole block and also part of it; keep one tag')
   }

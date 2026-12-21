@@ -49,7 +49,7 @@ const TrayNpcSchema = EncounterNpcSchema.partial().extend({ name: EncounterNpcSc
 const RECORD_SCHEMAS: Record<ShelfRecord, z.ZodType> = {
   patterns: storedSchema('pattern', MechPatternSchema),
   encounters: EncounterSchema,
-  npcTray: TrayNpcSchema,
+  npcTray: TrayNpcSchema
 }
 
 const GONE = 'That pattern no longer exists'
@@ -117,7 +117,7 @@ export class AccountSharing {
       ...rest,
       publicRead: visibility === 'link',
       ...(visibility === 'link' && homebrew === true ? { homebrew } : {}),
-      gameId: visibility === 'game' ? gameId : null,
+      gameId: visibility === 'game' ? gameId : null
     }
     if (visibility === 'private') delete extra.sharedAt
     else extra.sharedAt = at
@@ -178,7 +178,7 @@ export class AccountSharing {
     if (this.shelf.owner() !== actor) return []
     return this.store
       .rows("select app_id, extra from records where tbl = 'patterns' order by app_id")
-      .map((row) => {
+      .map(row => {
         const extra = fromJson<PatternExtra>(row.extra)
         const gameId = extra.gameId ?? null
         return {
@@ -187,8 +187,8 @@ export class AccountSharing {
             visibility: extra.publicRead === true ? 'link' : gameId !== null ? 'game' : 'private',
             gameId,
             builtCount: extra.builtCount ?? 0,
-            homebrew: extra.homebrew === true && extra.publicRead === true,
-          },
+            homebrew: extra.homebrew === true && extra.publicRead === true
+          }
         }
       })
   }

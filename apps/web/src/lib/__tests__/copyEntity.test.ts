@@ -23,7 +23,7 @@ const SOURCE = {
   updatedAt: '2026-02-02T00:00:00.000Z',
   conditions: ['injured'],
   abilities: [],
-  equipment: [],
+  equipment: []
 }
 
 describe('copyForShelf', () => {
@@ -115,7 +115,7 @@ describe('a Mech’s copy starts fresh (r8 E5)', () => {
       currentHeat: 2,
       systemConditions: { 'red-laser': 'damaged' },
       moduleConditions: {},
-      conditions: ['Vulnerable'],
+      conditions: ['Vulnerable']
     })
     expect(copy).toEqual({ name: 'Tab B 2', systems: ['red-laser'], conditions: [] })
   })

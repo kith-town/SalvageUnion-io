@@ -20,7 +20,7 @@ const crawler: Crawler = {
   systems: [],
   currentSP: 25,
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 const store = () => makeSingleUnitStore('crawler', crawler)

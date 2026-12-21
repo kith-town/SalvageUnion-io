@@ -13,7 +13,7 @@ const facets = (count: number) => ({
   techLevels: [1, 2],
   sources: ['Salvage Union Workshop Manual', 'Salvage Union Starter Set'],
   trees: [],
-  views: ['catalog'] as const,
+  views: ['catalog'] as const
 })
 
 describe('ListingRail toolbar', () => {
@@ -66,7 +66,7 @@ describe('ListingRail toolbar', () => {
       setWeapons: () => {},
       setView: () => {},
       toggleFacets: () => {},
-      focusResults: () => reached++,
+      focusResults: () => reached++
     }
     render(<ListingRail facets={facets(TOOLBAR_MIN_ENTRIES + 1)} actions={actions} />)
     fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Enter' })

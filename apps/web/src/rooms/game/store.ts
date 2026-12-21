@@ -71,7 +71,7 @@ export class GameStore {
       templateOrigin: (row.template_origin as string | null) ?? null,
       primaryCrawlerId: (row.primary_crawler_id as string | null) ?? null,
       createdAt: Number(row.created_at),
-      disbandingAt: row.disbanding_at === null ? null : Number(row.disbanding_at),
+      disbandingAt: row.disbanding_at === null ? null : Number(row.disbanding_at)
     }
   }
 
@@ -252,10 +252,10 @@ export class GameStore {
 
   /** Every link with its stable key (type, ends and slot) and when it was drawn. */
   stampedLinks(): (LinkShape & { key: string; createdAt: number })[] {
-    return this.sql.exec('select * from links order by type, from_id, to_id').map((row) => ({
+    return this.sql.exec('select * from links order by type, from_id, to_id').map(row => ({
       ...linkOf(row),
       key: [row.type, row.from_id, row.to_id, row.slot_key].join(':'),
-      createdAt: Number(row.created_at),
+      createdAt: Number(row.created_at)
     }))
   }
 
@@ -303,7 +303,7 @@ function linkOf(row: Row): LinkShape {
     type,
     from: { type: from, id: String(row.from_id) },
     to: { type: to, id: String(row.to_id) },
-    ...(slot === null ? {} : { slot }),
+    ...(slot === null ? {} : { slot })
   }
 }
 
@@ -313,7 +313,7 @@ function memberOf(row: Row): Member {
     mediator: row.mediator === 1,
     joinedAt: Number(row.joined_at),
     displayName: (row.display_name as string | null) ?? null,
-    avatarUrl: (row.avatar_url as string | null) ?? null,
+    avatarUrl: (row.avatar_url as string | null) ?? null
   }
 }
 
@@ -328,7 +328,7 @@ function unitOf(row: Row): UnitRow {
     publicRead: row.public_read === 1,
     createdAt: Number(row.created_at),
     updatedAt: Number(row.updated_at),
-    leaseId: (row.lease_id as string | null) ?? null,
+    leaseId: (row.lease_id as string | null) ?? null
   }
 }
 
@@ -349,7 +349,7 @@ function opOf(row: Row): StoredOp {
     ...(unset === null ? {} : { unset }),
     before: fromJsonOrNull(row.before),
     ...(reason === null ? {} : { reason }),
-    supersededBy: (row.superseded_by as string | null) ?? null,
+    supersededBy: (row.superseded_by as string | null) ?? null
   }
 }
 

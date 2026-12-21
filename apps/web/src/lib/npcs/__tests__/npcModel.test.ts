@@ -13,7 +13,7 @@ import {
   resolveNpcAction,
   slotFromParam,
   slotParam,
-  statFillFromReference,
+  statFillFromReference
 } from '../npcModel'
 
 /**
@@ -35,7 +35,7 @@ describe('a reference template fills the stat block, actions as slugs (Q3)', () 
       hitPoints: 9,
       damageType: 'HP',
       actions: ['green-laser-rifle-veteran', 'portable-comms-unit-npc'],
-      traits: [],
+      traits: []
     })
   })
 
@@ -52,7 +52,7 @@ describe('the NPC as an npcs entity', () => {
   test('its action slugs resolve back to the book’s names', () => {
     const entity = npcAsReferenceEntity({
       ...npcFixture({ id: 'n1' }),
-      actions: ['green-laser-rifle-veteran', 'portable-comms-unit-npc'],
+      actions: ['green-laser-rifle-veteran', 'portable-comms-unit-npc']
     })
     expect(entity.schemaName).toBe('npcs')
     expect(entity.actions).toEqual(['Green Laser Rifle (Veteran)', 'Portable Comms Unit (NPC)'])
@@ -80,7 +80,7 @@ describe('the NPC as an npcs entity', () => {
         ...npcFixture({ id: 'n1' }),
         position: 'Doc',
         keepsake: 'a dented tin of boiled sweets',
-        motto: 'Bleed later.',
+        motto: 'Bleed later.'
       })
     ).toBe('Position: Doc // Keepsake: a dented tin of boiled sweets // Motto: Bleed later.')
   })
@@ -105,42 +105,37 @@ describe('a crawler’s crew slots', () => {
     crawlerBays: [
       { bayRef: 'command-bay', npcName: 'Ilsa Varn' },
       { bayRef: 'med-bay' },
-      { bayRef: 'med-bay' },
-    ],
+      { bayRef: 'med-bay' }
+    ]
   })
 
   test('the type first, then one per bay, a bay listed twice once', () => {
     const slots = crewSlotsOf(crawler)
-    expect(slots.map((s) => s.label)).toEqual(['Type · Augmented', 'Command Bay', 'Med Bay'])
+    expect(slots.map(s => s.label)).toEqual(['Type · Augmented', 'Command Bay', 'Med Bay'])
     expect(slots[0]).toMatchObject({ position: 'Union Crawler A.I.', hitPoints: 0 })
     expect(slots[1]).toMatchObject({ position: 'Princeps', hitPoints: 4, bookName: 'Ilsa Varn' })
-    expect(slots[2]?.choices.map((c) => c.name)).toEqual([
-      'Name',
-      'Description',
-      'Keepsake',
-      'Motto',
-    ])
+    expect(slots[2]?.choices.map(c => c.name)).toEqual(['Name', 'Description', 'Keepsake', 'Motto'])
   })
 
   test('the A.I. has a table to roll on; a bay’s Keepsake does not (D1)', () => {
     const [type, , med] = crewSlotsOf(crawler)
-    expect(type?.choices.find((c) => c.name === 'A.I. Personality')?.source).toMatchObject({
+    expect(type?.choices.find(c => c.name === 'A.I. Personality')?.source).toMatchObject({
       kind: 'table',
-      rollTable: 'A.I. Personality',
+      rollTable: 'A.I. Personality'
     })
-    expect(med?.choices.find((c) => c.name === 'Keepsake')?.source?.kind).toBe('text')
+    expect(med?.choices.find(c => c.name === 'Keepsake')?.source?.kind).toBe('text')
   })
 
   test('an untyped crawler has no type slot', () => {
-    expect(crewSlotsOf({ crawlerBays: [{ bayRef: 'med-bay' }] }).map((s) => s.label)).toEqual([
-      'Med Bay',
+    expect(crewSlotsOf({ crawlerBays: [{ bayRef: 'med-bay' }] }).map(s => s.label)).toEqual([
+      'Med Bay'
     ])
   })
 
   test('the link filling a slot, and the assignment it makes', () => {
     const link = softLinkFixture('npc-to-crawler', 'n1', 'c1')
     const npc = npcFixture({ id: 'n1', name: 'Doc Ambrose' })
-    const crew = crewAssignmentsOf([link], 'c1', (id) => (id === 'n1' ? npc : null))
+    const crew = crewAssignmentsOf([link], 'c1', id => (id === 'n1' ? npc : null))
     expect(assignmentFor(crew, { kind: 'bay', bayRef: 'med-bay' })?.npc?.name).toBe('Doc Ambrose')
     expect(assignmentFor(crew, { kind: 'type' })).toBeUndefined()
     // A link whose NPC cannot be read stays an assignment, with no NPC.
@@ -164,7 +159,7 @@ describe('any Reference denizen is a template (ADR-067 §2)', () => {
     expect(fill.damageType).toBe('SP')
     expect(fill.hitPoints).toBe(scylla.structurePoints ?? -1)
     expect(fill.actions.length).toBeGreaterThan(0)
-    expect(fill.actions.every((slug) => resolveNpcAction(slug) !== null)).toBe(true)
+    expect(fill.actions.every(slug => resolveNpcAction(slug) !== null)).toBe(true)
     expect(npcKicker(fill)).toBe('From Scylla')
   })
 

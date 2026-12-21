@@ -38,7 +38,7 @@ const CHOICE_ROW = {
   borderStyle: 'solid',
   cursor: 'pointer',
   display: 'flex',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 
 /** Stacked: the label sits on the hint's first line, not centred on the pair. */
@@ -53,7 +53,7 @@ const LABEL_TEXT = {
   fontFamily: font.body,
   fontSize: fontSize.body,
   fontWeight: weight.medium,
-  lineHeight: 'calc(1.25 / 0.875)',
+  lineHeight: 'calc(1.25 / 0.875)'
 } satisfies CSSProperties
 const LABEL_TEXT_STACKED = { ...LABEL_TEXT, fontWeight: weight.bold } satisfies CSSProperties
 
@@ -61,14 +61,14 @@ const DESCRIPTION = {
   color: color.wkMuted,
   fontFamily: font.body,
   fontSize: fontSize.chip,
-  lineHeight: 'calc(1 / 0.75)',
+  lineHeight: 'calc(1 / 0.75)'
 } satisfies CSSProperties
 
 const STACK = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[2],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /**

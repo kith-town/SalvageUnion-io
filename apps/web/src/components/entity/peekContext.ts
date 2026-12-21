@@ -134,6 +134,6 @@ export function usePeekAttrs(
   return {
     [PEEK_ATTRIBUTE]: at,
     ...(condition ? { [PEEK_DOWN_ATTRIBUTE]: condition } : {}),
-    ...(size === 'mini' ? { [PEEK_SIZE_ATTRIBUTE]: size } : {}),
+    ...(size === 'mini' ? { [PEEK_SIZE_ATTRIBUTE]: size } : {})
   }
 }

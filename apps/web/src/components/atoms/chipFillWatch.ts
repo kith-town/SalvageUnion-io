@@ -64,7 +64,7 @@ function sharedResize(): ResizeObserver | undefined {
   if (resize && madeBy === ResizeObserver) return resize
   resize?.disconnect()
   madeBy = ResizeObserver
-  resize = new ResizeObserver((entries) => {
+  resize = new ResizeObserver(entries => {
     const heads = new Set<HTMLElement>()
     for (const entry of entries) {
       // A head taken off the page stops its own watch.
@@ -262,7 +262,7 @@ export function watchChipFillTogether(container: HTMLElement): () => void {
     askedFlush = true
     queueMicrotask(() => {
       askedFlush = false
-      const heads = [...asked].filter((head) => head.isConnected)
+      const heads = [...asked].filter(head => head.isConnected)
       asked.clear()
       fitInTurns(heads)
     })

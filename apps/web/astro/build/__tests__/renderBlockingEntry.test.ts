@@ -4,7 +4,7 @@ import {
   entryOf,
   fitsBeforePaint,
   PHONE_RELEASE,
-  staticImports,
+  staticImports
 } from '../renderBlockingEntry'
 
 const ENTRY = '/assets/Page.astro_astro_type_script_index_0_lang-CYMtF3nq.js'
@@ -21,7 +21,7 @@ describe('renderBlockingEntry', () => {
     expect(staticImports(chunk)).toEqual([
       './chipFit-Bf8SPeVh.js',
       './accountHint-CQx6MMZk.js',
-      './side-1.js',
+      './side-1.js'
     ])
   })
 

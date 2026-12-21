@@ -38,17 +38,17 @@ type InstantiateFromPatternProps = {
 export function InstantiateFromPattern({
   pattern,
   onSuccess,
-  gameId,
+  gameId
 }: InstantiateFromPatternProps) {
   const build = useServerAction(
     () =>
       useUnits.getState().create('mech', {
         ...mechFromPattern(pattern, mechNamesTaken()),
-        ...(gameId === undefined ? {} : moveTo({ kind: 'game', gameId })),
+        ...(gameId === undefined ? {} : moveTo({ kind: 'game', gameId }))
       }),
     {
       failure: mechCopy('mechNotBuiltFromPattern'),
-      toastId: `build-from-pattern-${pattern.id}`,
+      toastId: `build-from-pattern-${pattern.id}`
     }
   )
   const { pending: isInstantiating } = build

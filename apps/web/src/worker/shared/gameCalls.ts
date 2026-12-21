@@ -94,7 +94,7 @@ function gameView(read: GameRead) {
 async function profileOf(deps: CallDeps, who: Caller): Promise<Profile> {
   const [discord, own] = await Promise.all([
     signInProfile(deps.db, who.accountId),
-    deps.account(who.discordId).profile(who.discordId),
+    deps.account(who.discordId).profile(who.discordId)
   ])
   return shownProfile(own, discord)
 }
@@ -134,7 +134,7 @@ async function find(who: Caller, kind: EntityKind, id: string, deps: CallDeps) {
   for (const { gameId } of await gamesOf(deps.db, who.discordId)) {
     const room = deps.game(gameId)
     const unit = (await act(room, who.discordId, 'units', undefined as never)).find(
-      (u) => u.id === id && u.kind === kind
+      u => u.id === id && u.kind === kind
     )
     if (unit === undefined) continue
     const runsTable = (await act(room, who.discordId, 'read', undefined as never))?.tableRunner
@@ -169,7 +169,7 @@ const kithDeps = (deps: CallDeps) => ({
   db: deps.db,
   game: (gameId: string) => deps.game(gameId) as never,
   kith: deps.kith,
-  bot: deps.bot,
+  bot: deps.bot
 })
 
 const CALLS = {
@@ -178,7 +178,7 @@ const CALLS = {
     const reads = await Promise.all(
       games.map(({ gameId }) => act(deps.game(gameId), who.discordId, 'read', undefined as never))
     )
-    return reads.flatMap((read) => (read === null ? [] : [gameView(read)]))
+    return reads.flatMap(read => (read === null ? [] : [gameView(read)]))
   },
   /**
    * The caller's Games with a session running: a Reference page's session bar
@@ -193,17 +193,17 @@ const CALLS = {
       const read = session.live ? await act(room, who.discordId, 'read', undefined as never) : null
       if (read === null) return null
       const units = await act(room, who.discordId, 'units', undefined as never)
-      const mine = units.filter((unit) => unit.kind === 'pilot' && unit.ownerId === who.discordId)
+      const mine = units.filter(unit => unit.kind === 'pilot' && unit.ownerId === who.discordId)
       const seat = mine.length === 1 ? mine[0] : undefined
       return {
         gameId,
         name: read.name,
         startedAt: session.startedAt,
         ...(read.mediator ? { mediator: true as const } : {}),
-        ...(seat === undefined ? {} : { pilotId: seat.id }),
+        ...(seat === undefined ? {} : { pilotId: seat.id })
       }
     })
-    return (await Promise.all(live)).filter((game) => game !== null)
+    return (await Promise.all(live)).filter(game => game !== null)
   },
   'games.get': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
     const read = await act(deps.game(a.gameId), who.discordId, 'read', undefined as never)
@@ -410,7 +410,7 @@ const CALLS = {
     return {
       id: a.id,
       gameId: found.home.kind === 'game' ? found.home.gameId : null,
-      mayEdit: found.mayEdit,
+      mayEdit: found.mayEdit
     }
   },
   /** A unit to another Game or the player's Training Bay (`gameId` null), as one handoff. */
@@ -437,7 +437,7 @@ const CALLS = {
       unitId: a.appId,
       actor: who.discordId,
       to,
-      at: Date.now(),
+      at: Date.now()
     }
     try {
       await handOff(homeOf(from, deps), homeOf(to, deps), args)
@@ -457,7 +457,7 @@ const CALLS = {
         gameId: game.gameId,
         gameName: game.name,
         mayBind: mayBindChannel(game),
-        binding: await gameBindingView(deps.db, game.gameId),
+        binding: await gameBindingView(deps.db, game.gameId)
       })
     }
     return { personal: await soloBindingView(deps.db, who.discordId), games }
@@ -532,13 +532,13 @@ const CALLS = {
       ...(label !== undefined && label !== tableName
         ? { label: label.slice(0, ROLL_LABEL_MAX) }
         : {}),
-      ...(isDiscord ? { ownerDiscordId: who.discordId } : {}),
+      ...(isDiscord ? { ownerDiscordId: who.discordId } : {})
     }
     const answer = await relayClient(bot).post(BOT_RELAY_POST_ROLL_PATH, request)
     if (answer.ok) return { kind: 'posted', channelId, messageId: answer.messageId }
     console.warn(`[gameCalls] postRoll to ${channelId} failed: ${answer.message}`)
     return { kind: 'failed', channelId, message: answer.message }
-  },
+  }
 } satisfies Record<
   string,
   Call | ((who: Caller | null, args: never, deps: CallDeps) => Promise<unknown>)

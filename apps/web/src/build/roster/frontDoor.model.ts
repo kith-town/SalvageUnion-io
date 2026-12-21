@@ -22,5 +22,5 @@ export const FRONT_DOOR_SCHEMAS = [
   // (`crawlerMaxSP` -> CrawlerTechLevels, `resolveCrawlerType` -> Crawlers).
   // `frontDoor.model.test.ts` proves this list.
   'crawler-tech-levels',
-  'crawlers',
+  'crawlers'
 ] as const

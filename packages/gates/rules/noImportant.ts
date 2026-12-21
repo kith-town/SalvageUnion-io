@@ -26,7 +26,7 @@ const stylesheets = (root: string) => listFiles(root, DIRS, ['.css'])
 /** The code that could write one into a style: never a test, which may name it. */
 const code = (root: string) =>
   listFiles(root, DIRS, ['.ts', '.tsx', '.astro']).filter(
-    (f) => !/(^|\/)__tests__\//.test(f) && !/\.test\.tsx?$/.test(f)
+    f => !/(^|\/)__tests__\//.test(f) && !/\.test\.tsx?$/.test(f)
   )
 
 const blank = (m: string) => m.replace(/[^\n]/g, ' ')
@@ -41,7 +41,7 @@ export function importantFindings(file: string, css: string): Finding[] {
 export function codeImportantFindings(file: string, source: string): Finding[] {
   return findings(
     file,
-    source.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/(^|\s)\/\/.*$/gm, (m) => blank(m))
+    source.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/(^|\s)\/\/.*$/gm, m => blank(m))
   )
 }
 
@@ -59,8 +59,8 @@ const RULES: Rule[] = [
     id: 'important',
     mode: 'zero',
     rule: 'ruleset §4.10 — no `!important` in the web app: a value wins in its owner',
-    fix: "Put the value in its owner instead: edit the rule it overrides, or the component's style object (a state that varies it is a class, styling.md). To beat a class, use layer order, `:not(#\\#)` weight or `revert-layer`; to beat a style object, change the style object.",
-  },
+    fix: "Put the value in its owner instead: edit the rule it overrides, or the component's style object (a state that varies it is a class, styling.md). To beat a class, use layer order, `:not(#\\#)` weight or `revert-layer`; to beat a style object, change the style object."
+  }
 ]
 
 export const noImportant: RuleSet = {
@@ -71,15 +71,15 @@ export const noImportant: RuleSet = {
     assertScanFloor('!important (stylesheets)', stylesheets(root).length, 15)
     assertScanFloor('!important (code)', code(root).length, 500)
   },
-  scan: (root) => ({
+  scan: root => ({
     important: [
-      ...stylesheets(root).flatMap((file) =>
+      ...stylesheets(root).flatMap(file =>
         importantFindings(file, readFileSync(join(root, file), 'utf8'))
       ),
-      ...code(root).flatMap((file) =>
+      ...code(root).flatMap(file =>
         codeImportantFindings(file, readFileSync(join(root, file), 'utf8'))
-      ),
-    ],
+      )
+    ]
   }),
-  summary: (root) => `${stylesheets(root).length} stylesheets and ${code(root).length} code files`,
+  summary: root => `${stylesheets(root).length} stylesheets and ${code(root).length} code files`
 }

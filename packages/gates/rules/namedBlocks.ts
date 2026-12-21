@@ -24,13 +24,13 @@ const isTest = (rel: string) => rel.split('/').includes('__tests__') || /\.test\
 export const NAMED_BLOCKS: readonly { field: string; reader: string }[] = [
   {
     field: 'damagedEffect',
-    reader: 'apps/web/src/components/referenceEntity/card/whenDamaged.model.ts',
-  },
+    reader: 'apps/web/src/components/referenceEntity/card/whenDamaged.model.ts'
+  }
 ]
 
 /** Source modules, components and models alike: a field read hides in either. */
 function moduleFiles(root: string): string[] {
-  return listFiles(root, [SRC], ['.ts', '.tsx']).filter((rel) => !isTest(rel))
+  return listFiles(root, [SRC], ['.ts', '.tsx']).filter(rel => !isTest(rel))
 }
 
 /** A line's code, its comments dropped (a doc may name the field). */
@@ -58,7 +58,7 @@ export function scanNamedBlocks(
         out.push({
           file: rel,
           line: i + 1,
-          detail: `reads \`${field}\` off an entity outside its block's model (${reader.split('/').pop()})`,
+          detail: `reads \`${field}\` off an entity outside its block's model (${reader.split('/').pop()})`
         })
       })
     }

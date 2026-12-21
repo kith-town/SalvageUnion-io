@@ -28,7 +28,7 @@ import {
   ModalShell,
   Pending,
   Text,
-  tokens,
+  tokens
 } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { useSync } from '../../replica/syncContext'
@@ -65,7 +65,7 @@ type ChangeLogDrawerProps = {
  * (`origin`), never the store's name for it (r3 B4).
  */
 const KIND_META: Partial<Record<ChangeLogKind, { label: string; tone: BadgeTone }>> = {
-  override: { label: buildSheetCopy('override'), tone: 'pilot' },
+  override: { label: buildSheetCopy('override'), tone: 'pilot' }
 }
 
 /** "From Play · Squeeze It In": where a rule's write came from, and what for. */
@@ -167,7 +167,7 @@ function ChangeLogEntries({ entityType, entityId, onRestore, defaults }: ChangeL
   }
   // The story, not the tap stream (r6 E14): undone changes leave it, runs merge.
   const changes = logStory(logChanges(entries, defaults))
-  seen.current ??= new Set(changes.map((change) => change.id))
+  seen.current ??= new Set(changes.map(change => change.id))
   const { justNow, earlier } = splitJustNow(changes, seen.current)
   const line = (change: LogChange) => {
     const kind = KIND_META[change.kind]
@@ -203,7 +203,7 @@ function ChangeLogEntries({ entityType, entityId, onRestore, defaults }: ChangeL
         }
       >
         <span style={LINES}>
-          {change.lines.map((each) => (
+          {change.lines.map(each => (
             <Line key={each.key} line={each} />
           ))}
         </span>
@@ -271,7 +271,7 @@ export function ChangeLogDrawer({
   open,
   onOpenChange,
   onRestore,
-  defaults,
+  defaults
 }: ChangeLogDrawerProps) {
   return (
     <ModalShell

@@ -21,7 +21,7 @@ import {
   RESTORE_STEP_NAME,
   TALLY_STEP_NAME,
   TRAIN_STEP_NAME,
-  UPKEEP_STEP_NAME,
+  UPKEEP_STEP_NAME
 } from 'game-domain/rules/downtime'
 import type { ScrapByTl } from 'game-domain/rules/tallyScrap'
 import { mechScrap, pilotScrap, scrapCount, sumScrap } from 'game-domain/rules/tallyScrap'
@@ -33,7 +33,7 @@ import {
   pilotMaxAP,
   pilotMaxHP,
   resolveGauge,
-  resolvePool,
+  resolvePool
 } from 'salvageunion-reference/rules'
 import { resolveModule, resolveSystem } from '../lib/rules/mechItems'
 import { resolveEquipment } from '../lib/rules/pilotInventory'
@@ -47,7 +47,7 @@ const NO_MED_BAY: MedBayStatus = {
   damaged: false,
   operational: false,
   healsMinor: false,
-  healsMajor: false,
+  healsMajor: false
 }
 
 /** One label-first chip on a line: `SP | 14→20`, or a label alone (`Paid`). */
@@ -94,7 +94,7 @@ function noDowntimeSteps(): DowntimeSteps {
     healInjuries: false,
     trainPilots: false,
     rechargeUses: false,
-    clearUsed: false,
+    clearUsed: false
   }
 }
 
@@ -130,7 +130,7 @@ function mechLine(mech: Mech, pilot: Pilot | null, crawler: Crawler | null): Pla
       chips: [],
       steps,
       skippable: false,
-      blocked: playCopy('mechBayDamagedNoRestore'),
+      blocked: playCopy('mechBayDamagedNoRestore')
     }
   }
   const patch = downtimeMechPatch(
@@ -177,7 +177,7 @@ function pilotLine(pilot: Pilot, crawler: Crawler | null, tl: number): PlanLine 
       value: arrow(
         resolvePool(pilot.currentHP, pilotMaxHP({ ...pilot, crawlerTechLevel: tl })),
         patch.currentHP
-      ),
+      )
     })
   if (patch.currentAP !== undefined)
     chips.push({
@@ -185,7 +185,7 @@ function pilotLine(pilot: Pilot, crawler: Crawler | null, tl: number): PlanLine 
       value: arrow(
         resolvePool(pilot.currentAP, pilotMaxAP({ ...pilot, crawlerTechLevel: tl })),
         patch.currentAP
-      ),
+      )
     })
   if (patch.injuries !== undefined) {
     const healed = (pilot.injuries ?? []).length - patch.injuries.length
@@ -205,7 +205,7 @@ function pilotLine(pilot: Pilot, crawler: Crawler | null, tl: number): PlanLine 
     chips,
     steps,
     skippable: true,
-    ...(unhealed === null ? {} : { note: unhealed.blocked, needsCrawler: unhealed.needsCrawler }),
+    ...(unhealed === null ? {} : { note: unhealed.blocked, needsCrawler: unhealed.needsCrawler })
   }
 }
 
@@ -261,10 +261,10 @@ export function restoreAgainLine(input: StepPlanInput): PlanLine | null {
       steps: [],
       skippable: false,
       blocked,
-      needsCrawler,
+      needsCrawler
     }
   }
-  const chips = line.chips.filter((chip) => chip.label !== 'AP')
+  const chips = line.chips.filter(chip => chip.label !== 'AP')
   return chips.length === 0 ? null : { ...line, chips }
 }
 
@@ -307,7 +307,7 @@ function usesLine(pilot: Pilot | null, mech: Mech | null, crawler: Crawler | nul
     title: playCopy('usesRecharge'),
     chips,
     steps,
-    skippable: true,
+    skippable: true
   }
   return line
 }
@@ -319,7 +319,7 @@ function resetsLine(pilot: Pilot, crawler: Crawler | null, tl: number): PlanLine
   if (patch.usedAbilities !== undefined)
     chips.push({
       label: playCopy('abilitiesUsed'),
-      value: arrow((pilot.usedAbilities ?? []).length, 0),
+      value: arrow((pilot.usedAbilities ?? []).length, 0)
     })
   if (patch.usedToggles !== undefined)
     chips.push({ label: playCopy('oncePerDowntime'), value: 'reset' })
@@ -329,7 +329,7 @@ function resetsLine(pilot: Pilot, crawler: Crawler | null, tl: number): PlanLine
     title: playCopy('oncePerDowntimeResets'),
     chips,
     steps,
-    skippable: true,
+    skippable: true
   }
 }
 
@@ -349,7 +349,7 @@ function nanitesLine(crawler: Crawler, canProcess: boolean): PlanLine | null {
       chips: [],
       steps: [],
       skippable: false,
-      blocked: playCopy('naniteBayDamagedNoProcessing'),
+      blocked: playCopy('naniteBayDamagedNoProcessing')
     }
   if (bay.inert === 0) return null
   return {
@@ -357,10 +357,10 @@ function nanitesLine(crawler: Crawler, canProcess: boolean): PlanLine | null {
     title,
     chips: [
       { label: playCopy('inertPiles'), value: String(bay.inert) },
-      { label: canProcess ? playCopy('d20EachActiveOn20') : playCopy('theMediatorProcessesThem') },
+      { label: canProcess ? playCopy('d20EachActiveOn20') : playCopy('theMediatorProcessesThem') }
     ],
     steps: [],
-    skippable: canProcess,
+    skippable: canProcess
   }
 }
 
@@ -383,7 +383,7 @@ export function stepPlan(input: StepPlanInput): PlanLine[] {
       title: pilotLabel(pilot),
       chips: [{ label: 'TP', value: arrow(tp, tp + 1) }],
       steps: ['trainPilots'],
-      skippable: true,
+      skippable: true
     })
   } else if (stepName === UPKEEP_STEP_NAME && crawler) {
     // A pool too small pays nothing: the line reads Short by N for everyone (r4 A7).
@@ -395,7 +395,7 @@ export function stepPlan(input: StepPlanInput): PlanLine[] {
       chips: [
         {
           label: 'Upkeep',
-          value: `${crawlerUpkeepCost(crawler.techLevel, crawler.type)} Scrap · T${crawler.techLevel}`,
+          value: `${crawlerUpkeepCost(crawler.techLevel, crawler.type)} Scrap · T${crawler.techLevel}`
         },
         {
           label: upkeep.spent
@@ -404,12 +404,12 @@ export function stepPlan(input: StepPlanInput): PlanLine[] {
               ? playCopy('shortBy', { short })
               : upkeep.canPay
                 ? 'Outstanding'
-                : playCopy('theMediatorPaysIt'),
-        },
+                : playCopy('theMediatorPaysIt')
+        }
       ],
       steps: [],
       skippable: upkeep.canPay && !upkeep.spent && short === 0,
-      ...(short > 0 ? { note: playCopy('unpaidUpkeepCite') } : {}),
+      ...(short > 0 ? { note: playCopy('unpaidUpkeepCite') } : {})
     })
   } else if (stepName === CRAFT_STEP_NAME && crawler) {
     lines.push(nanitesLine(crawler, upkeep.canPay))
@@ -435,7 +435,7 @@ export function skippedSteps(
   return steps.flatMap((step, index) =>
     index <= upTo &&
     !taken.includes(index) &&
-    stepPlan({ ...units, stepName: step.name }).some((line) => line.skippable)
+    stepPlan({ ...units, stepName: step.name }).some(line => line.skippable)
       ? [index]
       : []
   )
@@ -446,17 +446,17 @@ export function skippedSteps(
  * skipped ones from `from` up. None on a Back, or a move that stayed (r5 A3).
  */
 export function leftOnMove(from: number, to: number, skipped: readonly number[]): number[] {
-  return to <= from ? [] : skipped.filter((i) => i >= from && i < to)
+  return to <= from ? [] : skipped.filter(i => i >= from && i < to)
 }
 
 /** Steps by number and name, as a list reads them: "3 Restore your Mech & Pilot, 7 Train". */
 export function stepNames(steps: readonly { name: string }[], indexes: readonly number[]): string {
-  return indexes.map((i) => `${i + 1} ${steps[i]?.name ?? ''}`.trim()).join(', ')
+  return indexes.map(i => `${i + 1} ${steps[i]?.name ?? ''}`.trim()).join(', ')
 }
 
 /** The Downtime steps the ticked lines switch on. */
 export function stepsFor(lines: readonly PlanLine[], unticked: ReadonlySet<string>): DowntimeSteps {
-  return onlySteps(lines.filter((l) => !unticked.has(l.key)).flatMap((l) => l.steps))
+  return onlySteps(lines.filter(l => !unticked.has(l.key)).flatMap(l => l.steps))
 }
 
 /** Scrap by Tech Level as chips, lowest first: `T1 | 2`, `T2 | 3`. */

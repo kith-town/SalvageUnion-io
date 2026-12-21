@@ -40,7 +40,7 @@ import {
   pilotMaxHP,
   resolveChassisRef,
   resolveGauge,
-  resolveInstalledRef,
+  resolveInstalledRef
 } from 'salvageunion-reference/rules'
 import type { Crawler } from '../schemas/crawler'
 import type { ItemConditionMap } from '../schemas/itemCondition'
@@ -60,7 +60,7 @@ const DOWNTIME_STEP_KEYS = [
   'healInjuries',
   'trainPilots',
   'rechargeUses',
-  'clearUsed',
+  'clearUsed'
 ] as const
 
 export type DowntimeStepKey = (typeof DOWNTIME_STEP_KEYS)[number]
@@ -77,7 +77,7 @@ export function allDowntimeSteps(): DowntimeSteps {
     healInjuries: true,
     trainPilots: true,
     rechargeUses: true,
-    clearUsed: true,
+    clearUsed: true
   }
 }
 
@@ -103,7 +103,7 @@ export const CRAFT_STEP_NAME = 'Craft Mech Chassis, Systems, and Modules'
 
 /** The Crawler Downtime guide's steps, in order; empty when the guide is missing. */
 export function downtimeGuideSteps() {
-  return SalvageUnionReference.Guides.find((g) => g.guideType === 'downtime')?.steps ?? []
+  return SalvageUnionReference.Guides.find(g => g.guideType === 'downtime')?.steps ?? []
 }
 
 /** How many steps the Downtime procedure has (the reference guide's). */
@@ -117,7 +117,7 @@ export function downtimeStepCount(): number {
  * draws these, so it shows the guide's ten rather than a board's five.
  */
 export function downtimeStepNames(): string[] {
-  return downtimeGuideSteps().map((step) => step.name)
+  return downtimeGuideSteps().map(step => step.name)
 }
 
 /**
@@ -186,7 +186,7 @@ const MED_BAY = 'med-bay'
  * blocks HP and injury healing entirely.
  */
 export function medBayStatus(crawler: Pick<Crawler, 'crawlerBays' | 'techLevel'>): MedBayStatus {
-  const entry = (crawler.crawlerBays ?? []).find((bay) => bay.bayRef === MED_BAY)
+  const entry = (crawler.crawlerBays ?? []).find(bay => bay.bayRef === MED_BAY)
   const present = entry !== undefined
   const damaged = present && (entry.condition ?? 'intact') === 'damaged'
   const operational = present && !damaged
@@ -196,7 +196,7 @@ export function medBayStatus(crawler: Pick<Crawler, 'crawlerBays' | 'techLevel'>
     damaged,
     operational,
     healsMinor: operational && tl >= 3,
-    healsMajor: operational && tl >= 5,
+    healsMajor: operational && tl >= 5
   }
 }
 
@@ -223,7 +223,7 @@ const MECH_BAY = 'mech-bay'
  * restoring anyway.
  */
 export function mechBayStatus(crawler: Pick<Crawler, 'crawlerBays'>): MechBayStatus {
-  const entry = (crawler.crawlerBays ?? []).find((bay) => bay.bayRef === MECH_BAY)
+  const entry = (crawler.crawlerBays ?? []).find(bay => bay.bayRef === MECH_BAY)
   const present = entry !== undefined
   const damaged = present && (entry.condition ?? 'intact') === 'damaged'
   return { present, damaged, operational: present && !damaged }
@@ -271,7 +271,7 @@ export function repairableItems(
   const blocked: string[] = []
   const damagedRefs = [
     ...Object.entries(mech.systemConditions ?? {}),
-    ...Object.entries(mech.moduleConditions ?? {}),
+    ...Object.entries(mech.moduleConditions ?? {})
   ]
     .filter(([, condition]) => condition === 'damaged')
     .map(([ref]) => ref)
@@ -285,7 +285,7 @@ export function repairableItems(
   }
 
   const chassisDamaged = mech.conditions.some(
-    (c) => c.trim().toLowerCase() === CHASSIS_DAMAGED_CONDITION.toLowerCase()
+    c => c.trim().toLowerCase() === CHASSIS_DAMAGED_CONDITION.toLowerCase()
   )
   const chassisTl = chassisTechLevel(mech.chassisRef)
   const chassisRepairable = chassisDamaged && chassisTl !== undefined && chassisTl <= crawlerTl
@@ -361,7 +361,7 @@ export function downtimeMechPatch(
     if (nextModules) patch.moduleConditions = nextModules
     if (chassisRepairable) {
       patch.conditions = (patch.conditions ?? mech.conditions).filter(
-        (c) => c.trim().toLowerCase() !== CHASSIS_DAMAGED_CONDITION.toLowerCase()
+        c => c.trim().toLowerCase() !== CHASSIS_DAMAGED_CONDITION.toLowerCase()
       )
     }
   }
@@ -386,7 +386,7 @@ const NEVER_RECHARGE_EQUIPMENT = ['orbital-lance-controller'] as const
 
 /** True when an equipmentUses key (an equipment slug) is a never-recharge item. */
 function isNeverRecharge(ref: string): boolean {
-  return NEVER_RECHARGE_EQUIPMENT.some((slug) => slug === ref)
+  return NEVER_RECHARGE_EQUIPMENT.some(slug => slug === ref)
 }
 
 /**
@@ -413,7 +413,7 @@ export function downtimePilotPatch(
   let remainingInjuries = pilot.injuries ?? []
   if (steps.healInjuries && (medBay.healsMinor || medBay.healsMajor)) {
     const next = remainingInjuries.filter(
-      (i) =>
+      i =>
         (i.severity === 'minor' && !medBay.healsMinor) ||
         (i.severity === 'major' && !medBay.healsMajor)
     )
@@ -452,7 +452,7 @@ export function downtimePilotPatch(
 
   if (steps.clearUsed) {
     if ((pilot.usedAbilities ?? []).length > 0) patch.usedAbilities = []
-    if (Object.values(pilot.usedToggles ?? {}).some((used) => used === true)) {
+    if (Object.values(pilot.usedToggles ?? {}).some(used => used === true)) {
       patch.usedToggles = {}
     }
   }

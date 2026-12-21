@@ -29,8 +29,8 @@ const ROOT = join(import.meta.dir, '..')
 const LAW_FLOOR = 140
 
 export const CONTEXT: CanonContext = {
-  rules: new Set(RULE_SETS.flatMap((set) => set.rules.map((rule) => `${set.id}/${rule.id}`))),
-  checks: new Set(CHECKS.map((check) => check.id)),
+  rules: new Set(RULE_SETS.flatMap(set => set.rules.map(rule => `${set.id}/${rule.id}`))),
+  checks: new Set(CHECKS.map(check => check.id))
 }
 
 /** Run the check, or `--list` the registry. Exit code. */

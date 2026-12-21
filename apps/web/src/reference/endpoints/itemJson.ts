@@ -34,5 +34,5 @@ export const itemJsonEndpoint: EndpointModule<Params, Props> = {
   pattern: 'schema/[schemaId]/item/[itemId].json',
   getStaticPaths,
   contentType: 'application/json',
-  body: ({ props }) => JSON.stringify(committedRow(props.item)),
+  body: ({ props }) => JSON.stringify(committedRow(props.item))
 }

@@ -25,7 +25,7 @@ const fakeChassis = {
   heatCapacity: 8,
   systemSlots: 3,
   moduleSlots: 2,
-  cargoCapacity: 4,
+  cargoCapacity: 4
 }
 
 const fakeMech: Mech = {
@@ -42,7 +42,7 @@ const fakeMech: Mech = {
   currentEP: 5,
   currentHeat: 2,
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 const fakeCrawler = {
@@ -54,7 +54,7 @@ const fakeCrawler = {
   cargoLots: [],
   scrapPool: { tl2: 5 },
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 } as Crawler
 
 function makeStubStore(mech: Mech, updateSpy?: ReturnType<typeof mock>): UnitsStore {
@@ -72,7 +72,7 @@ function makeStubStore(mech: Mech, updateSpy?: ReturnType<typeof mock>): UnitsSt
     }),
     create: mock(async () => mech),
     update: updateMock,
-    delete: mock(async () => {}),
+    delete: mock(async () => {})
   })
 }
 
@@ -146,7 +146,7 @@ describe('MechSheet — readOnly', () => {
 
     // Click everything clickable-looking; nothing may mutate.
     await act(async () => {
-      container.querySelectorAll('button').forEach((btn) => {
+      container.querySelectorAll('button').forEach(btn => {
         fireEvent.click(btn)
       })
     })

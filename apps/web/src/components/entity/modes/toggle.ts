@@ -14,7 +14,7 @@ import { activateOnKey } from '../../atoms/interaction'
 export function toggleAttrs({
   pressed,
   onToggle,
-  label,
+  label
 }: {
   pressed: boolean
   onToggle: () => void
@@ -27,6 +27,6 @@ export function toggleAttrs({
     'aria-label': label,
     onClick: onToggle,
     onKeyDown: activateOnKey(onToggle),
-    style: { cursor: 'pointer' },
+    style: { cursor: 'pointer' }
   }
 }

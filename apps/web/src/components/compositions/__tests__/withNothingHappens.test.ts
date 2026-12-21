@@ -6,9 +6,9 @@ describe('withNothingHappens — a lone 20 gets the rest of the die', () => {
     const table = withNothingHappens({ type: 'standard', '20': { value: 'Blinded.' } } as never)
     expect(table).toMatchObject({
       '1-19': { value: 'Nothing happens.' },
-      '20': { value: 'Blinded.' },
+      '20': { value: 'Blinded.' }
     })
-    expect(digestRollTable(table).map((row) => row.key)).toEqual(['20', '1-19'])
+    expect(digestRollTable(table).map(row => row.key)).toEqual(['20', '1-19'])
   })
 
   test('every other table comes back as it is', () => {

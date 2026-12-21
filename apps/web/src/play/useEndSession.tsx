@@ -57,11 +57,11 @@ export function useEndSession(session: GameSession | null, { stay = false } = {}
                 id: 'group-session',
                 action: {
                   label: playGamesCopy('readTheRecap'),
-                  onClick: () => go(gamePath(gameId)),
-                },
+                  onClick: () => go(gamePath(gameId))
+                }
               })
           }}
         />
-      ),
+      )
   }
 }

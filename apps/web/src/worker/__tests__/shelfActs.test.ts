@@ -32,7 +32,7 @@ const pattern = {
   systems: [],
   modules: [],
   cargoLots: [],
-  createdAt: new Date(AT).toISOString(),
+  createdAt: new Date(AT).toISOString()
 }
 
 const encounter = {
@@ -43,7 +43,7 @@ const encounter = {
   tables: [],
   notes: '',
   createdAt: new Date(AT).toISOString(),
-  updatedAt: new Date(AT).toISOString(),
+  updatedAt: new Date(AT).toISOString()
 }
 
 /** The act as the room's socket reads it. */
@@ -80,7 +80,7 @@ describe('the Shelf acts', () => {
     const logic = room()
     expect(await run(logic, 'shelf.upsertMechPattern', { body: pattern })).toEqual({
       ok: true,
-      value: null,
+      value: null
     })
     await run(logic, 'shelf.upsertEncounterNpc', { body: { id: 'n1', name: 'Scav' } })
     await run(logic, 'shelf.upsertEncounter', { body: encounter })
@@ -104,8 +104,8 @@ describe('the Shelf acts', () => {
     expect(logic.sharing.patternSharing(PLAYER)).toEqual([
       expect.objectContaining({
         appId: 'pat1',
-        sharing: expect.objectContaining({ visibility: 'link', homebrew: true }),
-      }),
+        sharing: expect.objectContaining({ visibility: 'link', homebrew: true })
+      })
     ])
     expect(
       await run(logic, 'publicSheet.setPublic', { kind: 'pilot', appId: 'p1', isPublic: true })
@@ -118,7 +118,7 @@ describe('the Shelf acts', () => {
     await publishGame(db, 'g1', {
       name: 'The Long Haul',
       mediatedBy: 'Rosa',
-      members: [{ discordId: PLAYER, mediator: false }],
+      members: [{ discordId: PLAYER, mediator: false }]
     })
     await run(logic, 'shelf.upsertMechPattern', { body: pattern })
 
@@ -152,22 +152,22 @@ describe('the Shelf acts', () => {
     ).toMatchObject({ ok: true })
     expect(logic.sharing.patternSharing(PLAYER)[0]?.sharing).toMatchObject({
       visibility: 'game',
-      gameId: 'g1',
+      gameId: 'g1'
     })
   })
 
   test('a defect is not an answer: the socket is told it broke', async () => {
     const logic = room()
-    const broken = await new Promise<boolean>((resolve) => {
+    const broken = await new Promise<boolean>(resolve => {
       const act = asked('shelf.upsertMechPattern', { body: pattern })
       const failing = Object.create(logic, {
         sharing: {
           value: {
             putRecord: () => {
               throw new Error('disk full')
-            },
-          },
-        },
+            }
+          }
+        }
       }) as AccountRoomLogic
       const quiet = console.error
       console.error = () => {}

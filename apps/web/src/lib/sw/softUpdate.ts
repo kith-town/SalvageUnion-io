@@ -52,7 +52,7 @@ export function createBuildSignal(): BuildSignal {
       }
       listeners.add(listener)
       return () => listeners.delete(listener)
-    },
+    }
   }
 }
 
@@ -73,7 +73,7 @@ export type SoftUpdateRouter = { history: Pick<RouterHistory, 'block'> } & Pick<
 export function installSoftUpdate(
   router: SoftUpdateRouter,
   signal: BuildSignal = newBuild,
-  go: (href: string) => void = (href) =>
+  go: (href: string) => void = href =>
     void reloadOntoNewBuild(undefined, () => window.location.assign(href))
 ): () => void {
   let unblock: (() => void) | undefined
@@ -96,7 +96,7 @@ export function installSoftUpdate(
     unblock = router.history.block({
       // A full load is already the user's own navigation: no "leave site?" prompt.
       enableBeforeUnload: false,
-      blockerFn,
+      blockerFn
     })
   })
 

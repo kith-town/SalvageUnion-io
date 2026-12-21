@@ -13,23 +13,23 @@
  * Plain JS, served from public/ as-is. `src/__tests__/retiredBuilderSw.test.ts`
  * runs it against fakes.
  */
-;((sw) => {
+;(sw => {
   sw.addEventListener('install', () => {
     sw.skipWaiting()
   })
 
-  sw.addEventListener('activate', (event) => {
+  sw.addEventListener('activate', event => {
     event.waitUntil(
       sw.caches
         .keys()
-        .then((names) =>
+        .then(names =>
           Promise.all(
-            names.filter((name) => name.includes('/build/')).map((name) => sw.caches.delete(name))
+            names.filter(name => name.includes('/build/')).map(name => sw.caches.delete(name))
           )
         )
         .then(() => sw.registration.unregister())
         .then(() => sw.clients.matchAll({ type: 'window' }))
-        .then((windows) => {
+        .then(windows => {
           for (const client of windows) client.navigate(client.url).catch(() => undefined)
         })
         .catch(() => undefined)

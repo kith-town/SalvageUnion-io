@@ -8,8 +8,8 @@ describe('scrapMove', () => {
       { name: 'Tech 1 Scrap', qty: 2 },
       { name: 'Tech 3 Scrap' },
       { name: 'Tech 9 Scrap', qty: 4 },
-      { name: 'Rope' },
-    ],
+      { name: 'Rope' }
+    ]
   }
 
   test('counts a pilot’s Scrap by Tech Level, and nothing that is not Scrap', () => {
@@ -28,7 +28,7 @@ describe('scrapMove', () => {
           tl: 1,
           qty: 3,
           units: 3,
-          code: 'S',
+          code: 'S'
         },
         {
           id: 'b',
@@ -36,15 +36,15 @@ describe('scrapMove', () => {
           name: 'Crate',
           cat: 'SEALED' as const,
           units: 2,
-          code: 'C',
-        },
-      ],
+          code: 'C'
+        }
+      ]
     }
     const move = scrapMove(pilot, mech, { scrapPool: { tl1: 1, bio: 2 } })
     expect(move.moved).toEqual({ 1: 5, 3: 1 })
     expect(move.crawlerPatch.scrapPool).toEqual({ tl1: 6, tl3: 1, bio: 2 })
-    expect(move.pilotPatch?.genericInventory.map((e) => e.name)).toEqual(['Tech 9 Scrap', 'Rope'])
-    expect(move.mechPatch?.cargoLots.map((l) => l.id)).toEqual(['b'])
+    expect(move.pilotPatch?.genericInventory.map(e => e.name)).toEqual(['Tech 9 Scrap', 'Rope'])
+    expect(move.mechPatch?.cargoLots.map(l => l.id)).toEqual(['b'])
   })
 
   test('a unit that carries none gets no patch', () => {

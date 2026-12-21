@@ -15,10 +15,10 @@ describe('interactionName', () => {
           {
             type: ApplicationCommandOptionType.Subcommand,
             name: 'lookup',
-            options: [{ type: ApplicationCommandOptionType.String, name: 'entry', value: 'Mule' }],
-          },
-        ],
-      },
+            options: [{ type: ApplicationCommandOptionType.String, name: 'entry', value: 'Mule' }]
+          }
+        ]
+      }
     })
     expect(interactionName(raw)).toBe('su lookup')
   })
@@ -32,10 +32,10 @@ describe('interactionName', () => {
           {
             type: ApplicationCommandOptionType.SubcommandGroup,
             name: 'game',
-            options: [{ type: ApplicationCommandOptionType.Subcommand, name: 'bind', options: [] }],
-          },
-        ],
-      },
+            options: [{ type: ApplicationCommandOptionType.Subcommand, name: 'bind', options: [] }]
+          }
+        ]
+      }
     })
     expect(interactionName(raw)).toBe('su game bind')
   })
@@ -43,7 +43,7 @@ describe('interactionName', () => {
   test('names a button by its action, never its payload', () => {
     const raw = as({
       type: InteractionType.MessageComponent,
-      data: { custom_id: 'su:post:14:mech' },
+      data: { custom_id: 'su:post:14:mech' }
     })
     expect(interactionName(raw)).toBe('su:post')
   })

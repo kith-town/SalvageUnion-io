@@ -20,7 +20,7 @@ import {
   SlabSection,
   Stack,
   Text,
-  tokens,
+  tokens
 } from '../../components/index'
 import { buildPrepCopy } from '../../messages/build-prep'
 import type { OppositionBlock } from './encounter.model'
@@ -32,7 +32,7 @@ const LIST = {
   gap: tokens.space[8],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 type GroupWrites = {
@@ -46,20 +46,20 @@ export function GroupedOpposition({
   blocks,
   row,
   canWrite,
-  writes,
+  writes
 }: {
   blocks: readonly OppositionBlock[]
   row: (opponent: EncounterOpponent) => ReactNode
   canWrite: boolean
   writes: GroupWrites
 }) {
-  const grouped = blocks.some((b) => b.group !== null)
+  const grouped = blocks.some(b => b.group !== null)
   return (
     <Stack gap={16}>
       {blocks.map(({ group, opponents }) => {
         const rows = (
           <ul style={LIST} aria-label={group?.name ?? buildPrepCopy('alone')}>
-            {opponents.map((opponent) => (
+            {opponents.map(opponent => (
               <li key={opponent.id}>{row(opponent)}</li>
             ))}
           </ul>
@@ -109,16 +109,16 @@ function groupMenu(group: EncounterGroup, writes: GroupWrites): HeaderMenuItem[]
       {
         id: 'rename',
         label: buildPrepCopy('renameEllipsis'),
-        onSelect: () => writes.rename(group),
-      },
+        onSelect: () => writes.rename(group)
+      }
     ],
-    WAVES.filter((wave) => wave !== group.wave).map((wave) => ({
+    WAVES.filter(wave => wave !== group.wave).map(wave => ({
       id: `wave-${wave}`,
       label:
         wave === 1 ? buildPrepCopy('arrivesWithIt') : buildPrepCopy('holdBackToWave', { wave }),
-      onSelect: () => writes.setWave(group, wave),
+      onSelect: () => writes.setWave(group, wave)
     })),
-    [{ id: 'remove', label: buildPrepCopy('removeGroup'), onSelect: () => writes.remove(group) }],
+    [{ id: 'remove', label: buildPrepCopy('removeGroup'), onSelect: () => writes.remove(group) }]
   ]
 }
 
@@ -130,7 +130,7 @@ export function GroupNameDialog({
   open,
   group,
   onClose,
-  onSave,
+  onSave
 }: {
   open: boolean
   group: EncounterGroup | null
@@ -145,7 +145,7 @@ export function GroupNameDialog({
   return (
     <ConfirmDialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={
@@ -165,7 +165,7 @@ export function GroupNameDialog({
             value={typed}
             autoComplete="off"
             placeholder={buildPrepCopy('groupNamePlaceholder')}
-            onChange={(e) => setTyped(e.target.value)}
+            onChange={e => setTyped(e.target.value)}
           />
         </Stack>
       }
@@ -176,7 +176,7 @@ export function GroupNameDialog({
         if (name === '') throw new Error(needsAName)
         await onSave(name)
       }}
-      describeError={(err) =>
+      describeError={err =>
         err instanceof Error && err.message === needsAName ? needsAName : buildPrepCopy('tryAgain')
       }
     />

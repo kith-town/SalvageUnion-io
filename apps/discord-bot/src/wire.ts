@@ -29,6 +29,6 @@ export function toWire(payload: MessagePayload): WireMessage {
     ...(payload.content !== undefined ? { content: payload.content } : {}),
     ...(payload.components !== undefined ? { components: payload.components } : {}),
     ...(payload.flags !== undefined ? { flags: payload.flags } : {}),
-    allowed_mentions: { parse: [] },
+    allowed_mentions: { parse: [] }
   }
 }

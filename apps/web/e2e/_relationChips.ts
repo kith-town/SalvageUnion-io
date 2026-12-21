@@ -27,7 +27,7 @@ export const RELATION_SELECTORS = {
   entity: '.su-entity-compact__frame, .su-entity-mini',
   token: '.su-entity-mini',
   tokenName: '.su-entity-mini__name',
-  linked: '[data-entity-linked]',
+  linked: '[data-entity-linked]'
 }
 
 export function scanRelations(a: typeof RELATION_SELECTORS): RelationFinding[] {

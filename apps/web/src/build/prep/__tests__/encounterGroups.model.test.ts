@@ -3,7 +3,7 @@ import type { Encounter, EncounterOpponent } from 'game-domain/schemas/encounter
 import {
   ENCOUNTER_MAX_GROUP_NAME,
   ENCOUNTER_MAX_GROUPS,
-  EncounterSchema,
+  EncounterSchema
 } from 'game-domain/schemas/encounter'
 import {
   addGroup,
@@ -15,7 +15,7 @@ import {
   removeGroup,
   renameGroup,
   setGroupWave,
-  WAVES,
+  WAVES
 } from '../encounter.model'
 
 const NOW = '2026-10-24T00:00:00.000Z'
@@ -28,7 +28,7 @@ const raider = (id: string, groupId?: string): EncounterOpponent => ({
   name: `Raider ${id}`,
   maxHp: 3,
   statKind: 'hp',
-  ...(groupId === undefined ? {} : { groupId }),
+  ...(groupId === undefined ? {} : { groupId })
 })
 
 const ambush: Encounter = {
@@ -38,13 +38,13 @@ const ambush: Encounter = {
   opposition: [raider('a', 'band'), raider('b', 'band'), raider('c'), raider('d', 'snipers')],
   groups: [
     { id: 'snipers', name: 'Gantry snipers', wave: 2 },
-    { id: 'band', name: 'Raider Band', wave: 1 },
+    { id: 'band', name: 'Raider Band', wave: 1 }
   ],
   tables: [],
   notes: '',
   briefing: 'Smoke rises from the crusher.',
   createdAt: NOW,
-  updatedAt: NOW,
+  updatedAt: NOW
 }
 
 describe("an encounter's groups", () => {
@@ -76,8 +76,8 @@ describe("an encounter's groups", () => {
       groups: Array.from({ length: ENCOUNTER_MAX_GROUPS }, (_, i) => ({
         id: `g${i}`,
         name: `G${i}`,
-        wave: 1,
-      })),
+        wave: 1
+      }))
     }
     expect(hasRoomForGroup(full)).toBe(false)
     expect(addGroup(full, 'One more', 'x')).toHaveLength(ENCOUNTER_MAX_GROUPS)
@@ -97,12 +97,12 @@ describe("an encounter's groups", () => {
 
   test('removing a group keeps its opponents, each fighting alone', () => {
     const after = removeGroup(ambush, 'band')
-    expect(after.groups?.map((g) => g.id)).toEqual(['snipers'])
-    expect(after.opposition.map((o) => o.groupId)).toEqual([
+    expect(after.groups?.map(g => g.id)).toEqual(['snipers'])
+    expect(after.opposition.map(o => o.groupId)).toEqual([
       undefined,
       undefined,
       undefined,
-      'snipers',
+      'snipers'
     ])
     expect(EncounterSchema.safeParse({ ...ambush, ...after }).success).toBe(true)
   })
@@ -115,13 +115,13 @@ describe("an encounter's groups", () => {
 
   test('lists those alone first, then the groups by wave', () => {
     const blocks = oppositionBlocks(ambush)
-    expect(blocks.map((b) => b.group?.id ?? null)).toEqual([null, 'band', 'snipers'])
-    expect(blocks.map((b) => b.opponents.map((o) => o.id))).toEqual([['c'], ['a', 'b'], ['d']])
+    expect(blocks.map(b => b.group?.id ?? null)).toEqual([null, 'band', 'snipers'])
+    expect(blocks.map(b => b.opponents.map(o => o.id))).toEqual([['c'], ['a', 'b'], ['d']])
   })
 
   test('with no groups, one block of everyone; with no one alone, none for them', () => {
     expect(oppositionBlocks({ opposition: [raider('c')] })).toEqual([
-      { group: null, opponents: [raider('c')] },
+      { group: null, opponents: [raider('c')] }
     ])
     const allGrouped = { ...ambush, opposition: [raider('a', 'band')] }
     expect(oppositionBlocks(allGrouped)[0]?.group?.id).toBe('band')

@@ -26,7 +26,7 @@ import { EYEBROW, EYEBROW_LABEL, PAGE } from './npcStyles.model'
 export function NpcRedesignPage({
   id,
   onSaved,
-  onCancel,
+  onCancel
 }: {
   id: string
   /** The redesign was saved: back to the sheet. */

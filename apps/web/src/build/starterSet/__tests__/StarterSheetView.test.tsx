@@ -12,7 +12,7 @@ import { installServerMocks } from '../../../components/__tests__/serverMock'
 // The signed-out "Make a copy" is the sign-in button, whose real `signIn`
 // leaves the page. Module scope, before the imports below.
 const serverMocks = await installServerMocks({
-  authReact: { useSession: () => ({ isAuthenticated: false, isLoading: false }) },
+  authReact: { useSession: () => ({ isAuthenticated: false, isLoading: false }) }
 })
 afterAll(() => serverMocks.restore())
 

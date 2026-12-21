@@ -71,7 +71,7 @@ export function formatWithBiome(source: string, filePath: string): string {
     // Biome walks up from cwd for biome.jsonc; the package dir reaches the root
     // config regardless of where the generator was invoked from.
     cwd: packageDir,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: 64 * 1024 * 1024
   })
 
   if (result.error) {

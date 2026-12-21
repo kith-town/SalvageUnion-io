@@ -19,7 +19,7 @@ import { pilotFixture } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityStoreMock,
-  makeSingleUnitStore,
+  makeSingleUnitStore
 } from '../../../components/__tests__/mockEntityStore'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
 import { PilotSheet } from '../PilotSheet'
@@ -33,7 +33,7 @@ beforeAll(hydrateStores)
 const SCRAP: GenericInventoryEntry = {
   id: 'gen-scrap-1',
   name: 'Scrap',
-  slotCost: 3,
+  slotCost: 3
 }
 
 function makePilot(overrides: Partial<Pilot> = {}): Pilot {
@@ -43,7 +43,7 @@ function makePilot(overrides: Partial<Pilot> = {}): Pilot {
     callsign: 'Ghost',
     currentHP: 10,
     currentAP: 5,
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -60,7 +60,7 @@ describe('PilotSheet — inventory slot math', () => {
     // Rifle 1 + Rocket Launcher (Heavy) 2 + Scrap 3 = 6
     const pilot = makePilot({
       equipment: ['rifle', 'rocket-launcher'],
-      genericInventory: [SCRAP],
+      genericInventory: [SCRAP]
     })
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
     expandCards()
@@ -72,8 +72,8 @@ describe('PilotSheet — inventory slot math', () => {
       equipment: ['rifle'],
       genericInventory: [
         { ...SCRAP, qty: 2 },
-        { ...SCRAP, id: 'gen-scrap-2' },
-      ],
+        { ...SCRAP, id: 'gen-scrap-2' }
+      ]
     })
     // 1 + 6 + 3 = 10
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
@@ -92,7 +92,7 @@ describe('PilotSheet — per-item uses counters', () => {
   test('shows uses remaining out of the trait max', () => {
     const pilot = makePilot({
       equipment: ['first-aid-kit'],
-      equipmentUses: { 'first-aid-kit': 1 },
+      equipmentUses: { 'first-aid-kit': 1 }
     })
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
     expandCards()
@@ -109,7 +109,7 @@ describe('PilotSheet — per-item uses counters', () => {
   test('− takes one off the per-item counter', async () => {
     const pilot = makePilot({
       equipment: ['first-aid-kit'],
-      equipmentUses: { 'first-aid-kit': 2 },
+      equipmentUses: { 'first-aid-kit': 2 }
     })
     const updateSpy = mock(async () => pilot)
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot, updateSpy)} />)
@@ -123,7 +123,7 @@ describe('PilotSheet — per-item uses counters', () => {
       'pilot',
       pilot.id,
       {
-        equipmentUses: { 'first-aid-kit': 1 },
+        equipmentUses: { 'first-aid-kit': 1 }
       },
       LIVE_SHEET_MANUAL
     )
@@ -132,14 +132,14 @@ describe('PilotSheet — per-item uses counters', () => {
   test('− is disabled at 0; + gives one back', async () => {
     const pilot = makePilot({
       equipment: ['first-aid-kit'],
-      equipmentUses: { 'first-aid-kit': 0 },
+      equipmentUses: { 'first-aid-kit': 0 }
     })
     const updateSpy = mock(async () => pilot)
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot, updateSpy)} />)
     expandCards()
 
     const useBtn = screen.getByRole<HTMLButtonElement>('button', {
-      name: 'Decrease First Aid Kit uses',
+      name: 'Decrease First Aid Kit uses'
     })
     expect(useBtn.disabled).toBe(true)
 
@@ -151,7 +151,7 @@ describe('PilotSheet — per-item uses counters', () => {
       'pilot',
       pilot.id,
       {
-        equipmentUses: { 'first-aid-kit': 1 },
+        equipmentUses: { 'first-aid-kit': 1 }
       },
       LIVE_SHEET_MANUAL
     )
@@ -184,7 +184,7 @@ describe('PilotSheet — generic inventory entries', () => {
       'pilot',
       pilot.id,
       {
-        genericInventory: [expect.objectContaining({ name: 'Scrap', slotCost: 3 })],
+        genericInventory: [expect.objectContaining({ name: 'Scrap', slotCost: 3 })]
       },
       LIVE_SHEET_MANUAL
     )
@@ -198,13 +198,13 @@ describe('PilotSheet — generic inventory entries', () => {
 
     await act(async () => {
       fireEvent.change(screen.getByRole('textbox', { name: 'New item name' }), {
-        target: { value: 'Salvaged Servo' },
+        target: { value: 'Salvaged Servo' }
       })
       fireEvent.change(screen.getByRole('spinbutton', { name: 'New item slot cost' }), {
-        target: { value: '2' },
+        target: { value: '2' }
       })
       fireEvent.change(screen.getByRole('spinbutton', { name: 'New item quantity' }), {
-        target: { value: '2' },
+        target: { value: '2' }
       })
     })
     await act(async () => {
@@ -219,9 +219,9 @@ describe('PilotSheet — generic inventory entries', () => {
           expect.objectContaining({
             name: 'Salvaged Servo',
             slotCost: 2,
-            qty: 2,
-          }),
-        ],
+            qty: 2
+          })
+        ]
       },
       LIVE_SHEET_MANUAL
     )
@@ -230,8 +230,8 @@ describe('PilotSheet — generic inventory entries', () => {
   test('a generic entry is its Ledger row: its quantity, its note, its slots, ✕ at its end (R35)', () => {
     const pilot = makePilot({
       genericInventory: [
-        { id: 'gen-ration', name: 'Ration Pack', slotCost: 1, qty: 4, note: 'Galley issue' },
-      ],
+        { id: 'gen-ration', name: 'Ration Pack', slotCost: 1, qty: 4, note: 'Galley issue' }
+      ]
     })
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
     const remove = screen.getByRole('button', { name: 'Remove Ration Pack' })
@@ -256,7 +256,7 @@ describe('PilotSheet — generic inventory entries', () => {
       'pilot',
       pilot.id,
       {
-        genericInventory: [],
+        genericInventory: []
       },
       LIVE_SHEET_MANUAL
     )
@@ -271,7 +271,7 @@ describe('PilotSheet — inventory readOnly', () => {
   test('no use/restock/remove/add affordances', () => {
     const pilot = makePilot({
       equipment: ['first-aid-kit'],
-      genericInventory: [SCRAP],
+      genericInventory: [SCRAP]
     })
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} readOnly />)
     expandCards()
@@ -314,9 +314,9 @@ describe('PilotSheet — a partner-granting slug renders as its partner', () => 
           name: 'Custos',
           systems: [],
           modules: [],
-          conditions: [],
-        },
-      ],
+          conditions: []
+        }
+      ]
     })
     render(<PilotSheet pilot={pilot} store={makeEntityStoreMock() as unknown as UnitsStore} />)
     await expandCards()
@@ -338,9 +338,9 @@ describe('PilotSheet — a partner-granting slug renders as its partner', () => 
           name: 'Rex',
           systems: [],
           modules: [],
-          conditions: [],
-        },
-      ],
+          conditions: []
+        }
+      ]
     })
     render(<PilotSheet pilot={pilot} store={makeEntityStoreMock() as unknown as UnitsStore} />)
     await expandCards()
@@ -366,9 +366,9 @@ describe('PilotSheet — a partner-granting slug renders as its partner', () => 
           hostSchema: 'equipment',
           systems: ['high-gain-antenna'],
           modules: [],
-          conditions: [],
-        },
-      ],
+          conditions: []
+        }
+      ]
     })
     render(<PilotSheet pilot={pilot} store={makeEntityStoreMock() as unknown as UnitsStore} />)
     await expandCards()

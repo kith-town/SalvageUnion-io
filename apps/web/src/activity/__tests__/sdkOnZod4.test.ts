@@ -22,7 +22,7 @@ describe('the SDK on zod 4', () => {
       user: { id: '1', username: 'rae', discriminator: '0', avatar: null, public_flags: 0 },
       scopes: ['identify'],
       expires: '2026-12-01T00:00:00Z',
-      application: { id: '1', name: 'SalvageUnion.io', description: '', icon: null },
+      application: { id: '1', name: 'SalvageUnion.io', description: '', icon: null }
     })
     expect((reply.data as { user: { username: string } }).user.username).toBe('rae')
   })
@@ -30,8 +30,8 @@ describe('the SDK on zod 4', () => {
   it("parses the instance's participants", () => {
     const reply = parse('GET_ACTIVITY_INSTANCE_CONNECTED_PARTICIPANTS', {
       participants: [
-        { id: '1', username: 'rae', discriminator: '0', bot: false, flags: 0, global_name: 'Rae' },
-      ],
+        { id: '1', username: 'rae', discriminator: '0', bot: false, flags: 0, global_name: 'Rae' }
+      ]
     })
     expect((reply.data as { participants: unknown[] }).participants).toHaveLength(1)
   })

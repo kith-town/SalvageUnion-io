@@ -114,7 +114,7 @@ export async function findDeadAnchors(distDir: string): Promise<DeadAnchor[]> {
   const inApp = (path: string) => routeInApp(path || '/') !== null
   const cache = new Map<string, Set<string> | undefined>()
   const site: Site = {
-    idsOf: (path) => {
+    idsOf: path => {
       const bare = path.replace(/\/+$/, '')
       if (inApp(bare)) return undefined
       if (cache.has(bare)) return cache.get(bare)
@@ -122,7 +122,7 @@ export async function findDeadAnchors(distDir: string): Promise<DeadAnchor[]> {
       const ids = file && existsSync(file) ? pageIds(readFileSync(file, 'utf-8')) : undefined
       cache.set(bare, ids)
       return ids
-    },
+    }
   }
   const dead: DeadAnchor[] = []
   for await (const file of new Bun.Glob('**/*.html').scan(distDir)) {

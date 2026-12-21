@@ -57,10 +57,10 @@ function rememberEditing(editing: boolean) {
 }
 
 /** The last tab used: held for the visit, and remembered across a reload. */
-export const useSheetModeStore = create<SheetMode>((set) => ({
+export const useSheetModeStore = create<SheetMode>(set => ({
   editing: storedEditing(),
-  setEditing: (next) => {
+  setEditing: next => {
     rememberEditing(next)
     set({ editing: next })
-  },
+  }
 }))

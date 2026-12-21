@@ -10,7 +10,7 @@ import {
   byTechLevelThenName,
   nameToSlug,
   SalvageUnionReference,
-  visiblePatterns,
+  visiblePatterns
 } from 'salvageunion-reference'
 import { isLegalCreationChassis, isLegalStartingPattern } from 'salvageunion-reference/rules'
 import type { CreateInput } from '../../replica/types'
@@ -19,7 +19,7 @@ import type { MechPattern } from '../wizard/mechFormState'
 import {
   EMPTY_MECH_FORM_STATE,
   mechFormToCreateInput,
-  withPatternPrefill,
+  withPatternPrefill
 } from '../wizard/mechFormState'
 import { patternMechName } from './patterns'
 
@@ -29,7 +29,7 @@ export function chassisWithPatterns(): RefChassis[] {
     'bookPatterns.chassis',
     () =>
       SalvageUnionReference.Chassis.all()
-        .filter((chassis) => visiblePatterns(chassis.patterns).length > 0)
+        .filter(chassis => visiblePatterns(chassis.patterns).length > 0)
         .sort((a, b) => byTechLevelThenName(a, b)),
     []
   )
@@ -52,7 +52,7 @@ export function bookPattern(
     undefined
   )
   const pattern = chassis
-    ? bookPatternsOf(chassis).find((p) => nameToSlug(p.name) === patternSlug)
+    ? bookPatternsOf(chassis).find(p => nameToSlug(p.name) === patternSlug)
     : undefined
   return chassis && pattern ? { chassis, pattern } : undefined
 }

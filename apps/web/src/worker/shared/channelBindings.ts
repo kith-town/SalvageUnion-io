@@ -30,7 +30,7 @@ import type {
   BotFailure,
   BotSuccess,
   ChannelBindingSummary,
-  UnbindChannelResult,
+  UnbindChannelResult
 } from 'game-domain/botWire'
 import { BIND_NEEDS_MANAGE_CHANNELS } from 'game-domain/botWire'
 import { mayBindChannel } from 'game-domain/games/discord'
@@ -63,7 +63,7 @@ const BINDING = `select b.channel_id, b.game_id, b.bound_by, b.channel_name, b.b
 const BINDING_BY = {
   game: 'b.game_id = ?1',
   solo: 'b.game_id is null and b.bound_by = ?1',
-  channel: 'b.channel_id = ?1',
+  channel: 'b.channel_id = ?1'
 } as const
 
 function summaryOf(row: BindingColumns): ChannelBindingSummary {
@@ -71,7 +71,7 @@ function summaryOf(row: BindingColumns): ChannelBindingSummary {
     channelId: row.channel_id,
     channelName: row.channel_name,
     gameId: row.game_id,
-    gameName: row.game_name,
+    gameName: row.game_name
   }
 }
 
@@ -165,7 +165,7 @@ export async function bindChannel(
       return {
         ok: false,
         reason: 'forbidden',
-        message: 'Only the Game’s Mediator can bind a channel to it.',
+        message: 'Only the Game’s Mediator can bind a channel to it.'
       }
     }
   }
@@ -184,7 +184,7 @@ export async function bindChannel(
       return {
         ok: false,
         reason: 'forbidden',
-        message: 'This channel’s category is already bound to another Game.',
+        message: 'This channel’s category is already bound to another Game.'
       }
     }
   }
@@ -199,7 +199,7 @@ export async function bindChannel(
     return {
       ok: true,
       binding: summaryOf({ ...held, channel_name: channelName ?? held.channel_name }),
-      previousChannelId: null,
+      previousChannelId: null
     }
   }
   if (held !== null && !(await mayTake(db, discordId, held, manageChannels))) {
@@ -209,7 +209,7 @@ export async function bindChannel(
       message:
         held.game_id === null
           ? 'This channel is already bound to somebody’s solo play.'
-          : 'This channel is already bound to another Game.',
+          : 'This channel is already bound to another Game.'
     }
   }
 
@@ -224,7 +224,7 @@ export async function bindChannel(
   await db.batch([
     db.prepare('delete from channel_bindings where channel_id = ?1').bind(channelId),
     releasePrevious,
-    ...categoryHeld.map((other) =>
+    ...categoryHeld.map(other =>
       db.prepare('delete from channel_bindings where channel_id = ?1').bind(other.channel_id)
     ),
     db
@@ -233,7 +233,7 @@ export async function bindChannel(
          (channel_id, game_id, bound_by, channel_name, bound_at, category_id, guild_id)
          values (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
       )
-      .bind(channelId, gameId, discordId, channelName, now, categoryId, guildId),
+      .bind(channelId, gameId, discordId, channelName, now, categoryId, guildId)
   ])
   const bound = await bindingBy(db, 'channel', channelId)
   if (bound === null) throw new Error('channel binding vanished on insert')
@@ -241,7 +241,7 @@ export async function bindChannel(
     ok: true,
     binding: summaryOf(bound),
     previousChannelId:
-      previous !== null && previous.channelId !== channelId ? previous.channelId : null,
+      previous !== null && previous.channelId !== channelId ? previous.channelId : null
   }
 }
 
@@ -307,7 +307,7 @@ export async function unbindChannel(
       message:
         held.game_id === null
           ? 'Only the person who bound this channel, or someone with Manage Channels, can unbind it.'
-          : 'Only the Game’s Mediator, or someone with Manage Channels, can unbind its channel.',
+          : 'Only the Game’s Mediator, or someone with Manage Channels, can unbind its channel.'
     }
   }
   await db.prepare('delete from channel_bindings where channel_id = ?1').bind(channelId).run()

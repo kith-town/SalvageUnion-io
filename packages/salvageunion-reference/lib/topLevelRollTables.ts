@@ -41,5 +41,5 @@ export function topLevelRollTables<T extends { name: string }>(
   records: Iterable<unknown>
 ): T[] {
   const embedded = embeddedRollTableNames(records)
-  return tables.filter((table) => !embedded.has(table.name))
+  return tables.filter(table => !embedded.has(table.name))
 }

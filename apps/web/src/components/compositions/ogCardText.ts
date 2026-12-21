@@ -155,7 +155,7 @@ export function footOf(props: OgCardProps): { kind?: string; byline?: string } {
 }
 
 function joinLine(parts: (string | undefined)[]): string {
-  return parts.filter((part) => part && part.length > 0).join(' · ')
+  return parts.filter(part => part && part.length > 0).join(' · ')
 }
 
 /** What the card says of where it comes from: the cite, the byline, or "Made by [user]". */
@@ -353,11 +353,11 @@ export function ogCardLayout(
       chips: 'beside',
       chipsWidth,
       bandHeight: Math.max(OG_BAND_HEIGHT, stack),
-      titleSize,
+      titleSize
     })
   }
-  const biggest = Math.max(...layouts.map((layout) => layout.titleSize))
-  const beside = layouts.find((layout) => layout.titleSize >= biggest * STACK_GAIN) as OgCardLayout
+  const biggest = Math.max(...layouts.map(layout => layout.titleSize))
+  const beside = layouts.find(layout => layout.titleSize >= biggest * STACK_GAIN) as OgCardLayout
   if (!cutBeside(printed, beside.chipsWidth, notch)) return beside
   return { chips: 'below', chipsWidth: 0, bandHeight: OG_BAND_HEIGHT, titleSize: alone }
 }

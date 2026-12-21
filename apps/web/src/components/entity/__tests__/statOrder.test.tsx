@@ -16,7 +16,7 @@ import {
   discordCardParts,
   SalvageUnionReference,
   splitStatLine,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { ogCardForEntity } from '../../compositions/ogCardForEntity'
 import { EntityPageStamps } from '../../referenceEntity/card/EntityPageStamps'
@@ -39,15 +39,15 @@ const SCHEMAS: RefEnumSchemaName[] = [
   'squads',
   'bio-titans',
   'crawler-bays',
-  'crawler-tech-levels',
+  'crawler-tech-levels'
 ]
 
 /** A few of each kind: the first, and the first with an action type and stats both. */
 function fixtures(schemaName: RefEnumSchemaName): RefMetaEntity[] {
   const all = SalvageUnionReference.findAllIn(schemaName, () => true) as RefMetaEntity[]
-  const both = all.find((entity) => {
+  const both = all.find(entity => {
     const model = toEntityModel(entity)
-    return model.actionType && model.facts.some((fact) => fact.group !== 'action')
+    return model.actionType && model.facts.some(fact => fact.group !== 'action')
   })
   return [...all.slice(0, 2), ...(both ? [both] : [])]
 }
@@ -59,15 +59,15 @@ function canonical(entity: RefMetaEntity) {
   const model = toEntityModel(entity)
   const { action } = splitStatLine(model.facts)
   const order: { id: string; names: string[] }[] = [
-    ...model.bookStats.map((fact) => ({
+    ...model.bookStats.map(fact => ({
       id: fact.short,
-      names: [fact.short, fact.label, fact.label.split(' ')[0] ?? fact.label],
+      names: [fact.short, fact.label, fact.label.split(' ')[0] ?? fact.label]
     })),
-    ...actionTypeStamps(model.actionType, model.mechActionType).map((stamp) => ({
+    ...actionTypeStamps(model.actionType, model.mechActionType).map(stamp => ({
       id: stamp,
-      names: [stamp],
+      names: [stamp]
     })),
-    ...action.map((fact) => ({ id: fact.short, names: [fact.short, fact.label] })),
+    ...action.map(fact => ({ id: fact.short, names: [fact.short, fact.label] }))
   ]
   const index = new Map<string, number>()
   order.forEach((entry, i) => {
@@ -79,7 +79,7 @@ function canonical(entity: RefMetaEntity) {
 /** The positions in the canonical order of the labels a surface printed, in its order. */
 function positions(entity: RefMetaEntity, labels: string[]): number[] {
   const { index } = canonical(entity)
-  return labels.flatMap((label) => {
+  return labels.flatMap(label => {
     const at = index.get(squash(label))
     return at === undefined ? [] : [at]
   })
@@ -95,14 +95,14 @@ function expectInOrder(entity: RefMetaEntity, surface: string, labels: string[])
 function domLabels(root: Element | null): string[] {
   if (!root) return []
   return Array.from(root.querySelectorAll('.su-stat-plate--label')).map(
-    (plate) => plate.textContent ?? ''
+    plate => plate.textContent ?? ''
   )
 }
 
 /** The link preview's chip labels, in order. */
 function ogLabels(schemaName: RefEnumSchemaName, entity: RefMetaEntity): string[] {
   const card = ogCardForEntity({ schemaName, entity, address: '/x' })
-  return 'stats' in card ? card.stats.map((stat) => stat.label) : []
+  return 'stats' in card ? card.stats.map(stat => stat.label) : []
 }
 
 describe('one stat order on every surface', () => {
@@ -140,13 +140,13 @@ describe('one stat order on every surface', () => {
         // A Page's stats lead its body as the stat column; its chips ride its band.
         const page = render(<EntityPageStamps meta={resolveEntityPageMeta(entity)} />)
         expectInOrder(entity, `${name} page`, [
-          ...pageStatLine(entity).map((stat) => stat.label),
-          ...domLabels(page.container),
+          ...pageStatLine(entity).map(stat => stat.label),
+          ...domLabels(page.container)
         ])
         page.unmount()
         expectInOrder(entity, `${name} og`, ogLabels(schemaName, entity))
         const discord = discordCardParts(toEntityModel(entity)).head.slice(1).join(' · ')
-        const discordLabels = Array.from(discord.matchAll(/\*\*([^*]+)\*\*/g), (m) => m[1] ?? '')
+        const discordLabels = Array.from(discord.matchAll(/\*\*([^*]+)\*\*/g), m => m[1] ?? '')
         expectInOrder(entity, `${name} discord`, discordLabels)
       }
     })
@@ -169,11 +169,11 @@ describe('one stat order on every surface', () => {
     const group = container.querySelector('[data-chip-group]')
     // Its filled lanes: a
     // bodyless Compact's +MORE is hidden until a chip does not fit (C5).
-    const lanes = Array.from(group?.children ?? []).filter((lane) =>
+    const lanes = Array.from(group?.children ?? []).filter(lane =>
       lane.querySelector(':scope > :not([hidden])')
     )
     const sequence = lanes.map(
-      (child) => child.querySelector('.su-stat-plate--label')?.textContent ?? '?'
+      child => child.querySelector('.su-stat-plate--label')?.textContent ?? '?'
     )
     // A Compact keeps the compact budget (C3): TL, then the measure its kind's loadout weighs.
     expect(sequence).toEqual(['TL', 'SP'])
@@ -195,7 +195,7 @@ describe('one stat order on every surface', () => {
           const cost = group?.querySelector('.su-cost')
           if (group && cost) {
             checked += 1
-            const lanes = [...group.children].filter((lane) =>
+            const lanes = [...group.children].filter(lane =>
               lane.querySelector(':scope > :not([hidden])')
             )
             const last = lanes.at(-1)
@@ -214,11 +214,11 @@ describe('one stat order on every surface', () => {
         schemaName,
         () => true
       ) as RefMetaEntity[]) {
-        const names = toEntityModel(entity).traits.map((trait) => trait.name.toLowerCase())
-        const rest = names.filter((trait) => trait !== 'uses')
+        const names = toEntityModel(entity).traits.map(trait => trait.name.toLowerCase())
+        const rest = names.filter(trait => trait !== 'uses')
         const expected = [
           ...[...rest].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })),
-          ...names.filter((trait) => trait === 'uses'),
+          ...names.filter(trait => trait === 'uses')
         ]
         expect(names).toEqual(expected)
       }

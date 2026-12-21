@@ -13,7 +13,7 @@ import {
   fieldLabel,
   normalizeReason,
   PROPOSAL_FIELDS,
-  proposalTargets,
+  proposalTargets
 } from 'game-domain/games/proposals'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { mediatorSeats } from '../mediatorTable.model'
@@ -23,7 +23,7 @@ import {
   newTrayNpc,
   readSavedPattern,
   readTrayNpc,
-  trayEntries,
+  trayEntries
 } from '../opposition.model'
 import type { SentProposal } from '../proposalLine.model'
 import { hitDamageOf, hitTargets, proposalAfter, proposalLine } from '../proposalLine.model'
@@ -36,7 +36,7 @@ describe('the seats, in one layer over the crew lines', () => {
 
   test('one per claimed pilot, in join order — never re-sorted by the numbers', () => {
     // Hotdog is unassigned: an open seat on the Game page, not a seat here.
-    expect(seats.map((c) => c.name)).toEqual(['Bonesaw', 'Pickle', 'Judge', 'Driftwood'])
+    expect(seats.map(c => c.name)).toEqual(['Bonesaw', 'Pickle', 'Judge', 'Driftwood'])
   })
 
   test('the crew lines verbatim: where they are, then nothing wrong or the first problem', () => {
@@ -59,12 +59,12 @@ describe('the seats, in one layer over the crew lines', () => {
   test('more than one problem reads the first and how many more', () => {
     const crew = {
       ...TABLE_CREW,
-      pilots: TABLE_CREW.pilots.map((p) =>
+      pilots: TABLE_CREW.pilots.map(p =>
         p.name === 'Judge' ? { ...p, status: { dead: false, injured: true, ejected: true } } : p
-      ),
+      )
     }
     const judge = mediatorSeats(crew, TABLE_SEATS, TABLE_MEMBERS, null).find(
-      (c) => c.name === 'Judge'
+      c => c.name === 'Judge'
     )
     expect(judge?.problem).toBe('Injured +1')
   })
@@ -78,18 +78,18 @@ describe('proposal targets and values', () => {
   const targets = proposalTargets(TABLE_CREW)
 
   test('claimed pilots, then claimed mechs labelled by their pilot', () => {
-    expect(targets.map((t) => t.label)).toEqual([
+    expect(targets.map(t => t.label)).toEqual([
       'Driftwood',
       'Pickle',
       'Bonesaw',
       'Judge',
       "Pickle's Spectrum",
       "Driftwood's Mazona",
-      "Bonesaw's Scrapper",
+      "Bonesaw's Scrapper"
     ])
-    expect(targets.find((t) => t.label === "Pickle's Spectrum")?.readings.currentSP).toEqual({
+    expect(targets.find(t => t.label === "Pickle's Spectrum")?.readings.currentSP).toEqual({
       current: 6,
-      max: 9,
+      max: 9
     })
   })
 
@@ -115,15 +115,15 @@ describe('proposal targets and values', () => {
   })
 
   test('a Mech can be proposed EP as well as SP and Heat (r4 D2)', () => {
-    expect(PROPOSAL_FIELDS.mech.map((f) => f.label)).toEqual(['SP', 'EP', 'Heat'])
-    const spectrum = targets.find((t) => t.label === "Pickle's Spectrum")
+    expect(PROPOSAL_FIELDS.mech.map(f => f.label)).toEqual(['SP', 'EP', 'Heat'])
+    const spectrum = targets.find(t => t.label === "Pickle's Spectrum")
     expect(spectrum?.readings.currentEP).toBeDefined()
   })
 
   test('a hit is a plain number of HP or SP; a variable amount offers nothing', () => {
     expect(hitDamageOf({ damage: { damageType: 'HP', amount: 3 } })).toEqual({
       damageType: 'HP',
-      amount: 3,
+      amount: 3
     })
     expect(hitDamageOf({ damage: { damageType: 'SP', amount: 'X' } })).toBeNull()
     expect(hitDamageOf({ damage: { damageType: 'SP', amount: 0 } })).toBeNull()
@@ -133,39 +133,39 @@ describe('proposal targets and values', () => {
   test('a hit reaches every Pilot and every Mech, each at its own scale (r8 B6)', () => {
     const hp = hitTargets({ damageType: 'HP', amount: 3 }, targets)
     // Its own scale first: every Pilot, mounted or not, takes the 3 HP.
-    const pilots = hp.filter((h) => h.target.kind === 'pilot')
-    expect(pilots.length).toBe(targets.filter((t) => t.kind === 'pilot').length)
+    const pilots = hp.filter(h => h.target.kind === 'pilot')
+    expect(pilots.length).toBe(targets.filter(t => t.kind === 'pilot').length)
     expect(
-      pilots.every((h) => h.field === 'currentHP' && h.after === Math.max(0, h.before - 3))
+      pilots.every(h => h.field === 'currentHP' && h.after === Math.max(0, h.before - 3))
     ).toBe(true)
-    expect(hp.findIndex((h) => h.target.kind === 'mech')).toBeGreaterThan(pilots.length - 1)
+    expect(hp.findIndex(h => h.target.kind === 'mech')).toBeGreaterThan(pilots.length - 1)
     // A Mech takes half an HP weapon's damage (Core Book p.240).
-    expect(hp.find((h) => h.target.label === "Pickle's Spectrum")).toMatchObject({
+    expect(hp.find(h => h.target.label === "Pickle's Spectrum")).toMatchObject({
       field: 'currentSP',
       unit: 'SP',
       before: 6,
-      after: 5,
+      after: 5
     })
     const sp = hitTargets({ damageType: 'SP', amount: 4 }, targets)
     expect(sp[0]?.target.kind).toBe('mech')
-    expect(sp.find((h) => h.target.label === "Pickle's Spectrum")).toMatchObject({
+    expect(sp.find(h => h.target.label === "Pickle's Spectrum")).toMatchObject({
       field: 'currentSP',
       before: 6,
-      after: 2,
+      after: 2
     })
     // A Pilot takes twice an SP weapon's damage (Core Book p.241).
-    expect(sp.find((h) => h.target.kind === 'pilot')).toMatchObject({ unit: 'HP' })
-    const pickle = sp.find((h) => h.target.label === 'Pickle')
+    expect(sp.find(h => h.target.kind === 'pilot')).toMatchObject({ unit: 'HP' })
+    const pickle = sp.find(h => h.target.label === 'Pickle')
     expect(pickle?.after).toBe(Math.max(0, (pickle?.before ?? 0) - 8))
     // A hit never takes a vital below 0.
-    expect(hitTargets({ damageType: 'SP', amount: 99 }, targets).every((h) => h.after === 0)).toBe(
+    expect(hitTargets({ damageType: 'SP', amount: 99 }, targets).every(h => h.after === 0)).toBe(
       true
     )
   })
 
   test('a hit too small to scale reaches no Mech', () => {
     const hp = hitTargets({ damageType: 'HP', amount: 1 }, targets)
-    expect(hp.some((h) => h.target.kind === 'mech')).toBe(false)
+    expect(hp.some(h => h.target.kind === 'mech')).toBe(false)
   })
 })
 
@@ -181,7 +181,7 @@ describe('a sent proposal', () => {
     state: 'proposed',
     ts: 0,
     mine: true,
-    actorName: null,
+    actorName: null
   }
 
   test('names the target, the field, the value asked for and why — and no before', () => {
@@ -206,7 +206,7 @@ describe('the Opposition tray', () => {
       refSchema: 'squads',
       name: `${squad.name} 2`,
       statKind: 'hp',
-      conditions: [],
+      conditions: []
     })
     expect(body.currentHp).toBe(body.maxHp)
     expect(body.maxHp).toBeGreaterThan(0)
@@ -223,8 +223,8 @@ describe('the Opposition tray', () => {
         name: 'Hill Worm Pattern Typhon',
         currentHp: 40,
         maxHp: 67,
-        statKind: 'sp',
-      },
+        statKind: 'sp'
+      }
     })
     expect(npc.entity?.name).toBe('Typhon')
     expect(npc.pattern?.name).toBe('Hill Worm')
@@ -234,7 +234,7 @@ describe('the Opposition tray', () => {
 
   test('a mech drawn as a pattern keeps its chassis SP and reads back as that pattern', () => {
     const mule = SalvageUnionReference.Chassis.getByName('Mule')
-    const hauler = mule?.patterns?.find((p) => p.name === 'Hauler')
+    const hauler = mule?.patterns?.find(p => p.name === 'Hauler')
     if (mule === undefined || hauler === undefined)
       throw new Error('no Mule Hauler in the reference')
     const body = newTrayNpc('chassis', mule, [], NOW, { pattern: hauler })
@@ -245,7 +245,7 @@ describe('the Opposition tray', () => {
       // The chassis first, so the field names the Mech that was picked (r4 D5).
       name: 'Mule · Hauler',
       maxHp: mule.structurePoints,
-      statKind: 'sp',
+      statKind: 'sp'
     })
     const npc = readTrayNpc({ _id: 'n1', body })
     expect(npc.entity?.name).toBe('Mule')
@@ -266,13 +266,13 @@ describe('the Opposition tray', () => {
 
     const marked = readTrayNpc({
       _id: 'n1',
-      body: { ...body, important: true, currentEp: 2, currentHeat: 3 },
+      body: { ...body, important: true, currentEp: 2, currentHeat: 3 }
     })
     expect(marked.reactor).toEqual({
       ep: 2,
       maxEp: mule.energyPoints,
       heat: 3,
-      heatCap: mule.heatCapacity,
+      heatCap: mule.heatCapacity
     })
   })
 
@@ -285,8 +285,8 @@ describe('the Opposition tray', () => {
         name: 'Typhon',
         maxHp: 60,
         statKind: 'sp',
-        important: true,
-      },
+        important: true
+      }
     })
     expect(npc).toMatchObject({ important: false, track: null, reactor: null })
   })
@@ -297,7 +297,7 @@ describe('the Opposition tray', () => {
     const saved = readSavedPattern({
       appId: 'p1',
       madeBy: 'Player',
-      body: { name: 'Red Leader', chassisRef: 'mule', systems: [], modules: [] },
+      body: { name: 'Red Leader', chassisRef: 'mule', systems: [], modules: [] }
     })
     if (saved === null) throw new Error('the saved pattern did not read')
     const body = newTrayNpc('chassis', mule, [], NOW, { saved })
@@ -305,7 +305,7 @@ describe('the Opposition tray', () => {
       refSlug: 'mule',
       name: 'Mule · Red Leader',
       userPattern: { name: 'Red Leader', systems: [], modules: [] },
-      maxHp: mule.structurePoints,
+      maxHp: mule.structurePoints
     })
     expect(body).not.toHaveProperty('refPattern')
     const npc = readTrayNpc({ _id: 'n1', body })
@@ -338,7 +338,7 @@ describe('the Opposition tray', () => {
   })
 
   test('a named pattern on any other host keeps the pattern’s own name', () => {
-    const typhon = SalvageUnionReference.BioTitans.all().find((t) => (t.patterns?.length ?? 0) > 0)
+    const typhon = SalvageUnionReference.BioTitans.all().find(t => (t.patterns?.length ?? 0) > 0)
     const pattern = typhon?.patterns?.[0]
     if (typhon === undefined || pattern === undefined) return
     expect(newTrayNpc('bio-titans', typhon, [], NOW, { pattern }).name).toBe(pattern.name)
@@ -354,15 +354,15 @@ describe('the Opposition tray', () => {
       entity: null,
       pattern: null,
       down: false,
-      lastRoll: null,
+      lastRoll: null
     })
   })
 })
 
 describe('a Setback in the Propose dock (Workshop Manual pp.253-254)', () => {
   const targets = proposalTargets(TABLE_CREW)
-  const pilot = targets.find((t) => t.kind === 'pilot' && t.readings.currentHP?.current != null)
-  const mech = targets.find((t) => t.kind === 'mech' && t.readings.currentSP?.current != null)
+  const pilot = targets.find(t => t.kind === 'pilot' && t.readings.currentHP?.current != null)
+  const mech = targets.find(t => t.kind === 'mech' && t.readings.currentSP?.current != null)
   if (pilot === undefined || mech === undefined) throw new Error('no pilot or mech in the fixture')
 
   test('2 damage is 2 HP to a pilot and 2 SP to a mech, never under 0', () => {
@@ -370,12 +370,12 @@ describe('a Setback in the Propose dock (Workshop Manual pp.253-254)', () => {
     expect(setbackDraft('damage', pilot)).toEqual({
       field: 'currentHP',
       to: Math.max(0, hp - 2),
-      reason: 'Setback: 2 HP damage',
+      reason: 'Setback: 2 HP damage'
     })
     const sp = mech.readings.currentSP?.current ?? 0
     expect(setbackDraft('damage', mech)).toMatchObject({
       field: 'currentSP',
-      to: Math.max(0, sp - 2),
+      to: Math.max(0, sp - 2)
     })
   })
 
@@ -388,7 +388,7 @@ describe('a Setback in the Propose dock (Workshop Manual pp.253-254)', () => {
       expect(draft).toEqual({
         field: 'currentHeat',
         to: Math.min(heat.max ?? Infinity, heat.current + 2),
-        reason: 'Tough Choice: +2 Heat',
+        reason: 'Tough Choice: +2 Heat'
       })
   })
 
@@ -410,16 +410,18 @@ describe('groups on the tray (ADR-059 §5)', () => {
         ...(group ? { group } : {}),
         ...(rolledAt
           ? { lastMediatorRoll: { table: 'reaction', roll: 4, value: rolledAt, rolledAt } }
-          : {}),
-      },
+          : {})
+      }
     })
   const band = { id: 'band', name: 'Raider Band' }
 
   test('a group sits where its first member stands, holding its members in order', () => {
     const entries = trayEntries([row('a'), row('b', band), row('c'), row('d', band)])
-    expect(
-      entries.map((e) => (e.kind === 'alone' ? e.npc.id : e.members.map((m) => m.id)))
-    ).toEqual(['a', ['b', 'd'], 'c'])
+    expect(entries.map(e => (e.kind === 'alone' ? e.npc.id : e.members.map(m => m.id)))).toEqual([
+      'a',
+      ['b', 'd'],
+      'c'
+    ])
   })
 
   // MD8-06: cards that moved as units went down were aimed at and missed.
@@ -427,7 +429,7 @@ describe('groups on the tray (ADR-059 §5)', () => {
     const down = (id: string, group?: { id: string; name: string }) =>
       readTrayNpc({
         _id: id,
-        body: { name: id, refSchema: 'npcs', refSlug: 'raider', currentHp: 0, maxHp: 3, group },
+        body: { name: id, refSchema: 'npcs', refSlug: 'raider', currentHp: 0, maxHp: 3, group }
       })
     const entries = trayEntries([
       down('a'),
@@ -435,11 +437,13 @@ describe('groups on the tray (ADR-059 §5)', () => {
       down('c', band),
       row('d'),
       down('e', band),
-      row('f', band),
+      row('f', band)
     ])
-    expect(
-      entries.map((e) => (e.kind === 'alone' ? e.npc.id : e.members.map((m) => m.id)))
-    ).toEqual(['a', ['b', 'c', 'e', 'f'], 'd'])
+    expect(entries.map(e => (e.kind === 'alone' ? e.npc.id : e.members.map(m => m.id)))).toEqual([
+      'a',
+      ['b', 'c', 'e', 'f'],
+      'd'
+    ])
   })
 
   test('a malformed group reads as none', () => {
@@ -449,7 +453,7 @@ describe('groups on the tray (ADR-059 §5)', () => {
   test("a group's last roll is the newest of its members'", () => {
     const members = [
       row('a', band, '2026-10-26T00:00:00.000Z'),
-      row('b', band, '2026-10-26T01:00:00.000Z'),
+      row('b', band, '2026-10-26T01:00:00.000Z')
     ]
     expect(groupRoll(members)?.value).toBe('2026-10-26T01:00:00.000Z')
     expect(groupRoll([row('c', band)])).toBeNull()
@@ -483,11 +487,11 @@ describe('Run an encounter lists this Game’s first (MD2-17)', () => {
       'g1',
       names
     )
-    expect(list.map((c) => [c.encounter.id, c.otherGame])).toEqual([
+    expect(list.map(c => [c.encounter.id, c.otherGame])).toEqual([
       ['here', null],
       ['kit', null],
       ['other', 'Rust Run'],
-      ['lost', 'another Game'],
+      ['lost', 'another Game']
     ])
     expect(choiceLine(list[0] as never)).toBe('0 opposition · 0 tables')
     expect(choiceLine(list[2] as never)).toBe('0 opposition · 0 tables · prepared for Rust Run')

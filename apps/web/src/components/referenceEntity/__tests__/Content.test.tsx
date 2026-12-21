@@ -162,7 +162,7 @@ describe('Content — datavalues chips', () => {
       <Content
         body={blocks({
           type: 'datavalues',
-          value: [{ type: 'stat', label: 'Range', value: '3', unit: 'Hexes' }],
+          value: [{ type: 'stat', label: 'Range', value: '3', unit: 'Hexes' }]
         })}
       />
     )
@@ -177,8 +177,8 @@ describe('Content — datavalues chips', () => {
           type: 'datavalues',
           value: [
             { type: 'keyword', label: 'Damage', value: '5 SP' },
-            { type: 'keyword', label: 'Range', value: 'Medium' },
-          ],
+            { type: 'keyword', label: 'Range', value: 'Medium' }
+          ]
         })}
       />
     )
@@ -201,7 +201,7 @@ describe('Content — datavalues chips', () => {
       <Content
         body={blocks({
           type: 'datavalues',
-          value: [{ type: 'trait', label: 'Explosive', value: 1 }],
+          value: [{ type: 'trait', label: 'Explosive', value: 1 }]
         })}
       />
     )
@@ -251,7 +251,7 @@ describe('Content — section grouping', () => {
         body={blocks({
           type: 'datavalues',
           label: 'Requirements',
-          value: [{ type: 'stat', label: 'Tech Level', value: '2' }],
+          value: [{ type: 'stat', label: 'Tech Level', value: '2' }]
         })}
         grouped
       />
@@ -268,7 +268,7 @@ describe('Content — "See rules for X" (r5 C11)', () => {
       <Content
         body={blocks({
           type: 'paragraph',
-          value: 'This chassis is made of living Bio-Titan flesh. See rules for Bio-Chassis.',
+          value: 'This chassis is made of living Bio-Titan flesh. See rules for Bio-Chassis.'
         })}
       />
     )

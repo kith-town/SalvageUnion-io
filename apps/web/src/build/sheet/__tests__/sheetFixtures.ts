@@ -8,7 +8,7 @@ import {
   crawlerFixture,
   mechFixture,
   pilotFixture,
-  softLinkFixture,
+  softLinkFixture
 } from '../../../components/__tests__/fixtures'
 
 export const fakePilot = pilotFixture({
@@ -19,7 +19,7 @@ export const fakePilot = pilotFixture({
   equipment: ['pistol'],
   motto: 'Waste not.',
   keepsake: 'A bent coin.',
-  appearance: 'Tall, weathered.',
+  appearance: 'Tall, weathered.'
 })
 
 export const fakeMech = mechFixture({
@@ -35,9 +35,9 @@ export const fakeMech = mechFixture({
       name: 'med-kit',
       cat: 'SEALED' as const,
       units: 1,
-      code: 'MED',
-    },
-  ],
+      code: 'MED'
+    }
+  ]
 })
 
 export const fakeCrawler = crawlerFixture({
@@ -45,7 +45,7 @@ export const fakeCrawler = crawlerFixture({
   name: 'Iron Tortoise',
   techLevel: 2,
   crawlerBays: [{ bayRef: 'command-bay', npcCurrentHP: 4 }],
-  systems: ['hull-repair'],
+  systems: ['hull-repair']
 })
 
 export const mechToPilot = softLinkFixture('mech-to-pilot', 'mech-1', 'pilot-1')

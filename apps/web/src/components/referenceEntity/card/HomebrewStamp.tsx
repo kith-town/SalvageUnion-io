@@ -10,7 +10,7 @@ import { HOMEBREW, USER_MADE_TITLE } from './cardChrome'
  */
 export function HomebrewStamp({
   size = 'mini',
-  className,
+  className
 }: {
   /** The rung it sits on: `mini` in a card's labels, `compact` among a Compact's or a page's chips. */
   size?: Size

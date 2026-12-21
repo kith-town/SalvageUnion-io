@@ -17,7 +17,7 @@ describe('the share links this site has handed out', () => {
   test('each reads back: a short one as a prefix, a full app id whole', () => {
     expect(parseShareSegment('rook-vance-0a1b2c3d4e5f')).toEqual({
       kind: 'prefix',
-      prefix: '0a1b2c3d-4e5f',
+      prefix: '0a1b2c3d-4e5f'
     })
     expect(parseShareSegment(ID)).toEqual({ kind: 'id', id: ID })
     expect(segmentNames('rook-vance-0a1b2c3d4e5f', ID)).toBe(true)

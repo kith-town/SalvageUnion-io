@@ -24,7 +24,7 @@ import {
   standingDownOnPurpose,
   stripLine,
   tableTurnLine,
-  toneOf,
+  toneOf
 } from '../tableNotices.model'
 
 // Every test starts with no leave or stand-down marked as the viewer's own.
@@ -35,7 +35,7 @@ const event = (over: Partial<TableEvent> & { _id: string }): TableEvent => ({
   kind: 'vitals',
   text: 'Nell · HP 8 → 5',
   actorId: 'nell',
-  ...over,
+  ...over
 })
 
 describe('eventsToTell', () => {
@@ -51,7 +51,7 @@ describe('eventsToTell', () => {
   test('a new event that needs a look toasts once; a rewritten line toasts again under its id', () => {
     const { heard } = eventsToTell([], null, 'me')
     const one = eventsToTell([alert({ _id: 'a' })], heard, 'me')
-    expect(one.tell.map((e) => e._id)).toEqual(['a'])
+    expect(one.tell.map(e => e._id)).toEqual(['a'])
     expect(eventsToTell([alert({ _id: 'a' })], one.heard, 'me').tell).toEqual([])
     // A veiled roll revealed: its line changed, so its toast updates in place.
     const veiled = event({ _id: 'r', kind: 'roll', text: 'Mediator rolled · 9', mediator: true })
@@ -69,7 +69,7 @@ describe('eventsToTell', () => {
       event({ _id: 'b', kind: 'board', text: 'Nell boards Reaper' }),
       event({ _id: 'as', kind: 'assign', text: 'Razor is assigned to Nell' }),
       event({ _id: 'j', kind: 'join', text: 'Nell joined the Game' }),
-      event({ _id: 'r', kind: 'roll', text: 'Nell · Core Mechanic · 14 · Success' }),
+      event({ _id: 'r', kind: 'roll', text: 'Nell · Core Mechanic · 14 · Success' })
     ]
     expect(eventsToTell(quiet, heard, 'me').tell).toEqual([])
     const loud = [
@@ -77,10 +77,10 @@ describe('eventsToTell', () => {
       alert({ _id: 'al', ts: 2 }),
       event({ _id: 's', kind: 'session', text: 'Med started the group session', ts: 3 }),
       event({ _id: 'd', kind: 'downtime', text: 'Med began Downtime', ts: 4 }),
-      event({ _id: 'mr', kind: 'roll', text: 'Mediator rolled · 9', mediator: true, ts: 5 }),
+      event({ _id: 'mr', kind: 'roll', text: 'Mediator rolled · 9', mediator: true, ts: 5 })
     ]
     expect(
-      eventsToTell([...quiet, ...loud], heard, 'me', false, 'news').tell.map((e) => e._id)
+      eventsToTell([...quiet, ...loud], heard, 'me', false, 'news').tell.map(e => e._id)
     ).toEqual(['p', 'al', 's', 'd', 'mr'])
   })
 
@@ -93,20 +93,20 @@ describe('eventsToTell', () => {
         kind: 'roll',
         text: 'Med · Group Initiative · 14',
         mediator: true,
-        ts: 2,
+        ts: 2
       }),
       event({ _id: 't', kind: 'turn', text: 'Razor ended their turn', actorId: 'ada', ts: 3 }),
       event({ _id: 'd', kind: 'downtime', text: 'Med moved Downtime to 3 Repair', ts: 4 }),
-      event({ _id: 'ro', kind: 'role', text: 'Med now mediates this Game', about: 'gm', ts: 5 }),
+      event({ _id: 'ro', kind: 'role', text: 'Med now mediates this Game', about: 'gm', ts: 5 })
     ]
     expect(eventsToTell(routine, heard, 'me', true, 'act').tell).toEqual([])
     const acts = [
       alert({ _id: 'al', ts: 6 }),
       event({ _id: 'dn', text: 'Scrapper · SP 4 → 0', ts: 7 }),
-      event({ _id: 'ac', kind: 'proposal', text: 'Sam accepted: Scrapper SP → 0', ts: 8 }),
+      event({ _id: 'ac', kind: 'proposal', text: 'Sam accepted: Scrapper SP → 0', ts: 8 })
     ]
     expect(
-      eventsToTell([...routine, ...acts], heard, 'me', true, 'act').tell.map((e) => e._id)
+      eventsToTell([...routine, ...acts], heard, 'me', true, 'act').tell.map(e => e._id)
     ).toEqual(['al', 'dn', 'ac'])
   })
 
@@ -118,10 +118,10 @@ describe('eventsToTell', () => {
       kind: 'join',
       text: 'Me joined the Game',
       actorId: 'me',
-      ts: 5,
+      ts: 5
     })
     const fresh = alert({ _id: 'new', ts: 9 })
-    expect(eventsToTell([old, joined, fresh], heard, 'me').tell.map((e) => e._id)).toEqual(['new'])
+    expect(eventsToTell([old, joined, fresh], heard, 'me').tell.map(e => e._id)).toEqual(['new'])
   })
 
   test('a hand over replays nothing: a Mediator’s own copy of a private or veiled roll never toasts (r3 A2)', () => {
@@ -132,8 +132,8 @@ describe('eventsToTell', () => {
           kind: 'roll',
           text: 'Mediator rolled · 9',
           actorId: 'old',
-          mediator: true,
-        }),
+          mediator: true
+        })
       ],
       null,
       'me'
@@ -145,14 +145,14 @@ describe('eventsToTell', () => {
         kind: 'roll',
         text: 'Old · Veteran · Rifle · 9',
         actorId: 'old',
-        veiled: true,
+        veiled: true
       }),
       event({
         _id: 'p',
         kind: 'roll',
         text: 'Old · Vex · Rifle · 3',
         actorId: 'old',
-        private: true,
+        private: true
       }),
       event({
         _id: 'p2',
@@ -160,8 +160,8 @@ describe('eventsToTell', () => {
         text: 'Mediator · Vex · 15',
         actorId: 'old',
         private: true,
-        mediator: true,
-      }),
+        mediator: true
+      })
     ]
     expect(eventsToTell(crossed, heard, 'me').tell).toEqual([])
     // A revealed one is the table's, and toasts.
@@ -171,7 +171,7 @@ describe('eventsToTell', () => {
       text: 'Old · Vex · Rifle · 3',
       actorId: 'old',
       revealed: true,
-      mediator: true,
+      mediator: true
     })
     expect(eventsToTell([shown], heard, 'me', false, 'news').tell).toEqual([shown])
   })
@@ -181,9 +181,9 @@ describe('eventsToTell', () => {
     const events = [
       alert({ _id: 'mine', actorId: 'me' }),
       event({ _id: 'stop', kind: 'stop', actorId: null }),
-      alert({ _id: 'theirs', ts: 2 }),
+      alert({ _id: 'theirs', ts: 2 })
     ]
-    expect(eventsToTell(events, heard, 'me').tell.map((e) => e._id)).toEqual(['theirs'])
+    expect(eventsToTell(events, heard, 'me').tell.map(e => e._id)).toEqual(['theirs'])
   })
 })
 
@@ -226,7 +226,7 @@ describe('pinnedRole (r2 B3)', () => {
     kind: 'role',
     text: 'Nell now mediates this Game',
     actorId: 'org',
-    about: 'nell',
+    about: 'nell'
   })
 
   test('whoever was handed the table is told, by toast and by a pin, until they dismiss it', () => {
@@ -251,7 +251,7 @@ describe('pinnedAlert', () => {
     kind: 'alert',
     text: 'Mediator · Raiders close in',
     actorId: 'gm',
-    ts: 1000,
+    ts: 1000
   })
   test('the newest recent alert stays pinned until dismissed or old', () => {
     expect(pinnedAlert([alert], new Set(), 'me', 2000)).toBe(alert)
@@ -276,7 +276,7 @@ describe('pinnedAlert clears itself (r3 H1)', () => {
     kind: 'alert',
     text: 'Mediator · Dust',
     actorId: 'gm',
-    ts: 1000,
+    ts: 1000
   })
   const session = (ts: number, session: 'start' | 'end') =>
     event({ _id: `s${ts}`, kind: 'session', session, actorId: 'gm', ts })
@@ -300,7 +300,7 @@ describe('pinnedAlert clears itself (r3 H1)', () => {
       kind: 'leave',
       text: 'Pip was removed',
       actorId: 'me',
-      ts: 1500,
+      ts: 1500
     })
     expect(pinnedAlert([alert, joined(1500, 'pip'), removed], new Set(), 'me', 2000)).toBe(alert)
   })
@@ -308,7 +308,7 @@ describe('pinnedAlert clears itself (r3 H1)', () => {
   test('which Game a page is, so an alert is never pinned over another Game’s', () => {
     const games = [
       { id: 'g1', root: '/campaigns/g1', pilotRoots: ['/pilots/p1'] },
-      { id: 'g2', root: '/campaigns/g2', pilotRoots: [] },
+      { id: 'g2', root: '/campaigns/g2', pilotRoots: [] }
     ]
     expect(gameOfPage('/campaigns/g2/mediate', games)).toBe('g2')
     expect(gameOfPage('/pilots/p1/play', games)).toBe('g1')
@@ -321,7 +321,7 @@ describe('the one strip (r6 A1, r7 A1)', () => {
   const n = (key: string, rank: Rank, ts: number) => ({
     key,
     rank,
-    ts,
+    ts
   })
 
   test('the Stop Sign leads, then You now mediate, my Down, an answer, then the rest newest first', () => {
@@ -332,31 +332,31 @@ describe('the one strip (r6 A1, r7 A1)', () => {
       n('proposal', 'answer', 100),
       n('down', 'down', 20),
       n('role', 'role', 10),
-      n('stop', 'stop', 1),
+      n('stop', 'stop', 1)
     ])
-    expect(stacked.map((notice) => notice.key)).toEqual([
+    expect(stacked.map(notice => notice.key)).toEqual([
       'stop',
       'role',
       'down',
       'proposal',
       'ended',
       'alert',
-      'turn',
+      'turn'
     ])
   })
 
   test('a heard notice never leads: it follows every unheard one (K19)', () => {
     const stacked = stackNotices([
       { ...n('alert', 'alert', 300), acknowledged: true },
-      n('turn', 'turn', 50),
+      n('turn', 'turn', 50)
     ])
-    expect(stacked.map((notice) => notice.key)).toEqual(['turn', 'alert'])
+    expect(stacked.map(notice => notice.key)).toEqual(['turn', 'alert'])
   })
 
   test('one notice shows; the rest wait behind the count; with none the strip says nothing (r7 A2)', () => {
     const shown = shownNotices([n('turn', 'turn', 0), n('ended', 'news', 900)])
     expect(shown.top?.key).toBe('ended')
-    expect(shown.rest.map((notice) => notice.key)).toEqual(['turn'])
+    expect(shown.rest.map(notice => notice.key)).toEqual(['turn'])
     expect(shownNotices([])).toEqual({ top: null, rest: [] })
   })
 })
@@ -367,7 +367,7 @@ describe('newsOver (r7 A1): a notice ends when what it reports is over', () => {
     _id: 't2',
     kind: 'turn',
     text: 'The Mediator gave Hotdog the turn',
-    ts: 20,
+    ts: 20
   })
   const roll = event({ _id: 'r', kind: 'roll', text: 'Mediator · Group Initiative · 15', ts: 5 })
   const down = event({ _id: 'd', text: 'Pumpkin · HP 3 → 0', ts: 12 })
@@ -386,7 +386,7 @@ describe('newsOver (r7 A1): a notice ends when what it reports is over', () => {
       kind: 'session',
       session: 'end',
       text: 'Sam ended the group session',
-      ts: 30,
+      ts: 30
     })
     const downtime = event({ _id: 'dt', kind: 'downtime', text: 'Sam began Downtime', ts: 40 })
     expect(newsOver(down, [down, end])).toBe(true)
@@ -420,12 +420,12 @@ describe('a unit Down is the table’s news (r6 A3)', () => {
     const accepted = event({
       _id: 'p0',
       kind: 'proposal',
-      text: 'Ash accepted: Thresher SP 15 → 0',
+      text: 'Ash accepted: Thresher SP 15 → 0'
     })
     const scratch = event({ _id: 'v1', text: 'Thresher (Razor) · SP 15 → 10' })
-    expect(eventsToTell([hit, accepted, scratch], heard, 'me').tell.map((e) => e._id)).toEqual([
+    expect(eventsToTell([hit, accepted, scratch], heard, 'me').tell.map(e => e._id)).toEqual([
       'v0',
-      'p0',
+      'p0'
     ])
     expect(stripLine(hit, down)).toBe('Thresher (Razor) is Down')
     expect(stripLine(accepted, down)).toBe('Thresher is Down')
@@ -436,9 +436,9 @@ describe('a unit Down is the table’s news (r6 A3)', () => {
     const roll = event({
       _id: 'r1',
       kind: 'roll',
-      text: 'Reactor Overheat: gains the [[Vulnerable]] Trait',
+      text: 'Reactor Overheat: gains the [[Vulnerable]] Trait'
     })
-    expect(stripLine(roll, (unit) => unit)).toBe('Reactor Overheat: gains the Vulnerable Trait')
+    expect(stripLine(roll, unit => unit)).toBe('Reactor Overheat: gains the Vulnerable Trait')
   })
 })
 
@@ -470,7 +470,7 @@ describe('the Mediator’s role taken back (r3 A4)', () => {
       kind: 'role',
       text: 'Ash now mediates this Game',
       actorId: 'org',
-      about: 'ash',
+      about: 'ash'
     })
     expect(eventsToTell([role], heard, 'me', false, 'news').tell).toEqual([role])
     expect(eventsToTell([role], heard, 'ash', false, 'news').tell).toEqual([role])
@@ -554,7 +554,7 @@ describe('tableTurnLine (r8 A3)', () => {
     round: (n: number) => `Round ${n}`,
     pilots: 'Pilots to act',
     opposition: 'Opposition to act',
-    up: (name: string) => `${name} is up`,
+    up: (name: string) => `${name} is up`
   }
   test('the round, the side acting and who else is up, as the bar says them', () => {
     expect(tableTurnLine({ n: 2, acting: 'pilots' }, 'Razor', words)).toBe(
@@ -569,7 +569,7 @@ describe('a notice weighs what its rank says (K19)', () => {
   const ranks = ['stop', 'yours', 'role', 'down', 'answer', 'alert', 'turn', 'news'] as const
 
   test('what waits on the seat is act, the Mediator’s word heed, the rest note', () => {
-    expect(ranks.map((rank) => [rank, severityOf(rank)])).toEqual([
+    expect(ranks.map(rank => [rank, severityOf(rank)])).toEqual([
       ['stop', 'act'],
       ['yours', 'act'],
       ['role', 'note'],
@@ -577,17 +577,17 @@ describe('a notice weighs what its rank says (K19)', () => {
       ['answer', 'act'],
       ['alert', 'heed'],
       ['turn', 'note'],
-      ['news', 'note'],
+      ['news', 'note']
     ])
   })
 
   test('only the Stop Sign and a unit in trouble wear the damage tone; nothing heed or note is coloured', () => {
-    expect(ranks.filter((rank) => toneOf(rank) === 'bad')).toEqual(['stop', 'down'])
-    expect(ranks.filter((rank) => severityOf(rank) !== 'act').map(toneOf)).toEqual([
+    expect(ranks.filter(rank => toneOf(rank) === 'bad')).toEqual(['stop', 'down'])
+    expect(ranks.filter(rank => severityOf(rank) !== 'act').map(toneOf)).toEqual([
       'ink',
       'ink',
       'ink',
-      'ink',
+      'ink'
     ])
   })
 })

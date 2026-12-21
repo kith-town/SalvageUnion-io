@@ -18,7 +18,7 @@ const RECAP = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[8],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /** A list under its Slab, the full column wide. */
@@ -35,7 +35,7 @@ export function Recap({ children }: { children: ReactNode }) {
 export function RecapStat({
   label,
   value,
-  required = false,
+  required = false
 }: {
   label: string
   value: string | number | null | undefined
@@ -57,7 +57,7 @@ export function RecapStat({
 export function RecapEntity({
   label,
   entity,
-  required = false,
+  required = false
 }: {
   label: string
   entity: RefMetaEntity | undefined
@@ -76,7 +76,7 @@ export function RecapMinis({
   label,
   entities,
   models,
-  empty = 'None',
+  empty = 'None'
 }: {
   label: string
   /** Reference entities, each drawn from its own model. */

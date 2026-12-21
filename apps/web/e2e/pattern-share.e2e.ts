@@ -43,7 +43,7 @@ test('save a pattern, read it signed out, and build a mech from it', async ({ pa
     const publicPage = await visitor.newPage()
     await publicPage.goto(link)
     await expect(publicPage.getByRole('heading', { level: 1, name: /Tow Rig/ })).toBeVisible({
-      timeout: 15_000,
+      timeout: 15_000
     })
     await expect(publicPage.getByText('Homebrew', { exact: true }).first()).toBeVisible()
     await expect(publicPage.getByText('Homebrew // Made by', { exact: false })).toBeVisible()

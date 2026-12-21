@@ -22,34 +22,34 @@ describe('references', () => {
   const base = {
     'systems.json': [{ name: 'Laser' }],
     'modules.json': [{ name: 'Scanner' }],
-    'roll-tables.json': [{ name: 'Salvage' }],
+    'roll-tables.json': [{ name: 'Salvage' }]
   }
 
   test('a chassis pattern naming an unknown system or module is an error', () => {
     const errors = refs({
       ...base,
       'chassis.json': [
-        { name: 'Mule', patterns: [{ name: 'P', systems: ['Laser', 'Ghost'], modules: ['Nope'] }] },
-      ],
+        { name: 'Mule', patterns: [{ name: 'P', systems: ['Laser', 'Ghost'], modules: ['Nope'] }] }
+      ]
     })
-    expect(errors.map((e) => e.referencedName)).toEqual(['Ghost', 'Nope'])
+    expect(errors.map(e => e.referencedName)).toEqual(['Ghost', 'Nope'])
   })
 
   test('a drone may list a module in systems, but not an unknown name', () => {
     const errors = refs({
       ...base,
-      'drones.json': [{ name: 'D', systems: ['Laser', 'Scanner', 'Missing'] }],
+      'drones.json': [{ name: 'D', systems: ['Laser', 'Scanner', 'Missing'] }]
     })
-    expect(errors.map((e) => e.referencedName)).toEqual(['Missing'])
+    expect(errors.map(e => e.referencedName)).toEqual(['Missing'])
   })
 
   test('a tableName anywhere in an entity must name a real roll table', () => {
     const errors = refs({
       ...base,
       'systems.json': [{ name: 'Laser', actions: [{ effect: { tableName: 'Nowhere' } }] }],
-      'modules.json': [{ name: 'Scanner', tableName: 'Salvage' }],
+      'modules.json': [{ name: 'Scanner', tableName: 'Salvage' }]
     })
-    expect(errors.map((e) => e.referencedName)).toEqual(['Nowhere'])
+    expect(errors.map(e => e.referencedName)).toEqual(['Nowhere'])
   })
 
   test('a catalog shortlist must name entities of the schema it cites', () => {
@@ -61,14 +61,14 @@ describe('references', () => {
           choices: [
             {
               id: 'c1',
-              source: { kind: 'catalog', entities: ['Laser', 'Ghost'], schema: ['systems'] },
+              source: { kind: 'catalog', entities: ['Laser', 'Ghost'], schema: ['systems'] }
             },
-            { id: 'c2', source: { kind: 'catalog', entities: ['Laser'] } },
-          ],
-        },
-      ],
+            { id: 'c2', source: { kind: 'catalog', entities: ['Laser'] } }
+          ]
+        }
+      ]
     })
-    expect(errors.map((e) => e.referencedName)).toEqual(['Ghost', 'Laser'])
+    expect(errors.map(e => e.referencedName)).toEqual(['Ghost', 'Laser'])
     expect(errors[1]?.message).toContain('no source.schema')
   })
 
@@ -81,15 +81,15 @@ describe('references', () => {
           patterns: [
             {
               name: 'P',
-              drones: [{ name: 'Bee', systems: ['Laser', 'Ghost'], modules: ['Nope'] }],
-            },
-          ],
-        },
-      ],
+              drones: [{ name: 'Bee', systems: ['Laser', 'Ghost'], modules: ['Nope'] }]
+            }
+          ]
+        }
+      ]
     })
-    expect(errors.map((e) => e.field)).toEqual([
+    expect(errors.map(e => e.field)).toEqual([
       'patterns.P.drones.Bee.systems',
-      'patterns.P.drones.Bee.modules',
+      'patterns.P.drones.Bee.modules'
     ])
   })
 
@@ -97,26 +97,26 @@ describe('references', () => {
     const catalog = (entities: string[]) => ({
       kind: 'catalog',
       entities,
-      schema: ['systems'],
+      schema: ['systems']
     })
     const errors = refs({
       ...base,
       'actions.json': [
         {
           name: 'Pick',
-          choices: [{ id: 'c1', choices: [{ id: 'c2', source: catalog(['Ghost']) }] }],
-        },
+          choices: [{ id: 'c1', choices: [{ id: 'c2', source: catalog(['Ghost']) }] }]
+        }
       ],
       'equipment.json': [
         {
           name: 'Kit',
-          actions: [{ name: 'Use', choices: [{ id: 'c3', source: catalog(['Nope']) }] }],
-        },
-      ],
+          actions: [{ name: 'Use', choices: [{ id: 'c3', source: catalog(['Nope']) }] }]
+        }
+      ]
     })
-    expect(errors.map((e) => [e.file, e.referencedName])).toEqual([
+    expect(errors.map(e => [e.file, e.referencedName])).toEqual([
       ['actions.json', 'Ghost'],
-      ['equipment.json', 'Nope'],
+      ['equipment.json', 'Nope']
     ])
   })
 
@@ -126,32 +126,32 @@ describe('references', () => {
       'equipment.json': [
         {
           name: 'Rifle',
-          choices: [{ id: 'c1', source: { kind: 'catalog', entities: ['Laser'] } }],
-        },
-      ],
+          choices: [{ id: 'c1', source: { kind: 'catalog', entities: ['Laser'] } }]
+        }
+      ]
     })
-    expect(errors.map((e) => e.field)).toEqual(['choices[0].source.schema'])
+    expect(errors.map(e => e.field)).toEqual(['choices[0].source.schema'])
   })
 
   test('a trait shortlist resolves trait names without case', () => {
     const traits = { 'traits.json': [{ name: 'ballistic' }] }
     const choice = (entities: string[]) => ({
       id: 'c',
-      source: { kind: 'catalog', schema: ['traits'], entities },
+      source: { kind: 'catalog', schema: ['traits'], entities }
     })
     expect(
       refs({
         ...base,
         ...traits,
-        'equipment.json': [{ name: 'R', choices: [choice(['Ballistic'])] }],
+        'equipment.json': [{ name: 'R', choices: [choice(['Ballistic'])] }]
       })
     ).toEqual([])
     expect(
       refs({
         ...base,
         ...traits,
-        'equipment.json': [{ name: 'R', choices: [choice(['Energy'])] }],
-      }).map((e) => e.referencedName)
+        'equipment.json': [{ name: 'R', choices: [choice(['Energy'])] }]
+      }).map(e => e.referencedName)
     ).toEqual(['Energy'])
   })
 
@@ -161,13 +161,13 @@ describe('references', () => {
       'crawlers.json': [
         {
           name: 'C',
-          npc: { choices: [{ id: 'c', source: { kind: 'table', rollTable: 'Ghost' } }] },
-        },
+          npc: { choices: [{ id: 'c', source: { kind: 'table', rollTable: 'Ghost' } }] }
+        }
       ],
-      'guides.json': [{ id: A, name: 'G', steps: [{ id: B, name: 'S', rollTable: 'Salvage' }] }],
+      'guides.json': [{ id: A, name: 'G', steps: [{ id: B, name: 'S', rollTable: 'Salvage' }] }]
     })
-    expect(errors.map((e) => [e.file, e.field, e.referencedName])).toEqual([
-      ['crawlers.json', 'npc.choices[0].source.rollTable', 'Ghost'],
+    expect(errors.map(e => [e.file, e.field, e.referencedName])).toEqual([
+      ['crawlers.json', 'npc.choices[0].source.rollTable', 'Ghost']
     ])
   })
 
@@ -185,15 +185,15 @@ describe('references', () => {
               id: 's3',
               name: 'Pick',
               schema: ['systems', 'modules'],
-              schemaEntities: ['Laser', 'Scanner', 'Ghost'],
-            },
-          ],
-        },
-      ],
+              schemaEntities: ['Laser', 'Scanner', 'Ghost']
+            }
+          ]
+        }
+      ]
     })
-    expect(errors.map((e) => [e.field, e.referencedName])).toEqual([
+    expect(errors.map(e => [e.field, e.referencedName])).toEqual([
       ['steps[1].guideRef', B],
-      ['steps[2].schemaEntities', 'Ghost'],
+      ['steps[2].schemaEntities', 'Ghost']
     ])
   })
 
@@ -210,15 +210,15 @@ describe('references', () => {
             { chassis: 'Mule', pattern: 'Nope' },
             { chassis: 'Ghost', pattern: 'Crusher' },
             { chassis: 'Waster Mob', schema: 'squads' },
-            { chassis: 'Waster Mob', schema: 'npcs' },
-          ],
-        },
-      ],
+            { chassis: 'Waster Mob', schema: 'npcs' }
+          ]
+        }
+      ]
     })
-    expect(errors.map((e) => [e.field, e.referencedName])).toEqual([
+    expect(errors.map(e => [e.field, e.referencedName])).toEqual([
       ['formation[1]', 'Nope'],
       ['formation[2]', 'Ghost'],
-      ['formation[4]', 'Waster Mob'],
+      ['formation[4]', 'Waster Mob']
     ])
   })
 
@@ -234,14 +234,14 @@ describe('references', () => {
             { schema: 'equipment', name: 'Kit' },
             { schema: 'equipment', name: 'Ghost' },
             { schema: 'choice', name: 'Pick One' },
-            { schema: 'choice', name: 'Pick Two' },
-          ],
-        },
-      ],
+            { schema: 'choice', name: 'Pick Two' }
+          ]
+        }
+      ]
     })
-    expect(errors.map((e) => [e.field, e.referencedName])).toEqual([
+    expect(errors.map(e => [e.field, e.referencedName])).toEqual([
       ['grants[1]', 'Ghost'],
-      ['grants[3]', 'Pick Two'],
+      ['grants[3]', 'Pick Two']
     ])
   })
 
@@ -257,16 +257,16 @@ describe('references', () => {
               name: 'P',
               drones: [
                 { name: 'Shield Drone', ref: 'Big Brother Drone', systems: [], modules: [] },
-                { name: 'Odd Drone', ref: 'Ghost Drone', systems: [], modules: [] },
-              ],
-            },
-          ],
-        },
-      ],
+                { name: 'Odd Drone', ref: 'Ghost Drone', systems: [], modules: [] }
+              ]
+            }
+          ]
+        }
+      ]
     })
-    expect(errors.map((e) => [e.field, e.referencedName])).toEqual([
+    expect(errors.map(e => [e.field, e.referencedName])).toEqual([
       ['patterns.P.drones.Odd Drone.ref', 'Ghost Drone'],
-      ['modules', 'Nope'],
+      ['modules', 'Nope']
     ])
   })
 
@@ -280,26 +280,26 @@ describe('references', () => {
             {
               id: 'c1',
               name: 'Model',
-              source: { kind: 'systemVariant', options: [{ name: 'Cannon Turret' }] },
-            },
-          ],
-        },
-      ],
+              source: { kind: 'systemVariant', options: [{ name: 'Cannon Turret' }] }
+            }
+          ]
+        }
+      ]
     }
     const pattern = (pre: Record<string, string>) => ({
       'chassis.json': [
         {
           name: 'C',
-          patterns: [{ name: 'P', systems: [{ name: 'Turret', preselectedChoices: pre }] }],
-        },
-      ],
+          patterns: [{ name: 'P', systems: [{ name: 'Turret', preselectedChoices: pre }] }]
+        }
+      ]
     })
     expect(refs({ ...base, ...turret, ...pattern({ c1: 'Cannon Turret' }) })).toEqual([])
     expect(
-      refs({ ...base, ...turret, ...pattern({ c1: 'Canon Turret' }) }).map((e) => e.referencedName)
+      refs({ ...base, ...turret, ...pattern({ c1: 'Canon Turret' }) }).map(e => e.referencedName)
     ).toEqual(['Canon Turret'])
     expect(
-      refs({ ...base, ...turret, ...pattern({ nope: 'Cannon Turret' }) }).map((e) => e.message)
+      refs({ ...base, ...turret, ...pattern({ nope: 'Cannon Turret' }) }).map(e => e.message)
     ).toEqual(['"Turret" has no choice with id nope'])
   })
 
@@ -310,37 +310,37 @@ describe('references', () => {
         entityName: 'F',
         field: 'formation[0]',
         referencedName: 'Mutant Mob',
-        reason: 'owner call',
-      },
+        reason: 'owner call'
+      }
     ]
     const factions = (name: string) => ({
-      'factions.json': [{ name: 'F', formation: [{ chassis: name, schema: 'npcs' }] }],
+      'factions.json': [{ name: 'F', formation: [{ chassis: name, schema: 'npcs' }] }]
     })
     expect(findReferenceErrors({ ...base, ...factions('Mutant Mob') }, known)).toEqual([])
     expect(
       findReferenceErrors(
         { ...base, 'npcs.json': [{ name: 'Mutant Mob' }], ...factions('Mutant Mob') },
         known
-      ).map((e) => e.message)
+      ).map(e => e.message)
     ).toEqual(['stale entry — the ref now resolves or is gone; remove it'])
     // The same name unresolved in another faction is not covered by the entry.
     const elsewhere = {
       'factions.json': [
         { name: 'F', formation: [{ chassis: 'Mutant Mob', schema: 'npcs' }] },
-        { name: 'G', formation: [{ chassis: 'Mutant Mob', schema: 'npcs' }] },
-      ],
+        { name: 'G', formation: [{ chassis: 'Mutant Mob', schema: 'npcs' }] }
+      ]
     }
-    expect(findReferenceErrors({ ...base, ...elsewhere }, known).map((e) => e.entityName)).toEqual([
-      'G',
+    expect(findReferenceErrors({ ...base, ...elsewhere }, known).map(e => e.entityName)).toEqual([
+      'G'
     ])
   })
 
   test('a ref on the row itself reports a path with no leading dot', () => {
     const errors = refs({
       ...base,
-      'actions.json': [{ name: 'A', source: { kind: 'catalog' }, guideRef: 'nope' }],
+      'actions.json': [{ name: 'A', source: { kind: 'catalog' }, guideRef: 'nope' }]
     })
-    expect(errors.map((e) => e.field).sort()).toEqual(['guideRef', 'source.schema'])
+    expect(errors.map(e => e.field).sort()).toEqual(['guideRef', 'source.schema'])
   })
 })
 
@@ -349,9 +349,9 @@ describe('actions', () => {
     const errors = findActionReferenceErrors({
       'actions.json': [{ name: 'Heavy Strike' }],
       'systems.json': [{ name: 'S', actions: ['Heavy Strike', 'heavy strike', 'Nothing'] }],
-      'chassis.json': [{ name: 'C', chassisAbilities: ['Ghost'] }],
+      'chassis.json': [{ name: 'C', chassisAbilities: ['Ghost'] }]
     })
-    expect(errors.map((e) => e.referencedName)).toEqual(['heavy strike', 'Nothing', 'Ghost'])
+    expect(errors.map(e => e.referencedName)).toEqual(['heavy strike', 'Nothing', 'Ghost'])
     expect(errors[0]?.suggestion).toBe('Did you mean "Heavy Strike"?')
     expect(errors[2]?.field).toBe('chassisAbilities')
   })
@@ -360,10 +360,10 @@ describe('actions', () => {
     const errors = findActionReferenceErrors({
       'actions.json': [{ name: 'Heavy Strike' }],
       'bio-titans.json': [
-        { name: 'T', actions: ['Heavy Strike'], patterns: [{ name: 'P', actions: ['Gone'] }] },
-      ],
+        { name: 'T', actions: ['Heavy Strike'], patterns: [{ name: 'P', actions: ['Gone'] }] }
+      ]
     })
-    expect(errors.map((e) => e.referencedName)).toEqual(['Gone'])
+    expect(errors.map(e => e.referencedName)).toEqual(['Gone'])
     expect(errors[0]?.field).toBe('patterns[P].actions')
   })
 
@@ -375,11 +375,11 @@ describe('actions', () => {
 })
 
 describe('validate.ts --only', () => {
-  const checks = CHECK_IDS.map((id) => ({ id }))
+  const checks = CHECK_IDS.map(id => ({ id }))
 
   test('selects the named checks, all of them by default, and rejects an unknown id', () => {
     expect(selectChecks(checks, []).length).toBe(13)
-    expect(selectChecks(checks, ['--only=ids,slugs']).map((c) => c.id)).toEqual(['ids', 'slugs'])
+    expect(selectChecks(checks, ['--only=ids,slugs']).map(c => c.id)).toEqual(['ids', 'slugs'])
     expect(() => selectChecks(checks, ['--only=nope'])).toThrow('unknown check(s): nope')
   })
 })

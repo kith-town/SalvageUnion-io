@@ -18,7 +18,7 @@ const need = <T>(value: T | undefined | null, label: string): T => {
 }
 
 const ALL = [...EntitySchemaNames].flatMap(
-  (schemaName) => (getModel(schemaName)?.all() ?? []) as RefMetaEntity[]
+  schemaName => (getModel(schemaName)?.all() ?? []) as RefMetaEntity[]
 )
 
 describe('toEntityModel', () => {
@@ -45,21 +45,21 @@ describe('toEntityModel', () => {
     const model = toEntityModel(drill)
     expect(model.kind).toEqual({ stamp: 'System', type: 'System', domain: 'gear', nature: 'have' })
     expect(model.tone).toBe('tl-2')
-    expect(model.facts.map((f) => [f.short, f.value])).toEqual([
+    expect(model.facts.map(f => [f.short, f.value])).toEqual([
       ['TL', '2'],
       ['Slots', '3'],
-      ['SV', '2'],
+      ['SV', '2']
     ])
-    expect(model.traits.map((t) => [t.name, t.ref?.slug])).toEqual([
+    expect(model.traits.map(t => [t.name, t.ref?.slug])).toEqual([
       ['Dependable', 'dependable'],
-      ['Salvaging', 'salvaging'],
+      ['Salvaging', 'salvaging']
     ])
     expect(model.cite.page).toBe(drill.page)
   })
 
   test('an action: ink, a do-thing, its type as data and its facets as facts', () => {
     const action = need(
-      SalvageUnionReference.Actions.all().find((a) => a.range && a.damage && a.actionType),
+      SalvageUnionReference.Actions.all().find(a => a.range && a.damage && a.actionType),
       'ranged action with damage'
     )
     const model = toEntityModel(action)
@@ -67,17 +67,17 @@ describe('toEntityModel', () => {
     expect(model.kind.nature).toBe('do')
     expect(model.kind.domain).toBe('action')
     expect(model.actionType).toBe(action.actionType)
-    expect(model.facts.map((f) => f.key)).toEqual(expect.arrayContaining(['range', 'damage']))
+    expect(model.facts.map(f => f.key)).toEqual(expect.arrayContaining(['range', 'damage']))
     expect(model.bookStats).toEqual([])
   })
 
   test('a range is spelled out in compact cells too, never C/M (RR6-09)', () => {
     const action = need(
-      SalvageUnionReference.Actions.all().find((a) => (a.range?.length ?? 0) > 1),
+      SalvageUnionReference.Actions.all().find(a => (a.range?.length ?? 0) > 1),
       'action with two range bands'
     )
     const range = need(
-      toEntityModel(action).facts.find((f) => f.key === 'range'),
+      toEntityModel(action).facts.find(f => f.key === 'range'),
       'range fact'
     )
     const bands = need(action.range, 'range bands')
@@ -87,7 +87,7 @@ describe('toEntityModel', () => {
 
   test('a split action type keeps both halves, Mech and Pilot', () => {
     const ability = need(
-      SalvageUnionReference.Abilities.all().find((a) => typeof a.mechActionType === 'string'),
+      SalvageUnionReference.Abilities.all().find(a => typeof a.mechActionType === 'string'),
       'ability with a split action type'
     )
     const model = toEntityModel(ability)
@@ -98,7 +98,7 @@ describe('toEntityModel', () => {
   test('a pattern names its chassis as parent and lists its loadout with multiplicity', () => {
     const leviathan = need(SalvageUnionReference.Chassis.getByName('Leviathan'), 'Leviathan')
     const destroyer = need(
-      leviathan.patterns?.find((p) => p.name === 'Destroyer'),
+      leviathan.patterns?.find(p => p.name === 'Destroyer'),
       'Destroyer pattern'
     )
     const model = toEntityModel(leviathan, undefined, { pattern: destroyer })
@@ -106,11 +106,11 @@ describe('toEntityModel', () => {
     expect(model.kind.stamp).toBe('Pattern')
     expect(model.parent).toEqual({
       label: 'Pattern of',
-      ref: { schemaName: 'chassis', id: leviathan.id, slug: 'leviathan', name: 'Leviathan' },
+      ref: { schemaName: 'chassis', id: leviathan.id, slug: 'leviathan', name: 'Leviathan' }
     })
     expect(model.ref.pattern).toBe('Destroyer')
     const systems = need(
-      model.children.find((g) => g.key === 'systems'),
+      model.children.find(g => g.key === 'systems'),
       'systems group'
     )
     const installed = (destroyer.systems ?? []).reduce((sum, s) => sum + (s.count ?? 1), 0)
@@ -119,11 +119,11 @@ describe('toEntityModel', () => {
 
   test('a crawler commander is a synthetic child, never linked', () => {
     const crawler = need(
-      SalvageUnionReference.Crawlers.all().find((c) => 'npc' in c && c.npc),
+      SalvageUnionReference.Crawlers.all().find(c => 'npc' in c && c.npc),
       'crawler with a commander'
     )
     const npcs = need(
-      toEntityModel(crawler).children.find((g) => g.key === 'npcs'),
+      toEntityModel(crawler).children.find(g => g.key === 'npcs'),
       'npcs group'
     )
     expect(npcs.items[0]?.synthetic).toBe(true)
@@ -134,7 +134,7 @@ describe('toEntityModel', () => {
     const crawlers = (getModel('crawlers')?.all() ?? []) as RefMetaEntity[]
     expect(crawlers.length).toBeGreaterThan(0)
     for (const crawler of crawlers) {
-      const bays = toEntityModel(crawler).facts.filter((fact) =>
+      const bays = toEntityModel(crawler).facts.filter(fact =>
         /\bbays?\b/i.test(`${fact.key} ${fact.label} ${fact.short}`)
       )
       expect(bays).toEqual([])
@@ -155,7 +155,7 @@ describe('toEntityModel', () => {
     const model = toEntityModel(mule, {
       title: 'Old Faithful',
       userMade: true,
-      condition: 'damaged',
+      condition: 'damaged'
     })
     expect(model.title).toBe('Old Faithful')
     expect(model.userMade).toBe(true)
@@ -175,7 +175,7 @@ describe('entityTone', () => {
       'traits',
       'distances',
       'sources',
-      'roll-tables',
+      'roll-tables'
     ] as const) {
       expect(entityTone(schema, as({ ...base, blackMarket: false }))).toBe('wk-line')
     }
@@ -225,8 +225,8 @@ describe('entityTone', () => {
 
   test('a Hybrid class wears the tier rust its abilities wear, a Core class pilot orange', () => {
     const classes = SalvageUnionReference.Classes.all()
-    const hybrid = classes.find((c) => 'hybrid' in c && c.hybrid === true)
-    const core = classes.find((c) => !('hybrid' in c && c.hybrid === true))
+    const hybrid = classes.find(c => 'hybrid' in c && c.hybrid === true)
+    const core = classes.find(c => !('hybrid' in c && c.hybrid === true))
     if (!hybrid || !core) throw new Error('fixtures missing')
     expect(entityTone('classes', hybrid)).toBe('tier-hybrid')
     expect(entityTone('classes', core)).not.toBe('tier-hybrid')
@@ -234,11 +234,11 @@ describe('entityTone', () => {
 
   test('abilities take their tier tone: core, advanced or hybrid, legendary', () => {
     const tones = new Set(
-      SalvageUnionReference.Abilities.all().map((a) => entityTone('abilities', a))
+      SalvageUnionReference.Abilities.all().map(a => entityTone('abilities', a))
     )
     expect([...tones].sort()).toEqual(['crawler', 'pilot', 'tier-hybrid'])
     const toneOf = (tree: string) => {
-      const ability = SalvageUnionReference.Abilities.all().find((a) => a.tree === tree)
+      const ability = SalvageUnionReference.Abilities.all().find(a => a.tree === tree)
       return entityTone('abilities', need(ability, tree))
     }
     expect(toneOf('Hacking')).toBe('pilot')
@@ -274,8 +274,8 @@ describe('a vehicle’s systems', () => {
 
   test('an action name that is a systems entry is a Systems child, the drone way', () => {
     const model = toEntityModel(vehicle('Fighting Box Wheel'))
-    expect(model.children.map((g) => [g.label, g.items.map((i) => i.name)])).toEqual([
-      ['Systems', ['Locomotion System', '.50 Cal Machine Gun']],
+    expect(model.children.map(g => [g.label, g.items.map(i => i.name)])).toEqual([
+      ['Systems', ['Locomotion System', '.50 Cal Machine Gun']]
     ])
     expect(model.actions).toEqual([])
   })
@@ -284,13 +284,13 @@ describe('a vehicle’s systems', () => {
     const model = toEntityModel(vehicle('Power Loader'))
     // The book's "Locomotion System / Rigging Arm x 2", in its order and count;
     // "Rigging Arm (Vehicle)" is the vehicle's own action, printed "Rigging Arm".
-    expect(model.children.map((g) => [g.label, g.items.map((i) => i.name)])).toEqual([
-      ['Systems', ['Locomotion System', 'Rigging Arm', 'Rigging Arm']],
+    expect(model.children.map(g => [g.label, g.items.map(i => i.name)])).toEqual([
+      ['Systems', ['Locomotion System', 'Rigging Arm', 'Rigging Arm']]
     ])
-    expect(model.children[0]?.items.map((i) => i.schemaName)).toEqual([
+    expect(model.children[0]?.items.map(i => i.schemaName)).toEqual([
       'systems',
       'actions',
-      'actions',
+      'actions'
     ])
     // No ACTIONS slab: every item is a card.
     expect(model.actions).toEqual([])
@@ -298,13 +298,13 @@ describe('a vehicle’s systems', () => {
 
   test('a vehicle with only its own actions draws them all as Systems children', () => {
     const boat = toEntityModel(vehicle('E-Boat'))
-    expect(boat.children.map((g) => [g.label, g.items.map((i) => i.name)])).toEqual([
-      ['Systems', ['Integrated Amphibious Locomotion System']],
+    expect(boat.children.map(g => [g.label, g.items.map(i => i.name)])).toEqual([
+      ['Systems', ['Integrated Amphibious Locomotion System']]
     ])
     expect(boat.actions).toEqual([])
     const trackbox = toEntityModel(vehicle('Tombstone Trackbox'))
-    expect(trackbox.children.map((g) => [g.label, g.items.map((i) => i.name)])).toEqual([
-      ['Systems', ['Locomotion System', 'Shanty Home']],
+    expect(trackbox.children.map(g => [g.label, g.items.map(i => i.name)])).toEqual([
+      ['Systems', ['Locomotion System', 'Shanty Home']]
     ])
     expect(trackbox.actions).toEqual([])
   })
@@ -313,7 +313,7 @@ describe('a vehicle’s systems', () => {
     for (const v of SalvageUnionReference.Vehicles.all()) {
       const model = toEntityModel(v as RefMetaEntity)
       const listed = 'actions' in v && Array.isArray(v.actions) ? v.actions.length : 0
-      const items = model.children.find((g) => g.label === 'Systems')?.items ?? []
+      const items = model.children.find(g => g.label === 'Systems')?.items ?? []
       expect([v.name, items.length]).toEqual([v.name, listed])
       expect([v.name, model.actions.length]).toEqual([v.name, 0])
     }
@@ -333,13 +333,13 @@ describe('toEntityModel — a player copy with picks and a host Tech Level', () 
   const MODIFICATION = '8688eb63-550c-4d06-9b50-e1649c442da6'
   const selections = {
     [WEAPON_TYPE]: ['Energy'],
-    [MODIFICATION]: ['Rangefinder', 'High Calibre Rounds', 'Silencer'],
+    [MODIFICATION]: ['Rangefinder', 'High Calibre Rounds', 'Silencer']
   }
   // Tech Level is a fact; Damage and Range are keyword datavalues, its traits.
   const fact = (model: ReturnType<typeof toEntityModel>, label: string) =>
-    model.facts.find((f) => f.label === label)?.value ??
-    model.traits.find((t) => t.name === label)?.param
-  const traitNames = (model: ReturnType<typeof toEntityModel>) => model.traits.map((t) => t.name)
+    model.facts.find(f => f.label === label)?.value ??
+    model.traits.find(t => t.name === label)?.param
+  const traitNames = (model: ReturnType<typeof toEntityModel>) => model.traits.map(t => t.name)
 
   test("bare, it is the book: the crawler's Tech Level, 2 SP, Long", () => {
     const model = toEntityModel(sniper)
@@ -373,7 +373,7 @@ describe('toEntityModel — a player copy with picks and a host Tech Level', () 
 
 describe("toEntityModel — class-granted gear's Tech Level is the crawler's (R44)", () => {
   const fact = (model: ReturnType<typeof toEntityModel>, label: string) =>
-    model.facts.find((f) => f.label === label)?.value
+    model.facts.find(f => f.label === label)?.value
   const byName = (name: string) => {
     const item = SalvageUnionReference.Equipment.getByName(name)
     if (!item) throw new Error(`${name} missing`)

@@ -34,14 +34,14 @@ import {
   overloadTableOf,
   resolveChassisRef,
   resolveGauge,
-  resolvePoolStart,
+  resolvePoolStart
 } from 'salvageunion-reference/rules'
 import { Button, Entity, Toggle } from '../components/index'
 import {
   describeHeatCheck,
   heatCheckOncePatch,
   shutdownTogglePatch,
-  ventPatch,
+  ventPatch
 } from '../lib/rules/actionPatches'
 import { runWrite } from '../lib/runWrite'
 import { playCopy } from '../messages/play'
@@ -56,7 +56,7 @@ import {
   hurtPilot,
   noteShutdown,
   powerBackOn,
-  pushMech,
+  pushMech
 } from './reactorWrites.model'
 import type { PlayActions } from './usePlayActions'
 
@@ -88,7 +88,7 @@ export function PlayReactorRow({
   rollFor,
   need,
   canWrite,
-  heatScale = 1,
+  heatScale = 1
 }: PlayReactorRowProps) {
   const [log, setLog] = useState<ReactorLog | null>(null)
   // Push pressed: the stamp's next roll is a Push.
@@ -122,7 +122,7 @@ export function PlayReactorRow({
     let said: string | undefined
     const roll = await rollFor(overloadTableTitle, 'Push', {
       plainD20s: 1,
-      outcome: () => said,
+      outcome: () => said
     })
     const pushed = pushMech(
       { store, mech, pilot, crawler, roll, heatScale },
@@ -136,7 +136,7 @@ export function PlayReactorRow({
     let said: string | undefined
     const roll = await rollFor(overloadTableTitle, playCopy('heatCheck'), {
       plainD20s: 1,
-      outcome: () => said,
+      outcome: () => said
     })
     const m = fresh()
     const { maxHeat, maxSP } = mechMaxima(m, pilot?.abilities, [])
@@ -145,7 +145,7 @@ export function PlayReactorRow({
       currentSP: resolvePoolStart(m.currentSP, maxSP),
       conditions: m.conditions,
       roll,
-      table: overloadTable,
+      table: overloadTable
     })
     const text = describeHeatCheck(effect, overloadTable)
     const { overloadRoll } = effect.result
@@ -167,7 +167,7 @@ export function PlayReactorRow({
       () => {
         setLog({
           text: playCopy('ventedHeat0VulnerableShut'),
-          meltdown: false,
+          meltdown: false
         })
         recordPlayChange(`Vent · Heat ${before}→0, Vulnerable`)
       }
@@ -192,7 +192,7 @@ export function PlayReactorRow({
     if (!pushing && pushLocked) {
       setLog({
         text: playCopy('noPushAtHeat2', { heat, cap, gain: pushHeat }),
-        meltdown: false,
+        meltdown: false
       })
       return
     }
@@ -268,8 +268,8 @@ export function PlayReactorRow({
                       </Button>
                     )}
                   </div>
-                ),
-              },
+                )
+              }
             })}
       />
     </li>

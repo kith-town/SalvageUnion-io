@@ -6,7 +6,7 @@ import { BreadcrumbTrail } from '../BreadcrumbTrail'
 const TRAIL = [
   { name: 'Reference', url: '/' },
   { name: 'Chassis', url: '/chassis/' },
-  { name: 'Mule', url: '/chassis/mule/' },
+  { name: 'Mule', url: '/chassis/mule/' }
 ]
 
 describe('BreadcrumbTrail', () => {
@@ -24,14 +24,14 @@ describe('BreadcrumbTrail', () => {
 
   test('the band form shows the ancestors, each followed by `//`, and hides the page', () => {
     const { container } = render(<BreadcrumbTrail breadcrumbs={TRAIL} placement="band" />)
-    const shown = [...container.querySelectorAll('li:not(.su-sr-only)')].map((li) => li.textContent)
+    const shown = [...container.querySelectorAll('li:not(.su-sr-only)')].map(li => li.textContent)
     expect(shown).toEqual(['Reference', '//', 'Chassis', '//'])
     const here = container.querySelector('[aria-current="page"]')
     expect(here?.textContent).toBe('Mule')
     expect(here?.closest('li')?.classList.contains('su-sr-only')).toBe(true)
-    expect([...container.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+    expect([...container.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual([
       '/',
-      '/chassis/',
+      '/chassis/'
     ])
   })
 
@@ -46,9 +46,9 @@ describe('BreadcrumbTrail', () => {
     const { container } = render(
       <BreadcrumbTrail breadcrumbs={TRAIL} placement="band" link={Routed} />
     )
-    expect([...container.querySelectorAll('[data-routed]')].map((a) => a.textContent)).toEqual([
+    expect([...container.querySelectorAll('[data-routed]')].map(a => a.textContent)).toEqual([
       'Reference',
-      'Chassis',
+      'Chassis'
     ])
   })
 })

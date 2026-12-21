@@ -15,7 +15,7 @@ import {
   readLockFile,
   serializeLock,
   toLockFile,
-  writeLockFile,
+  writeLockFile
 } from '../lib/proseFidelity'
 
 /**
@@ -59,7 +59,7 @@ const REPO = sourceFixture({
     ]
   `,
   'apps/demo/src/__tests__/Wizard.test.tsx': `bookQuote({ ${WM}, page: 1 }, 'In a test.')`,
-  'packages/ref/lib/facts.ts': `const hint = bookQuote({ ${WM}, page: 97 }, 'Structure Points.')`,
+  'packages/ref/lib/facts.ts': `const hint = bookQuote({ ${WM}, page: 97 }, 'Structure Points.')`
 })
 
 const DATA = fixture({
@@ -73,9 +73,9 @@ const DATA = fixture({
       actions: ['Fire Railgun'],
       content: [
         { type: 'paragraph', value: 'A magnetically propelled weapon.' },
-        { type: 'datavalues', value: [{ label: 'Damage', value: '9 SP' }] },
-      ],
-    },
+        { type: 'datavalues', value: [{ label: 'Damage', value: '9 SP' }] }
+      ]
+    }
   ],
   'actions.json': [{ id: 'act-1', name: 'Fire Railgun', content: [{ value: 'Make an attack.' }] }],
   'roll-tables.json': [
@@ -85,14 +85,14 @@ const DATA = fixture({
       source: 'Salvage Union Starter Set',
       booklet: 'CR',
       page: 12,
-      table: { '1': { value: 'It explodes.' }, '2-19': { value: '  ' } },
-    },
-  ],
+      table: { '1': { value: 'It explodes.' }, '2-19': { value: '  ' } }
+    }
+  ]
 })
 
 describe('collectProse', () => {
   const items = collectProse(DATA, REPO)
-  const keys = items.map((i) => i.key)
+  const keys = items.map(i => i.key)
 
   test('keys by entity id and path, so inserting a row moves no key', () => {
     expect(keys).toContain('systems.json#sys-1.content[0].value')
@@ -100,18 +100,18 @@ describe('collectProse', () => {
   })
 
   test('skips enums, ids, blank strings and the stat lines the dataset builds', () => {
-    expect(keys.some((k) => k.endsWith('.id') || k.endsWith('.source'))).toBe(false)
-    expect(keys.some((k) => k.includes('content[1]'))).toBe(false)
-    expect(keys.some((k) => k.includes('2-19'))).toBe(false)
+    expect(keys.some(k => k.endsWith('.id') || k.endsWith('.source'))).toBe(false)
+    expect(keys.some(k => k.includes('content[1]'))).toBe(false)
+    expect(keys.some(k => k.includes('2-19'))).toBe(false)
   })
 
   test('a roll-table row keeps the table field and its booklet anchor', () => {
-    const row = items.find((i) => i.key === 'roll-tables.json#rt-1.table.1.value')
+    const row = items.find(i => i.key === 'roll-tables.json#rt-1.table.1.value')
     expect(row?.anchors).toEqual([{ source: 'Salvage Union Starter Set', booklet: 'CR', page: 12 }])
   })
 
   test('an action inherits the anchors of what references it', () => {
-    const action = items.find((i) => i.key === 'actions.json#act-1.content[0].value')
+    const action = items.find(i => i.key === 'actions.json#act-1.content[0].value')
     expect(action?.anchors).toEqual([{ source: 'Salvage Union Workshop Manual', page: 180 }])
   })
 })
@@ -120,28 +120,28 @@ describe('collectQuotes', () => {
   const items = collectQuotes(REPO)
 
   test('a bookQuote is prose, keyed by file and call order, anchored where it says', () => {
-    expect(items.map((i) => [i.key, i.text, i.anchors])).toEqual([
+    expect(items.map(i => [i.key, i.text, i.anchors])).toEqual([
       [
         'apps/demo/src/Wizard.tsx#bookQuote[0]',
         'You start with 20 Tech 1 Scrap.',
-        [{ source: 'Salvage Union Workshop Manual', page: 94 }],
+        [{ source: 'Salvage Union Workshop Manual', page: 94 }]
       ],
       [
         'apps/demo/src/Wizard.tsx#bookQuote[1]',
         'Craft a Mech.',
-        [{ source: 'Salvage Union Workshop Manual', booklet: 'CR', page: 3 }],
+        [{ source: 'Salvage Union Workshop Manual', booklet: 'CR', page: 3 }]
       ],
       [
         'packages/ref/lib/facts.ts#bookQuote[0]',
         'Structure Points.',
-        [{ source: 'Salvage Union Workshop Manual', page: 97 }],
-      ],
+        [{ source: 'Salvage Union Workshop Manual', page: 97 }]
+      ]
     ])
-    expect(items.every((i) => i.kind === 'prose' && !i.structural)).toBe(true)
+    expect(items.every(i => i.kind === 'prose' && !i.structural)).toBe(true)
   })
 
   test('collectProse holds quotes to the lock with the dataset', () => {
-    expect(collectProse(DATA, REPO).map((i) => i.key)).toContain(
+    expect(collectProse(DATA, REPO).map(i => i.key)).toContain(
       'packages/ref/lib/facts.ts#bookQuote[0]'
     )
   })
@@ -152,7 +152,7 @@ describe('collectQuotes', () => {
       `bookQuote({ ${WM}, page: 9 }, text)`,
       `bookQuote({ ${WM} }, 'No page.')`,
       `bookQuote({ ...anchor, page: 9 }, 'Spread.')`,
-      `bookQuote(anchor, 'Not a literal.')`,
+      `bookQuote(anchor, 'Not a literal.')`
     ]
     for (const call of cases)
       expect(() => collectQuotes(sourceFixture({ 'apps/x/src/a.ts': `\n${call}` }))).toThrow(
@@ -176,7 +176,7 @@ describe('lock entries', () => {
       hash: '0123456789abcdef',
       stamp: '0123456789ab',
       verdict: 'unverified',
-      reason: 'paraphrase',
+      reason: 'paraphrase'
     } as const
     expect(parseLockEntry(formatLockEntry(e))).toEqual(e)
   })
@@ -211,7 +211,7 @@ describe('fidelityStamp', () => {
       fidelityStamp('Railgun', 'verbatim', undefined, ''),
       fidelityStamp('Railgun', 'verbatim', 'elsewhere', page),
       fidelityStamp('Railgun', 'unverified', 'no-match', page),
-      fidelityStamp('Rail gun', 'verbatim', undefined, page),
+      fidelityStamp('Rail gun', 'verbatim', undefined, page)
     ]
     expect(new Set([stamp, ...others]).size).toBe(others.length + 1)
   })
@@ -224,8 +224,8 @@ describe('compareWithLock', () => {
     $comment: comment,
     editions: { 'Core Book': 'Salvage Union Digital Edition 2.0a' },
     entries: Object.fromEntries(
-      items.map((i) => [i.key, `${proseHash(i.text)} 000000000000 verbatim`])
-    ),
+      items.map(i => [i.key, `${proseHash(i.text)} 000000000000 verbatim`])
+    )
   } as LockFile
 
   test('passes a lock that covers every string', () => {
@@ -242,18 +242,18 @@ describe('compareWithLock', () => {
     entries['systems.json#gone.name'] = `${proseHash('x')} 000000000000 verbatim`
     entries['systems.json#bad.name'] = 'verbatim'
     const d = compareWithLock(items, { ...full, entries })
-    expect(d.unverified.map((u) => [u.item.key, u.was?.hash])).toEqual([
+    expect(d.unverified.map(u => [u.item.key, u.was?.hash])).toEqual([
       [first.key, undefined],
-      [second.key, '0000000000000000'],
+      [second.key, '0000000000000000']
     ])
     expect(d.stale).toEqual(['systems.json#gone.name'])
-    expect(d.malformed.map((m) => m.key)).toEqual(['systems.json#bad.name'])
+    expect(d.malformed.map(m => m.key)).toEqual(['systems.json#bad.name'])
   })
 
   test('--prune drops only entries for strings that no longer exist', () => {
     const entries = {
       ...full.entries,
-      'systems.json#gone.name': `${proseHash('x')} 000000000000 verbatim`,
+      'systems.json#gone.name': `${proseHash('x')} 000000000000 verbatim`
     }
     expect(pruneLock({ ...full, entries }, items).entries).toEqual(full.entries)
   })
@@ -264,12 +264,12 @@ describe('compareWithLock', () => {
       $comment: 'hand-written',
       extra: 'x',
       editions: {
-        'Core Book': 'A magnetically propelled ballistic weapon that fires, at range, a slug.',
-      },
+        'Core Book': 'A magnetically propelled ballistic weapon that fires, at range, a slug.'
+      }
     } as LockFile
     expect(
       compareWithLock(items, bad)
-        .malformed.map((m) => m.key)
+        .malformed.map(m => m.key)
         .sort()
     ).toEqual(['$comment', 'editions.Core Book', 'extra'])
   })
@@ -278,7 +278,7 @@ describe('compareWithLock', () => {
 test('serializeLock sorts keys and writes one entry per line', () => {
   const out = serializeLock({
     editions: { b: '2', a: '1' },
-    entries: { 'z#1.name': 'x', 'a#1.name': 'y' },
+    entries: { 'z#1.name': 'x', 'a#1.name': 'y' }
   })
   expect(out.indexOf('"a#1.name"')).toBeLessThan(out.indexOf('"z#1.name"'))
   expect(out).toContain('\n    "a#1.name": "y",\n')
@@ -301,19 +301,16 @@ describe('the lock file on disk', () => {
     const entries = new Map([
       [
         'systems/b@stat',
-        { hash: 'bbbbbbbbbbbb', stamp: '222222222222', verdict: 'verbatim' as const },
+        { hash: 'bbbbbbbbbbbb', stamp: '222222222222', verdict: 'verbatim' as const }
       ],
-      [
-        'abilities/a',
-        { hash: 'aaaaaaaaaaaa', stamp: '111111111111', verdict: 'verbatim' as const },
-      ],
+      ['abilities/a', { hash: 'aaaaaaaaaaaa', stamp: '111111111111', verdict: 'verbatim' as const }]
     ])
     writeLockFile(toLockFile({ editions: { 'Core Book': 'Edition 2.0a' }, entries }), path)
     const read = readLockFile(path)
     expect(read?.editions).toEqual({ 'Core Book': 'Edition 2.0a' })
     expect(read?.entries).toEqual({
       'abilities/a': 'aaaaaaaaaaaa 111111111111 verbatim',
-      'systems/b@stat': 'bbbbbbbbbbbb 222222222222 verbatim',
+      'systems/b@stat': 'bbbbbbbbbbbb 222222222222 verbatim'
     })
     // Written sorted, so the committed file diffs one entry at a time.
     const keys = Object.keys(read?.entries ?? {})

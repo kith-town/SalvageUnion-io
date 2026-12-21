@@ -34,7 +34,7 @@ function salvageValueOf(entity: RefEntity | null): number | null {
 
 /** The threat read of an encounter against a crew (`threatRead`, Core Book p.255). */
 export function encounterThreat(encounter: Encounter, crew: Crew): ThreatRead {
-  return threatRead(encounter, crew, (o) => techLevelOf(opponentAsTray(o).entity))
+  return threatRead(encounter, crew, o => techLevelOf(opponentAsTray(o).entity))
 }
 
 /** "Tech 2", or "Tech 1–3" for a spread. */
@@ -81,7 +81,7 @@ function bioSalvageOf(opponent: EncounterOpponent, entity: RefEntity | null): nu
 const names = (value: unknown): string[] =>
   Array.isArray(value)
     ? value
-        .map((v) => (typeof v === 'object' && v !== null && 'name' in v ? v.name : null))
+        .map(v => (typeof v === 'object' && v !== null && 'name' in v ? v.name : null))
         .filter((n): n is string => typeof n === 'string')
     : []
 
@@ -103,8 +103,8 @@ export function spoilsOf(encounter: Encounter): Spoil[] {
           opponent,
           chassis: { name: entity.name, techLevel, salvageValue },
           systems: pattern !== null && 'systems' in pattern ? names(pattern.systems) : [],
-          modules: pattern !== null && 'modules' in pattern ? names(pattern.modules) : [],
-        },
+          modules: pattern !== null && 'modules' in pattern ? names(pattern.modules) : []
+        }
       ]
     }
     const bioSalvage = bioSalvageOf(opponent, entity)
@@ -112,7 +112,7 @@ export function spoilsOf(encounter: Encounter): Spoil[] {
     const wreck = wreckOf(opponent.refSchema, entity as Record<string, unknown> | null, [])
     if (wreck?.kind !== 'scrap') return []
     return [
-      { kind: 'scrap', opponent, salvageValue: wreck.salvageValue, techLevel: wreck.techLevel },
+      { kind: 'scrap', opponent, salvageValue: wreck.salvageValue, techLevel: wreck.techLevel }
     ]
   })
 }
@@ -126,6 +126,6 @@ export function crawlerTech(
   listing: Pick<GameListing, 'crawlers' | 'primaryCrawlerId'> | undefined
 ): number | undefined {
   const primary =
-    listing?.crawlers.find((c) => c._id === listing.primaryCrawlerId) ?? listing?.crawlers[0]
+    listing?.crawlers.find(c => c._id === listing.primaryCrawlerId) ?? listing?.crawlers[0]
   return parseCrawlerTechLevel((primary?.body as { techLevel?: unknown } | undefined)?.techLevel)
 }

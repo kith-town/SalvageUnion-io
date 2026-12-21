@@ -54,7 +54,7 @@ export function DowntimeStepNav({
   onEnd,
   onAdvance,
   endEarly = false,
-  forward,
+  forward
 }: DowntimeStepNavProps) {
   // The last step's way on is End Downtime itself.
   const last = step >= count - 1

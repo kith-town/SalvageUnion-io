@@ -74,5 +74,5 @@ export const referenceCopy = messages({
   buildAPilot: 'Build a Pilot',
   buildAMech: 'Build a Mech',
   buildACrawler: 'Build a crawler',
-  orPlayTheStarterSet: 'Or play the Starter Set',
+  orPlayTheStarterSet: 'Or play the Starter Set'
 })

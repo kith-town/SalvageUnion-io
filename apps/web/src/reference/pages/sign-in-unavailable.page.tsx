@@ -14,13 +14,13 @@ function page(): PageResult {
     meta: {
       title: pageTitle(componentsCopy('signInUnavailable')),
       description: componentsCopy('signInUnavailableBody'),
-      noindex: true,
+      noindex: true
     },
-    children: <SignInUnavailable />,
+    children: <SignInUnavailable />
   }
 }
 
 export const signInUnavailablePage: PageModule = {
   pattern: '/sign-in-unavailable',
-  page,
+  page
 }

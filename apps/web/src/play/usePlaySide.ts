@@ -57,7 +57,7 @@ export function useSideFeed({
   alerts,
   events,
   proposals,
-  logged,
+  logged
 }: Pick<FeedSources, 'rolls' | 'alerts' | 'events' | 'proposals'> & {
   target: PlayScreen
   /** Who the Feed and the Game's log say rolled from this screen. */
@@ -75,12 +75,12 @@ export function useSideFeed({
   const screen = `${target.gameId ?? 'solo'}:${target.pilotId ?? 'mediator'}`
   useRollScreen(screen)
   const log = usePlayRollLog()
-  const mine = log.filter((roll) =>
+  const mine = log.filter(roll =>
     target.gameId === null ? roll.screen === screen : roll.at >= openedAt
   )
   const viewerId = useViewerId()
   // Solo, the Feed opens with the last visit, under "Last time" (r7 A8).
-  const before = Math.min(openedAt, ...mine.map((roll) => roll.at))
+  const before = Math.min(openedAt, ...mine.map(roll => roll.at))
   const last = useSoloLastTime(
     logged?.pilot ?? null,
     logged?.mech ?? null,
@@ -95,7 +95,7 @@ export function useSideFeed({
     mine,
     rollerName,
     viewerId,
-    last,
+    last
   })
   return { gameId: target.gameId, binding, channel, dispatch, entries }
 }
@@ -122,9 +122,9 @@ export function usePlaySide({ target, play }: PlayColumnProps): PlaySide {
             {
               id: mech.id,
               name: mech.name,
-              vitals: mechNumbers(mech, play.seat?.seat.activeEffects ?? []),
-            },
-          ]),
+              vitals: mechNumbers(mech, play.seat?.seat.activeEffects ?? [])
+            }
+          ])
     ],
     !inGame
   )
@@ -140,7 +140,7 @@ export function usePlaySide({ target, play }: PlayColumnProps): PlaySide {
     channel: inGame
       ? {
           owner: { kind: 'game', gameName: target.gameName },
-          mayBind: mayBindChannel({ mediator: target.mediator }),
+          mayBind: mayBindChannel({ mediator: target.mediator })
         }
       : { owner: { kind: 'solo' }, mayBind: true },
     logged: inGame
@@ -153,7 +153,7 @@ export function usePlaySide({ target, play }: PlayColumnProps): PlaySide {
                   kind: 'pilot',
                   id: play.pilot.id,
                   name: pilotLabel(play.pilot),
-                  defaults: logDefaults({ kind: 'pilot', entity: play.pilot, crawler: null }),
+                  defaults: logDefaults({ kind: 'pilot', entity: play.pilot, crawler: null })
                 },
           mech:
             mech === null
@@ -165,14 +165,14 @@ export function usePlaySide({ target, play }: PlayColumnProps): PlaySide {
                   defaults: logDefaults({
                     kind: 'mech',
                     entity: mech,
-                    pilotAbilities: play.pilot?.abilities,
-                  }),
-                },
+                    pilotAbilities: play.pilot?.abilities
+                  })
+                }
         },
     rolls: inGame ? feed.rolls : null,
     alerts: inGame ? feed.alerts : [],
     events: inGame ? feed.events : null,
-    proposals: inGame ? feed.proposals : [],
+    proposals: inGame ? feed.proposals : []
   })
   return { ...side, feed, seats: sources.seats }
 }

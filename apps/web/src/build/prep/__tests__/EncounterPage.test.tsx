@@ -44,20 +44,20 @@ const AMBUSH: Encounter = {
       refName: 'Raider',
       name: 'Raider',
       maxHp: 3,
-      statKind: 'hp',
-    },
+      statKind: 'hp'
+    }
   ],
   tables: ['Morale'],
   notes: 'Behind the crusher.',
   createdAt: NOW,
-  updatedAt: NOW,
+  updatedAt: NOW
 }
 
 function connection(canWrite = true): SyncState {
   return {
     status: canWrite ? 'live' : 'offline',
     canWrite,
-    outdated: false,
+    outdated: false
   }
 }
 
@@ -88,7 +88,7 @@ afterEach(() => {
 async function settle(done: () => boolean = () => false): Promise<void> {
   for (let i = 0; i < 40 && !done(); i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
 }
@@ -116,7 +116,7 @@ async function click(el: HTMLElement) {
 async function editField(label: string, value: string) {
   await click(screen.getByRole('button', { name: `Edit ${label}` }))
   const input = screen.getByLabelText(new RegExp(label, 'i'), {
-    selector: 'input, textarea',
+    selector: 'input, textarea'
   }) as HTMLInputElement
   await act(async () => {
     fireEvent.change(input, { target: { value } })
@@ -302,7 +302,7 @@ describe('an encounter page', () => {
     await settle(() => current()?.opposition.length === 2)
     expect(screen.queryByRole('alertdialog')).toBeNull()
     // The first reads "Raider 1" once a second is added (r4 D5).
-    expect(current()?.opposition.map((o) => o.name)).toEqual(['Raider 1', 'Raider 2'])
+    expect(current()?.opposition.map(o => o.name)).toEqual(['Raider 1', 'Raider 2'])
   })
 
   test('three presses of + are three of the same opponent (r8 B11)', async () => {
@@ -315,11 +315,11 @@ describe('an encounter page', () => {
       await settle(() => current()?.opposition.length === n)
     }
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(current()?.opposition.map((o) => o.name)).toEqual([
+    expect(current()?.opposition.map(o => o.name)).toEqual([
       'Raider 1',
       'Raider 2',
       'Raider 3',
-      'Raider 4',
+      'Raider 4'
     ])
   })
 
@@ -359,7 +359,7 @@ describe('an encounter page', () => {
       await settle(() => refuse.mock.calls.length >= 2)
       // One macrotask, so a rejection with no handler has been reported.
       await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0))
+        await new Promise(resolve => setTimeout(resolve, 0))
       })
       expect(refuse.mock.calls.length).toBe(2)
       expect(unhandled).toEqual([])
@@ -403,7 +403,7 @@ describe('the Encounters shelf', () => {
     await renderShelf()
     await click(screen.getByRole('button', { name: '+ New encounter' }))
     await settle(() => assigned.length > 0)
-    const made = useEncounters.getState().encounters.find((e) => e.id !== 'enc-1')
+    const made = useEncounters.getState().encounters.find(e => e.id !== 'enc-1')
     expect(made?.name).toBe('New encounter')
     expect(assigned).toEqual([`/encounters/${made?.id}`])
     expect(useSheetModeStore.getState().editing).toBe(true)
@@ -414,7 +414,7 @@ describe('the Encounters shelf', () => {
     await renderShelf()
     await click(screen.getByRole('button', { name: '+ New encounter' }))
     await settle(() => assigned.length > 0)
-    const made = useEncounters.getState().encounters.find((e) => e.id !== 'enc-1')
+    const made = useEncounters.getState().encounters.find(e => e.id !== 'enc-1')
     cleanup()
     await renderPage(made?.id)
     const field = screen.getByLabelText(/name/i, { selector: 'input' }) as HTMLInputElement
@@ -433,7 +433,7 @@ describe('the Encounters shelf', () => {
     // No confirm stands between the press and the copy.
     expect(screen.queryByRole('alertdialog')).toBeNull()
     await settle(() => useEncounters.getState().encounters.length === 2)
-    const copy = useEncounters.getState().encounters.find((e) => e.id !== 'enc-1')
+    const copy = useEncounters.getState().encounters.find(e => e.id !== 'enc-1')
     expect(copy?.name).toBe('Ambush 2')
     await settle(() => screen.queryByRole('button', { name: 'Open the copy' }) !== null)
     await click(screen.getByRole('button', { name: 'Open the copy' }))
@@ -450,7 +450,7 @@ describe('the Encounters shelf', () => {
     expect(
       useEncounters
         .getState()
-        .encounters.map((e) => e.name)
+        .encounters.map(e => e.name)
         .sort()
     ).toEqual(['Ambush', 'Ambush 2', 'Ambush 3'])
   })

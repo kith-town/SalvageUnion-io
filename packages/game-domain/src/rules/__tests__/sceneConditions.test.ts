@@ -17,7 +17,7 @@ import {
   sceneConditionText,
   sceneHeatScale,
   sceneHourCost,
-  sceneHourTables,
+  sceneHourTables
 } from '../sceneConditions'
 
 describe('sceneHeatScale', () => {
@@ -54,7 +54,7 @@ describe('scaleHeat', () => {
       heatCap: 10,
       currentSP: 10,
       roll: () => 20,
-      gain: pushHeatAt(2),
+      gain: pushHeatAt(2)
     })
     expect(nextHeat).toBe(7)
   })
@@ -68,7 +68,7 @@ describe('sceneHourCost', () => {
       heatCheck: true,
       tables: [],
       injuries: [],
-      from: ['Radiation Storm'],
+      from: ['Radiation Storm']
     })
   })
 
@@ -76,7 +76,7 @@ describe('sceneHourCost', () => {
     expect(sceneHourCost(['radiation-storm'], 'pilot')).toMatchObject({
       damage: 0,
       injuries: ['major'],
-      from: ['Radiation Storm'],
+      from: ['Radiation Storm']
     })
   })
 
@@ -84,7 +84,7 @@ describe('sceneHourCost', () => {
     expect(sceneHourCost(['freezing'], 'mech')).toMatchObject({ tables: ['Freezing'] })
     expect(sceneHourCost(['freezing'], 'pilot')).toMatchObject({
       damage: 2,
-      injuries: ['minor'],
+      injuries: ['minor']
     })
   })
 
@@ -109,7 +109,7 @@ describe('the rest of the catalogue', () => {
 
   test('a condition reads its rules text from its keyword, verbatim', () => {
     expect(sceneConditionText(SCENE_CONDITIONS['low-visibility'])).toEqual([
-      'Pilots can only see and target at Close Range, unless they have other means of vision.',
+      'Pilots can only see and target at Close Range, unless they have other means of vision.'
     ])
     expect(sceneConditionText(SCENE_CONDITIONS['radiation-storm'])).toHaveLength(4)
   })
@@ -120,9 +120,10 @@ describe('the rest of the catalogue', () => {
   })
 
   test('conditions come back in catalogue order, once each', () => {
-    expect(sceneConditionsOf(['freezing', 'radiation-storm', 'freezing']).map((c) => c.id)).toEqual(
-      ['radiation-storm', 'freezing']
-    )
+    expect(sceneConditionsOf(['freezing', 'radiation-storm', 'freezing']).map(c => c.id)).toEqual([
+      'radiation-storm',
+      'freezing'
+    ])
   })
 
   test('every id has its entry, its keyword and its tables in the data', () => {

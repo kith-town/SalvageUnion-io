@@ -24,7 +24,7 @@ export type NpcAction = {
 }
 
 function actionsOf(entity: RefMetaEntity): RefMetaAction[] {
-  return (SalvageUnionReference.resolveActions(entity) ?? []).filter((a) => !a.hidden)
+  return (SalvageUnionReference.resolveActions(entity) ?? []).filter(a => !a.hidden)
 }
 
 /** A pattern's System or Module by its printed name. */
@@ -51,7 +51,7 @@ export function npcActions(npc: Pick<TrayNpc, 'id' | 'entity' | 'pattern'>): Npc
   const entity: RefEntity | null = npc.entity
   if (entity === null) return []
   const owners: { source: string; item: RefMetaEntity }[] = [
-    { source: 'name' in entity ? String(entity.name) : 'NPC', item: entity as RefMetaEntity },
+    { source: 'name' in entity ? String(entity.name) : 'NPC', item: entity as RefMetaEntity }
   ]
   for (const schema of ['systems', 'modules'] as const) {
     for (const name of installed(npc.pattern, schema)) {
@@ -66,7 +66,7 @@ export function npcActions(npc: Pick<TrayNpc, 'id' | 'entity' | 'pattern'>): Npc
         name: action.name,
         type: actionTypeOf(action),
         action,
-        source,
+        source
       })
     )
   )
@@ -79,7 +79,7 @@ export function npcActions(npc: Pick<TrayNpc, 'id' | 'entity' | 'pattern'>): Npc
 /** The Uses a limited action has (its `Uses` trait), or null for an unlimited one (r8 B3). */
 export function usesOf(action: RefMetaAction): number | null {
   const traits = (action as { traits?: { type?: unknown; amount?: unknown }[] }).traits ?? []
-  const uses = traits.find((t) => t.type === 'Uses' && typeof t.amount === 'number')
+  const uses = traits.find(t => t.type === 'Uses' && typeof t.amount === 'number')
   return uses === undefined ? null : (uses.amount as number)
 }
 

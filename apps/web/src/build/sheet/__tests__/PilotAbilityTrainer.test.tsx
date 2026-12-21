@@ -31,7 +31,7 @@ const pilot: Pilot = {
   currentAP: 5,
   trainingPoints: 1,
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 test('what can be learned now comes first; the rest wait under Not yet, each with why', () => {
@@ -59,7 +59,7 @@ test('what can be learned now comes first; the rest wait under Not yet, each wit
 test('Spend TP refuses what the Pilot cannot afford: its + is off, the sheet’s stays free', () => {
   const broke: Pilot = { ...pilot, trainingPoints: 0 }
   const shortRows = (dialog: HTMLElement) =>
-    [...dialog.querySelectorAll<HTMLElement>('.su-searcher__item')].filter((row) =>
+    [...dialog.querySelectorAll<HTMLElement>('.su-searcher__item')].filter(row =>
       row.textContent?.includes('Short of TP')
     )
   const view = render(

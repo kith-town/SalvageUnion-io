@@ -3,7 +3,7 @@ import {
   getChassisAbilities,
   isChassis,
   resolveTable,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import type { Down } from '../referenceEntity/card/cardChrome'
 import { conditionOf } from '../referenceEntity/card/cardChrome'
@@ -28,7 +28,7 @@ function peekChassisName(entity: RefEntity): string | undefined {
   if (schemaOf(entity) !== 'actions') return undefined
   if (!JSON.stringify(entity).includes('[(CHASSIS)]')) return undefined
   try {
-    const owners = SalvageUnionReference.findAllIn('chassis', (chassis) =>
+    const owners = SalvageUnionReference.findAllIn('chassis', chassis =>
       (chassis.chassisAbilities ?? []).includes(entity.name)
     )
     return owners.length === 1 && owners[0] ? owners[0].name : ANY_CHASSIS
@@ -87,7 +87,7 @@ const ROW_STATS: never[] = []
 export function PeekCard({
   entity,
   down = false,
-  fromRow = false,
+  fromRow = false
 }: {
   entity: RefEntity
   down?: Down
@@ -176,7 +176,7 @@ export function PeekEntity({
   entity,
   down = false,
   size,
-  fromRow = false,
+  fromRow = false
 }: {
   entity: RefEntity
   down?: Down

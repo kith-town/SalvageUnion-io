@@ -43,7 +43,7 @@ export const CHIP_CLASSES = [
   'cost',
   'state',
   'uses',
-  'menu',
+  'menu'
 ] as const
 
 export type ChipClass = (typeof CHIP_CLASSES)[number]

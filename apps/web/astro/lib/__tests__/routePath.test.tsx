@@ -15,7 +15,7 @@ import { documentHtml } from './pages'
 
 const ASSETS: PageAssets = {
   stylesheet: { href: '/assets/base-CAFEBABE.css' },
-  built: { 'src/assets/map.webp': '/assets/map-F00D.webp' },
+  built: { 'src/assets/map.webp': '/assets/map-F00D.webp' }
 }
 
 /** A page module that records the context it was called with. */
@@ -27,11 +27,11 @@ function spyPage<Params extends Record<string, string>, Props>(
     contexts,
     module: {
       ...module,
-      page: (ctx) => {
+      page: ctx => {
         contexts.push(ctx)
         return { meta: { title: 'spy' }, children: <p>spy</p> }
-      },
-    },
+      }
+    }
   }
 }
 
@@ -62,7 +62,7 @@ describe('fillPattern', () => {
       fillPattern('/[schemaId]/[itemId]/pattern/[patternId]', {
         schemaId: 'chassis',
         itemId: 'aegis',
-        patternId: 'scrapper',
+        patternId: 'scrapper'
       })
     ).toBe('/chassis/aegis/pattern/scrapper')
   })
@@ -86,10 +86,10 @@ describe('astroPaths', () => {
   it('carries each path’s props under `props.page`', () => {
     const paths = astroPaths(() => [
       { params: { schemaId: 'chassis' }, props: { label: 'Chassis' } },
-      { params: { schemaId: 'systems' }, props: { label: 'Systems' } },
+      { params: { schemaId: 'systems' }, props: { label: 'Systems' } }
     ])
-    expect(paths.map((path) => path.params.schemaId)).toEqual(['chassis', 'systems'])
-    expect(paths.map((path) => path.props.page.label)).toEqual(['Chassis', 'Systems'])
+    expect(paths.map(path => path.params.schemaId)).toEqual(['chassis', 'systems'])
+    expect(paths.map(path => path.props.page.label)).toEqual(['Chassis', 'Systems'])
   })
 
   it('emits nothing for a module whose getStaticPaths returns nothing', () => {
@@ -102,8 +102,8 @@ describe('the RouteContext a page is handed', () => {
     const { module, contexts } = spyPage<{ schemaId: string; itemId: string }, { rank: number }>({
       pattern: '/[schemaId]/[itemId]',
       getStaticPaths: () => [
-        { params: { schemaId: 'chassis', itemId: 'aegis' }, props: { rank: 3 } },
-      ],
+        { params: { schemaId: 'chassis', itemId: 'aegis' }, props: { rank: 3 } }
+      ]
     })
 
     renderAll(module)

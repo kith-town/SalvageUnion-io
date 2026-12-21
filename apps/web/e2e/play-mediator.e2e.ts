@@ -6,7 +6,7 @@ import {
   gameState,
   openPlay,
   playDoor,
-  situation,
+  situation
 } from './_play'
 import { createGame, joinByInvite, makeInviteLink, secondAccount } from './_table'
 import { expect, test } from './fixtures'
@@ -48,7 +48,7 @@ const GAME = 'The Rust Belt Run'
  */
 function seat(page: Page) {
   return page.getByRole('list', { name: 'Seats' }).getByRole('button', {
-    name: /^(?:.+ \(Mech\), )?Sparks(?: \(Pilot\))?, /,
+    name: /^(?:.+ \(Mech\), )?Sparks(?: \(Pilot\))?, /
   })
 }
 
@@ -105,7 +105,7 @@ test(
 
       const accept = player.page.getByRole('button', {
         // From what the sheet holds to what is asked (r2 C7); its sender by name (r8 A4).
-        name: /^Accept: .+ proposes .*HP \d+ → 4/,
+        name: /^Accept: .+ proposes .*HP \d+ → 4/
       })
       await expect(accept).toBeVisible({ timeout: 20_000 })
       // The reason reads on the Feed's own line; the notice over the bar says it too.
@@ -146,7 +146,7 @@ test(
       // Steps nobody can act in pass by themselves (r7 D3): no Scrap carried and
       // no crawler, so the table moves past Tally Salvage and Upkeep to Restore.
       await expect(page.getByRole('heading', { name: /^Downtime · Step 3 of \d+$/ })).toBeVisible({
-        timeout: 20_000,
+        timeout: 20_000
       })
       await expect(
         player.page.getByRole('heading', { name: /^Downtime · Step 3 of \d+$/ })
@@ -162,7 +162,7 @@ test(
 
       // Every seat done, it moves on by itself, past Trade and Craft (no crawler), to step 6.
       await expect(gameState(page).getByRole('button', { name: 'Downtime · Step 6' })).toBeVisible({
-        timeout: 20_000,
+        timeout: 20_000
       })
       await expect(
         page.getByText(/^Moved on by itself, nothing left to do: .*3 Restore/)
@@ -180,7 +180,7 @@ test(
       await gameState(page).getByRole('button', { name: 'Scene' }).click()
       await page.getByRole('alertdialog').getByRole('button', { name: 'End Downtime' }).click()
       await expect(gameState(page).getByRole('button', { name: 'Begin Downtime' })).toBeVisible({
-        timeout: 15_000,
+        timeout: 15_000
       })
       await expect(situation(player.page).getByRole('button', { name: 'On foot' })).toHaveAttribute(
         'aria-pressed',

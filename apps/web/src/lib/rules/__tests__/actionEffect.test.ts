@@ -14,27 +14,27 @@ const KINDS = ['Abilities', 'Equipment', 'Systems', 'Modules'] as const
 
 /** Every action the book's abilities, equipment, systems and modules grant. */
 function everyAction(): RefMetaAction[] {
-  return KINDS.flatMap((kind) =>
+  return KINDS.flatMap(kind =>
     SalvageUnionReference[kind]
       .all()
-      .flatMap((entity) => SalvageUnionReference.resolveActions(entity) ?? [])
+      .flatMap(entity => SalvageUnionReference.resolveActions(entity) ?? [])
   )
 }
 
 /** An ability's action, by the ability's slug and the action's name. */
 function abilityAction(slug: string, name: string): RefMetaAction {
-  const ability = SalvageUnionReference.Abilities.all().find((a) => getEntitySlug(a) === slug)
+  const ability = SalvageUnionReference.Abilities.all().find(a => getEntitySlug(a) === slug)
   const action = ability
-    ? (SalvageUnionReference.resolveActions(ability) ?? []).find((a) => a.name === name)
+    ? (SalvageUnionReference.resolveActions(ability) ?? []).find(a => a.name === name)
     : undefined
   if (!action) throw new Error(`no action ${name} on ${slug}`)
   return action
 }
 
 const paragraphs = (action: RefMetaAction) =>
-  (action.content ?? []).flatMap((block) => (typeof block.value === 'string' ? [block.value] : []))
+  (action.content ?? []).flatMap(block => (typeof block.value === 'string' ? [block.value] : []))
 const effectText = (action: RefMetaAction) =>
-  actionEffect(action).flatMap((block) => (typeof block.value === 'string' ? [block.value] : []))
+  actionEffect(action).flatMap(block => (typeof block.value === 'string' ? [block.value] : []))
 const words = (text: string) => text.split(/\s+/).filter(Boolean)
 
 describe('what the effect leaves out', () => {
@@ -62,7 +62,7 @@ describe('what the effect leaves out', () => {
     for (const left of [
       /You construct an immobile Auto-Turret/,
       /A\.I\. Personality/,
-      /upgraded along with/,
+      /upgraded along with/
     ]) {
       expect(whole).toMatch(left)
       expect(effect).not.toMatch(left)
@@ -74,12 +74,12 @@ describe('what the effect leaves out', () => {
 
   test('a rule that names no number still stays: Downtime, an Ability, a Tech Level', () => {
     const acquisition = abilityAction('mech-acquisition', 'Mech Acquisition')
-    expect(effectText(acquisition).some((text) => /^During Downtime/.test(text))).toBe(true)
+    expect(effectText(acquisition).some(text => /^During Downtime/.test(text))).toBe(true)
   })
 
   test('an action its chips say in full has no effect text', () => {
     const bare = everyAction().filter(
-      (action) => action.damage !== undefined && effectText(action).length === 0
+      action => action.damage !== undefined && effectText(action).length === 0
     )
     expect(bare.length).toBeGreaterThan(0)
   })
@@ -98,7 +98,7 @@ describe('the book’s words are never changed, only left out', () => {
           continue
         }
         const tags = block.notInPlay ?? []
-        if (tags.some((t) => t.text === undefined)) continue
+        if (tags.some(t => t.text === undefined)) continue
         let text = block.value
         for (const t of tags) text = text.replace(t.text ?? '', '')
         if (tags.length === 0) expected.push([block.value])
@@ -106,7 +106,7 @@ describe('the book’s words are never changed, only left out', () => {
       }
       const kept = actionEffect(action).map((block): (string | undefined)[] => {
         if (typeof block.value !== 'string') return [undefined]
-        const tagged = (action.content ?? []).find((b) => b === block) === undefined
+        const tagged = (action.content ?? []).find(b => b === block) === undefined
         return tagged ? words(block.value) : [block.value]
       })
       expect(kept, action.name).toEqual(expected)
@@ -143,15 +143,15 @@ describe('actionPicks: the options chosen on an action, as its row says them', (
           value: 'rounds',
           label: 'High Calibre Rounds',
           description:
-            'You may spend 2 AP to automatically hit. It deals an additional 2 SP damage.',
-        },
-      ],
-    },
+            'You may spend 2 AP to automatically hit. It deals an additional 2 SP damage.'
+        }
+      ]
+    }
   } as unknown as RefObjectChoice
 
   test('a pick the chips already carry is its label alone', () => {
     expect(actionPicks([choice], { modification: ['scope'] })).toEqual([
-      { choice: 'Modification', label: 'Scope' },
+      { choice: 'Modification', label: 'Scope' }
     ])
   })
 
@@ -160,15 +160,15 @@ describe('actionPicks: the options chosen on an action, as its row says them', (
       {
         choice: 'Modification',
         label: 'High Calibre Rounds',
-        text: 'You may spend 2 AP to automatically hit.',
-      },
+        text: 'You may spend 2 AP to automatically hit.'
+      }
     ])
   })
 
   test('nothing picked, nothing said; an unknown value reads as itself', () => {
     expect(actionPicks([choice], {})).toEqual([])
     expect(actionPicks([choice], { modification: ['custom'] })).toEqual([
-      { choice: 'Modification', label: 'custom' },
+      { choice: 'Modification', label: 'custom' }
     ])
   })
 })

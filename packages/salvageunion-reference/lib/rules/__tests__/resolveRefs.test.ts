@@ -10,7 +10,7 @@ import {
   resolveCrawlerRef,
   resolveInstalledRef,
   resolveModuleRef,
-  resolveSystemRef,
+  resolveSystemRef
 } from '../resolveRefs'
 
 const first = <T>(rows: readonly T[]): T => {

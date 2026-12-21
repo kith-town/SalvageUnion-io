@@ -66,8 +66,8 @@ describe('back live', () => {
     setSyncStatus('live')
 
     expect(await flushOutbox()).toEqual([])
-    expect(sent().map((op) => [op.unitId, op.patch.callsign, op.patch.name])).toEqual([
-      ['p1', 'Two', 'Renamed'],
+    expect(sent().map(op => [op.unitId, op.patch.callsign, op.patch.name])).toEqual([
+      ['p1', 'Two', 'Renamed']
     ])
     expect(await flushOutbox()).toEqual([])
     expect(sent()).toHaveLength(1)
@@ -99,7 +99,7 @@ describe('back live', () => {
     await useUnits.getState().update('pilot', 'p1', { callsign: 'Offline' }, TXN)
     setSyncStatus('live')
     await flushOutbox()
-    expect(roomOps.map((batch) => batch.replayed)).toEqual([true])
+    expect(roomOps.map(batch => batch.replayed)).toEqual([true])
   })
 
   test('an edit made while its op is in flight goes up as an op of its own', async () => {
@@ -133,15 +133,15 @@ describe('back live', () => {
     await units.adopt('pilot', pilotFixture({ id: 'p2', callsign: 'Away', gameId: 'g-gone' }))
     await units.update('pilot', 'p2', { callsign: 'Stuck' }, TXN)
     await units.update('pilot', 'p1', { callsign: 'Shelf' }, TXN)
-    roomAnswer.open = (gameId) => gameId !== 'g-gone'
+    roomAnswer.open = gameId => gameId !== 'g-gone'
     setSyncStatus('live')
 
     expect(await flushOutbox()).toEqual([])
-    expect(sent().map((op) => op.patch.callsign)).toEqual(['Shelf'])
+    expect(sent().map(op => op.patch.callsign)).toEqual(['Shelf'])
 
     acceptingRooms()
     await flushOutbox()
-    expect(sent().map((op) => op.patch.callsign)).toEqual(['Stuck'])
+    expect(sent().map(op => op.patch.callsign)).toEqual(['Stuck'])
   })
 
   test('an op for a Game the player is no longer in is told as declined, and dropped', async () => {
@@ -149,12 +149,12 @@ describe('back live', () => {
     await units.adopt('pilot', pilotFixture({ id: 'p2', callsign: 'Away', gameId: 'g-gone' }))
     await units.update('pilot', 'p2', { callsign: 'Lost' }, TXN)
     await units.update('pilot', 'p1', { callsign: 'Shelf' }, TXN)
-    roomAnswer.open = (gameId) => gameId !== 'g-gone'
+    roomAnswer.open = gameId => gameId !== 'g-gone'
     holdGames(['g-other'])
     setSyncStatus('live')
 
     expect(await flushOutbox()).toEqual(['its Game has ended, or you are no longer in it'])
-    expect(sent().map((op) => op.patch.callsign)).toEqual(['Shelf'])
+    expect(sent().map(op => op.patch.callsign)).toEqual(['Shelf'])
 
     acceptingRooms()
     expect(await flushOutbox()).toEqual([])
@@ -171,6 +171,6 @@ describe('back live', () => {
 
     acceptingRooms()
     expect(await flushOutbox()).toEqual([])
-    expect(sent().map((op) => op.patch.callsign)).toEqual(['Kept'])
+    expect(sent().map(op => op.patch.callsign)).toEqual(['Kept'])
   })
 })

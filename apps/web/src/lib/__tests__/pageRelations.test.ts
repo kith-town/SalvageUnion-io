@@ -14,7 +14,7 @@ import {
   isBioTitanPattern,
   provenancePrintings,
   resolveProvenance,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import { bookHrefs } from '../bookHref'
 import { buildChapters } from '../chapters'
@@ -39,8 +39,8 @@ function listedOn(schema: string, entity: RefEntity, key?: string): Set<string> 
   if (known) return known
   const refs = new Set(
     relationsFor(schema, entity)
-      .filter((relation) => !key || relation.key.startsWith(key))
-      .flatMap((relation) => relation.rows.map((row) => idOf(row.ref)))
+      .filter(relation => !key || relation.key.startsWith(key))
+      .flatMap(relation => relation.rows.map(row => idOf(row.ref)))
   )
   listed.set(memo, refs)
   return refs
@@ -48,7 +48,7 @@ function listedOn(schema: string, entity: RefEntity, key?: string): Set<string> 
 
 const idOf = (ref: EntityRef) => (ref.pattern ? `${ref.id}:${ref.pattern}` : ref.id)
 
-const pageSchemas = buildChapters().flatMap((chapter) => chapter.rows.map((row) => row.schemaId))
+const pageSchemas = buildChapters().flatMap(chapter => chapter.rows.map(row => row.schemaId))
 
 describe('E26: a cross-reference goes both ways', () => {
   test("a pattern's loadout links each part, and each part's Page lists the pattern", () => {
@@ -75,19 +75,19 @@ describe('E26: a cross-reference goes both ways', () => {
       const n = getTechLevel(level as RefMetaEntity)
       const listed = listedOn('tech-levels', level)
       const atLevel = pageSchemas
-        .filter((schema) => schema !== 'tech-levels')
-        .flatMap((schema) => all(schema))
-        .filter((entity) => getTechLevel(entity as RefMetaEntity) === n)
-      expect(new Set(atLevel.map((entity) => entity.id))).toEqual(listed)
+        .filter(schema => schema !== 'tech-levels')
+        .flatMap(schema => all(schema))
+        .filter(entity => getTechLevel(entity as RefMetaEntity) === n)
+      expect(new Set(atLevel.map(entity => entity.id))).toEqual(listed)
       // The chip's link is the level named so (`factRef`, factRefs.test.ts).
       expect(level.name).toBe(`Tech ${n}`)
     }
   })
 
   test("every entry's cite links its books, and each book's Page lists the entry", () => {
-    const books = new Map(all('sources').map((book) => [book.name, book]))
+    const books = new Map(all('sources').map(book => [book.name, book]))
     const byBook = new Map([...books].map(([name, book]) => [name, listedOn('sources', book)]))
-    for (const schema of pageSchemas.filter((s) => s !== 'sources')) {
+    for (const schema of pageSchemas.filter(s => s !== 'sources')) {
       for (const entity of all(schema)) {
         const printings = provenancePrintings(resolveProvenance(entity as RefMetaEntity))
         const hrefs = bookHrefs(printings)

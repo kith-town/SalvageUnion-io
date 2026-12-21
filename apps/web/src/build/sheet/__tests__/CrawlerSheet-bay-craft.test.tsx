@@ -21,7 +21,7 @@ const crawler = (condition: 'intact' | 'damaged' = 'intact'): Crawler => ({
   currentSP: 25,
   scrapPool: { tl2: 8 },
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 })
 
 const openBay = () =>

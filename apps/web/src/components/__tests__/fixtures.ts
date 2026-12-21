@@ -45,7 +45,7 @@ export function pilotFixture(overrides: Partial<Pilot> & { id: string }): Pilot 
     conditions: [],
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -60,7 +60,7 @@ export function mechFixture(overrides: Partial<Mech> & { id: string }): Mech {
     conditions: [],
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -72,7 +72,7 @@ export function crawlerFixture(overrides: Partial<Crawler> & { id: string }): Cr
     systems: [],
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -88,7 +88,7 @@ export function npcFixture(overrides: Partial<Npc> & { id: string }): Npc {
     gameId: null,
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -110,6 +110,6 @@ export function softLinkFixture(
     to: { type: toType, id: toId },
     type,
     ...(type === 'npc-to-crawler' ? { slot } : {}),
-    createdAt: FIXTURE_NOW,
+    createdAt: FIXTURE_NOW
   }
 }

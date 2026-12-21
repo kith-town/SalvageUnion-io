@@ -25,7 +25,7 @@ import {
   CROSS_CONTAINER_REFUSAL,
   conflictingLinks,
   endsMatchType,
-  sameLink,
+  sameLink
 } from 'game-domain/links/linkRules'
 import type { OpInput } from 'game-domain/ops/applyOp'
 import { diffBodies } from 'game-domain/ops/applyOp'
@@ -53,7 +53,7 @@ import {
   setRows,
   subscribe,
   TABLE_OF_NAME,
-  untilArrived,
+  untilArrived
 } from './replica'
 import { requireWritable } from './sync'
 import type { CreateInput, EntityForType, EntityType } from './types'
@@ -170,7 +170,7 @@ async function sendCreate(
     kind: 'upsert',
     appId: record.id,
     gameId: record.gameId ?? null,
-    body: record,
+    body: record
   })
 }
 
@@ -200,7 +200,7 @@ function opOf(
     kind: meta.kind,
     source: meta.source,
     patch: changed,
-    ...(unset.length === 0 ? {} : { unset }),
+    ...(unset.length === 0 ? {} : { unset })
   }
   madeHere.add(op.id)
   // Under the rooms every container change is a handoff between rooms (`sendOp`).
@@ -226,7 +226,7 @@ const writing = new Map<string, Promise<unknown>>()
  * failed holds nobody up.
  */
 function inTurn<R>(ids: readonly string[], write: () => Promise<R>): Promise<R> {
-  const earlier = ids.flatMap((id) => writing.get(id) ?? [])
+  const earlier = ids.flatMap(id => writing.get(id) ?? [])
   if (earlier.length === 0) return track(ids, write())
   return track(
     ids,
@@ -286,9 +286,9 @@ async function createSoftLink(input: CreateInput<'softLink'>): Promise<SoftLink>
   // Read AFTER the send: the feed may already have brought this link down
   // while it was in flight, and the replace must see that too.
   const current = listOf('softLink')
-  const present = current.find((l) => sameLink(l, input)) ?? null
+  const present = current.find(l => sameLink(l, input)) ?? null
   const replaced = conflictingLinks(current, input)
-  dropAll(replaced.map((l) => ({ table: 'softLink' as const, id: l.id })))
+  dropAll(replaced.map(l => ({ table: 'softLink' as const, id: l.id })))
   if (present !== null) return present
   return hold('softLink', record)
 }
@@ -325,7 +325,7 @@ async function updateNow<T extends EntityType>(
         { type: type as UnitType, id },
         containerOf(moved)
       )
-      dropAll(broken.map((l) => ({ table: 'softLink' as const, id: l.id })))
+      dropAll(broken.map(l => ({ table: 'softLink' as const, id: l.id })))
     }
   }
   return updated
@@ -342,7 +342,7 @@ async function transferNow(ops: { updates?: TransferUpdate[] }, meta: ChangeMeta
 
   // Validate everything before changing anything: a Zod failure on any
   // patch aborts the whole transfer.
-  const prepared = updates.map((u) => {
+  const prepared = updates.map(u => {
     const before = units.get(u.type, u.id)
     return {
       ...u,
@@ -352,36 +352,36 @@ async function transferNow(ops: { updates?: TransferUpdate[] }, meta: ChangeMeta
         before as { id: string } | null,
         u.id,
         u.patch
-      ),
+      )
     }
   })
 
   // Send the whole transfer as ONE batch, all or none in the room: a stow
   // that landed on the mech and was refused on the crawler would lose the
   // lot.
-  const sent = prepared.map((pu) => ({
+  const sent = prepared.map(pu => ({
     unit: pu.type,
     gameId: (pu.record as ContainerFields).gameId ?? null,
-    ...opOf(pu.type, pu.id, pu.before as object, pu.record, pu.patch, meta),
+    ...opOf(pu.type, pu.id, pu.before as object, pu.record, pu.patch, meta)
   }))
   await sendTransfer(sent)
 
   // Hold it as one change, each half knowing the others (`transferPartsOf`).
-  holdAll(prepared.map((pu) => ({ table: pu.type, row: pu.record })))
+  holdAll(prepared.map(pu => ({ table: pu.type, row: pu.record })))
   const parts: TransferPart[] = sent.map(({ unit, op }, at) => ({
     type: unit,
     id: op.unitId,
     opId: op.id,
-    fields: [...Object.keys(op.patch), ...(op.unset ?? [])].map((field) => ({
+    fields: [...Object.keys(op.patch), ...(op.unset ?? [])].map(field => ({
       field,
       before: (prepared[at]?.before as Record<string, unknown> | null)?.[field],
-      after: (op.patch as Record<string, unknown>)[field],
-    })),
+      after: (op.patch as Record<string, unknown>)[field]
+    }))
   }))
   for (const part of parts) {
     madeTogether.set(
       part.opId,
-      parts.filter((other) => other !== part && other.fields.length > 0)
+      parts.filter(other => other !== part && other.fields.length > 0)
     )
   }
 }
@@ -421,7 +421,7 @@ function wrote(id: string): void {
 }
 
 export const units: UnitsApi = {
-  hydrate: (type) => untilArrived(type).then(() => markArrived([type])),
+  hydrate: type => untilArrived(type).then(() => markArrived([type])),
 
   markArrived,
 
@@ -467,7 +467,7 @@ export const units: UnitsApi = {
   },
 
   async transfer(ops, meta) {
-    const ids = (ops.updates ?? []).map((u) => u.id)
+    const ids = (ops.updates ?? []).map(u => u.id)
     return inTurn(ids, () => transferNow(ops, meta))
   },
 
@@ -480,7 +480,7 @@ export const units: UnitsApi = {
     const targetIndex =
       index !== undefined && bays[index]?.bayRef === bayRef
         ? index
-        : bays.findIndex((b) => b.bayRef === bayRef)
+        : bays.findIndex(b => b.bayRef === bayRef)
     if (targetIndex === -1) {
       throw new Error(
         `[replica] Cannot update bay: bayRef="${bayRef}" not found on crawler "${crawlerId}"`
@@ -512,7 +512,7 @@ export const units: UnitsApi = {
       await sendLink('delete', link)
     }
     drop(type, id)
-  },
+  }
 }
 
 /**
@@ -524,10 +524,10 @@ export function ownUnits(me: string | null): Pick<UnitsApi, 'hydrate' | 'list'> 
   const list = <T extends EntityType>(type: T): EntityForType<T>[] => {
     if (type !== 'softLink') return own(type as UnitType) as unknown as EntityForType<T>[]
     const ids = new Set(
-      (['pilot', 'mech', 'crawler', 'npc'] as const).flatMap((t) => own(t).map((u) => u.id))
+      (['pilot', 'mech', 'crawler', 'npc'] as const).flatMap(t => own(t).map(u => u.id))
     )
     return listOf('softLink').filter(
-      (l) => ids.has(l.from.id) && ids.has(l.to.id)
+      l => ids.has(l.from.id) && ids.has(l.to.id)
     ) as unknown as EntityForType<T>[]
   }
   return { hydrate: units.hydrate, list }

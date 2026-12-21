@@ -12,7 +12,7 @@ import { ACCOUNT_PATHS } from '../../../rooms/routes'
 let person: string | null = 'd-1'
 
 const serverMocks = await installServerMocks({
-  also: { '../../lib/auth/session': () => ({ useMyPerson: () => person }) },
+  also: { '../../lib/auth/session': () => ({ useMyPerson: () => person }) }
 })
 afterAll(() => serverMocks.restore())
 
@@ -32,7 +32,7 @@ beforeEach(() => {
     asked.push({
       path,
       method: init?.method ?? 'GET',
-      body: init?.body === undefined ? undefined : JSON.parse(String(init.body)),
+      body: init?.body === undefined ? undefined : JSON.parse(String(init.body))
     })
     const answer = answers[path] ?? { status: 404, body: null }
     return new Response(JSON.stringify(answer.body), { status: answer.status ?? 200 })
@@ -43,7 +43,7 @@ afterEach(() => {
   person = 'd-1'
 })
 
-const gets = (path: string) => asked.filter((a) => a.path === path && a.method === 'GET')
+const gets = (path: string) => asked.filter(a => a.path === path && a.method === 'GET')
 
 describe('reads', () => {
   test('who is signed in is asked once and shared by every component asking', async () => {
@@ -88,7 +88,7 @@ describe('writes', () => {
     expect(asked).toContainEqual({
       path: ACCOUNT_PATHS.profile,
       method: 'POST',
-      body: { displayName: 'Bonesaw' },
+      body: { displayName: 'Bonesaw' }
     })
     await waitFor(() => expect(me.result.current?.displayName).toBe('Bonesaw'))
   })

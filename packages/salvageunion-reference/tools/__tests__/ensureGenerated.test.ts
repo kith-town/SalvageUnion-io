@@ -9,7 +9,7 @@ const PACKAGE_DIR = join(import.meta.dir, '../..')
 /** Every file a generator reaches through relative imports, except what it generates. */
 function generatorImports(): string[] {
   const seen = new Set<string>()
-  const queue = ['generateRegistry.ts', 'generateJsonSchemas.ts', 'generateDocs.ts'].map((f) =>
+  const queue = ['generateRegistry.ts', 'generateJsonSchemas.ts', 'generateDocs.ts'].map(f =>
     join(PACKAGE_DIR, 'tools', f)
   )
   while (queue.length > 0) {
@@ -32,8 +32,8 @@ function generatorImports(): string[] {
 describe('ensureGenerated', () => {
   test("the stamp's inputs cover every file the generators import", () => {
     const inputs = new Set(inputFiles())
-    const missing = generatorImports().filter((file) => !inputs.has(file))
-    expect(missing.map((file) => file.slice(PACKAGE_DIR.length + 1))).toEqual([])
+    const missing = generatorImports().filter(file => !inputs.has(file))
+    expect(missing.map(file => file.slice(PACKAGE_DIR.length + 1))).toEqual([])
   })
 
   // The shared test preload already ran it, so the tree is current here.
@@ -51,13 +51,13 @@ describe('ensureGenerated', () => {
     expect(hash).toBe(inputsHash())
     const onDisk = (dir: string) =>
       readdirSync(join(PACKAGE_DIR, dir))
-        .filter((f) => !f.startsWith('.'))
-        .map((f) => `${dir}/${f}`)
+        .filter(f => !f.startsWith('.'))
+        .map(f => `${dir}/${f}`)
     expect(outputs).toEqual([...onDisk('lib/generated'), ...onDisk('schemas')].sort())
     expect(outputs).toContain('schemas/index.json')
     // Four registry modules, plus one list projection per entry that asks.
-    expect(outputs.filter((o) => o.startsWith('lib/generated/'))).toHaveLength(
-      4 + registry.filter((e) => e.listProjection).length
+    expect(outputs.filter(o => o.startsWith('lib/generated/'))).toHaveLength(
+      4 + registry.filter(e => e.listProjection).length
     )
   })
 
@@ -65,18 +65,18 @@ describe('ensureGenerated', () => {
     const catalog = JSON.parse(readFileSync(join(PACKAGE_DIR, 'schemas/index.json'), 'utf8')) as {
       schemas: { id: string; meta?: boolean }[]
     }
-    expect(catalog.schemas.filter((s) => s.meta).map((s) => s.id)).toEqual(
+    expect(catalog.schemas.filter(s => s.meta).map(s => s.id)).toEqual(
       registry
-        .filter((e) => e.meta)
-        .map((e) => e.id)
+        .filter(e => e.meta)
+        .map(e => e.id)
         .sort()
     )
   })
 
   test('writes one JSON Schema per registry entry, and no orphans', () => {
     const schemas = readdirSync(join(PACKAGE_DIR, 'schemas'))
-      .filter((f) => f.endsWith('.schema.json'))
+      .filter(f => f.endsWith('.schema.json'))
       .sort()
-    expect(schemas).toEqual(registry.map((e) => `${e.id}.schema.json`).sort())
+    expect(schemas).toEqual(registry.map(e => `${e.id}.schema.json`).sort())
   })
 })

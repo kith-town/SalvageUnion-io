@@ -21,7 +21,7 @@ const pattern = (id: string, name: string): MechPattern => ({
   chassisRef: 'mule',
   systems: [],
   modules: [],
-  createdAt: '2026-11-01T10:00:00.000Z',
+  createdAt: '2026-11-01T10:00:00.000Z'
 })
 
 describe('deletedLine', () => {

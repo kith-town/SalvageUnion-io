@@ -73,7 +73,7 @@ const FORM_SELECTORS: FormSelectors = {
     // A stat column's cells and the phone glance's are vitals, not items.
     '.su-sheet-live-body li:not(.su-stat-column__cell, .su-phone-glance > li)',
     '.su-sheet-live-body .su-sheet-items > :not(li, ul, .su-sr-only)',
-    '.su-sheet-live-body .su-sheet-pills > *',
+    '.su-sheet-live-body .su-sheet-pills > *'
   ].join(', '),
   row: '.su-entity-compact:not(.su-box)',
   tile: '.su-entity-index',
@@ -88,7 +88,7 @@ const FORM_SELECTORS: FormSelectors = {
   peek: '[data-peek-popup]',
   mechHero: '.su-sheet-mech-hero-chassis',
   playList: '[data-play-list]',
-  anyRow: '.su-entity-compact',
+  anyRow: '.su-entity-compact'
 }
 
 /** Every chassis ability's name, from the reference data. */
@@ -98,7 +98,7 @@ export function chassisAbilityNames(): string[] {
     '../../../packages/salvageunion-reference/data/chassis.json'
   )
   const chassis = JSON.parse(readFileSync(file, 'utf8')) as { chassisAbilities?: string[] }[]
-  return [...new Set(chassis.flatMap((c) => c.chassisAbilities ?? []))].sort()
+  return [...new Set(chassis.flatMap(c => c.chassisAbilities ?? []))].sort()
 }
 
 /**
@@ -114,7 +114,7 @@ export type FormPlace = { index: boolean; chassisPage: boolean; play: boolean }
 function scanForms({
   a,
   place,
-  abilities,
+  abilities
 }: {
   a: FormSelectors
   place: FormPlace
@@ -141,7 +141,7 @@ function scanForms({
   for (const item of document.querySelectorAll(a.item)) {
     if (!visible(item)) continue
     const inner = [...item.querySelectorAll(entity)].filter(visible)
-    const outermost = inner.filter((el) => !inner.some((o) => o !== el && o.contains(el)))
+    const outermost = inner.filter(el => !inner.some(o => o !== el && o.contains(el)))
     for (const el of outermost) {
       if (el.matches(a.row) || el.matches(a.tile) || el.matches(a.token)) continue
       if (el.closest(a.token) || el.closest(a.row) || el.closest(a.tile)) continue
@@ -158,7 +158,7 @@ function scanForms({
     if ([...item.querySelectorAll(line)].some(visible)) continue
     found.push({
       rule: 'E2',
-      detail: `a sheet list item (${nameOf(item)}) that is no Mini or Compact`,
+      detail: `a sheet list item (${nameOf(item)}) that is no Mini or Compact`
     })
   }
 
@@ -178,7 +178,7 @@ function scanForms({
       if (![...line.querySelectorAll(a.token)].some(visible))
         found.push({
           rule: 'E3',
-          detail: `a line (${nameOf(line)}) of Play's ${label} list that is no Mini`,
+          detail: `a line (${nameOf(line)}) of Play's ${label} list that is no Mini`
         })
     }
   }
@@ -193,7 +193,7 @@ function scanForms({
 
   // E19: a chassis ability at level 1 only on its pages and the mech hero;
   // else a contentful Mini.
-  const isAbility = (name: string) => abilities.some((n) => name === n || name.startsWith(`${n} (`))
+  const isAbility = (name: string) => abilities.some(n => name === n || name.startsWith(`${n} (`))
   const frames = new Set<Element>()
   for (const head of document.querySelectorAll(a.head)) {
     if (!visible(head)) continue
@@ -204,11 +204,11 @@ function scanForms({
     if (!isAbility(name)) continue
     if (frame.closest(a.token)) continue
     if (frame.closest(a.mechHero)) continue
-    const level = [...frames].filter((f) => f !== frame && f.contains(frame)).length + 1
+    const level = [...frames].filter(f => f !== frame && f.contains(frame)).length + 1
     if (place.chassisPage && level === 1) continue
     found.push({
       rule: 'E19',
-      detail: `the chassis ability ${name} as a level-${level} frame`,
+      detail: `the chassis ability ${name} as a level-${level} frame`
     })
   }
   for (const token of document.querySelectorAll(a.token)) {
@@ -228,5 +228,5 @@ export async function findFormFits(
   abilities: string[]
 ): Promise<Finding[]> {
   const found = await page.evaluate(scanForms, { a: FORM_SELECTORS, place, abilities })
-  return found.map((f) => ({ rule: f.rule, detail: `${f.rule} ${f.detail}` }))
+  return found.map(f => ({ rule: f.rule, detail: `${f.rule} ${f.detail}` }))
 }

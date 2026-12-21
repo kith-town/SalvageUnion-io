@@ -40,16 +40,16 @@ export function assignmentNotices(
   me: string | null
 ): string[] {
   if (me === null) return []
-  const mine = new Set(before.filter((u) => u.owner === me).map((u) => u.id))
-  const others = new Set(before.filter((u) => u.owner !== me).map((u) => u.id))
+  const mine = new Set(before.filter(u => u.owner === me).map(u => u.id))
+  const others = new Set(before.filter(u => u.owner !== me).map(u => u.id))
   const gained = (unit: HeldUnit) => others.has(unit.id) && unit.owner === me
   const lost = (unit: HeldUnit) => mine.has(unit.id) && unit.owner !== me
   // A pilot's mech goes with them (the room's `withMech`): where the pilot's move was the
   // player's own doing, the mech that followed is not announced in its place (r5 B14).
   const own = (moved: (unit: HeldUnit) => boolean) =>
-    now.some((unit) => unit.kind === 'pilot' && moved(unit) && ownDoing.has(unit.id))
+    now.some(unit => unit.kind === 'pilot' && moved(unit) && ownDoing.has(unit.id))
   const quiet = { gained: own(gained), lost: own(lost) }
-  return now.flatMap((unit) => {
+  return now.flatMap(unit => {
     if (gained(unit)) {
       if (ownDoing.delete(unit.id) || (quiet.gained && unit.kind === 'mech')) return []
       return [libGamesCopy('assignedToYou', { name: unit.name })]
@@ -59,18 +59,18 @@ export function assignmentNotices(
     return [
       unit.owner === null
         ? libGamesCopy('unassignedFromYou', { name: unit.name })
-        : libGamesCopy('assignedToACrewmate', { name: unit.name }),
+        : libGamesCopy('assignedToACrewmate', { name: unit.name })
     ]
   })
 }
 
 function heldIn(gameId: string): HeldUnit[] {
-  return (['pilot', 'mech'] as const).flatMap((kind) =>
+  return (['pilot', 'mech'] as const).flatMap(kind =>
     rowsOf(gameScope(gameId), kind).map(({ row, owner }) => ({
       kind,
       id: row.id,
       name: row.name,
-      owner,
+      owner
     }))
   )
 }

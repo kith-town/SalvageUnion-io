@@ -17,7 +17,7 @@ import {
   getEntitySlug,
   getPatterns,
   nameToSlug,
-  resolveFormerSlug,
+  resolveFormerSlug
 } from 'salvageunion-reference'
 import { npcAsReferenceEntity } from '../../lib/npcs/npcModel'
 import { asReferencePattern } from '../../lib/patterns/patterns'
@@ -35,7 +35,7 @@ export const OPPOSITION_SCHEMAS: ReadonlyArray<{ schema: EncounterRefSchema; lab
   { schema: 'vehicles', label: 'Vehicles' },
   { schema: 'drones', label: 'Drones' },
   { schema: 'bio-titans', label: 'Bio-Titans' },
-  { schema: 'meld', label: 'Meld' },
+  { schema: 'meld', label: 'Meld' }
 ]
 
 /** One tray row as the tab reads it. An older row may carry only a name. */
@@ -117,7 +117,7 @@ export function readTrayNpc(row: { _id: string; body: unknown }): TrayNpc {
         damageType: statKind === 'sp' ? 'SP' : 'HP',
         actions: built.actions,
         traits: built.traits,
-        ...(built.bioSalvageValue === undefined ? {} : { bioSalvageValue: built.bioSalvageValue }),
+        ...(built.bioSalvageValue === undefined ? {} : { bioSalvageValue: built.bioSalvageValue })
       }) as RefEntity)
     : null
   const entity = own ?? live ?? former?.host ?? null
@@ -161,7 +161,7 @@ export function readTrayNpc(row: { _id: string; body: unknown }): TrayNpc {
     builtFrom: built?.npcId ?? null,
     builtKind: built?.kind ?? null,
     usesSpent: readCounts(body.usesSpent),
-    titanicSpent: readTitanic(body.titanicSpent),
+    titanicSpent: readTitanic(body.titanicSpent)
   }
 }
 
@@ -187,7 +187,7 @@ function readBuilt(value: unknown): NonNullable<EncounterNpc['built']> | null {
     actions: actions.filter((a): a is string => typeof a === 'string'),
     traits: traits as NonNullable<EncounterNpc['built']>['traits'],
     ...(isTemplateKind(kind) ? { kind } : {}),
-    ...(typeof bioSalvageValue === 'number' ? { bioSalvageValue } : {}),
+    ...(typeof bioSalvageValue === 'number' ? { bioSalvageValue } : {})
   }
 }
 
@@ -210,7 +210,7 @@ export function builtSnapshot(
     actions: [...npc.actions],
     traits: [...npc.traits],
     ...(isTemplateKind(kind) && kind !== 'npcs' ? { kind } : {}),
-    ...(npc.bioSalvageValue === undefined ? {} : { bioSalvageValue: npc.bioSalvageValue }),
+    ...(npc.bioSalvageValue === undefined ? {} : { bioSalvageValue: npc.bioSalvageValue })
   }
 }
 
@@ -285,7 +285,7 @@ export function readSavedPattern(row: {
 }
 
 const strings = (value: unknown): string[] | null =>
-  Array.isArray(value) && value.every((v) => typeof v === 'string') ? value : null
+  Array.isArray(value) && value.every(v => typeof v === 'string') ? value : null
 
 /** A stored pattern's name and loadout, or null when it has none. */
 function readUserPattern(
@@ -311,7 +311,7 @@ export function patternSlugOf(pattern: { name: string }): string {
 }
 
 function patternBySlug(entity: RefEntity, slug: string): RefObjectAnyPattern | null {
-  return patternsOf(entity).find((p) => patternSlugOf(p) === slug) ?? null
+  return patternsOf(entity).find(p => patternSlugOf(p) === slug) ?? null
 }
 
 /** The slug a reference entity is stored by (data conventions: slugs, never ids). */
@@ -366,8 +366,8 @@ export function newTrayNpc(
           userPattern: {
             name: saved.name,
             systems: [...saved.systems],
-            modules: [...saved.modules],
-          },
+            modules: [...saved.modules]
+          }
         }
       : pattern
         ? { refPattern: patternSlugOf(pattern) }
@@ -378,7 +378,7 @@ export function newTrayNpc(
     statKind,
     conditions: [],
     createdAt: now,
-    updatedAt: now,
+    updatedAt: now
   }
 }
 
@@ -406,7 +406,7 @@ export function newBuiltTrayNpc(
     statKind: npc.damageType === 'SP' ? 'sp' : 'hp',
     conditions: [],
     createdAt: now,
-    updatedAt: now,
+    updatedAt: now
   }
 }
 

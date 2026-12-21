@@ -42,7 +42,7 @@ import {
   crawlerUpkeepCost,
   isNumericTechLevel,
   NUMERIC_TECH_LEVELS,
-  nextTierUpgradeCost,
+  nextTierUpgradeCost
 } from 'salvageunion-reference/rules'
 import { libRulesCopy } from '../../messages/lib-rules'
 import { addToScrapPool, scrapPoolBucket } from '../cargo/cargoTransfer'
@@ -56,7 +56,7 @@ export type PoolDraw = { tl: number; count: number }
 
 /** Total scrap available at `tl` or any higher bucket. */
 export function poolAvailableAtOrAbove(pool: ScrapPool, tl: number): number {
-  return NUMERIC_TECH_LEVELS.filter((t) => t >= tl).reduce(
+  return NUMERIC_TECH_LEVELS.filter(t => t >= tl).reduce(
     (sum, t) => sum + scrapPoolBucket(pool, t),
     0
   )
@@ -186,7 +186,7 @@ export function payUpkeep(pool: ScrapPool, crawlerTl: number, typeRef?: string):
     drawn,
     freeCredit,
     upgradeCredit: drawn + freeCredit,
-    short,
+    short
   }
 }
 
@@ -276,7 +276,7 @@ type DeteriorationInput = {
 export function performDeterioration({
   currentSP,
   bayCount,
-  roll,
+  roll
 }: DeteriorationInput): DeteriorationEffect {
   const tableRoll = roll(20)
   const outcome = deteriorationOutcome(tableRoll)
@@ -291,7 +291,7 @@ export function performDeterioration({
     spLoss,
     nextSP: Math.max(0, currentSP - spLoss),
     randomBayIndex: picksBay && bayCount > 0 ? roll(bayCount) - 1 : null,
-    requiresPlayerChoice: outcome === 'choose-bay',
+    requiresPlayerChoice: outcome === 'choose-bay'
   }
 }
 
@@ -327,7 +327,7 @@ export function crawlerUpgradeQuote(
     toTl: crawlerTl + 1,
     cost,
     affordable: upgradePool >= cost,
-    remainingPool: Math.max(0, upgradePool - cost),
+    remainingPool: Math.max(0, upgradePool - cost)
   }
 }
 
@@ -395,7 +395,7 @@ export const TRADING_AVAILABILITY_LABEL: Record<TradingAvailability, string> = {
   'system-and-module': libRulesCopy('tradeSystemAndModule'),
   system: libRulesCopy('tradeSystem'),
   module: libRulesCopy('tradeModule'),
-  nothing: libRulesCopy('tradeNothing'),
+  nothing: libRulesCopy('tradeNothing')
 }
 
 /** Maps a Trading Bay Table d20 roll to its availability band (p.223). */
@@ -425,7 +425,7 @@ export type TradingRollResult = {
 /** Roll the Trading Bay Table for this Downtime (once per Downtime, p.223). */
 export function performTradingRoll({
   crawlerTl,
-  roll,
+  roll
 }: {
   crawlerTl: number
   roll: Roll
@@ -434,7 +434,7 @@ export function performTradingRoll({
   return {
     roll: tableRoll,
     availability: tradingAvailability(tableRoll),
-    sourceTl: tradingSourceTl(crawlerTl),
+    sourceTl: tradingSourceTl(crawlerTl)
   }
 }
 
@@ -456,7 +456,7 @@ export type BayGate = {
  * Damaged Trading Bay blocks Scrap trading and the availability roll entirely.
  */
 export function bayGate(crawler: Pick<Crawler, 'crawlerBays'>, slug: string): BayGate {
-  const entry = (crawler.crawlerBays ?? []).find((bay) => bay.bayRef === slug)
+  const entry = (crawler.crawlerBays ?? []).find(bay => bay.bayRef === slug)
   const present = entry !== undefined
   const damaged = present && (entry.condition ?? 'intact') === 'damaged'
   return { present, damaged, operational: present && !damaged }

@@ -6,7 +6,7 @@ import { bookQuote, nameToSlug, SalvageUnionReference } from 'salvageunion-refer
 import {
   isLegalCreationAbility,
   PILOT_CREATION_ABILITY_PICKS,
-  PILOT_CREATION_EQUIPMENT_PICKS,
+  PILOT_CREATION_EQUIPMENT_PICKS
 } from 'salvageunion-reference/rules'
 import { toast } from '../../components/index'
 import type { PilotWizardStepId } from '../../lib/rules/creation'
@@ -53,7 +53,7 @@ const STEP_LABELS: Record<PilotStep, string> = {
   classAbility: pilotCopy('classAbility'),
   equipment: pilotCopy('equipment'),
   identity: pilotCopy('whoTheyAre'),
-  review: pilotCopy('review'),
+  review: pilotCopy('review')
 }
 
 /** Step headings. */
@@ -61,7 +61,7 @@ const STEP_TITLES: Record<PilotStep, string> = {
   classAbility: pilotCopy('chooseYourPilotAnd'),
   equipment: pilotCopy('chooseYourEquipment'),
   identity: pilotCopy('sayWhoYourPilot'),
-  review: pilotCopy('reviewYourPilot'),
+  review: pilotCopy('reviewYourPilot')
 }
 
 /**
@@ -120,13 +120,13 @@ export function PilotWizard({
   gameId,
   preselectClassId,
   _rollDeps,
-  _sur,
+  _sur
 }: PilotWizardProps) {
   // Use injected SUR or the real module (for testing without module mocking)
   const sur: SURDeps = _sur ?? {
     Classes: SalvageUnionReference.Classes,
     Abilities: SalvageUnionReference.Abilities,
-    Equipment: SalvageUnionReference.Equipment,
+    Equipment: SalvageUnionReference.Equipment
   }
 
   // The session draft (`useWizardDraft`): a pre-enforcement draft's
@@ -139,7 +139,7 @@ export function PilotWizard({
   const { form, setForm, formDirty, draftKey } = useWizardDraft<PilotWizardFormState>('pilot', {
     baseline,
     clamp: clampPilotCreationDraft,
-    reapply: (restored) => withPreselection(restored, 'classId', preselectClassId),
+    reapply: restored => withPreselection(restored, 'classId', preselectClassId)
   })
 
   // The step machine + the create submit, shared with the mech, crawler and
@@ -151,7 +151,7 @@ export function PilotWizard({
     steps: STEPS,
     stepLabels: STEP_LABELS,
     // The merged step answers to the book step that gates it (name and callsign).
-    gateFor: (s) => pilotCreationStepGate(s === 'identity' ? 'callsign' : s, form),
+    gateFor: s => pilotCreationStepGate(s === 'identity' ? 'callsign' : s, form),
     initialStep: 'classAbility',
     submitStep: 'review',
     form,
@@ -163,18 +163,18 @@ export function PilotWizard({
     onComplete,
     onCancel,
     onOffRules,
-    gameId,
+    gameId
   })
 
   /** An option chosen on a piece of equipment (`Pilot.equipmentChoices`), saved with the pilot. */
   const setEquipmentChoice = (slug: string, next: ChoiceSelections) =>
-    setForm((prev) => ({
+    setForm(prev => ({
       ...prev,
-      equipmentChoices: withItemChoice(prev.equipmentChoices, slug, next),
+      equipmentChoices: withItemChoice(prev.equipmentChoices, slug, next)
     }))
 
   function updateForm(patch: Partial<PilotWizardFormState>) {
-    setForm((prev) => ({ ...prev, ...patch }))
+    setForm(prev => ({ ...prev, ...patch }))
   }
 
   /**
@@ -184,21 +184,21 @@ export function PilotWizard({
    */
   function handleSelectClass(classId: string) {
     if (classId === form.classId) return
-    const cls = sur.Classes.find((c) => (c as { id: string }).id === classId) as
+    const cls = sur.Classes.find(c => (c as { id: string }).id === classId) as
       | { coreTrees?: string[] }
       | undefined
     const coreTrees = cls?.coreTrees
     const abilityOf = (slug: string) =>
-      sur.Abilities.findAll((a) => nameToSlug((a as { name: string }).name) === slug)[0] as
+      sur.Abilities.findAll(a => nameToSlug((a as { name: string }).name) === slug)[0] as
         | { name: string; level: number | string; tree: string }
         | undefined
-    const kept = form.abilities.filter((slug) => {
+    const kept = form.abilities.filter(slug => {
       const ability = abilityOf(slug)
       return ability !== undefined && isLegalCreationAbility(ability, coreTrees)
     })
-    const dropped = form.abilities.filter((slug) => !kept.includes(slug))
+    const dropped = form.abilities.filter(slug => !kept.includes(slug))
     if (dropped.length > 0) {
-      const names = dropped.map((slug) => abilityOf(slug)?.name ?? slug)
+      const names = dropped.map(slug => abilityOf(slug)?.name ?? slug)
       toast.info(pilotCopy('clearedNotALevel1', { join: names.join(', ') }))
     }
     updateForm({ classId, abilities: kept })
@@ -215,8 +215,8 @@ export function PilotWizard({
    * (the same determinism as the draft clamp).
    */
   function handleEquipmentCount(slug: string, next: number) {
-    setForm((prev) => {
-      const current = prev.equipment.filter((e) => e === slug).length
+    setForm(prev => {
+      const current = prev.equipment.filter(e => e === slug).length
       const target = Math.max(0, next)
       if (target === current) return prev
       if (target > current) {
@@ -225,7 +225,7 @@ export function PilotWizard({
         if (add <= 0) return prev
         return {
           ...prev,
-          equipment: [...prev.equipment, ...new Array<string>(add).fill(slug)],
+          equipment: [...prev.equipment, ...new Array<string>(add).fill(slug)]
         }
       }
       let toRemove = current - target
@@ -256,8 +256,8 @@ export function PilotWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 18,
-            see: [{ label: pilotCopy('pilotClasses'), page: [26, 77] }],
-          },
+            see: [{ label: pilotCopy('pilotClasses'), page: [26, 77] }]
+          }
         }
       case 'equipment':
         return {
@@ -268,8 +268,8 @@ export function PilotWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 19,
-            see: [{ label: pilotCopy('pilotEquipment'), page: [78, 87] }],
-          },
+            see: [{ label: pilotCopy('pilotEquipment'), page: [78, 87] }]
+          }
         }
       case 'callsign':
         return {
@@ -280,8 +280,8 @@ export function PilotWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 19,
-            see: [{ label: pilotCopy('callsignTable'), page: 88 }],
-          },
+            see: [{ label: pilotCopy('callsignTable'), page: 88 }]
+          }
         }
       case 'background':
         return {
@@ -292,8 +292,8 @@ export function PilotWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 19,
-            see: [{ label: pilotCopy('backgroundTable'), page: 89 }],
-          },
+            see: [{ label: pilotCopy('backgroundTable'), page: 89 }]
+          }
         }
       case 'motto':
         return {
@@ -304,8 +304,8 @@ export function PilotWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 19,
-            see: [{ label: pilotCopy('mottoTable'), page: 90 }],
-          },
+            see: [{ label: pilotCopy('mottoTable'), page: 90 }]
+          }
         }
       case 'keepsake':
         return {
@@ -316,8 +316,8 @@ export function PilotWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 18,
-            see: [{ label: pilotCopy('keepsakeTable'), page: 90 }],
-          },
+            see: [{ label: pilotCopy('keepsakeTable'), page: 90 }]
+          }
         }
       case 'appearance':
         return {
@@ -328,8 +328,8 @@ export function PilotWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 18,
-            see: [{ label: pilotCopy('appearanceTable'), page: 91 }],
-          },
+            see: [{ label: pilotCopy('appearanceTable'), page: 91 }]
+          }
         }
     }
   }
@@ -460,7 +460,7 @@ export function PilotWizard({
                   field="motto"
                   label={pilotCopy('motto')}
                   value={form.motto}
-                  onChange={(v) => updateForm({ motto: v })}
+                  onChange={v => updateForm({ motto: v })}
                   placeholder={pilotCopy('aPhraseYourPilotLives')}
                   _rollDeps={_rollDeps}
                 />
@@ -471,7 +471,7 @@ export function PilotWizard({
                   field="keepsake"
                   label={pilotCopy('keepsake')}
                   value={form.keepsake}
-                  onChange={(v) => updateForm({ keepsake: v })}
+                  onChange={v => updateForm({ keepsake: v })}
                   placeholder={pilotCopy('somethingPreciousFromYourPast')}
                   _rollDeps={_rollDeps}
                 />
@@ -482,9 +482,9 @@ export function PilotWizard({
                 'background',
                 <BackgroundStep
                   background={form.background}
-                  onChange={(v) => updateForm({ background: v })}
+                  onChange={v => updateForm({ background: v })}
                   description={form.description}
-                  onDescriptionChange={(v) => updateForm({ description: v })}
+                  onDescriptionChange={v => updateForm({ description: v })}
                   _rollDeps={_rollDeps}
                 />
               )}
@@ -494,7 +494,7 @@ export function PilotWizard({
                   field="appearance"
                   label={pilotCopy('appearance')}
                   value={form.appearance}
-                  onChange={(v) => updateForm({ appearance: v })}
+                  onChange={v => updateForm({ appearance: v })}
                   placeholder={pilotCopy('howDoesYourPilotLook')}
                   multiline
                   _rollDeps={_rollDeps}
@@ -513,7 +513,7 @@ export function PilotWizard({
               ? {
                   Classes: sur.Classes,
                   Abilities: sur.Abilities,
-                  Equipment: sur.Equipment,
+                  Equipment: sur.Equipment
                 }
               : undefined
           }

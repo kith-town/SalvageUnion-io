@@ -26,7 +26,7 @@ describe('PeekIsland', () => {
     const burn = SalvageUnionReference.getByNameIn('traits', 'Burn')
     if (!burn) throw new Error('fixture missing: burn')
     render(
-      <EntitySurfaceProvider value={{ hrefFor: (ref) => itemHref(ref.schemaName, ref.slug) }}>
+      <EntitySurfaceProvider value={{ hrefFor: ref => itemHref(ref.schemaName, ref.slug) }}>
         <p>
           It gains the <Mention entityRef={toEntityModel(burn).ref}>Burn</Mention> Trait.
         </p>

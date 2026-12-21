@@ -13,7 +13,7 @@ import {
   itemUsesRemaining,
   repairScrapCost,
   resolveModule,
-  resolveSystem,
+  resolveSystem
 } from '../mechItems'
 
 describe('itemEconomy', () => {

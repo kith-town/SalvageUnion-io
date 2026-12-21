@@ -24,10 +24,10 @@ import { patternStaticSummary } from '../patternSummary'
 import { getPatternStaticPaths } from '../staticPaths'
 
 const chassisWithPatterns = () =>
-  SalvageUnionReference.Chassis.all().filter((c) => visiblePatterns(c.patterns ?? []).length > 0)
+  SalvageUnionReference.Chassis.all().filter(c => visiblePatterns(c.patterns ?? []).length > 0)
 
 const bioTitansWithPatterns = () =>
-  SalvageUnionReference.BioTitans.all().filter((t) => visiblePatterns(t.patterns ?? []).length > 0)
+  SalvageUnionReference.BioTitans.all().filter(t => visiblePatterns(t.patterns ?? []).length > 0)
 
 const typhon = () => {
   const found = SalvageUnionReference.BioTitans.getByName('Typhon')
@@ -59,9 +59,7 @@ describe('getPatternStaticPaths', () => {
     if (!first) throw new Error('Mule has no pattern')
     patterns.push({ ...first, name: 'Ghost', hidden: true })
     try {
-      const generated = getPatternStaticPaths().map(
-        (p) => `${p.params.itemId}/${p.params.patternId}`
-      )
+      const generated = getPatternStaticPaths().map(p => `${p.params.itemId}/${p.params.patternId}`)
       expect(generated).toContain(`mule/${srdPatternHref(mule(), first).split('/').at(-2)}`)
       expect(generated).not.toContain('mule/ghost')
     } finally {
@@ -70,17 +68,17 @@ describe('getPatternStaticPaths', () => {
   })
 
   it("nests every page under its host's schema", () => {
-    expect(new Set(paths.map((p) => p.params.schemaId))).toEqual(new Set(['chassis', 'bio-titans']))
+    expect(new Set(paths.map(p => p.params.schemaId))).toEqual(new Set(['chassis', 'bio-titans']))
   })
 
   it('gives every page a unique URL', () => {
-    const urls = paths.map((p) => `${p.params.itemId}/${p.params.patternId}`)
+    const urls = paths.map(p => `${p.params.itemId}/${p.params.patternId}`)
     expect(new Set(urls).size).toBe(urls.length)
   })
 
   it('never emits an empty slug', () => {
-    expect(paths.every((p) => p.params.patternId.length > 0)).toBe(true)
-    expect(paths.every((p) => p.params.itemId.length > 0)).toBe(true)
+    expect(paths.every(p => p.params.patternId.length > 0)).toBe(true)
+    expect(paths.every(p => p.params.itemId.length > 0)).toBe(true)
   })
 })
 
@@ -88,30 +86,30 @@ describe('srdPatternHref', () => {
   it('resolves to a page that getPatternStaticPaths actually generates', () => {
     const generated = new Set(
       getPatternStaticPaths().map(
-        (p) => `/${p.params.schemaId}/${p.params.itemId}/pattern/${p.params.patternId}/`
+        p => `/${p.params.schemaId}/${p.params.itemId}/pattern/${p.params.patternId}/`
       )
     )
     const dangling = [
-      ...chassisWithPatterns().flatMap((chassis) =>
-        visiblePatterns(chassis.patterns ?? []).map((pattern) => srdPatternHref(chassis, pattern))
+      ...chassisWithPatterns().flatMap(chassis =>
+        visiblePatterns(chassis.patterns ?? []).map(pattern => srdPatternHref(chassis, pattern))
       ),
-      ...bioTitansWithPatterns().flatMap((titan) =>
-        visiblePatterns(titan.patterns ?? []).map((pattern) => srdPatternHref(titan, pattern))
-      ),
-    ].filter((href) => !generated.has(href))
+      ...bioTitansWithPatterns().flatMap(titan =>
+        visiblePatterns(titan.patterns ?? []).map(pattern => srdPatternHref(titan, pattern))
+      )
+    ].filter(href => !generated.has(href))
     expect(dangling).toEqual([])
   })
 
   it('nests a Bio-Titan pattern under its Bio-Titan', () => {
     const host = typhon()
-    const hillWorm = host.patterns?.find((p) => p.name === 'Hill Worm')
+    const hillWorm = host.patterns?.find(p => p.name === 'Hill Worm')
     if (!hillWorm) throw new Error('Hill Worm fixture missing')
     expect(srdPatternHref(host, hillWorm)).toBe('/bio-titans/typhon/pattern/hill-worm/')
   })
 
   it('nests the pattern under its chassis', () => {
     const chassis = mule()
-    const hauler = chassis.patterns?.find((p) => p.name === 'Hauler')
+    const hauler = chassis.patterns?.find(p => p.name === 'Hauler')
     if (!hauler) throw new Error('Hauler fixture missing')
     expect(srdPatternHref(chassis, hauler)).toBe('/chassis/mule/pattern/hauler/')
   })
@@ -119,7 +117,7 @@ describe('srdPatternHref', () => {
 
 describe('patternStaticSummary', () => {
   const chassis = mule()
-  const hauler = chassis.patterns?.find((p) => p.name === 'Hauler')
+  const hauler = chassis.patterns?.find(p => p.name === 'Hauler')
   if (!hauler) throw new Error('Hauler fixture missing')
   const summary = patternStaticSummary(chassis, hauler)
 
@@ -131,13 +129,13 @@ describe('patternStaticSummary', () => {
     expect(summary.description).toContain('favoured by wastelanders')
 
     const descriptions = (chassis.patterns ?? []).map(
-      (p) => patternStaticSummary(chassis, p).description
+      p => patternStaticSummary(chassis, p).description
     )
     expect(new Set(descriptions).size).toBe(descriptions.length)
   })
 
   it('inherits the chassis stats a pattern shares', () => {
-    const labels = summary.stats.map((s) => s.label)
+    const labels = summary.stats.map(s => s.label)
     expect(labels).toContain('Structure Points')
     expect(labels).toContain('Cargo Capacity')
   })
@@ -164,15 +162,15 @@ describe('patternStaticSummary', () => {
     const all = [
       summary.description,
       ...summary.contentParagraphs,
-      ...summary.sections.flatMap((s) => s.paragraphs),
+      ...summary.sections.flatMap(s => s.paragraphs)
     ]
     expect(new Set(all).size).toBe(all.length)
   })
 
   it('counts a repeated loadout entry rather than listing it twice', () => {
     const repeated = chassisWithPatterns()
-      .flatMap((c) => (c.patterns ?? []).map((p) => ({ c, p })))
-      .find(({ p }) => (p.systems ?? []).some((s) => (s.count ?? 1) > 1))
+      .flatMap(c => (c.patterns ?? []).map(p => ({ c, p })))
+      .find(({ p }) => (p.systems ?? []).some(s => (s.count ?? 1) > 1))
     if (!repeated) return // no multi-count loadout in the dataset; nothing to pin
     const line = patternStaticSummary(repeated.c, repeated.p).contentParagraphs.join('\n')
     expect(line).toContain('×')
@@ -181,7 +179,7 @@ describe('patternStaticSummary', () => {
 
 describe('patternStaticSummary for a Bio-Titan pattern', () => {
   const host = typhon()
-  const hillWorm = host.patterns?.find((p) => p.name === 'Hill Worm')
+  const hillWorm = host.patterns?.find(p => p.name === 'Hill Worm')
   if (!hillWorm) throw new Error('Hill Worm fixture missing')
   const summary = patternStaticSummary(host, hillWorm)
 

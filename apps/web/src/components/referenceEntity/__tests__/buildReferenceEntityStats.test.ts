@@ -17,7 +17,7 @@ if (!muleFound) throw new Error('Mule chassis missing from reference data')
 const mule: RefMetaEntity = muleFound
 
 const byLabel = (stats: ReturnType<typeof buildReferenceEntityStats>, label: string) =>
-  stats.find((s) => s.label === label)
+  stats.find(s => s.label === label)
 
 describe('buildReferenceEntityStats', () => {
   test('fixture resolves', () => {

@@ -33,7 +33,7 @@ function fakeWindow() {
           at -= 1
           fire('popstate', new Event('popstate'))
         })
-      },
+      }
     },
     location: { replace: (href: string) => replaced.push(href) },
     addEventListener(type: string, listener: EventListener) {
@@ -42,7 +42,7 @@ function fakeWindow() {
     },
     removeEventListener(type: string, listener: EventListener) {
       listeners.get(type)?.delete(listener)
-    },
+    }
   }
   return {
     win: win as unknown as Parameters<typeof installPeekHistory>[0],
@@ -56,7 +56,7 @@ function fakeWindow() {
     /** Land the traversals `history.back()` asked for. */
     settle: () => {
       for (const land of pendingBacks.splice(0)) land()
-    },
+    }
   }
 }
 
@@ -123,7 +123,7 @@ describe('peekHistory', () => {
     link.href = '/traits/burn/'
     document.body.append(link)
     const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })
-    link.addEventListener('click', (event) => event.preventDefault())
+    link.addEventListener('click', event => event.preventDefault())
     link.dispatchEvent(click)
     expect(fake.replaced).toEqual([])
   })

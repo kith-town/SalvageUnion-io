@@ -24,7 +24,7 @@ const {
   signOut,
   testSignIn,
   useMyPerson,
-  useSession,
+  useSession
 } = (await import(FRESH)) as typeof import('../session')
 
 type Answer = Response | Error
@@ -88,7 +88,7 @@ describe('useSession', () => {
     expect(JSON.parse(String(seam?.init?.body))).toEqual({
       email: 'a@example.com',
       password: 'password1',
-      flow: 'signUp',
+      flow: 'signUp'
     })
     await waitFor(() => expect(result.current.isAuthenticated).toBe(true))
     expect(localStore()?.getItem(SESSION_KEY)).toBe('user1')
@@ -215,7 +215,7 @@ describe('the stored session', () => {
       },
       removeItem: () => {
         throw new Error('blocked')
-      },
+      }
     }
     expect(storedSessionAccount(blocked)).toBeNull()
     expect(storedSessionAccount(null)).toBeNull()

@@ -4,7 +4,7 @@ import type {
   ChipContext,
   EntityInstance,
   RefMetaEntity,
-  RefObjectAnyPattern,
+  RefObjectAnyPattern
 } from 'salvageunion-reference'
 import { toEntityModel } from 'salvageunion-reference'
 import { Compact } from './forms/Compact'
@@ -156,7 +156,7 @@ function EntityForm(props: EntityProps) {
     uses,
     body: ownBody,
     dim,
-    chosen,
+    chosen
   } = props
   const { entity, pattern } = props
   const ownModel = props.model
@@ -176,7 +176,7 @@ function EntityForm(props: EntityProps) {
             {linkedNode}
             {ownBody?.children}
           </>
-        ),
+        )
       }
     : ownBody
   if (props.layout === 'index') {
@@ -220,7 +220,7 @@ function EntityForm(props: EntityProps) {
                   ...(labels ? { extraLabels: labels } : {}),
                   ...(relations ? { relations } : {}),
                   ...(trailing ? { trailing } : {}),
-                  ...(state ? { state } : {}),
+                  ...(state ? { state } : {})
                 }
               : undefined
           }
@@ -253,7 +253,7 @@ function EntityForm(props: EntityProps) {
                   ...(relations ? { relations } : {}),
                   // A Mini's controls are its chip group's last slots (C8).
                   ...(uses !== undefined ? { uses } : {}),
-                  ...(controls !== undefined ? { menu: controls } : {}),
+                  ...(controls !== undefined ? { menu: controls } : {})
                 }
               : undefined
           }

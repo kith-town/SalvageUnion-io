@@ -25,7 +25,7 @@ const patternInput = {
   chassisRef: 'Mule Chassis',
   systems: [],
   modules: [],
-  cargoLots: [],
+  cargoLots: []
 }
 
 beforeEach(resetStores)
@@ -51,7 +51,7 @@ describe('an anonymous backup', () => {
       ...patternInput,
       name: 'Last session',
       id: crypto.randomUUID(),
-      createdAt: FIXTURE_NOW,
+      createdAt: FIXTURE_NOW
     })
     expect(usePatterns.getState().mechPatterns).toHaveLength(1)
 

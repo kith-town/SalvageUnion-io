@@ -14,7 +14,7 @@ const serverMocks = await installServerMocks({
   call: (name, args) => {
     calls.push({ name, args })
     return { gameId: 'g1', gameName: 'Tenacity' }
-  },
+  }
 })
 
 const { GameChannelPicker } = await import('../GameChannelPicker')
@@ -33,10 +33,10 @@ const PLACES = {
       name: 'The Wastes',
       channels: [
         { channelId: '10', name: 'rules', categoryId: null, categoryName: null },
-        { channelId: '20', name: 'rolls', categoryId: 'c1', categoryName: 'Salvage' },
-      ],
-    },
-  ],
+        { channelId: '20', name: 'rolls', categoryId: 'c1', categoryName: 'Salvage' }
+      ]
+    }
+  ]
 }
 
 async function renderPicker(places: unknown) {
@@ -61,7 +61,7 @@ describe('picking a Game’s channel on its page', () => {
       fireEvent.click(bind)
     })
     expect(calls).toEqual([
-      { name: 'channelBindings.bindPicked', args: { gameId: 'g1', channelId: '20' } },
+      { name: 'channelBindings.bindPicked', args: { gameId: 'g1', channelId: '20' } }
     ])
   })
 

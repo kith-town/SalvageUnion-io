@@ -19,9 +19,9 @@ export const Route = createFileRoute('/mechs/new')({
     // From Play, a Mech built for its Pilot returns there (r5 B17).
     ...(search.back === 'play' ? { back: 'play' as const } : {}),
     // A Reference pattern page's Build With This builds at once (r6 E6).
-    ...(search.build === 'now' ? { build: 'now' as const } : {}),
+    ...(search.build === 'now' ? { build: 'now' as const } : {})
   }),
-  component: NewMechRoute,
+  component: NewMechRoute
 })
 
 function NewMechRoute() {
@@ -33,7 +33,7 @@ function NewMechRoute() {
       kind="mech"
       search={search}
       book={{ chassis: search.chassis, pattern: search.pattern }}
-      wizard={(props) => (
+      wizard={props => (
         <MechWizard
           {...props}
           preselectChassis={preselectedChassis(search.chassis)}

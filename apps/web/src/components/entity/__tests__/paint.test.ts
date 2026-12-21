@@ -30,7 +30,7 @@ describe('paintFor: a down band', () => {
     'adversary',
     'tl-1',
     'tl-4',
-    'tl-n',
+    'tl-n'
   ]
 
   test('is its own tone dulled, never a flat grey', () => {
@@ -48,7 +48,7 @@ describe('paintFor: a down band', () => {
       expect({ tone, color: down.color, ink: down.ink }).toEqual({
         tone,
         color: up.color,
-        ink: up.ink,
+        ink: up.ink
       })
     }
   })

@@ -16,14 +16,14 @@ const WHY: Record<EntityKind, string> = {
   pilot: buildSheetCopy('whyCrewmateSheet'),
   mech: buildSheetCopy('whyCrewmateSheet'),
   crawler: buildSheetCopy('whyCrewCrawler'),
-  npc: buildSheetCopy('whyCrewmateNpc'),
+  npc: buildSheetCopy('whyCrewmateNpc')
 }
 
 export function CrewSheetBanner({
   kind,
   unassigned = false,
   assign,
-  children,
+  children
 }: {
   kind: EntityKind
   /** A pilot or mech assigned to nobody: no crewmate holds it (MD-23). */

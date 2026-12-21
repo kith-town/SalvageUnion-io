@@ -24,7 +24,7 @@ export function pilotMechs(
   pilots: readonly PilotMechSource[],
   ownerOfMech: (mechId: string) => string | null | undefined
 ): Map<string, string | null> {
-  const aboard = new Set(pilots.flatMap((p) => (p.boarded && p.mechId !== null ? [p.mechId] : [])))
+  const aboard = new Set(pilots.flatMap(p => (p.boarded && p.mechId !== null ? [p.mechId] : [])))
   const out = new Map<string, string | null>()
   for (const p of pilots) {
     if (p.mechId === null) out.set(p.id, null)

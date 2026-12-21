@@ -27,7 +27,7 @@ function calls(gameId: string) {
     game,
     account: account as never,
     bot: undefined,
-    newId: () => gameId,
+    newId: () => gameId
   }
   return async (who: { discordId: string; accountId: string }, name: string, args: object) => {
     const answer = await gameCall(name, args, who, deps)
@@ -55,7 +55,7 @@ describe('account deletion over the rooms', () => {
     const members = await game('g-unlisted').act(stayer.discordId, 'members', undefined as never)
     expect(members).toMatchObject({
       ok: true,
-      value: [{ userId: stayer.discordId }],
+      value: [{ userId: stayer.discordId }]
     })
     expect(await account(leaver.discordId).gameIds()).toEqual([])
   })
@@ -69,12 +69,12 @@ describe('account deletion over the rooms', () => {
       .run()
     const room = account(player)
     const res = await room.fetch('https://room/', {
-      headers: { upgrade: 'websocket', 'x-su-member': player },
+      headers: { upgrade: 'websocket', 'x-su-member': player }
     })
     res.webSocket?.accept()
     await vi.waitFor(async () => expect(await room.gameIds()).toEqual(['g-before']), {
       timeout: 2000,
-      interval: 20,
+      interval: 20
     })
     res.webSocket?.close(1000)
   })

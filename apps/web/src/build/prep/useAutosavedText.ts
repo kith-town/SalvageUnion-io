@@ -26,7 +26,7 @@ const realSchedule: Schedule = (run, ms) => {
 export function useAutosavedText({
   kept,
   save,
-  schedule = realSchedule,
+  schedule = realSchedule
 }: {
   /** The value as stored. */
   kept: string

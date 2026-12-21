@@ -24,5 +24,5 @@ export const unionBarCopy = messages({
   navStarterSet: 'Starter Set',
   navYourGames: 'Your campaigns',
   navJoin: 'Join with a link',
-  navKit: 'Mediator’s Kit',
+  navKit: 'Mediator’s Kit'
 })

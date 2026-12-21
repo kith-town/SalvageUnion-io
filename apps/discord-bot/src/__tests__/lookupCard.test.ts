@@ -20,7 +20,7 @@ import {
   getPatterns,
   getSchemaCatalog,
   isSchemaName,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import type { ButtonSpec, ContainerBlock, ContainerData } from '../container'
 import { enforceContainerLimits } from '../container'
@@ -43,13 +43,13 @@ function entity(schemaName: RefEnumSchemaName, slug: string): Entity {
 
 const hit = (schemaName: RefEnumSchemaName, slug: string): LookupHit => ({
   schemaName,
-  entity: entity(schemaName, slug),
+  entity: entity(schemaName, slug)
 })
 
 const buttonsOf = (data: ContainerData): ButtonSpec[] =>
-  data.blocks.flatMap((block) => (block.kind === 'buttons' ? block.buttons : []))
+  data.blocks.flatMap(block => (block.kind === 'buttons' ? block.buttons : []))
 
-const labels = (data: ContainerData): string[] => buttonsOf(data).map((button) => button.label)
+const labels = (data: ContainerData): string[] => buttonsOf(data).map(button => button.label)
 
 /** The linked-entries menu, if the card has one. */
 const menuOf = (data: ContainerData) =>
@@ -59,7 +59,7 @@ const menuOf = (data: ContainerData) =>
 
 /** The card without its controls: the blocks a pasted link draws. */
 const cardBlocks = (data: ContainerData): ContainerBlock[] =>
-  data.blocks.filter((block) => block.kind !== 'buttons' && block.kind !== 'select')
+  data.blocks.filter(block => block.kind !== 'buttons' && block.kind !== 'select')
 
 // One test per schema, so no one test carries the whole dataset's cost.
 describe('lookupCard — exhaustive across the whole dataset', () => {
@@ -67,7 +67,7 @@ describe('lookupCard — exhaustive across the whole dataset', () => {
   let entries = 0
   let patterns = 0
   let menus = 0
-  for (const schema of getSchemaCatalog().schemas.filter((s) => !s.meta)) {
+  for (const schema of getSchemaCatalog().schemas.filter(s => !s.meta)) {
     const schemaName = schema.id
     test(`every ${schemaName} entry and pattern renders whole, never in rust, and IS its pasted link’s card`, () => {
       if (!isSchemaName(schemaName)) throw new Error(`non-canonical schema id: ${schemaName}`)
@@ -75,11 +75,11 @@ describe('lookupCard — exhaustive across the whole dataset', () => {
         const withSchema: Entity = { ...raw, schemaName }
         const hits: LookupHit[] = [
           { schemaName, entity: withSchema },
-          ...(getPatterns(raw) ?? []).map((pattern) => ({
+          ...(getPatterns(raw) ?? []).map(pattern => ({
             schemaName,
             entity: withSchema,
-            pattern,
-          })),
+            pattern
+          }))
         ]
         for (const one of hits) {
           const label = `${schemaName}/${raw.id}${one.pattern ? ` pattern ${one.pattern.name}` : ''}`
@@ -91,7 +91,7 @@ describe('lookupCard — exhaustive across the whole dataset', () => {
           // The pasted link's card, block for block, its shed link included.
           const embed = discordEntryCard(withSchema as RefMetaEntity, one.pattern)
           expect(cardBlocks(card), `${label}: differs from its Component Embed`).toEqual(
-            embed.blocks.map((block) =>
+            embed.blocks.map(block =>
               block.kind === 'text' ? { kind: 'text', content: block.content } : block
             )
           )
@@ -137,7 +137,7 @@ describe('lookupCard — the card', () => {
     expect(cardText(card)).toContain('### Sestra Drone Controller')
     expect(cardText(card)).toContain('-# DRONES (1)')
     expect(cardText(card)).toContain('-# PATTERNS (3)')
-    expect(menuOf(card)?.options.map((option) => option.value)).toContain('drones::sestra-drone')
+    expect(menuOf(card)?.options.map(option => option.value)).toContain('drones::sestra-drone')
     expect(cardText(openCard('drones::sestra-drone') ?? { accent: 0, blocks: [] })).toContain(
       '## [Sestra Drone](https://salvageunion.io/drones/sestra-drone/)'
     )
@@ -153,7 +153,7 @@ describe('lookupCard — the card', () => {
     expect(options.at(-1)).toEqual({
       label: 'Union Rep',
       value: 'classes::union-rep',
-      description: 'Advances into',
+      description: 'Advances into'
     })
   })
 
@@ -197,21 +197,21 @@ describe('lookupCard — the linked-entries menu', () => {
     const text = cardText(card)
     expect(text).toContain('-# SYSTEMS (3)')
     expect(text).toContain('[Nanite Sifter](https://salvageunion.io/systems/nanite-sifter/)')
-    expect(menuOf(card)?.options.map((option) => option.value)).toEqual([
+    expect(menuOf(card)?.options.map(option => option.value)).toEqual([
       'systems::nanite-sifter',
       'systems::cryopod-system',
       'systems::floodlights',
       'modules::comms-module',
       'modules::heating-unit',
-      'modules::reactor-flare',
+      'modules::reactor-flare'
     ])
-    expect(card.blocks.some((block) => block.kind === 'section' && block.button)).toBe(false)
+    expect(card.blocks.some(block => block.kind === 'section' && block.button)).toBe(false)
   })
 
   test('a menu answers for linked entries that are not systems or modules', () => {
     const card = lookupCard(hit('abilities', 'teleport-beacon'))
-    expect(menuOf(card)?.options.map((option) => option.value)).toEqual([
-      'equipment::teleport-beacon',
+    expect(menuOf(card)?.options.map(option => option.value)).toEqual([
+      'equipment::teleport-beacon'
     ])
   })
 
@@ -264,8 +264,8 @@ describe('lookupCard — patterns are entries of their own', () => {
     expect(text).toContain(
       '-# PATTERNS (6)\n[Hauler](https://salvageunion.io/chassis/mule/pattern/hauler/) · '
     )
-    expect(card.blocks.some((block) => block.kind === 'section' && block.button)).toBe(false)
-    expect(menuOf(card)?.options.map((option) => option.value)).toContain('chassis::mule::hauler')
+    expect(card.blocks.some(block => block.kind === 'section' && block.button)).toBe(false)
+    expect(menuOf(card)?.options.map(option => option.value)).toContain('chassis::mule::hauler')
     expect(labels(card)).not.toContain('Overview')
   })
 
@@ -320,7 +320,7 @@ describe('markdown label escaping', () => {
     lookupCard({
       schemaName: 'chassis',
       entity: { ...entity('chassis', 'goliath'), patterns: [pattern] } as Entity,
-      pattern: pattern as never,
+      pattern: pattern as never
     })
 
   test('a literal backslash in a label is itself escaped', () => {
@@ -358,7 +358,7 @@ describe('lookupCard — a long card is whole, as its pasted link draws it', () 
     const text = cardText(card)
     expect(text).toContain('A Bio-Titan developed by the Red Mesa researchers')
     expect(text).toContain('pierce through the cockpit')
-    expect(card.blocks.some((block) => block.kind === 'section' && block.button)).toBe(false)
+    expect(card.blocks.some(block => block.kind === 'section' && block.button)).toBe(false)
   })
 
   // Older messages keep their Read buttons: they still answer.

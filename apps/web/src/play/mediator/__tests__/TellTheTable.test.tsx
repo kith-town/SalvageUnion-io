@@ -23,10 +23,10 @@ function sender(outcome: 'sent' | 'refused' = 'sent'): Sender {
   const sent: string[] = []
   return {
     sent,
-    onSend: async (message) => {
+    onSend: async message => {
       sent.push(message)
       if (outcome === 'refused') throw new Error('refused')
-    },
+    }
   }
 }
 
@@ -36,7 +36,7 @@ async function renderTell({
   send = sender(),
   withdrawn = [],
   sent = [],
-  gameId,
+  gameId
 }: {
   gameId?: string
   alerts?: AlertLine[]
@@ -52,7 +52,7 @@ async function renderTell({
         now={NOW}
         canWrite={canWrite}
         onSend={send.onSend}
-        onWithdraw={(id) => withdrawn.push(id)}
+        onWithdraw={id => withdrawn.push(id)}
         onSent={() => sent.push(true)}
         {...(gameId === undefined ? {} : { gameId })}
       />
@@ -60,7 +60,7 @@ async function renderTell({
   })
   return {
     box: screen.getByLabelText('Alert') as HTMLInputElement,
-    button: screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement,
+    button: screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement
   }
 }
 
@@ -158,11 +158,11 @@ describe('what was sent', () => {
       alert(3, 90),
       alert(4, 60 * 30),
       alert(5, 7),
-      alert(6, 9),
+      alert(6, 9)
     ]
     await renderTell({ alerts })
     const list = within(screen.getByRole('list', { name: 'Sent to the table' }))
-    const rows = list.getAllByRole('listitem').map((li) => li.textContent)
+    const rows = list.getAllByRole('listitem').map(li => li.textContent)
     // In the viewer's own locale's words (`formatAgo`).
     const ago = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto', style: 'short' })
     expect(rows).toEqual([
@@ -170,7 +170,7 @@ describe('what was sent', () => {
       `Alert 2${ago.format(-5, 'minute')}Withdraw`,
       `Alert 3${ago.format(-1, 'hour')}Withdraw`,
       `Alert 4${ago.format(-1, 'day')}Withdraw`,
-      `Alert 5${ago.format(-7, 'minute')}Withdraw`,
+      `Alert 5${ago.format(-7, 'minute')}Withdraw`
     ])
     expect(list.queryByText('Alert 6')).toBeNull()
   })

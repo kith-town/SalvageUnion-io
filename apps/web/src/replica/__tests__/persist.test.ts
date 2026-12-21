@@ -14,7 +14,7 @@ import {
   keepOnDevice,
   resetPersist,
   sessionAccount,
-  setReplicaStorage,
+  setReplicaStorage
 } from '../persist'
 import { drop, getView, hold } from '../replica'
 import { resetStores } from './resetStores'
@@ -23,8 +23,8 @@ import { resetStores } from './resetStores'
 function fakeDevice(account: string | null = null, rows: KeptRow[] = []) {
   const device = {
     account,
-    rows: new Map(rows.map((r) => [`${r.table}:${r.id}`, r])),
-    drops: 0,
+    rows: new Map(rows.map(r => [`${r.table}:${r.id}`, r])),
+    drops: 0
   }
   const storage: ReplicaStorage = {
     account: async () => device.account,
@@ -38,7 +38,7 @@ function fakeDevice(account: string | null = null, rows: KeptRow[] = []) {
       device.account = null
       device.rows.clear()
       device.drops += 1
-    },
+    }
   }
   return { device, storage }
 }
@@ -49,11 +49,11 @@ const kept = (id: string, name: string): KeptRow => ({
   row: pilotFixture({ id, name }),
   version: 3,
   headSeq: 2,
-  scopes: ['account'],
+  scopes: ['account']
 })
 
 /** Let the write queue drain. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
 beforeEach(resetStores)
 afterEach(() => {
@@ -68,7 +68,7 @@ describe('keepOnDevice', () => {
 
     await keepOnDevice('u1')
 
-    expect(getView().pilots.map((p) => p.name)).toEqual(['Kept'])
+    expect(getView().pilots.map(p => p.name)).toEqual(['Kept'])
   })
 
   test('a row a live answer already brought stays, not the kept one', async () => {
@@ -78,7 +78,7 @@ describe('keepOnDevice', () => {
 
     await keepOnDevice('u1')
 
-    expect(getView().pilots.map((p) => p.name)).toEqual(['Live'])
+    expect(getView().pilots.map(p => p.name)).toEqual(['Live'])
   })
 
   test("drops another account's copy unread", async () => {
@@ -111,7 +111,7 @@ describe('keepOnDevice', () => {
     const { storage } = fakeDevice()
     setReplicaStorage({
       ...storage,
-      account: () => Promise.reject(new Error('blocked')),
+      account: () => Promise.reject(new Error('blocked'))
     })
 
     await keepOnDevice('u1')
@@ -138,7 +138,7 @@ describe('dropFromDevice', () => {
 
 describe('sessionAccount', () => {
   const store = (entries: Record<string, string>) => ({
-    getItem: (k: string) => entries[k] ?? null,
+    getItem: (k: string) => entries[k] ?? null
   })
 
   test("is the device's stored session", () => {

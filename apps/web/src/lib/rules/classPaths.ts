@@ -46,7 +46,7 @@ function levelOrder(level: number | 'L' | 'G'): number {
 
 function resolveTree(tree: string): AbilityTreeGroup | null {
   const abilities = SalvageUnionReference.Abilities.all()
-    .filter((ability) => ability.tree === tree)
+    .filter(ability => ability.tree === tree)
     .sort((a, b) => levelOrder(a.level) - levelOrder(b.level))
   return abilities.length > 0 ? { tree, abilities } : null
 }
@@ -54,7 +54,7 @@ function resolveTree(tree: string): AbilityTreeGroup | null {
 /** Each Advanced / Hybrid / Legendary tree's requirement, by tree name. */
 function requirementsByTree(): Map<string, string[]> {
   return new Map(
-    SalvageUnionReference.AbilityTreeRequirements.all().map((r) => [r.name, r.requirement])
+    SalvageUnionReference.AbilityTreeRequirements.all().map(r => [r.name, r.requirement])
   )
 }
 
@@ -68,7 +68,7 @@ function pathFor(
   return {
     advanced,
     legendary: legendaryTree ? resolveTree(legendaryTree) : null,
-    requirement: requirements.get(advancedTree) ?? [],
+    requirement: requirements.get(advancedTree) ?? []
   }
 }
 
@@ -77,7 +77,7 @@ export function resolveClassPlan(classEntity: RefClass): ClassPlan {
   if (isCoreClass(classEntity)) {
     const ownTrees: readonly string[] = classEntity.coreTrees
     const coreTrees = ownTrees
-      .map((tree) => resolveTree(tree))
+      .map(tree => resolveTree(tree))
       .filter((group): group is AbilityTreeGroup => group !== null)
     const paths: ClassPath[] = []
     if (classEntity.advanceable) {
@@ -89,7 +89,7 @@ export function resolveClassPlan(classEntity: RefClass): ClassPlan {
       // class's own tree that opens it.
       const hybrids = SalvageUnionReference.Classes.all().filter(isBaseAdvancedClass)
       for (const option of advancementOptionsFor(liveAdvancementDataset(), classEntity.name)) {
-        const hybrid = hybrids.find((c) => c.name === option.name)
+        const hybrid = hybrids.find(c => c.name === option.name)
         if (option.kind !== 'hybrid' || !hybrid?.advancedTree) continue
         const path = pathFor(requirements, hybrid.advancedTree, hybrid.legendaryTree)
         if (path) paths.push({ ...path, hybrid, via: option.gateTree })
@@ -103,10 +103,10 @@ export function resolveClassPlan(classEntity: RefClass): ClassPlan {
       ? pathFor(requirements, classEntity.advancedTree, classEntity.legendaryTree)
       : null
     if (!path) return { kind: 'none' }
-    const branches = path.requirement.map((tree) => ({
+    const branches = path.requirement.map(tree => ({
       tree,
       group: resolveTree(tree),
-      owner: classDrawingTree(tree),
+      owner: classDrawingTree(tree)
     }))
     return { kind: 'hybrid', classEntity, path: { ...path, hybrid: classEntity }, branches }
   }

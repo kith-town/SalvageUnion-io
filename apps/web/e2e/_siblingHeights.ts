@@ -48,7 +48,7 @@ const CONTROL = [
   '.su-cost',
   '.su-entity-mini',
   '.su-seg',
-  '.su-search-field',
+  '.su-search-field'
 ].join(',')
 
 /** Two controls further apart than this are not neighbours on one line. */
@@ -58,7 +58,7 @@ const MAX_GAP = 48
 function scan({
   control,
   maxGap,
-  within,
+  within
 }: {
   control: string
   maxGap: number
@@ -73,17 +73,17 @@ function scan({
   }
   const all = [...document.querySelectorAll(control)]
     .filter(visible)
-    .filter((el) => within === null || el.closest(within) !== null)
+    .filter(el => within === null || el.closest(within) !== null)
   const set = new Set(all)
   const controls = all
-    .filter((el) => {
+    .filter(el => {
       for (let p = el.parentElement; p; p = p.parentElement) if (set.has(p)) return false
       return true
     })
     // A contentful Mini (and all it holds) is a block of text under a head,
     // not a control on a line: Minis side by side in a masonry grid
     // (`MiniGrid`) differ in height by their text.
-    .filter((el) => !el.matches('.su-entity-mini[data-contentful]'))
+    .filter(el => !el.matches('.su-entity-mini[data-contentful]'))
   // A control in a tap target wider than it draws (a strip's Mini button: a
   // transparent border, its fill clipped inside) measures as what it draws.
   const box = (el: Element): Box => {
@@ -96,14 +96,14 @@ function scan({
       s.borderTopWidth,
       s.borderRightWidth,
       s.borderBottomWidth,
-      s.borderLeftWidth,
+      s.borderLeftWidth
     ].map(Number.parseFloat) as [number, number, number, number]
     return {
       el,
       x: r.left + left,
       y: r.top + top,
       w: r.width - left - right,
-      h: r.height - top - bottom,
+      h: r.height - top - bottom
     }
   }
   const column = (el: Element) => el.closest(':is(section, [role="region"])[aria-label]')
@@ -129,30 +129,30 @@ function scan({
     let line = c.parentElement
     for (let depth = 0; line && depth < 4; depth++, line = line.parentElement) {
       if (!isLayout(line)) continue
-      const inLine = controls.filter((o) => line?.contains(o)).map(box)
+      const inLine = controls.filter(o => line?.contains(o)).map(box)
       const group = [box(c)]
       let grew = true
       while (grew) {
         grew = false
         for (const o of inLine) {
-          if (group.some((g) => g.el === o.el)) continue
-          if (group.some((g) => sameLine(g, o))) {
+          if (group.some(g => g.el === o.el)) continue
+          if (group.some(g => sameLine(g, o))) {
             group.push(o)
             grew = true
           }
         }
       }
       if (group.length < 2) continue
-      const heights = group.map((g) => Math.round(g.h))
+      const heights = group.map(g => Math.round(g.h))
       const key = group
-        .map((g) => g.el.getAttribute('data-sibling-scan'))
+        .map(g => g.el.getAttribute('data-sibling-scan'))
         .sort()
         .join(',')
       if (Math.max(...heights) - Math.min(...heights) >= 1 && !seen.has(key)) {
         seen.add(key)
         found.push({
           line: `${line.tagName.toLowerCase()}.${[...line.classList].join('.')}`,
-          controls: group.map((g, k) => ({ height: heights[k] ?? 0, what: describe(g.el) })),
+          controls: group.map((g, k) => ({ height: heights[k] ?? 0, what: describe(g.el) }))
         })
       }
       break
@@ -164,13 +164,13 @@ function scan({
     const name = row.firstElementChild
     if (!name || !visible(name)) continue
     if (within !== null && row.closest(within) === null) continue
-    const group = [name, ...controls.filter((o) => row.contains(o))].map(box)
+    const group = [name, ...controls.filter(o => row.contains(o))].map(box)
     if (group.length < 2) continue
-    const heights = group.map((g) => Math.round(g.h))
+    const heights = group.map(g => Math.round(g.h))
     if (Math.max(...heights) - Math.min(...heights) >= 1) {
       found.push({
         line: `div[data-slab] "${describe(name)}"`,
-        controls: group.map((g, k) => ({ height: heights[k] ?? 0, what: describe(g.el) })),
+        controls: group.map((g, k) => ({ height: heights[k] ?? 0, what: describe(g.el) }))
       })
     }
   }
@@ -189,7 +189,7 @@ export function findSiblingMismatches(page: Page, within?: string): Promise<Sibl
 
 /** Each mismatched line in words: the line, then every control on it at its height. */
 export function describeMismatch(m: SiblingMismatch): string {
-  return `${m.line}: ${m.controls.map((c) => `${c.height}px ${c.what}`).join(', ')}`
+  return `${m.line}: ${m.controls.map(c => `${c.height}px ${c.what}`).join(', ')}`
 }
 
 /** `findSiblingMismatches` as findings, each a `sibling` line. */
@@ -223,7 +223,7 @@ function scanTabSize(): string[] {
     let band = list.parentElement
     const buttons = (el: Element) =>
       [...el.querySelectorAll('.su-btn')].filter(
-        (b) =>
+        b =>
           visible(b) &&
           !list.contains(b) &&
           !b.closest('[data-chip-group], [data-chip-class], [role="menu"], [role="dialog"]')

@@ -4,7 +4,7 @@ import type {
   PublishedCrewPattern,
   PublishedPattern,
   PublishedRoster,
-  PublishedSheet,
+  PublishedSheet
 } from '../../rooms/publish'
 import type { SharedDb, SharedStatement } from './db'
 import { homebrewShelf } from './homebrew'
@@ -96,7 +96,7 @@ export class RoomPublisher {
       ...sheetStatements(
         db,
         this.room,
-        rows.sheets.filter((row) => changed(sheetKey(row))),
+        rows.sheets.filter(row => changed(sheetKey(row))),
         changed(HELD_SHEETS) ? rows.sheets : null,
         Date.now()
       ),
@@ -106,19 +106,19 @@ export class RoomPublisher {
             ...homebrewStatements(
               db,
               this.maker,
-              rows.homebrew.filter((row) => changed(`homebrew:${row.appId}`)),
+              rows.homebrew.filter(row => changed(`homebrew:${row.appId}`)),
               changed(HELD_HOMEBREW) ? rows.homebrew : null
             ),
             ...crewStatements(
               db,
               this.maker,
-              crew.filter((row) => changed(`crew:${row.appId}`)),
+              crew.filter(row => changed(`crew:${row.appId}`)),
               changed(HELD_CREW) ? crew : null
-            ),
+            )
           ]),
       ...(rows.roster === undefined || !changed(ROSTER)
         ? []
-        : rosterStatements(db, rows.roster, Date.now())),
+        : rosterStatements(db, rows.roster, Date.now()))
     ])
     this.written = now
   }
@@ -138,9 +138,9 @@ function* rowKeys(rows: Published, maker: boolean): Generator<[string, string]> 
   if (maker) {
     const crew = rows.crew ?? []
     for (const row of rows.homebrew) yield [`homebrew:${row.appId}`, JSON.stringify(row)]
-    yield [HELD_HOMEBREW, JSON.stringify(rows.homebrew.map((row) => row.appId))]
+    yield [HELD_HOMEBREW, JSON.stringify(rows.homebrew.map(row => row.appId))]
     for (const row of crew) yield [`crew:${row.appId}`, JSON.stringify(row)]
-    yield [HELD_CREW, JSON.stringify(crew.map((row) => row.appId))]
+    yield [HELD_CREW, JSON.stringify(crew.map(row => row.appId))]
   }
   if (rows.roster !== undefined) yield [ROSTER, JSON.stringify(rows.roster)]
 }
@@ -164,7 +164,7 @@ function sheetStatements(
        updated_at = excluded.updated_at, room = excluded.room`
   )
   return [
-    ...rows.map((row) =>
+    ...rows.map(row =>
       upsert.bind(
         row.kind,
         row.appId,
@@ -183,8 +183,8 @@ function sheetStatements(
               `delete from public_sheets where room = ?1
                and kind || ':' || app_id not in (select value from json_each(?2))`
             )
-            .bind(room, JSON.stringify(held.map((row) => `${row.kind}:${row.appId}`))),
-        ]),
+            .bind(room, JSON.stringify(held.map(row => `${row.kind}:${row.appId}`)))
+        ])
   ]
 }
 
@@ -197,7 +197,7 @@ function homebrewStatements(
 ): SharedStatement[] {
   const shelf = homebrewShelf(db)
   return [
-    ...rows.map((row) =>
+    ...rows.map(row =>
       shelf.list({
         id: row.appId,
         ownerId: row.ownerId,
@@ -205,10 +205,10 @@ function homebrewStatements(
         name: row.name,
         body: row.body,
         madeBy: row.madeBy,
-        sharedAt: row.sharedAt,
+        sharedAt: row.sharedAt
       })
     ),
-    ...deleteUnheld(db, 'homebrew_patterns', maker, held),
+    ...deleteUnheld(db, 'homebrew_patterns', maker, held)
   ]
 }
 
@@ -217,7 +217,7 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
   const { gameId, game } = roster
   const clear = [
     db.prepare('delete from invites where game_id = ?1').bind(gameId),
-    db.prepare('delete from memberships where game_id = ?1').bind(gameId),
+    db.prepare('delete from memberships where game_id = ?1').bind(gameId)
   ]
   if (game === null) {
     return [
@@ -230,7 +230,7 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
       db.prepare('delete from kith_seat_asks where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_unlinked where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_hidden where game_id = ?1').bind(gameId),
-      db.prepare('delete from games where game_id = ?1').bind(gameId),
+      db.prepare('delete from games where game_id = ?1').bind(gameId)
     ]
   }
   const member = db.prepare(
@@ -261,14 +261,14 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
         game.description ?? null
       ),
     ...clear,
-    ...game.members.map((m) => member.bind(gameId, m.discordId, bit(m.mediator))),
+    ...game.members.map(m => member.bind(gameId, m.discordId, bit(m.mediator))),
     ...(game.invite === null
       ? []
       : [
           db
             .prepare('insert into invites (code, game_id, created_at) values (?1, ?2, ?3)')
-            .bind(game.invite, gameId, now),
-        ]),
+            .bind(game.invite, gameId, now)
+        ])
   ]
 }
 
@@ -287,7 +287,7 @@ function crewStatements(
        made_by = excluded.made_by, shared_at = excluded.shared_at`
   )
   return [
-    ...rows.map((row) =>
+    ...rows.map(row =>
       upsert.bind(
         row.appId,
         row.ownerId,
@@ -297,7 +297,7 @@ function crewStatements(
         row.sharedAt
       )
     ),
-    ...deleteUnheld(db, 'crew_patterns', maker, held),
+    ...deleteUnheld(db, 'crew_patterns', maker, held)
   ]
 }
 
@@ -315,6 +315,6 @@ function deleteUnheld(
         `delete from ${table} where owner_id = ?1
          and app_id not in (select value from json_each(?2))`
       )
-      .bind(maker, JSON.stringify(held.map((row) => row.appId))),
+      .bind(maker, JSON.stringify(held.map(row => row.appId)))
   ]
 }

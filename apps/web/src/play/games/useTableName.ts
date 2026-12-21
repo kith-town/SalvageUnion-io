@@ -59,6 +59,6 @@ export function useTableName(): TableName {
       if (name === '' || name === shown.trim()) return
       // The name is a courtesy to the table: the Game is made or joined either way.
       await update({ displayName: name }).catch(() => undefined)
-    },
+    }
   }
 }

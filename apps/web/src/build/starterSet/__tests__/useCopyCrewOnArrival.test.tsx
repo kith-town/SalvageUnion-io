@@ -35,7 +35,7 @@ const SIGNED_OUT: SyncState = { status: 'signedOut', canWrite: true, outdated: f
 
 function arrive(copy: string | undefined, sync: SyncState) {
   const asked: Parameters<Confirm>[0][] = []
-  const confirm: Confirm = (request) => {
+  const confirm: Confirm = request => {
     asked.push(request)
   }
   const wrapper = ({ children }: { children: ReactNode }) => (

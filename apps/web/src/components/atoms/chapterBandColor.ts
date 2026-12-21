@@ -43,5 +43,5 @@ export const CHAPTER_BAND_COLOR: Record<ChapterTone, string> = {
   denizen: color.denizenBand,
   ink: color.ink,
   build: color.pilot,
-  play: color.crawlerBand,
+  play: color.crawlerBand
 }

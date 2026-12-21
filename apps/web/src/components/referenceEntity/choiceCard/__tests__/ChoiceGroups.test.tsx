@@ -8,7 +8,7 @@ import type { ChoiceSelections } from '../choiceSelectionHelpers'
 const weaponTypeChoice: RefObjectChoice = {
   id: 'weapon-type',
   name: 'Weapon Type',
-  source: { kind: 'catalog', schema: ['traits'], entities: ['Ballistic', 'Energy'] },
+  source: { kind: 'catalog', schema: ['traits'], entities: ['Ballistic', 'Energy'] }
 }
 
 const modificationChoice: RefObjectChoice = {
@@ -20,15 +20,15 @@ const modificationChoice: RefObjectChoice = {
     options: [
       { label: 'Rangefinder', value: 'Rangefinder', description: 'Increases Range to Far.' },
       { label: 'Laser Guidance', value: 'Laser Guidance', description: 'Spend 2 AP to hit.' },
-      { label: 'High Calibre Rounds', value: 'High Calibre Rounds', description: '+1 SP damage.' },
-    ],
-  },
+      { label: 'High Calibre Rounds', value: 'High Calibre Rounds', description: '+1 SP damage.' }
+    ]
+  }
 }
 
 const nameChoice: RefObjectChoice = {
   id: 'name',
   name: 'Name',
-  content: [{ type: 'paragraph', value: 'The name of your companion.' }],
+  content: [{ type: 'paragraph', value: 'The name of your companion.' }]
 }
 
 const parent = { techLevel: 2 }
@@ -216,7 +216,7 @@ describe('ChoiceGroups — controlled props', () => {
         choices={[weaponTypeChoice]}
         parent={parent}
         selections={{ 'weapon-type': ['Ballistic'] }}
-        onSelectionChange={(next) => calls.push(next)}
+        onSelectionChange={next => calls.push(next)}
       />
     )
     const ballistic = screen.getByRole('button', { name: /Ballistic/ })
@@ -268,7 +268,7 @@ const tableChoice: RefObjectChoice = {
   id: 'ai-personality',
   name: 'A.I. Personality',
   content: [{ type: 'paragraph', value: 'Roll on the A.I. Personality Table or choose your own.' }],
-  source: { kind: 'table', rollTable: 'A.I. Personality', orChooseOwn: true },
+  source: { kind: 'table', rollTable: 'A.I. Personality', orChooseOwn: true }
 }
 
 describe('ChoiceGroups — table choice (A.I. Personality)', () => {

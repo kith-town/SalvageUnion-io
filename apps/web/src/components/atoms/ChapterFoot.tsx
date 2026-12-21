@@ -32,7 +32,7 @@ export type ChapterFootProps = {
 const ROOT = {
   isolation: 'isolate',
   position: 'relative',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 export function ChapterFoot({ cite, start, end, measure }: ChapterFootProps) {

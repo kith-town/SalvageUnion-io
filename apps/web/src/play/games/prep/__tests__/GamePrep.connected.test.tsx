@@ -25,7 +25,7 @@ const serverMocks = await installServerMocks({
     if (saveError !== null) throw saveError
     saves.push((args as { plan: GamePlan }).plan)
     return undefined
-  },
+  }
 })
 afterAll(() => serverMocks.restore())
 
@@ -54,7 +54,7 @@ function encounter(id: string, name: string, more: Partial<Encounter> = {}): Enc
     notes: '',
     createdAt: NOW,
     updatedAt: NOW,
-    ...more,
+    ...more
   }
 }
 
@@ -64,8 +64,8 @@ const PLAN: GamePlan = {
   notes: 'The bridge is out.',
   sessions: [
     { id: 's-late', date: '2026-12-05', title: 'The Crusher', note: 'Kessler turns.' },
-    { id: 's-early', date: '2026-11-28', note: '' },
-  ],
+    { id: 's-early', date: '2026-11-28', note: '' }
+  ]
 }
 
 let assigned: string[] = []
@@ -88,9 +88,9 @@ beforeEach(async () => {
       encounter('e-three', 'Crusher', { gameId: 'g1', order: 3 }),
       encounter('e-loose', 'Loose Raid'),
       encounter('e-loose-2', 'Loose Storm'),
-      encounter('e-other', 'Elsewhere', { gameId: 'g2', order: 1 }),
+      encounter('e-other', 'Elsewhere', { gameId: 'g2', order: 1 })
     ],
-    hydrated: true,
+    hydrated: true
   } as never)
   setQueryAnswers({ 'games.get': GAME, 'plan.get': PLAN })
 })
@@ -122,7 +122,7 @@ async function click(el: HTMLElement) {
 async function settle(done: () => boolean): Promise<void> {
   for (let i = 0; i < 40 && !done(); i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
 }
@@ -131,7 +131,7 @@ const stored = (id: string) => useEncounters.getState().get(id)
 const encounterRows = () =>
   within(screen.getByRole('region', { name: /Encounters/ }))
     .getAllByRole('link')
-    .map((a) => a.textContent)
+    .map(a => a.textContent)
 
 async function choose(encounterName: string, item: string) {
   await click(screen.getByRole('button', { name: `More for ${encounterName}` }))
@@ -155,7 +155,7 @@ describe('who may open a Game’s Prep', () => {
     await renderPrep()
     expect(screen.getByText(/A Game’s Prep is its Mediator’s/)).toBeTruthy()
     const back = screen.getAllByRole('link', { name: 'Back to Game' })
-    expect(back.every((a) => a.getAttribute('href') === '/campaigns/g1?tab=table')).toBe(true)
+    expect(back.every(a => a.getAttribute('href') === '/campaigns/g1?tab=table')).toBe(true)
     expect(screen.queryByText('Game notes')).toBeNull()
   })
 
@@ -230,10 +230,10 @@ describe('a Game’s encounters', () => {
     expect(encounterRows()).toEqual(['Toll Gate', 'Crusher'])
 
     const kit = screen.getByLabelText('From your Mediator’s Kit') as HTMLSelectElement
-    expect([...kit.options].map((o) => o.textContent)).toEqual([
+    expect([...kit.options].map(o => o.textContent)).toEqual([
       'Ambush',
       'Loose Raid',
-      'Loose Storm',
+      'Loose Storm'
     ])
     await act(async () => {
       fireEvent.change(kit, { target: { value: 'e-loose-2' } })
@@ -258,9 +258,7 @@ describe('a Game’s encounters', () => {
     await renderPrep()
     await click(screen.getByRole('button', { name: '+ New encounter' }))
     await settle(() => assigned.length > 0)
-    const made = useEncounters
-      .getState()
-      .encounters.find((e) => !e.id.startsWith('e-')) as Encounter
+    const made = useEncounters.getState().encounters.find(e => !e.id.startsWith('e-')) as Encounter
     expect(made).toMatchObject({ gameId: 'g1', order: 4 })
     expect(assigned).toEqual([`/encounters/${made.id}`])
     expect(useSheetModeStore.getState().editing).toBe(true)
@@ -310,7 +308,7 @@ describe('the plan', () => {
   const sessionDays = () =>
     within(screen.getByRole('list', { name: 'Session plans' }))
       .getAllByLabelText('Day')
-      .map((input) => (input as HTMLInputElement).value)
+      .map(input => (input as HTMLInputElement).value)
 
   test('shows the kept notes and the sessions soonest first', async () => {
     await renderPrep()
@@ -458,11 +456,11 @@ describe('the plan', () => {
     await edit('Private note', 'They pay or fight.')
     await edit('Day', '2026-12-12')
     await settle(() => saves.length === 3)
-    expect(saves.at(-1)?.sessions.find((s) => s.id === 's-early')).toEqual({
+    expect(saves.at(-1)?.sessions.find(s => s.id === 's-early')).toEqual({
       id: 's-early',
       date: '2026-12-12',
       title: 'Toll Gate',
-      note: 'They pay or fight.',
+      note: 'They pay or fight.'
     })
     // Its new day puts it after the other session.
     expect(sessionDays()).toEqual(['2026-12-05', '2026-12-12'])
@@ -473,9 +471,9 @@ describe('the plan', () => {
     await renderPrep()
     const items = () =>
       within(screen.getByRole('list', { name: 'Session plans' })).getAllByRole('listitem')
-    expect(items().map((li) => within(li).getByRole('heading').textContent)).toEqual([
+    expect(items().map(li => within(li).getByRole('heading').textContent)).toEqual([
       'Session 1',
-      'Session 2',
+      'Session 2'
     ])
     const early = within(items()[0] as HTMLElement)
     const day = early.getByLabelText('Day')

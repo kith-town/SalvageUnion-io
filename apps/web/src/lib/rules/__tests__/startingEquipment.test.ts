@@ -16,7 +16,7 @@ describe('starting equipment (SB-03)', () => {
   test('the Tech 1 list stays; higher Tech Levels never were', () => {
     const pool = SalvageUnionReference.Equipment.all().filter(isStartingEquipment)
     expect(pool.length).toBeGreaterThan(5)
-    expect(pool.every((item) => item.techLevel === 1)).toBe(true)
-    expect(pool.some((item) => abilityGrantedEquipment().has(item.name))).toBe(false)
+    expect(pool.every(item => item.techLevel === 1)).toBe(true)
+    expect(pool.some(item => abilityGrantedEquipment().has(item.name))).toBe(false)
   })
 })

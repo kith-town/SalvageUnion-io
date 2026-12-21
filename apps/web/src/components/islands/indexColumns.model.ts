@@ -6,7 +6,7 @@ import {
   entityRef,
   getChassisAbilities,
   SalvageUnionReference,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { entityTraitLabels, entityTraitTerms } from '../../lib/listingTraits'
 import { islandsCopy } from '../../messages/components-islands'
@@ -30,9 +30,9 @@ function stat(label: string, title: string, key: string, phone: boolean): IndexC
     kind: 'figure',
     phone,
     value: (_item, model) => {
-      const found = model.bookStats.find((fact) => fact.key === key)
+      const found = model.bookStats.find(fact => fact.key === key)
       return found ? String(found.value) : ''
-    },
+    }
   }
 }
 
@@ -44,9 +44,9 @@ function fact(label: string, title: string, key: string): IndexColumn {
     title,
     kind: 'text',
     value: (_item, model) => {
-      const found = model.facts.find((entry) => entry.key === key)
+      const found = model.facts.find(entry => entry.key === key)
       return found ? String(found.value) : ''
-    },
+    }
   }
 }
 
@@ -54,14 +54,14 @@ const ACTION: IndexColumn = {
   key: 'action',
   label: islandsCopy('action'),
   kind: 'text',
-  value: (_item, model) => model.actionType ?? model.mechActionType ?? '',
+  value: (_item, model) => model.actionType ?? model.mechActionType ?? ''
 }
 
 const COST: IndexColumn = {
   key: 'cost',
   label: islandsCopy('cost'),
   kind: 'text',
-  value: (_item, model) => model.cost ?? '',
+  value: (_item, model) => model.cost ?? ''
 }
 
 /** A name's ` (Host)` suffix, which a row of that host need not repeat. */
@@ -73,15 +73,15 @@ function names(label: string, field: string): IndexColumn {
     key: field,
     label,
     kind: 'quiet',
-    value: (item) => {
+    value: item => {
       const list = (item as unknown as Record<string, unknown>)[field]
       if (!Array.isArray(list)) return ''
       return list
-        .map((entry) => (typeof entry === 'string' ? entry : String(entry?.name ?? '')))
-        .map((name) => name.replace(SUFFIX, ''))
-        .filter((name) => name && name !== item.name)
+        .map(entry => (typeof entry === 'string' ? entry : String(entry?.name ?? '')))
+        .map(name => name.replace(SUFFIX, ''))
+        .filter(name => name && name !== item.name)
         .join(', ')
-    },
+    }
   }
 }
 
@@ -91,7 +91,7 @@ function word(label: string, field: string): IndexColumn {
     key: field,
     label,
     kind: 'text',
-    value: (item) => String((item as unknown as Record<string, unknown>)[field] ?? ''),
+    value: item => String((item as unknown as Record<string, unknown>)[field] ?? '')
   }
 }
 
@@ -102,7 +102,7 @@ const LEAD: IndexColumn = {
   value: (item, model) =>
     'description' in item && typeof item.description === 'string'
       ? item.description
-      : (model.lead ?? ''),
+      : (model.lead ?? '')
 }
 
 /**
@@ -117,7 +117,7 @@ const TRAITS: IndexColumn = {
   kind: 'quiet',
   value: (_item, model) => entityTraitLabels(model).join(', '),
   // Each trait Peeks its meaning in place: no page load to learn a word (r6 G2).
-  terms: (_item, model) => entityTraitTerms(model),
+  terms: (_item, model) => entityTraitTerms(model)
 }
 
 const CHASSIS_ABILITY = names(islandsCopy('chassisAbility'), 'chassisAbilities')
@@ -126,10 +126,10 @@ const CHASSIS_ABILITY = names(islandsCopy('chassisAbility'), 'chassisAbilities')
 const CHASSIS_ABILITIES: IndexColumn = {
   ...CHASSIS_ABILITY,
   // The names `value` prints, each with the action it names.
-  terms: (item) =>
+  terms: item =>
     (getChassisAbilities(item as RefMetaEntity) ?? [])
-      .map((action) => ({ label: action.name.replace(SUFFIX, ''), ref: entityRef(action) }))
-      .filter(({ label }) => label && label !== item.name),
+      .map(action => ({ label: action.name.replace(SUFFIX, ''), ref: entityRef(action) }))
+      .filter(({ label }) => label && label !== item.name)
 }
 
 /** The row's Tech Level, sorted by its stamp on the head strip: the name's rank, not a column (ledger L4). */
@@ -150,7 +150,7 @@ const CLASS_TREES: IndexColumn = {
     if (own || !('advancedTree' in item) || !item.advancedTree) return own
     const tree = SalvageUnionReference.AbilityTreeRequirements.getByName(item.advancedTree)
     return tree ? tree.requirement.join(', ') : ''
-  },
+  }
 }
 
 /** The quiet line a kind's rows end on; every other kind's is its opening words. */
@@ -162,7 +162,7 @@ const QUIET: Readonly<Record<string, IndexColumn>> = {
   squads: ACTIONS,
   meld: ACTIONS,
   drones: names(islandsCopy('systems'), 'systems'),
-  classes: CLASS_TREES,
+  classes: CLASS_TREES
 }
 
 /** The words a kind's rows carry before their stats. */
@@ -174,9 +174,9 @@ const WORDS: Readonly<Record<string, readonly IndexColumn[]>> = {
       title: islandsCopy('levelInItsTree'),
       kind: 'figure',
       phone: true,
-      value: (_item, model) => model.tier ?? '',
+      value: (_item, model) => model.tier ?? ''
     },
-    word(islandsCopy('tree'), 'tree'),
+    word(islandsCopy('tree'), 'tree')
   ],
   classes: [
     {
@@ -184,36 +184,36 @@ const WORDS: Readonly<Record<string, readonly IndexColumn[]>> = {
       label: islandsCopy('advancesInto'),
       kind: 'text',
       // A Hybrid Class's advanced tree is itself: it advances into its Legendary class alone (RR7-13).
-      value: (item) =>
+      value: item =>
         ['advancedTree', 'legendaryTree']
-          .map((field) => (item as unknown as Record<string, unknown>)[field])
-          .filter((tree) => typeof tree === 'string' && tree && tree !== item.name)
-          .join(' · '),
-    },
+          .map(field => (item as unknown as Record<string, unknown>)[field])
+          .filter(tree => typeof tree === 'string' && tree && tree !== item.name)
+          .join(' · ')
+    }
   ],
   crawlers: [
     {
       key: 'npc',
       label: islandsCopy('npc'),
       kind: 'text',
-      value: (item) =>
+      value: item =>
         'npc' in item && item.npc && typeof item.npc === 'object' && 'position' in item.npc
           ? String(item.npc.position)
-          : '',
+          : ''
     },
-    names(islandsCopy('ability'), 'actions'),
+    names(islandsCopy('ability'), 'actions')
   ],
   'crawler-bays': [
     {
       key: 'npc',
       label: islandsCopy('crew'),
       kind: 'text',
-      value: (item) =>
+      value: item =>
         'npc' in item && item.npc && typeof item.npc === 'object' && 'position' in item.npc
           ? String(item.npc.position)
-          : '',
-    },
-  ],
+          : ''
+    }
+  ]
 }
 
 /**
@@ -235,12 +235,12 @@ export function indexColumns(
     }
   }
   const entries = [...found.values()]
-  const vitals = entries.filter((entry) => entry.group === 'vitals')
-  const phone = new Set((vitals.length > 0 ? vitals : entries).slice(0, 2).map((e) => e.key))
+  const vitals = entries.filter(entry => entry.group === 'vitals')
+  const phone = new Set((vitals.length > 0 ? vitals : entries).slice(0, 2).map(e => e.key))
   const stats = new Map(
-    entries.map((entry) => [
+    entries.map(entry => [
       entry.key,
-      stat(entry.short ?? entry.label, entry.label, entry.key, phone.has(entry.key)),
+      stat(entry.short ?? entry.label, entry.label, entry.key, phone.has(entry.key))
     ])
   )
   const filled = (column: IndexColumn) =>
@@ -253,12 +253,12 @@ export function indexColumns(
     ACTION,
     fact(islandsCopy('rng'), islandsCopy('range'), 'range'),
     fact(islandsCopy('dmg'), islandsCopy('damage'), 'damage'),
-    ...(WORDS[schemaId]?.some((column) => column.kind === 'quiet') ? [] : [quiet]),
-    COST,
+    ...(WORDS[schemaId]?.some(column => column.kind === 'quiet') ? [] : [quiet]),
+    COST
   ]
   // A stat only a few rows carry (an Auto-Turret's among the equipment) is its
   // Page's, not a column of dashes: a stat column needs a quarter of the rows.
-  const kept = all.filter((column) =>
+  const kept = all.filter(column =>
     stats.has(column.key) ? filled(column) * 4 >= models.length : filled(column) > 0
   )
   // A stat that repeats another on every row (a Bio-Titan's Bio-Salvage Value
@@ -267,14 +267,14 @@ export function indexColumns(
     models.map(({ item, model }) => column.value(item, model)).join('\u0000')
   const seen = new Set<string>()
   const shown = kept
-    .filter((column) => {
+    .filter(column => {
       if (!stats.has(column.key) || models.length < 2) return true
       const key = cells(column)
       if (seen.has(key)) return false
       seen.add(key)
       return true
     })
-    .map((column) =>
+    .map(column =>
       // A cost few rows carry (a system's EP) is the one a narrow frame spares
       // first, before the quiet line (`data-spare`, `ledger.css`): a column of
       // dashes never pushes the traits out (r5 E8).
@@ -293,14 +293,14 @@ const PHONE_REACH: ReadonlySet<string> = new Set(['systems'])
 /** A `PHONE_REACH` listing's phone columns: Range and Damage, where its rows carry both. */
 function leadWithReach(schemaId: string, columns: readonly IndexColumn[]): IndexColumn[] {
   const reach = ['range', 'damage']
-  if (!PHONE_REACH.has(schemaId) || !reach.every((key) => columns.some((c) => c.key === key)))
+  if (!PHONE_REACH.has(schemaId) || !reach.every(key => columns.some(c => c.key === key)))
     return [...columns]
-  return columns.map((column) => ({ ...column, phone: reach.includes(column.key) }))
+  return columns.map(column => ({ ...column, phone: reach.includes(column.key) }))
 }
 
 /** The columns a phone can show: every one but the quiet line, which has no room there. */
 export function pickable(columns: readonly IndexColumn[]): readonly IndexColumn[] {
-  return columns.filter((column) => column.kind !== 'quiet')
+  return columns.filter(column => column.kind !== 'quiet')
 }
 
 /** From this many columns a List is dense: a narrow frame has no room for its quiet line too. */
@@ -329,17 +329,17 @@ export function phoneColumnKeys(
 ): readonly string[] {
   const can = pickable(columns)
   const valid = chosen.filter(
-    (key, at) => can.some((column) => column.key === key) && chosen.indexOf(key) === at
+    (key, at) => can.some(column => column.key === key) && chosen.indexOf(key) === at
   )
   const own =
     valid.length > 0
       ? valid.slice(0, PHONE_COLUMNS)
-      : can.filter((column) => column.phone).map((column) => column.key)
+      : can.filter(column => column.phone).map(column => column.key)
   if (!picked || can.length <= PHONE_COLUMNS || own.length >= PHONE_COLUMNS) return own
   const spare = can
-    .filter((column) => !own.includes(column.key))
+    .filter(column => !own.includes(column.key))
     .sort((a, b) => phoneRank(a) - phoneRank(b))
-    .map((column) => column.key)
+    .map(column => column.key)
   return [...own, ...spare].slice(0, PHONE_COLUMNS)
 }
 
@@ -353,9 +353,9 @@ export function withPhoneColumns<Column extends { key: string; phone?: boolean }
   keys: readonly string[]
 ): readonly Column[] {
   const places = columns.flatMap((column, at) => (keys.includes(column.key) ? [at] : []))
-  const next = columns.map((column) => ({ ...column, phone: false }))
+  const next = columns.map(column => ({ ...column, phone: false }))
   keys.forEach((key, slot) => {
-    const column = columns.find((candidate) => candidate.key === key)
+    const column = columns.find(candidate => candidate.key === key)
     const place = places[slot]
     if (column && place !== undefined) next[place] = { ...column, phone: true }
   })
@@ -431,7 +431,7 @@ function sortValue(
   if (sort.key === SORT_TECH_LEVEL)
     return ({ model }) =>
       model.techLevel != null && !/tech-levels$/.test(schemaId) ? String(model.techLevel) : ''
-  const column = columns.find((candidate) => candidate.key === sort.key)
+  const column = columns.find(candidate => candidate.key === sort.key)
   return ({ item, model }) => column?.value(item, model) ?? ''
 }
 
@@ -462,7 +462,7 @@ export function sortIndexItems(
   sort: LedgerSort | undefined
 ): readonly RefEntity[] {
   if (!sort) return items
-  const models = items.map((item) => ({ item, model: toEntityModel(item as RefMetaEntity) }))
+  const models = items.map(item => ({ item, model: toEntityModel(item as RefMetaEntity) }))
   return sortModels(models, indexColumns(schemaId, models), schemaId, sort).map(({ item }) => item)
 }
 
@@ -476,17 +476,17 @@ export function indexLeadStat(
   schemaId: string,
   items: readonly RefEntity[]
 ): (item: RefEntity) => string | undefined {
-  const models = items.map((item) => ({ item, model: toEntityModel(item as RefMetaEntity) }))
+  const models = items.map(item => ({ item, model: toEntityModel(item as RefMetaEntity) }))
   const columns = indexColumns(schemaId, models)
   // A listing whose phone leads with its reach keeps its first measure here.
   const measure =
-    columns.find((column) => column.kind === 'figure' && column.phone) ??
-    (PHONE_REACH.has(schemaId) ? columns.find((column) => column.kind === 'figure') : undefined)
+    columns.find(column => column.kind === 'figure' && column.phone) ??
+    (PHONE_REACH.has(schemaId) ? columns.find(column => column.kind === 'figure') : undefined)
   // A cost only a few entries pay (nine of the equipment) is no stat of the kind.
   const paid = models.filter(({ item, model }) => COST.value(item, model)).length
   const lead = measure ?? (paid * 4 >= models.length ? COST : undefined)
-  const byItem = new Map(models.map((entry) => [entry.item, entry.model]))
-  return (item) => {
+  const byItem = new Map(models.map(entry => [entry.item, entry.model]))
+  return item => {
     const model = byItem.get(item)
     const value = lead && model ? lead.value(item, model) : ''
     if (value === '') return undefined

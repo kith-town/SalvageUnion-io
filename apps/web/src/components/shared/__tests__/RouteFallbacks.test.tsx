@@ -29,7 +29,7 @@ describe('RouteNotFound', () => {
     const mockFetch: typeof fetch = Object.assign(
       async () =>
         new Response(JSON.stringify(index), {
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json' }
         }),
       { preconnect: fetch.preconnect }
     )
@@ -49,12 +49,12 @@ describe('RouteNotFound', () => {
     expect(within(main).getByRole('combobox', { name: 'Search the Reference' })).toBeTruthy()
     const chapters = within(main).getByRole('navigation', { name: 'Or open a chapter' })
     const links = within(chapters).getAllByRole('link')
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
       '/pilots/',
       '/mechs/',
       '/union-crawler/',
       '/wasteland/',
-      '/rules/',
+      '/rules/'
     ])
   })
 

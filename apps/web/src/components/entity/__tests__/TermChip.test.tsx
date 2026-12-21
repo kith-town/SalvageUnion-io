@@ -25,12 +25,12 @@ function press(target: HTMLElement) {
 describe('statTerm', () => {
   test('names the four stats with no glossary entry, each with its page', () => {
     const cited = ['book-Cargo Capacity', 'book-Slots Required', 'damage'].map(
-      (key) => statTerm({ key })?.cite
+      key => statTerm({ key })?.cite
     )
     expect(cited).toEqual([
       'Workshop Manual · p.97',
       'Workshop Manual · p.97',
-      'Workshop Manual · p.241',
+      'Workshop Manual · p.241'
     ])
     expect(TRAINING_POINTS.cite).toBe('Workshop Manual · p.23')
   })
@@ -94,7 +94,7 @@ describe('a chip that names a term', () => {
   test('an activation cost opens what it is paid in, where chips link (r2 A3)', () => {
     const chips = { durations: [], cost: '4 AP', facts: [], tags: [] }
     render(
-      <EntitySurfaceProvider value={{ hrefFor: (ref) => `/${ref.schemaName}/${ref.slug}/` }}>
+      <EntitySurfaceProvider value={{ hrefFor: ref => `/${ref.schemaName}/${ref.slug}/` }}>
         <Chips chips={chips} size="compact" linkable />
       </EntitySurfaceProvider>
     )

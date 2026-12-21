@@ -27,20 +27,20 @@ export const TABLE_CREW: CrewVitals = {
       currentHP: 4,
       currentAP: 2,
       status: { ...calm, ejected: true },
-      attention: true,
+      attention: true
     }),
-    pilot('hotdog', 'Hotdog', null),
+    pilot('hotdog', 'Hotdog', null)
   ],
   mechs: [
     mech('spectrum', 'Spectrum', 'u-teo', {
       currentSP: 6,
       currentHeat: 8,
       status: { ...sound, overheating: true },
-      attention: true,
+      attention: true
     }),
     mech('mazona', 'Mazona', 'u-ivo'),
-    mech('scrapper', 'Scrapper', 'u-rosa'),
-  ],
+    mech('scrapper', 'Scrapper', 'u-rosa')
+  ]
 }
 
 /** Pickle aboard Spectrum and Driftwood aboard Mazona, as the seats say. */
@@ -48,7 +48,7 @@ export const TABLE_SEATS: BoardSources['seats'] = [
   { pilotId: 'pickle', mount: { kind: 'boarded', mechId: 'spectrum' } },
   { pilotId: 'driftwood', mount: { kind: 'boarded', mechId: 'mazona' } },
   { pilotId: 'bonesaw', mount: { kind: 'foot' } },
-  { pilotId: 'judge', mount: { kind: 'foot' } },
+  { pilotId: 'judge', mount: { kind: 'foot' } }
 ]
 
 /** Join order: Rosa, Teo, Mags, Ivo — the order the cards keep. */
@@ -57,5 +57,5 @@ export const TABLE_MEMBERS = [
   { userId: 'u-rosa', joinedAt: 1 },
   { userId: 'u-teo', joinedAt: 2 },
   { userId: 'u-mags', joinedAt: 3 },
-  { userId: 'u-ivo', joinedAt: 4 },
+  { userId: 'u-ivo', joinedAt: 4 }
 ]

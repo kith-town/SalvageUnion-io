@@ -85,7 +85,7 @@ function readLedgers(page: Page): Promise<LedgerRead[]> {
       const table = ledger.querySelector(':scope table')
       if (!table) continue
       const rows = [...table.querySelectorAll(':scope > tbody > tr')].filter(
-        (row) => !row.matches('.su-ledger__detail, .su-ledger__empty')
+        row => !row.matches('.su-ledger__detail, .su-ledger__empty')
       )
       const heads = [...table.querySelectorAll(':scope > thead > tr > th')]
       const body = ledger.closest('.su-slab-section__body')
@@ -101,20 +101,20 @@ function readLedgers(page: Page): Promise<LedgerRead[]> {
             : ''),
         stamps: heads
           .slice(1)
-          .filter((th) => th.getAttribute('data-kind') !== 'trailing')
-          .map((th) => text(th)),
+          .filter(th => th.getAttribute('data-kind') !== 'trailing')
+          .map(th => text(th)),
         sorts: table.querySelector(':scope > thead button.su-ledger__sort') !== null,
         underSlab: body !== null && body.children.length === 1 && body.contains(ledger),
-        framedRows: rows.filter((row) => row.querySelector('.su-ledger, .su-box')).length,
+        framedRows: rows.filter(row => row.querySelector('.su-ledger, .su-box')).length,
         blankCells: rows
-          .flatMap((row) => [...row.querySelectorAll(':scope > td:not([data-kind="trailing"])')])
-          .filter((td) => getComputedStyle(td).display !== 'none' && text(td) === '').length,
+          .flatMap(row => [...row.querySelectorAll(':scope > td:not([data-kind="trailing"])')])
+          .filter(td => getComputedStyle(td).display !== 'none' && text(td) === '').length,
         unpicked: rows.filter(
-          (row) =>
+          row =>
             row.hasAttribute('data-picked') &&
             (getComputedStyle(row).backgroundColor !== ink ||
               row.querySelector('.su-selected-seal') !== null)
-        ).length,
+        ).length
       })
     }
     return out

@@ -23,7 +23,7 @@ describe('THEME_COLOR', () => {
     expect(rgb).not.toBeNull()
     const hex = `#${(rgb ?? [])
       .slice(1, 4)
-      .map((n) => Number(n).toString(16).padStart(2, '0'))
+      .map(n => Number(n).toString(16).padStart(2, '0'))
       .join('')}`
     expect(THEME_COLOR).toBe(hex)
   })

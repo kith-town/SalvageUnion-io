@@ -44,14 +44,14 @@ function normalise(text: string): string {
 const CAP_PATTERNS: readonly RegExp[] = [
   /(?:increase|reduce|decrease|gain|add)\w* (?:your |their |its |the |a )?[A-Za-z' ]{0,30}?Max(?:imum)? (?:SP|HP|EP|AP|Structure Points|Hit Points|Energy Points|Heat)/i,
   /(?:increase|reduce|decrease|gain|add)\w* (?:your |their |its |the |a )?[A-Za-z' ]{0,30}?(?:Cargo|Inventory|Heat) Capacity/i,
-  /(?:increase|reduce|decrease|gain|add)\w* (?:your |their |its |the |a )?[A-Za-z' ]{0,30}?(?:System|Module) Slot/i,
+  /(?:increase|reduce|decrease|gain|add)\w* (?:your |their |its |the |a )?[A-Za-z' ]{0,30}?(?:System|Module) Slot/i
 ]
 
 /** Claims a trait, damage or range change. */
 const EFFECT_PATTERNS: readonly RegExp[] = [
   /gains? the [A-Z][A-Za-z ]{2,24}(?:Trait|trait)/,
   /(?:additional|extra|\+ ?\d+) (?:\w+ )?(?:SP |HP )?damage/i,
-  /(?:increase|extend)\w* [^.]{0,30}Range band/i,
+  /(?:increase|extend)\w* [^.]{0,30}Range band/i
 ]
 
 /**
@@ -63,7 +63,7 @@ const EFFECT_PATTERNS: readonly RegExp[] = [
 export function statesMechanicalChange(text: string | undefined): RulesClaim | null {
   if (!text) return null
   const t = normalise(text)
-  if (CAP_PATTERNS.some((re) => re.test(t))) return 'cap'
-  if (EFFECT_PATTERNS.some((re) => re.test(t))) return 'effect'
+  if (CAP_PATTERNS.some(re => re.test(t))) return 'cap'
+  if (EFFECT_PATTERNS.some(re => re.test(t))) return 'effect'
   return null
 }

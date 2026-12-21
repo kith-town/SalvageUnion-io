@@ -39,14 +39,14 @@ const REMOVE_BUTTON = {
   height: size.mini,
   justifyContent: 'center',
   lineHeight: 1,
-  width: size.mini,
+  width: size.mini
 } satisfies CSSProperties
 
 const ROW = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: space[6],
+  gap: space[6]
 } satisfies CSSProperties
 
 /** The '+ Add' chip's static geometry; its border and text colours change on
@@ -60,7 +60,7 @@ const ADD_BUTTON = {
   display: 'inline-flex',
   height: '22px',
   lineHeight: 1,
-  paddingInline: space[8],
+  paddingInline: space[8]
 } satisfies CSSProperties
 
 /**
@@ -77,7 +77,7 @@ function ConditionChip({
   tone = 'warn',
   onRemove,
   removeLabel,
-  className,
+  className
 }: ConditionChipProps) {
   const quiet = tone === 'quiet'
   return (
@@ -143,7 +143,7 @@ export function Conditions({
   onAdd,
   addLabel,
   tone,
-  className,
+  className
 }: ConditionsProps) {
   return (
     <div className={className} style={ROW}>

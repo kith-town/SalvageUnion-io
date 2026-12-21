@@ -16,20 +16,20 @@ import type { SheetPatch } from './sheetViewProps.model'
 
 /** The Type picker, a chunk of its own: fetched when it first opens. */
 const CrawlerTypeEditModal = lazy(() =>
-  import('../crawler/CrawlerTypeEditModal').then((m) => ({ default: m.CrawlerTypeEditModal }))
+  import('../crawler/CrawlerTypeEditModal').then(m => ({ default: m.CrawlerTypeEditModal }))
 )
 
 const STACK = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[16],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 export function CrawlerIdentityFields({
   crawler,
   storeState,
-  patch,
+  patch
 }: {
   crawler: Crawler
   /** Live write surface for the type modal's multi-write. */
@@ -45,7 +45,7 @@ export function CrawlerIdentityFields({
         label={buildSheetCopy('name')}
         value={crawler.name}
         // Required: never write empty.
-        onSave={(next) => {
+        onSave={next => {
           const trimmed = next.trim()
           if (trimmed) patch({ name: trimmed })
         }}
@@ -61,7 +61,7 @@ export function CrawlerIdentityFields({
         value={crawler.description ?? ''}
         multiline
         placeholder={buildSheetCopy('describeYourCrawler')}
-        onSave={(next) => patch({ description: next.trim() || undefined })}
+        onSave={next => patch({ description: next.trim() || undefined })}
       />
       {/* Mounted lazily so its reference preload only runs once it opens. */}
       {typePickerOpen && (

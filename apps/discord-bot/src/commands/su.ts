@@ -30,22 +30,22 @@ export const suCommand = {
     .setDescription('Salvage Union reference tools')
     .setIntegrationTypes(INSTALLS)
     .setContexts(REACH)
-    .addSubcommand((sub) => rollCommand.subcommand(sub))
-    .addSubcommand((sub) => lookupCommand.subcommand(sub))
+    .addSubcommand(sub => rollCommand.subcommand(sub))
+    .addSubcommand(sub => lookupCommand.subcommand(sub))
     // The app (ADR-030). Always registered, never conditional
     // on configuration: a command that vanishes depending on how the bot was
     // deployed is harder to explain than one that answers that app
     // is unavailable or not configured for this bot.
-    .addSubcommand((sub) => meCommand.subcommand(sub))
-    .addSubcommand((sub) => gamesCommand.subcommand(sub))
-    .addSubcommand((sub) => sheetCommand.subcommand(sub))
+    .addSubcommand(sub => meCommand.subcommand(sub))
+    .addSubcommand(sub => gamesCommand.subcommand(sub))
+    .addSubcommand(sub => sheetCommand.subcommand(sub))
     // Which channel Play's rolls post to: a Game's, or one person's solo play.
-    .addSubcommand((sub) => bindCommand.subcommand(sub))
-    .addSubcommand((sub) => unbindCommand.subcommand(sub))
+    .addSubcommand(sub => bindCommand.subcommand(sub))
+    .addSubcommand(sub => unbindCommand.subcommand(sub))
     // Open Play, the Activity, where the command ran (ADR-068).
-    .addSubcommand((sub) => playCommand.subcommand(sub))
+    .addSubcommand(sub => playCommand.subcommand(sub))
     // Suggest or report, filed as a GitHub issue (ADR-057).
-    .addSubcommand((sub) => feedbackCommand.subcommand(sub)),
+    .addSubcommand(sub => feedbackCommand.subcommand(sub)),
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {
     switch (interaction.options.getSubcommand()) {
@@ -87,5 +87,5 @@ export const suCommand = {
       default:
         await interaction.respond([])
     }
-  },
+  }
 }

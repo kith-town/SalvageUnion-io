@@ -5,7 +5,7 @@ const WORDS = {
   endEncounter: (name: string) => `End ${name}`,
   clearTheDowned: 'Clear the downed',
   clearTheField: (n: number) => `Clear the field (${n} still standing)`,
-  endConditions: (names: string) => `End ${names}`,
+  endConditions: (names: string) => `End ${names}`
 }
 
 describe('the one tidy step between phases (r6 C2)', () => {
@@ -14,19 +14,19 @@ describe('the one tidy step between phases (r6 C2)', () => {
       { running: 'Ambush at the Pylon', field: [true, true], conditions: 'Radiation Storm' },
       WORDS
     )
-    expect(plan.choices.map((c) => c.label)).toEqual([
+    expect(plan.choices.map(c => c.label)).toEqual([
       'End Ambush at the Pylon',
       'Clear the downed',
-      'End Radiation Storm',
+      'End Radiation Storm'
     ])
     expect(plan.ticked).toEqual(['encounter', 'field', 'scene'])
   })
 
   test('one still standing leaves every box unticked, and says how many stand', () => {
     const plan = tidyPlan({ running: 'Ambush', field: [true, false], conditions: '' }, WORDS)
-    expect(plan.choices.map((c) => c.label)).toEqual([
+    expect(plan.choices.map(c => c.label)).toEqual([
       'End Ambush',
-      'Clear the field (1 still standing)',
+      'Clear the field (1 still standing)'
     ])
     expect(plan.ticked).toEqual([])
   })

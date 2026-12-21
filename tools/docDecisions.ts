@@ -50,12 +50,12 @@ export function entriesOf(source: string): (Entry & { section: string })[] {
       entries.at(-1)?.at.push(i)
     }
   }
-  return entries.filter((entry) => !Number.isNaN(entry.n))
+  return entries.filter(entry => !Number.isNaN(entry.n))
 }
 
 /** The ADR entries under `## Decisions`. */
 const adrEntries = (source: string) =>
-  entriesOf(source).filter((entry) => entry.section === 'Decisions' && entry.adr !== undefined)
+  entriesOf(source).filter(entry => entry.section === 'Decisions' && entry.adr !== undefined)
 
 // ─── decisions ─────────────────────────────────────────────────────────────
 
@@ -75,7 +75,7 @@ function retiredAdrs(source: string): Set<number> {
   const at = source.search(DECISIONS_HEADING)
   const section = at === -1 ? '' : source.slice(at).split(/\n## /)[0]
   const line = section?.match(/^Retired\b[^:\n]*:(.*)$/m)?.[1] ?? ''
-  return new Set([...line.matchAll(/ADR-(\d{3})\b/g)].map((m) => Number(m[1])))
+  return new Set([...line.matchAll(/ADR-(\d{3})\b/g)].map(m => Number(m[1])))
 }
 
 /** An Area's headline naming the ADRs folded into it: `3. **Name** · ADR-005, ADR-013 <a id="slug"></a>`. */
@@ -106,7 +106,7 @@ const ACTS_ON = /\b(amends|supersedes|reverses|replaces)\b[\s*_]*\[?ADR-(\d{3})\
  * that other entry, which is where a reader of it looks first.
  */
 function missingBackReferences(source: string): string[] {
-  const text = new Map(adrEntries(source).map((entry) => [entry.adr, entry.lines.join('\n')]))
+  const text = new Map(adrEntries(source).map(entry => [entry.adr, entry.lines.join('\n')]))
   const failures: string[] = []
   for (const [n, body] of text) {
     const self = adrId(n as number)
@@ -131,7 +131,7 @@ function adrFileFailures(root: string, source: string): { count: number; failure
   const failures: string[] = []
   const dir = join(root, ADR_DIR)
   const names = existsSync(dir) ? readdirSync(dir).sort() : []
-  const entries = new Map(adrEntries(source).map((entry) => [entry.adr, entry]))
+  const entries = new Map(adrEntries(source).map(entry => [entry.adr, entry]))
   const seen = new Map<number, string>()
   for (const name of names) {
     const doc = `${ADR_DIR}/${name}`
@@ -200,13 +200,13 @@ export function checkDecisions(root: string, floor: number = ADR_FLOOR): CheckRe
     const homes = [
       seen > 0 && 'as an entry',
       retired.has(n) && 'as retired',
-      areas.length > 0 && 'as folded',
+      areas.length > 0 && 'as folded'
     ]
-    if (homes.every((home) => home === false))
+    if (homes.every(home => home === false))
       failures.push(
         `${DECISIONS_DOC} has no ${adrId(n)} entry. ADRs are never renumbered: restore it, fold it into the Area that holds its rule (name it on that Area's headline), or name it on the \`Retired …:\` line if it is wholly superseded.`
       )
-    const both = homes.filter((home) => home !== false)
+    const both = homes.filter(home => home !== false)
     if (both.length > 1)
       failures.push(`${DECISIONS_DOC} lists ${adrId(n)} ${both.join(' and ')}. Keep one.`)
     if (areas.length > 1)
@@ -223,6 +223,6 @@ export function checkDecisions(root: string, floor: number = ADR_FLOOR): CheckRe
   failures.push(...files.failures)
   return {
     ok: `${count.size} live, ${folded.size} folded and ${retired.size} retired ADRs, ${adrId(1)} to ${adrId(highest)}, each once in ${DECISIONS_DOC}, every amendment named in the entry it amends; ${files.count} full-text ADR files, each linked from its entry`,
-    failures,
+    failures
   }
 }

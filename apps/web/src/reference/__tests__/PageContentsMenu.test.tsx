@@ -29,7 +29,7 @@ describe('classContentsFor', () => {
     const entries = classContentsFor(named('Hacker')) ?? []
     expect(entries[0]?.href).toBe('training')
     expect(entries.length).toBeGreaterThan(2)
-    expect(new Set(entries.map((entry) => entry.href)).size).toBe(entries.length)
+    expect(new Set(entries.map(entry => entry.href)).size).toBe(entries.length)
   })
 
   test('an entity that is no class has none', () => {
@@ -49,8 +49,8 @@ describe('PageContentsMenu', () => {
     expect(menu?.tagName).toBe('NAV')
     expect(menu?.getAttribute('popover')).toBe('auto')
     expect(menu?.getAttribute('aria-label')).toBe('On this page')
-    const hrefs = Array.from(menu?.querySelectorAll('a') ?? [], (a) => a.getAttribute('href'))
-    expect(hrefs).toEqual(entries.map((entry) => `#${entry.href}`))
+    const hrefs = Array.from(menu?.querySelectorAll('a') ?? [], a => a.getAttribute('href'))
+    expect(hrefs).toEqual(entries.map(entry => `#${entry.href}`))
   })
 
   test('one section, or none, draws no menu', () => {

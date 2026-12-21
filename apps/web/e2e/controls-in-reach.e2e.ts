@@ -16,13 +16,13 @@ import { expect, test } from './fixtures'
 const WIDTHS = [
   DESIGN_VIEWPORTS.phone,
   { width: 1280, height: 900 },
-  DESIGN_VIEWPORTS.page,
+  DESIGN_VIEWPORTS.page
 ] as const
 
 const WALKS: Record<WizardKind, { identity: Record<string, string>; prefer: string[] }> = {
   pilots: { identity: { name: 'Reach', callsign: 'Reach' }, prefer: ['Engineer'] },
   mechs: { identity: { 'mech name': 'Reach' }, prefer: ['Mule'] },
-  crawlers: { identity: { 'crawler name': 'Reach Wagon' }, prefer: ['Battle'] },
+  crawlers: { identity: { 'crawler name': 'Reach Wagon' }, prefer: ['Battle'] }
 }
 
 test.describe.configure({ retries: 0 })
@@ -38,8 +38,8 @@ async function walk(page: Page, kind: WizardKind): Promise<string[]> {
       if (state === 'landed' && (await add.count()) > 0 && (await add.isEnabled()))
         await add.click()
       const where = `/${kind}/new, ${title}${state === 'picked' ? ', picked' : ''}`
-      failures.push(...place(where, await findControlsOutOfReach(page)).map((f) => f.line))
-    },
+      failures.push(...place(where, await findControlsOutOfReach(page)).map(f => f.line))
+    }
   })
   return failures
 }

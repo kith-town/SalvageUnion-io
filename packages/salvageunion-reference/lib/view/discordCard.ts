@@ -126,7 +126,7 @@ function glossaryUrl(schemaName: 'traits' | 'keywords', name: string): string | 
  * grammar is `replaceTraitReferences`'s; an unknown name stays plain text.
  */
 export function linkTraitReferences(text: string): string {
-  return replaceTraitReferences(text, (ref) => {
+  return replaceTraitReferences(text, ref => {
     const name = ref.traitName.trim()
     const label = link(name, glossaryUrl('traits', name))
     const parameter = ref.parameter?.trim()
@@ -153,7 +153,7 @@ function contentMarkdown(
   for (const block of blocks) {
     if (Array.isArray(block.value)) {
       const values = block.value
-        .map((dv) =>
+        .map(dv =>
           dv.value !== undefined && dv.value !== ''
             ? `**${dv.label}:** ${dv.value}${dv.unit ? ` ${dv.unit}` : ''}`
             : `**${dv.label}**`
@@ -189,9 +189,9 @@ function contentMarkdown(
       line = `**${block.label}**`
     }
     const items = Array.isArray(block.items)
-      ? block.items.map((item) => text(item.value)).filter((item) => item.length > 0)
+      ? block.items.map(item => text(item.value)).filter(item => item.length > 0)
       : []
-    const combined = [line, ...items.map((item) => `- ${item}`)].filter(Boolean).join('\n')
+    const combined = [line, ...items.map(item => `- ${item}`)].filter(Boolean).join('\n')
     if (combined) out.push(combined)
   }
   return out
@@ -212,7 +212,7 @@ function chipGroup(model: EntityModel, facts: Fact[], perLine = 3): string[] {
     if (last && !opensGroup(stats, index)) last.push(fact)
     else groups.push([fact])
   })
-  const lines = groups.flatMap((group) => chipLines(factChips(group), perLine))
+  const lines = groups.flatMap(group => chipLines(factChips(group), perLine))
   const actionType = actionTypeLine(model)
   lines.push(
     ...chipLines([...(actionType ? [`**${actionType}**`] : []), ...factChips(action)], perLine)
@@ -230,7 +230,7 @@ function chipGroup(model: EntityModel, facts: Fact[], perLine = 3): string[] {
 /** Traits as linked tags: `[Hacking](…) · [Burn](…) 2`. */
 function traitTags(traits: TraitMention[]): string {
   return traits
-    .map((trait) => {
+    .map(trait => {
       const label = link(
         trait.name,
         trait.ref ? discordRefUrl(trait.ref) : glossaryUrl(trait.schemaName, trait.name)
@@ -265,7 +265,7 @@ function kicker(model: EntityModel): string | undefined {
  * advances into as links, label first (`**Advances into** [Fabricator](…)`).
  */
 function classPathLines({ maxAbilities, advancesInto }: ClassPath): string[] {
-  const into = advancesInto.map((ref) => link(ref.name, discordRefUrl(ref))).join(' · ')
+  const into = advancesInto.map(ref => link(ref.name, discordRefUrl(ref))).join(' · ')
   return [`**Abilities** Up to ${maxAbilities}`, ...(into ? [`**Advances into** ${into}`] : [])]
 }
 
@@ -310,10 +310,10 @@ function tableParts(table: NonNullable<EntityModel['table']>): DiscordCardParts[
   if (table.kind === 'bands') {
     return {
       name: table.name,
-      rows: table.rows.map((row) => ({
+      rows: table.rows.map(row => ({
         key: row.key,
-        line: `\`${rangeLabel(row.key)}\` ${row.label ? `**${escapeMarkdownLabel(row.label)}**: ` : ''}${linkTraitReferences(row.value)}`,
-      })),
+        line: `\`${rangeLabel(row.key)}\` ${row.label ? `**${escapeMarkdownLabel(row.label)}**: ` : ''}${linkTraitReferences(row.value)}`
+      }))
     }
   }
   const columns = Object.entries(table.table)
@@ -329,8 +329,8 @@ function tableParts(table: NonNullable<EntityModel['table']>): DiscordCardParts[
       line: `**${rangeLabel(key)}**: ${Object.entries(column as Record<string, { value?: string }>)
         .sort(([a], [b]) => rangeStart(a) - rangeStart(b))
         .map(([entry, { value }]) => `\`${entry}\` ${linkTraitReferences(value ?? '')}`)
-        .join(' · ')}`,
-    })),
+        .join(' · ')}`
+    }))
   }
 }
 
@@ -348,7 +348,7 @@ export function discordCardParts(model: EntityModel): DiscordCardParts {
     ...(lead ? [lead] : []),
     heading(model, url),
     ...chipGroup(model, model.facts),
-    ...(model.classPath ? classPathLines(model.classPath) : []),
+    ...(model.classPath ? classPathLines(model.classPath) : [])
   ]
 
   // The entity's own prose, then its folded self-action's: a system's rules
@@ -362,14 +362,14 @@ export function discordCardParts(model: EntityModel): DiscordCardParts {
   const prose = [
     ...(model.kind.domain === 'pilot' && model.lead && own.length === 0 ? [model.lead] : []),
     ...own,
-    ...contentMarkdown(foldedProse, chassisName).filter((paragraph) => !ownSet.has(paragraph)),
+    ...contentMarkdown(foldedProse, chassisName).filter(paragraph => !ownSet.has(paragraph))
   ]
 
   // A chassis's card carries its abilities, ahead of any other action, and
   // links its patterns. A pattern's card is its own entry and never repeats them.
   const isHost = model.ref.schemaName === 'chassis' && !model.parent
   const abilities = isHost ? model.abilities : []
-  const actions = [...abilities, ...model.actions].flatMap((ref) => {
+  const actions = [...abilities, ...model.actions].flatMap(ref => {
     const band = actionBand(ref, model.title, chassisName)
     return band ? [band] : []
   })
@@ -380,8 +380,8 @@ export function discordCardParts(model: EntityModel): DiscordCardParts {
   const children = [
     ...model.children,
     ...(model.links ?? []),
-    ...(isHost ? chassisCardGroups(model.ref) : []),
-  ].map((group) => discordChildGroup(group.label, group.items))
+    ...(isHost ? chassisCardGroups(model.ref) : [])
+  ].map(group => discordChildGroup(group.label, group.items))
 
   return {
     tone: model.tone,
@@ -396,7 +396,7 @@ export function discordCardParts(model: EntityModel): DiscordCardParts {
     children,
     headLinks: model.classPath?.advancesInto ?? [],
     cite: sourceField(discordCiteLine(model)),
-    footer: DISCORD_FOOTER,
+    footer: DISCORD_FOOTER
   }
 }
 
@@ -416,7 +416,7 @@ function tableLines(
   markedRow: string | undefined,
   markedNote: string | undefined
 ): string[] {
-  return rows.map((row) =>
+  return rows.map(row =>
     row.key === markedRow
       ? `> **▶** ${row.line}${markedNote ? `\n> -# ${markedNote}` : ''}`
       : row.line
@@ -449,8 +449,8 @@ function discordChildGroup(label: string, items: EntityRef[]): DiscordChildGroup
   return {
     label,
     count: items.length,
-    line: items.map((item) => link(item.name, discordRefUrl(item))).join(' · '),
-    items,
+    line: items.map(item => link(item.name, discordRefUrl(item))).join(' · '),
+    items
   }
 }
 
@@ -472,7 +472,7 @@ function build(
       : { kind: 'text', content: head }
   )
 
-  const body = [...content.prose, ...content.actions.map((action) => action.text)]
+  const body = [...content.prose, ...content.actions.map(action => action.text)]
   if (body.length > 0) {
     blocks.push({ kind: 'separator' })
     blocks.push({ kind: 'text', content: body.join('\n\n') })
@@ -517,7 +517,7 @@ export function discordCard(
     rows: [...(parts.table?.rows ?? [])],
     children: [...parts.children],
     tableShed: false,
-    otherShed: false,
+    otherShed: false
   }
   const fits = options.fits ?? (() => true)
   let card = build(parts, options, content)
@@ -532,7 +532,7 @@ export function discordCard(
       content.rows = []
       content.tableShed = true
     } else if (content.rows.length > 1) {
-      const marked = content.rows.findIndex((row) => row.key === options.markedRow)
+      const marked = content.rows.findIndex(row => row.key === options.markedRow)
       // Keep the rolled row: drop the furthest other row from the end.
       const drop =
         content.rows.length - 1 === marked ? content.rows.length - 2 : content.rows.length - 1

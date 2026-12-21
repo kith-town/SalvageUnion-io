@@ -32,7 +32,7 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
     // changelog, the encounter tray or the live sheet into shared code fails
     // here instead of silently widening every route.
     for (const forbidden of ['changelog-', 'encounter-', 'Sheet-']) {
-      expect(totals.names.some((n) => n.startsWith(forbidden))).toBe(false)
+      expect(totals.names.some(n => n.startsWith(forbidden))).toBe(false)
     }
   })
 })

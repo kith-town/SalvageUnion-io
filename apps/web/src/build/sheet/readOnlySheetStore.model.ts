@@ -161,7 +161,7 @@ export function sheetDataFromPublic(
   }
   const withheld: WithheldUnit[] = answer.withheld.map((unit, i) => ({
     key: `withheld-${unit.kind}-${i}`,
-    kind: unit.kind,
+    kind: unit.kind
   }))
   const published = new Set<string>([appId])
   for (const unit of answer.linked) {
@@ -214,7 +214,7 @@ export function makeReadOnlySheetStore(data: ReadOnlySheetData): UnitsStore {
     markArrived: () => undefined,
     list: ((type: EntityType) => [...byType(type)]) as UnitsState['list'],
     get: ((type: EntityType, id: string) =>
-      byType(type).find((e) => e.id === id) ?? null) as UnitsState['get'],
+      byType(type).find(e => e.id === id) ?? null) as UnitsState['get'],
     create: readOnlyWrite,
     // Adoption is a write like any other: this store exists precisely so that
     // reading somebody else's build does not put a copy of it anywhere.
@@ -224,7 +224,7 @@ export function makeReadOnlySheetStore(data: ReadOnlySheetData): UnitsStore {
     updateCrawlerBay: readOnlyWrite,
     delete: readOnlyWrite,
     restore: readOnlyWrite,
-    transfer: readOnlyWrite,
+    transfer: readOnlyWrite
   }
 
   return create<UnitsState>(() => state)

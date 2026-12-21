@@ -29,7 +29,7 @@ import {
   Pending,
   SlabSection,
   Text,
-  tokens,
+  tokens
 } from '../../components/index'
 import { useGo } from '../../components/shared/useGo'
 import { useServerAction } from '../../lib/connection/useServerAction'
@@ -47,14 +47,14 @@ const BODY = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[24],
-  padding: tokens.space[20],
+  padding: tokens.space[20]
 } satisfies CSSProperties
 
 /** A section's body: what it holds, one gap apart. */
 const STACK = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 /** A field and its button on one line, wrapping on a phone. */
@@ -62,7 +62,7 @@ const ROW = {
   alignItems: 'flex-end',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 const GROW = { flex: '1 1 12rem', minWidth: 0 } satisfies CSSProperties
@@ -79,7 +79,7 @@ function TemplateStart({
   template,
   busy,
   named,
-  onStart,
+  onStart
 }: {
   template: Template
   busy: boolean
@@ -180,12 +180,12 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
                   aria-label={buildGamesCopy('newGameName')}
                   value={name}
                   // The suggestion goes as the first key is typed.
-                  onFocus={(e) => e.currentTarget.select()}
+                  onFocus={e => e.currentTarget.select()}
                   // The room's cap on a Game's name (`rooms/game/roster.ts`).
                   maxLength={80}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={e => setName(e.target.value)}
                   // The cursor starts here, so Enter is Create (LG3-10).
-                  onKeyDown={(e) => {
+                  onKeyDown={e => {
                     if (e.key === 'Enter' && !busy && name.trim().length > 0) {
                       void startGame({ name })
                     }
@@ -211,7 +211,7 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
           bodyStyle={STACK}
         >
           {templates === undefined && <Pending label="templates" />}
-          {templates?.map((t) => (
+          {templates?.map(t => (
             <TemplateStart
               key={t.id}
               template={t}

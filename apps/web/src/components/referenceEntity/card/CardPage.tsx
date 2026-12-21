@@ -128,7 +128,7 @@ export function CardPage({
   aside,
   sectionAs,
   schemaName,
-  action,
+  action
 }: CardPageProps) {
   const { NestedCard } = action
   // A chassis's stats lead its body, a pattern page's too (they are the chassis's).
@@ -216,8 +216,8 @@ export function CardPage({
           chassisName={action.chassisName}
           hostDown={action.hostDown}
         />
-        {list.flatMap((data) =>
-          (getChoices(data as RefMetaEntity) ?? []).map((choice) => (
+        {list.flatMap(data =>
+          (getChoices(data as RefMetaEntity) ?? []).map(choice => (
             <ChoiceRegion
               key={choice.id}
               choice={choice}
@@ -271,7 +271,7 @@ export function CardPage({
     // beside it; its body is the ability's words.
     const ability =
       leadActions.length > 0 &&
-      leadActions.map((data) => {
+      leadActions.map(data => {
         const lead = toEntityModel(data as RefMetaEntity)
         return (
           <SlabSection
@@ -295,7 +295,7 @@ export function CardPage({
         className="su-grid su-stat-column su-manual__stats"
         aria-label={`${action.hostName} stats`}
       >
-        {line.map((stat) => {
+        {line.map(stat => {
           const cell = (
             <Stat
               label={stat.label}
@@ -414,7 +414,7 @@ export function CardPage({
             neighbours={neighbours.map(({ label, abilities }) => ({
               label,
               entities: abilities,
-              end: label === 'Next',
+              end: label === 'Next'
             }))}
           />
           {after && <div className="su-manual__after">{after}</div>}
@@ -469,7 +469,7 @@ export function CardPage({
                     would skip a level. */}
                 {/* A chassis ability is text, never a
                     box: its name, then every word of it. */}
-                {leadActions.map((data) => {
+                {leadActions.map(data => {
                   const lead = toEntityModel(data as RefMetaEntity)
                   return (
                     <div key={lead.ref.slug} className="su-dash-item su-chassis-ability">

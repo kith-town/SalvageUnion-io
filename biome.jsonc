@@ -6,11 +6,12 @@
 // pinned Biome binary (packages/salvageunion-reference/tools/formatWithBiome.ts),
 // so generated output cannot drift from `bun run check biome`.
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.10/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "root": true,
-  // The JRVS.works baseline (2-space, 100 columns, LF, single quotes); SU's own
-  // choices sit on top.
-  "extends": ["jrvs-works-ci/biome"],
+  // The JRVS.works baseline, then the Kith Framework's one format (no
+  // semicolons, no trailing commas, bare arrow parameters), which every site
+  // shares: change it in the kit, never here.
+  "extends": ["jrvs-works-ci/biome", "kithtown/gates/biome"],
   // Rules Biome has no built-in for, written in GritQL. Each file states what
   // it matches and why.
   "plugins": [
@@ -192,19 +193,6 @@
       }
     }
   },
-  "javascript": {
-    "formatter": {
-      "semicolons": "asNeeded",
-      "trailingCommas": "es5",
-      "arrowParentheses": "always"
-    }
-  },
-  "css": {
-    "formatter": {
-      // Single quotes, as in JS (Biome's CSS default is double quotes).
-      "quoteStyle": "single"
-    }
-  },
   "linter": {
     "enabled": true,
     "rules": {
@@ -252,11 +240,9 @@
         // currently drifting quietly.
         "useConst": "error",
         "useTemplate": "error",
-        // A warning is invisible to every gate (`bun run lint` exits 0 on
-        // one), so a recommended rule that defaults to "warn" and holds at zero
-        // is an error here. useComponentExportOnlyModules, the other, is set
-        // in apps/web's override below.
-        "noDescendingSpecificity": "error",
+        // useComponentExportOnlyModules is set in apps/web's override below.
+        // noDescendingSpecificity stays Biome's warning: from 2.6 it pairs
+        // selectors that share no property or no media query, over a hundred here.
         "noParameterAssign": "error",
         "useSelfClosingElements": "error",
         "useShorthandFunctionType": "error",
@@ -363,10 +349,19 @@
     {
       // A no-op callback (`onChange={() => {}}`, `mock(() => {})`) is the whole
       // point in a test, so `noEmptyBlockStatements` — which exists
-      // to catch swallowed errors in shipped code — is off here.
-      "includes": ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**", "**/test/**", "**/e2e/**"],
+      // to catch swallowed errors in shipped code — is off here. So is
+      // `noComponentHookFactories`: a module mock is a factory of components.
+      "includes": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/__tests__/**",
+        "**/test/**",
+        "**/e2e/**",
+        "**/vitest.config.ts"
+      ],
       "linter": {
         "rules": {
+          "correctness": { "noComponentHookFactories": "off" },
           "suspicious": {
             "noEmptyBlockStatements": "off"
           }

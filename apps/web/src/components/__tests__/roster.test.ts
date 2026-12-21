@@ -44,7 +44,7 @@ const ROSTER = {
     'Strip', // §1.2 a Live Sheet's masthead
     'StripFigure', // §1.2 the masthead's fixed figures
     'STRIP_ART', // §1.2 the masthead's art plate
-    'RuleBreakMark', // R71 the one mark of a build past its rules, by its count
+    'RuleBreakMark' // R71 the one mark of a build past its rules, by its count
   ],
   /** the chrome laws (K1–K11) and hard rule R16. */
   chrome: [
@@ -129,7 +129,7 @@ const ROSTER = {
     'Cluster',
     'Grid',
     'MasonryColumns',
-    'MiniGrid', // EDL Mini, contentful (N3): a list of them as masonry
+    'MiniGrid' // EDL Mini, contentful (N3): a list of them as masonry
   ],
   /** The EDL's forms and modes, the entity module's face, and the Card and Page. */
   edl: [
@@ -170,7 +170,7 @@ const ROSTER = {
     'USER_MADE_HATCH',
     'quotePatternName',
     'navigateControl',
-    'useDetailModal',
+    'useDetailModal'
   ],
   /** Named compositions: product surfaces built from the above. */
   compositions: [
@@ -218,7 +218,7 @@ const ROSTER = {
     'trackForTree',
     'linesFromBreakdown',
     'summarizeBreakdown',
-    'heatDangerFrom',
+    'heatDangerFrom'
   ],
   /** The foundation: tokens, the one `cn`, the dice and the shared hooks. */
   foundation: [
@@ -228,8 +228,8 @@ const ROSTER = {
     'rollD20',
     'rollForTable',
     'useDisclosure',
-    'useMediaQuery',
-  ],
+    'useMediaQuery'
+  ]
 } as const satisfies Record<string, readonly string[]>
 
 const rostered = Object.values(ROSTER).flat()
@@ -242,7 +242,7 @@ describe('the components roster', () => {
 
   test('every barrel export is one a law names', () => {
     const unnamed = Object.keys(barrel)
-      .filter((name) => !rostered.includes(name as (typeof rostered)[number]))
+      .filter(name => !rostered.includes(name as (typeof rostered)[number]))
       .sort()
     expect(
       unnamed,
@@ -252,7 +252,7 @@ describe('the components roster', () => {
 
   test('every rostered name is still exported', () => {
     const exported = new Set(Object.keys(barrel))
-    const gone = rostered.filter((name) => !exported.has(name)).sort()
+    const gone = rostered.filter(name => !exported.has(name)).sort()
     expect(gone, 'a retired export: delete it from ROSTER').toEqual([])
   })
 })

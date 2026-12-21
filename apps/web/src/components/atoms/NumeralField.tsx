@@ -17,7 +17,7 @@ export function NumeralField({
   onSet,
   min = 0,
   max,
-  children,
+  children
 }: {
   /** The count's name, for the button's and the field's names: `T1 Scrap`, `Training Points`. */
   label: string
@@ -69,10 +69,10 @@ export function NumeralField({
       min={min}
       max={max}
       value={draft}
-      onChange={(event) => setDraft(event.target.value)}
+      onChange={event => setDraft(event.target.value)}
       onKeyDown={onKeyDown}
       onBlur={commit}
-      onClick={(event) => event.stopPropagation()}
+      onClick={event => event.stopPropagation()}
       aria-label={atomsCopy('setCount', { label })}
       className="su-numeral-field__input"
     />
@@ -81,7 +81,7 @@ export function NumeralField({
       type="button"
       className={cn('su-numeral-field__button', FOCUS_RING)}
       aria-label={atomsCopy('setCountNow', { label, value })}
-      onClick={(event) => {
+      onClick={event => {
         // A picker card's own click would act on it too.
         event.stopPropagation()
         committed.current = false

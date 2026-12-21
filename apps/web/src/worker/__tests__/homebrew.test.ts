@@ -35,7 +35,7 @@ describe('serveHomebrew', () => {
       const broken = {
         prepare: () => {
           throw new Error('D1 down')
-        },
+        }
       } as unknown as SharedDb
       expect((await serveHomebrew(at(), { SHARED: broken })).status).toBe(503)
     } finally {

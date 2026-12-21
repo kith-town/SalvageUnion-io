@@ -50,7 +50,7 @@ import { PlayMediatorOpposition } from './mediator/PlayMediatorOpposition'
 import {
   MediatorTablesAndFeed,
   PlayMediatorProposeSection,
-  RunningNotes,
+  RunningNotes
 } from './mediator/PlayMediatorSide'
 import { PlayMediatorTable } from './mediator/PlayMediatorTable'
 import { SrdExplorer } from './mediator/SrdExplorer'
@@ -75,7 +75,7 @@ import { useStopSign } from './useStopSign'
 
 /** Only needed once it shows: its own file (the app's bundle budget). */
 const MediatorPlan = lazy(() =>
-  import('./mediator/MediatorPlan').then((m) => ({ default: m.MediatorPlan }))
+  import('./mediator/MediatorPlan').then(m => ({ default: m.MediatorPlan }))
 )
 
 /** The foot's reminder: what the players can see of the Opposition. */
@@ -113,7 +113,7 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
     rolls: mediator.rolls,
     alerts: mediator.alerts,
     events: mediator.events,
-    proposals: [],
+    proposals: []
   })
   const wide = usePlayWide()
   // The Mediator may bind the Game's channel (`mayBindChannel`).
@@ -121,7 +121,7 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
     owner: { kind: 'game', gameName },
     binding,
     mayBind: true,
-    compact: !wide,
+    compact: !wide
   })
   const [tab, setTab] = useState<MediatorPane>('table')
   const [picked, setPicked] = useState<string | null>(null)
@@ -180,7 +180,7 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
           <PlayMediatorTable
             mediator={mediator}
             picked={picked}
-            onPick={(seat) => {
+            onPick={seat => {
               setPicked(seat.aimId)
               setTab('propose')
               setFocusTo(true)
@@ -237,7 +237,7 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
           setToCrawler(true)
         }}
       />
-    ),
+    )
   }
 
   return (
@@ -248,7 +248,7 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
           labels={[
             playCopy('theTable'),
             running ? playCopy('downtimeWord') : playCopy('opposition'),
-            playCopy('rollsRulesAndPropose'),
+            playCopy('rollsRulesAndPropose')
           ]}
           bar={
             <>
@@ -285,7 +285,7 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
               {channel.dialog}
             </>
           }
-          panes={mediatorPanes(running, wide).map((p) => ({ ...p, node: nodes[p.value] }))}
+          panes={mediatorPanes(running, wide).map(p => ({ ...p, node: nodes[p.value] }))}
           tab={tab}
           onTab={setTab}
           // The first unit's HP was 27 Tabs from the top (r4 D6). Four jumps,
@@ -296,10 +296,10 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
             {
               pane: 'opposition',
               label: running ? playCopy('downtimeWord') : playCopy('opposition'),
-              ...(running ? {} : { first: '#mediate-opposition' }),
+              ...(running ? {} : { first: '#mediate-opposition' })
             },
             { pane: 'tables', label: playCopy('rolls') },
-            { pane: 'table', label: playCopy('feed'), first: '#mediate-feed' },
+            { pane: 'table', label: playCopy('feed'), first: '#mediate-feed' }
           ]}
           foot={
             <PlayFoot

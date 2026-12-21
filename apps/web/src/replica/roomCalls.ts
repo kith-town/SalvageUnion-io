@@ -49,7 +49,7 @@ export async function roomCall<N extends GameCallName>(
     headers: { 'content-type': 'application/json' },
     body,
     // A browser refuses a keepalive body over 64 KiB: a larger one goes as an ordinary request.
-    ...(options?.keepalive && body.length < KEEPALIVE_MAX_CHARS ? { keepalive: true } : {}),
+    ...(options?.keepalive && body.length < KEEPALIVE_MAX_CHARS ? { keepalive: true } : {})
   }).catch((cause: unknown) => {
     throw new RoomUnreachable(`${name} did not reach the server`, { cause })
   })
@@ -77,7 +77,7 @@ function fetchAnswer(key: string, name: GameCallName, args: unknown, at: number)
   if ((answers.get(key)?.at ?? -1) >= at || (fetching.get(key) ?? -1) >= at) return
   fetching.set(key, at)
   roomCall(name, args as never).then(
-    (value) => {
+    value => {
       if ((answers.get(key)?.at ?? -1) > at) return
       answers.set(key, { value, at })
       for (const listener of listeners) listener()
@@ -115,7 +115,7 @@ export function useGamesQuery<N extends GameCallName>(
  */
 export function useGamesCall<
   N extends GameCallName,
-  S extends Partial<GameCallArgs<N>> = Record<never, never>,
+  S extends Partial<GameCallArgs<N>> = Record<never, never>
 >(
   name: N,
   scope?: S

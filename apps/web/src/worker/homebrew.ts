@@ -18,7 +18,7 @@ const CHASSIS_REF = /^[a-z0-9-]{1,64}$/
 function json(status: number, body: unknown, cache: string): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json;charset=UTF-8', 'cache-control': cache },
+    headers: { 'content-type': 'application/json;charset=UTF-8', 'cache-control': cache }
   })
 }
 

@@ -43,7 +43,7 @@ export function HeroSearchForm({ children, onSubmit, action = SEARCH_PAGE }: Her
  */
 export function HeroSearchStatic({
   shortcut = '⌘K',
-  query,
+  query
 }: {
   shortcut?: string
   query?: string

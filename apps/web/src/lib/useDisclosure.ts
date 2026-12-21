@@ -24,11 +24,11 @@ export type Disclosure = {
 export function useDisclosure(defaultOpen: boolean | (() => boolean) = false): Disclosure {
   const [open, setOpen] = useState(defaultOpen)
   const panelId = useId()
-  const toggle = useCallback(() => setOpen((was) => !was), [])
+  const toggle = useCallback(() => setOpen(was => !was), [])
   return {
     open,
     toggle,
     panelId,
-    toggleProps: { 'aria-expanded': open, 'aria-controls': panelId, onClick: toggle },
+    toggleProps: { 'aria-expanded': open, 'aria-controls': panelId, onClick: toggle }
   }
 }

@@ -18,7 +18,7 @@ import {
   parseCrawlerTechLevel,
   resolveChassisRef,
   resolveGauge,
-  resolvePool,
+  resolvePool
 } from 'salvageunion-reference/rules'
 import type { OgCardStat } from '../../components/index'
 import { loadoutSlots } from '../patterns/patterns'
@@ -72,8 +72,8 @@ export function previewStats(answer: PreviewAnswer): OgCardStat[] {
         { label: 'TP', value: String(num(body, 'trainingPoints') ?? 0) },
         {
           label: 'Mech',
-          value: answer.mechChassisRef ? referenceName('chassis', answer.mechChassisRef) : '—',
-        },
+          value: answer.mechChassisRef ? referenceName('chassis', answer.mechChassisRef) : '—'
+        }
       ]
     }
     case 'mech': {
@@ -81,7 +81,7 @@ export function previewStats(answer: PreviewAnswer): OgCardStat[] {
       return [
         { label: 'SP', value: pool(num(body, 'currentSP'), maxSP) },
         { label: 'EP', value: pool(num(body, 'currentEP'), maxEP) },
-        { label: 'Heat', value: `${resolveGauge(num(body, 'currentHeat'), maxHeat)}/${maxHeat}` },
+        { label: 'Heat', value: `${resolveGauge(num(body, 'currentHeat'), maxHeat)}/${maxHeat}` }
       ]
     }
     case 'crawler': {
@@ -89,7 +89,7 @@ export function previewStats(answer: PreviewAnswer): OgCardStat[] {
       const max = crawlerMaxSP({ ...(body as Parameters<typeof crawlerMaxSP>[0]), techLevel })
       return [
         { label: 'TL', value: String(techLevel ?? 1) },
-        { label: 'SP', value: pool(num(body, 'currentSP'), max) },
+        { label: 'SP', value: pool(num(body, 'currentSP'), max) }
       ]
     }
     case 'npc': {
@@ -108,8 +108,8 @@ export function previewStats(answer: PreviewAnswer): OgCardStat[] {
         { label: 'MOD', value: `${slots.moduleSlotsUsed}/${slots.moduleSlotsMax}` },
         {
           label: 'SP',
-          value: String(mechMaxSP({ chassisRef: chassis.id, systems, modules }, chassis)),
-        },
+          value: String(mechMaxSP({ chassisRef: chassis.id, systems, modules }, chassis))
+        }
       ]
     }
   }

@@ -41,7 +41,7 @@ import {
   previewName as kitPreviewName,
   previewOrigin as kitPreviewOrigin,
   nodeShell,
-  workersBuilds,
+  workersBuilds
 } from 'kithtown/gates/workers-builds'
 
 export type { Shell }
@@ -80,10 +80,10 @@ const PRESET = {
     database: {
       production: 'su-shared',
       preview: 'su-shared-preview',
-      migrate: (name: string, sh: Shell) => sh.run(['bun', 'tools/d1-migrate.ts', name]),
+      migrate: (name: string, sh: Shell) => sh.run(['bun', 'tools/d1-migrate.ts', name])
     },
     preview: { worker: WORKER, subdomain: WORKERS_DEV, originVar: 'VITE_SITE_ORIGIN' },
-    afterDeploy: (_env: BuildEnv, sh: Shell) => sh.run(['bash', 'tools/smoke-production.sh']),
+    afterDeploy: (_env: BuildEnv, sh: Shell) => sh.run(['bash', 'tools/smoke-production.sh'])
   },
   bot: {
     dir: 'apps/discord-bot',
@@ -94,8 +94,8 @@ const PRESET = {
         .match(/"DISCORD_APPLICATION_ID":\s*"(\d+)"/)?.[1]
       if (!id) throw new Error('no DISCORD_APPLICATION_ID in apps/discord-bot/wrangler.jsonc')
       sh.run(['bun', 'run', 'deploy-commands:global'], { cwd: BOT, env: { DISCORD_CLIENT_ID: id } })
-    },
-  },
+    }
+  }
 }
 
 /** The variables the site's build reads: its commit, and off `main` its Preview's origin. */
@@ -129,7 +129,7 @@ const run = workersBuilds(
         )
       }
       deployBot?.(env, sh)
-    },
+    }
   },
   { script: 'bun tools/workers-builds.ts' }
 )

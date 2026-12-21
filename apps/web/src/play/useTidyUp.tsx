@@ -27,14 +27,14 @@ export function useTidyUp(gameId: string | null) {
   const plan = tidyPlan(
     {
       running: running?.name ?? null,
-      field: field.map((row) => trayRowDown((row as { body?: unknown }).body)),
-      conditions: sceneConditionNames(scene.conditions),
+      field: field.map(row => trayRowDown((row as { body?: unknown }).body)),
+      conditions: sceneConditionNames(scene.conditions)
     },
     {
-      endEncounter: (name) => playTidyCopy('endEncounter', { name }),
+      endEncounter: name => playTidyCopy('endEncounter', { name }),
       clearTheDowned: playTidyCopy('clearTheDowned'),
-      clearTheField: (standing) => playTidyCopy('clearTheField', { count: standing }),
-      endConditions: (names) => playTidyCopy('endConditions', { names }),
+      clearTheField: standing => playTidyCopy('clearTheField', { count: standing }),
+      endConditions: names => playTidyCopy('endConditions', { names })
     }
   )
   const [ticked, setTicked] = useState<readonly TidyKey[]>([])
@@ -42,14 +42,14 @@ export function useTidyUp(gameId: string | null) {
   const boxes: ReactNode =
     plan.choices.length === 0
       ? null
-      : plan.choices.map((choice) => (
+      : plan.choices.map(choice => (
           // The words name the tick and toggle it (`Checkbox words`, R16).
           <Checkbox
             key={choice.key}
             checked={on(choice.key)}
-            onChange={(e) =>
-              setTicked((now) =>
-                e.target.checked ? [...now, choice.key] : now.filter((k) => k !== choice.key)
+            onChange={e =>
+              setTicked(now =>
+                e.target.checked ? [...now, choice.key] : now.filter(k => k !== choice.key)
               )
             }
             words={choice.label}
@@ -64,6 +64,6 @@ export function useTidyUp(gameId: string | null) {
       if (on('encounter')) await endEncounter({ clear: on('field') })
       else if (on('field')) await clearTray(undefined as never)
       if (on('scene')) await setConditions({ conditions: [] })
-    },
+    }
   }
 }

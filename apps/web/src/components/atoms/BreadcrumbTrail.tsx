@@ -40,7 +40,7 @@ const LIST = {
   display: 'flex',
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const CRUMB_SEPARATOR = { userSelect: 'none' } satisfies CSSProperties
@@ -64,7 +64,7 @@ function Anchor({ href, className, children }: LinkProps) {
 export function BreadcrumbTrail({
   breadcrumbs,
   placement,
-  link: Link = Anchor,
+  link: Link = Anchor
 }: {
   breadcrumbs: BreadcrumbItem[]
   placement: 'bar' | 'row' | 'band'
@@ -106,7 +106,7 @@ function Plate({ breadcrumbs, Link }: { breadcrumbs: BreadcrumbItem[]; Link: Bre
   const here = breadcrumbs.at(-1)
   return (
     <ol className="su-crumbs__list" style={LIST}>
-      {breadcrumbs.slice(0, -1).map((item) => (
+      {breadcrumbs.slice(0, -1).map(item => (
         <Fragment key={item.url}>
           <li className="su-crumbs__item">
             <Link href={item.url} className={LINK_CLASS}>

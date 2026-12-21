@@ -33,10 +33,10 @@ export type TrialCrew = { pilot: Pilot; mechs: readonly Mech[]; links: readonly 
 /** A book crew's pilot, ready to try in Play, or null for any other id. */
 export function trialCrew(pilotId: string): TrialCrew | null {
   for (const roster of STARTER_ROSTERS) {
-    const pilot = roster.pilots.find((p) => p.id === pilotId)
+    const pilot = roster.pilots.find(p => p.id === pilotId)
     if (pilot === undefined) continue
-    const links = roster.softLinks.filter((l) => l.type === 'mech-to-pilot' && l.to.id === pilot.id)
-    const mechs = roster.mechs.filter((m) => links.some((l) => l.from.id === m.id))
+    const links = roster.softLinks.filter(l => l.type === 'mech-to-pilot' && l.to.id === pilot.id)
+    const mechs = roster.mechs.filter(m => links.some(l => l.from.id === m.id))
     return { pilot, mechs, links }
   }
   return null
@@ -52,7 +52,7 @@ function seatOf(pilotId: string): SoloSeatRead {
     resolving: null,
     ejected: false,
     updatedAt: null,
-    downtime: null,
+    downtime: null
   }
 }
 
@@ -65,25 +65,25 @@ const remount = (seat: SoloSeatRead, mount: SeatMount): Partial<SoloSeatRead> =>
   ...(seat.mount.kind === mount.kind &&
   (mount.kind === 'foot' || (seat.mount.kind === 'boarded' && seat.mount.mechId === mount.mechId))
     ? {}
-    : { resolving: null }),
+    : { resolving: null })
 })
 
 /** The seat acts the trial answers, each as `rooms/seats.ts` writes it. */
 const SEAT_ACTS: Record<string, Change> = {
   'seats.board': (seat, a) => remount(seat, { kind: 'boarded', mechId: String(a.mechId) }),
-  'seats.dismount': (seat) => remount(seat, { kind: 'foot' }),
-  'seats.eject': (seat) => ({ ...remount(seat, { kind: 'foot' }), ejected: true }),
+  'seats.dismount': seat => remount(seat, { kind: 'foot' }),
+  'seats.eject': seat => ({ ...remount(seat, { kind: 'foot' }), ejected: true }),
   'seats.setRange': (_seat, a) => ({ range: a.range as SoloSeatRead['range'] }),
   'seats.toggleEffect': (seat, a) => {
     const ref = String(a.ref)
     return {
       activeEffects: seat.activeEffects.includes(ref)
-        ? seat.activeEffects.filter((r) => r !== ref)
-        : [...seat.activeEffects, ref],
+        ? seat.activeEffects.filter(r => r !== ref)
+        : [...seat.activeEffects, ref]
     }
   },
   'seats.setResolving': (_seat, a) => ({ resolving: SeatResolvingSchema.parse(a.resolving) }),
-  'seats.clearResolving': () => ({ resolving: null }),
+  'seats.clearResolving': () => ({ resolving: null })
 }
 
 let seat: SoloSeatRead | null = null
@@ -103,7 +103,7 @@ function act(name: string, args: unknown): Promise<unknown> {
   foldRoomMessage('account', {
     type: 'record',
     table: 'seats',
-    record: { appId: seat.pilotId, body: { ...seat }, updatedAt: seat.updatedAt ?? 0 },
+    record: { appId: seat.pilotId, body: { ...seat }, updatedAt: seat.updatedAt ?? 0 }
   })
   return Promise.resolve(undefined)
 }
@@ -111,12 +111,12 @@ function act(name: string, args: unknown): Promise<unknown> {
 /** Open the trial for `crew`; answers its close, which leaves nothing behind. */
 export function openTrial(crew: TrialCrew): () => void {
   const kept = left.get(crew.pilot.id)
-  const played = (unit: Pilot | Mech) => kept?.units.find((u) => u.id === unit.id) ?? unit
+  const played = (unit: Pilot | Mech) => kept?.units.find(u => u.id === unit.id) ?? unit
   seat = kept?.seat ?? seatOf(crew.pilot.id)
   setTrialWrites(true)
   holdTabRoom({
-    submit: (ops) => Promise.resolve(ops.map((op) => op.id)),
-    act,
+    submit: ops => Promise.resolve(ops.map(op => op.id)),
+    act
   })
   // Held beside whatever the account scope holds, never in its place: no
   // snapshot, which would take every other row of the scope with it.
@@ -130,18 +130,18 @@ export function openTrial(crew: TrialCrew): () => void {
         row: { ...u, gameId: null },
         version: 0,
         headSeq: 0,
-        owner: null,
+        owner: null
       })),
-      ...crew.links.map((l) => ({ table: 'softLink' as const, row: l, version: 0 })),
+      ...crew.links.map(l => ({ table: 'softLink' as const, row: l, version: 0 }))
     ]
   )
   serveTableState('account', {
-    seats: [{ appId: crew.pilot.id, body: { ...seat } }],
+    seats: [{ appId: crew.pilot.id, body: { ...seat } }]
   })
   return () => {
     const view = getView()
     const now = [...view.pilots, ...view.mechs].filter(
-      (u) => u.id === crew.pilot.id || crew.mechs.some((m) => m.id === u.id)
+      u => u.id === crew.pilot.id || crew.mechs.some(m => m.id === u.id)
     )
     if (seat !== null) left.set(crew.pilot.id, { units: now, seat })
     for (const l of crew.links) release('account', 'softLink', l.id)

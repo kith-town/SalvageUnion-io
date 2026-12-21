@@ -71,7 +71,7 @@ import {
   EntitySurfaceProvider,
   holdPlayToasts,
   SlabLookProvider,
-  tokens,
+  tokens
 } from '../components/index'
 import { playCopy } from '../messages/play'
 import { afterKit } from './afterKit.model'
@@ -97,7 +97,7 @@ const ROOT = { height: '100%' } satisfies CSSProperties
 const TAB_LIST = {
   borderTop: `${tokens.borderWidth.chrome} solid var(--color-ink)`,
   flexWrap: 'nowrap',
-  gap: 0,
+  gap: 0
 } satisfies CSSProperties
 
 /**
@@ -113,7 +113,7 @@ const TAB = {
   flex: '1 1 0%',
   minHeight: tokens.size.compact,
   padding: `0 ${tokens.space[4]}`,
-  whiteSpace: 'normal',
+  whiteSpace: 'normal'
 } satisfies CSSProperties
 
 /** A pane and what it holds. */
@@ -163,7 +163,7 @@ export function PlayFrame<Value extends string>({
   sheet,
   foot,
   skip,
-  jumps,
+  jumps
 }: PlayFrameProps<Value>) {
   const id = useId()
   // A skip link was pressed: focus its pane once it is showing.
@@ -176,8 +176,8 @@ export function PlayFrame<Value extends string>({
   useToastsUnderHead(hostRef, !wide)
   const focused = !wide && focus !== undefined && focus !== null
   const sheetOn = !focused && sheet !== undefined && sheet !== null
-  const tabbed = tabs ? tabs.flatMap((value) => panes.filter((p) => p.value === value)) : panes
-  const open = panes.some((p) => p.value === tab) ? tab : tabbed[0]?.value
+  const tabbed = tabs ? tabs.flatMap(value => panes.filter(p => p.value === value)) : panes
+  const open = panes.some(p => p.value === tab) ? tab : tabbed[0]?.value
   const tabId = (value: string) => `${id}-tab-${value}`
   const paneId = (value: string) => `${id}-pane-${value}`
   useSheetKeepsItsScroll(hostRef, sheetOn)
@@ -222,11 +222,11 @@ export function PlayFrame<Value extends string>({
       aria-label={wide ? (region ?? undefined) : undefined}
       aria-labelledby={wide ? undefined : tabId(p.value)}
       // A skip link's target: focusable by script alone.
-      tabIndex={skip?.pane === p.value || jumps?.some((j) => j.pane === p.value) ? -1 : undefined}
+      tabIndex={skip?.pane === p.value || jumps?.some(j => j.pane === p.value) ? -1 : undefined}
       // The kit's pane: below `lg` its region opens with it.
       data-live-tab={p.label}
       data-live-name={p.value}
-      onScroll={(event) => {
+      onScroll={event => {
         if (!event.currentTarget.hidden)
           scrolled.current.set(p.value, event.currentTarget.scrollTop)
       }}
@@ -234,7 +234,7 @@ export function PlayFrame<Value extends string>({
       {p.node}
     </section>
   )
-  const inColumn = (column: PlayColumn) => panes.filter((p) => p.column === column)
+  const inColumn = (column: PlayColumn) => panes.filter(p => p.column === column)
   // The skip link opens its pane first; the focus follows once it is shown.
   const [skipped, setSkipped] = useState(0)
   const skipTo = skip ? `${id}-pane-${skip.pane}` : null
@@ -255,10 +255,10 @@ export function PlayFrame<Value extends string>({
             <a
               href={`#${paneId(skip.pane)}`}
               className={SKIP_LINK}
-              onClick={(event) => {
+              onClick={event => {
                 event.preventDefault()
                 onTab(skip.pane)
-                setSkipped((n) => n + 1)
+                setSkipped(n => n + 1)
               }}
             >
               {skip.label}
@@ -272,12 +272,12 @@ export function PlayFrame<Value extends string>({
                 class: 'su-play-frame',
                 // The open pane below `lg` (a sheet stands in the main area).
                 open: sheetOn ? 'main' : open,
-                mode: focused ? 'table' : 'play',
+                mode: focused ? 'table' : 'play'
               },
               <div slot="bar" className="su-play-frame__bar">
                 {jumps && jumps.length > 0 ? (
                   <nav aria-label={playCopy('jumpTo')}>
-                    {jumps.map((j) => (
+                    {jumps.map(j => (
                       <SkipLink
                         key={j.label}
                         // A jump with an id of its own points there (r7 C8: Feed is not the Table).
@@ -311,7 +311,7 @@ export function PlayFrame<Value extends string>({
                 </div>
               ) : null,
               <div className="su-play-frame__main" data-st-live-wrap="">
-                {inColumn('centre').map((p) => pane(p, labels[1]))}
+                {inColumn('centre').map(p => pane(p, labels[1]))}
                 {sheetOn ? (
                   <section
                     className="su-play-pane su-play-sheet"
@@ -323,7 +323,7 @@ export function PlayFrame<Value extends string>({
                 ) : null}
               </div>,
               <div slot="side" className="su-play-frame__side" data-st-live-wrap="">
-                {inColumn('start').map((p) => pane(p, labels[0]))}
+                {inColumn('start').map(p => pane(p, labels[0]))}
               </div>,
               <section
                 slot="bottom"
@@ -332,7 +332,7 @@ export function PlayFrame<Value extends string>({
                 data-st-live-wrap=""
                 aria-label={wide ? labels[2] : undefined}
               >
-                {inColumn('end').map((p) => pane(p, null))}
+                {inColumn('end').map(p => pane(p, null))}
               </section>,
               wide ? (
                 <div slot="foot" className="su-play-frame__foot">
@@ -344,7 +344,7 @@ export function PlayFrame<Value extends string>({
               <div slot="tabs" className="su-play-frame__tabs" hidden={wide || focused}>
                 {wide ? null : (
                   <TabList label={playCopy('play')} style={TAB_LIST}>
-                    {tabbed.map((p) => (
+                    {tabbed.map(p => (
                       <Tab
                         key={p.value}
                         value={p.value}

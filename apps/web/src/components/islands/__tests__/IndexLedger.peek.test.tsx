@@ -21,7 +21,7 @@ function rowOf(schema: RefEnumSchemaName, name: string) {
     </EntitySurfaceProvider>
   )
   const row = [...container.querySelectorAll('tbody tr')].find(
-    (tr) => tr.querySelector('th')?.textContent?.trim().startsWith(name) ?? false
+    tr => tr.querySelector('th')?.textContent?.trim().startsWith(name) ?? false
   )
   if (!row) throw new Error(`row missing: ${name}`)
   const quiet = row.querySelector('td[data-kind="quiet"]')
@@ -42,7 +42,7 @@ describe("a listing's names Peek", () => {
   test("a part's traits each Peek, a tap's term like any (G2)", () => {
     const cell = rowOf('systems', '.50 Cal')
     const triggers = [...cell.querySelectorAll('a[data-peek]')]
-    expect(triggers.map((a) => a.textContent)).toEqual(['Ballistic', 'Jamming', 'Pinning'])
+    expect(triggers.map(a => a.textContent)).toEqual(['Ballistic', 'Jamming', 'Pinning'])
     for (const a of triggers) {
       expect(a.getAttribute('data-peek')).toMatch(/^traits:/)
       expect(a.hasAttribute('data-peek-press')).toBe(true)

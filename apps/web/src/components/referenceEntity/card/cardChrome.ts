@@ -40,7 +40,7 @@ export const HOMEBREW = 'Homebrew'
  * keeps its foreground and its contrast (5.2:1 at worst across the palette). */
 const DULL_GREY = {
   ink: 'color-mix(in srgb, var(--color-ink) 30%, var(--color-paper))',
-  paper: 'color-mix(in srgb, var(--color-ink) 70%, var(--color-paper))',
+  paper: 'color-mix(in srgb, var(--color-ink) 70%, var(--color-paper))'
 } as const
 
 /** A DESTROYED band: flat grey, ink half-mixed into paper, whatever its tone. */
@@ -126,7 +126,7 @@ export type CardColors = {
 export function resolveCardColors({
   tone,
   isDown,
-  fill,
+  fill
 }: {
   tone: DomainTone
   isDown: Down
@@ -171,7 +171,7 @@ export function resolveCardInteraction({
   cardClickLabel,
   selected,
   frameWidth,
-  band,
+  band
 }: {
   onCardClick: (() => void) | undefined
   controls: ReferenceEntityControl[] | undefined
@@ -189,7 +189,7 @@ export function resolveCardInteraction({
   outer: CardOuterProps
   frameStyle: CSSProperties
 } {
-  const clickControl = controls?.find((c) => c.cardClick)
+  const clickControl = controls?.find(c => c.cardClick)
   const resolvedCardClick = onCardClick ?? clickControl?.onClick
   // ONE CONTROL: when the click comes from a control the card SHOWS, that control is the keyboard and screen-reader path, and
   // the wrapper is a pointer convenience only — no role, no tab stop, no name.
@@ -222,7 +222,7 @@ export function resolveCardInteraction({
       ? {
           className: outerClassName,
           interaction: label,
-          radio: { selected: !!selected, onSelect: resolvedCardClick },
+          radio: { selected: !!selected, onSelect: resolvedCardClick }
         }
       : {
           className: outerClassName,
@@ -236,8 +236,8 @@ export function resolveCardInteraction({
                   onClick: resolvedCardClick,
                   onKeyDown: activateOnKey(resolvedCardClick),
                   ...label,
-                  ...(selectionRole && selected !== undefined ? { 'aria-pressed': selected } : {}),
-                },
+                  ...(selectionRole && selected !== undefined ? { 'aria-pressed': selected } : {})
+                }
         }
   // Selection state — select mode's ring (`SELECTED_RING`), the same 3px ink
   // ring a selected Compact and a select-mode Box draw. A non-layout-shifting
@@ -253,7 +253,7 @@ export function resolveCardInteraction({
     borderRightWidth: frameWidth,
     borderBottomWidth: frameWidth,
     borderLeftWidth: frameWidth,
-    '--su-band': band ?? 'initial',
+    '--su-band': band ?? 'initial'
   } as CSSProperties
   const frameStyle = selected ? { ...frame, ...SELECTED_RING } : frame
   return { outer, frameStyle }
@@ -287,6 +287,6 @@ export function resolveHeaderHint(
     : undefined
   return {
     hintText: description ?? (titanicHintText || undefined),
-    titanicBodyContent,
+    titanicBodyContent
   }
 }

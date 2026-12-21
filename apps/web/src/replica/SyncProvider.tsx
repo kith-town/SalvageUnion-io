@@ -59,7 +59,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       status,
       canWrite: status === 'live' && !outdated,
       canEditOwn: (status === 'live' || status === 'offline') && !outdated,
-      outdated,
+      outdated
     }),
     [status, outdated]
   )
@@ -69,7 +69,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status !== 'live' || outdated) return
     const flush = () => {
-      void flushOutbox().then((declined) => {
+      void flushOutbox().then(declined => {
         for (const reason of declined) toast.error(sharedCopy('offlineChangeDeclined', { reason }))
       })
     }

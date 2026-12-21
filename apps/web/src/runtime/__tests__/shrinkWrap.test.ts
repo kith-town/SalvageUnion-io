@@ -13,7 +13,7 @@ function linesOf(widths: number[]) {
   document.createRange = () =>
     ({
       selectNodeContents: () => {},
-      getClientRects: () => widths.map((width) => ({ width })),
+      getClientRects: () => widths.map(width => ({ width }))
     }) as unknown as Range
 }
 

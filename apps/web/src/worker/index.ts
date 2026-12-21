@@ -34,5 +34,5 @@ export default {
     if (pathname === APP_BASE || pathname === `${APP_BASE}/`) return SERVE.app(request, env)
     if (pathname === '/') return serveRoot(request, env.ASSETS)
     return handle(request, env as never, ctx)
-  },
+  }
 }

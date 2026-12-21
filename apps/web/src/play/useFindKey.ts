@@ -26,8 +26,7 @@ export const RULES_SEARCH = 'input[name="srd-explorer-search"]'
 function pressable(selector: string): HTMLElement | null {
   const found = [...document.querySelectorAll<HTMLElement>(selector)]
   return (
-    found.find((el) => el.closest('[hidden]') === null && !(el as HTMLButtonElement).disabled) ??
-    null
+    found.find(el => el.closest('[hidden]') === null && !(el as HTMLButtonElement).disabled) ?? null
   )
 }
 
@@ -46,9 +45,9 @@ const PRESSES: Readonly<Record<string, readonly string[]>> = {
     '[data-play-moment] [data-play-key="apply"]',
     '.su-play-act[data-open] [data-play-key="apply"]',
     '[data-play-moment] .su-play-act__use[data-progressed]',
-    '.su-play-act[data-open] .su-play-act__use[data-progressed]',
+    '.su-play-act[data-open] .su-play-act__use[data-progressed]'
   ],
-  e: ['[data-end-turn]'],
+  e: ['[data-end-turn]']
 }
 
 /**
@@ -85,7 +84,7 @@ export function useFindKey(within: RefObject<HTMLElement | null>): {
       }
       const presses = PRESSES[event.key.toLowerCase()]
       if (presses !== undefined && !event.shiftKey) {
-        const target = presses.map(pressable).find((el) => el !== null)
+        const target = presses.map(pressable).find(el => el !== null)
         if (target == null) {
           setSaid(whyNot(event.key.toLowerCase()))
           return

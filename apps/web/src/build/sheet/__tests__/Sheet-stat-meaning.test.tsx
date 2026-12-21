@@ -11,7 +11,7 @@ import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
   makeSingleUnitStore,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { must } from '../../../components/__tests__/must'
 import { Sheet } from '../Sheet'
@@ -36,7 +36,7 @@ test('each stat label on a Pilot sheet is the control that opens its meaning', (
     )
     expect(label.querySelector('[data-peek], [data-term]')).not.toBeNull()
   }
-  const inventory = [...container.querySelectorAll('.su-strip__label')].find((label) =>
+  const inventory = [...container.querySelectorAll('.su-strip__label')].find(label =>
     label.textContent?.includes('Inventory')
   )
   expect(must(inventory).querySelector('[data-term]')).not.toBeNull()
@@ -46,7 +46,7 @@ test("a Mech sheet's SYS, MODS and Cargo, and an item's Cost, open their meaning
   const mech = mechFixture({
     id: 'mech-meaning-1',
     name: 'Scuttler',
-    modules: ['zoom-optics'],
+    modules: ['zoom-optics']
   })
   const { container } = render(
     <Sheet
@@ -60,11 +60,9 @@ test("a Mech sheet's SYS, MODS and Cargo, and an item's Cost, open their meaning
   )
   const figures = [...container.querySelectorAll('.su-strip__cell--figure .su-strip__label')]
   for (const word of ['SYS', 'MODS', 'Cargo']) {
-    const label = figures.find((each) =>
-      each.textContent?.toUpperCase().includes(word.toUpperCase())
-    )
+    const label = figures.find(each => each.textContent?.toUpperCase().includes(word.toUpperCase()))
     expect(must(label).querySelector('[data-peek], [data-term]')).not.toBeNull()
   }
   const cost = [...container.querySelectorAll('[title="Activation cost"]')]
-  expect(cost.some((each) => each.querySelector('[data-peek], [data-term]') !== null)).toBe(true)
+  expect(cost.some(each => each.querySelector('[data-peek], [data-term]') !== null)).toBe(true)
 })

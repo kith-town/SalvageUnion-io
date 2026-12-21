@@ -40,7 +40,7 @@ const SCHEMA_DOMAIN: Record<RefEnumSchemaName, EntityDomain> = {
   guides: 'glossary',
   sources: 'glossary',
   'roll-tables': 'glossary',
-  'tech-levels': 'glossary',
+  'tech-levels': 'glossary'
 }
 
 /** The domain a schema belongs to; `undefined` outside the enum (`actions` too). */

@@ -36,7 +36,7 @@ const BOX = {
   display: 'inline-flex',
   flex: 'none',
   lineHeight: 1,
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 
 // Each Size's type, weight and inset are its chips' (a Mini strip's 12px caps,
@@ -48,7 +48,7 @@ const RUNG = {
   full: { edge: 'su-cost-edge--full', box: 'su-cost--full' },
   compact: { edge: 'su-cost-edge--compact', box: 'su-cost--compact' },
   mini: { edge: 'su-cost-edge--mini', box: 'su-cost--mini' },
-  og: { edge: 'su-cost-edge--og', box: 'su-cost--og' },
+  og: { edge: 'su-cost-edge--og', box: 'su-cost--og' }
 } as const satisfies Record<Size | 'og', { edge: string; box: string }>
 
 export function ActivationCost({ cost, currency = 'AP', size = 'compact' }: ActivationCostProps) {

@@ -44,14 +44,14 @@ export const DATA_DIR = 'packages/salvageunion-reference/data'
 const BOOK_TL_GROUNDS: Readonly<Record<string, string>> = {
   systems: 'Core Book pp. 162–164: each entry and index row in its tech level’s blue',
   modules: 'Core Book pp. 188–190: each entry and index row in its tech level’s blue',
-  chassis: 'a bio-chassis wears bio gear’s mutant green; no other chassis paints a TL',
+  chassis: 'a bio-chassis wears bio gear’s mutant green; no other chassis paints a TL'
 }
 
 /** Schemas whose headers still paint a TL ground, each with why. */
 export const PENDING_TL_GROUNDS: Readonly<Record<string, string>> = {
   drones: 'mech-adjacent gear: not in the change that moved systems and modules',
   vehicles: 'crawler-adjacent gear: not in the change that moved systems and modules',
-  'tech-levels': 'the tech-level entry IS the level; whether it keeps its blue is an owner call',
+  'tech-levels': 'the tech-level entry IS the level; whether it keeps its blue is an owner call'
 }
 
 const RULE_ID = 'tl-ground'
@@ -65,7 +65,7 @@ export const STYLES_DIR = 'apps/web/src/styles'
  * companion's cell wears the drone's tech level (drones are pending above).
  */
 const TL_TEXT_EXEMPT: Readonly<Record<string, string>> = {
-  '.su-companion-cell': 'a drone companion wears its tech level, as drones do (PENDING_TL_GROUNDS)',
+  '.su-companion-cell': 'a drone companion wears its tech level, as drones do (PENDING_TL_GROUNDS)'
 }
 
 const RULES: Rule[] = [
@@ -76,7 +76,7 @@ const RULES: Rule[] = [
     fix:
       'Give the schema a non-TL tone in `entityTone` (packages/salvageunion-reference/lib/' +
       'view/parts/fill.ts) and leave the tech level to the framed TECH LEVEL badge. A ' +
-      'stale pending entry: delete it from PENDING_TL_GROUNDS.',
+      'stale pending entry: delete it from PENDING_TL_GROUNDS.'
   },
   {
     id: TEXT_RULE_ID,
@@ -84,8 +84,8 @@ const RULES: Rule[] = [
     rule: 'ruleset §3.8 — no stylesheet rule sets words on a TL blue',
     fix:
       'Put the words on paper and let the TL colour frame them, as `.su-tl` does ' +
-      '(styles/partials/open-ledger.css). A case the book heads in TL: TL_TEXT_EXEMPT.',
-  },
+      '(styles/partials/open-ledger.css). A case the book heads in TL: TL_TEXT_EXEMPT.'
+  }
 ]
 
 type Entity = RefMetaEntity & { id?: unknown; name?: unknown }
@@ -93,7 +93,7 @@ type Entity = RefMetaEntity & { id?: unknown; name?: unknown }
 function dataFiles(root: string): string[] {
   try {
     return readdirSync(join(root, DATA_DIR))
-      .filter((f) => f.endsWith('.json'))
+      .filter(f => f.endsWith('.json'))
       .sort()
   } catch {
     return []
@@ -126,7 +126,7 @@ function headerGrounds(
         schema,
         line: lineOf(source, entity.id),
         name: typeof entity.name === 'string' ? entity.name : '(unnamed)',
-        tone,
+        tone
       })
     }
   }
@@ -138,13 +138,13 @@ const isTlGround = (tone: string): boolean => tone.startsWith('tl-')
 function cssFiles(root: string, dir = STYLES_DIR): string[] {
   let names: string[] = []
   try {
-    names = readdirSync(join(root, dir), { withFileTypes: true }).map((d) =>
+    names = readdirSync(join(root, dir), { withFileTypes: true }).map(d =>
       d.isDirectory() ? `${d.name}/` : d.name
     )
   } catch {
     return []
   }
-  return names.flatMap((n) =>
+  return names.flatMap(n =>
     n.endsWith('/')
       ? n === '__tests__/'
         ? []
@@ -162,20 +162,20 @@ const BLOCK = /([^{}]+)\{([^{}]*)\}/g
 function tlText(root: string): Finding[] {
   const out: Finding[] = []
   for (const file of cssFiles(root)) {
-    const source = readFileSync(join(root, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) =>
+    const source = readFileSync(join(root, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, c =>
       c.replace(/[^\n]/g, ' ')
     )
     for (const m of source.matchAll(BLOCK)) {
       const selector = (m[1] ?? '').trim()
       const body = m[2] ?? ''
-      const decls = body.split(';').map((d) => d.trim())
-      const ground = decls.some((d) => /^background(-color)?\s*:/.test(d) && TL_VALUE.test(d))
-      const ink = decls.some((d) => /^color\s*:/.test(d))
+      const decls = body.split(';').map(d => d.trim())
+      const ground = decls.some(d => /^background(-color)?\s*:/.test(d) && TL_VALUE.test(d))
+      const ink = decls.some(d => /^color\s*:/.test(d))
       if (!ground || !ink || selector in TL_TEXT_EXEMPT) continue
       out.push({
         file,
         line: source.slice(0, m.index).split('\n').length,
-        detail: `${selector} sets words on a TL ground`,
+        detail: `${selector} sets words on a TL ground`
       })
     }
   }
@@ -201,20 +201,20 @@ export const toneGround: RuleSet = {
       findings.push({
         file: g.file,
         line: g.line,
-        detail: `${g.schema} "${g.name}" paints its header on --color-${g.tone}`,
+        detail: `${g.schema} "${g.name}" paints its header on --color-${g.tone}`
       })
     }
-    const present = new Set(dataFiles(root).map((f) => f.slice(0, -'.json'.length)))
+    const present = new Set(dataFiles(root).map(f => f.slice(0, -'.json'.length)))
     for (const schema of Object.keys(PENDING_TL_GROUNDS)) {
       if (present.has(schema) && !painted.has(schema)) {
         findings.push({
           file: 'packages/gates/rules/toneGround.ts',
           line: 1,
-          detail: `PENDING_TL_GROUNDS.${schema} is stale: no ${schema} header paints a TL ground now`,
+          detail: `PENDING_TL_GROUNDS.${schema} is stale: no ${schema} header paints a TL ground now`
         })
       }
     }
     return { [RULE_ID]: findings, [TEXT_RULE_ID]: tlText(root) }
   },
-  summary: (root) => `${headerGrounds(root).length} entity headers`,
+  summary: root => `${headerGrounds(root).length} entity headers`
 }

@@ -24,7 +24,7 @@ export function pilotVitalRows({
   model,
   actions,
   writes,
-  edit = false,
+  edit = false
 }: {
   pilot: Pilot
   model: PilotSheetModel
@@ -62,10 +62,10 @@ export function pilotVitalRows({
                 actions.overridePilotMax({ maxHpOverride: pinFor(next, hpParts) }),
               breakdown: hpParts,
               provenance: model.hpLines,
-              onRevertOverride: () => actions.overridePilotMax({ maxHpOverride: undefined }),
-            },
+              onRevertOverride: () => actions.overridePilotMax({ maxHpOverride: undefined })
+            }
           }
-        : {}),
+        : {})
     },
     {
       key: 'ap',
@@ -81,10 +81,10 @@ export function pilotVitalRows({
                 actions.overridePilotMax({ maxApOverride: pinFor(next, apParts) }),
               breakdown: apParts,
               provenance: model.apLines,
-              onRevertOverride: () => actions.overridePilotMax({ maxApOverride: undefined }),
-            },
+              onRevertOverride: () => actions.overridePilotMax({ maxApOverride: undefined })
+            }
           }
-        : {}),
+        : {})
     },
     {
       key: 'tp',
@@ -92,8 +92,8 @@ export function pilotVitalRows({
       name: buildSheetCopy('trainingPoints'),
       note: buildSheetCopy('trainingPoints'),
       value: tp,
-      ...(onTp ? { onChange: onTp } : {}),
-    },
+      ...(onTp ? { onChange: onTp } : {})
+    }
   ]
 }
 
@@ -111,7 +111,7 @@ function changeUndo(
     label,
     from,
     to,
-    undo: (value) => actions.patchPilot({ [field]: value }),
-    sheet: { id: pilot.id, field },
+    undo: value => actions.patchPilot({ [field]: value }),
+    sheet: { id: pilot.id, field }
   })
 }

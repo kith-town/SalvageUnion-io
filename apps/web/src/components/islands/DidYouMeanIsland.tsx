@@ -32,20 +32,20 @@ const STRUCTURAL = new Set(['schema', 'item', 'pattern', '404'])
 export function queryFromPathname(pathname: string): string {
   const segments = pathname
     .split('/')
-    .map((segment) => {
+    .map(segment => {
       try {
         return decodeURIComponent(segment)
       } catch {
         return segment
       }
     })
-    .map((segment) =>
+    .map(segment =>
       segment
         .replace(/\.html?$/i, '')
         .replace(/[-_+.]+/g, ' ')
         .trim()
     )
-    .filter((segment) => segment && !STRUCTURAL.has(segment.toLowerCase()))
+    .filter(segment => segment && !STRUCTURAL.has(segment.toLowerCase()))
   return segments.at(-1) ?? ''
 }
 
@@ -66,15 +66,15 @@ export function guessesFor(
   const ranked = (results: SearchResult[]) =>
     section
       ? [
-          ...results.filter((result) => result.schemaName === section),
-          ...results.filter((result) => result.schemaName !== section),
+          ...results.filter(result => result.schemaName === section),
+          ...results.filter(result => result.schemaName !== section)
         ].slice(0, LIMIT)
       : results
   const whole = searchCompactIndex(index, { query, limit })
   if (whole.length > 0) return ranked(whole)
   const words = query
     .split(/\s+/)
-    .filter((word) => word.length >= 3)
+    .filter(word => word.length >= 3)
     .sort((a, b) => b.length - a.length)
   for (const word of words) {
     const results = searchCompactIndex(index, { query: word, limit })
@@ -86,7 +86,7 @@ export function guessesFor(
 /** The section a missed address names, where its first segment is a kind the index holds. */
 function sectionOf(index: readonly CompactSearchEntry[], pathname: string): string | undefined {
   const [first] = pathname.split('/').filter(Boolean)
-  return first && index.some((entry) => entry.schemaName === first) ? first : undefined
+  return first && index.some(entry => entry.schemaName === first) ? first : undefined
 }
 
 type DidYouMeanIslandProps = {
@@ -115,19 +115,19 @@ export function DidYouMeanIsland({ pathname }: DidYouMeanIslandProps = {}) {
     const above = ancestorOf(missed)
     const parent = above
       ? index.find(
-          (entry) =>
+          entry =>
             !entry.pattern && entry.schemaName === above.schemaId && entry.slug === above.slug
         )
       : undefined
     if (!parent) return found
     const lead = searchCompactIndex(index, { query: parent.name, limit: 20 }).find(
-      (result) => result.entityId === parent.id
+      result => result.entityId === parent.id
     )
     return lead
-      ? [lead, ...found.filter((result) => result.entityId !== lead.entityId)].slice(0, LIMIT)
+      ? [lead, ...found.filter(result => result.entityId !== lead.entityId)].slice(0, LIMIT)
       : found
   }, [ready, index, query, missed])
-  const models = useMemo(() => new Map(index.map((entry) => [entry.id, entry.model])), [index])
+  const models = useMemo(() => new Map(index.map(entry => [entry.id, entry.model])), [index])
 
   if (!query || !ready) return null
 
@@ -150,7 +150,7 @@ export function DidYouMeanIsland({ pathname }: DidYouMeanIslandProps = {}) {
         {listings.length > 0 && (
           // The listing itself, first: a mistyped listing is the commonest miss.
           <ul className="su-not-found__results">
-            {listings.map((listing) => (
+            {listings.map(listing => (
               <li key={listing.schemaId}>
                 <a href={listing.href} className="su-not-found__link">
                   {islandsCopy('allOfListing', { name: listing.label })}
@@ -162,7 +162,7 @@ export function DidYouMeanIsland({ pathname }: DidYouMeanIslandProps = {}) {
         {guesses.length > 0 && (
           <DocumentLinks>
             <ul className="su-not-found__results">
-              {guesses.map((result) => {
+              {guesses.map(result => {
                 const href = itemHref(result.schemaName, getEntitySlug(result.entity))
                 const model = models.get(result.entityId)
                 return (

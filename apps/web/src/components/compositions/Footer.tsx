@@ -92,7 +92,7 @@ function Legal() {
  */
 function SiteLinks({
   links,
-  LinkComponent,
+  LinkComponent
 }: {
   links: readonly FooterLink[]
   LinkComponent: ElementType
@@ -100,7 +100,7 @@ function SiteLinks({
   return (
     <nav aria-label={compositionsCopy('site')} className="su-footer__site">
       <ul className="su-footer__links">
-        {links.map((link) => (
+        {links.map(link => (
           <li key={link.href}>
             <LinkComponent href={link.href} className={cn('su-footer__link', FOCUS_RING)}>
               {link.label}
@@ -198,8 +198,8 @@ function useStampElements(marks: { current: HTMLElement | null }) {
       return () => clearTimeout(timer)
     }
     const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return
+      entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return
         observer.disconnect()
         define()
       },

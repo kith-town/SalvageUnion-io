@@ -16,7 +16,7 @@ import {
   crawlerFixture,
   mechFixture,
   pilotFixture,
-  softLinkFixture,
+  softLinkFixture
 } from '../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../components/__tests__/serverMock'
 import type { PlayRoll } from '../playRolls.model'
@@ -61,7 +61,7 @@ function units() {
     callsign: 'Bonesaw',
     currentHP: 3,
     currentAP: 1,
-    trainingPoints: 2,
+    trainingPoints: 2
   })
   const mech: Mech = mechFixture({
     id: 'dt-m',
@@ -69,7 +69,7 @@ function units() {
     chassisRef: 'unknown-chassis',
     currentSP: 1,
     currentEP: 0,
-    currentHeat: 3,
+    currentHeat: 3
   })
   const crawler: Crawler = crawlerFixture({
     id: 'dt-c',
@@ -77,10 +77,10 @@ function units() {
     techLevel: 2,
     crawlerBays: [
       { bayRef: 'mech-bay', condition: 'intact' },
-      { bayRef: 'med-bay', condition: 'intact' },
+      { bayRef: 'med-bay', condition: 'intact' }
     ],
     scrapPool: { tl2: 7 },
-    upgradePool: 0,
+    upgradePool: 0
   })
   return { pilot, mech, crawler }
 }
@@ -106,7 +106,7 @@ describe('Tally Salvage moves the Scrap', () => {
     const { pilot, mech, crawler } = units()
     const carrying: Pilot = {
       ...pilot,
-      genericInventory: [{ id: 's', name: 'Tech 1 Scrap', slotCost: 3, qty: 2 }],
+      genericInventory: [{ id: 's', name: 'Tech 1 Scrap', slotCost: 3, qty: 2 }]
     }
     const writes: Write[] = []
     render(
@@ -127,7 +127,7 @@ describe('Tally Salvage moves the Scrap', () => {
     await click(button('Move to the crawler'))
     expect(writes).toContainEqual({
       name: 'downtime.moveScrap',
-      args: { pilotId: 'dt-p', mechId: 'dt-m', crawlerId: 'dt-c' },
+      args: { pilotId: 'dt-p', mechId: 'dt-m', crawlerId: 'dt-c' }
     })
     // What moved, and where, by Tech Level: never "You carry no Scrap home" (r8 D2).
     const into = within(within(stepBox()).getByRole('list', { name: 'Scrap moved' }))
@@ -222,20 +222,20 @@ describe('a solo Downtime, end to end', () => {
     expect(
       within(stepBox())
         .getAllByRole('button')
-        .map((b) => b.textContent)
+        .map(b => b.textContent)
     ).toEqual(['Skip this step', 'Apply and go on'])
     expect(within(stepBox()).getByText('5 Scrap · T2')).toBeTruthy()
     await click(button('Apply and go on'))
     expect(upkeepClaims).toBe(1)
     // The Scrap rides on the Upkeep op, not a store write.
-    expect(calls.filter((c) => c.type === 'crawler')).toEqual([])
+    expect(calls.filter(c => c.type === 'crawler')).toEqual([])
     expect(writes).toContainEqual({
       name: 'downtime.claim',
       args: {
         claim: 'upkeep',
         crawlerId: crawler.id,
-        patch: { scrapPool: { tl2: 2 }, upgradePool: 5 },
-      },
+        patch: { scrapPool: { tl2: 2 }, upgradePool: 5 }
+      }
     })
 
     // Restore: the mech's and the pilot's lines; untick the pilot's.
@@ -248,8 +248,8 @@ describe('a solo Downtime, end to end', () => {
     await click(button('Apply and go on'))
     // The mech's share rides in the step's batch, beside the pilot's op.
     expect(calls).toEqual([])
-    expect(writes.filter((w) => w.name === 'downtime.markStepDone').at(-1)).toMatchObject({
-      args: { patch: {}, mech: { id: mech.id, patch: { currentHeat: 0 } } },
+    expect(writes.filter(w => w.name === 'downtime.markStepDone').at(-1)).toMatchObject({
+      args: { patch: {}, mech: { id: mech.id, patch: { currentHeat: 0 } } }
     })
     expect(STEPS[currentStep()]).toBe('Trade')
 
@@ -262,14 +262,14 @@ describe('a solo Downtime, end to end', () => {
     expect(calls).toEqual([])
     expect(writes).toContainEqual({
       name: 'downtime.markStepDone',
-      args: { stepIndex: STEPS.indexOf('Train your Pilot'), patch: { trainingPoints: 3 } },
+      args: { stepIndex: STEPS.indexOf('Train your Pilot'), patch: { trainingPoints: 3 } }
     })
 
     // The last step ends Downtime.
     while (currentStep() < STEPS.length - 1) await click(button(/^Next: Step \d+$/))
     await click(button('End Downtime'))
     expect(writes).toContainEqual({ name: 'endDowntime' })
-    expect(writes.filter((w) => w.name === 'downtime.advance')).toHaveLength(STEPS.length - 1)
+    expect(writes.filter(w => w.name === 'downtime.advance')).toHaveLength(STEPS.length - 1)
   })
 
   // r7 D1 (SB7-10): the way on applies, and what it applied says itself with Undo.
@@ -299,9 +299,9 @@ describe('a solo Downtime, end to end', () => {
       await click(button('Apply and go on'))
       expect(writes).toContainEqual({
         name: 'downtime.markStepDone',
-        args: { stepIndex: train, patch: { trainingPoints: 3 } },
+        args: { stepIndex: train, patch: { trainingPoints: 3 } }
       })
-      expect(writes.filter((w) => w.name === 'downtime.advance')).toHaveLength(1)
+      expect(writes.filter(w => w.name === 'downtime.advance')).toHaveLength(1)
       expect(currentStep()).toBe(train + 1)
       expect(await screen.findByText('Applied: Train your Pilot')).toBeTruthy()
       await click(screen.getByRole('button', { name: 'Undo' }))
@@ -327,7 +327,7 @@ describe('a solo Downtime, end to end', () => {
       />
     )
     await click(button('Apply and go on'))
-    expect(calls.filter((c) => c.type === 'crawler')).toHaveLength(0)
+    expect(calls.filter(c => c.type === 'crawler')).toHaveLength(0)
     expect(STEPS[currentStep()]).toBe('Restore your Mech & Pilot')
   })
 
@@ -336,7 +336,7 @@ describe('a solo Downtime, end to end', () => {
     const crawler: Crawler = {
       ...base,
       crawlerBays: [...(base.crawlerBays ?? []), { bayRef: 'nanite-processing-bay' }],
-      scrapPool: { tl2: 7, inertNanites: 3 },
+      scrapPool: { tl2: 7, inertNanites: 3 }
     }
     const { store } = stubStore(pilot, mech, crawler)
     const writes: Write[] = []
@@ -352,7 +352,7 @@ describe('a solo Downtime, end to end', () => {
     )
     expect(within(stepBox()).getByText('Process Nanites')).toBeTruthy()
     await click(button('Apply and go on'))
-    const write = writes.find((w) => w.name === 'downtime.claim')?.args as
+    const write = writes.find(w => w.name === 'downtime.claim')?.args as
       | { claim: string; patch: Partial<Crawler> }
       | undefined
     expect(write?.claim).toBe('nanites')
@@ -380,7 +380,7 @@ describe('a solo Downtime, end to end', () => {
     await click(button('Apply and go on'))
     expect(writes).toContainEqual({
       name: 'downtime.markStepDone',
-      args: { stepIndex: train, patch: { trainingPoints: 3 } },
+      args: { stepIndex: train, patch: { trainingPoints: 3 } }
     })
     expect(calls).toEqual([])
 
@@ -450,7 +450,7 @@ describe('a solo Downtime, end to end', () => {
         downtime={{
           stepIndex: train,
           doneSteps: [train],
-          members: [{ userId: 'u-me', displayName: 'Me' }],
+          members: [{ userId: 'u-me', displayName: 'Me' }]
         }}
       />
     )
@@ -525,7 +525,7 @@ describe('a solo Downtime, end to end', () => {
     expect(calls).toHaveLength(0)
     expect(writes).toContainEqual({
       name: 'downtime.markStepDone',
-      args: { stepIndex: STEPS.indexOf('Restore your Mech & Pilot'), patch: {} },
+      args: { stepIndex: STEPS.indexOf('Restore your Mech & Pilot'), patch: {} }
     })
     expect(STEPS[currentStep()]).toBe('Trade')
     const track = within(screen.getByRole('list', { name: 'Downtime steps' }))
@@ -536,7 +536,7 @@ describe('a solo Downtime, end to end', () => {
 
   test('the Downtime actions are on hand; the field actions wait, collapsed', async () => {
     const heard: PlayRoll[] = []
-    const stop = onPlayRoll((roll) => heard.push(roll))
+    const stop = onPlayRoll(roll => heard.push(roll))
     try {
       const { pilot, mech, crawler } = units()
       const { store } = stubStore(pilot, mech, crawler)
@@ -621,9 +621,9 @@ test('solo, Craft · Trade opens its bays inside Downtime, and crafting spends S
     const craftable = within(onHand.getByRole('list', { name: 'Craftable' }))
     await click(craftable.getAllByRole('button', { name: 'Craft onto Buzzard' })[0] as Element)
     await act(async () => {})
-    const spent = calls.find((c) => c.type === 'crawler' && 'scrapPool' in c.patch)
+    const spent = calls.find(c => c.type === 'crawler' && 'scrapPool' in c.patch)
     expect(spent?.patch.scrapPool).toMatchObject({ tl2: 6 })
-    const mounted = calls.find((c) => c.type === 'mech' && 'systems' in c.patch)
+    const mounted = calls.find(c => c.type === 'mech' && 'systems' in c.patch)
     expect(mounted?.patch.systems).toContain('armour-plating')
     // One change, the Scrap and the item together (r7 D6).
     expect(metas).toHaveLength(1)
@@ -751,7 +751,7 @@ describe('Downtime’s dead ends say why', () => {
       />
     )
     await click(button('Heal at the Med Bay'))
-    const heal = writes.find((w) => w.name === 'downtime.healAgain')
+    const heal = writes.find(w => w.name === 'downtime.healAgain')
     expect(heal?.args).toMatchObject({ stepIndex: restore, patch: { currentHP: 12 } })
     expect(within(stepBox()).queryByRole('button', { name: 'Heal at the Med Bay' })).toBeNull()
   })
@@ -784,7 +784,7 @@ describe('a Game’s step', () => {
     { userId: 'u-me', displayName: 'Me' },
     { userId: 'u-mags', displayName: 'Mags' },
     { userId: 'u-rook', displayName: 'Rook' },
-    { userId: 'u-wren', displayName: 'Wren' },
+    { userId: 'u-wren', displayName: 'Wren' }
   ]
 
   test('the Mediator advances; a player applies and marks themselves done', async () => {
@@ -802,7 +802,7 @@ describe('a Game’s step', () => {
         downtime={{
           stepIndex: STEPS.indexOf('Restore your Mech & Pilot'),
           members: MEMBERS,
-          done: [MEMBERS[1] as (typeof MEMBERS)[number]],
+          done: [MEMBERS[1] as (typeof MEMBERS)[number]]
         }}
       />
     )
@@ -814,7 +814,7 @@ describe('a Game’s step', () => {
     expect(
       within(stepBox())
         .getAllByRole('button')
-        .map((b) => b.textContent)
+        .map(b => b.textContent)
     ).toEqual(['Skip', 'Apply & mark done'])
     // The track only shows where the table is.
     expect(
@@ -824,9 +824,9 @@ describe('a Game’s step', () => {
     await click(button('Apply & mark done'))
     // The pilot's and the mech's shares ride in the step's batch, not a store write.
     expect(calls).toEqual([])
-    expect(writes.find((w) => w.name === 'downtime.markStepDone')?.args).toMatchObject({
+    expect(writes.find(w => w.name === 'downtime.markStepDone')?.args).toMatchObject({
       patch: { currentHP: expect.any(Number) },
-      mech: { id: mech.id },
+      mech: { id: mech.id }
     })
     // Taking the step is what makes this member done: there is no Undo.
     expect(within(stepBox()).getByText('Mediator advances · 2 of 4 done')).toBeTruthy()
@@ -853,7 +853,7 @@ describe('a Game’s step', () => {
     await click(button('Apply & mark done'))
     expect(writes).toContainEqual({
       name: 'downtime.markStepDone',
-      args: { stepIndex: train, patch: { trainingPoints: 3 } },
+      args: { stepIndex: train, patch: { trainingPoints: 3 } }
     })
     expect(calls).toEqual([])
 
@@ -861,7 +861,7 @@ describe('a Game’s step', () => {
     expect(within(stepBox()).getByText('Done ✓')).toBeTruthy()
     expect(within(stepBox()).queryByRole('button', { name: 'Apply & mark done' })).toBeNull()
     expect(within(stepBox()).queryByRole('button', { name: 'Skip' })).toBeNull()
-    expect(writes.filter((w) => w.name === 'downtime.markStepDone')).toHaveLength(1)
+    expect(writes.filter(w => w.name === 'downtime.markStepDone')).toHaveLength(1)
 
     // The Mediator goes Back to the step: it stays taken.
     cleanup()
@@ -903,7 +903,7 @@ describe('a Game’s step', () => {
     await click(button('Apply & mark done'))
     expect(writes).toContainEqual({
       name: 'downtime.markStepDone',
-      args: { stepIndex: train, patch: { trainingPoints: 3 } },
+      args: { stepIndex: train, patch: { trainingPoints: 3 } }
     })
   })
 
@@ -951,8 +951,8 @@ describe('a Game’s step', () => {
     expect(
       within(stepBox()).getByText('Nothing for your seat: the Mediator runs this step')
     ).toBeTruthy()
-    expect(writes.some((w) => w.name === 'downtime.markStepDone')).toBe(false)
-    expect(writes.some((w) => w.name === 'downtime.claim')).toBe(false)
+    expect(writes.some(w => w.name === 'downtime.markStepDone')).toBe(false)
+    expect(writes.some(w => w.name === 'downtime.claim')).toBe(false)
     expect(calls).toHaveLength(0)
   })
 })

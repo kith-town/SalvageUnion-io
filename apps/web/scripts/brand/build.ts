@@ -64,7 +64,7 @@ function ico(images: readonly { size: number; data: Buffer }[]): Buffer {
     offset += data.length
     return entry
   })
-  return Buffer.concat([header, ...entries, ...images.map((i) => i.data)])
+  return Buffer.concat([header, ...entries, ...images.map(i => i.data)])
 }
 
 /** Screenshots each banner page at its exact size; the wordmark needs a browser's text. */
@@ -111,7 +111,7 @@ async function patchDiscord(token: string, route: string, body: Record<string, s
       const res = await fetch(`https://discord.com/api/v10/${route}`, {
         method: 'PATCH',
         headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify(body)
       })
       if (!res.ok) throw new Error(`PATCH /${route}: ${res.status} ${await res.text()}`)
       log(`updated Discord ${route} (${Object.keys(body).join(', ')})`)
@@ -143,7 +143,7 @@ async function main() {
   }
   const plain = iconSvg({ title: '' })
   const images = await Promise.all(
-    ICO_SIZES.map(async (size) => ({ size, data: await png(plain, size) }))
+    ICO_SIZES.map(async size => ({ size, data: await png(plain, size) }))
   )
   write(ICO_FILE, ico(images))
   const rendered = await banners()

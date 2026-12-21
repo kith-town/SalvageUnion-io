@@ -42,7 +42,7 @@ export const EMPTY_SCRAP_POOL: ScrapPoolForm = {
   tl3: 0,
   tl4: 0,
   tl5: 0,
-  tl6: 0,
+  tl6: 0
 }
 
 /** Shape of form state carried through the crawler wizard. */
@@ -76,7 +76,7 @@ export const EMPTY_CRAWLER_FORM_STATE: CrawlerWizardFormState = {
   systems: [],
   crew: {},
   scrapPool: { ...EMPTY_SCRAP_POOL },
-  upgradePool: 0,
+  upgradePool: 0
 }
 
 /**
@@ -110,7 +110,7 @@ export function crawlerFormToUpdatePatch(form: CrawlerWizardFormState): CrawlerW
     ...(form.type !== null ? { type: form.type } : {}),
     systems: form.systems,
     scrapPool: toScrapPoolPatch(form.scrapPool),
-    upgradePool: form.upgradePool,
+    upgradePool: form.upgradePool
   }
 }
 
@@ -133,12 +133,12 @@ export function seedDefaultCrawlerBays(): CrawlerBayEntry[] {
     []
   )
   return bays
-    .filter((bay) => !bay.expansion)
-    .map((bay) => {
+    .filter(bay => !bay.expansion)
+    .map(bay => {
       const maxHP = bay.npc?.hitPoints
       return {
         bayRef: getEntitySlug(bay),
-        ...(typeof maxHP === 'number' ? { npcCurrentHP: maxHP } : {}),
+        ...(typeof maxHP === 'number' ? { npcCurrentHP: maxHP } : {})
       }
     })
 }
@@ -155,14 +155,14 @@ export function expansionCrawlerBays(): { slug: string; name: string; entry: Cra
     []
   )
   return bays
-    .filter((bay) => bay.expansion)
-    .map((bay) => {
+    .filter(bay => bay.expansion)
+    .map(bay => {
       const slug = getEntitySlug(bay)
       const maxHP = bay.npc?.hitPoints
       return {
         slug,
         name: bay.name,
-        entry: { bayRef: slug, ...(typeof maxHP === 'number' ? { npcCurrentHP: maxHP } : {}) },
+        entry: { bayRef: slug, ...(typeof maxHP === 'number' ? { npcCurrentHP: maxHP } : {}) }
       }
     })
 }
@@ -225,7 +225,7 @@ export function crawlerFormToCreateInput(
   // Fold each bay's crew form into the seeded entry's structured NPC state
   // (name/description) plus a Keepsake/Motto bayChoices entry. Only fold for
   // entries that resolve to a REAL bay — a stale/unknown ref is never written.
-  const crawlerBays = opts.crawlerBays.map((entry) => {
+  const crawlerBays = opts.crawlerBays.map(entry => {
     const crew = form.crew[entry.bayRef]
     if (!crew) return entry
     const bay = resolveCrawlerBay(entry.bayRef)
@@ -246,7 +246,7 @@ export function crawlerFormToCreateInput(
     const maxHP = npc?.hitPoints
     typeNpc = {
       ...state,
-      ...(typeof maxHP === 'number' ? { npcCurrentHP: maxHP } : {}),
+      ...(typeof maxHP === 'number' ? { npcCurrentHP: maxHP } : {})
     }
     if (Object.keys(typeNpc).length === 0) typeNpc = undefined
     const selections = npcChoiceSelections(npc, crew)
@@ -259,7 +259,7 @@ export function crawlerFormToCreateInput(
     crawlerBays,
     ...(typeNpc ? { typeNpc } : {}),
     ...(Object.keys(bayChoices).length > 0 ? { bayChoices } : {}),
-    ...(opts.maxSP !== undefined ? { currentSP: opts.maxSP } : {}),
+    ...(opts.maxSP !== undefined ? { currentSP: opts.maxSP } : {})
   }
 }
 

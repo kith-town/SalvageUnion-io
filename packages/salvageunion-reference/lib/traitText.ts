@@ -82,7 +82,7 @@ export function parseTraitReferences(text: string): ParsedTraitReference[] {
         traitName,
         parameter,
         startIndex: match.index,
-        endIndex: match.index + match[0].length,
+        endIndex: match.index + match[0].length
       })
     }
     match = paramPattern.exec(text)
@@ -95,7 +95,7 @@ export function parseTraitReferences(text: string): ParsedTraitReference[] {
 
     // Skip if this position is already covered by a parameterized match
     const isAlreadyMatched = references.some(
-      (ref) => current.index >= ref.startIndex && current.index < ref.endIndex
+      ref => current.index >= ref.startIndex && current.index < ref.endIndex
     )
 
     if (!isAlreadyMatched) {
@@ -105,7 +105,7 @@ export function parseTraitReferences(text: string): ParsedTraitReference[] {
           fullMatch: current[0],
           traitName,
           startIndex: current.index,
-          endIndex: current.index + current[0].length,
+          endIndex: current.index + current[0].length
         })
       }
     }
@@ -169,7 +169,7 @@ export function replaceTraitReferences(
  * meta text).
  */
 export function plainTraitText(text: string): string {
-  return replaceTraitReferences(text, (reference) =>
+  return replaceTraitReferences(text, reference =>
     reference.parameter === undefined
       ? reference.traitName
       : `${reference.traitName} (${reference.parameter})`

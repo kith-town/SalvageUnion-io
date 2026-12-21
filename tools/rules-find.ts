@@ -44,15 +44,15 @@ const CURRENT = '--only=2.0a,errata'
  * `all`: every extracted text, labelled by file name.
  */
 export function sources(files: string[], all: boolean): Source[] {
-  if (all) return files.map((f) => ({ label: f.replace(/\.txt$/, ''), file: f }))
+  if (all) return files.map(f => ({ label: f.replace(/\.txt$/, ''), file: f }))
   const picked = pickLatest(files)
   return [
-    ...BOOK_SPECS.flatMap((spec) =>
+    ...BOOK_SPECS.flatMap(spec =>
       (picked.get(spec) ?? [])
-        .filter((f) => /\b2\.0a\b/.test(f))
-        .map((file) => ({ label: spec.id, file }))
+        .filter(f => /\b2\.0a\b/.test(f))
+        .map(file => ({ label: spec.id, file }))
     ),
-    ...files.filter((f) => ERRATA.test(f)).map((file) => ({ label: 'Errata', file })),
+    ...files.filter(f => ERRATA.test(f)).map(file => ({ label: 'Errata', file }))
   ]
 }
 
@@ -85,14 +85,14 @@ export function main(
   const code = runFind(args.includes('--all') ? args : [...args, CURRENT], {
     dir,
     texts: (layer, { root, only }) => {
-      const files = readdirSync(root).filter((f) => f.endsWith('.txt'))
+      const files = readdirSync(root).filter(f => f.endsWith('.txt'))
       searched = sources(files, only === undefined)
       return read(root, layer, searched)
-    },
+    }
   })
   process.exitCode = code
   if (code !== 0 || args.includes('--all')) return
-  console.log(searched.map((s) => `${s.label} = ${s.file.replace(/\.txt$/, '')}`).join('; '))
+  console.log(searched.map(s => `${s.label} = ${s.file.replace(/\.txt$/, '')}`).join('; '))
 }
 
 if (import.meta.main) main()

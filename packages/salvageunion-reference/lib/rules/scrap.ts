@@ -57,7 +57,7 @@ export function tierUpgradeCost(fromTL: TechLevel, toTL: TechLevel): number | nu
 
   let total = 0
   for (let tl = fromTL; tl < toTL; tl++) {
-    const record = SalvageUnionReference.CrawlerTechLevels.find((r) => r.techLevel === tl)
+    const record = SalvageUnionReference.CrawlerTechLevels.find(r => r.techLevel === tl)
     if (!record || record.upgradeCost === null) return null
     total += record.upgradeCost
   }
@@ -79,7 +79,7 @@ function crawlerTypeMutationTotal(
   } catch {
     return 0
   }
-  return (mutations ?? []).filter((m) => m.type === kind).reduce((sum, m) => sum + m.value, 0)
+  return (mutations ?? []).filter(m => m.type === kind).reduce((sum, m) => sum + m.value, 0)
 }
 
 /**
@@ -90,7 +90,7 @@ function crawlerTypeMutationTotal(
  */
 export function crawlerUpkeepCost(tl: number, typeRef?: string): number {
   const base =
-    SalvageUnionReference.CrawlerTechLevels.find((r) => r.techLevel === tl)?.upkeepCost ?? 0
+    SalvageUnionReference.CrawlerTechLevels.find(r => r.techLevel === tl)?.upkeepCost ?? 0
   return Math.max(0, base - crawlerTypeMutationTotal(typeRef, 'upkeep_reduction'))
 }
 
@@ -108,7 +108,5 @@ export function crawlerTypeDowntimeUpgradeBonus(typeRef?: string): number {
  * a Tech Level with no tier.
  */
 export function nextTierUpgradeCost(tl: number): number | null {
-  return (
-    SalvageUnionReference.CrawlerTechLevels.find((r) => r.techLevel === tl)?.upgradeCost ?? null
-  )
+  return SalvageUnionReference.CrawlerTechLevels.find(r => r.techLevel === tl)?.upgradeCost ?? null
 }

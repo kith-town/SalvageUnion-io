@@ -12,7 +12,7 @@ function withCrew() {
 describe('creating a unit', () => {
   test('a member makes their own pilot; a stranger cannot', () => {
     const { room } = withCrew()
-    expect(room.units.list(PLAYER).find((u) => u.id === 'p1')?.ownerId).toBe(PLAYER)
+    expect(room.units.list(PLAYER).find(u => u.id === 'p1')?.ownerId).toBe(PLAYER)
     expect(() =>
       room.units.create(STRANGER, { id: 'p9', kind: 'pilot', body: bodies.pilot('p9'), at: AT })
     ).toThrow('Not a member of this Game')
@@ -22,7 +22,7 @@ describe('creating a unit', () => {
   test('creating the same id twice lands once', () => {
     const { room } = withCrew()
     room.units.create(PLAYER, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT + 5 })
-    expect(room.units.list(PLAYER).filter((u) => u.id === 'p1')).toHaveLength(1)
+    expect(room.units.list(PLAYER).filter(u => u.id === 'p1')).toHaveLength(1)
   })
 
   test('a malformed body is a defect, not a unit', () => {
@@ -38,7 +38,7 @@ describe('creating a unit', () => {
       room.units.create(PLAYER, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
     ).toThrow('Only the Mediator')
     room.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
-    const crawler = room.units.list(MEDIATOR).find((u) => u.id === 'c1')
+    const crawler = room.units.list(MEDIATOR).find(u => u.id === 'c1')
     expect(crawler?.ownerId).toBeNull()
     expect(room.roster.read(PLAYER)?.crawlerName).toBe('Crawler c1')
     // Both pilot and mech went aboard; a second crawler changes nobody.
@@ -46,10 +46,10 @@ describe('creating a unit', () => {
       id: 'c2',
       kind: 'crawler',
       body: bodies.crawler('c2'),
-      at: AT + 1,
+      at: AT + 1
     })
     room.units.create(PLAYER, { id: 'p2', kind: 'pilot', body: bodies.pilot('p2'), at: AT + 2 })
-    const crew = room.units.links(PLAYER).map((l) => `${l.from.id}>${l.to.id}`)
+    const crew = room.units.links(PLAYER).map(l => `${l.from.id}>${l.to.id}`)
     expect(crew.sort()).toEqual(['m1>c1', 'p1>c1', 'p2>c1'])
   })
 })
@@ -59,7 +59,7 @@ describe('writing by ops', () => {
     const { room } = withCrew()
     const result = room.units.submit(PLAYER, [op('p1', { currentHP: 3 })])
     expect(result).toMatchObject({ ok: true, applied: [{ id: expect.any(String), seq: 1 }] })
-    const pilot = room.units.list(PLAYER).find((u) => u.id === 'p1')
+    const pilot = room.units.list(PLAYER).find(u => u.id === 'p1')
     expect(pilot?.body.currentHP).toBe(3)
     expect(pilot?.headSeq).toBe(1)
     room.units.submit(PLAYER, [op('p1', { currentHP: 2 }, { baseSeq: 1 })])
@@ -73,7 +73,7 @@ describe('writing by ops', () => {
     expect(room.units.submit(PLAYER, [once])).toEqual({
       ok: true,
       applied: [{ id: once.id, seq: 1 }],
-      fresh: [],
+      fresh: []
     })
     expect(room.units.history(PLAYER, 'p1')).toHaveLength(1)
   })
@@ -138,10 +138,10 @@ describe('writing by ops', () => {
     // The second op is from a stale copy of a field the first one moved.
     const result = room.units.submit(PLAYER, [
       op('m1', { currentSP: 2 }),
-      op('p1', { currentHP: 1 }, { baseSeq: 0 }),
+      op('p1', { currentHP: 1 }, { baseSeq: 0 })
     ])
     expect(result).toMatchObject({ ok: false, reason: 'conflict', fields: ['currentHP'] })
-    expect(room.units.list(PLAYER).find((u) => u.id === 'm1')?.headSeq).toBe(0)
+    expect(room.units.list(PLAYER).find(u => u.id === 'm1')?.headSeq).toBe(0)
   })
 
   // LG-03, the two-tab case: one player on two screens. The room waives
@@ -156,7 +156,7 @@ describe('writing by ops', () => {
     // Screen B, which has not heard of it yet, takes 1 HP from the 10 it shows.
     const stale = room.units.submit(PLAYER, [op('p1', { currentHP: 9 }, { baseSeq: 0 })])
     expect(stale).toMatchObject({ ok: false, reason: 'conflict', fields: ['currentHP'], own: true })
-    expect(room.units.list(PLAYER).find((u) => u.id === 'p1')?.headSeq).toBe(1)
+    expect(room.units.list(PLAYER).find(u => u.id === 'p1')?.headSeq).toBe(1)
     // Another field from the same stale copy is no conflict.
     expect(room.units.submit(PLAYER, [op('p1', { currentAP: 3 }, { baseSeq: 0 })]).ok).toBe(true)
     // Once B has heard A's change, its press lands.
@@ -178,7 +178,7 @@ describe('writing by ops', () => {
     const { room } = withCrew()
     expect(room.units.submit(PLAYER, [op('p1', { invalid: true })])).toMatchObject({
       ok: false,
-      reason: 'invalid',
+      reason: 'invalid'
     })
   })
 
@@ -205,7 +205,7 @@ describe('proposals', () => {
         unitId: 'p1',
         field: 'currentHP',
         value: 1,
-        at: AT,
+        at: AT
       })
     ).toThrow('Only the Mediator')
     room.proposals.propose(MEDIATOR, {
@@ -213,7 +213,7 @@ describe('proposals', () => {
       unitId: 'p1',
       field: 'currentHP',
       value: 2,
-      at: AT,
+      at: AT
     })
     room.proposals.propose(MEDIATOR, {
       id: 'pr2',
@@ -221,19 +221,19 @@ describe('proposals', () => {
       field: 'currentHP',
       value: 1,
       reason: '  Rifle volley ',
-      at: AT + 1,
+      at: AT + 1
     })
-    expect(room.proposals.pending(PLAYER).map((p) => [p._id, p.after, p.reason])).toEqual([
-      ['pr2', 1, 'Rifle volley'],
+    expect(room.proposals.pending(PLAYER).map(p => [p._id, p.after, p.reason])).toEqual([
+      ['pr2', 1, 'Rifle volley']
     ])
     expect(room.proposals.pending(CREATOR)).toEqual([])
-    expect(room.proposals.sent(MEDIATOR).map((p) => [p._id, p.state])).toEqual([
+    expect(room.proposals.sent(MEDIATOR).map(p => [p._id, p.state])).toEqual([
       ['pr2', 'proposed'],
-      ['pr1', 'superseded'],
+      ['pr1', 'superseded']
     ])
     expect(() => room.proposals.applyProposal(MEDIATOR, 'pr2', AT + 2)).toThrow('Only the owner')
     expect(room.proposals.applyProposal(PLAYER, 'pr2', AT + 2).ok).toBe(true)
-    expect(room.units.list(PLAYER).find((u) => u.id === 'p1')?.body.currentHP).toBe(1)
+    expect(room.units.list(PLAYER).find(u => u.id === 'p1')?.body.currentHP).toBe(1)
     expect(() => room.proposals.applyProposal(PLAYER, 'pr2', AT + 3)).toThrow(
       'already been answered'
     )
@@ -246,7 +246,7 @@ describe('proposals', () => {
       unitId: 'p1',
       field: 'currentHP',
       value: 2,
-      at: AT,
+      at: AT
     })
     room.units.submit(PLAYER, [op('p1', { currentHP: 5 })])
     expect(room.proposals.applyProposal(PLAYER, 'pr1', AT + 1).ok).toBe(true)
@@ -255,10 +255,10 @@ describe('proposals', () => {
       unitId: 'm1',
       field: 'currentSP',
       value: 1,
-      at: AT,
+      at: AT
     })
     room.proposals.declineProposal(PLAYER, 'pr2')
-    expect(room.proposals.sent(MEDIATOR).find((p) => p._id === 'pr2')?.state).toBe('declined')
+    expect(room.proposals.sent(MEDIATOR).find(p => p._id === 'pr2')?.state).toBe('declined')
   })
 
   test('an unassigned unit takes no proposal, and a long reason is refused, not cut', () => {
@@ -270,7 +270,7 @@ describe('proposals', () => {
         unitId: 'p1',
         field: 'currentHP',
         value: 1,
-        at: AT,
+        at: AT
       })
     ).toThrow('unassigned')
     expect(() =>
@@ -280,7 +280,7 @@ describe('proposals', () => {
         field: 'currentSP',
         value: 1,
         reason: 'x'.repeat(141),
-        at: AT,
+        at: AT
       })
     ).toThrow('at most 140')
   })
@@ -294,11 +294,11 @@ describe('assignment', () => {
     room.units.assign(CREATOR, 'p1', AT)
     expect(() => room.units.assign(PLAYER, 'p1', AT)).toThrow('A crewmate already holds that')
     room.units.assign(MEDIATOR, 'p1', AT, PLAYER)
-    expect(room.units.list(PLAYER).find((u) => u.id === 'p1')?.ownerId).toBe(PLAYER)
+    expect(room.units.list(PLAYER).find(u => u.id === 'p1')?.ownerId).toBe(PLAYER)
     expect(() => room.units.assign(MEDIATOR, 'p1', AT, STRANGER)).toThrow('not in this Game')
     // Each change of holder is on the unit's log, and moves no body field.
-    const log = room.units.history(PLAYER, 'p1').filter((o) => o.source === 'ownership')
-    expect(log.map((o) => o.patch.ownerId)).toEqual([PLAYER, CREATOR, null])
+    const log = room.units.history(PLAYER, 'p1').filter(o => o.source === 'ownership')
+    expect(log.map(o => o.patch.ownerId)).toEqual([PLAYER, CREATOR, null])
     expect(room.units.submit(PLAYER, [op('p1', { currentHP: 1 }, { baseSeq: 0 })]).ok).toBe(true)
   })
 })
@@ -309,7 +309,7 @@ describe('removing', () => {
     room.units.drawLink(PLAYER, {
       type: 'mech-to-pilot',
       from: { type: 'mech', id: 'm1' },
-      to: { type: 'pilot', id: 'p1' },
+      to: { type: 'pilot', id: 'p1' }
     })
     room.play.board(PLAYER, 'p1', 'm1', AT)
     room.units.remove(PLAYER, 'm1')
@@ -324,7 +324,7 @@ describe('removing', () => {
       id: 'c2',
       kind: 'crawler',
       body: bodies.crawler('c2'),
-      at: AT + 1,
+      at: AT + 1
     })
     expect(() => room.units.remove(PLAYER, 'c1')).toThrow('Only the Mediator')
     room.units.remove(MEDIATOR, 'c1')
@@ -342,13 +342,13 @@ describe('links', () => {
     room.units.drawLink(MEDIATOR, {
       type: 'mech-to-pilot',
       from: { type: 'mech', id: 'm2' },
-      to: { type: 'pilot', id: 'p1' },
+      to: { type: 'pilot', id: 'p1' }
     })
     expect(() =>
       room.units.drawLink(PLAYER, {
         type: 'mech-to-pilot',
         from: { type: 'mech', id: 'm1' },
-        to: { type: 'pilot', id: 'p1' },
+        to: { type: 'pilot', id: 'p1' }
       })
     ).toThrow('That Pilot already flies another Mech')
   })
@@ -361,7 +361,7 @@ describe('links', () => {
       type: 'npc-to-crawler' as const,
       from: { type: 'npc' as const, id: 'n1' },
       to: { type: 'crawler' as const, id: 'c1' },
-      slot: { kind: 'bay' as const, bayRef: 'no-such-bay' },
+      slot: { kind: 'bay' as const, bayRef: 'no-such-bay' }
     }
     expect(() => room.units.drawLink(PLAYER, crew)).toThrow('Only whoever runs the table')
     expect(() => room.units.drawLink(MEDIATOR, crew)).toThrow('no such crew slot')
@@ -373,7 +373,7 @@ describe('links', () => {
       room.units.drawLink(PLAYER, {
         type: 'mech-to-pilot',
         from: { type: 'mech', id: 'm1' },
-        to: { type: 'pilot', id: 'elsewhere' },
+        to: { type: 'pilot', id: 'elsewhere' }
       })
     ).toThrow('different places')
   })

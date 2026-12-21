@@ -81,5 +81,5 @@ export const libGamesCopy = messages({
   onlyMembersCanBring: 'Only members of this Game can bring builds into it.',
   unknownGame: 'Unknown Game',
   mediatorsKit: 'Mediator’s Kit',
-  unionCrawler: 'Union Crawler',
+  unionCrawler: 'Union Crawler'
 })

@@ -13,7 +13,7 @@ import {
   coreRollBand,
   coreRollBandLabel,
   describePushOutcome,
-  performCoreRoll,
+  performCoreRoll
 } from '../coreMechanic'
 import { performHeatCheck, performPush } from '../heatCheck'
 
@@ -84,7 +84,7 @@ describe('describePushOutcome', () => {
       heat: 3,
       heatCap: 10,
       currentSP: 8,
-      roll: seqRoll(18),
+      roll: seqRoll(18)
     })
     expect(nextHeat).toBe(5)
     expect(describePushOutcome(nextHeat, effect)).toBe(
@@ -98,7 +98,7 @@ describe('describePushOutcome', () => {
       heat: 4,
       heatCap: 10,
       currentSP: 8,
-      roll: seqRoll(4, 12),
+      roll: seqRoll(4, 12)
     })
     const line = describePushOutcome(nextHeat, effect)
     expect(line).toContain('— Overload.')

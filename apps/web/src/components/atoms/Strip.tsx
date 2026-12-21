@@ -50,7 +50,7 @@ function Meter({
   danger,
   ink,
   cargo,
-  perRow,
+  perRow
 }: {
   value: number
   max: number
@@ -112,7 +112,7 @@ function StripVital({ vital }: { vital: PhoneVital }) {
     />
   ))
   const meterStyle = {
-    gridTemplateColumns: `repeat(${meterColumns(count)}, minmax(0, 1fr))`, // design-tokens-ignore(item-grid): a meter's segments, a fixed track
+    gridTemplateColumns: `repeat(${meterColumns(count)}, minmax(0, 1fr))` // design-tokens-ignore(item-grid): a meter's segments, a fixed track
   }
   return (
     <div
@@ -235,7 +235,7 @@ export function StripFigure({
   tint,
   over,
   perRow,
-  statKey,
+  statKey
 }: StripFigureProps) {
   const meaning = useContext(StatMeaningContext)
   const numeric = typeof value === 'number' ? value : Number(value)
@@ -269,7 +269,7 @@ export function StripFigure({
           >
             <span
               style={{
-                width: `${max !== undefined && max > 0 ? Math.min(100, (numeric / max) * 100) : 100}%`,
+                width: `${max !== undefined && max > 0 ? Math.min(100, (numeric / max) * 100) : 100}%`
               }}
             />
           </span>
@@ -302,7 +302,7 @@ export function Strip({
   identity,
   traits,
   edit = false,
-  compact = false,
+  compact = false
 }: {
   /** Names the strip: "Mazona vitals". */
   label: string
@@ -336,7 +336,7 @@ export function Strip({
         <div className="su-mast__board">
           {vitals.length > 0 && (
             <div className="su-strip__vitals">
-              {vitals.map((vital) => (
+              {vitals.map(vital => (
                 <StripVital key={vital.key} vital={vital} />
               ))}
             </div>

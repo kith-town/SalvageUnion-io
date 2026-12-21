@@ -116,7 +116,7 @@ const overflowTriggerClass = (size: 'mini' | 'compact' | 'full') =>
 
 const POSITIONER = {
   // Above the masthead (z-50) and the sticky sheet bars beneath it.
-  zIndex: layer.menu,
+  zIndex: layer.menu
 } satisfies CSSProperties
 
 // The paper popup surface every floating panel shares (`POPUP_SURFACE`).
@@ -130,7 +130,7 @@ const POPUP = {
   outline: 'none',
   overflowY: 'auto',
   overscrollBehavior: 'contain',
-  padding: `${space[4]} 0`,
+  padding: `${space[4]} 0`
 } satisfies CSSProperties
 
 export function HeaderMenu({
@@ -144,11 +144,11 @@ export function HeaderMenu({
   size = 'mini',
   pressed,
   disabled,
-  onOpenChange,
+  onOpenChange
 }: HeaderMenuProps) {
   // In an open modal dialog, the menu opens in it (the page under it is inert).
   const overlayRoot = useOverlayRoot()
-  const filled = sections.filter((section) => section.length > 0)
+  const filled = sections.filter(section => section.length > 0)
   const overflow = variant === 'overflow'
   // The button variant is the shared Button's own classes, focus ring included;
   // the segment variant IS a `SegmentedOption` (its `render`), so `aria-pressed`
@@ -204,7 +204,7 @@ export function HeaderMenu({
             {filled.map((section, index) => (
               <Fragment key={section[0]?.id}>
                 {index > 0 && <Menu.Separator style={SEPARATOR} />}
-                {section.map((item) => (
+                {section.map(item => (
                   <Menu.Item
                     key={item.id}
                     className={

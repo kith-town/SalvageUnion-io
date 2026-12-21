@@ -7,7 +7,7 @@ import {
   componentEmbedBytes,
   componentEmbedJson,
   discordEntryCard,
-  discordHomebrewPatternCard,
+  discordHomebrewPatternCard
 } from '../discordEntryCard'
 
 /**
@@ -92,7 +92,7 @@ describe('discordHomebrewPatternCard', () => {
     name: 'Tow Rig',
     systems: [{ name: 'Rigging Arm' }],
     modules: [{ name: 'Comms Module' }],
-    content: [{ type: 'paragraph' as const, value: 'Rig first, rivet later.' }],
+    content: [{ type: 'paragraph' as const, value: 'Rig first, rivet later.' }]
   }
 
   test('is the book pattern card, marked homebrew: kicker, title link, credit', () => {
@@ -114,7 +114,7 @@ describe('discordHomebrewPatternCard', () => {
     const json = componentEmbedJson(
       discordHomebrewPatternCard(entry('chassis', 'mule'), towRig, {
         url: page,
-        madeBy: '[click](https://evil.example)',
+        madeBy: '[click](https://evil.example)'
       })
     )
     const credit = JSON.parse(json).component.components.at(-3).content

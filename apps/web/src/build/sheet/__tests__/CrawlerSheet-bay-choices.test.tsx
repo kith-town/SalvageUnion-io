@@ -32,7 +32,7 @@ import { expandCards } from '../../../components/__tests__/expandCards'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import {
   makeEntityStoreMock,
-  makeSingleUnitStore,
+  makeSingleUnitStore
 } from '../../../components/__tests__/mockEntityStore'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
 import { CrawlerSheet } from '../CrawlerSheet'
@@ -62,13 +62,13 @@ const MOCK_BAYS: Array<RefCrawlerBay & { schemaName: string }> = [
           kind: 'options',
           options: [
             { value: 'Autocannon', label: 'Autocannon' },
-            { value: 'Missile Pod', label: 'Missile Pod' },
-          ],
+            { value: 'Missile Pod', label: 'Missile Pod' }
+          ]
         },
-        content: [{ type: 'paragraph', value: 'Choose a Weapons System.' }],
-      },
-    ],
-  },
+        content: [{ type: 'paragraph', value: 'Choose a Weapons System.' }]
+      }
+    ]
+  }
 ]
 
 async function patchCrawlerBays(): Promise<() => void> {
@@ -107,7 +107,7 @@ function makeEmptyStore() {
     get: mock(() => null),
     create: mock(async () => null),
     update: updateMock,
-    delete: mock(async () => {}),
+    delete: mock(async () => {})
   })
   return { store, updateMock }
 }
@@ -127,7 +127,7 @@ function makeCrawler(overrides?: Partial<Crawler>): Crawler {
     currentSP: 25,
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -169,8 +169,8 @@ describe('CrawlerSheet — bay choice cards (Slice B)', () => {
       crawler.id,
       {
         bayChoices: {
-          [BAY_REF]: { [CHOICE_ID]: ['Autocannon'] },
-        },
+          [BAY_REF]: { [CHOICE_ID]: ['Autocannon'] }
+        }
       },
       LIVE_SHEET_MANUAL
     )
@@ -180,8 +180,8 @@ describe('CrawlerSheet — bay choice cards (Slice B)', () => {
     restore = await patchCrawlerBays()
     const crawler = makeCrawler({
       bayChoices: {
-        'other-bay': { 'other-choice': ['Preserved'] },
-      },
+        'other-bay': { 'other-choice': ['Preserved'] }
+      }
     })
     const { store, updateMock } = makeCrawlerStubStore(crawler)
     render(<CrawlerSheet crawler={crawler} store={store} />)
@@ -198,8 +198,8 @@ describe('CrawlerSheet — bay choice cards (Slice B)', () => {
       {
         bayChoices: {
           'other-bay': { 'other-choice': ['Preserved'] },
-          [BAY_REF]: { [CHOICE_ID]: ['Autocannon'] },
-        },
+          [BAY_REF]: { [CHOICE_ID]: ['Autocannon'] }
+        }
       },
       LIVE_SHEET_MANUAL
     )
@@ -208,7 +208,7 @@ describe('CrawlerSheet — bay choice cards (Slice B)', () => {
   test('persisted selection renders as chosen (aria-pressed)', async () => {
     restore = await patchCrawlerBays()
     const crawler = makeCrawler({
-      bayChoices: { [BAY_REF]: { [CHOICE_ID]: ['Missile Pod'] } },
+      bayChoices: { [BAY_REF]: { [CHOICE_ID]: ['Missile Pod'] } }
     })
     const { store } = makeCrawlerStubStore(crawler)
     render(<CrawlerSheet crawler={crawler} store={store} />)
@@ -224,7 +224,7 @@ describe('CrawlerSheet — bay choice cards (Slice B)', () => {
   test('readOnly snapshot: persisted selection renders from the crawler prop even when the store has no entity', async () => {
     restore = await patchCrawlerBays()
     const crawler = makeCrawler({
-      bayChoices: { [BAY_REF]: { [CHOICE_ID]: ['Missile Pod'] } },
+      bayChoices: { [BAY_REF]: { [CHOICE_ID]: ['Missile Pod'] } }
     })
     const { store } = makeEmptyStore()
     render(<CrawlerSheet crawler={crawler} store={store} readOnly />)

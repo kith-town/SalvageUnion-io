@@ -22,7 +22,7 @@ export function ProposalRow({
   proposal,
   now,
   showTime = true,
-  onWithdraw,
+  onWithdraw
 }: {
   proposal: SentProposal
   /** The clock the "ago" is read against (the caller's, so a list agrees). */

@@ -45,9 +45,9 @@ export function RollTableView({ data, tone, roll, onRoll }: RollTableViewProps) 
         onRoll={onRoll}
         table={{
           kind: 'bands',
-          rows: data.rows.map((row) => ({ ...row, value: <MentionProse parts={row.value} /> })),
+          rows: data.rows.map(row => ({ ...row, value: <MentionProse parts={row.value} /> })),
           mark: hit && roll !== null ? { key: hit.key, roll } : undefined,
-          split: splitRows(data.rows),
+          split: splitRows(data.rows)
         }}
       />
     </RollPageFrame>

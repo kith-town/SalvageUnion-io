@@ -72,7 +72,7 @@ function resolveMix(body: string): Rgb | undefined {
   // translucent and its ground unknown.
   if (pa + pb < 100) return undefined
   const t = pa / (pa + pb)
-  return [0, 1, 2].map((i) => (a[i] ?? 0) * t + (b[i] ?? 0) * (1 - t)) as unknown as Rgb
+  return [0, 1, 2].map(i => (a[i] ?? 0) * t + (b[i] ?? 0) * (1 - t)) as unknown as Rgb
 }
 
 const KEYWORDS: Record<string, Rgb> = { black: [0, 0, 0], white: [255, 255, 255] }
@@ -143,7 +143,7 @@ export type Foreground = 'ink' | 'paper'
 
 const FOREGROUND: Record<Foreground, Rgb> = {
   ink: resolveColor(color.ink) as Rgb,
-  paper: resolveColor(color.paper) as Rgb,
+  paper: resolveColor(color.paper) as Rgb
 }
 
 /**

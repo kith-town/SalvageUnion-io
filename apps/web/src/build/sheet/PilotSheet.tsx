@@ -36,7 +36,7 @@ const BODY = {
   containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[24],
+  gap: tokens.space[24]
 } satisfies CSSProperties
 
 const COMPANION_COLUMNS = { columns: '18rem 2' } satisfies CSSProperties
@@ -76,7 +76,7 @@ export function PilotSheet({
   readOnly = false,
   crawlerReadOnly = false,
   linkedUnits,
-  live = false,
+  live = false
 }: PilotSheetProps) {
   const storeState = store()
   // Which collection's picker is open (Manage; Free Edit, not rule-gated, ADR-021).
@@ -87,7 +87,7 @@ export function PilotSheet({
     pilot,
     store,
     storeState,
-    crawlerTechLevel: model.effectiveCrawlerLevel,
+    crawlerTechLevel: model.effectiveCrawlerLevel
   })
   const phone = usePhone()
   /**
@@ -108,7 +108,7 @@ export function PilotSheet({
           edit={!readOnly}
           {...(fold ? { style: COMPANION_COLUMNS } : {})}
         >
-          {model.partners.map((partner) => (
+          {model.partners.map(partner => (
             <li key={partner.id}>
               <PartnerMini
                 found={{ partner, hostKind: 'pilot', host: pilot }}

@@ -14,17 +14,17 @@ import { playSalvageCopy } from '../messages/play-salvage'
 export type OfferChoice = { part: WreckPart; label: string; pressed: boolean; enabled: boolean }
 
 function allows(offer: SalvageOffer, keys: readonly string[]): boolean {
-  const chosen = offer.parts.filter((p) => keys.includes(p.key))
+  const chosen = offer.parts.filter(p => keys.includes(p.key))
   return mechSalvageAllows(offer.band, {
-    chassis: chosen.some((p) => p.kind === 'chassis'),
-    systems: chosen.filter((p) => p.kind === 'system').length,
-    modules: chosen.filter((p) => p.kind === 'module').length,
+    chassis: chosen.some(p => p.kind === 'chassis'),
+    systems: chosen.filter(p => p.kind === 'system').length,
+    modules: chosen.filter(p => p.kind === 'module').length
   })
 }
 
 /** Each part of the wreck: a picked one can always go, another joins only while the roll allows it. */
 export function offerChoices(offer: SalvageOffer, picked: readonly string[]): OfferChoice[] {
-  return offer.parts.map((part) => {
+  return offer.parts.map(part => {
     const pressed = picked.includes(part.key)
     const tl = part.techLevel ?? '?'
     return {
@@ -34,14 +34,14 @@ export function offerChoices(offer: SalvageOffer, picked: readonly string[]): Of
           ? playSalvageCopy('partOne', { name: part.name, tl })
           : playSalvageCopy('part', { name: part.name, tl, sv: part.salvageValue }),
       pressed,
-      enabled: pressed || allows(offer, [...picked, part.key]),
+      enabled: pressed || allows(offer, [...picked, part.key])
     }
   })
 }
 
 /** The pick with `key` pressed: in if it was out, out if it was in. */
 export const togglePick = (picked: readonly string[], key: string): string[] =>
-  picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key]
+  picked.includes(key) ? picked.filter(k => k !== key) : [...picked, key]
 
 /** Whether `picked` answers with another pick than the Mediator offered. */
 export const isChangedPick = (offer: SalvageOffer, picked: readonly string[]): boolean =>

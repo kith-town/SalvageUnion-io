@@ -22,7 +22,7 @@ describe('soleMechlessPilot (LG-07)', () => {
     expect(soleMechlessPilot(pilots, [], 'g1')).toBeNull()
     const links = [
       softLinkFixture('mech-to-pilot', 'thresher', 'razor'),
-      softLinkFixture('mech-to-pilot', 'disco', 'mara'),
+      softLinkFixture('mech-to-pilot', 'disco', 'mara')
     ]
     expect(soleMechlessPilot(pilots, links, 'g1')).toBeNull()
   })
@@ -50,8 +50,8 @@ describe('pairNewMechInGame', () => {
   const pairs = () =>
     useUnits
       .getState()
-      .softLinks.filter((l) => l.type === 'mech-to-pilot')
-      .map((l) => [l.from.id, l.to.id])
+      .softLinks.filter(l => l.type === 'mech-to-pilot')
+      .map(l => [l.from.id, l.to.id])
 
   test('assigns the new mech to your one mech-less pilot there, and undoes it', async () => {
     const store = useUnits.getState()

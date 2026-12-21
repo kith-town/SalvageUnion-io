@@ -11,7 +11,7 @@ import {
   digestRollTable,
   RollTableInstrument,
   Stat,
-  TraitProse,
+  TraitProse
 } from '../components/index'
 import { schemaLabel } from '../lib/schemaLabels'
 import { momentCopy } from '../messages/play-moment'
@@ -53,10 +53,10 @@ export function PlaySpotlight({ spot }: { spot: OnTable }) {
             ? { kind: 'columns', columns: digestColumnsTable(table) }
             : {
                 kind: 'bands',
-                rows: digestRollTable(table).map((row) => ({
+                rows: digestRollTable(table).map(row => ({
                   ...row,
-                  value: <TraitProse text={row.value} />,
-                })),
+                  value: <TraitProse text={row.value} />
+                }))
               }
         }
       />

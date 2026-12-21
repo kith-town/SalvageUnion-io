@@ -18,7 +18,7 @@ describe('RelatedUnits', () => {
         editable={false}
         units={[
           { key: 'p1', kind: 'pilot', name: 'Bonesaw', href: '/p1', owner: 'Mine' },
-          { key: 'p2', kind: 'pilot', name: 'Mara', href: '/p2' },
+          { key: 'p2', kind: 'pilot', name: 'Mara', href: '/p2' }
         ]}
       />
     )
@@ -37,9 +37,9 @@ describe('RelatedUnits', () => {
             kind: 'mech',
             name: 'Scrapper',
             href: '/build/mechs/m1',
-            readings: [{ label: 'SP', value: '9/9' }],
+            readings: [{ label: 'SP', value: '9/9' }]
           },
-          { key: 'p1', kind: 'pilot', name: 'Not shared' },
+          { key: 'p1', kind: 'pilot', name: 'Not shared' }
         ]}
       />
     )
@@ -66,8 +66,8 @@ describe('RelatedUnits', () => {
             kind: 'crawler',
             assign: <button type="button">Assign</button>,
             createHref: '/crawlers/new?game=g1',
-            extra: <span>Mock Crawler Level</span>,
-          },
+            extra: <span>Mock Crawler Level</span>
+          }
         ]}
       />
     )
@@ -84,7 +84,7 @@ describe('RelatedUnits', () => {
       key: kind,
       kind,
       assign: <button type="button">Assign</button>,
-      createHref: `/${kind}s/new`,
+      createHref: `/${kind}s/new`
     })
     render(
       <FoldEmptyRelated.Provider value>
@@ -103,7 +103,7 @@ describe('RelatedUnits', () => {
       kind: 'mech' as const,
       assign: <button type="button">Assign</button>,
       createHref: '/mechs/new',
-      extra: <span>Mock Crawler Level</span>,
+      extra: <span>Mock Crawler Level</span>
     }
     const { unmount } = render(<RelatedUnits editable={false} units={[]} slots={[slot]} />)
     expect(screen.getByText('Related units')).toBeTruthy()
@@ -129,8 +129,8 @@ describe('RelatedUnits', () => {
             key: 'companion-x',
             kind: 'companion',
             name: 'Sestra Drone',
-            href: '/mechs/m1/companions/x',
-          },
+            href: '/mechs/m1/companions/x'
+          }
         ]}
       />
     )

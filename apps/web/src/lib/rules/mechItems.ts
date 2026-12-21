@@ -53,7 +53,7 @@ export function actionEconomy(action: RefMetaAction, hotX?: number): MechItemEco
   const traits = action.traits ?? []
   const epCost = typeof action.activationCost === 'number' ? action.activationCost : 0
   const heat = traits
-    .filter((t) => t.type === 'Hot')
+    .filter(t => t.type === 'Hot')
     .reduce(
       (sum, t) =>
         sum +
@@ -61,7 +61,7 @@ export function actionEconomy(action: RefMetaAction, hotX?: number): MechItemEco
       0
     )
   const maxUses = traits
-    .filter((t) => t.type === 'Uses')
+    .filter(t => t.type === 'Uses')
     .reduce((m, t) => Math.max(m, traitAmount(t)), 0)
   return { epCost, heat, maxUses }
 }
@@ -72,9 +72,9 @@ export function actionEconomy(action: RefMetaAction, hotX?: number): MechItemEco
  */
 export function itemEconomy(entity: MechItem): MechItemEconomy {
   const actions = itemActions(entity)
-  const primary = actions.find((a) => typeof a.activationCost === 'number') ?? actions[0]
+  const primary = actions.find(a => typeof a.activationCost === 'number') ?? actions[0]
   const base = primary ? actionEconomy(primary) : { epCost: 0, heat: 0, maxUses: 0 }
-  const maxUses = Math.max(0, ...actions.map((a) => actionEconomy(a).maxUses))
+  const maxUses = Math.max(0, ...actions.map(a => actionEconomy(a).maxUses))
   return { ...base, maxUses }
 }
 

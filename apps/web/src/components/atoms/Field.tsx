@@ -10,7 +10,7 @@ import {
   radius,
   size,
   space,
-  weight,
+  weight
 } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { atomsCopy } from '../../messages/components-atoms'
@@ -111,7 +111,7 @@ const LABEL_LINE = {
   alignItems: 'center',
   display: 'flex',
   gap: space[8],
-  lineHeight: 1.2,
+  lineHeight: 1.2
 } satisfies CSSProperties
 
 /** Over a control or a value box: a step of air between them. */
@@ -123,7 +123,7 @@ const TYPESET_VALUE = {
   fontSize: fontSize.readout,
   lineHeight: 1.5,
   margin: `${space[4]} 0 0`,
-  overflowWrap: 'anywhere',
+  overflowWrap: 'anywhere'
 } satisfies CSSProperties
 
 const TYPESET_PROSE = { ...TYPESET_VALUE, whiteSpace: 'pre-line' } satisfies CSSProperties
@@ -134,7 +134,7 @@ const TYPESET_PROMINENT = { ...TYPESET_VALUE, fontSize: fontSize.title } satisfi
 const TYPESET_NODE = {
   display: 'flex',
   margin: `${space[4]} 0 0`,
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /**
@@ -160,7 +160,7 @@ const PICKER_BOX = {
   minHeight: size.full,
   paddingInline: space[12],
   textAlign: 'left',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 /** The edit state's value box's dashed write cue (its border is a class, `.su-field__box`). */
@@ -181,7 +181,7 @@ const READOUT = {
   fontWeight: weight.medium,
   minHeight: size.full,
   paddingInline: space[12],
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 const READOUT_EMPTY = { ...READOUT, fontWeight: weight.normal } satisfies CSSProperties
@@ -198,7 +198,7 @@ const FIELD_ROOT_FILL = {
   display: 'flex',
   flexDirection: 'column',
   height: '100%',
-  position: 'relative',
+  position: 'relative'
 } satisfies CSSProperties
 
 const VALUE_TEXT = {
@@ -206,7 +206,7 @@ const VALUE_TEXT = {
   minWidth: 0,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 const VALUE_FILLED = { ...VALUE_TEXT, fontWeight: weight.medium } satisfies CSSProperties
 const VALUE_EMPTY = { ...VALUE_TEXT, color: color.wkMuted } satisfies CSSProperties
@@ -222,7 +222,7 @@ function FieldLabel({
   htmlFor,
   required,
   action,
-  overBox,
+  overBox
 }: {
   label: ReactNode
   htmlFor?: string | undefined
@@ -252,7 +252,7 @@ function FieldLabel({
 function KitField({
   className,
   style,
-  children,
+  children
 }: {
   className: string | undefined
   style: CSSProperties
@@ -310,7 +310,7 @@ export function Field(props: FieldProps) {
     prominent = false,
     readValue,
     startEditing = false,
-    maxLength,
+    maxLength
   } = props
   const labelText = ariaLabel ?? (typeof label === 'string' ? label : '')
 
@@ -374,7 +374,7 @@ export function Field(props: FieldProps) {
       {typesetLabel}
       <FieldEditor
         value={value}
-        onSave={(next) => onSave?.(next)}
+        onSave={next => onSave?.(next)}
         multiline={multiline}
         placeholder={placeholder}
         startEditing={startEditing}
@@ -410,7 +410,7 @@ function FieldEditor({
   ariaLabel,
   className,
   startEditing,
-  maxLength,
+  maxLength
 }: {
   value: string
   onSave: (next: string) => Promise<void> | void
@@ -469,10 +469,10 @@ function FieldEditor({
           onClick={open}
           // The press opens it too: leaving another open field closes that one on
           // the press, the page moves under the pointer, and no click is ever sent.
-          onMouseDown={(e) => {
+          onMouseDown={e => {
             if (e.button === 0) open()
           }}
-          onKeyDown={(e) => {
+          onKeyDown={e => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault()
               open()
@@ -501,9 +501,9 @@ function FieldEditor({
           maxLength={maxLength}
           aria-label={ariaLabel}
           placeholder={placeholder}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={(e) => void commit(e.target.value)}
-          onKeyDown={(e) => {
+          onChange={e => setDraft(e.target.value)}
+          onBlur={e => void commit(e.target.value)}
+          onKeyDown={e => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()
               void commit(draft)
@@ -521,9 +521,9 @@ function FieldEditor({
           maxLength={maxLength}
           aria-label={ariaLabel}
           placeholder={placeholder}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={(e) => void commit(e.target.value)}
-          onKeyDown={(e) => {
+          onChange={e => setDraft(e.target.value)}
+          onBlur={e => void commit(e.target.value)}
+          onKeyDown={e => {
             if (e.key === 'Enter') {
               e.preventDefault()
               void commit(draft)
@@ -561,7 +561,7 @@ const CHEVRON = {
   position: 'absolute',
   right: space[12],
   top: '50%',
-  translate: '0 -50%',
+  translate: '0 -50%'
 } satisfies CSSProperties
 
 /**

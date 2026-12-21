@@ -59,12 +59,12 @@ export type ReleaseDeps = {
  */
 export function whatChanged(body: string): string {
   const lines = body.replace(/\r\n/g, '\n').split('\n')
-  const start = lines.findIndex((l) => /^## What changed\s*$/.test(l))
+  const start = lines.findIndex(l => /^## What changed\s*$/.test(l))
   if (start === -1) return ''
   const rest = lines.slice(start + 1)
-  const end = rest.findIndex((l) => /^## /.test(l))
+  const end = rest.findIndex(l => /^## /.test(l))
   return (end === -1 ? rest : rest.slice(0, end))
-    .filter((l) => !/^\s*(also )?closes #\d+/i.test(l))
+    .filter(l => !/^\s*(also )?closes #\d+/i.test(l))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
@@ -140,7 +140,7 @@ export async function main(argv: string[], deps: ReleaseDeps): Promise<number> {
   }
 
   const pulls = ((await api('GET', `/repos/${repo}/commits/${sha}/pulls`)) ?? []) as Pull[]
-  const pr = pulls.find((p) => p.merged_at !== null && p.merge_commit_sha === sha)
+  const pr = pulls.find(p => p.merged_at !== null && p.merge_commit_sha === sha)
   if (!pr) {
     error(`release: ${tag} is new, but no merged PR has ${sha} as its merge commit.`)
     return 1
@@ -160,7 +160,7 @@ export async function main(argv: string[], deps: ReleaseDeps): Promise<number> {
     target_commitish: sha,
     name: tag,
     body: notes,
-    make_latest: 'true',
+    make_latest: 'true'
   })) as { html_url: string }
   log(`release: published ${tag} from #${pr.number}: ${release.html_url}`)
   return 0
@@ -174,9 +174,9 @@ export function githubApi(token: string, fetchFn: typeof fetch = fetch): Release
       headers: {
         accept: 'application/vnd.github+json',
         authorization: `Bearer ${token}`,
-        'x-github-api-version': '2022-11-28',
+        'x-github-api-version': '2022-11-28'
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(body)
     })
     if (res.status === 404) return null
     if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${await res.text()}`)
@@ -195,7 +195,7 @@ export function liveDeps(
     api: githubApi(env.GITHUB_TOKEN ?? '', fetchFn),
     repo: env.GITHUB_REPOSITORY ?? 'kith-town/SalvageUnion-io',
     log: console.log,
-    error: console.error,
+    error: console.error
   }
 }
 

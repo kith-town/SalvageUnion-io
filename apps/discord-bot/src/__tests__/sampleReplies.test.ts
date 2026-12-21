@@ -12,7 +12,7 @@ const COMMITTED = join(import.meta.dir, '../../../web/src/generated/discordSampl
 describe('the /bot page’s sample replies', () => {
   test('are a roll and a lookup, each with its controls', () => {
     const { roll, lookup } = sampleReplies()
-    expect(roll.data.blocks.some((block) => block.kind === 'buttons')).toBe(true)
+    expect(roll.data.blocks.some(block => block.kind === 'buttons')).toBe(true)
     expect(lookup.command).toBe('/su lookup entity: green laser')
   })
 

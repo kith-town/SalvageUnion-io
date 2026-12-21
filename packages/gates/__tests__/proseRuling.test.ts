@@ -10,7 +10,7 @@ describe('ruling', () => {
     const name = { kind: 'name', file: 'modules.json', entityName: 'x' } as const
     expect(ruling({ ...name, text: 'Video Projection Array' }, 1)).toEqual({
       verdict: 'deviation',
-      reason: 'printed-name',
+      reason: 'printed-name'
     })
     expect(ruling({ ...name, text: 'Video Projection Array (Owner)' }, 1)?.reason).toBe(
       'printed-name'
@@ -24,7 +24,7 @@ describe('ruling', () => {
     if (!lead) throw new Error('fixture missing: an authored lead')
     expect(ruling(prose('roll-tables.json', lead.name, lead.text), 1)).toEqual({
       verdict: 'authored',
-      reason: 'authored-lead',
+      reason: 'authored-lead'
     })
     expect(ruling(prose('roll-tables.json', 'Core Mechanic', lead.text), 1)).toBeUndefined()
     expect(ruling(prose('systems.json', lead.name, lead.text), 1)).toBeUndefined()

@@ -47,7 +47,7 @@ const raider = (id: string, name: string, groupId?: string) => ({
   name,
   maxHp: 3,
   statKind: 'hp' as const,
-  ...(groupId === undefined ? {} : { groupId }),
+  ...(groupId === undefined ? {} : { groupId })
 })
 
 const AMBUSH: Encounter = {
@@ -59,7 +59,7 @@ const AMBUSH: Encounter = {
   tables: [],
   notes: '',
   createdAt: NOW,
-  updatedAt: NOW,
+  updatedAt: NOW
 }
 
 const connection: SyncState = { status: 'live', canWrite: true, outdated: false }
@@ -78,7 +78,7 @@ beforeEach(() => {
 async function settle(done: () => boolean = () => false): Promise<void> {
   for (let i = 0; i < 40 && !done(); i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
 }
@@ -130,7 +130,7 @@ describe("an encounter's groups", () => {
     expect(within(dialog).getByText('A group needs a name.')).toBeTruthy()
     await act(async () => {
       fireEvent.change(within(dialog).getByRole('textbox'), {
-        target: { value: '  Gantry snipers ' },
+        target: { value: '  Gantry snipers ' }
       })
     })
     await click(within(dialog).getByRole('button', { name: 'Add group' }))
@@ -182,7 +182,7 @@ describe("an encounter's groups", () => {
     await choose('Crusher crew', 'Remove group')
     await settle(() => current()?.groups?.length === 0)
     expect(current()?.opposition).toHaveLength(3)
-    expect(current()?.opposition.every((o) => o.groupId === undefined)).toBe(true)
+    expect(current()?.opposition.every(o => o.groupId === undefined)).toBe(true)
   })
 })
 
@@ -191,7 +191,7 @@ describe("an encounter's briefing", () => {
     await renderPage()
     expect(screen.getByText('Players see this')).toBeTruthy()
     const input = screen.getByLabelText(/what the pilots see/i, {
-      selector: 'textarea',
+      selector: 'textarea'
     }) as HTMLTextAreaElement
     await act(async () => {
       fireEvent.change(input, { target: { value: 'Smoke rises from the crusher.' } })
@@ -231,11 +231,11 @@ describe("an encounter's threat read and spoils", () => {
                 refPattern: 'hauler',
                 name: 'Hauler',
                 maxHp: 10,
-                statKind: 'sp',
-              },
-            ],
-          },
-        ],
+                statKind: 'sp'
+              }
+            ]
+          }
+        ]
       } as never)
     })
     const spoils = screen.getByRole('list', { name: 'Spoils' })
@@ -259,10 +259,10 @@ describe("an encounter's threat read and spoils", () => {
           opposition: [
             fielding('v', 'vehicles', 'tank', 'Tank', 12),
             fielding('b', 'bio-titans', 'scylla', 'Scylla', 39),
-            fielding('m', 'chassis', 'mule', 'Bare Mule', 10),
-          ],
-        },
-      ],
+            fielding('m', 'chassis', 'mule', 'Bare Mule', 10)
+          ]
+        }
+      ]
     } as never)
     await renderPage()
     const spoils = within(screen.getByRole('list', { name: 'Spoils' }))
@@ -273,7 +273,7 @@ describe("an encounter's threat read and spoils", () => {
 
   test('says when the opposition out-techs the crew, and when the crew out-techs it', async () => {
     useEncounters.setState({
-      encounters: [{ ...AMBUSH, opposition: [fielding('v', 'vehicles', 'tank', 'Tank', 12)] }],
+      encounters: [{ ...AMBUSH, opposition: [fielding('v', 'vehicles', 'tank', 'Tank', 12)] }]
     } as never)
     await renderPage()
     const read = within(screen.getByRole('region', { name: 'Threat read' }))
@@ -322,7 +322,7 @@ describe('the Game an encounter is prepared for', () => {
   const GAMES = [
     { _id: 'g1', name: 'Rust Road', tableRunner: true },
     { _id: 'g2', name: 'Dust Bowl', tableRunner: true },
-    { _id: 'g3', name: 'I only play here', tableRunner: false },
+    { _id: 'g3', name: 'I only play here', tableRunner: false }
   ]
 
   test('Threat read opens at the crew of the Game it is prepared for, not a guess of 4 (r4 D5)', async () => {
@@ -335,8 +335,8 @@ describe('the Game an encounter is prepared for', () => {
         npcs: [],
         crawlers: [{ _id: 'c1', appId: 'c1', body: { name: 'Big Sal', techLevel: 3 } }],
         softLinks: [],
-        primaryCrawlerId: 'c1',
-      },
+        primaryCrawlerId: 'c1'
+      }
     })
     useEncounters.setState({ encounters: [{ ...AMBUSH, gameId: 'g1' }] } as never)
     await renderPage()
@@ -345,7 +345,7 @@ describe('the Game an encounter is prepared for', () => {
     await click(read().getByRole('button', { name: 'Increase crew size' }))
     expect(JSON.parse(localStorage.getItem('su.encounter.crew') ?? '{}')).toEqual({
       size: 2,
-      techLevel: 3,
+      techLevel: 3
     })
   })
 
@@ -356,7 +356,7 @@ describe('the Game an encounter is prepared for', () => {
     const read = () => within(screen.getByRole('region', { name: 'Threat read' }))
     await click(read().getByRole('button', { name: 'Increase crew size' }))
     expect(JSON.parse(localStorage.getItem('su.encounter.crew') ?? '{}')).toMatchObject({
-      size: 7,
+      size: 7
     })
   })
 
@@ -364,10 +364,10 @@ describe('the Game an encounter is prepared for', () => {
     setQueryAnswers({ 'games.listMine': GAMES })
     await renderPage()
     const select = screen.getByLabelText('For') as HTMLSelectElement
-    expect([...select.options].map((o) => o.textContent)).toEqual([
+    expect([...select.options].map(o => o.textContent)).toEqual([
       'Any Game',
       'Rust Road',
-      'Dust Bowl',
+      'Dust Bowl'
     ])
     expect(select.value).toBe('')
     await act(async () => {
@@ -401,7 +401,7 @@ describe("an opponent's copy", () => {
     await renderPage()
     await choose('Raider', 'Make a copy')
     await settle(() => current()?.opposition.length === 4)
-    const copy = current()?.opposition.find((o) => !['o1', 'o2', 'o3'].includes(o.id))
+    const copy = current()?.opposition.find(o => !['o1', 'o2', 'o3'].includes(o.id))
     expect(copy).toMatchObject({ refSlug: 'raider', groupId: 'band' })
     expect(copy?.name).not.toBe('Raider')
   })

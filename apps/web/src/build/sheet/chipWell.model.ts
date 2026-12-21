@@ -19,7 +19,7 @@ export const CHIP_WELL = {
   gap: space[6],
   // One Compact line (the draft field) in the well's padding and frame.
   minHeight: `calc(${size.compact} + 2 * ${space[8]} + 2 * ${borderWidth.chrome})`,
-  padding: space[8],
+  padding: space[8]
 } satisfies CSSProperties
 
 /** A condition's draft field: a chip's word wide. */

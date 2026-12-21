@@ -31,7 +31,7 @@ export function SalvageAreaDialog({ open, area, onClose, onSave }: SalvageAreaDi
   return (
     <ConfirmDialog
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={playCopy('setTheArea')}
@@ -47,7 +47,7 @@ export function SalvageAreaDialog({ open, area, onClose, onSave }: SalvageAreaDi
             maxLength={60}
             autoComplete="off"
             placeholder={playCopy('salvageAreaNamePlaceholder')}
-            onChange={(e) => setName(e.target.value)}
+            onChange={e => setName(e.target.value)}
           />
           <Eyebrow as="label" tone="muted" htmlFor={`${id}-tl`}>
             {playCopy('salvageAreaTechLevel')}
@@ -55,9 +55,9 @@ export function SalvageAreaDialog({ open, area, onClose, onSave }: SalvageAreaDi
           <Select
             id={`${id}-tl`}
             value={techLevel}
-            onChange={(e) => setTechLevel(Number(e.target.value))}
+            onChange={e => setTechLevel(Number(e.target.value))}
           >
-            {NUMERIC_TECH_LEVELS.map((tl) => (
+            {NUMERIC_TECH_LEVELS.map(tl => (
               <option key={tl} value={tl}>
                 {playCopy('salvageAreaTech', { tl })}
               </option>
@@ -73,7 +73,7 @@ export function SalvageAreaDialog({ open, area, onClose, onSave }: SalvageAreaDi
             min={0}
             max={MAX_AREA_SUPPLY}
             value={supply}
-            onChange={(e) =>
+            onChange={e =>
               setSupply(Math.min(MAX_AREA_SUPPLY, Math.max(0, Math.trunc(Number(e.target.value)))))
             }
           />

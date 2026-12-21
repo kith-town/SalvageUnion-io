@@ -31,7 +31,7 @@ const KIND_WORDS: Readonly<Partial<Record<RefEnumSchemaName, readonly string[]>>
   squads: ['squad', 'squads'],
   systems: ['system', 'systems'],
   traits: ['trait', 'traits'],
-  vehicles: ['vehicle', 'vehicles'],
+  vehicles: ['vehicle', 'vehicles']
 }
 
 /**
@@ -47,7 +47,7 @@ export function searchKindQuery(
   if (!parsed || parsed.tokens.length < 2) return null
   for (const [i, token] of parsed.tokens.entries()) {
     const word = withoutSentenceMarks(token)
-    const kind = (Object.keys(KIND_WORDS) as RefEnumSchemaName[]).find((name) =>
+    const kind = (Object.keys(KIND_WORDS) as RefEnumSchemaName[]).find(name =>
       KIND_WORDS[name]?.includes(word)
     )
     if (!kind) continue

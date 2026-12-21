@@ -13,7 +13,7 @@ import { RollTableInstrument } from '../RollTableInstrument'
 
 const rows = [
   { key: '20', label: 'Nailed it', value: 'You succeed.' },
-  { key: '1-19', label: 'Not quite', value: 'You do not.' },
+  { key: '1-19', label: 'Not quite', value: 'You do not.' }
 ]
 
 const instrument = (onRoll?: () => void) => (
@@ -85,7 +85,7 @@ describe('RollTableInstrument — the rolled row', () => {
       )
       const row = container.querySelectorAll('.su-roll__row')[1] as HTMLElement
       const body = row.querySelector('.su-roll__body') as HTMLElement
-      const shape = [...body.children].map((child) => child.classList[0])
+      const shape = [...body.children].map(child => child.classList[0])
       const tag = body.querySelector('.su-roll__tag')?.textContent ?? null
       unmount()
       return { shape, tag }
@@ -194,7 +194,7 @@ describe('RollTableInstrument — a roll brings its row on screen', () => {
           name="Core Mechanic"
           size="full"
           onRoll={() => {
-            setTick((tick) => tick + 1)
+            setTick(tick => tick + 1)
             setTimeout(() => setKey('1-19'), 0)
           }}
           table={{ kind: 'bands', rows, mark: { key, roll: 7 } }}

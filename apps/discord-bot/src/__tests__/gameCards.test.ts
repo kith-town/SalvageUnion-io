@@ -24,7 +24,7 @@ const PILOT_VITALS: SheetResult['vitals'] = {
   maxHP: 10,
   maxAP: 5,
   status: { dead: false, injured: false, ejected: false },
-  attention: false,
+  attention: false
 }
 
 /** A bare Mule as the server derives it: SP 12, EP 6, Heat Capacity 6, intact. */
@@ -38,9 +38,9 @@ const MULE_VITALS: SheetResult['vitals'] = {
     shutdown: false,
     overheating: false,
     destroyedSystems: [],
-    destroyedModules: [],
+    destroyedModules: []
   },
-  attention: false,
+  attention: false
 }
 
 function sheet(
@@ -145,14 +145,14 @@ describe('the server derives the maxima and status', () => {
     // effect can raise it, and only the server reads the seat and the pilot.
     const mech = sheet('mechs', { name: 'Mule', chassisRef: 'mule', currentSP: 13 }, {
       ...MULE_VITALS,
-      maxSP: 15,
+      maxSP: 15
     } as SheetResult['vitals'])
     expect(cardText(sheetCard(mech))).toContain('13/15')
     // Stat Training follows the LINKED crawler's tech level, which the body's
     // own `crawlerLevel` can lag; the server's answer wins.
     const pilot = sheet('pilots', { callsign: 'Rook', crawlerLevel: 1 }, {
       ...PILOT_VITALS,
-      maxHP: 12,
+      maxHP: 12
     } as SheetResult['vitals'])
     expect(cardText(sheetCard(pilot))).toContain('12/12')
   })
@@ -162,7 +162,7 @@ describe('the server derives the maxima and status', () => {
       ...PILOT_VITALS,
       maxHP: 0,
       status: { dead: true, injured: true, ejected: false },
-      attention: true,
+      attention: true
     } as SheetResult['vitals'])
     expect(sheetCard(dead).accent).toBe(CRITICAL)
   })
@@ -178,9 +178,9 @@ describe('the server derives the maxima and status', () => {
           shutdown: true,
           overheating: false,
           destroyedSystems: [],
-          destroyedModules: [],
+          destroyedModules: []
         },
-        attention: true,
+        attention: true
       } as SheetResult['vitals']
     )
     const card = sheetCard(wreck)

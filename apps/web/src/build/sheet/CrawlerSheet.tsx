@@ -39,7 +39,7 @@ const ROOT = {
   containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[24],
+  gap: tokens.space[24]
 } satisfies CSSProperties
 
 type CrawlerSheetProps = {
@@ -74,8 +74,8 @@ type CrawlerSheetProps = {
 
 /** The weapons picker, a chunk of its own: fetched when Mount first opens it. */
 const CrawlerSystemsEditModal = lazy(() =>
-  import('../crawler/CrawlerSystemsEditModal').then((m) => ({
-    default: m.CrawlerSystemsEditModal,
+  import('../crawler/CrawlerSystemsEditModal').then(m => ({
+    default: m.CrawlerSystemsEditModal
   }))
 )
 
@@ -90,7 +90,7 @@ export function CrawlerSheet({
   vitalActions = [],
   linkedUnits,
   crew,
-  crewHref,
+  crewHref
 }: CrawlerSheetProps) {
   const storeState = store()
   const cargo = useCargo({ mech, crawler, store, readOnly })
@@ -136,23 +136,23 @@ export function CrawlerSheet({
         patch: patchCrawler,
         repairBay,
         repairShortfall: poolShortfall(crawler.scrapPool ?? {}, tl, BAY_REPAIR_COST),
-        installable: expansionBays.filter((b) => !bays.some((e) => e.bayRef === b.slug)),
-        addBay: (slug) => {
-          const bay = expansionBays.find((b) => b.slug === slug)
+        installable: expansionBays.filter(b => !bays.some(e => e.bayRef === b.slug)),
+        addBay: slug => {
+          const bay = expansionBays.find(b => b.slug === slug)
           if (bay)
-            patchCrawler((current) => ({
-              crawlerBays: [...(current.crawlerBays ?? []), bay.entry],
+            patchCrawler(current => ({
+              crawlerBays: [...(current.crawlerBays ?? []), bay.entry]
             }))
         },
-        removable: new Set(expansionBays.map((b) => b.slug)),
-        removeBay: (index) =>
-          patchCrawler((current) => ({
-            crawlerBays: (current.crawlerBays ?? []).filter((_, i) => i !== index),
+        removable: new Set(expansionBays.map(b => b.slug)),
+        removeBay: index =>
+          patchCrawler(current => ({
+            crawlerBays: (current.crawlerBays ?? []).filter((_, i) => i !== index)
           })),
-        removeWeapon: (slug) =>
-          patchCrawler((current) => ({ systems: current.systems.filter((s) => s !== slug) })),
+        removeWeapon: slug =>
+          patchCrawler(current => ({ systems: current.systems.filter(s => s !== slug) })),
         mountWeapons: () => setSystemsModalOpen(true),
-        crewHref,
+        crewHref
       }
 
   return (

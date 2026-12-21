@@ -42,7 +42,7 @@ const ACTION_SOURCE_FILES = [
   'npcs',
   'squads',
   'vehicles',
-  'drones',
+  'drones'
 ] as const
 
 export type ActionLike = {

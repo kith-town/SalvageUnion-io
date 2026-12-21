@@ -45,7 +45,7 @@ describe('EntitySearcher — equipment (toggle mode)', () => {
     'puts Tech level beside the search, and the Show facet behind Filters',
     () => {
       render(
-        <EntitySearcher schema="equipment" selected={[]} onToggle={() => {}} idOf={(i) => i.id} />
+        <EntitySearcher schema="equipment" selected={[]} onToggle={() => {}} idOf={i => i.id} />
       )
       expect(screen.getByRole('group', { name: /filter by tech level/i })).toBeTruthy()
       const filters = screen.getByRole('button', { name: /^filters/i })
@@ -65,7 +65,7 @@ describe('EntitySearcher — equipment (toggle mode)', () => {
           schema="equipment"
           selected={[eq.id]}
           onToggle={() => {}}
-          idOf={(i) => i.id}
+          idOf={i => i.id}
           chosenLabel="Equipped"
         />
       )
@@ -89,7 +89,7 @@ describe('EntitySearcher — equipment (toggle mode)', () => {
     () => {
       const b = nth(allEquipment(), 1)
       render(
-        <EntitySearcher schema="equipment" selected={[]} onToggle={() => {}} idOf={(i) => i.id} />
+        <EntitySearcher schema="equipment" selected={[]} onToggle={() => {}} idOf={i => i.id} />
       )
       expect(screen.queryByRole('group', { name: /actions$/ })).toBeNull()
       expect(screen.queryByRole('button', { name: `Select ${b.name}` })).toBeNull()
@@ -107,8 +107,8 @@ describe('EntitySearcher — equipment (toggle mode)', () => {
         <EntitySearcher
           schema="equipment"
           selected={[]}
-          onToggle={(ref) => toggled.push(ref)}
-          idOf={(i) => i.id}
+          onToggle={ref => toggled.push(ref)}
+          idOf={i => i.id}
           railName="Bonesaw"
         />
       )
@@ -129,8 +129,8 @@ describe('EntitySearcher — equipment (toggle mode)', () => {
         <EntitySearcher
           schema="equipment"
           selected={[eq.id]}
-          onToggle={(ref) => toggled.push(ref)}
-          idOf={(i) => i.id}
+          onToggle={ref => toggled.push(ref)}
+          idOf={i => i.id}
         />
       )
       fireEvent.click(within(rail(/selected/i)).getByRole('button', { name: `Remove ${eq.name}` }))
@@ -148,12 +148,7 @@ describe('EntitySearcher — equipment (toggle mode)', () => {
       const a = nth(allEquipment(), 0)
       const b = nth(allEquipment(), 1)
       render(
-        <EntitySearcher
-          schema="equipment"
-          selected={[a.id]}
-          onToggle={() => {}}
-          idOf={(i) => i.id}
-        />
+        <EntitySearcher schema="equipment" selected={[a.id]} onToggle={() => {}} idOf={i => i.id} />
       )
       const list = () => document.querySelector<HTMLElement>('.su-searcher__list') as HTMLElement
       expect(within(list()).getByRole('button', { name: b.name })).toBeTruthy()
@@ -175,10 +170,10 @@ describe('EntitySearcher — equipment (toggle mode)', () => {
           schema="equipment"
           selected={[]}
           onToggle={() => {}}
-          idOf={(i) => i.id}
+          idOf={i => i.id}
           budget={[
             { label: 'Inventory slots', used: 2, max: 5 },
-            { label: 'Weight', used: 6, max: 5 },
+            { label: 'Weight', used: 6, max: 5 }
           ]}
         />
       )
@@ -203,9 +198,9 @@ describe('EntitySearcher — systems (count mode)', () => {
           schema="systems"
           mode="count"
           selected={[first.name, 'Not a system', first.name]}
-          onAdd={(ref) => added.push(ref)}
-          onRemove={(index) => removed.push(index)}
-          idOf={(i) => i.name}
+          onAdd={ref => added.push(ref)}
+          onRemove={index => removed.push(index)}
+          idOf={i => i.name}
           chosenLabel="Installed"
         />
       )
@@ -232,7 +227,7 @@ describe('EntitySearcher — systems (count mode)', () => {
           schema="systems"
           mode="count"
           selected={[first.name, first.name]}
-          onRemove={(index) => removed.push(index)}
+          onRemove={index => removed.push(index)}
           chosenLabel="Installed"
         />
       )

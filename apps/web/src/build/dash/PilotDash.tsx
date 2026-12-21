@@ -29,7 +29,7 @@ import {
   SlotGrid,
   STRIP_ART,
   Strip,
-  StripFigure,
+  StripFigure
 } from '../../components/app'
 import type { LedgerColumn, LedgerRow } from '../../components/index'
 import {
@@ -39,7 +39,7 @@ import {
   Ledger,
   SlabSection,
   Stat,
-  TechLevel,
+  TechLevel
 } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import { cn } from '../../lib/cn'
@@ -51,7 +51,7 @@ import {
   equipmentMaxUses,
   equipmentSlotCost,
   genericEntrySlots,
-  resolveEquipment,
+  resolveEquipment
 } from '../../lib/rules/pilotInventory'
 import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -83,8 +83,8 @@ const ABILITY_COLUMNS: readonly LedgerColumn[] = [
     key: 'cost',
     label: buildSheetCopy('cost'),
     title: buildSheetCopy('activationCost'),
-    phone: true,
-  },
+    phone: true
+  }
 ]
 
 /** An item's slots as cargo chips, one a slot (a Heavy item's two). */
@@ -101,7 +101,7 @@ const GEAR_COLUMNS: readonly LedgerColumn[] = [
   { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel'), phone: true },
   { key: 'slots', label: buildSheetCopy('slots'), phone: true },
   // A Uses count is a column, not a chip on the name (L4); Edit steps it in place.
-  { key: 'uses', label: buildSheetCopy('uses'), phone: true },
+  { key: 'uses', label: buildSheetCopy('uses'), phone: true }
 ]
 
 /**
@@ -111,12 +111,12 @@ const GEAR_COLUMNS: readonly LedgerColumn[] = [
  */
 function TreeTrack({
   group,
-  render,
+  render
 }: {
   group: AbilityTreeGroup
   render: (entry: AbilityEntry) => ReactNode
 }) {
-  const byId = new Map(group.abilities.map((entry) => [entry.ability.id, entry]))
+  const byId = new Map(group.abilities.map(entry => [entry.ability.id, entry]))
   const track = group.track ?? 'core'
   return (
     // A tree's name is a heading under its group's (`DashGroup`'s h2); the
@@ -130,7 +130,7 @@ function TreeTrack({
       bodyClassName="su-ability-tree__track"
     >
       <AbilityTrack
-        abilities={group.abilities.map((entry) => entry.ability)}
+        abilities={group.abilities.map(entry => entry.ability)}
         track={track}
         renderAbility={(ability: RefAbility) => {
           const entry = byId.get(ability.id)
@@ -168,7 +168,7 @@ export function PilotDash({
   onManage,
   store,
   linkedUnits,
-  phone,
+  phone
 }: PilotDashProps) {
   const tab = useSheetTab()
   const writes = live || edit
@@ -196,7 +196,7 @@ export function PilotDash({
       label={buildSheetCopy('inventory')}
       name={buildSheetCopy('inventorySlotsFilled', {
         used: model.slotsUsed,
-        cap: model.slotsCap,
+        cap: model.slotsCap
       })}
       value={model.slotsUsed}
       max={model.slotsCap}
@@ -215,7 +215,7 @@ export function PilotDash({
       frame={STRIP_ART}
       onChange={
         edit
-          ? (photo) => store.getState().update('pilot', pilot.id, { photo }, LIVE_SHEET_MANUAL)
+          ? photo => store.getState().update('pilot', pilot.id, { photo }, LIVE_SHEET_MANUAL)
           : undefined
       }
     />
@@ -229,18 +229,18 @@ export function PilotDash({
         currentAP={model.ap}
         used={used.includes(slug)}
         onSpend={actions.handleSpendAP}
-        onToggleUsed={(next) => actions.handleAbilityUsedChange(slug, next)}
+        onToggleUsed={next => actions.handleAbilityUsedChange(slug, next)}
         readOnly={!edit || !!unlearned}
         full={!unlearned}
       />
     </div>
   )
   const takenAny =
-    model.classTrees.some((group) => group.abilities.some((entry) => !entry.unlearned)) ||
+    model.classTrees.some(group => group.abilities.some(entry => !entry.unlearned)) ||
     model.unresolvedAbilities.length > 0
 
-  const generic = model.genericAbilities.filter((entry) => !entry.unlearned)
-  const genericRows: LedgerRow[] = generic.map((entry) => {
+  const generic = model.genericAbilities.filter(entry => !entry.unlearned)
+  const genericRows: LedgerRow[] = generic.map(entry => {
     const ability = toEntityModel(entry.ability)
     const action = ability.actionType === 'DownTime' ? 'Downtime' : (ability.actionType ?? '')
     const isUsed = used.includes(entry.slug)
@@ -256,11 +256,11 @@ export function PilotDash({
           currentAP={model.ap}
           used={isUsed}
           onSpend={actions.handleSpendAP}
-          onToggleUsed={(next) => actions.handleAbilityUsedChange(entry.slug, next)}
+          onToggleUsed={next => actions.handleAbilityUsedChange(entry.slug, next)}
         />
       ) : undefined,
       cells: [action, ability.cost ? <Cost key="cost" cost={ability.cost} /> : ''],
-      detail: <RowRules entity={entry.ability} />,
+      detail: <RowRules entity={entry.ability} />
     }
   })
 
@@ -279,7 +279,7 @@ export function PilotDash({
         ...(selections ? { selections } : {}),
         ...(typeof model.scalingParent?.techLevel === 'number'
           ? { techLevel: model.scalingParent.techLevel }
-          : {}),
+          : {})
       }
       const chosen = Object.values(selections ?? {})
         .flat()
@@ -287,10 +287,10 @@ export function PilotDash({
       // R59: gear an ability grants prints its rules under the ability alone.
       const granted = model.granted.has(slug) || (pilot.abilities ?? []).includes(slug)
       const item = entity ? toEntityModel(entity, instance) : undefined
-      const level = item?.facts.find((fact) => fact.key === 'tech-level')?.value
+      const level = item?.facts.find(fact => fact.key === 'tech-level')?.value
       const name = entity?.name ?? slug
       const hasChoices = Array.isArray(entity?.choices) && (entity?.choices.length ?? 0) > 0
-      const made = chosen.map((picked) => (
+      const made = chosen.map(picked => (
         <Stat key={picked} size="mini" label={buildSheetCopy('chosen')} value={picked} />
       ))
       // A choice not yet made says so, Read too (PT-31). A granted drone's or
@@ -338,7 +338,7 @@ export function PilotDash({
                 name={name}
                 remaining={usesLeft ?? maxUses}
                 max={maxUses}
-                onChange={(next) => actions.handleUsesChange(slug, next)}
+                onChange={next => actions.handleUsesChange(slug, next)}
               />
             )}
             {entity && hasChoices && (
@@ -359,10 +359,10 @@ export function PilotDash({
         cells: [
           entity ? <TechLevel key="tl" level={level ?? entity.techLevel} /> : '',
           slotChips(equipmentSlotCost(entity)),
-          !edit && maxUses !== null ? `${usesLeft ?? maxUses}/${maxUses}` : '',
+          !edit && maxUses !== null ? `${usesLeft ?? maxUses}/${maxUses}` : ''
         ],
         dim: condition === 'destroyed',
-        detail: entity && !granted ? <RowRules entity={entity} instance={instance} /> : undefined,
+        detail: entity && !granted ? <RowRules entity={entity} instance={instance} /> : undefined
       }
     }),
     ...model.genericInventory.map(
@@ -380,15 +380,15 @@ export function PilotDash({
               )
             }
           />
-        ) : undefined,
+        ) : undefined
       })
-    ),
+    )
   ]
   const usedChip = (key: UsedTraitKey, label: string) => (
     <UsedChip
       label={label}
       used={pilot.usedToggles?.[key] ?? false}
-      onToggle={live ? (next) => actions.toggleUsed(key, next) : undefined}
+      onToggle={live ? next => actions.toggleUsed(key, next) : undefined}
     />
   )
   const trait = (key: UsedTraitKey, label: string, value: string) =>
@@ -403,12 +403,12 @@ export function PilotDash({
             </>
           ),
           value,
-          wide: true,
+          wide: true
         }
   const traits = [
     trait('motto', buildSheetCopy('motto'), pilot.motto),
     trait('keepsake', buildSheetCopy('keepsake'), pilot.keepsake),
-    trait('background', buildSheetCopy('background'), pilot.background),
+    trait('background', buildSheetCopy('background'), pilot.background)
   ]
   // The masthead's right column is About (the Bio, clamped, with More;
   // Appearance under it). Motto, Keepsake and Background, each with its
@@ -435,8 +435,8 @@ export function PilotDash({
               key: 'appearance',
               label: buildSheetCopy('appearance'),
               value: pilot.appearance,
-              wide: true,
-            },
+              wide: true
+            }
           ]}
         />
       )}
@@ -488,7 +488,7 @@ export function PilotDash({
                   {/* The class's trees side by side, as the class page prints them (R48). */}
                   {model.classTrees.length > 0 && (
                     <div className="su-pilot-trees" data-form="track">
-                      {model.classTrees.map((group) => (
+                      {model.classTrees.map(group => (
                         <TreeTrack key={group.tree} group={group} render={renderAbility} />
                       ))}
                     </div>
@@ -503,7 +503,7 @@ export function PilotDash({
                       groups={[
                         {
                           key: 'unknown',
-                          rows: model.unresolvedAbilities.map((slug) => ({
+                          rows: model.unresolvedAbilities.map(slug => ({
                             id: slug,
                             name: slug,
                             meta: buildSheetCopy('unknown'),
@@ -513,9 +513,9 @@ export function PilotDash({
                                 name={slug}
                                 onRemove={() => actions.toggleAbility(slug)}
                               />
-                            ) : undefined,
-                          })),
-                        },
+                            ) : undefined
+                          }))
+                        }
                       ]}
                     />
                   )}
@@ -539,7 +539,7 @@ export function PilotDash({
                         readOnly={!edit}
                         label={buildSheetCopy('inventorySlotsFilled', {
                           used: model.slotsUsed,
-                          cap: model.slotsCap,
+                          cap: model.slotsCap
                         })}
                       />
                     }
@@ -550,7 +550,7 @@ export function PilotDash({
                   />
                   {edit && (
                     <GenericEntryAdder
-                      onAdd={(entry) =>
+                      onAdd={entry =>
                         actions.handleGenericInventoryChange([...model.genericInventory, entry])
                       }
                     />

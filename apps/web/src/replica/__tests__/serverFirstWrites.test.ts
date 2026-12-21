@@ -35,7 +35,7 @@ describe('a record is built before it is stored', () => {
       ...pilotFixture({ id: 'ignored' }),
       id: undefined,
       createdAt: undefined,
-      updatedAt: undefined,
+      updatedAt: undefined
     } as never)
 
     expect(built.id).toBeTruthy()
@@ -52,7 +52,7 @@ describe('a record is built before it is stored', () => {
       ...pilotFixture({ id: 'ignored' }),
       id: undefined,
       createdAt: undefined,
-      updatedAt: undefined,
+      updatedAt: undefined
     } as never)
 
     expect(useUnits.getState().get('pilot', created.id)).not.toBeNull()
@@ -67,12 +67,12 @@ describe('update keeps its contract through the reorder', () => {
       ...pilotFixture({ id: 'ignored' }),
       id: undefined,
       createdAt: undefined,
-      updatedAt: undefined,
+      updatedAt: undefined
     } as never)
 
     const updated = await store.update('pilot', created.id, { callsign: 'Renamed' } as never, {
       kind: 'manual',
-      source: 'test',
+      source: 'test'
     })
 
     expect(updated.callsign).toBe('Renamed')
@@ -85,7 +85,7 @@ describe('update keeps its contract through the reorder', () => {
       ...pilotFixture({ id: 'ignored' }),
       id: undefined,
       createdAt: undefined,
-      updatedAt: undefined,
+      updatedAt: undefined
     } as never)
 
     // `prepareUpdate` strict-parses before anything is written, so a patch the
@@ -94,7 +94,7 @@ describe('update keeps its contract through the reorder', () => {
     await expect(
       store.update('pilot', created.id, { callsign: 42 } as never, {
         kind: 'manual',
-        source: 'test',
+        source: 'test'
       })
     ).rejects.toThrow()
 

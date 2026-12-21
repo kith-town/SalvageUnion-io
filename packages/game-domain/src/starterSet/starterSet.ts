@@ -49,7 +49,7 @@ const BAY = {
   med: 'med-bay',
   pilot: 'pilot-bay',
   armoury: 'armoury',
-  cantina: 'cantina',
+  cantina: 'cantina'
 } as const
 
 // ---------------------------------------------------------------------------
@@ -73,7 +73,7 @@ function pilot(
     gameId: null,
     createdAt: SEED_TS,
     updatedAt: SEED_TS,
-    ...fields,
+    ...fields
   }
 }
 
@@ -88,7 +88,7 @@ function mech(
     gameId: null,
     createdAt: SEED_TS,
     updatedAt: SEED_TS,
-    ...fields,
+    ...fields
   }
 }
 
@@ -102,7 +102,7 @@ const CREW: readonly CrewMember[] = [
       equipment: ['handheld-riveting-gun', 'first-aid-kit'],
       motto: 'Mechs are not built in a day.',
       keepsake: 'Lucky Tooth',
-      background: 'Prodigy',
+      background: 'Prodigy'
     }),
     mech: mech({
       id: 'starter-mech-scrapper',
@@ -115,10 +115,10 @@ const CREW: readonly CrewMember[] = [
         'escape-hatch',
         'riveting-gun',
         'locomotion-system',
-        'rigging-arm',
+        'rigging-arm'
       ],
-      modules: ['comms-module', 'eggs-mayhem'],
-    }),
+      modules: ['comms-module', 'eggs-mayhem']
+    })
   },
   {
     pilot: pilot({
@@ -129,7 +129,7 @@ const CREW: readonly CrewMember[] = [
       equipment: ['improvised-explosive-device', 'heavy-duty-torch'],
       motto: 'Carpe diem!',
       keepsake: 'Walkman and tapes',
-      background: 'VIP',
+      background: 'VIP'
     }),
     mech: mech({
       id: 'starter-mech-spectrum',
@@ -137,8 +137,8 @@ const CREW: readonly CrewMember[] = [
       chassisRef: 'spectrum',
       startingPatternRef: 'pyrotechnic',
       systems: ['escape-hatch', 'locomotion-system', 'loudspeakers', 'fm-3-flamethrower'],
-      modules: ['comms-module', 'firewall', 'a-little-bit-rude', 'eggs-mayhem'],
-    }),
+      modules: ['comms-module', 'firewall', 'a-little-bit-rude', 'eggs-mayhem']
+    })
   },
   {
     pilot: pilot({
@@ -149,7 +149,7 @@ const CREW: readonly CrewMember[] = [
       equipment: ['handheld-riveting-gun', 'high-tensile-wire'],
       motto: 'Dance like nobody is watching.',
       keepsake: 'Leatherbound Journal',
-      background: 'Survivor',
+      background: 'Survivor'
     }),
     mech: mech({
       id: 'starter-mech-mule',
@@ -169,13 +169,13 @@ const CREW: readonly CrewMember[] = [
         'hydraulic-crusher',
         'floodlights',
         'locomotion-system',
-        'loudspeakers',
+        'loudspeakers'
       ],
       // The pre-gen sheet calls the Mule's second module "Cooling Module"; the
       // canonical Starter Set Parts Catalogue name is "Cooling Unit" (the heat
       // mirror of the Heating Unit) — resolved via its `cooling-unit` slug.
-      modules: ['comms-module', 'cooling-unit'],
-    }),
+      modules: ['comms-module', 'cooling-unit']
+    })
   },
   {
     pilot: pilot({
@@ -186,7 +186,7 @@ const CREW: readonly CrewMember[] = [
       equipment: ['heavy-duty-torch', 'salvaging-tools'],
       motto: 'Live and Let Live.',
       keepsake: 'Butterfly Earrings',
-      background: 'Hermit',
+      background: 'Hermit'
     }),
     mech: mech({
       id: 'starter-mech-bobcat',
@@ -197,15 +197,15 @@ const CREW: readonly CrewMember[] = [
         'riveting-gun',
         'locomotion-system',
         'high-pressure-hose',
-        'mining-rig',
+        'mining-rig'
       ],
-      modules: ['comms-module', 'survey-scanner'],
+      modules: ['comms-module', 'survey-scanner']
       // Derives naturally to its chassis stats (SP 11 / EP 8 / Heat 8), which
       // match the Starter Set Parts Catalogue (p.10) and the reference dataset.
       // The Reclamation-of-the-Wastes pre-gen sheet prints SP 10 / EP 10 / Heat 6
       // for this mech, but that contradicts the catalogue (and all five other
       // pre-gens match theirs) — a character-sheet misprint we do not follow.
-    }),
+    })
   },
   {
     pilot: pilot({
@@ -216,7 +216,7 @@ const CREW: readonly CrewMember[] = [
       equipment: ['improvised-melee-weapon', 'portable-comms-unit'],
       motto: 'Everything is impossible until it is done.',
       keepsake: 'Pack of smokes',
-      background: 'Freelancer',
+      background: 'Freelancer'
     }),
     mech: mech({
       id: 'starter-mech-mazona',
@@ -224,8 +224,8 @@ const CREW: readonly CrewMember[] = [
       chassisRef: 'mazona',
       startingPatternRef: 'pop',
       systems: ['escape-hatch', 'floodlights', 'mini-mortar'],
-      modules: ['comms-module', 'survey-scanner', 'zoom-optics'],
-    }),
+      modules: ['comms-module', 'survey-scanner', 'zoom-optics']
+    })
   },
   {
     pilot: pilot({
@@ -236,7 +236,7 @@ const CREW: readonly CrewMember[] = [
       equipment: ['first-aid-kit', 'improvised-firearm'],
       motto: 'Those who have a why can bear any how.',
       keepsake: "Snow's Dogtags",
-      background: 'Mercenary',
+      background: 'Mercenary'
     }),
     mech: mech({
       id: 'starter-mech-thresher',
@@ -244,9 +244,9 @@ const CREW: readonly CrewMember[] = [
       chassisRef: 'thresher',
       startingPatternRef: 'slugger',
       systems: ['chainsaw-arm', 'escape-hatch', 'locomotion-system', 'red-laser'],
-      modules: ['comms-module', 'self-destruct'],
-    }),
-  },
+      modules: ['comms-module', 'self-destruct']
+    })
+  }
 ]
 
 /** Pilot backstories (Reclamation of the Wastes sheets), keyed by pilot id. */
@@ -262,7 +262,7 @@ const PILOT_BIOS: Record<string, string> = {
   'starter-pilot-hotdog':
     "Hotdog is a match lit at both ends: he'll dive into a nest of Artls to save your skin, then not talk to you for a week for forgetting his drink order. In his youth he fell into the street-gang life of Neo-Nara, the home Arco of Sakura, gambling his life in high-speed Mazona races across the neon strip until he caught the eye of the notorious Black Steel gang.\n\nThe boss, Takeda, took Hotdog under his wing with driving and delivery jobs — but these soon became wetwork, and Hotdog used cheap thrills to forget, until the morning he was asked to drive Sunshine, Takeda's daughter. The two fell in love, and of course it ended messily. Hotdog fled into the wastes and has been running ever since, taking whatever jobs he could until Crawler #430 needed a Pilot for a scouting job. Now he finds solace in the wilds, watching the windswept steppes to support his crew.",
   'starter-pilot-razor':
-    "Razor and her life partner Snow were a Mech mercenary power couple for hire. They took whatever jobs the corpos offered, travelling far and wide across the Arcos of the wastes in hopes of earning enough DebtCredit to settle down and put the merc life behind them. They worked together sometimes, but were often apart for long, painful stretches.\n\nDuring one of these periods apart, Razor took a sabotage job against an Aeon agri convoy in the Verdant Crescent. Unbeknownst to her, Snow had taken the job to defend it. Under cover of night a deadly firefight of missiles and lasers was exchanged; when the dust settled, Razor approached to confirm the kill and found herself pulling Snow's body from the cockpit. She fell into a dark hole, drinking through her scrip until she hit rock bottom at a Union Cantina. After hearing her story, the crew invited Razor to stay on Crawler #430 — no questions asked, no work required — and she now has a new purpose as part of the salvaging crew.",
+    "Razor and her life partner Snow were a Mech mercenary power couple for hire. They took whatever jobs the corpos offered, travelling far and wide across the Arcos of the wastes in hopes of earning enough DebtCredit to settle down and put the merc life behind them. They worked together sometimes, but were often apart for long, painful stretches.\n\nDuring one of these periods apart, Razor took a sabotage job against an Aeon agri convoy in the Verdant Crescent. Unbeknownst to her, Snow had taken the job to defend it. Under cover of night a deadly firefight of missiles and lasers was exchanged; when the dust settled, Razor approached to confirm the kill and found herself pulling Snow's body from the cockpit. She fell into a dark hole, drinking through her scrip until she hit rock bottom at a Union Cantina. After hearing her story, the crew invited Razor to stay on Crawler #430 — no questions asked, no work required — and she now has a new purpose as part of the salvaging crew."
 }
 
 /**
@@ -275,41 +275,41 @@ const MECH_FLAVOR: Record<string, Pick<Mech, 'description' | 'appearance' | 'qui
       'Originally built by Bonesaw to support his wasteland community, this build bakes in a wide range of utility — it can salvage, repair, and even hack, all of which have proved useful to the crew of Crawler #430.',
     appearance: 'Rugged and well worn, covered in anti-corpo graffiti.',
     quirk:
-      'Multiple cockpit mods including a coffee dispenser, vibrating pilot chair, and concealed mini-fridge.',
+      'Multiple cockpit mods including a coffee dispenser, vibrating pilot chair, and concealed mini-fridge.'
   },
   'starter-mech-spectrum': {
     description:
       "Pickle's Spectrum was the real star of Drone.Trap. She would mix the entire set from the cockpit, pumping out beats alongside gouts of fire — while covertly hacking into and causing mayhem within whatever Arco she was performing in.",
     appearance: 'Glossy metallic black, with a jagged rainbow sprayed across it.',
     quirk:
-      'A series of RGB lights on the exterior that flash in time to the music played out of the loudspeaker.',
+      'A series of RGB lights on the exterior that flash in time to the music played out of the loudspeaker.'
   },
   'starter-mech-mule': {
     description:
       'The only Mech that survived the trade-caravan ambush, and the one Judge crawled out of. It is built to withstand anything the wastes throw at it and to haul cargo wherever it needs to go.',
     appearance: 'Battle-scarred and weatherworn.',
-    quirk: 'Bulky and oversized compared to other Mules.',
+    quirk: 'Bulky and oversized compared to other Mules.'
   },
   'starter-mech-bobcat': {
     description:
       "This build favours utility, with a mining rig that can dig holes in cave networks and create hiding places to weather long nights in the wastes. Though many assume Driftwood talking to Mr Dig means she's lost her marbles, the Mech can actually reply and has basic artificial intelligence — it's just shy, and will only speak when it's alone with Driftwood.",
     appearance:
       'Patches of maroon cloth and rags cover the chassis like a makeshift suit; Driftwood has painted a yellow smiley face on the underside of the magnet.',
-    quirk: 'Rudimentary AI personality (shy and introverted).',
+    quirk: 'Rudimentary AI personality (shy and introverted).'
   },
   'starter-mech-mazona': {
     description:
       'A build Hotdog favoured in Neon Strip races. Though using weapons directly against other Pilots was prohibited, the mortar — if timed right — can propel the Mazona forwards with the force of the explosion, acting as a speed bump to clear gaps and obstacles.',
     appearance: 'Sleek, monochrome, and aerodynamic.',
-    quirk: 'Hover function fumes multicoloured smoke.',
+    quirk: 'Hover function fumes multicoloured smoke.'
   },
   'starter-mech-thresher': {
     description:
       'Razor designed this Mech to get up close and personal with its dual chainsaw and laser. The Self-Destruct was added to feed her fantasies of explosive redemption in battle — at least Judge persuaded her to include the Escape Hatch.',
     appearance:
       'Mil-Tech, clean and built for purpose, with a series of jagged tally marks from its own chainsaw arm counting confirmed kills.',
-    quirk: 'Grinding, loud gears — especially the cacophonous reverb of the chainsaw.',
-  },
+    quirk: 'Grinding, loud gears — especially the cacophonous reverb of the chainsaw.'
+  }
 }
 
 /**
@@ -321,14 +321,14 @@ function portrait(id: string): Photo {
   return { kind: 'asset', path: `starter-set/pilots/${id.replace('starter-pilot-', '')}.webp` }
 }
 
-export const STARTER_PILOTS: readonly Pilot[] = CREW.map((c) => ({
+export const STARTER_PILOTS: readonly Pilot[] = CREW.map(c => ({
   ...c.pilot,
   description: PILOT_BIOS[c.pilot.id],
-  photo: portrait(c.pilot.id),
+  photo: portrait(c.pilot.id)
 }))
-export const STARTER_MECHS: readonly Mech[] = CREW.map((c) => ({
+export const STARTER_MECHS: readonly Mech[] = CREW.map(c => ({
   ...c.mech,
-  ...MECH_FLAVOR[c.mech.id],
+  ...MECH_FLAVOR[c.mech.id]
 }))
 
 // ---------------------------------------------------------------------------
@@ -362,7 +362,7 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: 'f99d2c89-3bd5-4573-a7d0-1b608f93467b',
     keepsake: 'Harmonica',
     mottoId: 'f64fd72a-ae30-4712-b36b-3c690c98ccb0',
-    motto: 'An ounce of prevention is worth a pound of cure.',
+    motto: 'An ounce of prevention is worth a pound of cure.'
   },
   {
     ref: BAY.mech,
@@ -370,7 +370,7 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: 'f94dcbf5-5fa4-4a77-9fe1-1c96ff4a4a32',
     keepsake: 'Dog Tags',
     mottoId: 'aced717b-0856-4c79-adea-fd3f071c9e3c',
-    motto: 'Salvagers know nothing is truly lost.',
+    motto: 'Salvagers know nothing is truly lost.'
   },
   {
     ref: BAY.armament,
@@ -378,7 +378,7 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: '937d3b47-62ce-4325-8ec8-6c17d87214d6',
     keepsake: 'Cloth Patch',
     mottoId: '8c492816-24f1-4f92-b7ed-43005d4356cf',
-    motto: 'Everything is impossible until it is done.',
+    motto: 'Everything is impossible until it is done.'
   },
   {
     ref: BAY.crafting,
@@ -386,7 +386,7 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: '1c5d1210-e24e-4a59-8fd9-959ead68ecfc',
     keepsake: 'Polaroid Picture',
     mottoId: '6ef37fd2-b0f4-4fc8-852a-ff6cf4b9d41f',
-    motto: 'Failure is the mother of success.',
+    motto: 'Failure is the mother of success.'
   },
   {
     ref: BAY.trading,
@@ -394,7 +394,7 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: 'b2c50eed-15b2-461a-8bbe-0e88a8064a30',
     keepsake: 'Butterfly Earrings',
     mottoId: '915e31d0-b796-4686-9550-b6d1d0b20a68',
-    motto: 'Live and let live.',
+    motto: 'Live and let live.'
   },
   {
     ref: BAY.med,
@@ -402,7 +402,7 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: '996ccad4-076e-4fba-948d-012fa1e3ae12',
     keepsake: 'Leather Journal',
     mottoId: 'df6503ae-9e91-4caf-9d2b-af3d3a91f65f',
-    motto: 'The grass is greener where you water it.',
+    motto: 'The grass is greener where you water it.'
   },
   {
     ref: BAY.pilot,
@@ -410,7 +410,7 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: '4f0b6a75-252e-474a-a253-8f06b0e48c19',
     keepsake: 'Silver Pendant',
     mottoId: 'cb86391d-6013-4263-a46c-1a47434b36dd',
-    motto: 'Carpe diem!',
+    motto: 'Carpe diem!'
   },
   {
     ref: BAY.armoury,
@@ -418,7 +418,7 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: '9781ac99-9355-4bf8-b4f7-31180175518b',
     keepsake: 'M2 Racing Mug',
     mottoId: 'ff881e9b-344e-4cd4-83aa-48defd4132a5',
-    motto: 'No job too big!',
+    motto: 'No job too big!'
   },
   {
     ref: BAY.cantina,
@@ -426,7 +426,7 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: 'f20e995b-a503-4689-b64c-49c26f5bbadd',
     keepsake: 'Walkman',
     mottoId: '71d45c7a-2865-40c9-8ff0-cff86665c300',
-    motto: 'Be kind, for everyone you meet is fighting a hard battle.',
+    motto: 'Be kind, for everyone you meet is fighting a hard battle.'
   },
   {
     ref: BAY.storage,
@@ -434,8 +434,8 @@ const BAY_CREW: readonly BayCrew[] = [
     keepsakeId: '0d51ae6a-e98d-4696-bb17-52b220e4459b',
     keepsake: 'Peach Lipstick',
     mottoId: '4f73538b-dbad-474a-8303-f0c4cb1d80d2',
-    motto: 'Keep it secret, keep it safe.',
-  },
+    motto: 'Keep it secret, keep it safe.'
+  }
 ]
 
 /** The Exploratory type's Wasteland Explorer NPC — Keepsake/Motto choice ids. */
@@ -458,21 +458,21 @@ const STARTER_CRAWLER: Crawler = {
   // systems[] and are surfaced as Armament-Bay weapons by the crawler wizard
   // (capped at one for a non-Battle crawler). Mini Mortar is Tenacity's mount.
   systems: ['mini-mortar'],
-  crawlerBays: BAY_CREW.map((c) => ({ bayRef: c.ref, npcName: c.npcName, npcCurrentHP: 4 })),
+  crawlerBays: BAY_CREW.map(c => ({ bayRef: c.ref, npcName: c.npcName, npcCurrentHP: 4 })),
   // Keepsake/Motto for each bay NPC (keyed by bay slug) plus the Wasteland
   // Explorer (keyed by the crawler-type slug) — freeform choice selections.
   bayChoices: {
     ...Object.fromEntries(
-      BAY_CREW.map((c) => [c.ref, { [c.keepsakeId]: [c.keepsake], [c.mottoId]: [c.motto] }])
+      BAY_CREW.map(c => [c.ref, { [c.keepsakeId]: [c.keepsake], [c.mottoId]: [c.motto] }])
     ),
     [EXPLORATORY_TYPE]: {
       [WASTELAND_KEEPSAKE_ID]: ['Snowglobe'],
-      [WASTELAND_MOTTO_ID]: ['The early bird gets the worm.'],
-    },
+      [WASTELAND_MOTTO_ID]: ['The early bird gets the worm.']
+    }
   },
   gameId: null,
   createdAt: SEED_TS,
-  updatedAt: SEED_TS,
+  updatedAt: SEED_TS
 }
 
 export const STARTER_CRAWLERS: readonly Crawler[] = [STARTER_CRAWLER]
@@ -490,20 +490,20 @@ export const STARTER_SOFT_LINKS: readonly SoftLink[] = CREW.flatMap(({ pilot: p,
     from: { type: 'mech' as const, id: m.id },
     to: { type: 'pilot' as const, id: p.id },
     type: 'mech-to-pilot' as const,
-    createdAt: SEED_TS,
+    createdAt: SEED_TS
   },
   {
     id: `starter-link-crew-${p.id}`,
     from: { type: 'pilot' as const, id: p.id },
     to: { type: 'crawler' as const, id: STARTER_CRAWLER_ID },
     type: 'pilot-to-crawler' as const,
-    createdAt: SEED_TS,
+    createdAt: SEED_TS
   },
   {
     id: `starter-link-bay-${m.id}`,
     from: { type: 'mech' as const, id: m.id },
     to: { type: 'crawler' as const, id: STARTER_CRAWLER_ID },
     type: 'mech-to-crawler' as const,
-    createdAt: SEED_TS,
-  },
+    createdAt: SEED_TS
+  }
 ])

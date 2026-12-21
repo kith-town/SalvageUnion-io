@@ -21,14 +21,14 @@ const companion: PartnerInstance = {
   name: 'Rex',
   systems: [],
   modules: [],
-  conditions: [],
+  conditions: []
 } as PartnerInstance
 
 function renderCard(readOnly = false) {
   const pilot = pilotFixture({
     id: 'pilot-1',
     equipment: ['mecha-companion'],
-    partners: [companion],
+    partners: [companion]
   })
   const update = mock(async () => pilot)
   const store = makeSingleUnitStore('pilot', pilot, { update })

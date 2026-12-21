@@ -19,10 +19,10 @@ export const Route = createFileRoute('/encounters/$id')({
     await Promise.all([useEncounters.getState().hydrate(), usePatterns.getState().hydrate()])
   },
   head: () => ({
-    meta: [{ title: areaTitle(routesCopy('mediatorsKit'), routesCopy('encounter')) }],
+    meta: [{ title: areaTitle(routesCopy('mediatorsKit'), routesCopy('encounter')) }]
   }),
   component: EncounterRoute,
-  pendingComponent: RosterSkeleton,
+  pendingComponent: RosterSkeleton
 })
 
 function EncounterRoute() {

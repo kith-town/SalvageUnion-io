@@ -22,7 +22,7 @@ import {
   SearchField,
   Segmented,
   SegmentedOption,
-  SlabSection,
+  SlabSection
 } from '../components/index'
 import { playCopy } from '../messages/play'
 import { momentCopy } from '../messages/play-moment'
@@ -45,7 +45,7 @@ export function PlayEntryList({
   entries,
   play,
   actions,
-  label,
+  label
 }: {
   entries: readonly ListEntry[]
   play: Play
@@ -54,7 +54,7 @@ export function PlayEntryList({
 }) {
   return (
     <MiniGrid label={label} play>
-      {entries.map((entry) => (
+      {entries.map(entry => (
         <PlayActionEntry key={entry.key} entry={entry} play={play} actions={actions} />
       ))}
     </MiniGrid>
@@ -66,7 +66,7 @@ export function PlayAwayGroup({
   title,
   entries,
   play,
-  actions,
+  actions
 }: {
   title: string
   entries: readonly ListEntry[]
@@ -84,7 +84,7 @@ export function PlayAwayGroup({
 /** The seat names an action this list no longer has: say so, and let it go. */
 export function PlayOrphanResolve({ actions }: { actions: PlayActions }) {
   const { resolve, resolvingKey, resolvingUntouched } = actions
-  const entry = actions.entries.find((e) => e.key === resolvingKey)
+  const entry = actions.entries.find(e => e.key === resolvingKey)
   // A Use that was only opened, whose action then left the hand (the player
   // switched to Downtime): nothing was rolled or spent, so there is nothing to
   // say. It closes, where a note and a Clear button would stay for no reason.
@@ -142,7 +142,7 @@ export function PlayActionsTools({ actions, find }: { actions: PlayActions; find
         </Suspense>
       )}
       <Segmented label={playCopy('filterActionsByType')} size="compact">
-        {TYPE_FILTERS.map((type) => (
+        {TYPE_FILTERS.map(type => (
           <SegmentedOption
             key={type}
             pressed={actions.filter === type}
@@ -158,7 +158,7 @@ export function PlayActionsTools({ actions, find }: { actions: PlayActions; find
           aria-keyshortcuts="/"
           placeholder={playCopy('find')}
           value={actions.find}
-          onChange={(event) => actions.setFind(event.target.value)}
+          onChange={event => actions.setFind(event.target.value)}
           containerClassName="su-play-act-find"
         />
       )}
@@ -176,21 +176,21 @@ type Group = { key: 'again' | 'actions' | 'controls'; label: string; entries: Li
  * left out.
  */
 function onHandGroups(onHand: readonly ListEntry[], again: string | null): Group[] {
-  const first = onHand.find((entry) => entry.kind === 'action' && entry.key === again)
+  const first = onHand.find(entry => entry.kind === 'action' && entry.key === again)
   const groups: Group[] = [
     { key: 'again', label: momentCopy('again'), entries: first === undefined ? [] : [first] },
     {
       key: 'actions',
       label: playCopy('actions'),
-      entries: onHand.filter((entry) => entry.kind === 'action' && entry !== first),
+      entries: onHand.filter(entry => entry.kind === 'action' && entry !== first)
     },
     {
       key: 'controls',
       label: playCopy('reactorAndMount'),
-      entries: onHand.filter((entry) => entry.kind !== 'action'),
-    },
+      entries: onHand.filter(entry => entry.kind !== 'action')
+    }
   ]
-  return groups.filter((group) => group.entries.length > 0)
+  return groups.filter(group => group.entries.length > 0)
 }
 
 export function PlayActionsList({
@@ -198,7 +198,7 @@ export function PlayActionsList({
   actions,
   head,
   except = null,
-  again = null,
+  again = null
 }: {
   play: Play
   actions: PlayActions
@@ -210,7 +210,7 @@ export function PlayActionsList({
   again?: string | null
 }) {
   const groups = onHandGroups(
-    actions.onHand.filter((entry) => entry.key !== except),
+    actions.onHand.filter(entry => entry.key !== except),
     again
   )
   // The on-hand list is one Tab stop, the arrows between its actions (r7 B8).
@@ -236,7 +236,7 @@ export function PlayActionsList({
         <EmptyState variant="inline" body={playCopy('nothingOnHandMatches')} />
       ) : (
         <div ref={listRef} className="su-play-timings">
-          {groups.map((group) =>
+          {groups.map(group =>
             // The actions sit under the column's own "Actions": no second heading.
             group.key === 'actions' ? (
               <PlayEntryList

@@ -34,7 +34,7 @@ function view(over: Partial<Resolving> = {}, controls: Partial<Resolving['contro
       applyDisabled: true,
       onApply: () => undefined,
       onClear: () => undefined,
-      ...controls,
+      ...controls
     },
     roll: null,
     applied: false,
@@ -43,7 +43,7 @@ function view(over: Partial<Resolving> = {}, controls: Partial<Resolving['contro
     closesItself: null,
     progressed: false,
     held: false,
-    ...over,
+    ...over
   }
   return resolve
 }
@@ -57,9 +57,9 @@ function rolled(band: string, onPush: () => void) {
         bandRange: '',
         bandLabel: band,
         bandSummary: '',
-        destructive: false,
+        destructive: false
       },
-      nothingToApply: true,
+      nothingToApply: true
     },
     { push: { disabled: false, pushed: false, heat: 2, onPush } }
   )

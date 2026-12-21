@@ -16,13 +16,13 @@ import type {
   RefMetaEntity,
   RefObjectAnyPattern,
   RefObjectChoice,
-  RefObjectContentBlock,
+  RefObjectContentBlock
 } from 'salvageunion-reference'
 import {
   extractVisibleActions,
   getChoices,
   isAbility,
-  resolveGrantedEntities,
+  resolveGrantedEntities
 } from 'salvageunion-reference'
 import type { Size } from '../../../styles/sizing'
 import { BonusPerTechLevel } from './BonusPerTechLevel'
@@ -44,7 +44,7 @@ import type {
   NestedCard,
   ReferenceCardEntity,
   ReferenceEntityCardHideConfig,
-  ReferenceEntityCardProps,
+  ReferenceEntityCardProps
 } from './referenceEntityCardTypes'
 import { damagedEffectOf } from './whenDamaged.model'
 
@@ -127,7 +127,7 @@ export function resolveBodyProse(input: CardBodyInput) {
     selections,
     onSelectionChange,
     showChassisAbility,
-    NestedCard,
+    NestedCard
   } = input
   const editableChoices = !!onSelectionChange
   const isPattern = !!pattern
@@ -138,8 +138,8 @@ export function resolveBodyProse(input: CardBodyInput) {
   const isGrantingAbility = isAbility(entity) && granted.length > 0
   // Everything the granted cards print: their own prose and their actions'.
   const grantedText = granted
-    .flatMap((g) => [g, ...(extractVisibleActions(g) ?? [])])
-    .flatMap((g) => ('content' in g && Array.isArray(g.content) ? g.content : []))
+    .flatMap(g => [g, ...(extractVisibleActions(g) ?? [])])
+    .flatMap(g => ('content' in g && Array.isArray(g.content) ? g.content : []))
     .map(blockPlainText)
     .join('\n')
   const ownContent = 'content' in entity ? entity.content : undefined
@@ -162,7 +162,7 @@ export function resolveBodyProse(input: CardBodyInput) {
     depth,
     isGrantingAbility,
     foldedAction,
-    droneLoadout,
+    droneLoadout
   })
   const showImage = !!assetUrl && !hide?.image
   const rawBodyContent = isTitanicMeta ? titanicBodyContent : content
@@ -172,7 +172,7 @@ export function resolveBodyProse(input: CardBodyInput) {
   // A granting ability folds no action, but its self-action's rule is still
   // its own; `resolveBodyBlocks` keeps what the granted card does not print.
   const grantingSelfContent = isGrantingAbility
-    ? extractVisibleActions(entity)?.find((a) => a.name === entityName)?.content
+    ? extractVisibleActions(entity)?.find(a => a.name === entityName)?.content
     : undefined
   const resolvedBody = resolveBodyBlocks({
     content: rawBodyContent,
@@ -182,14 +182,14 @@ export function resolveBodyProse(input: CardBodyInput) {
     alwaysShow: isPattern || isTitanicMeta,
     isGrantingAbility,
     grantedText,
-    entityName,
+    entityName
   })
   // NO REPEATED PROSE: a nested child hides what its parent already prints.
   const bodyBlocks = hideShownProse(
     resolvedBody.bodyBlocks,
     shownProse,
     resolvedChassisName
-  ).filter((block) => !(hide?.flavor && block.type === 'flavor'))
+  ).filter(block => !(hide?.flavor && block.type === 'flavor'))
   const showBody = resolvedBody.showBody && bodyBlocks.length > 0
 
   const choiceIsEmpty = (c: RefObjectChoice) => choiceRendersNothing(c, editableChoices, selections)
@@ -200,7 +200,7 @@ export function resolveBodyProse(input: CardBodyInput) {
     compact,
     chassisName: resolvedChassisName,
     toneColor: tone.bgColor ?? tone.bg,
-    ...(onPage ? { fontSize: 'inherit' } : readable ? { fontSize: 'sm' } : {}),
+    ...(onPage ? { fontSize: 'inherit' } : readable ? { fontSize: 'sm' } : {})
   }
 
   // BONUS PER TECH LEVEL — anchored INLINE at the prose that describes it.
@@ -208,7 +208,7 @@ export function resolveBodyProse(input: CardBodyInput) {
     'bonusPerTechLevel' in entity && entity.bonusPerTechLevel ? entity.bonusPerTechLevel : undefined
   const bonusCellList: BonusCell[] = [
     ...(bonusPerTechLevel ? bonusCells(bonusPerTechLevel) : []),
-    ...dataValueBonuses,
+    ...dataValueBonuses
   ]
   const bonusNode: ReactNode =
     bonusCellList.length > 0 ? (
@@ -238,7 +238,7 @@ export function resolveBodyProse(input: CardBodyInput) {
   // (a drone's A.I. Personality, under the ability that names it) is not
   // offered again.
   const bodyChoices = entityChoices.filter(
-    (choice) => !shownProse?.includes(choiceKey(choice.name, resolvedChassisName))
+    choice => !shownProse?.includes(choiceKey(choice.name, resolvedChassisName))
   )
   const anchoredBlocks: AnchoredContentBlock[] = [...bodyBlocks]
   if (!hide?.choices) anchorChoiceMarkers(anchoredBlocks, bodyChoices)
@@ -253,7 +253,7 @@ export function resolveBodyProse(input: CardBodyInput) {
     renderChoice: renderChoiceRegion,
     bonusNode,
     bonusAnchored,
-    prose,
+    prose
   })
 
   // The LEAD — the hint as the body's first paragraph (unless the body
@@ -262,7 +262,7 @@ export function resolveBodyProse(input: CardBodyInput) {
     leadHint &&
     !hide?.content &&
     !hide?.lead &&
-    !bodyBlocks.some((b) => blockPlainText(b).startsWith(leadHint))
+    !bodyBlocks.some(b => blockPlainText(b).startsWith(leadHint))
       ? [{ type: 'paragraph', value: leadHint }]
       : []
 
@@ -270,18 +270,18 @@ export function resolveBodyProse(input: CardBodyInput) {
   // A builder pick shows the chassis ability under the picker's `hide.actions`.
   const inlineActionEntities: ReferenceCardEntity[] = [
     ...(!hide?.actions || showChassisAbility ? sections.chassisAbilityEntities : []),
-    ...(!hide?.actions ? [...sections.gridActions, ...sections.titanicActions] : []),
+    ...(!hide?.actions ? [...sections.gridActions, ...sections.titanicActions] : [])
   ]
   const printedProse = [
     ...leadBlocks,
     ...bodyBlocks,
-    ...inlineActionEntities.flatMap((a) => ('content' in a && a.content ? a.content : [])),
+    ...inlineActionEntities.flatMap(a => ('content' in a && a.content ? a.content : []))
   ]
-    .map((b) => proseKey(blockPlainText(b), resolvedChassisName))
-    .filter((key) => key.length > 0)
+    .map(b => proseKey(blockPlainText(b), resolvedChassisName))
+    .filter(key => key.length > 0)
     .concat(
-      [...entityChoices, ...inlineActionEntities.flatMap((a) => getChoices(a) ?? [])].map(
-        (choice) => choiceKey(choice.name, resolvedChassisName)
+      [...entityChoices, ...inlineActionEntities.flatMap(a => getChoices(a) ?? [])].map(choice =>
+        choiceKey(choice.name, resolvedChassisName)
       )
     )
 
@@ -297,7 +297,7 @@ export function resolveBodyProse(input: CardBodyInput) {
     entityName,
     chassisName: resolvedChassisName,
     shownProse: printedProse,
-    NestedCard: NestedCard,
+    NestedCard: NestedCard
   }
   return {
     ...sections,
@@ -309,7 +309,7 @@ export function resolveBodyProse(input: CardBodyInput) {
     bodyNodes,
     leadBlocks,
     inlineActionEntities,
-    nestedHost,
+    nestedHost
   }
 }
 

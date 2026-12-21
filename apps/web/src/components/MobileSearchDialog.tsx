@@ -23,7 +23,7 @@ const VIEWPORT = {
   flexDirection: 'column',
   inset: 0,
   position: 'fixed',
-  zIndex: layer.overlay,
+  zIndex: layer.overlay
 } satisfies CSSProperties
 
 /** The sheet: the title row over the hosted search. `.su-drawer` slides it. */
@@ -32,19 +32,19 @@ const POPUP = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[12],
-  padding: space[16],
+  padding: space[16]
 } satisfies CSSProperties
 
 const TITLE_ROW = {
   alignItems: 'center',
   display: 'flex',
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 const TITLE = {
   color: color.ink,
   fontSize: fontSize.body,
-  lineHeight: 'calc(1.25 / 0.875)',
+  lineHeight: 'calc(1.25 / 0.875)'
 } satisfies CSSProperties
 const TITLE_CAPS = capsLabel()
 
@@ -56,7 +56,7 @@ const TITLE_CAPS = capsLabel()
 const TRIGGER = {
   borderColor: 'transparent',
   borderRadius: radius.card,
-  color: 'var(--su-bar-fg)',
+  color: 'var(--su-bar-fg)'
 } satisfies CSSProperties
 
 /**

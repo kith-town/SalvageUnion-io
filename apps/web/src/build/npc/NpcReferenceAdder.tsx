@@ -30,7 +30,7 @@ function actionOrigin(action: { name: string; actionSource?: string }): string |
   const owner = readReference(
     'ReferenceAdder.origin',
     () =>
-      SalvageUnionReference.findIn(schema, (entity) => {
+      SalvageUnionReference.findIn(schema, entity => {
         const actions = (entity as { actions?: unknown }).actions
         return Array.isArray(actions) && actions.includes(action.name)
       }),
@@ -45,7 +45,7 @@ export function ReferenceAdder({
   carriedActions,
   carriedTraits,
   onAction,
-  onTrait,
+  onTrait
 }: {
   carriedActions: readonly string[]
   carriedTraits: readonly string[]
@@ -61,15 +61,15 @@ export function ReferenceAdder({
       () => SalvageUnionReference.Actions.all(),
       []
     )
-      .filter((a) => a.name.toLowerCase().includes(q))
-      .map((a) => ({ kind: 'Action' as const, name: a.name, from: actionOrigin(a) }))
+      .filter(a => a.name.toLowerCase().includes(q))
+      .map(a => ({ kind: 'Action' as const, name: a.name, from: actionOrigin(a) }))
     const traits = readReference(
       'ReferenceAdder.traits',
       () => SalvageUnionReference.Traits.all(),
       []
     )
-      .filter((t) => t.name.toLowerCase().includes(q))
-      .map((t) => ({ kind: 'Trait' as const, name: t.name, from: null }))
+      .filter(t => t.name.toLowerCase().includes(q))
+      .map(t => ({ kind: 'Trait' as const, name: t.name, from: null }))
     return [...traits, ...actions].slice(0, 8)
   }, [q])
 
@@ -79,7 +79,7 @@ export function ReferenceAdder({
         aria-label={npcCopy('addAnActionOrTrait')}
         placeholder={npcCopy('addAnActionOrTrait')}
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={e => setQuery(e.target.value)}
       />
       {q.length >= 2 && matches.length === 0 && (
         <p role="status" style={NONE}>
@@ -88,7 +88,7 @@ export function ReferenceAdder({
       )}
       {matches.length > 0 && (
         <ul style={LIST} aria-label={npcCopy('matches')}>
-          {matches.map((m) => {
+          {matches.map(m => {
             const slug = m.kind === 'Action' ? npcActionSlug(m.name) : m.name
             const has =
               m.kind === 'Action' ? carriedActions.includes(slug) : carriedTraits.includes(m.name)

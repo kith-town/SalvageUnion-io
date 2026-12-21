@@ -27,7 +27,7 @@ function shelf(): AccountRoomLogic {
       units: [{ kind: 'mech', id: 'm1', body: bodies.mech('m1') as Record<string, unknown> }],
       links: [],
       seats: [],
-      records: [],
+      records: []
     },
     AT
   )
@@ -60,11 +60,11 @@ describe('counting one build', () => {
   const sharedBy = (maker: string | null): SharedDb =>
     ({
       prepare: () => ({
-        bind: () => ({ first: async () => (maker === null ? null : { owner_id: maker }) }),
-      }),
+        bind: () => ({ first: async () => (maker === null ? null : { owner_id: maker }) })
+      })
     }) as never
 
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
   /** A room that holds the pattern or does not, recording what it counted. */
   function counter(holds: boolean) {
@@ -74,7 +74,7 @@ describe('counting one build', () => {
       countBuild: (patternId: string, builder: string) => {
         if (holds) counted.push(`${patternId} by ${builder}`)
         return holds
-      },
+      }
     }
   }
 
@@ -84,7 +84,7 @@ describe('counting one build', () => {
     countPatternBuild(
       here,
       sharedBy('d-maker'),
-      (maker) => {
+      maker => {
         asked.push(maker)
         return { countBuild: async () => true }
       },
@@ -102,7 +102,7 @@ describe('counting one build', () => {
     countPatternBuild(
       counter(false),
       sharedBy('d-maker'),
-      (maker) => {
+      maker => {
         asked.push(maker)
         return { countBuild: async (id, builder) => makers.countBuild(id, builder) }
       },
@@ -120,7 +120,7 @@ describe('counting one build', () => {
       countPatternBuild(
         counter(false),
         sharedBy(maker),
-        (home) => {
+        home => {
           asked.push(home)
           return { countBuild: async () => true }
         },
@@ -137,7 +137,7 @@ describe('counting one build', () => {
     countPatternBuild(
       counter(false),
       undefined,
-      (maker) => {
+      maker => {
         asked.push(maker)
         return { countBuild: async () => true }
       },
@@ -153,7 +153,7 @@ describe('counting one build', () => {
     const broken = {
       countBuild: () => {
         throw new Error('room down')
-      },
+      }
     }
     expect(() =>
       countPatternBuild(

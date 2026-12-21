@@ -33,8 +33,8 @@ describe('resolveGuideSteps', () => {
     const resolved = resolveGuideSteps(salvaging)
     const prose = resolved
       .flatMap(({ step }) => step.content ?? [])
-      .filter((block) => typeof block.value === 'string')
-      .map((block) => String(block.value))
+      .filter(block => typeof block.value === 'string')
+      .map(block => String(block.value))
       .join(' ')
     expect(prose.length).toBeGreaterThan(2000)
   })
@@ -86,7 +86,7 @@ describe('resolveGuideSteps', () => {
 })
 
 function step0Names(entities: { name?: string }[] | undefined): string[] {
-  return (entities ?? []).map((e) => e.name ?? '')
+  return (entities ?? []).map(e => e.name ?? '')
 }
 
 describe('matchesFilter', () => {
@@ -111,7 +111,7 @@ describe('matchesFilter', () => {
 
 describe('enrichForFiltering', () => {
   const abilityIn = (pick: (tree: string) => boolean) => {
-    const ability = SalvageUnionReference.Abilities.all().find((a) => pick(a.tree))
+    const ability = SalvageUnionReference.Abilities.all().find(a => pick(a.tree))
     if (!ability) throw new Error('no ability in the reference set matches')
     return ability
   }
@@ -119,16 +119,16 @@ describe('enrichForFiltering', () => {
   it('classifies an ability tree as core when a class lists it', () => {
     const coreTrees = new Set(
       SalvageUnionReference.Classes.all().flatMap(
-        (c) => (c as { coreTrees?: string[] }).coreTrees ?? []
+        c => (c as { coreTrees?: string[] }).coreTrees ?? []
       )
     )
-    const enriched = enrichForFiltering(abilityIn((tree) => coreTrees.has(tree)))
+    const enriched = enrichForFiltering(abilityIn(tree => coreTrees.has(tree)))
     expect(enriched.treeType).toBe('core')
   })
 
   it('classifies Generic and Legendary trees', () => {
-    expect(enrichForFiltering(abilityIn((tree) => tree === 'Generic')).treeType).toBe('generic')
-    expect(enrichForFiltering(abilityIn((tree) => tree.startsWith('Legendary'))).treeType).toBe(
+    expect(enrichForFiltering(abilityIn(tree => tree === 'Generic')).treeType).toBe('generic')
+    expect(enrichForFiltering(abilityIn(tree => tree.startsWith('Legendary'))).treeType).toBe(
       'legendary'
     )
   })

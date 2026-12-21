@@ -5,14 +5,14 @@ import {
   bookPattern,
   chassisWithPatterns,
   isStartingBookPattern,
-  mechFromBookPattern,
+  mechFromBookPattern
 } from '../bookPatterns'
 
 describe('book patterns', () => {
   test('every chassis that prints a pattern is offered, above Tech 1 too', () => {
     const pool = chassisWithPatterns()
-    expect(pool.some((c) => typeof c.techLevel === 'number' && c.techLevel > 1)).toBe(true)
-    expect(pool.every((c) => c.patterns.length > 0)).toBe(true)
+    expect(pool.some(c => typeof c.techLevel === 'number' && c.techLevel > 1)).toBe(true)
+    expect(pool.every(c => c.patterns.length > 0)).toBe(true)
   })
 
   test('a pattern is found by its slugs; a wrong one is nothing', () => {
@@ -33,10 +33,10 @@ describe('book patterns', () => {
     expect(mech.name).toBe('Crusher 1')
     expect(mech.chassisRef).toBe('mule')
     expect(mech.systems).toEqual(
-      pattern.systems.flatMap((s) => new Array<string>(s.count ?? 1).fill(nameToSlug(s.name)))
+      pattern.systems.flatMap(s => new Array<string>(s.count ?? 1).fill(nameToSlug(s.name)))
     )
     expect(mech.modules).toEqual(
-      pattern.modules.flatMap((m) => new Array<string>(m.count ?? 1).fill(nameToSlug(m.name)))
+      pattern.modules.flatMap(m => new Array<string>(m.count ?? 1).fill(nameToSlug(m.name)))
     )
   })
 })

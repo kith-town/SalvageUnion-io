@@ -80,8 +80,8 @@ export type ReplicaView = { readonly [T in Table as NameOf<T>]: readonly RowOf<T
   readonly hydrated: { readonly [T in Table as NameOf<T>]: boolean }
 }
 
-const held = new Map<Table, Map<string, Held>>(TABLES.map((t) => [t, new Map()]))
-let arrived = Object.fromEntries(TABLES.map((t) => [t, false])) as Record<Table, boolean>
+const held = new Map<Table, Map<string, Held>>(TABLES.map(t => [t, new Map()]))
+let arrived = Object.fromEntries(TABLES.map(t => [t, false])) as Record<Table, boolean>
 let view: ReplicaView | null = null
 /** Each table's rows as last read, rebuilt only when one of its rows changed. */
 const tableViews = new Map<Table, readonly unknown[]>()
@@ -143,7 +143,7 @@ function parse<T extends Table>(table: T, row: unknown): RowOf<T> | null {
   // disagreement worth reporting; the rest of the answer still arrives.
   captureException(
     new Error(`[replica] Cannot hold a row of "${table}": it does not parse`, {
-      cause: result.error,
+      cause: result.error
     })
   )
   return null
@@ -168,7 +168,7 @@ function newer(served: Served, current: Held | undefined): boolean {
  * the answer left out, dropping a row no scope still claims.
  */
 export function serve(scope: Scope, tables: readonly Table[], served: readonly Served[]): void {
-  const seen = new Map<Table, Set<string>>(tables.map((t) => [t, new Set()]))
+  const seen = new Map<Table, Set<string>>(tables.map(t => [t, new Set()]))
   for (const s of served) {
     const id = (s.row as { id?: unknown } | null)?.id
     if (typeof id !== 'string') continue
@@ -200,7 +200,7 @@ export function serve(scope: Scope, tables: readonly Table[], served: readonly S
       else put(table, id, { ...current, scopes })
     }
   }
-  arrived = { ...arrived, ...Object.fromEntries(tables.map((t) => [t, true])) }
+  arrived = { ...arrived, ...Object.fromEntries(tables.map(t => [t, true])) }
   view = null
   commit()
   for (const listener of [...listeners]) listener()
@@ -212,8 +212,8 @@ function scopesOfWrite(table: Table, row: { id: string }): Scope[] {
   // A room serves a link with the units it joins: it takes their scopes.
   if (table === 'softLink') {
     const link = row as SoftLink
-    const ends = [link.from, link.to].flatMap((end) => [
-      ...(tableOf(end.type as Table).get(end.id)?.scopes ?? []),
+    const ends = [link.from, link.to].flatMap(end => [
+      ...(tableOf(end.type as Table).get(end.id)?.scopes ?? [])
     ])
     return ends.length > 0 ? [...new Set(ends)] : ['account']
   }
@@ -238,7 +238,7 @@ export function hold<T extends Table>(
     version: version?.version,
     headSeq: version?.headSeq ?? current?.headSeq,
     owner: current?.owner,
-    scopes,
+    scopes
   })
   commit()
   return row
@@ -256,7 +256,7 @@ export function holdAll(
       version: p.version,
       headSeq: p.headSeq ?? current?.headSeq,
       owner: current?.owner,
-      scopes,
+      scopes
     })
   }
   commit()
@@ -285,7 +285,7 @@ export function restore(
   let any = false
   for (const r of rows) {
     const table = held.get(r.table)
-    const scopes = r.scopes.filter((s) => s === 'account' || s.startsWith('game:'))
+    const scopes = r.scopes.filter(s => s === 'account' || s.startsWith('game:'))
     if (table === undefined || table.has(r.id) || scopes.length === 0) continue
     tableViews.delete(r.table)
     table.set(r.id, {
@@ -293,7 +293,7 @@ export function restore(
       version: r.version,
       headSeq: r.headSeq,
       owner: r.owner,
-      scopes: new Set(scopes),
+      scopes: new Set(scopes)
     })
     any = true
   }
@@ -339,8 +339,8 @@ export function rowsOf<T extends Table>(
   table: T
 ): { row: RowOf<T>; owner: string | null }[] {
   return [...tableOf(table).values()]
-    .filter((h) => h.scopes.has(scope))
-    .map((h) => ({ row: h.row as RowOf<T>, owner: h.owner ?? null }))
+    .filter(h => h.scopes.has(scope))
+    .map(h => ({ row: h.row as RowOf<T>, owner: h.owner ?? null }))
 }
 
 /**
@@ -389,8 +389,8 @@ export function ownRows<T extends Table>(table: T, me: string | null): readonly 
     return cached.rows as readonly RowOf<T>[]
   }
   const rows = [...tableOf(table).values()]
-    .filter((h) => ownedBy(h, me))
-    .map((h) => h.row)
+    .filter(h => ownedBy(h, me))
+    .map(h => h.row)
     .reverse()
   ownViews.set(table, { base, me, rows })
   return rows as unknown as readonly RowOf<T>[]
@@ -400,16 +400,16 @@ export function ownRows<T extends Table>(table: T, me: string | null): readonly 
 export function getView(): ReplicaView {
   if (view === null) {
     const tables = Object.fromEntries(
-      TABLES.map((t) => {
+      TABLES.map(t => {
         let rows = tableViews.get(t)
         if (rows === undefined) {
-          rows = [...tableOf(t).values()].map((h) => h.row).reverse()
+          rows = [...tableOf(t).values()].map(h => h.row).reverse()
           tableViews.set(t, rows)
         }
         return [RECORD_KINDS[t].name, rows]
       })
     )
-    const hydrated = Object.fromEntries(TABLES.map((t) => [RECORD_KINDS[t].name, arrived[t]]))
+    const hydrated = Object.fromEntries(TABLES.map(t => [RECORD_KINDS[t].name, arrived[t]]))
     view = { ...tables, hydrated } as unknown as ReplicaView
   }
   return view
@@ -457,9 +457,9 @@ export function rowsComingChanged(): void {
 
 /** Mark tables arrived without a snapshot: the device's copy was read. */
 export function markArrived(tables: readonly Table[]): void {
-  const fresh = tables.filter((t) => !arrived[t])
+  const fresh = tables.filter(t => !arrived[t])
   if (fresh.length === 0) return
-  arrived = { ...arrived, ...Object.fromEntries(fresh.map((t) => [t, true])) }
+  arrived = { ...arrived, ...Object.fromEntries(fresh.map(t => [t, true])) }
   view = null
   for (const listener of [...listeners]) listener()
   notifyArrival()
@@ -467,7 +467,7 @@ export function markArrived(tables: readonly Table[]): void {
 
 /** Resolve once `table`'s rows have arrived, or none are coming. */
 export function untilArrived(table: Table): Promise<void> {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const check = (): void => {
       if (!arrived[table] && rowsComing()) return
       arrivalListeners.delete(check)
@@ -486,7 +486,7 @@ export function clear(): void {
   for (const table of TABLES) {
     for (const id of [...tableOf(table).keys()]) remove(table, id)
   }
-  arrived = Object.fromEntries(TABLES.map((t) => [t, true])) as Record<Table, boolean>
+  arrived = Object.fromEntries(TABLES.map(t => [t, true])) as Record<Table, boolean>
   view = null
   commit()
   for (const listener of [...listeners]) listener()
@@ -513,7 +513,7 @@ export function setRows(
         row: r,
         version: undefined,
         headSeq: undefined,
-        scopes: new Set(['account']),
+        scopes: new Set(['account'])
       })
     }
     tableViews.delete(table)
@@ -530,7 +530,7 @@ export function resetReplica(): void {
   for (const table of TABLES) tableOf(table).clear()
   tableViews.clear()
   ownViews.clear()
-  arrived = Object.fromEntries(TABLES.map((t) => [t, false])) as Record<Table, boolean>
+  arrived = Object.fromEntries(TABLES.map(t => [t, false])) as Record<Table, boolean>
   pending = []
   view = null
   rowsComing = () => false

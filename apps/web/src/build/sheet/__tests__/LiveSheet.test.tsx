@@ -24,7 +24,7 @@ async function condense(on: boolean) {
   await act(async () => {
     if (on) sheet.setAttribute('compact', '')
     else sheet.removeAttribute('compact')
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
   })
 }
 
@@ -35,7 +35,7 @@ function renderShell(props: Partial<Parameters<typeof LiveSheet>[0]> = {}) {
       name="Mara Vex"
       strip={[
         { key: 'hp', label: 'HP', value: 7, max: 10 },
-        { key: 'cargo', label: 'Cargo', value: 0, max: 6 },
+        { key: 'cargo', label: 'Cargo', value: 0, max: 6 }
       ]}
       renderBody={() => (
         <>
@@ -150,8 +150,8 @@ describe('LiveSheet — the chapter band', () => {
     renderShell({
       band: {
         game: { name: 'Tenacity', href: '/campaigns/g1' },
-        doorNote: 'Solo play is now Tenacity’s table: Open table plays here.',
-      },
+        doorNote: 'Solo play is now Tenacity’s table: Open table plays here.'
+      }
     })
     const title = screen.getByRole('heading', { level: 1, name: 'Mara Vex (Pilot)' })
     const band = within(must(title.closest<HTMLElement>('.su-chapter-band')))
@@ -170,7 +170,7 @@ describe('LiveSheet — the chapter band', () => {
       variant: 'mech',
       name: 'Mazona',
       quoted: true,
-      fromPattern: { name: 'Nimble Hauler', href: '/p/pattern/p1' },
+      fromPattern: { name: 'Nimble Hauler', href: '/p/pattern/p1' }
     })
     const title = screen.getByRole('heading', { level: 1, name: /“Mazona”/ })
     const band = must(title.closest<HTMLElement>('.su-chapter-band'))
@@ -190,7 +190,7 @@ describe('LiveSheet — the chapter band', () => {
   test('the band’s controls sit in its top-right corner, above the name', () => {
     renderShell({
       band: { actions: <button type="button">Make a copy</button> },
-      actions: <button type="button">Share</button>,
+      actions: <button type="button">Share</button>
     })
     const corner = must(document.querySelector<HTMLElement>('.su-chapter-band__corner'))
     expect(within(corner).getByRole('button', { name: 'Make a copy' })).toBeTruthy()
@@ -218,8 +218,8 @@ describe('LiveSheet — the chapter band', () => {
       actions: <button type="button">Share</button>,
       segments: [
         { key: 'pilot', label: 'Pilot', name: 'Mara Vex', href: '/pilots/p', active: true },
-        { key: 'mech', label: 'Mech', name: 'Iron Jaw', href: '/mechs/m', active: false },
-      ],
+        { key: 'mech', label: 'Mech', name: 'Iron Jaw', href: '/mechs/m', active: false }
+      ]
     })
     const title = screen.getByRole('heading', { level: 1, name: 'Mara Vex (Pilot)' })
     expect(bar().queryByRole('button', { name: 'Share' })).toBeNull()
@@ -237,8 +237,8 @@ describe('LiveSheet — the condensed bar’s linked units', () => {
     renderShell({
       segments: [
         { key: 'pilot', label: 'Pilot', name: 'Mara Vex', href: '/pilots/p', active: true },
-        { key: 'mech', label: 'Mech', name: 'Iron Jaw', href: '/mechs/m', active: false },
-      ],
+        { key: 'mech', label: 'Mech', name: 'Iron Jaw', href: '/mechs/m', active: false }
+      ]
     })
     await condense(true)
     const link = bar().getByRole('link', { name: /Iron Jaw/ })
@@ -263,7 +263,7 @@ describe('LiveSheet — the condensed bar’s linked units', () => {
 /** The condensed bar's figure reading `text` ("7/10"). */
 function figure(text: string): HTMLElement {
   const found = [...document.querySelectorAll<HTMLElement>('.su-sheet-bar__figure')].find(
-    (el) => el.textContent === text
+    el => el.textContent === text
   )
   if (!found) throw new Error(`no ${text} figure`)
   return found
@@ -324,8 +324,8 @@ describe('LiveSheet — strip values', () => {
     renderShell({
       strip: [
         { key: 'sp', label: 'SP', value: 5, max: 8 },
-        { key: 'ep', label: 'EP', value: 3, max: 4, mobilePriority: false },
-      ],
+        { key: 'ep', label: 'EP', value: 3, max: 4, mobilePriority: false }
+      ]
     })
     await condense(true)
     // Priority readout always visible; non-priority carries the fold class

@@ -22,14 +22,14 @@ export function gameSnapshot(room: GameRoomLogic, actor: string, gameId: string)
   const hidden = hiddenFrom(room.store, actor)
   return {
     type: 'snapshot',
-    units: room.units.list(actor).map((unit) => roomUnit(unit, gameId)),
+    units: room.units.list(actor).map(unit => roomUnit(unit, gameId)),
     records: {
       opposition: room.opposition.trayRecords(actor),
       mediator: room.opposition.mediatorRecords(actor),
       ...tableRecords(room, actor),
-      ...playRecords(room, actor),
+      ...playRecords(room, actor)
     },
-    links: roomLinks(room.store).filter((l) => !hidden.has(l.from.id) && !hidden.has(l.to.id)),
+    links: roomLinks(room.store).filter(l => !hidden.has(l.from.id) && !hidden.has(l.to.id))
   }
 }
 
@@ -49,7 +49,7 @@ function tableRecords(room: GameRoomLogic, actor: string) {
     salvageArea: one('salvageArea', area, room.scene.updatedAt('salvage_area')),
     safety: one('safety', safety, room.safety.updatedAt()),
     session: one('session', session, session.startedAt ?? 0),
-    game: one('game', { primaryCrawlerId: room.units.primaryCrawler()?.id ?? null }, 0),
+    game: one('game', { primaryCrawlerId: room.units.primaryCrawler()?.id ?? null }, 0)
   }
 }
 
@@ -61,18 +61,18 @@ function tableRecords(room: GameRoomLogic, actor: string) {
  */
 function playRecords(room: GameRoomLogic, actor: string) {
   const by = <T extends object>(rows: T[], appId: (row: T) => string, at: (row: T) => number) =>
-    rows.map((row) => ({ appId: appId(row), body: { ...row }, updatedAt: at(row) }))
+    rows.map(row => ({ appId: appId(row), body: { ...row }, updatedAt: at(row) }))
   const downtime = room.play.downtime(actor)
   return {
     members: by(
       room.roster.members(actor),
-      (m) => m.userId,
-      (m) => m.joinedAt
+      m => m.userId,
+      m => m.joinedAt
     ),
     seats: by(
       room.play.seats(actor),
-      (s) => s.pilotId,
-      (s) => s.updatedAt ?? 0
+      s => s.pilotId,
+      s => s.updatedAt ?? 0
     ),
     downtime:
       downtime === null
@@ -80,30 +80,30 @@ function playRecords(room: GameRoomLogic, actor: string) {
         : [{ appId: 'downtime', body: { ...downtime }, updatedAt: downtime.startedAt ?? 0 }],
     proposals: by(
       room.proposals.pending(actor),
-      (p) => p._id,
-      (p) => p.ts
+      p => p._id,
+      p => p.ts
     ),
     sentProposals: by(
       room.proposals.sent(actor),
-      (p) => p._id,
-      (p) => p.ts
+      p => p._id,
+      p => p.ts
     ),
     rolls: by(
       room.log.rolls(actor),
-      (r) => r._id,
-      (r) => r.ts
+      r => r._id,
+      r => r.ts
     ),
     alerts: by(
       room.log.alerts(actor),
-      (a) => a._id,
-      (a) => a.ts
+      a => a._id,
+      a => a.ts
     ),
     events: by(
       room.events.list(actor),
-      (e) => e._id,
-      (e) => e.ts
+      e => e._id,
+      e => e.ts
     ),
-    crew: [crewRecord(room)],
+    crew: [crewRecord(room)]
   }
 }
 
@@ -125,7 +125,7 @@ export function appliedMessages(
   opIds: readonly string[],
   gameId: string | null
 ): ServerMessage[] {
-  return opIds.flatMap((id) => {
+  return opIds.flatMap(id => {
     const op = store.op(id)
     const unit = op === null ? null : store.unit(op.unitId)
     if (op === null || unit === null || op.state !== 'applied') return []
@@ -138,7 +138,7 @@ export function roomLinks(store: GameStore) {
   return store.stampedLinks().map(({ key, createdAt, ...link }) => ({
     ...link,
     id: key,
-    createdAt: new Date(createdAt).toISOString(),
+    createdAt: new Date(createdAt).toISOString()
   }))
 }
 
@@ -152,7 +152,7 @@ export function roomUnit(unit: UnitRow, gameId: string | null): RoomUnit {
     body: unit.body,
     headSeq: unit.headSeq,
     fieldSeqs: unit.fieldSeqs,
-    updatedAt: unit.updatedAt,
+    updatedAt: unit.updatedAt
   }
 }
 
@@ -175,7 +175,7 @@ export function readClientMessage(message: string | ArrayBuffer): ClientMessage 
 export const UNREADABLE: ServerMessage = {
   type: 'declined',
   opIds: [],
-  reason: 'Not a message this room reads',
+  reason: 'Not a message this room reads'
 }
 
 /**
@@ -205,7 +205,7 @@ export function defectAnswer(said: ClientMessage): ServerMessage {
   return said.type === 'act'
     ? { type: 'refused', id: said.id, reason: DEFECT_REFUSAL }
     : refusedBatch(
-        said.ops.map((op) => op.id),
+        said.ops.map(op => op.id),
         DEFECT_REFUSAL
       )
 }

@@ -32,5 +32,5 @@ export function replacePartner(
   partnerId: string,
   patch: Partial<PartnerInstance>
 ): PartnerInstance[] {
-  return (partners ?? []).map((p) => (p.id === partnerId ? { ...p, ...patch } : p))
+  return (partners ?? []).map(p => (p.id === partnerId ? { ...p, ...patch } : p))
 }

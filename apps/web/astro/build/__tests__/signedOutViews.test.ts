@@ -4,13 +4,13 @@ import { join } from 'node:path'
 import {
   SIGNED_OUT_VIEW_ATTRIBUTE,
   SIGNED_OUT_VIEWS,
-  signedOutViewAt,
+  signedOutViewAt
 } from '../../../src/build/account/signedOutView.model'
 import { ACCOUNT_HINT_KEY, STORED_SESSION_KEY } from '../../../src/lib/accountHint'
 import {
   SIGNED_OUT_FONTS_ATTRIBUTE,
   SIGNED_OUT_VIEW_SCRIPT,
-  signedOutViewsMarkup,
+  signedOutViewsMarkup
 } from '../signedOutViews'
 
 /** A `Storage` holding `entries`. */
@@ -21,10 +21,10 @@ function storageOf(entries: Record<string, string>): Storage {
       return map.size
     },
     clear: () => map.clear(),
-    getItem: (key) => map.get(key) ?? null,
-    key: (index) => [...map.keys()][index] ?? null,
-    removeItem: (key) => void map.delete(key),
-    setItem: (key, value) => void map.set(key, value),
+    getItem: key => map.get(key) ?? null,
+    key: index => [...map.keys()][index] ?? null,
+    removeItem: key => void map.delete(key),
+    setItem: (key, value) => void map.set(key, value)
   }
 }
 
@@ -38,7 +38,7 @@ function scriptMarks(pathname: string, storage: Storage | null): string | null {
     get localStorage(): Storage {
       if (storage === null) throw new Error('blocked')
       return storage
-    },
+    }
   }
   new Function('location', 'document', 'window', `with (window) { ${SIGNED_OUT_VIEW_SCRIPT} }`)(
     window.location,
@@ -64,7 +64,7 @@ function scriptWaits(pathname: string, storage: Storage | null): boolean {
       if (storage === null) throw new Error('blocked')
       return storage
     },
-    setTimeout: () => undefined,
+    setTimeout: () => undefined
   }
   new Function('location', 'document', 'window', `with (window) { ${SIGNED_OUT_VIEW_SCRIPT} }`)(
     window.location,
@@ -83,19 +83,19 @@ describe('SIGNED_OUT_VIEW_SCRIPT', () => {
     ['empty storage', storageOf({})],
     ['a hint alone', storageOf({ [ACCOUNT_HINT_KEY]: HINT })],
     ['a stored session alone', storageOf({ [STORED_SESSION_KEY]: 'x' })],
-    ['a hint and a session', storageOf({ [ACCOUNT_HINT_KEY]: HINT, [STORED_SESSION_KEY]: 'x' })],
+    ['a hint and a session', storageOf({ [ACCOUNT_HINT_KEY]: HINT, [STORED_SESSION_KEY]: 'x' })]
   ]
   const paths = [
     '/build',
     '/build/',
-    ...ROUTES.map((route) => `/build${route}`),
+    ...ROUTES.map(route => `/build${route}`),
     '/build/mechs/new/',
     '/build/mechs/x',
     '/build/constructor',
     '/buildx/mechs/new',
     '/mechs/new',
     '/campaigns/',
-    '/',
+    '/'
   ]
 
   for (const [label, storage] of storages) {

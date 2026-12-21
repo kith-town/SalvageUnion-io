@@ -11,7 +11,7 @@ describe('Changelog', () => {
 
   test('renders the date as the headline and bullet items', () => {
     const entries: ChangelogEntry[] = [
-      { date: '2026-07-20', items: ['Added a chassis', 'Fixed a typo'] },
+      { date: '2026-07-20', items: ['Added a chassis', 'Fixed a typo'] }
     ]
     render(<Changelog entries={entries} />)
     const headline = screen.getByRole('heading', { level: 2 })
@@ -36,8 +36,8 @@ describe('Changelog', () => {
     const entries: ChangelogEntry[] = [
       {
         date: '2026-07-23',
-        items: ['chassis patterns get their own pages ([#518](https://example.com/pull/518))'],
-      },
+        items: ['chassis patterns get their own pages ([#518](https://example.com/pull/518))']
+      }
     ]
     render(<Changelog entries={entries} />)
     const link = screen.getByRole('link', { name: '#518' })

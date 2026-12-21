@@ -24,7 +24,7 @@ import { photoFields } from './photo'
 export const NpcTraitSchema = z
   .object({
     type: z.string().min(1),
-    amount: z.union([z.number().int().min(0), z.string()]).optional(),
+    amount: z.union([z.number().int().min(0), z.string()]).optional()
   })
   .strict()
 export type NpcTrait = z.infer<typeof NpcTraitSchema>
@@ -40,7 +40,7 @@ export const NPC_TEMPLATE_KINDS = [
   'vehicles',
   'drones',
   'meld',
-  'bio-titans',
+  'bio-titans'
 ] as const
 export type NpcTemplateKind = (typeof NPC_TEMPLATE_KINDS)[number]
 
@@ -48,7 +48,7 @@ export type NpcTemplateKind = (typeof NPC_TEMPLATE_KINDS)[number]
 const NpcTemplateRefSchema = z
   .object({
     schema: z.enum([...NPC_TEMPLATE_KINDS, 'crawler-bays', 'crawlers']),
-    slug: z.string().min(1),
+    slug: z.string().min(1)
   })
   .strict()
 export type NpcTemplateRef = z.infer<typeof NpcTemplateRefSchema>
@@ -95,7 +95,7 @@ export const NpcSchema = z
     currentHP: z.number().int().min(0).optional(),
 
     createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    updatedAt: z.string().datetime()
   })
   .strict()
 

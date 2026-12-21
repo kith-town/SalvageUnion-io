@@ -22,7 +22,7 @@ const unit = (kind: 'pilot' | 'crawler', body: { id: string }, owner: string | n
   body,
   headSeq: seq,
   fieldSeqs: {},
-  updatedAt: seq,
+  updatedAt: seq
 })
 
 const pilot = (id: string, owner: string | null, seq = 1) =>
@@ -34,7 +34,7 @@ const snapshot = (primaryCrawlerId: string | null) => ({
     pilot('p1', 'u1'),
     pilot('p2', null),
     unit('crawler', crawlerFixture({ id: 'c1', gameId: 'g1' }), null),
-    unit('crawler', crawlerFixture({ id: 'c2', gameId: 'g1' }), null),
+    unit('crawler', crawlerFixture({ id: 'c2', gameId: 'g1' }), null)
   ],
   records: { game: [{ appId: 'game', body: { primaryCrawlerId }, updatedAt: 0 }] },
   links: [
@@ -43,9 +43,9 @@ const snapshot = (primaryCrawlerId: string | null) => ({
       createdAt: FIXTURE_NOW,
       type: 'pilot-to-crawler',
       from: { type: 'pilot', id: 'p1' },
-      to: { type: 'crawler', id: 'c2' },
-    },
-  ],
+      to: { type: 'crawler', id: 'c2' }
+    }
+  ]
 })
 
 beforeEach(resetStores)
@@ -58,13 +58,13 @@ describe('a Game’s listing', () => {
   test('lists each unit with the owner served beside it, the links and the primary crawler', () => {
     foldRoomMessage(G1, snapshot('c2'))
     const listing = readGameListing('g1')
-    expect(listing?.pilots.map((p) => [p.appId, p.ownerId])).toEqual([
+    expect(listing?.pilots.map(p => [p.appId, p.ownerId])).toEqual([
       ['p1', 'u1'],
-      ['p2', null],
+      ['p2', null]
     ])
     expect(listing?.pilots[0]?.body).toMatchObject({ id: 'p1', gameId: 'g1' })
-    expect(listing?.crawlers.map((c) => c._id)).toEqual(['c1', 'c2'])
-    expect(listing?.softLinks.map((l) => l.id)).toEqual(['l1'])
+    expect(listing?.crawlers.map(c => c._id)).toEqual(['c1', 'c2'])
+    expect(listing?.softLinks.map(l => l.id)).toEqual(['l1'])
     expect(listing?.primaryCrawlerId).toBe('c2')
     expect(listing?.mechs).toEqual([])
     expect(listing?.npcs).toEqual([])
@@ -76,12 +76,12 @@ describe('a Game’s listing', () => {
     foldRoomMessage(G1, { ...next, units: [pilot('p1', 'u1'), pilot('p2', 'u2', 2)] })
     foldRoomMessage(gameScope('g2'), {
       ...snapshot(null),
-      units: [{ ...pilot('p9', 'u9'), gameId: 'g2' }],
+      units: [{ ...pilot('p9', 'u9'), gameId: 'g2' }]
     })
     const listing = readGameListing('g1')
-    expect(listing?.pilots.map((p) => [p.appId, p.ownerId])).toEqual([
+    expect(listing?.pilots.map(p => [p.appId, p.ownerId])).toEqual([
       ['p1', 'u1'],
-      ['p2', 'u2'],
+      ['p2', 'u2']
     ])
     expect(listing?.primaryCrawlerId).toBeNull()
   })
@@ -95,9 +95,9 @@ describe('a Game’s listing', () => {
         version: 1,
         headSeq: 1,
         owner: 'u1',
-        scopes: [G1],
-      },
+        scopes: [G1]
+      }
     ])
-    expect(rowsOf(G1, 'pilot').map((r) => r.owner)).toEqual(['u1'])
+    expect(rowsOf(G1, 'pilot').map(r => r.owner)).toEqual(['u1'])
   })
 })

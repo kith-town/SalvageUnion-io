@@ -173,12 +173,12 @@ function usePlayBeat(actions: PlayActions, heat: HeatCheckDue): PlayBeatState {
   const resolving =
     actions.resolve.kind === 'resolve'
       ? (actions.onHand.find(
-          (entry) => entry.kind === 'action' && entry.key === actions.resolvingKey
+          entry => entry.kind === 'action' && entry.key === actions.resolvingKey
         ) ?? null)
       : null
   const [parkedAt, setParkedAt] = useState<number | null>(null)
   if (parkedAt !== null && !heat.due) setParkedAt(null)
-  const reactor = actions.onHand.find((entry) => entry.kind === 'reactor') ?? null
+  const reactor = actions.onHand.find(entry => entry.kind === 'reactor') ?? null
   const owed = heat.due && parkedAt === null && reactor !== null ? ['heat'] : []
   const { beat } = momentOf({ stop: false, action: resolving?.key ?? null, owed })
   const entry = beat.kind === 'action' ? resolving : beat.kind === 'owed' ? reactor : null
@@ -226,7 +226,7 @@ function usePlayBeat(actions: PlayActions, heat: HeatCheckDue): PlayBeatState {
       else setParkedAt(heat.heat)
     },
     rolled,
-    setRolled,
+    setRolled
   }
 }
 
@@ -235,7 +235,7 @@ function PlayBeat({
   beat,
   play,
   actions,
-  wide,
+  wide
 }: {
   beat: PlayBeatState
   play: Play
@@ -261,7 +261,7 @@ function PlayBeat({
     >
       {/* The Reactor's own row, its Heat Check the one roll control (R8). */}
       <div
-        onClickCapture={(event) => {
+        onClickCapture={event => {
           if (event.target instanceof Element && event.target.closest(HEAT_ROLL) !== null)
             beat.setRolled(true)
         }}
@@ -335,8 +335,8 @@ function useHeatCheckDue(
             {playCopy('makeTheHeatCheck')}
           </Button>
         ),
-        sig: title,
-      },
+        sig: title
+      }
     ])
   }, [due, heat, cap])
   useEffect(() => () => setScreenNotices('heat', []), [])

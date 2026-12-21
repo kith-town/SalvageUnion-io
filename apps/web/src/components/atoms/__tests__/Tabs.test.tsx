@@ -17,19 +17,19 @@ function Harness({ seen }: { seen: Value[] }) {
   return (
     <Tabs
       value={open}
-      onValueChange={(next) => {
+      onValueChange={next => {
         seen.push(next)
         setOpen(next)
       }}
     >
       <TabList label="Display">
-        {VALUES.map((v) => (
+        {VALUES.map(v => (
           <Tab key={v} value={v}>
             {v}
           </Tab>
         ))}
       </TabList>
-      {VALUES.map((v) => (
+      {VALUES.map(v => (
         <TabPanel key={v} value={v}>
           {`${v} panel`}
         </TabPanel>

@@ -18,13 +18,13 @@ const PROSE = {
   lineHeight: 1.45,
   margin: 0,
   overflowWrap: 'anywhere',
-  whiteSpace: 'pre-line',
+  whiteSpace: 'pre-line'
 } satisfies CSSProperties
 
 export function RunningBriefing({
   briefing,
   canWrite,
-  onTell,
+  onTell
 }: {
   briefing: string
   canWrite: boolean

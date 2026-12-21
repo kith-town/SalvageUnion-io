@@ -40,7 +40,7 @@ function stampOf(
   return {
     label,
     name: entity.name,
-    entityRef: { schemaName, id: entity.id, slug: getEntitySlug(entity), name: entity.name },
+    entityRef: { schemaName, id: entity.id, slug: getEntitySlug(entity), name: entity.name }
   }
 }
 
@@ -108,7 +108,7 @@ type Loadout = { systems: string[]; modules: string[] }
 /** What `want` holds more of than `have`, slug by slug, copies counted. */
 function more(want: readonly string[], have: readonly string[]): string[] {
   const left = [...have]
-  return want.filter((slug) => {
+  return want.filter(slug => {
     const at = left.indexOf(slug)
     if (at === -1) return true
     left.splice(at, 1)
@@ -124,15 +124,15 @@ function partCount(systems: number, modules: number): string {
       : [
           systems === 1
             ? buildSheetCopy('driftOneSystem')
-            : buildSheetCopy('driftSystems', { count: systems }),
+            : buildSheetCopy('driftSystems', { count: systems })
         ]),
     ...(modules === 0
       ? []
       : [
           modules === 1
             ? buildSheetCopy('driftOneModule')
-            : buildSheetCopy('driftModules', { count: modules }),
-        ]),
+            : buildSheetCopy('driftModules', { count: modules })
+        ])
   ]
   return parts.join(buildSheetCopy('driftAnd'))
 }
@@ -154,7 +154,7 @@ function loadoutDiffers(
   const lacked = droppedNames([...lackedSystems, ...lackedModules])
   const added = droppedNames([
     ...more(mech.systems, pattern.systems),
-    ...more(mech.modules, pattern.modules),
+    ...more(mech.modules, pattern.modules)
   ])
   const addedLine = buildSheetCopy('driftAdded', { names: added.join(', ') })
   if (lacked.length === 0) {
@@ -164,7 +164,7 @@ function loadoutDiffers(
   const lacks = buildSheetCopy('driftLacks', {
     pattern: patternName,
     what: partCount(lackedSystems.length, lackedModules.length),
-    names: lacked.join(', '),
+    names: lacked.join(', ')
   })
   if (added.length === 0) return { differs: lacks, lacksOnly: true }
   return { differs: `${lacks} · ${addedLine}` }
@@ -222,7 +222,7 @@ export function mechPatternStamp(
             { systems: [...mech.systems], modules: [...mech.modules] },
             { systems, modules },
             name
-          ),
+          )
         }
       : {}
   if (mech.sourcePattern) {
@@ -242,15 +242,15 @@ export function mechPatternStamp(
   const chassis = readReference('mechPatternStamp', () => resolveChassisRef(mech.chassisRef), null)
   // Unreadable reference data: the stored slug is all there is to say.
   if (!chassis) return { name: ref }
-  const pattern = chassis.patterns?.find((p) => nameToSlug(p.name) === ref)
+  const pattern = chassis.patterns?.find(p => nameToSlug(p.name) === ref)
   // The chassis changed: this one has no such pattern.
   if (!pattern) return undefined
   const slugs = (items: readonly { name: string; count?: number }[]) =>
-    items.flatMap((item) => new Array<string>(item.count ?? 1).fill(nameToSlug(item.name)))
+    items.flatMap(item => new Array<string>(item.count ?? 1).fill(nameToSlug(item.name)))
   return {
     name: pattern.name,
     page: srdPatternHref(chassis, pattern),
-    ...differs(pattern.name, slugs(pattern.systems), slugs(pattern.modules)),
+    ...differs(pattern.name, slugs(pattern.systems), slugs(pattern.modules))
   }
 }
 

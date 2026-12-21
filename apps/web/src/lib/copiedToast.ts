@@ -41,7 +41,7 @@ export function madeToast(
   const options = {
     action: { label: open, onClick: () => go(made.href) },
     onDismiss: () => unwatch?.(),
-    onAutoClose: () => unwatch?.(),
+    onAutoClose: () => unwatch?.()
   }
   const id = toast.success(shown, options)
   const { exists } = made
@@ -120,7 +120,7 @@ function mechFlownBy(
   pilotId: string,
   units: Pick<Units, 'get' | 'softLinks'> = useUnits.getState()
 ): { id: string; name: string } | null {
-  const link = units.softLinks.find((l) => l.type === 'mech-to-pilot' && l.to.id === pilotId)
+  const link = units.softLinks.find(l => l.type === 'mech-to-pilot' && l.to.id === pilotId)
   return link ? units.get('mech', link.from.id) : null
 }
 
@@ -157,7 +157,7 @@ function copyUnit(
       if (type === 'pilot' && typeof copy.callsign === 'string')
         copy.callsign = copyName(
           copy.callsign,
-          units.list('pilot').map((p) => p.callsign)
+          units.list('pilot').map(p => p.callsign)
         )
       const created = await units.create(type, copy as never)
       let withMech: string | undefined
@@ -173,7 +173,7 @@ function copyUnit(
           await units.create('softLink', {
             from: { type: 'mech', id: twin.id },
             to: { type: 'pilot', id: created.id },
-            type: 'mech-to-pilot',
+            type: 'mech-to-pilot'
           })
           withMech = source.name
         } catch (error) {
@@ -188,10 +188,10 @@ function copyUnit(
         name: unitDisplayName(created),
         href: `/${type}s/${created.id}`,
         exists: () => (given ?? useUnits.getState()).get(type, created.id) !== null,
-        ...(withMech ? { mech: withMech } : {}),
+        ...(withMech ? { mech: withMech } : {})
       }
     },
-    go,
+    go
   })
 }
 
@@ -221,8 +221,8 @@ export function copyAsking(
     onConfirm: () => copyUnit(type, name, body, go, { ...options, mech }),
     alternate: {
       label: componentsCopy('pilotOnly'),
-      onConfirm: () => copyUnit(type, name, body, go, options),
-    },
+      onConfirm: () => copyUnit(type, name, body, go, options)
+    }
   })
   return Promise.resolve()
 }
@@ -239,15 +239,15 @@ export function copyPattern(
       const patterns = usePatterns.getState()
       const created = await patterns.create({
         ...patternCopy(pattern),
-        name: copyName(pattern.name, namesOn(patterns.mechPatterns)),
+        name: copyName(pattern.name, namesOn(patterns.mechPatterns))
       })
       landed?.(created)
       return {
         name: created.name,
         href: savedPatternHref(created.id),
-        exists: () => usePatterns.getState().mechPatterns.some((held) => held.id === created.id),
+        exists: () => usePatterns.getState().mechPatterns.some(held => held.id === created.id)
       }
     },
-    go,
+    go
   })
 }

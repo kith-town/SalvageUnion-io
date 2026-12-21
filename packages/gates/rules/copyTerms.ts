@@ -75,7 +75,7 @@ const COPY_DIRS = [
   'apps/web/src',
   'apps/discord-bot/src',
   'packages/game-domain/src',
-  'packages/salvageunion-reference/lib',
+  'packages/salvageunion-reference/lib'
 ] as const
 
 /** Files in those trees that are not shipped copy; the shared database's strings are SQL. */
@@ -136,11 +136,11 @@ export function extractCopy(file: string, source: string): CopyString[] {
 }
 
 function copyFiles(root: string): string[] {
-  return listFiles(root, COPY_DIRS, ['.ts', '.tsx']).filter((f) => !SKIP_FILE.test(f))
+  return listFiles(root, COPY_DIRS, ['.ts', '.tsx']).filter(f => !SKIP_FILE.test(f))
 }
 
 function collectCopy(root: string): CopyString[] {
-  return copyFiles(root).flatMap((f) => extractCopy(f, readFileSync(join(root, f), 'utf8')))
+  return copyFiles(root).flatMap(f => extractCopy(f, readFileSync(join(root, f), 'utf8')))
 }
 
 // ── the term list: data/keywords.json, weighed by the dataset's own prose ────
@@ -161,8 +161,8 @@ function keywordTerms(root: string): string[] {
     name: string
   }[]
   const terms = raw
-    .map((k) => k.name.replace(/\s*\(.*\)\s*$/, '').trim())
-    .filter((t) => t && !t.includes('/'))
+    .map(k => k.name.replace(/\s*\(.*\)\s*$/, '').trim())
+    .filter(t => t && !t.includes('/'))
   return [...new Set(terms)]
 }
 
@@ -188,7 +188,7 @@ export type TermUse = { term: string; capitalised: number; lower: number }
 /** Each keyword with how the dataset's prose spells it. */
 export function weighTerms(root: string): TermUse[] {
   const text = datasetProse(root)
-  return keywordTerms(root).map((term) => {
+  return keywordTerms(root).map(term => {
     let capitalised = 0
     let lower = 0
     for (const m of text.matchAll(termPattern(term))) {
@@ -202,11 +202,11 @@ export function weighTerms(root: string): TermUse[] {
 /** The keywords the dataset capitalises: the `lowercase-term` list. */
 export function capitalisedTerms(uses: readonly TermUse[]): string[] {
   return uses
-    .filter((u) => {
+    .filter(u => {
       const n = u.capitalised + u.lower
       return n >= MIN_USES && u.capitalised / n >= CAPITALISED_SHARE
     })
-    .map((u) => u.term)
+    .map(u => u.term)
 }
 
 // ── banned variants ──────────────────────────────────────────────────────────
@@ -233,12 +233,12 @@ export const BANNED: readonly Banned[] = [
   {
     pattern: /(?<![\w-])TL ?\d?(?![\w-])/g,
     say: 'Tech Level, or Tech N',
-    why: 'the book never abbreviates it: "Tech Level 1" (Core Book p.15), "TECH 1" to "TECH 6" (p.3)',
+    why: 'the book never abbreviates it: "Tech Level 1" (Core Book p.15), "TECH 1" to "TECH 6" (p.3)'
   },
   {
     pattern: /(?<![\w-])Heat Cap(?!acity)(?![\w-])/gi,
     say: 'Heat Capacity',
-    why: 'the book writes "Heat Capacity" in prose (Core Book p.97, p.234), and every long label spells it out',
+    why: 'the book writes "Heat Capacity" in prose (Core Book p.97, p.234), and every long label spells it out'
   },
   {
     // "scrapped" and "scrapping" are only ever the verb; "Scrap" is the verb
@@ -246,26 +246,26 @@ export const BANNED: readonly Banned[] = [
     pattern:
       /(?<![\w-])[Ss]crap(?:ped|ping)(?![\w-])|(?<=^|[.!?]\s)Scrap(?= (?:a|an|the|this|that|it|them)\b)/g,
     say: 'Break down (or Delete, for a record)',
-    why: 'Scrap is the currency; the book\'s verb is "break down" (Core Book p.248), and the ruleset\'s verb list (§3.12) is Copy / Move / Delete / Break down',
+    why: 'Scrap is the currency; the book\'s verb is "break down" (Core Book p.248), and the ruleset\'s verb list (§3.12) is Copy / Move / Delete / Break down'
   },
   {
     // Hard rule R16: one verb per act. A unit leaving a Game moves.
     pattern: /(?<![\w-])Remove from (?:the )?[Gg]ame(?![\w-])/g,
     say: 'Move to your Training Bay',
-    why: 'moving a unit is one verb, Move (ruleset §3.12, hard rule R16); Remove reads as Delete',
+    why: 'moving a unit is one verb, Move (ruleset §3.12, hard rule R16); Remove reads as Delete'
   },
   {
     // …and a unit joining one moves too.
     pattern: /(?<![\w-])Add from your Training Bay(?![\w-])/g,
     say: 'Move in from your Training Bay',
-    why: 'moving a unit is one verb, Move (ruleset §3.12, hard rule R16)',
+    why: 'moving a unit is one verb, Move (ruleset §3.12, hard rule R16)'
   },
   {
     // The account's page is the Training Bay, never the Hangar it once was;
     // a lower-case "hangar" is Play's, where spare mechs wait ("In hangar").
     pattern: /(?<![\w-])Hangar(?![\w-])/g,
     say: 'Training Bay',
-    why: "the account's page is the Training Bay (glossary §2, §9)",
+    why: "the account's page is the Training Bay (glossary §2, §9)"
   },
   {
     // The tool is Reference, as the header's switch names it. The site's own
@@ -274,13 +274,13 @@ export const BANNED: readonly Banned[] = [
     say: 'Reference',
     why: 'the tool is "Reference" in the header switch; one name per area (hard rule R16)',
     // The drawer's brand stamp; the Homebrew switch, in the owner's words (ADR-061).
-    allowWhole: /^(?:SRD|Share with the SRD)$/,
+    allowWhole: /^(?:SRD|Share with the SRD)$/
   },
   {
     // C11: a linked unit is its relation chip, `MECH | Mazona`.
     pattern: /(?<![\w-])Assigned (?:Mech|Pilot)(?![\w-])/gi,
     say: 'the relation chip (`relation()`: `MECH | Mazona`), with no role stamp',
-    why: 'a linked unit is one relation chip, label first, the same in Read and Edit (C11)',
+    why: 'a linked unit is one relation chip, label first, the same in Read and Edit (C11)'
   },
   {
     // An initialism is a name, not a shout.
@@ -289,7 +289,7 @@ export const BANNED: readonly Banned[] = [
     why: 'caps in a sentence shout; a capitalised label is the stamp component (Badge shape="stamp"), ruleset §3.12',
     // A string with no lower case is a label set in caps on purpose (the
     // Discord bot's `-# FOUND IN` subtext, where a stamp cannot reach).
-    allowWhole: /^[^a-z]*$/,
+    allowWhole: /^[^a-z]*$/
   },
   // ── One loading voice (chrome K6) ──
   {
@@ -298,30 +298,30 @@ export const BANNED: readonly Banned[] = [
     pattern: /(?<![\w-])Loading(?![\w-])/g,
     say: 'loadingCopy',
     why: 'one loading voice, "Loading <thing>…": render `Pending` / `Skeleton` / `RoutePending` with a `label`, or call `loadingCopy(label)` (chrome K6)',
-    allowIn: LOADING_ATOM,
+    allowIn: LOADING_ATOM
   },
   {
     pattern: /(?<![\w-])(?:[Pp]lease wait|[Hh]ang tight|[Ff]etching|[Hh]ydrating)(?![\w-])/g,
     say: 'loadingCopy',
-    why: 'a wait says "Loading <thing>…" (`loadingCopy`), never another verb (chrome K6)',
+    why: 'a wait says "Loading <thing>…" (`loadingCopy`), never another verb (chrome K6)'
   },
   // ── One empty state, one error per job (chrome K8) ──
   {
     pattern: /(?<![\w-])(?:[Rr]etry|Reload (?:page|app))(?![\w-])/g,
     say: 'Try again',
-    why: 'the one retry verb is "Try again" (chrome K8)',
+    why: 'the one retry verb is "Try again" (chrome K8)'
   },
   {
     pattern: /(?<![\w-])[Ff]ailed to(?![\w-])/g,
     say: '<thing> could not be <done>. Try again.',
-    why: 'a failed act says what did not happen and "Try again" (`toast.error`); a crash is `RecoveryPanel` (chrome K8)',
+    why: 'a failed act says what did not happen and "Try again" (`toast.error`); a crash is `RecoveryPanel` (chrome K8)'
   },
   {
     pattern: /(?<![\w-])No results found(?![\w-])/g,
     say: 'NO_RESULTS',
     why: 'a search that matched nothing is the searcher\'s words (`NO_RESULTS`, `noResultsFor`); an empty collection is "No <things> yet." (`EmptyState`, chrome K8)',
-    allowIn: SEARCH_COPY,
-  },
+    allowIn: SEARCH_COPY
+  }
 ]
 
 export const PRODUCT_FILE = 'packages/game-domain/src/product.ts'
@@ -341,15 +341,15 @@ export function productNames(root: string): { build: string; play: string } {
  * one-word name ("Games") is a common noun too, so its casing is not policed.
  */
 export function productBans(product: { build: string; play: string }): Banned[] {
-  const named = [product.build, product.play].filter((name) => /\s/.test(name))
-  const spellings = named.flatMap((name) => {
+  const named = [product.build, product.play].filter(name => /\s/.test(name))
+  const spellings = named.flatMap(name => {
     const bare = name.replace(/^The\s+/, '')
     return bare === name ? [name] : [name, bare]
   })
-  return spellings.map((spelling) => ({
+  return spellings.map(spelling => ({
     pattern: new RegExp(`(?<!\\[)${termPattern(spelling).source}(?!\\])`, 'gi'),
     say: spelling,
-    why: `the product is spelled once, in ${PRODUCT_FILE} (import PRODUCT)`,
+    why: `the product is spelled once, in ${PRODUCT_FILE} (import PRODUCT)`
   }))
 }
 
@@ -372,35 +372,35 @@ export function glyphFindings(file: string, source: string): Finding[] {
       out.push({
         file,
         line: lineOf(Number(v.start)),
-        detail: `"${text.trim()}": back is ChevronLeft and the place's name (BackLabel), never an arrow character`,
+        detail: `"${text.trim()}": back is ChevronLeft and the place's name (BackLabel), never an arrow character`
       })
     }
     if (glyphs.DECORATIVE_GLYPHS.test(text.replace(glyphs.MEANING_MARKS, ''))) {
       out.push({
         file,
         line: lineOf(Number(v.start)),
-        detail: `"${text.trim()}": no sparkle, warning or info sign or emoji in copy; an icon is lucide's at its Size, a state shows only as the exception`,
+        detail: `"${text.trim()}": no sparkle, warning or info sign or emoji in copy; an icon is lucide's at its Size, a state shows only as the exception`
       })
     }
     if (inJsx && glyphs.ELLIPSIS_GLYPH.test(text)) {
       out.push({
         file,
         line: lineOf(Number(v.start)),
-        detail: `"${text.trim()}": ⋯ is lucide's Ellipsis at its Size, never a text character`,
+        detail: `"${text.trim()}": ⋯ is lucide's Ellipsis at its Size, never a text character`
       })
     }
     if (drawn && glyphs.SORT_GLYPHS.test(text)) {
       out.push({
         file,
         line: lineOf(Number(v.start)),
-        detail: `"${text.trim()}": a sort mark is lucide's ChevronsUpDown (or ChevronUp/Down) at its Size, never ↕ as text`,
+        detail: `"${text.trim()}": a sort mark is lucide's ChevronsUpDown (or ChevronUp/Down) at its Size, never ↕ as text`
       })
     }
     if (drawn && glyphs.FORWARD_GLYPHS.test(text)) {
       out.push({
         file,
         line: lineOf(Number(v.start)),
-        detail: `"${text.trim()}": next is ChevronRight and the place's name (NextLabel), a value's change lucide's ArrowRight; never ›, → or &rsaquo; as text`,
+        detail: `"${text.trim()}": next is ChevronRight and the place's name (NextLabel), a value's change lucide's ArrowRight; never ›, → or &rsaquo; as text`
       })
     }
   }
@@ -449,7 +449,7 @@ export function glyphFindings(file: string, source: string): Finding[] {
 }
 
 function collectGlyphs(root: string): Finding[] {
-  return copyFiles(root).flatMap((f) => {
+  return copyFiles(root).flatMap(f => {
     const source = readFileSync(join(root, f), 'utf8')
     return [...glyphFindings(f, source), ...loneSignFindings(f, source)]
   })
@@ -457,8 +457,8 @@ function collectGlyphs(root: string): Finding[] {
 
 function collectApostrophes(root: string): Finding[] {
   return copyFiles(root)
-    .flatMap((f) => apostropheFindings(f, readFileSync(join(root, f), 'utf8')))
-    .filter((f) => !isApostropheExempt(f.file, f.word))
+    .flatMap(f => apostropheFindings(f, readFileSync(join(root, f), 'utf8')))
+    .filter(f => !isApostropheExempt(f.file, f.word))
     .map(({ file, line, detail }) => ({ file, line, detail }))
 }
 
@@ -469,26 +469,26 @@ const RULES: readonly Rule[] = [
     id: 'lowercase-term',
     rule: 'a game term the dataset capitalises is written with a lower-case word',
     fix: 'capitalise it as the book does (Mech, Pilot, Tech Level, Hit Points)',
-    mode: 'zero',
+    mode: 'zero'
   },
   {
     id: 'banned-variant',
     rule: 'a spelling the book or the product does not use',
     fix: 'use the spelling the finding names',
-    mode: 'zero',
+    mode: 'zero'
   },
   {
     id: 'glyph',
     rule: "chrome K11 — back is ChevronLeft and the place's name, never ←, ‹ or &larr;; next is ChevronRight and the place's name, never ›, → or &rsaquo; drawn as JSX text; ⋯ is lucide's Ellipsis, never a text ⋯; and R12's one stepper — no Button whose whole text is − or +",
     fix: 'draw back as `<BackLabel to="Training Bay" />` and next as `<NextLabel to="Stats" />` inside the link or button (`Button back` for a way back); a value\'s change (6 → 4) is lucide\'s `ArrowRight` at the line\'s Size; draw ⋯ as `<Ellipsis size={iconSize…} />` (a menu: HeaderMenu `variant="overflow"`); step a count with `<Stat mode="edit" onChange={…} />`, a vital with `<VitalGauge steppers onChange={…} />`',
-    mode: 'zero',
+    mode: 'zero'
   },
   {
     id: 'straight-apostrophe',
     rule: "copy sets one apostrophe, the typographic ’: no straight ' between letters (the world's, Don't, {name}'s)",
     fix: 'type ’ (U+2019) where the finding shows \': "the world’s best", "Don’t"; a test or a preview that repeats the string takes the same character. A word that must equal the book\'s or the dataset\'s own spelling is an APOSTROPHE_EXEMPTIONS entry',
-    mode: 'zero',
-  },
+    mode: 'zero'
+  }
 ]
 
 /** Findings for a corpus, given the term list and the bans. Pure. */
@@ -502,7 +502,7 @@ export function lintCopy(
   // Longest first, so "weapons system" is one finding, not also "system".
   const termRes = [...terms]
     .sort((a, b) => b.length - a.length)
-    .map((t) => [t, termPattern(t)] as const)
+    .map(t => [t, termPattern(t)] as const)
   for (const c of copy) {
     const taken: [number, number][] = []
     for (const [term, re] of termRes) {
@@ -544,7 +544,7 @@ export const copyTerms: RuleSet = {
       TERM_FLOOR
     )
     assertCoversWorkspaces('copy', COPY_DIRS, {
-      'packages/gates': 'the gates themselves; their fixtures spell the variants they catch.',
+      'packages/gates': 'the gates themselves; their fixtures spell the variants they catch.'
     })
   },
   scan(root) {
@@ -556,12 +556,12 @@ export const copyTerms: RuleSet = {
       ...found,
       'lowercase-term': lowercase,
       glyph: collectGlyphs(root),
-      'straight-apostrophe': collectApostrophes(root),
+      'straight-apostrophe': collectApostrophes(root)
     }
   },
   exemptionsLive: 'packages/gates/rules/copyExemptions.ts',
   summary(root) {
     const terms = capitalisedTerms(weighTerms(root))
     return `${collectCopy(root).length} copy strings in ${copyFiles(root).length} files, ${terms.length} terms from keywords.json`
-  },
+  }
 }

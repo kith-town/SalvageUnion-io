@@ -34,7 +34,7 @@ export const CLEAR_SCENE: SceneState = { conditions: [], hours: 0 }
 /** The conditions that are on, by name in catalogue order ("Radiation Storm, Freezing"); empty with none. */
 export function sceneConditionNames(conditions: readonly string[]): string {
   return sceneConditionsOf(conditions)
-    .map((condition) => condition.name)
+    .map(condition => condition.name)
     .join(', ')
 }
 

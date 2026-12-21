@@ -50,7 +50,7 @@ export class AccountTransit {
 
   /** The Game has it: drop it here. Releasing twice is a no-op. */
   release(leaseId: string): void {
-    this.leases.close(leaseId, (unit) => this.shelf.drop(unit))
+    this.leases.close(leaseId, unit => this.shelf.drop(unit))
   }
 
   /** The Game refused it: the unit stays, writable again. */

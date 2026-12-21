@@ -44,20 +44,20 @@ export const S_STROKES: readonly Rect[] = [
   [0, 40, 72, 20],
   [0, 80, 72, 20],
   [0, 0, 20, 50],
-  [52, 50, 20, 50],
+  [52, 50, 20, 50]
 ]
 export const S_CUTS: readonly Rect[] = [
   [50, 0, 8, 20],
-  [14, 80, 8, 20],
+  [14, 80, 8, 20]
 ]
 export const U_STROKES: readonly Rect[] = [
   [88, 0, 20, 80],
   [140, 0, 20, 80],
-  [88, 80, 72, 20],
+  [88, 80, 72, 20]
 ]
 export const U_CUTS: readonly Rect[] = [
   [88, 52, 20, 8],
-  [140, 52, 20, 8],
+  [140, 52, 20, 8]
 ]
 /** The glyph pair's width in letter units (S 72 + gap 16 + U 72). */
 export const GLYPHS_WIDTH = 160
@@ -68,8 +68,8 @@ const rect = ([x, y, w, h]: Rect, fill: string) =>
 function glyphs(height: number, top: number): string {
   const scale = height / 100
   const left = (SIZE - GLYPHS_WIDTH * scale) / 2
-  const strokes = [...S_STROKES, ...U_STROKES].map((r) => rect(r, color.paper)).join('')
-  const cuts = [...S_CUTS, ...U_CUTS].map((r) => rect(r, color.ink)).join('')
+  const strokes = [...S_STROKES, ...U_STROKES].map(r => rect(r, color.paper)).join('')
+  const cuts = [...S_CUTS, ...U_CUTS].map(r => rect(r, color.ink)).join('')
   return `<g transform="translate(${left} ${top}) scale(${scale})">${strokes}${cuts}</g>`
 }
 
@@ -112,7 +112,7 @@ export function markSvg({
   avatar = false,
   maskable = false,
   flecks: withFlecks = false,
-  px = SIZE,
+  px = SIZE
 }: MarkOptions): string {
   const radius = avatar || maskable ? 0 : RADIUS
   const footTop = maskable ? MASKABLE_FOOT_TOP : FOOT_TOP
@@ -144,7 +144,7 @@ export function markSvg({
       ? `<rect x="${EDGE / 2}" y="${EDGE / 2}" width="${SIZE - EDGE}" height="${SIZE - EDGE}" rx="${RADIUS - EDGE / 2}" fill="none" stroke="${color.paper}" stroke-width="${EDGE}"/>`
       : '',
     maskable ? glyphs(180, 150) : avatar ? glyphs(200, 96) : glyphs(240, 72),
-    '</svg>',
+    '</svg>'
   ]
   return `${parts.join('')}\n`
 }

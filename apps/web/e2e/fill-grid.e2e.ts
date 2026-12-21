@@ -20,6 +20,6 @@ test('every item grid fills its rows at every width', { tag: '@pr' }, async ({ p
   test.setTimeout(10 * 60_000)
   await expectCorpusClean(page, 'fill-grid', () => findFillGrid(page), {
     widths: ['phone', 900, 'page'],
-    message: 'an item grid short of its row',
+    message: 'an item grid short of its row'
   })
 })

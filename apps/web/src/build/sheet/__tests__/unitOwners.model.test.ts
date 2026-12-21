@@ -10,18 +10,18 @@ const row = (appId: string | null, ownerId: string | null, body: unknown = {}) =
   _id: `row-${appId ?? 'x'}`,
   appId,
   ownerId,
-  body,
+  body
 })
 
 describe('ownersFromListing', () => {
   const ownerOf = ownersFromListing(
     {
       pilots: [row('p1', 'u1'), row('p2', 'u2'), row(null, null, { id: 'p3' })],
-      mechs: [row('m1', 'u9')],
+      mechs: [row('m1', 'u9')]
     },
     [
       { userId: 'u1', displayName: 'Jrvs' },
-      { userId: 'u2', displayName: 'Mara' },
+      { userId: 'u2', displayName: 'Mara' }
     ],
     'u1'
   )

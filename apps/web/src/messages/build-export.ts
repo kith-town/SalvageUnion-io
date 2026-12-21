@@ -19,5 +19,5 @@ export const buildExportCopy = messages({
   importAlreadyHere: 'Nothing to import: every sheet in that backup is already here.',
   openImported: 'Open {name}',
   backups: 'Backups: import and export',
-  backupsMenu: 'Backups',
+  backupsMenu: 'Backups'
 })

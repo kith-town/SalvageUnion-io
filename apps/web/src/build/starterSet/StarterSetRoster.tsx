@@ -28,7 +28,7 @@ import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import {
   QUICKSTART_BOOK,
   STARTER_SET_ADVENTURE,
-  STARTER_SET_PUBLISHER,
+  STARTER_SET_PUBLISHER
 } from '../../lib/starterSet/starterTemplates'
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { useSync } from '../../replica/syncContext'
@@ -42,7 +42,7 @@ const HEADER = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[8],
-  marginBottom: tokens.space[12],
+  marginBottom: tokens.space[12]
 } satisfies CSSProperties
 
 // Under the signed-out Roster's sign-in panel the h2 keeps its distance. On its
@@ -73,7 +73,7 @@ export function StarterSetRoster({ headingLevel = 'h2', copy }: StarterSetRoster
           <Text variant="body">
             {buildStarterSetCopy('thePreGeneratedCrewOwnedBy', {
               adventure: STARTER_SET_ADVENTURE,
-              publisher: STARTER_SET_PUBLISHER,
+              publisher: STARTER_SET_PUBLISHER
             })}{' '}
             {status === 'live'
               ? buildStarterSetCopy('copyOneIntoYourTraining')

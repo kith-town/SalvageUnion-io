@@ -9,7 +9,7 @@ import { DowntimeStepNav } from '../DowntimeStepNav'
  */
 
 const names = () =>
-  screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)
+  screen.getAllByRole('button').map(b => b.getAttribute('aria-label') ?? b.textContent)
 
 describe('DowntimeStepNav', () => {
   test("the player's: Next to the step after, no Back and no early End", () => {

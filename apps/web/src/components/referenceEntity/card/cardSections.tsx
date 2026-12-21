@@ -24,7 +24,7 @@ import {
   DroneCards,
   EmbeddedNpcMinis,
   InlineActions,
-  NestedCardGroup,
+  NestedCardGroup
 } from './NestedCards'
 import { PatternSection } from './PatternSection'
 import { resolveGuideSteps } from './resolveGuideSteps'
@@ -38,14 +38,14 @@ import { WhenDamaged } from './WhenDamaged'
  */
 export const CRAWLER_ABILITY_SEAL = {
   label: referenceEntityCopy('crawlerAbility'),
-  tone: 'var(--color-ink)',
+  tone: 'var(--color-ink)'
 }
 const CRAWLER_NPC_SEAL = { label: referenceEntityCopy('npc'), tone: 'var(--color-ink)' }
 
 const BODY_PAD: Record<Size, { ruled: string; open: string }> = {
   full: { ruled: `${space[2]} ${space[14]} ${space[12]}`, open: `${space[12]} ${space[14]}` },
   compact: { ruled: `${space[2]} ${space[12]} ${space[12]}`, open: `${space[12]}` },
-  mini: { ruled: `${space[2]} ${space[8]} ${space[8]}`, open: `${space[8]}` },
+  mini: { ruled: `${space[2]} ${space[8]} ${space[8]}`, open: `${space[8]}` }
 }
 
 /**
@@ -83,7 +83,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
     afterExtraContent,
     selections,
     onSelectionChange,
-    NestedCard,
+    NestedCard
   } = input
   const {
     canExpand,
@@ -101,7 +101,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
     bodyNodes,
     leadBlocks,
     inlineActionEntities,
-    nestedHost,
+    nestedHost
   } = resolved
   const isPattern = !!pattern
   // ROLL TABLE — the entity's own, or its folded action's, under its ROLL THE
@@ -163,7 +163,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
     showImage,
     isPattern,
     asideLeadRequested,
-    hasTrailingSection: !!afterExtraContent,
+    hasTrailingSection: !!afterExtraContent
   })
   const inFlowGroups = isPattern ? patternGroups : nestedGroups
 
@@ -182,7 +182,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
 
   const proseNodes: ReactNode[] = [
     ...(leadBlocks.length > 0 ? [<CardProse key="lead" body={leadBlocks} context={prose} />] : []),
-    ...bodyNodes,
+    ...bodyNodes
   ]
 
   // On a PAGE the art is the hero; an NPC anchor stays in flow. No art, no hero.
@@ -252,7 +252,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
         display: flat ? 'flow-root' : 'flex',
         flexDirection: 'column',
         gap: space[6],
-        padding: hasSubLine ? BODY_PAD[size].ruled : BODY_PAD[size].open,
+        padding: hasSubLine ? BODY_PAD[size].ruled : BODY_PAD[size].open
       }}
     >
       {bodyContent}
@@ -305,7 +305,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
       droneInfos.length > 0 ||
       droneSystems.length > 0 ||
       droneModules.length > 0 ||
-      (!isPattern && inFlowGroups.some((group) => group.entities.length > 0)))
+      (!isPattern && inFlowGroups.some(group => group.entities.length > 0)))
   const nestedGroupsNode = hasNestedGroups ? (
     <>
       <DroneCards drones={droneInfos} host={nestedHost} />
@@ -313,7 +313,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
       {droneModules.length > 0 && <NestedCardGroup entities={droneModules} host={nestedHost} />}
       {damagedNode}
       {!isPattern &&
-        inFlowGroups.map((group) =>
+        inFlowGroups.map(group =>
           bayCrewPeek && group.kind === 'npc' ? (
             <EmbeddedNpcMinis
               key={group.label}
@@ -343,6 +343,6 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
     actionsNode,
     patternSection,
     pageLoadout,
-    nestedGroupsNode,
+    nestedGroupsNode
   }
 }

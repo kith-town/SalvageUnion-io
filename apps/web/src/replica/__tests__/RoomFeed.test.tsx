@@ -23,9 +23,9 @@ const serverMocks = await installServerMocks({
       openRoom: (path: string) => {
         opened.push(path)
         return () => closed.push(path)
-      },
-    }),
-  },
+      }
+    })
+  }
 })
 const { RoomFeed } = await import('../RoomFeed')
 
@@ -40,7 +40,7 @@ beforeEach(() => {
 })
 
 const games = (...ids: string[]) =>
-  setQueryAnswers({ 'games.listMine': ids.map((id) => ({ _id: id, name: id })) })
+  setQueryAnswers({ 'games.listMine': ids.map(id => ({ _id: id, name: id })) })
 
 describe('RoomFeed', () => {
   test('signed in, it opens the account room and each Game’s', () => {

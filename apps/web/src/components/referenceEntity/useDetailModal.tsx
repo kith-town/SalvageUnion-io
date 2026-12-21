@@ -59,7 +59,7 @@ export function useDetailModal(
     onClick: linksOut ? () => window.location.assign(href) : () => setOpen(true),
     ariaLabel: referenceEntityCopy('viewDetails'),
     hidden: true,
-    cardClick: true,
+    cardClick: true
   }
 
   const modal =

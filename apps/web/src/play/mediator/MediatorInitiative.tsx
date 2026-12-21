@@ -21,7 +21,7 @@ import {
   SegmentedOption,
   Stat,
   Toggle,
-  tokens,
+  tokens
 } from '../../components/index'
 import {
   firstSideOf,
@@ -29,7 +29,7 @@ import {
   newRound,
   nextSide,
   roundDone,
-  sideFor,
+  sideFor
 } from '../../lib/rules/initiative'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { PlayRollTable } from '../PlayRollTable'
@@ -44,19 +44,19 @@ import type { PlayMediator } from './usePlayMediator'
 const STACK = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const ROW = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 export function MediatorInitiative({
   mediator,
-  tracker,
+  tracker
 }: {
   mediator: PlayMediator
   tracker: InitiativeTracker
@@ -82,7 +82,7 @@ export function MediatorInitiative({
   const done = roundDone(initiative, sides)
   // What the app just did by itself, said once, with its Undo (r7 C3).
   const nameOf = (id: string) =>
-    sides.flatMap((side) => side.members).find((member) => member.id === id)?.name ?? ''
+    sides.flatMap(side => side.members).find(member => member.id === id)?.name ?? ''
   const stepWords =
     lastStep === null
       ? ''
@@ -93,12 +93,12 @@ export function MediatorInitiative({
           lastStep.passedTo === undefined
             ? ''
             : mediatorCopy('autoPassed', {
-                side: sides.find((side) => side.id === lastStep.passedTo)?.name ?? '',
-              }),
+                side: sides.find(side => side.id === lastStep.passedTo)?.name ?? ''
+              })
         ]
-          .filter((words) => words !== '')
+          .filter(words => words !== '')
           .join(' ')
-  const current = sides.find((side) => side.id === initiative.side)
+  const current = sides.find(side => side.id === initiative.side)
   const asking = rounds && initiative.side === undefined
   const table = asking ? SalvageUnionReference.RollTables.getByName(INITIATIVE_TABLE) : undefined
   const first = (answer: 'pilots' | 'opposition') =>
@@ -112,7 +112,7 @@ export function MediatorInitiative({
       </div>
       {rounds && !asking && (
         <Segmented label={mediatorCopy('sides')} size="compact" wrap>
-          {sides.map((side) => (
+          {sides.map(side => (
             <SegmentedOption
               key={side.id}
               pressed={side.id === initiative.side}
@@ -127,7 +127,7 @@ export function MediatorInitiative({
       {/* One Opposition, however prep added them; a group can be split off (r7 C4, p.236). */}
       {live && groups.length > 0 && (
         <div style={ROW}>
-          {groups.map((group) => {
+          {groups.map(group => {
             const isSplit = split.includes(group.id)
             return (
               <Toggle
@@ -136,9 +136,7 @@ export function MediatorInitiative({
                 pressed={isSplit}
                 glyph={isSplit ? '✓' : undefined}
                 onClick={() => {
-                  const next = isSplit
-                    ? split.filter((id) => id !== group.id)
-                    : [...split, group.id]
+                  const next = isSplit ? split.filter(id => id !== group.id) : [...split, group.id]
                   const { split: _was, ...rest } = initiative
                   set(next.length === 0 ? rest : { ...rest, split: next })
                 }}
@@ -171,7 +169,7 @@ export function MediatorInitiative({
                   tableName: table.name,
                   rolls: dice,
                   label: table.name,
-                  outcome: text,
+                  outcome: text
                 })
                 const [total] = dice
                 if (total !== undefined) first(firstSideOf(total))
@@ -235,7 +233,7 @@ export function MediatorInitiative({
 export function ActedMark({
   name,
   acted,
-  onToggle,
+  onToggle
 }: {
   name: string
   acted: boolean

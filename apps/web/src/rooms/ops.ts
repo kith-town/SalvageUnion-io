@@ -40,12 +40,12 @@ const UNLOGGED: ReadonlySet<string> = new Set(['updatedAt'])
  */
 export function entityLog(ops: readonly Op[]): EntityLogRow[] {
   return ops
-    .flatMap((op) => {
+    .flatMap(op => {
       if (op.state === 'declined') return []
       const state = op.state
       return [...Object.keys(op.patch), ...(op.unset ?? [])]
-        .filter((field) => !UNLOGGED.has(field))
-        .map((field) => ({
+        .filter(field => !UNLOGGED.has(field))
+        .map(field => ({
           _id: `${op.id}:${field}`,
           ts: op.at,
           kind: op.kind,
@@ -53,7 +53,7 @@ export function entityLog(ops: readonly Op[]): EntityLogRow[] {
           before: op.before?.[field] ?? null,
           after: op.patch[field] ?? null,
           source: op.source,
-          state,
+          state
         }))
     })
     .sort((a, b) => b.ts - a.ts)

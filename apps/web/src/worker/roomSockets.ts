@@ -29,7 +29,7 @@ export function sendEach(
   messages: readonly ServerMessage[],
   hears: (member: string) => boolean
 ): void {
-  const texts = messages.map((message) => JSON.stringify(message))
+  const texts = messages.map(message => JSON.stringify(message))
   for (const ws of ctx.getWebSockets()) {
     const [member] = ctx.getTags(ws)
     if (member === undefined || !hears(member)) continue
@@ -63,10 +63,10 @@ export function membersHere(ctx: RoomState, gone?: RoomSocket): string[] {
   return presentMembers(
     ctx
       .getWebSockets()
-      .filter((ws) => ws !== gone)
-      .map((ws) => ({
+      .filter(ws => ws !== gone)
+      .map(ws => ({
         member: ctx.getTags(ws)[0],
-        here: isHere((ws as RoomSocket).deserializeAttachment()),
+        here: isHere((ws as RoomSocket).deserializeAttachment())
       }))
   )
 }

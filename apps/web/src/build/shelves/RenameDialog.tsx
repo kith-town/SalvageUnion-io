@@ -14,13 +14,13 @@ import type { RenameSubject } from './shelfMenu.model'
 const BODY = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 const FIELD = { width: '100%' } satisfies CSSProperties
 
 export function RenameDialog({
   subject,
-  onClose,
+  onClose
 }: {
   /** Null while nothing is being renamed. */
   subject: RenameSubject | null
@@ -29,7 +29,7 @@ export function RenameDialog({
   return (
     <ModalShell
       open={subject !== null}
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={open => !open && onClose()}
       title={subject ? buildShelvesCopy('renameName', { name: subject.title ?? subject.name }) : ''}
       width="narrow"
     >
@@ -43,7 +43,7 @@ function RenameBody({ subject, onClose }: { subject: RenameSubject; onClose: () 
   const [name, setName] = useState(subject.name)
   const [also, setAlso] = useState(subject.also?.name ?? '')
   const save = useServerAction((next: string, second?: string) => subject.save(next, second), {
-    failure: buildShelvesCopy('renameFailed'),
+    failure: buildShelvesCopy('renameFailed')
   })
   const next = name.trim()
   const second = subject.also ? also.trim() : undefined
@@ -65,11 +65,11 @@ function RenameBody({ subject, onClose }: { subject: RenameSubject; onClose: () 
     <Input
       aria-label={subject.label}
       value={name}
-      onChange={(e) => setName(e.target.value)}
+      onChange={e => setName(e.target.value)}
       onKeyDown={onEnter}
       autoFocus
       // It opens with the old name selected, so typing replaces it.
-      onFocus={(e) => e.currentTarget.select()}
+      onFocus={e => e.currentTarget.select()}
       style={FIELD}
       required
     />
@@ -84,7 +84,7 @@ function RenameBody({ subject, onClose }: { subject: RenameSubject; onClose: () 
             <Input
               aria-label={subject.also.label}
               value={also}
-              onChange={(e) => setAlso(e.target.value)}
+              onChange={e => setAlso(e.target.value)}
               onKeyDown={onEnter}
               style={FIELD}
               required

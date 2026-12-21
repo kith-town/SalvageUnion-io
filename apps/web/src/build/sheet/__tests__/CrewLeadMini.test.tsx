@@ -26,7 +26,7 @@ const BASE = {
   keepsake: '',
   motto: '',
   detail: '',
-  facts: [] as string[],
+  facts: [] as string[]
 }
 
 /** The Mini's head: a contentful Mini's head, else the header-only Mini itself. */
@@ -147,7 +147,7 @@ describe('CrewLeadMini — collapsed in Edit', () => {
     keepsake: 'A bent cog',
     onNameChange: () => {},
     onHpChange: () => {},
-    onKeepsakeChange: () => {},
+    onKeepsakeChange: () => {}
   }
 
   test('its lines read as in Read until Details opens their fields', () => {

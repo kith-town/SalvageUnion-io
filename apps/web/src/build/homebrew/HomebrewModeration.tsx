@@ -24,7 +24,7 @@ const LIST = {
   gap: tokens.space[16],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const REASONS = {
@@ -32,7 +32,7 @@ const REASONS = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   margin: 0,
-  paddingInlineStart: tokens.space[20],
+  paddingInlineStart: tokens.space[20]
 } satisfies CSSProperties
 
 const NAME = { fontFamily: tokens.font.body, fontWeight: 600 } satisfies CSSProperties
@@ -74,7 +74,7 @@ export function HomebrewModeration({ queue }: { queue: Queue }) {
           <Text variant="hint">{buildHomebrewCopy('noOpenReports')}</Text>
         ) : (
           <ul style={LIST}>
-            {queue.reported.map((item) => (
+            {queue.reported.map(item => (
               <li key={item.appId}>
                 <Stack gap={8}>
                   {line(item)}
@@ -116,7 +116,7 @@ export function HomebrewModeration({ queue }: { queue: Queue }) {
       {queue.hidden.length > 0 && (
         <SlabSection title={buildHomebrewCopy('takenDown')} count={queue.hidden.length}>
           <ul style={LIST}>
-            {queue.hidden.map((item) => (
+            {queue.hidden.map(item => (
               <li key={item.appId}>
                 <Cluster gap={8}>
                   {line(item)}

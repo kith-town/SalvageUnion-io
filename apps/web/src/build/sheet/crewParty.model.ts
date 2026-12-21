@@ -39,7 +39,7 @@ const nameOf = (row: ServerOwnable): string => {
   const body = (row.body ?? {}) as { name?: unknown; callsign?: unknown }
   return unitDisplayName({
     name: typeof body.name === 'string' ? body.name : '',
-    ...('callsign' in body ? { callsign: body.callsign } : {}),
+    ...('callsign' in body ? { callsign: body.callsign } : {})
   })
 }
 
@@ -55,20 +55,20 @@ export function crewParty(args: {
   const unit = (kind: 'pilot' | 'mech', row: ServerOwnable, id: string): PartyUnit => ({
     id,
     name: nameOf(row),
-    href: hrefFor(kind, id),
+    href: hrefFor(kind, id)
   })
-  const pilots = listing.pilots.flatMap((row) => {
+  const pilots = listing.pilots.flatMap(row => {
     const id = rowAppId(row)
     return id !== null && row.ownerId !== null ? [{ row, id, owner: row.ownerId }] : []
   })
-  const mechs = listing.mechs.flatMap((row) => {
+  const mechs = listing.mechs.flatMap(row => {
     const id = rowAppId(row)
     return id !== null ? [{ row, id }] : []
   })
   // Which pilot each mech carries (`mech-to-pilot`, one each way).
   const carries = new Map<string, string>()
   // Only a link to a pilot the Game lists: a stale one must not hide a player's spare Mech.
-  const listed = new Set(pilots.map((p) => p.id))
+  const listed = new Set(pilots.map(p => p.id))
   for (const link of listing.softLinks) {
     if (link.type === 'mech-to-pilot' && listed.has(link.to.id))
       carries.set(link.from.id, link.to.id)
@@ -77,18 +77,18 @@ export function crewParty(args: {
   for (const p of pilots) pilotsOf.set(p.owner, (pilotsOf.get(p.owner) ?? 0) + 1)
 
   return pilots
-    .filter((p) => p.id !== pilotId)
-    .map((p) => {
-      const assigned = mechs.filter((m) => carries.get(m.id) === p.id)
+    .filter(p => p.id !== pilotId)
+    .map(p => {
+      const assigned = mechs.filter(m => carries.get(m.id) === p.id)
       const held =
         pilotsOf.get(p.owner) === 1
-          ? mechs.filter((m) => !carries.has(m.id) && m.row.ownerId === p.owner)
+          ? mechs.filter(m => !carries.has(m.id) && m.row.ownerId === p.owner)
           : []
       const player = playerOf?.(p.id)
       return {
         pilot: unit('pilot', p.row, p.id),
-        mechs: [...assigned, ...held].map((m) => unit('mech', m.row, m.id)),
-        ...(player ? { player } : {}),
+        mechs: [...assigned, ...held].map(m => unit('mech', m.row, m.id)),
+        ...(player ? { player } : {})
       }
     })
 }

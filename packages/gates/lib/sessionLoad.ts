@@ -44,10 +44,10 @@ export function gitignoredMatcher(root: string): (candidate: string) => boolean 
   if (!existsSync(file)) return () => false
   const rules = readFileSync(file, 'utf-8')
     .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line !== '' && !line.startsWith('#') && !line.startsWith('!'))
-  return (candidate) =>
-    rules.some((line) => {
+    .map(line => line.trim())
+    .filter(line => line !== '' && !line.startsWith('#') && !line.startsWith('!'))
+  return candidate =>
+    rules.some(line => {
       const rule = line.replace(/^\//, '')
       const bare = rule.replace(/\/$/, '')
       // An unanchored pattern with no inner slash matches that name at any depth.
@@ -66,9 +66,7 @@ export function gitignoredMatcher(root: string): (candidate: string) => boolean 
 
 /** Repo-relative paths a doc imports by a line of its own: `@path`, relative to the doc. */
 function importsOf(doc: string, source: string): string[] {
-  return [...source.matchAll(/^@(\S+)\s*$/gm)].map((match) =>
-    join(dirname(doc), match[1] as string)
-  )
+  return [...source.matchAll(/^@(\S+)\s*$/gm)].map(match => join(dirname(doc), match[1] as string))
 }
 
 /** Files at or below `dir`, repo-relative, minus node_modules and gitignored paths. */
@@ -90,7 +88,7 @@ export function rulePaths(source: string): string[] {
   const front = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? ''
   const list = front.match(/^paths:[ \t]*\n((?:[ \t]+-.*(?:\n|$))+)/m)?.[1] ?? ''
   return [...list.matchAll(/^[ \t]+-[ \t]*['"]?([^'"\n]+?)['"]?[ \t]*$/gm)].map(
-    (match) => match[1] as string
+    match => match[1] as string
   )
 }
 
@@ -103,15 +101,15 @@ export function sessionLoad(root: string, profile: SessionProfile): string[] {
   const gitignored = gitignoredMatcher(root)
   const skip = profile.skip ?? []
   const ignored = (path: string) => gitignored(path) || skip.includes(path)
-  const files = profile.dirs.flatMap((dir) => filesUnder(root, dir, ignored))
-  const claudeMds = ['CLAUDE.md', ...files.filter((file) => file.endsWith('/CLAUDE.md')).sort()]
+  const files = profile.dirs.flatMap(dir => filesUnder(root, dir, ignored))
+  const claudeMds = ['CLAUDE.md', ...files.filter(file => file.endsWith('/CLAUDE.md')).sort()]
   const loaded: string[] = []
-  for (const doc of claudeMds.filter((doc) => existsSync(join(root, doc)))) {
+  for (const doc of claudeMds.filter(doc => existsSync(join(root, doc)))) {
     loaded.push(doc, ...importsOf(doc, read(root, doc)))
   }
   for (const rule of markdownIn(root, '.claude/rules')) {
-    const globs = rulePaths(read(root, rule)).map((glob) => new Bun.Glob(glob))
-    if (globs.length === 0 || files.some((file) => globs.some((glob) => glob.match(file)))) {
+    const globs = rulePaths(read(root, rule)).map(glob => new Bun.Glob(glob))
+    if (globs.length === 0 || files.some(file => globs.some(glob => glob.match(file)))) {
       loaded.push(rule)
     }
   }
@@ -133,7 +131,7 @@ export function checkSessionLoad(
       }
     }
     const sizes = sessionLoad(root, profile)
-      .filter((file) => existsSync(join(root, file)))
+      .filter(file => existsSync(join(root, file)))
       .map((file): [string, number] => [file, [...read(root, file)].length])
     const total = sizes.reduce((sum, [, size]) => sum + size, 0)
     totals.push(`${name} ${total}`)

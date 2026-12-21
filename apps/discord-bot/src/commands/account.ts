@@ -22,10 +22,10 @@ export const meCommand = {
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {
     await respondWithSite(interaction, {
-      call: (client) => client.me(interaction.user.id),
-      render: (value) => meCard(value),
+      call: client => client.me(interaction.user.id),
+      render: value => meCard(value)
     })
-  },
+  }
 }
 
 export const gamesCommand = {
@@ -35,8 +35,8 @@ export const gamesCommand = {
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {
     await respondWithSite(interaction, {
-      call: (client) => client.games(interaction.user.id),
-      render: (value) => gamesCard(value.games),
+      call: client => client.games(interaction.user.id),
+      render: value => gamesCard(value.games)
     })
-  },
+  }
 }

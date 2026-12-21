@@ -84,7 +84,7 @@ function PlayDoor({
   href,
   name,
   gameId,
-  yields = false,
+  yields = false
 }: {
   href: string
   name: string
@@ -108,7 +108,7 @@ function PlayDoor({
 
 /** A line's end: its act or its Play door, then its ⋯ menu; none draws nothing. */
 function trailingOf(row: ShelfLedgerRow): ReactNode {
-  const menu = row.menu.some((section) => section.length > 0)
+  const menu = row.menu.some(section => section.length > 0)
   if (!row.play && !row.act && !menu) return undefined
   return (
     <span className="su-ledger__trailing-line">
@@ -176,12 +176,12 @@ export function ShelfLedger({
   select,
   sort,
   onSort,
-  sizer = [],
+  sizer = []
 }: ShelfLedgerProps) {
   const check = select?.check
   // A list drops a column no row fills (ledger.md L5): the rest keep their order.
   const kept = columns.flatMap((column, index) =>
-    [...rows, ...sizer].some((row) => filled(row.cells[index])) ? [{ column, index }] : []
+    [...rows, ...sizer].some(row => filled(row.cells[index])) ? [{ column, index }] : []
   )
   const ledgerRow = (row: ShelfLedgerRow): LedgerRow => ({
     id: row.id,
@@ -192,7 +192,7 @@ export function ShelfLedger({
     ...(row.under ? { under: row.under } : {}),
     ...(row.copy && !check ? { stamp: <CopyButton name={row.name} onCopy={row.copy} /> } : {}),
     // While selecting, a line's check stands in for its acts.
-    trailing: check ? check(row.id, row.name) : trailingOf(row),
+    trailing: check ? check(row.id, row.name) : trailingOf(row)
   })
   return (
     <section id={id} aria-label={title} className="su-shelf-ledger">

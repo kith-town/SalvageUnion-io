@@ -32,26 +32,26 @@ const COLUMNS: LedgerColumn[] = [
     label: pagesCopy('sys'),
     title: pagesCopy('systemSlots'),
     kind: 'figure',
-    phone: true,
+    phone: true
   },
   {
     key: 'mod',
     label: pagesCopy('mod'),
     title: pagesCopy('moduleSlots'),
     kind: 'figure',
-    phone: true,
+    phone: true
   },
   {
     key: 'scrap',
     label: pagesCopy('scrap'),
     title: pagesCopy('salvageValue'),
     kind: 'figure',
-    phone: true,
-  },
+    phone: true
+  }
 ]
 
 const copies = (parts: readonly PatternPart[]) =>
-  parts.flatMap((part) => new Array<string>(part.count ?? 1).fill(nameToSlug(part.name)))
+  parts.flatMap(part => new Array<string>(part.count ?? 1).fill(nameToSlug(part.name)))
 
 function partRow(
   part: PatternPart,
@@ -63,7 +63,7 @@ function partRow(
   const scrap = entity?.salvageValue === undefined ? '' : entity.salvageValue * count
   const model = entity ? toEntityModel(entity) : undefined
   const fact = (key: string) => {
-    const found = model?.facts.find((entry) => entry.key === key)
+    const found = model?.facts.find(entry => entry.key === key)
     return found ? String(found.shortValue ?? found.value) : ''
   }
   const range = fact('range')
@@ -80,13 +80,13 @@ function partRow(
           {damage && <Stat label={pagesCopy('dmg')} value={damage} size="mini" />}
         </span>
       ) : undefined,
-    cells: [range, damage, column === 'sys' ? slots : '', column === 'mod' ? slots : '', scrap],
+    cells: [range, damage, column === 'sys' ? slots : '', column === 'mod' ? slots : '', scrap]
   }
 }
 
 export function PatternLoadout({
   chassis,
-  pattern,
+  pattern
 }: {
   chassis: RefChassis
   pattern: MechPatternLike
@@ -94,12 +94,12 @@ export function PatternLoadout({
   const build = {
     chassisRef: nameToSlug(chassis.name),
     systems: copies(pattern.systems),
-    modules: copies(pattern.modules),
+    modules: copies(pattern.modules)
   }
   const capacity = computeMechCapacity({
     chassisRef: build.chassisRef,
-    systems: build.systems.map((ref) => ({ ref })),
-    modules: build.modules.map((ref) => ({ ref })),
+    systems: build.systems.map(ref => ({ ref })),
+    modules: build.modules.map(ref => ({ ref }))
   })
   // A count over its chassis wears the one mark (R71); a loadout the book prints over wears none.
   const slots = (used: number, max: number) =>
@@ -116,14 +116,14 @@ export function PatternLoadout({
       id: 'chassis',
       name: chassis.name,
       entityRef: toEntityModel(chassis).ref,
-      cells: ['', '', '', '', chassis.salvageValue],
+      cells: ['', '', '', '', chassis.salvageValue]
     },
-    ...pattern.systems.map((part) =>
+    ...pattern.systems.map(part =>
       partRow(part, SalvageUnionReference.Systems.getByName(part.name), 'sys')
     ),
-    ...pattern.modules.map((part) =>
+    ...pattern.modules.map(part =>
       partRow(part, SalvageUnionReference.Modules.getByName(part.name), 'mod')
-    ),
+    )
   ]
   return (
     <Ledger
@@ -149,8 +149,8 @@ export function PatternLoadout({
           <span key="scrap" title={pagesCopy('scrapByTechLevel')}>
             <span className="su-sr-only">{pagesCopy('scrapByTechLevel')}: </span>
             {scrapSplit(mechScrap(build))}
-          </span>,
-        ],
+          </span>
+        ]
       }}
     />
   )

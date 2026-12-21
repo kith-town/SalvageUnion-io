@@ -18,7 +18,7 @@ import { installServerMocks, setQueryAnswers } from '../../../components/__tests
 const serverMocks = await installServerMocks({
   // The store commits the copy to the server first; the router records where
   // the copy lands.
-  router: 'probed',
+  router: 'probed'
 })
 
 const { SyncContext } = await import('../../../replica/syncContext')
@@ -39,11 +39,11 @@ afterAll(() => serverMocks.restore())
 const CONNECTED = {
   status: 'live' as const,
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 const IN_A_GAME = {
-  'games.listMine': [{ _id: 'g1', name: 'The Long Haul', mediator: false, tableRunner: false }],
+  'games.listMine': [{ _id: 'g1', name: 'The Long Haul', mediator: false, tableRunner: false }]
 }
 
 beforeEach(async () => {
@@ -105,8 +105,8 @@ describe('Make a copy', () => {
     const [mech] = useUnits.getState().list('mech')
     expect(mech?.name).toBe('Scrapper')
     expect(mech?.gameId).toBeNull()
-    expect(useUnits.getState().softLinks.map((l) => [l.type, l.from.id, l.to.id])).toEqual([
-      ['mech-to-pilot', mech?.id as string, copy?.id as string],
+    expect(useUnits.getState().softLinks.map(l => [l.type, l.from.id, l.to.id])).toEqual([
+      ['mech-to-pilot', mech?.id as string, copy?.id as string]
     ])
     // The player lands on the copy.
     expect(serverMocks.navigations).toEqual([{ to: `/pilots/${copy?.id}` }])
@@ -127,7 +127,7 @@ describe('Make a copy', () => {
     })
     const options = within(screen.getByRole('menu'))
       .getAllByRole('menuitem')
-      .map((o) => o.textContent)
+      .map(o => o.textContent)
     expect(options).toEqual(['Training Bay', 'The Long Haul'])
   })
 })
@@ -154,7 +154,7 @@ describe('Make a copy on the Starter Set page', () => {
     renderPage()
     expect(screen.queryByRole('button', { name: 'Copy Bonesaw to…' })).toBeNull()
     const trigger = screen.getAllByRole('button', {
-      name: 'Make a copy of Bonesaw',
+      name: 'Make a copy of Bonesaw'
     })[0] as HTMLElement
     expect(trigger.textContent).toBe('Make a copy')
     const line = trigger.closest('tr') as HTMLElement
@@ -168,7 +168,7 @@ describe('Make a copy on the Starter Set page', () => {
     const menu = await openCopy('Bonesaw')
     const options = within(menu)
       .getAllByRole('menuitem')
-      .map((o) => o.textContent)
+      .map(o => o.textContent)
     expect(options).toEqual(['Training Bay', 'The Long Haul'])
   })
 

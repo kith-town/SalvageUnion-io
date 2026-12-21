@@ -23,7 +23,7 @@ describe('uploadPhoto', () => {
     }
     expect(await uploadPhoto(BLOB, post)).toEqual({
       kind: 'upload',
-      storageId: 's1.webp',
+      storageId: 's1.webp'
     })
     expect(posted).toEqual(['/__photos'])
   })

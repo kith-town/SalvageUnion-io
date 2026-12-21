@@ -19,7 +19,7 @@ const row = (id: string, ownerId: string, body: object) => ({
   _id: `row-${id}`,
   appId: id,
   ownerId,
-  body: { id, ...body },
+  body: { id, ...body }
 })
 
 const href = (kind: 'pilot' | 'mech', id: string) => `/${kind}/${id}/`
@@ -30,7 +30,7 @@ describe('CrewParty', () => {
       'games.listing': {
         pilots: [
           row('p1', 'u1', { name: 'Mine', callsign: 'Self' }),
-          row('p2', 'u2', { name: 'Ada', callsign: 'Bonesaw' }),
+          row('p2', 'u2', { name: 'Ada', callsign: 'Bonesaw' })
         ],
         mechs: [row('m2', 'u2', { name: 'Scrapper' }), row('m3', 'u2', { name: 'Atlas' })],
         crawlers: [],
@@ -40,11 +40,11 @@ describe('CrewParty', () => {
             id: 'l1',
             type: 'mech-to-pilot',
             from: { type: 'mech', id: 'm2' },
-            to: { type: 'pilot', id: 'p2' },
-          },
+            to: { type: 'pilot', id: 'p2' }
+          }
         ],
-        primaryCrawlerId: null,
-      },
+        primaryCrawlerId: null
+      }
     })
     render(<CrewParty gameId="g1" pilotId="p1" hrefFor={href} />)
     expect(screen.getByRole('region', { name: 'Party' })).toBeTruthy()

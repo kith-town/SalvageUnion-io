@@ -52,7 +52,7 @@ export function tidyPlan(
   },
   words: TidyWords
 ): TidyPlan {
-  const standing = state.field.filter((down) => !down).length
+  const standing = state.field.filter(down => !down).length
   const over = state.field.length > 0 && standing === 0
   const choices: TidyChoice[] = [
     ...(state.running === null
@@ -63,17 +63,17 @@ export function tidyPlan(
       : [
           {
             key: 'field' as const,
-            label: over ? words.clearTheDowned : words.clearTheField(standing),
-          },
+            label: over ? words.clearTheDowned : words.clearTheField(standing)
+          }
         ]),
     ...(state.conditions === ''
       ? []
-      : [{ key: 'scene' as const, label: words.endConditions(state.conditions) }]),
+      : [{ key: 'scene' as const, label: words.endConditions(state.conditions) }])
   ]
   // Nothing of a fight to tidy: the dialog asks nothing more.
   if (state.running === null && state.field.length === 0) {
     return { choices: [], ticked: [], over }
   }
-  const ticked = TIDY_DEFAULT === 'whenOver' && over ? choices.map((c) => c.key) : []
+  const ticked = TIDY_DEFAULT === 'whenOver' && over ? choices.map(c => c.key) : []
   return { choices, ticked, over }
 }

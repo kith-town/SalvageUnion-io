@@ -61,7 +61,7 @@ import {
   pinnedRole,
   pinnedSays,
   resumedTitle,
-  stripLine,
+  stripLine
 } from './tableNotices.model'
 import { focusTheActions, rememberRole, seenRoles } from './tableNoticesDom.model'
 import { useAskNotices } from './useAskNotices'
@@ -74,7 +74,7 @@ const MEDIATE_PATH = /\/mediate\/?$/
 
 // A crewmate's own pick of a wreck's salvage (r7 D8): fetched on Change's press.
 const SalvagePickDialog = lazy(() =>
-  import('./SalvagePickDialog').then((m) => ({ default: m.SalvagePickDialog }))
+  import('./SalvagePickDialog').then(m => ({ default: m.SalvagePickDialog }))
 )
 
 /** What this tab dismissed: alerts by id, a session's bar by when it started. */
@@ -93,7 +93,7 @@ export function GameNotices({
   pathname,
   ownPage,
   elsewhere,
-  report,
+  report
 }: {
   gameId: string
   gameName: string
@@ -119,29 +119,29 @@ export function GameNotices({
   const decline = useTableAct('ops.decline', gameId)
   const reply = useServerAction((send: () => Promise<unknown>) => send(), {
     failure: playCopy('answerDidNotLand'),
-    toastId: 'table-proposal-answer',
+    toastId: 'table-proposal-answer'
   })
   // The salvage offer whose pick the viewer is changing (r7 D8), while its dialog is open.
   const [changing, setChanging] = useState<ProposalRead | null>(null)
   // The player who is up says they are done (r4 B1): the marker clears for the table.
   const endTurn = useServerAction(useTableAct('scenes.endTurn', gameId), {
     failure: playCopy('turnDidNotEnd'),
-    toastId: 'table-end-turn',
+    toastId: 'table-end-turn'
   })
   // Who is at the table, for the Mediator: the player who is up going Away (r7 A3).
   const present = useGamePresence(mediator ? gameId : null, 'watch')
   const passTurn = useServerAction(useTableAct('scenes.setUpNow', gameId), {
     failure: playCopy('turnDidNotPass'),
-    toastId: 'table-pass-turn',
+    toastId: 'table-pass-turn'
   })
   // The viewer's own: the replica holds every crewmate's pilot too (LG-02).
   const pilots = gamePilots(useOwnUnits('pilot'), gameId)
   // The viewer's own units, as one value: a change another made to one toasts (r6 A3).
   const ownMechs = useOwnUnits('mech')
-  const mineKey = [...pilots, ...ownMechs].map((unit) => unit.id).join('\n')
+  const mineKey = [...pilots, ...ownMechs].map(unit => unit.id).join('\n')
   const ownIds = useMemo(() => new Set(mineKey.split('\n')), [mineKey])
   // The viewer's pilots' pages, as one value: an effect below reads them.
-  const pilotRootsKey = pilots.map((pilot) => sheetPath('pilot', pilot.id)).join('\n')
+  const pilotRootsKey = pilots.map(pilot => sheetPath('pilot', pilot.id)).join('\n')
   const pilotRoots = useMemo(
     () => (pilotRootsKey === '' ? [] : pilotRootsKey.split('\n')),
     [pilotRootsKey]
@@ -149,11 +149,11 @@ export function GameNotices({
   const [, redraw] = useState(0)
   const dismiss = (key: string) => {
     dismissed.add(key)
-    redraw((n) => n + 1)
+    redraw(n => n + 1)
   }
   const acknowledge = (key: string) => {
     acknowledged.add(key)
-    redraw((n) => n + 1)
+    redraw(n => n + 1)
   }
 
   // Every other member's act that matters to the whole table, as the strip's
@@ -177,10 +177,10 @@ export function GameNotices({
         : null,
       sessionLive:
         !inPlay && !ownPage && !onHub(pathname) && !dismissed.has(`session:${gameId}:live`),
-      sessionEnded: onGamePages(pathname, gamePath(gameId), pilotRoots),
+      sessionEnded: onGamePages(pathname, gamePath(gameId), pilotRoots)
     }
     const told = next.tell.filter(
-      (event) =>
+      event =>
         !pinnedSays(event, pinned, viewerId) &&
         // On Mediate the Propose dock's Newest proposal line says a player's answer (r5 B7),
         // but not that it put a unit Down: the Mediator is told that too (r8 A3).
@@ -197,7 +197,7 @@ export function GameNotices({
     const mine = newest.kind === 'role' && newest.about === viewerId
     const text = mine
       ? playCopy('youNowMediate')
-      : stripLine(newest, (unit) => playCopy('unitIsDown', { unit }))
+      : stripLine(newest, unit => playCopy('unitIsDown', { unit }))
     setNews({ event: newest, text })
   }, [events, viewerId, mediator, inPlay, ownPage, pathname, gameId, gameName, pilotRoots, ownIds])
 
@@ -219,7 +219,7 @@ export function GameNotices({
   const mine = pathname.startsWith(mediatePath(gameId)) ? [] : (scene?.asks ?? [])
   const asks = useAskNotices(
     gameId,
-    mine.filter((ask) => pilots.some((p) => p.id === ask.pilotId)),
+    mine.filter(ask => pilots.some(p => p.id === ask.pilotId)),
     canWrite
   )
   // Every other seat of the Game reads who is up, on its pages (r6 A2).
@@ -295,7 +295,7 @@ export function GameNotices({
           {playSafetyCopy('resume')}
         </Button>
       ) : undefined,
-      sig: `stop:${gameId}:${sign.mine}:${sign.mayLift}:${sign.canWrite}:${sign.pending}`,
+      sig: `stop:${gameId}:${sign.mine}:${sign.mayLift}:${sign.canWrite}:${sign.pending}`
     })
   }
   // The player who is up has gone Away: the Mediator is told, and passes the turn on (r7 A3).
@@ -304,9 +304,9 @@ export function GameNotices({
   if (turn === null && upNow !== null && here && away) {
     const title = playCopy('nameIsAway', { name: turnName ?? '' })
     const next = passTurnTo(
-      gamePilots(everyPilot, gameId).map((pilot) => ({
+      gamePilots(everyPilot, gameId).map(pilot => ({
         id: pilot.id,
-        holder: holderOf('pilot', pilot.id),
+        holder: holderOf('pilot', pilot.id)
       })),
       upNow.id,
       present
@@ -326,7 +326,7 @@ export function GameNotices({
           {playCopy('passTheTurn')}
         </Button>
       ),
-      sig: `away:${gameId}:${title}:${next}:${canWrite}:${passTurn.pending}`,
+      sig: `away:${gameId}:${title}:${next}:${canWrite}:${passTurn.pending}`
     })
   } else if (turn === null && upNow !== null && here && STRIP_PINS === 'news') {
     // Under the ruling `act` (r8 A2) who is up is the Play bar's, never pinned.
@@ -337,7 +337,7 @@ export function GameNotices({
       rank: 'turn',
       ts: turnSeen.current.at,
       title,
-      sig: `turn:${gameId}:${title}:${turnSeen.current.at}`,
+      sig: `turn:${gameId}:${title}:${turnSeen.current.at}`
     })
   }
   // News leaves once what it reports is over, and never follows the Mediator
@@ -357,7 +357,7 @@ export function GameNotices({
       ts: news.event.ts,
       title: news.text,
       dismiss: () => dismiss(newsId),
-      sig: `event:${newsId}:${news.text}`,
+      sig: `event:${newsId}:${news.text}`
     })
   }
   if (turn !== null) {
@@ -370,7 +370,7 @@ export function GameNotices({
         data-end-turn=""
         disabled={!canWrite || endTurn.pending}
         onClick={() =>
-          void endTurn.run({}).then((result) => {
+          void endTurn.run({}).then(result => {
             if (result.ok) focusTheActions()
           })
         }
@@ -400,7 +400,7 @@ export function GameNotices({
       ),
       // End my turn stays on the strip whatever leads it (r6 A13).
       carry: end,
-      sig: `turn:${gameId}:${title}:${canWrite}:${endTurn.pending}:${here}:${turnSeen.current.at}`,
+      sig: `turn:${gameId}:${title}:${canWrite}:${endTurn.pending}:${here}:${turnSeen.current.at}`
     })
   }
   // The Mediator holding the table (ADR-068 §4): here, until they let it go.
@@ -411,7 +411,7 @@ export function GameNotices({
     notices.push(
       holdNotice(gameId, {
         acknowledged: acknowledged.has(holdKey),
-        acknowledge: () => acknowledge(holdKey),
+        acknowledge: () => acknowledge(holdKey)
       })
     )
   notices.push(...asks)
@@ -438,7 +438,7 @@ export function GameNotices({
             onClick={() =>
               void reply
                 .run(() => apply({ opId: p._id }))
-                .then((result) => {
+                .then(result => {
                   if (!result.ok) return
                   acceptedUndo(p)
                   focusTheActions()
@@ -464,7 +464,7 @@ export function GameNotices({
             onClick={() =>
               void reply
                 .run(() => decline({ opId: p._id }))
-                .then((result) => {
+                .then(result => {
                   if (result.ok) focusTheActions()
                 })
             }
@@ -473,7 +473,7 @@ export function GameNotices({
           </Button>
         </>
       ),
-      sig: `proposal:${p._id}:${body}:${canWrite}`,
+      sig: `proposal:${p._id}:${body}:${canWrite}`
     })
   }
   if (alert !== null) {
@@ -491,7 +491,7 @@ export function GameNotices({
       // Got it quiets it; it stays, said quietly, while it is pinned (K19).
       acknowledged: acknowledged.has(alert._id),
       acknowledge: () => acknowledge(alert._id),
-      sig: `alert:${alert._id}:${body}:${acknowledged.has(alert._id)}`,
+      sig: `alert:${alert._id}:${body}:${acknowledged.has(alert._id)}`
     })
   }
   if (role !== null) {
@@ -514,7 +514,7 @@ export function GameNotices({
         rememberRole(role._id)
         dismiss(role._id)
       },
-      sig: `role:${role._id}:${there}`,
+      sig: `role:${role._id}:${there}`
     })
   }
   if (live && !inPlay && !ownPage && !onHub(pathname) && !dismissed.has(`${sessionKey}:live`)) {
@@ -522,7 +522,7 @@ export function GameNotices({
       key: `${sessionKey}:live`,
       kind: 'session',
       rank: 'news',
-      ts: Math.max(0, ...(events ?? []).filter((e) => e.session === 'start').map((e) => e.ts)),
+      ts: Math.max(0, ...(events ?? []).filter(e => e.session === 'start').map(e => e.ts)),
       title: playCopy('sessionLiveIn', { game: gameName }),
       actions: (
         <Button variant="primary" size="compact" href={door.href}>
@@ -530,7 +530,7 @@ export function GameNotices({
         </Button>
       ),
       dismiss: () => dismiss(`${sessionKey}:live`),
-      sig: `${sessionKey}:live:${door.href}:${gameName}`,
+      sig: `${sessionKey}:live:${door.href}:${gameName}`
     })
   }
   // A Downtime step waiting on the viewer reaches them off the Play screen (r6 C5).
@@ -547,7 +547,7 @@ export function GameNotices({
           {playCopy('yourStep')}
         </Button>
       ),
-      sig: `downtime:${gameId}:${downtime?.stepIndex ?? 0}:${onePilot.id}:${title}`,
+      sig: `downtime:${gameId}:${downtime?.stepIndex ?? 0}:${onePilot.id}:${title}`
     })
   }
   // Said once (r6 C1): the Game's page leads with the recap, so the strip never pins it for days.
@@ -566,7 +566,7 @@ export function GameNotices({
       ts: endedAt,
       title: playCopy('sessionEndedIn', { game: gameName }),
       dismiss: () => dismiss(endedKey),
-      sig: `${sessionKey}:ended:${endedAt}:${gameName}`,
+      sig: `${sessionKey}:ended:${endedAt}:${gameName}`
     })
   }
   // After every render: the strip redraws only when a notice's `sig` changed.
@@ -582,10 +582,10 @@ export function GameNotices({
       <SalvagePickDialog
         offer={offer}
         open
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setChanging(null)
         }}
-        onTake={async (picked) => {
+        onTake={async picked => {
           const result = await reply.run(() => apply({ opId: changing._id, picked }))
           if (!result.ok) throw new Error(playCopy('answerDidNotLand'))
           focusTheActions()

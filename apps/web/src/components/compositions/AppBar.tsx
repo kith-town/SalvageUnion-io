@@ -116,7 +116,7 @@ type AppBarProps = {
 const BAR = {
   isolation: 'isolate',
   position: 'relative',
-  zIndex: layer.overlay,
+  zIndex: layer.overlay
 } satisfies CSSProperties
 
 const BRAND = {
@@ -124,7 +124,7 @@ const BRAND = {
   display: 'flex',
   flexShrink: 0,
   gap: space[12],
-  textDecoration: 'none',
+  textDecoration: 'none'
 } satisfies CSSProperties
 
 const MARK = { display: 'block', flexShrink: 0 } satisfies CSSProperties
@@ -134,7 +134,7 @@ const MARK = { display: 'block', flexShrink: 0 } satisfies CSSProperties
 const SWITCH = {
   display: 'inline-flex',
   flexShrink: 0,
-  gap: space[4],
+  gap: space[4]
 } satisfies CSSProperties
 
 export function AppBar({
@@ -150,7 +150,7 @@ export function AppBar({
   mobile,
   breadcrumbs,
   noCurrent = false,
-  railCurrent,
+  railCurrent
 }: AppBarProps) {
   const hasCrumbs = breadcrumbs !== undefined && breadcrumbs.length > 0
 
@@ -163,11 +163,11 @@ export function AppBar({
       key: 'reference',
       label: compositionsCopy('reference'),
       short: compositionsCopy('ref'),
-      href: referenceHref,
+      href: referenceHref
     },
     // The bar names each area by what it is for (glossary §9), spelled once.
     { key: 'build', label: AREA_NAV.build.name, href: buildHref },
-    { key: 'play', label: AREA_NAV.play.name, href: playHref },
+    { key: 'play', label: AREA_NAV.play.name, href: playHref }
   ]
 
   return (
@@ -210,7 +210,7 @@ export function AppBar({
             className="su-union-bar__switch"
             style={SWITCH}
           >
-            {tabs.map((tab) => (
+            {tabs.map(tab => (
               <a
                 key={tab.key}
                 href={tab.href}
@@ -261,7 +261,7 @@ export function AppBar({
             any page. A phone reads the same map in the drawer. */}
         {/* The front door (`noCurrent`) is in no area, so it carries no rail. */}
         {!noCurrent &&
-          (Object.keys(AREA_NAV) as Area[]).map((area) => (
+          (Object.keys(AREA_NAV) as Area[]).map(area => (
             // All three are served; the bar's `data-mode` shows its own
             // (`partials/shell.css`), so the rail follows the app's route marking.
             <nav
@@ -270,7 +270,7 @@ export function AppBar({
               data-area={area}
               aria-label={compositionsCopy('railIn', { area: AREA_NAV[area].name })}
             >
-              {AREA_NAV[area].links.map((link) => (
+              {AREA_NAV[area].links.map(link => (
                 <a
                   key={link.label}
                   href={link.href}

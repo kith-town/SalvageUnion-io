@@ -98,13 +98,13 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
   protected countUsage(key: string): void {
     const db = sharedDb(this.env)
     if (db === undefined) return
-    void bumpUsage(db, key).catch((error) => reportError(error, { where: 'room.countUsage' }))
+    void bumpUsage(db, key).catch(error => reportError(error, { where: 'room.countUsage' }))
   }
 
   /** The shared rows did not land: the alarm writes them again, unless it is due sooner anyway. */
   protected publishLater(): void {
     const at = Date.now() + PUBLISH_RETRY_MS
-    void this.ctx.storage.getAlarm().then(async (due) => {
+    void this.ctx.storage.getAlarm().then(async due => {
       if (due === null || due > at) await this.ctx.storage.setAlarm(at)
     })
   }
@@ -189,7 +189,7 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
     return new Response(null, {
       status: 101,
       headers: { 'sec-websocket-protocol': ROOM_PROTOCOL },
-      webSocket: pair[0],
+      webSocket: pair[0]
     } as ResponseInit)
   }
 

@@ -23,10 +23,10 @@ export function draftExportBundle(
       pilots: kind === 'pilot' ? [unit] : none,
       mechs: kind === 'mech' ? [unit] : none,
       crawlers: kind === 'crawler' ? [unit] : none,
-      npcs: none,
+      npcs: none
     },
     softLinks: none,
     mechPatterns: none,
-    encounterNpcs: none,
+    encounterNpcs: none
   }
 }

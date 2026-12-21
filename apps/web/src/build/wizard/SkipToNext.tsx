@@ -25,7 +25,7 @@ export function SkipToNext() {
       className={shown ? SKIP : 'su-sr-only'}
       onFocus={() => setShown(true)}
       onBlur={() => setShown(false)}
-      onClick={(event) => {
+      onClick={event => {
         event.preventDefault()
         const next = document.getElementById(WIZ_NEXT_ID)
         if (next instanceof HTMLButtonElement && !next.disabled) next.focus()

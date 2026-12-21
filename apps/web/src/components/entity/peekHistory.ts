@@ -89,6 +89,6 @@ export function installPeekHistory(win: PeekHistoryWindow, close: () => void) {
       win.removeEventListener('popstate', onPopState)
       win.removeEventListener('pageshow', onPageShow as EventListener)
       win.document.removeEventListener('click', onClick)
-    },
+    }
   }
 }

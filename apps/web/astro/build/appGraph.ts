@@ -34,7 +34,7 @@ export function appGraph(options: { pageEntries: readonly string[] }): Graph {
         const info = this.getModuleInfo(id)
         if (info) queue.push(...info.importedIds, ...info.dynamicallyImportedIds)
       }
-    },
+    }
   }
-  return { plugin, pageReaches: (id) => pageModules.has(id) }
+  return { plugin, pageReaches: id => pageModules.has(id) }
 }

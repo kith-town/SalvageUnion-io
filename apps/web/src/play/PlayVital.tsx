@@ -37,14 +37,14 @@ const TONES: Record<VitalTone, CSSVarStyle> = {
   mech: { '--tone': 'var(--color-mech)', '--tone-deep': 'var(--color-sheet-mech-deep)' },
   crawler: { '--tone': 'var(--color-crawler)', '--tone-deep': 'var(--color-sheet-crawler-deep)' },
   // The Opposition, on the Mediator's screen: the adversary tone its Compacts wear.
-  adversary: { '--tone': 'var(--color-adversary)', '--tone-deep': 'var(--color-adversary)' },
+  adversary: { '--tone': 'var(--color-adversary)', '--tone-deep': 'var(--color-adversary)' }
 }
 
 const ROW = {
   alignItems: 'center',
   display: 'flex',
   gap: tokens.space[6],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 const GAUGE = { flex: '1 1 0%', minWidth: 0 } satisfies CSSProperties
@@ -58,7 +58,7 @@ const RESTORE = {
   fontSize: tokens.fontSize.readout,
   fontVariantNumeric: 'tabular-nums',
   fontWeight: tokens.weight.bold,
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 
 export type PlayVitalProps = {
@@ -85,7 +85,7 @@ export function PlayVital({
   tone,
   danger,
   onChange,
-  restoresTo,
+  restoresTo
 }: PlayVitalProps) {
   const live = onChange !== undefined
   // "Take 3 damage" is one write: press the number, type the amount, − or +.
@@ -137,7 +137,7 @@ export function PlayVital({
           max={max}
           danger={danger}
           readOnly={!live}
-          onChange={onChange ? (next) => onChange(next) : undefined}
+          onChange={onChange ? next => onChange(next) : undefined}
           onValuePress={live ? () => setAsking(true) : undefined}
           steppers={live}
           style={TONES[tone]}

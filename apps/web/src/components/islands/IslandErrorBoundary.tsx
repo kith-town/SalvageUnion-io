@@ -12,7 +12,7 @@ const RECOVERY = {
   marginInline: 'auto',
   maxWidth: '72rem',
   padding: space[16],
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 type Props = { children: ReactNode }

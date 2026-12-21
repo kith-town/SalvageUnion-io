@@ -24,7 +24,7 @@ import {
   getSchemaCatalog,
   isSchemaName,
   nameRefIndex,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import type { LookupHit } from './lookupCard'
 
@@ -75,7 +75,7 @@ function terms(): Term<IndexEntry>[] {
           if (row.label)
             labels.push({
               name: row.label.trim(),
-              value: { hit, row: row.key },
+              value: { hit, row: row.key }
             })
         }
       }
@@ -89,7 +89,7 @@ function terms(): Term<IndexEntry>[] {
       hit && 'name' in hit.entity && typeof hit.entity.name === 'string' ? hit.entity.name : ''
     if (hit && plainKey(name) === key) preferred.push({ name: name.trim(), value: { hit } })
   }
-  return [...preferred, ...named, ...labels].filter((term) => PLAIN_NAME.test(term.name))
+  return [...preferred, ...named, ...labels].filter(term => PLAIN_NAME.test(term.name))
 }
 
 /** Every match: a table and one of its rows are one answer here, so the cap comes after. */

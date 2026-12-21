@@ -10,7 +10,7 @@ import type { DomainTone } from '../../components/referenceEntity/card/entityCar
 import {
   entityGuideToneColor,
   resolveCardTone,
-  resolveSchemaDomain,
+  resolveSchemaDomain
 } from '../../components/referenceEntity/card/entityCardTone'
 import { onTone, textBand } from '../../components/referenceEntity/referenceEntityHelpers'
 import { readPackageStylesheet } from '../../styles/__tests__/packageStylesheet'
@@ -20,7 +20,7 @@ import {
   foregroundOn,
   resolveColor,
   resolveColorOver,
-  TEXT_CONTRAST,
+  TEXT_CONTRAST
 } from '../contrast'
 import { color, fontSize, weight } from '../tokens'
 
@@ -180,22 +180,22 @@ describe('card band contrast', () => {
   })
 
   test('every band resolves — none falls back to a guess', () => {
-    const unresolved = header.filter((b) => !b.ground).map((b) => b.name)
+    const unresolved = header.filter(b => !b.ground).map(b => b.name)
     expect(unresolved).toEqual([])
   })
 
   test('each band prints in whichever of ink and paper contrasts more', () => {
     const wrong = header
-      .filter((b) => {
+      .filter(b => {
         const other = b.foreground === 'ink' ? PAPER : INK
         return contrastRatio(b.ground ?? PAPER, other) > ratio(b)
       })
-      .map((b) => b.name)
+      .map(b => b.name)
     expect(wrong).toEqual([])
   })
 
   test('the ink banner carries paper text far past 4.5:1', () => {
-    const banner = header.find((b) => b.name === 'ink banner')
+    const banner = header.find(b => b.name === 'ink banner')
     expect(banner?.foreground).toBe('paper')
     expect(banner ? ratio(banner) : 0).toBeGreaterThan(10)
   })
@@ -211,7 +211,7 @@ describe('card band contrast', () => {
     expect(rule).toContain('border-color: var(--color-paper)')
     expect(contrastRatio(INK, PAPER)).toBeGreaterThanOrEqual(TEXT_CONTRAST)
     for (const name of ['ink banner', 'ink banner damaged']) {
-      const banner = header.find((b) => b.name === name)
+      const banner = header.find(b => b.name === name)
       expect(banner?.ground).toBeDefined()
       expect(contrastRatio(banner?.ground ?? PAPER, PAPER)).toBeGreaterThanOrEqual(3)
     }
@@ -226,8 +226,8 @@ describe('card band contrast', () => {
   test('header text clears what the smallest title owes on every band', () => {
     const owed = owedByTitle(fontSize.badge)
     const short = header
-      .filter((b) => ratio(b) < owed)
-      .map((b) => `${b.name}: ${ratio(b).toFixed(2)} < ${owed}`)
+      .filter(b => ratio(b) < owed)
+      .map(b => `${b.name}: ${ratio(b).toFixed(2)} < ${owed}`)
     expect(short).toEqual([])
   })
 })
@@ -260,7 +260,7 @@ describe('ink on colour — the refresh pairs', () => {
     // The Heat guide's band.
     { band: 'heat', ground: color.heat, text: 'paper' },
     // The SRD home's Discord button (`.su-front__discord`).
-    { band: 'discord', ground: color.discord, text: 'paper' },
+    { band: 'discord', ground: color.discord, text: 'paper' }
   ] as const
 
   for (const { band, ground, text } of PAIRS) {
@@ -282,7 +282,7 @@ describe('ink on colour — the refresh pairs', () => {
     const crawler: DomainTone = {
       domain: 'crawler',
       bg: 'var(--color-crawler)',
-      bgColor: undefined,
+      bgColor: undefined
     }
     const c = resolveCardColors({ tone: crawler, isDown: false, fill: 'tone' })
     expect(c.bandColor).toBe('var(--color-crawler-band)')
@@ -317,11 +317,11 @@ describe('ink on colour — the refresh pairs', () => {
  * guide step's table) and every tech-level band a show page can wear.
  */
 describe('roll-table bands in the surface tone', () => {
-  const guideTones = SalvageUnionReference.Guides.all().flatMap((guide) => {
+  const guideTones = SalvageUnionReference.Guides.all().flatMap(guide => {
     const tone = entityGuideToneColor(guide as RefMetaEntity)
     return tone ? [tone] : []
   })
-  const techLevels = ['1', '2', '3', '4', '5', '6', 'b', 'n'].map((tl) => `var(--color-tl-${tl})`)
+  const techLevels = ['1', '2', '3', '4', '5', '6', 'b', 'n'].map(tl => `var(--color-tl-${tl})`)
   const tones = [...new Set([...Object.values(CHAPTER_BAND_COLOR), ...guideTones, ...techLevels])]
 
   test('the guard found the guide tones', () => {
@@ -361,8 +361,8 @@ describe('poster text on the sheet tones', () => {
     // one: the own rule is the one that sets `--tone-default`.
     const body =
       [...css.matchAll(new RegExp(`\\.su-sheet--${kind}\\s*\\{([^}]*)\\}`, 'g'))]
-        .map((m) => m[1] ?? '')
-        .find((b) => /(?:^|[;\s])--tone-default:/.test(b)) ?? ''
+        .map(m => m[1] ?? '')
+        .find(b => /(?:^|[;\s])--tone-default:/.test(b)) ?? ''
     const decl = (prop: string) =>
       body.match(new RegExp(`(?:^|[;\\s])${prop}:\\s*([^;]+);`))?.[1]?.trim()
     const tone = decl('--tone-default') ?? ''
@@ -404,7 +404,7 @@ describe('resolveColorOver', () => {
     expect(resolveColorOver('var(--color-ink-50)', PAPER)).toEqual([
       (r + pr) / 2,
       (g + pg) / 2,
-      (b + pb) / 2,
+      (b + pb) / 2
     ])
   })
 
@@ -440,7 +440,7 @@ describe('muted text, composited over the known grounds', () => {
     paper: color.paper,
     wkBg: color.wkBg,
     wkBg2: color.wkBg2,
-    bandCream: color.bandCream,
+    bandCream: color.bandCream
   } as const
 
   const over = (fg: string, ground: string): number => {
@@ -481,7 +481,7 @@ describe('badge tone contrast', () => {
   )
 
   test('the guard found every tone', () => {
-    expect(tones.map((t) => t.tone).sort()).toEqual(
+    expect(tones.map(t => t.tone).sort()).toEqual(
       ['bad', 'crawler', 'game', 'mech', 'ok', 'pilot', 'warn'].sort()
     )
   })
@@ -492,7 +492,7 @@ describe('badge tone contrast', () => {
 
   for (const tone of ['bad', 'crawler', 'game', 'mech', 'ok', 'pilot', 'warn']) {
     test(`the ${tone} badge's text clears 4.5:1 on its fill`, () => {
-      const rule = tones.find((t) => t.tone === tone)
+      const rule = tones.find(t => t.tone === tone)
       const fill = rule?.fill ? resolveColor(rule.fill) : undefined
       const text = rule?.text ? resolveColor(rule.text) : undefined
       expect(fill).toBeDefined()

@@ -7,7 +7,7 @@ const damage: RefObjectDataValue = {
   type: 'keyword',
   value: 2,
   unit: 'SP',
-  perTechLevel: 1,
+  perTechLevel: 1
 }
 
 describe('resolveDataValueForTechLevel', () => {
@@ -42,15 +42,15 @@ describe('resolveDataValueForTechLevel', () => {
     // Class-granted: its Tech Level is the crawler's (Core Book p.50).
     expect(sniper?.techLevel).toBe('C')
     const dv = sniper?.content
-      ?.flatMap((b) => (Array.isArray(b.value) ? b.value : []))
-      .find((v) => v.label === 'Damage')
+      ?.flatMap(b => (Array.isArray(b.value) ? b.value : []))
+      .find(v => v.label === 'Damage')
     expect(dv?.perTechLevel).toBe(1)
     // The assertion above already failed the test if dv is missing — this
     // guard exists to narrow the type without an assertion.
     if (!dv) throw new Error('Custom Sniper Rifle Damage data value not found')
     expect(resolveDataValueForTechLevel(dv, 3)).toEqual({
       value: 4,
-      scaled: true,
+      scaled: true
     })
   })
 })

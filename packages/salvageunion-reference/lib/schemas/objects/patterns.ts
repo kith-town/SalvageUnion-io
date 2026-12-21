@@ -24,7 +24,7 @@ export const PatternSystemModuleSchema = z
       .optional(),
     head: NameSchema.describe(
       "The chassis head this system or module is mounted on (one of its chassis's `heads`); absent means the chassis itself"
-    ).optional(),
+    ).optional()
   })
   .strict()
   .describe('System or module configuration within a pattern')
@@ -48,7 +48,7 @@ export const PatternDroneConfigSchema = z
       .optional()
       .describe('Name of the drones entry this configuration instantiates (defaults to `name`)'),
     systems: z.array(z.string()).describe('System names installed on this drone'),
-    modules: z.array(z.string()).describe('Module names installed on this drone'),
+    modules: z.array(z.string()).describe('Module names installed on this drone')
   })
   .strict()
   .describe('Named drone configuration for patterns with multiple drones')
@@ -110,7 +110,7 @@ export const PatternSchema = z
         drones: z
           .array(PatternDroneConfigSchema)
           .describe('Named drone configurations for this pattern')
-          .optional(),
+          .optional()
       })
       .strict()
   )
@@ -152,7 +152,7 @@ export const BioTitanPatternSchema = z
       .describe(
         "Slugs this pattern was once published under as a row of its host's schema (ADR-043: a published slug never dies). Each resolves, and redirects, to this pattern."
       )
-      .optional(),
+      .optional()
   })
   .strict()
   .describe("A Bio-Titan variant: the base Bio-Titan's stats plus the actions it adds")

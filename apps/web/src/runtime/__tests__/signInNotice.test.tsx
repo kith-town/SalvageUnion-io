@@ -31,7 +31,7 @@ Object.defineProperty(document, 'cookie', {
     const [name = '', value = ''] = pair.split('=')
     if (attrs.includes('Max-Age=0')) jar.delete(name)
     else jar.set(name, value)
-  },
+  }
 })
 afterAll(() => {
   // The document's own `cookie` again, for the files that share this document.
@@ -41,13 +41,13 @@ const mark = () => {
   const [name = '', value = ''] = SIGN_IN_FAILED.split('=')
   jar.set(name, value)
 }
-const settle = () => act(async () => new Promise<void>((done) => setTimeout(done, 50)))
+const settle = () => act(async () => new Promise<void>(done => setTimeout(done, 50)))
 
 afterEach(async () => {
   // The notice outlasts its test (8s): the toaster, still drawn, takes it down
   // before the next file's toasts share the toaster with it.
   toasts.dismiss()
-  await act(async () => new Promise<void>((done) => setTimeout(done, 400)))
+  await act(async () => new Promise<void>(done => setTimeout(done, 400)))
   cleanup()
   takeSignInFailed()
 })

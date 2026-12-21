@@ -46,7 +46,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
     return r.width >= 2 && r.height >= 2 && s.visibility !== 'hidden' && Number(s.opacity) > 0
   }
   const name = (el: Element) => {
-    const cls = [...el.classList].filter((c) => c.startsWith('su-'))[0]
+    const cls = [...el.classList].filter(c => c.startsWith('su-'))[0]
     const text = (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 28)
     return `${el.tagName.toLowerCase()}${cls ? `.${cls}` : ''} "${text}"`
   }
@@ -62,7 +62,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
     seen.add(el)
     if (!drawn(el) || inPreview(el)) continue
     const size = px(el)
-    if (!ladder.some((r) => near(r, size))) out.push(`type-ladder: ${size}px ${name(el)}`)
+    if (!ladder.some(r => near(r, size))) out.push(`type-ladder: ${size}px ${name(el)}`)
   }
 
   // title-size: each form's title on its rung (E24).
@@ -70,13 +70,13 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
     ['.su-chapter-band__title', phone ? [38] : [64]],
     ['.su-entity-compact__title', [22, 31]],
     ['.su-entity-index__name', [22]],
-    ['.su-entity-mini__name', [13]],
+    ['.su-entity-mini__name', [13]]
   ]
   for (const [sel, rungs] of titles) {
     for (const el of document.querySelectorAll(sel)) {
       if (!drawn(el)) continue
       const size = px(el)
-      if (!rungs.some((r) => near(r, size)))
+      if (!rungs.some(r => near(r, size)))
         out.push(`title-size: ${size}px, not ${rungs.join(' or ')}px, ${name(el)}`)
     }
   }
@@ -96,7 +96,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
   // Headings.
   const srOnly = (el: Element) => el.getBoundingClientRect().width <= 1
   const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(
-    (h) => getComputedStyle(h).display !== 'none' && !h.closest('[hidden],[aria-hidden="true"]')
+    h => getComputedStyle(h).display !== 'none' && !h.closest('[hidden],[aria-hidden="true"]')
   )
   const level = (h: Element) => Number(h.tagName[1])
   let prev = 0
@@ -203,7 +203,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
   }
   // Ink stamps, a chip strip's own controls aside: those are its chips (C8).
   const stamps = [...document.querySelectorAll('[class*="su-badge"], .su-poster-stamp')].filter(
-    (s) => drawn(s) && !s.closest('button, a') && dark(fill(s))
+    s => drawn(s) && !s.closest('button, a') && dark(fill(s))
   )
   for (const c of controls) {
     // A head's strip that moved to its overflow row (C2b, R56) is still the head's.
@@ -212,7 +212,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
     const cr = c.getBoundingClientRect()
     const cFill = fill(c)
     if (cFill === 'rgba(0, 0, 0, 0)') continue
-    const twin = stamps.find((s) => {
+    const twin = stamps.find(s => {
       const sr = s.getBoundingClientRect()
       const sameLine = Math.abs(sr.top + sr.height / 2 - (cr.top + cr.height / 2)) < 4
       const close = Math.min(Math.abs(sr.left - cr.right), Math.abs(cr.left - sr.right)) < 48
@@ -309,7 +309,7 @@ function readActsIn(): Look[] {
     const words = (el.textContent ?? '').trim().replace(/\s+/g, ' ')
     if (!words || words.length > 40) continue
     const variant = [...el.classList]
-      .map((c) => c.match(/^su-btn--(default|primary|ghost|ink|quiet|pencil)$/)?.[1])
+      .map(c => c.match(/^su-btn--(default|primary|ghost|ink|quiet|pencil)$/)?.[1])
       .find(Boolean)
     if (!variant) continue
     const act = /^\+\s*(?:New|Design)\b/i.test(words) ? '+ New…' : words.toLowerCase()
@@ -323,7 +323,7 @@ export async function readActs<F extends string>(
   page: Page,
   at: { family: F; where: string }
 ): Promise<Act<F>[]> {
-  return (await page.evaluate(readActsIn)).map((a) => ({ ...a, ...at }))
+  return (await page.evaluate(readActsIn)).map(a => ({ ...a, ...at }))
 }
 
 /**
@@ -342,10 +342,10 @@ export function actTwins<F extends string>(
   return [...seen].flatMap(([act, looks]) => {
     const [first, ...others] = [...looks.values()]
     if (!first || others.length === 0) return []
-    return others.map((o) => ({
+    return others.map(o => ({
       family: o.family,
       rule: 'act-twin' as const,
-      line: `act-twin: "${act}" ${o.variant} at ${o.where}, ${first.variant} at ${first.where}`,
+      line: `act-twin: "${act}" ${o.variant} at ${o.where}, ${first.variant} at ${first.where}`
     }))
   })
 }

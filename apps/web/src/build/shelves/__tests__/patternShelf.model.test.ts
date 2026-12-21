@@ -13,11 +13,11 @@ const pattern = (over: Partial<MechPattern>): MechPattern => ({
   systems: [],
   modules: [],
   createdAt: '2026-11-01T10:00:00.000Z',
-  ...over,
+  ...over
 })
 
 const sharing = (over: Record<string, unknown>) => [
-  { appId: 'pat-1', visibility: 'private' as const, gameId: null, builtCount: 0, ...over },
+  { appId: 'pat-1', visibility: 'private' as const, gameId: null, builtCount: 0, ...over }
 ]
 
 describe('a pattern’s line on its shelf (r4 E13)', () => {
@@ -26,7 +26,7 @@ describe('a pattern’s line on its shelf (r4 E13)', () => {
       { sourcePattern: 'pat-1' },
       { sourcePattern: 'pat-2' },
       { sourcePattern: 'pat-1' },
-      {},
+      {}
     ]
     expect(patternLine(pattern({}), undefined, undefined, mechs).values['Used by']).toBe(2)
   })
@@ -56,11 +56,11 @@ describe('a pattern’s line on its shelf (r4 E13)', () => {
     const rows = [
       pattern({ id: 'old', createdAt: '2026-10-02T09:00:00.000Z' }),
       pattern({ id: 'new', createdAt: '2026-11-20T09:00:00.000Z' }),
-      pattern({ id: 'mid', createdAt: '2026-11-03T09:00:00.000Z' }),
-    ].map((p) => ({ id: p.id, name: p.name, ...patternLine(p, undefined, undefined) }))
+      pattern({ id: 'mid', createdAt: '2026-11-03T09:00:00.000Z' })
+    ].map(p => ({ id: p.id, name: p.name, ...patternLine(p, undefined, undefined) }))
     const by = (descending: boolean) =>
       sortShelfRows(rows, { key: 'saved', descending }, (row, key) => row.values[key]).map(
-        (row) => row.id
+        row => row.id
       )
     expect(by(false)).toEqual(['old', 'mid', 'new'])
     expect(by(true)).toEqual(['new', 'mid', 'old'])

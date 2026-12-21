@@ -71,15 +71,15 @@ export function tokenChips(
   options: { omit?: readonly string[]; count?: number; contentful?: boolean } = {}
 ): MiniChips {
   const omit = options.omit ?? []
-  const kept = model.facts.filter((fact) => !omit.includes(fact.key))
+  const kept = model.facts.filter(fact => !omit.includes(fact.key))
   const byShort = (shorts: readonly string[]): MiniChipCell | undefined => {
     for (const short of shorts) {
-      const fact = kept.find((f) => f.short === short)
+      const fact = kept.find(f => f.short === short)
       if (fact) return { label: fact.short, value: fact.shortValue ?? fact.value }
     }
     return undefined
   }
-  const tl = kept.find((fact) => fact.key === RANK_KEY)
+  const tl = kept.find(fact => fact.key === RANK_KEY)
   const rank: MiniChipCell | undefined = tl
     ? { label: tl.short, value: tl.shortValue ?? tl.value }
     : !model.tier && model.kind?.classKind
@@ -89,14 +89,14 @@ export function tokenChips(
   const economy = options.contentful && context !== 'play' ? economyLane(model) : undefined
   const facets = options.contentful
     ? kept
-        .filter((f) => f.group === 'action')
-        .map((f) => ({ label: f.short, value: f.shortValue ?? f.value }))
+        .filter(f => f.group === 'action')
+        .map(f => ({ label: f.short, value: f.shortValue ?? f.value }))
     : []
   const traits = options.contentful
-    ? (model.traits ?? []).map((t) => ({
+    ? (model.traits ?? []).map(t => ({
         // A measured keyword wears its facet's label (DMG, RNG), as an action does.
         label: MEASURED_KEYWORD_SHORT[t.name] ?? t.name,
-        ...(t.param ? { value: t.param } : {}),
+        ...(t.param ? { value: t.param } : {})
       }))
     : []
   return {
@@ -105,7 +105,7 @@ export function tokenChips(
     ...(economy ? { economy } : {}),
     ...(facets.length ? { facets } : {}),
     ...(traits.length ? { traits } : {}),
-    ...(model.cost ? { cost: model.cost } : {}),
+    ...(model.cost ? { cost: model.cost } : {})
   }
 }
 
@@ -151,7 +151,7 @@ function economyLane(model: MiniChipSource): MiniLane | undefined {
   return {
     kind: 'actionType',
     ...(model.actionType ? { actionType: model.actionType } : {}),
-    ...(model.mechActionType ? { mechActionType: model.mechActionType } : {}),
+    ...(model.mechActionType ? { mechActionType: model.mechActionType } : {})
   }
 }
 
@@ -162,7 +162,7 @@ function economyLane(model: MiniChipSource): MiniLane | undefined {
  */
 export function laneMeasure(context: ChipContext, shorts: readonly string[]): string | undefined {
   const pick = context === 'loadout' ? TAKES : context === 'roster' ? VITALS : []
-  return pick.find((short) => shorts.includes(short))
+  return pick.find(short => shorts.includes(short))
 }
 
 /**
@@ -190,7 +190,7 @@ export function budgetFacts(facts: readonly Fact[], context: ChipContext): Fact[
   const { stats, action } = splitStatLine(facts)
   const lane = laneMeasure(
     context,
-    stats.map((fact) => fact.short)
+    stats.map(fact => fact.short)
   )
-  return [...stats.filter((fact) => fact.key === RANK_KEY || fact.short === lane), ...action]
+  return [...stats.filter(fact => fact.key === RANK_KEY || fact.short === lane), ...action]
 }

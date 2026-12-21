@@ -14,7 +14,7 @@ describe('NeighbourRow', () => {
         as="h2"
         neighbours={[
           { label: 'Previous', entities: [first] },
-          { label: 'Next', entities: [second], end: true },
+          { label: 'Next', entities: [second], end: true }
         ]}
       />
     )
@@ -31,7 +31,7 @@ describe('NeighbourRow', () => {
       <NeighbourRow
         neighbours={[
           { label: 'Previous', entities: [] },
-          { label: 'Next', entities: [first, second], end: true },
+          { label: 'Next', entities: [first, second], end: true }
         ]}
       />
     )

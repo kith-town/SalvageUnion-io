@@ -14,7 +14,7 @@ function sheet(appId: string, name = appId): PublishedSheet {
     appId,
     ownerId: 'd-1',
     page: { kind: 'pilot', appId, body: { name }, links: [], linked: [], withheld: [] },
-    preview: { kind: 'pilot', body: { name }, ownerName: 'Rosa', gameName: null },
+    preview: { kind: 'pilot', body: { name }, ownerName: 'Rosa', gameName: null }
   }
 }
 
@@ -25,7 +25,7 @@ const listing = (appId: string) => ({
   name: appId,
   body: { name: appId },
   madeBy: 'Rosa',
-  sharedAt: 1,
+  sharedAt: 1
 })
 
 function publisher(db: ReturnType<typeof testDb>, room: string, maker: string | null) {
@@ -35,7 +35,7 @@ function publisher(db: ReturnType<typeof testDb>, room: string, maker: string | 
     it,
     set(next: Partial<Published>) {
       rows = { sheets: [], homebrew: [], ...next }
-    },
+    }
   }
 }
 
@@ -47,7 +47,7 @@ describe('a room’s rows in the shared database', () => {
     expect(await shelf.it.republish()).toEqual({ sheets: 2, homebrew: 1 })
     expect(await publicPage(db, 'pilot', 'p1')).toMatchObject({ appId: 'p1' })
     expect(await publicPreview(db, 'pilot', 'p2')).toMatchObject({ ownerName: 'Rosa' })
-    expect((await homebrewPatterns(db)).map((row) => row.appId)).toEqual(['pat1'])
+    expect((await homebrewPatterns(db)).map(row => row.appId)).toEqual(['pat1'])
 
     shelf.set({ sheets: [sheet('p1', 'Renamed')] })
     await shelf.it.changed()
@@ -89,10 +89,10 @@ describe('a room’s rows in the shared database', () => {
       game: {
         name: 'Tenacity',
         mediatedBy: 'Med',
-        members: members.map((discordId) => ({ discordId, mediator: false })),
+        members: members.map(discordId => ({ discordId, mediator: false })),
         invite,
-        units: { pilots: 2, mechs: 1, crawlers: 1, npcs: 0 },
-      },
+        units: { pilots: 2, mechs: 1, crawlers: 1, npcs: 0 }
+      }
     })
     game.set({ roster: roster(['d-1', 'd-2'], 'CODE1') })
     await game.it.changed()
@@ -119,7 +119,7 @@ describe('a room’s rows in the shared database', () => {
       batch: (list: Parameters<typeof db.batch>[0]) => {
         statements.push(list.length)
         return db.batch(list)
-      },
+      }
     }
     let rows: Published = { sheets: [sheet('p1'), sheet('p2')], homebrew: [] }
     const shelf = new RoomPublisher(counting, 'account:d-1', 'd-1', () => rows)
@@ -147,7 +147,7 @@ describe('a room’s rows in the shared database', () => {
       ...db,
       batch: async () => {
         throw new Error('D1 is down')
-      },
+      }
     }
     const errors = spyOn(console, 'error').mockImplementation(() => {})
     try {
@@ -168,7 +168,7 @@ describe('a room’s rows in the shared database', () => {
   test('without a shared database it writes nothing and does not fail', async () => {
     const none = new RoomPublisher(undefined, 'game:g1', null, () => ({
       sheets: [sheet('p1')],
-      homebrew: [],
+      homebrew: []
     }))
     expect(await none.republish()).toEqual({ sheets: 1, homebrew: 0 })
   })

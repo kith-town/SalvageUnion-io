@@ -39,17 +39,17 @@ function assetsWith(files: Record<string, { body: string; type: string }>) {
           'content-security-policy': SRD_CSP,
           'cache-control': path.includes('/assets/')
             ? IMMUTABLE
-            : 'public, max-age=0, must-revalidate',
-        },
+            : 'public, max-age=0, must-revalidate'
+        }
       })
-    },
+    }
   }
 }
 
 const FILES = {
   [`${APP_BASE}/`]: { body: SHELL, type: 'text/html; charset=utf-8' },
   [CHUNK]: { body: 'export const chunk = 1', type: 'text/javascript' },
-  '/404': { body: SRD_404, type: 'text/html; charset=utf-8' },
+  '/404': { body: SRD_404, type: 'text/html; charset=utf-8' }
 }
 
 function envWith(files: Record<string, { body: string; type: string }> = FILES) {
@@ -81,7 +81,7 @@ describe('wrangler.jsonc agrees with the Worker', () => {
 
   it('migrates the shared database it reads before it ships, a Preview its own', () => {
     const name = (dbs: { binding: string; database_name: string }[]) =>
-      dbs.find((db) => db.binding === 'SHARED')?.database_name
+      dbs.find(db => db.binding === 'SHARED')?.database_name
     expect(name(config.d1_databases)).toBe('su-shared')
     expect(name(config.previews.d1_databases)).toBe('su-shared-preview')
     // The commands deploy.yml runs (ADR-033 §4): the kit's deployPreset, from these settings.
@@ -99,11 +99,9 @@ describe('wrangler.jsonc agrees with the Worker', () => {
     const all = headers.match(/^\s*Content-Security-Policy:\s*(.*)$/gm) ?? []
     // The Discord Activity's second policy only adds frame-ancestors, the same
     // on each path Discord frames: its page, `/build` and `/campaigns`.
-    const framing = all.filter((p) =>
-      /^\s*Content-Security-Policy:\s*frame-ancestors [^;]*$/.test(p)
-    )
+    const framing = all.filter(p => /^\s*Content-Security-Policy:\s*frame-ancestors [^;]*$/.test(p))
     expect(new Set(framing).size).toBe(1)
-    const csp = all.filter((p) => !framing.includes(p))
+    const csp = all.filter(p => !framing.includes(p))
     expect(csp).toHaveLength(1)
     expect(csp[0]).toContain("connect-src 'self'")
     expect(csp[0]).not.toContain('convex')
@@ -125,7 +123,7 @@ describe('wrangler.jsonc agrees with the Worker', () => {
       'data:',
       'https://assets.salvageunion.io',
       'https://cdn.discordapp.com',
-      'https://storage.ko-fi.com',
+      'https://storage.ko-fi.com'
     ])
   })
 })

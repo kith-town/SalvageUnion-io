@@ -45,5 +45,5 @@ export const ACCOUNT_PATHS = {
   /** `POST { day, kind, name }`: load that day's backup into one room. Admins only. */
   restore: `${ROOMS_PATH}/admin/restore`,
   /** `GET`: the oldest client build this backend accepts. */
-  floor: `${ROOMS_PATH}/floor`,
+  floor: `${ROOMS_PATH}/floor`
 } as const

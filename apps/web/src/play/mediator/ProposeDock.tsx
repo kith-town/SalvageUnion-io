@@ -35,7 +35,7 @@ import {
   fieldLabel,
   PROPOSAL_FIELDS,
   PROPOSAL_REASON_MAX,
-  PROPOSAL_STATE_WORD,
+  PROPOSAL_STATE_WORD
 } from 'game-domain/games/proposals'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { useId, useState } from 'react'
@@ -63,14 +63,14 @@ const ROW = {
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)',
   gap: space[8],
-  alignItems: 'end',
+  alignItems: 'end'
 } satisfies CSSProperties
 
 const SEND_ROW = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: space[12],
+  gap: space[12]
 } satisfies CSSProperties
 
 const PREVIEW = { ...MUTED, ...NUMBERS, minWidth: 0 } satisfies CSSProperties
@@ -89,7 +89,7 @@ export function ProposeDock({
   onWithdraw,
   toRef,
   controls,
-  note,
+  note
 }: {
   targets: readonly ProposalTarget[]
   targetId: string | null
@@ -110,11 +110,11 @@ export function ProposeDock({
   note?: ReactNode
 }) {
   const id = useId()
-  const target = targets.find((t) => t.id === targetId) ?? null
+  const target = targets.find(t => t.id === targetId) ?? null
   const fields = target === null ? PROPOSAL_FIELDS.pilot : PROPOSAL_FIELDS[target.kind]
   const [chosenField, setChosenField] = useState<ProposalField>(fields[0].field)
   // A target of the other kind has none of this one's fields: fall back to its first.
-  const field: ProposalField = fields.some((f) => f.field === chosenField)
+  const field: ProposalField = fields.some(f => f.field === chosenField)
     ? chosenField
     : fields[0].field
   const [to, setTo] = useState('')
@@ -137,15 +137,15 @@ export function ProposeDock({
       ? mediatorCopy('pickASeatOrATarget')
       : [
           `${target.label}: ${fieldLabel(field)} ${before ?? '—'} → ${value}`,
-          trimmed === '' ? null : `“${trimmed}”`,
+          trimmed === '' ? null : `“${trimmed}”`
         ]
-          .filter((part) => part !== null)
+          .filter(part => part !== null)
           .join(' · ')
 
   // A Mech aimed at: its pilot, one press away (r5 B7).
   const pilot =
     target?.kind === 'mech' && target.pilotLinkId !== null
-      ? (targets.find((t) => t.kind === 'pilot' && t.pilotLinkId === target.pilotLinkId) ?? null)
+      ? (targets.find(t => t.kind === 'pilot' && t.pilotLinkId === target.pilotLinkId) ?? null)
       : null
 
   const send = () => {
@@ -156,7 +156,7 @@ export function ProposeDock({
       entityType: target.kind,
       field,
       after: value,
-      ...(trimmed === '' ? {} : { reason: trimmed }),
+      ...(trimmed === '' ? {} : { reason: trimmed })
     })
       .then(() => {
         setTo('')
@@ -179,7 +179,7 @@ export function ProposeDock({
         open={setbacksOpen}
         onOpenChange={setSetbacksOpen}
         target={target}
-        onPick={(draft) => {
+        onPick={draft => {
           setChosenField(draft.field)
           setMode('set')
           setTo(String(draft.to))
@@ -196,12 +196,12 @@ export function ProposeDock({
       {note}
       <form
         style={FORM}
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault()
           send()
         }}
         // A Select takes no Enter of its own: it sends too.
-        onKeyDown={(e) => {
+        onKeyDown={e => {
           if (e.key === 'Enter' && e.target instanceof HTMLSelectElement) {
             e.preventDefault()
             send()
@@ -214,10 +214,10 @@ export function ProposeDock({
               id={`${id}-target`}
               value={targetId ?? ''}
               disabled={!canWrite}
-              onChange={(e) => onTarget(e.target.value === '' ? null : e.target.value)}
+              onChange={e => onTarget(e.target.value === '' ? null : e.target.value)}
             >
               <option value="">{mediatorCopy('choose')}</option>
-              {targets.map((t) => (
+              {targets.map(t => (
                 <option key={t.id} value={t.id}>
                   {t.label}
                 </option>
@@ -234,9 +234,9 @@ export function ProposeDock({
               id={`${id}-field`}
               value={field}
               disabled={!canWrite}
-              onChange={(e) => setChosenField(e.target.value as ProposalField)}
+              onChange={e => setChosenField(e.target.value as ProposalField)}
             >
-              {fields.map((f) => (
+              {fields.map(f => (
                 <option key={f.field} value={f.field}>
                   {f.label}
                 </option>
@@ -250,7 +250,7 @@ export function ProposeDock({
               id={`${id}-mode`}
               value={mode}
               disabled={!canWrite}
-              onChange={(e) => setMode(e.target.value as ProposeMode)}
+              onChange={e => setMode(e.target.value as ProposeMode)}
             >
               <option value="take">{mediatorCopy('take')}</option>
               <option value="add">{mediatorCopy('addAmount')}</option>
@@ -268,7 +268,7 @@ export function ProposeDock({
               value={to}
               disabled={!canWrite}
               aria-describedby={`${id}-preview`}
-              onChange={(e) => setTo(e.target.value)}
+              onChange={e => setTo(e.target.value)}
             />
           </Field>
         </div>
@@ -279,7 +279,7 @@ export function ProposeDock({
             maxLength={PROPOSAL_REASON_MAX}
             placeholder={mediatorCopy('rifleSquadVolley')}
             disabled={!canWrite}
-            onChange={(e) => setReason(e.target.value)}
+            onChange={e => setReason(e.target.value)}
           />
         </Field>
         <div style={SEND_ROW}>
@@ -308,7 +308,7 @@ export function ProposeDock({
               : ''}
           </p>
           <FeedList>
-            {recent.map((p) => (
+            {recent.map(p => (
               <ProposalRow
                 key={p._id}
                 proposal={p}

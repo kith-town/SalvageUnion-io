@@ -42,7 +42,7 @@ export function UnionBar({
   mobile,
   breadcrumbs,
   noCurrent,
-  railCurrent,
+  railCurrent
 }: UnionBarProps) {
   return (
     <AppBar

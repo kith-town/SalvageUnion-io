@@ -14,7 +14,7 @@ const npc = (id: string, name: string, over: Partial<TrayNpc> = {}) =>
     currentHp: 6,
     maxHp: 6,
     lastRoll: null,
-    ...over,
+    ...over
   }) as TrayNpc
 
 const sent = (id: string, state: SentProposal['state']) =>
@@ -26,12 +26,12 @@ const sent = (id: string, state: SentProposal['state']) =>
     reason: null,
     state,
     mine: true,
-    actorName: null,
+    actorName: null
   }) as SentProposal
 
 const seats = [
   { pilotId: 'pickle', name: 'Pickle' },
-  { pilotId: 'judge', name: 'Judge' },
+  { pilotId: 'judge', name: 'Judge' }
 ]
 
 describe("the Mediator's Docket (ADR-068 §5)", () => {
@@ -40,16 +40,16 @@ describe("the Mediator's Docket (ADR-068 §5)", () => {
       npcs: [
         npc('n1', 'Raider', { currentHp: 2, refSchema: 'creatures' }),
         npc('n2', 'Hauler'),
-        npc('n3', 'Wreck', { down: true }),
+        npc('n3', 'Wreck', { down: true })
       ],
       acted: ['n2'],
       sent: [sent('o1', 'proposed'), sent('o2', 'applied')],
       crew: TABLE_CREW,
       seats,
       asks: [{ pilotId: 'judge', table: 'Core Mechanic' }],
-      grouping: true,
+      grouping: true
     })
-    expect(tickets.map((t) => t.kind)).toEqual(['morale', 'toAct', 'awaiting', 'owes', 'asked'])
+    expect(tickets.map(t => t.kind)).toEqual(['morale', 'toAct', 'awaiting', 'owes', 'asked'])
     expect(tickets[0]).toMatchObject({ name: 'Raider', npcId: 'n1' })
     expect(tickets[1]).toMatchObject({ name: 'Raider', npcId: 'n1' })
     expect(tickets[3]).toMatchObject({ seat: 'Pickle' })
@@ -64,7 +64,7 @@ describe("the Mediator's Docket (ADR-068 §5)", () => {
       crew: null,
       seats: [],
       asks: [],
-      grouping: false,
+      grouping: false
     })
     expect(tickets).toEqual([])
   })
@@ -74,17 +74,17 @@ describe("the Mediator's Docket (ADR-068 §5)", () => {
     const tickets = docketOf({
       npcs: [
         npc('n1', 'Raider 1', { group, currentHp: 0, down: true }),
-        npc('n2', 'Raider 2', { group }),
+        npc('n2', 'Raider 2', { group })
       ],
       acted: null,
       sent: [],
       crew: null,
       seats: [],
       asks: [],
-      grouping: true,
+      grouping: true
     })
     expect(tickets).toEqual([
-      { kind: 'morale', key: 'morale:g1', name: 'Raider Band', npcId: 'n2' },
+      { kind: 'morale', key: 'morale:g1', name: 'Raider Band', npcId: 'n2' }
     ])
   })
 })

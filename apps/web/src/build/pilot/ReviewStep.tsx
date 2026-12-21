@@ -44,14 +44,14 @@ export function ReviewStep({ form, submitError, _sur }: ReviewStepProps) {
   const surAbilities = _sur?.Abilities ?? SalvageUnionReference.Abilities
   const surEquipment = _sur?.Equipment ?? SalvageUnionReference.Equipment
 
-  const selectedClass = form.classId ? surClasses.find((c) => c.id === form.classId) : undefined
+  const selectedClass = form.classId ? surClasses.find(c => c.id === form.classId) : undefined
   const chosenAbilities = form.abilities
-    .map((slug) => surAbilities.findAll((a) => nameToSlug(a.name) === slug)[0])
-    .filter((a) => a !== undefined)
+    .map(slug => surAbilities.findAll(a => nameToSlug(a.name) === slug)[0])
+    .filter(a => a !== undefined)
   const chosenEquipment = form.equipment
-    .map((slug) => surEquipment.findAll((e) => nameToSlug(e.name) === slug)[0])
-    .filter((e) => e !== undefined)
-  const equipmentCols = equipmentColumns<RefEquipment>((item) => choices?.[nameToSlug(item.name)])
+    .map(slug => surEquipment.findAll(e => nameToSlug(e.name) === slug)[0])
+    .filter(e => e !== undefined)
+  const equipmentCols = equipmentColumns<RefEquipment>(item => choices?.[nameToSlug(item.name)])
 
   return (
     <div className="su-wiz-compare-layout su-wiz-compare-layout--wide">

@@ -16,7 +16,7 @@ import {
   AREA_SALVAGE_LABEL,
   areaSalvageBand,
   MECH_SALVAGE_LABEL,
-  mechSalvageBand,
+  mechSalvageBand
 } from '../salvage'
 
 const FACES = Array.from({ length: 20 }, (_, i) => i + 1)
@@ -40,7 +40,7 @@ describe('every rules band maps to one roll-table row', () => {
     ['Reactor Overload', reactorOverloadOutcome],
     ['Area Salvage', areaSalvageBand],
     ['Mech Salvage', mechSalvageBand],
-    ['Bio-Chassis Overload Table', bioOverloadOutcome],
+    ['Bio-Chassis Overload Table', bioOverloadOutcome]
   ]
 
   for (const [tableName, band] of cases) {
@@ -63,7 +63,7 @@ describe('every rules band maps to one roll-table row', () => {
   // callers), so each band's label is held to its row here instead.
   const labelled: [string, (roll: number) => string, Record<string, string>][] = [
     ['Area Salvage', areaSalvageBand, AREA_SALVAGE_LABEL],
-    ['Mech Salvage', mechSalvageBand, MECH_SALVAGE_LABEL],
+    ['Mech Salvage', mechSalvageBand, MECH_SALVAGE_LABEL]
   ]
   for (const [tableName, band, labels] of labelled) {
     test(`${tableName} labels are its rows' labels`, () => {

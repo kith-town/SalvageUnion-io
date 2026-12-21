@@ -9,7 +9,7 @@ import {
   mechStatus,
   pilotMaxima,
   pilotNeedsAttention,
-  pilotStatus,
+  pilotStatus
 } from './crewStatus'
 
 /**
@@ -51,7 +51,7 @@ export function crewDeriver<S extends CrewSeat>({
   pilots,
   crawlers,
   links,
-  seats,
+  seats
 }: CrewRecords<S>) {
   const crawlerTech = new Map<string, { techLevel: number }>()
   for (const c of crawlers) {
@@ -68,7 +68,7 @@ export function crewDeriver<S extends CrewSeat>({
       pilotOfMech.set(link.from.id, link.to.id)
     }
   }
-  const seatOf = new Map(seats.map((s) => [s.pilotId, s]))
+  const seatOf = new Map(seats.map(s => [s.pilotId, s]))
   const boarderOf = new Map<string, string>()
   for (const s of seats) if (s.mount.kind === 'boarded') boarderOf.set(s.mount.mechId, s.pilotId)
 

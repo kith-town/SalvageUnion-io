@@ -41,8 +41,8 @@ const SRD_ROOTS = [
   'src/reference/pages',
   'src/reference/endpoints',
   'src/reference/layouts',
-  'src/runtime',
-].map((d) => `apps/web/${d}`)
+  'src/runtime'
+].map(d => `apps/web/${d}`)
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.astro']
 
 /** The app's shell page: it imports the app (`src/main.tsx`), which the builder owns. */
@@ -61,11 +61,8 @@ const isTest = (rel: string): boolean =>
 
 function resolveRelative(root: string, from: string, spec: string): string | null {
   const base = join(dirname(from), spec)
-  for (const candidate of [
-    base,
-    ...EXTENSIONS.flatMap((e) => [base + e, join(base, `index${e}`)]),
-  ]) {
-    if (EXTENSIONS.some((e) => candidate.endsWith(e)) && existsSync(join(root, candidate))) {
+  for (const candidate of [base, ...EXTENSIONS.flatMap(e => [base + e, join(base, `index${e}`)])]) {
+    if (EXTENSIONS.some(e => candidate.endsWith(e)) && existsSync(join(root, candidate))) {
       return candidate
     }
   }
@@ -75,9 +72,7 @@ function resolveRelative(root: string, from: string, spec: string): string | nul
 /** Every non-test module a static page reaches, repo-relative. */
 function srdReach(root: string): string[] {
   const seen = new Set(
-    listFiles(root, SRD_ROOTS, EXTENSIONS).filter(
-      (rel) => !isTest(rel) && !rel.startsWith(APP_SHELL)
-    )
+    listFiles(root, SRD_ROOTS, EXTENSIONS).filter(rel => !isTest(rel) && !rel.startsWith(APP_SHELL))
   )
   const queue = [...seen]
   for (let rel = queue.pop(); rel !== undefined; rel = queue.pop()) {
@@ -92,7 +87,7 @@ function srdReach(root: string): string[] {
 }
 
 function cssImports(source: string): string[] {
-  return [...source.matchAll(CSS_IMPORT)].map((m) => m[1] ?? m[2] ?? '')
+  return [...source.matchAll(CSS_IMPORT)].map(m => m[1] ?? m[2] ?? '')
 }
 
 const RULES: Rule[] = [
@@ -104,8 +99,8 @@ const RULES: Rule[] = [
       `Move the import into ${SRD_CSS_ENTRY}, or keep the module off the static-page graph. ` +
       'This does NOT break the build: Astro links the stylesheet on every page that reaches the ' +
       'import, so its rules ride into pages that never use them. If the entry itself imports ' +
-      'nothing, the site ships unstyled.',
-  },
+      'nothing, the site ships unstyled.'
+  }
 ]
 
 export const srdCss: RuleSet = {
@@ -131,10 +126,10 @@ export const srdCss: RuleSet = {
       entry.push({
         file: SRD_CSS_ENTRY,
         line: 1,
-        detail: 'imports no stylesheet at all — the site would ship unstyled (or the entry moved)',
+        detail: 'imports no stylesheet at all — the site would ship unstyled (or the entry moved)'
       })
     }
     return { 'srd-css-entry': entry }
   },
-  summary: (root) => `${srdReach(root).length} modules a static page reaches`,
+  summary: root => `${srdReach(root).length} modules a static page reaches`
 }

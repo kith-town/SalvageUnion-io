@@ -29,7 +29,7 @@ export function DialogDescription({
 
 /** Closes the shell around it: `render` is the button, which gets the click. */
 export function DialogClose({
-  render,
+  render
 }: {
   render: ReactElement<{ onClick?: (event: MouseEvent<HTMLElement>) => void; type?: string }>
 }): ReactElement {
@@ -39,6 +39,6 @@ export function DialogClose({
     onClick: (event: MouseEvent<HTMLElement>) => {
       render.props.onClick?.(event)
       parts?.close()
-    },
+    }
   })
 }

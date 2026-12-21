@@ -18,7 +18,7 @@ import { EntitySurfaceProvider } from '../../entity/EntitySurface'
 import { Content } from '../Content'
 
 const claim = [
-  { type: 'paragraph' as const, value: "This System increases your Mech's Max SP by 5." },
+  { type: 'paragraph' as const, value: "This System increases your Mech's Max SP by 5." }
 ]
 const flavour = [{ type: 'paragraph' as const, value: 'Layered plates of resilient metal.' }]
 

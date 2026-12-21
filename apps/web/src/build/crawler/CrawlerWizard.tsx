@@ -5,14 +5,14 @@ import type {
   RefCrawler,
   RefEntity,
   RefMetaCrawlerTechLevel,
-  RefSystem,
+  RefSystem
 } from 'salvageunion-reference'
 import { bookQuote, SalvageUnionReference } from 'salvageunion-reference'
 import {
   crawlerMaxSP,
   isLegalCreationCrawlerWeapon,
   isWeaponSystem,
-  resolveSystemRef,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
 import { toast, tokens } from '../../components/index'
 import { resolveCrawlerType } from '../../lib/crawlerRefs'
@@ -21,13 +21,13 @@ import type { CrawlerWizardStepId } from '../../lib/rules/creation'
 import {
   clampCrawlerCreationDraft,
   crawlerCreationStepGate,
-  crawlerWeaponSlotsFor,
+  crawlerWeaponSlotsFor
 } from '../../lib/rules/creation'
 import type { CrawlerWizardFormState } from '../../lib/wizard/crawlerFormState'
 import {
   crawlerFormToCreateInput,
   EMPTY_CRAWLER_FORM_STATE,
-  seedDefaultCrawlerBays,
+  seedDefaultCrawlerBays
 } from '../../lib/wizard/crawlerFormState'
 import { withPreselection } from '../../lib/wizard/preselect'
 import { crawlerCopy } from '../../messages/build-crawler'
@@ -64,7 +64,7 @@ const STEP_LABELS: Record<CrawlerStep, string> = {
   type: crawlerCopy('crawlerType'),
   weapons: crawlerCopy('armamentBay'),
   crew: crawlerCopy('nameCrew'),
-  review: crawlerCopy('review'),
+  review: crawlerCopy('review')
 }
 
 /** Step headings. */
@@ -72,7 +72,7 @@ const STEP_TITLES: Record<CrawlerStep, string> = {
   type: crawlerCopy('chooseACrawlerType'),
   weapons: crawlerCopy('armTheArmamentBay'),
   crew: crawlerCopy('nameYourCrawlerAnd'),
-  review: crawlerCopy('reviewYourCrawler'),
+  review: crawlerCopy('reviewYourCrawler')
 }
 
 /** The book's steps a rule brief quotes (the review quotes none). */
@@ -114,7 +114,7 @@ export function CrawlerWizard({
   onCancel,
   onOffRules,
   gameId,
-  preselectType,
+  preselectType
 }: CrawlerWizardProps) {
   // Read straight from the ORM: this renders inside GameDataReady, whose
   // preload('all') has already resolved, so these are synchronous. crawlers
@@ -152,7 +152,7 @@ export function CrawlerWizard({
   const { form, setForm, formDirty, draftKey } = useWizardDraft<CrawlerWizardFormState>('crawler', {
     baseline,
     clamp: clampCrawlerCreationDraft,
-    reapply: (restored) => withPreselection(restored, 'type', preselectType),
+    reapply: restored => withPreselection(restored, 'type', preselectType)
   })
 
   // The step machine + the create submit, shared with the pilot, mech and
@@ -165,14 +165,14 @@ export function CrawlerWizard({
     steps: STEPS,
     stepLabels: STEP_LABELS,
     // The name-and-crew step answers to the book step that gates it (the name).
-    gateFor: (s) => crawlerCreationStepGate(s === 'crew' ? 'identity' : s, form),
+    gateFor: s => crawlerCreationStepGate(s === 'crew' ? 'identity' : s, form),
     initialStep: 'type',
     submitStep: 'review',
     form,
     draftKey,
     formDirty,
     schema: CrawlerSchema,
-    toCreateInput: (f) => {
+    toCreateInput: f => {
       // Fresh crawlers start at FULL SP — the DERIVED max (bare tech-level
       // base + the type's read-applied bonus; Battle = 20 + 5 = 25). The
       // record itself stores no SP maximum: maxSP stays derived-at-read.
@@ -180,7 +180,7 @@ export function CrawlerWizard({
         f.techLevel !== null
           ? crawlerMaxSP({
               techLevel: f.techLevel,
-              ...(f.type !== null ? { type: f.type } : {}),
+              ...(f.type !== null ? { type: f.type } : {})
             })
           : undefined
       // Seed the full base bay set — the official sheets pre-print every bay.
@@ -190,11 +190,11 @@ export function CrawlerWizard({
     onComplete,
     onCancel,
     onOffRules,
-    gameId,
+    gameId
   })
 
   function updateForm(patch: Partial<CrawlerWizardFormState>) {
-    setForm((prev) => ({ ...prev, ...patch }))
+    setForm(prev => ({ ...prev, ...patch }))
   }
 
   function weaponName(ref: string): string {
@@ -223,17 +223,17 @@ export function CrawlerWizard({
       toast.info(
         crawlerCopy(slots === 1 ? 'typeChangedMountsOne' : 'typeChangedMountsMany', {
           slots,
-          removed: dropped.join(', '),
+          removed: dropped.join(', ')
         })
       )
     }
     updateForm({ type: typeSlug, crew: nextCrew, systems: nextSystems })
   }
 
-  const selectedTechLevel = techLevels.find((t) => t.techLevel === form.techLevel)
+  const selectedTechLevel = techLevels.find(t => t.techLevel === form.techLevel)
   const selectedType = form.type ? (resolveCrawlerType(form.type) ?? undefined) : undefined
   // Bays with an embedded crew NPC (the 10 base bays) — the Crew step's roster.
-  const crewBays = allBays.filter((b) => (b as { npc?: unknown }).npc != null)
+  const crewBays = allBays.filter(b => (b as { npc?: unknown }).npc != null)
 
   /**
    * The Armament-Bay catalog: WEAPONS systems only (the bay holds nothing
@@ -242,7 +242,7 @@ export function CrawlerWizard({
    * (Bio/Nanite) are never Tech 1.
    */
   const weaponCatalog = useMemo(
-    () => allSystems.filter((s) => isWeaponSystem(s) && isLegalCreationCrawlerWeapon(s.techLevel)),
+    () => allSystems.filter(s => isWeaponSystem(s) && isLegalCreationCrawlerWeapon(s.techLevel)),
     [allSystems]
   )
 
@@ -253,7 +253,7 @@ export function CrawlerWizard({
   // The Armament-Bay cap comes from the type's STORED `mutations` rows
   // (weapon_slots; Battle = 2). Selection clamps at this.
   const weaponSlots = crawlerWeaponSlotsFor(form.type)
-  const installedWeaponCount = form.systems.filter((slug) => {
+  const installedWeaponCount = form.systems.filter(slug => {
     const system = resolveSystemRef(slug)
     return system ? isWeaponSystem(system) : false
   }).length
@@ -275,11 +275,11 @@ export function CrawlerWizard({
                 <span style={MUTED}>
                   {crawlerCopy(gameId === undefined ? 'youHaveSavedSoFar' : 'thisGameHasSoFar', {
                     pilots: crawlerCopy(pilotCount === 1 ? 'pilotCountOne' : 'pilotCountMany', {
-                      count: pilotCount,
+                      count: pilotCount
                     }),
                     mechs: crawlerCopy(mechCount === 1 ? 'mechCountOne' : 'mechCountMany', {
-                      count: mechCount,
-                    }),
+                      count: mechCount
+                    })
                   })}
                 </span>
               )}
@@ -288,8 +288,8 @@ export function CrawlerWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 212,
-            see: [{ label: crawlerCopy('crawlerTypes'), page: [216, 217] }],
-          },
+            see: [{ label: crawlerCopy('crawlerTypes'), page: [216, 217] }]
+          }
         }
       case 'stats':
         return {
@@ -300,8 +300,8 @@ export function CrawlerWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 212,
-            see: [{ label: crawlerCopy('crawlerStats'), page: 218 }],
-          },
+            see: [{ label: crawlerCopy('crawlerStats'), page: 218 }]
+          }
         }
       case 'weapons':
         return {
@@ -312,8 +312,8 @@ export function CrawlerWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 213,
-            see: [{ label: crawlerCopy('theSystemList'), page: 162 }],
-          },
+            see: [{ label: crawlerCopy('theSystemList'), page: 162 }]
+          }
         }
       case 'crew':
         return {
@@ -324,8 +324,8 @@ export function CrawlerWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 213,
-            see: [{ label: crawlerCopy('theCrawlerBayList'), page: 221 }],
-          },
+            see: [{ label: crawlerCopy('theCrawlerBayList'), page: 221 }]
+          }
         }
       case 'identity':
         return {
@@ -336,8 +336,8 @@ export function CrawlerWizard({
           cite: {
             source: 'Salvage Union Workshop Manual',
             page: 212,
-            see: [{ label: crawlerCopy('theCrawlerNamesTable'), page: 226 }],
-          },
+            see: [{ label: crawlerCopy('theCrawlerNamesTable'), page: 226 }]
+          }
         }
     }
   }
@@ -406,7 +406,7 @@ export function CrawlerWizard({
             maxSelectable={weaponSlots}
             installedWeaponCount={installedWeaponCount}
             cite={ruleFor('weapons').cite}
-            onChange={(systems) => updateForm({ systems })}
+            onChange={systems => updateForm({ systems })}
           />
         </>
       )}

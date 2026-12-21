@@ -48,18 +48,18 @@ const CRAFT_COLUMNS: readonly LedgerColumn[] = [
     label: compositionsCopy('sv'),
     title: compositionsCopy('salvageValue'),
     statKey: 'salvageValue',
-    phone: true,
+    phone: true
   },
   { key: 'slots', label: compositionsCopy('slots'), statKey: 'slotsRequired', phone: true },
   { key: 'rng', label: compositionsCopy('rng'), title: compositionsCopy('range'), kind: 'text' },
-  { key: 'dmg', label: compositionsCopy('dmg'), title: compositionsCopy('damage'), kind: 'text' },
+  { key: 'dmg', label: compositionsCopy('dmg'), title: compositionsCopy('damage'), kind: 'text' }
 ]
 
 /** An option as a crafting step's Ledger line: its SV, Slots, range and damage. */
 function craftRow(entity: ReferenceCardEntity, index: number): LedgerRow {
   const model = toEntityModel(entity as RefMetaEntity)
   const fact = (match: (key: string, short: string) => boolean) => {
-    const found = model.facts.find((f) => match(f.key, f.short))
+    const found = model.facts.find(f => match(f.key, f.short))
     return found ? String(found.shortValue ?? found.value) : ''
   }
   return {
@@ -69,9 +69,9 @@ function craftRow(entity: ReferenceCardEntity, index: number): LedgerRow {
     cells: [
       fact((_, short) => short === 'SV'),
       fact((_, short) => short === 'Slots'),
-      fact((key) => key === 'range'),
-      fact((key) => key === 'damage'),
-    ],
+      fact(key => key === 'range'),
+      fact(key => key === 'damage')
+    ]
   }
 }
 
@@ -148,7 +148,7 @@ export function GuideSteps({
   tableTone,
   chassisName,
   NestedCard,
-  page = false,
+  page = false
 }: {
   steps: ResolvedGuideStep[]
   prose: CardProseContext
@@ -168,7 +168,7 @@ export function GuideSteps({
   const insidePeek = useContext(InsidePeekContext)
   const groups = groupBySection(steps)
   // With sections, a step heads one level below its section's slab.
-  const hasSections = groups.some((group) => group.section !== undefined)
+  const hasSections = groups.some(group => group.section !== undefined)
   const stepAs = hasSections ? headingBelow(sectionAs) : sectionAs
   const anchors = page ? guideAnchors(groups) : undefined
   // The contents mark the section in view (`guideContents`); a card served as
@@ -361,7 +361,7 @@ export function GuideSteps({
     )
   }
 
-  const body = groups.map((group) => {
+  const body = groups.map(group => {
     const list = <ol className="su-guide__steps">{group.steps.map(renderStep)}</ol>
     if (group.section === undefined) {
       return <div key={group.key}>{list}</div>
@@ -452,7 +452,7 @@ function GuideContents({ groups, anchors }: { groups: StepGroup[]; anchors: Map<
   )
   return (
     <ul className="su-guide__toc">
-      {groups.map((group) =>
+      {groups.map(group =>
         group.section === undefined ? (
           <li key={group.key}>{stepLinks(group)}</li>
         ) : (
@@ -478,7 +478,7 @@ function StepHead({
   id,
   number,
   name,
-  optional,
+  optional
 }: {
   as: ElementType | undefined
   id: string | undefined
@@ -532,7 +532,7 @@ const HEADING_BELOW: Record<string, ElementType> = {
   h2: 'h3',
   h3: 'h4',
   h4: 'h5',
-  h5: 'h6',
+  h5: 'h6'
 }
 function headingBelow(as: ElementType | undefined): ElementType | undefined {
   return typeof as === 'string' ? (HEADING_BELOW[as] ?? as) : as

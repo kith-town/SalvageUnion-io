@@ -12,13 +12,13 @@ import { PickDialog } from '../PickDialog'
 const choice = (id: string, name: string, kind: 'pilot' | 'mech') => ({
   id,
   label: name,
-  model: unitRowModel({ kind, name }),
+  model: unitRowModel({ kind, name })
 })
 
 const GROUPS: PickGroup[] = [
   { key: 'pilot', title: 'Pilots', choices: [choice('p1', 'Bonesaw', 'pilot')] },
   { key: 'mech', title: 'Mechs', choices: [choice('m1', 'Mazona', 'mech')] },
-  { key: 'crawler', title: 'Crawlers', choices: [] },
+  { key: 'crawler', title: 'Crawlers', choices: [] }
 ]
 
 function pick(props: Partial<Parameters<typeof PickDialog>[0]> = {}) {
@@ -32,7 +32,7 @@ function pick(props: Partial<Parameters<typeof PickDialog>[0]> = {}) {
       groups={GROUPS}
       empty="Nothing in your Training Bay can move in."
       selected={null}
-      onSelect={(id) => picks.push(id)}
+      onSelect={id => picks.push(id)}
       confirmLabel="Move in"
       {...props}
       confirm={props.confirm ?? (props.selected ? () => confirmed++ : undefined)}

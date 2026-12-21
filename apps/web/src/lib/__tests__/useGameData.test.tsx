@@ -42,7 +42,7 @@ describe('GameDataGate preload failure', () => {
 
     // Preload rejection surfaces as the error state with a retry button
     const retryButton = await screen.findByRole('button', {
-      name: 'Try again',
+      name: 'Try again'
     })
     expect(screen.getByRole('alert').textContent).toContain('The reference data did not load')
     expect(screen.queryByText('real content')).toBeNull()
@@ -102,11 +102,11 @@ describe('GameDataGate with an explicit schema list', () => {
 
   test('waits while any listed schema is missing, and preloads just that list', async () => {
     isLoadedSpy = spyOn(SalvageUnionReference, 'isLoaded').mockImplementation(
-      (schema) => schema !== 'modules'
+      schema => schema !== 'modules'
     )
     let finish: () => void = () => {}
     preloadSpy = spyOn(SalvageUnionReference, 'preload').mockReturnValue(
-      new Promise<void>((resolve) => {
+      new Promise<void>(resolve => {
         finish = resolve
       })
     )
@@ -127,11 +127,11 @@ describe('GameDataGate with an explicit schema list', () => {
 
   test("'all' waits for every catalog schema, not just chassis and actions", async () => {
     isLoadedSpy = spyOn(SalvageUnionReference, 'isLoaded').mockImplementation(
-      (schema) => schema === 'chassis' || schema === 'actions'
+      schema => schema === 'chassis' || schema === 'actions'
     )
     let finish: () => void = () => {}
     preloadSpy = spyOn(SalvageUnionReference, 'preload').mockReturnValue(
-      new Promise<void>((resolve) => {
+      new Promise<void>(resolve => {
         finish = resolve
       })
     )
@@ -153,7 +153,7 @@ describe('GameDataGate with an explicit schema list', () => {
     isLoadedSpy = spyOn(SalvageUnionReference, 'isLoaded').mockReturnValue(false)
     let finish: () => void = () => {}
     preloadSpy = spyOn(SalvageUnionReference, 'preload').mockReturnValue(
-      new Promise<void>((resolve) => {
+      new Promise<void>(resolve => {
         finish = resolve
       })
     )

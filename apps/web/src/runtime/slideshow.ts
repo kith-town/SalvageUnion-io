@@ -39,7 +39,7 @@ export function turnedClock(
 
 function turn(show: HTMLElement, by: number): void {
   const slides = [...show.querySelectorAll<HTMLElement>('.su-front__show-slide')]
-  const clocks = slides.flatMap((slide) => slide.getAnimations?.().slice(0, 1) ?? [])
+  const clocks = slides.flatMap(slide => slide.getAnimations?.().slice(0, 1) ?? [])
   const first = clocks[0]
   // Under reduced motion nothing turns, and there is nothing to set.
   if (first === undefined || clocks.length !== slides.length) return
@@ -48,7 +48,7 @@ function turn(show: HTMLElement, by: number): void {
   const at = turnedClock(Number(first.currentTime) || 0, by, {
     step: total / slides.length,
     count: slides.length,
-    held: show.hasAttribute('data-paused'),
+    held: show.hasAttribute('data-paused')
   })
   for (const clock of clocks) clock.currentTime = at
 }
@@ -73,7 +73,7 @@ export function watchSlideshow(root: ParentNode): void {
     // A finger down on a slide's plate holds the show until it lifts.
     const doc = show.ownerDocument
     const release = () => show.removeAttribute('data-touched')
-    show.addEventListener('pointerdown', (event) => {
+    show.addEventListener('pointerdown', event => {
       const on =
         event.target instanceof Element ? event.target.closest('.su-front__show-copy') : null
       if (on) show.setAttribute('data-touched', '')

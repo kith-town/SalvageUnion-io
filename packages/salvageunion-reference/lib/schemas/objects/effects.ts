@@ -36,28 +36,28 @@ export const ChoiceEffectSchema = z
         op: z.literal('addTrait'),
         value: z.string(),
         amount: z.union([z.string(), z.number()]).optional(),
-        target: EffectTargetSchema.describe('Defaults to `self` when absent').optional(),
+        target: EffectTargetSchema.describe('Defaults to `self` when absent').optional()
       })
       .strict(),
     z
       .object({
         op: z.literal('removeTrait'),
         value: z.string(),
-        target: EffectTargetSchema.describe('Defaults to `self` when absent').optional(),
+        target: EffectTargetSchema.describe('Defaults to `self` when absent').optional()
       })
       .strict(),
     z
       .object({
         op: z.literal('setRange'),
-        value: z.union([z.string(), z.number()]),
+        value: z.union([z.string(), z.number()])
       })
       .strict(),
     z
       .object({
         op: z.literal('addDamage'),
         value: z.union([z.string(), z.number()]),
-        unit: z.string().optional(),
+        unit: z.string().optional()
       })
-      .strict(),
+      .strict()
   ])
   .describe('A single mechanical effect applied when a choice option is selected')

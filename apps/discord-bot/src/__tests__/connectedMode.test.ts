@@ -37,7 +37,7 @@ function clientReturning(result: SiteResult<unknown>): SiteClient {
     unbindChannel: answer,
     usage: answer,
     feedback: answer,
-    logRoll: answer,
+    logRoll: answer
   }
 }
 
@@ -67,8 +67,8 @@ const OK_ME = {
   value: {
     ok: true,
     user: { userId: 'u1', displayName: 'alxjrvs', avatarUrl: null },
-    games: [{ gameId: 'g1', name: 'Tenacity', mediator: false }],
-  },
+    games: [{ gameId: 'g1', name: 'Tenacity', mediator: false }]
+  }
 }
 
 const OK_MINE = {
@@ -77,8 +77,8 @@ const OK_MINE = {
     ok: true,
     pilots: [{ id: 'p1', body: { callsign: 'Rook' } }],
     mechs: [{ id: 'm1', body: { name: 'Lantern' } }],
-    crawlers: [{ id: 'c1', body: { name: 'The Ossuary' } }],
-  },
+    crawlers: [{ id: 'c1', body: { name: 'The Ossuary' } }]
+  }
 }
 
 const OK_SHEET = {
@@ -89,8 +89,8 @@ const OK_SHEET = {
     id: 'p1',
     appId: 'app-p1',
     ownerName: 'alxjrvs',
-    body: { callsign: 'Rook', currentHP: 6 },
-  },
+    body: { callsign: 'Rook', currentHP: 6 }
+  }
 }
 
 describe('an ephemeral command', () => {
@@ -127,7 +127,7 @@ describe('an ephemeral command', () => {
     connect({ kind: 'denied', reason: 'not-found', message: 'That sheet could not be found.' })
     const { interaction, edits, followUps } = fakeExecute({
       subcommand: 'sheet',
-      strings: { entity: 'pilots:p1' },
+      strings: { entity: 'pilots:p1' }
     })
     await sheetCommand.execute(interaction)
     expect(followUps).toHaveLength(0)
@@ -151,12 +151,12 @@ describe('/su sheet', () => {
       sheet: (...args) => {
         asked = args
         return Promise.resolve(OK_SHEET) as never
-      },
+      }
     })
     const { interaction, followUps } = fakeExecute({
       subcommand: 'sheet',
       userId: 'discord-me',
-      strings: { entity: 'pilots:p1' },
+      strings: { entity: 'pilots:p1' }
     })
     await sheetCommand.execute(interaction)
     expect(asked).toEqual(['discord-me', 'pilots', 'p1'])
@@ -170,12 +170,12 @@ describe('/su sheet', () => {
       sheet: (...args) => {
         asked = args
         return Promise.resolve(OK_SHEET) as never
-      },
+      }
     })
     const { interaction, followUps } = fakeExecute({
       subcommand: 'sheet',
       userId: 'discord-me',
-      strings: { entity: 'https://salvageunion.io/build/p/mech/app-m9' },
+      strings: { entity: 'https://salvageunion.io/build/p/mech/app-m9' }
     })
     await sheetCommand.execute(interaction)
     expect(asked).toEqual(['discord-me', 'mechs', 'app-m9'])
@@ -187,12 +187,12 @@ describe('/su sheet', () => {
     ['pilots:'],
     ['bogus:p1'],
     ['https://salvageunion.io/campaigns/g1'],
-    ['https://salvageunion.io/build/pilots/new'],
-  ])('refuses a value that is neither a pick nor a sheet link (%s)', async (typed) => {
+    ['https://salvageunion.io/build/pilots/new']
+  ])('refuses a value that is neither a pick nor a sheet link (%s)', async typed => {
     connect(OK_SHEET)
     const { interaction, replies, deferred } = fakeExecute({
       subcommand: 'sheet',
-      strings: { entity: typed },
+      strings: { entity: typed }
     })
     await sheetCommand.execute(interaction)
 
@@ -209,7 +209,7 @@ describe('/su sheet', () => {
     expect(all.responses[0]).toEqual([
       { name: 'Rook — pilot', value: 'pilots:p1' },
       { name: 'Lantern — mech', value: 'mechs:m1' },
-      { name: 'The Ossuary — crawler', value: 'crawlers:c1' },
+      { name: 'The Ossuary — crawler', value: 'crawlers:c1' }
     ])
 
     const some = fakeAutocomplete({ subcommand: 'sheet', focused: 'roo' })
@@ -241,14 +241,14 @@ describe('parseSheetTarget', () => {
     ['<https://preview.example/build/crawlers/c1>', { table: 'crawlers', entityId: 'c1' }],
     [
       'https://salvageunion.io/build/sheet/pilot/jd7k2m9p',
-      { table: 'pilots', entityId: 'jd7k2m9p' },
+      { table: 'pilots', entityId: 'jd7k2m9p' }
     ],
     ['salvageunion.io/build/p/crawler/app%201?x=1', { table: 'crawlers', entityId: 'app 1' }],
     [
       'https://salvageunion.io/build/p/pilot/rook-vance-0a1b2c3d4e5f',
-      { table: 'pilots', entityId: 'rook-vance-0a1b2c3d4e5f' },
+      { table: 'pilots', entityId: 'rook-vance-0a1b2c3d4e5f' }
     ],
-    ['<https://preview.example/build/sheet/mech/m1>', { table: 'mechs', entityId: 'm1' }],
+    ['<https://preview.example/build/sheet/mech/m1>', { table: 'mechs', entityId: 'm1' }]
   ])('reads %s', (raw, expected) => {
     expect(parseSheetTarget(raw)).toEqual(expected as ReturnType<typeof parseSheetTarget>)
   })
@@ -258,8 +258,8 @@ describe('parseSheetTarget', () => {
     ['/p/npc/app1'],
     ['/sheet/pilot/%E0%A4%A'],
     ['/build/npcs/n1'],
-    ['/build/mechs/new?x=1'],
-  ])('rejects %s', (raw) => {
+    ['/build/mechs/new?x=1']
+  ])('rejects %s', raw => {
     expect(parseSheetTarget(raw)).toBeNull()
   })
 })
@@ -267,7 +267,7 @@ describe('parseSheetTarget', () => {
 describe('/su dispatch', () => {
   test.each([
     ['me', OK_ME],
-    ['games', { kind: 'ok' as const, value: { ok: true, games: [] } }],
+    ['games', { kind: 'ok' as const, value: { ok: true, games: [] } }]
   ])('routes /su %s', async (subcommand, result) => {
     connect(result)
     const { interaction, edits, followUps } = fakeExecute({ subcommand })
@@ -284,12 +284,12 @@ describe('/su dispatch', () => {
         id: 'p1',
         appId: 'app-p1',
         ownerName: null,
-        body: { callsign: 'X' },
-      },
+        body: { callsign: 'X' }
+      }
     })
     const { interaction, followUps } = fakeExecute({
       subcommand: 'sheet',
-      strings: { entity: 'pilots:p1' },
+      strings: { entity: 'pilots:p1' }
     })
     await suCommand.execute(interaction)
     expectContainer(followUps[0], { ephemeral: true })

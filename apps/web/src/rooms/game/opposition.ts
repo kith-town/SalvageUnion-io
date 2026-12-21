@@ -3,7 +3,7 @@ import {
   runningFrom,
   splitWaves,
   trayNpcsFor,
-  waveOf,
+  waveOf
 } from 'game-domain/games/encounters'
 import type { RunningEncounter } from 'game-domain/schemas/encounter'
 import { EncounterSchema, RunningEncounterSchema } from 'game-domain/schemas/encounter'
@@ -77,7 +77,7 @@ export class GameOpposition {
     if (member === null || !member.mediator) return []
     return this.store
       .rows('select body from tray order by added_at, rowid')
-      .map((row) => fromJson<Record<string, unknown>>(row.body))
+      .map(row => fromJson<Record<string, unknown>>(row.body))
   }
 
   /** The tray as the socket's `opposition` records, for the Mediator only. */
@@ -88,10 +88,10 @@ export class GameOpposition {
     if (member === null || !member.mediator) return []
     return this.store
       .rows('select id, body, updated_at from tray order by added_at, rowid')
-      .map((row) => ({
+      .map(row => ({
         appId: String(row.id),
         body: fromJson<Record<string, unknown>>(row.body),
-        updatedAt: Number(row.updated_at),
+        updatedAt: Number(row.updated_at)
       }))
   }
 
@@ -163,7 +163,7 @@ export class GameOpposition {
         const kept = UsesSpentSchema.safeParse(body.usesSpent)
         next.usesSpent = {
           ...(kept.success ? kept.data : {}),
-          ...UsesSpentSchema.parse(patch.usesSpent),
+          ...UsesSpentSchema.parse(patch.usesSpent)
         }
       }
       if (patch.titanicSpent !== undefined) {
@@ -219,8 +219,8 @@ export class GameOpposition {
       {
         appId: 'mediator',
         body: ran === null || ran.ids.length === 0 ? body : { ...body, ran: ran.ids },
-        updatedAt,
-      },
+        updatedAt
+      }
     ]
   }
 
@@ -337,12 +337,12 @@ export class GameOpposition {
       if (running === null) throw new RoomRefusal('No encounter is running')
       const groups = running.groups ?? []
       const held = running.held ?? []
-      const arriving = held.filter((o) => waveOf(o, groups) === wave)
+      const arriving = held.filter(o => waveOf(o, groups) === wave)
       if (arriving.length === 0) throw new RoomRefusal('That wave is already in')
       const fielded = trayNpcsFor(arriving, this.names(), new Date(at).toISOString(), groups)
       for (const npc of fielded) this.insert(TrayBodySchema.parse(npc), at)
       const { held: _held, ...rest } = running
-      const left = held.filter((o) => waveOf(o, groups) !== wave)
+      const left = held.filter(o => waveOf(o, groups) !== wave)
       this.putRunning(left.length === 0 ? rest : { ...rest, held: left })
       return { added: fielded.length }
     })
@@ -375,8 +375,8 @@ export class GameOpposition {
   private names(): string[] {
     return this.store
       .rows('select body from tray')
-      .map((row) => fromJson<{ name?: unknown }>(row.body).name)
-      .map((name) => (typeof name === 'string' ? name : ''))
+      .map(row => fromJson<{ name?: unknown }>(row.body).name)
+      .map(name => (typeof name === 'string' ? name : ''))
   }
 
   private initiativeRow(): { initiative: Initiative | null; at: number } | null {

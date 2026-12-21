@@ -15,7 +15,7 @@ const SIGN_HOSTS = new Set(['Button', 'button'])
 export function loneSignFindings(file: string, source: string): Finding[] {
   const tree = parseTsx(file, source)
   const out: Finding[] = []
-  walk(tree.program, (node) => {
+  walk(tree.program, node => {
     if (node.type !== 'JSXElement' || !SIGN_HOSTS.has(elementName(node))) return undefined
     if (!Array.isArray(node.children)) return undefined
     const parts = node.children.map((c: unknown) => {
@@ -29,7 +29,7 @@ export function loneSignFindings(file: string, source: string): Finding[] {
     out.push({
       file,
       line: tree.lineOf(node.start),
-      detail: `"${text}" as a Button's text: a count steps through Stat in edit mode, a vital through VitalGauge's steppers (R12)`,
+      detail: `"${text}" as a Button's text: a count steps through Stat in edit mode, a vital through VitalGauge's steppers (R12)`
     })
     return undefined
   })

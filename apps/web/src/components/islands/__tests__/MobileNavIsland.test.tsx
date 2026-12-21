@@ -19,9 +19,9 @@ function chapterHeadings(menu: HTMLElement) {
   return (
     within(menu)
       .getAllByRole('heading', { level: 2 })
-      .map((h) => h.textContent)
+      .map(h => h.textContent)
       // The drawer's own (visually hidden) title heads the dialog.
-      .filter((label) => label !== 'Navigation menu')
+      .filter(label => label !== 'Navigation menu')
   )
 }
 
@@ -37,9 +37,9 @@ describe('MobileNavIsland', () => {
     render(<MobileNavIsland />)
     const menu = await openMenu()
     expect(chapterHeadings(menu)).toEqual([
-      ...NAV_CATALOG.map((chapter) => chapter.title),
+      ...NAV_CATALOG.map(chapter => chapter.title),
       'Build',
-      'Campaigns',
+      'Campaigns'
     ])
   })
 
@@ -52,7 +52,7 @@ describe('MobileNavIsland', () => {
     expect(chapterHeadings(menu)).toEqual([
       'Build',
       'Campaigns',
-      ...NAV_CATALOG.map((chapter) => chapter.title),
+      ...NAV_CATALOG.map(chapter => chapter.title)
     ])
     const first = NAV_CATALOG[0]?.rows[0]
     if (!first) throw new Error('empty NAV_CATALOG')

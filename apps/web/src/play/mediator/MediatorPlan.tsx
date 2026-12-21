@@ -11,7 +11,7 @@
 import {
   EMPTY_GAME_PLAN,
   GAME_PLAN_MAX_NOTES,
-  GAME_PLAN_MAX_SESSION_NOTE,
+  GAME_PLAN_MAX_SESSION_NOTE
 } from 'game-domain/schemas/gamePlan'
 import type { CSSProperties } from 'react'
 import { useId } from 'react'
@@ -22,7 +22,7 @@ import {
   SlabSection,
   Text,
   Textarea,
-  tokens,
+  tokens
 } from '../../components/index'
 import { todayDay } from '../../lib/formatDate'
 import { playGamesCopy } from '../../messages/play-games'
@@ -38,7 +38,7 @@ const SIGN = { margin: 0 } satisfies CSSProperties
 const STACK = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 /** A save sign's words, each key said outright so the catalogue sees it. */
@@ -89,7 +89,7 @@ export function MediatorPlan({ gameId, canWrite }: { gameId: string; canWrite: b
                 value={session.note}
                 maxLength={GAME_PLAN_MAX_SESSION_NOTE}
                 disabled={!canWrite || loading}
-                onChange={(e) =>
+                onChange={e =>
                   edit(patchSession(plan, session.id, { note: e.target.value }), session.id)
                 }
                 onBlur={leave}
@@ -105,7 +105,7 @@ export function MediatorPlan({ gameId, canWrite }: { gameId: string; canWrite: b
             value={plan.notes}
             maxLength={GAME_PLAN_MAX_NOTES}
             disabled={!canWrite || loading}
-            onChange={(e) => edit({ ...plan, notes: e.target.value }, 'notes')}
+            onChange={e => edit({ ...plan, notes: e.target.value }, 'notes')}
             onBlur={leave}
           />
         </Field>

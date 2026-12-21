@@ -30,7 +30,7 @@ describe('buttons left behind by the retired /su check', () => {
   test('the linked-entries menu is a new action, not the retired picker', () => {
     expect(parseCustomId('su:open:chassis::kelpie::sifter')).toEqual({
       action: 'open',
-      payload: 'chassis::kelpie::sifter',
+      payload: 'chassis::kelpie::sifter'
     })
   })
 
@@ -49,11 +49,11 @@ describe('buttons left behind by the retired /su check', () => {
   test('the surviving actions still parse, so the guard is not over-broad', () => {
     expect(parseCustomId('su:roll:Core Mechanic')).toEqual({
       action: 'roll',
-      payload: 'Core Mechanic',
+      payload: 'Core Mechanic'
     })
     expect(parseCustomId('su:lookup:Core Mechanic')).toEqual({
       action: 'lookup',
-      payload: 'Core Mechanic',
+      payload: 'Core Mechanic'
     })
   })
 })

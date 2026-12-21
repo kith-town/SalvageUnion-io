@@ -7,7 +7,7 @@ import { EntityRefSchema } from './entity'
  */
 export const CrewSlotSchema = z.union([
   z.object({ kind: z.literal('bay'), bayRef: z.string().min(1) }).strict(),
-  z.object({ kind: z.literal('type') }).strict(),
+  z.object({ kind: z.literal('type') }).strict()
 ])
 
 export type CrewSlot = z.infer<typeof CrewSlotSchema>
@@ -37,7 +37,7 @@ export const SoftLinkSchema = z
     type: z.enum(['mech-to-pilot', 'pilot-to-crawler', 'mech-to-crawler', 'npc-to-crawler']),
     slot: CrewSlotSchema.optional(),
     /** When it was drawn; absent on a link read from a listing or a published copy, which keep no date. */
-    createdAt: z.string().datetime().optional(),
+    createdAt: z.string().datetime().optional()
   })
   .strict()
   .superRefine((link, ctx) => {
@@ -46,7 +46,7 @@ export const SoftLinkSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['slot'],
-        message: 'An npc-to-crawler link names a slot',
+        message: 'An npc-to-crawler link names a slot'
       })
     }
     if (!slotted && link.slot !== undefined) {

@@ -26,7 +26,7 @@ import {
   getConfig,
   render,
   waitFor,
-  within,
+  within
 } from '@testing-library/react'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Pilot } from 'game-domain/schemas/pilot'
@@ -51,7 +51,7 @@ const basePilotInput = {
   keepsake: '',
   appearance: '',
   background: '',
-  conditions: [] as string[],
+  conditions: [] as string[]
 }
 
 beforeEach(() => {
@@ -62,7 +62,7 @@ beforeEach(() => {
 // Live Sheet, on every waitFor retry. Keep the message, drop the DOM dump.
 const defaultElementError = getConfig().getElementError
 beforeAll(() => {
-  configure({ getElementError: (message) => new Error(message ?? 'element query failed') })
+  configure({ getElementError: message => new Error(message ?? 'element query failed') })
 })
 afterAll(() => {
   configure({ getElementError: defaultElementError })
@@ -82,12 +82,12 @@ async function seedPilot(): Promise<{ pilot: Pilot; crawler: Crawler }> {
     schemaVersion: 1,
     name: 'The Wanderer',
     techLevel: 1,
-    systems: [],
+    systems: []
   })
   await store.create('softLink', {
     from: { type: 'pilot', id: pilot.id },
     to: { type: 'crawler', id: crawler.id },
-    type: 'pilot-to-crawler',
+    type: 'pilot-to-crawler'
   })
   render(<Sheet kind="pilot" id={pilot.id} />)
   await waitFor(() => expect(hpGauge()).toBeTruthy())
@@ -134,7 +134,7 @@ async function hpMax(value: number): Promise<HTMLElement> {
   let max: HTMLElement | null = null
   await waitFor(() => {
     max = within(hpGauge()).getByRole('button', {
-      name: new RegExp(`override hp max \\(currently ${value}\\)`, 'i'),
+      name: new RegExp(`override hp max \\(currently ${value}\\)`, 'i')
     })
   })
   if (!max) throw new Error(`HP max never read ${value}`)
@@ -163,7 +163,7 @@ async function ledgerText(): Promise<string> {
   })
   let text = ''
   await waitFor(() => {
-    const popup = [...document.querySelectorAll('st-popover[open]')].find((el) =>
+    const popup = [...document.querySelectorAll('st-popover[open]')].find(el =>
       el.textContent?.includes('Max HP · how this is derived')
     )
     if (!popup) throw new Error('HP provenance panel did not open')
@@ -181,7 +181,7 @@ async function expectOverridden(value: number, from: number): Promise<void> {
   expect(tonedOverride()).toBe(true)
   expect(gauge.getByText('*')).toBeTruthy()
   const revert = gauge.getByRole('button', {
-    name: new RegExp(`revert hp max to derived ${from}`, 'i'),
+    name: new RegExp(`revert hp max to derived ${from}`, 'i')
   })
   expect(revert.getAttribute('title')).toBe(`Revert to derived (${from})`)
   expect(await ledgerText()).toContain('pinned by hand')
@@ -191,7 +191,7 @@ async function revert(from: number): Promise<void> {
   await act(async () => {
     fireEvent.click(
       within(hpGauge()).getByRole('button', {
-        name: new RegExp(`revert hp max to derived ${from}`, 'i'),
+        name: new RegExp(`revert hp max to derived ${from}`, 'i')
       })
     )
   })

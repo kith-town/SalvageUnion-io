@@ -23,7 +23,7 @@ import { mechPatternStamp } from '../../sheet/bandStamps.model'
 import { bringUpToDate } from './buildConfirm.model'
 
 const COLUMNS: readonly LedgerColumn[] = [
-  { key: 'status', label: mechCopy('patternMechStatus'), kind: 'text', phone: true },
+  { key: 'status', label: mechCopy('patternMechStatus'), kind: 'text', phone: true }
 ]
 
 /** A Mech built from the pattern, beside how it stands against it now. */
@@ -32,15 +32,15 @@ type PatternMech = { mech: Mech; stamp: PatternStamp | undefined }
 /** The viewer's Mechs built from `pattern`, each with its drift from it. */
 function patternMechs(pattern: MechPattern, mechs: readonly Mech[]): PatternMech[] {
   return mechs
-    .filter((mech) => mech.sourcePattern === pattern.id)
-    .map((mech) => ({ mech, stamp: mechPatternStamp(mech, () => pattern) }))
+    .filter(mech => mech.sourcePattern === pattern.id)
+    .map(mech => ({ mech, stamp: mechPatternStamp(mech, () => pattern) }))
 }
 
 /** Behind: its loadout is no longer the pattern's (a Mech moved to another chassis is not compared). */
 const isBehind = (row: PatternMech): boolean => row.stamp?.changed === true
 
 export function PatternMechs({ pattern }: { pattern: MechPattern }) {
-  const mechs = useUnits((s) => s.mechs)
+  const mechs = useUnits(s => s.mechs)
   const { confirm, dialog } = useConfirm()
   const rows = patternMechs(pattern, mechs)
   if (rows.length === 0) return null
@@ -57,7 +57,7 @@ export function PatternMechs({ pattern }: { pattern: MechPattern }) {
         ...behind.map(({ mech, stamp }) =>
           mechCopy('bringUpToDateLine', { name: mech.name, differs: stamp?.differs ?? '' })
         ),
-        mechCopy('bringUpToDateKeeps', { pattern: pattern.name }),
+        mechCopy('bringUpToDateKeeps', { pattern: pattern.name })
       ],
       confirmLabel: mechCopy('bringAllUpToDate'),
       pendingLabel: mechCopy('bringingUpToDate'),
@@ -66,8 +66,8 @@ export function PatternMechs({ pattern }: { pattern: MechPattern }) {
       onConfirm: () =>
         bringUpToDate(
           pattern,
-          behind.map((row) => row.mech)
-        ),
+          behind.map(row => row.mech)
+        )
     })
   }
 
@@ -79,7 +79,7 @@ export function PatternMechs({ pattern }: { pattern: MechPattern }) {
         nameLabel={buildShelvesCopy('mechsBuiltFromIt')}
         count={rows.length}
         columns={COLUMNS}
-        rows={rows.map((row) => ({
+        rows={rows.map(row => ({
           id: row.mech.id,
           name: row.mech.name,
           href: `/mechs/${row.mech.id}`,
@@ -89,8 +89,8 @@ export function PatternMechs({ pattern }: { pattern: MechPattern }) {
               ? ''
               : isBehind(row)
                 ? mechCopy('patternMechBehind')
-                : mechCopy('patternMechUpToDate'),
-          ],
+                : mechCopy('patternMechUpToDate')
+          ]
         }))}
         action={
           behind.length > 0 ? (

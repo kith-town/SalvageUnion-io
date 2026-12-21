@@ -41,14 +41,14 @@ const baseMechInput = {
   systems: [],
   modules: [],
   cargoLots: [],
-  conditions: [],
+  conditions: []
 }
 
 const baseCrawlerInput = {
   schemaVersion: 1 as const,
   name: 'Store Test Crawler',
   techLevel: 1,
-  systems: [],
+  systems: []
 }
 
 // ---------------------------------------------------------------------------
@@ -82,7 +82,7 @@ describe('entityStore — mech hydration', () => {
     const result = useUnits.getState().list('mech')
 
     expect(result.length).toBe(2)
-    const names = result.map((m) => m.name)
+    const names = result.map(m => m.name)
     expect(names).toContain('Alpha')
     expect(names).toContain('Beta')
   })
@@ -125,7 +125,7 @@ describe('entityStore — mech update', () => {
       created.id,
       {
         name: 'Renamed Mech',
-        chassisRef: 'scorpion',
+        chassisRef: 'scorpion'
       },
       LIVE_SHEET_MANUAL
     )
@@ -188,7 +188,7 @@ describe('entityStore — crawler hydration', () => {
     const result = useUnits.getState().list('crawler')
 
     expect(result.length).toBe(2)
-    const names = result.map((c) => c.name)
+    const names = result.map(c => c.name)
     expect(names).toContain('Crawler A')
     expect(names).toContain('Crawler B')
   })
@@ -231,7 +231,7 @@ describe('entityStore — crawler update', () => {
       created.id,
       {
         name: 'Renamed Crawler',
-        techLevel: 4,
+        techLevel: 4
       },
       LIVE_SHEET_MANUAL
     )

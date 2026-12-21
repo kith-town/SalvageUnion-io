@@ -41,7 +41,7 @@ export function SignInIsland({ view }: { view: SignInView }) {
         forgotPassword: `${AUTH_PATHS.relay}forgot/`,
         resetPassword: `${AUTH_PATHS.relay}reset/`,
         discord: through('discord'),
-        google: through('google'),
+        google: through('google')
       }}
     />
   )

@@ -35,7 +35,7 @@ const pilotInput = {
   keepsake: '',
   appearance: '',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 const mechInput = {
@@ -45,14 +45,14 @@ const mechInput = {
   systems: [],
   modules: [],
   cargoLots: [],
-  conditions: [],
+  conditions: []
 }
 
 const crawlerInput = {
   schemaVersion: 1 as const,
   name: 'Iron Tortoise',
   techLevel: 2,
-  systems: [],
+  systems: []
 }
 
 beforeEach(async () => {
@@ -62,7 +62,7 @@ beforeEach(async () => {
     store.hydrate('pilot'),
     store.hydrate('mech'),
     store.hydrate('crawler'),
-    store.hydrate('softLink'),
+    store.hydrate('softLink')
   ])
 })
 
@@ -168,7 +168,7 @@ describe('assignLink', () => {
     const refusing = {
       create: async (): Promise<SoftLink> => {
         throw new RoomDeclined('That pilot already flies another mech')
-      },
+      }
     }
     const refused = await assignLink(
       { type: 'mech', id: 'm' },

@@ -49,8 +49,8 @@ describe("a card's head carries its controls", () => {
             ariaLabel: 'Remove',
             label: 'Remove',
             variant: 'danger',
-            onClick: () => {},
-          },
+            onClick: () => {}
+          }
         ]}
       />
     )
@@ -69,8 +69,8 @@ describe("a card's head carries its controls", () => {
         controls={[
           {
             key: 'status',
-            status: { value: 'damaged', onClick: () => {}, subject: 'Bay', next: 'intact' },
-          },
+            status: { value: 'damaged', onClick: () => {}, subject: 'Bay', next: 'intact' }
+          }
         ]}
       />
     )
@@ -86,8 +86,8 @@ describe("a card's head carries its controls", () => {
         controls={[
           {
             key: 'qty',
-            stepper: { label: 'Qty', value: 1, onChange: () => {}, subject: 'quantity' },
-          },
+            stepper: { label: 'Qty', value: 1, onChange: () => {}, subject: 'quantity' }
+          }
         ]}
       />
     )

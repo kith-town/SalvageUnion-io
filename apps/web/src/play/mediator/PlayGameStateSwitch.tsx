@@ -33,7 +33,7 @@ const LABEL = {
   color: 'inherit',
   fontFamily: tokens.font.cond,
   fontSize: tokens.fontSize.caption,
-  letterSpacing: tokens.tracking.capsTight,
+  letterSpacing: tokens.tracking.capsTight
 } satisfies CSSProperties
 
 /** Below `lg`, pinned: the options share the screen's width (`fill`). */
@@ -43,7 +43,7 @@ export function PlayGameStateSwitch({
   downtime,
   canWrite,
   fill = false,
-  gameId = null,
+  gameId = null
 }: {
   downtime: PlayDowntime
   canWrite: boolean
@@ -123,7 +123,7 @@ export function PlayGameStateSwitch({
         body={mediatorCopy('theTableIsOnStep', {
           value: (stepIndex ?? 0) + 1,
           count,
-          upkeepStepName: UPKEEP_STEP_NAME,
+          upkeepStepName: UPKEEP_STEP_NAME
         })}
         confirmLabel={mediatorCopy('endDowntime')}
         onConfirm={() => {

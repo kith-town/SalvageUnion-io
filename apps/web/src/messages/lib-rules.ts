@@ -47,5 +47,5 @@ export const libRulesCopy = messages({
   dropWeaponOne: 'Remove {excess} Weapons System — this type mounts {slots}',
   dropWeaponMany: 'Remove {excess} Weapons Systems — this type mounts {slots}',
   nameYourCrawler: 'Name your Crawler to continue',
-  typePick: 'type pick ({type})',
+  typePick: 'type pick ({type})'
 })

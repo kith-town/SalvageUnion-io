@@ -46,7 +46,7 @@ beforeEach(() => {
   acceptingRooms()
   clearPlayRolls()
   // No stand-in for the Game: only its own socket can take the roll.
-  roomAnswer.open = (gameId) => gameId !== 'g1'
+  roomAnswer.open = gameId => gameId !== 'g1'
   globalThis.WebSocket = OpeningSocket as never
 })
 
@@ -72,7 +72,7 @@ function renderDispatch() {
       usePlayRollDispatch({
         target: { gameId: 'g1', pilotId: 'p1' },
         rollerName: 'Rook',
-        binding: null,
+        binding: null
       }),
     { wrapper }
   )
@@ -82,11 +82,11 @@ function renderDispatch() {
       canWrite = true
       if (writersFirst) setSyncStatus('live')
       hook.rerender()
-    },
+    }
   }
 }
 
-const flush = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+const flush = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
 
 describe('a roll held offline (r7 B3)', () => {
   test('waits for the Game room still opening on reconnect, then lands', async () => {
@@ -98,7 +98,7 @@ describe('a roll held offline (r7 B3)', () => {
         tableName: 'Core Mechanic',
         rolls: [10],
         label: 'Core Mechanic',
-        outcome: 'Tough Choice',
+        outcome: 'Tough Choice'
       })
     })
     expect(result.current.posts.get(roll.id)).toEqual({ kind: 'held' })
@@ -116,7 +116,7 @@ describe('a roll held offline (r7 B3)', () => {
       socket.onopen?.()
     })
     await flush()
-    expect(socket.acts.map((a) => a.name)).toEqual(['changeLog.appendChangeLog'])
+    expect(socket.acts.map(a => a.name)).toEqual(['changeLog.appendChangeLog'])
     expect(result.current.posts.get(roll.id)).toEqual({ kind: 'unbound' })
   })
 
@@ -139,7 +139,7 @@ describe('a roll held offline (r7 B3)', () => {
       socket.onopen?.()
     })
     await flush()
-    expect(socket.acts.map((a) => a.name)).toEqual(['changeLog.appendChangeLog'])
+    expect(socket.acts.map(a => a.name)).toEqual(['changeLog.appendChangeLog'])
     expect(result.current.posts.get(roll.id)).toEqual({ kind: 'unbound' })
   })
 
@@ -160,7 +160,7 @@ describe('a roll held offline (r7 B3)', () => {
     expect(result.current.posts.get(roll.id)).toEqual({ kind: 'held' })
     await act(async () => setSyncStatus('live'))
     await flush()
-    expect(socket.acts.map((a) => a.name)).toEqual(['changeLog.appendChangeLog'])
+    expect(socket.acts.map(a => a.name)).toEqual(['changeLog.appendChangeLog'])
     expect(result.current.posts.get(roll.id)).toEqual({ kind: 'unbound' })
   })
 })

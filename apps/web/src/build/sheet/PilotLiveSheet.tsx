@@ -40,13 +40,13 @@ export function PilotLiveSheet({
   hrefFor,
   withheld,
   patch,
-  liveInRead = false,
+  liveInRead = false
 }: PilotLiveSheetProps) {
   // Stat Training follows the pilot's crawler tier (linked crawler, else the
   // manual `crawlerLevel`) — the same level the body sheet derives from.
   const statInput = {
     ...pilot,
-    crawlerTechLevel: resolveEffectiveCrawlerLevel(pilot, composition.crawler),
+    crawlerTechLevel: resolveEffectiveCrawlerLevel(pilot, composition.crawler)
   }
   const maxHP = Math.max(0, pilotMaxHP(statInput))
   const maxAP = Math.max(0, pilotMaxAP(statInput))
@@ -55,7 +55,7 @@ export function PilotLiveSheet({
 
   const strip: LiveSheetStripItem[] = [
     { key: 'hp', label: buildSheetCopy('hp'), value: hp, max: maxHP },
-    { key: 'ap', label: buildSheetCopy('ap'), value: ap, max: maxAP },
+    { key: 'ap', label: buildSheetCopy('ap'), value: ap, max: maxAP }
   ]
 
   // Related units: the mech it flies and the crawler it crews; an empty
@@ -72,11 +72,11 @@ export function PilotLiveSheet({
             value={pilot.crawlerLevel ?? 1}
             max={6}
             mode="edit"
-            onChange={(v) => patch({ crawlerLevel: Math.max(1, v) })}
+            onChange={v => patch({ crawlerLevel: Math.max(1, v) })}
           />
           <Text variant="hint">{buildSheetCopy('noCrawlerItsTechLevel')}</Text>
         </span>
-      ),
+      )
     }
   )
 
@@ -119,7 +119,7 @@ export function PilotLiveSheet({
         isPilotDead(statInput)
           ? {
               stamp: buildSheetCopy('killedInAction'),
-              note: buildSheetCopy('injuriesHaveReducedThisPilots'),
+              note: buildSheetCopy('injuriesHaveReducedThisPilots')
             }
           : undefined
       }

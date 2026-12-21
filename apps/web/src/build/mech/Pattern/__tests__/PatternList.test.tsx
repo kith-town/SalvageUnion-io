@@ -10,14 +10,14 @@ import { installServerMocks, setQueryAnswers } from '../../../../components/__te
 import {
   accountAnswers,
   accountApiStub,
-  resetAccountApi,
+  resetAccountApi
 } from '../../../../lib/account/__tests__/accountApiStub'
 import { withSignedInBackend } from '../../../../replica/__tests__/signedInBackend'
 import type { SyncState } from '../../../../replica/syncContext'
 
 const serverMocks = await installServerMocks({
   router: true,
-  also: { '../../lib/account/accountApi': accountApiStub },
+  also: { '../../lib/account/accountApi': accountApiStub }
 })
 afterAll(() => serverMocks.restore())
 
@@ -30,7 +30,7 @@ withSignedInBackend()
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 beforeEach(() => {
@@ -45,10 +45,10 @@ beforeEach(() => {
         systems: ['rigging-arm'],
         modules: ['comms-module'],
         cargoLots: [],
-        createdAt: FIXTURE_NOW,
-      },
+        createdAt: FIXTURE_NOW
+      }
     ],
-    hydrated: true,
+    hydrated: true
   })
 })
 

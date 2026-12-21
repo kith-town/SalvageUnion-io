@@ -39,7 +39,7 @@ test.beforeAll(async ({ browser }) => {
   try {
     await page.goto('/traits/missile/', { waitUntil: 'domcontentloaded' })
     const built = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('script[src]')).some((s) =>
+      Array.from(document.querySelectorAll('script[src]')).some(s =>
         (s as HTMLScriptElement).src.includes('/assets/')
       )
     )
@@ -72,7 +72,7 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
   })
 
   test('a leaf-schema item page never loads the large content/chassis data chunks', async ({
-    page,
+    page
   }) => {
     const totals = await captureJsTotals(page, () => page.goto('/traits/missile/'))
     expect(totals.count).toBeGreaterThan(0)
@@ -83,12 +83,12 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
     // every CONTENT_BUNDLE/CHASSIS_BUNDLE-only schema.
     const forbidden = ['chassis-', 'crawler-bays-', 'guides-', 'meld-']
     for (const name of forbidden) {
-      expect(totals.names.some((n) => n.startsWith(name))).toBe(false)
+      expect(totals.names.some(n => n.startsWith(name))).toBe(false)
     }
   })
 
   test('a chassis item page loads chassis-bundle data but not unrelated content schemas', async ({
-    page,
+    page
   }) => {
     const totals = await captureJsTotals(page, () => page.goto('/chassis/mule/'))
 
@@ -96,17 +96,17 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
     // schemaPreloadDeps.ts) should never be fetched on a chassis page.
     const forbidden = ['crawler-bays-', 'guides-', 'meld-', 'bio-titans-', 'creatures-']
     for (const name of forbidden) {
-      expect(totals.names.some((n) => n.startsWith(name))).toBe(false)
+      expect(totals.names.some(n => n.startsWith(name))).toBe(false)
     }
   })
 
   test('search never loads the salvageunion-reference data chunks — only the compact index', async ({
-    page,
+    page
   }) => {
     await page.goto('/')
 
     let sawSearchIndex = false
-    page.on('response', (response) => {
+    page.on('response', response => {
       if (response.url().endsWith('/search-index.json')) sawSearchIndex = true
     })
 
@@ -119,7 +119,7 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
     await search.click()
     await search.fill('Mule')
     await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible({
-      timeout: 30_000,
+      timeout: 30_000
     })
 
     expect(sawSearchIndex).toBe(true)
@@ -128,6 +128,6 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
     // against the compact index, never the ORM.
     const dataChunkPattern =
       /^(actions|chassis|systems|modules|equipment|abilities|traits|keywords|roll-tables)-/
-    expect(jsTotals.names.some((n) => dataChunkPattern.test(n))).toBe(false)
+    expect(jsTotals.names.some(n => dataChunkPattern.test(n))).toBe(false)
   })
 })

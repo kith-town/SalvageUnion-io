@@ -12,7 +12,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 export function encounterLine(encounter: Pick<Encounter, 'opposition' | 'tables'>): string {
   return [
     count(encounter.opposition.length, 'opposition', 'opposition'),
-    count(encounter.tables.length, 'table', 'tables'),
+    count(encounter.tables.length, 'table', 'tables')
   ].join(' · ')
 }
 
@@ -34,13 +34,13 @@ export function runChoices<E extends Pick<Encounter, 'gameId'>>(
   gameName: (gameId: string) => string | null
 ): RunChoice<E>[] {
   const band = (e: E) => (e.gameId === gameId ? 0 : e.gameId === undefined ? 1 : 2)
-  return [0, 1, 2].flatMap((n) =>
+  return [0, 1, 2].flatMap(n =>
     encounters
-      .filter((e) => band(e) === n)
-      .map((encounter) => ({
+      .filter(e => band(e) === n)
+      .map(encounter => ({
         encounter,
         otherGame:
-          n === 2 ? (gameName(encounter.gameId ?? '') ?? mediatorCopy('anotherGame')) : null,
+          n === 2 ? (gameName(encounter.gameId ?? '') ?? mediatorCopy('anotherGame')) : null
       }))
   )
 }

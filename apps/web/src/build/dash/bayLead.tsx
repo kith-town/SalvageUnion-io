@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import {
   PEEK_ATTRIBUTE,
   PEEK_PRESS_ATTRIBUTE,
-  usePeekAttrs,
+  usePeekAttrs
 } from '../../components/entity/peekContext'
 import { InlineRef } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'

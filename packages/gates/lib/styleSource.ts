@@ -21,7 +21,7 @@ export type CssBlock = { line: number; header: string; context: readonly string[
 
 /** Comments blanked to spaces, newlines kept, so offsets and lines still agree. */
 function blankComments(text: string): string {
-  return text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '))
+  return text.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' '))
 }
 
 /**
@@ -36,7 +36,7 @@ export function parseCss(text: string): { decls: CssDecl[]; blocks: CssBlock[] }
   let buf = ''
   let bufLine = 0
   let line = 1
-  const context = () => stack.slice(1).map((b) => b.header)
+  const context = () => stack.slice(1).map(b => b.header)
   const flush = () => {
     const t = buf.trim()
     buf = ''
@@ -53,7 +53,7 @@ export function parseCss(text: string): { decls: CssDecl[]; blocks: CssBlock[] }
         .trim()
         .replace(/\s+/g, ' '),
       context: context(),
-      siblings: top.decls,
+      siblings: top.decls
     }
     top.decls.push(decl)
     decls.push(decl)

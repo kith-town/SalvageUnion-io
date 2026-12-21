@@ -30,7 +30,7 @@ export const ABILITY_TREE_SELECTORS: AbilityTreeSelectors = {
   track: '.su-ability-track',
   tier: ':scope > .su-ability-track__tier',
   tree: '.su-ability-tree__group, .su-listing__group',
-  entity: '.su-entity-mini, .su-entity-compact',
+  entity: '.su-entity-mini, .su-entity-compact'
 }
 
 /** Never more trees than this side by side. */
@@ -43,7 +43,7 @@ export const SLACK = 2
 export function scanAbilityTrees({
   a,
   maxAcross,
-  slack,
+  slack
 }: {
   a: AbilityTreeSelectors
   maxAcross: number
@@ -71,7 +71,7 @@ export function scanAbilityTrees({
     if (parent) lines.set(parent, [...(lines.get(parent) ?? []), tree])
     if (track.dataset.track === 'legendary') continue
     const gap = Number.parseFloat(getComputedStyle(track).rowGap) || 0
-    const entities = [...track.querySelectorAll(a.tier)].flatMap((tier) => {
+    const entities = [...track.querySelectorAll(a.tier)].flatMap(tier => {
       const entity = tier.querySelector(a.entity)
       return entity && drawn(entity) ? [entity] : []
     })
@@ -91,7 +91,7 @@ export function scanAbilityTrees({
     const rows: { top: number; names: string[] }[] = []
     for (const tree of new Set(trees)) {
       const top = tree.getBoundingClientRect().top
-      const row = rows.find((r) => Math.abs(r.top - top) <= slack)
+      const row = rows.find(r => Math.abs(r.top - top) <= slack)
       if (row) row.names.push(nameOf(tree))
       else rows.push({ top, names: [nameOf(tree)] })
     }
@@ -109,7 +109,7 @@ export async function findAbilityTrees(page: Page): Promise<Finding[]> {
   const faults = await page.evaluate(scanAbilityTrees, {
     a: ABILITY_TREE_SELECTORS,
     maxAcross: MAX_ACROSS,
-    slack: SLACK,
+    slack: SLACK
   })
   return fromFaults(faults, 'tree')
 }
@@ -127,7 +127,7 @@ export const DASH_TREE_SELECTORS = {
   heading: 'h2',
   tree: '.su-pilot-trees > .su-ability-tree__group',
   title: ':scope > .su-slab-section__head > :first-child',
-  name: '.su-entity-mini__name',
+  name: '.su-entity-mini__name'
 }
 
 /** Runs in the page: each tree's name, its abilities and where it starts. */
@@ -139,16 +139,16 @@ function scanDashTrees(a: typeof DASH_TREE_SELECTORS) {
     return (copy?.textContent ?? '').replace(/\s+/g, ' ').trim()
   }
   const group = [...document.querySelectorAll(a.group)].find(
-    (s) => text(s.querySelector(a.heading)) === 'Abilities'
+    s => text(s.querySelector(a.heading)) === 'Abilities'
   )
   if (!group) return undefined
-  return [...group.querySelectorAll(a.tree)].map((tree) => {
+  return [...group.querySelectorAll(a.tree)].map(tree => {
     const r = tree.getBoundingClientRect()
     return {
       tree: text(tree.querySelector(a.title)),
-      names: [...tree.querySelectorAll(a.name)].map((n) => text(n)),
+      names: [...tree.querySelectorAll(a.name)].map(n => text(n)),
       top: r.top,
-      drawn: r.width > 0 && r.height > 0,
+      drawn: r.width > 0 && r.height > 0
     }
   })
 }
@@ -173,7 +173,7 @@ export async function findDashTrees(page: Page): Promise<Finding[]> {
   if (read === undefined)
     return fromFaults(['group: no Abilities group on the dashboard'], 'dash-tree')
   const faults: string[] = []
-  const drawn = read.filter((t) => t.drawn)
+  const drawn = read.filter(t => t.drawn)
   if (drawn.length === 0) faults.push('group: the Abilities group draws no tree')
   const data = abilityTrees()
   const lines: { top: number; trees: string[] }[] = []
@@ -183,12 +183,12 @@ export async function findDashTrees(page: Page): Promise<Finding[]> {
       faults.push(`tree: "${t.tree}" is no tree in the dataset`)
       continue
     }
-    const missing = want.filter((name) => !t.names.includes(name))
-    const strays = t.names.filter((name) => !want.includes(name))
+    const missing = want.filter(name => !t.names.includes(name))
+    const strays = t.names.filter(name => !want.includes(name))
     if (missing.length > 0) faults.push(`tree: ${t.tree} leaves out ${missing.join(', ')}`)
     if (strays.length > 0)
       faults.push(`tree: ${t.tree} lists ${strays.join(', ')}, of another tree`)
-    const line = lines.find((l) => Math.abs(l.top - t.top) <= SLACK)
+    const line = lines.find(l => Math.abs(l.top - t.top) <= SLACK)
     if (line) line.trees.push(t.tree)
     else lines.push({ top: t.top, trees: [t.tree] })
   }
@@ -196,7 +196,7 @@ export async function findDashTrees(page: Page): Promise<Finding[]> {
     if (line.trees.length > MAX_ACROSS)
       faults.push(`across: ${line.trees.length} trees on one line (${line.trees.join(', ')})`)
   }
-  if (new Set(drawn.map((t) => t.tree)).size !== drawn.length)
+  if (new Set(drawn.map(t => t.tree)).size !== drawn.length)
     faults.push('group: a tree is drawn more than once')
   return fromFaults(faults, 'dash-tree')
 }

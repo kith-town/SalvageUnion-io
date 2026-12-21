@@ -22,7 +22,7 @@ import {
   readFileSync,
   rmSync,
   symlinkSync,
-  writeFileSync,
+  writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -92,11 +92,11 @@ const FIXTURES: Record<string, string> = {
     "export const whom = (p?: { callsign?: string }) => p?.callsign ?? 'Pilot'", // 24: flagged
     'export const trimmed = (p: { callsign: string; name: string }) => p.callsign.trim() || p.name', // 25: flagged
     'export const sign = (p: { callsign: string }) => p.callsign',
-    '',
+    ''
   ].join('\n'),
   [ROUTE_ERRORS]: [
     "export const dump = (error: unknown) => (error instanceof Error ? error.message : 'x')",
-    '',
+    ''
   ].join('\n'),
   [TEST_FILE]: [
     "import { cleanup } from '@testing-library/react'",
@@ -118,25 +118,25 @@ const FIXTURES: Record<string, string> = {
     'export const fixed = new Date(0).toISOString()',
     "export const log = (ctx: any) => ctx.db.query('changeLog').collect()",
     "export const said = (err: unknown) => (err instanceof Error ? err.message : 'x')",
-    '',
+    ''
   ].join('\n'),
   [OTHER_TEST]: [
     'declare const SalvageUnionReference: any',
     "SalvageUnionReference.preload(['chassis'])", // 2: flagged
     'export const stamp = new Date().toISOString()',
     "export const tab = () => window.open('/')",
-    '',
+    ''
   ].join('\n'),
   [EXEMPT_TEST]: [
     'declare const SalvageUnionReference: any',
     "SalvageUnionReference.preload('all')",
-    '',
+    ''
   ].join('\n'),
   [BIG_LIB]: bigFunction(CAP + 1),
   [BIG_APP]: bigFunction(CAP + 1),
   [AT_CAP_APP]: bigFunction(CAP),
   [BIG_APP_TEST]: bigFunction(CAP + 1),
-  [BIG_SRD]: bigFunction(CAP + 1),
+  [BIG_SRD]: bigFunction(CAP + 1)
 }
 
 type Diagnostic = {
@@ -184,9 +184,9 @@ afterAll(() => {
 function flagged(path: string, category: string, prefix = ''): number[] {
   return diagnostics
     .filter(
-      (d) => d.location.path === path && d.category === category && d.message.startsWith(prefix)
+      d => d.location.path === path && d.category === category && d.message.startsWith(prefix)
     )
-    .map((d) => d.location.start.line)
+    .map(d => d.location.start.line)
     .sort((a, b) => a - b)
 }
 
@@ -197,8 +197,7 @@ describe('noModuleScopeReferenceCall', () => {
 
   test('its message reads as written (no escape sequences mangled by GritQL)', () => {
     const message =
-      diagnostics.find((d) => d.message.startsWith('This SalvageUnionReference call'))?.message ??
-      ''
+      diagnostics.find(d => d.message.startsWith('This SalvageUnionReference call'))?.message ?? ''
     expect(message).toContain("throws 'Schema not loaded'")
     expect(message).not.toMatch(/[\t\n\r]/)
   })

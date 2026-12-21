@@ -36,7 +36,7 @@ export const LISTING_PARAMS: readonly string[] = [
   PARAM_WEAPONS,
   PARAM_SORT,
   PARAM_COLUMNS,
-  PARAM_VIEW,
+  PARAM_VIEW
 ]
 
 /** The reader's last explicit view choice on a listing, kept across visits. */

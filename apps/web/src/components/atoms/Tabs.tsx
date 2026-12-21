@@ -7,7 +7,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
+  useState
 } from 'react'
 import { borderWidth, radius, space } from '../../design/tokens'
 import { cn } from '../../lib/cn'
@@ -86,7 +86,7 @@ export function Tabs<Value extends string>({
   value,
   onValueChange,
   children,
-  style,
+  style
 }: TabsProps<Value>) {
   const ref = useRef<StTabs>(null)
   const latest = useRef({ value, onValueChange })
@@ -125,11 +125,11 @@ export function Tabs<Value extends string>({
     if (!root || ready) return
     const own = () =>
       [...root.querySelectorAll<HTMLElement>('st-tab')].filter(
-        (tab) => tab.closest('st-tabs') === root
+        tab => tab.closest('st-tabs') === root
       )
     // The row is a tablist until the kit draws its own (in the row's shadow root).
     const rows = [...root.querySelectorAll<HTMLElement>('st-tab-list')].filter(
-      (row) => row.closest('st-tabs') === root
+      row => row.closest('st-tabs') === root
     )
     // The row's own element can arrive before the root's (or alone, when the
     // root's load fails): from then on its shadow root holds the tablist, so
@@ -152,7 +152,7 @@ export function Tabs<Value extends string>({
       })
     }
     const written = own()
-    const open = written.findIndex((tab) => tab.dataset.value === value)
+    const open = written.findIndex(tab => tab.dataset.value === value)
     for (const [index, tab] of written.entries())
       tab.tabIndex = index === (open >= 0 ? open : 0) ? 0 : -1
     const choose = (tab: HTMLElement) => {
@@ -205,7 +205,7 @@ export function Tabs<Value extends string>({
     const tabs = ref.current
     if (!tabs || !ready) return
     /** The tab of `value`, or -1 when it has none (Play's Units, opened from the bar). */
-    const indexOf = (value: string) => tabs.tabs.findIndex((tab) => tab.dataset.value === value)
+    const indexOf = (value: string) => tabs.tabs.findIndex(tab => tab.dataset.value === value)
     /** The tab of this row a key was pressed on, not one in a nested row or a field. */
     const ownTab = (event: Event): HTMLElement | undefined => {
       const from = event.target as HTMLElement
@@ -252,9 +252,9 @@ export function Tabs<Value extends string>({
     if (!tabs || !ready) return
     const follow = () => {
       const written = [...tabs.querySelectorAll<HTMLElement>('st-tab')].filter(
-        (tab) => tab.closest('st-tabs') === tabs
+        tab => tab.closest('st-tabs') === tabs
       )
-      tabs.selected = written.findIndex((tab) => tab.dataset.value === value)
+      tabs.selected = written.findIndex(tab => tab.dataset.value === value)
     }
     follow()
     queueMicrotask(follow)
@@ -271,13 +271,13 @@ const LIST = {
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: space[4],
+  gap: space[4]
 } satisfies CSSProperties
 
 export function TabList({
   label,
   children,
-  style,
+  style
 }: {
   /** The accessible name of the tab row ("Display", "Filter by timing"). */
   label: string
@@ -291,7 +291,7 @@ export function TabList({
       label,
       // For `Tabs`' stand-in, which names the row until the kit does.
       'data-label': label,
-      style: { ...LIST, ...style },
+      style: { ...LIST, ...style }
     },
     children
   )
@@ -303,7 +303,7 @@ const TAB = {
   borderStyle: 'solid',
   borderWidth: borderWidth.chrome,
   cursor: 'pointer',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 const TAB_CLASS = cn('su-tab', 'su-focus-ring', capsLabel({ size: 'note' }))
 
@@ -312,7 +312,7 @@ export function Tab({
   children,
   style,
   id,
-  controls,
+  controls
 }: {
   value: string
   children: ReactNode
@@ -344,7 +344,7 @@ export function Tab({
       id,
       'aria-controls': controls,
       className: TAB_CLASS,
-      style: { ...TAB, ...style },
+      style: { ...TAB, ...style }
     },
     // One box for the label and whatever follows it (a pending dot).
     <span>{children}</span>
@@ -354,7 +354,7 @@ export function Tab({
 export function TabPanel({
   value,
   children,
-  style,
+  style
 }: {
   value: string
   children: ReactNode

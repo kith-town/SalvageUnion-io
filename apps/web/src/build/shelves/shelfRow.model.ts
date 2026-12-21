@@ -17,7 +17,7 @@ function rowOf(type: EntityKind, id: string): Element | null {
 export function showShelfRow(
   type: EntityKind,
   id: string,
-  frame: (run: () => void) => void = (run) => requestAnimationFrame(() => run())
+  frame: (run: () => void) => void = run => requestAnimationFrame(() => run())
 ): void {
   // Two frames: the store's write, then the shelf's paint of it.
   frame(() => frame(() => rowOf(type, id)?.scrollIntoView({ block: 'nearest' })))

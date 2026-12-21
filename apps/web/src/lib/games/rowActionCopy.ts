@@ -95,35 +95,35 @@ const STILL_IN_TRAINING_BAY = libGamesCopy('stillInBay', { bay: PRODUCT.build })
  */
 function clearedOnEntry(kind: RowActionKind, cleared: readonly ClearedAssignment[]): string[] {
   if (kind === 'crawler') {
-    const named = cleared.flatMap((c) => (c.other.name === null ? [] : [c.other.name]))
+    const named = cleared.flatMap(c => (c.other.name === null ? [] : [c.other.name]))
     const unnamed = cleared.length - named.length
     const who = [
       ...(named.length > 0 ? [`${listOf(named)} ${STILL_IN_TRAINING_BAY}`] : []),
-      ...(unnamed === 0 ? [] : [named.length > 0 ? `${unnamed} more` : builds(unnamed)]),
+      ...(unnamed === 0 ? [] : [named.length > 0 ? `${unnamed} more` : builds(unnamed)])
     ].join(' and ')
     return [libGamesCopy(cleared.length === 1 ? 'crewLeaves' : 'crewLeave', { who })]
   }
   const person = kind === 'pilot' || kind === 'npc'
-  const pairings = cleared.filter((c) => c.type === 'mech-to-pilot')
-  const crews = cleared.filter((c) => c.type !== 'mech-to-pilot')
+  const pairings = cleared.filter(c => c.type === 'mech-to-pilot')
+  const crews = cleared.filter(c => c.type !== 'mech-to-pilot')
   return [
-    ...pairings.map((c) =>
+    ...pairings.map(c =>
       c.other.name === null
         ? libGamesCopy(person ? 'pairingUnnamedTheir' : 'pairingUnnamedIts', {
-            kind: c.other.kind,
+            kind: c.other.kind
           })
         : libGamesCopy(person ? 'pairingNamedTheir' : 'pairingNamedIts', {
             name: c.other.name,
-            still: STILL_IN_TRAINING_BAY,
+            still: STILL_IN_TRAINING_BAY
           })
     ),
-    ...crews.map((c) =>
+    ...crews.map(c =>
       c.other.name === null
         ? libGamesCopy(person ? 'theyLeaveTheirCrew' : 'itLeavesItsCrew')
         : libGamesCopy(person ? 'theyLeaveNamedCrew' : 'itLeavesNamedCrew', {
-            name: c.other.name,
+            name: c.other.name
           })
-    ),
+    )
   ]
 }
 
@@ -142,12 +142,12 @@ export const ROW_ACTION_COPY = {
           : libGamesCopy('unassignTheirs', { name, them: them(kind) }),
         mine
           ? libGamesCopy('unassignUndoMine', { them: them(kind) })
-          : libGamesCopy('unassignUndoTheirs', { them: them(kind) }),
+          : libGamesCopy('unassignUndoTheirs', { them: them(kind) })
       ],
       confirmLabel: libGamesCopy('unassign'),
       pendingLabel: libGamesCopy('unassigning'),
       tone: 'danger',
-      failure: libGamesCopy('unassignFailed', { name }),
+      failure: libGamesCopy('unassignFailed', { name })
     }
   },
 
@@ -161,12 +161,12 @@ export const ROW_ACTION_COPY = {
       title: libGamesCopy('copyTitle', { name }),
       body: [
         libGamesCopy('copyBody', { copy: copyName(name), bay: PRODUCT.build, name }),
-        libGamesCopy('copyUndo'),
+        libGamesCopy('copyUndo')
       ],
       confirmLabel: libGamesCopy('makeACopy'),
       pendingLabel: 'Copying…',
       tone: 'default',
-      failure: libGamesCopy('copyFailed', { name }),
+      failure: libGamesCopy('copyFailed', { name })
     }
   },
 
@@ -182,13 +182,13 @@ export const ROW_ACTION_COPY = {
       body: [
         libGamesCopy('deleteFromGameBody', { name }),
         ...mechKept(mech),
-        libGamesCopy('deleteFromGameInstead'),
+        libGamesCopy('deleteFromGameInstead')
       ],
       confirmLabel: 'Delete',
       pendingLabel: 'Deleting…',
       tone: 'danger',
       failure: libGamesCopy('deleteFailed', { name }),
-      done: libGamesCopy('deleted', { name }),
+      done: libGamesCopy('deleted', { name })
     }
   },
 
@@ -204,7 +204,7 @@ export const ROW_ACTION_COPY = {
       pendingLabel: 'Deleting…',
       tone: 'danger',
       failure: libGamesCopy('deleteFailed', { name }),
-      done: libGamesCopy('deleted', { name }),
+      done: libGamesCopy('deleted', { name })
     }
   },
 
@@ -233,15 +233,15 @@ export const ROW_ACTION_COPY = {
           : [
               libGamesCopy(encounters.length === 1 ? 'deleteNpcFromOne' : 'deleteNpcFromMany', {
                 name,
-                encounters: listOf(encounters),
-              }),
-            ]),
+                encounters: listOf(encounters)
+              })
+            ])
       ],
       confirmLabel: 'Delete',
       pendingLabel: 'Deleting…',
       tone: 'danger',
       failure: libGamesCopy('deleteFailed', { name }),
-      done: libGamesCopy('deleted', { name }),
+      done: libGamesCopy('deleted', { name })
     }
   },
 
@@ -259,7 +259,7 @@ export const ROW_ACTION_COPY = {
       confirmLabel: 'Remove',
       pendingLabel: 'Removing…',
       tone: 'danger',
-      failure: libGamesCopy('removeLeftoversFailed'),
+      failure: libGamesCopy('removeLeftoversFailed')
     }
   },
 
@@ -271,7 +271,7 @@ export const ROW_ACTION_COPY = {
       confirmLabel: 'Delete',
       pendingLabel: 'Deleting…',
       tone: 'danger',
-      failure: libGamesCopy('deleteFailed', { name }),
+      failure: libGamesCopy('deleteFailed', { name })
     }
   },
 
@@ -307,12 +307,12 @@ export const ROW_ACTION_COPY = {
         body: [
           libGamesCopy('moveOutBody', { name: args.name, bay: homeName(args.kind), it }),
           clearedAssignments(args.kind, from),
-          libGamesCopy('moveBackIntoGame', { it }),
+          libGamesCopy('moveBackIntoGame', { it })
         ],
         confirmLabel: libGamesCopy('moveToYourBay', { bay: homeName(args.kind) }),
         pendingLabel: 'Moving…',
         tone: 'danger',
-        failure,
+        failure
       }
     }
 
@@ -322,12 +322,12 @@ export const ROW_ACTION_COPY = {
       body: [
         libGamesCopy('moveOnBody', { name: args.name, from, to, it }),
         clearedAssignments(args.kind, from),
-        libGamesCopy('moveBackLater', { it }),
+        libGamesCopy('moveBackLater', { it })
       ],
       confirmLabel: 'Move',
       pendingLabel: 'Moving…',
       tone: 'danger',
-      failure,
+      failure
     }
   },
 
@@ -359,13 +359,13 @@ export const ROW_ACTION_COPY = {
         ...clearedOnEntry(args.kind, args.cleared),
         libGamesCopy(args.cleared.length === 1 ? 'enterUndoOne' : 'enterUndoMany', {
           them: them(args.kind),
-          bay: PRODUCT.build,
-        }),
+          bay: PRODUCT.build
+        })
       ],
       confirmLabel: 'Move',
       pendingLabel: 'Moving…',
       tone: 'danger',
-      failure: libGamesCopy('moveFailed', { name: args.name }),
+      failure: libGamesCopy('moveFailed', { name: args.name })
     }
-  },
+  }
 }

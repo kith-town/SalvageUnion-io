@@ -13,6 +13,6 @@ export function callsignGate(form: PilotWizardFormState): { ok: boolean; reason?
   const callsign = REQUIRED_PILOT_NAME === 'callsign'
   return {
     ok: false,
-    reason: libRulesCopy(callsign ? 'enterACallsignToContinue' : 'enterANameToContinue'),
+    reason: libRulesCopy(callsign ? 'enterACallsignToContinue' : 'enterANameToContinue')
   }
 }

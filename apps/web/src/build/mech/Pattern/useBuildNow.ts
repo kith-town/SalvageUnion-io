@@ -14,7 +14,7 @@ import { failureMessage } from '../../../lib/connection/useServerAction'
 import {
   bookPattern,
   isStartingBookPattern,
-  mechFromBookPattern,
+  mechFromBookPattern
 } from '../../../lib/patterns/bookPatterns'
 import { mechCopy } from '../../../messages/build-mech'
 import { subscribeSync, syncStatus } from '../../../replica/sync'
@@ -25,7 +25,7 @@ import { builtToast, mechNamesTaken } from './buildConfirm.model'
 /** Once the replica's writers hear `live`. */
 function whenLive(): Promise<void> {
   if (syncStatus() === 'live') return Promise.resolve()
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const stop = subscribeSync(() => {
       if (syncStatus() !== 'live') return
       stop()
@@ -72,7 +72,7 @@ export function useBuildNow(search: {
         useUnits.getState().create('mech', mechFromBookPattern(chassis, pattern, mechNamesTaken()))
       )
       .then(
-        (mech) => {
+        mech => {
           builtToast(mech, !isStartingBookPattern(chassis, pattern))
           void navigate({ to: '/mechs/$id', params: { id: mech.id }, replace: true })
         },

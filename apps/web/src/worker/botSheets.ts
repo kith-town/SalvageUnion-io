@@ -17,7 +17,7 @@ import type {
   EntityBody,
   MineResult,
   SheetResult,
-  SheetVitals,
+  SheetVitals
 } from 'game-domain/botWire'
 import type { EntityKind, SheetKind, SheetTable } from 'game-domain/entityKinds'
 import { SHEET_KINDS, TABLE_OF_KIND } from 'game-domain/entityKinds'
@@ -65,7 +65,7 @@ export async function shownName(
 }
 
 const KIND_OF_TABLE = Object.fromEntries(
-  SHEET_KINDS.map((kind) => [TABLE_OF_KIND[kind], kind])
+  SHEET_KINDS.map(kind => [TABLE_OF_KIND[kind], kind])
 ) as Record<SheetTable, SheetKind>
 
 /** Every pilot, mech and crawler the caller owns, and each of their Games' crawler. */
@@ -79,12 +79,12 @@ export async function mine(
   const games = await gamesOf(db, discordId)
   const lists = await Promise.all([
     rooms.account(discordId).unitsFor(discordId),
-    ...games.map((game) => rooms.game(game.gameId).unitsFor(discordId)),
+    ...games.map(game => rooms.game(game.gameId).unitsFor(discordId))
   ])
   // Keyed by id: a crawler you own can also be a Game's primary one.
-  const units = [...new Map(lists.flat().map((unit) => [unit.id, unit])).values()]
+  const units = [...new Map(lists.flat().map(unit => [unit.id, unit])).values()]
   const of = (kind: SheetKind) =>
-    units.filter((unit) => unit.kind === kind).map((unit) => ({ id: unit.id, body: unit.body }))
+    units.filter(unit => unit.kind === kind).map(unit => ({ id: unit.id, body: unit.body }))
   return { ok: true, pilots: of('pilot'), mechs: of('mech'), crawlers: of('crawler') }
 }
 
@@ -132,7 +132,7 @@ export async function sheet(
       publicRead: published !== null,
       ownerName: found.mine ? await shownName(rooms, args.discordId, account) : found.ownerName,
       body: found.unit.body,
-      vitals: found.unit.vitals ?? null,
+      vitals: found.unit.vitals ?? null
     }
   }
   if (published !== null) {
@@ -143,7 +143,7 @@ export async function sheet(
       appId: published.appId,
       publicRead: true,
       ownerName: null,
-      body: published.body,
+      body: published.body
     }
   }
   // Somebody with no account can still read a published sheet, so for them

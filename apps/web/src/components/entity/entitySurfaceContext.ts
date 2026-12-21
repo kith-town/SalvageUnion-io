@@ -76,7 +76,7 @@ export function useEntitySurface(): EntitySurfaceValue {
       ...own,
       // A surface with no routes (the app's detail view is not one) links nowhere.
       hrefFor: own.hrefFor ?? NO_HREF,
-      texture: own.texture ?? true,
+      texture: own.texture ?? true
     }),
     [own]
   )

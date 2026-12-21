@@ -51,7 +51,7 @@ export const V2_LIMIT = {
   /** Buttons in one action row. */
   rowButtons: 5,
   /** Options in one select menu. */
-  selectOptions: 25,
+  selectOptions: 25
 } as const
 
 /**
@@ -114,11 +114,11 @@ export function containerComponentCount(data: ContainerData): number {
  * "Roll again" stops being the thing people use.
  */
 export function enforceContainerLimits(data: ContainerData): ContainerData {
-  const blocks = data.blocks.map((block) =>
+  const blocks = data.blocks.map(block =>
     block.kind === 'text'
       ? { ...block, content: truncate(block.content, V2_LIMIT.textDisplay) }
       : block.kind === 'section'
-        ? { ...block, text: block.text.slice(0, 3).map((t) => truncate(t, V2_LIMIT.textDisplay)) }
+        ? { ...block, text: block.text.slice(0, 3).map(t => truncate(t, V2_LIMIT.textDisplay)) }
         : block
   )
 
@@ -127,7 +127,7 @@ export function enforceContainerLimits(data: ContainerData): ContainerData {
   while (
     (containerTextLength(trimmed) > V2_LIMIT.totalText ||
       containerComponentCount(trimmed) > V2_LIMIT.components) &&
-    trimmed.blocks.some((b) => !isControl(b))
+    trimmed.blocks.some(b => !isControl(b))
   ) {
     // Drop the last block that is not a control.
     const index = trimmed.blocks.map(isControl).lastIndexOf(false)
@@ -210,7 +210,7 @@ export function entityCard(card: EntityCard): ContainerData {
     blocks.push({
       kind: 'section',
       text: card.description ? [heading, card.description] : [heading],
-      thumbnail: { url: card.thumbnail, description: card.title },
+      thumbnail: { url: card.thumbnail, description: card.title }
     })
   } else {
     blocks.push({ kind: 'text', content: heading })
@@ -247,7 +247,7 @@ export function toContainer(data: ContainerData): APIContainerComponent {
   // `container.test.ts` holds the shape to Discord's.
   return toComponentsV2({
     accent: safe.accent,
-    blocks: safe.blocks.map(withinRow),
+    blocks: safe.blocks.map(withinRow)
   }) as unknown as APIContainerComponent
 }
 
@@ -263,6 +263,6 @@ export function v2Reply(
     flags: ephemeral
       ? MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
       : MessageFlags.IsComponentsV2,
-    components: [toContainer(data)],
+    components: [toContainer(data)]
   }
 }

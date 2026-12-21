@@ -23,8 +23,8 @@ const PINNED: PinnedUnit[] = [
     name: 'Bonesaw',
     vitals: [
       { label: 'HP', value: 7, max: 10 },
-      { label: 'AP', value: 3, max: 5 },
-    ],
+      { label: 'AP', value: 3, max: 5 }
+    ]
   },
   {
     kind: 'mech',
@@ -32,9 +32,9 @@ const PINNED: PinnedUnit[] = [
     vitals: [
       { label: 'SP', value: 4, max: 10 },
       { label: 'EP', value: 4, max: 6 },
-      { label: 'Heat', value: 3, max: 9 },
-    ],
-  },
+      { label: 'Heat', value: 3, max: 9 }
+    ]
+  }
 ]
 
 afterEach(() => {
@@ -46,9 +46,9 @@ afterEach(() => {
 
 describe('the model', () => {
   test('each pinned vital names the field the Units column writes', () => {
-    expect(tableUnits(PINNED).map((u) => u.vitals.map((v) => v.field))).toEqual([
+    expect(tableUnits(PINNED).map(u => u.vitals.map(v => v.field))).toEqual([
       ['currentHP', 'currentAP'],
-      ['currentSP', 'currentEP', 'currentHeat'],
+      ['currentSP', 'currentEP', 'currentHeat']
     ])
   })
 })

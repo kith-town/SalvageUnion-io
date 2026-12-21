@@ -9,10 +9,10 @@ describe('withItemChoice', () => {
     const before = { turret: { weapon: ['Laser'] }, kit: { fitting: ['Winch'] } }
     expect(withItemChoice(before, 'turret', { weapon: ['Cannon'] })).toEqual({
       turret: { weapon: ['Cannon'] },
-      kit: { fitting: ['Winch'] },
+      kit: { fitting: ['Winch'] }
     })
     expect(withItemChoice(undefined, 'turret', { weapon: ['Laser'] })).toEqual({
-      turret: { weapon: ['Laser'] },
+      turret: { weapon: ['Laser'] }
     })
   })
 })
@@ -22,10 +22,10 @@ describe('madeChoices', () => {
     const choices = {
       turret: { weapon: ['Laser'], mount: [] },
       gone: { fitting: ['Winch'] },
-      bare: { fitting: [] },
+      bare: { fitting: [] }
     }
     expect(madeChoices(choices, ['turret', 'turret', 'bare'])).toEqual({
-      turret: { weapon: ['Laser'] },
+      turret: { weapon: ['Laser'] }
     })
   })
 
@@ -46,12 +46,12 @@ describe('a choice made at creation is saved on the unit', () => {
       itemChoices: {
         'automated-weapon-turret': { weapon: ['Laser'] },
         'comms-module': { band: ['Short'] },
-        'cargo-pod': { removed: ['Yes'] },
-      },
+        'cargo-pod': { removed: ['Yes'] }
+      }
     })
     expect(input.itemChoices).toEqual({
       'automated-weapon-turret': { weapon: ['Laser'] },
-      'comms-module': { band: ['Short'] },
+      'comms-module': { band: ['Short'] }
     })
   })
 
@@ -60,7 +60,7 @@ describe('a choice made at creation is saved on the unit', () => {
       ...EMPTY_MECH_FORM_STATE,
       name: 'Iron Fist',
       chassisName: 'mule',
-      systems: ['cargo-pod'],
+      systems: ['cargo-pod']
     })
     expect('itemChoices' in input).toBe(false)
   })
@@ -73,8 +73,8 @@ describe('a choice made at creation is saved on the unit', () => {
       equipment: ['custom-sniper-rifle', 'rope'],
       equipmentChoices: {
         'custom-sniper-rifle': { type: ['Ballistic'] },
-        'holo-companion': { form: ['Cat'] },
-      },
+        'holo-companion': { form: ['Cat'] }
+      }
     })
     expect(input.equipmentChoices).toEqual({ 'custom-sniper-rifle': { type: ['Ballistic'] } })
   })

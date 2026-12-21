@@ -21,7 +21,7 @@ const PILOT = pilotFixture({ id: 'p1', name: 'Kestrel Vance' })
 const TO_CRAWLER = {
   type: 'pilot-to-crawler' as const,
   from: { type: 'pilot' as const, id: 'p1' },
-  to: { type: 'crawler' as const, id: 'c1' },
+  to: { type: 'crawler' as const, id: 'c1' }
 }
 
 type Answer = Parameters<typeof PublicSheet>[0]['answer']
@@ -60,10 +60,10 @@ describe('a public sheet’s assignments', () => {
               kind: 'crawler',
               id: 'c1',
               name: '#430 Tenacity',
-              body: crawlerFixture({ id: 'c1', name: '#430 Tenacity' }),
-            },
+              body: crawlerFixture({ id: 'c1', name: '#430 Tenacity' })
+            }
           ],
-          withheld: [{ kind: 'mech' }],
+          withheld: [{ kind: 'mech' }]
         })}
       />
     )
@@ -85,9 +85,9 @@ describe('a public sheet’s assignments', () => {
               kind: 'mech',
               id: 'm1',
               name: 'Iron Mongrel',
-              body: { ...mechFixture({ id: 'm1' }), systems: 'nope' },
-            },
-          ],
+              body: { ...mechFixture({ id: 'm1' }), systems: 'nope' }
+            }
+          ]
         })}
       />
     )
@@ -138,7 +138,7 @@ describe('a shared mech on a phone (r5 C18)', () => {
     window.matchMedia = ((query: string) => ({
       matches: wide && query.includes('width'),
       addEventListener: () => {},
-      removeEventListener: () => {},
+      removeEventListener: () => {}
     })) as unknown as typeof window.matchMedia
   }
   const mech = mechFixture({
@@ -146,7 +146,7 @@ describe('a shared mech on a phone (r5 C18)', () => {
     name: 'Iron Mongrel',
     chassisRef: 'mule',
     systems: ['floodlights'],
-    modules: ['zoom-optics'],
+    modules: ['zoom-optics']
   })
   const before = (a: Element, b: Element) =>
     (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0

@@ -28,8 +28,8 @@ describe('mountsNow', () => {
     'view=catalog',
     'trait=Hot',
     'sort=-sp',
-    'cols=range,damage',
-  ])('a listing on a link with %s mounts now', (query) => {
+    'cols=range,damage'
+  ])('a listing on a link with %s mounts now', query => {
     window.location.href = `http://localhost/abilities/?${query}`
     expect(mountsNow('SchemaViewerIsland', { schemaId: 'abilities' })).toBe(true)
   })
@@ -51,7 +51,7 @@ describe('mountsNow', () => {
       location: window.location,
       get localStorage(): Storage {
         throw new Error('denied')
-      },
+      }
     } as unknown as Window
     expect(mountsNow('SchemaViewerIsland', { schemaId: 'abilities' }, privateWindow)).toBe(false)
   })

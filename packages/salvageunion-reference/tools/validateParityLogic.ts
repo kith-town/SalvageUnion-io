@@ -41,7 +41,7 @@ const PLAYER_CONTENT = new Set([
   'chassis.json',
   'crawlers.json',
   'crawler-bays.json',
-  'drones.json',
+  'drones.json'
 ])
 
 type ParityClass = 'cap' | 'effect'
@@ -112,7 +112,7 @@ const PARITY_EXEMPTIONS: Record<string, string> = {
   // Activated: a per-use choice, not a standing property. Belongs to Play's
   // play state (ADR-038 §2) with the other duration-bound effects.
   Snipe: 'activated — a per-attack Range Band increase, chosen at use',
-  'Weapon Guidance': 'activated — grants Guided to a chosen system when activated',
+  'Weapon Guidance': 'activated — grants Guided to a chosen system when activated'
 }
 
 /**
@@ -145,7 +145,7 @@ export const KNOWN_UNRESOLVED: readonly string[] = [
   // op (`setRange` sets an absolute value; this INCREMENTS by one) and
   // cross-item targeting with a predicate — a loadout-level resolver, where
   // every other effect resolves per entity.
-  'High Gain Antenna',
+  'High Gain Antenna'
 ]
 
 function textOf(value: unknown, acc: string[]): void {
@@ -159,7 +159,7 @@ function textOf(value: unknown, acc: string[]): void {
 function sentences(text: string): string[] {
   return text
     .split(/(?<=[.])\s+/)
-    .map((s) => s.replace(/\s+/g, ' ').trim())
+    .map(s => s.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
 }
 
@@ -178,10 +178,10 @@ function hasEffectData(record: Json): boolean {
   const choices = record.choices
   if (!Array.isArray(choices)) return false
   // A choice grants an effect through an `options` source's per-option `effects`.
-  return choices.some((choice) => {
+  return choices.some(choice => {
     const source = (choice as Json)?.source as Json | undefined
     if (source?.kind !== 'options' || !Array.isArray(source.options)) return false
-    return source.options.some((o) => Array.isArray((o as Json)?.effects))
+    return source.options.some(o => Array.isArray((o as Json)?.effects))
   })
 }
 
@@ -231,7 +231,7 @@ export function auditParity(filesByName: Record<string, Json[]>): ParityFinding[
         sentence: sentence.slice(0, 160),
         klass,
         encoded: klass === 'cap' ? hasCapData(record) : hasEffectData(record),
-        ...(exempt ? { exempt } : {}),
+        ...(exempt ? { exempt } : {})
       })
     }
   }
@@ -256,5 +256,5 @@ export function auditParity(filesByName: Record<string, Json[]>): ParityFinding[
 
 /** Findings that are neither encoded nor exempt — the remaining backlog. */
 export function unresolvedFindings(findings: ParityFinding[]): ParityFinding[] {
-  return findings.filter((f) => !f.encoded && !f.exempt)
+  return findings.filter(f => !f.encoded && !f.exempt)
 }

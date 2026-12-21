@@ -29,7 +29,7 @@ mock.module('../outbox', () => ({
   sendTransfer: async (writes: readonly TransferWrite[]) => {
     transfers.push(writes)
     if (refuse) throw new Error('refused')
-  },
+  }
 }))
 
 afterAll(() => {
@@ -54,7 +54,7 @@ async function seedMech(name: string) {
     systems: [],
     modules: [],
     cargoLots: [],
-    conditions: [],
+    conditions: []
   })
 }
 
@@ -67,19 +67,19 @@ describe('transfer() commits once', () => {
       {
         updates: [
           { type: 'mech', id: keeper.id, patch: { name: 'Keeper Renamed' } },
-          { type: 'mech', id: giver.id, patch: { name: 'Giver Renamed' } },
-        ],
+          { type: 'mech', id: giver.id, patch: { name: 'Giver Renamed' } }
+        ]
       },
       LIVE_SHEET_MANUAL
     )
 
     expect(transfers).toHaveLength(1)
-    expect(transfers[0]?.map((w) => w.op.unitId)).toEqual([keeper.id, giver.id])
+    expect(transfers[0]?.map(w => w.op.unitId)).toEqual([keeper.id, giver.id])
     // The op names only what moved, made against the copy this tab holds.
     expect(transfers[0]?.[0]?.op).toMatchObject({
       patch: { name: 'Keeper Renamed' },
       kind: LIVE_SHEET_MANUAL.kind,
-      source: LIVE_SHEET_MANUAL.source,
+      source: LIVE_SHEET_MANUAL.source
     })
   })
 

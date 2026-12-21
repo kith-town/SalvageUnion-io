@@ -125,7 +125,7 @@ export const GAME_ROOM_TABLES: readonly string[] = [
   `create table imports (
         source text primary key,
         imported_at integer not null
-      )`,
+      )`
 ]
 
 /**
@@ -134,7 +134,7 @@ export const GAME_ROOM_TABLES: readonly string[] = [
  */
 export const GAME_ROOM_STAMPS: readonly string[] = [
   'alter table links add column created_at integer not null default 0',
-  'alter table tray add column updated_at integer not null default 0',
+  'alter table tray add column updated_at integer not null default 0'
 ]
 
 /**
@@ -142,7 +142,7 @@ export const GAME_ROOM_STAMPS: readonly string[] = [
  * No longer read, as `upkeep_spent` is not: each is an op (`../downtime.ts` `claimed`).
  */
 export const GAME_ROOM_NANITES: readonly string[] = [
-  'alter table downtime_run add column nanites_spent integer not null default 0',
+  'alter table downtime_run add column nanites_spent integer not null default 0'
 ]
 
 /**
@@ -154,7 +154,7 @@ export const GAME_ROOM_SESSION: readonly string[] = [
         id integer primary key check (id = 1),
         started_at integer not null,
         started_by text not null
-      )`,
+      )`
 ]
 
 /**
@@ -167,7 +167,7 @@ export const GAME_ROOM_PREP: readonly string[] = [
         id integer primary key check (id = 1),
         body text not null,
         updated_at integer not null
-      )`,
+      )`
 ]
 
 /**
@@ -179,7 +179,7 @@ export const GAME_ROOM_SALVAGE_OFFERS: readonly string[] = [
   `create table salvage_offers (
         op_id text primary key,
         body text not null
-      )`,
+      )`
 ]
 
 /**
@@ -191,7 +191,7 @@ export const GAME_ROOM_SALVAGE_OFFERS: readonly string[] = [
  */
 export const GAME_ROOM_ONE_GM: readonly string[] = [
   `update members set mediator = 1
-     where organizer = 1 and not exists (select 1 from members where mediator = 1)`,
+     where organizer = 1 and not exists (select 1 from members where mediator = 1)`
 ]
 
 /**
@@ -239,7 +239,7 @@ export const GAME_ROOM_TABLE_STATE: readonly string[] = [
         post_to_channel integer not null default 0,
         posted_at integer,
         updated_at integer not null
-      )`,
+      )`
 ]
 
 /**
@@ -256,5 +256,5 @@ export const GAME_ROOM_CHANGE_LOG: readonly string[] = [
         actor_id text,
         ts integer not null
       )`,
-  'create index change_log_field on change_log (field, ts)',
+  'create index change_log_field on change_log (field, ts)'
 ]

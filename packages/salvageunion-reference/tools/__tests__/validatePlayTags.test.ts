@@ -11,7 +11,7 @@ describe('findTagIssuesInBlock', () => {
     expect(
       findTagIssuesInBlock({
         value: VALUE,
-        notInPlay: [{ role: 'example', text: 'For example, hit a Mech.' }],
+        notInPlay: [{ role: 'example', text: 'For example, hit a Mech.' }]
       })
     ).toEqual([])
   })
@@ -20,13 +20,13 @@ describe('findTagIssuesInBlock', () => {
     expect(
       findTagIssuesInBlock({
         value: VALUE,
-        notInPlay: [{ role: 'example', text: 'hit a Bio-Titan' }],
+        notInPlay: [{ role: 'example', text: 'hit a Bio-Titan' }]
       })
     ).toHaveLength(1)
     expect(
       findTagIssuesInBlock({
         value: `${VALUE} ${VALUE}`,
-        notInPlay: [{ role: 'example', text: 'For example' }],
+        notInPlay: [{ role: 'example', text: 'For example' }]
       })
     ).toHaveLength(1)
   })
@@ -35,7 +35,7 @@ describe('findTagIssuesInBlock', () => {
     expect(
       findTagIssuesInBlock({
         value: VALUE,
-        notInPlay: [{ role: 'flavor' }, { role: 'example', text: 'For example' }],
+        notInPlay: [{ role: 'flavor' }, { role: 'example', text: 'For example' }]
       })
     ).toHaveLength(1)
     expect(
@@ -43,8 +43,8 @@ describe('findTagIssuesInBlock', () => {
         value: VALUE,
         notInPlay: [
           { role: 'example', text: 'For example, hit' },
-          { role: 'example', text: 'hit a Mech.' },
-        ],
+          { role: 'example', text: 'hit a Mech.' }
+        ]
       })
     ).toEqual(['two tags overlap'])
   })

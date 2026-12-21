@@ -16,7 +16,7 @@ import {
   parseGalleryArgs,
   signedInTargets,
   signedOutTargets,
-  writeGallery,
+  writeGallery
 } from '../gallery'
 import type { GallerySource, PullRequest } from '../gallery-pages'
 import {
@@ -27,13 +27,13 @@ import {
   publishable,
   readGalleryMeta,
   readTourMeta,
-  renderIndex,
+  renderIndex
 } from '../gallery-pages'
 
 const root = mkdtempSync(join(tmpdir(), 'gallery-test-'))
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
-const ALL_PAGES = GALLERY_SECTIONS.flatMap((s) => s.pages)
+const ALL_PAGES = GALLERY_SECTIONS.flatMap(s => s.pages)
 
 const warn = spyOn(console, 'warn').mockImplementation(() => {})
 afterAll(() => warn.mockRestore())
@@ -88,14 +88,14 @@ describe('parseGalleryArgs', () => {
       '1344',
       '--sha',
       'abc1234',
-      '--linkable',
+      '--linkable'
     ])
     expect(args).toMatchObject({
       base: 'http://localhost:4321',
       signedIn: true,
       pr: 1344,
       sha: 'abc1234',
-      linkable: true,
+      linkable: true
     })
   })
 
@@ -111,12 +111,12 @@ describe('pageEntity', () => {
   test("reads an entity's and a pattern's page, and nothing else", () => {
     expect(pageEntity('/chassis/mazona/')).toEqual({
       schema: 'chassis',
-      item: 'mazona',
+      item: 'mazona'
     })
     expect(pageEntity('/chassis/mazona/pattern/buzzard/')).toEqual({
       schema: 'chassis',
       item: 'mazona',
-      pattern: 'buzzard',
+      pattern: 'buzzard'
     })
     expect(pageEntity('/chassis/')).toBeUndefined()
     expect(pageEntity('/bot/terms/')).toBeUndefined()
@@ -139,19 +139,19 @@ describe('gallery-pages', () => {
     number,
     title: `PR ${number}`,
     head: { sha: 'f00', repo: repo ? { full_name: repo } : null },
-    html_url: `https://github.com/o/r/pull/${number}`,
+    html_url: `https://github.com/o/r/pull/${number}`
   })
 
   test("publishes this repository's PRs and never a fork's", () => {
     const prs = [pr(1, 'o/r'), pr(2, 'someone/r'), pr(3, null)]
-    expect(publishable(prs, 'o/r').map((p) => p.number)).toEqual([1])
+    expect(publishable(prs, 'o/r').map(p => p.number)).toEqual([1])
   })
 
   test('the index lists the newest PR first, escaped', () => {
     const html = renderIndex(
       [
         { number: 3, title: 'Old', sha: 'a', capturedAt: '', url: 'u' },
-        { number: 9, title: '<New>', sha: 'b', capturedAt: '', url: 'u' },
+        { number: 9, title: '<New>', sha: 'b', capturedAt: '', url: 'u' }
       ],
       'o/r'
     )
@@ -168,7 +168,7 @@ describe('parseGalleryArgs, defaults and values', () => {
       out: resolve('.gallery'),
       sha: 'local',
       pr: undefined,
-      linkable: false,
+      linkable: false
     })
   })
 
@@ -189,46 +189,46 @@ describe('parseGalleryArgs, defaults and values', () => {
 describe('signedOutTargets', () => {
   test('every signed-out page, each on the one base, the app under /build', () => {
     const targets = signedOutTargets('http://site')
-    expect(targets.length).toBe(ALL_PAGES.filter((p) => !p.signedIn).length)
+    expect(targets.length).toBe(ALL_PAGES.filter(p => !p.signedIn).length)
     for (const t of targets) {
       expect(t.url).toBe(`http://site${t.page.path}`)
       expect(t.slug).toBe(pageSlug(t.page))
     }
-    expect(targets.map((t) => t.url)).toContain('http://site/chassis/')
-    expect(targets.map((t) => t.url)).toContain('http://site/build/starter')
-    expect(targets.some((t) => t.page.signedIn)).toBe(false)
+    expect(targets.map(t => t.url)).toContain('http://site/chassis/')
+    expect(targets.map(t => t.url)).toContain('http://site/build/starter')
+    expect(targets.some(t => t.page.signedIn)).toBe(false)
   })
 })
 
 describe('signedInTargets', () => {
-  const signedIn = ALL_PAGES.filter((p) => p.signedIn)
+  const signedIn = ALL_PAGES.filter(p => p.signedIn)
 
   test('a full seed resolves every placeholder and fails nothing', () => {
     const { targets, failures } = signedInTargets('http://site', {
       pilot: '/build/sheet/pilot/p1',
       mech: '/build/sheet/mech/m1',
       crawler: '/build/sheet/crawler/c1',
-      game: '/build/games/g1',
+      game: '/build/games/g1'
     })
     expect(failures).toEqual([])
     expect(targets.length).toBe(signedIn.length)
-    const urls = targets.map((t) => t.url)
+    const urls = targets.map(t => t.url)
     expect(urls).toContain('http://site/build/sheet/pilot/p1')
     expect(urls).toContain('http://site/build/games/g1')
     expect(urls).toContain('http://site/build/pilots/new')
-    expect(targets.every((t) => t.slug.startsWith('in-'))).toBe(true)
+    expect(targets.every(t => t.slug.startsWith('in-'))).toBe(true)
   })
 
   test('a failed seed still shoots the fixed paths and names each missing entity', () => {
     const { targets, failures } = signedInTargets('http://site', {})
-    expect(targets.map((t) => t.page.path)).toEqual(
-      signedIn.filter((p) => !p.path.startsWith(':')).map((p) => p.path)
+    expect(targets.map(t => t.page.path)).toEqual(
+      signedIn.filter(p => !p.path.startsWith(':')).map(p => p.path)
     )
     expect(failures).toEqual([
       ':pilot: the seed made no such entity',
       ':mech: the seed made no such entity',
       ':crawler: the seed made no such entity',
-      ':game: the seed made no such entity',
+      ':game: the seed made no such entity'
     ])
   })
 })
@@ -247,7 +247,7 @@ describe('ogSource', () => {
       ogSource(page('/chassis/'), 'http://site', 'https://salvageunion.io/og/default.png')
     ).toEqual({
       kind: 'file',
-      url: 'http://site/og/default.png',
+      url: 'http://site/og/default.png'
     })
     // An app path shaped like an entity page is not one: its image is fetched.
     expect(
@@ -284,7 +284,7 @@ describe('writeGallery', () => {
     out,
     sha: 'abcdef1234',
     linkable: false,
-    ...extra,
+    ...extra
   })
   const log = spyOn(console, 'log').mockImplementation(() => {})
   afterAll(() => log.mockRestore())
@@ -304,7 +304,7 @@ describe('writeGallery', () => {
       sha: 'abcdef1234',
       capturedAt: '2026-10-12 09:00 UTC',
       pages: 1,
-      failures: [],
+      failures: []
     })
   })
 
@@ -327,7 +327,7 @@ describe('gallery-pages, building the site', () => {
     number,
     title: `PR ${number}`,
     head: { sha: `sha${number}`, repo: { full_name: repo } },
-    html_url: `https://github.com/o/r/pull/${number}`,
+    html_url: `https://github.com/o/r/pull/${number}`
   })
 
   test('readGalleryMeta takes the sha and time from gallery.json, else from the PR', () => {
@@ -342,7 +342,7 @@ describe('gallery-pages, building the site', () => {
       title: 'PR 5',
       sha: 'abc',
       capturedAt: 'then',
-      url: 'https://github.com/o/r/pull/5',
+      url: 'https://github.com/o/r/pull/5'
     })
     writeFileSync(join(dir, 'gallery.json'), JSON.stringify({ pr: 5, sha: 7 }))
     expect(readGalleryMeta(dir, pr(5))).toMatchObject({ sha: 'sha5', capturedAt: '' })
@@ -378,14 +378,14 @@ describe('gallery-pages, building the site', () => {
         writeFileSync(join(dir, 'index.html'), `gallery ${p.number}`)
         return true
       },
-      unpackTour: async () => false,
+      unpackTour: async () => false
     }
     const { published, open, tour } = await buildSite(site, 'o/r', source)
     expect(tour).toBeUndefined()
     expect(existsSync(join(site, 'tour'))).toBe(false)
     expect(open).toBe(4)
     expect(unpacked).toEqual([1, 2, 3, 4])
-    expect(published.map((e) => e.number)).toEqual([1, 4])
+    expect(published.map(e => e.number)).toEqual([1, 4])
     expect(existsSync(join(site, '99'))).toBe(false)
     expect(existsSync(join(site, '2'))).toBe(false)
     expect(existsSync(join(site, '3'))).toBe(false)
@@ -402,7 +402,7 @@ describe('gallery-pages, building the site', () => {
     const { published } = await buildSite(site, 'o/r', {
       openPrs: async () => [],
       unpack: async () => true,
-      unpackTour: async () => false,
+      unpackTour: async () => false
     })
     expect(published).toEqual([])
     expect(readFileSync(join(site, 'index.html'), 'utf8')).toContain(
@@ -419,7 +419,7 @@ describe('gallery-pages, the Preview Tour', () => {
       writeFileSync(join(dir, 'gallery.json'), JSON.stringify(meta))
       writeFileSync(join(dir, 'index.html'), 'tour')
       return true
-    },
+    }
   })
 
   test('readTourMeta takes a gallery naming no PR, and refuses one naming a PR, no sha or no file', () => {
@@ -471,7 +471,7 @@ describe('gallery-pages, the Preview Tour', () => {
       name: 'preview-tour',
       expired,
       archive_download_url: 'x',
-      ...(run ? { workflow_run: run } : {}),
+      ...(run ? { workflow_run: run } : {})
     })
     const main = { head_branch: 'main', repository_id: 1, head_repository_id: 1 }
     expect(isMainTour(art(false, main))).toBe(true)
@@ -497,7 +497,7 @@ describe('the network edges, against a stubbed fetch', () => {
       const body = r.json !== undefined ? JSON.stringify(r.json) : (r.body ?? null)
       return new Response(body, {
         status: r.status ?? 200,
-        headers: r.type ? { 'content-type': r.type } : {},
+        headers: r.type ? { 'content-type': r.type } : {}
       })
     }) as typeof fetch)
     return { calls, restore: () => spy.mockRestore() }
@@ -506,7 +506,7 @@ describe('the network edges, against a stubbed fetch', () => {
   test('fetchOgImage writes an image and refuses anything else', async () => {
     const net = stub({
       'http://srd/og.png': { body: 'PNG', type: 'image/png' },
-      'http://srd/page': { body: '<html>', type: 'text/html' },
+      'http://srd/page': { body: '<html>', type: 'text/html' }
     })
     try {
       const file = join(root, 'og.png')
@@ -527,13 +527,13 @@ describe('the network edges, against a stubbed fetch', () => {
     number,
     title: 't',
     head: { sha: 's', repo: { full_name: 'o/r' } },
-    html_url: 'u',
+    html_url: 'u'
   })
 
   test("githubSource lists main's open PRs with the token", async () => {
     const net = stub({ [`${API}/pulls?state=open&base=main&per_page=100`]: { json: [pr(1)] } })
     try {
-      expect((await githubSource('o/r', 'tok').openPrs()).map((p) => p.number)).toEqual([1])
+      expect((await githubSource('o/r', 'tok').openPrs()).map(p => p.number)).toEqual([1])
       expect(net.calls[0]?.headers.authorization).toBe('Bearer tok')
     } finally {
       net.restore()
@@ -543,26 +543,26 @@ describe('the network edges, against a stubbed fetch', () => {
   test('githubSource: an API error throws; no unexpired artifact, a failed download or a bad zip unpacks nothing; a good one unpacks', async () => {
     const net = stub({
       [artifacts(2)]: {
-        json: { artifacts: [{ name: 'gallery-2', expired: true, archive_download_url: 'x' }] },
+        json: { artifacts: [{ name: 'gallery-2', expired: true, archive_download_url: 'x' }] }
       },
       [artifacts(3)]: {
         json: {
-          artifacts: [{ name: 'gallery-3', expired: false, archive_download_url: 'http://dl/3' }],
-        },
+          artifacts: [{ name: 'gallery-3', expired: false, archive_download_url: 'http://dl/3' }]
+        }
       },
       'http://dl/3': { status: 410 },
       [artifacts(4)]: {
         json: {
-          artifacts: [{ name: 'gallery-4', expired: false, archive_download_url: 'http://dl/4' }],
-        },
+          artifacts: [{ name: 'gallery-4', expired: false, archive_download_url: 'http://dl/4' }]
+        }
       },
       'http://dl/4': { body: 'not a zip' },
       [artifacts(5)]: {
         json: {
-          artifacts: [{ name: 'gallery-5', expired: false, archive_download_url: 'http://dl/5' }],
-        },
+          artifacts: [{ name: 'gallery-5', expired: false, archive_download_url: 'http://dl/5' }]
+        }
       },
-      'http://dl/5': { body: storedZip({ 'gallery.json': '{"pr":5}', 'index.html': 'five' }) },
+      'http://dl/5': { body: storedZip({ 'gallery.json': '{"pr":5}', 'index.html': 'five' }) }
     })
     try {
       const source = githubSource('o/r', 'tok')
@@ -608,26 +608,26 @@ describe('the network edges, against a stubbed fetch', () => {
               name: 'preview-tour',
               expired: false,
               archive_download_url: 'http://dl/pr',
-              workflow_run: { ...fromMain, head_branch: 'sneaky' },
+              workflow_run: { ...fromMain, head_branch: 'sneaky' }
             },
             {
               name: 'preview-tour',
               expired: false,
               archive_download_url: 'http://dl/fork',
-              workflow_run: { ...fromMain, head_repository_id: 9 },
+              workflow_run: { ...fromMain, head_repository_id: 9 }
             },
             {
               name: 'preview-tour',
               expired: false,
               archive_download_url: 'http://dl/tour',
-              workflow_run: fromMain,
-            },
-          ],
-        },
+              workflow_run: fromMain
+            }
+          ]
+        }
       },
       'http://dl/tour': {
-        body: storedZip({ 'gallery.json': '{"pr":null,"sha":"abc"}', 'index.html': 'tour' }),
-      },
+        body: storedZip({ 'gallery.json': '{"pr":null,"sha":"abc"}', 'index.html': 'tour' })
+      }
     })
     try {
       const dir = join(root, 'tour-dl')
@@ -635,8 +635,8 @@ describe('the network edges, against a stubbed fetch', () => {
       expect(await githubSource('o/r', 'tok').unpackTour(dir)).toBe(true)
       expect(readFileSync(join(dir, 'index.html'), 'utf8')).toBe('tour')
       expect(readTourMeta(dir)).toEqual({ sha: 'abc', capturedAt: '' })
-      expect(net.calls.map((c) => c.url)).not.toContain('http://dl/pr')
-      expect(net.calls.map((c) => c.url)).not.toContain('http://dl/fork')
+      expect(net.calls.map(c => c.url)).not.toContain('http://dl/pr')
+      expect(net.calls.map(c => c.url)).not.toContain('http://dl/fork')
     } finally {
       net.restore()
     }
@@ -655,7 +655,7 @@ describe('the network edges, against a stubbed fetch', () => {
   test('main: builds the site from GitHub and reports the count', async () => {
     const net = stub({
       [`${API}/pulls?state=open&base=main&per_page=100`]: { json: [] },
-      [tours]: { json: { artifacts: [] } },
+      [tours]: { json: { artifacts: [] } }
     })
     const log = spyOn(console, 'log').mockImplementation(() => {})
     try {

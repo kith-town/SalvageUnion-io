@@ -16,7 +16,7 @@ import {
   loadableQty,
   perUnitCost,
   scrapPoolBucket,
-  scrapYield,
+  scrapYield
 } from '../cargoTransfer'
 
 // ---------------------------------------------------------------------------
@@ -31,7 +31,7 @@ function unitLot(overrides: Partial<CargoLot> = {}): CargoLot {
     cat: 'POWER',
     units: 2,
     code: 'SAL',
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -44,7 +44,7 @@ function bulkLot(overrides: Partial<CargoLot> = {}): CargoLot {
     qty: 5,
     units: 5,
     code: 'CRT',
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -54,7 +54,7 @@ function state(overrides: Partial<CargoBoundaryState> = {}): CargoBoundaryState 
     carrierCargoCap: 6,
     depotLots: [],
     scrapPool: {},
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -89,7 +89,7 @@ describe('stow', () => {
     if (!result.ok) throw new Error(result.reason)
 
     expect(result.state.carrierLots).toEqual([])
-    expect(result.state.depotLots.map((l) => l.id)).toEqual(['lot-unit', 'lot-existing'])
+    expect(result.state.depotLots.map(l => l.id)).toEqual(['lot-unit', 'lot-existing'])
     expect(result.changed).toEqual({ carrier: true, depot: true })
   })
 
@@ -123,7 +123,7 @@ describe('load — unit lots', () => {
     const s = state({ depotLots: [unitLot()] })
     const result = cargoTransfer(s, { type: 'load', lotId: 'lot-unit' })
     if (!result.ok) throw new Error(result.reason)
-    expect(result.state.carrierLots.map((l) => l.id)).toEqual(['lot-unit'])
+    expect(result.state.carrierLots.map(l => l.id)).toEqual(['lot-unit'])
     expect(result.state.depotLots).toEqual([])
   })
 
@@ -131,7 +131,7 @@ describe('load — unit lots', () => {
     const s = state({
       carrierLots: [bulkLot({ id: 'filler', qty: 5, units: 5 })],
       depotLots: [unitLot({ units: 2 })],
-      carrierCargoCap: 6,
+      carrierCargoCap: 6
     })
     const result = cargoTransfer(s, { type: 'load', lotId: 'lot-unit' })
     expect(result.ok).toBe(false)
@@ -143,7 +143,7 @@ describe('load — unit lots', () => {
     const s = state({
       carrierLots: [bulkLot({ id: 'filler', qty: 6, units: 6 })],
       depotLots: [unitLot({ units: 1 })],
-      carrierCargoCap: 6,
+      carrierCargoCap: 6
     })
     const result = cargoTransfer(s, { type: 'load', lotId: 'lot-unit' })
     expect(result.ok).toBe(false)
@@ -154,7 +154,7 @@ describe('load — unit lots', () => {
     const s = state({
       carrierLots: [over],
       depotLots: [unitLot()],
-      carrierCargoCap: 6,
+      carrierCargoCap: 6
     })
     const result = cargoTransfer(s, { type: 'load', lotId: 'lot-unit' })
     expect(result.ok).toBe(false)
@@ -166,7 +166,7 @@ describe('load — bulk lots split', () => {
   test('partial load mints a NEW lot with a fresh id and decrements the source', () => {
     const s = state({
       depotLots: [bulkLot({ qty: 5, units: 5 })],
-      carrierCargoCap: 3,
+      carrierCargoCap: 3
     })
     const result = cargoTransfer(s, { type: 'load', lotId: 'lot-bulk' })
     if (!result.ok) throw new Error(result.reason)
@@ -189,12 +189,12 @@ describe('load — bulk lots split', () => {
   test('requested qty caps the move below the capacity limit', () => {
     const s = state({
       depotLots: [bulkLot({ qty: 5, units: 5 })],
-      carrierCargoCap: 6,
+      carrierCargoCap: 6
     })
     const result = cargoTransfer(s, {
       type: 'load',
       lotId: 'lot-bulk',
-      qty: 2,
+      qty: 2
     })
     if (!result.ok) throw new Error(result.reason)
     expect(result.moved).toBe(2)
@@ -205,7 +205,7 @@ describe('load — bulk lots split', () => {
   test('moving the entire quantity removes the source lot', () => {
     const s = state({
       depotLots: [bulkLot({ qty: 2, units: 2 })],
-      carrierCargoCap: 6,
+      carrierCargoCap: 6
     })
     const result = cargoTransfer(s, { type: 'load', lotId: 'lot-bulk' })
     if (!result.ok) throw new Error(result.reason)
@@ -219,7 +219,7 @@ describe('load — bulk lots split', () => {
     const s = state({
       carrierLots: [bulkLot({ id: 'filler', qty: 3, units: 3 })],
       depotLots: [heavy],
-      carrierCargoCap: 6,
+      carrierCargoCap: 6
     })
     const result = cargoTransfer(s, { type: 'load', lotId: 'heavy' })
     if (!result.ok) throw new Error(result.reason)
@@ -233,7 +233,7 @@ describe('load — bulk lots split', () => {
     const s = state({
       carrierLots: [bulkLot({ id: 'filler', qty: 4, units: 4 })],
       depotLots: [heavy],
-      carrierCargoCap: 6,
+      carrierCargoCap: 6
     })
     const result = cargoTransfer(s, { type: 'load', lotId: 'heavy' })
     expect(result.ok).toBe(false)
@@ -323,7 +323,7 @@ describe('SCRAP boundary — withdraw from the pool', () => {
       cat: 'SCRAP',
       tl: 4,
       qty: 3,
-      units: 3,
+      units: 3
     })
   })
 
@@ -337,7 +337,7 @@ describe('SCRAP boundary — withdraw from the pool', () => {
     expect(result.state.carrierLots[0]).toMatchObject({
       id: existing.id,
       qty: 4,
-      units: 4,
+      units: 4
     })
     expect(result.state.scrapPool.tl2).toBe(3)
   })
@@ -354,7 +354,7 @@ describe('SCRAP boundary — withdraw from the pool', () => {
     const s = state({
       carrierLots: [bulkLot({ id: 'filler', qty: 4, units: 4 })],
       scrapPool: { tl3: 10 },
-      carrierCargoCap: 6,
+      carrierCargoCap: 6
     })
     const result = cargoTransfer(s, { type: 'withdraw-scrap', tl: 3, qty: 10 })
     if (!result.ok) throw new Error(result.reason)
@@ -368,7 +368,7 @@ describe('SCRAP boundary — withdraw from the pool', () => {
       cargoTransfer(
         state({
           carrierLots: [bulkLot({ qty: 6, units: 6 })],
-          scrapPool: { tl3: 5 },
+          scrapPool: { tl3: 5 }
         }),
         { type: 'withdraw-scrap', tl: 3, qty: 1 }
       ).ok
@@ -377,14 +377,14 @@ describe('SCRAP boundary — withdraw from the pool', () => {
       cargoTransfer(state({ scrapPool: { tl3: 5 } }), {
         type: 'withdraw-scrap',
         tl: 9,
-        qty: 1,
+        qty: 1
       }).ok
     ).toBe(false)
     expect(
       cargoTransfer(state({ scrapPool: { tl3: 5 } }), {
         type: 'withdraw-scrap',
         tl: 3,
-        qty: 0,
+        qty: 0
       }).ok
     ).toBe(false)
   })
@@ -407,7 +407,7 @@ describe('SCRAP TL bucket round-trip', () => {
     const withdrawn = cargoTransfer(stowed.state, {
       type: 'withdraw-scrap',
       tl: 5,
-      qty: 4,
+      qty: 4
     })
     if (!withdrawn.ok) throw new Error(withdrawn.reason)
 
@@ -418,7 +418,7 @@ describe('SCRAP TL bucket round-trip', () => {
       cat: 'SCRAP',
       tl: 5,
       qty: 4,
-      units: 4,
+      units: 4
     })
   })
 })
@@ -433,7 +433,7 @@ describe('add-carrier-lot', () => {
     const added = unitLot({ id: 'lot-added', name: 'Water Barrel', units: 3 })
     const result = cargoTransfer(state({ carrierLots: [existing] }), {
       type: 'add-carrier-lot',
-      lot: added,
+      lot: added
     })
     if (!result.ok) throw new Error(result.reason)
 
@@ -445,7 +445,7 @@ describe('add-carrier-lot', () => {
     const held = makeScrapLot(2, 5)
     const result = cargoTransfer(state({ carrierLots: [held] }), {
       type: 'add-carrier-lot',
-      lot: makeScrapLot(2, 4),
+      lot: makeScrapLot(2, 4)
     })
     if (!result.ok) throw new Error(result.reason)
     expect(result.state.carrierLots).toEqual([{ ...held, qty: 9, units: 9 }])
@@ -455,7 +455,7 @@ describe('add-carrier-lot', () => {
     // Cap 6, add an 8-unit lot → over capacity, still accepted.
     const result = cargoTransfer(state({ carrierCargoCap: 6 }), {
       type: 'add-carrier-lot',
-      lot: unitLot({ id: 'lot-big', units: 8 }),
+      lot: unitLot({ id: 'lot-big', units: 8 })
     })
     if (!result.ok) throw new Error(result.reason)
 
@@ -471,7 +471,7 @@ describe('remove-carrier-lot', () => {
     const drop = unitLot({ id: 'lot-drop', name: 'Scrap Heap' })
     const result = cargoTransfer(state({ carrierLots: [keep, drop] }), {
       type: 'remove-carrier-lot',
-      lotId: 'lot-drop',
+      lotId: 'lot-drop'
     })
     if (!result.ok) throw new Error(result.reason)
 
@@ -482,7 +482,7 @@ describe('remove-carrier-lot', () => {
   test('refuses a lot that is not in the hold', () => {
     const result = cargoTransfer(state({ carrierLots: [unitLot()] }), {
       type: 'remove-carrier-lot',
-      lotId: 'lot-missing',
+      lotId: 'lot-missing'
     })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.reason).toMatch(/not in the mech hold/i)
@@ -493,14 +493,14 @@ describe('remove-carrier-lot', () => {
     const result = cargoTransfer(state({ carrierLots: [scrap] }), {
       type: 'remove-carrier-lot',
       lotId: 'lot-scrap',
-      qty: 3,
+      qty: 3
     })
     if (!result.ok) throw new Error(result.reason)
     expect(result.state.carrierLots).toEqual([{ ...scrap, qty: 2, units: 2 }])
 
     const back = cargoTransfer(result.state, {
       type: 'add-carrier-lot',
-      lot: { ...scrap, qty: 3, units: 3 },
+      lot: { ...scrap, qty: 3, units: 3 }
     })
     if (!back.ok) throw new Error(back.reason)
     expect(back.state.carrierLots).toEqual([scrap])
@@ -511,7 +511,7 @@ describe('remove-carrier-lot', () => {
     const result = cargoTransfer(state({ carrierLots: [scrap] }), {
       type: 'remove-carrier-lot',
       lotId: 'lot-scrap',
-      qty: 5,
+      qty: 5
     })
     if (!result.ok) throw new Error(result.reason)
     expect(result.state.carrierLots).toEqual([])
@@ -524,7 +524,7 @@ describe('add-depot-lot', () => {
     const added = unitLot({ id: 'lot-added', name: 'Spare Track Link', units: 4 })
     const result = cargoTransfer(state({ depotLots: [existing] }), {
       type: 'add-depot-lot',
-      lot: added,
+      lot: added
     })
     if (!result.ok) throw new Error(result.reason)
 
@@ -535,7 +535,7 @@ describe('add-depot-lot', () => {
   test('the Storage Bay is unlimited — a huge lot is still accepted', () => {
     const result = cargoTransfer(state(), {
       type: 'add-depot-lot',
-      lot: unitLot({ id: 'lot-huge', units: 999 }),
+      lot: unitLot({ id: 'lot-huge', units: 999 })
     })
     if (!result.ok) throw new Error(result.reason)
 
@@ -551,7 +551,7 @@ describe('remove-depot-lot', () => {
     const drop = unitLot({ id: 'lot-drop', name: 'Rusted Plating' })
     const result = cargoTransfer(state({ depotLots: [keep, drop] }), {
       type: 'remove-depot-lot',
-      lotId: 'lot-drop',
+      lotId: 'lot-drop'
     })
     if (!result.ok) throw new Error(result.reason)
 
@@ -564,13 +564,13 @@ describe('remove-depot-lot', () => {
     const result = cargoTransfer(state({ depotLots: [bolts] }), {
       type: 'remove-depot-lot',
       lotId: 'lot-bolts',
-      qty: 2,
+      qty: 2
     })
     if (!result.ok) throw new Error(result.reason)
     expect(result.state.depotLots).toEqual([{ ...bolts, qty: 4, units: 4 }])
     const back = cargoTransfer(result.state, {
       type: 'add-depot-lot',
-      lot: { ...bolts, qty: 2, units: 2 },
+      lot: { ...bolts, qty: 2, units: 2 }
     })
     if (!back.ok) throw new Error(back.reason)
     expect(back.state.depotLots).toEqual([bolts])
@@ -579,7 +579,7 @@ describe('remove-depot-lot', () => {
   test('refuses a lot that is not in the Storage Bay', () => {
     const result = cargoTransfer(state({ depotLots: [unitLot()] }), {
       type: 'remove-depot-lot',
-      lotId: 'lot-missing',
+      lotId: 'lot-missing'
     })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.reason).toMatch(/not in the crawler storage bay/i)
@@ -588,7 +588,7 @@ describe('remove-depot-lot', () => {
   test('Scrap stowed through the adder goes into the pool, not the hold (r5 B3)', () => {
     const result = cargoTransfer(state({ scrapPool: { tl1: 2 } }), {
       type: 'add-depot-lot',
-      lot: makeScrapLot(1, 12),
+      lot: makeScrapLot(1, 12)
     })
     if (!result.ok) throw new Error(result.reason)
     expect(result.state.depotLots).toEqual([])
@@ -599,7 +599,7 @@ describe('remove-depot-lot', () => {
   test('the crawler scrap pool is untouched by Storage Bay add/remove of cargo', () => {
     const added = cargoTransfer(state({ scrapPool: { tl3: 5 } }), {
       type: 'add-depot-lot',
-      lot: unitLot({ id: 'lot-x' }),
+      lot: unitLot({ id: 'lot-x' })
     })
     if (!added.ok) throw new Error(added.reason)
     expect(added.state.scrapPool).toEqual({ tl3: 5 })
@@ -630,7 +630,7 @@ describe('perUnitCost / loadableQty (the Load button and the reducer share them)
     const lot = bulkLot({ qty: 5, units: 10 })
     const result = cargoTransfer(state({ depotLots: [lot], carrierCargoCap: 7 }), {
       type: 'load',
-      lotId: lot.id,
+      lotId: lot.id
     })
     expect(result.ok && result.moved).toBe(loadableQty(lot, 7))
   })
@@ -646,7 +646,7 @@ describe('scrap-depot-lot', () => {
     name: 'Blue Mining Laser',
     cat: 'SYSTEM',
     tl: 2,
-    units: 5,
+    units: 5
   })
 
   test('a part yields its Salvage Value in Scrap of its Tech Level', () => {
@@ -663,7 +663,7 @@ describe('scrap-depot-lot', () => {
     const other = bulkLot()
     const result = cargoTransfer(state({ depotLots: [part, other], scrapPool: { tl2: 1 } }), {
       type: 'scrap-depot-lot',
-      lotId: 'lot-part',
+      lotId: 'lot-part'
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return
@@ -685,7 +685,7 @@ describe('scrap-depot-lot', () => {
   test('its Undo puts the part back and takes the Scrap out', () => {
     const scrapped = cargoTransfer(state({ depotLots: [part], scrapPool: { tl2: 1 } }), {
       type: 'scrap-depot-lot',
-      lotId: 'lot-part',
+      lotId: 'lot-part'
     })
     if (!scrapped.ok) throw new Error('scrap refused')
     const undone = cargoTransfer(scrapped.state, { type: 'unscrap-depot-lot', lot: part })
@@ -698,7 +698,7 @@ describe('scrap-depot-lot', () => {
   test('a second Undo takes nothing more out of the pool', () => {
     const again = cargoTransfer(state({ depotLots: [part], scrapPool: { tl2: 12 } }), {
       type: 'unscrap-depot-lot',
-      lot: part,
+      lot: part
     })
     expect(again.ok).toBe(true)
     if (!again.ok) return
@@ -709,7 +709,7 @@ describe('scrap-depot-lot', () => {
   test('its Undo is refused once the Scrap is spent', () => {
     const undone = cargoTransfer(state({ scrapPool: { tl2: 4 } }), {
       type: 'unscrap-depot-lot',
-      lot: part,
+      lot: part
     })
     expect(undone.ok).toBe(false)
   })

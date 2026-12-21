@@ -49,7 +49,7 @@ async function actor(): Promise<{ name: string; type: string }> {
 async function said(text: string): Promise<HTMLElement> {
   for (let i = 0; i < 40 && screen.queryByText(text) === null; i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
   return screen.getByText(text)
@@ -62,10 +62,10 @@ describe('Export to Foundry VTT', () => {
       exportToFoundry({
         kind: 'pilot',
         entity: pilotFixture({ id: 'p1', name: 'Rosa Vance', callsign: 'Bonesaw' }),
-        crawler: null,
+        crawler: null
       })
     })
-    expect(downloads.map((d) => d.filename)).toEqual(['fvtt-salvage-union-pilot-rosa-vance.json'])
+    expect(downloads.map(d => d.filename)).toEqual(['fvtt-salvage-union-pilot-rosa-vance.json'])
     expect(await actor()).toMatchObject({ type: 'pilot' })
     expect(
       await said('Exported Rosa Vance. In Foundry, make an empty Pilot and choose Import Data.')
@@ -78,10 +78,10 @@ describe('Export to Foundry VTT', () => {
       exportToFoundry({
         kind: 'mech',
         entity: mechFixture({ id: 'm1', name: 'Old Faithful', chassisRef: 'mule' }),
-        pilotAbilities: undefined,
+        pilotAbilities: undefined
       })
     })
-    expect(downloads.map((d) => d.filename)).toEqual(['fvtt-salvage-union-mech-old-faithful.json'])
+    expect(downloads.map(d => d.filename)).toEqual(['fvtt-salvage-union-mech-old-faithful.json'])
     expect(await actor()).toMatchObject({ type: 'mech', name: 'Old Faithful' })
     expect(
       await said('Exported Old Faithful. In Foundry, make an empty Mech and choose Import Data.')

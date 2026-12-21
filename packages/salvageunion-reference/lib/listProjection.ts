@@ -28,7 +28,7 @@ const PROSE_BLOCK_TYPES: ReadonlySet<string> = new Set([
   'list-item',
   'heading',
   'flavor',
-  'hint',
+  'hint'
 ])
 
 type Compact = Record<string, unknown>
@@ -60,6 +60,6 @@ export function toListRow(row: Compact): Compact {
   const lead = row.content.find(isParagraph)
   return {
     ...row,
-    content: row.content.filter((block) => block === lead || !isProseBlock(block)),
+    content: row.content.filter(block => block === lead || !isProseBlock(block))
   }
 }

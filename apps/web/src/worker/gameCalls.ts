@@ -39,12 +39,12 @@ export async function serveGameCall(
   const who = await identify(request, env)
   const deps: CallDeps = {
     db: env.SHARED as unknown as SharedDb,
-    game: (gameId) => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
-    account: (discordId) => rooms().AccountRoom.getByName(discordId) as unknown as AccountStub,
+    game: gameId => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
+    account: discordId => rooms().AccountRoom.getByName(discordId) as unknown as AccountStub,
     bot: env.BOT,
     kith: env.KITH,
     newId: () => crypto.randomUUID(),
-    ...(waitUntil ? { waitUntil } : {}),
+    ...(waitUntil ? { waitUntil } : {})
   }
   try {
     const answer = await gameCall(said.name, said.args, who, deps)

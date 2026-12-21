@@ -15,7 +15,7 @@ export function EntityChoices({
   entity,
   selections,
   onSelectionChange,
-  techLevel,
+  techLevel
 }: {
   entity: RefMetaEntity
   selections: ChoiceSelections | undefined
@@ -27,11 +27,11 @@ export function EntityChoices({
     'choices' in entity && Array.isArray(entity.choices) ? entity.choices : []
   const shown = onSelectionChange
     ? choices
-    : choices.filter((choice) => (selections?.[choice.id]?.length ?? 0) > 0)
+    : choices.filter(choice => (selections?.[choice.id]?.length ?? 0) > 0)
   if (shown.length === 0) return null
   return (
     <>
-      {shown.map((choice) => (
+      {shown.map(choice => (
         <ChoiceRegion
           key={choice.id}
           choice={choice}

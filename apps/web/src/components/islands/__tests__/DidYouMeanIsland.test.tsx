@@ -31,12 +31,12 @@ describe('queryFromPathname', () => {
 
 describe('guessesFor', () => {
   test('finds an entry from a misspelt slug', () => {
-    const names = guessesFor(index, 'gophr').map((result) => result.entityName)
+    const names = guessesFor(index, 'gophr').map(result => result.entityName)
     expect(names).toContain('Gopher')
   })
 
   test('falls back to a single word when the whole slug matches nothing', () => {
-    const names = guessesFor(index, 'gopher zzzqxv').map((result) => result.entityName)
+    const names = guessesFor(index, 'gopher zzzqxv').map(result => result.entityName)
     expect(names).toContain('Gopher')
   })
 
@@ -59,7 +59,7 @@ describe('DidYouMeanIsland', () => {
     const mockFetch: typeof fetch = Object.assign(
       async () =>
         new Response(JSON.stringify(index), {
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json' }
         }),
       { preconnect: fetch.preconnect }
     )
@@ -75,7 +75,7 @@ describe('DidYouMeanIsland', () => {
     render(<DidYouMeanIsland pathname="/chassis/gophr/" />)
     expect(await screen.findByRole('heading', { name: 'Did you mean' })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Search the Reference for “gophr”/ })).toBeTruthy()
-    expect(screen.getAllByRole('link').some((link) => link.textContent?.includes('Gopher'))).toBe(
+    expect(screen.getAllByRole('link').some(link => link.textContent?.includes('Gopher'))).toBe(
       true
     )
   })
@@ -91,7 +91,7 @@ describe('DidYouMeanIsland', () => {
   test('a miss under an entry is offered its listing and the entry itself', async () => {
     render(<DidYouMeanIsland pathname="/chassis/atlas/patterns/" />)
     expect(await screen.findByRole('heading', { name: 'Did you mean' })).toBeTruthy()
-    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+    const hrefs = screen.getAllByRole('link').map(link => link.getAttribute('href'))
     expect(hrefs[0]).toBe('/chassis/')
     expect(hrefs[1]).toBe('/chassis/atlas/')
   })

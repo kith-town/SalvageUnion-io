@@ -32,21 +32,21 @@ import { isDown } from './zeroVital.model'
 const ROW = {
   alignItems: 'center',
   display: 'flex',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const LABEL = {
   color: 'inherit',
   fontFamily: tokens.font.cond,
   fontSize: tokens.fontSize.caption,
-  letterSpacing: tokens.tracking.capsTight,
+  letterSpacing: tokens.tracking.capsTight
 } satisfies CSSProperties
 
 /** Inline beside the label: the reset makes an svg a block. */
 const GLYPH = {
   display: 'inline-block',
   marginLeft: tokens.space[4],
-  verticalAlign: '-2px',
+  verticalAlign: '-2px'
 } satisfies CSSProperties
 
 /** Where a press that leaves a running Downtime goes once it is ended. */
@@ -60,7 +60,7 @@ const GROW = { flex: '1 1 0%', minWidth: 0 } satisfies CSSProperties
 export function PlaySituationSwitch({
   play,
   fill = false,
-  downtimeMech = null,
+  downtimeMech = null
 }: {
   play: Play
   /** The mech the pilot has in the Mech Bay during Downtime, as the Units show it. */
@@ -111,7 +111,7 @@ export function PlaySituationSwitch({
           boardedName={boardedName}
           downName={downName}
           disabled={!canWrite}
-          onChoose={(option) => go({ kind: 'board', option })}
+          onChoose={option => go({ kind: 'board', option })}
         />
         {!trial && (
           <SegmentedOption
@@ -150,7 +150,7 @@ function BoardOptionControl({
   boardedName,
   downName = null,
   disabled,
-  onChoose,
+  onChoose
 }: {
   mechs: readonly BoardOption[]
   pressed: boolean

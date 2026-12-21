@@ -37,7 +37,7 @@ import {
   currentDowntimeStep,
   isTallyStep,
   isUpkeepStep,
-  UPKEEP_STEP_NAME,
+  UPKEEP_STEP_NAME
 } from 'game-domain/rules/downtime'
 import { scrapCount } from 'game-domain/rules/tallyScrap'
 import { useEffect, useRef, useState } from 'react'
@@ -73,7 +73,7 @@ type PlayMediatorDowntimeProps = {
 
 export function PlayMediatorDowntime({
   mediator,
-  rollFor: baseRoll = rollForTable,
+  rollFor: baseRoll = rollForTable
 }: PlayMediatorDowntimeProps) {
   const store = useUnits()
   const { downtime, seats, canWrite, crawler } = mediator
@@ -99,7 +99,7 @@ export function PlayMediatorDowntime({
   const off = !canWrite
   const nanites = naniteStatus(unit)
   const craftStep = step?.name === CRAFT_STEP_NAME
-  const working = seats.filter((seat) => !seatDone(seat, completedBy)).map((s) => s.name)
+  const working = seats.filter(seat => !seatDone(seat, completedBy)).map(s => s.name)
   // Tally Salvage: each seat's carried Scrap and whether it is in, and the totals (r6 D1).
   const tally = isTallyStep(idx)
   const moved = new Set(downtime.downtime.scrapMoved ?? [])
@@ -116,7 +116,7 @@ export function PlayMediatorDowntime({
   const [held, setHeld] = useState<ReadonlySet<number>>(new Set())
   const [byItself, setByItself] = useState<readonly string[]>([])
   const passedFrom = useRef<number | null>(null)
-  const unitsRead = seats.every((seat) => store.get('pilot', seat.pilotId) !== null)
+  const unitsRead = seats.every(seat => store.get('pilot', seat.pilotId) !== null)
   const passes =
     DOWNTIME_AUTO_PASS &&
     step !== undefined &&
@@ -129,7 +129,7 @@ export function PlayMediatorDowntime({
       crawler: unit !== null,
       carried: tally && unitsRead ? stillCarried : null,
       upkeepUnpaid: unit !== null && !upkeepSpent,
-      nanitesWaiting: nanites.operational && nanites.inert > 0,
+      nanitesWaiting: nanites.operational && nanites.inert > 0
     })
   // Said on the Feed as passed automatically, crediting nobody (r8 A4).
   const advance = downtime.pass ?? downtime.advance
@@ -139,18 +139,18 @@ export function PlayMediatorDowntime({
   useEffect(() => {
     if (!passes || off || passedFrom.current === idx) return
     passedFrom.current = idx
-    setByItself((was) => [...was, stepLabel])
+    setByItself(was => [...was, stepLabel])
     advance()
   }, [passes, off, idx, stepLabel, advance])
   /** Back, by its button or the track: the step it lands on waits for Next. */
-  const holdAt = (to: number) => setHeld((was) => new Set([...was, to]))
+  const holdAt = (to: number) => setHeld(was => new Set([...was, to]))
   const inPool = scrapCount({
     1: unit?.scrapPool?.tl1,
     2: unit?.scrapPool?.tl2,
     3: unit?.scrapPool?.tl3,
     4: unit?.scrapPool?.tl4,
     5: unit?.scrapPool?.tl5,
-    6: unit?.scrapPool?.tl6,
+    6: unit?.scrapPool?.tl6
   })
 
   const rollFor: PlayActions['rollFor'] = async (tableName, label, options) =>
@@ -171,12 +171,12 @@ export function PlayMediatorDowntime({
     if (to > idx) {
       const here = `${idx + 1} ${step?.name ?? ''}`.trim()
       const jumped = steps.slice(idx + 1, to).map((s, i) => `${idx + 2 + i} ${s.name}`)
-      setPassed((was) => [
+      setPassed(was => [
         ...was,
         ...(working.length > 0
           ? [mediatorCopy('leftWorking', { step: here, who: working.join(', ') })]
           : []),
-        ...jumped,
+        ...jumped
       ])
     }
     move()
@@ -226,7 +226,7 @@ export function PlayMediatorDowntime({
         store,
         rollD20,
         label: CRAFT_STEP_NAME,
-        claim: downtime.claim,
+        claim: downtime.claim
       })
     )
   }
@@ -239,7 +239,7 @@ export function PlayMediatorDowntime({
         current={idx}
         seats={seats}
         doneStepsBy={downtime.downtime.doneStepsBy ?? {}}
-        doneNow={(seat) => seatDone(seat, completedBy)}
+        doneNow={seat => seatDone(seat, completedBy)}
         upkeepSpent={upkeepSpent}
         upkeepDue={unit !== null}
         onStep={downtime.setStep === null ? null : onStep}
@@ -257,7 +257,7 @@ export function PlayMediatorDowntime({
           }
         >
           <ul className="su-entity-mini-list" aria-label={mediatorCopy('whoIsDone')}>
-            {seats.map((seat) => {
+            {seats.map(seat => {
               const isDone = seatDone(seat, completedBy)
               const carried = (s: typeof seat) => carriedBy(s.pilotId, s.mech?.id ?? null)
               return (
@@ -394,8 +394,8 @@ export function PlayMediatorDowntime({
                       <p className="su-play-resolve__note" aria-live="polite">
                         {upkeepNote ?? playCopy('unpaidUpkeepCite')}
                       </p>
-                    ),
-                  },
+                    )
+                  }
                 }
               : {})}
           />
@@ -423,7 +423,7 @@ export function PlayMediatorDowntime({
                       : craftStep
                         ? undefined
                         : mediatorCopy('nanitesAreProcessedInThe', {
-                            craftStepName: CRAFT_STEP_NAME,
+                            craftStepName: CRAFT_STEP_NAME
                           })
                   }
                   onClick={() => void processNanites()}
@@ -439,8 +439,8 @@ export function PlayMediatorDowntime({
                         <p className="su-play-resolve__note" aria-live="polite">
                           {naniteNote}
                         </p>
-                      ),
-                    },
+                      )
+                    }
                   }
                 : {})}
             />
@@ -458,11 +458,11 @@ export function PlayMediatorDowntime({
       </ul>
       <ConfirmDialog
         open={jumpTo !== null}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setJumpTo(null)
         }}
         title={mediatorCopy('jumpToStepAsk', {
-          step: `${(jumpTo ?? 0) + 1} ${steps[jumpTo ?? 0]?.name ?? ''}`.trim(),
+          step: `${(jumpTo ?? 0) + 1} ${steps[jumpTo ?? 0]?.name ?? ''}`.trim()
         })}
         body={mediatorCopy('jumpToStepBody', { from: idx + 2, to: jumpTo ?? 0 })}
         confirmLabel={mediatorCopy('jumpToStep')}
@@ -473,7 +473,7 @@ export function PlayMediatorDowntime({
       />
       <ConfirmDialog
         open={leaving !== null}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setLeaving(null)
         }}
         title={mediatorCopy('moveOnWithWorkLeft', { step: stepLabel })}
@@ -481,7 +481,7 @@ export function PlayMediatorDowntime({
         confirmLabel={mediatorCopy('moveOn')}
         onConfirm={() => {
           const move = leaving
-          setConfirmed((was) => new Set([...was, idx]))
+          setConfirmed(was => new Set([...was, idx]))
           setLeaving(null)
           move?.()
         }}

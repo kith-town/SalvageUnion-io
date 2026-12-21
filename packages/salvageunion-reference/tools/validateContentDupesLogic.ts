@@ -72,7 +72,7 @@ const wordCount = (normalized: string): number =>
 
 /** Extract the comparable paragraph strings from one `content[]` array. */
 function paragraphValues(content: unknown[]): (string | null)[] {
-  return content.map((block) => {
+  return content.map(block => {
     if (block === null || typeof block !== 'object') return null
     const value = (block as Record<string, unknown>).value
     return typeof value === 'string' ? value : null
@@ -92,8 +92,8 @@ const excerpt = (normalized: string): string =>
  */
 export function findDupesInContent(content: unknown[]): Omit<ContentDupe, 'file' | 'record'>[] {
   const raw = paragraphValues(content)
-  const normalized = raw.map((v) => (v === null ? null : normalizeParagraph(v)))
-  const eligible = normalized.map((n) => n !== null && wordCount(n) >= MIN_WORDS)
+  const normalized = raw.map(v => (v === null ? null : normalizeParagraph(v)))
+  const eligible = normalized.map(n => n !== null && wordCount(n) >= MIN_WORDS)
 
   const dupes: Omit<ContentDupe, 'file' | 'record'>[] = []
 

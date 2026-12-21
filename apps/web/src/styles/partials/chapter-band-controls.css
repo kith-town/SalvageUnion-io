@@ -321,7 +321,6 @@
     padding: var(--space-12) var(--space-20) 0;
   }
 
-  /* biome-ignore lint/style/noDescendingSpecificity: a plate's title, never a notch row's own */
   .su-chapter-band__plate > .su-chapter-band__title {
     padding-top: var(--space-6);
   }
@@ -489,7 +488,6 @@
    inside it, on the band's foot; the band's one act keeps the far end. A
    phone keeps the fill (the chips under the title). */
 @media (width >= 40rem) {
-  /* biome-ignore lint/style/noDescendingSpecificity: the controls rules above are a phone's, this is from `sm` */
   .su-chapter-band .su-chapter-band__row[data-chip-fill] {
     align-items: center;
     flex-direction: row;
@@ -499,7 +497,6 @@
   /* The name wraps to the room its chips leave (`--su-name-basis`, chipFill)
      so they, and the acts at the corner, stay on its line. Not `!important`:
      the fit measures the name's one line with an inline `flex: none`. */
-  /* biome-ignore lint/style/noDescendingSpecificity: the controls rules above are a phone's, this is from `sm` */
   .su-chapter-band .su-chapter-band__row[data-chip-fill] > [data-fill-name] {
     align-self: flex-end;
     flex: 0 1 var(--su-name-basis, auto);

@@ -16,7 +16,7 @@ const KESSLER = {
   hitPoints: 9,
   damageType: 'HP' as const,
   actions: ['rifle'],
-  traits: [{ type: 'armoured' }],
+  traits: [{ type: 'armoured' }]
 }
 
 describe('a designed NPC on the field', () => {
@@ -28,7 +28,7 @@ describe('a designed NPC on the field', () => {
       npcId: 'npc-1',
       name: 'Sergeant Kessler',
       actions: ['rifle'],
-      traits: [{ type: 'armoured' }],
+      traits: [{ type: 'armoured' }]
     })
     expect(EncounterNpcSchema.safeParse({ ...body, id: 't1' }).success).toBe(true)
   })
@@ -42,13 +42,13 @@ describe('a designed NPC on the field', () => {
     expect(npc.builtFrom).toBe('npc-1')
     expect(npc.maxHp).toBe(9)
     expect(npc.entity && 'name' in npc.entity ? npc.entity.name : null).toBe('Sergeant Kessler')
-    expect(npcActions(npc).map((a) => a.name)).toEqual(['Rifle'])
+    expect(npcActions(npc).map(a => a.name)).toEqual(['Rifle'])
   })
 
   test('a row with no snapshot is not one', () => {
     const npc = readTrayNpc({
       _id: 't2',
-      body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', maxHp: 4 },
+      body: { name: 'Raider', refSchema: 'npcs', refSlug: 'raider', maxHp: 4 }
     })
     expect(npc.builtFrom).toBeNull()
   })
@@ -61,7 +61,7 @@ describe('a designed NPC on the field', () => {
       name: 'The Relay Lurker',
       hitPoints: 39,
       damageType: 'SP' as const,
-      templateRef: { schema: 'bio-titans' as const, slug: 'scylla' },
+      templateRef: { schema: 'bio-titans' as const, slug: 'scylla' }
     }
     const body = newBuiltTrayNpc(lurker, [], NOW)
     expect(body.built?.kind).toBe('bio-titans')

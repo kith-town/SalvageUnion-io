@@ -34,7 +34,7 @@ import {
   enrichPilotSnapshot,
   liveAdvancementDataset,
   originsForHybrid,
-  resolveAdvancementTrees,
+  resolveAdvancementTrees
 } from 'salvageunion-reference/rules'
 import { libRulesCopy } from '../../messages/lib-rules'
 
@@ -85,7 +85,7 @@ const TREE_ABILITIES = 3
 /** What of the Advanced / Hybrid bar the abilities do not meet, as the rules check counts it. */
 function advancedBarMissing(abilities: readonly string[]): string[] {
   const core = enrichPilotSnapshot({ abilities: [...abilities] }).abilities.filter(
-    (a) => a.tier === 'core'
+    a => a.tier === 'core'
   )
   const perTree = new Map<string, number>()
   for (const a of core) {
@@ -94,7 +94,7 @@ function advancedBarMissing(abilities: readonly string[]): string[] {
   const missing: string[] = []
   if (core.length < CORE_ABILITIES_NEEDED)
     missing.push(libRulesCopy('coreAbilitiesOfSix', { count: core.length }))
-  if (![...perTree.values()].some((n) => n >= TREE_ABILITIES))
+  if (![...perTree.values()].some(n => n >= TREE_ABILITIES))
     missing.push(libRulesCopy('noCoreTreeComplete'))
   return missing
 }
@@ -111,13 +111,13 @@ export function classPathGroups(
   currentClassRef: string
 ): ClassPathGroup[] {
   const data = liveAdvancementDataset()
-  const current = allClasses.find((c) => c.id === currentClassRef)
+  const current = allClasses.find(c => c.id === currentClassRef)
   const currentName = current?.name
   const options: AdvancementOption[] =
     currentName === undefined ? [] : advancementOptionsFor(data, currentName)
 
-  const reachableNames = new Set(options.filter((o) => o.kind === 'hybrid').map((o) => o.name))
-  const gateByName = new Map(options.map((o) => [o.name, o.gateTree]))
+  const reachableNames = new Set(options.filter(o => o.kind === 'hybrid').map(o => o.name))
+  const gateByName = new Map(options.map(o => [o.name, o.gateTree]))
 
   const groups: ClassPathGroup[] = []
 
@@ -126,12 +126,12 @@ export function classPathGroups(
       kind: 'reachable',
       label: `From ${currentName}`,
       options: allClasses
-        .filter((c) => reachableNames.has(c.name))
-        .map((cls) => ({
+        .filter(c => reachableNames.has(c.name))
+        .map(cls => ({
           cls,
           note: `via ${gateByName.get(cls.name) ?? ''}`,
-          current: false,
-        })),
+          current: false
+        }))
     })
   }
 
@@ -141,19 +141,19 @@ export function classPathGroups(
       reachableNames.size > 0 ? libRulesCopy('rehomeToACoreClass') : libRulesCopy('coreClasses'),
     options: allClasses
       .filter(isCoreClass)
-      .map((cls) => ({ cls, current: cls.id === currentClassRef })),
+      .map(cls => ({ cls, current: cls.id === currentClassRef }))
   })
 
-  const offRing = allClasses.filter((c) => isBaseAdvancedClass(c) && !reachableNames.has(c.name))
+  const offRing = allClasses.filter(c => isBaseAdvancedClass(c) && !reachableNames.has(c.name))
   if (offRing.length > 0) {
     groups.push({
       kind: 'off-ring',
       label: reachableNames.size > 0 ? libRulesCopy('notOnThisPilotsRing') : 'Advanced / Hybrid',
-      options: offRing.map((cls) => ({
+      options: offRing.map(cls => ({
         cls,
         note: libRulesCopy('asksOrigin'),
-        current: cls.id === currentClassRef,
-      })),
+        current: cls.id === currentClassRef
+      }))
     })
   }
 
@@ -176,8 +176,8 @@ export function classPathConsequence(
   abilities: readonly string[] = []
 ): ClassPathConsequence | undefined {
   const data = liveAdvancementDataset()
-  const current = allClasses.find((c) => c.id === currentClassRef)
-  const pending = allClasses.find((c) => c.id === pendingRef)
+  const current = allClasses.find(c => c.id === currentClassRef)
+  const pending = allClasses.find(c => c.id === pendingRef)
   if (pending === undefined) return undefined
 
   if (!isBaseAdvancedClass(pending)) {
@@ -189,7 +189,7 @@ export function classPathConsequence(
       needsOrigin: false,
       originChoices: [],
       needs: [],
-      missing: [],
+      missing: []
     }
   }
 
@@ -201,17 +201,17 @@ export function classPathConsequence(
 
   const trees = resolveAdvancementTrees(data, impliedOrigin, pending.name)
   const gate = trees.gate
-  const gained = trees.open.filter((t) => t !== gate && t !== pending.name)
+  const gained = trees.open.filter(t => t !== gate && t !== pending.name)
 
   // Every hybrid the pilot is NOT choosing, plus their Advanced tree, closes.
   const foreclosed =
     impliedOrigin === undefined
       ? []
       : advancementOptionsFor(data, impliedOrigin)
-          .filter((o) => o.name !== pending.name)
-          .map((o) => o.name)
+          .filter(o => o.name !== pending.name)
+          .map(o => o.name)
 
-  const lose: string[] = [...foreclosed.map((n) => `${n} — forever`)]
+  const lose: string[] = [...foreclosed.map(n => `${n} — forever`)]
   if (trees.sealed.length > 0) {
     lose.push(libRulesCopy('sealNoNewPicks', { trees: trees.sealed.join(' and ') }))
   }
@@ -222,13 +222,13 @@ export function classPathConsequence(
     lose,
     keep: [
       libRulesCopy('everyAbilityAlreadyLearnedPermanently'),
-      ...(gate === undefined ? [] : [libRulesCopy('staysOpen', { gate })]),
+      ...(gate === undefined ? [] : [libRulesCopy('staysOpen', { gate })])
     ],
     impliedOrigin,
     needsOrigin: impliedOrigin === undefined,
     originChoices: candidates,
     needs: [libRulesCopy('sixCoreAbilitiesOneTree')],
-    missing: advancedBarMissing(abilities),
+    missing: advancedBarMissing(abilities)
   }
 }
 
@@ -250,7 +250,7 @@ export function classChangePatch(
   pendingRef: string,
   answeredOrigin: string | undefined
 ): { classRef: string; originClassRef?: string | undefined } {
-  const pending = allClasses.find((c) => c.id === pendingRef)
+  const pending = allClasses.find(c => c.id === pendingRef)
   if (pending === undefined || !isBaseAdvancedClass(pending)) {
     return { classRef: pendingRef, originClassRef: undefined }
   }
@@ -264,7 +264,7 @@ export function classChangePatch(
  */
 export function classDrawingTree(tree: string): RefClass | undefined {
   if (!SalvageUnionReference.isLoaded('classes')) return undefined
-  return SalvageUnionReference.Classes.all().find((c) => {
+  return SalvageUnionReference.Classes.all().find(c => {
     if (c.advancedTree === tree || c.legendaryTree === tree) return true
     const core: readonly string[] = isCoreClass(c) && c.advanceable ? c.coreTrees : []
     return core.includes(tree)

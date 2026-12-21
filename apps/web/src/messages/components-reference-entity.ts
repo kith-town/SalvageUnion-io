@@ -51,5 +51,5 @@ export const referenceEntityCopy = messages({
   madeByLabel: 'Made by',
   aPlayer: 'a player',
   madeByAPlayerNotFrom: 'Made by a player, not from the Workshop Manual',
-  legalStartingPattern: 'Legal Starting Pattern',
+  legalStartingPattern: 'Legal Starting Pattern'
 })

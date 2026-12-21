@@ -21,5 +21,5 @@ export const ROUTER_PLUGIN_OPTIONS = {
   // that way. Route *definitions* (path, loader, params) stay eager so
   // matching still happens synchronously; only the component/pending/
   // error boundaries move behind a dynamic import.
-  autoCodeSplitting: true,
+  autoCodeSplitting: true
 } as const

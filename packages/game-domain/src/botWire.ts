@@ -34,7 +34,7 @@ const BOT_OP_NAMES = [
   'unbindChannel',
   'usage',
   'feedback',
-  'logRoll',
+  'logRoll'
 ] as const
 
 /** One of {@link BOT_OP_NAMES}. */
@@ -316,7 +316,7 @@ export function isPostableRoll(tableName: string, rolls: readonly unknown[]): bo
     tableName.trim().length > 0 &&
     rolls.length >= 1 &&
     rolls.length <= 2 &&
-    rolls.every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 20)
+    rolls.every(n => typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 20)
   )
 }
 

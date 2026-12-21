@@ -6,7 +6,7 @@ import { describe, expect, test } from 'bun:test'
 import { resolveTable, SalvageUnionReference } from '../index'
 
 const find = <T extends { name?: string }>(items: readonly T[], name: string): T => {
-  const match = items.find((item) => item.name === name)
+  const match = items.find(item => item.name === name)
   if (!match) throw new Error(`fixture missing: ${name}`)
   return match
 }

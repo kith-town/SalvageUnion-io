@@ -16,7 +16,7 @@ import type { ReferenceCardEntity } from './referenceEntityCardTypes'
  */
 export function EntityMiniList({
   entities,
-  label,
+  label
 }: {
   entities: ReferenceCardEntity[]
   /** The list's accessible name ("Craft your Systems"). */

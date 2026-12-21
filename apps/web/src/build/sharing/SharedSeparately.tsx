@@ -24,24 +24,24 @@ const SECTION = {
   alignItems: 'flex-start',
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 export function SharedSeparately({
   pilotId,
-  gameId = null,
+  gameId = null
 }: {
   pilotId: string
   /** The Game the crew is in, or null on the shelf: whose room shares them. */
   gameId?: string | null
 }) {
-  const mech = useUnits((s) => {
-    const link = s.softLinks.find((l) => l.type === 'mech-to-pilot' && l.to.id === pilotId)
-    return link ? s.mechs.find((m) => m.id === link.from.id) : undefined
+  const mech = useUnits(s => {
+    const link = s.softLinks.find(l => l.type === 'mech-to-pilot' && l.to.id === pilotId)
+    return link ? s.mechs.find(m => m.id === link.from.id) : undefined
   })
-  const crawler = useUnits((s) => {
-    const link = s.softLinks.find((l) => l.type === 'pilot-to-crawler' && l.from.id === pilotId)
-    return link ? s.crawlers.find((c) => c.id === link.to.id) : undefined
+  const crawler = useUnits(s => {
+    const link = s.softLinks.find(l => l.type === 'pilot-to-crawler' && l.from.id === pilotId)
+    return link ? s.crawlers.find(c => c.id === link.to.id) : undefined
   })
   const { status } = useSync()
   const pilotPublic = useSheetIsPublic(pilotId, gameId)
@@ -56,7 +56,7 @@ export function SharedSeparately({
     ...(mech && mechPublic === false ? [{ kind: 'mech', id: mech.id, name: mech.name }] : []),
     ...(crawler && crawlerPublic === false
       ? [{ kind: 'crawler', id: crawler.id, name: crawler.name }]
-      : []),
+      : [])
   ]
   const shareRest = useServerAction(
     async () => {
@@ -72,7 +72,7 @@ export function SharedSeparately({
         {second === undefined
           ? buildSharingCopy('alsoShare', { names: first.name })
           : buildSharingCopy('alsoShare', {
-              names: buildSharingCopy('andName', { first: first.name, second: second.name }),
+              names: buildSharingCopy('andName', { first: first.name, second: second.name })
             })}
       </Button>
       {shareRest.error !== null && <FieldError spaceAbove={8}>{shareRest.error}</FieldError>}

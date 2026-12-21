@@ -52,7 +52,7 @@ function seatRow(pilotId: string, extra: Record<string, unknown> = {}) {
     resolving: null,
     ejected: false,
     updatedAt: null,
-    ...extra,
+    ...extra
   }
 }
 
@@ -68,7 +68,7 @@ beforeAll(async () => {
     type: 'mech-to-pilot',
     from: { type: 'mech', id: 'seat-own' },
     to: { type: 'pilot', id: 'seat-rook' },
-    createdAt: FIXTURE_NOW,
+    createdAt: FIXTURE_NOW
   })
 })
 
@@ -84,7 +84,7 @@ beforeEach(() => {
   sent.length = 0
   refusedBy.clear()
   openRooms(GAME_ID)
-  answerActs((act) => {
+  answerActs(act => {
     sent.push({ name: act.name, args: act.args })
     const refusal = refusedBy.get(act.name)
     if (refusal !== undefined) throw new Error(refusal)
@@ -97,7 +97,7 @@ function connection(status: SyncStatus) {
   return {
     status,
     canWrite: status === 'live' || status === 'signedOut',
-    outdated: false,
+    outdated: false
   }
 }
 
@@ -126,8 +126,8 @@ describe('useSeat reads', () => {
     serve(GAME_ID, {
       seats: [
         seatRow('someone-else', { range: 'Far' }),
-        seatRow('seat-rook', { range: 'Long', activeEffects: ['x'] }),
-      ],
+        seatRow('seat-rook', { range: 'Long', activeEffects: ['x'] })
+      ]
     })
     const seat = await renderProbe()
     expect(seat.seat.range).toBe('Long')
@@ -140,7 +140,7 @@ describe('useSeat reads', () => {
       mount: { kind: 'foot' },
       range: 'Close',
       activeEffects: [],
-      resolving: null,
+      resolving: null
     })
   })
 })
@@ -167,7 +167,7 @@ describe('useSeat writes', () => {
       { name: 'seats.dismount', args: who },
       { name: 'seats.eject', args: who },
       { name: 'seats.setResolving', args: { ...who, resolving } },
-      { name: 'seats.clearResolving', args: who },
+      { name: 'seats.clearResolving', args: who }
     ])
   })
 
@@ -228,7 +228,7 @@ describe("offline, a resolve's steps are held (r6 A14)", () => {
     const who = { pilotId: 'seat-rook' }
     expect(sent).toEqual([
       { name: 'seats.setResolving', args: { ...who, resolving: rolled, follows: opened } },
-      { name: 'seats.clearResolving', args: { ...who, follows: rolled } },
+      { name: 'seats.clearResolving', args: { ...who, follows: rolled } }
     ])
     expect(handle?.seat.held).toBeUndefined()
   })
@@ -236,10 +236,10 @@ describe("offline, a resolve's steps are held (r6 A14)", () => {
   test('one the room refuses is said on the Feed, and the rest are dropped', async () => {
     refusedBy.set('seats.setResolving', 'The table moved on while this was offline')
     const said: string[] = []
-    const stop = onPlayRoll((roll) => said.push(roll.label))
+    const stop = onPlayRoll(roll => said.push(roll.label))
     await holdThenReconnect()
     stop()
-    expect(sent.map((s) => s.name)).toEqual(['seats.setResolving'])
+    expect(sent.map(s => s.name)).toEqual(['seats.setResolving'])
     expect(said).toEqual(['Not sent: Crush. The table moved on while this was offline.'])
     expect(handle?.seat).toMatchObject({ resolving: opened })
     expect(handle?.seat.held).toBeUndefined()
@@ -257,7 +257,7 @@ describe('assign and board', () => {
     })
     expect(sent).toEqual([
       { name: 'ownership.assign', args: { gameId: GAME_ID, entityId: 'row-spare' } },
-      { name: 'seats.board', args: { pilotId: 'seat-rook', mechId: 'seat-spare' } },
+      { name: 'seats.board', args: { pilotId: 'seat-rook', mechId: 'seat-spare' } }
     ])
   })
 
@@ -271,7 +271,7 @@ describe('assign and board', () => {
     await act(async () => {
       seat.assignAndBoard(spare)
     })
-    expect(sent.map((s) => s.name)).toEqual(['ownership.assign'])
+    expect(sent.map(s => s.name)).toEqual(['ownership.assign'])
     expect(await screen.findByText(/A crewmate already holds that/)).toBeTruthy()
   })
 

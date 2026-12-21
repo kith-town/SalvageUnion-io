@@ -17,7 +17,7 @@ const serverMocks = await installServerMocks({
     if (name !== 'plan.set') return undefined
     saves.push((args as { plan: GamePlan }).plan)
     return undefined
-  },
+  }
 })
 afterAll(() => serverMocks.restore())
 
@@ -32,8 +32,8 @@ const PLAN: GamePlan = {
   notes: 'The bridge is out.',
   sessions: [
     { id: 's-past', date: '2026-01-05', title: 'The Crossing', note: 'Done.' },
-    { id: 's-next', date: '2999-12-05', title: 'The Pylon and after', note: 'Kessler turns.' },
-  ],
+    { id: 's-next', date: '2999-12-05', title: 'The Pylon and after', note: 'Kessler turns.' }
+  ]
 }
 
 beforeEach(() => {
@@ -82,7 +82,7 @@ describe('the plan on Mediate', () => {
       fireEvent.change(session, { target: { value: 'Kessler turns at half HP.' } })
       fireEvent.blur(session)
     })
-    expect(saves.at(-1)?.sessions.find((s) => s.id === 's-next')?.note).toBe(
+    expect(saves.at(-1)?.sessions.find(s => s.id === 's-next')?.note).toBe(
       'Kessler turns at half HP.'
     )
     expect(screen.getByRole('link', { name: 'Open Prep' }).getAttribute('href')).toBe(

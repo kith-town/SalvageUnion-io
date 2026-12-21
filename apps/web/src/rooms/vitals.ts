@@ -22,7 +22,7 @@ function deriverOf(store: GameStore) {
     pilots: store.units('pilot').map(crewUnit),
     crawlers: store.units('crawler').map(crewUnit),
     links: store.links(),
-    seats: store.rows('select * from seats').map(seatOf),
+    seats: store.rows('select * from seats').map(seatOf)
   })
 }
 
@@ -108,10 +108,10 @@ export function crewVitals(store: GameStore): CrewVitals {
     linkId: unit.id,
     ownerId: unit.ownerId,
     ownerName: unit.ownerId === null ? null : (store.member(unit.ownerId)?.displayName ?? null),
-    name: unitName(unit) ?? fallback,
+    name: unitName(unit) ?? fallback
   })
   return {
-    pilots: store.units('pilot').map((p) => {
+    pilots: store.units('pilot').map(p => {
       const seat = seats.get(p.id)
       const boarded = seat?.mount.kind === 'boarded' ? seat.mount.mechId : null
       return {
@@ -120,17 +120,17 @@ export function crewVitals(store: GameStore): CrewVitals {
         currentAP: num(p.body.currentAP),
         boarded: boarded !== null,
         mechId: boarded ?? mechOfPilot.get(p.id) ?? null,
-        ...derivePilot(crewUnit(p)),
+        ...derivePilot(crewUnit(p))
       }
     }),
-    mechs: store.units('mech').map((m) => ({
+    mechs: store.units('mech').map(m => ({
       ...row(m, 'Mech'),
       currentSP: num(m.body.currentSP),
       currentEP: num(m.body.currentEP),
       currentHeat: num(m.body.currentHeat),
       techLevel: chassisTechLevel(m.body.chassisRef),
-      ...deriveMech(crewUnit(m)),
-    })),
+      ...deriveMech(crewUnit(m))
+    }))
   }
 }
 

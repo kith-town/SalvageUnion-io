@@ -79,7 +79,7 @@ function useRailEntries(
         ref: idOf(entity),
         index,
         copy: index + 1,
-        total: 1,
+        total: 1
       }))
     }
     const byId = new Map<string, PoolEntity>()
@@ -129,7 +129,7 @@ export function SelectionRail({
   onRemove,
   refocus,
   onFocus,
-  actions,
+  actions
 }: {
   wide: boolean
   name?: string
@@ -208,7 +208,7 @@ export function SelectionRail({
             controls={
               removable ? (
                 <Button
-                  ref={(el) => {
+                  ref={el => {
                     removeRefs.current[position] = el
                   }}
                   size="mini"
@@ -221,7 +221,7 @@ export function SelectionRail({
                       ? compositionsCopy('removeCopyOf', {
                           name: entry.entity.name,
                           copy: entry.copy,
-                          total: entry.total,
+                          total: entry.total
                         })
                       : compositionsCopy('remove', { name: entry.entity.name })
                   }
@@ -307,7 +307,7 @@ const HEAD_STYLE = {
   flexDirection: 'column',
   gap: space[8],
   padding: `${space[12]} ${space[16]}`,
-  borderBottom: `${borderWidth.hairline} solid ${color.ink20}`,
+  borderBottom: `${borderWidth.hairline} solid ${color.ink20}`
 } satisfies CSSProperties
 
 /** Narrow: the disclosure, the at-a-glance budgets and the actions, on one
@@ -318,20 +318,20 @@ const BAR_STYLE = {
   alignItems: 'center',
   columnGap: space[12],
   rowGap: space[6],
-  padding: `${space[12]} ${space[16]}`,
+  padding: `${space[12]} ${space[16]}`
 } satisfies CSSProperties
 const BAR_HEADING_STYLE = { flex: '1 1 auto', minWidth: 0 } satisfies CSSProperties
 const BAR_ACTIONS_STYLE = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: space[8],
-  marginLeft: 'auto',
+  marginLeft: 'auto'
 } satisfies CSSProperties
 
 const BUDGET_ROW_STYLE = {
   display: 'flex',
   flexWrap: 'wrap',
-  gap: space[6],
+  gap: space[6]
 } satisfies CSSProperties
 
 /** No `display` here: the list is folded with the `hidden` attribute. */
@@ -346,5 +346,5 @@ const ACTIONS_STYLE = {
   justifyContent: 'flex-end',
   gap: space[8],
   padding: `${space[12]} ${space[16]}`,
-  borderTop: `${borderWidth.hairline} solid ${color.ink20}`,
+  borderTop: `${borderWidth.hairline} solid ${color.ink20}`
 } satisfies CSSProperties

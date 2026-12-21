@@ -21,11 +21,11 @@ const all = (schemaId: string) => (getModel(schemaId)?.all() ?? []) as RefEntity
 
 const names = () =>
   Array.from(document.querySelectorAll('.su-listing__groups tbody th a')).map(
-    (a) => a.textContent ?? ''
+    a => a.textContent ?? ''
   )
 
 const heads = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll('thead th')).map((th) => (th.textContent ?? '').trim())
+  Array.from(container.querySelectorAll('thead th')).map(th => (th.textContent ?? '').trim())
 
 function listing(schemaId: string) {
   const entities = all(schemaId)
@@ -59,7 +59,7 @@ describe('a sort in the address', () => {
       window.location.href = 'http://localhost/chassis/?sort=-name'
       listing('chassis')
       const sorted = all('chassis')
-        .map((e) => e.name)
+        .map(e => e.name)
         .sort((a, b) => b.localeCompare(a))
       expect(names()).toEqual(sorted)
       expect(
@@ -131,7 +131,7 @@ describe('a sort in the address', () => {
       window.location.href = 'http://localhost/chassis/?sort=tl'
       listing('chassis')
       const levels = Array.from(document.querySelectorAll('.su-listing__groups tbody th')).map(
-        (th) => (th.textContent ?? '').match(/TL(\w+)$/)?.[1] ?? ''
+        th => (th.textContent ?? '').match(/TL(\w+)$/)?.[1] ?? ''
       )
       const rank = (level: string) => (/^\d+$/.test(level) ? Number(level) : 99)
       expect(levels.length).toBeGreaterThan(10)
@@ -154,7 +154,7 @@ describe('sorting by damage (r2 H3)', () => {
       '2d20 SP',
       'X SP',
       '',
-      '',
+      ''
     ])
   })
 
@@ -167,7 +167,7 @@ describe('sorting by damage (r2 H3)', () => {
       '1d6 HP',
       'X SP',
       '',
-      '',
+      ''
     ])
   })
 
@@ -180,9 +180,9 @@ describe('sorting by damage (r2 H3)', () => {
         const at = heads(container).indexOf('DMG')
         const dmg = Array.from(
           container.querySelectorAll('.su-listing__groups tbody:not(.su-ledger__sizer) tr')
-        ).map((row) => (row.children[at]?.textContent ?? '').replace('—', '').trim())
+        ).map(row => (row.children[at]?.textContent ?? '').replace('—', '').trim())
         const firstBlank = dmg.indexOf('')
-        if (firstBlank !== -1) expect(dmg.slice(firstBlank).every((cell) => cell === '')).toBe(true)
+        if (firstBlank !== -1) expect(dmg.slice(firstBlank).every(cell => cell === '')).toBe(true)
         expect(dmg[0]).not.toBe('')
         expect(dmg[0]?.startsWith('X')).toBe(false)
         cleanup()
@@ -197,7 +197,7 @@ describe('sorting by damage (r2 H3)', () => {
       window.location.href = 'http://localhost/chassis/?tl=3&sort=-name&view=catalog'
       const { container } = listing('chassis')
       const tiles = Array.from(container.querySelectorAll('.su-listing__tiles > li')).map(
-        (tile) => tile.querySelector('a')?.getAttribute('href') ?? ''
+        tile => tile.querySelector('a')?.getAttribute('href') ?? ''
       )
       expect(tiles.length).toBeGreaterThan(2)
       expect(tiles).toEqual([...tiles].sort((a, b) => b.localeCompare(a)))
@@ -224,9 +224,9 @@ describe('the trait filter (RR-05)', () => {
       const at = heads(container).indexOf('Traits')
       const traitCells = Array.from(
         container.querySelectorAll('.su-listing__groups tbody:not(.su-ledger__sizer) tr')
-      ).map((row) => row.children[at]?.textContent ?? '')
+      ).map(row => row.children[at]?.textContent ?? '')
       expect(
-        traitCells.every((cell) => cell.split(', ').some((trait) => /^Hot( |$)/.test(trait)))
+        traitCells.every(cell => cell.split(', ').some(trait => /^Hot( |$)/.test(trait)))
       ).toBe(true)
       const rail = container.querySelector<HTMLElement>('.su-rail') as HTMLElement
       expect(
@@ -252,7 +252,7 @@ describe('a phone’s filter panel (r5 E8)', () => {
       fireEvent.click(within(rail).getByRole('button', { name: 'Tech Level 1' }))
       expect(filters.getAttribute('aria-expanded')).toBe('true')
       fireEvent.change(within(rail).getByRole('combobox', { name: 'Trait' }), {
-        target: { value: 'Hot' },
+        target: { value: 'Hot' }
       })
       expect(filters.getAttribute('aria-expanded')).toBe('false')
     },
@@ -275,11 +275,11 @@ describe("the List's columns", () => {
       <IndexLedger schemaId="systems" noun="Systems" items={all('systems')} />
     )
     const at = heads(container).indexOf('Traits')
-    const row = Array.from(container.querySelectorAll('tbody:not(.su-ledger__sizer) tr')).find(
-      (tr) => tr.querySelector('th')?.textContent?.startsWith('Blue Mining Laser')
+    const row = Array.from(container.querySelectorAll('tbody:not(.su-ledger__sizer) tr')).find(tr =>
+      tr.querySelector('th')?.textContent?.startsWith('Blue Mining Laser')
     )
     expect(row?.children[at]?.textContent).toBe('Energy, Hot 3')
-    const cost = Array.from(container.querySelectorAll('thead th')).find((th) =>
+    const cost = Array.from(container.querySelectorAll('thead th')).find(th =>
       th.textContent?.includes('Cost')
     )
     expect(cost?.hasAttribute('data-spare')).toBe(true)
@@ -303,26 +303,26 @@ describe("the List's columns", () => {
   })
 
   it('a Hybrid Class’s line names the Core trees it branches into (RR-23)', () => {
-    const hybrids = all('classes').filter((item) => !('coreTrees' in item))
+    const hybrids = all('classes').filter(item => !('coreTrees' in item))
     const { container } = render(
       <IndexLedger schemaId="classes" noun="Hybrid Classes" items={hybrids} />
     )
     const at = heads(container).indexOf('Core Trees')
     expect(at).toBeGreaterThan(0)
-    const row = Array.from(container.querySelectorAll('tbody:not(.su-ledger__sizer) tr')).find(
-      (tr) => tr.textContent?.startsWith('Fabricator')
+    const row = Array.from(container.querySelectorAll('tbody:not(.su-ledger__sizer) tr')).find(tr =>
+      tr.textContent?.startsWith('Fabricator')
     )
     expect(row?.children[at]?.textContent).toBe('Forging, Electronics')
   })
 
   it('a Hybrid Class advances into its Legendary class alone, and a short list asks no sort (RR7-13)', () => {
-    const hybrids = all('classes').filter((item) => !('coreTrees' in item))
+    const hybrids = all('classes').filter(item => !('coreTrees' in item))
     const { container } = render(
       <IndexLedger schemaId="classes" noun="Hybrid Classes" items={hybrids} />
     )
     const at = heads(container).indexOf('Advances into')
-    const row = Array.from(container.querySelectorAll('tbody:not(.su-ledger__sizer) tr')).find(
-      (tr) => tr.textContent?.startsWith('Fabricator')
+    const row = Array.from(container.querySelectorAll('tbody:not(.su-ledger__sizer) tr')).find(tr =>
+      tr.textContent?.startsWith('Fabricator')
     )
     expect(row?.children[at]?.textContent).toBe('Legendary Fabricator')
     expect(container.textContent).not.toContain('to sort by it')
@@ -340,11 +340,11 @@ describe("the List's columns", () => {
     window.location.href = 'http://localhost/systems/?cols=range,damage'
     const { container } = listing('systems')
     const onPhone = Array.from(container.querySelectorAll('thead th[data-phone]'))
-      .map((th) => (th.textContent ?? '').trim())
+      .map(th => (th.textContent ?? '').trim())
       .filter(Boolean)
     expect(onPhone).toEqual(['RNG', 'DMG'])
     const slots = within(screen.getByRole('group', { name: 'Columns' })).getAllByRole('combobox')
-    expect(slots.map((slot) => (slot as HTMLSelectElement).value)).toEqual(['range', 'damage'])
+    expect(slots.map(slot => (slot as HTMLSelectElement).value)).toEqual(['range', 'damage'])
     fireEvent.change(slots[0] as HTMLElement, { target: { value: 'action' } })
     expect(new URLSearchParams(window.location.search).get('cols')).toBe('action,damage')
   })
@@ -367,7 +367,7 @@ describe("the List's columns", () => {
       window.localStorage.clear()
       listing('chassis')
       const slots = within(screen.getByRole('group', { name: 'Columns' })).getAllByRole('combobox')
-      const options = Array.from(slots[0]?.querySelectorAll('option') ?? []).map((o) => o.value)
+      const options = Array.from(slots[0]?.querySelectorAll('option') ?? []).map(o => o.value)
       const later = options[options.length - 1] as string
       fireEvent.change(slots[0] as HTMLElement, { target: { value: later } })
       const chosen = slotValues()
@@ -382,12 +382,12 @@ describe("the List's columns", () => {
 
   const phoneHeads = (container: HTMLElement) =>
     Array.from(container.querySelectorAll('thead th[data-phone]'))
-      .map((th) => (th.textContent ?? '').trim())
+      .map(th => (th.textContent ?? '').trim())
       .filter(Boolean)
   const slotValues = () =>
     within(screen.getByRole('group', { name: 'Columns' }))
       .getAllByRole('combobox')
-      .map((slot) => (slot as HTMLSelectElement).value)
+      .map(slot => (slot as HTMLSelectElement).value)
 
   it(
     'Equipment opens a phone on two real columns, and its two menus name them (r2 H2)',
@@ -416,7 +416,7 @@ describe("the List's columns", () => {
         within(screen.getByRole('group', { name: 'Columns' }))
           .getAllByRole('combobox')[0]
           ?.querySelectorAll('option') ?? []
-      ).map((option) => option.value)
+      ).map(option => option.value)
       // A column drawn AFTER the second slot's, chosen for the first slot.
       const later = options[options.length - 1] as string
       expect(before).not.toContain(later)
@@ -437,13 +437,13 @@ describe("a kind's one stat, for a chapter's index (RR-18)", () => {
   it('is the List’s first measure, by its short label', () => {
     const chassis = all('chassis')
     const statOf = indexLeadStat('chassis', chassis)
-    expect(chassis.every((item) => /^SP \d+$/.test(statOf(item) ?? ''))).toBe(true)
+    expect(chassis.every(item => /^SP \d+$/.test(statOf(item) ?? ''))).toBe(true)
   })
 
   it('is nothing where the kind has no measure and few entries pay a cost', () => {
     const equipment = all('equipment')
     const statOf = indexLeadStat('equipment', equipment)
-    expect(equipment.some((item) => statOf(item) !== undefined)).toBe(false)
+    expect(equipment.some(item => statOf(item) !== undefined)).toBe(false)
     const keywords = all('keywords')
     expect(indexLeadStat('keywords', keywords)(keywords[0] as RefEntity)).toBeUndefined()
   })
@@ -454,7 +454,7 @@ describe('Systems by Range, Action and Weapons only (r4 F6)', () => {
     const at = heads(container).indexOf(label)
     return Array.from(
       container.querySelectorAll('.su-listing__groups tbody:not(.su-ledger__sizer) tr')
-    ).map((row) => (row.children[at]?.textContent ?? '').replace('—', '').trim())
+    ).map(row => (row.children[at]?.textContent ?? '').replace('—', '').trim())
   }
 
   it('the facets come from what the List prints: the bands in the book’s order, the action types', () => {
@@ -486,11 +486,9 @@ describe('Systems by Range, Action and Weapons only (r4 F6)', () => {
       expect(shown.length).toBeGreaterThan(2)
       expect(shown.length).toBeLessThan(entities.length)
       expect(shown).toContain('Railgun')
-      expect(column(container, 'RNG').every((cell) => cell.split(' / ').includes('Long'))).toBe(
-        true
-      )
-      expect(column(container, 'Action').every((cell) => cell === 'Turn')).toBe(true)
-      expect(column(container, 'DMG').every((cell) => cell !== '')).toBe(true)
+      expect(column(container, 'RNG').every(cell => cell.split(' / ').includes('Long'))).toBe(true)
+      expect(column(container, 'Action').every(cell => cell === 'Turn')).toBe(true)
+      expect(column(container, 'DMG').every(cell => cell !== '')).toBe(true)
       const rail = container.querySelector<HTMLElement>('.su-rail') as HTMLElement
       expect(
         (within(rail).getByRole('combobox', { name: 'Range' }) as HTMLSelectElement).value

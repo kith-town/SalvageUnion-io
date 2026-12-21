@@ -6,7 +6,7 @@ const validSoftLink = {
   from: { type: 'mech' as const, id: 'mech-001' },
   to: { type: 'pilot' as const, id: 'pilot-001' },
   type: 'mech-to-pilot' as const,
-  createdAt: '2026-05-18T00:00:00.000Z',
+  createdAt: '2026-05-18T00:00:00.000Z'
 }
 
 function omit<T extends object, K extends keyof T>(obj: T, key: K): Omit<T, K> {
@@ -30,7 +30,7 @@ describe('SoftLinkSchema', () => {
       from: { type: 'pilot' as const, id: 'pilot-001' },
       to: { type: 'crawler' as const, id: 'crawler-001' },
       type: 'pilot-to-crawler' as const,
-      createdAt: '2026-05-18T00:00:00.000Z',
+      createdAt: '2026-05-18T00:00:00.000Z'
     }
     const result = SoftLinkSchema.parse(link)
     expect(result.type).toBe('pilot-to-crawler')
@@ -56,7 +56,7 @@ describe('SoftLinkSchema', () => {
     expect(() =>
       SoftLinkSchema.parse({
         ...validSoftLink,
-        from: { type: 'mech', id: 'mech-001', extra: 'nope' },
+        from: { type: 'mech', id: 'mech-001', extra: 'nope' }
       })
     ).toThrow()
   })
@@ -65,7 +65,7 @@ describe('SoftLinkSchema', () => {
     expect(() =>
       SoftLinkSchema.parse({
         ...validSoftLink,
-        from: { type: 'spaceship', id: 'x' },
+        from: { type: 'spaceship', id: 'x' }
       })
     ).toThrow()
   })

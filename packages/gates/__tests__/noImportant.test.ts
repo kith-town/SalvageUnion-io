@@ -23,7 +23,7 @@ function fixture(files: Record<string, string>): string {
 describe('no !important (ruleset §4.10)', () => {
   test('each !important in a declaration is a finding, on its line', () => {
     const css = ['.a {', '  color: red !important;', '  margin: 0 ! important;', '}'].join('\n')
-    expect(importantFindings('a.css', css).map((f) => f.line)).toEqual([2, 3])
+    expect(importantFindings('a.css', css).map(f => f.line)).toEqual([2, 3])
   })
 
   test('a comment that names it is no finding', () => {
@@ -37,9 +37,9 @@ describe('no !important (ruleset §4.10)', () => {
       '// no !important here',
       '/* nor !important here */',
       'const css = `.a { margin: 0 !important }`',
-      "const URL = 'https://example.com' // and !important in prose",
+      "const URL = 'https://example.com' // and !important in prose"
     ].join('\n')
-    expect(codeImportantFindings('a.tsx', src).map((f) => f.line)).toEqual([1, 4])
+    expect(codeImportantFindings('a.tsx', src).map(f => f.line)).toEqual([1, 4])
   })
 
   test('the scan reads the stylesheets and code of the web app, never a test', () => {
@@ -48,13 +48,13 @@ describe('no !important (ruleset §4.10)', () => {
       'apps/web/src/components/B.tsx': "export const B = { color: 'red !important' }",
       'apps/web/astro/c.astro': '<style>.c { margin: 0 !important }</style>',
       'apps/web/src/components/__tests__/B.test.tsx': "expect('x !important')",
-      'apps/web/src/lib/d.test.ts': "expect('x !important')",
+      'apps/web/src/lib/d.test.ts': "expect('x !important')"
     })
-    const files = noImportant.scan(root).important?.map((f) => f.file)
+    const files = noImportant.scan(root).important?.map(f => f.file)
     expect(files).toEqual([
       'apps/web/src/styles/a.css',
       'apps/web/astro/c.astro',
-      'apps/web/src/components/B.tsx',
+      'apps/web/src/components/B.tsx'
     ])
     expect(noImportant.summary?.(root)).toBe('1 stylesheets and 2 code files')
   })

@@ -35,7 +35,7 @@ export type ActionSplit<T> = { main: T[]; side: T[] }
  */
 export function splitActions<T>(entity: unknown, actions: readonly T[]): ActionSplit<T> {
   const own = wordCount(entity)
-  const sizes = actions.map((action) => wordCount(action))
+  const sizes = actions.map(action => wordCount(action))
   const acts = sizes.reduce((sum, size) => sum + size, 0)
   if (actions.length < 2 || acts <= own * 2) return { main: [], side: [...actions] }
   const half = (own + acts) / 2

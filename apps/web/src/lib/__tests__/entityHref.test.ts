@@ -4,7 +4,7 @@ import {
   getEntitySchemas,
   getEntitySlug,
   getSchemaCatalog,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import { entityHref, hasPage, itemHref, patternHref, schemaHref } from '../entityHref'
 import { ogImagePath } from '../ogCard'
@@ -69,13 +69,13 @@ describe('entityHref', () => {
     // A crawler bay's commander: its bay's embedded `npc` object, dressed as an
     // `npcs` entity by `resolveNestedEntities`. It has no `id` and no page, so
     // a name-built link (`/npcs/princeps/`) would 404.
-    const bay = SalvageUnionReference.CrawlerBays.all().find((b) => 'npc' in b && b.npc)
+    const bay = SalvageUnionReference.CrawlerBays.all().find(b => 'npc' in b && b.npc)
     if (!bay || !('npc' in bay) || !bay.npc) throw new Error('no crawler bay carries an npc')
     // Built exactly as `resolveNestedEntities` builds it, cast included.
     const commander = {
       ...bay.npc,
       name: 'position' in bay.npc ? bay.npc.position : 'NPC',
-      schemaName: 'npcs',
+      schemaName: 'npcs'
     } as unknown as RefEntity
     expect(entityHref(commander)).toBeUndefined()
   })
@@ -89,15 +89,15 @@ function taggedAs(schemaName: string): RefEntity & { schemaName: string } {
     source: 'Salvage Union Workshop Manual',
     page: 1,
     blackMarket: false,
-    schemaName,
+    schemaName
   }
 }
 
 describe('hasPage', () => {
   it('agrees with the catalog filter the pages are generated from', () => {
     const metaIds = getSchemaCatalog()
-      .schemas.filter((s) => s.meta)
-      .map((s) => s.id)
+      .schemas.filter(s => s.meta)
+      .map(s => s.id)
     expect(metaIds.length).toBeGreaterThan(0)
     for (const id of metaIds) expect(hasPage(id)).toBe(false)
     for (const schema of getEntitySchemas()) expect(hasPage(schema.id)).toBe(true)

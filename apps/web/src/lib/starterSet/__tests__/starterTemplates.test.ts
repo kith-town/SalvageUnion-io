@@ -34,7 +34,7 @@ describe('starterPageTitle', () => {
   })
 
   test('gives every build a title of its own', () => {
-    const titles = starterPages().map((page) => page.title)
+    const titles = starterPages().map(page => page.title)
     expect(new Set(titles).size).toBe(titles.length)
   })
 })
@@ -46,14 +46,14 @@ describe('starterPages', () => {
       ...STARTER_MECHS,
       ...STARTER_CRAWLERS,
       ...QUICKSTART_PILOTS,
-      ...QUICKSTART_MECHS,
-    ].map((t) => t.id)
-    const paths = starterPages().map((page) => page.path)
+      ...QUICKSTART_MECHS
+    ].map(t => t.id)
+    const paths = starterPages().map(page => page.path)
     expect(paths).toHaveLength(ids.length)
     expect(paths).toContain('/starter/pilot/starter-pilot-bonesaw')
     expect(paths).toContain('/starter/pilot/quickstart-pilot-twitch')
     expect(
-      paths.every((path) => /^\/starter\/(pilot|mech|crawler)\/(starter|quickstart)-/.test(path))
+      paths.every(path => /^\/starter\/(pilot|mech|crawler)\/(starter|quickstart)-/.test(path))
     ).toBe(true)
   })
 

@@ -31,7 +31,7 @@ const SITE = {
   'favicon.ico': 'icon',
   'web-app-manifest-192x192.png': 'png',
   'og-image.png': 'og',
-  'build/sw.js': 'retired',
+  'build/sw.js': 'retired'
 }
 
 /** The settings the kit's worker is called with, read back out of `/sw.js`. */
@@ -39,7 +39,7 @@ const configOf = (source: string) =>
   JSON.parse(
     source
       .split('\n')
-      .find((line) => line.startsWith('  {"prefix"'))
+      .find(line => line.startsWith('  {"prefix"'))
       ?.trim()
       .replace(/,$/, '') ?? ''
   )
@@ -54,7 +54,7 @@ describe('the service worker over the built site', () => {
       '/build/',
       '/offline/',
       '/favicon.ico',
-      '/web-app-manifest-192x192.png',
+      '/web-app-manifest-192x192.png'
     ])
     expect(config.precache).toEqual(['/assets/fonts/3c.woff2', '/assets/main.1a.js'])
     expect(source).toContain("const MARKER = 'su-sw-v1'")

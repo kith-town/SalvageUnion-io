@@ -11,10 +11,10 @@ import type { ChangeLogProps } from './ChangeLogDrawer'
 import { SheetLogContext } from './sheetTab.model'
 
 const ChangeLogDrawer = lazy(() =>
-  import('./ChangeLogDrawer').then((m) => ({ default: m.ChangeLogDrawer }))
+  import('./ChangeLogDrawer').then(m => ({ default: m.ChangeLogDrawer }))
 )
 const ChangeLogPanel = lazy(() =>
-  import('./ChangeLogDrawer').then((m) => ({ default: m.ChangeLogPanel }))
+  import('./ChangeLogDrawer').then(m => ({ default: m.ChangeLogPanel }))
 )
 
 export function SheetLog({
@@ -22,7 +22,7 @@ export function SheetLog({
   name,
   open,
   onOpenChange,
-  children,
+  children
 }: {
   /** Null on a sheet the viewer may not write: no drawer, no Log page. */
   log: ChangeLogProps | null

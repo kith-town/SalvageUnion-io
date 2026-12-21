@@ -4,7 +4,7 @@ import {
   getEntitySlug,
   getSchemaCatalog,
   SalvageUnionReference,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { buildChapters } from './chapters'
 import { artUrlFor } from './sourceCovers'
@@ -43,30 +43,30 @@ let corpus: Indexed[] | undefined
 /** Every reference record in the chapters' order, with its words: built once. */
 function index(): Indexed[] {
   if (corpus) return corpus
-  const schemas = buildChapters().flatMap((chapter) => chapter.rows.map((row) => row.schemaId))
+  const schemas = buildChapters().flatMap(chapter => chapter.rows.map(row => row.schemaId))
   // A record names its actions; their words (and traits) are the record's own.
   const actions = new Map(
-    (SalvageUnionReference.findAllIn('actions', () => true) as RefEntity[]).map((action) => [
+    (SalvageUnionReference.findAllIn('actions', () => true) as RefEntity[]).map(action => [
       action.name,
-      wordsOf(action),
+      wordsOf(action)
     ])
   )
   const withActions = (entity: RefEntity) => {
     const named = 'actions' in entity && Array.isArray(entity.actions) ? entity.actions : []
     return [
       wordsOf(entity),
-      ...named.map((name) => (typeof name === 'string' ? (actions.get(name) ?? '') : '')),
+      ...named.map(name => (typeof name === 'string' ? (actions.get(name) ?? '') : ''))
     ].join(' ')
   }
-  corpus = schemas.flatMap((schema) => {
+  corpus = schemas.flatMap(schema => {
     const all = SalvageUnionReference.findAllIn(
       schema as RefEnumSchemaName,
       () => true
     ) as RefEntity[]
-    return all.map((entity) => ({
+    return all.map(entity => ({
       schema: schema as RefEnumSchemaName,
       entity,
-      words: withActions(entity),
+      words: withActions(entity)
     }))
   })
   return corpus
@@ -74,7 +74,7 @@ function index(): Indexed[] {
 
 const linked = (entity: RefEntity): Linked => ({
   ref: entityRef(entity as RefMetaEntity),
-  name: entity.name,
+  name: entity.name
 })
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -117,10 +117,10 @@ export function sparseRailFor(schema: RefEnumSchemaName, entity: RefEntity): Spa
         s === 'guides' && other.id !== entity.id && term.test(words)
     )
     .map(({ entity: other }) => linked(other))
-  const kinds = new Map(getSchemaCatalog().schemas.map((meta) => [meta.id, meta.displayName]))
+  const kinds = new Map(getSchemaCatalog().schemas.map(meta => [meta.id, meta.displayName]))
   return {
     usedBy: users.map(({ schema: s, entity: e }) => ({ ...linked(e), kind: kinds.get(s) ?? '' })),
-    rules,
+    rules
   }
 }
 
@@ -139,12 +139,12 @@ export function tableRailFor(table: RefEntity): SparseRail {
     ({ entity: other, words }) =>
       other.id !== table.id && (words.includes(named) || said.test(words))
   )
-  const kinds = new Map(getSchemaCatalog().schemas.map((meta) => [meta.id, meta.displayName]))
+  const kinds = new Map(getSchemaCatalog().schemas.map(meta => [meta.id, meta.displayName]))
   return {
     usedBy: users
       .filter(({ schema }) => schema !== 'guides')
       .map(({ schema, entity }) => ({ ...linked(entity), kind: kinds.get(schema) ?? '' })),
-    rules: users.filter(({ schema }) => schema === 'guides').map(({ entity }) => linked(entity)),
+    rules: users.filter(({ schema }) => schema === 'guides').map(({ entity }) => linked(entity))
   }
 }
 
@@ -165,12 +165,12 @@ export function oneRelatedRules<R extends RelationList>(
   rail: SparseRail | null,
   relations: readonly R[]
 ): { rail: SparseRail | null; relations: readonly R[] } {
-  const explained = relations.find((relation) => relation.key === RELATED_RULES)
+  const explained = relations.find(relation => relation.key === RELATED_RULES)
   if (!rail || !explained || rail.rules.length === 0) return { rail, relations }
   const first = explained.rows.map(({ ref, name }) => ({ ref, name }))
-  const led = new Set(first.map((rule) => rule.ref.id))
+  const led = new Set(first.map(rule => rule.ref.id))
   return {
-    rail: { ...rail, rules: [...first, ...rail.rules.filter((rule) => !led.has(rule.ref.id))] },
-    relations: relations.filter((relation) => relation !== explained),
+    rail: { ...rail, rules: [...first, ...rail.rules.filter(rule => !led.has(rule.ref.id))] },
+    relations: relations.filter(relation => relation !== explained)
   }
 }

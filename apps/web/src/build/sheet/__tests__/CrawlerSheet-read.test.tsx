@@ -23,7 +23,7 @@ const crawler = crawlerFixture({
   description: 'Patched hull, proud crew.',
   scrapPool: { tl1: 4, chimerium: 2 },
   cargoLots: [makeUnitLot('Sealed Crate', { units: 1 })],
-  crawlerBays: [{ bayRef: 'pilot-bay' }],
+  crawlerBays: [{ bayRef: 'pilot-bay' }]
 })
 
 describe('CrawlerSheet, read', () => {

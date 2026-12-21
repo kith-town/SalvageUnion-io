@@ -11,7 +11,7 @@ const ENTRY: CompactSearchEntry = {
   slug: 'mule',
   schemaName: 'chassis',
   schemaTitle: 'Chassis',
-  text: 'mule',
+  text: 'mule'
 }
 
 const respond = (body: unknown, status = 200): typeof fetch =>
@@ -19,7 +19,7 @@ const respond = (body: unknown, status = 200): typeof fetch =>
     async () =>
       new Response(JSON.stringify(body), {
         status,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       }),
     { preconnect: fetch.preconnect }
   )

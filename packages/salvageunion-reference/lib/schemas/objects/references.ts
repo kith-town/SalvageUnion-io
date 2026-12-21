@@ -26,7 +26,7 @@ export const FormationMechSchema = z
       .int()
       .positive()
       .describe('Number of this unit in the formation')
-      .optional(),
+      .optional()
   })
   .strict()
   .describe('A member of a faction formation (chassis+pattern combo or standalone entity)')
@@ -39,7 +39,7 @@ export const GrantSchema = z
     schema: z
       .union([SchemaNameSchema, z.literal('choice')])
       .describe("Schema collection the granted entity belongs to, or 'choice' for a choice grant"),
-    name: NameSchema.describe('Name of the granted entity or choice'),
+    name: NameSchema.describe('Name of the granted entity or choice')
   })
   .strict()
   .describe('An entity or choice granted by an ability')

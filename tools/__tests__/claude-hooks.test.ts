@@ -35,8 +35,8 @@ const { allow, ask, deny } = settings.permissions
  */
 const extra = readFileSync(join(ROOT, '.claude', 'generated-paths'), 'utf8')
   .split('\n')
-  .filter((line) => !line.startsWith('#'))
-  .map((line) => line.replace(/\s+#.*$/, '').trim())
+  .filter(line => !line.startsWith('#'))
+  .map(line => line.replace(/\s+#.*$/, '').trim())
   .filter(Boolean)
 const glob = (pattern: string) =>
   new RegExp(
@@ -47,8 +47,8 @@ const glob = (pattern: string) =>
   )
 const editDenied = (path: string): boolean => {
   const p = `/${path}`
-  if (extra.some((line) => line.startsWith('!') && glob(line.slice(1)).test(p))) return false
-  return extra.filter((line) => !line.startsWith('!')).some((pattern) => glob(pattern).test(p))
+  if (extra.some(line => line.startsWith('!') && glob(line.slice(1)).test(p))) return false
+  return extra.filter(line => !line.startsWith('!')).some(pattern => glob(pattern).test(p))
 }
 
 describe('the kithtown plugin', () => {
@@ -73,7 +73,7 @@ describe('.claude/generated-paths', () => {
     ['anything under dist', 'apps/web/dist/index.html'],
     ['the lockfile', 'bun.lock'],
     ['the schema catalog', 'packages/salvageunion-reference/schemas/index.json'],
-    ['a build-info file', 'apps/web/tsconfig.tsbuildinfo'],
+    ['a build-info file', 'apps/web/tsconfig.tsbuildinfo']
   ])('blocks editing %s', (_label, path) => {
     expect(editDenied(path)).toBe(true)
   })
@@ -81,11 +81,11 @@ describe('.claude/generated-paths', () => {
   test.each([
     [
       'a Zod schema — the file you SHOULD edit',
-      'packages/salvageunion-reference/lib/schemas/chassis.ts',
+      'packages/salvageunion-reference/lib/schemas/chassis.ts'
     ],
     ['an app component', 'apps/web/src/components/Foo.tsx'],
     ['a tool', 'tools/check-path-filters.ts'],
-    ['a doc', 'docs/README.md'],
+    ['a doc', 'docs/README.md']
   ])('allows editing %s', (_label, path) => {
     expect(editDenied(path)).toBe(false)
   })
@@ -93,7 +93,7 @@ describe('.claude/generated-paths', () => {
   // An `Edit(...)` deny rule also becomes a Bash sandbox write deny, so the
   // generators that write these paths would fail with EPERM again.
   test('no Edit deny rule shadows the hook in the sandbox', () => {
-    expect(deny.filter((rule) => rule.startsWith('Edit('))).toEqual([])
+    expect(deny.filter(rule => rule.startsWith('Edit('))).toEqual([])
   })
 
   // Parity with `bun run check generated`. The Record is typed over the
@@ -106,29 +106,29 @@ describe('.claude/generated-paths', () => {
     // Only its GENERATED:BEGIN/END span is generated; the rest is hand-written.
     'packages/salvageunion-reference/lib/index.ts': {
       file: 'packages/salvageunion-reference/lib/index.ts',
-      denied: false,
+      denied: false
     },
     'apps/web/src/routeTree.gen.ts': {
       file: 'apps/web/src/routeTree.gen.ts',
-      denied: true,
+      denied: true
     },
     'apps/web/worker-configuration.d.ts': {
       file: 'apps/web/worker-configuration.d.ts',
-      denied: true,
+      denied: true
     },
     'apps/discord-bot/worker-configuration.d.ts': {
       file: 'apps/discord-bot/worker-configuration.d.ts',
-      denied: true,
-    },
+      denied: true
+    }
   }
 
-  test.each([...GENERATED_PATHS])('mirrors GENERATED_PATHS entry %s', (path) => {
+  test.each([...GENERATED_PATHS])('mirrors GENERATED_PATHS entry %s', path => {
     expect(editDenied(REPRESENTATIVE[path].file)).toBe(REPRESENTATIVE[path].denied)
   })
 })
 
 describe('settings.json deny rules', () => {
-  test.each(['npm', 'yarn', 'pnpm'])('denies %s, directly and behind bunx', (pm) => {
+  test.each(['npm', 'yarn', 'pnpm'])('denies %s, directly and behind bunx', pm => {
     expect(deny).toContain(`Bash(${pm} *)`)
     expect(deny).toContain(`Bash(bunx ${pm}*)`)
   })
@@ -140,8 +140,8 @@ describe('settings.json deny rules', () => {
     'Bash(gh release create*)',
     'Bash(git rebase*)',
     'Bash(git push --force-with-lease*)',
-    'Bash(git push * --force-with-lease*)',
-  ])('asks before %s', (rule) => {
+    'Bash(git push * --force-with-lease*)'
+  ])('asks before %s', rule => {
     expect(ask).toContain(rule)
   })
 
@@ -152,8 +152,8 @@ describe('settings.json deny rules', () => {
     'Bash(*wrangler*--remote*)',
     'Bash(*wrangler* rollback*)',
     'Bash(*d1-migrate*)',
-    'Bash(*environments.ts*--apply*)',
-  ])('asks before %s', (rule) => {
+    'Bash(*environments.ts*--apply*)'
+  ])('asks before %s', rule => {
     expect(ask).toContain(rule)
   })
 
@@ -169,8 +169,8 @@ describe('settings.json deny rules', () => {
     'Bash(git tag -d*)',
     'Bash(git update-ref -d*)',
     'Bash(git reflog expire*)',
-    'Bash(git gc*)',
-  ])('asks before %s', (rule) => {
+    'Bash(git gc*)'
+  ])('asks before %s', rule => {
     expect(ask).toContain(rule)
   })
 
@@ -182,19 +182,19 @@ describe('settings.json deny rules', () => {
     'Bash(git -c*)',
     'Bash(git -* -c *)',
     'Bash(git --git-dir*)',
-    'Bash(git --work-tree*)',
-  ])('asks before %s', (rule) => {
+    'Bash(git --work-tree*)'
+  ])('asks before %s', rule => {
     expect(ask).toContain(rule)
   })
   test.each(['Bash(git rebase*)', 'Bash(git clean*)', 'Bash(git branch -D*)', 'Bash(git gc*)'])(
     'asks before %s behind a global option',
-    (rule) => {
+    rule => {
       expect(ask).toContain(behindGlobalOption(rule))
     }
   )
   test.each(['Bash(git stash*)', 'Bash(git reset --hard*)', 'Bash(git worktree remove*)'])(
     'denies %s behind a global option',
-    (rule) => {
+    rule => {
       expect(deny).toContain(rule)
       expect(deny).toContain(behindGlobalOption(rule))
     }
@@ -206,21 +206,21 @@ describe('settings.json deny rules', () => {
     ' -f *',
     '--mirror*',
     '--force-with-lease*',
-    '--no-verify*',
-  ])('guards git -C … push %s', (flag) => {
+    '--no-verify*'
+  ])('guards git -C … push %s', flag => {
     expect([...ask, ...deny]).toContain(`Bash(git -* push*${flag})`)
   })
   test('no blanket ask on a git global option', () => {
     expect(ask).not.toContain('Bash(git -*)')
   })
 
-  test.each(['rebase', 'push --force-with-lease'])('never allows git %s outright', (cmd) => {
-    expect(allow.filter((rule) => rule.startsWith(`Bash(git ${cmd}`))).toEqual([])
+  test.each(['rebase', 'push --force-with-lease'])('never allows git %s outright', cmd => {
+    expect(allow.filter(rule => rule.startsWith(`Bash(git ${cmd}`))).toEqual([])
   })
 
   test.each(['package-lock.json', 'yarn.lock', 'pnpm-lock.yaml'])(
     'gitignores a foreign lockfile: %s',
-    async (lockfile) => {
+    async lockfile => {
       const proc = Bun.spawn(['git', 'check-ignore', '-q', '--no-index', lockfile], { cwd: ROOT })
       expect(await proc.exited).toBe(0)
     }
@@ -237,8 +237,8 @@ describe('.claude/rules path globs', () => {
     .filter(Boolean)
   const rulesDir = join(ROOT, '.claude', 'rules')
   const globs = readdirSync(rulesDir)
-    .filter((name) => name.endsWith('.md'))
-    .flatMap((name) => {
+    .filter(name => name.endsWith('.md'))
+    .flatMap(name => {
       const front = /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(rulesDir, name), 'utf-8'))
       return [...(front?.[1] ?? '').matchAll(/^\s*-\s*'?([^'\n]+?)'?\s*$/gm)].map(
         (m): [string, string] => [name, m[1] as string]
@@ -248,13 +248,13 @@ describe('.claude/rules path globs', () => {
   test('every rule declares at least one glob', () => {
     expect(globs.length).toBeGreaterThan(0)
     const withGlobs = new Set(globs.map(([rule]) => rule))
-    const rules = readdirSync(rulesDir).filter((name) => name.endsWith('.md'))
-    expect(rules.filter((rule) => !withGlobs.has(rule))).toEqual([])
+    const rules = readdirSync(rulesDir).filter(name => name.endsWith('.md'))
+    expect(rules.filter(rule => !withGlobs.has(rule))).toEqual([])
   })
 
   test.each(globs)('%s: %s matches a tracked file', (_rule, glob) => {
     const matcher = new Bun.Glob(glob)
-    expect(tracked.some((path) => matcher.match(path))).toBe(true)
+    expect(tracked.some(path => matcher.match(path))).toBe(true)
   })
 
   test('game-domain edits load the data-access and bot rules', () => {
@@ -290,7 +290,7 @@ describe('the typecheck the plugin hook runs', () => {
         const project = path.replace('/package.json', '')
         const own = await Bun.file(join(ROOT, project, 'tsconfig.json')).exists()
         if (own) expect(projects).toContain(project)
-        else expect(include.some((i) => project === i || project.startsWith(`${i}/`))).toBe(true)
+        else expect(include.some(i => project === i || project.startsWith(`${i}/`))).toBe(true)
         seen++
       }
     }
@@ -302,20 +302,20 @@ describe('.claude/pins', () => {
   const pins = new Map(
     readFileSync(join(ROOT, '.claude', 'pins'), 'utf8')
       .split('\n')
-      .filter((line) => line.trim() && !line.startsWith('#'))
-      .map((line) => line.trim().split(/\s+/) as [string, string])
+      .filter(line => line.trim() && !line.startsWith('#'))
+      .map(line => line.trim().split(/\s+/) as [string, string])
   )
 
   test.each(['linux-x64', 'linux-aarch64', 'darwin-x64', 'darwin-aarch64'])(
     "packageManager's Bun has a recorded sha256 for %s",
-    async (platform) => {
+    async platform => {
       const manifest = await Bun.file(join(ROOT, 'package.json')).json()
       const want = String(manifest.packageManager).replace(/^bun@/, '')
       expect(pins.get(`bun-${want}-${platform}`)).toMatch(/^[0-9a-f]{64}$/)
     }
   )
 
-  test.each(['amd64', 'arm64'])('the 1Password CLI has a recorded sha256 for %s', (arch) => {
+  test.each(['amd64', 'arm64'])('the 1Password CLI has a recorded sha256 for %s', arch => {
     const op = [...pins].filter(([name]) => name.startsWith('op-') && name.endsWith(`-${arch}`))
     expect(op).toHaveLength(1)
     expect(op[0]?.[1]).toMatch(/^[0-9a-f]{64}$/)

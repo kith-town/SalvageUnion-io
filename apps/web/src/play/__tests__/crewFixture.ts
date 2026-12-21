@@ -15,7 +15,7 @@ const pilot = {
   maxHP: 10,
   maxAP: 5,
   status: calm,
-  attention: false,
+  attention: false
 }
 const mech = {
   ownerId: null,
@@ -27,7 +27,7 @@ const mech = {
   maxEP: 6,
   maxHeat: 9,
   status: sound,
-  attention: false,
+  attention: false
 }
 
 /** Who has the Game open: everyone but Wren's player. */
@@ -45,7 +45,7 @@ export function crewAt(): CrewVitals {
         name: 'Bonesaw',
         boarded: false,
         mechId: null,
-        ownerId: 'u-bonesaw',
+        ownerId: 'u-bonesaw'
       },
       {
         ...pilot,
@@ -55,7 +55,7 @@ export function crewAt(): CrewVitals {
         name: 'Mags',
         boarded: true,
         mechId: 'atlas',
-        ownerId: 'u-mags',
+        ownerId: 'u-mags'
       },
       {
         ...pilot,
@@ -68,7 +68,7 @@ export function crewAt(): CrewVitals {
         mechId: null,
         status: { ...calm, injured: true },
         attention: true,
-        ownerId: 'u-rook',
+        ownerId: 'u-rook'
       },
       {
         ...pilot,
@@ -78,8 +78,8 @@ export function crewAt(): CrewVitals {
         name: 'Wren',
         boarded: true,
         mechId: 'mule',
-        ownerId: 'u-wren',
-      },
+        ownerId: 'u-wren'
+      }
     ],
     mechs: [
       {
@@ -88,9 +88,9 @@ export function crewAt(): CrewVitals {
         appId: 'atlas',
         linkId: 'atlas',
         name: 'Atlas',
-        currentSP: 22,
+        currentSP: 22
       },
-      { ...mech, _id: 'r-mule', appId: 'mule', linkId: 'mule', name: 'Mule' },
-    ],
+      { ...mech, _id: 'r-mule', appId: 'mule', linkId: 'mule', name: 'Mule' }
+    ]
   }
 }

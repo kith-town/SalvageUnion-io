@@ -6,7 +6,7 @@ import {
   homebrewItem,
   homebrewItems,
   readShowHomebrew,
-  writeShowHomebrew,
+  writeShowHomebrew
 } from '../homebrew'
 
 const BODY = {
@@ -17,7 +17,7 @@ const BODY = {
   systems: [],
   modules: [],
   cargoLots: [],
-  createdAt: '2026-10-22T00:00:00.000Z',
+  createdAt: '2026-10-22T00:00:00.000Z'
 }
 const ROW = { appId: 'pat-tow-rig', body: BODY, madeBy: 'Rosa', sharedAt: 1 }
 
@@ -36,8 +36,8 @@ describe('a homebrew row', () => {
   test('an unparseable body or an unknown chassis is left out', () => {
     expect(homebrewItem({ ...ROW, body: { name: 7 } })).toBeNull()
     expect(homebrewItem({ ...ROW, body: { ...BODY, chassisRef: 'no-such' } })).toBeNull()
-    expect(homebrewItems([ROW, { ...ROW, appId: 'bad', body: null }]).map((i) => i.appId)).toEqual([
-      'pat-tow-rig',
+    expect(homebrewItems([ROW, { ...ROW, appId: 'bad', body: null }]).map(i => i.appId)).toEqual([
+      'pat-tow-rig'
     ])
   })
 })
@@ -76,7 +76,7 @@ describe('the Show Homebrew setting', () => {
       configurable: true,
       get() {
         throw new Error('blocked')
-      },
+      }
     })
     try {
       expect(readShowHomebrew()).toBe(false)

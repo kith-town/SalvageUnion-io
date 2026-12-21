@@ -20,7 +20,7 @@ const HERE = {
   display: 'flex',
   flexBasis: '100%',
   flexDirection: 'column',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const PILOTS = { display: 'flex', flexWrap: 'wrap', gap: tokens.space[8] } satisfies CSSProperties
@@ -28,7 +28,7 @@ const PILOTS = { display: 'flex', flexWrap: 'wrap', gap: tokens.space[8] } satis
 export function StarterHere({
   gameId,
   gameName,
-  onCopied,
+  onCopied
 }: {
   gameId: string
   gameName: string | null
@@ -52,9 +52,9 @@ export function StarterHere({
           onClick: () =>
             void undoCopies([
               { kind: 'pilot', id: made.id },
-              ...(made.mech === null ? [] : [{ kind: 'mech' as const, id: made.mech.id }]),
-            ]).then(() => toast.success(buildStarterSetCopy('copyUndone', { name: what }))),
-        },
+              ...(made.mech === null ? [] : [{ kind: 'mech' as const, id: made.mech.id }])
+            ]).then(() => toast.success(buildStarterSetCopy('copyUndone', { name: what })))
+        }
       })
     } catch (err) {
       toast.error(failureMessage(err, buildStarterSetCopy('notCopied', { name })))
@@ -67,7 +67,7 @@ export function StarterHere({
     <div style={HERE}>
       <Text variant="note">{playGamesCopy('starterHere')}</Text>
       <div style={PILOTS}>
-        {starterTemplates('pilot', 'starter-set').map((pilot) => (
+        {starterTemplates('pilot', 'starter-set').map(pilot => (
           <Button
             key={pilot.id}
             variant="default"

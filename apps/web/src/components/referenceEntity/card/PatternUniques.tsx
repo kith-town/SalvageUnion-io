@@ -21,7 +21,7 @@ export function PatternUniques({
   hostDown,
   hostName,
   chassisName,
-  className,
+  className
 }: {
   pattern: RefObjectAnyPattern
   hostDown?: Down

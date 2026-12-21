@@ -33,7 +33,7 @@ export function firstSight(key: string): boolean {
   if (showingEnded.has(key)) return true
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(ENDED_SEEN) ?? '[]')
-    const seen = Array.isArray(kept) ? kept.filter((k) => typeof k === 'string') : []
+    const seen = Array.isArray(kept) ? kept.filter(k => typeof k === 'string') : []
     if (seen.includes(key)) return false
     localStorage.setItem(ENDED_SEEN, JSON.stringify([...seen, key].slice(-20)))
   } catch {

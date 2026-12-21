@@ -14,8 +14,8 @@ describe('toComponentsV2', () => {
           kind: 'buttons',
           buttons: [
             { kind: 'action', customId: 'go', label: 'Go' },
-            { kind: 'action', customId: 'no', label: 'No', style: 4, disabled: true },
-          ],
+            { kind: 'action', customId: 'no', label: 'No', style: 4, disabled: true }
+          ]
         },
         {
           kind: 'select',
@@ -23,10 +23,10 @@ describe('toComponentsV2', () => {
           placeholder: 'Pick',
           options: [
             { label: 'One', value: '1', description: 'first' },
-            { label: 'Two', value: '2' },
-          ],
-        },
-      ],
+            { label: 'Two', value: '2' }
+          ]
+        }
+      ]
     })
     expect(json).toEqual({
       type: 17,
@@ -37,19 +37,19 @@ describe('toComponentsV2', () => {
         {
           type: 9,
           components: [{ type: 10, content: 'a' }],
-          accessory: { type: 11, media: { url: 'https://x/y.png' }, description: 'd' },
+          accessory: { type: 11, media: { url: 'https://x/y.png' }, description: 'd' }
         },
         {
           type: 9,
           components: [{ type: 10, content: 'b' }],
-          accessory: { type: 2, style: 5, url: 'https://z', label: 'Z' },
+          accessory: { type: 2, style: 5, url: 'https://z', label: 'Z' }
         },
         {
           type: 1,
           components: [
             { type: 2, style: 2, custom_id: 'go', label: 'Go', disabled: false },
-            { type: 2, style: 4, custom_id: 'no', label: 'No', disabled: true },
-          ],
+            { type: 2, style: 4, custom_id: 'no', label: 'No', disabled: true }
+          ]
         },
         {
           type: 1,
@@ -60,12 +60,12 @@ describe('toComponentsV2', () => {
               placeholder: 'Pick',
               options: [
                 { label: 'One', value: '1', description: 'first' },
-                { label: 'Two', value: '2' },
-              ],
-            },
-          ],
-        },
-      ],
+                { label: 'Two', value: '2' }
+              ]
+            }
+          ]
+        }
+      ]
     })
   })
 
@@ -74,8 +74,8 @@ describe('toComponentsV2', () => {
       accent: 0,
       blocks: [
         { kind: 'buttons', buttons: [] },
-        { kind: 'select', customId: 's', placeholder: 'P', options: [] },
-      ],
+        { kind: 'select', customId: 's', placeholder: 'P', options: [] }
+      ]
     })
     expect(json.components).toEqual([])
   })
@@ -87,12 +87,12 @@ describe('the kit serialiser, as this site relies on it', () => {
       accent: 0,
       blocks: [
         { kind: 'section', text: ['a', 'b'] },
-        { kind: 'section', text: [], button: { kind: 'link', url: 'https://z', label: 'Z' } },
-      ],
+        { kind: 'section', text: [], button: { kind: 'link', url: 'https://z', label: 'Z' } }
+      ]
     })
     expect(json.components).toEqual([
       { type: 10, content: 'a' },
-      { type: 10, content: 'b' },
+      { type: 10, content: 'b' }
     ])
   })
 })

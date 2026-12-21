@@ -27,7 +27,7 @@ const ScrapPoolSchema = z
     bio: z.number().int().min(0).optional(),
     chimerium: z.number().int().min(0).optional(),
     inertNanites: z.number().int().min(0).optional(),
-    activeNanites: z.number().int().min(0).optional(),
+    activeNanites: z.number().int().min(0).optional()
   })
   .strict()
 export type ScrapPool = z.infer<typeof ScrapPoolSchema>
@@ -61,7 +61,7 @@ const CrawlerNpcStateSchema = z
      * NPC condition. Intact/Damaged ONLY — never Destroyed. Absent
      * reads as 'intact'.
      */
-    condition: z.enum(['intact', 'damaged']).optional(),
+    condition: z.enum(['intact', 'damaged']).optional()
   })
   .strict()
 export type CrawlerNpcState = z.infer<typeof CrawlerNpcStateSchema>
@@ -87,7 +87,7 @@ export const CrawlerSchema = z
      * `"tech-3"`, which reads as 3 and is written back as the number.
      */
     techLevel: z.preprocess(
-      (value) => (typeof value === 'string' ? (parseCrawlerTechLevel(value) ?? value) : value),
+      value => (typeof value === 'string' ? (parseCrawlerTechLevel(value) ?? value) : value),
       z.number().int().min(1).max(6)
     ),
     /**
@@ -121,7 +121,7 @@ export const CrawlerSchema = z
       .array(
         CrawlerNpcStateSchema.extend({
           /** Slug of the SRD crawler bay this entry installs, e.g. "mech-bay". */
-          bayRef: z.string(),
+          bayRef: z.string()
         })
       )
       .optional(),
@@ -177,7 +177,7 @@ export const CrawlerSchema = z
      */
     maxSpOverride: z.number().int().nonnegative().optional(),
     createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    updatedAt: z.string().datetime()
   })
   .strict()
 

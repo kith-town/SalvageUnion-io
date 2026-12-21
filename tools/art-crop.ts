@@ -46,7 +46,7 @@ const ART_KEY = /^[a-z0-9-]+\/[a-z0-9-]+$/
 /** `schemaName/slug` for every entity flagged `hasArtwork`, as `getAssetUrl` derives it. */
 function artKeys(): string[] {
   const keys: string[] = []
-  for (const file of readdirSync(DATA).filter((name) => name.endsWith('.json'))) {
+  for (const file of readdirSync(DATA).filter(name => name.endsWith('.json'))) {
     const schemaName = file.replace(/\.json$/, '')
     const rows: unknown = JSON.parse(readFileSync(join(DATA, file), 'utf8'))
     if (!Array.isArray(rows)) continue

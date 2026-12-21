@@ -4,11 +4,11 @@ import { escapeHtml, renderGallery } from '../lib/galleryHtml'
 import type { GalleryPage, GallerySection } from '../lib/galleryPages'
 import { APP_BASE, GALLERY_SECTIONS, isAppPath, pageSlug } from '../lib/galleryPages'
 
-const ALL_PAGES = GALLERY_SECTIONS.flatMap((s) => s.pages)
+const ALL_PAGES = GALLERY_SECTIONS.flatMap(s => s.pages)
 
 describe('the page list', () => {
   test('every page has its own file stem', () => {
-    const slugs = GALLERY_SECTIONS.flatMap((s) => s.pages).map(pageSlug)
+    const slugs = GALLERY_SECTIONS.flatMap(s => s.pages).map(pageSlug)
     expect(new Set(slugs).size).toBe(slugs.length)
   })
 
@@ -26,7 +26,7 @@ describe('renderGallery', () => {
     pr: 7,
     base: 'http://localhost:4321',
     linkable: false,
-    capturedAt: '2026-10-12 09:00 UTC',
+    capturedAt: '2026-10-12 09:00 UTC'
   }
 
   test('shows only the pages that were shot, escaped, with the failures on top', () => {
@@ -37,7 +37,7 @@ describe('renderGallery', () => {
         sections: GALLERY_SECTIONS,
         shot: new Set([pageSlug(first)]),
         og: new Map([[pageSlug(first), { title: '<Contents>', image: true }]]),
-        failures: ['/x: answered 500'],
+        failures: ['/x: answered 500']
       },
       run
     )
@@ -59,26 +59,26 @@ describe('renderGallery, page by page', () => {
     base: 'http://site',
     linkable: true,
     capturedAt: 'then',
-    ...extra,
+    ...extra
   })
   const section = (pages: GalleryPage[]): GallerySection => ({
     id: 'one',
     title: 'One & only',
     tone: 'var(--rust)',
     intro: 'Intro <b>',
-    pages,
+    pages
   })
   const srdPage: GalleryPage = {
     path: '/chassis/',
     name: 'Chassis',
     note: 'A "note"',
-    chips: ['Art'],
+    chips: ['Art']
   }
   const appIn: GalleryPage = {
     path: '/build/pilots/new',
     name: 'New',
     note: '',
-    signedIn: true,
+    signedIn: true
   }
   const appOut: GalleryPage = { path: '/build/starter', name: 'Starter', note: '' }
   const render = (pages: GalleryPage[], r: GalleryRun, og = new Map()) =>
@@ -119,7 +119,7 @@ describe('renderGallery, page by page', () => {
 
   test('link previews: signed-out pages only, their og text, or the name and no image', () => {
     const og = new Map([
-      [pageSlug(appOut), { title: 'The app', description: 'Builder', image: true }],
+      [pageSlug(appOut), { title: 'The app', description: 'Builder', image: true }]
     ])
     const html = render([srdPage, appIn, appOut], run(), og)
     expect(html).toContain('Link previews <small>2 pages</small>')
@@ -152,7 +152,7 @@ describe('pageSlug', () => {
   })
 
   test('every section has pages, a unique id, and every page a note', () => {
-    const ids = GALLERY_SECTIONS.map((s) => s.id)
+    const ids = GALLERY_SECTIONS.map(s => s.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const s of GALLERY_SECTIONS) expect(s.pages.length).toBeGreaterThan(0)
     for (const p of ALL_PAGES) expect(p.note.length).toBeGreaterThan(0)

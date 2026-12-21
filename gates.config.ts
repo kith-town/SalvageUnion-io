@@ -229,11 +229,11 @@ export const CHECKS: readonly CheckSpec[] = [
     // file shrinks, delete it once within 600. Never raise one, never add one: split the file.
     overBudget: {
       'apps/discord-bot/src/gameCards.ts': 653,
-      'apps/web/src/build/npc/CrewBoard.tsx': 617,
+      'apps/web/src/build/npc/CrewBoard.tsx': 615,
       'apps/web/src/lib/rules/creation.ts': 713,
       'packages/gates/lib/statFidelity.ts': 780,
       'packages/gates/rules/stylingOwnership.ts': 610,
-      'tools/check-rules-fidelity.ts': 992,
+      'tools/check-rules-fidelity.ts': 990,
     },
     // ~65% of the 978 files scanned when the gate landed: a catastrophe floor.
     floor: 630,

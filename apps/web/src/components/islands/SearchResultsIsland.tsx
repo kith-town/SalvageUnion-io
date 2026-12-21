@@ -27,7 +27,7 @@ const LIMIT = 200
 /** A pattern's or a told rule's row groups under its kind, not its host's schema. */
 const ROW_GROUPS: Record<string, string> = {
   Pattern: islandsCopy('patternsGroup'),
-  Rule: islandsCopy('rulesGroup'),
+  Rule: islandsCopy('rulesGroup')
 }
 
 /** The kind a result is grouped under: its schema's plural, or a pattern's or rule's own. */
@@ -67,21 +67,21 @@ const COLUMNS: readonly LedgerColumn[] = [
     label: compositionsCopy('rng'),
     title: compositionsCopy('range'),
     kind: 'text',
-    phone: true,
+    phone: true
   },
   {
     key: 'dmg',
     label: compositionsCopy('dmg'),
     title: compositionsCopy('damage'),
     kind: 'text',
-    phone: true,
+    phone: true
   },
-  { key: 'cost', label: compositionsCopy('cost'), kind: 'text' },
+  { key: 'cost', label: compositionsCopy('cost'), kind: 'text' }
 ]
 
 /** A fact's compact value (`Close/Medium`, `4 SP`), or nothing. */
 function factOf(model: EntityFormModel, key: string): string {
-  const fact = model.facts.find((entry) => entry.key === key)
+  const fact = model.facts.find(entry => entry.key === key)
   return fact ? String(fact.shortValue ?? fact.value) : ''
 }
 
@@ -111,8 +111,8 @@ function rowOf(
       result.pattern?.kind ?? '',
       factOf(model, 'range'),
       factOf(model, 'damage'),
-      model.cost ?? '',
-    ],
+      model.cost ?? ''
+    ]
   }
 }
 
@@ -131,7 +131,7 @@ const LINE = { ...PROSE, margin: 0 } satisfies CSSProperties
 const SECTIONS = {
   display: 'flex',
   flexDirection: 'column',
-  gap: space[24],
+  gap: space[24]
 } satisfies CSSProperties
 
 type SearchResultsIslandProps = {
@@ -153,7 +153,7 @@ export function SearchResultsIsland({ search }: SearchResultsIslandProps = {}) {
     [ready, index, query]
   )
   const models = useMemo(
-    () => new Map<string, CompactSearchEntry['model']>(index.map((e) => [e.id, e.model])),
+    () => new Map<string, CompactSearchEntry['model']>(index.map(e => [e.id, e.model])),
     [index]
   )
 
@@ -213,7 +213,7 @@ export function SearchResultsIsland({ search }: SearchResultsIslandProps = {}) {
                     tone={first?.tone ?? 'ink'}
                     count={group.results.length}
                     columns={COLUMNS}
-                    rows={group.results.map((result) =>
+                    rows={group.results.map(result =>
                       rowOf(result, models.get(result.entityId), query)
                     )}
                   />

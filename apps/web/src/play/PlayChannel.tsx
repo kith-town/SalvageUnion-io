@@ -32,7 +32,7 @@ const BODY = {
   flexDirection: 'column',
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const P = { margin: 0 } satisfies CSSProperties
@@ -43,7 +43,7 @@ const ACTIONS = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 const CODE = { ...inlineCode(), whiteSpace: 'nowrap' } satisfies CSSProperties
@@ -66,7 +66,7 @@ export function PlayChannelDialog({
   owner,
   binding,
   mayBind = true,
-  pick,
+  pick
 }: PlayChannelDialogProps) {
   const { copied, flash } = useCopied()
   const whose =
@@ -74,7 +74,7 @@ export function PlayChannelDialog({
   return (
     <ModalShell
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={binding === null ? playCopy('connectADiscordChannel') : playCopy('discordChannel')}
@@ -87,7 +87,7 @@ export function PlayChannelDialog({
           <p style={P}>
             {playCopy('yourRollsPostToYourOwn', {
               whose,
-              dateTime: formatDateTime(binding.boundAt),
+              dateTime: formatDateTime(binding.boundAt)
             })}
           </p>
         ) : (

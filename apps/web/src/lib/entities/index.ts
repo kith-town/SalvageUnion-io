@@ -13,6 +13,6 @@ export {
   useNpcs,
   useOwnUnits,
   usePilots,
-  useSoftLinkList,
+  useSoftLinkList
 } from './entities'
 export { useHydrateEntities } from './useHydrateEntities'

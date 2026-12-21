@@ -23,9 +23,9 @@ const pilot = {
       name: 'Rex',
       systems: [],
       modules: [],
-      conditions: [],
-    },
-  ],
+      conditions: []
+    }
+  ]
 } as Pilot
 
 const REX: SheetChoice = {
@@ -33,7 +33,7 @@ const REX: SheetChoice = {
   id: 'pt-rex',
   name: 'Rex',
   yours: true,
-  host: { kind: 'pilot', id: 'pane-wren' },
+  host: { kind: 'pilot', id: 'pane-wren' }
 }
 
 beforeAll(async () => {

@@ -24,7 +24,7 @@ export const CHECKOUT_BROWSERS = join(CHECKOUT_ROOT, '.pw-browsers')
 export function headlessShell(dir = CHECKOUT_BROWSERS): string | undefined {
   if (!existsSync(dir)) return undefined
   for (const revision of readdirSync(dir)
-    .filter((d) => d.startsWith('chromium_headless_shell-'))
+    .filter(d => d.startsWith('chromium_headless_shell-'))
     .sort()
     .reverse()) {
     for (const platform of readdirSync(join(dir, revision))) {
@@ -59,6 +59,6 @@ export async function launchBrowser(options: LaunchOptions = {}) {
   const { chromium } = await import('@playwright/test')
   return chromium.launch({
     ...options,
-    executablePath: chromeExecutable(chromium.executablePath()),
+    executablePath: chromeExecutable(chromium.executablePath())
   })
 }

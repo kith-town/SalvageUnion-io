@@ -10,7 +10,7 @@ import {
   ChapterBand,
   capsLabel,
   HeaderMenu,
-  tokens,
+  tokens
 } from '../../components/index'
 import type { KeepAsFileActs } from './KeepAsFile'
 import { KeepAsFile } from './KeepAsFile'
@@ -33,7 +33,7 @@ import {
   stepNoteStyle,
   stepNumberStyle,
   stepTitleCaps,
-  stepTitleStyle,
+  stepTitleStyle
 } from './wizShellStyles.model'
 import { useWizTaught, WizTaughtContext } from './wizTaught.model'
 import '../../styles/build/wizard.css'
@@ -145,7 +145,7 @@ const railStepStyle = {
   gap: tokens.space[8],
   position: 'relative',
   textAlign: 'left',
-  zIndex: 1,
+  zIndex: 1
 } satisfies CSSProperties satisfies CSSProperties
 
 const railStepClickableStyle = { ...railStepStyle, cursor: 'pointer' } satisfies CSSProperties
@@ -156,7 +156,7 @@ const railTabStyle = {
   flexShrink: 0,
   fontFamily: tokens.font.cond,
   fontWeight: tokens.weight.bold,
-  placeItems: 'center',
+  placeItems: 'center'
 } satisfies CSSProperties
 
 /** A tab's size is `.su-wiz-rail-tab`'s: a notch on a phone, a number block
@@ -166,20 +166,20 @@ const railTabActiveStyle = {
   backgroundColor: tokens.color.ink,
   boxShadow: '0 0 0 4px var(--tone)',
   color: tokens.color.paper,
-  lineHeight: 1,
+  lineHeight: 1
 } satisfies CSSProperties
 
 const railTabDoneStyle = {
   ...railTabStyle,
   backgroundColor: tokens.color.ink,
-  color: tokens.color.pilot,
+  color: tokens.color.pilot
 } satisfies CSSProperties
 
 const railTabFutureStyle = {
   ...railTabStyle,
   backgroundColor: tokens.color.paper,
   boxShadow: 'inset 0 0 0 2.5px var(--color-ink)',
-  color: tokens.color.ink,
+  color: tokens.color.ink
 } satisfies CSSProperties
 
 /**
@@ -187,25 +187,25 @@ const railTabFutureStyle = {
  * its line height, and that is the rendered look. Don't add one.
  */
 const railLabelStyle = {
-  color: tokens.color.ink,
+  color: tokens.color.ink
 } satisfies CSSProperties
 const railLabelCaps = capsLabel({ tracking: 'snug' })
 
 const railLabelActiveStyle = {
   ...railLabelStyle,
-  fontSize: tokens.fontSize.caption,
+  fontSize: tokens.fontSize.caption
 } satisfies CSSProperties
 
 const railLabelDoneStyle = {
   ...railLabelStyle,
   fontSize: tokens.fontSize.chip,
-  opacity: 0.8,
+  opacity: 0.8
 } satisfies CSSProperties
 
 const railLabelFutureStyle = {
   ...railLabelStyle,
   fontSize: tokens.fontSize.chip,
-  opacity: 0.66,
+  opacity: 0.66
 } satisfies CSSProperties
 
 /** Connector-pipe rail entry — one step tab + label. */
@@ -215,7 +215,7 @@ function RailStep({
   active,
   done,
   clickable,
-  onClick,
+  onClick
 }: {
   label: string
   index: number
@@ -265,7 +265,7 @@ const pipeStyle = {
   left: tokens.space[4],
   position: 'absolute',
   top: tokens.space[4],
-  width: tokens.space[28],
+  width: tokens.space[28]
 } satisfies CSSProperties satisfies CSSProperties
 
 /** Shown from lg (`.su-wiz-rail-stub`). */
@@ -278,7 +278,7 @@ const pipeStubStyle = {
   justifyContent: 'center',
   left: tokens.space[4],
   position: 'absolute',
-  width: tokens.space[28],
+  width: tokens.space[28]
 } satisfies CSSProperties satisfies CSSProperties
 
 /** A CSS triangle: its borders are the arrowhead's geometry, not a frame weight. */
@@ -288,7 +288,7 @@ const arrowheadStyle = {
   borderTop: `14px solid ${tokens.color.paper}`, // design-tokens-ignore(raw-border-width): triangle geometry
   height: 0,
   marginTop: tokens.space[8],
-  width: 0,
+  width: 0
 } satisfies CSSProperties
 
 /**
@@ -302,7 +302,7 @@ function WizRail({
   active,
   reached,
   onStepClick,
-  unfilled = [],
+  unfilled = []
 }: Pick<WizShellProps, 'steps' | 'active' | 'onStepClick' | 'unfilled'> & { reached: number }) {
   return (
     <aside className="su-wiz-rail" data-print="hide">
@@ -376,7 +376,7 @@ export function WizShell({
   keepAsFile,
   prompt,
   noteTargetId,
-  focusId,
+  focusId
 }: WizShellProps) {
   const [confirmingCancel, setConfirmingCancel] = useState(false)
   const headingRef = useStepFocus(active, focusId)
@@ -463,7 +463,7 @@ export function WizShell({
               onEscape
                 ? [{ id: 'escape', label: buildWizardCopy('offRulesRow'), onSelect: onEscape }]
                 : [],
-              [{ id: 'cancel', label: buildWizardCopy('cancel'), onSelect: askCancel }],
+              [{ id: 'cancel', label: buildWizardCopy('cancel'), onSelect: askCancel }]
             ]}
           />
         </span>
@@ -579,7 +579,7 @@ export function WizShell({
               >
                 {prompt?.text ??
                   buildWizardCopy('nextReason', {
-                    reason: String(footerNote).replace(/ to continue$/, ''),
+                    reason: String(footerNote).replace(/ to continue$/, '')
                   })}
                 <ChevronDown aria-hidden="true" size={tokens.iconSize.mini} />
               </Button>

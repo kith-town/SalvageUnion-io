@@ -41,7 +41,7 @@ function slot(markup: string) {
   return createElement('astro-slot', {
     suppressHydrationWarning: true,
     // biome-ignore lint/security/noDangerouslySetInnerHtml: Astro's own slot element, test markup
-    dangerouslySetInnerHTML: { __html: markup },
+    dangerouslySetInnerHTML: { __html: markup }
   })
 }
 
@@ -64,7 +64,7 @@ function serve<P extends object>(
       })
       // The restore runs in a microtask after the commit; let its update land.
       await act(async () => {})
-    },
+    }
   }
 }
 
@@ -81,7 +81,7 @@ function Field() {
   return (
     <label>
       Find
-      <input type="text" name="q" value={value} onChange={(e) => setValue(e.target.value)} />
+      <input type="text" name="q" value={value} onChange={e => setValue(e.target.value)} />
       <output>{value}</output>
     </label>
   )
@@ -149,7 +149,7 @@ describe('clientSwap', () => {
 describe('clientSwap prepare', () => {
   test('swaps only once what the first render needs is in, then says so', async () => {
     let release = () => {}
-    const ready = new Promise<void>((resolve) => {
+    const ready = new Promise<void>(resolve => {
       release = resolve
     })
     const seen: string[] = []
@@ -164,7 +164,7 @@ describe('clientSwap prepare', () => {
       await ready
     })
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await new Promise(resolve => setTimeout(resolve, 0))
     })
     expect(seen).toEqual(['OUTPUT'])
   })

@@ -43,7 +43,7 @@ const LENGTH_LITERAL = /(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em)(?![\w-])/
 /** The non-zero length literals a value spells outside its tokens. */
 function lengthLiterals(value: string): string[] {
   return (outsideTokens(value).match(LENGTH_LITERAL) ?? []).filter(
-    (lit) => Number.parseFloat(lit) !== 0
+    lit => Number.parseFloat(lit) !== 0
   )
 }
 
@@ -86,7 +86,7 @@ export const keepLengthLiteral = (match: string) => {
  */
 export function declaration(css: string, js: string): RegExp {
   return new RegExp(
-    `(?<![\\w-])(?:${js})\\s*:\\s*(?:'[^'\\n]*'|"[^"\\n]*"|\`[^\`\\n]*\`|-?(?:\\d+\\.?\\d*|\\.\\d+)(?=\\s*(?:[,}]|$)))|(?<![\\w-])(?:${css})\\s*:\\s*(?!['"\`])(?:(?!,\\s*[\\w-]+\\s*:)[^;{}\\n])+`,
+    `(?<![\\w-])(?:${js})\\s*:\\s*(?:'[^'\\n]*'|"[^"\\n]*"|\`[^\`\\n]*\`|-?(?:\\d+\\.?\\d*|\\.\\d+)(?=\\s*(?:[,}]|/[/*]|$)))|(?<![\\w-])(?:${css})\\s*:\\s*(?!['"\`])(?:(?!,\\s*[\\w-]+\\s*:)[^;{}\\n])+`,
     'g'
   )
 }
@@ -105,7 +105,7 @@ export function castsShadow(value: string): boolean {
     prev = out
     out = out.replace(/[a-z][\w-]*\([^()]*\)/gi, ' ')
   } while (out !== prev)
-  return out.split(',').some((layer) => {
+  return out.split(',').some(layer => {
     const lengths =
       layer
         .replace(/\binset\b/, ' ')

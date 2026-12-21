@@ -22,7 +22,7 @@ const CHIPS = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[6],
+  gap: tokens.space[6]
 } satisfies CSSProperties
 
 type CrawlerReviewStepProps = {
@@ -52,7 +52,7 @@ export function CrawlerReviewStep({
   techLevel,
   selectedType,
   systems,
-  submitError,
+  submitError
 }: CrawlerReviewStepProps) {
   // Label-first chips (ruleset §3.7): each Scrap tier as `T1 | 3`, the
   // crawler sheet's storage labels.
@@ -65,7 +65,7 @@ export function CrawlerReviewStep({
   const sp = techLevel
     ? crawlerMaxSPParts({
         techLevel: techLevel.techLevel,
-        type: form.type ?? undefined,
+        type: form.type ?? undefined
       })
     : undefined
   const spChip = sp ? (
@@ -78,7 +78,7 @@ export function CrawlerReviewStep({
           ? crawlerCopy('typeBonusStartsAtFull', {
               base: sp.base,
               typeBonus: sp.typeBonus,
-              total: sp.total,
+              total: sp.total
             })
           : crawlerCopy('startsAtFull')
       }
@@ -86,12 +86,12 @@ export function CrawlerReviewStep({
   ) : null
 
   const crewNames = Object.values(form.crew)
-    .map((entry) => entry.name?.trim())
+    .map(entry => entry.name?.trim())
     .filter((name): name is string => !!name && name.length > 0)
 
   const isAugmented = selectedType?.name === 'Augmented'
   const abilities = resolveCrawlerTypeAbilities(form.type ?? undefined)
-  const crew = crewNames.map((name) => unitRowModel({ kind: 'npc', name }))
+  const crew = crewNames.map(name => unitRowModel({ kind: 'npc', name }))
 
   return (
     // The review's one form: the recap and the weapons as a Ledger down the

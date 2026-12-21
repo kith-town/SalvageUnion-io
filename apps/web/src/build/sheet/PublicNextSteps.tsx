@@ -19,7 +19,7 @@ const STEPS = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[12],
-  justifyContent: 'center',
+  justifyContent: 'center'
 } satisfies CSSProperties
 
 export function PublicNextSteps() {

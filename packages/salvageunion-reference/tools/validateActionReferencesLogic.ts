@@ -29,7 +29,7 @@ const ACTION_REFERENCING_FILES = [
   'npcs.json',
   'squads.json',
   'chassis.json',
-  'vehicles.json',
+  'vehicles.json'
 ]
 
 function findSimilarAction(
@@ -59,10 +59,10 @@ export function findActionReferenceErrors(
   const errors: ActionReferenceError[] = []
 
   const actions = (filesByName['actions.json'] ?? []) as Record<string, unknown>[]
-  const actionNames = new Set(actions.map((a) => (a.name as string) || ''))
+  const actionNames = new Set(actions.map(a => (a.name as string) || ''))
 
   const actionNamesLower = new Map<string, string>()
-  actions.forEach((a) => {
+  actions.forEach(a => {
     const name = (a.name as string) || ''
     actionNamesLower.set(name.toLowerCase(), name)
   })
@@ -86,7 +86,7 @@ export function findActionReferenceErrors(
                 field,
                 referencedName: actionName,
                 message: `Action "${actionName}" not found in actions.json`,
-                suggestion: suggestion ? `Did you mean "${suggestion}"?` : undefined,
+                suggestion: suggestion ? `Did you mean "${suggestion}"?` : undefined
               })
             }
           }
@@ -115,7 +115,7 @@ export function findActionReferenceErrors(
                 field: 'chassisAbilities',
                 referencedName: abilityName,
                 message: `Chassis ability "${abilityName}" not found in actions.json`,
-                suggestion: suggestion ? `Did you mean "${suggestion}"?` : undefined,
+                suggestion: suggestion ? `Did you mean "${suggestion}"?` : undefined
               })
             }
           }

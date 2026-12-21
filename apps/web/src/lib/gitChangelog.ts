@@ -31,7 +31,7 @@ export function changelogFromLog(log: string): ChangelogEntry[] {
   for (const line of log.split('\n')) {
     const [date, subject] = line.split('\t')
     const match = subject?.match(SUBJECT)
-    if (!date || !match?.[1]?.split(',').some((s) => SCOPES.includes(s))) continue
+    if (!date || !match?.[1]?.split(',').some(s => SCOPES.includes(s))) continue
     const pr = match[3]
     const item = pr ? `${match[2]} ([#${pr}](${REPO}/pull/${pr}))` : (match[2] ?? '')
     const day = byDate.get(date)

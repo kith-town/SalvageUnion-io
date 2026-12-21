@@ -27,10 +27,10 @@ function modelOf(entity: PoolEntity): EntityModel | null {
 }
 
 function fact(model: EntityModel, key: string): string {
-  const found = model.facts.find((entry) => entry.key === key)
+  const found = model.facts.find(entry => entry.key === key)
   if (found) return String(found.value)
   // A custom weapon prints its range and damage as keyword values.
-  const keyword = model.traits.find((trait) => trait.name.toLowerCase() === key)
+  const keyword = model.traits.find(trait => trait.name.toLowerCase() === key)
   return keyword?.param ? String(keyword.param) : ''
 }
 
@@ -39,7 +39,7 @@ function fact(model: EntityModel, key: string): string {
  * own and its attack's (a weapon System's Melee is its action's).
  */
 export function carriedTraits(entity: PoolEntity): string[] {
-  const names = new Set((entity.traits ?? []).map((trait) => trait.type))
+  const names = new Set((entity.traits ?? []).map(trait => trait.type))
   const model = modelOf(entity)
   if (model) for (const name of entityTraitNames(model)) names.add(name)
   return [...names]
@@ -56,7 +56,7 @@ export function rowFacts(entity: PoolEntity): RowFact[] {
   if (typeof systemSlots === 'number' && typeof moduleSlots === 'number') {
     return [
       { key: 'sys', label: compositionsCopy('rowSys'), value: String(systemSlots), always: true },
-      { key: 'mod', label: compositionsCopy('rowMod'), value: String(moduleSlots), always: true },
+      { key: 'mod', label: compositionsCopy('rowMod'), value: String(moduleSlots), always: true }
     ]
   }
   const sv = (entity as { salvageValue?: unknown }).salvageValue
@@ -82,5 +82,5 @@ export function rowFacts(entity: PoolEntity): RowFact[] {
 export function namedBy(entity: { name: string }, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const name = entity.name.toLowerCase()
-  return words.length > 0 && words.every((word) => name.includes(word))
+  return words.length > 0 && words.every(word => name.includes(word))
 }

@@ -49,7 +49,7 @@ describe('CardRollTable', () => {
     )
     const rows = screen.getAllByRole('listitem')
     expect(rows.length).toBe(5)
-    const marked = rows.filter((row) => row.getAttribute('aria-current') === 'true')
+    const marked = rows.filter(row => row.getAttribute('aria-current') === 'true')
     expect(marked).toHaveLength(1)
     expect(marked[0]?.textContent).toContain('Rolled 14')
   })
@@ -125,13 +125,13 @@ describe('CardRollTable', () => {
     render(
       <CardRollTable table={coreMechanic()} name="Core Mechanic" size="compact" disabled={false} />
     )
-    const fills = screen.getAllByRole('listitem').map((row) => row.style.backgroundColor)
+    const fills = screen.getAllByRole('listitem').map(row => row.style.backgroundColor)
     expect(fills).toEqual([
       'var(--color-paper)',
       'var(--su-roll-band)',
       'var(--color-paper)',
       'var(--su-roll-band)',
-      'var(--color-paper)',
+      'var(--color-paper)'
     ])
     const instrument = screen.getAllByRole('listitem')[0]?.closest('.su-roll') as HTMLElement
     expect(instrument.style.getPropertyValue('--su-roll-band')).toBe('var(--color-band-cream)')
@@ -147,7 +147,7 @@ describe('CardRollTable', () => {
         tone="var(--color-pilot)"
       />
     )
-    const fills = screen.getAllByRole('listitem').map((row) => row.style.backgroundColor)
+    const fills = screen.getAllByRole('listitem').map(row => row.style.backgroundColor)
     expect(fills[0]).toBe('var(--color-paper)')
     expect(fills[1]).toBe('var(--su-roll-band)')
     const instrument = screen.getAllByRole('listitem')[0]?.closest('.su-roll') as HTMLElement

@@ -23,7 +23,7 @@ export const renameItem = (
 ): HeaderMenuItem => ({
   id: 'rename',
   label: buildShelvesCopy('renameMenu'),
-  onSelect: open ? () => open(subject) : undefined,
+  onSelect: open ? () => open(subject) : undefined
 })
 
 /**
@@ -38,5 +38,5 @@ export const deleteItem = (
   id: 'delete',
   label: buildShelvesCopy(undoable ? 'deleteNow' : 'deleteMenu'),
   tone: 'danger',
-  onSelect,
+  onSelect
 })

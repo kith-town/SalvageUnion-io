@@ -111,8 +111,8 @@ export type ExportSource = {
 function r2Source(bucket: string): ExportSource {
   const client = r2Client(credentialsFromEnv(), bucket)
   return {
-    list: (prefix) => listObjects(client, prefix),
-    bytes: (key) => client.file(key).bytes(),
+    list: prefix => listObjects(client, prefix),
+    bytes: key => client.file(key).bytes()
   }
 }
 
@@ -122,7 +122,7 @@ export async function main(
   {
     connect = r2Source,
     log = console.log,
-    error = console.error,
+    error = console.error
   }: {
     connect?: (bucket: string) => ExportSource
     log?: (line: string) => void
@@ -213,8 +213,8 @@ export async function main(
 
 if (import.meta.main) {
   main().then(
-    (code) => process.exit(code),
-    (err) => {
+    code => process.exit(code),
+    err => {
       console.error(`\n✗ ${(err as Error).message}`)
       process.exit(1)
     }

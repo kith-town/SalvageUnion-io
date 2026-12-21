@@ -12,7 +12,7 @@ export function useWithdrawProposal(gameId: string): (opId: string) => void {
   const withdraw = useTableAct('ops.withdraw', gameId)
   const action = useServerAction((opId: string) => withdraw({ opId }), {
     failure: mediatorCopy('couldNotWithdraw'),
-    toastId: 'proposal-withdraw',
+    toastId: 'proposal-withdraw'
   })
-  return (opId) => void action.run(opId)
+  return opId => void action.run(opId)
 }

@@ -26,7 +26,7 @@ import type {
   MechSnapshot,
   PilotSnapshot,
   SoftWarning,
-  SoftWarningContext,
+  SoftWarningContext
 } from 'salvageunion-reference/rules'
 import { evaluateSoftWarnings as defaultEvaluate } from 'salvageunion-reference/rules'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
@@ -111,7 +111,7 @@ export function useSoftWarnings<T extends Exclude<EntityKind, 'npc'>>(
     toSnapshot,
     meta = LIVE_SHEET_MANUAL,
     evaluate = defaultEvaluate,
-    store = useUnits,
+    store = useUnits
   } = opts
 
   const storeState = store()
@@ -139,7 +139,7 @@ export function useSoftWarnings<T extends Exclude<EntityKind, 'npc'>>(
 
     const ctx: SoftWarningContext = {
       entityType,
-      ...context,
+      ...context
     }
 
     const computed = evaluate(toSnapshot(before), toSnapshot(after), ctx)

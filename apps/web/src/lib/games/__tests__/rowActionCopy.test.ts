@@ -13,8 +13,8 @@ describe('rowActionCopy', () => {
         name: 'Vex Arlo',
         kind: 'pilot',
         from: 'Union Crawler #430',
-        to: { kind: 'shelf' },
-      }),
+        to: { kind: 'shelf' }
+      })
     ]
     for (const copy of mentions) {
       expect(said(copy)).toContain('your Training Bay')
@@ -37,7 +37,7 @@ describe('rowActionCopy', () => {
           name: 'X',
           kind: 'pilot',
           from: 'Tenacity',
-          to: { kind: 'game', name: 'The Long Haul' },
+          to: { kind: 'game', name: 'The Long Haul' }
         })
       )
     ).toContain('Their crawler assignment in Tenacity is cleared')
@@ -50,8 +50,8 @@ describe('rowActionCopy', () => {
       game: 'Union Crawler #430',
       cleared: [
         { type: 'pilot-to-crawler', other: { kind: 'crawler', name: 'Big Sal' } },
-        { type: 'mech-to-pilot', other: { kind: 'mech', name: 'Thresher' } },
-      ],
+        { type: 'mech-to-pilot', other: { kind: 'mech', name: 'Thresher' } }
+      ]
     })
     expect(copy.title).toBe('Move Mira Cole into Union Crawler #430?')
     // The pairing first, then the crew, whatever order the links came in.
@@ -59,7 +59,7 @@ describe('rowActionCopy', () => {
       'Mira Cole joins Union Crawler #430’s roster.',
       'Their pairing with Thresher (still in your Training Bay) is cleared.',
       'They leave Big Sal’s crew.',
-      'You can move them back to your Training Bay later, but you’ll need to make those assignments again.',
+      'You can move them back to your Training Bay later, but you’ll need to make those assignments again.'
     ])
     expect(copy.confirmLabel).toBe('Move')
 
@@ -67,7 +67,7 @@ describe('rowActionCopy', () => {
       name: 'Thresher',
       kind: 'mech',
       game: 'Union Crawler #430',
-      cleared: [{ type: 'mech-to-crawler', other: { kind: 'crawler', name: 'Big Sal' } }],
+      cleared: [{ type: 'mech-to-crawler', other: { kind: 'crawler', name: 'Big Sal' } }]
     })
     expect(mech.body).toContain('It leaves Big Sal’s crew.')
     expect(said(mech)).toContain('make that assignment again')
@@ -80,7 +80,7 @@ describe('rowActionCopy', () => {
       enter([
         { type: 'pilot-to-crawler', other: { kind: 'pilot', name: 'Mira Cole' } },
         { type: 'pilot-to-crawler', other: { kind: 'pilot', name: 'Vex Arlo' } },
-        { type: 'mech-to-crawler', other: { kind: 'mech', name: 'Thresher' } },
+        { type: 'mech-to-crawler', other: { kind: 'mech', name: 'Thresher' } }
       ]).body[1]
     ).toBe('Mira Cole, Vex Arlo and Thresher (still in your Training Bay) leave its crew.')
     expect(
@@ -95,13 +95,13 @@ describe('rowActionCopy', () => {
       game: null,
       cleared: [
         { type: 'mech-to-pilot', other: { kind: 'mech', name: null } },
-        { type: 'pilot-to-crawler', other: { kind: 'crawler', name: null } },
-      ],
+        { type: 'pilot-to-crawler', other: { kind: 'crawler', name: null } }
+      ]
     })
     expect(copy.title).toBe('Move Mira Cole into this Game?')
     expect(copy.body.slice(1, 3)).toEqual([
       'Their pairing with a mech is cleared.',
-      'They leave their crawler’s crew.',
+      'They leave their crawler’s crew.'
     ])
     expect(
       ROW_ACTION_COPY.enterGame({
@@ -110,8 +110,8 @@ describe('rowActionCopy', () => {
         game: 'Tenacity',
         cleared: [
           { type: 'pilot-to-crawler', other: { kind: 'pilot', name: 'Mira Cole' } },
-          { type: 'mech-to-crawler', other: { kind: 'mech', name: null } },
-        ],
+          { type: 'mech-to-crawler', other: { kind: 'mech', name: null } }
+        ]
       }).body[1]
     ).toBe('Mira Cole (still in your Training Bay) and 1 more leave its crew.')
   })
@@ -125,7 +125,7 @@ describe('rowActionCopy', () => {
       name: 'Iron Mongrel',
       kind: 'mech',
       from: null,
-      to: { kind: 'game', name: null },
+      to: { kind: 'game', name: null }
     })
     expect(copy.title).toBe('Move Iron Mongrel to another Game?')
     expect(copy.body[0]).toContain('leaves this Game’s roster')
@@ -142,7 +142,7 @@ describe('rowActionCopy', () => {
     expect(alone.title).toBe('Delete Warlord Vex?')
     expect(alone.tone).toBe('danger')
     expect(alone.body).toEqual([
-      'This cannot be undone. Warlord Vex will be removed from your Mediator’s Kit.',
+      'This cannot be undone. Warlord Vex will be removed from your Mediator’s Kit.'
     ])
     const one = ROW_ACTION_COPY.deleteNpc('Warlord Vex', ['The Relay'])
     expect(one.body[1]).toBe('Warlord Vex is in The Relay, and will be removed from it.')
@@ -167,8 +167,8 @@ describe('rowActionCopy', () => {
         name: 'Vex Arlo',
         kind: 'pilot',
         game: 'Tenacity',
-        cleared: [{ type: 'mech-to-pilot', other: { kind: 'mech', name: 'Thresher' } }],
-      }),
+        cleared: [{ type: 'mech-to-pilot', other: { kind: 'mech', name: 'Thresher' } }]
+      })
     ]) {
       expect(copy.tone).toBe('danger')
     }

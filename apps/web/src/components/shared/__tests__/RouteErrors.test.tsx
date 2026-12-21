@@ -5,7 +5,7 @@ import {
   createRoute,
   createRouter,
   Outlet,
-  RouterProvider,
+  RouterProvider
 } from '@tanstack/react-router'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { crashDetails } from '../../../lib/reportIssue'
@@ -70,7 +70,7 @@ describe('a crash in one route leaves the app standing', () => {
           <Outlet />
         </>
       ),
-      errorComponent: RootErrorComponent,
+      errorComponent: RootErrorComponent
     })
     const pageRoute = createRoute({
       getParentRoute: () => rootRoute,
@@ -78,12 +78,12 @@ describe('a crash in one route leaves the app standing', () => {
       component: () => {
         if (state.fail) throw new Error('route boom')
         return <p>The sheet</p>
-      },
+      }
     })
     const router = createRouter({
       routeTree: rootRoute.addChildren([pageRoute]),
       history: createMemoryHistory({ initialEntries: ['/'] }),
-      defaultErrorComponent: RouteErrorComponent,
+      defaultErrorComponent: RouteErrorComponent
     })
     render(<RouterProvider router={router} />)
   }
@@ -125,7 +125,7 @@ describe('a crash screen’s report', () => {
     const clipboard = navigator.clipboard
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
-      value: { writeText: async (text: string) => void written.push(text) },
+      value: { writeText: async (text: string) => void written.push(text) }
     })
     try {
       render(<RootErrorComponent error={new TypeError('boom')} reset={() => {}} info={undefined} />)

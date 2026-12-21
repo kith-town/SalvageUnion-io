@@ -15,9 +15,9 @@ describe('findTerms', () => {
     const terms = findTerms(
       "took a Reactor Overheat last turn, so we're Vulnerable now?? what does that do"
     )
-    expect(terms.map((t) => [t.hit.entity.name, t.matched, t.row])).toEqual([
+    expect(terms.map(t => [t.hit.entity.name, t.matched, t.row])).toEqual([
       ['Reactor Overload', 'Reactor Overheat', '11-19'],
-      ['Vulnerable', 'Vulnerable', undefined],
+      ['Vulnerable', 'Vulnerable', undefined]
     ])
   })
 
@@ -30,14 +30,14 @@ describe('findTerms', () => {
   test('a name kinds share means what the SRD links it to (nameRefIndex)', () => {
     // A system before the roll table named for it, a keyword before its guide,
     // gear before the ability that grants it.
-    const kinds = findTerms('the Mechapult ran hot on Heat, so grab the Wingsuit').map((t) => [
+    const kinds = findTerms('the Mechapult ran hot on Heat, so grab the Wingsuit').map(t => [
       t.hit.schemaName,
-      t.hit.entity.name,
+      t.hit.entity.name
     ])
     expect(kinds).toEqual([
       ['systems', 'Mechapult'],
       ['keywords', 'Heat'],
-      ['equipment', 'Wingsuit'],
+      ['equipment', 'Wingsuit']
     ])
   })
 
@@ -50,13 +50,13 @@ describe('findTerms', () => {
   })
 
   test('a possessive names the term', () => {
-    expect(findTerms("the Mule's legs are gone").map((t) => t.hit.entity.name)).toEqual(['Mule'])
+    expect(findTerms("the Mule's legs are gone").map(t => t.hit.entity.name)).toEqual(['Mule'])
   })
 
   test('each entry once, at most five', () => {
     const terms = findTerms('Mule Mule Mule Goliath Vulnerable Hacking Scrapper Atlas Mule')
     expect(terms.length).toBeLessThanOrEqual(5)
-    expect(new Set(terms.map((t) => t.hit.entity.id)).size).toBe(terms.length)
+    expect(new Set(terms.map(t => t.hit.entity.id)).size).toBe(terms.length)
   })
 })
 
@@ -66,7 +66,7 @@ describe('lookUpMessageContainer', () => {
     const text = cardText(data)
     expect(text).toContain("-# FOUND IN ROOK'S MESSAGE (1)")
     expect(text).toContain('### [Vulnerable](https://salvageunion.io/traits/vulnerable/)')
-    const row = data.blocks.find((block) => block.kind === 'section')
+    const row = data.blocks.find(block => block.kind === 'section')
     expect(row?.kind === 'section' ? row.button?.label : undefined).toBe('Post to channel')
   })
 
@@ -78,7 +78,7 @@ describe('lookUpMessageContainer', () => {
 describe('lookUpMessageCommand', () => {
   test('answers only the person who asked', async () => {
     const { interaction, replies } = fakeExecute({
-      targetMessage: { content: 'the Mule is great', author: 'Rook' },
+      targetMessage: { content: 'the Mule is great', author: 'Rook' }
     })
     await lookUpMessageCommand.execute(interaction)
     expect(replies[0]?.flags).toBe(MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral)

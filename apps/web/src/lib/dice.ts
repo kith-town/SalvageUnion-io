@@ -21,7 +21,7 @@ import { d20ForTable } from 'salvageunion-reference'
 import type { Roll } from 'salvageunion-reference/rules'
 
 /** One die of `sides` faces, from 1 to `sides`, rolled by @randsum/roller. */
-export const rollDie: Roll = (sides) => roll({ sides }).total
+export const rollDie: Roll = sides => roll({ sides }).total
 
 /** One d20, rolled by @randsum/roller. */
 export function rollD20(): number {
@@ -44,8 +44,8 @@ export async function namedTableDice(RollTables: (typeof Reference)['RollTables'
   const { roll } = await import('@randsum/games/salvageunion')
   const tables = RollTables.all()
   return {
-    names: Object.freeze(tables.filter((t) => t.indexable === true).map((t) => t.name)),
-    rollTable: (tableName) => roll({ tableName, tables }),
+    names: Object.freeze(tables.filter(t => t.indexable === true).map(t => t.name)),
+    rollTable: tableName => roll({ tableName, tables })
   }
 }
 
@@ -63,7 +63,7 @@ function loadTableDice(): Promise<TableDice> {
       await SalvageUnionReference.preload(['roll-tables'])
       return namedTableDice(SalvageUnionReference.RollTables)
     })
-    .then((named) => ({ ...named, rollD20 }))
+    .then(named => ({ ...named, rollD20 }))
     .catch((error: unknown) => {
       // A failed chunk load must not poison every later roll.
       loading = undefined
@@ -96,7 +96,7 @@ export async function rollForTable(
 ): Promise<Roll> {
   const d20 = await dieForTable(tableName)
   let plain = plainD20s
-  return (sides) => {
+  return sides => {
     if (sides !== 20) return rollDie(sides)
     if (plain > 0) {
       plain -= 1

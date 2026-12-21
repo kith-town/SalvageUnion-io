@@ -9,7 +9,7 @@ import {
   CAPS_RULES,
   chromeTokens,
   LOADING_ATOMS,
-  scanChromeSources,
+  scanChromeSources
 } from '../rules/chromeTokens'
 import { ENTITY_FRAME_STYLE_FILES } from '../rules/entityFrames'
 import { SLIDESHOW } from '../rules/slideshow'
@@ -22,12 +22,12 @@ import { Exited, trapExit } from './trapExit'
  */
 
 const scan = (rel: string, text: string) => scanChromeSources(new Map([[rel, text]]))
-const lines = (found: ReturnType<typeof scan>, id: string) => found[id]?.map((f) => f.line)
+const lines = (found: ReturnType<typeof scan>, id: string) => found[id]?.map(f => f.line)
 
 describe('chrome tokens rule set', () => {
   test('every rule is zero, the entity-frame-ink rule (R38) too', () => {
     expect(chromeTokens.id).toBe('chrome-tokens')
-    expect(chromeTokens.rules.filter((r) => r.mode !== 'zero').map((r) => r.id)).toEqual([])
+    expect(chromeTokens.rules.filter(r => r.mode !== 'zero').map(r => r.id)).toEqual([])
   })
 })
 
@@ -42,16 +42,16 @@ describe('parseCss', () => {
         "    content: 'x;y';",
         '    color: red;',
         '  }',
-        '}',
+        '}'
       ].join('\n')
     )
-    expect(blocks.map((b) => [b.line, b.header])).toEqual([
+    expect(blocks.map(b => [b.line, b.header])).toEqual([
       [2, '@media (width >= 40rem)'],
-      [3, '.a, .b'],
+      [3, '.a, .b']
     ])
-    expect(decls.map((d) => [d.line, d.prop, d.context])).toEqual([
+    expect(decls.map(d => [d.line, d.prop, d.context])).toEqual([
       [5, 'content', ['@media (width >= 40rem)', '.a, .b']],
-      [6, 'color', ['@media (width >= 40rem)', '.a, .b']],
+      [6, 'color', ['@media (width >= 40rem)', '.a, .b']]
     ])
     expect(decls[0]?.siblings.length).toBe(2)
   })
@@ -69,7 +69,7 @@ describe('parseCss', () => {
       'const b = 1 /* gone',
       'still gone */ + 2',
       'const c = `/* kept */`',
-      '/* never closed',
+      '/* never closed'
     ].join('\n')
     const out = blankScriptComments(text)
     expect(out.length).toBe(text.length)
@@ -78,7 +78,7 @@ describe('parseCss', () => {
       'const b = 1        ',
       '              + 2',
       'const c = `/* kept */`',
-      '               ',
+      '               '
     ])
   })
 })
@@ -91,7 +91,7 @@ describe('chrome-tokens/item-grid', () => {
         '.a { grid-template-columns: repeat(3, minmax(0, 1fr)); }',
         '.b { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }',
         '.c { grid-template-columns: 1fr auto; }',
-        '.d { grid-template-columns: repeat(1, 1fr); }',
+        '.d { grid-template-columns: repeat(1, 1fr); }'
       ].join('\n')
     )
     expect(lines(css, 'item-grid')).toEqual([1, 2])
@@ -128,7 +128,7 @@ describe('chrome-tokens/left-rail', () => {
       [
         '.a { border-left: 3px solid var(--color-pilot); }',
         '.b { border-inline-start: var(--bw-chrome) solid; }',
-        '.c { border-left-width: 2px; border: 1px solid; }',
+        '.c { border-left-width: 2px; border: 1px solid; }'
       ].join('\n')
     )
     expect(lines(css, 'left-rail')).toEqual([1, 2, 3])
@@ -147,7 +147,7 @@ describe('chrome-tokens/left-rail', () => {
         '.b { border-left: 1px solid red; border-right: 1px solid blue; }',
         '.c + .c { border-left: 1px solid; }',
         '.d > * ~ .e, .f + .f { border-left: 1px solid; }',
-        '/* .g { border-left: 3px solid; } */',
+        '/* .g { border-left: 3px solid; } */'
       ].join('\n')
     )
     expect(css['left-rail']).toEqual([])
@@ -159,7 +159,7 @@ describe('chrome-tokens/left-rail', () => {
         '  borderRightWidth: frameWidth,',
         '}',
         "// borderLeft: '3px solid'",
-        'const NONE = { borderLeft: 0, borderLeftColor: color.ink }',
+        'const NONE = { borderLeft: 0, borderLeftColor: color.ink }'
       ].join('\n')
     )
     expect(tsx['left-rail']).toEqual([])
@@ -180,7 +180,7 @@ describe('chrome-tokens/left-rail', () => {
         '.a { border-left: 3px solid; } /* design-tokens-ignore(left-rail): reason */',
         '.b { border-left: 3px solid; }',
         '.c { border-left: 3px solid; } /* design-tokens-ignore: no rule named */',
-        '.d { border-left: 3px solid; } /* design-tokens-ignore(dashed): another rule */',
+        '.d { border-left: 3px solid; } /* design-tokens-ignore(dashed): another rule */'
       ].join('\n')
     )
     expect(lines(css, 'left-rail')).toEqual([2, 3, 4])
@@ -195,7 +195,7 @@ describe('chrome-tokens/dashed', () => {
         '.a { border-style: dashed; }',
         '.b { outline: 2px dashed; }',
         '.su-edit-cue:focus-within { outline-style: dashed; }',
-        '.c { border-style: solid; text-decoration: underline dotted; }',
+        '.c { border-style: solid; text-decoration: underline dotted; }'
       ].join('\n')
     )
     expect(lines(css, 'dashed')).toEqual([1, 2, 3])
@@ -205,7 +205,7 @@ describe('chrome-tokens/dashed', () => {
         "const A = { borderStyle: 'dashed' }",
         "const B = { borderTop: on ? '1px dashed red' : '1px solid red' }",
         '<Badge shape="stamp" surface="dashed">x</Badge>',
-        "const C = { borderStyle: 'solid' } // a dashed rule",
+        "const C = { borderStyle: 'solid' } // a dashed rule"
       ].join('\n')
     )
     expect(lines(tsx, 'dashed')).toEqual([1, 2, 3])
@@ -220,14 +220,14 @@ describe('chrome-tokens/dashed', () => {
         '.frame[data-reference] { border-style: dashed; }',
         '.su-field__write-cue { border-style: dashed; }',
         '.su-edit-cue:hover { outline-style: dashed; }',
-        '@media (hover: hover) { .su-btn--pencil { border-style: dashed; } }',
+        '@media (hover: hover) { .su-btn--pencil { border-style: dashed; } }'
       ].join('\n')
     )
     expect(css.dashed).toEqual([])
     for (const file of [
       'apps/web/src/components/atoms/SlotGrid.tsx',
       'apps/web/src/components/atoms/Field.tsx',
-      'apps/web/src/components/referenceEntity/card/cardChrome.ts',
+      'apps/web/src/components/referenceEntity/card/cardChrome.ts'
     ]) {
       expect(scan(file, "const A = { borderStyle: 'dashed' }").dashed).toEqual([])
     }
@@ -242,7 +242,7 @@ describe('motion: chrome-tokens/raw-duration, raw-easing, motion-loop', () => {
         '.a { transition: color 120ms var(--ease); }',
         '.b { transition-duration: .3s; transition-timing-function: var(--ease); }',
         '.c { animation: spin 1.4s var(--ease) infinite; }',
-        '.d { transition: color var(--dur-fast) var(--ease); transition-delay: 0ms; }',
+        '.d { transition: color var(--dur-fast) var(--ease); transition-delay: 0ms; }'
       ].join('\n')
     )
     expect(lines(css, 'raw-duration')).toEqual([1, 2, 3])
@@ -263,7 +263,7 @@ describe('motion: chrome-tokens/raw-duration, raw-easing, motion-loop', () => {
         '.d { transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }',
         '.e { transition: none; }',
         '.f { transition-duration: var(--dur-fast); transition-timing-function: var(--ease); }',
-        '.g { --ease: x; }',
+        '.g { --ease: x; }'
       ].join('\n')
     )
     expect(lines(css, 'raw-easing')).toEqual([1, 2, 3, 4])
@@ -275,7 +275,7 @@ describe('motion: chrome-tokens/raw-duration, raw-easing, motion-loop', () => {
         'const C = { transitionDuration: duration.fast }',
         'const D = { transitionDuration: duration.fast, transitionTimingFunction: ease }',
         `const E = { transition: \`opacity ${'$'}{duration.fast} ${'$'}{ease}\` }`,
-        "const F = { transition: 'none' }",
+        "const F = { transition: 'none' }"
       ].join('\n')
     )
     expect(lines(tsx, 'raw-easing')).toEqual([1, 2, 3])
@@ -289,7 +289,7 @@ describe('motion: chrome-tokens/raw-duration, raw-easing, motion-loop', () => {
         '@media (prefers-reduced-motion: no-preference) {',
         '  .b { animation: spin var(--dur-loop) var(--ease) infinite; }',
         '}',
-        '.c { animation: once var(--dur-base) var(--ease); }',
+        '.c { animation: once var(--dur-base) var(--ease); }'
       ].join('\n')
     )
     expect(lines(css, 'motion-loop')).toEqual([1])
@@ -304,7 +304,7 @@ describe('motion: chrome-tokens/raw-duration, raw-easing, motion-loop', () => {
         '@keyframes slide { to { transform: none; } }',
         '.a.su-pulse { opacity: 1; }',
         '/* su-pulse, @keyframes */',
-        '.b { opacity: 1; }',
+        '.b { opacity: 1; }'
       ].join('\n')
     )
     expect(lines(css, 'loading-mark')).toEqual([1, 2])
@@ -333,7 +333,7 @@ describe('motion: chrome-tokens/raw-duration, raw-easing, motion-loop', () => {
           `  0% { opacity: 0; visibility: ${zero}; }`,
           '  5% { opacity: 1; visibility: visible; }',
           `  15%, 100% { opacity: 0; visibility: ${end}; }`,
-          '}',
+          '}'
         ].join('\n')
       )
     const good = show('hidden', 'hidden')
@@ -369,7 +369,7 @@ describe('chrome-tokens/raw-alert', () => {
         '<div role={"alert"} />',
         '<div role="alertdialog" />',
         '<p role="status" />',
-        '// role="alert"',
+        '// role="alert"'
       ].join('\n')
     )
     expect(lines(tsx, 'raw-alert')).toEqual([1, 2, 3])
@@ -386,7 +386,7 @@ describe('chrome-tokens/hand-caps', () => {
       [
         '.su-a { text-transform: uppercase; }',
         '.su-b { text-transform: none; }',
-        '.su-caps { text-transform: uppercase; }',
+        '.su-caps { text-transform: uppercase; }'
       ].join('\n')
     )
     expect(lines(css, 'hand-caps')).toEqual([1, 3])
@@ -400,7 +400,7 @@ describe('chrome-tokens/hand-caps', () => {
         "const A = { textTransform: 'uppercase' }",
         "const B = { textTransform: 'none' }",
         "// textTransform: 'uppercase'",
-        '<span className={capsLabel()}>x</span>',
+        '<span className={capsLabel()}>x</span>'
       ].join('\n')
     )
     expect(lines(tsx, 'hand-caps')).toEqual([1])
@@ -415,7 +415,7 @@ describe('chrome-tokens/badge-caps-snug', () => {
         '.su-a { font-size: var(--text-badge); letter-spacing: var(--tracking-caps); }',
         '.su-b { font-size: var(--text-badge); letter-spacing: var(--tracking-caps-snug); }',
         '.su-c { font-size: var(--text-sm); letter-spacing: var(--tracking-caps); }',
-        '.su-d { font-size: var(--text-badge); letter-spacing: normal; }',
+        '.su-d { font-size: var(--text-badge); letter-spacing: normal; }'
       ].join('\n')
     )
     expect(lines(css, 'badge-caps-snug')).toEqual([1])
@@ -428,7 +428,7 @@ describe('chrome-tokens/badge-caps-snug', () => {
         "const D = capsLabel({ size: 'badge', tracking: 'caps' })",
         "const E = capsLabel({ size: 'badge', weight: 'semibold' })",
         "const F = capsLabel({ size: 'badge', tracking: 'snug' })",
-        "const G = capsLabel({ size: 'caption', tracking: 'caps' })",
+        "const G = capsLabel({ size: 'caption', tracking: 'caps' })"
       ].join('\n')
     )
     expect(lines(tsx, 'badge-caps-snug')).toEqual([1, 4])
@@ -443,7 +443,7 @@ describe('chrome-tokens/muted-note', () => {
       "const C = { color: 'var(--color-wk-muted)', fontSize: fontSize.xs }",
       'const D = { color: color.wkMuted, margin: 0 }',
       'const E = { color: color.ink, fontSize: fontSize.sm }',
-      'const F = { color: color.wkMuted, fontSize: fontSize.sm } // design-tokens-ignore(muted-note): a label',
+      'const F = { color: color.wkMuted, fontSize: fontSize.sm } // design-tokens-ignore(muted-note): a label'
     ].join('\n')
     expect(lines(scan('apps/web/src/X.tsx', body), 'muted-note')).toEqual([1, 2, 3])
     expect(scan('apps/web/src/components/atoms/X.tsx', body)['muted-note']).toEqual([])
@@ -458,7 +458,7 @@ describe('chrome-tokens/raw-breakpoint', () => {
       'utf8'
     )
     const block = tokens.match(/export const breakpoint = \{([^}]*)\}/)?.[1] ?? ''
-    expect([...block.matchAll(/'([\d.]+rem)'/g)].map((m) => m[1])).toEqual([...BREAKPOINT_LADDER])
+    expect([...block.matchAll(/'([\d.]+rem)'/g)].map(m => m[1])).toEqual([...BREAKPOINT_LADDER])
   })
 
   test('a query off the ladder, a max query or a px container query fails', () => {
@@ -470,7 +470,7 @@ describe('chrome-tokens/raw-breakpoint', () => {
         '@media (width >= 42rem) { .a { color: red; } }',
         '@container (width >= 414px) { .a { color: red; } }',
         '@media (width < 40rem) { .a { color: red; } }',
-        '@media (40rem <= width) { .a { color: red; } }',
+        '@media (40rem <= width) { .a { color: red; } }'
       ].join('\n')
     )
     expect(lines(css, 'raw-breakpoint')).toEqual([1, 2, 3, 4, 5, 6])
@@ -489,7 +489,7 @@ describe('chrome-tokens/raw-breakpoint', () => {
         '@container (width >= 18rem) {',
         '  /* design-tokens-ignore(raw-breakpoint): a component’s own fit */',
         '  .a { color: red; }',
-        '}',
+        '}'
       ].join('\n')
     )
     expect(css['raw-breakpoint']).toEqual([])
@@ -504,7 +504,7 @@ describe('chrome-tokens/raw-breakpoint', () => {
         "const C = '(max-width: 30rem) 100vw, 16rem'",
         "const D = widthAtLeast('md')",
         `const E = \`(width >= ${'$'}{breakpoint.lg}) 560px, 100vw\``,
-        "const F = '(display-mode: standalone)'",
+        "const F = '(display-mode: standalone)'"
       ].join('\n')
     )
     expect(lines(tsx, 'raw-breakpoint')).toEqual([1, 2, 3])
@@ -519,7 +519,7 @@ describe('chrome-tokens/entity-frame-ink', () => {
         '.su-entity-compact__frame { border-color: var(--su-compact-frame, var(--color-ink)); }',
         '.su-mini-group { border: var(--bw-chrome) solid var(--color-ink); }',
         '.x .su-entity-mini__body, .y { border-top-color: var(--color-ink-deep); }',
-        '.su-ec-frame[data-x] { border-color: var(--color-ink-2); }',
+        '.su-ec-frame[data-x] { border-color: var(--color-ink-2); }'
       ].join('\n')
     )
     expect(lines(css, 'entity-frame-ink')).toEqual([1, 2, 3, 4])
@@ -532,7 +532,7 @@ describe('chrome-tokens/entity-frame-ink', () => {
         '.su-entity-compact__frame { border-color: var(--su-compact-frame, var(--color-ink-40)); }',
         '.su-ec-frame { border-width: var(--bw-entity); border-style: solid; }',
         '.su-ec-frame > .su-x-inner { border-bottom: var(--bw-chrome) solid var(--color-ink); }',
-        '.su-entity-compact__frame-x { border-color: var(--color-ink); }',
+        '.su-entity-compact__frame-x { border-color: var(--color-ink); }'
       ].join('\n')
     )
     expect(css['entity-frame-ink']).toEqual([])
@@ -550,7 +550,7 @@ describe('chrome-tokens/entity-frame-ink', () => {
       [
         'const A = { borderColor: color.ink40 }',
         "const B = { borderColor: 'transparent' }",
-        "const C = { borderColor: 'var(--su-compact-frame, var(--color-ink-40))' }",
+        "const C = { borderColor: 'var(--su-compact-frame, var(--color-ink-40))' }"
       ].join('\n')
     )
     expect(good['entity-frame-ink']).toEqual([])
@@ -588,13 +588,13 @@ describe('chromeTokens preflight and scan', () => {
     const files: Record<string, string> = {
       'apps/web/src/a.css': '.a { border-left: 3px solid; }\n',
       'apps/web/src/__tests__/b.css': '.b { border-left: 3px solid; }\n',
-      'apps/web/src/C.test.tsx': "const C = { borderLeft: '3px solid' }\n",
+      'apps/web/src/C.test.tsx': "const C = { borderLeft: '3px solid' }\n"
     }
     for (const [rel, text] of Object.entries(files)) {
       mkdirSync(join(root, rel, '..'), { recursive: true })
       writeFileSync(join(root, rel), text)
     }
-    expect(chromeTokens.scan(root)['left-rail']?.map((f) => f.file)).toEqual(['apps/web/src/a.css'])
+    expect(chromeTokens.scan(root)['left-rail']?.map(f => f.file)).toEqual(['apps/web/src/a.css'])
     expect(chromeTokens.summary?.(root)).toBe('1 files scanned')
   })
 })

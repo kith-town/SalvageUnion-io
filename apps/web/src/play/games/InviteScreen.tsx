@@ -62,7 +62,7 @@ const COLUMN = {
   flexDirection: 'column',
   justifyContent: 'center',
   maxWidth: '42rem',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 /** How invites work, for a dead link and for a typed code from before links. */
@@ -96,7 +96,7 @@ function Back({ signIn = false }: { signIn?: boolean }) {
 function DeadLink({
   headline,
   ask,
-  signIn = false,
+  signIn = false
 }: {
   headline: string
   ask: string
@@ -146,7 +146,7 @@ function ConnectedInvite({ token, joinOnArrival = false }: InviteProps) {
   const name = useTableName()
 
   const join = useServerAction(() => redeem({ code: token }), {
-    failure: playGamesCopy('inviteNotUsed'),
+    failure: playGamesCopy('inviteNotUsed')
   })
   // The arrival join runs once, whatever the live preview does after it.
   const arrived = useRef(false)

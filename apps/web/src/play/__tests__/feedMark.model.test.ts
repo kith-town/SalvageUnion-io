@@ -13,7 +13,7 @@ describe('"New in the Feed" (r4 B7)', () => {
         line('mine', 900, { kind: 'mine' }),
         line('own', 800, { own: true }),
         line('theirs', 500),
-        line('older', 100),
+        line('older', 100)
       ])
     ).toBe('theirs')
   })

@@ -8,7 +8,7 @@ import {
   guideExitsFor,
   mediatorLinksFor,
   patternBuildLinkFor,
-  STARTER_SET_HREF,
+  STARTER_SET_HREF
 } from '../buildLink'
 
 describe('buildLinkFor', () => {
@@ -17,7 +17,7 @@ describe('buildLinkFor', () => {
     expect(buildLinkFor('chassis', mule)).toEqual({
       href: `${appPath('/mechs/new?mode=guided&chassis=mule')}`,
       label: 'Build With This',
-      ariaLabel: 'Build With This: a mech',
+      ariaLabel: 'Build With This: a mech'
     })
   })
 
@@ -29,7 +29,7 @@ describe('buildLinkFor', () => {
       )
     }
     const lettered = SalvageUnionReference.Chassis.all().filter(
-      (c) => typeof c.techLevel !== 'number'
+      c => typeof c.techLevel !== 'number'
     )
     expect(lettered.length).toBeGreaterThan(0)
   })
@@ -40,16 +40,16 @@ describe('buildLinkFor', () => {
     expect(buildLinkFor('classes', engineer)?.href).toBe(
       `${appPath('/pilots/new?mode=guided&class=engineer')}`
     )
-    const advanced = must(classes.find((c) => !('coreTrees' in c)))
+    const advanced = must(classes.find(c => !('coreTrees' in c)))
     expect(buildLinkFor('classes', advanced)).toBeNull()
   })
 
   test('a creation guide opens the builder for what it creates; another guide gets none', () => {
     const guides = SalvageUnionReference.Guides.all()
-    const mech = must(guides.find((g) => g.guideType === 'mech-creation'))
+    const mech = must(guides.find(g => g.guideType === 'mech-creation'))
     expect(buildLinkFor('guides', mech)).toMatchObject({ label: 'Build a Mech' })
     expect(buildLinkFor('guides', mech)?.href).toContain('/mechs/new')
-    const other = must(guides.find((g) => !String(g.guideType).endsWith('-creation')))
+    const other = must(guides.find(g => !String(g.guideType).endsWith('-creation')))
     expect(buildLinkFor('guides', other)).toBeNull()
   })
 
@@ -69,13 +69,13 @@ describe('buildLinkFor', () => {
 
 describe('patternBuildLinkFor', () => {
   const mule = () => must(SalvageUnionReference.Chassis.getByName('Mule'))
-  const patternOf = (name: string) => must(mule().patterns?.find((p) => p.name === name))
+  const patternOf = (name: string) => must(mule().patterns?.find(p => p.name === name))
 
   test('a legal starting pattern opens the mech wizard on its chassis and pattern', () => {
     expect(patternBuildLinkFor('chassis', mule(), patternOf('Hauler'))).toEqual({
       href: `${appPath('/mechs/new?mode=guided&chassis=mule&pattern=hauler&build=now')}`,
       label: 'Build With This',
-      ariaLabel: 'Build With This: the Hauler mech',
+      ariaLabel: 'Build With This: the Hauler mech'
     })
   })
 
@@ -86,7 +86,7 @@ describe('patternBuildLinkFor', () => {
         const guided = pattern.legalStarting === true && isLegalCreationChassis(chassis.techLevel)
         expect({ pattern: pattern.name, guided: link.href.includes('mode=guided') }).toEqual({
           pattern: pattern.name,
-          guided,
+          guided
         })
       }
     }
@@ -96,7 +96,7 @@ describe('patternBuildLinkFor', () => {
   })
 
   test("a Bio-Titan's pattern gets no link", () => {
-    const titan = must(SalvageUnionReference.BioTitans.all().find((t) => t.patterns?.length))
+    const titan = must(SalvageUnionReference.BioTitans.all().find(t => t.patterns?.length))
     const pattern = must(titan.patterns?.[0])
     expect(patternBuildLinkFor('bio-titans', titan, pattern)).toBeNull()
   })
@@ -109,7 +109,7 @@ describe('guideExitsFor', () => {
     expect(guideExitsFor('guides', guide('Create a Pilot'))).toEqual({
       build: { href: `${appPath('/pilots/new?mode=guided')}`, label: 'Build a Pilot' },
       next: { href: '/guides/create-a-mech/', label: 'Create a Mech' },
-      starterSet: { href: `${appPath('/starter')}`, label: 'Or play the Starter Set' },
+      starterSet: { href: `${appPath('/starter')}`, label: 'Or play the Starter Set' }
     })
   })
 
@@ -120,7 +120,7 @@ describe('guideExitsFor', () => {
     const crawler = guideExitsFor('guides', guide('Create a Crawler'))
     expect(crawler?.build).toEqual({
       href: `${appPath('/crawlers/new?mode=guided')}`,
-      label: 'Build a crawler',
+      label: 'Build a crawler'
     })
     expect(crawler?.next).toBeNull()
   })
@@ -142,7 +142,7 @@ describe('mediatorLinksFor', () => {
     const from = `from=bio-titans%3A${getEntitySlug(titan)}`
     expect(mediatorLinksFor('bio-titans', titan)).toEqual({
       add: { href: `${appPath('/encounters/add')}?${from}`, label: 'Add to an encounter' },
-      design: { href: `${appPath('/npcs/new')}?${from}`, label: 'Design an NPC from this' },
+      design: { href: `${appPath('/npcs/new')}?${from}`, label: 'Design an NPC from this' }
     })
   })
 
@@ -152,7 +152,7 @@ describe('mediatorLinksFor', () => {
     expect(buildLinkFor('npcs', raider)).toEqual({ href, label: 'Design an NPC from this' })
     for (const [schema, list] of [
       ['squads', SalvageUnionReference.Squads.all()],
-      ['creatures', SalvageUnionReference.Creatures.all()],
+      ['creatures', SalvageUnionReference.Creatures.all()]
     ] as const) {
       expect(buildLinkFor(schema, must(list[0]))?.label).toBe('Design an NPC from this')
     }

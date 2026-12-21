@@ -35,7 +35,7 @@ function workshopManualPages(): Map<number, PageRefCandidate[]> {
       const candidate: PageRefCandidate = {
         ref: { schemaName, id: entity.id, slug: getEntitySlug(entity), name: entity.name },
         noun,
-        ...(schemaName === 'guides' ? { guide: true } : {}),
+        ...(schemaName === 'guides' ? { guide: true } : {})
       }
       const list = byPage.get(entity.page) ?? []
       list.push(candidate)
@@ -50,12 +50,12 @@ function workshopManualPages(): Map<number, PageRefCandidate[]> {
  * `undefined` when it cites none.
  */
 export function pageRefIndexFor(item: RefEntity): PageRefIndex | undefined {
-  const pages = new Set(findPageRefs(JSON.stringify(item)).map((m) => m.page))
+  const pages = new Set(findPageRefs(JSON.stringify(item)).map(m => m.page))
   if (pages.size === 0) return undefined
   const all = workshopManualPages()
   const index: PageRefIndex = {}
   for (const page of pages) {
-    const candidates = (all.get(page) ?? []).filter((c) => c.ref.id !== item.id)
+    const candidates = (all.get(page) ?? []).filter(c => c.ref.id !== item.id)
     if (candidates.length > 0) index[page] = candidates
   }
   return Object.keys(index).length > 0 ? index : undefined

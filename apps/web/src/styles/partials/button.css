@@ -110,7 +110,7 @@ st-button[native] {
    strip control wears its own in `entity-forms.css`. */
 /* A section's strip is a band's colour too: a rust control on it keys the same. */
 :is(.su-chapter-band, .su-play-bar, .su-rule-head, .su-open thead, .su-ledger)
-.su-btn--primary:not(:disabled) {
+  .su-btn--primary:not(:disabled) {
   border-color: var(--color-ink);
 }
 

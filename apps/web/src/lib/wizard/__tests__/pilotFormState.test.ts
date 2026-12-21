@@ -6,7 +6,7 @@ import {
   EMPTY_PILOT_FORM_STATE,
   pilotFormToCreateInput,
   pilotFormToUpdatePatch,
-  storedPilotNames,
+  storedPilotNames
 } from '../pilotFormState'
 
 describe('pilotFormToUpdatePatch', () => {
@@ -14,7 +14,7 @@ describe('pilotFormToUpdatePatch', () => {
     const patch = pilotFormToUpdatePatch({
       ...EMPTY_PILOT_FORM_STATE,
       name: '  Mira  ',
-      callsign: ' Sparks ',
+      callsign: ' Sparks '
     })
     expect(patch.name).toBe('Mira')
     expect(patch.callsign).toBe('Sparks')
@@ -24,7 +24,7 @@ describe('pilotFormToUpdatePatch', () => {
     const patch = pilotFormToUpdatePatch({
       ...EMPTY_PILOT_FORM_STATE,
       name: ' ',
-      callsign: ' Sparks ',
+      callsign: ' Sparks '
     })
     expect(patch.name).toBe('Sparks')
     expect(patch.callsign).toBe('Sparks')
@@ -33,7 +33,7 @@ describe('pilotFormToUpdatePatch', () => {
   it('the ruling switches back: Name required, a blank Callsign is the Name (r6 F5)', () => {
     expect(storedPilotNames({ name: ' Mira ', callsign: ' ' }, 'name')).toEqual({
       name: 'Mira',
-      callsign: 'Mira',
+      callsign: 'Mira'
     })
   })
 })
@@ -44,7 +44,7 @@ describe('pilotFormToCreateInput', () => {
       ...EMPTY_PILOT_FORM_STATE,
       name: 'Mira Voss',
       callsign: 'Sparks',
-      classId: 'class-engineer',
+      classId: 'class-engineer'
     })
     expect(input.schemaVersion).toBe(1)
     expect(input.currentHP).toBe(10)
@@ -60,7 +60,7 @@ describe('pilotFormToCreateInput', () => {
       ...EMPTY_PILOT_FORM_STATE,
       name: 'Mira Voss',
       callsign: 'Sparks',
-      abilities: ['bionic-arms'],
+      abilities: ['bionic-arms']
     })
     // Bionic Arms is +2 max HP; a new pilot is created at that max, not at 10.
     expect(input.currentHP).toBe(pilotMaxHP({ abilities: ['bionic-arms'] }))
@@ -74,7 +74,7 @@ describe('pilotFormToCreateInput', () => {
       name: 'Mira Voss',
       callsign: 'Sparks',
       classId: 'class-engineer',
-      equipment: ['cutting-torch', 'survey-drone'],
+      equipment: ['cutting-torch', 'survey-drone']
     })
     expect(input.partners).toHaveLength(1)
     expect(input.partners?.[0]?.hostRef).toBe('survey-drone')

@@ -16,7 +16,7 @@ import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import type { SyncState } from '../../../replica/syncContext'
 import { SyncContext } from '../../../replica/syncContext'
@@ -38,7 +38,7 @@ const fakePilot: Pilot = {
   background: '',
   conditions: [],
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 function renderSheetIn(state: SyncState) {
@@ -57,25 +57,25 @@ function renderSheetIn(state: SyncState) {
 const CONNECTED: SyncState = {
   status: 'live',
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 const DISCONNECTED: SyncState = {
   status: 'offline',
   canWrite: false,
-  outdated: false,
+  outdated: false
 }
 
 const SOLO: SyncState = {
   status: 'signedOut',
   canWrite: false,
-  outdated: false,
+  outdated: false
 }
 
 const CONNECTING: SyncState = {
   status: 'syncing',
   canWrite: false,
-  outdated: false,
+  outdated: false
 }
 
 describe('Sheet — writes blocked by connectivity', () => {

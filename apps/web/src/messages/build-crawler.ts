@@ -85,5 +85,5 @@ export const crawlerCopy = messages({
   pilotCountOne: '{count} Pilot',
   pilotCountMany: '{count} Pilots',
   mechCountOne: '{count} Mech',
-  mechCountMany: '{count} Mechs',
+  mechCountMany: '{count} Mechs'
 })

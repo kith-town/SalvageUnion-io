@@ -10,7 +10,7 @@ import { ReferenceSurface } from '../ReferenceSurface'
  * its card resolves on the way (the same per-schema list an item page loads),
  * so a trait's Peek costs the small core bundle and never the whole corpus.
  */
-const loadForPeek: PeekLoader = (schemaName) =>
+const loadForPeek: PeekLoader = schemaName =>
   SalvageUnionReference.preload(getSchemaPreloadList(schemaName))
 
 /**

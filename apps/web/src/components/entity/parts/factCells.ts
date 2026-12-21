@@ -14,12 +14,12 @@ export function factCells(
   values: 'short' | 'full' = 'short'
 ): StatItem[] {
   return facts
-    .filter((fact) => !omit.includes(fact.key))
-    .map((fact) => ({
+    .filter(fact => !omit.includes(fact.key))
+    .map(fact => ({
       key: fact.key,
       label: fact.short,
       value: values === 'short' ? (fact.shortValue ?? fact.value) : fact.value,
       ...(fact.group ? { group: fact.group } : {}),
-      ...(fact.hint ? { hoverText: fact.hint } : {}),
+      ...(fact.hint ? { hoverText: fact.hint } : {})
     }))
 }

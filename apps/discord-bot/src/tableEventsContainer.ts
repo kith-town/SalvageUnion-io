@@ -12,6 +12,6 @@ import type { ContainerData } from './container'
 export function tableEventsContainer(printed: readonly string[]): ContainerData {
   return {
     accent: DISCORD_NEUTRAL_ACCENT,
-    blocks: [{ kind: 'text', content: printed.map((line) => `-# ${line}`).join('\n') }],
+    blocks: [{ kind: 'text', content: printed.map(line => `-# ${line}`).join('\n') }]
   }
 }

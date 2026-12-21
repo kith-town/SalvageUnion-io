@@ -14,7 +14,7 @@ const exports = workerExports as unknown as {
 describe('rooms', () => {
   it('each kind opens, migrated, over RPC', async () => {
     expect(await exports.AccountRoom.getByName('a').health()).toEqual({
-      schema: ACCOUNT_ROOM.length,
+      schema: ACCOUNT_ROOM.length
     })
     expect(await exports.GameRoom.getByName('g').health()).toEqual({ schema: GAME_ROOM.length })
   })
@@ -31,7 +31,7 @@ describe('rooms', () => {
           "select name from sqlite_master where type = 'table' and name in ('kept', 'room_schema')"
         )
         .toArray()
-      expect(tables.map((t) => t.name).sort()).toEqual(['kept', 'room_schema'])
+      expect(tables.map(t => t.name).sort()).toEqual(['kept', 'room_schema'])
     })
   })
 
@@ -40,7 +40,7 @@ describe('rooms', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({
       account: { schema: ACCOUNT_ROOM.length },
-      game: { schema: GAME_ROOM.length },
+      game: { schema: GAME_ROOM.length }
     })
   })
 
@@ -48,12 +48,12 @@ describe('rooms', () => {
     const room = exports.GameRoom.getByName('table')
     const open = async (member: string, sits: boolean) => {
       const res = await room.fetch('https://room/', {
-        headers: { upgrade: 'websocket', 'x-su-member': member },
+        headers: { upgrade: 'websocket', 'x-su-member': member }
       })
       const ws = res.webSocket
       if (ws === null) throw new Error('no socket')
       const heard: string[][] = []
-      ws.addEventListener('message', (e) => {
+      ws.addEventListener('message', e => {
         const message = JSON.parse(String(e.data))
         if (message.type === 'presence') heard.push(message.here)
       })
@@ -87,23 +87,23 @@ describe('rooms', () => {
     const ws = (await open('d-rook')).webSocket
     if (ws === null) throw new Error('no socket')
     const heard: unknown[] = []
-    ws.addEventListener('message', (e) => heard.push(JSON.parse(String(e.data))))
+    ws.addEventListener('message', e => heard.push(JSON.parse(String(e.data))))
     ws.accept()
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await new Promise(resolve => setTimeout(resolve, 50))
     expect(heard).toEqual([{ type: 'snapshot', units: [], records: expect.any(Object), links: [] }])
     ws.close(1000)
   })
 
   it('refuses a socket with no member token', async () => {
     const res = await exports.default.fetch('https://salvageunion.io/__rooms/games/g/socket', {
-      headers: { upgrade: 'websocket' },
+      headers: { upgrade: 'websocket' }
     })
     expect(res.status).toBe(403)
   })
 
   it('refuses an account socket with no session', async () => {
     const res = await exports.default.fetch('https://salvageunion.io/__rooms/account/socket', {
-      headers: { upgrade: 'websocket' },
+      headers: { upgrade: 'websocket' }
     })
     expect(res.status).toBe(403)
   })
@@ -118,7 +118,7 @@ describe('room backups', () => {
     })
     const dump = await from.dump()
     expect(dump.tables.notes).toEqual([{ id: 'n-1', body: 'Salvage' }])
-    expect(Object.keys(dump.tables).some((table) => table.startsWith('_cf_'))).toBe(false)
+    expect(Object.keys(dump.tables).some(table => table.startsWith('_cf_'))).toBe(false)
     const to = exports.GameRoom.getByName('restored')
     await runInDurableObject(to, (_instance, state) => {
       state.storage.sql.exec('create table if not exists notes (id text primary key, body text)')
@@ -126,7 +126,7 @@ describe('room backups', () => {
     await to.restore(dump)
     await runInDurableObject(to, (_instance, state) => {
       expect(state.storage.sql.exec('select * from notes').toArray()).toEqual([
-        { id: 'n-1', body: 'Salvage' },
+        { id: 'n-1', body: 'Salvage' }
       ])
     })
   })

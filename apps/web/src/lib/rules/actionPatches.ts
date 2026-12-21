@@ -27,7 +27,7 @@ import type {
   CoreRollBand,
   HeatCheckEffect,
   OverloadTable,
-  Roll,
+  Roll
 } from 'salvageunion-reference/rules'
 import {
   canActivateAction,
@@ -40,7 +40,7 @@ import {
   performHeatCheck,
   performPush,
   resolveGauge,
-  resolvePoolStart,
+  resolvePoolStart
 } from 'salvageunion-reference/rules'
 import { libRulesCopy } from '../../messages/lib-rules'
 import type { PlayAction, PlayActionCurrency } from './actionList'
@@ -136,7 +136,7 @@ export function mechPush(
     currentSP: resolvePoolStart(mech.currentSP, maxSP),
     conditions: mech.conditions,
     roll,
-    table,
+    table
   })
   const { overloadRoll } = effect.result
   return {
@@ -144,7 +144,7 @@ export function mechPush(
     text: describePushOutcome(nextHeat, effect, gain, table),
     meltdown,
     effect,
-    ...(overloadRoll === undefined ? {} : { overloadRoll }),
+    ...(overloadRoll === undefined ? {} : { overloadRoll })
   }
 }
 
@@ -168,7 +168,7 @@ export function pilotOverloadPatch(
   if (effect.pilotInjury !== undefined) {
     patch.injuries = [
       ...(pilot.injuries ?? []),
-      { severity: effect.pilotInjury, note: overloadTableName('bio') },
+      { severity: effect.pilotInjury, note: overloadTableName('bio') }
     ]
   }
   return Object.keys(patch).length === 0 ? null : patch
@@ -205,7 +205,7 @@ export function ventPatch(conditions: readonly string[]): Partial<Mech> {
 /** Toggle the Shutdown condition (reversible bookkeeping). */
 export function shutdownTogglePatch(conditions: readonly string[]): Partial<Mech> {
   return {
-    conditions: withCondition(conditions, 'Shutdown', !hasCondition(conditions, 'Shutdown')),
+    conditions: withCondition(conditions, 'Shutdown', !hasCondition(conditions, 'Shutdown'))
   }
 }
 
@@ -236,7 +236,7 @@ export function describeHeatCheck(
 export function actionInRange(action: RefMetaAction, band: RangeBand): boolean {
   const ranges = action.range
   if (!ranges || ranges.length === 0) return true
-  const reach = Math.max(...ranges.map((r) => RANGE_BANDS.indexOf(r as RangeBand)))
+  const reach = Math.max(...ranges.map(r => RANGE_BANDS.indexOf(r as RangeBand)))
   return RANGE_BANDS.indexOf(band) <= reach
 }
 
@@ -275,7 +275,7 @@ export function hasCurrencyChoice(action: RefMetaAction): boolean {
  * marks heat as variable, never a value/range.
  */
 export function hasVariableHot(action: RefMetaAction): boolean {
-  return (action.traits ?? []).some((t) => t.type === 'Hot' && t.amount === 'X')
+  return (action.traits ?? []).some(t => t.type === 'Hot' && t.amount === 'X')
 }
 
 /**

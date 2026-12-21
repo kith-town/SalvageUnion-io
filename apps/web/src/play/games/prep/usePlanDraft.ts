@@ -36,14 +36,14 @@ export function usePlanDraft(gameId: string) {
     if (!dirty.current || plan === null) return
     dirty.current = false
     const settle = (state: PlanSaveSign['state']) =>
-      setSign((was) => (was === null || dirty.current ? was : { ...was, state }))
+      setSign(was => (was === null || dirty.current ? was : { ...was, state }))
     try {
       void saveNow.current({ plan }, leaving ? { keepalive: true } : undefined).then(
         () => settle('saved'),
         (err: unknown) => {
           // Still unsaved: the next edit, blur or leave tries again.
           if (latest.current === plan) dirty.current = true
-          setSign((was) => (was === null ? was : { ...was, state: 'failed' }))
+          setSign(was => (was === null ? was : { ...was, state: 'failed' }))
           reportWriteFailure(err)
         }
       )

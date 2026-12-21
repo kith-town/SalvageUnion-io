@@ -28,7 +28,7 @@ export function AutosavedText({
   max,
   rows = 6,
   placeholder,
-  onSave,
+  onSave
 }: {
   label: string
   value: string
@@ -39,7 +39,7 @@ export function AutosavedText({
   onSave: (text: string) => Promise<unknown>
 }) {
   const id = useId()
-  const text = useAutosavedText({ kept: value, save: (next) => onSave(next.slice(0, max)) })
+  const text = useAutosavedText({ kept: value, save: next => onSave(next.slice(0, max)) })
   return (
     <>
       <Field label={label} htmlFor={id}>
@@ -49,7 +49,7 @@ export function AutosavedText({
           value={text.value}
           maxLength={max}
           placeholder={placeholder}
-          onChange={(e) => text.change(e.target.value)}
+          onChange={e => text.change(e.target.value)}
           onBlur={() => text.flush()}
         />
       </Field>

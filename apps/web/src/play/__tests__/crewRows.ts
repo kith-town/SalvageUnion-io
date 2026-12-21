@@ -18,7 +18,7 @@ export const sound = {
   shutdown: false,
   overheating: false,
   destroyedSystems: [],
-  destroyedModules: [],
+  destroyedModules: []
 }
 
 /** A pilot on foot at HP 10/10, AP 5/5, unless `over` says otherwise. */
@@ -43,7 +43,7 @@ export function crewPilot(
     mechId: null,
     status: calm,
     attention: false,
-    ...over,
+    ...over
   }
 }
 
@@ -69,6 +69,6 @@ export function crewMech(
     maxHeat: 10,
     status: sound,
     attention: false,
-    ...over,
+    ...over
   }
 }

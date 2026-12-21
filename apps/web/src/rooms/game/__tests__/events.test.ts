@@ -17,7 +17,7 @@ function seated() {
     if (!answer.ok) throw new Error(answer.refusal)
     return room.events.after(actor, name, args, answer.value, before, at)
   }
-  const texts = (actor = PLAYER) => room.events.list(actor).map((e) => e.text)
+  const texts = (actor = PLAYER) => room.events.list(actor).map(e => e.text)
   return { ...made, act, texts }
 }
 
@@ -49,7 +49,7 @@ describe('standing in for an away player (ADR-069)', () => {
       { ops: [op('p1', { currentHP: 5 }), op('c1', { currentSP: 3 })] },
       AT + 1
     )
-    expect(events.map((e) => e.standIn ?? null)).toEqual([PLAYER, null])
+    expect(events.map(e => e.standIn ?? null)).toEqual([PLAYER, null])
     room.units.seeWhoIsHere(() => new Set([MEDIATOR, PLAYER]))
     expect(() => act(MEDIATOR, 'seats.dismount', { pilotId: 'p1' }, AT + 2)).toThrow()
   })
@@ -70,7 +70,7 @@ describe('the table’s events', () => {
       kind: 'role',
       text: 'Player now mediates this Game',
       actorId: MEDIATOR,
-      about: PLAYER,
+      about: PLAYER
     })
     expect(act(PLAYER, 'setMediator', { userId: MEDIATOR, mediator: false })).toEqual([])
   })
@@ -85,7 +85,7 @@ describe('the table’s events', () => {
     act(MEDIATOR, 'mediator.endEncounter', {}, AT + 3)
     expect(texts()).not.toContain('Med ended the encounter')
     act(MEDIATOR, 'mediator.setInitiative', { initiative: null }, AT + 4)
-    expect(texts().filter((t) => t === 'Med ended Group Initiative')).toHaveLength(1)
+    expect(texts().filter(t => t === 'Med ended Group Initiative')).toHaveLength(1)
   })
 
   test('a line names its people as they are now: a former Mediator by name (r6 A9)', () => {
@@ -99,7 +99,7 @@ describe('the table’s events', () => {
   test('the Feed names people, never their role: a member with no name by their place (r7 A6)', () => {
     const { act, texts, code, room } = seated()
     act(STRANGER, 'redeem', { code, profile: { displayName: null, avatarUrl: null } }, AT + 1)
-    const place = room.store.members().findIndex((m) => m.userId === STRANGER) + 1
+    const place = room.store.members().findIndex(m => m.userId === STRANGER) + 1
     expect(texts()[0]).toBe(`Player ${place} joined the Game`)
     act(MEDIATOR, 'downtime.begin', undefined as never, AT + 2)
     expect(texts()[0]).toBe('Med began Downtime')
@@ -119,7 +119,7 @@ describe('the table’s events', () => {
       JSON.stringify({
         kind: 'downtime',
         text: 'Mediator ended Downtime',
-        said: { by: ['Med', 'Mediator'] },
+        said: { by: ['Med', 'Mediator'] }
       }),
       'table',
       MEDIATOR,
@@ -215,7 +215,7 @@ describe('the table’s events', () => {
       'p1 · HP 7 → 6',
       'p1 · HP 6 → 7 · Undo',
       'p1 · HP 7 → 6',
-      'p1 · HP 0 → 7 · Undo',
+      'p1 · HP 0 → 7 · Undo'
     ])
   })
 
@@ -226,7 +226,7 @@ describe('the table’s events', () => {
     room.units.drawLink(PLAYER, {
       type: 'mech-to-pilot',
       from: { type: 'mech', id: 'm1' },
-      to: { type: 'pilot', id: 'p1' },
+      to: { type: 'pilot', id: 'p1' }
     })
     act(PLAYER, 'submit', { ops: [op('m1', { currentHeat: 3 }, { baseSeq: 1 })] }, AT + 1)
     expect(texts()[0]).toBe('Mech m1 (p1) · Heat 1 → 3')
@@ -265,8 +265,8 @@ describe('the table’s events', () => {
             'm1',
             { systemConditions: { '50-cal-machine-gun': 'intact' }, moduleConditions: {} },
             { baseSeq: 1 }
-          ),
-        ],
+          )
+        ]
       },
       AT + 5
     )
@@ -275,7 +275,7 @@ describe('the table’s events', () => {
       'Mech m1 (p1) · .50 Cal Machine Gun is repaired',
       'Mech m1 (p1) · .50 Cal Machine Gun is damaged',
       'p1 switches Hull Magnetiser off',
-      'p1 switches Hull Magnetiser on',
+      'p1 switches Hull Magnetiser on'
     ])
   })
 
@@ -310,7 +310,7 @@ describe('the table’s events', () => {
       'Med proposes p1 AP → 2',
       'Med started the group session',
       'p1 uses Patch',
-      'p1 boards Mech m1',
+      'p1 boards Mech m1'
     ])
   })
 
@@ -336,7 +336,7 @@ describe('the table’s events', () => {
     expect(texts().slice(0, 3)).toEqual([
       'p1 ejects',
       'p1 boards Mech m1',
-      'p1 climbs out, on foot',
+      'p1 climbs out, on foot'
     ])
   })
 
@@ -346,13 +346,13 @@ describe('the table’s events', () => {
     const link = {
       type: 'mech-to-pilot',
       from: { type: 'mech', id: 'm1' },
-      to: { type: 'pilot', id: 'p1' },
+      to: { type: 'pilot', id: 'p1' }
     } as const
     act(PLAYER, 'drawLink', { link }, AT + 1)
     act(PLAYER, 'removeLink', { link }, AT + MERGE_MS + 2)
     expect(texts().slice(0, 2)).toEqual([
       'Mech m1 is no longer p1’s Mech',
-      'Mech m1 is p1’s Mech, parked',
+      'Mech m1 is p1’s Mech, parked'
     ])
   })
 
@@ -377,7 +377,7 @@ describe('the table’s events', () => {
     expect(act(MEDIATOR, 'safety.showStop', undefined as never, AT + 6)).toEqual([])
     expect(texts()).toEqual([
       'The Stop Sign is up. Play is paused.',
-      'Med started the group session',
+      'Med started the group session'
     ])
   })
 
@@ -395,7 +395,7 @@ describe('the table’s events', () => {
     const [down] = act(MEDIATOR, 'safety.liftStop', undefined as never, AT + 3)
     expect(down).toMatchObject({
       actorId: MEDIATOR,
-      text: 'Med lifted the Stop Sign. Play resumes.',
+      text: 'Med lifted the Stop Sign. Play resumes.'
     })
     expect(down?.about).toBeUndefined()
     expect(isMirrored(down as never)).toBe(true)
@@ -408,18 +408,18 @@ describe('the table’s events', () => {
       field: 'roll',
       after: { description, ...extra },
       source: 'play',
-      ts,
+      ts
     })
     room.log.append(PLAYER, [roll('p1 · Core Mechanic · 14 · Success', {}, AT + 1)])
     room.log.append(MEDIATOR, [roll('Mediator · Morale · 3', { private: true }, AT + 2)])
     room.log.broadcast(MEDIATOR, 'Raiders close in', AT + 3)
     expect(texts(PLAYER)).toEqual(['Med · Raiders close in', 'p1 · Core Mechanic · 14 · Success'])
     const mediators = room.events.list(MEDIATOR)
-    expect(mediators.map((e) => e.kind)).toEqual(['alert', 'roll', 'roll'])
+    expect(mediators.map(e => e.kind)).toEqual(['alert', 'roll', 'roll'])
     // A Mediator's roll says whose it is: a player's screen toasts those alone (r2 C4).
-    expect(room.events.list(PLAYER).map((e) => e.mediator)).toEqual([undefined, undefined])
-    expect(mediators.map((e) => e.mediator)).toEqual([undefined, true, undefined])
-    expect(mediators.filter((e) => isMirrored(e))).toEqual([])
+    expect(room.events.list(PLAYER).map(e => e.mediator)).toEqual([undefined, undefined])
+    expect(mediators.map(e => e.mediator)).toEqual([undefined, true, undefined])
+    expect(mediators.filter(e => isMirrored(e))).toEqual([])
     expect(room.events.list(STRANGER)).toEqual([])
   })
 
@@ -430,7 +430,7 @@ describe('the table’s events', () => {
       field: 'roll',
       after: { description, slot },
       source: 'play',
-      ts,
+      ts
     })
     room.log.append(MEDIATOR, [roll('Mediator · Mech Salvage · 6', AT + 1)])
     room.log.append(MEDIATOR, [roll('Mediator · Mech Salvage · 12', AT + 2)])
@@ -450,13 +450,13 @@ describe('the table’s events', () => {
         field: 'roll',
         after: { description: full, veiled },
         source: 'play',
-        ts: AT + 1,
-      },
+        ts: AT + 1
+      }
     ])
     // The room withholds the names: nothing a player is served carries them.
     expect(texts(PLAYER)).toEqual([veiled])
     expect(JSON.stringify(room.events.list(PLAYER))).not.toContain('Veteran')
-    expect(room.log.rolls(PLAYER).map((r) => r.description)).toEqual([veiled])
+    expect(room.log.rolls(PLAYER).map(r => r.description)).toEqual([veiled])
     expect(room.events.list(PLAYER)[0]).not.toHaveProperty('veiled')
     // The Mediator reads the whole line, marked as one the players do not.
     const [own] = room.events.list(MEDIATOR)
@@ -471,7 +471,7 @@ describe('the table’s events', () => {
     const named = full.replace('Mediator · ', 'Med · ')
     expect(told).toMatchObject([{ _id: own?._id, kind: 'roll', text: named }])
     expect(texts(PLAYER)).toEqual([named])
-    expect(room.log.rolls(PLAYER).map((r) => r.description)).toEqual([full])
+    expect(room.log.rolls(PLAYER).map(r => r.description)).toEqual([full])
     expect(room.events.list(MEDIATOR)[0]).not.toHaveProperty('veiled')
   })
 
@@ -484,8 +484,8 @@ describe('the table’s events', () => {
         field: 'roll',
         after: { description: full, private: true, veiled: 'Mediator rolled · 15 · Success' },
         source: 'play',
-        ts: AT + 1,
-      },
+        ts: AT + 1
+      }
     ])
     // Private: a player is served nothing of it, not even its veiled line.
     expect(texts(PLAYER)).toEqual([])
@@ -499,9 +499,9 @@ describe('the table’s events', () => {
     expect(told[0]).not.toHaveProperty('private')
     expect(told.filter(isMirrored)).toHaveLength(1)
     expect(room.events.list(PLAYER)).toMatchObject([
-      { text: named, revealed: true, mediator: true },
+      { text: named, revealed: true, mediator: true }
     ])
-    expect(room.log.rolls(PLAYER).map((r) => r.description)).toEqual([full])
+    expect(room.log.rolls(PLAYER).map(r => r.description)).toEqual([full])
     const [after] = room.events.list(MEDIATOR)
     expect(after).not.toHaveProperty('private')
     expect(after).not.toHaveProperty('veiled')
@@ -517,10 +517,10 @@ describe('the table’s events', () => {
       field: 'roll',
       after: { description, ...extra },
       source: 'play',
-      ts,
+      ts
     })
     room.log.append(MEDIATOR, [
-      entry('Mediator · Core Mechanic · 13 · Success', { private: true }, AT + 1),
+      entry('Mediator · Core Mechanic · 13 · Success', { private: true }, AT + 1)
     ])
     room.log.append(MEDIATOR, [entry('Mediator · Core Mechanic · 4 · Failure', {}, AT + 2)])
     const [open, hidden] = room.events.list(MEDIATOR)
@@ -530,7 +530,7 @@ describe('the table’s events', () => {
     act(MEDIATOR, 'changeLog.reveal', { rollId: String(hidden?._id) }, AT + 3)
     expect(texts(PLAYER)).toEqual([
       'Med · Core Mechanic · 4 · Failure',
-      'Med · Core Mechanic · 13 · Success',
+      'Med · Core Mechanic · 13 · Success'
     ])
   })
 
@@ -542,21 +542,21 @@ describe('the table’s events', () => {
         field: 'roll',
         after: { description: 'Mediator · Warlord Vex · Rifle · 3 · Failure', private: true },
         source: 'play',
-        ts: AT + 1,
-      },
+        ts: AT + 1
+      }
     ])
     act(MEDIATOR, 'setMediator', { userId: PLAYER, mediator: true }, AT + 2)
     const name = room.store.member(MEDIATOR)?.displayName
     expect(name).toBeTruthy()
-    const [crossed] = room.events.list(PLAYER).filter((e) => e.kind === 'roll')
+    const [crossed] = room.events.list(PLAYER).filter(e => e.kind === 'roll')
     expect(crossed).toMatchObject({
       text: `${name} · Warlord Vex · Rifle · 3 · Failure`,
       private: true,
-      actorId: MEDIATOR,
+      actorId: MEDIATOR
     })
     expect(crossed).not.toHaveProperty('mediator')
     // Whoever rolled it no longer mediates, so the room serves them nothing of it.
-    expect(room.events.list(MEDIATOR).filter((e) => e.kind === 'roll')).toEqual([])
+    expect(room.events.list(MEDIATOR).filter(e => e.kind === 'roll')).toEqual([])
   })
 
   test('a player’s roll is never veiled, whatever the client sent (r2 B1)', () => {
@@ -567,8 +567,8 @@ describe('the table’s events', () => {
         field: 'roll',
         after: { description: 'p1 · Core Mechanic · 14 · Success', veiled: 'Mediator rolled' },
         source: 'play',
-        ts: AT + 1,
-      },
+        ts: AT + 1
+      }
     ])
     expect(texts(MEDIATOR)).toEqual(['p1 · Core Mechanic · 14 · Success'])
     expect(room.events.list(MEDIATOR)[0]).not.toHaveProperty('veiled')
@@ -588,7 +588,7 @@ describe('the table’s events', () => {
     expect(texts(PLAYER).slice(0, 3)).toEqual([
       `Med moved Downtime back to 3 ${names[2]}`,
       `Med moved Downtime to 7 ${names[6]}, past 3–6`,
-      `Med moved Downtime to 2 ${names[1]}`,
+      `Med moved Downtime to 2 ${names[1]}`
     ])
   })
 
@@ -652,7 +652,7 @@ describe('the table’s events', () => {
       PLAYER,
       'submit',
       {
-        ops: [op('p1', { currentHP: 8 }, { baseSeq: 2, kind: 'transaction', source: 'play-undo' })],
+        ops: [op('p1', { currentHP: 8 }, { baseSeq: 2, kind: 'transaction', source: 'play-undo' })]
       },
       AT + 4
     )
@@ -660,7 +660,7 @@ describe('the table’s events', () => {
       kind: 'proposal',
       answer: 'undone',
       text: 'Player undid: p1 HP → 3',
-      actorId: PLAYER,
+      actorId: PLAYER
     })
     expect(room.proposals.sent(MEDIATOR)[0]?.state).toBe('undone')
     expect(texts().slice(0, 2)).toEqual(['Player undid: p1 HP → 3', 'Player accepted: p1 HP → 3'])
@@ -745,9 +745,9 @@ describe('the table’s events', () => {
   test('giving the turn with no session live starts one, and the Feed says so first', () => {
     const { act, room, texts } = seated()
     const told = act(MEDIATOR, 'scenes.setUpNow', { pilotId: 'p1' }, AT + 1)
-    expect(told.map((e) => e.text)).toEqual([
+    expect(told.map(e => e.text)).toEqual([
       'Med started the group session',
-      expect.stringContaining(' the turn'),
+      expect.stringContaining(' the turn')
     ])
     expect(told[0]).toMatchObject({ kind: 'session', session: 'start' })
     expect(room.session.session(PLAYER)).toEqual({ live: true, startedAt: AT + 1 })
@@ -755,7 +755,7 @@ describe('the table’s events', () => {
     expect(act(MEDIATOR, 'changeLog.broadcast', { message: 'Hold' }, AT + 2)).not.toContainEqual(
       expect.objectContaining({ kind: 'session' })
     )
-    expect(texts(PLAYER).filter((t) => t.includes('started the group session'))).toHaveLength(1)
+    expect(texts(PLAYER).filter(t => t.includes('started the group session'))).toHaveLength(1)
   })
 
   // r7 C10 (LG7-25): a Pilot left Down and an open area carried into next week unsaid.
@@ -813,16 +813,16 @@ describe('the table’s events', () => {
           name,
           activated: true,
           roll: { roll: 1, band: 'cascade' },
-          applied: false,
-        },
+          applied: false
+        }
       })
     act(MEDIATOR, 'session.start', undefined as never, AT)
     act(MEDIATOR, 'scenes.setUpNow', { pilotId: 'p1' }, AT + 1)
     open('Chainsaw Arm')
     const ended = act(PLAYER, 'scenes.endTurn', undefined as never, AT + 2)
-    expect(ended.map((e) => e.text)).toEqual([
+    expect(ended.map(e => e.text)).toEqual([
       expect.stringContaining('ended their turn'),
-      expect.stringContaining(' · Chainsaw Arm: not applied'),
+      expect.stringContaining(' · Chainsaw Arm: not applied')
     ])
     expect(room.play.seat('p1')?.resolving).toBeNull()
     // The turn moved on by the Mediator's hand closes it too.
@@ -840,9 +840,9 @@ describe('the table’s events', () => {
     // And the session ending closes every seat's.
     open('Red Laser')
     const left = act(MEDIATOR, 'session.end', undefined as never, AT + 5)
-    expect(left.map((e) => e.text)).toEqual([
+    expect(left.map(e => e.text)).toEqual([
       expect.stringContaining(' · Red Laser: not applied'),
-      expect.stringContaining('ended the group session'),
+      expect.stringContaining('ended the group session')
     ])
     expect(room.play.seat('p1')?.resolving).toBeNull()
   })
@@ -859,11 +859,11 @@ describe('the table’s events', () => {
         name: 'Improvised Melee Weapon',
         activated: true,
         roll: { roll: 11, band: 'success' },
-        applied: false,
-      },
+        applied: false
+      }
     })
     const ended = act(PLAYER, 'scenes.endTurn', undefined as never, AT + 2)
-    expect(ended.map((e) => e.text)).toEqual([expect.stringContaining('ended their turn')])
+    expect(ended.map(e => e.text)).toEqual([expect.stringContaining('ended their turn')])
     expect(room.play.seat('p1')?.resolving).toBeNull()
   })
 
@@ -910,7 +910,7 @@ describe('the table’s events', () => {
       name: 'Mule (Damaged)',
       cat: 'SYSTEM',
       units: 7,
-      code: 'MUL',
+      code: 'MUL'
     }
     act(MEDIATOR, 'ops.propose', { entityId: 'm1', field: 'cargoLots', after: [part] }, AT + 1)
     expect(texts()[0]).toBe('Med proposes Mech m1 Cargo → + Mule (Damaged)')
@@ -919,11 +919,11 @@ describe('the table’s events', () => {
     act(PLAYER, 'submit', { ops: [op('m1', { cargoLots: [held, other] }, { baseSeq: 1 })] }, AT + 2)
     const opId = String(room.proposals.pending(PLAYER)[0]?._id)
     act(PLAYER, 'ops.accept', { opId }, AT + 3)
-    const mech = room.units.list(PLAYER).find((u) => u.id === 'm1')
-    expect(((mech?.body.cargoLots ?? []) as { name: string }[]).map((l) => l.name)).toEqual([
+    const mech = room.units.list(PLAYER).find(u => u.id === 'm1')
+    expect(((mech?.body.cargoLots ?? []) as { name: string }[]).map(l => l.name)).toEqual([
       'Mule (Damaged)',
       'Crate',
-      'Ration Pack',
+      'Ration Pack'
     ])
     expect(room.proposals.sent(MEDIATOR)[0]).toMatchObject({ state: 'applied', after: [part] })
     expect(() =>
@@ -943,7 +943,7 @@ describe('the table’s events', () => {
     const [told] = act(MEDIATOR, 'ops.withdraw', { opId }, AT + 2)
     expect(told).toMatchObject({
       kind: 'proposal',
-      text: 'Med withdrew: p1 HP → 0',
+      text: 'Med withdrew: p1 HP → 0'
     })
     expect(room.proposals.pending(PLAYER)).toEqual([])
     expect(room.proposals.sent(MEDIATOR)[0]).toMatchObject({ _id: opId, state: 'withdrawn' })

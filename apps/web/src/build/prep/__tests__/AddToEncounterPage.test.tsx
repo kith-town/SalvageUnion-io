@@ -31,7 +31,7 @@ const RAIDER = {
   refName: 'Raider',
   name: 'Raider',
   maxHp: 3,
-  statKind: 'hp' as const,
+  statKind: 'hp' as const
 }
 
 function encounter(id: string, name: string, opposition: Encounter['opposition'] = []): Encounter {
@@ -43,7 +43,7 @@ function encounter(id: string, name: string, opposition: Encounter['opposition']
     tables: [],
     notes: '',
     createdAt: NOW,
-    updatedAt: NOW,
+    updatedAt: NOW
   }
 }
 
@@ -80,7 +80,7 @@ async function renderPage(schema: string, slug: string, canWrite = true) {
 async function settle(done: () => boolean): Promise<void> {
   for (let i = 0; i < 40 && !done(); i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
 }
@@ -91,7 +91,7 @@ async function click(el: HTMLElement) {
   })
 }
 
-const stored = (id: string) => useEncounters.getState().encounters.find((e) => e.id === id)
+const stored = (id: string) => useEncounters.getState().encounters.find(e => e.id === id)
 
 describe('adding a Reference denizen to an encounter', () => {
   test('a page that is not a denizen has nothing to add, and leads back to the Kit', async () => {
@@ -123,7 +123,7 @@ describe('adding a Reference denizen to an encounter', () => {
     await click(screen.getByRole('button', { name: '+ In a new encounter' }))
     await settle(() => assigned.length > 0 && screen.queryByText(/^Added Raider/) !== null)
     const [made] = useEncounters.getState().encounters
-    expect(made?.opposition.map((o) => o.refSlug)).toEqual(['raider'])
+    expect(made?.opposition.map(o => o.refSlug)).toEqual(['raider'])
     expect(assigned).toEqual([`/encounters/${made?.id}`])
     expect(screen.getByText(`Added Raider to ${made?.name}.`)).toBeTruthy()
   })
@@ -131,7 +131,7 @@ describe('adding a Reference denizen to an encounter', () => {
   test('picking an encounter fields the denizen there and opens it', async () => {
     useEncounters.setState({
       encounters: [encounter('e1', 'Ambush', [RAIDER]), encounter('e2', 'Toll Gate')],
-      hydrated: true,
+      hydrated: true
     } as never)
     await renderPage('npcs', 'raider')
     expect(screen.getByText(/Pick the encounter it joins/)).toBeTruthy()
@@ -146,11 +146,11 @@ describe('adding a Reference denizen to an encounter', () => {
   test('a full encounter says so and takes no more', async () => {
     const full = Array.from({ length: ENCOUNTER_MAX_OPPOSITION }, (_, i) => ({
       ...RAIDER,
-      id: `o${i}`,
+      id: `o${i}`
     }))
     useEncounters.setState({
       encounters: [encounter('e1', 'Ambush', full)],
-      hydrated: true,
+      hydrated: true
     } as never)
     await renderPage('npcs', 'raider')
     const add = screen.getByRole('button', { name: '+ Add Raider: Ambush' })

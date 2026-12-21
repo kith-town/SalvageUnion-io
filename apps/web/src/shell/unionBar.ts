@@ -44,7 +44,7 @@ export function renderUnionBar(mode: UnionMode = 'build'): string {
         product: mode,
         search: slot('search'),
         actions: slot('actions'),
-        mobile: slot('mobile'),
+        mobile: slot('mobile')
       })
     )
   )

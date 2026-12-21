@@ -25,7 +25,7 @@ const basePilotInput = {
   keepsake: '',
   appearance: '',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 const baseMechInput = {
@@ -35,7 +35,7 @@ const baseMechInput = {
   systems: [],
   modules: [],
   cargoLots: [],
-  conditions: [],
+  conditions: []
 }
 
 const baseCrawlerInput = {
@@ -45,8 +45,8 @@ const baseCrawlerInput = {
   systems: [],
   crawlerBays: [
     { bayRef: 'command-bay', npcName: 'Sarn', npcCurrentHP: 4 },
-    { bayRef: 'mech-bay', npcName: 'Wexel', npcCurrentHP: 4 },
-  ],
+    { bayRef: 'mech-bay', npcName: 'Wexel', npcCurrentHP: 4 }
+  ]
 }
 
 beforeEach(() => {
@@ -64,7 +64,7 @@ describe('entity delete cascades to softLinks', () => {
       store.hydrate('pilot'),
       store.hydrate('mech'),
       store.hydrate('crawler'),
-      store.hydrate('softLink'),
+      store.hydrate('softLink')
     ])
 
     const pilot = await store.create('pilot', basePilotInput)
@@ -75,13 +75,13 @@ describe('entity delete cascades to softLinks', () => {
     const mechLink = await store.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
     // pilot → crawler (pilot is the `from` endpoint)
     const crawlerLink = await store.create('softLink', {
       from: { type: 'pilot', id: pilot.id },
       to: { type: 'crawler', id: crawler.id },
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     })
 
     await useUnits.getState().delete('pilot', pilot.id)
@@ -102,13 +102,13 @@ describe('entity delete cascades to softLinks', () => {
     const victim = await store.create('pilot', basePilotInput)
     const survivor = await store.create('pilot', {
       ...basePilotInput,
-      name: 'Survivor',
+      name: 'Survivor'
     })
     const mech = await store.create('mech', baseMechInput)
     const survivorLink = await store.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: survivor.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
 
     await useUnits.getState().delete('pilot', victim.id)
@@ -133,10 +133,10 @@ describe('updateCrawlerBay — per-bay merge', () => {
         {
           bayRef: 'command-bay',
           npcName: 'Renamed Elsewhere',
-          npcCurrentHP: 4,
+          npcCurrentHP: 4
         },
-        { bayRef: 'mech-bay', npcName: 'Wexel', npcCurrentHP: 4 },
-      ],
+        { bayRef: 'mech-bay', npcName: 'Wexel', npcCurrentHP: 4 }
+      ]
     })
 
     // The caller patches the OTHER bay. A whole-array write from stale memory
@@ -147,7 +147,7 @@ describe('updateCrawlerBay — per-bay merge', () => {
 
     expect(updated.crawlerBays).toEqual([
       { bayRef: 'command-bay', npcName: 'Renamed Elsewhere', npcCurrentHP: 4 },
-      { bayRef: 'mech-bay', npcName: 'Wexel', npcCurrentHP: 1 },
+      { bayRef: 'mech-bay', npcName: 'Wexel', npcCurrentHP: 1 }
     ])
   })
 

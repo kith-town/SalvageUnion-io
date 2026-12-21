@@ -32,7 +32,7 @@ export const NPC_STEP_LABELS: Record<NpcStepId, string> = {
   stats: 'Stats',
   actions: 'Actions & traits',
   identity: 'Identity',
-  design: 'Design',
+  design: 'Design'
 }
 
 export type NpcFormState = {
@@ -92,7 +92,7 @@ export const EMPTY_NPC_FORM: NpcFormState = {
   offeredActions: [],
   offeredTraits: [],
   filledFrom: null,
-  filledDescription: '',
+  filledDescription: ''
 }
 
 /** The stat block as the form holds it, comparable with a template's fill. */
@@ -102,7 +102,7 @@ function statsOf(form: NpcFormState) {
     damageType: form.damageType,
     bioSalvageValue: form.bioSalvageValue,
     actions: form.actions,
-    traits: form.traits,
+    traits: form.traits
   }
 }
 
@@ -112,7 +112,7 @@ function statsOfFill(fill: NpcStatFill) {
     damageType: fill.damageType,
     bioSalvageValue: fill.bioSalvageValue === undefined ? '' : String(fill.bioSalvageValue),
     actions: fill.actions,
-    traits: fill.traits,
+    traits: fill.traits
   }
 }
 
@@ -131,12 +131,12 @@ const BLANK_STATS: ReturnType<typeof statsOf> = {
   damageType: 'HP',
   bioSalvageValue: '',
   actions: [],
-  traits: [],
+  traits: []
 }
 
 /** A reference NPC's own description: its first paragraph. */
 function npcTemplateProse(ref: Pick<DenizenTemplate, 'content'> | undefined): string {
-  const first = ref?.content?.find((b) => b.type === 'paragraph')
+  const first = ref?.content?.find(b => b.type === 'paragraph')
   return typeof first?.value === 'string' ? first.value : ''
 }
 
@@ -166,7 +166,7 @@ export function applyNpcTemplate(
     ...statsOfFill(fill),
     offeredActions: fill.actions,
     offeredTraits: fill.traits,
-    filledFrom: fill,
+    filledFrom: fill
   }
 }
 
@@ -177,19 +177,19 @@ export function addNpcAction(form: NpcFormState, slug: string): NpcFormState {
     offeredActions: form.offeredActions.includes(slug)
       ? form.offeredActions
       : [...form.offeredActions, slug],
-    actions: form.actions.includes(slug) ? form.actions : [...form.actions, slug],
+    actions: form.actions.includes(slug) ? form.actions : [...form.actions, slug]
   }
 }
 
 /** Check or uncheck an offered action. */
 export function toggleNpcAction(form: NpcFormState, slug: string, carried: boolean): NpcFormState {
-  const actions = form.actions.filter((a) => a !== slug)
+  const actions = form.actions.filter(a => a !== slug)
   if (!carried) return { ...form, actions }
   // Keep the offered order, so a re-checked action returns to its place.
   const order = form.offeredActions
   return {
     ...form,
-    actions: [...actions, slug].sort((a, b) => order.indexOf(a) - order.indexOf(b)),
+    actions: [...actions, slug].sort((a, b) => order.indexOf(a) - order.indexOf(b))
   }
 }
 
@@ -198,24 +198,24 @@ export function toggleNpcAction(form: NpcFormState, slug: string, carried: boole
  * an amount comes only from a template, and is never typed (D6).
  */
 export function addNpcTrait(form: NpcFormState, type: string): NpcFormState {
-  const has = (list: readonly NpcTrait[]) => list.some((t) => t.type === type)
+  const has = (list: readonly NpcTrait[]) => list.some(t => t.type === type)
   const trait: NpcTrait = { type }
   return {
     ...form,
     offeredTraits: has(form.offeredTraits) ? form.offeredTraits : [...form.offeredTraits, trait],
-    traits: has(form.traits) ? form.traits : [...form.traits, trait],
+    traits: has(form.traits) ? form.traits : [...form.traits, trait]
   }
 }
 
 /** Check or uncheck an offered trait (matched by its type). */
 export function toggleNpcTrait(form: NpcFormState, type: string, carried: boolean): NpcFormState {
-  const traits = form.traits.filter((t) => t.type !== type)
+  const traits = form.traits.filter(t => t.type !== type)
   if (!carried) return { ...form, traits }
-  const offered = form.offeredTraits.find((t) => t.type === type) ?? { type }
-  const order = form.offeredTraits.map((t) => t.type)
+  const offered = form.offeredTraits.find(t => t.type === type) ?? { type }
+  const order = form.offeredTraits.map(t => t.type)
   return {
     ...form,
-    traits: [...traits, offered].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type)),
+    traits: [...traits, offered].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type))
   }
 }
 
@@ -234,7 +234,7 @@ export function applyBlankStart(form: NpcFormState): NpcFormState {
     offeredTraits: [],
     filledFrom: null,
     description: untouchedDescription(form) ? '' : form.description,
-    filledDescription: '',
+    filledDescription: ''
   }
 }
 
@@ -259,7 +259,7 @@ export function npcFormView(form: NpcFormState) {
     actions: form.actions,
     traits: form.traits,
     ...(bio === null ? {} : { bioSalvageValue: bio }),
-    ...(form.templateRef === null ? {} : { templateRef: form.templateRef }),
+    ...(form.templateRef === null ? {} : { templateRef: form.templateRef })
   }
 }
 
@@ -278,7 +278,7 @@ export function npcFormToCreateInput(form: NpcFormState): CreateInput<'npc'> {
     hitPoints: view.hitPoints,
     damageType: form.damageType,
     actions: form.actions,
-    traits: form.traits,
+    traits: form.traits
   }
   const fields: Partial<Npc> = {
     position: optional(form.position),
@@ -286,7 +286,7 @@ export function npcFormToCreateInput(form: NpcFormState): CreateInput<'npc'> {
     keepsake: optional(form.keepsake),
     motto: optional(form.motto),
     bioSalvageValue: view.bioSalvageValue,
-    templateRef: form.templateRef ?? undefined,
+    templateRef: form.templateRef ?? undefined
   }
   for (const [key, value] of Object.entries(fields)) {
     if (value !== undefined) Object.assign(input, { [key]: value })
@@ -316,7 +316,7 @@ export function npcFormFromNpc(npc: Npc): NpcFormState {
     offeredActions: [...npc.actions],
     offeredTraits: [...npc.traits],
     filledFrom: null,
-    filledDescription: '',
+    filledDescription: ''
   }
 }
 
@@ -341,6 +341,6 @@ export function npcFormToPatch(form: NpcFormState, npc: Pick<Npc, 'currentHP'>):
     traits: form.traits,
     ...(npc.currentHP !== undefined && npc.currentHP > view.hitPoints
       ? { currentHP: view.hitPoints }
-      : {}),
+      : {})
   }
 }

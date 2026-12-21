@@ -21,13 +21,13 @@ test('derivativesOf names each render width', () => {
   expect(derivativesOf('chassis/mule.webp')).toEqual([
     { width: 440, key: 'chassis/mule-440q80.webp' },
     { width: 880, key: 'chassis/mule-880q80.webp' },
-    { width: 1760, key: 'chassis/mule-1760q80.webp' },
+    { width: 1760, key: 'chassis/mule-1760q80.webp' }
   ])
 })
 
 test('bake shrinks to the width as WebP and never enlarges', async () => {
   const master = await sharp({
-    create: { width: 1000, height: 500, channels: 3, background: '#808080' },
+    create: { width: 1000, height: 500, channels: 3, background: '#808080' }
   })
     .webp()
     .toBuffer()
@@ -44,14 +44,14 @@ describe('main', () => {
     const connect = (name: string): BakeBucket => {
       asked.push(name)
       return {
-        list: async () => keys.map((key) => ({ key })),
-        bytes: async (key) => {
+        list: async () => keys.map(key => ({ key })),
+        bytes: async key => {
           if (broken.includes(key)) throw new Error('gone')
           return new Uint8Array([1])
         },
-        write: async (key) => {
+        write: async key => {
           written.push(key)
-        },
+        }
       }
     }
     return { connect, written, asked }
@@ -59,7 +59,7 @@ describe('main', () => {
   const resize = async () => new Uint8Array([2])
   const run = (argv: string[], connect: (b: string) => BakeBucket) => {
     const io = captured()
-    return main(argv, { connect, resize, ...io }).then((code) => ({ code, ...io }))
+    return main(argv, { connect, resize, ...io }).then(code => ({ code, ...io }))
   }
 
   test('bakes only the derivatives that are missing', async () => {
@@ -72,7 +72,7 @@ describe('main', () => {
       'a/x-1760q80.webp',
       'b/y-440q80.webp',
       'b/y-880q80.webp',
-      'b/y-1760q80.webp',
+      'b/y-1760q80.webp'
     ])
   })
 
@@ -118,10 +118,10 @@ test('bucketOn reads, lists and writes WebP through the client', async () => {
     file: () => ({ bytes: async () => new Uint8Array([7]) }),
     write: async (key: string, _bytes: Uint8Array, opts: unknown) => {
       wrote.push([key, opts])
-    },
+    }
   } as unknown as S3Client
   const b = bucketOn(client)
-  expect((await b.list()).map((o) => o.key)).toEqual(['a/x.webp'])
+  expect((await b.list()).map(o => o.key)).toEqual(['a/x.webp'])
   expect(await b.bytes('a/x.webp')).toEqual(new Uint8Array([7]))
   await b.write('a/x-440q80.webp', new Uint8Array([1]))
   expect(wrote).toEqual([['a/x-440q80.webp', { type: 'image/webp' }]])

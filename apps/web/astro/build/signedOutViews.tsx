@@ -18,7 +18,7 @@ import type { SignedOutViewRoute } from '../../src/build/account/signedOutView.m
 import {
   SIGNED_OUT_STATIC_CLASS,
   SIGNED_OUT_VIEW_ATTRIBUTE,
-  SIGNED_OUT_VIEWS,
+  SIGNED_OUT_VIEWS
 } from '../../src/build/account/signedOutView.model'
 import { BuildFrontDoor } from '../../src/build/roster/FrontDoor'
 import { SignInGate } from '../../src/build/wizard/NewEntityScreen'
@@ -40,7 +40,7 @@ const SURFACE: Partial<EntitySurfaceValue> = { linkAs: StaticAppLink, appliesRul
 /** Each signed-out view's screen, as its route draws it. */
 const VIEWS: Record<SignedOutViewRoute, ReactNode> = {
   '/': <BuildFrontDoor />,
-  '/npcs/new': <SignInGate kind="npc" />,
+  '/npcs/new': <SignInGate kind="npc" />
 }
 
 /** The signed-out views' markup, for the shell's `#root`. */
@@ -78,7 +78,7 @@ export const SIGNED_OUT_FONTS_ATTRIBUTE = 'data-signed-out-fonts'
 const literal = (value: unknown): string =>
   JSON.stringify(value).replace(
     /[<>\u2028\u2029]/g,
-    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`
+    c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`
   )
 
 /**

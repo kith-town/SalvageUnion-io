@@ -8,14 +8,14 @@ import {
   findTraitCasingIssues,
   findTraitIssues,
   findUnknownTraitTypes,
-  findUnresolvableRemoveTraitIssues,
+  findUnresolvableRemoveTraitIssues
 } from '../validateTraitsLogic'
 
 describe('collectTraitTypes', () => {
   it('collects trait types from a top-level traits[] array', () => {
     const entity = {
       name: 'X',
-      traits: [{ type: 'heavy' }, { type: 'explosive', amount: 1 }],
+      traits: [{ type: 'heavy' }, { type: 'explosive', amount: 1 }]
     }
     expect(collectTraitTypes(entity)).toEqual(['heavy', 'explosive'])
   })
@@ -23,7 +23,7 @@ describe('collectTraitTypes', () => {
   it('collects trait types nested under actions[].traits', () => {
     const entity = {
       name: 'X',
-      actions: [{ name: 'A', traits: [{ type: 'melee' }] }],
+      actions: [{ name: 'A', traits: [{ type: 'melee' }] }]
     }
     expect(collectTraitTypes(entity)).toEqual(['melee'])
   })
@@ -31,7 +31,7 @@ describe('collectTraitTypes', () => {
   it('ignores datavalue rows (they are not traits[] arrays)', () => {
     const entity = {
       name: 'X',
-      content: [{ type: 'datavalues', value: [{ label: 'Heavy', type: 'trait' }] }],
+      content: [{ type: 'datavalues', value: [{ label: 'Heavy', type: 'trait' }] }]
     }
     expect(collectTraitTypes(entity)).toEqual([])
   })
@@ -40,7 +40,7 @@ describe('collectTraitTypes', () => {
 describe('findTraitCasingIssues', () => {
   it('flags a trait type that opens lower-case', () => {
     const issues = findTraitCasingIssues('equipment.json', [
-      { name: 'Launcher', traits: [{ type: 'heavy' }] },
+      { name: 'Launcher', traits: [{ type: 'heavy' }] }
     ])
     expect(issues).toHaveLength(1)
     expect(issues[0]).toMatchObject({ entity: 'Launcher', kind: 'casing' })
@@ -64,9 +64,9 @@ describe('findUnresolvableRemoveTraitIssues', () => {
       {
         id: 'c',
         name: 'Mod',
-        source: { kind: 'options', options: [{ label: 'O', value: 'O', effects }] },
-      },
-    ],
+        source: { kind: 'options', options: [{ label: 'O', value: 'O', effects }] }
+      }
+    ]
   })
 
   it('accepts removeTrait targeting a base trait', () => {
@@ -74,8 +74,8 @@ describe('findUnresolvableRemoveTraitIssues', () => {
       {
         name: 'X',
         traits: [{ type: 'heavy' }],
-        ...choice([{ op: 'removeTrait', value: 'Heavy' }]),
-      },
+        ...choice([{ op: 'removeTrait', value: 'Heavy' }])
+      }
     ]
     expect(findUnresolvableRemoveTraitIssues('equipment.json', entities)).toEqual([])
   })
@@ -94,18 +94,18 @@ describe('findUnresolvableRemoveTraitIssues', () => {
                 {
                   label: 'add',
                   value: 'add',
-                  effects: [{ op: 'addTrait', value: 'Shielded' }],
+                  effects: [{ op: 'addTrait', value: 'Shielded' }]
                 },
                 {
                   label: 'rm',
                   value: 'rm',
-                  effects: [{ op: 'removeTrait', value: 'Shielded' }],
-                },
-              ],
-            },
-          },
-        ],
-      },
+                  effects: [{ op: 'removeTrait', value: 'Shielded' }]
+                }
+              ]
+            }
+          }
+        ]
+      }
     ]
     expect(findUnresolvableRemoveTraitIssues('equipment.json', entities)).toEqual([])
   })
@@ -115,14 +115,14 @@ describe('findUnresolvableRemoveTraitIssues', () => {
       {
         name: 'X',
         traits: [{ type: 'missile' }],
-        ...choice([{ op: 'removeTrait', value: 'Heavy' }]),
-      },
+        ...choice([{ op: 'removeTrait', value: 'Heavy' }])
+      }
     ]
     const issues = findUnresolvableRemoveTraitIssues('equipment.json', entities)
     expect(issues).toHaveLength(1)
     expect(issues[0]).toMatchObject({
       entity: 'X',
-      kind: 'unresolvable-removeTrait',
+      kind: 'unresolvable-removeTrait'
     })
   })
 
@@ -133,8 +133,8 @@ describe('findUnresolvableRemoveTraitIssues', () => {
       {
         name: 'Custom Missile Launcher',
         content: [{ type: 'datavalues', value: [{ label: 'Heavy', type: 'trait' }] }],
-        ...choice([{ op: 'removeTrait', value: 'Heavy' }]),
-      },
+        ...choice([{ op: 'removeTrait', value: 'Heavy' }])
+      }
     ]
     expect(findUnresolvableRemoveTraitIssues('equipment.json', entities)).toHaveLength(1)
   })
@@ -148,28 +148,28 @@ describe('findUnknownTraitTypes', () => {
     keywordNames?: string[]
     entities?: Record<string, unknown>[]
   }): Record<string, Record<string, unknown>[]> => ({
-    'traits.json': (opts.traitNames ?? []).map((name) => ({ name })),
-    'keywords.json': (opts.keywordNames ?? []).map((name) => ({ name })),
-    'equipment.json': opts.entities ?? [],
+    'traits.json': (opts.traitNames ?? []).map(name => ({ name })),
+    'keywords.json': (opts.keywordNames ?? []).map(name => ({ name })),
+    'equipment.json': opts.entities ?? []
   })
 
   it('flags a trait type not in traits.json or keywords.json', () => {
     const filesByName = makeFixture({
       traitNames: ['heavy'],
-      entities: [{ name: 'Widget', traits: [{ type: 'totally-unknown' }] }],
+      entities: [{ name: 'Widget', traits: [{ type: 'totally-unknown' }] }]
     })
     const issues = findUnknownTraitTypes(filesByName)
     expect(issues).toHaveLength(1)
     expect(issues[0]).toMatchObject({
       entity: 'Widget',
-      kind: 'unknown-trait-type',
+      kind: 'unknown-trait-type'
     })
     expect(issues[0]?.detail).toContain('"totally-unknown"')
   })
 
   it('flags a type missing from the keywords fixture, with no allowlist', () => {
     const filesByName = makeFixture({
-      entities: [{ name: 'Creature', traits: [{ type: 'reliable' }] }],
+      entities: [{ name: 'Creature', traits: [{ type: 'reliable' }] }]
     })
     const issues = findUnknownTraitTypes(filesByName)
     expect(issues).toHaveLength(1)
@@ -179,7 +179,7 @@ describe('findUnknownTraitTypes', () => {
   it('does not flag a type present in the keywords fixture', () => {
     const filesByName = makeFixture({
       keywordNames: ['anti-organic'],
-      entities: [{ name: 'Ammo', traits: [{ type: 'anti-organic' }] }],
+      entities: [{ name: 'Ammo', traits: [{ type: 'anti-organic' }] }]
     })
     const issues = findUnknownTraitTypes(filesByName)
     expect(issues).toEqual([])
@@ -188,7 +188,7 @@ describe('findUnknownTraitTypes', () => {
   it('does not flag a type present in the traits fixture', () => {
     const filesByName = makeFixture({
       traitNames: ['heavy'],
-      entities: [{ name: 'Gun', traits: [{ type: 'heavy' }] }],
+      entities: [{ name: 'Gun', traits: [{ type: 'heavy' }] }]
     })
     const issues = findUnknownTraitTypes(filesByName)
     expect(issues).toEqual([])
@@ -216,7 +216,7 @@ describe('findTraitIssues (live data)', () => {
   }
 
   test('real data has no unknown-trait-type issues', () => {
-    const issues = findTraitIssues(filesByName).filter((i) => i.kind === 'unknown-trait-type')
+    const issues = findTraitIssues(filesByName).filter(i => i.kind === 'unknown-trait-type')
     expect(issues).toEqual([])
   })
 })
@@ -230,9 +230,9 @@ describe('findDeadInlineTraitLinks', () => {
       'actions.json': [
         {
           name: 'A',
-          content: [{ type: 'paragraph', value: 'Gains [[Shield]] and [[[Hot] (3)]].' }],
-        },
-      ],
+          content: [{ type: 'paragraph', value: 'Gains [[Shield]] and [[[Hot] (3)]].' }]
+        }
+      ]
     }
     expect(findDeadInlineTraitLinks(files)).toEqual([])
   })
@@ -240,9 +240,9 @@ describe('findDeadInlineTraitLinks', () => {
   it('resolves exactly as the web renderer does: case-folded, not trimmed', () => {
     const files = {
       ...traits,
-      'actions.json': [{ name: 'A', content: [{ value: 'Has [[ Hot ]].' }] }],
+      'actions.json': [{ name: 'A', content: [{ value: 'Has [[ Hot ]].' }] }]
     }
-    expect(findDeadInlineTraitLinks(files).map((i) => i.kind)).toEqual(['dead-inline-trait'])
+    expect(findDeadInlineTraitLinks(files).map(i => i.kind)).toEqual(['dead-inline-trait'])
   })
 
   it('flags unreadable [[ markup and an article before the chassis token', () => {
@@ -251,12 +251,12 @@ describe('findDeadInlineTraitLinks', () => {
       'actions.json': [
         { name: 'Broken', content: [{ value: 'Gains [[Shield] here.' }] },
         { name: 'Fast', content: [{ value: 'The [(CHASSIS)] can move.' }] },
-        { name: 'Ok', content: [{ value: '[(CHASSIS)] can move; [[Shield]] and [[[Hot] (2)]].' }] },
-      ],
+        { name: 'Ok', content: [{ value: '[(CHASSIS)] can move; [[Shield]] and [[[Hot] (2)]].' }] }
+      ]
     }
-    expect(findDeadInlineTraitLinks(files).map((i) => [i.entity, i.kind])).toEqual([
+    expect(findDeadInlineTraitLinks(files).map(i => [i.entity, i.kind])).toEqual([
       ['Broken', 'inline-markup'],
-      ['Fast', 'inline-markup'],
+      ['Fast', 'inline-markup']
     ])
   })
 
@@ -264,13 +264,13 @@ describe('findDeadInlineTraitLinks', () => {
     const files = {
       ...traits,
       'equipment.json': [
-        { name: 'Holo', choices: [{ content: [{ value: 'an A.I. [[Personality]] Trait' }] }] },
+        { name: 'Holo', choices: [{ content: [{ value: 'an A.I. [[Personality]] Trait' }] }] }
       ],
-      'actions.json': [{ name: 'Fast', content: [{ value: '[[CHASSIS]] can move' }] }],
+      'actions.json': [{ name: 'Fast', content: [{ value: '[[CHASSIS]] can move' }] }]
     }
-    expect(findDeadInlineTraitLinks(files).map((i) => [i.file, i.entity, i.kind])).toEqual([
+    expect(findDeadInlineTraitLinks(files).map(i => [i.file, i.entity, i.kind])).toEqual([
       ['equipment.json', 'Holo', 'dead-inline-trait'],
-      ['actions.json', 'Fast', 'dead-inline-trait'],
+      ['actions.json', 'Fast', 'dead-inline-trait']
     ])
   })
 })

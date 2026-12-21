@@ -9,7 +9,7 @@ import { componentsCopy } from '../../messages/components'
 import { Stat } from './Stat'
 
 export function RuleBreakMark({
-  what,
+  what
 }: {
   /**
    * Which limit is broken, where the mark stands apart from its figure (a

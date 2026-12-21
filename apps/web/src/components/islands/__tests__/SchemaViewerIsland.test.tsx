@@ -8,7 +8,7 @@ import {
   getTree,
   getUniqueSources,
   getUniqueTechLevels,
-  getUniqueTrees,
+  getUniqueTrees
 } from 'salvageunion-reference'
 import { SchemaViewerIsland } from '../SchemaViewerIsland'
 
@@ -62,8 +62,8 @@ describe('SchemaViewerIsland', () => {
           tone: 'mech',
           trail: [
             { name: 'Reference', url: '/reference/' },
-            { name: 'Systems', url: '/systems/' },
-          ],
+            { name: 'Systems', url: '/systems/' }
+          ]
         }}
         techLevels={[1, 2, 3]}
         sources={['Core', 'Rig']}
@@ -116,7 +116,7 @@ describe('SchemaViewerIsland', () => {
     )
 
     const nameInput = screen.getByRole('searchbox', {
-      name: 'Filter items by name',
+      name: 'Filter items by name'
     })
     fireEvent.change(nameInput, { target: { value: 'zzzznope' } })
 
@@ -138,7 +138,7 @@ describe('SchemaViewerIsland', () => {
     )
 
     const nameInput = screen.getByRole('searchbox', {
-      name: 'Filter items by name',
+      name: 'Filter items by name'
     })
     fireEvent.change(nameInput, { target: { value: 'zzzznope' } })
 
@@ -186,12 +186,12 @@ describe('SchemaViewerIsland', () => {
     )
 
     const nameInput = screen.getByRole('searchbox', {
-      name: 'Filter items by name',
+      name: 'Filter items by name'
     })
     fireEvent.change(nameInput, { target: { value: knownName } })
 
     const links = document.querySelectorAll('.su-listing__groups tbody th a')
-    const matching = entities.filter((e) => e.name.toLowerCase().includes(knownName.toLowerCase()))
+    const matching = entities.filter(e => e.name.toLowerCase().includes(knownName.toLowerCase()))
     expect(links.length).toBe(matching.length)
     expect(links.length).toBeGreaterThan(0)
     cleanup()
@@ -215,7 +215,7 @@ describe('SchemaViewerIsland', () => {
       // Pick the 'Nope' source — no entity carries it, so the grid empties and
       // the empty-state message + clear button appear.
       fireEvent.change(screen.getByRole('combobox', { name: 'Source' }), {
-        target: { value: 'Nope' },
+        target: { value: 'Nope' }
       })
 
       expect(screen.getByText('No items match the current filters.')).toBeTruthy()
@@ -233,10 +233,10 @@ describe('SchemaViewerIsland', () => {
   it('a source filter counts reprints: ?source= lists every system the Starter Set prints', () => {
     const starter = 'Salvage Union Starter Set'
     const systems = required(getModel('systems'), 'systems model').all()
-    const inTheBox = systems.filter((s) => getSources(s).includes(starter))
+    const inTheBox = systems.filter(s => getSources(s).includes(starter))
     // Most of the box's systems are Workshop Manual systems it reprints.
     expect(inTheBox.length).toBeGreaterThan(
-      systems.filter((s) => (s as { source?: string }).source === starter).length
+      systems.filter(s => (s as { source?: string }).source === starter).length
     )
     window.location.href = `http://localhost/systems/?${new URLSearchParams({ source: starter })}`
 
@@ -274,7 +274,7 @@ describe('SchemaViewerIsland', () => {
 
     // Only the matching card(s) render — the shared view was restored.
     const links = document.querySelectorAll('.su-listing__groups tbody th a')
-    const matching = entities.filter((e) => e.name.toLowerCase().includes(knownName.toLowerCase()))
+    const matching = entities.filter(e => e.name.toLowerCase().includes(knownName.toLowerCase()))
     expect(links.length).toBe(matching.length)
     expect(links.length).toBeGreaterThan(0)
   })
@@ -286,8 +286,8 @@ describe('SchemaViewerIsland', () => {
     // Pick a numeric tech level that partitions the dataset (some in, some out).
     const level = required(
       techLevels.find(
-        (tl) =>
-          typeof tl === 'number' && entities.some((e) => getTechLevel(e)?.toString() === String(tl))
+        tl =>
+          typeof tl === 'number' && entities.some(e => getTechLevel(e)?.toString() === String(tl))
       ),
       'a numeric tech level present in the dataset'
     )
@@ -302,7 +302,7 @@ describe('SchemaViewerIsland', () => {
     )
 
     const links = document.querySelectorAll('.su-listing__groups tbody th a')
-    const matching = entities.filter((e) => getTechLevel(e)?.toString() === String(level))
+    const matching = entities.filter(e => getTechLevel(e)?.toString() === String(level))
     expect(links.length).toBe(matching.length)
     expect(links.length).toBeGreaterThan(0)
     expect(links.length).toBeLessThan(entities.length)
@@ -350,7 +350,7 @@ describe('SchemaViewerIsland', () => {
     expect(forging.dataset.track).toBe('core')
     expect(
       [...forging.querySelectorAll('.su-ability-track__tier .su-entity-compact__tier')].map(
-        (n) => n.textContent
+        n => n.textContent
       )
     ).toEqual(['1', '2', '3'])
     expect(trackOf('Advanced Engineer').dataset.track).toBe('advanced')
@@ -384,7 +384,7 @@ describe('SchemaViewerIsland', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Tree' }), { target: { value: tree } })
 
     const links = document.querySelectorAll('.su-listing__groups tbody th a')
-    const matching = entities.filter((e) => getTree(e) === tree)
+    const matching = entities.filter(e => getTree(e) === tree)
     expect(links.length).toBe(matching.length)
     expect(links.length).toBeGreaterThan(0)
     expect(links.length).toBeLessThan(entities.length)
@@ -408,7 +408,7 @@ describe('SchemaViewerIsland', () => {
     )
 
     const links = document.querySelectorAll('.su-listing__groups tbody th a')
-    const matching = entities.filter((e) => getTree(e) === tree)
+    const matching = entities.filter(e => getTree(e) === tree)
     expect(links.length).toBe(matching.length)
     expect(links.length).toBeGreaterThan(0)
     expect(links.length).toBeLessThan(entities.length)
@@ -435,8 +435,8 @@ describe('SchemaViewerIsland', () => {
       const nameInput = screen.getByRole('searchbox', { name: 'Filter items by name' })
       fireEvent.change(nameInput, { target: { value: 'machine' } })
 
-      const urls = replaceSpy.mock.calls.map((c) => String(c[2]))
-      expect(urls.some((u) => u.includes('q=machine'))).toBe(true)
+      const urls = replaceSpy.mock.calls.map(c => String(c[2]))
+      expect(urls.some(u => u.includes('q=machine'))).toBe(true)
     } finally {
       replaceSpy.mockRestore()
     }
@@ -475,13 +475,13 @@ describe('SchemaViewerIsland', () => {
       expect(
         within(views)
           .getAllByRole('button')
-          .map((b) => b.textContent)
+          .map(b => b.textContent)
       ).toEqual(['List', 'Catalog'])
     })
 
     it('the List’s columns are the stat line in the book’s order, then the chassis ability', () => {
       const { container } = renderChassis()
-      const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent)
+      const heads = [...container.querySelectorAll('thead th')].map(th => th.textContent)
       expect(heads.slice(1)).toEqual([
         'SV',
         'SP',
@@ -490,7 +490,7 @@ describe('SchemaViewerIsland', () => {
         'MODS',
         'Heat',
         'Cargo',
-        'Chassis Ability',
+        'Chassis Ability'
       ])
     })
 
@@ -512,7 +512,7 @@ describe('SchemaViewerIsland', () => {
       expect(img.getAttribute('src')).toMatch(
         /^https:\/\/assets\.salvageunion\.io\/.+-440q80\.webp$/
       )
-      expect(imgs.map((el) => el.getAttribute('loading'))).toEqual(
+      expect(imgs.map(el => el.getAttribute('loading'))).toEqual(
         imgs.map((_, i) => (i < 4 ? 'eager' : 'lazy'))
       )
       expect(img.getAttribute('fetchpriority')).toBe('high')
@@ -539,7 +539,7 @@ describe('SchemaViewerIsland', () => {
       expect(tally()).toBe(`${all} of ${all}`)
       expect(status.textContent).toBe('')
       fireEvent.click(screen.getByRole('button', { name: 'Tech Level 2' }))
-      const matching = chassisEntities().filter((e) => getTechLevel(e) === 2)
+      const matching = chassisEntities().filter(e => getTechLevel(e) === 2)
       expect(tally()).toBe(`${matching.length} of ${all}`)
       expect(container.querySelector('.su-rail__status')?.textContent).toContain('TL 2')
       expect(container.querySelectorAll('tbody:not(.su-ledger__sizer) > tr').length).toBe(
@@ -606,7 +606,7 @@ describe('SchemaViewerIsland', () => {
       expect(
         within(views)
           .getAllByRole('button')
-          .map((b) => b.textContent)
+          .map(b => b.textContent)
       ).toEqual(['List', 'Tree', 'Catalog'])
       expect(screen.getByRole('button', { name: 'List' }).getAttribute('aria-pressed')).toBe('true')
       expect(container.querySelectorAll('tbody:not(.su-ledger__sizer) tr').length).toBe(
@@ -626,8 +626,8 @@ describe('SchemaViewerIsland', () => {
         expect(groups.length).toBe(1)
         expect(groups[0]?.getAttribute('aria-label')).toBeNull()
         const names = [
-          ...container.querySelectorAll('.su-listing__tiles > li > a[aria-label]'),
-        ].map((tile) => tile.getAttribute('aria-label') ?? '')
+          ...container.querySelectorAll('.su-listing__tiles > li > a[aria-label]')
+        ].map(tile => tile.getAttribute('aria-label') ?? '')
         expect(names.length).toBe(abilities().length)
         expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
       },
@@ -642,8 +642,8 @@ describe('SchemaViewerIsland', () => {
           renderAbilities()
           fireEvent.click(screen.getByRole('button', { name: 'Catalog' }))
           expect(window.localStorage.getItem('srd:listing-view:abilities')).toBe('catalog')
-          const urls = replaceSpy.mock.calls.map((c) => String(c[2]))
-          expect(urls.some((u) => u.includes('view=catalog'))).toBe(true)
+          const urls = replaceSpy.mock.calls.map(c => String(c[2]))
+          expect(urls.some(u => u.includes('view=catalog'))).toBe(true)
         } finally {
           replaceSpy.mockRestore()
         }
@@ -666,8 +666,8 @@ describe('SchemaViewerIsland', () => {
     const listed = ['Core Mechanic', 'Callsign Table', 'Meteor Encounter']
     const renderTables = () => {
       const entryIds = tables()
-        .filter((table) => listed.includes(table.name))
-        .map((table) => table.id)
+        .filter(table => listed.includes(table.name))
+        .map(table => table.id)
       return render(
         <SchemaViewerIsland
           schemaId="roll-tables"
@@ -680,7 +680,7 @@ describe('SchemaViewerIsland', () => {
 
     it('lists only the ids it is handed, with no book headings', () => {
       const { container } = renderTables()
-      const names = [...container.querySelectorAll('tbody th a')].map((a) => a.textContent)
+      const names = [...container.querySelectorAll('tbody th a')].map(a => a.textContent)
       expect(names.sort()).toEqual([...listed].sort())
       expect(container.querySelectorAll('.su-listing__group').length).toBe(1)
       // The rail counts what the listing lists.
@@ -691,9 +691,7 @@ describe('SchemaViewerIsland', () => {
       window.location.href = 'http://localhost/roll-tables/?view=catalog'
       const { container } = renderTables()
       const tiles = [...container.querySelectorAll('.su-listing__tiles > li > a[aria-label]')]
-      expect(tiles.map((tile) => tile.getAttribute('aria-label')).sort()).toEqual(
-        [...listed].sort()
-      )
+      expect(tiles.map(tile => tile.getAttribute('aria-label')).sort()).toEqual([...listed].sort())
       for (const tile of tiles) expect(tile.querySelector('p')?.textContent).toBeTruthy()
     })
   })

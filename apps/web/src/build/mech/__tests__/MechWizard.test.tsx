@@ -25,7 +25,7 @@ import {
   getStep,
   isPicked,
   pickRadio,
-  withWizardStore,
+  withWizardStore
 } from '../../__tests__/wizardHarness'
 import { leftoverLine } from '../leftoverLine.model'
 import { MechWizard } from '../MechWizard'
@@ -155,14 +155,14 @@ describe('MechWizard — hard creation enforcement', () => {
   it('offers only Tech 1 chassis and only Tech 1 systems', async () => {
     renderWizard()
 
-    const higherTlChassis = SalvageUnionReference.Chassis.find((c) => c.techLevel === 2)
+    const higherTlChassis = SalvageUnionReference.Chassis.find(c => c.techLevel === 2)
     expect(higherTlChassis).toBeDefined()
     expect(screen.queryByRole('radio', { name: must(higherTlChassis).name })).toBeNull()
 
     await pickRadio('Mule')
     await clickNext() // → Systems & Modules
 
-    const higherTlSystem = SalvageUnionReference.Systems.find((s) => s.techLevel === 2)
+    const higherTlSystem = SalvageUnionReference.Systems.find(s => s.techLevel === 2)
     expect(higherTlSystem).toBeDefined()
     expect(
       screen.queryByRole('button', { name: `Increase ${must(higherTlSystem).name} count` })
@@ -241,7 +241,7 @@ describe('MechWizard — legalStarting pattern strip', () => {
     const legal = legalStartingPatterns(chassis.patterns)
     expect(legal.length).toBeGreaterThan(0)
     const pattern = must(legal[0]) // 'Hauler Pattern'
-    const unflagged = chassis.patterns.find((p) => p.legalStarting !== true)
+    const unflagged = chassis.patterns.find(p => p.legalStarting !== true)
     expect(unflagged).toBeDefined()
 
     renderWizard()
@@ -263,10 +263,10 @@ describe('MechWizard — legalStarting pattern strip', () => {
 
     await pickRadio(pattern.name)
     // Prefill debits the budget: remaining drops below the bare-chassis value.
-    const expectedSystems = pattern.systems.flatMap((s) =>
+    const expectedSystems = pattern.systems.flatMap(s =>
       new Array<string>(s.count ?? 1).fill(nameToSlug(s.name))
     )
-    const expectedModules = pattern.modules.flatMap((m) =>
+    const expectedModules = pattern.modules.flatMap(m =>
       new Array<string>(m.count ?? 1).fill(nameToSlug(m.name))
     )
     // A whole build: the pick opens Name & Review, the name prefilled (r7 F9).
@@ -282,8 +282,8 @@ describe('MechWizard — legalStarting pattern strip', () => {
     // Systems & Modules stays one press back on the rail, the copies in its steppers.
     await clickButton(/Systems & Modules/)
     for (const slug of new Set(expectedSystems)) {
-      const item = SalvageUnionReference.Systems.find((s) => nameToSlug(s.name) === slug)
-      const count = expectedSystems.filter((x) => x === slug).length
+      const item = SalvageUnionReference.Systems.find(s => nameToSlug(s.name) === slug)
+      const count = expectedSystems.filter(x => x === slug).length
       expect(qtyOf(must(item).name)).toBe(String(count))
     }
     await clickNext() // → Quirk & Look
@@ -323,7 +323,7 @@ describe('MechWizard — preselected chassis', () => {
   }, 30000)
 
   it('a deep-linked pattern opens at the review with its loadout prefilled, with nothing to discard', async () => {
-    const hauler = must(mule().patterns.find((p) => p.name === 'Hauler'))
+    const hauler = must(mule().patterns.find(p => p.name === 'Hauler'))
     const onCancel = mock(() => {})
     render(
       <MechWizard
@@ -349,7 +349,7 @@ describe('MechWizard — preselected chassis', () => {
     })
 
     const other = must(
-      SalvageUnionReference.Chassis.all().find((c) => c.techLevel === 1 && c.name !== 'Mule')
+      SalvageUnionReference.Chassis.all().find(c => c.techLevel === 1 && c.name !== 'Mule')
     )
     render(
       <MechWizard

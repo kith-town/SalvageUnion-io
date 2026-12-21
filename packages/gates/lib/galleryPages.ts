@@ -51,7 +51,7 @@ const app = (
     path: route.startsWith(':') ? route : `${APP_BASE}${route}`,
     name,
     note,
-    ...extra,
+    ...extra
   }) satisfies GalleryPage
 
 export const GALLERY_SECTIONS: readonly GallerySection[] = [
@@ -60,7 +60,7 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
     title: 'Home',
     tone: 'var(--rules)',
     intro: 'The contents page.',
-    pages: [srd('/', 'Contents', 'The chapters, "At the table" and the Discord panel.')],
+    pages: [srd('/', 'Contents', 'The chapters, "At the table" and the Discord panel.')]
   },
   {
     id: 'listings',
@@ -74,8 +74,8 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
       srd('/abilities/', 'Abilities', 'Grouped by tree; each Compact in its tier tone.'),
       srd('/creatures/', 'Creatures', 'Art and art-less entities mixed.'),
       srd('/bio-titans/', 'Bio-Titans', 'An entity grid: every Compact one height.'),
-      srd('/keywords/', 'Keywords', 'Text only: a name and a lead.'),
-    ],
+      srd('/keywords/', 'Keywords', 'Text only: a name and a lead.')
+    ]
   },
   {
     id: 'entities',
@@ -97,15 +97,15 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
       ),
       srd('/chassis/big-brother/', 'Big Brother', 'Chassis abilities and a drone card.'),
       srd('/creatures/irradiated-scorpion/', 'Irradiated Scorpion', 'An art-less page: no hero.', [
-        'No art',
+        'No art'
       ]),
       srd('/classes/hacker/', 'Hacker', 'The ability tree.'),
       srd('/bio-titans/tyrant/', 'Tyrant', 'Art hero and a long run of actions.'),
       srd('/npcs/saboteur/', 'Saboteur', 'Actions flowing around the art.'),
       srd('/drones/pest-drone/', 'Pest Drone', 'A systems tray beside the art.'),
       srd('/crawler-bays/armoury/', 'Armoury', 'A crawler bay with its NPC.'),
-      srd('/systems/salvaging-drill/', 'Salvaging Drill', 'Trait Tags and action facets (E17).'),
-    ],
+      srd('/systems/salvaging-drill/', 'Salvaging Drill', 'Trait Tags and action facets (E17).')
+    ]
   },
   {
     id: 'tables',
@@ -119,8 +119,8 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
         '/roll-tables/callsign-table/',
         'Callsign Table',
         'Two rolls: the column, then the entry.'
-      ),
-    ],
+      )
+    ]
   },
   {
     id: 'guides',
@@ -129,8 +129,8 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
     intro: "Steps on the book's ink banner, sections under solid slabs.",
     pages: [
       srd('/guides/create-a-pilot/', 'Create a Pilot', 'Numbered steps with their option cards.'),
-      srd('/guides/heat/', 'Heat', 'A rules page.'),
-    ],
+      srd('/guides/heat/', 'Heat', 'A rules page.')
+    ]
   },
   {
     id: 'app',
@@ -142,8 +142,8 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
       app('/', 'Front door', 'Signed out: the Starter Set and sign-in.'),
       app('/starter', 'Starter Set', 'Six pilots, six mechs and a crawler.'),
       app('/starter/pilot/starter-pilot-bonesaw', 'Bonesaw', 'A read-only pilot sheet.'),
-      app('/starter/mech/starter-mech-mazona', 'Mazona', 'A read-only mech sheet.'),
-    ],
+      app('/starter/mech/starter-mech-mazona', 'Mazona', 'A read-only mech sheet.')
+    ]
   },
   {
     id: 'app-edit',
@@ -155,18 +155,18 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
       app('/', 'Training Bay', 'The roster of what the account keeps.', { signedIn: true }),
       app(':pilot', 'Bonesaw, editing', 'A pilot sheet in Edit.', {
         signedIn: true,
-        edit: true,
+        edit: true
       }),
       app(':mech', 'Mazona, editing', 'A mech sheet in Edit.', { signedIn: true, edit: true }),
       app(':crawler', 'Tenacity, editing', 'A crawler sheet in Edit.', {
         signedIn: true,
-        edit: true,
+        edit: true
       }),
       app('/pilots/new', 'New pilot', 'The pilot builder.', { signedIn: true }),
       app('/mechs/new', 'New mech', 'The mech builder.', { signedIn: true }),
-      app(':game', 'A Game', "A Game's page with Bonesaw moved in.", { signedIn: true }),
-    ],
-  },
+      app(':game', 'A Game', "A Game's page with Bonesaw moved in.", { signedIn: true })
+    ]
+  }
 ]
 
 /** A page's file stem: `in-` when signed in, then its path, lowercase and dashed. */

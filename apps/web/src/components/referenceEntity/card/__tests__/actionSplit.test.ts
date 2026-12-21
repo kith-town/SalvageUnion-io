@@ -22,7 +22,7 @@ describe('splitActions', () => {
     const actions = [act('a', 400)]
     expect(splitActions({ content: [{ value: words(20) }] }, actions)).toEqual({
       main: [],
-      side: actions,
+      side: actions
     })
   })
 
@@ -30,14 +30,14 @@ describe('splitActions', () => {
     const entity = { content: [{ value: words(50) }] }
     const actions = [act('a', 100), act('b', 100), act('c', 100), act('d', 100)]
     const { main, side } = splitActions(entity, actions)
-    expect(main.map((a) => a.name)).toEqual(['a', 'b'])
-    expect(side.map((a) => a.name)).toEqual(['c', 'd'])
+    expect(main.map(a => a.name)).toEqual(['a', 'b'])
+    expect(side.map(a => a.name)).toEqual(['c', 'd'])
   })
 
   test('with no words at all the side still takes the last action', () => {
     const actions = [act('a', 100), act('b', 100)]
     const { main, side } = splitActions({}, actions)
-    expect(main.map((a) => a.name)).toEqual(['a'])
-    expect(side.map((a) => a.name)).toEqual(['b'])
+    expect(main.map(a => a.name)).toEqual(['a'])
+    expect(side.map(a => a.name)).toEqual(['b'])
   })
 })

@@ -16,7 +16,7 @@ describe('the cut-out law at render', () => {
 
   test('a cut-out floated off its foot fails, naming it and printing the fix', () => {
     expect(findCutoutFaults([read(3)])).toEqual([
-      `foot: ledger col "Slots" 3.0px off its strip's foot (${CUTOUT_FIX})`,
+      `foot: ledger col "Slots" 3.0px off its strip's foot (${CUTOUT_FIX})`
     ])
   })
 
@@ -29,7 +29,7 @@ describe('the cut-out reader', () => {
   const { page, restore } = documentPage()
   afterAll(restore)
   const details = async () =>
-    (await findCutouts(page)).map((finding) => finding.detail.split(' (')[0])
+    (await findCutouts(page)).map(finding => finding.detail.split(' (')[0])
 
   test('a Ledger and a sheet table: flush cut-outs pass, a floated one is named', async () => {
     document.body.innerHTML = `
@@ -44,7 +44,7 @@ describe('the cut-out reader', () => {
       </tr></thead></table>`
     expect(await details()).toEqual([
       `foot: ledger col "SV" 3.0px off its strip's foot`,
-      `foot: table col "TL" 3.0px off its strip's foot`,
+      `foot: table col "TL" 3.0px off its strip's foot`
     ])
   })
 
@@ -78,7 +78,7 @@ describe('the cut-out reader', () => {
         <div style="background-color: rgb(251, 250, 247)" data-box="0,234,600,100">rows</div>
       </section>`
     expect(await details()).toEqual([
-      'ground: band "Starter Set" rgb(239, 236, 230) over a rgb(251, 250, 247) body',
+      'ground: band "Starter Set" rgb(239, 236, 230) over a rgb(251, 250, 247) body'
     ])
   })
 
@@ -97,7 +97,7 @@ describe('the cut-out reader', () => {
       <section style="background-color: rgb(239, 236, 230)">${band(500, 'Support the Project')}</section>`
     expect(await details()).toEqual([
       'alone: band "At the table" heads no body of its own',
-      'alone: band "Support the Project" heads no body of its own',
+      'alone: band "Support the Project" heads no body of its own'
     ])
   })
 

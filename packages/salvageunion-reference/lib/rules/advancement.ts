@@ -105,11 +105,11 @@ function classNamed(
   name: string | undefined
 ): AdvancementClassInput | undefined {
   if (name === undefined) return undefined
-  return data.classes.find((c) => c.name === name)
+  return data.classes.find(c => c.name === name)
 }
 
 function requirementFor(data: AdvancementDataset, name: string): readonly string[] {
-  return data.requirements.find((r) => r.name === name)?.requirement ?? []
+  return data.requirements.find(r => r.name === name)?.requirement ?? []
 }
 
 function isCore(cls: AdvancementClassInput | undefined): boolean {
@@ -155,9 +155,9 @@ export function originsForHybrid(data: AdvancementDataset, hybridName: string): 
   const adjacency = requirementFor(data, hybridName)
   if (adjacency.length === 0) return []
   return data.classes
-    .filter((c) => isCore(c) && c.advanceable === true)
-    .filter((c) => (c.coreTrees ?? []).some((t) => adjacency.includes(t)))
-    .map((c) => c.name)
+    .filter(c => isCore(c) && c.advanceable === true)
+    .filter(c => (c.coreTrees ?? []).some(t => adjacency.includes(t)))
+    .map(c => c.name)
 }
 
 /**
@@ -172,7 +172,7 @@ export function gateTreeFor(
   const origin = classNamed(data, originName)
   if (!isCore(origin)) return undefined
   const adjacency = requirementFor(data, hybridName)
-  return (origin?.coreTrees ?? []).find((t) => adjacency.includes(t))
+  return (origin?.coreTrees ?? []).find(t => adjacency.includes(t))
 }
 
 /**
@@ -193,14 +193,14 @@ export function advancementOptionsFor(
 
   if (base?.advancedTree !== undefined) {
     // The Advanced tree's own requirement names the core tree that gates it.
-    const gate = requirementFor(data, base.advancedTree).find((t) => coreTrees.includes(t))
+    const gate = requirementFor(data, base.advancedTree).find(t => coreTrees.includes(t))
     options.push({
       name: base.advancedTree,
       kind: 'advanced',
       gateTree: gate ?? '',
       // Specialising closes no core tree — "They may still take all Abilities
       // from their Core Class" (p. 321).
-      sealedTrees: [],
+      sealedTrees: []
     })
   }
 
@@ -214,8 +214,8 @@ export function advancementOptionsFor(
       name: cls.name,
       kind: 'hybrid',
       gateTree: gate,
-      grantedTree: requirementFor(data, cls.name).find((t) => t !== gate),
-      sealedTrees: coreTrees.filter((t) => !granted.includes(t)),
+      grantedTree: requirementFor(data, cls.name).find(t => t !== gate),
+      sealedTrees: coreTrees.filter(t => !granted.includes(t))
     })
   }
 
@@ -247,7 +247,7 @@ export function resolveAdvancementTrees(
     return {
       open: unique([...(dest?.coreTrees ?? []), dest?.advancedTree, dest?.legendaryTree]),
       sealed: [],
-      originUnresolved: false,
+      originUnresolved: false
     }
   }
 
@@ -268,8 +268,8 @@ export function resolveAdvancementTrees(
 
   return {
     open,
-    sealed: (origin?.coreTrees ?? []).filter((t) => !open.includes(t)),
+    sealed: (origin?.coreTrees ?? []).filter(t => !open.includes(t)),
     gate: gateTreeFor(data, originName as string, destName),
-    originUnresolved: false,
+    originUnresolved: false
   }
 }

@@ -16,7 +16,7 @@ export type GameTab = (typeof GAME_TABS)[number]
 
 /** The tab a `?tab=` value names; anything else (none, an old or a mistyped one) is Overview. */
 export function parseGameTab(value: unknown): GameTab {
-  return GAME_TABS.find((tab) => tab === value) ?? 'overview'
+  return GAME_TABS.find(tab => tab === value) ?? 'overview'
 }
 
 /** A tab's address: the Game's page with its `?tab=`. */

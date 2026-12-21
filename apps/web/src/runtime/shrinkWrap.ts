@@ -15,7 +15,7 @@ export function shrinkWrap(root: ParentNode, selector: string): void {
       range.selectNodeContents(box)
       const lines = [...range.getClientRects()]
       if (lines.length === 0) continue
-      const widest = Math.max(...lines.map((line) => line.width))
+      const widest = Math.max(...lines.map(line => line.width))
       const style = getComputedStyle(box)
       const inset =
         (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0)

@@ -4,7 +4,7 @@ import {
   STARTER_CRAWLERS,
   STARTER_MECHS,
   STARTER_PILOTS,
-  STARTER_SOFT_LINKS,
+  STARTER_SOFT_LINKS
 } from 'game-domain/starterSet/starterSet'
 import { RoomRefusal } from '../refusal'
 import type { GameRoomLogic } from './gameRoomLogic'
@@ -26,8 +26,8 @@ const GAME_TEMPLATES = {
     shortName: 'Reclamation of the Wastes',
     crawler: "Union Crawler #430 'Tenacity'",
     description:
-      'The six Pilots of the Salvage Union Starter Set, their Mechs, and their crawler. Everyone arrives unassigned for you to hand out.',
-  },
+      'The six Pilots of the Salvage Union Starter Set, their Mechs, and their crawler. Everyone arrives unassigned for you to hand out.'
+  }
 } as const
 
 type GameTemplateId = keyof typeof GAME_TEMPLATES
@@ -39,7 +39,7 @@ export function templateList() {
     name: t.name,
     shortName: t.shortName,
     crawler: t.crawler,
-    description: t.description,
+    description: t.description
   }))
 }
 
@@ -73,7 +73,7 @@ export function seedTemplate(
       name: args.name?.trim() || template.shortName,
       templateOrigin: args.templateId,
       profile: args.profile,
-      at: args.at,
+      at: args.at
     })
     const ids = new Map<string, string>()
     const idOf = (id: string) => {
@@ -94,7 +94,7 @@ export function seedTemplate(
           publicRead: false,
           createdAt: args.at,
           updatedAt: args.at,
-          leaseId: null,
+          leaseId: null
         })
       }
     }
@@ -107,7 +107,7 @@ export function seedTemplate(
       const shape = {
         type: link.type,
         from: { type: link.from.type, id: idOf(link.from.id) },
-        to: { type: link.to.type, id: idOf(link.to.id) },
+        to: { type: link.to.type, id: idOf(link.to.id) }
       } as LinkShape
       room.units.writeLink(shape)
     }

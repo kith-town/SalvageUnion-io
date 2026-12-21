@@ -41,7 +41,7 @@ import { ShareSettings } from './ShareSettings'
 
 /** A pilot's note on its mech and crawler: fetched once a pilot's dialog opens. */
 const SharedSeparately = lazy(() =>
-  import('./SharedSeparately').then((m) => ({ default: m.SharedSeparately }))
+  import('./SharedSeparately').then(m => ({ default: m.SharedSeparately }))
 )
 
 type ShareStatusDialogProps = {
@@ -62,14 +62,14 @@ type ShareStatusDialogProps = {
 const BODY = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[20],
+  gap: tokens.space[20]
 } satisfies CSSProperties
 
 const SIGN_IN = {
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-start',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 export function ShareStatusDialog({
@@ -79,7 +79,7 @@ export function ShareStatusDialog({
   gameId,
   open,
   onOpenChange,
-  clipboardWriter,
+  clipboardWriter
 }: ShareStatusDialogProps) {
   const { status } = useSync()
 

@@ -26,7 +26,7 @@ import type {
   RefObjectChoice,
   RefObjectContentBlock,
   RefObjectDataValue,
-  RefObjectTrait,
+  RefObjectTrait
 } from './schemas/index'
 
 /**
@@ -68,11 +68,11 @@ type ResolvableEntity = {
  * of its values (so effects mutate the view, never the source data).
  */
 function baseDataValues(entity: ResolvableEntity): RefObjectDataValue[] {
-  const block = entity.content?.find((c) => c.type === 'datavalues')
+  const block = entity.content?.find(c => c.type === 'datavalues')
   if (!block || !Array.isArray(block.value)) {
     return []
   }
-  return block.value.map((dv) => ({ ...dv }))
+  return block.value.map(dv => ({ ...dv }))
 }
 
 /**
@@ -83,7 +83,7 @@ function findByLabel(
   label: string
 ): RefObjectDataValue | undefined {
   return datavalues.find(
-    (dv) => typeof dv.label === 'string' && dv.label.toLowerCase() === label.toLowerCase()
+    dv => typeof dv.label === 'string' && dv.label.toLowerCase() === label.toLowerCase()
   )
 }
 
@@ -123,7 +123,7 @@ function isRequired(choice: RefObjectChoice): boolean {
 function promptOptionLabels(choice: RefObjectChoice): string[] {
   const source = choice.source
   if (source?.kind === 'options') {
-    return source.options.map((o) => o.label)
+    return source.options.map(o => o.label)
   }
   if (source?.kind === 'catalog' && source.entities) {
     return [...source.entities]
@@ -154,7 +154,7 @@ function buildPromptText(choice: RefObjectChoice): string {
  * `amount` when provided (e.g. Burn 1).
  */
 function addTrait(traits: RefObjectTrait[], type: string, amount?: string | number): void {
-  const existing = traits.find((t) => t.type.toLowerCase() === type.toLowerCase())
+  const existing = traits.find(t => t.type.toLowerCase() === type.toLowerCase())
   if (existing) {
     if (amount !== undefined) {
       existing.amount = amount
@@ -169,7 +169,7 @@ function addTrait(traits: RefObjectTrait[], type: string, amount?: string | numb
  * Heavy). No-op when the trait isn't there.
  */
 function removeTrait(traits: RefObjectTrait[], type: string): void {
-  const index = traits.findIndex((t) => t.type.toLowerCase() === type.toLowerCase())
+  const index = traits.findIndex(t => t.type.toLowerCase() === type.toLowerCase())
   if (index !== -1) {
     traits.splice(index, 1)
   }
@@ -229,7 +229,7 @@ export function resolveChoiceView(
   selections: ChoiceSelections
 ): ResolvedChoiceView {
   const datavalues = baseDataValues(entity)
-  const traits: RefObjectTrait[] = (entity.traits ?? []).map((t) => ({ ...t }))
+  const traits: RefObjectTrait[] = (entity.traits ?? []).map(t => ({ ...t }))
   const prompts: ChoicePrompt[] = []
 
   const choices = entity.choices ?? []
@@ -243,7 +243,7 @@ export function resolveChoiceView(
         prompts.push({
           choiceId: choice.id,
           label: choice.name,
-          text: buildPromptText(choice),
+          text: buildPromptText(choice)
         })
       }
       continue
@@ -261,7 +261,7 @@ export function resolveChoiceView(
     if (choice.source?.kind === 'options') {
       const options = choice.source.options
       for (const value of selected) {
-        const option = options.find((o) => o.value === value)
+        const option = options.find(o => o.value === value)
         if (!option?.effects) {
           continue
         }

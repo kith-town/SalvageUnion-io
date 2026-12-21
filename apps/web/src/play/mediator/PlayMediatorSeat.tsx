@@ -50,7 +50,7 @@ const CHIPS = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[4],
+  gap: tokens.space[4]
 } satisfies CSSProperties
 
 const PROBLEM = { ...NOTE, fontWeight: tokens.weight.bold } satisfies CSSProperties
@@ -107,25 +107,25 @@ export function PlayMediatorSeat({
   acted,
   hits = [],
   asked,
-  standInHref,
+  standInHref
 }: PlayMediatorSeatProps) {
   // The vital whose amount is being typed: one at a time.
   const [hitting, setHitting] = useState<SeatHit['label'] | null>(null)
-  const open = hits.find((h) => h.label === hitting)
-  const pressable = new Set(hits.map((h) => h.label))
+  const open = hits.find(h => h.label === hitting)
+  const pressable = new Set(hits.map(h => h.label))
   const away = !seat.present
   // A step line is Downtime's: there the mechs are in the Mech Bay, nobody Boarded.
   const mount =
     stepLine !== null && seat.mech?.boarded === true
       ? mediatorCopy('inTheMechBay', { mech: seat.mech.name })
       : seat.mount
-  const flagged = seat.vitals.find((v) => v.attention)
+  const flagged = seat.vitals.find(v => v.attention)
   // Aboard, the seat wears their mech's tone and readings and keeps their
   // name, with a MECH chip; on foot the pilot's, with the same chip (`crewPair`).
   const pair = crewPair({
     pilot: { id: seat.pilotId, name: seat.name },
     mech: seat.mech,
-    boarded: seat.mech?.boarded ?? false,
+    boarded: seat.mech?.boarded ?? false
   })
   // The toggle's name opens on what it shows (WCAG 2.5.3): "Bonesaw (Pilot)",
   // aboard or on foot, then the seat's reading.
@@ -153,7 +153,7 @@ export function PlayMediatorSeat({
           role: 'toggle',
           selected: picked,
           onSelect: onPick,
-          label: mediatorCopy('aimProposeHere', { label: `${shown}, ${reading}` }),
+          label: mediatorCopy('aimProposeHere', { label: `${shown}, ${reading}` })
         }}
         {...(pair.relations ? { relations: [...pair.relations] } : {})}
         state={
@@ -206,8 +206,8 @@ export function PlayMediatorSeat({
               <div style={CHIPS} data-chip-class="measure">
                 {/* A word (Down) is the head's chip alone: said once (r6 A4). */}
                 {seat.vitals
-                  .filter((v) => v.value !== null)
-                  .map((v) =>
+                  .filter(v => v.value !== null)
+                  .map(v =>
                     // HP and SP are one press from a hit (r8 B1): press, type, Enter.
                     pressable.has(v.label as SeatHit['label']) ? (
                       <Button
@@ -218,10 +218,10 @@ export function PlayMediatorSeat({
                         aria-label={mediatorCopy('hitSeatFor', {
                           label: v.label,
                           value: v.value ?? '',
-                          name: hits.find((h) => h.label === v.label)?.target ?? seat.name,
+                          name: hits.find(h => h.label === v.label)?.target ?? seat.name
                         })}
                         onClick={() =>
-                          setHitting((now) =>
+                          setHitting(now =>
                             now === v.label ? null : (v.label as SeatHit['label'])
                           )
                         }
@@ -258,13 +258,13 @@ export function PlayMediatorSeat({
                   label={open.label}
                   value={open.value}
                   max={open.max}
-                  onChange={(next) => open.onPropose(next)}
+                  onChange={next => open.onPropose(next)}
                   onClose={() => setHitting(null)}
                 />
               ) : null}
               <SeatLine seat={seat} stepLine={stepLine} />
             </>
-          ),
+          )
         }}
       />
     </li>

@@ -28,14 +28,14 @@ import { MechSheet } from '../MechSheet'
 /** A mech built the way the wizard builds one, drones and all. */
 function seededMech(chassisRef: string, patternName: string, overrides: Partial<Mech> = {}): Mech {
   const partners = syncPartners(undefined, mechPartnerSeeds(chassisRef, patternName), {
-    reseedLoadout: true,
+    reseedLoadout: true
   })
   return mechFixture({
     id: 'mech-partners-1',
     name: 'Custos',
     chassisRef,
     ...(partners !== undefined ? { partners } : {}),
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -85,7 +85,7 @@ describe('MechSheet — Partners', () => {
       'Shield Drone',
       'Anti-Missile Drone',
       'Fire Support Drone',
-      'Minelayer Drone',
+      'Minelayer Drone'
     ]) {
       expect(within(region).getAllByText(new RegExp(name, 'i')).length).toBeGreaterThan(0)
     }
@@ -120,7 +120,7 @@ describe('MechSheet — Partners', () => {
       description: 'A patient watcher.',
       quirk: 'Hums when idle.',
       appearance: 'Rust-streaked.',
-      conditions: ['Vulnerable'],
+      conditions: ['Vulnerable']
     })
     render(<MechSheet mech={mech} store={makeSingleUnitStore('mech', mech)} readOnly />)
 

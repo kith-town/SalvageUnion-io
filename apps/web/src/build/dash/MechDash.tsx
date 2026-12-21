@@ -24,7 +24,7 @@ import {
   nameToSlug,
   SalvageUnionReference,
   STAT_LABELS,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { pinFor } from 'salvageunion-reference/rules'
 import {
@@ -34,7 +34,7 @@ import {
   Prose,
   STRIP_ART,
   Strip,
-  StripFigure,
+  StripFigure
 } from '../../components/app'
 import type { LedgerColumn, LedgerRow, PhoneVital } from '../../components/index'
 import {
@@ -45,7 +45,7 @@ import {
   Mention,
   TechLevel,
   toast,
-  tokens,
+  tokens
 } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import { reportCargo } from '../../lib/cargo/reportCargo'
@@ -89,15 +89,15 @@ const FIELDS = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[16],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /** The Uses column, which Edit leaves to its steppers. */
-const USES_AT = ITEM_COLUMNS.findIndex((column) => column.key === 'uses')
+const USES_AT = ITEM_COLUMNS.findIndex(column => column.key === 'uses')
 
 const CARGO_COLUMNS: readonly LedgerColumn[] = [
   { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
-  { key: 'units', label: buildSheetCopy('slots'), phone: true },
+  { key: 'units', label: buildSheetCopy('slots'), phone: true }
 ]
 
 /**
@@ -110,7 +110,7 @@ function mechVitalRows({
   model,
   actions,
   writes,
-  edit = false,
+  edit = false
 }: {
   mech: Mech
   model: MechSheetModel
@@ -127,8 +127,8 @@ function mechVitalRows({
             label,
             from,
             to: next,
-            undo: (value) => actions.patchMech({ [field]: value }),
-            sheet: { id: mech.id, field },
+            undo: value => actions.patchMech({ [field]: value }),
+            sheet: { id: mech.id, field }
           })
         }
       : undefined
@@ -158,10 +158,10 @@ function mechVitalRows({
                 actions.overrideMechMax({ [override]: pinFor(next, parts) }),
               breakdown: parts,
               provenance: lines,
-              onRevertOverride: () => actions.overrideMechMax({ [override]: undefined }),
-            },
+              onRevertOverride: () => actions.overrideMechMax({ [override]: undefined })
+            }
           }
-        : {}),
+        : {})
     }
   }
   return [
@@ -175,7 +175,7 @@ function mechVitalRows({
       heatCap,
       model.heatParts,
       model.heatLines
-    ),
+    )
   ]
 }
 
@@ -210,7 +210,7 @@ export function MechDash({
   crawler,
   linkedUnits,
   partners,
-  phone,
+  phone
 }: MechDashProps) {
   const tab = useSheetTab()
   const { capacity, cargo } = model
@@ -231,8 +231,8 @@ export function MechDash({
             label: SHEET_VITALS.ep.short,
             from,
             to: from - ep,
-            undo: (value) => actions.patchMech({ currentEP: value }),
-            sheet: { id: mech.id, field: 'currentEP' },
+            undo: value => actions.patchMech({ currentEP: value }),
+            sheet: { id: mech.id, field: 'currentEP' }
           })
         }
       : undefined
@@ -313,7 +313,7 @@ export function MechDash({
       frame={STRIP_ART}
       onChange={
         edit
-          ? (photo) => store.getState().update('mech', mech.id, { photo }, LIVE_SHEET_MANUAL)
+          ? photo => store.getState().update('mech', mech.id, { photo }, LIVE_SHEET_MANUAL)
           : undefined
       }
     />
@@ -329,7 +329,7 @@ export function MechDash({
   const chassisControls = edit && model.chassisModder && (
     <ChassisModderControl
       chassisModder={model.chassisModder}
-      onModChassis={(slug) => actions.patchMech({ moddedChassisAbility: slug ?? undefined })}
+      onModChassis={slug => actions.patchMech({ moddedChassisAbility: slug ?? undefined })}
     />
   )
   const manage = (kind: ItemKind, label: string) =>
@@ -361,14 +361,14 @@ export function MechDash({
             scrapPool={model.scrapPool}
             scrapPoolLocked={cargo.crawlerLocked}
             onStatusCycle={() => runWrite(() => actions.cycleItemCondition(kind, slug))}
-            onUsesChange={(next) => runWrite(() => actions.setItemUses(slug, next))}
+            onUsesChange={next => runWrite(() => actions.setItemUses(slug, next))}
             onRepair={(deductTl, cost) =>
               runWrite(() => actions.repairItem(kind, slug, deductTl, cost))
             }
             choices={{ mechId: mech.id, seed: mech.itemChoices?.[slug], store }}
             onRemove={() => actions.removeItem(kind, index)}
           />
-        ),
+        )
       }
     })
   }
@@ -411,7 +411,7 @@ export function MechDash({
         labelClassName="su-mast-id__label"
         facts={[
           { key: 'quirk', label: buildSheetCopy('quirk'), value: mech.quirk },
-          { key: 'appearance', label: buildSheetCopy('appearance'), value: mech.appearance },
+          { key: 'appearance', label: buildSheetCopy('appearance'), value: mech.appearance }
         ]}
       />
     ) : undefined
@@ -421,7 +421,7 @@ export function MechDash({
     as: 'h2',
     className: 'su-open--loadout',
     columns: ITEM_COLUMNS,
-    whole: usePrinting(),
+    whole: usePrinting()
   } as const
   const shown = useShownSheet()
   // A shared Mech on a phone leads with its build, its vitals one short row under it (r5 C18).
@@ -530,13 +530,13 @@ export function MechDash({
                 label: buildSheetCopy('slots'),
                 value: used,
                 max: cap,
-                ...(over ? { state: 'critical' as const } : {}),
+                ...(over ? { state: 'critical' as const } : {})
               }}
               columns={CARGO_COLUMNS}
               groups={[
                 {
                   key: 'lots',
-                  rows: lots.map((lot) => ({
+                  rows: lots.map(lot => ({
                     id: lot.id,
                     name: lot.name,
                     meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag cat={lot.cat} />,
@@ -546,15 +546,15 @@ export function MechDash({
                         side="mech"
                         cargo={cargo}
                         linked={crawler !== null}
-                        onRemove={(qty) => unloadLot(cargo, lot, qty, mech.id)}
+                        onRemove={qty => unloadLot(cargo, lot, qty, mech.id)}
                       />
                     ) : undefined,
                     cells: [
                       lot.tl !== undefined ? <TechLevel key="tl" level={lot.tl} /> : '',
-                      lot.units,
-                    ],
-                  })),
-                },
+                      lot.units
+                    ]
+                  }))
+                }
               ]}
               empty={buildSheetCopy('nothingInTheHold')}
             />
@@ -576,9 +576,9 @@ export function MechDash({
               <HoldAdder
                 verb="Load"
                 containerLabel={buildSheetCopy('mechHold')}
-                onAdd={(lot) =>
+                onAdd={lot =>
                   reportCargo(
-                    cargo.addMechLot(lot).then((result) => {
+                    cargo.addMechLot(lot).then(result => {
                       cargoBreakToast(mech.id, cargo.usage, result)
                       return result
                     })

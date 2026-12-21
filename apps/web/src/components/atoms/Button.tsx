@@ -45,7 +45,7 @@ const KIT_VARIANT = {
   ghost: 'quiet',
   ink: 'secondary',
   quiet: 'quiet',
-  pencil: 'secondary',
+  pencil: 'secondary'
 } as const
 
 /**
@@ -60,7 +60,7 @@ function kit(variant: ButtonOwnProps['variant'], size: ButtonOwnProps['size'], c
     {
       native: true,
       variant: KIT_VARIANT[variant ?? 'default'],
-      size: size === 'full' ? 'md' : 'sm',
+      size: size === 'full' ? 'md' : 'sm'
     },
     control
   )

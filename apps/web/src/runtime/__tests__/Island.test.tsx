@@ -92,7 +92,7 @@ describe('the island collector', () => {
         props: { variant: 'hero' },
         hydrate: false,
         trigger: undefined,
-        when: undefined,
+        when: undefined
       },
       i1: {
         name: 'PeekIsland',
@@ -100,7 +100,7 @@ describe('the island collector', () => {
         props: {},
         hydrate: false,
         trigger: '[data-peek]',
-        when: undefined,
+        when: undefined
       },
       i2: {
         name: 'AccountIsland',
@@ -108,8 +108,8 @@ describe('the island collector', () => {
         props: {},
         hydrate: false,
         trigger: undefined,
-        when: 'signed-in',
-      },
+        when: 'signed-in'
+      }
     })
   })
 
@@ -155,12 +155,12 @@ describe('islandParts', () => {
       </main>
     )
     const parts = islandParts(markup, islands)
-    expect(parts.map((part) => ('html' in part ? part.html : part.island.name))).toEqual([
+    expect(parts.map(part => ('html' in part ? part.html : part.island.name))).toEqual([
       '<main><h1>Title</h1>',
       'SearchIsland',
       '<p>between</p>',
       'PeekIsland',
-      '</main>',
+      '</main>'
     ])
     const search = parts[1]
     expect(search && 'island' in search ? search.island.standIn : '').toBe('<input name="q"/>')

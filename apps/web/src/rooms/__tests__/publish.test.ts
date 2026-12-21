@@ -10,7 +10,7 @@ import {
   PLAYER,
   STRANGER,
   stubApplyOp,
-  table,
+  table
 } from '../game/__tests__/harness'
 import type { GameStore, UnitRow } from '../game/store'
 import { gamePublished, shelfPublished } from '../publish'
@@ -31,7 +31,7 @@ function put(store: GameStore, kind: Kind, id: string, over: Partial<UnitRow> = 
     createdAt: AT,
     updatedAt: AT,
     leaseId: null,
-    ...over,
+    ...over
   })
 }
 
@@ -48,16 +48,16 @@ describe('what a Game room publishes', () => {
     const { store } = room
     put(store, 'pilot', 'p1', {
       publicRead: true,
-      body: { ...bodies.pilot('p1'), abilities: ['a'] },
+      body: { ...bodies.pilot('p1'), abilities: ['a'] }
     })
     put(store, 'mech', 'm1', { publicRead: true })
     put(store, 'mech', 'm2')
     mechToPilot(store, 'm1', 'p1')
     const { sheets, homebrew } = gamePublished(store, 'g1')
     expect(homebrew).toEqual([])
-    expect(sheets.map((s) => [s.kind, s.appId])).toEqual([
+    expect(sheets.map(s => [s.kind, s.appId])).toEqual([
       ['mech', 'm1'],
-      ['pilot', 'p1'],
+      ['pilot', 'p1']
     ])
     const [mech, pilot] = sheets
     expect(mech?.page).toMatchObject({
@@ -65,7 +65,7 @@ describe('what a Game room publishes', () => {
       appId: 'm1',
       pilotAbilities: ['a'],
       linked: [{ kind: 'pilot', id: 'p1', name: 'p1' }],
-      withheld: [],
+      withheld: []
     })
     expect(pilot?.preview).toEqual({
       kind: 'pilot',
@@ -73,7 +73,7 @@ describe('what a Game room publishes', () => {
       ownerName: 'Player',
       gameName: 'Tenacity',
       mechChassisRef: 'iron-mongrel',
-      crawlerTechLevel: null,
+      crawlerTechLevel: null
     })
   })
 
@@ -82,7 +82,7 @@ describe('what a Game room publishes', () => {
     const { store } = room
     put(store, 'pilot', 'p1', {
       ownerId: STRANGER,
-      body: { ...bodies.pilot('p1'), abilities: ['secret'] },
+      body: { ...bodies.pilot('p1'), abilities: ['secret'] }
     })
     put(store, 'mech', 'm1', { publicRead: true })
     mechToPilot(store, 'm1', 'p1')
@@ -101,7 +101,7 @@ describe('what a Game room publishes', () => {
     expect(gamePublished(room.store, 'g1')).toEqual({
       sheets: [],
       homebrew: [],
-      roster: { gameId: 'g1', game: null },
+      roster: { gameId: 'g1', game: null }
     })
   })
 
@@ -118,11 +118,11 @@ describe('what a Game room publishes', () => {
         members: [
           { discordId: CREATOR, mediator: false },
           { discordId: PLAYER, mediator: false },
-          { discordId: MEDIATOR, mediator: true },
+          { discordId: MEDIATOR, mediator: true }
         ],
         invite: code,
-        units: { pilots: 1, mechs: 0, crawlers: 1, npcs: 0 },
-      },
+        units: { pilots: 1, mechs: 0, crawlers: 1, npcs: 0 }
+      }
     })
     const { code: next } = room.roster.resetInvite(MEDIATOR, AT + 5)
     expect(gamePublished(room.store, 'g1').roster?.game?.invite).toBe(next)
@@ -131,7 +131,7 @@ describe('what a Game room publishes', () => {
   test('a Mediator with no name goes by their joining order, as the Members list says (r6 C11)', () => {
     const { room } = table('g1')
     room.store.sql.exec('update members set display_name = null where mediator = 1')
-    const place = room.store.members().findIndex((m) => m.mediator)
+    const place = room.store.members().findIndex(m => m.mediator)
     expect(gamePublished(room.store, 'g1').roster?.game?.mediatedBy).toBe(`Player ${place + 1}`)
   })
 
@@ -149,7 +149,7 @@ describe('what an account room publishes', () => {
     const sql = bunSql()
     migrate(sql, ACCOUNT_ROOM)
     const room = new AccountRoomLogic(sql, { applyOp: stubApplyOp })
-    const records = patterns.map((p) => ({ table: 'patterns' as const, ...p }))
+    const records = patterns.map(p => ({ table: 'patterns' as const, ...p }))
     seedShelf(room, { owner: PLAYER, name: 'Rosa', records }, AT)
     return room.shelf.store
   }
@@ -160,27 +160,27 @@ describe('what an account room publishes', () => {
       {
         id: 'pat-link',
         body: { name: 'Linked', chassisRef: 'iron-mongrel' },
-        extra: { publicRead: true, sharedAt: AT, builtCount: 2 },
+        extra: { publicRead: true, sharedAt: AT, builtCount: 2 }
       },
       {
         id: 'pat-home',
         body: { name: ' Homebrewed ', chassisRef: 'iron-mongrel' },
-        extra: { publicRead: true, sharedAt: AT, homebrew: true },
+        extra: { publicRead: true, sharedAt: AT, homebrew: true }
       },
-      { id: 'pat-crew', body: { name: 'Crew' }, extra: { homebrew: true } },
+      { id: 'pat-crew', body: { name: 'Crew' }, extra: { homebrew: true } }
     ])
     put(store, 'npc', 'n1', { publicRead: true })
     const { sheets, homebrew } = shelfPublished(store)
-    expect(sheets.map((s) => [s.kind, s.appId])).toEqual([
+    expect(sheets.map(s => [s.kind, s.appId])).toEqual([
       ['npc', 'n1'],
       ['pattern', 'pat-home'],
-      ['pattern', 'pat-link'],
+      ['pattern', 'pat-link']
     ])
     expect(sheets[0]?.page).toMatchObject({ madeBy: 'Rosa' })
     expect(sheets[2]).toMatchObject({
       ownerId: PLAYER,
       page: { appId: 'pat-link', madeBy: 'Rosa', sharedAt: AT, builtCount: 2, mine: false },
-      preview: { kind: 'pattern', ownerName: 'Rosa', gameName: null },
+      preview: { kind: 'pattern', ownerName: 'Rosa', gameName: null }
     })
     expect(homebrew).toEqual([
       {
@@ -190,8 +190,8 @@ describe('what an account room publishes', () => {
         name: 'Homebrewed',
         body: expect.objectContaining({ name: ' Homebrewed ' }),
         madeBy: 'Rosa',
-        sharedAt: AT,
-      },
+        sharedAt: AT
+      }
     ])
   })
 

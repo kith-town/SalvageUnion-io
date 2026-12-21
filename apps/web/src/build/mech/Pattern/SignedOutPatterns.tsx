@@ -19,7 +19,7 @@ const BOOK_PATTERNS_HREF = '/chassis/'
 const ACTIONS = {
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 export function SignedOutPatterns() {

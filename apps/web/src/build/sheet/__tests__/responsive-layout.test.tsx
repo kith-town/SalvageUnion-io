@@ -29,12 +29,12 @@ import {
   crawlerFixture,
   mechFixture,
   pilotFixture,
-  softLinkFixture,
+  softLinkFixture
 } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
 
@@ -55,19 +55,19 @@ beforeAll(hydrateStores)
 const fakePilot = pilotFixture({
   id: 'pilot-resp-1',
   name: 'Test Pilot',
-  callsign: 'TP',
+  callsign: 'TP'
 })
 
 const fakeMech = mechFixture({
   id: 'mech-resp-1',
   name: 'Test Mech',
-  chassisRef: 'iron-mongrel',
+  chassisRef: 'iron-mongrel'
 })
 
 const fakeCrawler = crawlerFixture({
   id: 'crawler-resp-1',
   name: 'Test Crawler',
-  techLevel: 2,
+  techLevel: 2
 })
 
 // ---------------------------------------------------------------------------

@@ -41,7 +41,7 @@ export function undoesDelete(
   return !useUnits
     .getState()
     .list('softLink')
-    .some((l) => l.type === 'npc-to-crawler' && l.from.id === unit.id)
+    .some(l => l.type === 'npc-to-crawler' && l.from.id === unit.id)
 }
 
 /** Send the unit back, then draw its links again; `quiet` leaves the notice to the caller. */
@@ -79,7 +79,7 @@ export async function deleteUnitNow(kind: EntityKind, id: string): Promise<void>
   const units = useUnits.getState()
   const record = units.get(kind, id)
   if (record === null) return
-  const links = units.list('softLink').filter((l) => l.from.id === id || l.to.id === id)
+  const links = units.list('softLink').filter(l => l.from.id === id || l.to.id === id)
   await units.delete(kind, id)
   restoreToast(
     mechCopy('mechDeleted', { name: nameOf(kind, record as { name?: string; callsign?: string }) }),
@@ -98,7 +98,7 @@ export async function deleteMechs(ids: readonly string[]): Promise<void> {
   for (const id of ids) {
     const record = units.get('mech', id)
     if (record === null) continue
-    const links = units.list('softLink').filter((l) => l.from.id === id || l.to.id === id)
+    const links = units.list('softLink').filter(l => l.from.id === id || l.to.id === id)
     try {
       await units.delete('mech', id)
       gone.push({ record, links })

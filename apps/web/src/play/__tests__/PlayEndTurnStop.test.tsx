@@ -8,14 +8,14 @@ let upNow: string | null = 'p1'
 const ended: unknown[] = []
 mock.module('../useScene', () => ({
   ...realScene,
-  useScene: () => ({ ...realScene.useScene(null), upNow }),
+  useScene: () => ({ ...realScene.useScene(null), upNow })
 }))
 mock.module('../../replica/useTable', () => ({
   ...realTable,
   useTableAct: () => async (args: unknown) => {
     ended.push(args)
     return null
-  },
+  }
 }))
 afterAll(() => {
   mock.module('../useScene', () => realScene)

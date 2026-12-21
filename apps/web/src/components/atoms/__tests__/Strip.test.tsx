@@ -19,7 +19,7 @@ function renderVital(over: Partial<PhoneVital> = {}) {
     value: 3,
     max: 5,
     onChange,
-    ...over,
+    ...over
   }
   const view = render(<Strip label="Mazona vitals" vitals={[vital]} />)
   const slider = view.getByRole('slider', { name: 'Structure Points' })
@@ -71,7 +71,7 @@ describe("a live vital's meter", () => {
       name: 'Structure Points',
       value: 4,
       max: 6,
-      onChange,
+      onChange
     }
     view.rerender(<Strip label="Mazona vitals" vitals={[vital]} />)
     fireEvent.click(plus)
@@ -82,7 +82,7 @@ describe("a live vital's meter", () => {
     const onMaxChange = mock((_next: number) => {})
     const onRevertOverride = mock(() => {})
     const { view } = renderVital({
-      maxEdit: { onMaxChange, onRevertOverride, breakdown: { overridden: true, derived: 4 } },
+      maxEdit: { onMaxChange, onRevertOverride, breakdown: { overridden: true, derived: 4 } }
     })
     fireEvent.click(view.getByRole('button', { name: 'Override SP max (currently 5)' }))
     const field = view.getByRole('spinbutton', { name: 'Set SP max' })

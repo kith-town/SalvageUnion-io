@@ -71,8 +71,8 @@ function subscribeReady(key: string, onChange: () => void): () => void {
  * `'all'` means every schema in the catalog, never a sample of it.
  */
 export function isSchemaListLoaded(schemas: SchemaList, projection: Projection): boolean {
-  const ids = schemas === 'all' ? getSchemaCatalog().schemas.map((schema) => schema.id) : schemas
-  return ids.every((schema) => SalvageUnionReference.isLoaded(schema, { projection }))
+  const ids = schemas === 'all' ? getSchemaCatalog().schemas.map(schema => schema.id) : schemas
+  return ids.every(schema => SalvageUnionReference.isLoaded(schema, { projection }))
 }
 
 /**

@@ -48,7 +48,7 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
   const states: Record<string, string> = {
     'su-stat-cell--good': tokenColour('--color-mech'),
     'su-stat-cell--caution': tokenColour('--color-status-warn'),
-    'su-stat-cell--critical': tokenColour('--color-status-bad'),
+    'su-stat-cell--critical': tokenColour('--color-status-bad')
   }
   probe.remove()
 
@@ -121,13 +121,13 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
     const s = getComputedStyle(cell)
     const declared = cell.closest('[data-ground]')?.getAttribute('data-ground')
     const onInk = declared === 'ink' && !light(groundOf(cell))
-    const state = Object.keys(states).find((c) => cell.classList.contains(c))
+    const state = Object.keys(states).find(c => cell.classList.contains(c))
     const want = state ? states[state] : onInk ? paper : ink
     // A Page's stat tile may wear its band's paint as its frame (§7.1): the
     // masthead's tiles are cards framed in the page's colour.
     const band = cell.matches('.su-entity-page .su-stat-column__stat') ? bandPaint : undefined
     const sides = ['Top', 'Right', 'Bottom', 'Left'] as const
-    const off = sides.filter((side) => {
+    const off = sides.filter(side => {
       const width = Number.parseFloat(s.getPropertyValue(`border-${side.toLowerCase()}-width`))
       const style = s.getPropertyValue(`border-${side.toLowerCase()}-style`)
       const colour = s.getPropertyValue(`border-${side.toLowerCase()}-color`)

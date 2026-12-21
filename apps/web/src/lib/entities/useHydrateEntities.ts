@@ -29,7 +29,7 @@ const NO_ERROR = Symbol('useHydrateOnMount.noError')
 export function useHydrateOnMount(hydrate: () => Promise<unknown>): boolean {
   const [state, setState] = useState<{ hydrated: boolean; error: unknown }>({
     hydrated: false,
-    error: NO_ERROR,
+    error: NO_ERROR
   })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally once-on-mount — callers pass inline closures over stable Zustand singletons, so depending on `hydrate` would re-run the effect every render
@@ -59,6 +59,6 @@ export function useHydrateOnMount(hydrate: () => Promise<unknown>): boolean {
 export function useHydrateEntities(types: readonly EntityType[]): boolean {
   return useHydrateOnMount(() => {
     const store = useUnits.getState()
-    return Promise.all(types.map((type) => store.hydrate(type)))
+    return Promise.all(types.map(type => store.hydrate(type)))
   })
 }

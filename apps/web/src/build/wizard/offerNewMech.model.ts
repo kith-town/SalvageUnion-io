@@ -27,7 +27,7 @@ export function offerNewMechToPilot(mech: { id: string; name: string }, pilot: P
   toast.message(buildWizardCopy('mechHasNoPilotYet', { mech: mech.name }), {
     action: {
       label: buildWizardCopy('giveToPilot', { pilot: pilotLabel(pilot) }),
-      onClick: () => void give(),
-    },
+      onClick: () => void give()
+    }
   })
 }

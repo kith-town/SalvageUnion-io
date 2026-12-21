@@ -27,7 +27,7 @@ const nav = globalThis.navigator as unknown as { sendBeacon?: unknown }
 const realBeacon = nav.sendBeacon
 /** Env keys this file writes, so `afterAll` can put the environment back. */
 const ENV_KEYS = ['PROD', 'VITE_COMMIT_REF'] as const
-const realEnv = new Map(ENV_KEYS.map((key) => [key, process.env[key]]))
+const realEnv = new Map(ENV_KEYS.map(key => [key, process.env[key]]))
 
 nav.sendBeacon = undefined
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -99,7 +99,7 @@ describe('observability', () => {
     expect(posts[0]?.body).toMatchObject({
       message: 'change log commit failed',
       release: 'deadbeef',
-      context: { entityKind: 'pilot' },
+      context: { entityKind: 'pilot' }
     })
   })
 
@@ -120,8 +120,8 @@ describe('observability', () => {
       ['InvalidStateError', 'Transition was aborted because of invalid state'], // SRD-D
       [
         'InvalidStateError',
-        'Transition was aborted because of invalid state. ViewTransition opt-in disabled',
-      ],
+        'Transition was aborted because of invalid state. ViewTransition opt-in disabled'
+      ]
     ]
     for (const [name, message] of titles) {
       captureException(Object.assign(new Error(message), { name }))
@@ -137,14 +137,14 @@ describe('observability', () => {
       { source: 'commitWrite' },
       {
         fingerprint: ['app-commit-write-failed', 'entities.upsertByAppId', 'defect'],
-        tags: { act: 'entities.upsertByAppId' },
+        tags: { act: 'entities.upsertByAppId' }
       }
     )
 
     expect(posts[0]?.body).toMatchObject({
       context: { source: 'commitWrite' },
       fingerprint: ['app-commit-write-failed', 'entities.upsertByAppId', 'defect'],
-      tags: { act: 'entities.upsertByAppId' },
+      tags: { act: 'entities.upsertByAppId' }
     })
   })
 
@@ -160,7 +160,7 @@ describe('observability', () => {
 
     expect(posts[0]?.body).toMatchObject({
       context: { componentStack: '\n    at MechSheet' },
-      tags: { boundary: 'caught' },
+      tags: { boundary: 'caught' }
     })
   })
 

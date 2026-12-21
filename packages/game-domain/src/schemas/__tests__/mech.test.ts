@@ -12,7 +12,7 @@ const validMech = {
   cargoLots: [],
   conditions: [],
   createdAt: '2026-05-18T00:00:00.000Z',
-  updatedAt: '2026-05-18T00:00:00.000Z',
+  updatedAt: '2026-05-18T00:00:00.000Z'
 }
 
 function omit<T extends object, K extends keyof T>(obj: T, key: K): Omit<T, K> {
@@ -65,7 +65,7 @@ describe('MechSchema', () => {
       maxSpModifier: 2,
       currentTP: 1,
       lastHeatCheck: { heatCheckRoll: 3, outcome: 'safe' },
-      lastCriticalDamage: { roll: 15 },
+      lastCriticalDamage: { roll: 15 }
     }
     expect(() => MechSchema.parse(old)).toThrow()
     const parsed = parseUnit('mech', old)

@@ -78,7 +78,7 @@ describe('MechChassisPickerModal', () => {
     'offers no way to clear the chassis, and no Apply step',
     async () => {
       const seen: string[] = []
-      const { current } = renderPicker((ref) => seen.push(ref))
+      const { current } = renderPicker(ref => seen.push(ref))
 
       // A mech must always have a chassis: the chosen one's Page offers no
       // Choose and the rail no Remove, so nothing can write `chassisRef: ''`.
@@ -99,12 +99,12 @@ describe('MechChassisPickerModal', () => {
       const seen: [string, boolean | undefined][] = []
       const closed: boolean[] = []
       // More one-slot systems than any chassis holds: some will not fit.
-      const small = SalvageUnionReference.Systems.all().find((s) => s.slotsRequired === 1)
+      const small = SalvageUnionReference.Systems.all().find(s => s.slotsRequired === 1)
       if (!small) throw new Error('no one-slot system')
       const { other } = renderPicker(
         (ref, keep) => seen.push([ref, keep]),
         { systems: new Array<string>(60).fill(nameToSlug(small.name)), modules: [] },
-        (open) => closed.push(open)
+        open => closed.push(open)
       )
 
       expect(screen.getByText('Your whole loadout comes along to the new chassis.')).toBeDefined()
@@ -131,11 +131,11 @@ describe('MechChassisPickerModal', () => {
     'beside what will not fit, its second button leaves them off (r6 E7)',
     async () => {
       const seen: [string, boolean | undefined][] = []
-      const small = SalvageUnionReference.Systems.all().find((s) => s.slotsRequired === 1)
+      const small = SalvageUnionReference.Systems.all().find(s => s.slotsRequired === 1)
       if (!small) throw new Error('no one-slot system')
       const { other } = renderPicker((ref, keep) => seen.push([ref, keep]), {
         systems: new Array<string>(60).fill(nameToSlug(small.name)),
-        modules: [],
+        modules: []
       })
       await openInSearcher(other.name)
       fireEvent.click(screen.getByRole('button', { name: 'Leave them off' }))

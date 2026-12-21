@@ -194,26 +194,26 @@ function addCarrierLot(state: CargoBoundaryState, lot: CargoLot): CargoTransferR
   // Part of a stack coming back (an Unload's Undo) rejoins the lot it left.
   // So does Scrap of a Tech Level the hold already carries: one row a Tech Level (r5 B3).
   const held =
-    state.carrierLots.find((l) => l.id === lot.id) ??
+    state.carrierLots.find(l => l.id === lot.id) ??
     (lot.cat === 'SCRAP' && lot.kind === 'bulk'
-      ? state.carrierLots.find((l) => l.cat === 'SCRAP' && l.kind === 'bulk' && l.tl === lot.tl)
+      ? state.carrierLots.find(l => l.cat === 'SCRAP' && l.kind === 'bulk' && l.tl === lot.tl)
       : undefined)
   if (held && isSplittable(held) && isSplittable(lot)) {
     return {
       ok: true,
       state: {
         ...state,
-        carrierLots: state.carrierLots.map((l) =>
+        carrierLots: state.carrierLots.map(l =>
           l === held ? { ...held, qty: held.qty + lot.qty, units: held.units + lot.units } : l
-        ),
+        )
       },
-      changed: { carrier: true, depot: false },
+      changed: { carrier: true, depot: false }
     }
   }
   return {
     ok: true,
     state: { ...state, carrierLots: [lot, ...state.carrierLots] },
-    changed: { carrier: true, depot: false },
+    changed: { carrier: true, depot: false }
   }
 }
 
@@ -223,7 +223,7 @@ function removeCarrierLot(
   lotId: string,
   qty?: number
 ): CargoTransferResult {
-  const lot = state.carrierLots.find((l) => l.id === lotId)
+  const lot = state.carrierLots.find(l => l.id === lotId)
   if (!lot) {
     return { ok: false, reason: libCargoCopy('lotNotInMechHold', { id: lotId }) }
   }
@@ -234,18 +234,18 @@ function removeCarrierLot(
       ok: true,
       state: {
         ...state,
-        carrierLots: state.carrierLots.map((l) =>
+        carrierLots: state.carrierLots.map(l =>
           l === lot ? { ...lot, qty: lot.qty - qty, units: Math.max(0, lot.units - gone) } : l
-        ),
+        )
       },
       changed: { carrier: true, depot: false },
-      moved: qty,
+      moved: qty
     }
   }
   return {
     ok: true,
-    state: { ...state, carrierLots: state.carrierLots.filter((l) => l.id !== lotId) },
-    changed: { carrier: true, depot: false },
+    state: { ...state, carrierLots: state.carrierLots.filter(l => l.id !== lotId) },
+    changed: { carrier: true, depot: false }
   }
 }
 
@@ -261,27 +261,27 @@ function addDepotLot(state: CargoBoundaryState, lot: CargoLot): CargoTransferRes
       ok: true,
       state: { ...state, scrapPool: addToScrapPool(state.scrapPool, lot.tl, scrapQtyOf(lot)) },
       changed: { carrier: false, depot: true },
-      moved: scrapQtyOf(lot),
+      moved: scrapQtyOf(lot)
     }
   }
   // Part of a stack coming back (an Unstow's Undo) rejoins the lot it left.
-  const held = state.depotLots.find((l) => l.id === lot.id)
+  const held = state.depotLots.find(l => l.id === lot.id)
   if (held && isSplittable(held) && isSplittable(lot)) {
     return {
       ok: true,
       state: {
         ...state,
-        depotLots: state.depotLots.map((l) =>
+        depotLots: state.depotLots.map(l =>
           l === held ? { ...held, qty: held.qty + lot.qty, units: held.units + lot.units } : l
-        ),
+        )
       },
-      changed: { carrier: false, depot: true },
+      changed: { carrier: false, depot: true }
     }
   }
   return {
     ok: true,
     state: { ...state, depotLots: [lot, ...state.depotLots] },
-    changed: { carrier: false, depot: true },
+    changed: { carrier: false, depot: true }
   }
 }
 
@@ -291,7 +291,7 @@ function removeDepotLot(
   lotId: string,
   qty?: number
 ): CargoTransferResult {
-  const lot = state.depotLots.find((l) => l.id === lotId)
+  const lot = state.depotLots.find(l => l.id === lotId)
   if (!lot) {
     return { ok: false, reason: libCargoCopy('lotNotInStorageBay', { id: lotId }) }
   }
@@ -301,18 +301,18 @@ function removeDepotLot(
       ok: true,
       state: {
         ...state,
-        depotLots: state.depotLots.map((l) =>
+        depotLots: state.depotLots.map(l =>
           l === lot ? { ...lot, qty: lot.qty - qty, units: Math.max(0, lot.units - gone) } : l
-        ),
+        )
       },
       changed: { carrier: false, depot: true },
-      moved: qty,
+      moved: qty
     }
   }
   return {
     ok: true,
-    state: { ...state, depotLots: state.depotLots.filter((l) => l.id !== lotId) },
-    changed: { carrier: false, depot: true },
+    state: { ...state, depotLots: state.depotLots.filter(l => l.id !== lotId) },
+    changed: { carrier: false, depot: true }
   }
 }
 
@@ -331,7 +331,7 @@ export function scrapYield(lot: CargoLot): { tl: number; count: number } | null 
 
 /** Break a stowed part down: the lot leaves the bay, its Scrap joins the pool. */
 function scrapDepotLot(state: CargoBoundaryState, lotId: string): CargoTransferResult {
-  const lot = state.depotLots.find((l) => l.id === lotId)
+  const lot = state.depotLots.find(l => l.id === lotId)
   if (!lot) {
     return { ok: false, reason: libCargoCopy('lotNotInStorageBay', { id: lotId }) }
   }
@@ -343,11 +343,11 @@ function scrapDepotLot(state: CargoBoundaryState, lotId: string): CargoTransferR
     ok: true,
     state: {
       ...state,
-      depotLots: state.depotLots.filter((l) => l.id !== lotId),
-      scrapPool: addToScrapPool(state.scrapPool, scrap.tl, scrap.count),
+      depotLots: state.depotLots.filter(l => l.id !== lotId),
+      scrapPool: addToScrapPool(state.scrapPool, scrap.tl, scrap.count)
     },
     changed: { carrier: false, depot: true },
-    moved: scrap.count,
+    moved: scrap.count
   }
 }
 
@@ -361,7 +361,7 @@ function unscrapDepotLot(state: CargoBoundaryState, lot: CargoLot): CargoTransfe
     return { ok: false, reason: libCargoCopy('cannotBreakDown', { name: lot.name }) }
   }
   // Already back (a second Undo): nothing more comes out of the pool.
-  if (state.depotLots.some((l) => l.id === lot.id)) {
+  if (state.depotLots.some(l => l.id === lot.id)) {
     return { ok: true, state, changed: { carrier: false, depot: false } }
   }
   if (scrapPoolBucket(state.scrapPool, scrap.tl) < scrap.count) {
@@ -371,10 +371,10 @@ function unscrapDepotLot(state: CargoBoundaryState, lot: CargoLot): CargoTransfe
     ok: true,
     state: {
       ...state,
-      depotLots: [lot, ...state.depotLots.filter((l) => l.id !== lot.id)],
-      scrapPool: addToScrapPool(state.scrapPool, scrap.tl, -scrap.count),
+      depotLots: [lot, ...state.depotLots.filter(l => l.id !== lot.id)],
+      scrapPool: addToScrapPool(state.scrapPool, scrap.tl, -scrap.count)
     },
-    changed: { carrier: false, depot: true },
+    changed: { carrier: false, depot: true }
   }
 }
 
@@ -389,14 +389,14 @@ export function unstowAction(lot: CargoLot): CargoTransferAction {
 }
 
 function stow(state: CargoBoundaryState, lotId: string): CargoTransferResult {
-  const lot = state.carrierLots.find((l) => l.id === lotId)
+  const lot = state.carrierLots.find(l => l.id === lotId)
   if (!lot)
     return {
       ok: false,
-      reason: libCargoCopy('lotNotInMechHold', { id: lotId }),
+      reason: libCargoCopy('lotNotInMechHold', { id: lotId })
     }
 
-  const carrierLots = state.carrierLots.filter((l) => l.id !== lotId)
+  const carrierLots = state.carrierLots.filter(l => l.id !== lotId)
 
   // SCRAP crossing INTO the crawler deposits the matching TL pool bucket.
   if (lot.cat === 'SCRAP' && lot.tl !== undefined) {
@@ -405,17 +405,17 @@ function stow(state: CargoBoundaryState, lotId: string): CargoTransferResult {
       state: {
         ...state,
         carrierLots,
-        scrapPool: addToScrapPool(state.scrapPool, lot.tl, scrapQtyOf(lot)),
+        scrapPool: addToScrapPool(state.scrapPool, lot.tl, scrapQtyOf(lot))
       },
       changed: { carrier: true, depot: true },
-      moved: scrapQtyOf(lot),
+      moved: scrapQtyOf(lot)
     }
   }
 
   return {
     ok: true,
     state: { ...state, carrierLots, depotLots: [lot, ...state.depotLots] },
-    changed: { carrier: true, depot: true },
+    changed: { carrier: true, depot: true }
   }
 }
 
@@ -424,11 +424,11 @@ function load(
   lotId: string,
   requestedQty?: number
 ): CargoTransferResult {
-  const lot = state.depotLots.find((l) => l.id === lotId)
+  const lot = state.depotLots.find(l => l.id === lotId)
   if (!lot)
     return {
       ok: false,
-      reason: libCargoCopy('lotNotInCrawlerHold', { id: lotId }),
+      reason: libCargoCopy('lotNotInCrawlerHold', { id: lotId })
     }
 
   const { free } = carrierCargoUsage(state.carrierLots, state.carrierCargoCap)
@@ -441,7 +441,7 @@ function load(
     if (fits === 0) {
       return {
         ok: false,
-        reason: libCargoCopy('needsSlots', { name: lot.name, units: lot.units, free }),
+        reason: libCargoCopy('needsSlots', { name: lot.name, units: lot.units, free })
       }
     }
     return {
@@ -449,9 +449,9 @@ function load(
       state: {
         ...state,
         carrierLots: [lot, ...state.carrierLots],
-        depotLots: state.depotLots.filter((l) => l.id !== lotId),
+        depotLots: state.depotLots.filter(l => l.id !== lotId)
       },
-      changed: { carrier: true, depot: true },
+      changed: { carrier: true, depot: true }
     }
   }
 
@@ -461,7 +461,7 @@ function load(
   if (moveQty <= 0) {
     return {
       ok: false,
-      reason: libCargoCopy('needsSlotsPerUnit', { name: lot.name, per, free }),
+      reason: libCargoCopy('needsSlotsPerUnit', { name: lot.name, per, free })
     }
   }
 
@@ -470,13 +470,13 @@ function load(
     ...lot,
     id: crypto.randomUUID(),
     qty: moveQty,
-    units: movedUnits,
+    units: movedUnits
   }
   const remainingQty = lot.qty - moveQty
   const depotLots =
     remainingQty <= 0
-      ? state.depotLots.filter((l) => l.id !== lotId)
-      : state.depotLots.map((l) =>
+      ? state.depotLots.filter(l => l.id !== lotId)
+      : state.depotLots.map(l =>
           l.id === lotId ? { ...l, qty: remainingQty, units: l.units - movedUnits } : l
         )
 
@@ -484,7 +484,7 @@ function load(
     ok: true,
     state: { ...state, carrierLots: [minted, ...state.carrierLots], depotLots },
     changed: { carrier: true, depot: true },
-    moved: moveQty,
+    moved: moveQty
   }
 }
 
@@ -508,10 +508,10 @@ function withdrawScrap(state: CargoBoundaryState, tl: number, qty: number): Carg
   // Merge into an existing same-TL bulk SCRAP lot so repeated withdrawals
   // don't proliferate lots; mint a fresh one otherwise.
   const existing = state.carrierLots.find(
-    (l) => l.cat === 'SCRAP' && l.kind === 'bulk' && l.tl === tl
+    l => l.cat === 'SCRAP' && l.kind === 'bulk' && l.tl === tl
   )
   const carrierLots = existing
-    ? state.carrierLots.map((l) =>
+    ? state.carrierLots.map(l =>
         l.id === existing.id ? { ...l, qty: (l.qty ?? 0) + moveQty, units: l.units + moveQty } : l
       )
     : [makeScrapLot(tl, moveQty), ...state.carrierLots]
@@ -521,9 +521,9 @@ function withdrawScrap(state: CargoBoundaryState, tl: number, qty: number): Carg
     state: {
       ...state,
       carrierLots,
-      scrapPool: addToScrapPool(state.scrapPool, tl, -moveQty),
+      scrapPool: addToScrapPool(state.scrapPool, tl, -moveQty)
     },
     changed: { carrier: true, depot: true },
-    moved: moveQty,
+    moved: moveQty
   }
 }

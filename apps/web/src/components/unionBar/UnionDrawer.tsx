@@ -30,7 +30,7 @@ import { CreateAccountLink } from './CreateAccountLink'
 const MARK = {
   display: 'block',
   height: 'var(--size-compact)',
-  width: 'var(--size-compact)',
+  width: 'var(--size-compact)'
 } satisfies CSSProperties
 
 const BRAND = (
@@ -68,18 +68,18 @@ export function UnionDrawer({
   search,
   extra = signInFromHint(),
   LinkComponent,
-  reference = false,
+  reference = false
 }: UnionDrawerProps) {
   const path = typeof location === 'undefined' ? '/' : location.pathname
   const here = siteLinkAt(path)
   const page = (link: { label: string; href: string }): NavDrawerItem => ({
     ...link,
-    active: link === here,
+    active: link === here
   })
 
   const navItems: NavDrawerItem[] = [
     ...SITE_LINKS.map(page),
-    { label: unionBarCopy('buyTheGame'), href: BUY_HREF, external: true },
+    { label: unionBarCopy('buyTheGame'), href: BUY_HREF, external: true }
   ]
 
   // The drawer is the site's whole map, the three areas
@@ -90,11 +90,11 @@ export function UnionDrawer({
     id,
     tone,
     title: name,
-    rows: [...links],
+    rows: [...links]
   })
   const AREAS: NavDrawerCategory[] = [
     area('area-training-bay', 'pilot', AREA_NAV.build),
-    area('area-games', 'crawler', AREA_NAV.play),
+    area('area-games', 'crawler', AREA_NAV.play)
   ]
 
   const chaptersLead = reference && readAccountHint(browserStorage()) === null

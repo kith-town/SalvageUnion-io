@@ -45,7 +45,7 @@ export const backupKey = (day: string, kind: RoomKind, name: string): string =>
 /** Every room the shared database knows of, by kind. */
 export async function roomNames(db: SharedDb): Promise<Record<RoomKind, string[]>> {
   const names = async (query: string) =>
-    (await db.prepare(query).all<{ name: string }>()).results.map((row) => row.name)
+    (await db.prepare(query).all<{ name: string }>()).results.map(row => row.name)
   return {
     account: await names(
       `select discord_id as name from accounts where discord_id is not null
@@ -55,7 +55,7 @@ export async function roomNames(db: SharedDb): Promise<Record<RoomKind, string[]
     ),
     game: await names(
       'select game_id as name from games union select game_id from memberships order by name'
-    ),
+    )
   }
 }
 
@@ -73,11 +73,11 @@ export async function backUpRooms(
   const names = await roomNames(db)
   return archiveRooms({
     archive,
-    rooms: (['account', 'game'] as const).flatMap((kind) =>
-      names[kind].map((name) => ({ kind, name }))
+    rooms: (['account', 'game'] as const).flatMap(kind =>
+      names[kind].map(name => ({ kind, name }))
     ),
-    dump: (room) => rooms.dump(room.kind as RoomKind, room.name),
-    now,
+    dump: room => rooms.dump(room.kind as RoomKind, room.name),
+    now
   })
 }
 

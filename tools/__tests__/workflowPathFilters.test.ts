@@ -18,7 +18,7 @@ const SHA = 'a'.repeat(40)
 
 const yaml = (path: string, text: string): WorkflowFile => ({
   path,
-  doc: Bun.YAML.parse(text) as Record<string, unknown>,
+  doc: Bun.YAML.parse(text) as Record<string, unknown>
 })
 
 const CI_TEXT = `
@@ -96,7 +96,7 @@ function ctx(overrides: {
       '.github/workflows/other.yml',
       'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v7\n'
     ),
-    ...(overrides.extra ?? []),
+    ...(overrides.extra ?? [])
   ]
   const manifests = new Map<string, Manifest>(
     Object.entries(
@@ -104,14 +104,14 @@ function ctx(overrides: {
         'package.json': { devDependencies: { convex: '1.0.0' } },
         'apps/web/package.json': {
           name: 'srd',
-          dependencies: { ref: 'workspace:*', lib: 'workspace:*' },
+          dependencies: { ref: 'workspace:*', lib: 'workspace:*' }
         },
         'apps/discord-bot/package.json': {
           name: 'discord-bot',
-          dependencies: { ref: 'workspace:*', lib: 'workspace:*' },
+          dependencies: { ref: 'workspace:*', lib: 'workspace:*' }
         },
         'packages/ref/package.json': { name: 'ref' },
-        'packages/lib/package.json': { name: 'lib' },
+        'packages/lib/package.json': { name: 'lib' }
       }
     )
   )
@@ -120,7 +120,7 @@ function ctx(overrides: {
     files,
     manifests,
     lockBins: new Map([['@playwright/test', ['playwright']]]),
-    exists: (p) => !missing.has(p) && files.some((f) => f.path === p),
+    exists: p => !missing.has(p) && files.some(f => f.path === p)
   }
 }
 
@@ -137,7 +137,7 @@ describe('path-filters', () => {
     for (const app of ['discord-bot', 'web']) {
       c.manifests.set(`apps/${app}/package.json`, {
         name: app,
-        dependencies: { ref: 'workspace:*' },
+        dependencies: { ref: 'workspace:*' }
       })
     }
     const r = checkPathFilters(c)
@@ -173,11 +173,11 @@ describe('path-filters', () => {
       ci: CI_TEXT.replace(
         "            workers:\n              - *shared\n              - 'apps/discord-bot/**'\n",
         ''
-      ),
+      )
     })
     c.manifests.set('apps/discord-bot/package.json', {
       name: 'discord-bot',
-      dependencies: { ref: 'workspace:*' },
+      dependencies: { ref: 'workspace:*' }
     })
     expect(checkPathFilters(c).failures).toContain(
       'apps/discord-bot maps to filter group `workers`, which .github/workflows/ci.yml does not define.'
@@ -209,7 +209,7 @@ describe('path-filters', () => {
   test("a file: override's directory must be in ci.yml's shared group", () => {
     const manifests = {
       'package.json': { overrides: { deepmerge: 'file:./vendor/deepmerge', zod: '4.0.0' } },
-      'packages/ref/package.json': { name: 'ref' },
+      'packages/ref/package.json': { name: 'ref' }
     }
     const unshared = CI_TEXT.replace("              - 'vendor/**'\n", '')
     expect(checkPathFilters(ctx({ ci: unshared, manifests })).failures).toContainEqual(
@@ -222,7 +222,7 @@ describe('path-filters', () => {
     const c = ctx({})
     c.manifests.set('apps/discord-bot/package.json', {
       name: 'discord-bot',
-      dependencies: { ref: 'workspace:*', ghost: 'workspace:*', zod: '4.0.0' },
+      dependencies: { ref: 'workspace:*', ghost: 'workspace:*', zod: '4.0.0' }
     })
     expect(checkPathFilters(c).failures).toContain(
       'apps/discord-bot depends on workspace `ghost`, which no workspace declares.'

@@ -35,7 +35,7 @@ export type SeamAccount = { email: string; password: string }
 export async function seamIsPresent(page: Page, timeout: number): Promise<boolean> {
   return await page
     .waitForFunction(
-      (name) => typeof (globalThis as unknown as Record<string, unknown>)[name] === 'function',
+      name => typeof (globalThis as unknown as Record<string, unknown>)[name] === 'function',
       TEST_SIGN_IN_GLOBAL,
       { timeout }
     )

@@ -16,7 +16,7 @@ import { offerChoices, togglePick } from './salvageOffer.model'
 const ROW = {
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[4],
+  gap: tokens.space[4]
 } satisfies CSSProperties
 
 type SalvagePickDialogProps = {
@@ -38,13 +38,13 @@ export function SalvagePickDialog({ offer, open, onOpenChange, onTake }: Salvage
         <>
           <span>{playSalvageCopy('changeBody')}</span>
           <span style={ROW}>
-            {offerChoices(offer, picked).map((choice) => (
+            {offerChoices(offer, picked).map(choice => (
               <Toggle
                 key={choice.part.key}
                 size="mini"
                 pressed={choice.pressed}
                 disabled={!choice.enabled}
-                onClick={() => setPicked((now) => togglePick(now, choice.part.key))}
+                onClick={() => setPicked(now => togglePick(now, choice.part.key))}
               >
                 {choice.label}
               </Toggle>
@@ -53,7 +53,7 @@ export function SalvagePickDialog({ offer, open, onOpenChange, onTake }: Salvage
         </>
       }
       confirmLabel={playSalvageCopy('takeThese')}
-      describeError={(error) =>
+      describeError={error =>
         error instanceof Error && error.message !== '' ? error.message : playSalvageCopy('pickNone')
       }
       onConfirm={async () => {

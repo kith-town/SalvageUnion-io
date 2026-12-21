@@ -27,7 +27,7 @@ describe('returnTo', () => {
       'https://evil.example/',
       '//evil.example/x',
       '/\\evil.example',
-      'javascript:alert(1)',
+      'javascript:alert(1)'
     ]) {
       expect(returnTo(raw, HERE)).toBe('https://salvageunion.io/')
     }

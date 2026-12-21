@@ -11,14 +11,14 @@ import type {
   RefEnumSchemaName,
   RefMetaEntity,
   RefObjectChoice,
-  RefObjectContentBlock,
+  RefObjectContentBlock
 } from 'salvageunion-reference'
 import { isChassis, isVehicle } from 'salvageunion-reference'
 import { getChoiceSourceKind } from '../choiceCard/choiceSelectionHelpers'
 import type {
   CardTitleTag,
   ReferenceCardEntity,
-  ReferenceEntityCardHideConfig,
+  ReferenceEntityCardHideConfig
 } from './referenceEntityCardTypes'
 
 /** Beyond this nesting depth a card renders header-only (no body expansion) —

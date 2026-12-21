@@ -40,10 +40,10 @@ const MOUNTS_NOW: Record<string, Predicate> = {
     searchQuery(win.location.search) !== undefined,
   SchemaViewerIsland: (props, win) => {
     const query = new URLSearchParams(win.location.search)
-    if (LISTING_PARAMS.some((key) => query.has(key))) return true
+    if (LISTING_PARAMS.some(key => query.has(key))) return true
     const schemaId = typeof props.schemaId === 'string' ? props.schemaId : ''
     return schemaId !== '' && stored(win, listingViewStorageKey(schemaId)) !== null
-  },
+  }
 }
 
 /**

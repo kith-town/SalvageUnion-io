@@ -96,18 +96,14 @@ export function scrapMove(
       scrapCount(fromPilot) === 0
         ? null
         : {
-            genericInventory: (pilot.genericInventory ?? []).filter(
-              (e) => !PILOT_SCRAP.test(e.name)
-            ),
+            genericInventory: (pilot.genericInventory ?? []).filter(e => !PILOT_SCRAP.test(e.name))
           },
     mechPatch:
       mech === null || scrapCount(fromMech) === 0
         ? null
         : {
-            cargoLots: (mech.cargoLots ?? []).filter(
-              (lot) => !(lot.cat === 'SCRAP' && isTl(lot.tl))
-            ),
+            cargoLots: (mech.cargoLots ?? []).filter(lot => !(lot.cat === 'SCRAP' && isTl(lot.tl)))
           },
-    crawlerPatch: { scrapPool: depositScrap(crawler.scrapPool ?? {}, moved) },
+    crawlerPatch: { scrapPool: depositScrap(crawler.scrapPool ?? {}, moved) }
   }
 }

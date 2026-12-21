@@ -39,7 +39,7 @@ const ENTITIES: Record<string, string> = {
   '&quot;': '"',
   '&#x27;': '’',
   '&#39;': '’',
-  '&nbsp;': ' ',
+  '&nbsp;': ' '
 }
 
 /** A heading's text, as a reader sees it, from its markup. */
@@ -50,7 +50,7 @@ function textOf(markup: string): string {
     text = text.replace(/<[^>]*>/g, '')
   }
   return text
-    .replace(/&(?:amp|lt|gt|quot|nbsp|#x27|#39);/g, (entity) => ENTITIES[entity] ?? entity)
+    .replace(/&(?:amp|lt|gt|quot|nbsp|#x27|#39);/g, entity => ENTITIES[entity] ?? entity)
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -77,7 +77,7 @@ type Open = { start: number; tag: string; attrs: string; bare: boolean; interact
 
 /** `body` with every `<h2>` and `<h3>` given an `id` and, where it can hold one, its permalink. */
 export function anchorHeadings(body: string): string {
-  const taken = new Set([...body.matchAll(/\sid="([^"]*)"/g)].map((match) => match[1]))
+  const taken = new Set([...body.matchAll(/\sid="([^"]*)"/g)].map(match => match[1]))
   const unique = (slug: string) => {
     let id = slug
     for (let n = 2; taken.has(id); n++) id = `${slug}-${n}`
@@ -103,7 +103,7 @@ export function anchorHeadings(body: string): string {
         tag,
         attrs,
         bare: linkDepth === 0 && !HIDDEN.test(attrs),
-        interactive: false,
+        interactive: false
       }
       continue
     }

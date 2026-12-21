@@ -111,7 +111,7 @@ function ToggleSurface({
   label,
   peek,
   className,
-  children,
+  children
 }: {
   mode: ToggleMode
   label: string
@@ -174,7 +174,7 @@ export function Mini({
   slots = {},
   body,
   dim = false,
-  chosen = false,
+  chosen = false
 }: {
   model: EntityFormModel
   /** Where it is drawn (C4): picks the one fact its context lane carries. */
@@ -215,7 +215,7 @@ export function Mini({
   const chips = tokenChips(model, context, {
     omit,
     contentful: !!body,
-    ...(instance?.count !== undefined ? { count: instance.count } : {}),
+    ...(instance?.count !== undefined ? { count: instance.count } : {})
   })
   const own = tokenChipSet(chips, chips.cost)
   const quantity = own.quantity
@@ -228,11 +228,11 @@ export function Mini({
   const set = slots.shortType ? { ...related, shortDurations: true } : related
   const state = [
     quantity && <Stat key="quantity" label={quantity.label} value={quantity.value} size="mini" />,
-    slots.state,
+    slots.state
   ]
   // A relation that Peeks or opens is a control of its own: the name is then
   // the link, so it never nests in one (C11).
-  const linkedRelation = !!slots.relations?.some((r) => r.ref || r.href)
+  const linkedRelation = !!slots.relations?.some(r => r.ref || r.href)
   const acts =
     slots.uses !== undefined || slots.menu !== undefined || !!slots.stateActs || linkedRelation
   const hasChips = chipCount(set) > 0 || !!quantity || !!slots.state || acts || userMade
@@ -278,7 +278,7 @@ export function Mini({
         ...(row ? { backgroundColor: paint.background } : holeBand(paint.background)),
         color: paint.color,
         // A chosen toggle or option wears select's ring on its pill, never a seal (R15).
-        ...(toggle?.selected || chosen ? SELECTED_RING : {}),
+        ...(toggle?.selected || chosen ? SELECTED_RING : {})
       }}
     >
       {model.kind.note && (

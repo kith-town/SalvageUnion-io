@@ -37,7 +37,7 @@ import {
   resolveChassisRef,
   resolveCrawlerRef,
   resolveModuleRef,
-  resolveSystemRef,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
 import { libRulesCopy } from '../../messages/lib-rules'
 import type { CrawlerWizardFormState } from '../wizard/crawlerFormState'
@@ -155,7 +155,7 @@ function classAbilityGate(form: PilotWizardFormState): StepGateResult {
 function equipmentGate(form: PilotWizardFormState): StepGateResult {
   const count = form.equipment.length
   if (isPilotEquipmentPickComplete(count)) {
-    const allLegal = form.equipment.every((slug) => {
+    const allLegal = form.equipment.every(slug => {
       const item = findEquipment(slug)
       return item !== undefined && isStartingEquipment(item)
     })
@@ -166,7 +166,7 @@ function equipmentGate(form: PilotWizardFormState): StepGateResult {
     const excess = count - PILOT_CREATION_EQUIPMENT_PICKS
     return {
       ok: false,
-      reason: libRulesCopy(excess === 1 ? 'removeItemOne' : 'removeItemMany', { count: excess }),
+      reason: libRulesCopy(excess === 1 ? 'removeItemOne' : 'removeItemMany', { count: excess })
     }
   }
   const remaining = pilotEquipmentPicksRemaining(count)
@@ -248,11 +248,11 @@ export function clampPilotCreationDraft(form: PilotWizardFormState): PilotDraftC
       classId = ''
       abilities = []
     } else {
-      const legal = abilities.filter((slug) => {
+      const legal = abilities.filter(slug => {
         const ability = findAbility(slug)
         return ability !== undefined && isLegalCreationAbility(ability, coreTrees)
       })
-      removed.push(...abilities.filter((slug) => !legal.includes(slug)).map(abilityName))
+      removed.push(...abilities.filter(slug => !legal.includes(slug)).map(abilityName))
       abilities = legal
     }
   } else if (abilities.length > 0) {
@@ -266,7 +266,7 @@ export function clampPilotCreationDraft(form: PilotWizardFormState): PilotDraftC
     abilities = abilities.slice(abilities.length - PILOT_CREATION_ABILITY_PICKS)
   }
 
-  const legalEquipment = equipment.filter((slug) => {
+  const legalEquipment = equipment.filter(slug => {
     const item = findEquipment(slug)
     return item !== undefined && isStartingEquipment(item)
   })
@@ -370,11 +370,11 @@ function mechNameGate(form: MechWizardFormState): StepGateResult {
 
 /** Every installed item must be a resolvable Tech 1 system/module. */
 function mechLoadoutLegalityGate(form: MechWizardFormState): StepGateResult {
-  const systemsLegal = form.systems.every((ref) => {
+  const systemsLegal = form.systems.every(ref => {
     const item = resolveSystemRef(ref)
     return item !== null && isLegalCreationSystem(item.techLevel)
   })
-  const modulesLegal = form.modules.every((ref) => {
+  const modulesLegal = form.modules.every(ref => {
     const item = resolveModuleRef(ref)
     return item !== null && isLegalCreationModule(item.techLevel)
   })
@@ -391,13 +391,13 @@ function mechBudgetGate(form: MechWizardFormState): StepGateResult {
   }
   const capacity = computeMechCapacity({
     chassisRef: form.chassisName,
-    systems: form.systems.map((ref) => ({ ref })),
-    modules: form.modules.map((ref) => ({ ref })),
+    systems: form.systems.map(ref => ({ ref })),
+    modules: form.modules.map(ref => ({ ref }))
   })
-  if (capacity.violations.some((v) => v.kind === 'system-over-slots')) {
+  if (capacity.violations.some(v => v.kind === 'system-over-slots')) {
     return { ok: false, reason: libRulesCopy('overSystemSlotCapacity') }
   }
-  if (capacity.violations.some((v) => v.kind === 'module-over-slots')) {
+  if (capacity.violations.some(v => v.kind === 'module-over-slots')) {
     return { ok: false, reason: libRulesCopy('overModuleSlotCapacity') }
   }
   return OK
@@ -458,13 +458,13 @@ type BudgetViolations = {
 function budgetViolationsOf(form: MechWizardFormState): BudgetViolations {
   const capacity = computeMechCapacity({
     chassisRef: form.chassisName,
-    systems: form.systems.map((ref) => ({ ref })),
-    modules: form.modules.map((ref) => ({ ref })),
+    systems: form.systems.map(ref => ({ ref })),
+    modules: form.modules.map(ref => ({ ref }))
   })
   return {
     scrap: mechCreationBudgetFor(form).remaining < 0,
-    systemSlots: capacity.violations.some((v) => v.kind === 'system-over-slots'),
-    moduleSlots: capacity.violations.some((v) => v.kind === 'module-over-slots'),
+    systemSlots: capacity.violations.some(v => v.kind === 'system-over-slots'),
+    moduleSlots: capacity.violations.some(v => v.kind === 'module-over-slots')
   }
 }
 
@@ -511,18 +511,18 @@ export function clampMechCreationDraft(form: MechWizardFormState): MechDraftClam
     modules = []
   }
 
-  const legalSystems = systems.filter((ref) => {
+  const legalSystems = systems.filter(ref => {
     const item = resolveSystemRef(ref)
     return item !== null && isLegalCreationSystem(item.techLevel)
   })
-  removed.push(...systems.filter((ref) => !legalSystems.includes(ref)).map(installedName))
+  removed.push(...systems.filter(ref => !legalSystems.includes(ref)).map(installedName))
   systems = legalSystems
 
-  const legalModules = modules.filter((ref) => {
+  const legalModules = modules.filter(ref => {
     const item = resolveModuleRef(ref)
     return item !== null && isLegalCreationModule(item.techLevel)
   })
-  removed.push(...modules.filter((ref) => !legalModules.includes(ref)).map(installedName))
+  removed.push(...modules.filter(ref => !legalModules.includes(ref)).map(installedName))
   modules = legalModules
 
   // Knapsack walk: each iteration drops the NEWEST copy from a pool that can
@@ -620,7 +620,7 @@ function crawlerWeaponsGate(form: CrawlerWizardFormState): StepGateResult {
     const excess = form.systems.length - slots
     return {
       ok: false,
-      reason: libRulesCopy(excess === 1 ? 'dropWeaponOne' : 'dropWeaponMany', { excess, slots }),
+      reason: libRulesCopy(excess === 1 ? 'dropWeaponOne' : 'dropWeaponMany', { excess, slots })
     }
   }
   return OK
@@ -698,7 +698,7 @@ export function clampCrawlerCreationDraft(form: CrawlerWizardFormState): Crawler
   }
 
   const legal = systems.filter(isLegalCrawlerWeaponRef)
-  removed.push(...systems.filter((ref) => !legal.includes(ref)).map(crawlerWeaponName))
+  removed.push(...systems.filter(ref => !legal.includes(ref)).map(crawlerWeaponName))
   systems = legal
 
   const slots = crawlerWeaponSlotsFor(type)

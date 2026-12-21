@@ -126,7 +126,7 @@ export function useVitalControl(vital: PhoneVital): VitalControl {
       value: next,
       timer: setTimeout(() => {
         asked.current = null
-      }, ASK_HOLDS),
+      }, ASK_HOLDS)
     }
     now.shown = next
     now.onChange(next)
@@ -154,7 +154,7 @@ export function useVitalControl(vital: PhoneVital): VitalControl {
     onClick: () => {
       if (!hold.current.held) stepBy(delta)
       hold.current.held = false
-    },
+    }
   })
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -166,7 +166,7 @@ export function useVitalControl(vital: PhoneVital): VitalControl {
       ArrowLeft: from - 1,
       ArrowDown: from - 1,
       Home: 0,
-      End: max,
+      End: max
     }
     const next = to[event.key]
     if (next === undefined) return
@@ -187,12 +187,12 @@ export function useVitalControl(vital: PhoneVital): VitalControl {
       max === undefined
         ? atomsCopy('valueOf', { name, value: shown })
         : atomsCopy('valueOfMax', { name, value: shown, max }),
-    segment: (index) => trackSegmentState(index, shown, max ?? 0, danger),
+    segment: index => trackSegmentState(index, shown, max ?? 0, danger),
     atFloor: shown <= 0,
     atCeiling: shown >= ceiling,
     press,
     onKeyDown,
-    onMeterClick,
+    onMeterClick
   }
 }
 

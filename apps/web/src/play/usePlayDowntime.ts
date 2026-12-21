@@ -42,7 +42,7 @@ const NOT_RUNNING: DowntimeView = {
   stepIndex: null,
   completedBy: [],
   upkeepSpent: false,
-  members: [],
+  members: []
 }
 
 export function usePlayDowntime(target: PlayScreen): PlayDowntime {
@@ -76,10 +76,10 @@ export function usePlayDowntime(target: PlayScreen): PlayDowntime {
           upkeepSpent: state.upkeepSpent,
           // The players the step waits on: never the Mediator, who advances it.
           members: (members ?? [])
-            .filter((m) => !m.mediator)
-            .map((m) => ({ userId: m.userId, displayName: m.displayName })),
+            .filter(m => !m.mediator)
+            .map(m => ({ userId: m.userId, displayName: m.displayName })),
           scrapMoved: state.scrapMoved ?? [],
-          doneStepsBy: state.doneStepsBy,
+          doneStepsBy: state.doneStepsBy
         }
   const solo = gameId === null
   const mayMove = solo || target.mediator
@@ -91,7 +91,7 @@ export function usePlayDowntime(target: PlayScreen): PlayDowntime {
     advance: () => guarded.send(() => advance(place)),
     pass: () => guarded.send(() => advance({ ...place, auto: true })),
     // Solo any step; in a Game the Mediator's Back.
-    setStep: mayMove ? (stepIndex) => guarded.send(() => setStep({ ...place, stepIndex })) : null,
+    setStep: mayMove ? stepIndex => guarded.send(() => setStep({ ...place, stepIndex })) : null,
     end: () => guarded.send(() => end(place)),
     doneSteps: pilotId === null ? null : (state?.doneSteps ?? []),
     markStepDone:
@@ -105,7 +105,7 @@ export function usePlayDowntime(target: PlayScreen): PlayDowntime {
                 baseSeq: null,
                 at: Date.now(),
                 ...DOWNTIME_TXN,
-                patch: opPatch,
+                patch: opPatch
               })
               // A step already taken is acked again, and changes nothing:
               // the room says whether this call's step op was the one applied.
@@ -127,13 +127,13 @@ export function usePlayDowntime(target: PlayScreen): PlayDowntime {
                 baseSeq: null,
                 at: Date.now(),
                 ...DOWNTIME_TXN,
-                patch,
+                patch
               })
             ),
     // A player's for their pilot; the Mediator's for every pilot only under the other ruling (r6 D1).
     moveScrap:
       pilotId !== null || (target.mediator && DOWNTIME_RULINGS.scrapMove === 'mediator-at-upkeep')
-        ? (move) => guarded.ask(async () => (await moveScrap(move)) !== null)
+        ? move => guarded.ask(async () => (await moveScrap(move)) !== null)
         : null,
     claim: (kind, crawlerId, patch) =>
       guarded.ask(async () => {
@@ -143,9 +143,9 @@ export function usePlayDowntime(target: PlayScreen): PlayDowntime {
           baseSeq: null,
           at: Date.now(),
           ...DOWNTIME_TXN,
-          patch,
+          patch
         }
         return (await claim({ ...place, claim: kind, op })) === true
-      }),
+      })
   }
 }

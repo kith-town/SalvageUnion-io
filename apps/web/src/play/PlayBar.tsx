@@ -45,14 +45,14 @@ const BAR = {
   display: 'flex',
   isolation: 'isolate',
   minWidth: 0,
-  position: 'relative',
+  position: 'relative'
 } satisfies CSSProperties
 
 const BACK = {
   alignItems: 'center',
   display: 'inline-flex',
   flexShrink: 0,
-  gap: tokens.space[2],
+  gap: tokens.space[2]
 } satisfies CSSProperties
 
 /**
@@ -65,14 +65,14 @@ const BACK = {
 const TITLE = {
   color: 'var(--color-ink)',
   margin: 0,
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 const CLIPS = {
   display: 'block',
   // Across only, so a tall glyph (É, Q) still shows above and below its line.
   overflowX: 'clip',
   textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 const TITLE_CAPS = capsLabel({ size: 'readout' })
 
@@ -85,14 +85,14 @@ const TITLE_CAPS = capsLabel({ size: 'readout' })
 const LINE_TITLE = {
   display: 'flex',
   minWidth: 'min-content',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 const KEEPS = { flexShrink: 0, whiteSpace: 'nowrap' } satisfies CSSProperties
 const GIVES_WAY = {
   minWidth: 0,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 
 /** A title split where it gives way: before its first " · ", and the rest. */
@@ -114,7 +114,7 @@ const SLOT = {
   alignItems: 'center',
   display: 'flex',
   flexShrink: 0,
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 /** Pushes the channel button and ⋯ to the bar's end. */
@@ -189,7 +189,7 @@ export function PlayBar({
   menu,
   tone = 'play',
   paused = false,
-  line,
+  line
 }: PlayBarProps) {
   const band = paused ? pausedBand() : phaseBand(tone)
   const presence = liveLabel(here, of)

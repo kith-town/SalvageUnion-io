@@ -77,12 +77,12 @@ export type UnitTotals = Record<'pilots' | 'mechs' | 'crawlers' | 'npcs', number
 
 /** Count `units` by kind: an account's row in the metrics, and a Game's. */
 export function unitTotals(units: readonly { kind: EntityKind }[]): UnitTotals {
-  const count = (kind: EntityKind) => units.filter((u) => u.kind === kind).length
+  const count = (kind: EntityKind) => units.filter(u => u.kind === kind).length
   return {
     pilots: count('pilot'),
     mechs: count('mech'),
     crawlers: count('crawler'),
-    npcs: count('npc'),
+    npcs: count('npc')
   }
 }
 
@@ -114,7 +114,7 @@ const KIND_NAMES: Record<EntityKind, string> = {
   pilot: 'Pilot',
   mech: 'Mech',
   crawler: 'Crawler',
-  npc: 'NPC',
+  npc: 'NPC'
 }
 
 /** What an account room publishes: its player's shared units and patterns; nothing before it is claimed. */
@@ -128,7 +128,7 @@ export function shelfPublished(store: GameStore): Published {
   const name = account.shown === null ? null : String(account.shown)
   return published(store, {
     place: { kind: 'shelf', owner },
-    nameOf: (discordId) => (discordId === owner ? name : null),
+    nameOf: discordId => (discordId === owner ? name : null)
   })
 }
 
@@ -137,7 +137,7 @@ export function gamePublished(store: GameStore, gameId: string): Published {
   const game = store.game()
   if (game === null) return { sheets: [], homebrew: [], roster: { gameId, game: null } }
   const members = store.members()
-  const mediator = members.find((m) => m.mediator)
+  const mediator = members.find(m => m.mediator)
   // An ending Game opens to nobody new, so its code is not filed.
   const invite =
     game.disbandingAt === null
@@ -148,7 +148,7 @@ export function gamePublished(store: GameStore, gameId: string): Published {
   return {
     ...published(store, {
       place: { kind: 'game', name: game.name },
-      nameOf: (discordId) => store.member(discordId)?.displayName ?? null,
+      nameOf: discordId => store.member(discordId)?.displayName ?? null
     }),
     roster: {
       gameId,
@@ -160,20 +160,20 @@ export function gamePublished(store: GameStore, gameId: string): Published {
           mediator === undefined
             ? null
             : memberName(mediator.displayName, members.indexOf(mediator)),
-        members: members.map((m) => ({
+        members: members.map(m => ({
           discordId: m.userId,
-          mediator: m.mediator,
+          mediator: m.mediator
         })),
         invite: invite === undefined ? null : String(invite.code),
-        units: unitTotals(store.units()),
-      },
-    },
+        units: unitTotals(store.units())
+      }
+    }
   }
 }
 
 /** Every shared unit's row, and, on a Shelf, every shared pattern's and Homebrew listing. */
 function published(store: GameStore, context: PublishContext): Published {
-  const units = new Map(store.units().map((unit) => [unit.id, unit]))
+  const units = new Map(store.units().map(unit => [unit.id, unit]))
   const sheets: PublishedSheet[] = []
   for (const unit of units.values()) {
     if (!unit.publicRead || unit.leaseId !== null) continue
@@ -206,7 +206,7 @@ function sheetOf(
         kind: target.kind,
         id: target.id,
         name: unitName(target) ?? KIND_NAMES[target.kind],
-        body: target.body,
+        body: target.body
       })
     } else {
       withheld.set(key, { kind: target.kind })
@@ -229,7 +229,7 @@ function sheetOf(
       ...(unit.kind === 'npc' ? { madeBy: ownerName ?? 'a player' } : {}),
       links,
       linked: [...linked.values()],
-      withheld: [...withheld.values()],
+      withheld: [...withheld.values()]
     },
     preview: {
       kind: unit.kind,
@@ -239,11 +239,11 @@ function sheetOf(
       ...(unit.kind === 'pilot'
         ? {
             mechChassisRef: sharedMechOf(store, units, unit),
-            crawlerTechLevel: crawlerTechLevelOf(store, units, unit),
+            crawlerTechLevel: crawlerTechLevelOf(store, units, unit)
           }
         : {}),
-      ...flying,
-    },
+      ...flying
+    }
   }
 }
 
@@ -260,7 +260,7 @@ function pilotAbilities(
 ): string[] {
   const link = store
     .linksTouching(mech.id)
-    .find((l) => l.type === 'mech-to-pilot' && l.from.id === mech.id)
+    .find(l => l.type === 'mech-to-pilot' && l.from.id === mech.id)
   const pilot = link === undefined ? undefined : units.get(link.to.id)
   if (pilot === undefined || pilot.kind !== 'pilot') return []
   const sameOwner = pilot.ownerId !== null && pilot.ownerId === mech.ownerId
@@ -349,9 +349,9 @@ function patternsOf(
         sharedAt,
         builtCount: extra.builtCount ?? 0,
         mine: false,
-        visibility: null,
+        visibility: null
       },
-      preview: { kind: 'pattern', body, ownerName: madeBy, gameName: null },
+      preview: { kind: 'pattern', body, ownerName: madeBy, gameName: null }
     })
     if (extra.homebrew !== true) continue
     const name = typeof body.name === 'string' ? body.name.trim() : ''
@@ -362,7 +362,7 @@ function patternsOf(
       name: name.length > 0 ? name : 'Unnamed',
       body,
       madeBy,
-      sharedAt,
+      sharedAt
     })
   }
   return { patterns, homebrew, crew }

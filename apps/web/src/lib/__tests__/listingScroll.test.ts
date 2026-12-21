@@ -14,14 +14,14 @@ function fakeWindow(type: 'navigate' | 'back_forward', state: unknown, scrollY: 
       state,
       replaceState(next: unknown) {
         win.history.state = next
-      },
+      }
     },
     performance: { getEntriesByType: () => [{ type }] },
     scrollTo(_x: number, y: number) {
       win.scrolledTo = y
     },
     addEventListener: (name: string, fn: () => void) => listeners.set(name, fn),
-    removeEventListener: (name: string) => listeners.delete(name),
+    removeEventListener: (name: string) => listeners.delete(name)
   }
   return { win, listeners }
 }

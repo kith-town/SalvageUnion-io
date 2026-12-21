@@ -31,7 +31,7 @@ function readManifests(
   root: string = ROOT,
   opts: { withTools?: boolean } = {}
 ): { dir: string; name: string; manifest: PackageManifest }[] {
-  return discoverWorkspaceDirs(root, opts).map((dir) => {
+  return discoverWorkspaceDirs(root, opts).map(dir => {
     const manifest = JSON.parse(
       readFileSync(join(root, dir, 'package.json'), 'utf-8')
     ) as PackageManifest
@@ -45,7 +45,7 @@ export function readWorkspaces(root: string = ROOT): Workspace[] {
     const ranges = {
       ...manifest.dependencies,
       ...manifest.devDependencies,
-      ...manifest.peerDependencies,
+      ...manifest.peerDependencies
     }
     const deps = Object.entries(ranges)
       .filter(([, range]) => range.startsWith('workspace:'))

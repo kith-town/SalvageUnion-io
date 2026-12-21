@@ -57,7 +57,7 @@ export function playerHomebrewEntry(item: HomebrewItem): HomebrewEntry {
     madeBy: item.madeBy,
     pattern: asReferencePattern(item.pattern),
     chassis: item.chassis,
-    href: homebrewHref(item),
+    href: homebrewHref(item)
   }
 }
 
@@ -77,7 +77,7 @@ export async function fetchHomebrewPatterns(
 
 /** The drawable rows, as items. */
 export function homebrewItems(rows: readonly HomebrewRow[]): HomebrewItem[] {
-  return rows.map(homebrewItem).filter((item) => item !== null)
+  return rows.map(homebrewItem).filter(item => item !== null)
 }
 
 /** The reader's Show Homebrew setting; off when storage is not there. */

@@ -6,7 +6,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
-  writeFileSync,
+  writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -31,7 +31,7 @@ describe('replaceAtomically', () => {
 
   test('the committed tree stays readable while the generator runs', async () => {
     const seen: string[] = []
-    const outcome = await replaceAtomically(target, async (scratch) => {
+    const outcome = await replaceAtomically(target, async scratch => {
       seen.push(readFileSync(target, 'utf8'))
       writeFileSync(scratch, 'regenerated\n')
       seen.push(readFileSync(target, 'utf8'))
@@ -44,7 +44,7 @@ describe('replaceAtomically', () => {
 
   test('identical output leaves the committed file untouched', async () => {
     const before = statSync(target)
-    const outcome = await replaceAtomically(target, async (scratch) => {
+    const outcome = await replaceAtomically(target, async scratch => {
       writeFileSync(scratch, 'committed\n')
     })
     expect(outcome).toBe('unchanged')
@@ -55,7 +55,7 @@ describe('replaceAtomically', () => {
 
   test('the scratch file sits beside the target, so relative imports match', async () => {
     let scratchPath = ''
-    await replaceAtomically(target, async (scratch) => {
+    await replaceAtomically(target, async scratch => {
       scratchPath = scratch
       writeFileSync(scratch, 'x')
     })
@@ -71,7 +71,7 @@ describe('replaceAtomically', () => {
 
   test('a generator that throws keeps the committed tree and cleans up', async () => {
     await expect(
-      replaceAtomically(target, async (scratch) => {
+      replaceAtomically(target, async scratch => {
         writeFileSync(scratch, 'partial')
         throw new Error('boom')
       })
@@ -83,7 +83,7 @@ describe('replaceAtomically', () => {
   test('a missing target is created', async () => {
     rmSync(target)
     expect(existsSync(target)).toBe(false)
-    const outcome = await replaceAtomically(target, async (scratch) => {
+    const outcome = await replaceAtomically(target, async scratch => {
       writeFileSync(scratch, 'fresh\n')
     })
     expect(outcome).toBe('replaced')

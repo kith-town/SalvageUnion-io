@@ -36,7 +36,7 @@ export function ToasterMount() {
   const first = useSyncExternalStore(subscribe, firstMount, noMount)
   useEffect(() => {
     setMounts([...mounts, id])
-    return () => setMounts(mounts.filter((m) => m !== id))
+    return () => setMounts(mounts.filter(m => m !== id))
   }, [id])
   return first === id ? <Toaster /> : null
 }

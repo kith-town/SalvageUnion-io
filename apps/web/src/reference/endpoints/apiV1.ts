@@ -49,12 +49,12 @@ const DATA_ONLY_SCHEMAS = ['actions'] as const
 
 /** Every schema v1 serves whole: the published entity schemas, then the data-only ones. */
 function apiV1Schemas() {
-  const dataOnly = getSchemaCatalog().schemas.filter((schema) =>
+  const dataOnly = getSchemaCatalog().schemas.filter(schema =>
     (DATA_ONLY_SCHEMAS as readonly string[]).includes(schema.id)
   )
   return [
-    ...getEntitySchemas().map((schema) => ({ ...schema, dataOnly: false })),
-    ...dataOnly.map((schema) => ({ ...schema, dataOnly: true })),
+    ...getEntitySchemas().map(schema => ({ ...schema, dataOnly: false })),
+    ...dataOnly.map(schema => ({ ...schema, dataOnly: true }))
   ]
 }
 
@@ -69,18 +69,18 @@ export function apiV1Manifest() {
       licence: {
         name: endpointsCopy('licenceName'),
         url: 'https://leyline.press/pages/salvage-union-open-game-licence-1-0b',
-        note: endpointsCopy('licenceNote'),
+        note: endpointsCopy('licenceNote')
       },
       stability: endpointsCopy('stability'),
       // A data-only schema is read whole: its rows are named by the entities that use them.
-      collections: apiV1Schemas().map((schema) => ({
+      collections: apiV1Schemas().map(schema => ({
         id: schema.id,
         name: schema.displayNamePlural,
         description: schema.description,
         itemCount: schema.itemCount,
         data: readReferenceFile(schema.dataFile),
-        dataOnly: schema.dataOnly,
-      })),
+        dataOnly: schema.dataOnly
+      }))
     },
     sha256HexSync
   )
@@ -91,7 +91,7 @@ export const apiV1IndexEndpoint: EndpointModule = {
   pattern: 'api/v1/index.json',
   contentType: 'application/json',
   // Published without a closing newline since v1 began: the bytes stay.
-  body: () => jsonFile(apiV1Manifest(), { newline: false }),
+  body: () => jsonFile(apiV1Manifest(), { newline: false })
 }
 
 type SchemaParams = { schemaId: string }
@@ -99,23 +99,23 @@ type SchemaParams = { schemaId: string }
 export const apiV1DataEndpoint: EndpointModule<SchemaParams, { dataFile: string }> = {
   pattern: 'api/v1/[schemaId].json',
   getStaticPaths: (): StaticPath<SchemaParams, { dataFile: string }>[] =>
-    apiV1Schemas().map((schema) => ({
+    apiV1Schemas().map(schema => ({
       params: { schemaId: schema.id },
-      props: { dataFile: schema.dataFile },
+      props: { dataFile: schema.dataFile }
     })),
   contentType: 'application/json',
-  body: ({ props }) => readReferenceFile(props.dataFile),
+  body: ({ props }) => readReferenceFile(props.dataFile)
 }
 
 export const apiV1SchemaEndpoint: EndpointModule<SchemaParams, { schemaFile: string }> = {
   pattern: 'api/v1/[schemaId].schema.json',
   getStaticPaths: (): StaticPath<SchemaParams, { schemaFile: string }>[] =>
-    apiV1Schemas().map((schema) => ({
+    apiV1Schemas().map(schema => ({
       params: { schemaId: schema.id },
-      props: { schemaFile: schema.schemaFile },
+      props: { schemaFile: schema.schemaFile }
     })),
   contentType: 'application/json',
-  body: ({ params, props }) => v1SchemaBody(props.schemaFile, params.schemaId),
+  body: ({ params, props }) => v1SchemaBody(props.schemaFile, params.schemaId)
 }
 
 type ItemParams = { schemaId: string; itemId: string }
@@ -125,5 +125,5 @@ export const apiV1ItemEndpoint: EndpointModule<ItemParams, ItemProps> = {
   pattern: 'api/v1/[schemaId]/[itemId].json',
   getStaticPaths: getItemStaticPaths,
   contentType: 'application/json',
-  body: ({ props }) => jsonFile(committedRow(props.item), { indent: 0, newline: false }),
+  body: ({ props }) => jsonFile(committedRow(props.item), { indent: 0, newline: false })
 }

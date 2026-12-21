@@ -43,7 +43,7 @@ export function SearchBox({
   className,
   style,
   onClickCapture,
-  ref,
+  ref
 }: SearchBoxProps) {
   const element = useRef<HTMLElement>(null)
   useImperativeHandle<HTMLElement | null, HTMLElement | null>(ref, () => element.current, [])

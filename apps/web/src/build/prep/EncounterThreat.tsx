@@ -26,7 +26,7 @@ const LIST = {
   gap: tokens.space[12],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const between = (value: unknown, max: number): value is number =>
@@ -59,7 +59,7 @@ export function ThreatReadLine({
   encounter,
   editing,
   gameCrew,
-  gameTech,
+  gameTech
 }: {
   encounter: Encounter
   /** Edit: the crew steps. Read prints it, as every sheet's Read does (R11). */
@@ -78,7 +78,7 @@ export function ThreatReadLine({
   const [remembered] = useState(readCrew)
   const crew = stepped ?? {
     size: between(gameCrew, CREW_SIZE_MAX) ? gameCrew : remembered.size,
-    techLevel: between(gameTech, TECH_LEVEL_MAX) ? gameTech : remembered.techLevel,
+    techLevel: between(gameTech, TECH_LEVEL_MAX) ? gameTech : remembered.techLevel
   }
   const step = (next: Partial<Crew>) => {
     const value = { ...crew, ...next }
@@ -98,7 +98,7 @@ export function ThreatReadLine({
             min={1}
             ceiling={CREW_SIZE_MAX}
             stepperLabel={buildPrepCopy('crewSize')}
-            onChange={(size) => step({ size })}
+            onChange={size => step({ size })}
           />
           <Stat
             size="mini"
@@ -108,7 +108,7 @@ export function ThreatReadLine({
             min={1}
             ceiling={TECH_LEVEL_MAX}
             stepperLabel={buildPrepCopy('crewTechLevel')}
-            onChange={(techLevel) => step({ techLevel })}
+            onChange={techLevel => step({ techLevel })}
           />
         </Cluster>
         <Cluster gap={8}>
@@ -143,7 +143,7 @@ export function ThreatReadLine({
 /** The spoils (Core Book p.246, 269, 275): what each opponent could leave behind. */
 export function EncounterSpoils({
   encounter,
-  editing,
+  editing
 }: {
   encounter: Encounter
   /** Read leaves the section out when there is nothing to salvage (R11). */
@@ -164,7 +164,7 @@ export function EncounterSpoils({
           <EmptyState variant="inline" body={buildPrepCopy('noSpoils')} />
         ) : (
           <ul style={LIST} aria-label={buildPrepCopy('spoils')}>
-            {spoils.map((spoil) => (
+            {spoils.map(spoil => (
               <li key={spoil.opponent.id}>
                 <SpoilLines spoil={spoil} />
               </li>
@@ -209,7 +209,7 @@ function SpoilLines({ spoil }: { spoil: Spoil }) {
             : buildPrepCopy('chassisSalvageTech', {
                 name: chassis.name,
                 tech: chassis.techLevel,
-                value: chassis.salvageValue,
+                value: chassis.salvageValue
               })}
         </Text>
       )}

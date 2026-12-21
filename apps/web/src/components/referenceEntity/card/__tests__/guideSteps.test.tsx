@@ -38,11 +38,11 @@ describe('chunkGuideStepProse', () => {
   test('a hint becomes a note, in place, between runs of prose', () => {
     const chunks = chunkGuideStepProse([
       paragraph('Make a copy of the Character Sheet on p. 24.'),
-      { type: 'hint', value: 'Full details on Pilot Stats can be found on p. 20.' },
+      { type: 'hint', value: 'Full details on Pilot Stats can be found on p. 20.' }
     ])
     expect(chunks).toEqual([
       { kind: 'prose', blocks: [paragraph('Make a copy of the Character Sheet on p. 24.')] },
-      { kind: 'note', text: 'Full details on Pilot Stats can be found on p. 20.' },
+      { kind: 'note', text: 'Full details on Pilot Stats can be found on p. 20.' }
     ])
   })
 
@@ -50,25 +50,25 @@ describe('chunkGuideStepProse', () => {
     const chunks = chunkGuideStepProse([
       paragraph('Then update your Upgrade Pool.'),
       { type: 'hint', value: "In the Union, paying Upkeep is also called 'paying your dues'." },
-      { type: 'flavor', value: 'For example, a Pilot might want to try.' },
+      { type: 'flavor', value: 'For example, a Pilot might want to try.' }
     ])
     expect(chunks).toEqual([
       { kind: 'prose', blocks: [paragraph('Then update your Upgrade Pool.')] },
       {
         kind: 'aside',
         text: "In the Union, paying Upkeep is also called 'paying your dues'.",
-        flavor: false,
+        flavor: false
       },
-      { kind: 'aside', text: 'For example, a Pilot might want to try.', flavor: true },
+      { kind: 'aside', text: 'For example, a Pilot might want to try.', flavor: true }
     ])
   })
 
   test("a hint's label rides along as its aside's stamp", () => {
     const chunks = chunkGuideStepProse([
-      { type: 'hint', value: 'Paying Upkeep is paying your dues.', label: 'Note' },
+      { type: 'hint', value: 'Paying Upkeep is paying your dues.', label: 'Note' }
     ])
     expect(chunks).toEqual([
-      { kind: 'aside', text: 'Paying Upkeep is paying your dues.', flavor: false, label: 'Note' },
+      { kind: 'aside', text: 'Paying Upkeep is paying your dues.', flavor: false, label: 'Note' }
     ])
   })
 
@@ -76,7 +76,7 @@ describe('chunkGuideStepProse', () => {
     const chunks = chunkGuideStepProse([
       paragraph('An area that can be Area Salvaged has two values.'),
       { type: 'label', value: 'Supply' },
-      paragraph('This is the number of times an area can be area salvaged.'),
+      paragraph('This is the number of times an area can be area salvaged.')
     ])
     expect(chunks).toEqual([
       { kind: 'prose', blocks: [paragraph('An area that can be Area Salvaged has two values.')] },
@@ -86,29 +86,29 @@ describe('chunkGuideStepProse', () => {
           {
             type: 'label',
             label: 'Supply',
-            value: 'This is the number of times an area can be area salvaged.',
-          },
-        ],
-      },
+            value: 'This is the number of times an area can be area salvaged.'
+          }
+        ]
+      }
     ])
   })
 
   test('a sub-heading folds the same way; a level-1 heading and a labelled label do not', () => {
     const subHeading = chunkGuideStepProse([
       { type: 'heading', level: 3, value: 'In Combat' },
-      paragraph('Deal half damage.'),
+      paragraph('Deal half damage.')
     ])
     expect(subHeading).toEqual([
       {
         kind: 'prose',
-        blocks: [{ type: 'label', label: 'In Combat', value: 'Deal half damage.' }],
-      },
+        blocks: [{ type: 'label', label: 'In Combat', value: 'Deal half damage.' }]
+      }
     ])
 
     const kept: RefObjectContentBlock[] = [
       { type: 'heading', level: 1, value: 'Downtime' },
       { type: 'label', label: 'EFFECT', value: 'Deals 3 damage.' },
-      paragraph('Then roll.'),
+      paragraph('Then roll.')
     ]
     expect(chunkGuideStepProse(kept)).toEqual([{ kind: 'prose', blocks: kept }])
   })
@@ -122,15 +122,15 @@ describe('chunkGuideStepProse', () => {
     for (const entry of SalvageUnionReference.Guides.all()) {
       for (const step of entry.steps) {
         const words = (step.content ?? [])
-          .map((block) => (typeof block.value === 'string' ? block.value : ''))
+          .map(block => (typeof block.value === 'string' ? block.value : ''))
           .join('|')
         const rendered = chunkGuideStepProse(step.content)
-          .flatMap((chunk) =>
+          .flatMap(chunk =>
             chunk.kind !== 'prose'
               ? [chunk.text]
-              : chunk.blocks.flatMap((block) => [
+              : chunk.blocks.flatMap(block => [
                   ...(block.label && !(step.content ?? []).includes(block) ? [block.label] : []),
-                  typeof block.value === 'string' ? block.value : '',
+                  typeof block.value === 'string' ? block.value : ''
                 ])
           )
           .join('|')
@@ -154,7 +154,7 @@ describe('GuideSteps on the page', () => {
     // The stamp reads the name; the numeral is the step's rail tab, beside it.
     expect(heads[0]?.textContent).toBe(pilot.steps[0]?.name)
     const tabs = [...container.querySelectorAll('.su-guide__step > .su-guide__tab')]
-    expect(tabs.map((tab) => tab.textContent)).toEqual(pilot.steps.map((_, i) => `${i + 1}`))
+    expect(tabs.map(tab => tab.textContent)).toEqual(pilot.steps.map((_, i) => `${i + 1}`))
     expect(tabs[0]?.getAttribute('aria-hidden')).toBe('true')
   })
 
@@ -171,7 +171,7 @@ describe('GuideSteps on the page', () => {
     const { container } = render(
       <ReferenceEntityCard data={guide('Create a Pilot')} presentation="page" />
     )
-    const notes = [...container.querySelectorAll('.su-guide__note')].map((n) => n.textContent)
+    const notes = [...container.querySelectorAll('.su-guide__note')].map(n => n.textContent)
     expect(notes).toContain('Full details on Pilot Stats can be found on p. 20.')
     expect(container.querySelector('.su-guide .text-center')).toBeNull()
   })
@@ -189,7 +189,7 @@ describe('GuideSteps on the page', () => {
     expect(container.querySelector('.su-guide aside')).toBeNull()
 
     const runIn = [...container.querySelectorAll('.su-guide__prose .su-badge-stamp')].find(
-      (stamp) => stamp.textContent === 'In Combat'
+      stamp => stamp.textContent === 'In Combat'
     )
     expect(runIn?.className).toContain('su-rung-label--full')
   })
@@ -210,7 +210,7 @@ describe('GuideSteps on the page', () => {
   test('a step prose run on a card keeps the compact stamp', () => {
     const { container } = render(<ReferenceEntityCard data={guide('Tough Choices')} />)
     const runIn = [...container.querySelectorAll('.su-guide__prose .su-badge-stamp')].find(
-      (stamp) => stamp.textContent === 'In Combat'
+      stamp => stamp.textContent === 'In Combat'
     )
     expect(runIn?.className).toContain('su-rung-label--compact')
   })
@@ -219,7 +219,7 @@ describe('GuideSteps on the page', () => {
     const downtime = guide('Crawler Downtime')
     const { container } = render(<ReferenceEntityCard data={downtime} presentation="page" />)
     const sections = [...container.querySelectorAll('section.su-guide__section')]
-    const labels = downtime.steps.flatMap((step) => (step.section ? [step.section] : []))
+    const labels = downtime.steps.flatMap(step => (step.section ? [step.section] : []))
     expect(sections).toHaveLength(labels.length)
     sections.forEach((section, index) => {
       expect(section.querySelector('.su-slab-section__head h2')?.textContent).toBe(labels[index])
@@ -259,7 +259,7 @@ describe('GuideSteps on the page', () => {
     const rail = container.querySelector('nav.su-guide__rail')
     expect(rail?.getAttribute('aria-label')).toBe('On this page')
     const links = within(rail as HTMLElement).getAllByRole('link')
-    const sections = new Set(downtime.steps.flatMap((step) => step.section ?? []))
+    const sections = new Set(downtime.steps.flatMap(step => step.section ?? []))
     expect(links).toHaveLength(downtime.steps.length + sections.size)
     const ids = new Set<string>()
     for (const link of links) {
@@ -290,7 +290,7 @@ describe('GuideSteps on the page', () => {
     const { container } = render(
       <EntitySurfaceProvider
         value={{
-          hrefFor: (ref) => `/${ref.schemaName}/${ref.slug}/`,
+          hrefFor: ref => `/${ref.schemaName}/${ref.slug}/`,
           pageRefs: {
             235: [
               {
@@ -298,12 +298,12 @@ describe('GuideSteps on the page', () => {
                   schemaName: 'roll-tables',
                   id: overload.id,
                   slug: 'reactor-overload',
-                  name: overload.name,
+                  name: overload.name
                 },
-                noun: 'roll table',
-              },
-            ],
-          },
+                noun: 'roll table'
+              }
+            ]
+          }
         }}
       >
         <ReferenceEntityCard data={heat} presentation="page" />
@@ -321,7 +321,7 @@ describe('GuideSteps on the page', () => {
 
   test("a step's options on its Page are header Compacts linking to their Pages (R39)", () => {
     const { container } = render(
-      <EntitySurfaceProvider value={{ hrefFor: (ref) => `/${ref.schemaName}/${ref.slug}/` }}>
+      <EntitySurfaceProvider value={{ hrefFor: ref => `/${ref.schemaName}/${ref.slug}/` }}>
         <ReferenceEntityCard data={guide('Create a Mech')} presentation="page" />
       </EntitySurfaceProvider>
     )
@@ -347,15 +347,16 @@ describe('GuideSteps on the page', () => {
     const ledger = within(container).getByRole('table', { name: 'Craft your Systems' })
     const heads = within(ledger)
       .getAllByRole('columnheader')
-      .map((head) => head.textContent)
+      .map(head => head.textContent)
     expect(heads).toEqual(expect.arrayContaining(['SV', 'Slots']))
     const row = within(ledger)
       .getByText(/^Locomotion System$/i)
       .closest('tr')
     // Locomotion System: Salvage Value 2, 2 Slots, as its page says.
-    expect(
-      [...(row?.querySelectorAll('td') ?? [])].slice(0, 2).map((td) => td.textContent)
-    ).toEqual(['2', '2'])
+    expect([...(row?.querySelectorAll('td') ?? [])].slice(0, 2).map(td => td.textContent)).toEqual([
+      '2',
+      '2'
+    ])
   })
 
   test("a book page pointer over its step's list links to the listing (r8 G7)", () => {
@@ -385,7 +386,7 @@ describe('GuideSteps on the page', () => {
   // The card hands its guide tone to GuideSteps, which hands it to each step
   // table: Create a Pilot (its Callsign columns table among them) bands in
   // pilot and Heat in mech, never the cream a tone-less table falls back to.
-  test.each(['Create a Pilot', 'Heat'])('%s bands its step tables in its own tone', (name) => {
+  test.each(['Create a Pilot', 'Heat'])('%s bands its step tables in its own tone', name => {
     const found = guide(name)
     const tone = entityGuideToneColor(found)
     if (!tone) throw new Error(`fixture has no guide tone: ${name}`)

@@ -19,11 +19,11 @@ function execute(raw: Record<string, unknown>) {
       token: 'interaction-token',
       member: { user: { id: 'u1' } },
       data: { id: 'cmd', name: 'su', type: 1, options: [{ name: 'bind', type: 1 }] },
-      ...raw,
+      ...raw
     },
     applicationId: 'app',
     rest: {},
-    sink: {},
+    sink: {}
   } as unknown as Context
   return makeExecuteInteraction(ctx)
 }
@@ -32,7 +32,7 @@ describe('the channel a command ran in', () => {
   test('its id and its name, from the partial channel Discord sends', () => {
     const interaction = execute({
       channel_id: '123',
-      channel: { id: '123', name: 'salvage-run', type: 0 },
+      channel: { id: '123', name: 'salvage-run', type: 0 }
     })
     expect(interaction.channelId).toBe('123')
     expect(interaction.channelName).toBe('salvage-run')
@@ -42,7 +42,7 @@ describe('the channel a command ran in', () => {
     const interaction = execute({
       channel_id: '123',
       guild_id: '900',
-      channel: { id: '123', name: 'salvage-run', type: 0, parent_id: '456' },
+      channel: { id: '123', name: 'salvage-run', type: 0, parent_id: '456' }
     })
     expect(interaction.categoryId).toBe('456')
     expect(interaction.guildId).toBe('900')
@@ -85,11 +85,11 @@ describe('launching the Activity', () => {
         type: InteractionType.ApplicationCommand,
         token: 'interaction-token',
         member: { user: { id: 'u1' } },
-        data: { id: 'cmd', name: 'su', type: 1, options: [{ name: 'play', type: 1 }] },
+        data: { id: 'cmd', name: 'su', type: 1, options: [{ name: 'play', type: 1 }] }
       },
       applicationId: 'app',
       rest: {},
-      sink: { settled: false, send: (r: unknown) => sent.push(r) },
+      sink: { settled: false, send: (r: unknown) => sent.push(r) }
     } as unknown as Context
     await makeExecuteInteraction(ctx).launchActivity()
     expect(sent).toEqual([{ type: 12 }])

@@ -4,9 +4,9 @@ import '../../lib/gameData'
 import { listingNeighbours } from '../listingNeighbours'
 
 const names = (schemaId: string, name: string) => {
-  const item = SalvageUnionReference.findAllIn(schemaId as 'chassis', (e) => e.name === name)[0]
+  const item = SalvageUnionReference.findAllIn(schemaId as 'chassis', e => e.name === name)[0]
   if (!item) throw new Error(`no ${name}`)
-  return listingNeighbours(schemaId, item).map((n) => n.entities.map((e) => e.name))
+  return listingNeighbours(schemaId, item).map(n => n.entities.map(e => e.name))
 }
 
 describe('listingNeighbours', () => {

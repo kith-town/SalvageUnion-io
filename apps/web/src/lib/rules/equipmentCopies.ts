@@ -17,7 +17,7 @@ const copyKey = (slug: string, copy: number, count: number): string =>
 
 /** Whether the map already keeps this slug's copies apart. */
 const split = (conditions: ItemConditionMap, slug: string): boolean =>
-  Object.keys(conditions).some((key) => key.startsWith(`${slug}#`))
+  Object.keys(conditions).some(key => key.startsWith(`${slug}#`))
 
 /** The condition copy `copy` (1-based) of `count` is in. */
 export function copyCondition(
@@ -56,9 +56,9 @@ export function copiesOf(
   slugs: readonly string[]
 ): { slug: string; copy: number; count: number }[] {
   const seen = new Map<string, number>()
-  return slugs.map((slug) => {
+  return slugs.map(slug => {
     const copy = (seen.get(slug) ?? 0) + 1
     seen.set(slug, copy)
-    return { slug, copy, count: slugs.filter((other) => other === slug).length }
+    return { slug, copy, count: slugs.filter(other => other === slug).length }
   })
 }

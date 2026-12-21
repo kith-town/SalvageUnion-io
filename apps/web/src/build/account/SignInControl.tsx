@@ -50,7 +50,7 @@ export function SignInControl({
   label = buildAccountCopy('signInWithDiscord'),
   size = 'compact',
   className,
-  variant = 'primary',
+  variant = 'primary'
 }: SignInControlProps) {
   const signOut = useSignOut()
   const { status } = useSync()

@@ -37,7 +37,7 @@ export function PlayDowntimeColumn({ play, actions }: { play: Play; actions: Pla
     mech: actions.mech,
     crawler: actions.crawler,
     pilotCrawlerTl: actions.crawlerTechLevel,
-    upkeep: { spent: play.downtime.downtime.upkeepSpent, canPay: !play.downtime.locked },
+    upkeep: { spent: play.downtime.downtime.upkeepSpent, canPay: !play.downtime.locked }
   })
 
   // In a Game, a move on by the Mediator past a step left unfinished is said to the player.
@@ -51,7 +51,7 @@ export function PlayDowntimeColumn({ play, actions }: { play: Play; actions: Pla
     const left = leftOnMove(from, idx, leftKey === '' ? [] : leftKey.split(',').map(Number))
     if (left.length === 0) return
     toast(playCopy('leftUnfinished', { steps: stepNames(steps, left) }), {
-      id: `downtime-left-${idx}`,
+      id: `downtime-left-${idx}`
     })
   }, [idx, moverIsMe, leftKey, steps])
 

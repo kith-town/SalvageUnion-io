@@ -53,6 +53,6 @@ export function accountApiStub() {
     useUpdateProfile: () => write('updateProfile'),
     useSubmitFeedback: () => write('submitFeedback'),
     useRefreshMetrics: () => write('refreshMetrics'),
-    askFloor: async () => undefined,
+    askFloor: async () => undefined
   }
 }

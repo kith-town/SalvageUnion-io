@@ -194,7 +194,7 @@ export async function testSignIn(
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email, password, flow }),
+    body: JSON.stringify({ email, password, flow })
   })
   if (!res.ok) throw new Error(`test sign-in answered ${res.status}: ${await res.text()}`)
   await ask()

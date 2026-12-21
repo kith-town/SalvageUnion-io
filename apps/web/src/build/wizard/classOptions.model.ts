@@ -34,6 +34,6 @@ export function selectableClasses(
   const all = (sur ?? SalvageUnionReference.Classes).all()
   return {
     base: all.filter(isBaseClass),
-    specialisations: includeSpecialisations ? all.filter(isSpecialisationClass) : [],
+    specialisations: includeSpecialisations ? all.filter(isSpecialisationClass) : []
   }
 }

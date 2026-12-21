@@ -29,7 +29,7 @@ export function ChoiceRegion({
   depth,
   onPage,
   chassisName,
-  NestedCard,
+  NestedCard
 }: {
   choice: RefObjectChoice
   effTechLevel: number | undefined
@@ -80,7 +80,7 @@ export function ChoiceRegion({
         onPage={onPage}
         // An option that IS an entity is its Mini: read-only it reads, a
         // chosen one ringed; editable it is the toggle itself.
-        renderEntityOption={(option) => {
+        renderEntityOption={option => {
           const entity = option.entity as RefMetaEntity
           if (!option.readOnly) {
             return (
@@ -94,7 +94,7 @@ export function ChoiceRegion({
                     role: 'toggle',
                     selected: option.chosen,
                     onSelect: option.onToggle,
-                    label: option.label,
+                    label: option.label
                   }}
                   // The one dim: unchosen, whether or not the cap allows it.
                   dim={!option.chosen}

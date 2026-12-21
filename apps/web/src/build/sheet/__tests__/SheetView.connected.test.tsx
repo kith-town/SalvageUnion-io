@@ -28,7 +28,7 @@ import {
   crawlerFixture,
   FIXTURE_NOW,
   mechFixture,
-  pilotFixture,
+  pilotFixture
 } from '../../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { closeRooms, serve } from '../../../replica/__tests__/fakeRooms'
@@ -56,10 +56,10 @@ const serverMocks = await installServerMocks({
       useRouter: () => ({
         navigate: async (opts: unknown) => {
           navigations.push(opts)
-        },
-      }),
-    }),
-  },
+        }
+      })
+    })
+  }
 })
 
 const { SheetView } = await import('../SheetView')
@@ -90,7 +90,7 @@ afterEach(() => {
 const CONNECTED = {
   status: 'live' as const,
   canWrite: true,
-  outdated: false,
+  outdated: false
 }
 
 const GAME = 'g1'
@@ -105,7 +105,7 @@ function link(type: 'mech-to-pilot' | 'pilot-to-crawler', from: string, to: stri
   return {
     from: { type: fromType as 'mech' | 'pilot', id: from },
     to: { type: toType as 'pilot' | 'crawler', id: to },
-    type,
+    type
   }
 }
 
@@ -114,17 +114,17 @@ function listing(over: Record<string, unknown> = {}) {
   return {
     pilots: [
       { _id: 'row-mine', appId: MY_PILOT.id, ownerId: 'u-me', body: MY_PILOT },
-      { _id: 'row-theirs', appId: THEIR_PILOT.id, ownerId: 'u-them', body: THEIR_PILOT },
+      { _id: 'row-theirs', appId: THEIR_PILOT.id, ownerId: 'u-them', body: THEIR_PILOT }
     ],
     mechs: [{ _id: 'row-mech', appId: THEIR_MECH.id, ownerId: 'u-them', body: THEIR_MECH }],
     crawlers: [{ _id: 'row-crawler', appId: CRAWLER.id, body: CRAWLER }],
     npcs: [],
     softLinks: [
       link('mech-to-pilot', THEIR_MECH.id, THEIR_PILOT.id),
-      link('pilot-to-crawler', THEIR_PILOT.id, CRAWLER.id),
+      link('pilot-to-crawler', THEIR_PILOT.id, CRAWLER.id)
     ],
     primaryCrawlerId: 'row-crawler',
-    ...over,
+    ...over
   }
 }
 
@@ -134,7 +134,7 @@ const ME = { _id: 'u-me' }
 /** The Game's members, as its socket serves them (`games.members`): whose each unit is. */
 const MEMBERS = [
   { userId: 'u-me', displayName: 'Jrvs', mediator: true, joinedAt: 0 },
-  { userId: 'u-them', displayName: 'Mara', mediator: false, joinedAt: 0 },
+  { userId: 'u-them', displayName: 'Mara', mediator: false, joinedAt: 0 }
 ]
 
 /** The Game as `games.get` serves it; `tableRunner` is who keeps its crawler. */
@@ -158,7 +158,7 @@ describe("a crewmate's sheet", () => {
       'entities.locate': { id: THEIR_PILOT.id, gameId: GAME, mayEdit: false },
       'games.get': runsTable(false),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', THEIR_PILOT.id)
 
@@ -176,7 +176,7 @@ describe("a crewmate's sheet", () => {
       'entities.locate': { id: THEIR_PILOT.id, gameId: GAME, mayEdit: false },
       'games.get': runsTable(false),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', THEIR_PILOT.id)
 
@@ -198,7 +198,7 @@ describe("a crewmate's sheet", () => {
       'entities.locate': { id: THEIR_PILOT.id, gameId: GAME, mayEdit: false },
       'games.get': runsTable(false),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', THEIR_PILOT.id)
 
@@ -214,9 +214,9 @@ describe('an unassigned pre-gen’s sheet (r6 C8)', () => {
       'entities.locate': { id: PRE_GEN.id, gameId: GAME, mayEdit: false },
       'games.get': runsTable(false),
       'games.listing': listing({
-        pilots: [{ _id: 'row-free', appId: PRE_GEN.id, ownerId: null, body: PRE_GEN }],
+        pilots: [{ _id: 'row-free', appId: PRE_GEN.id, ownerId: null, body: PRE_GEN }]
       }),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', PRE_GEN.id)
     const banner = screen.getByRole('note', { name: 'Read-only crew sheet' })
@@ -226,7 +226,7 @@ describe('an unassigned pre-gen’s sheet (r6 C8)', () => {
       fireEvent.click(take)
     })
     expect(calls).toEqual([
-      { name: 'ownership.assign', args: { gameId: GAME, entityId: 'row-free' } },
+      { name: 'ownership.assign', args: { gameId: GAME, entityId: 'row-free' } }
     ])
   })
 
@@ -235,7 +235,7 @@ describe('an unassigned pre-gen’s sheet (r6 C8)', () => {
       'entities.locate': { id: THEIR_PILOT.id, gameId: GAME, mayEdit: false },
       'games.get': runsTable(false),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', THEIR_PILOT.id)
     expect(screen.queryByRole('button', { name: /^Assign to me/ })).toBeNull()
@@ -249,7 +249,7 @@ describe('your own sheet', () => {
       'entities.locate': { id: MY_PILOT.id, gameId: GAME, mayEdit: true },
       'games.get': runsTable(false),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', MY_PILOT.id)
 
@@ -279,15 +279,15 @@ describe('your own sheet', () => {
           type: 'mech-to-pilot',
           from: { type: 'mech', id: THEIR_MECH.id },
           to: { type: 'pilot', id: MY_PILOT.id },
-          createdAt: FIXTURE_NOW,
-        },
-      ],
+          createdAt: FIXTURE_NOW
+        }
+      ]
     })
     setQueryAnswers({
       'entities.locate': { id: MY_PILOT.id, gameId: GAME, mayEdit: true },
       'games.get': runsTable(false),
       'games.listing': listing({ softLinks: [] }),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', MY_PILOT.id)
 
@@ -299,7 +299,7 @@ describe('your own sheet', () => {
     })
     const acts = within(screen.getByRole('menu'))
       .getAllByRole('menuitem')
-      .map((item) => item.textContent)
+      .map(item => item.textContent)
     expect(acts).toEqual(['Change Mech'])
   })
 
@@ -314,29 +314,29 @@ describe('your own sheet', () => {
           type: 'pilot-to-crawler',
           from: { type: 'pilot', id: THEIR_PILOT.id },
           to: { type: 'crawler', id: CRAWLER.id },
-          createdAt: FIXTURE_NOW,
+          createdAt: FIXTURE_NOW
         },
         {
           id: 'l4',
           type: 'pilot-to-crawler',
           from: { type: 'pilot', id: MY_PILOT.id },
           to: { type: 'crawler', id: CRAWLER.id },
-          createdAt: FIXTURE_NOW,
+          createdAt: FIXTURE_NOW
         },
         {
           id: 'l5',
           type: 'mech-to-crawler',
           from: { type: 'mech', id: THEIR_MECH.id },
           to: { type: 'crawler', id: CRAWLER.id },
-          createdAt: FIXTURE_NOW,
-        },
-      ],
+          createdAt: FIXTURE_NOW
+        }
+      ]
     })
     setQueryAnswers({
       'entities.locate': { id: CRAWLER.id, gameId: GAME, mayEdit: true },
       'games.get': runsTable(true),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('crawler', CRAWLER.id)
 
@@ -358,7 +358,7 @@ describe('your own sheet', () => {
     // Each wears whose it is on its head: MINE, or the crewmate's name.
     const ownerOf = (name: string) =>
       [...document.querySelectorAll('[data-assigned-unit]')]
-        .find((unit) => unit.querySelector('.su-entity-mini__name')?.textContent?.startsWith(name))
+        .find(unit => unit.querySelector('.su-entity-mini__name')?.textContent?.startsWith(name))
         ?.querySelector('.su-entity-mini__pill')?.textContent ?? ''
     expect(ownerOf('Roach-Boy')).toContain('Mine')
     expect(ownerOf('Ash Vey')).toContain('Mara')
@@ -374,7 +374,7 @@ describe("a player's view of the Game's crawler", () => {
       'entities.locate': { id: CRAWLER.id, gameId: GAME, mayEdit: false },
       'games.get': runsTable(false),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('crawler', CRAWLER.id)
 
@@ -391,7 +391,7 @@ describe("your own mech's hold, against the Game's crawler", () => {
     name: 'Rust Bucket',
     chassisRef: 'scrapper',
     gameId: GAME,
-    cargoLots: [makeUnitLot('Sealed Crate')],
+    cargoLots: [makeUnitLot('Sealed Crate')]
   })
 
   async function viewMyMech(tableRunner: boolean) {
@@ -407,15 +407,15 @@ describe("your own mech's hold, against the Game's crawler", () => {
           type: 'mech-to-crawler',
           from: { type: 'mech', id: MY_MECH.id },
           to: { type: 'crawler', id: CRAWLER.id },
-          createdAt: FIXTURE_NOW,
-        },
-      ],
+          createdAt: FIXTURE_NOW
+        }
+      ]
     })
     setQueryAnswers({
       'entities.locate': { id: MY_MECH.id, gameId: GAME, mayEdit: true },
       'games.listing': listing(),
       'account.me': ME,
-      'games.get': runsTable(tableRunner),
+      'games.get': runsTable(tableRunner)
     })
     await view('mech', MY_MECH.id)
     return screen.getByRole('button', { name: /^Stow Sealed Crate$/ }) as HTMLButtonElement
@@ -440,7 +440,7 @@ describe('the tab title', () => {
       'entities.locate': { id: MY_PILOT.id, gameId: GAME, mayEdit: true },
       'games.get': runsTable(false),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', MY_PILOT.id)
     expect(document.title).toBe('Roach-Boy · Tenacity · SalvageUnion.io')
@@ -456,7 +456,7 @@ describe('the tab title', () => {
     useUnits.setState({ pilots: [{ ...MY_PILOT, gameId: null }] })
     setQueryAnswers({
       'entities.locate': { id: MY_PILOT.id, gameId: null, mayEdit: true },
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', MY_PILOT.id)
     expect(document.title).toBe('Roach-Boy · Training Bay · SalvageUnion.io')
@@ -467,7 +467,7 @@ describe('the tab title', () => {
       'entities.locate': { id: THEIR_PILOT.id, gameId: GAME, mayEdit: false },
       'games.get': runsTable(false),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', THEIR_PILOT.id)
     expect(document.title).toBe('Sheet · Tenacity · SalvageUnion.io')
@@ -480,7 +480,7 @@ describe('addresses', () => {
       'entities.locate': { id: THEIR_PILOT.id, gameId: GAME, mayEdit: false },
       'games.get': runsTable(false),
       'games.listing': listing(),
-      'account.me': ME,
+      'account.me': ME
     })
     await view('pilot', 'row-theirs')
 

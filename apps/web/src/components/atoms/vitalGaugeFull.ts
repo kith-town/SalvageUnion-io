@@ -7,7 +7,7 @@ import {
   radius,
   space,
   tracking,
-  weight,
+  weight
 } from '../../design/tokens'
 import { TABULAR } from './vitalGaugeCompact'
 
@@ -18,36 +18,36 @@ export const HEAD = {
   display: 'flex',
   alignItems: 'baseline',
   justifyContent: 'space-between',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 export const HEAD_LEFT = {
   display: 'flex',
   minWidth: 0,
   alignItems: 'baseline',
-  gap: space[6],
+  gap: space[6]
 } satisfies CSSProperties
 export const STAMP = {
   padding: `${space[2]} ${space[6]}`,
   fontSize: fontSize.caption,
-  lineHeight: 1.5,
+  lineHeight: 1.5
 } satisfies CSSProperties
 // The caption wraps between words, never ends in "…" (R11: full words).
 export const SUB_LABEL = {
   lineHeight: 1.1,
-  color: color.wkMuted,
+  color: color.wkMuted
 } satisfies CSSProperties
 export const NUMERAL = {
   ...TABULAR,
   whiteSpace: 'nowrap',
   fontFamily: font.cond,
   fontWeight: weight.bold,
-  lineHeight: 1,
+  lineHeight: 1
 } satisfies CSSProperties
 export const SLASH = {
   paddingInline: space[2],
   fontStyle: 'normal',
   fontSize: fontSize.readout,
-  color: color.ink75,
+  color: color.ink75
 } satisfies CSSProperties
 export const MAX_INPUT = {
   ...TABULAR,
@@ -60,7 +60,7 @@ export const MAX_INPUT = {
   paddingInline: space[4],
   textAlign: 'center',
   fontSize: fontSize.readout,
-  color: color.ink,
+  color: color.ink
 } satisfies CSSProperties
 export const MAX_BUTTON = {
   cursor: 'pointer',
@@ -69,20 +69,20 @@ export const MAX_BUTTON = {
   fontSize: fontSize.readout,
   textDecorationLine: 'underline',
   textDecorationStyle: 'dotted',
-  textUnderlineOffset: '2px',
+  textUnderlineOffset: '2px'
 } satisfies CSSProperties
 export const MAX_TEXT = { fontSize: fontSize.readout, color: color.ink75 } satisfies CSSProperties
 export const OVERRIDE_SUP = {
   marginLeft: space[2],
   fontSize: fontSize.badge,
   fontWeight: weight.bold,
-  color: 'var(--tone-deep)',
+  color: 'var(--tone-deep)'
 } satisfies CSSProperties
 export const REVERT = {
   marginLeft: space[4],
   cursor: 'pointer',
   verticalAlign: 'middle',
-  fontSize: fontSize.caption,
+  fontSize: fontSize.caption
 } satisfies CSSProperties
 /**
  * The Full rung's − / + (Play's table mode): under the track, the pair
@@ -92,13 +92,13 @@ export const REVERT = {
 export const STEPPERS_FULL = {
   display: 'flex',
   gap: space[8],
-  marginTop: space[8],
+  marginTop: space[8]
 } satisfies CSSProperties
 export const STEP_FULL = {
   flex: '1 1 0%',
   fontSize: fontSize.displayLg,
   height: 'var(--size-full)',
-  width: 'auto',
+  width: 'auto'
 } satisfies CSSProperties
 /**
  * The Full rung's − / + on a Live Sheet (`steppers="end"`): a pair of Compact
@@ -108,13 +108,13 @@ export const STEPPERS_END = {
   display: 'flex',
   gap: space[4],
   justifyContent: 'flex-end',
-  marginTop: space[8],
+  marginTop: space[8]
 } satisfies CSSProperties
 export const STEP_END = {
   flex: '0 0 auto',
   fontSize: fontSize.readout,
   height: 'var(--size-compact)',
-  width: 'var(--size-compact)',
+  width: 'var(--size-compact)'
 } satisfies CSSProperties
 /** The full rung's track and caption. */
 export const ROOT = { width: '100%', paddingBlock: space[4] } satisfies CSSProperties
@@ -126,11 +126,11 @@ export const PIP = {
   // `solid`, set explicitly: a segment once rendered as a `<button>`, whose
   // base-layer `border: none` made an unlit pip vanish in Edit while Read drew it.
   borderStyle: 'solid',
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 export const PIP_DENSE = {
   height: 'var(--size-mini)',
-  borderRadius: radius.badge,
+  borderRadius: radius.badge
 } satisfies CSSProperties
 export const PIP_ROOMY = { height: '22px', borderRadius: radius.card } satisfies CSSProperties
 export const CAPTION = {
@@ -140,10 +140,10 @@ export const CAPTION = {
   justifyContent: 'flex-end',
   gap: space[4],
   lineHeight: 1,
-  color: color.ink75,
+  color: color.ink75
 } satisfies CSSProperties
 export const CAPTION_OVERRIDE = {
   marginRight: 'auto',
   letterSpacing: tracking.capsSnug,
-  color: 'var(--tone-deep)',
+  color: 'var(--tone-deep)'
 } satisfies CSSProperties

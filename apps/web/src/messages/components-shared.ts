@@ -55,5 +55,5 @@ export const sharedCopy = messages({
   photoNotRemoved: 'The photo could not be removed. Try again.',
   replaceSPhoto: 'Replace {name}’s photo',
   uploadSPhoto: 'Upload {name}’s photo',
-  thePage: 'the page',
+  thePage: 'the page'
 })

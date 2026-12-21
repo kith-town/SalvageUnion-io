@@ -26,7 +26,7 @@ const BODY = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[16],
-  padding: space[20],
+  padding: space[20]
 } satisfies CSSProperties
 
 type SoftWarningDialogProps = {
@@ -46,12 +46,12 @@ export function SoftWarningDialog({
   warnings,
   subtitle,
   onCancel,
-  onSaveAnyway,
+  onSaveAnyway
 }: SoftWarningDialogProps) {
   return (
     <ModalShell
       open={open && warnings.length > 0}
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onCancel()
       }}
       title={sharedCopy('checkThisEdit')}

@@ -44,7 +44,7 @@ const KEY_CAP = {
   fontSize: fontSize.badge,
   lineHeight: 1,
   paddingBlock: space[2],
-  paddingInline: space[6],
+  paddingInline: space[6]
 } satisfies CSSProperties
 
 export function SearchField({

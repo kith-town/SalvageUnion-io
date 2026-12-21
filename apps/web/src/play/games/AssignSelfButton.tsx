@@ -20,7 +20,7 @@ export function AssignSelfButton({
   gameId,
   entityId,
   appId,
-  name,
+  name
 }: {
   gameId: string
   /** The Game's id for it (the listing row's `_id`). */
@@ -49,8 +49,8 @@ export function AssignSelfButton({
                 again()
                 toast.error(failureMessage(err, failed))
               })
-            },
-          },
+            }
+          }
         }),
       (err: unknown) => {
         quiet()

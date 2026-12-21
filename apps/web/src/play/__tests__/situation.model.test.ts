@@ -23,12 +23,12 @@ describe('soloMechOptions', () => {
       [
         mechFixture({ id: 'faithful', name: 'Old Faithful' }),
         mechFixture({ id: 'buzzard', name: 'Buzzard' }),
-        mechFixture({ id: 'atlas', name: 'Atlas', gameId: 'g1' }),
+        mechFixture({ id: 'atlas', name: 'Atlas', gameId: 'g1' })
       ],
       links
     )
-    expect(options.map((o) => o.name)).toEqual(['Buzzard', 'Old Faithful'])
-    expect(options.every((o) => o.state === 'yours' && o.note === null)).toBe(true)
+    expect(options.map(o => o.name)).toEqual(['Buzzard', 'Old Faithful'])
+    expect(options.every(o => o.state === 'yours' && o.note === null)).toBe(true)
   })
 
   test('a mech another pilot is assigned still boards, and says it is theirs', () => {
@@ -36,13 +36,13 @@ describe('soloMechOptions', () => {
       'mara',
       [
         mechFixture({ id: 'disco', name: 'Disco Inferno' }),
-        mechFixture({ id: 'buzzard', name: 'Buzzard' }),
+        mechFixture({ id: 'buzzard', name: 'Buzzard' })
       ],
       links
     )
-    expect(options.map((o) => [o.name, o.state, o.flownByOther ?? false, o.note])).toEqual([
+    expect(options.map(o => [o.name, o.state, o.flownByOther ?? false, o.note])).toEqual([
       ['Disco Inferno', 'yours', false, null],
-      ['Buzzard', 'yours', true, 'Another Pilot’s Mech'],
+      ['Buzzard', 'yours', true, 'Another Pilot’s Mech']
     ])
   })
 

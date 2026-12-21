@@ -19,7 +19,7 @@ import type {
   RefEntity,
   RefEnumSchemaName,
   RefMetaEntity,
-  RefObjectAnyPattern,
+  RefObjectAnyPattern
 } from './schemas/index'
 
 /** A slug no row carries any more, and the pattern it now names. */
@@ -57,5 +57,5 @@ export function resolveFormerSlug(
   schemaName: RefEnumSchemaName | string,
   slug: string
 ): FormerSlug | null {
-  return formerSlugsIn(schemaName).find((entry) => entry.slug === slug) ?? null
+  return formerSlugsIn(schemaName).find(entry => entry.slug === slug) ?? null
 }

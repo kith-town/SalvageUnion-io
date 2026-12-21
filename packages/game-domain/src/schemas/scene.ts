@@ -8,6 +8,6 @@ export const SCENE_CONDITION_IDS = [
   'freezing',
   'low-visibility',
   'difficult-terrain',
-  'anomalous-zone',
+  'anomalous-zone'
 ] as const
 export type SceneConditionId = (typeof SCENE_CONDITION_IDS)[number]

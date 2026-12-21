@@ -21,7 +21,7 @@ const RULESET = [
   '   5. **§3.5 No gradients**',
   '      1. **Texture** — speckle.',
   '5. **§5 The set**',
-  '   1. **Stamp** — ink. 2. **Frame** — `Box`. 3. **Badge** — chips.',
+  '   1. **Stamp** — ink. 2. **Frame** — `Box`. 3. **Badge** — chips.'
 ].join('\n')
 
 const context = { rules: new Set(['tokens/raw-color']), checks: new Set(['rules-fidelity']) }
@@ -34,7 +34,7 @@ function repo(files: Record<string, string> = {}): string {
     [CANON_DOCS.chips]: '- **C2b** Chips sit beside the name.',
     [CANON_DOCS.hard]: '- **R1 One Slab** — solid.\n- **K1 One ground** — once.',
     'apps/web/src/a.test.ts': 'test("R1 holds", () => {})',
-    ...files,
+    ...files
   })
 }
 
@@ -44,7 +44,7 @@ const HELD = {
   E1: ['check:rules-fidelity'],
   N1: ['a.test.ts'],
   C2b: ['apps/web/src/a.test.ts#R1'],
-  R1: ['a.test.ts'],
+  R1: ['a.test.ts']
 }
 
 describe('lawsIn', () => {
@@ -62,7 +62,7 @@ describe('lawsIn', () => {
       '§5',
       '§5.1',
       '§5.2',
-      '§5.3',
+      '§5.3'
     ])
   })
 
@@ -71,12 +71,12 @@ describe('lawsIn', () => {
     expect(lawsIn('hard', '- **K10 Tabs** — K9 aside.')).toEqual(['K10'])
     expect(lawsIn('chips', '- **C1a** One Size (C8).\n- **C11** Relations.')).toEqual([
       'C1a',
-      'C11',
+      'C11'
     ])
     expect(lawsIn('edl', '- **E6** Three levels.\n  **N1** a; **N2** b (E3).')).toEqual([
       'E6',
       'N1',
-      'N2',
+      'N2'
     ])
   })
 })
@@ -90,7 +90,7 @@ describe('canonFaults', () => {
     const { R1: _held, ...rest } = HELD
     expect(canonFaults(repo(), context, { ...rest, R9: ['a.test.ts'] })).toEqual([
       `R1 (${CANON_DOCS.hard}) names no gate: add its entry to CANON`,
-      'CANON names R9, which no canon doc defines: remove it',
+      'CANON names R9, which no canon doc defines: remove it'
     ])
   })
 
@@ -102,7 +102,7 @@ describe('canonFaults', () => {
       N1: ['gone.test.ts'],
       C2b: ['apps/web/src/a.test.ts#R40'],
       R1: ['a.test.ts', 'R99'],
-      '§0': [],
+      '§0': []
     })
     expect(faults).toEqual([
       '§0 is held by nothing: name its gate, or cut the law',
@@ -111,14 +111,14 @@ describe('canonFaults', () => {
       'N1: gone.test.ts is no gate file',
       'C2b: apps/web/src/a.test.ts holds no "R40"',
       'R1: a.test.ts names 2 files: give its path',
-      'R1: R99 is no law in the canon',
+      'R1: R99 is no law in the canon'
     ])
   })
 
   test('laws that only name each other hold nothing', () => {
     expect(canonFaults(repo(), context, { ...HELD, '§0': ['R1'], R1: ['§0'] })).toEqual([
       '§0 is held only by laws that lead back to it: name a gate',
-      'R1 is held only by laws that lead back to it: name a gate',
+      'R1 is held only by laws that lead back to it: name a gate'
     ])
   })
 })
@@ -142,7 +142,7 @@ describe('gateTier', () => {
         'apps/web/e2e/_night.ts': 'export const y = 1',
         'apps/web/e2e/_pendingRules.ts':
           "const PENDING_RULES = {\n  align: { law: 'R40', ceiling: 3 },\n}",
-        'apps/web/e2e/__tests__/scan.test.ts': 'test("x", () => {})',
+        'apps/web/e2e/__tests__/scan.test.ts': 'test("x", () => {})'
       })
     )
     expect(tier('tagged.e2e.ts')).toBe('pr')

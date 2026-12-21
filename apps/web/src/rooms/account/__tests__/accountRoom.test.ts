@@ -11,7 +11,7 @@ import {
   parcel,
   STRANGER,
   stubApplyOp,
-  table,
+  table
 } from '../../game/__tests__/harness'
 import type { GameRoomLogic } from '../../game/gameRoomLogic'
 import type { UnitHome } from '../../handoff'
@@ -34,17 +34,17 @@ function shelf() {
       name: 'Player',
       units: [
         { kind: 'pilot', id: 'p1', body: bodies.pilot('p1') as Record<string, unknown> },
-        { kind: 'mech', id: 'm1', body: bodies.mech('m1') as Record<string, unknown> },
+        { kind: 'mech', id: 'm1', body: bodies.mech('m1') as Record<string, unknown> }
       ],
       links: [
         {
           type: 'mech-to-pilot',
           from: { type: 'mech', id: 'm1' },
-          to: { type: 'pilot', id: 'p1' },
-        },
+          to: { type: 'pilot', id: 'p1' }
+        }
       ],
       seats: [{ pilotId: 'p1', mount: { kind: 'boarded', mechId: 'm1' }, range: 'Far' }],
-      records: [{ table: 'patterns', id: 'pat1', body: { name: 'Pattern' } }],
+      records: [{ table: 'patterns', id: 'pat1', body: { name: 'Pattern' } }]
     },
     AT
   )
@@ -62,22 +62,22 @@ function seatOf(sql: ReturnType<typeof bunSql>, pilotId: string) {
 function accountHome(room: AccountRoomLogic): UnitHome {
   const t = room.transit
   return {
-    offer: (args) => t.offer(args),
+    offer: args => t.offer(args),
     accept: (parcel, actor, at) => t.accept(parcel, actor, at),
-    release: (leaseId) => t.release(leaseId),
-    cancel: (leaseId) => t.cancel(leaseId),
-    refuseLease: (leaseId, at) => t.refuseLease(leaseId, at),
+    release: leaseId => t.release(leaseId),
+    cancel: leaseId => t.cancel(leaseId),
+    refuseLease: (leaseId, at) => t.refuseLease(leaseId, at)
   }
 }
 
 function gameHome(room: GameRoomLogic): UnitHome {
   const t = room.transit
   return {
-    offer: (args) => t.offer(args),
+    offer: args => t.offer(args),
     accept: (parcel, actor, at) => t.accept(parcel, actor, at),
-    release: (leaseId) => t.release(leaseId),
-    cancel: (leaseId) => t.cancel(leaseId),
-    refuseLease: (leaseId, at) => t.refuseLease(leaseId, at),
+    release: leaseId => t.release(leaseId),
+    cancel: leaseId => t.cancel(leaseId),
+    refuseLease: (leaseId, at) => t.refuseLease(leaseId, at)
   }
 }
 
@@ -91,7 +91,7 @@ describe('the Shelf is its player’s', () => {
     expect(room.shelf.submit.bind(room.shelf, STRANGER, [op('p1', { currentHP: 1 })])).toThrow(
       /not your Training Bay/
     )
-    expect(room.shelf.list(PLAYER).map((u) => u.id)).toEqual(['m1', 'p1'])
+    expect(room.shelf.list(PLAYER).map(u => u.id)).toEqual(['m1', 'p1'])
   })
 
   test('a batch applies all or none, and a replayed op lands once', () => {
@@ -100,17 +100,17 @@ describe('the Shelf is its player’s', () => {
     expect(room.shelf.submit(PLAYER, [first])).toEqual({
       ok: true,
       applied: [{ id: first.id, seq: 1 }],
-      fresh: [first.id],
+      fresh: [first.id]
     })
     expect(room.shelf.submit(PLAYER, [first])).toEqual({
       ok: true,
       applied: [{ id: first.id, seq: 1 }],
-      fresh: [],
+      fresh: []
     })
     const refused = room.shelf.submit(PLAYER, [op('m1', { name: 'X' }), op('p1', { invalid: 1 })])
     expect(refused).toMatchObject({ ok: false, reason: 'invalid' })
     expect(room.shelf.store.unit('m1')?.headSeq).toBe(0)
-    expect(room.shelf.history(PLAYER, 'p1').map((o) => o.id)).toEqual([first.id])
+    expect(room.shelf.history(PLAYER, 'p1').map(o => o.id)).toEqual([first.id])
   })
 
   test('deleting the boarded mech leaves the solo pilot on foot', () => {
@@ -126,14 +126,14 @@ describe('the Shelf is its player’s', () => {
     room.shelf.drawLink(PLAYER, {
       type: 'mech-to-pilot',
       from: { type: 'mech', id: 'm2' },
-      to: { type: 'pilot', id: 'p1' },
+      to: { type: 'pilot', id: 'p1' }
     })
-    expect(room.shelf.links(PLAYER).map((l) => l.from.id)).toEqual(['m2'])
+    expect(room.shelf.links(PLAYER).map(l => l.from.id)).toEqual(['m2'])
     expect(() =>
       room.shelf.drawLink(PLAYER, {
         type: 'mech-to-pilot',
         from: { type: 'mech', id: 'm2' },
-        to: { type: 'pilot', id: 'elsewhere' },
+        to: { type: 'pilot', id: 'elsewhere' }
       })
     ).toThrow(/different places/)
   })
@@ -149,7 +149,7 @@ describe('solo crawler crew', () => {
       type: 'npc-to-crawler' as const,
       from: { type: 'npc' as const, id: 'n1' },
       to: { type: 'crawler' as const, id: 'c1' },
-      slot: { kind: 'bay' as const, bayRef: 'med-bay' },
+      slot: { kind: 'bay' as const, bayRef: 'med-bay' }
     }
     expect(() => room.shelf.drawLink(STRANGER, crew)).toThrow(/not your Training Bay/)
     expect(() =>
@@ -159,9 +159,9 @@ describe('solo crawler crew', () => {
       'names crew slot'
     )
     room.shelf.drawLink(PLAYER, crew)
-    expect(room.shelf.links(PLAYER).filter((l) => l.type === 'npc-to-crawler')).toHaveLength(1)
+    expect(room.shelf.links(PLAYER).filter(l => l.type === 'npc-to-crawler')).toHaveLength(1)
     room.shelf.removeLink(PLAYER, crew)
-    expect(room.shelf.links(PLAYER).filter((l) => l.type === 'npc-to-crawler')).toHaveLength(0)
+    expect(room.shelf.links(PLAYER).filter(l => l.type === 'npc-to-crawler')).toHaveLength(0)
   })
 })
 
@@ -172,7 +172,7 @@ describe('what the Shelf refuses', () => {
       room.shelf.drawLink(PLAYER, {
         type: 'mech-to-pilot',
         from: { type: 'pilot', id: 'p1' },
-        to: { type: 'mech', id: 'm1' },
+        to: { type: 'mech', id: 'm1' }
       })
     ).toThrow('cannot join')
     expect(() =>
@@ -185,7 +185,7 @@ describe('what the Shelf refuses', () => {
         unitId: 'p1',
         actor: PLAYER,
         to: { kind: 'account', userId: STRANGER } as never,
-        at: AT,
+        at: AT
       })
     ).toThrow('into a Game')
     expect(room.transit.refuseLease('L-new', AT)).toBe('refused')
@@ -203,7 +203,7 @@ describe('moving between the Shelf and a Game', () => {
         unitId,
         actor: PLAYER,
         to: toG1,
-        at: AT,
+        at: AT
       })
 
     await move('L1', 'm1')
@@ -214,7 +214,7 @@ describe('moving between the Shelf and a Game', () => {
     expect(seatOf(sql, 'p1')).toBeNull()
     expect(game.play.seat('p1')).toMatchObject({
       mount: { kind: 'boarded', mechId: 'm1' },
-      range: 'Far',
+      range: 'Far'
     })
   })
 
@@ -227,7 +227,7 @@ describe('moving between the Shelf and a Game', () => {
         unitId: 'p1',
         actor,
         to: toG1,
-        at: AT,
+        at: AT
       })
     await expect(move(STRANGER)).rejects.toThrow(/not your Training Bay/)
     game.units.create(PLAYER, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT })
@@ -244,7 +244,7 @@ describe('moving between the Shelf and a Game', () => {
       unitId: 'p1',
       actor: PLAYER,
       to: toG1,
-      at: AT,
+      at: AT
     })
     game.units.submit(PLAYER, [op('p1', { currentHP: 2 })])
     await handOff(gameHome(game), accountHome(room), {
@@ -252,11 +252,11 @@ describe('moving between the Shelf and a Game', () => {
       unitId: 'p1',
       actor: PLAYER,
       to: { kind: 'account', userId: PLAYER },
-      at: AT,
+      at: AT
     })
     expect(room.shelf.store.unit('p1')).toMatchObject({ ownerId: PLAYER, headSeq: 1 })
     expect(room.shelf.history(PLAYER, 'p1')).toHaveLength(1)
-    expect(game.units.list(PLAYER).some((u) => u.id === 'p1')).toBe(false)
+    expect(game.units.list(PLAYER).some(u => u.id === 'p1')).toBe(false)
   })
 })
 
@@ -272,7 +272,7 @@ describe('a unit handed to the Shelf', () => {
     expect(
       room.shelf
         .list(PLAYER)
-        .map((u) => u.id)
+        .map(u => u.id)
         .sort()
     ).toEqual(['m1', 'p1'])
   })
@@ -286,33 +286,33 @@ describe('a unit handed to the Shelf', () => {
         {
           type: 'mech-to-pilot' as const,
           from: { type: 'mech' as const, id: 'm1' },
-          to: { type: 'pilot' as const, id: 'p2' },
+          to: { type: 'pilot' as const, id: 'p2' }
         },
         // The other end stayed in the Game: nothing to draw.
         {
           type: 'mech-to-pilot' as const,
           from: { type: 'mech' as const, id: 'm-elsewhere' },
-          to: { type: 'pilot' as const, id: 'p2' },
-        },
+          to: { type: 'pilot' as const, id: 'p2' }
+        }
       ],
       seat: {
         mount: { kind: 'boarded' as const, mechId: 'm1' },
         range: 'Close',
         activeEffects: ['smoke'],
-        ejected: false,
-      },
+        ejected: false
+      }
     }
     room.transit.accept(home, PLAYER, AT)
     expect(
       room.shelf
         .links(PLAYER)
-        .filter((l) => l.to.id === 'p2')
-        .map((l) => l.from.id)
+        .filter(l => l.to.id === 'p2')
+        .map(l => l.from.id)
     ).toEqual(['m1'])
     expect(seatOf(sql, 'p2')).toEqual({ mount: { kind: 'boarded', mechId: 'm1' }, range: 'Close' })
     // The same lease again changes nothing.
     room.transit.accept(home, PLAYER, AT + 1)
-    expect(room.shelf.list(PLAYER).filter((u) => u.id === 'p2')).toHaveLength(1)
+    expect(room.shelf.list(PLAYER).filter(u => u.id === 'p2')).toHaveLength(1)
   })
 })
 
@@ -346,14 +346,14 @@ describe('the solo table’s seats and Downtime', () => {
   test('every Shelf pilot has a seat its player plays, and a seat boarded off the Shelf is on foot', () => {
     const { room } = shelf()
     expect(room.solo.soloSeats(PLAYER)).toMatchObject([
-      { pilotId: 'p1', mount: { kind: 'boarded', mechId: 'm1' }, range: 'Far', downtime: null },
+      { pilotId: 'p1', mount: { kind: 'boarded', mechId: 'm1' }, range: 'Far', downtime: null }
     ])
     expect(room.solo.soloSeats(STRANGER)).toEqual([])
     room.solo.setRange(PLAYER, 'p1', 'Long', AT)
     room.solo.toggleEffect(PLAYER, 'p1', 'smoke', AT)
     expect(room.solo.soloSeats(PLAYER)[0]).toMatchObject({
       range: 'Long',
-      activeEffects: ['smoke'],
+      activeEffects: ['smoke']
     })
     expect(() => room.solo.board(PLAYER, 'p1', 'p1', AT)).toThrow('That is not a Mech')
     expect(() => room.solo.eject(STRANGER, 'p1', AT)).toThrow()
@@ -368,7 +368,7 @@ describe('the solo table’s seats and Downtime', () => {
     expect(room.solo.beginDowntime(PLAYER, 'p1', AT)).toBe(true)
     expect(room.solo.beginDowntime(PLAYER, 'p1', AT + 1)).toBe(false)
     room.shelf.submit(PLAYER, [
-      op('p1', {}, { id: downtimeStepOpId(String(AT), 'p1', 0), source: 'downtime' }),
+      op('p1', {}, { id: downtimeStepOpId(String(AT), 'p1', 0), source: 'downtime' })
     ])
     room.solo.advanceDowntime(PLAYER, 'p1')
     expect(room.solo.soloSeats(PLAYER)[0]?.downtime).toEqual({
@@ -376,7 +376,7 @@ describe('the solo table’s seats and Downtime', () => {
       stepIndex: 1,
       startedAt: AT,
       upkeepSpent: false,
-      doneSteps: [0],
+      doneSteps: [0]
     })
     // The seat keeps what was played on it.
     expect(room.solo.soloSeats(PLAYER)[0]?.range).toBe('Far')
@@ -422,7 +422,7 @@ describe('the solo table’s seats and Downtime', () => {
     const { room } = shelf()
     room.shelf.create(PLAYER, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
     room.shelf.submit(PLAYER, [
-      op('p1', { genericInventory: [{ id: 'a', name: 'Tech 1 Scrap', slotCost: 3, qty: 4 }] }),
+      op('p1', { genericInventory: [{ id: 'a', name: 'Tech 1 Scrap', slotCost: 3, qty: 4 }] })
     ])
     room.solo.beginDowntime(PLAYER, 'p1', AT)
     const args = { pilotId: 'p1', mechId: null, crawlerId: 'c1' }
@@ -454,11 +454,11 @@ describe('the player’s profile and export', () => {
       id: 'c1',
       kind: 'crawler',
       body: bodies.crawler('c1'),
-      at: AT,
+      at: AT
     })
     const mine = room.shelf.exportFor(PLAYER)
-    expect(mine?.pilots.map((b) => b.id)).toEqual(['p1'])
-    expect(mine?.mechs.map((b) => b.id)).toEqual(['m1'])
+    expect(mine?.pilots.map(b => b.id)).toEqual(['p1'])
+    expect(mine?.mechs.map(b => b.id)).toEqual(['m1'])
     expect(mine?.npcs).toEqual([])
     expect(mine?.mechPatterns).toEqual([{ name: 'Pattern', id: 'pat1' }])
     expect(room.shelf.exportFor(STRANGER)).toBeNull()

@@ -13,13 +13,13 @@ describe('the proposals the Game page lists', () => {
 
   test('after a session ends, only what awaits an answer and what came after stay', () => {
     expect(
-      currentProposals([NEW, WAITING, OLD], { startedAt: 50, endedAt: 200 }).map((p) => p._id)
+      currentProposals([NEW, WAITING, OLD], { startedAt: 50, endedAt: 200 }).map(p => p._id)
     ).toEqual(['new', 'waiting'])
   })
 
   test('while a session runs, its answered ones stay', () => {
     expect(
-      currentProposals([NEW, WAITING, OLD], { startedAt: 100, endedAt: null }).map((p) => p._id)
+      currentProposals([NEW, WAITING, OLD], { startedAt: 100, endedAt: null }).map(p => p._id)
     ).toEqual(['new', 'waiting', 'old'])
   })
 

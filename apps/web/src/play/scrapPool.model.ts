@@ -10,7 +10,7 @@ import { scrapPoolBucket } from '../lib/cargo/cargoTransfer'
 
 /** The pool by Tech Level, lowest first (`T1 | 3`), empty levels left out. */
 export function poolChips(pool: ScrapPool | undefined): { label: string; value: string }[] {
-  return NUMERIC_TECH_LEVELS.flatMap((tl) => {
+  return NUMERIC_TECH_LEVELS.flatMap(tl => {
     const count = scrapPoolBucket(pool ?? {}, tl)
     return count > 0 ? [{ label: `T${tl}`, value: String(count) }] : []
   })
@@ -19,5 +19,5 @@ export function poolChips(pool: ScrapPool | undefined): { label: string; value: 
 /** The pool on one line, `T1 3 · T2 1`; `none` when it holds no Scrap. */
 export function poolText(pool: ScrapPool | undefined, none: string): string {
   const chips = poolChips(pool)
-  return chips.length === 0 ? none : chips.map((c) => `${c.label} ${c.value}`).join(' · ')
+  return chips.length === 0 ? none : chips.map(c => `${c.label} ${c.value}`).join(' · ')
 }

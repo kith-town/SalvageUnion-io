@@ -68,13 +68,13 @@ export function noteReturned(
   return store.sql.transaction(() => {
     if (store.member(userId) === null) return []
     const owed = owedTo(store, userId)
-    const kept = owed.kept.flatMap((id) => {
+    const kept = owed.kept.flatMap(id => {
       const unit = store.unit(id)
       if (unit === null || unit.ownerId !== null) return []
       units.reassign(unit, userId, userId, at)
       return [id]
     })
-    const back = [...moved.filter((id) => store.unit(id) !== null), ...kept]
+    const back = [...moved.filter(id => store.unit(id) !== null), ...kept]
     write(store, 'returned', userId, { units: back }, at)
     return back
   })

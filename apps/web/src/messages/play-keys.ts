@@ -11,5 +11,5 @@ export const playKeysCopy = messages({
   keyNotYourTurn: 'It is not your turn: there is no turn to end.',
   keyNoActionOpen: 'No action is open: press / to find one, then Use.',
   keyNothingToRoll: 'This action cannot roll now: its note says why.',
-  keyNothingToApply: 'Nothing to apply yet: roll the die first, or Cancel.',
+  keyNothingToApply: 'Nothing to apply yet: roll the die first, or Cancel.'
 })

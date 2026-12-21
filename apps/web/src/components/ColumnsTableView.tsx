@@ -46,7 +46,7 @@ export function ColumnsTableView({ data, tone, roll, onRoll }: ColumnsTableViewP
         table={{
           kind: 'columns',
           columns: data.columns,
-          mark: hit ? { column: hit.column.key, entry: hit.entry.key } : undefined,
+          mark: hit ? { column: hit.column.key, entry: hit.entry.key } : undefined
         }}
       />
     </RollPageFrame>

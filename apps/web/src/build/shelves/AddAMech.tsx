@@ -37,7 +37,7 @@ export function AddAMech({ pilot, spares, newHref }: AddAMechProps) {
     return <ShelfLink href={newHref}>{buildShelvesCopy('addAMech')}</ShelfLink>
   }
 
-  const chosen = spares.find((m) => m.id === selected) ?? null
+  const chosen = spares.find(m => m.id === selected) ?? null
 
   async function assign(mech: Mech) {
     setPending(true)
@@ -71,12 +71,12 @@ export function AddAMech({ pilot, spares, newHref }: AddAMechProps) {
           {
             key: 'spares',
             title: buildShelvesCopy('yourUnassignedMechs'),
-            choices: spares.map((m) => ({
+            choices: spares.map(m => ({
               id: m.id,
               label: m.name,
-              model: unitRowModel({ kind: 'mech', name: m.name, note: chassisFact(m.chassisRef) }),
-            })),
-          },
+              model: unitRowModel({ kind: 'mech', name: m.name, note: chassisFact(m.chassisRef) })
+            }))
+          }
         ]}
         empty={buildShelvesCopy('noUnassignedMechs')}
         selected={selected}

@@ -27,7 +27,7 @@ type Asked = Pick<ProposalRead, 'field' | 'after' | 'current'>
  * every page would otherwise carry Play's Feed and tables.
  */
 function noticeZero(kind: 'pilot' | 'mech', id: string, field: string, from: number, to: number) {
-  void import('./zeroVital.model').then((m) =>
+  void import('./zeroVital.model').then(m =>
     m.zeroVitalNotice(m.zeroUnit(useUnits.getState(), kind, id), field, from, to)
   )
 }
@@ -57,10 +57,10 @@ export function acceptedUndo(
     from: current,
     to: after,
     did: playCopy('accepted'),
-    undo: (value) => {
+    undo: value => {
       runWrite(() => useUnits.getState().update(kind, id, { [field]: value }, PLAY_UNDO))
       noticeZero(kind, id, field, after, value)
-    },
+    }
   })
   // Accepted down to 0 SP or 0 HP: what is due next (r4 A5).
   noticeZero(kind, id, field, current, after)

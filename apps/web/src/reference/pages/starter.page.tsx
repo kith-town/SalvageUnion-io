@@ -72,7 +72,7 @@ function citedPage(entity: object, booklet: Booklet): number | undefined {
     entity,
     ...('additionalSources' in entity && Array.isArray(entity.additionalSources)
       ? entity.additionalSources
-      : []),
+      : [])
   ]
   for (const cite of cites) {
     if (typeof cite !== 'object' || cite === null) continue
@@ -103,7 +103,7 @@ function rowOf(line: MapLine, map: BookMap): ContentsRow | null {
   return {
     label: line.label ?? entity.name,
     href: itemHref(schema, slug),
-    page: pageLabel(page, shown),
+    page: pageLabel(page, shown)
   }
 }
 
@@ -124,7 +124,7 @@ function bookMaps(): BookMap[] {
           schema: 'roll-tables',
           slug: 'core-mechanic',
           label: pagesCopy('starterTheCoreMechanic'),
-          booklet: 'CR',
+          booklet: 'CR'
         },
         { schema: 'guides', slug: 'heat', booklet: 'CR' },
         // Keywords are lower-case in the dataset; a row names them as the book does.
@@ -132,7 +132,7 @@ function bookMaps(): BookMap[] {
           schema: 'keywords',
           slug: 'energy-points',
           label: pagesCopy('starterEnergyPoints'),
-          booklet: 'CR',
+          booklet: 'CR'
         },
         { schema: 'guides', slug: 'pushing-a-mech', booklet: 'CR' },
         { schema: 'guides', slug: 'tough-choices', booklet: 'CR' },
@@ -141,12 +141,12 @@ function bookMaps(): BookMap[] {
           label: pagesCopy('starterDistances'),
           href: schemaHref('distances'),
           page: 19,
-          booklet: 'CR',
+          booklet: 'CR'
         },
         { schema: 'guides', slug: 'mech-damage', booklet: 'CR' },
         { schema: 'roll-tables', slug: 'mech-salvage', booklet: 'CR' },
-        { schema: 'guides', slug: 'crawler-downtime', booklet: 'PH' },
-      ],
+        { schema: 'guides', slug: 'crawler-downtime', booklet: 'PH' }
+      ]
     },
     {
       id: 'pilots-handbook',
@@ -165,8 +165,8 @@ function bookMaps(): BookMap[] {
         { schema: 'roll-tables', slug: 'keepsake' },
         { schema: 'roll-tables', slug: 'motto' },
         { schema: 'roll-tables', slug: 'pilot-appearance' },
-        { schema: 'roll-tables', slug: 'ai-personality' },
-      ],
+        { schema: 'roll-tables', slug: 'ai-personality' }
+      ]
     },
     {
       id: 'union-crawler',
@@ -177,20 +177,20 @@ function bookMaps(): BookMap[] {
         {
           label: pagesCopy('starterCreatingAUnionCrawler'),
           href: guideHref('create-a-crawler'),
-          page: 48,
+          page: 48
         },
         { label: pagesCopy('starterCrawlerTypes'), href: schemaHref('crawlers'), page: 52 },
         {
           label: pagesCopy('starterUpkeepAndUpgrade'),
           href: guideHref('upgrading-your-union-crawler'),
-          page: 54,
+          page: 54
         },
         { schema: 'roll-tables', slug: 'crawler-deterioration' },
         { schema: 'roll-tables', slug: 'crawler-damage' },
         { label: pagesCopy('starterCrawlerBays'), href: inTheBox('crawler-bays'), page: 57 },
         { schema: 'roll-tables', slug: 'crawler-name' },
-        { schema: 'guides', slug: 'crawler-downtime', label: pagesCopy('starterDowntime') },
-      ],
+        { schema: 'guides', slug: 'crawler-downtime', label: pagesCopy('starterDowntime') }
+      ]
     },
     {
       id: 'parts-catalogue',
@@ -204,8 +204,8 @@ function bookMaps(): BookMap[] {
         { label: pagesCopy('starterMechModules'), href: inTheBox('modules'), page: 62 },
         { schema: 'roll-tables', slug: 'quirks' },
         { schema: 'roll-tables', slug: 'mech-appearance' },
-        { schema: 'roll-tables', slug: 'mech-pattern-names' },
-      ],
+        { schema: 'roll-tables', slug: 'mech-pattern-names' }
+      ]
     },
     {
       id: 'core-rulebook',
@@ -230,9 +230,9 @@ function bookMaps(): BookMap[] {
         { schema: 'roll-tables', slug: 'area-salvage' },
         { schema: 'roll-tables', slug: 'mech-salvage' },
         { label: pagesCopy('starterTraits'), href: inTheBox('traits'), page: 34 },
-        { label: pagesCopy('starterKeywords'), href: inTheBox('keywords'), page: 37 },
-      ],
-    },
+        { label: pagesCopy('starterKeywords'), href: inTheBox('keywords'), page: 37 }
+      ]
+    }
   ]
 }
 
@@ -247,20 +247,20 @@ const STEPS: readonly StartHereStep[] = [
     key: 'crew',
     title: pagesCopy('starterMeetTheCrew'),
     tone: 'pilot',
-    body: pagesCopy('starterMeetTheCrewBody'),
+    body: pagesCopy('starterMeetTheCrewBody')
   },
   {
     key: 'copy',
     title: pagesCopy('starterMakeThemYours'),
     tone: 'mech',
-    body: pagesCopy('starterMakeThemYoursBody'),
+    body: pagesCopy('starterMakeThemYoursBody')
   },
   {
     key: 'rules',
     title: pagesCopy('starterLearnTheFirstRules'),
     tone: 'crawler',
-    body: pagesCopy('starterLearnTheFirstRulesBody'),
-  },
+    body: pagesCopy('starterLearnTheFirstRulesBody')
+  }
 ]
 
 function page(): PageResult {
@@ -268,7 +268,7 @@ function page(): PageResult {
   const hrefs = {
     crew: appPath('/starter'),
     copy: appPath('/starter?copy=crew'),
-    rules: '#first-session',
+    rules: '#first-session'
   }
 
   return {
@@ -294,23 +294,23 @@ function page(): PageResult {
             />
           </aside>
           <div className="su-home__index">
-            {maps.map((map) => (
+            {maps.map(map => (
               <ContentsChapter
                 key={map.id}
                 id={map.id}
                 title={map.title}
                 tone={map.tone}
-                rows={map.lines.flatMap((line) => rowOf(line, map) ?? [])}
+                rows={map.lines.flatMap(line => rowOf(line, map) ?? [])}
               />
             ))}
           </div>
         </div>
       </div>
-    ),
+    )
   }
 }
 
 export const starterPage: PageModule = {
   pattern: '/starter',
-  page,
+  page
 }

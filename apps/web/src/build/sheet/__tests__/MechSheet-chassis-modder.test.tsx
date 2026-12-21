@@ -17,7 +17,7 @@ const FABRICATOR = ['chassis-modder']
 function abilityList(): HTMLElement {
   const groups = screen
     .getAllByText('Chassis ability')
-    .map((label) => label.closest<HTMLElement>('section'))
+    .map(label => label.closest<HTMLElement>('section'))
     .filter((group): group is HTMLElement => group !== null)
   if (groups.length === 0) throw new Error('no Chassis Ability group')
   const all = document.createElement('div')
@@ -30,7 +30,7 @@ describe('MechSheet — Chassis Modder', () => {
     const mech = mechFixture({
       id: 'mech-modder-1',
       chassisRef: 'mule',
-      moddedChassisAbility: 'fast',
+      moddedChassisAbility: 'fast'
     })
     render(
       <MechSheet
@@ -49,7 +49,7 @@ describe('MechSheet — Chassis Modder', () => {
     const mech = mechFixture({
       id: 'mech-modder-1',
       chassisRef: 'mule',
-      moddedChassisAbility: 'fast',
+      moddedChassisAbility: 'fast'
     })
     render(<MechSheet mech={mech} store={makeSingleUnitStore('mech', mech)} pilotAbilities={[]} />)
     expect(within(abilityList()).queryByText(/^Fast$/)).toBeNull()

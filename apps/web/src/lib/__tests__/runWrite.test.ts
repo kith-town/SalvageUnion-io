@@ -29,7 +29,7 @@ describe('runWrite', () => {
   // after the microtask checkpoint, inside it, and fails this test.
   test('a blocked write is swallowed, not left unhandled', async () => {
     runWrite(() => Promise.reject(new WritesBlockedOffline()))
-    await new Promise((r) => setTimeout(r, 10))
+    await new Promise(r => setTimeout(r, 10))
   })
 
   test('a synchronous throw is caught too', () => {

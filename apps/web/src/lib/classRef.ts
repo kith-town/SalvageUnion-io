@@ -20,7 +20,7 @@ export function resolveClass(ref: string): RefClass | undefined {
         classes.getById(ref) ??
         classes.getByName(ref) ??
         classes.getBySlug(ref) ??
-        classes.all().find((c) => c.name.toLowerCase() === needle)
+        classes.all().find(c => c.name.toLowerCase() === needle)
       )
     },
     undefined

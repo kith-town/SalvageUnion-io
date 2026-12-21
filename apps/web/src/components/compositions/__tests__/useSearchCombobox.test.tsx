@@ -46,9 +46,7 @@ describe('useSearchCombobox', () => {
     expect(result.current.hasSearched).toBe(true)
     expect(result.current.results.length).toBeGreaterThan(0)
     expect(result.current.results.length).toBeLessThanOrEqual(10)
-    expect(result.current.results.every((r) => r.kind === 'schema' || r.kind === 'entity')).toBe(
-      true
-    )
+    expect(result.current.results.every(r => r.kind === 'schema' || r.kind === 'entity')).toBe(true)
   })
 
   test('countAll: "See all N results" follows the list, and opens the page of every result (r8 G2)', async () => {
@@ -57,8 +55,8 @@ describe('useSearchCombobox', () => {
     const { result } = renderHook(() =>
       useSearchCombobox({
         onSubmit,
-        onSubmitQuery: (q) => queries.push(q),
-        countAll: () => 42,
+        onSubmitQuery: q => queries.push(q),
+        countAll: () => 42
       })
     )
     await typeAndSettle(result, 'laser')
@@ -79,7 +77,7 @@ describe('useSearchCombobox', () => {
       useSearchCombobox({ onSubmit: () => {}, countAll: () => 1 })
     )
     await typeAndSettle(result, 'mining laser')
-    expect(result.current.results.some((r) => r.kind === 'more')).toBe(false)
+    expect(result.current.results.some(r => r.kind === 'more')).toBe(false)
   })
 
   test('one result listed: bare Enter opens it, not the page of every result (r8 G2)', async () => {
@@ -87,14 +85,14 @@ describe('useSearchCombobox', () => {
     const queries: string[] = []
     const { result } = renderHook(() =>
       useSearchCombobox({
-        onSubmit: (r) => picked.push(r.id),
-        onSubmitQuery: (q) => queries.push(q),
+        onSubmit: r => picked.push(r.id),
+        onSubmitQuery: q => queries.push(q),
         countAll: () => 19,
-        searchFn: (options) => search(options).slice(0, 1),
+        searchFn: options => search(options).slice(0, 1)
       })
     )
     await typeAndSettle(result, 'mule')
-    expect(result.current.results.map((r) => r.kind)).toEqual(['entity', 'more'])
+    expect(result.current.results.map(r => r.kind)).toEqual(['entity', 'more'])
     act(() => result.current.submitQuery())
     expect(picked).toEqual([must(result.current.results[0]).id])
     expect(queries).toEqual([])
@@ -103,14 +101,14 @@ describe('useSearchCombobox', () => {
   test('multi-token queries match ("mining laser")', async () => {
     const { result } = renderHook(() => useSearchCombobox({ onSubmit: () => {} }))
     await typeAndSettle(result, 'mining laser')
-    expect(result.current.results.some((r) => r.title.toLowerCase().includes('mining'))).toBe(true)
+    expect(result.current.results.some(r => r.title.toLowerCase().includes('mining'))).toBe(true)
   })
 
   test('category rows and entity rows spell a schema the same way', async () => {
     const { result } = renderHook(() => useSearchCombobox({ onSubmit: () => {} }))
     await typeAndSettle(result, 'bay')
 
-    const entityRows = result.current.results.filter((r) => r.kind === 'entity')
+    const entityRows = result.current.results.filter(r => r.kind === 'entity')
     expect(entityRows.length).toBeGreaterThan(0)
     for (const row of entityRows) {
       // The authored plural ('Crawler Bays'), never the raw kebab-case id.
@@ -118,16 +116,16 @@ describe('useSearchCombobox', () => {
       expect(row.group).not.toBe(row.schemaId)
     }
 
-    const categoryRows = result.current.results.filter((r) => r.kind === 'schema')
+    const categoryRows = result.current.results.filter(r => r.kind === 'schema')
     for (const category of categoryRows) {
-      const sameSchema = entityRows.filter((r) => r.schemaId === category.schemaId)
+      const sameSchema = entityRows.filter(r => r.schemaId === category.schemaId)
       for (const row of sameSchema) expect(row.group).toBe(category.title)
     }
   })
 
   test('pick opens the highlighted result; bare Enter (submitQuery) opens the first', async () => {
     const picked: string[] = []
-    const { result } = renderHook(() => useSearchCombobox({ onSubmit: (r) => picked.push(r.id) }))
+    const { result } = renderHook(() => useSearchCombobox({ onSubmit: r => picked.push(r.id) }))
     await typeAndSettle(result, 'laser')
 
     act(() => result.current.pick(1))
@@ -141,8 +139,8 @@ describe('useSearchCombobox', () => {
     const queries: string[] = []
     const { result } = renderHook(() =>
       useSearchCombobox({
-        onSubmit: (r) => picked.push(r.id),
-        onSubmitQuery: (q) => queries.push(q),
+        onSubmit: r => picked.push(r.id),
+        onSubmitQuery: q => queries.push(q)
       })
     )
     await typeAndSettle(result, ' laser ')
@@ -199,7 +197,7 @@ describe('useSearchCombobox', () => {
 
   test('a pick past the list opens nothing', async () => {
     const picked: string[] = []
-    const { result } = renderHook(() => useSearchCombobox({ onSubmit: (r) => picked.push(r.id) }))
+    const { result } = renderHook(() => useSearchCombobox({ onSubmit: r => picked.push(r.id) }))
     await typeAndSettle(result, 'laser')
     act(() => result.current.pick(99))
     expect(picked).toEqual([])

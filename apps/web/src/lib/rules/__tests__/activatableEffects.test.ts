@@ -13,12 +13,12 @@ import { activatableEffects } from '../activatableEffects'
 describe('activatableEffects', () => {
   test('finds an activated contribution on an installed module', () => {
     const found = activatableEffects({ systems: [], modules: ['hull-magnetiser'] }, undefined)
-    expect(found.map((e) => e.name)).toContain('Hull Magnetiser')
+    expect(found.map(e => e.name)).toContain('Hull Magnetiser')
   })
 
   test('finds an activated contribution on a pilot ability', () => {
     const found = activatableEffects({ systems: [], modules: [] }, ['squeeze-it-in'])
-    expect(found.map((e) => e.name)).toContain('Squeeze it in')
+    expect(found.map(e => e.name)).toContain('Squeeze it in')
   })
 
   test('ignores PERMANENT contributions — they need no switch', () => {

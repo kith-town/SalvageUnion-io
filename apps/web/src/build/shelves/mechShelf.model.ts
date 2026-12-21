@@ -33,7 +33,7 @@ const NONE: MechBuildFigures = {
   modules: '',
   scrap: '',
   scrapSort: 0,
-  over: false,
+  over: false
 }
 
 /** The Scrap figures of a build: its words and its sort. */
@@ -52,8 +52,8 @@ export function mechBuildFigures(
       if (!chassis) return { ...NONE, ...scrapOf(mech) }
       const capacity = computeMechCapacity({
         chassisRef: mech.chassisRef,
-        systems: mech.systems.map((ref) => ({ ref })),
-        modules: mech.modules.map((ref) => ({ ref })),
+        systems: mech.systems.map(ref => ({ ref })),
+        modules: mech.modules.map(ref => ({ ref }))
       })
       const systems = `${capacity.systemSlotsUsed}/${capacity.systemSlotsMax}`
       const modules = `${capacity.moduleSlotsUsed}/${capacity.moduleSlotsMax}`
@@ -64,7 +64,7 @@ export function mechBuildFigures(
           : []),
         ...(capacity.moduleSlotsUsed > capacity.moduleSlotsMax && !capacity.asPrinted?.modules
           ? [buildShelvesCopy('moduleSlotsOver', { count: modules })]
-          : []),
+          : [])
       ]
       return {
         techLevel: chassis.techLevel,
@@ -72,7 +72,7 @@ export function mechBuildFigures(
         modules,
         ...scrapOf(mech),
         over: broken.length > 0,
-        ...(broken.length > 0 ? { overWhat: broken.join(' · ') } : {}),
+        ...(broken.length > 0 ? { overWhat: broken.join(' · ') } : {})
       }
     },
     NONE
@@ -135,5 +135,5 @@ export function rememberSort(sort: LedgerSort): void {
 /** A press on a column: that column ascending, or flipped where it already sorts. */
 export const nextSort = (now: LedgerSort | undefined, key: string): LedgerSort => ({
   key,
-  descending: now?.key === key ? !now.descending : false,
+  descending: now?.key === key ? !now.descending : false
 })

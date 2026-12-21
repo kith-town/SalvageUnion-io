@@ -17,7 +17,7 @@ export const SourceSchema = z
     'Relics of a Time Gone By',
     'We Were Here First!',
     'Rainmaker',
-    'False Flag',
+    'False Flag'
   ])
   .describe('The source book or expansion for this content')
 
@@ -95,7 +95,7 @@ export const TreeSchema = z
     'Survivalist',
     'Tactical Warfare',
     'Trading',
-    'Union Rep',
+    'Union Rep'
   ])
   .describe('Ability tree name for pilot class progression')
 
@@ -128,6 +128,6 @@ export const SchemaNameSchema = z
     'systems',
     'bio-titans',
     'traits',
-    'vehicles',
+    'vehicles'
   ])
   .describe('Name of the entity schema collection')

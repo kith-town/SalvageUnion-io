@@ -8,5 +8,5 @@ export const libNpcsCopy = messages({
   crawlerCrewOfBay: 'Crawler crew · {name}',
   crawlerCrewOfType: 'Crawler crew · {name} type',
   typeNpc: 'Type NPC',
-  theTypesNpcSlot: 'the type’s NPC slot',
+  theTypesNpcSlot: 'the type’s NPC slot'
 })

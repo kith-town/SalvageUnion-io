@@ -19,7 +19,7 @@ import {
   isColumnsTable,
   isNoEffectRoll,
   resultForColumnsTable,
-  resultForTable,
+  resultForTable
 } from './utils/resultForTable'
 
 /** A d20 roller: returns an integer 1–20. Injectable for tests. */
@@ -87,7 +87,7 @@ export function rollOnTable(
       columnKey: outcome.columnKey,
       entryKey: outcome.entryKey,
       label: outcome.result.label,
-      value: outcome.result.value,
+      value: outcome.result.value
     }
   }
 
@@ -103,7 +103,7 @@ export function rollOnTable(
     roll,
     key: outcome.key,
     label: outcome.result.label,
-    value: outcome.result.value,
+    value: outcome.result.value
   }
 }
 
@@ -128,6 +128,6 @@ export type TableDice = {
  */
 export function d20ForTable(tableName: string, dice: TableDice): D20Roller {
   const wanted = tableName.toLowerCase()
-  const named = dice.names.find((name) => name.toLowerCase() === wanted)
+  const named = dice.names.find(name => name.toLowerCase() === wanted)
   return named === undefined ? dice.rollD20 : () => dice.rollTable(named).total
 }

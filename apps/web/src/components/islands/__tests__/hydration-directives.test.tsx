@@ -39,9 +39,7 @@ type Placeholder = {
 function onlyIsland(islands: Placeholder[]): Placeholder {
   const [island] = islands
   if (islands.length !== 1 || !island) {
-    throw new Error(
-      `expected exactly 1 island, got ${islands.length}: ${islands.map((i) => i.name)}`
-    )
+    throw new Error(`expected exactly 1 island, got ${islands.length}: ${islands.map(i => i.name)}`)
   }
   return island
 }
@@ -56,15 +54,15 @@ function renderIslands(node: React.ReactNode): { markup: string; islands: Placeh
   } finally {
     collected = endIslandCollection()
   }
-  const islands = islandParts(markup, collected).flatMap((part) =>
+  const islands = islandParts(markup, collected).flatMap(part =>
     'island' in part
       ? [
           {
             name: part.island.name,
             client: part.island.client,
             props: part.island.props,
-            inner: part.island.standIn,
-          },
+            inner: part.island.standIn
+          }
         ]
       : []
   )
@@ -82,7 +80,7 @@ function renderIslands(node: React.ReactNode): { markup: string; islands: Placeh
 function firstEntity(schemaId: string, needsHydration: boolean): RefEntity {
   const model = getModel(schemaId)
   if (!model) throw new Error(`no model for "${schemaId}"`)
-  const match = model.all().find((item) => cardNeedsHydration(item) === needsHydration)
+  const match = model.all().find(item => cardNeedsHydration(item) === needsHydration)
   if (!match) {
     throw new Error(
       `no "${schemaId}" entity with cardNeedsHydration === ${needsHydration}; ` +
@@ -108,7 +106,7 @@ describe('hydration directives', () => {
       const hydrating = renderIslands(<EntityView item={rollTable} schemaId="roll-tables" />)
       const inert = renderIslands(<EntityView item={staticEntity} schemaId="keywords" />)
 
-      expect(hydrating.islands.map((i) => i.name)).toEqual(['ReferenceEntityIsland'])
+      expect(hydrating.islands.map(i => i.name)).toEqual(['ReferenceEntityIsland'])
       expect(inert.islands).toEqual([])
     })
 
@@ -117,7 +115,7 @@ describe('hydration directives', () => {
       // document, the row filled by the page's one client entry.
       const hacker = getModel('classes')
         ?.all()
-        .find((item) => item.name === 'Hacker')
+        .find(item => item.name === 'Hacker')
       if (!hacker) throw new Error('Hacker fixture missing')
       expect(renderToStaticMarkup(<EntityView item={hacker} schemaId="classes" />)).toContain(
         'data-chip-overflow'
@@ -166,7 +164,7 @@ describe('hydration directives', () => {
         'preloadSchemas',
         'pageRefs',
         'nameRefs',
-        'sideLinks',
+        'sideLinks'
       ])
     })
   })
@@ -174,7 +172,7 @@ describe('hydration directives', () => {
   describe('a listing waits for its reader', () => {
     it('SchemaViewerIsland on the schema listing page is client="interaction"', () => {
       const paths = schemaListingPage.getStaticPaths?.() ?? []
-      const path = paths.find((p) => p.params.schemaId === 'keywords')
+      const path = paths.find(p => p.params.schemaId === 'keywords')
       if (!path) throw new Error('no static path for /keywords')
 
       const pathname = '/keywords/'
@@ -183,7 +181,7 @@ describe('hydration directives', () => {
         props: path.props,
         url: new URL(pathname, 'https://salvageunion.io'),
         pathname,
-        builtAssets: {},
+        builtAssets: {}
       })
 
       const island = onlyIsland(renderIslands(result.children).islands)
@@ -201,16 +199,16 @@ describe('hydration directives', () => {
 
       // The account islands are not reached for: they mount on idle, and only
       // while somebody is signed in (`lib/accountBar.ts`), over no server markup.
-      const account = islands.filter((i) => i.name.startsWith('Account'))
-      expect(account.map((i) => `${i.name}:${i.client}:${i.inner}`)).toEqual([
+      const account = islands.filter(i => i.name.startsWith('Account'))
+      expect(account.map(i => `${i.name}:${i.client}:${i.inner}`)).toEqual([
         'AccountIsland:idle:',
-        'AccountAvatarIsland:idle:',
+        'AccountAvatarIsland:idle:'
       ])
-      const chrome = islands.filter((i) => !i.name.startsWith('Account'))
-      expect(chrome.map((i) => `${i.name}:${i.client}`)).toEqual([
+      const chrome = islands.filter(i => !i.name.startsWith('Account'))
+      expect(chrome.map(i => `${i.name}:${i.client}`)).toEqual([
         'SearchIsland:interaction',
         'MobileSearchIsland:interaction',
-        'MobileNavIsland:interaction',
+        'MobileNavIsland:interaction'
       ])
       // Each one's control is in the HTML, so there is something to reach for.
       for (const island of chrome) expect(island.inner.length).toBeGreaterThan(0)
@@ -247,7 +245,7 @@ describe('hydration directives', () => {
         ...renderIslands(<TopNavigation />).islands,
         ...renderIslands(
           <EntityView item={firstEntity('roll-tables', true)} schemaId="roll-tables" />
-        ).islands,
+        ).islands
       ]
       expect(emitted.length).toBeGreaterThan(0)
       for (const island of emitted) {

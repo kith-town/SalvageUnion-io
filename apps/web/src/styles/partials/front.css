@@ -402,11 +402,12 @@ html[data-srd-signed-in] .su-front__show-name {
      whole show is the screen, so hovering its art is no sign, and a press on
      Previous or Next must leave it turning. */
   .su-front__show:is(
-    [data-paused],
-    [data-touched],
-    :has(.su-front__show-slides:focus-within),
-    :has(.su-front__show-copy:hover)
-  ) .su-front__show-slide {
+      [data-paused],
+      [data-touched],
+      :has(.su-front__show-slides:focus-within),
+      :has(.su-front__show-copy:hover)
+    )
+    .su-front__show-slide {
     animation-play-state: paused;
   }
 }

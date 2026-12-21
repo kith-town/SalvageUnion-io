@@ -17,13 +17,13 @@ const BODY = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],
-  padding: tokens.space[16],
+  padding: tokens.space[16]
 } satisfies CSSProperties
 
 export function UnloadDialog({
   lot,
   onClose,
-  onUnload,
+  onUnload
 }: {
   lot: CargoLot
   onClose: () => void
@@ -35,7 +35,7 @@ export function UnloadDialog({
   return (
     <ModalShell
       open
-      onOpenChange={(next) => {
+      onOpenChange={next => {
         if (!next) onClose()
       }}
       title={buildSheetCopy('howMany')}

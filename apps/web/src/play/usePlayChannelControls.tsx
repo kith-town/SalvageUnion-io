@@ -32,7 +32,7 @@ export function usePlayChannelControls({
   owner,
   binding,
   mayBind,
-  compact = false,
+  compact = false
 }: PlayChannelOptions): {
   button: ReactNode
   row: HeaderMenuItem | null
@@ -58,7 +58,7 @@ export function usePlayChannelControls({
             id: 'channel',
             label: playCopy('discordChannel'),
             hint: playCopy('noneBoundYet'),
-            onSelect: () => setOpen(true),
+            onSelect: () => setOpen(true)
           }
         : null,
     dialog:
@@ -69,6 +69,6 @@ export function usePlayChannelControls({
           owner={owner}
           binding={binding}
         />
-      ),
+      )
   }
 }

@@ -51,13 +51,13 @@ export function paintFor(
     return {
       background: dulled,
       color: FOREGROUND[foregroundOn(dulled, 'ink')],
-      ink,
+      ink
     }
   }
   return {
     background: band,
     color: FOREGROUND[foregroundOn(band, 'paper')],
     ink,
-    ...(texture ? { grain: ink ? ('paper' as const) : ('ink' as const) } : {}),
+    ...(texture ? { grain: ink ? ('paper' as const) : ('ink' as const) } : {})
   }
 }

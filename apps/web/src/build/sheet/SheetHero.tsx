@@ -99,7 +99,7 @@ function SheetPanel({
   title,
   className,
   stackClassName,
-  children,
+  children
 }: {
   title: string
   className?: string

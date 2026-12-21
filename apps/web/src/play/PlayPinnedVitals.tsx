@@ -28,7 +28,7 @@ const VITAL_NAME: Record<string, string> = {
   HP: SHEET_VITALS.hp.label,
   AP: SHEET_VITALS.ap.label,
   SP: SHEET_VITALS.sp.label,
-  EP: SHEET_VITALS.ep.label,
+  EP: SHEET_VITALS.ep.label
 }
 
 const danger = (v: { label: string; max: number }) =>
@@ -39,7 +39,7 @@ const tone = (kind: PinnedUnit['kind']) => ({ '--tone': `var(--color-${kind})` }
 export function PlayPinnedVitals({
   units,
   live,
-  onWrite,
+  onWrite
 }: {
   units: readonly PinnedUnit[]
   /** Which units take writes (`usePlayUnits().live`). */
@@ -76,9 +76,9 @@ export function PlayPinnedVitals({
     onWrite(...args)
   }
   if (units.length === 0) return null
-  const all = tableUnits(units).flatMap((unit) => unit.vitals.map((v) => ({ unit, v })))
+  const all = tableUnits(units).flatMap(unit => unit.vitals.map(v => ({ unit, v })))
   const picked = all.find(({ v, unit }) => v.label === open && live[unit.kind])
-  const asked = picked?.unit.vitals.find((v) => v.label === asking)
+  const asked = picked?.unit.vitals.find(v => v.label === asking)
   const cells: PhoneVitalCell[] = all.map(({ unit, v }) => {
     const redline = danger(v)
     return {
@@ -95,19 +95,19 @@ export function PlayPinnedVitals({
             onPress: () => {
               changed.current = false
               setOpen(open === v.label ? null : v.label)
-            },
+            }
           }
-        : {}),
+        : {})
     }
   })
   // A mech's Shut down and Vulnerable, under the five (r7 B2).
-  const states = units.flatMap((unit) => unit.states ?? [])
+  const states = units.flatMap(unit => unit.states ?? [])
   return (
     <section ref={host} aria-label={playCopy('pinnedVitals')} className="su-play-pins">
       <PhoneVitalsGlance cells={cells} />
       {states.length > 0 ? (
         <div className="su-play-pins__states">
-          {states.map((state) => (
+          {states.map(state => (
             <Stat key={state} size="mini" state="critical" label={REACTOR_STATE_TEXT[state]} />
           ))}
         </div>
@@ -131,7 +131,7 @@ export function PlayPinnedVitals({
         <PhoneVitals
           label={playCopy('sVitals', { name: picked.unit.name })}
           style={tone(picked.unit.kind)}
-          vitals={picked.unit.vitals.map((v) => ({
+          vitals={picked.unit.vitals.map(v => ({
             key: v.label.toLowerCase(),
             label: v.label,
             name: `${picked.unit.name} ${VITAL_NAME[v.label] ?? v.label}`,
@@ -139,7 +139,7 @@ export function PlayPinnedVitals({
             max: v.max,
             ...(danger(v) !== undefined ? { danger: danger(v) } : {}),
             onChange: (next: number) => write(picked.unit.kind, v.field, next, v.label),
-            onValuePress: () => setAsking(v.label),
+            onValuePress: () => setAsking(v.label)
           }))}
         />
       ) : null}

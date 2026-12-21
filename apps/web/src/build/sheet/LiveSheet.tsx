@@ -38,7 +38,7 @@ import {
   Stat,
   Tag,
   Text,
-  tokens,
+  tokens
 } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { BandStamp, PatternStamp } from './bandStamps.model'
@@ -47,7 +47,7 @@ import {
   BAR_HIDDEN,
   BAR_SHOWN,
   STRIP_HIDDEN,
-  STRIP_SHOWN,
+  STRIP_SHOWN
 } from './liveSheetBarStyles.model'
 import { usePrinting } from './printing.model'
 import { RailActs } from './RailActs'
@@ -62,7 +62,7 @@ import {
   SheetLogContext,
   SheetOwnsPage,
   SheetTabContext,
-  useSheetTabFromAddress,
+  useSheetTabFromAddress
 } from './sheetTab.model'
 import type { SheetBand } from './sheetViewProps.model'
 
@@ -88,7 +88,7 @@ const KIND_LABEL: Record<SheetVariant, string> = {
   mech: buildSheetCopy('kindMechLabel'),
   crawler: buildSheetCopy('kindCrawlerLabel'),
   npc: buildSheetCopy('kindNpcLabel'),
-  encounter: buildSheetCopy('kindEncounterLabel'),
+  encounter: buildSheetCopy('kindEncounterLabel')
 }
 
 /** The chapter band each sheet wears: its own tone, and Denizens navy for an NPC and an encounter. */
@@ -97,7 +97,7 @@ const BAND_TONE = {
   mech: 'mech',
   crawler: 'crawler',
   npc: 'denizen',
-  encounter: 'denizen',
+  encounter: 'denizen'
 } as const satisfies Record<SheetVariant, string>
 
 export type LiveSheetSegment = {
@@ -208,7 +208,7 @@ const ROOT = { background: 'var(--color-wk-bg)' } satisfies CSSProperties
 /** The phone switch row; its `display` (phones only) is `.su-sheet-live-segments`. */
 const SEGMENTS = {
   gap: tokens.space[8],
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 const SEGMENT = { flex: '1 1 0%' } satisfies CSSProperties
@@ -220,7 +220,7 @@ const OUT_NOTE = {
   color: tokens.color.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
-  margin: `0 0 ${tokens.space[16]}`,
+  margin: `0 0 ${tokens.space[16]}`
 } satisfies CSSProperties
 
 /**
@@ -265,7 +265,7 @@ export function LiveSheet({
   out,
   userMade,
   quoted = false,
-  pages = false,
+  pages = false
 }: LiveSheetProps) {
   // The shared sheet layout (kithtown's st-sheet): the band, the strip as its
   // stats row (drawn there by `Strip`, a portal), the sticky bar and the body.
@@ -277,7 +277,7 @@ export function LiveSheet({
   // Sheet · Story · Log; Log only where the viewer may write (`Sheet` gives it).
   const log = useContext(SheetLogContext)
   const { tab: asked, path } = useSheetTabFromAddress()
-  const tabs = SHEET_TABS.filter((tab) => tab !== 'log' || log !== null)
+  const tabs = SHEET_TABS.filter(tab => tab !== 'log' || log !== null)
   const embed = useSheetEmbed()
   const ownsPage = useContext(SheetOwnsPage)
   // Its pages: on a unit's own page each is an address; inside Play's (the
@@ -379,16 +379,16 @@ export function LiveSheet({
           </div>
           {/* Its own row on a phone, under the name and the acts, so the bar
               never clips it (r6 E10); beside the acts from `sm`. */}
-          {condensed && segments?.some((segment) => !segment.active) && (
+          {condensed && segments?.some(segment => !segment.active) && (
             <div className="su-sheet-bar__linked">
               <LinkedUnits
                 linked={segments
-                  .filter((segment) => !segment.active)
-                  .map((segment) => ({
+                  .filter(segment => !segment.active)
+                  .map(segment => ({
                     key: segment.key,
                     kind: segment.key,
                     name: segment.name,
-                    href: segment.href,
+                    href: segment.href
                   }))}
               />
             </div>
@@ -436,7 +436,7 @@ export function LiveSheet({
                           (stamp.entityRef ? (
                             <Tag
                               tag={relation('stamp', stamp.label, stamp.entityRef.name, {
-                                ref: stamp.entityRef,
+                                ref: stamp.entityRef
                               })}
                               linkable
                               wrap
@@ -453,7 +453,7 @@ export function LiveSheet({
                                 patternName(fromPattern),
                                 {
                                   href: fromPattern.href,
-                                  page: fromPattern.page,
+                                  page: fromPattern.page
                                 }
                               )}
                               linkable
@@ -478,7 +478,7 @@ export function LiveSheet({
                           />
                         )}
                       </>
-                    ),
+                    )
                   }}
                   state={out && <Stat label={out.stamp} state="critical" wrap />}
                 />
@@ -507,7 +507,7 @@ export function LiveSheet({
                     data-fill-copy=""
                     style={SEGMENTS}
                   >
-                    {segments.map((segment) =>
+                    {segments.map(segment =>
                       segment.active ? (
                         // The sheet you are on: marked, and no link (there is
                         // nowhere to go); an ink plate, as a here-state is ink.

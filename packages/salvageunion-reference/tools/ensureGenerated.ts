@@ -46,7 +46,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
-  writeFileSync,
+  writeFileSync
 } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
@@ -61,8 +61,8 @@ const STALE_LOCK_MS = 120_000
 
 function listFiles(dir: string, ext: string): string[] {
   return readdirSync(dir, { recursive: true, encoding: 'utf8' })
-    .filter((f) => f.endsWith(ext) && !f.endsWith('.test.ts'))
-    .map((f) => join(dir, f))
+    .filter(f => f.endsWith(ext) && !f.endsWith('.test.ts'))
+    .map(f => join(dir, f))
 }
 
 /**
@@ -84,7 +84,7 @@ export function inputFiles(): string[] {
     join(PACKAGE_DIR, 'tools', 'generateDocs.ts'),
     join(PACKAGE_DIR, 'tools', 'formatWithBiome.ts'),
     join(ROOT, 'biome.jsonc'),
-    join(ROOT, 'bun.lock'),
+    join(ROOT, 'bun.lock')
   ].sort()
 }
 
@@ -104,23 +104,20 @@ function isCurrent(hash: string): boolean {
   if (!existsSync(STAMP)) return false
   const [stamped, ...outputs] = readFileSync(STAMP, 'utf8').trimEnd().split('\n')
   return (
-    stamped === hash && outputs.length > 0 && outputs.every((o) => existsSync(join(PACKAGE_DIR, o)))
+    stamped === hash && outputs.length > 0 && outputs.every(o => existsSync(join(PACKAGE_DIR, o)))
   )
 }
 
 function outputsOnDisk(): string[] {
-  const generated = readdirSync(GENERATED_DIR).filter((f) => !f.startsWith('.'))
-  const schemas = readdirSync(SCHEMAS_DIR).filter((f) => f.endsWith('.json'))
-  return [
-    ...generated.map((f) => `lib/generated/${f}`),
-    ...schemas.map((f) => `schemas/${f}`),
-  ].sort()
+  const generated = readdirSync(GENERATED_DIR).filter(f => !f.startsWith('.'))
+  const schemas = readdirSync(SCHEMAS_DIR).filter(f => f.endsWith('.json'))
+  return [...generated.map(f => `lib/generated/${f}`), ...schemas.map(f => `schemas/${f}`)].sort()
 }
 
 function runGenerator(script: string): void {
   const r = spawnSync(process.execPath, [join(PACKAGE_DIR, 'tools', script)], {
     cwd: PACKAGE_DIR,
-    encoding: 'utf8',
+    encoding: 'utf8'
   })
   if (r.status !== 0) {
     throw new Error(

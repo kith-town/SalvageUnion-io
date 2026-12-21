@@ -26,20 +26,20 @@ import {
   getNextButton,
   isPicked,
   pickRadio,
-  withWizardStore,
+  withWizardStore
 } from '../../__tests__/wizardHarness'
 import { PilotWizard } from '../PilotWizard'
 
 withWizardStore('pilot')
 
 function idOf(name: string, accessor: { find: (fn: (x: { name: string }) => boolean) => unknown }) {
-  const found = accessor.find((x) => x.name === name) as { id: string } | undefined
+  const found = accessor.find(x => x.name === name) as { id: string } | undefined
   if (!found) throw new Error(`Reference entity "${name}" not found`)
   return found.id
 }
 
 function firstTech1Equipment(): { id: string; name: string } {
-  const item = SalvageUnionReference.Equipment.find((e) =>
+  const item = SalvageUnionReference.Equipment.find(e =>
     isStartingEquipment(e as { name: string; techLevel?: number })
   ) as { id: string; name: string } | undefined
   if (!item) throw new Error('no Tech 1 equipment loaded')
@@ -89,7 +89,7 @@ describe('PilotWizard — happy path (book order, hard enforcement)', () => {
     expect(getNextButton().disabled).toBe(false)
     // At the budget every '+' disables.
     const plusButtons = screen.getAllByRole<HTMLButtonElement>('button', {
-      name: /^Increase .* count$/,
+      name: /^Increase .* count$/
     })
     for (const plus of plusButtons) {
       expect(plus.disabled).toBe(true)
@@ -175,22 +175,22 @@ describe('PilotWizard — hard creation enforcement', () => {
     expect(screen.queryByRole('radio', { name: 'Fabricator' })).toBeNull()
     await pickRadio('Salvager')
     const level1 = SalvageUnionReference.Abilities.findAll(
-      (a) => (a as { level: number | string }).level === 1
+      a => (a as { level: number | string }).level === 1
     )
     expect(level1.length).toBe(25) // 15 core + 10 advanced-tree level-1s in the catalog
     const salvager = SalvageUnionReference.Classes.getByName('Salvager') as {
       coreTrees: string[]
     }
-    const legal = level1.filter((a) =>
-      salvager.coreTrees.includes((a as { tree: string }).tree)
-    ) as { name: string }[]
+    const legal = level1.filter(a => salvager.coreTrees.includes((a as { tree: string }).tree)) as {
+      name: string
+    }[]
     expect(legal.length).toBe(15)
     for (const ability of legal) {
       expect(screen.getByRole('radio', { name: ability.name })).toBeTruthy()
     }
     // Advanced-tree Level-1s never render in guided create.
     const advanced = level1.filter(
-      (a) => !salvager.coreTrees.includes((a as { tree: string }).tree)
+      a => !salvager.coreTrees.includes((a as { tree: string }).tree)
     ) as { name: string }[]
     for (const ability of advanced) {
       expect(screen.queryByRole('radio', { name: ability.name })).toBeNull()
@@ -271,7 +271,7 @@ describe('PilotWizard — draft restore clamps to the 1/2 budgets', () => {
         keepsake: '',
         appearance: '',
         background: '',
-        description: '',
+        description: ''
       })
     )
 
@@ -331,7 +331,7 @@ describe('PilotWizard — session drafts', () => {
     const steps = within(screen.getByRole('navigation', { name: /steps/i })).getAllByRole(
       'button'
     ) as HTMLButtonElement[]
-    expect(steps.slice(0, 2).every((b) => !b.disabled)).toBe(true)
+    expect(steps.slice(0, 2).every(b => !b.disabled)).toBe(true)
     // Back to step 1: steps 2 and 3 stay a way forward.
     await act(async () => {
       fireEvent.click(must(steps[0]))

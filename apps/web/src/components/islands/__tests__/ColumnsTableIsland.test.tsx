@@ -31,12 +31,12 @@ const dice = (...faces: number[]) => {
 describe('the columns table’s data', () => {
   test('Callsign Table has its own page; a banded table does not', () => {
     expect(rollTablePageData(tableNamed('Callsign Table'))).toBeNull()
-    expect(callsigns().columns.map((column) => column.key)).toEqual([
+    expect(callsigns().columns.map(column => column.key)).toEqual([
       '1-4',
       '5-8',
       '9-12',
       '13-16',
-      '17-20',
+      '17-20'
     ])
     expect(columnsTablePageData(tableNamed('Core Mechanic'))).toBeNull()
   })
@@ -54,7 +54,7 @@ describe('the columns table’s data', () => {
       table: 'Callsign Table',
       roll: 7,
       range: 'column 9–12',
-      text: 'Silverback',
+      text: 'Silverback'
     })
     expect(columnsAnnouncement(callsigns(), { column: 11, entry: 99 })).toBeUndefined()
   })

@@ -51,7 +51,7 @@ import type {
   InvitePreviewAnswer,
   PreviewAnswer,
   PreviewCard,
-  PreviewKind,
+  PreviewKind
 } from '../lib/linkPreview/previewSummary'
 import {
   inviteCard,
@@ -59,7 +59,7 @@ import {
   previewWords,
   privateCard,
   sheetCard,
-  titleCaseSlug,
+  titleCaseSlug
 } from '../lib/linkPreview/previewSummary'
 import { reportError } from './errorReports'
 import type { SharedDb } from './shared/db'
@@ -98,7 +98,7 @@ const SEGMENT = /^[A-Za-z0-9_-]{1,64}$/
 
 /** The shared route a path names, or null. */
 export function previewRouteOf(path: string): PreviewRoute | null {
-  const parts = path.split('/').filter((part) => part.length > 0)
+  const parts = path.split('/').filter(part => part.length > 0)
   if (parts.length === 3 && parts[0] === 'p') {
     const [, kind = '', id = ''] = parts
     return isPreviewKind(kind) && SEGMENT.test(id) ? { type: 'sheet', kind, id } : null
@@ -208,7 +208,7 @@ export async function metaFor(
     ...(canonical ? { canonical } : {}),
     ...(canRender(env)
       ? { image: { url: `${url.origin}${base}${imagePathOf(resolved)}`, alt: words.title } }
-      : {}),
+      : {})
   }
 }
 
@@ -256,20 +256,20 @@ async function screenshot(
       method: 'POST',
       headers: {
         authorization: `Bearer ${env.BROWSER_RENDERING_TOKEN}`,
-        'content-type': 'application/json',
+        'content-type': 'application/json'
       },
       body: JSON.stringify({
         url,
         viewport: { width: 1200, height: 630 },
         gotoOptions: { waitUntil: 'networkidle0', timeout: 30_000 },
         waitForSelector: { selector: ready, timeout: 20_000 },
-        screenshotOptions: { type: 'png' },
-      }),
+        screenshotOptions: { type: 'png' }
+      })
     }
   )
   if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('image/')) {
     reportError(new Error(`browser rendering answered ${res.status}`), {
-      where: 'linkPreview.screenshot',
+      where: 'linkPreview.screenshot'
     })
     return null
   }
@@ -324,8 +324,8 @@ export async function ogImage(
       'content-type': 'image/png',
       // A day: the URL's `v` changes on every edit, and a private thing's
       // request is answered afresh above whatever a client still holds.
-      'cache-control': 'public, max-age=86400',
-    },
+      'cache-control': 'public, max-age=86400'
+    }
   })
   await deps.cache?.put(key, response.clone())
   return response

@@ -41,7 +41,7 @@ import {
   plainTraitText,
   rangeLabel,
   toEntityModel,
-  truncate,
+  truncate
 } from 'salvageunion-reference'
 import type { CoreRollBand } from 'salvageunion-reference/rules'
 import { coreRollBand, coreRollBandLabel } from 'salvageunion-reference/rules'
@@ -68,7 +68,7 @@ const TIERED_TABLE_TYPES = new Set([
   'bio-chassis',
   'octet',
   'alternate',
-  'salvage-cache',
+  'salvage-cache'
 ])
 
 export function isTieredTable(table: RefRollTable): boolean {
@@ -145,7 +145,7 @@ function headlineAndBody(
     // promoted to the headline and must not be repeated beneath it.
     return {
       headline: rollHeadline(die, stencil(plainTraitText(quoted.label))),
-      body: quoted.rest,
+      body: quoted.rest
     }
   }
   const tier = band !== null && isCoreMechanic ? stencil(coreRollBandLabel(band)) : undefined
@@ -196,7 +196,7 @@ export function buildRollContainerData(
   )
 
   const blocks: ContainerBlock[] = [
-    { kind: 'text', content: contextLine(table.name, context.roller, context.label) },
+    { kind: 'text', content: contextLine(table.name, context.roller, context.label) }
   ]
 
   blocks.push({ kind: 'text', content: headline })
@@ -212,6 +212,6 @@ export function buildRollContainerData(
 
   return {
     accent: band !== null ? DISCORD_ROLL_ACCENT[band] : DISCORD_NEUTRAL_ACCENT,
-    blocks,
+    blocks
   }
 }

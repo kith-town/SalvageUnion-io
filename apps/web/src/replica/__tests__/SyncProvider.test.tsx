@@ -17,7 +17,7 @@ let auth = { isAuthenticated: false, isLoading: false }
 
 // Module scope, before the imports below: see `serverMock.ts`.
 const serverMocks = await installServerMocks({
-  authReact: { useSession: () => auth },
+  authReact: { useSession: () => auth }
 })
 afterAll(() => serverMocks.restore())
 

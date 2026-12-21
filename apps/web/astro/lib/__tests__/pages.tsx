@@ -23,7 +23,7 @@ const PAGES = join(import.meta.dir, '../../pages')
 
 const ASSETS: PageAssets = {
   stylesheet: { href: '/assets/base.css' },
-  built: { [ELDRIDGE_COAST_MAP]: '/assets/eldridge-coast-map.webp' },
+  built: { [ELDRIDGE_COAST_MAP]: '/assets/eldridge-coast-map.webp' }
 }
 
 /** One concrete page: its route without the trailing slash (`/` stays `/`). */
@@ -45,7 +45,7 @@ export type Shell = {
 /** The islands Astro server-renders from their props (`hydrate`), as `Islands.astro` names them. */
 const HYDRATED: Record<string, ComponentType<Record<string, unknown>>> = {
   RollTableIsland: RollTableIsland as ComponentType<Record<string, unknown>>,
-  ColumnsTableIsland: ColumnsTableIsland as ComponentType<Record<string, unknown>>,
+  ColumnsTableIsland: ColumnsTableIsland as ComponentType<Record<string, unknown>>
 }
 
 /**
@@ -56,7 +56,7 @@ const HYDRATED: Record<string, ComponentType<Record<string, unknown>>> = {
  */
 function withIslands(body: string, islands: CollectedIslands): string {
   return islandParts(body, islands)
-    .map((part) => {
+    .map(part => {
       if ('html' in part) return part.html
       const { name, props, hydrate, standIn } = part.island
       const Component = HYDRATED[name]
@@ -85,7 +85,7 @@ async function read(): Promise<Shell[]> {
     const pages = astroPaths(module.getStaticPaths).map(({ params, props }) => ({
       route: fillPattern(module.pattern, params),
       render: (assets = ASSETS) => documentHtml(renderDocument(module, params, props.page, assets)),
-      document: () => renderDocument(module, params, props.page, ASSETS),
+      document: () => renderDocument(module, params, props.page, ASSETS)
     }))
     shells.push({ file, module, pages })
   }
@@ -97,7 +97,7 @@ export const shells = await read()
 
 function builtPage(route: string): BuiltPage {
   for (const shell of shells) {
-    const page = shell.pages.find((p) => p.route === route)
+    const page = shell.pages.find(p => p.route === route)
     if (page) return page
   }
   throw new Error(`no page shell emits ${route}`)

@@ -40,7 +40,7 @@ export class BaseModel<T> {
     // `schemaName` into the module cache, where the next validating load of
     // the same file would reject it as an unrecognised key under `.strict()`.
     this.idMap = new Map()
-    this.data = data.map((item) => {
+    this.data = data.map(item => {
       // Sole assertion (the JSON-ingest edge): raw data rows are T; stamping
       // adds the runtime schemaName discriminant the static type can't carry.
       const stamped = { ...item, schemaName } as T & { schemaName: string }
@@ -93,7 +93,7 @@ export class BaseModel<T> {
    */
   getByName(name: string): (T & { schemaName: string }) | undefined {
     if (!this.nameMap) {
-      this.nameMap = this.buildKeyIndex((rowName) => rowName)
+      this.nameMap = this.buildKeyIndex(rowName => rowName)
     }
     return this.nameMap.get(name)
   }
@@ -108,7 +108,7 @@ export class BaseModel<T> {
     if (!this.slugMap) {
       // An empty `name` is not slug-addressable: indexing it would let a
       // nameless row claim the `''` slug key.
-      this.slugMap = this.buildKeyIndex((rowName) => (rowName === '' ? null : nameToSlug(rowName)))
+      this.slugMap = this.buildKeyIndex(rowName => (rowName === '' ? null : nameToSlug(rowName)))
     }
     return this.slugMap.get(slug)
   }

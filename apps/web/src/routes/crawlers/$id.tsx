@@ -12,7 +12,7 @@ export const Route = createFileRoute('/crawlers/$id')({
   loader: loadSheet,
   head: sheetHead,
   component: CrawlerSheetPage,
-  pendingComponent: SheetSkeleton,
+  pendingComponent: SheetSkeleton
 })
 
 function CrawlerSheetPage() {

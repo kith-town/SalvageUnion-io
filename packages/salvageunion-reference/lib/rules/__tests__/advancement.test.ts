@@ -20,22 +20,22 @@ import {
   gateTreeFor,
   hybridGrantedTrees,
   originsForHybrid,
-  resolveAdvancementTrees,
+  resolveAdvancementTrees
 } from '../advancement'
 
 const data: AdvancementDataset = {
-  classes: (SalvageUnionReference.Classes.all() as RefClass[]).map((c) => ({
+  classes: (SalvageUnionReference.Classes.all() as RefClass[]).map(c => ({
     name: c.name,
     coreTrees: 'coreTrees' in c ? c.coreTrees : undefined,
     advancedTree: 'advancedTree' in c ? c.advancedTree : undefined,
     legendaryTree: 'legendaryTree' in c ? c.legendaryTree : undefined,
     hybrid: 'hybrid' in c ? c.hybrid : undefined,
-    advanceable: 'advanceable' in c ? c.advanceable : undefined,
+    advanceable: 'advanceable' in c ? c.advanceable : undefined
   })),
-  requirements: SalvageUnionReference.AbilityTreeRequirements.all().map((r) => ({
+  requirements: SalvageUnionReference.AbilityTreeRequirements.all().map(r => ({
     name: r.name,
-    requirement: r.requirement,
-  })),
+    requirement: r.requirement
+  }))
 }
 
 /** The ring, straight from the book. Each hybrid bridges two Core classes. */
@@ -50,15 +50,15 @@ const RING: ReadonlyArray<{
         origin: 'Engineer',
         gate: 'Forging',
         granted: 'Electronics',
-        sealed: ['Mechanical Knowledge', 'Mech-Tech'],
+        sealed: ['Mechanical Knowledge', 'Mech-Tech']
       },
       {
         origin: 'Hacker',
         gate: 'Electronics',
         granted: 'Forging',
-        sealed: ['Hacking', 'Augmentation'],
-      },
-    ],
+        sealed: ['Hacking', 'Augmentation']
+      }
+    ]
   },
   {
     hybrid: 'Cyborg',
@@ -67,15 +67,15 @@ const RING: ReadonlyArray<{
         origin: 'Hacker',
         gate: 'Augmentation',
         granted: 'Gladiatorial Combat',
-        sealed: ['Hacking', 'Electronics'],
+        sealed: ['Hacking', 'Electronics']
       },
       {
         origin: 'Soldier',
         gate: 'Gladiatorial Combat',
         granted: 'Augmentation',
-        sealed: ['Survivalist', 'Tactical Warfare'],
-      },
-    ],
+        sealed: ['Survivalist', 'Tactical Warfare']
+      }
+    ]
   },
   {
     hybrid: 'Ranger',
@@ -84,17 +84,17 @@ const RING: ReadonlyArray<{
         origin: 'Soldier',
         gate: 'Survivalist',
         granted: 'Sniper',
-        sealed: ['Gladiatorial Combat', 'Tactical Warfare'],
+        sealed: ['Gladiatorial Combat', 'Tactical Warfare']
       },
-      { origin: 'Scout', gate: 'Sniper', granted: 'Survivalist', sealed: ['Recon', 'Sleuth'] },
-    ],
+      { origin: 'Scout', gate: 'Sniper', granted: 'Survivalist', sealed: ['Recon', 'Sleuth'] }
+    ]
   },
   {
     hybrid: 'Smuggler',
     edges: [
       { origin: 'Scout', gate: 'Sleuth', granted: 'Salvaging', sealed: ['Recon', 'Sniper'] },
-      { origin: 'Hauler', gate: 'Salvaging', granted: 'Sleuth', sealed: ['Trading', 'Leadership'] },
-    ],
+      { origin: 'Hauler', gate: 'Salvaging', granted: 'Sleuth', sealed: ['Trading', 'Leadership'] }
+    ]
   },
   {
     hybrid: 'Union Rep',
@@ -103,26 +103,24 @@ const RING: ReadonlyArray<{
         origin: 'Hauler',
         gate: 'Leadership',
         granted: 'Mechanical Knowledge',
-        sealed: ['Salvaging', 'Trading'],
+        sealed: ['Salvaging', 'Trading']
       },
       {
         origin: 'Engineer',
         gate: 'Mechanical Knowledge',
         granted: 'Leadership',
-        sealed: ['Forging', 'Mech-Tech'],
-      },
-    ],
-  },
+        sealed: ['Forging', 'Mech-Tech']
+      }
+    ]
+  }
 ]
 
 describe('the advancement ring', () => {
   it('has exactly five hybrids, each reachable from exactly two Core classes', () => {
-    const hybrids = data.classes.filter((c) => c.hybrid === true).map((c) => c.name)
+    const hybrids = data.classes.filter(c => c.hybrid === true).map(c => c.name)
     expect(hybrids.sort()).toEqual(['Cyborg', 'Fabricator', 'Ranger', 'Smuggler', 'Union Rep'])
     for (const { hybrid, edges } of RING) {
-      expect(originsForHybrid(data, hybrid).slice().sort()).toEqual(
-        edges.map((e) => e.origin).sort()
-      )
+      expect(originsForHybrid(data, hybrid).slice().sort()).toEqual(edges.map(e => e.origin).sort())
     }
   })
 
@@ -146,7 +144,7 @@ describe('the advancement ring', () => {
   })
 
   it('excludes the Salvager, which owns every tree but cannot advance', () => {
-    const salvager = data.classes.find((c) => c.name === 'Salvager')
+    const salvager = data.classes.find(c => c.name === 'Salvager')
     expect(salvager?.advanceable).toBe(false)
     expect(salvager?.coreTrees).toHaveLength(15)
     for (const { hybrid } of RING) {
@@ -161,22 +159,22 @@ describe('advancementOptionsFor', () => {
     for (const name of ['Engineer', 'Hacker', 'Hauler', 'Scout', 'Soldier']) {
       const options = advancementOptionsFor(data, name)
       expect(options).toHaveLength(3)
-      expect(options.filter((o) => o.kind === 'advanced')).toHaveLength(1)
-      expect(options.filter((o) => o.kind === 'hybrid')).toHaveLength(2)
+      expect(options.filter(o => o.kind === 'advanced')).toHaveLength(1)
+      expect(options.filter(o => o.kind === 'hybrid')).toHaveLength(2)
     }
   })
 
   it('gates the Advanced tree on the class’s remaining "inner" tree', () => {
     // Engineer reaches Fabricator via Forging and Union Rep via Mechanical
     // Knowledge, so the tree left over — Mech-Tech — is what specialising costs.
-    const advanced = advancementOptionsFor(data, 'Engineer').find((o) => o.kind === 'advanced')
+    const advanced = advancementOptionsFor(data, 'Engineer').find(o => o.kind === 'advanced')
     expect(advanced?.name).toBe('Advanced Engineer')
     expect(advanced?.gateTree).toBe('Mech-Tech')
   })
 
   it('seals nothing when specialising — every core tree stays open', () => {
     for (const name of ['Engineer', 'Hacker', 'Hauler', 'Scout', 'Soldier']) {
-      const advanced = advancementOptionsFor(data, name).find((o) => o.kind === 'advanced')
+      const advanced = advancementOptionsFor(data, name).find(o => o.kind === 'advanced')
       expect(advanced?.sealedTrees).toEqual([])
     }
   })
@@ -184,7 +182,7 @@ describe('advancementOptionsFor', () => {
   it('seals exactly the two core trees a hybrid cannot reach', () => {
     for (const { hybrid, edges } of RING) {
       for (const { origin, sealed } of edges) {
-        const option = advancementOptionsFor(data, origin).find((o) => o.name === hybrid)
+        const option = advancementOptionsFor(data, origin).find(o => o.name === hybrid)
         expect(option?.sealedTrees.slice().sort()).toEqual(sealed.slice().sort())
       }
     }
@@ -215,7 +213,7 @@ describe('resolveAdvancementTrees', () => {
       'Electronics',
       'Augmentation',
       'Advanced Hacking',
-      'Legendary Hacker',
+      'Legendary Hacker'
     ])
   })
 
@@ -257,7 +255,7 @@ describe('the class flags are filled, and load-bearing', () => {
     // other Hybrid Class or Advanced Tree" (p. 321).
     const records = SalvageUnionReference.Classes.all() as RefClass[]
     for (const { hybrid } of RING) {
-      const cls = records.find((c) => c.name === hybrid) as
+      const cls = records.find(c => c.name === hybrid) as
         | { hybrid?: boolean; advanceable?: boolean; maxAbilities?: number }
         | undefined
       expect(cls?.hybrid).toBe(true)
@@ -268,8 +266,8 @@ describe('the class flags are filled, and load-bearing', () => {
 
   it('keeps the Salvager the only class with a raised cap', () => {
     const raised = (SalvageUnionReference.Classes.all() as RefClass[])
-      .filter((c) => ((c as { maxAbilities?: number }).maxAbilities ?? 0) > 10)
-      .map((c) => c.name)
+      .filter(c => ((c as { maxAbilities?: number }).maxAbilities ?? 0) > 10)
+      .map(c => c.name)
     expect(raised).toEqual(['Salvager'])
   })
 
@@ -277,9 +275,7 @@ describe('the class flags are filled, and load-bearing', () => {
     // `advanceable: false` on hybrids must not make them look like Salvagers to
     // anything deriving the ring — they were never origins to begin with.
     for (const { hybrid, edges } of RING) {
-      expect(originsForHybrid(data, hybrid).slice().sort()).toEqual(
-        edges.map((e) => e.origin).sort()
-      )
+      expect(originsForHybrid(data, hybrid).slice().sort()).toEqual(edges.map(e => e.origin).sort())
     }
   })
 })

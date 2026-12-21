@@ -25,7 +25,7 @@ const KEYWORDS: Readonly<Record<string, string>> = {
   // A mech's slot budgets, and an item's EP cost (r5 C8).
   systemSlots: 'system-slots',
   moduleSlots: 'module-slots',
-  cost: 'energy-points',
+  cost: 'energy-points'
 }
 
 /** A stat's key on a sheet, and the term's (`statTerms`) where they differ. */
@@ -49,7 +49,7 @@ export function StatMeaning({ statKey, children }: { statKey: string; children: 
       schemaName: 'keywords' as const,
       id: entry.id,
       slug: getEntitySlug(entry),
-      name: entry.name,
+      name: entry.name
     }
     return (
       <ChipLink tag={{ key: statKey, name: entry.name, ref }} linkable>

@@ -13,7 +13,7 @@ import type { Play } from './situation.model'
 export function AssignAndBoardConfirm({
   play,
   assigning,
-  onClose,
+  onClose
 }: {
   play: Play
   /** The spare to assign, or null while the confirm is closed. */
@@ -23,7 +23,7 @@ export function AssignAndBoardConfirm({
   return (
     <ConfirmDialog
       open={assigning !== null}
-      onOpenChange={(open) => {
+      onOpenChange={open => {
         if (!open) onClose()
       }}
       title={playCopy('assignAndBoard')}
@@ -32,7 +32,7 @@ export function AssignAndBoardConfirm({
           ? ''
           : playCopy('assignAndBoardBody', {
               name: assigning.name,
-              pilot: play.pilot ? pilotCallsign(play.pilot) : playCopy('yourPilot'),
+              pilot: play.pilot ? pilotCallsign(play.pilot) : playCopy('yourPilot')
             })
       }
       confirmLabel={

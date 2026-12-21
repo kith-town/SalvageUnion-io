@@ -30,7 +30,7 @@ export function statBlockRowStarts(
   const rows = statBlockRows(n, perRow)
   return rows.map((count, r) => ({
     count,
-    start: rows.slice(0, r).reduce((sum, c) => sum + c, 0),
+    start: rows.slice(0, r).reduce((sum, c) => sum + c, 0)
   }))
 }
 

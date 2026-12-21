@@ -29,7 +29,7 @@ const get = (schema: string, name: string) => {
 const chipsOf = (schema: string, name: string, context: ChipContext = 'loadout') => {
   const { container } = render(<Entity size="mini" context={context} entity={get(schema, name)} />)
   const chips = container.querySelector('.su-entity-mini__pill > .su-entity-mini__chips')
-  return Array.from(chips?.querySelectorAll(':scope > .su-chip-lane > *') ?? []).map((chip) =>
+  return Array.from(chips?.querySelectorAll(':scope > .su-chip-lane > *') ?? []).map(chip =>
     (chip.textContent ?? '').replace(/\s+/g, ' ').trim()
   )
 }
@@ -39,7 +39,7 @@ describe('Mini chips', () => {
     expect(chipsOf('systems', 'Electro-Magnetic Shield Projector')).toEqual([
       'TL3',
       'Slots2',
-      '2 EP',
+      '2 EP'
     ])
     expect(chipsOf('systems', 'Red Laser')).toEqual(['TL1', 'Slots3'])
     const { container } = render(
@@ -55,7 +55,7 @@ describe('Mini chips', () => {
     expect(chipsOf('systems', 'Electro-Magnetic Shield Projector', 'play')).toEqual([
       'TL3',
       'Reaction',
-      '2 EP',
+      '2 EP'
     ])
     expect(chipsOf('systems', 'Fabrication Arm', 'play')).toEqual(['TL3', 'Actions3'])
     expect(chipsOf('npcs', 'Saboteur', 'play')).toEqual(['Actions8'])
@@ -68,7 +68,7 @@ describe('Mini chips', () => {
 
   test('the range, damage and traits never reach a header-only Mini', () => {
     for (const context of ['loadout', 'play', 'inventory', 'roster', 'browse'] as const) {
-      expect(chipsOf('systems', 'Red Laser', context).some((chip) => chip.startsWith('RNG'))).toBe(
+      expect(chipsOf('systems', 'Red Laser', context).some(chip => chip.startsWith('RNG'))).toBe(
         false
       )
     }
@@ -84,7 +84,7 @@ describe('Mini chips', () => {
           {...(short ? { shortType: true } : {})}
         />
       )
-      return [...container.querySelectorAll('.su-chips *')].map((el) => el.textContent)
+      return [...container.querySelectorAll('.su-chips *')].map(el => el.textContent)
     }
     expect(stamps(false)).toContain('Turn Action')
     expect(stamps(true)).toContain('Turn')
@@ -99,16 +99,16 @@ describe('Mini chips', () => {
     const tier = pill?.querySelector('.su-entity-mini__tier')
     expect(tier?.textContent).toBe('1')
     expect(tier?.nextElementSibling?.className).toBe('su-entity-mini__notch')
-    expect(
-      chipsOf('abilities', 'Jury Rig', 'play').some((chip) => chip.startsWith('Forging'))
-    ).toBe(false)
+    expect(chipsOf('abilities', 'Jury Rig', 'play').some(chip => chip.startsWith('Forging'))).toBe(
+      false
+    )
     // A Legendary has no numeral, as on its band.
     const legendary = render(
       <Entity size="mini" context="play" entity={get('abilities', 'Tip Top Shape')} />
     )
     expect(legendary.container.querySelector('.su-entity-mini__tier')).toBeNull()
     expect(
-      chipsOf('abilities', 'Tip Top Shape', 'play').some((chip) => chip.startsWith('Legendary'))
+      chipsOf('abilities', 'Tip Top Shape', 'play').some(chip => chip.startsWith('Legendary'))
     ).toBe(false)
   })
 
@@ -128,7 +128,7 @@ describe('Mini chips', () => {
     const chips = container.querySelector('.su-entity-mini__pill > .su-entity-mini__chips')
     // The cost lane, then the state lane (C8); a line keeps its empty lanes (C6).
     expect(chips?.querySelector('[data-chip-class="cost"]')?.textContent).toBe('2 EP')
-    const filled = [...(chips?.children ?? [])].filter((lane) => lane.childElementCount > 0)
+    const filled = [...(chips?.children ?? [])].filter(lane => lane.childElementCount > 0)
     expect(filled.at(-1)?.getAttribute('data-chip-class')).toBe('state')
     expect(filled.at(-1)?.textContent).toBe('Damaged')
   })
@@ -150,8 +150,8 @@ describe('Mini chips', () => {
 describe('one chassis chip set in every form', () => {
   test('a chassis keeps TL, SV, SP, EP, SYS, MODS; Cargo and Heat are its Page’s', () => {
     const model = toEntityModel(get('chassis', 'Mule'))
-    expect(model.facts.map((fact) => fact.short)).toEqual(['TL', 'SV', 'SP', 'EP', 'SYS', 'MODS'])
-    expect(model.bookStats.map((fact) => fact.short)).toEqual([
+    expect(model.facts.map(fact => fact.short)).toEqual(['TL', 'SV', 'SP', 'EP', 'SYS', 'MODS'])
+    expect(model.bookStats.map(fact => fact.short)).toEqual([
       'TL',
       'SV',
       'SP',
@@ -159,7 +159,7 @@ describe('one chassis chip set in every form', () => {
       'SYS',
       'MODS',
       'Heat',
-      'Cargo',
+      'Cargo'
     ])
   })
 })
@@ -221,8 +221,8 @@ describe('the contentful Mini (N3)', () => {
     const token = container.firstElementChild
     expect(token?.className).toBe('su-entity-mini')
     expect(token?.hasAttribute('data-contentful')).toBe(false)
-    expect(Array.from(token?.children ?? []).map((child) => child.classList[0])).toEqual([
-      'su-entity-mini__pill',
+    expect(Array.from(token?.children ?? []).map(child => child.classList[0])).toEqual([
+      'su-entity-mini__pill'
     ])
     expect(container.querySelector('.su-entity-mini__body')).toBeNull()
   })
@@ -266,14 +266,14 @@ describe('the contentful Mini (N3)', () => {
     const { container } = render(<Entity size="mini" context="play" entity={shield()} body={{}} />)
     const chips = container.querySelector('.su-entity-mini__head .su-entity-mini__chips')
     expect(
-      Array.from(chips?.querySelectorAll(':scope > .su-chip-lane > *') ?? []).map((chip) =>
+      Array.from(chips?.querySelectorAll(':scope > .su-chip-lane > *') ?? []).map(chip =>
         (chip.textContent ?? '').replace(/\s+/g, ' ').trim()
       )
     ).toEqual(['Reaction', 'RNGClose', 'Shield', '2 EP'])
     // Header-only keeps its budget: the range and traits are the Compact's.
     expect(chipsOf('actions', 'Electro-Magnetic Shield Projector', 'play')).toEqual([
       'Reaction',
-      '2 EP',
+      '2 EP'
     ])
   })
 
@@ -285,8 +285,8 @@ describe('the contentful Mini (N3)', () => {
       </EntitySurfaceProvider>
     )
     const tags = Array.from(read.container.querySelectorAll('.su-entity-mini__head a[data-tag]'))
-    expect(tags.map((chip) => chip.textContent)).toContain('Reaction')
-    const tag = tags.find((chip) => chip.textContent === 'Shield')
+    expect(tags.map(chip => chip.textContent)).toContain('Reaction')
+    const tag = tags.find(chip => chip.textContent === 'Shield')
     expect(tag?.getAttribute('href')).toBe('/traits/shield/')
     expect(tag?.getAttribute('data-peek')).toMatch(/^traits:/)
     read.unmount()

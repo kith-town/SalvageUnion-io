@@ -37,7 +37,7 @@ type CopyInviteLinkProps = {
  */
 async function writeClipboardPromise(text: Promise<string>): Promise<void> {
   if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
-    const blob = text.then((t) => new Blob([t], { type: 'text/plain' }))
+    const blob = text.then(t => new Blob([t], { type: 'text/plain' }))
     await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })])
     return
   }
@@ -48,7 +48,7 @@ async function writeClipboardPromise(text: Promise<string>): Promise<void> {
 const ACTIONS = {
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 /**
@@ -57,9 +57,7 @@ const ACTIONS = {
  */
 function shareSheet(): ((data: ShareData) => Promise<void>) | undefined {
   const coarse = globalThis.matchMedia?.('(pointer:coarse)').matches ?? false
-  return coarse && typeof navigator.share === 'function'
-    ? (data) => navigator.share(data)
-    : undefined
+  return coarse && typeof navigator.share === 'function' ? data => navigator.share(data) : undefined
 }
 
 type InviteLinkProps = CopyInviteLinkProps & {
@@ -76,7 +74,7 @@ type InviteLinkProps = CopyInviteLinkProps & {
 function ConnectedInviteLink({
   gameId,
   clipboardWriter = writeClipboardPromise,
-  share = shareSheet(),
+  share = shareSheet()
 }: InviteLinkProps) {
   const link = useGamesCall('invites.link')
   const [url, setUrl] = useState<string | null>(null)
@@ -84,7 +82,7 @@ function ConnectedInviteLink({
   useEffect(() => {
     let live = true
     link({ gameId }).then(
-      (token) => {
+      token => {
         if (live) setUrl(inviteUrl(token))
       },
       // Unread, Copy still fetches it on the press.
@@ -98,7 +96,7 @@ function ConnectedInviteLink({
   const copyLink = useServerAction(
     () =>
       clipboardWriter(
-        url !== null ? Promise.resolve(url) : link({ gameId }).then((t) => inviteUrl(t))
+        url !== null ? Promise.resolve(url) : link({ gameId }).then(t => inviteUrl(t))
       ),
     { failure: playGamesCopy('inviteLinkCopyFailed'), toastId: 'invite-link-copy' }
   )
@@ -154,7 +152,7 @@ export function InviteLink(props: InviteLinkProps) {
 
 function ConnectedResetInviteLink({
   gameId,
-  onReset,
+  onReset
 }: {
   gameId: string
   /** The new link, for whatever shows it. */
@@ -167,7 +165,7 @@ function ConnectedResetInviteLink({
     const token = await reset({ gameId })
     if (typeof token === 'string') onReset?.(inviteUrl(token))
     toast.success(playGamesCopy('inviteLinkResetTheOld'), {
-      id: 'invite-link-reset',
+      id: 'invite-link-reset'
     })
   }
 

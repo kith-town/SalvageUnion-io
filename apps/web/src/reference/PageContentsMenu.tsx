@@ -38,7 +38,7 @@ export function PageContentsMenu({ entries }: { entries: readonly PageContentsEn
           {componentsCopy('onThisPage')}
         </p>
         <ul className="su-page-contents-menu__list">
-          {entries.map((entry) => (
+          {entries.map(entry => (
             <li key={entry.href}>
               <a className={cn('su-page-contents-menu__link', FOCUS_RING)} href={`#${entry.href}`}>
                 {entry.label}

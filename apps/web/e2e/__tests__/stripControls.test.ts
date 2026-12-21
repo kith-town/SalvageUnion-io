@@ -25,7 +25,7 @@ beforeAll(() => {
       width: 20,
       height: 20,
       x: 0,
-      y: top,
+      y: top
     } as DOMRect
   }
 })

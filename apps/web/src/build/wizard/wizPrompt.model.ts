@@ -19,7 +19,7 @@ export function scrollBlockFor(targetHeight: number, viewportHeight: number): 's
 export function scrollToAsked(target: Element): void {
   target.scrollIntoView({
     behavior: 'smooth',
-    block: scrollBlockFor(target.getBoundingClientRect().height, window.innerHeight),
+    block: scrollBlockFor(target.getBoundingClientRect().height, window.innerHeight)
   })
 }
 

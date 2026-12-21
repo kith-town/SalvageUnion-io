@@ -77,11 +77,11 @@ export function useParseTraitReferences(text: string | undefined): ReactNode {
     // Within a paragraph a term's first link is the keyboard's stop; a later
     // one is still a link, never a second stop.
     let stops = new Set<string>()
-    return segments.flatMap((segment) => {
+    return segments.flatMap(segment => {
       const key = `${segment.kind}-${segment.start}`
       if (segment.kind === 'text') {
         if (italics.length === 0) return segment.text
-        return splitEmphasis(segment.text, segment.start, italics).map((piece) =>
+        return splitEmphasis(segment.text, segment.start, italics).map(piece =>
           piece.italic ? <em key={`em-${piece.start}`}>{piece.text}</em> : piece.text
         )
       }

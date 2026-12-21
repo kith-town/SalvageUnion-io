@@ -59,8 +59,8 @@ export function gameChips(args: {
           {
             key: 'downtime',
             label: 'Downtime',
-            ...(downtime.stepIndex !== null ? { value: `Step ${downtime.stepIndex + 1}` } : {}),
-          },
+            ...(downtime.stepIndex !== null ? { value: `Step ${downtime.stepIndex + 1}` } : {})
+          }
         ]
       : []),
     ...(pending > 0
@@ -68,13 +68,13 @@ export function gameChips(args: {
           {
             key: 'pending',
             label: playCopy('proposals'),
-            value: playCopy('nPending', { n: pending }),
-          },
+            value: playCopy('nPending', { n: pending })
+          }
         ]
       : []),
     ...(played ? [{ key: 'played', label: playCopy('lastPlayed'), value: played }] : []),
     ...(next ? [{ key: 'next', label: playCopy('nextPlan'), value: next }] : []),
-    ...(channel ? [{ key: 'channel', label: channel }] : []),
+    ...(channel ? [{ key: 'channel', label: channel }] : [])
   ]
 }
 
@@ -99,8 +99,8 @@ export function gameDoors(
     {
       label: playCopy('prep'),
       href: gamePrepPath(game._id),
-      ariaLabel: playCopy('prepOf', { game: game.name }),
-    },
+      ariaLabel: playCopy('prepOf', { game: game.name })
+    }
   ]
   const runner: GameDoor[] = !game.mediator
     ? []
@@ -113,22 +113,22 @@ export function gameDoors(
             label: playCopy('startSession'),
             href: mediatePath(game._id),
             ariaLabel: playCopy('startGroupSessionOf', { game: game.name }),
-            start: true,
+            start: true
           },
-          ...quiet,
+          ...quiet
         ]
   return [
     ...runner,
     // The seat's door has the Game's two names, as on its page (glossary §9,
     // r3 H3); two pilots' doors are told apart by callsign.
-    ...pilots.map((pilot) => ({
+    ...pilots.map(pilot => ({
       label:
         pilots.length === 1
           ? sessionDoor(live === true)
           : `${sessionDoor(live === true)} · ${pilot.name}`,
       href: cockpitPath(pilot.id),
-      ariaLabel: sessionDoorAs(live === true, pilot.name, game.name),
-    })),
+      ariaLabel: sessionDoorAs(live === true, pilot.name, game.name)
+    }))
   ]
 }
 
@@ -184,7 +184,7 @@ export type CrewEntry = { ownerId: string | null; pilot: boolean; unit: LinkedUn
  * a member's card can list its own.
  */
 export function pairedCrew(sources: Pick<CrewSources, 'pilots' | 'mechs'>): CrewEntry[] {
-  const mechs = new Map(sources.mechs.map((m) => [m.linkId ?? m._id, m]))
+  const mechs = new Map(sources.mechs.map(m => [m.linkId ?? m._id, m]))
   const mechSide = (m: CrewSources['mechs'][number]): PairSide => ({
     id: m._id,
     name: m.name,
@@ -193,20 +193,20 @@ export function pairedCrew(sources: Pick<CrewSources, 'pilots' | 'mechs'>): Crew
       ...techLevelReading(m.techLevel),
       ...pool(VITAL.sp, m.currentSP, m.maxSP),
       ...pool(VITAL.ep, m.currentEP, m.maxEP),
-      ...gauge(VITAL.heat, m.currentHeat, m.maxHeat),
-    ],
+      ...gauge(VITAL.heat, m.currentHeat, m.maxHeat)
+    ]
   })
   const out: CrewEntry[] = []
   const placed = new Set<string>()
   // A Mech is listed once, under one Pilot (r8 C5, `pilotMechs`).
   const listed = pilotMechs(
-    sources.pilots.map((p) => ({
+    sources.pilots.map(p => ({
       id: p._id,
       ownerId: p.ownerId,
       boarded: p.boarded,
-      mechId: p.mechId,
+      mechId: p.mechId
     })),
-    (id) => mechs.get(id)?.ownerId
+    id => mechs.get(id)?.ownerId
   )
   for (const p of sources.pilots) {
     const mechId = listed.get(p._id) ?? null
@@ -222,12 +222,12 @@ export function pairedCrew(sources: Pick<CrewSources, 'pilots' | 'mechs'>): Crew
           href: sheetPath('pilot', p.linkId ?? p.appId ?? p._id),
           readings: [
             ...pool(VITAL.hp, p.currentHP, p.maxHP),
-            ...pool(VITAL.ap, p.currentAP, p.maxAP),
-          ],
+            ...pool(VITAL.ap, p.currentAP, p.maxAP)
+          ]
         },
         mech: mech === undefined ? null : mechSide(mech),
-        boarded: p.boarded,
-      }),
+        boarded: p.boarded
+      })
     })
   }
   for (const [id, m] of mechs) {
@@ -236,7 +236,7 @@ export function pairedCrew(sources: Pick<CrewSources, 'pilots' | 'mechs'>): Crew
     out.push({
       ownerId: m.ownerId,
       pilot: false,
-      unit: { key: `mech:${m._id}`, kind: 'mech', ...side },
+      unit: { key: `mech:${m._id}`, kind: 'mech', ...side }
     })
   }
   return out
@@ -260,12 +260,12 @@ export function gameCrew(
     (a, b) =>
       Number(b._id === sources.primaryCrawlerId) - Number(a._id === sources.primaryCrawlerId)
   )
-  const crew = pairedCrew(sources).filter((p) => runsTable || p.ownerId !== null)
+  const crew = pairedCrew(sources).filter(p => runsTable || p.ownerId !== null)
   const isMine = (p: CrewEntry) => viewerId !== null && p.pilot && p.ownerId === viewerId
   const mine = crew.filter(isMine).map(
     ({ unit }): LinkedUnit => ({
       ...unit,
-      relations: [...(unit.relations ?? []), { key: 'yours', name: playCopy('yours') }],
+      relations: [...(unit.relations ?? []), { key: 'yours', name: playCopy('yours') }]
     })
   )
   return [
@@ -278,9 +278,9 @@ export function gameCrew(
         href: sheetPath('crawler', c.appId ?? bodyText(c.body, 'id') ?? c._id),
         readings: techLevelReading(
           parseCrawlerTechLevel((c.body as Record<string, unknown> | null)?.techLevel)
-        ),
+        )
       })
     ),
-    ...crew.filter((p) => !isMine(p)).map((p) => p.unit),
+    ...crew.filter(p => !isMine(p)).map(p => p.unit)
   ]
 }

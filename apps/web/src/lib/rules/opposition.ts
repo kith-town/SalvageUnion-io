@@ -17,7 +17,7 @@ import {
   nameToSlug,
   resultForTable,
   rollOnTable,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import type { Roll } from 'salvageunion-reference/rules'
 import { mechMaxEP, mechMaxHeat, mechMaxSP, performHeatCheck } from 'salvageunion-reference/rules'
@@ -32,7 +32,7 @@ export type DrawnLoadout = object | null
 function loadoutSlugs(loadout: DrawnLoadout, key: 'systems' | 'modules'): string[] {
   const items = loadout !== null && key in loadout ? (loadout as Record<string, unknown>)[key] : []
   return Array.isArray(items)
-    ? items.flatMap((item) =>
+    ? items.flatMap(item =>
         typeof item?.name === 'string' ? [nameToSlug(item.name as string)] : []
       )
     : []
@@ -50,13 +50,13 @@ function chassisMaxima(entity: RefEntity, loadout: DrawnLoadout) {
   const mech = {
     chassisRef: getEntitySlug(entity),
     systems: loadoutSlugs(loadout, 'systems'),
-    modules: loadoutSlugs(loadout, 'modules'),
+    modules: loadoutSlugs(loadout, 'modules')
   }
   const chassis = entity as Parameters<typeof mechMaxSP>[1]
   return {
     sp: mechMaxSP(mech, chassis),
     ep: mechMaxEP(mech, chassis),
-    heat: mechMaxHeat(mech, chassis),
+    heat: mechMaxHeat(mech, chassis)
   }
 }
 
@@ -120,7 +120,7 @@ function rollMediatorTable(
     roll: outcome.roll,
     ...(outcome.label === undefined ? {} : { label: outcome.label }),
     value: outcome.value,
-    rolledAt: now,
+    rolledAt: now
   }
 }
 
@@ -164,7 +164,7 @@ export function groupedInOneGo<
     refName?: string
     name: string
     group?: unknown
-  },
+  }
 >(bodies: readonly T[], newId: () => string): T[] {
   const kindOf = (b: T) =>
     b.group === undefined && b.refSchema && b.refSlug ? `${b.refSchema}:${b.refSlug}` : null
@@ -174,7 +174,7 @@ export function groupedInOneGo<
     if (kind !== null) counts.set(kind, (counts.get(kind) ?? 0) + 1)
   }
   const groups = new Map<string, { id: string; name: string }>()
-  return bodies.map((b) => {
+  return bodies.map(b => {
     const kind = kindOf(b)
     if (kind === null || (counts.get(kind) ?? 0) < 2) return b
     let group = groups.get(kind)
@@ -205,8 +205,8 @@ export function moraleDue(npc: MoraleRead): boolean {
  * since.
  */
 export function groupMoraleDue(members: readonly MoraleRead[]): boolean {
-  const down = members.filter((m) => m.maxHp > 0 && m.currentHp <= 0)
-  const standing = members.filter((m) => !down.includes(m))
+  const down = members.filter(m => m.maxHp > 0 && m.currentHp <= 0)
+  const standing = members.filter(m => !down.includes(m))
   if (down.length === 0 || standing.length === 0) return false
   return down.length * 2 >= members.length && !standing.every(checked)
 }
@@ -278,9 +278,9 @@ export function rollNpcCritical(
       roll: outcome.roll,
       ...(outcome.label === undefined ? {} : { label: outcome.label }),
       value: outcome.value,
-      rolledAt: now,
+      rolledAt: now
     },
-    nextHp: outcome.roll === 20 ? 1 : null,
+    nextHp: outcome.roll === 20 ? 1 : null
   }
 }
 
@@ -326,6 +326,6 @@ export function npcHeatCheck(
     roll: heatCheckRoll,
     heat,
     overload: { roll: overloadRoll, label: row.result.label ?? null, value: row.result.value },
-    nextSp: effect.nextSP,
+    nextSp: effect.nextSP
   }
 }

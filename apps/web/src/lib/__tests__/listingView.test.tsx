@@ -14,7 +14,7 @@ describe('useListingView', () => {
       expect(renderHook(() => useListingView(schemaId)).result.current).toMatchObject({
         view: 'list',
         views: ['list', 'catalog'],
-        fromUrl: false,
+        fromUrl: false
       })
     }
   })
@@ -22,7 +22,7 @@ describe('useListingView', () => {
   test('the abilities open on their List too, with List | Tree | Catalog', () => {
     expect(renderHook(() => useListingView('abilities')).result.current).toMatchObject({
       view: 'list',
-      views: ['list', 'tree', 'catalog'],
+      views: ['list', 'tree', 'catalog']
     })
   })
 
@@ -64,7 +64,7 @@ describe('useListingView', () => {
       get() {
         reads++
         throw new DOMException('denied', 'SecurityError')
-      },
+      }
     })
     try {
       const { result } = renderHook(() => useListingView('abilities'))

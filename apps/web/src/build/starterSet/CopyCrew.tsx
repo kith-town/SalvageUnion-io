@@ -46,11 +46,11 @@ function ConnectedCopyCrew({ confirm, roster = 'starter-set' }: CopyCrewProps) {
       trigger={buildStarterSetCopy('copyTheCrewTo')}
       label={buildStarterSetCopy('copyTheWholeCrewTo')}
       sections={[
-        destinations.map((d) => ({
+        destinations.map(d => ({
           id: serializeContainer(d.container),
           label: d.label,
-          onSelect: () => confirmCopyCrew(confirm, d, roster),
-        })),
+          onSelect: () => confirmCopyCrew(confirm, d, roster)
+        }))
       ]}
     />
   )

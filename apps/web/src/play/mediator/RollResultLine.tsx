@@ -10,7 +10,7 @@ import { NOTE, NOTE_MUTED, STRONG } from './mediatorStyles.model'
 export function RollResultLine({
   roll,
   tableName,
-  empty,
+  empty
 }: {
   roll: MoraleRoll | null
   /** The head's table name for an important NPC's roll; else Reaction or Morale. */
@@ -27,7 +27,7 @@ export function RollResultLine({
               ? mediatorCopy('importantRoll', { table: tableName, roll: roll.roll, value })
               : mediatorCopy(roll.table === 'reaction' ? 'reaction' : 'morale', {
                   roll: roll.roll,
-                  value,
+                  value
                 })}
           </span>
           {` — ${roll.value}`}

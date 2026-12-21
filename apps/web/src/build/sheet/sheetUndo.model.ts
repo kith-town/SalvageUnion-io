@@ -36,7 +36,7 @@ import {
   logChanges,
   reversal,
   reverseChange,
-  reversible,
+  reversible
 } from './changeLog.model'
 import { MERGED } from './changeStory.model'
 import { undoToast } from './undoToast.model'
@@ -82,7 +82,7 @@ export const lastUndoableHere = (
   changes: readonly LogChange[],
   taken: ReadonlySet<string> = new Set()
 ): LogChange | undefined =>
-  lastUndoable(changes.filter((each) => !taken.has(each.id) && madeInThisTab(each.id)))
+  lastUndoable(changes.filter(each => !taken.has(each.id) && madeInThisTab(each.id)))
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -99,17 +99,17 @@ export function changeForMarks(
   taken: ReadonlySet<string> = new Set(),
   defaults: LogDefaults = {}
 ): LogChange | undefined {
-  const fields = new Set(marks.map((mark) => mark.field))
+  const fields = new Set(marks.map(mark => mark.field))
   const newest = changes.find(
-    (each) =>
+    each =>
       !taken.has(each.id) &&
       madeInThisTab(each.id) &&
       reversible(each) &&
-      each.fields.some((one) => fields.has(one.field))
+      each.fields.some(one => fields.has(one.field))
   )
   if (newest === undefined) return undefined
-  const matches = marks.every((mark) => {
-    const one = newest.fields.find((each) => each.field === mark.field)
+  const matches = marks.every(mark => {
+    const one = newest.fields.find(each => each.field === mark.field)
     if (one === undefined) return true
     return (
       same(one.after, mark.to) ||
@@ -132,7 +132,7 @@ type Undone = {
 
 /** The fields of `now` a patch is about to move: what its Redo puts back. */
 const priorOf = (back: Record<string, unknown>, now: Record<string, unknown>) =>
-  Object.fromEntries(Object.keys(back).map((field) => [field, now[field]]))
+  Object.fromEntries(Object.keys(back).map(field => [field, now[field]]))
 
 export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }: SheetUndoInput) {
   // Changes this sheet has taken back whose write the log may not show yet:
@@ -153,7 +153,7 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
   // biome-ignore lint/correctness/useExhaustiveDependencies: `setRedos` writes a ref and a state setter
   useEffect(
     () =>
-      onUnitWrite((written) => {
+      onUnitWrite(written => {
         if (written === id && !ours.current && redos.current.length > 0) setRedos([])
       }),
     [id]
@@ -183,13 +183,13 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     const ids = [changeId, ...halves.map(({ part }) => part.opId)].join(MERGED)
     const updates = [
       { type: kind, id, patch },
-      ...halves.map((half) => ({ type: half.part.type, id: half.part.id, patch: half.prior })),
+      ...halves.map(half => ({ type: half.part.type, id: half.part.id, patch: half.prior }))
     ] as Parameters<UnitsState['transfer']>[0]['updates']
     return storeState.transfer({ updates }, meta(ids))
   }
 
   const redo = (undone: Undone): void => {
-    setRedos(redos.current.filter((each) => each !== undone))
+    setRedos(redos.current.filter(each => each !== undone))
     taken.current.delete(undone.change.id)
     for (const { part } of undone.others) taken.current.delete(part.opId)
     runWrite(() => writeAll(undone.prior, undone.others, sheetRedo, undone.change.id))
@@ -202,7 +202,7 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     const back = reverseChange(change, now)
     const prior = priorOf(back, now)
     // A transfer's other halves come back with it: a craft's Scrap (r7 D6).
-    const others = transferPartsOf(change.id).flatMap((part) => {
+    const others = transferPartsOf(change.id).flatMap(part => {
       const theirs = storeState.get(part.type, part.id) as Record<string, unknown> | null
       if (theirs === null) return []
       const undo = reverseChange(part, theirs)
@@ -221,7 +221,7 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
       change,
       did,
       prior,
-      others: others.map(({ part, prior: was }) => ({ part, prior: was })),
+      others: others.map(({ part, prior: was }) => ({ part, prior: was }))
     }
     setRedos([...redos.current, undone])
     undoToast(did.done, () => redo(undone), id, { label: buildSheetCopy('redo') })
@@ -286,7 +286,7 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
   latest.current = { undoLast, redoLast, stepBack }
   useEffect(() => {
     if (blocked) return undefined
-    return holdHistory(id, (marks) => latest.current.stepBack(marks))
+    return holdHistory(id, marks => latest.current.stepBack(marks))
   }, [blocked, id])
   useEffect(() => {
     if (blocked) return undefined
@@ -319,7 +319,7 @@ export function undoMenuItems(
       label: undo.next
         ? buildSheetCopy('undoNamed', { what: undo.next })
         : buildSheetCopy('undoLastChange'),
-      onSelect: blocked ? undefined : () => void undo.undoLast(),
+      onSelect: blocked ? undefined : () => void undo.undoLast()
     },
     ...(undo.redoNext
       ? [
@@ -328,9 +328,9 @@ export function undoMenuItems(
             label: undo.redoNext.what
               ? buildSheetCopy('redoNamed', { what: undo.redoNext.what })
               : buildSheetCopy('redoLastChange'),
-            onSelect: blocked ? undefined : () => undo.redoLast(),
-          },
+            onSelect: blocked ? undefined : () => undo.redoLast()
+          }
         ]
-      : []),
+      : [])
   ]
 }

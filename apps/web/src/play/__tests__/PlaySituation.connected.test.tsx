@@ -11,7 +11,7 @@ import {
   batches,
   closeRooms,
   openRooms,
-  serve,
+  serve
 } from '../../replica/__tests__/fakeRooms'
 import type { SyncStatus } from '../../replica/sync'
 import type { Play } from '../situation.model'
@@ -52,7 +52,7 @@ const GAME_ID = 'g-play'
 const server = {
   solo: null as (SeatRow & { downtime: SoloDowntime | null }) | null,
   gameSeats: [] as SeatRow[],
-  gameDowntime: null as number | null,
+  gameDowntime: null as number | null
 }
 
 function seat(pilotId: string, mount: Mount = { kind: 'foot' }): SeatRow {
@@ -63,7 +63,7 @@ function seat(pilotId: string, mount: Mount = { kind: 'foot' }): SeatRow {
     activeEffects: [],
     resolving: null,
     ejected: false,
-    updatedAt: null,
+    updatedAt: null
   }
 }
 
@@ -82,8 +82,8 @@ function changed(): void {
       startedAt: null,
       completedBy: [],
       upkeepSpent: false,
-      doneSteps: {},
-    },
+      doneSteps: {}
+    }
   })
 }
 
@@ -103,7 +103,7 @@ function answer(name: string): unknown {
         pilots: [{ _id: 'r-rook', appId: 'pg-rook', ownerId: 'u-me', body: { name: 'Rook' } }],
         mechs: [
           { _id: 'r-atlas', appId: 'pg-atlas', ownerId: 'u-me', body: { name: 'Atlas' } },
-          { _id: 'r-mule', appId: 'pg-mule', ownerId: null, body: { name: 'Mule' } },
+          { _id: 'r-mule', appId: 'pg-mule', ownerId: null, body: { name: 'Mule' } }
         ],
         crawlers: [],
         npcs: [],
@@ -112,14 +112,14 @@ function answer(name: string): unknown {
           {
             type: 'pilot-to-crawler',
             from: { type: 'pilot', id: 'pg-rook' },
-            to: { type: 'crawler', id: 'c-1' },
+            to: { type: 'crawler', id: 'c-1' }
           },
           {
             type: 'mech-to-crawler',
             from: { type: 'mech', id: 'pg-mule' },
-            to: { type: 'crawler', id: 'c-1' },
-          },
-        ],
+            to: { type: 'crawler', id: 'c-1' }
+          }
+        ]
       }
     default:
       throw new Error(`unanswered query ${name}`)
@@ -137,7 +137,7 @@ function apply({ gameId, name, args }: SentAct): void {
   const remount = (mount: Mount) => {
     if (solo && server.solo !== null) server.solo = { ...server.solo, mount }
     if (!solo) {
-      server.gameSeats = server.gameSeats.map((s) =>
+      server.gameSeats = server.gameSeats.map(s =>
         s.pilotId === args.pilotId ? { ...s, mount } : s
       )
     }
@@ -159,8 +159,8 @@ function apply({ gameId, name, args }: SentAct): void {
             stepIndex: 0,
             startedAt: 1,
             upkeepSpent: false,
-            doneSteps: [],
-          },
+            doneSteps: []
+          }
         }
       }
       break
@@ -181,7 +181,7 @@ function takeStep(op: { id: string }): void {
   if (server.solo === null || downtime == null || downtime.doneSteps.includes(stepIndex)) return
   server.solo = {
     ...server.solo,
-    downtime: { ...downtime, doneSteps: [...downtime.doneSteps, stepIndex] },
+    downtime: { ...downtime, doneSteps: [...downtime.doneSteps, stepIndex] }
   }
   changed()
 }
@@ -195,7 +195,7 @@ function probe(column: string) {
     return createElement('output', {
       'data-column': column,
       'data-situation': play.situation,
-      'data-boarded': play.boardedMechId ?? '',
+      'data-boarded': play.boardedMechId ?? ''
     })
   }
 }
@@ -210,13 +210,13 @@ const serverMocks = await installServerMocks({
     '../../play/PlaySideColumn': () => ({
       PlayCrewSection: probe('crew'),
       PlayerTablesAndFeed: probe('side'),
-      PlayFeedSection: () => null,
+      PlayFeedSection: () => null
     }),
     // The side's reads are `PlaySide.connected.test.tsx`'s.
     '../../play/usePlaySide': () => ({
-      usePlaySide: () => ({ entries: [], seats: [], feed: { crew: null } }),
-    }),
-  },
+      usePlaySide: () => ({ entries: [], seats: [], feed: { crew: null } })
+    })
+  }
 })
 
 const { PlayCockpit } = await import('../PlayCockpit')
@@ -260,7 +260,7 @@ beforeEach(() => {
   for (const column of Object.keys(seen)) seen[column] = []
   openRooms(null, GAME_ID)
   answerActs(apply)
-  answerOps((batch) => batch.ops.forEach(takeStep))
+  answerOps(batch => batch.ops.forEach(takeStep))
   changed()
 })
 
@@ -273,7 +273,7 @@ function connection(status: SyncStatus) {
   return {
     status,
     canWrite: status === 'live',
-    outdated: false,
+    outdated: false
   }
 }
 
@@ -288,7 +288,7 @@ async function renderPlay(
           target={{
             gameName: target.gameId === null ? null : 'The Rust Belt Run',
             mediator: false,
-            ...target,
+            ...target
           }}
         />
       </SyncContext.Provider>
@@ -300,12 +300,12 @@ const situationGroup = () => within(screen.getByRole('group', { name: 'Situation
 const pressed = () =>
   situationGroup()
     .getAllByRole('button')
-    .filter((b) => b.getAttribute('aria-pressed') === 'true')
-    .map((b) => b.textContent)
+    .filter(b => b.getAttribute('aria-pressed') === 'true')
+    .map(b => b.textContent)
 const columnSituation = (column: string) =>
   document.querySelector(`[data-column="${column}"]`)?.getAttribute('data-situation')
 const writes = (name: string) =>
-  acts.filter((sent) => sent.name === name).map(({ name, args }) => ({ name, args }))
+  acts.filter(sent => sent.name === name).map(({ name, args }) => ({ name, args }))
 
 async function click(element: HTMLElement) {
   await act(async () => {
@@ -322,7 +322,7 @@ describe('solo: the solo seat and its own Downtime', () => {
     await click(situationGroup().getByRole('button', { name: /^Board, choose a Mech/ }))
     const items = within(screen.getByRole('menu')).getAllByRole('menuitem')
     // The assigned mech first.
-    expect(items.map((i) => i.textContent)).toEqual(['Buzzard', 'Old Faithful'])
+    expect(items.map(i => i.textContent)).toEqual(['Buzzard', 'Old Faithful'])
   })
 
   test('boarding writes the solo seat (the account room), and every column follows', async () => {
@@ -331,7 +331,7 @@ describe('solo: the solo seat and its own Downtime', () => {
     await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Buzzard' }))
 
     expect(writes('seats.board')).toEqual([
-      { name: 'seats.board', args: { pilotId: 'ps-bonesaw', mechId: 'ps-buzzard' } },
+      { name: 'seats.board', args: { pilotId: 'ps-bonesaw', mechId: 'ps-buzzard' } }
     ])
     expect(acts[0]?.gameId).toBeNull()
     expect(pressed()).toEqual(['Boarded · Buzzard'])
@@ -343,7 +343,7 @@ describe('solo: the solo seat and its own Downtime', () => {
 
     await click(situationGroup().getByRole('button', { name: 'On foot' }))
     expect(writes('seats.dismount')).toEqual([
-      { name: 'seats.dismount', args: { pilotId: 'ps-bonesaw' } },
+      { name: 'seats.dismount', args: { pilotId: 'ps-bonesaw' } }
     ])
     expect(pressed()).toEqual(['On foot'])
   })
@@ -353,7 +353,7 @@ describe('solo: the solo seat and its own Downtime', () => {
     askToBoard('ps-bonesaw', 'ps-faithful')
     await renderPlay({ pilotId: 'ps-bonesaw', gameId: null })
     expect(writes('seats.board')).toEqual([
-      { name: 'seats.board', args: { pilotId: 'ps-bonesaw', mechId: 'ps-faithful' } },
+      { name: 'seats.board', args: { pilotId: 'ps-bonesaw', mechId: 'ps-faithful' } }
     ])
     expect(pressed()).toEqual(['Boarded · Old Faithful'])
     // The ask is spent: Play opened again stays where the seat is.
@@ -369,7 +369,7 @@ describe('solo: the solo seat and its own Downtime', () => {
     expect(downtime.hasAttribute('disabled')).toBe(false)
     await click(downtime)
     expect(writes('downtime.begin')).toEqual([
-      { name: 'downtime.begin', args: { pilotId: 'ps-bonesaw' } },
+      { name: 'downtime.begin', args: { pilotId: 'ps-bonesaw' } }
     ])
     // Downtime wins over the mount.
     expect(pressed()).toEqual(['Downtime'])
@@ -407,10 +407,10 @@ describe('in a Game: the Game’s seat, and Downtime is the Mediator’s', () =>
     await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Atlas' }))
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(writes('downtime.end')).toHaveLength(0)
-    expect(acts.find((sent) => sent.name === 'seats.board')).toEqual({
+    expect(acts.find(sent => sent.name === 'seats.board')).toEqual({
       gameId: GAME_ID,
       name: 'seats.board',
-      args: { pilotId: 'pg-rook', mechId: 'pg-atlas' },
+      args: { pilotId: 'pg-rook', mechId: 'pg-atlas' }
     })
     expect(pressed()).toEqual(['Downtime'])
   })
@@ -419,9 +419,9 @@ describe('in a Game: the Game’s seat, and Downtime is the Mediator’s', () =>
     await renderPlay({ pilotId: 'pg-rook', gameId: GAME_ID })
     await click(situationGroup().getByRole('button', { name: /^Board/ }))
     const menu = within(screen.getByRole('menu'))
-    expect(menu.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
+    expect(menu.getAllByRole('menuitem').map(i => i.textContent)).toEqual([
       'Atlas',
-      'Assign and board Mule',
+      'Assign and board Mule'
     ])
     await click(menu.getByRole('menuitem', { name: 'Assign and board Mule' }))
     expect(screen.getByRole('alertdialog').textContent).toContain('Mule is an unassigned spare')
@@ -469,7 +469,7 @@ describe('usePlayDowntime: one handle over the Game’s and the solo Downtime', 
     expect(writes('downtime.claim')[0]?.args).toMatchObject({
       pilotId: 'ps-bonesaw',
       claim: 'upkeep',
-      op: { id: expect.stringMatching(/:upkeep$/), unitId: 'c-solo', patch: { upgradePool: 5 } },
+      op: { id: expect.stringMatching(/:upkeep$/), unitId: 'c-solo', patch: { upgradePool: 5 } }
     })
   })
 
@@ -491,7 +491,7 @@ describe('usePlayDowntime: one handle over the Game’s and the solo Downtime', 
     expect(play()?.downtime.doneSteps).toEqual([4])
     expect(batches[0]).toMatchObject({
       gameId: null,
-      ops: [{ id: 'downtime:run1:ps-bonesaw:4', unitId: 'ps-bonesaw', patch: {} }],
+      ops: [{ id: 'downtime:run1:ps-bonesaw:4', unitId: 'ps-bonesaw', patch: {} }]
     })
   })
 
@@ -510,7 +510,7 @@ describe('usePlayDowntime: one handle over the Game’s and the solo Downtime', 
     })
     expect(batches[0]).toMatchObject({
       gameId: GAME_ID,
-      ops: [{ id: 'downtime::pg-rook:2', unitId: 'pg-rook', patch: { currentTP: 3 } }],
+      ops: [{ id: 'downtime::pg-rook:2', unitId: 'pg-rook', patch: { currentTP: 3 } }]
     })
   })
 
@@ -523,8 +523,8 @@ describe('usePlayDowntime: one handle over the Game’s and the solo Downtime', 
       gameId: GAME_ID,
       ops: [
         { id: 'downtime::pg-rook:1', unitId: 'pg-rook', patch: {} },
-        { id: 'downtime::mg-rook:1', unitId: 'mg-rook', patch: { currentHeat: 0 } },
-      ],
+        { id: 'downtime::mg-rook:1', unitId: 'mg-rook', patch: { currentHeat: 0 } }
+      ]
     })
   })
 

@@ -54,13 +54,13 @@ export function MechReviewStep({
   leftoverScrap,
   capacity,
   namePart,
-  askSignIn,
+  askSignIn
 }: MechReviewStepProps) {
-  const chosenSystems = form.systems.flatMap((ref) => {
+  const chosenSystems = form.systems.flatMap(ref => {
     const found = resolveSystemRef(ref)
     return found ? [found] : []
   })
-  const chosenModules = form.modules.flatMap((ref) => {
+  const chosenModules = form.modules.flatMap(ref => {
     const found = resolveModuleRef(ref)
     return found ? [found] : []
   })
@@ -78,14 +78,14 @@ export function MechReviewStep({
       '',
       '',
       '',
-      '',
+      ''
     ]
   // A mech moves by a fitted Locomotion System or by its chassis's own.
   const moves =
-    chosenSystems.some((system) => LOCOMOTION.test(system.name)) ||
+    chosenSystems.some(system => LOCOMOTION.test(system.name)) ||
     hasIntegratedLocomotion(form.chassisName)
   const columns = loadoutColumns<RefSystem | RefModule>(
-    (item) => form.itemChoices?.[nameToSlug(item.name)]
+    item => form.itemChoices?.[nameToSlug(item.name)]
   )
 
   return (
@@ -148,7 +148,7 @@ export function MechReviewStep({
                 name: form.name.trim() || mechCopy('unnamedMech'),
                 chassisRef: form.chassisName,
                 systems: form.systems,
-                modules: form.modules,
+                modules: form.modules
               }}
             />
           </div>

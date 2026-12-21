@@ -6,7 +6,7 @@ import { componentsCopy } from '../messages/components'
 import {
   PAGE_JUMP_ATTRIBUTE,
   PAGE_JUMP_LIST_ATTRIBUTE,
-  PAGE_JUMP_SHEET_ID,
+  PAGE_JUMP_SHEET_ID
 } from '../runtime/pageJump'
 
 /**

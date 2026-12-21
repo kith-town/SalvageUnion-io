@@ -4,7 +4,7 @@ import { currentHeading, readingLine, watchGuideContents } from '../guideContent
 const HEADINGS = [
   { id: 'gain-scrap', top: -400 },
   { id: 'craft-your-mech-chassis', top: 80 },
-  { id: 'craft-your-systems', top: 600 },
+  { id: 'craft-your-systems', top: 600 }
 ]
 
 describe('currentHeading', () => {
@@ -52,13 +52,13 @@ describe('watchGuideContents', () => {
     two.getBoundingClientRect = () => ({ top: 5000 }) as DOMRect
     Object.defineProperty(document.documentElement, 'scrollHeight', {
       configurable: true,
-      value: 20_000,
+      value: 20_000
     })
     return document.querySelector('.su-guide--page') as HTMLElement
   }
 
   const marked = () =>
-    [...document.querySelectorAll('[aria-current="location"]')].map((link) =>
+    [...document.querySelectorAll('[aria-current="location"]')].map(link =>
       link.getAttribute('href')
     )
 
@@ -72,11 +72,11 @@ describe('watchGuideContents', () => {
   test('a followed link holds its entry until the reader scrolls', async () => {
     const stop = watchGuideContents(serveGuide())
     ;(document.querySelector('a[href="#two"]') as HTMLAnchorElement).click()
-    await new Promise((resolve) => requestAnimationFrame(resolve))
+    await new Promise(resolve => requestAnimationFrame(resolve))
     expect(marked()).toEqual(['#two', '#two'])
 
     window.dispatchEvent(new Event('wheel'))
-    await new Promise((resolve) => requestAnimationFrame(resolve))
+    await new Promise(resolve => requestAnimationFrame(resolve))
     expect(marked()).toEqual(['#one', '#one'])
     stop?.()
   })

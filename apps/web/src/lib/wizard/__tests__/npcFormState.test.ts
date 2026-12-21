@@ -16,7 +16,7 @@ import {
   npcFormToPatch,
   statsEditedSinceFill,
   toggleNpcAction,
-  toggleNpcTrait,
+  toggleNpcTrait
 } from '../npcFormState'
 
 /**
@@ -50,7 +50,7 @@ describe('each template kind pre-fills correctly', () => {
       actions: ['green-laser-rifle-veteran', 'portable-comms-unit-npc'],
       offeredActions: ['green-laser-rifle-veteran', 'portable-comms-unit-npc'],
       name: 'Sergeant Kessler',
-      motto: 'Hold the line.',
+      motto: 'Hold the line.'
     })
     // The template's own words pre-fill the description (D5).
     expect(form.description).toBe(
@@ -73,7 +73,7 @@ describe('each template kind pre-fills correctly', () => {
       hitPoints: '',
       actions: [],
       traits: [],
-      name: 'Kessler',
+      name: 'Kessler'
     })
     expect(npcCreationStepGate('stats', blank).ok).toBe(false)
   })
@@ -85,7 +85,7 @@ describe('each template kind pre-fills correctly', () => {
       Name: 'Doc Ambrose',
       Description: 'Steady hands, cracked spectacles.',
       Keepsake: 'A dented tin of boiled sweets',
-      Motto: 'Bleed later.',
+      Motto: 'Bleed later.'
     }
     const input = crewDraftToCreateInput(medBay, draft, null)
     expect(input).toMatchObject({
@@ -96,7 +96,7 @@ describe('each template kind pre-fills correctly', () => {
       motto: 'Bleed later.',
       templateRef: { schema: 'crawler-bays', slug: 'med-bay' },
       actions: [],
-      gameId: null,
+      gameId: null
     })
     expect(NpcSchema.safeParse(asRecord(input)).success).toBe(true)
   })
@@ -161,7 +161,7 @@ describe('the create input', () => {
     const form = {
       ...applyNpcTemplate(EMPTY_NPC_FORM, reference('Veteran')),
       name: '  Sergeant Kessler ',
-      position: 'Union Quartermaster',
+      position: 'Union Quartermaster'
     }
     const input = npcFormToCreateInput(form)
     expect(input).toEqual({
@@ -173,7 +173,7 @@ describe('the create input', () => {
       damageType: 'HP',
       actions: ['green-laser-rifle-veteran', 'portable-comms-unit-npc'],
       traits: [],
-      templateRef: { schema: 'npcs', slug: 'veteran' },
+      templateRef: { schema: 'npcs', slug: 'veteran' }
     })
     expect(NpcSchema.safeParse(asRecord(input)).success).toBe(true)
   })
@@ -195,7 +195,7 @@ describe('a redesign', () => {
     facts: ['Owes the Union.'],
     templateRef: { schema: 'npcs' as const, slug: 'veteran' },
     createdAt: '2026-11-21T00:00:00.000Z',
-    updatedAt: '2026-11-21T00:00:00.000Z',
+    updatedAt: '2026-11-21T00:00:00.000Z'
   }
 
   test('opens on the NPC as it stands, everything it carries checked', () => {
@@ -207,13 +207,13 @@ describe('a redesign', () => {
       actions: ['green-laser-rifle-veteran'],
       offeredActions: ['green-laser-rifle-veteran'],
       traits: [{ type: 'armoured' }],
-      templateChosen: true,
+      templateChosen: true
     })
     // Untouched, it saves back what it had.
     expect(npcFormToPatch(form, saved)).toMatchObject({
       name: 'Captain Vex',
       hitPoints: 6,
-      keepsake: 'A brass lighter',
+      keepsake: 'A brass lighter'
     })
   })
 
@@ -223,7 +223,7 @@ describe('a redesign', () => {
       hitPoints: '4',
       damageType: 'SP' as const,
       position: ' ',
-      actions: [],
+      actions: []
     }
     const patch = npcFormToPatch(form, saved)
     expect(patch).toMatchObject({ hitPoints: 4, damageType: 'SP', actions: [] })

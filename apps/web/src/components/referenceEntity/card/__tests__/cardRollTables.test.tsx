@@ -17,7 +17,7 @@ import { ReferenceEntityCard } from '../ReferenceEntityCard'
 const ROLL_BUTTON = /^Roll the die on /
 
 const find = <T extends { name?: string }>(items: readonly T[], name: string): T => {
-  const match = items.find((item) => item.name === name)
+  const match = items.find(item => item.name === name)
   if (!match) throw new Error(`fixture missing: ${name}`)
   return match
 }
@@ -52,7 +52,7 @@ describe('roll tables reach the card by reference, not just inline', () => {
     cleanup()
 
     // The Peek draws the table it resolves, read-only.
-    const selfAction = (extractVisibleActions(system) ?? []).find((a) => a.name === system.name)
+    const selfAction = (extractVisibleActions(system) ?? []).find(a => a.name === system.name)
     const table = resolveTable(system) ?? resolveTable(selfAction)
     if (!table) throw new Error('Mechapult table missing')
     render(<PeekTable name="Mechapult" table={table} />)
@@ -94,8 +94,8 @@ describe('roll tables reach the card by reference, not just inline', () => {
   })
 
   test('every ability with by-reference table data resolves a table', () => {
-    const abilities = SalvageUnionReference.Abilities.all().filter((ability) => {
-      const selfAction = (extractVisibleActions(ability) ?? []).find((a) => a.name === ability.name)
+    const abilities = SalvageUnionReference.Abilities.all().filter(ability => {
+      const selfAction = (extractVisibleActions(ability) ?? []).find(a => a.name === ability.name)
       return selfAction !== undefined && resolveTable(selfAction) !== undefined
     })
     // Guard the guard: this set is non-empty in the shipped dataset.

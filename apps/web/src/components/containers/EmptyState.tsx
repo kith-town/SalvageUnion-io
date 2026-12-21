@@ -66,7 +66,7 @@ const FRAME = {
   flexDirection: 'column',
   borderRadius: radius.card,
   borderStyle: 'dashed',
-  borderWidth: borderWidth.chrome,
+  borderWidth: borderWidth.chrome
 } satisfies CSSProperties
 
 const QUIET = {
@@ -76,7 +76,7 @@ const QUIET = {
   gap: space[14],
   borderColor: color.wkFaint,
   padding: space[24],
-  textAlign: 'center',
+  textAlign: 'center'
 } satisfies CSSProperties
 
 const STAMP = {
@@ -86,19 +86,19 @@ const STAMP = {
   borderColor: color.ink40,
   backgroundColor: color.paper,
   padding: space[16],
-  textAlign: 'left',
+  textAlign: 'left'
 } satisfies CSSProperties
 
 const GLYPH = {
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'center',
+  justifyContent: 'center'
 } satisfies CSSProperties
 
 const BODY = {
   fontFamily: font.body,
   fontSize: fontSize.caption,
-  color: color.wkMuted,
+  color: color.wkMuted
 } satisfies CSSProperties
 
 /** `bodyInk="inherit"`: the message takes the ground's ink. */
@@ -128,7 +128,7 @@ export function EmptyState({
   icon,
   action,
   bodyInk = 'muted',
-  className,
+  className
 }: EmptyStateProps) {
   if (variant === 'inline') {
     return (

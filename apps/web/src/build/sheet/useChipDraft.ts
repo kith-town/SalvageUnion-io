@@ -78,8 +78,8 @@ export function useChipDraft({ onCommit, disabled = false }: UseChipDraftOptions
       ref: inputRef,
       type: 'text',
       value: draft,
-      onChange: (event) => setDraft(event.target.value),
-      onKeyDown: (event) => {
+      onChange: event => setDraft(event.target.value),
+      onKeyDown: event => {
         if (event.key === 'Enter') {
           event.preventDefault()
           void commitAdd()
@@ -90,7 +90,7 @@ export function useChipDraft({ onCommit, disabled = false }: UseChipDraftOptions
       },
       onBlur: () => {
         void commitAdd()
-      },
-    },
+      }
+    }
   }
 }

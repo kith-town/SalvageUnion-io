@@ -7,7 +7,7 @@ import {
   launchOf,
   layoutModeOf,
   personOf,
-  signInActivity,
+  signInActivity
 } from '../activitySession'
 import { activityStore } from '../activityStore'
 import { activityLinkTarget, inActivityFrame } from '../frame'
@@ -26,15 +26,15 @@ function sdk(calls: string[]): SdkForSignIn {
       calls.push('ready')
     },
     commands: {
-      authorize: async (args) => {
+      authorize: async args => {
         calls.push(`authorize ${args.client_id} ${args.scope.join(',')}`)
         return { code: 'sdk-code' }
       },
       authenticate: async ({ access_token }) => {
         calls.push(`authenticate ${access_token}`)
         return { user: USER }
-      },
-    },
+      }
+    }
   }
 }
 
@@ -42,7 +42,7 @@ describe('launchOf', () => {
   it("reads Discord's launch, and nothing outside Discord", () => {
     expect(launchOf('?frame_id=f1&instance_id=i-1&platform=desktop')).toEqual({
       frameId: 'f1',
-      instanceId: 'i-1',
+      instanceId: 'i-1'
     })
     expect(launchOf('')).toBeNull()
     expect(launchOf('?frame_id=f1')).toBeNull()
@@ -114,25 +114,25 @@ describe('activityLinkTarget', () => {
   it("keeps the app's routes in the frame, on the router", () => {
     expect(activityLinkTarget('/campaigns/g1', FRAME, SITE)).toEqual({
       kind: 'route',
-      path: '/campaigns/g1',
+      path: '/campaigns/g1'
     })
     expect(activityLinkTarget('/build/pilots/p1?x=1#a', FRAME, SITE)).toEqual({
       kind: 'route',
-      path: '/build/pilots/p1?x=1#a',
+      path: '/build/pilots/p1?x=1#a'
     })
   })
 
   it('opens a reference page on the site, outside Discord', () => {
     expect(activityLinkTarget('/chassis/mule/', FRAME, SITE)).toEqual({
       kind: 'outside',
-      url: 'https://salvageunion.io/chassis/mule/',
+      url: 'https://salvageunion.io/chassis/mule/'
     })
   })
 
   it('opens another site as it is, and leaves other schemes alone', () => {
     expect(activityLinkTarget('https://ko-fi.com/x', FRAME, SITE)).toEqual({
       kind: 'outside',
-      url: 'https://ko-fi.com/x',
+      url: 'https://ko-fi.com/x'
     })
     expect(activityLinkTarget('mailto:a@b.c', FRAME, SITE)).toBeNull()
     expect(activityLinkTarget('/x', 'not an origin', SITE)).toBeNull()

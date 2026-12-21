@@ -29,11 +29,11 @@ describe('the roll request', () => {
     expect(decodeRollRequest('Core Mechanic|1234')).toEqual({
       tableName: 'Core Mechanic',
       ownerId: '1234',
-      isPrivate: false,
+      isPrivate: false
     })
     expect(decodeRollRequest('Core Mechanic')).toEqual({
       tableName: 'Core Mechanic',
-      isPrivate: false,
+      isPrivate: false
     })
     expect(encodeRollRequest('Core Mechanic', '1234', true)).toBe('Core Mechanic|1234|p')
     expect(decodeRollRequest('Core Mechanic|1234|p').isPrivate).toBe(true)

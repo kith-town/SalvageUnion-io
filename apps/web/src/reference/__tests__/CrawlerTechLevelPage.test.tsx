@@ -17,19 +17,19 @@ function level(name: string) {
 describe('CrawlerTechLevelPage', () => {
   test('reads the level as the book prints it', () => {
     const { container } = render(<CrawlerTechLevelPage item={level('Hamlet Crawler')} />)
-    const lines = [...container.querySelectorAll('.su-tech-level__line')].map((line) => [
+    const lines = [...container.querySelectorAll('.su-tech-level__line')].map(line => [
       line.querySelector('.su-tech-level__label')?.textContent,
-      line.querySelector('.su-tech-level__value')?.textContent,
+      line.querySelector('.su-tech-level__value')?.textContent
     ])
     // Its Tech Level and Structure Points ride the page's band; each
     // fact its label, its figure set large.
     expect(lines).toEqual([
       ['Upkeep', '5× Tech 1 Scrap'],
       ['Upgrade', '30× Tech 1 Scrap'],
-      ['Approximate Population', '100 – 500'],
+      ['Approximate Population', '100 – 500']
     ])
     expect(
-      [...container.querySelectorAll('.su-tech-level__figure')].map((f) => f.textContent)
+      [...container.querySelectorAll('.su-tech-level__figure')].map(f => f.textContent)
     ).toEqual(['5×', '30×', '100 – 500'])
   })
 
@@ -53,7 +53,7 @@ describe('CrawlerTechLevelPage', () => {
     const ladder = screen.getByRole('complementary', { name: 'Union Crawler Tech Levels' })
     const rungs = within(ladder).getAllByRole('listitem')
     expect(rungs).toHaveLength(6)
-    const current = rungs.filter((li) => li.getAttribute('aria-current') === 'page')
+    const current = rungs.filter(li => li.getAttribute('aria-current') === 'page')
     expect(current).toHaveLength(1)
     expect(current[0]?.textContent).toContain('Town Crawler')
     expect(within(ladder).getAllByRole('link')).toHaveLength(5)

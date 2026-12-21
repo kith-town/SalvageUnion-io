@@ -26,7 +26,7 @@ type FieldErrorProps = {
 const LINE = {
   display: 'block',
   fontFamily: font.body,
-  fontSize: fontSize.caption,
+  fontSize: fontSize.caption
 } satisfies CSSProperties
 
 /**

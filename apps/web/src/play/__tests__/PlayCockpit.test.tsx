@@ -41,7 +41,7 @@ const ANSWERS = {
   'changeLog.rolls': [],
   'changeLog.alerts': [],
   'ops.pending': [],
-  'crew.vitals': null,
+  'crew.vitals': null
 }
 answerReads(ANSWERS)
 
@@ -73,7 +73,7 @@ async function renderCockpit(
   const state = {
     status,
     canWrite: status === 'live',
-    outdated: false,
+    outdated: false
   }
   await act(async () => {
     render(
@@ -160,13 +160,13 @@ describe('the Cockpit frame', () => {
       ...ANSWERS,
       'safety.stopSign': {
         stop: { shownAt: 1, mine: false },
-        mayLift: false,
-      },
+        mayLift: false
+      }
     })
     try {
       await renderCockpit({ gameId: 'g1', gameName: 'Tenacity' })
       const stop = within(screen.getByRole('banner')).getByRole('button', {
-        name: 'Show the Stop Sign',
+        name: 'Show the Stop Sign'
       }) as HTMLButtonElement
       expect(stop.disabled).toBe(true)
       // The words and Resume are the pinned notice's (`TableNotices`), over every screen.
@@ -186,7 +186,7 @@ describe('the Cockpit frame', () => {
   test('a bound channel: the button names it, as it was when bound', async () => {
     answerReads({
       ...ANSWERS,
-      'channelBindings.current': { channelId: 'c-1', channelName: 'salvage-run', boundAt: 1 },
+      'channelBindings.current': { channelId: 'c-1', channelName: 'salvage-run', boundAt: 1 }
     })
     try {
       await renderCockpit({ gameId: 'g1', gameName: 'Tenacity' })
@@ -204,7 +204,7 @@ describe('the Cockpit frame', () => {
     const headings = (name: string) =>
       within(screen.getByRole('region', { name }))
         .getAllByRole('heading')
-        .map((h) => h.textContent)
+        .map(h => h.textContent)
     expect(headings('Units and Feed')).toEqual(expect.arrayContaining(['Units', 'Feed']))
     expect(headings('Actions')).toContain('Actions')
     const end = headings('Crew, Tables and Rules')
@@ -241,7 +241,7 @@ describe('the Cockpit frame', () => {
   test('solo has no Crew section: the Tables lead the end column', async () => {
     await renderCockpit({ gameId: null, gameName: null })
     const side = within(screen.getByRole('region', { name: 'Crew, Tables and Rules' }))
-    const headings = side.getAllByRole('heading').map((h) => h.textContent)
+    const headings = side.getAllByRole('heading').map(h => h.textContent)
     expect(headings[0]).toBe('Rolls')
     expect(headings).not.toContain('Crew')
   })
@@ -256,7 +256,7 @@ describe('below `lg`: the same panes as tabs (play.md §11)', () => {
       // No foot: the tabs take the screen's foot.
       expect(screen.queryByRole('contentinfo')).toBeNull()
       const tabs = within(tabRow('Play')).getAllByRole('tab')
-      expect(tabs.map((t) => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rules'])
+      expect(tabs.map(t => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rules'])
       const bar = within(screen.getByRole('banner'))
       // The band's crumb names the Game and the phase; the title says who is playing.
       expect(bar.getByText('Tenacity')).toBeTruthy()

@@ -20,7 +20,7 @@ const FIELD = {
   letterSpacing: 'inherit',
   maxWidth: '100%',
   textTransform: 'inherit',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 /** The room's cap on a Game's name (`rooms/game/roster.ts`). */
@@ -29,7 +29,7 @@ const MAX_NAME = 80
 export function GameTitle({
   gameId,
   name,
-  editable,
+  editable
 }: {
   gameId: string
   name: string
@@ -78,9 +78,9 @@ export function GameTitle({
       maxLength={MAX_NAME}
       autoComplete="off"
       style={FIELD}
-      onChange={(e) => setDraft(e.target.value)}
+      onChange={e => setDraft(e.target.value)}
       onBlur={save}
-      onKeyDown={(e) => {
+      onKeyDown={e => {
         if (e.key === 'Enter') save()
         if (e.key === 'Escape') setDraft(null)
       }}

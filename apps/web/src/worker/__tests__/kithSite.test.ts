@@ -12,7 +12,7 @@ describe('KithSite', () => {
     avatarUrl: null,
     kithCampaignId: 'hollow-crown',
     campaignName: 'The Hollow Crown',
-    aliases: [],
+    aliases: []
   }
 
   it('refuses a binding that does not name Kith', async () => {
@@ -24,7 +24,7 @@ describe('KithSite', () => {
     const site = new KithSite({ props: { caller: 'kith' } } as never, { SHARED: testDb() } as never)
     expect(await site.provision({ ...INPUT, discordId: 'nope' })).toEqual({
       ok: false,
-      refusal: 'Not a Kith.town account',
+      refusal: 'Not a Kith.town account'
     })
   })
 
@@ -32,7 +32,7 @@ describe('KithSite', () => {
     const broken = {
       prepare: () => {
         throw new Error('D1_ERROR: database is locked')
-      },
+      }
     }
     const site = new KithSite({ props: { caller: 'kith' } } as never, { SHARED: broken } as never)
     const logged = console.error
@@ -60,7 +60,7 @@ describe('KithSite.adopt', () => {
         discordId: '111111111111111111',
         gameId: 'g',
         kithCampaignId: 'k',
-        aliases: [],
+        aliases: []
       })
     ).toEqual({ ok: false, refusal: 'They no longer run that Game' })
   })
@@ -82,18 +82,18 @@ describe('KithSite.account', () => {
         testEmail: null,
         name: 'Morgan',
         avatarUrl: null,
-        email: null,
+        email: null
       },
       1
     )
     const site = new KithSite({ props: { caller: 'kith' } } as never, { SHARED: db } as never)
     expect(await site.account({ discordId: '111111111111111111' })).toEqual({
       held: true,
-      url: 'https://salvageunion.io/build/settings',
+      url: 'https://salvageunion.io/build/settings'
     })
     expect(await site.account({ discordId: '222222222222222222' })).toEqual({
       held: false,
-      url: 'https://salvageunion.io/build/settings',
+      url: 'https://salvageunion.io/build/settings'
     })
     // Somebody without Discord: by their Kith account, as Kith names them, or as an older name.
     await d1Sql(db as never).run(
@@ -115,11 +115,11 @@ describe('KithSite.account', () => {
         name: 'Sam',
         avatarUrl: null,
         kithCampaignId: 'hollow-crown',
-        campaignName: 'The Hollow Crown',
+        campaignName: 'The Hollow Crown'
       })
     ).toEqual({
       ok: false,
-      refusal: 'Not a Kith.town account',
+      refusal: 'Not a Kith.town account'
     })
   })
 })
@@ -131,7 +131,7 @@ describe('KithSite.seat and seated', () => {
     avatarUrl: null,
     aliases: [],
     kithCampaignId: 'k',
-    gm: '2',
+    gm: '2'
   }
 
   it('refuse a binding that does not name Kith', async () => {
@@ -144,7 +144,7 @@ describe('KithSite.seat and seated', () => {
     const site = new KithSite({ props: { caller: 'kith' } } as never, { SHARED: testDb() } as never)
     expect(await site.seat(SEAT)).toEqual({
       ok: false,
-      refusal: 'No Game here is linked to that Kith table',
+      refusal: 'No Game here is linked to that Kith table'
     })
     expect(await site.seated(SEAT)).toEqual({ seated: false, gm: null })
   })

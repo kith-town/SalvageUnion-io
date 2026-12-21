@@ -46,7 +46,7 @@ export const RECORD_KINDS = {
   softLink: kind('softLinks', SoftLinkSchema, false),
   mechPattern: kind('mechPatterns', storedSchema('pattern', MechPatternSchema), false),
   encounterNpc: kind('encounterNpcs', EncounterNpcSchema, true),
-  encounter: kind('encounters', EncounterSchema, true),
+  encounter: kind('encounters', EncounterSchema, true)
 }
 
 /** A new record: a fresh UUID, `createdAt` (and `updatedAt`), strict-parsed. */

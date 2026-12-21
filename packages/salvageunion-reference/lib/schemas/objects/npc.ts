@@ -20,7 +20,7 @@ export const NpcSchema = z
         hitPoints: NonNegativeIntegerSchema.describe('Hit points of this NPC'),
         choices: ChoicesSchema.describe(
           'Choices available when interacting with this NPC'
-        ).optional(),
+        ).optional()
       })
       .strict()
   )

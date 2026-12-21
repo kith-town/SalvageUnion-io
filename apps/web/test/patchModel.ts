@@ -30,16 +30,16 @@ export function patchModelRows<T extends Indexed>(
     all: model.all.bind(model),
     getById: model.getById.bind(model),
     getByName: model.getByName.bind(model),
-    getBySlug: model.getBySlug.bind(model),
+    getBySlug: model.getBySlug.bind(model)
   }
 
   model.all = mock(() => rows)
-  model.getById = mock((id: string) => rows.find((r) => r.id === id))
-  model.getByName = mock((name: string) => rows.find((r) => r.name === name))
+  model.getById = mock((id: string) => rows.find(r => r.id === id))
+  model.getByName = mock((name: string) => rows.find(r => r.name === name))
   // Matches `BaseModel.getBySlug`, which falls back to slugifying the name when
   // a row carries no explicit slug — most fixture rows do not.
   model.getBySlug = mock((slug: string) =>
-    rows.find((r) => r.slug === slug || slugify(r.name) === slug)
+    rows.find(r => r.slug === slug || slugify(r.name) === slug)
   )
 
   return () => {

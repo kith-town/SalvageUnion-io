@@ -14,5 +14,5 @@ export const rosterCopy = messages({
   playPitchLede:
     'Play runs your Pilots and Mechs, solo or in a shared Game: rolls, damage, Heat and the crew’s log, live for everyone at the table.',
   playPitchNote:
-    'Free with a Discord sign-in. No Pilot yet? Build one first, or copy the Starter Set crew.',
+    'Free with a Discord sign-in. No Pilot yet? Build one first, or copy the Starter Set crew.'
 })

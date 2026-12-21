@@ -53,7 +53,7 @@ function SignInLink() {
 }
 
 /** The sub-navigation's entries, by href. */
-const REFERENCE_SECTIONS = AREA_NAV.reference.links.map((link) => link.href)
+const REFERENCE_SECTIONS = AREA_NAV.reference.links.map(link => link.href)
 
 type BreadcrumbItem = {
   name: string
@@ -78,7 +78,7 @@ export function TopNavigation({
   breadcrumbs,
   pageHasSearch = false,
   home = false,
-  pathname,
+  pathname
 }: TopNavigationProps) {
   const section = pathname ? sectionHrefFor(pathname, REFERENCE_SECTIONS) : undefined
   return (

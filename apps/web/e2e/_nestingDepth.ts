@@ -113,7 +113,7 @@ export const NESTING_SELECTORS: NestingSelectors = {
   oneDeep: null,
   notNested: '[role="listbox"], [data-peek-popup], [role="dialog"]',
   n8Except:
-    '.su-pattern-loadout, .su-entity-page__loadout, .su-ability-tree, .su-entity-page__neighbours, .su-entity-page__section-body > :is(.su-mini-grid, .su-entity-mini-list)',
+    '.su-pattern-loadout, .su-entity-page__loadout, .su-ability-tree, .su-entity-page__neighbours, .su-entity-page__section-body > :is(.su-mini-grid, .su-entity-mini-list)'
 }
 
 /**
@@ -154,9 +154,9 @@ export function scanNesting(a: NestingSelectors): NestingFinding[] {
   /** The headed frames around `el`, outermost first. */
   const around = (el: Element) =>
     frames
-      .filter((f) => f.el !== el && f.el.contains(el))
+      .filter(f => f.el !== el && f.el.contains(el))
       .sort((x, y) => (x.el.contains(y.el) ? -1 : 1))
-  const chainOf = (outer: Frame[], last: string) => [...outer.map((f) => f.name), last].join(' > ')
+  const chainOf = (outer: Frame[], last: string) => [...outer.map(f => f.name), last].join(' > ')
   const tokens = [...document.querySelectorAll(a.token)].filter(visible)
   const tokenName = (t: Element) => text(t.querySelector(a.tokenName)) || '(Mini)'
 
@@ -165,14 +165,14 @@ export function scanNesting(a: NestingSelectors): NestingFinding[] {
     if (f.kind === 'chrome') continue
     const outer = around(f.el)
     const chain = chainOf(outer, f.name)
-    const level = outer.filter((g) => g.kind !== 'chrome').length + 1
+    const level = outer.filter(g => g.kind !== 'chrome').length + 1
     if (level >= 2) found.push({ rule: 'N1', chain, detail: `a headed frame at level ${level}` })
     if (f.kind !== 'box') continue
-    if (outer.some((g) => g.kind === 'entity'))
+    if (outer.some(g => g.kind === 'entity'))
       found.push({ rule: 'N5', chain, detail: 'a TitledBox inside an entity' })
     const holdsEntities =
-      frames.some((g) => g.kind === 'entity' && f.el.contains(g.el)) ||
-      tokens.some((t) => f.el.contains(t))
+      frames.some(g => g.kind === 'entity' && f.el.contains(g.el)) ||
+      tokens.some(t => f.el.contains(t))
     if (f.el.closest(a.step) && holdsEntities)
       found.push({ rule: 'N6', chain, detail: "a TitledBox around a wizard step's entities" })
   }
@@ -180,14 +180,14 @@ export function scanNesting(a: NestingSelectors): NestingFinding[] {
   // N3: a Mini nests nothing.
   for (const t of tokens) {
     const inner = [
-      ...frames.filter((f) => t.contains(f.el)).map((f) => f.name),
-      ...tokens.filter((o) => o !== t && t.contains(o)).map(tokenName),
+      ...frames.filter(f => t.contains(f.el)).map(f => f.name),
+      ...tokens.filter(o => o !== t && t.contains(o)).map(tokenName)
     ]
     for (const name of inner)
       found.push({
         rule: 'N3',
         chain: chainOf(around(t), `${tokenName(t)} > ${name}`),
-        detail: 'an entity inside a Mini',
+        detail: 'an entity inside a Mini'
       })
   }
 
@@ -203,7 +203,7 @@ export function scanNesting(a: NestingSelectors): NestingFinding[] {
       found.push({
         rule: 'N7',
         chain: chainOf(around(t), tokenName(t)),
-        detail: 'a Mini in select mode',
+        detail: 'a Mini in select mode'
       })
   }
 
@@ -212,11 +212,11 @@ export function scanNesting(a: NestingSelectors): NestingFinding[] {
     for (const t of tokens) {
       if (!t.closest(a.oneDeep) || t.closest(a.notNested) || t.closest(a.n8Except)) continue
       // A section's TitledBox frames no entity: a Mini in one is still one deep.
-      if (around(t).some((f) => f.kind === 'entity')) continue
+      if (around(t).some(f => f.kind === 'entity')) continue
       found.push({
         rule: 'N8',
         chain: chainOf(around(t), tokenName(t)),
-        detail: 'a Mini one level deep: a Compact drawn open with all its content',
+        detail: 'a Mini one level deep: a Compact drawn open with all its content'
       })
     }
   }
@@ -231,9 +231,7 @@ export function scanNesting(a: NestingSelectors): NestingFinding[] {
     return p
   }
   const layoutKids = (p: Element): Element[] =>
-    [...p.children].flatMap((c) =>
-      getComputedStyle(c).display === 'contents' ? layoutKids(c) : [c]
-    )
+    [...p.children].flatMap(c => (getComputedStyle(c).display === 'contents' ? layoutKids(c) : [c]))
   const inFlow = (el: Element) => !/absolute|fixed/.test(getComputedStyle(el).position)
   const outerWidth = (el: Element) => {
     const s = getComputedStyle(el)
@@ -264,9 +262,9 @@ export function scanNesting(a: NestingSelectors): NestingFinding[] {
       }
       const room = p.clientWidth - px(ps.paddingLeft) - px(ps.paddingRight)
       const box = el.getBoundingClientRect()
-      const others = layoutKids(p).filter((k) => k !== el && visible(k) && inFlow(k))
-      const row = others.filter((k) => sameRow(box, k.getBoundingClientRect()))
-      if (row.some((k) => k.matches(a.token) || k.querySelector(a.token)))
+      const others = layoutKids(p).filter(k => k !== el && visible(k) && inFlow(k))
+      const row = others.filter(k => sameRow(box, k.getBoundingClientRect()))
+      if (row.some(k => k.matches(a.token) || k.querySelector(a.token)))
         return 'shares its line with another Mini'
       const gaps = /flex|grid/.test(ps.display) ? px(ps.columnGap) * row.length : 0
       const free = room - gaps - row.reduce((sum, k) => sum + outerWidth(k), 0)
@@ -299,7 +297,7 @@ export async function findNesting(
 ): Promise<Finding[]> {
   const found = await page.evaluate(scanNesting, {
     ...NESTING_SELECTORS,
-    oneDeep: oneDeep ? 'main' : null,
+    oneDeep: oneDeep ? 'main' : null
   })
-  return found.map((f) => ({ rule: f.rule, detail: `${f.rule} ${f.chain}: ${f.detail}` }))
+  return found.map(f => ({ rule: f.rule, detail: `${f.rule} ${f.chain}: ${f.detail}` }))
 }

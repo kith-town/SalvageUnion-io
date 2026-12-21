@@ -10,7 +10,7 @@ import { SITE_LINKS } from '../../../src/lib/docPages'
 import { shells } from './pages'
 
 const first = (pattern: string): string =>
-  shells.find((shell) => shell.module.pattern === pattern)?.pages[0]?.render() ?? ''
+  shells.find(shell => shell.module.pattern === pattern)?.pages[0]?.render() ?? ''
 
 /** Every `<a …>` open tag in `html`. */
 const anchors = (html: string): string[] => html.match(/<a\b[^>]*>/g) ?? []
@@ -19,26 +19,26 @@ const anchors = (html: string): string[] => html.match(/<a\b[^>]*>/g) ?? []
 function footerLinks(html: string): string[] {
   const footer = /<footer[\s\S]*<\/footer>/.exec(html)?.[0] ?? ''
   const nav = /<nav aria-label="Site"[^>]*>[\s\S]*?<\/nav>/.exec(footer)?.[0] ?? ''
-  return anchors(nav).map((tag) => /href="([^"]*)"/.exec(tag)?.[1] ?? '')
+  return anchors(nav).map(tag => /href="([^"]*)"/.exec(tag)?.[1] ?? '')
 }
 
 // The og card's page is a bare screenshot frame: no chrome to check.
-const DRESSED = shells.map((shell) => shell.module.pattern).filter((p) => p !== '/og-card')
+const DRESSED = shells.map(shell => shell.module.pattern).filter(p => p !== '/og-card')
 
 describe('the site’s trust links', () => {
-  it.each(DRESSED)('end the first %s page, in the one order', (pattern) => {
-    expect(footerLinks(first(pattern))).toEqual(SITE_LINKS.map((link) => link.href))
+  it.each(DRESSED)('end the first %s page, in the one order', pattern => {
+    expect(footerLinks(first(pattern))).toEqual(SITE_LINKS.map(link => link.href))
   })
 
-  it.each(DRESSED)('mark every new-tab link on the first %s page noopener', (pattern) => {
+  it.each(DRESSED)('mark every new-tab link on the first %s page noopener', pattern => {
     const unsafe = anchors(first(pattern)).filter(
-      (tag) => tag.includes('target="_blank"') && !/rel="[^"]*noopener/.test(tag)
+      tag => tag.includes('target="_blank"') && !/rel="[^"]*noopener/.test(tag)
     )
     expect(unsafe).toEqual([])
   })
 
   it('keeps the referrer on the home page’s own links, and drops it only off the site', () => {
-    const withRel = anchors(first('/')).filter((tag) => tag.includes('rel="noopener'))
+    const withRel = anchors(first('/')).filter(tag => tag.includes('rel="noopener'))
     expect(withRel.length).toBeGreaterThan(0)
     for (const tag of withRel) {
       expect(tag).toContain('target="_blank"')
@@ -47,7 +47,7 @@ describe('the site’s trust links', () => {
   })
 
   it('names the licence and the source on About', () => {
-    const hrefs = anchors(first('/about')).map((tag) => /href="([^"]*)"/.exec(tag)?.[1])
+    const hrefs = anchors(first('/about')).map(tag => /href="([^"]*)"/.exec(tag)?.[1])
     expect(hrefs).toContain('https://leyline.press/pages/salvage-union-open-game-licence-1-0b')
     expect(hrefs).toContain('https://github.com/kith-town/SalvageUnion-io')
   })
@@ -59,7 +59,7 @@ describe('the site’s trust links', () => {
     const description = /<meta name="description" content="([^"]*)"/.exec(site)?.[1] ?? ''
     expect(description.length).toBeGreaterThan(0)
     expect(description.length).toBeLessThanOrEqual(META_DESCRIPTION_MAX)
-    const hrefs = anchors(site).map((tag) => /href="([^"]*)"/.exec(tag)?.[1])
+    const hrefs = anchors(site).map(tag => /href="([^"]*)"/.exec(tag)?.[1])
     expect(hrefs).toContain('/bot/privacy/')
     expect(hrefs).toContain('mailto:admin@salvageunion.io')
     // Discord's developer portal names the bot's policy by this address.

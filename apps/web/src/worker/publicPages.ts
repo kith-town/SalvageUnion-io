@@ -33,7 +33,7 @@ import {
   STARTER_SET_ADVENTURE,
   STARTER_SET_PUBLISHER,
   STARTER_SET_TITLE,
-  starterPages,
+  starterPages
 } from '../lib/starterSet/starterTemplates'
 import { workerCopy } from '../messages/worker'
 import type { ShellMeta } from './shellMeta'
@@ -54,29 +54,29 @@ const STARTER_SET: PublicPage = {
     title: STARTER_SET_TITLE,
     description: workerCopy('starterSetDescription', {
       adventure: STARTER_SET_ADVENTURE,
-      publisher: STARTER_SET_PUBLISHER,
+      publisher: STARTER_SET_PUBLISHER
     }),
-    themeColor: color.crawlerBand,
-  },
+    themeColor: color.crawlerBand
+  }
 }
 
 /** The band each kind's sheet wears, as its unfurl's side bar. */
 const TONE: Record<SheetKind, string> = {
   pilot: color.pilot,
   mech: color.mech,
-  crawler: color.crawlerBand,
+  crawler: color.crawlerBand
 }
 
 function fromStarter(page: StarterPage, kind: SheetKind): PublicPage {
   return {
     path: page.path,
-    words: { title: page.title, description: page.description, themeColor: TONE[kind] },
+    words: { title: page.title, description: page.description, themeColor: TONE[kind] }
   }
 }
 
 /** Every public page's path inside the app: the front door, the Starter Set, then each build. */
 function publicPaths(): string[] {
-  return [FRONT_DOOR_PATH, STARTER_SET.path, ...starterPages().map((page) => page.path)]
+  return [FRONT_DOOR_PATH, STARTER_SET.path, ...starterPages().map(page => page.path)]
 }
 
 /** `origin` + base + an app path: the address a canonical and the sitemap name. */
@@ -91,13 +91,13 @@ function publicMeta(page: PublicPage, origin: string, base: string): ShellMeta {
     ...page.words,
     url,
     canonical: url,
-    image: { url: `${origin}/og-image.png`, alt: page.words.title },
+    image: { url: `${origin}/og-image.png`, alt: page.words.title }
   }
 }
 
 /** The public pages' urlset: `sitemap.xml`, inside the app's base. */
 export function sitemapXml(origin: string, base: string): string {
-  return urlsetXml(publicPaths().map((path) => publicUrl(origin, base, path)))
+  return urlsetXml(publicPaths().map(path => publicUrl(origin, base, path)))
 }
 
 /** A page's pre-rendered shell, by its file under the base. */
@@ -105,13 +105,13 @@ export type PublicShell = { file: string; html: string }
 
 /** The Starter Set's and each build's shell, from the app's own. */
 export function publicShells(shell: string, origin: string, base: string): PublicShell[] {
-  const builds = starterPages().flatMap((page) => {
+  const builds = starterPages().flatMap(page => {
     const kind = page.path.split('/')[2] ?? ''
     return isSheetKind(kind) ? [fromStarter(page, kind)] : []
   })
-  return [STARTER_SET, ...builds].map((page) => ({
+  return [STARTER_SET, ...builds].map(page => ({
     file: `${page.path.slice(1)}.html`,
-    html: applyMeta(shell, publicMeta(page, origin, base)),
+    html: applyMeta(shell, publicMeta(page, origin, base))
   }))
 }
 

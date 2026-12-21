@@ -29,7 +29,7 @@ const EXPECTED_KINDS = [
   ['Cyborg', 'HYBRID'],
   ['Union Rep', 'HYBRID'],
   ['Smuggler', 'HYBRID'],
-  ['Ranger', 'HYBRID'],
+  ['Ranger', 'HYBRID']
 ] as const
 
 /** The two parent trees each hybrid advances from, per ability-tree-requirements. */
@@ -38,13 +38,13 @@ const EXPECTED_REQUIREMENTS = [
   ['Cyborg', ['Augmentation', 'Gladiatorial Combat']],
   ['Union Rep', ['Leadership', 'Mechanical Knowledge']],
   ['Smuggler', ['Sleuth', 'Salvaging']],
-  ['Ranger', ['Survivalist', 'Sniper']],
+  ['Ranger', ['Survivalist', 'Sniper']]
 ] as const
 
 describe('class kind derivation', () => {
   test('the fixture set is exactly the eleven classes these tests enumerate', () => {
     const actual = SalvageUnionReference.Classes.all()
-      .map((c) => String(c.name))
+      .map(c => String(c.name))
       .sort()
     expect(actual).toEqual(EXPECTED_KINDS.map(([name]) => name).sort())
   })
@@ -68,8 +68,8 @@ describe('class kind derivation', () => {
 
   test('the Salvager is the ONLY non-advanceable class', () => {
     const nonAdvanceable = SalvageUnionReference.Classes.all()
-      .filter((c) => classKind(c) === 'NON-ADVANCEABLE')
-      .map((c) => String(c.name))
+      .filter(c => classKind(c) === 'NON-ADVANCEABLE')
+      .map(c => String(c.name))
     expect(nonAdvanceable).toEqual(['Salvager'])
   })
 

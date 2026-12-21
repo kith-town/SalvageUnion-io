@@ -20,7 +20,7 @@ function DocContents({ sections }: { sections: readonly string[] }) {
         {componentsCopy('onThisPage')}
       </p>
       <ul className="su-guide__toc">
-        {sections.map((label) => (
+        {sections.map(label => (
           <li key={label}>
             <a className="su-guide__toc-link" href={`#${nameToSlug(label)}`}>
               {label}
@@ -47,7 +47,7 @@ export function DocPage({
   sidebar,
   contents,
   userMade = false,
-  children,
+  children
 }: {
   title: string
   /** The reading column's width, left-aligned on the page's gutter; `full`, the page's measure. */

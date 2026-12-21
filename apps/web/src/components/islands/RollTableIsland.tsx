@@ -40,9 +40,9 @@ export function RollTableIsland({ data, tone, dieFor = dieForTable }: RollTableI
   const root = useRef<HTMLDivElement>(null)
 
   const onRoll = () => {
-    void dieFor(data.name).then((d20) => {
+    void dieFor(data.name).then(d20 => {
       const face = d20()
-      setRoll((now) => ({ face, nth: (now?.nth ?? 0) + 1 }))
+      setRoll(now => ({ face, nth: (now?.nth ?? 0) + 1 }))
     })
   }
 
@@ -73,7 +73,7 @@ export function RollTableIsland({ data, tone, dieFor = dieForTable }: RollTableI
           <span key={roll?.nth}>
             {islandsCopy('rollSpoken', {
               roll: spoken.roll,
-              result: [spoken.label, spoken.text].filter(Boolean).join('. '),
+              result: [spoken.label, spoken.text].filter(Boolean).join('. ')
             })}
           </span>
         )}

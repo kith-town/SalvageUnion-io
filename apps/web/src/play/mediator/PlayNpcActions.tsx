@@ -46,7 +46,7 @@ import {
   Slab,
   TraitProse,
   toast,
-  tokens,
+  tokens
 } from '../../components/index'
 import { actionEffect } from '../../lib/rules/actionEffect'
 import { mediatorCopy } from '../../messages/play-mediator'
@@ -63,7 +63,7 @@ import {
   usable,
   usesKey,
   usesLeft,
-  usesOf,
+  usesOf
 } from './npcActions.model'
 import type { TrayNpc } from './opposition.model'
 import type { ProposeArgs } from './ProposeDock'
@@ -85,7 +85,7 @@ const RESULT = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 /** The NPC Action table (Workshop Manual): what every NPC action's roll reads. */
@@ -134,7 +134,7 @@ export function PlayNpcActions({
   hit,
   rollFor = rollForTable,
   onActed,
-  counts,
+  counts
 }: PlayNpcActionsProps) {
   const actions = useMemo(() => npcActions(npc), [npc])
   // The action resolving in its Mini: one at a time, as a player's.
@@ -151,14 +151,14 @@ export function PlayNpcActions({
         aria-label={mediatorCopy('sActions', { name: npc.name })}
         data-play-list=""
       >
-        {actions.map((entry) => (
+        {actions.map(entry => (
           <NpcActionRow
             key={entry.key}
             npc={npc}
             entry={entry}
             live={live}
             open={open === entry.key}
-            onOpen={(on) => setOpen(on ? entry.key : null)}
+            onOpen={on => setOpen(on ? entry.key : null)}
             hit={live ? hit : undefined}
             rollFor={rollFor}
             onActed={onActed}
@@ -178,7 +178,7 @@ export function PlayNpcActions({
                   roll={npc.lastRoll?.roll ?? null}
                   onRoll={live ? onMorale : undefined}
                 />
-              ),
+              )
             }}
           />
         </li>
@@ -196,7 +196,7 @@ function NpcActionRow({
   hit,
   rollFor,
   onActed,
-  counts,
+  counts
 }: {
   npc: TrayNpc
   entry: NpcAction
@@ -212,7 +212,7 @@ function NpcActionRow({
   // A chassis ability names its chassis by a token: the row reads the name (r5 B9).
   const effect = useMemo(
     () =>
-      actionEffect(entry.action).map((block) =>
+      actionEffect(entry.action).map(block =>
         typeof block.value === 'string' && block.value.includes(CHASSIS_TOKEN)
           ? { ...block, value: block.value.replaceAll(CHASSIS_TOKEN, entry.source) }
           : block
@@ -223,7 +223,7 @@ function NpcActionRow({
     () => ({ ...toEntityModel(entry.action), prose: effect }),
     [entry.action, effect]
   )
-  const first = effect.find((block) => typeof block.value === 'string')?.value
+  const first = effect.find(block => typeof block.value === 'string')?.value
   const wide = usePlayWide()
   const [rolled, setRolled] = useState<{ die: number; band: string } | null>(null)
   const damage = useMemo(() => hitDamageOf(entry.action), [entry.action])
@@ -241,7 +241,7 @@ function NpcActionRow({
         value={usesNow}
         max={uses}
         tone="adversary"
-        onChange={counts ? (next) => counts.onUses(key, uses - next) : undefined}
+        onChange={counts ? next => counts.onUses(key, uses - next) : undefined}
       />
     ) : titanic !== null && titanicNow !== null ? (
       <PlayVital
@@ -249,7 +249,7 @@ function NpcActionRow({
         value={titanicNow}
         max={titanic}
         tone="adversary"
-        onChange={counts ? (next) => counts.onTitanic(titanic - next) : undefined}
+        onChange={counts ? next => counts.onTitanic(titanic - next) : undefined}
       />
     ) : null
   // A Passive, and the Titanic count, are read, never rolled (r8 B3).
@@ -260,7 +260,7 @@ function NpcActionRow({
     const die = reportingRoll(await rollFor(NPC_ACTION), NPC_ACTION, () => ({
       label: `${npc.name} · ${entry.name}`,
       veiled: true as const,
-      ...(said ? { outcome: said } : {}),
+      ...(said ? { outcome: said } : {})
     }))(20)
     said = npcActionOutcome(die) || undefined
     onActed?.()
@@ -332,8 +332,8 @@ function NpcActionRow({
                       onRoll={live && rolled === null ? () => void roll() : undefined}
                     />
                   </div>
-                ),
-              },
+                )
+              }
             }
           : {
               // Always contentful, so a weapon with no effect text still shows its
@@ -347,8 +347,8 @@ function NpcActionRow({
                       <TraitProse as="p" className="su-play-act__effect" text={first} />
                     ) : null}
                   </>
-                ),
-              },
+                )
+              }
             })}
       />
     </li>
@@ -364,7 +364,7 @@ function HitOffer({
   npc,
   damage,
   hit,
-  onProposed,
+  onProposed
 }: {
   npc: TrayNpc
   damage: HitDamage
@@ -396,7 +396,7 @@ function HitOffer({
                 field,
                 after,
                 // The roll was veiled: the reason names the table, never the NPC (r7 C7).
-                reason: veiledReason(NPC_ACTION).slice(0, PROPOSAL_REASON_MAX),
+                reason: veiledReason(NPC_ACTION).slice(0, PROPOSAL_REASON_MAX)
               })
               .then(() => {
                 toast.success(
@@ -405,8 +405,8 @@ function HitOffer({
                 onProposed()
               })
               // The caller has already said why.
-              .catch(() => undefined),
-        })),
+              .catch(() => undefined)
+        }))
       ]}
     />
   )

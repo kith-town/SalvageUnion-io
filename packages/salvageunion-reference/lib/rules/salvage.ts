@@ -54,7 +54,7 @@ export const AREA_SALVAGE_LABEL: Record<AreaSalvageBand, string> = {
   'scrap-1': 'Better than Nothing',
   'scrap-2': 'Not Bad',
   'scrap-3': 'Winning',
-  jackpot: 'Jackpot!',
+  jackpot: 'Jackpot!'
 }
 
 const AREA_SALVAGE_SCRAP: Record<AreaSalvageBand, number> = {
@@ -62,7 +62,7 @@ const AREA_SALVAGE_SCRAP: Record<AreaSalvageBand, number> = {
   'scrap-1': 1,
   'scrap-2': 2,
   'scrap-3': 3,
-  jackpot: 0,
+  jackpot: 0
 }
 
 export type AreaSalvageResult = {
@@ -83,7 +83,7 @@ export type AreaSalvageResult = {
 export function areaSalvageResult({
   areaTl,
   d20,
-  expert = false,
+  expert = false
 }: {
   areaTl: number
   d20: number
@@ -98,7 +98,7 @@ export function areaSalvageResult({
     scrapQty: AREA_SALVAGE_SCRAP[band] + (expert ? 1 : 0),
     areaTl,
     requiresPlayerChoice: jackpot,
-    itemCount: jackpot ? (expert ? 2 : 1) : 0,
+    itemCount: jackpot ? (expert ? 2 : 1) : 0
   }
 }
 
@@ -123,7 +123,7 @@ export const MECH_SALVAGE_LABEL: Record<MechSalvageBand, string> = {
   nuts: 'Nuts and Bolts',
   bits: 'Bits and Pieces',
   meat: 'Meat and Potatoes',
-  lions: 'Lions Share',
+  lions: 'Lions Share'
 }
 
 /** What a salvager takes off the wreck: the Chassis or not, and how many Systems and Modules. */

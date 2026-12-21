@@ -17,7 +17,7 @@ import { SlabSection, tokens } from '../../components/index'
 import {
   QUICKSTART_BOOK,
   STARTER_SET_ADVENTURE,
-  STARTER_SET_PUBLISHER,
+  STARTER_SET_PUBLISHER
 } from '../../lib/starterSet/starterTemplates'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
@@ -26,14 +26,14 @@ import { StarterCrewLedger } from '../starterSet/StarterCrewLedger'
 const PANEL = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 const CREDIT = {
   color: tokens.color.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.lede,
-  margin: 0,
+  margin: 0
 } satisfies CSSProperties
 
 export function StarterShelf() {
@@ -54,7 +54,7 @@ export function StarterShelf() {
         {buildShelvesCopy('starterCrewsLead', {
           book: QUICKSTART_BOOK,
           adventure: STARTER_SET_ADVENTURE,
-          publisher: STARTER_SET_PUBLISHER,
+          publisher: STARTER_SET_PUBLISHER
         })}
       </p>
       <SlabSection

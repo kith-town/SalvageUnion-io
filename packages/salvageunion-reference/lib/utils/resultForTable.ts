@@ -58,7 +58,7 @@ export function resultForColumnsTable(
     success: false,
     columnKey: '',
     entryKey: '',
-    result: { value: message },
+    result: { value: message }
   })
 
   if (!table) return fail('Table data is undefined')
@@ -91,7 +91,7 @@ export function resultForColumnsTable(
     success: true,
     columnKey,
     entryKey,
-    result: entry,
+    result: entry
   }
 }
 
@@ -124,7 +124,7 @@ export function resultForTable(table: RefObjectTable | undefined, roll: number):
     return {
       success: false,
       result: { value: 'Table data is undefined' },
-      key: '',
+      key: ''
     }
   }
 
@@ -132,15 +132,15 @@ export function resultForTable(table: RefObjectTable | undefined, roll: number):
     return {
       success: false,
       result: { value: `Roll must be between 1 and 20, got ${roll}` },
-      key: '',
+      key: ''
     }
   }
 
   const tableData: Record<string, unknown> = table
-  const numericKeys = Object.keys(tableData).filter((k) => /^\d+(-\d+)?$/.test(k))
+  const numericKeys = Object.keys(tableData).filter(k => /^\d+(-\d+)?$/.test(k))
 
   // Detect if this is a flat table (has all 20 individual keys)
-  if (numericKeys.length === 20 && numericKeys.every((k) => !k.includes('-'))) {
+  if (numericKeys.length === 20 && numericKeys.every(k => !k.includes('-'))) {
     const key = roll.toString()
     const result = tableData[key]
     const formattedResult = formatTableContent(result)
@@ -148,13 +148,13 @@ export function resultForTable(table: RefObjectTable | undefined, roll: number):
       return {
         success: true,
         result: formattedResult,
-        key,
+        key
       }
     }
     return {
       success: false,
       result: { value: `No result found for roll ${roll} in flat table` },
-      key: '',
+      key: ''
     }
   }
 
@@ -171,8 +171,8 @@ export function resultForTable(table: RefObjectTable | undefined, roll: number):
 export function isNoEffectRoll(table: RefObjectTable | undefined, roll: number): boolean {
   if (!table || isColumnsTable(table)) return false
   if (!Number.isInteger(roll) || roll < 1 || roll > 20) return false
-  const keys = Object.keys(table).filter((k) => /^\d+(-\d+)?$/.test(k))
-  return keys.length > 0 && !keys.some((key) => rollInRange(roll, key))
+  const keys = Object.keys(table).filter(k => /^\d+(-\d+)?$/.test(k))
+  return keys.length > 0 && !keys.some(key => rollInRange(roll, key))
 }
 
 /**
@@ -187,7 +187,7 @@ function formatTableContent(content: unknown): { label?: string; value: string }
     if (typeof content.value === 'string') {
       return {
         label: 'label' in content && typeof content.label === 'string' ? content.label : undefined,
-        value: content.value,
+        value: content.value
       }
     }
   }
@@ -202,13 +202,13 @@ function formatTableContent(content: unknown): { label?: string; value: string }
     if (labelPart && labelPart !== valuePart && valuePart) {
       return {
         label: labelPart,
-        value: valuePart,
+        value: valuePart
       }
     }
 
     // Otherwise, just return the string as the value
     return {
-      value: content,
+      value: content
     }
   }
 
@@ -227,13 +227,13 @@ function findRangeResult(rollTable: Record<string, unknown>, roll: number): Tabl
     return {
       success: true,
       result: formattedExactResult,
-      key: exactKey,
+      key: exactKey
     }
   }
 
   // Get all numeric range keys (e.g., "2-5", "11-19")
   // Filter out "type" key
-  const rangeKeys = Object.keys(rollTable).filter((k) => k.includes('-') && k !== 'type')
+  const rangeKeys = Object.keys(rollTable).filter(k => k.includes('-') && k !== 'type')
 
   for (const rangeKey of rangeKeys) {
     if (rollInRange(roll, rangeKey)) {
@@ -243,7 +243,7 @@ function findRangeResult(rollTable: Record<string, unknown>, roll: number): Tabl
         return {
           success: true,
           result: formattedResult,
-          key: rangeKey,
+          key: rangeKey
         }
       }
     }
@@ -252,7 +252,7 @@ function findRangeResult(rollTable: Record<string, unknown>, roll: number): Tabl
   return {
     success: false,
     result: { value: `No result found for roll ${roll}` },
-    key: '',
+    key: ''
   }
 }
 

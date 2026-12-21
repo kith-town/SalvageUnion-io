@@ -19,7 +19,7 @@
  */
 export const font = {
   body: 'var(--font-barlow)',
-  cond: 'var(--font-barlow-cond)',
+  cond: 'var(--font-barlow-cond)'
 } as const
 
 /**
@@ -42,7 +42,7 @@ export const space = {
   32: '32px',
   40: '40px',
   48: '48px',
-  64: '64px',
+  64: '64px'
 } as const
 
 /**
@@ -54,7 +54,7 @@ export const space = {
 export const size = {
   mini: '18px',
   compact: '32px',
-  full: '44px',
+  full: '44px'
 } as const
 
 /**
@@ -67,7 +67,7 @@ export const size = {
 export const iconSize = {
   mini: 12,
   compact: 14,
-  full: 18,
+  full: 18
 } as const
 
 /**
@@ -82,7 +82,7 @@ export const layer = {
   popover: 45,
   overlay: 50,
   menu: 60,
-  skip: 100,
+  skip: 100
 } as const
 
 /**
@@ -90,7 +90,7 @@ export const layer = {
  * it, in warm ink (`ink50`). The focus ring is the only other shadow.
  */
 export const shadow = {
-  lift: '0 14px 28px -14px rgb(40 32 25 / 0.5)',
+  lift: '0 14px 28px -14px rgb(40 32 25 / 0.5)'
 } as const
 
 /**
@@ -103,7 +103,7 @@ export const duration = {
   fast: '120ms',
   base: '150ms',
   phase: '400ms',
-  loop: '2s',
+  loop: '2s'
 } as const
 
 /** The one easing (`--ease`), for every transition and animation. */
@@ -145,7 +145,7 @@ export const fontSize = {
   displayLg: '1.9375rem',
   hero: '2.375rem',
   /** The ChapterBand's notched title at desktop width (phones take `hero`). */
-  chapter: '4rem',
+  chapter: '4rem'
 } as const
 
 /** Font weights in use. Barlow ships the whole range; these are the rungs used. */
@@ -154,7 +154,7 @@ export const weight = {
   medium: 500,
   semibold: 600,
   bold: 700,
-  extrabold: 800,
+  extrabold: 800
 } as const
 
 /**
@@ -166,7 +166,7 @@ export const tracking = {
   capsSnug: '0.06em',
   caps: '0.08em',
   capsWide: '0.12em',
-  eyebrow: '0.22em',
+  eyebrow: '0.22em'
 } as const
 
 /**
@@ -187,7 +187,7 @@ export const tracking = {
 export const radius = {
   pip: '1px',
   badge: '2px',
-  card: '3px',
+  card: '3px'
 } as const
 
 /**
@@ -207,7 +207,7 @@ export const borderWidth = {
   /** The entity card's frame one size down: 3 → 2 → 1.5px (ruleset §4.3). */
   entityCompact: '2px',
   entity: '3px',
-  poster: '6px',
+  poster: '6px'
 } as const
 
 /**
@@ -352,7 +352,7 @@ const base = {
    *  ink. */
   sheetPilotDeep: 'rgb(40, 32, 25)',
   sheetMechDeep: 'rgb(47, 67, 56)',
-  sheetCrawlerDeep: 'rgb(126, 42, 91)',
+  sheetCrawlerDeep: 'rgb(126, 42, 91)'
 } as const
 
 /**
@@ -369,7 +369,7 @@ export const color = {
   sheetCrawler: base.crawler,
   /** The shared-table ontology (ADR-030). Blue, so a Game row never reads as
    *  the crawler row next to it. */
-  sheetGame: base.wkAccent,
+  sheetGame: base.wkAccent
 } as const
 
 /**
@@ -389,7 +389,7 @@ export const color = {
 export const texture = {
   blotOpacity: '0.4',
   speckOpacity: '0.35',
-  fleckOpacity: '0.55',
+  fleckOpacity: '0.55'
 } as const
 
 /**
@@ -413,7 +413,7 @@ export const speckle = {
       numOctaves: 2,
       seed: 3,
       gain: 26,
-      threshold: -20.4,
+      threshold: -20.4
     },
     speck: {
       id: 'su-speck',
@@ -421,7 +421,7 @@ export const speckle = {
       numOctaves: 2,
       seed: 10,
       gain: 22,
-      threshold: -16.9,
+      threshold: -16.9
     },
     fleck: {
       id: 'su-fleck',
@@ -429,14 +429,14 @@ export const speckle = {
       numOctaves: 2,
       seed: 22,
       gain: 22,
-      threshold: -17.3,
-    },
+      threshold: -17.3
+    }
   },
   grains: {
     ink: [
       { filter: 'blot', fill: color.ink, opacity: texture.blotOpacity },
-      { filter: 'speck', fill: color.ink, opacity: texture.speckOpacity },
+      { filter: 'speck', fill: color.ink, opacity: texture.speckOpacity }
     ],
-    paper: [{ filter: 'fleck', fill: color.wkBg, opacity: texture.fleckOpacity }],
-  },
+    paper: [{ filter: 'fleck', fill: color.wkBg, opacity: texture.fleckOpacity }]
+  }
 } as const

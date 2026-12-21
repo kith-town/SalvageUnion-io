@@ -16,14 +16,14 @@ export function currentSession(
   today: string
 ): PlanSession | null {
   const sessions = datedSessions(plan)
-  const dated = sessions.filter((s) => s.date !== undefined)
+  const dated = sessions.filter(s => s.date !== undefined)
   // One the table has played (r8 B8) is never the one being played.
   const open = (s: PlanSession) => s.played === undefined
   return (
-    dated.find((s) => open(s) && (s.date ?? '') >= today) ??
-    sessions.find((s) => open(s) && s.date === undefined) ??
+    dated.find(s => open(s) && (s.date ?? '') >= today) ??
+    sessions.find(s => open(s) && s.date === undefined) ??
     dated.at(-1) ??
-    sessions.find((s) => s.date === undefined) ??
+    sessions.find(s => s.date === undefined) ??
     null
   )
 }

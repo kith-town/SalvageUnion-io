@@ -5,7 +5,7 @@ import { pilotMechs } from '../crewMechs.model'
 describe('pilotMechs', () => {
   const owners = new Map<string, string | null>([
     ['mazona', 'priya'],
-    ['scrapper', null],
+    ['scrapper', null]
   ])
   const ownerOf = (id: string) => owners.get(id)
 
@@ -13,7 +13,7 @@ describe('pilotMechs', () => {
     const mechs = pilotMechs(
       [
         { id: 'hotdog', ownerId: null, boarded: false, mechId: 'mazona' },
-        { id: 'magpie', ownerId: 'priya', boarded: true, mechId: 'mazona' },
+        { id: 'magpie', ownerId: 'priya', boarded: true, mechId: 'mazona' }
       ],
       ownerOf
     )
@@ -33,7 +33,7 @@ describe('pilotMechs', () => {
     const mechs = pilotMechs(
       [
         { id: 'bonesaw', ownerId: null, boarded: false, mechId: 'scrapper' },
-        { id: 'none', ownerId: 'priya', boarded: false, mechId: null },
+        { id: 'none', ownerId: 'priya', boarded: false, mechId: null }
       ],
       ownerOf
     )

@@ -40,5 +40,5 @@ export const SystemModuleSchema = StatsSchema.extend({
         'things is how a schema rots.'
     )
     .optional(),
-  actions: z.array(z.string()).describe('Action names this system/module provides'),
+  actions: z.array(z.string()).describe('Action names this system/module provides')
 }).describe('A system or module that can be installed on a mech')

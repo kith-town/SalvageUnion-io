@@ -17,14 +17,14 @@ export async function land(
   const router = createRouter({
     routeTree,
     history: createMemoryHistory({ initialEntries: [path] }),
-    ...(onSite ? { rewrite: APP_REWRITE } : {}),
+    ...(onSite ? { rewrite: APP_REWRITE } : {})
   })
   await router.load()
   return {
     pathname: router.state.location.pathname,
     // On the site, what the address bar reads too.
     ...(onSite ? { address: router.history.location.pathname } : {}),
-    leaf: router.state.matches.at(-1)?.routeId,
+    leaf: router.state.matches.at(-1)?.routeId
   }
 }
 

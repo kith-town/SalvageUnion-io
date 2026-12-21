@@ -15,7 +15,7 @@ export function PhotoBeside({
   photo,
   below,
   belowBeside = false,
-  children,
+  children
 }: {
   photo: ReactNode
   /** The card's full-width rest, under the photo and the fields beside it. */

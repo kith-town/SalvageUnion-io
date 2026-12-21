@@ -14,7 +14,7 @@ export type SearchNameRow =
 
 /** The index cut to its names. */
 export function searchNames(entries: readonly CompactSearchEntry[]): SearchNameRow[] {
-  return entries.map((entry) =>
+  return entries.map(entry =>
     entry.pattern
       ? [entry.name, entry.schemaName, entry.slug, entry.pattern.href, entry.pattern.kind]
       : [entry.name, entry.schemaName, entry.slug]
@@ -33,6 +33,6 @@ export function namesIndex(rows: readonly SearchNameRow[]): CompactSearchEntry[]
     schemaName,
     schemaTitle: schemaName,
     text: name.toLowerCase(),
-    ...(href && kind ? { pattern: { href, kind } } : {}),
+    ...(href && kind ? { pattern: { href, kind } } : {})
   }))
 }

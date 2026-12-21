@@ -25,7 +25,7 @@ function makeMech(overrides: Partial<Mech>): Mech {
     conditions: [],
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -36,7 +36,7 @@ function makeStore(mech: Mech, captured: CapturedUpdate[]): UnitsStore {
     update: async (_type, _id, patch) => {
       captured.push({ patch: patch as Partial<Mech> })
       return mech
-    },
+    }
   })
 }
 

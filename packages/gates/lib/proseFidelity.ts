@@ -121,7 +121,7 @@ const SKIP_KEYS = new Set([
   'additionalSources',
   'page',
   'hasArtwork',
-  'notInPlay', // quotes its block's value; the `play-tags` data check holds it there
+  'notInPlay' // quotes its block's value; the `play-tags` data check holds it there
 ])
 const NAME_KEYS = new Set(['name', 'displayName', 'label', 'position'])
 const STRUCTURAL = new Set<string>(STRUCTURAL_FIELDS)
@@ -136,7 +136,7 @@ export function anchorsOf(e: Compact): Anchor[] {
     out.push({
       source: a.source,
       ...(typeof a.booklet === 'string' ? { booklet: a.booklet } : {}),
-      ...(typeof a.page === 'number' ? { page: a.page } : {}),
+      ...(typeof a.page === 'number' ? { page: a.page } : {})
     })
   }
   push(e)
@@ -146,7 +146,7 @@ export function anchorsOf(e: Compact): Anchor[] {
 
 function dedupe(anchors: Anchor[]): Anchor[] {
   const seen = new Set<string>()
-  return anchors.filter((a) => {
+  return anchors.filter(a => {
     const k = `${a.source}|${a.booklet ?? ''}|${a.page ?? ''}`
     if (seen.has(k)) return false
     seen.add(k)
@@ -165,7 +165,7 @@ function dedupe(anchors: Anchor[]): Anchor[] {
  */
 export function collectProse(dataDir = DATA_DIR, repoRoot = REPO): ProseItem[] {
   const files = readdirSync(dataDir)
-    .filter((f) => f.endsWith('.json'))
+    .filter(f => f.endsWith('.json'))
     .sort()
   const data = new Map<string, Compact[]>()
   for (const f of files)
@@ -209,7 +209,7 @@ export function collectProse(dataDir = DATA_DIR, repoRoot = REPO): ProseItem[] {
         field,
         kind: NAME_KEYS.has(field) ? 'name' : 'prose',
         text: v,
-        structural,
+        structural
       })
       return
     }
@@ -241,7 +241,7 @@ export function collectProse(dataDir = DATA_DIR, repoRoot = REPO): ProseItem[] {
         entityId: String(e.id ?? i),
         entityName: String(e.name ?? ''),
         anchors: f === 'actions.json' ? dedupe(own?.anchors ?? []) : anchorsOf(e),
-        owners: [...(own?.chassis ?? [])].sort(),
+        owners: [...(own?.chassis ?? [])].sort()
       }
       for (const [k, x] of Object.entries(e)) {
         if (SKIP_KEYS.has(k)) continue
@@ -367,7 +367,7 @@ export function collectQuotes(repoRoot = REPO): ProseItem[] {
         text,
         anchors: [anchor],
         structural: false,
-        owners: [],
+        owners: []
       })
     })
   }
@@ -400,7 +400,7 @@ export function fold(s: string): string {
     .replace(/ﬀ/g, 'ff')
     .replace(/ﬃ/g, 'ffi')
     .replace(/ﬄ/g, 'ffl')
-    .replace(/[₀-₉]/g, (d) => String(d.charCodeAt(0) - 0x2080))
+    .replace(/[₀-₉]/g, d => String(d.charCodeAt(0) - 0x2080))
     .replace(/×/g, 'x')
     .replace(/•/g, ' ')
 }
@@ -420,7 +420,7 @@ export const VERDICTS = [
   'deviation',
   'authored',
   'unverified',
-  'unverified-source',
+  'unverified-source'
 ] as const
 type Verdict = (typeof VERDICTS)[number]
 
@@ -431,7 +431,7 @@ type Verdict = (typeof VERDICTS)[number]
 const VERBATIM_REASONS = [
   'elsewhere', // found in the cited book, away from the cited page
   'other-book', // found word-for-word in a book the record does not cite
-  'artefact', // the only differences are PDF text-layer noise
+  'artefact' // the only differences are PDF text-layer noise
 ] as const
 export const DRIFT_REASONS = [
   'typo',
@@ -441,7 +441,7 @@ export const DRIFT_REASONS = [
   'added-text',
   'split-merged',
   'no-match',
-  'stat-mismatch', // a stat block's numbers differ from the book's (`statFidelity.ts`)
+  'stat-mismatch' // a stat block's numbers differ from the book's (`statFidelity.ts`)
 ] as const
 export type Reason =
   | ProseRuleId
@@ -450,7 +450,7 @@ export type Reason =
 const REASONS: readonly Reason[] = [
   ...VERBATIM_REASONS,
   ...DRIFT_REASONS,
-  ...(Object.keys(PROSE_RULES) as ProseRuleId[]),
+  ...(Object.keys(PROSE_RULES) as ProseRuleId[])
 ]
 
 export type LockEntry = { hash: string; stamp: string; verdict: Verdict; reason?: Reason }
@@ -480,7 +480,7 @@ export function parseLockEntry(raw: unknown): LockEntry | string {
     hash,
     stamp,
     verdict: verdict as Verdict,
-    ...(reason ? { reason: reason as Reason } : {}),
+    ...(reason ? { reason: reason as Reason } : {})
   }
 }
 
@@ -511,7 +511,7 @@ export function serializeLock(file: LockFile): string {
   const out = {
     $comment: LOCK_COMMENT,
     editions: Object.fromEntries(Object.entries(file.editions ?? {}).sort(byKey)),
-    entries: Object.fromEntries(Object.entries(file.entries ?? {}).sort(byKey)),
+    entries: Object.fromEntries(Object.entries(file.entries ?? {}).sort(byKey))
   }
   return `${JSON.stringify(out, null, 2)}\n`
 }
@@ -519,7 +519,7 @@ export function serializeLock(file: LockFile): string {
 export function toLockFile(lock: Lock): LockFile {
   return {
     editions: lock.editions,
-    entries: Object.fromEntries([...lock.entries].map(([k, e]) => [k, formatLockEntry(e)])),
+    entries: Object.fromEntries([...lock.entries].map(([k, e]) => [k, formatLockEntry(e)]))
   }
 }
 
@@ -586,15 +586,15 @@ export function compareWithLock<T extends LockItem>(items: T[], file: LockFile):
     const e = entries.get(item.key)
     if (!e || e.hash !== proseHash(item.text)) unverified.push({ item, ...(e ? { was: e } : {}) })
   }
-  const stale = [...entries.keys()].filter((k) => !live.has(k))
+  const stale = [...entries.keys()].filter(k => !live.has(k))
   return { unverified, stale, malformed, entries }
 }
 
 /** Drop entries for strings that no longer exist. Needs no book: nothing is verified. */
 export function pruneLock(file: LockFile, items: LockItem[]): LockFile {
-  const live = new Set(items.map((i) => i.key))
+  const live = new Set(items.map(i => i.key))
   return {
     ...file,
-    entries: Object.fromEntries(Object.entries(file.entries ?? {}).filter(([k]) => live.has(k))),
+    entries: Object.fromEntries(Object.entries(file.entries ?? {}).filter(([k]) => live.has(k)))
   }
 }

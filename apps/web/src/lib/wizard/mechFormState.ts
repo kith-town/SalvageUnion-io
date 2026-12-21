@@ -57,7 +57,7 @@ export const EMPTY_MECH_FORM_STATE: MechWizardFormState = {
   modules: [],
   cargoLots: [],
   quirk: '',
-  appearance: '',
+  appearance: ''
 }
 
 /** One of a chassis's printed patterns: a name and its loadout. */
@@ -75,12 +75,8 @@ export function withPatternPrefill(
     ...form,
     patternName: pattern.name,
     name: form.name.trim() === '' ? pattern.name : form.name,
-    systems: pattern.systems.flatMap((s) =>
-      new Array<string>(s.count ?? 1).fill(nameToSlug(s.name))
-    ),
-    modules: pattern.modules.flatMap((m) =>
-      new Array<string>(m.count ?? 1).fill(nameToSlug(m.name))
-    ),
+    systems: pattern.systems.flatMap(s => new Array<string>(s.count ?? 1).fill(nameToSlug(s.name))),
+    modules: pattern.modules.flatMap(m => new Array<string>(m.count ?? 1).fill(nameToSlug(m.name)))
   }
 }
 
@@ -99,7 +95,7 @@ export function leftoverScrapSplit(
   const cap = mechMaxCargo({
     chassisRef: form.chassisName,
     systems: form.systems,
-    modules: form.modules,
+    modules: form.modules
   })
   const stowed = Math.min(left, carrierCargoUsage(form.cargoLots, cap).free)
   return { stowed, banked: left - stowed }
@@ -145,7 +141,7 @@ export function mechFormToUpdatePatch(form: MechWizardFormState): MechWizardPatc
     cargoLots: form.cargoLots,
     quirk: form.quirk.trim() || undefined,
     appearance: form.appearance.trim() || undefined,
-    ...(itemChoices ? { itemChoices } : {}),
+    ...(itemChoices ? { itemChoices } : {})
   }
 }
 
@@ -169,6 +165,6 @@ export function mechFormToCreateInput(form: MechWizardFormState) {
     schemaVersion: 1 as const,
     ...mechFormToUpdatePatch(form),
     conditions: [],
-    ...(partners !== undefined ? { partners } : {}),
+    ...(partners !== undefined ? { partners } : {})
   }
 }

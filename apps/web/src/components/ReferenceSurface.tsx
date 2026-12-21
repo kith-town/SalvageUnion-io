@@ -16,7 +16,7 @@ import { EntitySurfaceProvider } from './index'
 export function ReferenceSurface({
   pageRefs,
   nameRefs,
-  children,
+  children
 }: {
   pageRefs?: PageRefIndex
   nameRefs?: NameRefIndex
@@ -26,7 +26,7 @@ export function ReferenceSurface({
     () => ({
       hrefFor: srdHrefFor,
       ...(pageRefs ? { pageRefs } : {}),
-      ...(nameRefs ? { nameRefs } : {}),
+      ...(nameRefs ? { nameRefs } : {})
     }),
     [pageRefs, nameRefs]
   )

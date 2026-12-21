@@ -23,13 +23,13 @@ async function seed() {
     systems: [],
     modules: [],
     cargoLots: [],
-    conditions: [],
+    conditions: []
   })
   const crawler = await useUnits.getState().create('crawler', {
     schemaVersion: 1 as const,
     name: 'Home Base',
     techLevel: 1,
-    systems: [],
+    systems: []
   })
   return { mech, crawler }
 }
@@ -49,8 +49,8 @@ describe('entityStore.transfer', () => {
       {
         updates: [
           { type: 'crawler', id: crawler.id, patch: { scrapPool: { tl1: 3 } } },
-          { type: 'mech', id: mech.id, patch: { cargoLots: [], name: 'Stripped Mule' } },
-        ],
+          { type: 'mech', id: mech.id, patch: { cargoLots: [], name: 'Stripped Mule' } }
+        ]
       },
       LIVE_SHEET_MANUAL
     )
@@ -68,8 +68,8 @@ describe('entityStore.transfer', () => {
           updates: [
             { type: 'mech', id: mech.id, patch: { name: 'Renamed' } },
             // Invalid: currentSP must be >= 0 — strict parse throws.
-            { type: 'crawler', id: crawler.id, patch: { currentSP: -5 } },
-          ],
+            { type: 'crawler', id: crawler.id, patch: { currentSP: -5 } }
+          ]
         },
         LIVE_SHEET_MANUAL
       )
@@ -88,8 +88,8 @@ describe('entityStore.transfer', () => {
         {
           updates: [
             { type: 'mech', id: mech.id, patch: { name: 'Renamed' } },
-            { type: 'crawler', id: 'no-such-crawler', patch: { scrapPool: {} } },
-          ],
+            { type: 'crawler', id: 'no-such-crawler', patch: { scrapPool: {} } }
+          ]
         },
         LIVE_SHEET_MANUAL
       )

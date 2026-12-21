@@ -36,7 +36,7 @@ const fakeChassis = {
   heatCapacity: 8,
   systemSlots: 3,
   moduleSlots: 2,
-  cargoCapacity: 4,
+  cargoCapacity: 4
 }
 
 function makeMech(overrides: Partial<Mech>): Mech {
@@ -51,7 +51,7 @@ function makeMech(overrides: Partial<Mech>): Mech {
     conditions: [],
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -92,7 +92,7 @@ describe('MechSheet — system/module entity cards', () => {
       'mech',
       mech.id,
       {
-        systemConditions: { [REAL_SYSTEM]: 'damaged' },
+        systemConditions: { [REAL_SYSTEM]: 'damaged' }
       },
       LIVE_SHEET_MANUAL
     )
@@ -115,7 +115,7 @@ describe('MechSheet — system/module entity cards', () => {
       'mech',
       mech.id,
       {
-        moduleConditions: { 'totally-not-a-real-module': 'damaged' },
+        moduleConditions: { 'totally-not-a-real-module': 'damaged' }
       },
       LIVE_SHEET_MANUAL
     )
@@ -124,7 +124,7 @@ describe('MechSheet — system/module entity cards', () => {
   test('a damaged status badge cycles on to destroyed', async () => {
     const mech = makeMech({
       systems: [REAL_SYSTEM],
-      systemConditions: { [REAL_SYSTEM]: 'damaged' },
+      systemConditions: { [REAL_SYSTEM]: 'damaged' }
     })
     const updateSpy = mock(async () => mech)
     render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStubStore(mech, updateSpy)} />)
@@ -138,7 +138,7 @@ describe('MechSheet — system/module entity cards', () => {
       'mech',
       mech.id,
       {
-        systemConditions: { [REAL_SYSTEM]: 'destroyed' },
+        systemConditions: { [REAL_SYSTEM]: 'destroyed' }
       },
       LIVE_SHEET_MANUAL
     )
@@ -167,7 +167,7 @@ describe('MechSheet — a refused item write is handled', () => {
       })
       // One macrotask, so a rejection with no handler has been reported.
       await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0))
+        await new Promise(resolve => setTimeout(resolve, 0))
       })
 
       expect(updateSpy).toHaveBeenCalled()

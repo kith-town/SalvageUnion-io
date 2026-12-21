@@ -25,7 +25,7 @@ describe('installTrustedTypesPolicy', () => {
     )
     installTrustedTypesPolicy({
       trustedTypes: { defaultPolicy: null, createPolicy },
-      location: { origin: ORIGIN },
+      location: { origin: ORIGIN }
     })
     expect(createPolicy).toHaveBeenCalledTimes(1)
     const [name, rules] = createPolicy.mock.calls[0] ?? []
@@ -38,7 +38,7 @@ describe('installTrustedTypesPolicy', () => {
     const createPolicy = mock(() => ({}))
     installTrustedTypesPolicy({
       trustedTypes: { defaultPolicy: {}, createPolicy },
-      location: { origin: ORIGIN },
+      location: { origin: ORIGIN }
     })
     expect(createPolicy).not.toHaveBeenCalled()
   })

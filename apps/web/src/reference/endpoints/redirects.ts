@@ -55,7 +55,7 @@ export function redirectRules(): Array<{ from: string; to: string }> {
       const patternImage = `${page.slice(0, -1)}.og.png`
       for (const oldImage of [
         `${legacyItemHref(schema.id, slug).slice(0, -1)}.og.png`,
-        ogImagePath(schema.id, slug),
+        ogImagePath(schema.id, slug)
       ]) {
         rules.push({ from: oldImage, to: patternImage })
       }
@@ -121,5 +121,5 @@ function body(): string {
 export const redirectsEndpoint: EndpointModule = {
   pattern: '_redirects',
   contentType: 'text/plain; charset=utf-8',
-  body,
+  body
 }

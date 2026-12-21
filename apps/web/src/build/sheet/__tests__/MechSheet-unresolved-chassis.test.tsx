@@ -27,7 +27,7 @@ const fakeMech: Mech = {
   currentEP: 4,
   currentHeat: 6,
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 describe('MechSheet — unresolved chassis (chassis=null)', () => {

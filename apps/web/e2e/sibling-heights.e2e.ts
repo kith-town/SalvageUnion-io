@@ -7,7 +7,7 @@ import {
   describeMismatch,
   findSiblingHeights,
   findSiblingMismatches,
-  findTabSizes,
+  findTabSizes
 } from './_siblingHeights'
 import { setUpTable } from './_table'
 import { expect, test } from './fixtures'
@@ -29,8 +29,8 @@ function heightsOf(within: Locator, selector: string): Promise<{ height: number;
   return within.evaluate(
     (root, sel) =>
       [...root.querySelectorAll(sel)]
-        .filter((el) => el.getBoundingClientRect().height > 0)
-        .map((el) => {
+        .filter(el => el.getBoundingClientRect().height > 0)
+        .map(el => {
           const text = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)
           return { height: Math.round(el.getBoundingClientRect().height), text }
         }),
@@ -62,7 +62,7 @@ test.describe('signed out', { tag: '@pr' }, () => {
   const BAR_ROUTES = [
     { path: at('/'), mode: 'build' },
     { path: at('/patterns/'), mode: 'build' },
-    { path: at('/campaigns/'), mode: 'play' },
+    { path: at('/campaigns/'), mode: 'play' }
   ] as const
 
   test('the Union bar holds one height in Build and in Play', async ({ page }) => {
@@ -84,8 +84,8 @@ test.describe('signed out', { tag: '@pr' }, () => {
           '.su-union-bar__tab, .su-search-field, .su-btn, .su-union-bar__buy, .su-nav-drawer__trigger'
         )
         expect(heights.length, `${path} at ${width}px: nothing measured`).toBeGreaterThan(3)
-        if (new Set(heights.map((c) => c.height)).size > 1) {
-          const controls = heights.map((c) => `${c.height}px "${c.text}"`).join(', ')
+        if (new Set(heights.map(c => c.height)).size > 1) {
+          const controls = heights.map(c => `${c.height}px "${c.text}"`).join(', ')
           failures.push(`${path} at ${width}px, the Union bar: ${controls}`)
         }
         for (const m of await findSiblingMismatches(page, '.su-union-bar'))
@@ -125,7 +125,7 @@ const DOCK = '[data-play-moment] .su-play-moment__dock'
 const EXPECTED: Record<string, readonly string[]> = {
   wide: [BAR, UNITS, ACTIONS],
   Act: [BAR, ACTIONS],
-  Units: [BAR, UNIT_HEADS],
+  Units: [BAR, UNIT_HEADS]
 }
 
 async function playMismatches(page: Page, state: string, beat = false): Promise<string[]> {
@@ -139,7 +139,7 @@ async function playMismatches(page: Page, state: string, beat = false): Promise<
       else if (tab !== null) await page.getByRole('tab', { name: tab }).click()
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       const where = tab === null ? viewport.name : `${viewport.name}, ${tab}`
-      const lines = (EXPECTED[tab ?? 'wide'] ?? []).map((line) =>
+      const lines = (EXPECTED[tab ?? 'wide'] ?? []).map(line =>
         beat && tab === 'Act' && line === ACTIONS ? DOCK : line
       )
       for (const selector of lines) {
@@ -153,8 +153,8 @@ async function playMismatches(page: Page, state: string, beat = false): Promise<
         page.locator(BAR),
         ':scope > .su-badge-stamp, :scope > .su-btn, .su-seg'
       )
-      if (new Set(bar.map((c) => c.height)).size > 1) {
-        const controls = bar.map((c) => `${c.height}px "${c.text}"`).join(', ')
+      if (new Set(bar.map(c => c.height)).size > 1) {
+        const controls = bar.map(c => `${c.height}px "${c.text}"`).join(', ')
         failures.push(`Play, ${state}, at ${where}, the bar: ${controls}`)
       }
       // The phone's other tab is hidden, so its lines measure nothing there.
@@ -174,7 +174,7 @@ async function playMismatches(page: Page, state: string, beat = false): Promise<
 }
 
 test('Play: the bar, unit boxes and action rows share one height', { tag: '@pr' }, async ({
-  page,
+  page
 }) => {
   test.setTimeout(8 * 60_000)
   await setUpTable(page)

@@ -32,7 +32,7 @@ const mech: Mech = mechFixture({
   systems: ['automated-weapon-turret'],
   currentSP: 5,
   currentEP: 4,
-  currentHeat: 1,
+  currentHeat: 1
 })
 
 function renderPilot(props: { readOnly: boolean; live: boolean }) {
@@ -66,7 +66,7 @@ const press = async (name: string | RegExp) => {
     fireEvent.click(screen.getByRole('button', { name }))
   })
 }
-const patches = (update: ReturnType<typeof mock>) => update.mock.calls.map((call) => call[2])
+const patches = (update: ReturnType<typeof mock>) => update.mock.calls.map(call => call[2])
 
 describe('a pilot’s sheet in Read', () => {
   test('HP and AP step for whoever may write it, and the change says itself with Undo', async () => {
@@ -81,7 +81,7 @@ describe('a pilot’s sheet in Read', () => {
       fireEvent.click(undo[0] as HTMLElement)
     })
     // Undo writes back the value the run started from.
-    expect(patches(update).some((p) => p.currentHP === 7 || p.currentAP === 3)).toBe(true)
+    expect(patches(update).some(p => p.currentHP === 7 || p.currentAP === 3)).toBe(true)
   })
 
   test('a sheet the viewer may not write is a read-out', () => {

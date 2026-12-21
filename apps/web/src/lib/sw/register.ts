@@ -192,7 +192,7 @@ export function keepCheckingForUpdates(
     every = (tick: () => void, ms: number) => {
       const id = setInterval(tick, ms)
       return () => clearInterval(id)
-    },
+    }
   }: {
     now?: () => number
     every?: (tick: () => void, ms: number) => () => void

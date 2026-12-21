@@ -13,7 +13,7 @@ import {
   createRoute,
   createRouter,
   Outlet,
-  RouterProvider,
+  RouterProvider
 } from '@tanstack/react-router'
 import { render, screen } from '@testing-library/react'
 import { cockpitPath } from 'game-domain/entityKinds'
@@ -34,14 +34,14 @@ function underAppRouter(page: ReactNode) {
       <EntitySurfaceProvider value={{ linkAs: AppLink }}>
         <Outlet />
       </EntitySurfaceProvider>
-    ),
+    )
   })
   const home = createRoute({ getParentRoute: () => root, path: '/', component: () => page })
   const play = createRoute({ getParentRoute: () => root, path: '/pilots/$id/play' })
   const router = createRouter({
     routeTree: root.addChildren([home, play]),
     rewrite: APP_REWRITE,
-    history: createMemoryHistory({ initialEntries: [appPath('/')] }),
+    history: createMemoryHistory({ initialEntries: [appPath('/')] })
   })
   return (
     <SyncContext.Provider value={SIGNED_OUT}>

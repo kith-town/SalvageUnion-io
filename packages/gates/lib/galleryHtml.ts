@@ -87,7 +87,7 @@ function card(page: GallerySection['pages'][number], run: GalleryRun): string {
     <span class="shot__name">${escapeHtml(page.name)}</span>
     <span class="shot__path">${escapeHtml(page.path)}</span>
     <p>${escapeHtml(page.note)}</p>
-    <span class="chips">${chips.map((c) => `<span class="chip">${escapeHtml(c)}</span>`).join('')}</span>
+    <span class="chips">${chips.map(c => `<span class="chip">${escapeHtml(c)}</span>`).join('')}</span>
   </div>
 </li>`
 }
@@ -111,17 +111,17 @@ function ogCard(page: GallerySection['pages'][number], og: OgMeta | undefined): 
 /** The gallery page for one run. */
 export function renderGallery(result: GalleryResult, run: GalleryRun): string {
   const sections = result.sections
-    .map((section) => ({
+    .map(section => ({
       ...section,
-      pages: section.pages.filter((p) => result.shot.has(pageSlug(p))),
+      pages: section.pages.filter(p => result.shot.has(pageSlug(p)))
     }))
-    .filter((section) => section.pages.length > 0)
+    .filter(section => section.pages.length > 0)
   const total = sections.reduce((n, s) => n + s.pages.length, 0)
-  const ogPages = sections.flatMap((s) => s.pages).filter((p) => !p.signedIn)
+  const ogPages = sections.flatMap(s => s.pages).filter(p => !p.signedIn)
   const title = run.pr ? `PR #${run.pr} gallery` : 'Gallery'
   const failures = result.failures.length
     ? `<section class="fail" aria-label="Not captured"><strong>${result.failures.length} not captured</strong><ul>${result.failures
-        .map((f) => `<li>${escapeHtml(f)}</li>`)
+        .map(f => `<li>${escapeHtml(f)}</li>`)
         .join('')}</ul></section>`
     : ''
   return `<!doctype html>
@@ -147,15 +147,15 @@ export function renderGallery(result: GalleryResult, run: GalleryRun): string {
 <main>
   ${failures}
   <ul class="jump" aria-label="Sections">${sections
-    .map((s) => `<li><a href="#${s.id}">${escapeHtml(s.title)}</a></li>`)
+    .map(s => `<li><a href="#${s.id}">${escapeHtml(s.title)}</a></li>`)
     .join('')}<li><a href="#og">Link previews</a></li></ul>
   ${sections
     .map(
-      (s) => `<section id="${s.id}" aria-labelledby="h-${s.id}">
+      s => `<section id="${s.id}" aria-labelledby="h-${s.id}">
     <div class="band" style="background:${s.tone}"></div>
     <h2 id="h-${s.id}">${escapeHtml(s.title)} <small>${s.pages.length} ${s.pages.length === 1 ? 'page' : 'pages'}</small></h2>
     <p>${escapeHtml(s.intro)}</p>
-    <ul class="shots">${s.pages.map((p) => card(p, run)).join('\n')}</ul>
+    <ul class="shots">${s.pages.map(p => card(p, run)).join('\n')}</ul>
   </section>`
     )
     .join('\n')}
@@ -163,7 +163,7 @@ export function renderGallery(result: GalleryResult, run: GalleryRun): string {
     <div class="band" style="background:var(--ink)"></div>
     <h2 id="h-og">Link previews <small>${ogPages.length} pages</small></h2>
     <p>What each page unfurls as in a chat client: its og:image (1200 × 630), og:title and og:description.</p>
-    <ul class="ogs">${ogPages.map((p) => ogCard(p, result.og.get(pageSlug(p)))).join('\n')}</ul>
+    <ul class="ogs">${ogPages.map(p => ogCard(p, result.og.get(pageSlug(p)))).join('\n')}</ul>
   </section>
   <p class="foot">${total} pages. Salvage Union is copyrighted by Leyline Press; Workshop Manual images are used with special permission from Leyline Press.</p>
 </main>

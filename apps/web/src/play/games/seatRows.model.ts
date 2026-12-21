@@ -75,7 +75,7 @@ export function pilotMechIds(listing: Listing, vitals?: Vitals): Map<string, str
     if (id !== null) holder.set(id, m.ownerId)
   }
   return pilotMechs(
-    listing.pilots.flatMap((p) => {
+    listing.pilots.flatMap(p => {
       const id = linkId(p)
       if (id === null) return []
       const boarded = aboard.get(p._id)
@@ -84,11 +84,11 @@ export function pilotMechIds(listing: Listing, vitals?: Vitals): Map<string, str
           id,
           ownerId: p.ownerId,
           boarded: boarded !== undefined,
-          mechId: boarded ?? linked.get(id) ?? null,
-        },
+          mechId: boarded ?? linked.get(id) ?? null
+        }
       ]
     }),
-    (id) => holder.get(id)
+    id => holder.get(id)
   )
 }
 
@@ -119,7 +119,7 @@ export function seatRows(
       // The sheet route resolves an app id, a pre-gen's body id or a row id alike.
       href: sheetPath('pilot', id ?? pilot._id),
       mech,
-      mechHref: mech === null || mechId === undefined ? null : sheetPath('mech', mechId),
+      mechHref: mech === null || mechId === undefined ? null : sheetPath('mech', mechId)
     }
   }
   const unitOf = (pilot: Listing['pilots'][number]): string => {
@@ -130,7 +130,7 @@ export function seatRows(
   const rows: SeatRow[] = []
   const ordered = [...members].sort((a, b) => a.joinedAt - b.joinedAt)
   for (const member of ordered) {
-    const pilots = listing.pilots.filter((p) => p.ownerId === member.userId)
+    const pilots = listing.pilots.filter(p => p.ownerId === member.userId)
     const role = member.mediator ? 'Mediator' : 'Player'
     const who = member.userId === viewerId ? `${member.displayName} (you)` : member.displayName
     if (pilots.length === 0) {
@@ -140,7 +140,7 @@ export function seatRows(
         who,
         unit: member.mediator ? playGamesCopy('runsTheTable') : playGamesCopy('noPilotYet'),
         pilot: null,
-        hp: null,
+        hp: null
       })
       continue
     }
@@ -151,11 +151,11 @@ export function seatRows(
         who,
         unit: unitOf(pilot),
         pilot: pilotOf(pilot),
-        hp: hp.get(pilot._id) ?? null,
+        hp: hp.get(pilot._id) ?? null
       })
     }
   }
-  const open = listing.pilots.filter((p) => p.ownerId === null)
+  const open = listing.pilots.filter(p => p.ownerId === null)
   for (const pilot of open) {
     const callsign = pilotLabel(pilot.body as Record<string, unknown> | null)
     rows.push({
@@ -164,7 +164,7 @@ export function seatRows(
       who: callsign,
       unit: playGamesCopy('waitingForAPlayer'),
       pilot: { ...pilotOf(pilot), name: callsign },
-      hp: hp.get(pilot._id) ?? null,
+      hp: hp.get(pilot._id) ?? null
     })
   }
   return { rows, claimed: listing.pilots.length - open.length, total: listing.pilots.length }

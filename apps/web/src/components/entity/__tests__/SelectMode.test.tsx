@@ -25,7 +25,7 @@ function renderToggle(selected: boolean) {
         role: 'toggle',
         selected,
         onSelect: () => picks.push(1),
-        label: 'Pick Salvaging Drill',
+        label: 'Pick Salvaging Drill'
       }}
     />
   )

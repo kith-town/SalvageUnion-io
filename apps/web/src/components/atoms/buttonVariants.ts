@@ -57,7 +57,7 @@ const VARIANT = {
   quiet: 'su-btn--quiet',
   /** Paper on a DASHED ink edge: the pencil control on an editable line
    *  (dashed means editable, as the HOMEBREW stamp is dashed). */
-  pencil: 'su-btn--pencil',
+  pencil: 'su-btn--pencil'
 } as const
 
 const SURFACE = {
@@ -67,7 +67,7 @@ const SURFACE = {
   // variant the HUD uses) is the compound selector
   // `.su-btn--instrument.su-btn--ghost` in `partials/button.css`, whose two-class
   // specificity beats plain `.su-btn--ghost` without relying on source order.
-  instrument: `su-btn--instrument ${capsLabel()}`,
+  instrument: `su-btn--instrument ${capsLabel()}`
 } as const
 
 // The canonical size ladder (styles/sizing.ts) — full / compact / mini.
@@ -84,7 +84,7 @@ const SIZE = {
    */
   mini: `su-btn--mini ${capsLabel({ size: 'badge', weight: 'semibold' })}`,
   /** The SQUARE icon-only rung — a glyph with no label. */
-  iconOnly: 'su-btn--icon-only',
+  iconOnly: 'su-btn--icon-only'
 } as const
 
 export type ButtonVariantProps = {

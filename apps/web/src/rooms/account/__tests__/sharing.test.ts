@@ -25,7 +25,7 @@ const pattern = (id: string, name = 'Tow Rig') => ({
   chassisRef: 'iron-mongrel',
   systems: [],
   modules: [],
-  createdAt: new Date(AT).toISOString(),
+  createdAt: new Date(AT).toISOString()
 })
 
 const GAME = 'g1'
@@ -36,7 +36,7 @@ describe('the Shelf records', () => {
     room.sharing.putRecord(PLAYER, 'patterns', pattern('pat1'), AT)
     room.sharing.putRecord(PLAYER, 'patterns', pattern('pat1', 'Renamed'), AT + 1)
     expect(room.shelf.records(PLAYER, 'patterns')).toEqual([
-      { appId: 'pat1', body: pattern('pat1', 'Renamed') },
+      { appId: 'pat1', body: pattern('pat1', 'Renamed') }
     ])
     room.sharing.removeRecord(PLAYER, 'patterns', 'pat1')
     room.sharing.removeRecord(PLAYER, 'patterns', 'pat1')
@@ -64,7 +64,7 @@ describe('the Shelf records', () => {
     room.sharing.putRecord(PLAYER, 'npcTray', { id: 'n1', name: 'Scav' }, AT)
     expect(() => room.sharing.putRecord(PLAYER, 'npcTray', { id: 'n2' }, AT)).toThrow()
     expect(room.shelf.records(PLAYER, 'npcTray')).toEqual([
-      { appId: 'n1', body: { id: 'n1', name: 'Scav' } },
+      { appId: 'n1', body: { id: 'n1', name: 'Scav' } }
     ])
   })
 })
@@ -85,23 +85,23 @@ describe('who may read a pattern', () => {
           visibility: 'link',
           gameId: null,
           builtCount: 0,
-          homebrew: true,
-        },
-      },
+          homebrew: true
+        }
+      }
     ])
-    expect(shelfPublished(room.shelf.store).homebrew.map((p) => p.appId)).toEqual(['pat1'])
+    expect(shelfPublished(room.shelf.store).homebrew.map(p => p.appId)).toEqual(['pat1'])
 
     room.sharing.setPatternVisibility(PLAYER, 'pat1', 'game', GAME, AT)
     const published = shelfPublished(room.shelf.store)
     expect(published.homebrew).toEqual([])
     expect(published.sheets).toEqual([])
     expect(published.crew).toEqual([
-      expect.objectContaining({ appId: 'pat1', gameId: 'g1', ownerId: PLAYER }),
+      expect.objectContaining({ appId: 'pat1', gameId: 'g1', ownerId: PLAYER })
     ])
     expect(room.sharing.patternSharing(PLAYER)[0]?.sharing).toMatchObject({
       visibility: 'game',
       gameId: 'g1',
-      homebrew: false,
+      homebrew: false
     })
 
     room.sharing.setPatternVisibility(PLAYER, 'pat1', 'private', null, AT)
@@ -136,7 +136,7 @@ describe('who may read a pattern', () => {
     const room = shelf()
     room.sharing.putRecord(PLAYER, 'patterns', pattern('pat1'), AT)
     const mine = shelfSnapshot(room, PLAYER)
-    expect(mine.type === 'snapshot' && mine.records.sharing?.map((r) => r.appId)).toEqual(['pat1'])
+    expect(mine.type === 'snapshot' && mine.records.sharing?.map(r => r.appId)).toEqual(['pat1'])
     const theirs = shelfSnapshot(room, STRANGER)
     expect(theirs.type === 'snapshot' && theirs.records.sharing).toBeUndefined()
   })
@@ -147,7 +147,7 @@ describe('sharing a sheet by link', () => {
     const room = shelf()
     expect(room.sharing.setPublic(PLAYER, 'pilot', 'p1', true)).toBe(true)
     expect(room.shelf.store.unit('p1')?.publicRead).toBe(true)
-    expect(shelfPublished(room.shelf.store).sheets.map((s) => s.appId)).toEqual(['p1'])
+    expect(shelfPublished(room.shelf.store).sheets.map(s => s.appId)).toEqual(['p1'])
     room.sharing.setPublic(PLAYER, 'pilot', 'p1', false)
     expect(shelfPublished(room.shelf.store).sheets).toEqual([])
   })

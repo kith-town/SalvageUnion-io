@@ -27,7 +27,7 @@ export function PlayActionEntry({
   entry,
   play,
   actions,
-  moment,
+  moment
 }: {
   entry: ListEntry
   play: Play
@@ -50,7 +50,7 @@ export function PlayActionEntry({
               return {
                 current: resolveGauge(fresh.currentHeat, cap),
                 cap,
-                scale: actions.heatScale,
+                scale: actions.heatScale
               }
             })()
           : NO_HEAT
@@ -79,7 +79,7 @@ export function PlayActionEntry({
               store: actions.store,
               pilot: actions.pilot,
               mech: actions.mech,
-              crawler: actions.crawler,
+              crawler: actions.crawler
             },
             entry.action
           )}

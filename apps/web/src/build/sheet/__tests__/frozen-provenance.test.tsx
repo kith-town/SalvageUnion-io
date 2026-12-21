@@ -33,7 +33,7 @@ const basePilotInput = {
   keepsake: 'A compass.',
   appearance: 'Tall.',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 beforeEach(() => {

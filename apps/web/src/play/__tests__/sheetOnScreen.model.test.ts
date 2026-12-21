@@ -18,13 +18,13 @@ describe('sheetChoiceSections (play.md §18)', () => {
         c('pilot', 'p2', 'Rook'),
         c('pilot', 'p1', 'Wren', true),
         c('mech', 'm2', 'Mule'),
-        c('pilot', 'p3', 'Mags'),
+        c('pilot', 'p3', 'Mags')
       ],
       'p1'
     )
-    expect(sections.map((s) => s.map((x) => x.name))).toEqual([
+    expect(sections.map(s => s.map(x => x.name))).toEqual([
       ['Wren', 'Atlas'],
-      ['Mags', 'Rook', 'Mule', 'Tenacity'],
+      ['Mags', 'Rook', 'Mule', 'Tenacity']
     ])
   })
 
@@ -52,8 +52,8 @@ describe('partnerChoices (companions, play.md §18)', () => {
         partners: [
           { id: 'pt-1', hostRef: 'mecha-companion', hostSchema: 'equipment', name: 'Custos' },
           { id: 'pt-2' },
-          null,
-        ],
+          null
+        ]
       },
       true
     )
@@ -63,8 +63,8 @@ describe('partnerChoices (companions, play.md §18)', () => {
         id: 'pt-1',
         name: 'Custos',
         yours: true,
-        host: { kind: 'pilot', id: 'p1' },
-      },
+        host: { kind: 'pilot', id: 'p1' }
+      }
     ])
   })
 
@@ -76,10 +76,10 @@ describe('partnerChoices (companions, play.md §18)', () => {
           { kind: 'pilot', id: 'p1', partners: [{ id: 'pt-1', hostRef: 'x', name: 'Custos' }] },
           true
         ),
-        c('pilot', 'p1', 'Wren', true),
+        c('pilot', 'p1', 'Wren', true)
       ],
       'p1'
     )
-    expect(sections[0]?.map((x) => x.kind)).toEqual(['pilot', 'partner'])
+    expect(sections[0]?.map(x => x.kind)).toEqual(['pilot', 'partner'])
   })
 })

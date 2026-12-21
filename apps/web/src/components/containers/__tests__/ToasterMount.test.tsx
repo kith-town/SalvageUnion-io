@@ -92,10 +92,8 @@ describe('ToasterMount (chrome K5)', () => {
       toast('Removed Hydraulic Crusher.', { action: { label: 'Undo', onClick: () => {} } })
     })
     await screen.findByText('Removed Hydraulic Crusher.')
-    const open = toast.getToasts().filter((t) => !('dismiss' in t && t.dismiss))
-    expect(open.map((t) => (t as { title?: unknown }).title)).toEqual([
-      'Removed Hydraulic Crusher.',
-    ])
+    const open = toast.getToasts().filter(t => !('dismiss' in t && t.dismiss))
+    expect(open.map(t => (t as { title?: unknown }).title)).toEqual(['Removed Hydraulic Crusher.'])
   })
 
   test('over a dialog on a phone, toasts held at the top stand at the foot (r7 A4)', async () => {
@@ -104,7 +102,7 @@ describe('ToasterMount (chrome K5)', () => {
       ...realMatch(query),
       matches: query === 'not (width >= 40rem)',
       addEventListener: () => {},
-      removeEventListener: () => {},
+      removeEventListener: () => {}
     })) as typeof window.matchMedia
     let release = () => {}
     try {

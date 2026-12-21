@@ -20,9 +20,9 @@ const serverMocks = await installServerMocks({
       useAdminMetrics: () => {
         asked++
         return metrics
-      },
-    }),
-  },
+      }
+    })
+  }
 })
 afterAll(() => serverMocks.restore())
 
@@ -39,7 +39,7 @@ const TOTALS = {
   games: 9,
   sharedGames: 5,
   botGuilds: 3,
-  botGuildsThisWeek: 2,
+  botGuildsThisWeek: 2
 }
 
 function renderAs(status: 'live' | 'signedOut' | 'offline') {
@@ -91,21 +91,21 @@ describe('the metrics page', () => {
       weeks: [
         {
           weekStart: Date.UTC(2026, 10, 16),
-          counts: { 'downtime:game': 4, 'bot:su roll': 17, 'session:game': 2, custom: 1 },
+          counts: { 'downtime:game': 4, 'bot:su roll': 17, 'session:game': 2, custom: 1 }
         },
-        { weekStart: Date.UTC(2026, 10, 9), counts: { 'downtime:solo': 6, 'bot:su roll': 3 } },
-      ],
+        { weekStart: Date.UTC(2026, 10, 9), counts: { 'downtime:solo': 6, 'bot:su roll': 3 } }
+      ]
     } as AdminMetrics
     renderAs('live')
     const table = within(screen.getByRole('table'))
-    const heads = table.getAllByRole('columnheader').map((th) => th.textContent)
+    const heads = table.getAllByRole('columnheader').map(th => th.textContent)
     expect(heads[0]).toBe('Week of')
     expect(heads[1]).toMatch(/16/)
     expect(heads[2]).toMatch(/9/)
     const row = (name: string) =>
       within(table.getByRole('rowheader', { name }).closest('tr') as HTMLElement)
         .getAllByRole('cell')
-        .map((td) => td.textContent)
+        .map(td => td.textContent)
     // A week that did not tally a key reads 0.
     expect(row('/su roll')).toEqual(['17', '3'])
     expect(row('Downtime at a Game')).toEqual(['4', '0'])

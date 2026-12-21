@@ -8,7 +8,7 @@ import {
   patternCopy,
   patternFromMech,
   patternLoadout,
-  savedPatternHref,
+  savedPatternHref
 } from '../patterns'
 
 /**
@@ -24,7 +24,7 @@ const towRig = MechPatternSchema.parse({
   systems: ['rigging-arm', 'transport-hold'],
   modules: ['comms-module'],
   notes: 'Rig first, rivet later.',
-  createdAt: FIXTURE_NOW,
+  createdAt: FIXTURE_NOW
 })
 
 describe('saving a mech as a pattern', () => {
@@ -37,8 +37,8 @@ describe('saving a mech as a pattern', () => {
       currentSP: 2,
       currentHeat: 5,
       cargoLots: [
-        { id: 'lot-1', kind: 'unit', name: 'scrap', cat: 'SEALED', units: 2, code: 'SCR' },
-      ],
+        { id: 'lot-1', kind: 'unit', name: 'scrap', cat: 'SEALED', units: 2, code: 'SCR' }
+      ]
     })
     const input = patternFromMech(mech, { name: '  Tow Rig ', notes: '  Hauls wrecks. ' })
 
@@ -48,7 +48,7 @@ describe('saving a mech as a pattern', () => {
       chassisRef: 'scrapper',
       systems: ['rigging-arm'],
       modules: ['comms-module'],
-      notes: 'Hauls wrecks.',
+      notes: 'Hauls wrecks.'
     })
   })
 
@@ -68,7 +68,7 @@ describe('building a mech from a pattern', () => {
       modules: ['comms-module'],
       cargoLots: [],
       conditions: [],
-      sourcePattern: 'pat-tow-rig',
+      sourcePattern: 'pat-tow-rig'
     })
     expect(input).not.toHaveProperty('currentSP')
     expect(input).not.toHaveProperty('currentEP')
@@ -93,8 +93,8 @@ describe('copying a pattern to your Training Bay', () => {
 describe('a pattern in the reference shapes', () => {
   test('resolves its loadout by slug and counts its slots', () => {
     const { systems, modules } = patternLoadout(towRig)
-    expect(systems.map((s) => s.name)).toEqual(['Rigging Arm', 'Transport Hold'])
-    expect(modules.map((m) => m.name)).toEqual(['Comms Module'])
+    expect(systems.map(s => s.name)).toEqual(['Rigging Arm', 'Transport Hold'])
+    expect(modules.map(m => m.name)).toEqual(['Comms Module'])
     expect(loadoutSlots(towRig)).toMatchObject({ systemSlotsUsed: 4, moduleSlotsUsed: 1 })
   })
 
@@ -107,7 +107,7 @@ describe('a pattern in the reference shapes', () => {
     expect(asReferencePattern(towRig)).toEqual({
       name: 'Tow Rig',
       systems: [{ name: 'Rigging Arm' }, { name: 'Transport Hold' }],
-      modules: [{ name: 'Comms Module' }],
+      modules: [{ name: 'Comms Module' }]
     })
   })
 

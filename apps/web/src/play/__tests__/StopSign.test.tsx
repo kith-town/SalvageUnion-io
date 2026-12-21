@@ -17,7 +17,7 @@ function sign(over: Partial<StopSign> = {}) {
     show: () => {
       shown += 1
     },
-    ...over,
+    ...over
   } as StopSign
   return { value, shown: () => shown }
 }
@@ -33,10 +33,10 @@ function hold() {
       },
       clear: () => {
         due = null
-      },
+      }
     },
     elapse: () => due?.(),
-    waiting: () => due !== null,
+    waiting: () => due !== null
   }
 }
 

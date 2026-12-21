@@ -26,22 +26,22 @@ describe('getItemStaticPaths', () => {
   it('emits no item pages for meta schemas', () => {
     const metaIds = new Set(
       getSchemaCatalog()
-        .schemas.filter((s) => s.meta)
-        .map((s) => s.id)
+        .schemas.filter(s => s.meta)
+        .map(s => s.id)
     )
     expect(metaIds.size).toBeGreaterThan(0)
-    const offenders = itemPaths.filter((p) => metaIds.has(p.params.schemaId))
+    const offenders = itemPaths.filter(p => metaIds.has(p.params.schemaId))
     expect(offenders).toHaveLength(0)
   })
 
   it('every item page has a parent schema listing page (no orphan breadcrumbs)', () => {
-    const listedSchemaIds = new Set(schemaPaths.map((p) => p.params.schemaId))
-    const orphans = itemPaths.filter((p) => !listedSchemaIds.has(p.params.schemaId))
+    const listedSchemaIds = new Set(schemaPaths.map(p => p.params.schemaId))
+    const orphans = itemPaths.filter(p => !listedSchemaIds.has(p.params.schemaId))
     expect(orphans).toHaveLength(0)
   })
 
   it('still emits item pages for every entity schema with data', () => {
-    const itemSchemaIds = new Set(itemPaths.map((p) => p.params.schemaId))
+    const itemSchemaIds = new Set(itemPaths.map(p => p.params.schemaId))
     // Spot-check the big entity schemas are all present.
     for (const id of ['chassis', 'systems', 'modules', 'equipment', 'roll-tables']) {
       expect(itemSchemaIds.has(id)).toBe(true)
@@ -50,7 +50,7 @@ describe('getItemStaticPaths', () => {
 
   it("names a glossary page as the glossary spells it, for the words CSS can't reach", () => {
     const bioTitan = itemPaths.find(
-      (p) => p.params.schemaId === 'keywords' && p.params.itemId === 'bio-titan'
+      p => p.params.schemaId === 'keywords' && p.params.itemId === 'bio-titan'
     )
     expect(bioTitan?.props.itemName).toBe('Bio-titan')
   })

@@ -48,20 +48,20 @@ const START_HERE_STEPS: readonly (StartHereStep & { key: SheetKind })[] = [
     key: 'pilot',
     title: compositionsCopy('createAPilot'),
     tone: 'pilot',
-    body: compositionsCopy('pickAClassAndYour'),
+    body: compositionsCopy('pickAClassAndYour')
   },
   {
     key: 'mech',
     title: compositionsCopy('createAMech'),
     tone: 'mech',
-    body: compositionsCopy('chooseAChassisAndPattern'),
+    body: compositionsCopy('chooseAChassisAndPattern')
   },
   {
     key: 'crawler',
     title: compositionsCopy('joinOrMakeACrawler'),
     tone: 'crawler',
-    body: compositionsCopy('yourCrewSharesOneUnion'),
-  },
+    body: compositionsCopy('yourCrewSharesOneUnion')
+  }
 ]
 
 type StartHereProps = {
@@ -84,7 +84,7 @@ type StartHereProps = {
 const STEPS = {
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 /** The step's frame in its band's colour, through the one hook that colours a frame (R38). */
@@ -94,7 +94,7 @@ const frameIn = (band: string) =>
 function StepFace({
   step,
   index,
-  numbered,
+  numbered
 }: {
   step: StartHereStep
   index: number
@@ -157,7 +157,7 @@ export function StartHere({
   steps = START_HERE_STEPS,
   title = compositionsCopy('startHere'),
   numbered = true,
-  anchors = {},
+  anchors = {}
 }: StartHereProps) {
   return (
     <SlabSection title={title} id={id} as="h2" className="su-start-here" page>

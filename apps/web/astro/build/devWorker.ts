@@ -37,11 +37,11 @@ export function devWorker(): AstroIntegration {
             '--config',
             'wrangler.jsonc',
             '--persist-to',
-            DEV_STATE,
+            DEV_STATE
           ],
           { cwd: APP_DIR, stdio: ['ignore', 'inherit', 'inherit'] }
         )
-      },
-    },
+      }
+    }
   }
 }

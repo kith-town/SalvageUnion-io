@@ -18,7 +18,7 @@ const opponent = (
   name: id,
   maxHp,
   statKind: refSchema === 'npcs' ? 'hp' : 'sp',
-  ...extra,
+  ...extra
 })
 
 const encounter = (opposition: EncounterOpponent[], groups: Encounter['groups'] = []) =>
@@ -31,7 +31,7 @@ const encounter = (opposition: EncounterOpponent[], groups: Encounter['groups'] 
     tables: [],
     notes: '',
     createdAt: NOW,
-    updatedAt: NOW,
+    updatedAt: NOW
   }) as Encounter
 
 describe('threatRead (Core Book p.255)', () => {
@@ -41,7 +41,7 @@ describe('threatRead (Core Book p.255)', () => {
         [
           opponent('mule', 'chassis', 'mule', 10),
           opponent('tank', 'vehicles', 'tank', 12),
-          opponent('raider', 'npcs', 'raider', 3, { groupId: 'later' }),
+          opponent('raider', 'npcs', 'raider', 3, { groupId: 'later' })
         ],
         [{ id: 'later', name: 'Later', wave: 2 }]
       ),
@@ -54,26 +54,26 @@ describe('threatRead (Core Book p.255)', () => {
       sp: 22,
       hp: 3,
       outnumbered: 'opposition',
-      tech: 'higher',
+      tech: 'higher'
     })
   })
 
   test('the crew is outnumbered by more in the first wave; level Tech reads as neither', () => {
-    const many = ['a', 'b', 'c'].map((id) => opponent(id, 'chassis', 'mule', 10))
+    const many = ['a', 'b', 'c'].map(id => opponent(id, 'chassis', 'mule', 10))
     expect(encounterThreat(encounter(many), { size: 2, techLevel: 1 })).toMatchObject({
       outnumbered: 'crew',
-      tech: null,
+      tech: null
     })
     expect(encounterThreat(encounter(many), { size: 3, techLevel: 2 })).toMatchObject({
       outnumbered: null,
-      tech: 'lower',
+      tech: 'lower'
     })
   })
 
   test('no Tech Level when nothing fielded has one', () => {
     const read = encounterThreat(encounter([opponent('r', 'npcs', 'raider', 3)]), {
       size: 4,
-      techLevel: 1,
+      techLevel: 1
     })
     expect(read.techLevels).toBeNull()
     expect(read.tech).toBeNull()
@@ -101,8 +101,8 @@ describe('spoilsOf (Core Book p.246, 269)', () => {
     const [spoil] = spoilsOf(
       encounter([
         opponent('m', 'chassis', 'mule', 10, {
-          userPattern: { name: 'Mine', systems: ['floodlights'], modules: [] },
-        }),
+          userPattern: { name: 'Mine', systems: ['floodlights'], modules: [] }
+        })
       ])
     )
     expect(spoil?.kind === 'mech' && spoil.systems).toEqual(['Floodlights'])
@@ -145,8 +145,8 @@ describe('a designed NPC’s spoils', () => {
       encounter([
         opponent('lurker', 'npcs', '', 39, {
           statKind: 'sp',
-          built: { ...built, kind: 'bio-titans' },
-        }),
+          built: { ...built, kind: 'bio-titans' }
+        })
       ])
     )
     expect(spoils).toMatchObject([{ kind: 'bio', bioSalvage: 39 }])

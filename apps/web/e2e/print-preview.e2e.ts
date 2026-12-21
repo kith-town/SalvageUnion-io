@@ -60,8 +60,8 @@ test.describe('sheet print preview', () => {
     // No name or masthead label is cut on paper.
     const cut = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('.su-entity-mini__name, .su-strip__label')]
-        .filter((el) => el.getClientRects().length > 0 && el.scrollWidth > el.clientWidth + 1)
-        .map((el) => el.textContent)
+        .filter(el => el.getClientRects().length > 0 && el.scrollWidth > el.clientWidth + 1)
+        .map(el => el.textContent)
     )
     expect(cut).toEqual([])
 
@@ -71,7 +71,7 @@ test.describe('sheet print preview', () => {
   })
 
   test('prints on two Letter pages: TP with its number, every ability title whole (r8 F2)', async ({
-    page,
+    page
   }) => {
     await page.setViewportSize({ width: 816, height: 1056 })
     await page.emulateMedia({ media: 'print' })
@@ -81,20 +81,20 @@ test.describe('sheet print preview', () => {
     // No title breaks inside a word: each word of a Mini's name is one box.
     const broken = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('.su-entity-mini__name')]
-        .filter((el) => el.getClientRects().length > 0)
-        .flatMap((el) => {
+        .filter(el => el.getClientRects().length > 0)
+        .flatMap(el => {
           const text = el.firstChild
           if (!(text instanceof Text)) return []
           const words = [...(text.data.matchAll(/\S+/g) ?? [])]
           return words
-            .filter((word) => {
+            .filter(word => {
               const range = document.createRange()
               range.setStart(text, word.index ?? 0)
               range.setEnd(text, (word.index ?? 0) + word[0].length)
-              const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
+              const lines = new Set([...range.getClientRects()].map(r => Math.round(r.top)))
               return lines.size > 1
             })
-            .map((word) => word[0])
+            .map(word => word[0])
         })
     )
     expect(broken).toEqual([])

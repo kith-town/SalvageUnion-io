@@ -18,15 +18,15 @@ let shared: readonly string[] = []
 function changed(): void {
   shared = [
     ...new Set(
-      [...held.values()].flatMap((units) => [...units].flatMap(([id, on]) => (on ? [id] : [])))
-    ),
+      [...held.values()].flatMap(units => [...units].flatMap(([id, on]) => (on ? [id] : [])))
+    )
   ]
   for (const listener of listeners) listener()
 }
 
 /** A room's snapshot: its scope's units, whole. */
 export function holdSharedByLink(scope: Scope, units: readonly Held[]): void {
-  held.set(scope, new Map(units.map((u) => [u.appId, u.publicRead])))
+  held.set(scope, new Map(units.map(u => [u.appId, u.publicRead])))
   changed()
 }
 

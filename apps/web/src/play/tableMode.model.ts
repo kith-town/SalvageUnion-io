@@ -17,7 +17,7 @@ export const TABLE_ROLL = CORE_MECHANIC_TABLE
 /** The record field each pinned vital writes, as `PlayUnits` writes it. */
 const FIELD = {
   pilot: { HP: 'currentHP', AP: 'currentAP' },
-  mech: { SP: 'currentSP', EP: 'currentEP', Heat: 'currentHeat' },
+  mech: { SP: 'currentSP', EP: 'currentEP', Heat: 'currentHeat' }
 } as const
 
 type TableVital = {
@@ -32,15 +32,15 @@ export type TableUnit = { kind: PinnedUnit['kind']; name: string; vitals: TableV
 
 /** The pinned units, each vital with the field it writes; a vital with none is left out. */
 export function tableUnits(pinned: readonly PinnedUnit[]): TableUnit[] {
-  return pinned.map((unit) => {
+  return pinned.map(unit => {
     const fields: Record<string, string> = FIELD[unit.kind]
     return {
       kind: unit.kind,
       name: unit.name,
-      vitals: unit.vitals.flatMap((v) => {
+      vitals: unit.vitals.flatMap(v => {
         const field = fields[v.label]
         return field === undefined ? [] : [{ ...v, field }]
-      }),
+      })
     }
   })
 }

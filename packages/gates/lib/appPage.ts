@@ -41,7 +41,7 @@ export async function visit(page: Page, url: string): Promise<void> {
 export async function waitForReady(page: Page): Promise<void> {
   await page.waitForLoadState('domcontentloaded')
   await page.waitForFunction("document.body?.dataset?.gameDataReady === 'true'", null, {
-    timeout: 60_000,
+    timeout: 60_000
   })
 }
 
@@ -76,7 +76,7 @@ export async function editSheet(page: Page): Promise<void> {
  */
 export function sheetHref(kind = ''): string {
   const kinds = kind ? [kind] : ['pilot', 'mech', 'crawler', 'npc']
-  const hrefs = kinds.map((k) => `[href*="${APP_BASE}/${k}s/"]`).join(',')
+  const hrefs = kinds.map(k => `[href*="${APP_BASE}/${k}s/"]`).join(',')
   return `a:is(${hrefs}):not([href$="/new"], [href*="/new?"], [href$="/play"], [href$="/play/"], [href*="/play?"])`
 }
 

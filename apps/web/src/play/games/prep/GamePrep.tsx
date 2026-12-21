@@ -34,7 +34,7 @@ import {
   encounterReading,
   HP_OR_SP,
   hpColumnCell,
-  npcReading,
+  npcReading
 } from '../../../lib/shelves/shelfItems'
 import { useTabTitle } from '../../../lib/useTabTitle'
 import { playGamesCopy } from '../../../messages/play-games'
@@ -54,7 +54,7 @@ const TAKE_IN = {
   alignItems: 'end',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 const TAKE_IN_FIELD = { flex: '1 1 12rem', minWidth: 0 } satisfies CSSProperties
 
@@ -114,12 +114,12 @@ function PrepSections({ gameId }: { gameId: string }) {
   const { confirm, dialog } = useConfirm()
   useHydrateEntities(['npc'])
   const hydrated = useHydrateOnMount(() => useEncounters.getState().hydrate())
-  const all = useEncounters((s) => s.encounters)
+  const all = useEncounters(s => s.encounters)
   const inGame = gameEncounters(all, gameId)
   const loose = looseEncounters(all)
-  const npcs = useOwnUnits('npc').filter((n) => n.gameId === gameId)
+  const npcs = useOwnUnits('npc').filter(n => n.gameId === gameId)
   const [taking, setTaking] = useState('')
-  const chosen = loose.find((e) => e.id === taking) ?? loose[0]
+  const chosen = loose.find(e => e.id === taking) ?? loose[0]
 
   const update = (encounterId: string, patch: Partial<Encounter>) =>
     useEncounters.getState().update(encounterId, patch)
@@ -149,13 +149,13 @@ function PrepSections({ gameId }: { gameId: string }) {
         {
           id: 'up',
           label: playGamesCopy('moveUp'),
-          onSelect: at > 0 ? writable(() => move(encounter.id, -1)) : undefined,
+          onSelect: at > 0 ? writable(() => move(encounter.id, -1)) : undefined
         },
         {
           id: 'down',
           label: playGamesCopy('moveDown'),
-          onSelect: at < inGame.length - 1 ? writable(() => move(encounter.id, 1)) : undefined,
-        },
+          onSelect: at < inGame.length - 1 ? writable(() => move(encounter.id, 1)) : undefined
+        }
       ],
       [
         {
@@ -172,9 +172,9 @@ function PrepSections({ gameId }: { gameId: string }) {
                 encounter.id
               )
             })
-          ),
-        },
-      ],
+          )
+        }
+      ]
     ]
   }
 
@@ -188,7 +188,7 @@ function PrepSections({ gameId }: { gameId: string }) {
           columns={[
             { key: 'order', label: '#', kind: 'figure' },
             { key: 'opp', label: 'Opposition', kind: 'figure' },
-            { key: 'tables', label: 'Tables', kind: 'figure' },
+            { key: 'tables', label: 'Tables', kind: 'figure' }
           ]}
           action={
             canWrite ? (
@@ -206,9 +206,9 @@ function PrepSections({ gameId }: { gameId: string }) {
             cells: [
               String(at + 1),
               String(encounterReading(e).value),
-              String(e.tables.length || ''),
+              String(e.tables.length || '')
             ],
-            menu: menu(e, at),
+            menu: menu(e, at)
           }))}
         />
         {canWrite && chosen !== undefined && (
@@ -218,9 +218,9 @@ function PrepSections({ gameId }: { gameId: string }) {
                 <Select
                   id={`${id}-take`}
                   value={chosen.id}
-                  onChange={(e) => setTaking(e.target.value)}
+                  onChange={e => setTaking(e.target.value)}
                 >
-                  {loose.map((e) => (
+                  {loose.map(e => (
                     <option key={e.id} value={e.id}>
                       {e.name}
                     </option>
@@ -248,7 +248,7 @@ function PrepSections({ gameId }: { gameId: string }) {
           homebrew
           columns={[
             { key: 'position', label: 'Position', kind: 'text' },
-            { key: 'hp', label: HP_OR_SP, kind: 'figure' },
+            { key: 'hp', label: HP_OR_SP, kind: 'figure' }
           ]}
           action={
             <Button
@@ -261,12 +261,12 @@ function PrepSections({ gameId }: { gameId: string }) {
           }
           empty={playGamesCopy('noNpcsForThisGame')}
           note={playGamesCopy('npcsForThisGameNote')}
-          rows={npcs.map((n) => ({
+          rows={npcs.map(n => ({
             id: n.id,
             name: n.name,
             href: inEdit(`/npcs/${n.id}`),
             cells: [n.position ?? '', hpColumnCell(npcReading(n))],
-            menu: [],
+            menu: []
           }))}
         />
       </div>

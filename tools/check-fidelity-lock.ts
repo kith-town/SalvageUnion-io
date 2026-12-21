@@ -85,7 +85,7 @@ export function main(
     lockPath = LOCK_PATH,
     baselinePath = BASELINE_PATH,
     log = console.log,
-    error = console.error,
+    error = console.error
   }: MainOptions = {}
 ): number {
   const { prose, stats } = collect()
@@ -97,7 +97,7 @@ export function main(
     comment: LOCK_COMMENT,
     reasons: Object.keys(PROSE_RULES),
     log,
-    error,
+    error
   })
 }
 

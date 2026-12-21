@@ -33,7 +33,7 @@ export function CardTitleLink({
   entity,
   title,
   inPeek,
-  pattern,
+  pattern
 }: {
   entity: RefMetaEntity
   title: string
@@ -47,7 +47,7 @@ export function CardTitleLink({
     ? hrefFor({
         ...ref,
         schemaName: isBioTitanPattern(pattern) ? 'bio-titans' : 'chassis',
-        pattern: pattern.name,
+        pattern: pattern.name
       })
     : undefined
   const mode = pattern ? { kind: 'link' as const, href: patternHref } : LINK
@@ -62,7 +62,7 @@ export function CardTitleLink({
         pattern
           ? referenceEntityCopy('pattern', {
               normalizePatternName: normalizePatternName(pattern.name),
-              name: ref.name,
+              name: ref.name
             })
           : referenceEntityCopy('open', { title })
       }

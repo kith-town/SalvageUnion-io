@@ -24,7 +24,7 @@ import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
   makeSingleUnitStore,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { must } from '../../../components/__tests__/must'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
@@ -57,14 +57,14 @@ describe('Smoke — stat-edit round-trip (Sheet hero trackers)', () => {
       id: 'mech-smoke-stat',
       // Real chassis (Scrapper, SP 9) — the hero derives maxima from the ORM.
       chassisRef: 'scrapper',
-      currentSP: 5,
+      currentSP: 5
     }
     const captured: Array<{ id: string; patch: Partial<Mech> }> = []
     const store = makeSingleUnitStore('mech', statMech, {
       update: async (_type, id, patch) => {
         captured.push({ id, patch: patch as Partial<Mech> })
         return { ...statMech, ...patch } as Mech
-      },
+      }
     })
 
     render(

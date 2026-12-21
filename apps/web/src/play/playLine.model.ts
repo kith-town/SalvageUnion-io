@@ -18,6 +18,6 @@ export function playLineModel({ name, key }: { name: string; key: string }): Ent
     slug: key,
     name,
     kind: { label: 'Action', domain: 'action', nature: 'do' },
-    tone: 'ink',
+    tone: 'ink'
   })
 }

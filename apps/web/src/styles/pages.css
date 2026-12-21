@@ -684,7 +684,7 @@ html[data-srd-signed-in] .su-mediator-acts {
      facets, so the list starts on the first screen and the Union bar's is
      the one search in view (RR8-09, r8 G4). */
   .su-rail:has(> .su-rail__filters, > st-button > .su-rail__filters):not([data-open])
-  > .su-rail__search {
+    > .su-rail__search {
     display: none;
   }
 

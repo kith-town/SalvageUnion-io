@@ -59,7 +59,7 @@ export function PageShell({
   measure,
   band,
   bodyStyle,
-  className,
+  className
 }: PageShellProps) {
   const column = stack ? { ...COLUMN, gap: space[gap] } : undefined
   if (measure !== undefined) {

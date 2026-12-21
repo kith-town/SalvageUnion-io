@@ -11,7 +11,7 @@ const act = (words: string, variant: string, where: string): Act => ({
   act: words,
   variant,
   family: 'build',
-  where,
+  where
 })
 
 describe('act-twin (§3.14)', () => {
@@ -25,10 +25,10 @@ describe('act-twin (§3.14)', () => {
     const faults = actTwins([
       act('pay', 'default', ':crawler read'),
       act('pay', 'primary', ':crawler edit'),
-      act('pay', 'primary', ':crawler phone'),
+      act('pay', 'primary', ':crawler phone')
     ])
-    expect(faults.map((f) => f.line)).toEqual([
-      'act-twin: "pay" primary at :crawler edit, default at :crawler read',
+    expect(faults.map(f => f.line)).toEqual([
+      'act-twin: "pay" primary at :crawler edit, default at :crawler read'
     ])
   })
 

@@ -36,7 +36,7 @@ describe('discoverWorkspaceDirs', () => {
       'apps/stray-file.json',
       'packages/alpha/package.json',
       'other/thing/package.json',
-      'tools/package.json',
+      'tools/package.json'
     ])
     expect(discoverWorkspaceDirs(root)).toEqual(['apps/web', 'packages/alpha', 'packages/zeta'])
   })
@@ -68,7 +68,7 @@ describe('assertCoversWorkspaces (against this checkout)', () => {
 
   test('a subdirectory or a glob beneath a workspace covers it; a trailing slash is ignored', () => {
     const [first, second, ...rest] = workspaces
-    const scanned = [`${first}/src/**/*.tsx`, `${second}/`, ...rest.map((ws) => `${ws}/lib`)]
+    const scanned = [`${first}/src/**/*.tsx`, `${second}/`, ...rest.map(ws => `${ws}/lib`)]
     expect(() => assertCoversWorkspaces('probe', scanned)).not.toThrow()
   })
 
@@ -80,7 +80,7 @@ describe('assertCoversWorkspaces (against this checkout)', () => {
 
   test('an unscanned workspace with no exemption fails, naming the gate and the workspace', () => {
     const missing = 'packages/gates'
-    const scanned = workspaces.filter((ws) => ws !== missing)
+    const scanned = workspaces.filter(ws => ws !== missing)
     expect(() => assertCoversWorkspaces('my gate', scanned)).toThrow(new Exited(1))
     const out = errors.join('\n')
     expect(out).toContain('my gate: workspace coverage is not accounted for')
@@ -88,7 +88,7 @@ describe('assertCoversWorkspaces (against this checkout)', () => {
   })
 
   test('an unscanned workspace with a stated exemption passes', () => {
-    const scanned = workspaces.filter((ws) => ws !== 'packages/gates')
+    const scanned = workspaces.filter(ws => ws !== 'packages/gates')
     expect(() =>
       assertCoversWorkspaces('probe', scanned, { 'packages/gates': 'nothing renders here' })
     ).not.toThrow()

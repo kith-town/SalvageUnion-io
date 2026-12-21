@@ -26,7 +26,7 @@ const columnStyle = {
   display: 'flex',
   minWidth: 0,
   flexDirection: 'column',
-  gap: space[6],
+  gap: space[6]
 } satisfies CSSProperties
 
 /** One drone a block apart from the next: its parts end before the next one's Mini. */
@@ -37,7 +37,7 @@ const droneStyle = {
   display: 'flex',
   minWidth: 0,
   flexDirection: 'column',
-  gap: space[4],
+  gap: space[4]
 } satisfies CSSProperties
 
 /**
@@ -60,7 +60,7 @@ export function PatternLoadout({
   drones = [],
   sectionAs,
   hostDown,
-  owner,
+  owner
 }: {
   groups: NestedGroup[]
   /** The drones the pattern fields, each with its own systems and modules. */
@@ -76,7 +76,7 @@ export function PatternLoadout({
 }) {
   return (
     <div className="su-grid su-pattern-loadout">
-      {groups.map((group) => (
+      {groups.map(group => (
         <div
           key={group.label}
           // A VERTICAL RULE between the columns (`column + column`). On the
@@ -120,7 +120,7 @@ function PatternDrones({
   drones,
   sectionAs,
   hostDown,
-  owner,
+  owner
 }: {
   drones: DroneLoadout[]
   sectionAs: ElementType | undefined
@@ -182,7 +182,7 @@ const LINK = { kind: 'link' } as const
 function LoadoutMini({
   data,
   title,
-  hostDown,
+  hostDown
 }: {
   data: ReferenceCardEntity
   /** The name the pattern gives this part, over its stat block's ("Shield Drone"). */
@@ -192,7 +192,7 @@ function LoadoutMini({
   const condition = hostDown ? conditionOf(hostDown) : undefined
   const instance = {
     ...(title ? { title } : {}),
-    ...(condition ? { condition } : {}),
+    ...(condition ? { condition } : {})
   }
   return (
     <Entity
@@ -209,7 +209,7 @@ function LoadoutMini({
 const LOADOUT_PAGE = {
   display: 'flex',
   flexDirection: 'column',
-  gap: space[12],
+  gap: space[12]
 } satisfies CSSProperties
 
 /**
@@ -221,7 +221,7 @@ const LOADOUT_PAGE = {
  */
 export function PatternLoadoutRows({
   groups,
-  as: sectionAs,
+  as: sectionAs
 }: {
   groups: NestedGroup[]
   /** The groups' heading element on a page (`sectionHeadingLevel`). */
@@ -232,9 +232,9 @@ export function PatternLoadoutRows({
   if (groups.length === 0) return null
   return (
     <div className="su-entity-page__loadout" style={LOADOUT_PAGE}>
-      {groups.map((group) => {
-        const slugs = group.entities.map((item) => toEntityModel(item as RefMetaEntity).ref.slug)
-        const modules = slugs.every((slug) => resolveModule(slug) !== null)
+      {groups.map(group => {
+        const slugs = group.entities.map(item => toEntityModel(item as RefMetaEntity).ref.slug)
+        const modules = slugs.every(slug => resolveModule(slug) !== null)
         const counts = new Map<string, number>()
         for (const slug of slugs) counts.set(slug, (counts.get(slug) ?? 0) + 1)
         const once = [...counts.keys()]

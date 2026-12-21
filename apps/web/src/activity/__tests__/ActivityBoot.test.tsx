@@ -21,18 +21,18 @@ class FakeSdk {
   commands = {
     authorize: async () => ({ code: 'sdk-code' }),
     authenticate: async () => ({
-      user: { id: '80351110224678912', username: 'rae', global_name: 'Rae', avatar: null },
+      user: { id: '80351110224678912', username: 'rae', global_name: 'Rae', avatar: null }
     }),
     getActivityInstanceConnectedParticipants: async () => ({
       participants: [
         { id: '80351110224678912', username: 'rae', global_name: 'Rae', avatar: null },
-        { id: '80351110224678913', username: 'kes', avatar: null },
-      ],
+        { id: '80351110224678913', username: 'kes', avatar: null }
+      ]
     }),
     openExternalLink: async ({ url }: { url: string }) => {
       calls.push(`open ${url}`)
       return { opened: true }
-    },
+    }
   }
   subscribe = async (event: string, listener: (event: never) => void) => {
     listeners.set(event, listener)
@@ -47,8 +47,8 @@ mock.module('@discord/embedded-app-sdk', () => ({
   ...realSdk,
   DiscordSDK: FakeSdk,
   patchUrlMappings: (mappings: { prefix: string; target: string }[]) => {
-    calls.push(`patch ${mappings.map((m) => `${m.prefix}=${m.target}`).join(',')}`)
-  },
+    calls.push(`patch ${mappings.map(m => `${m.prefix}=${m.target}`).join(',')}`)
+  }
 }))
 
 const { ActivityBoot } = await import('../ActivityBoot')
@@ -89,7 +89,7 @@ describe('ActivityBoot', () => {
     expect(calls).toContain('new client')
     const activity = activityStore.get()
     expect(activity?.me.name).toBe('Rae')
-    expect(activity?.people.map((p) => p.name)).toEqual(['Rae', 'kes'])
+    expect(activity?.people.map(p => p.name)).toEqual(['Rae', 'kes'])
     await act(async () => {
       listeners.get('ACTIVITY_LAYOUT_MODE_UPDATE')?.({ layout_mode: 1 } as never)
     })
@@ -150,7 +150,7 @@ describe('ActivityBoot', () => {
     })
     await screen.findByText('The app')
     expect(calls).toEqual([])
-    expect(activityStore.get()?.people.map((p) => p.name)).toEqual(['Tester', 'Mediator', 'Crew'])
+    expect(activityStore.get()?.people.map(p => p.name)).toEqual(['Tester', 'Mediator', 'Crew'])
     activityStore.get()?.openOutside('https://salvageunion.io/')
     expect(document.documentElement.dataset.activityOutside).toBe('https://salvageunion.io/')
     delete document.documentElement.dataset.activityOutside

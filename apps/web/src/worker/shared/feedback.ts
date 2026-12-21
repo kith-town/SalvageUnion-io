@@ -15,7 +15,7 @@ import {
   FEEDBACK_MAX,
   FEEDBACK_MIN,
   FEEDBACK_REPO,
-  FEEDBACK_SOURCES,
+  FEEDBACK_SOURCES
 } from 'game-domain/feedback'
 import type { SweepResult } from 'kithtown/worker/feedback'
 import { feedbackDesk } from 'kithtown/worker/feedback'
@@ -28,7 +28,7 @@ const desk = feedbackDesk({
   sources: FEEDBACK_SOURCES,
   min: FEEDBACK_MIN,
   max: FEEDBACK_MAX,
-  dailyLimit: FEEDBACK_DAILY_LIMIT,
+  dailyLimit: FEEDBACK_DAILY_LIMIT
 })
 
 /** One note as it is sent: `sender` is the account or the Discord id, held for the limit alone. */

@@ -10,14 +10,14 @@ function equipment(name: string): RefMetaEntity {
 }
 
 function choiceId(entity: RefMetaEntity, name: string): string {
-  const found = choicesOf(entity).find((choice) => choice.name === name)
+  const found = choicesOf(entity).find(choice => choice.name === name)
   if (!found) throw new Error(`no choice named ${name}`)
   return found.id
 }
 
 function read(entity: RefMetaEntity, picks?: Record<string, string[]>) {
   const columns = equipmentColumns<RefMetaEntity>(picks ? () => picks : undefined)
-  return Object.fromEntries(columns.map((column) => [column.key, String(column.value(entity))]))
+  return Object.fromEntries(columns.map(column => [column.key, String(column.value(entity))]))
 }
 
 // Hard rule R60: a made choice reads as made, in the row as on the card.
@@ -47,13 +47,13 @@ describe('a picker row reads the options chosen on the item', () => {
     expect(read(rifle).traits).not.toContain('Energy')
     const picks = { [choiceId(rifle, 'Weapon Type')]: ['Energy'] }
     const traits = read(rifle, picks).traits ?? ''
-    expect(traits.split(', ').filter((name) => name === 'Energy')).toHaveLength(1)
+    expect(traits.split(', ').filter(name => name === 'Energy')).toHaveLength(1)
   })
 
   test('the action column is the one a phone keeps', () => {
     const [action, ...rest] = equipmentColumns<RefMetaEntity>()
     expect(action?.phone).toBe(true)
-    expect(rest.some((column) => column.phone)).toBe(false)
+    expect(rest.some(column => column.phone)).toBe(false)
   })
 })
 

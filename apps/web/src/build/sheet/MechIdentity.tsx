@@ -24,7 +24,7 @@ const STACK = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 type MechIdentityPanelProps = {
@@ -77,7 +77,7 @@ function MechIdentityFields({ mech, patch, after }: MechIdentityPanelProps) {
 /** The mech's Appearance: one of the player's short fields. */
 export function MechAppearanceField({
   mech,
-  onSave,
+  onSave
 }: {
   mech: Mech
   /** Omit on read-only sheets (no edit affordance). */
@@ -97,7 +97,7 @@ export function MechAppearanceField({
 /** The mech's Description: the long prose, under the player's short fields. */
 export function MechDescriptionField({
   mech,
-  onSave,
+  onSave
 }: {
   mech: Mech
   /** Omit on read-only sheets (no edit affordance). */

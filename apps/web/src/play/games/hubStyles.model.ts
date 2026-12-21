@@ -18,14 +18,14 @@ export const HUB_COLUMNS = {
   alignItems: 'flex-start',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: space[24],
+  gap: space[24]
 } satisfies CSSProperties
 
 const COLUMN = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[24],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /** The main column: its sections stacked, taking every width the sidebar leaves. */
@@ -38,7 +38,7 @@ export const HUB_SIDEBAR = { ...COLUMN, flex: '1 1 18rem' } satisfies CSSPropert
 export const HUB_BODY = {
   display: 'flex',
   flexDirection: 'column',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 
 /**
@@ -48,5 +48,5 @@ export const HUB_BODY = {
 export const HUB_ACTIONS = {
   display: 'flex',
   flexWrap: 'wrap',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties

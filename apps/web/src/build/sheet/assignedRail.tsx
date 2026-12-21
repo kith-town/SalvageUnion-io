@@ -24,7 +24,7 @@ export function assignedRail(
     hrefFor,
     ownerOf,
     editable,
-    liveInRead = false,
+    liveInRead = false
   }: Pick<
     SheetViewCommonProps,
     | 'composition'
@@ -50,11 +50,11 @@ export function assignedRail(
     hrefFor,
     ownerOf,
     editable,
-    unassign: (linkId) => runWrite(() => storeState.delete('softLink', linkId)),
+    unassign: linkId => runWrite(() => storeState.delete('softLink', linkId)),
     picker: (pick, options) => (
       <AssignPicker subject={self} container={container} pick={pick} {...options} />
     ),
-    ...(extra ? { extra } : {}),
+    ...(extra ? { extra } : {})
   })
   return <RelatedUnits {...assigned} editable={editable} writes={editable || liveInRead} />
 }

@@ -31,17 +31,17 @@ function fakeHost() {
   return {
     host: {
       addEventListener: (_type: string, listener: (event: Event) => void) =>
-        void listeners.push(listener),
+        void listeners.push(listener)
     },
     emit: (event: Event) => {
       for (const listener of listeners) listener(event)
-    },
+    }
   }
 }
 
 const settle = () =>
   act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
   })
 
 describe('watching for the offer', () => {
@@ -58,7 +58,7 @@ describe('watching for the offer', () => {
   test("the offer is held, not shown, and handed to the kit: the browser's own banner stays shut", async () => {
     const fake = fakeHost()
     const handed: Event[] = []
-    watchInstall(fake.host, () => Promise.resolve({ holdInstallOffer: (e) => void handed.push(e) }))
+    watchInstall(fake.host, () => Promise.resolve({ holdInstallOffer: e => void handed.push(e) }))
     const event = offer()
     fake.emit(event)
     expect(event.defaultPrevented).toBe(true)
@@ -124,7 +124,7 @@ describe("the foot's control", () => {
     watchInstall(fake.host)
     fake.emit(offer())
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50))
+      await new Promise(resolve => setTimeout(resolve, 50))
     })
     expect(prompt().hasAttribute('available')).toBe(true)
   })

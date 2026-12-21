@@ -39,7 +39,7 @@ export function PlayRollInstrument({
   stamp,
   onRoll,
   off,
-  pressAs,
+  pressAs
 }: PlayRollInstrumentProps) {
   // The Mediator's Private rolls is on: a plain roll says it stays theirs (r6 B10).
   const privately = usePrivateRolls()
@@ -59,8 +59,8 @@ export function PlayRollInstrument({
       title={table}
       table={{
         kind: 'bands',
-        rows: rows.map((row) => ({ ...row, value: <TraitProse text={row.value} /> })),
-        mark: key === null || roll === null ? undefined : { key, roll },
+        rows: rows.map(row => ({ ...row, value: <TraitProse text={row.value} /> })),
+        mark: key === null || roll === null ? undefined : { key, roll }
       }}
     />
   )

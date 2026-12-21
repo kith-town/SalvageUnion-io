@@ -22,7 +22,7 @@ const LABELS = '[role="tab"], .su-seg__option, .su-union-bar__tab'
 
 /** Every shown tab or segment label on the page that does not fit, by rule. */
 export async function findTabLabels(page: Page): Promise<Finding[]> {
-  return await page.evaluate((selector) => {
+  return await page.evaluate(selector => {
     const out: { rule: string; detail: string }[] = []
     const shown = (el: Element) => {
       const r = el.getBoundingClientRect()
@@ -32,7 +32,7 @@ export async function findTabLabels(page: Page): Promise<Finding[]> {
     for (const el of document.querySelectorAll(selector)) {
       if (!(el instanceof HTMLElement) || !shown(el)) continue
       const label = `"${name(el) || el.getAttribute('aria-label') || '?'}"`
-      const ellipsized = [el, ...el.querySelectorAll('*')].some((n) => {
+      const ellipsized = [el, ...el.querySelectorAll('*')].some(n => {
         const s = getComputedStyle(n)
         return (
           s.textOverflow === 'ellipsis' &&
@@ -42,7 +42,7 @@ export async function findTabLabels(page: Page): Promise<Finding[]> {
       if (el.scrollWidth > el.clientWidth + 1 || ellipsized) {
         out.push({
           rule: 'cut',
-          detail: `${label} is cut: ${el.scrollWidth}px of label in ${el.clientWidth}px`,
+          detail: `${label} is cut: ${el.scrollWidth}px of label in ${el.clientWidth}px`
         })
         continue
       }
@@ -55,7 +55,7 @@ export async function findTabLabels(page: Page): Promise<Finding[]> {
       if (outOfRow || outOfView) {
         out.push({
           rule: 'hidden',
-          detail: `${label} sits outside its ${outOfView ? 'viewport' : 'row'}`,
+          detail: `${label} sits outside its ${outOfView ? 'viewport' : 'row'}`
         })
       }
     }

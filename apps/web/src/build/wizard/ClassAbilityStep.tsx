@@ -36,10 +36,10 @@ function classColumns(
       label: buildWizardCopy('coreTrees'),
       kind: 'line',
       phone: true,
-      value: (c) => (anyCore(c) ? buildWizardCopy('anyCoreTree') : c.coreTrees.join(' · ')),
+      value: c => (anyCore(c) ? buildWizardCopy('anyCoreTree') : c.coreTrees.join(' · '))
     },
     // A phone says them under the name (`phoneUnder`): two columns overrun it.
-    { key: 'first', label: buildWizardCopy('firstAbilities'), kind: 'line', value: firstLine },
+    { key: 'first', label: buildWizardCopy('firstAbilities'), kind: 'line', value: firstLine }
   ]
 }
 
@@ -78,14 +78,14 @@ export function ClassAbilityStep({
   selectedAbilities,
   onSelectClass,
   onSelectAbility,
-  _sur,
+  _sur
 }: ClassAbilityStepProps) {
   const surClasses: SURClassesAccessor = _sur?.Classes ?? SalvageUnionReference.Classes
   const surAbilities: SURAbilitiesAccessor = _sur?.Abilities ?? SalvageUnionReference.Abilities
 
   const { base } = selectableClasses(surClasses, false)
-  const legalClasses = base.filter((c) => isLegalCreationClass(c.coreTrees))
-  const selectedClass = base.find((c) => c.id === classId)
+  const legalClasses = base.filter(c => isLegalCreationClass(c.coreTrees))
+  const selectedClass = base.find(c => c.id === classId)
 
   // The injectable accessor is `unknown`-typed for test seams (the app's
   // PilotWizard passes the same shape), so the ONE cast lives here at the
@@ -96,13 +96,13 @@ export function ClassAbilityStep({
   const legalPool = legalCreationAbilities(allAbilities, selectedClass?.coreTrees).sort((a, b) =>
     a.tree.localeCompare(b.tree)
   )
-  const pickedAbility = legalPool.find((a) => selectedAbilities.includes(getEntitySlug(a)))
+  const pickedAbility = legalPool.find(a => selectedAbilities.includes(getEntitySlug(a)))
   const firstLine = (c: SelectableBaseClass) =>
     anyCore(c)
       ? buildWizardCopy('level1OfAnyCoreTree')
       : legalCreationAbilities(allAbilities, c.coreTrees)
           .sort((a, b) => a.tree.localeCompare(b.tree))
-          .map((a) => a.name)
+          .map(a => a.name)
           .join(' · ')
 
   // A class picked below lg opens its first abilities under the list, often
@@ -136,12 +136,12 @@ export function ClassAbilityStep({
             title={buildWizardCopy('pilotClass')}
             note={buildWizardCopy('choose1')}
             rows={legalClasses}
-            rowKey={(c) => c.id}
-            rowName={(c) => c.name}
+            rowKey={c => c.id}
+            rowName={c => c.name}
             columns={classColumns(firstLine)}
             phoneUnder={firstLine}
             selected={classId || undefined}
-            onSelect={(id) => {
+            onSelect={id => {
               picked.current = true
               onSelectClass(id)
             }}
@@ -154,15 +154,15 @@ export function ClassAbilityStep({
               note={buildWizardCopy('choose1')}
               rows={legalPool}
               rowKey={getEntitySlug}
-              rowName={(a) => a.name}
+              rowName={a => a.name}
               columns={ABILITY_COLUMNS}
               // The phone drops "What it does": its words stand under the name (r7 F6).
-              phoneUnder={(a) => modelOf(a).lead}
+              phoneUnder={a => modelOf(a).lead}
               selected={pickedAbility ? getEntitySlug(pickedAbility) : undefined}
               onSelect={onSelectAbility}
               detail={abilityCard}
               foot={{
-                meta: { label: selectedClass.name, value: buildWizardCopy('level1OfItsCore') },
+                meta: { label: selectedClass.name, value: buildWizardCopy('level1OfItsCore') }
               }}
             />
             {legalPool.length === 0 && (

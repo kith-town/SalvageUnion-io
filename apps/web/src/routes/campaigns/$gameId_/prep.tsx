@@ -15,7 +15,7 @@ import { GamePrep } from '../../../play/games/prep/GamePrep'
 
 export const Route = createFileRoute('/campaigns/$gameId_/prep')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.play, routesCopy('prep')) }] }),
-  component: GamePrepPage,
+  component: GamePrepPage
 })
 
 function GamePrepPage() {

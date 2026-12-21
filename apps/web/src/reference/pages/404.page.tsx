@@ -23,7 +23,7 @@ function page(): PageResult {
       description: pagesCopy('thePageYouAreLooking'),
       noindex: true,
       // Served at every miss, so it names no address of its own.
-      canonical: false,
+      canonical: false
     },
     children: (
       <NotFound
@@ -34,11 +34,11 @@ function page(): PageResult {
         }
         didYouMean={<Island name="DidYouMeanIsland" client="idle" />}
       />
-    ),
+    )
   }
 }
 
 export const notFoundPage: PageModule = {
   pattern: '/404',
-  page,
+  page
 }

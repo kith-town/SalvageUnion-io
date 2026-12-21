@@ -43,7 +43,7 @@ const ABILITY_TALK_SHOP = 'talk-shop'
 /** Each Compact's and Mini's chips' text: a cost is the book's pointy box, "3 AP". */
 const costChips = () =>
   Array.from(document.querySelectorAll('.su-entity-mini__chips, .su-entity-compact__head'))
-    .map((g) => g.textContent ?? '')
+    .map(g => g.textContent ?? '')
     .join(' ')
 
 function makePilot(overrides: Partial<Pilot> = {}): Pilot {
@@ -64,7 +64,7 @@ function makePilot(overrides: Partial<Pilot> = {}): Pilot {
     currentAP: 5,
     createdAt: FIXTURE_NOW,
     updatedAt: FIXTURE_NOW,
-    ...overrides,
+    ...overrides
   }
 }
 
@@ -149,7 +149,7 @@ describe('PilotSheet — used/recharge toggle (Slice D)', () => {
       'pilot',
       pilot.id,
       {
-        usedAbilities: [ABILITY_TALK_SHOP],
+        usedAbilities: [ABILITY_TALK_SHOP]
       },
       LIVE_SHEET_MANUAL
     )
@@ -168,7 +168,7 @@ describe('PilotSheet — used/recharge toggle (Slice D)', () => {
       'pilot',
       pilot.id,
       {
-        usedAbilities: [],
+        usedAbilities: []
       },
       LIVE_SHEET_MANUAL
     )
@@ -193,7 +193,7 @@ describe('PilotSheet — abilities readOnly (Slice D)', () => {
 function genericLedger(): HTMLElement {
   const table = screen
     .getAllByRole('table')
-    .find((t) => t.querySelector('.su-rule-head__label')?.textContent === 'Generic Abilities')
+    .find(t => t.querySelector('.su-rule-head__label')?.textContent === 'Generic Abilities')
   if (!table) throw new Error('no Generic Abilities ledger')
   return table
 }
@@ -207,7 +207,7 @@ const treesOf = (): HTMLElement => {
 
 /** Each tree's section, under the slab naming it. */
 const treeSections = (): HTMLElement[] => [
-  ...treesOf().querySelectorAll<HTMLElement>(':scope > section'),
+  ...treesOf().querySelectorAll<HTMLElement>(':scope > section')
 ]
 
 /** A tree's name, its slab's. */
@@ -216,7 +216,7 @@ const treeTitle = (section: HTMLElement) =>
 
 /** An ability's place on its track, by its name. */
 const abilityLine = (name: string): HTMLElement => {
-  const line = [...document.querySelectorAll<HTMLElement>('.su-ability-track__tier')].find((tier) =>
+  const line = [...document.querySelectorAll<HTMLElement>('.su-ability-track__tier')].find(tier =>
     tier.querySelector('.su-entity-mini__name')?.textContent?.startsWith(name)
   )
   if (!line) throw new Error(`no ${name} on a track`)
@@ -253,10 +253,10 @@ describe('PilotSheet — the Generic tree is intrinsic', () => {
     // Never stored, never picked: every pilot carries the whole tree, in its
     // own Ledger beside the trees the pilot chose, which say none are learned.
     const names = Array.from(genericLedger().querySelectorAll('.su-open__name')).map(
-      (n) => n.textContent ?? ''
+      n => n.textContent ?? ''
     )
     for (const name of ['Repair', 'Area Salvage', 'Mech Salvage', 'Patch Up']) {
-      expect(names.some((n) => n.startsWith(name))).toBe(true)
+      expect(names.some(n => n.startsWith(name))).toBe(true)
     }
     expect(screen.getByText('No abilities learned yet.')).toBeTruthy()
     // …with the same live-play menu as any other ability.
@@ -277,7 +277,7 @@ const treeAbilityNames = () =>
     treesOf().querySelectorAll(
       '.su-ability-track__tier > :not(.su-pilot-ability--unlearned) .su-entity-mini__name'
     )
-  ).map((name) => name.textContent ?? '')
+  ).map(name => name.textContent ?? '')
 
 describe('PilotSheet — the tree abilities, tree by tree', () => {
   test("only the Abilities taken, each a contentful Mini, in its tree's order", () => {
@@ -294,17 +294,17 @@ describe('PilotSheet — the tree abilities, tree by tree', () => {
       treesOf().querySelectorAll('.su-entity-mini[data-contentful] .su-entity-mini__body')
     ).toHaveLength(2)
     // The Generic tree is its own grid, never in this one.
-    expect(names.some((name) => name.startsWith('Repair'))).toBe(false)
+    expect(names.some(name => name.startsWith('Repair'))).toBe(false)
   })
 
   test('trees run Core, then Advanced, then Legendary', () => {
     const pilot = makePilot({
-      abilities: ['tip-top-shape', 'union-engineer', 'mass-field-maintenance', 'talk-shop'],
+      abilities: ['tip-top-shape', 'union-engineer', 'mass-field-maintenance', 'talk-shop']
     })
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
 
     const names = treeAbilityNames()
-    const at = (name: string) => names.findIndex((n) => n.startsWith(name))
+    const at = (name: string) => names.findIndex(n => n.startsWith(name))
     expect(names).toHaveLength(4)
     // The trees in the sheet's order (Mechanical Knowledge, Mech-Tech,
     // Advanced Engineer, Legendary Engineer), one ability from each.
@@ -374,7 +374,7 @@ describe("PilotSheet — a read-only sheet's Minis open their entity", () => {
     expect(openPage).toHaveBeenCalledTimes(1)
     expect(openPage.mock.calls[0]?.[0]).toMatchObject({
       schemaName: 'abilities',
-      name: 'Talk Shop',
+      name: 'Talk Shop'
     })
   })
 })
@@ -405,12 +405,12 @@ describe("PilotSheet — the class's own trees", () => {
       render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} readOnly={readOnly} />)
       const tiers = [...treesOf().querySelectorAll<HTMLElement>('.su-ability-track__tier')]
       const names = tiers.map(
-        (tier) => tier.querySelector('.su-entity-mini__name')?.textContent ?? ''
+        tier => tier.querySelector('.su-entity-mini__name')?.textContent ?? ''
       )
       // Its Core trees whole: Talk Shop's tree-mates are there, greyed.
-      expect(names.some((n) => n.includes('Engineering Expertise'))).toBe(true)
-      expect(names.some((n) => n.includes('Union Engineer'))).toBe(false)
-      const greyed = tiers.filter((tier) => tier.querySelector('.su-pilot-ability--unlearned'))
+      expect(names.some(n => n.includes('Engineering Expertise'))).toBe(true)
+      expect(names.some(n => n.includes('Union Engineer'))).toBe(false)
+      const greyed = tiers.filter(tier => tier.querySelector('.su-pilot-ability--unlearned'))
       expect(greyed.length).toBe(names.length - 1)
       // Each tree its own track, side by side.
       expect(treeSections().length).toBeGreaterThan(1)

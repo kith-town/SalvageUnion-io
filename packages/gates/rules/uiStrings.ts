@@ -91,12 +91,12 @@ const COPY_WORDS = [
   'subtitle',
   'lede',
   'note',
-  'valuetext',
+  'valuetext'
 ] as const
 
 /** `label`, `aria-label`, `confirmLabel`, `emptyMessage`; never `context` or `bodyClassName`. */
 export function isCopyAttr(name: string): boolean {
-  return COPY_WORDS.some((w) => {
+  return COPY_WORDS.some(w => {
     if (name === w || name.endsWith(`-${w}`)) return true
     const cap = w[0]?.toUpperCase() + w.slice(1)
     return name.endsWith(cap) && name.length > w.length
@@ -121,7 +121,7 @@ const NON_COPY_ATTRS = new Set([
   'rel',
   'src',
   'id',
-  'key',
+  'key'
 ])
 
 /** Two words separated by whitespace: a string read as prose wherever it sits. */
@@ -228,7 +228,7 @@ export function uiStringFindings(
 ): { hardCoded: Finding[]; computedKeys: Finding[]; importsDefine: boolean } {
   const tree = parseTsx(file, source)
   const translators = translatorImports(tree.program)
-  const importsDefine = (tree.program.body as Node[]).some((s) => {
+  const importsDefine = (tree.program.body as Node[]).some(s => {
     const from = s.type === 'ImportDeclaration' ? (s.source as Node).value : undefined
     return typeof from === 'string' && DEFINE_MODULE.test(from)
   })
@@ -240,7 +240,7 @@ export function uiStringFindings(
     hardCoded.push({
       file,
       line: tree.lineOf(n.start),
-      detail: `"${shown.length > 60 ? `${shown.slice(0, 57)}…` : shown}"`,
+      detail: `"${shown.length > 60 ? `${shown.slice(0, 57)}…` : shown}"`
     })
   }
   walk(tree.program, (n, ancestors) => {
@@ -251,7 +251,7 @@ export function uiStringFindings(
         computedKeys.push({
           file,
           line: tree.lineOf(n.start),
-          detail: `${callee}(…): say the key as a literal, so the catalogue can see it is used`,
+          detail: `${callee}(…): say the key as a literal, so the catalogue can see it is used`
         })
       }
       return undefined
@@ -306,7 +306,7 @@ function keysSaid(file: string, source: string): Map<string, Set<string>> {
   const tree = parseTsx(file, source)
   const translators = translatorImports(tree.program)
   const out = new Map<string, Set<string>>()
-  walk(tree.program, (n) => {
+  walk(tree.program, n => {
     if (n.type !== 'CallExpression') return undefined
     const local = name(n.callee)
     const exported = local ? translators.get(local) : undefined
@@ -325,18 +325,18 @@ const RULES: readonly Rule[] = [
     id: 'hard-coded',
     rule: 'ADR-054 — a UI string typed at the call site instead of said from the message catalogue',
     fix: "add the words to the area's module in apps/web/src/messages/ (`messages({ key: 'Words {value}' })`) and say them by key (`areaCopy('key', { value })`)",
-    mode: 'zero',
+    mode: 'zero'
   },
   {
     id: 'catalogue',
     rule: 'ADR-054 — `messages(…)` only in apps/web/src/messages/, one export name per module, literal keys, no unsaid key',
     fix: 'move the module into apps/web/src/messages/; rename a clashing export; pass the key as a string literal (or a conditional between two); delete a key nothing says',
-    mode: 'zero',
-  },
+    mode: 'zero'
+  }
 ]
 
 function uiFiles(root: string): string[] {
-  return listFiles(root, [UI_DIR], ['.ts', '.tsx']).filter((f) => !isSkipped(f))
+  return listFiles(root, [UI_DIR], ['.ts', '.tsx']).filter(f => !isSkipped(f))
 }
 
 const inCatalogue = (f: string) => f.startsWith(`${CATALOGUE_DIR}/`)
@@ -355,7 +355,7 @@ export function lintUiStrings(sources: ReadonlyMap<string, string>): Record<stri
           catalogue.push({
             file,
             line: 1,
-            detail: `${exported} is also exported by ${earlier.file}: one name per module`,
+            detail: `${exported} is also exported by ${earlier.file}: one name per module`
           })
         }
         declared.set(exported, { file, keys })
@@ -367,7 +367,7 @@ export function lintUiStrings(sources: ReadonlyMap<string, string>): Record<stri
       catalogue.push({
         file,
         line: 1,
-        detail: `messages(…) outside ${CATALOGUE_DIR}/: the catalogue is one place`,
+        detail: `messages(…) outside ${CATALOGUE_DIR}/: the catalogue is one place`
       })
     }
     hardCoded.push(...found.hardCoded)
@@ -390,7 +390,7 @@ export function lintUiStrings(sources: ReadonlyMap<string, string>): Record<stri
 }
 
 function readSources(root: string): Map<string, string> {
-  return new Map(uiFiles(root).map((f) => [f, readFileSync(join(root, f), 'utf8')] as const))
+  return new Map(uiFiles(root).map(f => [f, readFileSync(join(root, f), 'utf8')] as const))
 }
 
 /** Fewer files than this means the app's source moved (packages/gates/lib/scanFloor.ts). */
@@ -403,11 +403,11 @@ export const uiStrings: RuleSet = {
   preflight(root) {
     assertScanFloor('ui-strings', uiFiles(root).length, FILE_FLOOR)
   },
-  scan: (root) => lintUiStrings(readSources(root)),
+  scan: root => lintUiStrings(readSources(root)),
   exemptionsLive: 'packages/gates/rules/uiStringsExemptions.ts',
   summary(root) {
     const files = uiFiles(root)
     const catalogued = files.filter(inCatalogue).length
     return `${files.length} files, ${catalogued} catalogue modules`
-  },
+  }
 }

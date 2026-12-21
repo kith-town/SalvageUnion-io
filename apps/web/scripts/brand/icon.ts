@@ -71,7 +71,7 @@ export function iconSvg({ title, tile = false, maskable = false }: IconOptions):
     `<path fill="${color.ink}" d="${GROUND}"/>`,
     foot(),
     `<path fill="${color.paper}" fill-rule="evenodd" d="${FRAME}"/>`,
-    glyphs(),
+    glyphs()
   ].join('')
   const full = tile || maskable
   const body = maskable
@@ -83,6 +83,6 @@ export function iconSvg({ title, tile = false, maskable = false }: IconOptions):
     `<defs><clipPath id="su-icon-ground"><path d="${GROUND}"/></clipPath></defs>`,
     full ? `<rect width="64" height="64" fill="${color.ink}"/>` : '',
     body,
-    '</svg>\n',
+    '</svg>\n'
   ].join('')
 }

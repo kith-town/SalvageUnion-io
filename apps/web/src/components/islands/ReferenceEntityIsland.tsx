@@ -32,7 +32,7 @@ export function ReferenceEntityIsland({
   preloadSchemas,
   pageRefs,
   nameRefs,
-  sideLinks,
+  sideLinks
 }: ReferenceEntityIslandProps) {
   // The server draws this same card as the island's stand-in (`EntityView`),
   // and the island swaps in over it only once its data is loaded (`prepare`,

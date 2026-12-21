@@ -48,7 +48,7 @@ const SCALED_STATS = [
   'heatCapacity',
   'systemSlots',
   'moduleSlots',
-  'cargoCapacity',
+  'cargoCapacity'
 ] as const
 
 export type PartnerStatKey = (typeof SCALED_STATS)[number]
@@ -118,7 +118,7 @@ export function partnerTechLevel(
 export const PARTNER_MAX_OVERRIDE = {
   structurePoints: 'maxSpOverride',
   energyPoints: 'maxEpOverride',
-  heatCapacity: 'maxHeatOverride',
+  heatCapacity: 'maxHeatOverride'
 } as const satisfies Partial<Record<PartnerStatKey, keyof PartnerInstance>>
 
 const PINS: Partial<
@@ -167,7 +167,7 @@ export function partnerDerivedStatsParts(
   const installed = [...partner.systems, ...partner.modules]
   const slotStats = {
     systemSlots: statOf(statBlock, 'systemSlots') ?? 0,
-    moduleSlots: statOf(statBlock, 'moduleSlots') ?? 0,
+    moduleSlots: statOf(statBlock, 'moduleSlots') ?? 0
   }
 
   const out = {} as Record<PartnerStatKey, StatBreakdown>

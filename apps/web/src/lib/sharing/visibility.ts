@@ -46,7 +46,7 @@ const LABEL: Record<Visibility, string> = {
   private: libSharingCopy('onlyMe'),
   game: libSharingCopy('myGamesCrew'),
   // One word for public, in Share and on the shelves (r6 E11).
-  link: libSharingCopy('publicLink'),
+  link: libSharingCopy('publicLink')
 }
 
 /**
@@ -68,20 +68,20 @@ export function sheetChoices(args: {
         value: 'private',
         label: libSharingCopy('onlyTheMediator'),
         description: libSharingCopy('npcMediatorOnly', { game }),
-        disabled: false,
+        disabled: false
       },
       {
         value: 'game',
         label: LABEL.game,
         description: libSharingCopy('npcCrewLater'),
-        disabled: true,
+        disabled: true
       },
       {
         value: 'link',
         label: LABEL.link,
         description: libSharingCopy('sheetLink'),
-        disabled: false,
-      },
+        disabled: false
+      }
     ]
   }
   return [
@@ -91,7 +91,7 @@ export function sheetChoices(args: {
       description: inGame
         ? libSharingCopy('sheetPrivateInGame', { game })
         : libSharingCopy('sheetPrivateOnShelf'),
-      disabled: inGame,
+      disabled: inGame
     },
     {
       value: 'game',
@@ -99,14 +99,14 @@ export function sheetChoices(args: {
       description: inGame
         ? libSharingCopy('sheetGameInGame', { game })
         : libSharingCopy('sheetGameOnShelf'),
-      disabled: !inGame,
+      disabled: !inGame
     },
     {
       value: 'link',
       label: LABEL.link,
       description: libSharingCopy('sheetLink'),
-      disabled: false,
-    },
+      disabled: false
+    }
   ]
 }
 
@@ -124,7 +124,7 @@ export function patternChoices(args: {
       value: 'private',
       label: LABEL.private,
       description: libSharingCopy('patternPrivate'),
-      disabled: false,
+      disabled: false
     },
     {
       value: 'game',
@@ -133,7 +133,7 @@ export function patternChoices(args: {
         args.gameName === null
           ? libSharingCopy('patternNoGame')
           : libSharingCopy('patternGame', { game: args.gameName }),
-      disabled: args.gameName === null,
+      disabled: args.gameName === null
     },
     {
       value: 'link',
@@ -146,8 +146,8 @@ export function patternChoices(args: {
           : args.maker === undefined
             ? libSharingCopy('patternLinkCredited')
             : libSharingCopy('patternLinkCreditedAs', { name: args.maker }),
-      disabled: false,
-    },
+      disabled: false
+    }
   ]
 }
 
@@ -159,7 +159,7 @@ export function sheetVisibility(args: {
 }): Visibility {
   return visibilityOf({
     isPublic: args.isPublic,
-    groupCanRead: args.inGame && args.mediatorOnly !== true,
+    groupCanRead: args.inGame && args.mediatorOnly !== true
   })
 }
 

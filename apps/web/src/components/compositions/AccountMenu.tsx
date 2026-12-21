@@ -55,7 +55,7 @@ const NAME = {
   maxWidth: '12em',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+  whiteSpace: 'nowrap'
 } satisfies CSSProperties
 
 type Row = { id: string; label: string; onSelect: () => void }
@@ -70,7 +70,7 @@ export function AccountMenu({
   onSignOut,
   aboutHref,
   changelogHref,
-  onFeedback,
+  onFeedback
 }: AccountMenuProps) {
   useEffect(() => {
     // The class is used, so no bundler drops the module that defines it.
@@ -84,33 +84,33 @@ export function AccountMenu({
   const sections: Row[][] = [
     [
       { id: 'games', label: compositionsCopy('yourGames'), onSelect: onGames },
-      { id: 'training-bay', label: compositionsCopy('trainingBay'), onSelect: onTrainingBay },
+      { id: 'training-bay', label: compositionsCopy('trainingBay'), onSelect: onTrainingBay }
     ],
     [
       { id: 'settings', label: compositionsCopy('settings'), onSelect: onSettings },
-      { id: 'sign-out', label: compositionsCopy('signOut'), onSelect: onSignOut },
+      { id: 'sign-out', label: compositionsCopy('signOut'), onSelect: onSignOut }
     ],
     [
       {
         id: 'about',
         label: compositionsCopy('about'),
-        onSelect: () => window.location.assign(aboutHref),
+        onSelect: () => window.location.assign(aboutHref)
       },
       {
         id: 'changelog',
         label: compositionsCopy('changelog'),
-        onSelect: () => window.location.assign(changelogHref),
+        onSelect: () => window.location.assign(changelogHref)
       },
       ...(onFeedback === undefined
         ? []
-        : [{ id: 'feedback', label: compositionsCopy('suggestOrReport'), onSelect: onFeedback }]),
-    ],
+        : [{ id: 'feedback', label: compositionsCopy('suggestOrReport'), onSelect: onFeedback }])
+    ]
   ]
 
   const rows: ReactNode[] = sections.map((section, index) => (
     <Fragment key={section[0]?.id}>
       {index > 0 && <MenuSeparator />}
-      {section.map((row) => (
+      {section.map(row => (
         <MenuRow key={row.id} onSelect={row.onSelect}>
           {row.label}
         </MenuRow>

@@ -9,7 +9,7 @@ describe('the plans a recap names', () => {
   test('before the table plays, today’s plan is next', () => {
     expect(sessionPlans([GULCH, TOLL], [], '2026-11-23', '2026-11-16')).toMatchObject({
       next: expect.stringContaining('The Gulch'),
-      last: null,
+      last: null
     })
   })
 
@@ -22,7 +22,7 @@ describe('the plans a recap names', () => {
   test('a plan whose day passed is the last session', () => {
     expect(sessionPlans([GULCH], [], '2026-11-25', null)).toMatchObject({
       next: null,
-      last: expect.stringContaining('The Gulch'),
+      last: expect.stringContaining('The Gulch')
     })
   })
 

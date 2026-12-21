@@ -9,7 +9,7 @@ import { routesCopy } from '../../messages/routes'
  */
 export const Route = createFileRoute('/og/private')({
   head: () => ({ meta: [{ title: pageTitle(routesCopy('linkPreview')) }] }),
-  component: PrivatePreviewRoute,
+  component: PrivatePreviewRoute
 })
 
 function PrivatePreviewRoute() {

@@ -36,8 +36,8 @@ export function sampleReplies(): { roll: SampleReply; lookup: SampleReply } {
     roll: { command: '/su roll', data: roll.data },
     lookup: {
       command: `/su lookup entity: ${hit.entity.name.toLowerCase()}`,
-      data: buildLookupMessage(hit).data,
-    },
+      data: buildLookupMessage(hit).data
+    }
   }
 }
 

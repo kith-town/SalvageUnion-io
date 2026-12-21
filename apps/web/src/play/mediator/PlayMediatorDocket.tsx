@@ -22,7 +22,7 @@ const LIST = {
   gap: tokens.space[6],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const ROW = {
@@ -30,7 +30,7 @@ const ROW = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[8],
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 function labelOf(kind: DocketTicket['kind']): string {
@@ -66,7 +66,7 @@ function ticketText(ticket: DocketTicket): string {
 export function PlayMediatorDocket({
   mediator,
   acted,
-  onOpen,
+  onOpen
 }: {
   mediator: PlayMediator
   /** Who has acted this round; null while no Group Initiative is kept. */
@@ -75,7 +75,7 @@ export function PlayMediatorDocket({
 }) {
   const ask = useServerAction(useTableAct('scenes.askRoll', mediator.gameId), {
     failure: momentCopy('askDidNotLand'),
-    toastId: 'table-ask',
+    toastId: 'table-ask'
   })
   const tickets = docketOf({
     npcs: mediator.npcs ?? [],
@@ -84,14 +84,14 @@ export function PlayMediatorDocket({
     crew: mediator.crew,
     seats: mediator.seats,
     asks: mediator.scene.asks ?? [],
-    grouping: flagOn('encounterSheet'),
+    grouping: flagOn('encounterSheet')
   })
   return (
     <DocketList
       tickets={tickets}
       canWrite={mediator.canWrite && !ask.pending}
       onOpen={onOpen}
-      onWithdraw={(pilotId) => void ask.run({ pilotId, table: null })}
+      onWithdraw={pilotId => void ask.run({ pilotId, table: null })}
     />
   )
 }
@@ -100,7 +100,7 @@ function DocketList({
   tickets,
   canWrite,
   onOpen,
-  onWithdraw,
+  onWithdraw
 }: {
   tickets: readonly DocketTicket[]
   canWrite: boolean
@@ -118,7 +118,7 @@ function DocketList({
       actions={<Stat size="compact" label={String(tickets.length)} />}
     >
       <ul style={LIST}>
-        {tickets.map((ticket) => (
+        {tickets.map(ticket => (
           <li key={ticket.key} style={ROW}>
             <Stat
               size="mini"

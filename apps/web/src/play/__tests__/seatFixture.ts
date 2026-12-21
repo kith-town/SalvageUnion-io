@@ -26,7 +26,7 @@ export function fakeSeat(seat: Partial<SeatView> = {}): { handle: SeatHandle; ca
       setRange: record('setRange'),
       toggleEffect: record('toggleEffect'),
       setResolving: record('setResolving'),
-      clearResolving: record('clearResolving'),
-    },
+      clearResolving: record('clearResolving')
+    }
   }
 }

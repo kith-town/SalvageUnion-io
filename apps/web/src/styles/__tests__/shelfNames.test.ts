@@ -44,7 +44,7 @@ describe("a shelf's word cells are never cut (R56)", () => {
 describe('a shelf never runs wider than its frame', () => {
   test('a shelf is a size container, and a narrow one drops its spare columns', () => {
     expect(
-      rules('.su-shelf-ledger').some((rule) => rule.includes('container-type: inline-size'))
+      rules('.su-shelf-ledger').some(rule => rule.includes('container-type: inline-size'))
     ).toBe(true)
     const narrow = css.slice(css.indexOf('@container not (width >= 48rem)'))
     expect(narrow.slice(0, narrow.indexOf('}'))).toContain('[data-spare]')

@@ -24,7 +24,7 @@ const FIELD_OF: Record<string, Exclude<CrewChoiceField, 'choiceValue'>> = {
   Name: 'name',
   Description: 'description',
   Keepsake: 'keepsake',
-  Motto: 'motto',
+  Motto: 'motto'
 }
 
 export function crewChoiceField(choiceName: string): CrewChoiceField {
@@ -40,7 +40,7 @@ export function crewDraftView(slot: CrewSlotView, draft: CrewDraft): NpcView {
     damageType: 'HP',
     actions: [],
     traits: [],
-    templateRef: slot.templateRef,
+    templateRef: slot.templateRef
   }
   const choiceValues: Record<string, string> = {}
   for (const choice of slot.choices) {
@@ -70,13 +70,13 @@ export function crewDraftToCreateInput(
     actions: [],
     traits: [],
     templateRef: slot.templateRef,
-    gameId,
+    gameId
   }
   const optional: Partial<Npc> = {
     description: view.description,
     keepsake: view.keepsake,
     motto: view.motto,
-    choiceValues: view.choiceValues,
+    choiceValues: view.choiceValues
   }
   for (const [key, value] of Object.entries(optional)) {
     if (value !== undefined) Object.assign(input, { [key]: value })

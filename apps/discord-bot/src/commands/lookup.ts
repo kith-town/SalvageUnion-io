@@ -40,7 +40,7 @@ export function buildTableLookupMessage(tableName: string): LookupMessage {
   }
   return buildLookupMessage({
     schemaName: 'roll-tables',
-    entity: { ...entity, schemaName: 'roll-tables' },
+    entity: { ...entity, schemaName: 'roll-tables' }
   })
 }
 
@@ -64,12 +64,12 @@ export function lookupChoices(query: string): { name: string; value: string }[] 
       if (!pattern.name.toLowerCase().includes(needle)) continue
       choices.push({
         name: `${pattern.name} (${hostName} pattern)`.slice(0, 100),
-        value: lookupKey({ schemaName: hit.schemaName, entity, pattern }),
+        value: lookupKey({ schemaName: hit.schemaName, entity, pattern })
       })
     }
     choices.push({
       name: hostName.slice(0, 100),
-      value: lookupKey({ schemaName: hit.schemaName, entity }),
+      value: lookupKey({ schemaName: hit.schemaName, entity })
     })
   }
   return choices.slice(0, MAX_CHOICES)
@@ -95,7 +95,7 @@ export const lookupCommand = {
     return sub
       .setName('lookup')
       .setDescription('Look up any Salvage Union entity (equipment, chassis, Systems, keywords, …)')
-      .addStringOption((option) =>
+      .addStringOption(option =>
         option
           .setName('entity')
           .setDescription('What to look up')
@@ -129,5 +129,5 @@ export const lookupCommand = {
     }
 
     await interaction.reply(buildLookupMessage(hit))
-  },
+  }
 }

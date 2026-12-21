@@ -10,7 +10,7 @@ import { CRITICAL_INJURY_TABLE } from './tables.model'
 /** The Critical Injury rows that write an injury, by their label (Core Book p.241). */
 const INJURY_ROWS: Record<string, 'minor' | 'major'> = {
   'Minor Injury': 'minor',
-  'Major Injury': 'major',
+  'Major Injury': 'major'
 }
 
 /** The injury a Critical Injury roll gave, by its row; null for any other roll. */

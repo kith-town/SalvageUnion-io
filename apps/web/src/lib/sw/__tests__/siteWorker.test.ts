@@ -12,8 +12,8 @@ function page(readyState: DocumentReadyState, register?: () => Promise<ServiceWo
       document: { readyState },
       addEventListener: (_type: 'load', listener: () => void) => {
         onLoad.push(listener)
-      },
-    },
+      }
+    }
   }
 }
 

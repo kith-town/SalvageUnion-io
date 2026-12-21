@@ -77,5 +77,5 @@ export const HERO_ART_CROP: Readonly<
   'npcs/wastelander': [0.025, 0.0205, 0.9432, 0.9605, 0.6326],
   'squads/elite-beam-squad': [0.0136, 0.0167, 0.9727, 0.9694, 1.2264],
   'squads/elite-blade-squad': [0.0136, 0.0167, 0.9727, 0.9694, 1.2264],
-  'vehicles/armoured-box-wheel': [0.0159, 0.0787, 0.9477, 0.8852, 1.5444],
+  'vehicles/armoured-box-wheel': [0.0159, 0.0787, 0.9477, 0.8852, 1.5444]
 }

@@ -13,9 +13,9 @@ describe('pickLatest', () => {
   test('takes the latest edition of a book', () => {
     const picked = pickLatest([
       'Salvage Union Digital Edition 2.0.txt',
-      'Salvage Union Digital Edition 2.0a.txt',
+      'Salvage Union Digital Edition 2.0a.txt'
     ])
-    const byId = (id: string) => picked.get(BOOK_SPECS.find((s) => s.id === id) as never)
+    const byId = (id: string) => picked.get(BOOK_SPECS.find(s => s.id === id) as never)
     expect(byId('Core Book')).toEqual(['Salvage Union Digital Edition 2.0a.txt'])
   })
 })
@@ -27,10 +27,10 @@ describe('pickFiles', () => {
     for (const f of [
       'Salvage Union Digital Edition 2.0a.txt',
       'Salvage Union Digital Edition 2.0a.pdf',
-      'notes.md',
+      'notes.md'
     ])
       writeFileSync(join(dir, f), '')
-    const core = BOOK_SPECS.find((s) => s.id === 'Core Book')
+    const core = BOOK_SPECS.find(s => s.id === 'Core Book')
     const picked = pickFiles(dir)
     expect(core && picked.get(core)).toEqual(['Salvage Union Digital Edition 2.0a.txt'])
     expect([...picked.values()].flat()).toEqual(['Salvage Union Digital Edition 2.0a.txt'])

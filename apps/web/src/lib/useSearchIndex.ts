@@ -51,8 +51,8 @@ function getNamesServerSnapshot(): CompactSearchEntry[] | null {
 function ensureNames(): void {
   if (namesPromise || indexData) return
   namesPromise = fetch('/search-names.json')
-    .then((res) => (res.ok ? (res.json() as Promise<SearchNameRow[]>) : null))
-    .then((rows) => {
+    .then(res => (res.ok ? (res.json() as Promise<SearchNameRow[]>) : null))
+    .then(rows => {
       if (!rows || indexData) return
       namesData = namesIndex(rows)
       emitReady()
@@ -72,11 +72,11 @@ function ensureLoaded(): Promise<CompactSearchEntry[]> {
   if (indexData) return Promise.resolve(indexData)
   if (!indexPromise) {
     indexPromise = fetch('/search-index.json')
-      .then((res) => {
+      .then(res => {
         if (!res.ok) throw new Error(`The search index could not be loaded: ${res.status}`)
         return res.json() as Promise<CompactSearchEntry[]>
       })
-      .then((data) => {
+      .then(data => {
         indexData = data
         emitReady()
         return data

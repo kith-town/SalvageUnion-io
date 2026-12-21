@@ -6,7 +6,7 @@ import {
   nestedEntityGroups,
   patternGroups,
   resolveLoadout,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 
 /** A labelled group of nested entities — rendered as a `Slab` separator + a
@@ -49,7 +49,7 @@ export type DroneLoadout = {
 export function resolveChassisDrone(entity: RefMetaEntity): DroneLoadout | undefined {
   const abilities = getChassisAbilities(entity) ?? []
   const droneName = abilities
-    .map((ability) => (ability as { drone?: unknown }).drone)
+    .map(ability => (ability as { drone?: unknown }).drone)
     .find((d): d is string => typeof d === 'string')
   if (!droneName) return undefined
   const drone = SalvageUnionReference.getByNameIn('drones', droneName)
@@ -72,7 +72,7 @@ export function resolveChassisDrone(entity: RefMetaEntity): DroneLoadout | undef
  */
 export function resolvePatternDrones(pattern: RefObjectAnyPattern): DroneLoadout[] {
   if (isBioTitanPattern(pattern)) return []
-  return (pattern.drones ?? []).flatMap((config) => {
+  return (pattern.drones ?? []).flatMap(config => {
     const statBlockName = config.ref ?? config.name
     const drone = SalvageUnionReference.getByNameIn('drones', statBlockName)
     if (!drone) return []
@@ -80,8 +80,8 @@ export function resolvePatternDrones(pattern: RefObjectAnyPattern): DroneLoadout
       {
         drone,
         ...resolveLoadout(config.systems ?? [], config.modules ?? []),
-        ...(config.ref ? { instanceName: config.name } : {}),
-      },
+        ...(config.ref ? { instanceName: config.name } : {})
+      }
     ]
   })
 }

@@ -24,12 +24,12 @@ function scrapper() {
 function scrapperRows() {
   const npc = scrapper()
   const { container } = render(<PlayNpcActions npc={npc} canWrite onMorale={() => {}} />)
-  return [...container.querySelectorAll('li.su-play-act')].map((li) => li.textContent ?? '')
+  return [...container.querySelectorAll('li.su-play-act')].map(li => li.textContent ?? '')
 }
 
 describe('an Opposition unit’s action rows', () => {
   test('a weapon with no effect text still shows its traits before Use (r5 B8)', () => {
-    const rigging = scrapperRows().find((row) => row.startsWith('Rigging Arm'))
+    const rigging = scrapperRows().find(row => row.startsWith('Rigging Arm'))
     // Its Range chip and its trait, past the name.
     expect(rigging?.replace('Rigging Arm', '')).toContain('RNG')
     expect(rigging?.replace('Rigging Arm', '')).toContain('Rigging')
@@ -37,8 +37,8 @@ describe('an Opposition unit’s action rows', () => {
 
   test('a chassis ability reads its chassis’s name, never the placeholder (r5 B9)', () => {
     const rows = scrapperRows()
-    expect(rows.some((row) => row.includes('[(CHASSIS)]'))).toBe(false)
-    expect(rows.some((row) => row.includes('Scrapper suffers no effect'))).toBe(true)
+    expect(rows.some(row => row.includes('[(CHASSIS)]'))).toBe(false)
+    expect(rows.some(row => row.includes('Scrapper suffers no effect'))).toBe(true)
   })
 })
 
@@ -58,7 +58,7 @@ async function useAndRoll(name: string, name2: string) {
 describe('an NPC action, rolled (r8 B5)', () => {
   test('one with no hit to offer folds once its die is rolled', async () => {
     const npc = scrapper()
-    const plain = npcActions(npc).find((a) => hitDamageOf(a.action) === null)
+    const plain = npcActions(npc).find(a => hitDamageOf(a.action) === null)
     if (plain === undefined) throw new Error('no action without damage')
     render(<PlayNpcActions npc={npc} canWrite onMorale={() => {}} rollFor={dice(14)} />)
     await useAndRoll(plain.name, npc.name)
@@ -67,7 +67,7 @@ describe('an NPC action, rolled (r8 B5)', () => {
 
   test('a hit keeps it open without a second roll, and folds once proposed', async () => {
     const npc = scrapper()
-    const weapon = npcActions(npc).find((a) => hitDamageOf(a.action) !== null)
+    const weapon = npcActions(npc).find(a => hitDamageOf(a.action) !== null)
     if (weapon === undefined) throw new Error('no weapon')
     const targets = [
       {
@@ -75,15 +75,15 @@ describe('an NPC action, rolled (r8 B5)', () => {
         kind: 'pilot' as const,
         label: 'Bonesaw',
         pilotLinkId: 'l1',
-        readings: { currentHP: { current: 10, max: 10 } },
+        readings: { currentHP: { current: 10, max: 10 } }
       },
       {
         id: 'm1',
         kind: 'mech' as const,
         label: "Bonesaw's Scrapper",
         pilotLinkId: 'l1',
-        readings: { currentSP: { current: 10, max: 10 } },
-      },
+        readings: { currentSP: { current: 10, max: 10 } }
+      }
     ]
     const sent: unknown[] = []
     render(
@@ -92,7 +92,7 @@ describe('an NPC action, rolled (r8 B5)', () => {
         canWrite
         onMorale={() => {}}
         rollFor={dice(14)}
-        hit={{ targets, onPropose: async (args) => void sent.push(args) }}
+        hit={{ targets, onPropose: async args => void sent.push(args) }}
       />
     )
     await useAndRoll(weapon.name, npc.name)
@@ -121,8 +121,8 @@ const NOW = '2026-11-22T00:00:00.000Z'
 describe('a Bio-Titan’s bookkeeping (r8 B3)', () => {
   test('the data names its Uses and its Titanic Actions', () => {
     const actions = npcActions(scylla())
-    const plating = actions.find((a) => a.name.startsWith('Armour Plating'))
-    const titanic = actions.find((a) => a.name.startsWith('Titanic Actions'))
+    const plating = actions.find(a => a.name.startsWith('Armour Plating'))
+    const titanic = actions.find(a => a.name.startsWith('Titanic Actions'))
     if (plating === undefined || titanic === undefined) throw new Error('no Scylla actions')
     expect(usesOf(plating.action)).toBe(3)
     expect(titanicOf(titanic.action)).toBe(3)
@@ -136,7 +136,7 @@ describe('a Bio-Titan’s bookkeeping (r8 B3)', () => {
   test('a Passive and the Titanic count offer no Use; each shows what is left and steps', async () => {
     const npc = scylla({
       usesSpent: { [usesKey(platingOf())]: 1 },
-      titanicSpent: { round: 1, spent: 1 },
+      titanicSpent: { round: 1, spent: 1 }
     })
     const said: unknown[] = []
     render(
@@ -147,7 +147,7 @@ describe('a Bio-Titan’s bookkeeping (r8 B3)', () => {
         counts={{
           round: 1,
           onUses: (key, spent) => void said.push(['uses', key, spent]),
-          onTitanic: (spent) => void said.push(['titanic', spent]),
+          onTitanic: spent => void said.push(['titanic', spent])
         }}
       />
     )
@@ -157,17 +157,17 @@ describe('a Bio-Titan’s bookkeeping (r8 B3)', () => {
     expect(screen.getByRole('button', { name: /^Use Scythe Attack/ })).toBeTruthy()
     const plating = screen
       .getAllByRole('listitem')
-      .find((li) => li.textContent?.startsWith('Armour Plating'))
+      .find(li => li.textContent?.startsWith('Armour Plating'))
     expect(plating?.textContent).toContain('2/3')
     const titanic = screen
       .getAllByRole('listitem')
-      .find((li) => li.textContent?.startsWith('Titanic Actions'))
+      .find(li => li.textContent?.startsWith('Titanic Actions'))
     expect(titanic?.textContent).toContain('2/3')
   })
 })
 
 function platingOf() {
-  const found = npcActions(scylla()).find((a) => a.name.startsWith('Armour Plating'))
+  const found = npcActions(scylla()).find(a => a.name.startsWith('Armour Plating'))
   if (found === undefined) throw new Error('no Armour Plating')
   return found.action
 }

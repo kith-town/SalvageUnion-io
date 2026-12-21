@@ -47,8 +47,7 @@ function parseLcov(lcov: string): Map<string, FileRecord> {
   return files
 }
 
-const sameLines = (a: Lines, b: Lines) =>
-  a.size === b.size && [...a.keys()].every((at) => b.has(at))
+const sameLines = (a: Lines, b: Lines) => a.size === b.size && [...a.keys()].every(at => b.has(at))
 
 /** The module body: a run can load a file without evaluating it (a mocked module). */
 const MODULE: FunctionRange = [0, Number.POSITIVE_INFINITY]
@@ -68,10 +67,10 @@ const strictlyInside = ([start, end]: FunctionRange, line: number) => start < li
  * nested there, which makes it nobody's own line.
  */
 function ownerOf(line: number, functions: readonly FunctionRange[]): FunctionRange | undefined {
-  const owner = innermost(functions.filter((range) => strictlyInside(range, line))) ?? MODULE
+  const owner = innermost(functions.filter(range => strictlyInside(range, line))) ?? MODULE
   const [start, end] = owner
   const onNestedEdge = functions.some(
-    (f) => f !== owner && start <= f[0] && f[1] <= end && f[0] <= line && line <= f[1]
+    f => f !== owner && start <= f[0] && f[1] <= end && f[0] <= line && line <= f[1]
   )
   return onNestedEdge ? undefined : owner
 }
@@ -118,20 +117,18 @@ function executedIn(run: Lines, owners: ReadonlyMap<number, FunctionRange | unde
  */
 function resolveLines(runs: readonly Lines[], functions: readonly FunctionRange[]): number[] {
   const outermostFirst = [MODULE, ...functions].sort((a, b) => span(b) - span(a))
-  const candidates = [...new Set(runs.flatMap((run) => [...run.keys()]))]
-  const owners = new Map(candidates.map((line) => [line, ownerOf(line, functions)]))
-  const executed = runs.map((run) => executedIn(run, owners))
-  return candidates.filter((at) => {
-    const chain = outermostFirst.filter((range) => strictlyInside(range, at))
-    const depths = executed.map((ran) => {
-      const unexecuted = chain.findIndex((scope) => !ran(scope, at))
+  const candidates = [...new Set(runs.flatMap(run => [...run.keys()]))]
+  const owners = new Map(candidates.map(line => [line, ownerOf(line, functions)]))
+  const executed = runs.map(run => executedIn(run, owners))
+  return candidates.filter(at => {
+    const chain = outermostFirst.filter(range => strictlyInside(range, at))
+    const depths = executed.map(ran => {
+      const unexecuted = chain.findIndex(scope => !ran(scope, at))
       return unexecuted === -1 ? chain.length : unexecuted
     })
     const deepest = Math.max(...depths)
     const authorities = runs.filter((_, i) => depths[i] === deepest)
-    return (
-      authorities.every((run) => run.has(at)) || authorities.some((run) => (run.get(at) ?? 0) > 0)
-    )
+    return authorities.every(run => run.has(at)) || authorities.some(run => (run.get(at) ?? 0) > 0)
   })
 }
 
@@ -155,16 +152,16 @@ export function mergeLcov(
   const out: string[] = []
   for (const path of [...byFile.keys()].sort()) {
     const records = byFile.get(path) ?? []
-    const runs = records.map((record) => record.lines)
+    const runs = records.map(record => record.lines)
     const [first = new Map<number, number>()] = runs
-    const lines = runs.every((run) => sameLines(run, first))
+    const lines = runs.every(run => sameLines(run, first))
       ? [...first.keys()]
       : resolveLines(runs, functionRanges(path))
     const das = lines
       .sort((a, b) => a - b)
-      .map((at) => [at, Math.max(...runs.map((run) => run.get(at) ?? 0))] as const)
-    const fnFound = Math.max(...records.map((record) => record.fnFound))
-    const fnHit = Math.max(...records.map((record) => record.fnHit))
+      .map(at => [at, Math.max(...runs.map(run => run.get(at) ?? 0))] as const)
+    const fnFound = Math.max(...records.map(record => record.fnFound))
+    const fnHit = Math.max(...records.map(record => record.fnHit))
     out.push('TN:', `SF:${path}`, `FNF:${fnFound}`, `FNH:${fnHit}`)
     for (const [at, hits] of das) out.push(`DA:${at},${hits}`)
     const hit = das.filter(([, hits]) => hits > 0).length

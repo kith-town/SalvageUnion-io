@@ -44,7 +44,7 @@ import {
   onPlayRoll,
   playRollDescription,
   rollLogEntry,
-  veiledRollDescription,
+  veiledRollDescription
 } from './playRolls.model'
 import { CORE_MECHANIC_TABLE } from './tables.model'
 
@@ -81,7 +81,7 @@ export type PlayRollDispatch = {
 export function usePlayRollDispatch({
   target,
   rollerName,
-  binding,
+  binding
 }: DispatchArgs): PlayRollDispatch {
   const { canWrite, trial } = useSync()
   const postRoll = useGamesCall('channelBindings.postRoll')
@@ -92,10 +92,10 @@ export function usePlayRollDispatch({
   latest.current = { target, rollerName, binding, canWrite, postRoll, trial }
 
   const settle = useCallback((id: string, state: PlayPostState) => {
-    setPosts((prev) => new Map(prev).set(id, state))
+    setPosts(prev => new Map(prev).set(id, state))
   }, [])
   const forget = useCallback((id: string) => {
-    setPosts((prev) => {
+    setPosts(prev => {
       const next = new Map(prev)
       next.delete(id)
       return next
@@ -130,15 +130,15 @@ export function usePlayRollDispatch({
           // A veiled roll's never is (ADR-051 §9b).
           ...(t.pilotId !== null && !roll.veiled && roll.label && roll.label !== roll.tableName
             ? { label: roll.label }
-            : {}),
-        },
+            : {})
+        }
       })
         .then((result: PostRollResult) => settle(roll.id, result))
         .catch((err: unknown) =>
           settle(roll.id, {
             kind: 'failed',
             channelId: b?.channelId ?? null,
-            message: failureMessage(err, playCopy('rollDidNotReachDiscord')),
+            message: failureMessage(err, playCopy('rollDidNotReachDiscord'))
           })
         )
     },
@@ -161,15 +161,15 @@ export function usePlayRollDispatch({
               result: {
                 kind: roll.tableName === CORE_MECHANIC_TABLE ? 'core' : 'table',
                 roll: roll.rolls[0] ?? null,
-                outcome: roll.outcome ?? '',
+                outcome: roll.outcome ?? ''
               },
               ...(roll.private ? { private: true as const } : {}),
               // The Opposition's names stay in the room (ADR-051 §9b).
               ...(roll.veiled ? { veiled: veiledRollDescription(roll) } : {}),
-              ...(roll.slot === undefined ? {} : { slot: roll.slot }),
+              ...(roll.slot === undefined ? {} : { slot: roll.slot })
             },
             roll.at
-          ),
+          )
         ])
         if (!landed) return false
       }
@@ -202,7 +202,7 @@ export function usePlayRollDispatch({
 
   useEffect(
     () =>
-      onPlayRoll((roll) => {
+      onPlayRoll(roll => {
         // A line in a slot is the Game's to read even without dice: what a wreck yielded (r5 B2).
         if (!isDiceRoll(roll) && roll.slot === undefined) return
         held.current.set(roll.id, roll)

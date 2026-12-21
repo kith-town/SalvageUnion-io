@@ -6,7 +6,7 @@ import {
   homebrewStanding,
   REPORT_REASON_MAX,
   reportHomebrew,
-  setHomebrewHidden,
+  setHomebrewHidden
 } from '../homebrew'
 import { publish, testDb } from './d1'
 
@@ -19,7 +19,7 @@ const TOW_RIG = {
   name: 'Tow Rig',
   body: { name: 'Tow Rig' },
   madeBy: 'Rosa',
-  sharedAt: 1,
+  sharedAt: 1
 }
 
 /** The maker's account room, listing `homebrew`. */
@@ -52,8 +52,8 @@ describe('reports', () => {
         madeBy: 'Rosa',
         reportCount: 2,
         reasons: ['rude', 'stolen'],
-        hiddenAt: null,
-      },
+        hiddenAt: null
+      }
     ])
     expect((await homebrewStanding(db, 'pat-1', 'r-1')).reported).toBe(true)
     expect((await homebrewStanding(db, 'pat-1', 'r-3')).reported).toBe(false)
@@ -86,12 +86,12 @@ describe('a takedown', () => {
     expect(await homebrewPatterns(db)).toEqual([])
     const queue = await homebrewModeration(db)
     expect(queue.reported).toEqual([])
-    expect(queue.hidden.map((m) => [m.appId, m.reportCount, m.hiddenAt])).toEqual([['pat-1', 0, 5]])
+    expect(queue.hidden.map(m => [m.appId, m.reportCount, m.hiddenAt])).toEqual([['pat-1', 0, 5]])
     expect(await homebrewStanding(db, 'pat-1', null)).toEqual({
       listed: false,
       hidden: true,
       reported: false,
-      ownerId: 'maker',
+      ownerId: 'maker'
     })
   })
 
@@ -102,6 +102,6 @@ describe('a takedown', () => {
     await shelf(db)
     expect(await homebrewPatterns(db)).toEqual([])
     await setHomebrewHidden(db, 'pat-1', false)
-    expect((await homebrewPatterns(db)).map((r) => r.appId)).toEqual(['pat-1'])
+    expect((await homebrewPatterns(db)).map(r => r.appId)).toEqual(['pat-1'])
   })
 })

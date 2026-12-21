@@ -5,13 +5,13 @@ import {
   getChoiceSourceKind,
   isMultiSelectChoice,
   resolveMultiSelectCap,
-  toggleSelection,
+  toggleSelection
 } from '../choiceSelectionHelpers'
 
 const traitChoice: RefObjectChoice = {
   id: 'weapon-type',
   name: 'Weapon Type',
-  source: { kind: 'catalog', schema: ['traits'], entities: ['Ballistic', 'Energy'] },
+  source: { kind: 'catalog', schema: ['traits'], entities: ['Ballistic', 'Energy'] }
 }
 
 const optionChoice: RefObjectChoice = {
@@ -22,9 +22,9 @@ const optionChoice: RefObjectChoice = {
     kind: 'options',
     options: [
       { label: 'Rangefinder', value: 'Rangefinder', description: 'Range to Far.' },
-      { label: 'Flashy', value: 'Flashy' },
-    ],
-  },
+      { label: 'Flashy', value: 'Flashy' }
+    ]
+  }
 }
 
 describe('isMultiSelectChoice', () => {
@@ -42,14 +42,14 @@ describe('getChoiceCardOptions', () => {
     const options = getChoiceCardOptions(optionChoice)
     expect(options).toEqual([
       { value: 'Rangefinder', label: 'Rangefinder', description: 'Range to Far.' },
-      { value: 'Flashy', label: 'Flashy', description: undefined },
+      { value: 'Flashy', label: 'Flashy', description: undefined }
     ])
   })
   test('maps catalog entities to value/label, carrying the schema', () => {
     const options = getChoiceCardOptions(traitChoice)
     expect(options).toEqual([
       { value: 'Ballistic', label: 'Ballistic', schema: 'traits' },
-      { value: 'Energy', label: 'Energy', schema: 'traits' },
+      { value: 'Energy', label: 'Energy', schema: 'traits' }
     ])
   })
 })
@@ -96,7 +96,7 @@ describe('getChoiceSourceKind — the discriminated source', () => {
   const bySource = (source: RefObjectChoice['source']): RefObjectChoice => ({
     id: 'x',
     name: 'X',
-    source,
+    source
   })
 
   test('reads source.kind', () => {

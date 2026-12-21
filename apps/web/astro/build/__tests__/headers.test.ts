@@ -30,7 +30,7 @@ type Rule = { pattern: string; matcher: RegExp; headers: Map<string, string> }
 function compile(pattern: string): RegExp {
   const source = pattern
     .split(/(\*|:[A-Za-z]\w*)/)
-    .map((part) => {
+    .map(part => {
       if (part === '*') return '.*'
       if (part.startsWith(':')) return '[^/]+'
       return part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
@@ -61,7 +61,7 @@ const RULES = parseHeaders(readFileSync(join(PUBLIC_DIR, '_headers'), 'utf-8'))
 
 /** Every Cache-Control value Cloudflare would join together for `path`. */
 function cacheControlsFor(path: string): string[] {
-  return RULES.filter((rule) => rule.matcher.test(path)).flatMap((rule) => {
+  return RULES.filter(rule => rule.matcher.test(path)).flatMap(rule => {
     const value = rule.headers.get('cache-control')
     return value === undefined ? [] : [value]
   })
@@ -69,7 +69,7 @@ function cacheControlsFor(path: string): string[] {
 
 /** URL paths of every image shipped from `public/` — all fixed names. */
 function publicImages(dir = PUBLIC_DIR): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const full = join(dir, entry.name)
     if (entry.isDirectory()) return publicImages(full)
     if (!/\.(png|jpe?g|webp|svg|gif|avif)$/i.test(entry.name)) return []
@@ -79,9 +79,9 @@ function publicImages(dir = PUBLIC_DIR): string[] {
 
 describe('immutable is for content-hashed URLs only', () => {
   test('no rule but /assets/* says immutable', () => {
-    const immutable = RULES.filter((rule) =>
+    const immutable = RULES.filter(rule =>
       rule.headers.get('cache-control')?.includes('immutable')
-    ).map((rule) => rule.pattern)
+    ).map(rule => rule.pattern)
     expect(immutable).toEqual(['/assets/*'])
   })
 
@@ -91,8 +91,8 @@ describe('immutable is for content-hashed URLs only', () => {
     '/assets/styles-Cu7r9SFx.css',
     '/assets/fonts/1a2b3c4d5e6f.woff2',
     '/assets/some-icon-AbC123.svg',
-    '/assets/some-image-AbC123.png',
-  ])('%s gets exactly one Cache-Control, immutable', (path) => {
+    '/assets/some-image-AbC123.png'
+  ])('%s gets exactly one Cache-Control, immutable', path => {
     expect(cacheControlsFor(path)).toEqual(['public, max-age=31536000, immutable'])
   })
 })
@@ -106,7 +106,7 @@ describe('fixed-name images can change under a returning visitor', () => {
     expect(images.length).toBeGreaterThanOrEqual(8)
   })
 
-  test.each(publicImages())('%s is never immutable, and is never double-headed', (path) => {
+  test.each(publicImages())('%s is never immutable, and is never double-headed', path => {
     const values = cacheControlsFor(path)
     expect(values.length).toBeLessThanOrEqual(1)
     for (const value of values) expect(value).not.toContain('immutable')
@@ -116,8 +116,8 @@ describe('fixed-name images can change under a returning visitor', () => {
     '/og-image.png',
     '/web-app-manifest-512x512.png',
     '/favicons/su/favicon.svg',
-    '/screenshots/reference-wide.png',
-  ])('%s is short-lived with revalidation', (path) => {
+    '/screenshots/reference-wide.png'
+  ])('%s is short-lived with revalidation', path => {
     expect(cacheControlsFor(path)).toEqual(['public, max-age=3600, stale-while-revalidate=86400'])
   })
 })
@@ -125,7 +125,7 @@ describe('fixed-name images can change under a returning visitor', () => {
 describe('pages', () => {
   test.each(['/', '/about/', '/chassis/', '/chassis/mule/'])(
     '%s takes the platform default (max-age=0, must-revalidate)',
-    (path) => {
+    path => {
       expect(cacheControlsFor(path)).toEqual([])
     }
   )
@@ -138,12 +138,12 @@ describe('the Dataset API', () => {
     '/api/v1/index.json',
     '/api/v1/chassis.json',
     '/api/v1/chassis.schema.json',
-    '/api/v1/chassis/mule.json',
-  ])('%s is short-lived, CORS-open JSON, headed once', (path) => {
+    '/api/v1/chassis/mule.json'
+  ])('%s is short-lived, CORS-open JSON, headed once', path => {
     expect(cacheControlsFor(path)).toEqual(['public, max-age=3600, stale-while-revalidate=86400'])
-    const cors = RULES.filter((rule) => rule.matcher.test(path)).map((rule) =>
+    const cors = RULES.filter(rule => rule.matcher.test(path)).map(rule =>
       rule.headers.get('access-control-allow-origin')
     )
-    expect(cors.filter((value) => value !== undefined)).toEqual(['*'])
+    expect(cors.filter(value => value !== undefined)).toEqual(['*'])
   })
 })

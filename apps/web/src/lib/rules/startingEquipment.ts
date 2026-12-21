@@ -18,10 +18,10 @@ export function abilityGrantedEquipment(): ReadonlySet<string> {
     'startingEquipment.granted',
     () =>
       new Set(
-        SalvageUnionReference.Abilities.all().flatMap((ability) =>
+        SalvageUnionReference.Abilities.all().flatMap(ability =>
           ((ability as { grants?: readonly Grant[] }).grants ?? [])
-            .filter((grant) => grant.schema === 'equipment')
-            .map((grant) => grant.name)
+            .filter(grant => grant.schema === 'equipment')
+            .map(grant => grant.name)
         )
       ),
     new Set<string>()

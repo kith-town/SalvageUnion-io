@@ -45,7 +45,7 @@ const serverMocks = await installServerMocks({
     mutations.push({ name, args })
     // Taking a pre-gen off the roster answers the ids that left.
     return name === 'games.takeOffRoster' ? ['s-free', 's-free-mech'] : undefined
-  },
+  }
 })
 
 const { GameRoster } = await import('../GameRoster')
@@ -72,43 +72,43 @@ const ME = { _id: 'u-me', displayName: 'Me', avatarUrl: null, email: null }
 
 const MEMBERS = [
   { userId: 'u-med', displayName: 'Mediator', mediator: true },
-  { userId: 'u-me', displayName: 'Me', mediator: false },
+  { userId: 'u-me', displayName: 'Me', mediator: false }
 ]
 
 const MY_PILOT = {
   _id: 's-mine',
   appId: 'a-mine',
   ownerId: 'u-me',
-  body: { id: 'a-mine', name: 'Roach-Boy', callsign: 'Roach-Boy', currentHP: 8 },
+  body: { id: 'a-mine', name: 'Roach-Boy', callsign: 'Roach-Boy', currentHP: 8 }
 }
 const THEIR_PILOT = {
   _id: 's-theirs',
   appId: 'a-theirs',
   ownerId: 'u-med',
-  body: { id: 'a-theirs', name: 'Ash' },
+  body: { id: 'a-theirs', name: 'Ash' }
 }
 const PRE_GEN = {
   _id: 's-free',
   appId: null,
   ownerId: null,
-  body: { id: 'a-free', name: 'Pre-gen' },
+  body: { id: 'a-free', name: 'Pre-gen' }
 }
 const MY_MECH = {
   _id: 's-mech',
   appId: 'a-mech',
   ownerId: 'u-me',
-  body: { id: 'a-mech', name: 'Iron Mongrel', chassisRef: 'iron-mongrel', currentSP: 12 },
+  body: { id: 'a-mech', name: 'Iron Mongrel', chassisRef: 'iron-mongrel', currentSP: 12 }
 }
 const CRAWLER = {
   _id: 's-crawler',
   appId: 'a-crawler',
-  body: { id: 'a-crawler', name: '#430 Tenacity', techLevel: '1' },
+  body: { id: 'a-crawler', name: '#430 Tenacity', techLevel: '1' }
 }
 
 /** Your Games, as `games.listMine` answers: this one and another you play in. */
 const MY_GAMES = [
   { _id: 'g1', name: 'Tenacity', tableRunner: false },
-  { _id: 'g2', name: 'Frostline', tableRunner: false },
+  { _id: 'g2', name: 'Frostline', tableRunner: false }
 ]
 
 function listing(over: Record<string, unknown> = {}) {
@@ -128,7 +128,7 @@ async function renderAs(
     'account.me': me,
     'games.listing': rows,
     'crew.vitals': undefined,
-    'games.listMine': MY_GAMES,
+    'games.listMine': MY_GAMES
   })
   // Async act: the roster flips its hydrated flag from a promise after mount.
   await act(async () => {
@@ -162,7 +162,7 @@ async function verbsOf(name: string): Promise<string[]> {
   const menu = await openMenu(name)
   const verbs = within(menu)
     .getAllByRole('menuitem')
-    .map((item) => item.textContent ?? '')
+    .map(item => item.textContent ?? '')
   await closeMenu(menu)
   return verbs
 }
@@ -217,7 +217,7 @@ describe('what a row offers', () => {
     await renderAs(ME, listing({ pilots: [THEIR_PILOT] }))
     const verbs = await verbsOf('Ash')
     expect(verbs).not.toContain('Unassign')
-    expect(verbs.filter((v) => v.startsWith('Assign to'))).toEqual([])
+    expect(verbs.filter(v => v.startsWith('Assign to'))).toEqual([])
   })
 
   test('the Mediator may unassign or reassign anybody’s, to anyone in the Game', async () => {
@@ -312,7 +312,7 @@ describe('what the game will accept', () => {
     const SECOND = {
       _id: 's-crawler-2',
       appId: 'a-crawler-2',
-      body: { id: 'a-crawler-2', name: 'Second Wind', techLevel: '1' },
+      body: { id: 'a-crawler-2', name: 'Second Wind', techLevel: '1' }
     }
     const rows = listing({ crawlers: [CRAWLER, SECOND], primaryCrawlerId: CRAWLER._id })
 
@@ -331,7 +331,7 @@ describe('what the game will accept', () => {
     const SECOND = {
       _id: 's-crawler-2',
       appId: 'a-crawler-2',
-      body: { id: 'a-crawler-2', name: 'Second Wind', techLevel: '1' },
+      body: { id: 'a-crawler-2', name: 'Second Wind', techLevel: '1' }
     }
     await renderAs(
       { ...ME, _id: 'u-med' },
@@ -339,7 +339,7 @@ describe('what the game will accept', () => {
     )
     await choose(await openMenu('Second Wind'), 'Make primary')
     expect(mutations).toEqual([
-      { name: 'games.setPrimaryCrawler', args: { gameId: 'g1', crawlerId: 's-crawler-2' } },
+      { name: 'games.setPrimaryCrawler', args: { gameId: 'g1', crawlerId: 's-crawler-2' } }
     ])
   })
 
@@ -377,7 +377,7 @@ describe('yours first, then everyone else', () => {
     // crewmate's and the unassigned pre-gen, in the listing's order.
     const names = screen
       .getAllByRole('link', { name: /^(Roach-Boy|Ash|Pre-gen)$/ })
-      .map((link) => link.getAttribute('aria-label') ?? link.textContent)
+      .map(link => link.getAttribute('aria-label') ?? link.textContent)
     expect(names).toEqual(['Roach-Boy', 'Ash', 'Pre-gen'])
     // Your row wears MINE (its stamp, and its Member cell).
     const mine = screen.getByRole('link', { name: 'Roach-Boy' }).closest('tr')
@@ -389,13 +389,13 @@ describe('yours first, then everyone else', () => {
     const SECOND = {
       _id: 's-crawler-2',
       appId: 'a-crawler-2',
-      body: { id: 'a-crawler-2', name: 'Second Wind', techLevel: '1' },
+      body: { id: 'a-crawler-2', name: 'Second Wind', techLevel: '1' }
     }
     await renderAs(ME, listing({ crawlers: [SECOND, CRAWLER], primaryCrawlerId: CRAWLER._id }))
     // The rows, in order — each Compact is a link named for its unit.
     const names = screen
       .getAllByRole('link', { name: /^(#430 Tenacity|Second Wind)$/ })
-      .map((link) => link.getAttribute('aria-label') ?? link.textContent)
+      .map(link => link.getAttribute('aria-label') ?? link.textContent)
     expect(names).toEqual(['#430 Tenacity', 'Second Wind'])
   })
 })
@@ -414,7 +414,7 @@ const localPilotNames = () =>
   useUnits
     .getState()
     .list('pilot')
-    .map((p) => p.name)
+    .map(p => p.name)
 
 /** Choose a verb in an open ⋯ menu. */
 async function choose(menu: HTMLElement, verb: string): Promise<void> {
@@ -436,7 +436,7 @@ async function press(row: string, verb: string): Promise<HTMLElement> {
 async function settle(done: () => boolean): Promise<void> {
   for (let i = 0; i < 200 && !done(); i++) {
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise(resolve => setTimeout(resolve, 5))
     })
   }
 }
@@ -459,7 +459,7 @@ describe('every verb that changes who has a build asks first', () => {
 
     await confirmWith('Unassign')
     expect(mutations).toEqual([
-      { name: 'ownership.unassign', args: { gameId: 'g1', entityId: 's-mine' } },
+      { name: 'ownership.unassign', args: { gameId: 'g1', entityId: 's-mine' } }
     ])
     expect(screen.queryByRole('alertdialog')).toBeNull()
   })
@@ -473,7 +473,7 @@ describe('every verb that changes who has a build asks first', () => {
     await renderAs(ME, listing({ pilots: [MY_PILOT] }))
     await press('Roach-Boy', 'Unassign')
     await confirmWith('Unassign')
-    expect(mutations.map((m) => m.name)).toEqual(['ownership.unassign'])
+    expect(mutations.map(m => m.name)).toEqual(['ownership.unassign'])
     expect(useUnits.getState().get('pilot', 'a-mine')?.name).toBe('Roach-Boy')
   })
 
@@ -487,7 +487,7 @@ describe('every verb that changes who has a build asks first', () => {
 
     await confirmWith('Delete')
     expect(mutations).toEqual([
-      { name: 'entities.removeCrawler', args: { gameId: 'g1', crawlerId: 's-crawler' } },
+      { name: 'entities.removeCrawler', args: { gameId: 'g1', crawlerId: 's-crawler' } }
     ])
   })
 
@@ -500,7 +500,7 @@ describe('every verb that changes who has a build asks first', () => {
 
     await confirmWith('Delete')
     expect(mutations).toEqual([
-      { name: 'entities.remove', args: { gameId: 'g1', entityId: 's-mine' } },
+      { name: 'entities.remove', args: { gameId: 'g1', entityId: 's-mine' } }
     ])
   })
 
@@ -509,7 +509,7 @@ describe('every verb that changes who has a build asks first', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Assign to me: / }))
     await settle(() => mutations.length > 0)
     expect(mutations).toEqual([
-      { name: 'ownership.assign', args: { gameId: 'g1', entityId: 's-free' } },
+      { name: 'ownership.assign', args: { gameId: 'g1', entityId: 's-free' } }
     ])
     expect(await screen.findByText('Pre-gen is assigned to you.')).toBeTruthy()
     mutations.length = 0
@@ -518,7 +518,7 @@ describe('every verb that changes who has a build asks first', () => {
     })
     await settle(() => mutations.length > 0)
     expect(mutations).toEqual([
-      { name: 'ownership.unassign', args: { gameId: 'g1', entityId: 's-free' } },
+      { name: 'ownership.unassign', args: { gameId: 'g1', entityId: 's-free' } }
     ])
   })
 
@@ -529,7 +529,7 @@ describe('every verb that changes who has a build asks first', () => {
     await settle(() => mutations.length > 0)
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(mutations).toEqual([
-      { name: 'ownership.assign', args: { gameId: 'g1', entityId: 's-free', userId: 'u-me' } },
+      { name: 'ownership.assign', args: { gameId: 'g1', entityId: 's-free', userId: 'u-me' } }
     ])
     expect(await screen.findByText('Pre-gen is assigned to Me.')).toBeTruthy()
     // It was nobody's: Undo unassigns it.
@@ -539,7 +539,7 @@ describe('every verb that changes who has a build asks first', () => {
     })
     await settle(() => mutations.length > 0)
     expect(mutations).toEqual([
-      { name: 'ownership.unassign', args: { gameId: 'g1', entityId: 's-free' } },
+      { name: 'ownership.unassign', args: { gameId: 'g1', entityId: 's-free' } }
     ])
 
     // One somebody held goes back to them.
@@ -555,7 +555,7 @@ describe('every verb that changes who has a build asks first', () => {
     })
     await settle(() => mutations.length > 0)
     expect(mutations).toEqual([
-      { name: 'ownership.assign', args: { gameId: 'g1', entityId: 's-mine', userId: 'u-me' } },
+      { name: 'ownership.assign', args: { gameId: 'g1', entityId: 's-mine', userId: 'u-me' } }
     ])
   })
 
@@ -574,13 +574,13 @@ describe('every verb that changes who has a build asks first', () => {
       _id: 's-free-mech',
       appId: null,
       ownerId: null,
-      body: { id: 's-free-mech', name: 'Mazona', chassisRef: 'iron-mongrel' },
+      body: { id: 's-free-mech', name: 'Mazona', chassisRef: 'iron-mongrel' }
     }
     const flies = {
       id: 'l1',
       type: 'mech-to-pilot',
       from: { type: 'mech', id: 's-free-mech' },
-      to: { type: 'pilot', id: 'a-free' },
+      to: { type: 'pilot', id: 'a-free' }
     }
     await renderAs(
       { ...ME, _id: 'u-med' },
@@ -594,7 +594,7 @@ describe('every verb that changes who has a build asks first', () => {
     await settle(() => mutations.length > 0)
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(mutations).toEqual([
-      { name: 'games.takeOffRoster', args: { gameId: 'g1', pilotId: 's-free' } },
+      { name: 'games.takeOffRoster', args: { gameId: 'g1', pilotId: 's-free' } }
     ])
     expect(
       // Where they went, said plainly (r5 B15).
@@ -606,7 +606,7 @@ describe('every verb that changes who has a build asks first', () => {
     })
     await settle(() => mutations.length > 0)
     expect(mutations).toEqual([
-      { name: 'games.putBack', args: { gameId: 'g1', unitIds: ['s-free', 's-free-mech'] } },
+      { name: 'games.putBack', args: { gameId: 'g1', unitIds: ['s-free', 's-free-mech'] } }
     ])
   })
 
@@ -617,7 +617,7 @@ describe('every verb that changes who has a build asks first', () => {
 
   test.each([
     ['Unassign', MY_PILOT],
-    ['Delete…', MY_PILOT],
+    ['Delete…', MY_PILOT]
   ] as const)('Cancel on %s leaves everything as it was', async (verb, pilot) => {
     await renderAs(ME, listing({ pilots: [pilot] }))
     const before = localPilotNames()
@@ -770,8 +770,8 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     await act(async () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Move in' }))
     })
-    await settle(() => useUnits.getState().mechs.find((m) => m.id === 'm-bay')?.gameId === 'g1')
-    expect(useUnits.getState().mechs.find((m) => m.id === 'm-bay')?.gameId).toBe('g1')
+    await settle(() => useUnits.getState().mechs.find(m => m.id === 'm-bay')?.gameId === 'g1')
+    expect(useUnits.getState().mechs.find(m => m.id === 'm-bay')?.gameId).toBe('g1')
     await forgetHeld(['mech', 'm-bay'])
   })
 
@@ -784,7 +784,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     await store.create('softLink', {
       from: { type: 'mech', id: 'm-pair' },
       to: { type: 'pilot', id: 'p-bay' },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
     await renderAs(ME, listing())
     const dialog = await openBring()
@@ -796,12 +796,12 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Move in' }))
     })
     const inGame = (kind: 'pilots' | 'mechs', id: string) =>
-      useUnits.getState()[kind].find((u) => u.id === id)?.gameId === 'g1'
+      useUnits.getState()[kind].find(u => u.id === id)?.gameId === 'g1'
     const paired = () =>
       useUnits
         .getState()
         .softLinks.some(
-          (l) => l.type === 'mech-to-pilot' && l.from.id === 'm-pair' && l.to.id === 'p-bay'
+          l => l.type === 'mech-to-pilot' && l.from.id === 'm-pair' && l.to.id === 'p-bay'
         )
     await settle(
       () =>
@@ -831,14 +831,13 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
       await store.create('softLink', {
         from: { type: 'pilot', id },
         to: { type: 'crawler', id: 'c-bay' },
-        type: 'pilot-to-crawler',
+        type: 'pilot-to-crawler'
       })
     }
   }
   const crewOf = (id: string) =>
-    useUnits.getState().softLinks.some((l) => l.type === 'pilot-to-crawler' && l.from.id === id)
-  const inGame = (id: string) =>
-    useUnits.getState().pilots.find((p) => p.id === id)?.gameId === 'g1'
+    useUnits.getState().softLinks.some(l => l.type === 'pilot-to-crawler' && l.from.id === id)
+  const inGame = (id: string) => useUnits.getState().pilots.find(p => p.id === id)?.gameId === 'g1'
   const forgetCrewedBay = async () => {
     cleanup()
     const store = useUnits.getState()
@@ -901,7 +900,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     await renderAs(ME, listing({ pilots: [MY_PILOT, THEIR_PILOT], mechs: [MY_MECH] }))
     // The mech's own verb, and only on a mech.
     expect(await rowsOffering(['Roach-Boy', 'Ash', 'Iron Mongrel'], 'Assign to a Pilot…')).toEqual([
-      'Iron Mongrel',
+      'Iron Mongrel'
     ])
 
     const menu = await openMenu('Iron Mongrel')
@@ -920,7 +919,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
       useUnits
         .getState()
         .softLinks.some(
-          (l) => l.type === 'mech-to-pilot' && l.from.id === 'a-mech' && l.to.id === 'a-mine'
+          l => l.type === 'mech-to-pilot' && l.from.id === 'a-mech' && l.to.id === 'a-mine'
         )
     await settle(paired)
     expect(paired()).toBe(true)
@@ -936,7 +935,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     await renderAs(ME, listing({ pilots: [MY_PILOT, THEIR_PILOT], mechs: [MY_MECH] }))
     // The pilot's own verb, only on yours; with no Mech yet it reads Assign.
     expect(await rowsOffering(['Roach-Boy', 'Ash', 'Iron Mongrel'], 'Assign a Mech…')).toEqual([
-      'Roach-Boy',
+      'Roach-Boy'
     ])
 
     const menu = await openMenu('Roach-Boy')
@@ -954,7 +953,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
       useUnits
         .getState()
         .softLinks.some(
-          (l) => l.type === 'mech-to-pilot' && l.from.id === 'a-mech' && l.to.id === 'a-mine'
+          l => l.type === 'mech-to-pilot' && l.from.id === 'a-mech' && l.to.id === 'a-mine'
         )
     await settle(paired)
     expect(paired()).toBe(true)
@@ -976,7 +975,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     )
     // The Starter Set in place (r5 B18): a Pilot is copied into this Game, their Mech assigned.
     const bonesaw = await within(dialog).findByRole('button', {
-      name: 'Make a copy of Bonesaw in this Game',
+      name: 'Make a copy of Bonesaw in this Game'
     })
     // The button says what it does, and "nothing is copied" is not said under it (r6 C10).
     expect(bonesaw.textContent).toBe('Make a copy of Bonesaw')
@@ -984,15 +983,15 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     await act(async () => {
       fireEvent.click(bonesaw)
     })
-    const copied = () => useUnits.getState().pilots.find((p) => p.name === 'Bonesaw')
+    const copied = () => useUnits.getState().pilots.find(p => p.name === 'Bonesaw')
     await settle(() => copied()?.gameId === 'g1')
     expect(copied()?.seedRef).toBe('starter-pilot-bonesaw')
-    const mech = useUnits.getState().mechs.find((m) => m.name === 'Scrapper')
+    const mech = useUnits.getState().mechs.find(m => m.name === 'Scrapper')
     expect(mech?.gameId).toBe('g1')
     expect(
       useUnits
         .getState()
-        .softLinks.some((l) => l.type === 'mech-to-pilot' && l.to.id === copied()?.id)
+        .softLinks.some(l => l.type === 'mech-to-pilot' && l.to.id === copied()?.id)
     ).toBe(true)
     expect(screen.queryByRole('dialog', { name: 'Bring into this Game' })).toBeNull()
     await forgetHeld(['mech', mech?.id ?? ''], ['pilot', copied()?.id ?? ''])

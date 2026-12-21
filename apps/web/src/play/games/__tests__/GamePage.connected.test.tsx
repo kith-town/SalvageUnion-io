@@ -17,10 +17,9 @@ const serverMocks = await installServerMocks({
   also: {
     // Relative to `serverMock.ts`, not this file.
     '../../play/games/GameHub': () => ({
-      GameHub: ({ gameId }: { gameId: string }) =>
-        createElement('p', null, `The page of ${gameId}`),
-    }),
-  },
+      GameHub: ({ gameId }: { gameId: string }) => createElement('p', null, `The page of ${gameId}`)
+    })
+  }
 })
 
 const { GamePage } = await import('../GamePage')
@@ -34,7 +33,7 @@ function renderAs(status: Mode) {
   const state = {
     status,
     canWrite: status === 'live',
-    outdated: false,
+    outdated: false
   }
   return render(
     <SyncContext.Provider value={state}>

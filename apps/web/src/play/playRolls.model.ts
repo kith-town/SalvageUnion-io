@@ -83,9 +83,9 @@ export function recordPlayRoll(input: PlayRollInput): PlayRoll {
     id: `play-roll-${next}`,
     at: input.at ?? Date.now(),
     ...(privately && input.rolls.length > 0 ? { private: true as const } : {}),
-    ...(screen === null ? {} : { screen }),
+    ...(screen === null ? {} : { screen })
   }
-  log = [...log.filter((r) => input.slot === undefined || r.slot !== input.slot), roll]
+  log = [...log.filter(r => input.slot === undefined || r.slot !== input.slot), roll]
   for (const listener of listeners) listener(roll)
   for (const watch of watchers) watch()
   return roll
@@ -144,7 +144,7 @@ export function playRollDescription(rollerName: string, roll: PlayRoll): string 
     rollerName,
     roll.label,
     ...(roll.rolls.length > 0 ? [roll.rolls.join(', ')] : []),
-    ...(roll.outcome ? [roll.outcome] : []),
+    ...(roll.outcome ? [roll.outcome] : [])
   ].join(' · ')
 }
 
@@ -157,7 +157,7 @@ export function veiledRollDescription(roll: Pick<PlayRoll, 'rolls' | 'outcome'>)
   return [
     playCopy('mediatorRolled'),
     ...(roll.rolls.length > 0 ? [roll.rolls.join(', ')] : []),
-    ...(roll.outcome ? [roll.outcome] : []),
+    ...(roll.outcome ? [roll.outcome] : [])
   ].join(' · ')
 }
 
@@ -206,7 +206,7 @@ function coreOutcome(die: number | undefined): string | undefined {
  */
 export function reportingRoll(roll: Roll, tableName: string, meta: () => PlayRollMeta): Roll {
   let dice: number[] | null = null
-  return (sides) => {
+  return sides => {
     const value = roll(sides)
     if (dice === null) {
       const read: number[] = []
@@ -222,7 +222,7 @@ export function reportingRoll(roll: Roll, tableName: string, meta: () => PlayRol
           label: said.label,
           ...(outcome === undefined ? {} : { outcome }),
           ...(said.veiled ? { veiled: true as const } : {}),
-          ...(said.slot === undefined ? {} : { slot: said.slot }),
+          ...(said.slot === undefined ? {} : { slot: said.slot })
         })
       })
     }
@@ -247,7 +247,7 @@ export function useRollScreen(key: string): void {
 
 /** Take the line in `slot` off this tab's log: a solo vitals line whose change was undone (r6 A8). */
 export function dropPlayRollSlot(slot: string): void {
-  const kept = log.filter((r) => r.slot !== slot)
+  const kept = log.filter(r => r.slot !== slot)
   if (kept.length === log.length) return
   log = kept
   for (const watch of watchers) watch()
@@ -296,8 +296,8 @@ export function rollLogEntry<GameId extends string>(gameId: GameId, roll: Logged
       result: roll.result,
       ...(roll.private ? { private: true as const } : {}),
       ...(roll.veiled === undefined ? {} : { veiled: roll.veiled }),
-      ...(roll.slot === undefined ? {} : { slot: roll.slot }),
+      ...(roll.slot === undefined ? {} : { slot: roll.slot })
     },
-    source: PLAY_TXN.source,
+    source: PLAY_TXN.source
   }
 }

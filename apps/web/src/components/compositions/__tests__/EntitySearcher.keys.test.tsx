@@ -77,7 +77,7 @@ describe('EntitySearcher: arrows, names and filters', () => {
       expect(within(other).getByText('Targeting Reticule')).toBeTruthy()
       expect(screen.getByText(/named in other Tech Levels/)).toBeTruthy()
       fireEvent.keyDown(search, { key: 'Enter' })
-      expect(onAdd.mock.calls.map((call) => call[0])).toEqual(['targeting-reticule'])
+      expect(onAdd.mock.calls.map(call => call[0])).toEqual(['targeting-reticule'])
     },
     POOL_RENDER_MS
   )

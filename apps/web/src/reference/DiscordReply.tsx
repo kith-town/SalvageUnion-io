@@ -19,7 +19,7 @@ import { referenceCopy } from '../messages/reference'
 const button = (b: SampleButton) => ({
   label: b.label,
   primary: b.kind === 'action' && b.style === 1,
-  link: b.kind === 'link',
+  link: b.kind === 'link'
 })
 
 function block(b: SampleBlock): DiscordReplyBlock {
@@ -29,7 +29,7 @@ function block(b: SampleBlock): DiscordReplyBlock {
         kind: 'section',
         content: b.text,
         ...(b.thumbnail ? { thumbnail: b.thumbnail.url } : {}),
-        ...(b.button ? { button: button(b.button) } : {}),
+        ...(b.button ? { button: button(b.button) } : {})
       }
     case 'buttons':
       return { kind: 'buttons', buttons: b.buttons.map(button) }
@@ -43,7 +43,7 @@ function kitReply(sample: SampleReply): DiscordReplySample {
   return {
     command: sample.command,
     accent: sample.data.accent,
-    blocks: sample.data.blocks.map(block),
+    blocks: sample.data.blocks.map(block)
   }
 }
 
@@ -54,6 +54,6 @@ export function DiscordReply({ sample, label }: { sample: SampleReply; label: st
     label,
     author: referenceCopy('siteName'),
     avatar: MARK_SRC,
-    tag: referenceCopy('app'),
+    tag: referenceCopy('app')
   })
 }

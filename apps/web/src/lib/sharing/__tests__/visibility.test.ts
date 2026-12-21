@@ -6,9 +6,9 @@ import { mediatorOnly, patternChoices, sheetChoices, sheetVisibility } from '../
  * every kind a player shares. Only which answers a kind can take differs.
  */
 
-const labels = (choices: { label: string }[]) => choices.map((c) => c.label)
+const labels = (choices: { label: string }[]) => choices.map(c => c.label)
 const open = (choices: { value: string; disabled: boolean }[]) =>
-  choices.filter((c) => !c.disabled).map((c) => c.value)
+  choices.filter(c => !c.disabled).map(c => c.value)
 
 describe('the same three answers for every kind', () => {
   test('a sheet (pilot, mech, crawler, NPC) and a pattern ask in the same words', () => {
@@ -55,14 +55,14 @@ describe('an NPC in a Game', () => {
     expect(labels(choices)).toEqual([
       'Only the Mediator',
       'My Game’s crew',
-      'Public (anyone with the link)',
+      'Public (anyone with the link)'
     ])
     expect(open(choices)).toEqual(['private', 'link'])
     expect(choices[0]?.description).toBe(
       'It is in Rust Coast. Only its Mediator can see it, on the field too: players never see the Opposition.'
     )
     expect(choices[1]?.description).toBe('The crew sees an NPC once it crews the Game’s crawler.')
-    expect(choices.map((c) => c.description).join(' ')).not.toMatch(
+    expect(choices.map(c => c.description).join(' ')).not.toMatch(
       /crew can see it|Everyone in Rust Coast/
     )
     expect(sheetVisibility({ isPublic: false, inGame: true, mediatorOnly: true })).toBe('private')
@@ -79,7 +79,7 @@ describe('a pattern', () => {
 
 describe('Public names the maker it will credit (r8 E12)', () => {
   const publicLine = (maker: string | null | undefined) =>
-    patternChoices({ gameName: null, maker }).find((c) => c.value === 'link')?.description ?? ''
+    patternChoices({ gameName: null, maker }).find(c => c.value === 'link')?.description ?? ''
 
   test('by their display name, or says there is none to credit yet', () => {
     expect(publicLine('Beefcake')).toContain('made by Beefcake')

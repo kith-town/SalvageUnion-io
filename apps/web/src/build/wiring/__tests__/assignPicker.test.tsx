@@ -56,7 +56,7 @@ function pilot(id: string, name: string, gameId: string | null = null): Pilot {
     conditions: [],
     gameId,
     createdAt: FIXTURE_NOW,
-    updatedAt: FIXTURE_NOW,
+    updatedAt: FIXTURE_NOW
   }
 }
 
@@ -72,7 +72,7 @@ function mech(id: string, name: string, gameId: string | null = null): Mech {
     conditions: [],
     gameId,
     createdAt: FIXTURE_NOW,
-    updatedAt: FIXTURE_NOW,
+    updatedAt: FIXTURE_NOW
   }
 }
 
@@ -85,7 +85,7 @@ function crawler(id: string, name: string, gameId: string | null = null): Crawle
     systems: [],
     gameId,
     createdAt: FIXTURE_NOW,
-    updatedAt: FIXTURE_NOW,
+    updatedAt: FIXTURE_NOW
   }
 }
 
@@ -104,7 +104,7 @@ function makeStore(
     crawlers: [],
     delete: mock(async () => {}),
     ...over,
-    create,
+    create
   }
 }
 
@@ -112,7 +112,7 @@ function makeStore(
 const crawlers = [
   crawler('c-game', 'Game Crawler', 'g1'),
   crawler('c-other', 'Other Game Crawler', 'g2'),
-  crawler('c-shelf', 'Shelf Crawler', null),
+  crawler('c-shelf', 'Shelf Crawler', null)
 ]
 
 function inMode(state: SyncState, ui: ReactElement) {
@@ -132,7 +132,7 @@ async function confirm(name: RegExp) {
 }
 
 /** The candidates offered, by name: each is a unit Compact in select mode, a radio. */
-const offered = () => screen.queryAllByRole('radio').map((r) => r.getAttribute('aria-label'))
+const offered = () => screen.queryAllByRole('radio').map(r => r.getAttribute('aria-label'))
 
 describe('AssignPicker — candidates share the subject’s container', () => {
   test('signed in, a pilot in a Game is offered only that Game’s crawlers', async () => {
@@ -201,7 +201,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
   test('mechs and pilots are scoped the same way', async () => {
     const store = makeStore({
       pilots: [pilot('p-game', 'Yara', 'g1'), pilot('p-shelf', 'Dag', null)],
-      mechs: [mech('m-game', 'Iron Fist', 'g1'), mech('m-shelf', 'Rust Bucket', null)],
+      mechs: [mech('m-game', 'Iron Fist', 'g1'), mech('m-shelf', 'Rust Bucket', null)]
     })
     const { unmount } = inMode(
       CONNECTED,
@@ -247,7 +247,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     const store = makeStore({
       pilots: [pilot('p-theirs', 'Razor', 'g1'), pilot('p-mine', 'Hotdog', 'g1')],
       crawlers,
-      holders: { me: 'u-me', of: (_kind, id) => held[id] },
+      holders: { me: 'u-me', of: (_kind, id) => held[id] }
     })
     const { unmount } = inMode(
       CONNECTED,
@@ -281,14 +281,14 @@ describe('AssignPicker — candidates share the subject’s container', () => {
       'p-free': null, // nobody's, no mech
       'p-flown': null, // nobody's, in a mech nobody holds
       'p-mine': 'u-me',
-      'm-free': null,
+      'm-free': null
     }
     const store = makeStore({
       pilots: [
         pilot('p-razor', 'Razor', 'g1'),
         pilot('p-free', 'Free', 'g1'),
         pilot('p-flown', 'Flown', 'g1'),
-        pilot('p-mine', 'Hotdog', 'g1'),
+        pilot('p-mine', 'Hotdog', 'g1')
       ],
       softLinks: [
         {
@@ -296,10 +296,10 @@ describe('AssignPicker — candidates share the subject’s container', () => {
           type: 'mech-to-pilot',
           from: { type: 'mech', id: 'm-free' },
           to: { type: 'pilot', id: 'p-flown' },
-          createdAt: FIXTURE_NOW,
-        } as SoftLink,
+          createdAt: FIXTURE_NOW
+        } as SoftLink
       ],
-      holders: { me: 'u-me', of: (_kind, id) => held[id] },
+      holders: { me: 'u-me', of: (_kind, id) => held[id] }
     })
     inMode(
       CONNECTED,
@@ -376,7 +376,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
         pick="pilot"
         exclude={['p-aboard']}
         store={makeStore({
-          pilots: [pilot('p-aboard', 'Yara', 'g1'), pilot('p-new', 'Dag', 'g1')],
+          pilots: [pilot('p-aboard', 'Yara', 'g1'), pilot('p-new', 'Dag', 'g1')]
         })}
       />
     )
@@ -395,7 +395,7 @@ describe('AssignPicker — the link points the way the schema says', () => {
       confirmName: /confirm mech assignment/i,
       store: { mechs: [mech('m1', 'Iron Fist')] },
       expected: { from: { type: 'mech', id: 'm1' }, to: { type: 'pilot', id: 'p1' } },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     },
     {
       name: 'pilot sheet, Assign Crawler: the pilot crews it',
@@ -405,7 +405,7 @@ describe('AssignPicker — the link points the way the schema says', () => {
       confirmName: /confirm crawler assignment/i,
       store: { crawlers: [crawler('c1', 'Iron Tortoise')] },
       expected: { from: { type: 'pilot', id: 'p1' }, to: { type: 'crawler', id: 'c1' } },
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     },
     {
       name: 'mech sheet, Assign Pilot: the mech carries them',
@@ -415,7 +415,7 @@ describe('AssignPicker — the link points the way the schema says', () => {
       confirmName: /confirm pilot assignment/i,
       store: { pilots: [pilot('p1', 'Yara')] },
       expected: { from: { type: 'mech', id: 'm1' }, to: { type: 'pilot', id: 'p1' } },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     },
     {
       name: 'mech sheet, Assign Crawler: the mech docks by its own link',
@@ -425,7 +425,7 @@ describe('AssignPicker — the link points the way the schema says', () => {
       confirmName: /confirm crawler assignment/i,
       store: { crawlers: [crawler('c1', 'Iron Tortoise')] },
       expected: { from: { type: 'mech', id: 'm1' }, to: { type: 'crawler', id: 'c1' } },
-      type: 'mech-to-crawler',
+      type: 'mech-to-crawler'
     },
     {
       name: 'crawler sheet, Add Crew: the picked pilot crews it',
@@ -435,7 +435,7 @@ describe('AssignPicker — the link points the way the schema says', () => {
       confirmName: /confirm crew assignment/i,
       store: { pilots: [pilot('p1', 'Yara')] },
       expected: { from: { type: 'pilot', id: 'p1' }, to: { type: 'crawler', id: 'c1' } },
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     },
     {
       name: 'crawler sheet, Assign Mech: the picked mech is assigned',
@@ -445,8 +445,8 @@ describe('AssignPicker — the link points the way the schema says', () => {
       confirmName: /confirm mech assignment/i,
       store: { mechs: [mech('m1', 'Iron Fist')] },
       expected: { from: { type: 'mech', id: 'm1' }, to: { type: 'crawler', id: 'c1' } },
-      type: 'mech-to-crawler',
-    },
+      type: 'mech-to-crawler'
+    }
   ] as const
 
   for (const c of cases) {

@@ -25,7 +25,7 @@ import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
   makeEntityStoreMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { useUnits } from '../../../replica/units'
 import { Sheet } from '../Sheet'
@@ -35,7 +35,7 @@ import {
   fakePilot,
   mechToCrawler,
   mechToPilot,
-  pilotToCrawler,
+  pilotToCrawler
 } from './sheetFixtures'
 
 // Each, not All: the afterEach below un-hydrates the live store.
@@ -50,7 +50,7 @@ afterEach(() => {
     mechs: [],
     crawlers: [],
     softLinks: [],
-    hydrated: { pilots: false, mechs: false, crawlers: false, npcs: false, softLinks: false },
+    hydrated: { pilots: false, mechs: false, crawlers: false, npcs: false, softLinks: false }
   })
 })
 
@@ -66,7 +66,7 @@ afterEach(() => {
  * sheet.
  */
 function linkTo(href: string): HTMLElement {
-  const match = screen.getAllByRole('link').find((a) => a.getAttribute('href') === href)
+  const match = screen.getAllByRole('link').find(a => a.getAttribute('href') === href)
   if (!match) throw new Error(`no link to ${href}`)
   return match
 }
@@ -178,7 +178,7 @@ function renderOver(
     mechs: [fakeMech],
     crawlers: [fakeCrawler],
     softLinks: links,
-    delete: deleteFn,
+    delete: deleteFn
   })
   render(<Sheet kind={kind} id={id} store={store} readOnly={readOnly} />)
   return { deleteFn }
@@ -220,7 +220,7 @@ describe('Sheet — rail unassign availability (unified edit language)', () => {
     // type is marked hydrated so no read starts a load that lands after act().
     useUnits.setState({
       softLinks: [mechToPilot],
-      hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true },
+      hydrated: { pilots: true, mechs: true, crawlers: true, npcs: true, softLinks: true }
     })
 
     const { unmount } = render(
@@ -281,7 +281,7 @@ describe('Sheet — every slot can be assigned from its own sheet (ADR-037)', ()
     // the assignment rather than showing the pilot's crawler.
     renderOver('mech', 'mech-1', [mechToPilot, pilotToCrawler])
     expect(
-      screen.queryAllByRole('link').some((a) => a.getAttribute('href') === '/crawlers/crawler-1')
+      screen.queryAllByRole('link').some(a => a.getAttribute('href') === '/crawlers/crawler-1')
     ).toBe(false)
     expect(button(/^Assign crawler to mech$/i)).toBeTruthy()
     expect(button(/^Ghost actions$/i)).toBeTruthy()

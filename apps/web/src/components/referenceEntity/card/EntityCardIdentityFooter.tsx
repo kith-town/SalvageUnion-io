@@ -60,7 +60,7 @@ type EntityCardIdentityFooterProps = {
 const PAD_X: Record<Size, string> = { full: space[14], compact: space[12], mini: space[8] }
 
 const TYPE_CAPS = {
-  lineHeight: 1,
+  lineHeight: 1
 } satisfies CSSProperties
 const TYPE_LABEL = capsLabel()
 
@@ -86,7 +86,7 @@ const CUTOUT = {
   backgroundColor: 'var(--su-foot-ground)',
   color: 'var(--color-ink)',
   padding: `${space[4]} ${space[8]} ${space[6]}`,
-  textAlign: 'left',
+  textAlign: 'left'
 } satisfies CSSProperties
 
 /**
@@ -96,7 +96,7 @@ const CUTOUT = {
  */
 const CUTOUT_SLOT = {
   alignSelf: 'flex-start',
-  marginTop: `calc(-1 * ${space[8]})`,
+  marginTop: `calc(-1 * ${space[8]})`
 } satisfies CSSProperties
 
 type RouterLink = NonNullable<EntitySurfaceValue['linkAs']>
@@ -117,7 +117,7 @@ export function EntityCardIdentityFooter({
   band,
   grain,
   wrap = false,
-  linkBooks = true,
+  linkBooks = true
 }: EntityCardIdentityFooterProps) {
   const { hrefFor } = useEntitySurface()
   const printings = provenance ? provenancePrintings(provenance) : []
@@ -165,7 +165,7 @@ export function EntityCardIdentityFooter({
         justifyContent: 'flex-end',
         marginTop: 'auto',
         padding: `${space[8]} ${PAD_X[size]}`,
-        width: '100%',
+        width: '100%'
       }}
     >
       {/* Foot extras — inline meta pairs (cost / SV) folded into the row, then
@@ -180,7 +180,7 @@ export function EntityCardIdentityFooter({
             flexShrink: wrap ? 1 : 0,
             flexWrap: wrap ? 'wrap' : undefined,
             gap: space[4],
-            minWidth: wrap ? 0 : undefined,
+            minWidth: wrap ? 0 : undefined
           }}
         >
           <span className={TYPE_LABEL} style={TYPE_CAPS}>
@@ -200,7 +200,7 @@ export function EntityCardIdentityFooter({
             flex: wrap ? '1 1 12rem' : '1 1 0',
             minWidth: 0,
             textAlign: 'right',
-            ...(onBand ? CUTOUT_SLOT : {}),
+            ...(onBand ? CUTOUT_SLOT : {})
           }}
         >
           {/* On a band the source sits on its own cut-out: the body's ground

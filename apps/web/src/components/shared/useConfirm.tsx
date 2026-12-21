@@ -46,7 +46,7 @@ export function useConfirm(): { confirm: Confirm; dialog: ReactNode } {
   const [request, setRequest] = useState<ConfirmRequest | null>(null)
   const [open, setOpen] = useState(false)
 
-  const confirm = useCallback<Confirm>((next) => {
+  const confirm = useCallback<Confirm>(next => {
     setRequest(next)
     setOpen(true)
   }, [])
@@ -57,7 +57,7 @@ export function useConfirm(): { confirm: Confirm; dialog: ReactNode } {
         open={open}
         onOpenChange={setOpen}
         title={request.title}
-        body={request.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        body={request.body.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         confirmLabel={request.confirmLabel}
         pendingLabel={request.pendingLabel}
         tone={request.tone}
@@ -67,7 +67,7 @@ export function useConfirm(): { confirm: Confirm; dialog: ReactNode } {
           if (request.done) toast.success(request.done)
         }}
         {...(request.alternate ? { alternate: request.alternate } : {})}
-        describeError={(err) => failureMessage(err, request.failure)}
+        describeError={err => failureMessage(err, request.failure)}
       />
     )
 

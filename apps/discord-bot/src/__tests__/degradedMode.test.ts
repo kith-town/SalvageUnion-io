@@ -23,7 +23,7 @@ describe('with the app unavailable', () => {
   test('rolling is untouched — no defer, no edit, just the reply', async () => {
     const { interaction, replies, deferred, edits } = fakeExecute({
       subcommand: 'roll',
-      strings: { table: 'Core Mechanic' },
+      strings: { table: 'Core Mechanic' }
     })
     await rollCommand.execute(interaction)
 
@@ -38,7 +38,7 @@ describe('with the app unavailable', () => {
   test('looking something up is untouched', async () => {
     const { interaction, replies, deferred } = fakeExecute({
       subcommand: 'lookup',
-      strings: { entity: 'systems::50-cal-machine-gun' },
+      strings: { entity: 'systems::50-cal-machine-gun' }
     })
     await lookupCommand.execute(interaction)
 
@@ -50,11 +50,11 @@ describe('with the app unavailable', () => {
   test.each([
     ['me', meCommand],
     ['games', gamesCommand],
-    ['sheet', sheetCommand],
+    ['sheet', sheetCommand]
   ])('/su %s explains itself instead of failing', async (name, command) => {
     const { interaction, edits, deferred, followUps } = fakeExecute({
       subcommand: name,
-      strings: { entity: 'pilots:jd7k2m9p4q8r3s6t1v5w0x2y' },
+      strings: { entity: 'pilots:jd7k2m9p4q8r3s6t1v5w0x2y' }
     })
     await command.execute(interaction)
 
@@ -71,7 +71,7 @@ describe('with the app unavailable', () => {
   test('/su sheet needs no channel: a DM asks the server like anywhere else', async () => {
     const { interaction, edits, deferred } = fakeExecute({
       subcommand: 'sheet',
-      strings: { entity: 'pilots:jd7k2m9p4q8r3s6t1v5w0x2y' },
+      strings: { entity: 'pilots:jd7k2m9p4q8r3s6t1v5w0x2y' }
     })
     await sheetCommand.execute(interaction)
     expect(deferred.called).toBe(true)

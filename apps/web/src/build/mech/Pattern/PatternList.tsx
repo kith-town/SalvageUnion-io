@@ -19,7 +19,7 @@ import {
   Pending,
   quotePatternName,
   Text,
-  tokens,
+  tokens
 } from '../../../components/index'
 import { UnitRow } from '../../../components/shared/UnitRow'
 import { useMe } from '../../../lib/account/accountApi'
@@ -27,7 +27,7 @@ import { hereInApp } from '../../../lib/hereInApp'
 import {
   asReferencePattern,
   patternChassis,
-  savedPatternHref,
+  savedPatternHref
 } from '../../../lib/patterns/patterns'
 import { mechCopy } from '../../../messages/build-mech'
 import { usePatterns } from '../../../replica/collections'
@@ -40,13 +40,13 @@ const LIST = {
   '--su-grid-min': '18rem',
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSVarStyle
 
 const ROW = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 type PatternListProps = {
@@ -63,8 +63,8 @@ export function PatternList({ onInstantiated, gameId }: PatternListProps) {
   const { status } = useSync()
   const me = useMe(status === 'live')
   const madeBy = me?.displayName ?? 'you'
-  const patterns = usePatterns((s) => s.mechPatterns)
-  const isLoading = !usePatterns((s) => s.hydrated)
+  const patterns = usePatterns(s => s.mechPatterns)
+  const isLoading = !usePatterns(s => s.hydrated)
   usePatterns.getState().list()
 
   function handleInstantiated(mechId: string) {
@@ -93,7 +93,7 @@ export function PatternList({ onInstantiated, gameId }: PatternListProps) {
 
   return (
     <ul className="su-grid" style={LIST} aria-label={mechCopy('savedMechPatterns')}>
-      {patterns.map((pattern) => {
+      {patterns.map(pattern => {
         const chassis = patternChassis(pattern)
         return (
           <li key={pattern.id} style={ROW} data-testid="pattern-list-item">
@@ -109,7 +109,7 @@ export function PatternList({ onInstantiated, gameId }: PatternListProps) {
                   mode={{
                     kind: 'link',
                     href: savedPatternHref(pattern.id),
-                    attrs: { 'aria-label': mechCopy('viewPattern', { name: pattern.name }) },
+                    attrs: { 'aria-label': mechCopy('viewPattern', { name: pattern.name }) }
                   }}
                   lead
                   controls={

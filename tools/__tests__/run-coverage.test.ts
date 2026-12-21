@@ -41,12 +41,12 @@ describe('shardTestFiles', () => {
       'deal/sub/d.spec.ts',
       'deal/e.ts',
       'deal/node_modules/x.test.ts',
-      'deal/.cache/y.test.ts',
+      'deal/.cache/y.test.ts'
     ])
       write(path)
     expect(shardTestFiles(join(root, 'deal'), 2)).toEqual([
       ['./a.test.tsx', './c.test.ts'],
-      ['./b_spec.js', './sub/d.spec.ts'],
+      ['./b_spec.js', './sub/d.spec.ts']
     ])
   })
 })
@@ -110,7 +110,7 @@ describe('main', () => {
     'm-pass/b.test.ts',
     'm-also/a.test.ts',
     'm-broken/a.test.ts',
-    'm-broken/STUB_EXIT',
+    'm-broken/STUB_EXIT'
   ])
     write(path)
   const run = async (floors: Record<string, number>) => {
@@ -122,9 +122,9 @@ describe('main', () => {
       shards: { 'm-pass': 2 },
       root,
       bun,
-      coversWorkspaces: (names) => covered.push(names),
+      coversWorkspaces: names => covered.push(names),
       summaryPath,
-      log: (t) => logged.push(t),
+      log: t => logged.push(t)
     })
     return { code, logged, covered, summary: readFileSync(summaryPath, 'utf8') }
   }
@@ -137,7 +137,7 @@ describe('main', () => {
       expect.stringMatching(/^\n━━━━ m-also: 100\.00% of lines.*\nstub ran everything$/),
       expect.stringMatching(
         /^\n━━━━ m-pass: 100\.00% of lines.*── shard 2\/2 ──\nstub ran \.\/b\.test\.ts$/s
-      ),
+      )
     ])
     const summary = r.logged.at(-1) ?? ''
     expect(summary).toMatch(
@@ -162,7 +162,7 @@ describe('failureLines', () => {
       '(fail) b > c [1ms]',
       ' 2 fail',
       ' 1 error',
-      'Unhandled error between tests',
+      'Unhandled error between tests'
     ])
   })
 

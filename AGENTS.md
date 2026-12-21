@@ -55,6 +55,6 @@ bun run build                      # reference generation, the app
 
 `main` requires status checks. Squash-merge only (`gh pr merge <pr> --squash`; cloud: [cloud sessions](docs/ARCHITECTURE.md#cloud)); the squash body is the PR body. Each PR into `main` bumps the root `package.json` version (CI-enforced); merging releases it. Feature-branch PRs do not.
 
-Pre-push: `/code-review`, then `bun run stamp pass`. Merge your own PR when all checks are green, unless the owner will review it or you left a finding unfixed.
+Pre-push: `/code-review`, then `bun review-stamp stamp pass`. Merge your own PR when all checks are green, unless the owner will review it or you left a finding unfixed.
 
 Dependent PRs land only as a `gh stack` (local-only): `submit --auto --open`, then `merge --squash`; after a merge beneath you, `gh stack sync`. Never a hand rebase or `--force`. Stack state is per worktree (`gh stack checkout <pr>`).

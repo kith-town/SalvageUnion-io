@@ -31,5 +31,5 @@ export const worker = {
   scheduled: (controller: { cron: string; scheduledTime: number }, env: Env) =>
     runCron(controller.cron, env, controller.scheduledTime),
   fetch: (request: Request, env: Env) =>
-    SERVE[routeFor(new URL(request.url).pathname)](request, env),
+    SERVE[routeFor(new URL(request.url).pathname)](request, env)
 }

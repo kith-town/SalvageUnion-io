@@ -20,7 +20,7 @@ describe('computeMechCapacity — happy path', () => {
     const mech: MechInput = {
       chassisRef: MULE_CHASSIS,
       systems: [],
-      modules: [],
+      modules: []
     }
     const result = computeMechCapacity(mech)
 
@@ -36,7 +36,7 @@ describe('computeMechCapacity — happy path', () => {
     const mech: MechInput = {
       chassisRef: MULE_CHASSIS,
       systems: [{ ref: '50-cal-machine-gun' }, { ref: 'armour-plating' }],
-      modules: [],
+      modules: []
     }
     const result = computeMechCapacity(mech)
 
@@ -48,7 +48,7 @@ describe('computeMechCapacity — happy path', () => {
     const mech: MechInput = {
       chassisRef: MULE_CHASSIS,
       systems: [{ ref: '50-cal-machine-gun', slotCost: 1 }], // overridden from 2 to 1
-      modules: [],
+      modules: []
     }
     const result = computeMechCapacity(mech)
 
@@ -73,14 +73,14 @@ describe('computeMechCapacity — happy path', () => {
     const max = chassis?.systemSlots ?? 0
     const systems = Array.from({ length: max }, (_, i) => ({
       ref: `FakeSystem${i}`,
-      slotCost: 1,
+      slotCost: 1
     }))
 
     const mech: MechInput = { chassisRef: MULE_CHASSIS, systems, modules: [] }
     const result = computeMechCapacity(mech)
 
     expect(result.systemSlotsUsed).toBe(max)
-    expect(result.violations.filter((v) => v.kind === 'system-over-slots')).toHaveLength(0)
+    expect(result.violations.filter(v => v.kind === 'system-over-slots')).toHaveLength(0)
   })
 })
 
@@ -94,7 +94,7 @@ describe('computeMechCapacity — system-over-slots violation', () => {
     const mech: MechInput = { chassisRef: MULE_CHASSIS, systems, modules: [] }
     const result = computeMechCapacity(mech)
 
-    const violation = result.violations.find((v) => v.kind === 'system-over-slots')
+    const violation = result.violations.find(v => v.kind === 'system-over-slots')
     expect(violation).toBeDefined()
     expect(violation?.kind).toBe('system-over-slots')
     expect(violation?.details.used).toBe(max + 1)
@@ -111,12 +111,12 @@ describe('computeMechCapacity — module-over-slots violation', () => {
       modules: [
         { ref: 'comms-module', slotCost: 1 },
         { ref: 'comms-module', slotCost: 1 },
-        { ref: 'comms-module', slotCost: 1 },
-      ],
+        { ref: 'comms-module', slotCost: 1 }
+      ]
     }
     const result = computeMechCapacity(mech)
 
-    const violation = result.violations.find((v) => v.kind === 'module-over-slots')
+    const violation = result.violations.find(v => v.kind === 'module-over-slots')
     expect(violation).toBeDefined()
     expect(violation?.kind).toBe('module-over-slots')
     expect(violation?.details.used).toBe(3)
@@ -129,11 +129,11 @@ describe('computeMechCapacity — chassis-not-found violation', () => {
     const mech: MechInput = {
       chassisRef: 'Nonexistent Chassis XYZ',
       systems: [],
-      modules: [],
+      modules: []
     }
     const result = computeMechCapacity(mech)
 
-    const violation = result.violations.find((v) => v.kind === 'chassis-not-found')
+    const violation = result.violations.find(v => v.kind === 'chassis-not-found')
     expect(violation).toBeDefined()
     expect(violation?.kind).toBe('chassis-not-found')
     expect(violation?.details.chassisRef).toBe('Nonexistent Chassis XYZ')
@@ -143,7 +143,7 @@ describe('computeMechCapacity — chassis-not-found violation', () => {
     const mech: MechInput = {
       chassisRef: 'Ghost Chassis',
       systems: [],
-      modules: [],
+      modules: []
     }
     const result = computeMechCapacity(mech)
 
@@ -173,9 +173,9 @@ describe('computeMechCapacity — patterns printed over their slots', () => {
       'riveting-gun',
       'floodlights',
       'cargo-pod',
-      'cargo-pod',
-    ].map((ref) => ({ ref })),
-    modules: [{ ref: 'comms-module' }, { ref: 'survey-scanner' }],
+      'cargo-pod'
+    ].map(ref => ({ ref })),
+    modules: [{ ref: 'comms-module' }, { ref: 'survey-scanner' }]
   }
 
   it('reads the printed loadout as printed, not as a violation', () => {
@@ -187,23 +187,23 @@ describe('computeMechCapacity — patterns printed over their slots', () => {
       pattern: 'Manic Miner',
       cite: 'Salvage Union Starter Set, Parts Catalogue p.11',
       systems: true,
-      modules: true,
+      modules: true
     })
   })
 
   it('keeps the untouched Systems line as printed when the Modules change (r4 E16)', () => {
     const result = computeMechCapacity({
       ...manicMiner,
-      modules: [...manicMiner.modules, { ref: 'comms-module' }],
+      modules: [...manicMiner.modules, { ref: 'comms-module' }]
     })
     expect(result.asPrinted).toMatchObject({
       pattern: 'Manic Miner',
       systems: true,
-      modules: false,
+      modules: false
     })
     // The printed line raises nothing; the edited one is counted as any loadout's.
-    expect(result.violations.map((v) => v.kind)).not.toContain('system-over-slots')
-    expect(result.violations.map((v) => v.kind).includes('module-over-slots')).toBe(
+    expect(result.violations.map(v => v.kind)).not.toContain('system-over-slots')
+    expect(result.violations.map(v => v.kind).includes('module-over-slots')).toBe(
       result.moduleSlotsUsed > result.moduleSlotsMax
     )
   })
@@ -211,7 +211,7 @@ describe('computeMechCapacity — patterns printed over their slots', () => {
   it('matches the loadout in any order', () => {
     const result = computeMechCapacity({
       ...manicMiner,
-      systems: [...manicMiner.systems].reverse(),
+      systems: [...manicMiner.systems].reverse()
     })
     expect(result.asPrinted?.pattern).toBe('Manic Miner')
   })
@@ -219,9 +219,9 @@ describe('computeMechCapacity — patterns printed over their slots', () => {
   it('reports the overflow again once the loadout leaves the printed one', () => {
     const result = computeMechCapacity({
       ...manicMiner,
-      systems: [...manicMiner.systems, { ref: 'cargo-pod' }],
+      systems: [...manicMiner.systems, { ref: 'cargo-pod' }]
     })
     expect(result.asPrinted).toBeUndefined()
-    expect(result.violations.map((v) => v.kind)).toEqual(['system-over-slots'])
+    expect(result.violations.map(v => v.kind)).toEqual(['system-over-slots'])
   })
 })

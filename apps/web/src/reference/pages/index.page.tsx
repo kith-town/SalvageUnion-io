@@ -38,22 +38,22 @@ function page(): PageResult {
           '@type': 'SearchAction',
           target: {
             '@type': 'EntryPoint',
-            urlTemplate: `${SITE_URL}${RESULTS_PAGE}?${SEARCH_PARAM}={search_term_string}`,
+            urlTemplate: `${SITE_URL}${RESULTS_PAGE}?${SEARCH_PARAM}={search_term_string}`
           },
-          'query-input': 'required name=search_term_string',
-        },
-      },
+          'query-input': 'required name=search_term_string'
+        }
+      }
     },
     children: (
       // The home is its slideshow, between the header and the footer.
       <div className="su-front su-front--show">
         <HomeHero />
       </div>
-    ),
+    )
   }
 }
 
 export const indexPage: PageModule = {
   pattern: '/',
-  page,
+  page
 }

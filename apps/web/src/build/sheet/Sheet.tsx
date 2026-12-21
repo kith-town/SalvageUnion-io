@@ -68,9 +68,9 @@ import type { OwnerOf } from './unitOwners.model'
 // Each opens from the ⋯ menu, so each is a chunk of its own, fetched on the
 // first opening (`useOpenedOnce`): a sheet nobody opens them on never carries them.
 const SavePatternDialog = lazy(() =>
-  import('../mech/Pattern/SavePatternDialog').then((m) => ({ default: m.SavePatternDialog }))
+  import('../mech/Pattern/SavePatternDialog').then(m => ({ default: m.SavePatternDialog }))
 )
-const SheetMove = lazy(() => import('./SheetMove').then((m) => ({ default: m.SheetMove })))
+const SheetMove = lazy(() => import('./SheetMove').then(m => ({ default: m.SheetMove })))
 
 /**
  * The sheet's own entity, resolved with its kind as a discriminant so the
@@ -168,7 +168,7 @@ const NONE_WITHHELD: readonly WithheldUnit[] = []
 const ACTIONS = {
   alignItems: 'center',
   display: 'flex',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 export function Sheet({
@@ -186,7 +186,7 @@ export function Sheet({
   withheld = NONE_WITHHELD,
   ownerOf,
   bandActions,
-  game,
+  game
 }: SheetProps) {
   const storeState = store()
   const [changeLogOpen, setChangeLogOpen] = useState(false)
@@ -235,7 +235,7 @@ export function Sheet({
   const readOnly = readOnlyProp || writesBlocked || !editing
 
   const own: EntityLookup = entityStore ?? {
-    get: (type, entityId) => storeState.get(type, entityId),
+    get: (type, entityId) => storeState.get(type, entityId)
   }
   const lookup: EntityLookup = others
     ? { get: (type, entityId) => own.get(type, entityId) ?? others.get(type, entityId) }
@@ -247,14 +247,14 @@ export function Sheet({
     kind,
     id,
     links,
-    store: lookup,
+    store: lookup
   })
   // A crawler's Hold trades cargo with its first docked mech, so that has to be
   // one this sheet can write — a crewmate's mech docked alongside is listed on
   // the rail, never offered as a transfer target.
   const composition =
     kind === 'crawler' && others
-      ? { ...linked, mech: linked.crawlerMechs.find((m) => holds('mech', m.id)) ?? null }
+      ? { ...linked, mech: linked.crawlerMechs.find(m => holds('mech', m.id)) ?? null }
       : linked
   const resolved = resolveSheetEntity(own, kind, id)
   // What an absent number stood for: the Change Log's reading, and Undo's.
@@ -273,7 +273,7 @@ export function Sheet({
     gameId: resolved?.entity.gameId ?? null,
     storeState,
     defaults,
-    blocked: readOnlyProp || writesBlocked || !resolved,
+    blocked: readOnlyProp || writesBlocked || !resolved
   })
 
   if (!resolved) {
@@ -305,7 +305,7 @@ export function Sheet({
             exportToFoundry({
               kind: 'mech',
               entity: resolved.entity,
-              pilotAbilities: pilotAbilities ?? composition.pilot?.abilities,
+              pilotAbilities: pilotAbilities ?? composition.pilot?.abilities
             })
         : undefined
   // A pilot goes by its callsign in the menu, its toasts and its file (r8 F1).
@@ -321,7 +321,7 @@ export function Sheet({
           ? buildExportCopy('exportWith', { name: shownName, mech: exportFlown })
           : buildExportCopy('export'),
         onSelect: () => {
-          void exportOne.run(shownName).then((result) => {
+          void exportOne.run(shownName).then(result => {
             if (result.ok)
               toast.success(
                 exportFlown
@@ -329,7 +329,7 @@ export function Sheet({
                   : buildExportCopy('exported', { name: shownName })
               )
           })
-        },
+        }
       },
       ...(foundry
         ? [{ id: 'foundry', label: buildExportCopy('exportToFoundry'), onSelect: foundry }]
@@ -339,9 +339,9 @@ export function Sheet({
       {
         id: 'change-log',
         label: buildSheetCopy('changeLog'),
-        onSelect: () => setChangeLogOpen(true),
+        onSelect: () => setChangeLogOpen(true)
       },
-      ...undoMenuItems(undo, writesBlocked || status !== 'live'),
+      ...undoMenuItems(undo, writesBlocked || status !== 'live')
     ],
     [
       {
@@ -351,7 +351,7 @@ export function Sheet({
         onSelect:
           !writesBlocked && status === 'live'
             ? () => setMoving({ type: kind, id, entity })
-            : undefined,
+            : undefined
       },
       {
         id: 'copy',
@@ -364,9 +364,9 @@ export function Sheet({
           () =>
             void copyAsking(confirm, kind, shownName, entity, go, {
               units: storeState,
-              ...(kind === 'mech' && { openCopy: true, landed: typeNameOnArrival }),
+              ...(kind === 'mech' && { openCopy: true, landed: typeNameOnArrival })
             })
-        ),
+        )
       },
       // A mech saves as a pattern in a dialog over its sheet.
       ...(kind === 'mech'
@@ -374,10 +374,10 @@ export function Sheet({
             {
               id: 'pattern',
               label: buildSheetCopy('saveAsPattern'),
-              onSelect: writable(() => setSavePatternOpen(true)),
-            },
+              onSelect: writable(() => setSavePatternOpen(true))
+            }
           ]
-        : []),
+        : [])
     ],
     [
       sheetDeleteItem(
@@ -386,8 +386,8 @@ export function Sheet({
         confirm,
         () => go(back.href),
         writable
-      ),
-    ],
+      )
+    ]
   ]
   // The sheet's Play mode (ADR-066): a pilot's own Play, in its Game or solo;
   // a mech's goes through the pilot assigned to it, when this session holds
@@ -408,7 +408,7 @@ export function Sheet({
             // From a Mech's sheet, Play opens boarded in it (r6 A10).
             if (resolved.kind === 'mech') askToBoard(playPilot.id, resolved.entity.id)
             go(cockpitPath(playPilot.id))
-          },
+          }
         }
       : undefined
   // Gated on the PROP, not the resolved `readOnly`: Print, Export and the Change
@@ -440,7 +440,7 @@ export function Sheet({
         trigger={null}
         label={buildSheetCopy('moreActions')}
         sections={menu}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (open && !writesBlocked && status === 'live') void undo.look()
         }}
       />
@@ -459,7 +459,7 @@ export function Sheet({
     const counterparts = [
       { key: 'pilot', label: buildSheetCopy('pilot'), unit: composition.pilot },
       { key: 'mech', label: buildSheetCopy('mech'), unit: composition.mech },
-      { key: 'crawler', label: buildSheetCopy('crawler'), unit: composition.crawler },
+      { key: 'crawler', label: buildSheetCopy('crawler'), unit: composition.crawler }
     ] as const
     for (const { key, label, unit } of counterparts) {
       const href = unit ? hrefFor(key, unit.id) : undefined
@@ -475,7 +475,7 @@ export function Sheet({
    * The updater form receives the FRESHEST store record so array edits don't
    * race the async store.update round-trip (see SheetPatch docs).
    */
-  const patch: SheetPatch = (input) => {
+  const patch: SheetPatch = input => {
     const fields = typeof input === 'function' ? input(storeState.get(kind, id) ?? entity) : input
     // `runWrite`, not `void`: the store refuses a write whose backend is blocked,
     // and a bare `void` on that turns a refusal into an unhandled rejection and a
@@ -506,7 +506,7 @@ export function Sheet({
           {modeToggle}
           {bandActions}
         </>
-      ),
+      )
   }
 
   const common = {
@@ -525,7 +525,7 @@ export function Sheet({
     holds,
     hrefFor,
     withheld,
-    patch,
+    patch
   }
 
   const sheetView =
@@ -546,7 +546,7 @@ export function Sheet({
     entityType: kind,
     entityId: id,
     defaults,
-    onRestore: writesBlocked ? undefined : undo.reverse,
+    onRestore: writesBlocked ? undefined : undo.reverse
   }
 
   return (

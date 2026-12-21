@@ -137,7 +137,7 @@ function waitingOps(): Promise<Waiting[]> {
 async function queue(write: Waiting): Promise<void> {
   const ops = await waitingOps()
   const same = ops.find(
-    (w) => w.sent !== true && w.unit === write.unit && w.op.unitId === write.op.unitId
+    w => w.sent !== true && w.unit === write.unit && w.op.unitId === write.op.unitId
   )
   if (same === undefined) ops.push(write)
   else same.op = foldOps(same.op, write.op)
@@ -147,7 +147,7 @@ async function queue(write: Waiting): Promise<void> {
 /** `a` then `b` as one op: `b`'s fields win, and its provenance. */
 function foldOps(a: OpInput, b: OpInput): OpInput {
   const patch: Record<string, unknown> = { ...a.patch, ...b.patch }
-  const unset = new Set((a.unset ?? []).filter((field) => !(field in b.patch)))
+  const unset = new Set((a.unset ?? []).filter(field => !(field in b.patch)))
   for (const field of b.unset ?? []) {
     unset.add(field)
     delete patch[field]
@@ -159,7 +159,7 @@ function foldOps(a: OpInput, b: OpInput): OpInput {
     kind: b.kind,
     source: b.source,
     patch,
-    ...(unset.size === 0 ? {} : { unset: [...unset] }),
+    ...(unset.size === 0 ? {} : { unset: [...unset] })
   }
 }
 
@@ -262,8 +262,8 @@ export async function sendChangeLog(
           field,
           after,
           source,
-          ts,
-        })),
+          ts
+        }))
       })
     }
     return true
@@ -352,7 +352,7 @@ export async function sendLink(kind: 'upsert' | 'delete', link: SoftLink | null)
     from: link.from,
     to: link.to,
     type: link.type,
-    ...(link.slot === undefined ? {} : { slot: link.slot }),
+    ...(link.slot === undefined ? {} : { slot: link.slot })
   }
   // The room holding its from end wires it (a link never crosses
   // containers); a unit with no copy here is on the Shelf.
@@ -384,10 +384,10 @@ export type TransferWrite = {
 export async function sendTransfer(writes: readonly TransferWrite[]): Promise<void> {
   if (!writable()) return
   const gameId = writes[0]?.gameId ?? null
-  if (!writes.every((w) => w.gameId === gameId && w.move === undefined)) {
+  if (!writes.every(w => w.gameId === gameId && w.move === undefined)) {
     throw new RoomDeclined('Both sides of a transfer must be at the same table')
   }
-  await (await roomFor(gameId)).submit(writes.map((w) => w.op).filter((op) => !isEmptyOp(op)))
+  await (await roomFor(gameId)).submit(writes.map(w => w.op).filter(op => !isEmptyOp(op)))
 }
 
 /**
@@ -406,6 +406,6 @@ export async function sendStep(
   step: OpInput,
   also: readonly OpInput[] = []
 ): Promise<boolean> {
-  const fresh = await (await roomFor(gameId)).submit([step, ...also.filter((op) => !isEmptyOp(op))])
+  const fresh = await (await roomFor(gameId)).submit([step, ...also.filter(op => !isEmptyOp(op))])
   return fresh.includes(step.id)
 }

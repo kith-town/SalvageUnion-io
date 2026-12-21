@@ -21,7 +21,7 @@ type StubTable = {
 function makeDeps(table: StubTable | undefined, roll: number): RollTableDeps {
   return {
     findTable: () => table as never,
-    d20For: async () => () => roll,
+    d20For: async () => () => roll
   }
 }
 
@@ -50,7 +50,7 @@ describe('rollForPilotField', () => {
           id: 'rt-callsign',
           name: 'Callsign Table',
           schemaName: 'roll-tables',
-          table: { '20': { value: 'Ghost' } },
+          table: { '20': { value: 'Ghost' } }
         },
         5
       )
@@ -66,7 +66,7 @@ describe('rollForPilotField', () => {
           id: 'rt-callsign',
           name: 'Callsign Table',
           schemaName: 'roll-tables',
-          table: { '5': { value: 'Ghost' } },
+          table: { '5': { value: 'Ghost' } }
         },
         5
       )
@@ -82,7 +82,7 @@ describe('rollForPilotField', () => {
           id: 'rt-motto',
           name: 'Motto',
           schemaName: 'roll-tables',
-          table: { '7': { label: 'Bold', value: 'Forward, always' } },
+          table: { '7': { label: 'Bold', value: 'Forward, always' } }
         },
         7
       )
@@ -98,7 +98,7 @@ describe('rollForPilotField', () => {
           id: 'rt-keepsake',
           name: 'Keepsake',
           schemaName: 'roll-tables',
-          table: { '12': { value: 'A tarnished medal' } },
+          table: { '12': { value: 'A tarnished medal' } }
         },
         12
       )
@@ -116,12 +116,12 @@ describe('rollForPilotField', () => {
       schemaName: 'roll-tables' as const,
       table: {
         type: 'columns',
-        '5-8': { '5': { value: 'Candyman' } },
-      },
+        '5-8': { '5': { value: 'Candyman' } }
+      }
     }
     const result = await rollForPilotField('callsign', {
       findTable: () => columnsTable as never,
-      d20For: async () => () => 5,
+      d20For: async () => () => 5
     })
     expect(result).toBe('Candyman')
   })
@@ -136,12 +136,12 @@ describe('rollOnNamedTable', () => {
           id: 'rt-critical-injury',
           name: 'Critical Injury',
           schemaName: 'roll-tables',
-          table: { '20': { label: 'Miraculous Survival', value: 'You survive.' } },
+          table: { '20': { label: 'Miraculous Survival', value: 'You survive.' } }
         }) as never,
-      d20For: async (tableName) => {
+      d20For: async tableName => {
         asked.push(tableName)
         return () => 20
-      },
+      }
     })
     expect(asked).toEqual(['Critical Injury'])
     expect(result).toBe('Miraculous Survival: You survive.')

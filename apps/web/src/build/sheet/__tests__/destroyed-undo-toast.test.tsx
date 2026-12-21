@@ -46,7 +46,7 @@ const fakeMech: Mech = {
   currentSP: 10,
   currentHeat: 2,
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 const fakeChassis = {
@@ -56,7 +56,7 @@ const fakeChassis = {
   heatCapacity: 8,
   systemSlots: 3,
   moduleSlots: 2,
-  cargoCapacity: 4,
+  cargoCapacity: 4
 }
 
 type CapturedUpdate = { id: string; patch: Partial<Mech> }

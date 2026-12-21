@@ -69,9 +69,9 @@ export function holdDelete(
         settled = true
         for (const id of ids) pending.delete(id)
         setHeld(ids, false)
-      },
+      }
     },
     onDismiss: () => void write(),
-    onAutoClose: () => void write(),
+    onAutoClose: () => void write()
   })
 }

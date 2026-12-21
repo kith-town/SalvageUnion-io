@@ -53,14 +53,14 @@ describe('endpoint routes', () => {
     expect(paths).toContain('search-index.json')
     expect(paths).toContain('schema/chassis.json')
     expect(paths).toContain('schema/chassis.schema.json')
-    expect(paths.some((path) => /^schema\/chassis\/item\/[^/]+\.json$/.test(path))).toBe(true)
+    expect(paths.some(path => /^schema\/chassis\/item\/[^/]+\.json$/.test(path))).toBe(true)
   })
 
   it('hand an endpoint a slash-free pathname, so its URL is a file too', async () => {
     const module: EndpointModule<Record<string, string>, undefined> = {
       pattern: 'llms.txt',
       contentType: 'text/plain',
-      body: (ctx) => ctx.pathname,
+      body: ctx => ctx.pathname
     }
     const response = renderEndpoint(module, {}, undefined)
     expect(await response.text()).toBe('/llms.txt')

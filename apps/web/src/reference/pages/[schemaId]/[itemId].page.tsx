@@ -13,7 +13,7 @@ import type {
   EnhancedSchemaMetadata,
   RefEntity,
   RefEnumSchemaName,
-  RefMetaEntity,
+  RefMetaEntity
 } from 'salvageunion-reference'
 import { classContentsFor } from '../../../components/classContents.model'
 import {
@@ -21,7 +21,7 @@ import {
   CHAPTER_BAND_COLOR,
   grantedByNeighbours,
   NeighbourRow,
-  resolveEntityPageMeta,
+  resolveEntityPageMeta
 } from '../../../components/index'
 import { HomebrewIsland } from '../../../components/islands/HomebrewIsland'
 import { buildLinkFor, guideExitsFor, mediatorLinksFor } from '../../../lib/buildLink'
@@ -32,7 +32,7 @@ import { itemHref, schemaHref } from '../../../lib/entityHref'
 import {
   entityPageHead,
   metaDescriptionOf,
-  previewDescriptionFor,
+  previewDescriptionFor
 } from '../../../lib/entityPageHead'
 import { extractStaticEntitySummary, getReferenceEntityData } from '../../../lib/gameData'
 import { dataModifiedFor } from '../../../lib/gitDataDates'
@@ -82,8 +82,8 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const pageMeta = techLevelPage
     ? {
         ...resolvedMeta,
-        stats: resolvedMeta.stats.filter((stat) => BAND_STATS.has(stat.label)),
-        facts: [],
+        stats: resolvedMeta.stats.filter(stat => BAND_STATS.has(stat.label)),
+        facts: []
       }
     : resolvedMeta
   // A banded d20 table rolls on a page of its own, and so does a
@@ -120,14 +120,14 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const own = [
     ...grantedByNeighbours(schemaId, item as RefMetaEntity).map(({ label, abilities }) => ({
       label,
-      entities: abilities,
+      entities: abilities
     })),
     ...abilityTreeNeighbours(item as RefMetaEntity).map(({ label, abilities }) => ({
       label,
       entities: abilities,
-      end: label === 'Next',
+      end: label === 'Next'
     })),
-    ...guideNeighbours(schemaId, item),
+    ...guideNeighbours(schemaId, item)
   ]
   // Any other entity's are its listing's (`listingNeighbours`).
   const neighbours = own.length > 0 ? own : listingNeighbours(schemaId, item)
@@ -140,7 +140,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const firstParagraph = staticSummary?.contentParagraphs[0]
   const statLine = staticSummary?.stats
     .slice(0, 4)
-    .map((s) => `${s.label} ${s.value}`)
+    .map(s => `${s.label} ${s.value}`)
     .join(', ')
   const traitLine = staticSummary?.traits.length
     ? ` Traits: ${staticSummary.traits.join(', ')}.`
@@ -171,9 +171,9 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
               additionalProperty: {
                 '@type': 'PropertyValue',
                 name: pagesCopy('techLevel'),
-                value: displayData.techLevel,
-              },
-            },
+                value: displayData.techLevel
+              }
+            }
           }
         : {}),
       assetUrl: displayData?.assetUrl,
@@ -185,11 +185,11 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
         kind: schemaName,
         stats: staticSummary?.stats ?? [],
         traits: staticSummary?.traits ?? [],
-        summary: firstParagraph || itemDescription || undefined,
+        summary: firstParagraph || itemDescription || undefined
       }),
       componentEmbed: componentEmbedFor(item),
       crumbs: [{ name: pluralName, url: listingUrl }],
-      crumb: itemName,
+      crumb: itemName
     }),
     foot: { printings: pageMeta.printings },
     // A roll table has no build link or guide exits: both are null for it.
@@ -238,12 +238,12 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
           </Island>
         )}
       </EntityPageFrame>
-    ),
+    )
   }
 }
 
 export const itemPage: PageModule<Params, Props> = {
   pattern: '/[schemaId]/[itemId]',
   getStaticPaths: getItemStaticPaths,
-  page,
+  page
 }

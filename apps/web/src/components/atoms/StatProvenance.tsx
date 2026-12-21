@@ -50,7 +50,7 @@ const POPUP = {
   ...INK_POPUP,
   maxWidth: '22rem',
   minWidth: '15rem',
-  paddingBlock: space[12],
+  paddingBlock: space[12]
 } satisfies CSSProperties
 
 const TITLE = { marginBottom: space[6], opacity: 0.6 } satisfies CSSProperties
@@ -60,7 +60,7 @@ const LEDGER = {
   fontVariantNumeric: 'tabular-nums',
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const ROW = {
@@ -69,20 +69,20 @@ const ROW = {
   gap: space[16],
   justifyContent: 'space-between',
   paddingBottom: space[2],
-  paddingTop: space[2],
+  paddingTop: space[2]
 } satisfies CSSProperties
 
 /** The rule over a subtotal: `mt-1.5 border-t border-paper-30 pt-1.5`. */
 const RULED = {
   borderTop: `${borderWidth.hairline} solid ${color.paper30}`,
   marginTop: space[6],
-  paddingTop: space[6],
+  paddingTop: space[6]
 } satisfies CSSProperties
 
 const DETAIL = {
   fontSize: fontSize.chip,
   marginLeft: space[4],
-  opacity: 0.6,
+  opacity: 0.6
 } satisfies CSSProperties
 
 const TRIGGER_CLASS = `su-stat-provenance__trigger ${FOCUS_RING}`
@@ -119,7 +119,7 @@ export function StatProvenance({
   total,
   overridden = false,
   children,
-  className,
+  className
 }: StatProvenanceProps) {
   const title = atomsCopy('howThisIsDerivedTitle', { statLabel })
   return (
@@ -152,7 +152,7 @@ export function StatProvenance({
             position. Two lines
             identical in all four fields render interchangeably, so a
             collision there is harmless. */}
-        {lines.map((line) => (
+        {lines.map(line => (
           <li
             key={`${line.kind}-${line.label}-${line.detail ?? ''}-${line.amount}`}
             style={rowStyle(line.kind)}
@@ -164,7 +164,7 @@ export function StatProvenance({
             <span
               style={{
                 fontWeight: weight.semibold,
-                ...(line.amount < 0 ? { color: color.statusBad } : {}),
+                ...(line.amount < 0 ? { color: color.statusBad } : {})
               }}
             >
               {line.kind === 'base' || line.kind === 'derived' || line.kind === 'override'

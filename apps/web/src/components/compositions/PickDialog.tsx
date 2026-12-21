@@ -77,14 +77,14 @@ const BODY = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[16],
-  padding: space[20],
+  padding: space[20]
 } satisfies CSSProperties
 
 /** The groups, one radio group: 16px between them. */
 const GROUPS = {
   display: 'flex',
   flexDirection: 'column',
-  gap: space[16],
+  gap: space[16]
 } satisfies CSSProperties
 
 /** The ways on, in a row that wraps. */
@@ -92,14 +92,14 @@ const DOORS = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 
 /** One group: its Slab, then its Compacts 8px apart. */
 const GROUP = {
   display: 'flex',
   flexDirection: 'column',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 
 /** The choices' group: one radio group, or a labelled group of toggles for a pick of several. */
@@ -146,9 +146,9 @@ export function PickDialog({
   confirmLabel,
   confirmAria,
   confirm,
-  pending = false,
+  pending = false
 }: PickDialogProps) {
-  const shown = groups?.filter((group) => group.choices.length > 0) ?? []
+  const shown = groups?.filter(group => group.choices.length > 0) ?? []
   return (
     <ModalShell
       open={open}
@@ -164,8 +164,8 @@ export function PickDialog({
           <EmptyState variant="quiet" body={empty} />
         ) : (
           <Choices label={title} many={many !== undefined}>
-            {shown.map((group) => {
-              const rows = group.choices.map((choice) => (
+            {shown.map(group => {
+              const rows = group.choices.map(choice => (
                 <Entity
                   key={choice.id}
                   size="compact"
@@ -176,7 +176,7 @@ export function PickDialog({
                     selected:
                       many === undefined ? choice.id === selected : many.includes(choice.id),
                     onSelect: () => onSelect(choice.id),
-                    label: choice.label,
+                    label: choice.label
                   }}
                   labels={choice.labels}
                   {...(choice.relations && choice.relations.length > 0

@@ -52,7 +52,7 @@ import { PlayRefusal } from './PlayRefusal'
 const TRIAL_PLAY = true
 
 /** Loaded on a signed-out Play alone: it carries the book crews. */
-const PlayTrial = lazy(() => import('./trial/PlayTrial').then((m) => ({ default: m.PlayTrial })))
+const PlayTrial = lazy(() => import('./trial/PlayTrial').then(m => ({ default: m.PlayTrial })))
 
 /** On to Games, where a removed player's other tables are (r8 C6). */
 const TO_GAMES = { href: '/campaigns/', label: PRODUCT.play }
@@ -95,7 +95,7 @@ function SignedInPlayGate({ id, offline }: { id: string; offline: boolean }) {
   const flownBy =
     mech === null
       ? null
-      : (storeState.softLinks.find((l) => l.type === 'mech-to-pilot' && l.from.id === mech.id)?.to
+      : (storeState.softLinks.find(l => l.type === 'mech-to-pilot' && l.from.id === mech.id)?.to
           .id ?? null)
   const pilot = pilotById ?? (flownBy === null ? null : storeState.get('pilot', flownBy))
 
@@ -176,7 +176,7 @@ function SignedInPlayGate({ id, offline }: { id: string; offline: boolean }) {
         pilotId: pilot.id,
         gameId,
         gameName: game.name,
-        mediator: game.mediator,
+        mediator: game.mediator
       }}
     />
   )

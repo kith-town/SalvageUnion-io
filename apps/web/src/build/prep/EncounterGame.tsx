@@ -13,7 +13,7 @@ import { useRunGames } from './useEncounterGame'
 /** "For": which Game it is prepared for, or any. Shown while editing. */
 export function EncounterGameField({
   encounter,
-  onChange,
+  onChange
 }: {
   encounter: Pick<Encounter, 'gameId'>
   /** The chosen Game's id, or undefined for any. */
@@ -27,10 +27,10 @@ export function EncounterGameField({
       <Select
         id={id}
         value={encounter.gameId ?? ''}
-        onChange={(e) => onChange(e.target.value === '' ? undefined : e.target.value)}
+        onChange={e => onChange(e.target.value === '' ? undefined : e.target.value)}
       >
         <option value="">{buildPrepCopy('anyGame')}</option>
-        {games.map((g) => (
+        {games.map(g => (
           <option key={g._id} value={g._id}>
             {g.name}
           </option>

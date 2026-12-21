@@ -6,7 +6,7 @@ import {
   nameToSlug,
   normalizePatternName,
   SalvageUnionReference,
-  visiblePatterns,
+  visiblePatterns
 } from 'salvageunion-reference'
 import { isLegalCreationChassis, legalStartingPatterns } from 'salvageunion-reference/rules'
 import { PictureRadio } from '../../components/app'
@@ -16,7 +16,7 @@ import {
   EmptyState,
   InlineRef,
   ReferenceEntityCard,
-  Text,
+  Text
 } from '../../components/index'
 import { cn } from '../../lib/cn'
 import { chassisFitsCreationBudget } from '../../lib/rules/creation'
@@ -45,7 +45,7 @@ type PatternRow = {
 }
 
 const PATTERN_COLUMNS: readonly PickColumn<PatternRow>[] = [
-  { key: 'loadout', label: mechCopy('loadout'), kind: 'line', value: (row) => row.line },
+  { key: 'loadout', label: mechCopy('loadout'), kind: 'line', value: row => row.line }
 ]
 
 /** The hint's link keeps to one line. */
@@ -56,7 +56,7 @@ const CUSTOM_KEY = 'custom-build'
 /** A pattern's loadout as one line, its systems then its modules. */
 function loadoutLine(pattern: ChassisPattern): string {
   const names = (list: readonly { name: string; count?: number | undefined }[]) =>
-    list.map((entry) =>
+    list.map(entry =>
       entry.count && entry.count > 1 ? `${entry.name} ×${entry.count}` : entry.name
     )
   return [...names(pattern.systems ?? []), ...names(pattern.modules ?? [])].join(', ')
@@ -94,20 +94,20 @@ export function MechChassisStep({
   onSelectChassis,
   onSelectPattern,
   onSelectCustom,
-  gameId,
+  gameId
 }: MechChassisStepProps) {
   // Both links start the wizard again: in a Game, in that Game still.
   const inGame = gameId === undefined ? '' : `&game=${encodeURIComponent(gameId)}`
   const chassisPool = useMemo(
     () =>
       SalvageUnionReference.Chassis.all()
-        .filter((c) => isLegalCreationChassis(c.techLevel))
+        .filter(c => isLegalCreationChassis(c.techLevel))
         .sort((a, b) => a.name.localeCompare(b.name)),
     []
   )
 
   const selectedChassis = chassisName
-    ? chassisPool.find((c) => nameToSlug(c.name) === chassisName)
+    ? chassisPool.find(c => nameToSlug(c.name) === chassisName)
     : undefined
   // The dimmed pattern last pressed: its reason is said under the list (r2 D5).
   const [pressed, setPressed] = useState<{ chassis: string; pattern: string } | null>(null)
@@ -117,37 +117,37 @@ export function MechChassisStep({
   // can be picked here, the rest are built as printed from New Mech.
   const printed: ChassisPattern[] = selectedChassis ? visiblePatterns(selectedChassis.patterns) : []
   const patternPool: ChassisPattern[] = legalStartingPatterns(printed)
-  const beyond = printed.filter((pattern) => !patternPool.includes(pattern))
+  const beyond = printed.filter(pattern => !patternPool.includes(pattern))
 
   // Compare NORMALIZED: mechs saved before the data dropped the " Pattern"
   // suffix still store e.g. "Hauler Pattern", which must keep matching the
   // renamed "Hauler" rather than silently reading as a Custom pattern.
   const isCustom = !patternPool.some(
-    (p) => normalizePatternName(p.name) === normalizePatternName(patternName)
+    p => normalizePatternName(p.name) === normalizePatternName(patternName)
   )
 
   const patternRows: PatternRow[] = [
-    ...patternPool.map((pattern) => ({
+    ...patternPool.map(pattern => ({
       key: pattern.name,
       name: pattern.name,
       line: loadoutLine(pattern),
-      pattern,
+      pattern
     })),
     {
       key: CUSTOM_KEY,
       name: mechCopy('customBuild'),
-      line: mechCopy('noPrefillCraftYourSystems'),
+      line: mechCopy('noPrefillCraftYourSystems')
     },
-    ...beyond.map((pattern) => ({
+    ...beyond.map(pattern => ({
       key: pattern.name,
       name: pattern.name,
       line: loadoutLine(pattern),
-      beyond: true,
-    })),
+      beyond: true
+    }))
   ]
   const selectedPatternKey = isCustom
     ? CUSTOM_KEY
-    : patternPool.find((p) => normalizePatternName(p.name) === normalizePatternName(patternName))
+    : patternPool.find(p => normalizePatternName(p.name) === normalizePatternName(patternName))
         ?.name
 
   return (
@@ -157,7 +157,7 @@ export function MechChassisStep({
           <ChassisGallery
             title={mechCopy('tech1Chassis')}
             note={mechCopy('choose1')}
-            pool={chassisPool.filter((c) => chassisFitsCreationBudget(c.salvageValue))}
+            pool={chassisPool.filter(c => chassisFitsCreationBudget(c.salvageValue))}
             selected={chassisName || undefined}
             onSelect={onSelectChassis}
           />
@@ -168,18 +168,18 @@ export function MechChassisStep({
               // "Optional" is the title's own note, never a column's head (r7 F11).
               title={mechCopy('orStartFromAPatternOptional')}
               rows={patternRows}
-              rowKey={(row) => row.key}
-              rowName={(row) => row.name}
+              rowKey={row => row.key}
+              rowName={row => row.name}
               columns={PATTERN_COLUMNS}
               selected={selectedPatternKey}
-              onSelect={(key) => {
-                const row = patternRows.find((r) => r.key === key)
+              onSelect={key => {
+                const row = patternRows.find(r => r.key === key)
                 if (row?.beyond) return setPressed({ chassis: chassisName, pattern: row.name })
                 setPressed(null)
                 if (row?.pattern) onSelectPattern(row.pattern)
                 else onSelectCustom()
               }}
-              disabled={(row) => (row.beyond ? mechCopy('notAStartingPattern') : undefined)}
+              disabled={row => (row.beyond ? mechCopy('notAStartingPattern') : undefined)}
               why={() => mechCopy('notAStartingBuild')}
             />
             {/* A dimmed row says why on itself (r4 E22). A pressed one answers here,
@@ -247,7 +247,7 @@ function ChassisGallery({
   note,
   pool,
   selected,
-  onSelect,
+  onSelect
 }: {
   title: string
   note: string
@@ -255,9 +255,9 @@ function ChassisGallery({
   selected: string | undefined
   onSelect: (slug: string) => void
 }) {
-  const figures = CHASSIS_COLUMNS.filter((column) => column.key !== 'sv')
+  const figures = CHASSIS_COLUMNS.filter(column => column.key !== 'sv')
   const plateId = useId()
-  const slugs = pool.map((chassis) => nameToSlug(chassis.name))
+  const slugs = pool.map(chassis => nameToSlug(chassis.name))
   const stop = selected !== undefined && slugs.includes(selected) ? selected : slugs[0]
   // A radio group's arrows: the next or previous plate is picked and focused.
   const onArrow = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -282,7 +282,7 @@ function ChassisGallery({
         aria-label={title}
         onKeyDown={onArrow}
       >
-        {pool.map((chassis) => {
+        {pool.map(chassis => {
           const slug = nameToSlug(chassis.name)
           const art = getAssetUrl(chassis)
           const picked = slug === selected
@@ -310,7 +310,7 @@ function ChassisGallery({
                 </span>
               </span>
               <span id={`${plateId}-${slug}-figures`} className="su-chassis-plate__figures">
-                {figures.map((column) => (
+                {figures.map(column => (
                   <span key={column.key} title={column.title}>
                     <small>{column.label}</small>
                     <b>{column.value(chassis)}</b>

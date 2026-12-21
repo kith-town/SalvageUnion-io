@@ -26,25 +26,24 @@ export function patternLine(
     values: {
       chassis: chassisFact(pattern.chassisRef) ?? '',
       who: patternChips(
-        sharing?.find((s) => s.appId === pattern.id),
+        sharing?.find(s => s.appId === pattern.id),
         games
       )
-        .map((chip) => chip.label)
+        .map(chip => chip.label)
         .join(', '),
       [buildShelvesCopy('tl')]: figures.techLevel ?? '',
       [buildShelvesCopy('sys')]: figures.systems,
       [buildShelvesCopy('mod')]: figures.modules,
       [buildShelvesCopy('cost')]: figures.scrap,
-      [buildShelvesCopy('usedBy')]: mechs.filter((mech) => mech.sourcePattern === pattern.id)
-        .length,
+      [buildShelvesCopy('usedBy')]: mechs.filter(mech => mech.sourcePattern === pattern.id).length,
       // What the Scrap column sorts by, never shown (r6 E4).
       scrapSort: figures.scrapSort,
       // Sorted by the moment, read as the day.
-      saved: Number.isNaN(at) ? '' : at,
+      saved: Number.isNaN(at) ? '' : at
     },
     // The time too: two saved the same day differ by it (r5 D3).
     saved: Number.isNaN(at) ? '' : formatDateTime(at),
     over: figures.over ? (figures.overWhat ?? '') : undefined,
-    about: pattern.notes?.trim().split('\n')[0]?.trim() || undefined,
+    about: pattern.notes?.trim().split('\n')[0]?.trim() || undefined
   }
 }

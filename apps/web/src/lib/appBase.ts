@@ -17,7 +17,7 @@ export {
   GAMES_ROOT,
   RETIRED_ROOTS,
   routeInApp,
-  underBase,
+  underBase
 } from 'game-domain/appAddress'
 
 /**
@@ -34,5 +34,5 @@ export const APP_REWRITE = {
   output: ({ url }: { url: URL }): URL => {
     url.pathname = appPath(url.pathname)
     return url
-  },
+  }
 }

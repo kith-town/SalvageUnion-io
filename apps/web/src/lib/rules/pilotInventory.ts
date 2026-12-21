@@ -23,7 +23,7 @@ import {
   getEntitySlug,
   getInventorySlots,
   getTraits,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import { pilotMaxInventorySlots } from 'salvageunion-reference/rules'
 import { isPartnerEquipment } from './partnerGrants'

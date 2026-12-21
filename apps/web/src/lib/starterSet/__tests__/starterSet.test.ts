@@ -25,13 +25,13 @@ import { SoftLinkSchema } from 'game-domain/schemas/softLink'
 import {
   QUICKSTART_MECHS,
   QUICKSTART_PILOTS,
-  QUICKSTART_SOFT_LINKS,
+  QUICKSTART_SOFT_LINKS
 } from 'game-domain/starterSet/quickstart'
 import {
   STARTER_CRAWLERS,
   STARTER_MECHS,
   STARTER_PILOTS,
-  STARTER_SOFT_LINKS,
+  STARTER_SOFT_LINKS
 } from 'game-domain/starterSet/starterSet'
 import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
 import {
@@ -43,7 +43,7 @@ import {
   pilotMaxHP,
   resolveChassisRef,
   resolveModuleRef,
-  resolveSystemRef,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
 import { resetStores } from '../../../replica/__tests__/resetStores'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
@@ -58,7 +58,7 @@ withSignedInBackend()
 
 /** True when some reference entity of `all` slugifies to `slug`. */
 function slugExists(all: ReadonlyArray<{ name: string }>, slug: string): boolean {
-  return all.some((e) => nameToSlug(e.name) === slug)
+  return all.some(e => nameToSlug(e.name) === slug)
 }
 
 describe('Starter Set seed — schema validity', () => {
@@ -103,10 +103,10 @@ describe('Starter Set seed — schema validity', () => {
 
   test('ids are unique across the whole seed', () => {
     const ids = [
-      ...STARTER_PILOTS.map((p) => p.id),
-      ...STARTER_MECHS.map((m) => m.id),
-      ...STARTER_CRAWLERS.map((c) => c.id),
-      ...STARTER_SOFT_LINKS.map((l) => l.id),
+      ...STARTER_PILOTS.map(p => p.id),
+      ...STARTER_MECHS.map(m => m.id),
+      ...STARTER_CRAWLERS.map(c => c.id),
+      ...STARTER_SOFT_LINKS.map(l => l.id)
     ]
     expect(new Set(ids).size).toBe(ids.length)
   })
@@ -143,9 +143,9 @@ describe('Starter Set seed — reference refs resolve (drift guard)', () => {
   })
 
   test('the crawler carries the same bay slugs a wizard-built crawler is seeded with', () => {
-    const seeded = seedDefaultCrawlerBays().map((bay) => bay.bayRef)
+    const seeded = seedDefaultCrawlerBays().map(bay => bay.bayRef)
     for (const c of STARTER_CRAWLERS) {
-      expect((c.crawlerBays ?? []).map((bay) => bay.bayRef).sort()).toEqual(seeded.sort())
+      expect((c.crawlerBays ?? []).map(bay => bay.bayRef).sort()).toEqual(seeded.sort())
     }
   })
 
@@ -194,7 +194,7 @@ describe('Starter Set seed — derived stats match the canonical chassis', () =>
     'starter-mech-mule': { sp: 12, ep: 4, heat: 6 },
     'starter-mech-bobcat': { sp: 11, ep: 8, heat: 8 },
     'starter-mech-mazona': { sp: 5, ep: 10, heat: 6 },
-    'starter-mech-thresher': { sp: 15, ep: 6, heat: 10 },
+    'starter-mech-thresher': { sp: 15, ep: 6, heat: 10 }
   }
 
   test('every mech derives its canonical chassis SP / EP / Heat', () => {
@@ -223,16 +223,16 @@ describe('Starter Set seed — derived stats match the canonical chassis', () =>
 })
 
 describe('Starter Set seed — soft link integrity', () => {
-  const pilotIds = new Set(STARTER_PILOTS.map((p) => p.id))
-  const mechIds = new Set(STARTER_MECHS.map((m) => m.id))
-  const crawlerIds = new Set(STARTER_CRAWLERS.map((c) => c.id))
+  const pilotIds = new Set(STARTER_PILOTS.map(p => p.id))
+  const mechIds = new Set(STARTER_MECHS.map(m => m.id))
+  const crawlerIds = new Set(STARTER_CRAWLERS.map(c => c.id))
 
   test('one mech-to-pilot, one pilot-to-crawler and one mech-to-crawler link per pilot', () => {
     // The mech docks by its own link (ADR-037), so a pilot-only crew link no
     // longer puts the mech in the bay.
     expect(STARTER_SOFT_LINKS).toHaveLength(STARTER_PILOTS.length * 3)
     for (const type of ['mech-to-pilot', 'pilot-to-crawler', 'mech-to-crawler'] as const) {
-      expect(STARTER_SOFT_LINKS.filter((l) => l.type === type)).toHaveLength(STARTER_PILOTS.length)
+      expect(STARTER_SOFT_LINKS.filter(l => l.type === type)).toHaveLength(STARTER_PILOTS.length)
     }
   })
 
@@ -315,12 +315,12 @@ describe('copyStarterPilot — a pilot with the mech their book gives them', () 
     expect(starterMechOf('starter-pilot-bonesaw')?.name).toBe('Scrapper')
     const made = await copyStarterPilot('starter-pilot-bonesaw', { kind: 'game', gameId: 'g1' })
     const state = useUnits.getState()
-    expect(state.list('pilot').map((p) => [p.id, p.gameId])).toEqual([[made.id, 'g1']])
-    expect(state.list('mech').map((m) => [m.id, m.name, m.gameId])).toEqual([
-      [made.mech?.id as string, 'Scrapper', 'g1'],
+    expect(state.list('pilot').map(p => [p.id, p.gameId])).toEqual([[made.id, 'g1']])
+    expect(state.list('mech').map(m => [m.id, m.name, m.gameId])).toEqual([
+      [made.mech?.id as string, 'Scrapper', 'g1']
     ])
-    expect(state.softLinks.map((l) => [l.type, l.from.id, l.to.id])).toEqual([
-      ['mech-to-pilot', made.mech?.id as string, made.id],
+    expect(state.softLinks.map(l => [l.type, l.from.id, l.to.id])).toEqual([
+      ['mech-to-pilot', made.mech?.id as string, made.id]
     ])
   })
 
@@ -354,12 +354,12 @@ describe('copyStarterCrew — the whole crew in one go', () => {
     expect(crawlers).toHaveLength(STARTER_CRAWLERS.length)
     expect(result).toEqual({
       builds: STARTER_PILOTS.length + STARTER_MECHS.length + STARTER_CRAWLERS.length,
-      links: STARTER_SOFT_LINKS.length,
+      links: STARTER_SOFT_LINKS.length
     })
     for (const row of [...pilots, ...mechs, ...crawlers]) expect(row.gameId).toBe('g1')
 
     // Every link joins two copies, never a template.
-    const copied = new Set([...pilots, ...mechs, ...crawlers].map((row) => row.id))
+    const copied = new Set([...pilots, ...mechs, ...crawlers].map(row => row.id))
     const links = state.softLinks
     expect(links).toHaveLength(STARTER_SOFT_LINKS.length)
     for (const link of links) {
@@ -368,11 +368,11 @@ describe('copyStarterCrew — the whole crew in one go', () => {
     }
 
     // Bonesaw's copy flies the Scrapper's copy, as on the sheet.
-    const bonesaw = pilots.find((p) => p.seedRef === 'starter-pilot-bonesaw')
-    const scrapper = mechs.find((m) => m.seedRef === 'starter-mech-scrapper')
+    const bonesaw = pilots.find(p => p.seedRef === 'starter-pilot-bonesaw')
+    const scrapper = mechs.find(m => m.seedRef === 'starter-mech-scrapper')
     expect(
       links.some(
-        (l) => l.type === 'mech-to-pilot' && l.from.id === scrapper?.id && l.to.id === bonesaw?.id
+        l => l.type === 'mech-to-pilot' && l.from.id === scrapper?.id && l.to.id === bonesaw?.id
       )
     ).toBe(true)
   })
@@ -414,13 +414,13 @@ describe('Quickstart crew — the six premade Pilots and Mechs of Crawler #279',
   })
 
   test('one pilot of each core class, each with their sheet bio', () => {
-    expect(QUICKSTART_PILOTS.map((p) => p.classRef).sort()).toEqual([
+    expect(QUICKSTART_PILOTS.map(p => p.classRef).sort()).toEqual([
       'engineer',
       'hacker',
       'hauler',
       'salvager',
       'scout',
-      'soldier',
+      'soldier'
     ])
     for (const p of QUICKSTART_PILOTS) expect(p.description?.length ?? 0).toBeGreaterThan(0)
   })
@@ -433,8 +433,8 @@ describe('Quickstart crew — the six premade Pilots and Mechs of Crawler #279',
       ...STARTER_PILOTS,
       ...STARTER_MECHS,
       ...STARTER_CRAWLERS,
-      ...STARTER_SOFT_LINKS,
-    ].map((row) => row.id)
+      ...STARTER_SOFT_LINKS
+    ].map(row => row.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -461,7 +461,7 @@ describe('Quickstart crew — the six premade Pilots and Mechs of Crawler #279',
     'quickstart-mech-atlas': { sp: 30, ep: 10, heat: 14 },
     'quickstart-mech-jackhammer': { sp: 18, ep: 7, heat: 13 },
     'quickstart-mech-mazona': { sp: 5, ep: 10, heat: 6 },
-    'quickstart-mech-brawler': { sp: 25, ep: 10, heat: 14 },
+    'quickstart-mech-brawler': { sp: 25, ep: 10, heat: 14 }
   }
 
   test('every mech derives the SP / EP / Heat its sheet prints', () => {
@@ -485,8 +485,8 @@ describe('Quickstart crew — the six premade Pilots and Mechs of Crawler #279',
 
   test('each pilot flies exactly one mech, and every mech has its pilot', () => {
     expect(QUICKSTART_SOFT_LINKS).toHaveLength(QUICKSTART_PILOTS.length)
-    const pilots = new Set(QUICKSTART_PILOTS.map((p) => p.id))
-    const mechs = new Set(QUICKSTART_MECHS.map((m) => m.id))
+    const pilots = new Set(QUICKSTART_PILOTS.map(p => p.id))
+    const mechs = new Set(QUICKSTART_MECHS.map(m => m.id))
     for (const l of QUICKSTART_SOFT_LINKS) {
       expect(l.type).toBe('mech-to-pilot')
       expect(mechs.has(l.from.id)).toBe(true)
@@ -504,15 +504,15 @@ describe('copyStarterCrew — the Quickstart crew', () => {
     const state = useUnits.getState()
     expect(result).toEqual({
       builds: QUICKSTART_PILOTS.length + QUICKSTART_MECHS.length,
-      links: QUICKSTART_SOFT_LINKS.length,
+      links: QUICKSTART_SOFT_LINKS.length
     })
     expect(state.list('crawler')).toHaveLength(0)
 
-    const twitch = state.list('pilot').find((p) => p.seedRef === 'quickstart-pilot-twitch')
-    const magpie = state.list('mech').find((m) => m.seedRef === 'quickstart-mech-magpie')
+    const twitch = state.list('pilot').find(p => p.seedRef === 'quickstart-pilot-twitch')
+    const magpie = state.list('mech').find(m => m.seedRef === 'quickstart-mech-magpie')
     expect(
       state.softLinks.some(
-        (l) => l.type === 'mech-to-pilot' && l.from.id === magpie?.id && l.to.id === twitch?.id
+        l => l.type === 'mech-to-pilot' && l.from.id === magpie?.id && l.to.id === twitch?.id
       )
     ).toBe(true)
   })

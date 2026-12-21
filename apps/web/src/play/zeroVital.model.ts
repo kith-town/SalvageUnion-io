@@ -91,7 +91,7 @@ function rowName(outcome: string | undefined): string | null {
   return outcome.length <= 40 ? outcome : null
 }
 
-onPlayRoll((roll) => {
+onPlayRoll(roll => {
   if (roll.rolls.length === 0) return
   // Its roll made, from the strip or the Tables section: the strip has said its piece (r7 A1).
   for (const [unitId, notice] of downs) if (notice.table === roll.tableName) clearDue(unitId)
@@ -113,7 +113,7 @@ export function downResult(unitId: string): string | null {
 export function useDownResult(unitId: string | null): DownResult | null {
   const read = () => (unitId === null ? null : (results.get(unitId) ?? null))
   return useSyncExternalStore(
-    (watch) => {
+    watch => {
       resultWatchers.add(watch)
       return () => {
         resultWatchers.delete(watch)
@@ -158,7 +158,7 @@ export function zeroVitalTable(
   if (at.kind === 'mech' && field === 'currentSP')
     return {
       label: 'SP',
-      table: damageTableName(overloadTableOf(resolveChassisRef(at.unit.chassisRef))),
+      table: damageTableName(overloadTableOf(resolveChassisRef(at.unit.chassisRef)))
     }
   if (at.kind === 'pilot' && field === 'currentHP')
     return { label: 'HP', table: CRITICAL_INJURY_TABLE }
@@ -225,7 +225,7 @@ function dueNotice(
       playCopy('rollTable', { table })
     ),
     sig: `down:${key}:${title}`,
-    table,
+    table
   })
   showDue()
 }

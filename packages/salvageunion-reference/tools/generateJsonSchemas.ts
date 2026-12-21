@@ -38,7 +38,7 @@ async function generateSchemas() {
       // Convert Zod schema to JSON Schema using Zod 4 native API
       const itemSchema = z.toJSONSchema(zodSchema, {
         target: 'draft-07',
-        unrepresentable: 'any',
+        unrepresentable: 'any'
       })
 
       // Wrap in array schema (all entity schemas are arrays). `$id` is the URL
@@ -49,7 +49,7 @@ async function generateSchemas() {
         title: schemaId,
         description: (itemSchema as { description?: string })?.description || '',
         type: 'array' as const,
-        items: itemSchema,
+        items: itemSchema
       }
 
       // Format with Biome using the repo config and write to file. `schemas/`

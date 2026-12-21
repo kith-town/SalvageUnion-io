@@ -13,12 +13,12 @@ import { pagesCopy } from '../messages/reference-pages'
 export function guideNeighbours(schemaId: string, item: { id: string }): Neighbour[] {
   if (schemaId !== 'guides') return []
   const guides = SalvageUnionReference.findAllIn('guides', () => true) as RefMetaEntity[]
-  const at = guides.findIndex((guide) => guide.id === item.id)
+  const at = guides.findIndex(guide => guide.id === item.id)
   if (at < 0) return []
   const before = guides[at - 1]
   const after = guides[at + 1]
   return [
     { label: pagesCopy('previousGuide'), entities: before ? [before] : [] },
-    { label: pagesCopy('nextGuide'), entities: after ? [after] : [], end: true },
+    { label: pagesCopy('nextGuide'), entities: after ? [after] : [], end: true }
   ]
 }

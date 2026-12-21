@@ -17,7 +17,7 @@ import { buildWizardCopy } from '../../messages/build-wizard'
 const NEW_PATH: Record<SheetKind, string> = {
   pilot: '/pilots/new',
   mech: '/mechs/new',
-  crawler: '/crawlers/new',
+  crawler: '/crawlers/new'
 }
 
 const LIST = {
@@ -26,7 +26,7 @@ const LIST = {
   gap: tokens.space[8],
   listStyle: 'none',
   margin: 0,
-  padding: 0,
+  padding: 0
 } satisfies CSSProperties
 
 const LINE = {
@@ -34,7 +34,7 @@ const LINE = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[12],
-  justifyContent: 'space-between',
+  justifyContent: 'space-between'
 } satisfies CSSProperties
 
 export function WizardDrafts() {
@@ -49,7 +49,7 @@ export function WizardDrafts() {
         )}
         style={LIST}
       >
-        {drafts.map((draft) => (
+        {drafts.map(draft => (
           <li key={draft.kind} style={LINE}>
             <span>{buildWizardCopy('draftLine', { label: draft.label })}</span>
             <Button

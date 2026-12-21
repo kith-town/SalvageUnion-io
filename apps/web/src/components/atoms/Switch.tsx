@@ -22,7 +22,7 @@ export function Switch({
   checked,
   disabled = false,
   onChange,
-  children,
+  children
 }: {
   checked: boolean
   disabled?: boolean
@@ -65,7 +65,7 @@ export function Switch({
       ref: host,
       className: 'su-switch',
       checked: checked || undefined,
-      disabled: disabled || undefined,
+      disabled: disabled || undefined
     },
     children
   )

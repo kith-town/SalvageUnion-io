@@ -14,7 +14,7 @@ import {
   ENCOUNTER_MAX_NAME,
   ENCOUNTER_MAX_OPPOSITION,
   ENCOUNTER_MAX_TABLES,
-  ENCOUNTER_MAX_WAVE,
+  ENCOUNTER_MAX_WAVE
 } from 'game-domain/schemas/encounter'
 import type { HeaderMenuItem } from '../../components/index'
 import { copyName } from '../../lib/copyEntity'
@@ -60,7 +60,7 @@ export function opponentFrom(npc: TrayNpcBody, id: string): EncounterOpponent {
     ...(npc.built === undefined ? {} : { built: npc.built }),
     name: npc.name,
     maxHp: npc.maxHp,
-    statKind: npc.statKind,
+    statKind: npc.statKind
   }
 }
 
@@ -75,9 +75,9 @@ export function restoredOpponent(
   at: number
 ): EncounterOpponent[] {
   const { opposition } = encounter
-  if (opposition.some((o) => o.id === opponent.id) || !hasRoomFor(encounter)) return [...opposition]
+  if (opposition.some(o => o.id === opponent.id) || !hasRoomFor(encounter)) return [...opposition]
   const { groupId, ...alone } = opponent
-  const grouped = (encounter.groups ?? []).some((g) => g.id === groupId)
+  const grouped = (encounter.groups ?? []).some(g => g.id === groupId)
   const back = grouped ? opponent : alone
   const index = Math.max(0, Math.min(at, opposition.length))
   return [...opposition.slice(0, index), back, ...opposition.slice(index)]
@@ -93,7 +93,7 @@ export function duplicateOpponent(
   opponentId: string,
   id: string
 ): EncounterOpponent[] {
-  const at = encounter.opposition.findIndex((o) => o.id === opponentId)
+  const at = encounter.opposition.findIndex(o => o.id === opponentId)
   const source = encounter.opposition[at]
   if (source === undefined || !hasRoomFor(encounter)) return [...encounter.opposition]
   const copy = {
@@ -101,8 +101,8 @@ export function duplicateOpponent(
     id,
     name: instanceName(
       source.name,
-      encounter.opposition.map((o) => o.name)
-    ),
+      encounter.opposition.map(o => o.name)
+    )
   }
   return withAdded(
     [...encounter.opposition.slice(0, at + 1), copy, ...encounter.opposition.slice(at + 1)],
@@ -130,7 +130,7 @@ export function withCopies(
 ): EncounterOpponent[] {
   let next = [...opposition]
   for (let i = 0; i < count && hasRoomFor({ opposition: next }); i++) {
-    const added = opponentFrom(draw(next.map((o) => o.name)), crypto.randomUUID())
+    const added = opponentFrom(draw(next.map(o => o.name)), crypto.randomUUID())
     next = withAdded([...next, added], added)
   }
   return next
@@ -151,7 +151,7 @@ export function oppositionWith(
   const body = newTrayNpc(
     schema,
     entity,
-    encounter.opposition.map((o) => o.name),
+    encounter.opposition.map(o => o.name),
     now
   )
   const added = opponentFrom(body, id)
@@ -170,7 +170,7 @@ export function redesignedOpposition(
   design: { built: NonNullable<EncounterOpponent['built']>; maxHp: number; statKind: 'hp' | 'sp' }
 ): EncounterOpponent[] | null {
   let changed = false
-  const next = opposition.map((opponent) => {
+  const next = opposition.map(opponent => {
     if (opponent.built?.npcId !== npcId) return opponent
     const renamed = opponent.name === opponent.built.name ? design.built.name : opponent.name
     const updated = { ...opponent, ...design, name: renamed }
@@ -185,7 +185,7 @@ export function encountersFielding<E extends Pick<Encounter, 'opposition'>>(
   encounters: readonly E[],
   npcId: string
 ): E[] {
-  return encounters.filter((e) => e.opposition.some((o) => o.built?.npcId === npcId))
+  return encounters.filter(e => e.opposition.some(o => o.built?.npcId === npcId))
 }
 
 /**
@@ -197,7 +197,7 @@ export function withoutDesign(
   opposition: readonly EncounterOpponent[],
   npcId: string
 ): EncounterOpponent[] | null {
-  const next = opposition.filter((o) => o.built?.npcId !== npcId)
+  const next = opposition.filter(o => o.built?.npcId !== npcId)
   return next.length === opposition.length ? null : next
 }
 
@@ -238,7 +238,7 @@ export function pinTable(tables: readonly string[], name: string): string[] {
 
 /** The tables without `name`. */
 export function unpinTable(tables: readonly string[], name: string): string[] {
-  return tables.filter((t) => t !== name)
+  return tables.filter(t => t !== name)
 }
 
 /** An encounter's groups; one built before groups has none. */
@@ -276,7 +276,7 @@ export function renameGroup(
   groupId: string,
   name: string
 ): EncounterGroup[] {
-  return groups.map((g) => (g.id === groupId ? { ...g, name } : g))
+  return groups.map(g => (g.id === groupId ? { ...g, name } : g))
 }
 
 /** The groups with one arriving in `wave`. */
@@ -285,7 +285,7 @@ export function setGroupWave(
   groupId: string,
   wave: number
 ): EncounterGroup[] {
-  return groups.map((g) => (g.id === groupId ? { ...g, wave } : g))
+  return groups.map(g => (g.id === groupId ? { ...g, wave } : g))
 }
 
 /** Remove a group: its opponents stay in the encounter, each fighting alone. */
@@ -294,8 +294,8 @@ export function removeGroup(
   groupId: string
 ): Pick<Encounter, 'groups' | 'opposition'> {
   return {
-    groups: groupsOf(encounter).filter((g) => g.id !== groupId),
-    opposition: encounter.opposition.map((o) => (o.groupId === groupId ? alone(o) : o)),
+    groups: groupsOf(encounter).filter(g => g.id !== groupId),
+    opposition: encounter.opposition.map(o => (o.groupId === groupId ? alone(o) : o))
   }
 }
 
@@ -305,7 +305,7 @@ export function moveToGroup(
   opponentId: string,
   groupId: string | null
 ): EncounterOpponent[] {
-  return opposition.map((o) => {
+  return opposition.map(o => {
     if (o.id !== opponentId) return o
     return groupId === null ? alone(o) : { ...o, groupId }
   })
@@ -328,15 +328,15 @@ export function oppositionBlocks(
   encounter: Pick<Encounter, 'groups' | 'opposition'>
 ): OppositionBlock[] {
   const groups = groupsOf(encounter)
-  const known = new Set(groups.map((g) => g.id))
-  const solo = encounter.opposition.filter((o) => o.groupId === undefined || !known.has(o.groupId))
+  const known = new Set(groups.map(g => g.id))
+  const solo = encounter.opposition.filter(o => o.groupId === undefined || !known.has(o.groupId))
   const byWave = [...groups].sort((a, b) => a.wave - b.wave)
   return [
     ...(solo.length > 0 || groups.length === 0 ? [{ group: null, opponents: solo }] : []),
-    ...byWave.map((group) => ({
+    ...byWave.map(group => ({
       group,
-      opponents: encounter.opposition.filter((o) => o.groupId === group.id),
-    })),
+      opponents: encounter.opposition.filter(o => o.groupId === group.id)
+    }))
   ]
 }
 
@@ -352,11 +352,11 @@ export function moveMenu(
   move: (groupId: string | null) => void
 ): HeaderMenuItem[] {
   const into = groups
-    .filter((g) => g.id !== opponent.groupId)
-    .map((g) => ({
+    .filter(g => g.id !== opponent.groupId)
+    .map(g => ({
       id: `move-${g.id}`,
       label: buildPrepCopy('moveTo', { name: g.name }),
-      onSelect: () => move(g.id),
+      onSelect: () => move(g.id)
     }))
   return opponent.groupId === undefined
     ? into

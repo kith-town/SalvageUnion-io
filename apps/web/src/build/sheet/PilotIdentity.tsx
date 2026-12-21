@@ -45,7 +45,7 @@ export type UsedTraitKey = 'background' | 'motto' | 'keepsake'
 
 /** The Class picker's body, a chunk of its own: fetched when Change Class first opens. */
 const ClassPathPicker = lazy(() =>
-  import('../pilot/ClassPathPicker').then((m) => ({ default: m.ClassPathPicker }))
+  import('../pilot/ClassPathPicker').then(m => ({ default: m.ClassPathPicker }))
 )
 
 const USED_CHIP = { gap: tokens.space[6] } satisfies CSSProperties
@@ -55,14 +55,14 @@ const PANEL = {
   flexDirection: 'column',
   gap: tokens.space[12],
   height: '100%',
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /** A field grid; its two-column split from `sm` is `.su-sheet-pilot-split`. */
 const FIELD_GRID = {
   columnGap: tokens.space[16],
   display: 'grid',
-  rowGap: tokens.space[12],
+  rowGap: tokens.space[12]
 } satisfies CSSProperties
 
 const ONE_COLUMN = { gridTemplateColumns: 'minmax(0, 1fr)' } satisfies CSSProperties
@@ -71,7 +71,7 @@ const FIELD_COLUMN = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 /** The traits' row; each trait's share of it is `.su-sheet-pilot-traits`. */
@@ -80,14 +80,14 @@ const TRAITS_ROW = {
   display: 'flex',
   flexWrap: 'wrap',
   minWidth: 0,
-  rowGap: tokens.space[12],
+  rowGap: tokens.space[12]
 } satisfies CSSProperties
 
 const BIO = {
   display: 'flex',
   flex: '1 1 0%',
   flexDirection: 'column',
-  minHeight: 0,
+  minHeight: 0
 } satisfies CSSProperties
 
 /** Edit's leading Class row: the class's name, and the button that changes it. */
@@ -97,7 +97,7 @@ const CLASS_ROW = {
   flexWrap: 'wrap',
   gap: tokens.space[12],
   justifyContent: 'space-between',
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 /** The class's name, at a prominent field's rung (`Field`'s `prominent`). */
@@ -107,14 +107,14 @@ const CLASS_NAME = {
   fontSize: tokens.fontSize.title,
   lineHeight: 1.5,
   minWidth: 0,
-  overflowWrap: 'anywhere',
+  overflowWrap: 'anywhere'
 } satisfies CSSProperties
 
 const PICKER_ACTIONS = {
   display: 'flex',
   gap: tokens.space[8],
   justifyContent: 'flex-end',
-  paddingTop: tokens.space[16],
+  paddingTop: tokens.space[16]
 } satisfies CSSProperties
 
 // ---------------------------------------------------------------------------
@@ -133,7 +133,7 @@ const PICKER_ACTIONS = {
 export function UsedChip({
   label,
   used,
-  onToggle,
+  onToggle
 }: {
   label: string
   used: boolean
@@ -189,7 +189,7 @@ export function PilotIdentityPanel({
   onToggleUsed,
   patch,
   photo,
-  proseUnder = false,
+  proseUnder = false
 }: PilotIdentityPanelProps) {
   const [classPickerOpen, setClassPickerOpen] = useState(false)
   // Class picker holds a pending selection until confirmed (destructive-ish:
@@ -247,7 +247,7 @@ export function PilotIdentityPanel({
     <UsedChip
       label={label}
       used={pilot.usedToggles?.[key] ?? false}
-      onToggle={onToggleUsed ? (next) => onToggleUsed(key, next) : undefined}
+      onToggle={onToggleUsed ? next => onToggleUsed(key, next) : undefined}
     />
   )
 

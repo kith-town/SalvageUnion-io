@@ -15,7 +15,7 @@ const within = { chassisRef: 'scrapper', systems: ['chainsaw'], modules: [] }
 const past = {
   chassisRef: 'scrapper',
   systems: Array.from({ length: 12 }, () => 'mini-mortar'),
-  modules: [],
+  modules: []
 }
 
 describe('PatternTotals', () => {

@@ -39,29 +39,29 @@ const AREAS = {
     pitch: {
       value: rosterCopy('buildPitchValue'),
       lede: rosterCopy('buildPitchLede'),
-      note: rosterCopy('buildPitchNote'),
+      note: rosterCopy('buildPitchNote')
     },
     signInTo: '/',
     starterId: 'front-door-starter',
     starterNote: rosterCopy('starterNote'),
     meetCrew: true,
     // The trial is offered here too, beside the crew (r7 F4).
-    trial: STARTER_ROSTERS[0]?.pilots[0]?.id ?? null,
+    trial: STARTER_ROSTERS[0]?.pilots[0]?.id ?? null
   },
   play: {
     name: PRODUCT.play,
     pitch: {
       value: rosterCopy('playPitchValue'),
       lede: rosterCopy('playPitchLede'),
-      note: rosterCopy('playPitchNote'),
+      note: rosterCopy('playPitchNote')
     },
     signInTo: '/campaigns/',
     starterId: 'play-starter',
     starterNote: undefined,
     meetCrew: false,
     // The outline is a round of Play signed out, on the first book pilot (r6 F1).
-    trial: STARTER_ROSTERS[0]?.pilots[0]?.id ?? null,
-  },
+    trial: STARTER_ROSTERS[0]?.pilots[0]?.id ?? null
+  }
 } as const
 
 type FrontDoorProps = {
@@ -119,7 +119,7 @@ export function FrontDoor({ area, steps, lead }: FrontDoorProps) {
 const BUILD_STEPS = {
   pilot: appPath('/pilots/new'),
   mech: appPath('/mechs/new'),
-  crawler: appPath('/crawlers/new'),
+  crawler: appPath('/crawlers/new')
 }
 
 /**

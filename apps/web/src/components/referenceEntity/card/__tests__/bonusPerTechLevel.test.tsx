@@ -12,7 +12,7 @@ describe('BonusPerTechLevel', () => {
     structurePoints: 3,
     energyPoints: 2,
     heatCapacity: 0,
-    techLevel: 1,
+    techLevel: 1
   })
 
   test('the hollow lead, then every bonus label-first under its short label', () => {
@@ -20,7 +20,7 @@ describe('BonusPerTechLevel', () => {
     const row = container.querySelector('[data-bonus-per-tech-level]')
     expect(row?.className).toContain('su-bonus-strip')
     const chips = [...(row?.children ?? [])]
-    expect(chips.map((chip) => chip.textContent)).toEqual(['Per Tech Level', 'SP+3', 'EP+2'])
+    expect(chips.map(chip => chip.textContent)).toEqual(['Per Tech Level', 'SP+3', 'EP+2'])
     expect(chips[0]?.className).toContain('su-stat-cell--hollow')
     for (const chip of chips.slice(1)) {
       const label = chip.querySelector('.su-stat-plate--label')

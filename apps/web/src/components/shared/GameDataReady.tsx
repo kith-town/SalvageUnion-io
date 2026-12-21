@@ -44,7 +44,7 @@ function ReadyMarker() {
  */
 export function GameDataReady({
   children,
-  schemas = 'all',
+  schemas = 'all'
 }: {
   children: ReactNode
   /** What the route needs loaded before it renders; the whole dataset by default. */

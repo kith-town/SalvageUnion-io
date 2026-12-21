@@ -24,7 +24,7 @@ let pluralLabels: Map<string, string> | undefined
  */
 export function schemaPluralLabel(schemaId: string): string {
   if (!pluralLabels) {
-    pluralLabels = new Map(getSchemaCatalog().schemas.map((s) => [s.id, s.displayNamePlural]))
+    pluralLabels = new Map(getSchemaCatalog().schemas.map(s => [s.id, s.displayNamePlural]))
   }
   return pluralLabels.get(schemaId) ?? schemaId
 }
@@ -34,7 +34,7 @@ let singularLabels: Map<string, string> | undefined
 /** Authored singular label for a schema id — 'crawler-bays' → 'Crawler Bay'. */
 export function schemaLabel(schemaId: string): string {
   if (!singularLabels) {
-    singularLabels = new Map(getSchemaCatalog().schemas.map((s) => [s.id, s.displayName]))
+    singularLabels = new Map(getSchemaCatalog().schemas.map(s => [s.id, s.displayName]))
   }
   return singularLabels.get(schemaId) ?? schemaId
 }

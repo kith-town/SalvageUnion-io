@@ -19,7 +19,7 @@ import {
   planFor,
   planWith,
   StoredGamePlanSchema,
-  sessionDaysFrom,
+  sessionDaysFrom
 } from 'game-domain/schemas/gamePlan'
 import type { GameStore } from './store'
 import { fromJson } from './store'

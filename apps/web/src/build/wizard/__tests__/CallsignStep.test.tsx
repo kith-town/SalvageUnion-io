@@ -11,14 +11,14 @@ import type { PilotIdentityField, RollTableDeps } from '../rollTableHelpers.mode
 
 /** Every table lands on one row, named for its table. */
 const DEPS: RollTableDeps = {
-  findTable: (name) =>
+  findTable: name =>
     ({
       id: name,
       name,
       schemaName: 'roll-tables',
-      table: { '1-20': { value: `${name} result` } },
+      table: { '1-20': { value: `${name} result` } }
     }) as never,
-  d20For: async () => () => 7,
+  d20For: async () => () => 7
 }
 
 describe('CallsignStep', () => {
@@ -47,7 +47,7 @@ describe('RollTheRest', () => {
     keepsake: '',
     background: '',
     appearance: '',
-    ...over,
+    ...over
   })
 
   test('fills every empty field but the optional Name, and leaves what was typed (r8 F1)', async () => {
@@ -55,7 +55,7 @@ describe('RollTheRest', () => {
     render(
       <RollTheRest
         values={values({ callsign: 'Sparks' })}
-        onRolled={(patch) => {
+        onRolled={patch => {
           rolled = patch
         }}
         _rollDeps={DEPS}
@@ -76,7 +76,7 @@ describe('RollTheRest', () => {
       motto: 'c',
       keepsake: 'd',
       background: 'e',
-      appearance: 'f',
+      appearance: 'f'
     })
     render(<RollTheRest values={full} onRolled={() => {}} />)
     expect(screen.getByRole('button', { name: /Roll the rest/ }).hasAttribute('disabled')).toBe(
@@ -91,7 +91,7 @@ describe('RollTheRest', () => {
       motto: 'c',
       keepsake: 'd',
       background: 'e',
-      appearance: 'f',
+      appearance: 'f'
     })
     render(<RollTheRest values={full} onRolled={() => {}} />)
     expect(screen.getByRole('button', { name: /Roll the rest/ }).hasAttribute('disabled')).toBe(

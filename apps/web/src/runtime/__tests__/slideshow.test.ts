@@ -47,16 +47,14 @@ function show(slideCount: number, animated = true, still = false) {
         <button data-show-turn="1"></button>
       </div>
     </section>`
-  const clocks = [...document.querySelectorAll<HTMLElement>('.su-front__show-slide')].map(
-    (slide) => {
-      const clock = {
-        currentTime: STEP * 1.5,
-        effect: { getComputedTiming: () => ({ duration: STEP * slideCount }) },
-      }
-      slide.getAnimations = () => (animated ? [clock as unknown as Animation] : [])
-      return clock
+  const clocks = [...document.querySelectorAll<HTMLElement>('.su-front__show-slide')].map(slide => {
+    const clock = {
+      currentTime: STEP * 1.5,
+      effect: { getComputedTiming: () => ({ duration: STEP * slideCount }) }
     }
-  )
+    slide.getAnimations = () => (animated ? [clock as unknown as Animation] : [])
+    return clock
+  })
   watchSlideshow(document)
   const press = (selector: string) =>
     document.querySelector<HTMLButtonElement>(selector)?.dispatchEvent(new Event('click'))
@@ -83,16 +81,16 @@ describe('watchSlideshow', () => {
     expect(root.querySelector<HTMLElement>('[data-show-controls]')?.hidden).toBe(false)
     press('[data-show-turn="1"]')
     // Held, Next lands on the next slide standing still.
-    expect(clocks.every((clock) => clock.currentTime === STEP * 2)).toBe(true)
+    expect(clocks.every(clock => clock.currentTime === STEP * 2)).toBe(true)
   })
 
   test('Next and Previous set every slide to one clock', () => {
     const { clocks, press } = show(8)
     press('[data-show-turn="1"]')
-    expect(clocks.map((c) => c.currentTime)).toEqual(Array(8).fill(STEP * 1.8))
+    expect(clocks.map(c => c.currentTime)).toEqual(Array(8).fill(STEP * 1.8))
     press('[data-show-turn="-1"]')
     // 1.8 steps: slide 2 is sliding in, so Previous is slide 1, its turn afresh.
-    expect(clocks.map((c) => c.currentTime)).toEqual(Array(8).fill(STEP * 0.8))
+    expect(clocks.map(c => c.currentTime)).toEqual(Array(8).fill(STEP * 0.8))
   })
 
   test('held, Next lands on the slide standing still and the show stays held', () => {

@@ -31,7 +31,7 @@ const fakePilot: Pilot = pilotFixture({ id: PILOT_ID, name: 'Test Pilot' })
 const fakeWarning: SoftWarning = {
   code: 'ABILITY_LEVEL_PREREQUISITE',
   message: 'Ability requires level 5. Pilot is level 3.',
-  severity: 'warn',
+  severity: 'warn'
 }
 
 // ---------------------------------------------------------------------------
@@ -84,7 +84,7 @@ describe('useSoftWarnings', () => {
           entityId: PILOT_ID,
           toSnapshot: passThrough,
           evaluate: evaluateFn,
-          store: storeHook,
+          store: storeHook
         })
       )
 
@@ -106,7 +106,7 @@ describe('useSoftWarnings', () => {
 
     test('updates warnings array with evaluate return value', async () => {
       const evaluateFn = mock((_b: SnapshotView, _a: SnapshotView, _c: CtxView): SoftWarning[] => [
-        fakeWarning,
+        fakeWarning
       ])
       const { storeHook } = makeStore({})
 
@@ -116,7 +116,7 @@ describe('useSoftWarnings', () => {
           entityId: PILOT_ID,
           toSnapshot: passThrough,
           evaluate: evaluateFn,
-          store: storeHook,
+          store: storeHook
         })
       )
 
@@ -141,7 +141,7 @@ describe('useSoftWarnings', () => {
           entityId: PILOT_ID,
           toSnapshot: passThrough,
           evaluate: evaluateFn,
-          store: storeHook,
+          store: storeHook
         })
       )
 
@@ -164,7 +164,7 @@ describe('useSoftWarnings', () => {
           entityId: PILOT_ID,
           toSnapshot: passThrough,
           evaluate: evaluateFn,
-          store: storeHook,
+          store: storeHook
         })
       )
 
@@ -180,7 +180,7 @@ describe('useSoftWarnings', () => {
   describe('saveAnyway()', () => {
     test('calls store.update with the pending patch', async () => {
       const evaluateFn = mock((_b: SnapshotView, _a: SnapshotView, _c: CtxView): SoftWarning[] => [
-        fakeWarning,
+        fakeWarning
       ])
       const { storeHook, updateFn } = makeStore({})
 
@@ -190,7 +190,7 @@ describe('useSoftWarnings', () => {
           entityId: PILOT_ID,
           toSnapshot: passThrough,
           evaluate: evaluateFn,
-          store: storeHook,
+          store: storeHook
         })
       )
 
@@ -211,7 +211,7 @@ describe('useSoftWarnings', () => {
 
     test('clears warnings after successful save', async () => {
       const evaluateFn = mock((_b: SnapshotView, _a: SnapshotView, _c: CtxView): SoftWarning[] => [
-        fakeWarning,
+        fakeWarning
       ])
       const { storeHook } = makeStore({})
 
@@ -221,7 +221,7 @@ describe('useSoftWarnings', () => {
           entityId: PILOT_ID,
           toSnapshot: passThrough,
           evaluate: evaluateFn,
-          store: storeHook,
+          store: storeHook
         })
       )
 
@@ -246,7 +246,7 @@ describe('useSoftWarnings', () => {
           entityType: 'pilot',
           entityId: PILOT_ID,
           toSnapshot: passThrough,
-          store: storeHook,
+          store: storeHook
         })
       )
 
@@ -260,7 +260,7 @@ describe('useSoftWarnings', () => {
   describe('fixIt()', () => {
     test('clears warnings without calling store.update', async () => {
       const evaluateFn = mock((_b: SnapshotView, _a: SnapshotView, _c: CtxView): SoftWarning[] => [
-        fakeWarning,
+        fakeWarning
       ])
       const { storeHook, updateFn } = makeStore({})
 
@@ -270,7 +270,7 @@ describe('useSoftWarnings', () => {
           entityId: PILOT_ID,
           toSnapshot: passThrough,
           evaluate: evaluateFn,
-          store: storeHook,
+          store: storeHook
         })
       )
 
@@ -296,7 +296,7 @@ describe('useSoftWarnings', () => {
           entityType: 'pilot',
           entityId: PILOT_ID,
           toSnapshot: passThrough,
-          store: storeHook,
+          store: storeHook
         })
       )
 

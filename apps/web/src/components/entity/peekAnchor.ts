@@ -15,7 +15,7 @@ export function drawnAnchor(pressed: HTMLElement): HTMLElement {
   if (!(row instanceof HTMLElement) || !row.hasAttribute('data-chip-overflow')) return pressed
   const address = pressed.getAttribute('data-peek')
   const twin = [...row.querySelectorAll<HTMLElement>('[data-peek]')].find(
-    (el) => el.getAttribute('data-peek') === address && el.textContent === pressed.textContent
+    el => el.getAttribute('data-peek') === address && el.textContent === pressed.textContent
   )
   return twin ?? pressed
 }

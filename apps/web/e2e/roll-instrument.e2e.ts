@@ -19,7 +19,7 @@ import { expect, test } from './fixtures'
 const PAGES = [
   '/crawler-bays/trading-bay/',
   '/roll-tables/core-mechanic/',
-  '/guides/create-a-pilot/',
+  '/guides/create-a-pilot/'
 ] as const
 
 // What any visitor sees: nothing here needs an account.
@@ -46,7 +46,7 @@ for (const path of PAGES) {
 
 /** What a marked row and its pennant look like, as drawn. */
 async function markStyle(page: Page) {
-  return page.locator('main .su-roll [aria-current="true"]').evaluate((row) => {
+  return page.locator('main .su-roll [aria-current="true"]').evaluate(row => {
     const pick = (el: Element | null) => {
       if (!el) return null
       const s = getComputedStyle(el)
@@ -57,7 +57,7 @@ async function markStyle(page: Page) {
         outline: `${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}`,
         shadow: s.boxShadow,
         weight: s.fontWeight,
-        opacity: s.opacity,
+        opacity: s.opacity
       }
     }
     return {
@@ -66,14 +66,14 @@ async function markStyle(page: Page) {
         row: pick(row),
         label: pick(row.querySelector('.su-roll__label')),
         value: pick(row.querySelector('.su-roll__value')),
-        tag: pick(row.querySelector('.su-roll__tag')),
-      },
+        tag: pick(row.querySelector('.su-roll__tag'))
+      }
     }
   })
 }
 
 test('two outcomes mark their rows with identical computed styles (§3.4)', { tag: '@pr' }, async ({
-  page,
+  page
 }) => {
   await page.goto('/roll-tables/core-mechanic/')
   const roll = page.getByRole('button', { name: 'Roll the die on Core Mechanic' })

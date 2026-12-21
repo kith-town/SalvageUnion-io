@@ -7,20 +7,20 @@ import { capsLabel, tokens } from '../../components/index'
 export const pillStyle = {
   backgroundColor: tokens.color.ink,
   display: 'flex',
-  pointerEvents: 'auto',
+  pointerEvents: 'auto'
 } satisfies CSSProperties
 
 /** Centred on a phone, start-aligned from sm (`.su-wiz-pill-start`). */
 export const pillTrackersStyle = {
   alignItems: 'center',
-  display: 'flex',
+  display: 'flex'
 } satisfies CSSProperties
 
 /** A row on a phone, `display: contents` from sm (`.su-wiz-pill-nav`). */
 export const pillNavStyle = {
   alignItems: 'center',
   gap: tokens.space[8],
-  justifyContent: 'flex-end',
+  justifyContent: 'flex-end'
 } satisfies CSSProperties
 
 /** Full width on a phone, its own width from sm (`.su-wiz-pill-cta`). */
@@ -36,7 +36,7 @@ export const ctaLockedStyle = {
   boxShadow: 'none',
   color: tokens.color.paper60,
   fontWeight: tokens.weight.normal,
-  opacity: 1,
+  opacity: 1
 } satisfies CSSProperties
 
 /*
@@ -52,7 +52,7 @@ export const stepHeadStyle = {
   alignItems: 'baseline',
   display: 'flex',
   gap: tokens.space[8],
-  marginBottom: tokens.space[12],
+  marginBottom: tokens.space[12]
 } satisfies CSSProperties
 
 /** The step's number: the ink Stamp (ruleset §5.1), at the title's size. */
@@ -61,7 +61,7 @@ export const stepNumberStyle = {
   fontSize: tokens.fontSize.title,
   fontWeight: tokens.weight.extrabold,
   lineHeight: 1.05,
-  padding: `${tokens.space[4]} ${tokens.space[8]} ${tokens.space[2]}`,
+  padding: `${tokens.space[4]} ${tokens.space[8]} ${tokens.space[2]}`
 } satisfies CSSProperties
 
 /** The title, in `.su-entity-compact__title`'s face. */
@@ -71,7 +71,7 @@ export const stepTitleStyle = {
   color: tokens.color.ink,
   margin: 0,
   minWidth: 0,
-  overflowWrap: 'break-word',
+  overflowWrap: 'break-word'
 } satisfies CSSProperties
 export const stepTitleCaps = capsLabel({ size: 'title', weight: 'inherit' })
 
@@ -89,14 +89,14 @@ export const stepNoteStyle = {
   fontSize: tokens.fontSize.body,
   fontWeight: tokens.weight.semibold,
   margin: `${tokens.space[20]} 0 0`,
-  paddingTop: tokens.space[12],
+  paddingTop: tokens.space[12]
 } satisfies CSSProperties
 
 /** The Review step's keep-as-a-file row, ruled off under the build. */
 export const keepRowStyle = {
   borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.color.ink15}`,
   margin: `0 0 ${tokens.space[16]}`,
-  paddingBottom: tokens.space[12],
+  paddingBottom: tokens.space[12]
 } satisfies CSSProperties
 
 /** The line under a step's title (signed out: saving needs a sign-in). */
@@ -104,7 +104,7 @@ export const tryNoteStyle = {
   color: tokens.color.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
-  margin: `0 0 ${tokens.space[12]}`,
+  margin: `0 0 ${tokens.space[12]}`
 } satisfies CSSProperties
 
 /** Back from sign-in, one line over the bar, centred as the prompt is. */
@@ -113,12 +113,12 @@ export const signedInStyle = {
   alignSelf: 'stretch',
   margin: 0,
   padding: `${tokens.space[8]} ${tokens.space[12]}`,
-  textAlign: 'center',
+  textAlign: 'center'
 } satisfies CSSProperties
 
 /** The action bar's prompt: one line over the bar, the footer's width. */
 export const promptStyle = {
   alignSelf: 'stretch',
   borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.color.ink15}`,
-  justifyContent: 'center',
+  justifyContent: 'center'
 } satisfies CSSProperties

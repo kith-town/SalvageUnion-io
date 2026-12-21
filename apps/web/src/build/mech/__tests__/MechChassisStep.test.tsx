@@ -44,7 +44,7 @@ describe('MechChassisStep', () => {
   it('nests the chassis ability as a contentful Mini, never a card', () => {
     const { container } = render(step('mule'))
     const tokens = [...container.querySelectorAll('.su-entity-mini[data-contentful]')]
-    const abilities = tokens.filter((token) =>
+    const abilities = tokens.filter(token =>
       token.querySelector('.su-entity-mini__head')?.textContent?.includes('Integrated Cargo Bay')
     )
     expect(abilities).toHaveLength(1)
@@ -104,7 +104,7 @@ describe('MechChassisStep, one radio group (r7 F11)', () => {
     render(<Step />)
     const group = screen.getByRole('radiogroup', { name: 'Tech 1 Chassis' })
     const plates = [...group.querySelectorAll<HTMLElement>('[role="radio"]')]
-    expect(plates.filter((plate) => plate.tabIndex === 0)).toHaveLength(1)
+    expect(plates.filter(plate => plate.tabIndex === 0)).toHaveLength(1)
     expect(plates[0]?.tabIndex).toBe(0)
     fireEvent.keyDown(plates[0] as HTMLElement, { key: 'ArrowRight' })
     expect(plates[1]?.getAttribute('aria-checked')).toBe('true')

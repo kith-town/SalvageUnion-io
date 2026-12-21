@@ -8,7 +8,7 @@ import type {
   Encounter,
   EncounterGroup,
   EncounterOpponent,
-  RunningEncounter,
+  RunningEncounter
 } from '../schemas/encounter'
 import type { EncounterNpc } from '../schemas/encounterNpc'
 
@@ -34,9 +34,9 @@ export function numberFirst<T extends { name: string }>(
   added: string
 ): readonly T[] {
   const base = /^(.+) \d+$/.exec(added)?.[1]
-  const at = base === undefined ? -1 : list.findIndex((o) => o.name === base)
+  const at = base === undefined ? -1 : list.findIndex(o => o.name === base)
   const first = `${base} 1`
-  if (at < 0 || list.some((o) => o.name === first)) return list
+  if (at < 0 || list.some(o => o.name === first)) return list
   return list.map((o, i) => (i === at ? { ...o, name: first } : o))
 }
 
@@ -59,7 +59,7 @@ export function trayNpcsFor(
   const fielded = opposition.map(({ id: _id, groupId, ...opponent }): TrayNpcBody => {
     const name = instanceName(opponent.name, names)
     names.push(name)
-    const group = groups?.find((g) => g.id === groupId)
+    const group = groups?.find(g => g.id === groupId)
     return {
       ...opponent,
       schemaVersion: 1,
@@ -68,7 +68,7 @@ export function trayNpcsFor(
       currentHp: opponent.maxHp,
       conditions: [],
       createdAt: now,
-      updatedAt: now,
+      updatedAt: now
     }
   })
   // Copies fielded together are numbered from 1; a name already out is left as it is.
@@ -83,7 +83,7 @@ export function waveOf(
   groups: readonly EncounterGroup[]
 ): number {
   if (opponent.groupId === undefined) return 1
-  return groups.find((g) => g.id === opponent.groupId)?.wave ?? 1
+  return groups.find(g => g.id === opponent.groupId)?.wave ?? 1
 }
 
 /**
@@ -108,8 +108,8 @@ export function splitWaves(encounter: Encounter): {
 } {
   const groups = encounter.groups ?? []
   const opposition = preppedOrder(encounter)
-  const first = opposition.filter((o) => waveOf(o, groups) === 1)
-  const held = opposition.filter((o) => waveOf(o, groups) !== 1)
+  const first = opposition.filter(o => waveOf(o, groups) === 1)
+  const held = opposition.filter(o => waveOf(o, groups) !== 1)
   return { first, held }
 }
 
@@ -118,14 +118,14 @@ export function heldGroups(
   running: Pick<RunningEncounter, 'groups' | 'held'> | null,
   wave: number
 ): string[] {
-  const held = new Set((running?.held ?? []).map((o) => o.groupId))
-  return (running?.groups ?? []).filter((g) => g.wave === wave && held.has(g.id)).map((g) => g.name)
+  const held = new Set((running?.held ?? []).map(o => o.groupId))
+  return (running?.groups ?? []).filter(g => g.wave === wave && held.has(g.id)).map(g => g.name)
 }
 
 /** The held-back waves still to come, earliest first. */
 export function heldWaves(running: Pick<RunningEncounter, 'groups' | 'held'>): number[] {
   const groups = running.groups ?? []
-  return [...new Set((running.held ?? []).map((o) => waveOf(o, groups)))].sort((a, b) => a - b)
+  return [...new Set((running.held ?? []).map(o => waveOf(o, groups)))].sort((a, b) => a - b)
 }
 
 /**
@@ -148,6 +148,6 @@ export function runningFrom(
     ...(briefing === '' ? {} : { briefing }),
     ...(waves === undefined || groups.length === 0 ? {} : { groups: [...groups] }),
     ...(waves === undefined || waves.held.length === 0 ? {} : { held: [...waves.held] }),
-    startedAt: now,
+    startedAt: now
   }
 }

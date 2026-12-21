@@ -15,13 +15,13 @@ function page(): PageResult {
     meta: {
       title: pageTitle(componentsCopy('offline')),
       description: componentsCopy('offlineNoSavedCopy'),
-      noindex: true,
+      noindex: true
     },
-    children: <Offline />,
+    children: <Offline />
   }
 }
 
 export const offlinePage: PageModule = {
   pattern: '/offline',
-  page,
+  page
 }

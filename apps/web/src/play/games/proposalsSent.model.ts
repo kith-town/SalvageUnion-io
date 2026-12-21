@@ -15,5 +15,5 @@ export function currentProposals(
 ): SentProposal[] {
   if (record === null) return [...sent]
   const since = record.endedAt ?? record.startedAt
-  return sent.filter((p) => p.state === 'proposed' || p.ts >= since)
+  return sent.filter(p => p.state === 'proposed' || p.ts >= since)
 }

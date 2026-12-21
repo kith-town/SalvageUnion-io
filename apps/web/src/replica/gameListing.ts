@@ -33,7 +33,7 @@ function owned(scope: Scope, table: 'pilot' | 'mech' | 'npc'): ServerOwnable[] {
     _id: row.id,
     appId: row.id,
     ownerId: owner,
-    body: row,
+    body: row
   }))
 }
 
@@ -52,10 +52,10 @@ export function readGameListing(gameId: string): GameListing | undefined {
     crawlers: rowsOf(scope, 'crawler').map(({ row }) => ({
       _id: row.id,
       appId: row.id,
-      body: row,
+      body: row
     })),
     softLinks: rowsOf(scope, 'softLink').map(({ row }) => row),
-    primaryCrawlerId: game?.primaryCrawlerId ?? null,
+    primaryCrawlerId: game?.primaryCrawlerId ?? null
   }
 }
 

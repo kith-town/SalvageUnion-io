@@ -9,7 +9,7 @@ import { fullWidthStyle } from './wizardStyles.model'
 const statRowStyle = {
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[16],
+  gap: tokens.space[16]
 } satisfies CSSProperties
 
 const proseStyle = {
@@ -17,7 +17,7 @@ const proseStyle = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   lineHeight: 1.625,
-  maxWidth: '64ch',
+  maxWidth: '64ch'
 } satisfies CSSProperties
 
 const paragraphStyle = { margin: 0 } satisfies CSSProperties
@@ -45,7 +45,7 @@ export function CrawlerStatsStep({ techLevel, selectedType }: CrawlerStatsStepPr
 
   const sp = crawlerMaxSPParts({
     techLevel: techLevel.techLevel,
-    type: selectedType ? getEntitySlug(selectedType) : undefined,
+    type: selectedType ? getEntitySlug(selectedType) : undefined
   })
 
   return (
@@ -64,7 +64,7 @@ export function CrawlerStatsStep({ techLevel, selectedType }: CrawlerStatsStepPr
             {buildWizardCopy('typeBonusEquals', {
               base: sp.base,
               typeBonus: sp.typeBonus,
-              type: selectedType.name,
+              type: selectedType.name
             })}{' '}
             <strong>{sp.total}</strong> {buildWizardCopy('structurePointsEnd')}
           </p>
@@ -80,7 +80,7 @@ export function CrawlerStatsStep({ techLevel, selectedType }: CrawlerStatsStepPr
           typeof techLevel.populationMax === 'number'
             ? buildWizardCopy('population', {
                 populationMin: techLevel.populationMin,
-                populationMax: techLevel.populationMax,
+                populationMax: techLevel.populationMax
               })
             : ''}
           {buildWizardCopy('theUpgradePoolStarts')} <strong>{buildWizardCopy('intact')}</strong>.

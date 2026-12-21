@@ -65,7 +65,7 @@ export function readRosterLine(text: string, byName: RosterIndex): RosterLine | 
   if (patterned?.[1] && patterned[2]) {
     const prefix = key(patterned[1])
     const patternOf = (entity: RefEntity) =>
-      (getPatterns(entity) ?? []).find((p) => key(p.name.replace(/\s+Pattern$/i, '')) === prefix)
+      (getPatterns(entity) ?? []).find(p => key(p.name.replace(/\s+Pattern$/i, '')) === prefix)
     const hosts = candidates(patterned[2])
     for (const host of hosts) {
       const found = byName.get(host)
@@ -91,7 +91,7 @@ export function readRosterLine(text: string, byName: RosterIndex): RosterLine | 
 
 /** Read every line of a row's roster; lines that are no roster line are dropped. */
 export function readRoster(lines: readonly string[], byName: RosterIndex): RosterLine[] {
-  return lines.flatMap((line) => {
+  return lines.flatMap(line => {
     const read = readRosterLine(line, byName)
     return read ? [read] : []
   })

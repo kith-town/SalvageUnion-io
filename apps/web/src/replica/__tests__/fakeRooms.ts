@@ -48,11 +48,11 @@ class FakeSocket {
     if (said.type === 'ops') {
       const batch = { gameId: this.gameId, ops: said.ops ?? [] }
       // As a room does, an op id it took before is acked and not applied again.
-      const landed = new Set(batches.flatMap((sent) => sent.ops.map((op) => op.id)))
+      const landed = new Set(batches.flatMap(sent => sent.ops.map(op => op.id)))
       batches.push(batch)
       takeOps(batch)
-      const opIds = batch.ops.map((op) => op.id)
-      reply({ type: 'ack', opIds, fresh: opIds.filter((id) => !landed.has(id)) })
+      const opIds = batch.ops.map(op => op.id)
+      reply({ type: 'ack', opIds, fresh: opIds.filter(id => !landed.has(id)) })
       return
     }
     const act: SentAct = { gameId: this.gameId, name: said.name ?? '', args: said.args ?? {} }
@@ -183,7 +183,7 @@ const READ_TABLES: Record<string, { table: StateTable; records: (answer: unknown
   'session.state': { table: 'session', records: one },
   'mediator.npcs': {
     table: 'opposition',
-    records: (answer) => list(answer).map((npc) => ({ ...(npc.body as Body), id: npc._id })),
+    records: answer => list(answer).map(npc => ({ ...(npc.body as Body), id: npc._id }))
   },
   'seats.forGame': { table: 'seats', records: list },
   'ops.pending': { table: 'proposals', records: list },
@@ -192,7 +192,7 @@ const READ_TABLES: Record<string, { table: StateTable; records: (answer: unknown
   'changeLog.alerts': { table: 'alerts', records: list },
   'changeLog.events': { table: 'events', records: list },
   'crew.vitals': { table: 'crew', records: one },
-  'shelf.patternSharing': { table: 'sharing', records: list },
+  'shelf.patternSharing': { table: 'sharing', records: list }
 }
 
 function one(answer: unknown): Body[] {
@@ -229,27 +229,27 @@ export function serveReads(
         id: 'mediator',
         running: answers['mediator.running'] ?? null,
         initiative: answers['mediator.initiative'] ?? null,
-        ran: answers['mediator.ran'] ?? [],
-      },
+        ran: answers['mediator.ran'] ?? []
+      }
     ]
   }
   // As the room serves them: its rolls and alerts are events too (`rooms/game/events.ts`).
   tables.events ??= [
-    ...(tables.rolls ?? []).map((r) => ({
+    ...(tables.rolls ?? []).map(r => ({
       _id: r._id,
       ts: r.ts,
       kind: 'roll',
       text: r.description,
       actorId: null,
-      ...(r.private === true ? { private: true } : {}),
+      ...(r.private === true ? { private: true } : {})
     })),
-    ...(tables.alerts ?? []).map((a) => ({
+    ...(tables.alerts ?? []).map(a => ({
       _id: a._id,
       ts: a.ts,
       kind: 'alert',
       text: `Mediator · ${String(a.message)}`,
-      actorId: null,
-    })),
+      actorId: null
+    }))
   ]
   serve(gameId, tables)
 }

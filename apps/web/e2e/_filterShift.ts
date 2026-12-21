@@ -54,7 +54,7 @@ export function findFilterShiftFaults(before: FilterFrame, after: FilterFrame): 
     }
     if (folded && facet) continue
     const moved = (['x', 'y', 'w', 'h'] as const)
-      .map((side) => [side, now[side] - was[side]] as const)
+      .map(side => [side, now[side] - was[side]] as const)
       .filter(([, by]) => Math.abs(by) > TOLERANCE)
     if (moved.length > 0)
       faults.push(

@@ -25,7 +25,7 @@ import {
   openApp,
   sheetHref,
   sheetLink,
-  waitForReady,
+  waitForReady
 } from './appPage'
 
 /** The pages the seed makes, as a route or a gallery page names them: `:pilot`, … */
@@ -38,7 +38,7 @@ export const SEED_KEYS = [
   'invite',
   'playPlayer',
   'playSolo',
-  'playMediator',
+  'playMediator'
 ] as const
 
 export type SeedKey = (typeof SEED_KEYS)[number]
@@ -94,7 +94,7 @@ async function seedCarried(
   await carried('Scrap').waitFor(LONG)
   for (const [path, into, lot] of [
     [sheets.mech, 'Load cargo into the Mech hold', 'Salvaged Plating'],
-    [sheets.crawler, 'Stow cargo into the Storage Bay', 'Sealed Crate'],
+    [sheets.crawler, 'Stow cargo into the Storage Bay', 'Sealed Crate']
   ] as const) {
     await page.goto(`${base}${path}`, { waitUntil: 'networkidle' })
     await waitForReady(page)
@@ -211,6 +211,6 @@ export async function seedAccount(page: Page, base = ''): Promise<Seed> {
     invite: appPath(invitePath(token)),
     playPlayer: appPath(cockpitPath(pilotId)),
     playSolo,
-    playMediator,
+    playMediator
   }
 }

@@ -18,7 +18,7 @@ for (const [name, viewport] of Object.entries(DESIGN_VIEWPORTS)) {
       return {
         height: document.documentElement.scrollHeight,
         footerBottom: footer ? Math.round(footer.getBoundingClientRect().bottom) : -1,
-        footerPosition: footer ? getComputedStyle(footer).position : '',
+        footerPosition: footer ? getComputedStyle(footer).position : ''
       }
     })
     expect(height, 'the home scrolls').toBeLessThanOrEqual(viewport.height)

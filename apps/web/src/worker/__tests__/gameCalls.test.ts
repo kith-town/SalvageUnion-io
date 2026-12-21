@@ -25,7 +25,7 @@ const post = (body: unknown, who: typeof ORG | null = null, origin = 'https://sa
     new Request('https://salvageunion.io/__rooms/call', {
       method: 'POST',
       headers: { origin },
-      body: typeof body === 'string' ? body : JSON.stringify(body),
+      body: typeof body === 'string' ? body : JSON.stringify(body)
     }),
     env(),
     async () => who as never
@@ -42,7 +42,7 @@ describe('POST /__rooms/call', () => {
   test('a refusal is an answer, worded for the player', async () => {
     expect(await (await post({ name: 'games.listMine' })).json()).toEqual({
       ok: false,
-      refusal: 'Sign in first',
+      refusal: 'Sign in first'
     })
   })
 
@@ -68,8 +68,8 @@ describe('POST /__rooms/call', () => {
       getByName: () => ({
         act: async () => {
           throw new Error('the room fell over')
-        },
-      }),
+        }
+      })
     }
     const logged = spyOn(console, 'error').mockImplementation(() => {})
     const res = await post({ name: 'games.get', args: { gameId: 'g1' } }, ORG)

@@ -42,7 +42,7 @@ describe('SalvageUnionReference.isLoaded', () => {
       'systems',
       'modules',
       'equipment',
-      'creatures',
+      'creatures'
     ]
     for (const id of schemaIds) {
       expect(SalvageUnionReference.isLoaded(id)).toBe(false)
@@ -88,7 +88,7 @@ describe('SalvageUnionReference.isLoaded', () => {
       'vehicles',
       'sources',
       'tech-levels',
-      'catalog-categories',
+      'catalog-categories'
     ]
     for (const id of schemaIds) {
       expect(SalvageUnionReference.isLoaded(id)).toBe(true)
@@ -176,7 +176,7 @@ describe('SalvageUnionReference.preload("all")', () => {
       'Vehicles',
       'Drones',
       'RollTables',
-      'Guides',
+      'Guides'
     ]
     for (const prop of modelProps) {
       const model = SalvageUnionReference[prop]
@@ -284,9 +284,9 @@ describe('SalvageUnionReference.preload — list projection', () => {
   /** Every row's prose blocks after its first paragraph (its lead), flattened:
    * what the projection drops. */
   const proseOf = (rows: readonly Compact[]) =>
-    rows.flatMap((row) => {
-      const lead = (row.content ?? []).find((block) => block.type === 'paragraph')
-      return (row.content ?? []).filter((block) => block !== lead && PROSE.includes(block.type))
+    rows.flatMap(row => {
+      const lead = (row.content ?? []).find(block => block.type === 'paragraph')
+      return (row.content ?? []).filter(block => block !== lead && PROSE.includes(block.type))
     })
 
   it('the generated file is the projection of the committed data', () => {
@@ -294,14 +294,14 @@ describe('SalvageUnionReference.preload — list projection', () => {
   })
 
   it('keeps every row, every non-content field and the lead, and drops only the rest of the prose', () => {
-    expect(actionListRows.map((a) => a.id)).toEqual(actionRows.map((a) => a.id))
+    expect(actionListRows.map(a => a.id)).toEqual(actionRows.map(a => a.id))
     actionRows.forEach((full, i) => {
       const { content: fullContent, ...fullRest } = full
       const { content: listContent, ...listRest } = actionListRows[i] ?? {}
       expect(listRest).toEqual(fullRest)
       expect(listContent === undefined).toBe(fullContent === undefined)
-      const fullLead = (fullContent ?? []).find((block) => block.type === 'paragraph')
-      const listProse = (listContent ?? []).filter((block) => PROSE.includes(block.type))
+      const fullLead = (fullContent ?? []).find(block => block.type === 'paragraph')
+      const listProse = (listContent ?? []).filter(block => PROSE.includes(block.type))
       expect(listProse).toEqual(fullLead ? [fullLead] : [])
     })
   })
@@ -321,9 +321,9 @@ describe('SalvageUnionReference.preload — list projection', () => {
 
   it('a later full preload replaces it, and the action map sees the prose', async () => {
     await SalvageUnionReference.preload(['actions', 'systems'], { projection: 'list' })
-    const fullById = new Map(actionRows.map((a) => [a.id, a]))
+    const fullById = new Map(actionRows.map(a => [a.id, a]))
     const system = SalvageUnionReference.Systems.all().find(
-      (s) => proseOf((extractActions(s) ?? []).flatMap((a) => fullById.get(a.id) ?? [])).length > 0
+      s => proseOf((extractActions(s) ?? []).flatMap(a => fullById.get(a.id) ?? [])).length > 0
     )
     if (!system) throw new Error('expected a system whose actions carry more than a lead')
     expect(proseOf(extractActions(system) ?? [])).toEqual([])
@@ -344,7 +344,7 @@ describe('SalvageUnionReference.preload — list projection', () => {
   it('a full load that lands first wins over a projection still in flight', async () => {
     await Promise.all([
       SalvageUnionReference.preload(['actions'], { projection: 'list' }),
-      SalvageUnionReference.preload(['actions']),
+      SalvageUnionReference.preload(['actions'])
     ])
     expect(SalvageUnionReference.isLoaded('actions')).toBe(true)
     expect(proseOf(SalvageUnionReference.Actions.all()).length).toBe(proseOf(actionRows).length)

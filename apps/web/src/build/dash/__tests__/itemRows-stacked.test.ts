@@ -12,9 +12,9 @@ describe('stackedRows', () => {
     const systems = ['armour-plating', 'floodlights', 'armour-plating']
     const rows = stackedRows(itemRows({ systems, modules: [] }, 'system'), systems)
     const plating = resolveSystem('armour-plating')
-    expect(rows.map((row) => row.name)).toEqual([
+    expect(rows.map(row => row.name)).toEqual([
       `${plating?.name} ×2`,
-      resolveSystem('floodlights')?.name,
+      resolveSystem('floodlights')?.name
     ])
     expect(rows[0]?.cells[1]).toBe((plating?.slotsRequired ?? 0) * 2)
     expect(rows[0]?.cells[2]).toBe((plating?.salvageValue ?? 0) * 2)

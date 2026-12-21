@@ -28,41 +28,41 @@ const shellFilesFor = (pattern: string): string[] =>
     : [`${pattern.slice(1)}.astro`, `${pattern.slice(1)}/index.astro`]
 
 describe('the page shells', () => {
-  const resolved = shells.map((shell) => ({
+  const resolved = shells.map(shell => ({
     pattern: shell.module.pattern,
     file: shell.file,
-    pages: shell.pages,
+    pages: shell.pages
   }))
 
   it('sit where Astro routes each module’s own pattern', () => {
-    const misplaced = resolved.filter((r) => !shellFilesFor(r.pattern).includes(r.file))
-    expect(misplaced.map((r) => `${r.file} wraps ${r.pattern}`)).toEqual([])
+    const misplaced = resolved.filter(r => !shellFilesFor(r.pattern).includes(r.file))
+    expect(misplaced.map(r => `${r.file} wraps ${r.pattern}`)).toEqual([])
   })
 
   it('emits at least one page for every registered route', () => {
-    expect(resolved.filter((r) => r.pages.length === 0).map((r) => r.pattern)).toEqual([])
+    expect(resolved.filter(r => r.pages.length === 0).map(r => r.pattern)).toEqual([])
   })
 
   it(`emits at least ${PAGE_FLOOR} pages, each to its own file`, () => {
-    const pages = resolved.flatMap((r) => r.pages.map((p) => p.route))
+    const pages = resolved.flatMap(r => r.pages.map(p => p.route))
     expect(new Set(pages).size).toBe(pages.length)
     expect(pages.length).toBeGreaterThanOrEqual(PAGE_FLOOR)
   })
 
-  it.each(resolved.map((r) => r.pattern))('renders the first %s page to a document', (pattern) => {
-    const first = resolved.find((r) => r.pattern === pattern)?.pages[0]
+  it.each(resolved.map(r => r.pattern))('renders the first %s page to a document', pattern => {
+    const first = resolved.find(r => r.pattern === pattern)?.pages[0]
     const html = first?.render() ?? ''
     expect(html).toStartWith('<!doctype html>')
     // A page's only inline scripts are its speculation rules and, on a
     // listing, the one that holds the served rows back (`listingPending`); the
     // build hashes both into the CSP with Astro's island scripts
     // (`csp` in astro.config.ts, the kit's).
-    const own = executableInlineScripts(html).filter((body) => !body.startsWith('{"prerender"'))
+    const own = executableInlineScripts(html).filter(body => !body.startsWith('{"prerender"'))
     expect(own).toEqual(pattern === '/[schemaId]' ? [listingPendingScript()] : [])
   })
 
   it('server-renders a /<id>/ listing as links, without inlining its entities', () => {
-    const listings = resolved.find((r) => r.pattern === '/[schemaId]')?.pages ?? []
+    const listings = resolved.find(r => r.pattern === '/[schemaId]')?.pages ?? []
     expect(listings.length).toBeGreaterThan(0)
     for (const listing of listings) {
       const schemaId = listing.route.split('/')[1] ?? ''
@@ -70,7 +70,7 @@ describe('the page shells', () => {
       const entities = listingEntries(schemaId, getModel(schemaId)?.all() ?? [])
       const html = listing.render()
       const viewer = Object.values(listing.document().islands).find(
-        (island) => island.name === 'SchemaViewerIsland'
+        island => island.name === 'SchemaViewerIsland'
       )
       // The island reads its entities from the ORM; inlined, they were up to 162 KB.
       expect(viewer).toBeDefined()
@@ -86,27 +86,27 @@ describe('the page shells', () => {
   // the JSON API's `/schema/` would shadow one or the other.
   it('gives no schema listing a first segment another route, a public file or a sibling app owns', () => {
     const listingPattern = '/[schemaId]'
-    const schemaIds = (resolved.find((r) => r.pattern === listingPattern)?.pages ?? []).map(
-      (p) => p.route.split('/')[1] ?? ''
+    const schemaIds = (resolved.find(r => r.pattern === listingPattern)?.pages ?? []).map(
+      p => p.route.split('/')[1] ?? ''
     )
     expect(schemaIds.length).toBeGreaterThan(0)
     const taken = new Set([
       ...resolved
-        .filter((r) => !r.pattern.startsWith('/[schemaId]'))
-        .flatMap((r) => r.pages.map((p) => p.route.split('/')[1] ?? '')),
+        .filter(r => !r.pattern.startsWith('/[schemaId]'))
+        .flatMap(r => r.pages.map(p => p.route.split('/')[1] ?? '')),
       ...readdirSync(PUBLIC_DIR),
       APP_BASE.slice(1),
       'schema',
-      'assets',
+      'assets'
     ])
-    expect(schemaIds.filter((id) => taken.has(id))).toEqual([])
+    expect(schemaIds.filter(id => taken.has(id))).toEqual([])
   })
 
   it('keeps every noindexed page out of the sitemap', () => {
     const noindexedInSitemap = resolved
-      .filter((r) => inSitemap(r.pages[0]?.route ?? ''))
-      .filter((r) => r.pages[0]?.render().includes('<meta name="robots" content="noindex'))
-      .map((r) => r.pattern)
+      .filter(r => inSitemap(r.pages[0]?.route ?? ''))
+      .filter(r => r.pages[0]?.render().includes('<meta name="robots" content="noindex'))
+      .map(r => r.pattern)
     expect(noindexedInSitemap).toEqual([])
   })
 })

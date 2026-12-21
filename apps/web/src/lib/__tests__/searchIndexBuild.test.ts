@@ -20,21 +20,21 @@ describe('the search index’s rule rows', () => {
   })
 
   test('the row opens a step its guide’s page really has', () => {
-    const row = index.find((entry) => entry.rule && entry.name === 'Training Points')
+    const row = index.find(entry => entry.rule && entry.name === 'Training Points')
     const guide = SalvageUnionReference.Guides.getByName('Crawler Downtime')
-    const anchors = (guide?.steps ?? []).map((step) => nameToSlug(step.name))
+    const anchors = (guide?.steps ?? []).map(step => nameToSlug(step.name))
     const [page, anchor] = (row?.pattern?.href ?? '').split('#')
     expect(page).toBe('/guides/crawler-downtime/')
     expect(anchors).toContain(anchor as string)
     // One step of that name: the anchor is not numbered (`guideAnchors`).
-    expect(anchors.filter((candidate) => candidate === anchor)).toHaveLength(1)
+    expect(anchors.filter(candidate => candidate === anchor)).toHaveLength(1)
   })
 
   test('a full question finds rules where it found nothing', () => {
     const names = searchCompactIndex(index, {
       query: 'what happens when my mech hits 0 sp',
-      limit: 10,
-    }).map((result) => result.entityName)
+      limit: 10
+    }).map(result => result.entityName)
     expect(names).toContain('Mech Damage')
   })
 })
@@ -42,7 +42,7 @@ describe('the search index’s rule rows', () => {
 describe('search forgives a slip and knows what players say (r3 D1, D2)', () => {
   const first = (query: string) => searchCompactIndex(index, { query, limit: 10 })[0]?.entityName
   const top = (query: string, count: number) =>
-    searchCompactIndex(index, { query, limit: count }).map((result) => result.entityName)
+    searchCompactIndex(index, { query, limit: count }).map(result => result.entityName)
 
   test('swapped neighbours and a dropped double letter find the name', () => {
     expect(first('exlposive')).toBe('Explosive')
@@ -70,7 +70,7 @@ describe('search forgives a slip and knows what players say (r3 D1, D2)', () => 
       for (const alias of entry.aliases ?? []) expect(entry.text).toContain(alias)
     }
     // The distance pages themselves, not a rule that mentions them.
-    const long = index.find((entry) => entry.name === 'Long')
+    const long = index.find(entry => entry.name === 'Long')
     expect(long?.schemaName).toBe('distances')
     expect(long?.aliases).toContain('long range')
   })
@@ -78,7 +78,7 @@ describe('search forgives a slip and knows what players say (r3 D1, D2)', () => 
 
 describe('search finds the thing named, however it is typed (r4 F1)', () => {
   const names = (query: string) =>
-    searchCompactIndex(index, { query, limit: 10 }).map((result) => result)
+    searchCompactIndex(index, { query, limit: 10 }).map(result => result)
 
   test('a trait typed with its number, as a weapon prints it', () => {
     for (const [query, trait] of [
@@ -87,7 +87,7 @@ describe('search finds the thing named, however it is typed (r4 F1)', () => {
       // As the site's own text prints it (r5 E1).
       ['Hot (3)', 'Hot'],
       ['hot(3)', 'Hot'],
-      ['explosive (2)', 'Explosive'],
+      ['explosive (2)', 'Explosive']
     ] as const) {
       const [first] = names(query)
       expect(first?.entityName).toBe(trait)
@@ -99,7 +99,7 @@ describe('search finds the thing named, however it is typed (r4 F1)', () => {
     for (const [query, name, schema] of [
       ['mule sp', 'Mule', 'chassis'],
       ['railgun damage', 'Railgun', 'systems'],
-      ['hacker abilities', 'Hacker', 'classes'],
+      ['hacker abilities', 'Hacker', 'classes']
     ] as const) {
       const [first] = names(query)
       expect(first?.entityName).toBe(name)
@@ -108,22 +108,22 @@ describe('search finds the thing named, however it is typed (r4 F1)', () => {
   })
 
   test("an ability's own roll table ranks under the ability", () => {
-    const found = names('hacker').filter((r) => r.entityName === 'System and Software Hacker')
-    expect(found.map((r) => r.schemaName)).toEqual(['abilities', 'roll-tables'])
+    const found = names('hacker').filter(r => r.entityName === 'System and Software Hacker')
+    expect(found.map(r => r.schemaName)).toEqual(['abilities', 'roll-tables'])
   })
 
   test('tables printed inside other entries do not crowd a table under its own heading', () => {
     const found = names('crit injury')
     expect(found[0]?.entityName).toBe('Critical Injury')
-    const embedded = new Set(index.filter((entry) => entry.embedded).map((entry) => entry.id))
+    const embedded = new Set(index.filter(entry => entry.embedded).map(entry => entry.id))
     expect(embedded.size).toBeGreaterThan(0)
-    expect(found.filter((r) => embedded.has(r.entityId)).length).toBeLessThanOrEqual(2)
+    expect(found.filter(r => embedded.has(r.entityId)).length).toBeLessThanOrEqual(2)
   })
 })
 
 describe('everyday phrasing finds the answer (r8 G1)', () => {
   const dropdown = (query: string) =>
-    aboveFloor(searchCompactIndex(index, { query })).map((r) => `${r.entityName} (${r.schemaName})`)
+    aboveFloor(searchCompactIndex(index, { query })).map(r => `${r.entityName} (${r.schemaName})`)
 
   test('a word naming the kind drops out: "engineer class" is the Engineer class', () => {
     expect(dropdown('engineer class')[0]).toBe('Engineer (classes)')
@@ -139,7 +139,7 @@ describe('everyday phrasing finds the answer (r8 G1)', () => {
   test('a typo across a split word offers the name: "rail gunn" is Railgun', () => {
     const guess = suggestSearchQuery(
       'rail gunn',
-      index.map((entry) => entry.name)
+      index.map(entry => entry.name)
     )
     expect(guess).toBe('railgun')
     expect(dropdown(guess ?? '')[0]).toBe('Railgun (systems)')

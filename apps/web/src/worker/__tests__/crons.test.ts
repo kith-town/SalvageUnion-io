@@ -35,7 +35,7 @@ describe('the Cron Triggers', () => {
       source: 'app',
       kind: 'report',
       text: 'Something is broken here.',
-      page: null,
+      page: null
     })
     const refuse = (async () => new Response('', { status: 500 })) as unknown as typeof fetch
     await expect(
@@ -54,11 +54,11 @@ describe('the Cron Triggers', () => {
       put: async (key: string) => {
         written.push(key)
       },
-      get: async () => null,
+      get: async () => null
     }
     const rooms = () => ({
       dump: async () => ({ format: 1 as const, schema: 1, tables: { units: [{ id: 'u' }] } }),
-      restore: async () => {},
+      restore: async () => {}
     })
     await runCron(BACKUP_CRON, { SHARED, ARCHIVE }, Date.UTC(2026, 9, 30), fetch, rooms)
     expect(written).toEqual(['rooms/2026-10-30/game/g-1.json', 'rooms/2026-10-30/manifest.json'])

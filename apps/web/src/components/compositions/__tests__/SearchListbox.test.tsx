@@ -16,7 +16,7 @@ const MULE = {
   title: 'Mule',
   group: 'Chassis',
   schemaId: 'chassis',
-  entity: { id: 'mule', name: 'Mule' },
+  entity: { id: 'mule', name: 'Mule' }
 } as unknown as SearchComboboxResult
 
 const CHASSIS: SearchComboboxResult = {
@@ -24,7 +24,7 @@ const CHASSIS: SearchComboboxResult = {
   id: 'schema:chassis',
   title: 'Chassis',
   group: 'Category',
-  schemaId: 'chassis',
+  schemaId: 'chassis'
 }
 
 const model = unitRowModel({ kind: 'mech', name: 'Mule' })
@@ -36,9 +36,9 @@ function list(props: Partial<Parameters<typeof SearchListbox>[0]> = {}) {
       size="compact"
       ready
       results={[MULE, CHASSIS]}
-      optionId={(i) => `opt-${i}`}
-      modelOf={(r) => (r.kind === 'entity' ? model : undefined)}
-      target={{ href: (r) => `/${r.id}` }}
+      optionId={i => `opt-${i}`}
+      modelOf={r => (r.kind === 'entity' ? model : undefined)}
+      target={{ href: r => `/${r.id}` }}
       {...props}
     />
   )
@@ -48,7 +48,7 @@ describe('SearchListbox', () => {
   test('every result is an option, by its id (the kit marks the highlighted one)', () => {
     list()
     const options = screen.getAllByRole('option')
-    expect(options.map((o) => o.id)).toEqual(['opt-0', 'opt-1'])
+    expect(options.map(o => o.id)).toEqual(['opt-0', 'opt-1'])
   })
 
   test('size picks the entity form: a Compact each, or one Ledger', () => {
@@ -63,7 +63,7 @@ describe('SearchListbox', () => {
   test('a Ledger keeps the search’s order: a category first stays first', () => {
     list({ size: 'mini', results: [CHASSIS, MULE] })
     const options = screen.getAllByRole('option')
-    expect(options.map((o) => o.id)).toEqual(['opt-0', 'opt-1'])
+    expect(options.map(o => o.id)).toEqual(['opt-0', 'opt-1'])
     expect(options[0]?.textContent).toContain('Category')
   })
 
@@ -74,7 +74,7 @@ describe('SearchListbox', () => {
     )
     unmount()
     const opened: string[] = []
-    list({ target: { open: (r) => opened.push(r.id) } })
+    list({ target: { open: r => opened.push(r.id) } })
     const category = screen.getByRole('option', { name: /Chassis/ })
     expect(category.getAttribute('href')).toBeNull()
     fireEvent.click(category)
@@ -95,12 +95,12 @@ describe('SearchListbox', () => {
   test('two Compacts of one name say their kind; a name of its own does not (r5 E3)', () => {
     const heat = (id: string, group: string, stamp: string) => ({
       result: { ...MULE, id, title: 'Heat', group } as SearchComboboxResult,
-      model: { ...model, title: 'Heat', kind: { ...model.kind, stamp } },
+      model: { ...model, title: 'Heat', kind: { ...model.kind, stamp } }
     })
     const rows = [heat('g', 'Guides', 'Guide'), heat('k', 'Keywords', 'Keyword')]
     list({
-      results: [...rows.map((r) => r.result), MULE],
-      modelOf: (r) => rows.find((row) => row.result.id === r.id)?.model ?? model,
+      results: [...rows.map(r => r.result), MULE],
+      modelOf: r => rows.find(row => row.result.id === r.id)?.model ?? model
     })
     // What the eye reads: the screen reader's own kind label left out.
     const seen = (option: HTMLElement | undefined) => {
@@ -123,27 +123,27 @@ describe('SearchListbox', () => {
         short: 'RNG',
         value: 'Long',
         shortValue: 'Long',
-        kind: 'fact',
+        kind: 'fact'
       },
-      { key: 'damage', label: 'Damage', short: 'DMG', value: '9 SP', kind: 'fact' },
+      { key: 'damage', label: 'Damage', short: 'DMG', value: '9 SP', kind: 'fact' }
     ]
     const railgun = {
       result: { ...MULE, id: 'railgun', title: 'Railgun', group: 'Systems', schemaId: 'systems' },
-      model: { ...model, title: 'Railgun', facts },
+      model: { ...model, title: 'Railgun', facts }
     }
     const heat = (id: string, schemaId: string, lead?: string) => ({
       result: { ...MULE, id, title: 'Heat', schemaId } as SearchComboboxResult,
-      model: { ...model, title: 'Heat', ...(lead ? { lead } : {}) },
+      model: { ...model, title: 'Heat', ...(lead ? { lead } : {}) }
     })
     const rows = [
       railgun,
       heat('k', 'keywords', 'Generates on your Mech when you perform various tasks.'),
-      heat('g', 'guides'),
+      heat('g', 'guides')
     ]
     list({
       size: 'mini',
-      results: rows.map((r) => r.result as SearchComboboxResult),
-      modelOf: (r) => rows.find((row) => row.result.id === r.id)?.model as typeof model,
+      results: rows.map(r => r.result as SearchComboboxResult),
+      modelOf: r => rows.find(row => row.result.id === r.id)?.model as typeof model
     })
     const [gun, keyword, guide] = screen.getAllByRole('option')
     expect(gun?.closest('tr')?.textContent).toContain('Long')
@@ -159,7 +159,7 @@ describe('SearchListbox', () => {
       id: 'more',
       title: 'See all 19 results',
       group: '',
-      query: 'mule',
+      query: 'mule'
     }
     list({ results: [MULE, more] })
     const row = screen.getAllByRole('option')[1] as HTMLElement

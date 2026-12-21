@@ -16,7 +16,7 @@ import {
   isSchemaLoaded,
   loadSchemas,
   resetLoadStateForTesting,
-  toPascalCase,
+  toPascalCase
 } from './ModelFactory'
 import type { RefMetaAction, RefMetaEntity } from './schemas/index'
 import { invalidateSearchIndex } from './search'
@@ -37,7 +37,7 @@ export {
   extractVisibleActions,
   getChassisAbilities,
   getChoices,
-  getTraits,
+  getTraits
 } from './actionResolution'
 export {
   assetUrl,
@@ -45,7 +45,7 @@ export {
   srdEntityPath,
   srdEntityUrl,
   srdSchemaPath,
-  srdSchemaUrl,
+  srdSchemaUrl
 } from './assets'
 export { bookQuote } from './bookQuote'
 export { parseContentBlockString, replaceChassisPlaceholder } from './contentBlockHelpers'
@@ -63,7 +63,7 @@ export {
   getTechLevel,
   getTechLevelNumber,
   getTree,
-  techLevelLabel,
+  techLevelLabel
 } from './entityFields'
 export {
   isAbility,
@@ -73,7 +73,7 @@ export {
   isCrawler,
   isCrawlerBay,
   isSystemOrModule,
-  isVehicle,
+  isVehicle
 } from './entityGuards'
 export { formerSlugsIn, resolveFormerSlug } from './formerSlugs'
 // Every Ref* entity type and the RefEntity / RefMetaEntity unions,
@@ -95,7 +95,7 @@ export {
   resolveActivationCurrency,
   resolveGrantedEntities,
   type StaticEntitySummary,
-  techLevelRank,
+  techLevelRank
 } from './helpers'
 export { getInventorySlots } from './inventorySlots'
 export { type EnhancedSchemaMetadata, getDataMaps, getSchemaCatalog } from './ModelFactory'
@@ -107,7 +107,7 @@ export {
   getPatterns,
   isBioTitanPattern,
   normalizePatternName,
-  visiblePatterns,
+  visiblePatterns
 } from './patterns'
 export { type ChoiceSelections, resolveChoiceView } from './resolveChoiceView'
 export {
@@ -115,7 +115,7 @@ export {
   NO_EFFECT,
   type RollOnTableOutcome,
   rollOnTable,
-  type TableDice,
+  type TableDice
 } from './rollOnTable'
 export { SchemaNotLoadedError } from './SchemaNotLoadedError'
 export type {
@@ -129,7 +129,7 @@ export type {
   RefObjectGuideStep,
   RefObjectPattern,
   RefObjectTable,
-  RefObjectTrait,
+  RefObjectTrait
 } from './schemas/index'
 export {
   extractContentText,
@@ -142,7 +142,7 @@ export {
   type SearchOptions,
   type SearchResult,
   search,
-  searchIn,
+  searchIn
 } from './search'
 export { searchKindQuery } from './searchKinds'
 // The pure matching + ranking rules both matchers share: the ORM `search()`
@@ -157,7 +157,7 @@ export {
   searchOneSlipAway,
   searchSquashedName,
   suggestSearchQuery,
-  tokenizeSearchQuery,
+  tokenizeSearchQuery
 } from './searchRanking'
 export { SEARCH_NAMES_IT, searchNamesTerm, searchTermScore } from './searchTerms'
 export { findEntityBySlug, getEntitySlug } from './slug'
@@ -169,12 +169,12 @@ export {
   toComponentsV2,
   type V2Block,
   type V2Button,
-  type V2Container,
+  type V2Container
 } from './view/componentsV2'
 export {
   DISCORD_NEUTRAL_ACCENT,
   DISCORD_ROLL_ACCENT,
-  discordAccent,
+  discordAccent
 } from './view/discordAccents'
 export {
   DISCORD_FOOTER,
@@ -183,7 +183,7 @@ export {
   discordCardParts,
   discordCiteLine,
   linkTraitReferences,
-  rangeLabel,
+  rangeLabel
 } from './view/discordCard'
 export type { HomebrewPattern } from './view/discordEntryCard'
 export {
@@ -191,7 +191,7 @@ export {
   componentEmbedJson,
   discordEntryCard,
   discordHomebrewPatternCard,
-  escapeMarkdown,
+  escapeMarkdown
 } from './view/discordEntryCard'
 // The entity VIEW MODEL (docs/design-system/entity-display-language.md): an
 // entity resolved once into what every form draws. Its parts are public too,
@@ -204,7 +204,7 @@ export {
   nestedEntityGroups,
   patternGroups,
   resolveLoadout,
-  vehicleSystemNames,
+  vehicleSystemNames
 } from './view/parts/children'
 export {
   type AdditionalSource,
@@ -217,7 +217,7 @@ export {
   type Provenance,
   provenancePrintings,
   resolveAdditionalSources,
-  resolveProvenance,
+  resolveProvenance
 } from './view/parts/cite'
 export type { ItemCondition, StatLabel } from './view/parts/facts'
 export {
@@ -227,7 +227,7 @@ export {
   entityStats,
   opensGroup,
   STAT_LABELS,
-  splitStatLine,
+  splitStatLine
 } from './view/parts/facts'
 export { entityTone, guideTone, headerFill } from './view/parts/fill'
 export {
@@ -236,7 +236,7 @@ export {
   entityStamp,
   isDoEntity,
   schemaDomain,
-  tierNumeral,
+  tierNumeral
 } from './view/parts/kind'
 export { firstParagraphText } from './view/parts/lead'
 export { resolveTable } from './view/parts/table'
@@ -248,14 +248,14 @@ export {
   type MiniChips,
   type MiniLane,
   naturalContext,
-  tokenChips,
+  tokenChips
 } from './view/parts/tokenChips'
 export {
   type FacetCell,
   facetCells,
   formatActionType,
   formatCost,
-  MEASURED_KEYWORD_SHORT,
+  MEASURED_KEYWORD_SHORT
 } from './view/parts/traits'
 export { entityRef, glossaryRef, toEntityModel } from './view/toEntityModel'
 export type {
@@ -267,7 +267,7 @@ export type {
   EntityRef,
   Fact,
   StatGroup,
-  TraitMention,
+  TraitMention
 } from './view/types'
 
 // ---------------------------------------------------------------------------
@@ -294,7 +294,7 @@ export const EntitySchemaNames = new Set<EntitySchemaName>(
   (
     Object.entries(SCHEMA_REGISTRY) as [
       EntitySchemaName,
-      { model: string; display: string; entity?: boolean },
+      { model: string; display: string; entity?: boolean }
     ][]
   )
     .filter(([, v]) => v.entity !== false)

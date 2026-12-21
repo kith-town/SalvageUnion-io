@@ -17,7 +17,7 @@ it('clears its precache, unregisters, and reloads its windows', async () => {
   const caches = new Set([
     'workbox-precache-v2-https://salvageunion.io/build/',
     'workbox-precache-v2-https://salvageunion.io/',
-    'pages',
+    'pages'
   ])
   const navigate = mock((_url: string) => Promise.resolve())
   const unregister = mock(() => Promise.resolve(true))
@@ -25,20 +25,19 @@ it('clears its precache, unregisters, and reloads its windows', async () => {
     registration: { unregister },
     caches: {
       keys: () => Promise.resolve([...caches]),
-      delete: (name: string) => Promise.resolve(caches.delete(name)),
+      delete: (name: string) => Promise.resolve(caches.delete(name))
     },
     clients: {
-      matchAll: () =>
-        Promise.resolve([{ url: 'https://salvageunion.io/build/pilots/1', navigate }]),
+      matchAll: () => Promise.resolve([{ url: 'https://salvageunion.io/build/pilots/1', navigate }])
     },
     skipWaiting: mock(() => Promise.resolve()),
-    addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
+    addEventListener: (type: string, listener: Listener) => listeners.set(type, listener)
   }
   new Function('self', SOURCE)(sw)
 
   const fire = async (type: string) => {
     const pending: Promise<unknown>[] = []
-    listeners.get(type)?.({ waitUntil: (promise) => pending.push(promise) })
+    listeners.get(type)?.({ waitUntil: promise => pending.push(promise) })
     await Promise.all(pending)
   }
   await fire('install')

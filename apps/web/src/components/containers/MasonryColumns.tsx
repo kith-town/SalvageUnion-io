@@ -10,7 +10,7 @@ const FLOW = 'su-masonry'
 const MAX = {
   1: 'su-masonry--max-1',
   2: 'su-masonry--max-2',
-  3: undefined,
+  3: undefined
 } as const
 
 type MasonryColumnsProps = {
@@ -53,7 +53,7 @@ export function MasonryColumns({
   children,
   maxColumns = 3,
   radio = false,
-  ariaLabel,
+  ariaLabel
 }: MasonryColumnsProps) {
   // Each card keeps its own key (`Children.toArray` gives every element one),
   // so its wrapper, and the card, survive any change in the list around it.

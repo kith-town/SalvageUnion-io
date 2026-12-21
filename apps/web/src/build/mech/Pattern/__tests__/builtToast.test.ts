@@ -20,7 +20,7 @@ type Line = {
   duration?: number
   action?: { label: string; onClick: (event: never) => void }
 }
-const open = () => toast.getToasts().filter((t) => !('dismiss' in t && t.dismiss)) as Line[]
+const open = () => toast.getToasts().filter(t => !('dismiss' in t && t.dismiss)) as Line[]
 
 beforeEach(() => {
   resetStores()
@@ -35,13 +35,13 @@ describe('builtToast', () => {
   test('names the mech and offers Undo, which deletes it', async () => {
     await useUnits.getState().adopt('mech', mechFixture({ id: 'built-1', name: 'Brawler' }))
     builtToast({ id: 'built-1', name: 'Brawler' })
-    const line = open().find((t) => t.action)
+    const line = open().find(t => t.action)
     expect(String(line?.title)).toContain('Brawler')
     expect(line?.description).toBeUndefined()
     expect(line?.action?.label).toBe('Undo')
     await undoBuild({ id: 'built-1', name: 'Brawler' })
     expect(useUnits.getState().get('mech', 'built-1')).toBeNull()
-    expect(open().some((t) => t.title === 'Removed Brawler.')).toBe(true)
+    expect(open().some(t => t.title === 'Removed Brawler.')).toBe(true)
   })
 
   test('the sheet it opens has the new name selected for typing (r7 G5)', () => {
@@ -52,7 +52,7 @@ describe('builtToast', () => {
 
   test('a build past the starting rules says so in the notice', () => {
     builtToast({ id: 'built-2', name: 'Stefanus' }, true)
-    const line = open().find((t) => t.action)
+    const line = open().find(t => t.action)
     expect(String(line?.description)).toContain('past the starting rules')
   })
 })

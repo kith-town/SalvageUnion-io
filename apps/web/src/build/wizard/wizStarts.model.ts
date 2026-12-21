@@ -25,7 +25,7 @@ export const WizStartsContext = createContext<WizStarts | null>(null)
 export function forLine({
   forPilot,
   forMech,
-  forCrew,
+  forCrew
 }: {
   forPilot?: string | undefined
   forMech?: string | undefined

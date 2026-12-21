@@ -15,7 +15,7 @@ const DOC = npcFixture({
   name: 'Doc Ambrose',
   position: 'Doc',
   hitPoints: 4,
-  motto: 'Bleed later.',
+  motto: 'Bleed later.'
 })
 
 function assignment(npc: CrewAssignment['npc']): CrewAssignment {
@@ -23,7 +23,7 @@ function assignment(npc: CrewAssignment['npc']): CrewAssignment {
     link: softLinkFixture('npc-to-crawler', 'n1', 'c1'),
     slot: { kind: 'bay', bayRef: 'med-bay' },
     npcId: 'n1',
-    npc,
+    npc
   }
 }
 

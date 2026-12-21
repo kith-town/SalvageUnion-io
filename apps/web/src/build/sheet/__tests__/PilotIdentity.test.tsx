@@ -14,7 +14,7 @@ const PILOT = pilotFixture({
   id: 'p1',
   name: 'Yara Voss',
   callsign: 'Ghost',
-  classRef: 'hauler',
+  classRef: 'hauler'
 })
 
 /** Type `value` into the field labelled `label` and commit it. */
@@ -28,14 +28,14 @@ function edit(label: string, value: string) {
 describe('PilotIdentityPanel', () => {
   test('a freeform field writes its trimmed text', async () => {
     const patches: object[] = []
-    render(<PilotIdentityPanel pilot={PILOT} patch={(p) => patches.push(p)} />)
+    render(<PilotIdentityPanel pilot={PILOT} patch={p => patches.push(p)} />)
     edit('pronouns', '  they/them ')
     await waitFor(() => expect(patches).toEqual([{ pronouns: 'they/them' }]))
   })
 
   test('a required field writes trimmed, and never writes empty', async () => {
     const patches: object[] = []
-    render(<PilotIdentityPanel pilot={PILOT} patch={(p) => patches.push(p)} />)
+    render(<PilotIdentityPanel pilot={PILOT} patch={p => patches.push(p)} />)
     edit('callsign', '   ')
     edit('name', ' Yara Voss-Kade ')
     await waitFor(() => expect(patches).toEqual([{ name: 'Yara Voss-Kade' }]))
@@ -43,7 +43,7 @@ describe('PilotIdentityPanel', () => {
 
   test('Change Class writes the picked class once confirmed, and Cancel writes nothing', async () => {
     const patches: Record<string, unknown>[] = []
-    render(<PilotIdentityPanel pilot={PILOT} patch={(p) => patches.push(p as never)} />)
+    render(<PilotIdentityPanel pilot={PILOT} patch={p => patches.push(p as never)} />)
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Change Class' }))

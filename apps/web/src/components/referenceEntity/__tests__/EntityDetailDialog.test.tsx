@@ -79,7 +79,7 @@ describe('the detail dialog is the Page', () => {
     expect(page.querySelector('.su-manual__side > .su-manual__art img')).toBeTruthy()
     // All eight of the book's stats, in its order, in the stat column: none on the band.
     const labels = [...page.querySelectorAll('.su-manual__stats .su-stat-label--long')].map(
-      (label) => label.textContent
+      label => label.textContent
     )
     expect(labels).toEqual([
       'Tech Level',
@@ -89,7 +89,7 @@ describe('the detail dialog is the Page', () => {
       'System Slots',
       'Module Slots',
       'Heat Capacity',
-      'Cargo Capacity',
+      'Cargo Capacity'
     ])
     expect(
       dialog.querySelector(

@@ -22,7 +22,7 @@ const CRATE: CargoLot = {
   name: 'Sealed Crate',
   cat: 'SEALED',
   units: 1,
-  code: 'SEA',
+  code: 'SEA'
 }
 const CELL: CargoLot = {
   id: 'lot-cell',
@@ -30,7 +30,7 @@ const CELL: CargoLot = {
   name: 'Power Cell',
   cat: 'POWER',
   units: 2,
-  code: 'POW',
+  code: 'POW'
 }
 
 type Moves = Pick<UsePartnerCargoResult, 'stow' | 'load' | 'removeLot' | 'addLot'>
@@ -39,7 +39,7 @@ function okResult(): CargoTransferResult {
   return {
     ok: true,
     state: { carrierLots: [], carrierCargoCap: 3, depotLots: [], scrapPool: {} },
-    changed: { carrier: true, depot: true },
+    changed: { carrier: true, depot: true }
   }
 }
 
@@ -59,14 +59,14 @@ function makeCargo(
       carrierLots: carried,
       carrierCargoCap: cap,
       depotLots: overrides.depot ?? [CELL],
-      scrapPool: {},
+      scrapPool: {}
     },
     crawlerLocked: overrides.crawlerLocked ?? null,
     usage: { used, cap, free: Math.max(0, cap - used), over: used > cap },
     stow: overrides.stow ?? mock(async () => okResult()),
     load: overrides.load ?? mock(async () => okResult()),
     addLot: overrides.addLot ?? mock(async () => okResult()),
-    removeLot: overrides.removeLot ?? mock(async () => okResult()),
+    removeLot: overrides.removeLot ?? mock(async () => okResult())
   }
 }
 
@@ -110,7 +110,7 @@ describe('PartnerHold — moves', () => {
 
   test('a refused move says why', async () => {
     const cargo = makeCargo({
-      removeLot: mock(async () => ({ ok: false as const, reason: 'The save did not land.' })),
+      removeLot: mock(async () => ({ ok: false as const, reason: 'The save did not land.' }))
     })
     render(
       <>

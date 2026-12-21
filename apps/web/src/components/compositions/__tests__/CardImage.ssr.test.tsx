@@ -37,7 +37,7 @@ describe('CardImage server rendering', () => {
     const proc = Bun.spawnSync(['bun', '-e', script], {
       cwd: import.meta.dir,
       stdout: 'pipe',
-      stderr: 'pipe',
+      stderr: 'pipe'
     })
     const stderr = proc.stderr.toString()
     expect(stderr).toBe('')

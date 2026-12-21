@@ -58,7 +58,7 @@ describe('chassis pattern rows', () => {
     if (!first) throw new Error('Mule has no pattern')
     const chassis = {
       ...real,
-      patterns: [...(real.patterns ?? []), { ...first, name: 'Ghost', hidden: true }],
+      patterns: [...(real.patterns ?? []), { ...first, name: 'Ghost', hidden: true }]
     }
 
     render(withRoutes(testPatternHref, <ReferenceEntityCard data={chassis} />))
@@ -80,7 +80,7 @@ const abilityCount = (container: HTMLElement) =>
 
 describe('the chassis ability shows only on a page', () => {
   const hauler = () => {
-    const pattern = mule().patterns?.find((p) => p.name === 'Hauler')
+    const pattern = mule().patterns?.find(p => p.name === 'Hauler')
     if (!pattern) throw new Error('Hauler pattern fixture missing')
     return pattern
   }
@@ -113,8 +113,8 @@ describe('the chassis ability shows only on a page', () => {
     ['a pattern card', () => <ReferenceEntityCard data={mule()} pattern={hauler()} />],
     [
       'a nested chassis card on a page',
-      () => <ReferenceEntityCard data={mule()} depth={1} presentation="page" />,
-    ],
+      () => <ReferenceEntityCard data={mule()} depth={1} presentation="page" />
+    ]
   ] as const) {
     test(`${form} does not show it`, () => {
       const { container } = render(card())
@@ -159,7 +159,7 @@ describe('the chassis ability shows only on a page', () => {
 describe('full pattern view reading order', () => {
   test('reads chassis prose → pattern prose → systems → modules', () => {
     const chassis = mule()
-    const pattern = chassis.patterns?.find((p) => p.name === 'Hauler')
+    const pattern = chassis.patterns?.find(p => p.name === 'Hauler')
     if (!pattern) throw new Error('Hauler pattern fixture missing')
 
     const { container } = render(
@@ -192,10 +192,10 @@ describe('full pattern view reading order', () => {
     // list whose job is showing it.
     const chassis = SalvageUnionReference.Chassis.getByName('Atlas')
     if (!chassis) throw new Error('Atlas fixture missing')
-    const pattern = chassis.patterns?.find((p) => p.name === 'Thunder Storm')
+    const pattern = chassis.patterns?.find(p => p.name === 'Thunder Storm')
     if (!pattern) throw new Error('Thunder Storm pattern fixture missing')
     // Guard the fixture: the count is what drives the expansion.
-    expect(pattern.systems?.find((s) => s.name === '.50 Cal Machine Gun')?.count).toBe(6)
+    expect(pattern.systems?.find(s => s.name === '.50 Cal Machine Gun')?.count).toBe(6)
 
     render(<ReferenceEntityCard data={chassis} pattern={pattern} size="full" />)
 
@@ -225,7 +225,7 @@ describe('pattern loadout tokens', () => {
   const thunderStorm = () => {
     const chassis = SalvageUnionReference.Chassis.getByName('Atlas')
     if (!chassis) throw new Error('Atlas fixture missing')
-    const pattern = chassis.patterns?.find((p) => p.name === 'Thunder Storm')
+    const pattern = chassis.patterns?.find(p => p.name === 'Thunder Storm')
     if (!pattern) throw new Error('Thunder Storm pattern fixture missing')
     return { chassis, pattern }
   }
@@ -263,7 +263,7 @@ describe('pattern loadout tokens', () => {
     // The machine gun's description reads under each of its six Minis.
     const text = 'This simple ballistic weapon'
     expect(
-      [...container.querySelectorAll('.su-entity-mini__body')].filter((body) =>
+      [...container.querySelectorAll('.su-entity-mini__body')].filter(body =>
         body.textContent?.includes(text)
       )
     ).toHaveLength(6)
@@ -282,14 +282,14 @@ describe('pattern loadout tokens', () => {
     const { chassis, pattern } = thunderStorm()
     const opened: EntityRef[] = []
     render(
-      <EntitySurfaceProvider value={{ openPage: (ref) => opened.push(ref) }}>
+      <EntitySurfaceProvider value={{ openPage: ref => opened.push(ref) }}>
         <ReferenceEntityCard data={chassis} pattern={pattern} size="full" />
       </EntitySurfaceProvider>
     )
     const guns = screen.getAllByRole('button', { name: '.50 Cal Machine Gun' })
     expect(guns).toHaveLength(6)
     guns[0]?.click()
-    expect(opened.map((ref) => ref.name)).toEqual(['.50 Cal Machine Gun'])
+    expect(opened.map(ref => ref.name)).toEqual(['.50 Cal Machine Gun'])
   })
 
   test('each entry is one Mini in the masonry grid: its name (its kind read out), then its action type, TL and Slots', () => {
@@ -312,8 +312,8 @@ describe('pattern loadout tokens', () => {
       const cells = Array.from(
         pill?.querySelectorAll(':scope > .su-entity-mini__chips > .su-chip-lane > .su-stat-cell') ??
           []
-      ).map((cell) => cell.textContent ?? '')
-      const tl = cells.findIndex((text) => /^TL\s*\d+$/.test(text))
+      ).map(cell => cell.textContent ?? '')
+      const tl = cells.findIndex(text => /^TL\s*\d+$/.test(text))
       expect(tl).toBeGreaterThanOrEqual(0)
       expect(cells[tl + 1]).toMatch(/^Slots\s*\d+$/)
       for (const lead of cells.slice(0, tl)) expect(lead).toMatch(/Action|Reaction|Passive/)
@@ -361,7 +361,7 @@ describe('pattern drone rows keep their keys', () => {
     } finally {
       console.error = realError
     }
-    expect(warnings.filter((w) => w.includes('unique "key"'))).toHaveLength(0)
+    expect(warnings.filter(w => w.includes('unique "key"'))).toHaveLength(0)
   })
 })
 
@@ -376,7 +376,7 @@ describe('pattern drone rows keep their keys', () => {
  */
 describe('pattern footer provenance', () => {
   const patternOf = (name: string): RefObjectPattern => {
-    const found = mule().patterns?.find((p) => p.name === name)
+    const found = mule().patterns?.find(p => p.name === name)
     if (!found) throw new Error(`${name} pattern fixture missing`)
     return found
   }
@@ -418,7 +418,7 @@ describe('pattern footer provenance', () => {
  */
 describe('legal starting pattern stamp', () => {
   const patternOf = (name: string): RefObjectPattern => {
-    const found = mule().patterns?.find((p) => p.name === name)
+    const found = mule().patterns?.find(p => p.name === name)
     if (!found) throw new Error(`${name} pattern fixture missing`)
     return found
   }
@@ -444,7 +444,7 @@ describe('legal starting pattern stamp', () => {
   test('the chassis pattern LISTING stamps exactly its tagged patterns', () => {
     const chassis = mule()
     render(<ReferenceEntityCard data={chassis} />)
-    const tagged = (chassis.patterns ?? []).filter((p) => p.legalStarting === true)
+    const tagged = (chassis.patterns ?? []).filter(p => p.legalStarting === true)
     expect(tagged.length).toBeGreaterThan(0)
     expect(screen.getAllByText('Legal Starting Pattern').length).toBe(tagged.length)
   })
@@ -452,13 +452,13 @@ describe('legal starting pattern stamp', () => {
   test("a chassis PAGE's pattern lines stamp exactly its tagged patterns, Starting", () => {
     const chassis = mule()
     render(<ReferenceEntityCard data={chassis} presentation="page" />)
-    const tagged = (chassis.patterns ?? []).filter((p) => p.legalStarting === true)
+    const tagged = (chassis.patterns ?? []).filter(p => p.legalStarting === true)
     const ledger = screen.getByRole('table', { name: 'Mule patterns' })
-    const stamped = [...ledger.querySelectorAll('tbody tr')].filter((row) =>
+    const stamped = [...ledger.querySelectorAll('tbody tr')].filter(row =>
       within(row as HTMLElement).queryByText('Starting')
     )
-    expect(stamped.map((row) => row.querySelector('.su-ledger__name')?.textContent)).toEqual(
-      tagged.map((p) => `“${p.name}”`)
+    expect(stamped.map(row => row.querySelector('.su-ledger__name')?.textContent)).toEqual(
+      tagged.map(p => `“${p.name}”`)
     )
   })
 
@@ -542,7 +542,7 @@ describe('pattern lines say what each pattern changes', () => {
 describe('Bio-Titan pattern view', () => {
   test('reads pattern prose → its added action → the actions it inherits', () => {
     const host = SalvageUnionReference.BioTitans.getByName('Typhon')
-    const pattern = host?.patterns?.find((p) => p.name === 'Hill Worm')
+    const pattern = host?.patterns?.find(p => p.name === 'Hill Worm')
     if (!host || !pattern) throw new Error('Hill Worm fixture missing')
 
     const { container } = render(<ReferenceEntityCard data={host} pattern={pattern} size="full" />)
@@ -566,7 +566,7 @@ describe('Bio-Titan pattern view', () => {
 describe('a pattern as its own listing (`PatternListing`)', () => {
   test('its drones run under the loadout, each over its own Systems and Modules', () => {
     const host = SalvageUnionReference.Chassis.getByName('Big Brother')
-    const pattern = host?.patterns?.find((p) => p.name === 'DronTek')
+    const pattern = host?.patterns?.find(p => p.name === 'DronTek')
     if (!host || !pattern) throw new Error('Big Brother DronTek fixture missing')
 
     render(

@@ -12,7 +12,7 @@ export const Route = createFileRoute('/pilots/$id_/companions/$partnerId')({
   loader: loadSheet,
   head: sheetHead,
   component: PilotCompanionPage,
-  pendingComponent: SheetSkeleton,
+  pendingComponent: SheetSkeleton
 })
 
 function PilotCompanionPage() {

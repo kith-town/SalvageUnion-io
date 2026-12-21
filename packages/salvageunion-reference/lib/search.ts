@@ -14,7 +14,7 @@ import {
   searchHaystack,
   searchNameWords,
   searchSquashedName,
-  tokenizeSearchQuery,
+  tokenizeSearchQuery
 } from './searchRanking'
 import { SEARCH_NAMES_IT, searchNamesTerm, searchTermScore } from './searchTerms'
 import { embeddedRollTableNames } from './topLevelRollTables'
@@ -51,8 +51,8 @@ let indexableSchemaNames: ReadonlySet<string> | null = null
 export function isSchemaName(id: string): id is RefEnumSchemaName {
   indexableSchemaNames ??= new Set(
     getSchemaCatalog()
-      .schemas.filter((s) => !s.meta)
-      .map((s) => s.id)
+      .schemas.filter(s => !s.meta)
+      .map(s => s.id)
   )
   return indexableSchemaNames.has(id)
 }
@@ -107,14 +107,14 @@ export function invalidateSearchIndex(): void {
  */
 export function patternSearchText(entity: RefEntity): string {
   return (getPatterns(entity as RefMetaEntity) ?? [])
-    .flatMap((pattern) => [
+    .flatMap(pattern => [
       pattern.name,
       extractContentText(pattern.content ?? []),
       ...extractPatternActions(pattern).map(
-        (action) => `${action.name} ${extractContentText(action.content ?? [])}`
-      ),
+        action => `${action.name} ${extractContentText(action.content ?? [])}`
+      )
     ])
-    .filter((part) => part.length > 0)
+    .filter(part => part.length > 0)
     .join(' ')
 }
 
@@ -141,7 +141,7 @@ export function rulesSearchText(entity: RefEntity): string {
       if (typeof row === 'object') parts.push(extractContentText(row))
     }
   }
-  return parts.filter((part) => part.trim().length > 0).join(' ')
+  return parts.filter(part => part.trim().length > 0).join(' ')
 }
 
 /**
@@ -153,7 +153,7 @@ function buildSearchIndex(): SearchIndexEntry[] {
   const schemaCatalog = getSchemaCatalog()
   const { dataMap } = getDataMaps()
 
-  const schemasToIndex = schemaCatalog.schemas.filter((s) => !s.meta)
+  const schemasToIndex = schemaCatalog.schemas.filter(s => !s.meta)
   // The roll tables another record prints as its own: ranked under that owner.
   const embedded = embeddedRollTableNames(
     Object.entries(dataMap).flatMap(([id, records]) => (id === 'roll-tables' ? [] : [records]))
@@ -173,13 +173,13 @@ function buildSearchIndex(): SearchIndexEntry[] {
     for (const entity of data as RefEntity[]) {
       const entityWithSchema: RefEntity & { schemaName: RefEnumSchemaName } = {
         ...entity,
-        schemaName: schemaId,
+        schemaName: schemaId
       }
 
       const resolvedActions = extractActions(entity)
       const actionsText = resolvedActions
         ? resolvedActions
-            .map((action) =>
+            .map(action =>
               typeof action === 'object' && action !== null && 'content' in action
                 ? extractContentText(action.content)
                 : ''
@@ -213,7 +213,7 @@ function buildSearchIndex(): SearchIndexEntry[] {
       // ("biotitan"), or by an alias ("sp").
       const nameForms = [nameText, searchSquashedName(nameText), ...searchAliases(nameText)]
       const fieldPairs: Array<readonly [string, string]> = [
-        ['name', [...new Set(nameForms)].join(' ')],
+        ['name', [...new Set(nameForms)].join(' ')]
       ]
       if (descriptionText) fieldPairs.push(['description', descriptionText])
       if (goalsText) fieldPairs.push(['goals', goalsText])
@@ -240,7 +240,7 @@ function buildSearchIndex(): SearchIndexEntry[] {
         patternsText,
         fields: fieldPairs,
         nameWords: searchNameWords(nameText),
-        embedded: schemaId === 'roll-tables' && embedded.has(entity.name),
+        embedded: schemaId === 'roll-tables' && embedded.has(entity.name)
       })
     }
   }
@@ -342,7 +342,7 @@ function matchedFieldsOf(indexEntry: SearchIndexEntry, tokens: string[]): string
     // The match's own rule (`matchSearchTokens`), one field at a time: a field
     // counts when it alone holds some token, in any form the match accepts.
     const has = (token: string) => text.includes(token) || Boolean(haystacks[i]?.includes(token))
-    if (tokens.some((token) => matchSearchTokens([token], [], has).matches))
+    if (tokens.some(token => matchSearchTokens([token], [], has).matches))
       matchedFields.push(fieldName)
   })
   return matchedFields
@@ -385,7 +385,7 @@ export function search(options: SearchOptions): SearchResult[] {
     // AND semantics: every token must land in some field, or — name-only —
     // within one typo of a name word.
     const haystacks = haystacksOf(indexEntry)
-    const { matches, usedTypo } = matchSearchTokens(tokens, indexEntry.nameWords, (token) =>
+    const { matches, usedTypo } = matchSearchTokens(tokens, indexEntry.nameWords, token =>
       indexEntry.fields.some(([, text], i) => text.includes(token) || haystacks[i]?.includes(token))
     )
 
@@ -399,7 +399,7 @@ export function search(options: SearchOptions): SearchResult[] {
         schemaName: indexEntry.schemaName,
         embedded: indexEntry.embedded,
         descriptionText: indexEntry.descriptionText,
-        matchedFieldCount: matchedFields.length,
+        matchedFieldCount: matchedFields.length
       })
 
       results.push({
@@ -409,7 +409,7 @@ export function search(options: SearchOptions): SearchResult[] {
         entityId: indexEntry.entityId,
         entityName: indexEntry.entityName,
         matchedFields,
-        matchScore,
+        matchScore
       })
     }
   }
@@ -419,7 +419,7 @@ export function search(options: SearchOptions): SearchResult[] {
   const kind = searchKindQuery(parsed)
   if (kind && (!schemasToSearch || schemasToSearch.has(kind.schemaName))) {
     for (const hit of search({ query: kind.query, schemas: [kind.schemaName] })) {
-      const found = results.find((result) => result.entityId === hit.entityId)
+      const found = results.find(result => result.entityId === hit.entityId)
       if (found) found.matchScore = Math.max(found.matchScore, hit.matchScore)
       else results.push({ ...hit })
     }
@@ -427,15 +427,15 @@ export function search(options: SearchOptions): SearchResult[] {
 
   // Nothing names the query: a rules term inside it leads, as on the site's
   // compact index (`searchNamesTerm`).
-  if (!results.some((result) => result.matchScore >= SEARCH_NAMES_IT)) {
+  if (!results.some(result => result.matchScore >= SEARCH_NAMES_IT)) {
     for (const indexEntry of index) {
       if (schemasToSearch && !schemasToSearch.has(indexEntry.schemaName)) continue
       if (!searchNamesTerm(parsed, indexEntry.nameText, indexEntry.schemaName)) continue
-      const holders = index.filter((other) =>
+      const holders = index.filter(other =>
         other.fields.some(([, text]) => text.includes(indexEntry.nameText))
       ).length
       const matchScore = searchTermScore(indexEntry.schemaName, holders / index.length)
-      const found = results.find((result) => result.entityId === indexEntry.entityId)
+      const found = results.find(result => result.entityId === indexEntry.entityId)
       if (found) {
         found.matchScore = Math.max(found.matchScore, matchScore)
         continue
@@ -447,7 +447,7 @@ export function search(options: SearchOptions): SearchResult[] {
         entityId: indexEntry.entityId,
         entityName: indexEntry.entityName,
         matchedFields: ['name'],
-        matchScore,
+        matchScore
       })
     }
   }
@@ -476,8 +476,8 @@ export function searchIn<T extends RefEntity>(
   const results = search({
     query,
     schemas: [schemaName],
-    limit: options?.limit,
+    limit: options?.limit
   })
 
-  return results.map((r) => r.entity as T & { schemaName: RefEnumSchemaName })
+  return results.map(r => r.entity as T & { schemaName: RefEnumSchemaName })
 }

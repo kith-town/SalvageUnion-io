@@ -30,7 +30,7 @@ import {
   pilotOverloadPatch,
   pushPatch,
   shutdownTogglePatch,
-  ventPatch,
+  ventPatch
 } from '../actionPatches'
 import { actionEconomy } from '../mechItems'
 
@@ -52,7 +52,7 @@ describe('reactor patches', () => {
       heatCap: 10,
       currentSP: 8,
       conditions: [],
-      roll: seqRoll([20]),
+      roll: seqRoll([20])
     })
     expect(nextHeat).toBe(5)
     expect(patch.currentHeat).toBe(5)
@@ -66,7 +66,7 @@ describe('reactor patches', () => {
       heatCap: 20,
       currentSP: 10,
       conditions: ['Prone', 'vulnerable'],
-      roll: seqRoll([1, 15]),
+      roll: seqRoll([1, 15])
     })
     expect(nextHeat).toBe(20)
     expect(patch.currentHeat).toBe(20)
@@ -82,7 +82,7 @@ describe('reactor patches', () => {
       heatCap: 20,
       currentSP: 10,
       conditions: [],
-      roll: seqRoll([1, 1]),
+      roll: seqRoll([1, 1])
     })
     expect(meltdown).toBe(true)
     // Destroyed must NOT auto-apply — Play gates it (ADR-007).
@@ -94,7 +94,7 @@ describe('reactor patches', () => {
       heat: 6,
       currentSP: 5,
       conditions: [],
-      roll: seqRoll([20]),
+      roll: seqRoll([20])
     })
     expect(passed.patch.currentHeat).toBe(6)
     expect(passed.patch.conditions).toBeUndefined()
@@ -103,7 +103,7 @@ describe('reactor patches', () => {
       heat: 20,
       currentSP: 5,
       conditions: [],
-      roll: seqRoll([1, 1]),
+      roll: seqRoll([1, 1])
     })
     expect(melt.meltdown).toBe(true)
     expect(melt.patch.conditions ?? []).not.toContain('Destroyed')
@@ -156,7 +156,7 @@ describe('activationPatch', () => {
       currentEP: 5,
       currentHeat: 4,
       heatCap: 10,
-      prevUses: undefined,
+      prevUses: undefined
     })
     expect(patch.currentEP).toBe(3)
     expect(patch.currentHeat).toBe(5)
@@ -170,7 +170,7 @@ describe('activationPatch', () => {
       currentEP: 2,
       currentHeat: 8,
       heatCap: 10,
-      prevUses: undefined,
+      prevUses: undefined
     })
     expect(patch.currentEP).toBe(0)
     expect(patch.currentHeat).toBe(10)
@@ -181,7 +181,7 @@ describe('activationPatch', () => {
 describe('buildMechActions', () => {
   test('surfaces a chassis ability action, stamped CHS', () => {
     // Find a chassis whose resolveActions returns at least one action.
-    const chassis = SalvageUnionReference.Chassis.all().find((c) => {
+    const chassis = SalvageUnionReference.Chassis.all().find(c => {
       const acts = SalvageUnionReference.resolveActions(c)
       return acts !== undefined && acts.length > 0
     })
@@ -190,19 +190,19 @@ describe('buildMechActions', () => {
     const mech = mechFixture({
       id: 'm1',
       name: 'Rig',
-      chassisRef: chassis ? getEntitySlug(chassis) : '',
+      chassisRef: chassis ? getEntitySlug(chassis) : ''
     })
     const deck = buildMechActions(mech)
     expect(deck.length).toBeGreaterThan(0)
-    expect(deck.every((pa) => pa.stamp === 'CHS')).toBe(true)
-    expect(deck.every((pa) => pa.currency === 'EP')).toBe(true)
+    expect(deck.every(pa => pa.stamp === 'CHS')).toBe(true)
+    expect(deck.every(pa => pa.currency === 'EP')).toBe(true)
   })
 
   test('lists EVERY action of a multi-action installed system', () => {
     // A system with more than one resolvable action → more than one deck card.
-    const multi = SalvageUnionReference.Systems.all().find((sys) => {
+    const multi = SalvageUnionReference.Systems.all().find(sys => {
       const acts = SalvageUnionReference.resolveActions(sys)
-      return acts !== undefined && acts.filter((a) => !a.hidden).length > 1
+      return acts !== undefined && acts.filter(a => !a.hidden).length > 1
     })
 
     if (!multi) return // dataset has none — nothing to assert
@@ -210,14 +210,14 @@ describe('buildMechActions', () => {
       id: 'm3',
       name: 'Rig',
       chassisRef: 'not-a-real-chassis',
-      systems: [getEntitySlug(multi)],
+      systems: [getEntitySlug(multi)]
     })
     const deck = buildMechActions(mech)
     expect(deck.length).toBeGreaterThan(1)
-    expect(deck.every((pa) => pa.stamp === 'SYS')).toBe(true)
+    expect(deck.every(pa => pa.stamp === 'SYS')).toBe(true)
     // Every card shares the same owner (the system) but has a distinct key.
-    expect(new Set(deck.map((pa) => pa.ownerName)).size).toBe(1)
-    expect(new Set(deck.map((pa) => pa.key)).size).toBe(deck.length)
+    expect(new Set(deck.map(pa => pa.ownerName)).size).toBe(1)
+    expect(new Set(deck.map(pa => pa.key)).size).toBe(deck.length)
   })
 
   test('empty for an unresolvable chassis with no items', () => {
@@ -228,21 +228,21 @@ describe('buildMechActions', () => {
 
 describe('buildPilotActions', () => {
   test('surfaces ability + equipment actions on the AP economy', () => {
-    const ability = SalvageUnionReference.Abilities.all().find((a) => {
+    const ability = SalvageUnionReference.Abilities.all().find(a => {
       const acts = SalvageUnionReference.resolveActions(a)
-      return acts !== undefined && acts.filter((x) => !x.hidden).length > 0
+      return acts !== undefined && acts.filter(x => !x.hidden).length > 0
     })
     expect(ability).toBeTruthy()
 
     const pilot = pilotFixture({
       id: 'p1',
       name: 'Vex',
-      abilities: [ability ? getEntitySlug(ability) : ''],
+      abilities: [ability ? getEntitySlug(ability) : '']
     })
     const deck = buildPilotActions(pilot)
     expect(deck.length).toBeGreaterThan(0)
-    expect(deck.every((pa) => pa.stamp === 'ABL')).toBe(true)
-    expect(deck.every((pa) => pa.currency === 'AP')).toBe(true)
+    expect(deck.every(pa => pa.stamp === 'ABL')).toBe(true)
+    expect(deck.every(pa => pa.currency === 'AP')).toBe(true)
   })
 
   test("carried equipment's actions join the deck as EQP on AP, with the item's condition", () => {
@@ -255,29 +255,29 @@ describe('buildPilotActions', () => {
       id: 'p3',
       name: 'Medic',
       equipment: [kitSlug, 'not-an-item', gunSlug],
-      equipmentConditions: { [gunSlug]: 'damaged' },
+      equipmentConditions: { [gunSlug]: 'damaged' }
     })
-    const deck = buildPilotActions(pilot).filter((pa) => pa.kind === 'equipment')
+    const deck = buildPilotActions(pilot).filter(pa => pa.kind === 'equipment')
     // The unknown slug is skipped, not a crash.
-    expect(deck.every((pa) => pa.stamp === 'EQP')).toBe(true)
-    expect(deck.every((pa) => pa.currency === 'AP')).toBe(true)
-    const kitActions = deck.filter((pa) => pa.slug === kitSlug)
-    const gunActions = deck.filter((pa) => pa.slug === gunSlug)
+    expect(deck.every(pa => pa.stamp === 'EQP')).toBe(true)
+    expect(deck.every(pa => pa.currency === 'AP')).toBe(true)
+    const kitActions = deck.filter(pa => pa.slug === kitSlug)
+    const gunActions = deck.filter(pa => pa.slug === gunSlug)
     expect(kitActions.length).toBeGreaterThan(0)
     expect(gunActions.length).toBeGreaterThan(0)
-    expect(kitActions.every((pa) => pa.ownerName === 'First Aid Kit')).toBe(true)
-    expect(kitActions.every((pa) => pa.condition === 'intact')).toBe(true)
-    expect(gunActions.every((pa) => pa.condition === 'damaged')).toBe(true)
+    expect(kitActions.every(pa => pa.ownerName === 'First Aid Kit')).toBe(true)
+    expect(kitActions.every(pa => pa.condition === 'intact')).toBe(true)
+    expect(gunActions.every(pa => pa.condition === 'damaged')).toBe(true)
     // The repairs it shares with the mech's Riveting Gun cost a pilot AP (p.80).
-    const repair = gunActions.find((pa) => pa.name === 'System Repair')
+    const repair = gunActions.find(pa => pa.name === 'System Repair')
     expect(repair ? toEntityModel(repair.action).cost : null).toBe('2 AP')
-    expect(deck.every((pa) => pa.key.startsWith('equipment:'))).toBe(true)
+    expect(deck.every(pa => pa.key.startsWith('equipment:'))).toBe(true)
   })
 
   test('a pilot with no abilities or equipment still has Area Salvage (p.248)', () => {
     const pilot = pilotFixture({ id: 'p2', name: 'Ghost' })
     const deck = buildPilotActions(pilot)
-    expect(deck.map((pa) => pa.name)).toEqual(['Area Salvage'])
+    expect(deck.map(pa => pa.name)).toEqual(['Area Salvage'])
     expect(deck[0] && isAreaSalvage(deck[0].action)).toBe(true)
   })
 
@@ -293,9 +293,9 @@ describe('buildPilotActions', () => {
       name: 'Cali',
       abilities: ['custom-sniper-rifle'],
       equipment: [slug],
-      equipmentChoices: { [slug]: picks },
+      equipmentChoices: { [slug]: picks }
     })
-    const lines = buildPilotActions(pilot).filter((pa) => pa.name === 'Custom Sniper Rifle')
+    const lines = buildPilotActions(pilot).filter(pa => pa.name === 'Custom Sniper Rifle')
     expect(lines).toHaveLength(1)
     expect(lines[0]?.kind).toBe('equipment')
     expect(lines[0]?.choices?.selections).toEqual(picks)
@@ -309,9 +309,9 @@ describe('buildPilotActions', () => {
       name: 'Caligula',
       abilities: ['custom-sniper-rifle'],
       equipment: [],
-      equipmentChoices: { 'custom-sniper-rifle': picks },
+      equipmentChoices: { 'custom-sniper-rifle': picks }
     })
-    const lines = buildPilotActions(pilot).filter((pa) => pa.name === 'Custom Sniper Rifle')
+    const lines = buildPilotActions(pilot).filter(pa => pa.name === 'Custom Sniper Rifle')
     expect(lines).toHaveLength(1)
     expect(lines[0]?.kind).toBe('equipment')
     expect(lines[0]?.choices?.selections).toEqual(picks)
@@ -319,7 +319,7 @@ describe('buildPilotActions', () => {
 
   test('a stored Area Salvage is dealt once, not twice', () => {
     const pilot = pilotFixture({ id: 'p4', name: 'Rook', abilities: ['area-salvage'] })
-    expect(buildPilotActions(pilot).filter((pa) => pa.name === 'Area Salvage')).toHaveLength(1)
+    expect(buildPilotActions(pilot).filter(pa => pa.name === 'Area Salvage')).toHaveLength(1)
   })
 })
 
@@ -335,7 +335,7 @@ describe('range', () => {
       slug: 'slug',
       economy: { epCost: 0, heat: 0, maxUses: 0 },
       action: { id: 'a', name: 'A', ...over } as PlayAction['action'],
-      condition: 'intact',
+      condition: 'intact'
     }
   }
 
@@ -412,8 +412,8 @@ describe('resolve flow helpers', () => {
         act({
           traits: [
             { type: 'Hot', amount: 2 },
-            { type: 'Hot', amount: 'X' },
-          ],
+            { type: 'Hot', amount: 'X' }
+          ]
         }),
         5
       )
@@ -453,22 +453,22 @@ describe('activationHeatGate', () => {
   test('an EP activation from the cockpit makes Heat, and is refused past the Heat Cap', () => {
     expect(activationHeatGate({ currency: 'EP', onFoot: false, heat: 2, ...ctx })).toEqual({
       applies: true,
-      ok: true,
+      ok: true
     })
     expect(activationHeatGate({ currency: 'EP', onFoot: false, heat: 3, ...ctx })).toEqual({
       applies: true,
-      ok: false,
+      ok: false
     })
   })
 
   test('AP and on-foot activations make no Heat, so they always fit', () => {
     expect(activationHeatGate({ currency: 'AP', onFoot: false, heat: 5, ...ctx })).toEqual({
       applies: false,
-      ok: true,
+      ok: true
     })
     expect(activationHeatGate({ currency: 'EP', onFoot: true, heat: 5, ...ctx })).toEqual({
       applies: false,
-      ok: true,
+      ok: true
     })
   })
 
@@ -498,7 +498,7 @@ describe('a Bio-Chassis overloads on its own table (We Were Here First p.79)', (
     expect(burnt && pilotOverloadPatch(pilot, null, burnt.effect)).toEqual({ currentHP: 4 })
     const hurt = mechPush(fleshripper, undefined, seqRoll([2, 4]))
     expect(hurt && pilotOverloadPatch(pilot, null, hurt.effect)).toEqual({
-      injuries: [{ severity: 'major', note: 'Bio-Chassis Overload Table' }],
+      injuries: [{ severity: 'major', note: 'Bio-Chassis Overload Table' }]
     })
   })
 
@@ -515,7 +515,7 @@ describe('a Bio-Chassis overloads on its own table (We Were Here First p.79)', (
       heat: 6,
       currentSP: 10,
       conditions: [],
-      roll: seqRoll([3, 15]),
+      roll: seqRoll([3, 15])
     })
     expect(pilotOverloadPatch(pilotFixture({ id: 'p' }), null, effect)).toBeNull()
   })

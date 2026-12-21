@@ -12,7 +12,7 @@ describe('listingEntries', () => {
   })
 
   test('the roll tables list their top-level tables, not the ones an entry prints', () => {
-    const names = listingEntries('roll-tables', rollTables()).map((table) => table.name)
+    const names = listingEntries('roll-tables', rollTables()).map(table => table.name)
     expect(names).toHaveLength(64)
     expect(names).toContain('Core Mechanic')
     expect(names).not.toContain('Mechapult') // a System's own roll
@@ -21,7 +21,7 @@ describe('listingEntries', () => {
 
   test('the equipment index leaves out granted-only gear; its pages stay (R63)', () => {
     const equipment = SalvageUnionReference.Equipment.all() as RefEntity[]
-    const names = listingEntries('equipment', equipment).map((item) => item.name)
+    const names = listingEntries('equipment', equipment).map(item => item.name)
     expect(names).toContain('First Aid Kit')
     expect(names).not.toContain('Camo Suit')
     expect(names).not.toContain('Mecha Companion')
@@ -31,8 +31,8 @@ describe('listingEntries', () => {
 
   test('every listed table leads with a description', () => {
     const bare = listingEntries('roll-tables', rollTables()).filter(
-      (table) => !firstParagraphText('content' in table ? table.content : undefined)
+      table => !firstParagraphText('content' in table ? table.content : undefined)
     )
-    expect(bare.map((table) => table.name)).toEqual([])
+    expect(bare.map(table => table.name)).toEqual([])
   })
 })

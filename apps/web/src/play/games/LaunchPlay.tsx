@@ -54,7 +54,7 @@ export function LaunchPlay({
   gameId,
   onlyWithPilots = false,
   live = false,
-  door: roleDoor = false,
+  door: roleDoor = false
 }: {
   gameId: string
   /** Show nothing until this browser holds one of the Game's pilots (the Mediator's Play). */
@@ -89,10 +89,10 @@ export function LaunchPlay({
     rows: listing?.pilots ?? [],
     viewerId,
     members: members ?? [],
-    localIds: new Set(localPilots.map((p) => p.id)),
-  }).filter((row) => row.owner?.mine === true && row.localId !== null)
+    localIds: new Set(localPilots.map(p => p.id))
+  }).filter(row => row.owner?.mine === true && row.localId !== null)
   const selected = picked ?? preselect(pilots)
-  const chosen = pilots.find((row) => row.serverId === selected) ?? null
+  const chosen = pilots.find(row => row.serverId === selected) ?? null
   // One pilot of yours is no choice (LG-24).
   const only = listing !== undefined && pilots.length === 1 ? (pilots[0] ?? null) : null
 
@@ -155,7 +155,7 @@ export function LaunchPlay({
             : [
                 {
                   key: 'pilots',
-                  choices: pilots.map((row) => ({
+                  choices: pilots.map(row => ({
                     id: row.serverId,
                     label: row.name,
                     model: unitRowModel({ kind: 'pilot', name: row.name }),
@@ -168,9 +168,9 @@ export function LaunchPlay({
                           disabled
                           onAssign={() => undefined}
                         />
-                      ),
-                  })),
-                },
+                      )
+                  }))
+                }
               ]
         }
         empty={playGamesCopy('noneOfThisGamesPilots')}

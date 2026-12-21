@@ -81,7 +81,7 @@ import type {
   Lock,
   LockEntry,
   ProseItem,
-  Reason,
+  Reason
 } from 'gates/lib/proseFidelity'
 import {
   collectProse,
@@ -90,7 +90,7 @@ import {
   proseHash,
   readLockFile,
   toLockFile,
-  writeLockFile,
+  writeLockFile
 } from 'gates/lib/proseFidelity'
 import { ruling } from 'gates/lib/proseRuling'
 import type { BookSpec } from 'gates/lib/rulesBooks'
@@ -103,7 +103,7 @@ import {
   CHASSIS_PLACEHOLDERS,
   CHASSIS_STAND_INS,
   OWNER_SUFFIX,
-  TRAIT_MARKUP,
+  TRAIT_MARKUP
 } from 'salvageunion-reference/proseDeviations'
 import { excerpt, label, printStatSummary, printSummary } from './fidelityReport'
 import type { Layer } from './rulesExtract'
@@ -212,7 +212,7 @@ function loadBook(spec: BookSpec, layer: Layer, path: string): Book {
     tokPage,
     pageTok,
     gram,
-    noise,
+    noise
   }
 }
 
@@ -272,14 +272,14 @@ class Library {
     const exact = this.byAnchor.get(`${a.source}|${a.booklet ?? ''}`)
     if (exact) return exact
     if (a.booklet) return []
-    return this.all.filter((b) => b.spec.answers.some((x) => x.source === a.source))
+    return this.all.filter(b => b.spec.answers.some(x => x.source === a.source))
   }
 
   /** Does local text cover everything this anchor can cite? */
   isLocal(a: Anchor): boolean {
-    return this.booksFor(a).some((b) =>
+    return this.booksFor(a).some(b =>
       b.spec.answers.some(
-        (x) =>
+        x =>
           x.source === a.source &&
           (x.booklet ?? '') === (a.booklet ?? x.booklet ?? '') &&
           !x.partial
@@ -317,7 +317,7 @@ function search(
   anchors: Anchor[],
   citedOnly = false
 ): Hit | undefined {
-  const cited = anchors.flatMap((a) => lib.booksFor(a).map((book) => ({ book, page: a.page })))
+  const cited = anchors.flatMap(a => lib.booksFor(a).map(book => ({ book, page: a.page })))
   const skelLen = view(text, 'skel', false).length
   const usable = (tier: View) => tier !== 'skel' || (kind === 'prose' && skelLen >= 20)
   // near a cited page first, in every layer, at every tier
@@ -339,10 +339,10 @@ function search(
     }
   }
   // then anywhere: cited books first, then every other (text reprinted or mis-cited)
-  const citedBooks = [...new Set(cited.map((c) => c.book))]
+  const citedBooks = [...new Set(cited.map(c => c.book))]
   const order = citedOnly
     ? citedBooks
-    : [...citedBooks, ...lib.all.filter((b) => !citedBooks.includes(b))]
+    : [...citedBooks, ...lib.all.filter(b => !citedBooks.includes(b))]
   for (const tier of VIEWS) {
     if (!usable(tier)) continue
     const needle = view(text, tier, false)
@@ -364,7 +364,7 @@ type Op = { op: '=' | 'sub' | 'del' | 'ins'; d?: string; b?: string; bi?: number
 type Fuzzy = { score: number; book: Book; page: number; ops: Op[]; bStart: number; bEnd: number }
 
 function tokensOf(s: string): string[] {
-  return [...fold(s).matchAll(TOKEN_RE)].map((m) => m[0].toLowerCase())
+  return [...fold(s).matchAll(TOKEN_RE)].map(m => m[0].toLowerCase())
 }
 
 /** Semi-global alignment: all of D against a free-ended slice of B[w0..w1). */
@@ -491,7 +491,7 @@ const BRIT: [RegExp, string][] = [
   [/^manoeuv/, 'maneuv'],
   [/^aluminium/, 'aluminum'],
   [/^programme/, 'program'],
-  [/^tyre/, 'tire'],
+  [/^tyre/, 'tire']
 ]
 function american(t: string): string {
   for (const [re, r] of BRIT) if (re.test(t)) return t.replace(re, r)
@@ -557,11 +557,11 @@ const STAT_WORDS = new Set(
 /** Is this one-word difference a BOOK_TYPOS correction, in the book and near the page it lists? */
 function isBookTypo(data: string, printed: string, b: Book, page: number): boolean {
   return BOOK_TYPOS.some(
-    (t) =>
+    t =>
       t.corrected.toLowerCase() === data &&
       t.printed.toLowerCase() === printed &&
       Math.abs(t.page - page) <= NEAR &&
-      b.spec.answers.some((a) => a.source === t.source)
+      b.spec.answers.some(a => a.source === t.source)
   )
 }
 
@@ -580,11 +580,11 @@ function classifyFuzzy(text: string, f: Fuzzy, cited: Map<Book, number>): Classi
   // Book-side glyph noise (rotated stamp letters, stat digits, tech tags) is
   // stripped from each hunk; a hunk left empty on both sides was pure noise.
   const H = hunks(f.ops)
-    .map((h) => {
-      const keep = h.bi.map((i) => !isGlyph(b.rawTokens[i] ?? ''))
+    .map(h => {
+      const keep = h.bi.map(i => !isGlyph(b.rawTokens[i] ?? ''))
       return { ...h, b: h.b.filter((_, k) => keep[k]), bi: h.bi.filter((_, k) => keep[k]) }
     })
-    .filter((h) => h.d.length + h.b.length > 0)
+    .filter(h => h.d.length + h.b.length > 0)
   const artefact = (h: Hunk) =>
     // a word split or joined by a line break: book "pre vent", data "prevent"
     (h.d.join('') === h.b.join('') && h.d.length !== h.b.length) ||
@@ -592,29 +592,27 @@ function classifyFuzzy(text: string, f: Fuzzy, cited: Map<Book, number>): Classi
     (h.d.length === 0 &&
       h.bi.length > 0 &&
       (b.tokPage[h.bi[0] ?? 0] !== b.tokPage[h.bi[h.bi.length - 1] ?? 0] ||
-        h.b.every(
-          (t) => /^\d+$/.test(t) || /^t\d$/.test(t) || t === 'salvage' || t === 'union'
-        ))) ||
+        h.b.every(t => /^\d+$/.test(t) || /^t\d$/.test(t) || t === 'salvage' || t === 'union'))) ||
     // a superscript digit glued into a word: book "scram2 bling"
     h.d.join('') === h.b.join('').replace(/\d+/g, '') ||
     // layout interleave: this hunk's data words DO occur (as 3-grams) near the
     // cited page; the alignment could not reach them because the text layer
     // reordered the columns
-    (h.di.length >= 3 && h.di.every((i) => cov[i]) && h.b.length >= 3)
-  const real0 = H.filter((h) => !artefact(h))
+    (h.di.length >= 3 && h.di.every(i => cov[i]) && h.b.length >= 3)
+  const real0 = H.filter(h => !artefact(h))
   if (real0.length === 0) return { verdict: 'verbatim', reason: 'artefact' }
   // book-only stat-line words: held as structured fields, not prose
   const statLine = (h: Hunk) =>
-    h.d.length === 0 && h.b.every((t) => STAT_WORDS.has(t) || /^\d+(ap|ep|sp|hp)?$/.test(t))
+    h.d.length === 0 && h.b.every(t => STAT_WORDS.has(t) || /^\d+(ap|ep|sp|hp)?$/.test(t))
   const xref = (h: Hunk) =>
     h.d.length === 0 &&
     h.b.includes('p') &&
-    h.b.every((t) => t === 'p' || t === 'see' || /^\d+$/.test(t))
+    h.b.every(t => t === 'p' || t === 'see' || /^\d+$/.test(t))
   const bookTypo = (h: Hunk) =>
     h.d.length === 1 &&
     h.b.length === 1 &&
     isBookTypo(h.d[0] ?? '', h.b[0] ?? '', b, b.tokPage[h.bi[0] ?? 0] ?? -1)
-  const real = real0.filter((h) => !statLine(h) && !xref(h) && !bookTypo(h))
+  const real = real0.filter(h => !statLine(h) && !xref(h) && !bookTypo(h))
   if (real.length === 0) {
     if (real0.some(bookTypo)) return { verdict: 'deviation', reason: 'book-typo' }
     if (real0.some(xref)) return { verdict: 'deviation', reason: 'xref-dropped' }
@@ -633,11 +631,11 @@ function classifyFuzzy(text: string, f: Fuzzy, cited: Map<Book, number>): Classi
     // a dropped or added article, 's', 'a'
     (h.d.length + h.b.length === 1 && (h.d[0] ?? h.b[0] ?? '').length <= 3)
   if (real.every(typo)) return { verdict: 'unverified', reason: 'typo' }
-  if (real.every((h) => h.d.length === 0)) {
+  if (real.every(h => h.d.length === 0)) {
     // a book-only run that is mostly ALL CAPS is a heading interleaved by the text layer
     const total = real.reduce((n, h) => n + h.b.length, 0)
-    const capsy = real.every((h) =>
-      h.bi.every((i) => {
+    const capsy = real.every(h =>
+      h.bi.every(i => {
         const r = b.rawTokens[i] ?? ''
         return r === r.toUpperCase()
       })
@@ -645,18 +643,18 @@ function classifyFuzzy(text: string, f: Fuzzy, cited: Map<Book, number>): Classi
     if (capsy && total >= 2) return { verdict: 'verbatim', reason: 'artefact' }
     return { verdict: 'unverified', reason: 'omission' }
   }
-  if (real.every((h) => h.b.length === 0)) return { verdict: 'unverified', reason: 'added-text' }
+  if (real.every(h => h.b.length === 0)) return { verdict: 'unverified', reason: 'added-text' }
   return { verdict: 'unverified', reason: 'paraphrase' }
 }
 
 function shortDiff(f: Fuzzy): string {
   return hunks(f.ops)
-    .filter((h) => !(h.d.join('') === h.b.join('') && h.d.length !== h.b.length))
+    .filter(h => !(h.d.join('') === h.b.join('') && h.d.length !== h.b.length))
     .slice(0, 3)
-    .map((h) => {
+    .map(h => {
       const braw = h.bi
         .slice(0, 8)
-        .map((i) => f.book.rawTokens[i])
+        .map(i => f.book.rawTokens[i])
         .join(' ')
       const d = h.d.slice(0, 8).join(' ')
       return `data[${d || '∅'}${h.d.length > 8 ? ' …' : ''}] book[${braw || '∅'}${h.bi.length > 8 ? ' …' : ''}]`
@@ -667,8 +665,8 @@ function shortDiff(f: Fuzzy): string {
 function sentences(s: string): string[] {
   return s
     .split(/(?<=[.!?])\s+(?=[A-Z"'(])/)
-    .map((x) => x.trim())
-    .filter((x) => view(x, 'skel', false).length >= 20)
+    .map(x => x.trim())
+    .filter(x => view(x, 'skel', false).length >= 20)
 }
 
 // ---------------------------------------------------------------------------
@@ -702,12 +700,12 @@ function candidates(item: ProseItem): { text: string; rule?: ProseRuleId }[] {
     base = unmarked
     out.push({ text: base, rule: 'trait-markup' })
   }
-  if (CHASSIS_PLACEHOLDERS.some((p) => base.includes(p))) {
-    const names = [...item.owners.flatMap((o) => [`the ${o}`, o]), ...CHASSIS_STAND_INS]
+  if (CHASSIS_PLACEHOLDERS.some(p => base.includes(p))) {
+    const names = [...item.owners.flatMap(o => [`the ${o}`, o]), ...CHASSIS_STAND_INS]
     for (const n of names)
       out.push({
         text: CHASSIS_PLACEHOLDERS.reduce((t, p) => t.split(p).join(n), base),
-        rule: 'chassis-placeholder',
+        rule: 'chassis-placeholder'
       })
   }
   if (item.kind === 'name') {
@@ -723,8 +721,8 @@ function verify(lib: Library, items: ProseItem[]): Result[] {
   const results: Result[] = []
 
   for (const item of items) {
-    const verifiable = item.anchors.some((a) => lib.isLocal(a))
-    const citedBooks = new Set(item.anchors.flatMap((a) => lib.booksFor(a).map((b) => b.spec)))
+    const verifiable = item.anchors.some(a => lib.isLocal(a))
+    const citedBooks = new Set(item.anchors.flatMap(a => lib.booksFor(a).map(b => b.spec)))
     const cited = new Map<Book, number>()
     for (const a of item.anchors)
       for (const b of lib.booksFor(a))
@@ -736,7 +734,7 @@ function verify(lib: Library, items: ProseItem[]): Result[] {
     // looser than the text ("Bite" for "Bite (Apophis)", "it" for the chassis),
     // so it counts only where the record is cited: near the cited page, or in
     // the cited book when no page is given.
-    const hasPage = item.anchors.some((a) => a.page !== undefined)
+    const hasPage = item.anchors.some(a => a.page !== undefined)
     let matched = false
     for (const c of cands) {
       const hit = search(lib, c.text, item.kind, item.anchors, !!c.rule && citedBooks.size > 0)
@@ -745,7 +743,7 @@ function verify(lib: Library, items: ProseItem[]): Result[] {
       const where = {
         book: hit.book.spec.id,
         page: hit.page,
-        evidence: passage(hit.book, hit.page, hit.book.pages.get(hit.page) ?? ''),
+        evidence: passage(hit.book, hit.page, hit.book.pages.get(hit.page) ?? '')
       }
       if (c.rule) done({ verdict: 'deviation', reason: c.rule, ...where })
       else if (hit.near) done({ verdict: 'verbatim', ...where })
@@ -771,15 +769,15 @@ function verify(lib: Library, items: ProseItem[]): Result[] {
     // "it", …), and the best-aligned one is the fair comparison.
     const last = cands[cands.length - 1] ?? { text: item.text }
     const allBooks = lib.all
-    const citedLayers = allBooks.filter((b) => citedBooks.has(b.spec))
+    const citedLayers = allBooks.filter(b => citedBooks.has(b.spec))
     let primary = last
     let f: Fuzzy | undefined
-    for (const c of cands.filter((x) => x.rule === last.rule)) {
+    for (const c of cands.filter(x => x.rule === last.rule)) {
       let g = fuzzy(c.text, citedLayers.length ? citedLayers : allBooks, cited)
       if ((!g || g.score < 0.85) && citedLayers.length) {
         const h = fuzzy(
           c.text,
-          allBooks.filter((b) => !citedBooks.has(b.spec)),
+          allBooks.filter(b => !citedBooks.has(b.spec)),
           cited
         )
         if (h && (!g || h.score > g.score)) g = h
@@ -799,7 +797,7 @@ function verify(lib: Library, items: ProseItem[]): Result[] {
           page: f.page,
           score: Math.round(f.score * 1000) / 1000,
           diff: shortDiff(f),
-          evidence: passage(f.book, f.page, f.book.rawTokens.slice(f.bStart, f.bEnd).join(' ')),
+          evidence: passage(f.book, f.page, f.book.rawTokens.slice(f.bStart, f.bEnd).join(' '))
         }
       : {}
     if (f && f.score >= need && D.length >= 3 && !(item.structural && f.score < 0.85)) {
@@ -812,7 +810,7 @@ function verify(lib: Library, items: ProseItem[]): Result[] {
 
     // 4. every sentence found separately, but not the whole
     const ss = sentences(primary.text)
-    if (ss.length >= 2 && ss.every((s) => search(lib, s, 'prose', item.anchors))) {
+    if (ss.length >= 2 && ss.every(s => search(lib, s, 'prose', item.anchors))) {
       done({ verdict: 'unverified', reason: 'split-merged', ...where })
       continue
     }
@@ -833,7 +831,7 @@ async function main() {
   const update = args.includes('--update')
   const strict = update || args.includes('--verify')
   const show = args
-    .find((a) => a.startsWith('--show='))
+    .find(a => a.startsWith('--show='))
     ?.slice('--show='.length)
     .split(',')
   const missing = (msg: string) => {
@@ -860,7 +858,7 @@ async function main() {
   const hasRaw = (f: string) => existsSync(join(dir, LAYER_DIR.raw, f))
   const noRaw = [...files.values()]
     .flat()
-    .filter((f) => !hasRaw(f) && existsSync(join(dir, '..', f.replace(/\.txt$/, '.pdf'))))
+    .filter(f => !hasRaw(f) && existsSync(join(dir, '..', f.replace(/\.txt$/, '.pdf'))))
   if (noRaw.length)
     return missing(
       `No raw text layer for ${noRaw.join(', ')} — re-run \`bun run rules:extract\` (it now writes rules/extracted/raw/).`
@@ -869,7 +867,7 @@ async function main() {
   const books: Book[] = []
   const editions: Record<string, string> = {}
   for (const [spec, names] of files) {
-    editions[spec.id] = names.map((f) => f.replace(/\.txt$/, '')).join(', ')
+    editions[spec.id] = names.map(f => f.replace(/\.txt$/, '')).join(', ')
     for (const file of names)
       for (const layer of layers)
         if (layer === 'flow' || hasRaw(file))
@@ -904,15 +902,15 @@ async function main() {
   printStatSummary(stats)
 
   if (show) {
-    for (const r of results.filter((r) => show.includes(r.reason ?? r.verdict))) {
+    for (const r of results.filter(r => show.includes(r.reason ?? r.verdict))) {
       console.log(`\n${label(r)}  ${r.item.key}  "${r.item.entityName}"`)
       console.log(
-        `  cited ${r.item.anchors.map((a) => `${a.source}${a.booklet ? `/${a.booklet}` : ''}:${a.page ?? '?'}`).join(', ') || '-'}  nearest ${r.book ?? '-'}:${r.page ?? '-'}  score ${r.score ?? '-'}`
+        `  cited ${r.item.anchors.map(a => `${a.source}${a.booklet ? `/${a.booklet}` : ''}:${a.page ?? '?'}`).join(', ') || '-'}  nearest ${r.book ?? '-'}:${r.page ?? '-'}  score ${r.score ?? '-'}`
       )
       console.log(`  data: ${JSON.stringify(excerpt(r.item.text, 160))}`)
       if (r.diff) console.log(`  diff: ${r.diff}`)
     }
-    for (const r of stats.filter((r) => show.includes(r.reason ?? r.verdict))) {
+    for (const r of stats.filter(r => show.includes(r.reason ?? r.verdict))) {
       const a = r.item.anchors[0]
       console.log(
         `\n${label(r)}  ${r.item.key}  "${r.item.entityName}"${r.item.name ? ` ${r.item.name}` : ''}`
@@ -926,16 +924,16 @@ async function main() {
   const lock: Lock = {
     editions,
     entries: new Map(
-      [...results, ...stats].map((r) => [
+      [...results, ...stats].map(r => [
         r.item.key,
         {
           hash: proseHash(r.item.text),
           stamp: fidelityStamp(r.item.text, r.verdict, r.reason, r.evidence ?? ''),
           verdict: r.verdict,
-          ...(r.reason ? { reason: r.reason } : {}),
-        },
+          ...(r.reason ? { reason: r.reason } : {})
+        }
       ])
-    ),
+    )
   }
   if (update) {
     writeLockFile(toLockFile(lock))
@@ -953,12 +951,12 @@ async function main() {
     const e = diff.entries.get(r.item.key)
     return e?.hash === proseHash(r.item.text) ? e : undefined
   }
-  const changed = [...results, ...stats].filter((r) => {
+  const changed = [...results, ...stats].filter(r => {
     const e = current(r)
     return e && label(e) !== label(r)
   })
   // Same verdict, different stamp: written by hand, or the book text moved.
-  const unstamped = [...results, ...stats].filter((r) => {
+  const unstamped = [...results, ...stats].filter(r => {
     const e = current(r)
     return e && label(e) === label(r) && e.stamp !== lock.entries.get(r.item.key)?.stamp
   })

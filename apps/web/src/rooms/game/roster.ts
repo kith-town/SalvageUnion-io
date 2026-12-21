@@ -87,7 +87,7 @@ const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 export function randomInviteCode(): string {
   const bytes = new Uint8Array(16)
   crypto.getRandomValues(bytes)
-  return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('')
+  return Array.from(bytes, b => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('')
 }
 
 /** A code as every door that takes one reads it: trimmed and upper-cased. */
@@ -136,7 +136,7 @@ export class GameRoster {
         userId: actor,
         mediator: true,
         joinedAt: args.at,
-        ...args.profile,
+        ...args.profile
       })
     })
   }
@@ -166,9 +166,9 @@ export class GameRoster {
             templateUnits: this.templateUnits(game),
             templateUnitIds: this.store
               .units()
-              .filter((unit) => unit.kind !== 'crawler' && cameWithGame(game, unit))
-              .map((unit) => unit.id),
-          }),
+              .filter(unit => unit.kind !== 'crawler' && cameWithGame(game, unit))
+              .map(unit => unit.id)
+          })
     }
   }
 
@@ -179,7 +179,7 @@ export class GameRoster {
    * assignment or an edit each move its head on.
    */
   private templateUnits(game: GameRow): { came: number; untouched: number } {
-    const came = this.store.units().filter((unit) => cameWithGame(game, unit))
+    const came = this.store.units().filter(unit => cameWithGame(game, unit))
     return { came: came.length, untouched: came.filter(untouched).length }
   }
 
@@ -234,7 +234,7 @@ export class GameRoster {
       }
       const held = this.store
         .units()
-        .filter((unit) => unit.ownerId === userId && unit.kind !== 'crawler')
+        .filter(unit => unit.ownerId === userId && unit.kind !== 'crawler')
       const kept: string[] = []
       for (const unit of held) {
         if (cameWithGame(game, unit) && unit.leaseId === null) {
@@ -244,8 +244,8 @@ export class GameRoster {
       }
       // One already on its way out (a retried leave) finishes the trip it started.
       const moved = held
-        .filter((unit) => !cameWithGame(game, unit) || unit.leaseId !== null)
-        .map((unit) => unit.id)
+        .filter(unit => !cameWithGame(game, unit) || unit.leaseId !== null)
+        .map(unit => unit.id)
       // Removed, not leaving: rejoining brings these back (r6 C7, `rejoin.ts`).
       if (actor !== userId) noteLeft(this.store, userId, { moved, kept }, at)
       return moved
@@ -274,12 +274,12 @@ export class GameRoster {
       const going = this.store
         .units()
         .filter(
-          (unit) =>
+          unit =>
             unit.id === pilotId ||
             (unit.kind === 'mech' && unit.ownerId === actor && this.fliesIt(unit.id, pilotId))
         )
-        .filter((unit) => cameWithGame(game, unit))
-        .map((unit) => unit.id)
+        .filter(unit => cameWithGame(game, unit))
+        .map(unit => unit.id)
       // What left this way, so the Undo can bring back these and nothing else.
       for (const id of going) {
         this.store.rows(
@@ -301,7 +301,7 @@ export class GameRoster {
    */
   unshelving(actor: string, unitIds: readonly string[]): void {
     this.store.requireMediator(actor)
-    if (unitIds.length === 0 || !unitIds.every((id) => this.wasShelved(id))) {
+    if (unitIds.length === 0 || !unitIds.every(id => this.wasShelved(id))) {
       throw new RoomRefusal('Only what was taken off this roster can be put back')
     }
   }
@@ -339,7 +339,7 @@ export class GameRoster {
     return this.store
       .links()
       .some(
-        (link) => link.type === 'mech-to-pilot' && link.from.id === mechId && link.to.id === pilotId
+        link => link.type === 'mech-to-pilot' && link.from.id === mechId && link.to.id === pilotId
       )
   }
 
@@ -349,7 +349,7 @@ export class GameRoster {
   }
 
   private mediators(): Member[] {
-    return this.store.members().filter((member) => member.mediator)
+    return this.store.members().filter(member => member.mediator)
   }
 
   /**
@@ -410,7 +410,7 @@ export class GameRoster {
       const mediator = this.store.requireMediator(actor)
       const revoked = this.store
         .rows('select code from invites where revoked_at is null')
-        .map((row) => String(row.code))
+        .map(row => String(row.code))
       this.store.rows('update invites set revoked_at = ? where revoked_at is null', at)
       return { code: this.mint(mediator.userId, at), revoked }
     })
@@ -435,7 +435,7 @@ export class GameRoster {
         userId: actor,
         mediator: false,
         joinedAt: at,
-        ...profile,
+        ...profile
       })
       return 'joined'
     })
@@ -499,8 +499,8 @@ export class GameRoster {
       }
       const dropped = (unit: UnitRow) =>
         opts.dropTemplateUnits === true && cameWithGame(game, unit) && untouched(unit)
-      const kept = this.store.units().filter((unit) => !dropped(unit))
-      const deliveries = kept.map((unit) => {
+      const kept = this.store.units().filter(unit => !dropped(unit))
+      const deliveries = kept.map(unit => {
         const to = unit.kind === 'crawler' ? actor : (unit.ownerId ?? actor)
         const parcel: UnitParcel = {
           leaseId: `disband:${game.gameId}:${unit.id}`,
@@ -508,7 +508,7 @@ export class GameRoster {
           unit: { ...parcelUnit(unit), ownerId: to },
           ops: this.store.opsOf(unit.id),
           links: [],
-          seat: null,
+          seat: null
         }
         return { to, parcel }
       })
@@ -533,7 +533,7 @@ export class GameRoster {
       }
       this.store.deleteMember(userId)
       const left = this.store.members()
-      if (member.mediator && left[0] !== undefined && !left.some((m) => m.mediator)) {
+      if (member.mediator && left[0] !== undefined && !left.some(m => m.mediator)) {
         this.store.putMember({ ...left[0], mediator: true })
         return { empty: false, promoted: left[0].userId }
       }

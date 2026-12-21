@@ -54,5 +54,5 @@ export const pageShowsBar = {
       barHolds -= 1
       for (const listener of barListeners) listener()
     }
-  },
+  }
 }

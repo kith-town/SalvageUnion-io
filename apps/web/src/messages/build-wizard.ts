@@ -190,5 +190,5 @@ export const buildWizardCopy = messages({
   citeMechBay: 'The Mech Bay begins on p. 94.',
   citeUnionCrawlers: 'Union Crawlers begin on p. 212.',
   draftTrimmed: 'Draft trimmed to the starting rules — removed {removed}.',
-  validationError: 'Validation error: {messages}',
+  validationError: 'Validation error: {messages}'
 })

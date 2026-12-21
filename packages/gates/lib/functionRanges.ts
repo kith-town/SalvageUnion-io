@@ -10,7 +10,7 @@ import type { FunctionRange } from './lcov'
 const FUNCTION_TYPES = new Set([
   'FunctionDeclaration',
   'FunctionExpression',
-  'ArrowFunctionExpression',
+  'ArrowFunctionExpression'
 ])
 
 /** The line ranges of every function in the file at `path`. */

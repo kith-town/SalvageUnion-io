@@ -27,13 +27,13 @@ describe('parseJunit', () => {
         pass('a.test.ts', 'adds &amp; &quot;keeps&quot;', 'math'),
         fail('a.test.ts', 'breaks'),
         `<testcase name="crashes" classname="" file="a.test.ts"><error message="x" /></testcase>`,
-        `<testcase name="later" classname="" file="a.test.ts"><skipped /></testcase>`,
+        `<testcase name="later" classname="" file="a.test.ts"><skipped /></testcase>`
       ])
     )
     expect([...r]).toEqual([
       ['a.test.ts > math > adds & "keeps"', true],
       ['a.test.ts > breaks', false],
-      ['a.test.ts > crashes', false],
+      ['a.test.ts > crashes', false]
     ])
   })
 
@@ -49,12 +49,12 @@ test('orderLeaks: passed forward, and failed or never ran reversed', () => {
     ['a', true],
     ['b', true],
     ['c', true],
-    ['d', false],
+    ['d', false]
   ])
   const reversed = new Map([
     ['a', true],
     ['b', false],
-    ['d', false],
+    ['d', false]
   ])
   expect(orderLeaks(forward, reversed)).toEqual(['b', 'c'])
 })
@@ -70,7 +70,7 @@ const fake = (breaks: (order: readonly string[], call: number) => string[]) => {
     const broken = breaks(files, calls.length)
     writeFileSync(
       outfile,
-      xml(files.map((f) => (broken.includes(f) ? fail(f, 'it') : pass(f, 'it'))))
+      xml(files.map(f => (broken.includes(f) ? fail(f, 'it') : pass(f, 'it'))))
     )
     return { code: broken.length ? 1 : 0, output: '' }
   }
@@ -85,7 +85,7 @@ describe('checkWorkspace', () => {
     expect(r).toEqual({ dir: 'ws', tests: 3, leaks: [], flaky: [] })
     expect(calls).toEqual([
       ['./__tests__/a.test.ts', './__tests__/b.test.ts', './__tests__/c.test.ts'],
-      ['./__tests__/c.test.ts', './__tests__/b.test.ts', './__tests__/a.test.ts'],
+      ['./__tests__/c.test.ts', './__tests__/b.test.ts', './__tests__/a.test.ts']
     ])
   })
 
@@ -143,8 +143,8 @@ describe('main', () => {
     const code = await main(argv, {
       root,
       run,
-      log: (l) => out.push(l),
-      error: (l) => err.push(l),
+      log: l => out.push(l),
+      error: l => err.push(l)
     })
     return { code, out: out.join('\n'), err: err.join('\n') }
   }

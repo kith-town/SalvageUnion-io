@@ -42,14 +42,14 @@ const ONE_DEEP = /^\/(?!build\/|roll-tables\/)[a-z-]+\/[a-z0-9-]+\/(?:pattern\/[
 const PEEKS = [
   { schema: 'chassis', name: 'Big Brother' },
   { schema: 'bio-titans', name: 'Typhon' },
-  { schema: 'equipment', name: 'Portable Arc Welder' },
+  { schema: 'equipment', name: 'Portable Arc Welder' }
 ]
 
 test.describe.configure({ retries: 0 })
 
 /** The findings on the page as it stands, one line each, under `where`. */
 async function scan(page: Page, where: string): Promise<string[]> {
-  return place(where, await findNesting(page)).map((f) => f.line)
+  return place(where, await findNesting(page)).map(f => f.line)
 }
 
 test.describe('signed out', { tag: '@pr' }, () => {
@@ -63,7 +63,7 @@ test.describe('signed out', { tag: '@pr' }, () => {
       async ({ path }) => [
         ...(await findNesting(page, { oneDeep: ONE_DEEP.test(path) })),
         ...(await findFrames(page)),
-        ...(await findPageWhole(page)),
+        ...(await findPageWhole(page))
       ],
       { message: 'entities nested past the three levels' }
     )
@@ -100,7 +100,7 @@ async function walkWizard(
     onStep: async (title, state) => {
       const where = `/${kind}/new, ${title}${state === 'picked' ? ', picked' : ''}`
       failures.push(...(await scan(page, where)))
-    },
+    }
   })
   return failures
 }
@@ -110,7 +110,7 @@ test.describe('signed in', { tag: '@pr' }, () => {
     test.setTimeout(5 * 60_000)
     const failures = await walkWizard(page, 'pilots', {
       identity: { name: 'Nesting', callsign: 'Depth' },
-      prefer: ['Engineer'],
+      prefer: ['Engineer']
     })
     expect(failures, 'entities nested past the three levels').toEqual([])
   })
@@ -120,7 +120,7 @@ test.describe('signed in', { tag: '@pr' }, () => {
     // Big Brother: a chassis with drones, whose systems nest a level deeper.
     const failures = await walkWizard(page, 'mechs', {
       identity: { 'mech name': 'Nesting' },
-      prefer: ['Big Brother'],
+      prefer: ['Big Brother']
     })
     expect(failures, 'entities nested past the three levels').toEqual([])
   })
@@ -130,7 +130,7 @@ test.describe('signed in', { tag: '@pr' }, () => {
     const failures = await walkWizard(page, 'crawlers', {
       identity: { 'crawler name': 'Nesting Wagon' },
       prefer: ['Battle'],
-      create: /Create Crawler/i,
+      create: /Create Crawler/i
     })
     await openSheetFor(page, 'Nesting Wagon')
     await waitForReady(page)

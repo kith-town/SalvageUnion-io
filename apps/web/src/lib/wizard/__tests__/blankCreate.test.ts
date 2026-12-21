@@ -56,7 +56,7 @@ describe('createBlank — pilot', () => {
     const id = await createBlank('pilot', {
       name: 'Vex Marlo',
       callsign: 'Redline',
-      classRef: anyClass.id,
+      classRef: anyClass.id
     })
 
     const pilot = useUnits.getState().get('pilot', id)
@@ -108,7 +108,7 @@ describe('createBlank — crawler', () => {
     expect(crawler?.currentSP).toBe(20)
     // Default (non-expansion) SRD bays are seeded, like the wizard path.
     const baseBays = SalvageUnionReference.CrawlerBays.all().filter(
-      (b) => !(b as { expansion?: boolean }).expansion
+      b => !(b as { expansion?: boolean }).expansion
     )
     expect(crawler?.crawlerBays?.length).toBe(baseBays.length)
   })

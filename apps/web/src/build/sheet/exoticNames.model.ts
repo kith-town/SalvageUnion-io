@@ -7,5 +7,5 @@ export const EXOTIC_NAME: Record<ExoticKey, string> = {
   bio: buildSheetCopy('bioSalvage'),
   chimerium: buildSheetCopy('chimerium'),
   inertNanites: buildSheetCopy('inertNanites'),
-  activeNanites: buildSheetCopy('activeNanites'),
+  activeNanites: buildSheetCopy('activeNanites')
 }

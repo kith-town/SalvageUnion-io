@@ -30,7 +30,7 @@ const LISTING = {
   crawlers: [],
   npcs: [],
   softLinks: [],
-  primaryCrawlerId: null,
+  primaryCrawlerId: null
 }
 
 beforeAll(hydrateStores)
@@ -38,7 +38,7 @@ beforeEach(() => setQueryAnswers({ 'games.listing': LISTING }))
 
 const heldHere = () => {
   const { pilots, mechs } = useUnits.getState()
-  return [...pilots, ...mechs].map((u) => u.id)
+  return [...pilots, ...mechs].map(u => u.id)
 }
 
 describe('a crewmate’s sheet over Play', () => {
@@ -118,7 +118,7 @@ describe('the sheet pane in a Game', () => {
 
   test('the picker lists each unit by its kind, and shows the one chosen', async () => {
     const shown: SheetChoice[] = []
-    await renderPane(THEIR_MECH, (choice) => shown.push(choice))
+    await renderPane(THEIR_MECH, choice => shown.push(choice))
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Show a sheet' }))
     })

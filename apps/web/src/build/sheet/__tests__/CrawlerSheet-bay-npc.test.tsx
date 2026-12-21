@@ -46,7 +46,7 @@ function openCrewDetails() {
 /** The crew Mini's head (its Peek trigger), by the name it wears. */
 function crewMini(name: string): Element {
   const head = Array.from(document.querySelectorAll('.su-entity-mini__name'))
-    .find((n) => n.textContent?.startsWith(name))
+    .find(n => n.textContent?.startsWith(name))
     ?.closest('.su-entity-mini__head')
   if (!head) throw new Error(`no crew Mini named ${name}`)
   return head
@@ -69,9 +69,9 @@ const MOCK_BAYS: Array<RefCrawlerBay & { schemaName: string }> = [
       choices: [
         { id: 'command-bay-name-1', name: 'Name' },
         { id: KEEPSAKE_CHOICE_ID, name: 'Keepsake' },
-        { id: MOTTO_CHOICE_ID, name: 'Motto' },
-      ],
-    },
+        { id: MOTTO_CHOICE_ID, name: 'Motto' }
+      ]
+    }
   },
   {
     id: 'mech-bay',
@@ -80,8 +80,8 @@ const MOCK_BAYS: Array<RefCrawlerBay & { schemaName: string }> = [
     source: 'Salvage Union Workshop Manual',
     page: 1,
     blackMarket: false,
-    npc: { position: 'Greaser', hitPoints: 4 },
-  },
+    npc: { position: 'Greaser', hitPoints: 4 }
+  }
 ]
 
 async function patchCrawlerBays(): Promise<() => void> {
@@ -106,12 +106,12 @@ const baseCrawler: Crawler = {
       npcName: 'Dax Orsund',
       npcCurrentHP: 4,
       npcDescription: 'A stern veteran.',
-      npcFacts: ['Hates synths'],
+      npcFacts: ['Hates synths']
     },
-    { bayRef: 'mech-bay', npcCurrentHP: 4 },
+    { bayRef: 'mech-bay', npcCurrentHP: 4 }
   ],
   createdAt: FIXTURE_NOW,
-  updatedAt: FIXTURE_NOW,
+  updatedAt: FIXTURE_NOW
 }
 
 type Spies = {
@@ -131,7 +131,7 @@ function makeStubStore(crawler: Crawler, spies?: Partial<Spies>) {
 function bayLine(name: string): HTMLElement {
   const line = screen
     .getAllByRole('rowheader')
-    .find((cell) => cell.textContent?.startsWith(name))
+    .find(cell => cell.textContent?.startsWith(name))
     ?.closest<HTMLElement>('tr')
   if (!line) throw new Error(`no ${name} line`)
   return line
@@ -226,7 +226,7 @@ describe('CrawlerSheet — crew lead identity (CrewLeadMini)', () => {
     const textarea = screen.getByLabelText('Edit command bay crew detail')
     await act(async () => {
       fireEvent.change(textarea, {
-        target: { value: 'A grizzled commander.' },
+        target: { value: 'A grizzled commander.' }
       })
       fireEvent.blur(textarea)
     })
@@ -327,7 +327,7 @@ describe('CrawlerSheet — crew keepsake via bayChoices', () => {
     restore = await patchCrawlerBays()
     const withKeepsake: Crawler = {
       ...baseCrawler,
-      bayChoices: { 'command-bay': { [KEEPSAKE_CHOICE_ID]: ['A bent cog'] } },
+      bayChoices: { 'command-bay': { [KEEPSAKE_CHOICE_ID]: ['A bent cog'] } }
     }
     render(<CrawlerSheet crawler={withKeepsake} store={makeStubStore(withKeepsake)} />)
     expandCards()
@@ -356,7 +356,7 @@ describe('CrawlerSheet — crew keepsake via bayChoices', () => {
       'crawler',
       baseCrawler.id,
       {
-        bayChoices: { 'command-bay': { [KEEPSAKE_CHOICE_ID]: ['A bent cog'] } },
+        bayChoices: { 'command-bay': { [KEEPSAKE_CHOICE_ID]: ['A bent cog'] } }
       },
       LIVE_SHEET_MANUAL
     )
@@ -385,7 +385,7 @@ describe('CrawlerSheet — crew motto via bayChoices', () => {
     restore = await patchCrawlerBays()
     const withMotto: Crawler = {
       ...baseCrawler,
-      bayChoices: { 'command-bay': { [MOTTO_CHOICE_ID]: ['No retreat'] } },
+      bayChoices: { 'command-bay': { [MOTTO_CHOICE_ID]: ['No retreat'] } }
     }
     render(<CrawlerSheet crawler={withMotto} store={makeStubStore(withMotto)} />)
     expandCards()
@@ -414,7 +414,7 @@ describe('CrawlerSheet — crew motto via bayChoices', () => {
       'crawler',
       baseCrawler.id,
       {
-        bayChoices: { 'command-bay': { [MOTTO_CHOICE_ID]: ['No retreat'] } },
+        bayChoices: { 'command-bay': { [MOTTO_CHOICE_ID]: ['No retreat'] } }
       },
       LIVE_SHEET_MANUAL
     )
@@ -552,9 +552,9 @@ describe('CrawlerSchema — snapshot round-trip', () => {
           npcCurrentHP: 4,
           npcDescription: 'A stern veteran.',
           npcFacts: ['Hates synths', 'Owes a debt'],
-          condition: 'damaged',
-        },
-      ],
+          condition: 'damaged'
+        }
+      ]
     }
     const result = CrawlerSchema.safeParse(crawler)
     expect(result.success).toBe(true)
@@ -565,7 +565,7 @@ describe('CrawlerSchema — snapshot round-trip', () => {
         npcCurrentHP: 4,
         npcDescription: 'A stern veteran.',
         npcFacts: ['Hates synths', 'Owes a debt'],
-        condition: 'damaged',
+        condition: 'damaged'
       })
     }
   })

@@ -19,17 +19,17 @@ import {
   answerActs,
   closeRooms,
   openRooms,
-  serveReads,
+  serveReads
 } from '../../replica/__tests__/fakeRooms'
 import { MEDIATOR_MEMBERS, MEDIATOR_SEATS, mediatorCrewAt, TABLE_HERE } from './mediatorFixture'
 
 /** What the Game's room was sent, by name. */
 const sent = acts
 /** Its names, less the roll's own row on the Game's log, which lands after the write. */
-const tray = () => sent.map((s) => s.name).filter((n) => n !== 'changeLog.appendChangeLog')
+const tray = () => sent.map(s => s.name).filter(n => n !== 'changeLog.appendChangeLog')
 
 const serverMocks = await installServerMocks({
-  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => TABLE_HERE }) },
+  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => TABLE_HERE }) }
 })
 
 // Capture before mocking: a module namespace is a live view.
@@ -83,8 +83,8 @@ const raider = (id: string, name: string, currentHp: number, extra = {}) => ({
     maxHp: 3,
     statKind: 'hp',
     group: BAND,
-    ...extra,
-  },
+    ...extra
+  }
 })
 
 /** Two of the Band down, one standing; a Mule at half its SP; a Raider alone. */
@@ -100,13 +100,13 @@ const TRAY = [
       refSlug: 'mule',
       currentHp: 6,
       maxHp: 12,
-      statKind: 'sp',
-    },
+      statKind: 'sp'
+    }
   },
   {
     _id: 'n-loner',
-    body: { name: 'Loner', refSchema: 'npcs', refSlug: 'raider', currentHp: 3, maxHp: 3 },
-  },
+    body: { name: 'Loner', refSchema: 'npcs', refSlug: 'raider', currentHp: 3, maxHp: 3 }
+  }
 ]
 
 const RUNNING = {
@@ -116,7 +116,7 @@ const RUNNING = {
   notes: '',
   groups: [
     { id: 'band', name: 'Raider Band', wave: 1 },
-    { id: 'snipers', name: 'Gantry snipers', wave: 2 },
+    { id: 'snipers', name: 'Gantry snipers', wave: 2 }
   ],
   held: [
     {
@@ -127,10 +127,10 @@ const RUNNING = {
       name: 'Sniper',
       maxHp: 3,
       statKind: 'hp',
-      groupId: 'snipers',
-    },
+      groupId: 'snipers'
+    }
   ],
-  startedAt: STAMP,
+  startedAt: STAMP
 }
 
 function answers(over: QueryAnswers = {}): QueryAnswers {
@@ -144,7 +144,7 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
       npcs: [],
       softLinks: [],
       crawlers: [],
-      primaryCrawlerId: null,
+      primaryCrawlerId: null
     },
     'scenes.current': { conditions: [], hours: 0 },
     'downtime.state': { running: false, stepIndex: null, completedBy: [], upkeepSpent: false },
@@ -161,7 +161,7 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
     'safety.stopSign': null,
     'account.me': { _id: 'u-gm', displayName: 'GM', avatarUrl: null, email: null },
     'plan.get': null,
-    ...over,
+    ...over
   }
 }
 
@@ -207,7 +207,7 @@ describe('groups on the tray', () => {
     expect(sent[0]).toMatchObject({ gameId: GAME })
     expect(sent[0]?.args).toMatchObject({
       groupId: 'band',
-      roll: { table: 'reaction' },
+      roll: { table: 'reaction' }
     })
   })
 
@@ -217,12 +217,12 @@ describe('groups on the tray', () => {
       roll: 4,
       label: 'Hostile',
       value: 'They threaten.',
-      rolledAt: STAMP,
+      rolledAt: STAMP
     }
     await renderCockpit({
-      'mediator.npcs': TRAY.map((row) =>
+      'mediator.npcs': TRAY.map(row =>
         row._id === 'n-3' ? { ...row, body: { ...row.body, lastMediatorRoll: rolled } } : row
-      ),
+      )
     })
     expect(screen.getAllByText('Reaction 4 · Hostile').length).toBeGreaterThan(0)
   })
@@ -234,12 +234,12 @@ describe('groups on the tray', () => {
       roll: 14,
       label: 'Keep Fighting',
       value: 'The NPCs continue.',
-      rolledAt: STAMP,
+      rolledAt: STAMP
     }
     await renderCockpit({
-      'mediator.npcs': TRAY.map((row) =>
+      'mediator.npcs': TRAY.map(row =>
         'group' in row.body ? { ...row, body: { ...row.body, lastMediatorRoll: rolled } } : row
-      ),
+      )
     })
     expect(screen.getAllByText(/Keep Fighting/)).toHaveLength(1)
   })
@@ -254,7 +254,7 @@ describe('groups on the tray', () => {
     await waitFor(() => expect(tray()).toEqual(['mediator.updateNpc']))
     expect(sent[0]?.args).toMatchObject({
       npcId: 'n-mule',
-      patch: { lastMediatorRoll: { table: 'morale' } },
+      patch: { lastMediatorRoll: { table: 'morale' } }
     })
   })
 })
@@ -278,9 +278,9 @@ describe('waves', () => {
           tables: [],
           notes: '',
           createdAt: STAMP,
-          updatedAt: STAMP,
-        },
-      ],
+          updatedAt: STAMP
+        }
+      ]
     })
     await renderCockpit({ 'mediator.running': null })
     await click(named('Run an encounter'))
@@ -289,11 +289,11 @@ describe('waves', () => {
     const tick = dialog.getByRole('checkbox', { name: 'Start the group session too' })
     expect((tick as HTMLInputElement).checked).toBe(true)
     await click(dialog.getByRole('button', { name: 'Run Ambush' }))
-    const args = sent.find((s) => s.name === 'mediator.runEncounter')?.args
+    const args = sent.find(s => s.name === 'mediator.runEncounter')?.args
     expect(args).toMatchObject({
       encounter: { id: 'enc-1', name: 'Ambush' },
       clear: false,
-      waves: true,
+      waves: true
     })
     expect(args).not.toHaveProperty('startSession')
     // A test run clears the tick and starts no session.
@@ -302,8 +302,8 @@ describe('waves', () => {
     const again = within(screen.getByRole('alertdialog', { name: 'Run an encounter' }))
     await click(again.getByRole('checkbox', { name: 'Start the group session too' }))
     await click(again.getByRole('button', { name: 'Run Ambush' }))
-    expect(sent.find((s) => s.name === 'mediator.runEncounter')?.args).toMatchObject({
-      startSession: false,
+    expect(sent.find(s => s.name === 'mediator.runEncounter')?.args).toMatchObject({
+      startSession: false
     })
     act(() => useEncounters.setState({ encounters: [] }))
   })
@@ -317,10 +317,10 @@ describe('waves', () => {
       tables: [],
       notes: '',
       createdAt: STAMP,
-      updatedAt: STAMP,
+      updatedAt: STAMP
     })
     useEncounters.setState({
-      encounters: [shelf('enc-1', 'Ambush'), shelf('enc-2', 'Spider in the Pass')],
+      encounters: [shelf('enc-1', 'Ambush'), shelf('enc-2', 'Spider in the Pass')]
     })
     await renderCockpit({ 'mediator.running': null, 'mediator.ran': ['enc-1'] })
     await click(named('Run an encounter'))

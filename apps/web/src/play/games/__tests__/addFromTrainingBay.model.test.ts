@@ -13,13 +13,13 @@ describe('bringChoices', () => {
       mechs: [unit('thresher'), unit('spare')],
       crawlers: [unit('tenacity')],
       softLinks: links,
-      crawler: false,
+      crawler: false
     })
-    expect(offer.pilots.map((p) => [p.id, p.mech?.id ?? null])).toEqual([
+    expect(offer.pilots.map(p => [p.id, p.mech?.id ?? null])).toEqual([
       ['razor', 'thresher'],
-      ['mara', null],
+      ['mara', null]
     ])
-    expect(offer.mechs.map((m) => m.id)).toEqual(['spare'])
+    expect(offer.mechs.map(m => m.id)).toEqual(['spare'])
     expect(offer.crawlers).toEqual([])
   })
 
@@ -29,11 +29,11 @@ describe('bringChoices', () => {
       mechs: [unit('thresher', 'g1')],
       crawlers: [unit('tenacity')],
       softLinks: [],
-      crawler: true,
+      crawler: true
     })
-    expect(offer.pilots.map((p) => p.id)).toEqual(['mara'])
+    expect(offer.pilots.map(p => p.id)).toEqual(['mara'])
     expect(offer.mechs).toEqual([])
-    expect(offer.crawlers.map((c) => c.id)).toEqual(['tenacity'])
+    expect(offer.crawlers.map(c => c.id)).toEqual(['tenacity'])
     // Everything the player has, in a Game or not: what an empty state reads.
     expect(offer.owned).toBe(3)
   })
@@ -44,7 +44,7 @@ describe('bringChoices', () => {
       mechs: [],
       crawlers: [],
       softLinks: [],
-      crawler: false,
+      crawler: false
     }).pilots
     expect(razor?.name).toBe('RAZOR · Ines')
   })
@@ -54,7 +54,7 @@ describe('bringPlan', () => {
   test('a pilot brings their mech, and the pair’s link is kept', () => {
     const links = [
       softLinkFixture('mech-to-pilot', 'thresher', 'razor'),
-      softLinkFixture('pilot-to-crawler', 'razor', 'tenacity'),
+      softLinkFixture('pilot-to-crawler', 'razor', 'tenacity')
     ]
     const plan = bringPlan(
       [
@@ -63,14 +63,14 @@ describe('bringPlan', () => {
           id: 'razor',
           name: 'Razor',
           kind: 'pilot',
-          mech: { id: 'thresher', name: 'Thresher', kind: 'mech' },
-        },
+          mech: { id: 'thresher', name: 'Thresher', kind: 'mech' }
+        }
       ],
       links
     )
-    expect(plan.moves.map((m) => m.id)).toEqual(['razor', 'spare', 'thresher'])
+    expect(plan.moves.map(m => m.id)).toEqual(['razor', 'spare', 'thresher'])
     // The crawler stays behind, so that link is the move's to clear.
-    expect(plan.keep.map((l) => l.type)).toEqual(['mech-to-pilot'])
+    expect(plan.keep.map(l => l.type)).toEqual(['mech-to-pilot'])
   })
 
   test('a crawler goes first, and keeps the crew that comes with it', () => {
@@ -78,11 +78,11 @@ describe('bringPlan', () => {
     const plan = bringPlan(
       [
         { id: 'razor', name: 'Razor', kind: 'pilot', mech: null },
-        { id: 'tenacity', name: 'Tenacity', kind: 'crawler', mech: null },
+        { id: 'tenacity', name: 'Tenacity', kind: 'crawler', mech: null }
       ],
       links
     )
-    expect(plan.moves.map((m) => m.id)).toEqual(['tenacity', 'razor'])
+    expect(plan.moves.map(m => m.id)).toEqual(['tenacity', 'razor'])
     expect(plan.keep).toHaveLength(1)
   })
 
@@ -92,7 +92,7 @@ describe('bringPlan', () => {
     const spare = { id: 'spare', name: 'Spare', kind: 'mech', mech: null } as const
     expect(bringPlan([spare, razor], []).pair).toEqual({
       mech: { id: 'spare', name: 'Spare', kind: 'mech' },
-      pilot: { id: 'razor', name: 'Razor', kind: 'pilot' },
+      pilot: { id: 'razor', name: 'Razor', kind: 'pilot' }
     })
     // Two of either, a pilot who has a mech, or a mech somebody flies: nothing is assumed.
     const mara = { id: 'mara', name: 'Mara', kind: 'pilot', mech: null } as const

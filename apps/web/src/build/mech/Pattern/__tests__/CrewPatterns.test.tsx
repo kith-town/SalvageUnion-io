@@ -14,7 +14,7 @@ import { FIXTURE_NOW } from '../../../../components/__tests__/fixtures'
 import {
   answerRoutes,
   routeAsks,
-  withWorkerRoutes,
+  withWorkerRoutes
 } from '../../../../lib/sharing/__tests__/workerRoutes'
 import { sharedPaths } from '../../../../lib/sharing/paths'
 import type { SyncState } from '../../../../replica/syncContext'
@@ -36,7 +36,7 @@ function patternBody(name: string, chassisRef = 'mule') {
     systems: [],
     modules: [],
     cargoLots: [],
-    createdAt: FIXTURE_NOW,
+    createdAt: FIXTURE_NOW
   }
 }
 
@@ -61,9 +61,9 @@ describe('CrewPatterns', () => {
           appId: 'pat-c',
           body: patternBody('Ghost', 'no-such-chassis'),
           madeBy: 'Sam',
-          gameName: 'Tenacity',
-        },
-      ],
+          gameName: 'Tenacity'
+        }
+      ]
     })
     await renderCrew()
     expect(screen.getByText('Shared by your crew')).toBeTruthy()

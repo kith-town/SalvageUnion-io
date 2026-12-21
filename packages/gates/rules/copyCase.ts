@@ -8,13 +8,13 @@
 export function termPattern(term: string): RegExp {
   const body = term
     .split(/\s+/)
-    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
     .join('\\s+')
   return new RegExp(`(?<![\\w/-]|\\w\\.)${body}s?(?![\\w/-]|\\.\\w)`, 'gi')
 }
 
 /** Every word of the match starts upper case ("Mech", "Hit Points", "Bio-Titan", "MECH"). */
-export const isCapitalised = (match: string) => match.split(/[\s-]+/).every((w) => /^[A-Z]/.test(w))
+export const isCapitalised = (match: string) => match.split(/[\s-]+/).every(w => /^[A-Z]/.test(w))
 
 /**
  * The genre's name, not the game's noun: "a post-apocalyptic mech TTRPG" (the

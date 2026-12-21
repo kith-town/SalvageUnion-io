@@ -5,7 +5,7 @@ import {
   expectNoPageScroll,
   openPlay,
   pilotPlayPath,
-  situation,
+  situation
 } from './_play'
 import { expect, test } from './fixtures'
 
@@ -50,12 +50,12 @@ test('solo: On foot, Boarded and Downtime fit and pass axe', { tag: '@pr' }, asy
   // --- Downtime: the player's own, run by them ---
   await situation(page).getByRole('button', { name: 'Downtime', exact: true }).click()
   await expect(page.getByRole('heading', { name: /^Downtime · Step 1 of \d+$/ })).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
   await expect(page.getByText('You run it')).toBeVisible()
   await page.getByRole('button', { name: 'Next: Step 2' }).click()
   await expect(page.getByRole('heading', { name: /^Downtime · Step 2 of \d+$/ })).toBeVisible({
-    timeout: 15_000,
+    timeout: 15_000
   })
   await expectNoPageScroll(page, 'solo, Downtime')
   a11y.push(...(await axeViolations(page, 'solo, Downtime')))

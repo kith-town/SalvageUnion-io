@@ -21,15 +21,15 @@ const GUILD = {
   roles: [
     { id: 'g1', permissions: '0' }, // @everyone
     { id: 'crew', permissions: '1024' }, // View Channel
-    { id: 'admins', permissions: '8' }, // Administrator
-  ],
+    { id: 'admins', permissions: '8' } // Administrator
+  ]
 }
 const rae = (roles: string[] = []) => ({ userId: 'rae', roles })
 const overwrite = (id: string, type: 0 | 1, allow: string, deny: string) => ({
   id,
   type,
   allow,
-  deny,
+  deny
 })
 
 describe('the channels someone can see', () => {
@@ -37,7 +37,7 @@ describe('the channels someone can see', () => {
     expect(seesChannel(GUILD, { userId: 'owner', roles: [] }, {})).toBe(true)
     expect(
       seesChannel(GUILD, rae(['admins']), {
-        permission_overwrites: [overwrite('g1', 0, '0', '1024')],
+        permission_overwrites: [overwrite('g1', 0, '0', '1024')]
       })
     ).toBe(true)
   })
@@ -47,7 +47,7 @@ describe('the channels someone can see', () => {
     expect(seesChannel(GUILD, rae(['crew']), {})).toBe(true)
     expect(
       seesChannel(GUILD, rae(['crew']), {
-        permission_overwrites: [overwrite('crew', 0, '0', '1024')],
+        permission_overwrites: [overwrite('crew', 0, '0', '1024')]
       })
     ).toBe(false)
     expect(
@@ -56,7 +56,7 @@ describe('the channels someone can see', () => {
     // A member's own deny outranks a role's allow.
     expect(
       seesChannel(GUILD, rae(['crew']), {
-        permission_overwrites: [overwrite('rae', 1, '0', '1024')],
+        permission_overwrites: [overwrite('rae', 1, '0', '1024')]
       })
     ).toBe(false)
     // Manage Channels is not asked: binding is the Mediator's (ADR-068 §6).
@@ -70,12 +70,12 @@ describe('the channels someone can see', () => {
       { id: 't3', type: ChannelType.GuildText, name: 'rolls', parent_id: 'c2', position: 0 },
       { id: 't1', type: ChannelType.GuildText, name: 'general', parent_id: 'c1', position: 0 },
       { id: 'v1', type: ChannelType.GuildVoice, name: 'table', parent_id: 'c2', position: 1 },
-      { id: 't0', type: ChannelType.GuildText, name: 'rules', position: 0 },
+      { id: 't0', type: ChannelType.GuildText, name: 'rules', position: 0 }
     ]
     expect(bindableChannels(GUILD, rae(['crew']), channels)).toEqual([
       { channelId: 't0', name: 'rules', categoryId: null, categoryName: null },
       { channelId: 't1', name: 'general', categoryId: 'c1', categoryName: 'Lobby' },
-      { channelId: 't3', name: 'rolls', categoryId: 'c2', categoryName: 'Salvage' },
+      { channelId: 't3', name: 'rolls', categoryId: 'c2', categoryName: 'Salvage' }
     ])
   })
 })
@@ -86,19 +86,19 @@ describe('the places relay', () => {
       {} as never,
       {
         DISCORD_TOKEN: 'a-token',
-        DISCORD_APPLICATION_ID: 'app',
+        DISCORD_APPLICATION_ID: 'app'
       } as Env
     ).fetch(
       new Request(`https://relay${BOT_RELAY_PLACES_PATH}`, {
         method: 'POST',
-        body: JSON.stringify({ discordId }),
+        body: JSON.stringify({ discordId })
       })
     )
     return { status: res.status, body: (await res.json()) as PlacesAnswer }
   }
 
   test('the servers the bot is in where they are a member and see a channel', async () => {
-    stubFetch(async (input) => {
+    stubFetch(async input => {
       const path = new URL(String(input)).pathname.replace('/api/v10', '')
       if (path === '/users/@me/guilds') return Response.json([{ id: 'g1' }, { id: 'g2' }])
       if (path === '/guilds/g1/members/111') return Response.json({ roles: ['crew'] })
@@ -116,10 +116,10 @@ describe('the places relay', () => {
           {
             guildId: 'g1',
             name: 'The Wastes',
-            channels: [{ channelId: 't1', name: 'rolls', categoryId: null, categoryName: null }],
-          },
-        ],
-      },
+            channels: [{ channelId: 't1', name: 'rolls', categoryId: null, categoryName: null }]
+          }
+        ]
+      }
     })
   })
 

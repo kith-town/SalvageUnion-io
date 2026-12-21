@@ -49,9 +49,9 @@ describe('ProposalInbox', () => {
           after: 6,
           reason: 'Rifle Squad volley',
           ts: 1,
-          byName: 'Ash',
-        },
-      ],
+          byName: 'Ash'
+        }
+      ]
     })
     wrap(<ProposalInbox gameId="g1" />)
 
@@ -75,9 +75,9 @@ describe('ProposalInbox', () => {
           field: 'currentSP',
           after: null,
           reason: null,
-          ts: 1,
-        },
-      ],
+          ts: 1
+        }
+      ]
     })
     wrap(<ProposalInbox gameId="g1" />)
     expect(screen.getByText('mech · SP → —')).toBeTruthy()

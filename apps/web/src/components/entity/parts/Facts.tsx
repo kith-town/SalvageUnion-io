@@ -17,7 +17,7 @@ import { TermChip } from './TermChip'
 export function Facts({
   cells,
   size = 'compact',
-  linkable = false,
+  linkable = false
 }: {
   cells: StatItem[]
   size?: Size
@@ -26,7 +26,7 @@ export function Facts({
 }) {
   return (
     <>
-      {cells.map((stat) => {
+      {cells.map(stat => {
         const ref = linkable && !stat.onChange ? factRef(stat) : undefined
         const cell = (
           <Stat

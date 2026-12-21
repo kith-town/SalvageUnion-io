@@ -51,7 +51,7 @@ import {
   Stat,
   Text,
   TitledBox,
-  tokens,
+  tokens
 } from '../components/index'
 import { changeUndoToast } from '../lib/changeUndoToast'
 import { resolveClassName } from '../lib/classRef'
@@ -93,12 +93,12 @@ const CHIPS = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[6],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 const RANGE_LABEL = {
   color: 'var(--color-wk-muted)', // design-tokens-ignore(muted-note): the range label
-  fontSize: tokens.fontSize.body,
+  fontSize: tokens.fontSize.body
 } satisfies CSSProperties
 
 /** Range's book codes, as the band switch shows them (`Close` → C). */
@@ -153,10 +153,10 @@ function writer<K extends 'pilot' | 'mech' | 'crawler'>(store: UnitStore, kind: 
         from,
         to,
         ...(note === undefined ? {} : { did: note }),
-        undo: (value) => {
+        undo: value => {
           runWrite(() => write(field, value, PLAY_UNDO))
           zeroVitalNotice(zeroUnit(store.getState(), kind, id), field, to, value)
-        },
+        }
       })
       // At 0 SP or 0 HP: what is due, on the Feed and with its table's button (r4 A5).
       zeroVitalNotice(zeroUnit(store.getState(), kind, id), field, from, to)
@@ -194,7 +194,7 @@ export function PlayPilotUnit({
   crawler,
   live,
   onOpenSheet,
-  store = useUnits,
+  store = useUnits
 }: PlayPilotUnitProps) {
   const [hp, ap] = pilotVitals(pilot, crawler).gauges
   const vital = writer(store, 'pilot', pilot.id)
@@ -246,7 +246,7 @@ export function PlayPilotUnit({
         {injuries.length === 0 ? (
           <Stat label={playCopy('noInjuries')} size="mini" />
         ) : (
-          injuries.map((line) => (
+          injuries.map(line => (
             <Stat
               key={line}
               label={line}
@@ -273,7 +273,7 @@ export type MechPlace = 'boarded' | 'parked' | 'downtime'
 const MECH_STAMP: Record<MechPlace, string> = {
   boarded: playCopy('boarded'),
   parked: playCopy('parked'),
-  downtime: playCopy('mechBay'),
+  downtime: playCopy('mechBay')
 }
 
 export type PlayMechUnitProps = {
@@ -319,7 +319,7 @@ export function PlayMechUnit({
   restore = {},
   onBoard,
   onOpenSheet,
-  store = useUnits,
+  store = useUnits
 }: PlayMechUnitProps) {
   const s = mechStats(mech, pilotAbilities, activeEffects)
   const vital = writer(store, 'mech', mech.id)
@@ -338,7 +338,7 @@ export function PlayMechUnit({
   const effects =
     place === 'boarded'
       ? activatableEffects(mech, pilotAbilities).filter(
-          (e) => e.source !== 'ability' || activeEffects.includes(e.ref)
+          e => e.source !== 'ability' || activeEffects.includes(e.ref)
         )
       : []
   return (
@@ -406,7 +406,7 @@ export function PlayMechUnit({
         <>
           <Slab as="h4" label={playCopy('effects')} />
           <Segmented label={playCopy('effectsOf', { name: mech.name })} size="compact" wrap>
-            {effects.map((e) => {
+            {effects.map(e => {
               const on = activeEffects.includes(e.ref)
               return (
                 <SegmentedOption
@@ -423,7 +423,7 @@ export function PlayMechUnit({
               )
             })}
           </Segmented>
-          {effects.map((e) => (
+          {effects.map(e => (
             <EffectLine key={e.ref} effect={e} />
           ))}
         </>
@@ -432,7 +432,7 @@ export function PlayMechUnit({
         <div style={CHIPS}>
           <span style={RANGE_LABEL}>{playCopy('range')}</span>
           <Segmented label={playCopy('range')} size="compact">
-            {RANGE_BANDS.map((band) => (
+            {RANGE_BANDS.map(band => (
               <SegmentedOption
                 key={band}
                 pressed={range === band}
@@ -473,7 +473,7 @@ function EffectLine({ effect }: { effect: ActivatableEffect }) {
       ? SalvageUnionReference.Abilities.getBySlug(effect.ref)
       : resolveInstalledRef(effect.ref)
   const entityRef = record ? toEntityModel(record as never).ref : undefined
-  const facts = [effect.summary, effect.cost].filter((f) => f !== null).join(' · ')
+  const facts = [effect.summary, effect.cost].filter(f => f !== null).join(' · ')
   return (
     <Text variant="note">
       <Mention entityRef={entityRef}>{effect.name}</Mention>
@@ -504,7 +504,7 @@ export function PlayCrawlerUnit({
   live,
   downtime,
   onOpenSheet,
-  store = useUnits,
+  store = useUnits
 }: PlayCrawlerUnitProps) {
   const sp = hullGauge(crawler)
   const tl = crawler.techLevel
@@ -576,7 +576,7 @@ export function PlayCrawlerUnit({
 export function PlayHangarMech({
   name,
   chassis,
-  note,
+  note
 }: {
   name: string
   chassis: string | null

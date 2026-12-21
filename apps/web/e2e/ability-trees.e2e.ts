@@ -16,25 +16,25 @@ test.use({ account: 'anonymous' })
 test.describe.configure({ retries: 0 })
 
 test('every ability tree is its own column, three across at most', { tag: '@pr' }, async ({
-  page,
+  page
 }) => {
   test.setTimeout(5 * 60_000)
   await expectCorpusClean(page, 'ability-trees', () => findAbilityTrees(page), {
     routes: corpusRoutes('ability-trees'),
     widths: ['page', 1024, 'phone'],
     draws: '.su-ability-track',
-    message: 'ability trees off their columns',
+    message: 'ability trees off their columns'
   })
 })
 
 test("every Starter pilot dashboard lists its class's trees whole, one track each", {
-  tag: '@pr',
+  tag: '@pr'
 }, async ({ page }) => {
   test.setTimeout(5 * 60_000)
   await expectCorpusClean(page, 'dash-trees', () => findDashTrees(page), {
     routes: corpusRoutes('dash-trees'),
     widths: ['page', 1024, 'phone'],
     draws: DASH_TREE_SELECTORS.tree,
-    message: 'dashboard ability trees not whole',
+    message: 'dashboard ability trees not whole'
   })
 })

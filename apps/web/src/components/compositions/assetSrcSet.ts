@@ -21,7 +21,7 @@ export function assetSrcSetFor(masterUrl: string | undefined): string | undefine
   // with none is treated as `1x` and competes with the `w` set. The master stays
   // on `src`, which is what a browser uses when no candidate fits and what a
   // `srcset`-blind client gets.
-  return ASSET_RENDER_WIDTHS.map(
-    (width) => `${assetDerivativeUrl(masterUrl, width)} ${width}w`
-  ).join(', ')
+  return ASSET_RENDER_WIDTHS.map(width => `${assetDerivativeUrl(masterUrl, width)} ${width}w`).join(
+    ', '
+  )
 }

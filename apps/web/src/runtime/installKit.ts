@@ -6,5 +6,5 @@
  * fetches those only when a browser makes the offer.
  */
 export function holdInstallOffer(event: Event): Promise<void> {
-  return import('kithtown/ui/install-prompt').then((kit) => kit.holdInstallOffer(event))
+  return import('kithtown/ui/install-prompt').then(kit => kit.holdInstallOffer(event))
 }

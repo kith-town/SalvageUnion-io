@@ -34,7 +34,7 @@ describe('soloVitalsStep', () => {
       { currentHeat: 0 },
       null,
       1000,
-      (t) => t === 'Heat 6→0'
+      t => t === 'Heat 6→0'
     )
     expect(open).toBeNull()
   })

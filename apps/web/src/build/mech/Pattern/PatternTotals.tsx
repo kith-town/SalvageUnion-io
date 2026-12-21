@@ -17,18 +17,18 @@ const ROW = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 /** A count and, over its cap, the mark: kept together where the line wraps. */
 const COUNT = {
   alignItems: 'center',
   display: 'inline-flex',
-  gap: tokens.space[4],
+  gap: tokens.space[4]
 } satisfies CSSProperties
 
 export function PatternTotals({
-  unit,
+  unit
 }: {
   unit: Pick<MechPattern, 'chassisRef' | 'systems' | 'modules'>
 }) {

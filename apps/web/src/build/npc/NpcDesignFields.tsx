@@ -12,7 +12,7 @@ import {
   addNpcAction,
   addNpcTrait,
   toggleNpcAction,
-  toggleNpcTrait,
+  toggleNpcTrait
 } from '../../lib/wizard/npcFormState'
 import { npcCopy } from '../../messages/build-npc'
 import { ActionPick, TraitPick } from './NpcPickRows'
@@ -23,7 +23,7 @@ import { LIST, NPC_NAME_ID, PENCIL } from './npcStyles.model'
 export function NpcStatsFields({
   form,
   onChange,
-  onLeave,
+  onLeave
 }: {
   form: NpcFormState
   onChange: (patch: Partial<NpcFormState>) => void
@@ -37,7 +37,7 @@ export function NpcStatsFields({
           id="npc-hp"
           inputMode="numeric"
           value={form.hitPoints}
-          onChange={(e) => onChange({ hitPoints: e.target.value.replace(/[^0-9]/g, '') })}
+          onChange={e => onChange({ hitPoints: e.target.value.replace(/[^0-9]/g, '') })}
           onBlur={onLeave}
           style={PENCIL}
         />
@@ -46,7 +46,7 @@ export function NpcStatsFields({
         <Select
           id="npc-damage-type"
           value={form.damageType}
-          onChange={(e) => onChange({ damageType: e.target.value === 'SP' ? 'SP' : 'HP' })}
+          onChange={e => onChange({ damageType: e.target.value === 'SP' ? 'SP' : 'HP' })}
           style={PENCIL}
         >
           <option value="HP">{npcCopy('hp')}</option>
@@ -59,7 +59,7 @@ export function NpcStatsFields({
           inputMode="numeric"
           placeholder="–"
           value={form.bioSalvageValue}
-          onChange={(e) => onChange({ bioSalvageValue: e.target.value.replace(/[^0-9]/g, '') })}
+          onChange={e => onChange({ bioSalvageValue: e.target.value.replace(/[^0-9]/g, '') })}
           onBlur={onLeave}
           style={PENCIL}
         />
@@ -71,7 +71,7 @@ export function NpcStatsFields({
 /** The reference actions and traits this NPC carries (D6). */
 export function NpcActionsFields({
   form,
-  onChange,
+  onChange
 }: {
   form: NpcFormState
   onChange: (update: (prev: NpcFormState) => NpcFormState) => void
@@ -82,30 +82,30 @@ export function NpcActionsFields({
         <EmptyState variant="quiet" body={npcCopy('noActionsYetAnNpc')} />
       ) : (
         <ul style={LIST} aria-label={npcCopy('actionsAndTraits')}>
-          {form.offeredActions.map((slug) => (
+          {form.offeredActions.map(slug => (
             <ActionPick
               key={slug}
               slug={slug}
               carried={form.actions.includes(slug)}
-              onToggle={(carried) => onChange((prev) => toggleNpcAction(prev, slug, carried))}
+              onToggle={carried => onChange(prev => toggleNpcAction(prev, slug, carried))}
             />
           ))}
-          {form.offeredTraits.map((trait) => (
+          {form.offeredTraits.map(trait => (
             <TraitPick
               key={trait.type}
               type={trait.type}
               amount={trait.amount}
-              carried={form.traits.some((t) => t.type === trait.type)}
-              onToggle={(carried) => onChange((prev) => toggleNpcTrait(prev, trait.type, carried))}
+              carried={form.traits.some(t => t.type === trait.type)}
+              onToggle={carried => onChange(prev => toggleNpcTrait(prev, trait.type, carried))}
             />
           ))}
         </ul>
       )}
       <ReferenceAdder
         carriedActions={form.offeredActions}
-        carriedTraits={form.offeredTraits.map((t) => t.type)}
-        onAction={(slug) => onChange((prev) => addNpcAction(prev, slug))}
-        onTrait={(type) => onChange((prev) => addNpcTrait(prev, type))}
+        carriedTraits={form.offeredTraits.map(t => t.type)}
+        onAction={slug => onChange(prev => addNpcAction(prev, slug))}
+        onTrait={type => onChange(prev => addNpcTrait(prev, type))}
       />
     </>
   )
@@ -114,7 +114,7 @@ export function NpcActionsFields({
 /** The one field an NPC must have: its name. */
 export function NpcNameField({
   form,
-  onChange,
+  onChange
 }: {
   form: NpcFormState
   onChange: (patch: Partial<NpcFormState>) => void
@@ -124,7 +124,7 @@ export function NpcNameField({
       <Input
         id={NPC_NAME_ID}
         value={form.name}
-        onChange={(e) => onChange({ name: e.target.value })}
+        onChange={e => onChange({ name: e.target.value })}
         style={PENCIL}
       />
     </Field>
@@ -135,7 +135,7 @@ export function NpcNameField({
 export function NpcIdentityFields({
   form,
   onChange,
-  withName = true,
+  withName = true
 }: {
   form: NpcFormState
   onChange: (patch: Partial<NpcFormState>) => void
@@ -149,7 +149,7 @@ export function NpcIdentityFields({
           id="npc-position"
           placeholder={npcCopy('theirRoleUnionQuartermasterRaider')}
           value={form.position}
-          onChange={(e) => onChange({ position: e.target.value })}
+          onChange={e => onChange({ position: e.target.value })}
           style={PENCIL}
         />
       </Field>
@@ -159,7 +159,7 @@ export function NpcIdentityFields({
           rows={3}
           placeholder={npcCopy('whatTheyLookLikeAnd')}
           value={form.description}
-          onChange={(e) => onChange({ description: e.target.value })}
+          onChange={e => onChange({ description: e.target.value })}
           style={PENCIL}
         />
       </Field>
@@ -167,7 +167,7 @@ export function NpcIdentityFields({
         <Input
           id="npc-keepsake"
           value={form.keepsake}
-          onChange={(e) => onChange({ keepsake: e.target.value })}
+          onChange={e => onChange({ keepsake: e.target.value })}
           style={PENCIL}
         />
       </Field>
@@ -175,7 +175,7 @@ export function NpcIdentityFields({
         <Input
           id="npc-motto"
           value={form.motto}
-          onChange={(e) => onChange({ motto: e.target.value })}
+          onChange={e => onChange({ motto: e.target.value })}
           style={PENCIL}
         />
       </Field>

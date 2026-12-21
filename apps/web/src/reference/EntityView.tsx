@@ -76,7 +76,7 @@ export function EntityView({ item, schemaId, pattern, sideLinks }: EntityViewPro
     )
   }
   const nameRefs = nameRefsFor(item, [
-    cardText(<EntityCardStatic item={item} pattern={pattern} pageRefs={pageRefs} />),
+    cardText(<EntityCardStatic item={item} pattern={pattern} pageRefs={pageRefs} />)
   ])
 
   // The stand-in is the card the island draws, with the same names linked.
@@ -91,7 +91,7 @@ export function EntityView({ item, schemaId, pattern, sideLinks }: EntityViewPro
         preloadSchemas: getSchemaPreloadList(schemaId),
         pageRefs,
         nameRefs,
-        sideLinks,
+        sideLinks
       }}
     >
       <EntityCardStatic

@@ -45,5 +45,5 @@ export const atomsCopy = messages({
   ctrlK: 'Ctrl K',
   installedItems: 'Installed items',
   pinnedByHand: 'pinned by hand',
-  overriddenTo: '{sum}; overridden to {value}',
+  overriddenTo: '{sum}; overridden to {value}'
 })

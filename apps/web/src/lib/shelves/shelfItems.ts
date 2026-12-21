@@ -68,7 +68,7 @@ const WHO = {
   link: buildShelvesCopy('sharedByLink'),
   me: buildShelvesCopy('onlyMe'),
   mediator: buildShelvesCopy('onlyTheMediator'),
-  table: buildShelvesCopy('theTable'),
+  table: buildShelvesCopy('theTable')
 } as const
 
 /** The class a pilot is, by the name the book gives it. */
@@ -118,7 +118,7 @@ export function gameRelation(
 ): ShelfRelation[] {
   const gameId = entity.gameId
   if (typeof gameId !== 'string') return []
-  const game = games?.find((g) => g._id === gameId)
+  const game = games?.find(g => g._id === gameId)
   return [{ key: 'game', label: 'Game', value: game?.name ?? 'A Game', href: gamePath(gameId) }]
 }
 
@@ -141,7 +141,7 @@ export function crewLinked(args: {
 }): LinkedUnit[] {
   const { kind, id } = args
   const link = args.softLinks.find(
-    (l) => l.type === 'mech-to-pilot' && (kind === 'pilot' ? l.to.id : l.from.id) === id
+    l => l.type === 'mech-to-pilot' && (kind === 'pilot' ? l.to.id : l.from.id) === id
   )
   if (link === undefined) return []
   const other = kind === 'pilot' ? 'mech' : 'pilot'
@@ -153,8 +153,8 @@ export function crewLinked(args: {
       id: otherId,
       name,
       href: sheetPath(other, otherId),
-      readings: args.readings?.get(otherId),
-    }),
+      readings: args.readings?.get(otherId)
+    })
   ]
 }
 
@@ -165,9 +165,7 @@ export function crawlerChips(args: {
 }): ShelfChip[] {
   const { crawler } = args
   const game =
-    typeof crawler.gameId === 'string'
-      ? args.games?.find((g) => g._id === crawler.gameId)
-      : undefined
+    typeof crawler.gameId === 'string' ? args.games?.find(g => g._id === crawler.gameId) : undefined
   return game?.mediator ? [{ key: 'role', label: buildShelvesCopy('youMediate') }] : []
 }
 
@@ -190,7 +188,7 @@ function patternWho(sharing: PatternSharing, games: readonly ShelfGame[] | undef
   if (sharing.visibility === 'link') return WHO.link
   if (sharing.visibility !== 'game') return WHO.me
   if (games === undefined) return buildShelvesCopy('sharedWithACrew')
-  const game = games.find((g) => g._id === sharing.gameId)
+  const game = games.find(g => g._id === sharing.gameId)
   return game === undefined ? WHO.me : buildShelvesCopy('sharedWith', { game: game.name })
 }
 

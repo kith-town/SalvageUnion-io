@@ -62,7 +62,7 @@ import {
   parseTsx,
   stringValues,
   unwrap,
-  walk,
+  walk
 } from '../lib/jsxTree'
 import type { Exemption, Finding, Rule, RuleSet } from '../lib/ruleEngine'
 import { isExempt, listFiles } from '../lib/ruleEngine'
@@ -98,16 +98,16 @@ const EXEMPTIONS: Exemption[] = []
 type Corpus = { files: TsxFile[] }
 
 const isTest = (rel: string) => rel.split('/').includes('__tests__') || /\.test\.tsx$/.test(rel)
-const inEntityDirs = (rel: string) => ENTITY_DIRS.some((d) => rel.startsWith(d))
-const inFormLayer = (rel: string) => FORM_LAYER.some((d) => rel.startsWith(d))
+const inEntityDirs = (rel: string) => ENTITY_DIRS.some(d => rel.startsWith(d))
+const inFormLayer = (rel: string) => FORM_LAYER.some(d => rel.startsWith(d))
 
 function sourceFiles(root: string): string[] {
-  return listFiles(root, [SRC], ['.tsx']).filter((rel) => !isTest(rel))
+  return listFiles(root, [SRC], ['.tsx']).filter(rel => !isTest(rel))
 }
 
 function corpus(root: string): Corpus {
   return {
-    files: sourceFiles(root).map((rel) => parseTsx(rel, readFileSync(join(root, rel), 'utf8'))),
+    files: sourceFiles(root).map(rel => parseTsx(rel, readFileSync(join(root, rel), 'utf8')))
   }
 }
 
@@ -216,7 +216,7 @@ function pagePresentation(element: Node): boolean {
   const attr = attribute(element, 'presentation')
   if (!attr) return false
   const { values, open } = stringValues(attributeValue(attr))
-  return !open && values.length > 0 && values.every((v) => v === 'page')
+  return !open && values.length > 0 && values.every(v => v === 'page')
 }
 
 /**
@@ -258,7 +258,7 @@ function dialogPortalCall(node: Node): boolean {
 }
 
 const inPortal = (ancestors: readonly Node[], portals: ReadonlySet<string>) =>
-  ancestors.some((a) => (a.type === 'JSXElement' && portalled(a, portals)) || dialogPortalCall(a))
+  ancestors.some(a => (a.type === 'JSXElement' && portalled(a, portals)) || dialogPortalCall(a))
 
 /** Components that draw a `*.Portal` or call `createPortal`: the dialogs and popups. */
 function portalComponents(c: Corpus): Set<string> {
@@ -334,7 +334,7 @@ function titledComponents(c: Corpus): TitledComponents {
           file,
           component,
           element: node,
-          guarded: onPageGuarded(node, ancestors, file),
+          guarded: onPageGuarded(node, ancestors, file)
         })
       }
       return undefined
@@ -375,7 +375,7 @@ function slotElements(expr: Node, file: TsxFile, portals: ReadonlySet<string>): 
   const visit = (n: Node) => {
     if (seen.has(n)) return
     seen.add(n)
-    walk(n, (node) => {
+    walk(n, node => {
       if (node.type === 'JSXElement') {
         if (portalled(node, portals)) return false
         out.push(node)
@@ -459,7 +459,7 @@ function scanHeadOnly(c: Corpus, known: TitledComponents): Finding[] {
 // ── N3: nested cards only at level 1 ────────────────────────────────────────
 
 function scanNestedCardLevel(c: Corpus, known: TitledComponents): Finding[] {
-  const file = c.files.find((f) => f.rel === NESTED_GROUPS)
+  const file = c.files.find(f => f.rel === NESTED_GROUPS)
   if (!file || isExempt(EXEMPTIONS, file.rel, 'nested-card-level')) return []
   const out: Finding[] = []
   walk(file.program, (node, ancestors) => {
@@ -470,7 +470,7 @@ function scanNestedCardLevel(c: Corpus, known: TitledComponents): Finding[] {
     out.push({
       file: file.rel,
       line: file.lineOf(node.start),
-      detail: `a NestedCard drawn below level 1 (in ${componentOf(ancestors) ?? 'module scope'})`,
+      detail: `a NestedCard drawn below level 1 (in ${componentOf(ancestors) ?? 'module scope'})`
     })
     return undefined
   })
@@ -487,29 +487,29 @@ const RULES: NestingRule[] = [
     mode: 'zero',
     rule: 'ruleset §5 N2 (EDL E3, E6): only a Mini draws an entity as its head alone; inside an entity, a nested entity is a Mini',
     fix: 'Follow N2: draw the head as a Mini (`<Entity size="mini">`); the adapter (ReferenceEntityCard) never draws a Compact. A Compact belongs at level 1 only, under `onPage` (N1).',
-    scan: scanHeadOnly,
+    scan: scanHeadOnly
   },
   {
     id: 'no-titled-box',
     mode: 'zero',
     rule: 'ruleset §5 N5: no titled box (TitledBox, Inset, InfoCutout, RecoveryPanel, a labelled Callout) inside an entity',
     fix: "Follow N5: a section of the parent is a Slab over its content (When Damaged, the Crawler Hold); a note is an unlabelled Callout; a nested entity is a contentful Mini (N3). On the entity's own Page, level 1, a block may stay titled under `onPage`.",
-    scan: scanTitledBoxes,
+    scan: scanTitledBoxes
   },
   {
     id: 'nested-card-level',
     mode: 'zero',
     rule: "ruleset §5 N3 (N1): InlineActions and the nested groups draw a NestedCard only for a Page's children, level 1",
     fix: 'Follow N3: below level 1 a nested action or entity is a (contentful) Mini. Return the Minis first (`if (nestsMinis(host)) return …`) and draw the NestedCard only after, for a Page.',
-    scan: scanNestedCardLevel,
+    scan: scanNestedCardLevel
   },
   {
     id: 'named-block',
     mode: 'zero',
     rule: "hard rule R18: a named rules block (When Damaged) renders through one component; only it reads the block's field",
     fix: "Follow R18: draw the block through its renderer (`WhenDamaged`), and where the text is needed for anything else (a prose filter), ask the renderer's module for it (`damagedEffectOf`) instead of reading the field.",
-    scan: (_c, _known, root) => scanNamedBlocks(root, EXEMPTIONS),
-  },
+    scan: (_c, _known, root) => scanNamedBlocks(root, EXEMPTIONS)
+  }
 ]
 
 // ── preconditions ───────────────────────────────────────────────────────────
@@ -535,7 +535,7 @@ function preflight(root: string): void {
     'packages/game-domain': 'schemas and rules shared with the Worker and the bot; no components.',
     'packages/salvageunion-reference':
       'data, the ORM and the entity model the cards read; no components.',
-    'packages/gates': 'the gates themselves: the fixtures quote the shapes they forbid.',
+    'packages/gates': 'the gates themselves: the fixtures quote the shapes they forbid.'
   })
 }
 
@@ -552,8 +552,8 @@ export const entityNesting: RuleSet = {
     for (const rule of RULES) out[rule.id] = rule.scan(c, known, root)
     return out
   },
-  summary: (root) => {
+  summary: root => {
     const files = sourceFiles(root)
     return `${files.length} components, ${files.filter(inEntityDirs).length} in the entity trees`
-  },
+  }
 }

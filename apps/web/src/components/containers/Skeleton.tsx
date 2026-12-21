@@ -13,7 +13,7 @@ const CARD = {
   borderStyle: 'solid',
   borderWidth: borderWidth.pill,
   borderColor: color.ink15,
-  backgroundColor: color.paper,
+  backgroundColor: color.paper
 } satisfies CSSProperties
 
 const CARD_BAND = {
@@ -22,7 +22,7 @@ const CARD_BAND = {
   gap: space[8],
   backgroundColor: color.ink10,
   minHeight: '60px',
-  padding: `${space[8]} ${space[12]}`,
+  padding: `${space[8]} ${space[12]}`
 } satisfies CSSProperties
 
 /** Compact's frame (`entity/forms/Compact`): a paper plate with a hairline edge. */
@@ -32,7 +32,7 @@ const ROW = {
   borderWidth: borderWidth.chrome,
   borderColor: color.ink15,
   backgroundColor: color.paper,
-  padding: space[12],
+  padding: space[12]
 } satisfies CSSProperties
 
 const ROW_TITLE = { height: space[16], width: '40%' } satisfies CSSProperties
@@ -41,7 +41,7 @@ const ROW_SUB = {
   marginTop: space[8],
   height: space[12],
   width: '60%',
-  backgroundColor: color.ink5,
+  backgroundColor: color.ink5
 } satisfies CSSProperties
 
 const ROWS = {
@@ -50,7 +50,7 @@ const ROWS = {
   gap: space[12],
   margin: 0,
   padding: 0,
-  listStyle: 'none',
+  listStyle: 'none'
 } satisfies CSSProperties
 
 const CARD_BODY = { padding: space[8] } satisfies CSSProperties
@@ -113,7 +113,7 @@ function CardGhost() {
         <Ghost style={{ width: '25%', height: space[12], backgroundColor: color.ink15 }} />
       </div>
       <Stack gap={8} style={CARD_BODY}>
-        {BODY_LINES.map((width) => (
+        {BODY_LINES.map(width => (
           <Ghost key={width} style={{ height: space[12], width }} />
         ))}
       </Stack>

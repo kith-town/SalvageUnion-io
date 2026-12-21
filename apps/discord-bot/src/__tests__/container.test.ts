@@ -7,7 +7,7 @@ import {
   enforceContainerLimits,
   entityCard,
   toContainer,
-  V2_LIMIT,
+  V2_LIMIT
 } from '../container'
 
 const base: ContainerData = {
@@ -21,10 +21,10 @@ const base: ContainerData = {
       kind: 'buttons',
       buttons: [
         { kind: 'action', customId: 'su:roll:Core Mechanic', label: 'Roll again' },
-        { kind: 'link', url: 'https://salvageunion.io/roll-tables/', label: 'See table' },
-      ],
-    },
-  ],
+        { kind: 'link', url: 'https://salvageunion.io/roll-tables/', label: 'See table' }
+      ]
+    }
+  ]
 }
 
 describe('toContainer', () => {
@@ -37,7 +37,7 @@ describe('toContainer', () => {
 
   test('emits blocks in authored order with the right component types', () => {
     const json = toContainer(base)
-    expect(json.components.map((c) => c.type)).toEqual([10, 10, 14, 10, 1])
+    expect(json.components.map(c => c.type)).toEqual([10, 10, 14, 10, 1])
   })
 
   test('a link button carries a url and no custom_id', () => {
@@ -57,9 +57,9 @@ describe('toContainer', () => {
         {
           kind: 'section',
           text: ['**Aegis**'],
-          thumbnail: { url: 'https://assets.salvageunion.io/chassis/aegis.webp', description: 'A' },
-        },
-      ],
+          thumbnail: { url: 'https://assets.salvageunion.io/chassis/aegis.webp', description: 'A' }
+        }
+      ]
     })
     const section = json.components[0]
     if (section?.type !== 9) throw new Error('expected a section')
@@ -71,7 +71,7 @@ describe('toContainer', () => {
     // Discord's JSON.
     const payload = {
       flags: MessageFlags.IsComponentsV2,
-      components: [toContainer(base)],
+      components: [toContainer(base)]
     }
     expect(payload.flags).toBe(32768)
     expect(JSON.stringify(payload)).toContain('"accent_color":4949664')
@@ -90,8 +90,8 @@ describe('limit enforcement', () => {
       blocks: [
         { kind: 'text', content: 'a'.repeat(2000) },
         { kind: 'text', content: 'b'.repeat(2000) },
-        { kind: 'text', content: 'c'.repeat(2000) },
-      ],
+        { kind: 'text', content: 'c'.repeat(2000) }
+      ]
     }
     const out = enforceContainerLimits(fat)
     expect(containerTextLength(out)).toBeLessThanOrEqual(V2_LIMIT.totalText)
@@ -107,12 +107,12 @@ describe('limit enforcement', () => {
         { kind: 'text', content: 'b'.repeat(3000) },
         {
           kind: 'buttons',
-          buttons: [{ kind: 'action', customId: 'su:roll:X', label: 'Roll again' }],
-        },
-      ],
+          buttons: [{ kind: 'action', customId: 'su:roll:X', label: 'Roll again' }]
+        }
+      ]
     }
     const out = enforceContainerLimits(fat)
-    expect(out.blocks.some((b) => b.kind === 'buttons')).toBe(true)
+    expect(out.blocks.some(b => b.kind === 'buttons')).toBe(true)
     expect(containerTextLength(out)).toBeLessThanOrEqual(V2_LIMIT.totalText)
   })
 
@@ -121,12 +121,12 @@ describe('limit enforcement', () => {
       kind: 'select' as const,
       customId: 'su:open:chassis::kelpie::sifter',
       placeholder: 'Open a linked entry',
-      options: [{ label: 'Floodlights', value: 'systems::floodlights' }],
+      options: [{ label: 'Floodlights', value: 'systems::floodlights' }]
     }
     expect(containerComponentCount({ accent: 0, blocks: [menu] })).toBe(3)
     const out = enforceContainerLimits({
       accent: 0,
-      blocks: [{ kind: 'text', content: 'a'.repeat(5000) }, menu],
+      blocks: [{ kind: 'text', content: 'a'.repeat(5000) }, menu]
     })
     expect(out.blocks).toContainEqual(menu)
   })
@@ -139,9 +139,9 @@ describe('limit enforcement', () => {
           kind: 'select',
           customId: 'su:open:x',
           placeholder: 'Open a linked entry',
-          options: Array.from({ length: 30 }, (_, i) => ({ label: `E${i}`, value: `v${i}` })),
-        },
-      ],
+          options: Array.from({ length: 30 }, (_, i) => ({ label: `E${i}`, value: `v${i}` }))
+        }
+      ]
     })
     const row = json.components[0] as {
       type: number
@@ -156,7 +156,7 @@ describe('limit enforcement', () => {
   test('a section takes at most three text blocks, per the builder predicate', () => {
     const out = enforceContainerLimits({
       accent: 0,
-      blocks: [{ kind: 'section', text: ['a', 'b', 'c', 'd', 'e'] }],
+      blocks: [{ kind: 'section', text: ['a', 'b', 'c', 'd', 'e'] }]
     })
     expect(out.blocks[0]?.kind === 'section' && out.blocks[0].text).toHaveLength(3)
   })
@@ -178,8 +178,8 @@ describe('entityCard', () => {
     fields: [
       { name: 'SP', value: '8/12', inline: true },
       { name: 'Heat', value: '3/6', inline: true },
-      { name: 'Systems — 1', value: 'Armour Plating' },
-    ],
+      { name: 'Systems — 1', value: 'Armour Plating' }
+    ]
   }
 
   test('renders heading, prose, fields, then a rule and the family footer', () => {
@@ -196,9 +196,9 @@ describe('entityCard', () => {
         {
           kind: 'text',
           content:
-            '-# [salvageunion.io](https://salvageunion.io) \\|\\| Rolls by [RANDSUM](https://randsum.dev)',
-        },
-      ],
+            '-# [salvageunion.io](https://salvageunion.io) \\|\\| Rolls by [RANDSUM](https://randsum.dev)'
+        }
+      ]
     })
   })
 
@@ -213,7 +213,7 @@ describe('entityCard', () => {
     expect(blocks[0]).toEqual({
       kind: 'section',
       text: ['## [Rustjaw](https://salvageunion.io/campaigns/g1)', '*Mule*'],
-      thumbnail: { url: art, description: 'Rustjaw' },
+      thumbnail: { url: art, description: 'Rustjaw' }
     })
     expect(blocks[1]).toEqual({ kind: 'text', content: '**SP** 8/12\n**Heat** 3/6' })
   })

@@ -12,7 +12,7 @@ import { mechFixture, pilotFixture } from '../../../components/__tests__/fixture
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
-  makeSoftLinkStoreMock,
+  makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { Sheet } from '../Sheet'
 
@@ -33,17 +33,17 @@ const cases = [
   {
     label: 'a Training Bay pilot',
     kind: 'pilot',
-    entity: pilotFixture({ id: 'p-shelf', name: 'Yara' }),
+    entity: pilotFixture({ id: 'p-shelf', name: 'Yara' })
   },
   {
     label: 'a Game pilot',
     kind: 'pilot',
-    entity: pilotFixture({ id: 'p-game', name: 'Yara', gameId: 'game-a' }),
+    entity: pilotFixture({ id: 'p-game', name: 'Yara', gameId: 'game-a' })
   },
   {
     label: 'a Training Bay mech',
     kind: 'mech',
-    entity: mechFixture({ id: 'm-shelf', name: 'Rig', chassisRef: 'iron-mongrel' }),
+    entity: mechFixture({ id: 'm-shelf', name: 'Rig', chassisRef: 'iron-mongrel' })
   },
   {
     label: 'a Game mech',
@@ -52,9 +52,9 @@ const cases = [
       id: 'm-game',
       name: 'Rig',
       chassisRef: 'iron-mongrel',
-      gameId: 'game-a',
-    }),
-  },
+      gameId: 'game-a'
+    })
+  }
 ] as const
 
 describe('Live Sheet — no Play launcher', () => {

@@ -23,13 +23,13 @@ test('every search field on a phone spans its line', { tag: '@pr' }, async ({ pa
     routes: corpusRoutes('search'),
     widths: WIDTHS,
     draws: '.su-search-field:visible',
-    message: 'search fields narrower than their line on a phone',
+    message: 'search fields narrower than their line on a phone'
   })
 })
 
 for (const viewport of [DESIGN_VIEWPORTS.phone, { width: 600, height: 900 }]) {
   test(`the header's search spans its line at ${viewport.width}px`, { tag: '@pr' }, async ({
-    page,
+    page
   }) => {
     await page.setViewportSize(viewport)
     await page.goto(corpusRoutes('search')[0]?.path ?? '/chassis/', { waitUntil: 'networkidle' })

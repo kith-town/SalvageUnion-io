@@ -36,7 +36,7 @@ test.use({ account: 'anonymous' })
  */
 
 test('a signed-out visitor is asked to sign in, and what they build then is saved', async ({
-  page,
+  page
 }, testInfo) => {
   await openApp(page, '/')
 

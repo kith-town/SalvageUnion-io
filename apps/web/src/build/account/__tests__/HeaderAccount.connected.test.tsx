@@ -22,7 +22,7 @@ import { installServerMocks, setQueryAnswers } from '../../../components/__tests
 import {
   accountAnswers,
   accountApiStub,
-  resetAccountApi,
+  resetAccountApi
 } from '../../../lib/account/__tests__/accountApiStub'
 
 let authed = true
@@ -37,8 +37,8 @@ const serverMocks = await installServerMocks({
   authReact: { useSession: () => ({ isAuthenticated: authed, isLoading: false }) },
   also: {
     '../../lib/auth/session': () => ({ signIn, signOut }),
-    '../../lib/account/accountApi': accountApiStub,
-  },
+    '../../lib/account/accountApi': accountApiStub
+  }
 })
 
 const { HeaderActions, HeaderDrawerAccount, HeaderMobileActions } = await import('../HeaderAccount')
@@ -81,7 +81,7 @@ async function openMenu(trigger: HTMLElement): Promise<HTMLElement> {
 async function choose(menu: HTMLElement, name: string): Promise<void> {
   await act(async () => {
     fireEvent.click(within(menu).getByRole('menuitem', { name }))
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise(resolve => setTimeout(resolve, 0))
   })
 }
 
@@ -121,7 +121,7 @@ describe('signed in and connected', () => {
     expect(
       within(menu)
         .getAllByRole('menuitem')
-        .map((item) => item.textContent)
+        .map(item => item.textContent)
     ).toEqual([
       'Your Games',
       'Training Bay',
@@ -129,7 +129,7 @@ describe('signed in and connected', () => {
       'Sign out',
       'About',
       'Changelog',
-      'Suggest or report',
+      'Suggest or report'
     ])
   })
 

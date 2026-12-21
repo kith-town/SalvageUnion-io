@@ -31,7 +31,7 @@ function SurfaceProbe({ id }: { id: string }) {
 const PANES = [
   { value: 'centre', label: 'Centre', column: 'centre', node: <SurfaceProbe id="centre" /> },
   { value: 'start', label: 'Start', column: 'start', node: <SurfaceProbe id="start" /> },
-  { value: 'end', label: 'End', column: 'end', node: <SurfaceProbe id="end" /> },
+  { value: 'end', label: 'End', column: 'end', node: <SurfaceProbe id="end" /> }
 ] as const
 
 const frame = (wide = true, sheet?: ReactNode) => (
@@ -80,7 +80,7 @@ describe('PlayFrame — one layout, its panes regions from `lg` and tabs below i
     expect(hasTabRow()).toBe(false)
     expect(queryByTestId('pinned')).toBeNull()
     // In the columns' reading order, whatever the tabs' order.
-    const order = [...document.querySelectorAll('.su-play-pane')].map((p) => p.id.split('-').at(-1))
+    const order = [...document.querySelectorAll('.su-play-pane')].map(p => p.id.split('-').at(-1))
     // The kit's order: the main area, the column to its right, the row under both.
     expect(order).toEqual(['centre', 'start', 'end'])
   })
@@ -91,11 +91,11 @@ describe('PlayFrame — one layout, its panes regions from `lg` and tabs below i
     await (container.querySelector('st-live') as { updateComplete?: Promise<unknown> } | null)
       ?.updateComplete
     const tabs = getAllByRole('tab')
-    expect(tabs.map((t) => t.textContent)).toEqual(['Centre', 'Start', 'End'])
+    expect(tabs.map(t => t.textContent)).toEqual(['Centre', 'Start', 'End'])
     const panels = getAllByRole('tabpanel', { hidden: true })
     expect(panels).toHaveLength(3)
-    const open = panels.filter((p) => !p.hidden && !p.hasAttribute('data-live-shut'))
-    expect(open.map((p) => p.getAttribute('aria-labelledby'))).toEqual([tabs[0]?.id ?? ''])
+    const open = panels.filter(p => !p.hidden && !p.hasAttribute('data-live-shut'))
+    expect(open.map(p => p.getAttribute('aria-labelledby'))).toEqual([tabs[0]?.id ?? ''])
     expect(tabs[0]?.getAttribute('aria-controls')).toBe(open[0]?.id ?? '')
     expect(getByRole('tab', { name: 'Centre' }).getAttribute('aria-selected')).toBe('true')
   })
@@ -141,7 +141,7 @@ describe('PlayFrame — each tab keeps its scroll (r6 A10)', () => {
     const host = container.querySelector('st-live')
     expect(host?.getAttribute('open') ?? (host as { open?: string } | null)?.open).toBe('start')
     const marked = [...container.querySelectorAll<HTMLElement>('[data-live-name]')]
-    expect(marked.map((p) => p.dataset.liveName).sort()).toEqual(PANES.map((p) => p.value).sort())
+    expect(marked.map(p => p.dataset.liveName).sort()).toEqual(PANES.map(p => p.value).sort())
     for (const pane of marked) expect(pane.dataset.liveTab).toBeTruthy()
   })
 })
@@ -200,8 +200,8 @@ describe('PlayFrame — a skip link is the screen’s first Tab stop', () => {
             <button type="button" data-first>
               Use
             </button>
-          ),
-        },
+          )
+        }
       ]}
       tab="centre"
       onTab={onTab}
@@ -213,7 +213,7 @@ describe('PlayFrame — a skip link is the screen’s first Tab stop', () => {
 
   test('it comes before the bar, opens its pane and lands on the pane’s first control', async () => {
     const opened: string[] = []
-    const { getByRole, container } = render(skipping((tab) => opened.push(tab)))
+    const { getByRole, container } = render(skipping(tab => opened.push(tab)))
     const link = getByRole('link', { name: 'Skip to actions' })
     expect(container.querySelector('a, button')).toBe(link)
     act(() => link.click())

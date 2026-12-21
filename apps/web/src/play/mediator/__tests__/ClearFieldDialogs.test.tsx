@@ -40,7 +40,7 @@ describe('End offers to clear the field (MD-19)', () => {
 
   test('leaving the Opposition on the field is the default', async () => {
     const ended: boolean[] = []
-    const dialog = open(async (clear) => {
+    const dialog = open(async clear => {
       ended.push(clear)
     })
     expect(
@@ -52,7 +52,7 @@ describe('End offers to clear the field (MD-19)', () => {
 
   test('choosing Clear the field ends and clears, naming what goes', async () => {
     const ended: boolean[] = []
-    const dialog = open(async (clear) => {
+    const dialog = open(async clear => {
       ended.push(clear)
     })
     await click(dialog.getByRole('radio', { name: 'Clear the field (removes 1 unit)' }))

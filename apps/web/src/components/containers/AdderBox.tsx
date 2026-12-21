@@ -9,14 +9,14 @@ const BOX = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: space[8],
-  padding: space[12],
+  padding: space[12]
 } satisfies CSSProperties
 
 /** A label's place beside its field. */
 const FIELD = {
   alignItems: 'center',
   display: 'flex',
-  gap: space[4],
+  gap: space[4]
 } satisfies CSSProperties
 
 type AdderBoxProps = {

@@ -78,5 +78,5 @@ export const buildAccountCopy = messages({
   signInToDownload: 'Sign in again to download your data.',
   dataNotGathered:
     'Your data couldn’t be gathered just now. Try Download my data again in a minute.',
-  signInWithDiscord: 'Sign in',
+  signInWithDiscord: 'Sign in'
 })

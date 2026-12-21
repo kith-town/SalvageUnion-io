@@ -12,7 +12,7 @@ import {
   draftStorage,
   readWizardDraft,
   useWizardDraftSync,
-  wizardDraftKey,
+  wizardDraftKey
 } from '../wizardDraft'
 
 type Form = { name: string; items: string[] }

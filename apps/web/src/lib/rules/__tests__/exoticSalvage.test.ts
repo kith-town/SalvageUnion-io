@@ -10,7 +10,7 @@ import {
   hasExotic,
   naniteProcessingGate,
   processNanites,
-  tradeExotic,
+  tradeExotic
 } from '../exoticSalvage'
 
 /** A d20 that rolls `rolls` in turn. */
@@ -33,11 +33,11 @@ describe('tradeExotic', () => {
     expect(tradeExotic({ bio: 3, tl1: 1 }, 'bio', 2)).toEqual({
       pool: { bio: 1, tl1: 3 },
       tl: 1,
-      scrap: 2,
+      scrap: 2
     })
     expect(tradeExotic({ inertNanites: 1 }, 'inertNanites', 1)?.pool).toEqual({
       inertNanites: 0,
-      tl1: 1,
+      tl1: 1
     })
   })
 
@@ -68,19 +68,19 @@ describe('processNanites (False Flag p.66)', () => {
       processed: 0,
       found: 0,
       rolls: [],
-      pool: { inertNanites: 0, activeNanites: 0 },
+      pool: { inertNanites: 0, activeNanites: 0 }
     })
   })
 
   it('needs an Intact Nanite Processing Bay', () => {
     expect(naniteProcessingGate({ crawlerBays: [] }).present).toBe(false)
     const damaged = {
-      crawlerBays: [{ bayRef: 'nanite-processing-bay', condition: 'damaged' as const }],
+      crawlerBays: [{ bayRef: 'nanite-processing-bay', condition: 'damaged' as const }]
     }
     expect(naniteProcessingGate(damaged)).toEqual({
       present: true,
       damaged: true,
-      operational: false,
+      operational: false
     })
   })
 })

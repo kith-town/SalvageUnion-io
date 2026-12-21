@@ -66,7 +66,7 @@ export type Notice = StackedNotice & {
 export function NoticeStack({
   notices,
   fixed = false,
-  offline,
+  offline
 }: {
   notices: readonly Notice[]
   /** A Play screen's strip: one height, the list opened below it (r6 A1, r7 A1). */
@@ -78,7 +78,7 @@ export function NoticeStack({
   if (NOTICE_LAYOUT === 'lines') {
     return (
       <>
-        {stackNotices(notices).map((notice) => (
+        {stackNotices(notices).map(notice => (
           <NoticeStrip
             key={notice.key}
             notice={notice}
@@ -93,8 +93,8 @@ export function NoticeStack({
   const { top, rest } = shownNotices(notices)
   if (top === null) return null
   // End my turn stays on the strip under whatever leads it (r6 A13).
-  const carried = rest.find((notice) => notice.carry !== undefined)
-  const clearable = [top, ...rest].filter((notice) => clearOf(notice) !== undefined)
+  const carried = rest.find(notice => notice.carry !== undefined)
+  const clearable = [top, ...rest].filter(notice => clearOf(notice) !== undefined)
   const more =
     rest.length === 0 ? null : (
       <>
@@ -137,7 +137,7 @@ export function NoticeStack({
       />
       {open && rest.length > 0 && (
         <div className="su-table-notices__more">
-          {rest.map((notice) => (
+          {rest.map(notice => (
             <NoticeStrip key={notice.key} notice={notice} />
           ))}
         </div>
@@ -164,7 +164,7 @@ function NoticeStrip({
   more,
   line = false,
   offline,
-  id,
+  id
 }: {
   notice: Notice
   /** Another notice's strip-wide controls (End my turn), kept on this one. */
@@ -197,7 +197,7 @@ function NoticeStrip({
         <details
           className="su-table-notice__words"
           open={whole}
-          onToggle={(event) => setWhole(event.currentTarget.open)}
+          onToggle={event => setWhole(event.currentTarget.open)}
         >
           <summary className="su-table-notice__text">{words}</summary>
         </details>
@@ -216,7 +216,7 @@ function NoticeStrip({
           <Button
             size="compact"
             aria-label={playCopy(severity === 'heed' ? 'gotItWhat' : 'dismissWhat', {
-              what: notice.title,
+              what: notice.title
             })}
             onClick={clear}
           >

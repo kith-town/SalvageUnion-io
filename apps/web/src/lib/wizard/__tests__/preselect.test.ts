@@ -8,7 +8,7 @@ import {
   preselectedCrawlerType,
   preselectedPattern,
   withMechPreselection,
-  withPreselection,
+  withPreselection
 } from '../preselect'
 
 describe('parseSlugParam', () => {
@@ -29,7 +29,7 @@ describe('preselectedChassis', () => {
   })
 
   test('a chassis the wizard never offers, or no chassis at all, is dropped', () => {
-    const tech2 = SalvageUnionReference.Chassis.all().find((c) => c.techLevel === 2)
+    const tech2 = SalvageUnionReference.Chassis.all().find(c => c.techLevel === 2)
     expect(tech2).toBeDefined()
     if (tech2) expect(preselectedChassis(getEntitySlug(tech2))).toBeUndefined()
     expect(preselectedChassis('not-a-chassis')).toBeUndefined()
@@ -44,7 +44,7 @@ describe('preselectedClassId', () => {
   })
 
   test('a class without core trees (advanced / hybrid) is dropped', () => {
-    const advanced = SalvageUnionReference.Classes.all().find((c) => !('coreTrees' in c))
+    const advanced = SalvageUnionReference.Classes.all().find(c => !('coreTrees' in c))
     expect(advanced).toBeDefined()
     if (advanced) expect(preselectedClassId(getEntitySlug(advanced))).toBeUndefined()
     expect(preselectedClassId('not-a-class')).toBeUndefined()

@@ -32,7 +32,7 @@ import {
   mechCreationBudget,
   PILOT_CREATION_ABILITY_PICKS,
   PILOT_CREATION_EQUIPMENT_PICKS,
-  pilotEquipmentPicksRemaining,
+  pilotEquipmentPicksRemaining
 } from '../creation'
 
 const CORE_CLASS_NAMES = ['Engineer', 'Hacker', 'Hauler', 'Salvager', 'Scout', 'Soldier'] as const
@@ -64,10 +64,10 @@ function allAbilities(): RefAbility[] {
 
 describe('isLegalCreationClass', () => {
   it('accepts exactly the six core classes', () => {
-    const legal = SalvageUnionReference.Classes.all().filter((c) =>
+    const legal = SalvageUnionReference.Classes.all().filter(c =>
       isLegalCreationClass('coreTrees' in c ? c.coreTrees : undefined)
     )
-    expect(legal.map((c) => c.name).sort()).toEqual([...CORE_CLASS_NAMES].sort())
+    expect(legal.map(c => c.name).sort()).toEqual([...CORE_CLASS_NAMES].sort())
   })
 
   it('rejects Advanced/Hybrid specialisation classes (no coreTrees)', () => {
@@ -96,7 +96,7 @@ describe('legalCreationAbilities', () => {
       expect(salvagerTrees).toContain(ability.tree)
     }
     // …one per core tree (the 15 trees each contribute exactly one Level-1)…
-    expect(new Set(pool.map((a) => a.tree)).size).toBe(15)
+    expect(new Set(pool.map(a => a.tree)).size).toBe(15)
     // …and no Generic, Legendary, or advanced/hybrid-tree Level-1 leaks in.
     for (const ability of pool) {
       expect(ability.level === 'G' || ability.level === 'L').toBe(false)
@@ -108,7 +108,7 @@ describe('legalCreationAbilities', () => {
   it('a 3-tree core class gets exactly its 3 Level-1 abilities', () => {
     const pool = legalCreationAbilities(allAbilities(), coreTreesOf('Soldier'))
     expect(pool.length).toBe(3)
-    expect(pool.map((a) => String(a.tree)).sort()).toEqual(
+    expect(pool.map(a => String(a.tree)).sort()).toEqual(
       ['Gladiatorial Combat', 'Survivalist', 'Tactical Warfare'].sort()
     )
     for (const ability of pool) expect(ability.level).toBe(1)
@@ -121,7 +121,7 @@ describe('legalCreationAbilities', () => {
   it('excludes higher-level abilities of a legal core tree', () => {
     const engineerTrees = coreTreesOf('Engineer')
     const level2 = mustFind(
-      allAbilities().find((a) => a.tree === 'Mechanical Knowledge' && a.level === 2),
+      allAbilities().find(a => a.tree === 'Mechanical Knowledge' && a.level === 2),
       'Mechanical Knowledge level-2 ability'
     )
     expect(level2).toBeDefined()
@@ -131,7 +131,7 @@ describe('legalCreationAbilities', () => {
   it("excludes another core class's tree Level-1s", () => {
     const engineerTrees = coreTreesOf('Engineer')
     const soldierL1 = mustFind(
-      allAbilities().find((a) => a.tree === 'Gladiatorial Combat' && a.level === 1),
+      allAbilities().find(a => a.tree === 'Gladiatorial Combat' && a.level === 1),
       'Gladiatorial Combat level-1 ability'
     )
     expect(soldierL1).toBeDefined()
@@ -142,10 +142,10 @@ describe('legalCreationAbilities', () => {
 describe('isLegalCreationEquipment', () => {
   it('accepts Tech 1 and rejects every higher tier in the real catalog', () => {
     const equipment: RefEquipment[] = SalvageUnionReference.Equipment.all()
-    const legal = equipment.filter((e) => isLegalCreationEquipment(e))
+    const legal = equipment.filter(e => isLegalCreationEquipment(e))
     expect(legal.length).toBeGreaterThan(0)
     for (const item of legal) expect(item.techLevel).toBe(1)
-    const illegal = equipment.filter((e) => !isLegalCreationEquipment(e))
+    const illegal = equipment.filter(e => !isLegalCreationEquipment(e))
     for (const item of illegal) expect(item.techLevel === 1).toBe(false)
   })
 })
@@ -180,15 +180,15 @@ describe('pilot pick budgets (1 ability / 2 equipment)', () => {
 describe('isLegalCreationChassis / System / Module (Tech 1 only)', () => {
   it('accepts exactly the Tech 1 chassis in the real catalog', () => {
     const chassis: RefChassis[] = SalvageUnionReference.Chassis.all()
-    const legal = chassis.filter((c) => isLegalCreationChassis(c.techLevel))
+    const legal = chassis.filter(c => isLegalCreationChassis(c.techLevel))
     expect(legal.length).toBeGreaterThan(0)
     for (const c of legal) expect(c.techLevel).toBe(1)
-    for (const c of chassis.filter((x) => !isLegalCreationChassis(x.techLevel))) {
+    for (const c of chassis.filter(x => !isLegalCreationChassis(x.techLevel))) {
       expect(c.techLevel === 1).toBe(false)
     }
     // The book's own example chassis is legal.
     const mule = mustFind(
-      chassis.find((c) => c.name === 'Mule'),
+      chassis.find(c => c.name === 'Mule'),
       'Mule chassis'
     )
     expect(mule).toBeDefined()
@@ -198,14 +198,14 @@ describe('isLegalCreationChassis / System / Module (Tech 1 only)', () => {
   it('accepts Tech 1 systems/modules and rejects every higher/expansion tier', () => {
     for (const [accessor, predicate] of [
       [SalvageUnionReference.Systems, isLegalCreationSystem],
-      [SalvageUnionReference.Modules, isLegalCreationModule],
+      [SalvageUnionReference.Modules, isLegalCreationModule]
     ] as const) {
       const items: { techLevel: number | string }[] = accessor.all()
-      const legal = items.filter((i) => predicate(i.techLevel))
+      const legal = items.filter(i => predicate(i.techLevel))
       expect(legal.length).toBeGreaterThan(0)
       for (const item of legal) expect(item.techLevel).toBe(1)
       // Bio ('B') / Nanite ('N') expansion tiers are never Tech 1.
-      for (const item of items.filter((i) => typeof i.techLevel === 'string')) {
+      for (const item of items.filter(i => typeof i.techLevel === 'string')) {
         expect(predicate(item.techLevel)).toBe(false)
       }
     }
@@ -225,7 +225,7 @@ describe('legalStartingPatterns (stored data tag — never computed)', () => {
 
   it('every filtered pattern in the real catalog carries the stored flag', () => {
     const chassis: RefChassis[] = SalvageUnionReference.Chassis.all()
-    const allPatterns = chassis.flatMap((c) => c.patterns)
+    const allPatterns = chassis.flatMap(c => c.patterns)
     const legal = legalStartingPatterns(allPatterns)
     expect(legal.length).toBeGreaterThan(0)
     // The tag is a strict subset — some patterns are NOT legal starting.
@@ -242,8 +242,8 @@ describe('mechCreationBudget (20 Tech 1 Scrap, on scrapCostFor)', () => {
       chassisSV: 7,
       loadout: [
         { sv: 2, count: 1 },
-        { sv: 1, count: 3 },
-      ],
+        { sv: 1, count: 3 }
+      ]
     })
     expect(budget.cap).toBe(20)
     expect(budget.spent).toBe(12)
@@ -303,7 +303,7 @@ describe('crawlerWeaponSlots / crawlerMaxSpBonus (stored mutations, never string
   })
 
   it('every non-Battle type has no weapon or SP mutations — 1 slot, +0 SP', () => {
-    const others = SalvageUnionReference.Crawlers.all().filter((c) => c.name !== 'Battle')
+    const others = SalvageUnionReference.Crawlers.all().filter(c => c.name !== 'Battle')
     expect(others.length).toBeGreaterThan(0)
     for (const type of others) {
       expect(crawlerWeaponSlots(type.mutations)).toBe(1)
@@ -314,10 +314,10 @@ describe('crawlerWeaponSlots / crawlerMaxSpBonus (stored mutations, never string
   it('unrelated mutation rows contribute nothing to either total', () => {
     const rows = [
       { type: 'weapon_slots', value: 1 },
-      { type: 'max_sp_bonus', value: 5 },
+      { type: 'max_sp_bonus', value: 5 }
     ]
-    expect(crawlerWeaponSlots(rows.filter((m) => m.type !== 'weapon_slots'))).toBe(1)
-    expect(crawlerMaxSpBonus(rows.filter((m) => m.type !== 'max_sp_bonus'))).toBe(0)
+    expect(crawlerWeaponSlots(rows.filter(m => m.type !== 'weapon_slots'))).toBe(1)
+    expect(crawlerMaxSpBonus(rows.filter(m => m.type !== 'max_sp_bonus'))).toBe(0)
   })
 })
 

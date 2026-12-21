@@ -61,7 +61,7 @@ beforeAll(async () => {
   for (const mod of SalvageUnionReference.Modules.all()) {
     const resolved = resolveModule(getEntitySlug(mod))
     const acts = resolved ? (SalvageUnionReference.resolveActions(resolved) ?? []) : []
-    const hit = acts.find((a) => !a.hidden && hasCurrencyChoice(a) && a.activationCost === 1)
+    const hit = acts.find(a => !a.hidden && hasCurrencyChoice(a) && a.activationCost === 1)
     if (hit) {
       epApModule = { id: getEntitySlug(mod), actionName: hit.name }
       break
@@ -69,10 +69,10 @@ beforeAll(async () => {
   }
   for (const ability of SalvageUnionReference.Abilities.all()) {
     const acts = (SalvageUnionReference.resolveActions(ability) ?? []).filter(
-      (a) => !a.hidden && a.actionType !== 'DownTime'
+      a => !a.hidden && a.actionType !== 'DownTime'
     )
     if (acts.length > 0) {
-      pilotAbility = { id: getEntitySlug(ability), actionNames: acts.map((a) => a.name) }
+      pilotAbility = { id: getEntitySlug(ability), actionNames: acts.map(a => a.name) }
       break
     }
   }
@@ -87,17 +87,17 @@ afterAll(async () => {
 function primary(): { name: string; epCost: number } {
   const item = resolveSystem(costedSystem)
   if (!item) throw new Error(`unresolved system ${costedSystem}`)
-  const actions = (SalvageUnionReference.resolveActions(item) ?? []).filter((a) => !a.hidden)
-  const p = actions.find((a) => typeof a.activationCost === 'number') ?? actions[0]
+  const actions = (SalvageUnionReference.resolveActions(item) ?? []).filter(a => !a.hidden)
+  const p = actions.find(a => typeof a.activationCost === 'number') ?? actions[0]
   return {
     name: p?.name ?? '',
-    epCost: typeof p?.activationCost === 'number' ? p.activationCost : 0,
+    epCost: typeof p?.activationCost === 'number' ? p.activationCost : 0
   }
 }
 
 /** The primary action's list key, as the mech's actions name it. */
 function primaryKey(): string {
-  const found = buildMechActions(makeMech()).find((a) => a.name === primary().name)
+  const found = buildMechActions(makeMech()).find(a => a.name === primary().name)
   if (!found) throw new Error('no primary action')
   return found.key
 }
@@ -110,7 +110,7 @@ function makeMech(overrides: Partial<Mech> = {}): Mech {
     systems: [costedSystem],
     currentEP: 6,
     currentHeat: 0,
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -119,7 +119,7 @@ function makePilot(overrides: Partial<Pilot> = {}): Pilot {
     id: 'p1',
     name: 'Bonesaw',
     abilities: pilotAbility ? [pilotAbility.id] : [],
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -152,7 +152,7 @@ function rowFor(name: string): HTMLElement {
 }
 /** The `<li>` of the row whose head opens with `name`, Use or none. */
 function rowOf(name: string): HTMLElement {
-  const row = [...document.querySelectorAll<HTMLElement>('li[data-action-key]')].find((li) =>
+  const row = [...document.querySelectorAll<HTMLElement>('li[data-action-key]')].find(li =>
     li.textContent?.startsWith(`${name} (`)
   )
   if (!row) throw new Error(`no row named ${name}`)
@@ -272,7 +272,7 @@ describe('the Heat Check the rules call for (r6 A6)', () => {
               ref: primaryKey(),
               name: primary().name,
               activated: false,
-              applied: false,
+              applied: false
             }}
           />
         </>
@@ -343,7 +343,7 @@ describe('the list', () => {
     renderBoarded()
     const headings = within(onHand())
       .getAllByRole('heading', { level: 3 })
-      .map((h) => h.textContent?.replace(/\d+$/, '') ?? '')
+      .map(h => h.textContent?.replace(/\d+$/, '') ?? '')
     expect(headings).toEqual(['Reactor and mount'])
     const rows = within(within(onHand()).getByRole('list', { name: 'Actions' })).getAllByRole(
       'listitem'
@@ -356,7 +356,7 @@ describe('the list', () => {
     const row = rowFor(primary().name)
     expect(row.closest('ul')?.getAttribute('aria-label')).toBe('Actions')
     const type =
-      buildMechActions(makeMech()).find((a) => a.name === primary().name)?.action.actionType ?? ''
+      buildMechActions(makeMech()).find(a => a.name === primary().name)?.action.actionType ?? ''
     expect((ACTION_TYPE_ORDER as readonly string[]).includes(type)).toBe(true)
     expect(within(row).getByText(new RegExp(`^${type}`, 'i'))).toBeTruthy()
   })
@@ -389,8 +389,8 @@ describe('the list', () => {
     if (toggle) await click(toggle)
     const keys = screen
       .queryAllByRole('listitem')
-      .map((li) => li.getAttribute('data-action-key') ?? '')
-    expect(keys.some((key) => key.startsWith('system:'))).toBe(false)
+      .map(li => li.getAttribute('data-action-key') ?? '')
+    expect(keys.some(key => key.startsWith('system:'))).toBe(false)
   })
 
   test('on foot with no Mech to board, the Mount offers Build a new Mech, for this pilot in this Game (r5 B17)', () => {
@@ -418,7 +418,7 @@ describe('the list', () => {
     const away = within(screen.getByRole('list', { name: 'Not on hand' }))
     const row = away
       .getAllByRole('listitem')
-      .find((li) => li.getAttribute('data-action-key')?.startsWith('system:'))
+      .find(li => li.getAttribute('data-action-key')?.startsWith('system:'))
     expect(row?.getAttribute('data-away')).toBe('true')
     expect(within(row as HTMLElement).getByText('needs Boarded')).toBeTruthy()
     // Not on hand carries no Use.
@@ -454,12 +454,12 @@ describe('the list', () => {
     renderBoarded()
     await act(async () => {
       fireEvent.change(screen.getByRole('textbox', { name: 'Find an action' }), {
-        target: { value: primary().name },
+        target: { value: primary().name }
       })
     })
     const names = within(onHand())
       .getAllByRole('button', { name: /^Use / })
-      .map((b) => b.getAttribute('aria-label'))
+      .map(b => b.getAttribute('aria-label'))
     expect(names).toEqual([`Use ${primary().name}`])
   })
 
@@ -497,14 +497,14 @@ describe('companions and picks on the board (R65, R60)', () => {
           hostSchema: 'equipment',
           name: 'Rex',
           systems: [costedSystem],
-          modules: [],
-        },
-      ],
+          modules: []
+        }
+      ]
     } as unknown as Partial<Pilot>)
     const { store } = stubStore(mech, pilot)
     render(<Harness pilot={pilot} mech={mech} situation="boarded" store={store} writes={[]} />)
     const rows = [
-      ...document.querySelectorAll<HTMLElement>('li[data-action-key^="partner:pt-rex:"]'),
+      ...document.querySelectorAll<HTMLElement>('li[data-action-key^="partner:pt-rex:"]')
     ]
     expect(rows.length).toBeGreaterThan(0)
     for (const row of rows) expect(within(row).getByText('Rex')).toBeTruthy()
@@ -530,9 +530,9 @@ describe('companions and picks on the board (R65, R60)', () => {
           name: 'Rex',
           systems: [costedSystem],
           modules: [],
-          currentEP: 5,
-        },
-      ],
+          currentEP: 5
+        }
+      ]
     } as unknown as Partial<Pilot>)
     const { store, calls } = stubStore(mech, pilot)
     render(<Harness pilot={pilot} mech={mech} situation="onFoot" store={store} writes={[]} />)
@@ -547,7 +547,7 @@ describe('companions and picks on the board (R65, R60)', () => {
     expect(calls[0]?.type).toBe('pilot')
     const patch = calls[0]?.patch as { partners?: { id: string; currentEP?: number }[] } | undefined
     const partners = patch?.partners
-    expect(partners?.find((partner) => partner.id === 'pt-rex')?.currentEP).toBe(
+    expect(partners?.find(partner => partner.id === 'pt-rex')?.currentEP).toBe(
       Math.max(0, 5 - primary().epCost)
     )
   })
@@ -555,7 +555,7 @@ describe('companions and picks on the board (R65, R60)', () => {
   test('a pick made on the sheet (mech.itemChoices) reads on the row, and its model’s action is a row', () => {
     const turret = resolveSystem(TURRET)
     const action = turret ? (SalvageUnionReference.resolveActions(turret) ?? [])[0] : undefined
-    const choice = action?.choices?.find((c) => c.source?.kind === 'systemVariant')
+    const choice = action?.choices?.find(c => c.source?.kind === 'systemVariant')
     const option = choice?.source?.kind === 'systemVariant' ? choice.source.options[0] : undefined
     if (!action || !choice || !option?.name) throw new Error('no Turret Model choice')
     const unpicked = renderBoarded({ mech: makeMech({ systems: [TURRET] }) })
@@ -567,8 +567,8 @@ describe('companions and picks on the board (R65, R60)', () => {
     renderBoarded({
       mech: makeMech({
         systems: [TURRET],
-        itemChoices: { [TURRET]: { [choice.id]: [option.name] } },
-      }),
+        itemChoices: { [TURRET]: { [choice.id]: [option.name] } }
+      })
     })
     // The picked model's own actions follow the turret's row.
     for (const name of option.actions ?? []) {
@@ -591,7 +591,7 @@ describe('Use: the resolve, in the Compact', () => {
     expect(row.matches('[data-play-moment]')).toBe(true)
     expect(within(row).getByRole('button', { name: /^Activate/ })).toBeTruthy()
     expect(within(row).getByRole('button', { name: 'Roll the die on Core Mechanic' })).toBeTruthy()
-    expect(writes.filter((w) => w.name === 'seat.setResolving')).toHaveLength(1)
+    expect(writes.filter(w => w.name === 'seat.setResolving')).toHaveLength(1)
     await click(within(row).getByRole('button', { name: `Cancel ${primary().name}` }))
     expect(writes.at(-1)).toEqual({ name: 'seat.clearResolving' })
     expect(document.querySelector('[data-play-moment]')).toBeNull()
@@ -618,7 +618,7 @@ describe('Use: the resolve, in the Compact', () => {
 
   test('Roll reads the Core Mechanic, shows the band, and reports the roll', async () => {
     const heard: PlayRoll[] = []
-    const stop = onPlayRoll((roll) => heard.push(roll))
+    const stop = onPlayRoll(roll => heard.push(roll))
     try {
       renderBoarded()
       await click(use(primary().name))
@@ -634,7 +634,7 @@ describe('Use: the resolve, in the Compact', () => {
         tableName: 'Core Mechanic',
         rolls: [14],
         label: primary().name,
-        outcome: 'Success',
+        outcome: 'Success'
       })
     } finally {
       stop()
@@ -647,12 +647,12 @@ describe('Use: the resolve, in the Compact', () => {
     renderBoarded()
     await click(use(primary().name))
     const roll = screen.getByRole<HTMLButtonElement>('button', {
-      name: 'Roll the die on Core Mechanic',
+      name: 'Roll the die on Core Mechanic'
     })
     roll.focus()
     await click(roll)
     const done = screen.getByRole<HTMLButtonElement>('button', {
-      name: `Done with ${primary().name}`,
+      name: `Done with ${primary().name}`
     })
     expect(document.activeElement).toBe(done)
     await click(done)
@@ -721,8 +721,8 @@ describe('Use: the resolve, in the Compact', () => {
     // Activated and rolled, its close reads Done: it never undoes the spend.
     await click(screen.getByRole('button', { name: `Done with ${primary().name}` }))
     const steps = writes
-      .filter((w) => w.name.startsWith('seat.'))
-      .map((w) =>
+      .filter(w => w.name.startsWith('seat.'))
+      .map(w =>
         w.name === 'seat.clearResolving'
           ? 'clear'
           : (() => {
@@ -742,8 +742,8 @@ describe('Use: the resolve, in the Compact', () => {
         name: p.name,
         activated: true,
         applied: false,
-        roll: { roll: 14, band: 'success' } as SeatResolving['roll'],
-      },
+        roll: { roll: 14, band: 'success' } as SeatResolving['roll']
+      }
     })
     const row = rowFor(p.name)
     expect(row.matches('[data-play-moment]')).toBe(true)
@@ -768,7 +768,7 @@ describe('Use: the resolve, in the Compact', () => {
           ref: primaryKey(),
           name: primary().name,
           activated: false,
-          applied: false,
+          applied: false
         }}
       />
     )
@@ -794,7 +794,7 @@ describe('Use: the resolve, in the Compact', () => {
           ref: primaryKey(),
           name: primary().name,
           activated: true,
-          applied: false,
+          applied: false
         }}
       />
     )
@@ -809,8 +809,8 @@ describe('Use: the resolve, in the Compact', () => {
         ref: 'system:gone:0',
         name: 'Old Laser',
         activated: false,
-        applied: false,
-      },
+        applied: false
+      }
     })
     expect(screen.getByText(/Old Laser is no longer in this deck/)).toBeTruthy()
     await click(screen.getByRole('button', { name: 'Clear' }))
@@ -827,9 +827,9 @@ describe('Use: the resolve, in the Compact', () => {
     expect(screen.queryByRole('button', { name: 'Push on Core Mechanic' })).toBeNull()
     expect(screen.getAllByText(/No Push at Heat/).length).toBeGreaterThan(0)
     // The roll paid the action's own cost; the refused Push wrote no Heat.
-    expect(
-      calls.filter((c) => 'currentHeat' in c.patch && c.patch.currentHeat === cap + 1)
-    ).toEqual([])
+    expect(calls.filter(c => 'currentHeat' in c.patch && c.patch.currentHeat === cap + 1)).toEqual(
+      []
+    )
   })
 
   test('EP or AP: choosing AP spends the pilot’s AP, from a full pool when never stored', async () => {
@@ -871,7 +871,7 @@ describe('the Reactor and Mount rows', () => {
 
   test('Vent writes the Vent patch; a Heat Check is reported', async () => {
     const heard: PlayRoll[] = []
-    const stop = onPlayRoll((roll) => heard.push(roll))
+    const stop = onPlayRoll(roll => heard.push(roll))
     try {
       const { calls } = renderBoarded()
       await click(screen.getByRole('button', { name: 'Vent' }))
@@ -886,7 +886,7 @@ describe('the Reactor and Mount rows', () => {
 
   test('Push pressed makes the stamp a Push: +2 Heat, then the Heat Check, on the log', async () => {
     const heard: PlayRoll[] = []
-    const stop = onPlayRoll((roll) => heard.push(roll))
+    const stop = onPlayRoll(roll => heard.push(roll))
     try {
       const { calls } = renderBoarded({ mech: makeMech({ chassisRef: REACTOR_CHASSIS }) })
       await click(screen.getByRole('button', { name: 'Push' }))
@@ -917,7 +917,7 @@ describe('the Reactor and Mount rows', () => {
     cleanup()
     // Back on, the Vulnerable the shutdown brought goes with it (r7 B2).
     const down = renderBoarded({
-      mech: makeMech({ conditions: ['Prone', 'Shutdown', 'Vulnerable'] }),
+      mech: makeMech({ conditions: ['Prone', 'Shutdown', 'Vulnerable'] })
     })
     await click(screen.getByRole('button', { name: 'Power back on' }))
     expect(down.calls.at(-1)?.patch).toEqual({ conditions: ['Prone'] })
@@ -949,7 +949,7 @@ describe('the Reactor and Mount rows', () => {
       />
     )
     await click(screen.getByRole('button', { name: 'Heat check on Reactor Overload' }))
-    expect(calls.some((c) => JSON.stringify(c.patch).includes('Destroyed'))).toBe(false)
+    expect(calls.some(c => JSON.stringify(c.patch).includes('Destroyed'))).toBe(false)
     await click(screen.getByRole('button', { name: /^Confirm Meltdown/ }))
     expect(calls.at(-1)?.patch.conditions).toContain('Destroyed')
     expect(screen.queryByRole('button', { name: /^Confirm Meltdown/ })).toBeNull()
@@ -958,12 +958,12 @@ describe('the Reactor and Mount rows', () => {
   test('Boarded: Dismount climbs out; Eject waits for its confirm', async () => {
     const { writes } = renderBoarded()
     await click(screen.getByRole('button', { name: 'Eject' }))
-    expect(writes.some((w) => w.name === 'seat.eject')).toBe(false)
+    expect(writes.some(w => w.name === 'seat.eject')).toBe(false)
     const dialog = within(screen.getByRole('alertdialog'))
     await click(dialog.getByRole('button', { name: 'Eject' }))
-    expect(writes.some((w) => w.name === 'seat.eject')).toBe(true)
+    expect(writes.some(w => w.name === 'seat.eject')).toBe(true)
     await click(screen.getByRole('button', { name: 'Dismount' }))
-    expect(writes.some((w) => w.name === 'setOnFoot')).toBe(true)
+    expect(writes.some(w => w.name === 'setOnFoot')).toBe(true)
   })
 
   test('on foot: Board names the pilot’s mech and boards it', async () => {
@@ -988,7 +988,7 @@ describe('Again and the Table’s Moment (ADR-068)', () => {
     activated: true,
     roll: { roll: 14, band: 'success' },
     applied: false,
-    ...over,
+    ...over
   })
 
   test('the action last finished heads the list as Again, lifted out of its type', async () => {
@@ -1030,10 +1030,10 @@ describe('Again and the Table’s Moment (ADR-068)', () => {
     expect(shared?.textContent).toContain('Judge')
     expect(shared?.textContent).toContain('14 · Success')
     const steps = [...(shared?.querySelectorAll('.su-play-moment__track > li') ?? [])]
-    expect(steps.map((li) => [li.textContent, li.getAttribute('data-state')])).toEqual([
+    expect(steps.map(li => [li.textContent, li.getAttribute('data-state')])).toEqual([
       ['Activate', 'done'],
       ['Roll', 'done'],
-      ['Apply', 'on'],
+      ['Apply', 'on']
     ])
     // Nothing on it to press, and Play's keys never look in it.
     expect(shared?.querySelector('button')).toBeNull()
@@ -1107,9 +1107,9 @@ describe('Again and the Table’s Moment (ADR-068)', () => {
         table={{
           seats: [
             { pilotId: 'p2', resolving: mortar({ activated: false, roll: undefined }) },
-            { pilotId: 'p3', resolving: mortar({ applied: true }) },
+            { pilotId: 'p3', resolving: mortar({ applied: true }) }
           ],
-          pilots: [judge, { linkId: 'p3', name: 'Pickle', boarded: false }],
+          pilots: [judge, { linkId: 'p3', name: 'Pickle', boarded: false }]
         }}
       />
     )

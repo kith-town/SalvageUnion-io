@@ -20,7 +20,7 @@ const choiceKeywords = (name: string): string[] =>
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length > 2 && !STOP_WORDS.has(w))
+    .filter(w => w.length > 2 && !STOP_WORDS.has(w))
 
 /** A block's prose, lowercased — empty for choice markers / non-string blocks. */
 const blockLowerText = (b: AnchoredContentBlock): string =>
@@ -42,7 +42,7 @@ export function anchorChoiceMarkers(
 ): void {
   const marked = new Set(
     blocks
-      .map((b) => (b?.type === 'choice' ? b.choiceId : undefined))
+      .map(b => (b?.type === 'choice' ? b.choiceId : undefined))
       .filter((id): id is string => !!id)
   )
   for (const choice of choices) {
@@ -53,12 +53,12 @@ export function anchorChoiceMarkers(
     for (let i = 0; i < blocks.length; i++) {
       const block = blocks[i]
       const t = block ? blockLowerText(block) : ''
-      if (t && kws.some((k) => t.includes(k))) idx = i
+      if (t && kws.some(k => t.includes(k))) idx = i
     }
     if (idx >= 0) {
       blocks.splice(idx + 1, 0, {
         type: 'choice',
-        choiceId: choice.id,
+        choiceId: choice.id
       })
       marked.add(choice.id)
     }
@@ -80,7 +80,7 @@ export function anchorBonusMarker(blocks: AnchoredContentBlock[]): boolean {
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i]
     const t = block ? blockLowerText(block) : ''
-    if (t && bonusKws.some((k) => t.includes(k))) bIdx = i
+    if (t && bonusKws.some(k => t.includes(k))) bIdx = i
   }
   if (bIdx >= 0) {
     blocks.splice(bIdx + 1, 0, { type: 'bonus' })

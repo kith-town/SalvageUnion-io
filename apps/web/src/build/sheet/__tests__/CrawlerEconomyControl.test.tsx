@@ -39,7 +39,7 @@ function makeCrawler(overrides: Partial<Crawler> = {}): Crawler {
     crawlerBays: [{ bayRef: 'trading-bay' }, { bayRef: 'med-bay' }],
     scrapPool: { tl2: 6 },
     upgradePool: 10,
-    ...overrides,
+    ...overrides
   })
 }
 
@@ -98,7 +98,7 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
       'crawler',
       crawler.id,
       { scrapPool: { tl2: 1 }, upgradePool: 15 },
-      LIVE_SHEET_TXN,
+      LIVE_SHEET_TXN
     ])
     expect(screen.getByRole('status').textContent).toContain('Upgrade Pool now 15 of 30')
   })
@@ -130,8 +130,8 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
         'crawler',
         crawler.id,
         { crawlerBays: [{ bayRef: 'trading-bay' }, { bayRef: 'med-bay', condition: 'damaged' }] },
-        LIVE_SHEET_TXN,
-      ],
+        LIVE_SHEET_TXN
+      ]
     ])
     expect(screen.getByRole('status').textContent).toContain('Med Bay is Damaged')
   })
@@ -177,7 +177,7 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
     expect(update.mock.calls[0]?.[2]).toEqual({
       currentSP: 5,
-      crawlerBays: [{ bayRef: 'trading-bay', condition: 'damaged' }, { bayRef: 'med-bay' }],
+      crawlerBays: [{ bayRef: 'trading-bay', condition: 'damaged' }, { bayRef: 'med-bay' }]
     })
     // The dialog never claims an outcome the write did not land.
     expect(screen.queryByRole('status')).toBeNull()
@@ -237,7 +237,7 @@ describe('CrawlerEconomyControl — Upgrade Crawler', () => {
   test('upgrading consumes the pool, bumps the TL and repairs damaged Bays', async () => {
     const crawler = makeCrawler({
       upgradePool: 32,
-      crawlerBays: [{ bayRef: 'trading-bay', condition: 'damaged' }, { bayRef: 'med-bay' }],
+      crawlerBays: [{ bayRef: 'trading-bay', condition: 'damaged' }, { bayRef: 'med-bay' }]
     })
     const { store, update } = makeStubStore(crawler)
     const onClose = mock(() => {})
@@ -257,10 +257,10 @@ describe('CrawlerEconomyControl — Upgrade Crawler', () => {
         upgradePool: 2,
         crawlerBays: [
           { bayRef: 'trading-bay', condition: 'intact' },
-          { bayRef: 'med-bay', condition: 'intact' },
-        ],
+          { bayRef: 'med-bay', condition: 'intact' }
+        ]
       },
-      LIVE_SHEET_TXN,
+      LIVE_SHEET_TXN
     ])
     expect(onClose).toHaveBeenCalled()
   })
@@ -291,7 +291,7 @@ describe('CrawlerEconomyControl — Upgrade Crawler', () => {
       'crawler',
       crawler.id,
       { scrapPool: { tl2: 5 }, upgradePool: 11 },
-      LIVE_SHEET_TXN,
+      LIVE_SHEET_TXN
     ])
   })
 })
@@ -318,7 +318,7 @@ describe('CrawlerEconomyControl — Trading Bay', () => {
       'crawler',
       crawler.id,
       { scrapPool: { tl1: 1, tl4: 1 } },
-      LIVE_SHEET_TXN,
+      LIVE_SHEET_TXN
     ])
   })
 
@@ -346,7 +346,7 @@ describe('CrawlerEconomyControl — Trading Bay', () => {
 
   test('a Damaged Trading Bay blocks both trading and the roll', () => {
     const crawler = makeCrawler({
-      crawlerBays: [{ bayRef: 'trading-bay', condition: 'damaged' }, { bayRef: 'med-bay' }],
+      crawlerBays: [{ bayRef: 'trading-bay', condition: 'damaged' }, { bayRef: 'med-bay' }]
     })
     const { store } = makeStubStore(crawler)
     render(

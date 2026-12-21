@@ -49,7 +49,7 @@ const PANEL = {
   gap: space[6],
   minWidth: '9rem',
   outline: 'none',
-  padding: space[8],
+  padding: space[8]
 } satisfies CSSProperties
 
 /** The trigger's holder draws no box: the trigger lays out as if it stood alone. */
@@ -71,7 +71,7 @@ export function PopoverPanel({
   side = 'bottom',
   align = 'end',
   sideOffset = 6,
-  panelStyle = PANEL,
+  panelStyle = PANEL
 }: PopoverPanelProps) {
   const [shown, setShown] = useState(false)
   const [element, setElement] = useState<HTMLElement | null>(null)
@@ -119,10 +119,10 @@ export function PopoverPanel({
   // which would otherwise stand over it.
   useEffect(() => {
     if (!shown || element === null) return
-    const watcher = new MutationObserver((records) => {
-      const opened = records.some((record) =>
+    const watcher = new MutationObserver(records => {
+      const opened = records.some(record =>
         [...record.addedNodes].some(
-          (node) =>
+          node =>
             node instanceof Element &&
             !element.contains(node) &&
             (node.matches(DIALOG) || node.querySelector(DIALOG) !== null)
@@ -146,7 +146,7 @@ export function PopoverPanel({
       side,
       align,
       offset: sideOffset,
-      hover: openOnHover || undefined,
+      hover: openOnHover || undefined
     },
     // The kit finds the control in this holder (the site's own button, under a native st-button).
     <span slot="trigger" style={TRIGGER_HOLDER}>

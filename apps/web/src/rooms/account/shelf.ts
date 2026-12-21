@@ -78,7 +78,7 @@ export class AccountShelf {
     const row = this.store.rows('select display_name, avatar_url from account where id = 1')[0]
     return {
       displayName: row?.display_name == null ? null : String(row.display_name),
-      avatarUrl: row?.avatar_url == null ? null : String(row.avatar_url),
+      avatarUrl: row?.avatar_url == null ? null : String(row.avatar_url)
     }
   }
 
@@ -131,15 +131,15 @@ export class AccountShelf {
     const bodiesOf = (kind: EntityKind) =>
       this.store
         .units()
-        .filter((u) => u.kind === kind && u.ownerId === actor)
-        .map((u) => u.body)
-    const recordsOf = (table: ShelfRecord) => this.records(actor, table).map((r) => r.body)
+        .filter(u => u.kind === kind && u.ownerId === actor)
+        .map(u => u.body)
+    const recordsOf = (table: ShelfRecord) => this.records(actor, table).map(r => r.body)
     return {
       pilots: bodiesOf('pilot'),
       mechs: bodiesOf('mech'),
       npcs: bodiesOf('npc'),
       mechPatterns: recordsOf('patterns'),
-      encounters: recordsOf('encounters'),
+      encounters: recordsOf('encounters')
     }
   }
 
@@ -175,7 +175,7 @@ export class AccountShelf {
         publicRead: false,
         createdAt: args.at,
         updatedAt: args.at,
-        leaseId: null,
+        leaseId: null
       })
     })
   }
@@ -187,7 +187,7 @@ export class AccountShelf {
    * being one.
    */
   submit(actor: string, ops: readonly OpInput[]): SubmitResult {
-    return this.units.applyBatch(actor, ops, (input) => this.writable(actor, input.unitId))
+    return this.units.applyBatch(actor, ops, input => this.writable(actor, input.unitId))
   }
 
   /**
@@ -265,6 +265,6 @@ export class AccountShelf {
     if (this.owner() !== actor) return []
     return this.store
       .rows('select app_id, body from records where tbl = ? order by app_id', table)
-      .map((row) => ({ appId: String(row.app_id), body: fromJson(row.body) }))
+      .map(row => ({ appId: String(row.app_id), body: fromJson(row.body) }))
   }
 }

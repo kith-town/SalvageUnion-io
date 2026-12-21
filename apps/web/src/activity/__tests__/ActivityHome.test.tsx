@@ -21,7 +21,7 @@ const serverMocks = await installServerMocks({
     binds.push(args)
     return { ok: true }
   },
-  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => null }) },
+  also: { '../../play/useGamePresence': () => ({ useGamePresence: () => null }) }
 })
 
 const { ActivityHome } = await import('../ActivityHome')
@@ -41,13 +41,13 @@ const GAME = {
   memberCount: 3,
   pilotCount: 1,
   mechCount: 0,
-  crawlerName: null,
+  crawlerName: null
 }
 
 const QUIET = {
   'channelBindings.mine': { personal: null, games: [] },
   'games.listing': { pilots: [], mechs: [], crawlers: [], softLinks: [], primaryCrawlerId: null },
-  'crew.vitals': { viewerId: 'u-me', pilots: [], mechs: [] },
+  'crew.vitals': { viewerId: 'u-me', pilots: [], mechs: [] }
 }
 
 function answerReads(answers: Record<string, unknown>): void {
@@ -142,7 +142,7 @@ describe('the Activity home', () => {
           layout: 'focused',
           channelId,
           instanceId: `inst-${channelId}`,
-          openOutside: () => {},
+          openOutside: () => {}
         })
       )
     }
@@ -152,16 +152,16 @@ describe('the Activity home', () => {
       answerReads({
         'channelBindings.launch': {
           game: { gameId: 'act-g1', gameName: 'Tenacity' },
-          bindable: [],
+          bindable: []
         },
         'games.listMine': [GAME],
         'downtime.state': null,
-        ...QUIET,
+        ...QUIET
       })
       const before = serverMocks.navigations.length
       await renderHome('live')
       expect(serverMocks.navigations.slice(before)).toEqual([
-        { to: '/campaigns/$gameId', params: { gameId: 'act-g1' } },
+        { to: '/campaigns/$gameId', params: { gameId: 'act-g1' } }
       ])
       expect(screen.queryByRole('heading', { name: 'Here' })).toBeNull()
     })
@@ -171,11 +171,11 @@ describe('the Activity home', () => {
       answerReads({
         'channelBindings.launch': {
           game: null,
-          bindable: [{ gameId: 'act-g1', gameName: 'Tenacity' }],
+          bindable: [{ gameId: 'act-g1', gameName: 'Tenacity' }]
         },
         'games.listMine': [GAME],
         'downtime.state': null,
-        ...QUIET,
+        ...QUIET
       })
       await renderHome('live')
       expect(screen.getByRole('heading', { name: 'Here' })).toBeTruthy()
@@ -185,7 +185,7 @@ describe('the Activity home', () => {
       })
       expect(binds.at(-1)).toEqual({ channelId: '200', gameId: 'act-g1', instanceId: 'inst-200' })
       expect(serverMocks.navigations.slice(before)).toEqual([
-        { to: '/campaigns/$gameId', params: { gameId: 'act-g1' } },
+        { to: '/campaigns/$gameId', params: { gameId: 'act-g1' } }
       ])
     })
 
@@ -194,7 +194,7 @@ describe('the Activity home', () => {
       answerReads({
         'channelBindings.launch': { game: null, bindable: [] },
         'games.listMine': [],
-        ...QUIET,
+        ...QUIET
       })
       await renderHome('live')
       expect(

@@ -31,14 +31,14 @@ function setup(pilot: Pilot) {
     update: async (_type: string, _id: string, patch: Record<string, unknown>) => {
       captured.push({ patch })
       return pilot
-    },
+    }
   } as unknown as UnitsState
 
   const { result } = renderHook(() =>
     usePilotSheetActions({
       pilot,
       store: makeEntityStoreMock({ pilots: [pilot] }) as never,
-      storeState,
+      storeState
     })
   )
   return { captured, result }
@@ -74,9 +74,9 @@ describe('toggleEquipment — the grant is the lifecycle', () => {
           name: 'Custos',
           systems: [],
           modules: [],
-          conditions: [],
-        },
-      ],
+          conditions: []
+        }
+      ]
     })
     const { captured, result } = setup(pilot)
 
@@ -115,9 +115,9 @@ describe('toggleEquipment — the grant is the lifecycle', () => {
           hostSchema: 'equipment',
           systems: [],
           modules: [],
-          conditions: [],
-        },
-      ],
+          conditions: []
+        }
+      ]
     })
     const { captured, result } = setup(pilot)
 

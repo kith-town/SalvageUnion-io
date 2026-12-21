@@ -35,7 +35,7 @@ import {
   MiniGrid,
   SearchField,
   Text,
-  tokens,
+  tokens
 } from '../components/index'
 import { playCopy } from '../messages/play'
 import { afterKit } from './afterKit.model'
@@ -52,7 +52,7 @@ const STACK = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[8],
-  minWidth: 0,
+  minWidth: 0
 } satisfies CSSProperties
 
 type PlayTablesProps = {
@@ -81,7 +81,7 @@ export function PlayTables({
   binding,
   channel,
   prepared = [],
-  onField,
+  onField
 }: PlayTablesProps) {
   // The Mediator's Private rolls is on: a band heads the tables (r6 B10).
   const privately = usePrivateRolls()
@@ -120,13 +120,13 @@ export function PlayTables({
   }, [asked])
   const tables = SalvageUnionReference.RollTables.all()
   const found = findTables(
-    tables.map((t) => t.name),
+    tables.map(t => t.name),
     query
   )
   const table = open === null ? undefined : SalvageUnionReference.RollTables.getByName(open)
 
   const pick = (name: string) => {
-    setOpen((current) => (current === name ? null : name))
+    setOpen(current => (current === name ? null : name))
     setLanded(null)
     setQuery('')
   }
@@ -144,8 +144,8 @@ export function PlayTables({
         // It controls the found list only while there is one to point at.
         aria-controls={found.length > 0 ? findId : undefined}
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => {
+        onChange={e => setQuery(e.target.value)}
+        onKeyDown={e => {
           if (e.key === 'Escape') setQuery('')
         }}
       />
@@ -211,13 +211,13 @@ function rosterOf(table: RefObjectTable, key: string): RosterLine[] {
 /** The rolled row's opposition, and the one press that fields it. */
 function FieldRoster({
   lines,
-  onField,
+  onField
 }: {
   lines: RosterLine[]
   onField: (lines: readonly RosterLine[]) => Promise<number>
 }) {
   const [state, setState] = useState<'idle' | 'adding' | { added: number }>('idle')
-  const fieldable = lines.some((line) => line.draw !== null)
+  const fieldable = lines.some(line => line.draw !== null)
   async function field() {
     setState('adding')
     try {
@@ -229,7 +229,7 @@ function FieldRoster({
   return (
     <section aria-label={playCopy('rolledRoster')} style={STACK}>
       <ul className="su-play-roster">
-        {lines.map((line) => (
+        {lines.map(line => (
           <li key={line.text}>
             {line.draw === null ? `${line.text} (${playCopy('notAnNpc')})` : line.text}
           </li>
@@ -258,7 +258,7 @@ function TableMinis({
   label,
   names,
   open,
-  onPick,
+  onPick
 }: {
   id?: string
   label: string
@@ -269,14 +269,14 @@ function TableMinis({
 }) {
   return (
     <MiniGrid label={label} play className="su-play-tables" id={id}>
-      {names.map((name) => (
+      {names.map(name => (
         <li key={name} data-choice-toggle="">
           <RollMini
             name={name}
             toggle={{
               pressed: open === name,
               onToggle: () => onPick(name),
-              dim: open !== null && open !== name,
+              dim: open !== null && open !== name
             }}
           />
         </li>

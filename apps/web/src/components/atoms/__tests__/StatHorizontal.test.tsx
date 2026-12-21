@@ -65,7 +65,7 @@ describe('Stat (horizontal)', () => {
           value={1}
           ceiling={1}
           mode="edit"
-          onChange={(n) => changes.push(n)}
+          onChange={n => changes.push(n)}
           stepperLabel="Med Kit count"
         />
       </div>

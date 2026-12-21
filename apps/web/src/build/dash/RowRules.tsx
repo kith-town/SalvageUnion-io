@@ -27,17 +27,17 @@ function marksOf(model: ReturnType<typeof toEntityModel>, skip: readonly string[
       ? [`${model.actionType === 'DownTime' ? 'Downtime' : model.actionType} action`]
       : []),
     ...model.facts
-      .filter((fact) => fact.group === 'action' || fact.key === 'range' || fact.key === 'damage')
-      .filter((fact) => !skip.includes(fact.key))
-      .map((fact) => `${fact.label} ${fact.value}`),
-    ...model.traits.map((trait) => (trait.param ? `${trait.name} ${trait.param}` : trait.name)),
+      .filter(fact => fact.group === 'action' || fact.key === 'range' || fact.key === 'damage')
+      .filter(fact => !skip.includes(fact.key))
+      .map(fact => `${fact.label} ${fact.value}`),
+    ...model.traits.map(trait => (trait.param ? `${trait.name} ${trait.param}` : trait.name))
   ]
 }
 
 export function RowRules({
   entity,
   instance,
-  chassisName,
+  chassisName
 }: {
   entity: RefMetaEntity
   /** The carried item's picks and Tech Level: its marks read the player's item (R60). */
@@ -47,13 +47,13 @@ export function RowRules({
 }) {
   const model = toEntityModel(entity, instance)
   const actions = (SalvageUnionReference.resolveActions(entity) ?? []).filter(
-    (action) => !action.hidden
+    action => !action.hidden
   )
-  const own = actions.filter((action) => action.name === entity.name)
-  const others = actions.filter((action) => action.name !== entity.name)
+  const own = actions.filter(action => action.name === entity.name)
+  const others = actions.filter(action => action.name !== entity.name)
   const ownContent =
     own.length > 0
-      ? own.flatMap((action) => action.content ?? [])
+      ? own.flatMap(action => action.content ?? [])
       : 'content' in entity && Array.isArray(entity.content)
         ? entity.content
         : []
@@ -72,14 +72,14 @@ export function RowRules({
       )}
       <EntityRollMini entity={entity} full />
       {/* The table an own action rolls on (Escape Hatch) rides in the row too. */}
-      {own.map((action) => (
+      {own.map(action => (
         <EntityRollMini
           key={`roll-${action.id ?? action.name}`}
           entity={action as RefMetaEntity}
           full
         />
       ))}
-      {others.map((action) => {
+      {others.map(action => {
         const actionModel = toEntityModel(action)
         const actionMarks = marksOf(actionModel)
         return (

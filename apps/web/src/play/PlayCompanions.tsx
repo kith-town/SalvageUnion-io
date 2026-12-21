@@ -24,7 +24,7 @@ type PlayCompanionsProps = {
 
 export function PlayCompanions({ host, partners, crawlerTechLevel }: PlayCompanionsProps) {
   const openSheet = useOpenSheet()
-  const listed = (partners ?? []).flatMap((partner) => {
+  const listed = (partners ?? []).flatMap(partner => {
     const statBlock = resolvePartnerStatBlock(partner)
     return statBlock ? [{ partner, statBlock }] : []
   })
@@ -48,9 +48,9 @@ export function PlayCompanions({ host, partners, crawlerTechLevel }: PlayCompani
                     kind: 'partner',
                     id: partner.id,
                     name,
-                    host: { kind: host.kind, id: host.id },
+                    host: { kind: host.kind, id: host.id }
                   }),
-                attrs: { 'aria-label': playCopy('openSSheet', { name }) },
+                attrs: { 'aria-label': playCopy('openSSheet', { name }) }
               }}
             />
           </li>

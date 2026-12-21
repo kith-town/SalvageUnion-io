@@ -42,7 +42,7 @@ type KeyPairHex = { privateKey: CryptoKey; publicKeyHex: string }
 
 function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, '0'))
+    .map(b => b.toString(16).padStart(2, '0'))
     .join('')
 }
 
@@ -57,7 +57,7 @@ function bytesToHex(bytes: Uint8Array): string {
 async function generateKeyPair(): Promise<KeyPairHex> {
   const pair = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
     'sign',
-    'verify',
+    'verify'
   ])) as unknown as CryptoKeyPair
   const raw = new Uint8Array((await crypto.subtle.exportKey('raw', pair.publicKey)) as ArrayBuffer)
   return { privateKey: pair.privateKey, publicKeyHex: bytesToHex(raw) }
@@ -94,9 +94,9 @@ async function signedRequest(
     headers: {
       'content-type': 'application/json',
       'x-signature-ed25519': signature,
-      'x-signature-timestamp': timestamp,
+      'x-signature-timestamp': timestamp
     },
-    body: raw,
+    body: raw
   })
 }
 
@@ -106,12 +106,12 @@ let usagePoints: AnalyticsEngineDataPoint[] = []
 function envFor(keys: KeyPairHex): Env {
   usagePoints = []
   return {
-    USAGE: { writeDataPoint: (point) => void usagePoints.push(point ?? {}) },
+    USAGE: { writeDataPoint: point => void usagePoints.push(point ?? {}) },
     DISCORD_PUBLIC_KEY: keys.publicKeyHex,
     DISCORD_APPLICATION_ID: APPLICATION_ID,
     DISCORD_TOKEN: 'test-token',
     // A site gateway that answers nothing: every app call degrades to `unavailable`.
-    SITE: { answer: async () => null } as unknown as Env['SITE'],
+    SITE: { answer: async () => null } as unknown as Env['SITE']
   }
 }
 
@@ -124,7 +124,7 @@ function executionContext() {
   const pending: Promise<unknown>[] = []
   return {
     ctx: { waitUntil: (p: Promise<unknown>) => void pending.push(p) },
-    settled: () => Promise.allSettled(pending),
+    settled: () => Promise.allSettled(pending)
   }
 }
 
@@ -146,10 +146,10 @@ const interaction = {
         {
           name: subcommand,
           type: 1, // SUB_COMMAND
-          options: options.map((o) => ({ name: o.name, type: 3, value: o.value })),
-        },
-      ],
-    },
+          options: options.map(o => ({ name: o.name, type: 3, value: o.value }))
+        }
+      ]
+    }
   }),
 
   autocomplete: (subcommand: string, focusedName: string, value: string) => ({
@@ -167,10 +167,10 @@ const interaction = {
         {
           name: subcommand,
           type: 1,
-          options: [{ name: focusedName, type: 3, value, focused: true }],
-        },
-      ],
-    },
+          options: [{ name: focusedName, type: 3, value, focused: true }]
+        }
+      ]
+    }
   }),
 
   button: (customId: string) => ({
@@ -180,7 +180,7 @@ const interaction = {
     token: 'interaction-token',
     channel_id: CHANNEL_ID,
     member: { user: { id: USER_ID } },
-    data: { custom_id: customId, component_type: 2 },
+    data: { custom_id: customId, component_type: 2 }
   }),
 
   select: (customId: string, values: string[]) => ({
@@ -190,7 +190,7 @@ const interaction = {
     token: 'interaction-token',
     channel_id: CHANNEL_ID,
     member: { user: { id: USER_ID } },
-    data: { custom_id: customId, component_type: 3, values },
+    data: { custom_id: customId, component_type: 3, values }
   }),
 
   messageCommand: (name: string, content: string) => ({
@@ -205,9 +205,9 @@ const interaction = {
       name,
       type: 3, // MESSAGE
       target_id: 'msg-1',
-      resolved: { messages: { 'msg-1': { id: 'msg-1', content, author: { username: 'rook' } } } },
-    },
-  }),
+      resolved: { messages: { 'msg-1': { id: 'msg-1', content, author: { username: 'rook' } } } }
+    }
+  })
 }
 
 describe('signature verification', () => {
@@ -245,7 +245,7 @@ describe('signature verification', () => {
     const res = await worker.fetch(
       await signedRequest(null, keys, {
         signature,
-        body: original.replace('"1"', '"999"'),
+        body: original.replace('"1"', '"999"')
       }),
       envFor(keys),
       ctx
@@ -275,7 +275,7 @@ describe('signature verification', () => {
     const res = await worker.fetch(
       new Request('https://bot.example/interactions', {
         method: 'POST',
-        body: JSON.stringify(interaction.ping()),
+        body: JSON.stringify(interaction.ping())
       }),
       envFor(keys),
       ctx
@@ -331,7 +331,7 @@ describe('interaction dispatch', () => {
     expect(body.data).toBeDefined()
     // One usage data point per interaction: the command's name, nothing about who.
     expect(usagePoints).toEqual([
-      { indexes: ['su roll'], blobs: ['su roll'], doubles: [InteractionType.ApplicationCommand] },
+      { indexes: ['su roll'], blobs: ['su roll'], doubles: [InteractionType.ApplicationCommand] }
     ])
   })
 
@@ -343,11 +343,11 @@ describe('interaction dispatch', () => {
       answer: async (op: string, args: unknown) => {
         asked.push({ op, args })
         return { ok: true }
-      },
+      }
     } as unknown as Env['SITE']
     const raw = {
       ...interaction.command('roll', [{ name: 'table', value: 'core' }]),
-      guild_id: 'guild-1',
+      guild_id: 'guild-1'
     }
     await worker.fetch(await signedRequest(raw, keys), { ...envFor(keys), SITE }, ctx)
     await settled()
@@ -503,10 +503,10 @@ describe('the error fallbacks', () => {
   function boom(execute: (interaction: CommandExecuteInteraction) => Promise<void>) {
     commands.set(BOOM, {
       data: new SlashCommandBuilder().setName(BOOM).setDescription('throws'),
-      execute: async (interaction) => {
+      execute: async interaction => {
         await execute(interaction)
         throw new Error('boom')
-      },
+      }
     })
   }
 
@@ -517,7 +517,7 @@ describe('the error fallbacks', () => {
       calls.push({
         method: init?.method ?? 'GET',
         url: String(input),
-        body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+        body: JSON.parse(String(init?.body)) as Record<string, unknown>
       })
       return Response.json({ id: 'msg' }, { status: 200 })
     })
@@ -537,12 +537,12 @@ describe('the error fallbacks', () => {
     expect(body.data).toEqual({
       content: 'There was an error while executing this command!',
       flags: MessageFlags.Ephemeral,
-      allowed_mentions: { parse: [] },
+      allowed_mentions: { parse: [] }
     })
   })
 
   test('a deferred handler that throws has its placeholder edited to the error', async () => {
-    boom(async (interaction) => {
+    boom(async interaction => {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral })
     })
     const { body, calls } = await run(command())
@@ -553,15 +553,15 @@ describe('the error fallbacks', () => {
         url: `https://discord.com/api/v10/webhooks/${APPLICATION_ID}/interaction-token/messages/%40original`,
         body: {
           content: 'There was an error while executing this command!',
-          allowed_mentions: { parse: [] },
-        },
-      },
+          allowed_mentions: { parse: [] }
+        }
+      }
     ])
   })
 
   test('a handler that throws after a container reply gets a container edit, never content', async () => {
     // Discord refuses plain `content` on a Components V2 message.
-    boom(async (interaction) => {
+    boom(async interaction => {
       await interaction.reply(v2Reply({ accent: 0, blocks: [{ kind: 'text', content: 'hi' }] }))
     })
     const { calls } = await run(command())
@@ -578,12 +578,12 @@ describe('the error fallbacks', () => {
     boom(async () => {})
     const raw = {
       ...interaction.autocomplete('roll', 'table', 'x'),
-      data: { id: 'x', name: BOOM, type: 1 },
+      data: { id: 'x', name: BOOM, type: 1 }
     }
     const { body } = await run(raw)
     expect(body).toEqual({
       type: InteractionResponseType.ApplicationCommandAutocompleteResult,
-      data: { choices: [] },
+      data: { choices: [] }
     })
   })
 
@@ -593,11 +593,11 @@ describe('the error fallbacks', () => {
       execute: async () => {},
       autocomplete: async () => {
         throw new Error('boom')
-      },
+      }
     })
     const raw = {
       ...interaction.autocomplete('roll', 'table', 'x'),
-      data: { id: 'x', name: BOOM, type: 1 },
+      data: { id: 'x', name: BOOM, type: 1 }
     }
     const { body } = await run(raw)
     expect(body.type).toBe(InteractionResponseType.ApplicationCommandAutocompleteResult)

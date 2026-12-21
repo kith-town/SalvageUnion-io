@@ -18,14 +18,14 @@ const WEB = join(import.meta.dir, '../../..')
 /** A directory's entries as root path segments: extensions off, dynamic routes out. */
 function rootsIn(dir: string): string[] {
   return readdirSync(dir)
-    .filter((name) => !name.startsWith('[') && !name.startsWith('_') && !name.startsWith('.'))
-    .map((name) => name.replace(/\.[a-z.]+$/, ''))
+    .filter(name => !name.startsWith('[') && !name.startsWith('_') && !name.startsWith('.'))
+    .map(name => name.replace(/\.[a-z.]+$/, ''))
 }
 
 const RESERVED = new Set([
   ...rootsIn(join(WEB, 'astro/pages')),
   ...rootsIn(join(WEB, 'public')),
-  ...RUN_WORKER_FIRST.map((pattern) => pattern.split('/')[1]),
+  ...RUN_WORKER_FIRST.map(pattern => pattern.split('/')[1])
 ])
 
 /** Whether a path is answered by a redirect before it can reach a page. */
@@ -34,7 +34,7 @@ function redirected(path: string): boolean {
 }
 
 describe('reference roots', () => {
-  const schemaIds = getSchemaStaticPaths().map((path) => path.params.schemaId)
+  const schemaIds = getSchemaStaticPaths().map(path => path.params.schemaId)
 
   it('reads the reserved roots', () => {
     for (const root of ['build', 'play', 'api', 'bot', 'schema', 'about', 'favicons']) {
@@ -43,13 +43,13 @@ describe('reference roots', () => {
   })
 
   it('gives no schema a root the site already uses', () => {
-    expect(schemaIds.filter((id) => RESERVED.has(id))).toEqual([])
+    expect(schemaIds.filter(id => RESERVED.has(id))).toEqual([])
   })
 
   it('lets no redirect claim a listing or an entity page', () => {
     const pages = [
-      ...schemaIds.map((id) => `/${id}/`),
-      ...getItemStaticPaths().map(({ params }) => `/${params.schemaId}/${params.itemId}/`),
+      ...schemaIds.map(id => `/${id}/`),
+      ...getItemStaticPaths().map(({ params }) => `/${params.schemaId}/${params.itemId}/`)
     ]
     expect(pages.filter(redirected)).toEqual([])
   })

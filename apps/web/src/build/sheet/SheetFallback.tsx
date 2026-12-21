@@ -15,14 +15,14 @@ const KIND_NAME: Record<EntityKind, string> = {
   pilot: 'pilot',
   mech: 'mech',
   crawler: 'crawler',
-  npc: 'NPC',
+  npc: 'NPC'
 }
 
 export function SheetFallback({
   kind,
   status,
   back,
-  signedOut = false,
+  signedOut = false
 }: {
   kind: EntityKind
   status: 'loading' | 'missing' | 'offline' | 'unreadable'

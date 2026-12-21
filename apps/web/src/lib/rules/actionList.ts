@@ -21,13 +21,13 @@ import type {
   RefAbility,
   RefMetaAction,
   RefMetaEntity,
-  RefObjectChoice,
+  RefObjectChoice
 } from 'salvageunion-reference'
 import {
   droneOwnLoadout,
   getEntitySlug,
   SalvageUnionReference,
-  toEntityModel,
+  toEntityModel
 } from 'salvageunion-reference'
 import { AREA_SALVAGE_TABLE, resolveChassisRef } from 'salvageunion-reference/rules'
 import { copiesOf, copyCondition } from './equipmentCopies'
@@ -100,7 +100,7 @@ function entityActions(entity: RefMetaEntity): RefMetaAction[] {
 
 /** Non-rendering `hidden` actions are book-keeping only — never deck cards. */
 function deckActions(entity: RefMetaEntity): RefMetaAction[] {
-  return entityActions(entity).filter((a) => !a.hidden)
+  return entityActions(entity).filter(a => !a.hidden)
 }
 
 /**
@@ -126,7 +126,7 @@ export function buildMechActions(mech: Mech): PlayAction[] {
         slug: mech.chassisRef,
         economy: actionEconomy(action),
         action,
-        condition: 'intact',
+        condition: 'intact'
       })
     })
   }
@@ -138,7 +138,7 @@ export function buildMechActions(mech: Mech): PlayAction[] {
       modules: mech.modules ?? [],
       systemConditions: mech.systemConditions,
       moduleConditions: mech.moduleConditions,
-      keyOf: (kind, slug) => `${kind}:${slug}`,
+      keyOf: (kind, slug) => `${kind}:${slug}`
     })
   )
 
@@ -180,7 +180,7 @@ function itemActions(args: {
         ownerName: item.name,
         slug,
         condition,
-        ...(args.companion ? { companion: args.companion } : {}),
+        ...(args.companion ? { companion: args.companion } : {})
       } as const
       deckActions(item).forEach((action, i) => {
         const from = action.choices ?? []
@@ -191,7 +191,7 @@ function itemActions(args: {
           name: action.name,
           economy: actionEconomy(action),
           action,
-          ...(from.length > 0 ? { choices: { from, selections: selections ?? {} } } : {}),
+          ...(from.length > 0 ? { choices: { from, selections: selections ?? {} } } : {})
         })
         for (const variant of pickedVariantActions(from, selections ?? {})) {
           out.push({
@@ -200,7 +200,7 @@ function itemActions(args: {
             name: variant.name,
             economy: actionEconomy(variant),
             action: variant,
-            variantOf: item.name,
+            variantOf: item.name
           })
         }
       })
@@ -216,13 +216,13 @@ function pickedVariantActions(
   choices: readonly RefObjectChoice[],
   selections: ChoiceSelections
 ): RefMetaAction[] {
-  return choices.flatMap((choice) => {
+  return choices.flatMap(choice => {
     if (choice.source?.kind !== 'systemVariant') return []
     const picked = selections[choice.id] ?? []
     return choice.source.options
-      .filter((option) => option.name !== undefined && picked.includes(option.name))
-      .flatMap((option) =>
-        (option.actions ?? []).flatMap((name) => {
+      .filter(option => option.name !== undefined && picked.includes(option.name))
+      .flatMap(option =>
+        (option.actions ?? []).flatMap(name => {
           const action = SalvageUnionReference.Actions.getByName(name)
           return action && !action.hidden ? [action] : []
         })
@@ -248,10 +248,10 @@ function buildPartnerActions(
     id: partner.id,
     name: partner.name?.trim() || statBlock.name,
     host,
-    tone: toEntityModel(statBlock).tone,
+    tone: toEntityModel(statBlock).tone
   }
   const own: PlayAction[] = deckActions(statBlock)
-    .filter((action) => action.actionType !== undefined && action.name !== statBlock.name)
+    .filter(action => action.actionType !== undefined && action.name !== statBlock.name)
     .map((action, i) => ({
       key: `partner:${partner.id}:own:${action.id ?? i}`,
       name: action.name,
@@ -263,7 +263,7 @@ function buildPartnerActions(
       economy: actionEconomy(action),
       action,
       condition: 'intact',
-      companion,
+      companion
     }))
   const printed = droneOwnLoadout(statBlock)
   // A drone's integrated hardware is seeded into its own lists when granted
@@ -271,7 +271,7 @@ function buildPartnerActions(
   const slugs = (
     entities: readonly Parameters<typeof getEntitySlug>[0][],
     installed: readonly string[]
-  ) => entities.map((e) => getEntitySlug(e)).filter((slug) => !installed.includes(slug))
+  ) => entities.map(e => getEntitySlug(e)).filter(slug => !installed.includes(slug))
   return [
     ...own,
     ...itemActions({
@@ -282,8 +282,8 @@ function buildPartnerActions(
       systemConditions: partner.systemConditions,
       moduleConditions: partner.moduleConditions,
       keyOf: (kind, slug) => `partner:${partner.id}:${kind}:${slug}`,
-      companion,
-    }),
+      companion
+    })
   ]
 }
 
@@ -292,7 +292,7 @@ export function buildCompanionActions(
   host: { kind: 'pilot' | 'mech'; id: string },
   partners: readonly PartnerInstance[] | undefined
 ): PlayAction[] {
-  return (partners ?? []).flatMap((partner) => buildPartnerActions(partner, host))
+  return (partners ?? []).flatMap(partner => buildPartnerActions(partner, host))
 }
 
 /** Whether an action's printed record is a mech's, paid in EP. */
@@ -331,7 +331,7 @@ export function isAreaSalvage(action: RefMetaAction): boolean {
 export function actionRolls(action: RefMetaAction): boolean {
   if (action.damage !== undefined || action.tableName !== undefined) return true
   return (action.content ?? []).some(
-    (block) => typeof block.value === 'string' && /\broll/i.test(block.value)
+    block => typeof block.value === 'string' && /\broll/i.test(block.value)
   )
 }
 
@@ -344,23 +344,23 @@ export function actionRolls(action: RefMetaAction): boolean {
 export function buildPilotActions(pilot: Pilot): PlayAction[] {
   const out: PlayAction[] = []
   const owned = pilot.abilities ?? []
-  const carried = carriedEquipment(pilot).flatMap((slug) => {
+  const carried = carriedEquipment(pilot).flatMap(slug => {
     const equip = resolveEquipment(slug)
     return equip ? [{ slug, equip }] : []
   })
   // An action a carried item states is that item's line: an ability that grants
   // the item (Custom Sniper Rifle) does not deal it a second time.
   const carriedActionIds = new Set(
-    carried.flatMap(({ equip }) => deckActions(equip).flatMap((a) => (a.id ? [a.id] : [])))
+    carried.flatMap(({ equip }) => deckActions(equip).flatMap(a => (a.id ? [a.id] : [])))
   )
 
-  for (const slug of [...owned, ...INTRINSIC_ABILITIES.filter((s) => !owned.includes(s))]) {
+  for (const slug of [...owned, ...INTRINSIC_ABILITIES.filter(s => !owned.includes(s))]) {
     const ability = resolveAbilityBySlug(slug)
     if (!ability) continue
     // An ability that grants a companion prints how the companion is built,
     // not an action; the companion's own rows stand for it.
     const grantsCompanion = (ability.grants ?? []).some(
-      (grant) =>
+      grant =>
         grant.schema === 'equipment' &&
         isPartnerEquipment(
           getEntitySlug(SalvageUnionReference.Equipment.getByName(grant.name) ?? ability)
@@ -379,7 +379,7 @@ export function buildPilotActions(pilot: Pilot): PlayAction[] {
         slug,
         economy: actionEconomy(action),
         action,
-        condition: 'intact',
+        condition: 'intact'
       })
     })
   }
@@ -413,7 +413,7 @@ export function buildPilotActions(pilot: Pilot): PlayAction[] {
         action,
         condition,
         // Only its self-action (named as the item) is the item the choices change.
-        ...(choices && action.name === equip.name ? { choices } : {}),
+        ...(choices && action.name === equip.name ? { choices } : {})
       })
     })
   }

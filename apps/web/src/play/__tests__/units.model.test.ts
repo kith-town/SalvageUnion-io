@@ -9,7 +9,7 @@ import { crawlerFixture, mechFixture } from '../../components/__tests__/fixtures
 import type { BoardOption } from '../boardMenu.model'
 import { bayChips, hangarMechs, mechRestorePreview, unitLiveness } from '../units.model'
 
-const RESTORE_STEP = downtimeGuideSteps().findIndex((s) => s.name === RESTORE_STEP_NAME)
+const RESTORE_STEP = downtimeGuideSteps().findIndex(s => s.name === RESTORE_STEP_NAME)
 
 const ALL_HELD = { canWrite: true, mechHeld: true, crawlerHeld: true } as const
 
@@ -39,7 +39,7 @@ describe('unitLiveness (play.md §4)', () => {
         solo: true,
         mediator: true,
         ...ALL_HELD,
-        canWrite: false,
+        canWrite: false
       })
     ).toEqual({ pilot: false, mech: false, crawler: false })
     const notHeld = unitLiveness({
@@ -48,7 +48,7 @@ describe('unitLiveness (play.md §4)', () => {
       mediator: true,
       canWrite: true,
       mechHeld: false,
-      crawlerHeld: false,
+      crawlerHeld: false
     })
     expect(notHeld).toEqual({ pilot: true, mech: false, crawler: false })
   })
@@ -60,7 +60,7 @@ describe('mechRestorePreview (play.md §6)', () => {
     chassisRef: 'mule',
     currentSP: 5,
     currentEP: 1,
-    currentHeat: 3,
+    currentHeat: 3
   })
 
   test('on "Restore your Mech & Pilot", SP and EP to full and Heat to 0', () => {
@@ -68,12 +68,12 @@ describe('mechRestorePreview (play.md §6)', () => {
     const crawler = crawlerFixture({
       id: 'c',
       techLevel: 2,
-      crawlerBays: [{ bayRef: 'mech-bay' }],
+      crawlerBays: [{ bayRef: 'mech-bay' }]
     })
     expect(mechRestorePreview(worn, undefined, crawler, RESTORE_STEP)).toEqual({
       sp: 12,
       ep: 4,
-      heat: 0,
+      heat: 0
     })
   })
 
@@ -89,7 +89,7 @@ describe('mechRestorePreview (play.md §6)', () => {
   test('a damaged Mech Bay restores nothing (p.221)', () => {
     const crawler = crawlerFixture({
       id: 'c',
-      crawlerBays: [{ bayRef: 'mech-bay', condition: 'damaged' }],
+      crawlerBays: [{ bayRef: 'mech-bay', condition: 'damaged' }]
     })
     expect(mechRestorePreview(worn, undefined, crawler, RESTORE_STEP)).toEqual({})
   })
@@ -109,15 +109,15 @@ describe('bayChips', () => {
         { bayRef: 'med-bay' },
         { bayRef: 'storage-bay' },
         { bayRef: 'pilot-bay', condition: 'damaged' },
-        { bayRef: 'trading-bay' },
-      ],
+        { bayRef: 'trading-bay' }
+      ]
     })
     expect(bayChips(crawler)).toEqual([
       { name: 'Pilot Bay', damaged: true },
       { name: 'Mech Bay', damaged: false },
       { name: 'Med Bay', damaged: false },
       { name: 'Storage Bay', damaged: false },
-      { name: 'Trading Bay', damaged: false },
+      { name: 'Trading Bay', damaged: false }
     ])
   })
 
@@ -132,7 +132,7 @@ describe('hangarMechs', () => {
     serverId: null,
     name: mechId,
     state,
-    note: null,
+    note: null
   })
 
   test('the pilot’s own mechs and destroyed ones, less the one shown', () => {
@@ -142,16 +142,16 @@ describe('hangarMechs', () => {
       option('crewmate', 'others'),
       option('spare', 'spare'),
       option('aboard', 'aboard'),
-      option('wreck', 'destroyed'),
+      option('wreck', 'destroyed')
     ]
-    expect(hangarMechs(options, 'shown').map((o) => o.mechId)).toEqual(['old-faithful', 'wreck'])
+    expect(hangarMechs(options, 'shown').map(o => o.mechId)).toEqual(['old-faithful', 'wreck'])
   })
 
   test('a mech another of your pilots flies is theirs, not this pilot’s hangar (SB-28)', () => {
     const options = [
       option('old-faithful', 'yours'),
-      { ...option('thresher', 'yours'), flownByOther: true },
+      { ...option('thresher', 'yours'), flownByOther: true }
     ]
-    expect(hangarMechs(options, null).map((o) => o.mechId)).toEqual(['old-faithful'])
+    expect(hangarMechs(options, null).map(o => o.mechId)).toEqual(['old-faithful'])
   })
 })

@@ -15,7 +15,7 @@ import type {
   KithSite as KithSiteContract,
   Seated,
   SeatedInput,
-  SiteAccount,
+  SiteAccount
 } from 'kithtown/worker/kith'
 import { kithNames, kithSiteAnswer } from 'kithtown/worker/kith'
 import type { GameRoomStub } from './roomStubs'
@@ -99,6 +99,6 @@ function depsOf(env: KithSiteEnv) {
       rooms().AccountRoom.getByName(discordId) as unknown as ReturnType<CallDeps['account']>,
     bot: env.BOT,
     kith: env.KITH,
-    newId: () => crypto.randomUUID(),
+    newId: () => crypto.randomUUID()
   }
 }

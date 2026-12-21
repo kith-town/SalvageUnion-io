@@ -98,7 +98,7 @@ function roomCallsMock(
         // A file that answers no `account.me` reads the session's person.
         return person
       }
-    },
+    }
   }
 }
 
@@ -182,7 +182,7 @@ export async function installServerMocks(options: InstallOptions = {}): Promise<
   mock.module('../../replica/gameListing', () => ({
     ...realGameListing,
     useGameListing: (gameId: string | null) =>
-      query('games.listing', gameId === null ? 'skip' : { gameId }),
+      query('games.listing', gameId === null ? 'skip' : { gameId })
   }))
 
   mock.module('../../lib/auth/session', () => ({
@@ -192,7 +192,7 @@ export async function installServerMocks(options: InstallOptions = {}): Promise<
       signIns.push(args)
     },
     signOut: async () => undefined,
-    ...options.authReact,
+    ...options.authReact
   }))
 
   if (realRouter !== null) {
@@ -201,7 +201,7 @@ export async function installServerMocks(options: InstallOptions = {}): Promise<
       Link: ({
         children,
         to,
-        'aria-label': label,
+        'aria-label': label
       }: {
         children: ReactNode
         to: string
@@ -215,9 +215,9 @@ export async function installServerMocks(options: InstallOptions = {}): Promise<
           ? {
               navigate: async (opts: unknown) => {
                 navigations.push(opts)
-              },
+              }
             }
-          : undefined,
+          : undefined
     }))
   }
 
@@ -234,6 +234,6 @@ export async function installServerMocks(options: InstallOptions = {}): Promise<
       mock.module('../../lib/auth/session', () => realSession)
       if (realRouter !== null) mock.module('@tanstack/react-router', () => realRouter)
       for (const [specifier, real] of realExtras) mock.module(specifier, () => real)
-    },
+    }
   }
 }

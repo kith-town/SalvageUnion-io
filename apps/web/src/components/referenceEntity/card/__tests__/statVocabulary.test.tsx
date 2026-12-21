@@ -31,9 +31,7 @@ const textOf = (node: Parameters<typeof render>[0]) =>
 
 /** Each trait Tag's text: its name, then its parameter cell (`[Uses | 3]` reads "Uses3"). */
 const tagsOf = (node: Parameters<typeof render>[0]) =>
-  [...render(node).container.querySelectorAll<HTMLElement>('[data-tag]')].map(
-    (el) => el.textContent
-  )
+  [...render(node).container.querySelectorAll<HTMLElement>('[data-tag]')].map(el => el.textContent)
 
 describe('trait rendering (E17: Tags with a parameter cell)', () => {
   test('a NUMERIC uses amount is its parameter cell', () => {

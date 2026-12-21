@@ -40,7 +40,7 @@ const CLASS_GEAR = [
   'Stealth Field Generator',
   'Survey Drone',
   'Teleport Beacon',
-  'Wingsuit',
+  'Wingsuit'
 ] as const
 
 /** The Create a Pilot guide's Tech 1 starting list, without the class gear it carried. */
@@ -53,7 +53,7 @@ const STARTING_LIST_DROPPED = [
   'Stealth Field Generator',
   'Survey Drone',
   'Teleport Beacon',
-  'Wingsuit',
+  'Wingsuit'
 ] as const
 
 export const DATA_RULINGS: readonly DataRuling[] = [
@@ -67,16 +67,16 @@ export const DATA_RULINGS: readonly DataRuling[] = [
       'Core Book p.48 (Survey Drone)',
       'Core Book p.50 (Custom Sniper Rifle: at each Tech Level)',
       'Core Book p.55 (Custom Missile Launcher)',
-      'Core Book p.68 (Mecha Companion: Tech 3 minimum)',
+      'Core Book p.68 (Mecha Companion: Tech 3 minimum)'
     ],
     records: [
-      ...CLASS_GEAR.map((name) => ({ schema: 'equipment', name, holds: { techLevel: 'C' } })),
+      ...CLASS_GEAR.map(name => ({ schema: 'equipment', name, holds: { techLevel: 'C' } })),
       {
         schema: 'equipment',
         name: 'Mecha Companion',
-        holds: { techLevel: 'C', minimumTechLevel: 3 },
-      },
-    ],
+        holds: { techLevel: 'C', minimumTechLevel: 3 }
+      }
+    ]
   },
   {
     summary:
@@ -85,12 +85,12 @@ export const DATA_RULINGS: readonly DataRuling[] = [
     pr: 1982,
     cites: [
       'Core Book p.19 (choose two Tech 1 Pilot Equipment)',
-      'Core Book pp.78-87 (the Pilot Equipment list, which prints none of them)',
+      'Core Book pp.78-87 (the Pilot Equipment list, which prints none of them)'
     ],
-    records: STARTING_LIST_DROPPED.map((name) => ({
+    records: STARTING_LIST_DROPPED.map(name => ({
       schema: 'guides',
       name: 'Create a Pilot',
-      holds: { notListed: name },
-    })),
-  },
+      holds: { notListed: name }
+    }))
+  }
 ]

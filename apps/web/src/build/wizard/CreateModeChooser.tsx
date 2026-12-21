@@ -47,7 +47,7 @@ type CreateModeChooserProps = {
 const KIND_LABEL: Record<SheetKind, string> = {
   pilot: 'Pilot',
   mech: 'Mech',
-  crawler: 'Crawler',
+  crawler: 'Crawler'
 }
 
 /**
@@ -58,7 +58,7 @@ const KIND_LABEL: Record<SheetKind, string> = {
 export function PatternDoor({
   book,
   onBuilt,
-  gameId,
+  gameId
 }: Pick<CreateModeChooserProps, 'book' | 'onBuilt' | 'gameId'>) {
   const signedOut = useSync().status === 'signedOut'
   return (
@@ -82,16 +82,16 @@ export function PatternDoor({
 const GUIDED_COPY: Record<SheetKind, { body: string; cite: string }> = {
   pilot: {
     body: buildWizardCopy('stepThroughThePilotBay'),
-    cite: buildWizardCopy('citePilotBay'),
+    cite: buildWizardCopy('citePilotBay')
   },
   mech: {
     body: buildWizardCopy('stepThroughTheMechBay'),
-    cite: buildWizardCopy('citeMechBay'),
+    cite: buildWizardCopy('citeMechBay')
   },
   crawler: {
     body: buildWizardCopy('stepThroughCrawlerCreationOne'),
-    cite: buildWizardCopy('citeUnionCrawlers'),
-  },
+    cite: buildWizardCopy('citeUnionCrawlers')
+  }
 }
 
 const screenStyle = {} satisfies CSSProperties
@@ -120,7 +120,7 @@ export function CreateModeChooser({
   forPilot,
   forMech,
   forCrew,
-  book,
+  book
 }: CreateModeChooserProps) {
   const label = KIND_LABEL[kind]
   const guided = GUIDED_COPY[kind]

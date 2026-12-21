@@ -56,10 +56,10 @@ const USAGE =
 
 const VIEWS = [
   { key: 'desk', width: 1440, height: 900 },
-  { key: 'phone', width: 390, height: 844 },
+  { key: 'phone', width: 390, height: 844 }
 ] as const
 
-const GALLERY_PAGES = GALLERY_SECTIONS.flatMap((s) => s.pages)
+const GALLERY_PAGES = GALLERY_SECTIONS.flatMap(s => s.pages)
 
 const trimSlash = (url: string) => url.replace(/\/+$/, '')
 
@@ -92,7 +92,7 @@ export function parseGalleryArgs(argv: readonly string[]): GalleryArgs {
     out: args.out ?? resolve('.gallery'),
     sha: args.sha ?? 'local',
     pr: args.pr,
-    linkable: args.linkable ?? false,
+    linkable: args.linkable ?? false
   }
 }
 
@@ -209,10 +209,10 @@ export type GalleryTarget = { page: GalleryPage; slug: string; url: string }
 
 /** The signed-out pages, each on `base`. */
 export function signedOutTargets(base: string): GalleryTarget[] {
-  return GALLERY_PAGES.filter((p) => !p.signedIn).map((page) => ({
+  return GALLERY_PAGES.filter(p => !p.signedIn).map(page => ({
     page,
     slug: pageSlug(page),
-    url: `${base}${page.path}`,
+    url: `${base}${page.path}`
   }))
 }
 
@@ -223,7 +223,7 @@ export function signedInTargets(
 ): { targets: GalleryTarget[]; failures: string[] } {
   const targets: GalleryTarget[] = []
   const failures: string[] = []
-  for (const page of GALLERY_PAGES.filter((p) => p.signedIn)) {
+  for (const page of GALLERY_PAGES.filter(p => p.signedIn)) {
     const path = resolveSeedPath(page.path, seeded)
     if (path) targets.push({ page, slug: pageSlug(page), url: `${base}${path}` })
     else failures.push(`${page.path}: the seed made no such entity`)
@@ -282,7 +282,7 @@ export function writeGallery(
         pr: args.pr,
         base: args.base,
         linkable: args.linkable,
-        capturedAt,
+        capturedAt
       }
     )
   )
@@ -319,7 +319,7 @@ async function run(
     launch = launchBrowser,
     seed: seedWith = seed,
     now = () => new Date(),
-    progress = (dot) => process.stdout.write(dot),
+    progress = dot => process.stdout.write(dot)
   }: GalleryDeps = {}
 ): Promise<number> {
   const shots = join(args.out, 'shots')

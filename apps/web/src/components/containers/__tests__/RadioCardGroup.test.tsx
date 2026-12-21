@@ -16,12 +16,12 @@ function Picker({ clearOnRepress = false }: { clearOnRepress?: boolean }) {
   const [chosen, setChosen] = useState<string>('Hauler')
   return (
     <RadioCardGroup label="Class">
-      {CLASSES.map((name) => (
+      {CLASSES.map(name => (
         <RadioCard
           key={name}
           aria-label={name}
           selected={chosen === name}
-          onSelect={() => setChosen((cur) => (clearOnRepress && cur === name ? '' : name))}
+          onSelect={() => setChosen(cur => (clearOnRepress && cur === name ? '' : name))}
         >
           {name}
         </RadioCard>

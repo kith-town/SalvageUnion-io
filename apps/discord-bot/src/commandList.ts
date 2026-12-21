@@ -26,7 +26,7 @@ const NO_ACCOUNT = new Set(['roll', 'lookup', 'feedback'])
 export function commandList(
   command: CommandJson | { toJSON(): CommandJson } = suCommand.data
 ): CommandListEntry[] {
-  return kitCommandList(command, { needsAccount: (path) => !NO_ACCOUNT.has(path) })
+  return kitCommandList(command, { needsAccount: path => !NO_ACCOUNT.has(path) })
 }
 
 /** The committed module the reference pages import: the list as typed data. */
@@ -34,6 +34,6 @@ export function renderCommandListModule(entries: CommandListEntry[] = commandLis
   return kitRender({
     entries,
     generator: 'apps/discord-bot/src/gen-command-list.ts',
-    regenerate: 'bun --filter discord-bot gen:command-list',
+    regenerate: 'bun --filter discord-bot gen:command-list'
   })
 }

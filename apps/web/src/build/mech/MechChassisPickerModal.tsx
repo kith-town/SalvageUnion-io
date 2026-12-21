@@ -44,7 +44,7 @@ export function MechChassisPickerModal({
   loadout,
   onOpenChange,
   onConfirm,
-  pattern,
+  pattern
 }: MechChassisPickerModalProps) {
   const loadoutLine = mechCopy(
     CHASSIS_SWAP_KEEPS_OVERFLOW ? 'yourLoadoutComesAlong' : 'yourLoadoutStaysWhereItFits'
@@ -69,12 +69,12 @@ export function MechChassisPickerModal({
         selected={currentChassisRef ? [currentChassisRef] : []}
         // Choose applies: the searcher only ever emits a chassis that is not
         // the current one, and never an empty ref (a mech keeps a chassis).
-        onToggle={(ref) => {
+        onToggle={ref => {
           // Choose keeps what will not fit, over the slots (r6 E7, the ruling).
           if (ref !== '' && ref !== currentChassisRef) onConfirm(ref, CHASSIS_SWAP_KEEPS_OVERFLOW)
           onOpenChange(false)
         }}
-        idOf={(item) => nameToSlug(item.name)}
+        idOf={item => nameToSlug(item.name)}
         // Rendering the pattern list here would be the tallest section of the
         // tallest card, for a choice this modal cannot make.
         hide={{ patterns: true }}
@@ -90,14 +90,14 @@ export function MechChassisPickerModal({
         }
         emptyMessage={mechCopy('noMatchingChassis')}
         onClose={() => onOpenChange(false)}
-        focusExtra={(item) => {
+        focusExtra={item => {
           const ref = nameToSlug(item.name)
           const left = leftOff(ref)
           return left.length === 0 ? undefined : (
             <>
               <Text variant="hint">
                 {mechCopy(CHASSIS_SWAP_KEEPS_OVERFLOW ? 'overTheSlots' : 'willNotFit', {
-                  names: left.join(', '),
+                  names: left.join(', ')
                 })}
               </Text>
               {/* The other way, second (r5 C10, r6 E7). */}

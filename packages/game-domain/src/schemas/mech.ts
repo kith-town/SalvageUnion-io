@@ -159,7 +159,7 @@ export const MechSchema = z
     itemChoices: z.record(z.string(), ChoiceSelectionsSchema).optional(),
 
     createdAt: z.string().datetime(),
-    updatedAt: z.string().datetime(),
+    updatedAt: z.string().datetime()
   })
   .strict()
 

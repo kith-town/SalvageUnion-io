@@ -28,7 +28,7 @@ const stylesheets = (root: string) => listFiles(root, [STYLES_DIR], ['.css'])
  */
 function selectorClasses(css: string): { name: string; line: number }[] {
   const clean = css
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+    .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
     .replace(/'[^'\n]*'|"[^"\n]*"/g, "''")
   const out: { name: string; line: number }[] = []
   for (const m of clean.matchAll(/[^{};]+(?=\{)/g)) {
@@ -62,8 +62,8 @@ const RULES: Rule[] = [
     id: 'class-prefix',
     mode: 'zero',
     rule: '.claude/rules/styling.md — every class is `su-*`',
-    fix: 'Rename the class to `su-<name>`, keeping its family word (`su-wiz-*`, `su-sheet-*`; the Play canvas is `su-play-*`), in the stylesheet and in every className, test and comment that names it.',
-  },
+    fix: 'Rename the class to `su-<name>`, keeping its family word (`su-wiz-*`, `su-sheet-*`; the Play canvas is `su-play-*`), in the stylesheet and in every className, test and comment that names it.'
+  }
 ]
 
 export const classPrefix: RuleSet = {
@@ -75,5 +75,5 @@ export const classPrefix: RuleSet = {
     // Today some 50 stylesheets across the two trees; far below, per scanFloor.ts.
     assertScanFloor('class prefix (stylesheets)', stylesheets(root).length, 15)
   },
-  scan: (root) => ({ 'class-prefix': scanClassPrefix(root) }),
+  scan: root => ({ 'class-prefix': scanClassPrefix(root) })
 }

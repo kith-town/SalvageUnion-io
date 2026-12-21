@@ -40,8 +40,8 @@ let current: Screen = { situation: 'onFoot' }
 // crew read yet, nothing on the Game's log.
 const serverMocks = await installServerMocks({
   also: {
-    '../../play/usePlaySituation': () => ({ usePlaySituation: () => useScreenPlay() }),
-  },
+    '../../play/usePlaySituation': () => ({ usePlaySituation: () => useScreenPlay() })
+  }
 })
 setQueryAnswers({
   'account.me': null,
@@ -54,7 +54,7 @@ setQueryAnswers({
   'changeLog.alerts': [],
   'ops.pending': [],
   'crew.vitals': null,
-  'seats.solo': null,
+  'seats.solo': null
 })
 
 const { hydrateStores } = await import('../../components/__tests__/hydrateStores')
@@ -73,7 +73,7 @@ beforeAll(async () => {
   for (const sys of SalvageUnionReference.Systems.all()) {
     const resolved = resolveSystem(getEntitySlug(sys))
     const acts = resolved ? (SalvageUnionReference.resolveActions(resolved) ?? []) : []
-    const hit = acts.find((a) => !a.hidden && a.actionType !== 'DownTime')
+    const hit = acts.find(a => !a.hidden && a.actionType !== 'DownTime')
     if (hit) {
       system = getEntitySlug(sys)
       actionName = hit.name
@@ -96,7 +96,7 @@ function makePilot(): Pilot {
     name: 'Bonesaw',
     callsign: 'Bonesaw',
     currentHP: 7,
-    currentAP: 3,
+    currentAP: 3
   })
 }
 
@@ -108,7 +108,7 @@ function makeMech(): Mech {
     systems: [system],
     currentSP: 4,
     currentEP: 4,
-    currentHeat: 3,
+    currentHeat: 3
   })
 }
 
@@ -127,7 +127,7 @@ function useScreenPlay() {
     situation,
     gameId: solo ? null : 'g-phone',
     writes,
-    downtime: { stepIndex },
+    downtime: { stepIndex }
   })
 }
 
@@ -138,7 +138,7 @@ async function renderPhone(screenProps: Screen) {
     pilotId: 'p-phone',
     gameId: solo ? null : 'g-phone',
     gameName: solo ? null : 'The Rust Belt Run',
-    mediator: false,
+    mediator: false
   }
   await act(async () => {
     render(
@@ -162,7 +162,7 @@ const tab = (name: string) => within(tabRow('Play')).getByRole('tab', { name })
 function openPanel(): HTMLElement {
   const open = screen
     .getAllByRole('tabpanel')
-    .filter((p) => !p.hidden && !p.hasAttribute('data-live-shut'))
+    .filter(p => !p.hidden && !p.hasAttribute('data-live-shut'))
   expect(open).toHaveLength(1)
   return open[0] as HTMLElement
 }
@@ -173,7 +173,7 @@ function pinned(): string[] {
   if (section === null) return []
   return within(section)
     .getAllByRole('button', { name: /\. Change$/ })
-    .map((cell) => cell.querySelector('.su-phone-glance__label')?.textContent ?? '')
+    .map(cell => cell.querySelector('.su-phone-glance__label')?.textContent ?? '')
 }
 
 /** The bar's ⋯, opened. */
@@ -183,54 +183,54 @@ async function openMore() {
 
 describe('the model', () => {
   test('the player’s panes in reading order, their tabs in a fixed order; solo has no Crew', () => {
-    expect(playerPanes(false).map((p) => [p.label, p.column])).toEqual([
+    expect(playerPanes(false).map(p => [p.label, p.column])).toEqual([
       ['Units', 'start'],
       ['Act', 'centre'],
       ['Crew', 'end'],
-      ['Rolls', 'end'],
+      ['Rolls', 'end']
     ])
     expect(PLAYER_TABS).toEqual(['act', 'crew', 'feed', 'rules'])
-    expect(playerPanes(true).map((p) => p.label)).toEqual(['Units', 'Act', 'Rolls'])
+    expect(playerPanes(true).map(p => p.label)).toEqual(['Units', 'Act', 'Rolls'])
     // Below `lg` the Feed is a tab of its own, the roll tables under Rules (r8 A5).
-    expect(playerPhonePanes(false, null).map((p) => p.label)).toEqual([
+    expect(playerPhonePanes(false, null).map(p => p.label)).toEqual([
       'Units',
       'Act',
       'Crew',
       'Feed',
-      'Rules',
+      'Rules'
     ])
   })
 
   test('the pane with a proposal waiting wears the dot', () => {
     const dotted = (waiting: 'feed' | null) =>
       playerPhonePanes(false, waiting)
-        .filter((p) => p.dot)
-        .map((p) => p.value)
+        .filter(p => p.dot)
+        .map(p => p.value)
     expect(dotted('feed')).toEqual(['feed'])
     expect(dotted(null)).toEqual([])
   })
 
   test('the Mediator’s four, Propose docked; in Downtime the second says so, in its place', () => {
-    expect(mediatorPanes(false).map((p) => [p.label, p.column, p.dock ?? false])).toEqual([
+    expect(mediatorPanes(false).map(p => [p.label, p.column, p.dock ?? false])).toEqual([
       ['Table', 'start', false],
       ['Opposition', 'centre', false],
       ['Rolls', 'end', false],
-      ['Propose', 'end', true],
+      ['Propose', 'end', true]
     ])
     // From `lg` the Plan (r6 B7) and the Rules stand beside the board, under the Rolls and above the dock.
-    expect(mediatorPanes(false, true).map((p) => [p.value, p.column])).toEqual([
+    expect(mediatorPanes(false, true).map(p => [p.value, p.column])).toEqual([
       ['table', 'start'],
       ['opposition', 'centre'],
       ['tables', 'end'],
       ['plan', 'end'],
       ['rules', 'end'],
-      ['propose', 'end'],
+      ['propose', 'end']
     ])
-    expect(mediatorPanes(true).map((t) => [t.value, t.label])).toEqual([
+    expect(mediatorPanes(true).map(t => [t.value, t.label])).toEqual([
       ['table', 'Table'],
       ['opposition', 'Downtime'],
       ['tables', 'Rolls'],
-      ['propose', 'Propose'],
+      ['propose', 'Propose']
     ])
   })
 
@@ -239,34 +239,34 @@ describe('the model', () => {
       pilot: makePilot(),
       crawler: null,
       boardedMech: makeMech(),
-      activeEffects: [],
+      activeEffects: []
     }
     const onFoot = pinnedUnits({ ...args, situation: 'onFoot' })
-    expect(onFoot.map((u) => [u.name, u.vitals.map((v) => v.label)])).toEqual([
-      ['Bonesaw', ['HP', 'AP']],
+    expect(onFoot.map(u => [u.name, u.vitals.map(v => v.label)])).toEqual([
+      ['Bonesaw', ['HP', 'AP']]
     ])
-    expect(onFoot[0]?.vitals.map((v) => v.value)).toEqual([7, 3])
+    expect(onFoot[0]?.vitals.map(v => v.value)).toEqual([7, 3])
     const boarded = pinnedUnits({ ...args, situation: 'boarded' })
-    expect(boarded.map((u) => [u.name, u.vitals.map((v) => v.label)])).toEqual([
+    expect(boarded.map(u => [u.name, u.vitals.map(v => v.label)])).toEqual([
       ['Bonesaw', ['HP', 'AP']],
-      ['Buzzard', ['SP', 'EP', 'Heat']],
+      ['Buzzard', ['SP', 'EP', 'Heat']]
     ])
     // The mech's numbers are the Units box's (`mechStats`), its maxima included.
     const s = mechStats(args.boardedMech, args.pilot.abilities, [])
     expect(boarded[1]?.vitals).toEqual([
       { label: 'SP', value: s.sp, max: s.maxSP },
       { label: 'EP', value: s.ep, max: s.maxEP },
-      { label: 'Heat', value: s.heat, max: s.maxHeat },
+      { label: 'Heat', value: s.heat, max: s.maxHeat }
     ])
     // r4 A10 (SB4-18): Downtime keeps the pilot's numbers, and the mech its steps restore.
-    expect(pinnedUnits({ ...args, situation: 'downtime' }).map((u) => u.kind)).toEqual(['pilot'])
+    expect(pinnedUnits({ ...args, situation: 'downtime' }).map(u => u.kind)).toEqual(['pilot'])
     expect(
-      pinnedUnits({ ...args, situation: 'downtime', downtimeMech: args.boardedMech }).map((u) =>
-        u.vitals.map((v) => v.label)
+      pinnedUnits({ ...args, situation: 'downtime', downtimeMech: args.boardedMech }).map(u =>
+        u.vitals.map(v => v.label)
       )
     ).toEqual([
       ['HP', 'AP'],
-      ['SP', 'EP', 'Heat'],
+      ['SP', 'EP', 'Heat']
     ])
     // Boarded with no mech in the store yet: the pilot alone.
     expect(pinnedUnits({ ...args, boardedMech: null, situation: 'boarded' })).toHaveLength(1)
@@ -277,7 +277,7 @@ describe('the tabs', () => {
   test('Act, Crew, Feed, Rules along the foot; Act opens first (r8 A5)', async () => {
     await renderPhone({ situation: 'boarded' })
     const tabs = within(tabRow('Play')).getAllByRole('tab')
-    expect(tabs.map((t) => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rules'])
+    expect(tabs.map(t => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rules'])
     expect(tab('Act').getAttribute('aria-selected')).toBe('true')
     expect(within(openPanel()).getByRole('group', { name: 'Filter actions by type' })).toBeTruthy()
   })
@@ -289,7 +289,7 @@ describe('the tabs', () => {
     expect(
       within(openPanel())
         .getAllByRole('heading', { level: 2 })
-        .map((h) => h.textContent)
+        .map(h => h.textContent)
     ).toEqual(['Feed'])
     // The Act panel is still there, hidden: its filters survive.
     expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(5)
@@ -325,7 +325,7 @@ describe('the tabs', () => {
   test('solo: no Crew tab', async () => {
     await renderPhone({ situation: 'onFoot', solo: true })
     const tabs = within(tabRow('Play')).getAllByRole('tab')
-    expect(tabs.map((t) => t.textContent)).toEqual(['Act', 'Feed', 'Rules'])
+    expect(tabs.map(t => t.textContent)).toEqual(['Act', 'Feed', 'Rules'])
   })
 })
 

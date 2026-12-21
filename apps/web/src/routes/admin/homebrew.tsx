@@ -7,7 +7,7 @@ import { buildHomebrewCopy } from '../../messages/build-homebrew'
 /** `/admin/homebrew` — a site admin's Homebrew queue (ADR-061). */
 export const Route = createFileRoute('/admin/homebrew')({
   head: () => ({
-    meta: [{ title: areaTitle(PRODUCT.build, buildHomebrewCopy('moderationTitle')) }],
+    meta: [{ title: areaTitle(PRODUCT.build, buildHomebrewCopy('moderationTitle')) }]
   }),
-  component: HomebrewModerationScreen,
+  component: HomebrewModerationScreen
 })

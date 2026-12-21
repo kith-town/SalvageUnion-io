@@ -18,7 +18,7 @@ const STACK = {
   display: 'grid',
   gap: space[12],
   minWidth: 0,
-  marginTop: space[12],
+  marginTop: space[12]
 } satisfies CSSProperties
 
 export function PageRelations({ relations }: { relations: readonly Relation[] }) {
@@ -26,7 +26,7 @@ export function PageRelations({ relations }: { relations: readonly Relation[] })
   return (
     <ReferenceSurface>
       <div style={STACK}>
-        {relations.map((relation) => {
+        {relations.map(relation => {
           const list = (
             <Ledger
               key={relation.key}
@@ -38,7 +38,7 @@ export function PageRelations({ relations }: { relations: readonly Relation[] })
                 id: `${row.ref.id}:${row.ref.pattern ?? ''}:${index}`,
                 name: row.name,
                 entityRef: row.ref,
-                cells: row.cells,
+                cells: row.cells
               }))}
             />
           )

@@ -17,7 +17,7 @@ export const DOC_PAGE = {
   flex: 1,
   flexDirection: 'column',
   paddingBottom: space[48],
-  width: '100%',
+  width: '100%'
 } satisfies CSSProperties
 
 /** The reading column inside the page body — 48rem (the policies), 64rem, or
@@ -30,7 +30,7 @@ export function docMeasure(maxWidth: '48rem' | '64rem' | 'full', gap: string): C
     gap,
     maxWidth: maxWidth === 'full' ? 'none' : maxWidth,
     paddingTop: space[8],
-    width: '100%',
+    width: '100%'
   }
 }
 
@@ -52,7 +52,7 @@ export function bulletList(gap: string, indent: 'padding' | 'margin'): CSSProper
     flexDirection: 'column',
     gap,
     listStyleType: 'disc',
-    ...(indent === 'padding' ? { paddingLeft: space[20] } : { marginLeft: space[20] }),
+    ...(indent === 'padding' ? { paddingLeft: space[20] } : { marginLeft: space[20] })
   }
 }
 
@@ -64,7 +64,7 @@ export function inlineCode(onPaper = false): CSSProperties {
     // A long path breaks rather than pushing a phone-width page sideways.
     overflowWrap: 'anywhere',
     paddingBlock: space[2],
-    paddingInline: space[4],
+    paddingInline: space[4]
   }
 }
 
@@ -73,7 +73,7 @@ export function inlineCode(onPaper = false): CSSProperties {
 export const SMALL_PRINT = {
   color: color.wkMuted, // design-tokens-ignore(muted-note): the policies' small print
   fontSize: fontSize.chip,
-  lineHeight: 'calc(1 / 0.75)',
+  lineHeight: 'calc(1 / 0.75)'
 } satisfies CSSProperties
 
 /** A bold prose link (`InlineRef`). */
@@ -94,5 +94,5 @@ export const ASIDE = {
   borderStyle: 'solid',
   borderWidth: borderWidth.chrome,
   paddingBlock: space[12],
-  paddingInline: space[16],
+  paddingInline: space[16]
 } satisfies CSSProperties

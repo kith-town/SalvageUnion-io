@@ -28,8 +28,8 @@ describe('the public sheet route', () => {
         madeBy: 'Rosa',
         links: [],
         linked: [],
-        withheld: [],
-      },
+        withheld: []
+      }
     })
     render(<PublicSheetView kind="mech" appId="mech-1" />)
     expect(document.title).toBe('Stefanus · Training Bay · SalvageUnion.io')
@@ -44,8 +44,8 @@ describe('the public sheet route', () => {
         madeBy: 'Rosa',
         links: [],
         linked: [],
-        withheld: [],
-      },
+        withheld: []
+      }
     })
     render(<PublicSheetView kind="npc" appId="npc-1" />)
     expect(screen.getAllByText('Old Mags').length).toBeGreaterThan(0)
@@ -81,11 +81,11 @@ describe('the public sheet route', () => {
         madeBy: 'Rosa',
         links: [],
         linked: [],
-        withheld: [],
-      },
+        withheld: []
+      }
     })
     const settled: string[] = []
-    render(<PublicSheetView kind="npc" appId={id} onAddress={(s) => settled.push(s)} />)
+    render(<PublicSheetView kind="npc" appId={id} onAddress={s => settled.push(s)} />)
     expect(settled).toEqual(['old-mags-0a1b2c3d4e5f'])
   })
 
@@ -99,16 +99,12 @@ describe('the public sheet route', () => {
         madeBy: 'Rosa',
         links: [],
         linked: [],
-        withheld: [],
-      },
+        withheld: []
+      }
     })
     const settled: string[] = []
     render(
-      <PublicSheetView
-        kind="npc"
-        appId="old-mags-0a1b2c3d4e5f"
-        onAddress={(s) => settled.push(s)}
-      />
+      <PublicSheetView kind="npc" appId="old-mags-0a1b2c3d4e5f" onAddress={s => settled.push(s)} />
     )
     expect(settled).toEqual([])
   })

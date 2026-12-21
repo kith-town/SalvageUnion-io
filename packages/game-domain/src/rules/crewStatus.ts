@@ -8,7 +8,7 @@ import {
   resolveChassisRef,
   resolveGauge,
   resolveModuleRef,
-  resolveSystemRef,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
 import { resolveEffectiveCrawlerLevel } from '../crawlerLevel'
 import type { ReactorCondition } from '../mechConditions'
@@ -44,7 +44,7 @@ export function pilotMaxima(pilot: Pilot, crawler: Pick<Crawler, 'techLevel'> | 
     hpParts,
     apParts,
     maxHP: Math.max(0, hpParts.total),
-    maxAP: Math.max(0, apParts.total),
+    maxAP: Math.max(0, apParts.total)
   }
 }
 
@@ -63,7 +63,7 @@ export function mechMaxima(
 ) {
   const chassis = resolveChassisRef(mech.chassisRef)
   const from = stats ?? chassis
-  const active = Object.fromEntries(switchedOn.map((ref) => [ref, true]))
+  const active = Object.fromEntries(switchedOn.map(ref => [ref, true]))
   const piloting = { ...pilotingContext(mech, pilotAbilities), active }
   const spParts = mechMaxSPParts(mech, from, piloting)
   const epParts = mechMaxEPParts(mech, from, piloting)
@@ -77,7 +77,7 @@ export function mechMaxima(
     heatParts,
     maxSP: spParts.total,
     maxEP: epParts.total,
-    maxHeat: heatParts.total,
+    maxHeat: heatParts.total
   }
 }
 
@@ -106,7 +106,7 @@ export function pilotStatus(
   return {
     dead: isPilotDead(pilotMaxima(pilot, crawler).statInput),
     injured: (pilot.injuries ?? []).length > 0,
-    ejected,
+    ejected
   }
 }
 
@@ -136,7 +136,7 @@ export function mechStatus(mech: Mech, maxHeat: number): MechStatus {
     shutdown: mechHasCondition(mech, 'Shutdown'),
     overheating: maxHeat > 0 && resolveGauge(mech.currentHeat) >= maxHeat,
     destroyedSystems: destroyedItems(mech.systemConditions, resolveSystemRef),
-    destroyedModules: destroyedItems(mech.moduleConditions, resolveModuleRef),
+    destroyedModules: destroyedItems(mech.moduleConditions, resolveModuleRef)
   }
 }
 

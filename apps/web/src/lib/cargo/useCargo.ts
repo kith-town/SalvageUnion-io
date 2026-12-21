@@ -24,7 +24,7 @@ import type {
   CargoBoundaryState,
   CargoTransferAction,
   CargoTransferResult,
-  CargoUsage,
+  CargoUsage
 } from './cargoTransfer'
 import { cargoTransfer, carrierCargoUsage, scrapPoolBucket, unstowAction } from './cargoTransfer'
 
@@ -122,7 +122,7 @@ async function commitUpdates(
   } catch (error) {
     return {
       ok: false,
-      reason: failureMessage(error, libCargoCopy('changeNotSaved')),
+      reason: failureMessage(error, libCargoCopy('changeNotSaved'))
     }
   }
 }
@@ -134,7 +134,7 @@ export function useCargo({
   store = useUnits,
   readOnly = false,
   crawlerReadOnly = false,
-  meta = LIVE_SHEET_MANUAL,
+  meta = LIVE_SHEET_MANUAL
 }: UseCargoOptions): UseCargoResult {
   const storeState = store()
   const crawlerLocked = crawlerReadOnly ? CRAWLER_KEPT_BY_MEDIATOR : null
@@ -143,7 +143,7 @@ export function useCargo({
     carrierLots: mech?.cargoLots ?? [],
     carrierCargoCap: mech ? mechMaxCargo(mech, undefined, { abilities: pilotAbilities }) : 0,
     depotLots: crawler?.cargoLots ?? [],
-    scrapPool: crawler?.scrapPool ?? {},
+    scrapPool: crawler?.scrapPool ?? {}
   }
 
   /** Both sides as the store holds them now, not as this render saw them. */
@@ -156,7 +156,7 @@ export function useCargo({
         ? mechMaxCargo(freshMech, undefined, { abilities: pilotAbilities })
         : 0,
       depotLots: freshCrawler?.cargoLots ?? [],
-      scrapPool: freshCrawler?.scrapPool ?? {},
+      scrapPool: freshCrawler?.scrapPool ?? {}
     }
   }
 
@@ -168,12 +168,12 @@ export function useCargo({
     if (!mech)
       return {
         ok: false,
-        reason: libCargoCopy('noMechToTransfer'),
+        reason: libCargoCopy('noMechToTransfer')
       }
     if (!crawler) {
       return {
         ok: false,
-        reason: libCargoCopy('noCrawlerToTransfer'),
+        reason: libCargoCopy('noCrawlerToTransfer')
       }
     }
     if (crawlerLocked !== null) return { ok: false, reason: crawlerLocked }
@@ -192,7 +192,7 @@ export function useCargo({
       updates.push({
         type: 'crawler',
         id: crawler.id,
-        patch: { cargoLots: result.state.depotLots, scrapPool: result.state.scrapPool },
+        patch: { cargoLots: result.state.depotLots, scrapPool: result.state.scrapPool }
       })
     }
     if (updates.length === 0) return result
@@ -218,7 +218,7 @@ export function useCargo({
       {
         ...state,
         carrierLots: freshMech.cargoLots ?? [],
-        carrierCargoCap: mechMaxCargo(freshMech, undefined, { abilities: pilotAbilities }),
+        carrierCargoCap: mechMaxCargo(freshMech, undefined, { abilities: pilotAbilities })
       },
       action
     )
@@ -229,9 +229,7 @@ export function useCargo({
       () =>
         storeState.transfer(
           {
-            updates: [
-              { type: 'mech', id: mech.id, patch: { cargoLots: result.state.carrierLots } },
-            ],
+            updates: [{ type: 'mech', id: mech.id, patch: { cargoLots: result.state.carrierLots } }]
           },
           meta
         ),
@@ -255,7 +253,7 @@ export function useCargo({
     const from = {
       ...state,
       depotLots: freshCrawler.cargoLots ?? [],
-      scrapPool: freshCrawler.scrapPool ?? {},
+      scrapPool: freshCrawler.scrapPool ?? {}
     }
     const result = cargoTransfer(from, action)
     if (!result.ok) return result
@@ -272,9 +270,9 @@ export function useCargo({
                 patch:
                   result.state.scrapPool === from.scrapPool
                     ? { cargoLots: result.state.depotLots }
-                    : { cargoLots: result.state.depotLots, scrapPool: result.state.scrapPool },
-              },
-            ],
+                    : { cargoLots: result.state.depotLots, scrapPool: result.state.scrapPool }
+              }
+            ]
           },
           meta
         ),
@@ -286,19 +284,19 @@ export function useCargo({
     state,
     crawlerLocked,
     usage: carrierCargoUsage(state.carrierLots, state.carrierCargoCap),
-    poolBucket: (tl) => scrapPoolBucket(state.scrapPool, tl),
-    stow: (lotId) => dispatch({ type: 'stow', lotId }),
+    poolBucket: tl => scrapPoolBucket(state.scrapPool, tl),
+    stow: lotId => dispatch({ type: 'stow', lotId }),
     // Pressed from a toast, after the stow re-rendered nothing it holds: a fresh read.
-    takeBack: (lot) => dispatch(unstowAction(lot), freshState()),
+    takeBack: lot => dispatch(unstowAction(lot), freshState()),
     carrierId: mech?.id ?? null,
     load: (lotId, qty) => dispatch({ type: 'load', lotId, qty }),
     withdrawScrap: (tl, qty) => dispatch({ type: 'withdraw-scrap', tl, qty }),
-    addMechLot: (lot) => dispatchMechLocal({ type: 'add-carrier-lot', lot }),
+    addMechLot: lot => dispatchMechLocal({ type: 'add-carrier-lot', lot }),
     removeMechLot: (lotId, qty) => dispatchMechLocal({ type: 'remove-carrier-lot', lotId, qty }),
-    addCrawlerLot: (lot) => dispatchCrawlerLocal({ type: 'add-depot-lot', lot }),
+    addCrawlerLot: lot => dispatchCrawlerLocal({ type: 'add-depot-lot', lot }),
     removeCrawlerLot: (lotId, qty) =>
       dispatchCrawlerLocal({ type: 'remove-depot-lot', lotId, qty }),
-    scrapCrawlerLot: (lotId) => dispatchCrawlerLocal({ type: 'scrap-depot-lot', lotId }),
-    unscrapCrawlerLot: (lot) => dispatchCrawlerLocal({ type: 'unscrap-depot-lot', lot }),
+    scrapCrawlerLot: lotId => dispatchCrawlerLocal({ type: 'scrap-depot-lot', lotId }),
+    unscrapCrawlerLot: lot => dispatchCrawlerLocal({ type: 'unscrap-depot-lot', lot })
   }
 }

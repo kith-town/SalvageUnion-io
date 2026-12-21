@@ -29,7 +29,7 @@ import { routesCopy } from '../../../messages/routes'
  */
 export const Route = createFileRoute('/p/$kind/$appId')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.build, routesCopy('sharedSheet')) }] }),
-  component: PublicSheetRoute,
+  component: PublicSheetRoute
 })
 
 function PublicSheetRoute() {

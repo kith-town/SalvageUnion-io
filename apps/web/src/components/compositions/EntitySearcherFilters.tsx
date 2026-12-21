@@ -24,7 +24,7 @@ const SWATCH = {
   height: space[12],
   marginRight: space[6],
   verticalAlign: '-1px',
-  width: space[12],
+  width: space[12]
 } satisfies CSSProperties
 
 /**
@@ -56,7 +56,7 @@ export function SearcherToolbar({
   inline,
   folded,
   activeFilters,
-  filters: { open, panelId, toggleProps },
+  filters: { open, panelId, toggleProps }
 }: {
   search: ReactNode
   inline: FacetRowConfig | null
@@ -92,7 +92,7 @@ export function SearcherToolbar({
       {folded.length > 0 && (
         <div id={panelId} hidden={!open} style={FILTER_PANEL_STYLE}>
           <div style={FILTER_STACK_STYLE}>
-            {folded.map((row) => (
+            {folded.map(row => (
               // The one label (R16) over the row's Segmented, which names its group.
               <Field key={row.label} label={row.label}>
                 <FacetChips row={row} />
@@ -109,13 +109,13 @@ const TOOL_ROW_STYLE = {
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: space[8],
+  gap: space[8]
 } satisfies CSSProperties
 const INLINE_CHIPS_STYLE = {
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: space[6],
+  gap: space[6]
 } satisfies CSSProperties
 const FILTERS_TOGGLE_STYLE = { flexShrink: 0 } satisfies CSSProperties
 /** Open, the facet rows scroll inside their own panel rather than growing the
@@ -124,11 +124,11 @@ const FILTERS_TOGGLE_STYLE = { flexShrink: 0 } satisfies CSSProperties
 const FILTER_PANEL_STYLE = {
   maxHeight: '40dvh',
   overflowY: 'auto',
-  marginTop: space[8],
+  marginTop: space[8]
 } satisfies CSSProperties
 const FILTER_STACK_STYLE = {
   display: 'flex',
   flexDirection: 'column',
   gap: space[8],
-  paddingBottom: space[4],
+  paddingBottom: space[4]
 } satisfies CSSProperties

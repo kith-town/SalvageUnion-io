@@ -40,7 +40,7 @@ const basePilotInput = {
   keepsake: '',
   appearance: '',
   background: '',
-  conditions: [],
+  conditions: []
 }
 
 const baseMechInput = {
@@ -50,14 +50,14 @@ const baseMechInput = {
   systems: [],
   modules: [],
   cargoLots: [],
-  conditions: [],
+  conditions: []
 }
 
 const baseCrawlerInput = {
   schemaVersion: 1 as const,
   name: 'Test Crawler',
   techLevel: 1,
-  systems: [],
+  systems: []
 }
 
 // ---------------------------------------------------------------------------
@@ -79,7 +79,7 @@ describe('parseImportBundle', () => {
       entities: { pilots: [], mechs: [], crawlers: [], npcs: [] },
       softLinks: [],
       mechPatterns: [],
-      encounterNpcs: [],
+      encounterNpcs: []
     }
     const result = parseImportBundle(JSON.stringify(bundle))
     expect(result.schemaVersion).toBe(2)
@@ -95,7 +95,7 @@ describe('parseImportBundle', () => {
       schemaVersion: 1,
       exportedAt: FIXTURE_NOW,
       entities: { pilots: [], mechs: [], crawlers: [] },
-      softLinks: [],
+      softLinks: []
     }
     expect(() => parseImportBundle(JSON.stringify(v1Bundle))).toThrow(
       'Import failed: unsupported schemaVersion "1". This build reads version 2.'
@@ -109,7 +109,7 @@ describe('parseImportBundle', () => {
       entities: { pilots: [], mechs: [], crawlers: [] },
       softLinks: [],
       mechPatterns: [],
-      encounterNpcs: [],
+      encounterNpcs: []
     }
     expect(() => parseImportBundle(JSON.stringify(badBundle))).toThrow('unsupported schemaVersion')
   })
@@ -120,7 +120,7 @@ describe('parseImportBundle', () => {
       exportedAt: FIXTURE_NOW,
       entities: { pilots: [], mechs: [], crawlers: [] },
       workspaces: [],
-      softLinks: [],
+      softLinks: []
     }
     const result = parseImportBundle(JSON.stringify(withWorkspaces))
     expect('workspaces' in result).toBe(false)
@@ -162,7 +162,7 @@ describe('buildExportBundle', () => {
     await entityStore.hydrate('pilot')
     const pilot = await entityStore.create('pilot', {
       ...basePilotInput,
-      gameId: 'game-alpha',
+      gameId: 'game-alpha'
     })
 
     await entityStore.hydrate('mech')
@@ -172,7 +172,7 @@ describe('buildExportBundle', () => {
     await entityStore.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
 
     const bundle = await buildExportBundle(entityStore)
@@ -205,7 +205,7 @@ describe('buildEntityExport', () => {
     await entityStore.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilotA.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
     // Link: pilotB → crawler (not attached to pilotA)
     await entityStore.hydrate('crawler')
@@ -213,7 +213,7 @@ describe('buildEntityExport', () => {
     await entityStore.create('softLink', {
       from: { type: 'pilot', id: pilotB.id },
       to: { type: 'crawler', id: crawler.id },
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     })
 
     const bundle = await buildEntityExport('pilot', pilotA.id, entityStore)
@@ -221,7 +221,7 @@ describe('buildEntityExport', () => {
     expect(bundle.entities.pilots).toHaveLength(1)
     expect(bundle.entities.pilots[0]?.id).toBe(pilotA.id)
     // The Mech assigned to them comes with them (r6 E17).
-    expect(bundle.entities.mechs.map((m) => m.id)).toEqual([mech.id])
+    expect(bundle.entities.mechs.map(m => m.id)).toEqual([mech.id])
     expect(bundle.entities.crawlers).toHaveLength(0)
     // Only the link touching pilotA
     expect(bundle.softLinks).toHaveLength(1)
@@ -247,21 +247,21 @@ describe('mergeImport — round-trip', () => {
     await sourceEntityStore.hydrate('pilot')
     const pilot = await sourceEntityStore.create('pilot', {
       ...basePilotInput,
-      gameId: 'game-alpha',
+      gameId: 'game-alpha'
     })
 
     await sourceEntityStore.hydrate('mech')
     const mech = await sourceEntityStore.create('mech', {
       ...baseMechInput,
       // The same container as the pilot: a link may not straddle two (ADR-037).
-      gameId: 'game-alpha',
+      gameId: 'game-alpha'
     })
 
     await sourceEntityStore.hydrate('softLink')
     await sourceEntityStore.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
 
     const bundle = await buildExportBundle(sourceEntityStore)
@@ -320,12 +320,12 @@ describe('mergeImport — round-trip', () => {
     await sourceEntityStore.create('softLink', {
       from: { type: 'mech', id: m.id },
       to: { type: 'pilot', id: p1.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
     await sourceEntityStore.create('softLink', {
       from: { type: 'pilot', id: p2.id },
       to: { type: 'crawler', id: 'imaginary-crawler-id' }, // dangling — not in bundle
-      type: 'pilot-to-crawler',
+      type: 'pilot-to-crawler'
     })
 
     // Build bundle — note imaginary-crawler-id is NOT in entities.crawlers
@@ -346,8 +346,8 @@ describe('mergeImport — round-trip', () => {
     const pilots = verifyStore.list('pilot')
     const mechs = verifyStore.list('mech')
     const links = verifyStore.list('softLink')
-    const pilotIds = new Set(pilots.map((p) => p.id))
-    const mechIds = new Set(mechs.map((m) => m.id))
+    const pilotIds = new Set(pilots.map(p => p.id))
+    const mechIds = new Set(mechs.map(m => m.id))
 
     expect(links).toHaveLength(1)
     const link = links[0]
@@ -364,7 +364,7 @@ describe('mergeImport — round-trip', () => {
     await entityStore.hydrate('pilot')
     const existingPilot = await entityStore.create('pilot', {
       ...basePilotInput,
-      name: 'Existing Pilot',
+      name: 'Existing Pilot'
     })
 
     // Build a bundle that contains the same pilot id.
@@ -375,11 +375,11 @@ describe('mergeImport — round-trip', () => {
         pilots: [existingPilot],
         mechs: [],
         crawlers: [],
-        npcs: [],
+        npcs: []
       },
       softLinks: [],
       mechPatterns: [],
-      encounterNpcs: [],
+      encounterNpcs: []
     }
 
     const summary = await mergeImport(bundle, entityStore)
@@ -432,7 +432,7 @@ describe('mergeImport — remappedLinks counter', () => {
     await sourceEntityStore.create('softLink', {
       from: { type: 'mech', id: mech.id },
       to: { type: 'pilot', id: pilot.id },
-      type: 'mech-to-pilot',
+      type: 'mech-to-pilot'
     })
 
     const bundle = await buildExportBundle(sourceEntityStore)

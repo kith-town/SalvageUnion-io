@@ -19,7 +19,7 @@ describe('the Scene', () => {
     room.scene.setConditions(MEDIATOR, ['freezing', 'radiation-storm', 'freezing', 'nope'], AT)
     expect(room.scene.scene(PLAYER)).toEqual({
       conditions: ['radiation-storm', 'freezing'],
-      hours: 0,
+      hours: 0
     })
     expect(room.scene.passHour(MEDIATOR, AT)).toBe(1)
     expect(room.scene.passHour(MEDIATOR, AT)).toBe(2)
@@ -69,7 +69,7 @@ describe('on the table, and Hold', () => {
       kind: 'npc',
       name: 'Raider 2',
       refSchema: 'npcs',
-      refSlug: 'raider',
+      refSlug: 'raider'
     })
     expect(room.scene.updatedAt('scene')).toBe(AT + 1)
     // Its numbers moving changes nothing a player is served.
@@ -131,17 +131,17 @@ describe("the Mediator's rolls", () => {
     field: 'roll',
     after: { description, ...(hidden ? { private: true } : {}) },
     source: 'play',
-    ts,
+    ts
   })
 
   test('a shared one reaches every seat; a private one only the Mediator', () => {
     const { room } = table()
     room.log.append(MEDIATOR, [roll('Mediator · Morale · 4', false, AT)])
     room.log.append(MEDIATOR, [roll('Mediator · Reaction · 9', true, AT + 1)])
-    expect(room.log.rolls(PLAYER).map((r) => r.description)).toEqual(['Mediator · Morale · 4'])
+    expect(room.log.rolls(PLAYER).map(r => r.description)).toEqual(['Mediator · Morale · 4'])
     expect(room.log.rolls(MEDIATOR)).toMatchObject([
       { description: 'Mediator · Reaction · 9', private: true },
-      { description: 'Mediator · Morale · 4' },
+      { description: 'Mediator · Morale · 4' }
     ])
     expect(room.log.rolls(MEDIATOR)[1]).not.toHaveProperty('private')
   })
@@ -195,11 +195,11 @@ describe('Safety Protocols', () => {
     expect(room.safety.showStop(CREATOR, AT + 5)).toBe(false)
     expect(room.safety.stopSign(PLAYER)).toEqual({
       stop: { shownAt: AT, mine: true },
-      mayLift: true,
+      mayLift: true
     })
     expect(room.safety.stopSign(CREATOR)).toMatchObject({
       stop: { shownAt: AT, mine: false },
-      mayLift: false,
+      mayLift: false
     })
     expect(JSON.stringify(room.safety.stopSign(CREATOR))).not.toContain(PLAYER)
     expect(() => room.safety.liftStop(CREATOR, AT)).toThrow('Only whoever showed')
@@ -232,19 +232,19 @@ describe('the table’s acts, by their Convex names', () => {
     runAct(med, 'salvageAreas.set', { area: { name: '', techLevel: 2, supply: 1 } })
     expect(runAct(me, 'salvageAreas.spend', { pilotId: 'p1' })).toEqual({
       ok: true,
-      value: { techLevel: 2, supply: 0 },
+      value: { techLevel: 2, supply: 0 }
     })
     expect(runAct(me, 'salvageAreas.spend', { pilotId: 'p1' })).toEqual({
       ok: false,
-      refusal: 'This area is picked clean',
+      refusal: 'This area is picked clean'
     })
     expect(runAct(me, 'salvageAreas.here', undefined as never)).toMatchObject({
-      value: { supply: 0 },
+      value: { supply: 0 }
     })
 
     expect(runAct(me, 'safety.showStop', undefined as never)).toEqual({ ok: true, value: true })
     expect(runAct(me, 'safety.stopSign', undefined as never)).toMatchObject({
-      value: { stop: { mine: true }, mayLift: true },
+      value: { stop: { mine: true }, mayLift: true }
     })
     runAct(me, 'safety.liftStop', undefined as never)
   })

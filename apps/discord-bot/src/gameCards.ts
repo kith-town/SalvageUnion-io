@@ -15,13 +15,13 @@ import {
   getEntitySlug,
   SRD_SITE_URL,
   STAT_LABELS,
-  srdEntityUrl,
+  srdEntityUrl
 } from 'salvageunion-reference'
 import {
   crawlerMaxSP,
   parseCrawlerTechLevel,
   resolveGauge,
-  resolvePool,
+  resolvePool
 } from 'salvageunion-reference/rules'
 import type { BodyKey } from './bodyRead'
 import { num, poolLabel, str, strArray } from './bodyRead'
@@ -35,7 +35,7 @@ import type {
   MeResult,
   PilotDerived,
   SheetResult,
-  SheetTable,
+  SheetTable
 } from './play/types'
 
 /**
@@ -155,7 +155,7 @@ function pilotStats(body: EntityBody, derived: PilotDerived | null) {
     maxHp,
     ap: pool(num(body, 'currentAP'), maxAp),
     maxAp,
-    dead: derived?.status.dead === true,
+    dead: derived?.status.dead === true
   }
 }
 
@@ -174,7 +174,7 @@ function mechStats(body: EntityBody, derived: MechDerived | null) {
     heat: resolveGauge(num(body, 'currentHeat') ?? undefined, maxHeat ?? undefined),
     maxHeat,
     // The server's status when it sent one; the body's conditions otherwise.
-    destroyed: derived?.status?.destroyed ?? hasCondition(storedMechConditions(body), 'Destroyed'),
+    destroyed: derived?.status?.destroyed ?? hasCondition(storedMechConditions(body), 'Destroyed')
   }
 }
 
@@ -249,7 +249,7 @@ export function denialMessage(reason: DenialReason, serverMessage?: string): str
     'Sign in with this same Discord account and the bot will recognise you here',
     'automatically — there’s nothing to copy across and no code to enter.',
     '',
-    appUrl('/settings'),
+    appUrl('/settings')
   ].join('\n')
 }
 
@@ -260,7 +260,7 @@ function roleLabel(game: { mediator: boolean }): string {
 function gameLines(games: GameSummary[]): string {
   if (games.length === 0) return '_No Games yet._'
   return games
-    .map((game) => `[${game.name}](${gameUrl(game.gameId)}) — ${roleLabel(game)}`)
+    .map(game => `[${game.name}](${gameUrl(game.gameId)}) — ${roleLabel(game)}`)
     .join('\n')
 }
 
@@ -274,9 +274,9 @@ export function meCard(me: MeResult): ContainerData {
     fields: [
       {
         name: `Your Games (${me.games.length})`,
-        value: gameLines(me.games),
-      },
-    ],
+        value: gameLines(me.games)
+      }
+    ]
   })
 }
 
@@ -287,7 +287,7 @@ export function gamesCard(games: GameSummary[]): ContainerData {
     url: appUrl('/campaigns/'),
     accent: DISCORD_NEUTRAL_ACCENT,
     description: gameLines(games),
-    fields: [],
+    fields: []
   })
 }
 
@@ -326,7 +326,7 @@ function mechCritical(stats: { sp: number | null; destroyed: boolean }): boolean
 const SHEET_ACCENT = {
   pilots: discordAccent('pilot'),
   mechs: discordAccent('mech'),
-  crawlers: discordAccent('crawler'),
+  crawlers: discordAccent('crawler')
 } as const
 
 /** What a sheet renderer produces, before the shared shell is wrapped round it. */
@@ -401,7 +401,7 @@ function collectionLines(
 ): string {
   if (slugs.length === 0) return '_None._'
   return slugs
-    .map((slug) => {
+    .map(slug => {
       const link = refLink(schemaName, slug)
       if (body === undefined || conditionKey === undefined) return link
       const condition = conditionOf(body, conditionKey, slug)
@@ -439,13 +439,13 @@ function abilityFields(slugs: string[]): CardField[] {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([tree, treeSlugs]) => ({
       name: `${tree} — ${treeSlugs.length} known`,
-      value: collectionLines(treeSlugs, 'abilities'),
+      value: collectionLines(treeSlugs, 'abilities')
     }))
 }
 
 /** A `·`-joined run of chips, or null when there are none to show. */
 function chipRun(values: string[]): string | null {
-  const kept = values.filter((v) => v.trim().length > 0)
+  const kept = values.filter(v => v.trim().length > 0)
   return kept.length > 0 ? kept.join(' · ') : null
 }
 
@@ -456,7 +456,7 @@ function pilotSheet(body: EntityBody, derived: PilotDerived | null): RenderedShe
   const fields: CardField[] = [
     { name: HP, value: gauge(stats.hp, stats.maxHp), inline: true },
     { name: 'Ability Points', value: gauge(stats.ap, stats.maxAp), inline: true },
-    { name: 'Class', value: refName('classes', classRef), inline: true },
+    { name: 'Class', value: refName('classes', classRef), inline: true }
   ]
 
   fields.push(...abilityFields(strArray(body, 'abilities')))
@@ -464,7 +464,7 @@ function pilotSheet(body: EntityBody, derived: PilotDerived | null): RenderedShe
   const equipment = strArray(body, 'equipment')
   fields.push({
     name: `Inventory — ${equipment.length}`,
-    value: collectionLines(equipment, 'equipment'),
+    value: collectionLines(equipment, 'equipment')
   })
 
   const conditions = chipRun(strArray(body, 'conditions'))
@@ -481,7 +481,7 @@ function pilotSheet(body: EntityBody, derived: PilotDerived | null): RenderedShe
     fields,
     thumbnail: refArtwork('classes', classRef),
     // Max HP of zero is the app's own "killed in action" condition.
-    critical: pilotCritical(stats),
+    critical: pilotCritical(stats)
   }
 }
 
@@ -492,19 +492,19 @@ function mechSheet(body: EntityBody, derived: MechDerived | null): RenderedSheet
   const fields: CardField[] = [
     { name: SP, value: gauge(stats.sp, stats.maxSp), inline: true },
     { name: HEAT, value: gauge(stats.heat, stats.maxHeat, '▲'), inline: true },
-    { name: 'Chassis', value: refName('chassis', chassisRef), inline: true },
+    { name: 'Chassis', value: refName('chassis', chassisRef), inline: true }
   ]
 
   const systems = strArray(body, 'systems')
   fields.push({
     name: `Systems — ${systems.length}`,
-    value: collectionLines(systems, 'systems', body, 'systemConditions'),
+    value: collectionLines(systems, 'systems', body, 'systemConditions')
   })
 
   const modules = strArray(body, 'modules')
   fields.push({
     name: `Modules — ${modules.length}`,
-    value: collectionLines(modules, 'modules', body, 'moduleConditions'),
+    value: collectionLines(modules, 'modules', body, 'moduleConditions')
   })
 
   const status = chipRun(storedMechConditions(body))
@@ -516,7 +516,7 @@ function mechSheet(body: EntityBody, derived: MechDerived | null): RenderedSheet
     subtitle: `*${refName('chassis', chassisRef)}*${quirk === null ? '' : `\n> ${quirk}`}`,
     fields,
     thumbnail: refArtwork('chassis', chassisRef),
-    critical: mechCritical(stats),
+    critical: mechCritical(stats)
   }
 }
 
@@ -537,7 +537,7 @@ function crawlerSheet(body: EntityBody): RenderedSheet {
   const maxSp = crawlerMaxSP({
     techLevel,
     type: typeRef ?? undefined,
-    maxSpOverride: num(body, 'maxSpOverride') ?? undefined,
+    maxSpOverride: num(body, 'maxSpOverride') ?? undefined
   })
   const sp =
     maxSp > 0 ? resolvePool(num(body, 'currentSP') ?? undefined, maxSp) : num(body, 'currentSP')
@@ -545,11 +545,11 @@ function crawlerSheet(body: EntityBody): RenderedSheet {
   fields.push({
     name: SP,
     value: maxSp > 0 ? gauge(sp, maxSp) : sp === null ? '—' : String(sp),
-    inline: true,
+    inline: true
   })
 
   const bayRefs = Array.isArray(body.crawlerBays)
-    ? (body.crawlerBays as unknown[]).flatMap((bay) => {
+    ? (body.crawlerBays as unknown[]).flatMap(bay => {
         if (bay === null || typeof bay !== 'object') return []
         const ref = (bay as { bayRef?: unknown }).bayRef
         return typeof ref === 'string' ? [ref] : []
@@ -557,14 +557,14 @@ function crawlerSheet(body: EntityBody): RenderedSheet {
     : []
   fields.push({
     name: `Bays — ${bayRefs.length}`,
-    value: collectionLines(bayRefs, 'crawler-bays'),
+    value: collectionLines(bayRefs, 'crawler-bays')
   })
 
   const systems = strArray(body, 'systems')
   if (systems.length > 0) {
     fields.push({
       name: `Armament — ${systems.length}`,
-      value: collectionLines(systems, 'systems'),
+      value: collectionLines(systems, 'systems')
     })
   }
 
@@ -586,7 +586,7 @@ function crawlerSheet(body: EntityBody): RenderedSheet {
     subtitle: `*${subtitleParts.join(' · ')}*`,
     fields,
     thumbnail: refArtwork('crawlers', typeRef),
-    critical: sp === 0,
+    critical: sp === 0
   }
 }
 
@@ -628,10 +628,10 @@ export function sheetCard(sheet: SheetResult): ContainerData {
     // FIRST thing dropped on a large sheet — a Salvager with many ability
     // trees, a fully-fitted crawler. The one link that works without an
     // account should not be the one that goes.
-    const afterVitals = fields.findIndex((f) => f.inline !== true)
+    const afterVitals = fields.findIndex(f => f.inline !== true)
     fields.splice(afterVitals === -1 ? fields.length : afterVitals, 0, {
       name: 'Share',
-      value: `[Public sheet](${publicUrl}) — always current, no account needed`,
+      value: `[Public sheet](${publicUrl}) — always current, no account needed`
     })
   }
 
@@ -639,7 +639,7 @@ export function sheetCard(sheet: SheetResult): ContainerData {
   // A crawler is communal: no owner to name, so never "Unassigned" (ADR-030 §5).
   const provenance =
     sheet.table === 'crawlers' ? 'Communal · read-only' : `Owned by **${owner}** · read-only`
-  const description = [rendered.subtitle, provenance].filter((line) => line.length > 0).join('\n')
+  const description = [rendered.subtitle, provenance].filter(line => line.length > 0).join('\n')
 
   return entityCard({
     title: name,
@@ -648,6 +648,6 @@ export function sheetCard(sheet: SheetResult): ContainerData {
     accent: rendered.critical ? CRITICAL : SHEET_ACCENT[sheet.table],
     description,
     fields,
-    ...(rendered.thumbnail === undefined ? {} : { thumbnail: rendered.thumbnail }),
+    ...(rendered.thumbnail === undefined ? {} : { thumbnail: rendered.thumbnail })
   })
 }

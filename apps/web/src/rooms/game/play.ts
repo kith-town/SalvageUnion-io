@@ -10,7 +10,7 @@ import {
   doneSteps,
   moveDowntime,
   moveScrapInStep,
-  scrapMoved,
+  scrapMoved
 } from '../downtime'
 import type { OpInput } from '../ops'
 import { RoomRefusal } from '../refusal'
@@ -50,7 +50,7 @@ const NOT_RUNNING: DowntimeRead = {
   startedAt: null,
   completedBy: [],
   upkeepSpent: false,
-  doneSteps: {},
+  doneSteps: {}
 }
 
 export class GamePlay extends SeatTable {
@@ -85,7 +85,7 @@ export class GamePlay extends SeatTable {
     const running = this.place.running()
     if (running === null) return NOT_RUNNING
     const pilots = this.store.units('pilot')
-    const steps = new Map(pilots.map((p) => [p.id, doneSteps(this.store, running.runId, p.id)]))
+    const steps = new Map(pilots.map(p => [p.id, doneSteps(this.store, running.runId, p.id)]))
     // A step with nothing for a seat (Upkeep, the Mediator's) is done for every seat (r6 D2).
     const seatFree = isSeatFreeStep(running.stepIndex)
     const tookIt = (pilotId: string) =>
@@ -96,17 +96,17 @@ export class GamePlay extends SeatTable {
       upkeepSpent: claimed(this.store, running, 'upkeep'),
       completedBy: this.store
         .members()
-        .filter((m) => {
-          const own = pilots.filter((p) => p.ownerId === m.userId)
-          return own.length > 0 && own.every((p) => tookIt(p.id))
+        .filter(m => {
+          const own = pilots.filter(p => p.ownerId === m.userId)
+          return own.length > 0 && own.every(p => tookIt(p.id))
         })
-        .map((m) => ({ userId: m.userId, displayName: m.displayName ?? 'Crewmate' })),
+        .map(m => ({ userId: m.userId, displayName: m.displayName ?? 'Crewmate' })),
       doneSteps: Object.fromEntries(steps),
       scrapMoved: scrapMoved(
         this.store,
         running.runId,
-        pilots.map((p) => p.id)
-      ),
+        pilots.map(p => p.id)
+      )
     }
   }
 
@@ -116,7 +116,7 @@ export class GamePlay extends SeatTable {
   }
 
   advanceDowntime(actor: string): void {
-    this.asMediator(actor, () => moveDowntime(this.place, (running) => running.stepIndex + 1))
+    this.asMediator(actor, () => moveDowntime(this.place, running => running.stepIndex + 1))
   }
 
   setDowntimeStep(actor: string, stepIndex: number): void {
@@ -185,8 +185,8 @@ export class GamePlay extends SeatTable {
         startedAt: Number(row.started_at),
         legacyClaims: [
           ...(row.upkeep_spent === 1 ? (['upkeep'] as const) : []),
-          ...(row.nanites_spent === 1 ? (['nanites'] as const) : []),
-        ],
+          ...(row.nanites_spent === 1 ? (['nanites'] as const) : [])
+        ]
       }
     },
     write: (next: Running | null): void => {
@@ -206,6 +206,6 @@ export class GamePlay extends SeatTable {
         next.stepIndex,
         next.startedAt
       )
-    },
+    }
   }
 }

@@ -15,13 +15,13 @@ export function wreckOf(npc: Pick<TrayNpc, 'refSchema' | 'entity' | 'pattern'>):
   const mounted = (
     [
       ['systems', 'system'],
-      ['modules', 'module'],
+      ['modules', 'module']
     ] as const
   ).flatMap(([schema, kind]) =>
-    installed(npc.pattern, schema).map((name) => ({
+    installed(npc.pattern, schema).map(name => ({
       kind,
       name,
-      item: { ...(patternItem(schema, name) ?? {}) } as Record<string, unknown>,
+      item: { ...(patternItem(schema, name) ?? {}) } as Record<string, unknown>
     }))
   )
   return wreckFrom(npc.refSchema, { ...npc.entity }, mounted)

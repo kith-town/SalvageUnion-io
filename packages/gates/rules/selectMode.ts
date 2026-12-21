@@ -40,7 +40,7 @@ const PICKER_MARKS: readonly RegExp[] = [
   /<Checkbox\b/,
   /<Radio\b/,
   /type="(?:radio|checkbox)"/,
-  /<EntitySearcher\b/,
+  /<EntitySearcher\b/
 ]
 
 /**
@@ -55,7 +55,7 @@ const SELECT_PARTS = new Set([
   'apps/web/src/components/entity/forms/Mini.tsx',
   'apps/web/src/components/containers/RadioCardGroup.tsx',
   'apps/web/src/components/atoms/Checkbox.tsx',
-  'apps/web/src/components/atoms/Radio.tsx',
+  'apps/web/src/components/atoms/Radio.tsx'
 ])
 
 /**
@@ -70,7 +70,7 @@ const SEAL_HOSTS: Record<string, string> = {
     "a level-1 pick that is no entity: select mode on the Compact's frame",
   'apps/web/src/components/referenceEntity/choiceCard/ChoiceGroups.tsx':
     'a choice option on its Page (level 1)',
-  'apps/web/src/components/compositions/EntitySearcher.tsx': "the searcher's list (level 1)",
+  'apps/web/src/components/compositions/EntitySearcher.tsx': "the searcher's list (level 1)"
 }
 
 const isTest = (rel: string) => rel.includes('/__tests__/') || /\.test\.tsx?$/.test(rel)
@@ -91,7 +91,7 @@ const PICK_STATE =
   /\[(?:data-(?:selected|chosen|unchosen|unticked|picked)|aria-(?:pressed|checked|selected))\b|:checked\b/
 
 function isPicker(rel: string, text: string): boolean {
-  return !SELECT_PARTS.has(rel) && PICKER_MARKS.some((m) => m.test(text))
+  return !SELECT_PARTS.has(rel) && PICKER_MARKS.some(m => m.test(text))
 }
 
 /** Every finding in these sources (path relative to the repo root → text). */
@@ -134,10 +134,7 @@ export function scanSelectCss(files: ReadonlyMap<string, string>): Finding[] {
 
 function sources(root: string): Map<string, string> {
   return new Map(
-    listFiles(root, [SRC], ['.ts', '.tsx']).map((rel) => [
-      rel,
-      readFileSync(join(root, rel), 'utf8'),
-    ])
+    listFiles(root, [SRC], ['.ts', '.tsx']).map(rel => [rel, readFileSync(join(root, rel), 'utf8')])
   )
 }
 
@@ -146,14 +143,14 @@ const RULES: Rule[] = [
     id: 'picker-opacity',
     mode: 'zero',
     rule: 'hard rule R15 (EDL Modes) — a picker dims with the one select dim, never an opacity of its own',
-    fix: "Dim through the card's `selectable={false}`, or give the element `SELECT_DIM` (`components/entity/modes/selectedRing.ts`, `.su-select-dim`). A chosen pick is ringed (`SELECTED_RING`), not brightened.",
+    fix: "Dim through the card's `selectable={false}`, or give the element `SELECT_DIM` (`components/entity/modes/selectedRing.ts`, `.su-select-dim`). A chosen pick is ringed (`SELECTED_RING`), not brightened."
   },
   {
     id: 'level-2-seal',
     mode: 'zero',
     rule: 'hard rule R15 (EDL Modes, N7) — the "Selected" seal is a level-1 Compact\'s or Card\'s; a level-2 choice is ringed, never sealed',
-    fix: "At level 2 pass `selected` to the Mini (the ring alone). At level 1 select through a Compact's `select` mode, a Card's `selected` or a TitledBox's `select`, which seal it; a new level-1 form joins SEAL_HOSTS in packages/gates/rules/selectMode.ts.",
-  },
+    fix: "At level 2 pass `selected` to the Mini (the ring alone). At level 1 select through a Compact's `select` mode, a Card's `selected` or a TitledBox's `select`, which seal it; a new level-1 form joins SEAL_HOSTS in packages/gates/rules/selectMode.ts."
+  }
 ]
 
 export const selectMode: RuleSet = {
@@ -168,7 +165,7 @@ export const selectMode: RuleSet = {
   scan(root) {
     const found = scanSelectSources(sources(root))
     const css = new Map(
-      listFiles(root, [SRC], ['.css']).map((rel) => [rel, readFileSync(join(root, rel), 'utf8')])
+      listFiles(root, [SRC], ['.css']).map(rel => [rel, readFileSync(join(root, rel), 'utf8')])
     )
     found['picker-opacity'] = [...(found['picker-opacity'] ?? []), ...scanSelectCss(css)]
     return found
@@ -179,5 +176,5 @@ export const selectMode: RuleSet = {
       ([rel, text]) => !isTest(rel) && isPicker(rel, stripComments(text))
     )
     return `${pickers.length} picker file(s) scanned`
-  },
+  }
 }

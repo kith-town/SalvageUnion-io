@@ -28,8 +28,8 @@ const CRAWLER = crawlerFixture({
   typeNpc: { npcName: 'Oracle' },
   bayChoices: {
     augmented: { 'aug-motto': ['We see all'] },
-    'storage-bay': { 'storage-keepsake': ['A key'] },
-  },
+    'storage-bay': { 'storage-keepsake': ['A key'] }
+  }
 })
 
 type UpdateFn = (type: string, id: string, patch: Partial<Crawler>, meta?: unknown) => unknown
@@ -40,7 +40,7 @@ function renderModal(update: UpdateFn, onClose = mock(() => {})) {
     update: mock(async (type, id, patch, meta) => {
       await update(type, id, patch as Partial<Crawler>, meta)
       return CRAWLER
-    }),
+    })
   })
   render(
     <>
@@ -104,10 +104,10 @@ describe('CrawlerTypeEditModal', () => {
           // Augmented's motto is gone; the bay's own choices stay.
           bayChoices: { 'storage-bay': { 'storage-keepsake': ['A key'] } },
           // Reset to Battle's default (10 HP) — Oracle's name does not carry over.
-          typeNpc: { npcCurrentHP: 10 },
+          typeNpc: { npcCurrentHP: 10 }
         },
-        WIZARD_TXN,
-      ],
+        WIZARD_TXN
+      ]
     ])
     expect(onClose).toHaveBeenCalledTimes(1)
     expect(await screen.findByText('Changed crawler type to Battle.')).toBeTruthy()

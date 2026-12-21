@@ -27,7 +27,7 @@ const ROW = {
   alignItems: 'center',
   display: 'flex',
   flexWrap: 'wrap',
-  gap: tokens.space[8],
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 export function KeepAsFile({ fileName, onDownload, onPrint }: KeepAsFileActs) {

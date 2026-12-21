@@ -24,7 +24,7 @@ const seat = (pilotId: string, downtime: object | null = null) => ({
   resolving: null,
   ejected: false,
   updatedAt: 1,
-  downtime,
+  downtime
 })
 
 describe('useTableRead', () => {
@@ -41,16 +41,16 @@ describe('useTableRead', () => {
     serve('g1', { seats: [seat('p1'), seat('p2')] })
     const { result, rerender } = renderHook(() => useTableRead('seats.forGame', { gameId: 'g1' }))
     const first = result.current
-    expect(first?.map((s) => s.pilotId)).toEqual(['p1', 'p2'])
+    expect(first?.map(s => s.pilotId)).toEqual(['p1', 'p2'])
     rerender()
     expect(result.current).toBe(first as never)
   })
 
   test('a feed answers its newest `limit`', () => {
-    const rolls = [3, 2, 1].map((ts) => ({ _id: `r${ts}`, ts, source: 's', description: 'd' }))
+    const rolls = [3, 2, 1].map(ts => ({ _id: `r${ts}`, ts, source: 's', description: 'd' }))
     serve('g1', { rolls })
     const { result } = renderHook(() => useTableRead('changeLog.rolls', { gameId: 'g1', limit: 2 }))
-    expect(result.current?.map((r) => r._id)).toEqual(['r3', 'r2'])
+    expect(result.current?.map(r => r._id)).toEqual(['r3', 'r2'])
   })
 
   test('one row, or null once served without it', () => {
@@ -70,8 +70,8 @@ describe('useTableRead', () => {
         startedAt: 5,
         completedBy: [],
         upkeepSpent: false,
-        doneSteps: { p1: [0], p2: [0, 1] },
-      },
+        doneSteps: { p1: [0], p2: [0, 1] }
+      }
     })
     const { result } = renderHook(() =>
       useTableRead('downtime.state', { gameId: 'g1', pilotId: 'p2' })
@@ -112,7 +112,7 @@ describe('useTableAct', () => {
     })
     expect(id).toBe('op-1')
     expect(acts).toEqual([
-      { gameId: 'g1', name: 'ops.propose', args: { entityId: 'p1', field: 'currentHP', after: 3 } },
+      { gameId: 'g1', name: 'ops.propose', args: { entityId: 'p1', field: 'currentHP', after: 3 } }
     ])
   })
 
@@ -127,16 +127,16 @@ describe('namedMembers', () => {
     userId,
     mediator: false,
     joinedAt: 0,
-    displayName,
+    displayName
   })
 
   test('a member’s account name, read fresh, outranks the one the Game holds', () => {
     const roster = [member('d1', 'Crewmate'), member('d2', 'stumunculus'), member('d3', 'Crewmate')]
     const names = { d1: 'Thicc Uotan', d2: 'stumunculus' }
-    expect(namedMembers(roster, names).map((m) => m.displayName)).toEqual([
+    expect(namedMembers(roster, names).map(m => m.displayName)).toEqual([
       'Thicc Uotan',
       'stumunculus',
-      'Crewmate',
+      'Crewmate'
     ])
     // The same member is the same object when nothing changed.
     expect(namedMembers(roster, names)[1]).toBe(roster[1])

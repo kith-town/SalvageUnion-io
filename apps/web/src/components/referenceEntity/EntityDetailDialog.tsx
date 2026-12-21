@@ -54,7 +54,7 @@ const closeStyle = {
   borderWidth: borderWidth.pill,
   borderColor: color.paper,
   color: color.paper,
-  boxShadow: shadow.lift,
+  boxShadow: shadow.lift
 } satisfies CSSProperties
 
 /**
@@ -75,7 +75,7 @@ const pageStyle = {
   // and below (`.su-entity-dialog`), which hold the close stamp's straddle.
   maxHeight: 'calc(100dvh - 5.5rem)',
   overflowY: 'auto',
-  overscrollBehavior: 'contain',
+  overscrollBehavior: 'contain'
 } satisfies CSSVarStyle
 
 /**
@@ -113,7 +113,7 @@ export function EntityDetailPage({
   titleAs = DialogTitle,
   titleSize,
   credit,
-  children,
+  children
 }: Pick<EntityDetailDialogProps, 'entity' | 'pattern' | 'title' | 'children'> & {
   /**
    * A user-made entity's credit ("Your design"), in the place of the book
@@ -199,7 +199,7 @@ export function EntityDetailDialog({
   entity,
   pattern,
   title,
-  children,
+  children
 }: EntityDetailDialogProps) {
   return (
     // Bare: the Page owns its frame and its close stamp, at the page width

@@ -218,7 +218,7 @@
 
 /* The stem, from this tier's foot to the next tier's head. */
 .su-ability-track[data-track]:not([data-track='legendary'])
-> .su-ability-track__tier:not(:last-child)::after {
+  > .su-ability-track__tier:not(:last-child)::after {
   background: var(--su-track-color);
   content: '';
   height: var(--su-track-gap);

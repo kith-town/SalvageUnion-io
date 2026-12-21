@@ -3,7 +3,7 @@ import {
   assignPilotOnMechSheet,
   buildMech,
   buildPilot,
-  openSheetFor,
+  openSheetFor
 } from './_helpers'
 import { expect, test } from './fixtures'
 

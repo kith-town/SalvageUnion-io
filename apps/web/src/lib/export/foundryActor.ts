@@ -33,7 +33,7 @@ import {
   getEntitySlug,
   parseContentBlockString,
   plainTraitText,
-  SalvageUnionReference,
+  SalvageUnionReference
 } from 'salvageunion-reference'
 import {
   mechMaxCargo,
@@ -41,7 +41,7 @@ import {
   resolveGauge,
   resolveModuleRef,
   resolvePool,
-  resolveSystemRef,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
 import { SITE_URL } from '../constants'
 import { itemHref } from '../entityHref'
@@ -94,14 +94,14 @@ const ACTION_CODES: Partial<Record<string, string>> = {
   Turn: 't',
   Short: 's',
   Long: 'l',
-  DownTime: 'd',
+  DownTime: 'd'
 }
 
 const RANGE_CODES: Partial<Record<string, string>> = {
   Close: 'close',
   Medium: 'medium',
   Long: 'long',
-  Far: 'far',
+  Far: 'far'
 }
 
 const CONDITION_STATUS = { intact: 0, damaged: 1, destroyed: 2 } as const
@@ -156,7 +156,7 @@ export function contentHtml(content: readonly RefObjectContentBlock[] | undefine
     if (block.type === 'heading') out.push(`<h3>${blockText(block)}</h3>`)
     else if (block.type === 'flavor') out.push(`<p><em>${blockText(block)}</em></p>`)
     else if (block.type === 'datavalues' && Array.isArray(block.value)) {
-      const values = block.value.map((dv) =>
+      const values = block.value.map(dv =>
         escapeHtml(`${dv.label}: ${dv.value ?? ''}${dv.unit ? ` ${dv.unit}` : ''}`)
       )
       out.push(`<p>${values.join('<br>')}</p>`)
@@ -196,7 +196,7 @@ function rulesHtml(entity: RefEntity, actions: Action[], currency: 'AP' | 'EP'):
     }
     parts.push(contentHtml(action.content))
   }
-  return parts.filter((part) => part.length > 0).join('\n')
+  return parts.filter(part => part.length > 0).join('\n')
 }
 
 function sourceLine(entity: RefEntity): string {
@@ -208,12 +208,12 @@ function sourceLine(entity: RefEntity): string {
 function refFlag(schemaName: string, entity: RefEntity): FoundryItem['flags'] {
   const slug = getEntitySlug(entity)
   return {
-    [FLAG_SCOPE]: { ref: `${schemaName}/${slug}`, url: `${SITE_URL}${itemHref(schemaName, slug)}` },
+    [FLAG_SCOPE]: { ref: `${schemaName}/${slug}`, url: `${SITE_URL}${itemHref(schemaName, slug)}` }
   }
 }
 
 function visibleActions(entity: RefEntity): Action[] {
-  return (SalvageUnionReference.resolveActions(entity) ?? []).filter((action) => !action.hidden)
+  return (SalvageUnionReference.resolveActions(entity) ?? []).filter(action => !action.hidden)
 }
 
 /** The fields every carried or installed Item shares, from its first action. */
@@ -221,19 +221,19 @@ function actionFields(entity: RefEntity, actions: Action[]) {
   const first = actions[0]
   const traits = [
     ...('traits' in entity && Array.isArray(entity.traits) ? entity.traits : []),
-    ...(first?.traits ?? []),
+    ...(first?.traits ?? [])
   ] as RefObjectTrait[]
-  const uses = traits.find((trait) => trait.type === 'Uses' && typeof trait.amount === 'number')
-  const hot = traits.find((trait) => trait.type === 'Hot' && typeof trait.amount === 'number')
+  const uses = traits.find(trait => trait.type === 'Uses' && typeof trait.amount === 'number')
+  const hot = traits.find(trait => trait.type === 'Hot' && typeof trait.amount === 'number')
   const damage = first?.damage
   return {
     action: (first?.actionType && ACTION_CODES[first.actionType]) ?? '',
     range: (first?.range?.[0] && RANGE_CODES[first.range[0]]) ?? '',
     damage: damage ? `${damage.amount} ${damage.damageType}` : '',
     cost: first?.activationCost == null ? '' : String(first.activationCost),
-    traits: traits.filter((trait) => trait.type !== 'Uses').map(traitLabel),
+    traits: traits.filter(trait => trait.type !== 'Uses').map(traitLabel),
     usesMax: typeof uses?.amount === 'number' ? uses.amount : 0,
-    heat: typeof hot?.amount === 'number' ? hot.amount : 0,
+    heat: typeof hot?.amount === 'number' ? hot.amount : 0
   }
 }
 
@@ -241,7 +241,7 @@ function abilityLevel(entity: RefEntity): 'core' | 'advanced' | 'legendary' {
   const tree = 'tree' in entity ? String(entity.tree) : ''
   if (tree.includes('Legendary') || ('level' in entity && entity.level === 'L')) return 'legendary'
   const hybrid = SalvageUnionReference.Classes.all().some(
-    (cls) => cls.hybrid && 'advancedTree' in cls && cls.advancedTree === tree
+    cls => cls.hybrid && 'advancedTree' in cls && cls.advancedTree === tree
   )
   if (tree.includes('Advanced') || hybrid) return 'advanced'
   return 'core'
@@ -268,10 +268,10 @@ function abilityItem(slug: string): FoundryItem | null {
       uses: { value: fields.usesMax, max: fields.usesMax },
       inventorySlots: 0,
       table_id: '',
-      visible: true,
+      visible: true
     },
     effects: [],
-    flags: refFlag('abilities', ability),
+    flags: refFlag('abilities', ability)
   }
 }
 
@@ -301,10 +301,10 @@ function equipmentItem(
       traits: fields.traits,
       uses: { value: pilot.equipmentUses?.[slug] ?? fields.usesMax, max: fields.usesMax },
       table_id: '',
-      visible: true,
+      visible: true
     },
     effects: [],
-    flags: refFlag('equipment', equipment),
+    flags: refFlag('equipment', equipment)
   }
 }
 
@@ -326,10 +326,10 @@ function carriedItem(entry: NonNullable<Pilot['genericInventory']>[number]): Fou
       traits: [],
       uses: { value: 0, max: 0 },
       table_id: '',
-      visible: true,
+      visible: true
     },
     effects: [],
-    flags: {},
+    flags: {}
   }
 }
 
@@ -341,7 +341,7 @@ function actorShell(type: 'pilot' | 'mech', name: string, entityId: string) {
     effects: [] as [],
     flags: { [FLAG_SCOPE]: { kind: type, id: entityId } },
     prototypeToken: { name, actorLink: true as const, texture: { src: token(type) } },
-    _stats: { systemId: FOUNDRY_SYSTEM.id, systemVersion: FOUNDRY_SYSTEM.version },
+    _stats: { systemId: FOUNDRY_SYSTEM.id, systemVersion: FOUNDRY_SYSTEM.version }
   }
 }
 
@@ -357,7 +357,7 @@ export function pilotToFoundry(
   const pilotClass = SalvageUnionReference.Classes.getBySlug(pilot.classRef)
   const items = [
     ...pilot.abilities.map(abilityItem),
-    ...pilot.equipment.map((slug) => equipmentItem(slug, pilot, crawler)),
+    ...pilot.equipment.map(slug => equipmentItem(slug, pilot, crawler))
   ].filter((item): item is FoundryItem => item !== null)
   return {
     ...actorShell('pilot', pilot.name, pilot.id),
@@ -375,9 +375,9 @@ export function pilotToFoundry(
       'ability-points': { value: resolvePool(pilot.currentAP, maxAP), max: maxAP },
       inventorySlots: pilotMaxInventorySlots(statInput),
       skillPoints: pilot.trainingPoints ?? 0,
-      healthType: 'hp',
+      healthType: 'hp'
     },
-    items: [...items, ...(pilot.genericInventory ?? []).map(carriedItem)],
+    items: [...items, ...(pilot.genericInventory ?? []).map(carriedItem)]
   }
 }
 
@@ -408,10 +408,10 @@ function installedItem(slug: string, kind: 'system' | 'module', mech: Mech): Fou
       traits: fields.traits,
       uses: { value: mech.itemUses?.[slug] ?? fields.usesMax, max: fields.usesMax },
       table_id: '',
-      visible: true,
+      visible: true
     },
     effects: [],
-    flags: refFlag(kind === 'system' ? 'systems' : 'modules', entity),
+    flags: refFlag(kind === 'system' ? 'systems' : 'modules', entity)
   }
 }
 
@@ -425,10 +425,10 @@ function cargoItem(lot: Mech['cargoLots'][number]): FoundryItem {
     system: {
       description: `<p>${escapeHtml(`${lot.cat} · ${lot.code}`)}</p>`,
       techLevel: lot.tl ? `T${lot.tl}` : 'N',
-      salvageValue: lot.units,
+      salvageValue: lot.units
     },
     effects: [],
-    flags: {},
+    flags: {}
   }
 }
 
@@ -464,10 +464,10 @@ export function mechToFoundry(mech: Mech, pilotAbilities: string[] | undefined):
         size: 'standard',
         displayName: '',
         table_id: '',
-        visible: true,
+        visible: true
       },
       effects: [],
-      flags: refFlag('chassis', chassisRef),
+      flags: refFlag('chassis', chassisRef)
     })
   }
   for (const slug of mech.systems) {
@@ -490,9 +490,9 @@ export function mechToFoundry(mech: Mech, pilotAbilities: string[] | undefined):
       'energy-points': { value: resolvePool(mech.currentEP, maxEP), max: maxEP },
       heat: { value: resolveGauge(mech.currentHeat, maxHeat), max: maxHeat },
       'system-slots': slots.systemSlotsMax,
-      'module-slots': slots.moduleSlotsMax,
+      'module-slots': slots.moduleSlotsMax
     },
-    items: [...items, ...mech.cargoLots.map(cargoItem)],
+    items: [...items, ...mech.cargoLots.map(cargoItem)]
   }
 }
 

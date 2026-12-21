@@ -28,7 +28,7 @@ describe('ResponseSink settle semantics', () => {
     const sink = new ResponseSink()
     sink.send({
       type: InteractionResponseType.ChannelMessageWithSource,
-      data: { content: 'first' },
+      data: { content: 'first' }
     })
 
     expect(sink.settled).toBe(true)
@@ -38,7 +38,7 @@ describe('ResponseSink settle semantics', () => {
     // error path could not rely on it.
     sink.send({
       type: InteractionResponseType.ChannelMessageWithSource,
-      data: { content: 'second' },
+      data: { content: 'second' }
     })
 
     return expect(sink.first).resolves.toMatchObject({ data: { content: 'first' } })

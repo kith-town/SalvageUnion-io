@@ -25,7 +25,7 @@ export async function saveNpcRedesign(npc: Npc, form: NpcFormState): Promise<voi
   const design = {
     built: builtSnapshot(saved),
     maxHp: saved.hitPoints,
-    statKind: saved.damageType === 'SP' ? ('sp' as const) : ('hp' as const),
+    statKind: saved.damageType === 'SP' ? ('sp' as const) : ('hp' as const)
   }
   const encounters = useEncounters.getState()
   await encounters.hydrate()
@@ -58,8 +58,8 @@ export function npcDeleteConfirm(
   return {
     ...ROW_ACTION_COPY.deleteNpc(
       npc.name,
-      encountersFielding(encounters, npc.id).map((encounter) => encounter.name)
+      encountersFielding(encounters, npc.id).map(encounter => encounter.name)
     ),
-    onConfirm: () => deleteNpcDesign(npc.id),
+    onConfirm: () => deleteNpcDesign(npc.id)
   }
 }

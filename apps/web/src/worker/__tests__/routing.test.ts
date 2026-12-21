@@ -29,10 +29,10 @@ function assetsWith(files: Record<string, string>) {
         headers: {
           'content-type': 'text/html; charset=utf-8',
           'content-security-policy': "default-src 'self'",
-          'cache-control': 'public, max-age=0, must-revalidate',
-        },
+          'cache-control': 'public, max-age=0, must-revalidate'
+        }
       })
-    },
+    }
   }
 }
 
@@ -63,7 +63,7 @@ describe('a page under the pre-N4 `/schema/…/item/` grammar 301s to its new ad
     ['/schema/chassis/item/mule.og.png', '/chassis/mule.og.png'],
     ['/schema/chassis/', '/chassis/'],
     ['/schema/chassis', '/chassis/'],
-    ['/schema/chassis/?view=list', '/chassis/?view=list'],
+    ['/schema/chassis/?view=list', '/chassis/?view=list']
   ]
   for (const [from, to] of moves) {
     it(`${from} → ${to}`, async () => {
@@ -86,7 +86,7 @@ describe('an earlier address of a site page 301s to where it lives now', () => {
     ['/actions/hack/?ref=x', '/reference/?q=hack&ref=x'],
     ['/catalog-categories/mech/', '/'],
     ['/sheets/mech', '/build/mechs/new'],
-    ['/apple-touch-icon.png', '/favicons/su/favicon-180.png'],
+    ['/apple-touch-icon.png', '/favicons/su/favicon-180.png']
   ]
   for (const [from, to] of moves) {
     it(`${from} → ${to}`, async () => {
@@ -126,7 +126,7 @@ describe('any other miss is the 404 page, uncacheable', () => {
     // The JSON API kept the old grammar: a missing row is a 404, never a page.
     '/schema/chassis/item/nope.json',
     '/schema/nope.json',
-    '/favicons/missing.png',
+    '/favicons/missing.png'
   ]) {
     it(`serves 404.html for ${path}`, async () => {
       const env = envWith()
@@ -145,7 +145,7 @@ describe('any other miss is the 404 page, uncacheable', () => {
   it('serves the page a dev server renders with a 404 of its own', async () => {
     const ASSETS = {
       fetch: async () =>
-        new Response(PAGE, { status: 404, headers: { 'content-type': 'text/html' } }),
+        new Response(PAGE, { status: 404, headers: { 'content-type': 'text/html' } })
     }
     const res = await worker.fetch(req('/nope/'), { ASSETS } as unknown as Env)
 
@@ -174,7 +174,7 @@ describe('POST /__errors — a browser error report, logged for Workers Issues',
       const res = await worker.fetch(
         new Request('https://salvageunion.io/__errors', {
           method: 'POST',
-          body: JSON.stringify({ name: 'TypeError', message: 'x is undefined' }),
+          body: JSON.stringify({ name: 'TypeError', message: 'x is undefined' })
         }),
         env
       )
@@ -219,7 +219,7 @@ describe('a miss under the Dataset API is a JSON 404, not the page', () => {
       expect(body).toMatchObject({
         error: 'not_found',
         path,
-        index: 'https://salvageunion.io/api/v1/index.json',
+        index: 'https://salvageunion.io/api/v1/index.json'
       })
       expect(env.ASSETS.asked).toEqual([])
     })
@@ -247,7 +247,7 @@ describe('the route table Astro injects (`WORKER_ROUTES`)', () => {
         '/homebrew/patterns.json',
         '/homebrew/',
         '/authors',
-        '/api/v1/nope.json',
+        '/api/v1/nope.json'
       ].map(routeFor)
     ).toEqual([
       'errors',
@@ -261,7 +261,7 @@ describe('the route table Astro injects (`WORKER_ROUTES`)', () => {
       'homebrew',
       'miss',
       'miss',
-      'miss',
+      'miss'
     ])
   })
 
@@ -276,7 +276,7 @@ describe('a path a route has nothing at is the site miss', () => {
     ['GET', '/auth/nope'],
     ['GET', '/__rooms/nope'],
     ['GET', '/__shared'],
-    ['POST', '/homebrew/patterns.json'],
+    ['POST', '/homebrew/patterns.json']
   ])('%s %s', async (method, path) => {
     const env = envWith()
     const res = await worker.fetch(new Request(`https://salvageunion.io${path}`, { method }), env)

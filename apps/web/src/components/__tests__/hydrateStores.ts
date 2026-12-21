@@ -23,6 +23,6 @@ export async function hydrateStores(): Promise<void> {
     entities.hydrate('crawler'),
     entities.hydrate('npc'),
     entities.hydrate('softLink'),
-    usePatterns.getState().hydrate(),
+    usePatterns.getState().hydrate()
   ])
 }

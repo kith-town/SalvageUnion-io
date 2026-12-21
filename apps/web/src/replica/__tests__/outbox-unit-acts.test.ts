@@ -34,25 +34,25 @@ describe('units, through their rooms', () => {
       kind: 'upsert',
       appId: 'p2',
       gameId: 'g1',
-      body: { id: 'p2' },
+      body: { id: 'p2' }
     })
     expect(applied).toEqual({ version: 0, headSeq: 0 })
     await sendRow('mech', { kind: 'delete', appId: 'm1', gameId: null })
     expect(roomActs).toEqual([
       { gameId: 'g1', name: 'createUnit', args: { id: 'p2', kind: 'pilot', body: { id: 'p2' } } },
-      { gameId: null, name: 'removeUnit', args: { unitId: 'm1' } },
+      { gameId: null, name: 'removeUnit', args: { unitId: 'm1' } }
     ])
   })
 
   test('a link is wired by the room holding its from end', async () => {
     await sendLink('upsert', LINK)
     await sendLink('delete', LINK)
-    expect(roomActs.map((a) => [a.gameId, a.name])).toEqual([
+    expect(roomActs.map(a => [a.gameId, a.name])).toEqual([
       ['g1', 'drawLink'],
-      ['g1', 'removeLink'],
+      ['g1', 'removeLink']
     ])
     expect(roomActs[0]?.args).toEqual({
-      link: { from: FROM, to: TO, type: 'pilot-to-mech' },
+      link: { from: FROM, to: TO, type: 'pilot-to-mech' }
     })
   })
 
