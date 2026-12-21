@@ -38,6 +38,7 @@
   })
 
   sw.addEventListener('message', event => {
+    if (event.origin !== sw.location.origin) return
     if (event.data && event.data.type === 'SKIP_WAITING') event.waitUntil(sw.skipWaiting())
   })
 

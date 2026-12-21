@@ -11,10 +11,11 @@ import { PAGES_CACHE } from '../pwa'
 
 const SOURCE = readFileSync(join(import.meta.dir, '../../astro/build/sw-lifecycle.js'), 'utf-8')
 
-type Event = { waitUntil(promise: Promise<unknown>): void; data?: unknown }
+type Event = { waitUntil(promise: Promise<unknown>): void; data?: unknown; origin?: string }
 type Listener = (event: Event) => void
 
-const READER = 'https://salvageunion.io/chassis/mule/'
+const ORIGIN = 'https://salvageunion.io'
+const READER = `${ORIGIN}/chassis/mule/`
 
 function fakeWorker({
   active,
@@ -41,6 +42,7 @@ function fakeWorker({
   }
   const navigate = mock((_url: string) => Promise.resolve())
   const sw = {
+    location: { origin: ORIGIN },
     registration: { active: active ? {} : null },
     caches: {
       has: (name: string) => Promise.resolve(caches.has(name)),
@@ -57,9 +59,9 @@ function fakeWorker({
   }
   new Function('self', SOURCE)(sw)
 
-  const fire = async (type: string, data?: unknown) => {
+  const fire = async (type: string, data?: unknown, origin = ORIGIN) => {
     const pending: Promise<unknown>[] = []
-    listeners.get(type)?.({ waitUntil: promise => pending.push(promise), data })
+    listeners.get(type)?.({ waitUntil: promise => pending.push(promise), data, origin })
     await Promise.all(pending)
     // Let the reloads, which run after activation, settle.
     await new Promise(resolve => setTimeout(resolve, 0))
@@ -101,6 +103,7 @@ describe('sw-lifecycle', () => {
     expect(sw.skipWaiting).toHaveBeenCalledTimes(1)
     await fire('message', { type: 'warm' })
     await fire('message', null)
+    await fire('message', { type: 'SKIP_WAITING' }, 'https://elsewhere.example')
     expect(sw.skipWaiting).toHaveBeenCalledTimes(1)
   })
 
