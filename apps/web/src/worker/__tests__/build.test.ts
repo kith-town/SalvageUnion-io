@@ -84,13 +84,14 @@ describe('wrangler.jsonc agrees with the Worker', () => {
       dbs.find((db) => db.binding === 'SHARED')?.database_name
     expect(name(config.d1_databases)).toBe('su-shared')
     expect(name(config.previews.d1_databases)).toBe('su-shared-preview')
-    // The commands deploy.yml runs (ADR-033 §4).
+    // The commands deploy.yml runs (ADR-033 §4): the kit's deployPreset, from these settings.
     const builds = readFileSync(
       join(import.meta.dir, '../../../../../tools/workers-builds.ts'),
       'utf8'
     )
-    expect(builds).toContain("sh.run(['bun', 'tools/d1-migrate.ts', 'su-shared'])")
-    expect(builds).toContain("sh.run(['bun', 'tools/d1-migrate.ts', 'su-shared-preview'])")
+    expect(builds).toContain("production: 'su-shared',")
+    expect(builds).toContain("preview: 'su-shared-preview',")
+    expect(builds).toContain("sh.run(['bun', 'tools/d1-migrate.ts', name])")
   })
 
   it('sets one CSP for the whole app, connecting to its own origin', () => {

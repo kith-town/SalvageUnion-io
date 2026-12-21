@@ -29,7 +29,7 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 export const isUuidV4 = (id: string): boolean => UUID_V4.test(id)
 
 /** Files whose ids are documented short slugs ("pilot", "mech"): unique, but not UUIDs. */
-export const SLUG_ID_FILES = ['catalog-categories.json']
+const SLUG_ID_FILES = ['catalog-categories.json']
 
 type Data = Readonly<Record<string, readonly unknown[]>>
 
@@ -50,7 +50,7 @@ export function slugsOf(row: unknown): string[] {
 }
 
 /** A row as a slug collision names it: `"Name" (Book p.N)`. */
-export function labelOf(row: unknown): string {
+function labelOf(row: unknown): string {
   const { name, source, page } = (row ?? {}) as Named
   const where = typeof source === 'string' ? ` (${source}${page ? ` p.${page}` : ''})` : ''
   return `"${String(name)}"${where}`
