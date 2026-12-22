@@ -491,6 +491,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
             id?: string
             value?: unknown
             reason?: string
+            reread?: unknown
             op?: { seq?: number | null; patch?: object }
           }
         | undefined

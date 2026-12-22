@@ -181,8 +181,7 @@ const CALLS = {
     const reads = await Promise.all(
       games.map(({ gameId }) => {
         const read = () => act(deps.game(gameId), who.person, 'read', undefined as never)
-        // One room restarting fails its first call, and would fail the whole list: asked once more.
-        return read().catch(read)
+        return read().catch(read) // One room restarting would fail the whole list: asked once more.
       })
     )
     return reads.flatMap(read => (read === null ? [] : [gameView(read)]))

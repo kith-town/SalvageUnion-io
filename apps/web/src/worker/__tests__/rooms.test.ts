@@ -280,7 +280,9 @@ describe('a Campaign room’s socket', () => {
     const { room, org, player } = seated()
     const plan = { schemaVersion: 1 as const, notes: 'The bridge is out.', sessions: [] }
     expect(room.act('d-org', 'plan.set', { plan })).toEqual({ ok: true, value: null })
-    expect(received(org)).toEqual([expect.objectContaining({ type: 'record', table: 'crew' })])
+    expect(received(org)).toEqual([
+      expect.objectContaining({ type: 'record', table: 'crew', reread: true })
+    ])
     expect(org.sent.join()).not.toContain('bridge')
     expect(player.sent).toEqual([])
     // One not kept changed nothing.

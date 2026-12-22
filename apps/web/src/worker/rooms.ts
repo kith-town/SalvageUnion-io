@@ -336,7 +336,12 @@ export class GameRoom extends Room {
     if (!wasLive && this.logic.session.isLive()) this.countUsage('session:game')
     if (name === 'plan.set' && answer.ok && answer.value === null) {
       // The plan rides no socket: its author's other screens hear a change, and read it again.
-      const heard = { type: 'record', table: 'crew', record: crewRecord(this.logic) } as const
+      const heard = {
+        type: 'record',
+        table: 'crew',
+        record: crewRecord(this.logic),
+        reread: true
+      } as const
       sendEach(this.ctx, [heard], member => member === actor)
     }
     if (answer.ok && !GAME_READ_ACTS.has(name)) {
