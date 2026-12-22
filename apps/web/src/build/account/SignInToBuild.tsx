@@ -9,7 +9,7 @@
  * sign-in rather than a wizard whose last step would be refused.
  */
 
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ChapterBand, Text, tokens } from '../../components/index'
 import { buildAccountCopy } from '../../messages/build-account'
 import { SignInControl } from './SignInControl'
@@ -37,9 +37,11 @@ type SignInToBuildProps = {
   redirectTo?: string
   /** What signing in gives here; unset, the units' line (an NPC's wall names NPCs, r6 F9). */
   body?: string
+  /** Another way on that needs no account, under the button. */
+  children?: ReactNode
 }
 
-export function SignInToBuild({ title, redirectTo, body }: SignInToBuildProps) {
+export function SignInToBuild({ title, redirectTo, body, children }: SignInToBuildProps) {
   return (
     <section aria-label={title}>
       <ChapterBand tone="build" measure={MEASURE}>
@@ -48,6 +50,7 @@ export function SignInToBuild({ title, redirectTo, body }: SignInToBuildProps) {
       <div style={COLUMN}>
         <Text variant="body">{body ?? buildAccountCopy('buildAndRunYourSalvage')}</Text>
         <SignInControl size="full" redirectTo={redirectTo} />
+        {children}
       </div>
     </section>
   )

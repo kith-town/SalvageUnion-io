@@ -90,6 +90,8 @@ export const buildWizardCopy = messages({
   startBlank: 'Start blank',
   orStart: 'Or:',
   orBuildItGuided: 'Or build it step by step, guided',
+  // The guided build offers Tech Level 1 alone, so not always the chassis asked for.
+  orBuildAStartingMech: 'Or build a starting Mech step by step, guided',
   continueYourDraft: 'Continue your draft',
   fromAPattern: 'From a pattern',
   aPatternIsYourPlan:
@@ -97,6 +99,10 @@ export const buildWizardCopy = messages({
   yourPatterns: 'Your Patterns',
   patternNeedsSignIn:
     'Building from a pattern saves the Mech at once, so it needs a sign-in. The guided build works without one.',
+  blankNeedsSignIn:
+    'A blank sheet is saved at once, so it needs an account. The guided build works without one, for a starting Pilot, Mech or Crawler.',
+  blankChassisNeedsSignIn:
+    'Sign in and you come back here to build the {chassis}. A blank sheet is saved at once, so it needs an account; a guided build of a starting Mech works without one.',
   nextReason: 'First: {reason}',
   forPilot: 'For {name}: the Mech is assigned to them once it is made.',
   forMech: 'For {name}: the Pilot is assigned to it once they are made.',

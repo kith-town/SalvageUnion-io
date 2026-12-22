@@ -67,7 +67,7 @@ export const compositionsCopy = messages({
   chooseAChassisAndPattern: 'Choose a chassis and pattern, then fill its System and Module slots.',
   joinOrMakeACrawler: 'Join or make a Crawler',
   yourCrewSharesOneUnion:
-    'Your crew shares one Union Crawler. Make it, or open the invite link a crewmate sends you to join their Campaign.',
+    'Your crew shares one Union Crawler. In a Campaign the Mediator makes it: to join theirs, open the invite link they send you.',
   step: 'Step',
   seeAllResults: 'See all {count} results',
   startHere: 'Start here',

@@ -56,6 +56,12 @@ export function StarterAside({ signedIn }: { signedIn: boolean }) {
             </li>
           ))}
         </ol>
+        <p>
+          {buildStarterSetCopy('newToTheGame')}{' '}
+          <a className="su-starter-aside__link" href="/starter/">
+            {buildStarterSetCopy('firstSessionRules')}
+          </a>
+        </p>
       </TitledBox>
       <TitledBox title={buildStarterSetCopy('theBook')} titleAs="h2" tone="pilot">
         <div className="su-starter-aside__book">

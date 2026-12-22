@@ -31,12 +31,12 @@ describe('EquipmentStep', () => {
     expect(row('First Aid Kit').textContent).not.toContain('Workshop Manual')
   })
 
-  test('pressing a row picks a first copy; a picked row or a full budget only shows its card (r6 F4)', () => {
+  test('pressing a name opens its card and takes nothing; its + takes it, as in the Mech’s lists', () => {
     const counts: [string, number][] = []
-    const view = (selected: string[]) => (
+    render(
       <EquipmentStep
         abilities={[]}
-        selectedEquipment={selected}
+        selectedEquipment={[]}
         onCountChange={(slug, next) => counts.push([slug, next])}
         budget={2}
         choices={undefined}
@@ -44,19 +44,12 @@ describe('EquipmentStep', () => {
         cite={CITE}
       />
     )
-    const { rerender } = render(view([]))
-    const press = (name: string) => {
-      const label = screen.getAllByText(name).find(node => node.closest('label'))
-      fireEvent.click(label?.closest('label') as HTMLElement)
-    }
-    press('First Aid Kit')
-    expect(counts).toEqual([['first-aid-kit', 1]])
-    rerender(view(['first-aid-kit']))
-    press('Epoxy Gun')
-    expect(counts.at(-1)).toEqual(['epoxy-gun', 1])
-    rerender(view(['first-aid-kit', 'epoxy-gun']))
-    press('First Aid Kit')
-    expect(counts).toHaveLength(2)
+    const label = screen.getAllByText('Epoxy Gun').find(node => node.closest('label'))
+    fireEvent.click(label?.closest('label') as HTMLElement)
+    expect(counts).toEqual([])
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Epoxy Gun' }).checked).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Epoxy Gun count' }))
+    expect(counts).toEqual([['epoxy-gun', 1]])
     // The picks are counted once, on the action bar: not over the list.
     expect(screen.queryByText('Picks')).toBeNull()
   })

@@ -75,6 +75,8 @@ type StartHereProps = {
    */
   steps?: readonly StartHereStep[]
   title?: string
+  /** A step's title in place of its own, by key: a build already begun (`Continue …`). */
+  titles?: Partial<Record<string, string>>
   /** Steps are numbered in order; doors (the home's, Play's) are not. */
   numbered?: boolean
   /** An id for a step's tile, by key: what an in-page link to it names (`areaAnchors`). */
@@ -155,6 +157,7 @@ export function StartHere({
   id,
   hrefs = {},
   steps = START_HERE_STEPS,
+  titles = {},
   title = compositionsCopy('startHere'),
   numbered = true,
   anchors = {}
@@ -175,7 +178,11 @@ export function StartHere({
                     FOCUS_RING
                   )}
                 >
-                  <StepFace step={step} index={index} numbered={numbered} />
+                  <StepFace
+                    step={{ ...step, title: titles[step.key] ?? step.title }}
+                    index={index}
+                    numbered={numbered}
+                  />
                 </a>
               ) : (
                 <div className={cn('su-entity-index', !step.art && 'su-entity-index--bare')}>

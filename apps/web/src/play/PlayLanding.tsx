@@ -334,7 +334,16 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
             it is for. */}
         {/* A plain player's Kit is its one line, the sub-nav's target (r8 C8). */}
         {connected && !showsKit && (
-          <SlabSection id={MEDIATORS_KIT_ANCHOR} as="h2" title={playCopy('mediatorsKit')}>
+          <SlabSection
+            id={MEDIATORS_KIT_ANCHOR}
+            as="h2"
+            title={playCopy('mediatorsKit')}
+            actions={
+              <Button href="/npcs/new" variant="default" size="compact">
+                {playGamesCopy('designAnNpc')}
+              </Button>
+            }
+          >
             <Text variant="hint">{playGamesCopy('kitIsTheMediators')}</Text>
           </SlabSection>
         )}

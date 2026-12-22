@@ -67,11 +67,18 @@ function rowModel(entity: RefEntity, pattern?: RefObjectAnyPattern): EntityFormM
   }
 }
 
-/** The rules terms a search result defines in a line (RR6-04): a keyword's, a trait's, a range band's (RR7-03). */
-const DEFINED: ReadonlySet<string> = new Set(['keywords', 'traits', 'distances'])
+/** The rules a search result says in a line (RR6-04): a keyword's, a trait's, a range band's (RR7-03), a guide's. */
+const DEFINED: ReadonlySet<string> = new Set(['keywords', 'traits', 'distances', 'guides'])
 
-/** The first sentence of a rules term's lead: the dropdown's one line under its name. */
+function opensWithAParagraph(entity: RefEntity): boolean {
+  const content = 'content' in entity ? entity.content : undefined
+  return Array.isArray(content) && content.some(block => block.type === 'paragraph')
+}
+
+/** The first sentence of a rule's lead: the dropdown's one line under its name. */
 function definitionOf(entity: RefEntity): string | undefined {
+  // A guide that opens on its steps has no line of its own: its lead is the first step's alone.
+  if ('steps' in entity && !opensWithAParagraph(entity)) return undefined
   const lead = toEntityModel(entity).lead
   return lead?.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? lead ?? undefined
 }

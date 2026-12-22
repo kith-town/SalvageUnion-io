@@ -8,7 +8,8 @@ export const buildShelvesCopy = messages({
   move: 'Move {name}',
   move2: 'Move',
   whereTo: 'Where to',
-  aCrawlerGoesOnlyInto: 'A crawler goes only into a Campaign you run. Start one here.',
+  aCrawlerGoesOnlyInto:
+    'Only a Campaign’s Mediator can bring its crawler. To use this one in a Campaign you play in, export it and send your Mediator the file to import. Or start a Campaign of your own here.',
   youAreInNoGame:
     'You are in no Campaign to move it to. Start one here, or join one from an invite link.',
   moreFor: 'More for {name}',

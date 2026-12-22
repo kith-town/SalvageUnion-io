@@ -65,6 +65,90 @@ describe('search forgives a slip and knows what players say (r3 D1, D2)', () => 
     expect(first('what happens when my mech hits 0 sp')).toBe('Mech Damage')
   })
 
+  test('the words players say lead with the rule they mean', () => {
+    for (const query of ['dice', 'what do I roll', 'how do I roll'])
+      expect(first(query)).toBe('Core Mechanic')
+    for (const query of ['heal', 'how to heal']) expect(first(query)).toBe('Pilot Damage')
+    // One that names a Mech or the crawler leads with that rule, beside the Pilot's own.
+    for (const query of [
+      'how do I heal my mech',
+      'how do I heal my mech.',
+      'heal my damaged mech',
+      'how do mechs heal',
+      'how do I heal my mech’s damage',
+      'how do I heal a mech pilot',
+      'how do I heal if my mech explodes'
+    ])
+      expect(top(query, 2).sort()).toEqual(['Mech Damage', 'Pilot Damage'])
+    for (const query of ['what dice do I roll to attack', 'how do I roll for damage'])
+      expect(top(query, 3)).toContain('Core Mechanic')
+    expect(top('fixing my mech', 2)).toContain('Mech Damage')
+    // As the dropdown shows them: the Repair ability names the query, and the rule stays beside it.
+    const shown = (query: string) =>
+      aboveFloor(searchCompactIndex(index, { query })).map(result => result.entityName)
+    for (const query of ['repair my mech', 'how do I repair my mech'])
+      expect(shown(query).slice(0, 3)).toContain('Mech Damage')
+    // A roll asked about by name leads how a roll is made.
+    expect(first('how do I roll for initiative')).toBe('Group Initiative')
+    expect(first('how do I roll for morale')).toBe('Morale')
+    expect(shown('Upgrading your Union Crawler')).toEqual(['Upgrading your Union Crawler'])
+    // Something else in the sentence is not what is healed, levelled up or upgraded.
+    for (const query of [
+      'how do I heal in the crawler',
+      'can my drone heal me',
+      'how do I heal inside the crawler',
+      'how do I heal before my drone is destroyed',
+      'how do I heal while my crawler moves',
+      'how do I heal my pilot on the crawler',
+      'how do I heal my pilot after my drone is destroyed'
+    ])
+      expect(first(query)).toBe('Pilot Damage')
+    // Downtime is when, not what: the rule it names, and no crawler to upgrade.
+    expect(first('how do I heal during crawler downtime')).toBe('Crawler Downtime')
+    expect(shown('how do I level up during crawler downtime')).toEqual(['Crawler Downtime'])
+    expect(top('how do I level up my mech pilot', 2)).toContain('Training Points')
+    for (const query of [
+      'how do I upgrade my mech at our crawler',
+      'what tech level can my mech upgrade to on our crawler'
+    ])
+      expect(top(query, 3)).not.toContain('Upgrading your Union Crawler')
+    for (const query of [
+      'how do I repair my crawler after my mech is destroyed',
+      'how do I fix my drone while my mech explodes'
+    ])
+      expect(top(query, 3)).not.toContain('Mech Damage')
+    // The Pilot's words said of something else.
+    for (const query of [
+      'how do I heal my crawler',
+      'how do I heal my drone',
+      'how do drones heal',
+      'how can my crawler be healed',
+      'can drones be healed'
+    ])
+      expect(top(query, 3)).not.toContain('Pilot Damage')
+    for (const query of [
+      'how do I level up my mech',
+      'level up my crawler bay',
+      'what tech level do I need to level up my mech'
+    ])
+      expect(top(query, 2)).not.toContain('Training Points')
+    expect(first('how do I upgrade my crawler’s mech bay')).toBe('Upgrading your Union Crawler')
+    // A table printed in an entry never leads the entry.
+    expect(
+      searchCompactIndex(index, { query: 'how do I roll for a firewall' }).find(
+        result => result.entityName === 'Firewall'
+      )?.schemaName
+    ).not.toBe('roll-tables')
+    expect(first('level up my crawler')).toBe('Upgrading your Union Crawler')
+    expect(first('how do I heal after a fight')).toBe('Pilot Damage')
+    expect(top('how do I level up our crawler', 3)).toContain('Upgrading your Union Crawler')
+    expect(first('what tech level is my crawler')).not.toBe('Upgrading your Union Crawler')
+    expect(top('what happens when my mech overheats', 2).sort()).toEqual(['Heat Check', 'Overheat'])
+    expect(top('level up', 2)).toEqual(['Training Points', 'Crawler Downtime'])
+    // The trait has the name itself; the rule for your own Mech is right under it.
+    expect(top('overheat', 2)).toEqual(['Overheat', 'Heat Check'])
+  })
+
   test('every phrase names a page the dataset has', () => {
     for (const entry of index) {
       for (const alias of entry.aliases ?? []) expect(entry.text).toContain(alias)

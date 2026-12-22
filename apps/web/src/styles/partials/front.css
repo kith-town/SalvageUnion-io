@@ -194,8 +194,9 @@ body:has(.su-front--show) main {
   max-inline-size: 31rem;
 }
 
-/* What the pitch stands on, in numbers. A phone's plate has no room for it. */
-.su-front__show-counts {
+/* What the pitch stands on, in numbers (a phone's plate has no room for it), and what it costs. */
+.su-front__show-counts,
+.su-front__show-free {
   font-size: var(--text-lede);
   line-height: 1.4;
   margin: 0;
@@ -516,6 +517,11 @@ html[data-srd-signed-in] .su-front__show-name {
 
   .su-front__show-narrow {
     display: inline;
+  }
+
+  /* Under the pitch, which a phone sets smaller. */
+  .su-front__show-free {
+    font-size: var(--text-body);
   }
 
   .su-front__show-fixed .su-front__show-acts {

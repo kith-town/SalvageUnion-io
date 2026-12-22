@@ -49,7 +49,7 @@ test('a signed-out visitor is asked to sign in, and what they build then is save
   // Signed out, a blank sheet is a sign-in panel: nothing is written.
   await openApp(page, '/pilots/new?mode=blank')
   await expect(page.getByRole('heading', { name: 'Sign in to build a pilot' })).toBeVisible()
-  await expect(page.getByRole('button', { name: /guided/i })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Or build it step by step, guided' })).toBeVisible()
 
   await signInFresh(page)
   await buildPilot(page, 'Keeper', 'Saved By Signing In')

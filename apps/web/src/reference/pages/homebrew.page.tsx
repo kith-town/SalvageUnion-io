@@ -5,10 +5,12 @@
  * load, so a pattern shared a minute ago is here without a rebuild.
  */
 
+import { InlineRef } from '../../components/index'
 import { HomebrewIsland } from '../../components/islands/HomebrewIsland'
 import { space } from '../../design/tokens'
 import { SITE_URL, SRD_CRUMB, WEBSITE } from '../../lib/constants'
 import { PROSE } from '../../lib/docPageStyles'
+import { schemaHref } from '../../lib/entityHref'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
 import { Island } from '../../runtime/Island'
@@ -36,7 +38,10 @@ function page(): PageResult {
     },
     children: (
       <DocPage title={pagesCopy('homebrew')} measure="64rem" gap={space[24]} userMade>
-        <p style={PROSE}>{pagesCopy('homebrewLede')}</p>
+        <p style={PROSE}>
+          {pagesCopy('homebrewLede')} {pagesCopy('homebrewBookPatterns')}{' '}
+          <InlineRef href={schemaHref('chassis')}>{pagesCopy('chassisLink')}</InlineRef>.
+        </p>
         <Island name="HomebrewIsland" client="load" props={{}}>
           <HomebrewIsland />
         </Island>

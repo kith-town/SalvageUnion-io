@@ -439,7 +439,7 @@ describe('MoveToGameDialog — "Move to a Campaign…" in a Training Bay item', 
     cleanup()
     wrap(<DialogHarness subject={hulk} games={RUN_AND_NOT.slice(1)} />)
     expect(screen.queryByRole('list', { name: 'Where to' })).toBeNull()
-    expect(screen.getByText(/only into a Campaign you run/)).toBeTruthy()
+    expect(screen.getByText(/Only a Campaign’s Mediator can bring its crawler/)).toBeTruthy()
   })
 
   test('moving in asks nothing and re-homes the same entity on the server', async () => {

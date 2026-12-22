@@ -347,6 +347,6 @@ describe('a question finds the rules term it holds, as the compact index does (r
     const names = search({ query: 'what happens when my mech overheats' }).map(
       r => `${r.entityName} (${r.schemaName})`
     )
-    expect(names.slice(0, 2)).toEqual(['Overheat (traits)', 'Mech (keywords)'])
+    expect(names.slice(0, 2)).toEqual(['Overheat (traits)', 'Heat Check (keywords)'])
   })
 })

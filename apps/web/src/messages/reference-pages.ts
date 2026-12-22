@@ -38,6 +38,8 @@ export const pagesCopy = messages({
   andUnionCrawlersEverywhere: 'And Union Crawlers everywhere',
   weGetByWithA: '"We get by with a little help from our friends"',
   whatIsThis: 'What is this?',
+  freeAndTheBooks:
+    'Everything here is free. The site has the rules, the tables and the game’s data; the books also have the setting, the art and the adventures.',
   salvageUnion: 'Salvage Union',
   leylinePress: 'Leyline Press',
   bothAreOpenSourceAnd: 'Both are open source and contributions are welcome on',
@@ -213,6 +215,11 @@ export const pagesCopy = messages({
     'Mech patterns the Salvage Union community designed and shared: homebrew, not from the book.',
   homebrewLede:
     'Mech patterns players built in the Training Bay and shared with everyone on the Reference. They are homebrew, not the book’s: check with your Mediator before you bring one to the table. To add one of yours, make it Public, then share it with everyone on the Reference, from its Share settings.',
+  homebrewBookPatterns: 'The book’s own patterns are on each chassis page: see',
+  chassisLink: 'Chassis',
+  tl: 'TL',
+  denizensLevels:
+    'Only Drones and Vehicles have a Tech Level. An enemy Mech is a pattern, listed on its chassis page: see',
   starterTitle: 'Starter Set',
   starterDescription:
     'Got the Salvage Union Starter Set? Start here: the premade crew of Crawler #430 ready to copy and play, the rules for your first session, and every chapter of the Pilot’s Handbook, Parts Catalogue and Core Rulebook mapped to its page.',

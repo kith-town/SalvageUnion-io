@@ -427,29 +427,34 @@ export function search(options: SearchOptions): SearchResult[] {
 
   // Nothing names the query: a rules term inside it leads, as on the site's
   // compact index (`searchNamesTerm`).
-  if (!results.some(result => result.matchScore >= SEARCH_NAMES_IT)) {
-    for (const indexEntry of index) {
-      if (schemasToSearch && !schemasToSearch.has(indexEntry.schemaName)) continue
-      if (!searchNamesTerm(parsed, indexEntry.nameText, indexEntry.schemaName)) continue
-      const holders = index.filter(other =>
-        other.fields.some(([, text]) => text.includes(indexEntry.nameText))
-      ).length
-      const matchScore = searchTermScore(indexEntry.schemaName, holders / index.length)
-      const found = results.find(result => result.entityId === indexEntry.entityId)
-      if (found) {
-        found.matchScore = Math.max(found.matchScore, matchScore)
-        continue
-      }
-      results.push({
-        schemaName: indexEntry.schemaName,
-        schemaTitle: indexEntry.schemaTitle,
-        entity: indexEntry.entity,
-        entityId: indexEntry.entityId,
-        entityName: indexEntry.entityName,
-        matchedFields: ['name'],
-        matchScore
-      })
+  const named = results.some(result => result.matchScore >= SEARCH_NAMES_IT)
+  for (const indexEntry of index) {
+    if (schemasToSearch && !schemasToSearch.has(indexEntry.schemaName)) continue
+    // A table printed in another entry stays under it.
+    if (indexEntry.embedded) continue
+    if (!searchNamesTerm(parsed, indexEntry.nameText, indexEntry.schemaName, named)) continue
+    const holders = index.filter(other =>
+      other.fields.some(([, text]) => text.includes(indexEntry.nameText))
+    ).length
+    const matchScore = searchTermScore(
+      indexEntry.schemaName,
+      holders / index.length,
+      indexEntry.nameText
+    )
+    const found = results.find(result => result.entityId === indexEntry.entityId)
+    if (found) {
+      found.matchScore = Math.max(found.matchScore, matchScore)
+      continue
     }
+    results.push({
+      schemaName: indexEntry.schemaName,
+      schemaTitle: indexEntry.schemaTitle,
+      entity: indexEntry.entity,
+      entityId: indexEntry.entityId,
+      entityName: indexEntry.entityName,
+      matchedFields: ['name'],
+      matchScore
+    })
   }
 
   // Sort by relevance score (highest first)

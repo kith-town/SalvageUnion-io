@@ -152,7 +152,7 @@ export async function openWizard(page: Page, kind: WizardKind, game?: string): P
 }
 
 /** The option cells not chosen yet, in either selection semantic (see `optionCells`). */
-export function unselectedOptions(page: Page): Locator {
+function unselectedOptions(page: Page): Locator {
   return page.locator(
     `[aria-pressed="false"], [aria-checked="false"], tr:not([data-picked]) ${LEDGER_PICK}`
   )

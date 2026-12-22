@@ -7,6 +7,7 @@ export const rosterCopy = messages({
   buildPitchLede:
     'A guided build, one choice at a time, with every option cited to its page in the book.',
   buildPitchNote: 'Free with an account. Your sheets save to your account and open on any device.',
+  continueDraft: 'Continue {label}',
   meetTheStarterCrew: 'Meet the Starter crew',
   starterNote: 'Open any sheet to read it; sign in to copy one.',
   playPitchValue: 'Run your crew at the table, on every screen at once.',

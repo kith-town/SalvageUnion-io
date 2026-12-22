@@ -27,6 +27,7 @@ import type { SheetKind } from 'game-domain/entityKinds'
 import type { ReactNode } from 'react'
 import { Fragment, lazy, Suspense, useState } from 'react'
 import { GameDataGate } from '../../components/GameDataGate'
+import { InlineRef } from '../../components/index'
 import { RoutePending } from '../../components/shared/RouteFallbacks'
 import type { CreateMode } from '../../lib/wizard/createMode'
 import { drawsWizard, OPENS_ON_FIRST_STEP, shownMode } from '../../lib/wizard/createMode'
@@ -92,7 +93,14 @@ export function NewEntityScreen({
   const [run, setRun] = useState(0)
   // A blank sheet and a designed NPC are written at once: they need the account first.
   if (showsSignedOutView(connection.status) && (kind === 'npc' || mode === 'blank')) {
-    return <SignInGate kind={kind} returnTo={returnTo} />
+    return (
+      <SignInGate
+        kind={kind}
+        returnTo={returnTo}
+        chassis={kind === 'mech' ? book?.chassis : undefined}
+        onGuided={() => onModeChange('guided')}
+      />
+    )
   }
   const starts: WizStarts | null =
     kind === 'npc' || !OPENS_ON_FIRST_STEP
@@ -159,12 +167,37 @@ export function NewEntityScreen({
   )
 }
 
+/** "heavy-loader" as "Heavy Loader": the gate reads no reference data to name it. */
+const nameOfSlug = (slug: string) =>
+  slug.replace(
+    /(^|-)([a-z])/g,
+    (_, dash: string, letter: string) => `${dash === '' ? '' : ' '}${letter.toUpperCase()}`
+  )
+
 /**
  * The signed-out screen: the sign-in panel, in the `<main>` its band leads.
  * Reads no reference data, so the build draws the NPC designer's into the
  * shell too (`astro/build/signedOutViews.tsx`).
  */
-export function SignInGate({ kind, returnTo }: { kind: SheetKind | 'npc'; returnTo?: string }) {
+export function SignInGate({
+  kind,
+  returnTo,
+  chassis,
+  onGuided
+}: {
+  kind: SheetKind | 'npc'
+  returnTo?: string | undefined
+  /** The chassis its link named (`?chassis=`), said back. */
+  chassis?: string | undefined
+  /** The guided build, which needs no account (a unit's; an NPC has none). */
+  onGuided?: () => void
+}) {
+  const body =
+    kind === 'npc'
+      ? buildAccountCopy('buildYourNpcs')
+      : chassis === undefined
+        ? buildWizardCopy('blankNeedsSignIn')
+        : buildWizardCopy('blankChassisNeedsSignIn', { chassis: nameOfSlug(chassis) })
   return (
     <main>
       <SignInToBuild
@@ -175,8 +208,14 @@ export function SignInGate({ kind, returnTo }: { kind: SheetKind | 'npc'; return
         }
         redirectTo={returnTo}
         // An NPC's wall says what signing in gives a Mediator (r6 F9).
-        {...(kind === 'npc' ? { body: buildAccountCopy('buildYourNpcs') } : {})}
-      />
+        body={body}
+      >
+        {kind !== 'npc' && onGuided !== undefined && (
+          <InlineRef onOpen={onGuided}>
+            {buildWizardCopy(chassis === undefined ? 'orBuildItGuided' : 'orBuildAStartingMech')}
+          </InlineRef>
+        )}
+      </SignInToBuild>
     </main>
   )
 }

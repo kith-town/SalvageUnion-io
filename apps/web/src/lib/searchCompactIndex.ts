@@ -127,9 +127,8 @@ export function searchCompactIndex(
   }
 
   // Nothing names the query: a rules term inside it leads (r7 E1).
-  if (!results.some(result => result.matchScore >= NAMES_IT)) {
-    rankTermsInQuery(index, parsed, schemasToSearch, results)
-  }
+  const named = results.some(result => result.matchScore >= NAMES_IT)
+  rankTermsInQuery(index, parsed, schemasToSearch, results, named)
 
   results.sort((a, b) => b.matchScore - a.matchScore)
   return limit && results.length > limit ? results.slice(0, limit) : results
@@ -147,19 +146,23 @@ function rankTermsInQuery(
   index: readonly CompactSearchEntry[],
   parsed: NonNullable<ReturnType<typeof tokenizeSearchQuery>>,
   schemas: ReadonlySet<string> | null,
-  results: CompactSearchResult[]
+  results: CompactSearchResult[],
+  named: boolean
 ): void {
   for (const entry of index) {
     if (schemas && !schemas.has(entry.schemaName)) continue
     if (entry.pattern && !entry.rule) continue
+    // A table printed in another entry stays under it.
+    if (entry.embedded) continue
     const nameText = entry.name.toLowerCase()
-    if (!searchNamesTerm(parsed, nameText, entry.schemaName)) continue
+    if (!searchNamesTerm(parsed, nameText, entry.schemaName, named)) continue
     const share = index.filter(other => other.text.includes(nameText)).length / index.length
-    const score = searchTermScore(entry.schemaName, share)
+    const score = searchTermScore(entry.schemaName, share, nameText)
     const found = results.find(result => result.entityId === entry.id)
     if (found) {
+      // One that names the query itself is no mere term in it: the floor holds under it.
+      if (found.matchScore < NAMES_IT) found.term = true
       found.matchScore = Math.max(found.matchScore, score)
-      found.term = true
       continue
     }
     results.push({

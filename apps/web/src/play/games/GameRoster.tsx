@@ -500,6 +500,8 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
       <FieldError>{error}</FieldError>
     ) : !caps.canAddCrew && caps.addCrewBlocked !== null && !loading ? (
       <Text variant="hint">{caps.addCrewBlocked}</Text>
+    ) : !loading && caps.canAddCrew && !caps.canRaiseCrawler && !caps.hasCrawler ? (
+      <Text variant="hint">{playGamesCopy('mediatorAddsTheCrawler')}</Text>
     ) : undefined
 
   return (

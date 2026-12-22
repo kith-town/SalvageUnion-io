@@ -35,6 +35,8 @@ export const referenceCopy = messages({
   pitchValue: 'Everything you need to play the world’s best post-apocalyptic mech TTRPG.',
   pitchCounts:
     '{chassis} Chassis, {systems} Systems, {modules} Modules and {tables} roll tables from Leyline Press’s Salvage Union, each cited to its page.',
+  pitchFree:
+    'Free rules reference and character builder, made by fans. You need no account to look things up.',
   usedBy: 'Used by',
   usedByCount: '{count} uses',
   relatedRules: 'Related rules',
