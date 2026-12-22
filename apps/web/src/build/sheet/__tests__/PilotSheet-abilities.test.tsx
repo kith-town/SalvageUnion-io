@@ -83,6 +83,22 @@ describe('PilotSheet — ability AP cost (Slice D)', () => {
   })
 })
 
+describe('PilotSheet — the trees of the class', () => {
+  const trees = (classRef: string, abilities: string[] = []) => {
+    const pilot = makePilot({ classRef, abilities })
+    render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
+    return (name: string) => screen.queryAllByText(name).length > 0
+  }
+
+  test('a Hybrid sees its own tree and the two it borrows before its first pick', () => {
+    const shown = trees('fabricator')
+    for (const tree of ['Fabricator', 'Forging', 'Electronics']) expect(shown(tree)).toBe(true)
+    // A Legendary tree shows once taken from; the old Core trees are closed.
+    expect(shown('Legendary Fabricator')).toBe(false)
+    expect(shown('Mech-Tech')).toBe(false)
+  })
+})
+
 describe('PilotSheet — spend AP (Slice D)', () => {
   test('spending AP decrements currentAP by the cost', async () => {
     const pilot = makePilot({ currentAP: 5 })

@@ -10,7 +10,7 @@ export const pilotCopy = messages({
   missing: 'Missing',
   class: 'Class',
   whereDidTheyComeFrom: 'Where did they come from?',
-  eachAnswerSealsADifferent: 'each answer seals a different pair of trees.',
+  eachAnswerSealsADifferent: 'the answer only records where this Pilot came from.',
   originClass: 'Origin class',
   cameFrom: 'Came from {name}',
   thePilotCouldNotBe: 'The Pilot could not be saved. Try again.',
@@ -51,7 +51,8 @@ export const pilotCopy = messages({
   noEquipmentChosen: 'No Equipment chosen.',
   reachedFrom:
     'A {title} is reached from {origins}. This Pilot is neither, so the sheet needs to know which —',
-  youCanLeaveItUnanswered: 'You can leave it unanswered; nothing will be sealed.',
+  youCanLeaveItUnanswered:
+    'You can leave it unanswered. Either way, trees outside the new Class close to new picks.',
   recordedAs: 'Recorded as',
-  derivedFromThisPilotsTrees: '— derived from this Pilot’s trees, so nothing extra is stored.'
+  theClassItComesFrom: '— the Class this Pilot comes from.'
 })

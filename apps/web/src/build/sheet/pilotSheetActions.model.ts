@@ -35,6 +35,7 @@ import type { SoftWarning } from 'salvageunion-reference/rules'
 import { enrichPilotSnapshot, pilotMaxAP, resolvePoolStart } from 'salvageunion-reference/rules'
 import { useSoftWarnings } from '../../components/shared/useSoftWarnings'
 import { pilotActivationPatch } from '../../lib/rules/actionPatches'
+import { inClosedTree } from '../../lib/rules/classTrees'
 import { copyCondition, withCopyCondition } from '../../lib/rules/equipmentCopies'
 import { isPartnerEquipment, pilotPartnerSeeds, syncPartners } from '../../lib/rules/partnerGrants'
 import { resolveEquipment } from '../../lib/rules/pilotInventory'
@@ -42,6 +43,7 @@ import { pilotRuleBreaks, ruleBreaksMade } from '../../lib/rules/ruleBreaks'
 import { abilityTrainingCost } from '../../lib/rules/training'
 import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import { libRulesCopy } from '../../messages/lib-rules'
 import { LIVE_SHEET_MANUAL, LIVE_SHEET_OVERRIDE } from '../../replica/provenance'
 import type { ChangeMeta, UnitsState } from '../../replica/units'
 import { takeBack } from './changeLog.model'
@@ -214,6 +216,7 @@ export function usePilotSheetActions({
     // Added free with too few Training Points to train it (Core Book p.224):
     // said as it saves, never refused.
     const unpaid = !pay && price > left
+    const closed = !removing && inClosedTree(current.classRef, slug)
     const abilities = removing
       ? current.abilities.filter(a => a !== slug)
       : [...current.abilities, slug]
@@ -233,15 +236,26 @@ export function usePilotSheetActions({
           ? { trainingPoints: (current.trainingPoints ?? 0) + refund }
           : {})
       },
-      unpaid
-        ? [
-            {
-              code: 'TRAINING_POINTS_SHORT',
-              message: buildSheetCopy('costsTpPilotHas', { name, cost: price, left }),
-              severity: 'warn'
-            }
-          ]
-        : []
+      [
+        ...(closed
+          ? [
+              {
+                code: 'CLOSED_TREE',
+                message: libRulesCopy('closedToThisClass'),
+                severity: 'warn' as const
+              }
+            ]
+          : []),
+        ...(unpaid
+          ? [
+              {
+                code: 'TRAINING_POINTS_SHORT',
+                message: buildSheetCopy('costsTpPilotHas', { name, cost: price, left }),
+                severity: 'warn' as const
+              }
+            ]
+          : [])
+      ]
     )
     // A clean removal offers Undo: the abilities and partners as they were.
     if (!broke && removing) {

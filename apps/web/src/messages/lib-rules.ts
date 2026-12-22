@@ -13,6 +13,7 @@ export const libRulesCopy = messages({
   sealNoNewPicks: '{trees} seal — no new picks',
   everyAbilityAlreadyLearnedPermanently: 'Every ability already learned, permanently',
   staysOpen: '{gate} stays open',
+  closedToThisClass: 'A closed tree: this class learns nothing new from it.',
   sixCoreAbilitiesOneTree: '6 Core Abilities, 3 of them one whole Core tree',
   coreAbilitiesOfSix: '{count} of 6 Core Abilities trained',
   noCoreTreeComplete: 'No Core tree complete',

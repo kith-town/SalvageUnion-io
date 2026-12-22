@@ -55,6 +55,19 @@ describe('abilityRequirementsUnmet (Core Book p.23)', () => {
 describe('abilityNotYet (Core Book p.224)', () => {
   const engineer = { classRef: 'Engineer', abilities: [] as string[], trainingPoints: 1 }
 
+  test("a Hybrid's old Core trees, and another class's, are closed to new picks", () => {
+    const tree = (name: string) =>
+      nameToSlug(
+        SalvageUnionReference.Abilities.all().find(a => a.tree === name && a.level === 1)?.name ??
+          ''
+      )
+    const fabricator = { ...engineer, classRef: 'fabricator' }
+    expect(abilityNotYet(fabricator, tree('Mechanical Knowledge'))?.why).toBe('closed-tree')
+    expect(abilityNotYet(engineer, tree('Augmentation'))?.why).toBe('closed-tree')
+    expect(abilityNotYet(fabricator, tree('Forging'))).toBeNull()
+    expect(abilityRequirementsUnmet(engineer, tree('Augmentation'))[0]).toMatch(/closed tree/i)
+  })
+
   test('the next Core ability the pilot can pay for is learnable now', () => {
     expect(abilityNotYet(engineer, 'engineering-expertise')).toBeNull()
   })

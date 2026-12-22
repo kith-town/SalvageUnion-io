@@ -247,7 +247,7 @@ export function ClassPathPicker({
             {consequence.impliedOrigin !== undefined && (
               <Text variant="note">
                 {pilotCopy('recordedAs')} <strong>{consequence.impliedOrigin}</strong>{' '}
-                {pilotCopy('derivedFromThisPilotsTrees')}
+                {pilotCopy('theClassItComesFrom')}
               </Text>
             )}
           </>
