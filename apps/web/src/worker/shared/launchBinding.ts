@@ -19,8 +19,8 @@ import type { Named } from './people'
 /** The refusal when Discord does not confirm the caller's Activity runs in the channel. */
 export const NOT_PRESENT = 'Run it here from the Activity in that channel.'
 
-/** How long the bot has to ask Discord about every server, a rate limit waited out included. */
-const PLACES_WAIT_MS = 20_000
+/** How long the bot has to ask Discord about every server; a save pause counts on it (`DRAIN_MS`, `./personMove.ts`). */
+const PLACES_WAIT_MS = 10_000
 
 const NOWHERE: ChannelPlace = { categoryId: null, guildId: null, name: null }
 

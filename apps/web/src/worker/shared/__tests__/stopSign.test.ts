@@ -71,6 +71,22 @@ describe('posting the Stop Sign', () => {
     ])
   })
 
+  test('a channel that cannot be looked up is a miss, not no channel', async () => {
+    const error = spyOn(console, 'error').mockImplementation(() => undefined)
+    const { calls, BOT } = relay(ok)
+    const SHARED = {
+      prepare: () => {
+        throw new Error('D1 is down')
+      }
+    } as unknown as ReturnType<typeof bound>
+    try {
+      expect(await postStopSign({ SHARED, BOT }, 'g-1')).toMatchObject({ again: true })
+      expect(calls).toHaveLength(0)
+    } finally {
+      error.mockRestore()
+    }
+  })
+
   test('a refusal or an unreachable bot is logged, and answered with why', async () => {
     const warn = spyOn(console, 'warn').mockImplementation(() => undefined)
     try {

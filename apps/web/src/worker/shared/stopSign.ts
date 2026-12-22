@@ -1,6 +1,7 @@
 import type { BotRelay } from 'game-domain/botWire'
 import type { RelayClient, RelayPostResult } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
+import { reportError } from '../errorReports'
 import type { SharedDb } from './db'
 
 /**
@@ -84,7 +85,14 @@ async function postToTable(
     console.error(`[${what}] SHARED and BOT must both be bound to post`)
     return 'none'
   }
-  const channelId = await tableChannel(env.SHARED, gameId, runners)
+  let channelId: string | null
+  try {
+    channelId = await tableChannel(env.SHARED, gameId, runners)
+  } catch (error) {
+    // Not `none`: there may be a channel, and it did not get this.
+    reportError(error, { where: 'room.discord' })
+    return { missed: 'The channel could not be looked up.', again: true }
+  }
   if (channelId === null) return 'none'
   const answer = await post(relayClient(env.BOT), channelId)
   if (answer.ok) return 'landed'

@@ -128,7 +128,7 @@ async function serverPlaces(
 }
 
 /** How long the servers have to answer: less than the site waits (`PLACES_WAIT_MS`), so a slow one costs only itself. */
-const SERVERS_WAIT_MS = 15_000
+const SERVERS_WAIT_MS = 8_000
 
 /** Handle `POST BOT_RELAY_PLACES_PATH`. */
 export async function handlePlaces(

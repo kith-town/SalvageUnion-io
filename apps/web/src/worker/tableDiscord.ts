@@ -102,32 +102,33 @@ export class TableDiscord {
         this.room.changed()
       return heard
     }
-    return this.twice(post, post)
+    return this.twice(post)
   }
 
   /**
-   * The lines that say the sign is lifted, wherever the sign itself posts: tried
-   * once more, unless it is up again, or the sign would be Discord's last word.
+   * The lines that say the sign is lifted, wherever the sign itself posts, unless
+   * it is up again by then: tried once more, or the sign would be Discord's last word.
    */
   private postLifted(lines: readonly string[]): Promise<Heard> {
-    const post = () => postTableEvents(this.room.env, this.room.gameId(), lines, this.runners())
-    return this.twice(post, async () =>
-      this.room.logic().safety.shownAt() === null ? post() : 'none'
-    )
+    const post = async (): Promise<Heard> =>
+      this.room.logic().safety.shownAt() === null
+        ? postTableEvents(this.room.env, this.room.gameId(), lines, this.runners())
+        : 'none'
+    return this.twice(post)
   }
 
   /** Ends the wait before a second try: a Stop Sign just shown is behind it. */
   private hurry: () => void = () => undefined
 
-  /** `first`, then `again` a moment later when it missed and that may help. */
-  private async twice(first: () => Promise<Heard>, again: () => Promise<Heard>): Promise<Heard> {
-    const heard = await first()
+  /** `send`, and again a moment later when it missed and that may help. */
+  private async twice(send: () => Promise<Heard>): Promise<Heard> {
+    const heard = await send()
     if (typeof heard === 'string' || !heard.again) return heard
     await new Promise<void>(resolve => {
       this.hurry = resolve
       setTimeout(resolve, STOP_RETRY_MS)
     })
-    return again()
+    return send()
   }
 
   /** The table runners' ids, whose own channel stands in for an unbound Game's. */
