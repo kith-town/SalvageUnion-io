@@ -28,7 +28,7 @@ describe('acts by name', () => {
       // A caller's own gameId or time is not part of the act.
       ...({ gameId: 'g-other', at: 0 } as object)
     })
-    expect(made).toEqual({ ok: true, value: undefined })
+    expect(made).toEqual({ ok: true, value: null })
     expect(room.roster.read(PLAYER)).toMatchObject({ gameId: 'g-own' })
   })
 

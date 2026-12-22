@@ -136,7 +136,7 @@ export const HOW_TO: HowTo = {
       steps: [
         {
           title: 'Press “+ New Campaign”.',
-          text: 'Name it, or start from a template that comes with a crew and a Crawler.'
+          text: 'The first time, it links your account to Kith.town, where Campaigns are kept. Then name it, or start from a template that comes with a crew and a Crawler.'
         },
         {
           title: 'Send the invite link.',

@@ -29,6 +29,8 @@ import { crewPilot } from './crewRows'
 // Who each Game's room says is here (`useGamePresence`): nobody, unless a test says.
 const presence: { here: ReadonlySet<string> | null } = { here: null }
 const serverMocks = await installServerMocks({
+  // Linked to Kith.town long ago, with nothing there to pick: New Campaign opens at once.
+  call: name => (name === 'kith.start' ? { linked: true, away: false, tables: [] } : undefined),
   also: { '../../play/useGamePresence': () => ({ useGamePresence: () => presence.here }) }
 })
 
@@ -656,7 +658,9 @@ describe('the Play landing', () => {
       'templates.list': []
     })
     const { to } = await renderAs('live')
-    fireEvent.click(screen.getByRole('button', { name: '+ New Campaign' }))
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '+ New Campaign' }))
+    })
     fireEvent.change(screen.getByRole('textbox', { name: /New Campaign name/i }), {
       target: { value: 'Rust R' }
     })

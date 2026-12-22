@@ -345,3 +345,35 @@ summary.su-table-notice__text::-webkit-details-marker {
     flex-wrap: nowrap;
   }
 }
+
+/* "Link to Kith.town" (build/games/LinkToKith.tsx) is the kit's own dialog, drawn
+   here as ModalShell draws one: the Pilot band, the title on a paper tab cut
+   into its foot, ruled headings. */
+.su-link-dialog::part(dialog) {
+  border: var(--bw-entity-compact) solid var(--color-pilot);
+  border-radius: 0;
+}
+.su-link-dialog::part(header) {
+  align-items: flex-end;
+  padding: var(--space-8) var(--space-6) 0 var(--space-12);
+  border-block-end: 0;
+  background-color: var(--color-pilot);
+}
+.su-link-dialog::part(heading) {
+  flex: 0 1 auto;
+  margin-inline-end: auto;
+  padding: var(--space-6) var(--space-12) var(--space-4);
+  background-color: var(--color-paper);
+  font-size: var(--text-title);
+  line-height: 1.15;
+  text-transform: uppercase; /* design-tokens-ignore(hand-caps): inside the kit's element */
+}
+.su-link-dialog::part(side) {
+  padding-block-start: var(--space-8);
+  border-block-start: var(--bw-entity-compact) solid var(--color-ink);
+}
+.su-link-dialog::part(side-heading) {
+  font-size: var(--text-body);
+  letter-spacing: var(--tracking-caps-snug);
+  text-transform: uppercase; /* design-tokens-ignore(hand-caps): inside the kit's element */
+}

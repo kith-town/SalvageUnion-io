@@ -26,7 +26,8 @@ const profile = (displayName: string) => ({ displayName, avatarUrl: null })
 async function game(gameId: string) {
   const room = exports.GameRoom.getByName(gameId)
   expect(await room.act(CREATOR, 'create', { name: 'Tenacity', profile: profile('Org') })).toEqual({
-    ok: true
+    ok: true,
+    value: null
   })
   const code = await room.act(CREATOR, 'inviteCode', undefined as never)
   if (!code.ok) throw new Error(code.refusal)
@@ -76,7 +77,7 @@ describe('the Campaign room over RPC', () => {
         templateId: 'starter-set',
         profile: profile('Org')
       })
-    ).toEqual({ ok: true })
+    ).toEqual({ ok: true, value: 'starter-set' })
     const read = await room.act(CREATOR, 'read', undefined as never)
     expect(read).toMatchObject({
       ok: true,

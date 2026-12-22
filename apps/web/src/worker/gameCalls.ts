@@ -26,6 +26,7 @@ export async function serveGameCall(
     SHARED: SharedDb
     ADMIN_DISCORD_IDS?: string
     DISCORD_CLIENT_ID?: string
+    TEST_AUTH?: string
   },
   identify: (request: Request, env: { SHARED: SharedDb }) => Promise<Identity | null> = identityOf,
   waitUntil?: (work: Promise<unknown>) => void
@@ -42,7 +43,8 @@ export async function serveGameCall(
     game: gameId => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
     account: person => rooms().AccountRoom.getByName(person) as unknown as AccountStub,
     bot: env.BOT,
-    kith: env.KITH,
+    // A test build has no Kith.town beside it, and still starts Campaigns.
+    kith: env.TEST_AUTH === 'true' ? undefined : env.KITH,
     newId: () => crypto.randomUUID(),
     ...(waitUntil ? { waitUntil } : {})
   }

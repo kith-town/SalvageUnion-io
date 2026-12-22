@@ -10,6 +10,9 @@ import type { GameCallName } from './gameCalls'
 const GAME = z.object({ gameId: z.string() })
 const KIND = z.enum(ENTITY_KINDS)
 
+/** The Kith.town campaign a new Game is to be linked to; a new one without it. */
+const KITH_CAMPAIGN = z.string().max(100).optional()
+
 /**
  * What each call takes, parsed before it runs, as a socket act's args are
  * (`../../rooms/game/socketActs.ts`). What the args mean (a name not too
@@ -23,7 +26,8 @@ export const CALL_ARGS = {
   'games.names': GAME,
   'games.create': z.object({
     name: z.string(),
-    templateOrigin: z.string().optional()
+    templateOrigin: z.string().optional(),
+    campaignId: KITH_CAMPAIGN
   }),
   'games.destroy': GAME.extend({ dropTemplateUnits: z.boolean().optional() }),
   'games.setMediator': GAME.extend({ userId: z.string(), mediator: z.boolean() }),
@@ -45,7 +49,8 @@ export const CALL_ARGS = {
   'templates.list': z.object({}),
   'templates.createGame': z.object({
     templateId: z.string(),
-    name: z.string().optional()
+    name: z.string().optional(),
+    campaignId: KITH_CAMPAIGN
   }),
   'ownership.assign': GAME.extend({ entityId: z.string(), userId: z.string().optional() }),
   'ownership.unassign': GAME.extend({ entityId: z.string() }),
@@ -67,6 +72,7 @@ export const CALL_ARGS = {
   }),
   'channelBindings.places': z.object({}),
   'channelBindings.bindPicked': z.object({ gameId: z.string(), channelId: z.string().min(1) }),
+  'kith.start': z.object({ link: z.literal(true).optional() }),
   'kith.table': GAME,
   'kith.character': GAME,
   'kith.link': GAME.extend({

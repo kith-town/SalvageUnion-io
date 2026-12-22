@@ -40,10 +40,11 @@ import type { SharedDb } from './db'
 import { CALL_ARGS } from './gameCallArgs'
 import { gameOfInvite, gamesOf, memberAccountNames, membershipOf } from './games'
 import type { KithIntent } from './kith'
-import { answerKith, hideKith, kithCharacter, kithTable, linkKith } from './kith'
+import { answerKith, hideKith, kithCharacter, kithTable, linkKith, setUpAfter } from './kith'
 import * as kithAway from './kithAway'
 import { throughKith } from './kithChange'
 import { noteKithRemoval, seatOnKith } from './kithSeats'
+import { kithStart, START_REFUSALS, startOnKith } from './kithStart'
 import { bindablePlaces, bindHere, bindPicked, launchAnswer } from './launchBinding'
 import type { Named } from './people'
 import { outwardName } from './people'
@@ -69,7 +70,7 @@ export type CallDeps = {
   /** Kith's gateway (`cloudflare.config.ts` `KITH`, ADR-070); unbound, a Game plays on without Kith. */
   kith?: KithBinding | undefined
   newId(): string
-  /** Kith seating (`KithSite.seat`): a join that never clears a removal made here. */
+  /** Asked by Kith (`KithSite`): a join that never clears a removal made here, a Game on Kith already. */
   fromKith?: true
   /** The request's `waitUntil`: work that outlives the answer (a seat on Kith). */
   waitUntil?: (work: Promise<unknown>) => void
@@ -94,24 +95,43 @@ async function profileOf(deps: CallDeps, who: Caller): Promise<Profile> {
   return shownProfile(own, discord)
 }
 
-/** A code as every door that takes one reads it. */
+/** A code as every door reads it. */
 const normalized = (code: string) => code.trim().toUpperCase()
 
 /**
- * Start Game `gameId` as the player: their account room notes it first, so
- * deleting the account finds it even if the Game's shared rows never land.
- * A refused start was never theirs, so the note goes again.
+ * Start Game `gameId` as the player: their account room notes it first, so deleting the account
+ * finds it even if its shared rows never land. A refused start was never theirs: the note goes.
  */
-async function started(who: Caller, gameId: string, deps: CallDeps, start: () => Promise<void>) {
+async function started<T>(who: Caller, gameId: string, deps: CallDeps, start: () => Promise<T>) {
   const account = deps.account(who.person)
   await account.joinedGame(gameId)
-  try {
-    await start()
-  } catch (error) {
+  const answer = await start().catch(async error => {
     if (error instanceof RoomRefusal) await account.leftGame(gameId)
     throw error
-  }
-  return republished(deps.game(gameId), gameId)
+  })
+  return republished(deps.game(gameId), answer)
+}
+
+/** A new Game, its Mediator the player, from `template` (or none), on the Kith.town campaign they picked if any. */
+function newGame(
+  who: Caller,
+  { campaignId, template }: { campaignId: string | undefined; template: string | undefined },
+  deps: CallDeps,
+  create: (room: GameRoomStub, profile: Profile) => Promise<string | null>
+): Promise<string> {
+  const made = startOnKith(deps, who, campaignId, async gameId => {
+    const profile = await profileOf(deps, who)
+    const from = await started(who, gameId, deps, () => create(deps.game(gameId), profile))
+    // Tried again (`startOnKith`), and the first try had made it after all, another way: it still
+    // gets its Kith side. A room from before it said so answers undefined.
+    if (!campaignId || from === undefined || from === (template ?? null)) return gameId
+    const answer = { ok: true, value: gameId }
+    await setUpAfter(deps, who, { name: 'games.create', args: { campaignId }, answer })
+    throw new RoomRefusal(START_REFUSALS.already)
+  })
+  // Finished though the page closes: Kith may have noted the pick by then.
+  if (campaignId) deps.waitUntil?.(made.catch(() => null))
+  return made
 }
 
 /** Have the room write its shared rows now, so the next list reads the change. */
@@ -203,16 +223,12 @@ const CALLS = {
   },
   'games.create': async (
     who: Caller,
-    a: { name: string; templateOrigin?: string },
+    { campaignId, ...a }: { name: string; templateOrigin?: string; campaignId?: string },
     deps: CallDeps
-  ) => {
-    const gameId = deps.newId()
-    const profile = await profileOf(deps, who)
-    return started(who, gameId, deps, async () => {
-      // Its creator is its Mediator, the Game's GM (`roster.create`).
-      await act(deps.game(gameId), who.person, 'create', { ...a, profile })
-    })
-  },
+  ) =>
+    newGame(who, { campaignId, template: a.templateOrigin }, deps, (room, profile) =>
+      act(room, who.person, 'create', { ...a, profile })
+    ),
   /** End the Game; `dropTemplateUnits` takes a template's untouched units with it. */
   'games.destroy': async (
     who: Caller,
@@ -356,15 +372,12 @@ const CALLS = {
   'templates.list': async () => templateList(),
   'templates.createGame': async (
     who: Caller,
-    a: { templateId: string; name?: string },
+    { campaignId, ...a }: { templateId: string; name?: string; campaignId?: string },
     deps: CallDeps
-  ) => {
-    const gameId = deps.newId()
-    const profile = await profileOf(deps, who)
-    return started(who, gameId, deps, async () => {
-      await act(deps.game(gameId), who.person, 'createFromTemplate', { ...a, profile })
-    })
-  },
+  ) =>
+    newGame(who, { campaignId, template: a.templateId }, deps, (room, profile) =>
+      act(room, who.person, 'createFromTemplate', { ...a, profile })
+    ),
 
   'ownership.assign': async (
     who: Caller,
@@ -479,6 +492,7 @@ const CALLS = {
     return read === null ? null : rollChannel(deps.db, who.person, a.gameId)
   },
   // A Game run on Kith (ADR-070, `./kith.ts`).
+  'kith.start': async (who: Caller, a: { link?: true }, deps: CallDeps) => kithStart(deps, who, a),
   'kith.table': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
     kithTable(kithDeps(deps), who, a),
   'kith.character': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>

@@ -44,6 +44,7 @@ import { bindLinkedChannel, takeKithName } from './kith'
 import { isAway } from './kithAway'
 import { handedThere, sayNameOwed, sayNow } from './kithSay'
 import { gameFor, keepSeatAnswer } from './kithSeats'
+import { beingMade } from './kithStart'
 import type { Named } from './people'
 import { named, outwardName } from './people'
 
@@ -254,6 +255,7 @@ export async function provision(
   if (!theirs) {
     const made = await gameCall('games.create', { name }, who, {
       ...deps,
+      fromKith: true,
       newId: () => gameId
     })
     if (made === null || !made.ok)
@@ -352,6 +354,9 @@ export async function adopt(
       throw new ProvisionRefusal('That Campaign was linked to another Kith.town campaign')
     return rows.length > 0
   }
+  // Kith notes a pick before the Game is made for it: asked too soon, it asks again.
+  if (await beingMade(deps.db, gameId, now))
+    throw new Error('adopt: that Game is being made, ask again')
   // Taken off Kith.town by its Mediator: it stays off.
   const off = await deps.db
     .prepare('select 1 as off from kith_unlinked where game_id = ?1')

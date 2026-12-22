@@ -9,6 +9,12 @@
  * A new Game opens on its own page in Play (`/play/games/$gameId`) as the
  * dialog closes, so the next thing on screen is the new table.
  *
+ * ## Kith.town first
+ *
+ * Campaigns are kept on Kith.town, so the button asks there before it opens
+ * the dialog (`useLinkToKith`): the first time, whether to link their account;
+ * after that only which campaign, if they run any there that is on no game site.
+ *
  * ## Connected only
  *
  * A Game is shared state on the server of record, which a signed-out visitor
@@ -18,7 +24,7 @@
  */
 
 import { gamePath } from 'game-domain/entityKinds'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { FieldError } from '../../components/app'
 import {
@@ -39,6 +45,12 @@ import { useTableName } from '../../play/games/useTableName'
 import type { GameCallArgs, GameCallResult } from '../../replica/roomCalls'
 import { useGamesCall, useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
+import { LinkToKith } from './LinkToKith'
+import type { KithTable } from './useLinkToKith'
+import { useLinkToKith } from './useLinkToKith'
+
+/** The room's cap on a Game's name (`rooms/game/roster.ts`). */
+const NAME_LIMIT = 80
 
 type TemplateId = GameCallArgs<'templates.createGame'>['templateId']
 
@@ -66,6 +78,9 @@ const ROW = {
 } satisfies CSSProperties
 
 const GROW = { flex: '1 1 12rem', minWidth: 0 } satisfies CSSProperties
+
+/** Started by name, or from a template under a name. */
+type NewGame = { name: string } | { templateId: TemplateId; name: string }
 
 type Template = NonNullable<GameCallResult<'templates.list'>>[number]
 
@@ -112,9 +127,19 @@ type NewGameDialogProps = {
   onOpenChange: (open: boolean) => void
   /** Made for something already on screen (a move's "where to"): stay there, the new Game listed. */
   stay?: boolean
+  /** The Kith.town campaign they picked for it, whose name it takes; null for a new one. */
+  picked: KithTable | null
+  /** What opened it: focus goes back there, not to the Kith.town dialog closed on the way. */
+  opener: RefObject<HTMLButtonElement | null>
 }
 
-function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDialogProps) {
+function ConnectedNewGameDialog({
+  open,
+  onOpenChange,
+  stay = false,
+  picked,
+  opener
+}: NewGameDialogProps) {
   // Read only while the dialog is open: the list is for choosing from, and a
   // subscription held for every visit to the hub would serve nobody.
   const templates = useGamesQuery('templates.list', open ? {} : 'skip')
@@ -126,14 +151,14 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
   const suggested = buildGamesCopy('unionCrawler430')
   const [name, setName] = useState(suggested)
   // One Game name for both ways to start (r8 C1): typed, it names a template's Game too.
-  const named = name.trim() !== '' && name !== suggested
+  const named = picked !== null || (name.trim() !== '' && name !== suggested)
   // How the table will call its maker, asked here once and filled in (r7 C1).
   const you = useTableName()
   // Typing starts in the name, never on Close (MD2-04).
   const nameField = useRef<HTMLInputElement | null>(null)
   const start = useServerAction(
     // The creator is the Game's Mediator, its GM, until they hand it over.
-    async (from: { name: string } | { templateId: TemplateId; name: string }) => {
+    async (from: NewGame & { campaignId?: string }) => {
       await you.keep()
       return 'templateId' in from ? createFromTemplate(from) : create(from)
     },
@@ -141,6 +166,8 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
   )
   const { canWrite } = useSync()
   const { pending, error } = start
+  // A picked campaign's name is Kith.town's, whichever way the Game starts.
+  const called = picked?.name.slice(0, NAME_LIMIT) ?? name
   const busy = pending || !canWrite
 
   // A dialog opened afresh shows no failure from the last time.
@@ -156,8 +183,10 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
     onOpenChange(false)
   }
 
-  async function startGame(from: { name: string } | { templateId: TemplateId; name: string }) {
-    const result = await start.run(from)
+  async function startGame(from: NewGame) {
+    const result = await start.run(
+      picked === null ? from : { ...from, campaignId: picked.campaignId }
+    )
     if (result.ok) enter(result.value)
   }
 
@@ -167,12 +196,16 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
       onOpenChange={onOpenChange}
       title={buildGamesCopy('newGame')}
       initialFocus={nameField}
+      finalFocus={opener}
     >
       <div style={BODY}>
         <TableNameField name={you} />
         <Text variant="hint">{buildGamesCopy('youMediate')}</Text>
-        {/* Every new Game gets its Kith.town side on its own (Jrvs, Dec 16): say so, once. */}
-        <Text variant="hint">{buildGamesCopy('setUpOnKith')}</Text>
+        <Text variant="hint">
+          {picked === null
+            ? buildGamesCopy('keptOnKith')
+            : buildGamesCopy('pickedOnKith', { name: picked.name })}
+        </Text>
         <SlabSection as="h3" id="new-game-start" title={buildGamesCopy('startAGame')}>
           <div style={ROW}>
             <div style={GROW}>
@@ -180,16 +213,16 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
                 <Input
                   ref={nameField}
                   aria-label={buildGamesCopy('newGameName')}
-                  value={name}
+                  value={called}
+                  readOnly={picked !== null}
                   // The suggestion goes as the first key is typed.
                   onFocus={e => e.currentTarget.select()}
-                  // The room's cap on a Game's name (`rooms/game/roster.ts`).
-                  maxLength={80}
+                  maxLength={NAME_LIMIT}
                   onChange={e => setName(e.target.value)}
                   // The cursor starts here, so Enter is Create (LG3-10).
                   onKeyDown={e => {
-                    if (e.key === 'Enter' && !busy && name.trim().length > 0) {
-                      void startGame({ name })
+                    if (e.key === 'Enter' && !busy && called.trim().length > 0) {
+                      void startGame({ name: called })
                     }
                   }}
                 />
@@ -198,8 +231,8 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
             <Button
               variant="primary"
               size="full"
-              disabled={busy || name.trim().length === 0}
-              onClick={() => void startGame({ name })}
+              disabled={busy || called.trim().length === 0}
+              onClick={() => void startGame({ name: called })}
             >
               {buildGamesCopy('create')}
             </Button>
@@ -221,7 +254,7 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
               // `t.id`, not a hardcoded template id — see `templates.list`.
               named={named}
               onStart={() =>
-                void startGame({ templateId: t.id, name: named ? name.trim() : t.shortName })
+                void startGame({ templateId: t.id, name: named ? called.trim() : t.shortName })
               }
             />
           ))}
@@ -244,14 +277,33 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
 export function NewGameControl({ stay = false }: { stay?: boolean }) {
   const { status } = useSync()
   const [open, setOpen] = useState(false)
-  if (status !== 'live' && !(open && status === 'offline')) return null
+  const [picked, setPicked] = useState<KithTable | null>(null)
+  const opener = useRef<HTMLButtonElement | null>(null)
+  const link = useLinkToKith(table => {
+    setPicked(table)
+    setOpen(true)
+  })
+  if (status !== 'live' && !((open || link.open) && status === 'offline')) return null
   return (
     <>
       {/* A make (+ New) is outlined wherever it stands (ruleset §3.14). */}
-      <Button variant="default" size="compact" onClick={() => setOpen(true)}>
+      <Button
+        ref={opener}
+        variant="default"
+        size="compact"
+        aria-busy={link.pending}
+        onClick={link.ask}
+      >
         {buildGamesCopy('newGame2')}
       </Button>
-      <ConnectedNewGameDialog open={open} onOpenChange={setOpen} stay={stay} />
+      <LinkToKith link={link} />
+      <ConnectedNewGameDialog
+        open={open}
+        onOpenChange={setOpen}
+        stay={stay}
+        picked={picked}
+        opener={opener}
+      />
     </>
   )
 }
