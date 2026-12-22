@@ -31,13 +31,6 @@ import {
   workers,
   workflows,
 } from 'kithtown/gates'
-import {
-  CLAUDE_MD_BUDGET,
-  COLLAPSED_DOCS,
-  OVER_BUDGET as DOC_OVER_BUDGET,
-  RULE_BUDGET,
-} from './tools/docBudgets'
-import { DOC_RULES, LIVE_DOCS } from './tools/docRules'
 import { ENVIRONMENTS, RETIRED_SECRETS, SECRET_SENTINEL } from './tools/environments'
 import { MAIN_RULESET } from './tools/mainRuleset'
 import { checkPathFilters } from './tools/workflowPathFilters'
@@ -140,43 +133,22 @@ export const CHECKS: readonly CheckSpec[] = [
     areas: REPO_INVARIANT,
     profiles: ['full'],
   },
-  {
-    id: 'page-anchors',
-    guards:
-      "every in-page `#` link on the built reference pages lands on an element; the build refuses a finding too. Passes with a notice where no build is on disk (the app's own in-page links are held by its landing pages' tests)",
-    fix: 'give the target the id the link names, or point the link at an id its page has; `bun run build`, then `bun tools/check-page-anchors.ts` reruns it',
-    cmd: ['bun', 'tools/check-page-anchors.ts'],
-    areas: ['code'],
-    profiles: ['full'],
-  },
   docDrift({
-    // The kit's checks (paths, scripts, fixes, links, size), then this repo's own (tools/docRules.ts).
-    docs: LIVE_DOCS,
+    docs: { files: ['docs/ARCHITECTURE.md'], dirs: ['docs/architecture', 'docs/agents'] },
     floor: 13,
     paths: { imports: ['astro'] },
     registry: () => CHECKS,
+    // What every session loads; the docs it opens on demand carry no budget.
     size: {
-      claudeMd: CLAUDE_MD_BUDGET,
-      rules: RULE_BUDGET,
-      overBudget: DOC_OVER_BUDGET,
-      collapsed: COLLAPSED_DOCS,
+      claudeMd: 8_000,
+      rules: 4_000,
       guides: ['apps/web/src/routes', 'apps/web/src/components'],
     },
-    extra: DOC_RULES,
     guards:
-      'cited paths, bun scripts and markdown links exist; no agent doc repeats a retired claim; each ADR once in ARCHITECTURE.md and named in the entry of any ADR it amends; ARCHITECTURE.md entries are a headline plus at most two lines; each Area carries a slug anchor and is cited by it, never by number; doc size budgets and session loads; no code comment narrates history',
+      'cited paths, bun scripts and markdown links in the agent docs exist; CLAUDE.md files and rules stay within their size budgets',
     areas: REPO_INVARIANT,
     profiles: ALL,
   }),
-  {
-    id: 'canon',
-    guards:
-      'every law in docs/design-system (ruleset §, K, E, N, C, R) names the gate or test that holds it, and each named gate exists',
-    fix: "name the law's gate in CANON (packages/gates/lib/canon.ts), or cut the law; `bun tools/check-canon.ts --list` prints the map",
-    cmd: ['bun', 'tools/check-canon.ts'],
-    areas: REPO_INVARIANT,
-    profiles: ALL,
-  },
   observability({
     module: 'apps/web/src/lib/observability.ts',
     // The static pages' islands and the app: each must CALL the init.

@@ -1,6 +1,6 @@
 # The Hard Rules
 
-Every canon law names the gate that fails when it breaks (`CANON`, `bun run check canon`). A law lands with its gate.
+A law a script can check lands with its gate, which cites the law's id.
 A gate fails the build unless its rule is **pending** (`e2e/_pendingRules.ts`): it reports under a ceiling; at zero, delete it.
 
 ## Coverage

@@ -71,7 +71,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     Activation is sequential, affordability checked first; only players change item conditions (ADR-009).
 22. **Display system** · ADR-010, ADR-026, ADR-028, ADR-053 · [spec](architecture/entity-card.md) <a id="display"></a>
     Entity forms (Mention, Mini, Compact, index Compact, Peek; [EDL](design-system/entity-display-language.md)) come from `toEntityModel`; contentful forms and Page are `ReferenceEntityCard`, the only one, app UI layered on. `Box` is every other frame, never merged with it.
-    App UI goes through `controls` and slot props, never schema props. Every design law in `docs/design-system/` names its gate (`CANON`, `bun run check canon`), or is cut.
+    App UI goes through `controls` and slot props, never schema props. The design laws are `docs/design-system/`.
 23. **Discord bot as a Game client** <a id="bot-game-client"></a>
     Game commands ask the site Worker's `BotGateway` (`src/worker/botGateway.ts`) over the bot's `SITE` binding; the site posts Play's rolls through the bot's `Relay` (its `BOT` binding).
     Writes only channel bindings; the site unreachable: every Game command answers `unavailable`. Each interaction logs its command.
