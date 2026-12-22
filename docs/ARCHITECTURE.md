@@ -88,7 +88,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     `main` ruleset (`MAIN_RULESET` in `tools/environments.ts`): no deletion or force-push, PR only, strict `CI Success` + PR-title checks, CodeQL.
     Actions are allowlisted and SHA-pinned (zizmor); ruleset and Environments drift-checked nightly; no merge queue.
 28. **Deploy** · ADR-041, ADR-042 · [spec](architecture/hosting.md) <a id="deploy"></a>
-    `deploy.yml`, the shared Deploy from jrvs-works/ci, once CI is green on `main`, per Worker: `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard; the deployed commit is the release.
+    `deploy.yml`, the shared Deploy from jrvs-works/ci, once CI is green on `main`, per Worker: `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard, never past a new room step ([hosting](architecture/hosting.md) §2); the deployed commit is the release.
     D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no deployed Worker reads it (the `migrations` gate).
 29. **Preview deploys** <a id="previews"></a>
     Off by default: a PR labelled `preview` gets a su-srd Preview named for its branch (its own rooms), rebuilt on each green head.
