@@ -15,7 +15,9 @@ import type {
   Seated,
   SeatedInput,
   ShownInput,
-  SiteAccount
+  SiteAccount,
+  StoppedAnswer,
+  StoppedInput
 } from 'kithtown/kith/worker'
 import { kithNames, kithSiteAnswer } from 'kithtown/kith/worker'
 import { d1Sql } from 'kithtown/worker/d1'
@@ -26,6 +28,7 @@ import type { SharedDb } from './shared/db'
 import type { CallDeps } from './shared/gameCalls'
 import { closeIfAway, shown } from './shared/kithAway'
 import type { AdoptInput, Provisioned, ProvisionInput, SeatInput } from './shared/kithSite'
+import { stopHeard, stopLinked } from './shared/stopSign'
 
 /** What Kith sends: its older names for the person (`aliases`) only from a Kith that sends them. */
 type FromKith<T extends { aliases?: string[] }> = Omit<T, 'aliases'> & { aliases?: string[] }
@@ -101,6 +104,24 @@ export class KithSite
   async shown(input: ShownInput): Promise<{ ok: true }> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return shown(input, depsOf(this.env))
+  }
+
+  /** A Kith campaign's new name: not taken here yet, so Kith is refused and asks again. */
+  async renamed(): Promise<{ ok: true }> {
+    throw new Error('not_taken')
+  }
+
+  /** Whether a Kith campaign is played here, asked before Kith says who pressed its Stop Sign. */
+  async linked(input: { kithCampaignId: string }): Promise<boolean> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return stopLinked(this.env.SHARED, input)
+  }
+
+  /** A Kith campaign's Stop Sign, as it stands there (`shared/stopSign.ts`). */
+  async stopped(input: StoppedInput): Promise<StoppedAnswer> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    const { db, sql, game } = depsOf(this.env)
+    return stopHeard(input, { db, game, person: names => personHere({ sql }, names) })
   }
 }
 

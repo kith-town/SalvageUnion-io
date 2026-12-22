@@ -20,6 +20,10 @@
  * (`useTableStripFoot`). Offline it keeps what it last showed, marked Offline (r6
  * A14), under a row of its own that says to say it aloud (r8 A1).
  *
+ * On a Campaign's own pages, and the sheet of any unit in it, it floats that
+ * Campaign's Stop Sign too (`GameStopSign`): the one red button, the same on
+ * every page and on every Kith.town site.
+ *
  * Nothing here is a toast but the viewer losing the Mediator's role (r3 A4)
  * and what `useTableToasts` says. Any other act of someone else's is the
  * Feed's, and the strip's news when it matters to the whole table
@@ -39,12 +43,14 @@ import { hidesUnionBar } from '../shell/unionSlots'
 /** The Mediator's screen, whose Propose dock says every answer (r5 B7). */
 import { GameNotices } from './GameNotices'
 import { gamePilots } from './play.model'
+import { GameStopSign } from './StopSign'
 import type { Notice } from './TableNoticeStack'
 import { NoticeStack } from './TableNoticeStack'
 import type { KnownGame } from './tableNotices.model'
 import { gameOfPage, gamesGone, YOUR_TURN_ID } from './tableNotices.model'
 import { focusYourTurn, useNoticesHeight } from './tableNoticesDom.model'
 import { useScreenNotices, useTableStripFoot, useTableStripSlot } from './tableStripSlot.model'
+import { useGameOfSheet } from './useGameOfSheet'
 
 /** A Game the viewer was removed from, with when this screen learned of it. */
 type GoneGame = KnownGame & { at: number }
@@ -54,10 +60,10 @@ export function TableNotices({ pathname }: { pathname: string }) {
   const { status } = useSync()
   const person = useViewerId()
   const served = useGamesQuery('games.listMine', status === 'live' && person !== null ? {} : 'skip')
-  // Offline the strip keeps the Games it last read (r6 A14).
+  // Offline, or while it reconnects, the strip and the Stop Sign keep the Games it last read (r6 A14).
   const lastGames = useRef(served)
-  if (served !== undefined) lastGames.current = served
-  const games = served ?? (status === 'offline' ? lastGames.current : undefined)
+  if (served !== undefined || person === null) lastGames.current = served
+  const games = served ?? lastGames.current
   const slot = useTableStripSlot()
   const foot = useTableStripFoot()
   const screen = useScreenNotices()
@@ -96,6 +102,7 @@ export function TableNotices({ pathname }: { pathname: string }) {
   }, [])
   // The viewer's own pilots, to tell which Game's pages this is (the replica holds the crew's too).
   const pilots = useOwnUnits('pilot')
+  const sheetGame = useGameOfSheet(pathname)
   const inPlay = hidesUnionBar(pathname)
   // On a Play screen the strip stands under its bar, at one height (r6 A1).
   const fixed = inPlay && slot !== null
@@ -116,14 +123,18 @@ export function TableNotices({ pathname }: { pathname: string }) {
   if (person === null || games === undefined || (games.length === 0 && gone.length === 0)) {
     return null
   }
-  const pageGame = gameOfPage(
-    pathname,
-    games.map(game => ({
-      id: game._id,
-      root: gamePath(game._id),
-      pilotRoots: gamePilots(pilots, game._id).map(pilot => sheetPath('pilot', pilot.id))
-    }))
-  )
+  const pageGame =
+    gameOfPage(
+      pathname,
+      games.map(game => ({
+        id: game._id,
+        root: gamePath(game._id),
+        pilotRoots: gamePilots(pilots, game._id).map(pilot => sheetPath('pilot', pilot.id))
+      }))
+    ) ??
+    games.find(game => game._id === sheetGame)?._id ??
+    null
+  const stops = games.find(game => game._id === pageGame)
   const removed = gone.map((game): Notice => {
     const title = playCopy('noLongerIn', { game: game.name })
     return {
@@ -154,63 +165,73 @@ export function TableNotices({ pathname }: { pathname: string }) {
   const onBar = !inPlay && foot !== null
   const elsewhere = fixed || onBar
   return (
-    <section
-      ref={onBar ? undefined : measured}
-      className={elsewhere ? undefined : 'su-table-notices'}
-      data-at-foot={inPlay || onBar ? undefined : ''}
-      data-print={inPlay ? undefined : 'hide'}
-      aria-label={elsewhere ? undefined : playCopy('tableNotices')}
-    >
-      {/* The first Tab stop while it is the viewer's turn (r5 A17). */}
-      {theirs.some(notice => notice.kind === 'turn') && (
-        <SkipLink to={YOUR_TURN_ID} onFollow={focusYourTurn}>
-          {playCopy('skipToYourTurn')}
-        </SkipLink>
-      )}
-      {games.map(game => (
-        <GameNotices
-          key={game._id}
-          gameId={game._id}
-          gameName={game.name}
-          mediator={game.mediator}
-          viewerId={person}
-          inPlay={inPlay}
-          pathname={pathname}
-          ownPage={pathname.replace(/\/$/, '') === gamePath(game._id)}
-          elsewhere={pageGame !== null && pageGame !== game._id}
-          report={report}
-        />
-      ))}
-      {fixed
-        ? createPortal(
-            <section
-              className="su-table-notices"
-              data-in-play=""
-              aria-label={playCopy('tableNotices')}
-            >
-              {/* Offline, its own row above the strip, never under it (r8 A1); the
-                  Stop Sign's button says it to a screen reader (`StopSign`). */}
-              {offline && games.length > 0 && (
-                <p className="su-table-notices__offline" aria-hidden="true">
-                  {playSafetyCopy('offlineSayAloud')}
-                </p>
-              )}
-              {strip}
-            </section>,
-            slot
-          )
-        : onBar
+    <>
+      <section
+        ref={onBar ? undefined : measured}
+        className={elsewhere ? undefined : 'su-table-notices'}
+        data-at-foot={inPlay || onBar ? undefined : ''}
+        data-print={inPlay ? undefined : 'hide'}
+        aria-label={elsewhere ? undefined : playCopy('tableNotices')}
+      >
+        {/* The first Tab stop while it is the viewer's turn (r5 A17). */}
+        {theirs.some(notice => notice.kind === 'turn') && (
+          <SkipLink to={YOUR_TURN_ID} onFollow={focusYourTurn}>
+            {playCopy('skipToYourTurn')}
+          </SkipLink>
+        )}
+        {games.map(game => (
+          <GameNotices
+            key={game._id}
+            gameId={game._id}
+            gameName={game.name}
+            mediator={game.mediator}
+            viewerId={person}
+            inPlay={inPlay}
+            pathname={pathname}
+            ownPage={pathname.replace(/\/$/, '') === gamePath(game._id)}
+            elsewhere={pageGame !== null && pageGame !== game._id}
+            report={report}
+          />
+        ))}
+        {fixed
           ? createPortal(
               <section
-                ref={measured}
                 className="su-table-notices"
+                data-in-play=""
                 aria-label={playCopy('tableNotices')}
               >
+                {/* Offline, its own row above the strip, never under it (r8 A1); the
+                  Stop Sign's button says it to a screen reader (`StopSign`). */}
+                {offline && games.length > 0 && (
+                  <p className="su-table-notices__offline" aria-hidden="true">
+                    {playSafetyCopy('offlineSayAloud')}
+                  </p>
+                )}
                 {strip}
               </section>,
-              foot
+              slot
             )
-          : strip}
-    </section>
+          : onBar
+            ? createPortal(
+                <section
+                  ref={measured}
+                  className="su-table-notices"
+                  aria-label={playCopy('tableNotices')}
+                >
+                  {strip}
+                </section>,
+                foot
+              )
+            : strip}
+      </section>
+      {stops !== undefined && (
+        <GameStopSign
+          key={stops._id}
+          gameId={stops._id}
+          gameName={stops.name}
+          runs={stops.mediator}
+        />
+      )}
+    </>
   )
 }

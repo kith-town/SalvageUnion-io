@@ -75,6 +75,7 @@ export class GameRoomLogic {
    */
   forget(userId: string, at: number): { empty: boolean; promoted?: string } {
     if (this.store.member(userId)?.mediator === true) this.plan.settle(at)
+    this.safety.forget(userId)
     const forgot = this.roster.forgetMember(userId)
     if (forgot.promoted !== undefined) this.opposition.handOver(forgot.promoted, false)
     return forgot

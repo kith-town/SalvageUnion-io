@@ -221,55 +221,8 @@
 }
 
 /*
- * The phone's Stop Sign explains its hold (r4 B6): a finger held down fills
- * the button, so the wait is seen, and a tap that came up short says "Hold to
- * show the Stop Sign" right under it. The fill is a motion token's (chrome
- * K3), so it lands a little before the hold does; letting go empties it.
- */
-.su-play-stop {
-  display: inline-flex;
-  position: relative;
-}
-
-.su-play-stop__fill {
-  background: var(--color-ink-35);
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-fast) var(--ease);
-}
-
-.su-play-stop[data-holding] > .su-play-stop__fill {
-  transform: scaleX(1);
-  transition: transform var(--dur-phase) var(--ease);
-}
-
-.su-play-stop__hint {
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font-family: var(--font-body);
-  font-size: var(--text-caption);
-  font-weight: var(--font-weight-semibold);
-  inset-block-start: calc(100% + var(--space-4));
-  inline-size: max-content;
-  inset-inline-end: 0;
-  /* The offline line (r7 B4) wraps within a phone's width. */
-  max-inline-size: calc(100vw - 2 * var(--space-16));
-  padding: var(--space-4) var(--space-8);
-  position: absolute;
-  z-index: var(--z-popover);
-}
-
-.su-play-stop__hint:empty {
-  display: none;
-}
-
-/*
  * Start group session on the bar (r5 B13): the button holds the line, and
- * its hint (what starting does) drops under it, the Stop Sign hint's ink
- * plate, while it is hovered or focused, so the bar never grows a second
+ * its hint (what starting does) drops under it, an ink plate, while it is hovered or focused, so the bar never grows a second
  * line for it.
  */
 .su-play-session {

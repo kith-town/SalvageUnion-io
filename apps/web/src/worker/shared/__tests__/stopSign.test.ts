@@ -6,7 +6,7 @@ import {
   RELAY_POST_EVENTS_PATH,
   RELAY_POST_STOP_PATH
 } from 'kithtown/bot/relay'
-import { postStopSign, postTableAlert, postTableEvents } from '../stopSign'
+import { postStopSign, postTableAlert, postTableEvents, stopHeard, stopLinked } from '../stopSign'
 import { testDb } from './d1'
 
 function bound() {
@@ -185,5 +185,53 @@ describe('posting the Mediator’s alert', () => {
       { channelId: 'c-1', message: 'Dust storm' },
       { channelId: 'c-med', message: 'Dust storm' }
     ])
+  })
+})
+
+describe('Kith.town’s word on a Stop Sign', () => {
+  const linked = () => {
+    const db = testDb()
+    db.sqlite.exec(
+      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-1', 'c1', 0)"
+    )
+    return db
+  }
+  const up = [
+    {
+      id: 'k1',
+      person: { discordId: '2'.repeat(17) },
+      name: 'Rook',
+      gm: { discordId: '3'.repeat(17) }
+    }
+  ]
+
+  test('says which campaigns are played here', async () => {
+    const db = linked()
+    expect(await stopLinked(db, { kithCampaignId: 'c1' })).toBe(true)
+    expect(await stopLinked(db, { kithCampaignId: 'c2' })).toBe(false)
+    expect(await stopLinked(db, null)).toBe(false)
+  })
+
+  test('reaches each Campaign’s room with its people as they are named here', async () => {
+    const heard: unknown[] = []
+    const deps = {
+      db: linked(),
+      person: async (names: readonly string[]) =>
+        names[0] === '2'.repeat(17) ? { person: 'a-2' } : null,
+      game: (gameId: string) => ({
+        hearStop: async (told: object) => {
+          heard.push({ gameId, ...told })
+          return ['k1']
+        }
+      })
+    }
+    expect(await stopHeard({ kithCampaignId: 'c1', rev: 4, up }, deps)).toEqual({
+      ok: true,
+      lifted: ['k1']
+    })
+    expect(heard).toEqual([
+      { gameId: 'g-1', rev: 4, up: [{ id: 'k1', name: 'Rook', account: 'a-2', gm: null }] }
+    ])
+    await expect(stopHeard({ kithCampaignId: 'c1' }, deps)).rejects.toThrow('not a Stop Sign')
   })
 })

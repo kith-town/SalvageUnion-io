@@ -272,7 +272,7 @@ const GAME_ACTS = {
     c.room.opposition.endInitiative(c.at)
     c.room.play.closeUnapplied(null, c.at)
   },
-  'safety.showStop': (c: ActContext) => c.room.safety.showStop(c.actor, c.at),
+  'safety.showStop': (c: ActContext) => c.room.safety.showStop(c.actor, c.room.newId(), c.at),
   'safety.liftStop': (c: ActContext) => c.room.safety.liftStop(c.actor, c.at),
 
   'publicSheet.setPublic': (

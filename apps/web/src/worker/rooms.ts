@@ -33,6 +33,7 @@ import {
 } from '../rooms/game/feed'
 import { GameRoomLogic } from '../rooms/game/gameRoomLogic'
 import { readerOf } from '../rooms/game/readers'
+import type { StopHeard } from '../rooms/game/safety'
 import {
   ACCOUNT_SOCKET_ACTS,
   actAnswer,
@@ -322,9 +323,7 @@ export class GameRoom extends Room {
         ? this.logic.events.after(actor, name, args, answer.value, before, at)
         : []
     this.discord.add([...idle, ...events])
-    if (name === 'safety.showStop' && answer.ok && answer.value === true) {
-      this.discord.stop()
-    }
+    this.discord.stopActed(name, answer, actor)
     if (name === 'changeLog.broadcast' && answer.ok) {
       const { message } = args as GameActArgs<'changeLog.broadcast'>
       this.discord.alert(message.trim())
@@ -377,6 +376,21 @@ export class GameRoom extends Room {
     waitUntil: posting => this.ctx.waitUntil(posting),
     changed: () => this.broadcastSnapshots()
   })
+
+  /**
+   * The Stop Sign as Kith.town has it (`KithSite.stopped`): shown or lifted
+   * there, or on the campaign's other site, it is here too. Answers the presses
+   * Kith.town still has up that were lifted here.
+   */
+  hearStop(told: StopHeard): string[] {
+    if (this.logic.store.game()?.disbandingAt !== null) return []
+    const at = Date.now()
+    const { lifted, now } = this.logic.safety.hearKith(told, at)
+    if (now === 'up') this.discord.stopIsUp()
+    if (now !== null) this.discord.add([this.logic.events.stopSign(now, at)])
+    this.broadcastSnapshots()
+    return lifted
+  }
 
   /** The actor's own units and the primary crawler, for the bot's sheets. */
   unitsFor(actor: string): UnitSheet[] {

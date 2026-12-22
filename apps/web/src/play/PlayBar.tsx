@@ -4,9 +4,8 @@
  * screen's title (the Game's name, or the pilot's), the role stamp
  * (the Mediator's screen says MEDIATOR, a solo one SOLO), the ONLINE stamp
  * while play reaches the server, then the Situation switch (On foot /
- * Boarded / Downtime, the `situation` slot), and at the end the Stop Sign
- * (in a Game), the Discord channel button and ⋯ (the `stop`, `channel` and
- * `menu` slots).
+ * Boarded / Downtime, the `situation` slot), and at the end the Discord channel
+ * button and ⋯ (the `channel` and `menu` slots).
  *
  * The bar is the screen's chapter band, in its
  * phase's colour (`tone`, `PHASE_TONE`: on foot the pilot's orange, Boarded
@@ -149,10 +148,8 @@ export type PlayBarProps = {
   readOnly?: PlayReadOnly | null
   /** The Situation switch: On foot / Boarded / Downtime (from `lg`; below it, pinned under the bar). */
   situation?: ReactNode
-  /** A mark that jumps somewhere off screen ("New in the Feed", r4 B7), before the Stop Sign. */
+  /** A mark that jumps somewhere off screen ("New in the Feed", r4 B7), before the channel. */
   mark?: ReactNode
-  /** The Stop Sign's button (`StopSignButton`), in a Game. */
-  stop?: ReactNode
   /** The Discord channel button: where this screen's rolls post. */
   channel?: ReactNode
   /** The ⋯ menu. */
@@ -183,7 +180,6 @@ export function PlayBar({
   readOnly = null,
   situation,
   mark,
-  stop,
   channel,
   menu,
   tone = 'play',
@@ -244,7 +240,6 @@ export function PlayBar({
         )}
         <span style={SPACER} />
         {mark}
-        {stop}
         {channel}
         {menu}
       </header>
@@ -297,7 +292,6 @@ export function PlayBar({
       )}
       <span style={SPACER} />
       {mark}
-      {stop}
       {channel}
       {menu}
       <span className="su-play-bar__break" aria-hidden="true" />

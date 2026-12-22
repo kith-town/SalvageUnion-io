@@ -27,7 +27,7 @@
  * a solo screen, which shares nothing, has none. Either
  * gives way to a read-only stamp when the connection drops or the tab is
  * outdated (`play.readOnly`).
- * In a Game, Stop shows the Stop Sign, and while it is up the band wears the
+ * In a Game, while the Stop Sign (`StopSign.tsx`) is up the band wears the
  * stop colour and the pinned notice says the game is paused (`TableNotices`).
  * The channel button shows where rolls post (`usePlayChannelControls`; unbound, the ⋯'s row,
  * §9). In a Game, ⋯ opens the Game's page, and so does "‹ Game" (ADR-052
@@ -80,7 +80,6 @@ import type { PlayTarget } from './play.model'
 import { PHASE_TONE, playStamp, playTitle } from './play.model'
 import type { PlayerPane } from './playPanes.model'
 import { PLAYER_TABS, pinnedUnits, playerPanes, playerPhonePanes } from './playPanes.model'
-import { StopSignButton } from './StopSign'
 import { tableUnits } from './tableMode.model'
 import { tableTurnLine } from './tableNotices.model'
 import { useFeedMark } from './useFeedMark'
@@ -402,7 +401,6 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
                   </Button>
                 ) : undefined
               }
-              stop={<StopSignButton sign={sign} compact={!wide} inPlay />}
               menu={
                 <CockpitMenu
                   gameId={target.gameId}

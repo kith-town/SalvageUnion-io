@@ -127,7 +127,7 @@ html[data-signed-out-view]:not([data-signed-out-fonts]) .su-signed-out-static {
 
 /* The page's end, and what the keyboard reaches, keep clear of it (`useNoticesHeight`). */
 html:has(.su-table-notices[data-at-foot]:not(:empty)) {
-  scroll-padding-bottom: var(--su-table-notices-h, 0px);
+  scroll-padding-bottom: calc(var(--su-table-notices-h, 0px) + var(--su-stop-room, 0px));
 }
 
 /* Inside the screen-tall shell, so a short page still fits its screen. */
@@ -135,6 +135,49 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)) {
   html:has(.su-table-notices[data-at-foot]:not(:empty)) :is(st-page, .su-activity-shell) {
     box-sizing: border-box;
     padding-bottom: var(--su-table-notices-h, 0px);
+  }
+}
+
+/*
+ * The Stop Sign (`play/StopSign.tsx`, the kit's red button) floats at the lower
+ * left, over the strip and any bar at the window's foot, under every dialog.
+ * What else stands there moves over for it: a toast, and the page's last lines.
+ */
+:root:has(st-stop-sign) {
+  --su-stop-room: calc(3.5rem + 2 * var(--space-16));
+  --su-toast-bottom: calc(
+    var(--su-foot-clear, 0px) +
+    var(--su-table-notices-h, 0px) +
+    var(--su-stop-room) +
+    env(safe-area-inset-bottom, 0px)
+  );
+
+  scroll-padding-bottom: var(--su-stop-room);
+}
+
+st-stop-sign {
+  --st-stop-sign-lift: calc(var(--su-foot-clear, 0px) + var(--su-table-notices-h, 0px));
+  --st-stop-sign-z: calc(var(--z-sticky) - 1);
+}
+
+/* From 90rem the button stands in the page's margin, beside everything on it. */
+@media not (width >= 90rem) {
+  /* design-tokens-ignore(raw-breakpoint): the margin's own fit */
+  :root:has(st-stop-sign) .su-footer > .su-chapter-foot {
+    padding-block-end: var(--su-stop-room);
+  }
+}
+
+/* Play's panes scroll themselves: every one below `lg`, the bottom row's first from it. */
+@media not (width >= 64rem) {
+  :root:has(st-stop-sign) .su-play-pane {
+    padding-block-end: var(--su-stop-room);
+  }
+}
+
+@media (width >= 64rem) {
+  :root:has(st-stop-sign) .su-play-frame__end > .su-play-pane:first-child {
+    padding-block-end: var(--su-stop-room);
   }
 }
 

@@ -28,6 +28,8 @@ const serverMocks = await installServerMocks({
 const { TableNotices } = await import('../TableNotices')
 const { setTableStripFoot } = await import('../tableStripSlot.model')
 const { SyncContext } = await import('../../replica/syncContext')
+const { useUnits } = await import('../../replica/units')
+const { mechFixture } = await import('../../components/__tests__/fixtures')
 const { hydrateStores } = await import('../../components/__tests__/hydrateStores')
 const components = await import('../../components/index')
 
@@ -120,6 +122,44 @@ describe('the pinned notices', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Resume play' }))
     })
     expect(mutations).toEqual([{ name: 'safety.liftStop', args: {} }])
+  })
+
+  test('the red button floats on a Campaign’s pages and the sheets in it, and nowhere else', async () => {
+    const button = () => document.querySelector('st-stop-sign')
+    await renderNotices({}, '/campaigns/g1')
+    expect(button()).not.toBeNull()
+    await act(async () => {
+      button()?.dispatchEvent(new CustomEvent('st-stop', { detail: { id: null } }))
+    })
+    expect(mutations).toEqual([{ name: 'safety.showStop', args: {} }])
+    cleanup()
+
+    await act(async () => {
+      useUnits.setState({
+        mechs: [mechFixture({ id: 'm1', gameId: 'g1' }), mechFixture({ id: 'm2', gameId: null })]
+      })
+    })
+    await renderNotices({}, '/mechs/m1')
+    expect(button()).not.toBeNull()
+    cleanup()
+    for (const elsewhere of ['/mechs/m2', '/pilots', '/campaigns']) {
+      await renderNotices({}, elsewhere)
+      expect(button()).toBeNull()
+      cleanup()
+    }
+  })
+
+  test('the Mediator may ask who showed it, and nobody else is offered to', async () => {
+    const up = { shownAt: 1, mine: false }
+    await renderNotices({ 'safety.stopSign': { stop: { ...up, by: 'Ash' }, mayLift: true } })
+    expect(notice('stop')?.textContent).not.toContain('Ash')
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Show me who showed it' }))
+    })
+    expect(notice('stop')?.textContent).toContain('Ash showed it. Only you are told.')
+    cleanup()
+    await renderNotices({ 'safety.stopSign': { stop: up, mayLift: false } })
+    expect(screen.queryByRole('button', { name: 'Show me who showed it' })).toBeNull()
   })
 
   test('a Stop Sign that did not reach Discord says to say it aloud', async () => {
