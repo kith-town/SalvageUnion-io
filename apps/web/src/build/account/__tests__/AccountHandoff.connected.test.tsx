@@ -4,15 +4,18 @@
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
+import { ACCOUNT_HINT_KEY } from '../../../lib/accountHint'
 import type { SyncState } from '../../../replica/syncContext'
 
 let signedOut = 0
+let refusal: Error | null = null
 const serverMocks = await installServerMocks({
   router: 'probed',
   authReact: {
     signOut: async () => {
+      if (refusal !== null) throw refusal
       signedOut++
     }
   }
@@ -32,6 +35,7 @@ let replaced: string[] = []
 let replaceSpy: ReturnType<typeof spyOn> | null = null
 
 beforeEach(() => {
+  refusal = null
   signedOut = 0
   replaced = []
   window.location.href = 'http://localhost/npcs/raider/'
@@ -112,8 +116,36 @@ describe('/sign-out', () => {
         </SyncContext.Provider>
       )
     })
+    // The kit's sign-out loads on the press, so it is waited for.
+    await waitFor(() => expect(replaced).toEqual(['http://localhost/chassis/mule/']))
     expect(signedOut).toBe(1)
+  })
+
+  test('a session that already lapsed is not signed out again: straight back', async () => {
+    localStorage.setItem(ACCOUNT_HINT_KEY, '{}')
+    await act(async () => {
+      render(
+        <SyncContext.Provider value={sync('signedOut')}>
+          <SignOutHandoff to="/chassis/mule/" />
+        </SyncContext.Provider>
+      )
+    })
+    expect(signedOut).toBe(0)
+    expect(localStorage.getItem(ACCOUNT_HINT_KEY)).toBeNull()
     expect(replaced).toEqual(['http://localhost/chassis/mule/'])
+  })
+
+  test('a sign-out that fails stays in the app, where the toast says so', async () => {
+    refusal = new Error('sign-out answered 500')
+    await act(async () => {
+      render(
+        <SyncContext.Provider value={sync('live')}>
+          <SignOutHandoff to="/chassis/mule/" />
+        </SyncContext.Provider>
+      )
+    })
+    await waitFor(() => expect(serverMocks.navigations).toEqual([{ to: '/', replace: true }]))
+    expect(replaced).toEqual([])
   })
 
   test('an address on somebody else’s site is not followed: home instead', async () => {
@@ -124,6 +156,6 @@ describe('/sign-out', () => {
         </SyncContext.Provider>
       )
     })
-    expect(replaced).toEqual(['http://localhost/'])
+    await waitFor(() => expect(replaced).toEqual(['http://localhost/']))
   })
 })

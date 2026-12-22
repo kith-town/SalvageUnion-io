@@ -69,6 +69,13 @@ export const buildAccountCopy = messages({
     'You are not signed in. Signed out, the app is read-only: building anything needs an account.',
   settings: 'Settings',
   signOut: 'Sign out',
+  notSignedOut: 'You are still signed in: that didn’t go through. Try again in a moment.',
+  signedOutCopyLeft:
+    'You are signed out, but your work could not be removed from this browser. Clear this site’s data in your browser to remove it.',
+  draftKept: '{name} (draft)',
+  draftNpc: 'NPC',
+  changeOnItsWay: 'a change still being saved',
+  changeDeclined: 'a change that was refused ({reason})',
   buildAndRunYourSalvage:
     'Build and run your Salvage Union crew — Pilots, Mechs and Union Crawlers. Everything you build is kept in your account, saved as you go, and ready to share with a Game, so building needs you signed in.',
   buildYourNpcs:

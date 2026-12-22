@@ -61,6 +61,23 @@ export function hasUnsaved(): boolean {
   return inFlight > 0 || outboxUnkept
 }
 
+/** Whether a write is on its way to a room. */
+export function writesInFlight(): boolean {
+  return inFlight > 0
+}
+
+/** Resolves once no write is on its way, landed or refused. */
+export function writesSettled(): Promise<void> {
+  if (inFlight === 0) return Promise.resolve()
+  return new Promise(resolve => {
+    const stop = subscribe(() => {
+      if (inFlight > 0) return
+      stop()
+      resolve()
+    })
+  })
+}
+
 /** The tab's latest write to a unit, null before any: on a sheet, the sheet's own. */
 export function useLatestWrite(): WriteState | null {
   return useSyncExternalStore(

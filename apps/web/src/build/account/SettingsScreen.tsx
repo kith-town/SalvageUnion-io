@@ -99,7 +99,7 @@ function SignedInAccount() {
   // which holds the failure on itself (ruleset §3.1: destruction behind
   // `ConfirmDialog`).
   const eraseFailure = useRef('')
-  const signOut = useSignOut()
+  const leave = useSignOut({ accountGone: true })
 
   if (me === undefined) return <Pending label={buildAccountCopy('yourAccount')} />
   if (me === null)
@@ -211,7 +211,7 @@ function SignedInAccount() {
             }
             // The Worker ended every session with the account; this clears the
             // device's hint as any sign-out does.
-            await signOut()
+            await leave()
           }}
           describeError={() => eraseFailure.current}
         />

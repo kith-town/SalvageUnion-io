@@ -20,7 +20,7 @@ import { keepOutbox as keepOnDevice, readOutbox } from './persist'
 import { row } from './replica'
 import { roomCall } from './roomCalls'
 import { noteRoomChange } from './roomChanges'
-import { gameGone, RoomDeclined, roomOrStandIn, roomReady } from './roomSocket'
+import { gameGone, onRoomOpen, RoomDeclined, roomOrStandIn, roomReady } from './roomSocket'
 import { mayQueue, WritesBlockedOffline, writable } from './sync'
 import { holdOutboxUnkept } from './unsaved'
 
@@ -163,7 +163,22 @@ function foldOps(a: OpInput, b: OpInput): OpInput {
   }
 }
 
+/** The units with an op still waiting, each once: what signing out would lose (`keptHere.model.ts`). */
+export async function waitingUnits(): Promise<{ unit: UnitKind; id: string }[]> {
+  const units = new Map<string, { unit: UnitKind; id: string }>()
+  for (const { unit, op } of await waitingOps()) units.set(op.unitId, { unit, id: op.unitId })
+  return [...units.values()]
+}
+
 let flushing: Promise<string[]> | null = null
+
+const declinedHeard = new Set<(reason: string) => void>()
+
+/** Hear why each waiting op is refused, whoever started the flush; answers the unsubscribe. */
+export function onDeclined(listener: (reason: string) => void): () => void {
+  declinedHeard.add(listener)
+  return () => declinedHeard.delete(listener)
+}
 
 /**
  * Send what waits, oldest first, one op at a time to its room, as replayed
@@ -179,12 +194,16 @@ export function flushOutbox(): Promise<string[]> {
   if (flushing !== null) return flushing.then(() => [])
   flushing = (async () => {
     const declined: string[] = []
+    const decline = (reason: string) => {
+      declined.push(reason)
+      for (const heard of declinedHeard) heard(reason)
+    }
     const ops = await waitingOps()
     try {
       for (const write of [...ops]) {
         if (!writable()) break
         if (gameGone(write.gameId)) {
-          declined.push(sharedCopy('offlineGameGone'))
+          decline(sharedCopy('offlineGameGone'))
           ops.splice(ops.indexOf(write), 1)
           await keepOutbox(ops)
           continue
@@ -196,7 +215,7 @@ export function flushOutbox(): Promise<string[]> {
         await keepOutbox(ops)
         await room.submit([write.op], { replayed: true }).catch((err: unknown) => {
           if (!(err instanceof RoomDeclined)) throw err
-          declined.push(err.message)
+          decline(err.message)
         })
         ops.splice(ops.indexOf(write), 1)
         await keepOutbox(ops)
@@ -209,6 +228,33 @@ export function flushOutbox(): Promise<string[]> {
     return declined
   })()
   return flushing
+}
+
+/**
+ * Send all that waits, going again as each room opens: a page is `live`
+ * before its sockets are. Resolves once nothing waits, or off `live`; tells
+ * `declined` each refusal meanwhile. The caller keeps the time (`signOutHere`).
+ */
+export async function sendAllWaiting(declined: (reason: string) => void): Promise<void> {
+  const unheard = onDeclined(declined)
+  try {
+    for (;;) {
+      let opened: (() => void) | undefined
+      const nextOpen = new Promise<void>(resolve => {
+        opened = resolve
+      })
+      const stop = onRoomOpen(() => opened?.())
+      try {
+        await flushOutbox()
+        if (!writable() || (await waitingOps()).length === 0) return
+        await nextOpen
+      } finally {
+        stop()
+      }
+    }
+  } finally {
+    unheard()
+  }
 }
 
 /** The session ended: what waited is nobody's now (the device's copy goes with the rows). */

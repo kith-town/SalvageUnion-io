@@ -3,7 +3,9 @@ import type { CSSProperties } from 'react'
 import { useEffect, useRef } from 'react'
 import { Text } from '../../components/index'
 import { returnTo } from '../../lib/account/returnTo'
+import { clearAccountHint } from '../../lib/accountHint'
 import { signIn } from '../../lib/auth/session'
+import { localStore } from '../../lib/safeLocalStorage'
 import { buildAccountCopy } from '../../messages/build-account'
 import { useSync } from '../../replica/syncContext'
 import { useSignOut } from './useSignOut'
@@ -52,6 +54,7 @@ export function SignInHandoff() {
 export function SignOutHandoff({ to }: { to?: string }) {
   const { status } = useSync()
   const signOut = useSignOut()
+  const navigate = useNavigate()
   const started = useRef(false)
 
   useEffect(() => {
@@ -59,10 +62,20 @@ export function SignOutHandoff({ to }: { to?: string }) {
     // server's session behind.
     if (status === 'syncing' || started.current) return
     started.current = true
-    void signOut().then(() => {
-      window.location.replace(returnTo(to, window.location.href))
+    const back = () => window.location.replace(returnTo(to, window.location.href))
+    if (status === 'signedOut') {
+      // The session lapsed before the press: only the bar's name is left to
+      // clear. Edits still waiting stay for the next sign-in (`ReplicaSync`).
+      clearAccountHint(localStore())
+      back()
+      return
+    }
+    void signOut().then(done => {
+      // Failed, the toast says so: home in the app, where it can be read.
+      if (done) back()
+      else void navigate({ to: '/', replace: true })
     })
-  }, [status, signOut, to])
+  }, [status, signOut, to, navigate])
 
   return <Handoff>{buildAccountCopy('signingOut')}</Handoff>
 }

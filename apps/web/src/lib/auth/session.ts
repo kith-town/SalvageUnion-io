@@ -142,8 +142,12 @@ export function sessionEndedOnPurpose(): boolean {
 }
 
 /** Ends the session; throws when the Worker could not. */
-export async function signOut(): Promise<void> {
-  const res = await fetch(AUTH_PATHS.signOut, { method: 'POST', credentials: 'same-origin' })
+export async function signOut(signal: AbortSignal): Promise<void> {
+  const res = await fetch(AUTH_PATHS.signOut, {
+    method: 'POST',
+    credentials: 'same-origin',
+    signal
+  })
   if (!res.ok) throw new Error(`sign-out answered ${res.status}`)
   endedOnPurpose = true
   settle(null)
