@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import type { RoomDump } from 'kithtown/kith/worker/rooms'
-import { leftBehind, NAME, renamed, sameRoom } from '../personRename'
+import { renamed, sameRoom } from '../personRename'
 
 const ROSA = '111111111111111111'
 const TAM = 'account:0b0d3f7e-3c5e-4a52-9d6e-0a1b2c3d4e5f'
@@ -9,7 +9,7 @@ const ids = new Map([
   [TAM, 'tam-id']
 ])
 const dump = (tables: RoomDump['tables']): RoomDump => ({ format: 1, schema: 3, tables })
-const cell = (value: string) => renamed(dump({ t: [{ c: value }] }), ids).dump.tables.t?.[0]?.c
+const cell = (value: string) => renamed(dump({ t: [{ c: value }] }), ids).tables.t?.[0]?.c
 
 describe('renaming people in a room’s storage', () => {
   it('replaces a name standing whole, wherever it is kept', () => {
@@ -35,24 +35,7 @@ describe('renaming people in a room’s storage', () => {
     ])
       expect(cell(text)).toBe(text)
     const before = dump({ t: [{ c: null, n: 111111111111111 }], empty: [] })
-    expect(renamed(before, ids)).toEqual({ dump: before, places: [] })
-  })
-
-  it('says where an old name is left, but not in an avatar’s address or a mention', () => {
-    const left = (c: string) => leftBehind(dump({ t: [{ c }] }), ids)
-    expect(left(`by|${ROSA}`)).toEqual(['t.c'])
-    // Somebody's own words are theirs.
-    expect(left(JSON.stringify({ notes: `my id is ${ROSA}`, more: `${ROSA} is me` }))).toEqual([])
-    expect(left(`https://cdn.discordapp.com/avatars/${ROSA}/a.png <@${ROSA}>`)).toEqual([])
-  })
-
-  it('knows a name by its shape', () => {
-    expect([ROSA, TAM, `test:${'a'.repeat(64)}`].every(name => NAME.test(name))).toBe(true)
-    expect(
-      ['health', '0b0d3f7e-3c5e-4a52-9d6e-0a1b2c3d4e5f', `account:${ROSA}`].some(name =>
-        NAME.test(name)
-      )
-    ).toBe(false)
+    expect(renamed(before, ids)).toEqual(before)
   })
 })
 

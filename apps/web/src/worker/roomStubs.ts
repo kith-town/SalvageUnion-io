@@ -10,7 +10,7 @@ import type { GameActAnswer, GameActArgs, GameActName, GameActResult } from '../
 import type { HomeAddress, UnitHome } from '../rooms/handoff'
 import type { AccountRoom, GameRoom } from './rooms'
 import type { BackupRooms, RoomKind } from './shared/backups'
-import type { MoveRooms } from './shared/personMove'
+import type { OldRooms } from './shared/oldRooms'
 
 /** What the Game room asks of a player's account room: the handoff, and at a Game's end its list of Games. */
 type AccountHome = UnitHome & {
@@ -68,23 +68,14 @@ export function accountHome(userId: string): AccountHome {
   return rooms().AccountRoom.getByName(userId) as unknown as AccountHome
 }
 
-/** Every room by kind and name, as the move to account ids reaches it. */
-export function moveRooms(): MoveRooms {
-  const room = (kind: RoomKind, name: string) =>
-    (kind === 'account' ? rooms().AccountRoom : rooms().GameRoom).getByName(name) as unknown as {
-      hold(): Promise<number>
+/** The account rooms by name, as clearing the ones from before the move reaches them. */
+export function accountRooms(): OldRooms {
+  const room = (name: string) =>
+    rooms().AccountRoom.getByName(name) as unknown as {
       dump(): Promise<RoomDump>
-      load(dump: RoomDump): Promise<void>
       retire(): Promise<void>
     }
-  return {
-    hold: (kind, name) => room(kind, name).hold(),
-    dump: (kind, name) => room(kind, name).dump(),
-    load: (kind, name, dump) => room(kind, name).load(dump),
-    retire: (kind, name) => room(kind, name).retire(),
-    gameIds: name =>
-      (rooms().AccountRoom.getByName(name) as unknown as { gameIds(): Promise<string[]> }).gameIds()
-  }
+  return { dump: name => room(name).dump(), retire: name => room(name).retire() }
 }
 
 /** Every room by kind and name, as the nightly backup and an admin's restore reach it. */

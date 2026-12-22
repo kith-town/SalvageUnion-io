@@ -23,7 +23,6 @@ import { rooms } from './roomStubs'
 import type { SharedDb } from './shared/db'
 import type { CallDeps } from './shared/gameCalls'
 import type { AdoptInput, Provisioned, ProvisionInput, SeatInput } from './shared/kithSite'
-import { moveState } from './shared/people'
 
 /** What Kith sends: its older names for the person (`aliases`) only from a Kith that sends them. */
 type FromKith<T extends { aliases?: string[] }> = Omit<T, 'aliases'> & { aliases?: string[] }
@@ -52,7 +51,7 @@ export class KithSite
    */
   provision(input: FromKith<ProvisionInput>): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'provision', async () =>
-      provision(input, await depsOf(this.env))
+      provision(input, depsOf(this.env))
     )
   }
 
@@ -61,7 +60,7 @@ export class KithSite
    * back-port), once its Mediator has signed in to Kith. Answered as `provision` is.
    */
   adopt(input: FromKith<AdoptInput>): Promise<KithSiteAnswer> {
-    return kithSiteAnswer(this.ctx.props, 'adopt', async () => adopt(input, await depsOf(this.env)))
+    return kithSiteAnswer(this.ctx.props, 'adopt', () => adopt(input, depsOf(this.env)))
   }
 
   /**
@@ -72,10 +71,7 @@ export class KithSite
   async account(input: KithPersonInput): Promise<SiteAccount> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     // By any name Kith gives them: their Discord id, or their Kith account without Discord.
-    const found = await personHere(
-      { db: this.env.SHARED, sql: d1Sql(this.env.SHARED) },
-      kithNames(input)
-    )
+    const found = await personHere({ sql: d1Sql(this.env.SHARED) }, kithNames(input))
     return { held: found !== null, url: ACCOUNT_PAGE }
   }
 
@@ -84,7 +80,7 @@ export class KithSite
    * its own invite link seats them. Answered as `provision` is.
    */
   seat(input: SeatInput): Promise<KithSiteAnswer> {
-    return kithSiteAnswer(this.ctx.props, 'seat', async () => seat(input, await depsOf(this.env)))
+    return kithSiteAnswer(this.ctx.props, 'seat', () => seat(input, depsOf(this.env)))
   }
 
   /**
@@ -97,13 +93,8 @@ export class KithSite
   }
 }
 
-/**
- * What provisioning reaches here. Outside the class: RPC answers every method on it.
- * While people move to their account ids nothing is made or changed: a bare
- * failure, which Kith asks again after (a refusal it would keep).
- */
-async function depsOf(env: KithSiteEnv) {
-  if ((await moveState(env.SHARED)).paused) throw new Error('saving is paused')
+/** What provisioning reaches here. Outside the class: RPC answers every method on it. */
+function depsOf(env: KithSiteEnv) {
   return {
     db: env.SHARED,
     sql: d1Sql(env.SHARED as never),

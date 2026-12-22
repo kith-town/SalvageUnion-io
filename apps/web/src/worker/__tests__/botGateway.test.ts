@@ -17,7 +17,7 @@ async function filled() {
   await publishGame(db, 'g-1', {
     name: 'Reclamation',
     mediatedBy: 'Rosa',
-    members: [{ discordId: 'd-rosa', mediator: true }]
+    members: [{ discordId: 'acct-rosa', mediator: true }]
   })
   return db
 }
@@ -152,7 +152,7 @@ describe('answerBot', () => {
     expect(acts).toHaveLength(1)
     expect(acts[0]).toMatchObject({
       gameId: 'g-1',
-      actor: 'd-rosa',
+      actor: 'acct-rosa',
       name: 'changeLog.appendChangeLog',
       args: {
         entries: [
@@ -219,8 +219,8 @@ describe('the gateway the bot’s binding names', () => {
     const db = await filled()
     const reached: string[] = []
     namespaces.AccountRoom = {
-      getByName: (discordId: string) => {
-        reached.push(`account:${discordId}`)
+      getByName: (person: string) => {
+        reached.push(`account:${person}`)
         return { profile: async () => ({ displayName: 'Rosa', avatarUrl: null }) }
       }
     }
@@ -230,7 +230,7 @@ describe('the gateway the bot’s binding names', () => {
       ok: true,
       user: { displayName: 'Rosa' }
     })
-    expect(reached).toEqual(['account:d-rosa'])
+    expect(reached).toEqual(['account:acct-rosa'])
   })
 
   it('answers nothing when the Worker has no shared database', async () => {

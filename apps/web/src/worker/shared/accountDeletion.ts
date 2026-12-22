@@ -97,7 +97,7 @@ export async function deleteRoomAccount(
     }
 
     await account.forget(person)
-    // Their room from before the move to account ids, kept until now (`./personMove.ts`).
+    // Their room from before the move to account ids, if it is not cleared yet (`./oldRooms.ts`).
     const before = await db
       .prepare('select old_id from person_ids where person_id = ?1')
       .bind(person)

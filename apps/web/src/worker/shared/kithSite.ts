@@ -97,7 +97,7 @@ type Someone = Pick<ProvisionInput, 'discordId' | 'aliases' | 'name' | 'avatarUr
  * their first sign-in makes it if need be (`accountForPerson`).
  */
 async function accountOf(
-  { db, sql }: Pick<KithSiteDeps, 'db' | 'sql'>,
+  { sql }: Pick<KithSiteDeps, 'sql'>,
   input: Someone,
   now: number
 ): Promise<SomeoneHere> {
@@ -110,7 +110,7 @@ async function accountOf(
     now,
     HAND_OFF
   )
-  return named(db, { accountId, discordId: person })
+  return named({ accountId, discordId: person })
 }
 
 /** Somebody with an account here, by both their names. */
@@ -118,7 +118,7 @@ type SomeoneHere = Named & { accountId: string }
 
 /** Who somebody Kith names by `names` is here, or null when nobody here signs in as them. */
 export async function personHere(
-  { db, sql }: Pick<KithSiteDeps, 'db' | 'sql'>,
+  { sql }: Pick<KithSiteDeps, 'sql'>,
   names: readonly string[]
 ): Promise<SomeoneHere | null> {
   const kith = await kithNamesHere(sql, names)
@@ -127,7 +127,7 @@ export async function personHere(
   const account = accountId === null ? null : await accountById(sql, accountId)
   if (account === null) return null
   const discordId = await personOfAccount(account, HAND_OFF.trusts)
-  return named(db, { accountId: account.accountId, discordId })
+  return named({ accountId: account.accountId, discordId })
 }
 
 /** A Game they mediate that they linked to the Kith table themselves, first linked. */
@@ -534,7 +534,7 @@ export async function seated(db: SharedDb, sql: Sql, raw: SeatedInput): Promise<
   // Kith is told the Mediator as it names them.
   const gm = game.mediator === null ? null : await outwardName(db, game.mediator)
   // As the rooms here name them; nobody here signs in as them, and they sit nowhere.
-  const here = await personHere({ db, sql }, names)
+  const here = await personHere({ sql }, names)
   if (here === null) return { seated: false, gm }
   const row = await db
     .prepare('select 1 from memberships where game_id = ?1 and discord_id = ?2 and mediator = 0')

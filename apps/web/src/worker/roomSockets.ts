@@ -46,7 +46,7 @@ export function closeGone(ctx: RoomState, belongs: (member: string) => boolean):
   }
 }
 
-export function closeQuietly(ws: RoomSocket, code: number): void {
+function closeQuietly(ws: RoomSocket, code: number): void {
   try {
     ws.close(code)
   } catch {

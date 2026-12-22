@@ -5,6 +5,7 @@ import { mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import type { UnitParcel } from '../../rooms/handoff'
 import { GameRoom } from '../rooms'
 import { testDb } from '../shared/__tests__/d1'
+import type { TableMirror } from '../tableMirror'
 
 /**
  * The Game room's Durable Object layer under `bun test`, over a stand-in for
@@ -505,9 +506,9 @@ describe('the Campaign room Durable Object', () => {
     ])
   })
 
-  /** Whatever the room set going, done: `quiet` is the room's own, for its subclasses. */
-  const quieted = ({ game }: { game: GameRoom }) =>
-    (game as unknown as { quiet(): Promise<void> }).quiet()
+  /** The lines that wait for a quiet table, posted now. */
+  const posted = ({ game }: { game: GameRoom }) =>
+    (game as unknown as { discord: { mirror: TableMirror } }).discord.mirror.flush()
 
   /** A Game bound to channel `c-1`, and a bot that records its posts and answers `answer`. */
   async function bound(gameId: string, answer: () => Response) {
@@ -529,7 +530,7 @@ describe('the Campaign room Durable Object', () => {
     const made = await seeded(gameId, { SHARED: db, BOT })
     made.game.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
     const quiet = async () => {
-      await quieted(made)
+      posted(made)
       await Promise.all(made.waiting)
     }
     await quiet()

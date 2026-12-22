@@ -31,7 +31,6 @@ import {
   reportHomebrew,
   setHomebrewHidden
 } from './shared/homebrew'
-import { arrived, moveState, PAUSED } from './shared/people'
 import { publicPage, publicPreview } from './shared/publicSheets'
 import { crossOrigin, decodeSegment, REFUSALS } from './shared/refusals'
 
@@ -66,11 +65,10 @@ async function readJson(request: Request): Promise<Record<string, unknown>> {
 }
 
 export async function serveShared(
-  asked: Request,
+  request: Request,
   env: SharedRoutesEnv,
   identify: Identify = identityOf
 ): Promise<Response> {
-  const request = await arrived(asked)
   const decoded = new URL(request.url).pathname
     .slice(SHARED_PATH.length + 1)
     .split('/')
@@ -82,7 +80,6 @@ export async function serveShared(
   const db = env.SHARED
   if (post && crossOrigin(request, env.DISCORD_CLIENT_ID)) return refused(403, REFUSALS.crossOrigin)
   try {
-    if (post && (await moveState(db)).paused) return refused(503, PAUSED)
     const [route, a, b] = parts
     if (get && (route === 'sheets' || route === 'previews') && parts.length === 3) {
       if (a === undefined || b === undefined || !isPreviewKind(a)) return value(null)

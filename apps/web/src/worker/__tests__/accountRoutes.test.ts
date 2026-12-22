@@ -373,11 +373,11 @@ describe('the account’s routes', () => {
     const day = ran.takenAt.slice(0, 10)
     const restore = (body: unknown, who = ADMIN) =>
       call(ACCOUNT_PATHS.restore, who, body, ORIGIN, extra)
-    expect((await restore({ day, kind: 'account', name: 'd-1' }, PLAYER)).status).toBe(403)
-    expect((await restore({ day: 'today', kind: 'account', name: 'd-1' })).status).toBe(400)
+    expect((await restore({ day, kind: 'account', name: 'u-1' }, PLAYER)).status).toBe(403)
+    expect((await restore({ day: 'today', kind: 'account', name: 'u-1' })).status).toBe(400)
     expect((await restore({ day, kind: 'game', name: 'nope' })).status).toBe(404)
-    expect((await restore({ day, kind: 'account', name: 'd-1' })).status).toBe(200)
-    expect(restored).toEqual(['account/d-1'])
+    expect((await restore({ day, kind: 'account', name: 'u-1' })).status).toBe(200)
+    expect(restored).toEqual(['account/u-1'])
   })
 
   test('the build floor is anyone’s', async () => {

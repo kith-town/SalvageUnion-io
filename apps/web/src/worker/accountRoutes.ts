@@ -22,7 +22,7 @@ import { identityOf } from './auth/index'
 import { backupRooms, gameRoom, rooms } from './roomStubs'
 import { exportedRows, shownProfile, signInProfile } from './shared/accounts'
 import type { ArchiveBucket, BackupRooms } from './shared/backups'
-import { backUpRooms, restoreRoom } from './shared/backups'
+import { backUpRooms, MOVE_RUN, restoreRoom } from './shared/backups'
 import type { SharedDb } from './shared/db'
 import { acceptFeedback } from './shared/feedback'
 import { gamesOf } from './shared/games'
@@ -71,7 +71,7 @@ const ProfileSchema = z.object({
 })
 
 const RestoreSchema = z.object({
-  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  day: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal(MOVE_RUN)]),
   kind: z.enum(['account', 'game']),
   name: z.string().min(1).max(200)
 })

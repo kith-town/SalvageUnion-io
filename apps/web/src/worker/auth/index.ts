@@ -160,5 +160,5 @@ export async function identityOf(
     testAuth: false,
     now: () => now
   }).identityOf(request)
-  return who === null ? null : named(env.SHARED, narrow(who))
+  return who === null ? null : named(narrow(who))
 }

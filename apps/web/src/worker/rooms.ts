@@ -103,11 +103,6 @@ export class AccountRoom extends Room {
     void this.totals.write()
   }
 
-  protected override async quiet(): Promise<void> {
-    await super.quiet()
-    await this.totals.idle()
-  }
-
   /** The player's own units; anyone else is answered none. */
   unitsFor(actor: string): UnitRow[] {
     return this.logic.shelf.list(actor)
@@ -377,11 +372,6 @@ export class GameRoom extends Room {
     waitUntil: posting => this.ctx.waitUntil(posting),
     changed: () => this.broadcastSnapshots()
   })
-
-  protected override async quiet(): Promise<void> {
-    this.discord.flush()
-    await super.quiet()
-  }
 
   /** The actor's own units and the primary crawler, for the bot's sheets. */
   unitsFor(actor: string): UnitSheet[] {

@@ -241,10 +241,11 @@ describe('identityOf', () => {
     const request = new Request(`${ORIGIN}/x`, {
       headers: { cookie: session?.split(';')[0] ?? '' }
     })
-    expect(await identityOf(request, { SHARED })).toEqual({
+    const identity = await identityOf(request, { SHARED })
+    expect(identity).toEqual({
       accountId: expect.stringMatching(ACCOUNT_ID),
       discordId: '80351110224678912',
-      person: '80351110224678912',
+      person: identity?.accountId ?? '',
       admin: false
     })
     const admin = await identityOf(request, { SHARED, ADMIN_DISCORD_IDS: '1, 80351110224678912' })
@@ -262,7 +263,7 @@ describe('identityOf', () => {
     expect(identity).toEqual({
       accountId: expect.stringMatching(ACCOUNT_ID),
       discordId: expect.stringMatching(/^test:[0-9a-f]{64}$/),
-      person: identity?.discordId ?? '',
+      person: identity?.accountId ?? '',
       admin: false
     })
     expect((await identityOf(request, env))?.discordId).toBe(identity?.discordId)
