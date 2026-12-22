@@ -14,9 +14,10 @@
  * (ADR-067 §4).
  *
  * Game settings (describe), Remove and Leave are `GameSettings`'s
- * dialogs (ADR-067 §3), opened from here. The Discord channel line and
- * Archive are not here: the first is not built yet, and what archiving a
- * Game should mean is the owner's decision.
+ * dialogs (ADR-067 §3), opened from here, and so is the Discord channel
+ * (`PlayChannelDialog`): optional, so it waits in the Mediator's menu and asks
+ * nothing on the page. Archive is not here: what archiving a Game should mean
+ * is the owner's decision.
  */
 
 import { mayBindChannel } from 'game-domain/games/discord'
@@ -44,8 +45,10 @@ import { useGameListing } from '../../replica/gameListing'
 import { useGamesCall } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { CREWMATE, useTableRead } from '../../replica/useTable'
+import { postsToLabel } from '../channels.model'
+import { PlayChannelDialog } from '../PlayChannel'
 import { standingDownOnPurpose } from '../tableNotices.model'
-import { GameChannelRow } from './GameChannelRow'
+import { usePlayChannelBinding } from '../usePlayChannel'
 import { GameSettingsDialog, LeaveGameDialog } from './GameSettings'
 import { HUB_BODY } from './hubStyles.model'
 import { heldByMember } from './leaving.model'
@@ -115,6 +118,11 @@ export function TheGame({
   const [handing, setHanding] = useState(false)
   const [chosen, setChosen] = useState<string>('')
   const [settings, setSettings] = useState(false)
+  // Where its rolls post (MD-20); undefined while unknown, when it is not offered.
+  const channel = usePlayChannelBinding({ gameId })
+  const [channelOpen, setChannelOpen] = useState(false)
+  // A dropped connection shuts its dialog for good: it never comes back over something else.
+  if (channel === undefined && channelOpen) setChannelOpen(false)
   // Who is going: the viewer (Leave) or a member the Mediator removes.
   const [going, setGoing] = useState<{ userId: string; name: string } | null>(null)
 
@@ -168,7 +176,20 @@ export function TheGame({
                     id: 'settings',
                     label: playGamesCopy('gameSettingsMenu'),
                     onSelect: canWrite ? () => setSettings(true) : undefined
-                  }
+                  },
+                  ...(channel === undefined
+                    ? []
+                    : [
+                        {
+                          id: 'channel',
+                          label: playGamesCopy('discordChannelMenu'),
+                          hint:
+                            channel === null
+                              ? playGamesCopy('channelIsOptional')
+                              : postsToLabel(false, channel),
+                          onSelect: () => setChannelOpen(true)
+                        }
+                      ])
                 ],
                 [
                   {
@@ -251,12 +272,15 @@ export function TheGame({
       {mediates && members !== undefined && candidates.length === 0 && (
         <p style={REASON}>{playGamesCopy('nobodyToHandOverTo')}</p>
       )}
-      {/* Where its rolls post, and the way to bind one (MD-20). */}
-      <GameChannelRow
-        gameId={gameId}
-        gameName={game.name}
-        mayBind={mayBindChannel({ mediator: mediates })}
-      />
+      {mediates && channel !== undefined && (
+        <PlayChannelDialog
+          open={channelOpen}
+          onClose={() => setChannelOpen(false)}
+          owner={{ kind: 'game', gameId, gameName: game.name }}
+          binding={channel}
+          mayBind={mayBindChannel({ mediator: mediates })}
+        />
+      )}
       <GameSettingsDialog
         key={String(settings)}
         gameId={gameId}

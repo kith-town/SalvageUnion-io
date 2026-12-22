@@ -172,6 +172,7 @@ export function LaunchPlay({
         variant={roleDoor ? 'primary' : 'ink'}
         size="compact"
         data-role-door=""
+        data-rail-door={roleDoor ? '' : undefined}
         onClick={openPicker}
       >
         {door}

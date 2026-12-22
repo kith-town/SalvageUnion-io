@@ -20,8 +20,8 @@ import type { HeldByMember } from './leaving.model'
 /**
  * Describe the Game. Its opener keys it, so each opening starts from what is
  * kept. Only what the Game page does not hold (r8 C4, MD8-29): the name is
- * renamed on its band (`GameTitle`), its Discord channel set up beside the
- * roster (`GameChannelRow`).
+ * renamed on its band (`GameTitle`), its Discord channel set up from the
+ * same menu (`TheGame`).
  */
 export function GameSettingsDialog({
   gameId,
@@ -181,7 +181,7 @@ export function LeaveGameDialog({
           })
           return
         }
-        // The member is gone either way: a reset that fails says so, and New link is beside the roster.
+        // The member is gone either way: a reset that fails says so, and New link is on the Crew tab.
         try {
           await reset({ gameId })
           toast.success(playGamesCopy('removedAndReset', { name: member.name, game: gameName }), {
