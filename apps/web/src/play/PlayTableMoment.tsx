@@ -6,9 +6,9 @@
  * shares (`SeatResolving`): the action's name, its steps, its roll.
  */
 
-import { coreRollBandLabel } from 'salvageunion-reference/rules'
 import { Stat } from '../components/index'
 import { momentCopy } from '../messages/play-moment'
+import { rollCameTo } from './deckRoll.model'
 import type { TableBeat } from './moment.model'
 import { tableTrack } from './moment.model'
 import { PlayMoment } from './PlayMoment'
@@ -32,7 +32,11 @@ export function PlayTableMoment({ beat }: { beat: TableBeat }) {
           <Stat
             size="mini"
             label={momentCopy('roll')}
-            value={`${roll.roll} · ${coreRollBandLabel(roll.band)}`}
+            value={
+              rollCameTo(roll) === undefined
+                ? String(roll.roll)
+                : `${roll.roll} · ${rollCameTo(roll)}`
+            }
           />
         )}
         {salvage === null ? null : (

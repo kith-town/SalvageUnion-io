@@ -2033,6 +2033,14 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   overflow-clip-margin: round(down, var(--bw-chrome), 1px);
 }
 
+/* In a masonry of Minis the columns count a clipped pill's 100vmax of paint as
+   height, a screen of blank under the list; a hidden one's they do not. Its
+   clear edge goes, so the paint still reaches the pill's border box. */
+.su-mini-grid .su-entity-mini:not([data-contentful]) .su-entity-mini__pill[data-notch] {
+  border-width: 0;
+  overflow: hidden;
+}
+
 /* A contentful Mini's tab opens into its body's paper: the pill is the paper
    under its hole. */
 .su-entity-mini[data-contentful] .su-entity-mini__pill[data-notch] {

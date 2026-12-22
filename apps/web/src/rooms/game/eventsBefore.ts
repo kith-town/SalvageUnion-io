@@ -185,7 +185,7 @@ export function unappliedOf(
       resolving: JSON.parse(String(row.resolving)) as {
         name?: string
         applied?: boolean
-        roll?: { band?: string }
+        roll?: { band?: string; table?: string }
         salvage?: unknown
       }
     }))
@@ -195,7 +195,10 @@ export function unappliedOf(
     .map(s => ({
       pilotId: s.pilotId,
       name: s.resolving.name ?? '',
-      owes: s.resolving.salvage != null || s.resolving.roll?.band === 'cascade'
+      // A roll on an action's own table is no Cascade Failure: its row says what it does.
+      owes:
+        s.resolving.salvage != null ||
+        (s.resolving.roll?.band === 'cascade' && s.resolving.roll.table === undefined)
     }))
 }
 

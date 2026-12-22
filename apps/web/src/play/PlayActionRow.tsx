@@ -12,7 +12,8 @@
  *  - **On hand** it carries a rust Use (ruleset §1.4), which opens the resolve
  *    in place in the Mini's body (N3): the whole effect, its picks as CHOSEN
  *    chips (R60), then `PlayResolveSteps`, with Cancel in Use's place. A
- *    Passive is always on and carries none.
+ *    Passive is always on and carries none, nor does an everyday action that
+ *    rolls nothing (Repair, Load).
  *  - **Not on hand** it is dimmed, and says what it needs as a chip ("needs
  *    Boarded"); an action it cannot use now (locked, or read-only) is faded
  *    too.
@@ -36,6 +37,7 @@
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button, Content, Entity, Stat, TraitProse } from '../components/index'
+import { isReadOnlyAction } from '../lib/rules/actionList'
 import { actionRow } from '../lib/rules/actionRow'
 import { atomsCopy } from '../messages/components-atoms'
 import { playCopy } from '../messages/play'
@@ -44,7 +46,7 @@ import { beatTrack } from './moment.model'
 import { PlayMoment } from './PlayMoment'
 import { PlayResolveSteps } from './PlayResolveSteps'
 import type { ListEntry } from './playActions.model'
-import { NEED_TEXT } from './playActions.model'
+import { NEED_TEXT, sharedCondition } from './playActions.model'
 import { ROLL_BUTTON } from './useFindKey'
 import { usePlayWide } from './usePlayWide'
 
@@ -65,7 +67,7 @@ type PlayActionRowProps = {
   canWrite: boolean
   /** Why it cannot run as it stands (out of range, over the Heat Cap), or null. */
   locked: string | null
-  /** Not to be used at all now (a Down Mech's, r6 A7): the lock says why, and no Use is offered. */
+  /** Not to be used at all now (a Down Mech's, r6 A7; a Damaged item's): the lock says why, and no Use is offered. */
   unavailable?: boolean
   /** The pilot's crawler Tech Level: an item's action scales with it (Custom Sniper Rifle damage). */
   techLevel?: number | undefined
@@ -120,11 +122,10 @@ export function NeedChip({ need }: { need: string }) {
 
 /**
  * Why a line cannot run as it stands ("Out of Range at Long"), said as its
- * state chip, never only a hover title a phone can't read. Destroyed says so
- * already, in the line's own condition.
+ * state chip, never only a hover title a phone can't read.
  */
-function lockChip(locked: string | null, condition: string | undefined) {
-  return locked === null || condition === 'destroyed' ? {} : { state: <NeedChip need={locked} /> }
+function lockChip(locked: string | null) {
+  return locked === null ? {} : { state: <NeedChip need={locked} /> }
 }
 
 export function PlayActionRow({
@@ -152,6 +153,8 @@ export function PlayActionRow({
       }),
     [entry.action, techLevel, usesLeft, usesMax]
   )
+  // Its row is the rule alone, as a Passive's is: nothing in it is pressed.
+  const reads = entry.type === 'Passive' || isReadOnlyAction(entry.action)
   // A name two of the list's actions share says whose this one is (r7 B5).
   const titled = entry.name === entry.action.name ? model : { ...model, title: entry.name }
   const wide = usePlayWide()
@@ -181,7 +184,7 @@ export function PlayActionRow({
   const away = entry.need !== null
   const size = wide ? 'mini' : 'compact'
   const control =
-    away || entry.type === 'Passive' || (unavailable && !open) ? null : open ? (
+    away || reads || (unavailable && !open) ? null : open ? (
       <Button
         size={size}
         className="su-play-act__use"
@@ -279,7 +282,7 @@ export function PlayActionRow({
       data-action-key={entry.key}
       data-done={done || undefined}
       // A Passive never opens: the list's keyboard stops at its name (r7 B8).
-      data-passive={entry.type === 'Passive' || undefined}
+      data-passive={reads || undefined}
     >
       {/* Mounted with the row, so the finish is spoken as the resolve closes. */}
       <span className="su-sr-only" role="status">
@@ -291,7 +294,9 @@ export function PlayActionRow({
         shortType
         model={titled}
         mode={OPENS_SOURCE}
-        instance={entry.action.condition === 'destroyed' ? { condition: 'destroyed' } : undefined}
+        instance={
+          entry.action.condition === 'intact' ? undefined : { condition: entry.action.condition }
+        }
         tint={companion?.tone ?? entry.source}
         {...(companion
           ? { relations: [{ key: `companion-${companion.id}`, name: companion.name }] }
@@ -301,7 +306,7 @@ export function PlayActionRow({
           ? { state: <NeedChip need={NEED_TEXT[entry.need ?? 'boarded']} /> }
           : done
             ? { state: <Stat size="mini" label={playCopy('actionDone')} /> }
-            : lockChip(locked, entry.action.condition))}
+            : lockChip(locked ?? sharedCondition(entry.action)))}
         {...(wide && control ? { controls: control } : {})}
         // Open, the Mini prints the whole effect (its model's prose), then
         // the steps; closed, the short line alone.

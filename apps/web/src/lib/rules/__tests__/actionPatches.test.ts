@@ -12,7 +12,13 @@ import { getEntitySlug, SalvageUnionReference, toEntityModel } from 'salvageunio
 import type { Roll } from 'salvageunion-reference/rules'
 import { mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
 import type { PlayAction } from '../actionList'
-import { buildMechActions, buildPilotActions, isAreaSalvage } from '../actionList'
+import {
+  buildMechActions,
+  buildPilotActions,
+  isAreaSalvage,
+  isReadOnlyAction,
+  ownRollTable
+} from '../actionList'
 import {
   actionInRange,
   actionReachable,
@@ -113,9 +119,11 @@ describe('reactor patches', () => {
     expect(ventPatch(['Prone'])).toEqual({ currentHeat: 0, conditions: ['Prone', 'Vulnerable'] })
   })
 
-  test('shutdownTogglePatch flips the Shutdown condition', () => {
-    expect(shutdownTogglePatch([])).toEqual({ conditions: ['Shutdown'] })
-    expect(shutdownTogglePatch(['Prone', 'shutdown'])).toEqual({ conditions: ['Prone'] })
+  test('shutdownTogglePatch flips Shutdown and the Vulnerable that comes with it (p.235)', () => {
+    expect(shutdownTogglePatch([])).toEqual({ conditions: ['Shutdown', 'Vulnerable'] })
+    expect(shutdownTogglePatch(['Prone', 'shutdown', 'Vulnerable'])).toEqual({
+      conditions: ['Prone']
+    })
   })
 })
 
@@ -274,11 +282,57 @@ describe('buildPilotActions', () => {
     expect(deck.every(pa => pa.key.startsWith('equipment:'))).toBe(true)
   })
 
-  test('a pilot with no abilities or equipment still has Area Salvage (p.248)', () => {
+  test('a pilot with no abilities or equipment still has what every pilot has (p.248)', () => {
     const pilot = pilotFixture({ id: 'p2', name: 'Ghost' })
     const deck = buildPilotActions(pilot)
-    expect(deck.map(pa => pa.name)).toEqual(['Area Salvage'])
+    expect(deck.map(pa => pa.name)).toEqual([
+      'Area Salvage',
+      'Mech Salvage',
+      'Scrap',
+      'Repair',
+      'Patch Up',
+      'Load'
+    ])
     expect(deck[0] && isAreaSalvage(deck[0].action)).toBe(true)
+    // Area Salvage sits with the pilot's own; the rest are the everyday group's.
+    expect(deck[0]?.everyday).toBeUndefined()
+    // Only Mech Salvage of them rolls.
+    expect(deck.filter(pa => pa.everyday && !isReadOnlyAction(pa)).map(pa => pa.name)).toEqual([
+      'Mech Salvage'
+    ])
+  })
+
+  test('aboard, they read as the mech does them: a Short Area Salvage at 1 EP (p.248)', () => {
+    const pilot = pilotFixture({ id: 'p2', name: 'Ghost' })
+    const reads = (deck: PlayAction[]) =>
+      deck[0] && [deck[0].action.actionType, toEntityModel(deck[0].action).cost]
+    expect(reads(buildPilotActions(pilot))).toEqual(['Long', '1 AP'])
+    expect(reads(buildPilotActions(pilot, { aboard: true }))).toEqual(['Short', '1 EP'])
+  })
+
+  test('a header that only describes its item is no action (the Riveting Gun, p.168)', () => {
+    const mech = mechFixture({ id: 'm3', name: 'Rig', systems: ['riveting-gun'] })
+    const names = buildMechActions(mech)
+      .filter(pa => pa.kind === 'system')
+      .map(pa => pa.name)
+    expect(names).toHaveLength(3)
+    expect(names).not.toContain('Riveting Gun')
+  })
+
+  test('an action rolls its own table where that table answers every die', () => {
+    const own = (name: string) => {
+      const action = SalvageUnionReference.Actions.getByName(name)
+      if (!action) throw new Error(`no action ${name}`)
+      return ownRollTable(action)
+    }
+    expect(own('Escape Hatch')).toBe('Escape Hatch')
+    expect(own('Mechapult')).toBe('Mechapult')
+    // A Bio-Talon's table is its 20 alone: it attacks on the Core Mechanic.
+    expect(own('Bio-Talon')).toBeNull()
+    expect(own('Red Laser')).toBeNull()
+    // Rolled once the target is hit, or read by another action's roll: not this one's.
+    expect(own('Morph Scythes')).toBeNull()
+    expect(own('Prawn Sifter')).toBeNull()
   })
 
   test('a granted item is dealt once, as the item, carrying its picks', () => {

@@ -16,7 +16,6 @@
 import { containerOf } from 'game-domain/container'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { SeatResolving } from 'game-domain/schemas/seat'
-import { coreRollBandLabel } from 'salvageunion-reference/rules'
 import { gauge, pool } from '../lib/units/crewPair'
 import { playCopy } from '../messages/play'
 import { isSignedIn } from '../replica/sync'
@@ -26,6 +25,7 @@ import type { TableEvent } from '../rooms/game/events'
 import type { ProposalRead } from '../rooms/game/proposals'
 import type { CrewVitals } from '../rooms/vitals'
 import type { BoardSources } from './boardMenu.model'
+import { rollCameTo } from './deckRoll.model'
 
 /** One roll on the Game's log (`changeLog.rolls`). */
 export type RollLine = {
@@ -132,9 +132,11 @@ export function useGameFeed(pilot: Pilot | null): GameFeed {
 export function describeResolve(pilotName: string, resolving: SeatResolving): string {
   const head = playCopy('isResolving', { pilot: pilotName, name: resolving.name })
   if (resolving.roll !== undefined) {
-    const label = coreRollBandLabel(resolving.roll.band)
+    const { roll } = resolving.roll
     const tail = resolving.applied ? ', applied' : ''
-    return `${head}: rolled ${resolving.roll.roll}, ${label}${tail}`
+    const row = rollCameTo(resolving.roll)
+    const came = row === undefined ? String(roll) : `${roll}, ${row}`
+    return `${head}: rolled ${came}${tail}`
   }
   return resolving.activated ? `${head}: activated` : head
 }

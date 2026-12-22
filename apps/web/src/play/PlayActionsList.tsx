@@ -3,7 +3,7 @@
  * what is on hand as one masonry (`MiniGrid`), in the order it is carried and
  * never grouped by action type: each row says its type on its own chip. The
  * Reactor and Mount close the list under their Mini Slab; then the collapsed
- * Not on hand group, each line saying what it needs. Every line is a
+ * actions every pilot has (Core Book p.248-249); then the collapsed Not on hand group, each line saying what it needs. Every line is a
  * contentful Mini (ruleset §1.3, ADR-051 §6), its list marked
  * `data-play-list` for the form gate (R35). The type filter and, from `lg`,
  * Find (`PlayActionsTools`) ride the column's "Actions" heading line (pin 5).
@@ -25,6 +25,7 @@ import {
   SlabSection
 } from '../components/index'
 import { playCopy } from '../messages/play'
+import { playActionsCopy } from '../messages/play-actions'
 import { momentCopy } from '../messages/play-moment'
 import { PlayActionEntry } from './PlayActionEntry'
 import { PlayEndTurnStop } from './PlayEndTurnStop'
@@ -169,6 +170,11 @@ export function PlayActionsTools({ actions, find }: { actions: PlayActions; find
 /** A group of what is on hand: Again, the actions, or the controls that close the list. */
 type Group = { key: 'again' | 'actions' | 'controls'; label: string; entries: ListEntry[] }
 
+/** An action every pilot has (Repair, Load), kept in its own closed group. */
+function isEveryday(entry: ListEntry): boolean {
+  return entry.kind === 'action' && entry.action.everyday === true
+}
+
 /**
  * What is on hand: the action last finished (`again`) heads it under its own
  * Slab while it is on hand, then every other action as one list in the list's
@@ -182,7 +188,9 @@ function onHandGroups(onHand: readonly ListEntry[], again: string | null): Group
     {
       key: 'actions',
       label: playCopy('actions'),
-      entries: onHand.filter(entry => entry.kind === 'action' && entry !== first)
+      entries: onHand.filter(
+        entry => entry.kind === 'action' && entry !== first && !isEveryday(entry)
+      )
     },
     {
       key: 'controls',
@@ -209,10 +217,10 @@ export function PlayActionsList({
   /** The action last finished here: Again, the list's first line (ADR-068). */
   again?: string | null
 }) {
-  const groups = onHandGroups(
-    actions.onHand.filter(entry => entry.key !== except),
-    again
-  )
+  const listing = actions.onHand.filter(entry => entry.key !== except)
+  const groups = onHandGroups(listing, again)
+  const everyday = listing.filter(entry => isEveryday(entry) && entry.key !== again)
+  const finding = actions.find.trim() !== ''
   // The on-hand list is one Tab stop, the arrows between its actions (r7 B8).
   const listRef = useRef<HTMLDivElement>(null)
   const listed = groups.length > 0
@@ -232,7 +240,7 @@ export function PlayActionsList({
   return (
     <>
       <PlayOrphanResolve actions={actions} />
-      {groups.length === 0 ? (
+      {groups.length === 0 && everyday.length === 0 ? (
         <EmptyState variant="inline" body={playCopy('nothingOnHandMatches')} />
       ) : (
         <div ref={listRef} className="su-play-timings">
@@ -264,6 +272,23 @@ export function PlayActionsList({
             )
           )}
         </div>
+      )}
+      {everyday.length > 0 && (
+        <SlabSection
+          // Find opens it, so what it found is seen.
+          key={finding ? 'found' : 'everyday'}
+          as={head}
+          title={playActionsCopy('everydayActions')}
+          count={everyday.length}
+          fold={finding ? 'open' : 'closed'}
+        >
+          <PlayEntryList
+            entries={everyday}
+            play={play}
+            actions={actions}
+            label={playActionsCopy('everydayActions')}
+          />
+        </SlabSection>
       )}
       {/* While it is my turn, End my turn is the next stop after the list (r8 A7). */}
       {play.target.gameId !== null && (

@@ -15,6 +15,11 @@
  *   Apply     → commit the rolled outcome (a Cascade Failure is never
  *               auto-written: the Mini says to take the damage on the mech)
  *
+ * **An action with a table of its own** (`ownRollTable`: an Escape Hatch, a
+ * hacking Module) rolls that instead of the Core Mechanic, and says its row;
+ * the seat's roll names the table. A mech's still Pushes. Its row is the table's
+ * to play (ADR-007): no Apply.
+ *
  * **Area Salvage rolls its own table** (Core Book p.248), not the Core
  * Mechanic: Roll first spends 1 of the area's Supply on the server
  * (`useSalvageArea`), then reads the Area Salvage d20, and Apply loads the
@@ -45,14 +50,12 @@ import type { AreaSalvageResult, CoreRollResult } from 'salvageunion-reference/r
 import {
   AREA_SALVAGE_TABLE,
   areaSalvageResult,
-  CORE_ROLL_BANDS,
   canPush,
   coreRollBandLabel,
   mechMaxCargo,
   mechMaxHeat,
   overloadTableName,
   overloadTableOf,
-  performCoreRoll,
   pilotMaxInventorySlots,
   resolveChassisRef,
   resolveGauge
@@ -64,11 +67,11 @@ import {
   buildCompanionActions,
   buildMechActions,
   buildPilotActions,
-  isAreaSalvage
+  isAreaSalvage,
+  ownRollTable
 } from '../lib/rules/actionList'
 import {
   activationHeatGate,
-  coreMechanicRowText,
   economyForActivation,
   economyUnderScene,
   hasCurrencyChoice,
@@ -83,11 +86,13 @@ import { useUnits } from '../replica/units'
 import type { ActionsDeck, ActionsDeckProps, ResolveModel } from './actionsDeck.model'
 import { areaSalvageRowText, haulFeedText, haulText, isExpertSalvager } from './areaSalvage.model'
 import { actionUsesLeft, companionNow, payActivation } from './deckActivation.model'
+import { actionDie, deckRollView } from './deckRoll.model'
 import { heatCheckSays } from './feed.model'
 import type { PlayStore } from './play.model'
 import { recordPlayRoll } from './playRolls.model'
 import { confirmMeltdown, pushMech } from './reactorWrites.model'
 import { CORE_MECHANIC_TABLE } from './tables.model'
+import { mechCanAct } from './zeroVital.model'
 
 /** Every write here is Play's enforced transaction (ADR-022). */
 const meta = PLAY_TXN
@@ -114,7 +119,9 @@ export function useActionsDeck({
   // ride along with the mech's in one deck (SU pilots keep their abilities and
   // equipment in the cockpit).
   const onFoot = situation === 'onFoot'
-  const pilotDeck = pilot ? buildPilotActions(pilot) : []
+  // A mech that cannot act does none of the everyday jobs: the pilot does, on foot.
+  const aboard = !onFoot && mech !== null && mechCanAct(mech)
+  const pilotDeck = pilot ? buildPilotActions(pilot, { aboard }) : []
   // The companions' actions are in the deck too (R65). A pilot's companion
   // acts on its own turn, on foot or Boarded; a mech's drone is reached from
   // its mech.
@@ -139,9 +146,10 @@ export function useActionsDeck({
 
   // This screen's own part of a resolve: never on the seat.
   const [pushLog, setPushLog] = useState<string | null>(null)
-  // A Push's Heat Check melted the reactor down: the player confirms the
-  // destruction (ADR-007), it is never written for them.
+  // A Push's Heat Check melted the reactor down: the player confirms it (ADR-007).
   const [meltdown, setMeltdown] = useState(false)
+  // A Push on its way: the store shows the mech's Heat Check before the readout does.
+  const [pushing, setPushing] = useState(false)
   const [applyRouted, setApplyRouted] = useState(false)
   const [hotX, setHotX] = useState(1)
   const [currency, setCurrency] = useState<PlayActionCurrency>('EP')
@@ -153,6 +161,9 @@ export function useActionsDeck({
 
   const selected = resolving === null ? null : (deck.find(a => a.key === resolving.ref) ?? null)
   const roll: CoreRollResult | null = resolving?.roll ?? null
+  // The action's own table (an Escape Hatch's), rolled in place of the Core Mechanic.
+  const ownTable = selected === null ? null : ownRollTable(selected.action)
+  const rollTable = ownTable ?? CORE_MECHANIC_TABLE
   const activated = resolving?.activated ?? false
   const applied = resolving?.applied ?? false
   const salvageRoll = resolving?.salvage ?? null
@@ -166,6 +177,7 @@ export function useActionsDeck({
         })
 
   function resetLocal() {
+    setPushing(false)
     setPushLog(null)
     setMeltdown(false)
     setApplyRouted(false)
@@ -187,7 +199,8 @@ export function useActionsDeck({
   /** Back to the opened state: the action stays chosen, its roll goes; what was paid stays paid. */
   function clear(action: PlayAction) {
     resetLocal()
-    onResolving({ ref: action.key, name: action.name, activated, applied: false })
+    const paidBy = resolving?.paidBy
+    onResolving({ ref: action.key, name: action.name, activated, applied: false, paidBy })
   }
 
   /** Replace the seat's resolve with a new step of the same action. */
@@ -214,7 +227,7 @@ export function useActionsDeck({
   }
 
   async function doRoll(current: SeatResolving) {
-    const result = performCoreRoll(await rollFor(CORE_MECHANIC_TABLE))
+    const result = (await actionDie(rollFor, ownTable))()
     setPushLog(null)
     setMeltdown(false)
     setApplyRouted(false)
@@ -224,6 +237,7 @@ export function useActionsDeck({
   async function doPush(current: SeatResolving) {
     // Push is the mech reactor's move: only a boarded deck offers it.
     if (!mech) return
+    setPushing(true)
     // The Heat Check's own d20 is plain; an overload rolls on Reactor Overload,
     // or a Bio-Chassis's own table (We Were Here First p.79).
     const table = overloadTableOf(resolveChassisRef(mech.chassisRef))
@@ -234,20 +248,22 @@ export function useActionsDeck({
       label: playCopy('heatCheck'),
       outcome: () => said
     })
-    const coreRoll = await rollFor(CORE_MECHANIC_TABLE)
+    const reroll = await actionDie(rollFor, ownTable)
     // Core Book p.234: no Push that would take Heat past the cap. The control
     // is disabled for it; this holds the line against a stale render too.
     // The readout, a Meltdown and the reroll follow only a Push that landed.
     const pushed = pushMech(
       { store: s, mech, pilot: pilot ?? null, crawler: crawler ?? null, roll: heatRoll, heatScale },
       pushed => {
+        setPushing(false)
         setPushLog(pushed.text)
         setMeltdown(pushed.meltdown)
         setApplyRouted(false)
-        step(current, { roll: performCoreRoll(coreRoll), applied: false })
+        step(current, { roll: reroll(), applied: false })
       }
     )
     said = pushed === null ? undefined : heatCheckSays(pushed.effect, table)
+    if (pushed === null) setPushing(false)
   }
 
   /**
@@ -271,7 +287,7 @@ export function useActionsDeck({
   function doSalvageApply(current: SeatResolving, result: AreaSalvageResult) {
     let said: string | null = null
     let feed: string | null = null
-    if (!onFoot && mech) {
+    if (mech && (current.paidBy ? current.paidBy === 'mech' : aboard)) {
       const fresh = s.get('mech', mech.id) ?? mech
       const cap = mechMaxCargo(fresh, undefined, { abilities: pilot?.abilities })
       const carried = areaSalvageToMech(fresh, cap, result)
@@ -336,8 +352,8 @@ export function useActionsDeck({
     // Fold the player-picked Hot X into this activation's economy (no-op unless
     // the action carries a variable Hot); the chosen currency drives the patch.
     // The mech's EP is only reachable from the cockpit, so the EP-vs-AP radios
-    // are offered only when boarded.
-    const currencyChoice = hasCurrencyChoice(selected.action) && !onFoot
+    // are offered only when boarded, in a mech that can act.
+    const currencyChoice = hasCurrencyChoice(selected.action) && aboard
     const variableHot = hasVariableHot(selected.action) && !isPilotAction
     // The Scene's conditions scale the Hot Heat (Workshop Manual p.306, False Flag p.9).
     const eco = economyUnderScene(
@@ -348,7 +364,7 @@ export function useActionsDeck({
     const salvaging = isAreaSalvage(selected.action)
     const effCurrency: PlayActionCurrency = currencyChoice
       ? currency
-      : salvaging && !onFoot && mech
+      : salvaging && aboard
         ? 'EP'
         : selected.currency
 
@@ -399,7 +415,11 @@ export function useActionsDeck({
         eco,
         () => {
           paying.current = false
-          const paid = { ...current, activated: true }
+          const paid: SeatResolving = {
+            ...current,
+            activated: true,
+            ...(salvaging ? { paidBy: aboard ? 'mech' : 'pilot' } : {})
+          }
           onResolving(paid)
           after(paid)
         },
@@ -425,15 +445,19 @@ export function useActionsDeck({
     // (a First Aid Kit) is Use alone, no table (r8 A6).
     const rolls = actionRolls(selected.action)
     const noRoll = !rolls && selected.kind === 'equipment'
+    const said = roll === null ? null : deckRollView(roll, ownTable)
+    const destructive = said?.view.destructive ?? false
     const nothingToApply =
-      noRoll ||
-      (!salvaging && activated && roll !== null && !isDestructiveOutcome(roll.band) && !applied)
-    const pushOpen = !(isPilotAction || salvaging || selected.companion) && !pushed && !pushLocked
+      noRoll || (!salvaging && activated && roll !== null && !destructive && !applied)
+    // Nor does a mech that cannot act Push: an Escape out of one is the pilot's last roll.
+    const noPush =
+      isPilotAction ||
+      salvaging ||
+      selected.companion !== undefined ||
+      (mech !== null && !mechCanAct(mech) && !pushed)
+    const pushOpen = !noPush && !pushed && !pushLocked
 
-    const rolledSays =
-      roll === null
-        ? null
-        : playCopy('rolledSays', { roll: roll.roll, band: coreRollBandLabel(roll.band) })
+    const rolledSays = said?.says ?? null
     return {
       kind: 'resolve',
       // Done on a roll that writes nothing finishes it: the row says what it came to.
@@ -485,7 +509,7 @@ export function useActionsDeck({
         ...(!activated && unpayable !== undefined ? { rollLockedReason: unpayable } : {}),
         push:
           // A companion cannot Push (Core Book p.68).
-          isPilotAction || salvaging || selected.companion
+          noPush
             ? undefined
             : {
                 disabled: roll === null || pushed || pushLocked,
@@ -511,17 +535,8 @@ export function useActionsDeck({
         },
         onClear: () => clear(selected)
       },
-      roll:
-        roll && !salvaging
-          ? {
-              roll: roll.roll,
-              band: roll.band,
-              bandRange: CORE_ROLL_BANDS[roll.band].range,
-              bandLabel: coreRollBandLabel(roll.band),
-              bandSummary: coreMechanicRowText(roll.roll),
-              destructive: isDestructiveOutcome(roll.band)
-            }
-          : null,
+      table: rollTable,
+      roll: said !== null && !salvaging ? said.view : null,
       pushLog,
       salvage: salvaging
         ? {
@@ -538,13 +553,22 @@ export function useActionsDeck({
       applyRouted,
       nothingToApply,
       // A Failure has nothing to apply and nothing to read on: with no Push
-      // open it closes itself; any other result stays to be read, closed by Done.
+      // open it closes itself, but never over what a Push's Heat Check came to
+      // (a System lost, a Meltdown to confirm) nor on a table of the action's
+      // own, whose row is there to read; any other result stays to be read, closed by Done.
       // Used, an action that rolls nothing is done: the row says so (r8 A6).
       closesItself: noRoll
         ? activated
           ? playCopy('usedIt')
           : null
-        : nothingToApply && !pushOpen && !applyRouted && roll?.band === 'failure'
+        : nothingToApply &&
+            !pushOpen &&
+            !pushed &&
+            !pushing &&
+            !meltdown &&
+            !applyRouted &&
+            ownTable === null &&
+            roll?.band === 'failure'
           ? rolledSays
           : null,
       progressed: activated || roll !== null || salvageRoll !== null || applied,

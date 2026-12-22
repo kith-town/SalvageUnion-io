@@ -202,12 +202,15 @@ describe('the filter and Find', () => {
 })
 
 describe('lockReason', () => {
-  test('Destroyed, out of range, over the Heat Capacity, or nothing', () => {
+  test('Damaged, Destroyed, out of range, over the Heat Capacity, or nothing', () => {
     const ok = action('ok', 'Turn', 'EP', { range: ['Close'] })
     expect(lockReason(ok, 'Close', { current: 0, cap: 10 })).toBeNull()
     expect(lockReason(ok, 'Far', { current: 0, cap: 10 })).toBe('Out of Range at Far')
     expect(lockReason({ ...ok, condition: 'destroyed' }, 'Close', { current: 0, cap: 10 })).toBe(
       'Destroyed'
+    )
+    expect(lockReason({ ...ok, condition: 'damaged' }, 'Close', { current: 0, cap: 10 })).toBe(
+      'Damaged'
     )
     const hot = { ...ok, economy: { epCost: 1, heat: 3, maxUses: 0 } }
     expect(lockReason(hot, 'Close', { current: 9, cap: 10 })).toBe('Over the Heat Capacity')

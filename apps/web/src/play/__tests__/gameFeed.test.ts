@@ -21,6 +21,9 @@ describe('describeResolve', () => {
     )
     const rolled = { ...crush, activated: true, roll: { roll: 8, band: 'tough' as const } }
     expect(describeResolve('Rook', rolled)).toBe('Rook is resolving Crush: rolled 8, Tough Choice')
+    // An action's own table is not the Core Mechanic: no band is claimed for it.
+    const own = { ...rolled, roll: { ...rolled.roll, table: 'Escape Hatch' } }
+    expect(describeResolve('Rook', own)).toBe('Rook is resolving Crush: rolled 8')
     expect(describeResolve('Rook', { ...rolled, applied: true })).toBe(
       'Rook is resolving Crush: rolled 8, Tough Choice, applied'
     )
