@@ -99,6 +99,10 @@ const REFS: Record<string, { label: string; name: NameOf }> = {
     name: slug => resolveChassisRef(slug)?.name
   },
   classRef: { label: buildSheetCopy('logClass'), name: slug => resolveClass(slug)?.name },
+  originClassRef: {
+    label: buildSheetCopy('logOriginClass'),
+    name: slug => resolveClass(slug)?.name
+  },
   // A Mech's pattern by its name, never its id (r8 E6).
   sourcePattern: {
     label: buildSheetCopy('logPattern'),

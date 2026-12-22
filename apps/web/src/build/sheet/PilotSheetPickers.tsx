@@ -21,6 +21,7 @@ import {
   abilityTrainingCost
 } from '../../lib/rules/training'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import { libRulesCopy } from '../../messages/lib-rules'
 import type { UnitsStore } from '../../replica/units'
 import type { PilotSheetModel } from './pilotSheet.model'
 import type { PilotSheetActions } from './pilotSheetActions.model'
@@ -41,6 +42,7 @@ const BY_TREE = (a: { name: string }, b: { name: string }) =>
 
 /** Why an ability waits under Not yet, said on its row beside its price (r7 D5). */
 const NOT_YET_LABEL: Record<NotYet['why'], () => string> = {
+  'closed-tree': () => buildSheetCopy('notYetClosedTree'),
   'tree-order': () => buildSheetCopy('notYetTreeOrder'),
   advanced: () => buildSheetCopy('notYetAdvanced'),
   legendary: () => buildSheetCopy('notYetLegendary'),
@@ -68,7 +70,7 @@ export function PilotSheetPickers({
   store: UnitsStore
   /**
    * Play's Spend TP (r8 D4, `SPEND_TP_REFUSES_SHORT`): an ability the Pilot
-   * cannot afford is refused in the list; its Page's rule-breaking add is the
+   * cannot afford, or its class cannot learn, is refused in the list; its Page's rule-breaking add is the
    * house rule. Off, the sheet's Free Edit: every add stays free.
    */
   spendOnly?: boolean
@@ -105,15 +107,21 @@ export function PilotSheetPickers({
     (item: { name: string }) => notYet.has(nameToSlug(item.name)),
     [notYet]
   )
+  const isClosed = useCallback(
+    (item: { name: string }) => notYet.get(nameToSlug(item.name))?.why === 'closed-tree',
+    [notYet]
+  )
   const byTierNow = useCallback(
     (a: { name: string }, b: { name: string }) =>
       Number(isNotYet(a)) - Number(isNotYet(b)) ||
+      // Under Not yet, what the class can never learn comes last.
+      Number(isClosed(a)) - Number(isClosed(b)) ||
       (isNotYet(a)
         ? 0
         : (abilityTrainingCost(nameToSlug(a.name)) ?? 9) -
           (abilityTrainingCost(nameToSlug(b.name)) ?? 9)) ||
       BY_TREE(a, b),
-    [isNotYet]
+    [isNotYet, isClosed]
   )
   function toggleAbility(slug: string) {
     const price = bought.current.get(slug)
@@ -164,7 +172,9 @@ export function PilotSheetPickers({
               row: { label: why ? NOT_YET_LABEL[why.why]() : buildSheetCopy('tp'), value: price },
               ...(spendOnly && price > left
                 ? { refused: buildSheetCopy('costsTp', { cost: price, left }) }
-                : {})
+                : spendOnly && why?.why === 'closed-tree'
+                  ? { refused: libRulesCopy('closedToThisClass') }
+                  : {})
             }
           }}
           filter={

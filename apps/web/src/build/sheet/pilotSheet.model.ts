@@ -25,6 +25,7 @@ import type { ProvenanceLine, TreeTrack } from '../../components/index'
 import { trackForTree } from '../../components/index'
 import { resolveClass } from '../../lib/classRef'
 import { readReference } from '../../lib/readReference'
+import { hybridOrigin, openTrees } from '../../lib/rules/classTrees'
 import {
   grantedEquipment,
   pilotInventoryCapacity,
@@ -229,17 +230,13 @@ export function usePilotSheetModel({
   // every pilot rather than chosen, so they are never offered for selection.
   const abilityTrees = useMemo(() => {
     if (picker !== 'abilities') return null
-    const cls: ClassLike | undefined = SalvageUnionReference.Classes.getById(pilot.classRef)
+    const cls: ClassLike | undefined = resolveClass(pilot.classRef)
     if (!cls) return null
     const selectedTrees = SalvageUnionReference.Abilities.all()
       .filter(a => pilot.abilities.includes(getEntitySlug(a)))
       .map(a => a.tree)
-    const origin =
-      pilot.originClassRef === undefined
-        ? undefined
-        : SalvageUnionReference.Classes.getById(pilot.originClassRef)?.name
-    return new Set(treesFor(cls, true, selectedTrees, origin))
-  }, [picker, pilot.classRef, pilot.originClassRef, pilot.abilities])
+    return new Set(treesFor(cls, true, selectedTrees, hybridOrigin(pilot)))
+  }, [picker, pilot])
 
   /**
    * The Generic tree — EVERY pilot has all of it, so it is read from the
@@ -290,19 +287,11 @@ export function usePilotSheetModel({
         // The stored ref is an id, a name or a slug (`resolveClass`).
         const cls: ClassLike | undefined = resolveClass(pilot.classRef)
         if (!cls) return []
-        const origin =
-          pilot.originClassRef === undefined ? undefined : resolveClass(pilot.originClassRef)?.name
-        // The class's own trees, never its Advanced or Legendary ones, which
-        // show once taken from.
-        const trees = new Set(
-          treesFor(
-            cls,
-            false,
-            classAbilities.map(entry => entry.ability.tree),
-            origin
-          )
-        )
-        trees.delete(GENERIC_TREE)
+        // A Core class's own trees, never its Advanced or Legendary ones, which
+        // show once taken from. A Hybrid's are the two it borrows and its own
+        // (Core Book p.224): what the pilot is working through now.
+        const trees = new Set(cls.hybrid ? openTrees(pilot.classRef) : treesFor(cls, false, []))
+        if (cls.legendaryTree !== undefined) trees.delete(cls.legendaryTree)
         return SalvageUnionReference.Abilities.all()
           .filter(ability => trees.has(ability.tree) && !taken.has(ability.id))
           .map(ability => ({ slug: getEntitySlug(ability), ability, unlearned: true as const }))
@@ -310,7 +299,7 @@ export function usePilotSheetModel({
       [] as AbilityEntry[]
     )
     return groupAbilityTrees([...classAbilities, ...unlearned])
-  }, [classAbilities, pilot.classRef, pilot.originClassRef])
+  }, [classAbilities, pilot.classRef])
 
   /** Slugs that resolved to no SRD ability — rendered as bare fallback rows. */
   const unresolvedAbilities = pilot.abilities.filter(

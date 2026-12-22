@@ -52,6 +52,15 @@ describe('logChanges', () => {
     expect(changes[0]?.fields.map(f => f.field)).toEqual(['systems', 'chassisRef'])
   })
 
+  test('names the class a Hybrid came from, never its slug', () => {
+    const log = texts([
+      row({ _id: 'op3:originClassRef', field: 'originClassRef', before: null, after: 'engineer' })
+    ])
+    expect(log.flat().join()).toContain('Came from')
+    expect(log.flat().join()).toContain('Engineer')
+    expect(log.flat().join()).not.toContain('engineer')
+  })
+
   test('counts repeats: one of two taken off is one removed', () => {
     expect(
       texts([

@@ -146,10 +146,17 @@ describe('classChangePatch', () => {
     expect(patch.originClassRef).toBe(idOf('Hacker'))
   })
 
-  it('leaves the origin unset when it can be derived', () => {
-    // No answer given: derivation covers it, so nothing is stored.
+  it('leaves the origin unset when neither says', () => {
     const patch = classChangePatch(all(), idOf('Cyborg'), undefined)
     expect(patch.originClassRef).toBeUndefined()
+  })
+
+  it('records the Core class being left, unless the player answered', () => {
+    const [to, from] = [idOf('Fabricator'), idOf('Engineer')]
+    expect(classChangePatch(all(), to, undefined, from).originClassRef).toBe(from)
+    expect(classChangePatch(all(), to, idOf('Hacker'), from).originClassRef).toBe(idOf('Hacker'))
+    // A class that cannot reach it is no origin.
+    expect(classChangePatch(all(), to, undefined, idOf('Scout')).originClassRef).toBeUndefined()
   })
 
   it('clears the origin when moving to a Core class', () => {

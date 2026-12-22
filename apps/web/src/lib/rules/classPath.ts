@@ -241,20 +241,26 @@ export function classPathConsequence(
  * and whose origin did not — the unknown-origin state this field exists to
  * prevent.
  *
- * `originClassRef` is an OVERRIDE, so it is written only when the origin cannot
- * be derived and the player answered. Moving to a Core class clears it: a pilot
- * who is not a hybrid has no origin to record.
+ * `originClassRef` is the player's answer where they were asked, else the Core
+ * class being left: known now, and only guessed at from the abilities later
+ * (`hybridOrigin`, for the pilots changed before it was kept). Moving to
+ * a Core class clears it: a pilot who is not a hybrid has no origin to record.
  */
 export function classChangePatch(
   allClasses: readonly RefClass[],
   pendingRef: string,
-  answeredOrigin: string | undefined
+  answeredOrigin: string | undefined,
+  /** The class being left, by id. */
+  from?: string
 ): { classRef: string; originClassRef?: string | undefined } {
   const pending = allClasses.find(c => c.id === pendingRef)
   if (pending === undefined || !isBaseAdvancedClass(pending)) {
     return { classRef: pendingRef, originClassRef: undefined }
   }
-  return { classRef: pendingRef, originClassRef: answeredOrigin }
+  if (answeredOrigin !== undefined || from === undefined)
+    return { classRef: pendingRef, originClassRef: answeredOrigin }
+  const implied = classPathConsequence(allClasses, from, pendingRef)?.impliedOrigin
+  return { classRef: pendingRef, originClassRef: allClasses.find(c => c.name === implied)?.id }
 }
 
 /**

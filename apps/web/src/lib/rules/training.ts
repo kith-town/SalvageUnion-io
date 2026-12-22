@@ -8,6 +8,8 @@
  */
 
 import { enrichPilotSnapshot, evaluateSoftWarnings } from 'salvageunion-reference/rules'
+import { libRulesCopy } from '../../messages/lib-rules'
+import { inClosedTree } from './classTrees'
 
 const TRAINING_COST = { core: 1, advanced: 2, legendary: 3 } as const
 
@@ -19,7 +21,8 @@ export function abilityTrainingCost(slug: string): number | null {
 
 /**
  * What the book asks before `slug` is trained that this pilot has not met:
- * the advisory lines adding it would newly raise (tree order, the Advanced and
+ * a tree its class cannot learn from, then the advisory lines adding it would
+ * newly raise (tree order, the Advanced and
  * Legendary bars, the ability cap), in the words the confirm uses. Empty when
  * the add breaks nothing, or the pilot already has it.
  */
@@ -32,24 +35,27 @@ export function abilityRequirementsUnmet(
   const after = enrichPilotSnapshot({ ...pilot, abilities: [...pilot.abilities, slug] })
   const context = { entityType: 'pilot' as const }
   const already = new Set(evaluateSoftWarnings(before, before, context).map(w => w.message))
-  return evaluateSoftWarnings(before, after, context)
+  const raised = evaluateSoftWarnings(before, after, context)
     .map(w => w.message)
     .filter(message => !already.has(message))
+  return inClosedTree(pilot.classRef, slug)
+    ? [libRulesCopy('closedToThisClass'), ...raised]
+    : raised
 }
 
 /**
  * Why `slug` is not one to learn now (r7 D5, Core Book p.224): the book's first
- * bar it has not met (its tree's order, the Advanced or Legendary bar, the one
+ * bar it has not met (a tree closed to its class, its tree's order, the Advanced or Legendary bar, the one
  * Legendary, the ability cap), else too few Training Points to pay. Null when
  * it can be learned now, is already learned, or no tree prices it. A reason,
  * never a gate, but for Training Points from Play's Spend TP (r8 D4,
  * `SPEND_TP_REFUSES_SHORT`), where only the rule-breaking add learns it.
  */
 export type NotYet =
-  | { why: 'tree-order' | 'advanced' | 'legendary' | 'one-legendary' | 'cap' }
+  | { why: 'closed-tree' | 'tree-order' | 'advanced' | 'legendary' | 'one-legendary' | 'cap' }
   | { why: 'tp'; cost: number }
 
-const NOT_YET_BY_CODE: Record<string, Exclude<NotYet['why'], 'tp'>> = {
+const NOT_YET_BY_CODE: Record<string, Exclude<NotYet['why'], 'tp' | 'closed-tree'>> = {
   ABILITY_TREE_ORDER: 'tree-order',
   ADVANCED_ABILITY_PREREQUISITE: 'advanced',
   LEGENDARY_ABILITY_PREREQUISITE: 'legendary',
@@ -63,6 +69,7 @@ export function abilityNotYet(
 ): NotYet | null {
   const cost = abilityTrainingCost(slug)
   if (cost === null || pilot.abilities.includes(slug)) return null
+  if (inClosedTree(pilot.classRef, slug)) return { why: 'closed-tree' }
   const before = enrichPilotSnapshot(pilot)
   const after = enrichPilotSnapshot({ ...pilot, abilities: [...pilot.abilities, slug] })
   const context = { entityType: 'pilot' as const }

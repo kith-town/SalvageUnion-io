@@ -32,7 +32,7 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import type { CSSProperties, ReactNode } from 'react'
 import { lazy, Suspense, useState } from 'react'
 import { Badge, Button, Field, Toggle, tokens } from '../../components/index'
-import { resolveClassName } from '../../lib/classRef'
+import { resolveClass, resolveClassName } from '../../lib/classRef'
 import { classChangePatch } from '../../lib/rules/classPath'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { selectableClasses } from '../wizard/classOptions.model'
@@ -194,7 +194,9 @@ export function PilotIdentityPanel({
   const [classPickerOpen, setClassPickerOpen] = useState(false)
   // Class picker holds a pending selection until confirmed (destructive-ish:
   // it re-homes the pilot's class; abilities are intentionally kept).
-  const [pendingClass, setPendingClass] = useState<string>(pilot.classRef)
+  // The stored ref may be an id, a name or a slug; the picker speaks ids.
+  const classId = resolveClass(pilot.classRef)?.id ?? pilot.classRef
+  const [pendingClass, setPendingClass] = useState<string>(classId)
   // Only set when the destination is a hybrid this pilot cannot reach, so the
   // origin cannot be derived and the player has to name it.
   const [answeredOrigin, setAnsweredOrigin] = useState<string | undefined>(undefined)
@@ -227,18 +229,18 @@ export function PilotIdentityPanel({
   }
 
   function openClassPicker() {
-    setPendingClass(pilot.classRef)
+    setPendingClass(classId)
     setAnsweredOrigin(undefined)
     setClassPickerOpen(true)
   }
 
   function confirmClass() {
-    if (pendingClass && pendingClass !== pilot.classRef) {
+    if (pendingClass && pendingClass !== classId) {
       // ONE patch. `patchPilot` routes any patch containing `classRef` through
       // the soft-warning confirm, so writing the origin separately would either
       // slip past that gate or leave a pilot whose class moved and whose origin
       // did not — the unknown-origin state the field exists to prevent.
-      patch?.(classChangePatch(allClasses, pendingClass, answeredOrigin))
+      patch?.(classChangePatch(allClasses, pendingClass, answeredOrigin, classId))
     }
     setClassPickerOpen(false)
   }
@@ -398,7 +400,7 @@ export function PilotIdentityPanel({
         <Suspense fallback={null}>
           <ClassPathPicker
             allClasses={allClasses}
-            currentClassRef={pilot.classRef}
+            currentClassRef={classId}
             pendingClassRef={pendingClass}
             abilities={pilot.abilities}
             onSelect={setPendingClass}
@@ -412,7 +414,7 @@ export function PilotIdentityPanel({
             <Button
               variant="primary"
               size="compact"
-              disabled={!pendingClass || pendingClass === pilot.classRef}
+              disabled={!pendingClass || pendingClass === classId}
               onClick={confirmClass}
             >
               {buildSheetCopy('changeClass')}

@@ -87,18 +87,11 @@ export const PilotSchema = z
      * `salvageunion-reference` — never at another row — so it creates no
      * relationship between two records and there is nothing to keep in sync.
      *
-     * **An override, not the record of truth.** The origin is normally DERIVED
-     * from the trees the pilot holds abilities in, and that derivation is
-     * reliable rather than a guess: advancing legally takes 6 Core abilities —
-     * 3 in the gate tree, which the hybrid grants and so proves nothing, plus 3
-     * more that only the origin's own trees can supply. So this field stays
-     * absent for the ordinary pilot and is written only when the player answers
-     * a disambiguation, which is the case derivation cannot cover: a pilot with
-     * no abilities yet, one holding only trees the hybrid grants anyway, or a
-     * free-edited pilot whose trees point two ways at once.
-     *
-     * Absent reads as "derive it". It deliberately CANNOT be backfilled: unlike
-     * `seedRef`, no stored value implies it.
+     * Written by the class change: the Core class being left, or the player's
+     * answer where that class cannot reach the Hybrid. Absent on a pilot changed
+     * before it was kept, which reads as "derive it" from the trees the pilot
+     * holds abilities in (`hybridOrigin`). It deliberately CANNOT be
+     * backfilled: unlike `seedRef`, no stored value implies it.
      */
     originClassRef: z.string().optional(),
 

@@ -43,6 +43,7 @@ import {
   resolvePool,
   resolveSystemRef
 } from 'salvageunion-reference/rules'
+import { resolveClass } from '../classRef'
 import { SITE_URL } from '../constants'
 import { itemHref } from '../entityHref'
 import { loadoutSlots } from '../patterns/patterns'
@@ -354,7 +355,7 @@ export function pilotToFoundry(
   crawler: Pick<Crawler, 'techLevel'> | null
 ): FoundryActor {
   const { statInput, maxHP, maxAP } = pilotMaxima(pilot, crawler)
-  const pilotClass = SalvageUnionReference.Classes.getBySlug(pilot.classRef)
+  const pilotClass = resolveClass(pilot.classRef)
   const items = [
     ...pilot.abilities.map(abilityItem),
     ...pilot.equipment.map(slug => equipmentItem(slug, pilot, crawler))

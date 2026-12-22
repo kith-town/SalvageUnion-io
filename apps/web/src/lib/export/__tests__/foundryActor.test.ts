@@ -168,6 +168,11 @@ describe('a pilot as a Foundry Pilot', () => {
     })
   })
 
+  test('the class is found however the record stores it: by slug or by id', () => {
+    const id = SalvageUnionReference.Classes.getByName('Engineer')?.id ?? ''
+    expect(pilotToFoundry({ ...pilot, classRef: id }, null).system.class).toBe('Engineer')
+  })
+
   test('HP and AP are the derived pools, current over max', () => {
     expect(actor.system.hp).toEqual({ value: 7, max: 10 })
     expect(actor.system['ability-points']).toEqual({ value: 5, max: 5 })
