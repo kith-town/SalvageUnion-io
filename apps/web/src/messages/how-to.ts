@@ -238,6 +238,7 @@ export const HOW_TO: HowTo = {
       site: 'SalvageUnion.io',
       keeps: [
         'Your Pilots, Mechs and Union Crawlers',
+        'The Campaign’s invite link, and removing a player',
         'The Campaign’s crew, encounters and notes',
         'The rules reference'
       ],
@@ -249,11 +250,12 @@ export const HOW_TO: HowTo = {
         sign: 'Stop Sign',
         where:
           'the red button at the lower left of every page of your Campaign, in Play, and on your sheets in one',
-        told: 'Everyone’s screen says so, and so does the Campaign’s Discord channel if it has one.',
+        told: 'Every open page of the Campaign says so, and so does its Discord channel if it has one.',
         action: { label: 'Open your Campaigns', href: CAMPAIGNS }
       }),
       notes: [
         '**Take the time you need.** You or your Mediator press “Resume play” when everyone’s ready.',
+        '**No Discord?** Somebody who doesn’t have the Campaign open won’t see it, so say out loud that you’re stopping.',
         '**Offline?** The Stop Sign can’t reach the others without a connection, so say it out loud.',
         'Based on the [X-Card](https://tinyurl.com/x-card-rpg) by John Stavropoulos.'
       ]
