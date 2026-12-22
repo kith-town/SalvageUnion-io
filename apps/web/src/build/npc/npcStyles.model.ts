@@ -87,3 +87,21 @@ export const HINT = {
 
 /** The name field: the one page a template opens onto focuses it (WizShell's `focusId`, r6 B3). */
 export const NPC_NAME_ID = 'npc-name'
+
+/** The phone modal's body: the gutter and rhythm the wide column gets from the page. */
+export const MODAL_BODY = {
+  ...COLUMN,
+  padding: tokens.space[20]
+} satisfies CSSProperties
+
+export const FIELD_ROW = {
+  alignItems: 'stretch',
+  display: 'flex',
+  gap: tokens.space[8]
+} satisfies CSSProperties
+
+/**
+ * The breakpoint the NPC designer's two columns start at (`styles/npc.css`).
+ * Below it the crew slot form opens in a full-height modal (§5).
+ */
+export const WIDE_QUERY = tokens.widthAtLeast('md')

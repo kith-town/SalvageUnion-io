@@ -26,7 +26,6 @@ import { slotKey } from 'game-domain/links/linkRules'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Npc } from 'game-domain/schemas/npc'
 import { NpcSchema } from 'game-domain/schemas/npc'
-import type { CSSProperties } from 'react'
 import { useMemo, useState } from 'react'
 import { nameToSlug } from 'salvageunion-reference'
 import { FieldError, Grid } from '../../components/app'
@@ -43,7 +42,6 @@ import {
   SlabSection,
   Textarea,
   toast,
-  tokens,
   useMediaQuery
 } from '../../components/index'
 import { UnitRow } from '../../components/shared/UnitRow'
@@ -78,28 +76,23 @@ import { rowAppId } from '../sheet/readOnlySheetStore.model'
 import { RollTableButton } from '../wizard/RollTableButton'
 import { assignedCrewControls, unassignCrew } from './assignedCrewControls.model'
 import { NpcCard } from './NpcCard'
-import { CAPS, CAPS_LABEL, COLUMN, COLUMNS, HINT, LIST, NOTE, PENCIL, ROW } from './npcStyles.model'
-
-/**
- * The breakpoint the NPC designer's two columns start at (`styles/npc.css`).
- * Below it the crew slot form opens in a full-height modal (§5).
- */
-const WIDE_QUERY = tokens.widthAtLeast('md')
+import {
+  CAPS,
+  CAPS_LABEL,
+  COLUMN,
+  COLUMNS,
+  FIELD_ROW,
+  HINT,
+  LIST,
+  MODAL_BODY,
+  NOTE,
+  PENCIL,
+  ROW,
+  WIDE_QUERY
+} from './npcStyles.model'
 
 /** The Game rule, said where an assignment would be made (D7). */
 const GAME_RULE = npcCopy('gameRule')
-
-/** The phone modal's body: the gutter and rhythm the wide column gets from the page. */
-const MODAL_BODY = {
-  ...COLUMN,
-  padding: tokens.space[20]
-} satisfies CSSProperties
-
-const FIELD_ROW = {
-  alignItems: 'stretch',
-  display: 'flex',
-  gap: tokens.space[8]
-} satisfies CSSProperties
 
 type CrewBoardProps = {
   /** `&crawler=<id>` — the crawler being crewed, when the route names one. */
@@ -547,11 +540,13 @@ function SlotPanel({
               {table && (
                 <RollTableButton
                   table={table}
+                  replaces={value}
                   ariaLabel={npcCopy('rollOnTheTable', { name: choice.name, table })}
                   onRoll={rolled => {
                     set(rolled)
                     setAnnouncement(`Rolled: ${rolled}`)
                   }}
+                  onRestore={set}
                 />
               )}
             </div>

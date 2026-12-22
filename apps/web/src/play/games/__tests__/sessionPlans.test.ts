@@ -31,4 +31,10 @@ describe('the plans a recap names', () => {
     expect(plans.last).toContain('The Gulch')
     expect(plans.next).toContain('Toll gate')
   })
+
+  test('a plan with no day yet never stands in front of a dated one', () => {
+    const later = { title: 'Some day' }
+    expect(sessionPlans([{}, later, TOLL], [], '2026-11-23', null).next).toContain(TOLL.title)
+    expect(sessionPlans([later], [], '2026-11-23', null).next).toBe('Some day')
+  })
 })

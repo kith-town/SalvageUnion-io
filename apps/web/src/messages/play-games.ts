@@ -267,6 +267,7 @@ export const playGamesCopy = messages({
   nextSession: 'Next session',
   sessionNumber: 'Session {n}',
   sessionDay: 'Day',
+  playersSeeTheDay: 'Players see the day as the next session, never the title or the note.',
   sessionTitle: 'Title',
   sessionPrivateNote: 'Private note',
   addSession: '+ Add a session plan',

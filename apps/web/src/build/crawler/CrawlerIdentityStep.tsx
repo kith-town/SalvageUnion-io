@@ -59,6 +59,7 @@ export function CrawlerIdentityStep({
         labelAction={
           <RollTableButton
             table={CRAWLER_NAME_TABLE}
+            replaces={name}
             onRoll={next => onChange({ name: next })}
             _deps={_deps}
           />

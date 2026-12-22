@@ -182,19 +182,31 @@ export function sessionDaysFrom(plan: GamePlan, from: string, most = 5): string[
     .slice(0, most)
 }
 
+/** The day before a day. */
+function dayBefore(day: string): string {
+  return new Date(Date.parse(day) - 86_400_000).toISOString().slice(0, 10)
+}
+
 /**
  * The plan once the table has played on `day` (r8 B8, MD8-23): the plan it
- * played is marked, the latest not yet played whose day has come, else the
- * first not played with no day. A plan dated after `day` is never guessed at.
- * Null when there is none to mark.
+ * played, the one Mediate showed, is marked. That is the latest not yet played
+ * whose day is `day` or, past midnight, the day before; else, where no plan
+ * left has a day to come, the first with no day; else the latest whose day has
+ * passed. A plan dated after `day` is never guessed at. One with no day is left
+ * alone when the session was a `restart`, the same evening's play going on: it
+ * is for next time, and so is one the table skipped. Null when there is none to mark.
  */
-export function markPlayed<P extends GamePlan>(plan: P, day: string): P | null {
+export function markPlayed<P extends GamePlan>(plan: P, day: string, restart = false): P | null {
   const open = plan.sessions.filter(session => session.played === undefined)
   const due = open
     .filter(session => session.date !== undefined && session.date <= day)
     .sort((a, b) => String(a.date).localeCompare(String(b.date)))
     .at(-1)
-  const played = due ?? open.find(session => session.date === undefined)
+  const today = due?.date !== undefined && due.date >= dayBefore(day)
+  const toCome = open.some(session => session.date !== undefined && session.date > day)
+  const undated = toCome ? undefined : open.find(session => session.date === undefined)
+  if (restart && !today) return null
+  const played = today ? due : (undated ?? due)
   if (played === undefined) return null
   return {
     ...plan,

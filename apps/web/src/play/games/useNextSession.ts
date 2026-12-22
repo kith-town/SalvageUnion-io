@@ -31,6 +31,9 @@ function named(session: PlannedSession): string | null {
   return session.date ? formatDay(session.date) : null
 }
 
+/** Sorts after every day the planner takes. */
+const NO_DAY = '9999-12-31'
+
 /** The next and last plans, pure: `today` and `playedOn` are days (`YYYY-MM-DD`). */
 export function sessionPlans(
   sessions: readonly PlannedSession[],
@@ -43,7 +46,11 @@ export function sessionPlans(
     day !== undefined && (day < today || (day === today && playedToday))
   // A plan the room marked played (r8 B8) has passed, whatever its day.
   const over = (s: PlannedSession) => s.played !== undefined || passed(s.date)
-  const upcoming = sessions.find(s => !over(s))
+  // By its day; one with no day yet comes after every one that has it, as Prep lists them.
+  const upcoming = sessions
+    .filter(s => !over(s))
+    .sort((a, b) => (a.date ?? NO_DAY).localeCompare(b.date ?? NO_DAY))
+    .at(0)
   const past = sessions
     .filter(over)
     .sort((a, b) => String(a.played ?? a.date).localeCompare(String(b.played ?? b.date)))

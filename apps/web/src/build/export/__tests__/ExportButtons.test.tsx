@@ -11,8 +11,9 @@
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import type { Npc } from 'game-domain/schemas/npc'
 import { useState } from 'react'
-import { FIXTURE_NOW, pilotFixture } from '../../../components/__tests__/fixtures'
+import { FIXTURE_NOW, mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
 import { toast } from '../../../components/index'
 import type { ExportBundle } from '../../../lib/schemas/exportBundle'
 import { resetStores } from '../../../replica/__tests__/resetStores'
@@ -172,6 +173,37 @@ describe('BackupMenu — Import', () => {
     ).toEqual(['Imported'])
   })
 
+  test('an NPC is counted, beside a sheet that was here already', async () => {
+    const held = await useUnits.getState().adopt('pilot', pilotFixture({ id: 'p1', name: 'Rook' }))
+    const npc: Npc = {
+      id: 'n-file',
+      schemaVersion: 1,
+      name: 'Kessler',
+      hitPoints: 9,
+      damageType: 'HP',
+      actions: [],
+      traits: [],
+      createdAt: FIXTURE_NOW,
+      updatedAt: FIXTURE_NOW
+    }
+    const bundle: ExportBundle = {
+      schemaVersion: 2,
+      exportedAt: FIXTURE_NOW,
+      entities: { pilots: [held], mechs: [], crawlers: [], npcs: [npc] },
+      softLinks: [],
+      mechPatterns: [],
+      encounterNpcs: []
+    }
+    render(<Backups />)
+    choose(JSON.stringify(bundle))
+    await waitFor(() =>
+      expect(lines().map(t => t.title)).toContain(
+        'Import complete: 1 NPC added. What was already here stayed as it is.'
+      )
+    )
+    toast.dismiss()
+  })
+
   test('the menu is named in words, Backups (r4 E20)', () => {
     render(<Backups />)
     expect(screen.getByRole('button', { name: 'Backups: import and export' }).textContent).toBe(
@@ -197,12 +229,83 @@ describe('BackupMenu — Import', () => {
     await waitFor(() =>
       expect(
         lines().some(
-          t => t.title === 'Nothing to import: every sheet in that backup is already here.'
+          t =>
+            typeof t.title === 'string' &&
+            t.title.startsWith('Nothing added: everything in that backup is already here') &&
+            t.title.endsWith('To bring back the backup’s version, delete yours first.')
         )
       ).toBe(true)
     )
     toast.dismiss()
     expect(useUnits.getState().list('pilot')).toHaveLength(1)
+  })
+
+  test('a backup that only puts a link back says so', async () => {
+    const pilot = await useUnits.getState().adopt('pilot', pilotFixture({ id: 'p1', name: 'Rook' }))
+    const mech = await useUnits.getState().adopt('mech', mechFixture({ id: 'm1', name: 'Mule' }))
+    const bundle: ExportBundle = {
+      schemaVersion: 2,
+      exportedAt: FIXTURE_NOW,
+      entities: { pilots: [pilot], mechs: [mech], crawlers: [], npcs: [] },
+      softLinks: [
+        {
+          id: 'l1',
+          type: 'mech-to-pilot',
+          from: { type: 'mech', id: 'm1' },
+          to: { type: 'pilot', id: 'p1' }
+        }
+      ],
+      mechPatterns: [],
+      encounterNpcs: []
+    }
+    render(<Backups />)
+    choose(JSON.stringify(bundle))
+    await waitFor(() =>
+      expect(lines().map(t => t.title)).toContain(
+        'Import complete: 1 link between sheets added. What was already here stayed as it is.'
+      )
+    )
+    toast.dismiss()
+    // The link has a new id now, and is still the same link.
+    choose(JSON.stringify(bundle))
+    await waitFor(() =>
+      expect(lines().some(t => String(t.title).startsWith('Nothing added'))).toBe(true)
+    )
+    toast.dismiss()
+  })
+
+  test('an import never undoes an assignment made since the backup', async () => {
+    const store = useUnits.getState()
+    const [p1, p2] = [
+      await store.adopt('pilot', pilotFixture({ id: 'p1', name: 'Rook' })),
+      await store.adopt('pilot', pilotFixture({ id: 'p2', name: 'Wren' }))
+    ]
+    const mech = await store.adopt('mech', mechFixture({ id: 'm1', name: 'Mule' }))
+    const from = { type: 'mech' as const, id: 'm1' }
+    const type = 'mech-to-pilot' as const
+    await store.adopt('softLink', { id: 'now', type, from, to: { type: 'pilot', id: 'p2' } })
+    const bundle: ExportBundle = {
+      schemaVersion: 2,
+      exportedAt: FIXTURE_NOW,
+      entities: { pilots: [p1, p2], mechs: [mech], crawlers: [], npcs: [] },
+      softLinks: [{ id: 'then', type, from, to: { type: 'pilot', id: 'p1' } }],
+      mechPatterns: [],
+      encounterNpcs: []
+    }
+    render(<Backups />)
+    choose(JSON.stringify(bundle))
+    await waitFor(() =>
+      expect(lines().map(t => t.title)).toContain(
+        'Nothing added: the sheets in that backup are already here. Some assignments in it were not put back: those sheets are assigned to others, or are in different places, now.'
+      )
+    )
+    expect(
+      useUnits
+        .getState()
+        .list('softLink')
+        .map(l => l.to.id)
+    ).toEqual(['p2'])
+    toast.dismiss()
   })
 
   test('a file that is not a backup is refused on screen, and nothing is written', async () => {

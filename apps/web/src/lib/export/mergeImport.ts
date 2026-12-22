@@ -1,9 +1,13 @@
 import type { EntityKind, EntityTable } from 'game-domain/entityKinds'
+import { conflictingLinks, sameLink } from 'game-domain/links/linkRules'
 import type { EncounterNpc } from 'game-domain/schemas/encounterNpc'
 import type { MechPattern } from 'game-domain/schemas/pattern'
 import type { EncounterNpcCreateInput, MechPatternCreateInput } from '../../replica/collections'
 import { usePatterns, useTray } from '../../replica/collections'
+import { RoomDeclined } from '../../replica/roomSocket'
 import type { CreateInput, EntityForType, EntityType } from '../../replica/types'
+import { DEFECT_REFUSAL } from '../../rooms/refusal'
+import { LinkRefused } from '../links/linkRefused'
 import type { ExportBundle } from '../schemas/exportBundle'
 
 /**
@@ -55,6 +59,8 @@ export type MergeSummary = {
   }
   remappedLinks: number
   skippedDuplicates: number
+  /** Links not put back: an end is assigned elsewhere now, or the two are in different places. */
+  linksLeft: number
   /** The first sheet it added (pilot, mech or crawler), for the toast's Open (r5 C12). */
   first?: { type: 'pilot' | 'mech' | 'crawler'; id: string; name: string }
 }
@@ -129,7 +135,8 @@ export async function mergeImport(
       encounterNpcs: 0
     },
     remappedLinks: 0,
-    skippedDuplicates: 0
+    skippedDuplicates: 0,
+    linksLeft: 0
   }
 
   /**
@@ -180,15 +187,37 @@ export async function mergeImport(
       continue
     }
 
+    // Drawn again since the backup, or put back by an earlier import: the id is new, the link is not.
+    const ends = { ...link, from: { ...link.from, id: newFromId }, to: { ...link.to, id: newToId } }
+    const held = entityStore.list('softLink')
+    if (held.some(l => sameLink(l, ends))) {
+      summary.skippedDuplicates++
+      continue
+    }
+    // One of its ends is assigned elsewhere now, and that stays.
+    if (conflictingLinks(held, ends).length > 0) {
+      summary.linksLeft++
+      continue
+    }
+
     const wasRemapped = newFromId !== link.from.id || newToId !== link.to.id
     if (wasRemapped) summary.remappedLinks++
 
-    const { id: _id, createdAt: _ca, ...rest } = link
-    await entityStore.create('softLink', {
-      ...rest,
-      from: { ...link.from, id: newFromId },
-      to: { ...link.to, id: newToId }
-    })
+    const { id: _id, createdAt: _ca, ...rest } = ends
+    try {
+      await entityStore.create('softLink', rest)
+    } catch (error) {
+      // Its ends are in different places now (a copy is on the Shelf, the other in a Campaign),
+      // or the Campaign's room says no: the rest of the backup still comes in.
+      const refused =
+        error instanceof LinkRefused ||
+        (error instanceof RoomDeclined && error.message !== DEFECT_REFUSAL)
+      if (refused) {
+        summary.linksLeft++
+        continue
+      }
+      throw error
+    }
     summary.created.softLinks++
   }
 

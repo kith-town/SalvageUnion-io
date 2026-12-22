@@ -15,9 +15,21 @@ export const buildExportCopy = messages({
   importFailed:
     'The import did not finish. Some of it may be here already, and trying again adds another copy: look before you do.',
   backupFailed: 'The backup could not be downloaded. Try again.',
-  importCompleteOne: 'Import complete: {count} sheet added.',
-  importCompleteMany: 'Import complete: {count} sheets added.',
-  importAlreadyHere: 'Nothing to import: every sheet in that backup is already here.',
+  importComplete: 'Import complete: {added} added.',
+  importSomeHere: 'What was already here stayed as it is.',
+  oneSheet: '{count} sheet',
+  manySheets: '{count} sheets',
+  oneNpc: '{count} NPC',
+  manyNpcs: '{count} NPCs',
+  onePattern: '{count} Pattern',
+  manyPatterns: '{count} Patterns',
+  oneLink: '{count} link between sheets',
+  manyLinks: '{count} links between sheets',
+  importNothingNew: 'Nothing added: the sheets in that backup are already here.',
+  importLinksLeft:
+    'Some assignments in it were not put back: those sheets are assigned to others, or are in different places, now.',
+  importAlreadyHere:
+    'Nothing added: everything in that backup is already here, and an import never changes a sheet you have. To bring back the backup’s version, delete yours first.',
   openImported: 'Open {name}',
   backups: 'Backups: import and export',
   backupsMenu: 'Backups'

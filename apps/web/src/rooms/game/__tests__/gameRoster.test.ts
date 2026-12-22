@@ -185,7 +185,7 @@ describe('a plan saved from two screens', () => {
     const { room } = table()
     const plan = { ...typed('Notes.'), sessions: [{ id: 's1', date: '2026-12-01', note: '' }] }
     room.plan.write(MEDIATOR, plan, AT)
-    room.plan.markPlayed('2026-12-01', AT + 1)
+    room.plan.markPlayed('2026-12-01', { startedAt: AT, lastPlayed: AT }, AT + 1)
     const next = { ...plan, notes: 'More.' }
     expect(room.plan.write(MEDIATOR, next, AT + 2, { was: [planVersion(plan)] })).toBeNull()
     expect(room.plan.read(MEDIATOR).sessions[0]?.played).toBe('2026-12-01')

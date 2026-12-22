@@ -57,7 +57,12 @@ export function MechFlavorStep({
         placeholder={placeholder}
         onEnter={onEnter}
         labelAction={
-          <RollTableButton table={MECH_ROLL_TABLE_NAMES[field]} onRoll={onChange} _deps={_deps} />
+          <RollTableButton
+            table={MECH_ROLL_TABLE_NAMES[field]}
+            replaces={value}
+            onRoll={onChange}
+            _deps={_deps}
+          />
         }
       />
       {note && <p style={noteStyle}>{note}</p>}

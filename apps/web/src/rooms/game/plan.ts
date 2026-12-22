@@ -22,6 +22,7 @@ import {
   sessionDaysFrom
 } from 'game-domain/schemas/gamePlan'
 import { planVersion } from '../../lib/games/planVersion'
+import type { PlayedSession } from './session'
 import type { GameStore } from './store'
 import { fromJson } from './store'
 
@@ -30,6 +31,15 @@ import { fromJson } from './store'
  * send it again only after a long evening's prep on another.
  */
 const LANDED_KEPT = 1000
+
+/** A session started this soon after an evening ended is that evening’s, started again: a game after lunch is the next. */
+const RESTART_MS = 30 * 60 * 1000
+
+/** Unless nobody had played for this long: the End was yesterday's, pressed late. */
+const STALE_MS = 10 * 60 * 60 * 1000
+
+/** An evening that played a plan. */
+type Evening = { playedAt: number; endedAt: number }
 
 export class GamePlanStore {
   constructor(private readonly store: GameStore) {}
@@ -98,10 +108,20 @@ export class GamePlanStore {
   /**
    * The group session ended on `day` (r8 B8): the plan the table played is
    * marked played (`markPlayed`), so the next plan is the next session.
+   * `endedAt` is when the table got up: the End, or an idle session's last play.
    */
-  markPlayed(day: string, at: number): void {
-    const marked = markPlayed(this.stored(), day)
+  markPlayed(day: string, session: PlayedSession, endedAt: number, at = endedAt): void {
+    const before = this.lastEvening()
+    const restart =
+      before !== null &&
+      session.startedAt - before.endedAt < RESTART_MS &&
+      session.startedAt - before.playedAt < STALE_MS
+    const marked = markPlayed(this.stored(), day, restart)
     if (marked !== null) this.keep(marked, at)
+    // Only an evening that played a plan: a trial start before it takes nothing from the next.
+    // A roll's time is its device's clock, which can run ahead of the room's.
+    if (marked !== null || restart)
+      this.noteEvening({ playedAt: Math.min(session.lastPlayed, endedAt), endedAt })
   }
 
   /** The session days from `from` on, for any member: the days and nothing else. */
@@ -123,6 +143,21 @@ export class GamePlanStore {
          values ('plan-kept', 'planKept', ?, 'plan', ?, 0)`,
       JSON.stringify(landed),
       actor
+    )
+  }
+
+  /** When the last evening that played a plan was last played and ended, or null before the first. */
+  private lastEvening(): Evening | null {
+    const row = this.store.rows("select after from change_log where field = 'planSession'")[0]
+    return row === undefined ? null : fromJson<Evening>(row.after)
+  }
+
+  /** Kept beside the plan, not in it, so an earlier build still reads the plan; at 0, as above. */
+  private noteEvening(evening: Evening): void {
+    this.store.rows(
+      `insert or replace into change_log (id, field, after, source, actor_id, ts)
+         values ('plan-session', 'planSession', ?, 'plan', null, 0)`,
+      JSON.stringify(evening)
     )
   }
 

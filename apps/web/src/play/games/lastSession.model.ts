@@ -9,7 +9,8 @@
  * accident) never replaces one that has some. Nor does play with no group
  * session around it, once a group session holds some (r5 A10): Mediate opened
  * for a moment, a roll or a hand over after the session ended, waits for the
- * next session, as play before Start does.
+ * next session, as play before Start does. The Mediator's message to the table
+ * is not play on its own: it never replaces a recap, and is listed in one.
  */
 
 import type { TableEvent, TableEventKind } from '../../rooms/game/events'
@@ -28,16 +29,20 @@ export type SessionRecord = {
   changes: number
 }
 
-/** Who is at the table and who runs it: said on the page, but not play. */
+/** Who is at the table, who runs it, and what they tell it: said on the page, but not play. */
 const NOT_PLAY: ReadonlySet<TableEventKind> = new Set([
   'session',
   'join',
   'leave',
   'role',
-  'assign'
+  'assign',
+  'alert',
+  'withdrawn'
 ])
 
-const isPlay = (event: TableEvent) => !NOT_PLAY.has(event.kind)
+/** The room's own note that a post did not reach Discord (`noteDiscordMissed`) is not play either. */
+const isPlay = (event: TableEvent) =>
+  !NOT_PLAY.has(event.kind) && !event._id.startsWith('discord-missed:')
 
 type Stretch = { events: TableEvent[]; end: TableEvent | null }
 

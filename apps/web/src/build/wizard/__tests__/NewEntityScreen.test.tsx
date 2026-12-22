@@ -497,7 +497,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
     expect(useUnits.getState().get('mech', created[0] as string)?.chassisRef).toBe('magpie')
   })
 
-  test('a kept draft is offered on the wizard: Continue your draft, or Discard (which clears it, r6 F6)', () => {
+  test('a kept draft is offered on the wizard: Continue your draft, or Discard (which clears it, r6 F6)', async () => {
     draftStorage().setItem(wizardDraftKey('mech'), JSON.stringify({ name: 'Half built' }))
     render(
       <NewEntityScreen
@@ -510,6 +510,12 @@ describe('BlankCreateDialog — blank pilot create', () => {
     )
     expect(screen.getByRole('button', { name: 'Continue your draft' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    // It asks first, as Cancel does.
+    const ask = within(screen.getByRole('alertdialog', { name: 'Discard this draft?' }))
+    expect(draftStorage().getItem(wizardDraftKey('mech'))).not.toBeNull()
+    await act(async () => {
+      fireEvent.click(ask.getByRole('button', { name: 'Discard' }))
+    })
     expect(draftStorage().getItem(wizardDraftKey('mech'))).toBeNull()
     // The wizard starts again, with no draft to offer.
     expect(screen.queryByRole('button', { name: 'Continue your draft' })).toBeNull()

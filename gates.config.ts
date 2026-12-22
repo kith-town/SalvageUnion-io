@@ -201,7 +201,7 @@ export const CHECKS: readonly CheckSpec[] = [
     // file shrinks, delete it once within 600. Never raise one, never add one: split the file.
     overBudget: {
       'apps/discord-bot/src/gameCards.ts': 653,
-      'apps/web/src/build/npc/CrewBoard.tsx': 615,
+      'apps/web/src/build/npc/CrewBoard.tsx': 610,
       'apps/web/src/lib/rules/creation.ts': 713,
       'packages/gates/lib/statFidelity.ts': 780,
       'packages/gates/rules/stylingOwnership.ts': 610,

@@ -23,9 +23,42 @@ describe('a played session plan', () => {
     expect(markPlayed(plan([TOLL]), '2026-11-23')).toBeNull()
   })
 
-  it('with nothing dated due, marks the first plan with no day', () => {
-    const marked = markPlayed(plan([TOLL, { id: 's3', note: '' }]), '2026-11-23')
+  it('with no dated plan left, marks the first with no day', () => {
+    const marked = markPlayed(
+      plan([
+        { id: 's3', note: '' },
+        { id: 's4', note: '' }
+      ]),
+      '2026-11-23'
+    )
+    expect(marked?.sessions.map(s => s.played)).toEqual(['2026-11-23', undefined])
+  })
+
+  it('leaves a plan with no day alone while a dated one, played early, is still open', () => {
+    expect(markPlayed(plan([{ id: 's3', note: '' }, TOLL]), '2026-11-23')).toBeNull()
+  })
+
+  it('leaves a plan just added alone when the evening’s session is only restarted', () => {
+    const once = markPlayed(plan([GULCH]), '2026-11-23')
+    const added = once && plan([...once.sessions, { id: 's3', note: '' }])
+    expect(added && markPlayed(added, '2026-11-24', true)).toBeNull()
+    expect(added && markPlayed(added, '2026-11-24')?.sessions[1]?.played).toBe('2026-11-24')
+  })
+
+  it('marks the plan with no day over a dated one the table skipped, as Mediate shows it', () => {
+    const skipped = { id: 's0', date: '2026-11-16', note: '' }
+    const marked = markPlayed(plan([skipped, { id: 's3', note: '' }]), '2026-11-23')
     expect(marked?.sessions.map(s => s.played)).toEqual([undefined, '2026-11-23'])
+  })
+
+  it('a restarted evening marks no old plan the table skipped', () => {
+    const skipped = { id: 's0', date: '2026-11-16', note: '' }
+    expect(markPlayed(plan([skipped]), '2026-11-23', true)).toBeNull()
+  })
+
+  it('past midnight, marks the evening’s dated plan, not the one with no day', () => {
+    const marked = markPlayed(plan([{ id: 's3', note: '' }, GULCH]), '2026-11-24')
+    expect(marked?.sessions.map(s => s.played)).toEqual([undefined, '2026-11-24'])
   })
 
   it('never marks a plan twice: the next session due is the one after', () => {

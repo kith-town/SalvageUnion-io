@@ -124,3 +124,22 @@ test('rolls and changes count the same for everyone: private rolls apart, an acc
   const mediators = lastSession([start, ...table, e(8, { kind: 'roll', private: true })])
   expect(mediators).toMatchObject({ rolls: 2, privateRolls: 1, changes: 3 })
 })
+
+test('a message alone does not replace a real session, and is listed in one', () => {
+  const played = [
+    e(1, { kind: 'session', session: 'start' }),
+    e(2, { kind: 'roll' }),
+    e(3, { kind: 'alert' }),
+    e(4, { kind: 'session', session: 'end' })
+  ]
+  const record = lastSession([
+    ...played,
+    e(10, { kind: 'session', session: 'start' }),
+    e(11, { kind: 'alert' }),
+    e(12, { kind: 'withdrawn' }),
+    e(13, { kind: 'session', session: 'end' })
+  ])
+  expect(record).toMatchObject({ startedAt: 1, endedAt: 4, rolls: 1 })
+  expect(record?.lines.map(l => l.ts)).toEqual([3, 2])
+  expect(lastSession([e(1, { kind: 'alert' })])).toBeNull()
+})
