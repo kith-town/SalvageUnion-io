@@ -6,8 +6,8 @@
 
 import { DurableObject } from 'cloudflare:workers'
 import type { WebSocket as RoomSocket } from '@cloudflare/workers-types'
-import type { RoomDump, RoomMigrations, RoomSql } from 'kithtown/worker/rooms'
-import { dumpRoom, loadRoom, migrateRoom, storageSql } from 'kithtown/worker/rooms'
+import type { RoomDump, RoomMigrations, RoomSql } from 'kithtown/kith/worker/rooms'
+import { dumpRoom, loadRoom, migrateRoom, storageSql } from 'kithtown/kith/worker/rooms'
 import { defectAnswer, readClientMessage, UNREADABLE } from '../rooms/game/feed'
 import type { LeaseOutcome, UnitHome, UnitParcel } from '../rooms/handoff'
 import { ROOM_PROTOCOL } from '../rooms/presence'

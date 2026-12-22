@@ -220,7 +220,7 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
 
 export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
   useEffect(() => {
-    import('kithtown/ui/campaign').catch(() => undefined)
+    import('kithtown/kith/ui/campaign').catch(() => undefined)
   }, [])
   // `games.get` rather than listMine-and-find: it distinguishes "still
   // loading" from "not a member" without fetching every table you are in.

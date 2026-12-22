@@ -1,7 +1,7 @@
 /**
  * Homebrew in the shared database (ADR-061): the listing the SRD's
  * pages read, and its reports and takedowns, on the kit's pack shelf
- * (`kithtown/worker/packs`) over SU's own tables, which keep their names.
+ * (`kithtown/kith/worker/packs`) over SU's own tables, which keep their names.
  *
  * - **Listed is a row.** A pattern's account room writes it while the
  *   pattern is shared by link AND on the Reference, and drops it when either
@@ -14,8 +14,8 @@
 
 import type { ReportRefusal } from 'kithtown'
 import { REPORT_REASON_MAX } from 'kithtown'
-import type { PackShelf } from 'kithtown/worker/packs'
-import { packShelf } from 'kithtown/worker/packs'
+import type { PackShelf } from 'kithtown/kith/worker/packs'
+import { packShelf } from 'kithtown/kith/worker/packs'
 import type { HomebrewRow } from '../../lib/homebrew/endpoint'
 import type { SharedDb } from './db'
 

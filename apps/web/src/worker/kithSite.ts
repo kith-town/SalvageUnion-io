@@ -8,7 +8,6 @@
 import { WorkerEntrypoint } from 'cloudflare:workers'
 import type { BotRelay } from 'game-domain/botWire'
 import type { KithBinding } from 'kithtown/client'
-import { d1Sql } from 'kithtown/worker/d1'
 import type {
   KithSiteAnswer as Answer,
   KithPersonInput,
@@ -16,8 +15,9 @@ import type {
   Seated,
   SeatedInput,
   SiteAccount
-} from 'kithtown/worker/kith'
-import { kithNames, kithSiteAnswer } from 'kithtown/worker/kith'
+} from 'kithtown/kith/worker'
+import { kithNames, kithSiteAnswer } from 'kithtown/kith/worker'
+import { d1Sql } from 'kithtown/worker/d1'
 import type { GameRoomStub } from './roomStubs'
 import { rooms } from './roomStubs'
 import type { SharedDb } from './shared/db'

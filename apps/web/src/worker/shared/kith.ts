@@ -28,7 +28,7 @@ import { mayBindChannel } from 'game-domain/games/discord'
 import { pilotLabelOf } from 'game-domain/pilotLabel'
 import type { KithBinding, KithClient, ManagedTable } from 'kithtown/client'
 import { KithError } from 'kithtown/client'
-import type { KithIntent } from 'kithtown/worker/kith'
+import type { KithIntent } from 'kithtown/kith/worker'
 import {
   answerKithSession,
   KithRefusal,
@@ -36,7 +36,7 @@ import {
   linkKithTable,
   siteGateway,
   syncKithSeat
-} from 'kithtown/worker/kith'
+} from 'kithtown/kith/worker'
 import type { GameActAnswer } from '../../rooms/game/acts'
 import { RoomRefusal } from '../../rooms/refusal'
 import { bindChannel, bindingBy } from './channelBindings'

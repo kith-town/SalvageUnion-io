@@ -12,8 +12,8 @@
  * kit's (`archiveRooms`, shared with Duality Town's tables).
  */
 
-import type { ArchiveManifest, RoomDump } from 'kithtown/worker/rooms'
-import { archiveKey, archiveRooms } from 'kithtown/worker/rooms'
+import type { ArchiveManifest, RoomDump } from 'kithtown/kith/worker/rooms'
+import { archiveKey, archiveRooms } from 'kithtown/kith/worker/rooms'
 import type { SharedDb } from './db'
 
 export type RoomKind = 'account' | 'game'

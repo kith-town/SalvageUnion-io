@@ -28,4 +28,4 @@
 @import 'kithtown/ui/prose.css' layer(su-kit);
 @import './reset.css' layer(su-reset);
 @import './index.css' layer(su-base);
-@import 'kithtown/ui/sign-in.css' layer(su-kit-forms);
+@import 'kithtown/kith/ui/sign-in.css' layer(su-kit-forms);
