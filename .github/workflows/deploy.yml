@@ -1,16 +1,13 @@
-# Deploys salvageunion.io and its Discord bot once CI is green, with the shared
-# Deploy from alxjrvs/ci (ADR-033 §4, amended 2026-12-11): every JRVS.works
-# site ships the same way, and nothing reaches production before CI passes.
+# Deploys the site and its Discord bot to staging (https://staging.salvageunion.io)
+# once CI is green on main. Production ships by hand: Run workflow, on main,
+# sends the commit staging runs to https://salvageunion.io and its bot. Both run
+# the shared Deploy from alxjrvs/ci (ADR-033 §4).
 # What each step does is still `tools/workers-builds.ts`.
 #
 # - `site` on main: `build`, then `deploy` (su-shared migrations,
-#   `wrangler deploy`, the production smoke list).
-# - `site` on a pull request labelled `preview` (off by default): `build`, then
-#   `preview` (su-shared-preview migrations, a named Preview), once CI is green
-#   on the PR's head and on every later green head. Adding the label to a PR
-#   whose CI is already green deploys straight away.
+#   `wrangler deploy`; on production, the smoke list).
 # - `bot` on main, after `site` and only when something since its last deploy
-#   touches it: `deploy-bot` (`wrangler deploy`, then the slash commands).
+#   touches it: `deploy-bot` (`wrangler deploy`; on production, the slash commands).
 #
 # Credentials come from the kith-town-ci 1Password Environment, loaded with
 # the repository secret OP_SERVICE_ACCOUNT_TOKEN (REPOSITORY_SECRETS in
@@ -18,22 +15,63 @@
 # redeploy, re-run the last green Deploy run.
 #
 # zizmor's dangerous-triggers is suppressed: the shared Deploy runs only this
-# repository's commits (never a fork's), keeps no token in the checkout, uses
-# no artifact from the triggering run, and runs a PR's code only after someone
-# who can label it asked for a preview.
+# repository's commits (never a fork's), keeps no token in the checkout and uses
+# no artifact from the triggering run.
 name: Deploy
+run-name: Deploy to ${{ github.event_name == 'workflow_dispatch' && 'production' || 'staging' }}
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [CI]
     types: [completed]
-  pull_request: # a `preview` label on a PR whose CI is already green
-    types: [labeled]
+    branches: [main]
+  workflow_dispatch: # Run workflow: ships what staging runs to salvageunion.io
 
 permissions: {}
 
 jobs:
+  ready:
+    # By hand only: the site and the bot ship together, so stop before the site
+    # when staging's bot has not caught up with it (its deploy failed, or is
+    # still running). The bot's own gate checks this too, but only once the site
+    # has shipped. The step is conditional, not the job: a skipped job would
+    # skip `bot`.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+    steps:
+      - name: Staging's bot matches its site
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # The same as `bot`'s paths below.
+          PATHS: '^(apps/discord-bot/|packages/|tools/workers-builds\.ts$|bun\.lock$|bunfig\.toml$|package\.json$|tsconfig[^/]*\.json$|\.github/workflows/deploy\.yml$)'
+        run: |
+          set -euo pipefail
+          # The commit of an environment's last successful deploy, or nothing.
+          last_deployed() {
+            local rows id sha state
+            rows=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=$1&per_page=30" --jq '.[] | "\(.id) \(.sha)"') || exit 1
+            while read -r id sha; do
+              [ -n "$id" ] || continue
+              state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state // ""') || exit 1
+              if [ "$state" = success ]; then echo "$sha"; return; fi
+            done <<< "$rows"
+          }
+          site=$(last_deployed su-srd-staging)
+          bot=$(last_deployed su-discord-bot-staging)
+          [ -n "$site" ] && [ -n "$bot" ] || { echo "::error::Staging has not deployed both the site and the bot yet."; exit 1; }
+          files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$bot...$site" --jq '.files[].filename')
+          # One page lists at most 300 files: a bigger change counts as touching the bot.
+          if [ "$(wc -l <<< "$files")" -ge 300 ] || grep -qE "$PATHS" <<< "$files"; then
+            echo "::error::Staging's bot runs $bot and its site $site, which changes the bot. Wait for staging's deploy to finish, or fix it, then run this again."
+            exit 1
+          fi
+
   site:
+    needs: ready
     uses: alxjrvs/ci/.github/workflows/deploy.yml@v1
     permissions:
       contents: write
@@ -42,15 +80,15 @@ jobs:
       deployments: read
     with:
       name: su-srd
-      previews: true
+      staging-environment: su-srd-staging
       # The changelog page is main's history (ADR-041).
       fetch-depth: 0
       build: WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA" bun tools/workers-builds.ts build
-      run: >-
-        WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA"
-        bun tools/workers-builds.ts "$(if [ "$TARGET" = preview ]; then echo preview; else echo deploy; fi)"
+      run: WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA" bun tools/workers-builds.ts deploy
       op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
       url: https://salvageunion.io
+      staging-url: https://staging.salvageunion.io
+      staging-health-url: https://staging.salvageunion.io/
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
@@ -66,9 +104,37 @@ jobs:
     with:
       name: su-discord-bot
       environment: su-discord-bot
+      staging-environment: su-discord-bot-staging
+      # One manual run ships one commit to both.
+      production-sha: ${{ needs.site.outputs.sha }}
+      # `ready` repeats this.
       paths: '^(apps/discord-bot/|packages/|tools/workers-builds\.ts$|bun\.lock$|bunfig\.toml$|package\.json$|tsconfig[^/]*\.json$|\.github/workflows/deploy\.yml$)'
       run: DISCORD_TOKEN="$SU_DISCORD_TOKEN" WORKERS_CI_BRANCH="$BRANCH" bun tools/workers-builds.ts deploy-bot
       keys: CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SU_DISCORD_TOKEN
+      staging-keys: CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
       op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
+  mark:
+    # The `production` tag is the commit salvageunion.io runs: the nightly smoke
+    # reads its list there, since main can be ahead of production.
+    needs: site
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Move the production tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.site.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # GitHub refuses the token a tag on a commit whose workflow files main
+          # has since changed. The site has shipped by now, so that only warns.
+          tag="repos/$GITHUB_REPOSITORY/git/refs"
+          gh api -X PATCH "$tag/tags/production" -f sha="$SHA" -F force=true ||
+            gh api -X POST "$tag" -f ref=refs/tags/production -f sha="$SHA" ||
+            echo "::warning::Production runs $SHA, but its production tag could not move. The nightly smoke reads the old commit's list until the next deploy."

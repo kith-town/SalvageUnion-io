@@ -110,6 +110,8 @@ async function handleChannel(request: Request, env: Env): Promise<Response> {
   } | null
   const none: ChannelPlace = { categoryId: null, guildId: null, name: null }
   if (!isChannelId(body?.channelId)) return Response.json(none, { status: 400 })
+  // Staging holds no token to ask with.
+  if (!env.DISCORD_TOKEN) return Response.json(none)
   const { channelId, instanceId, discordId } = body
   try {
     const channel = await discordRest(env.DISCORD_TOKEN).get<{
@@ -123,7 +125,7 @@ async function handleChannel(request: Request, env: Env): Promise<Response> {
       name: channel.name ?? null
     }
     if (typeof instanceId === 'string' && typeof discordId === 'string') {
-      place.present = await presentIn(env, instanceId, channelId, discordId)
+      place.present = await presentIn(env, env.DISCORD_TOKEN, instanceId, channelId, discordId)
     }
     return Response.json(place)
   } catch (error) {
@@ -141,13 +143,14 @@ async function handleChannel(request: Request, env: Env): Promise<Response> {
  */
 async function presentIn(
   env: Env,
+  token: string,
   instanceId: string,
   channelId: string,
   discordId: string
 ): Promise<boolean> {
   if (!/^[\w-]{1,100}$/.test(instanceId)) return false
   try {
-    const instance = await discordRest(env.DISCORD_TOKEN).get<{
+    const instance = await discordRest(token).get<{
       location?: { channel_id?: string }
       users?: unknown[]
     }>(`/applications/${env.DISCORD_APPLICATION_ID}/activity-instances/${instanceId}`)
@@ -160,6 +163,15 @@ async function presentIn(
   }
 }
 
+/**
+ * Staging's one way out (`DISCORD_WEBHOOK_URL`): whatever channel a post names, it lands in the
+ * Staging channel. Unset in production, which posts with the bot token.
+ */
+const stagingWebhook = (env: Env) =>
+  env.DISCORD_WEBHOOK_URL
+    ? { webhook: { url: env.DISCORD_WEBHOOK_URL, name: 'SalvageUnion.io staging' } }
+    : {}
+
 /** @public The site's way to post (its `BOT` service binding names it as its `entrypoint`). */
 export class Relay extends WorkerEntrypoint<Env> {
   override fetch(request: Request): Promise<Response> {
@@ -170,6 +182,7 @@ export class Relay extends WorkerEntrypoint<Env> {
       return handlePlaces(request, this.env)
     return createRelay({
       token: this.env.DISCORD_TOKEN,
+      ...stagingWebhook(this.env),
       design,
       routes: { [BOT_RELAY_POST_ROLL_PATH]: postRoll },
       onError: error => reportError(error, { fn: 'Relay' })

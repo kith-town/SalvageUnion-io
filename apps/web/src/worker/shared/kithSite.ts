@@ -41,6 +41,7 @@ import {
   personOfAccount
 } from 'kithtown/worker/auth'
 import type { Sql } from 'kithtown/worker/d1'
+import { SITE_URL } from '../../lib/siteUrl'
 import { HAND_OFF } from '../auth'
 import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'
@@ -53,8 +54,6 @@ import { named, outwardName } from './people'
 
 /** A Game its Mediator took off Kith.town (`kith_unlinked`): Kith hears this. */
 const TAKEN_OFF = 'Its Mediator took that Campaign off Kith.town'
-
-const SITE_ORIGIN = 'https://salvageunion.io'
 
 export type { AdoptInput, ProvisionInput, SeatInput }
 export { ProvisionRefusal }
@@ -76,7 +75,7 @@ export type KithSiteDeps = Omit<CallDeps, 'newId'> & {
   newId: () => string
 }
 
-const gameUrl = (gameId: string) => `${SITE_ORIGIN}/campaigns/${gameId}`
+const gameUrl = (gameId: string) => `${SITE_URL}/campaigns/${gameId}`
 
 /** The kit's input check, its one refusal that names Kith said as this site names it. */
 function inOurWords<T>(check: () => T): T {

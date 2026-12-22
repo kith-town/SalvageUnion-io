@@ -38,6 +38,7 @@ import {
   siteGateway,
   syncKithSeat
 } from 'kithtown/kith/worker'
+import { SITE_URL } from '../../lib/siteUrl'
 import type { GameActAnswer } from '../../rooms/game/acts'
 import { RoomRefusal } from '../../rooms/refusal'
 import { bindChannel, bindingBy } from './channelBindings'
@@ -64,9 +65,6 @@ const KITH_REFUSALS = {
 } as const
 
 export type { KithIntent }
-
-/** salvageunion.io, where a shared pilot's sheet is read. */
-const SITE_ORIGIN = 'https://salvageunion.io'
 
 /** What these calls reach: the shared database, a Game's room, and Kith. */
 export type KithDeps = {
@@ -197,7 +195,7 @@ async function pilotOf(
     .first<{ yes: number }>()
   return {
     name: pilot.name,
-    sheetUrl: shared === null ? null : `${SITE_ORIGIN}${publicPath('pilot', pilot.id, pilot.name)}`
+    sheetUrl: shared === null ? null : `${SITE_URL}${publicPath('pilot', pilot.id, pilot.name)}`
   }
 }
 

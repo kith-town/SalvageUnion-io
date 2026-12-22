@@ -141,6 +141,8 @@ export async function handlePlaces(
   if (typeof discordId !== 'string' || !/^\d{1,25}$/.test(discordId)) {
     return Response.json({ servers: [] } satisfies PlacesAnswer, { status: 400 })
   }
+  // Staging holds no token to ask with: every Campaign there is bound already (staging.sql).
+  if (!env.DISCORD_TOKEN) return Response.json({ servers: [] } satisfies PlacesAnswer)
   // Somebody waits, but on a list Discord allows about once a second: a short wait beats no answer.
   const rest = discordRest(env.DISCORD_TOKEN, { retries: 1 })
   let timer: ReturnType<typeof setTimeout> | undefined

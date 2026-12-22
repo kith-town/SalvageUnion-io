@@ -86,6 +86,9 @@ const entrySignatures = clientOnly({
   }
 })
 
+/** The Kith.town a staging build talks to (`tools/workers-builds.ts`). */
+const { KITH_ORIGIN } = process.env
+
 export default defineConfig({
   site: SITE_URL,
   srcDir: './astro',
@@ -116,7 +119,7 @@ export default defineConfig({
     // response headers and the build's refusals (`kithtown/astro`), after `site` so they read the pages
     // as they deploy. `llms.txt` is the site's own endpoint, on `kithtown/api`.
     kithtown({
-      // The game config at this build's origin (a preview's, or salvageunion.io).
+      // The game config at this build's origin (staging's, or salvageunion.io).
       game: { ...GAME, site: SITE_URL },
       info: { name: SITE_NAME, api: { version: API_VERSION, path: API_V1_PATH } },
       sitemap: SITEMAP,
@@ -141,6 +144,8 @@ export default defineConfig({
   ],
   devToolbar: { enabled: false },
   vite: {
+    // Read by `KITH_SITE` (`kithtown/kith/core`), in the pages' scripts and the Worker.
+    define: KITH_ORIGIN ? { KITH_ORIGIN: JSON.stringify(KITH_ORIGIN) } : {},
     // The app reads `VITE_` variables (`src/env.d.ts`); Astro's default is `PUBLIC_` alone.
     envPrefix: ['VITE_', 'PUBLIC_'],
     plugins: [

@@ -61,7 +61,8 @@ describe('useSession', () => {
     localStore()?.setItem(SESSION_KEY, 'stale')
     answers = [new TypeError('offline')]
     const { result } = renderHook(() => useSession())
-    await waitFor(() => expect(calls).toHaveLength(1))
+    // Never an exact count: other files' copies, still loading in this run, ask too.
+    await waitFor(() => expect(calls.length).toBeGreaterThanOrEqual(1))
     expect(result.current).toMatchObject({ isLoading: true, isAuthenticated: false })
     expect(localStore()?.getItem(SESSION_KEY)).toBe('stale')
     // Known to be out of reach, so the device's copy can stand in meanwhile.
@@ -70,7 +71,7 @@ describe('useSession', () => {
 
     // Asked again by itself; a captive portal's page is no answer either.
     answers = [new Response('<p>Accept the terms</p>', { status: 200 })]
-    await waitFor(() => expect(calls).toHaveLength(2), { timeout: 3_000 })
+    await waitFor(() => expect(answers).toHaveLength(0), { timeout: 3_000 })
     expect(result.current.isLoading).toBe(true)
 
     // Any other copy of the session still loading in this run asks too.

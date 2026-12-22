@@ -37,22 +37,17 @@ bun run shot :game --signed-in --width phone # also :pilot, :mech, :crawler, app
 ## 1. Set up sign-in
 
 Sign-in runs on the su-srd Worker (`apps/web/src/worker/auth/`): Discord OAuth,
-accounts and sessions in D1 (`SHARED`: `su-shared`; Previews
-`su-shared-preview`). Two Worker secrets, from `apps/web`. Previews take
-theirs from the Preview base config (`wrangler preview base-config secret
-put`): a Preview's own secrets (`wrangler preview secret put`) are replaced by
-its next ship.
+accounts and sessions in D1 (`SHARED`: `su-shared`). Two Worker secrets, from
+`apps/web`:
 
 ```bash
 bunx wrangler secret put DISCORD_CLIENT_ID       # op://Kith/susrd-discord-bot,
 bunx wrangler secret put DISCORD_CLIENT_SECRET   # the OAuth client, on stdin
 ```
 
-The Discord application lists `<origin>/auth/callback` as a redirect for
-every origin that signs in. A Preview with `AUTH_CALLBACK_ORIGIN` in its vars
-(`wrangler.jsonc`'s `previews`) comes back through that origin's callback,
-which hands the code to `<branch>-su-srd.alxjrvs.workers.dev`, so Discord lists
-production's alone. Without the Discord pair `/auth/sign-in` answers 503.
+The Discord application lists `<origin>/auth/callback` as a redirect for every
+origin that signs in with Discord itself. Without the pair `/auth/sign-in`
+answers 503. Staging has no pair: it signs in through staging.kith.town.
 
 ## 2. Wire the Discord bot
 
@@ -63,8 +58,15 @@ roll or a Stop Sign to a bound channel. The bot posts with its own
 `DISCORD_TOKEN` (required: its `/health` answers 503 until it is set).
 
 **Deploy order:** the bot ships its `Relay` before the site's `BOT` binding
-deploys, or the site's deploy fails on a missing entrypoint. A Preview has no
-`BOT` binding, so it never posts to a real channel.
+deploys, or the site's deploy fails on a missing entrypoint.
+
+Staging's bot holds no `DISCORD_TOKEN`. Its one secret is the webhook of the
+Kith.town server's Staging channel ("Staging sites"), so nothing on staging can
+post anywhere else. From `apps/discord-bot`, the URL on the clipboard:
+
+```bash
+pbpaste | bunx wrangler secret put DISCORD_WEBHOOK_URL --env staging
+```
 
 ## 3. Verify sign-in without signing in
 

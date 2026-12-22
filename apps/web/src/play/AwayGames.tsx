@@ -1,3 +1,4 @@
+import { KITH_SITE } from 'kithtown/kith/core'
 import { InlineRef, Text } from '../components/index'
 import { playGamesCopy } from '../messages/play-games'
 import { useGamesQuery } from '../replica/roomCalls'
@@ -14,7 +15,7 @@ export function AwayGames() {
   return (
     <Text variant="hint" role="status">
       {count === 1 ? playGamesCopy('gameAway') : playGamesCopy('gamesAway', { count })}{' '}
-      <InlineRef href="https://kith.town/sign-in/">{playGamesCopy('signInToKith')}</InlineRef>
+      <InlineRef href={`${KITH_SITE}/sign-in/`}>{playGamesCopy('signInToKith')}</InlineRef>
     </Text>
   )
 }

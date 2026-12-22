@@ -12,6 +12,7 @@
  * Every Game's page says it is powered by kith.town (Jrvs, Dec 15), linked or not.
  */
 
+import { KITH_SITE } from 'kithtown/kith/core'
 import type { CampaignCardAnswerDetail } from 'kithtown/kith/ui/react/campaign-card'
 import { CampaignCard, memberCampaign } from 'kithtown/kith/ui/react/campaign-card'
 import type { CSSProperties } from 'react'
@@ -26,7 +27,7 @@ import { HUB_BODY } from './hubStyles.model'
 import type { KithSide as Side } from './useKithSide'
 
 /** Where a Game not yet on Kith.town points. */
-const KITH_HOME = 'https://kith.town/'
+const KITH_HOME = `${KITH_SITE}/`
 
 /** The Hide control's room, while what it hides is unknown. */
 const HELD = { visibility: 'hidden' } satisfies CSSProperties

@@ -10,58 +10,35 @@
  *
  *   site job (su-srd)          build     bun tools/workers-builds.ts build
  *                              deploy    bun tools/workers-builds.ts deploy
- *                              preview   bun tools/workers-builds.ts preview
  *   bot job (su-discord-bot)   deploy    bun tools/workers-builds.ts deploy-bot
  *
- * - `build`: the site's one build. Its commit is `WORKERS_CI_COMMIT_SHA`;
- *   off `main` its origin is the branch's Preview, so every absolute link
- *   names the Preview (`VITE_SITE_ORIGIN`, `constants.ts`). The changelog is
- *   `main`'s history (ADR-041), so a shallow clone is deepened first.
+ * - `build`: the site's one build. Its commit is `WORKERS_CI_COMMIT_SHA`. The
+ *   changelog is `main`'s history (ADR-041), so a shallow clone is deepened first.
  * - `deploy` (`main`): the shared database's migrations, `wrangler deploy`,
  *   then the production smoke list. A failed smoke fails the build.
- * - `preview` (a PR branch labelled `preview`): the Previews' database, then
- *   `wrangler preview` under the same name `build` derived, and a check that
- *   the Preview answers at the origin the build linked to. A Preview missing
- *   one of the base config's secrets is remade; if the base config's secrets
- *   can't be listed, the build fails rather than guess.
  * - `deploy-bot`: the bot's `wrangler deploy`, then its slash commands, with
  *   `DISCORD_TOKEN` (`SU_DISCORD_TOKEN` in 1Password).
+ *
+ * With `TARGET=staging` each of them is for staging instead (`env.staging` in
+ * the wrangler configs): its links name staging (`VITE_SITE_ORIGIN`), it talks
+ * to staging.kith.town alone (`KITH_ORIGIN`), its own database is migrated and
+ * then runs `apps/web/staging.sql`, and neither the smoke list (production's
+ * addresses) nor the slash commands (the live bot's) run.
  *
  * The deploy holds the kith-town-ci Cloudflare token (`CLOUDFLARE_API_TOKEN`,
  * D1 Edit included); nothing here prints a secret.
  *
- * Usage: bun tools/workers-builds.ts <build|deploy|preview|deploy-bot>
+ * Usage: bun tools/workers-builds.ts <build|deploy|deploy-bot>
  */
 
 import { join, resolve } from 'node:path'
 import type { BuildEnv, Shell } from 'kithtown/gates/workers-builds'
-import {
-  deployBuildEnv,
-  deployPreset,
-  previewName as kitPreviewName,
-  previewOrigin as kitPreviewOrigin,
-  nodeShell,
-  workersBuilds
-} from 'kithtown/gates/workers-builds'
+import { deployPreset, nodeShell, targetOf, workersBuilds } from 'kithtown/gates/workers-builds'
 
 export type { Shell }
 
 const ROOT = resolve(import.meta.dir, '..')
 const BOT = join(ROOT, 'apps/discord-bot')
-
-/** The site's Worker, and the account's workers.dev subdomain its Previews answer on. */
-const WORKER = 'su-srd'
-const WORKERS_DEV = 'alxjrvs.workers.dev'
-
-/**
- * A branch's Preview name: a DNS label, so `<name>-su-srd.<subdomain>` is its
- * host and the build can link to it before it exists. The auth handoff
- * accepts any such host (`PREVIEW_SUFFIX`, `worker/auth/index.ts`).
- */
-export const previewName = (branch: string): string => kitPreviewName(branch, WORKER)
-
-/** Where a Preview of that name answers. */
-export const previewOrigin = (name: string): string => kitPreviewOrigin(name, WORKER, WORKERS_DEV)
 
 /** The real one: processes run from the repo root. */
 export const SHELL: Shell = nodeShell(ROOT)
@@ -70,6 +47,8 @@ const PRESET = {
   root: ROOT,
   site: {
     dir: 'apps/web',
+    worker: 'su-srd',
+    builtConfig: 'apps/web/dist/server/wrangler.json',
     commitVar: 'VITE_COMMIT_REF',
     // The changelog page is main's history (ADR-041): a shallow clone is deepened first.
     fullHistory: true,
@@ -79,15 +58,28 @@ const PRESET = {
       sh.run(['bunx', 'playwright', 'install', 'chromium', '--only-shell']),
     database: {
       production: 'su-shared',
-      preview: 'su-shared-preview',
+      staging: 'su-shared-staging',
       migrate: (name: string, sh: Shell) => sh.run(['bun', 'tools/d1-migrate.ts', name])
     },
-    preview: { worker: WORKER, subdomain: WORKERS_DEV, originVar: 'VITE_SITE_ORIGIN' },
-    afterDeploy: (_env: BuildEnv, sh: Shell) => sh.run(['bash', 'tools/smoke-production.sh'])
+    staging: {
+      worker: 'su-srd-staging',
+      vars: {
+        KITH_ORIGIN: 'https://staging.kith.town',
+        VITE_SITE_ORIGIN: 'https://staging.salvageunion.io'
+      },
+      headers: 'apps/web/dist/client/_headers',
+      sql: 'apps/web/staging.sql'
+    },
+    afterDeploy(env: BuildEnv, sh: Shell) {
+      if (targetOf(env) === 'production') sh.run(['bash', 'tools/smoke-production.sh'])
+    }
   },
   bot: {
     dir: 'apps/discord-bot',
-    afterDeploy(_env: BuildEnv, sh: Shell) {
+    worker: 'su-discord-bot',
+    stagingWorker: 'su-discord-bot-staging',
+    afterDeploy(env: BuildEnv, sh: Shell) {
+      if (targetOf(env) === 'staging') return
       // The application id is public, written once in the bot's wrangler.jsonc.
       const id = sh
         .file(join(BOT, 'wrangler.jsonc'))
@@ -96,11 +88,6 @@ const PRESET = {
       sh.run(['bun', 'run', 'deploy-commands:global'], { cwd: BOT, env: { DISCORD_CLIENT_ID: id } })
     }
   }
-}
-
-/** The variables the site's build reads: its commit, and off `main` its Preview's origin. */
-export function buildEnv(env: BuildEnv, branch: string, sha: string): Record<string, string> {
-  return deployBuildEnv(PRESET, branch, env.WORKERS_CI_COMMIT_SHA || sha)
 }
 
 const commands = deployPreset(PRESET)
@@ -123,7 +110,7 @@ const run = workersBuilds(
     },
     // Refused before anything ships: without the token the slash commands could not be registered.
     'deploy-bot': (env, sh) => {
-      if (!env.DISCORD_TOKEN) {
+      if (targetOf(env) === 'production' && !env.DISCORD_TOKEN) {
         throw new Error(
           'no DISCORD_TOKEN (SU_DISCORD_TOKEN in the kith-town-ci 1Password Environment), so the slash commands could not be registered'
         )

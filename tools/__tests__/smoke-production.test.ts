@@ -26,7 +26,7 @@ describe('smoke-production wiring', () => {
     // workers-builds.test.ts ("deploys main: migrations, the Worker, then the smoke list").
     const deploy = readFileSync(join(ROOT, 'tools', 'workers-builds.ts'), 'utf-8')
     expect(deploy).toMatch(
-      /afterDeploy: \([^)]*\) => sh\.run\(\['bash', 'tools\/smoke-production\.sh'\]\)/
+      /if \(targetOf\(env\) === 'production'\) sh\.run\(\['bash', 'tools\/smoke-production\.sh'\]\)/
     )
   })
 

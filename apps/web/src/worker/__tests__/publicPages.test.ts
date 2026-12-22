@@ -106,7 +106,7 @@ describe('a Starter Set build’s pre-rendered shell', () => {
     )
   })
 
-  it("follows the deployment's origin: a Preview's canonical is the Preview's", () => {
+  it("follows the deployment's origin: staging's canonical is staging's", () => {
     const html = shellFor(path, PREVIEW)
     expect(canonical(html)).toEqual([`${PREVIEW}${BASE}${path}`])
     expect(meta(html, 'og:image')).toBe(`${PREVIEW}/og-image.png`)
@@ -161,7 +161,7 @@ describe('the Starter Set’s pre-rendered shell, and the front door', () => {
     expect(fetched).toEqual([])
   })
 
-  it("names a Preview's front door on the Preview", async () => {
+  it("names staging's front door on staging", async () => {
     const html = await (await worker.fetch(crawl('/', PREVIEW), env())).text()
     expect(canonical(html)).toEqual([`${PREVIEW}${BASE}/`])
   })
@@ -225,7 +225,7 @@ describe('sitemap.xml', () => {
     }
   })
 
-  it("names a Preview's pages on the Preview", () => {
+  it("names staging's pages on staging", () => {
     expect(locs(PREVIEW).every(loc => loc.startsWith(`${PREVIEW}${BASE}/`))).toBe(true)
   })
 

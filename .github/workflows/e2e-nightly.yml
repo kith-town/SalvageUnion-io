@@ -115,6 +115,15 @@ jobs:
         with:
           persist-credentials: false
 
+      # Main can be ahead of production, so the list comes from the commit
+      # production runs: the tag deploy.yml moves. Main's until the tag exists.
+      - name: Use the smoke list of the commit production runs
+        run: |
+          if [ -n "$(git ls-remote --tags origin refs/tags/production)" ]; then
+            git fetch --depth=1 origin refs/tags/production
+            git checkout --detach FETCH_HEAD
+          fi
+
       - name: Smoke every production surface
         run: bash tools/smoke-production.sh
 

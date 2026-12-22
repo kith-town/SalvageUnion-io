@@ -38,7 +38,7 @@ describe('the origin', () => {
     )
   })
 
-  test("a page's is its own: production, a Preview or the dev server alike", () => {
+  test("a page's is its own: production, staging or the dev server alike", () => {
     expect(pageOrigin('http://localhost:4321')).toBe('http://localhost:4321')
     expect(pageOrigin('https://pr-7-su-srd.example.workers.dev')).toBe(
       'https://pr-7-su-srd.example.workers.dev'

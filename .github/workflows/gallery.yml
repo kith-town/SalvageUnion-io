@@ -17,7 +17,7 @@ name: Screenshot gallery
 # and no secret. The app is built with the test sign-in and served by its own
 # Worker, rooms and shared database local to the runner (the same setup as
 # e2e-nightly.yml's `e2e`), so the gallery can sign a fresh account up and
-# edit characters without touching a Preview or production. Publishing, which needs `pages: write`,
+# edit characters without touching staging or production. Publishing, which needs `pages: write`,
 # runs in the separate `workflow_run` workflow, from main's code.
 #
 # Not a required check: a red gallery never blocks a merge.

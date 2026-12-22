@@ -39,7 +39,7 @@ function browserDeps(): SharePageDeps {
 }
 
 /**
- * The page's own address, on the origin it was served from (a Preview's opens
+ * The page's own address, on the origin it was served from (staging's opens
  * that Preview), without its hash or query. Read straight off `location`, not
  * through `site.ts`, whose import of the reference package would ship with
  * every page.

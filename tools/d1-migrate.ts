@@ -3,16 +3,15 @@
  * d1-migrate — bring one of su-srd's D1 databases up to `apps/web/migrations`
  * before the Worker that reads it ships.
  *
- * Run by `tools/workers-builds.ts` from deploy.yml: `deploy` (`su-shared`)
- * and `preview` (`su-shared-preview`), from `apps/web`:
+ * Run by `tools/workers-builds.ts deploy` from deploy.yml, for production
+ * (`su-shared`) and staging (`su-shared-staging`), from `apps/web`:
  *
  *   1. creates the database when the account has none of that name (a new
- *      one's id then goes into `wrangler.jsonc`, which pins both, because a
- *      Preview cannot provision a database by name);
+ *      one's id then goes into `wrangler.jsonc`, which pins both);
  *   2. applies every migration it has not had, through a one-binding config
  *      naming it, because `wrangler d1 migrations apply` only takes a
- *      database from a config's top-level `d1_databases`, and a Preview's
- *      sits in `previews`.
+ *      database from a config's top-level `d1_databases`, and staging's
+ *      sits in `env.staging`.
  *
  * Applying is forward only and idempotent: wrangler records each file it ran
  * in the database's `d1_migrations` table. So a merged migration is never
@@ -28,8 +27,8 @@ import { join, resolve } from 'node:path'
 
 const WEB = resolve(import.meta.dir, '../apps/web')
 
-/** The databases this may touch: production's and the Previews'. */
-const DATABASES = ['su-shared', 'su-shared-preview'] as const
+/** The databases this may touch: production's and staging's. */
+const DATABASES = ['su-shared', 'su-shared-staging'] as const
 
 type Run = (args: string[]) => Promise<{ exitCode: number; stdout: string; stderr: string }>
 

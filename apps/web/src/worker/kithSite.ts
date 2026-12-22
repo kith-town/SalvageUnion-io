@@ -19,6 +19,7 @@ import type {
 } from 'kithtown/kith/worker'
 import { kithNames, kithSiteAnswer } from 'kithtown/kith/worker'
 import { d1Sql } from 'kithtown/worker/d1'
+import { SITE_URL } from '../lib/siteUrl'
 import type { GameRoomStub } from './roomStubs'
 import { rooms } from './roomStubs'
 import type { SharedDb } from './shared/db'
@@ -37,7 +38,7 @@ type KithSiteEnv = { SHARED: SharedDb; BOT?: BotRelay; KITH?: KithBinding }
 export type KithSiteAnswer = Answer<Provisioned>
 
 /** Where a player downloads or deletes their account here (`/account/`). */
-const ACCOUNT_PAGE = 'https://salvageunion.io/account/'
+const ACCOUNT_PAGE = `${SITE_URL}/account/`
 
 /** @public Loaded by workerd: Kith's binding names it as its `entrypoint`. */
 export class KithSite

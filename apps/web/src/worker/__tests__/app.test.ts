@@ -376,7 +376,7 @@ describe('the doc pages 301 to the SRD', () => {
     })
   }
 
-  it("a Worker Preview's go to its own SRD: the request's origin", async () => {
+  it("staging's go to its own SRD: the request's origin", async () => {
     const srd = 'https://pr-1-su-srd.example.workers.dev'
     const env = envWith()
     const res = await worker.fetch(

@@ -69,9 +69,7 @@ describe('wrangler.jsonc agrees with the Worker', () => {
   // Bun's JSONC loader, as the `workers` gate reads it.
   const config = WRANGLER as {
     assets: { run_worker_first: unknown }
-    previews: {
-      d1_databases: { binding: string; database_name: string }[]
-    }
+    env: { staging: { d1_databases: { binding: string; database_name: string }[] } }
     d1_databases: { binding: string; database_name: string }[]
   }
 
@@ -79,18 +77,18 @@ describe('wrangler.jsonc agrees with the Worker', () => {
     expect(config.assets.run_worker_first).toEqual(RUN_WORKER_FIRST)
   })
 
-  it('migrates the shared database it reads before it ships, a Preview its own', () => {
+  it('migrates the shared database it reads before it ships, staging its own', () => {
     const name = (dbs: { binding: string; database_name: string }[]) =>
       dbs.find(db => db.binding === 'SHARED')?.database_name
     expect(name(config.d1_databases)).toBe('su-shared')
-    expect(name(config.previews.d1_databases)).toBe('su-shared-preview')
+    expect(name(config.env.staging.d1_databases)).toBe('su-shared-staging')
     // The commands deploy.yml runs (ADR-033 §4): the kit's deployPreset, from these settings.
     const builds = readFileSync(
       join(import.meta.dir, '../../../../../tools/workers-builds.ts'),
       'utf8'
     )
     expect(builds).toContain("production: 'su-shared',")
-    expect(builds).toContain("preview: 'su-shared-preview',")
+    expect(builds).toContain("staging: 'su-shared-staging',")
     expect(builds).toContain("sh.run(['bun', 'tools/d1-migrate.ts', name])")
   })
 
