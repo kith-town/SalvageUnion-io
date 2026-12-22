@@ -17,6 +17,7 @@ export {
   GAMES_ROOT,
   RETIRED_ROOTS,
   routeInApp,
+  SITE_ROOTS,
   underBase
 } from 'game-domain/appAddress'
 

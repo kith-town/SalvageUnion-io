@@ -158,27 +158,10 @@
 /* On a phone the switcher is centred on the bar, between
    the mark and the controls whatever their width. */
 @media not (width >= 40rem) {
-  .su-union-bar__row {
-    position: relative;
-  }
-
-  /* Centred on the 56px row, not on the bar under it the search's row joins. */
   .su-union-bar__switch {
-    left: 50%;
-    position: absolute;
-    top: 28px;
-    transform: translate(-50%, -50%);
-  }
-}
-
-/* Each tab's name on one line: centred from the bar's middle, the switcher
-   is offered only half the row, which broke "Training Bay" in two on a 320px
-   phone. It stops short of the logo and the menu button either side, so
-   under that (a phone zoomed to 200%) the names wrap, as they must. */
-@media not (width >= 40rem) {
-  .su-union-bar__switch {
-    max-width: calc(100% - 2 * (var(--su-union-bar-control) + var(--space-16)));
-    width: max-content;
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
   }
 }
 
@@ -225,7 +208,8 @@
    baseline; 70% of the bar's foreground, full under the pointer. Scoped to
    the bar so it outranks the ghost Button and the menu trigger's own looks
    (button.css loads earlier). */
-.su-union-bar .su-union-bar__end :is(.su-union-bar__action, .su-header-menu-trigger) {
+.su-union-bar .su-union-bar__end :is(.su-union-bar__action, .su-header-menu-trigger),
+.su-union-bar .su-union-bar__mobile .su-union-bar__action {
   background-color: transparent;
   border-color: transparent;
   color: var(--su-bar-fg-70);
@@ -290,17 +274,12 @@
   }
 }
 
-/* At 360px and under "Campaigns" ran beneath the avatar: there the tabs are set
-   closer, and a step left of centre. */
-@media not (width >= 22.5625rem) {
-  /* design-tokens-ignore(raw-breakpoint): the smallest phones, where a 360px fit gives out */
-  .su-union-bar__switch {
-    left: calc(50% - var(--space-20));
-  }
-
-  .su-union-bar__tab {
-    letter-spacing: 0;
-    padding-inline: var(--space-4);
+/* Sign in beside the menu is set as the tabs are there. */
+@media not (width >= 40rem) {
+  .su-union-bar .su-union-bar__mobile .su-union-bar__action {
+    font-size: var(--text-badge);
+    letter-spacing: var(--tracking-caps-snug);
+    padding-inline: var(--space-6);
   }
 }
 
@@ -310,8 +289,9 @@
    360px phone without dropping a control. */
 @media not (width >= 40rem) {
   .su-union-bar__row {
-    gap: var(--space-8);
+    column-gap: 0;
     padding-inline: var(--space-12);
+    row-gap: var(--space-8);
   }
 
   .su-union-bar__mobile {

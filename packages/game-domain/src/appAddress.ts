@@ -1,6 +1,6 @@
 /**
  * The app's addresses on salvageunion.io (ADR-048, ADR-062): the Training Bay
- * under {@link APP_BASE}, the Games at {@link GAMES_ROOT}; every other path is the
+ * under {@link APP_BASE}, the Games, the account and the feedback form at {@link SITE_ROOTS}; every other path is the
  * reference pages'. Shared by the web app (`apps/web/src/lib/appBase.ts`), its
  * Worker and the Discord bot, so a link either builds lands in one request.
  *
@@ -19,6 +19,15 @@ export const APP_BASE = '/build'
  */
 export const GAMES_ROOT = '/campaigns'
 
+/** Your account, at the address every Kith.town site gives it. */
+const ACCOUNT_ROOT = '/account'
+
+/** Suggest or report, at the address every Kith.town site gives it. */
+const FEEDBACK_ROOT = '/feedback'
+
+/** Every root the app is served at beside {@link APP_BASE}, each its own route's path. */
+export const SITE_ROOTS = [GAMES_ROOT, ACCOUNT_ROOT, FEEDBACK_ROOT] as const
+
 /**
  * Play's old root (ADR-062), retired by ADR-066: still the app's, so the Worker
  * runs first there and 301s each address to where it lives now.
@@ -31,9 +40,12 @@ const RETIRED_GAMES_ROOT = '/games'
 /** Every retired root: the app's still, each address a 301. */
 export const RETIRED_ROOTS = [RETIRED_PLAY_ROOT, RETIRED_GAMES_ROOT] as const
 
-/** Whether a route inside the app is served at its own root (`/campaigns/…`, or a retired `/play/…` or `/games/…`). */
+/** Whether a route inside the app, its query or hash aside, is served at its own root (`/campaigns/…`, `/account/`, or a retired `/play/…` or `/games/…`). */
 function isRootRoute(route: string): boolean {
-  return [GAMES_ROOT, ...RETIRED_ROOTS].some(root => route === root || route.startsWith(`${root}/`))
+  const path = route.replace(/[?#].*$/, '')
+  return [...SITE_ROOTS, ...RETIRED_ROOTS].some(
+    root => path === root || path.startsWith(`${root}/`)
+  )
 }
 
 /**

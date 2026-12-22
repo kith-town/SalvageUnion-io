@@ -85,7 +85,7 @@ describe('Public names the maker it will credit (r8 E12)', () => {
 
   test('by their display name, or says there is none to credit yet', () => {
     expect(publicLine('Beefcake')).toContain('made by Beefcake')
-    expect(publicLine(null)).toContain('set one in Settings')
+    expect(publicLine(null)).toContain('set one in Your account')
     expect(publicLine(undefined)).toContain('by your display name')
   })
 })

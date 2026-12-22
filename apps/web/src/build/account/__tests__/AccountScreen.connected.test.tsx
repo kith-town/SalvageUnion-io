@@ -1,9 +1,9 @@
 import { afterAll, afterEach, describe, expect, test } from 'bun:test'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { RoomDeclined } from '../../../replica/roomSocket'
 
 /**
- * `SettingsScreen` for somebody who has an account.
+ * `AccountScreen` for somebody who has an account.
  *
  * Holding a person's Discord identity creates obligations — show it, let them
  * correct it, let them take their data, let them erase it — and this is where
@@ -66,7 +66,7 @@ const serverMocks = await installServerMocks({
   also: { '../../lib/account/accountApi': accountApiStub }
 })
 
-const { SettingsScreen } = await import('../SettingsScreen')
+const { AccountScreen } = await import('../AccountScreen')
 const { SyncProvider } = await import('../../../replica/SyncProvider')
 
 function withQueries(answers: QueryAnswers): void {
@@ -101,7 +101,7 @@ afterEach(() => {
 const wrap = () =>
   render(
     <SyncProvider>
-      <SettingsScreen />
+      <AccountScreen />
     </SyncProvider>
   )
 
@@ -178,10 +178,10 @@ describe('the profile', () => {
 })
 
 describe('the settings page', () => {
-  test('is headed Settings', () => {
+  test('is headed Your account', () => {
     withQueries(profileQueries(ME))
     wrap()
-    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Your account' })).toBeTruthy()
   })
 
   test('does not list your games — the masthead Campaigns menu does', () => {
@@ -265,7 +265,8 @@ describe('a write the server does not take says so', () => {
     fireEvent.click(screen.getByText('Delete my account'))
     await press('Permanently delete')
     expect(deletions).toBe(1)
-    expect(screen.queryByRole('alertdialog')).toBeNull()
+    // The sign-out after it is loaded on the press, so the dialog closes a moment later.
+    await waitFor(() => expect(screen.queryByRole('alertdialog') === null).toBe(true))
   })
 
   test('a failed deletion says so in words, never its raw text', async () => {

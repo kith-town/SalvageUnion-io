@@ -268,3 +268,7 @@ export function withoutDrift(stamp: PatternStamp | undefined): PatternStamp | un
   const { changed: _c, loadout: _l, differs: _d, lacksOnly: _o, ...named } = stamp
   return named
 }
+
+/** The pattern relation has one label (r6 E1), PATTERN: its name says "differs" once the loadout drifts. */
+export const patternName = (stamp: PatternStamp) =>
+  stamp.changed ? buildSheetCopy('patternDiffers', { name: stamp.name }) : stamp.name

@@ -56,7 +56,7 @@
  */
 
 import type { RoutedRequest, Strategy, WorkerConfig } from 'kithtown/astro/sw'
-import { APP_BASE, GAMES_ROOT, RETIRED_ROOTS } from './lib/appBase'
+import { APP_BASE, RETIRED_ROOTS, SITE_ROOTS } from './lib/appBase'
 
 /** The one web manifest, at the site's root; every page links it. */
 export const SITE_MANIFEST = '/site.webmanifest'
@@ -100,8 +100,8 @@ export const OFFLINE_PAGE = '/offline/'
 /** The pages fetched on every install: the home page, the app's shell, the offline page. */
 export const SHELL_PAGES = ['/', APP_SHELL, OFFLINE_PAGE] as const
 
-/** The app's roots: the builder, the Games and Play's retired roots. */
-export const APP_ROOTS: readonly string[] = [APP_BASE, GAMES_ROOT, ...RETIRED_ROOTS]
+/** The app's roots: the builder, the Games, the account, the feedback form and Play's retired roots. */
+export const APP_ROOTS: readonly string[] = [APP_BASE, ...SITE_ROOTS, ...RETIRED_ROOTS]
 
 /** What `routeInApp` reads as the app, as one pattern. */
 export const APP_PATH = new RegExp(`^(${APP_ROOTS.join('|')})(/|$)`)

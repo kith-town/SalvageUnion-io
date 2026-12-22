@@ -136,8 +136,7 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
   )
 
   // The invite URL is the Mediator's, the Game's GM (ADR-030 §3); the server
-  // refuses `invites.link` to anyone else. It stays on
-  // Overview, where a new Game lands, and is on Crew beside the crew.
+  // refuses `invites.link` to anyone else.
   const invite = game.mediator && (
     <SlabSection
       as="h2"
@@ -169,17 +168,11 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
               <ProposalInbox gameId={gameId} />
               {/* The crew manifest: what the table is made of. */}
               {crew}
-              {invite}
               {/* The table's record, outside Play: nothing until the Game has been played. */}
               <LastSession gameId={gameId} place="after" />
             </>
           )}
-          {tab === 'crew' && (
-            <>
-              {crew}
-              {invite}
-            </>
-          )}
+          {tab === 'crew' && crew}
           {tab === 'table' && (
             <>
               {/* The table runner's door to this Game's Prep (ADR-067 §3); a
@@ -196,6 +189,8 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
           )}
         </div>,
         <div key="rail" slot="rail" style={HUB_SIDEBAR}>
+          {/* First in the rail on every tab, as on every Kith.town site. */}
+          {invite}
           <TheGame
             gameId={gameId}
             viewerId={viewerId}

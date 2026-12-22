@@ -313,7 +313,8 @@ export const SITE_PAGES: readonly DesignRoute[] = [
   '/sign-in-unavailable/',
   '/no-such-page/',
   at('/patterns/'),
-  at('/settings'),
+  at('/account/'),
+  at('/feedback/'),
   at('/account'),
   at('/no-such-page')
 ].map(path => ({ family: 'reference-page', path, widths: BOTH }))

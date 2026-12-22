@@ -16,12 +16,11 @@ import { SignInControl } from './SignInControl'
  * | Where                      | Signed in                | Signed out           |
  * | -------------------------- | ------------------------ | -------------------- |
  * | desktop, at the bar's end  | name + avatar ▾          | Sign in, Create account |
- * | mobile header row          | avatar                   | —                    |
- * | mobile drawer, top         | —                        | Sign in, Create account |
+ * | mobile header row          | avatar                   | Sign in              |
+ * | mobile drawer, top         | —                        | Create account       |
  *
  * Mobile is split because the row beside the hamburger has room for one
- * avatar-sized control and no more. The avatar stays in the row so who is
- * signed in is visible on every screen.
+ * control and no more: Sign in, and once signed in the avatar in its place.
  */
 
 /** The avatar, the sync badge's dot pinned to its corner. */
@@ -59,9 +58,9 @@ export function HeaderActions() {
   )
 }
 
-/** Mobile header row: the avatar-only account menu, the sync badge a dot on it. Nothing when signed out. */
+/** Mobile header row: the avatar-only account menu, the sync badge a dot on it; signed out, Sign in. */
 export function HeaderMobileActions() {
-  if (!useShowsAccount()) return null
+  if (!useShowsAccount()) return <SignInControl inBar returnHere />
   return (
     <span style={AVATAR}>
       <AppAccountMenu compact />
@@ -70,13 +69,8 @@ export function HeaderMobileActions() {
   )
 }
 
-/** Mobile drawer: sign-in while nobody is signed in; signed in, the avatar is the account. */
+/** Mobile drawer: Create account while nobody is signed in; the header row has Sign in. */
 export function HeaderDrawerAccount() {
   if (useShowsAccount()) return null
-  return (
-    <>
-      <SignInControl returnHere />
-      <CreateAccountLink variant="default" />
-    </>
-  )
+  return <CreateAccountLink variant="default" />
 }

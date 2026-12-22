@@ -118,7 +118,7 @@
 }
 
 .su-page-shell {
-  padding: var(--su-page-gutter-block) var(--su-page-gutter-inline);
+  padding: var(--su-page-gutter-block) var(--su-page-gutter-inline) var(--su-page-foot);
 }
 
 @media (width >= 40rem) {

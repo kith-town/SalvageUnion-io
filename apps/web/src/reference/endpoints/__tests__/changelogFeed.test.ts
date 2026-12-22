@@ -16,7 +16,7 @@ describe('changelogFeed', () => {
         '<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom">'
       )
     ).toBe(true)
-    expect(feed).toContain('<title>Changelog · SalvageUnion.io</title>')
+    expect(feed).toContain('<title>What’s new · SalvageUnion.io</title>')
     expect(feed).toContain(
       '<link rel="self" type="application/atom+xml" href="https://salvageunion.io/changelog.xml"/>'
     )

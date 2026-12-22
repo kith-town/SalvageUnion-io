@@ -27,10 +27,9 @@ import { useSignOut } from './useSignOut'
 const KITH = kithAccountSettings('SalvageUnion.io')
 
 /**
- * The settings screen (ADR-030 §6), at `/settings`: profile, export, delete.
+ * Your account (ADR-030 §6), at `/account/`: profile, export, delete.
  *
- * `/account` redirects here (`routes/account.tsx`), so old links and the
- * Discord bot's still land. Your Games are their own tab, `/campaigns/`, each
+ * `/settings` redirects here, so old links and the Discord bot's still land. Your Games are their own tab, `/campaigns/`, each
  * opening a Game's page (ADR-066).
  *
  * It wears the Training Bay's clothes (`build/shelves/Shelves.tsx`): the ink
@@ -119,7 +118,7 @@ function SignedInAccount() {
       {away && (
         <EmptyState variant="quiet" body={buildAccountCopy('yourAccountIsUnreachableRight')} />
       )}
-      <Section id="settings-name" title={buildAccountCopy('displayName')}>
+      <Section id="account-name" title={buildAccountCopy('displayName')}>
         <Text variant="hint" style={NOTE}>
           {buildAccountCopy('displayNameHint')}
         </Text>
@@ -157,7 +156,7 @@ function SignedInAccount() {
         </Text>
       </Section>
 
-      <Section id="settings-kith" title={KITH.heading}>
+      <Section id="account-kith" title={KITH.heading}>
         <Text variant="hint" style={NOTE}>
           {KITH.body}
         </Text>
@@ -168,7 +167,7 @@ function SignedInAccount() {
         </Cluster>
       </Section>
 
-      <Section id="settings-data" title={buildAccountCopy('yourData')}>
+      <Section id="account-data" title={buildAccountCopy('yourData')}>
         <Text variant="hint" style={NOTE}>
           {buildAccountCopy('everythingYouOwnCrewmatesCharacters')}
         </Text>
@@ -189,7 +188,7 @@ function SignedInAccount() {
         <FieldError>{exported.error}</FieldError>
       </Section>
 
-      <Section id="settings-delete" title={buildAccountCopy('deleteAccount')}>
+      <Section id="account-delete" title={buildAccountCopy('deleteAccount')}>
         <Text variant="hint" style={NOTE}>
           {buildAccountCopy('deletesYourPilotsAndMechs')}
         </Text>
@@ -231,7 +230,7 @@ function SignedInAccount() {
   )
 }
 
-function SettingsBody() {
+function AccountBody() {
   const { status } = useSync()
   const me = useMe(isSignedIn(status))
 
@@ -251,18 +250,18 @@ function SettingsBody() {
   )
 }
 
-export function SettingsScreen() {
+export function AccountScreen() {
   return (
     <PageShell
       measure={PAGE_MEASURE}
       stack={false}
       band={
         <ChapterBand tone="ink" measure={PAGE_MEASURE}>
-          {buildAccountCopy('settings')}
+          {buildAccountCopy('yourAccountTitle')}
         </ChapterBand>
       }
     >
-      <SettingsBody />
+      <AccountBody />
     </PageShell>
   )
 }

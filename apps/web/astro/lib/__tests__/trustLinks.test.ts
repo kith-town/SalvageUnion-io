@@ -54,7 +54,7 @@ describe('the site’s trust links', () => {
 
   it('publishes the site’s policy at /privacy and keeps the bot’s own at /bot/privacy', () => {
     const site = first('/privacy')
-    expect(site).toContain('<title>Privacy Policy · SalvageUnion.io</title>')
+    expect(site).toContain('<title>Privacy · SalvageUnion.io</title>')
     expect(site).toContain(`<link rel="canonical" href="${SITE_URL}/privacy/"/>`)
     const description = /<meta name="description" content="([^"]*)"/.exec(site)?.[1] ?? ''
     expect(description.length).toBeGreaterThan(0)

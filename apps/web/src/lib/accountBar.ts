@@ -15,8 +15,8 @@ import { appPath } from './appBase'
 /** Where Sign in goes: the app starts Discord's round trip (`/sign-in`). */
 export const SIGN_IN_HREF = appPath('/sign-in')
 
-/** The app's settings page. */
-export const SETTINGS_HREF = appPath('/settings')
+/** Your account: the app's page, at the site's root. */
+export const ACCOUNT_HREF = appPath('/account/')
 
 /** The app ends the session, then comes back to `page` (`/sign-out`). */
 export function signOutHref(page: string): string {

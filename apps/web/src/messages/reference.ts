@@ -3,7 +3,7 @@
 import { messages } from './define'
 
 export const referenceCopy = messages({
-  noChangelogEntriesYet: 'No changelog entries yet.',
+  noChangelogEntriesYet: 'Nothing new yet.',
   upkeep: 'Upkeep',
   upgrade: 'Upgrade',
   approximatePopulation: 'Approximate Population',

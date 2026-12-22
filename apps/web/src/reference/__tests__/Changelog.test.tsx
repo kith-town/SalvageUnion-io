@@ -6,7 +6,7 @@ import { Changelog } from '../Changelog'
 describe('Changelog', () => {
   test('renders an empty state when there are no entries', () => {
     render(<Changelog entries={[]} />)
-    expect(screen.getByText('No changelog entries yet.')).toBeTruthy()
+    expect(screen.getByText('Nothing new yet.')).toBeTruthy()
   })
 
   test('renders the date as the headline and bullet items', () => {
@@ -16,7 +16,7 @@ describe('Changelog', () => {
     render(<Changelog entries={entries} />)
     const headline = screen.getByRole('heading', { level: 2 })
     expect(headline.querySelector('time')?.getAttribute('dateTime')).toBe('2026-07-20')
-    expect(headline.textContent).toBe('2026-07-20')
+    expect(headline.textContent).toBe('20 July 2026')
     expect(screen.getByText('Added a chassis')).toBeTruthy()
     expect(screen.getByText('Fixed a typo')).toBeTruthy()
   })

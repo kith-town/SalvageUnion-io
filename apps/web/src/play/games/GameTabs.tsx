@@ -2,8 +2,8 @@
  * GameTabs — a Game page's tab row, on its band right of the name (Jrvs, Dec
  * 16: the tabs sit beside the title, never under it, so the title's cut-out
  * stays the band's one hole). The tabs every campaign page in the Kith.town
- * family shares (`gameTabs.model.ts`), in SU's band look: ink controls, the
- * open one marked `aria-current="page"`. Each is a link to its own address,
+ * family shares (`gameTabs.model.ts`), in SU's band look: the open one an ink
+ * plate, marked `aria-current="page"`, as on a sheet. Each is a link to its own address,
  * so Back walks them and a tab can be shared.
  *
  * What a role may do changes inside the tabs, never which tabs there are.
@@ -28,9 +28,9 @@ export function GameTabs({ gameId, tab }: { gameId: string; tab: GameTab }) {
         <Button
           key={name}
           href={gameTabPath(gameId, name)}
-          variant="ink"
+          // The open tab an ink plate, as a sheet's is (`SheetPages`).
+          variant={name === tab ? 'ink' : undefined}
           size="compact"
-          className="su-game-tab"
           aria-current={name === tab ? 'page' : undefined}
         >
           {tabLabel(name)}

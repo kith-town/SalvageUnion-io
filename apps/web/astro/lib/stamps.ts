@@ -3,7 +3,7 @@
  * of the /bot page's `st-discord-reply` pictures (`reference/DiscordReply.tsx`),
  * and those of every citation line (`st-citation`, `atoms/CiteLine.tsx`).
  *
- * The site `Footer` draws Rolls by RANDSUM (`@randsum/ui`) and the Kith.town
+ * The site `Footer` draws the Tip jar (`kithtown/ui`), Rolls by RANDSUM (`@randsum/ui`) and the Kith.town
  * and JRVS.works stamps (`kithtown/ui`) as their bare tags, which render each element's
  * bare tag. A reference page loads no script for its footer, so this writes
  * each tag's shadow root into the page (Declarative Shadow DOM, the kits' own
@@ -19,7 +19,7 @@ import { renderToString as renderKithTown } from 'kithtown/ui/ssr'
  * The stamps, and the /bot page's pictures of the bot's replies.
  */
 const STAMP =
-  /<(st-kithtown-stamp|st-jrvs-works-stamp|randsum-rolls-by|st-discord-reply)(?:\s[^>]*)?><\/\1>/g
+  /<(st-tip-jar|st-kithtown-stamp|st-jrvs-works-stamp|randsum-rolls-by|st-discord-reply)(?:\s[^>]*)?><\/\1>/g
 
 /**
  * Lit's hydration markers. Nothing hydrates these copies (a reference page
@@ -33,7 +33,7 @@ const LIT_MARKERS = /<!--\/?lit-[^>]*-->|<\?lit\$\d+\$>/g
  */
 const CITATION = /<st-citation(\s[^>]*)?>((?:(?!<\/?st-citation[\s>])[\s\S])*)<\/st-citation>/g
 
-/** One render per distinct tag: every page's footer draws the same three. */
+/** One render per distinct tag: every page's footer draws the same four. */
 const rendered = new Map<string, Promise<string>>()
 
 function render(tag: string, markup: string): Promise<string> {

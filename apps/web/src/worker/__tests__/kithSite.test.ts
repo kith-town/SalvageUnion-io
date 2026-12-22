@@ -89,11 +89,11 @@ describe('KithSite.account', () => {
     const site = new KithSite({ props: { caller: 'kith' } } as never, { SHARED: db } as never)
     expect(await site.account({ discordId: '111111111111111111' })).toEqual({
       held: true,
-      url: 'https://salvageunion.io/build/settings'
+      url: 'https://salvageunion.io/account/'
     })
     expect(await site.account({ discordId: '222222222222222222' })).toEqual({
       held: false,
-      url: 'https://salvageunion.io/build/settings'
+      url: 'https://salvageunion.io/account/'
     })
     // Somebody without Discord: by their Kith account, as Kith names them, or as an older name.
     await d1Sql(db as never).run(

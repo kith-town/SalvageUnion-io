@@ -9,7 +9,7 @@
 
 import { InlineRef } from '../../components/index'
 import { space } from '../../design/tokens'
-import { SITE_URL, SRD_CRUMB, WEBSITE } from '../../lib/constants'
+import { SITE_URL, WEBSITE } from '../../lib/constants'
 import { BOLD, PROSE } from '../../lib/docPageStyles'
 import { readChangelog } from '../../lib/gitChangelog'
 import { pageTitle } from '../../lib/pageTitle'
@@ -38,8 +38,7 @@ function page(): PageResult {
         description: DESCRIPTION,
         url: `${SITE_URL}/changelog/`,
         isPartOf: WEBSITE
-      },
-      breadcrumbs: [SRD_CRUMB, { name: 'Changelog', url: `${SITE_URL}/changelog/` }]
+      }
     },
     children: (
       <DocPage title={pagesCopy('changelog')} measure="48rem" gap={space[32]}>

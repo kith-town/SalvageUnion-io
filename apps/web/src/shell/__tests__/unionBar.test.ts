@@ -102,7 +102,7 @@ describe('the shell’s Union bar, marked for its route', () => {
       mode: 'build',
       current: ['Build=true']
     })
-    expect(hereIn(markUnionRoute(renderUnionBar(), '/settings'))).toEqual({
+    expect(hereIn(markUnionRoute(renderUnionBar(), '/account'))).toEqual({
       mode: 'build',
       current: ['Build=true']
     })
@@ -138,6 +138,11 @@ describe('the shell’s Union bar, marked for its route', () => {
     expect(titleOf(markUnionRoute(shell, '/campaigns/g1/prep'))).toBe('Campaigns · SalvageUnion.io')
     expect(titleOf(markUnionRoute(shell, '/'))).toBe(titleOf(shell))
     expect(titleOf(markUnionRoute(shell, '/pilots/p1'))).toBe('Training Bay · SalvageUnion.io')
+    // Its link preview says the same, at the Campaigns' address.
+    const games = markUnionRoute(shell, '/campaigns/')
+    expect(games).toContain('property="og:title" content="Campaigns · SalvageUnion.io"')
+    expect(games).toMatch(/property="og:url" content="[^"]*\/campaigns\/"/)
+    expect(games).not.toContain('content="Training Bay ·')
     // A shell built with a page's own title keeps it.
     const starter = shell.replace(/<title>[^<]*<\/title>/, '<title>Starter Set</title>')
     expect(titleOf(markUnionRoute(starter, '/campaigns/'))).toBe('Starter Set')

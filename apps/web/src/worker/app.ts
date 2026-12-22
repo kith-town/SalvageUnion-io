@@ -51,7 +51,7 @@
  * never has a file extension, so a dot in the last segment means a FILE.
  */
 
-import { APP_BASE, appPath, GAMES_ROOT, RETIRED_ROOTS, routeInApp, underBase } from '../lib/appBase'
+import { APP_BASE, appPath, RETIRED_ROOTS, routeInApp, SITE_ROOTS, underBase } from '../lib/appBase'
 import { retiredDocPage, retiredTarget } from '../lib/redirects'
 import { hidesUnionBar } from '../shell/unionSlots'
 import type { ImageCache, PreviewEnv, PreviewRoute } from './linkPreview'
@@ -69,9 +69,7 @@ export const RUN_WORKER_FIRST = [
   '/',
   APP_BASE,
   `${APP_BASE}/*`,
-  GAMES_ROOT,
-  `${GAMES_ROOT}/*`,
-  ...RETIRED_ROOTS.flatMap(root => [root, `${root}/*`])
+  ...[...SITE_ROOTS, ...RETIRED_ROOTS].flatMap(root => [root, `${root}/*`])
 ]
 
 type Assets = { fetch(request: Request): Promise<Response> }

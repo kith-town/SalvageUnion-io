@@ -34,8 +34,23 @@ export const FEEDBACK_REFUSAL = {
   limit: `That is ${FEEDBACK_DAILY_LIMIT} notes today. Thank you! Send more tomorrow.`
 } as const
 
-/** The page a note was sent from, as the issue names it: a site path and nothing else (the kit's). */
-export const pagePath: (raw: string | undefined) => string | null = feedbackPage
+/** The app's own doors, retired ones too: what follows can be a private id or an invite's token. */
+const APP_DOORS = /^\/(build|campaigns|dashboard|games|invite|join|mediator|p|play|s|sheet)(?=\/|$)/
+
+/** The Training Bay's shelves, which are safe to name. */
+const SHELF = /^\/build\/(crawlers|encounters|mechs|npcs|patterns|pilots|starter)(?=\/|$)/
+
+/**
+ * The page a note was sent from, as its public issue names it: a site path
+ * without its query, and inside the app only the door or the shelf
+ * (`/campaigns/`, `/build/pilots/`), so nobody's sheet or invite is published.
+ */
+export function pagePath(raw: string | undefined): string | null {
+  const path = feedbackPage(raw)?.split('?')[0]
+  if (!path) return null
+  const [door] = SHELF.exec(path) ?? APP_DOORS.exec(path) ?? []
+  return door ? `${door}/` : path
+}
 
 /** Each source's "Sent from …" words on the issue. */
 export const FEEDBACK_SOURCES: Readonly<Record<FeedbackSource, string>> = {

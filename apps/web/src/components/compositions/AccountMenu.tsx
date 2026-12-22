@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { createElement, Fragment, useEffect } from 'react'
 import { iconSize } from '../../design/tokens'
 import { cn } from '../../lib/cn'
+import { DOC_PAGES } from '../../lib/docPages'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { Avatar } from '../atoms/Avatar'
 import { MenuRow, MenuSeparator, MenuTrigger } from '../atoms/MenuParts'
@@ -15,9 +16,8 @@ import { TRIGGER, TRIGGER_CAPS } from '../atoms/menuLook'
  * The trigger shows the player's display name beside their Discord avatar on
  * a square chip (two initials when there is no avatar, or it will not load); it
  * opens a menu holding the player's own places, **Your Games** and
- * **Training Bay** (their pilots, mechs and crawlers; glossary §2), then **Settings** and
- * **Sign out**, then **About** and
- * **Changelog**, and in the app **Suggest or report** (ADR-057). The `compact` form is the avatar alone, for the phone's header
+ * **Training Bay** (their pilots, mechs and crawlers; glossary §2), then **Your account** and
+ * **Sign out**, then **About**, **What’s new** and **Suggest or report** (ADR-057). The `compact` form is the avatar alone, for the phone's header
  * row, which has no room for a name.
  *
  * The menu is `kithtown/ui`'s `st-account-menu` in its `native` mode: the
@@ -29,7 +29,7 @@ import { TRIGGER, TRIGGER_CAPS } from '../atoms/menuLook'
  * Presentational: each app hands in the identity and what the rows do. The
  * App reads `api.account.me` and signs out in place; the SRD, which has no
  * backend, reads the account hint (`src/lib/accountHint`) and sends
- * Settings and Sign out to the app. With no name yet (a cold start offline)
+ * Your account and Sign out to the app. With no name yet (a cold start offline)
  * the trigger reads "Account" over a generic glyph rather than guessing.
  */
 
@@ -42,13 +42,8 @@ type AccountMenuProps = {
   /** Your Games and the Training Bay: each app routes there its own way. */
   onGames: () => void
   onTrainingBay: () => void
-  onSettings: () => void
+  onAccount: () => void
   onSignOut: () => void
-  /** The shared doc pages, on the SRD. */
-  aboutHref: string
-  changelogHref: string
-  /** Opens "Suggest or report"; the app's only, so the SRD's menu has no such row. */
-  onFeedback?: () => void
 }
 
 // The name wears the masthead's caps, as every word on the bar does.
@@ -91,11 +86,8 @@ export function AccountMenu({
   compact = false,
   onGames,
   onTrainingBay,
-  onSettings,
-  onSignOut,
-  aboutHref,
-  changelogHref,
-  onFeedback
+  onAccount,
+  onSignOut
 }: AccountMenuProps) {
   useEffect(() => {
     // The class is used, so no bundler drops the module that defines it.
@@ -112,24 +104,15 @@ export function AccountMenu({
       { id: 'training-bay', label: compositionsCopy('trainingBay'), onSelect: onTrainingBay }
     ],
     [
-      { id: 'settings', label: compositionsCopy('settings'), onSelect: onSettings },
+      { id: 'account', label: compositionsCopy('yourAccount'), onSelect: onAccount },
       { id: 'sign-out', label: compositionsCopy('signOut'), onSelect: onSignOut }
     ],
-    [
-      {
-        id: 'about',
-        label: compositionsCopy('about'),
-        onSelect: () => window.location.assign(aboutHref)
-      },
-      {
-        id: 'changelog',
-        label: compositionsCopy('changelog'),
-        onSelect: () => window.location.assign(changelogHref)
-      },
-      ...(onFeedback === undefined
-        ? []
-        : [{ id: 'feedback', label: compositionsCopy('suggestOrReport'), onSelect: onFeedback }])
-    ]
+    // The site's own pages, by the words its foot links them with.
+    [DOC_PAGES.about, DOC_PAGES.changelog, DOC_PAGES.feedback].map(({ label: words, href }) => ({
+      id: href,
+      label: words,
+      onSelect: () => window.location.assign(href)
+    }))
   ]
 
   const rows: ReactNode[] = sections.map((section, index) => (

@@ -145,7 +145,15 @@ describe('UnionBarSlots', () => {
     )
     const { drawer, names } = drawerLinks()
     expect(drawer.getByRole('link', { name: 'Salvage Union' }).getAttribute('href')).toBe('/')
-    expect(names).toEqual(['About', 'Changelog', 'Discord', 'API', 'Privacy', 'Buy the game'])
+    expect(names).toEqual([
+      'About',
+      'What’s new',
+      'Discord',
+      'API',
+      'Suggest or report',
+      'Privacy',
+      'Buy the game'
+    ])
     expect(drawer.getByRole('link', { name: 'Discord' }).getAttribute('href')).toBe('/bot/')
     expect(drawer.getByRole('link', { name: 'Privacy' }).getAttribute('href')).toBe('/privacy/')
     expect(drawer.getByRole('link', { name: /buy the game/i }).getAttribute('target')).toBe(
@@ -175,7 +183,7 @@ describe('the bar’s rules', () => {
     expect(unionHere('/')).toBe('build')
     expect(unionHere('/patterns/')).toBe('build')
     expect(unionHere('/starter/pilot/x')).toBe('build')
-    expect(unionHere('/settings')).toBe('build')
+    expect(unionHere('/account')).toBe('build')
     // A pilot's Play mode is the pilot's own page (and draws no bar, ADR-066).
     expect(unionHere('/pilots/p1/play')).toBe('build')
     expect(unionHere('/campaigns')).toBe('play')
