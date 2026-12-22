@@ -1,0 +1,6 @@
+---
+import { howToPage as module } from '../../../src/reference/pages/how-to-use/index.page'
+import Page from '../../layouts/Page.astro'
+import { renderReference } from '../../lib/reference'
+---
+<Page doc={renderReference(module, {}, undefined)} />

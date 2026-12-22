@@ -1,0 +1,7 @@
+---
+import { howToTopicPage as module } from '../../../src/reference/pages/how-to-use/[topic].page'
+import Page from '../../layouts/Page.astro'
+import { pagePaths, renderReference } from '../../lib/reference'
+export const getStaticPaths = () => pagePaths(module)
+---
+<Page doc={renderReference(module, Astro.params, Astro.props.page)} />

@@ -59,6 +59,7 @@ The Starter Set’s pre-generated crew, free to read: {siteUrl}/build/starter
 Shared sheets are public pages at {siteUrl}/build/p/{kind}/{id}`,
   llmsOtherPagesHeading: 'Other Pages',
   llmsOtherPages: `- About: {siteUrl}/about/
+- How to use: {siteUrl}/how-to-use/
 - Dataset API: {siteUrl}/api/
 - Sitemap: {siteUrl}/sitemap-index.xml`
 })

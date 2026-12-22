@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { iconSize, layer, space } from '../../design/tokens'
 import { cn } from '../../lib/cn'
+import { DOC_PAGES } from '../../lib/docPages'
 import { MARK_SRC } from '../../lib/documentHead'
 import { compositionsCopy } from '../../messages/components-compositions'
 import type { BreadcrumbItem } from '../atoms/BreadcrumbTrail'
@@ -26,8 +27,8 @@ const TAB_CAPS = capsLabel({ tracking: 'inherit' })
  *
  * One lockup (the SU mark alone, no wordmark), then the areas as plain
  * header links, **Reference | Training Bay | Games** (a phone reads REF for the
- * first), "Buy the game" after them (off-site: a new tab, its arrow), the
- * search slot and the app's account controls; under the bar, the open area's
+ * first), "Buy the game" after them (off-site: a new tab, its arrow), then at
+ * the right "How to use" (from `lg`), the search slot and the app's account controls; under the bar, the open area's
  * rail. A page's own modes (a pilot's Read | Edit | Play) live on that page.
  * Crossing is a link on the same bar, never an off-site one. The area you are
  * in is underlined, never rust (§3.1). The shell's bar is marked for the
@@ -76,6 +77,8 @@ type AppBarProps = {
   product: AppBarProduct
   /** The site's front door (`/`) is in no area: no link is marked current. */
   noCurrent?: boolean
+  /** An open "How to use" page: its link is current in place of an area's, and no rail shows. */
+  howToCurrent?: 'page' | 'true'
   /**
    * The rail link the open page sits under (its href), marked current: `page`
    * where the page is that link's own, else the section it is inside.
@@ -151,6 +154,7 @@ export function AppBar({
   mobile,
   breadcrumbs,
   noCurrent = false,
+  howToCurrent,
   railCurrent
 }: AppBarProps) {
   const hasCrumbs = breadcrumbs !== undefined && breadcrumbs.length > 0
@@ -224,7 +228,9 @@ export function AppBar({
                 className={cn('su-union-bar__tab', TAB_CAPS, FOCUS_RING)}
                 data-tool={tab.key}
                 // Last, where the shell's marking adds it (`markUnionRoute`).
-                aria-current={!noCurrent && tab.key === product ? 'true' : undefined}
+                aria-current={
+                  !noCurrent && !howToCurrent && tab.key === product ? 'true' : undefined
+                }
                 {...(tab.short ? { 'aria-label': tab.label, 'data-short': tab.short } : {})}
               >
                 {tab.short ? (
@@ -254,6 +260,14 @@ export function AppBar({
           {/* Desktop: the right-hand cluster, pushed to the end. Below `lg`
               only its search shows, on a row of its own under the bar. */}
           <div className="su-union-bar__end">
+            {/* On a phone the drawer and the page foot carry it. */}
+            <a
+              href={DOC_PAGES.howToUse.href}
+              className={cn('su-union-bar__tab', TAB_CAPS, FOCUS_RING)}
+              aria-current={howToCurrent}
+            >
+              {DOC_PAGES.howToUse.label}
+            </a>
             {search && <div className="su-union-bar__search">{search}</div>}
             {actions && <div className="su-union-bar__actions">{actions}</div>}
           </div>
@@ -266,8 +280,9 @@ export function AppBar({
             it lists what is INSIDE the open area, as D&D Beyond's and
             Demiplane's section menus do, so any listing is one press from
             any page. A phone reads the same map in the drawer. */}
-        {/* The front door (`noCurrent`) is in no area, so it carries no rail. */}
+        {/* The front door (`noCurrent`) and How to use are in no area, so they carry no rail. */}
         {!noCurrent &&
+          !howToCurrent &&
           (Object.keys(AREA_NAV) as Area[]).map(area => (
             // All three are served; the bar's `data-mode` shows its own
             // (`partials/shell.css`), so the rail follows the app's route marking.

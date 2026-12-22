@@ -11,6 +11,8 @@ import { test } from './fixtures'
 const PAGES = [
   '/',
   '/about/',
+  '/how-to-use/',
+  '/how-to-use/what-your-crew-sees/',
   '/api/',
   '/bot/',
   '/bot/terms/',

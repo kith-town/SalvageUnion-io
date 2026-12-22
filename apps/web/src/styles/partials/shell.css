@@ -83,7 +83,8 @@
   white-space: nowrap;
 }
 
-@media (width >= 80rem) {
+@media (width >= 83rem) {
+  /* design-tokens-ignore(raw-breakpoint): the width the whole row, signed out, fits in with the name */
   .su-union-bar__brand:has(> .su-union-bar__name) {
     gap: var(--space-12);
     margin-inline-end: var(--space-8);
@@ -147,6 +148,12 @@
   color: var(--su-bar-fg);
 }
 
+/* "How to use", in the right-hand cluster: whole, and the search gives way. */
+.su-union-bar__end .su-union-bar__tab {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* The area you are in: its link in full colour, underlined (as the rail's). */
 .su-union-bar__tab[aria-current] {
   border-bottom-color: var(--su-bar-fg);
@@ -208,7 +215,7 @@
   align-items: center;
   display: none;
   flex-shrink: 1;
-  gap: var(--space-20);
+  gap: var(--space-16);
   margin-left: auto;
   min-width: 0;
 }
@@ -330,6 +337,18 @@
   }
 
   .su-union-bar__mobile {
+    display: none;
+  }
+}
+
+/* A narrow desktop has no room for every word: Create account goes first, a
+   press away on the page Sign in opens. */
+@media (width >= 64rem) and (not (width >= 80rem)) {
+  .su-union-bar__end {
+    gap: var(--space-8);
+  }
+
+  .su-union-bar .su-union-bar__end .su-union-bar__sign-up {
     display: none;
   }
 }

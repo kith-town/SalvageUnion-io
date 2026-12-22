@@ -146,6 +146,7 @@ describe('UnionBarSlots', () => {
     const { drawer, names } = drawerLinks()
     expect(drawer.getByRole('link', { name: 'Salvage Union' }).getAttribute('href')).toBe('/')
     expect(names).toEqual([
+      'How to use',
       'About',
       'What’s new',
       'Discord',

@@ -27,7 +27,7 @@ describe('the shell’s Union bar', () => {
     expect(doc.querySelector('.su-union-bar__mark')?.getAttribute('src')).toBe(
       '/logos/su-cargo-dark.svg'
     )
-    const tabs = Array.from(doc.querySelectorAll('.su-union-bar__tab'))
+    const tabs = Array.from(doc.querySelectorAll('.su-union-bar__switch .su-union-bar__tab'))
     expect(tabs.map(tab => [tab.textContent, tab.getAttribute('href')])).toEqual([
       ['Reference', '/reference/'],
       ['Build', '/build/'],
@@ -52,7 +52,7 @@ describe('the shell’s Union bar', () => {
     ).toEqual([['Build', 'true']])
   })
 
-  test('carries every slot, empty, and Buy the game right after the areas', () => {
+  test('carries every slot, empty, Buy the game right after the areas and How to use at the right', () => {
     const doc = bar()
     for (const name of UNION_SLOTS) {
       expect(doc.querySelector(slotSelector(name))?.innerHTML).toBe('')
@@ -60,9 +60,15 @@ describe('the shell’s Union bar', () => {
     const nav = doc.querySelector('.su-union-bar__switch')
     expect(nav?.lastElementChild?.className).toContain('su-union-bar__buy')
     const end = doc.querySelector('.su-union-bar__end')
-    expect(
-      Array.from(end?.children ?? []).map(el => el.className || el.getAttribute('data-union-slot'))
-    ).toEqual(['su-union-bar__search', 'su-union-bar__actions'])
+    const [howTo, ...boxes] = Array.from(end?.children ?? [])
+    expect([howTo?.textContent, howTo?.getAttribute('href')]).toEqual([
+      'How to use',
+      '/how-to-use/'
+    ])
+    expect(boxes.map(el => el.className || el.getAttribute('data-union-slot'))).toEqual([
+      'su-union-bar__search',
+      'su-union-bar__actions'
+    ])
     expect(end?.querySelector('.su-union-bar__search > [data-union-slot="search"]')).not.toBeNull()
     expect(
       end?.querySelector('.su-union-bar__actions > [data-union-slot="actions"]')
