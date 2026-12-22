@@ -45,7 +45,7 @@ import {
 import type { SharedDb } from './shared/db'
 import { acceptFeedback } from './shared/feedback'
 import { gamesOf, membershipOf } from './shared/games'
-import { discordPerson, moveState } from './shared/people'
+import { discordPerson } from './shared/people'
 import { bumpUsage, touchGuild } from './shared/signals'
 
 type GatewayEnv = { SHARED?: SharedDb }
@@ -278,8 +278,6 @@ function workerRooms(): BotRooms {
 export class BotGateway extends WorkerEntrypoint<GatewayEnv> {
   async answer(op: BotOpName, args: Record<string, unknown>): Promise<BotAnswer | null> {
     const rooms = workerRooms()
-    // While people move to their account ids, the bot says the site is unavailable.
-    if (this.env.SHARED && (await moveState(this.env.SHARED)).paused) return null
     return answerBot(
       this.env.SHARED,
       op,

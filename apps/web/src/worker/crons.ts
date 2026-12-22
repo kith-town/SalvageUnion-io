@@ -5,21 +5,19 @@
  *   - `FEEDBACK_CRON`, hourly: waiting feedback filed as GitHub issues, and
  *     old rows deleted (`sweepFeedback`).
  *   - `BACKUP_CRON`, daily: every room's storage into R2 (`backUpRooms`).
- *   - `PERSON_MOVE_CRON`, every minute: the move of people to their account ids,
- *     when asked for (`runPersonMove`).
+ *   - `OLD_ROOMS_CRON`, every minute: the rooms from before people were named by
+ *     account id checked or cleared, when asked for (`runOldRooms`).
  *
  * A failure throws, so it reaches Workers Issues as the run's exception: for
  * feedback, notes GitHub refused, or one it filed that could not be marked filed.
  */
 
-import { d1Sql } from 'kithtown/worker/d1'
-import { backupRooms, moveRooms } from './roomStubs'
+import { accountRooms, backupRooms } from './roomStubs'
 import type { ArchiveBucket, BackupRooms } from './shared/backups'
 import { backUpRooms } from './shared/backups'
 import type { SharedDb } from './shared/db'
 import { sweepFeedback } from './shared/feedback'
-import { moveState } from './shared/people'
-import { runPersonMove } from './shared/personMove'
+import { runOldRooms } from './shared/oldRooms'
 
 /** Twenty-three minutes past every hour. */
 export const FEEDBACK_CRON = '23 * * * *'
@@ -28,7 +26,7 @@ export const FEEDBACK_CRON = '23 * * * *'
 export const BACKUP_CRON = '43 4 * * *'
 
 /** Every minute. */
-export const PERSON_MOVE_CRON = '* * * * *'
+export const OLD_ROOMS_CRON = '* * * * *'
 
 export type CronEnv = {
   SHARED?: SharedDb
@@ -58,21 +56,19 @@ export async function runCron(
   }
   if (cron === BACKUP_CRON) {
     if (!env.ARCHIVE) throw new Error('cron: no archive bucket bound for the room backup')
-    // Rooms half way through the move are no backup; the move keeps one of its own.
-    if ((await moveState(env.SHARED)).paused) throw new Error('cron: saving is paused, no backup')
     await backUpRooms(env.SHARED, env.ARCHIVE, rooms(), now)
     return
   }
-  if (cron === PERSON_MOVE_CRON) {
-    // A Preview has no archive to back up to, and runs no crons.
+  if (cron === OLD_ROOMS_CRON) {
+    // A Preview has no archive to compare with, and runs no crons.
     if (!env.ARCHIVE) return
-    const report = await runPersonMove({
+    const report = await runOldRooms({
       db: env.SHARED,
-      sql: d1Sql(env.SHARED),
       archive: env.ARCHIVE,
-      rooms: moveRooms()
+      rooms: accountRooms()
     })
-    if (report?.ok === false) throw new Error(`person ${report.ask}: ${report.problems.join('; ')}`)
+    if (report?.ok === false)
+      throw new Error(`old rooms: ${report.problems.length} kept (person_move.report)`)
     return
   }
   throw new Error(`cron: no job for "${cron}"`)

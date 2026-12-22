@@ -27,20 +27,23 @@ const SHELF_VITALS: SheetVitals = {
 
 /** Rooms that answer only Rosa: her Shelf, and Reclamation where Tam plays too. */
 const rooms: BotRooms = {
-  account: discordId => ({
-    unitsFor: async actor => (actor === discordId && actor === 'd-rosa' ? [SHELF_MECH] : []),
+  account: person => ({
+    unitsFor: async actor => (actor === person && actor === 'acct-rosa' ? [SHELF_MECH] : []),
     unit: async (actor, id) =>
-      actor === 'd-rosa' && discordId === 'd-rosa' && id === SHELF_MECH.id
+      actor === 'acct-rosa' && person === 'acct-rosa' && id === SHELF_MECH.id
         ? { ...SHELF_MECH, vitals: SHELF_VITALS }
         : null,
     // Rosa named herself; Discord calls her `rosa`.
     profile: async actor =>
-      actor === 'd-rosa' && discordId === 'd-rosa' ? { displayName: 'Rosa', avatarUrl: null } : null
+      actor === 'acct-rosa' && person === 'acct-rosa'
+        ? { displayName: 'Rosa', avatarUrl: null }
+        : null
   }),
   game: gameId => ({
-    unitsFor: async actor => (gameId === 'g-1' && actor === 'd-rosa' ? [ROSA_PILOT, CRAWLER] : []),
+    unitsFor: async actor =>
+      gameId === 'g-1' && actor === 'acct-rosa' ? [ROSA_PILOT, CRAWLER] : [],
     unit: async (actor, id) => {
-      if (gameId !== 'g-1' || actor !== 'd-rosa') return null
+      if (gameId !== 'g-1' || actor !== 'acct-rosa') return null
       const unit = [ROSA_PILOT, TAM_PILOT, CRAWLER].find(u => u.id === id)
       if (unit === undefined) return null
       return { ...unit, ownerName: unit === TAM_PILOT ? 'Tam' : unit === CRAWLER ? null : 'Rosa' }
@@ -58,7 +61,7 @@ async function table() {
   await publishGame(db, 'g-1', {
     name: 'Reclamation',
     mediatedBy: 'Rosa',
-    members: [{ discordId: 'd-rosa', mediator: true }]
+    members: [{ discordId: 'acct-rosa', mediator: true }]
   })
   return db
 }
@@ -114,12 +117,12 @@ describe('sheet', () => {
 
   it('serves a published sheet to anyone, from its public page', async () => {
     const db = await table()
-    await publish(db, 'account:d-tam', {
+    await publish(db, 'account:acct-tam', {
       sheets: [
         {
           kind: 'pilot',
           appId: 'p-tam',
-          ownerId: 'd-tam',
+          ownerId: 'acct-tam',
           page: { kind: 'pilot', appId: 'p-tam', body: TAM_PILOT.body },
           preview: { kind: 'pilot', title: 'Tam', description: '' } as never
         }

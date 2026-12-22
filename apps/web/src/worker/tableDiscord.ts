@@ -43,11 +43,6 @@ export class TableDiscord {
     this.mirror.add(events)
   }
 
-  /** Post the lines that wait, now. */
-  flush(): void {
-    this.mirror.flush()
-  }
-
   /** The Mediator's alert. */
   alert(message: string): void {
     this.post(
