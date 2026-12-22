@@ -1,7 +1,6 @@
 /**
- * NO DEAD ANCHORS. The corpus-wide scan runs in the build (`./site`) and as
- * the `page-anchors` gate (`tools/check-page-anchors.ts`); this suite covers
- * how one page's in-page links are read and judged.
+ * NO DEAD ANCHORS. The corpus-wide scan runs in the build (`./site`); this
+ * suite covers how one page's in-page links are read and judged.
  */
 
 import { describe, expect, it } from 'bun:test'

@@ -21,8 +21,8 @@ an entity. The tokens they name live in `apps/web/src/styles/theme.css`.
   prints each PNG's path. Take `--width phone` as well as the default (there is
   no dark theme to take); Read each PNG to look at it. PNGs go to the gitignored
   `.shots/`, never anywhere tracked.
-- **Gates.** Before judging a law by eye, look up its gates
-  (`bun tools/check-canon.ts --list`): where one is a unit test or an e2e
+- **Gates.** Before judging a law by eye, look for its gate (`git grep` its id,
+  such as `R12`, in `packages/gates/rules/` and `apps/web/`): where one is a unit test or an e2e
   helper (`apps/web/e2e/_*.ts`), run it or cite it, and report its findings.
 - **Source.** Read the component and its CSS. Rendered sizes, colours and
   tracking the screenshot cannot settle, take from the source tokens or

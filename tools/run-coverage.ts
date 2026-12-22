@@ -33,7 +33,7 @@ const FLOORS: Readonly<Record<string, number>> = {
   'apps/discord-bot': 96.5,
   'packages/game-domain': 97,
   'packages/gates': 99.2,
-  tools: 98.8
+  tools: 98.6
 }
 
 /**

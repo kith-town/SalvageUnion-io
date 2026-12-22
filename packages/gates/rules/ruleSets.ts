@@ -1,7 +1,5 @@
 /**
- * Every rule set `tools/check-rule-sets.ts` runs, in launch order: the one
- * list, read by that runner and by the canon check (`tools/check-canon.ts`),
- * which resolves a law's `<set>/<rule>` gate against it.
+ * Every rule set `tools/check-rule-sets.ts` runs, in launch order.
  */
 
 import type { RuleSet } from '../lib/ruleEngine'

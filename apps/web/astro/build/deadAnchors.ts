@@ -5,9 +5,8 @@
  * is missing changes the address and moves nothing, which no status check and
  * no dead-link scan (`kithtown/astro`'s) can see.
  *
- * Run over the built HTML, where a link actually holds or fails: by the build
- * (`./site`), so a site with a dead anchor never deploys, and by the
- * `page-anchors` gate over an existing build (`tools/check-page-anchors.ts`).
+ * Run over the built HTML, where a link actually holds or fails, by the build
+ * (`./site`), so a site with a dead anchor never deploys.
  *
  * The app's pages are not judged here: its shell is one built page and what
  * stands at `/build/#pilots` is drawn in the browser. Its in-page links are

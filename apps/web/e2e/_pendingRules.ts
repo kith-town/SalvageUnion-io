@@ -11,8 +11,7 @@ import { test } from '@playwright/test'
  * hold a rule deletes its entry here, in the same change, and from then on its
  * findings fail.
  *
- * Keyed by the finding's rule (`_findings.ts`). `packages/gates/lib/canon.ts`
- * reads these keys, so `bun run check canon --list` marks the gates pending.
+ * Keyed by the finding's rule (`_findings.ts`).
  */
 const PENDING_RULES: Readonly<Record<string, { law: string; ceiling: number }>> = {}
 
