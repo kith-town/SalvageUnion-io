@@ -46,8 +46,9 @@ import { HAND_OFF } from '../auth'
 import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'
 import { gameCall } from './gameCalls'
-import { bindLinkedChannel } from './kith'
+import { bindLinkedChannel, takeKithName } from './kith'
 import { isAway } from './kithAway'
+import { handedThere, sayNameOwed, sayNow } from './kithSay'
 import { gameFor, keepSeatAnswer } from './kithSeats'
 import type { Named } from './people'
 import { named, outwardName } from './people'
@@ -147,7 +148,7 @@ async function handLinked(
   return row?.game_id ?? null
 }
 
-/** The Game id chosen for them and the Kith table, choosing `fresh` unless one was chosen first. */
+/** The Game id chosen for them and the Kith table, `fresh` unless one was chosen first; marked as at work now. */
 async function claimed(
   db: SharedDb,
   person: string,
@@ -158,7 +159,8 @@ async function claimed(
   await db
     .prepare(
       `insert into kith_provisions (discord_id, kith_campaign_id, game_id, made_at)
-       values (?1, ?2, ?3, ?4) on conflict (discord_id, kith_campaign_id) do nothing`
+       values (?1, ?2, ?3, ?4) on conflict (discord_id, kith_campaign_id)
+         do update set made_at = excluded.made_at where linked_at is null`
     )
     .bind(person, kithCampaignId, fresh, now)
     .run()
@@ -246,8 +248,13 @@ export async function provision(
       return { gameId: own, url: gameUrl(own) }
     }
   }
-  const gameId =
-    chosen?.game_id ?? (await claimed(deps.db, person, asked.kithCampaignId, deps.newId(), now))
+  const gameId = await claimed(
+    deps.db,
+    person,
+    asked.kithCampaignId,
+    chosen?.game_id ?? deps.newId(),
+    now
+  )
 
   const name = asked.campaignName.trim().slice(0, MAX_NAME)
   if (!theirs) {
@@ -265,10 +272,11 @@ export async function provision(
   const current = await deps.db
     .prepare(
       `select (select kith_campaign_id from kith_links where game_id = ?1) as kith_campaign_id,
-              exists (select 1 from kith_unlinked where game_id = ?1) as off`
+              exists (select 1 from kith_unlinked where game_id = ?1) as off,
+              (select name from games where game_id = ?1) as name`
     )
     .bind(gameId)
-    .first<{ kith_campaign_id: string | null; off: number }>()
+    .first<{ kith_campaign_id: string | null; off: number; name: string | null }>()
   // Taken off: Kith hears so, as `adopt` tells it, rather than a Game it can't reach.
   if (current?.off === 1) throw new ProvisionRefusal(TAKEN_OFF)
   const linked = current?.kith_campaign_id ?? null
@@ -287,8 +295,16 @@ export async function provision(
       .bind(gameId)
       .first<{ kith_campaign_id: string }>()
     const kithDeps = { db: deps.db, game: deps.game as never, kith: deps.kith, bot: deps.bot }
-    if (held?.kith_campaign_id === asked.kithCampaignId)
+    if (held?.kith_campaign_id === asked.kithCampaignId) {
+      // Made by an earlier call, it may have been renamed on Kith since.
+      // One another call finished meanwhile hears of renames itself, newer than this one's name.
+      const open = await deps.db
+        .prepare('select 1 as open from kith_provisions where game_id = ?1 and linked_at is null')
+        .bind(gameId)
+        .first()
+      if (open !== null && current?.name !== name) await deps.game(gameId).renamed(name)
       await bindLinkedChannel(kithDeps, who, gameId, asked.kithCampaignId)
+    }
   }
   await deps.db
     .prepare('update kith_provisions set linked_at = ?3 where discord_id = ?1 and game_id = ?2')
@@ -357,6 +373,16 @@ export async function adopt(
   const before = await adoption()
   const done = () =>
     deps.db.prepare('update kith_adoptions set bound = 1 where game_id = ?1').bind(gameId).run()
+  const kithDeps = { db: deps.db, game: deps.game as never, kith: deps.kith, bot: deps.bot }
+  /**
+   * The name is Kith's from here on, as for a link by hand, unless the Game was renamed when Kith
+   * had no campaign to rename; missed, Kith asks again.
+   */
+  const named = async () => {
+    if (await sayNameOwed(deps, who, { gameId, campaignId: kithCampaignId })) return
+    if (!(await takeKithName(kithDeps, who, gameId, kithCampaignId)))
+      throw new Error('adopt: its name was not taken, ask again')
+  }
   if (standing(before)) {
     // Done, channel and all: answered as it stands, so an unlink or unbind since holds.
     if (before.every(r => r.bound === 1)) return { gameId, url: gameUrl(gameId) }
@@ -367,6 +393,8 @@ export async function adopt(
       .first<{ kith_campaign_id: string }>()
     if (linked !== null && linked.kith_campaign_id !== kithCampaignId)
       throw new ProvisionRefusal('That Campaign is linked to another Kith.town campaign')
+    // Linked by hand, it may have missed the name then.
+    if (linked !== null) await named()
     // Claimed and linked in one batch, both only while they run it and it has no other
     // link: a Game ending at the same moment (its rows gone in one batch too) leaves neither.
     await deps.db.batch([
@@ -391,7 +419,19 @@ export async function adopt(
         .bind(gameId, who.person, kithCampaignId, now)
     ])
     const claimed = await adoption()
-    if (!standing(claimed)) throw new ProvisionRefusal('They no longer run that Campaign')
+    if (!standing(claimed)) {
+      // Handed over before Kith's campaign could be: handed over there now, and Kith asks again as
+      // its new GM. An error, not a refusal, which Kith would keep.
+      const about = { gameId, campaignId: kithCampaignId }
+      const told = await sayNow(deps, who, about, 'gm')
+      if (told === 'changed') throw new Error('adopt: handed over, ask again as its new GM')
+      // Run there by the same new GM already (made so on Kith, say): linked as theirs.
+      const now = await handedThere(deps, who, about)
+      if (now !== null) return adopt({ ...asked, discordId: now.discordId, aliases: [] }, deps)
+      // Asked again, until Kith can: they sign in there, or it leaves the other game site.
+      if (told === 'unknown') throw new Error("adopt: Kith can't take its new GM yet")
+      throw new ProvisionRefusal('They no longer run that Campaign')
+    }
     if (claimed.every(r => r.bound === 1)) return { gameId, url: gameUrl(gameId) }
   }
   // Linked here (now, or by a call cut off before its channel): bound into a gap, by a
@@ -404,7 +444,9 @@ export async function adopt(
     .bind(gameId, who.person)
     .first<{ link: string | null; mediator: number }>()
   if (state?.link === kithCampaignId && state.mediator) {
-    const kithDeps = { db: deps.db, game: deps.game as never, kith: deps.kith, bot: deps.bot }
+    // The name first: nothing that may throw stands between the binding and `done`, or the next
+    // try would bind a channel they unbound since.
+    await named()
     await bindLinkedChannel(kithDeps, who, gameId, kithCampaignId)
   }
   await done()
@@ -532,7 +574,8 @@ export async function seated(db: SharedDb, sql: Sql, raw: SeatedInput): Promise<
   if (asked === null) return { seated: false, gm: null }
   const { names, kithCampaignId } = asked
   const game = await gameFor(db, kithCampaignId)
-  if (game === null || game === 'ambiguous') return { seated: false, gm: null }
+  if (game === 'ambiguous') return { seated: false, gm: null, several: true }
+  if (game === null) return { seated: false, gm: null }
   // Kith is told the Mediator as it names them.
   const gm = game.mediator === null ? null : await outwardName(db, game.mediator)
   // As the rooms here name them; nobody here signs in as them, and they sit nowhere.

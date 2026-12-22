@@ -129,7 +129,7 @@ export function keepSeatAnswer(
  * Whether Kith names this person so: a Discord id, or `account:<id>` of an
  * account here tied to Kith's account `<id>`. Never this site's own account ids.
  */
-async function kithKnows(db: SharedDb, person: string): Promise<boolean> {
+export async function kithKnows(db: SharedDb, person: string): Promise<boolean> {
   if (!person.startsWith('account:')) return true
   const tied = await db
     .prepare('select 1 as tied from accounts where central_id = ?1')

@@ -134,3 +134,32 @@ on. One shown or lifted there reaches the room through `KithSite.stopped`
 one; what was lifted here meanwhile is answered as lifted. Kith away, or the
 Game unlinked, the room's sign stands and the bot posts. Only the Mediator at
 the time of the press is ever told who pressed.
+11. **The name and the GM are Kith's.** Kith.town holds what is the
+campaign's, this site what is the game's (Jrvs, 2026-12-22), so a Game keeps a
+copy of both. The Mediator still changes them here: `games.update` with a name
+and `games.setMediator` ask Kith first (`throughKith`,
+`worker/shared/kithChange.ts`; `client.siteCampaignChanged`), and the room
+changes once Kith has taken it. Kith away, or saying no (it can't name the new
+Mediator, or the campaign is on another game site too), changes nothing and
+says why. A Game Kith has no campaign for, or one taken off it for good,
+changes alone, once Kith has said so: unanswered, it waits, linked or not,
+since Kith may have a campaign for it still to be linked (Jrvs, 2026-12-22:
+while Kith.town is down, ask them to wait); one somebody
+else runs on Kith.town is theirs to change there. When that GM isn't in the Game
+(their account here went, and its Mediator stepped in), the Mediator can still
+hand it over here, not rename it. A campaign neither they nor the new GM can see
+is taken for one that is gone. What the room would refuse is never sent. A Mediator with two
+Games linked to one Kith campaign can't hand either over, since the other would
+still name them; `KithSite.seated` answers `several` for such a pair. Renamed on
+Kith.town, every Game linked to the campaign is told (`KithSite.renamed`, again
+until it answers), the name cut to a Game's 80 characters; one
+linked by hand takes its campaign's name as it is linked. Changed before
+the two were linked, Kith is told what the Game is now once the room has changed
+and once Kith has made its campaign (`worker/shared/kithSay.ts`); one handed over
+is told again when Kith asks to link it (`adopt`), which then waits for Kith to
+ask as the new GM; linked so, it takes Kith's name,
+unless it was renamed while Kith had no campaign for it (`kith_names_owed`). Every hand-over is written down before
+Kith is asked (`kith_hand_backs`, `worker/shared/kithHandBack.ts`), so one the
+room then refuses, or cut off halfway, is handed back on Kith: at once, hourly,
+and before the next change made here, which waits for it; of several Mediators, to the one who asked. A Game Kith asked for whose link was never finished
+(`kith_provisions`) is linked first.

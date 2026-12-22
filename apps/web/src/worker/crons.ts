@@ -3,7 +3,8 @@
  * shared database (ADR-057):
  *
  *   - `FEEDBACK_CRON`, hourly: waiting feedback filed as GitHub issues, and
- *     old rows deleted (`sweepFeedback`).
+ *     old rows deleted (`sweepFeedback`); and hand-overs still to be handed back
+ *     on Kith.town (`payHandBacks`).
  *   - `BACKUP_CRON`, daily: every room's storage into R2 (`backUpRooms`).
  *   - `OLD_ROOMS_CRON`, every minute: the rooms from before people were named by
  *     account id checked or cleared, when asked for (`runOldRooms`).
@@ -12,11 +13,13 @@
  * feedback, notes GitHub refused, or one it filed that could not be marked filed.
  */
 
-import { accountRooms, backupRooms } from './roomStubs'
+import type { KithBinding } from 'kithtown/client'
+import { accountRooms, backupRooms, gameRoom } from './roomStubs'
 import type { ArchiveBucket, BackupRooms } from './shared/backups'
 import { backUpRooms } from './shared/backups'
 import type { SharedDb } from './shared/db'
 import { sweepFeedback } from './shared/feedback'
+import { payHandBacks } from './shared/kithHandBack'
 import { runOldRooms } from './shared/oldRooms'
 
 /** Twenty-three minutes past every hour. */
@@ -37,6 +40,8 @@ export type CronEnv = {
   GITHUB_FEEDBACK_TOKEN?: string
   /** The private archive bucket the room backups go to (`su-archive`). */
   ARCHIVE?: ArchiveBucket
+  /** Kith's gateway; unbound, nothing is handed back. */
+  KITH?: KithBinding
 }
 
 /** Run the job a Cron Trigger names. */
@@ -49,9 +54,16 @@ export async function runCron(
 ): Promise<void> {
   if (!env.SHARED) throw new Error('cron: no shared database bound')
   if (cron === FEEDBACK_CRON) {
-    const result = await sweepFeedback(env.SHARED, env.GITHUB_FEEDBACK_TOKEN, fetchImpl, now)
+    // Side by side: neither waits for the other, nor stops it.
+    const paid = env.KITH
+      ? payHandBacks({ db: env.SHARED, kith: env.KITH, game: gameRoom })
+      : Promise.resolve()
+    const swept = sweepFeedback(env.SHARED, env.GITHUB_FEEDBACK_TOKEN, fetchImpl, now)
+    await Promise.allSettled([paid, swept])
+    const result = await swept
     if (result.failed > 0)
       throw new Error(`feedback sweep: GitHub refused ${result.failed} note(s)`)
+    await paid
     return
   }
   if (cron === BACKUP_CRON) {

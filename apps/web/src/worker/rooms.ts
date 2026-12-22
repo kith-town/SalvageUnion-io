@@ -1,8 +1,7 @@
 /**
  * The rooms (ADR-064): a SQLite Durable Object per account and per Game,
- * exported from this Worker (`exports` in `wrangler.jsonc`) and reached by
- * name through `cloudflare:workers`' `exports`, so each Preview gets its own namespaces. The
- * logic lives in `../rooms/`, over `RoomSql`; this file is only the wiring.
+ * exported from this Worker and reached by name through `cloudflare:workers`'
+ * `exports`. The logic lives in `../rooms/`, over `RoomSql`; this is only the wiring.
  */
 
 import type { WebSocket as RoomSocket } from '@cloudflare/workers-types'
@@ -66,8 +65,7 @@ import { TableDiscord } from './tableDiscord'
 
 /**
  * @public A player's shelf, named by their Discord id; loaded by workerd
- * (`wrangler.jsonc` `exports`). Its RPC is the player's units, their profile
- * and the handoff (`UnitHome`); the Worker names the actor.
+ * (`wrangler.jsonc`). Its RPC is their units, profile and handoff; the Worker names the actor.
  */
 export class AccountRoom extends Room {
   private readonly logic: AccountRoomLogic
@@ -478,6 +476,12 @@ export class GameRoom extends Room {
   /** Every socket closed for good; the Worker opens none while the Game is hidden. */
   sendAway(): void {
     closeGone(this.ctx, () => false)
+  }
+
+  /** Kith.town's new name for the campaign, on every screen; told again, rows that never landed land. */
+  async renamed(name: string): Promise<void> {
+    if (this.logic.roster.renamed(name)) this.broadcastSnapshots()
+    await this.republish()
   }
 
   /** An unused pre-gen leaves the roster, and its Undo (`shelving.ts`, LG4-20). */

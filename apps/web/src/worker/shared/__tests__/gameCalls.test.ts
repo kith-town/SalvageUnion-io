@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { BOT_RELAY_POST_ROLL_PATH } from 'game-domain/botWire'
 import { applyOp } from 'game-domain/ops/applyOp'
 import { relayUrl } from 'kithtown/bot/relay'
+import { fakeKith as kithAnswering } from 'kithtown/client/testing'
 import { migrateRoom as migrate } from 'kithtown/kith/worker/rooms'
 import { accountIdOf } from 'kithtown/worker/auth'
 import { d1Sql } from 'kithtown/worker/d1'
@@ -54,6 +55,10 @@ function world(over: Partial<CallDeps> = {}) {
       act: async (actor: string, name: GameActName, args: never) =>
         runAct({ room: logic, actor, gameId, at: Date.now() }, name, args),
       republish: () => publisher.republish(),
+      renamed: async (name: string) => {
+        logic.roster.renamed(name)
+        await publisher.republish()
+      },
       // The room's own disband also delivers each unit home; here it only ends the Game.
       disband: async (actor: string, opts?: { dropTemplateUnits?: boolean }) => {
         try {
@@ -1249,12 +1254,15 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     const made = await provision(INPUT, deps)
     await db.prepare('delete from kith_links where game_id = ?1').bind(made.gameId).run()
     await db.prepare('update kith_provisions set linked_at = null').run()
-    expect(await provision(INPUT, deps)).toEqual(made)
+    expect(await provision({ ...INPUT, campaignName: 'Iron Coast' }, deps)).toEqual(made)
     const link = await db
       .prepare('select kith_campaign_id from kith_links where game_id = ?1')
       .bind(made.gameId)
       .first<{ kith_campaign_id: string }>()
     expect(link?.kith_campaign_id).toBe('hollow-crown')
+    // Renamed on Kith.town in between.
+    const game = await db.prepare('select name from games').first<{ name: string }>()
+    expect(game?.name).toBe('Iron Coast')
   })
 
   test('a call asked again leaves a Campaign linked since to another table as it is', async () => {
@@ -1363,6 +1371,51 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
     expect((await linkOf(db, gameId))?.kith_campaign_id).toBe('alone')
   })
 
+  test('takes the name Kith gave it while it waited; one missed, Kith asks again', async () => {
+    const { db, deps, call } = kithWorld()
+    const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
+    const there = kithAnswering({ campaignId: 'alone', name: 'Iron Crown', gm: ME.discordId })
+    let away = true
+    const kith = {
+      fetch: async (request: Request) => {
+        if (away) throw new Error('away')
+        return there.binding.fetch(request)
+      }
+    }
+    const input = { discordId: ME.discordId, gameId, kithCampaignId: 'alone' }
+    await expect(adopt(input, { ...deps, kith } as never)).rejects.toThrow('ask again')
+    away = false
+    expect((await adopt(input, { ...deps, kith } as never)).gameId).toBe(gameId)
+    expect(
+      await db.prepare('select name from games where game_id = ?1').bind(gameId).first()
+    ).toEqual({ name: 'Iron Crown' })
+  })
+
+  test('renamed while Kith had no campaign for it, the Game’s own name is the one said', async () => {
+    const { db, deps, call } = kithWorld()
+    const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
+    const said: unknown[] = []
+    let outcome = 'none'
+    const kith = {
+      fetch: async (request: Request) => {
+        if (request.method === 'GET') return Response.json({ code: 'not_found' }, { status: 404 })
+        said.push(await request.json())
+        return Response.json({ outcome })
+      }
+    }
+    const all = { ...deps, kith } as never
+    const rename = { gameId, name: 'Iron Coast' }
+    expect(await gameCall('games.update', rename, ME, all)).toMatchObject({ ok: true })
+    outcome = 'changed'
+    await adopt({ discordId: ME.discordId, gameId, kithCampaignId: 'alone' }, all)
+    expect(said.at(-1)).toEqual({
+      siteCampaignId: gameId,
+      campaignId: 'alone',
+      name: 'Iron Coast'
+    })
+    expect(await db.prepare('select game_id from kith_names_owed').first()).toBeNull()
+  })
+
   test('refuses someone who only plays in the Campaign, or is not in it', async () => {
     const { db, deps, call } = kithWorld()
     const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
@@ -1389,6 +1442,52 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
       .prepare('select count(*) as n from kith_adoptions')
       .first<{ n: number }>()
     expect(claimed?.n).toBe(0)
+  })
+
+  test('handed over before it could be linked, Kith is told the new GM and asks again', async () => {
+    const { db, deps, call } = kithWorld()
+    const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
+    await db.prepare('update memberships set mediator = 0 where game_id = ?1').bind(gameId).run()
+    await db
+      .prepare('insert into memberships (game_id, discord_id, mediator) values (?1, ?2, 1)')
+      .bind(gameId, '222222222222222222')
+      .run()
+    const asked: unknown[] = []
+    const kith = {
+      fetch: async (request: Request) => {
+        asked.push(await request.json())
+        return Response.json({ outcome: 'changed' })
+      }
+    }
+    const input = { discordId: ME.discordId, gameId, kithCampaignId: 'alone' }
+    // No refusal, which Kith would keep.
+    await expect(adopt(input, { ...deps, kith } as never)).rejects.not.toBeInstanceOf(
+      ProvisionRefusal
+    )
+    expect(asked).toEqual([
+      { siteCampaignId: gameId, campaignId: 'alone', gm: '222222222222222222' }
+    ])
+    expect(await linkOf(db, gameId)).toBeNull()
+    // Not known there yet, or on another game site too, which holds it there: asked again too,
+    // until she signs in or it leaves.
+    for (const outcome of ['unknown-gm', 'elsewhere']) {
+      const held = {
+        fetch: async (request: Request) =>
+          Response.json({ outcome: 'gm' in ((await request.json()) as object) ? outcome : 'none' })
+      }
+      const waits = adopt(input, { ...deps, kith: held } as never)
+      await expect(waits).rejects.not.toBeInstanceOf(ProvisionRefusal)
+      expect(await linkOf(db, gameId)).toBeNull()
+    }
+    // She runs it there already, made its GM on Kith: linked as hers.
+    const none = {
+      fetch: async (request: Request) =>
+        Response.json({
+          outcome: request.headers.get('kith-viewer') === '222222222222222222' ? 'changed' : 'none'
+        })
+    }
+    await adopt(input, { ...deps, kith: none } as never).catch(() => undefined)
+    expect((await linkOf(db, gameId))?.kith_campaign_id).toBe('alone')
   })
 
   test('refuses a member who no longer mediates: only the Mediator runs it', async () => {
@@ -1536,7 +1635,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     await provision({ ...GM, discordId: '222222222222222222' }, deps)
     await expect(seat(RILEY, deps)).rejects.toThrow('More than one Campaign')
     await expect(seat(RILEY, deps)).rejects.toBeInstanceOf(ProvisionRefusal)
-    expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: false, gm: null })
+    expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: false, gm: null, several: true })
     await expect(seat({ ...RILEY, discordId: 'x' }, deps)).rejects.toThrow(
       'Not a Kith.town account'
     )

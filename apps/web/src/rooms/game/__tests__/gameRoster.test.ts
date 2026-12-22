@@ -41,6 +41,17 @@ describe('making a Campaign', () => {
     ).toThrow('A Campaign needs a name')
   })
 
+  test('Kith.town’s new name is taken as long as a Campaign’s may be, once', () => {
+    const { room } = table()
+    expect(room.roster.renamed(' Iron Coast ')).toBe(true)
+    expect(room.roster.renamed('Iron Coast')).toBe(false)
+    expect(room.roster.read(MEDIATOR)?.name).toBe('Iron Coast')
+    // 100 characters on Kith.town, 80 here: cut, and never through an emoji.
+    expect(room.roster.renamed(`${'x'.repeat(79)}🦀 and on`)).toBe(true)
+    expect(room.roster.read(MEDIATOR)?.name).toBe('x'.repeat(79))
+    expect(emptyRoom().room.roster.renamed('Nobody’s')).toBe(false)
+  })
+
   test('a stranger cannot tell the Campaign exists', () => {
     const { room } = table()
     expect(room.roster.read(STRANGER)).toBeNull()

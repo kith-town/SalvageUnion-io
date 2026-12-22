@@ -39,6 +39,8 @@ export function GameTitle({
   const { canWrite } = useSync()
   const update = useGamesCall('games.update', { gameId })
   const [draft, setDraft] = useState<string | null>(null)
+  /** The name as the field opened: Kith.town may change it meanwhile, which leaving the field must not undo. */
+  const opened = useRef(name)
   const field = useRef<HTMLInputElement>(null)
   const editing = draft !== null
   // The field opens with the name selected, so typing replaces it.
@@ -56,7 +58,10 @@ export function GameTitle({
           variant="pencil"
           size="mini"
           aria-label={playGamesCopy('renameGame', { name })}
-          onClick={() => setDraft(name)}
+          onClick={() => {
+            opened.current = name
+            setDraft(name)
+          }}
         >
           {playGamesCopy('rename')}
         </Button>
@@ -67,7 +72,7 @@ export function GameTitle({
     if (!canWrite) return
     const next = draft.trim()
     setDraft(null)
-    if (next === '' || next === name) return
+    if (next === '' || next === name || next === opened.current) return
     update({ name: next }).catch((err: unknown) =>
       toast.error(failureMessage(err, playGamesCopy('renameNotSaved')))
     )

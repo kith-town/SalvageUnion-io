@@ -96,8 +96,16 @@ function normalizeCode(raw: string): string {
   return raw.trim().toUpperCase()
 }
 
+/** A Game's description as it is kept: trimmed, never too long. */
+export function gameDescription(raw: string): string {
+  const description = raw.trim()
+  if (description.length > GAME_MAX_DESCRIPTION)
+    throw new RoomRefusal(`A Campaign’s description is at most ${GAME_MAX_DESCRIPTION} characters`)
+  return description
+}
+
 /** A Game's name as it is kept: trimmed, never blank, never too long. */
-function gameName(raw: string): string {
+export function gameName(raw: string): string {
   const name = raw.trim()
   if (name.length === 0) throw new RoomRefusal('A Campaign needs a name')
   if (name.length > GAME_NAME_MAX) {
@@ -196,12 +204,7 @@ export class GameRoster {
         this.store.rows('update game set name = ? where id = 1', gameName(patch.name))
       }
       if (patch.description !== undefined) {
-        const description = patch.description.trim()
-        if (description.length > GAME_MAX_DESCRIPTION) {
-          throw new RoomRefusal(
-            `A Campaign’s description is at most ${GAME_MAX_DESCRIPTION} characters`
-          )
-        }
+        const description = gameDescription(patch.description)
         this.store.rows(
           'update game set description = ? where id = 1',
           description === '' ? null : description
@@ -389,6 +392,23 @@ export class GameRoster {
       }
       this.store.rows('update members set mediator = 0 where user_id = ?', userId)
     })
+  }
+
+  /**
+   * The name Kith.town gives the Game's campaign (`KithSite.renamed`), cut to
+   * what a Game's name holds. Whether anything changed: a Game that never
+   * began, or has the name already, is left as it is.
+   */
+  renamed(raw: string): boolean {
+    // Never half of a character that takes two.
+    const cut = raw
+      .trim()
+      .slice(0, GAME_NAME_MAX)
+      .replace(/[\uD800-\uDBFF]$/, '')
+    const game = this.store.game()
+    if (game === null || cut.trim() === '' || game.name === cut.trim()) return false
+    this.store.rows('update game set name = ? where id = 1', gameName(cut))
+    return true
   }
 
   /** A member's name or avatar changed in their account room. */
