@@ -116,10 +116,11 @@ describe('spoilsOf (Core Book p.246, 269)', () => {
     expect(tank).toMatchObject({ kind: 'scrap', salvageValue: 4, techLevel: 3 })
   })
 
-  test('a Drone scraps too, as Play pays it (p.246); Meld leaves nothing', () => {
+  test('a Drone scraps too, as Play pays it (p.246); Meld leaves Nanite Salvage (p.288)', () => {
     const [drone] = spoilsOf(encounter([opponent('d', 'drones', 'defacer-drone', 2)]))
     expect(drone).toMatchObject({ kind: 'scrap', salvageValue: 1, techLevel: 1 })
-    expect(spoilsOf(encounter([opponent('x', 'meld', 'meld-drone', 2)]))).toEqual([])
+    const [meld] = spoilsOf(encounter([opponent('x', 'meld', 'meld-drone', 2)]))
+    expect(meld).toMatchObject({ kind: 'nanite', count: 1, inert: false })
   })
 
   test('a Bio-Titan leaves Bio-Salvage equal to its SP (Core Book p.275)', () => {

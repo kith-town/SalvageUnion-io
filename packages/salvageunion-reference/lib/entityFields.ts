@@ -131,14 +131,27 @@ export function getPageReference(entity: RefMetaEntity): number | undefined {
 }
 
 /**
- * Extract structure points from an entity
+ * Whether an NPC or a squad takes SP though its data writes the figure as
+ * `hitPoints` (`damageType`: a Drone Squadron, an Android).
+ */
+function takesStructureDamage(entity: RefMetaEntity): boolean {
+  return 'damageType' in entity && entity.damageType === 'SP' && 'hitPoints' in entity
+}
+
+/**
+ * Extract structure points from an entity: its own, or the figure of an NPC
+ * or squad that takes SP (`damageType`).
  * @param entity - The entity to extract from
  * @returns The structure points or undefined
  */
 
 export function getStructurePoints(entity: RefMetaEntity): number | undefined {
-  return 'structurePoints' in entity && typeof entity.structurePoints === 'number'
-    ? entity.structurePoints
+  if ('structurePoints' in entity && typeof entity.structurePoints === 'number')
+    return entity.structurePoints
+  return takesStructureDamage(entity) &&
+    'hitPoints' in entity &&
+    typeof entity.hitPoints === 'number'
+    ? entity.hitPoints
     : undefined
 }
 
@@ -232,12 +245,14 @@ export function getUpgradeCost(entity: RefMetaEntity): number | undefined {
 
 /**
  * Extract hit points from an entity
- * Used for NPCs, Creatures, Squads, and Meld
+ * Used for NPCs, Creatures, Squads, and Meld. One that takes SP has none
+ * (`getStructurePoints`).
  * @param entity - The entity to extract from
  * @returns The hit points or undefined
  */
 
 export function getHitPoints(entity: RefMetaEntity): number | undefined {
+  if (takesStructureDamage(entity)) return undefined
   return 'hitPoints' in entity && typeof entity.hitPoints === 'number'
     ? entity.hitPoints
     : undefined

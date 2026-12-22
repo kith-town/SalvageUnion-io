@@ -197,6 +197,19 @@ function SpoilLines({ spoil }: { spoil: Spoil }) {
       </Stack>
     )
   }
+  if (spoil.kind === 'nanite') {
+    const value = spoil.count
+    return (
+      <Stack gap={4}>
+        <Text as="h3">{spoil.opponent.name}</Text>
+        <Text variant="body">
+          {spoil.inert
+            ? buildPrepCopy('inertNanites', { value })
+            : buildPrepCopy('naniteSalvage', { value })}
+        </Text>
+      </Stack>
+    )
+  }
   const { chassis, systems, modules } = spoil
   const bare = systems.length === 0 && modules.length === 0
   return (

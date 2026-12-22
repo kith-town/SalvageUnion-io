@@ -41,7 +41,7 @@ function trayWrites(refuse: ReadonlySet<keyof TrayWrites> = new Set()): TrayWrit
     addBuilt: record('addBuilt'),
     setHp: record('setHp'),
     salvageRoll: record('salvageRoll'),
-    morale: record('morale'),
+    rollOn: record('rollOn'),
     groupRoll: record('groupRoll'),
     setImportant: record('setImportant'),
     setReactor: record('setReactor'),

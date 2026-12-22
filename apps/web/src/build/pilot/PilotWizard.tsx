@@ -370,7 +370,7 @@ export function PilotWizard({
             testId="equipment-count"
           />
         )
-        const slotsUsed = pilotInventoryUsed({ equipment: form.equipment, genericInventory: [] })
+        const slotsUsed = pilotInventoryUsed({ ...form, genericInventory: [] })
         return (
           <>
             {picks}
@@ -409,9 +409,7 @@ export function PilotWizard({
           {brief('classAbility')}
           {/* Every pilot's starting stats (p.18) are fixed, so they lead the
               first step that asks for something instead of being a step. */}
-          <StatsStep
-            inventoryUsed={pilotInventoryUsed({ equipment: form.equipment, genericInventory: [] })}
-          />
+          <StatsStep inventoryUsed={pilotInventoryUsed({ ...form, genericInventory: [] })} />
           <ClassAbilityStep
             classId={form.classId}
             selectedAbilities={form.abilities}
@@ -425,6 +423,7 @@ export function PilotWizard({
         <>
           {brief('equipment')}
           <EquipmentStep
+            abilities={form.abilities}
             selectedEquipment={form.equipment}
             onCountChange={handleEquipmentCount}
             budget={PILOT_CREATION_EQUIPMENT_PICKS}

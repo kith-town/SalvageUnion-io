@@ -19,8 +19,22 @@ describe('wreckOf (Core Book p.246)', () => {
   it('leaves nothing with no Tech 1-6, no Salvage Value, or nothing to scrap', () => {
     expect(wreckOf('drones', { techLevel: 'B', salvageValue: 3 }, [])).toBeNull()
     expect(wreckOf('vehicles', { techLevel: 2, salvageValue: 0 }, [])).toBeNull()
-    expect(wreckOf('meld', { salvageValue: 1 }, [])).toBeNull()
+    expect(wreckOf('creatures', { salvageValue: 1 }, [])).toBeNull()
     expect(wreckOf('vehicles', null, [])).toBeNull()
+  })
+
+  it('a Meld leaves its Nanite Salvage; one that prints none, its Max SP Inert (p.288, 290)', () => {
+    expect(wreckOf('meld', { salvageValue: 3, structurePoints: 9 }, [])).toEqual({
+      kind: 'nanite',
+      count: 3,
+      inert: false
+    })
+    expect(wreckOf('meld', { structurePoints: 40 }, [])).toEqual({
+      kind: 'nanite',
+      count: 40,
+      inert: true
+    })
+    expect(wreckOf('meld', {}, [])).toBeNull()
   })
 
   it('a Mech leaves its Chassis and what its pattern mounted', () => {

@@ -70,6 +70,7 @@ const TRAY_PATCH = z.object({
   lastMediatorRoll: z.unknown().optional(),
   salvaged: z.literal(true).optional(),
   salvageRoll: z.unknown().optional(),
+  naniteRolls: z.unknown().optional(),
   important: z.boolean().optional(),
   maxEp: z.number().optional(),
   heatCap: z.number().optional(),

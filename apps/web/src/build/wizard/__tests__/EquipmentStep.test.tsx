@@ -12,6 +12,7 @@ describe('EquipmentStep', () => {
   test('an item from another book cites it; the step’s own book is not repeated', () => {
     render(
       <EquipmentStep
+        abilities={[]}
         selectedEquipment={[]}
         onCountChange={() => {}}
         budget={2}
@@ -34,6 +35,7 @@ describe('EquipmentStep', () => {
     const counts: [string, number][] = []
     const view = (selected: string[]) => (
       <EquipmentStep
+        abilities={[]}
         selectedEquipment={selected}
         onCountChange={(slug, next) => counts.push([slug, next])}
         budget={2}

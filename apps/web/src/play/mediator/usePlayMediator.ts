@@ -34,10 +34,11 @@ import { failureMessage } from '../../lib/connection/useServerAction'
 import { useWorkerRead } from '../../lib/connection/workerRead'
 import { useOwnUnits } from '../../lib/entities/entities'
 import { flagOn } from '../../lib/flags'
-import type { ImportantRoll } from '../../lib/rules/opposition'
+import type { ImportantRoll, MoraleRoll } from '../../lib/rules/opposition'
 import {
   criticalTable,
   groupTableName,
+  keepsRoll,
   npcHeatCheck,
   REACTOR_OVERLOAD,
   rollMorale,
@@ -76,7 +77,8 @@ import {
   newBuiltTrayNpc,
   newTrayNpc,
   readSavedPattern,
-  readTrayNpc
+  readTrayNpc,
+  wreckRollPatch
 } from './opposition.model'
 import type { ProposeArgs } from './ProposeDock'
 import type { SentProposal } from './proposalLine.model'
@@ -304,6 +306,26 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
     first.npc.name = first.name
   }
 
+  /** Roll Reaction or Morale (Core Book p.267-268), keep it, then say it on the Feed. */
+  async function rollGroupTable(
+    name: string,
+    table: 'reaction' | 'morale',
+    keep: (roll: MoraleRoll) => Promise<unknown>
+  ) {
+    const tableName = groupTableName(table)
+    const roll = table === 'reaction' ? rollReaction : rollMorale
+    const result = roll(await dieForTable(tableName), new Date().toISOString())
+    if (result === null) throw new Error(`The ${tableName} table could not be read`)
+    await keep(result)
+    recordPlayRoll({
+      tableName,
+      rolls: [result.roll],
+      label: `${name} · ${tableName}`,
+      veiled: true,
+      outcome: result.label ?? result.value
+    })
+  }
+
   const trayWrites: TrayWrites = {
     add: (schema, entity, draw) =>
       fieldNpc(
@@ -316,39 +338,16 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
         )
       ),
     setHp: (npc, next) => updateNpc({ npcId: npcId(npc), patch: { currentHp: next } }),
-    salvageRoll: (npc, roll) =>
-      updateNpc({
-        npcId: npcId(npc),
-        patch: { salvageRoll: { roll, rolledAt: new Date().toISOString() } }
+    salvageRoll: said((npc, rolled) =>
+      updateNpc({ npcId: npcId(npc), patch: wreckRollPatch(rolled) })
+    ),
+    rollOn: (npc, table) =>
+      rollGroupTable(npc.name, table, async roll => {
+        if (keepsRoll(npc, table))
+          await updateNpc({ npcId: npcId(npc), patch: { lastMediatorRoll: roll } })
       }),
-    morale: async npc => {
-      // Morale is a named Salvage Union table (Core Book p.268); its die is
-      // rollTable('Morale'), and rollMorale reads the row from our own data.
-      const result = rollMorale(await dieForTable('Morale'), new Date().toISOString())
-      if (result === null) throw new Error('The Morale table could not be read')
-      await updateNpc({ npcId: npcId(npc), patch: { lastMediatorRoll: result } })
-      recordPlayRoll({
-        tableName: 'Morale',
-        rolls: [result.roll],
-        label: `${npc.name} · Morale`,
-        veiled: true,
-        outcome: result.label ?? result.value
-      })
-    },
-    groupRoll: async (group, table) => {
-      const tableName = groupTableName(table)
-      const roll = table === 'reaction' ? rollReaction : rollMorale
-      const result = roll(await dieForTable(tableName), new Date().toISOString())
-      if (result === null) throw new Error(`The ${tableName} table could not be read`)
-      await recordGroupRoll({ groupId: group.id, roll: result })
-      recordPlayRoll({
-        tableName,
-        rolls: [result.roll],
-        label: `${group.name} · ${tableName}`,
-        veiled: true,
-        outcome: result.label ?? result.value
-      })
-    },
+    groupRoll: (group, table) =>
+      rollGroupTable(group.name, table, roll => recordGroupRoll({ groupId: group.id, roll })),
     setImportant: (npc, important) =>
       updateNpc({
         npcId: npcId(npc),

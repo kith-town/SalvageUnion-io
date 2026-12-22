@@ -8,8 +8,9 @@ import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { toast } from '../../components/containers/toast'
 import type { PlayAction } from '../../lib/rules/actionList'
-import { actionUsesLeft, payActivation } from '../deckActivation.model'
+import { actionUsesLeft, companionNow, payActivation } from '../deckActivation.model'
 import { clearPlayRolls, onPlayRoll } from '../playRolls.model'
+import { headTo, vitalSettled } from '../vitalWrites.model'
 import { stubStore } from './stubStore'
 
 const FREE = { epCost: 0, heat: 0, maxUses: 0 }
@@ -46,6 +47,34 @@ describe('an activation that spends nothing', () => {
       onPaid
     )
     expect(onPaid).toHaveBeenCalledTimes(1)
+    expect(calls).toEqual([])
+  })
+
+  test('a companion over its Heat Cap once its step is counted pays nothing', () => {
+    const { store, calls } = stubStore(pilot)
+    const onPaid = mock(() => {})
+    const onRefused = mock(() => {})
+    const companion = {
+      id: 'pt-rex',
+      name: 'Rex',
+      tone: 'pilot',
+      host: { kind: 'pilot', id: 'p1' }
+    } as const
+    const units = { store, pilot, mech: null, crawler: null }
+    const cap = companionNow(units, companion)?.heatCap ?? 0
+    // The + pressed just before, its write still on the way.
+    headTo('pt-rex:currentHeat', cap)
+    payActivation(
+      units,
+      action({ companion: companion as PlayAction['companion'] }),
+      'EP',
+      { ...FREE, heat: 1 },
+      onPaid,
+      onRefused
+    )
+    vitalSettled('pt-rex:currentHeat')
+    expect(onPaid).not.toHaveBeenCalled()
+    expect(onRefused).toHaveBeenCalledTimes(1)
     expect(calls).toEqual([])
   })
 

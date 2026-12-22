@@ -20,5 +20,6 @@ export const libCargoCopy = messages({
   noMechToTransfer: 'No Mech is assigned — nothing to transfer to or from.',
   noCrawlerToTransfer: 'No crawler is assigned — nothing to transfer to or from.',
   noMechToStoreCargoIn: 'No Mech is assigned — nothing to store cargo in.',
-  noCrawlerToStoreCargoIn: 'No crawler is assigned — nothing to store cargo in.'
+  noCrawlerToStoreCargoIn: 'No crawler is assigned — nothing to store cargo in.',
+  companionIsGone: 'That companion is no longer here, so its cargo was left as it is.'
 })

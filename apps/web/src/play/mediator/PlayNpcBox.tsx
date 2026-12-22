@@ -62,7 +62,7 @@ type PlayNpcBoxProps = {
   /** The crew's Mechs a wreck's haul can be proposed to (r5 B2). */
   mechs?: readonly WreckMech[]
   /** Keep its wreck's Mech Salvage roll (r5 B1). */
-  onSalvageRoll: (npc: TrayNpc, roll: number) => Promise<unknown>
+  onSalvageRoll: (npc: TrayNpc, rolled: number | readonly number[]) => Promise<unknown>
   rollFor?: typeof rollForTable
   onImportant: (important: boolean) => void
   onReactor: (patch: { currentEp?: number; currentHeat?: number }) => void
@@ -72,6 +72,8 @@ type PlayNpcBoxProps = {
   moraleDue?: boolean
   /** Roll its Morale check: the tray's write. */
   onMorale?: () => void
+  /** Roll its Reaction: the tray's write. */
+  onReaction?: () => void
   /** A Pilot's hit that can land on it (r7 C5): its words and the press that applies it. */
   hit?: { label: string; name: string; onApply: () => void } | undefined
   /** While Group Initiative is kept (r6 B4): whether it acted this round, and the toggle. */
@@ -98,6 +100,7 @@ export function PlayNpcBox({
   onHeatCheck,
   moraleDue = false,
   onMorale,
+  onReaction,
   acted,
   hit
 }: PlayNpcBoxProps) {
@@ -179,6 +182,16 @@ export function PlayNpcBox({
                   ...(npc.down
                     ? []
                     : [
+                        // A grouped unit's Reaction is its group's.
+                        ...(onReaction
+                          ? [
+                              {
+                                id: 'reaction',
+                                label: mediatorCopy('rollReactionMenu'),
+                                onSelect: canWrite ? onReaction : undefined
+                              }
+                            ]
+                          : []),
                         {
                           id: 'morale',
                           label: mediatorCopy('rollMoraleMenu'),

@@ -57,13 +57,18 @@ export function resolvingDone(resolving: Resolving | null | undefined): boolean 
 export function trayNpc(
   store: GameStore,
   npcId: string
-): { name: string; hp: number | null } | null {
+): { name: string; hp: number | null; stat: 'HP' | 'SP' } | null {
   const row = store.rows('select body from tray where id = ?', npcId)[0]
   if (row === undefined) return null
-  const body = JSON.parse(String(row.body)) as { name?: unknown; currentHp?: unknown }
+  const body = JSON.parse(String(row.body)) as {
+    name?: unknown
+    currentHp?: unknown
+    statKind?: unknown
+  }
   return {
     name: typeof body.name === 'string' ? body.name : 'An NPC',
-    hp: typeof body.currentHp === 'number' ? body.currentHp : null
+    hp: typeof body.currentHp === 'number' ? body.currentHp : null,
+    stat: body.statKind === 'sp' ? 'SP' : 'HP'
   }
 }
 

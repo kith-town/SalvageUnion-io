@@ -146,6 +146,7 @@
     "source": "Salvage Union Workshop Manual",
     "name": "Needle Drone",
     "systems": ["Hover Locomotion System"],
+    "actions": ["Needler (Needle Drone)", "Polycarbonate Stealth Chassis (Needle Drone)"],
     "techLevel": 4,
     "salvageValue": 3,
     "structurePoints": 2,

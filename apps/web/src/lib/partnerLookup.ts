@@ -19,6 +19,14 @@ export type PartnerWithHost =
   | { partner: PartnerInstance; hostKind: 'pilot'; host: Pilot }
   | { partner: PartnerInstance; hostKind: 'mech'; host: Mech }
 
+/** The companions of `wanted`, each as it stands in `now` where it is there. */
+export function partnersAsTheyAre(
+  now: readonly PartnerInstance[] | undefined,
+  wanted: readonly PartnerInstance[]
+): PartnerInstance[] {
+  return wanted.map(partner => now?.find(each => each.id === partner.id) ?? partner)
+}
+
 /**
  * Replace one partner within its host's `partners` array.
  *

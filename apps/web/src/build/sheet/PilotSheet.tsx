@@ -20,6 +20,7 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
 import { MiniGrid, SlabSection, tokens } from '../../components/index'
+import { useMissingPartners } from '../../lib/useMissingPartners'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsStore } from '../../replica/units'
 import { useUnits } from '../../replica/units'
@@ -89,6 +90,7 @@ export function PilotSheet({
     storeState,
     crawlerTechLevel: model.effectiveCrawlerLevel
   })
+  useMissingPartners(pilot, store, live || !readOnly)
   const phone = usePhone()
   /**
    * Ability-granted COMPANIONS (a pilot's partners). Each carries a nested

@@ -13,11 +13,13 @@
  */
 
 import { describe, expect, test } from 'bun:test'
-import { act, renderHook } from '@testing-library/react'
+import { act, render, renderHook, screen } from '@testing-library/react'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
 import { makeEntityStoreMock } from '../../../components/__tests__/mockEntityStore'
 import { must } from '../../../components/__tests__/must'
+import { ToasterMount, toast } from '../../../components/index'
+import { inPartnerTurn } from '../../../lib/partnerTurn'
 import type { UnitsState } from '../../../replica/units'
 import { usePilotSheetActions } from '../pilotSheetActions.model'
 
@@ -37,7 +39,7 @@ function setup(pilot: Pilot) {
   const { result } = renderHook(() =>
     usePilotSheetActions({
       pilot,
-      store: makeEntityStoreMock({ pilots: [pilot] }) as never,
+      store: Object.assign(() => storeState, { getState: () => storeState }) as never,
       storeState
     })
   )
@@ -89,6 +91,50 @@ describe('toggleEquipment — the grant is the lifecycle', () => {
     expect(patch.partners).toEqual([])
   })
 
+  test('a drone stepped down a moment ago keeps its SP as another is granted', async () => {
+    const drone = {
+      id: 'p-custos',
+      hostRef: 'survey-drone',
+      hostSchema: 'equipment' as const,
+      systems: [],
+      modules: [],
+      conditions: [],
+      currentSP: 2
+    }
+    const pilot = pilotFixture({
+      id: 'pilot-1',
+      equipment: ['survey-drone'],
+      abilities: [],
+      partners: [drone]
+    })
+    const { captured, result } = setup(pilot)
+    let landed = () => {}
+    const step = inPartnerTurn(pilot.id, async () => {
+      await new Promise<void>(done => (landed = done))
+      pilot.partners = [{ ...drone, currentSP: 1 }]
+    })
+
+    await act(async () => {
+      result.current.toggleAbility('auto-turret')
+      result.current.patchPilot({ trainingPoints: 6 })
+    })
+    // Its write waits for the drone's.
+    expect(captured).toEqual([])
+    await act(async () => {
+      landed()
+      await step
+    })
+
+    const { patch } = must(captured[0])
+    expect(patch.abilities).toEqual(['auto-turret'])
+    expect(patch.partners).toMatchObject([
+      { id: 'p-custos', currentSP: 1 },
+      { hostRef: 'auto-turret' }
+    ])
+    // And the edit made after it lands after it.
+    expect(must(captured[1]).patch).toEqual({ trainingPoints: 6 })
+  })
+
   test('ordinary gear never touches partners at all', async () => {
     const pilot = pilotFixture({ id: 'pilot-1', equipment: [] })
     const { captured, result } = setup(pilot)
@@ -132,5 +178,26 @@ describe('toggleEquipment — the grant is the lifecycle', () => {
     const pilot = pilotFixture({ id: 'pilot-1', equipment: [] })
     const { result } = setup(pilot)
     expect(result.current).not.toHaveProperty('removePartner')
+  })
+})
+
+describe('toggleAbility — an ability can bring gear that takes slots', () => {
+  test('learning Auto-Turret with a full inventory says it is over', async () => {
+    const pilot = pilotFixture({
+      id: 'pilot-1',
+      abilities: [],
+      genericInventory: Array.from({ length: 6 }, (_, i) => ({
+        id: `g${i}`,
+        name: `Thing ${i}`,
+        slotCost: 1
+      }))
+    })
+    const { result } = setup(pilot)
+    render(<ToasterMount />)
+    await act(async () => {
+      result.current.toggleAbility('auto-turret')
+    })
+    expect(await screen.findByText(/Inventory slots 8\/6, 2 over/)).toBeTruthy()
+    act(() => void toast.dismiss())
   })
 })

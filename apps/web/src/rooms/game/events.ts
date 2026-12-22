@@ -308,14 +308,14 @@ export class GameEvents {
           ...closed()
         ]
       case 'mediator.updateNpc': {
-        // An NPC's HP moved: the Mediator's Feed says it, and its Down is the
+        // An NPC's HP or SP moved: the Mediator's Feed says it, and its Down is the
         // whole table's, so whoever hit it learns it dropped (r8 A3).
         const was = before.npc
         const now = trayNpc(this.store, String(a.npcId))
         if (was == null || now === null || now.hp === null || now.hp === was.hp) return []
-        if (now.hp === 0) return say('vitals', `${now.name} · HP → 0`)
+        if (now.hp === 0) return say('vitals', `${now.name} · ${now.stat} → 0`)
         const from = was.hp === null ? '' : `${was.hp} `
-        const text = `${now.name} · HP ${from}→ ${now.hp}`
+        const text = `${now.name} · ${now.stat} ${from}→ ${now.hp}`
         return [this.note(actor, at, { kind: 'vitals', text, private: true })]
       }
       // The fight's end is the table's to read (r8 B10); the encounter stays unnamed.

@@ -52,7 +52,7 @@ describe('area salvage (F2)', () => {
   })
 
   test('on foot it takes three Inventory Slots a Scrap, so a full pilot carries none', () => {
-    const pilot = { equipment: [], genericInventory: [] }
+    const pilot = { abilities: [], equipment: [], genericInventory: [] }
     const two = areaSalvageToPilot(pilot, 6, found(11))
     expect(two.carried).toBe(2)
     expect(two.leftBehind).toBe(1)

@@ -614,6 +614,10 @@ describe('the table’s events', () => {
     expect(texts(PLAYER)).not.toContain('Raider 1 · HP 6 → 2')
     act(MEDIATOR, 'mediator.updateNpc', { npcId, patch: { currentHp: 0 } }, AT + 2)
     expect(texts(PLAYER)[0]).toBe('Raider 1 · HP → 0')
+    const tank = { name: 'Tank', statKind: 'sp', currentHp: 9, maxHp: 9 }
+    const tankId = room.opposition.addNpc(MEDIATOR, tank, AT + 3)
+    act(MEDIATOR, 'mediator.updateNpc', { npcId: tankId, patch: { currentHp: 5 } }, AT + 4)
+    expect(texts(MEDIATOR)[0]).toBe('Tank · SP 9 → 5')
   })
 
   // r8 A4 (LG8-11): a step that passed by itself credited the Mediator with moving it.

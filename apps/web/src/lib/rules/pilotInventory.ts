@@ -26,7 +26,7 @@ import {
   SalvageUnionReference
 } from 'salvageunion-reference'
 import { pilotMaxInventorySlots } from 'salvageunion-reference/rules'
-import { isPartnerEquipment } from './partnerGrants'
+import { abilityPartnerSlugs, isPartnerEquipment } from './partnerGrants'
 
 /** Resolve a stored equipment slug (e.g. `remote-mine`) against the reference data. */
 export function resolveEquipment(slug: string): RefEquipment | null {
@@ -101,11 +101,17 @@ export function genericEntrySlots(entry: GenericInventoryEntry): number {
   return entry.slotCost * (entry.qty ?? 1)
 }
 
-type PilotInventoryInput = Pick<Pilot, 'equipment' | 'genericInventory'>
+type PilotInventoryInput = Pick<Pilot, 'equipment' | 'genericInventory' | 'abilities'>
 
-/** Total slots used: all equipment + all generic entries. */
+/**
+ * Total slots used: all equipment + all generic entries, and the Auto-Turret
+ * or Drone Controller an ability grants (`abilityPartnerSlugs`), once.
+ */
 export function pilotInventoryUsed(pilot: PilotInventoryInput): number {
-  const equipmentSlots = pilot.equipment.reduce(
+  const fromAbilities = abilityPartnerSlugs(pilot.abilities).filter(
+    slug => !pilot.equipment.includes(slug)
+  )
+  const equipmentSlots = [...pilot.equipment, ...fromAbilities].reduce(
     (sum, slug) => sum + equipmentSlotCost(resolveEquipment(slug)),
     0
   )

@@ -11,8 +11,11 @@ import { isNumericTechLevel } from 'salvageunion-reference/rules'
  *  - **A Bio-Titan** is salvaged as though it were Scrap, for Bio-Salvage
  *    equal to its SP (Core Book p.275, r8 B7): its own bucket in the
  *    crawler's pool, never Scrap of a Tech Level.
- *  - Everything else (NPCs, squads, creatures, Meld) leaves no
- *    salvage the rules price in Scrap of Tech 1–6.
+ *  - **A Meld** drops Nanite Salvage equal to its N Salvage, each piece rolled
+ *    for (Core Book p.288: a 20 is an Active Meld Nanite, else it is Inert);
+ *    the Behemoth, which prints none, drops its Max SP in Inert ones (p.290).
+ *  - Everything else (NPCs, squads, creatures) leaves no salvage the rules
+ *    price.
  *
  * Pure: the caller reads the entity and the items its pattern mounts from the
  * reference.
@@ -34,6 +37,8 @@ export type Wreck =
   | { kind: 'mech'; parts: WreckPart[] }
   | { kind: 'scrap'; techLevel: number; salvageValue: number }
   | { kind: 'bio'; bioSalvage: number }
+  /** `inert`: every piece is Inert, none is rolled for (the Behemoth). */
+  | { kind: 'nanite'; count: number; inert: boolean }
 
 /** A System or Module a mech's pattern mounts, as printed, and its reference record. */
 export type MountedItem = {
@@ -72,6 +77,12 @@ export function wreckOf(
   if (refSchema === 'bio-titans') {
     const bioSalvage = salvageValueOf(entity.structurePoints)
     return bioSalvage === 0 ? null : { kind: 'bio', bioSalvage }
+  }
+  if (refSchema === 'meld') {
+    const pieces = salvageValueOf(entity.salvageValue)
+    if (pieces > 0) return { kind: 'nanite', count: pieces, inert: false }
+    const maxSp = salvageValueOf(entity.structurePoints)
+    return maxSp === 0 ? null : { kind: 'nanite', count: maxSp, inert: true }
   }
   if (refSchema !== 'chassis') return null
   const parts: WreckPart[] = [

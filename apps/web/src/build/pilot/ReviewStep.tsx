@@ -69,9 +69,7 @@ export function ReviewStep({ form, submitError, _sur }: ReviewStepProps) {
           </Recap>
           {submitError && <FieldError>{submitError}</FieldError>}
         </Box>
-        <StatsStep
-          inventoryUsed={pilotInventoryUsed({ equipment: form.equipment, genericInventory: [] })}
-        />
+        <StatsStep inventoryUsed={pilotInventoryUsed({ ...form, genericInventory: [] })} />
         <div className="su-wiz-ledgers">
           <ReviewLedger
             title={pilotCopy('abilities')}

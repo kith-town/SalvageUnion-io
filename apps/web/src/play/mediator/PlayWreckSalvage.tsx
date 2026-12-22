@@ -9,7 +9,9 @@
  * by part (ADR-007: never picked for them), Damaged, or on a 2–5 half the
  * Chassis's Salvage Value in Scrap. A Vehicle is scrapped for its Salvage
  * Value in Scrap of its Tech Level; a Bio-Titan for Bio-Salvage equal to its
- * SP, into the crawler's pool (Core Book p.275, r8 B7).
+ * SP, into the crawler's pool (Core Book p.275, r8 B7); a Meld for its Nanite
+ * Salvage, a d20 for each piece as it is taken (p.288), or a Behemoth's Inert
+ * Nanites with no roll (p.290).
  *
  * The haul goes where the Mediator says (r5 B2): the crawler's hold and pool,
  * or a crew Mech's hold, as a proposal its player accepts. Under the crew's
@@ -36,13 +38,14 @@ import {
 } from 'salvageunion-reference/rules'
 import { ConfirmDialog } from '../../components/app'
 import { Button, Field, rollForTable, Select, Text, Toggle, tokens } from '../../components/index'
+import { rollD20 as plainD20 } from '../../lib/dice'
 import {
   wreckHaulLots,
   wreckSalvageOutcome,
   wreckScrapLot,
   wreckScrapOutcome
 } from '../../lib/rules/downtimeEconomy'
-import { addToExotic } from '../../lib/rules/exoticSalvage'
+import { activeAmong, addToExotic } from '../../lib/rules/exoticSalvage'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { PlayRollInstrument } from '../PlayRollInstrument'
 import { recordPlayRoll, reportingRoll } from '../playRolls.model'
@@ -62,6 +65,12 @@ const ROW = {
 /** The crawler, as the destination Select names it. */
 const CRAWLER = ''
 
+/**
+ * Each Meld’s Nanite Salvage dice, by unit, until its row says them
+ * (`naniteRolls`): a refused write is tried again with the dice that fell.
+ */
+const naniteDice = new Map<string, readonly number[]>()
+
 /** A crew Mech a haul can go to. */
 export type WreckMech = { id: string; label: string }
 
@@ -73,11 +82,13 @@ type PlayWreckSalvageProps = {
   hasCrawler: boolean
   /** The crew's Mechs, whose holds a haul can be proposed to (r5 B2). */
   mechs?: readonly WreckMech[]
-  /** Keep the Mech Salvage roll with the wreck (r5 B1). */
-  onRoll: (npc: TrayNpc, roll: number) => Promise<unknown>
+  /** Keep the wreck's dice with it (r5 B1): the Mech Salvage roll, or a Meld's nanite d20s. */
+  onRoll: (npc: TrayNpc, rolled: number | readonly number[]) => Promise<unknown>
   onSettle: PlayMediator['salvageWreck']
   /** The dice (a test injects its own). */
   rollFor?: typeof rollForTable
+  /** The d20 each piece of a Meld's Nanite Salvage rolls. */
+  rollD20?: () => number
 }
 
 export function PlayWreckSalvage({
@@ -88,7 +99,8 @@ export function PlayWreckSalvage({
   mechs = [],
   onRoll,
   onSettle,
-  rollFor = rollForTable
+  rollFor = rollForTable,
+  rollD20 = plainD20
 }: PlayWreckSalvageProps) {
   const id = useId()
   // This screen's roll until the wreck's kept one says the same.
@@ -102,7 +114,9 @@ export function PlayWreckSalvage({
 
   const die = mine ?? npc.salvageRoll
   const rolled: MechSalvageResult | null = die === null ? null : mechSalvageResult(die)
-  const mech = mechs.find(m => m.id === to) ?? null
+  // Bio-Salvage and Nanites have only the crawler's pool to go to, whatever `to` holds.
+  const poolOnly = wreck.kind === 'bio' || wreck.kind === 'nanite'
+  const mech = poolOnly ? null : (mechs.find(m => m.id === to) ?? null)
   const toCrawler = mech === null
   const where = mech?.label ?? mediatorCopy('wreckTheCrawler')
   // The crew picks a wreck's part (r7 D8): the Mediator's pick is an offer.
@@ -113,7 +127,11 @@ export function PlayWreckSalvage({
   const label = `${npc.name} · ${MECH_SALVAGE}`
 
   /** The wreck's Feed line, now saying what it yielded and where it went. */
-  const tell = (taken: readonly string[], offered = false) => {
+  const tell = (
+    taken: readonly string[],
+    offered = false,
+    dice = { tableName: MECH_SALVAGE, rolls: die === null ? [] : [die] }
+  ) => {
     const said = taken.length === 0 ? mediatorCopy('wreckTookNothing') : taken.join(', ')
     const took =
       taken.length === 0
@@ -125,9 +143,8 @@ export function PlayWreckSalvage({
             })
           : mediatorCopy('wreckTook', { what: said, to: where })
     recordPlayRoll({
-      tableName: MECH_SALVAGE,
-      rolls: die === null ? [] : [die],
-      label,
+      ...dice,
+      label: `${npc.name} · ${dice.tableName}`,
       veiled: true,
       outcome: rolled === null ? took : `${rolled.label} · ${took}`,
       slot
@@ -138,7 +155,9 @@ export function PlayWreckSalvage({
     crawlerHaul: Parameters<PlayMediator['salvageWreck']>[1],
     mechLots: () => { lots: CargoLot[] },
     taken: readonly string[],
-    offer?: SalvageOffer
+    offer?: SalvageOffer,
+    dice?: { tableName: string; rolls: number[] },
+    first: () => Promise<unknown> = async () => undefined
   ) => {
     let haul: WreckHaul = crawlerHaul
     // Veiled, as its roll: the table, never the wreck (r7 C7).
@@ -150,8 +169,9 @@ export function PlayWreckSalvage({
       haul = { mechId: null, lots: mechLots().lots, reason, offer }
     }
     setBusy(true)
-    void onSettle(npc, haul)
-      .then(() => tell(crawlerHaul === NOTHING ? [] : taken, offered))
+    void first()
+      .then(() => onSettle(npc, haul))
+      .then(() => tell(crawlerHaul === NOTHING ? [] : taken, offered, dice))
       .catch(() => undefined)
       .finally(() => setBusy(false))
   }
@@ -194,6 +214,51 @@ export function PlayWreckSalvage({
       </Button>
     ) : (
       <Text variant="note">{mediatorCopy('wreckBioNoCrawler', { count })}</Text>
+    )
+  }
+
+  // A Meld's Nanite Salvage goes to the same pool, its dice rolled as it is taken.
+  if (wreck.kind === 'nanite') {
+    const { count, inert } = wreck
+    return hasCrawler ? (
+      <Button
+        size="mini"
+        disabled={!live}
+        onClick={() => {
+          const kept = npc.naniteRolls ?? naniteDice.get(npc.id)
+          const rolls = inert ? [] : [...(kept ?? Array.from({ length: count }, () => rollD20()))]
+          const active = activeAmong(rolls)
+          const taken = mediatorCopy('wreckNaniteTaken', { inert: count - active, active })
+          const tableName = mediatorCopy('naniteSalvage')
+          if (!inert) naniteDice.set(npc.id, rolls)
+          // Its row keeps them first, so a reload or another tab takes the same
+          // dice; kept, they are the table's, whatever comes of the haul.
+          const keep = async () => {
+            if (inert || npc.naniteRolls) return
+            await onRoll(npc, rolls)
+            const line = `${npc.name} · ${tableName}`
+            recordPlayRoll({ tableName, rolls, label: line, veiled: true, outcome: taken, slot })
+          }
+          settle(
+            crawler => ({
+              scrapPool: addToExotic(
+                addToExotic(crawler.scrapPool ?? {}, 'inertNanites', count - active),
+                'activeNanites',
+                active
+              )
+            }),
+            () => ({ lots: [] }),
+            [taken],
+            undefined,
+            { tableName, rolls },
+            keep
+          )
+        }}
+      >
+        {inert ? mediatorCopy('wreckInert', { count }) : mediatorCopy('wreckNanite', { count })}
+      </Button>
+    ) : (
+      <Text variant="note">{mediatorCopy('wreckNaniteNoCrawler', { count })}</Text>
     )
   }
 

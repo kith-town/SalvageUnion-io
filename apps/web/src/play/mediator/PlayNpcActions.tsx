@@ -13,7 +13,7 @@
  * action resolves). Every roll goes on Play's roll log (`reportingRoll`),
  * which writes each to the Game's log and posts it to the
  * bound Discord channel. The Morale check is the
- * tray's own (`TrayWrites.morale`): the Morale table, open, its stamp the
+ * tray's own (`TrayWrites.rollOn`): the Morale table, open, its stamp the
  * roll, the NPC's last roll its marked row, kept on the NPC and in its box.
  *
  * A weapon's roll offers its hit (r4 D2), beside the result at the top of the
@@ -175,7 +175,8 @@ export function PlayNpcActions({
               children: (
                 <PlayRollInstrument
                   table={MORALE}
-                  roll={npc.lastRoll?.roll ?? null}
+                  // A Reaction is kept there too.
+                  roll={npc.lastRoll?.table === 'morale' ? npc.lastRoll.roll : null}
                   onRoll={live ? onMorale : undefined}
                 />
               )

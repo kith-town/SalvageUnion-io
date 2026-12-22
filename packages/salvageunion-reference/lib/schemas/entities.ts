@@ -435,10 +435,14 @@ export const RollTableSchema = BaseEntitySchema.extend({
  * NPC squads and groups
  */
 export const SquadSchema = BaseEntitySchema.extend({
-  hitPoints: NonNegativeIntegerSchema.describe('Hit points of this squad').optional(),
+  hitPoints: NonNegativeIntegerSchema.describe(
+    'Hit points (HP) or structure points (SP) of this squad; see damageType to disambiguate.'
+  ).optional(),
   actions: z.array(z.string()).describe('Action names this squad can perform'),
   traits: z.array(TraitSchema).describe('Traits and special properties').optional(),
-  damageType: DamageTypeSchema.describe('Type of damage this squad deals').optional()
+  damageType: DamageTypeSchema.describe(
+    'Whether this squad tracks HP (organic) or SP (mechanical/cybernetic). Defaults to HP when omitted.'
+  ).optional()
 })
   .strict()
   .describe('NPC squads and groups')

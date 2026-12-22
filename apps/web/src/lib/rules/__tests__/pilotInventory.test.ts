@@ -21,8 +21,8 @@ import {
 function inventory(
   equipment: string[],
   genericInventory: GenericInventoryEntry[] = []
-): Pick<Pilot, 'equipment' | 'genericInventory'> {
-  return { equipment, genericInventory }
+): Pick<Pilot, 'equipment' | 'genericInventory' | 'abilities'> {
+  return { abilities: [], equipment, genericInventory }
 }
 
 describe('resolveEquipment — slugs', () => {
@@ -112,6 +112,14 @@ describe('pilotInventoryUsed / pilotInventoryCapacity', () => {
       3
     )
     expect(pilotInventoryCapacity({ maxInventorySlotsOverride: 0 })).toBe(0)
+  })
+
+  test('an Auto-Turret or a Drone Controller an ability grants takes its slots, once', () => {
+    const held = (abilities: string[], equipment: string[] = []) =>
+      pilotInventoryUsed({ ...inventory(equipment), abilities })
+    expect(held(['auto-turret'])).toBe(2)
+    expect(held(['survey-drone'])).toBe(1)
+    expect(held(['auto-turret'], ['auto-turret'])).toBe(2)
   })
 
   test('empty inventory uses 0 slots', () => {

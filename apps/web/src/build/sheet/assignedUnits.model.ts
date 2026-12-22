@@ -27,6 +27,7 @@
  */
 
 import { containerOf } from 'game-domain/container'
+import { resolveEffectiveCrawlerLevel } from 'game-domain/crawlerLevel'
 import type { SheetKind } from 'game-domain/entityKinds'
 import { sheetPath } from 'game-domain/entityKinds'
 import { mechHasCondition } from 'game-domain/rules/crewStatus'
@@ -229,15 +230,19 @@ function readingsOf(
  */
 function companionsOf(
   subject: AssignedSubject,
-  hrefFor: (kind: EntityRef['type'], id: string) => string | undefined
+  hrefFor: (kind: EntityRef['type'], id: string) => string | undefined,
+  crawler: Crawler | null
 ): AssignedUnit[] {
   if (subject.kind === 'crawler') return []
   const host = subject.entity
   const hostHref = hrefFor(subject.kind, host.id)
   const linkable = hostHref === sheetPath(subject.kind, host.id)
+  // A pilot's companion has its crawler's Tech Level.
+  const crawlerTl =
+    subject.kind === 'pilot' ? resolveEffectiveCrawlerLevel(subject.entity, crawler) : undefined
   return (host.partners ?? []).map(partner => {
     const block = resolvePartnerStatBlock(partner) as { name?: string } | null
-    const max = partnerDerivedStats(partner, partnerTechLevel(partner, undefined))
+    const max = partnerDerivedStats(partner, partnerTechLevel(partner, crawlerTl))
     const name = partnerDisplayName(partner)
     return {
       key: `companion-${partner.id}`,
@@ -384,7 +389,7 @@ export function assignedUnitsFor(args: {
       })
     }
   }
-  units.push(...companionsOf(subject, args.hrefFor))
+  units.push(...companionsOf(subject, args.hrefFor, composition.crawler))
   // In Read, a crawler's crew reads as pairs: the pilot first, and the mech
   // they fly a MECH chip on their Mini, not a Mini of its own.
   if (subject.kind === 'crawler' && !editable)

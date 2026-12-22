@@ -10,6 +10,7 @@ import type { Wreck } from 'game-domain/rules/wreck'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import type { rollForTable } from '../../../components/index'
+import { onPlayRoll } from '../../playRolls.model'
 import { newTrayNpc, readTrayNpc } from '../opposition.model'
 import { PlayWreckSalvage } from '../PlayWreckSalvage'
 import type { PlayMediator } from '../usePlayMediator'
@@ -72,7 +73,7 @@ describe('wreckOf', () => {
 
 describe('the Salvage control', () => {
   type Haul = Parameters<PlayMediator['salvageWreck']>[1]
-  const kept: number[] = []
+  const kept: (number | readonly number[])[] = []
   function renderSalvage(
     die: number,
     settled: Haul[],
@@ -209,6 +210,146 @@ describe('the Salvage control', () => {
       />
     )
     expect(screen.getByText('Salvaged: nothing is left to take.')).toBeTruthy()
+  })
+})
+
+describe('a downed Meld (Core Book p.288)', () => {
+  test('rolls for each piece as it is taken: a 20 is Active, the rest Inert', async () => {
+    const meld = SalvageUnionReference.Meld.all().find(m => (m.salvageValue ?? 0) > 1)
+    if (meld === undefined) throw new Error('no Meld worth two')
+    const count = meld.salvageValue as number
+    const npc = readTrayNpc({
+      _id: 'm1',
+      body: { ...newTrayNpc('meld', meld, [], NOW), currentHp: 0 }
+    })
+    const wreck = wreckOf(npc)
+    expect(wreck).toEqual({ kind: 'nanite', count, inert: false })
+    const settled: unknown[] = []
+    const rolls = [20]
+    render(
+      <PlayWreckSalvage
+        npc={npc}
+        wreck={wreck as Wreck}
+        canWrite
+        hasCrawler
+        onRoll={async () => undefined}
+        onSettle={async (_npc, haul) => {
+          settled.push(haul)
+          if (settled.length === 1) throw new Error('refused')
+        }}
+        rollD20={() => rolls.pop() ?? 7}
+      />
+    )
+    const press = () =>
+      act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /Nanite Salvage/ }))
+      })
+    await press()
+    // Refused, it goes again with the dice that fell.
+    await press()
+    expect(settled).toHaveLength(2)
+    const haul = settled[1]
+    if (typeof haul !== 'function') throw new Error('expected a crawler haul')
+    expect(haul({ scrapPool: { inertNanites: 1 }, cargoLots: [] } as unknown as Crawler)).toEqual({
+      scrapPool: { inertNanites: count, activeNanites: 1 }
+    })
+  })
+
+  test('a Meld’s dice kept on its row are the ones taken, after a reload too', async () => {
+    const meld = SalvageUnionReference.Meld.all().find(m => m.salvageValue === 3)
+    if (meld === undefined) throw new Error('no Meld worth three')
+    const body = { ...newTrayNpc('meld', meld, [], NOW), currentHp: 0, naniteRolls: [20, 4, 5] }
+    const npc = readTrayNpc({ _id: 'm-kept', body })
+    const settled: unknown[] = []
+    const kept: unknown[] = []
+    render(
+      <PlayWreckSalvage
+        npc={npc}
+        wreck={wreckOf(npc) as Wreck}
+        canWrite
+        hasCrawler
+        onRoll={async (_npc, rolled) => kept.push(rolled)}
+        onSettle={async (_npc, haul) => {
+          settled.push(haul)
+        }}
+        rollD20={() => 20}
+      />
+    )
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Nanite Salvage/ }))
+    })
+    expect(kept).toEqual([])
+    const haul = settled[0]
+    if (typeof haul !== 'function') throw new Error('expected a crawler haul')
+    expect(haul({ scrapPool: {}, cargoLots: [] } as unknown as Crawler)).toEqual({
+      scrapPool: { inertNanites: 2, activeNanites: 1 }
+    })
+  })
+
+  test('dice its row refuses are never on the log, and pay nothing', async () => {
+    const meld = SalvageUnionReference.Meld.all().find(m => m.salvageValue === 3)
+    if (meld === undefined) throw new Error('no Meld worth three')
+    const body = { ...newTrayNpc('meld', meld, [], NOW), currentHp: 0 }
+    const npc = readTrayNpc({ _id: 'm-two-tabs', body })
+    const settled: unknown[] = []
+    const logged: unknown[] = []
+    const stop = onPlayRoll(roll => logged.push(roll))
+    render(
+      <PlayWreckSalvage
+        npc={npc}
+        wreck={wreckOf(npc) as Wreck}
+        canWrite
+        hasCrawler
+        onRoll={async () => {
+          throw new Error('Its dice are already rolled')
+        }}
+        onSettle={async (_npc, haul) => {
+          settled.push(haul)
+        }}
+      />
+    )
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Nanite Salvage/ }))
+    })
+    stop()
+    expect(settled).toEqual([])
+    expect(logged).toEqual([])
+  })
+
+  test('goes to the crawler even when the crawler loads after the crew Mechs', async () => {
+    const meld = SalvageUnionReference.Meld.all().find(m => (m.salvageValue ?? 0) > 1)
+    if (meld === undefined) throw new Error('no Meld worth two')
+    const npc = readTrayNpc({
+      _id: 'm3',
+      body: { ...newTrayNpc('meld', meld, [], NOW), currentHp: 0 }
+    })
+    const settled: unknown[] = []
+    const box = (hasCrawler: boolean) => (
+      <PlayWreckSalvage
+        npc={npc}
+        wreck={wreckOf(npc) as Wreck}
+        canWrite
+        hasCrawler={hasCrawler}
+        mechs={[{ id: 'mech-1', label: 'Scrapper' }]}
+        onRoll={async () => undefined}
+        onSettle={async (_npc, haul) => {
+          settled.push(haul)
+        }}
+      />
+    )
+    const { rerender } = render(box(false))
+    rerender(box(true))
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Nanite Salvage/ }))
+    })
+    expect(typeof settled[0]).toBe('function')
+  })
+
+  test('the Behemoth leaves its Max SP in Inert Nanites (p.290)', () => {
+    const behemoth = SalvageUnionReference.Meld.all().find(m => m.salvageValue === undefined)
+    if (behemoth === undefined) throw new Error('no Meld without a Salvage Value')
+    const npc = readTrayNpc({ _id: 'm2', body: newTrayNpc('meld', behemoth, [], NOW) })
+    expect(wreckOf(npc)).toEqual({ kind: 'nanite', count: npc.maxHp ?? 0, inert: true })
   })
 })
 

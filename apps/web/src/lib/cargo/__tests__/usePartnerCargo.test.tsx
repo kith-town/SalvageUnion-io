@@ -208,6 +208,26 @@ describe('usePartnerCargo — fresh-read guard', () => {
     expect((depot.patch.cargoLots as CargoLot[]).map(l => l.id).sort()).toEqual(['lot-a', 'lot-z'])
   })
 
+  test('a companion retired while a Load waited takes nothing out of the crawler', async () => {
+    const captured: CapturedUpdate[] = []
+    const crawler = makeCrawler([lot('lot-z', 'Fuel Cell')])
+    const { result } = renderHook(() =>
+      usePartnerCargo({
+        found: {
+          hostKind: 'mech',
+          host: makeHost([makePartner('partner-1', [])]),
+          partner: makePartner('partner-1', [])
+        },
+        techLevel: 3,
+        crawler,
+        store: makeStore(captured, { host: makeHost([]), crawler })
+      })
+    )
+    const outcome = await result.current.load('lot-z')
+    expect(outcome.ok === false && outcome.reason).toMatch(/no longer here/)
+    expect(captured).toHaveLength(0)
+  })
+
   test('a read-only sheet refuses every move without touching the store', async () => {
     const carried = [lot('lot-a', 'Spare Servo')]
     const captured: CapturedUpdate[] = []

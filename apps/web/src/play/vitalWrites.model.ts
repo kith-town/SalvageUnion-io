@@ -23,10 +23,19 @@ export function vitalNow(key: string, shown: number): number {
  * 0…`max`. Each call is one write out; pair it with `vitalSettled`.
  */
 export function headedVital(key: string, shown: number, next: number, max: number): number {
-  const out = heading.get(key)
-  const value = Math.min(Math.max(0, max), Math.max(0, (out?.value ?? shown) + (next - shown)))
-  heading.set(key, { value, writes: (out?.writes ?? 0) + 1 })
+  const value = steppedVital(key, shown, next, max)
+  headTo(key, value)
   return value
+}
+
+/** `headedVital`'s step alone, for a write that says where it heads itself (`headTo`). */
+export function steppedVital(key: string, shown: number, next: number, max: number): number {
+  return Math.min(Math.max(0, max), Math.max(0, vitalNow(key, shown) + (next - shown)))
+}
+
+/** One write out that sets `key` to `value`; pair it with `vitalSettled`. */
+export function headTo(key: string, value: number): void {
+  heading.set(key, { value, writes: (heading.get(key)?.writes ?? 0) + 1 })
 }
 
 /** One write of `key` landed or failed: with none left out, the vital is what the screen shows again. */

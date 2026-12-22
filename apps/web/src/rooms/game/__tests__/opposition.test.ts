@@ -259,6 +259,20 @@ describe('waves and groups', () => {
     )
   })
 
+  test('a Meld keeps the first Nanite Salvage dice rolled for it (p.288)', () => {
+    const { room } = table()
+    const id = room.opposition.addNpc(MEDIATOR, { name: 'Meld', currentHp: 2, maxHp: 4 }, AT)
+    const keep = (naniteRolls: number[]) =>
+      room.opposition.updateNpc(MEDIATOR, id, { naniteRolls }, AT)
+    expect(() => keep([3, 7])).toThrow('downed wreck')
+    room.opposition.updateNpc(MEDIATOR, id, { currentHp: 0 }, AT)
+    keep([3, 7])
+    // The same dice again are a retry; other dice are another tab's.
+    keep([3, 7])
+    expect(() => keep([20, 20])).toThrow('already rolled')
+    expect(room.opposition.tray(MEDIATOR)[0]?.naniteRolls).toEqual([3, 7])
+  })
+
   test('only the Mediator is served the running encounter, which marks them as mediating', () => {
     const { room } = table()
     expect(room.opposition.mediatorRecords(PLAYER)).toEqual([])

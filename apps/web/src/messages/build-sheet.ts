@@ -444,7 +444,7 @@ export const buildSheetCopy = messages({
   theSheet: 'the sheet',
   units: 'Units',
   free: '{free} free',
-  savedRuleBreaking: 'Saved, rule breaking: {stat} {used}/{max}, {over} over.',
+  statOver: '{stat} {used}/{max}, {over} over.',
   savedBreaking: 'Saved, rule breaking: {rules}',
   unlimited: 'Unlimited',
   mechHold: 'Mech hold',

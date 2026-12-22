@@ -8,16 +8,17 @@
  * Salvage Value in Scrap (p.246): Play's wreck rule (`wreckOf`), so Prep
  * promises what Play pays. A Bio-Titan leaves Bio-Salvage equal to its SP
  * (p.275), as does a design built from one, and an NPC the data (or its
- * designer) gives a Bio-Salvage Value leaves that.
+ * designer) gives a Bio-Salvage Value leaves that; a Meld leaves Nanite
+ * Salvage (p.288).
  * Read-only: nothing here pays out.
  */
 
 import type { Crew, ThreatRead } from 'game-domain/rules/threat'
 import { threatRead } from 'game-domain/rules/threat'
-import { wreckOf } from 'game-domain/rules/wreck'
 import type { Encounter, EncounterOpponent } from 'game-domain/schemas/encounter'
 import type { RefEntity } from 'salvageunion-reference'
 import { parseCrawlerTechLevel } from 'salvageunion-reference/rules'
+import { wreckOf } from '../../play/mediator/wreck.model'
 import type { GameListing } from '../../replica/gameListing'
 import { opponentAsTray } from './encounter.model'
 
@@ -64,6 +65,13 @@ export type Spoil =
       /** Bio-Salvage: each trades as 1 Tech 1 Scrap, and crafts nothing (p.275). */
       bioSalvage: number
     }
+  | {
+      kind: 'nanite'
+      opponent: EncounterOpponent
+      /** Pieces of Nanite Salvage, each rolled for unless all are Inert (p.288, 290). */
+      count: number
+      inert: boolean
+    }
 
 /**
  * The Bio-Salvage an opponent leaves: a Bio-Titan's SP (Core Book p.275), or
@@ -93,7 +101,8 @@ const names = (value: unknown): string[] =>
  */
 export function spoilsOf(encounter: Encounter): Spoil[] {
   return encounter.opposition.flatMap((opponent): Spoil[] => {
-    const { entity, pattern } = opponentAsTray(opponent)
+    const tray = opponentAsTray(opponent)
+    const { entity, pattern } = tray
     if (opponent.refSchema === 'chassis' && entity !== null) {
       const salvageValue = salvageValueOf(entity)
       const techLevel = techLevelOf(entity)
@@ -109,7 +118,8 @@ export function spoilsOf(encounter: Encounter): Spoil[] {
     }
     const bioSalvage = bioSalvageOf(opponent, entity)
     if (bioSalvage !== null) return [{ kind: 'bio', opponent, bioSalvage }]
-    const wreck = wreckOf(opponent.refSchema, entity as Record<string, unknown> | null, [])
+    const wreck = wreckOf(tray)
+    if (wreck?.kind === 'nanite') return [{ ...wreck, opponent }]
     if (wreck?.kind !== 'scrap') return []
     return [
       { kind: 'scrap', opponent, salvageValue: wreck.salvageValue, techLevel: wreck.techLevel }

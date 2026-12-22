@@ -17,6 +17,7 @@
  * loadout stays on the host's Edit card.
  */
 
+import { resolveEffectiveCrawlerLevel } from 'game-domain/crawlerLevel'
 import { sheetPath } from 'game-domain/entityKinds'
 import { pilotCallsign } from 'game-domain/pilotLabel'
 import type { PartnerInstance } from 'game-domain/schemas/partner'
@@ -43,6 +44,7 @@ import { space } from '../../design/tokens'
 import { bandFillFor } from '../../lib/chapters'
 import { cn } from '../../lib/cn'
 import { replacePartner } from '../../lib/partnerLookup'
+import { inPartnerTurn } from '../../lib/partnerTurn'
 import { buildCompanionActions } from '../../lib/rules/actionList'
 import {
   partnerDerivedStats,
@@ -60,6 +62,7 @@ import { makeReadOnlySheetStore, sheetDataFromListing } from '../sheet/readOnlyS
 import { SheetFallback } from '../sheet/SheetFallback'
 import { SHEET_VITALS, vitalName } from '../sheet/sheetVitals.model'
 import { useLocatedSheet } from '../sheet/useLocatedSheet'
+import { useSoftLinks } from '../wiring/useSoftLinks'
 import { Cost } from './Cost'
 import { Dash, DashColumn } from './Dash'
 import { ITEM_COLUMNS, itemRows } from './itemRows'
@@ -156,6 +159,9 @@ export function CompanionSheet({
   const storeState = store()
   const host = storeState.get(hostKind, hostId)
   const partner = (host?.partners ?? []).find(each => each.id === partnerId)
+  // A pilot's companion has its crawler's Tech Level, as the pilot's sheet reads it.
+  const { outgoing } = useSoftLinks({ entityType: hostKind, entityId: hostId, store: storeState })
+  const crawlerId = outgoing.find(link => link.type === 'pilot-to-crawler')?.to.id
   const block = partner ? resolvePartnerStatBlock(partner) : null
   // An app path: the surface's router link adds the app's base.
   const hostHref = sheetPath(hostKind, hostId)
@@ -174,15 +180,24 @@ export function CompanionSheet({
   const model = toEntityModel(entity)
   const name = partnerDisplayName(partner)
   const hostName = 'callsign' in host ? pilotCallsign(host) : host.name
-  const max = partnerDerivedStats(partner, partnerTechLevel(partner, undefined))
+  const techLevel = partnerTechLevel(
+    partner,
+    'callsign' in host
+      ? resolveEffectiveCrawlerLevel(host, crawlerId ? storeState.get('crawler', crawlerId) : null)
+      : undefined
+  )
+  const max = partnerDerivedStats(partner, techLevel)
   const patch = (fields: Partial<PartnerInstance>) =>
     runWrite(() =>
-      storeState.update(
-        hostKind,
-        hostId,
-        { partners: replacePartner(host?.partners, partner.id, fields) },
-        LIVE_SHEET_MANUAL
-      )
+      inPartnerTurn(hostId, () => {
+        const now = storeState.get(hostKind, hostId) ?? host
+        return storeState.update(
+          hostKind,
+          hostId,
+          { partners: replacePartner(now?.partners, partner.id, fields) },
+          LIVE_SHEET_MANUAL
+        )
+      })
     )
   const step = (field: 'currentSP' | 'currentEP' | 'currentHeat') =>
     writes ? { onChange: (next: number) => patch({ [field]: next }) } : {}
@@ -364,7 +379,7 @@ export function CompanionSheet({
                   {
                     key: 'tech-level',
                     label: buildSheetCopy('techLevel'),
-                    value: <TechLevel level={partnerTechLevel(partner, undefined)} />
+                    value: <TechLevel level={techLevel} />
                   },
                   ...lines
                 ]}

@@ -20,14 +20,19 @@ const STAT_NAME: Record<RuleBreakStat, () => string> = {
   inventorySlots: () => buildSheetCopy('inventorySlots')
 }
 
-/** The line for one break. */
-export function ruleBreakLine(made: RuleBreak): string {
-  return buildSheetCopy('savedRuleBreaking', {
+/** One break as a line names it: "System Slots 16/12, 4 over." */
+export function overLine(made: RuleBreak): string {
+  return buildSheetCopy('statOver', {
     stat: STAT_NAME[made.stat](),
     used: made.used,
     max: made.max,
     over: made.used - made.max
   })
+}
+
+/** The line for one break. */
+export function ruleBreakLine(made: RuleBreak): string {
+  return buildSheetCopy('savedBreaking', { rules: overLine(made) })
 }
 
 const toastId = (unitId: string, stat: RuleBreakStat) => `rule-break:${unitId}:${stat}`

@@ -171,6 +171,12 @@ export const mediatorCopy = messages({
   wreckBioTaken: '{count} Bio-Salvage',
   wreckBioNoCrawler:
     'It leaves {count} Bio-Salvage, which goes to a crawler: this Campaign has none.',
+  naniteSalvage: 'Nanite Salvage',
+  wreckNanite: 'Roll for {count} Nanite Salvage and take it to the crawler',
+  wreckInert: 'Take {count} Inert Meld Nanites to the crawler',
+  wreckNaniteTaken: '{inert} Inert and {active} Active Meld Nanites',
+  wreckNaniteNoCrawler:
+    'It leaves {count} Nanite Salvage, and there is no crawler here to take it to.',
   wreckTakeScrap: 'Take {count} Tech {tl} Scrap to {to}',
   wreckTake: 'Take to {to}',
   wreckOffer: 'Offer to the crew',
@@ -203,6 +209,7 @@ export const mediatorCopy = messages({
   moraleDue: 'Morale due',
   rollMorale: 'Roll',
   rollMoraleMenu: 'Roll Morale',
+  rollReactionMenu: 'Roll Reaction',
   rollMoraleFor: 'Roll Morale for {name}',
   groupDown: '{down} of {size} down',
   groupMembers: '{name}: its members',
