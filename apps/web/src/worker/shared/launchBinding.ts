@@ -19,6 +19,9 @@ import type { Named } from './people'
 /** The refusal when Discord does not confirm the caller's Activity runs in the channel. */
 export const NOT_PRESENT = 'Run it here from the Activity in that channel.'
 
+/** How long the bot has to ask Discord about every server; a save pause counts on it (`DRAIN_MS`, `./personMove.ts`). */
+const PLACES_WAIT_MS = 10_000
+
 const NOWHERE: ChannelPlace = { categoryId: null, guildId: null, name: null }
 
 /** Where a channel sits, as the bot reads it; nowhere when it cannot say. */
@@ -111,34 +114,43 @@ export async function bindHere(
 /**
  * The servers and text channels the caller may bind a Game to from the site
  * (`BOT_RELAY_PLACES_PATH`): where the bot is installed and the caller is a
- * member who can see the channel. Without the bot, none.
+ * member, the channels both can post in. Without the bot, none; `unanswered`
+ * where the bot or Discord did not say, which is not the same.
  */
 export async function bindablePlaces(
   bot: BotRelay | undefined,
   discordId: string
 ): Promise<PlacesAnswer> {
-  if (bot === undefined) return { servers: [] }
+  // Somebody signed in without Discord is in no server.
+  if (bot === undefined || discordId.startsWith('account:')) return { servers: [] }
   try {
     const res = await bot.fetch(relayUrl(BOT_RELAY_PLACES_PATH), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ discordId }),
-      signal: AbortSignal.timeout(10_000)
+      signal: AbortSignal.timeout(PLACES_WAIT_MS)
     })
-    if (!res.ok) return { servers: [] }
+    if (!res.ok) return { servers: [], unanswered: true }
     const answer = (await res.json()) as Partial<PlacesAnswer>
-    return { servers: Array.isArray(answer.servers) ? answer.servers : [] }
+    return {
+      servers: Array.isArray(answer.servers) ? answer.servers : [],
+      ...(answer.unanswered === true ? { unanswered: true } : {})
+    }
   } catch {
-    return { servers: [] }
+    return { servers: [], unanswered: true }
   }
 }
+
+/** The refusal when Discord did not say which channels are theirs to pick. */
+export const DISCORD_DID_NOT_ANSWER =
+  'Discord did not answer, so nothing was bound. Try again in a moment.'
 
 /** The refusal when the picked channel is not one the bot says the caller may bind. */
 export const NOT_YOURS_TO_BIND = 'You can no longer bind that channel. Pick another.'
 
 /**
  * Bind a Game to a channel picked on the site, with no command run: only a
- * channel the bot says, now, the caller can see, and with the category and
+ * channel the bot says, now, they both can post in, and with the category and
  * server it sits in, as `/su bind` would.
  */
 export async function bindPicked(
@@ -147,13 +159,14 @@ export async function bindPicked(
   who: Named,
   args: { gameId: string; channelId: string }
 ): Promise<LaunchGame> {
-  const { servers } = await bindablePlaces(bot, who.discordId)
+  const { servers, unanswered } = await bindablePlaces(bot, who.discordId)
   let picked: { channel: BindableChannel; guildId: string } | null = null
   for (const server of servers) {
     const channel = server.channels.find(c => c.channelId === args.channelId)
     if (channel !== undefined) picked = { channel, guildId: server.guildId }
   }
-  if (picked === null) throw new RoomRefusal(NOT_YOURS_TO_BIND)
+  if (picked === null)
+    throw new RoomRefusal(unanswered ? DISCORD_DID_NOT_ANSWER : NOT_YOURS_TO_BIND)
   const result = await bindChannel(db, who.person, {
     channelId: args.channelId,
     gameId: args.gameId,

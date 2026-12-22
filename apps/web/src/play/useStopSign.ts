@@ -34,6 +34,8 @@ export type StopSign = {
   shown: boolean
   /** The caller showed it. */
   mine: boolean
+  /** Its Discord post did not land; said only to whoever showed it and the table runner. */
+  missed: boolean
   /** The caller may lift it: they showed it, or they run the table. */
   mayLift: boolean
   /** Writes reach the server. */
@@ -99,6 +101,7 @@ export function useStopSign(gameId: string | null): StopSign | null {
   return {
     shown: read.stop !== null,
     mine: read.stop?.mine === true,
+    missed: read.stop?.missed === true,
     mayLift: read.mayLift,
     canWrite,
     offline: status === 'offline',

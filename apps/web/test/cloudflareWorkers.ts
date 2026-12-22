@@ -21,3 +21,13 @@ mock.module('cloudflare:workers', () => ({
     ) {}
   }
 }))
+
+/** workerd's pair of a message and the answer the runtime gives for a room. */
+Object.assign(globalThis, {
+  WebSocketRequestResponsePair: class {
+    constructor(
+      readonly request: string,
+      readonly response: string
+    ) {}
+  }
+})

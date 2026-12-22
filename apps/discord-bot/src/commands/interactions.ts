@@ -78,6 +78,12 @@ export type CommandExecuteInteraction = {
    */
   botPresent: boolean
   /**
+   * Whether the bot can post in the channel a command ran in, from the
+   * permissions Discord resolves into the interaction; null outside a server,
+   * or when Discord sent none.
+   */
+  botMayPost: boolean | null
+  /**
    * The message a message context-menu command was used on, or null for a
    * slash command.
    */

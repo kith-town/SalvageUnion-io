@@ -10,7 +10,7 @@
  */
 
 import { act } from '@testing-library/react'
-import { HERE_ACT } from '../../rooms/presence'
+import { HERE_ACT, PING, PONG } from '../../rooms/presence'
 import { gameScope } from '../replica'
 import { openRoom } from '../roomSocket'
 import type { StateTable } from '../tableState'
@@ -36,6 +36,11 @@ class FakeSocket {
     FakeSocket.last = this
   }
   send(text: string) {
+    // The runtime answers this for the room, so an open line stays up.
+    if (text === PING) {
+      queueMicrotask(() => this.onmessage?.({ data: PONG }))
+      return
+    }
     const said = JSON.parse(text) as {
       type: string
       id?: string

@@ -59,10 +59,9 @@ import { membershipGameIds } from './shared/games'
 import { RoomPublisher, sharedDb } from './shared/roomRows'
 import { AccountTotalsWriter } from './shared/signals'
 import type { StopSignEnv } from './shared/stopSign'
-import { postStopSign, postTableAlert, postTableEvents } from './shared/stopSign'
 import { isShelfAct, runShelfAct } from './shelfActs'
 import { shelved, unshelved } from './shelving'
-import { TableMirror } from './tableMirror'
+import { TableDiscord } from './tableDiscord'
 
 /**
  * @public A player's shelf, named by their Discord id; loaded by workerd
@@ -315,31 +314,34 @@ export class GameRoom extends Room {
     const idle = this.logic.endIdleSession(at)
     if (idle.length > 0) this.broadcastSnapshots()
     const before = GAME_READ_ACTS.has(name) ? null : this.logic.events.before(name, args)
+    const wasLive = this.logic.session.isLive()
     const answer = runAct({ room: this.logic, actor, gameId, at }, name, args)
     // What the act did, as the table's events: the Feed, the toasts, Discord.
     const events =
       answer.ok && before !== null
         ? this.logic.events.after(actor, name, args, answer.value, before, at)
         : []
-    this.mirror.add([...idle, ...events])
+    this.discord.add([...idle, ...events])
     if (name === 'safety.showStop' && answer.ok && answer.value === true) {
-      this.ctx.waitUntil(this.postStop())
+      this.discord.stop()
     }
     if (name === 'changeLog.broadcast' && answer.ok) {
       const { message } = args as GameActArgs<'changeLog.broadcast'>
-      this.ctx.waitUntil(
-        postTableAlert(this.env as StopSignEnv, this.gameId, message.trim(), this.runners())
-      )
+      this.discord.alert(message.trim())
     }
     if (name === 'downtime.begin' && answer.ok && answer.value === true) {
       this.countUsage('downtime:game')
     }
-    if (name === 'session.start' && answer.ok && answer.value === true) {
-      this.countUsage('session:game')
-    }
+    // However it began: Start session, or the Mediator playing (`startWithPlay`).
+    if (!wasLive && this.logic.session.isLive()) this.countUsage('session:game')
     if (name === 'plan.set' && answer.ok && answer.value === null) {
       // The plan rides no socket: its author's other screens hear a change, and read it again.
-      const heard = { type: 'record', table: 'crew', record: crewRecord(this.logic) } as const
+      const heard = {
+        type: 'record',
+        table: 'crew',
+        record: crewRecord(this.logic),
+        reread: true
+      } as const
       sendEach(this.ctx, [heard], member => member === actor)
     }
     if (answer.ok && !GAME_READ_ACTS.has(name)) {
@@ -367,30 +369,18 @@ export class GameRoom extends Room {
     return answer
   }
 
-  /** Events to the bound Discord channel. Posting seals the lines, so a later repeat starts a new one. */
-  private readonly mirror = new TableMirror(lines => {
-    this.logic.events.seal()
-    this.ctx.waitUntil(postTableEvents(this.env as StopSignEnv, this.gameId, lines))
+  /** What the room posts to its bound Discord channel. */
+  private readonly discord = new TableDiscord({
+    env: this.env as StopSignEnv,
+    logic: () => this.logic,
+    gameId: () => this.gameId,
+    waitUntil: posting => this.ctx.waitUntil(posting),
+    changed: () => this.broadcastSnapshots()
   })
 
   protected override async quiet(): Promise<void> {
-    this.mirror.flush()
+    this.discord.flush()
     await super.quiet()
-  }
-
-  /** The Stop Sign to the bound channel, while it is still up. */
-  private async postStop(): Promise<void> {
-    if (!this.logic.safety.stillPosting()) return
-    await postStopSign(this.env as StopSignEnv, this.gameId, this.runners())
-  }
-
-  /** The table runners' Discord ids, whose own channel stands in for an unbound Game's. */
-  private runners(): string[] {
-    const { store } = this.logic
-    return store
-      .members()
-      .filter(m => store.isTableRunner(m))
-      .map(m => m.userId)
   }
 
   /** The actor's own units and the primary crawler, for the bot's sheets. */
@@ -469,7 +459,7 @@ export class GameRoom extends Room {
     this.logic.forget(userId, at)
     await accountHome(userId).leftGame(this.gameId)
     this.dropStrangers()
-    this.mirror.add(told)
+    this.discord.add(told)
     return { ok: true, value: null }
   }
 

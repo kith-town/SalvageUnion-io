@@ -14,6 +14,7 @@ export const playSafetyCopy = messages({
   pausedBody:
     'Someone has shown the Stop Sign: the table is asked to pause, step out of character and talk it through. Nobody needs to justify it. Sheets stay usable.',
   pausedYours: 'You showed the Stop Sign. The table sees it without your name.',
+  notInDiscord: 'It did not reach Discord. Say it aloud to anyone following there.',
   resume: 'Resume play',
   liftedYours: 'The Mediator lifted your Stop Sign. Play resumes.',
   didNotReachTheTable: 'The Stop Sign may not have reached the table. Say it aloud.',

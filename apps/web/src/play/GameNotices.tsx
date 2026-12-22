@@ -289,13 +289,16 @@ export function GameNotices({
       rank: 'stop',
       ts: 0,
       title: playCopy('pausedIn', { game: gameName }),
-      body: sign.mine ? playSafetyCopy('pausedYours') : playSafetyCopy('pausedBody'),
+      body: [
+        playSafetyCopy(sign.mine ? 'pausedYours' : 'pausedBody'),
+        ...(sign.missed ? [playSafetyCopy('notInDiscord')] : [])
+      ].join(' '),
       actions: sign.mayLift ? (
         <Button size="compact" disabled={!sign.canWrite || sign.pending} onClick={sign.lift}>
           {playSafetyCopy('resume')}
         </Button>
       ) : undefined,
-      sig: `stop:${gameId}:${sign.mine}:${sign.mayLift}:${sign.canWrite}:${sign.pending}`
+      sig: `stop:${gameId}:${sign.mine}:${sign.missed}:${sign.mayLift}:${sign.canWrite}:${sign.pending}`
     })
   }
   // The player who is up has gone Away: the Mediator is told, and passes the turn on (r7 A3).

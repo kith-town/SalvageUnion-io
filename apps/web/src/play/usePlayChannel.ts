@@ -31,7 +31,8 @@ import type { PostRollResult } from 'game-domain/games/discord'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { failureMessage } from '../lib/connection/useServerAction'
 import { playCopy } from '../messages/play'
-import { useGamesCall, useGamesQuery } from '../replica/roomCalls'
+import { roomCall, useGamesCall, useGamesQuery } from '../replica/roomCalls'
+import { noteRoomChange } from '../replica/roomChanges'
 import { onRoomOpen } from '../replica/roomSocket'
 import { sendChangeLog } from '../replica/sendRolls'
 import { subscribeSync } from '../replica/sync'
@@ -105,8 +106,9 @@ export function usePlayRollDispatch({
   const held = useRef(new Map<string, PlayRoll>())
 
   const send = useCallback(
-    (roll: PlayRoll) => {
-      const { target: t, binding: b, canWrite: writable, postRoll: action } = latest.current
+    (roll: PlayRoll, boundSince?: PlayBinding) => {
+      const { target: t, binding: read, canWrite: writable, postRoll: action } = latest.current
+      const b = boundSince ?? read
       // A signed-out trial (r6 F1) posts nowhere, and its Feed says nothing of Discord.
       if (latest.current.trial === true) return
       if (!writable) {
@@ -115,6 +117,17 @@ export function usePlayRollDispatch({
       }
       if (b === null) {
         settle(roll.id, { kind: 'unbound' })
+        if (t.gameId === null) return
+        // Binding a channel tells no socket, so one bound since this screen last read is asked for.
+        roomCall('channelBindings.current', { gameId: t.gameId })
+          .then(now => {
+            // Another sheet's screen by now, or offline again: the roll stays at the table.
+            const { target: on, canWrite: still } = latest.current
+            if (!now || !still || on.gameId !== t.gameId || on.pilotId !== t.pilotId) return
+            noteRoomChange()
+            send(roll, now)
+          })
+          .catch(() => undefined)
         return
       }
       settle(roll.id, { kind: 'posting' })

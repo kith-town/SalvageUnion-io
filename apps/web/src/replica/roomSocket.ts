@@ -19,7 +19,7 @@ import { ENTITY_KINDS } from 'game-domain/entityKinds'
 import type { OpInput } from 'game-domain/ops/applyOp'
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { captureException } from '../lib/observability'
-import { HERE_ACT, ROOM_PROTOCOL } from '../rooms/presence'
+import { HERE_ACT, PING, PONG, ROOM_PROTOCOL } from '../rooms/presence'
 import type { RecordTable, RoomUnit, ServerMessage } from '../rooms/protocol'
 import { ROOM_GONE, ServerMessageSchema } from '../rooms/protocol'
 import type { LineWatch, Patience } from './line'
@@ -27,7 +27,7 @@ import { moreTime, noteRoomLine, OPEN_MS, watchLine, whenReached } from './line'
 import { holdPresence } from './presence'
 import type { Scope, Served, Table } from './replica'
 import { release, serve } from './replica'
-import { noteRoomChange } from './roomChanges'
+import { changesGames, noteRoomChange } from './roomChanges'
 import { dropSharedByLink, holdSharedByLink, putSharedByLink } from './sharedByLink'
 import { WritesBlockedOffline } from './sync'
 import { dropTableState, isStateTable, putTableState, serveTableState } from './tableState'
@@ -448,10 +448,8 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       unheard?.()
       unheard = null
       watch = watchLine({
-        // Sitting (or not) at the table, said again: the one act that changes nothing.
         ask: () => {
-          const args = { here: gameId !== null && seated.has(gameId) }
-          mine.send(JSON.stringify({ type: 'act', id: 'line', name: HERE_ACT, args }))
+          mine.send(PING)
           watch?.sent(true)
         },
         idle: () => gameId !== null && seated.has(gameId),
@@ -475,7 +473,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       attempt = 0
       // A last word on a socket this tab already closed opens nothing.
       if (!closed) noteRoomLine(room, true)
-      read(event)
+      if (event.data !== PONG) read(event)
       watch?.heard()
     }
     const read = (event: { data: unknown }) => {
@@ -493,6 +491,8 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
             id?: string
             value?: unknown
             reason?: string
+            reread?: unknown
+            op?: { seq?: number | null; patch?: object }
           }
         | undefined
       if (reply?.type === 'ack') answer(reply.opIds ?? [], null, reply.fresh ?? reply.opIds ?? [])
@@ -507,7 +507,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       } else {
         foldRoomMessage(scope, data)
         // What a Game holds changed: its Games reads go again (`roomCalls.ts`).
-        if (reply?.type !== 'presence') noteRoomChange()
+        if (changesGames(reply)) noteRoomChange()
       }
     }
     const dropped = (code: number) => {

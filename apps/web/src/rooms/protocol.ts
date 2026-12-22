@@ -171,7 +171,13 @@ export const ServerMessageSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('applied'), op: RoomOpSchema, unit: RoomUnitSchema }),
   z.object({ type: z.literal('gone'), kind: z.enum(ENTITY_KINDS), appId: z.string() }),
-  z.object({ type: z.literal('record'), table: z.enum(RECORD_TABLES), record: RoomRecordSchema }),
+  z.object({
+    type: z.literal('record'),
+    table: z.enum(RECORD_TABLES),
+    record: RoomRecordSchema,
+    /** Something no socket carries changed too (the plan): the Games reads go again (`changesGames`). */
+    reread: z.literal(true).optional()
+  }),
   z.object({ type: z.literal('recordGone'), table: z.enum(RECORD_TABLES), appId: z.string() }),
   z.object({ type: z.literal('links'), links: z.array(RoomLinkSchema) }),
   z.object({

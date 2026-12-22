@@ -13,6 +13,13 @@ import type { ServerMessage } from './protocol'
 /** The room socket's Sec-WebSocket-Protocol; the session cookie signs it in. */
 export const ROOM_PROTOCOL = 'su-room'
 
+/**
+ * What a quiet socket sends to ask whether the line is there, and the answer
+ * the runtime gives for the room, which is not woken for it (`worker/room.ts`).
+ */
+export const PING = 'ping'
+export const PONG = 'pong'
+
 /** The act a socket sends to sit at the table (`{ here: true }`) or leave it; sent again on reconnect. */
 export const HERE_ACT = 'presence.here'
 

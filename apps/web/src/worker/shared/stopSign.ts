@@ -1,6 +1,7 @@
 import type { BotRelay } from 'game-domain/botWire'
 import type { RelayClient, RelayPostResult } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
+import { reportError } from '../errorReports'
 import type { SharedDb } from './db'
 
 /**
@@ -18,11 +19,18 @@ import type { SharedDb } from './db'
  * The posts are the kit's relay (`kithtown/bot/relay`); the bot sets each in
  * its own containers. `BOT` is the Worker's service binding to the bot (`wrangler.jsonc`, not on
  * a Preview); unbound, nothing posts and the log says why. The table has
- * already seen it in Play by then, so a failure is only logged.
+ * already seen it in Play by then; one that did not land is logged, and
+ * answered (`Heard`) for the room to tell its Mediator.
  */
 
 /** What posting needs from the Worker's environment. */
 export type StopSignEnv = { SHARED?: SharedDb; BOT?: BotRelay }
+
+/**
+ * Whether the table's channel got a post: `none` when it has no channel, or
+ * this Worker no way to post; `missed`, why, and whether trying again may help.
+ */
+export type Heard = 'landed' | 'none' | { missed: string; again: boolean }
 
 /** The Stop Sign, to the table's channel. */
 export function postStopSign(
@@ -30,7 +38,7 @@ export function postStopSign(
   gameId: string,
   /** The table runners' Discord ids, whose own channel stands in for an unbound Game's. */
   runners: readonly string[] = []
-): Promise<void> {
+): Promise<Heard> {
   return postToTable(env, gameId, runners, 'stopSign', (relay, channelId) =>
     relay.stop({ channelId })
   )
@@ -42,7 +50,7 @@ export function postTableAlert(
   gameId: string,
   message: string,
   runners: readonly string[] = []
-): Promise<void> {
+): Promise<Heard> {
   return postToTable(env, gameId, runners, 'alert', (relay, channelId) =>
     relay.alert({ channelId, message })
   )
@@ -51,15 +59,18 @@ export function postTableAlert(
 /**
  * The table's events (`rooms/game/events.ts`), to the Game's bound channel
  * only: with none bound nothing posts, since a runner's own channel is theirs
- * and not the table's log.
+ * and not the table's log. The Stop Sign's own lines are the exception and
+ * name `runners`: they follow the sign to a runner's channel, or its last word
+ * there would be that the table is stopped.
  */
 export function postTableEvents(
   env: StopSignEnv,
   gameId: string,
-  lines: readonly string[]
-): Promise<void> {
-  return postToTable(env, gameId, [], 'events', (relay, channelId) =>
-    relay.events({ channelId, lines })
+  lines: readonly string[],
+  runners: readonly string[] = []
+): Promise<Heard> {
+  return postToTable(env, gameId, runners, 'events', (relay, channelId) =>
+    relay.events({ channelId, lines: [...lines] })
   )
 }
 
@@ -69,16 +80,25 @@ async function postToTable(
   runners: readonly string[],
   what: string,
   post: (relay: RelayClient, channelId: string) => Promise<RelayPostResult>
-): Promise<void> {
+): Promise<Heard> {
   if (!env.BOT || !env.SHARED) {
     console.error(`[${what}] SHARED and BOT must both be bound to post`)
-    return
+    return 'none'
   }
-  const channel = await tableChannel(env.SHARED, gameId, runners)
-  if (channel === null) return
-  const answer = await post(relayClient(env.BOT), channel)
-  if (!answer.ok)
-    console.warn(`[${what}] post to ${channel} failed (${answer.status})`, answer.message)
+  let channelId: string | null
+  try {
+    channelId = await tableChannel(env.SHARED, gameId, runners)
+  } catch (error) {
+    // Not `none`: there may be a channel, and it did not get this.
+    reportError(error, { where: 'room.discord' })
+    return { missed: 'The channel could not be looked up.', again: true }
+  }
+  if (channelId === null) return 'none'
+  const answer = await post(relayClient(env.BOT), channelId)
+  if (answer.ok) return 'landed'
+  const { status, message } = answer
+  console.warn(`[${what}] post to ${channelId} failed (${status})`, message)
+  return { missed: message, again: status === null || status === 429 || status >= 500 }
 }
 
 /**

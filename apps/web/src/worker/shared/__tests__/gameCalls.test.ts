@@ -149,6 +149,23 @@ describe('the Campaigns calls', () => {
     expect(quiet).not.toBe(live)
   })
 
+  test('a room that fails its first call is asked again, so one Campaign never costs the list', async () => {
+    const { call, deps, game } = world()
+    const gameId = (await call('games.create', { name: 'Tenacity' })) as string
+    let failing = 1
+    const flaky = {
+      act: async (...args: Parameters<ReturnType<typeof game>['act']>) => {
+        if (failing-- > 0) throw new Error('Internal error in Durable Object storage')
+        return game(gameId).act(...args)
+      }
+    }
+    const answer = () =>
+      gameCall('games.listMine', {}, ORG, { ...deps, game: () => flaky as never })
+    expect(await answer()).toMatchObject({ ok: true, value: [{ _id: gameId }] })
+    failing = 2
+    await expect(answer()).rejects.toThrow('Internal error')
+  })
+
   test('a new Campaign is listed, its invite joins a player, and its roster names them', async () => {
     const { call, deps, game } = world()
     const gameId = (await call('games.create', { name: ' Tenacity ' })) as string

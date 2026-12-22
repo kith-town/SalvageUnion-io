@@ -1,6 +1,7 @@
 import { evictDurableObject, runInDurableObject } from 'cloudflare:test'
 import { exports as workerExports } from 'cloudflare:workers'
 import { describe, expect, it, vi } from 'vitest'
+import { PING, PONG } from '../src/rooms/presence'
 import { ACCOUNT_ROOM, GAME_ROOM } from '../src/rooms/schemas'
 import type { AccountRoom, GameRoom } from '../src/worker/rooms'
 
@@ -42,6 +43,21 @@ describe('rooms', () => {
       account: { schema: ACCOUNT_ROOM.length },
       game: { schema: GAME_ROOM.length }
     })
+  })
+
+  it('a line asked whether it is there is answered in the one word the page listens for', async () => {
+    const room = exports.GameRoom.getByName('line')
+    const res = await room.fetch('https://room/', {
+      headers: { upgrade: 'websocket', 'x-su-member': 'player' }
+    })
+    const ws = res.webSocket
+    if (ws === null) throw new Error('no socket')
+    const heard: string[] = []
+    ws.addEventListener('message', e => heard.push(String(e.data)))
+    ws.accept()
+    ws.send(PING)
+    await vi.waitFor(() => expect(heard).toContain(PONG), { timeout: 2000, interval: 20 })
+    ws.close(1000)
   })
 
   it('tells every socket who is here, and who has gone', async () => {

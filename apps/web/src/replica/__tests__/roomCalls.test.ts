@@ -15,7 +15,7 @@ import {
   useGamesCall,
   useGamesQuery
 } from '../roomCalls'
-import { noteRoomChange } from '../roomChanges'
+import { noteRoomChange, subscribeRoomChanges } from '../roomChanges'
 import { RoomDeclined } from '../roomSocket'
 
 type Sent = { url: string; name: string; args: unknown }
@@ -26,7 +26,18 @@ let answer: (name: string) => { status?: number; body: unknown } = () => ({
   body: { ok: true, value: [] }
 })
 
-beforeEach(() => {
+/** Wait out a room change an earlier test or file left pending: it would send a read once more. */
+const settled = (): Promise<void> =>
+  new Promise(resolve => {
+    const stop = subscribeRoomChanges(() => {
+      stop()
+      resolve()
+    })
+    noteRoomChange()
+  })
+
+beforeEach(async () => {
+  await settled()
   sent = []
   forgetGamesAnswers()
   globalThis.fetch = (async (url: string, init: RequestInit) => {
@@ -177,7 +188,11 @@ describe('useGamesQuery', () => {
       () => Promise.reject(new TypeError('Failed to fetch')),
       () => Promise.resolve(reply({ round: 2 }))
     ]
-    globalThis.fetch = (() => turns.shift()?.()) as unknown as typeof fetch
+    // Only this read takes a turn: a call another file left going may land here too.
+    globalThis.fetch = ((_url: string, init?: RequestInit) =>
+      String(init?.body).includes('"g3"')
+        ? turns.shift()?.()
+        : Promise.reject(new TypeError('Failed to fetch'))) as unknown as typeof fetch
     const { result } = renderHook(() => useGamesQuery('games.get', { gameId: 'g3' }))
     act(() => noteRoomChange())
     await waitFor(() => expect(turns).toHaveLength(1))

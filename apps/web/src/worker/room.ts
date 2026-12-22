@@ -11,7 +11,7 @@ import { dumpRoom, loadRoom, migrateRoom, storageSql } from 'kithtown/kith/worke
 import { defectAnswer, readClientMessage, UNREADABLE } from '../rooms/game/feed'
 import type { LeaseOutcome, UnitHome, UnitParcel } from '../rooms/handoff'
 import { settleLease } from '../rooms/handoff'
-import { ROOM_PROTOCOL } from '../rooms/presence'
+import { PING, PONG, ROOM_PROTOCOL } from '../rooms/presence'
 import type { ClientMessage } from '../rooms/protocol'
 import { loadCrewReference } from '../rooms/vitals'
 import { reportError } from './errorReports'
@@ -32,6 +32,8 @@ const RESTARTING = 1012
 
 /** workerd's global; this workspace's types are the DOM's. */
 declare const WebSocketPair: typeof import('@cloudflare/workers-types').WebSocketPair
+
+declare const WebSocketRequestResponsePair: typeof import('@cloudflare/workers-types').WebSocketRequestResponsePair
 
 /** Set by the Worker, never by a client: `serveGameSocket` overwrites them. */
 export const MEMBER_HEADER = 'x-su-member'
@@ -56,6 +58,8 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
   ) {
     super(ctx, env)
     this.sql = storageSql(ctx.storage)
+    // A line asked whether it is there is answered without waking the room.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG))
     // Before the first request is delivered: no request sees an old schema,
     // and every snapshot's vitals and Downtime steps find the reference data.
     void ctx.blockConcurrencyWhile(async () => {

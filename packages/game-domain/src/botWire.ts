@@ -264,8 +264,8 @@ export type ChannelPlace = {
 
 /**
  * Relay path: the servers the bot is in where `discordId` is a member, each
- * with the text channels they hold Manage Channels in, so the site can bind
- * one without Discord open. A request is `{ discordId }`; the answer
+ * with the text channels both they and the bot can post in, so the site can
+ * bind one without Discord open. A request is `{ discordId }`; the answer
  * `PlacesAnswer`.
  */
 export const BOT_RELAY_PLACES_PATH = '/relay/places'
@@ -281,6 +281,8 @@ export type BindableChannel = {
 /** The answer of `BOT_RELAY_PLACES_PATH`. */
 export type PlacesAnswer = {
   servers: { guildId: string; name: string; channels: BindableChannel[] }[]
+  /** Discord did not answer for every server (a rate limit, an outage): the list may be short. */
+  unanswered?: true
 }
 
 /**

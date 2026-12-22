@@ -1,5 +1,5 @@
 import { Database } from 'bun:sqlite'
-import { describe, expect, setSystemTime, test } from 'bun:test'
+import { describe, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { exports } from 'cloudflare:workers'
 import { mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import type { UnitParcel } from '../../rooms/handoff'
@@ -48,6 +48,7 @@ function room(gameId: string, env: Record<string, unknown> = {}) {
     id: { name: gameId },
     storage: store,
     blockConcurrencyWhile: async (fn: () => Promise<void>) => fn(),
+    setWebSocketAutoResponse: () => {},
     getWebSockets: () => [],
     waitUntil: (promise: Promise<unknown>) => void waiting.push(promise)
   }
@@ -490,7 +491,148 @@ describe('the Campaign room Durable Object', () => {
     ])
   })
 
-  test('a Stop Sign is posted after the act, at most once a minute', async () => {
+  test('a session that began by the Mediator playing counts as one started by its button does', async () => {
+    const db = testDb()
+    const { game } = await seeded('g-usage-auto', { SHARED: db })
+    game.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
+    game.act(CREATOR, 'changeLog.broadcast', { message: 'Dust storm' })
+    game.act(CREATOR, 'changeLog.broadcast', { message: 'It passes' })
+    game.act(CREATOR, 'session.end', undefined as never)
+    game.act(CREATOR, 'session.start', undefined as never)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(db.sqlite.query('select key, count from usage_counts').all()).toEqual([
+      { key: 'session:game', count: 2 }
+    ])
+  })
+
+  /** Whatever the room set going, done: `quiet` is the room's own, for its subclasses. */
+  const quieted = ({ game }: { game: GameRoom }) =>
+    (game as unknown as { quiet(): Promise<void> }).quiet()
+
+  /** A Game bound to channel `c-1`, and a bot that records its posts and answers `answer`. */
+  async function bound(gameId: string, answer: () => Response) {
+    const db = testDb()
+    db.sqlite
+      .query(
+        `insert into channel_bindings (channel_id, game_id, bound_by, channel_name, bound_at)
+         values ('c-1', ?, 'd-org', 'table', 0)`
+      )
+      .run(gameId)
+    const posts: unknown[] = []
+    const BOT = {
+      fetch: async (url: string, init?: RequestInit) => {
+        const { lines } = JSON.parse(String(init?.body)) as { lines?: string[] }
+        posts.push(lines ?? new URL(url).pathname)
+        return answer()
+      }
+    }
+    const made = await seeded(gameId, { SHARED: db, BOT })
+    made.game.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
+    const quiet = async () => {
+      await quieted(made)
+      await Promise.all(made.waiting)
+    }
+    await quiet()
+    posts.length = 0
+    return { ...made, posts, quiet }
+  }
+
+  test('Discord’s last word is never that play is on while the table is stopped', async () => {
+    const { game, posts, quiet, waiting } = await bound('g-stop-again', () =>
+      Response.json({ ok: true, messageId: 'm' })
+    )
+    game.act(PLAYER, 'safety.showStop', undefined as never)
+    await Promise.all(waiting)
+    game.act(PLAYER, 'safety.liftStop', undefined as never)
+    game.act(PLAYER, 'safety.showStop', undefined as never)
+    await quiet()
+    // The lifting never posted before the next showing, so it is not said at all.
+    expect(posts).toEqual(['/relay/post-stop', '/relay/post-stop'])
+    game.act(PLAYER, 'safety.liftStop', undefined as never)
+    await quiet()
+    game.act(PLAYER, 'safety.showStop', undefined as never)
+    await quiet()
+    expect(posts.slice(2)).toEqual([['The Stop Sign is lifted. Play resumes.'], '/relay/post-stop'])
+  })
+
+  test('a Stop Sign Discord refused is told to its shower and the Mediator, and posts afresh next time', async () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => undefined)
+    let answer = () => Response.json({ ok: true, messageId: 'm' })
+    const { game, posts, waiting } = await bound('g-stop-missed', () => answer())
+    answer = () =>
+      Response.json({ ok: false, status: 404, message: 'The channel is gone.' }, { status: 502 })
+    const read = (who: string) => game.act(who, 'safety.stopSign', undefined as never)
+    try {
+      game.act(PLAYER, 'safety.showStop', undefined as never)
+      await Promise.all(waiting)
+      expect(read(PLAYER)).toMatchObject({ value: { stop: { mine: true, missed: true } } })
+      expect(read(CREATOR)).toMatchObject({ value: { stop: { mine: false, missed: true } } })
+      const told = (who: string) => {
+        const events = game.act(who, 'changeLog.events', undefined as never)
+        if (!events.ok) throw new Error(events.refusal)
+        return events.value.filter(e => e.text.includes('The channel is gone.')).length
+      }
+      expect([told(CREATOR), told(PLAYER)]).toEqual([1, 0])
+      game.act(PLAYER, 'safety.liftStop', undefined as never)
+      answer = () => Response.json({ ok: true, messageId: 'm' })
+      game.act(PLAYER, 'safety.showStop', undefined as never)
+      await Promise.all(waiting)
+      expect(posts.filter(p => p === '/relay/post-stop')).toHaveLength(2)
+      expect(read(PLAYER)).toEqual({
+        ok: true,
+        value: { stop: { shownAt: expect.any(Number), mine: true }, mayLift: true }
+      })
+      expect(told(CREATOR)).toBe(1)
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  test('a lifting Discord was too busy for is posted again, and every miss of it told', async () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => undefined)
+    let answer = () => Response.json({ ok: true, messageId: 'm' })
+    const { game, posts, quiet, waiting } = await bound('g-lift-missed', () => answer())
+    const lifted = ['The Stop Sign is lifted. Play resumes.']
+    const told = () => {
+      const events = game.act(CREATOR, 'changeLog.events', undefined as never)
+      if (!events.ok) throw new Error(events.refusal)
+      return events.value.filter(e => e.text.startsWith('Discord did not get')).length
+    }
+    try {
+      game.act(PLAYER, 'safety.showStop', undefined as never)
+      await Promise.all(waiting)
+      answer = () => Response.json({ ok: false, status: 503, message: 'Busy.' }, { status: 502 })
+      game.act(PLAYER, 'safety.liftStop', undefined as never)
+      await quiet()
+      expect(posts).toEqual(['/relay/post-stop', lifted, lifted])
+      expect(told()).toBe(1)
+      // Shown again before the second try, the sign goes out at once and the lifting is not said.
+      const busy = answer
+      answer = () => Response.json({ ok: true, messageId: 'm' })
+      game.act(PLAYER, 'safety.showStop', undefined as never)
+      await Promise.all(waiting)
+      posts.length = 0
+      answer = busy
+      game.act(PLAYER, 'safety.liftStop', undefined as never)
+      const lifting = quiet()
+      await new Promise(resolve => setTimeout(resolve, 20))
+      answer = () => Response.json({ ok: true, messageId: 'm' })
+      game.act(PLAYER, 'safety.showStop', undefined as never)
+      await new Promise(resolve => setTimeout(resolve, 20))
+      expect(posts).toEqual([lifted, '/relay/post-stop'])
+      await lifting
+      expect(told()).toBe(1)
+      // Told however lately another miss was.
+      answer = () => Response.json({ ok: false, status: 404, message: 'Gone.' }, { status: 502 })
+      game.act(CREATOR, 'changeLog.broadcast', { message: 'Back in five' })
+      await Promise.all(waiting)
+      expect(told()).toBe(2)
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  test('a Stop Sign is posted after the act, once for each showing', async () => {
     const made = await seeded('g-stop')
     const { game, waiting } = made
     expect(game.act(PLAYER, 'safety.showStop', undefined as never)).toEqual({
@@ -506,9 +648,12 @@ describe('the Campaign room Durable Object', () => {
     game.act(PLAYER, 'safety.liftStop', undefined as never)
     expect(game.act(PLAYER, 'safety.showStop', undefined as never)).toEqual({
       ok: true,
-      value: false
+      value: true
     })
-    expect(waiting).toHaveLength(1)
+    expect(waiting).toHaveLength(2)
+    // Shown while it is up, it changes nothing.
+    game.act(CREATOR, 'safety.showStop', undefined as never)
+    expect(waiting).toHaveLength(2)
   })
 
   test('the Mediator’s alert is posted after the act; a refused one is not', async () => {
@@ -542,7 +687,12 @@ describe('the Campaign room Durable Object', () => {
   })
 
   test('a room reached without a name is a defect', () => {
-    const ctx = { id: {}, storage: storage(), blockConcurrencyWhile: async () => {} }
+    const ctx = {
+      id: {},
+      storage: storage(),
+      setWebSocketAutoResponse: () => {},
+      blockConcurrencyWhile: async () => {}
+    }
     const nameless = new GameRoom(ctx as never, {} as never)
     expect(() => nameless.act(PLAYER, 'read', undefined as never)).toThrow('by its Campaign id')
   })
