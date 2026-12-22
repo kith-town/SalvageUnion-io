@@ -192,8 +192,12 @@ const GAME_ACTS = {
   'mediator.clearTray': (c: ActContext) => c.room.opposition.clearTray(c.actor),
   'mediator.initiative': (c: ActContext) => c.room.opposition.initiative(c.actor),
   'mediator.ran': (c: ActContext) => c.room.opposition.ran(c.actor),
-  'mediator.setInitiative': (c: ActContext, a: { initiative: unknown }) =>
-    c.room.opposition.setInitiative(c.actor, a.initiative, c.at),
+  'mediator.setInitiative': (c: ActContext, a: { initiative: unknown }) => {
+    // Starting it is play; the next round of a fight, or its end, starts no session.
+    const starts = a.initiative !== null && c.room.opposition.initiative(c.actor) === null
+    const set = c.room.opposition.setInitiative(c.actor, a.initiative, c.at)
+    return starts ? withPlay(c, set) : set
+  },
 
   // The table's state, under the names a client's act carries.
   'scenes.current': (c: ActContext) => c.room.scene.scene(c.actor),

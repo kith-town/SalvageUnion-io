@@ -442,7 +442,9 @@ describe('the sections under the roster', () => {
     const mediate = screen.getByRole('link', { name: 'Mediate' })
     expect(mediate.getAttribute('href')).toBe('/campaigns/g1/mediate')
     expect(
-      screen.getByText('Running an encounter or telling the table starts the session')
+      screen.getByText(
+        'Running an encounter, Group Initiative or telling the table starts the session'
+      )
     ).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Start session' })).toBeNull()
   })

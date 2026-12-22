@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import type { TableEvent } from '../../rooms/game/events'
 import {
-  doneToMine,
   downOf,
   endedSession,
   eventsToTell,
@@ -397,23 +396,6 @@ describe('newsOver (r7 A1): a notice ends when what it reports is over', () => {
     expect(newsOver(down, [down, end])).toBe(true)
     expect(newsOver(end, [end, downtime])).toBe(true)
     expect(newsOver(down, [down])).toBe(false)
-  })
-})
-
-describe('doneToMine (r6 A3): a toast for a change another made to your own unit', () => {
-  const hit = (over: Partial<TableEvent> & { _id: string }) =>
-    event({ vital: { who: 'Nell', label: 'HP', from: 8, to: 5, unitId: 'p-mine' }, ...over })
-  const { heard } = eventsToTell([], null, 'me')
-  const mine = new Set(['p-mine'])
-
-  test('another member’s change to my unit is told; the first answer is history', () => {
-    expect(doneToMine([hit({ _id: 'a' })], null, 'me', mine)).toBeNull()
-    expect(doneToMine([hit({ _id: 'a' })], heard, 'me', mine)?._id).toBe('a')
-  })
-
-  test('not my own change, nor a change to someone else’s unit', () => {
-    expect(doneToMine([hit({ _id: 'a', actorId: 'me' })], heard, 'me', mine)).toBeNull()
-    expect(doneToMine([hit({ _id: 'a' })], heard, 'me', new Set(['other']))).toBeNull()
   })
 })
 

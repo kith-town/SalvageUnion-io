@@ -482,8 +482,8 @@ describe('the pinned notices', () => {
     const strips = () => [...document.querySelectorAll('[data-table-notice]')]
     // One strip, the newest; the Mediator's alert waits behind the count too.
     expect(strips().map(el => el.getAttribute('data-table-notice'))).toEqual(['role'])
-    const more = screen.getByRole('button', { name: 'Show 2 more notices' })
-    expect(more.textContent).toBe('2 more')
+    const more = screen.getByRole('button', { name: /^2 more · From .*: Dust on the ridge$/ })
+    expect(more.textContent).toBe('2 more · Dust on the ridge')
     expect(more.getAttribute('aria-expanded')).toBe('false')
     await act(async () => {
       fireEvent.click(more)
@@ -499,6 +499,40 @@ describe('the pinned notices', () => {
     // The notes go; the Mediator's word stays, heard and quiet, while it holds (K19).
     expect(strips().map(el => el.getAttribute('data-table-notice'))).toEqual(['alert'])
     expect(strips()[0]?.hasAttribute('data-acknowledged')).toBe(true)
+  })
+
+  test('a message behind another notice says its first words, and Dismiss all leaves it', async () => {
+    const now = Date.now()
+    const alert = {
+      _id: 'a-behind',
+      ts: now - 3000,
+      kind: 'alert',
+      text: 'Ash · Sirens in the distance. The Meld is coming.',
+      actorId: 'gm'
+    }
+    const role = {
+      _id: 'r-behind',
+      ts: now - 2000,
+      kind: 'role',
+      text: 'You',
+      actorId: 'org',
+      about: 'u1'
+    }
+    await renderNotices(
+      {
+        'games.listMine': [{ ...GAME, mediator: true, tableRunner: true }],
+        'changeLog.events': [role, alert]
+      },
+      '/pilots/p1'
+    )
+    const strips = () => [...document.querySelectorAll('[data-table-notice]')]
+    const words = screen.getByRole('button', { name: /Sirens in the distance. The Meld is coming/ })
+    expect(words.textContent).toBe('Sirens in the distance. The…')
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Dismiss all' }))
+    })
+    expect(strips().map(el => el.getAttribute('data-table-notice'))).toEqual(['alert'])
+    expect(strips()[0]?.hasAttribute('data-acknowledged')).toBe(false)
   })
 
   test('a proposal leads the strip, and hearing the rest leaves it leading (r6 A1, K19)', async () => {
@@ -527,7 +561,7 @@ describe('the pinned notices', () => {
     expect(strips()).toEqual(['proposal'])
     expect(screen.getByRole('button', { name: 'Accept: Static AP → 2' })).toBeTruthy()
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Show 1 more notices' }))
+      fireEvent.click(screen.getByRole('button', { name: /^From Mara .*: Pickle, you are up\.$/ }))
     })
     await act(async () => {
       // The Mediator is named, as everywhere (r8 A4).
@@ -675,6 +709,37 @@ describe('the pinned notices', () => {
   test('on the Campaigns page the Campaign’s card is the one Join: no strip repeats it (r6 C4)', async () => {
     await renderNotices({ 'session.state': { live: true, startedAt: 7 } }, '/campaigns/')
     expect(notice('session')).toBeNull()
+  })
+})
+
+describe('what fades by itself', () => {
+  const shown = () => components.toast.getToasts().map(line => line.title)
+  const roll = (id: string, ts: number) => ({
+    _id: id,
+    ts,
+    kind: 'roll',
+    text: `Nell · Core Mechanic · ${ts}, Success`,
+    actorId: 'u2'
+  })
+  const after = async (pathname: string, events: object[]) => {
+    await renderNotices({}, pathname)
+    await act(async () => {
+      serveAll(answers({ 'changeLog.events': events }))
+    })
+  }
+
+  afterEach(() => components.toast.dismiss())
+
+  test('a crewmate’s roll is a line on the viewer’s Play screen', async () => {
+    await after('/pilots/p1/play', [roll('r-1', 18)])
+    expect(shown()).toEqual(['Nell · Core Mechanic · 18, Success'])
+  })
+
+  test('not on Mediate, where the Feed is in view, nor off Play', async () => {
+    await after('/campaigns/g1/mediate', [roll('r-2', 12)])
+    cleanup()
+    await after('/campaigns/g1', [roll('r-3', 13)])
+    expect(shown()).toEqual([])
   })
 })
 

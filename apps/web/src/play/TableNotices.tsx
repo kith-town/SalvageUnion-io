@@ -20,8 +20,8 @@
  * (`useTableStripFoot`). Offline it keeps what it last showed, marked Offline (r6
  * A14), under a row of its own that says to say it aloud (r8 A1).
  *
- * Nothing here is a toast but the viewer losing the Mediator's role (r3 A4):
- * a toast is for the viewer's own act (r6 A3). Someone else's act is the
+ * Nothing here is a toast but the viewer losing the Mediator's role (r3 A4)
+ * and what `useTableToasts` says. Any other act of someone else's is the
  * Feed's, and the strip's news when it matters to the whole table
  * (`tableNotices.model.ts`, the Feed's own source).
  */

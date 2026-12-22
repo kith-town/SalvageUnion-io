@@ -16,7 +16,7 @@ export type SessionRead = { live: boolean; startedAt: number | null }
 /**
  * The owner's ruling on whether playing starts the session (r6 C3, MD6-07):
  * `'auto'` (recommended) — the table runner's first table act (running an
- * encounter, giving the turn, telling the table, as `STARTS_THE_SESSION`
+ * encounter, Group Initiative, giving the turn, telling the table, as `STARTS_THE_SESSION`
  * lists them) starts the group session when none is live, and the Feed says
  * so; `'manual'` — sessions start only from Start group session. The one
  * place the ruling is kept.
@@ -34,6 +34,7 @@ export const SESSION_ENDS_IDLE_MS: number | null = 12 * 60 * 60 * 1000
 /** The table acts that start the group session under `'auto'`. */
 export const STARTS_THE_SESSION = [
   'mediator.runEncounter',
+  'mediator.setInitiative',
   'scenes.setUpNow',
   'changeLog.broadcast'
 ] as const
