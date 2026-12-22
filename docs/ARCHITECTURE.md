@@ -88,8 +88,8 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     `main` ruleset (`MAIN_RULESET` in `tools/environments.ts`): no deletion or force-push, PR only, strict `CI Success` + PR-title checks, CodeQL.
     Actions are allowlisted and SHA-pinned (zizmor); ruleset and Environments drift-checked nightly; no merge queue.
 28. **Deploy** · ADR-041, ADR-042 · [spec](architecture/hosting.md) <a id="deploy"></a>
-    `deploy.yml`, the shared Deploy from alxjrvs/ci, once CI is green on `main`, per Worker: `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard, never past a new room step ([hosting](architecture/hosting.md) §2); the deployed commit is the release.
-    D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no deployed Worker reads it (the `migrations` gate).
+    `deploy.yml`, the shared Deploy from alxjrvs/ci, to staging once CI is green on `main`, to production by hand (Run workflow), per Worker: `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard, never past a new room step ([hosting](architecture/hosting.md) §2); a merge tags the release, the production deploy ships it.
+    D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no Worker in production reads it, whatever staging runs (the `migrations` gate).
 29. **Staging** <a id="staging"></a>
     https://staging.salvageunion.io: `env.staging` in both `wrangler.jsonc` files, its own rooms, D1 and buckets, built and deployed with `TARGET=staging`. A new binding goes in both the top level and `env.staging`. Flagged surfaces show there. No Previews.
     It talks to staging.kith.town alone. Every Discord post lands in one Staging channel through a webhook, its bot holds no token, and `apps/web/staging.sql` counts every Campaign as bound; slash commands and the Activity stay on production.
