@@ -1,12 +1,14 @@
 /**
  * Account deletion on the rooms, by one rule: that **a campaign never dies because one person quit**.
  *
- *  1. Each Game they are in forgets them: their units go, the Mediator's role
+ *  1. Their Pilots come off their Kith.town seats (`./kithForget.ts`); with Kith
+ *     away, nothing goes and the player may try again.
+ *  2. Each Game they are in forgets them: their units go, the Mediator's role
  *     passes on if they held it, and a Game left with nobody ends (its channel binding too).
  *     Their Games are those their account room noted and those the shared
  *     database's memberships name, so a Game whose rows never landed is found.
- *  2. Their account room is wiped: their Shelf, solo table and tray.
- *  3. What the shared database holds of theirs goes, in one batch: public
+ *  3. Their account room is wiped: their Shelf, solo table and tray.
+ *  4. What the shared database holds of theirs goes, in one batch: public
  *     sheets, Homebrew (and its reports and moderation), crew patterns,
  *     memberships, totals, their reports of others' patterns, their solo
  *     channel binding and their feedback.
@@ -15,18 +17,52 @@
  * caller forgets the sign-in only once this answers `null`.
  */
 
+import type { KithBinding } from 'kithtown/client'
+import type { GameActAnswer } from '../../rooms/game/acts'
 import { RoomRefusal } from '../../rooms/refusal'
 import type { Identity } from '../auth/index'
 import type { GameRoomStub } from '../roomStubs'
 import type { SharedDb } from './db'
 import { playerGameIds } from './games'
 import { homebrewShelf } from './homebrew'
+import { pilotNames, takeOffKith } from './kithForget'
 
 /** The shared database and the rooms by name: `rooms().GameRoom` / `.AccountRoom.getByName`. */
 export type AccountDeletionDeps = {
   db: SharedDb
-  game(gameId: string): Pick<GameRoomStub, 'forget' | 'republish'>
-  account(discordId: string): { gameIds(): Promise<string[]>; forget(actor: string): Promise<void> }
+  game(gameId: string): Pick<GameRoomStub, 'forget' | 'republish'> & {
+    act(actor: string, name: 'units', args: never): Promise<GameActAnswer<unknown>>
+  }
+  account(discordId: string): {
+    gameIds(): Promise<string[]>
+    exportFor(actor: string): Promise<{ pilots: unknown[] } | null>
+    forget(actor: string): Promise<void>
+  }
+  /** Kith's gateway (`wrangler.jsonc` `KITH`); unbound, there is nothing of theirs there to take. */
+  kith?: KithBinding | undefined
+  /** The request's, for work that outlives the answer. */
+  waitUntil?: ((work: Promise<unknown>) => void) | undefined
+}
+
+/** What Kith.town may call their pilots: those on their Shelf and in each Game. */
+async function kithNamesOf(
+  deps: AccountDeletionDeps,
+  discordId: string,
+  gameIds: readonly string[]
+): Promise<string[]> {
+  const [shelf, ...crews] = await Promise.all([
+    deps.account(discordId).exportFor(discordId),
+    ...gameIds.map(gameId => deps.game(gameId).act(discordId, 'units', undefined as never))
+  ])
+  // A Game that no longer counts them in answers no units: it holds no pilot of theirs.
+  const inGames = crews.flatMap(answer =>
+    answer.ok && Array.isArray(answer.value)
+      ? (answer.value as { kind: string; ownerId?: string; body: unknown }[])
+          .filter(unit => unit.kind === 'pilot' && unit.ownerId === discordId)
+          .map(unit => unit.body)
+      : []
+  )
+  return pilotNames([...(shelf?.pilots ?? []), ...inGames])
 }
 
 /**
@@ -42,6 +78,8 @@ export async function deleteRoomAccount(
   try {
     const account = deps.account(discordId)
     const gameIds = await playerGameIds(db, discordId, await account.gameIds())
+    const names = deps.kith === undefined ? [] : await kithNamesOf(deps, discordId, gameIds)
+    await takeOffKith(deps.kith, discordId, names)
     for (const gameId of gameIds) {
       const room = deps.game(gameId)
       await room.forget(discordId)
@@ -77,6 +115,11 @@ export async function deleteRoomAccount(
         .prepare('delete from feedback where sender in (?1, ?2)')
         .bind(`discord:${discordId}`, `user:${who.accountId}`)
     ])
+    // Asked again: a Game page still open may have put a pilot back before its Game let go.
+    // After the answer, so Kith being slow never holds up the sign-in's own end.
+    const again = takeOffKith(deps.kith, discordId, names).catch(() => undefined)
+    if (deps.waitUntil) deps.waitUntil(again)
+    else await again
     return null
   } catch (error) {
     console.error('deleting an account failed', error)

@@ -4,7 +4,7 @@ Who a player is, what they own, who may write it, and where each thing lives ([G
 
 1. **§1 Accounts** (ADR-030 §1, ADR-034 decision 1) — A player signs in with Kith.town (Discord, Google or email) or with Discord. An account is one person, and rooms and D1 name them by one id (`identityOf`). The app holds personal data, so account deletion, data export and the privacy page are requirements.
    - Signed out, nothing is saved and the app is read-only ([data flow](../ARCHITECTURE.md#data-flow)). Offline, only the player's own pilot, mech and NPC edits wait in an outbox ([rooms](rooms.md) §5); every Game-wide write is blocked, not queued. Every surface must be legible in each sync status.
-   - Deleting an account removes the units it holds; a Game it mediated passes the role to the longest-standing member, and the Game and its crawler survive. A Game left with nobody ends.
+   - Deleting an account removes the units it holds, and takes its pilots off the player's Kith.town seats (refused while Kith.town is away); it touches no other site; a Game it mediated passes the role to the longest-standing member, and the Game and its crawler survive. A Game left with nobody ends.
 2. **§2 Containers** (ADR-030 §2) — A **Game** is the shared container. A **Shelf** is one account's own: no Mediator, invites or crew, synced across devices. A unit is in exactly one:
 
    | `gameId` | `ownerId` | State |
