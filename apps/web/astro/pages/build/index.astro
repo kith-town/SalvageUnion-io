@@ -23,7 +23,7 @@ const { head, body } = appShell(import.meta.env.VITE_SITE_ORIGIN, await signedOu
 // The front door's tagline hand, asked for with the shell: its fallback is wider,
 // and took the quote onto a second line on a phone until the face landed.
 const hand = fontData[SCRIPT_FONT_VARIABLE]
-  .flatMap(face => face.src)
+  ?.flatMap(face => face.src)
   .find(src => src.format === 'woff2')
 if (!hand) throw new Error('[build] the script font has no woff2 file')
 ---
