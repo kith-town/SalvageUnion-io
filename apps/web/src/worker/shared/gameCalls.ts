@@ -28,6 +28,7 @@ import type { GamePlan } from 'game-domain/schemas/gamePlan'
 import { relayClient } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
 import type { GameRead, Profile } from '../../rooms/game/roster'
+import { gameDescription } from '../../rooms/game/roster'
 import { templateList } from '../../rooms/game/template'
 import type { HomeAddress, UnitHome } from '../../rooms/handoff'
 import { handOff } from '../../rooms/handoff'
@@ -41,6 +42,7 @@ import { gameOfInvite, gamesOf, memberAccountNames, membershipOf } from './games
 import type { KithIntent } from './kith'
 import { answerKith, hideKith, kithCharacter, kithTable, linkKith } from './kith'
 import * as kithAway from './kithAway'
+import { throughKith } from './kithChange'
 import { noteKithRemoval, seatOnKith } from './kithSeats'
 import { bindablePlaces, bindHere, bindPicked, launchAnswer } from './launchBinding'
 import type { Named } from './people'
@@ -233,8 +235,10 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
-    await act(room, who.person, 'setMediator', { userId: a.userId, mediator: a.mediator })
-    return republished(room, null)
+    const change = a.mediator ? { mediator: a.userId } : {}
+    return throughKith(deps, who, a.gameId, change, () =>
+      act(room, who.person, 'setMediator', { userId: a.userId, mediator: a.mediator })
+    )
   },
   /** The Game's name or description (ADR-067 §3), the Mediator's to change. */
   'games.update': async (
@@ -243,9 +247,12 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
-    const { gameId: _gameId, ...patch } = a
-    await act(room, who.person, 'updateSettings', patch)
-    return republished(room, null)
+    const { gameId, ...patch } = a
+    // Refused before Kith is told the name that comes with it.
+    if (a.description !== undefined) gameDescription(a.description)
+    return throughKith(deps, who, gameId, { name: a.name }, () =>
+      act(room, who.person, 'updateSettings', patch)
+    )
   },
   /** Leave (`userId` absent) or, as the Mediator, remove a member; their units go home first. */
   'games.removeMember': async (
@@ -567,10 +574,12 @@ export async function gameCall(
   if (hidden !== null) return hidden
   try {
     const value = await call(who, parsed.data, deps)
-    if (kithAway.BRINGS_IN.has(name) && gameId) await kithAway.broughtIn(deps, gameId)
     return { ok: true, value }
   } catch (error) {
     if (error instanceof RoomRefusal) return { ok: false, refusal: error.message }
     throw error
+  } finally {
+    // Refused too: one linked whose name was missed is linked all the same.
+    if (kithAway.BRINGS_IN.has(name) && gameId) await kithAway.broughtIn(deps, gameId)
   }
 }

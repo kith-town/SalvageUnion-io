@@ -9,14 +9,20 @@
 
 import type { KithBinding } from 'kithtown/client'
 import { shownOf, siteGateway } from 'kithtown/kith/worker'
+import { RoomRefusal } from '../../rooms/refusal'
 import { reportError } from '../errorReports'
 import type { GameRoomStub } from '../roomStubs'
 import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'
+import { nothingOwed } from './kithHandBack'
+import { mediatorNow } from './kithSay'
 import type { Named } from './people'
 import { bringBack } from './rejoin'
 
-const AWAY = 'That Campaign is hidden with its Kith.town campaign'
+const UNSETTLED =
+  'Kith.town hasn’t said yet who runs this Campaign there, after a hand-over it didn’t answer: delete it again in a minute.'
+
+export const AWAY = 'That Campaign is hidden with its Kith.town campaign'
 
 /** The calls that move a unit into the Game they name, or link it: hidden meanwhile, `broughtIn`. */
 export const BRINGS_IN: ReadonlySet<string> = new Set(['entities.move', 'kith.link'])
@@ -71,6 +77,21 @@ export async function closeIfAway(
   gameId: string
 ): Promise<void> {
   if (await isAway(deps.db, gameId)) await deps.game(gameId).sendHome()
+}
+
+/** The same for every Game linked to a Kith campaign. */
+export async function closeAllAway(
+  deps: Pick<CallDeps, 'db' | 'game'>,
+  kithCampaignId: string
+): Promise<void> {
+  const { results } = await deps.db
+    .prepare(
+      `select l.game_id from kith_links l join kith_away a on a.kith_campaign_id = l.kith_campaign_id
+       where l.kith_campaign_id = ?1`
+    )
+    .bind(kithCampaignId)
+    .all<{ game_id: string }>()
+  for (const { game_id } of results) await deps.game(game_id).sendHome()
 }
 
 /**
@@ -215,10 +236,15 @@ export async function tellKithGone(
 
 /** Read before a Game is deleted, its link to Kith.town still there: answers what tells Kith.town, once it is gone. */
 export async function whenGone(
-  deps: Pick<CallDeps, 'db' | 'kith' | 'waitUntil'>,
+  deps: Pick<CallDeps, 'db' | 'game' | 'kith' | 'waitUntil'>,
   who: Named,
   gameId: string
 ): Promise<() => Promise<null>> {
+  // Its campaign may be somebody else's there just now, who couldn't say this one is gone.
+  // Its Mediator's to delete, and so to settle first: the room refuses anybody else.
+  const theirs = (await mediatorNow(deps.db, gameId, who))?.person === who.person
+  if (theirs && deps.kith && !(await nothingOwed({ ...deps, kith: deps.kith }, gameId)))
+    throw new RoomRefusal(UNSETTLED)
   const kithCampaignId = await linkedKith(deps.db, gameId)
   return async () => {
     const told = tellKithGone(deps.kith, deps.db, who, kithCampaignId)

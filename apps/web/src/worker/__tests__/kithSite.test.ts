@@ -149,3 +149,12 @@ describe('KithSite.seat and seated', () => {
     expect(await site.seated(SEAT)).toEqual({ seated: false, gm: null })
   })
 })
+
+describe('KithSite.renamed', () => {
+  it('answers only a binding that names Kith', async () => {
+    const input = { kithCampaignId: 'hollow-crown', name: 'The Iron Crown' }
+    const door = (props: object) => new KithSite({ props } as never, { SHARED: testDb() } as never)
+    await expect(door({}).renamed(input)).rejects.toThrow('not_kith')
+    expect(await door({ caller: 'kith' }).renamed(input)).toEqual({ ok: true })
+  })
+})

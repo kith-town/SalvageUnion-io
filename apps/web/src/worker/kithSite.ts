@@ -12,6 +12,7 @@ import type {
   KithSiteAnswer as Answer,
   KithPersonInput,
   KithSite as KithSiteContract,
+  RenamedInput,
   Seated,
   SeatedInput,
   ShownInput,
@@ -26,7 +27,9 @@ import type { GameRoomStub } from './roomStubs'
 import { rooms } from './roomStubs'
 import type { SharedDb } from './shared/db'
 import type { CallDeps } from './shared/gameCalls'
-import { closeIfAway, shown } from './shared/kithAway'
+import type { closeIfAway } from './shared/kithAway'
+import { closeAllAway, shown } from './shared/kithAway'
+import { renamed } from './shared/kithChange'
 import type { AdoptInput, Provisioned, ProvisionInput, SeatInput } from './shared/kithSite'
 import { stopHeard, stopLinked } from './shared/stopSign'
 
@@ -56,7 +59,7 @@ export class KithSite
   provision(input: FromKith<ProvisionInput>): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'provision', async () => {
       const deps = depsOf(this.env)
-      return linkedNow(deps, await provision(input, deps))
+      return linkedNow(deps, input.kithCampaignId, provision(input, deps))
     })
   }
 
@@ -67,7 +70,7 @@ export class KithSite
   adopt(input: FromKith<AdoptInput>): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'adopt', async () => {
       const deps = depsOf(this.env)
-      return linkedNow(deps, await adopt(input, deps))
+      return linkedNow(deps, input.kithCampaignId, adopt(input, deps))
     })
   }
 
@@ -106,11 +109,6 @@ export class KithSite
     return shown(input, depsOf(this.env))
   }
 
-  /** A Kith campaign's new name: not taken here yet, so Kith is refused and asks again. */
-  async renamed(): Promise<{ ok: true }> {
-    throw new Error('not_taken')
-  }
-
   /** Whether a Kith campaign is played here, asked before Kith says who pressed its Stop Sign. */
   async linked(input: { kithCampaignId: string }): Promise<boolean> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
@@ -123,12 +121,25 @@ export class KithSite
     const { db, sql, game } = depsOf(this.env)
     return stopHeard(input, { db, game, person: names => personHere({ sql }, names) })
   }
+
+  /** A Kith campaign's new name, on the Games linked to it (`shared/kithChange.ts`). */
+  async renamed(input: RenamedInput): Promise<{ ok: true }> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return renamed(depsOf(this.env), input)
+  }
 }
 
-/** A Game just linked to a campaign Kith hid meanwhile is hidden with it. */
-async function linkedNow(deps: Parameters<typeof closeIfAway>[0], made: Provisioned) {
-  await closeIfAway(deps, made.gameId)
-  return made
+/** A Game just linked to a campaign Kith hid meanwhile is hidden with it, `made` whole or cut off. */
+async function linkedNow(
+  deps: Parameters<typeof closeIfAway>[0],
+  kithCampaignId: string,
+  made: Promise<Provisioned>
+) {
+  try {
+    return await made
+  } finally {
+    await closeAllAway(deps, kithCampaignId)
+  }
 }
 
 /** What provisioning reaches here. Outside the class: RPC answers every method on it. */
