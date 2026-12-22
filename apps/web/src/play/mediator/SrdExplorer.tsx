@@ -29,7 +29,7 @@
 
 import { StSearch } from 'kithtown/ui/search'
 import type { CSSProperties, ReactNode } from 'react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RefEntity, RefEnumSchemaName } from 'salvageunion-reference'
 import { isSchemaName, SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import {
@@ -55,6 +55,7 @@ import { buildChapters } from '../../lib/chapters'
 import { useGameData } from '../../lib/useGameData'
 import { playCopy } from '../../messages/play'
 import { mediatorCopy } from '../../messages/play-mediator'
+import { RULES_SEARCH } from '../useFindKey'
 
 const HIDE_CHOICES = { choices: true } as const
 const NOTHING_SELECTED: string[] = []
@@ -240,9 +241,18 @@ export function SrdExplorer({
 }) {
   const { ready } = useGameData()
   const [view, setView] = useState<SrdView>({ kind: 'home' })
+  // Opened to look something up: the caret goes to its search, so what is
+  // typed is never taken for one of the screen's keys.
+  const toSearch = useRef(false)
+  const host = useRef<HTMLDivElement>(null)
   const home = () => setView({ kind: 'home' })
   const disclosure = useDisclosure(fold !== 'closed')
   const shut = fold !== undefined && !disclosure.open
+  useEffect(() => {
+    if (shut || !toSearch.current) return
+    toSearch.current = false
+    host.current?.querySelector<HTMLElement>(RULES_SEARCH)?.focus()
+  }, [shut])
 
   // The open category, on the band beside the title: its × is the way back.
   const chip =
@@ -261,7 +271,14 @@ export function SrdExplorer({
       chips={chip}
       controls={
         fold ? (
-          <Button size="mini" {...disclosure.toggleProps}>
+          <Button
+            size="mini"
+            {...disclosure.toggleProps}
+            onClick={() => {
+              toSearch.current = !disclosure.open
+              disclosure.toggleProps.onClick()
+            }}
+          >
             {disclosure.open ? mediatorCopy('rulesShut') : mediatorCopy('rulesOpen')}
           </Button>
         ) : (
@@ -271,7 +288,7 @@ export function SrdExplorer({
       top={shut ? undefined : top}
     >
       {shut ? null : (
-        <div id={fold ? disclosure.panelId : undefined} style={FRAME_BODY}>
+        <div ref={host} id={fold ? disclosure.panelId : undefined} style={FRAME_BODY}>
           {body}
         </div>
       )}

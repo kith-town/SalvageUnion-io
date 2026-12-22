@@ -6,9 +6,8 @@
  * an attack, whose Roll the die is its one main button (r5 A16): every
  * action that rolls is so, and one that rolls nothing has Use alone, no
  * table (r8 A6), closing itself once used.
- * A roll that writes nothing has no Apply (r6 A5): the row's own Done
- * finishes it, and a Failure with no Push open closes itself
- * (`useActionsDeck`); the keyboard goes to that Done.
+ * Only an Area Salvage has an Apply: any other roll writes nothing (r6 A5), so
+ * the row's own Done finishes it, a Failure's too; the keyboard goes to that Done.
  * After a roll the keyboard is on Apply (r4 A3), and the rolled row is clear
  * of the sticky Apply bar (r4 A4).
  * Presentational:
@@ -90,6 +89,8 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
   const hostRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!rolling.current || !canWrite) return
+    // Paid and not yet landed: the die is still to be read.
+    if (view.rollLeads && roll === null && salvage?.roll == null) return
     // Nothing to apply: the row's own Done finishes it (r6 A5), on the Moment's dock.
     const host = hostRef.current
     const done = view.nothingToApply
@@ -282,6 +283,7 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
           onSave={salvage.onSetArea}
         />
       )}
+      {view.byHand ? <Callout>{view.byHand}</Callout> : null}
       {view.applyRouted && <Callout>{playCopy('cascadeFailureASevereConsequence')}</Callout>}
     </div>
   )

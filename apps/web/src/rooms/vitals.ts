@@ -84,6 +84,8 @@ export type CrewVitals = {
       currentAP: number | null
       boarded: boolean
       mechId: string | null
+      /** The conditions on its sheet (Prone); absent from a room not yet on this version. */
+      conditions?: string[]
     })[]
   mechs: (CrewRow &
     MechDerived & {
@@ -92,6 +94,7 @@ export type CrewVitals = {
       currentHeat: number | null
       /** Its chassis's Tech Level; null for a chassis the reference does not hold. */
       techLevel?: number | null
+      conditions?: string[]
     })[]
 }
 
@@ -119,6 +122,7 @@ export function crewVitals(store: GameStore): CrewVitals {
         currentHP: num(p.body.currentHP),
         currentAP: num(p.body.currentAP),
         boarded: boarded !== null,
+        conditions: words(p.body.conditions),
         mechId: boarded ?? mechOfPilot.get(p.id) ?? null,
         ...derivePilot(crewUnit(p))
       }
@@ -128,6 +132,7 @@ export function crewVitals(store: GameStore): CrewVitals {
       currentSP: num(m.body.currentSP),
       currentEP: num(m.body.currentEP),
       currentHeat: num(m.body.currentHeat),
+      conditions: words(m.body.conditions),
       techLevel: chassisTechLevel(m.body.chassisRef),
       ...deriveMech(crewUnit(m))
     }))
@@ -137,6 +142,10 @@ export function crewVitals(store: GameStore): CrewVitals {
 function chassisTechLevel(chassisRef: unknown): number | null {
   if (typeof chassisRef !== 'string' || chassisRef === '') return null
   return num((resolveChassisRef(chassisRef) as { techLevel?: unknown } | null)?.techLevel)
+}
+
+function words(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((w): w is string => typeof w === 'string') : []
 }
 
 function num(value: unknown): number | null {

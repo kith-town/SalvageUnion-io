@@ -38,7 +38,9 @@ export function UpgradeDialog({ crawler, store, txn, onClose }: EconomyDialogPro
   const upkeepAfter = quote ? crawlerUpkeepCost(quote.toTl, crawler.type) : 0
   const pool = crawler.scrapPool ?? {}
   const contributable = poolAvailableAtOrAbove(pool, tl)
-  const [contribution, setContribution] = useState(1)
+  const [chosen, setContribution] = useState(1)
+  // Never past what the pool holds: with no Scrap it reads 0 (UX audit 51).
+  const contribution = Math.min(chosen, contributable)
 
   /** Voluntary acceleration (p.218): move pool scrap into the Upgrade Pool. */
   function handleContribute() {
@@ -92,7 +94,7 @@ export function UpgradeDialog({ crawler, store, txn, onClose }: EconomyDialogPro
                 size="mini"
                 label={buildSheetCopy('scrap')}
                 value={contribution}
-                min={1}
+                min={0}
                 max={contributable}
                 mode="edit"
                 stepperLabel="contribution"
@@ -101,7 +103,7 @@ export function UpgradeDialog({ crawler, store, txn, onClose }: EconomyDialogPro
               <Button
                 size="compact"
                 variant="default"
-                disabled={saving || contributable === 0 || contribution > contributable}
+                disabled={saving || contribution === 0}
                 title={buildSheetCopy('moveScrapTechOrHigher', { contribution, tl })}
                 onClick={handleContribute}
               >

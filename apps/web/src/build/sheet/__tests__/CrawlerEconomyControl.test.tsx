@@ -139,6 +139,34 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
     expect(screen.getByRole('status').textContent).toContain('Med Bay is Damaged')
   })
 
+  test('a short pool is adjusted in place, then the dialog reads the new shortfall', async () => {
+    const crawler = makeCrawler({ scrapPool: { tl2: 3 } })
+    const { store, update } = makeStubStore(crawler)
+    const dialog = (shown: Crawler) => (
+      <CrawlerEconomyControl crawler={shown} store={store} open="upkeep" onClose={() => {}} />
+    )
+    const { rerender } = render(dialog(crawler))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Adjust Scrap' }))
+    fireEvent.click(screen.getByRole('button', { name: /increase t2/i }))
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
+    expect(update.mock.calls[0]?.[2]).toMatchObject({ scrapPool: { tl2: 4 } })
+
+    // Topped up in full, the steppers stay open until they are closed.
+    rerender(dialog({ ...crawler, scrapPool: { tl2: 12 } }))
+    expect(screen.queryByText(/scrap short/)).toBeNull()
+    expect(screen.getByRole('button', { name: /increase t2/i })).toBeTruthy()
+  })
+
+  test('a pool that covers Upkeep offers no Adjust Scrap', () => {
+    const crawler = makeCrawler({ scrapPool: { tl2: 12 } })
+    const { store } = makeStubStore(crawler)
+    render(
+      <CrawlerEconomyControl crawler={crawler} store={store} open="upkeep" onClose={() => {}} />
+    )
+    expect(screen.queryByRole('button', { name: 'Adjust Scrap' })).toBeNull()
+  })
+
   test('a 1 loses SP and damages a Bay in one write; a refusal applies neither', async () => {
     const crawler = makeCrawler({ scrapPool: {}, currentSP: 10 })
     const { store, update } = makeStubStore(crawler)
@@ -310,6 +338,18 @@ describe('CrawlerEconomyControl — Upgrade Crawler', () => {
     const confirm = screen.getByRole('button', { name: 'Upgrade to Tech 3' })
     expect((confirm as HTMLButtonElement).disabled).toBe(true)
     expect(screen.getByRole('alert').textContent).toContain('20 short')
+  })
+
+  test('with no Scrap to add, the amount reads 0 and adding is off', () => {
+    const crawler = makeCrawler({ upgradePool: 10, scrapPool: {} })
+    const { store } = makeStubStore(crawler)
+    render(
+      <CrawlerEconomyControl crawler={crawler} store={store} open="upgrade" onClose={() => {}} />
+    )
+
+    const add = screen.getByRole('button', { name: 'Add to Upgrade Pool' })
+    expect((add as HTMLButtonElement).disabled).toBe(true)
+    expect(document.body.textContent).not.toContain('1/0')
   })
 
   test('contributing moves pool scrap into the Upgrade Pool', async () => {

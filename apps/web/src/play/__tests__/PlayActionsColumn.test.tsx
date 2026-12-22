@@ -724,13 +724,13 @@ describe('Use: the resolve, in the Compact', () => {
     expect(await screen.findByRole('dialog', { name: 'Keys' })).toBeTruthy()
   })
 
-  test('Apply is gated on a roll, the roll pays the cost once, and Start over keeps it paid', async () => {
+  test('a roll offers no Apply and pays the cost once, and Start over keeps it paid', async () => {
     const { calls } = renderBoarded()
     await click(use(primary().name))
     const apply = () => screen.queryByRole<HTMLButtonElement>('button', { name: 'Apply' })
-    expect(apply()?.disabled).toBe(true)
+    // A roll writes nothing to a unit: no Apply promises it, before or after.
+    expect(apply()).toBeNull()
     await click(screen.getByRole('button', { name: 'Roll the die on Core Mechanic' }))
-    // A Success writes nothing: no Apply waits on it (r6 A5).
     expect(apply()).toBeNull()
     // Start over clears the roll; what the first roll paid stays paid (r4 A1).
     await click(screen.getByRole('button', { name: 'Start over' }))

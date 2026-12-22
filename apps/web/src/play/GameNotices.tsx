@@ -62,7 +62,7 @@ import {
   resumedTitle,
   stripLine
 } from './tableNotices.model'
-import { focusTheActions, rememberRole, seenRoles } from './tableNoticesDom.model'
+import { focusTheActions, heardNotices, rememberRole, seenRoles } from './tableNoticesDom.model'
 import { useAskNotices } from './useAskNotices'
 import { useGamePresence } from './useGamePresence'
 import { useGameSession } from './useGameSession'
@@ -77,11 +77,15 @@ const SalvagePickDialog = lazy(() =>
   import('./SalvagePickDialog').then(m => ({ default: m.SalvagePickDialog }))
 )
 
-/** What this tab dismissed: alerts by id, a session's bar by when it started. */
-const dismissed = new Set<string>()
+/** What this browser dismissed: alerts by id, a session's bar by when it started. */
+const dismissals = heardNotices('dismissed')
+const dismissed = dismissals.keys
 
-/** What this tab pressed Got it on (K19): alerts by id, a hold by its Game. */
-const acknowledged = new Set<string>()
+/** What this browser pressed Got it on (K19): alerts, by id. */
+const gotIts = heardNotices('acknowledged')
+const acknowledged = gotIts.keys
+/** The Games whose hold was heard, this visit alone: with no id, one kept would quiet the next. */
+const holdsHeard = new Set<string>()
 
 /** One Game's notices for the table strip: what its own reads make, reported up to `TableNotices`. */
 export function GameNotices({
@@ -113,6 +117,9 @@ export function GameNotices({
   const { canWrite } = useSync()
   const sign = useStopSign(gameId)
   const session = useGameSession(gameId)
+  const sessionKey = `session:${gameId}`
+  // By its start: dismissed, the next session's bar is still news.
+  const liveKey = `${sessionKey}:live:${session?.startedAt ?? 0}`
   const events = useTableRead('changeLog.events', { gameId })
   const pending = useTableRead('ops.pending', { gameId })
   const apply = useTableAct('ops.accept', gameId)
@@ -144,11 +151,11 @@ export function GameNotices({
   )
   const [, redraw] = useState(0)
   const dismiss = (key: string) => {
-    dismissed.add(key)
+    dismissals.add(key)
     redraw(n => n + 1)
   }
-  const acknowledge = (key: string) => {
-    acknowledged.add(key)
+  const acknowledge = (key: string, heard: { add: (key: string) => unknown } = gotIts) => {
+    heard.add(key)
     redraw(n => n + 1)
   }
 
@@ -178,8 +185,7 @@ export function GameNotices({
       roleId: mediator
         ? (pinnedRole(events, new Set([...dismissed, ...seenRoles()]), viewerId, now)?._id ?? null)
         : null,
-      sessionLive:
-        !inPlay && !ownPage && !onHub(pathname) && !dismissed.has(`session:${gameId}:live`),
+      sessionLive: !inPlay && !ownPage && !onHub(pathname) && !dismissed.has(liveKey),
       sessionEnded: onGamePages(pathname, gamePath(gameId), pilotRoots)
     }
     const told = next.tell.filter(
@@ -202,7 +208,7 @@ export function GameNotices({
       ? playCopy('youNowMediate')
       : stripLine(newest, unit => playCopy('unitIsDown', { unit }))
     setNews({ event: newest, text })
-  }, [events, viewerId, mediator, inPlay, ownPage, pathname, gameId, pilotRoots])
+  }, [events, viewerId, mediator, inPlay, ownPage, pathname, gameId, pilotRoots, liveKey])
 
   // The role taken from the viewer, by a handover (r3 A4): said once, as it happens.
   const mediated = useRef<boolean | null>(null)
@@ -266,7 +272,6 @@ export function GameNotices({
   const role = mediator
     ? pinnedRole(events ?? [], new Set([...dismissed, ...seenRoles()]), viewerId, Date.now())
     : null
-  const sessionKey = `session:${gameId}`
   const onePilot = pilots.length === 1 ? pilots[0] : undefined
   // Off Play, the Downtime's step this pilot has still to take (r6 C5).
   const downtime =
@@ -404,14 +409,12 @@ export function GameNotices({
     })
   }
   // The Mediator holding the table (ADR-068 §4): here, until they let it go.
-  const holdKey = `hold:${gameId}`
-  // A hold let go: the next one is news again (K19).
-  if (scene?.hold !== true) acknowledged.delete(holdKey)
+  if (scene !== undefined && scene.hold !== true) holdsHeard.delete(gameId) // the next is news (K19)
   if (scene?.hold === true && here)
     notices.push(
       holdNotice(gameId, {
-        acknowledged: acknowledged.has(holdKey),
-        acknowledge: () => acknowledge(holdKey)
+        acknowledged: holdsHeard.has(gameId),
+        acknowledge: () => acknowledge(gameId, holdsHeard)
       })
     )
   notices.push(...asks)
@@ -517,9 +520,9 @@ export function GameNotices({
       sig: `role:${role._id}:${there}`
     })
   }
-  if (live && !inPlay && !ownPage && !onHub(pathname) && !dismissed.has(`${sessionKey}:live`)) {
+  if (live && !inPlay && !ownPage && !onHub(pathname) && !dismissed.has(liveKey)) {
     notices.push({
-      key: `${sessionKey}:live`,
+      key: liveKey,
       kind: 'session',
       rank: 'news',
       ts: Math.max(0, ...(events ?? []).filter(e => e.session === 'start').map(e => e.ts)),
@@ -529,8 +532,8 @@ export function GameNotices({
           {door.label}
         </Button>
       ),
-      dismiss: () => dismiss(`${sessionKey}:live`),
-      sig: `${sessionKey}:live:${door.href}:${gameName}`
+      dismiss: () => dismiss(liveKey),
+      sig: `${liveKey}:${door.href}:${gameName}`
     })
   }
   // A Downtime step waiting on the viewer reaches them off the Play screen (r6 C5).

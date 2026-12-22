@@ -16,6 +16,7 @@ import type { CSSProperties } from 'react'
 import { useState } from 'react'
 import { Button, CloseButton, capsLabel, Input, tokens } from '../components/index'
 import { playCopy } from '../messages/play'
+import { playVitalsCopy } from '../messages/play-vitals'
 import { signedAmountOf, vitalAfter } from './unitStats.model'
 
 const AMOUNT = {
@@ -44,7 +45,8 @@ export function PlayVitalAmount({
   onChange,
   onClose,
   size = 'compact',
-  initial = ''
+  initial = '',
+  proposes = false
 }: {
   /** The stamp: HP, AP, SP, EP, Heat. */
   label: string
@@ -57,6 +59,8 @@ export function PlayVitalAmount({
   size?: 'compact' | 'full'
   /** What was typed on the number that opened it: the amount starts there (r7 C8). */
   initial?: string
+  /** The change is asked of the player who holds it, never made here: the buttons say so. */
+  proposes?: boolean
 }) {
   const [amount, setAmount] = useState(initial)
   const typed = signedAmountOf(amount)
@@ -75,7 +79,7 @@ export function PlayVitalAmount({
     n === null
       ? amount.trim() === ''
         ? ''
-        : playCopy('amountMustBe')
+        : playVitalsCopy('amountMustBe')
       : [
           ...(n > value ? [playCopy('takeCapped', { left: value, amount: n })] : []),
           ...(n > room ? [playCopy('addCapped', { room, amount: n, max })] : [])
@@ -117,20 +121,26 @@ export function PlayVitalAmount({
         variant={typed?.sign === -1 ? 'primary' : 'default'}
         size={size}
         disabled={n === null}
-        aria-label={playCopy('takeAmount', { label, amount: n ?? '' })}
+        aria-label={playVitalsCopy(proposes ? 'proposeTakeAmount' : 'takeAmount', {
+          label,
+          amount: n ?? ''
+        })}
         onClick={() => change(-1)}
       >
-        − {n ?? ''}
+        {proposes ? playVitalsCopy('proposeTake', { amount: n ?? '' }) : <>− {n ?? ''}</>}
       </Button>
       <Button
         type="button"
         variant={typed?.sign === 1 ? 'primary' : 'default'}
         size={size}
         disabled={n === null}
-        aria-label={playCopy('addAmount', { label, amount: n ?? '' })}
+        aria-label={playVitalsCopy(proposes ? 'proposeAddAmount' : 'addAmount', {
+          label,
+          amount: n ?? ''
+        })}
         onClick={() => change(1)}
       >
-        + {n ?? ''}
+        {proposes ? playVitalsCopy('proposeAdd', { amount: n ?? '' }) : <>+ {n ?? ''}</>}
       </Button>
       <CloseButton label={playCopy('cancel')} onClick={onClose} />
       <p role="status" style={HINT} hidden={hint === ''}>

@@ -15,6 +15,8 @@ import { useTableAct, useTableRead } from '../replica/useTable'
 export type GameSession = {
   /** A session is running. */
   live: boolean
+  /** When the running one began; null where none runs. */
+  startedAt?: number | null
   /** Writes reach the server. */
   canWrite: boolean
   /** Start it; resolves true once the room has it running. */
@@ -44,6 +46,7 @@ export function useGameSession(gameId: string | null): GameSession | null {
   if (gameId === null || read == null) return null
   return {
     live: read.live,
+    startedAt: read.startedAt,
     canWrite,
     start: async () => {
       const result = await start.run({})

@@ -19,7 +19,8 @@ import { pilotLabel } from 'game-domain/pilotLabel'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
-import { MiniGrid, SlabSection, tokens } from '../../components/index'
+import { Button, MiniGrid, SlabSection, tokens } from '../../components/index'
+import { useRisenForgets } from '../../lib/criticalRolls'
 import { useMissingPartners } from '../../lib/useMissingPartners'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsStore } from '../../replica/units'
@@ -80,8 +81,15 @@ export function PilotSheet({
   live = false
 }: PilotSheetProps) {
   const storeState = store()
+  useRisenForgets(pilot.id, pilot.currentHP)
   // Which collection's picker is open (Manage; Free Edit, not rule-gated, ADR-021).
   const [picker, setPicker] = useState<PilotPicker | null>(null)
+  // Opened from Training Points it spends them, as Play's Spend TP does; Manage stays free.
+  const [learning, setLearning] = useState(false)
+  const open = (next: PilotPicker | null, spend = false) => {
+    setPicker(next)
+    setLearning(spend)
+  }
 
   const model = usePilotSheetModel({ pilot, storeState, picker })
   const actions = usePilotSheetActions({
@@ -141,7 +149,12 @@ export function PilotSheet({
         actions={actions}
         live={live}
         edit={!readOnly}
-        onManage={setPicker}
+        onManage={open}
+        learn={points => (
+          <Button size="mini" disabled={points === 0} onClick={() => open('abilities', true)}>
+            {buildSheetCopy('learnAnAbility')}
+          </Button>
+        )}
         store={store}
         linkedUnits={linkedUnits}
         phone={phone}
@@ -151,7 +164,8 @@ export function PilotSheet({
 
       <PilotSheetPickers
         picker={picker}
-        onClose={() => setPicker(null)}
+        onClose={() => open(null)}
+        spendOnly={learning}
         pilot={pilot}
         model={model}
         actions={actions}

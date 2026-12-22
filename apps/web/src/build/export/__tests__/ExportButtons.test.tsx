@@ -313,7 +313,7 @@ describe('BackupMenu — Import', () => {
 
     choose('{not json')
 
-    await waitFor(() => expect(screen.getByText(/not valid JSON/i)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/not a SalvageUnion.io backup/i)).toBeTruthy())
     expect(screen.queryByText(/Imported:/)).toBeNull()
     expect(useUnits.getState().list('pilot')).toEqual([])
   })

@@ -786,6 +786,13 @@
   color: var(--color-ink);
 }
 
+/* What a counter leads to, in its empty meter's place and no taller: the row
+   keeps its height beside its neighbours' meters. */
+.su-strip__lead {
+  align-items: flex-start;
+  height: var(--space-14);
+}
+
 .su-strip__cell--figure .su-strip__num > b {
   font-size: var(--text-title);
 }
@@ -1009,6 +1016,22 @@
 
   .su-strip__acts .su-btn {
     height: var(--size-full);
+  }
+
+  /* A thumb's button is taller than a meter: the numerals still share a line. */
+  .su-strip__lead {
+    height: auto;
+    width: 100%;
+  }
+
+  .su-strip__lead .su-btn {
+    inline-size: 100%;
+    padding-inline: var(--space-4);
+    white-space: normal;
+  }
+
+  .su-strip__vitals .su-strip__read {
+    margin-block-end: auto;
   }
 
   /* The quiet Use lines its pip up with the label over it. */

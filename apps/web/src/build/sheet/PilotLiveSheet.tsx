@@ -9,7 +9,7 @@
  */
 
 import { resolveEffectiveCrawlerLevel } from 'game-domain/crawlerLevel'
-import { pilotCallsign } from 'game-domain/pilotLabel'
+import { callsignPatch, pilotCallsign } from 'game-domain/pilotLabel'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { isPilotDead, pilotMaxAP, pilotMaxHP, resolvePool } from 'salvageunion-reference/rules'
 import { Stat, Text } from '../../components/index'
@@ -130,7 +130,7 @@ export function PilotLiveSheet({
       }
       rename={
         editable && !readOnly
-          ? { id: pilot.id, value: callsign, onSave: next => patch({ callsign: next }) }
+          ? { id: pilot.id, value: callsign, onSave: next => patch(callsignPatch(pilot, next)) }
           : undefined
       }
       out={

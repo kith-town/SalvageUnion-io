@@ -127,7 +127,7 @@ export const buildSheetCopy = messages({
   upkeepCostsScrapOfTech:
     'Upkeep costs {downtimeUpkeepScrap} Scrap of Tech {tl} or higher each Downtime. Paying it in full credits the Upgrade Pool; failing to pay rolls the Crawler Deterioration Table.',
   thePoolIsScrapShort:
-    'The pool is {shortfall} scrap short, so it cannot pay. Trade Scrap between Tech Levels at the Trading Bay, or roll Deterioration.',
+    'The pool is {shortfall} scrap short, so it cannot pay. If your crew has more, press Adjust Scrap and add it. Otherwise trade Scrap between Tech Levels at the Trading Bay, or roll Deterioration.',
   chooseABayAndMark: 'Choose a Bay and mark it Damaged using its status badge on the sheet.',
   upkeepInPlay:
     'A Downtime is running: pay its Upkeep in Play, where it is paid once for the whole crew.',
@@ -182,7 +182,6 @@ export const buildSheetCopy = messages({
   upkeepWorking: '({base}, less {less})',
   tScrapEachDowntime: 'T{tl}+ Scrap each Downtime',
   upgradePool: 'Upgrade Pool',
-  fund: 'Fund',
   crawlerAtZeroSp: 'At 0 SP the Crawler rolls on the',
   crawlerDamageTable: 'Crawler Damage Table',
   crawlerDamagePage: '(Workshop Manual · p.219).',
@@ -493,6 +492,7 @@ export const buildSheetCopy = messages({
   bayRulesOf: '{name} rules and crew',
   scrapPool: 'Scrap Pool',
   adjustScrap: 'Adjust Scrap',
+  learnAnAbility: 'Learn an Ability',
   doneAdjusting: 'Done adjusting',
   noSuchCompanion: 'No such companion.',
   companionGone: 'Its {kind} no longer fields it.',

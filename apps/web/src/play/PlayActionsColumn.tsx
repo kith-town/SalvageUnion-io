@@ -31,6 +31,7 @@ import { resolveGauge } from 'salvageunion-reference/rules'
 import { Button, MiniGrid, Slab } from '../components/index'
 import { playCopy } from '../messages/play'
 import { momentCopy } from '../messages/play-moment'
+import { focusActionRow } from './focusActionRow.model'
 import type { TableBeat } from './moment.model'
 import { momentOf, tableBeat } from './moment.model'
 import { PartLossAsk } from './PartLossAsk'
@@ -219,13 +220,11 @@ function usePlayBeat(actions: PlayActions, heat: HeatCheckDue): PlayBeatState {
     was.current = key
     const active = document.activeElement
     if (active !== null && active !== document.body && active.isConnected) return
-    const to =
-      key !== null
-        ? `[data-play-moment] [data-action-key="${key}"] ${ROLL_BUTTON}`
-        : left !== null
-          ? `li[data-action-key="${left}"] .su-play-act__use`
-          : null
-    if (to !== null) document.querySelector<HTMLElement>(to)?.focus()
+    if (key !== null)
+      document
+        .querySelector<HTMLElement>(`[data-play-moment] [data-action-key="${key}"] ${ROLL_BUTTON}`)
+        ?.focus()
+    else if (left !== null) focusActionRow(document.querySelector(`li[data-action-key="${left}"]`))
   }, [key])
   return {
     entry,

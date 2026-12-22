@@ -78,6 +78,9 @@
 .su-play-act__state {
   font-family: var(--font-body);
   font-size: var(--text-caption);
+}
+
+.su-play-act__state {
   white-space: nowrap;
 }
 

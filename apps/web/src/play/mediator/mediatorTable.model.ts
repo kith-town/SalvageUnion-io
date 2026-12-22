@@ -18,6 +18,7 @@
 import { mediatorCopy } from '../../messages/play-mediator'
 import type { BoardSources } from '../boardMenu.model'
 import { crewSeatLines, problemsOf } from '../crew.model'
+import { otherConditions } from '../reactorWrites.model'
 import type { CrewVitals } from '../useGameFeed'
 import { vitalText } from '../useGameFeed'
 
@@ -53,6 +54,8 @@ export type MediatorSeat = {
   mech: { id: string; name: string; sp: string; boarded: boolean } | null
   /** Every live vital: HP and AP, and aboard the mech's SP, EP and Heat. */
   vitals: SeatVital[]
+  /** The conditions on the pilot's sheet, and aboard the mech's (Prone), in words. */
+  conditions: string[]
   /** The ▲ and the red ring: something needs the Mediator. */
   attention: boolean
   /** What needs looking at, in words, or null. */
@@ -139,6 +142,10 @@ export function mediatorSeats(
       mount: line.mount,
       mech: line.unitMech,
       vitals: seatVitals(pilot, mech, line.vital),
+      conditions: [
+        ...(pilot.conditions ?? []),
+        ...(pilot.boarded ? otherConditions(mech?.conditions ?? []) : [])
+      ],
       attention: line.attention,
       // The first problem, and how many more; not the word the head's chip
       // already says ("Down" is said once, r6 A4).

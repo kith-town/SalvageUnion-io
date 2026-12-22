@@ -10,7 +10,7 @@
  * the caller asks for an amount (Play's "take 3").
  *
  * A row with no `max` is a counter (Training Points, Upkeep): no meter, its
- * note in the meter's place. `foot` is the block's last row: conditions, a
+ * note, or its action, in the meter's place. `foot` is the block's last row: conditions, a
  * crawler's Pay / Fund / Trade.
  *
  * It strays from the site's dress on purpose (the owner's phone-vitals
@@ -96,7 +96,7 @@ function Row({ vital }: { vital: PhoneVital }) {
         {meaning ? meaning(vital.key, label) : label}
       </span>
       {max === undefined ? (
-        <span className="su-phone-vitals__note">{note}</span>
+        <span className="su-phone-vitals__note">{vital.action ?? note}</span>
       ) : onChange ? (
         <div
           role="slider"

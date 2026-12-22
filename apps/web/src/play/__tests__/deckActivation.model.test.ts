@@ -10,7 +10,14 @@ import { mechFixture } from '../../components/__tests__/fixtures'
 import { toast } from '../../components/containers/toast'
 import type { PlayAction } from '../../lib/rules/actionList'
 import { loadoutTurn, writeInTurn } from '../../lib/writeInTurn'
-import { actionUsesLeft, companionNow, payActivation } from '../deckActivation.model'
+import {
+  actionUsesLeft,
+  activationShort,
+  chargedCurrency,
+  companionNow,
+  healsHp,
+  payActivation
+} from '../deckActivation.model'
 import { clearPlayRolls, onPlayRoll } from '../playRolls.model'
 import { headTo, vitalSettled } from '../vitalWrites.model'
 import { stubStore } from './stubStore'
@@ -365,4 +372,47 @@ describe('the Uses an action has left', () => {
     expect(actionUsesLeft(units, kit)).toEqual({ left: 1, max: 3 })
     expect(actionUsesLeft(units, action({ currency: 'AP', economy: FREE }))).toBeNull()
   })
+})
+
+describe('an activation that cannot be paid for', () => {
+  const units = (over: Partial<Pilot>) => {
+    const p = { ...pilot, ...over } as Pilot
+    return { store: stubStore(p).store, pilot: p, mech: null, crawler: null }
+  }
+
+  test('says what it needs and what there is; at the cost exactly it can', () => {
+    const economy = { epCost: 2, heat: 0, maxUses: 0 }
+    const costed = action({ economy, currency: 'AP' })
+    expect(activationShort(units({ currentAP: 1 }), costed)).toBe('Needs 2 AP, you have 1')
+    expect(activationShort(units({ currentAP: 2 }), costed)).toBeNull()
+  })
+
+  test('an item with no Uses left says so', () => {
+    const kit = action({
+      kind: 'equipment',
+      slug: 'first-aid-kit',
+      currency: 'AP',
+      economy: { epCost: 0, heat: 0, maxUses: 3 }
+    })
+    expect(activationShort(units({ equipmentUses: { 'first-aid-kit': 0 } }), kit)).toBe(
+      'No Uses left'
+    )
+    expect(activationShort(units({ equipmentUses: { 'first-aid-kit': 1 } }), kit)).toBeNull()
+  })
+})
+
+test('Area Salvage is charged to the Mech aboard, everything else as it says', () => {
+  const salvage = action({ currency: 'AP', action: { tableName: 'Area Salvage' } as never })
+  const other = action({ currency: 'AP', action: {} as never })
+  expect(chargedCurrency(salvage, true)).toBe('EP')
+  expect(chargedCurrency(salvage, false)).toBe('AP')
+  expect(chargedCurrency(other, true)).toBe('AP')
+})
+
+test('what an action heals is read off its own text', () => {
+  const says = (value: string) =>
+    healsHp(action({ action: { content: [{ type: 'paragraph', value }] } as never }))
+  expect(says('A target creature of your choice in Range regains 3 Hit Points.')).toBe(3)
+  expect(says('It heals a creature within Range up to 10 HP. Then more.')).toBe(10)
+  expect(says('Deals 3 HP damage.')).toBeNull()
 })

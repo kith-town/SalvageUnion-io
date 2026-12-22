@@ -68,9 +68,10 @@ import type { EntityForType } from '../replica/types'
 import { useUnits } from '../replica/units'
 import { rolledInjury } from './criticalInjury.model'
 import { DownResultLine } from './DownResultLine'
+import { PlayConditions } from './PlayConditions'
 import { PlayVital } from './PlayVital'
 import { usePlayRollLog } from './playRolls.model'
-import { reactorStates } from './reactorWrites.model'
+import { otherConditions, reactorStates } from './reactorWrites.model'
 import { poolText } from './scrapPool.model'
 import { hullGauge, mechStats, pilotVitals } from './unitStats.model'
 import type { MechRestore } from './units.model'
@@ -262,6 +263,7 @@ export function PlayPilotUnit({
             />
           ))
         )}
+        <PlayConditions items={pilot.conditions ?? []} />
       </div>
       {result === null ? null : <DownResultLine unitId={pilot.id} result={result} />}
       {live && injured ? (
@@ -411,6 +413,7 @@ export function PlayMechUnit({
           <ReactorStates mech={mech} live={live} store={store} />
         </Suspense>
       ) : null}
+      <PlayConditions items={otherConditions(mech.conditions)} row={CHIPS} />
       {effects.length > 0 ? (
         <>
           <Slab as="h4" label={playCopy('effects')} />

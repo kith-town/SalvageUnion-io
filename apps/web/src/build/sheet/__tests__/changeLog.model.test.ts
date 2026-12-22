@@ -166,10 +166,11 @@ describe('logChanges', () => {
     const long = Object.fromEntries(
       Array.from({ length: 30 }, (_, i) => [`system-${i}`, 'damaged'])
     )
-    const [line] = texts([
+    const [lines] = texts([
       row({ _id: 'o:systemConditions', field: 'systemConditions', before: {}, after: long })
     ])
-    expect(line?.[0]).toContain('system-29')
+    expect(lines).toHaveLength(30)
+    expect(lines?.at(-1)).toContain('system-29')
   })
 })
 
@@ -588,5 +589,43 @@ describe("the log as the sheet's story (r6 E14)", () => {
 
   test('a run that ends where it started says nothing', () => {
     expect(logStory(logChanges([sp('b', 2000, 9, 10), sp('a', 1000, 10, 9)]))).toEqual([])
+  })
+})
+
+describe('a record (UX audit 44)', () => {
+  test('one part damaged is set back to what it was, by name', () => {
+    const [change] = logChanges([
+      row({
+        _id: 'op:systemConditions',
+        field: 'systemConditions',
+        before: null,
+        after: { 'escape-hatch': 'damaged' }
+      })
+    ])
+    expect(change?.lines.map(lineText)).toEqual(['Escape Hatch: Intact to Damaged'])
+    expect(reversal(change as never).label).toBe('Set back to Intact')
+  })
+
+  test('a record with no words of its own says it changed, never its code', () => {
+    const [change] = logChanges([
+      row({ _id: 'op:itemChoices', field: 'itemChoices', before: {}, after: { a: { b: ['c'] } } })
+    ])
+    expect(change?.lines.map(lineText)).toEqual(['Item choices changed'])
+    expect(reversal(change as never).label).toBe('Undo this change')
+  })
+
+  test('taps on two Tech Levels of Scrap stay two lines', () => {
+    const scrap = (id: string, ts: number, before: object, after: object) =>
+      row({ _id: `${id}:scrapPool`, field: 'scrapPool', ts, before, after })
+    const story = logStory(
+      logChanges([
+        scrap('b', 2000, { tl1: 1 }, { tl1: 1, tl2: 1 }),
+        scrap('a', 1000, {}, { tl1: 1 })
+      ])
+    )
+    expect(story.map(change => change.lines.map(lineText))).toEqual([
+      ['Tech 2 Scrap: 0 to 1'],
+      ['Tech 1 Scrap: 0 to 1']
+    ])
   })
 })

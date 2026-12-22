@@ -12,8 +12,9 @@
  * is paid, a Roll the cost refuses (over the Heat Cap) is refused with it, and
  * Start over keeps what was paid. An action with no cost has no Activate.
  *   Push      → reroll the d20, +2 Heat, forcing a Heat Check (mech deck only)
- *   Apply     → commit the rolled outcome (a Cascade Failure is never
- *               auto-written: the Mini says to take the damage on the mech)
+ *   Apply     → an Area Salvage's alone: load what it found. A Core Mechanic
+ *               roll writes nothing, a Cascade Failure included (the resolve
+ *               says the Mediator picks), so Done finishes it
  *
  * **An action with a table of its own** (`ownRollTable`: an Escape Hatch, a
  * hacking Module) rolls that instead of the Core Mechanic, and says its row;
@@ -51,7 +52,6 @@ import {
   AREA_SALVAGE_TABLE,
   areaSalvageResult,
   canPush,
-  coreRollBandLabel,
   mechMaxCargo,
   mechMaxHeat,
   overloadTableName,
@@ -75,17 +75,24 @@ import {
   economyForActivation,
   economyUnderScene,
   hasCurrencyChoice,
-  hasVariableHot,
-  isDestructiveOutcome
+  hasVariableHot
 } from '../lib/rules/actionPatches'
 import { areaSalvageToMech, areaSalvageToPilot } from '../lib/rules/downtimeEconomy'
 import { runWrite } from '../lib/runWrite'
 import { playCopy } from '../messages/play'
+import { playActionsCopy } from '../messages/play-actions'
 import { PLAY_TXN } from '../replica/provenance'
 import { useUnits } from '../replica/units'
 import type { ActionsDeck, ActionsDeckProps, ResolveModel } from './actionsDeck.model'
 import { areaSalvageRowText, haulFeedText, haulText, isExpertSalvager } from './areaSalvage.model'
-import { actionUsesLeft, companionNow, payActivation } from './deckActivation.model'
+import {
+  actionUsesLeft,
+  activationShort,
+  chargedCurrency,
+  companionNow,
+  healsHp,
+  payActivation
+} from './deckActivation.model'
 import { actionDie, deckRollView } from './deckRoll.model'
 import { heatCheckSays } from './feed.model'
 import type { PlayStore } from './play.model'
@@ -148,9 +155,6 @@ export function useActionsDeck({
   const [pushLog, setPushLog] = useState<string | null>(null)
   // A Push's Heat Check melted the reactor down: the player confirms it (ADR-007).
   const [meltdown, setMeltdown] = useState(false)
-  // A Push on its way: the store shows the mech's Heat Check before the readout does.
-  const [pushing, setPushing] = useState(false)
-  const [applyRouted, setApplyRouted] = useState(false)
   const [hotX, setHotX] = useState(1)
   const [currency, setCurrency] = useState<PlayActionCurrency>('EP')
   const [doneKey, setDoneKey] = useState<string | null>(null)
@@ -177,10 +181,8 @@ export function useActionsDeck({
         })
 
   function resetLocal() {
-    setPushing(false)
     setPushLog(null)
     setMeltdown(false)
-    setApplyRouted(false)
     setHotX(1)
   }
 
@@ -208,21 +210,10 @@ export function useActionsDeck({
     onResolving({ ...current, ...next })
   }
 
-  /**
-   * Apply commits the rolled outcome (ADR-007). Non-destructive bands auto-commit;
-   * a Cascade Failure is destructive — it is NOT auto-written; the resolve says
-   * so (`applyRouted`), and the player takes the damage on the unit's gauge.
-   */
-  function doApply(current: SeatResolving, result: CoreRollResult) {
-    if (isDestructiveOutcome(result.band)) {
-      setApplyRouted(true)
-      return
-    }
-    // A finished action closes itself: its row says Done, and the seat stops
-    // saying it is being resolved.
-    // A Core Mechanic roll writes nothing to a unit: the row says what it came to (r6 A5).
-    setDoneKey(current.ref)
-    setDoneSays(playCopy('rolledSays', { roll: result.roll, band: coreRollBandLabel(result.band) }))
+  /** Finish it: its row says Done and what it came to, and the seat stops saying it is resolved. */
+  function finish(ref: string, says: string) {
+    setDoneKey(ref)
+    setDoneSays(says)
     close()
   }
 
@@ -230,14 +221,12 @@ export function useActionsDeck({
     const result = (await actionDie(rollFor, ownTable))()
     setPushLog(null)
     setMeltdown(false)
-    setApplyRouted(false)
     step(current, { roll: result, applied: false })
   }
 
   async function doPush(current: SeatResolving) {
     // Push is the mech reactor's move: only a boarded deck offers it.
     if (!mech) return
-    setPushing(true)
     // The Heat Check's own d20 is plain; an overload rolls on Reactor Overload,
     // or a Bio-Chassis's own table (We Were Here First p.79).
     const table = overloadTableOf(resolveChassisRef(mech.chassisRef))
@@ -255,15 +244,12 @@ export function useActionsDeck({
     const pushed = pushMech(
       { store: s, mech, pilot: pilot ?? null, crawler: crawler ?? null, roll: heatRoll, heatScale },
       pushed => {
-        setPushing(false)
         setPushLog(pushed.text)
         setMeltdown(pushed.meltdown)
-        setApplyRouted(false)
         step(current, { roll: reroll(), applied: false })
       }
     )
     said = pushed === null ? undefined : heatCheckSays(pushed.effect, table)
-    if (pushed === null) setPushing(false)
   }
 
   /**
@@ -360,13 +346,10 @@ export function useActionsDeck({
       economyForActivation(selected.economy, selected.action, hotX),
       heatScale
     )
-    // Area Salvage costs "1 AP for a Pilot or 1 EP in a Mech" (p.248).
     const salvaging = isAreaSalvage(selected.action)
     const effCurrency: PlayActionCurrency = currencyChoice
       ? currency
-      : salvaging && aboard
-        ? 'EP'
-        : selected.currency
+      : chargedCurrency(selected, aboard)
 
     // Heat projection + cap gate (EP activations only; pilots carry no Heat).
     // A companion's Heat is its own, on foot or Boarded.
@@ -385,7 +368,7 @@ export function useActionsDeck({
     const unpayable = apUnavailable
       ? playCopy('noPilotToSpendAp')
       : heatOk
-        ? undefined
+        ? (activationShort(units, selected, effCurrency, eco.epCost) ?? undefined)
         : playCopy('activatingWouldExceed')
     const activateDisabled = activated || unpayable !== undefined
     const counted = actionUsesLeft(units, selected, effCurrency)
@@ -436,39 +419,32 @@ export function useActionsDeck({
     // Heat Cap, so it is refused where that would — as `PlayReactorRow` refuses it.
     const pushHeat = pushHeatAt(heatScale)
     const pushLocked = !canPush(heatCtx.currentHeat, heatCtx.heatCap, pushHeat)
-    // A roll whose result writes nothing (every band but a Cascade Failure,
-    // which the player takes on the gauge): there is nothing to Apply (r6 A5),
-    // so the row's own Done finishes it, and a Failure with no Push open to it
-    // closes itself once the roll is logged.
-    // Unpaid, it still waits on Apply, which stands off until it is (r4 A1).
+    // Only an Area Salvage has something to Apply. A Core Mechanic roll writes
+    // nothing to a unit, so the row's own Done finishes it (r6 A5), and every
+    // result, a Failure's too, stays to be read until then.
+    // Rolled but unpaid, it still waits on Apply, which stands off until it is (r4 A1).
     // An action that rolls leads with its roll; an item that rolls nothing
     // (a First Aid Kit) is Use alone, no table (r8 A6).
     const rolls = actionRolls(selected.action)
     const noRoll = !rolls && selected.kind === 'equipment'
     const said = roll === null ? null : deckRollView(roll, ownTable)
-    const destructive = said?.view.destructive ?? false
-    const nothingToApply =
-      noRoll || (!salvaging && activated && roll !== null && !destructive && !applied)
+    // A Cascade Failure's consequence is the Mediator's to pick, never written (ADR-007).
+    const applyRouted = said?.view.destructive ?? false
+    const nothingToApply = noRoll || (!salvaging && !applied && (roll === null || activated))
+    // What it heals is added by hand: said once it is used.
+    const heals = activated ? healsHp(selected) : null
     // Nor does a mech that cannot act Push: an Escape out of one is the pilot's last roll.
     const noPush =
       isPilotAction ||
       salvaging ||
       selected.companion !== undefined ||
       (mech !== null && !mechCanAct(mech) && !pushed)
-    const pushOpen = !noPush && !pushed && !pushLocked
 
-    const rolledSays = said?.says ?? null
+    const rolledSays = said?.says ?? (noRoll && activated ? playCopy('usedIt') : null)
     return {
       kind: 'resolve',
       // Done on a roll that writes nothing finishes it: the row says what it came to.
-      onBack:
-        nothingToApply && rolledSays !== null
-          ? () => {
-              setDoneKey(current.ref)
-              setDoneSays(rolledSays)
-              close()
-            }
-          : close,
+      onBack: nothingToApply && rolledSays !== null ? () => finish(current.ref, rolledSays) : close,
       cost,
       free: cost.amount <= 0 && cost.heat <= 0 && cost.uses <= 0,
       rollLeads: rolls,
@@ -526,12 +502,9 @@ export function useActionsDeck({
               },
         applyLabel: applied ? 'Applied' : 'Apply',
         // Never done with its cost unpaid (r4 A1).
-        applyDisabled:
-          !activated || (salvaging ? salvaged === null : roll === null) || applied || applyRouted,
+        applyDisabled: !activated || salvaged === null || applied,
         onApply: () => {
-          if (salvaging) {
-            if (salvaged) doSalvageApply(current, salvaged)
-          } else if (roll) doApply(current, roll)
+          if (salvaged) doSalvageApply(current, salvaged)
         },
         onClear: () => clear(selected)
       },
@@ -552,40 +525,22 @@ export function useActionsDeck({
       applied,
       applyRouted,
       nothingToApply,
-      // A Failure has nothing to apply and nothing to read on: with no Push
-      // open it closes itself, but never over what a Push's Heat Check came to
-      // (a System lost, a Meltdown to confirm) nor on a table of the action's
-      // own, whose row is there to read; any other result stays to be read, closed by Done.
-      // Used, an action that rolls nothing is done: the row says so (r8 A6).
-      closesItself: noRoll
-        ? activated
-          ? playCopy('usedIt')
-          : null
-        : nothingToApply &&
-            !pushOpen &&
-            !pushed &&
-            !pushing &&
-            !meltdown &&
-            !applyRouted &&
-            ownTable === null &&
-            roll?.band === 'failure'
-          ? rolledSays
-          : null,
+      byHand: heals === null ? null : playActionsCopy('nowAddHp', { hp: heals }),
+      // Used, an action that rolls nothing is done: the row says so (r8 A6),
+      // unless it leaves the player something to do by hand, which stays to be read.
+      closesItself: noRoll && activated && heals === null ? playCopy('usedIt') : null,
       progressed: activated || roll !== null || salvageRoll !== null || applied,
       held
     }
   })()
 
-  // The roll changed nothing and nothing can follow it: the card closes, the
-  // Feed line stays, and the row says what it came to (r6 A5).
+  // Used, and nothing can follow it: the card closes and the row says so (r8 A6).
   const closing = resolve.kind === 'resolve' ? resolve.closesItself : null
   const closingRef = resolving?.ref ?? null
-  // biome-ignore lint/correctness/useExhaustiveDependencies: closes once per roll that says so
+  // biome-ignore lint/correctness/useExhaustiveDependencies: closes once per use that says so
   useEffect(() => {
     if (closing === null || closingRef === null) return
-    setDoneKey(closingRef)
-    setDoneSays(closing)
-    close()
+    finish(closingRef, closing)
   }, [closing, closingRef])
 
   return {

@@ -233,6 +233,8 @@ export { toastRoll } from './containers/toastRoll'
 // - `TagItem`, `Tag`, `Tags`, `relation`, `traitTags`: one trait or relation as a
 //   chip (an SRD page's band sets its entity's traits with them; a sheet's
 //   `CLASS | Engineer` is one relation `Tag`, which opens and Peeks it).
+// - `TokenChips`: a contentful Mini's facts and traits as a strip, for a host that
+//   draws the text without the head (Play's open action).
 // - `mentionRef`: the glossary entry a `[[Name]]` names, a trait or a keyword.
 export type { Paint, TagItem } from './entity'
 export {
@@ -244,6 +246,7 @@ export {
   relation,
   Tag,
   Tags,
+  TokenChips,
   traitTags
 } from './entity'
 // THE ENTITY DISPLAY LANGUAGE (docs/design-system/entity-display-language.md):

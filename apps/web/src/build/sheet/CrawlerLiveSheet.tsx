@@ -124,21 +124,13 @@ export function CrawlerLiveSheet({
           })
         }
       : undefined
-  // Pay / Fund / Trade: the economy's dialogs, on the masthead's foot.
+  // Pay / Upgrade / Trade: the economy's dialogs, on the masthead's foot.
   const economyActions: { label: string; dialog: CrawlerEconomyDialog }[] = writes
     ? [
         { label: buildSheetCopy('payUpkeep'), dialog: 'upkeep' },
         ...(upgradeCost === null
           ? []
-          : [
-              {
-                // Full, the pool is spent, not funded.
-                label: buildSheetCopy(
-                  (crawler.upgradePool ?? 0) >= upgradeCost ? 'upgrade' : 'fund'
-                ),
-                dialog: 'upgrade' as const
-              }
-            ]),
+          : [{ label: buildSheetCopy('upgrade'), dialog: 'upgrade' as const }]),
         ...(trading.present ? [{ label: buildSheetCopy('trade'), dialog: 'trade' as const }] : [])
       ]
     : []

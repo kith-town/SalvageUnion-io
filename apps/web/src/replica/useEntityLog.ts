@@ -1,7 +1,8 @@
 /**
  * A unit's history for its sheet's change log (`changeLog.forEntity`): an act
  * on the room the unit lives in (its Game's, or the account room's on the
- * Shelf), asked again whenever the unit's head moves; until the room answers
+ * Shelf), asked again whenever the unit's head moves, and as a room opens where it could
+ * not be asked; until the room answers
  * it is undefined, and a unit the replica does not hold has none.
  */
 
@@ -9,7 +10,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { EntityLogRow } from '../rooms/ops'
 import type { Table } from './replica'
 import { headSeqOf, row, subscribe, TABLES } from './replica'
-import { roomOf } from './roomSocket'
+import { onRoomOpen, roomOf } from './roomSocket'
 
 /** Where the unit is and how far its history goes, or null when the replica does not hold it. */
 function placeOf(table: Table | null, entityId: string): string | null {
@@ -23,18 +24,27 @@ export function useEntityLog(entityType: string, entityId: string): EntityLogRow
   const table = (TABLES as readonly string[]).includes(entityType) ? (entityType as Table) : null
   const place = useSyncExternalStore(subscribe, () => placeOf(table, entityId))
   const [entries, setEntries] = useState<EntityLogRow[] | undefined>(undefined)
+  const [opens, setOpens] = useState(0)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a room that opens is asked again
   useEffect(() => {
     if (place === null) return setEntries([])
     const room = roomOf(place.split('\u0000')[0] || null)
-    if (room === null) return
+    const again = () => onRoomOpen(() => setOpens(n => n + 1))
+    if (room === null) return again()
     let current = true
+    let stop: (() => void) | undefined
     room.act('changeLog.forEntity', { entityId }).then(
       answer => current && setEntries(answer as EntityLogRow[]),
-      () => current && setEntries([])
+      () => {
+        if (!current) return
+        setEntries([])
+        stop = again()
+      }
     )
     return () => {
       current = false
+      stop?.()
     }
-  }, [place, entityId])
+  }, [place, entityId, opens])
   return entries
 }

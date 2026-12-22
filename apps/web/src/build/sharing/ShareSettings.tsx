@@ -26,8 +26,8 @@
 import { publicPath } from 'game-domain/entityKinds'
 import type { CSSProperties } from 'react'
 import { useState } from 'react'
-import { FieldError, Switch } from '../../components/app'
-import { Field, Select, Stack, tokens } from '../../components/index'
+import { Cluster, FieldError, Switch } from '../../components/app'
+import { Button, Field, Select, Stack, tokens } from '../../components/index'
 import { useMe } from '../../lib/account/accountApi'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { useSoftLinkList } from '../../lib/entities'
@@ -54,6 +54,8 @@ type ShareSettingsProps = {
   name?: string
   /** A sheet's container: the Game it is in, or null on the shelf. Unused for a pattern. */
   gameId?: string | null
+  /** Opens the sheet's Move to a Campaign, offered while it is in none. */
+  onMove?: (() => void) | undefined
   /** Injectable clipboard writer for testing. */
   clipboardWriter?: (text: string) => Promise<void>
 }
@@ -85,6 +87,7 @@ function SheetShareSettings({
   appId,
   name,
   gameId = null,
+  onMove,
   clipboardWriter
 }: ShareSettingsProps & { kind: Exclude<ShareKind, 'pattern'> }) {
   const setPublic = useSharingAct<{ kind: string; appId: string; isPublic: boolean }>(
@@ -118,7 +121,7 @@ function SheetShareSettings({
     <Stack gap={12}>
       <WhoCanSee
         name={`share-${kind}-${appId}`}
-        choices={sheetChoices({ inGame, gameName, mediatorOnly: withheld })}
+        choices={sheetChoices({ inGame, gameName, mediatorOnly: withheld, kind })}
         value={busy && asked !== null ? asked : value}
         onChange={next => {
           setAsked(next)
@@ -130,6 +133,14 @@ function SheetShareSettings({
         aside={<p style={QR_NOTE}>{buildSharingCopy('scanToOpenOnAnother')}</p>}
         clipboardWriter={clipboardWriter}
       />
+      {/* The crew's answer is off until it is in a Campaign: the way there. */}
+      {onMove && !inGame && (
+        <Cluster gap={8}>
+          <Button size="compact" onClick={onMove}>
+            {buildSharingCopy('moveToACampaign')}
+          </Button>
+        </Cluster>
+      )}
       {error !== null && <FieldError spaceAbove={8}>{error}</FieldError>}
     </Stack>
   )

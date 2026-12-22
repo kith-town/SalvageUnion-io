@@ -190,19 +190,20 @@ describe('the Cockpit frame', () => {
     }
   })
 
-  test('three columns, each a region: Units over the Feed, Actions, then Crew, Tables and the Rules', async () => {
+  test('three columns, each a region: Units, Actions, then Crew over the Feed, Tables and the Rules', async () => {
     await renderCockpit({ gameId: 'g1', gameName: 'Tenacity' })
     const headings = (name: string) =>
       within(screen.getByRole('region', { name }))
         .getAllByRole('heading')
         .map(h => h.textContent)
-    expect(headings('Units and Feed')).toEqual(expect.arrayContaining(['Units', 'Feed']))
+    expect(headings('Units')).toContain('Units')
+    expect(headings('Units')).not.toContain('Feed')
     expect(headings('Actions')).toContain('Actions')
-    const end = headings('Crew, Tables and Rules')
-    expect(end.slice(0, 2)).toEqual(['Crew', 'Rolls'])
+    const end = headings('Crew, Feed, Tables and Rules')
+    // The Feed under the Crew, in sight without scrolling past the units.
+    expect(end.slice(0, 3)).toEqual(['Crew', 'Feed', 'Rolls'])
     // The Reference closes the column, under the Tables.
-    expect(end.length).toBeGreaterThan(2)
-    expect(end).not.toContain('Feed')
+    expect(end.length).toBeGreaterThan(3)
   })
 
   test('the foot says who play reaches; no tabs from `lg`', async () => {
@@ -244,7 +245,7 @@ describe('below `lg`: the same panes as tabs (play.md §11)', () => {
       // No foot: the tabs take the screen's foot.
       expect(screen.queryByRole('contentinfo')).toBeNull()
       const tabs = within(tabRow('Play')).getAllByRole('tab')
-      expect(tabs.map(t => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rules'])
+      expect(tabs.map(t => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rolls & Rules'])
       const bar = within(screen.getByRole('banner'))
       // The band's crumb names the Game and the phase; the title says who is playing.
       expect(bar.getByText('Tenacity')).toBeTruthy()
@@ -275,7 +276,7 @@ describe('Ctrl+K on Play (r8 A7)', () => {
       await act(async () => {
         window.dispatchEvent(new Event(PLAY_RULES_ASKED))
       })
-      const rules = screen.getByRole('tab', { name: 'Rules' })
+      const rules = screen.getByRole('tab', { name: 'Rolls & Rules' })
       expect(rules.getAttribute('aria-selected')).toBe('true')
       await act(async () => {
         fireEvent.click(screen.getByRole('tab', { name: 'Act' }))
@@ -284,7 +285,9 @@ describe('Ctrl+K on Play (r8 A7)', () => {
       await act(async () => {
         askPlayTable('Critical Injury')
       })
-      expect(screen.getByRole('tab', { name: 'Rules' }).getAttribute('aria-selected')).toBe('true')
+      expect(screen.getByRole('tab', { name: 'Rolls & Rules' }).getAttribute('aria-selected')).toBe(
+        'true'
+      )
     } finally {
       restore()
     }

@@ -93,11 +93,6 @@ export function BackupMenu({ canImport, onResult }: BackupMenuProps) {
   )
   const busy = importFile.pending || exportAll.pending
 
-  function refuse(message: string) {
-    onResult(message)
-    toast.error(message)
-  }
-
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -105,7 +100,7 @@ export function BackupMenu({ canImport, onResult }: BackupMenuProps) {
     const result = await importFile.run(file)
     // Reset the input so the same file can be chosen again.
     if (fileInputRef.current) fileInputRef.current.value = ''
-    if (!result.ok) return refuse(result.error)
+    if (!result.ok) return onResult(result.error)
     const merged = result.value
     const said = importToast(merged)
     // The result is the toast (r5 C12), with the way to the first sheet it
@@ -130,7 +125,7 @@ export function BackupMenu({ canImport, onResult }: BackupMenuProps) {
     onResult(null)
     const result = await exportAll.run()
     if (result.ok) toast.success(buildExportCopy('backupDownloaded'))
-    else refuse(result.error)
+    else onResult(result.error)
   }
 
   return (

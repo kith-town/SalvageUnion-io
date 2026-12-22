@@ -36,12 +36,14 @@
 
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Button, Content, Entity, Stat, TraitProse } from '../components/index'
+import type { EntityModel } from 'salvageunion-reference'
+import { Button, Content, Entity, Stat, TokenChips, TraitProse } from '../components/index'
 import { isReadOnlyAction } from '../lib/rules/actionList'
 import { actionRow } from '../lib/rules/actionRow'
 import { atomsCopy } from '../messages/components-atoms'
 import { playCopy } from '../messages/play'
 import type { ResolveModel } from './actionsDeck.model'
+import { focusActionRow } from './focusActionRow.model'
 import { beatTrack } from './moment.model'
 import { PlayMoment } from './PlayMoment'
 import { PlayResolveSteps } from './PlayResolveSteps'
@@ -69,6 +71,8 @@ type PlayActionRowProps = {
   locked: string | null
   /** Not to be used at all now (a Down Mech's, r6 A7; a Damaged item's): the lock says why, and no Use is offered. */
   unavailable?: boolean
+  /** Its cost cannot be paid (short of AP, EP or Uses): the lock says why, and its Use is off. */
+  short?: boolean
   /** The pilot's crawler Tech Level: an item's action scales with it (Custom Sniper Rifle damage). */
   techLevel?: number | undefined
   /** The Uses it has left and counts from, where it counts them (r4 A2). */
@@ -115,6 +119,11 @@ function RowEffect({ text, name }: { text: string; name: string }) {
   )
 }
 
+/** A beat's own chips: its band already says the type and the Uses left, and its steps the cost. */
+function beatModel(model: EntityModel): EntityModel {
+  return { ...model, traits: model.traits.filter(t => t.name.toLowerCase() !== 'uses') }
+}
+
 /** Why a line is not on hand ("needs Boarded"), as its state chip (C8). */
 export function NeedChip({ need }: { need: string }) {
   return <Stat size="mini" label={need} />
@@ -137,6 +146,7 @@ export function PlayActionRow({
   canWrite,
   locked,
   unavailable = false,
+  short = false,
   techLevel,
   uses = null,
   unpowered = null,
@@ -178,7 +188,7 @@ export function PlayActionRow({
     }
     if (closed && (active === null || active === document.body || !active.isConnected)) {
       // Back on the row; End my turn is the next stop after the list (r8 A7).
-      row?.querySelector<HTMLElement>('.su-play-act__use')?.focus()
+      focusActionRow(row)
     }
   }, [open])
   const away = entry.need !== null
@@ -207,7 +217,8 @@ export function PlayActionRow({
         variant={locked !== null || !canWrite || unpowered !== null ? 'ink' : 'primary'}
         className="su-play-act__use"
         onClick={onUse}
-        disabled={!canWrite || unpowered !== null}
+        disabled={!canWrite || unpowered !== null || short}
+        title={short ? (locked ?? undefined) : undefined}
         aria-label={
           unpowered === null
             ? playCopy('use2', { name: entry.name })
@@ -266,6 +277,8 @@ export function PlayActionRow({
         <span className="su-sr-only" role="status">
           {done ? doneSays : ''}
         </span>
+        {/* What its closed line said: how far, how much, and its traits. */}
+        <TokenChips model={beatModel(model)} context="play" />
         <Content body={model.prose ?? []} />
         {chosen}
         {steps}

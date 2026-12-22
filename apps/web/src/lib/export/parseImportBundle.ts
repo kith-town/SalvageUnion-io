@@ -1,3 +1,4 @@
+import { buildExportCopy } from '../../messages/build-export'
 import { isRecord } from '../isRecord'
 import type { ExportBundle } from '../schemas/exportBundle'
 import { ExportBundleSchema } from '../schemas/exportBundle'
@@ -14,37 +15,30 @@ export class ImportRefused extends Error {
   }
 }
 
+/** The account's own copy (Your account, Download my data): a record to keep, never an import. */
+const isAccountCopy = (raw: unknown): boolean =>
+  isRecord(raw) && !('schemaVersion' in raw) && 'exportedAt' in raw && !('entities' in raw)
+
 /**
- * parseImportBundle — parse and validate a raw JSON string as an ExportBundle.
- *
- * Throws a descriptive `ImportRefused` when:
- *   - The string is not valid JSON.
- *   - schemaVersion is not 2.
- *   - The parsed value does not conform to ExportBundleSchema.
- *
- * On success returns the validated ExportBundle.
+ * A raw JSON string as an ExportBundle. Throws an `ImportRefused` that says, in
+ * one sentence, which file to choose; what was wrong with it is the `cause`.
  */
 export function parseImportBundle(jsonText: string): ExportBundle {
   let raw: unknown
   try {
     raw = JSON.parse(jsonText)
-  } catch (err) {
-    throw new ImportRefused('Import failed: file is not valid JSON.', { cause: err })
+  } catch (cause) {
+    throw new ImportRefused(buildExportCopy('notABackup'), { cause })
   }
-
-  // Check schemaVersion early to give a clearer error before full Zod parse.
-  if (isRecord(raw) && 'schemaVersion' in raw && raw.schemaVersion !== 2) {
+  if (isAccountCopy(raw)) throw new ImportRefused(buildExportCopy('accountCopy'))
+  if (isRecord(raw) && typeof raw.schemaVersion === 'number' && raw.schemaVersion !== 2) {
     throw new ImportRefused(
-      `Import failed: unsupported schemaVersion "${String(raw.schemaVersion)}". This build reads version 2.`
+      buildExportCopy(raw.schemaVersion < 2 ? 'backupTooOld' : 'backupTooNew')
     )
   }
-
   const result = ExportBundleSchema.safeParse(raw)
   if (!result.success) {
-    throw new ImportRefused(
-      `Import failed: bundle does not match expected schema. ${result.error.message}`
-    )
+    throw new ImportRefused(buildExportCopy('notABackup'), { cause: result.error })
   }
-
   return result.data
 }

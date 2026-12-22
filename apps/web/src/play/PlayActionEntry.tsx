@@ -9,8 +9,9 @@
 import { mechHasCondition } from 'game-domain/rules/crewStatus'
 import { mechMaxHeat, resolveChassisRef, resolveGauge } from 'salvageunion-reference/rules'
 import { itemWorks } from '../lib/rules/actionList'
+import { hasCurrencyChoice } from '../lib/rules/actionPatches'
 import { playCopy } from '../messages/play'
-import { actionUsesLeft } from './deckActivation.model'
+import { actionUsesLeft, activationShort, chargedCurrency } from './deckActivation.model'
 import { PlayActionRow } from './PlayActionRow'
 import { PlayDowntimeActionRow } from './PlayDowntimeActionRow'
 import { PlayMountRow } from './PlayMountRow'
@@ -19,7 +20,7 @@ import type { ListEntry } from './playActions.model'
 import { lockReason, NEED_TEXT } from './playActions.model'
 import type { Play } from './situation.model'
 import type { PlayActions } from './usePlayActions'
-import { isDown } from './zeroVital.model'
+import { isDown, mechCanAct } from './zeroVital.model'
 
 /** Pilots carry no Heat: an AP action never meets a cap. */
 const NO_HEAT = { current: 0, cap: Number.MAX_SAFE_INTEGER }
@@ -76,9 +77,26 @@ export function PlayActionEntry({
         !escapes &&
         mech !== null &&
         mechHasCondition(actions.store.get('mech', mech.id) ?? mech, 'Shutdown')
+      const units = {
+        store: actions.store,
+        pilot: actions.pilot,
+        mech: actions.mech,
+        crawler: actions.crawler
+      }
+      const aboard =
+        play.situation !== 'onFoot' &&
+        mech !== null &&
+        mechCanAct(actions.store.get('mech', mech.id) ?? mech)
+      // Its cost, where the pool or its Uses cannot pay it; one that may be
+      // paid in EP or AP says so only once open, by the pool picked there.
+      const short =
+        open || entry.need !== null || hasCurrencyChoice(entry.action.action)
+          ? null
+          : activationShort(units, entry.action, chargedCurrency(entry.action, aboard))
       return (
         <PlayActionRow
           entry={entry}
+          short={short !== null}
           unpowered={mechShut ? playCopy('shutDown') : null}
           resolve={open && resolve.kind === 'resolve' ? resolve : null}
           done={actions.doneKey === entry.key}
@@ -86,20 +104,12 @@ export function PlayActionEntry({
           onUse={() => actions.open(entry.key)}
           canWrite={play.canWrite}
           techLevel={actions.crawlerTechLevel}
-          uses={actionUsesLeft(
-            {
-              store: actions.store,
-              pilot: actions.pilot,
-              mech: actions.mech,
-              crawler: actions.crawler
-            },
-            entry.action
-          )}
+          uses={actionUsesLeft(units, entry.action)}
           locked={
             mechDown
               ? playCopy(mechDestroyed ? 'destroyed' : 'mechDownLock')
               : entry.need === null
-                ? lockReason(entry.action, play.seat.seat.range, heat, actions.closeOnly)
+                ? (short ?? lockReason(entry.action, play.seat.seat.range, heat, actions.closeOnly))
                 : null
           }
           unavailable={mechDown || !itemWorks(entry.action)}

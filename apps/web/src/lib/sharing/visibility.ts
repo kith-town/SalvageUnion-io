@@ -59,6 +59,8 @@ export function sheetChoices(args: {
   gameName: string | null
   /** An NPC in a Game that crews no crawler: its Mediator's alone (`mediatorOnly`). */
   mediatorOnly?: boolean
+  /** What it is: a crawler comes into a Campaign only by its Mediator. */
+  kind?: ShareKind
 }): VisibilityChoice[] {
   const { inGame } = args
   const game = args.gameName ?? libSharingCopy('itsGame')
@@ -98,7 +100,7 @@ export function sheetChoices(args: {
       label: LABEL.game,
       description: inGame
         ? libSharingCopy('sheetGameInGame', { game })
-        : libSharingCopy('sheetGameOnShelf'),
+        : libSharingCopy(args.kind === 'crawler' ? 'crawlerGameOnShelf' : 'sheetGameOnShelf'),
       disabled: !inGame
     },
     {

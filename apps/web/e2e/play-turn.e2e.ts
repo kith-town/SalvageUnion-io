@@ -159,7 +159,7 @@ test('a boarded turn on a 390 × 844 phone: the Act tab, then Rolls', { tag: '@p
   // The Feed is a tab of its own (r8 A5); the roll tables head Rules.
   await tabs.getByRole('tab', { name: 'Feed' }).click()
   await expectOnFeed(page, action)
-  await tabs.getByRole('tab', { name: 'Rules' }).click()
+  await tabs.getByRole('tab', { name: 'Rolls & Rules' }).click()
   expect(await findSearchWidths(page), 'Rules tab searches narrower than their line').toEqual([])
 
   // The tabs fit the screen: only the open pane scrolls.

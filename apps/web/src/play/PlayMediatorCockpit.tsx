@@ -205,8 +205,9 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
       <MediatorTablesAndFeed
         mediator={mediator}
         side={side}
-        // The Opposition tab holds them on a phone; Downtime takes that tab.
-        notes={wide || running}
+        // From `lg` the Plan holds them, so the Rolls keep their place; on a
+        // phone the Opposition tab does, but while Downtime takes that tab.
+        notes={!wide && running}
         actions={
           <Toggle size="compact" pressed={privately} onClick={togglePrivately}>
             {playCopy('privateRolls')}
@@ -220,9 +221,12 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
     rules: <SrdExplorer fold="closed" />,
     // The session plan and Game notes from Prep, beside the board (r6 B7); a phone opens them from the ⋯.
     plan: (
-      <Suspense fallback={null}>
-        <MediatorPlan gameId={mediator.gameId} canWrite={mediator.canWrite} />
-      </Suspense>
+      <>
+        <RunningNotes mediator={mediator} />
+        <Suspense fallback={null}>
+          <MediatorPlan gameId={mediator.gameId} canWrite={mediator.canWrite} />
+        </Suspense>
+      </>
     ),
     propose: (
       <PlayMediatorProposeSection

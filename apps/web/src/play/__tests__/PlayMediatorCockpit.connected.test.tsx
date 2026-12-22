@@ -1750,7 +1750,7 @@ describe('from `lg`: the Mediator’s jumps and notes', () => {
     expect(within(plan).getByLabelText('Campaign notes')).toBeTruthy()
   })
 
-  test('the skip links come before everything else on the screen, and Notes head the end column', async () => {
+  test('the skip links come before everything else on the screen, and Notes sit with the Plan, never over the Rolls', async () => {
     await renderCockpit({
       'mediator.running': {
         encounterId: 'enc-1',
@@ -1766,8 +1766,9 @@ describe('from `lg`: the Mediator’s jumps and notes', () => {
     await click(screen.getByRole('link', { name: 'Skip to Rolls' }))
     const pane = document.activeElement as HTMLElement
     expect(within(pane).getByRole('heading', { name: 'Rolls' })).toBeTruthy()
-    // From `lg` the Notes stay in the end column, above the Rolls.
-    expect(within(pane).getByRole('heading', { name: 'Notes' })).toBeTruthy()
+    // From `lg` the Notes are the Plan's, so the Rolls keep their place (GM-5).
+    expect(within(pane).queryByRole('heading', { name: 'Notes' })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Notes' })).toBeTruthy()
     expect(
       within(screen.getByRole('region', { name: 'Opposition' })).queryByRole('heading', {
         name: 'Notes'

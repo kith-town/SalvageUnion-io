@@ -197,7 +197,7 @@ describe('the model', () => {
       'Act',
       'Crew',
       'Feed',
-      'Rules'
+      'Rolls & Rules'
     ])
   })
 
@@ -277,7 +277,7 @@ describe('the tabs', () => {
   test('Act, Crew, Feed, Rules along the foot; Act opens first (r8 A5)', async () => {
     await renderPhone({ situation: 'boarded' })
     const tabs = within(tabRow('Play')).getAllByRole('tab')
-    expect(tabs.map(t => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rules'])
+    expect(tabs.map(t => t.textContent)).toEqual(['Act', 'Crew', 'Feed', 'Rolls & Rules'])
     expect(tab('Act').getAttribute('aria-selected')).toBe('true')
     expect(within(openPanel()).getByRole('group', { name: 'Filter actions by type' })).toBeTruthy()
   })
@@ -297,8 +297,8 @@ describe('the tabs', () => {
     await click(tab('Crew'))
     expect(within(openPanel()).getByRole('heading', { name: 'Crew' })).toBeTruthy()
 
-    await click(tab('Rules'))
-    expect(tab('Rules').getAttribute('aria-selected')).toBe('true')
+    await click(tab('Rolls & Rules'))
+    expect(tab('Rolls & Rules').getAttribute('aria-selected')).toBe('true')
     expect(openPanel().id).toMatch(/-pane-rules$/)
     // The roll tables head the Rules (r8 A5).
     expect(within(openPanel()).getAllByRole('heading', { level: 2 })[0]?.textContent).toBe('Rolls')
@@ -325,7 +325,7 @@ describe('the tabs', () => {
   test('solo: no Crew tab', async () => {
     await renderPhone({ situation: 'onFoot', solo: true })
     const tabs = within(tabRow('Play')).getAllByRole('tab')
-    expect(tabs.map(t => t.textContent)).toEqual(['Act', 'Feed', 'Rules'])
+    expect(tabs.map(t => t.textContent)).toEqual(['Act', 'Feed', 'Rolls & Rules'])
   })
 })
 

@@ -24,6 +24,7 @@ export const buildSharingCopy = messages({
   shareOnReference: 'Share on the Reference',
   shareOnReferenceHint:
     'Shows it on its chassis’s page, in a Homebrew section beneath the book’s patterns, and on the Homebrew page, credited to you.',
+  moveToACampaign: 'Move to a Campaign…',
   shareNotSaved: 'That could not be saved. Try again.',
   shareCouldNotLoad: 'Sharing could not load. Close this and try again.',
   couldNotCopy: 'Could not copy. Select the link and copy it manually.'

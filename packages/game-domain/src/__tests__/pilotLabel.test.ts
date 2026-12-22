@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { pilotCallsign, pilotLabel, pilotLabelOf } from '../pilotLabel'
+import { callsignPatch, pilotCallsign, pilotLabel, pilotLabelOf } from '../pilotLabel'
 
 /** A pilot's one name everywhere: the callsign (glossary §14, r8 F1). */
 describe('pilotLabel', () => {
@@ -25,5 +25,15 @@ describe('pilotCallsign', () => {
     expect(pilotCallsign({ callsign: 'GHOST', name: 'Mara Voss' })).toBe('GHOST')
     expect(pilotCallsign({ callsign: '', name: 'Mara Voss' })).toBe('Mara Voss')
     expect(pilotCallsign({})).toBe('Pilot')
+  })
+})
+
+test('a new callsign takes the name with it only while the two match (UX audit 53)', () => {
+  expect(callsignPatch({ callsign: 'Tess', name: 'Tess' }, 'Rusty')).toEqual({
+    callsign: 'Rusty',
+    name: 'Rusty'
+  })
+  expect(callsignPatch({ callsign: 'Ghost', name: 'Yara Voss' }, 'Wraith')).toEqual({
+    callsign: 'Wraith'
   })
 })

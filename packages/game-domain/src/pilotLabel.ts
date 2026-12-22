@@ -29,3 +29,16 @@ export function pilotLabel(pilot: Named | null | undefined): string {
 export function pilotCallsign(pilot: Named | null | undefined): string {
   return pilotLabel(pilot)
 }
+
+/**
+ * What a new callsign writes. A name left blank was stored as the callsign, so
+ * while the two still match both change: else the old callsign stays behind as
+ * the "real name" (UX audit 53).
+ */
+export function callsignPatch(
+  pilot: { callsign?: string; name?: string },
+  callsign: string
+): { callsign: string; name?: string } {
+  const matched = (pilot.name ?? '').trim().toLowerCase() === pilotCallsign(pilot).toLowerCase()
+  return matched ? { callsign, name: callsign } : { callsign }
+}
