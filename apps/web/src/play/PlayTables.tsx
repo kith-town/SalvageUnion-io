@@ -275,8 +275,7 @@ function TableMinis({
             name={name}
             toggle={{
               pressed: open === name,
-              onToggle: () => onPick(name),
-              dim: open !== null && open !== name
+              onToggle: () => onPick(name)
             }}
           />
         </li>

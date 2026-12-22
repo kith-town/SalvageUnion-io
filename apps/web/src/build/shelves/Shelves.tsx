@@ -52,6 +52,7 @@ import { lazy, Suspense, useContext, useState } from 'react'
 import { PageShell, RosterSkeleton, RuleBreakMark } from '../../components/app'
 import type { HeaderMenuItem } from '../../components/index'
 import { Button, ChapterBand, HeaderMenu, toast } from '../../components/index'
+import { PilotFace } from '../../components/shared/PilotFace'
 import { useConfirm } from '../../components/shared/useConfirm'
 import { useGo } from '../../components/shared/useGo'
 import { Tagline } from '../../components/Tagline'
@@ -516,6 +517,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
                     id: p.id,
                     name,
                     href: `/pilots/${p.id}`,
+                    face: <PilotFace photo={p.photo} classRef={p.classRef} />,
                     // On a phone its mech rides under the name (the column is hidden).
                     under: underWith(linkChip(sharedByLink, p.id), flies),
                     cells: [

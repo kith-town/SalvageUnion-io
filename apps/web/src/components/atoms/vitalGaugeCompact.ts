@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { borderWidth, font, fontSize, radius, space, weight } from '../../design/tokens'
+import { borderWidth, color, font, fontSize, radius, space, weight } from '../../design/tokens'
 
 /** VitalGauge's compact-form style objects (one row of pips under a caption). */
 
@@ -12,6 +12,8 @@ export const C_READOUT = {
   flexDirection: 'column',
   gap: space[4]
 } satisfies CSSProperties
+/** A live gauge's: room under its large number. */
+export const C_READOUT_LIVE = { ...C_READOUT, gap: space[8] } satisfies CSSProperties
 export const C_HEAD = {
   display: 'flex',
   alignItems: 'baseline',
@@ -27,6 +29,17 @@ export const C_VALUE = {
   fontSize: fontSize.caption,
   fontWeight: weight.bold,
   lineHeight: 1
+} satisfies CSSProperties
+/** A live gauge's value: the number large, its max small beside it (§2.1). */
+export const C_VALUE_LIVE = {
+  ...C_VALUE,
+  fontSize: fontSize.title,
+  fontWeight: weight.extrabold
+} satisfies CSSProperties
+export const C_MAX_LIVE = {
+  color: color.ink75,
+  fontSize: fontSize.caption,
+  fontWeight: weight.bold
 } satisfies CSSProperties
 export const C_ROWS = {
   display: 'flex',

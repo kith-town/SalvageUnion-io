@@ -1,24 +1,23 @@
 /**
- * GameRoster — a Game's crew on its page in Play: one list, read at a glance
- * before you sit down.
+ * GameRoster — a Game's crew on its page in Play, read at a glance before you
+ * sit down.
  *
  * ## Play lists the crew; Build keeps it
  *
- * Play only plays (ADR-052 §3), so the
- * crew here is not a second Training Bay. There is no create, no pattern and
- * no copy: each row opens its unit's sheet in Build, and the head
- * links out to Build for the rest — **+ New Pilot** (Build's own wizard,
- * started for this Game, `/pilots/new?game=<id>`, ADR-052 §3), the table
- * runner's **+ New Crawler** while the Game has none. Moving a unit in or out
- * is its ⋯ menu's, in the Training Bay, one tab away (ADR-066).
+ * Play only plays (ADR-052 §3), so the crew here is not a second Training Bay.
+ * There is no pattern and no copy: a unit's name opens its sheet in Build, and
+ * the ways to grow the crew are links to Build's wizards, started for this Game
+ * (`/pilots/new?game=<id>`): **+ New Pilot** in the empty slot after the last
+ * pilot, **+ New Mech**, and the table runner's **+ New Crawler** while the
+ * Game has none.
  *
- * ## One list, the crawler first
+ * ## The pilots lead
  *
- * The crawler (★ Primary first), then the pilots, each with its seat (its HP)
- * and the mech assigned to it as a linked Mini, then the mechs, each its own
- * row so an unassigned one can be picked up; an assigned mech a pilot flies
- * rides its pilot's row only. Yours lead each kind; a seal says whose a row is (`OwnerSeal`),
- * an UNASSIGNED seal assigning it to you. The head counts the seats.
+ * A plate each (`CrewPlate`): their picture, their HP and the vitals of the mech
+ * they fly. Then one Ledger: the mechs nobody flies, each its own row so it can
+ * be picked up, and the crawler (★ Primary first). Yours lead each kind; a seal
+ * says whose one is (`OwnerSeal`), an UNASSIGNED seal assigning it to you. The
+ * head counts the seats.
  *
  * ## What stays here
  *
@@ -77,6 +76,7 @@ import { useUnits } from '../../replica/units'
 import { useTableRead } from '../../replica/useTable'
 import { AddFromTrainingBay } from './AddFromTrainingBay'
 import { AssignToPilot } from './AssignToPilot'
+import { CrewPlate, CrewSlot } from './CrewPlate'
 import { crawlerVitals, readCrawler } from './crawlerReading.model'
 import { OwnerSeal } from './OwnerSeal'
 import type { SeatRow } from './seatRows.model'
@@ -370,7 +370,6 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     // rides the unit's quiet line (`su-open__phone-only`, r4 B8).
     { key: 'who', label: playGamesCopy('member'), kind: 'text' },
     { key: 'tl', label: playGamesCopy('tl'), title: playGamesCopy('techLevel') },
-    { key: 'hp', label: 'HP', phone: true },
     { key: 'sp', label: 'SP', phone: true },
     { key: 'ep', label: 'EP' },
     { key: 'heat', label: 'Heat' }
@@ -383,46 +382,48 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     row.kind === 'pilot' && typeof row.body.classRef === 'string'
       ? (resolveClass(row.body.classRef)?.name ?? '')
       : ''
-  function manifestRow(row: RosterRow): LedgerRow {
-    const chips = rowChips(row)
-    const linked = chips.linked?.[0]
-    const mech = linked?.readings ?? []
-    const mechOf = (label: string) => mech.find(reading => reading.label === label)?.value ?? ''
-    const tl = readingOf(chips, 'TL') || mechOf('TL')
+  /** A pilot's Class, then where they are: aboard, or on foot, the Mech parked. */
+  function wearsOf(row: RosterRow, mech: string | undefined): string {
     const ids = [row.serverId, row.appId, row.localId]
     const at = seated?.find(one => ids.includes(one.pilotId))
     const where =
-      linked?.name === undefined
-        ? ''
-        : seated === undefined
-          ? linked.name
-          : at?.mount.kind === 'boarded'
-            ? playGamesCopy('aboardMech', { mech: linked.name })
-            : playGamesCopy('mechParked', { mech: linked.name })
-    const wears = [classNameOf(row), where].filter(Boolean).join(' · ')
+      mech === undefined || seated === undefined
+        ? (mech ?? '')
+        : playGamesCopy(at?.mount.kind === 'boarded' ? 'aboardMech' : 'mechParked', { mech })
+    return [classNameOf(row), where].filter(Boolean).join(' · ')
+  }
+  function plate(row: RosterRow) {
+    const chips = rowChips(row)
+    const linked = chips.linked?.[0]
+    return (
+      <li key={row.serverId}>
+        <CrewPlate
+          row={row}
+          wears={wearsOf(row, linked?.name)}
+          readings={[...(chips.readings ?? []), ...(linked?.readings ?? [])]}
+          menu={rowMenu(row)}
+          disabled={busy}
+          onAssign={() => rowActions.assignSelf(row)}
+        />
+      </li>
+    )
+  }
+  function manifestRow(row: RosterRow): LedgerRow {
+    const chips = rowChips(row)
+    const tl = readingOf(chips, 'TL')
     // Who holds it, kept beside the name where a phone drops the Member column (r4 B8).
     const holder =
       row.kind !== 'crawler' && row.owner != null && !row.owner.unassigned ? row.owner.label : null
     return {
       id: row.serverId,
-      // A pilot's callsign, then their name (`pilotLabel`, in `ownableRows`).
       name: row.name,
       href: rosterSheetHref(row),
-      // A pilot's line wears their Class, then where they are: aboard, or on foot, the Mech parked.
-      meta:
-        wears === '' && holder === null ? undefined : (
-          <>
-            {wears}
-            {holder !== null && (
-              <span className="su-open__phone-only">{wears === '' ? holder : ` · ${holder}`}</span>
-            )}
-          </>
-        ),
+      meta: holder === null ? undefined : <span className="su-open__phone-only">{holder}</span>,
       stamp: (
         <>
           {row.primary && <Stat size="mini" label={playGamesCopy('primary')} />}
           {/* A unit at 0 SP or 0 HP says Down and what it needs (r6 C6). */}
-          <UnitDown readings={[...(chips.readings ?? []), ...mech]} />
+          <UnitDown readings={chips.readings} />
           {/* A free one's seal is its Assign to me button: a row of yours says
               Mine in its Member column, once (R59). */}
           {row.owner?.unassigned && (
@@ -453,10 +454,9 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
           </span>
         ),
         tl === '' ? '' : <TechLevel key="tl" level={tl} />,
-        readingOf(chips, 'HP'),
-        readingOf(chips, 'SP') || mechOf('SP'),
-        readingOf(chips, 'EP') || mechOf('EP'),
-        readingOf(chips, 'Heat') || mechOf('Heat')
+        readingOf(chips, 'SP'),
+        readingOf(chips, 'EP'),
+        readingOf(chips, 'Heat')
       ]
     }
   }
@@ -468,13 +468,22 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   }
   const loading = listing === undefined || members === undefined
 
+  // The empty place after the last pilot is the way to fill it.
+  const slot = caps.canAddCrew && (
+    <CrewSlot
+      words={playGamesCopy(
+        pilots.length + mechs.length + crawlers.length === 0
+          ? 'nobodyHasBroughtAUnit'
+          : 'roomForAPilot'
+      )}
+    >
+      <Button href={newInGameHref('/pilots/new', gameId)} variant="default" size="compact">
+        {playGamesCopy('newPilot')}
+      </Button>
+    </CrewSlot>
+  )
   const newButtons = (
     <>
-      {caps.canAddCrew && (
-        <Button href={newInGameHref('/pilots/new', gameId)} variant="default" size="compact">
-          {playGamesCopy('newPilot')}
-        </Button>
-      )}
       {caps.canAddCrew && (
         <Button href={newInGameHref('/mechs/new', gameId)} variant="default" size="compact">
           {playGamesCopy('newMech')}
@@ -506,56 +515,67 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
 
   return (
     <>
-      {loading ? (
-        <SlabSection as="h2" id="crew-heading" title={playGamesCopy('crew')} actions={newButtons}>
-          <RosterSkeleton label={playGamesCopy('theCrew')} />
-        </SlabSection>
-      ) : (
-        // The crew manifest IS the section
-        // — its head is the label on the rule, with the seats on it and the
-        // column labels at its end, so the "+ New…" buttons follow the rows on
-        // their own line: the crew leads, the way to grow it under it (the
-        // page's one rust button stays the band's).
-        <div className="su-play-crew">
-          <Ledger
-            open
-            as="h2"
-            title={playGamesCopy('crew')}
-            {...(seats !== null && seats.total > 0
-              ? {
-                  tally: {
-                    label: playGamesCopy('seats'),
-                    value: seats.claimed,
-                    max: seats.total,
-                    title: playGamesCopy('seatsMeans', {
-                      claimed: seats.claimed,
-                      total: seats.total
-                    })
-                  }
-                }
-              : {})}
-            lead={note}
-            columns={MANIFEST}
-            groups={[
-              { key: 'pilots', rows: [...ordered(pilots).map(manifestRow)] },
-              {
-                key: 'mechs',
-                label: playGamesCopy('mechsGroup'),
-                rows: ordered(mechs).map(manifestRow)
-              },
-              {
-                key: 'crawlers',
-                label: playGamesCopy('crawlerGroup'),
-                rows: [...ordered(crawlers).map(manifestRow)]
+      <SlabSection
+        as="h2"
+        id="crew-heading"
+        title={playGamesCopy('crew')}
+        {...(seats !== null && seats.total > 0
+          ? {
+              count: {
+                label: playGamesCopy('seats'),
+                value: seats.claimed,
+                max: seats.total,
+                title: playGamesCopy('seatsMeans', { claimed: seats.claimed, total: seats.total })
               }
-            ]}
-            empty={playGamesCopy('nobodyHasBroughtAUnit')}
-          />
-          <div className="su-open__controls" id={ADD_CREW_ANCHOR}>
-            {newButtons}
+            }
+          : {})}
+      >
+        {loading ? (
+          <RosterSkeleton label={playGamesCopy('theCrew')} />
+        ) : (
+          // The pilots lead, a plate each, then the mechs nobody flies and the
+          // crawler as lines, and under them the ways to grow the crew (the
+          // page's one rust button stays the band's).
+          <div className="su-play-crew">
+            {note}
+            {(pilots.length > 0 || slot) && (
+              <ul className="su-grid su-crew-plates">
+                {ordered(pilots).map(plate)}
+                {slot && <li>{slot}</li>}
+              </ul>
+            )}
+            {mechs.length + crawlers.length > 0 && (
+              <Ledger
+                open
+                as="h3"
+                title={playGamesCopy(
+                  mechs.length === 0
+                    ? 'crawlerGroup'
+                    : crawlers.length === 0
+                      ? 'mechsGroup'
+                      : 'mechsAndCrawler'
+                )}
+                columns={MANIFEST}
+                groups={[
+                  {
+                    key: 'mechs',
+                    ...(crawlers.length > 0 ? { label: playGamesCopy('mechsGroup') } : {}),
+                    rows: ordered(mechs).map(manifestRow)
+                  },
+                  {
+                    key: 'crawlers',
+                    ...(mechs.length > 0 ? { label: playGamesCopy('crawlerGroup') } : {}),
+                    rows: ordered(crawlers).map(manifestRow)
+                  }
+                ]}
+              />
+            )}
+            <div className="su-open__controls" id={ADD_CREW_ANCHOR}>
+              {newButtons}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </SlabSection>
 
       <AssignToPilot gameId={gameId} mech={pairing} onClose={() => setPairing(null)} />
       {meching !== null && (

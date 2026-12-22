@@ -13,7 +13,7 @@ const COLS = cn('su-roll__cols', capsLabel({ tracking: 'snug' }))
 const TITLE = cn('su-roll__title', capsLabel())
 const STAMP = cn('su-roll__stamp su-roll__roll', capsLabel())
 const LABEL = cn('su-roll__label', capsLabel())
-const TAG = cn('su-roll__tag', capsLabel({ weight: 'inherit' }))
+const TAG = cn('su-roll__tag', 'su-sr-only')
 
 /**
  * RollTableInstrument — THE roll table, wherever one is drawn (hard rule R8,
@@ -35,9 +35,10 @@ const TAG = cn('su-roll__tag', capsLabel({ weight: 'inherit' }))
  * - The BANDS: banded d20 rows in the SURFACE TONE (`tone`, the colour of the
  *   page or guide the table sits on): paper, then the tone's band
  *   (`rollBandColor`), in turn; a surface with no tone bands in cream. The
- *   rolled row is set in ink with a "Rolled N" pennant pinned to its top right
- *   corner, over the row rather than in its flow, so rolling never changes the
- *   row's height; the same mark whatever the outcome (ruleset §3.4). The other
+ *   rolled row is set in ink, the number rolled large in its range cell over
+ *   the range, in the room the row already has, and its outcome keeps its size,
+ *   so rolling never changes the row's height; the mark is the same whatever the
+ *   outcome (ruleset §3.4). The other
  *   rows keep their ink, so every band reads at full contrast.
  * - A COLUMNS table (Callsign, a d20 × d20) is the same instrument: its rows
  *   banded the same way, the columns' ranges across an ink head and the entry
@@ -147,7 +148,7 @@ export function RollTableInstrument({
     const all = Array.from(root.current?.querySelectorAll('[aria-current="true"]') ?? [])
     return all.find(at => at.getClientRects().length > 0) ?? all[0]
   }
-  // A row's text carries its pennant, "Rolled N", so a new roll reads anew.
+  // A row's text carries its reading, "Rolled N", so a new roll reads anew.
   const markOf = (at: Element | null | undefined) => at?.textContent ?? ''
   useEffect(() => {
     if (!reveal.current) return
@@ -328,7 +329,19 @@ function Bands({ id, name, table }: { id?: string; name: string; table: BandsTab
                 // side by side never share a fill.
                 style={rowFill(at + side, marked)}
               >
-                <span className="su-roll__range">{rollRangeLabel(row.key)}</span>
+                <span className="su-roll__range">
+                  {marked ? (
+                    <>
+                      <span className={TAG}>{compositionsCopy('rolled', { roll: mark.roll })}</span>
+                      <span className="su-roll__reading" aria-hidden="true">
+                        {mark.roll}
+                      </span>
+                      <span className="su-roll__within">{rollRangeLabel(row.key)}</span>
+                    </>
+                  ) : (
+                    rollRangeLabel(row.key)
+                  )}
+                </span>
                 <div className="su-roll__body">
                   {row.label && (
                     <div className="su-roll__head">
@@ -336,10 +349,6 @@ function Bands({ id, name, table }: { id?: string; name: string; table: BandsTab
                     </div>
                   )}
                   <span className="su-roll__value">{row.value}</span>
-                  {/* Pinned to the corner, out of the flow: the row keeps its height. */}
-                  {marked && (
-                    <span className={TAG}>{compositionsCopy('rolled', { roll: mark.roll })}</span>
-                  )}
                 </div>
               </li>
             )

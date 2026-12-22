@@ -233,7 +233,8 @@
   min-width: 0;
 }
 
-.su-mini-grid > li:last-child {
+.su-mini-grid > li:last-child,
+.su-mini-grid > li:has(> .su-roll-choice) {
   margin-bottom: 0;
 }
 

@@ -102,12 +102,100 @@
   user-select: all;
 }
 
-/* The crew's "+ New…" buttons follow its rows: the crew leads (`GameRoster`). */
+/* The crew's "+ New…" buttons follow it: the crew leads (`GameRoster`). */
 .su-play-crew {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-12);
   min-width: 0;
+}
+
+/* The crew's pilots, a plate each (`CrewPlate`), and the empty place after them,
+   on the item grid (`.su-grid`). */
+.su-crew-plates {
+  --su-grid-gap: var(--space-12);
+  --su-grid-max: 2;
+  --su-grid-min: 22rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.su-crew-plates > li {
+  display: grid;
+}
+
+/* The picture fills the plate's left, never setting its height. */
+.su-crew-plate .su-crew-plate__body {
+  align-items: stretch;
+  flex-direction: row;
+  gap: 0;
+  min-height: 7.5rem;
+}
+
+.su-pilot-portrait {
+  border-inline-end: var(--bw-hairline) solid var(--color-ink-20);
+  flex: 0 0 6.5rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.su-pilot-portrait > img {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: top;
+  position: absolute;
+  width: 100%;
+}
+
+/* The owner's chip: a long account name is cut with an ellipsis (the whole
+   name is its tooltip), so it never squeezes the pilot's name off the band. */
+.su-crew-plate__who {
+  max-width: min(9rem, 100%);
+}
+
+.su-crew-plate__who > .su-stat-plate--label {
+  align-content: center;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.su-crew-plate__facts {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-8);
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--space-8) var(--space-12) var(--space-12);
+}
+
+.su-crew-plate__line {
+  align-items: center;
+  display: flex;
+  gap: var(--space-8);
+  justify-content: space-between;
+}
+
+.su-crew-plate__vitals {
+  --su-grid-gap: var(--space-16);
+  --su-grid-max: 2;
+  --su-grid-min: 4.5rem;
+  --su-grid-row-gap: var(--space-8);
+}
+
+/* An empty slot is dashed (ruleset §3.9). */
+.su-crew-slot {
+  align-items: center;
+  border: var(--bw-chrome) dashed var(--color-ink-40);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  justify-content: center;
+  padding: var(--space-16) var(--space-12);
+  text-align: center;
 }
 
 /* The crew's Member cell: an account name is one line at most 14rem, cut

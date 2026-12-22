@@ -28,8 +28,7 @@
   min-width: 0;
   --su-roll-band: color-mix(in srgb, var(--su-kind, var(--color-ink)) 26%, var(--color-paper));
   --su-roll-range: 4rem;
-  /* The rolled pennant's width, kept clear beside a row that has no label line. */
-  --su-roll-tag-room: 6.5rem;
+  --su-roll-reading-size: var(--text-display-lg);
 }
 
 .su-roll[data-size='compact'] {
@@ -247,42 +246,30 @@
   line-height: 1.45;
 }
 
-/* The rolled row is set in ink, its range cell and pennant on paper. The
-   pennant is pinned to the row's right edge on its first line (the label's,
-   whose right is empty), out of the flow, so a labelled row keeps exactly its
-   unrolled height and the outcome under it is never covered. A row with no
-   label gives the pennant its width beside the text instead. */
+/* The rolled row is set in ink, and its range cell is the reading: the number
+   rolled, large, over the range it fell in. Each fits the room its row already
+   has, and the outcome keeps its size, so rolling moves nothing under it. */
 .su-roll__row[data-rolled] {
   color: var(--color-paper);
 }
 
-.su-roll__row[data-rolled] .su-roll__range {
-  background-color: var(--color-paper);
+.su-roll__reading {
+  font-size: var(--su-roll-reading-size);
 }
 
-.su-roll__tag {
-  background-color: var(--color-paper);
-  clip-path: polygon(18% 0, 100% 0, 100% 100%, 18% 100%, 0 50%);
-  color: var(--color-ink);
-  flex: none;
-  font-size: var(--text-caption);
-  font-weight: var(--font-weight-extrabold);
-  line-height: 1.1;
-  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-12);
-  position: absolute;
-  right: 0;
-  top: var(--space-6);
-  white-space: nowrap;
+.su-roll__within {
+  color: var(--color-paper-85);
+  font-size: var(--text-chip);
+  font-weight: var(--font-weight-semibold);
 }
 
-.su-roll__row[data-rolled] .su-roll__body:not(:has(.su-roll__head)) {
-  padding-inline-end: var(--su-roll-tag-room);
+/* A row of one line has room for the title's size, and no second line. */
+.su-roll__row:not(:has(.su-roll__head)) {
+  --su-roll-reading-size: var(--text-title);
 }
 
-/* A label as long as its line (a narrow column's "Catastrophic Damage") wraps
-   before the pennant, never under it. */
-.su-roll__row[data-rolled] .su-roll__head {
-  padding-inline-end: calc(var(--su-roll-tag-room) - var(--space-12));
+.su-roll__row:not(:has(.su-roll__head)) .su-roll__within {
+  display: none;
 }
 
 .su-roll .su-roll__bar {
@@ -322,6 +309,16 @@
   color: inherit;
   justify-content: flex-end;
   padding-right: var(--space-12);
+}
+
+/* The reading: two lines on one right edge, centred in the row. */
+.su-roll .su-roll__row[data-rolled] .su-roll__range {
+  align-content: center;
+  align-items: normal;
+  display: grid;
+  justify-content: normal;
+  justify-items: end;
+  line-height: 1;
 }
 
 /* A grid roll table's (a d20 by d20 matrix's) column heads are a lighter band

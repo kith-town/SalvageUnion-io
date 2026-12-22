@@ -729,20 +729,18 @@ describe('the seats, on the Pilots rows', () => {
       }
     })
 
-    const crew = screen.getByRole('table', { name: 'Crew' })
-    const line = (name: string) =>
-      within(crew).getByRole('link', { name }).closest('tr') as HTMLElement
-    const cells = (row: HTMLElement) => [...row.querySelectorAll('td')].map(td => td.textContent)
-    // A pilot's line: the mech they are in beside their name, its Tech Level
-    // in the TL column, their HP in the HP column.
-    const pickle = line('Pickle')
+    const crew = screen.getByRole('region', { name: 'Crew' })
+    const plate = (name: string) => within(crew).getByRole('region', { name })
+    // A pilot's plate: the mech they are in, its Tech Level, their HP.
+    const pickle = plate('Pickle')
     // r7 C9 (MD7-07): where the Pilot is, as Mediate reads the seat: not boarded, on foot.
-    expect(pickle.querySelector('th')?.textContent).toContain('on foot · Spectrum parked')
-    expect(cells(pickle).slice(1, 3)).toEqual(['2', '4/10'])
+    expect(pickle.textContent).toContain('on foot · Spectrum parked')
+    expect(pickle.querySelector('.su-crew-plate__line')?.textContent).toMatch(/2$/)
+    expect(within(pickle).getByRole('img', { name: 'HP 4 of 10' })).toBeTruthy()
     // A piloted mech rides its pilot's line only, never a line of its own.
     expect(drawnText(crew).split('Spectrum')).toHaveLength(2)
     // An absent current HP is full.
-    expect(cells(line('Hotdog'))[2]).toBe('8/8')
+    expect(within(plate('Hotdog')).getByRole('img', { name: 'HP 8 of 8' })).toBeTruthy()
     // The head's tally says what it counts (r5 B14): `1/2 ASSIGNED`.
     expect(crew.querySelector('.su-rule-head__tally')?.textContent).toBe('1/2Assigned')
     expect(crew.querySelector('.su-rule-head__tally')?.getAttribute('title')).toBe(
@@ -764,7 +762,7 @@ describe('a free pair, as a template’s arrive', () => {
 
   test('the mech is listed on its pilot’s line only, not under Mechs with no Pilot', async () => {
     await renderHub({ 'games.listing': pair(null) })
-    const crew = screen.getByRole('table', { name: 'Crew' })
+    const crew = screen.getByRole('region', { name: 'Crew' })
     expect(drawnText(crew)).toContain('Mule')
     expect(drawnText(crew).split('Mule')).toHaveLength(2)
     expect(within(crew).queryByText('Mechs with no Pilot')).toBeNull()
@@ -775,16 +773,15 @@ describe('a free pair, as a template’s arrive', () => {
       'games.listing': pair(null),
       'seats.forGame': [{ pilotId: 'p2', mount: { kind: 'boarded', mechId: 'a-m2' } }]
     })
-    expect(drawnText(screen.getByRole('table', { name: 'Crew' }))).toContain('aboard Mule')
+    expect(drawnText(screen.getByRole('region', { name: 'Crew' }))).toContain('aboard Mule')
   })
 
   // r8 C5 (LG8-09): taken by another player, it leaves its old Pilot's line.
   test('held apart from its pilot, the mech keeps a line of its own, and only that', async () => {
     await renderHub({ 'games.listing': pair('u2') })
-    const crew = screen.getByRole('table', { name: 'Crew' })
+    const crew = screen.getByRole('region', { name: 'Crew' })
     expect(drawnText(crew).split('Mule')).toHaveLength(2)
-    const hotdog = within(crew).getByText('Hotdog').closest('tr')
-    expect(hotdog === null ? '' : drawnText(hotdog as HTMLElement)).not.toContain('Mule')
+    expect(drawnText(within(crew).getByRole('region', { name: 'Hotdog' }))).not.toContain('Mule')
   })
 })
 
@@ -933,11 +930,11 @@ describe('who plays whom', () => {
       li.textContent?.includes('Beefcake')
     )
     expect(beefcake?.textContent).toContain('Pickle')
-    // The crew line wears its Class, and its Member column names who holds it.
-    const crew = screen.getByRole('table', { name: 'Crew' })
+    // The crew plate wears its Class, and names who holds it.
+    const crew = screen.getByRole('region', { name: 'Crew' })
     expect(drawnText(crew)).toContain('Hacker')
-    const pickle = within(crew).getByRole('link', { name: 'Pickle' }).closest('tr')
-    expect(pickle?.querySelector('td')?.textContent).toBe('Beefcake')
+    const pickle = within(crew).getByRole('region', { name: 'Pickle' })
+    expect(within(pickle).getByText('Beefcake')).toBeTruthy()
   })
 })
 
@@ -1368,7 +1365,7 @@ describe('Kith (ADR-070)', () => {
     // Another tab still reads the Kith side (a seated player's Kith seat is kept), and shows none of it.
     kithReads = 0
     await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } }, 'crew')
-    await screen.findByRole('table', { name: 'Crew' })
+    await screen.findByRole('region', { name: 'Crew' })
     await waitFor(() => expect(kithReads).toBe(1))
     expect(document.querySelector('st-campaign-card')).toBeNull()
   })

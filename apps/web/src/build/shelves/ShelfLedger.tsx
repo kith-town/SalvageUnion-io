@@ -20,6 +20,8 @@ type ShelfLedgerRow = {
   name: string
   /** Its sheet; without one the name is plain. */
   href?: string | undefined
+  /** Before its name: a pilot's face (`PilotFace`). */
+  face?: ReactNode
   /** One a column; `''` draws a dash. */
   cells: readonly ReactNode[]
   /** Its own labels (`Shared by link`), under its name. */
@@ -181,6 +183,7 @@ export function ShelfLedger({
     name: row.name,
     entityRef: undefined,
     ...(row.href ? { href: row.href } : {}),
+    ...(row.face ? { lead: row.face } : {}),
     cells: kept.map(({ index }) => row.cells[index]),
     ...(row.under ? { under: row.under } : {}),
     // While selecting, a line's check stands in for its acts.
