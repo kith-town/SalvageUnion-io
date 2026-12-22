@@ -8,6 +8,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { acceptingRooms, roomAnswer, roomOps } from '../../../test/roomsStub'
 import { pilotFixture } from '../../components/__tests__/fixtures'
+import { PING } from '../../rooms/presence'
 
 const { openRoom, RoomDeclined } = await import('../roomSocket')
 const { sendStep } = await import('../outbox')
@@ -33,7 +34,7 @@ class FakeSocket {
     FakeSocket.last = this
   }
   send(text: string) {
-    this.sent.push(JSON.parse(text))
+    if (text !== PING) this.sent.push(JSON.parse(text))
   }
   close() {}
 }

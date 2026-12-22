@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { PING } from '../../rooms/presence'
 
 /**
  * A roll held offline reaches the table (r7 B3): back online the screen is
@@ -29,6 +30,7 @@ class OpeningSocket {
     OpeningSocket.last = this
   }
   send(text: string) {
+    if (text === PING) return
     const said = JSON.parse(text) as { type: string; id: string; name: string }
     if (said.type !== 'act') return
     this.acts.push(said)
