@@ -107,6 +107,11 @@ export function nextSide(sides: readonly InitiativeSide[], current: string | und
   return sides[(at + 1) % sides.length]?.id ?? PILOTS_SIDE
 }
 
+/** Whether a tracker stands as Start Group Initiative makes it: nobody acted, nobody said to go first. */
+export function isFirstRound(initiative: Initiative | null): boolean {
+  return initiative?.round === 1 && initiative.side === undefined && initiative.acted.length === 0
+}
+
 /** A new round: the first, or the one after `previous`; nobody acted, who goes first not yet said. */
 export function newRound(previous: Initiative | null): Initiative {
   const round = previous === null ? 1 : previous.round + 1

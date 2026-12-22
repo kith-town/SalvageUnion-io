@@ -95,9 +95,9 @@ describe('the table’s events', () => {
     expect(room.session.isLive()).toBe(true)
     expect(texts()).toContain('Med started the group session')
     // Ended by the room mid-fight, it stays ended.
-    room.session.endIdle()
-    act(MEDIATOR, 'mediator.setInitiative', round(2), AT + 3)
-    act(MEDIATOR, 'mediator.setInitiative', { initiative: null }, AT + 4)
+    room.endIdleSession(AT + 13 * 60 * 60_000)
+    act(MEDIATOR, 'mediator.setInitiative', round(2), AT + 14 * 60 * 60_000)
+    act(MEDIATOR, 'mediator.setInitiative', { initiative: null }, AT + 14 * 60 * 60_000)
     expect(room.session.isLive()).toBe(false)
   })
 

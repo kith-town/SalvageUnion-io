@@ -35,9 +35,7 @@ export function useTableToasts({
   const heard = useRef<Heard | null>(null)
   useEffect(() => {
     if (events === undefined) return
-    // Neither takes away an Undo still pending.
-    const roll = rolls ? crewRoll(events, heard.current, viewerId) : null
-    if (roll !== null) toast(rollLine(roll), { id: `table-roll-${gameId}`, besideActions: true })
+    // An Undo still pending stands beside it.
     const mine = doneToMine(events, heard.current, viewerId, ownIds)
     if (mine !== null)
       toast(proseWords(mine.text), {
@@ -45,6 +43,9 @@ export function useTableToasts({
         description: gameName,
         besideActions: true
       })
+    // After it, and beside whatever stands: another's roll never takes away what is the viewer's.
+    const roll = rolls ? crewRoll(events, heard.current, viewerId, Date.now()) : null
+    if (roll !== null) toast(rollLine(roll), { id: `table-roll-${gameId}`, besideAll: true })
     heard.current = nowHeard(events, heard.current)
   }, [events, viewerId, gameId, gameName, ownIds, rolls])
 }

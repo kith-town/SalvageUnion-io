@@ -151,13 +151,15 @@ export function GameNotices({
     redraw(n => n + 1)
   }
 
+  // One of this Game's own pages is open (r2 C5).
+  const here = onGamePages(pathname, gamePath(gameId), pilotRoots)
   useTableToasts({
     events,
     viewerId,
     gameId,
     gameName,
     // Mediate has the Feed in view.
-    rolls: inPlay && !elsewhere && !MEDIATE_PATH.test(pathname)
+    rolls: inPlay && here && !MEDIATE_PATH.test(pathname)
   })
 
   // Every other member's act that matters to the whole table, as the strip's
@@ -255,8 +257,6 @@ export function GameNotices({
 
   // A session that just ended says so (the events' own record), until dismissed.
   const live = session?.live === true
-  // Said to the other members, on this Game's pages alone (r2 C5).
-  const here = onGamePages(pathname, gamePath(gameId), pilotRoots)
   const endedAt = here ? endedSession(events ?? [], Date.now(), viewerId) : null
 
   // Never over another Game's pages (r3 H1).

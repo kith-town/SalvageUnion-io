@@ -33,10 +33,20 @@ describe('crewRoll: the newest roll of somebody else', () => {
   const heard = nowHeard([roll({ _id: 'old' })], null)
 
   test('the first answer is history; a new roll is told once, the newest of several', () => {
-    expect(crewRoll([roll({ _id: 'a' })], null, 'me')).toBeNull()
+    expect(crewRoll([roll({ _id: 'a' })], null, 'me', 10)).toBeNull()
     const events = [roll({ _id: 'b', ts: 3 }), roll({ _id: 'a', ts: 2 }), roll({ _id: 'old' })]
-    expect(crewRoll(events, heard, 'me')?._id).toBe('b')
-    expect(crewRoll(events, nowHeard(events, heard), 'me')).toBeNull()
+    expect(crewRoll(events, heard, 'me', 10)?._id).toBe('b')
+    expect(crewRoll(events, nowHeard(events, heard), 'me', 10)).toBeNull()
+  })
+
+  test('one from a while ago is not news, nor a line that names its roller afresh; a reveal is', () => {
+    expect(crewRoll([roll({ _id: 'a' })], heard, 'me', 60 * 60_000)).toBeNull()
+    const again = { _id: 'old', text: 'Nelly · Core Mechanic · 18, Success' }
+    expect(crewRoll([roll(again)], heard, 'me', 10)).toBeNull()
+    expect(crewRoll([roll({ ...again, revealed: true })], heard, 'me', 10)?._id).toBe('old')
+    // A private one is first heard as it is revealed, however long after.
+    const late = roll({ _id: 'b', revealed: true })
+    expect(crewRoll([late], heard, 'me', 60 * 60_000)?._id).toBe('b')
   })
 
   test('its line is who, on what and how it landed, never the table’s words for it', () => {
@@ -49,9 +59,9 @@ describe('crewRoll: the newest roll of somebody else', () => {
   })
 
   test('not my own, nor a private or veiled one, nor any other act', () => {
-    expect(crewRoll([roll({ _id: 'a', actorId: 'me' })], heard, 'me')).toBeNull()
-    expect(crewRoll([roll({ _id: 'a', private: true })], heard, 'me')).toBeNull()
-    expect(crewRoll([roll({ _id: 'a', veiled: true })], heard, 'me')).toBeNull()
-    expect(crewRoll([event({ _id: 'a' })], heard, 'me')).toBeNull()
+    expect(crewRoll([roll({ _id: 'a', actorId: 'me' })], heard, 'me', 10)).toBeNull()
+    expect(crewRoll([roll({ _id: 'a', private: true })], heard, 'me', 10)).toBeNull()
+    expect(crewRoll([roll({ _id: 'a', veiled: true })], heard, 'me', 10)).toBeNull()
+    expect(crewRoll([event({ _id: 'a' })], heard, 'me', 10)).toBeNull()
   })
 })

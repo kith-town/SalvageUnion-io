@@ -3,6 +3,7 @@ import type { SalvageOffer } from 'game-domain/games/proposals'
 import type { LinkShape } from 'game-domain/links/linkRules'
 import type { DowntimeClaim } from 'game-domain/ops/downtimeStep'
 import type { SalvageArea } from 'game-domain/schemas/salvageArea'
+import { isFirstRound } from '../../lib/rules/initiative'
 import type { OpInput } from '../ops'
 import { entityLog } from '../ops'
 import { answerOrRefuse, RoomRefusal } from '../refusal'
@@ -193,9 +194,12 @@ const GAME_ACTS = {
   'mediator.initiative': (c: ActContext) => c.room.opposition.initiative(c.actor),
   'mediator.ran': (c: ActContext) => c.room.opposition.ran(c.actor),
   'mediator.setInitiative': (c: ActContext, a: { initiative: unknown }) => {
-    // Starting it is play; the next round of a fight, or its end, starts no session.
-    const starts = a.initiative !== null && c.room.opposition.initiative(c.actor) === null
-    const set = c.room.opposition.setInitiative(c.actor, a.initiative, c.at)
+    const { opposition } = c.room
+    const kept = opposition.initiative(c.actor)
+    const set = opposition.setInitiative(c.actor, a.initiative, c.at)
+    // Its start is play, as giving the turn is. Its next move is not, even where
+    // the tracker went with a session nobody ended.
+    const starts = kept === null && isFirstRound(opposition.initiative(c.actor))
     return starts ? withPlay(c, set) : set
   },
 

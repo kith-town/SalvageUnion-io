@@ -714,11 +714,11 @@ describe('the pinned notices', () => {
 
 describe('what fades by itself', () => {
   const shown = () => components.toast.getToasts().map(line => line.title)
-  const roll = (id: string, ts: number) => ({
+  const roll = (id: string, die: number) => ({
     _id: id,
-    ts,
+    ts: Date.now(),
     kind: 'roll',
-    text: `Nell · Core Mechanic · ${ts}, Success`,
+    text: `Nell · Core Mechanic · ${die}, Success`,
     actorId: 'u2'
   })
   const after = async (pathname: string, events: object[]) => {
@@ -728,17 +728,37 @@ describe('what fades by itself', () => {
     })
   }
 
-  afterEach(() => components.toast.dismiss())
+  beforeEach(async () => {
+    const { useUnits } = await import('../../replica/units')
+    const { pilotFixture } = await import('../../components/__tests__/fixtures')
+    await act(async () => {
+      await useUnits.getState().adopt('pilot', pilotFixture({ id: 'tn-fade', gameId: 'g1' }))
+    })
+  })
+  afterEach(async () => {
+    const { drop } = await import('../../replica/replica')
+    act(() => drop('pilot', 'tn-fade'))
+    components.toast.dismiss()
+  })
 
   test('a crewmate’s roll is a line on the viewer’s Play screen', async () => {
-    await after('/pilots/p1/play', [roll('r-1', 18)])
+    await after('/pilots/tn-fade/play', [roll('r-1', 18)])
     expect(shown()).toEqual(['Nell · Core Mechanic · 18, Success'])
+  })
+
+  test('it leaves what the viewer was told standing', async () => {
+    components.toast('That roll did not land')
+    await after('/pilots/tn-fade/play', [roll('r-4', 7)])
+    expect(shown()).toEqual(['That roll did not land', 'Nell · Core Mechanic · 7, Success'])
   })
 
   test('not on Mediate, where the Feed is in view, nor off Play', async () => {
     await after('/campaigns/g1/mediate', [roll('r-2', 12)])
     cleanup()
     await after('/campaigns/g1', [roll('r-3', 13)])
+    cleanup()
+    // Another pilot's Play screen, in no Campaign of the viewer's.
+    await after('/pilots/solo/play', [roll('r-5', 14)])
     expect(shown()).toEqual([])
   })
 })
