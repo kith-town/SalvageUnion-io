@@ -796,6 +796,73 @@
   }
 }
 
+/* Wider than a phone, a shelf under 46rem loses no column: the cells sit closer
+   and a word column holds its longest word, up to 6rem (a longer one breaks),
+   so the make and each menu stay whole. Under 42rem they sit closer still. */
+@media (width >= 40rem) {
+  @container not (width >= 46rem) {
+    /* design-tokens-ignore(raw-breakpoint): the columns' own fit, not a page's */
+    .su-shelf-ledger .su-ledger__table tbody th {
+      min-width: 8rem;
+    }
+
+    .su-shelf-ledger .su-ledger__table tr > :is(th, td):not(:first-child) {
+      padding-inline: var(--space-4);
+    }
+
+    .su-shelf-ledger .su-ledger__table td[data-kind='text'] {
+      max-width: 6rem;
+      white-space: normal;
+    }
+
+    .su-shelf-ledger .su-ledger__table td[data-kind='text']:has(.su-inline-ref) {
+      min-width: 0;
+    }
+  }
+
+  @container not (width >= 42rem) {
+    /* design-tokens-ignore(raw-breakpoint): the columns' own fit, not a page's */
+    .su-shelf-ledger .su-ledger__table tbody th {
+      min-width: 6.5rem;
+    }
+
+    .su-shelf-ledger .su-ledger__table:has([data-spare]) tr > :is(th, td):not(:first-child) {
+      padding-inline: var(--space-2);
+    }
+
+    .su-shelf-ledger .su-ledger__table tr > th:first-child {
+      padding-right: var(--space-4);
+    }
+
+    /* Room for the last button's focus ring inside the frame. */
+    .su-shelf-ledger .su-ledger__table:has([data-spare]) tr > [data-kind='trailing']:last-child {
+      padding-right: var(--space-4);
+    }
+  }
+}
+
+/* A phone of 375px: closer cells and a closer door. */
+@media not (width >= 25rem) {
+  /* design-tokens-ignore(raw-breakpoint): the row's own fit on a small phone */
+  .su-shelf-ledger .su-ledger__table tr > :is(th, td):not(:first-child),
+  .su-shelf-ledger .su-ledger__table:has([data-spare]) tr > :is(th, td):not(:first-child) {
+    padding-inline: var(--space-2);
+  }
+
+  .su-shelf-ledger .su-ledger__table tr > th:first-child {
+    padding-right: var(--space-2);
+  }
+
+  .su-shelf-ledger .su-ledger__table tr > [data-kind='trailing']:last-child,
+  .su-shelf-ledger .su-ledger__table:has([data-spare]) tr > [data-kind='trailing']:last-child {
+    padding-right: var(--space-4);
+  }
+
+  .su-shelf-ledger .su-ledger__trailing-line .su-btn--primary {
+    padding-inline: var(--space-8);
+  }
+}
+
 /* Below 64rem its stamps keep a caret only while it sorts by them, as on a
    phone, so the Pattern column (r5 D4) leaves the make whole. */
 @container not (width >= 64rem) {
