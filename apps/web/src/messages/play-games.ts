@@ -159,7 +159,8 @@ export const playGamesCopy = messages({
   gameSettingsMenu: 'Campaign settings…',
   gameSettings: 'Campaign settings',
   // Under the band's Mediate (r6 C3).
-  sessionStartsWithPlay: 'Running an encounter or telling the table starts the session',
+  sessionStartsWithPlay:
+    'Running an encounter, Group Initiative or telling the table starts the session',
   noSessionYet: 'No session yet',
   // The band's title, renamed in place (r6 C9).
   rename: 'Rename',

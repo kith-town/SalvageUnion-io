@@ -17,8 +17,8 @@
  * under it moves. Offline it keeps what it last showed, marked Offline (r6
  * A14).
  *
- * Nothing here is a toast but the viewer losing the Mediator's role (r3 A4):
- * a toast is for the viewer's own act (r6 A3). Someone else's act is the
+ * Nothing here is a toast but the viewer losing the Mediator's role (r3 A4)
+ * and what `useTableToasts` says. Any other act of someone else's is the
  * Feed's, and the strip's news when it matters to the whole table
  * (`tableNotices.model.ts`, the Feed's own source).
  */
@@ -29,7 +29,6 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, toast } from '../components/index'
 import { useServerAction } from '../lib/connection/useServerAction'
 import { useOwnUnits, usePilots } from '../lib/entities'
-import { proseWords } from '../lib/proseWords'
 import { playCopy } from '../messages/play'
 import { playDoorCopy } from '../messages/play-door'
 import { playSafetyCopy } from '../messages/play-safety'
@@ -46,7 +45,6 @@ import { STRIP_PINS } from './stripRuling.model'
 import type { Notice } from './TableNoticeStack'
 import type { Heard } from './tableNotices.model'
 import {
-  doneToMine,
   downOf,
   endedSession,
   eventsToTell,
@@ -68,6 +66,7 @@ import { useAskNotices } from './useAskNotices'
 import { useGamePresence } from './useGamePresence'
 import { useGameSession } from './useGameSession'
 import { useStopSign } from './useStopSign'
+import { useTableToasts } from './useTableToasts'
 
 /** The Mediator's screen, whose Propose dock says every answer (r5 B7). */
 const MEDIATE_PATH = /\/mediate\/?$/
@@ -136,10 +135,6 @@ export function GameNotices({
   })
   // The viewer's own: the replica holds every crewmate's pilot too (LG-02).
   const pilots = gamePilots(useOwnUnits('pilot'), gameId)
-  // The viewer's own units, as one value: a change another made to one toasts (r6 A3).
-  const ownMechs = useOwnUnits('mech')
-  const mineKey = [...pilots, ...ownMechs].map(unit => unit.id).join('\n')
-  const ownIds = useMemo(() => new Set(mineKey.split('\n')), [mineKey])
   // The viewer's pilots' pages, as one value: an effect below reads them.
   const pilotRootsKey = pilots.map(pilot => sheetPath('pilot', pilot.id)).join('\n')
   const pilotRoots = useMemo(
@@ -156,16 +151,23 @@ export function GameNotices({
     redraw(n => n + 1)
   }
 
+  // One of this Game's own pages is open (r2 C5).
+  const here = onGamePages(pathname, gamePath(gameId), pilotRoots)
+  useTableToasts({
+    events,
+    viewerId,
+    gameId,
+    gameName,
+    // Mediate has the Feed in view.
+    rolls: inPlay && here && !MEDIATE_PATH.test(pathname)
+  })
+
   // Every other member's act that matters to the whole table, as the strip's
   // one news line, the newest replacing the last (r6 A3); never a toast.
   const heard = useRef<Heard | null>(null)
   const [news, setNews] = useState<{ event: TableEvent; text: string } | null>(null)
   useEffect(() => {
     if (events === undefined) return
-    // Done to the viewer's own unit by someone else: theirs to see, as a toast (r6 A3).
-    const toMine = doneToMine(events, heard.current, viewerId, ownIds)
-    if (toMine !== null)
-      toast(proseWords(toMine.text), { id: `table-mine-${gameId}`, description: gameName })
     const next = eventsToTell(events, heard.current, viewerId, mediator)
     heard.current = next.heard
     // What the strip is already saying is not said twice (r3 H2).
@@ -199,7 +201,7 @@ export function GameNotices({
       ? playCopy('youNowMediate')
       : stripLine(newest, unit => playCopy('unitIsDown', { unit }))
     setNews({ event: newest, text })
-  }, [events, viewerId, mediator, inPlay, ownPage, pathname, gameId, gameName, pilotRoots, ownIds])
+  }, [events, viewerId, mediator, inPlay, ownPage, pathname, gameId, pilotRoots])
 
   // The role taken from the viewer, by a handover (r3 A4): said once, as it happens.
   const mediated = useRef<boolean | null>(null)
@@ -255,8 +257,6 @@ export function GameNotices({
 
   // A session that just ended says so (the events' own record), until dismissed.
   const live = session?.live === true
-  // Said to the other members, on this Game's pages alone (r2 C5).
-  const here = onGamePages(pathname, gamePath(gameId), pilotRoots)
   const endedAt = here ? endedSession(events ?? [], Date.now(), viewerId) : null
 
   // Never over another Game's pages (r3 H1).

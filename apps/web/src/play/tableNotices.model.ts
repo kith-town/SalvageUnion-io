@@ -40,8 +40,8 @@ export type Heard = ReadonlyMap<string, string>
  * what matters to the whole table. A proposal, the Mediator's alert, the
  * session and Downtime starting and ending, the Mediator's role moving, a
  * roll the Mediator made, and a unit going Down. Every other crewmate's
- * vitals, actions, boarding, assignments and rolls go to the Feed alone. None
- * of it is a toast any more: a toast is for the viewer's own act (r6 A3). The
+ * vitals, actions, boarding and assignments go to the Feed alone, and a roll
+ * to a line that fades as well (`tableToasts.model.ts`). The
  * Stop Sign and whose turn it is are the strip's own notices. A player ending
  * their own turn is the Mediator's to hear (r4 B1): the crew see the strip's
  * "… is up" change. Under the ruling `STRIP_PINS` (r8 A2) only the alert and
@@ -140,30 +140,6 @@ export function eventsToTell(
     .sort((a, b) => a.ts - b.ts)
   // An id the stream no longer serves stays heard: a line that scrolled off is never told again.
   return { tell, heard: new Map([...heard, ...next]) }
-}
-
-/**
- * Another member's change to one of the viewer's own units, newly heard: the
- * one table event their screen toasts (r6 A3), since it is done to what is
- * theirs. The newest, or null.
- */
-export function doneToMine(
-  events: readonly TableEvent[],
-  heard: Heard | null,
-  viewerId: string | null,
-  mine: ReadonlySet<string>
-): TableEvent | null {
-  if (heard === null) return null
-  const done = events.filter(
-    event =>
-      event.kind === 'vitals' &&
-      event.actorId !== null &&
-      event.actorId !== viewerId &&
-      event.vital?.unitId !== undefined &&
-      mine.has(event.vital.unitId) &&
-      heard.get(event._id) !== event.text
-  )
-  return done.sort((a, b) => a.ts - b.ts).at(-1) ?? null
 }
 
 /** What a Game's pinned strip is showing on this screen, as far as a toast would repeat it. */

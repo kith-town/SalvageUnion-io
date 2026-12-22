@@ -3,6 +3,7 @@ import type { SalvageOffer } from 'game-domain/games/proposals'
 import type { LinkShape } from 'game-domain/links/linkRules'
 import type { DowntimeClaim } from 'game-domain/ops/downtimeStep'
 import type { SalvageArea } from 'game-domain/schemas/salvageArea'
+import { isFirstRound } from '../../lib/rules/initiative'
 import type { OpInput } from '../ops'
 import { entityLog } from '../ops'
 import { answerOrRefuse, RoomRefusal } from '../refusal'
@@ -192,8 +193,15 @@ const GAME_ACTS = {
   'mediator.clearTray': (c: ActContext) => c.room.opposition.clearTray(c.actor),
   'mediator.initiative': (c: ActContext) => c.room.opposition.initiative(c.actor),
   'mediator.ran': (c: ActContext) => c.room.opposition.ran(c.actor),
-  'mediator.setInitiative': (c: ActContext, a: { initiative: unknown }) =>
-    c.room.opposition.setInitiative(c.actor, a.initiative, c.at),
+  'mediator.setInitiative': (c: ActContext, a: { initiative: unknown }) => {
+    const { opposition } = c.room
+    const kept = opposition.initiative(c.actor)
+    const set = opposition.setInitiative(c.actor, a.initiative, c.at)
+    // Its start is play, as giving the turn is. Its next move is not, even where
+    // the tracker went with a session nobody ended.
+    const starts = kept === null && isFirstRound(opposition.initiative(c.actor))
+    return starts ? withPlay(c, set) : set
+  },
 
   // The table's state, under the names a client's act carries.
   'scenes.current': (c: ActContext) => c.room.scene.scene(c.actor),

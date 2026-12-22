@@ -48,6 +48,8 @@ export type ToastOptions = {
    * dismissal would commit it).
    */
   besideActions?: boolean
+  /** Leaves every toast standing beside it: somebody else's news never takes away the viewer's own. */
+  besideAll?: boolean
 }
 
 /** A toast that is showing, as `getToasts` reads it back. */
@@ -185,7 +187,12 @@ function say(type: ToastType) {
     withToaster(toaster => {
       // One shown again under its id keeps its place, and is replaced in place.
       for (const old of toaster.list()) {
-        if (old.id === id || (options.besideActions === true && old.action !== undefined)) continue
+        if (
+          old.id === id ||
+          options.besideAll === true ||
+          (options.besideActions === true && old.action !== undefined)
+        )
+          continue
         toaster.dismiss(old.id)
       }
       posted.set(id, { type, duration, closeButton })

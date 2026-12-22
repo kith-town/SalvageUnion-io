@@ -3,7 +3,9 @@
  * whose turn it is, the Mediator's alert and the table's news share it. It
  * shows one (`shownNotices`: the Stop Sign, then what waits on an answer, then
  * the newest), counts the rest behind "N more", which opens them in place, and
- * offers Dismiss all. Controls a notice carries for the whole strip (End my
+ * offers Dismiss all. A Mediator's message among the rest that nobody pressed Got
+ * it on says its first words there, and Dismiss all leaves
+ * it until the list is open. Controls a notice carries for the whole strip (End my
  * turn) stay on it whichever notice leads, so the turn ends one Tab away
  * (r6 A13). On a Play screen it has one fixed height under the bar
  * (`fixed`), and a notice arriving or leaving moves nothing; "N more" opens
@@ -18,11 +20,15 @@
  */
 
 import { useState } from 'react'
+import { truncate } from 'salvageunion-reference'
 import { Button, Callout, capsLabel, cn, Text, tokens } from '../components/index'
 import { playCopy } from '../messages/play'
 import { NOTICE_LAYOUT } from './stripRuling.model'
 import type { StackedNotice } from './tableNotices.model'
 import { severityOf, shownNotices, stackNotices, toneOf, YOUR_TURN_ID } from './tableNotices.model'
+
+/** How many characters of the Mediator's message its button holds. */
+const FIRST_WORDS = 32
 
 const STRONG = { fontWeight: tokens.weight.bold } satisfies React.CSSProperties
 
@@ -94,7 +100,14 @@ export function NoticeStack({
   if (top === null) return null
   // End my turn stays on the strip under whatever leads it (r6 A13).
   const carried = rest.find(notice => notice.carry !== undefined)
-  const clearable = [top, ...rest].filter(notice => clearOf(notice) !== undefined)
+  // The Mediator's message behind another notice, still unheard: never only a count.
+  const unread = open ? undefined : rest.find(isUnread)
+  // The message's words, after how many wait when it is not the only one.
+  const counted = (words: string) =>
+    rest.length === 1 ? words : `${playCopy('moreNotices', { count: rest.length })} · ${words}`
+  const clearable = [top, ...rest].filter(
+    notice => clearOf(notice) !== undefined && (open || notice === top || !isUnread(notice))
+  )
   const more =
     rest.length === 0 ? null : (
       <>
@@ -104,11 +117,17 @@ export function NoticeStack({
           aria-label={
             open
               ? playCopy('showFewerNotices')
-              : playCopy('showMoreNotices', { count: rest.length })
+              : unread !== undefined
+                ? counted(`${unread.title}: ${unread.body ?? ''}`)
+                : playCopy('showMoreNotices', { count: rest.length })
           }
           onClick={() => setOpen(!open)}
         >
-          {open ? playCopy('showFewer') : playCopy('moreNotices', { count: rest.length })}
+          {open
+            ? playCopy('showFewer')
+            : unread !== undefined
+              ? counted(truncate(unread.body ?? unread.title, FIRST_WORDS))
+              : playCopy('moreNotices', { count: rest.length })}
         </Button>
         {clearable.length > 0 && (
           <Button
@@ -145,6 +164,9 @@ export function NoticeStack({
     </>
   )
 }
+
+/** Whether a notice is the Mediator's message, not yet answered with Got it. */
+const isUnread = (notice: Notice) => notice.kind === 'alert' && notice.acknowledged !== true
 
 /** What clears a notice from the strip's lead (K19): a note's Dismiss, an unheard heed's Got it. */
 function clearOf(notice: Notice): (() => void) | undefined {

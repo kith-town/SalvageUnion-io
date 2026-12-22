@@ -88,6 +88,19 @@ describe('the table’s events', () => {
     expect(texts().filter(t => t === 'Med ended Group Initiative')).toHaveLength(1)
   })
 
+  test('starting Group Initiative starts the session and says so; its next round does not', () => {
+    const { act, room, texts } = seated()
+    const round = (n: number) => ({ initiative: { round: n, acted: [] } })
+    act(MEDIATOR, 'mediator.setInitiative', round(1), AT + 1)
+    expect(room.session.isLive()).toBe(true)
+    expect(texts()).toContain('Med started the group session')
+    // Ended by the room mid-fight, it stays ended.
+    room.endIdleSession(AT + 13 * 60 * 60_000)
+    act(MEDIATOR, 'mediator.setInitiative', round(2), AT + 14 * 60 * 60_000)
+    act(MEDIATOR, 'mediator.setInitiative', { initiative: null }, AT + 14 * 60 * 60_000)
+    expect(room.session.isLive()).toBe(false)
+  })
+
   test('a line names its people as they are now: a former Mediator by name (r6 A9)', () => {
     const { act, texts } = seated()
     act(MEDIATOR, 'session.start', undefined as never, AT + 1)
