@@ -1,7 +1,7 @@
 /**
  * useSeatAt — a pilot's seat: mount, range band, activated effects and the
  * action being resolved
- * ([ADR-038](../../../../../docs/adr/038-dashboard-game-surface.md) §2;
+ * ([ADR-038](../../../../../docs/architecture/table.md) §2;
  * `rooms/seats.ts`).
  *
  * Every member reads the whole crew's seats from their Game room's `seats`

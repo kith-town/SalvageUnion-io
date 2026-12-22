@@ -1,7 +1,7 @@
 # Architecture
 
 The living spec: what is true now, one Area per subject; cite an Area by its anchor (`#ci`).
-An Area's headline names the ADRs folded into it; its detail is the spec doc it links. ADRs still being built keep their entry, and full text in [`docs/adr/`](adr/).
+An Area's headline names the ADRs folded into it; its detail is the spec doc it links, whose sections name the ADR section a code comment cites (grep `ADR-030 §2`); a spec folded from one ADR keeps its section numbers.
 **Names:** one app, `apps/web` ([one app](architecture/one-app.md)); areas `src/reference/`, `src/build/` (**Training Bay**), `src/play/` (**The Cantina**).
 
 ## Areas
@@ -33,20 +33,21 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
 9. **game-domain** <a id="game-domain"></a>
    Zod schemas, roles, link/crew/downtime rules and bot wire types for the app, the rooms and the bot; import by subpath.
    Rules: pure → reference `lib/rules`; shared → here; client → `src/lib/rules`; `check rules-home` bars a rule in a product folder.
-10. **Data flow and the sync status** <a id="data-flow"></a>
+10. **Data flow and the sync status** · ADR-034 <a id="data-flow"></a>
     Records store slug refs, resolved at render; the app preloads once in `GameDataReady.tsx`.
     One status, `useSync()` (`src/replica/sync.ts`): `signedOut` (read-only), `syncing`, `live`, `offline` (what is held; own pilot, mech and NPC edits wait in the outbox, the rest is blocked), plus `outdated`.
-11. **The rooms, the server of record** <a id="rooms"></a>
-    A SQLite Durable Object per account (`AccountRoom`, the Shelf) and per Game (`GameRoom`), wired in `src/worker/rooms.ts`, logic in `src/rooms/`; D1 `SHARED` for accounts and cross-room reads. An entity is [in a Game or on a Shelf](architecture/glossary.md); a unit's body changes only by an op (ADR-063), parsed by `applyOp`.
+11. **The rooms, the server of record** · ADR-063, ADR-064 · [spec](architecture/rooms.md) <a id="rooms"></a>
+    A SQLite Durable Object per account (`AccountRoom`, the Shelf) and per Game (`GameRoom`), wired in `src/worker/rooms.ts`, logic in `src/rooms/`; D1 `SHARED` for accounts and cross-room reads. An entity is [in a Game or on a Shelf](architecture/glossary.md); a unit's body changes only by an op, parsed by `applyOp`.
     Every client write goes through `src/replica/outbox.ts`, as ops or an act on the unit's room; each replica table has a `RECORD_KINDS` entry.
-12. **Device copy** <a id="device-copy"></a>
-    `src/replica/persist.ts` keeps every held row in IndexedDB, stamped with the session's account, so an offline boot shows what the last load held, and beside them the outbox: one op per own unit made offline, replayed to its room once `live` (ADR-063 decision 9).
+12. **Device copy** · ADR-058 · [spec](architecture/rooms.md) <a id="device-copy"></a>
+    `src/replica/persist.ts` keeps every held row in IndexedDB, stamped with the session's account, so an offline boot shows what the last load held, and beside them the outbox: one op per own unit made offline, replayed to its room once `live`.
     Another account's copy is dropped unread; signing out drops it; `e2e/app-offline.e2e.ts` pins the shell, the copy and the outbox.
 13. **The replica** <a id="stores"></a>
     `src/replica/` is the one holder of server rows, filled by the room sockets (`RoomFeed`) as scope snapshots; newer wins by `headSeq`. A Game's rows, crewmates' included, are held and kept on the device with their owner beside the body (`gameListing.ts`). `update()` diffs into an op at its `headSeq` and holds the room's answer; a refused op changes nothing.
     No TanStack Query; reads: `useUnits` and kin, `src/lib/entities/`, the Games calls (`src/replica/roomCalls.ts`). `src/stores/` is UI state only.
-14. **Sharing** <a id="sharing"></a>
-    The one account-free share is the public sheet `/p/:kind/:appId`, opt-in via the `publicRead` column (ADR-032).
+14. **Sharing and Homebrew** · ADR-032, ADR-036, ADR-061 · [spec](architecture/sharing.md) <a id="sharing"></a>
+    The one account-free share is the public sheet `/p/:kind/:appId`, opt-in via the `publicRead` column.
+    A pattern shared by link may also be listed at `/homebrew/`, never mixed into the book's data.
 15. **Deployments** <a id="deployments"></a>
     Production is the su-srd Worker with D1 `su-shared`; each Preview has its own rooms and the D1 `su-shared-preview`. Retired Convex: its last export in private R2 `su-archive`, its code at tag `convex-last`.
     `bun run dev` runs the Worker beside the dev server with test auth; setup and rotations are [site operations](agents/site-ops.md).
@@ -62,12 +63,12 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
 19. **Live-Sheet transactions** <a id="live-sheet"></a>
     A closed list: crawler Upkeep / Upgrade / Trade / Craft, bay Repair, item repair and uses; advisory, never blocking.
     New ones go in Play.
-20. **Change Log** <a id="change-log"></a>
-    A unit's history is its applied ops (`transaction` / `override` / `manual`, ADR-063); `changeLog` keeps Game rows and moves.
+20. **Change Log** · ADR-022 <a id="change-log"></a>
+    A unit's history is its applied ops (`transaction` / `override` / `manual`); `changeLog` keeps Game rows and moves.
     Read in `ChangeLogDrawer`; destruction waits for the player (ADR-007).
-21. **Combat loop** <a id="combat"></a>
+21. **Combat loop** · ADR-008 <a id="combat"></a>
     A shared living sheet: no combat RPCs, undo or turn system (Initiative: a self-passing tracker); math: the reference's `lib/rules/`, patches the app's.
-    Activation is sequential (ADR-008); only players change item conditions (ADR-009).
+    Activation is sequential, affordability checked first; only players change item conditions (ADR-009).
 22. **Display system** · ADR-010, ADR-026, ADR-028, ADR-053 · [spec](architecture/entity-card.md) <a id="display"></a>
     Entity forms (Mention, Mini, Compact, index Compact, Peek; [EDL](design-system/entity-display-language.md)) come from `toEntityModel`; contentful forms and Page are `ReferenceEntityCard`, the only one, app UI layered on. `Box` is every other frame, never merged with it.
     App UI goes through `controls` and slot props, never schema props. Every design law in `docs/design-system/` names its gate (`CANON`, `bun run check canon`), or is cut.
@@ -86,8 +87,8 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
 27. **Repository settings** <a id="repo-settings"></a>
     `main` ruleset (`MAIN_RULESET` in `tools/environments.ts`): no deletion or force-push, PR only, strict `CI Success` + PR-title checks, CodeQL.
     Actions are allowlisted and SHA-pinned (zizmor); ruleset and Environments drift-checked nightly; no merge queue.
-28. **Deploy** <a id="deploy"></a>
-    `deploy.yml`, the shared Deploy from jrvs-works/ci, once CI is green on `main`, per Worker (ADR-033 §4): `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard.
+28. **Deploy** · ADR-041, ADR-042 · [spec](architecture/hosting.md) <a id="deploy"></a>
+    `deploy.yml`, the shared Deploy from jrvs-works/ci, once CI is green on `main`, per Worker: `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard; the deployed commit is the release.
     D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no deployed Worker reads it (the `migrations` gate).
 29. **Preview deploys** <a id="previews"></a>
     Off by default: a PR labelled `preview` gets a su-srd Preview named for its branch (its own rooms), rebuilt on each green head.
@@ -106,15 +107,15 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
 34. **Cloud sessions** <a id="cloud"></a>
     `gh` is REST only (GraphQL gets 403): use `gh api` or `mcp__github__*`; no route means report it unread.
     Merge: `gh api -X PUT repos/{owner}/{repo}/pulls/<n>/merge -f merge_method=squash` or `mcp__github__merge_pull_request`; no `gh stack`. Environment, `su-rules`: [cloud-environment.md](ops/cloud-environment.md).
-35. **Cloudflare** <a id="cloudflare"></a>
-    Workers `su-srd` (`salvageunion.io`, `www.`, `intheunionnow.com` → `/build`) and `su-discord-bot`, both on workers.dev (the bot's Discord endpoint, the smoke check); D1 `su-shared`(`-preview`); R2 `su-photos`(`-preview`), `su-archive` ([room backups](ops/room-backups.md), the Convex export), `su-rules-private`, and `su-lp-assets` on `assets.salvageunion.io` (ADR-033; derivatives baked into the bucket; zone rules "artwork…" cache, set headers).
+35. **Cloudflare** · ADR-033 · [spec](architecture/hosting.md) <a id="cloudflare"></a>
+    Workers `su-srd` (`salvageunion.io`, `www.`, `intheunionnow.com` → `/build`) and `su-discord-bot`, both on workers.dev (the bot's Discord endpoint, the smoke check); D1 `su-shared`(`-preview`); R2 `su-photos`(`-preview`), `su-archive` ([room backups](ops/room-backups.md), the Convex export), `su-rules-private`, and `su-lp-assets` on `assets.salvageunion.io` (derivatives baked into the bucket; zone rules "artwork…" cache, set headers).
     The account is shared with RANDSUM; re-derive from `apps/*/wrangler.jsonc`, `wrangler deployments list`.
 36. **Error tracking** · ADR-049 <a id="errors"></a>
     Workers Issues, no SDK, browser stacks minified; browsers post to `/__errors`.
     the `observability` gate guards it.
 37. **Identifiers** <a id="identifiers"></a>
     The deleted Convex project was `alex-jarvis:susrd` (production `exuberant-porpoise-183`); its last export is `su-archive/convex/`.
-    Repo `kith-town/SalvageUnion-io`, branch `main`; the deployed commit is the release (ADR-041).
+    Repo `kith-town/SalvageUnion-io`, branch `main`; the deployed commit is the release ([deploy](#deploy)).
 38. **Contributions and provenance** · ADR-029 · [spec](architecture/contributions.md) <a id="contributions"></a>
     One source / op / target model in `salvageunion-reference/lib/rules/contributions.ts`; derivations return parts, so provenance shows wherever a value does.
     Duration effects are Play's and never persisted; every stated mechanical change is a contribution or a reasoned exemption.
@@ -126,76 +127,23 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     Every retired address 301s once (`retiredTarget`).
 41. **Kith** · ADR-070 · [spec](architecture/kith.md) <a id="kith"></a>
     A Game links to a table on kith.town (`KITH` binding), which keeps its schedule, answers, recaps and Discord channel; the Game keeps its crew and play.
+42. **Accounts, Games and the Training Bay** · ADR-030, ADR-037, ADR-052, ADR-055, ADR-066 · [spec](architecture/games.md) <a id="games"></a>
+    A unit is in one Game or on one Shelf; in a Game its assigned member edits it, the crew reads it, and the Mediator proposes, never writes.
+    A Game has one Mediator and players. The Training Bay lists what you own; Games live under `/campaigns/`; Play is a mode of a pilot's page.
+43. **Play** · ADR-038, ADR-051, ADR-068 · [rules](architecture/table.md), [as built](architecture/play.md) <a id="play"></a>
+    One layout, phone first, for a player's seat (solo or in a Game) and for the Mediator; play state is the seat's, never a sheet's.
+    One beat at a time, nothing locked; what the players may not read never leaves the room.
+44. **Built NPCs** · ADR-044 · [spec](architecture/npc-builder.md) <a id="npcs"></a>
+    An `npcs` record like a pilot, linked to a crawler's slot (`npc-to-crawler`), authorised by the crawler's writer.
+45. **The Mediator's prep** · ADR-059, ADR-067 · [spec](architecture/prep.md) <a id="prep"></a>
+    Encounters and designed NPCs are their maker's, run into a Game as a copy; a Game's Prep keeps its plan, whose notes stay their author's.
+46. **Usage signals and feedback** · ADR-057 · [spec](architecture/signals.md) <a id="signals"></a>
+    Aggregate counts only, never a log of people; feedback is filed as public GitHub issues with no name.
+47. **Feature flags** · ADR-060 <a id="flags"></a>
+    `src/lib/flags.ts`: an unfinished surface merges dark, off on production's origin and on in Previews, dev and test builds. Build-time and all-or-nothing, never a kill switch; the PR that finishes the surface deletes its flag.
+    The Worker and rooms are not flagged: a flagged surface's calls must be safe live, its schema changes additive.
 
 ## Decisions
 
-ADRs are never renumbered: entry N is ADR-N. A new decision lands as an entry and a change to its Area; once built, it folds into that Area.
+ADRs are never renumbered. A new decision takes the next number as an entry here (`71. **ADR-071 Title**`) with a change to its Area; once built, it folds into that Area. None is open.
 Retired (text in git): ADR-001, ADR-002, ADR-003, ADR-004, ADR-012, ADR-015, ADR-016, ADR-017, ADR-018, ADR-019, ADR-020, ADR-023, ADR-024, ADR-025, ADR-027, ADR-031, ADR-035, ADR-039, ADR-045, ADR-047.
-
-8. **ADR-008 Sequential client-side mutations**
-   No atomic transaction or rollback; affordability is checked first. Amended by ADR-063.
-22. **ADR-022 Change Log and stat overrides**
-    Every write appends to a per-entity log; a cap override is an absolute pin, a zero-delta pin none.
-    Amended by ADR-030 and ADR-034: the log is account data on Convex; by ADR-063: the log is the op log.
-30. **ADR-030 Accounts, Games, and a server of record** · [full text](adr/030-accounts-games-server-of-record.md)
-    Governing: Discord-only accounts; Games and Shelves; roles; cross-player writes by proposal. Amends ADR-022.
-    Amended by ADR-032, ADR-034, ADR-037, ADR-038, ADR-051, ADR-052, ADR-055, ADR-058, ADR-063 (§1, §4), ADR-064, ADR-069; §4: crew-answered salvage.
-32. **ADR-032 Public, read-only sheets** · [full text](adr/032-public-read-only-sheets.md)
-    Opt-in `publicRead` per entity; the owner decides, the table runner for a Game's crawler.
-    Amends ADR-030's visibility rule; amended by ADR-036, ADR-061.
-33. **ADR-033 Hosting on Cloudflare** · [full text](adr/033-hosting-on-cloudflare.md)
-    Workers (Static Assets, R2) serve everything; Actions builds, `wrangler` deploys. Amended by ADR-048, ADR-050, ADR-064.
-34. **ADR-034 Persistence requires an account**
-    Signed out saves nothing, every record is Convex-backed, the app is a PWA.
-    Amends ADR-022 and ADR-030; amended by ADR-058.
-36. **ADR-036 Retire snapshot shares**
-    The public sheet is the only account-free share; no `/api/snapshots`. Amends ADR-032.
-37. **ADR-037 The assignment model**
-    One-hop links `mech-to-pilot`, `pilot-to-crawler`, `mech-to-crawler`; a new link replaces conflicts; one container.
-    Amends ADR-030; amended by ADR-044. Code: `packages/game-domain/src/links/linkRules.ts`.
-38. **ADR-038 The Dashboard is a Game surface with shared play state** · [full text](adr/038-dashboard-game-surface.md)
-    Built; ADR-051 keeps its seat, replacing Game-only, the slots and the 1280×800 canvas. As built: [play.md](architecture/play.md).
-    Amends ADR-029 §4, ADR-030 §5–6 and ADR-034; amended by ADR-051.
-41. **ADR-041 The deployed commit is the release**
-    No app versions; one changelog, `/changelog`: `main`'s first-parent history by scope.
-42. **ADR-042 Mid-tab updates**
-    `apps/web/src/lib/connection/buildFloorStamp.ts` is raised by hand only for a change that breaks an open tab.
-    Anything else is a soft update.
-44. **ADR-044 Built NPCs and the `npc-to-crawler` link**
-    Built: an `npcs` table like pilots; a slotted link authorised by the crawler's writer.
-    Amends ADR-037. As built: [npc-builder.md](architecture/npc-builder.md).
-51. **ADR-051 Play mode, a Cockpit** · [full text](adr/051-play-mode.md)
-    Built: one Cockpit, phone first (tabs below `lg`); solo seats.
-    Supersedes ADR-038 §1, §9, its layout, ADR-045; amends ADR-030; amended by ADR-052, ADR-066, ADR-068. As built: [play.md](architecture/play.md).
-52. **ADR-052 Build owns your assets, Play owns Games** · [full text](adr/052-build-assets-play-games.md)
-    Built: Build lists only what you own, a Game a chip, never a filter.
-    Amends ADR-030 §6, ADR-051 §1; amended by ADR-059, ADR-062, ADR-066.
-55. **ADR-055 Crew assets are assigned, never claimed** · [full text](adr/055-crew-assets-assign.md)
-    Built: in a Game the assigned member edits, the crew reads, the table runner reassigns; Game reads answer empty to ex-members.
-    Amends ADR-030 §2, §4–6.
-57. **ADR-057 Usage signals and feedback** · [full text](adr/057-usage-signals-feedback.md)
-    Built: daily aggregate totals and weekly counters, an admin page, feedback filed as public GitHub issues.
-58. **ADR-058 A read-only device copy** · [full text](adr/058-device-copy.md)
-    Built: offline, the player's own sheets come back from the device; Convex stays of record.
-    Amends ADR-030 §1 and ADR-034; replaced by ADR-063 decision 9 (the outbox).
-59. **ADR-059 The Mediator's prep kit** · [full text](adr/059-mediator-prep-kit.md)
-    Built: encounters, run into a Game's Opposition as a copy. §5 (flagged): groups, waves, a briefing.
-    Amends ADR-052 §1; amended by ADR-067.
-60. **ADR-060 Feature flags** · [full text](adr/060-feature-flags.md)
-    Built: `src/lib/flags.ts`; unfinished surfaces merge dark: off on production's origin, on in Previews, dev and test-seam builds.
-61. **ADR-061 Homebrew on the SRD** · [full text](adr/061-homebrew.md)
-    Built: link-shared patterns their makers opt in, at `/homebrew/` and behind a chassis page's "Show Homebrew", via the Worker; readers report, an admin hides.
-    Amends ADR-032; narrows ADR-021 and ADR-030 on homebrew.
-63. **ADR-063 Typed ops are the write** · [full text](adr/063-typed-ops-are-the-write.md)
-    A unit changes only by an op through the pure `applyOp`; its body is a snapshot at `headSeq`. Offline, ops on your own units wait in an outbox.
-    Amends ADR-008, ADR-022 and ADR-030 §1, §4; replaces ADR-058.
-64. **ADR-064 Cloudflare rooms are the server of record** · [full text](adr/064-cloudflare-rooms.md)
-    A SQLite Durable Object per account and per Game, D1 for cross-room reads, R2 for art and backups; the Worker signs in.
-    Supersedes ADR-030 §1's Convex sentence and ADR-033 §5.
-66. **ADR-066 Reference | Training Bay | Games** · [full text](adr/066-training-bay-and-games.md)
-    Header links Reference | Training Bay | Games, logo `/`; Play is a pilot page's mode; no Games in Builder.
-    Amends ADR-051 §1, ADR-052 §1, §4–§6, ADR-062 §1–§3.
-67. **ADR-067 Game Prep and plan** · [full text](adr/067-game-prep.md)
-    Amends ADR-059.
-68. **ADR-068 One Moment** · [full text](adr/068-one-moment.md)
-    Amends ADR-051 §6.
