@@ -11,7 +11,7 @@ import { toast } from '../components/containers/Toaster'
 import { useSession } from '../lib/auth/session'
 import { useBuildFloor } from '../lib/connection/buildFloor'
 import { sharedCopy } from '../messages/components-shared'
-import { flushOutbox } from './outbox'
+import { flushOutbox, onDeclined } from './outbox'
 import { sessionAccount } from './persist'
 import { onRoomOpen } from './roomSocket'
 import { setSyncStatus, syncStatusOf } from './sync'
@@ -66,13 +66,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   // Back live: what waited in the outbox goes up, and a refused edit says so.
   // Live can come before a room's socket opens, so each opening sends again.
+  // Heard rather than answered: a flush a sign-out started tells it here too.
+  useEffect(
+    () => onDeclined(reason => toast.error(sharedCopy('offlineChangeDeclined', { reason }))),
+    []
+  )
   useEffect(() => {
     if (status !== 'live' || outdated) return
-    const flush = () => {
-      void flushOutbox().then(declined => {
-        for (const reason of declined) toast.error(sharedCopy('offlineChangeDeclined', { reason }))
-      })
-    }
+    const flush = () => void flushOutbox()
     flush()
     return onRoomOpen(flush)
   }, [status, outdated])

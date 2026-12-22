@@ -17,7 +17,7 @@ How a player's things are stored, changed and kept ([rooms](../ARCHITECTURE.md#r
    - Rules are the surface's: it checks a lifecycle transaction before it authors the op, and Free Edit authors overrides ([surfaces](surfaces.md)). A destructive change is only ever an op its player authors (ADR-007).
    - A proposal is an op in `proposed` state on the target's unit (ADR-063 §5); only that unit's writer applies it.
    - Bodies are stored opaquely and Zod-parsed on every write (`packages/game-domain/src/schemas/`); never mirror their fields into columns.
-5. **§5 Offline** (ADR-034 decision 2, ADR-058, ADR-063 decision 9) — Every held row is kept in IndexedDB, stamped with its account. A copy stamped for another account is never read, and signing out drops it. An offline boot shows it.
+5. **§5 Offline** (ADR-034 decision 2, ADR-058, ADR-063 decision 9) — Every held row is kept in IndexedDB, stamped with its account. A copy stamped for another account is never read, and signing out drops it; if anything on the device is not yet saved, the player is asked first. An offline boot shows it.
    - An op on the player's own pilot, mech or NPC waits in the outbox, shown at once and surviving a reload. Edits to one unit fold into one waiting op. Back live they are sent in the order made; one no longer legal is kept `declined` with why, and the sheet says so. One writer per unit is why this needs no merge engine.
    - A crawler, a roll, a seat, a proposal, Downtime, a move or a transfer needs the connection.
    - Installing the app is what buys the whole reference offline (ADR-034 decision 3).

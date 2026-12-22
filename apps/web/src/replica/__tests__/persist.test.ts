@@ -150,3 +150,10 @@ describe('sessionAccount', () => {
     expect(sessionAccount(null)).toBeNull()
   })
 })
+
+test('a device that will not drop its copy says so', async () => {
+  const { storage } = fakeDevice()
+  setReplicaStorage({ ...storage, drop: () => Promise.reject(new Error('blocked')) })
+  await expect(dropFromDevice()).rejects.toThrow('blocked')
+  setReplicaStorage(null)
+})

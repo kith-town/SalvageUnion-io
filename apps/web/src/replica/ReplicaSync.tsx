@@ -15,6 +15,7 @@
 
 import { useEffect, useRef } from 'react'
 import { sessionEndedOnPurpose } from '../lib/auth/session'
+import { captureException } from '../lib/observability'
 import { forgetOutbox } from './outbox'
 import { dropFromDevice, keepOnDevice, sessionAccount } from './persist'
 import { RoomFeed } from './RoomFeed'
@@ -57,7 +58,7 @@ export function ReplicaSync() {
     if (status === 'signedOut') {
       // A session that ended here, or one that ended while the device was
       // away: its rows are nobody's to show.
-      void dropFromDevice({ keepWaiting: !sessionEndedOnPurpose() })
+      void dropFromDevice({ keepWaiting: !sessionEndedOnPurpose() }).catch(captureException)
       forgetOutbox()
       forgetGamesAnswers()
       if (was !== null && was !== 'signedOut') clear()

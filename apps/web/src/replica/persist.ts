@@ -185,11 +185,14 @@ export async function keepOnDevice(account: string): Promise<void> {
  * lapsed (not signed out on purpose) keeps the outbox's waiting ops
  * (`keepWaiting`): they are the player's edits made offline, sent once the
  * same account signs in again (`readOutbox`), and dropped unread for another.
+ * Rejects when the device would not drop it.
  */
 export function dropFromDevice({ keepWaiting = false } = {}): Promise<void> {
   stopKeeping?.()
   stopKeeping = null
-  return enqueue(() => storage.drop(keepWaiting))
+  const dropped = queue.then(() => storage.drop(keepWaiting))
+  queue = dropped.catch(() => undefined)
+  return dropped
 }
 
 // ── The outbox's waiting ops (`outbox.ts`), beside the rows ──────────────

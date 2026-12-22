@@ -21,8 +21,8 @@ const FeedbackDialog = lazy(() =>
  * ## When it renders
  *
  * Only for a signed-in session — Connected **or Disconnected**. Offline, the
- * player is still signed in, so the identity stays on screen and Sign out still
- * works (it clears the local session; it needs no server). `useMe`
+ * player is still signed in, so the identity stays on screen. Sign out needs the
+ * server; when it can't be reached, a toast says so and nothing is removed. `useMe`
  * has no answer on a cold start offline, so the trigger then reads "Account".
  *
  * Signed out it renders nothing; the sign-in button is the header's job

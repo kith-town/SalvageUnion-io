@@ -128,11 +128,11 @@ describe('signOut', () => {
   test('throws when the Worker refuses, and signs out when it answers', async () => {
     const { result } = renderHook(() => useSession())
     answers = [new Response(null, { status: 500 })]
-    await expect(signOut()).rejects.toThrow('sign-out answered 500')
+    await expect(signOut(AbortSignal.timeout(1000))).rejects.toThrow('sign-out answered 500')
     expect(result.current.isAuthenticated).toBe(true)
 
     answers = [new Response(null, { status: 204 })]
-    await act(() => signOut())
+    await act(() => signOut(AbortSignal.timeout(1000)))
     expect(calls.at(-1)).toMatchObject({ url: AUTH_PATHS.signOut, init: { method: 'POST' } })
     expect(result.current).toMatchObject({ isLoading: false, isAuthenticated: false })
     expect(renderHook(() => useMyPerson()).result.current).toBeNull()
