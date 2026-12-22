@@ -324,15 +324,15 @@ export function splitJustNow(
   }
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-const idOf = (item: unknown): string | undefined =>
+export const idOf = (item: unknown): string | undefined =>
   typeof item === 'object' && item !== null && typeof (item as { id?: unknown }).id === 'string'
     ? (item as { id: string }).id
     : undefined
 
 /** What `from` holds that `to` does not, by value, counting repeats. */
-function without(from: readonly unknown[], to: readonly unknown[]): unknown[] {
+export function without(from: readonly unknown[], to: readonly unknown[]): unknown[] {
   const left = [...to]
   return from.filter(item => {
     const at = left.findIndex(other => same(item, other))
@@ -343,7 +343,7 @@ function without(from: readonly unknown[], to: readonly unknown[]): unknown[] {
 }
 
 /** What `from` holds that `to` does not, by value, counting repeats, each with its place in `from`. */
-function withoutAt(
+export function withoutAt(
   from: readonly unknown[],
   to: readonly unknown[]
 ): { item: unknown; at: number }[] {
@@ -372,7 +372,7 @@ function placeOf(result: readonly unknown[], before: readonly unknown[], at: num
 }
 
 /** Put each of `back` into `result` where it stood in `before` (r6 E15). */
-function putBackInPlace(
+export function putBackInPlace(
   result: unknown[],
   before: readonly unknown[],
   back: readonly { item: unknown; at: number }[]
@@ -412,9 +412,9 @@ function reverseList(
   return putBackInPlace(result, before, removedAt)
 }
 
-type Keyed = Record<string, unknown>
+export type Keyed = Record<string, unknown>
 
-const keyed = (value: unknown): Keyed | null =>
+export const keyed = (value: unknown): Keyed | null =>
   value === undefined || value === null
     ? {}
     : typeof value === 'object' && !Array.isArray(value)
@@ -436,7 +436,7 @@ function reverseKeyed(now: Keyed, before: Keyed, after: Keyed): Keyed | undefine
   return Object.keys(result).length === 0 ? undefined : result
 }
 
-const list = (value: unknown): unknown[] | null =>
+export const list = (value: unknown): unknown[] | null =>
   value === undefined || value === null ? [] : Array.isArray(value) ? value : null
 
 /**

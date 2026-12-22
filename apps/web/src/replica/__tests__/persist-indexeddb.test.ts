@@ -3,9 +3,6 @@
  * storage, the one a browser runs): rows and the outbox's waiting ops survive
  * a reload for the account that kept them, another account's copy is dropped
  * unread, and a database that refuses costs only the device's copy.
- *
- * The test runner has no IndexedDB, so `fakeIndexedDb` is the least of one
- * `persist.ts` uses: a versioned open, two stores, one transaction at a time.
  */
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
@@ -20,68 +17,14 @@ import {
   setReplicaStorage
 } from '../persist'
 import { getView, hold } from '../replica'
+import { fakeIndexedDb } from './fakeIndexedDb'
 import { resetStores } from './resetStores'
-
-type Refusal = 'open' | 'transaction' | null
-
-/** An in-memory IndexedDB: what each store holds outlives every open and close. */
-function fakeIndexedDb() {
-  const stores = new Map<string, Map<string, unknown>>()
-  const state = { refuse: null as Refusal, opens: 0, closes: 0 }
-  const settled = <T>(result: T) => ({ result }) as IDBRequest<T>
-  const indexedDB = {
-    open() {
-      const request = {
-        result: undefined as unknown,
-        error: new Error('refused'),
-        onupgradeneeded: null as (() => void) | null,
-        onsuccess: null as (() => void) | null,
-        onerror: null as (() => void) | null
-      }
-      queueMicrotask(() => {
-        if (state.refuse === 'open') return request.onerror?.()
-        state.opens += 1
-        const fresh = stores.size === 0
-        request.result = {
-          createObjectStore: (name: string) => stores.set(name, new Map()),
-          close: () => {
-            state.closes += 1
-          },
-          transaction(names: string[]) {
-            const tx = {
-              error: new Error('aborted'),
-              oncomplete: null as (() => void) | null,
-              onerror: null as (() => void) | null,
-              onabort: null as (() => void) | null,
-              objectStore(name: string) {
-                if (!names.includes(name)) throw new Error(`store ${name} is not in scope`)
-                const held = stores.get(name) as Map<string, unknown>
-                return {
-                  get: (key: string) => settled(held.get(key)),
-                  getAll: () => settled([...held.values()]),
-                  put: (value: unknown, key: string) => settled(held.set(key, value) && key),
-                  delete: (key: string) => settled(held.delete(key)),
-                  clear: () => settled(held.clear())
-                }
-              }
-            }
-            queueMicrotask(() =>
-              state.refuse === 'transaction' ? tx.onabort?.() : tx.oncomplete?.()
-            )
-            return tx
-          }
-        }
-        if (fresh) request.onupgradeneeded?.()
-        request.onsuccess?.()
-      })
-      return request
-    }
-  }
-  return { indexedDB, stores, state }
-}
 
 const realIdb = (globalThis as { indexedDB?: unknown }).indexedDB
 let device: ReturnType<typeof fakeIndexedDb>
+
+/** One op as the outbox keeps it, its record under its own id. */
+const put = (id: string, made = 1) => ({ id, made, write: { id } })
 
 /** Let the write queue drain. */
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -158,20 +101,20 @@ describe('the device’s copy, in IndexedDB', () => {
     await keepOnDevice('u1')
     holdPilot('p1', 'Kept')
     await settle()
-    await keepOutbox([{ unit: 'pilot', op: { unitId: 'p1' } }])
+    await keepOutbox([put('w1')])
     await dropFromDevice({ keepWaiting: true })
     expect(device.stores.get('rows')?.size).toBe(0)
     expect(device.stores.get('meta')?.has('account')).toBe(false)
 
     reload()
-    expect(await readOutbox()).toEqual([{ unit: 'pilot', op: { unitId: 'p1' } }])
+    expect(await readOutbox()).toEqual([{ id: 'w1' }])
     localStorage.setItem(SESSION_KEY, 'u2')
     expect(await readOutbox()).toEqual([])
   })
 
   test('signing out on purpose drops the waiting edits too', async () => {
     localStorage.setItem(SESSION_KEY, 'u1')
-    await keepOutbox([{ unit: 'pilot', op: { unitId: 'p1' } }])
+    await keepOutbox([put('w1')])
     await dropFromDevice()
     expect(await readOutbox()).toEqual([])
   })
@@ -205,37 +148,60 @@ describe('the device’s copy, in IndexedDB', () => {
     await settle()
     await dropFromDevice()
     expect(onScreen()).toEqual(['On screen'])
-    expect(await readOutbox()).toEqual([])
-    await keepOutbox([{ id: 'w1' }])
+    expect(await readOutbox()).toBeNull()
+    await keepOutbox([put('w1')])
     expect(device.state.opens).toBe(0)
   })
 })
 
 describe('the outbox’s waiting ops, beside the rows', () => {
   test('are read back for the account whose session is on the device', async () => {
-    await keepOutbox([{ id: 'w1' }, { id: 'w2' }])
+    await keepOutbox([put('w2', 2), put('w1')])
     expect(await readOutbox<{ id: string }>()).toEqual([{ id: 'w1' }, { id: 'w2' }])
   })
 
-  test('are empty for another account, and for nobody', async () => {
-    await keepOutbox([{ id: 'w1' }])
+  test('are empty for another account, and not read for nobody', async () => {
+    await keepOutbox([put('w1')])
     localStorage.setItem(SESSION_KEY, 'u2')
     expect(await readOutbox()).toEqual([])
     localStorage.removeItem(SESSION_KEY)
-    expect(await readOutbox()).toEqual([])
-    await keepOutbox([{ id: 'w9' }])
-    expect(device.stores.get('meta')?.get('outbox')).toMatchObject({ writes: [{ id: 'w1' }] })
+    expect(await readOutbox()).toBeNull()
+    await keepOutbox([put('w9')])
+    expect([...(device.stores.get('meta')?.keys() ?? [])]).toEqual(['outbox:w1'])
+  })
+
+  test('are each a record of their own: one goes and the rest stay', async () => {
+    await keepOutbox([put('w1')])
+    await keepOutbox([put('w2', 2)])
+    await keepOutbox([put('w3', 3)], ['w1'])
+    expect(await readOutbox<{ id: string }>()).toEqual([{ id: 'w2' }, { id: 'w3' }])
+  })
+
+  test('kept the old way, all under one key, are still read, and kept the new way', async () => {
+    await keepOnDevice('u1')
+    holdPilot('p1', 'Kept')
+    await settle()
+    const old = [{ op: { id: 'w1' } }, { op: { id: 'w2' } }]
+    device.stores.get('meta')?.set('outbox', { account: 'u1', writes: old })
+    // Each says when it was made, so the outbox still sends them in order.
+    const now = [
+      { op: { id: 'w1' }, made: 0 },
+      { op: { id: 'w2' }, made: 1 }
+    ]
+    expect(await readOutbox<unknown>()).toEqual(now)
+    expect(device.stores.get('meta')?.has('outbox')).toBe(false)
+    expect(await readOutbox<unknown>()).toEqual(now)
   })
 
   test('are dropped with the rows', async () => {
-    await keepOutbox([{ id: 'w1' }])
+    await keepOutbox([put('w1')])
     await dropFromDevice()
     expect(await readOutbox()).toEqual([])
   })
 
-  test('an unreadable database reads as an empty outbox', async () => {
-    await keepOutbox([{ id: 'w1' }])
+  test('an unreadable database is told from an empty outbox', async () => {
+    await keepOutbox([put('w1')])
     device.state.refuse = 'open'
-    expect(await readOutbox()).toEqual([])
+    expect(await readOutbox()).toBeNull()
   })
 })

@@ -76,6 +76,21 @@ export const buildAccountCopy = messages({
   draftNpc: 'NPC',
   changeOnItsWay: 'a change still being saved',
   changeDeclined: 'a change that was refused ({reason})',
+  refusedTitle: 'Changes not saved',
+  refusedIntro:
+    'You made these offline, and they are not on the sheet. They stay on this device until you apply or discard them. Each line shows the sheet now, then the sheet with your change.',
+  refusedWhy: 'Not saved: {reason}',
+  refusedAlready: 'There is nothing left to change on the sheet.',
+  refusedFull: 'Full',
+  refusedIntact: 'Intact',
+  refusedDamaged: 'Damaged',
+  refusedDestroyed: 'Destroyed',
+  refusedYes: 'Yes',
+  refusedNo: 'No',
+  refusedApply: 'Apply again',
+  refusedApplyNamed: 'Apply again: {name}',
+  refusedDiscard: 'Discard',
+  refusedDiscardNamed: 'Discard: {name}',
   buildAndRunYourSalvage:
     'Build and run your Salvage Union crew — Pilots, Mechs and Union Crawlers. Everything you build is kept in your account, saved as you go, and ready to share with a Campaign, so building needs you signed in.',
   buildYourNpcs:

@@ -12,31 +12,30 @@ import { localStore } from '../../lib/safeLocalStorage'
 import { wizardDrafts } from '../../lib/wizard/draftSummary'
 import { clearWizardDraft, readWizardDraft, wizardDraftKey } from '../../lib/wizard/wizardDraft'
 import { buildAccountCopy } from '../../messages/build-account'
-import { forgetOutbox, sendAllWaiting, waitingUnits } from '../../replica/outbox'
+import { forgetOutbox, refusedEdits, sendAllWaiting, waitingUnits } from '../../replica/outbox'
 import { dropFromDevice } from '../../replica/persist'
 import { row } from '../../replica/replica'
 import { writesInFlight, writesSettled } from '../../replica/unsaved'
 
 /** A unit by its own name, or its kind while it has none. */
-function unitName({ unit, id }: Awaited<ReturnType<typeof waitingUnits>>[number]): string {
+export function unitName({ unit, id }: Awaited<ReturnType<typeof waitingUnits>>[number]): string {
   const held = row(unit, id) as { name?: string; callsign?: string } | null
   return (unit === 'pilot' ? pilotLabelOf(held ?? {}) : held?.name) || unit
 }
 
 /**
  * The account's units, on the device and in the outbox (`replica/persist.ts`).
- * An edit refused while signing out is named too: the page is about to be
- * left, so its toast (`SyncProvider`) might not be read.
+ * A refused edit the player has not answered (`RefusedEdits`) is named too:
+ * signing out takes it.
  */
 function units(): KeptHere {
-  const declined: string[] = []
   return {
     unsaved: async () => [
       ...(await waitingUnits()).map(unitName),
       ...(writesInFlight() ? [buildAccountCopy('changeOnItsWay')] : []),
-      ...declined.map(reason => buildAccountCopy('changeDeclined', { reason }))
+      ...refusedEdits().map(edit => buildAccountCopy('changeDeclined', { reason: edit.refused }))
     ],
-    send: () => Promise.all([sendAllWaiting(reason => declined.push(reason)), writesSettled()]),
+    send: () => Promise.all([sendAllWaiting(), writesSettled()]),
     clear: async () => {
       forgetOutbox()
       // Awaited, so a page left right after (`SignOutHandoff`) leaves none of it.

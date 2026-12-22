@@ -22,7 +22,6 @@ export const sharedCopy = messages({
     'Not connected — your Campaigns are read-only until the connection returns',
   signInLapsed: 'You’ve been signed out. Sign in again to carry on.',
   signInAgain: 'Sign in',
-  offlineChangeDeclined: 'A change made offline was not saved: {reason}',
   offlineGameGone: 'its Campaign has ended, or you are no longer in it',
   somethingWentWrong: 'Something went wrong',
   theAppHitAnUnexpected: 'The app hit an unexpected error. {savedWorkCopy}',

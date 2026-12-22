@@ -7,11 +7,9 @@
 
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useState } from 'react'
-import { toast } from '../components/containers/Toaster'
 import { useSession } from '../lib/auth/session'
 import { useBuildFloor } from '../lib/connection/buildFloor'
-import { sharedCopy } from '../messages/components-shared'
-import { flushOutbox, onDeclined } from './outbox'
+import { flushOutbox } from './outbox'
 import { sessionAccount } from './persist'
 import { onRoomOpen } from './roomSocket'
 import { setSyncStatus, syncStatusOf } from './sync'
@@ -64,13 +62,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     [status, outdated]
   )
 
-  // Back live: what waited in the outbox goes up, and a refused edit says so.
-  // Live can come before a room's socket opens, so each opening sends again.
-  // Heard rather than answered: a flush a sign-out started tells it here too.
-  useEffect(
-    () => onDeclined(reason => toast.error(sharedCopy('offlineChangeDeclined', { reason }))),
-    []
-  )
+  // Back live: what waited in the outbox goes up; what is refused is the
+  // player's to answer (`RefusedEdits`). Live can come before a room's socket
+  // opens, so each opening sends again.
   useEffect(() => {
     if (status !== 'live' || outdated) return
     const flush = () => void flushOutbox()

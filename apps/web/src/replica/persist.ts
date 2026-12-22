@@ -197,35 +197,79 @@ export function dropFromDevice({ keepWaiting = false } = {}): Promise<void> {
 
 // ── The outbox's waiting ops (`outbox.ts`), beside the rows ──────────────
 
-const OUTBOX = 'outbox'
+/** Each op is a record of its own, so one tab's writes never erase another's. */
+const OUTBOX = 'outbox:'
 
-type KeptOutbox = { account: string; writes: unknown[] }
+type KeptOp = { account: string; id: string; made: number; write: unknown }
 
-/** The outbox kept for the account whose session is on the device; empty for any other. */
-export async function readOutbox<W>(): Promise<W[]> {
+/** Before each op had a record, one key held them all; read once, then kept the new way. */
+const OLD_OUTBOX = 'outbox'
+type OldOutbox = { account: string; writes: { op: { id: string } }[] }
+
+const isKept = (value: unknown): value is KeptOp =>
+  typeof value === 'object' && value !== null && 'made' in value
+const isOld = (value: unknown): value is OldOutbox =>
+  typeof value === 'object' && value !== null && 'writes' in value
+
+/**
+ * The outbox's ops kept for the account whose session is on the device, any
+ * tab's, oldest first; empty for any other account, null where the device
+ * cannot say.
+ */
+export async function readOutbox<W>(): Promise<W[] | null> {
   const account = sessionAccount()
-  if (account === null || !hasIdb()) return []
+  if (account === null || !hasIdb()) return null
   try {
-    const kept = await withDb<KeptOutbox | undefined>('readonly', (_, meta) => meta.get(OUTBOX))
-    return kept?.account === account ? (kept.writes as W[]) : []
+    const all = (await withDb<unknown[]>('readonly', (_, meta) => meta.getAll())) ?? []
+    const kept = all.filter(isKept).filter(op => op.account === account)
+    const old = all.filter(isOld).find(each => each.account === account)
+    if (old !== undefined) {
+      const puts = old.writes.map((write, made) => ({
+        id: write.op.id,
+        made,
+        write: { ...write, made }
+      }))
+      await enqueue(() => writeOutbox(account, puts, [], true))
+      kept.push(...puts.map(put => ({ account, ...put })))
+    }
+    return kept.sort((a, b) => a.made - b.made).map(op => op.write as W)
   } catch {
-    return []
+    return null
   }
 }
 
+/** An op to keep, with when it was made: the order they go up in. */
+export type OutboxPut = { id: string; made: number; write: unknown }
+
+async function writeOutbox(
+  account: string,
+  puts: readonly OutboxPut[],
+  drops: readonly string[],
+  dropOld = false
+): Promise<void> {
+  await withDb('readwrite', (_, meta) => {
+    for (const put of puts) meta.put({ account, ...put } satisfies KeptOp, `${OUTBOX}${put.id}`)
+    for (const id of drops) meta.delete(`${OUTBOX}${id}`)
+    if (dropOld) meta.delete(OLD_OUTBOX)
+    return undefined
+  })
+}
+
 /**
- * Keep the outbox's ops for the account whose session is on the device;
- * dropped with the rows. Answers whether the device kept them: not where
- * IndexedDB is missing or refuses (a private window), so the page can ask
- * before it is left (`unsaved.ts`).
+ * Keep and drop the outbox's ops, in one transaction, for the account whose
+ * session is on the device; they are dropped with the rows. Answers whether
+ * the device did: not where IndexedDB is missing or refuses (a private
+ * window), so the page can ask before it is left (`unsaved.ts`).
  */
-export async function keepOutbox(writes: readonly unknown[]): Promise<boolean> {
+export async function keepOutbox(
+  puts: readonly OutboxPut[],
+  drops: readonly string[] = []
+): Promise<boolean> {
   const account = sessionAccount()
   if (account === null || !hasIdb()) return false
-  const kept: KeptOutbox = { account, writes: [...writes] }
   let stored = false
   await enqueue(async () => {
-    await withDb('readwrite', (_, meta) => meta.put(kept, OUTBOX))
+    await writeOutbox(account, puts, drops)
     stored = true
   })
   return stored
