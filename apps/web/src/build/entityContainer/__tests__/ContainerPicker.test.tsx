@@ -13,7 +13,7 @@ const CHOICES: ContainerChoice[] = [
 ]
 
 describe('ContainerPicker', () => {
-  test('select: the shelf, then the Games under "Games", then the actions', () => {
+  test('select: the shelf, then the Campaigns under "Campaigns", then the actions', () => {
     const picks: ContainerChoice[] = []
     let made = 0
     render(
@@ -24,16 +24,16 @@ describe('ContainerPicker', () => {
         value={{ kind: 'shelf' }}
         choices={CHOICES}
         onPick={c => picks.push(c)}
-        actions={[{ id: 'new-game', label: '+ New Game', onSelect: () => made++ }]}
+        actions={[{ id: 'new-game', label: '+ New Campaign', onSelect: () => made++ }]}
       />
     )
     const select = screen.getByLabelText('Where') as HTMLSelectElement
     expect([...select.options].map(o => o.textContent)).toEqual([
       'Training Bay',
       'Union Crawler #430 · Mediator',
-      '+ New Game'
+      '+ New Campaign'
     ])
-    expect(select.querySelector('optgroup')?.getAttribute('label')).toBe('Games')
+    expect(select.querySelector('optgroup')?.getAttribute('label')).toBe('Campaigns')
     fireEvent.change(select, { target: { value: 'game:g1' } })
     expect(picks.map(c => c.container)).toEqual([{ kind: 'game', gameId: 'g1' }])
     fireEvent.change(select, { target: { value: 'new-game' } })
@@ -47,13 +47,13 @@ describe('ContainerPicker', () => {
       variant: 'list',
       label: 'Where to',
       onPick: (c: ContainerChoice) => picks.push(c),
-      loading: 'your Games',
-      empty: 'You are in no Game.'
+      loading: 'your Campaigns',
+      empty: 'You are in no Campaign.'
     } as const
     const { rerender } = render(<ContainerPicker {...props} choices={undefined} />)
-    expect(screen.getByRole('status').textContent).toContain('your Games')
+    expect(screen.getByRole('status').textContent).toContain('your Campaigns')
     rerender(<ContainerPicker {...props} choices={[]} />)
-    expect(screen.getByText('You are in no Game.')).toBeTruthy()
+    expect(screen.getByText('You are in no Campaign.')).toBeTruthy()
     rerender(<ContainerPicker {...props} choices={CHOICES} />)
     const list = screen.getByRole('list', { name: 'Where to' })
     // A Game is a Compact (ruleset §1.9), the whole Compact the pick, its role a chip.

@@ -26,11 +26,11 @@ export const buildAccountCopy = messages({
   crawlers: 'Crawlers',
   npcs: 'NPCs',
   patterns: 'Patterns',
-  games: 'Games',
-  gamesWithTwoOrMore: 'Games with 2+',
+  games: 'Campaigns',
+  gamesWithTwoOrMore: 'Campaigns with 2+',
   botServers: 'Bot servers',
   botServersSevenDays: 'Bot servers, 7 days',
-  downtimeAtAGame: 'Downtime at a Game',
+  downtimeAtAGame: 'Downtime at a Campaign',
   downtimeSolo: 'Downtime solo',
   groupSessionsStarted: 'Group sessions started',
   nothingTalliedYet: 'Nothing tallied yet: no Downtime and no bot command.',
@@ -56,11 +56,11 @@ export const buildAccountCopy = messages({
   deleteAccount: 'Delete account',
   // One list, said by the section and its dialog alike (r5 C13).
   deletesYourPilotsAndMechs:
-    'Deletes your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. Games you are in survive: their crawler stays, and one you are the Mediator of passes to its longest-standing member. Your Pilots come off your seats on Kith.town too. Your Kith.town and Duality.town accounts are separate and stay. This cannot be undone.',
+    'Deletes your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. Campaigns you are in survive: their crawler stays, and one you are the Mediator of passes to its longest-standing member. Your Pilots come off your seats on Kith.town too. Your Kith.town and Duality.town accounts are separate and stay. This cannot be undone.',
   deleteMyAccount: 'Delete my account',
   deleteYourAccount: 'Delete your account?',
   everythingYouOwnIsDeleted:
-    'Deleted for good: your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. They go from this browser and from your seats on Kith.town too. The Games you are in carry on without you, and your Kith.town and Duality.town accounts stay. This cannot be undone.',
+    'Deleted for good: your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. They go from this browser and from your seats on Kith.town too. The Campaigns you are in carry on without you, and your Kith.town and Duality.town accounts stay. This cannot be undone.',
   permanentlyDelete: 'Permanently delete',
   deleting: 'Deleting…',
   yourAccountIsUnreachableRight:
@@ -77,9 +77,9 @@ export const buildAccountCopy = messages({
   changeOnItsWay: 'a change still being saved',
   changeDeclined: 'a change that was refused ({reason})',
   buildAndRunYourSalvage:
-    'Build and run your Salvage Union crew — Pilots, Mechs and Union Crawlers. Everything you build is kept in your account, saved as you go, and ready to share with a Game, so building needs you signed in.',
+    'Build and run your Salvage Union crew — Pilots, Mechs and Union Crawlers. Everything you build is kept in your account, saved as you go, and ready to share with a Campaign, so building needs you signed in.',
   buildYourNpcs:
-    'Design NPCs and the encounters you run them in. Signed in, they are kept in your Mediator’s Kit, saved as you go and ready to bring into a Game, so designing needs you signed in.',
+    'Design NPCs and the encounters you run them in. Signed in, they are kept in your Mediator’s Kit, saved as you go and ready to bring into a Campaign, so designing needs you signed in.',
   displayNameNotSaved: 'Your display name could not be saved. Try again.',
   accountNotDeleted: 'Your account could not be deleted. Try again.',
   signInToDownload: 'Sign in again to download your data.',

@@ -33,7 +33,7 @@ async function openMenu() {
 }
 
 describe('MobileNavIsland', () => {
-  test('signed out, the book leads: the chapter index, then the Training Bay and Games', async () => {
+  test('signed out, the book leads: the chapter index, then the Training Bay and Campaigns', async () => {
     render(<MobileNavIsland />)
     const menu = await openMenu()
     expect(chapterHeadings(menu)).toEqual([
@@ -43,7 +43,7 @@ describe('MobileNavIsland', () => {
     ])
   })
 
-  test('signed in, opens on your own areas (Training Bay, Games), then the chapter index, every schema a row, no counts', async () => {
+  test('signed in, opens on your own areas (Training Bay, Campaigns), then the chapter index, every schema a row, no counts', async () => {
     localStorage.setItem(STORED_SESSION_KEY, '1')
     localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify({ name: 'Ada', avatarUrl: null }))
     render(<MobileNavIsland />)

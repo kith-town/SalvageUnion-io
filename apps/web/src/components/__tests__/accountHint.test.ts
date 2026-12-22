@@ -83,7 +83,7 @@ describe('account hint', () => {
     expect(() => clearAccountHint(null)).not.toThrow()
   })
 
-  test('the last Game opened reads back while a session is stored, and goes with the hint (r2 H6)', () => {
+  test('the last Campaign opened reads back while a session is stored, and goes with the hint (r2 H6)', () => {
     const storage = memoryStorage(SESSION)
     expect(readLastGame(storage)).toBeNull()
     writeLastGame({ id: 'g1', name: 'Rust Run' }, storage)
@@ -100,7 +100,7 @@ describe('account hint', () => {
     expect(() => writeLastGame({ id: 'g1', name: 'x' }, null)).not.toThrow()
   })
 
-  test('the home’s strip names the last Game and links to it; with none the link stays out', () => {
+  test('the home’s strip names the last Campaign and links to it; with none the link stays out', () => {
     document.body.innerHTML = '<a data-last-game href="/build/games/" hidden></a>'
     const link = document.querySelector('a') as HTMLAnchorElement
     markLastGame(document, null, id => `/build/games/${id}`)
@@ -113,13 +113,13 @@ describe('account hint', () => {
   })
 })
 
-describe('the Game the home names (r3 I4)', () => {
+describe('the Campaign the home names (r3 I4)', () => {
   const games = [
     { id: 'g1', name: 'Rust Belt' },
     { id: 'g2', name: 'Deep Salvage' }
   ]
 
-  test('a device that has opened none names the account’s first Game', () => {
+  test('a device that has opened none names the account’s first Campaign', () => {
     expect(lastGameAmong(null, games)).toEqual({ id: 'g1', name: 'Rust Belt' })
   })
 
@@ -130,7 +130,7 @@ describe('the Game the home names (r3 I4)', () => {
     })
   })
 
-  test('a Game the account has left gives way to one it is in; with none, nothing is named', () => {
+  test('a Campaign the account has left gives way to one it is in; with none, nothing is named', () => {
     expect(lastGameAmong({ id: 'gone', name: 'Gone' }, games)?.id).toBe('g1')
     expect(lastGameAmong(null, [])).toBeNull()
   })

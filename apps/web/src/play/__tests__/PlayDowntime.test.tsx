@@ -156,7 +156,7 @@ describe('Tally Salvage moves the Scrap', () => {
 })
 
 // r7 D3 (LG7-22): a seat with no Scrap read four paragraphs about a paper Crawler Sheet.
-test('in a Game, a seat carrying no Scrap reads one line in Tally Salvage, and nothing to press', () => {
+test('in a Campaign, a seat carrying no Scrap reads one line in Tally Salvage, and nothing to press', () => {
   const { pilot, mech, crawler } = units()
   render(
     <Harness
@@ -402,7 +402,7 @@ describe('a solo Downtime, end to end', () => {
     expect(calls).toHaveLength(0)
   })
 
-  test('a taken step shows the change that was made, never the next one (in a Game, where it stays)', async () => {
+  test('a taken step shows the change that was made, never the next one (in a Campaign, where it stays)', async () => {
     const { pilot, mech, crawler } = units()
     const train = STEPS.indexOf('Train your Pilot')
     const { store } = stubStore(pilot, mech, crawler)
@@ -756,7 +756,7 @@ describe('Downtime’s dead ends say why', () => {
     expect(within(stepBox()).queryByRole('button', { name: 'Heal at the Med Bay' })).toBeNull()
   })
 
-  test('in a Game the rumour is the Mediator’s to answer, and a missing crawler offers no wizard', async () => {
+  test('in a Campaign the rumour is the Mediator’s to answer, and a missing crawler offers no wizard', async () => {
     const { pilot, mech } = units()
     const { store } = stubStore(pilot, mech)
     render(
@@ -779,7 +779,7 @@ describe('Downtime’s dead ends say why', () => {
   })
 })
 
-describe('a Game’s step', () => {
+describe('a Campaign’s step', () => {
   const MEMBERS = [
     { userId: 'u-me', displayName: 'Me' },
     { userId: 'u-mags', displayName: 'Mags' },
@@ -928,7 +928,7 @@ describe('a Game’s step', () => {
     expect(writes).toContainEqual({ name: 'downtime.advance' })
   })
 
-  test('Upkeep in a Game is the Mediator’s: read, not ticked; nothing for the seat (r6 D2)', async () => {
+  test('Upkeep in a Campaign is the Mediator’s: read, not ticked; nothing for the seat (r6 D2)', async () => {
     const { pilot, mech, crawler } = units()
     const { store, calls } = stubStore(pilot, mech, crawler)
     const writes: Write[] = []

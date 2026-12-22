@@ -232,14 +232,14 @@ describe('copying an NPC', () => {
     return useUnits.getState().npcs.find(n => n.id !== 'n-vex')
   }
 
-  test('the copy stays in the Game its original is in', async () => {
+  test('the copy stays in the Campaign its original is in', async () => {
     const copy = await copyOf('g1')
     expect(copy?.name).toBe('Warlord Vex 2')
     expect(copy?.gameId).toBe('g1')
     expect((open()[0] as { title?: unknown }).title).toBe('Copied Warlord Vex.')
   })
 
-  test('one in no Game is copied into none', async () => {
+  test('one in no Campaign is copied into none', async () => {
     expect((await copyOf(null))?.gameId ?? null).toBeNull()
   })
 })

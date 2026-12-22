@@ -92,7 +92,7 @@ describe('a snapshot', () => {
     expect(view.hydrated.pilots).toBe(true)
   })
 
-  test('a Game room’s answer leaves the account room’s rows alone', () => {
+  test('a Campaign room’s answer leaves the account room’s rows alone', () => {
     foldRoomMessage('account', snapshot([unit('pilot', pilotFixture({ id: 'p1' }), null)]))
     foldRoomMessage(G1, snapshot([]))
     expect(ids(getView().pilots)).toEqual(['p1'])
@@ -160,7 +160,7 @@ describe('deltas', () => {
 })
 
 describe('a row this tab wrote, fed by the rooms', () => {
-  test('joins its Game room’s scope, so that room’s next answer decides it', () => {
+  test('joins its Campaign room’s scope, so that room’s next answer decides it', () => {
     hold('pilot', pilotFixture({ id: 'p2', gameId: 'g1' }))
     foldRoomMessage('account', snapshot([]))
     expect(ids(getView().pilots)).toEqual(['p2'])
@@ -314,7 +314,7 @@ describe('openRoom', () => {
     }
   })
 
-  test('knows a Game the player is no longer in only once their Games are listed', () => {
+  test('knows a Campaign the player is no longer in only once their Campaigns are listed', () => {
     let heard = 0
     const stop = onRoomOpen(() => heard++)
     expect(gameGone('g1')).toBe(false)
@@ -328,7 +328,7 @@ describe('openRoom', () => {
     stop()
   })
 
-  test('while open, it is the Game’s room: a batch waits for its ack or declined', async () => {
+  test('while open, it is the Campaign’s room: a batch waits for its ack or declined', async () => {
     const close = openRoom('/__rooms/games/g1/socket', G1, 'g1')
     const socket = FakeSocket.all[0] as FakeSocket
     expect(roomOf('g1')).toBeNull()

@@ -89,7 +89,7 @@ export const islandsCopy = messages({
   filters: 'Filters',
   referenceAndCharacterManager: 'Reference and Character Manager',
   nameFilter: 'name filter',
-  yourGames: 'Your Games',
+  yourGames: 'Your Campaigns',
   sessionLiveIn: 'Session live · {game}',
   joinSession: 'Join session',
   mediate: 'Mediate',

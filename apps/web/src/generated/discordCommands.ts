@@ -39,13 +39,13 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
   },
   {
     "name": "me",
-    "description": "Your salvageunion.io account and Games",
+    "description": "Your SalvageUnion.io account and Campaigns",
     "options": [],
     "needsAccount": true
   },
   {
     "name": "games",
-    "description": "Every Game you belong to",
+    "description": "Every Campaign you belong to",
     "options": [],
     "needsAccount": true
   },
@@ -62,7 +62,7 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
   },
   {
     "name": "bind",
-    "description": "Post Play’s rolls to this channel: a Game’s, or yours when solo",
+    "description": "Post Play’s rolls to this channel: a Campaign’s, or yours when solo",
     "options": [
       {
         "name": "game",

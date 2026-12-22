@@ -122,7 +122,7 @@ async function renderProbe(status: SyncStatus = 'live') {
 }
 
 describe('useSeat reads', () => {
-  test("the pilot's seat comes from its Game's forGame answer", async () => {
+  test("the pilot's seat comes from its Campaign's forGame answer", async () => {
     serve(GAME_ID, {
       seats: [
         seatRow('someone-else', { range: 'Far' }),
@@ -146,7 +146,7 @@ describe('useSeat reads', () => {
 })
 
 describe('useSeat writes', () => {
-  test('each write is an act on the Game’s room, naming the pilot', async () => {
+  test('each write is an act on the Campaign’s room, naming the pilot', async () => {
     serve(GAME_ID, { seats: [seatRow('seat-rook')] })
     const seat = await renderProbe()
     const resolving = { ref: 'k', name: 'Crush', activated: false, applied: false }

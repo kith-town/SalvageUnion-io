@@ -61,7 +61,7 @@ describe('useTableRead', () => {
     expect(area.result.current).toBeNull()
   })
 
-  test('a Game’s Downtime answers the steps this pilot took', () => {
+  test('a Campaign’s Downtime answers the steps this pilot took', () => {
     serve('g1', {
       downtime: {
         running: true,
@@ -130,7 +130,7 @@ describe('namedMembers', () => {
     displayName
   })
 
-  test('a member’s account name, read fresh, outranks the one the Game holds', () => {
+  test('a member’s account name, read fresh, outranks the one the Campaign holds', () => {
     const roster = [member('d1', 'Crewmate'), member('d2', 'stumunculus'), member('d3', 'Crewmate')]
     const names = { d1: 'Thicc Uotan', d2: 'stumunculus' }
     expect(namedMembers(roster, names).map(m => m.displayName)).toEqual([
@@ -142,7 +142,7 @@ describe('namedMembers', () => {
     expect(namedMembers(roster, names)[1]).toBe(roster[1])
   })
 
-  test('until the names land, the Game’s own', () => {
+  test('until the names land, the Campaign’s own', () => {
     expect(namedMembers([member('d1', 'Crewmate')], undefined)[0]?.displayName).toBe('Crewmate')
   })
 })

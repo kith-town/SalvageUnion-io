@@ -89,7 +89,7 @@ beforeEach(async () => {
   setQueryAnswers({ 'games.listMine': [] })
 })
 
-describe('an NPC kept in a Game (MD2-14)', () => {
+describe('an NPC kept in a Campaign (MD2-14)', () => {
   async function renderInMode(npc = KESSLER) {
     const { SheetModeContext } = await import('../../sheet/sheetMode.model')
     await act(async () => {
@@ -105,22 +105,22 @@ describe('an NPC kept in a Game (MD2-14)', () => {
     })
   }
 
-  test('wears that Game on its band, and its way back is the Game’s Prep', async () => {
+  test('wears that Campaign on its band, and its way back is the Campaign’s Prep', async () => {
     setQueryAnswers({ 'games.listMine': [{ _id: 'g1', name: 'Rust Run', tableRunner: true }] })
     await renderInMode({ ...KESSLER, gameId: 'g1' })
-    expect(screen.getByRole('link', { name: 'Game: Rust Run' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Campaign: Rust Run' }).getAttribute('href')).toBe(
       '/campaigns/g1/prep'
     )
-    expect(screen.getByRole('link', { name: 'Back to Game Prep' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Back to Campaign Prep' }).getAttribute('href')).toBe(
       '/campaigns/g1/prep'
     )
     expect(screen.queryByRole('link', { name: 'Back to Mediator’s Kit' })).toBeNull()
   })
 
-  test('in no Game, the way back is the Mediator’s Kit', async () => {
+  test('in no Campaign, the way back is the Mediator’s Kit', async () => {
     await renderInMode()
     expect(screen.getByRole('link', { name: 'Back to Mediator’s Kit' })).toBeTruthy()
-    expect(screen.queryByRole('link', { name: 'Back to Game Prep' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Back to Campaign Prep' })).toBeNull()
   })
 })
 
@@ -148,7 +148,7 @@ describe('the sheet', () => {
     await renderSheet()
     await openMenu()
     expect(screen.getByRole('button', { name: 'Delete Sergeant Kessler' })).toBeTruthy()
-    expect(screen.getByLabelText(/Move to a Game or your Training Bay/)).toBeTruthy()
+    expect(screen.getByLabelText(/Move to a Campaign or your Training Bay/)).toBeTruthy()
   })
 
   // MD3-08: the confirm spoke of nothing the NPC was in, and its encounters kept it.

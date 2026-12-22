@@ -228,7 +228,7 @@ describe('serveShared', () => {
     expect((await ask(db, sharedPaths.crewPatterns(), READER)).body.value).toEqual([])
   })
 
-  it("serves an invite's preview, null for a code no Game holds", async () => {
+  it("serves an invite's preview, null for a code no Campaign holds", async () => {
     const db = await world()
     await publishGame(db, 'g1', { ...LONG_HAUL, invite: 'K7QR2XA' })
     expect((await ask(db, sharedPaths.invite('K7QR2XA'), null)).body.value).toMatchObject({

@@ -241,7 +241,7 @@ export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
       band={
         <GameBand
           gameId={gameId}
-          name={game ? game.name : 'Game'}
+          name={game ? game.name : 'Campaign'}
           mediator={game?.mediator}
           tabs={game ? <GameTabs gameId={gameId} tab={tab} /> : undefined}
           actions={

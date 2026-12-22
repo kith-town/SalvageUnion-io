@@ -49,7 +49,7 @@ import { bindLinkedChannel } from './kith'
 import { gameFor, keepSeatAnswer } from './kithSeats'
 
 /** A Game its Mediator took off Kith.town (`kith_unlinked`): Kith hears this. */
-const TAKEN_OFF = 'Its Mediator took that Game off Kith.town'
+const TAKEN_OFF = 'Its Mediator took that Campaign off Kith.town'
 
 const SITE_ORIGIN = 'https://salvageunion.io'
 
@@ -80,8 +80,8 @@ function inOurWords<T>(check: () => T): T {
   try {
     return check()
   } catch (error) {
-    if (error instanceof ProvisionRefusal && error.message === 'Not a Kith table')
-      throw new ProvisionRefusal('Not a Kith.town table')
+    if (error instanceof ProvisionRefusal && error.message === 'Not a Kith.town table')
+      throw new ProvisionRefusal('Not a Kith.town campaign')
     throw error
   }
 }
@@ -154,7 +154,7 @@ async function claimed(
     .prepare('select game_id from kith_provisions where discord_id = ?1 and kith_campaign_id = ?2')
     .bind(input.discordId, input.kithCampaignId)
     .first<{ game_id: string }>()
-  if (row === null) throw new ProvisionRefusal('The Game could not be made')
+  if (row === null) throw new ProvisionRefusal('The Campaign could not be made')
   return row.game_id
 }
 
@@ -169,7 +169,7 @@ export async function provision(
   deps: KithSiteDeps,
   now: number = Date.now()
 ): Promise<Provisioned> {
-  const asked = inOurWords(() => provisionInput(raw, { game: 'Game', withoutDiscord: true }))
+  const asked = inOurWords(() => provisionInput(raw, { game: 'Campaign', withoutDiscord: true }))
   const { accountId, person } = await accountOf(deps.sql, asked, now)
   // Named from here on as the rooms here name them.
   const input = { ...asked, discordId: person }
@@ -244,7 +244,9 @@ export async function provision(
       newId: () => gameId
     })
     if (made === null || !made.ok)
-      throw new ProvisionRefusal(made?.ok === false ? made.refusal : 'The Game could not be made')
+      throw new ProvisionRefusal(
+        made?.ok === false ? made.refusal : 'The Campaign could not be made'
+      )
   }
   // The link, unless the Game was linked since to another table or its Mediator took
   // it off Kith (`kith_unlinked`): their own choice holds.
@@ -310,7 +312,7 @@ export async function adopt(
   deps: KithSiteDeps,
   now: number = Date.now()
 ): Promise<Provisioned> {
-  const asked = inOurWords(() => adoptInput(raw, { game: 'Game', withoutDiscord: true }))
+  const asked = inOurWords(() => adoptInput(raw, { game: 'Campaign', withoutDiscord: true }))
   const { gameId, kithCampaignId } = asked
   const adoption = () =>
     deps.db
@@ -323,9 +325,9 @@ export async function adopt(
   /** The adoption standing for this Game and table, or why it can't be. */
   const standing = (rows: Adoption[]) => {
     if (rows.some(r => r.game_id !== gameId))
-      throw new ProvisionRefusal('That Kith.town table is another Game’s')
+      throw new ProvisionRefusal('That Kith.town campaign is another Campaign’s')
     if (rows.some(r => r.kith_campaign_id !== kithCampaignId))
-      throw new ProvisionRefusal('That Game was linked to another Kith.town table')
+      throw new ProvisionRefusal('That Campaign was linked to another Kith.town campaign')
     return rows.length > 0
   }
   // Taken off Kith.town by its Mediator: it stays off.
@@ -351,7 +353,7 @@ export async function adopt(
       .bind(gameId)
       .first<{ kith_campaign_id: string }>()
     if (linked !== null && linked.kith_campaign_id !== kithCampaignId)
-      throw new ProvisionRefusal('That Game is linked to another Kith.town table')
+      throw new ProvisionRefusal('That Campaign is linked to another Kith.town campaign')
     // Claimed and linked in one batch, both only while they run it and it has no other
     // link: a Game ending at the same moment (its rows gone in one batch too) leaves neither.
     await deps.db.batch([
@@ -376,7 +378,7 @@ export async function adopt(
         .bind(gameId, discordId, kithCampaignId, now)
     ])
     const claimed = await adoption()
-    if (!standing(claimed)) throw new ProvisionRefusal('They no longer run that Game')
+    if (!standing(claimed)) throw new ProvisionRefusal('They no longer run that Campaign')
     if (claimed.every(r => r.bound === 1)) return { gameId, url: gameUrl(gameId) }
   }
   // Linked here (now, or by a call cut off before its channel): bound into a gap, by a
@@ -420,12 +422,13 @@ export async function seat(
   const kithCampaignId = seatedOf(raw)?.kithCampaignId
   if (kithCampaignId === undefined) throw new ProvisionRefusal('Not a Kith table')
   const game = await gameFor(deps.db, kithCampaignId)
-  if (game === null) throw new ProvisionRefusal('No Game here is linked to that Kith table')
+  if (game === null)
+    throw new ProvisionRefusal('No Campaign here is linked to that Kith.town campaign')
   if (game === 'ambiguous')
-    throw new ProvisionRefusal('More than one Game here is linked to that Kith table')
+    throw new ProvisionRefusal('More than one Campaign here is linked to that Kith.town campaign')
   // Only the Game whose Mediator Kith checked: one handed on since, or a stale link, takes nobody.
   if (typeof raw.gm !== 'string' || game.mediator !== raw.gm)
-    throw new ProvisionRefusal('That Game’s Mediator is not the one Kith checked')
+    throw new ProvisionRefusal('That Campaign’s Mediator is not the one Kith checked')
   const answer = { gameId: game.gameId, url: gameUrl(game.gameId) }
   // As the rooms here name them: their account's name, or, before they have one, the
   // name it is made under (Kith's first: `accountForPerson`).
@@ -449,11 +452,12 @@ export async function seat(
     .prepare('select 1 from kith_seat_removals where game_id = ?1 and discord_id = ?2')
     .bind(game.gameId, discordId)
     .first()
-  if (removed !== null) throw new ProvisionRefusal('The Mediator removed them from that Game here')
+  if (removed !== null)
+    throw new ProvisionRefusal('The Mediator removed them from that Campaign here')
   const input = inOurWords(() =>
     provisionInput(
       { ...raw, discordId, aliases: names, kithCampaignId, campaignName: '-' },
-      { game: 'Game', withoutDiscord: true }
+      { game: 'Campaign', withoutDiscord: true }
     )
   )
   const { accountId, person } = await accountOf(deps.sql, input, now)
@@ -462,7 +466,7 @@ export async function seat(
   if (person !== discordId) throw new ProvisionRefusal('They signed in here just now: ask again')
   /** The Game's invite as its Mediator would get it now, minted if it has none. */
   const minted = async (): Promise<string> => {
-    if (game.mediator === null) throw new ProvisionRefusal('That Game has no Mediator')
+    if (game.mediator === null) throw new ProvisionRefusal('That Campaign has no Mediator')
     const mediator = {
       discordId: game.mediator,
       // Minting reads only who they are on Discord; the account, when there is one.

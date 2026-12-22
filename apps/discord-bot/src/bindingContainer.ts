@@ -17,15 +17,15 @@ function channelMention(channelId: string): string {
 
 /** What a binding posts: one Game's rolls, or one person's solo rolls. */
 function whose(binding: ChannelBindingSummary): string {
-  return binding.gameId === null ? 'your solo play' : `**${binding.gameName ?? 'your Game'}**`
+  return binding.gameId === null ? 'your solo play' : `**${binding.gameName ?? 'your Campaign'}**`
 }
 
 export function boundContainer(result: BindChannelResult): ContainerData {
   const { binding, previousChannelId } = result
   const lines = [
     binding.gameId === null
-      ? 'Rolls you make in Play outside a Game post here.'
-      : 'Rolls made in Play in this Game post here, unless the roller keeps one private.'
+      ? 'Rolls you make in Play outside a Campaign post here.'
+      : 'Rolls made in Play in this Campaign post here, unless the roller keeps one private.'
   ]
   if (previousChannelId !== null && previousChannelId !== binding.channelId) {
     lines.push(`-# Moved from ${channelMention(previousChannelId)}, which no longer receives them.`)

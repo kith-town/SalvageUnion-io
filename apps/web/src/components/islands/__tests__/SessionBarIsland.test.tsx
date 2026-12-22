@@ -30,7 +30,7 @@ describe('the session bar', () => {
     expect(door.getAttribute('href')).toBe('/build/pilots/p1/play')
   })
 
-  test('with no one pilot to seat, the door is the Game’s page; a Mediator’s is Mediate', async () => {
+  test('with no one pilot to seat, the door is the Campaign’s page; a Mediator’s is Mediate', async () => {
     const view = render(<SessionBar ask={async () => [CHOIR]} />)
     await screen.findByRole('status')
     expect(screen.getByRole('link', { name: 'Join session' }).getAttribute('href')).toBe(
@@ -74,7 +74,7 @@ describe('the session bar', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  test('Dismiss puts it away for the tab, until the Game’s next session', async () => {
+  test('Dismiss puts it away for the tab, until the Campaign’s next session', async () => {
     const view = render(<SessionBar ask={async () => [CHOIR]} />)
     await screen.findByRole('status')
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss: Session live · Rust Choir' }))

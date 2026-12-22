@@ -331,7 +331,7 @@ describe('crewLines', () => {
 })
 
 describe('rollLogEntry', () => {
-  test("a Game row in the bot's shape, tagged as Play's", () => {
+  test("a Campaign row in the bot's shape, tagged as Play's", () => {
     const roll = {
       description: 'Bonesaw · Core Mechanic · 14 · Success',
       result: { kind: 'core' as const, roll: 14, outcome: 'Success' }

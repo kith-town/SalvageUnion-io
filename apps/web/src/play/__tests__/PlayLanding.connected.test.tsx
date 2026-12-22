@@ -124,8 +124,8 @@ async function renderAs(status: SyncStatus) {
 
 const section = (name: string) => within(screen.getByRole('region', { name }))
 const card = (name: string) => {
-  const item = screen.getByRole('heading', { name: `${name} (Game)` }).closest('li')
-  if (!item) throw new Error(`no Game card for ${name}`)
+  const item = screen.getByRole('heading', { name: `${name} (Campaign)` }).closest('li')
+  if (!item) throw new Error(`no Campaign card for ${name}`)
   return within(item)
 }
 
@@ -145,7 +145,7 @@ describe('the Play landing', () => {
     expect(queryCalls()).toHaveLength(0)
   })
 
-  test('Your Games: each a Compact opening its page, your role, and its doors: Mediate, then the seat’s', async () => {
+  test('Your Campaigns: each a Compact opening its page, your role, and its doors: Mediate, then the seat’s', async () => {
     answerReads({
       'games.listMine': [TENACITY, WASTES],
       'downtime.state': IN_DOWNTIME,
@@ -180,7 +180,7 @@ describe('the Play landing', () => {
 
     // R56: a Game's name is kept whole: on a phone its doors are the body's
     // first row rather than a cut name (the fit itself: chipFill.test.ts).
-    const heading = wastes.getByRole('heading', { name: 'Wastes (Game)' })
+    const heading = wastes.getByRole('heading', { name: 'Wastes (Campaign)' })
     expect(heading.closest('[data-fill-whole]')).not.toBeNull()
     expect(heading.className).toContain('su-entity-compact__title--whole')
   })
@@ -225,19 +225,19 @@ describe('the Play landing', () => {
     }
   })
 
-  test('arriving on #join opens Join a Game', async () => {
+  test('arriving on #join opens Join a Campaign', async () => {
     window.location.hash = '#join'
     try {
       answerReads({ 'games.listMine': [], 'downtime.state': IN_DOWNTIME, ...QUIET })
       await renderAs('live')
-      expect(screen.getByRole('dialog', { name: 'Join a Game' })).toBeTruthy()
+      expect(screen.getByRole('dialog', { name: 'Join a Campaign' })).toBeTruthy()
     } finally {
       window.location.hash = ''
     }
   })
 
   // MD3-04: a paste on arrival lands in the dialog's only field.
-  test('Join a Game opens with the cursor in Invite link', async () => {
+  test('Join a Campaign opens with the cursor in Invite link', async () => {
     const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation(run => {
       run(0)
       return 0
@@ -256,10 +256,10 @@ describe('the Play landing', () => {
 
   // MD-03 again: a router link sets the hash with no `hashchange`, and a
   // second press changes nothing, so the dialog never opened from the sub-nav.
-  test('pressing the sub-nav’s Join with a link opens Join a Game, with no hash change heard', async () => {
+  test('pressing the sub-nav’s Join with a link opens Join a Campaign, with no hash change heard', async () => {
     answerReads({ 'games.listMine': [], 'downtime.state': IN_DOWNTIME, ...QUIET })
     await renderAs('live')
-    expect(screen.queryByRole('dialog', { name: 'Join a Game' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Join a Campaign' })).toBeNull()
     const nav = document.createElement('a')
     nav.href = '/campaigns/#join'
     nav.addEventListener('click', event => event.preventDefault())
@@ -268,7 +268,7 @@ describe('the Play landing', () => {
       await act(async () => {
         fireEvent.click(nav)
       })
-      expect(screen.getByRole('dialog', { name: 'Join a Game' })).toBeTruthy()
+      expect(screen.getByRole('dialog', { name: 'Join a Campaign' })).toBeTruthy()
     } finally {
       nav.remove()
     }
@@ -276,7 +276,7 @@ describe('the Play landing', () => {
 
   // LG-01: the replica holds every crewmate's pilot too (for Play's Crew
   // pane); a Game's doors are only for the pilots assigned to you.
-  test('a crewmate’s pilot in the Game is no door of yours', async () => {
+  test('a crewmate’s pilot in the Campaign is no door of yours', async () => {
     const { serve, gameScope, drop } = await import('../../replica/replica')
     act(() =>
       serve(
@@ -349,7 +349,7 @@ describe('the Play landing', () => {
     expect(tenacity.getByText('Next')).toBeTruthy()
   })
 
-  test('a Game between Downtimes shows no Downtime chip; one with none of your pilots has no door', async () => {
+  test('a Campaign between Downtimes shows no Downtime chip; one with none of your pilots has no door', async () => {
     answerReads({
       'games.listMine': [{ ...TENACITY, _id: 'land-g9', name: 'Elsewhere' }],
       'downtime.state': { running: false, stepIndex: null, completedBy: [], upkeepSpent: false },
@@ -365,12 +365,12 @@ describe('the Play landing', () => {
     ])
   })
 
-  test('in no Game: Your Pilots still has a Play door a pilot, and the empty state says Play works solo', async () => {
+  test('in no Campaign: Your Pilots still has a Play door a pilot, and the empty state says Play works solo', async () => {
     answerReads({ 'games.listMine': [], 'downtime.state': IN_DOWNTIME, ...QUIET })
     await renderAs('live')
     expect(
-      section('Your Games').getByText(
-        'You’re in no Games yet. Start one with + New Game, or join one with its invite link. Play works solo too: your Pilots are below.'
+      section('Your Campaigns').getByText(
+        'You’re in no Campaigns yet. Start one with + New Campaign, or join one with its invite link. Play works solo too: your Pilots are below.'
       )
     ).toBeTruthy()
     const pilots = section('Your Pilots')
@@ -402,7 +402,7 @@ describe('the Play landing', () => {
       const pilots = section('Your Pilots')
       expect(
         pilots.getByText(
-          'No Pilots yet. Play works solo: build a Pilot, or copy one from the Starter Set, and play it from here with no Game.'
+          'No Pilots yet. Play works solo: build a Pilot, or copy one from the Starter Set, and play it from here with no Campaign.'
         )
       ).toBeTruthy()
       expect(pilots.getByRole('link', { name: '+ New Pilot' }).getAttribute('href')).toBe(
@@ -415,7 +415,7 @@ describe('the Play landing', () => {
     }
   })
 
-  test('the head offers + New Game and Join; Join opens the invite screen from a link or its token', async () => {
+  test('the head offers + New Campaign and Join; Join opens the invite screen from a link or its token', async () => {
     answerReads({ 'games.listMine': [], 'templates.list': [], ...QUIET })
     const assigned: string[] = []
     const assign = spyOn(window.location, 'assign').mockImplementation((to: string | URL) => {
@@ -424,9 +424,9 @@ describe('the Play landing', () => {
     try {
       await renderAs('live')
       await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: '+ New Game' }))
+        fireEvent.click(screen.getByRole('button', { name: '+ New Campaign' }))
       })
-      expect(screen.getByRole('dialog', { name: 'New Game' })).toBeTruthy()
+      expect(screen.getByRole('dialog', { name: 'New Campaign' })).toBeTruthy()
       await act(async () => {
         fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
       })
@@ -462,16 +462,16 @@ describe('the Play landing', () => {
   test('the Mediator’s Kit shows to whoever runs a table; a plain player reads one line', async () => {
     answerReads({ 'games.listMine': [TENACITY], ...QUIET })
     await renderAs('live')
-    expect(screen.getByText(/Start a Game as its Mediator/)).toBeTruthy()
+    expect(screen.getByText(/Start a Campaign as its Mediator/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: '+ New encounter' })).toBeNull()
     cleanup()
     answerReads({ 'games.listMine': [TENACITY, WASTES], ...QUIET })
     await renderAs('live')
-    expect(screen.queryByText(/Start a Game as its Mediator/)).toBeNull()
+    expect(screen.queryByText(/Start a Campaign as its Mediator/)).toBeNull()
     expect(screen.getByRole('button', { name: '+ New encounter' })).toBeTruthy()
   })
 
-  test('a Game’s channel is a chip on its card; there is no Discord section', async () => {
+  test('a Campaign’s channel is a chip on its card; there is no Discord section', async () => {
     answerReads({
       'games.listMine': [TENACITY, WASTES],
       'downtime.state': IN_DOWNTIME,
@@ -568,7 +568,7 @@ describe('the Play landing', () => {
       }
     })
     await renderAs('live')
-    const tenacity = screen.getByRole('heading', { name: 'Tenacity (Game)' }).closest('li')
+    const tenacity = screen.getByRole('heading', { name: 'Tenacity (Campaign)' }).closest('li')
     const minis = [...(tenacity?.querySelectorAll('[data-entity-linked] > *') ?? [])].map(
       mini => mini.textContent ?? ''
     )
@@ -592,7 +592,7 @@ describe('the Play landing', () => {
     expect(hrefs).toContain('/pilots/a-p2')
   })
 
-  test('Your Games: how many are here now, from the Game’s room', async () => {
+  test('Your Campaigns: how many are here now, from the Campaign’s room', async () => {
     answerReads({
       'games.listMine': [TENACITY],
       'downtime.state': IN_DOWNTIME,
@@ -616,14 +616,14 @@ describe('the Play landing', () => {
     }
   })
 
-  test('offline, Your Games wait for the connection', async () => {
+  test('offline, Your Campaigns wait for the connection', async () => {
     answerReads({})
     await renderAs('offline')
     expect(
-      section('Your Games').getByText('Your Games list once the connection returns.')
+      section('Your Campaigns').getByText('Your Campaigns list once the connection returns.')
     ).toBeTruthy()
     // Starting or joining a Game waits for the connection too.
-    expect(screen.queryByRole('button', { name: '+ New Game' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '+ New Campaign' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Join with a link' })).toBeNull()
     expect(queryCalls()).toHaveLength(0)
   })

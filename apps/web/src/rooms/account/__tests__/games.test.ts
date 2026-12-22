@@ -11,8 +11,8 @@ function room() {
   return new AccountRoomLogic(sql, { applyOp: stubApplyOp })
 }
 
-describe('the Games an account room keeps', () => {
-  test('a join is noted once, at its first time, and a Game that ends drops out', () => {
+describe('the Campaigns an account room keeps', () => {
+  test('a join is noted once, at its first time, and a Campaign that ends drops out', () => {
     const { games } = room()
     games.joined('g-2', AT + 1)
     games.joined('g-1', AT)

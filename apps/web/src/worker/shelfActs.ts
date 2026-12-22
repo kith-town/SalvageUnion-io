@@ -73,9 +73,9 @@ function done(value: unknown): GameActAnswer<unknown> {
 
 /** A Game the player is in, with its name, or a refusal. */
 async function gameOf(db: SharedDb | undefined, member: string, gameId: string | undefined) {
-  if (gameId === undefined) throw new RoomRefusal('Choose which Game to share it with')
+  if (gameId === undefined) throw new RoomRefusal('Choose which Campaign to share it with')
   const seat = db === undefined ? null : await membershipOf(db, gameId, member)
-  if (seat === null) throw new RoomRefusal('You are not in that Game')
+  if (seat === null) throw new RoomRefusal('You are not in that Campaign')
   return gameId
 }
 

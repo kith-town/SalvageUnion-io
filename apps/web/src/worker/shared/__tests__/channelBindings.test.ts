@@ -34,7 +34,7 @@ const bindGame = (gameId: string | null, channelId = 'c-1', channelName?: string
 })
 
 describe('channel bindings', () => {
-  it('binds a Game’s channel for its Mediator, keeping the name without its #', async () => {
+  it('binds a Campaign’s channel for its Mediator, keeping the name without its #', async () => {
     const db = await table()
     expect(await bindChannel(db, 'rosa', bindGame('g-1', 'c-1', '#salvage-run'), 5)).toEqual({
       ok: true,
@@ -67,14 +67,14 @@ describe('channel bindings', () => {
     })
     expect(await bindChannel(db, 'odile', bindGame('g-3'))).toMatchObject({
       reason: 'forbidden',
-      message: 'Only the Game’s Mediator can bind a channel to it.'
+      message: 'Only the Campaign’s Mediator can bind a channel to it.'
     })
     await bindChannel(db, 'rosa', bindGame('g-3'))
     expect(await unbindChannel(db, 'odile', 'c-1')).toMatchObject({ reason: 'forbidden' })
     expect(await unbindChannel(db, 'rosa', 'c-1')).toMatchObject({ ok: true })
   })
 
-  it('moves a Game to its new channel, naming the old one', async () => {
+  it('moves a Campaign to its new channel, naming the old one', async () => {
     const db = await table()
     await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))
     expect(await bindChannel(db, 'rosa', bindGame('g-1', 'c-2'))).toMatchObject({
@@ -95,7 +95,7 @@ describe('channel bindings', () => {
     })
   })
 
-  it('keeps a channel another Game holds unless the caller could unbind it', async () => {
+  it('keeps a channel another Campaign holds unless the caller could unbind it', async () => {
     const db = await table()
     await bindChannel(db, 'tam', bindGame('g-2', 'c-1'))
     expect(await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))).toMatchObject({
@@ -119,7 +119,7 @@ describe('channel bindings', () => {
     expect(await soloBinding(db, 'ines')).toBeNull()
   })
 
-  it('a Game’s bind never asks Manage Channels; a solo bind in a server does', async () => {
+  it('a Campaign’s bind never asks Manage Channels; a solo bind in a server does', async () => {
     const db = await table()
     expect(
       await bindChannel(db, 'rosa', { ...bindGame('g-1'), manageChannels: false })
@@ -133,7 +133,7 @@ describe('channel bindings', () => {
     ).toMatchObject({ ok: true })
   })
 
-  it('Manage Channels neither binds a Game nor takes its channel', async () => {
+  it('Manage Channels neither binds a Campaign nor takes its channel', async () => {
     const db = await table()
     await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))
     // Tam plays in g-1 and mediates g-2: holding Manage Channels gives no more.
@@ -166,7 +166,7 @@ describe('channel bindings', () => {
   })
 })
 
-describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', () => {
+describe('a Campaign’s category, and where the Activity opens it (ADR-068 §6)', () => {
   const at = (
     channelId: string,
     categoryId: string | null = null,
@@ -183,7 +183,7 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
     guildId: 'server'
   })
 
-  it('opens the Game bound in the launch channel’s category, from any channel in it', async () => {
+  it('opens the Campaign bound in the launch channel’s category, from any channel in it', async () => {
     const db = await table()
     await bindChannel(db, 'rosa', inCategory('g-1', 'c-text', 'cat-eldridge'))
     expect(await launchBinding(db, at('c-voice', 'cat-eldridge', 'server'))).toMatchObject({
@@ -194,7 +194,7 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
     expect(await launchBinding(db, at('c-text'))).toMatchObject({ gameId: 'g-1' })
   })
 
-  it('falls back to the server’s only bound Game, and to nothing with two', async () => {
+  it('falls back to the server’s only bound Campaign, and to nothing with two', async () => {
     const db = await table()
     await bindChannel(db, 'rosa', inCategory('g-1', 'c-1', 'cat-1'))
     expect(await launchBinding(db, at('c-elsewhere', 'cat-other', 'server'))).toMatchObject({
@@ -208,7 +208,7 @@ describe('a Game’s category, and where the Activity opens it (ADR-068 §6)', (
     expect(await launchBinding(db, at('c-dm'))).toBeNull()
   })
 
-  it('a category holds one Game: another Game’s is taken only by who may manage its binding', async () => {
+  it('a category holds one Campaign: another Campaign’s is taken only by who may manage its binding', async () => {
     const db = await table()
     await bindChannel(db, 'rosa', inCategory('g-1', 'c-1', 'cat-1'))
     expect(await bindChannel(db, 'tam', inCategory('g-2', 'c-2', 'cat-1'))).toMatchObject({

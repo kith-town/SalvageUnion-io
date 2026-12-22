@@ -49,7 +49,7 @@ describe('seats', () => {
     expect(room.play.seat('p1')).toMatchObject({ mount: { kind: 'foot' }, resolving: null })
     room.units.submit(PLAYER, [op('m1', { destroyed: true })])
     expect(() => room.play.board(PLAYER, 'p1', 'm1', AT)).toThrow('That Mech is destroyed')
-    expect(() => room.play.board(PLAYER, 'p1', 'nope', AT)).toThrow('not in this Game')
+    expect(() => room.play.board(PLAYER, 'p1', 'nope', AT)).toThrow('not in this Campaign')
   })
 
   test('a step held offline lands only on the step it follows (r6 A14)', () => {

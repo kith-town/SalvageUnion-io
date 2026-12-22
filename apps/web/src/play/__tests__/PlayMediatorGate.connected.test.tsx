@@ -47,24 +47,24 @@ function renderAs(status: Mode) {
 const GAME = { _id: 'g1', name: 'Reclamation of the Wastes', mediator: true }
 
 describe('PlayMediatorGate', () => {
-  test('signed out, there is no Game to run', () => {
+  test('signed out, there is no Campaign to run', () => {
     answerReads({})
     renderAs('signedOut')
-    expect(screen.getByRole('heading', { name: 'Sign in to run your Game' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Sign in to run your Campaign' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
   })
 
-  test('the Mediator gets the screen, under the Game’s name', () => {
+  test('the Mediator gets the screen, under the Campaign’s name', () => {
     answerReads({ 'games.get': GAME, 'mediator.amMediator': true })
     renderAs('live')
     expect(screen.getByText('Mediating Reclamation of the Wastes')).toBeTruthy()
   })
 
-  test('a member who does not mediate is sent back to the Game', () => {
+  test('a member who does not mediate is sent back to the Campaign', () => {
     answerReads({ 'games.get': { ...GAME, mediator: false }, 'mediator.amMediator': false })
     renderAs('live')
-    expect(screen.getByText('Only this Game’s Mediator runs this screen')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Back to Game' }).getAttribute('href')).toBe(
+    expect(screen.getByText('Only this Campaign’s Mediator runs this screen')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back to Campaign' }).getAttribute('href')).toBe(
       '/campaigns/g1'
     )
   })
@@ -72,13 +72,13 @@ describe('PlayMediatorGate', () => {
   test('a stranger is told the same, and the Mediator check is never asked', () => {
     answerReads({ 'games.get': null })
     renderAs('live')
-    expect(screen.getByText('Only this Game’s Mediator runs this screen')).toBeTruthy()
+    expect(screen.getByText('Only this Campaign’s Mediator runs this screen')).toBeTruthy()
   })
 
-  test('waits while the Game has not answered', () => {
+  test('waits while the Campaign has not answered', () => {
     answerReads({ 'games.get': undefined })
     renderAs('offline')
-    expect(screen.getByText('Loading the Game…')).toBeTruthy()
+    expect(screen.getByText('Loading the Campaign…')).toBeTruthy()
   })
 })
 

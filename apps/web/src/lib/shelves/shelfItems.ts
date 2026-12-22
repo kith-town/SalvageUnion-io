@@ -119,7 +119,9 @@ export function gameRelation(
   const gameId = entity.gameId
   if (typeof gameId !== 'string') return []
   const game = games?.find(g => g._id === gameId)
-  return [{ key: 'game', label: 'Game', value: game?.name ?? 'A Game', href: gamePath(gameId) }]
+  return [
+    { key: 'game', label: 'Campaign', value: game?.name ?? 'A Campaign', href: gamePath(gameId) }
+  ]
 }
 
 type Names = ReadonlyMap<string, string>

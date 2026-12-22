@@ -300,7 +300,7 @@ describe('when the room refuses', () => {
   })
 })
 
-describe('the Game’s crawler', () => {
+describe('the Campaign’s crawler', () => {
   const listingWith = (body: unknown, appId: string | null = 'c-1') => ({
     pilots: [],
     mechs: [],
@@ -310,7 +310,7 @@ describe('the Game’s crawler', () => {
     primaryCrawlerId: 's-c1'
   })
 
-  test('one the Mediator does not hold is read from the Game’s listing, and may not be written', async () => {
+  test('one the Mediator does not hold is read from the Campaign’s listing, and may not be written', async () => {
     const m = await mediator({
       'games.listing': listingWith(crawlerFixture({ id: 'c-1', name: 'The Long Haul' }))
     })

@@ -13,8 +13,8 @@ describe('useTabTitle', () => {
   })
 
   test('a name that has not answered leaves the title standing', () => {
-    document.title = 'Game · The Cantina'
+    document.title = 'Campaign · The Cantina'
     renderHook(() => useTabTitle(null))
-    expect(document.title).toBe('Game · The Cantina')
+    expect(document.title).toBe('Campaign · The Cantina')
   })
 })

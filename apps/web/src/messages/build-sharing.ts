@@ -4,7 +4,7 @@ import { messages } from './define'
 
 export const buildSharingCopy = messages({
   qrCodeLinkingToThis: 'QR code linking to this sheet',
-  whichGame: 'Which Game',
+  whichGame: 'Which Campaign',
   copyPublicLink: 'Copy public link',
   copy: 'Copy',
   publicLink: 'Public link',

@@ -171,7 +171,7 @@ describe('useGamesCall', () => {
     let round = 0
     answer = name =>
       name === 'games.destroy'
-        ? { body: { ok: false, refusal: 'Only the Organizer can end a Game' } }
+        ? { body: { ok: false, refusal: 'Only the Organizer can end a Campaign' } }
         : { body: { ok: true, value: { round: ++round } } }
     const read = renderHook(() => useGamesQuery('games.get', { gameId: 'g3' }))
     await waitFor(() => expect(read.result.current).toEqual({ round: 1 } as never))

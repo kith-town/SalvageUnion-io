@@ -35,5 +35,5 @@ export const PRODUCT = {
   playDescriptor: 'The Salvage Union Table Manager',
   tagline: 'You’re in The Union now!',
   taglineBy: 'Lester “Stumpy” Owens',
-  wordmark: 'salvageunion.io'
+  wordmark: 'SalvageUnion.io'
 } as const

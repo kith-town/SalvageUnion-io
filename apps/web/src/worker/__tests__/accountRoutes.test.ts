@@ -129,7 +129,7 @@ describe('the account’s routes', () => {
     expect(after.displayName).toBe('Bonesaw')
   })
 
-  test('a name the player sets reaches the roster of every Game they are in', async () => {
+  test('a name the player sets reaches the roster of every Campaign they are in', async () => {
     await publishGame(db, 'g-1', {
       name: 'Reclamation',
       mediatedBy: null,
@@ -203,7 +203,7 @@ describe('the account’s routes', () => {
     expect((await call(ACCOUNT_PATHS.profile, null, { displayName: 'x' })).status).toBe(401)
   })
 
-  test('export: the Shelf’s bodies, with every Game the player is in', async () => {
+  test('export: the Shelf’s bodies, with every Campaign the player is in', async () => {
     await db
       .prepare(
         'insert into memberships (game_id, discord_id, mediator, organizer) values (?1, ?2, 1, 0)'
@@ -224,7 +224,7 @@ describe('the account’s routes', () => {
     expect(mine.homebrewReports).toEqual([])
   })
 
-  test('export: a Mediator in more Games than D1 binds at once still gets their Kith links', async () => {
+  test('export: a Mediator in more Campaigns than D1 binds at once still gets their Kith links', async () => {
     noted = Array.from({ length: 150 }, (_, n) => `g-${n}`)
     await db
       .prepare(

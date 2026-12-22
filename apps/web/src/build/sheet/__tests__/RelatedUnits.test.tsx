@@ -12,7 +12,7 @@ import { RelatedUnits } from '../RelatedUnits'
 import { FoldEmptyRelated } from '../relatedUnitsFold.model'
 
 describe('RelatedUnits', () => {
-  test('a unit held in a Game wears its owner chip on its head', () => {
+  test('a unit held in a Campaign wears its owner chip on its head', () => {
     render(
       <RelatedUnits
         editable={false}

@@ -37,7 +37,7 @@ function calls(gameId: string) {
 }
 
 describe('account deletion over the rooms', () => {
-  it('forgets a Game whose membership never reached the shared database', async () => {
+  it('forgets a Campaign whose membership never reached the shared database', async () => {
     const leaver = { discordId: 'd-leaver', accountId: 'a-leaver' }
     const stayer = { discordId: 'd-stayer', accountId: 'a-stayer' }
     const call = calls('g-unlisted')
@@ -60,7 +60,7 @@ describe('account deletion over the rooms', () => {
     expect(await account(leaver.discordId).gameIds()).toEqual([])
   })
 
-  it("seeds an older account room's Games from the shared database when its player opens it", async () => {
+  it("seeds an older account room's Campaigns from the shared database when its player opens it", async () => {
     const player = 'd-seeded'
     await SHARED.prepare(
       'insert into memberships (game_id, discord_id, mediator, organizer) values (?1, ?2, 0, 0)'

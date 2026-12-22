@@ -169,11 +169,11 @@ describe('the settings page', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy()
   })
 
-  test('does not list your games — the masthead Games menu does', () => {
+  test('does not list your games — the masthead Campaigns menu does', () => {
     withQueries(profileQueries(ME))
     wrap()
     expect(screen.queryByRole('heading', { name: /your games/i })).toBeNull()
-    expect(screen.queryByText(/not in any games yet/i)).toBeNull()
+    expect(screen.queryByText(/not in any campaigns yet/i)).toBeNull()
   })
 })
 
@@ -219,7 +219,7 @@ describe('taking your data, and taking it away', () => {
     withQueries(profileQueries(ME))
     wrap()
     // A crawler is communal; deleting yourself must not delete the table's game.
-    expect(screen.getByText(/Games you are in survive/i)).toBeTruthy()
+    expect(screen.getByText(/Campaigns you are in survive/i)).toBeTruthy()
   })
 })
 
@@ -232,7 +232,7 @@ async function press(label: string): Promise<void> {
 
 describe('a write the server does not take says so', () => {
   test("a refused deletion says the server's words, on the dialog", async () => {
-    deletionFailure = new RoomDeclined('You still organise a Game.')
+    deletionFailure = new RoomDeclined('You still organise a Campaign.')
     withQueries(profileQueries(ME))
     wrap()
 
@@ -240,7 +240,7 @@ describe('a write the server does not take says so', () => {
     await press('Permanently delete')
     // The dialog stays open with the reason, so the reader sees nothing happened.
     const dialog = screen.getByRole('alertdialog')
-    expect(within(dialog).getByText('You still organise a Game.')).toBeTruthy()
+    expect(within(dialog).getByText('You still organise a Campaign.')).toBeTruthy()
   })
 
   test('a deletion that lands closes the dialog', async () => {

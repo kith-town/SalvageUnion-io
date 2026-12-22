@@ -63,6 +63,6 @@ describe('the site’s trust links', () => {
     expect(hrefs).toContain('/bot/privacy/')
     expect(hrefs).toContain('mailto:admin@salvageunion.io')
     // Discord's developer portal names the bot's policy by this address.
-    expect(first('/bot/privacy')).toContain('Salvage Union Bot — Privacy Policy')
+    expect(first('/bot/privacy')).toContain('SalvageUnion.io bot: Privacy Policy')
   })
 })

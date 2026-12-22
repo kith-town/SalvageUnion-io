@@ -60,7 +60,7 @@ function build(
 }
 
 describe('assignedUnitsFor', () => {
-  test("+ Create makes the unit in the sheet's own Game, so it can be assigned there", () => {
+  test("+ Create makes the unit in the sheet's own Campaign, so it can be assigned there", () => {
     const inGame = build({ kind: 'pilot', entity: { ...pilot, gameId: 'g1' } }, {})
     expect(inGame.slots.map(s => s.createHref)).toEqual([
       `/mechs/new?game=g1&pilot=${pilot.id}`,
@@ -87,7 +87,7 @@ describe('assignedUnitsFor', () => {
     expect(bay.slots.find(s => s.kind === 'mech')?.createHref).toBe('/mechs/new')
   })
 
-  test('a pilot whose Mech is Destroyed is offered Build a new Mech, for that pilot in their Game (r5 B17)', () => {
+  test('a pilot whose Mech is Destroyed is offered Build a new Mech, for that pilot in their Campaign (r5 B17)', () => {
     const wreck = { ...mech, conditions: ['Destroyed'], gameId: 'g1' }
     const lost = build({ kind: 'pilot', entity: { ...pilot, gameId: 'g1' } }, { mech: wreck })
     const slot = lost.slots.find(s => s.key === 'mech-lost')

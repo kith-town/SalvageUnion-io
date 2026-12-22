@@ -393,7 +393,7 @@ describe('the list', () => {
     expect(keys.some(key => key.startsWith('system:'))).toBe(false)
   })
 
-  test('on foot with no Mech to board, the Mount offers Build a new Mech, for this pilot in this Game (r5 B17)', () => {
+  test('on foot with no Mech to board, the Mount offers Build a new Mech, for this pilot in this Campaign (r5 B17)', () => {
     const pilot = makePilot()
     const { store } = stubStore(makeMech(), pilot)
     render(

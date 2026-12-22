@@ -55,7 +55,7 @@ export function mediatorTarget(gameId: string): MediatorTarget {
  */
 export function playTitle(target: Pick<PlayTarget, 'gameId' | 'gameName'>, pilotName: string) {
   if (target.gameId === null) return pilotName
-  return target.gameName ?? 'Game'
+  return target.gameName ?? 'Campaign'
 }
 
 /** The player's bar's chip: "Solo" from the shelf, none in a Game. */

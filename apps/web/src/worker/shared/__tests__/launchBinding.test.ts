@@ -51,7 +51,7 @@ function bot(asked: string[] = []): BotRelay {
 const HERE = { channelId: '100', gameId: 'g-1', instanceId: 'inst-100' }
 
 describe('the Activity’s launch (ADR-068 §6)', () => {
-  it('a Mediator in an unbound channel may run their Game here; a player may not', async () => {
+  it('a Mediator in an unbound channel may run their Campaign here; a player may not', async () => {
     const db = await table()
     expect(await launchAnswer(db, bot(), 'rosa', '100')).toEqual({
       game: null,
@@ -82,7 +82,7 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
 
   it('a player cannot bind; without the bot, the channel alone is matched', async () => {
     const db = await table()
-    await expect(bindHere(db, bot(), 'tam', HERE)).rejects.toThrow('Only the Game’s Mediator')
+    await expect(bindHere(db, bot(), 'tam', HERE)).rejects.toThrow('Only the Campaign’s Mediator')
     await bindHere(db, bot(), 'rosa', HERE)
     expect((await launchAnswer(db, undefined, 'tam', '100')).game?.gameId).toBe('g-1')
     expect((await launchAnswer(db, undefined, 'tam', '200')).game).toBeNull()
@@ -147,6 +147,6 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
     // A player still cannot: the pick is the Mediator's.
     await expect(
       bindPicked(db, places, 'tam', { gameId: 'g-1', channelId: '300' })
-    ).rejects.toThrow('Only the Game’s Mediator')
+    ).rejects.toThrow('Only the Campaign’s Mediator')
   })
 })

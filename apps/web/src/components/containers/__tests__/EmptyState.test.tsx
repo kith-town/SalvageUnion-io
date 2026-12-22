@@ -4,10 +4,10 @@ import { EmptyState } from '../EmptyState'
 
 describe('EmptyState variant="inline"', () => {
   test('is one unframed line', () => {
-    const { container } = render(<EmptyState variant="inline" body="No Games yet" />)
+    const { container } = render(<EmptyState variant="inline" body="No Campaigns yet" />)
     const line = container.firstElementChild as HTMLElement
     expect(line.tagName).toBe('P')
-    expect(line.textContent).toBe('No Games yet')
+    expect(line.textContent).toBe('No Campaigns yet')
     expect(line.style.borderStyle).toBe('')
   })
 

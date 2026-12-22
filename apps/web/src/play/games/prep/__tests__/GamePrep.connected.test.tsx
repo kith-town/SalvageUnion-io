@@ -138,36 +138,36 @@ async function choose(encounterName: string, item: string) {
   await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: item }))
 }
 
-describe('who may open a Game’s Prep', () => {
-  test('while the Game loads it waits, with the way back to the Game', async () => {
+describe('who may open a Campaign’s Prep', () => {
+  test('while the Campaign loads it waits, with the way back to the Campaign', async () => {
     setQueryAnswers({ 'games.get': undefined })
     await renderPrep()
     expect(screen.getByRole('heading', { level: 1, name: 'Prep' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Back to Game' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Back to Campaign' }).getAttribute('href')).toBe(
       '/campaigns/g1?tab=table'
     )
     expect(screen.queryByRole('link', { name: 'Mediate' })).toBeNull()
-    expect(screen.queryByText('Game notes')).toBeNull()
+    expect(screen.queryByText('Campaign notes')).toBeNull()
   })
 
-  test('a member who does not run the table is sent back to the Game', async () => {
+  test('a member who does not run the table is sent back to the Campaign', async () => {
     setQueryAnswers({ 'games.get': { ...GAME, mediator: false, tableRunner: false } })
     await renderPrep()
-    expect(screen.getByText(/A Game’s Prep is its Mediator’s/)).toBeTruthy()
-    const back = screen.getAllByRole('link', { name: 'Back to Game' })
+    expect(screen.getByText(/A Campaign’s Prep is its Mediator’s/)).toBeTruthy()
+    const back = screen.getAllByRole('link', { name: 'Back to Campaign' })
     expect(back.every(a => a.getAttribute('href') === '/campaigns/g1?tab=table')).toBe(true)
-    expect(screen.queryByText('Game notes')).toBeNull()
+    expect(screen.queryByText('Campaign notes')).toBeNull()
   })
 
-  test('a Game that is gone sends its reader back to Games', async () => {
+  test('a Campaign that is gone sends its reader back to Campaigns', async () => {
     setQueryAnswers({ 'games.get': null })
     await renderPrep()
-    expect(screen.getByRole('link', { name: 'Back to Games' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Back to Campaigns' }).getAttribute('href')).toBe(
       '/campaigns'
     )
   })
 
-  test('its Mediator gets the page, named for the Game, with the door to Mediate', async () => {
+  test('its Mediator gets the page, named for the Campaign, with the door to Mediate', async () => {
     await renderPrep()
     expect(screen.getByRole('heading', { level: 1, name: 'Rust Road · Prep' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Mediate' }).getAttribute('href')).toBe(
@@ -177,8 +177,8 @@ describe('who may open a Game’s Prep', () => {
   })
 })
 
-describe('a Game’s encounters', () => {
-  test('are this Game’s only, in their planned order', async () => {
+describe('a Campaign’s encounters', () => {
+  test('are this Campaign’s only, in their planned order', async () => {
     await renderPrep()
     expect(encounterRows()).toEqual(['Toll Gate', 'Ambush', 'Crusher'])
     expect(screen.queryByRole('link', { name: 'Elsewhere' })).toBeNull()
@@ -208,12 +208,12 @@ describe('a Game’s encounters', () => {
   })
 
   // MD2-20: it went at once, with no word and no way back.
-  test('Take out of this Game says so, and Undo puts it back in its place', async () => {
+  test('Take out of this Campaign says so, and Undo puts it back in its place', async () => {
     await renderPrep()
     const before = encounterRows()
-    await choose('Ambush', 'Take out of this Game')
+    await choose('Ambush', 'Take out of this Campaign')
     await settle(() => stored('e-two')?.gameId === undefined)
-    expect(await screen.findByText('Took Ambush out of this Game.')).toBeTruthy()
+    expect(await screen.findByText('Took Ambush out of this Campaign.')).toBeTruthy()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     })
@@ -221,9 +221,9 @@ describe('a Game’s encounters', () => {
     expect(encounterRows()).toEqual(before)
   })
 
-  test('Take out of this Game returns one to the Kit, where it can be added back last', async () => {
+  test('Take out of this Campaign returns one to the Kit, where it can be added back last', async () => {
     await renderPrep()
-    await choose('Ambush', 'Take out of this Game')
+    await choose('Ambush', 'Take out of this Campaign')
     await settle(() => stored('e-two')?.gameId === undefined)
     expect(stored('e-two')?.gameId).toBeUndefined()
     expect(stored('e-two')?.order).toBeUndefined()
@@ -238,7 +238,7 @@ describe('a Game’s encounters', () => {
     await act(async () => {
       fireEvent.change(kit, { target: { value: 'e-loose-2' } })
     })
-    await click(screen.getByRole('button', { name: 'Add to this Game' }))
+    await click(screen.getByRole('button', { name: 'Add to this Campaign' }))
     await settle(() => stored('e-loose-2')?.gameId === 'g1')
     expect(stored('e-loose-2')).toMatchObject({ gameId: 'g1', order: 4 })
     expect(encounterRows()).toEqual(['Toll Gate', 'Crusher', 'Loose Storm'])
@@ -254,7 +254,7 @@ describe('a Game’s encounters', () => {
     expect(assigned).toEqual(['/encounters/e-two?edit=1'])
   })
 
-  test('+ New encounter makes one for this Game, last, and opens it in Edit', async () => {
+  test('+ New encounter makes one for this Campaign, last, and opens it in Edit', async () => {
     await renderPrep()
     await click(screen.getByRole('button', { name: '+ New encounter' }))
     await settle(() => assigned.length > 0)
@@ -270,7 +270,7 @@ describe('a Game’s encounters', () => {
     expect(screen.queryByLabelText('From your Mediator’s Kit')).toBeNull()
     await click(screen.getByRole('button', { name: 'More for Ambush' }))
     const menu = within(screen.getByRole('menu'))
-    for (const name of ['Move up', 'Move down', 'Take out of this Game']) {
+    for (const name of ['Move up', 'Move down', 'Take out of this Campaign']) {
       expect(menu.getByRole('menuitem', { name }).getAttribute('aria-disabled')).toBe('true')
     }
     expect((screen.getByLabelText('Notes') as HTMLTextAreaElement).disabled).toBe(true)
@@ -281,8 +281,8 @@ describe('a Game’s encounters', () => {
   })
 })
 
-describe('a Game’s NPCs', () => {
-  test('lists the NPCs designed for this Game, not another’s', async () => {
+describe('a Campaign’s NPCs', () => {
+  test('lists the NPCs designed for this Campaign, not another’s', async () => {
     await act(async () => {
       const store = useUnits.getState()
       await store.adopt(

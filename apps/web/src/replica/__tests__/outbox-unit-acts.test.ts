@@ -29,7 +29,7 @@ const TO = { type: 'mech', id: 'gm' } as const
 const LINK = { id: 'l1', type: 'pilot-to-mech', from: FROM, to: TO } as never
 
 describe('units, through their rooms', () => {
-  test('a create is made at seq 0 in its Game’s room; a delete removes it', async () => {
+  test('a create is made at seq 0 in its Campaign’s room; a delete removes it', async () => {
     const applied = await sendRow('pilot', {
       kind: 'upsert',
       appId: 'p2',

@@ -251,16 +251,16 @@ describe('deep links', () => {
 
 describe('gamesCard', () => {
   test('an empty game list is stated, not implied', () => {
-    expect(cardText(gamesCard([]))).toContain('No Games yet')
+    expect(cardText(gamesCard([]))).toContain('No Campaigns yet')
   })
 
-  test('links to Your Games; each Game to its page', () => {
+  test('links to Your Campaigns; each Campaign to its page', () => {
     expect(cardUrl(gamesCard([]))).toBe(`https://salvageunion.io/campaigns/`)
     const card = gamesCard([{ gameId: 'g1', name: 'Tenacity', mediator: false }])
     expect(cardText(card)).toContain(`[Tenacity](https://salvageunion.io/campaigns/g1)`)
   })
 
-  test('a Game reads as Mediator or Player, nothing between', () => {
+  test('a Campaign reads as Mediator or Player, nothing between', () => {
     const card = gamesCard([{ gameId: 'g1', name: 'Tenacity', mediator: true }])
     expect(cardText(card)).toContain('Mediator')
     expect(cardText(card)).not.toContain('Organiser')

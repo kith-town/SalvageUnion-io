@@ -110,8 +110,8 @@ function makeStore(
 
 /** The three crawlers every scoping test reads: one per container. */
 const crawlers = [
-  crawler('c-game', 'Game Crawler', 'g1'),
-  crawler('c-other', 'Other Game Crawler', 'g2'),
+  crawler('c-game', 'Campaign Crawler', 'g1'),
+  crawler('c-other', 'Other Campaign Crawler', 'g2'),
   crawler('c-shelf', 'Shelf Crawler', null)
 ]
 
@@ -135,7 +135,7 @@ async function confirm(name: RegExp) {
 const offered = () => screen.queryAllByRole('radio').map(r => r.getAttribute('aria-label'))
 
 describe('AssignPicker — candidates share the subject’s container', () => {
-  test('signed in, a pilot in a Game is offered only that Game’s crawlers', async () => {
+  test('signed in, a pilot in a Campaign is offered only that Campaign’s crawlers', async () => {
     inMode(
       CONNECTED,
       <AssignPicker
@@ -146,7 +146,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
       />
     )
     await open(/assign crawler to pilot/i)
-    expect(offered()).toEqual(['Game Crawler'])
+    expect(offered()).toEqual(['Campaign Crawler'])
   })
 
   test('signed in, a pilot in your shelves is offered only the Training Bay’s crawlers', async () => {
@@ -174,7 +174,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
       />
     )
     await open(/assign crawler to pilot/i)
-    expect(offered()).toEqual(['Game Crawler', 'Other Game Crawler', 'Shelf Crawler'])
+    expect(offered()).toEqual(['Campaign Crawler', 'Other Campaign Crawler', 'Shelf Crawler'])
   })
 
   test('each candidate is its unit Compact in select mode, its readings as chips', async () => {
@@ -189,7 +189,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     )
     await open(/assign crawler to pilot/i)
     const group = screen.getByRole('radiogroup', { name: 'Assign Pilot to Crawler' })
-    const row = within(group).getByRole('radio', { name: 'Game Crawler' })
+    const row = within(group).getByRole('radio', { name: 'Campaign Crawler' })
     expect(row.getAttribute('aria-checked')).toBe('false')
     // Label first: `TL | 2`.
     expect(within(row).getByText('TL')).toBeTruthy()
@@ -217,9 +217,9 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     expect(offered()).toEqual(['Iron Fist', 'Rust Bucket'])
     expect(screen.getByText('From your Training Bay')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'Rust Bucket' }))
-    expect(screen.getByText('Move into this Game and assign')).toBeTruthy()
+    expect(screen.getByText('Move into this Campaign and assign')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'Iron Fist' }))
-    expect(screen.queryByText('Move into this Game and assign')).toBeNull()
+    expect(screen.queryByText('Move into this Campaign and assign')).toBeNull()
     unmount()
 
     inMode(
@@ -235,14 +235,14 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     // In the Training Bay, your own pilot in a Game is offered too: the mech
     // follows them into it.
     expect(offered()).toEqual(['p-shelf-callsign', 'p-game-callsign'])
-    expect(screen.getByText('In your Games')).toBeTruthy()
+    expect(screen.getByText('In your Campaigns')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'p-game-callsign' }))
-    expect(screen.getByText('Move into their Game and assign')).toBeTruthy()
+    expect(screen.getByText('Move into their Campaign and assign')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'p-shelf-callsign' }))
-    expect(screen.queryByText('Move into their Game and assign')).toBeNull()
+    expect(screen.queryByText('Move into their Campaign and assign')).toBeNull()
   })
 
-  test('a Training Bay Mech is not offered a crewmate’s Pilot, nor a crawler in a Game', async () => {
+  test('a Training Bay Mech is not offered a crewmate’s Pilot, nor a crawler in a Campaign', async () => {
     const held: Record<string, string | null> = { 'p-theirs': 'u-other', 'p-mine': 'u-me' }
     const store = makeStore({
       pilots: [pilot('p-theirs', 'Razor', 'g1'), pilot('p-mine', 'Hotdog', 'g1')],
@@ -275,7 +275,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     expect(offered()).toEqual(['Shelf Crawler'])
   })
 
-  test('a Mech in a Game is offered only the Pilots it may take, and its note says so (r5 B16)', async () => {
+  test('a Mech in a Campaign is offered only the Pilots it may take, and its note says so (r5 B16)', async () => {
     const held: Record<string, string | null> = {
       'p-razor': 'u-other', // a crewmate's
       'p-free': null, // nobody's, no mech
@@ -312,7 +312,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     )
     await open(/assign pilot to mech/i)
     expect(offered()).toEqual(['p-free-callsign', 'p-mine-callsign'])
-    expect(screen.getByText(/^Your Pilots and this Game’s unassigned ones\./)).toBeTruthy()
+    expect(screen.getByText(/^Your Pilots and this Campaign’s unassigned ones\./)).toBeTruthy()
   })
 
   test('says where it looked when nothing qualifies', async () => {
@@ -327,7 +327,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
       />
     )
     await open(/assign crawler to pilot/i)
-    expect(screen.getByText('No crawlers in this Game yet.')).toBeTruthy()
+    expect(screen.getByText('No crawlers in this Campaign yet.')).toBeTruthy()
     expect(
       (screen.getByRole('button', { name: /confirm crawler assignment/i }) as HTMLButtonElement)
         .disabled
@@ -364,7 +364,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     await open(/change crawler for this pilot/i)
     // The only crawler here is already this pilot's: "other", not "none".
     expect(offered()).toEqual([])
-    expect(screen.getByText('No other crawlers in this Game.')).toBeTruthy()
+    expect(screen.getByText('No other crawlers in this Campaign.')).toBeTruthy()
   })
 
   test('Add Crew leaves out pilots already aboard', async () => {

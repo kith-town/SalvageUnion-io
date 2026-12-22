@@ -164,7 +164,7 @@ describe('AssignPicker — through the store', () => {
     expect(live()).toEqual([`mech-to-pilot:${fist.id}>${yara.id}`])
   })
 
-  test('a Training Bay mech follows the Game pilot it is given to, and takes their seat', async () => {
+  test('a Training Bay mech follows the Campaign pilot it is given to, and takes their seat', async () => {
     const store = useUnits.getState()
     const yara = await store.create('pilot', pilotInput)
     const premade = await store.create('mech', mechInput)
@@ -189,7 +189,7 @@ describe('AssignPicker — through the store', () => {
     expect(live()).toEqual([`mech-to-pilot:${built.id}>${yara.id}`])
   })
 
-  test('a Training Bay pilot follows the Game mech they are given, and says what the move clears', async () => {
+  test('a Training Bay pilot follows the Campaign mech they are given, and says what the move clears', async () => {
     const store = useUnits.getState()
     const fist = await store.create('mech', mechInput)
     const nia = await store.create('pilot', { ...pilotInput, name: 'Nia', gameId: null })

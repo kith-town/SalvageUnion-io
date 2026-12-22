@@ -57,7 +57,7 @@ function shelf() {
 }
 
 describe('the account room’s alarm', () => {
-  test('an offer the Game never took comes back to the Shelf', async () => {
+  test('an offer the Campaign never took comes back to the Shelf', async () => {
     const { room, state, offer } = shelf()
     offer(Date.now() - 120_000)
     expect(state.alarm).not.toBeNull()
@@ -68,7 +68,7 @@ describe('the account room’s alarm', () => {
     expect(state.alarm).toBeNull()
   })
 
-  test('one the Game took leaves the Shelf', async () => {
+  test('one the Campaign took leaves the Shelf', async () => {
     const { room, offer } = shelf()
     offer(Date.now() - 120_000)
     gameAnswering('accepted')
@@ -114,7 +114,7 @@ describe('the account room’s other doors', () => {
     expect(room.unitsFor(PLAYER).map(u => u.id)).toEqual(['p2'])
   })
 
-  test('keeps the Games its player joins until each ends, and forgets them with the account', async () => {
+  test('keeps the Campaigns its player joins until each ends, and forgets them with the account', async () => {
     const { room } = shelf()
     room.joinedGame('g1')
     room.joinedGame('g2')

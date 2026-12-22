@@ -76,7 +76,7 @@ afterEach(() => {
 })
 
 describe('fed by the rooms', () => {
-  test('an edit to a unit in an open Game room goes to the room', async () => {
+  test('an edit to a unit in an open Campaign room goes to the room', async () => {
     const edit = useUnits.getState().update('pilot', 'gp', { name: 'After' }, TXN)
     await answer({ type: 'ack' })
     await edit

@@ -13,8 +13,8 @@ import {
   table
 } from './harness'
 
-describe('making a Game', () => {
-  test('its maker is its Mediator, the Game’s GM', () => {
+describe('making a Campaign', () => {
+  test('its maker is its Mediator, the Campaign’s GM', () => {
     const { room } = emptyRoom()
     room.roster.create(CREATOR, {
       gameId: 'g1',
@@ -37,16 +37,16 @@ describe('making a Game', () => {
         profile: profile('O'),
         at: AT
       })
-    ).toThrow('A Game needs a name')
+    ).toThrow('A Campaign needs a name')
   })
 
-  test('a stranger cannot tell the Game exists', () => {
+  test('a stranger cannot tell the Campaign exists', () => {
     const { room } = table()
     expect(room.roster.read(STRANGER)).toBeNull()
     expect(room.roster.members(STRANGER)).toEqual([])
   })
 
-  test('only the Mediator hands the table over, and a Game always keeps one', () => {
+  test('only the Mediator hands the table over, and a Campaign always keeps one', () => {
     const { room } = table('g1', { mediator: false })
     expect(room.roster.read(CREATOR)?.tableRunner).toBe(true)
     expect(() => room.roster.setMediator(PLAYER, PLAYER, true)).toThrow('Only the Mediator')
@@ -60,7 +60,7 @@ describe('making a Game', () => {
     expect(room.roster.leaving(CREATOR, CREATOR, AT)).toEqual([])
   })
 
-  test('a Game from before one GM thins to one Mediator: the others may stand down or leave', () => {
+  test('a Campaign from before one GM thins to one Mediator: the others may stand down or leave', () => {
     const { room } = table()
     room.store.rows('update members set mediator = 1 where user_id = ?', PLAYER)
     // A co-Mediator may leave while another Mediator stays…
@@ -88,7 +88,7 @@ describe('making a Game', () => {
     expect(mediators).toEqual([CREATOR])
   })
 
-  test('a Game whose Organiser stood in for a Mediator makes them its Mediator (the role retired)', () => {
+  test('a Campaign whose Organiser stood in for a Mediator makes them its Mediator (the role retired)', () => {
     const { room, sql } = table('g1', { mediator: false })
     // As a room was before: its creator the Organiser, nobody mediating.
     sql.exec('update members set mediator = 0, organizer = 1 where user_id = ?', CREATOR)
@@ -98,7 +98,7 @@ describe('making a Game', () => {
     expect(room.roster.read(PLAYER)).toMatchObject({ mediator: false })
   })
 
-  test('a Game with a Mediator keeps them; its Organiser plays on (the role retired)', () => {
+  test('a Campaign with a Mediator keeps them; its Organiser plays on (the role retired)', () => {
     const { room, sql } = table()
     sql.exec('update members set organizer = 1 where user_id = ?', CREATOR)
     for (const statement of GAME_ROOM_ONE_GM) sql.exec(statement)
@@ -108,7 +108,7 @@ describe('making a Game', () => {
   })
 })
 
-describe("a Game's settings and plan (ADR-067)", () => {
+describe("a Campaign's settings and plan (ADR-067)", () => {
   test('the Mediator renames it and says what it is; nobody else does', () => {
     const { room } = table()
     expect(() => room.roster.updateSettings(PLAYER, { name: 'Mine' })).toThrow('Only the Mediator')
@@ -118,7 +118,9 @@ describe("a Game's settings and plan (ADR-067)", () => {
       name: 'Rust Coast',
       description: 'A long haul.'
     })
-    expect(() => room.roster.updateSettings(MEDIATOR, { name: ' ' })).toThrow('A Game needs a name')
+    expect(() => room.roster.updateSettings(MEDIATOR, { name: ' ' })).toThrow(
+      'A Campaign needs a name'
+    )
     expect(() => room.roster.updateSettings(MEDIATOR, { description: 'x'.repeat(281) })).toThrow(
       'at most 280'
     )
@@ -262,7 +264,7 @@ describe('a plan’s notes are their author’s (ADR-067 §4, r2 B3)', () => {
 })
 
 describe('the invite URL', () => {
-  test('one code per Game, minted once; joining twice is not an error', () => {
+  test('one code per Campaign, minted once; joining twice is not an error', () => {
     const { room, code } = table()
     expect(room.roster.inviteCode(MEDIATOR, AT)).toBe(code)
     expect(() => room.roster.inviteCode(PLAYER, AT)).toThrow('Only the Mediator')
@@ -292,8 +294,8 @@ describe('the invite URL', () => {
   })
 })
 
-describe('ending a Game', () => {
-  test('everything somebody built goes to a Training Bay, and the Game refuses all else', () => {
+describe('ending a Campaign', () => {
+  test('everything somebody built goes to a Training Bay, and the Campaign refuses all else', () => {
     const { room } = table()
     room.units.create(PLAYER, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT })
     room.units.create(PLAYER, { id: 'p2', kind: 'pilot', body: bodies.pilot('p2'), at: AT })
@@ -314,7 +316,7 @@ describe('ending a Game', () => {
     expect(() => room.units.submit(PLAYER, [])).not.toThrow()
     expect(() =>
       room.units.create(PLAYER, { id: 'p3', kind: 'pilot', body: bodies.pilot('p3'), at: AT })
-    ).toThrow('This Game is ending')
+    ).toThrow('This Campaign is ending')
     // Asked again, it answers the same leases, so a retry delivers each once.
     expect(room.roster.disband(MEDIATOR, AT + 1).deliveries.map(d => d.parcel.leaseId)).toEqual(
       first.deliveries.map(d => d.parcel.leaseId)

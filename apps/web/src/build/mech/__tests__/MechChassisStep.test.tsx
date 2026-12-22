@@ -72,7 +72,7 @@ describe('MechChassisStep', () => {
     )
   })
 
-  it('in a Game, both links keep the Game in the address (r3 L4)', () => {
+  it('in a Campaign, both links keep the Campaign in the address (r3 L4)', () => {
     const { getByRole } = render(step('mule', 'game-1'))
     expect(getByRole('link', { name: 'New Mech, From a pattern' }).getAttribute('href')).toBe(
       '/mechs/new?game=game-1&mode=pattern'

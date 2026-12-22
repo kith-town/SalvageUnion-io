@@ -25,17 +25,17 @@ const wrap = () =>
     </SyncProvider>
   )
 
-describe("a wizard's Game chip", () => {
-  test('reads GAME | the name, and links to the Game’s page in Play', () => {
+describe("a wizard's Campaign chip", () => {
+  test('reads GAME | the name, and links to the Campaign’s page in Play', () => {
     setQueryAnswers({ 'games.get': { _id: 'g1', name: 'Rust Run' } })
     wrap()
-    expect(screen.getByText('Game')).toBeTruthy()
+    expect(screen.getByText('Campaign')).toBeTruthy()
     const link = screen.getByText('Rust Run').closest('a')
     expect(link?.getAttribute('href')).toMatch(/\/campaigns\/g1$/)
     expect(queryCalls()).toEqual([{ name: 'games.get', args: { gameId: 'g1' } }])
   })
 
-  test('shows nothing while the Game loads, or for a Game the player cannot see', () => {
+  test('shows nothing while the Campaign loads, or for a Campaign the player cannot see', () => {
     setQueryAnswers({ 'games.get': undefined })
     const loading = wrap().container
     expect(loading.textContent).toBe('')

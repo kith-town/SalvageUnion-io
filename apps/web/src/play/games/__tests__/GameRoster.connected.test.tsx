@@ -220,7 +220,7 @@ describe('what a row offers', () => {
     expect(verbs.filter(v => v.startsWith('Assign to'))).toEqual([])
   })
 
-  test('the Mediator may unassign or reassign anybody’s, to anyone in the Game', async () => {
+  test('the Mediator may unassign or reassign anybody’s, to anyone in the Campaign', async () => {
     await renderAs({ ...ME, _id: 'u-med' }, listing({ pilots: [MY_PILOT, PRE_GEN] }))
     const verbs = await verbsOf('Roach-Boy')
     expect(verbs).toContain('Unassign')
@@ -482,7 +482,7 @@ describe('every verb that changes who has a build asks first', () => {
     const dialog = await press('#430 Tenacity', 'Delete…')
 
     expect(dialog.textContent).toContain('Delete #430 Tenacity?')
-    expect(dialog.textContent).toContain('for everyone in the Game and can’t be undone')
+    expect(dialog.textContent).toContain('for everyone in the Campaign and can’t be undone')
     expect(mutations).toHaveLength(0)
 
     await confirmWith('Delete')
@@ -610,7 +610,7 @@ describe('every verb that changes who has a build asks first', () => {
     ])
   })
 
-  test('nobody but the Organiser of a template Game is offered Take off the roster', async () => {
+  test('nobody but the Organiser of a template Campaign is offered Take off the roster', async () => {
     await renderAs(ME, listing({ pilots: [PRE_GEN] }))
     expect(await verbsOf('Pre-gen')).not.toContain('Take off the roster')
   })
@@ -729,7 +729,7 @@ describe('remove from game', () => {
 })
 
 describe('units in from Build (ADR-052 §3, §5)', () => {
-  test('the head links out to Build’s wizards for this Game, and nothing else', async () => {
+  test('the head links out to Build’s wizards for this Campaign, and nothing else', async () => {
     const mediator = { ...ME, _id: 'u-med', displayName: 'Mediator' }
     await renderAs(mediator, listing())
     const hrefOf = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
@@ -758,7 +758,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
 
   const openBring = async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add from Training Bay' }))
-    return await screen.findByRole('dialog', { name: 'Bring into this Game' })
+    return await screen.findByRole('dialog', { name: 'Bring into this Campaign' })
   }
 
   test('Add from Training Bay brings one of your own in: the same record moves', async () => {
@@ -966,7 +966,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     await renderAs(ME, listing())
     const dialog = await openBring()
     expect(within(dialog).getByText(/You have no Pilots or Mechs yet/)).toBeTruthy()
-    expect(within(dialog).queryByText(/is already in a Game/)).toBeNull()
+    expect(within(dialog).queryByText(/is already in a Campaign/)).toBeNull()
     const hrefOf = (name: string) => within(dialog).getByRole('link', { name }).getAttribute('href')
     expect(hrefOf('+ New Pilot')).toBe('/pilots/new?game=g1')
     expect(hrefOf('+ New Mech')).toBe('/mechs/new?game=g1')
@@ -975,7 +975,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     )
     // The Starter Set in place (r5 B18): a Pilot is copied into this Game, their Mech assigned.
     const bonesaw = await within(dialog).findByRole('button', {
-      name: 'Make a copy of Bonesaw in this Game'
+      name: 'Make a copy of Bonesaw in this Campaign'
     })
     // The button says what it does, and "nothing is copied" is not said under it (r6 C10).
     expect(bonesaw.textContent).toBe('Make a copy of Bonesaw')
@@ -993,20 +993,20 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
         .getState()
         .softLinks.some(l => l.type === 'mech-to-pilot' && l.to.id === copied()?.id)
     ).toBe(true)
-    expect(screen.queryByRole('dialog', { name: 'Bring into this Game' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Bring into this Campaign' })).toBeNull()
     await forgetHeld(['mech', mech?.id ?? ''], ['pilot', copied()?.id ?? ''])
   })
 
-  test('with everything in a Game already, it says that instead', async () => {
+  test('with everything in a Campaign already, it says that instead', async () => {
     setSyncStatus('live')
     await useUnits
       .getState()
       .adopt('mech', mechFixture({ id: 'm-away', name: 'Away', gameId: 'g2' }))
     await renderAs(ME, listing())
     const dialog = await openBring()
-    expect(within(dialog).getByText(/is already in a Game/)).toBeTruthy()
+    expect(within(dialog).getByText(/is already in a Campaign/)).toBeTruthy()
     expect(
-      await within(dialog).findByRole('button', { name: 'Make a copy of Bonesaw in this Game' })
+      await within(dialog).findByRole('button', { name: 'Make a copy of Bonesaw in this Campaign' })
     ).toBeTruthy()
     await forgetHeld(['mech', 'm-away'])
   })

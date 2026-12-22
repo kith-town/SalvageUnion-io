@@ -98,9 +98,9 @@ function normalizeCode(raw: string): string {
 /** A Game's name as it is kept: trimmed, never blank, never too long. */
 function gameName(raw: string): string {
   const name = raw.trim()
-  if (name.length === 0) throw new RoomRefusal('A Game needs a name')
+  if (name.length === 0) throw new RoomRefusal('A Campaign needs a name')
   if (name.length > GAME_NAME_MAX) {
-    throw new RoomRefusal(`A Game’s name is at most ${GAME_NAME_MAX} characters`)
+    throw new RoomRefusal(`A Campaign’s name is at most ${GAME_NAME_MAX} characters`)
   }
   return name
 }
@@ -198,7 +198,7 @@ export class GameRoster {
         const description = patch.description.trim()
         if (description.length > GAME_MAX_DESCRIPTION) {
           throw new RoomRefusal(
-            `A Game’s description is at most ${GAME_MAX_DESCRIPTION} characters`
+            `A Campaign’s description is at most ${GAME_MAX_DESCRIPTION} characters`
           )
         }
         this.store.rows(
@@ -223,13 +223,13 @@ export class GameRoster {
   leaving(actor: string, userId: string, at: number): string[] {
     return this.store.sql.transaction(() => {
       const game = this.store.requireGame()
-      if (this.store.member(actor) === null) throw new RoomRefusal('Not a member of this Game')
+      if (this.store.member(actor) === null) throw new RoomRefusal('Not a member of this Campaign')
       const target = this.store.member(userId)
-      if (target === null) throw new RoomRefusal('That user is not a member of this Game')
+      if (target === null) throw new RoomRefusal('That user is not a member of this Campaign')
       if (actor !== userId) this.store.requireMediator(actor)
       if (target.mediator && this.mediators().length === 1) {
         throw new RoomRefusal(
-          'The Mediator cannot leave their own Game: hand it over or delete it instead'
+          'The Mediator cannot leave their own Campaign: hand it over or delete it instead'
         )
       }
       const held = this.store
@@ -265,7 +265,7 @@ export class GameRoster {
       this.store.requireMediator(actor)
       const pilot = this.store.requireUnit(pilotId)
       if (pilot.kind !== 'pilot' || !cameWithGame(game, pilot)) {
-        throw new RoomRefusal('Only a Pilot this Game came with can be taken off its roster')
+        throw new RoomRefusal('Only a Pilot this Campaign came with can be taken off its roster')
       }
       if (pilot.ownerId !== null && pilot.ownerId !== actor) {
         throw new RoomRefusal('That Pilot is assigned to a player: unassign it first')
@@ -367,9 +367,9 @@ export class GameRoster {
       if (!mediator && target !== null && !target.mediator && this.store.member(actor) !== null)
         return
       this.store.requireMediator(actor)
-      if (target === null) throw new RoomRefusal('That user is not a member of this Game')
+      if (target === null) throw new RoomRefusal('That user is not a member of this Campaign')
       if (!mediator && target.mediator && this.mediators().length === 1) {
-        throw new RoomRefusal('A Game keeps its Mediator: hand it over to someone first')
+        throw new RoomRefusal('A Campaign keeps its Mediator: hand it over to someone first')
       }
       if (mediator) {
         this.store.rows('update members set mediator = 0 where user_id != ?', userId)
@@ -492,7 +492,7 @@ export class GameRoster {
     return this.store.sql.transaction(() => {
       const game = this.store.requireGame()
       const mediator = this.store.member(actor)
-      if (mediator === null) throw new RoomRefusal('Not a member of this Game')
+      if (mediator === null) throw new RoomRefusal('Not a member of this Campaign')
       if (!mediator.mediator) throw new RoomRefusal('Only the Mediator can do that')
       if (game.disbandingAt === null) {
         this.store.rows('update game set disbanding_at = ? where id = 1', at)

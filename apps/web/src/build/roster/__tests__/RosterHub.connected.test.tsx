@@ -145,12 +145,12 @@ async function settle(done: () => boolean): Promise<void> {
 }
 
 describe('Training Bay: everything you own', () => {
-  test('there is no Showing filter: a unit’s Game is its tag', async () => {
+  test('there is no Showing filter: a unit’s Campaign is its tag', async () => {
     await renderHub()
     expect(screen.queryByLabelText('Showing')).toBeNull()
   })
 
-  test('a unit in a Game stays, its Game a link that opens it in Play', async () => {
+  test('a unit in a Campaign stays, its Campaign a link that opens it in Play', async () => {
     await useUnits
       .getState()
       .adopt('pilot', pilotFixture({ id: 'p-game', name: 'Roach-Boy', gameId: 'g1' }))
@@ -167,7 +167,7 @@ describe('Training Bay: everything you own', () => {
     expect(within(pilots).queryByText('Unassigned')).toBeNull()
   })
 
-  test('a crawler in a Game you mediate says so', async () => {
+  test('a crawler in a Campaign you mediate says so', async () => {
     await useUnits
       .getState()
       .adopt('crawler', crawlerFixture({ id: 'c-g2', name: 'Long Hauler', gameId: 'g2' }))
@@ -202,13 +202,13 @@ describe('Training Bay: everything you own', () => {
   })
 })
 
-describe('Move to a Game…', () => {
+describe('Move to a Campaign…', () => {
   async function moveMira(to: string) {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'More for Mira Cole' }))
     })
     await act(async () => {
-      fireEvent.click(screen.getByRole('menuitem', { name: 'Move to a Game…' }))
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Move to a Campaign…' }))
     })
     await act(async () => {
       fireEvent.click(
@@ -217,7 +217,7 @@ describe('Move to a Game…', () => {
     })
   }
 
-  test('moves the same pilot into a Game, with no confirm — and it stays in the Training Bay', async () => {
+  test('moves the same pilot into a Campaign, with no confirm — and it stays in the Training Bay', async () => {
     await renderHub()
     await moveMira('Union Crawler #430')
     await settle(() => useUnits.getState().get('pilot', 'p-shelf')?.gameId === 'g1')
@@ -241,7 +241,7 @@ describe('Move to a Game…', () => {
       .getState()
       .adopt('pilot', pilotFixture({ id: 'p-shelf', name: 'Mira Cole', gameId: 'g1' }))
     await renderHub()
-    await moveMira('Not in a Game')
+    await moveMira('Not in a Campaign')
 
     const dialog = screen.getByRole('alertdialog')
     expect(useUnits.getState().get('pilot', 'p-shelf')?.gameId).toBe('g1')
@@ -254,11 +254,11 @@ describe('Move to a Game…', () => {
   })
 })
 
-describe('a Game’s page is Play’s, not Build’s (ADR-052 §5)', () => {
-  test('the Training Bay never shows a Game, and offers no New Game', async () => {
+describe('a Campaign’s page is Play’s, not Build’s (ADR-052 §5)', () => {
+  test('the Training Bay never shows a Campaign, and offers no New Campaign', async () => {
     await renderHub()
     expect(screen.getByRole('heading', { level: 1, name: 'Training Bay' })).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Crew & seats' })).toBeNull()
-    expect(screen.queryByRole('button', { name: '+ New Game' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '+ New Campaign' })).toBeNull()
   })
 })

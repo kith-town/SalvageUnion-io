@@ -3,14 +3,14 @@
 import { messages } from './define'
 
 export const wiringCopy = messages({
-  inThisGame: 'In this Game',
+  inThisGame: 'In this Campaign',
   fromYourTrainingBay: 'From your Training Bay',
-  movesIntoThisGame: '{name} moves into this Game, then is assigned.',
-  moveInAndAssign: 'Move into this Game and assign',
+  movesIntoThisGame: '{name} moves into this Campaign, then is assigned.',
+  moveInAndAssign: 'Move into this Campaign and assign',
   inYourTrainingBay: 'In your Training Bay',
-  inYourGames: 'In your Games',
-  followsIntoTheirGame: '{name} moves into their Game, then is assigned.',
-  moveIntoTheirGameAndAssign: 'Move into their Game and assign',
+  inYourGames: 'In your Campaigns',
+  followsIntoTheirGame: '{name} moves into their Campaign, then is assigned.',
+  moveIntoTheirGameAndAssign: 'Move into their Campaign and assign',
   assignMechToPilot: 'Assign Mech to Pilot',
   aPilotFliesOneMech:
     'A Pilot flies one Mech and a Mech carries one Pilot — picking a Mech already flown moves it to this Pilot.',
@@ -21,7 +21,7 @@ export const wiringCopy = messages({
   aMechCarriesOnePilot:
     'A Mech carries one Pilot and a Pilot flies one Mech — picking a Pilot already in another Mech moves them here.',
   aMechCarriesOnePilotHere:
-    'Your Pilots and this Game’s unassigned ones. A Mech carries one Pilot — picking one already in another of your Mechs moves them here.',
+    'Your Pilots and this Campaign’s unassigned ones. A Mech carries one Pilot — picking one already in another of your Mechs moves them here.',
   assignMechToCrawler: 'Assign Mech to Crawler',
   aMechIsAssignedTo:
     'A Mech is assigned to one crawler, on its own — its Pilot is assigned separately.',
@@ -52,8 +52,8 @@ export const wiringCopy = messages({
   plusAssignMech: '+ Assign Mech',
   noOtherToPick: 'No other {many} to pick.',
   noneYetCreateOneFirst: 'No {many} yet — create one first.',
-  noOtherInThisGame: 'No other {many} in this Game.',
-  noneInThisGameYet: 'No {many} in this Game yet.',
+  noOtherInThisGame: 'No other {many} in this Campaign.',
+  noneInThisGameYet: 'No {many} in this Campaign yet.',
   noOtherInYourTrainingBay: 'No other {many} in your Training Bay.',
   noneInYourTrainingBay: 'No {many} in your Training Bay.',
   assignmentNotSaved: 'That assignment could not be saved. Try again.'

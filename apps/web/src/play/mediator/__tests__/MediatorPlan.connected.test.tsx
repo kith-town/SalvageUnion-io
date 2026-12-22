@@ -70,13 +70,13 @@ describe('the plan on Mediate', () => {
     expect(currentSession({ sessions: [today] }, '2026-06-01')?.id).toBe('s-today')
   })
 
-  test('it shows the next session’s plan and the Game notes, and saves them as typed', async () => {
+  test('it shows the next session’s plan and the Campaign notes, and saves them as typed', async () => {
     await renderPlan()
     const session = screen.getByLabelText(
       'Session plan · The Pylon and after'
     ) as HTMLTextAreaElement
     expect(session.value).toBe('Kessler turns.')
-    const notes = screen.getByLabelText('Game notes') as HTMLTextAreaElement
+    const notes = screen.getByLabelText('Campaign notes') as HTMLTextAreaElement
     expect(notes.value).toBe('The bridge is out.')
     await act(async () => {
       fireEvent.change(session, { target: { value: 'Kessler turns at half HP.' } })

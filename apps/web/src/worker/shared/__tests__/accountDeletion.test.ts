@@ -91,7 +91,7 @@ beforeEach(() => {
 })
 
 describe('deleteRoomAccount', () => {
-  test('every Game forgets them, their room is wiped, and only their rows go', async () => {
+  test('every Campaign forgets them, their room is wiped, and only their rows go', async () => {
     expect(await deleteRoomAccount(WHO, deps())).toBeNull()
     expect(calls.toSorted()).toEqual([
       'forget g-alone d-1',
@@ -119,7 +119,7 @@ describe('deleteRoomAccount', () => {
     expect(left('select sender from feedback')).toEqual([{ sender: 'discord:d-2' }])
   })
 
-  test('a Game only their account room noted forgets them too', async () => {
+  test('a Campaign only their account room noted forgets them too', async () => {
     // The publish that would have filed the membership never landed.
     db.sqlite.run("delete from memberships where game_id = 'g-shared' and discord_id = 'd-1'")
     expect(await deleteRoomAccount(WHO, deps())).toBeNull()

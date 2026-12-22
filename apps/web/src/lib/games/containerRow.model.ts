@@ -18,7 +18,7 @@ export function gameRowModel(name: string): EntityFormModel {
     id: `game/${slug}`,
     slug,
     name,
-    kind: { label: 'Game', domain: 'crawler' },
+    kind: { label: 'Campaign', domain: 'crawler' },
     tone: 'crawler'
   })
 }

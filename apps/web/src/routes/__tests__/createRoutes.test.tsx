@@ -118,7 +118,7 @@ const serverMocks = await installServerMocks({
       ActivityHome: (p: Props) => h('p', null, `Activity home ${String(p.only ?? 'all')}`)
     }),
     '../../play/games/GamePage': () => ({
-      GamePage: (p: Props) => h('p', null, `Game page for ${String(p.gameId)}`)
+      GamePage: (p: Props) => h('p', null, `Campaign page for ${String(p.gameId)}`)
     }),
     '../../play/PlayMediatorGate': () => ({
       PlayMediatorGate: (p: Props) => h('p', null, `Mediate gate for ${String(p.gameId)}`)
@@ -191,7 +191,7 @@ describe('/mechs/new', () => {
     expect(await screen.findByText('Live sheet: mech new-id')).toBeTruthy()
   })
 
-  test('built for a pilot: lands in its Game, is assigned to it, and opens the pilot', async () => {
+  test('built for a pilot: lands in its Campaign, is assigned to it, and opens the pilot', async () => {
     const { pilotFixture } = await import('../../components/__tests__/fixtures')
     const { useUnits } = await import('../../replica/units')
     await useUnits.getState().adopt('pilot', pilotFixture({ id: 'p1', name: 'Nia', gameId: 'g1' }))
@@ -238,7 +238,7 @@ describe('/pilots/new', () => {
   })
 
   // SB-02, the other way round: a mech's "No Pilot" + Create.
-  test('built for a mech: lands in its Game, is assigned to it, and opens the mech', async () => {
+  test('built for a mech: lands in its Campaign, is assigned to it, and opens the mech', async () => {
     const { mechFixture } = await import('../../components/__tests__/fixtures')
     const { useUnits } = await import('../../replica/units')
     await useUnits.getState().adopt('mech', mechFixture({ id: 'm1', name: 'Rig', gameId: 'g1' }))
@@ -347,7 +347,7 @@ describe('/npcs/new', () => {
     expect(at(router).pathname).toBe('/')
   })
 
-  test('from a Game’s Prep the designer is given that Game, and cancel goes back there', async () => {
+  test('from a Campaign’s Prep the designer is given that Campaign, and cancel goes back there', async () => {
     const router = await mountAt('/npcs/new?game=g1')
     expect(await screen.findByText('designing for g1')).toBeTruthy()
     await press('Crew view')
@@ -387,15 +387,15 @@ describe('/pilots/$id_/play', () => {
 })
 
 describe('/campaigns/$gameId', () => {
-  test("hands the Game's id to its page", async () => {
+  test("hands the Campaign's id to its page", async () => {
     await mountAt('/campaigns/g1')
-    expect(await screen.findByText('Game page for g1')).toBeTruthy()
+    expect(await screen.findByText('Campaign page for g1')).toBeTruthy()
   })
 })
 
-describe('/campaigns/ and a Game in the Discord Activity', () => {
+describe('/campaigns/ and a Campaign in the Discord Activity', () => {
   const me = { id: '1', name: 'Rae', avatarUrl: 'a' }
-  test("the Activity's home and the Game's line in place of the hub and the Game's page", async () => {
+  test("the Activity's home and the Campaign's line in place of the hub and the Campaign's page", async () => {
     activityStore.start({ me, people: [me], layout: 'focused', openOutside: () => {} })
     try {
       await mountAt('/campaigns/')
@@ -410,13 +410,13 @@ describe('/campaigns/ and a Game in the Discord Activity', () => {
   })
 })
 
-describe('a wizard started from a Game’s page (`?game=`, ADR-052 §3)', () => {
+describe('a wizard started from a Campaign’s page (`?game=`, ADR-052 §3)', () => {
   for (const [path, name] of [
     ['/pilots/new', 'Pilot wizard'],
     ['/mechs/new', 'Mech wizard'],
     ['/crawlers/new', 'Crawler builder']
   ] as const) {
-    test(`${path}: the unit lands in that Game, and finishing returns to its page`, async () => {
+    test(`${path}: the unit lands in that Campaign, and finishing returns to its page`, async () => {
       const router = await mountAt(`${path}?mode=guided&game=g1`)
       expect(await screen.findByText(`${name} game: g1`)).toBeTruthy()
       expect(screen.getByText('blank lands in g1')).toBeTruthy()
@@ -425,7 +425,7 @@ describe('a wizard started from a Game’s page (`?game=`, ADR-052 §3)', () => 
     })
   }
 
-  test('cancelling returns to the Game’s page; off rules and the mode keep the Game', async () => {
+  test('cancelling returns to the Campaign’s page; off rules and the mode keep the Campaign', async () => {
     const router = await mountAt('/pilots/new?game=g1')
     await press('Choose blank')
     expect(at(router).search).toEqual({ game: 'g1', mode: 'blank' })
@@ -442,7 +442,7 @@ describe('a wizard started from a Game’s page (`?game=`, ADR-052 §3)', () => 
 })
 
 describe('/campaigns/$gameId/mediate', () => {
-  test("hands the Game's id to the Mediator's gate", async () => {
+  test("hands the Campaign's id to the Mediator's gate", async () => {
     await mountAt('/campaigns/g1/mediate')
     expect(await screen.findByText('Mediate gate for g1')).toBeTruthy()
   })

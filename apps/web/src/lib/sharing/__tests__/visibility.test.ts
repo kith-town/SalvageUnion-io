@@ -12,20 +12,20 @@ const open = (choices: { value: string; disabled: boolean }[]) =>
 
 describe('the same three answers for every kind', () => {
   test('a sheet (pilot, mech, crawler, NPC) and a pattern ask in the same words', () => {
-    const words = ['Only me', 'My Game’s crew', 'Public (anyone with the link)']
+    const words = ['Only me', 'My Campaign’s crew', 'Public (anyone with the link)']
     expect(labels(sheetChoices({ inGame: false, gameName: null }))).toEqual(words)
     expect(labels(patternChoices({ gameName: 'Dustbowl Run' }))).toEqual(words)
   })
 })
 
 describe('a sheet', () => {
-  test('on the shelf: Only me or the link; the crew answer waits for a Game', () => {
+  test('on the shelf: Only me or the link; the crew answer waits for a Campaign', () => {
     const choices = sheetChoices({ inGame: false, gameName: null })
     expect(open(choices)).toEqual(['private', 'link'])
-    expect(choices[1]?.description).toMatch(/move it into a game/i)
+    expect(choices[1]?.description).toMatch(/move it into a campaign/i)
   })
 
-  test('in a Game: its crew or the link; Only me waits for the shelf', () => {
+  test('in a Campaign: its crew or the link; Only me waits for the shelf', () => {
     const choices = sheetChoices({ inGame: true, gameName: 'Dustbowl Run' })
     expect(open(choices)).toEqual(['game', 'link'])
     expect(choices[1]?.description).toMatch(/everyone in Dustbowl Run/i)
@@ -40,7 +40,7 @@ describe('a sheet', () => {
 })
 
 // MD4-02: the dialog said the Game's crew can see a Mediator's NPC; the room serves them nothing of it.
-describe('an NPC in a Game', () => {
+describe('an NPC in a Campaign', () => {
   test('is withheld from the crew unless it crews the crawler; no other kind ever is', () => {
     expect(mediatorOnly('npc', true, false)).toBe(true)
     expect(mediatorOnly('npc', true, true)).toBe(false)
@@ -54,14 +54,16 @@ describe('an NPC in a Game', () => {
     const choices = sheetChoices({ inGame: true, gameName: 'Rust Coast', mediatorOnly: true })
     expect(labels(choices)).toEqual([
       'Only the Mediator',
-      'My Game’s crew',
+      'My Campaign’s crew',
       'Public (anyone with the link)'
     ])
     expect(open(choices)).toEqual(['private', 'link'])
     expect(choices[0]?.description).toBe(
       'It is in Rust Coast. Only its Mediator can see it, on the field too: players never see the Opposition.'
     )
-    expect(choices[1]?.description).toBe('The crew sees an NPC once it crews the Game’s crawler.')
+    expect(choices[1]?.description).toBe(
+      'The crew sees an NPC once it crews the Campaign’s crawler.'
+    )
     expect(choices.map(c => c.description).join(' ')).not.toMatch(
       /crew can see it|Everyone in Rust Coast/
     )
@@ -71,7 +73,7 @@ describe('an NPC in a Game', () => {
 })
 
 describe('a pattern', () => {
-  test('takes all three answers, the crew one only with a Game to name', () => {
+  test('takes all three answers, the crew one only with a Campaign to name', () => {
     expect(open(patternChoices({ gameName: 'Dustbowl Run' }))).toEqual(['private', 'game', 'link'])
     expect(open(patternChoices({ gameName: null }))).toEqual(['private', 'link'])
   })

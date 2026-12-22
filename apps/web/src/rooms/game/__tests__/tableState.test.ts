@@ -166,7 +166,7 @@ describe('the area being salvaged', () => {
     expect(() => room.scene.spendSupply(PLAYER, 'p1', AT)).toThrow('picked clean')
     // Only whoever plays the pilot rolls for it, and only a pilot rolls.
     expect(() => room.scene.spendSupply(MEDIATOR, 'p1', AT)).toThrow()
-    expect(() => room.scene.spendSupply(MEDIATOR, 'c1', AT)).toThrow('not in this Game')
+    expect(() => room.scene.spendSupply(MEDIATOR, 'c1', AT)).toThrow('not in this Campaign')
     expect(() =>
       room.scene.setSalvageArea(MEDIATOR, { name: 'x', techLevel: 9, supply: 1 }, AT)
     ).toThrow('Tech Level of 1 to 6')
@@ -183,7 +183,7 @@ describe('the retired ledger', () => {
     const { room } = crewed()
     expect(() =>
       room.units.submit(MEDIATOR, [op('c1', { scrapPool: { tl1: 99 } }, { source: 'ledger' })])
-    ).toThrow('only come from the Game')
+    ).toThrow('only come from the Campaign')
   })
 })
 

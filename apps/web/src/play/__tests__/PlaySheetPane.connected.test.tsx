@@ -48,7 +48,7 @@ afterAll(() => {
   serverMocks.restore()
 })
 
-test('your unit’s sheet stays up as the Game’s listing gains it, and loses it', async () => {
+test('your unit’s sheet stays up as the Campaign’s listing gains it, and loses it', async () => {
   const pane = () => (
     <PlaySheetPane
       shown={WREN}

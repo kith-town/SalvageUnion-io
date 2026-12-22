@@ -250,9 +250,15 @@ export const BANNED: readonly Banned[] = [
   },
   {
     // Hard rule R16: one verb per act. A unit leaving a Game moves.
-    pattern: /(?<![\w-])Remove from (?:the )?[Gg]ame(?![\w-])/g,
+    pattern: /(?<![\w-])Remove from (?:the )?[Cc]ampaign(?![\w-])/g,
     say: 'Move to your Training Bay',
     why: 'moving a unit is one verb, Move (ruleset §3.12, hard rule R16); Remove reads as Delete'
+  },
+  {
+    // The shared container is a Campaign on every site (Jrvs 2026-12-22); "the game" is Salvage Union.
+    pattern: /(?<![\w-])Games?(?![\w-])(?! Licen[cs]e| text)/g,
+    say: 'Campaign',
+    why: 'the container a table plays in is a Campaign in everything a player reads (glossary §1)'
   },
   {
     // …and a unit joining one moves too.

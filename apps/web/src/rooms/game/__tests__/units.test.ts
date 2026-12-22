@@ -15,7 +15,7 @@ describe('creating a unit', () => {
     expect(room.units.list(PLAYER).find(u => u.id === 'p1')?.ownerId).toBe(PLAYER)
     expect(() =>
       room.units.create(STRANGER, { id: 'p9', kind: 'pilot', body: bodies.pilot('p9'), at: AT })
-    ).toThrow('Not a member of this Game')
+    ).toThrow('Not a member of this Campaign')
     expect(room.units.list(STRANGER)).toEqual([])
   })
 
@@ -295,7 +295,7 @@ describe('assignment', () => {
     expect(() => room.units.assign(PLAYER, 'p1', AT)).toThrow('A crewmate already holds that')
     room.units.assign(MEDIATOR, 'p1', AT, PLAYER)
     expect(room.units.list(PLAYER).find(u => u.id === 'p1')?.ownerId).toBe(PLAYER)
-    expect(() => room.units.assign(MEDIATOR, 'p1', AT, STRANGER)).toThrow('not in this Game')
+    expect(() => room.units.assign(MEDIATOR, 'p1', AT, STRANGER)).toThrow('not in this Campaign')
     // Each change of holder is on the unit's log, and moves no body field.
     const log = room.units.history(PLAYER, 'p1').filter(o => o.source === 'ownership')
     expect(log.map(o => o.patch.ownerId)).toEqual([PLAYER, CREATOR, null])
@@ -367,7 +367,7 @@ describe('links', () => {
     expect(() => room.units.drawLink(MEDIATOR, crew)).toThrow('no such crew slot')
   })
 
-  test('an end that is not in this Game is refused', () => {
+  test('an end that is not in this Campaign is refused', () => {
     const { room } = withCrew()
     expect(() =>
       room.units.drawLink(PLAYER, {

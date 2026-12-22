@@ -51,7 +51,7 @@ async function renderCrew(status: SyncState['status'] = 'live') {
 }
 
 describe('CrewPatterns', () => {
-  test('each shared pattern opens its page, naming its maker and Game', async () => {
+  test('each shared pattern opens its page, naming its maker and Campaign', async () => {
     answerRoutes({
       [sharedPaths.crewPatterns()]: [
         { appId: 'pat-a', body: patternBody('Brawler'), madeBy: 'Sam', gameName: 'Tenacity' },

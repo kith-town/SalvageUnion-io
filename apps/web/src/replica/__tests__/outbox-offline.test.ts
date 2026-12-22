@@ -51,7 +51,7 @@ describe('offline', () => {
     ).rejects.toBeInstanceOf(WritesBlockedOffline)
   })
 
-  test('a move is still refused: a container is Game-wide', async () => {
+  test('a move is still refused: a container is Campaign-wide', async () => {
     await expect(
       useUnits.getState().update('pilot', 'p1', { gameId: 'g1' }, TXN)
     ).rejects.toBeInstanceOf(WritesBlockedOffline)
@@ -128,7 +128,7 @@ describe('back live', () => {
     expect(second?.id).not.toBe(first?.id)
   })
 
-  test('an op for a Game whose room is not open waits without holding up the rest', async () => {
+  test('an op for a Campaign whose room is not open waits without holding up the rest', async () => {
     const units = useUnits.getState()
     await units.adopt('pilot', pilotFixture({ id: 'p2', callsign: 'Away', gameId: 'g-gone' }))
     await units.update('pilot', 'p2', { callsign: 'Stuck' }, TXN)
@@ -144,7 +144,7 @@ describe('back live', () => {
     expect(sent().map(op => op.patch.callsign)).toEqual(['Stuck'])
   })
 
-  test('an op for a Game the player is no longer in is told as declined, and dropped', async () => {
+  test('an op for a Campaign the player is no longer in is told as declined, and dropped', async () => {
     const units = useUnits.getState()
     await units.adopt('pilot', pilotFixture({ id: 'p2', callsign: 'Away', gameId: 'g-gone' }))
     await units.update('pilot', 'p2', { callsign: 'Lost' }, TXN)
@@ -153,7 +153,7 @@ describe('back live', () => {
     holdGames(['g-other'])
     setSyncStatus('live')
 
-    expect(await flushOutbox()).toEqual(['its Game has ended, or you are no longer in it'])
+    expect(await flushOutbox()).toEqual(['its Campaign has ended, or you are no longer in it'])
     expect(sent().map(op => op.patch.callsign)).toEqual(['Shelf'])
 
     acceptingRooms()

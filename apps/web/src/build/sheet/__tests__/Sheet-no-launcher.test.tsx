@@ -22,7 +22,7 @@ beforeAll(hydrateStores)
 function expectNoLauncher(): void {
   expect(screen.queryByRole('button', { name: /dashboard|^play\b/i })).toBeNull()
   expect(screen.queryByRole('link', { name: /dashboard|^play\b/i })).toBeNull()
-  expect(screen.queryByText(/play in a game/i)).toBeNull()
+  expect(screen.queryByText(/play in a campaign/i)).toBeNull()
   for (const link of screen.queryAllByRole('link')) {
     expect(link.getAttribute('href') ?? '').not.toContain('/dashboard')
     expect(link.getAttribute('href') ?? '').not.toContain('/campaigns/')
@@ -36,7 +36,7 @@ const cases = [
     entity: pilotFixture({ id: 'p-shelf', name: 'Yara' })
   },
   {
-    label: 'a Game pilot',
+    label: 'a Campaign pilot',
     kind: 'pilot',
     entity: pilotFixture({ id: 'p-game', name: 'Yara', gameId: 'game-a' })
   },
@@ -46,7 +46,7 @@ const cases = [
     entity: mechFixture({ id: 'm-shelf', name: 'Rig', chassisRef: 'iron-mongrel' })
   },
   {
-    label: 'a Game mech',
+    label: 'a Campaign mech',
     kind: 'mech',
     entity: mechFixture({
       id: 'm-game',

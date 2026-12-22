@@ -38,7 +38,7 @@ import type { SharedDb } from './db'
 import { membershipOf } from './games'
 
 /** The refusal when the caller names a Game they are not in, or none exists. */
-export const GAME_NOT_FOUND = 'That Game could not be found, or you are not in it.'
+export const GAME_NOT_FOUND = 'That Campaign could not be found, or you are not in it.'
 
 /** The refusal when `/su bind` arrives with no channel to bind. */
 export const CHANNEL_NOT_FOUND = 'That channel could not be found.'
@@ -165,7 +165,7 @@ export async function bindChannel(
       return {
         ok: false,
         reason: 'forbidden',
-        message: 'Only the Game’s Mediator can bind a channel to it.'
+        message: 'Only the Campaign’s Mediator can bind a channel to it.'
       }
     }
   }
@@ -184,7 +184,7 @@ export async function bindChannel(
       return {
         ok: false,
         reason: 'forbidden',
-        message: 'This channel’s category is already bound to another Game.'
+        message: 'This channel’s category is already bound to another Campaign.'
       }
     }
   }
@@ -209,7 +209,7 @@ export async function bindChannel(
       message:
         held.game_id === null
           ? 'This channel is already bound to somebody’s solo play.'
-          : 'This channel is already bound to another Game.'
+          : 'This channel is already bound to another Campaign.'
     }
   }
 
@@ -307,7 +307,7 @@ export async function unbindChannel(
       message:
         held.game_id === null
           ? 'Only the person who bound this channel, or someone with Manage Channels, can unbind it.'
-          : 'Only the Game’s Mediator, or someone with Manage Channels, can unbind its channel.'
+          : 'Only the Campaign’s Mediator, or someone with Manage Channels, can unbind its channel.'
     }
   }
   await db.prepare('delete from channel_bindings where channel_id = ?1').bind(channelId).run()

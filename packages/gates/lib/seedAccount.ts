@@ -114,24 +114,24 @@ async function seedCarried(
 /** "+ New Game" from Your Games, named; resolves to the new Game's id, its page open. */
 export async function createGame(page: Page, name: string, base = ''): Promise<string> {
   await openApp(page, '/campaigns/', base)
-  await page.getByRole('button', { name: '+ New Game' }).click()
-  await page.getByLabel('New Game name').fill(name)
+  await page.getByRole('button', { name: '+ New Campaign' }).click()
+  await page.getByLabel('New Campaign name').fill(name)
   await page.getByRole('button', { name: 'Create', exact: true }).click()
   await page.waitForURL(/\/campaigns\/[^/]+$/, LONG)
   const id = new URL(page.url()).pathname.split('/').pop()
-  if (!id) throw new Error(`No Game id in ${page.url()}`)
+  if (!id) throw new Error(`No Campaign id in ${page.url()}`)
   // The Game's own page is up: its band names it, as the page's h1.
   await page.getByRole('heading', { level: 1, name }).waitFor(LONG)
   return id
 }
 
 /**
- * Copy the open Game's invite link from its page ("Copy invite link", the
+ * Copy the open Game's invite link from its page ("Copy link", the
  * Mediator's) and read its token off the clipboard.
  */
 export async function makeInviteLink(page: Page): Promise<string> {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.getByRole('button', { name: 'Copy invite link' }).click()
+  await page.getByRole('button', { name: 'Copy link' }).click()
   // The copy control's own swap and its polite status (chrome K5), never a toast.
   await page
     .getByRole('status')
@@ -172,7 +172,7 @@ export async function seedAccount(page: Page, base = ''): Promise<Seed> {
   // Bonesaw moves in from the Training Bay's ⋯ menu.
   await openApp(page, '/', base)
   await page.getByRole('button', { name: `More for ${SEED_IN_GAME}` }).click()
-  await page.getByRole('menuitem', { name: 'Move to a Game…' }).first().click()
+  await page.getByRole('menuitem', { name: 'Move to a Campaign…' }).first().click()
   await page.getByRole('dialog').getByRole('button', { name: SEED_GAME }).click()
   // Bonesaw's mech goes with him, still assigned (P6), so the move asks nothing.
   await page

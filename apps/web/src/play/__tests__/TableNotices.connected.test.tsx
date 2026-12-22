@@ -205,7 +205,7 @@ describe('the pinned notices', () => {
       _id: 'r-1',
       ts: Date.now() - 1000,
       kind: 'role',
-      text: 'Ash now mediates this Game',
+      text: 'Ash now mediates this Campaign',
       actorId: 'org',
       about: 'u1'
     }
@@ -259,7 +259,7 @@ describe('the pinned notices', () => {
     expect(notice('session-ended')?.textContent).toContain('Session ended · Tenacity')
   })
 
-  test('Session ended is not said to whoever ended it, nor on another Game’s pages (r2 C5)', async () => {
+  test('Session ended is not said to whoever ended it, nor on another Campaign’s pages (r2 C5)', async () => {
     const ended = (actorId: string) => ({
       'changeLog.events': [
         {
@@ -380,7 +380,7 @@ describe('the pinned notices', () => {
     })
   })
 
-  test('a Game the viewer was removed from says so, until dismissed (r2 B4)', async () => {
+  test('a Campaign the viewer was removed from says so, until dismissed (r2 B4)', async () => {
     serveAll(answers())
     const connected = { status: 'live' as const, canWrite: true, outdated: false }
     const tree = () => (
@@ -415,7 +415,7 @@ describe('the pinned notices', () => {
       _id: 'r-stack',
       ts: now - 2000,
       kind: 'role',
-      text: 'Ash now mediates this Game',
+      text: 'Ash now mediates this Campaign',
       actorId: 'org',
       about: 'u1'
     }
@@ -540,7 +540,7 @@ describe('the pinned notices', () => {
     act(() => drop('pilot', 'tn-razor'))
   })
 
-  test('off the Game’s pages Your turn opens its table; a skip link leads to it, and ending it moves focus on (r5 A4, A17)', async () => {
+  test('off the Campaign’s pages Your turn opens its table; a skip link leads to it, and ending it moves focus on (r5 A4, A17)', async () => {
     const { useUnits } = await import('../../replica/units')
     const { pilotFixture } = await import('../../components/__tests__/fixtures')
     const { drop } = await import('../../replica/replica')
@@ -579,7 +579,7 @@ describe('the pinned notices', () => {
       _id: 'r-2',
       ts: Date.now() - 1000,
       kind: 'role',
-      text: 'Ash now mediates this Game',
+      text: 'Ash now mediates this Campaign',
       actorId: 'org',
       about: 'u1'
     }
@@ -591,7 +591,7 @@ describe('the pinned notices', () => {
     expect(door.getAttribute('href')).toBe('/campaigns/g1/mediate')
   })
 
-  test('an alert is not pinned over another Game’s pages (r3 H1)', async () => {
+  test('an alert is not pinned over another Campaign’s pages (r3 H1)', async () => {
     const alert = {
       _id: 'a-3',
       ts: Date.now() - 1000,
@@ -620,7 +620,7 @@ describe('the pinned notices', () => {
     expect(notice('session')).toBeNull()
   })
 
-  test('on the Games page the Game’s card is the one Join: no strip repeats it (r6 C4)', async () => {
+  test('on the Campaigns page the Campaign’s card is the one Join: no strip repeats it (r6 C4)', async () => {
     await renderNotices({ 'session.state': { live: true, startedAt: 7 } }, '/campaigns/')
     expect(notice('session')).toBeNull()
   })
@@ -747,7 +747,7 @@ describe('the strip holds what still matters (r7 A1–A3)', () => {
       _id: 'r-r7',
       ts: ago(2000),
       kind: 'role',
-      text: 'Ash now mediates this Game',
+      text: 'Ash now mediates this Campaign',
       actorId: 'org',
       about: 'u1'
     }

@@ -88,7 +88,7 @@ describe('the cut-out reader', () => {
           <h2 class="su-rule-head__label" data-box="0,${top + 10},80,24">${name}</h2>
         </div>`
     document.body.innerHTML = `
-      <section style="background-color: rgb(239, 236, 230)">${band(0, 'Your Games')}
+      <section style="background-color: rgb(239, 236, 230)">${band(0, 'Your Campaigns')}
         <ul data-box="0,34,600,80"><li data-box="0,34,600,40">a row</li></ul>
       </section>
       <section style="background-color: rgb(239, 236, 230)">${band(200, 'At the table')}

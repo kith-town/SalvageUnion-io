@@ -189,7 +189,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
       ],
       // No kind on the foot; every printing on one line (rulings 1 and 3, 2026-10-19).
       lines: ['Workshop Manual · p.104 // Starter Set (PC) · p.16'],
-      wordmark: 'salvageunion.io',
+      wordmark: 'SalvageUnion.io',
       address: '/chassis/scrapper'
     }
   ],
@@ -209,7 +209,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
         'You repair any number of damaged Mech Chassis, Vehicles, Systems, or Modules within Range to Intact Condition. They must be of a Tech Level equal to or lower than your Union Crawler.',
         'Workshop Manual · p.29 // Starter Set (PH) · p.14'
       ],
-      wordmark: 'salvageunion.io',
+      wordmark: 'SalvageUnion.io',
       address: '/abilities/mass-field-repair'
     }
   ],
@@ -404,8 +404,8 @@ describe('OgCard', () => {
     expect(ogCardDescription(PRIVATE)).toBe('Its owner hasn’t shared this.')
   })
 
-  test('the reference cards say salvageunion.io; a built thing says the Training Bay', () => {
-    expect(renderToStaticMarkup(<OgCard {...THING} />)).toContain('salvageunion.io')
+  test('the reference cards say SalvageUnion.io; a built thing says the Training Bay', () => {
+    expect(renderToStaticMarkup(<OgCard {...THING} />)).toContain('SalvageUnion.io')
     expect(renderToStaticMarkup(<OgCard {...SHEET} />)).toContain('Training Bay')
   })
 

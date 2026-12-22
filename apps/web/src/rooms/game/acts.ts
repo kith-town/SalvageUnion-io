@@ -325,7 +325,7 @@ export function runAct<N extends GameActName>(
   name: N,
   args: GameActArgs<N>
 ): GameActAnswer<GameActResult<N>> {
-  if (!Object.hasOwn(GAME_ACTS, name)) throw new Error(`No Game act named ${String(name)}`)
+  if (!Object.hasOwn(GAME_ACTS, name)) throw new Error(`No Campaign act named ${String(name)}`)
   const act = GAME_ACTS[name] as (c: ActContext, a: GameActArgs<N>) => GameActResult<N>
   return answerOrRefuse(() => act(context, args))
 }

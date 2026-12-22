@@ -189,7 +189,7 @@ export const mechCopy = messages({
   viewPattern: 'View pattern {name}',
   visibilityPrivate: 'Only you can see this pattern.',
   visibilityLink: 'Anyone with the link can read and copy this pattern.',
-  visibilityGame: 'Your Game’s crew can read this pattern and build from it.',
+  visibilityGame: 'Your Campaign’s crew can read this pattern and build from it.',
   homebrewMadeBy: 'Homebrew // Made by {madeBy}',
   builtFromItOne: '{count} Mech built from it',
   builtFromItMany: '{count} Mechs built from it',

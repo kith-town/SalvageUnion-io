@@ -155,7 +155,7 @@ describe('the assigned mech', () => {
     expect(boardable(option(menu, 'spare'))).toBe(true)
   })
 
-  test('before the Game answers, the assigned mech alone, from the local store', () => {
+  test('before the Campaign answers, the assigned mech alone, from the local store', () => {
     const menu = boardMenu({ pilotId: 'rook', assigned, sources: NO_BOARD_SOURCES })
     expect(menu).toHaveLength(1)
     expect(menu[0]).toMatchObject({ mechId: 'thresher', state: 'yours', serverId: null })

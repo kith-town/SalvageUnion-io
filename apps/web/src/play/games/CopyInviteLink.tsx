@@ -1,6 +1,6 @@
 /**
  * The Game's invite URL, the Mediator's, on the Game page: the link itself
- * as text, "Copy invite link", "Share invite link" on a phone, and "Reset
+ * as text, "Copy link", "Share invite link" on a phone, and "New
  * link", in the Invite link section (r8 C7).
  *
  * Copying hands out the Game's one URL (`invites.link`); pressing it again

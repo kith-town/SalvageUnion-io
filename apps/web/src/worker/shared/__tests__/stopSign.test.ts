@@ -29,7 +29,7 @@ function relay(answer: () => Promise<Response>) {
 const ok = () => Promise.resolve(Response.json({ ok: true, messageId: 'm1' }))
 
 describe('posting the Stop Sign', () => {
-  test('asks the bot to post in the Game’s bound channel, over its binding', async () => {
+  test('asks the bot to post in the Campaign’s bound channel, over its binding', async () => {
     const { calls, BOT } = relay(ok)
     await postStopSign({ SHARED: bound(), BOT }, 'g-1')
     expect(calls).toHaveLength(1)
@@ -37,7 +37,7 @@ describe('posting the Stop Sign', () => {
     expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({ channelId: 'c-1' })
   })
 
-  test('posts nothing for an unbound Game or a Worker without the binding', async () => {
+  test('posts nothing for an unbound Campaign or a Worker without the binding', async () => {
     const { calls, BOT } = relay(ok)
     await postStopSign({ SHARED: bound(), BOT }, 'g-2')
     const errors = spyOn(console, 'error').mockImplementation(() => undefined)
@@ -49,7 +49,7 @@ describe('posting the Stop Sign', () => {
     expect(calls).toEqual([])
   })
 
-  test('an unbound Game falls back to a table runner’s own channel, never the shower’s', async () => {
+  test('an unbound Campaign falls back to a table runner’s own channel, never the shower’s', async () => {
     const db = bound()
     db.sqlite
       .query(

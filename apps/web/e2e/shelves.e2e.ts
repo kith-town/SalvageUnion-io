@@ -12,7 +12,7 @@ import { expect, test } from './fixtures'
  * writes.
  */
 
-test('move a unit into a Game and back: it never leaves the Training Bay', async ({ page }) => {
+test('move a unit into a Campaign and back: it never leaves the Training Bay', async ({ page }) => {
   await buildPilot(page, 'Runner', 'Shelf Runner')
 
   // A Game to move it into, started on the Play hub.
@@ -36,7 +36,7 @@ test('move a unit into a Game and back: it never leaves the Training Bay', async
   await expect(page.getByLabel('Showing')).toHaveCount(0)
 
   // Out again: taking it off a table's roster always asks.
-  await moveToGame(page, 'Shelf Runner', 'Not in a Game')
+  await moveToGame(page, 'Shelf Runner', 'Not in a Campaign')
   await page.getByRole('alertdialog').getByRole('button', { name: /^Move/ }).click()
   await expect(pilots.getByText('Dustbowl Run')).toHaveCount(0, { timeout: 15_000 })
 })

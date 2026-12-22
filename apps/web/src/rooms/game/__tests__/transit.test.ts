@@ -32,7 +32,7 @@ function twoGames() {
 
 const toG2 = { kind: 'game', gameId: 'g2' } as const
 
-describe('moving a unit between Games', () => {
+describe('moving a unit between Campaigns', () => {
   test('it lands in one home, with its history, and its links that still hold', async () => {
     const { a, b } = twoGames()
     b.units.create(MEDIATOR, { id: 'c9', kind: 'crawler', body: bodies.crawler('c9'), at: AT })
@@ -84,7 +84,7 @@ describe('moving a unit between Games', () => {
         to: { kind: 'game', gameId: 'g3' },
         at: AT
       })
-    ).rejects.toThrow('Not a member of this Game')
+    ).rejects.toThrow('Not a member of this Campaign')
     expect(a.units.submit(PLAYER, [op('p1', { currentHP: 1 }, { baseSeq: 1 })]).ok).toBe(true)
     // A lease refused for good cannot be accepted late.
     expect(() => elsewhere.transit.accept({ leaseId: 'L1' } as UnitParcel, PLAYER, AT)).toThrow(
@@ -105,7 +105,7 @@ describe('moving a unit between Games', () => {
     )
   })
 
-  test('a crawler moves only between the Game and its table runner’s Training Bay', () => {
+  test('a crawler moves only between the Campaign and its table runner’s Training Bay', () => {
     const { a } = twoGames()
     a.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
     const args = { leaseId: 'L1', unitId: 'c1', at: AT }

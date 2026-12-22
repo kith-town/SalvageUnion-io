@@ -173,7 +173,7 @@ describe('lintCopy', () => {
       [
         ...at('Loading game data'),
         ...at('Please wait while we fetch it'),
-        ...at('Fetching your Games')
+        ...at('Fetching your Campaigns')
       ],
       [],
       BANNED
@@ -235,7 +235,7 @@ describe('lintCopy', () => {
   test('bans a unit move worded other than Move, SRD for the Reference and the Hangar (R16)', () => {
     const r = lintCopy(
       [
-        ...at('Remove from Game'),
+        ...at('Remove from Campaign'),
         ...at('+ Add from your Training Bay'),
         ...at('Search the SRD'),
         ...at('View in SRD'),
@@ -251,7 +251,7 @@ describe('lintCopy', () => {
       BANNED
     )
     expect(r['banned-variant']?.map(f => f.detail.split(':')[0])).toEqual([
-      '"Remove from Game"',
+      '"Remove from Campaign"',
       '"Add from your Training Bay"',
       '"SRD"',
       '"SRD"',
@@ -290,7 +290,7 @@ describe('lintCopy', () => {
 
 describe('the rule set', () => {
   test('a one-word area name is a common noun too: its casing is not policed', () => {
-    expect(productBans({ build: 'Training Bay', play: 'Games' }).map(b => b.say)).toEqual([
+    expect(productBans({ build: 'Training Bay', play: 'Campaigns' }).map(b => b.say)).toEqual([
       'Training Bay'
     ])
   })

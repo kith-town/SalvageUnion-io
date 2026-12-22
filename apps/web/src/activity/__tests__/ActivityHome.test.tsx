@@ -87,16 +87,16 @@ describe('the Activity home', () => {
   test('waits for the session, never offers a sign-in', async () => {
     answerReads({})
     await renderHome('syncing')
-    expect(screen.queryByRole('heading', { name: 'Your Games' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Your Campaigns' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
   })
 
-  test('your Games with their doors, your pilots, nothing that makes one, management on the web', async () => {
+  test('your Campaigns with their doors, your pilots, nothing that makes one, management on the web', async () => {
     answerReads({ 'games.listMine': [GAME], 'downtime.state': null, ...QUIET })
     await renderHome('live')
-    expect(screen.getByRole('heading', { name: 'Your Games' })).toBeTruthy()
-    const game = screen.getByRole('heading', { name: 'Tenacity (Game)' }).closest('li')
-    if (game === null) throw new Error('no Game line')
+    expect(screen.getByRole('heading', { name: 'Your Campaigns' })).toBeTruthy()
+    const game = screen.getByRole('heading', { name: 'Tenacity (Campaign)' }).closest('li')
+    if (game === null) throw new Error('no Campaign line')
     expect(
       within(game)
         .getByRole('link', { name: /^Open table as/ })
@@ -108,27 +108,27 @@ describe('the Activity home', () => {
     )
   })
 
-  test('a Game: its line alone, managed on its own page on the web', async () => {
+  test('a Campaign: its line alone, managed on its own page on the web', async () => {
     answerReads({ 'games.listMine': [GAME], 'downtime.state': null, ...QUIET })
     await renderHome('live', 'act-g1')
-    expect(screen.getByRole('heading', { name: 'This Game' })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Tenacity (Game)' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'This Campaign' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Tenacity (Campaign)' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Manage on the web' }).getAttribute('href')).toBe(
       `${SITE_URL}/campaigns/act-g1`
     )
   })
 
-  test('a Game you are not in says so', async () => {
+  test('a Campaign you are not in says so', async () => {
     answerReads({ 'games.listMine': [GAME], 'downtime.state': null, ...QUIET })
     await renderHome('live', 'act-other')
-    expect(screen.getByText('You are not in this Game.')).toBeTruthy()
+    expect(screen.getByText('You are not in this Campaign.')).toBeTruthy()
   })
 
-  test('no Games: where to make one', async () => {
+  test('no Campaigns: where to make one', async () => {
     answerReads({ 'games.listMine': [], ...QUIET })
     await renderHome('live')
     expect(
-      screen.getByText('You are in no Game yet. Make one, or join with an invite, on the web.')
+      screen.getByText('You are in no Campaign yet. Make one, or join with an invite, on the web.')
     ).toBeTruthy()
   })
 
@@ -147,7 +147,7 @@ describe('the Activity home', () => {
       )
     }
 
-    test('the Game bound there opens at once', async () => {
+    test('the Campaign bound there opens at once', async () => {
       launchedIn('100')
       answerReads({
         'channelBindings.launch': {
@@ -199,7 +199,7 @@ describe('the Activity home', () => {
       await renderHome('live')
       expect(
         screen.getByText(
-          'No Game is played here yet. Ask your Mediator to run one here, or play solo.'
+          'No Campaign is played here yet. Ask your Mediator to run one here, or play solo.'
         )
       ).toBeTruthy()
     })

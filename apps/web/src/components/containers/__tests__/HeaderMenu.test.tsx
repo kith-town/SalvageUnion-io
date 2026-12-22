@@ -12,8 +12,8 @@ import { HeaderMenu } from '../HeaderMenu'
  */
 
 function setup(sections: HeaderMenuItem[][], props: { label?: string; chevron?: boolean } = {}) {
-  render(<HeaderMenu trigger="Games" sections={sections} {...props} />)
-  return screen.getByRole('button', { name: props.label ?? 'Games' })
+  render(<HeaderMenu trigger="Campaigns" sections={sections} {...props} />)
+  return screen.getByRole('button', { name: props.label ?? 'Campaigns' })
 }
 
 async function open(trigger: HTMLElement): Promise<HTMLElement> {
@@ -80,8 +80,8 @@ describe('HeaderMenu', () => {
   })
 
   test('a row with no action is an inert, disabled menuitem', async () => {
-    const menu = await open(setup([[{ id: 'none', label: 'No Games yet' }]]))
-    const row = within(menu).getByRole('menuitem', { name: 'No Games yet' })
+    const menu = await open(setup([[{ id: 'none', label: 'No Campaigns yet' }]]))
+    const row = within(menu).getByRole('menuitem', { name: 'No Campaigns yet' })
     expect(row.getAttribute('aria-disabled')).toBe('true')
 
     await act(async () => {

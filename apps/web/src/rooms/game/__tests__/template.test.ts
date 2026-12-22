@@ -3,7 +3,7 @@ import { STARTER_PILOTS } from 'game-domain/starterSet/starterSet'
 import { seedTemplate } from '../template'
 import { AT, bodies, CREATOR, emptyRoom, profile } from './harness'
 
-describe('starting a Game from a template', () => {
+describe('starting a Campaign from a template', () => {
   function started(gameId = 'g1') {
     const { room } = emptyRoom(gameId)
     let n = 0
@@ -70,7 +70,7 @@ describe('starting a Game from a template', () => {
     )
   })
 
-  test('unasked, deleting it delivers every unit, as any Game does', () => {
+  test('unasked, deleting it delivers every unit, as any Campaign does', () => {
     const { room } = started()
     expect(room.roster.disband(CREATOR, AT + 1).deliveries).toHaveLength(room.store.units().length)
   })
@@ -91,7 +91,7 @@ describe('starting a Game from a template', () => {
   })
 
   // LG4-20's Undo: back from the Organiser's Training Bay, it is the Game's own again.
-  test('a pre-gen put back on the roster is unassigned and one the Game came with again', () => {
+  test('a pre-gen put back on the roster is unassigned and one the Campaign came with again', () => {
     const { room } = started()
     const pilot = room.store.units('pilot')[0]
     if (pilot === undefined) throw new Error('no pilot')

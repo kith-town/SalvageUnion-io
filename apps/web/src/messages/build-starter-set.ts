@@ -14,9 +14,9 @@ export const buildStarterSetCopy = messages({
   signInToMakeA: 'Sign in to make a copy',
   starterSet2: 'Starter Set',
   copyOneIntoYourTraining:
-    'Copy one, or the whole crew, into your Training Bay or into one of your Games to play it.',
+    'Copy one, or the whole crew, into your Training Bay or into one of your Campaigns to play it.',
   signInToCopyOne:
-    'Sign in to copy one, or the whole crew, into your Training Bay or into a Game and play it.',
+    'Sign in to copy one, or the whole crew, into your Training Bay or into a Campaign and play it.',
   thatIsntInTheStarter: 'That isn’t in the Starter Set',
   noStarterSetBuildLives: 'No Starter Set build lives at this address.',
   copyTheCrewTo: 'Copy the crew to…',
@@ -56,9 +56,9 @@ export const buildStarterSetCopy = messages({
   stepRead: 'Open any sheet above and read it.',
   stepSignIn: 'Sign in.',
   stepCopy: 'Copy one Pilot, or the whole crew, into your Training Bay.',
-  stepGame: 'Start a Game in Your Games and share its invite link.',
+  stepGame: 'Start a Campaign in Your Campaigns and share its invite link.',
   stepPlay: 'Seat your Pilots and open their Play screen at the table.',
-  yourGames: 'Your Games',
+  yourGames: 'Your Campaigns',
   signIn: 'Sign in',
   theBook: 'The book',
   theBookBody:

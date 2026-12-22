@@ -64,7 +64,7 @@ async function table() {
 }
 
 describe('mine', () => {
-  it('lists the Shelf and every Game’s units the caller may see, by kind', async () => {
+  it('lists the Shelf and every Campaign’s units the caller may see, by kind', async () => {
     const db = await table()
     expect(await mine(db, rooms, 'd-rosa')).toEqual({
       ok: true,
@@ -96,7 +96,7 @@ describe('sheet', () => {
     })
   })
 
-  it('reads a crewmate’s sheet in a shared Game, naming them', async () => {
+  it('reads a crewmate’s sheet in a shared Campaign, naming them', async () => {
     const db = await table()
     expect(
       await sheet(db, rooms, { discordId: 'd-rosa', table: 'pilots', entityId: 'p-tam' })

@@ -54,7 +54,7 @@ describe('CrewParty', () => {
     expect(screen.queryByText('Self')).toBeNull()
   })
 
-  test('draws nothing before the Game’s listing comes', () => {
+  test('draws nothing before the Campaign’s listing comes', () => {
     setQueryAnswers({ 'games.listing': undefined })
     const { container } = render(<CrewParty gameId="g1" pilotId="p1" hrefFor={href} />)
     expect(container.textContent).toBe('')

@@ -47,7 +47,7 @@ describe('home: the front door, its slideshow alone', () => {
     expect(html).not.toContain('su-hero-search')
   })
 
-  it('serves the welcome-back strip its link to the last Game, hidden until the script names one', () => {
+  it('serves the welcome-back strip its link to the last Campaign, hidden until the script names one', () => {
     const head = html.slice(html.indexOf('class="su-front__show-head"'), html.indexOf('<footer'))
     expect(head).toMatch(
       /<a[^>]*data-last-game[^>]*hidden[^>]*>|<a[^>]*hidden[^>]*data-last-game[^>]*>/
@@ -90,10 +90,10 @@ describe('home: the front door, its slideshow alone', () => {
     expect(own.length).toBeGreaterThanOrEqual(6)
   })
 
-  it('serves a signed-in reader the doors to their Training Bay and Games, out of the page until then (MD-28)', () => {
+  it('serves a signed-in reader the doors to their Training Bay and Campaigns, out of the page until then (MD-28)', () => {
     const yours = show.slice(show.indexOf('su-front__show-yours'))
     expect(yours).toMatch(/href="\/build\/"[^>]*>(?:<[^>]+>)*Training Bay</)
-    expect(yours).toMatch(/href="\/campaigns\/"[^>]*>(?:<[^>]+>)*Games</)
+    expect(yours).toMatch(/href="\/campaigns\/"[^>]*>(?:<[^>]+>)*Campaigns</)
   })
 
   it('words each action slide by its line alone, no heading over it', () => {
@@ -118,7 +118,7 @@ describe('home: the front door, its slideshow alone', () => {
       'Know the rules',
       'Build your crew',
       'Play at the table',
-      'Run the Game',
+      'Run the Campaign',
       'Get the books',
       'Roll in Discord'
     ]) {

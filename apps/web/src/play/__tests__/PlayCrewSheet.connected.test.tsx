@@ -58,7 +58,7 @@ describe('a crewmate’s sheet over Play', () => {
     expect(heldHere()).not.toContain('p-ash')
   })
 
-  test('while the Game’s listing is on its way, it waits', async () => {
+  test('while the Campaign’s listing is on its way, it waits', async () => {
     setQueryAnswers({ 'games.listing': undefined })
     await act(async () => {
       render(<PlayCrewSheet gameId="g1" pilotId="p-ash" name="Ash" onClose={() => undefined} />)
@@ -82,7 +82,7 @@ describe('a crewmate’s sheet over Play', () => {
   })
 })
 
-describe('the sheet pane in a Game', () => {
+describe('the sheet pane in a Campaign', () => {
   const THEIR_MECH: SheetChoice = { kind: 'mech', id: 'm-mule', name: 'Old Faithful', yours: false }
   const THEIR_PILOT: SheetChoice = { kind: 'pilot', id: 'p-ash', name: 'Ash', yours: false }
 
@@ -103,7 +103,7 @@ describe('the sheet pane in a Game', () => {
     })
   }
 
-  test('a crewmate’s unit is read from the Game’s listing, with no way to edit it', async () => {
+  test('a crewmate’s unit is read from the Campaign’s listing, with no way to edit it', async () => {
     await renderPane(THEIR_MECH)
     expect(screen.getAllByText('Old Faithful').length).toBeGreaterThan(0)
     expect(screen.queryByRole('link', { name: 'Edit in Build' })).toBeNull()

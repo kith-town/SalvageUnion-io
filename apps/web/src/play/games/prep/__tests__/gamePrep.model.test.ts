@@ -27,7 +27,7 @@ const e = (
   ...(order === undefined ? {} : { order })
 })
 
-describe("a Game's encounters (MD-14)", () => {
+describe("a Campaign's encounters (MD-14)", () => {
   const all = [e('a', 'g1', 2), e('bb', 'g1'), e('c', 'g2', 1), e('d'), e('f', 'g1', 1)]
 
   test('are the ones prepared for it, in their order, unordered ones last', () => {

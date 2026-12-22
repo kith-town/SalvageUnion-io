@@ -36,7 +36,7 @@ describe('ownersFromListing', () => {
     expect(ownerOf('mech', 'm1')).toEqual({ label: 'Crewmate', unassigned: false, mine: false })
   })
 
-  test('a unit the Game does not list has no chip, and kinds never mix', () => {
+  test('a unit the Campaign does not list has no chip, and kinds never mix', () => {
     expect(ownerOf('pilot', 'nope')).toBeUndefined()
     expect(ownerOf('mech', 'p1')).toBeUndefined()
   })

@@ -508,7 +508,7 @@ const CALLS = {
     const gameId = a.gameId ?? null
     if (gameId !== null) {
       const read = await act(deps.game(gameId), who.discordId, 'read', undefined as never)
-      if (read === null) throw new RoomRefusal('Not a member of this Game')
+      if (read === null) throw new RoomRefusal('Not a member of this Campaign')
     }
     const binding = await rollChannel(deps.db, who.discordId, gameId)
     if (binding === null) return { kind: 'unbound' }

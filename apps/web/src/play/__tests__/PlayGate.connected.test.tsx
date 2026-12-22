@@ -137,7 +137,7 @@ describe('refusals', () => {
   test('a viewer who is not a member is refused', async () => {
     setQueryAnswers({ 'games.get': null })
     await renderGate('play-rook')
-    expect(heading(/not in this Pilot’s Game/)).toBeTruthy()
+    expect(heading(/not in this Pilot’s Campaign/)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Back to Training Bay' }).getAttribute('href')).toBe(
       '/'
     )
@@ -151,7 +151,7 @@ describe('refusals', () => {
   })
 
   // r8 C6 (LG8-12): removed while at the table, the page says so, under the site's header.
-  test('a pregen taken away by a removal says you were removed, and leads to Games', async () => {
+  test('a pregen taken away by a removal says you were removed, and leads to Campaigns', async () => {
     setQueryAnswers({ 'games.get': GAME })
     const store = useUnits.getState()
     await store.adopt('pilot', pilotFixture({ id: 'play-pregen', name: 'Sam', gameId: GAME_ID }))
@@ -168,7 +168,7 @@ describe('refusals', () => {
     expect(pageShowsBar.get()).toBe(true)
   })
 
-  test('a removal that leaves your own Pilot in the Game says so too', async () => {
+  test('a removal that leaves your own Pilot in the Campaign says so too', async () => {
     setQueryAnswers({ 'games.get': GAME })
     const view = await renderGate('play-rook')
     expect(opened()?.pilotId).toBe('play-rook')
@@ -199,7 +199,7 @@ describe('Play opens', () => {
     expect(queryCalls()).toHaveLength(0)
   })
 
-  test('for a pilot in a Game, with or without a Mediator, under the Game’s name', async () => {
+  test('for a pilot in a Campaign, with or without a Mediator, under the Campaign’s name', async () => {
     setQueryAnswers({ 'games.get': GAME })
     await renderGate('play-rook')
     expect(opened()).toEqual({
@@ -212,13 +212,13 @@ describe('Play opens', () => {
     expect(queryCalls().map(c => c.name)).toEqual(['games.get'])
   })
 
-  test('as the Game’s Mediator, which the target says', async () => {
+  test('as the Campaign’s Mediator, which the target says', async () => {
     setQueryAnswers({ 'games.get': { ...GAME, mediator: true } })
     await renderGate('play-rook')
     expect(opened()?.mediator).toBe(true)
   })
 
-  test('read-only while Disconnected, even before the Game has answered', async () => {
+  test('read-only while Disconnected, even before the Campaign has answered', async () => {
     setQueryAnswers({ 'games.get': undefined })
     await renderGate('play-rook', 'offline')
     expect(opened()).toEqual({
@@ -229,10 +229,10 @@ describe('Play opens', () => {
     })
   })
 
-  test('but waits for the Game while connected', async () => {
+  test('but waits for the Campaign while connected', async () => {
     setQueryAnswers({ 'games.get': undefined })
     await renderGate('play-rook')
-    expect(screen.getByText('Loading the Game…')).toBeTruthy()
+    expect(screen.getByText('Loading the Campaign…')).toBeTruthy()
     expect(opened()).toBeNull()
   })
 })

@@ -83,7 +83,7 @@ async function seeded(gameId: string, env: Record<string, unknown> = {}) {
   return made
 }
 
-describe('the Game room Durable Object', () => {
+describe('the Campaign room Durable Object', () => {
   test('acts under its own name, with the real applyOp', async () => {
     const { game } = await seeded('g-acts')
     expect(game.health().schema).toBeGreaterThan(0)
@@ -154,7 +154,7 @@ describe('the Game room Durable Object', () => {
     expect(await to.unit(PLAYER, 'p1')).not.toBeNull()
   })
 
-  test('ending a Game hands everything to a Training Bay and wipes the room', async () => {
+  test('ending a Campaign hands everything to a Training Bay and wipes the room', async () => {
     const { game } = await seeded('g-end')
     game.act(CREATOR, 'mediator.addNpc', { body: { name: 'Raider' } })
     expect(await game.disband(PLAYER)).toEqual({
@@ -178,13 +178,13 @@ describe('the Game room Durable Object', () => {
     // The Mediator stays: the Game is theirs to hand over or delete.
     expect(await game.dismiss(CREATOR, CREATOR)).toEqual({
       ok: false,
-      refusal: 'The Mediator cannot leave their own Game: hand it over or delete it instead'
+      refusal: 'The Mediator cannot leave their own Campaign: hand it over or delete it instead'
     })
     // Nobody but the Mediator removes someone else.
     expect(await game.dismiss(PLAYER, CREATOR)).toMatchObject({ ok: false })
     expect(await game.dismiss('d-stranger', PLAYER)).toEqual({
       ok: false,
-      refusal: 'Not a member of this Game'
+      refusal: 'Not a member of this Campaign'
     })
     expect(await game.dismiss(PLAYER, PLAYER)).toEqual({ ok: true, value: null })
     expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p1'])
@@ -246,7 +246,7 @@ describe('the Game room Durable Object', () => {
     game.act(PLAYER, 'redeem', { code: code.value, profile: profile('Player') })
     const read = () => {
       const answer = game.act(CREATOR, 'read', undefined as never)
-      if (!answer.ok || answer.value === null) throw new Error('no Game')
+      if (!answer.ok || answer.value === null) throw new Error('no Campaign')
       return answer.value
     }
     /** Every pilot and mech in the room: its id, kind and holder. */
@@ -267,7 +267,7 @@ describe('the Game room Durable Object', () => {
   }
 
   // LG4-03: removing a player took the Game's own pre-generated Pilot and Mech with them.
-  test('removing a player leaves the Game’s own Pilots here, unassigned; what they brought goes home', async () => {
+  test('removing a player leaves the Campaign’s own Pilots here, unassigned; what they brought goes home', async () => {
     shelves.clear()
     const { game, read, units, pilots } = await fromTemplate('g-pregen')
     const pregen = pilots[0] as string
@@ -293,7 +293,7 @@ describe('the Game room Durable Object', () => {
     expect(read().templateUnitIds?.slice().sort()).toEqual(before.map(unit => unit.id))
   })
 
-  test('a player who leaves on their own leaves the Game’s Pilots too', async () => {
+  test('a player who leaves on their own leaves the Campaign’s Pilots too', async () => {
     shelves.clear()
     const { game, units, pilots } = await fromTemplate('g-pregen-leave')
     const before = units()
@@ -353,15 +353,15 @@ describe('the Game room Durable Object', () => {
     expect(units().map(unit => unit.id)).toEqual(before.filter(id => !went.value.includes(id)))
   })
 
-  test('a Pilot the Game did not come with is never taken off this way', async () => {
+  test('a Pilot the Campaign did not come with is never taken off this way', async () => {
     const { game } = await seeded('g-shelve-own')
     expect(await game.shelve(CREATOR, 'p1')).toEqual({
       ok: false,
-      refusal: 'Only a Pilot this Game came with can be taken off its roster'
+      refusal: 'Only a Pilot this Campaign came with can be taken off its roster'
     })
   })
 
-  test('a Game whose last member leaves is wiped', async () => {
+  test('a Campaign whose last member leaves is wiped', async () => {
     const { game } = await seeded('g-forget')
     await game.forget(PLAYER)
     expect(await game.unit(CREATOR, 'p1')).toBeNull()
@@ -449,6 +449,6 @@ describe('the Game room Durable Object', () => {
   test('a room reached without a name is a defect', () => {
     const ctx = { id: {}, storage: storage(), blockConcurrencyWhile: async () => {} }
     const nameless = new GameRoom(ctx as never, {} as never)
-    expect(() => nameless.act(PLAYER, 'read', undefined as never)).toThrow('by its Game id')
+    expect(() => nameless.act(PLAYER, 'read', undefined as never)).toThrow('by its Campaign id')
   })
 })

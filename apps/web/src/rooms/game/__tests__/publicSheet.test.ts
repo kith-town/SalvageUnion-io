@@ -19,7 +19,7 @@ const share = (room: ReturnType<typeof table>['room'], actor: string, appId: str
     isPublic: on
   })
 
-describe('publicSheet.setPublic in a Game', () => {
+describe('publicSheet.setPublic in a Campaign', () => {
   test('a holder shares their own unit; nobody else may', () => {
     const { room } = game()
     expect(share(room, CREATOR, 'p1', true)).toMatchObject({ ok: false })

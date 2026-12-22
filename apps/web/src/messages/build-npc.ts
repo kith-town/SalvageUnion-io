@@ -20,9 +20,9 @@ export const npcCopy = messages({
   startedBlank: 'Started blank',
   preview: 'Preview',
   livePreview: 'Live preview',
-  livePreviewHowItWill: 'Live preview · how it will look in your Mediator’s Kit and in a Game',
+  livePreviewHowItWill: 'Live preview · how it will look in your Mediator’s Kit and in a Campaign',
   yoursNotTheBooks: 'Yours, not the book’s.',
-  howItWillLookIn: 'How it will look in your Mediator’s Kit and in a Game',
+  howItWillLookIn: 'How it will look in your Mediator’s Kit and in a Campaign',
   startBlank: 'Start blank?',
   yourStatsActionsAndTraits:
     'Your stats, actions and traits are cleared. The name and identity you wrote stay.',
@@ -32,7 +32,7 @@ export const npcCopy = messages({
   replace: 'Replace',
   findATemplate: 'Find a template',
   mediatorsKit: 'Mediator’s Kit',
-  gamePrep: 'Game Prep',
+  gamePrep: 'Campaign Prep',
   templateKind: 'Kind of denizen',
   findAnNpcInThe: 'Find a denizen in the reference',
   templates: 'Templates',
@@ -62,7 +62,7 @@ export const npcCopy = messages({
   thatCrawlerIsNotOne:
     'That crawler is not one this browser holds. Open it from its sheet’s Crew… link.',
   youHaveNoCrawlerTo:
-    'You have no crawler to crew here. A crawler in your Training Bay is yours to crew; in a Game, only the Mediator assigns crawler crew. Design an NPC under Any NPC and move it into the Game to offer it.',
+    'You have no crawler to crew here. A crawler in your Training Bay is yours to crew; in a Campaign, only the Mediator assigns crawler crew. Design an NPC under Any NPC and move it into the Campaign to offer it.',
   crawler: 'Crawler',
   chooseACrawler: 'Choose a crawler…',
   chooseASlotToDesign: 'Choose a slot to design its crew, or to see who fills it.',
@@ -73,7 +73,7 @@ export const npcCopy = messages({
   anEmptySlotUses:
     'An empty slot uses the book’s crew line; assigning a designed NPC replaces it, and unassigning brings the book’s line back.',
   onlyTheMediatorAssignsCrawler:
-    'Only the Mediator assigns crawler crew. Design an NPC in your Training Bay and move it into this Game to offer it.',
+    'Only the Mediator assigns crawler crew. Design an NPC in your Training Bay and move it into this Campaign to offer it.',
   crewSlots2: '{name} crew slots',
   crewSlot: 'Crew slot',
   role: 'Role',
@@ -128,11 +128,11 @@ export const npcCopy = messages({
   introDesignRedesign:
     'Change what you like, then save your changes. Every encounter of yours that fields this NPC takes them.',
   aDesignedNpcKeeps:
-    'A designed NPC keeps its template’s link to the reference, but wears the user-made frame and your name. It is kept in your Mediator’s Kit, and can go into a Game or a crawler’s crew.',
+    'A designed NPC keeps its template’s link to the reference, but wears the user-made frame and your name. It is kept in your Mediator’s Kit, and can go into a Campaign or a crawler’s crew.',
   startAgainFrom: 'Start again from {name}?',
   thisTemplate: 'this template',
   gameRule:
-    'In a Game, only the Mediator assigns crawler crew, because the crawler is theirs. Players design an NPC in their Training Bay and offer it by moving it into the Game.',
+    'In a Campaign, only the Mediator assigns crawler crew, because the crawler is theirs. Players design an NPC in their Training Bay and offer it by moving it into the Campaign.',
   npcNotSaved: 'The NPC could not be saved. Try again.',
   npcNotAssignedTo: 'That NPC could not be assigned to the {slot}. Try again.',
   theAssignedNpc: 'the assigned NPC',

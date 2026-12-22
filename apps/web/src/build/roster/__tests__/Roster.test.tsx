@@ -170,7 +170,7 @@ describe('Roster — signed out, it is the front door', () => {
     expect(screen.queryByRole('button', { name: 'Sign in to build' })).toBeNull()
     expect(screen.queryByRole('link', { name: /Create Pilot|New Pilot/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Backups: import and export' })).toBeNull()
-    expect(screen.queryByRole('button', { name: '+ New Game' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '+ New Campaign' })).toBeNull()
   })
 
   test('carries no invite-link note', async () => {
@@ -230,7 +230,7 @@ describe('Training Bay — the band', () => {
     await renderShelves()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Training Bay' })).toBeTruthy()
-    expect(screen.queryByText(/Units in a Game stay on your shelf too\./)).toBeNull()
+    expect(screen.queryByText(/Units in a Campaign stay on your shelf too\./)).toBeNull()
     // A unit's Game is its chip, never a filter (chips-and-actions C13).
     expect(screen.queryByLabelText('Showing')).toBeNull()
     // Import… and Export all are the band's one "⋯".
@@ -243,14 +243,14 @@ describe('Training Bay — the band', () => {
     ).toEqual(['Import…', 'Export all'])
     fireEvent.keyDown(backups, { key: 'Escape' })
     // A Game is started on the Play hub, never in Build (ADR-052 §1).
-    expect(screen.queryByRole('button', { name: '+ New Game' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '+ New Campaign' })).toBeNull()
     // "My Stuff" is gone: the page is Shelves.
     expect(screen.queryByText(/My Stuff/)).toBeNull()
   })
 })
 
 describe('Training Bay — one shelf per kind', () => {
-  test('Pilots, Mechs, Crawlers and Patterns, then the Starter crews; NPCs are the Games front kit', async () => {
+  test('Pilots, Mechs, Crawlers and Patterns, then the Starter crews; NPCs are the Campaigns front kit', async () => {
     await renderShelves()
 
     for (const name of ['Pilots', 'Mechs', 'Crawlers', 'Patterns', 'Starter crews']) {
@@ -354,7 +354,7 @@ describe('Training Bay — one shelf per kind', () => {
 })
 
 describe('Training Bay — items', () => {
-  test('an item is one line that opens its sheet; in no Game, its Game lane is empty', async () => {
+  test('an item is one line that opens its sheet; in no Campaign, its Campaign lane is empty', async () => {
     const id = await seedEntity('pilot', 'Nia Vale')
     await renderShelves()
 
@@ -410,7 +410,7 @@ describe('Training Bay — items', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map(item => item.textContent)
-    ).toEqual(['Open', 'Move to a Game…', 'Rename…', 'Save as pattern', 'Export', 'Delete'])
+    ).toEqual(['Open', 'Move to a Campaign…', 'Rename…', 'Save as pattern', 'Export', 'Delete'])
   })
 
   test('Rename… changes a mech’s name from the list', async () => {

@@ -76,8 +76,8 @@ test(
         'aria-pressed',
         'true'
       )
-      await expectNoPageScroll(player.page, 'player in a Game, On foot')
-      a11y.push(...(await axeViolations(player.page, 'player in a Game, On foot')))
+      await expectNoPageScroll(player.page, 'player in a Campaign, On foot')
+      a11y.push(...(await axeViolations(player.page, 'player in a Campaign, On foot')))
 
       // The Mediator starts the group session from the hub, which opens their screen.
       await openApp(page, '/campaigns/')
@@ -138,8 +138,8 @@ test(
       await expect(
         player.page.getByRole('heading', { name: /^Downtime · Step \d+ of \d+$/ })
       ).toBeVisible()
-      await expectNoPageScroll(player.page, 'player in a Game, Downtime')
-      a11y.push(...(await axeViolations(player.page, 'player in a Game, Downtime')))
+      await expectNoPageScroll(player.page, 'player in a Campaign, Downtime')
+      a11y.push(...(await axeViolations(player.page, 'player in a Campaign, Downtime')))
       await expectNoPageScroll(page, 'Mediator, Downtime')
       a11y.push(...(await axeViolations(page, 'Mediator, Downtime')))
 

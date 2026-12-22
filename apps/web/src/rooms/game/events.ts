@@ -164,11 +164,11 @@ export class GameEvents {
       case 'setMediator': {
         // Standing down says nothing: the line that matters is who runs the table now.
         if (a.mediator !== true) return []
-        const text = `${this.memberName(String(a.userId))} now mediates this Game`
+        const text = `${this.memberName(String(a.userId))} now mediates this Campaign`
         return [this.note(actor, at, { kind: 'role', text, about: String(a.userId) })]
       }
       case 'redeem':
-        return value === 'joined' ? say('join', `${who} joined the Game`) : []
+        return value === 'joined' ? say('join', `${who} joined the Campaign`) : []
       case 'returned': {
         // Rejoining brought their units back (r6 C7).
         const back = (value as string[]).map(id => unit(id))
@@ -368,7 +368,7 @@ export class GameEvents {
   removed(actor: string, userId: string, at: number): TableEvent {
     return this.note(actor, at, {
       kind: 'leave',
-      text: `${this.memberName(userId)} was removed from the Game`,
+      text: `${this.memberName(userId)} was removed from the Campaign`,
       about: userId
     })
   }

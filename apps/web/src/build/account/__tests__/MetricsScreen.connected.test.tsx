@@ -79,7 +79,7 @@ describe('the metrics page', () => {
     metrics = { totals: TOTALS, weeks: [] }
     renderAs('live')
     expect(screen.getByRole('heading', { level: 1, name: 'Metrics' })).toBeTruthy()
-    expect(screen.getByText('Games with 2+')).toBeTruthy()
+    expect(screen.getByText('Campaigns with 2+')).toBeTruthy()
     expect(screen.getByText('120')).toBeTruthy()
     expect(screen.getByText(/Nothing tallied yet/)).toBeTruthy()
     expect(screen.queryByRole('table')).toBeNull()
@@ -108,7 +108,7 @@ describe('the metrics page', () => {
         .map(td => td.textContent)
     // A week that did not tally a key reads 0.
     expect(row('/su roll')).toEqual(['17', '3'])
-    expect(row('Downtime at a Game')).toEqual(['4', '0'])
+    expect(row('Downtime at a Campaign')).toEqual(['4', '0'])
     expect(row('Downtime solo')).toEqual(['0', '6'])
     expect(row('Group sessions started')).toEqual(['2', '0'])
     // A key the page has no words for shows as it is kept.

@@ -36,7 +36,7 @@ function seeded() {
 }
 
 describe('which rooms are backed up', () => {
-  it('are every signed-in or seated Discord id, and every listed or joined Game', async () => {
+  it('are every signed-in or seated Discord id, and every listed or joined Campaign', async () => {
     expect(await roomNames(seeded())).toEqual({ account: ['d-1', 'd-2'], game: ['g-1', 'g-2'] })
   })
 

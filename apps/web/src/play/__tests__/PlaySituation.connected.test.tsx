@@ -384,7 +384,7 @@ describe('solo: the solo seat and its own Downtime', () => {
   })
 })
 
-describe('in a Game: the Game’s seat, and Downtime is the Mediator’s', () => {
+describe('in a Campaign: the Campaign’s seat, and Downtime is the Mediator’s', () => {
   test('a player’s Downtime is locked: set by the Mediator', async () => {
     await renderPlay({ pilotId: 'pg-rook', gameId: GAME_ID })
     const downtime = situationGroup().getByRole('button', { name: /Downtime, set by the Mediator/ })
@@ -415,7 +415,7 @@ describe('in a Game: the Game’s seat, and Downtime is the Mediator’s', () =>
     expect(pressed()).toEqual(['Downtime'])
   })
 
-  test('Board lists the Game’s mechs; a spare is assigned to you first, behind a confirm', async () => {
+  test('Board lists the Campaign’s mechs; a spare is assigned to you first, behind a confirm', async () => {
     await renderPlay({ pilotId: 'pg-rook', gameId: GAME_ID })
     await click(situationGroup().getByRole('button', { name: /^Board/ }))
     const menu = within(screen.getByRole('menu'))
@@ -427,7 +427,7 @@ describe('in a Game: the Game’s seat, and Downtime is the Mediator’s', () =>
     expect(screen.getByRole('alertdialog').textContent).toContain('Mule is an unassigned spare')
   })
 
-  test('the Mediator playing a pilot starts the Game’s Downtime from the switch', async () => {
+  test('the Mediator playing a pilot starts the Campaign’s Downtime from the switch', async () => {
     await renderPlay({ pilotId: 'pg-rook', gameId: GAME_ID, mediator: true })
     await click(situationGroup().getByRole('button', { name: 'Downtime' }))
     expect(acts).toEqual([{ gameId: GAME_ID, name: 'downtime.begin', args: {} }])
@@ -453,7 +453,7 @@ describe('one Play for the whole Cockpit', () => {
   })
 })
 
-describe('usePlayDowntime: one handle over the Game’s and the solo Downtime', () => {
+describe('usePlayDowntime: one handle over the Campaign’s and the solo Downtime', () => {
   const play = () => seen.units?.at(-1)
 
   test('solo: unlocked, with setStep, advance and upkeep bound to the solo writes', async () => {
@@ -495,7 +495,7 @@ describe('usePlayDowntime: one handle over the Game’s and the solo Downtime', 
     })
   })
 
-  test('in a Game: locked for a player, with no setStep', async () => {
+  test('in a Campaign: locked for a player, with no setStep', async () => {
     await renderPlay({ pilotId: 'pg-rook', gameId: GAME_ID })
     expect(play()?.downtime.locked).toBe(true)
     expect(play()?.canChangeDowntime).toBe(false)
@@ -503,7 +503,7 @@ describe('usePlayDowntime: one handle over the Game’s and the solo Downtime', 
     expect(play()?.downtime.doneSteps).toEqual([])
   })
 
-  test('in a Game: a step is an op on this pilot, with what it applies', async () => {
+  test('in a Campaign: a step is an op on this pilot, with what it applies', async () => {
     await renderPlay({ pilotId: 'pg-rook', gameId: GAME_ID })
     await act(async () => {
       await play()?.downtime.markStepDone?.(2, { currentTP: 3 })

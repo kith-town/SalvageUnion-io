@@ -113,7 +113,7 @@ describe('signed in and connected', () => {
     expect(trigger.textContent).toContain('BE')
   })
 
-  test('its menu holds Your Games and Training Bay, Settings and Sign out, then the site’s pages', async () => {
+  test('its menu holds Your Campaigns and Training Bay, Settings and Sign out, then the site’s pages', async () => {
     serve(QUERIES)
     wrap(<HeaderActions />)
 
@@ -123,7 +123,7 @@ describe('signed in and connected', () => {
         .getAllByRole('menuitem')
         .map(item => item.textContent)
     ).toEqual([
-      'Your Games',
+      'Your Campaigns',
       'Training Bay',
       'Settings',
       'Sign out',
@@ -133,10 +133,10 @@ describe('signed in and connected', () => {
     ])
   })
 
-  test('Your Games and Training Bay route in the app', async () => {
+  test('Your Campaigns and Training Bay route in the app', async () => {
     serve(QUERIES)
     wrap(<HeaderActions />)
-    for (const name of ['Your Games', 'Training Bay']) {
+    for (const name of ['Your Campaigns', 'Training Bay']) {
       const menu = await openMenu(screen.getByRole('button', { name: 'Account menu for Beefcake' }))
       await choose(menu, name)
     }
@@ -163,11 +163,11 @@ describe('signed in and connected', () => {
     expect(signOut).toHaveBeenCalledTimes(1)
   })
 
-  test('the account slot carries no Games control: Games is a tab', () => {
+  test('the account slot carries no Campaigns control: Campaigns is a tab', () => {
     serve(QUERIES)
     wrap(<HeaderActions />)
     expect(screen.getByRole('button', { name: 'Account menu for Beefcake' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Games' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Campaigns' })).toBeNull()
   })
 
   test('mobile: the header row shows the avatar alone, still naming the account', () => {
@@ -221,7 +221,7 @@ describe('signed out', () => {
     wrap(<HeaderActions />)
 
     expect(screen.queryByRole('button', { name: /account menu/i })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Games' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Campaigns' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(signIn).toHaveBeenCalledTimes(1)
   })

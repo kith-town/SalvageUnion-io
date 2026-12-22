@@ -25,7 +25,7 @@ async function table() {
 }
 
 describe('memberships', () => {
-  it("lists an account's Games by name, with its roles in each", async () => {
+  it("lists an account's Campaigns by name, with its roles in each", async () => {
     const db = await table()
     expect(await gamesOf(db, 'u-1')).toEqual([
       { gameId: 'g-2', name: 'Ashfall', mediator: false },
@@ -38,7 +38,7 @@ describe('memberships', () => {
 })
 
 describe('invites', () => {
-  it('names the Game and its Mediator, never the crew', async () => {
+  it('names the Campaign and its Mediator, never the crew', async () => {
     const db = await table()
     expect(await invitePreview(db, ' k7qr2xa ')).toEqual({
       gameName: 'Reclamation',
@@ -48,8 +48,8 @@ describe('invites', () => {
   })
 })
 
-describe('a player’s Games, for export and deletion', () => {
-  it('exports every Game deletion would reach: the room’s notes beside the memberships', async () => {
+describe('a player’s Campaigns, for export and deletion', () => {
+  it('exports every Campaign deletion would reach: the room’s notes beside the memberships', async () => {
     const db = await table()
     // g-3 is noted by the player's room, its publish not landed yet.
     expect(

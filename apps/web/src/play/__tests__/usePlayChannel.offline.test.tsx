@@ -89,7 +89,7 @@ function renderDispatch() {
 const flush = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
 
 describe('a roll held offline (r7 B3)', () => {
-  test('waits for the Game room still opening on reconnect, then lands', async () => {
+  test('waits for the Campaign room still opening on reconnect, then lands', async () => {
     setSyncStatus('offline')
     const { result, online } = renderDispatch()
     let roll = { id: '' }

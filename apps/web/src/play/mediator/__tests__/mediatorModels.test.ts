@@ -477,11 +477,11 @@ describe('proposalAfter (the Propose dock’s number)', () => {
   })
 })
 
-describe('Run an encounter lists this Game’s first (MD2-17)', () => {
+describe('Run an encounter lists this Campaign’s first (MD2-17)', () => {
   const e = (id: string, gameId?: string) => ({ id, gameId, opposition: [], tables: [] })
   const names = (id: string) => (id === 'g2' ? 'Rust Run' : null)
 
-  test('this Game’s, then the Kit’s, then another Game’s, which is named', () => {
+  test('this Campaign’s, then the Kit’s, then another Campaign’s, which is named', () => {
     const list = runChoices(
       [e('other', 'g2'), e('kit'), e('here', 'g1'), e('lost', 'g9')],
       'g1',
@@ -491,7 +491,7 @@ describe('Run an encounter lists this Game’s first (MD2-17)', () => {
       ['here', null],
       ['kit', null],
       ['other', 'Rust Run'],
-      ['lost', 'another Game']
+      ['lost', 'another Campaign']
     ])
     expect(choiceLine(list[0] as never)).toBe('0 opposition · 0 tables')
     expect(choiceLine(list[2] as never)).toBe('0 opposition · 0 tables · prepared for Rust Run')

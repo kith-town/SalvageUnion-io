@@ -75,7 +75,7 @@ describe('the retired app addresses', () => {
     })
   }
 
-  test('the Games’ own addresses and a pilot’s Play are current, never retired', async () => {
+  test('the Campaigns’ own addresses and a pilot’s Play are current, never retired', async () => {
     for (const path of [
       '/campaigns/',
       '/campaigns/g1',
