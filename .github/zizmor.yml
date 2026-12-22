@@ -9,8 +9,8 @@ rules:
       policies:
         '*': hash-pin
         # The shared JRVS.works checks: callers follow the moving `v1` tag on
-        # purpose, so a fix in jrvs-works/ci reaches every repo at once.
-        'jrvs-works/ci/*': ref-pin
+        # purpose, so a fix in alxjrvs/ci reaches every repo at once.
+        'alxjrvs/ci/*': ref-pin
 
   # Suggests the `$/` self-repository syntax for local actions. Every
   # `./.github/actions/*` reference would change for no gain.

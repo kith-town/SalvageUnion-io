@@ -86,7 +86,7 @@ function ctx(overrides: {
     ),
     yaml(
       '.github/workflows/shared.yml',
-      'jobs:\n  review:\n    uses: jrvs-works/ci/.github/workflows/review.yml@v1\n'
+      'jobs:\n  review:\n    uses: alxjrvs/ci/.github/workflows/review.yml@v1\n'
     ),
     yaml(
       '.github/workflows/nightly.yml',

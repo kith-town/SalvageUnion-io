@@ -4,7 +4,7 @@
  * Three build details worth knowing:
  *
  * 1. The shared markdown files are read from disk **at build time**, and the bio
- *    ("About the Dev") from jrvs-works/about, the one source every family site
+ *    ("About the Dev") from alxjrvs/about, the one source every family site
  *    reads, through the kit's `loadAbout` (its own copy when offline).
  *    This module only ever runs in the build (and in `astro dev`, which is the
  *    same render path), so a `node:fs` read here costs the browser nothing.

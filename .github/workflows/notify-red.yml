@@ -1,5 +1,5 @@
 # Posts one Slack message when CI or Deploy goes red on main, and nothing when
-# they pass: the shared Notify red from jrvs-works/ci. The nightly reports
+# they pass: the shared Notify red from alxjrvs/ci. The nightly reports
 # through its own tracking issue instead (e2e-nightly.yml). The webhook is
 # SLACK_ALERTS_WEBHOOK_URL in the kith-town-ci 1Password Environment; without
 # it the job warns and stays green. Like every workflow_run trigger, it is read
@@ -18,7 +18,7 @@ jobs:
   notify:
     permissions:
       contents: read
-    uses: jrvs-works/ci/.github/workflows/notify-red.yml@v1
+    uses: alxjrvs/ci/.github/workflows/notify-red.yml@v1
     with:
       op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
     secrets:

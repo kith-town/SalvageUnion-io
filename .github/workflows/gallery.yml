@@ -60,7 +60,7 @@ jobs:
           fi
 
       - name: Setup Bun
-        uses: jrvs-works/ci/setup-bun@v1
+        uses: alxjrvs/ci/setup-bun@v1
         with:
           cache: 'false'
 
@@ -71,7 +71,7 @@ jobs:
 
       # tools/shot.ts asks Playwright for the headed Chromium's path.
       - name: Set up Playwright
-        uses: jrvs-works/ci/playwright@v1
+        uses: alxjrvs/ci/playwright@v1
         with:
           browser: full
 

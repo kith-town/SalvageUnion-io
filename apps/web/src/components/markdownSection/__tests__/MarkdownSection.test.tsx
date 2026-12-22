@@ -8,7 +8,7 @@ import { parseInline, parseMarkdownSection } from '../parseMarkdownSection'
 
 /** The repo-root prose documents both about pages render. */
 const DOCS = [
-  // The bio is jrvs-works/about's, through the kit; the kit's own copy keeps this offline.
+  // The bio is alxjrvs/about's, through the kit; the kit's own copy keeps this offline.
   { name: 'about.md', markdown: ABOUT_FALLBACK },
   ...['LLM_STATEMENT.md', 'SPECIAL_THANKS.md'].map(name => ({
     name,
