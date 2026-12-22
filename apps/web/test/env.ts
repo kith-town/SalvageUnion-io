@@ -8,4 +8,4 @@
  * fail `oauth4webapi`'s `instanceof URL`. The Worker runs on these, so a test
  * that drives a Worker route through cookies swaps them back in for its file.
  */
-export const NATIVE_FETCH_GLOBALS = { URL, Headers, Request, Response }
+export const NATIVE_FETCH_GLOBALS = { URL, Headers, Request, Response, AbortSignal }

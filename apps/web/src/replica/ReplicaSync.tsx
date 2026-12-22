@@ -19,6 +19,7 @@ import { captureException } from '../lib/observability'
 import { useCutOff } from './line'
 import { forgetOutbox } from './outbox'
 import { dropFromDevice, keepOnDevice, sessionAccount } from './persist'
+import { forgetPlans } from './planDesk'
 import { RoomFeed } from './RoomFeed'
 import { clear, getView, markArrived, rowsComingChanged, setRowsComing, TABLES } from './replica'
 import { forgetGamesAnswers } from './roomCalls'
@@ -68,6 +69,7 @@ export function ReplicaSync() {
       // away: its rows are nobody's to show.
       void dropFromDevice({ keepWaiting: !sessionEndedOnPurpose() }).catch(captureException)
       forgetOutbox()
+      if (sessionEndedOnPurpose()) forgetPlans()
       forgetGamesAnswers()
       if (was !== null && was !== 'signedOut') clear()
       return

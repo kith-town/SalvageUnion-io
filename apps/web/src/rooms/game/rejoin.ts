@@ -35,10 +35,44 @@ function write(
   )
 }
 
-/** Note what left the Game with `userId`, removed. */
+/**
+ * Note what left the Game with `userId`, removed. A removal tried again after
+ * it was cut off midway finds only what is left to move, so what an earlier
+ * try already moved or kept is carried over. What the player has since taken
+ * home themselves is not: no removal moved it.
+ */
 export function noteLeft(store: GameStore, userId: string, left: LeftUnits, at: number): void {
   if (left.moved.length === 0 && left.kept.length === 0) return
-  write(store, 'left', userId, left, at)
+  const before = owedTo(store, userId)
+  const moved = before.moved.filter(id => store.unit(id) === null && wentRemoved(store, userId, id))
+  const kept = before.kept.filter(id => !left.moved.includes(id))
+  write(
+    store,
+    'left',
+    userId,
+    {
+      moved: [...new Set([...moved, ...left.moved])],
+      kept: [...new Set([...kept, ...left.kept])]
+    },
+    at
+  )
+}
+
+/** Whether `unitId` last left by a removal of `userId`: its lease and that note are of one moment. */
+function wentRemoved(store: GameStore, userId: string, unitId: string): boolean {
+  const went = store.rows(
+    `select at from leases where unit_id = ? and direction = 'out' and state = 'released'
+     order by at desc limit 1`,
+    unitId
+  )[0]
+  if (went === undefined) return false
+  return (
+    store.rows(
+      "select 1 from change_log where field = 'left' and actor_id = ? and ts = ?",
+      userId,
+      Number(went.at)
+    ).length > 0
+  )
 }
 
 /** What is owed `userId` on rejoining: their last removal's units, unless already returned. */

@@ -3,7 +3,7 @@
  * not had and unfinished drafts are named, and all of it goes at the clear.
  */
 
-import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { acceptingRooms, roomAnswer, roomOps } from '../../../../test/roomsStub'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
 import { ACCOUNT_HINT_KEY } from '../../../lib/accountHint'
@@ -13,6 +13,7 @@ import { resetStores } from '../../../replica/__tests__/resetStores'
 const { keptForNobody, keptHere } = await import('../keptHere.model')
 const { forgetOutbox } = await import('../../../replica/outbox')
 const { resetSync, setSyncStatus } = await import('../../../replica/sync')
+const { plansWaiting, sendPlansWaiting } = await import('../../../replica/planDesk')
 const { RoomDeclined, holdGames } = await import('../../../replica/roomSocket')
 const { noteWrite, resetUnsaved } = await import('../../../replica/unsaved')
 const { useUnits } = await import('../../../replica/units')
@@ -79,14 +80,14 @@ test('unfinished drafts are named, and the clear takes them, the edits and the h
 
   for (const each of keptHere()) await each.clear()
   expect(await unsaved()).toEqual([])
-  expect(localStorage.length).toBe(0)
+  expect(Object.keys(localStorage)).toEqual(['su:plans-forgotten'])
 })
 
 test('with the account gone there is nothing to ask about', async () => {
   localStorage.setItem(wizardDraftKey('mech'), JSON.stringify({ name: 'Scuttler' }))
   expect(await unsaved(keptForNobody())).toEqual([])
   for (const each of keptForNobody()) await each.clear()
-  expect(localStorage.length).toBe(0)
+  expect(Object.keys(localStorage)).toEqual(['su:plans-forgotten'])
 })
 
 test('an edit refused on the way out is named with its reason', async () => {
@@ -114,4 +115,40 @@ test('the send waits for a room that is still opening', async () => {
   holdGames(null)
   expect(roomOps).toHaveLength(1)
   expect(await unsaved()).toEqual([])
+})
+
+test('a Campaign plan no save has landed is sent, and one that cannot be is named', async () => {
+  const mine = 'su:plan-draft:me:g1#a'
+  const plan = { schemaVersion: 1, notes: 'The bridge is out.', sessions: [] }
+  localStorage.setItem(mine, JSON.stringify({ plan, was: [7], saveId: 's1' }))
+  localStorage.setItem('su:plan-draft:someone-else:g1#b', '{}')
+  const asked: unknown[] = []
+  let answer: { ok: true; value: unknown } = { ok: true, value: plan }
+  const fetching = spyOn(globalThis, 'fetch').mockImplementation((async (
+    _url: string,
+    init?: { body?: string }
+  ) => {
+    asked.push(JSON.parse(init?.body ?? 'null'))
+    return Response.json(answer)
+  }) as never)
+  try {
+    expect(plansWaiting('me')).toBe(1)
+    await sendPlansWaiting('me')
+    expect(asked).toEqual([
+      { name: 'plan.set', args: { gameId: 'g1', plan, was: [7], saveId: 's1' } }
+    ])
+    // Another screen's was kept in its place: it is the player's to answer.
+    expect(plansWaiting('me')).toBe(1)
+    answer = { ok: true, value: null }
+    await sendPlansWaiting('me')
+    expect(plansWaiting('me')).toBe(0)
+    // One nobody can read is not lost without a word.
+    localStorage.setItem(mine, '{')
+    await sendPlansWaiting('me')
+    expect(plansWaiting('me')).toBe(1)
+  } finally {
+    fetching.mockRestore()
+  }
+  for (const each of keptHere()) await each.clear()
+  expect(Object.keys(localStorage)).toEqual(['su:plans-forgotten'])
 })

@@ -41,7 +41,9 @@ const ACCOUNT_PAGE = 'https://salvageunion.io/account/'
 /** @public Loaded by workerd: Kith's binding names it as its `entrypoint`. */
 export class KithSite
   extends WorkerEntrypoint<KithSiteEnv, { caller?: string }>
-  implements KithSiteContract<Provisioned>
+  // `shown` (a campaign hidden with its GM's switched off Kith account) is not taken yet:
+  // Kith asks again later until it is.
+  implements Omit<KithSiteContract<Provisioned>, 'shown'>
 {
   /**
    * Make the Mediator's account, Game and its Kith link here for a Kith table,

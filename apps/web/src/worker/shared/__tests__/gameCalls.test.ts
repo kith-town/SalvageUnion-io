@@ -217,6 +217,10 @@ describe('the Campaigns calls', () => {
       notes: 'Glass Wastes',
       sessions: [{ date: '2026-12-01', note: 'Ambush' }]
     })
+    // A save made over another plan than the one kept is answered with that one.
+    expect(await call('plan.set', { gameId, plan: { ...plan, notes: 'Late' }, was: [1] })).toEqual(
+      plan
+    )
     // What is not a plan is refused before it reaches the room.
     expect(await gameCall('plan.set', { gameId, plan: { notes: 1 } }, ORG, deps)).toEqual({
       ok: false,
@@ -592,6 +596,8 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
     title: 'Session 4',
     startsAt: 1_800_000_000,
     tally: { in: 1, maybe: 0, out: 0 },
+    state: 'SCHEDULED',
+    quorum: { rule: 'quorum', required: 3, saidIn: 1, met: false, confirmed: false },
     canAnswer: true,
     myIntent: null as string | null
   }
@@ -623,15 +629,18 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
         (viewer === null || !seatedOnKith.has(viewer))
       )
         return Response.json({ error: { code: 'not_found', message: 'No.' } }, { status: 404 })
-      if (path === '/campaigns/hollow')
+      if (path === '/campaigns/hollow/table')
         return Response.json({
-          id: 'hollow',
-          listing: {
-            name: 'The Hollow Crown',
-            channelUrl: 'https://discord.com/channels/111111111111111111/222222222222222222'
+          campaign: {
+            id: 'hollow',
+            listing: {
+              name: 'The Hollow Crown',
+              channelUrl: 'https://discord.com/channels/111111111111111111/222222222222222222'
+            },
+            member: viewer === PLAYER.discordId,
+            canEdit: viewer === ORG.discordId
           },
-          member: viewer === PLAYER.discordId,
-          canEdit: viewer === ORG.discordId
+          sessions: { upcoming: [entry], past: [] }
         })
       if (path === '/campaigns/hollow/roster')
         return Response.json({
@@ -654,8 +663,6 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
             }
           ]
         })
-      if (path === '/campaigns/hollow/sessions')
-        return Response.json({ upcoming: [entry], past: [] })
       return Response.json({ error: { code: 'not_found', message: 'No.' } }, { status: 404 })
     }
   }

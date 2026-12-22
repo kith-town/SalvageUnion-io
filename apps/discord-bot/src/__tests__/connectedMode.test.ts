@@ -217,6 +217,17 @@ describe('/su sheet', () => {
     expect(some.responses[0]).toEqual([{ name: 'Rook — pilot', value: 'pilots:p1' }])
   })
 
+  test('autocomplete cuts a long name to what Discord takes, and still finds it by its end', async () => {
+    const callsign = `${'Rook '.repeat(25)}Vance`
+    connect({
+      kind: 'ok',
+      value: { ...OK_MINE.value, pilots: [{ ...OK_MINE.value.pilots[0], body: { callsign } }] }
+    } as typeof OK_MINE)
+    const { interaction, responses } = fakeAutocomplete({ subcommand: 'sheet', focused: 'vance' })
+    await sheetCommand.autocomplete(interaction)
+    expect(responses[0]?.map(choice => choice.name)).toEqual([callsign.slice(0, 100)])
+  })
+
   test('autocomplete works outside a channel', async () => {
     connect(OK_MINE)
     const { interaction, responses } = fakeAutocomplete({ subcommand: 'sheet' })

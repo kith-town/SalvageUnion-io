@@ -77,6 +77,7 @@ export const buildAccountCopy = messages({
     'You are signed out, but your work could not be removed from this browser. Clear this site’s data in your browser to remove it.',
   draftKept: '{name} (draft)',
   draftNpc: 'NPC',
+  planUnsaved: 'a Campaign plan',
   changeOnItsWay: 'a change still being saved',
   changeDeclined: 'a change that was refused ({reason})',
   refusedTitle: 'Changes not saved',

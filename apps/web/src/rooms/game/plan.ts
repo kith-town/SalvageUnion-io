@@ -21,8 +21,15 @@ import {
   StoredGamePlanSchema,
   sessionDaysFrom
 } from 'game-domain/schemas/gamePlan'
+import { planVersion } from '../../lib/games/planVersion'
 import type { GameStore } from './store'
 import { fromJson } from './store'
+
+/**
+ * How many saves the room remembers having kept: a device closed on one may
+ * send it again only after a long evening's prep on another.
+ */
+const LANDED_KEPT = 1000
 
 export class GamePlanStore {
   constructor(private readonly store: GameStore) {}
@@ -42,11 +49,33 @@ export class GamePlanStore {
     return ownNotesFor(this.stored(), actor)
   }
 
-  /** Keep what the actor wrote: the sessions for the Game, the notes as theirs alone. */
-  write(actor: string, plan: unknown, at: number): void {
-    this.store.sql.transaction(() => {
+  /**
+   * Keep what the actor wrote: the sessions for the Game, the notes as theirs
+   * alone. `was` is the versions it may replace (`planVersion`). When the plan
+   * is another by now, written on another screen, nothing is kept and that plan
+   * is the answer; null says it was kept. A page from before `was` sends none.
+   * `saveId` names the save: one sent again, by a device that never heard it
+   * was kept, is kept already, and what replaced it since stays.
+   */
+  write(
+    actor: string,
+    plan: unknown,
+    at: number,
+    { was, saveId }: { was?: readonly number[] | undefined; saveId?: string | undefined } = {}
+  ): GamePlan | null {
+    return this.store.sql.transaction(() => {
       this.store.requireTableRunner(actor)
-      this.keep(planWith(this.stored(), actor, GamePlanSchema.parse(plan)), at)
+      const next = GamePlanSchema.parse(plan)
+      const stored = this.stored()
+      const current = planFor(stored, actor)
+      const version = planVersion(current)
+      if (saveId !== undefined && this.landed().includes(saveId)) return null
+      if (was !== undefined && !was.includes(version) && version !== planVersion(next)) {
+        return current
+      }
+      this.keep(planWith(stored, actor, next), at)
+      if (saveId !== undefined) this.noteLanded(actor, saveId)
+      return null
     })
   }
 
@@ -78,6 +107,23 @@ export class GamePlanStore {
   /** The session days from `from` on, for any member: the days and nothing else. */
   sessionDays(from: string): string[] {
     return sessionDaysFrom(this.stored(), from)
+  }
+
+  /** The saves last kept, newest first. */
+  private landed(): string[] {
+    const row = this.store.rows("select after from change_log where field = 'planKept'")[0]
+    return row === undefined ? [] : fromJson<string[]>(row.after)
+  }
+
+  /** One `change_log` row, replaced each time; at 0, as it is no sign that the table is playing. */
+  private noteLanded(actor: string, saveId: string): void {
+    const landed = [saveId, ...this.landed()].slice(0, LANDED_KEPT)
+    this.store.rows(
+      `insert or replace into change_log (id, field, after, source, actor_id, ts)
+         values ('plan-kept', 'planKept', ?, 'plan', ?, 0)`,
+      JSON.stringify(landed),
+      actor
+    )
   }
 
   private stored(): StoredGamePlan {

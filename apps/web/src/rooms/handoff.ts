@@ -115,7 +115,8 @@ type Move = { leaseId: string; unitId: string; actor: string; to: HomeAddress; a
  * them) assigned, once it holds both ends. One at a time, the first release
  * would drop the pairing before the second unit was offered.
  *
- * Each unit is still its own lease. A refused accept takes that unit and the
+ * Each unit is still its own lease. One that may not go takes the ones offered
+ * before it back, none of them sent. A refused accept takes that unit and the
  * ones not yet sent back, releases the ones that landed, and throws.
  */
 export async function handOffTogether(
@@ -124,7 +125,14 @@ export async function handOffTogether(
   moves: readonly Move[]
 ): Promise<void> {
   const parcels: UnitParcel[] = []
-  for (const move of moves) parcels.push(await source.offer(move))
+  for (const [i, move] of moves.entries()) {
+    try {
+      parcels.push(await source.offer(move))
+    } catch (error) {
+      for (const offered of moves.slice(0, i)) await source.cancel(offered.leaseId)
+      throw error
+    }
+  }
   const landed: Move[] = []
   for (const [i, move] of moves.entries()) {
     try {

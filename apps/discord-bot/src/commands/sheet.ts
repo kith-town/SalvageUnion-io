@@ -107,6 +107,7 @@ export const sheetCommand = {
     ]
       .filter(choice => choice.name.toLowerCase().includes(focused))
       .slice(0, 25) // Discord's hard cap on choices.
+      .map(choice => ({ ...choice, name: choice.name.slice(0, 100) })) // And on a name.
 
     await interaction.respond(choices)
   },

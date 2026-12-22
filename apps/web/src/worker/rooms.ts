@@ -46,7 +46,7 @@ import type { PresenceMessage } from '../rooms/presence'
 import { HERE_ACT } from '../rooms/presence'
 import type { ClientMessage, ServerMessage } from '../rooms/protocol'
 import { gamePublished, shelfPublished } from '../rooms/publish'
-import { answerOrRefuse } from '../rooms/refusal'
+import { answerOrRefuse, answerOrRefuseLater } from '../rooms/refusal'
 import { ACCOUNT_ROOM, GAME_ROOM } from '../rooms/schemas'
 import { unitVitals } from '../rooms/vitals'
 import { reportError } from './errorReports'
@@ -337,6 +337,11 @@ export class GameRoom extends Room {
     if (name === 'session.start' && answer.ok && answer.value === true) {
       this.countUsage('session:game')
     }
+    if (name === 'plan.set' && answer.ok && answer.value === null) {
+      // The plan rides no socket: its author's other screens hear a change, and read it again.
+      const heard = { type: 'record', table: 'crew', record: crewRecord(this.logic) } as const
+      sendEach(this.ctx, [heard], member => member === actor)
+    }
     if (answer.ok && !GAME_READ_ACTS.has(name)) {
       const result = answer.value as GameActResult<'submit'>
       if (name !== 'submit') this.broadcastSnapshots()
@@ -435,25 +440,30 @@ export class GameRoom extends Room {
    * and mech they brought (one the Game came with stays, unassigned: `leaving`,
    * LG4-03) is handed back to their Training Bay first, by a player's own
    * handoff, so nothing is ever deleted; then the roster forgets them and their
-   * room drops the Game. A retry moves only what had not landed.
+   * room drops the Game. One cut off midway is settled by the alarm; a retry
+   * then moves only what had not landed.
    */
   async dismiss(actor: string, userId: string): Promise<GameActAnswer<null>> {
     const at = Date.now()
     const leaving = answerOrRefuse(() => this.logic.roster.leaving(actor, userId, at))
     if (!leaving.ok) return leaving
     const to = { kind: 'account', userId } as const
+    await this.settleLater()
     // Together, so a pilot and their mech arrive still assigned to each other.
-    await handOffTogether(
-      this.logic.transit,
-      accountHome(userId),
-      leaving.value.map(unitId => ({
-        leaseId: crypto.randomUUID(),
-        unitId,
-        actor: userId,
-        to,
-        at
-      }))
+    const handed = await answerOrRefuseLater(() =>
+      handOffTogether(
+        this.logic.transit,
+        accountHome(userId),
+        leaving.value.map(unitId => ({
+          leaseId: crypto.randomUUID(),
+          unitId,
+          actor: userId,
+          to,
+          at
+        }))
+      )
     )
+    if (!handed.ok) return handed
     // The table is told of a removal, as it was of the joining (r3 A4); leaving is one's own.
     const told = actor === userId ? [] : [this.logic.events.removed(actor, userId, at)]
     this.logic.forget(userId, at)
@@ -465,7 +475,13 @@ export class GameRoom extends Room {
 
   /** An unused pre-gen leaves the roster, and its Undo (`shelving.ts`, LG4-20). */
   async shelve(actor: string, pilotId: string): Promise<GameActAnswer<string[]>> {
-    return shelved(this.logic, actor, pilotId, () => this.broadcastSnapshots())
+    return shelved(
+      this.logic,
+      actor,
+      pilotId,
+      () => this.settleLater(),
+      () => this.broadcastSnapshots()
+    )
   }
 
   async unshelve(actor: string, unitIds: readonly string[]): Promise<GameActAnswer<null>> {

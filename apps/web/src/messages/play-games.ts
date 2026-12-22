@@ -242,6 +242,14 @@ export const playGamesCopy = messages({
   planSaving: 'Saving…',
   planSaved: 'Saved',
   planNotSaved: 'Not saved',
+  planMoved:
+    'This plan was changed on another screen, so what you typed here is not saved. Keep one of the two.',
+  planKeepMine: 'Keep the plan here',
+  planUseNewer: 'Use the newer plan',
+  planKeptMine: 'Kept the plan from this screen',
+  planUsedNewer: 'Now showing the newer plan',
+  planMovedAway:
+    'Your plan was changed on another screen, so your last change is not saved. Open Prep to choose which to keep.',
   // Prep's hand-kept list is 'Session plans' (glossary 10): a 'session' alone is the group session.
   sessions: 'Session plans',
   sessionPlansNote:

@@ -24,3 +24,19 @@ export function answerOrRefuse<T>(
     throw error
   }
 }
+
+/**
+ * `answerOrRefuse` over a run that waits, on another room too: its refusal
+ * crosses the call as a plain error that keeps only its name and words.
+ */
+export async function answerOrRefuseLater<T>(
+  run: () => Promise<T>
+): Promise<{ ok: true; value: T } | { ok: false; refusal: string }> {
+  try {
+    return { ok: true, value: await run() }
+  } catch (error) {
+    if (error instanceof Error && error.name === 'RoomRefusal')
+      return { ok: false, refusal: error.message }
+    throw error
+  }
+}

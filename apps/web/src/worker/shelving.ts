@@ -7,29 +7,35 @@
 import type { GameActAnswer } from '../rooms/game/acts'
 import type { GameRoomLogic } from '../rooms/game/gameRoomLogic'
 import { handOffTogether } from '../rooms/handoff'
-import { answerOrRefuse } from '../rooms/refusal'
+import { answerOrRefuse, answerOrRefuseLater } from '../rooms/refusal'
 import { accountHome } from './roomStubs'
 
 /**
  * The pilot, and the mech it came with, leave for the Mediator's Training
  * Bay as one departure, so the pair arrives still assigned. Answers the ids
- * that left, for the Undo; `told` runs once they have.
+ * that left, for the Undo; `settleLater` runs before the first is offered
+ * (`Room.settleLater`), `told` once they have left.
  */
 export async function shelved(
   logic: GameRoomLogic,
   actor: string,
   pilotId: string,
+  settleLater: () => Promise<void>,
   told: () => void
 ): Promise<GameActAnswer<string[]>> {
   const at = Date.now()
   const going = answerOrRefuse(() => logic.roster.shelving(actor, pilotId, at))
   if (!going.ok) return going
   const to = { kind: 'account', userId: actor } as const
-  await handOffTogether(
-    logic.transit,
-    accountHome(actor),
-    going.value.map(unitId => ({ leaseId: crypto.randomUUID(), unitId, actor, to, at }))
+  await settleLater()
+  const handed = await answerOrRefuseLater(() =>
+    handOffTogether(
+      logic.transit,
+      accountHome(actor),
+      going.value.map(unitId => ({ leaseId: crypto.randomUUID(), unitId, actor, to, at }))
+    )
   )
+  if (!handed.ok) return handed
   told()
   return going
 }

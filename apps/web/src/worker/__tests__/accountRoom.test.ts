@@ -29,6 +29,7 @@ function shelf() {
     storage: {
       sql: { exec: (q: string, ...b: never[]) => ({ toArray: () => db.query(q).all(...b) }) },
       transactionSync: <T>(fn: () => T) => db.transaction(fn)(),
+      getAlarm: async () => state.alarm,
       setAlarm: async (at: number) => {
         state.alarm = at
       },
@@ -59,7 +60,7 @@ function shelf() {
 describe('the account room’s alarm', () => {
   test('an offer the Campaign never took comes back to the Shelf', async () => {
     const { room, state, offer } = shelf()
-    offer(Date.now() - 120_000)
+    await offer(Date.now() - 120_000)
     expect(state.alarm).not.toBeNull()
     gameAnswering('refused')
     state.alarm = null
@@ -70,7 +71,7 @@ describe('the account room’s alarm', () => {
 
   test('one the Campaign took leaves the Shelf', async () => {
     const { room, offer } = shelf()
-    offer(Date.now() - 120_000)
+    await offer(Date.now() - 120_000)
     gameAnswering('accepted')
     await room.alarm()
     expect(room.unitsFor(PLAYER)).toEqual([])
@@ -78,7 +79,7 @@ describe('the account room’s alarm', () => {
 
   test('a fresh one waits for the next alarm', async () => {
     const { room, state, offer } = shelf()
-    offer(Date.now())
+    await offer(Date.now())
     state.alarm = null
     await room.alarm()
     expect(state.alarm).not.toBeNull()

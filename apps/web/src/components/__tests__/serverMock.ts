@@ -20,7 +20,7 @@
 
 import { mock } from 'bun:test'
 import type { ReactNode } from 'react'
-import { createElement } from 'react'
+import { createElement, useCallback } from 'react'
 
 /** `'games.get'` → the value that read should return this test. */
 export type QueryAnswers = Record<string, unknown>
@@ -37,13 +37,16 @@ const UNDER_EVERY_SCREEN: QueryAnswers = { 'games.names': undefined }
 
 let answers: QueryAnswers = { ...UNDER_EVERY_SCREEN }
 let calls: QueryCall[] = []
+/** The change count the answers stand as fetched at (`gamesReadAt`). */
+let answeredAt = 0
 
 /**
  * Register this test's answers, keyed by call name (`'games.get'`). Replaces
  * the whole map — no state carries over between tests or between files
- * sharing the process.
+ * sharing the process. `later`: they were read after any save answered so far.
  */
-export function setQueryAnswers(next: QueryAnswers): void {
+export function setQueryAnswers(next: QueryAnswers, { later = false } = {}): void {
+  answeredAt = later ? Number.POSITIVE_INFINITY : 0
   answers = { ...UNDER_EVERY_SCREEN, ...next }
   calls = []
 }
@@ -85,10 +88,15 @@ function roomCallsMock(
     ...real,
     roomCall: async (name: string, args: unknown) => call(name, args),
     useGamesQuery: (name: string, args: unknown) => query(name, args),
-    useGamesCall:
-      (name: string, scope: object = {}) =>
-      async (args: object) =>
-        call(name, { ...scope, ...args }),
+    gamesReadAt: () => answeredAt,
+    // One function while the call and its scope are the same, as the real one.
+    useGamesCall: (name: string, scope: object = {}) => {
+      const scopeText = JSON.stringify(scope)
+      return useCallback(
+        async (args: object) => call(name, { ...JSON.parse(scopeText), ...args }),
+        [name, scopeText]
+      )
+    },
     useViewerId: () => {
       const person = (real.useViewerId as () => string | null)()
       try {

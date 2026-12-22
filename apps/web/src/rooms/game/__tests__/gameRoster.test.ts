@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { planVersion } from '../../../lib/games/planVersion'
 import { runAct } from '../acts'
 import { GAME_ROOM_ONE_GM } from '../schema'
 import {
@@ -150,6 +151,44 @@ describe("a Campaign's settings and plan (ADR-067)", () => {
     expect(room.plan.read(MEDIATOR).sessions[0]?.scenes).toEqual([
       { id: 'c1', title: 'Dusk', encounterId: 'e1' }
     ])
+  })
+})
+
+describe('a plan saved from two screens', () => {
+  const typed = (notes: string) => ({ schemaVersion: 1 as const, notes, sessions: [] })
+  const EMPTY = typed('')
+
+  test('a save made over an older plan keeps nothing and is told the newer one', () => {
+    const { room } = table()
+    const was = [planVersion(EMPTY)]
+    expect(room.plan.write(MEDIATOR, typed('From the laptop.'), AT, { was })).toBeNull()
+    expect(room.plan.write(MEDIATOR, typed('From the phone.'), AT + 1, { was })).toEqual(
+      typed('From the laptop.')
+    )
+    expect(room.plan.read(MEDIATOR).notes).toBe('From the laptop.')
+    // Over the plan as it is now, the same words are kept.
+    const now = [planVersion(typed('From the laptop.'))]
+    expect(room.plan.write(MEDIATOR, typed('From the phone.'), AT + 2, { was: now })).toBeNull()
+    expect(room.plan.read(MEDIATOR).notes).toBe('From the phone.')
+  })
+
+  test('a save sent twice, and one from a page that names no version, are kept', () => {
+    const { room } = table()
+    const was = [planVersion(EMPTY)]
+    expect(room.plan.write(MEDIATOR, typed('One.'), AT, { was })).toBeNull()
+    expect(room.plan.write(MEDIATOR, typed('One.'), AT + 1, { was })).toBeNull()
+    expect(room.plan.write(MEDIATOR, typed('Two.'), AT + 2)).toBeNull()
+    expect(room.plan.read(MEDIATOR).notes).toBe('Two.')
+  })
+
+  test('the room marking a plan played is no change to refuse a save over', () => {
+    const { room } = table()
+    const plan = { ...typed('Notes.'), sessions: [{ id: 's1', date: '2026-12-01', note: '' }] }
+    room.plan.write(MEDIATOR, plan, AT)
+    room.plan.markPlayed('2026-12-01', AT + 1)
+    const next = { ...plan, notes: 'More.' }
+    expect(room.plan.write(MEDIATOR, next, AT + 2, { was: [planVersion(plan)] })).toBeNull()
+    expect(room.plan.read(MEDIATOR).sessions[0]?.played).toBe('2026-12-01')
   })
 })
 

@@ -544,6 +544,33 @@ describe('what goes wrong', () => {
     expect(failedMarkOf(back)).toBe(FAILED_MARK)
   })
 
+  it('the main Sign in button is marked when Kith could not finish it, not when only signed out there', async () => {
+    const errors = spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      const d = deps()
+      const start = await answer(
+        new Request(`${ORIGIN}${AUTH_PATHS.handOff}/?from=kith&sign-in=1&to=%2Fbuild%2F`),
+        d
+      )
+      const state = new URL(start.headers.get('location') ?? '').searchParams.get('state')
+      const back = (query: string) =>
+        answer(
+          new Request(
+            `${ORIGIN}${AUTH_PATHS.handOff}/?from=kith&sign-in=here&state=${state}&${query}`,
+            { headers: { cookie: cookieOf(start) } }
+          ),
+          d
+        )
+      // The stand-in Kith answers 500 (`beforeEach`).
+      const broken = await back(`code=${'a'.repeat(64)}`)
+      expect(broken.headers.get('location')).toBe('/sign-in/?to=%2Fbuild%2F')
+      expect(failedMarkOf(broken)).toBe(FAILED_MARK)
+      expect(failedMarkOf(await back('none=1'))).toBeUndefined()
+    } finally {
+      errors.mockRestore()
+    }
+  })
+
   it("logs Discord's reason when it refuses the code", async () => {
     const errors = spyOn(console, 'error').mockImplementation(() => undefined)
     ;(

@@ -119,7 +119,7 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
     }
     const out = this.transit.staleOffers(Number.MAX_SAFE_INTEGER).length
     // One made while this waited is still to settle, and the move stops for it.
-    if (out > 0) await this.ctx.storage.setAlarm(Date.now() + LEASE_SETTLE_MS)
+    if (out > 0) await this.settleLater()
     else await this.ctx.storage.deleteAlarm()
     return out
   }
@@ -197,10 +197,21 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
   /** One `ops` batch or `act` from `member`, answered on `ws`. */
   protected abstract heard(ws: RoomSocket, member: string, said: ClientMessage): void
 
-  offer(args: Parameters<UnitHome['offer']>[0]): UnitParcel {
-    const parcel = this.transit.offer(args)
-    void this.ctx.storage.setAlarm(Date.now() + LEASE_SETTLE_MS)
-    return parcel
+  /**
+   * Have the alarm settle whatever offer is still out in a minute, or sooner
+   * when one is already due: a move tried again and again never puts off the
+   * settling of the first. A move this room makes over its own `transit`,
+   * past `offer`, waits for this first.
+   */
+  protected async settleLater(): Promise<void> {
+    const at = Date.now() + LEASE_SETTLE_MS
+    const due = await this.ctx.storage.getAlarm()
+    if (due === null || due > at) await this.ctx.storage.setAlarm(at)
+  }
+
+  async offer(args: Parameters<UnitHome['offer']>[0]): Promise<UnitParcel> {
+    await this.settleLater()
+    return this.transit.offer(args)
   }
 
   accept(parcel: UnitParcel, actor: string, at: number): void {

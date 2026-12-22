@@ -45,6 +45,7 @@ import {
   removeSession,
   sessionName
 } from './gamePrep.model'
+import { PlanMoved } from './PlanMoved'
 import type { PlanSaveSign } from './usePlanDraft'
 import { usePlanDraft } from './usePlanDraft'
 
@@ -112,7 +113,7 @@ export function GamePlanSections({
 }) {
   const id = useId()
   const kept = useGamesQuery('plan.get', { gameId })
-  const { draft, sign, edit, write, replace, flush, save } = usePlanDraft(gameId)
+  const { draft, sign, moved, edit, write, remove, flush, choose } = usePlanDraft(gameId, kept)
   const plan: GamePlan = draft ?? kept ?? EMPTY_GAME_PLAN
   const loading = kept === undefined && draft === null
   const leave = () => flush()
@@ -131,6 +132,7 @@ export function GamePlanSections({
 
   return (
     <>
+      {moved && <PlanMoved choose={choose} />}
       <SlabSection as="h2" id="game-notes-heading" title={playGamesCopy('gameNotes')} panel>
         <Field label={playGamesCopy('gameNotesLabel')} htmlFor={`${id}-notes`}>
           <Textarea
@@ -175,6 +177,7 @@ export function GamePlanSections({
                     <Input
                       id={`${id}-${session.id}-day`}
                       type="date"
+                      max="9999-12-31"
                       value={session.date ?? ''}
                       disabled={!canWrite}
                       onChange={e =>
@@ -234,11 +237,7 @@ export function GamePlanSections({
                       pendingLabel: playGamesCopy('removing'),
                       failure: playGamesCopy('couldNotLeave'),
                       tone: 'danger',
-                      onConfirm: async () => {
-                        const next = removeSession(plan, session.id)
-                        replace(next)
-                        await save({ plan: next })
-                      }
+                      onConfirm: () => remove(now => removeSession(now, session.id))
                     })
                   }
                 >

@@ -21,6 +21,7 @@ const serverMocks = await installServerMocks({
 })
 afterAll(() => serverMocks.restore())
 
+const { forgetPlans } = await import('../../../replica/planDesk')
 const { SyncContext } = await import('../../../replica/syncContext')
 const { MediatorPlan } = await import('../MediatorPlan')
 const { currentSession } = await import('../mediatorPlan.model')
@@ -38,6 +39,8 @@ const PLAN: GamePlan = {
 
 beforeEach(() => {
   saves.length = 0
+  forgetPlans()
+  localStorage.removeItem('su:plans-forgotten')
   setQueryAnswers({ 'plan.get': PLAN })
 })
 

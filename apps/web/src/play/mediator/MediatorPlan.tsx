@@ -29,6 +29,7 @@ import { playGamesCopy } from '../../messages/play-games'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { useGamesQuery } from '../../replica/roomCalls'
 import { gamePrepPath, patchSession, sessionName } from '../games/prep/gamePrep.model'
+import { PlanMoved } from '../games/prep/PlanMoved'
 import type { PlanSaveSign } from '../games/prep/usePlanDraft'
 import { usePlanDraft } from '../games/prep/usePlanDraft'
 import { currentSession } from './mediatorPlan.model'
@@ -58,7 +59,7 @@ function SaveSign({ sign, at }: { sign: PlanSaveSign | null; at: string }) {
 export function MediatorPlan({ gameId, canWrite }: { gameId: string; canWrite: boolean }) {
   const id = useId()
   const kept = useGamesQuery('plan.get', { gameId })
-  const { draft, sign, edit, flush } = usePlanDraft(gameId)
+  const { draft, sign, moved, edit, flush, choose } = usePlanDraft(gameId, kept)
   const plan = draft ?? kept ?? EMPTY_GAME_PLAN
   const loading = kept === undefined && draft === null
   const session = currentSession(plan, todayDay())
@@ -75,6 +76,7 @@ export function MediatorPlan({ gameId, canWrite }: { gameId: string; canWrite: b
       }
     >
       <div style={STACK}>
+        {moved && <PlanMoved choose={choose} />}
         {session === null ? (
           <Text variant="note">{mediatorCopy('noSessionPlanned')}</Text>
         ) : (
