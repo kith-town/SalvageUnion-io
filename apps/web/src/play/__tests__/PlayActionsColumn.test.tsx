@@ -335,7 +335,7 @@ describe('the list', () => {
     for (const name of pilotAbility?.actionNames ?? []) {
       expect(list.getByRole('button', { name: `Use ${name}` })).toBeTruthy()
     }
-    expect(list.getByRole('button', { name: 'Vent' })).toBeTruthy()
+    expect(list.getByRole('button', { name: 'Vent · 1 hour' })).toBeTruthy()
     expect(list.getByRole('button', { name: 'Dismount' })).toBeTruthy()
   })
 
@@ -349,6 +349,51 @@ describe('the list', () => {
       'listitem'
     )
     expect(rows.length).toBeGreaterThan(1)
+  })
+
+  test('the actions every pilot has are a closed group; Find opens it on what it found', async () => {
+    renderBoarded()
+    const group = () =>
+      within(
+        screen
+          .getByRole('heading', { name: 'Actions every Pilot has' })
+          .closest('section') as HTMLElement
+      )
+    expect(group().getByRole('button', { name: /^Expand/ })).toBeTruthy()
+    // Mech Salvage rolls its table; the rest state their rule, with nothing to press.
+    expect(document.querySelector('[aria-label="Use Mech Salvage"]')).toBeTruthy()
+    expect(document.querySelector('[aria-label="Use Repair"]')).toBeNull()
+    await act(async () => {
+      fireEvent.change(screen.getByRole('textbox', { name: 'Find an action' }), {
+        target: { value: 'Patch Up' }
+      })
+    })
+    expect(group().getByRole('button', { name: /^Collapse/ })).toBeTruthy()
+    expect(group().getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  test('two copies of a System share one condition, so it locks neither', () => {
+    for (const [condition, says] of [
+      ['damaged', 'Damaged'],
+      ['destroyed', 'Destroyed']
+    ] as const) {
+      renderBoarded({
+        mech: makeMech({
+          systems: [costedSystem, costedSystem],
+          systemConditions: { [costedSystem]: condition }
+        })
+      })
+      expect(screen.getAllByRole('button', { name: `Use ${primary().name}` })).toHaveLength(2)
+      expect(screen.getAllByText(says).length).toBeGreaterThanOrEqual(2)
+      cleanup()
+    }
+  })
+
+  test('a Damaged System offers no Use and says Damaged, until it is repaired', () => {
+    renderBoarded({ mech: makeMech({ systemConditions: { [costedSystem]: 'damaged' } }) })
+    expect(screen.queryByRole('button', { name: `Use ${primary().name}` })).toBeNull()
+    const row = document.querySelector(`[data-action-key="${primaryKey()}"]`) as HTMLElement
+    expect(within(row).getByText('Damaged')).toBeTruthy()
   })
 
   test('each row says its own action type on its chip', () => {
@@ -377,7 +422,7 @@ describe('the list', () => {
       />
     )
     expect(screen.queryByRole('button', { name: `Use ${primary().name}` })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Vent' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Vent · 1 hour' })).toBeNull()
   })
 
   test('on foot, a pilot linked to no mech lists no mech’s actions, never their first mech’s', async () => {
@@ -597,11 +642,11 @@ describe('Use: the resolve, in the Compact', () => {
     expect(document.querySelector('[data-play-moment]')).toBeNull()
   })
 
-  test('a Down Mech’s actions are not offered: Down, and repair in Downtime the way back (r6 A7)', () => {
+  test('a Down Mech’s actions are not offered: Down, and repair the way back (r6 A7)', () => {
     renderBoarded({ mech: makeMech({ currentSP: 0 }) })
     expect(screen.queryByRole('button', { name: `Use ${primary().name}` })).toBeNull()
     const row = document.querySelector(`[data-action-key="${primaryKey()}"]`) as HTMLElement
-    expect(within(row).getByText('Down · repair it in Downtime')).toBeTruthy()
+    expect(within(row).getByText('Down · needs repair')).toBeTruthy()
   })
 
   test('Activate writes the EP spend through the store', async () => {
@@ -874,7 +919,7 @@ describe('the Reactor and Mount rows', () => {
     const stop = onPlayRoll(roll => heard.push(roll))
     try {
       const { calls } = renderBoarded()
-      await click(screen.getByRole('button', { name: 'Vent' }))
+      await click(screen.getByRole('button', { name: 'Vent · 1 hour' }))
       expect(calls.at(-1)?.patch).toEqual({ currentHeat: 0, conditions: ['Vulnerable'] })
       await click(screen.getByRole('button', { name: 'Heat check on Reactor Overload' }))
       expect(heard.at(-1)).toMatchObject({ tableName: 'Reactor Overload', label: 'Heat Check' })
@@ -913,7 +958,8 @@ describe('the Reactor and Mount rows', () => {
   test('Shut down and Power back on toggle the Shutdown condition', async () => {
     const { calls } = renderBoarded()
     await click(screen.getByRole('button', { name: 'Shut down' }))
-    expect(calls.at(-1)?.patch).toEqual({ conditions: ['Shutdown'] })
+    // A shut down Mech is Vulnerable (Core Book p.235).
+    expect(calls.at(-1)?.patch).toEqual({ conditions: ['Shutdown', 'Vulnerable'] })
     cleanup()
     // Back on, the Vulnerable the shutdown brought goes with it (r7 B2).
     const down = renderBoarded({
@@ -921,6 +967,17 @@ describe('the Reactor and Mount rows', () => {
     })
     await click(screen.getByRole('button', { name: 'Power back on' }))
     expect(down.calls.at(-1)?.patch).toEqual({ conditions: ['Prone'] })
+  })
+
+  test('at 0 SP or Shut down, the way out still works: an Escape keeps its Use', () => {
+    for (const over of [{ currentSP: 0 }, { conditions: ['Shutdown'] }]) {
+      renderBoarded({ mech: makeMech({ systems: ['escape-hatch', costedSystem], ...over }) })
+      expect(screen.getByRole('button', { name: 'Use Escape Hatch' })).toHaveProperty(
+        'disabled',
+        false
+      )
+      cleanup()
+    }
   })
 
   test("Shut down, the Mech's own actions say so on their Use (r7 B2)", () => {

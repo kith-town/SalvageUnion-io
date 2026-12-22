@@ -102,11 +102,14 @@ export type ResolveModel =
         onApply: () => void
         onClear: () => void
       }
+      /** The table it rolls on: the Core Mechanic, or the action's own (`ownRollTable`). */
+      table: string
       roll?: {
         roll: number
         band: string
         /** The band's span on the d20, as the book prints it ("11–19"). */
         bandRange: string
+        /** The band's name; empty on an action's own table, whose rows may have none. */
         bandLabel: string
         bandSummary: string
         /** A Cascade Failure: Apply hands it to the Compact's Callout, never writes it. */

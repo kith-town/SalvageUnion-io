@@ -13,10 +13,11 @@
  */
 
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { SeatResolving } from 'game-domain/schemas/seat'
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
 import {
   mechMaxEP,
@@ -595,12 +596,19 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
     ...props
   }: Omit<ActionsDeckProps, 'resolving' | 'onResolving' | 'situation'> & {
     situation?: ActionsDeckProps['situation']
-    seen: { view: ResolveModel | null; done?: string | null; says?: string }
+    seen: {
+      view: ResolveModel | null
+      done?: string | null
+      says?: string
+      /** Each render's `closesItself`, in order. */
+      closes?: (string | null)[]
+    }
   }) {
     const [resolving, setResolving] = useState<SeatResolving | null>(null)
     const deck = useActionsDeck({ ...props, situation, resolving, onResolving: setResolving })
     seen.view = deck.resolve
     seen.done = deck.doneKey
+    if (deck.resolve?.kind === 'resolve') seen.closes?.push(deck.resolve.closesItself)
     seen.says = deck.doneSays
     const action = props.mech
       ? buildMechActions(props.mech).find(a => typeof a.action.activationCost === 'number')
@@ -664,6 +672,145 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
     expect(seen.view?.kind).toBe('idle')
     expect(seen.done).toBeTruthy()
     expect(seen.says).toBe('Rolled 3 · Failure')
+  })
+
+  /** Roll, then Push, with the dice handed over in the order they are read. */
+  async function pushed(dice: number[]) {
+    const mech = mechFixture({
+      id: 'm1',
+      name: 'Rig',
+      chassisRef: 'leviathan',
+      systems: [costedSystemId],
+      currentHeat: 10
+    })
+    const { store } = stubStore(mech)
+    const next: NonNullable<ActionsDeckProps['rollFor']> = async () => () => dice.shift() ?? 14
+    const seen: { view: ResolveModel | null } = { view: null }
+    render(<Harness mech={mech} store={store} seen={seen} rollFor={next} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
+    await act(async () => {
+      if (seen.view?.kind === 'resolve') seen.view.controls.onRoll()
+    })
+    await act(async () => {
+      if (seen.view?.kind === 'resolve') seen.view.controls.push?.onPush()
+    })
+    return seen.view?.kind === 'resolve' ? seen.view : null
+  }
+
+  test('a Push that rerolls a Failure stays open on what its Heat Check came to', async () => {
+    // Roll 3; Heat Check 4 against 12, then overload 4: a System is lost; reroll 3.
+    const view = await pushed([3, 4, 4, 3])
+    expect(view?.roll?.roll).toBe(3)
+    expect(view?.pushLog).toBeTruthy()
+  })
+
+  test('a Push whose Heat Check shuts the mech down never closes on the roll it replaces', async () => {
+    const start = mechFixture({
+      id: 'm1',
+      name: 'Rig',
+      chassisRef: 'leviathan',
+      systems: [costedSystemId],
+      currentHeat: 10
+    })
+    // Roll 3; Heat Check 4, then overload 15: it shuts down; reroll 3.
+    const dice = [3, 4, 15, 3]
+    const closes: (string | null)[] = []
+    const seen: { view: ResolveModel | null; closes: typeof closes } = { view: null, closes }
+    /** A store that draws its write at once and lands it later, as the replica does. */
+    function Live() {
+      const [mech, setMech] = useState(start)
+      const { store } = stubStore(mech)
+      const live = {
+        ...store,
+        update: async (_type: string, _id: string, patch: object) => {
+          flushSync(() => setMech(now => ({ ...now, ...patch })))
+          await new Promise(resolve => setTimeout(resolve, 10))
+        }
+      } as unknown as typeof store
+      return (
+        <Harness
+          mech={mech}
+          store={live}
+          seen={seen}
+          rollFor={async () => () => dice.shift() ?? 14}
+        />
+      )
+    }
+    render(<Live />)
+    fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
+    const press = (which: 'onRoll' | 'onPush') =>
+      act(async () => {
+        const controls = seen.view?.kind === 'resolve' ? seen.view.controls : null
+        if (which === 'onRoll') controls?.onRoll()
+        else controls?.push?.onPush()
+        await new Promise(resolve => setTimeout(resolve, 30))
+      })
+    await press('onRoll')
+    await press('onPush')
+    expect(closes.filter(says => says !== null)).toEqual([])
+    expect(seen.view?.kind === 'resolve' ? seen.view.pushLog : null).toBeTruthy()
+  })
+
+  test('a Meltdown on a Push that rerolls a Failure is still the player’s to confirm', async () => {
+    expect((await pushed([3, 4, 1, 3]))?.meltdown).toBeTruthy()
+  })
+
+  test('an action with its own table rolls that, reads its row, and never closes on it', async () => {
+    const mech = mechFixture({
+      id: 'm1',
+      name: 'Rig',
+      chassisRef: 'leviathan',
+      systems: ['escape-hatch'],
+      currentHeat: 17
+    })
+    const { store } = stubStore(mech)
+    const asked: string[] = []
+    let says: (() => string | undefined) | undefined
+    const three: NonNullable<ActionsDeckProps['rollFor']> = async (table, options) => {
+      asked.push(table)
+      says = options?.outcome
+      return () => 3
+    }
+    const written: (SeatResolving | null)[] = []
+    const { container } = render(
+      <ActionsDeck mech={mech} store={store} rollFor={three} written={written} />
+    )
+    clickActionByName(container, 'Escape Hatch')
+    expect(screen.queryByRole('button', { name: /on Core Mechanic/ })).toBeNull()
+    await clickRolling('Roll the Die')
+    expect(asked).toEqual(['Escape Hatch'])
+    // The Feed and the Game's log hear the row, not a bare number.
+    expect(says?.()).toContain('fails to trigger')
+    // Still open on its row, with nothing to Apply; the seat says which table.
+    expect(container.querySelector('.su-roll [aria-current="true"]')?.textContent).toContain(
+      'fails to trigger'
+    )
+    expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull()
+    expect(written.at(-1)?.roll).toEqual({ roll: 3, band: 'failure', table: 'Escape Hatch' })
+  })
+
+  test('an Escape out of a mech that cannot act offers no Push', async () => {
+    for (const over of [
+      { currentSP: 0 },
+      { conditions: ['Shutdown'] },
+      { conditions: ['Destroyed'] }
+    ]) {
+      const mech = mechFixture({
+        id: 'm1',
+        name: 'Rig',
+        chassisRef: 'leviathan',
+        systems: ['escape-hatch'],
+        ...over
+      })
+      const { store } = stubStore(mech)
+      const { container } = render(
+        <ActionsDeck mech={mech} store={store} rollFor={async () => () => 3} />
+      )
+      clickActionByName(container, 'Escape Hatch')
+      await clickRolling('Roll the Die')
+      expect(screen.queryByRole('button', { name: /^Push/ })).toBeNull()
+      cleanup()
+    }
   })
 
   test('at Heat 17/18 Push is disabled, says why, and writes nothing', async () => {
@@ -866,6 +1013,48 @@ describe('Area Salvage (Core Book p.248)', () => {
     // what was loaded is said by a toast.
     expect(container.querySelector('.su-play-resolve')).toBeNull()
     expect(await screen.findByText('3 Tech 2 Scrap into Rig’s Cargo.')).toBeTruthy()
+  })
+
+  test('Boarded in a Shut down mech, the pilot does it: AP spent, and nothing on the mech', async () => {
+    const mech = mechFixture({
+      id: 'm1',
+      name: 'Rig',
+      chassisRef: 'mule',
+      cargoLots: [],
+      conditions: ['Shutdown']
+    })
+    const pilot = pilotFixture({ id: 'p1', name: 'Rook', callsign: 'Rook' })
+    const { store, calls } = stubStore(mech, pilot)
+    const { container } = render(
+      <ActionsDeck mech={mech} pilot={pilot} store={store} salvageArea={salvageArea(CAMP)} />
+    )
+    clickActionByName(container, 'Area Salvage')
+    await clickRolling('Roll the Die')
+    fireEvent.click(screen.getByText('Apply'))
+    expect(calls.filter(c => c.type === 'mech')).toHaveLength(0)
+    expect(calls.some(c => c.type === 'pilot' && 'currentAP' in c.patch)).toBe(true)
+    expect(calls.some(c => c.type === 'pilot' && 'genericInventory' in c.patch)).toBe(true)
+  })
+
+  test('a mech that goes Down between Roll and Apply still carries what it paid for', async () => {
+    const mech = mechFixture({ id: 'm1', name: 'Rig', chassisRef: 'mule', cargoLots: [] })
+    const pilot = pilotFixture({ id: 'p1', name: 'Rook', callsign: 'Rook' })
+    const { store, calls } = stubStore(mech, pilot)
+    const deck = (over: Partial<typeof mech>) => (
+      <ActionsDeck
+        mech={{ ...mech, ...over }}
+        pilot={pilot}
+        store={store}
+        salvageArea={salvageArea(CAMP)}
+      />
+    )
+    const { container, rerender } = render(deck({}))
+    clickActionByName(container, 'Area Salvage')
+    await clickRolling('Roll the Die')
+    rerender(deck({ currentSP: 0 }))
+    fireEvent.click(screen.getByText('Apply'))
+    expect(calls.some(c => c.type === 'mech' && 'cargoLots' in c.patch)).toBe(true)
+    expect(calls.some(c => 'genericInventory' in c.patch)).toBe(false)
   })
 
   test('on foot, the Scrap goes into the pilot’s inventory at three Slots each', async () => {

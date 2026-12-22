@@ -17,8 +17,10 @@
 import type { RangeBand } from 'game-domain/schemas/seat'
 import type { RefMetaAction } from 'salvageunion-reference'
 import type { PlayAction } from '../lib/rules/actionList'
+import { itemWorks } from '../lib/rules/actionList'
 import { actionInRange, actionReachable, economyUnderScene } from '../lib/rules/actionPatches'
 import { playCopy } from '../messages/play'
+import { playActionsCopy } from '../messages/play-actions'
 import type { Situation } from './situation.model'
 
 /** An action's type, as the list sorts and filters it. */
@@ -247,7 +249,8 @@ export function splitOnHand(entries: readonly ListEntry[]): {
 
 /**
  * Why an on-hand action cannot run as it stands, or null: its item is
- * Destroyed, the engagement range is outside its own, its Hot would pass
+ * Damaged or Destroyed (neither works until repaired, Core Book p.219, so its
+ * row offers no Use), the engagement range is outside its own, its Hot would pass
  * the Heat Capacity (scaled by the Scene's conditions, `heat.scale`), or
  * Low Visibility holds it to Close Range (False Flag p.9: unless the pilot
  * has other means of vision). It stays usable: the resolve says the same.
@@ -258,7 +261,7 @@ export function lockReason(
   heat: { current: number; cap: number; scale?: number },
   closeOnly = false
 ): string | null {
-  if (action.condition === 'destroyed') return playCopy('destroyed')
+  if (!itemWorks(action)) return conditionWord(action)
   if (!actionInRange(action.action, range)) return playCopy('outOfRangeAt', { range })
   const scaled = { ...action, economy: economyUnderScene(action.economy, heat.scale ?? 1) }
   if (!actionReachable(scaled, range, heat.current, heat.cap))
@@ -268,4 +271,13 @@ export function lockReason(
     return playCopy('lowVisibilityCloseOnly')
   }
   return null
+}
+
+function conditionWord(action: PlayAction): string {
+  return action.condition === 'destroyed' ? playCopy('destroyed') : playActionsCopy('damagedLock')
+}
+
+/** What a row says of a condition its item's copies share, which locks none of them. */
+export function sharedCondition(action: PlayAction): string | null {
+  return action.conditionShared && action.condition !== 'intact' ? conditionWord(action) : null
 }

@@ -8,6 +8,7 @@
 
 import { mechHasCondition } from 'game-domain/rules/crewStatus'
 import { mechMaxHeat, resolveChassisRef, resolveGauge } from 'salvageunion-reference/rules'
+import { itemWorks } from '../lib/rules/actionList'
 import { playCopy } from '../messages/play'
 import { actionUsesLeft } from './deckActivation.model'
 import { PlayActionRow } from './PlayActionRow'
@@ -54,14 +55,25 @@ export function PlayActionEntry({
               }
             })()
           : NO_HEAT
+      // Down or Shut down, the pilot may still try to get out: "in the event it
+      // is destroyed or put in significant danger" (the Escape Trait).
+      const escapes = (entry.action.action.traits ?? []).some(trait => trait.type === 'Escape')
       // A Down Mech's own actions are not offered (r6 A7): Down, and the way back.
-      const mechDown =
+      const mechDestroyed =
         entry.source === 'mech' &&
+        !escapes &&
         mech !== null &&
-        isDown((actions.store.get('mech', mech.id) ?? mech).currentSP)
+        mechHasCondition(actions.store.get('mech', mech.id) ?? mech, 'Destroyed')
+      const mechDown =
+        mechDestroyed ||
+        (entry.source === 'mech' &&
+          !escapes &&
+          mech !== null &&
+          isDown((actions.store.get('mech', mech.id) ?? mech).currentSP))
       // A Shut down Mech's own actions need the power it has not (r7 B2).
       const mechShut =
         entry.source === 'mech' &&
+        !escapes &&
         mech !== null &&
         mechHasCondition(actions.store.get('mech', mech.id) ?? mech, 'Shutdown')
       return (
@@ -85,12 +97,12 @@ export function PlayActionEntry({
           )}
           locked={
             mechDown
-              ? playCopy('mechDownLock')
+              ? playCopy(mechDestroyed ? 'destroyed' : 'mechDownLock')
               : entry.need === null
                 ? lockReason(entry.action, play.seat.seat.range, heat, actions.closeOnly)
                 : null
           }
-          unavailable={mechDown}
+          unavailable={mechDown || !itemWorks(entry.action)}
           moment={moment}
         />
       )

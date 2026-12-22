@@ -26,10 +26,13 @@ import type {
 import {
   droneOwnLoadout,
   getEntitySlug,
+  nameToSlug,
+  resultForTable,
   SalvageUnionReference,
   toEntityModel
 } from 'salvageunion-reference'
 import { AREA_SALVAGE_TABLE, resolveChassisRef } from 'salvageunion-reference/rules'
+import { actionEffect } from './actionEffect'
 import { copiesOf, copyCondition } from './equipmentCopies'
 import type { MechItemEconomy } from './mechItems'
 import { actionEconomy, resolveModule, resolveSystem } from './mechItems'
@@ -69,6 +72,11 @@ export type PlayAction = {
   /** Live condition of the owning item ('intact' for chassis/pilot abilities). */
   condition: ItemCondition
   /**
+   * Its mech holds more than one of the item, and `condition` is all of
+   * theirs: it cannot say which copy is hurt, so it locks none of them.
+   */
+  conditionShared?: true
+  /**
    * A carried item's choices and the player's picks on them (a Custom Sniper
    * Rifle's Weapon Type and Modifications), which change its action's Range,
    * Damage and traits. Absent for an item with no choices.
@@ -82,6 +90,8 @@ export type PlayAction = {
   companion?: PlayActionCompanion
   /** The item whose picked option this row is (an Automated Weapon Turret's chosen Turret Model). */
   variantOf?: string
+  /** One every pilot has (Core Book p.248-249), listed in its own closed group (`EVERYDAY_ABILITIES`). */
+  everyday?: true
 }
 
 /** Whose action a companion's row is. */
@@ -98,9 +108,26 @@ function entityActions(entity: RefMetaEntity): RefMetaAction[] {
   return SalvageUnionReference.resolveActions(entity) ?? []
 }
 
-/** Non-rendering `hidden` actions are book-keeping only — never deck cards. */
+/**
+ * Non-rendering `hidden` actions are book-keeping only — never deck cards. An
+ * item with several actions may head them with a record that only describes it
+ * (the Riveting Gun, beside its three repairs): nothing to use, so no card.
+ */
 function deckActions(entity: RefMetaEntity): RefMetaAction[] {
-  return entityActions(entity).filter(a => !a.hidden)
+  const shown = entityActions(entity).filter(a => !a.hidden)
+  return shown.length > 1 ? shown.filter(a => !onlyDescribes(a)) : shown
+}
+
+/** Whether an action is a description alone: no cost, trait, damage, table, choice or effect. */
+function onlyDescribes(action: RefMetaAction): boolean {
+  return (
+    action.activationCost === undefined &&
+    action.damage === undefined &&
+    action.tableName === undefined &&
+    (action.traits ?? []).length === 0 &&
+    (action.choices ?? []).length === 0 &&
+    actionEffect(action).length === 0
+  )
 }
 
 /**
@@ -180,6 +207,7 @@ function itemActions(args: {
         ownerName: item.name,
         slug,
         condition,
+        ...(slugs.filter(s => s === slug).length > 1 ? { conditionShared: true as const } : {}),
         ...(args.companion ? { companion: args.companion } : {})
       } as const
       deckActions(item).forEach((action, i) => {
@@ -312,14 +340,47 @@ function resolveAbilityBySlug(slug: string): RefAbility | null {
 /**
  * The Generic abilities Play's deck deals every pilot, stored or not: "All
  * Pilots have the following Abilities" (Core Book p.248), so the record never
- * holds them (`pilotSheet.model`'s Generic tree). Only the ones Play resolves
- * end to end are dealt; the rest stay the sheet's.
+ * holds them (`pilotSheet.model`'s Generic tree). Area Salvage, which Play
+ * resolves end to end, is listed with the pilot's own; the `EVERYDAY_ABILITIES`
+ * keep a closed group of their own. Mount and Craft are Downtime's work
+ * (Craft · Trade) and the sheet's.
  */
-const INTRINSIC_ABILITIES = ['area-salvage'] as const
+const EVERYDAY_ABILITIES: readonly string[] = [
+  'mech-salvage',
+  'scrap',
+  'repair',
+  'patch-up',
+  'load'
+]
+const INTRINSIC_ABILITIES: readonly string[] = ['area-salvage', ...EVERYDAY_ABILITIES]
 
 /** Whether an action is an Area Salvage, which rolls its own table (p.248) and pays out Scrap. */
 export function isAreaSalvage(action: RefMetaAction): boolean {
   return action.tableName === AREA_SALVAGE_TABLE
+}
+
+/** Tables rolled only once the attack has hit: the attack itself is the Core Mechanic's. */
+const ON_A_HIT: readonly string[] = ['blinding-blue-laser-rifle', 'morph-scythes']
+
+/**
+ * The table an action rolls on in place of the Core Mechanic (an Escape Hatch,
+ * a hacking Module, a Mechapult), or null when it rolls the Core Mechanic. A
+ * table that prints only some of its rows (a Bio-Talon's 20) or is rolled once
+ * a target is hit (`ON_A_HIT`) adds to an attack's own roll and replaces
+ * nothing. An action of no type (a Prawn Sifter) prints the table some other
+ * roll reads, never one of its own.
+ */
+export function ownRollTable(action: RefMetaAction): string | null {
+  if (action.tableName === undefined || ON_A_HIT.includes(nameToSlug(action.name))) return null
+  if (action.actionType === undefined || action.actionType === 'Passive') return null
+  const table = SalvageUnionReference.RollTables.getByName(action.tableName)?.table
+  for (let die = 1; die <= 20; die++) if (!resultForTable(table, die).success) return null
+  return action.tableName
+}
+
+/** An everyday action that rolls nothing (Repair, Load): its row states the rule, with nothing to press. */
+export function isReadOnlyAction(action: PlayAction): boolean {
+  return action.everyday === true && !actionRolls(action.action)
 }
 
 /**
@@ -340,8 +401,14 @@ export function actionRolls(action: RefMetaAction): boolean {
  * ability, the intrinsic Generic ones, and each carried equipment item. Mirrors
  * `buildMechActions` but on the AP economy (pilots have no Heat/EP):
  * `economy.epCost` carries the AP cost and `currency` is 'AP'.
+ *
+ * `aboard` a mech, the abilities every pilot has read as the mech does them
+ * ("Short Action (Mech) // Long Action (Pilot)", Core Book p.248-249).
  */
-export function buildPilotActions(pilot: Pilot): PlayAction[] {
+export function buildPilotActions(
+  pilot: Pilot,
+  { aboard = false }: { aboard?: boolean } = {}
+): PlayAction[] {
   const out: PlayAction[] = []
   const owned = pilot.abilities ?? []
   const carried = carriedEquipment(pilot).flatMap(slug => {
@@ -366,9 +433,10 @@ export function buildPilotActions(pilot: Pilot): PlayAction[] {
           getEntitySlug(SalvageUnionReference.Equipment.getByName(grant.name) ?? ability)
         )
     )
-    deckActions(ability).forEach((action, i) => {
-      if (action.id && carriedActionIds.has(action.id)) return
-      if (grantsCompanion && action.actionType === undefined) return
+    deckActions(ability).forEach((printed, i) => {
+      if (printed.id && carriedActionIds.has(printed.id)) return
+      if (grantsCompanion && printed.actionType === undefined) return
+      const action = aboard ? asTheMechDoes(ability, printed) : printed
       out.push({
         key: `ability:${slug}:${action.id ?? i}`,
         name: action.name,
@@ -379,7 +447,8 @@ export function buildPilotActions(pilot: Pilot): PlayAction[] {
         slug,
         economy: actionEconomy(action),
         action,
-        condition: 'intact'
+        condition: 'intact',
+        ...(EVERYDAY_ABILITIES.includes(slug) ? { everyday: true as const } : {})
       })
     })
   }
@@ -421,6 +490,12 @@ export function buildPilotActions(pilot: Pilot): PlayAction[] {
   return out
 }
 
+/** An ability's action from the cockpit: the mech's action type, its cost read in EP. */
+function asTheMechDoes(ability: RefAbility, action: RefMetaAction): RefMetaAction {
+  if (ability.mechActionType === undefined) return action
+  return { ...action, actionType: ability.mechActionType, actionSource: 'systems' }
+}
+
 /**
  * The book entry an action comes from (the ability, the item, the chassis):
  * what its row names, Peeks and opens, since an action has no page of its own.
@@ -438,4 +513,9 @@ export function actionSource(pa: Pick<PlayAction, 'kind' | 'slug'>): RefMetaEnti
             ? resolveAbilityBySlug(pa.slug)
             : resolveEquipment(pa.slug)
   return found ?? undefined
+}
+
+/** Whether its item works: Damaged or Destroyed, none does until repaired (Core Book p.219). */
+export function itemWorks(action: PlayAction): boolean {
+  return action.condition === 'intact' || action.conditionShared === true
 }

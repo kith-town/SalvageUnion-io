@@ -31,6 +31,9 @@
  * steps are held, "Not sent yet", until the connection returns (`useSeatAt`).
  * A Push and an Area Salvage, which write the table, wait for it.
  *
+ * An action with a table of its own (an Escape Hatch, a hacking Module) rolls
+ * on that instead (`view.table`), and a mech's still Pushes.
+ *
  * An Area Salvage reads its own table (Core Book p.248): the area it spends
  * Supply from is a line above the roll, the roll is refused while there is
  * none or it is picked clean, and once applied a line says what was carried.
@@ -40,16 +43,15 @@
 
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { AREA_SALVAGE_TABLE } from 'salvageunion-reference/rules'
 import { Button, Callout, tokens } from '../components/index'
 import { playCopy } from '../messages/play'
+import { playActionsCopy } from '../messages/play-actions'
 import { useSync } from '../replica/syncContext'
 import type { ResolveModel } from './actionsDeck.model'
 import { clearOfBar } from './clearOfBar.model'
 import { ResolveCost, ResolveSpend } from './PlayResolveCost'
 import { PlayRollInstrument } from './PlayRollInstrument'
 import { SalvageAreaDialog } from './SalvageAreaDialog'
-import { CORE_MECHANIC_TABLE } from './tables.model'
 
 type Resolving = Extract<ResolveModel, { kind: 'resolve' }>
 
@@ -124,11 +126,13 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
       <div aria-live="polite" className="su-sr-only">
         {roll && (
           <p>
-            {playCopy('rolled', {
-              roll: roll.roll,
-              bandLabel: roll.bandLabel,
-              bandSummary: roll.bandSummary
-            })}
+            {roll.bandLabel === ''
+              ? playActionsCopy('rolledOwn', { roll: roll.roll, text: roll.bandSummary })
+              : playCopy('rolled', {
+                  roll: roll.roll,
+                  bandLabel: roll.bandLabel,
+                  bandSummary: roll.bandSummary
+                })}
           </p>
         )}
         {salvage?.rolled && salvage.roll !== null && (
@@ -201,7 +205,7 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
           )}
 
           <PlayRollInstrument
-            table={salvage ? AREA_SALVAGE_TABLE : CORE_MECHANIC_TABLE}
+            table={view.table}
             roll={salvage ? salvage.roll : (roll?.roll ?? null)}
             stamp={stampPush ? playCopy('pushHeatStamp', { gain: stampPush.heat }) : undefined}
             pressAs={stampPush ? 'push' : 'roll'}

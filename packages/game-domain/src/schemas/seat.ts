@@ -46,7 +46,18 @@ export const SeatResolvingSchema = z.object({
   ref: z.string().min(1),
   name: z.string(),
   activated: z.boolean(),
-  roll: z.object({ roll: z.number(), band: z.enum(CORE_ROLL_BAND_NAMES) }).optional(),
+  /**
+   * The die, and the Core Mechanic band it falls in. An action with a table of
+   * its own (an Escape Hatch) names it: the die is read there, and the band is
+   * not what happened.
+   */
+  roll: z
+    .object({
+      roll: z.number(),
+      band: z.enum(CORE_ROLL_BAND_NAMES),
+      table: z.string().min(1).optional()
+    })
+    .optional(),
   /**
    * An Area Salvage's roll, which reads its own table rather than the Core
    * Mechanic (p.248), with the Tech Level of the area its Supply was spent on.
@@ -54,6 +65,8 @@ export const SeatResolvingSchema = z.object({
   salvage: z
     .object({ roll: z.number().int().min(1).max(20), areaTl: z.number().int().min(1).max(6) })
     .optional(),
+  /** Who paid an Area Salvage's cost, and so carries its haul, whatever the mech comes to since. */
+  paidBy: z.enum(['pilot', 'mech']).optional(),
   applied: z.boolean()
 })
 export type SeatResolving = z.infer<typeof SeatResolvingSchema>

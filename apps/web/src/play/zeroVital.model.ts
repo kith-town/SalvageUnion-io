@@ -16,6 +16,7 @@
  */
 
 import { pilotCallsign } from 'game-domain/pilotLabel'
+import { mechHasCondition } from 'game-domain/rules/crewStatus'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { createElement, useSyncExternalStore } from 'react'
@@ -228,4 +229,13 @@ function dueNotice(
     table
   })
   showDue()
+}
+
+/** Whether the mech can act at all: not Down, Destroyed, nor Shut down, which "cannot be used in any way". */
+export function mechCanAct(mech: Mech): boolean {
+  return !(
+    isDown(mech.currentSP) ||
+    mechHasCondition(mech, 'Shutdown') ||
+    mechHasCondition(mech, 'Destroyed')
+  )
 }

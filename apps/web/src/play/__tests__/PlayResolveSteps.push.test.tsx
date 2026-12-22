@@ -36,6 +36,7 @@ function view(over: Partial<Resolving> = {}, controls: Partial<Resolving['contro
       onClear: () => undefined,
       ...controls
     },
+    table: 'Core Mechanic',
     roll: null,
     applied: false,
     applyRouted: false,

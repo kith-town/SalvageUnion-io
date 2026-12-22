@@ -44,6 +44,7 @@ import {
 } from 'salvageunion-reference/rules'
 import { libRulesCopy } from '../../messages/lib-rules'
 import type { PlayAction, PlayActionCurrency } from './actionList'
+import { itemWorks } from './actionList'
 import type { MechItemEconomy } from './mechItems'
 import { actionEconomy } from './mechItems'
 
@@ -202,10 +203,14 @@ export function ventPatch(conditions: readonly string[]): Partial<Mech> {
   return { currentHeat: 0, conditions: withCondition(conditions, 'Vulnerable', true) }
 }
 
-/** Toggle the Shutdown condition (reversible bookkeeping). */
+/**
+ * Toggle the Shutdown condition (reversible bookkeeping). A shut down Mech is
+ * Vulnerable (Core Book p.235): the two come and go together.
+ */
 export function shutdownTogglePatch(conditions: readonly string[]): Partial<Mech> {
+  const shut = !hasCondition(conditions, 'Shutdown')
   return {
-    conditions: withCondition(conditions, 'Shutdown', !hasCondition(conditions, 'Shutdown'))
+    conditions: withCondition(withCondition(conditions, 'Shutdown', shut), 'Vulnerable', shut)
   }
 }
 
@@ -241,7 +246,7 @@ export function actionInRange(action: RefMetaAction, band: RangeBand): boolean {
 }
 
 /**
- * Whether an action is currently usable: not destroyed, in range for the band,
+ * Whether an action is currently usable: its item Intact, in range for the band,
  * and its Hot cost would not push heat past the cap (`canActivateAction`). Pilot
  * actions carry no heat, so pass heatCap large / heat 0 for those.
  */
@@ -251,7 +256,7 @@ export function actionReachable(
   currentHeat: number,
   heatCap: number
 ): boolean {
-  if (pa.condition === 'destroyed') return false
+  if (!itemWorks(pa)) return false
   if (!actionInRange(pa.action, band)) return false
   return canActivateAction(currentHeat, pa.economy.heat, heatCap)
 }
@@ -336,9 +341,13 @@ export function isDestructiveOutcome(band: CoreRollBand): boolean {
  * band, never the rules module's condensed summary.
  */
 export function coreMechanicRowText(roll: number): string {
-  const table = SalvageUnionReference.RollTables.getByName('Core Mechanic')?.table
-  const row = resultForTable(table, roll)
-  return row.success ? row.result.value : ''
+  return tableRow('Core Mechanic', roll).value
+}
+
+/** The row a die lands on, on the table named: its label where it prints one, and its text. */
+export function tableRow(name: string, roll: number): { label?: string; value: string } {
+  const row = resultForTable(SalvageUnionReference.RollTables.getByName(name)?.table, roll)
+  return row.success ? row.result : { value: '' }
 }
 
 /** The write-through patch for one on-foot (AP) activation. */

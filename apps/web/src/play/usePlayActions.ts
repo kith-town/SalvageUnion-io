@@ -41,7 +41,7 @@ import { reportingRoll } from './playRolls.model'
 import type { Play } from './situation.model'
 import { useActionsDeck } from './useActionsDeck'
 import { useSalvageArea } from './useSalvageArea'
-import { isDown } from './zeroVital.model'
+import { isDown, mechCanAct } from './zeroVital.model'
 
 /** The Down units whose Act anyway was answered, by id, until they rise (r5 A1). */
 const actingDown = new Set<string>()
@@ -144,7 +144,11 @@ export function usePlayActions(play: Play, deps: PlayActionsDeps = {}): PlayActi
 
   const entries = buildActionList({
     situation,
-    pilotActions: pilot ? buildPilotActions(pilot) : [],
+    pilotActions: pilot
+      ? buildPilotActions(pilot, {
+          aboard: situation === 'boarded' && mech !== null && mechCanAct(mech)
+        })
+      : [],
     mechActions: mech ? buildMechActions(mech) : [],
     hasMech: mech !== null,
     // The companions' actions join the board (R65).
