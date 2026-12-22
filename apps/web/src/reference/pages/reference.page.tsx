@@ -85,6 +85,13 @@ function page(): PageResult {
         <div className="su-front__body su-page-body">
           <section id="contents" aria-label={pagesCopy('contents')}>
             <div className="su-home__index su-front__index">
+              {/* What a phone is opened for mid-session: ahead of the book's own order. */}
+              <ContentsChapter
+                id="at-the-table"
+                title={pagesCopy('atTheTable')}
+                tone="ink"
+                rows={atTheTable}
+              />
               {chapters.map(chapter => (
                 <ContentsChapter
                   key={chapter.id}
@@ -103,12 +110,6 @@ function page(): PageResult {
                 title={pagesCopy('homebrew')}
                 tone="mech"
                 rows={[{ label: pagesCopy('homebrewPatternsRow'), href: '/homebrew/' }]}
-              />
-              <ContentsChapter
-                id="at-the-table"
-                title={pagesCopy('atTheTable')}
-                tone="ink"
-                rows={atTheTable}
               />
               <p className="su-front__imprint">{imprint()}</p>
             </div>

@@ -171,7 +171,7 @@ export function MechLoadoutStep({
             stamp={item =>
               isSuggested(item) ? (
                 <Badge shape="stamp" size="mini" surface="inverse">
-                  {mechCopy('suggested')}
+                  {mechCopy(LOCOMOTION.test(item.name) ? 'suggestedToMove' : 'suggested')}
                 </Badge>
               ) : undefined
             }

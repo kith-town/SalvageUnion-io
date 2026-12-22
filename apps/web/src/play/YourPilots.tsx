@@ -15,7 +15,7 @@ import { cockpitPath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { ShelfLedger } from '../build/shelves/ShelfLedger'
 import { inGame, paired } from '../build/shelves/shelfColumns'
-import { Button, Pending } from '../components/index'
+import { Button, InlineRef, Pending } from '../components/index'
 import { useHydrateEntities, useOwnUnits, useSoftLinkList } from '../lib/entities'
 import type { ShelfGame } from '../lib/shelves/shelfItems'
 import { crewLinked, gameRelation, pilotFact } from '../lib/shelves/shelfItems'
@@ -33,7 +33,7 @@ export function YourPilots({
   makes = true
 }: {
   games: readonly ShelfGame[] | undefined
-  /** Offers "+ New Pilot"; the Discord Activity, which only plays, does not. */
+  /** Offers "+ New Pilot" and the Starter Set; the Discord Activity, which only plays, does not. */
   makes?: boolean
 }) {
   const loaded = useHydrateEntities(['pilot', 'mech', 'softLink'])
@@ -58,7 +58,10 @@ export function YourPilots({
       }
       empty={
         loaded ? (
-          playCopy('noPilotsPlayWorksSolo')
+          <>
+            {playCopy('noPilotsPlayWorksSolo')}{' '}
+            {makes && <InlineRef href="/starter">{playCopy('openTheStarterSet')}</InlineRef>}
+          </>
         ) : (
           <Pending as="span" label={playCopy('yourPilots')} />
         )

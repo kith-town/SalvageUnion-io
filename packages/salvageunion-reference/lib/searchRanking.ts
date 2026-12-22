@@ -35,10 +35,22 @@ const ALIASES_AS_PRINTED: Readonly<Record<string, readonly string[]>> = {
   'Ability Points': ['AP'],
   // The range bands, as they are said.
   Close: ['close range', 'range bands'],
-  'Core Mechanic': ['nat 20', 'natural 20', 'nat 1', 'natural 1', 'd20'],
-  'Crawler Downtime': ['TP', 'Training Points'],
+  'Core Mechanic': [
+    'nat 20',
+    'natural 20',
+    'nat 1',
+    'natural 1',
+    'd20',
+    'dice',
+    'how to roll',
+    'how do I roll',
+    'what do I roll'
+  ],
+  'Crawler Downtime': ['TP', 'Training Points', 'level up', 'how do I level up'],
   'Energy Points': ['EP'],
   Far: ['far range', 'range bands'],
+  // What happens at the cap: the trait of the same name is about some weapons' hits.
+  'Heat Check': ['overheat'],
   'Group Initiative': ['initiative', 'turn order', 'who goes first'],
   'Hit Points': ['HP'],
   Long: ['long range', 'range bands'],
@@ -48,12 +60,13 @@ const ALIASES_AS_PRINTED: Readonly<Record<string, readonly string[]>> = {
   Medium: ['medium range', 'range bands'],
   Move: ['how far'],
   'Multi-attack': ['can I shoot twice'],
+  'Pilot Damage': ['heal', 'healing', 'how to heal', 'how do I heal'],
   Range: ['range bands'],
   'Salvage Value': ['SV'],
   'Structure Points': ['SP'],
   'Tech Level': ['TL'],
   // A rule with no entry of its own: the site's index gives it a row (`searchIndexBuild`).
-  'Training Points': ['TP'],
+  'Training Points': ['TP', 'level up', 'levelling up', 'leveling up', 'how do I level up'],
   'Turn action': ['can I shoot twice']
 }
 

@@ -40,6 +40,7 @@ export const islandsCopy = messages({
   weaponsOnly: 'Weapons only',
   traits: 'Traits',
   columns: 'Columns',
+  showColumns: 'Show columns',
   columnSlot: 'Column {slot}',
   backToBookOrder: 'Book order',
   backToAzOrder: 'A to Z',

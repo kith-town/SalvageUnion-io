@@ -28,6 +28,7 @@ import { Tagline } from '../../components/Tagline'
 import { appPath } from '../../lib/appBase'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { STARTER_ROSTERS } from '../../lib/starterSet/starterTemplates'
+import { wizardDrafts } from '../../lib/wizard/draftSummary'
 import { rosterCopy } from '../../messages/build-roster'
 import { playTrialCopy } from '../../messages/play-trial'
 import { SignInControl } from '../account/SignInControl'
@@ -149,6 +150,13 @@ function BuildStartHere({ id, anchored = false }: { id: string; anchored?: boole
     <StartHere
       id={id}
       hrefs={BUILD_STEPS}
+      // One draft a kind is kept: its door opens that, and says so.
+      titles={Object.fromEntries(
+        wizardDrafts().map(draft => [
+          draft.kind,
+          rosterCopy('continueDraft', { label: draft.label })
+        ])
+      )}
       numbered={false}
       anchors={anchored ? BUILD_ANCHORS : undefined}
     />

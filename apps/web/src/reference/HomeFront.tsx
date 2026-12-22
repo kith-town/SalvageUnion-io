@@ -209,6 +209,7 @@ export function HomeHero() {
                 >
                   <p className="su-front__show-pitch">{referenceCopy('pitchValue')}</p>
                   <p className="su-front__show-counts">{referenceCopy('pitchCounts', counts())}</p>
+                  <p className="su-front__show-free">{referenceCopy('pitchFree')}</p>
                   {HERO_TURNS_ITSELF && <HeroActs />}
                 </div>
               ) : slide.kind === 'quote' ? (

@@ -231,7 +231,15 @@ export function MechWizard({
   function selectChassis(chassisSlug: string) {
     if (chassisSlug === form.chassisName) return
     replaceLoadout(
-      { ...form, chassisName: chassisSlug, patternName: '', systems: [], modules: [] },
+      {
+        ...form,
+        chassisName: chassisSlug,
+        patternName: '',
+        // A name the old pattern gave goes with it.
+        name: form.patternName !== '' && form.name === form.patternName ? '' : form.name,
+        systems: [],
+        modules: []
+      },
       names =>
         mechCopy('pickedAndRemoved', {
           picked: resolveChassisRef(chassisSlug)?.name ?? chassisSlug,

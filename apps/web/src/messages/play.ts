@@ -414,7 +414,8 @@ export const playCopy = messages({
   pilotClass: 'Class',
   newPilot: '+ New Pilot',
   noPilotsPlayWorksSolo:
-    'No Pilots yet. Play works solo: build a Pilot, or copy one from the Starter Set, and play it from here with no Campaign.',
+    'No Pilots yet. Play works solo: build a Pilot, or copy a ready-made one, and play it from here with no Campaign.',
+  openTheStarterSet: 'Open the Starter Set',
   gamesListOffline: 'Your Campaigns list once the connection returns.',
   mediatorsKit: 'Mediator’s Kit',
   mediatorProposes: '{name} proposes {what}',

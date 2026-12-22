@@ -84,6 +84,7 @@ export const playGamesCopy = messages({
   starterHereCopy: 'Make a copy of {name} in this Campaign',
   // Each button says what it does (r6 C10); the glossary's one copy label.
   starterHereButton: 'Make a copy of {name}',
+  starterHereWho: '{who}, drives a {chassis}',
   bringNote:
     'The same unit moves into this Campaign; nothing is copied. A Pilot brings their Mech, still assigned. You can move them back later.',
   moveIn: 'Move in',
@@ -305,12 +306,13 @@ export const playGamesCopy = messages({
   mechParked: 'on foot · {mech} parked',
   runsTheTable: 'Runs the table',
   noPilotYet: 'No Pilot yet',
+  mediatorAddsTheCrawler: 'No Union Crawler yet: your Mediator adds it.',
   waitingForAPlayer: 'Waiting for a player',
   removedFromGame: 'You were removed from {game}',
   removedFromGameBody:
     'What you brought to it is back in your Training Bay. A Pilot the Campaign came with stays with it, and is yours again if you rejoin while it is free.',
   kitIsTheMediators:
-    'NPCs and encounters for a table you run. Start a Campaign as its Mediator and they are here.',
+    'NPCs and encounters for a table you run. Design an NPC now and it is kept here; start a Campaign as its Mediator to prepare encounters.',
   sessionEnded: 'The group session has ended.',
   readTheRecap: 'Read the recap',
   gameTabs: 'This Campaign',

@@ -419,9 +419,14 @@ describe('the Play landing', () => {
       const pilots = section('Your Pilots')
       expect(
         pilots.getByText(
-          'No Pilots yet. Play works solo: build a Pilot, or copy one from the Starter Set, and play it from here with no Campaign.'
+          'No Pilots yet. Play works solo: build a Pilot, or copy a ready-made one, and play it from here with no Campaign.',
+          { exact: false }
         )
       ).toBeTruthy()
+      // An app path, as New Pilot's: the router puts the base on it.
+      expect(pilots.getByRole('link', { name: 'Open the Starter Set' }).getAttribute('href')).toBe(
+        '/starter'
+      )
       expect(pilots.getByRole('link', { name: '+ New Pilot' }).getAttribute('href')).toBe(
         '/pilots/new'
       )
@@ -487,12 +492,14 @@ describe('the Play landing', () => {
   test('the Mediator’s Kit shows to whoever runs a table; a plain player reads one line', async () => {
     answerReads({ 'games.listMine': [TENACITY], ...QUIET })
     await renderAs('live')
-    expect(screen.getByText(/Start a Campaign as its Mediator/)).toBeTruthy()
+    expect(screen.getByText(/start a Campaign as its Mediator/)).toBeTruthy()
+    // An NPC needs no Campaign.
+    expect(screen.getByRole('link', { name: '+ Design an NPC' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: '+ New encounter' })).toBeNull()
     cleanup()
     answerReads({ 'games.listMine': [TENACITY, WASTES], ...QUIET })
     await renderAs('live')
-    expect(screen.queryByText(/Start a Campaign as its Mediator/)).toBeNull()
+    expect(screen.queryByText(/start a Campaign as its Mediator/)).toBeNull()
     expect(screen.getByRole('button', { name: '+ New encounter' })).toBeTruthy()
   })
 

@@ -7,14 +7,19 @@
  * dialog opens: the Starter Set's templates are not the Game page's to load.
  */
 
+import type { Pilot } from 'game-domain/schemas/pilot'
 import type { CSSProperties } from 'react'
 import { useState } from 'react'
 import { Button, Text, toast, tokens } from '../../components/index'
 import { failureMessage } from '../../lib/connection/useServerAction'
+import { chassisFact, pilotFact } from '../../lib/shelves/shelfItems'
 import { copyStarterPilot, starterMechOf, undoCopies } from '../../lib/starterSet/copyStarter'
-import { starterTemplates } from '../../lib/starterSet/starterTemplates'
+import { starterRoster } from '../../lib/starterSet/starterTemplates'
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { playGamesCopy } from '../../messages/play-games'
+
+/** The Starter Set's own crew. */
+const CREW = starterRoster('starter-set')
 
 const HERE = {
   display: 'flex',
@@ -23,7 +28,31 @@ const HERE = {
   gap: tokens.space[8]
 } satisfies CSSProperties
 
-const PILOTS = { display: 'flex', flexWrap: 'wrap', gap: tokens.space[8] } satisfies CSSProperties
+const PILOTS = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: tokens.space[8],
+  listStyle: 'none',
+  margin: 0,
+  padding: 0
+} satisfies CSSProperties
+
+const PILOT = {
+  alignItems: 'center',
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: tokens.space[8],
+  justifyContent: 'space-between'
+} satisfies CSSProperties
+
+/** "Hacker, drives a Mule": who a Starter Set Pilot is, by class and chassis. */
+function whoIs(pilot: Pilot): string {
+  const paired = starterMechOf(pilot.id)?.id
+  const mech = CREW.mechs.find(m => m.id === paired)
+  const chassis = mech === undefined ? undefined : chassisFact(mech.chassisRef)
+  const who = pilotFact(pilot) ?? ''
+  return chassis === undefined ? who : playGamesCopy('starterHereWho', { who, chassis })
+}
 
 export function StarterHere({
   gameId,
@@ -79,20 +108,22 @@ export function StarterHere({
   return (
     <div style={HERE}>
       <Text variant="note">{playGamesCopy('starterHere')}</Text>
-      <div style={PILOTS}>
-        {starterTemplates('pilot', 'starter-set').map(pilot => (
-          <Button
-            key={pilot.id}
-            variant="default"
-            size="compact"
-            disabled={copying}
-            aria-label={playGamesCopy('starterHereCopy', { name: pilot.name })}
-            onClick={() => void copy(pilot.id, pilot.name)}
-          >
-            {playGamesCopy('starterHereButton', { name: pilot.name })}
-          </Button>
+      <ul style={PILOTS}>
+        {CREW.pilots.map(pilot => (
+          <li key={pilot.id} style={PILOT}>
+            <span>{whoIs(pilot)}</span>
+            <Button
+              variant="default"
+              size="compact"
+              disabled={copying}
+              aria-label={playGamesCopy('starterHereCopy', { name: pilot.name })}
+              onClick={() => void copy(pilot.id, pilot.name)}
+            >
+              {playGamesCopy('starterHereButton', { name: pilot.name })}
+            </Button>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

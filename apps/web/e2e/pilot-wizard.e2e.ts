@@ -10,7 +10,6 @@ import {
   optionCells,
   pickByName,
   selectedOption,
-  unselectedOptions,
   waitForReady
 } from './_helpers'
 import { openTrainingBay, shelf } from './_trainingBay'
@@ -47,10 +46,11 @@ test('build a pilot from scratch, then edit to add a second ability', async ({ p
   await clickNext(page)
 
   // Step 2: Equipment — exactly two Tech 1 picks.
-  const equipmentOptions = unselectedOptions(page)
-  await expect(equipmentOptions.first()).toBeVisible()
-  await equipmentOptions.first().click()
-  await equipmentOptions.first().click()
+  // A name only opens its card; a line's + takes it.
+  const add = page.locator('.su-wiz-main button[aria-label^="Increase "]:enabled')
+  await expect(add.first()).toBeVisible()
+  await add.first().click()
+  await add.first().click()
   await expect(page.getByTestId('equipment-count')).toContainText('2/2')
   await clickNext(page)
 

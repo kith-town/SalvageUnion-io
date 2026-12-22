@@ -91,6 +91,11 @@ export function MechReviewStep({
   return (
     <div className="su-wiz-compare-layout su-wiz-compare-layout--wide">
       <div className="su-wiz-compare-main">
+        {!moves && (
+          <Callout role="note">
+            <span style={NOTE}>{mechCopy('noLocomotionSystemInstalled')}</span>
+          </Callout>
+        )}
         {namePart}
         {submitError && <FieldError>{submitError}</FieldError>}
         <div className="su-wiz-ledgers">
@@ -111,11 +116,6 @@ export function MechReviewStep({
             total={sums(capacity.moduleSlotsUsed, capacity.moduleSlotsMax)}
           />
         </div>
-        {!moves && (
-          <Callout role="note">
-            <span style={NOTE}>{mechCopy('noLocomotionSystemInstalled')}</span>
-          </Callout>
-        )}
       </div>
 
       <div className="su-wiz-compare-detail">

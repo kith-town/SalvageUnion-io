@@ -13,6 +13,7 @@ import { widthAtLeast } from '../design/breakpoint'
 import { readAccountHint, readLastGame } from '../lib/accountHint'
 import { browserStorage, markLastGame, markSignedIn } from '../lib/accountState'
 import { appPath } from '../lib/appBase'
+import { watchCreateAccount } from '../lib/auth/signUpHref'
 import { initBrowserObservability, installChunkRecovery } from '../lib/observability'
 import { correctShortcutHints, isSearchShortcut } from '../lib/searchShortcut'
 import { watchSharePage } from '../lib/sharePage'
@@ -22,6 +23,7 @@ import { focusMarkedContent } from './focusMarked'
 import { isInstalledApp } from './installedApp'
 import { watchInstall } from './installPrompt'
 import { ISLAND_COMMIT } from './islandCommit'
+import { watchListingCrumb } from './listingCrumb'
 import { PAGE_CONTENTS_MENU_ID } from './pageContentsMenuId'
 import { trackScrollbarWidth } from './scrollbarWidth'
 import { shrinkWrap } from './shrinkWrap'
@@ -30,6 +32,8 @@ import { whenShown } from './whenShown'
 
 // A page opened from search: the next Tab starts in its content, the page at its top (r8 G3).
 focusMarkedContent()
+// The list link above a title keeps the filters the reader came with.
+watchListingCrumb()
 // Browser error reporting to the Worker (production builds), from the single client entry.
 trackScrollbarWidth()
 initBrowserObservability()
@@ -37,6 +41,9 @@ initBrowserObservability()
 // An island's chunk is the first import to fail on a page older than the
 // deploy. See `installChunkRecovery` in lib/observability.ts.
 installChunkRecovery()
+
+// The served header's Create account comes back to the page it is pressed on.
+watchCreateAccount()
 
 // The Trusted Types default policy, before anything registers the service worker.
 installTrustedTypesPolicy()

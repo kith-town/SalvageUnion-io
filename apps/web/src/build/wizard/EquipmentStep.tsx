@@ -143,15 +143,10 @@ export function EquipmentStep({
               rowKey={getEntitySlug}
               rowName={item => item.name}
               columns={columns}
-              // Only a row pressed is the radio's: the first card shown by
-              // default is not, so a press on it still picks it.
+              // A press on the name opens its card, as in the Mech's lists; its
+              // + is what takes it.
               selected={focus}
-              onSelect={slug => {
-                setFocus(slug)
-                // A press picks the row (r6 F4): a first copy, while picks
-                // remain; its + is for a second.
-                if (remaining > 0 && !selectedEquipment.includes(slug)) onCountChange(slug, 1)
-              }}
+              onSelect={setFocus}
               count={{
                 label: buildWizardCopy('qty'),
                 value: copies,

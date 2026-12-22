@@ -348,17 +348,10 @@
     padding-block-end: var(--space-4);
   }
 
-  /* The rest are short (a rule or two, the list's neighbours) and always
-     stand whole: Used by is what gives way. */
-  .su-sparse-rail__rest {
-    display: flex;
+  /* The others are short (a rule or two, the tables it is rolled on) and
+     always stand whole: Used by is what gives way. */
+  .su-sparse-rail__piece:not(.su-sparse-rail__used) {
     flex: none;
-    flex-direction: column;
-    gap: var(--space-12);
-  }
-
-  .su-sparse-rail__rest > * {
-    width: 100%;
   }
 }
 

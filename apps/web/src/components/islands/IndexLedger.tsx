@@ -198,6 +198,9 @@ export function IndexLedger({
       {phone && shown.length > PHONE_COLUMNS && (
         <fieldset className="su-listing__columns">
           <legend className="su-sr-only">{islandsCopy('columns')}</legend>
+          <span aria-hidden="true" className="su-listing__columns-label">
+            {islandsCopy('showColumns')}
+          </span>
           {Array.from({ length: PHONE_COLUMNS }, (_, slot) => (
             <Select
               // biome-ignore lint/suspicious/noArrayIndexKey: the row's two fixed slots

@@ -354,6 +354,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
 
           {/* What is this? */}
           <SlabSection as="h2" title={pagesCopy('whatIsThis')} bodyStyle={PROSE} page>
+            <p style={PARAGRAPH}>{pagesCopy('freeAndTheBooks')}</p>
             <p style={PARAGRAPH}>
               {pagesCopy('thisIsAnUnofficialCommunity')}{' '}
               <InlineRef

@@ -7,6 +7,7 @@
  * and static: every row is a plain link.
  */
 
+import type { CSSProperties } from 'react'
 import type { RefEntity } from 'salvageunion-reference'
 import {
   bookName,
@@ -22,6 +23,7 @@ import {
   ChapterBand,
   ChapterBandTrail,
   ContentsChapter,
+  InlineRef,
   NeighbourRow
 } from '../../components/index'
 import { indexLeadStat } from '../../components/islands/indexColumns.model'
@@ -29,7 +31,7 @@ import { Tagline } from '../../components/Tagline'
 import type { SrdChapter } from '../../lib/chapters'
 import { buildChapters } from '../../lib/chapters'
 import { SITE_URL, SRD_CRUMB, WEBSITE } from '../../lib/constants'
-import { itemHref } from '../../lib/entityHref'
+import { itemHref, schemaHref } from '../../lib/entityHref'
 import { listingPages, MAIN_BOOK } from '../../lib/listingEntries'
 import type { TechLevel } from '../../lib/listingGroups'
 import { groupEntities, resolveGroupBy } from '../../lib/listingGroups'
@@ -38,6 +40,8 @@ import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
 import type { PageModule, PageResult } from '../types'
 import '../../lib/gameData'
+
+const NOTE = { margin: 0 } satisfies CSSProperties
 
 /** A big list breaks up under sub-heads (more than this many rows). */
 const GROUP_FROM = 24
@@ -57,6 +61,9 @@ function printedPage(entity: RefEntity): { page?: string } {
   return { page: book === MAIN_BOOK || !book ? `p.${page}` : `${book} p.${page}` }
 }
 
+/** The Mediator's only kinds with a Tech Level: their rows say it before their stat. */
+const LEVELLED_FOES = new Set(['drones', 'vehicles'])
+
 /**
  * A listing's entries by name, under sub-heads where the list is big: the
  * listing page's own groups (tech level in the book's order, tree, kind, bay;
@@ -64,10 +71,15 @@ function printedPage(entity: RefEntity): { page?: string } {
  */
 function listingGroups(schemaId: string, paged: boolean): ContentsGroup[] {
   const items = listingPages(schemaId)
-  // One stat a name, the listing's own first measure (`indexLeadStat`).
+  // One stat a name, the listing's own first measure (`indexLeadStat`), and a foe's Tech Level.
   const statOf = indexLeadStat(schemaId, items)
+  const levelled = LEVELLED_FOES.has(schemaId)
   const row = (entity: RefEntity): ContentsRow => {
-    const stat = statOf(entity)
+    const level = levelled ? getTechLevelNumber(entity) : undefined
+    const stat =
+      [level == null ? undefined : `${pagesCopy('tl')} ${level}`, statOf(entity)]
+        .filter(Boolean)
+        .join(' · ') || undefined
     return {
       label: entity.name,
       href: itemHref(schemaId, getEntitySlug(entity)),
@@ -187,6 +199,12 @@ function chapterPage(chapterId: string): PageResult {
           </ChapterBand>
         </ChapterBandTrail.Provider>
         <div className="su-front__body su-page-body">
+          {chapter.id === 'denizens' && (
+            <p style={NOTE}>
+              {pagesCopy('denizensLevels')}{' '}
+              <InlineRef href={schemaHref('chassis')}>{pagesCopy('chassisLink')}</InlineRef>.
+            </p>
+          )}
           {/* The short lists first, the big ones under them: each section's
               rows run down the page's columns under its own heading, so no
               list is parted from it (`.su-chapter-flow`). */}
