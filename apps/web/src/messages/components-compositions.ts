@@ -3,6 +3,7 @@
 import { messages } from './define'
 
 export const compositionsCopy = messages({
+  howToUse: 'How to use',
   suggestOrReport: 'Suggest or report',
   or: 'or',
   accountMenu: 'Account menu',

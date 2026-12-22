@@ -7,6 +7,8 @@ import { compositionsCopy } from '../messages/components-compositions'
  * pages of this origin, whichever deployment served it.
  */
 export const DOC_PAGES = {
+  /** Short pages on using the site (`messages/how-to.ts`); the Union bar's right side links it too. */
+  howToUse: { label: compositionsCopy('howToUse'), href: '/how-to-use/' },
   changelog: { label: 'What’s new', href: '/changelog/' },
   api: { label: 'API', href: '/api/' },
   discord: { label: 'Discord', href: '/bot/' },
@@ -19,10 +21,11 @@ export const DOC_PAGES = {
 
 /**
  * The site's own pages in the one order every list of them keeps (the page
- * foot, the phone drawer): what the site is, what changed, its two other
+ * foot, the phone drawer): how to use the site, what it is, what changed, its two other
  * surfaces, how to reach us, then the policy.
  */
 export const SITE_LINKS = [
+  DOC_PAGES.howToUse,
   DOC_PAGES.about,
   DOC_PAGES.changelog,
   DOC_PAGES.discord,

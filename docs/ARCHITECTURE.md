@@ -98,7 +98,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     Declare every import; a shared runtime package is a root `catalog:` entry, a shared dev tool a root devDependency.
 31. **Audit and overrides** <a id="audit"></a>
     `bun run audit` fails any advisory (PRs touching manifests, and nightly); it ignores nothing.
-    `overrides`: `sharp` is a floor and `miniflare`'s `undici` and `@cloudflare/vitest-plugin`'s `zod` pins until each asks for the fix. `ws` (dev, build) likewise. `css-what` 8.1.0 (`svgo`, build) fixes three advisories; drop when `svgo` asks for 8. `parse5` 8.1.1 (`@lit-labs/ssr`, build) likewise.
+    `overrides`: `sharp` is a floor and `miniflare`'s `undici` and `@cloudflare/vitest-plugin`'s `zod` pins until each asks for the fix. `ws` (dev, build) likewise. `css-what` 8.1.0 and `css-select` 7.0.0 (`svgo`, build; the latter brings `domutils` 4) fix eight advisories; drop when `svgo` asks for them. `parse5` 8.1.1 (`@lit-labs/ssr`, build) likewise.
 32. **Dead code** <a id="dead-code"></a>
     `bun run knip` with `includeEntryExports`; delete what it flags; `@public` and `@knipignore` are the only escape hatches.
 33. **MCP servers** <a id="mcp"></a>

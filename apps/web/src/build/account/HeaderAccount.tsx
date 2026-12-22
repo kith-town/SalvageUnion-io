@@ -53,7 +53,7 @@ export function HeaderActions() {
   return (
     <>
       <SignInControl inBar returnHere />
-      <CreateAccountLink className="su-union-bar__action" />
+      <CreateAccountLink className="su-union-bar__action su-union-bar__sign-up" />
     </>
   )
 }

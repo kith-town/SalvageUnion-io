@@ -7,6 +7,8 @@
 @import './pages.css';
 @import './pages-class.css';
 @import './pages-docs.css';
+/* The How to use section (`messages/how-to.ts`), the kit's. */
+@import 'kithtown/ui/how-to.css';
 /* The Discord page's screenshots, in Discord's colours. */
 @import './discord-reply.css';
 /* The /about junk slab, the one CSS illustration. */

@@ -31,6 +31,8 @@ type UnionBarProps = {
   breadcrumbs?: BreadcrumbItem[]
   /** The site's front door: no area link is current. */
   noCurrent?: boolean
+  /** An open "How to use" page (`AppBar`'s `howToCurrent`). */
+  howToCurrent?: 'page' | 'true'
   /** The rail link the open page sits under (`AppBar`'s `railCurrent`). */
   railCurrent?: { href: string; page: boolean }
 }
@@ -42,6 +44,7 @@ export function UnionBar({
   mobile,
   breadcrumbs,
   noCurrent,
+  howToCurrent,
   railCurrent
 }: UnionBarProps) {
   return (
@@ -63,6 +66,7 @@ export function UnionBar({
       mobile={mobile}
       breadcrumbs={breadcrumbs}
       noCurrent={noCurrent}
+      howToCurrent={howToCurrent}
       railCurrent={railCurrent}
     />
   )

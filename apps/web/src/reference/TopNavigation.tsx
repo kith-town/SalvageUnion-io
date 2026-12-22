@@ -27,6 +27,7 @@ import { CreateAccountLink } from '../components/unionBar/CreateAccountLink'
 import { UnionBar } from '../components/unionBar/UnionBar'
 import { SIGN_IN_HREF } from '../lib/accountBar'
 import { sectionHrefFor } from '../lib/chapters'
+import { DOC_PAGES } from '../lib/docPages'
 import { referenceCopy } from '../messages/reference'
 import { Island } from '../runtime/Island'
 
@@ -78,10 +79,14 @@ export function TopNavigation({
   pathname
 }: TopNavigationProps) {
   const section = pathname ? sectionHrefFor(pathname, REFERENCE_SECTIONS) : undefined
+  const howTo = DOC_PAGES.howToUse.href
+  const howToCurrent =
+    pathname === howTo ? 'page' : pathname?.startsWith(howTo) ? 'true' : undefined
   return (
     <UnionBar
       product="reference"
       noCurrent={home}
+      howToCurrent={howToCurrent}
       railCurrent={section ? { href: section, page: section === pathname } : undefined}
       breadcrumbs={breadcrumbs}
       // The 404 carries its own.
@@ -95,7 +100,7 @@ export function TopNavigation({
       actions={
         <>
           <SignInLink />
-          <CreateAccountLink className="su-union-bar__action su-sign-in" />
+          <CreateAccountLink className="su-union-bar__action su-union-bar__sign-up su-sign-in" />
           <Island name="AccountIsland" client="idle" when="signed-in" ssr>
             <AccountHold />
           </Island>
