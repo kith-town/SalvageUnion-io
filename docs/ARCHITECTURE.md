@@ -40,7 +40,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     A SQLite Durable Object per account (`AccountRoom`, the Shelf) and per Game (`GameRoom`), wired in `src/worker/rooms.ts`, logic in `src/rooms/`; D1 `SHARED` for accounts and cross-room reads. An entity is [in a Game or on a Shelf](architecture/glossary.md); a unit's body changes only by an op, parsed by `applyOp`.
     Every client write goes through `src/replica/outbox.ts`, as ops or an act on the unit's room; each replica table has a `RECORD_KINDS` entry.
 12. **Device copy** · ADR-058 · [spec](architecture/rooms.md) <a id="device-copy"></a>
-    `src/replica/persist.ts` keeps every held row in IndexedDB, stamped with the session's account, so an offline boot shows what the last load held, and beside them the outbox: one op per own unit made offline, replayed to its room once `live`.
+    `src/replica/persist.ts` keeps every held row in IndexedDB, stamped with the session's account, so an offline boot shows what the last load held, and beside them the outbox: one op per own unit made offline, replayed to its room once `live`, and kept if refused until the player answers (`replica/refusedEdits.ts`).
     Another account's copy is dropped unread; signing out drops it, asking first when work is unsaved (`build/account/keptHere.model.ts` lists what goes, the kit's `signOutHere` does it); `e2e/app-offline.e2e.ts` pins the shell, the copy and the outbox.
 13. **The replica** <a id="stores"></a>
     `src/replica/` is the one holder of server rows, filled by the room sockets (`RoomFeed`) as scope snapshots; newer wins by `headSeq`. A Game's rows, crewmates' included, are held and kept on the device with their owner beside the body (`gameListing.ts`). `update()` diffs into an op at its `headSeq` and holds the room's answer; a refused op changes nothing.
@@ -88,7 +88,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     `main` ruleset (`MAIN_RULESET` in `tools/environments.ts`): no deletion or force-push, PR only, strict `CI Success` + PR-title checks, CodeQL.
     Actions are allowlisted and SHA-pinned (zizmor); ruleset and Environments drift-checked nightly; no merge queue.
 28. **Deploy** · ADR-041, ADR-042 · [spec](architecture/hosting.md) <a id="deploy"></a>
-    `deploy.yml`, the shared Deploy from jrvs-works/ci, once CI is green on `main`, per Worker: `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard; the deployed commit is the release.
+    `deploy.yml`, the shared Deploy from jrvs-works/ci, once CI is green on `main`, per Worker: `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard, never past a new room step ([hosting](architecture/hosting.md) §2); the deployed commit is the release.
     D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no deployed Worker reads it (the `migrations` gate).
 29. **Preview deploys** <a id="previews"></a>
     Off by default: a PR labelled `preview` gets a su-srd Preview named for its branch (its own rooms), rebuilt on each green head.

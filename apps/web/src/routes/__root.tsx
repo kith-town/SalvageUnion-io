@@ -9,6 +9,7 @@ import {
   HeaderDrawerAccount,
   HeaderMobileActions
 } from '../build/account/HeaderAccount'
+import { RefusedEdits } from '../build/account/RefusedEdits'
 import { firstPaintSchemas, routeSchemas } from '../build/account/signedOutView.model'
 import { TestAuthBridge } from '../build/account/TestAuthBridge'
 import type { EntitySurfaceValue } from '../components/index'
@@ -122,6 +123,7 @@ function ActivityRoot({ activity, pathname }: { activity: ActivityState; pathnam
       <HeadContent />
       <EntitySurfaceProvider value={ENTITY_SURFACE}>
         <ReplicaSync />
+        <RefusedEdits />
         <EntityPageHost>
           <Suspense fallback={null}>
             <ActivityShell activity={activity}>
@@ -183,6 +185,7 @@ function RootComponent() {
             about any route — and it must stay mounted across the sign-in flip,
             which is exactly when its work runs. */}
         <ReplicaSync />
+        <RefusedEdits />
         {/* Who is signed in, left for the SRD's bar to show. */}
         <AccountHintSync />
         {/* A test seam, compiled out of production builds — see its header. */}

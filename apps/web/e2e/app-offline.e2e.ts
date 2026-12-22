@@ -313,9 +313,12 @@ function outboxLength(page: Page): Promise<number> {
         open.onsuccess = () => {
           const db = open.result
           if (!db.objectStoreNames.contains('meta')) return resolve(0)
-          const get = db.transaction('meta').objectStore('meta').get('outbox')
-          get.onerror = () => reject(get.error)
-          get.onsuccess = () => resolve(get.result?.writes?.length ?? 0)
+          const kept = db
+            .transaction('meta')
+            .objectStore('meta')
+            .count(IDBKeyRange.bound('outbox:', 'outbox;', false, true))
+          kept.onerror = () => reject(kept.error)
+          kept.onsuccess = () => resolve(kept.result)
         }
       })
   )

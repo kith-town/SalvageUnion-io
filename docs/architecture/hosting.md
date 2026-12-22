@@ -9,6 +9,7 @@ What runs where, and how it ships ([Cloudflare](../ARCHITECTURE.md#cloudflare), 
    - A failed gate halts the deploy. Never work around, relax or retry one with other parameters to get a pass.
    - The site and the bot deploy one after the other, so a change across both is live only once both finish.
    - There is no automatic rollback: roll back in the Cloudflare dashboard, or merge a revert.
+   - Never roll back past, or plainly revert, a release that added a step to `apps/web/src/rooms/schemas.ts`. A room opened since then is on the new schema, and an older build refuses to open it ("room schema 9 is newer than this build's 8"): every shelf and Game used since the release stops loading, its data intact. Ship a revert that keeps the step and undoes the rest. If it was rolled back already, deploy a build that has the step.
 3. **§3 Credentials** — They come from the kith-town-ci 1Password Environment. GitHub holds only its service account token, and `RETIRED_SECRETS` keeps any other copy red. Workers cannot be scoped per script, so the deploy token can edit any Worker on the account: never call it contained.
    - `deploy-bot` refuses to ship without the bot's Discord token, which registers its slash commands.
 4. **§4 The runtime's limits** — Workers module scope forbids timers, async I/O and randomness. Zod's `jitless` (`packages/salvageunion-reference/lib/zod.ts`) is load-bearing, because workerd bans `new Function`.

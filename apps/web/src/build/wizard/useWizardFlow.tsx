@@ -41,6 +41,7 @@ import {
   writeWizardReached
 } from '../../lib/wizard/wizardDraft'
 import { buildWizardCopy } from '../../messages/build-wizard'
+import { createdAs } from '../../replica/records'
 import { useSync } from '../../replica/syncContext'
 import type { CreateInput } from '../../replica/types'
 import { useUnits } from '../../replica/units'
@@ -227,6 +228,9 @@ export function useWizardFlow<
     if (reached > 0) writeWizardReached(draftKey, reached)
   }, [draftKey, reached])
 
+  /** The build last sent, and the id it went by. */
+  const attempt = useRef<{ made: string; id: string } | null>(null)
+
   const save = useServerAction(
     async () => {
       const now = new Date().toISOString()
@@ -250,9 +254,11 @@ export function useWizardFlow<
         await existing.save(form)
         return { id: existing.id }
       }
-      return useUnits
-        .getState()
-        .create(entityType, gameId === undefined ? rawInput : inGame(rawInput, gameId))
+      const input = gameId === undefined ? rawInput : inGame(rawInput, gameId)
+      // The same build saved again (the first answer was lost) is the same unit.
+      const made = JSON.stringify([form, gameId])
+      if (attempt.current?.made !== made) attempt.current = { made, id: crypto.randomUUID() }
+      return useUnits.getState().create(entityType, createdAs(input, attempt.current.id))
     },
     { failure: failureMessage }
   )

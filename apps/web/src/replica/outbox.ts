@@ -6,8 +6,9 @@
  *
  * Offline, an op on the player's own pilot, mech or NPC waits here, kept on
  * the device beside the rows (`persist.ts`), and goes up to its room when the
- * status is `live` again (ADR-063 decision 9). Every other send off `live` is
- * a no-op: the replica has already refused the write.
+ * status is `live` again (ADR-063 decision 9). One the room does not take
+ * stays, with why, until the player answers it (`refusedEdits.ts`). Every
+ * other send off `live` is a no-op: the replica has already refused the write.
  */
 
 import type { OpInput } from 'game-domain/ops/applyOp'
@@ -86,7 +87,8 @@ export async function sendOp(
   move?: string | null
 ): Promise<void> {
   if (!writable()) {
-    if (queues(unit, op.patch) && !isEmptyOp(op)) await queue({ unit, gameId, op })
+    if (queues(unit, op.patch) && !isEmptyOp(op))
+      await queue({ unit, gameId, op, was: heldBefore(unit, op) })
     return
   }
   // A move is a handoff between rooms (`entities.move`), then the rest of the
@@ -101,8 +103,20 @@ export async function sendOp(
 
 // ── The outbox: own units' ops made offline ──────────────────────────────
 
-/** An op waiting to go, with where its author held the unit; `sent` once a flush has sent it. */
-type Waiting = { unit: UnitKind; gameId: string | null; op: OpInput; sent?: true }
+/** An op waiting to go, with where its author held the unit. */
+type Waiting = {
+  unit: UnitKind
+  gameId: string | null
+  op: OpInput
+  /** What its fields held before it: what it moved, should it be refused (`refusedPatch`). */
+  was?: Record<string, unknown>
+  /** When it joined the outbox: the order they go up in. */
+  made: number
+  /** A flush has sent it. */
+  sent?: true
+  /** Why the room did not take it: it waits on the player now, not the room. */
+  refused?: string
+}
 
 /**
  * Whether an edit to `unit` waits in the outbox now rather than being
@@ -113,18 +127,88 @@ export function queues(unit: EntityRef['type'] | 'softLink', patch: object): boo
   return mayQueue() && unit !== 'crawler' && unit !== 'softLink' && !('gameId' in patch)
 }
 
-let waiting: Promise<Waiting[]> | null = null
-
-/** Keep what waits on the device; what the device could not keep is unsaved until it is sent. */
-async function keepOutbox(ops: readonly Waiting[]): Promise<void> {
-  const kept = await keepOnDevice(ops)
-  holdOutboxUnkept(ops.length > 0 && !kept)
+/** What the op's fields hold here before it does, an absent one undefined. */
+function heldBefore(unit: UnitKind, op: OpInput): Record<string, unknown> {
+  const held = (row(unit, op.unitId) ?? {}) as Record<string, unknown>
+  const fields = [...Object.keys(op.patch), ...(op.unset ?? [])]
+  return Object.fromEntries(fields.map(field => [field, held[field]]))
 }
 
-/** The ops waiting, oldest first, read from the device on first use. */
+let waiting: Promise<Waiting[]> | null = null
+/** `waiting`, once read; null once the session ended, so a flush still running keeps and tells nothing. */
+let held: Waiting[] | null = null
+
+/** The ops the device holds no copy of (or not yet), and those dropped here, which a slower read must not bring back. */
+const unkept = new Set<string>()
+const dropped = new Set<string>()
+
+/** Keep `put` on the device and drop `drops` there; what it could not keep is unsaved until it is gone. */
+async function keep(
+  ops: readonly Waiting[],
+  put: Waiting | null,
+  drops: readonly string[] = []
+): Promise<void> {
+  if (ops !== held) return
+  for (const id of drops) dropped.add(id)
+  const puts = put === null ? [] : [{ id: put.op.id, made: put.made, write: put }]
+  if (put !== null) unkept.add(put.op.id)
+  const kept = await keepOnDevice(puts, drops)
+  if (ops !== held) return
+  if (put !== null && kept) unkept.delete(put.op.id)
+  for (const id of drops) unkept.delete(id)
+  holdOutboxUnkept(unkept.size > 0)
+}
+
+/** The outbox's ops, oldest first, read from the device on first use. */
 function waitingOps(): Promise<Waiting[]> {
-  waiting ??= readOutbox<Waiting>()
-  return waiting
+  if (waiting !== null) return waiting
+  const read: Promise<Waiting[]> = readOutbox<Waiting>().then(kept => {
+    const ops = kept ?? []
+    if (waiting !== read) return ops
+    held = ops
+    noteRefused(ops)
+    return ops
+  })
+  waiting = read
+  return read
+}
+
+/**
+ * `waitingOps`, as other tabs have left the device since: theirs join (one
+ * closed offline sends nothing itself), one they sent, folded or answered
+ * goes, and one they were refused is refused here. An op the device never
+ * held stays.
+ */
+async function everyWaitingOp(): Promise<Waiting[]> {
+  const ops = await waitingOps()
+  // Judged by a read made after they were kept.
+  const wasKept = new Set(ops.map(w => w.op.id).filter(id => !unkept.has(id)))
+  const device = await readOutbox<Waiting>()
+  if (device === null) return ops
+  const there = new Map(device.map(w => [w.op.id, w]))
+  for (const write of [...ops]) {
+    const kept = there.get(write.op.id)
+    if (kept === undefined) {
+      if (wasKept.has(write.op.id)) ops.splice(ops.indexOf(write), 1)
+      continue
+    }
+    if (kept.sent) write.sent = true
+    if (kept.refused !== undefined) write.refused = kept.refused
+  }
+  for (const kept of device) {
+    if (!dropped.has(kept.op.id) && !ops.some(w => w.op.id === kept.op.id)) ops.push(kept)
+  }
+  ops.sort((a, b) => a.made - b.made)
+  noteRefused(ops)
+  return ops
+}
+
+/** Take one op out of the outbox, here and on the device. */
+async function drop(ops: Waiting[], id: string): Promise<void> {
+  const at = ops.findIndex(w => w.op.id === id)
+  if (at !== -1) ops.splice(at, 1)
+  noteRefused(ops)
+  await keep(ops, null, [id])
 }
 
 /**
@@ -132,19 +216,32 @@ function waitingOps(): Promise<Waiting[]> {
  * a later op folds into it, keeping its `baseSeq`, so a second edit offline
  * is not refused on reconnect for a field the first one changed. One already
  * sent may have landed under its id, which the room would not apply twice,
- * so a later edit waits behind it as an op of its own.
+ * so a later edit waits behind it as an op of its own. The fold goes by the
+ * later op's id for the same reason: another tab may hold the first and send it.
  */
-async function queue(write: Waiting): Promise<void> {
-  const ops = await waitingOps()
+async function queue(write: Omit<Waiting, 'made'>): Promise<void> {
+  const ops = await everyWaitingOp()
   const same = ops.find(
-    w => w.sent !== true && w.unit === write.unit && w.op.unitId === write.op.unitId
+    w =>
+      w.sent !== true &&
+      w.refused === undefined &&
+      w.unit === write.unit &&
+      w.op.unitId === write.op.unitId
   )
-  if (same === undefined) ops.push(write)
-  else same.op = foldOps(same.op, write.op)
-  await keepOutbox(ops)
+  if (same === undefined) {
+    const mine = { ...write, made: Math.max(Date.now(), (ops.at(-1)?.made ?? 0) + 1) }
+    ops.push(mine)
+    await keep(ops, mine)
+    return
+  }
+  const was = same.op.id
+  same.op = foldOps(same.op, write.op)
+  // One kept by an older version has none, and keeps none: half would mislead.
+  if (same.was !== undefined) same.was = { ...write.was, ...same.was }
+  await keep(ops, same, [was])
 }
 
-/** `a` then `b` as one op: `b`'s fields win, and its provenance. */
+/** `a` then `b` as one op: `b`'s fields win, its id and its provenance. */
 function foldOps(a: OpInput, b: OpInput): OpInput {
   const patch: Record<string, unknown> = { ...a.patch, ...b.patch }
   const unset = new Set((a.unset ?? []).filter(field => !(field in b.patch)))
@@ -155,6 +252,7 @@ function foldOps(a: OpInput, b: OpInput): OpInput {
   const { unset: _was, ...rest } = a
   return {
     ...rest,
+    id: b.id,
     at: b.at,
     kind: b.kind,
     source: b.source,
@@ -163,29 +261,63 @@ function foldOps(a: OpInput, b: OpInput): OpInput {
   }
 }
 
-/** The units with an op still waiting, each once: what signing out would lose (`keptHere.model.ts`). */
+/** The units with an op still to be sent, each once: what signing out would lose (`keptHere.model.ts`). */
 export async function waitingUnits(): Promise<{ unit: UnitKind; id: string }[]> {
   const units = new Map<string, { unit: UnitKind; id: string }>()
-  for (const { unit, op } of await waitingOps()) units.set(op.unitId, { unit, id: op.unitId })
+  for (const { unit, op, refused } of await everyWaitingOp()) {
+    if (refused === undefined) units.set(op.unitId, { unit, id: op.unitId })
+  }
   return [...units.values()]
+}
+
+/** An edit made offline that the room did not take, kept until the player answers it. */
+export type RefusedEdit = {
+  unit: UnitKind
+  op: OpInput
+  was?: Record<string, unknown>
+  refused: string
+}
+
+let refusedNow: readonly RefusedEdit[] = []
+const refusedHeard = new Set<() => void>()
+
+/** Publish which ops were refused, when that changed. */
+function noteRefused(ops: readonly Waiting[]): void {
+  if (ops !== held) return
+  const now = ops.filter((w): w is Waiting & RefusedEdit => w.refused !== undefined)
+  if (now.length === refusedNow.length && now.every((w, i) => w === refusedNow[i])) return
+  refusedNow = now
+  for (const heard of refusedHeard) heard()
+}
+
+/** The refused edits as they stand, oldest first. */
+export const refusedEdits = (): readonly RefusedEdit[] => refusedNow
+
+/** Hear the refused edits change; answers the unsubscribe. */
+export function onRefusedEdits(listener: () => void): () => void {
+  refusedHeard.add(listener)
+  return () => refusedHeard.delete(listener)
+}
+
+/** Whether a refused edit still waits for its answer: another tab may have given it. */
+export async function stillRefused(opId: string): Promise<boolean> {
+  return (await everyWaitingOp()).some(w => w.op.id === opId)
+}
+
+/** The player answered a refused edit: it goes from this device. */
+export async function dropRefusedEdit(opId: string): Promise<void> {
+  await drop(await waitingOps(), opId)
 }
 
 let flushing: Promise<string[]> | null = null
 
-const declinedHeard = new Set<(reason: string) => void>()
-
-/** Hear why each waiting op is refused, whoever started the flush; answers the unsubscribe. */
-export function onDeclined(listener: (reason: string) => void): () => void {
-  declinedHeard.add(listener)
-  return () => declinedHeard.delete(listener)
-}
-
 /**
  * Send what waits, oldest first, one op at a time to its room, as replayed
- * (the room takes it only on the player's own units); answers why each
- * declined op was refused. An op for a Game the player is no longer in (it
- * ended, or they left, while offline: `gameGone`) is dropped and told as
- * declined. One whose room is only not open yet keeps waiting without
+ * (the room takes it only on the player's own units); answers why each op not
+ * taken was refused. Whatever the reason (a clash, a room's own fault, a
+ * Game the player is no longer in: `gameGone`), a refused op stays on the
+ * device for the player to answer (`refusedEdits`), and is not sent again.
+ * One whose room is only not open yet keeps waiting without
  * holding up the others; a send that fails outright (the connection went
  * again) stops, keeping the rest for next time. A call while one is under
  * way waits for it and answers none, so each refusal is told once.
@@ -194,31 +326,35 @@ export function flushOutbox(): Promise<string[]> {
   if (flushing !== null) return flushing.then(() => [])
   flushing = (async () => {
     const declined: string[] = []
-    const decline = (reason: string) => {
-      declined.push(reason)
-      for (const heard of declinedHeard) heard(reason)
-    }
-    const ops = await waitingOps()
     try {
+      const ops = await everyWaitingOp()
+      const refuse = async (write: Waiting, reason: string) => {
+        declined.push(reason)
+        write.refused = reason
+        noteRefused(ops)
+        await keep(ops, write)
+      }
       for (const write of [...ops]) {
         if (!writable()) break
+        // Refused, or gone from another tab since.
+        if (write.refused !== undefined || !ops.includes(write)) continue
         if (gameGone(write.gameId)) {
-          decline(sharedCopy('offlineGameGone'))
-          ops.splice(ops.indexOf(write), 1)
-          await keepOutbox(ops)
+          await refuse(write, sharedCopy('offlineGameGone'))
           continue
         }
         const room = roomOrStandIn(write.gameId)
         if (room === null) continue
         // From here it may land, so nothing folds into it (`queue`).
         write.sent = true
-        await keepOutbox(ops)
-        await room.submit([write.op], { replayed: true }).catch((err: unknown) => {
+        await keep(ops, write)
+        try {
+          await room.submit([write.op], { replayed: true })
+        } catch (err) {
           if (!(err instanceof RoomDeclined)) throw err
-          decline(err.message)
-        })
-        ops.splice(ops.indexOf(write), 1)
-        await keepOutbox(ops)
+          await refuse(write, err.message)
+          continue
+        }
+        await drop(ops, write.op.id)
       }
     } catch {
       // Gone again: what is left waits for the next reconnect.
@@ -232,28 +368,23 @@ export function flushOutbox(): Promise<string[]> {
 
 /**
  * Send all that waits, going again as each room opens: a page is `live`
- * before its sockets are. Resolves once nothing waits, or off `live`; tells
- * `declined` each refusal meanwhile. The caller keeps the time (`signOutHere`).
+ * before its sockets are. Resolves once nothing waits to be sent, or off
+ * `live`. The caller keeps the time (`signOutHere`).
  */
-export async function sendAllWaiting(declined: (reason: string) => void): Promise<void> {
-  const unheard = onDeclined(declined)
-  try {
-    for (;;) {
-      let opened: (() => void) | undefined
-      const nextOpen = new Promise<void>(resolve => {
-        opened = resolve
-      })
-      const stop = onRoomOpen(() => opened?.())
-      try {
-        await flushOutbox()
-        if (!writable() || (await waitingOps()).length === 0) return
-        await nextOpen
-      } finally {
-        stop()
-      }
+export async function sendAllWaiting(): Promise<void> {
+  for (;;) {
+    let opened: (() => void) | undefined
+    const nextOpen = new Promise<void>(resolve => {
+      opened = resolve
+    })
+    const stop = onRoomOpen(() => opened?.())
+    try {
+      await flushOutbox()
+      if (!writable() || (await waitingOps()).every(w => w.refused !== undefined)) return
+      await nextOpen
+    } finally {
+      stop()
     }
-  } finally {
-    unheard()
   }
 }
 
@@ -261,6 +392,11 @@ export async function sendAllWaiting(declined: (reason: string) => void): Promis
 export function forgetOutbox(): void {
   waiting = null
   flushing = null
+  held = []
+  noteRefused(held)
+  held = null
+  unkept.clear()
+  dropped.clear()
   holdOutboxUnkept(false)
 }
 

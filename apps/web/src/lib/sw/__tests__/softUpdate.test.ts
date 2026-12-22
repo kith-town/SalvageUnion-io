@@ -22,7 +22,7 @@ function at(href: string): HistoryLocation {
 
 type NavigationBlocker = Parameters<RouterHistory['block']>[0]
 
-function setup() {
+function setup(leavingMs?: number) {
   const blockers: NavigationBlocker[] = []
   let unblocked = 0
   const realPreload: SoftUpdateRouter['preloadRoute'] = async () => []
@@ -39,7 +39,7 @@ function setup() {
   } as unknown as SoftUpdateRouter
   const loads: string[] = []
   const signal = createBuildSignal()
-  const teardown = installSoftUpdate(router, signal, href => void loads.push(href))
+  const teardown = installSoftUpdate(router, signal, href => void loads.push(href), leavingMs)
   const navigate = (
     from: string,
     to: string,
@@ -83,6 +83,15 @@ describe('installSoftUpdate', () => {
     s.navigate('/', '/pilots/abc')
     expect(s.navigate('/', '/mechs/def')).toBe(true)
     expect(s.loads).toEqual(['/pilots/abc'])
+  })
+
+  it('takes the next click when the page is still here after a load the player refused', async () => {
+    const s = setup(5)
+    s.signal.markLive()
+    s.navigate('/', '/pilots/abc')
+    await Bun.sleep(10)
+    expect(s.navigate('/', '/mechs/def')).toBe(true)
+    expect(s.loads).toEqual(['/pilots/abc', '/mechs/def'])
   })
 
   it('leaves same-page updates and back/forward in-app', () => {

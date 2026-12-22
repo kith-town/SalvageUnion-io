@@ -49,10 +49,22 @@ export const RECORD_KINDS = {
   encounter: kind('encounters', EncounterSchema, true)
 }
 
-/** A new record: a fresh UUID, `createdAt` (and `updatedAt`), strict-parsed. */
+/** The id a create goes by, where its caller may have to try it again. A symbol, so no copied record's own id is ever taken for one. */
+const CREATE_ID = Symbol('createId')
+
+/**
+ * `input`, to be created under `id`. A create whose answer was lost may have
+ * landed; tried again under the same id, the room makes it once.
+ */
+export function createdAs<I extends object>(input: I, id: string): I {
+  return { ...input, [CREATE_ID]: id }
+}
+
+/** A new record: its `createdAs` id or a fresh UUID, `createdAt` (and `updatedAt`), strict-parsed. */
 export function prepareCreate<T>(spec: RecordKind<T>, input: object): T {
   const now = new Date().toISOString()
-  const candidate: Record<string, unknown> = { ...input, id: crypto.randomUUID(), createdAt: now }
+  const { [CREATE_ID]: id = crypto.randomUUID(), ...rest } = input as { [CREATE_ID]?: string }
+  const candidate: Record<string, unknown> = { ...rest, id, createdAt: now }
   if (spec.hasUpdatedAt) candidate.updatedAt = now
   return spec.schema.parse(candidate)
 }
