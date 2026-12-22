@@ -10,11 +10,13 @@ import type { BindableChannel, BotRelay, ChannelPlace, PlacesAnswer } from 'game
 import { BOT_RELAY_CHANNEL_PATH, BOT_RELAY_PLACES_PATH } from 'game-domain/botWire'
 import { mayBindChannel } from 'game-domain/games/discord'
 import { relayUrl } from 'kithtown/bot/relay'
+import type { KithBinding } from 'kithtown/client'
 import { RoomRefusal } from '../../rooms/refusal'
 import { bindChannel, launchBinding } from './channelBindings'
 import type { SharedDb } from './db'
 import { gamesOf } from './games'
 import type { Named } from './people'
+import { discordPerson } from './people'
 
 /** The refusal when Discord does not confirm the caller's Activity runs in the channel. */
 export const NOT_PRESENT = 'Run it here from the Activity in that channel.'
@@ -81,6 +83,28 @@ export async function launchAnswer(
   }
 }
 
+/** The refusal when Kith.town did not say whether the caller's Discord is theirs. */
+export const KITH_DID_NOT_ANSWER =
+  'Kith.town did not answer, so nothing was bound. Try again in a moment.'
+
+/**
+ * The Discord id to look for in the Activity: the caller's own. Somebody who
+ * signed up at Kith.town by email or Google has none here, so the one their
+ * Activity signed in with is taken, once Kith.town says it is attached to them.
+ */
+async function discordIdOf(
+  db: SharedDb,
+  who: Named,
+  signedInWith: string | undefined,
+  kith: KithBinding | undefined
+): Promise<string> {
+  if (!who.discordId.startsWith('account:') || signedInWith === undefined) return who.discordId
+  const { person } = await discordPerson(db, signedInWith, kith).catch(() => {
+    throw new RoomRefusal(KITH_DID_NOT_ANSWER)
+  })
+  return person === who.person ? signedInWith : who.discordId
+}
+
 /**
  * Bind the launch channel, and its category, to a Game from inside the
  * Activity: its Mediator, as `/su bind` asks (ADR-068 §6). The channel is
@@ -93,11 +117,13 @@ export async function bindHere(
   db: SharedDb,
   bot: BotRelay | undefined,
   who: Named,
-  args: { channelId: string; gameId: string; instanceId: string }
+  /** `discordId`: the Discord their Activity signed in with. */
+  args: { channelId: string; gameId: string; instanceId: string; discordId?: string },
+  kith?: KithBinding
 ): Promise<LaunchGame> {
   const place = await channelPlace(bot, args.channelId, {
     instanceId: args.instanceId,
-    discordId: who.discordId
+    discordId: await discordIdOf(db, who, args.discordId, kith)
   })
   if (place.present !== true) throw new RoomRefusal(NOT_PRESENT)
   const result = await bindChannel(db, who.person, {

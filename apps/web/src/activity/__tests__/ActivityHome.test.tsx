@@ -186,7 +186,12 @@ describe('the Activity home', () => {
       await act(async () => {
         screen.getByRole('button', { name: 'Run Tenacity here' }).click()
       })
-      expect(binds.at(-1)).toEqual({ channelId: '200', gameId: 'act-g1', instanceId: 'inst-200' })
+      expect(binds.at(-1)).toEqual({
+        channelId: '200',
+        gameId: 'act-g1',
+        instanceId: 'inst-200',
+        discordId: '1'
+      })
       expect(serverMocks.navigations.slice(before)).toEqual([
         { to: '/campaigns/$gameId', params: { gameId: 'act-g1' } }
       ])

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { exports as workerExports } from 'cloudflare:workers'
 import { FEEDBACK_REFUSAL, FEEDBACK_THANKS } from 'game-domain/feedback'
+import type { KithBinding } from 'kithtown/client'
 import { answerBot as answer, BotGateway } from '../botGateway'
 import type { BotRooms } from '../botSheets'
 import { publishGame, signedIn, testDb } from '../shared/__tests__/d1'
@@ -50,6 +51,21 @@ describe('answerBot', () => {
       ok: true,
       games: [RECLAMATION]
     })
+  })
+
+  it('answers for a Discord attached to an account at Kith.town', async () => {
+    const db = await filled()
+    db.sqlite.run("update accounts set discord_id = null, central_id = 'kith:k-rosa'")
+    const kith = (answer: () => Promise<Response>) => ({ fetch: answer }) as unknown as KithBinding
+    const attachedTo = (account: string | null) => kith(async () => Response.json({ account }))
+    const games = (on: KithBinding) =>
+      answerBot(db, 'games', { discordId: 'd-rosa' }, undefined, undefined, on)
+    expect(await games(attachedTo('k-rosa'))).toEqual({ ok: true, games: [RECLAMATION] })
+    expect(await games(attachedTo(null))).toMatchObject({ reason: 'unlinked' })
+    // Attached to somebody who has never been here.
+    expect(await games(attachedTo('k-tam'))).toMatchObject({ reason: 'unlinked' })
+    // While Kith.town is away nobody is told they have no account: the bot says to try again.
+    await expect(games(kith(() => Promise.reject(new Error('away'))))).rejects.toThrow('away')
   })
 
   it('refuses a Discord user no account carries', async () => {

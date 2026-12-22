@@ -32,6 +32,7 @@ import type {
 import { CORE_MECHANIC_TABLE, isPostableRoll } from 'game-domain/botWire'
 import type { SheetTable } from 'game-domain/entityKinds'
 import { FEEDBACK_REFUSAL, FEEDBACK_THANKS } from 'game-domain/feedback'
+import type { KithBinding } from 'kithtown/client'
 import type { LogEntry } from '../rooms/game/log'
 import type { BotRooms } from './botSheets'
 import { mine, sheet, shownName } from './botSheets'
@@ -48,16 +49,17 @@ import { gamesOf, membershipOf } from './shared/games'
 import { discordPerson } from './shared/people'
 import { bumpUsage, touchGuild } from './shared/signals'
 
-type GatewayEnv = { SHARED?: SharedDb }
+type GatewayEnv = { SHARED?: SharedDb; KITH?: KithBinding }
 
 type BotAnswer = BotFailure | BotSuccess<unknown>
 
 async function me(
   db: SharedDb,
   rooms: BotRooms | undefined,
-  discordId: string
+  discordId: string,
+  kith: KithBinding | undefined
 ): Promise<BotFailure | BotSuccess<MeResult>> {
-  const { account, person } = await discordPerson(db, discordId)
+  const { account, person } = await discordPerson(db, discordId, kith)
   if (account === null) return botDenial('unlinked')
   return {
     ok: true,
@@ -72,9 +74,10 @@ async function me(
 
 async function games(
   db: SharedDb,
-  discordId: string
+  discordId: string,
+  kith: KithBinding | undefined
 ): Promise<BotFailure | BotSuccess<GamesResult>> {
-  const { account, person } = await discordPerson(db, discordId)
+  const { account, person } = await discordPerson(db, discordId, kith)
   if (account === null) return botDenial('unlinked')
   return { ok: true, games: await gamesOf(db, person) }
 }
@@ -120,9 +123,10 @@ function manageChannelsOf(args: { manageChannels?: unknown }): boolean | undefin
 
 async function bind(
   db: SharedDb,
-  args: BindChannelArgs
+  args: BindChannelArgs,
+  kith: KithBinding | undefined
 ): Promise<BotFailure | BotSuccess<BindChannelResult>> {
-  const { account, person } = await discordPerson(db, args.discordId)
+  const { account, person } = await discordPerson(db, args.discordId, kith)
   if (account === null) return botDenial('unlinked')
   const channelId = args.channelId.trim()
   if (channelId.length === 0) return botDenial('not-found', CHANNEL_NOT_FOUND)
@@ -148,9 +152,10 @@ function snowflakeOf(raw: unknown): string | null {
 
 async function unbind(
   db: SharedDb,
-  args: UnbindChannelArgs
+  args: UnbindChannelArgs,
+  kith: KithBinding | undefined
 ): Promise<BotFailure | BotSuccess<UnbindChannelResult>> {
-  const { account, person } = await discordPerson(db, args.discordId)
+  const { account, person } = await discordPerson(db, args.discordId, kith)
   if (account === null) return botDenial('unlinked')
   return unbindChannel(db, person, args.channelId.trim(), manageChannelsOf(args))
 }
@@ -177,7 +182,8 @@ async function logRoll(
   db: SharedDb,
   rooms: BotRooms,
   log: RollLog,
-  args: LogRollArgs
+  args: LogRollArgs,
+  kith: KithBinding | undefined
 ): Promise<BotSuccess<LogRollResult>> {
   const none = { ok: true, logged: false } as const
   const { tableName, rolls } = args
@@ -187,7 +193,7 @@ async function logRoll(
   const binding = await bindingBy(db, 'channel', String(args.channelId))
   const gameId = binding?.game_id ?? null
   if (gameId === null) return none
-  const { account, person } = await discordPerson(db, String(args.discordId))
+  const { account, person } = await discordPerson(db, String(args.discordId), kith)
   if ((await membershipOf(db, gameId, person)) === null) return none
   const name = await shownName(rooms, person, account)
   const outcome = typeof args.outcome === 'string' ? args.outcome.slice(0, ROLL_OUTCOME_MAX) : ''
@@ -219,32 +225,38 @@ export async function answerBot(
   op: BotOpName,
   args: Record<string, unknown>,
   rooms?: BotRooms,
-  log?: RollLog
+  log?: RollLog,
+  kith?: KithBinding
 ): Promise<BotAnswer | null> {
   if (!db) return null
   switch (op) {
     case 'me':
-      return me(db, rooms, String(args.discordId))
+      return me(db, rooms, String(args.discordId), kith)
     case 'games':
-      return games(db, String(args.discordId))
+      return games(db, String(args.discordId), kith)
     case 'usage':
       return usage(db, args as BotUsageArgs)
     case 'feedback':
       return feedback(db, args as BotFeedbackArgs)
     case 'bindChannel':
-      return bind(db, args as BindChannelArgs)
+      return bind(db, args as BindChannelArgs, kith)
     case 'unbindChannel':
-      return unbind(db, args as UnbindChannelArgs)
+      return unbind(db, args as UnbindChannelArgs, kith)
     case 'logRoll':
       return rooms && log
-        ? fromRooms(() => logRoll(db, rooms, log, args as unknown as LogRollArgs))
+        ? fromRooms(() => logRoll(db, rooms, log, args as unknown as LogRollArgs, kith))
         : null
     case 'mine':
-      return rooms ? fromRooms(() => mine(db, rooms, String(args.discordId))) : null
+      return rooms ? fromRooms(() => mine(db, rooms, String(args.discordId), kith)) : null
     case 'sheet':
       return rooms
         ? fromRooms(() =>
-            sheet(db, rooms, args as { discordId: string; table: SheetTable; entityId: string })
+            sheet(
+              db,
+              rooms,
+              args as { discordId: string; table: SheetTable; entityId: string },
+              kith
+            )
           )
         : null
   }
@@ -283,7 +295,8 @@ export class BotGateway extends WorkerEntrypoint<GatewayEnv> {
       op,
       args,
       rooms,
-      gameId => rooms.game(gameId) as unknown as ReturnType<RollLog>
+      gameId => rooms.game(gameId) as unknown as ReturnType<RollLog>,
+      this.env.KITH
     )
   }
 }
