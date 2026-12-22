@@ -69,7 +69,7 @@ const GAME_ACTS = {
     c.room.roster.redeem(c.actor, a.code, a.profile, c.at),
   // Rejoining after a removal (r6 C7): what is owed, then what came back.
   returning: (c: ActContext) => owedTo(c.room.store, c.actor),
-  returned: (c: ActContext, a: { moved: string[] }) =>
+  returned: (c: ActContext, a: { moved: string[]; quiet?: true }) =>
     noteReturned(c.room.store, c.room.units, c.actor, a.moved, c.at),
 
   createUnit: (c: ActContext, a: { id: string; kind: EntityKind; body: unknown }) =>

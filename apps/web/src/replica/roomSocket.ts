@@ -222,6 +222,11 @@ export function onRoomOpen(listener: () => void): () => void {
   return () => opened.delete(listener)
 }
 
+/** A room opened, or the player's Games are known anew (`myGames.ts`): what waited may go now. */
+export function roomsHeard(): void {
+  for (const listener of opened) listener()
+}
+
 /** Who hears a room refuse this tab's socket again and again (`onRoomRefused`). */
 const refusedHeard = new Set<() => void>()
 
@@ -259,24 +264,6 @@ export function beforeReopening(work: () => Promise<unknown>): () => void {
   return () => {
     if (ready === work) ready = null
   }
-}
-
-/** The player's Games, as the Worker last listed them (`RoomFeed`); null before it answers. */
-let games: ReadonlySet<string> | null = null
-
-/**
- * Hold the player's Games as the Worker lists them, or null when unknown (the
- * feed is down). A changed list is heard as a room opening is, so a write held
- * for a Game the player has left can be told now.
- */
-export function holdGames(gameIds: readonly string[] | null): void {
-  games = gameIds === null ? null : new Set(gameIds)
-  if (games !== null) for (const listener of opened) listener()
-}
-
-/** Whether `gameId` is a Game the player is known no longer to be in: it ended, or they left. */
-export function gameGone(gameId: string | null): boolean {
-  return gameId !== null && games !== null && !games.has(gameId)
 }
 
 /** A unit test's stand-in for each room it has not opened (`test/roomsStub.ts`); none in the app. */
@@ -466,7 +453,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       open.set(gameId ?? ACCOUNT, room)
       if (gameId !== null && seated.has(gameId)) tellSeat(gameId)
       for (const batch of waiting.values()) send(batch)
-      for (const listener of opened) listener()
+      roomsHeard()
     }
     socket.onmessage = event => {
       // Only now does the line carry something: one that opens and stays silent is tried less often.

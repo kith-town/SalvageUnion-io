@@ -7,6 +7,7 @@ import { parcel } from '../../rooms/game/__tests__/harness'
 import { ROOM_GONE } from '../../rooms/protocol'
 import { serveAccountSocket, serveGameSocket, serveRoomsHealth } from '../roomRoutes'
 import { AccountRoom, GameRoom } from '../rooms'
+import { testDb } from '../shared/__tests__/d1'
 
 /**
  * The rooms' Worker side under `bun test`, against a stand-in Durable Object
@@ -475,7 +476,8 @@ describe('a Campaign room’s presence', () => {
 })
 
 describe('serveGameSocket', () => {
-  const env = { SHARED: {} as never }
+  const db = testDb()
+  const env = { SHARED: db as never }
   const upgrade = (origin = 'https://salvageunion.io') =>
     new Request('https://salvageunion.io/__rooms/games/g1/socket', {
       headers: { upgrade: 'websocket', origin }
@@ -530,6 +532,16 @@ describe('serveGameSocket', () => {
     const res = await serveGameSocket(upgrade(), 'g1', env, signedIn)
     expect(await res.text()).toBe('g1')
     expect(seen.forwarded?.headers.get('x-su-member')).toBe('d-rook')
+  })
+
+  test('opens none into a Campaign hidden with its Kith.town campaign (kith.md §9)', async () => {
+    const seen = room({ _id: 'g-hidden' })
+    db.sqlite.exec(`
+      insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-hidden', 'k1', 1);
+      insert into kith_away (kith_campaign_id, away_at) values ('k1', 1);
+    `)
+    expect((await serveGameSocket(upgrade(), 'g-hidden', env, signedIn)).status).toBe(403)
+    expect(seen.forwarded).toBeUndefined()
   })
 })
 

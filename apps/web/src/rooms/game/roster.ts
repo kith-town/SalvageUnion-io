@@ -1,7 +1,8 @@
 import { GAME_MAX_DESCRIPTION } from 'game-domain/schemas/gamePlan'
-import type { UnitParcel } from '../handoff'
+import type { ParcelSeat, UnitParcel } from '../handoff'
 import { parcelUnit } from '../leases'
 import { RoomRefusal } from '../refusal'
+import { goingHome, relinked } from './hiding'
 import { noteLeft } from './rejoin'
 import type { GameRow, GameStore, Member, UnitRow } from './store'
 import type { GameUnits } from './units'
@@ -250,6 +251,16 @@ export class GameRoster {
       if (actor !== userId) noteLeft(this.store, userId, { moved, kept }, at)
       return moved
     })
+  }
+
+  /** What goes to each member's Training Bay while the Game is hidden (`./hiding.ts`). */
+  goingHome(at: number): Map<string, string[]> {
+    return goingHome(this.store, cameWithGame, at)
+  }
+
+  /** The Game shows again, everybody's units back; answers the seats their pilots had. */
+  shownAgain(): Record<string, ParcelSeat> {
+    return relinked(this.store, this.units)
   }
 
   /**

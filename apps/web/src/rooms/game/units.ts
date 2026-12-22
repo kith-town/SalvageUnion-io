@@ -49,7 +49,7 @@ export function unitName(unit: Pick<UnitRow, 'kind' | 'body'>): string | null {
 
 const UNASSIGNED = 'That entity is unassigned — it must be assigned before it can be edited'
 const NOT_YOURS = 'You cannot edit another player’s entity'
-const LEAVING = 'That is on its way somewhere else; try again in a moment'
+export const LEAVING = 'That is on its way somewhere else; try again in a moment'
 const SERVER_ONLY = 'That change can only come from the Campaign itself'
 /**
  * Op sources only the room writes: a proposal (`propose`) and an assignment

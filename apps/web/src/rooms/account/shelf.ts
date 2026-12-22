@@ -4,7 +4,7 @@ import { CROSS_CONTAINER_REFUSAL, endsMatchType, isSlotted } from 'game-domain/l
 import type { StoredOp, UnitRow } from '../game/store'
 import { fromJson, GameStore } from '../game/store'
 import type { SubmitResult } from '../game/units'
-import { crawlerHasSlot, GameUnits, parseUnitBody } from '../game/units'
+import { crawlerHasSlot, GameUnits, LEAVING, parseUnitBody } from '../game/units'
 import type { ApplyOp, OpInput } from '../ops'
 import { unitTotals } from '../publish'
 import { RoomRefusal } from '../refusal'
@@ -18,7 +18,6 @@ import type { RoomSql } from '../sql'
  */
 
 const NOT_YOURS = 'That is not your Training Bay'
-const LEAVING = 'That is on its way somewhere else; try again in a moment'
 
 /** The op-less tables an account room keeps. */
 export const SHELF_RECORDS = ['patterns', 'encounters', 'npcTray'] as const

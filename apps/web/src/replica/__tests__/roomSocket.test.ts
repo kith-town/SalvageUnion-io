@@ -18,12 +18,11 @@ import {
   openRoomsNow,
   useCutOff
 } from '../line'
+import { gameGone, holdGames } from '../myGames'
 import { gameScope, getView, hold } from '../replica'
 import {
   beforeReopening,
   foldRoomMessage,
-  gameGone,
-  holdGames,
   onRoomOpen,
   onRoomRefused,
   openRoom,

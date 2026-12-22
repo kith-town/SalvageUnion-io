@@ -46,6 +46,7 @@ import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'
 import { gameCall } from './gameCalls'
 import { bindLinkedChannel } from './kith'
+import { isAway } from './kithAway'
 import { gameFor, keepSeatAnswer } from './kithSeats'
 import type { Named } from './people'
 import { named, outwardName } from './people'
@@ -463,6 +464,8 @@ export async function seat(
     await seatedThere(person)
     return answer
   }
+  // Not a refusal, which Kith would keep: asked again, once the Game shows.
+  if (await isAway(deps.db, game.gameId)) throw new Error('That Campaign is hidden just now')
   // A removal the Mediator made here holds: only the Game's own invite brings them back.
   const removed = await deps.db
     .prepare('select 1 from kith_seat_removals where game_id = ?1 and discord_id = ?2')

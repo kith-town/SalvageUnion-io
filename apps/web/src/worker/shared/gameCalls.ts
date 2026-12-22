@@ -27,7 +27,6 @@ import { pilotLabelOf } from 'game-domain/pilotLabel'
 import type { GamePlan } from 'game-domain/schemas/gamePlan'
 import { relayClient } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
-import type { GameActAnswer, GameActArgs, GameActName, GameActResult } from '../../rooms/game/acts'
 import type { GameRead, Profile } from '../../rooms/game/roster'
 import { templateList } from '../../rooms/game/template'
 import type { HomeAddress, UnitHome } from '../../rooms/handoff'
@@ -41,11 +40,13 @@ import { CALL_ARGS } from './gameCallArgs'
 import { gameOfInvite, gamesOf, memberAccountNames, membershipOf } from './games'
 import type { KithIntent } from './kith'
 import { answerKith, hideKith, kithCharacter, kithTable, linkKith } from './kith'
+import * as kithAway from './kithAway'
 import { noteKithRemoval, seatOnKith } from './kithSeats'
 import { bindablePlaces, bindHere, bindPicked, launchAnswer } from './launchBinding'
 import type { Named } from './people'
 import { outwardName } from './people'
 import { bringBack } from './rejoin'
+import { act, findUnit, homeOf } from './unitHomes'
 
 /** A player's account room, as these calls use it. */
 type AccountStub = UnitHome & {
@@ -53,6 +54,7 @@ type AccountStub = UnitHome & {
   profile(actor: string): Promise<Profile | null>
   joinedGame(gameId: string): Promise<void>
   leftGame(gameId: string): Promise<void>
+  gamesChanged(): Promise<void>
 }
 
 /** Everything a call reaches: the shared database, the rooms, the bot, a fresh id. */
@@ -72,20 +74,8 @@ export type CallDeps = {
 }
 
 /** `person` is who the rooms name them as; `discordId`, who Discord and Kith.town do (`./people.ts`). */
-type Caller = Named & { accountId: string }
+export type Caller = Named & { accountId: string }
 type Call = (who: Caller, args: never, deps: CallDeps) => Promise<unknown>
-
-/** An act's value, or its refusal thrown for the answer. */
-async function act<N extends GameActName>(
-  room: GameRoomStub,
-  actor: string,
-  name: N,
-  args: GameActArgs<N>
-): Promise<GameActResult<N>> {
-  const answer: GameActAnswer<GameActResult<N>> = await room.act(actor, name, args)
-  if (!answer.ok) throw new RoomRefusal(answer.refusal)
-  return answer.value
-}
 
 /** A Game as `games.listMine` and `games.get` answered it. */
 function gameView(read: GameRead) {
@@ -128,30 +118,6 @@ async function republished<T>(room: GameRoomStub, value: T): Promise<T> {
   return value
 }
 
-/** Where a unit the player may see lives, and whether they may write it; null when nowhere. */
-async function find(who: Caller, kind: EntityKind, id: string, deps: CallDeps) {
-  const shelved = await deps.account(who.person).unit(who.person, id)
-  if (shelved !== null && shelved.kind === kind) {
-    return { home: { kind: 'account', userId: who.person } as HomeAddress, mayEdit: true }
-  }
-  for (const { gameId } of await gamesOf(deps.db, who.person)) {
-    const room = deps.game(gameId)
-    const unit = (await act(room, who.person, 'units', undefined as never)).find(
-      u => u.id === id && u.kind === kind
-    )
-    if (unit === undefined) continue
-    const runsTable = (await act(room, who.person, 'read', undefined as never))?.tableRunner
-    const mayEdit = unit.ownerId === who.person || (kind === 'crawler' && runsTable === true)
-    return { home: { kind: 'game', gameId } as HomeAddress, mayEdit }
-  }
-  return null
-}
-
-const homeOf = (address: HomeAddress, deps: CallDeps): UnitHome =>
-  address.kind === 'game'
-    ? (deps.game(address.gameId) as unknown as UnitHome)
-    : deps.account(address.userId)
-
 /** Who a roll card says rolled: the pilot, when the player may see it there, else the player. */
 async function rollerName(
   who: Caller,
@@ -186,6 +152,8 @@ const CALLS = {
     )
     return reads.flatMap(read => (read === null ? [] : [gameView(read)]))
   },
+  'games.memberships': async (who: Caller, _: object, deps: CallDeps) =>
+    kithAway.membershipsOf(deps.db, who.person),
   /**
    * The caller's Games with a session running: a Reference page's session bar
    * holds no socket. Each says whose door it is (r3 H3): the caller mediates,
@@ -250,12 +218,14 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
+    const tellKith = await kithAway.whenGone(deps, who, a.gameId)
     const answer = await room.disband(
       who.person,
       a.dropTemplateUnits === true ? { dropTemplateUnits: true } : {}
     )
     if (!answer.ok) throw new RoomRefusal(answer.refusal)
-    return republished(room, null)
+    await republished(room, null)
+    return tellKith()
   },
   'games.setMediator': async (
     who: Caller,
@@ -367,6 +337,7 @@ const CALLS = {
     if (kind === 'joined')
       await bringBack(room, deps.account(who.person), gameId, who.person, deps.newId)
     const done = await republished(room, { kind, gameId })
+    await kithAway.broughtIn(deps, gameId)
     if (deps.fromKith !== true) {
       await noteKithRemoval(deps.db, gameId, who.discordId, false)
       // A new player only: a member (the Mediator too) opening the link again sends nothing.
@@ -423,7 +394,7 @@ const CALLS = {
     return null
   },
   'entities.locate': async (who: Caller, a: { kind: EntityKind; id: string }, deps: CallDeps) => {
-    const found = await find(who, a.kind, a.id, deps)
+    const found = await findUnit(who, a.kind, a.id, deps)
     if (found === null) return null
     return {
       id: a.id,
@@ -437,7 +408,7 @@ const CALLS = {
     a: { kind: EntityKind; appId: string; gameId: string | null },
     deps: CallDeps
   ) => {
-    const found = await find(who, a.kind, a.appId, deps)
+    const found = await findUnit(who, a.kind, a.appId, deps)
     if (found === null) throw new RoomRefusal('That build could not be found')
     const to: HomeAddress =
       a.gameId === null
@@ -591,8 +562,13 @@ export async function gameCall(
   ) => Promise<unknown>
   const parsed = CALL_ARGS[name as GameCallName].safeParse(args ?? {})
   if (!parsed.success) return { ok: false, refusal: 'Not what that call takes' }
+  const { gameId } = parsed.data as { gameId?: string | null }
+  const hidden = await kithAway.awayAnswer(deps.db, name, gameId)
+  if (hidden !== null) return hidden
   try {
-    return { ok: true, value: await call(who, parsed.data, deps) }
+    const value = await call(who, parsed.data, deps)
+    if (kithAway.BRINGS_IN.has(name) && gameId) await kithAway.broughtIn(deps, gameId)
+    return { ok: true, value }
   } catch (error) {
     if (error instanceof RoomRefusal) return { ok: false, refusal: error.message }
     throw error

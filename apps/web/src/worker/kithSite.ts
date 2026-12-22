@@ -14,6 +14,7 @@ import type {
   KithSite as KithSiteContract,
   Seated,
   SeatedInput,
+  ShownInput,
   SiteAccount
 } from 'kithtown/kith/worker'
 import { kithNames, kithSiteAnswer } from 'kithtown/kith/worker'
@@ -22,6 +23,7 @@ import type { GameRoomStub } from './roomStubs'
 import { rooms } from './roomStubs'
 import type { SharedDb } from './shared/db'
 import type { CallDeps } from './shared/gameCalls'
+import { closeIfAway, shown } from './shared/kithAway'
 import type { AdoptInput, Provisioned, ProvisionInput, SeatInput } from './shared/kithSite'
 
 /** What Kith sends: its older names for the person (`aliases`) only from a Kith that sends them. */
@@ -40,9 +42,7 @@ const ACCOUNT_PAGE = 'https://salvageunion.io/account/'
 /** @public Loaded by workerd: Kith's binding names it as its `entrypoint`. */
 export class KithSite
   extends WorkerEntrypoint<KithSiteEnv, { caller?: string }>
-  // `shown` (a campaign hidden with its GM's switched off Kith account) is not taken yet:
-  // Kith asks again later until it is.
-  implements Omit<KithSiteContract<Provisioned>, 'shown'>
+  implements KithSiteContract<Provisioned>
 {
   /**
    * Make the Mediator's account, Game and its Kith link here for a Kith table,
@@ -50,9 +50,10 @@ export class KithSite
    * is logged here and reaches Kith as a bare failure, its text kept back.
    */
   provision(input: FromKith<ProvisionInput>): Promise<KithSiteAnswer> {
-    return kithSiteAnswer(this.ctx.props, 'provision', async () =>
-      provision(input, depsOf(this.env))
-    )
+    return kithSiteAnswer(this.ctx.props, 'provision', async () => {
+      const deps = depsOf(this.env)
+      return linkedNow(deps, await provision(input, deps))
+    })
   }
 
   /**
@@ -60,7 +61,10 @@ export class KithSite
    * back-port), once its Mediator has signed in to Kith. Answered as `provision` is.
    */
   adopt(input: FromKith<AdoptInput>): Promise<KithSiteAnswer> {
-    return kithSiteAnswer(this.ctx.props, 'adopt', () => adopt(input, depsOf(this.env)))
+    return kithSiteAnswer(this.ctx.props, 'adopt', async () => {
+      const deps = depsOf(this.env)
+      return linkedNow(deps, await adopt(input, deps))
+    })
   }
 
   /**
@@ -91,6 +95,18 @@ export class KithSite
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return seated(this.env.SHARED, d1Sql(this.env.SHARED), input)
   }
+
+  /** Hide the Games linked to a Kith campaign, or show them again, as Kith does (`shared/kithAway.ts`). */
+  async shown(input: ShownInput): Promise<{ ok: true }> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return shown(input, depsOf(this.env))
+  }
+}
+
+/** A Game just linked to a campaign Kith hid meanwhile is hidden with it. */
+async function linkedNow(deps: Parameters<typeof closeIfAway>[0], made: Provisioned) {
+  await closeIfAway(deps, made.gameId)
+  return made
 }
 
 /** What provisioning reaches here. Outside the class: RPC answers every method on it. */

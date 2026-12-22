@@ -103,3 +103,24 @@ one Kith refused is not asked on every view. A join here always asks, and
 clears what was kept before. Rows from before `kith_seat_asks` existed are
 none: a player seated at their join who left the Kith table before then is
 seated once more the next time they open the Game.
+
+9. **Hidden with Kith's.** Deleting a Kith.town account switches it off, and
+the campaigns only that person runs are hidden there until they sign in to
+Kith.town again (Jrvs, 2026-12-22: "The game sites lose their campaigns, but
+none of the individual accounts"). Kith tells this site (`KithSite.shown`,
+asked again until it answers) and the Games linked to that campaign are hidden
+here too (`kith_away`, `migrations/0023_kith_away.sql`;
+`worker/shared/kithAway.ts`): no list, page, invite, socket or bot answer
+shows them, and each player's own pilots and mechs go to their Training Bay,
+by the handoff every move makes. Nothing is erased: the crawler, NPCs, a
+template's own units, the log and the roster wait in the room, exports and backups still hold
+them, and when the campaign shows again the units still in the Training Bay go
+back, linked and seated as they were, without a line in the feed; one that can't come
+just then keeps the Game hidden until Kith asks again. What a player wrote
+offline follows its unit to the Training Bay and back, or waits until it is
+known where that is. Its Mediator is told on Campaigns how many are hidden, and
+where to sign in, and may still delete one.
+And the other way: a Game its Mediator deletes here is told to Kith
+(`tellKithGone`, `siteCampaignGone`), which removes its campaign if it never
+met and otherwise asks its GM whether to conclude it (Jrvs, 2026-12-22). It is
+tried twice; a miss leaves Kith's campaign, to conclude there.

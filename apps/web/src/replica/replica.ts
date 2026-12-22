@@ -368,6 +368,16 @@ export function holderOf(table: Table, id: string): string | null | undefined {
   return h.owner
 }
 
+/** Whether the account room serves this row: in the Training Bay, whatever Game it was in. */
+export function inTrainingBay(table: Table, id: string): boolean {
+  return tableOf(table).get(id)?.scopes.has('account') === true
+}
+
+/** Whether any room serves this row, or this tab wrote it: false once each has let it go. */
+export function isHeld(table: Table, id: string): boolean {
+  return tableOf(table).has(id)
+}
+
 /** The unit's `headSeq` as last served, for an op's `baseSeq` (ADR-063). */
 export function headSeqOf(table: Table, id: string): number | undefined {
   return tableOf(table).get(id)?.headSeq

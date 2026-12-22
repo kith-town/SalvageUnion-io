@@ -19,7 +19,10 @@ const closed: string[] = []
 
 // Captured before anything is mocked: the stand-in keeps every other export.
 const realRoomSocket = { ...(await import('../roomSocket')) }
+/** The Games hidden with their Kith.town campaign. */
+let away: { gameId: string; hidden: boolean }[] = []
 const serverMocks = await installServerMocks({
+  call: name => (name === 'games.memberships' ? away : undefined),
   authReact: {
     useMyPerson: () => person,
     sessionLapsed: async () => {
@@ -48,6 +51,7 @@ const serverMocks = await installServerMocks({
   }
 })
 const { RoomFeed } = await import('../RoomFeed')
+const { gameGone, gamesShown } = await import('../myGames')
 
 afterAll(() => {
   serverMocks.restore()
@@ -78,6 +82,27 @@ describe('RoomFeed', () => {
     games('g2')
     act(() => rerender(<RoomFeed />))
     expect(closed).toEqual([gameSocketPath('g1')])
+    unmount()
+  })
+
+  test('writes waiting for a hidden Campaign are not let go; one left is (kith.md §9)', async () => {
+    away = [
+      { gameId: 'g1', hidden: true },
+      { gameId: 'g2', hidden: false },
+      // Shown again since the list was read.
+      { gameId: 'g4', hidden: false }
+    ]
+    games('g2')
+    let unmount = () => {}
+    await act(async () => {
+      unmount = render(<RoomFeed />).unmount
+    })
+    expect(gameGone('g1')).toBe(false)
+    expect(gameGone('g2')).toBe(false)
+    expect(gameGone('g3')).toBe(true)
+    expect(gameGone('g4')).toBe(false)
+    expect(gamesShown()).toEqual(['g2', 'g4'])
+    away = []
     unmount()
   })
 

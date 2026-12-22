@@ -7,6 +7,7 @@
 
 import type { InvitePreviewAnswer } from '../../lib/linkPreview/previewSummary'
 import type { SharedDb } from './db'
+import { notAway } from './kithAway'
 
 /** One member's place in a Game. */
 export type MembershipRow = {
@@ -20,13 +21,13 @@ export type MemberGame = { gameId: string; name: string; mediator: boolean }
 
 type MemberGameColumns = { game_id: string; name: string; mediator: number }
 
-/** Every Game an account belongs to, by name. */
+/** Every Game an account belongs to, by name: none hidden with its Kith.town campaign (`./kithAway.ts`), as below. */
 export async function gamesOf(db: SharedDb, discordId: string): Promise<MemberGame[]> {
   const { results } = await db
     .prepare(
       `select g.game_id, g.name, m.mediator from memberships m
        join games g on g.game_id = m.game_id
-       where m.discord_id = ?1 order by g.name`
+       where m.discord_id = ?1 and ${notAway('g.game_id')} order by g.name`
     )
     .bind(discordId)
     .all<MemberGameColumns>()
@@ -63,10 +64,13 @@ export async function playerGameIds(
 export async function membershipOf(
   db: SharedDb,
   gameId: string,
-  discordId: string
+  discordId: string,
+  /** `hidden`: in a hidden Game too, for what it still holds (its channel). */
+  opts: { hidden?: true } = {}
 ): Promise<MembershipRow | null> {
   const row = await db
-    .prepare('select mediator from memberships where game_id = ?1 and discord_id = ?2')
+    .prepare(`select mediator from memberships
+       where game_id = ?1 and discord_id = ?2 ${opts.hidden ? '' : `and ${notAway('?1')}`}`)
     .bind(gameId, discordId)
     .first<{ mediator: number }>()
   return row === null ? null : { gameId, discordId, mediator: row.mediator === 1 }
@@ -98,7 +102,7 @@ export async function memberAccountNames(
 /** The Game an invite code joins, or null for a code that is no Game's now. */
 export async function gameOfInvite(db: SharedDb, code: string): Promise<string | null> {
   const row = await db
-    .prepare('select game_id from invites where code = ?1')
+    .prepare(`select game_id from invites where code = ?1 and ${notAway('invites.game_id')}`)
     .bind(code)
     .first<{ game_id: string }>()
   return row?.game_id ?? null
@@ -115,7 +119,7 @@ export async function invitePreview(
   const row = await db
     .prepare(
       `select g.name, g.mediated_by, g.description from invites i join games g on g.game_id = i.game_id
-       where i.code = ?1`
+       where i.code = ?1 and ${notAway('i.game_id')}`
     )
     .bind(code.trim().toUpperCase())
     .first<{ name: string; mediated_by: string | null; description: string | null }>()

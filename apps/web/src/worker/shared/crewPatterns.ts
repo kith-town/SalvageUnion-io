@@ -7,6 +7,7 @@
 
 import type { SharedDb } from './db'
 import { parseJson } from './db'
+import { notAway } from './kithAway'
 
 /** One pattern a crewmate shared, as the patterns page's "My Game's crew" draws it. */
 export type CrewPattern = {
@@ -32,7 +33,7 @@ export async function crewPatternsFor(db: SharedDb, discordId: string): Promise<
       `select c.app_id, c.body, c.made_by, c.game_id, g.name as game_name from crew_patterns c
        join memberships m on m.game_id = c.game_id and m.discord_id = ?1
        join games g on g.game_id = c.game_id
-       where c.owner_id != ?1
+       where c.owner_id != ?1 and ${notAway('c.game_id')}
        order by g.name, c.shared_at desc`
     )
     .bind(discordId)

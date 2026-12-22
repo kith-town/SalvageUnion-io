@@ -63,6 +63,7 @@ const IN_DOWNTIME = { running: true, stepIndex: 2, completedBy: [], upkeepSpent:
 
 /** No channel bound anywhere, and no crew: what most tests need answered. */
 const QUIET = {
+  'games.memberships': [],
   'channelBindings.mine': { personal: null, games: [] },
   'games.listing': {
     pilots: [],
@@ -128,6 +129,24 @@ const card = (name: string) => {
 }
 
 describe('the Play landing', () => {
+  test('says how many Campaigns are hidden with their Kith.town campaign, and where to bring them back', async () => {
+    answerReads({
+      'games.listMine': [],
+      'downtime.state': IN_DOWNTIME,
+      ...QUIET,
+      'games.memberships': [
+        { gameId: 'land-g1', mediator: true, hidden: true },
+        { gameId: 'land-g2', mediator: false, hidden: true },
+        { gameId: 'land-g3', mediator: true, hidden: false }
+      ]
+    })
+    await renderAs('live')
+    expect(screen.getByRole('status').textContent).toContain('1 Campaign is hidden')
+    expect(screen.getByRole('link', { name: 'Sign in to Kith.town' }).getAttribute('href')).toBe(
+      'https://kith.town/sign-in/'
+    )
+  })
+
   test('signed out, it is Play’s front door: the pitch with its sign-in, the Starter Set crew as one Ledger, and nothing asked of the server', async () => {
     answerReads({})
     await renderAs('signedOut')
@@ -624,6 +643,7 @@ describe('the Play landing', () => {
 
   test('a line that drops leaves New Campaign open, with the name typed', async () => {
     answerReads({
+      'games.memberships': [],
       'games.listMine': [],
       'channelBindings.mine': { games: [] },
       'templates.list': []
@@ -638,7 +658,7 @@ describe('the Play landing', () => {
   })
 
   test('and Join with a link, with what was pasted', async () => {
-    answerReads({ 'games.listMine': [], 'channelBindings.mine': { games: [] } })
+    answerReads({ ...QUIET, 'games.listMine': [] })
     const { to } = await renderAs('live')
     fireEvent.click(screen.getByRole('button', { name: 'Join with a link' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'Invite link' }), {

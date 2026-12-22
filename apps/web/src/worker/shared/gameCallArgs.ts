@@ -17,6 +17,7 @@ const KIND = z.enum(ENTITY_KINDS)
  */
 export const CALL_ARGS = {
   'games.listMine': z.object({}),
+  'games.memberships': z.object({}),
   'games.liveSessions': z.object({}),
   'games.get': GAME,
   'games.names': GAME,
