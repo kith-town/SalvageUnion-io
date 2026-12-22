@@ -7,6 +7,7 @@
  */
 
 import { privacyBasics } from 'kithtown/core/privacy'
+import { KITH_ACCOUNT } from 'kithtown/kith/core'
 import { InlineRef, Slab } from '../../components/index'
 import { space } from '../../design/tokens'
 import { appPath } from '../../lib/appBase'
@@ -28,7 +29,7 @@ const LAST_UPDATED = '17 December 2026'
 const BASICS = privacyBasics({
   site: 'SalvageUnion.io',
   contact: 'admin@salvageunion.io',
-  signIn: 'kith'
+  signIn: KITH_ACCOUNT
 })
 
 /** The page's h2s, in order: its "On this page" rail. */

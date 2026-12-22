@@ -1,6 +1,6 @@
 import type { DurableObject } from 'cloudflare:workers'
 import type { WebSocket as RoomSocket } from '@cloudflare/workers-types'
-import { isHere, presentMembers } from 'kithtown/worker/rooms'
+import { isHere, presentMembers } from 'kithtown/kith/worker/rooms'
 import type { ServerMessage } from '../rooms/protocol'
 import { ROOM_GONE } from '../rooms/protocol'
 

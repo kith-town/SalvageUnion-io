@@ -12,8 +12,8 @@
  * Every Game's page says it is powered by kith.town (Jrvs, Dec 15), linked or not.
  */
 
-import type { CampaignCardAnswerDetail } from 'kithtown/ui/react/campaign-card'
-import { CampaignCard, memberCampaign } from 'kithtown/ui/react/campaign-card'
+import type { CampaignCardAnswerDetail } from 'kithtown/kith/ui/react/campaign-card'
+import { CampaignCard, memberCampaign } from 'kithtown/kith/ui/react/campaign-card'
 import { useCallback, useEffect, useState } from 'react'
 import { FieldError } from '../../components/app'
 import { Button, InlineRef, SlabSection, Text } from '../../components/index'
@@ -28,7 +28,7 @@ const KITH_HOME = 'https://kith.town/'
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
 function define(): Promise<unknown> {
-  return import('kithtown/ui/campaign-card').catch(() => undefined)
+  return import('kithtown/kith/ui/campaign-card').catch(() => undefined)
 }
 
 export function GameKith({

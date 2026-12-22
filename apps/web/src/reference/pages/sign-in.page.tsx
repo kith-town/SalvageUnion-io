@@ -6,7 +6,7 @@
  * Never indexed.
  */
 
-import type { SignInView } from 'kithtown/ui/react/sign-in'
+import type { SignInView } from 'kithtown/kith/ui/react/sign-in'
 import { space } from '../../design/tokens'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'

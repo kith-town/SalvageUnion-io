@@ -10,7 +10,7 @@
  * hard rule 1.
  */
 
-import { breadcrumbList, speculationRules } from 'kithtown/astro/head'
+import { breadcrumbList, speculationRules } from 'kithtown/astro/head-tags'
 import type { CSSProperties, ReactNode } from 'react'
 import { createElement } from 'react'
 import { Footer, SkipLink } from '../../components/app'

@@ -6,7 +6,7 @@
 
 import type { KithBinding } from 'kithtown/client'
 import { KithError } from 'kithtown/client'
-import { isKithPerson, siteGateway } from 'kithtown/worker/kith'
+import { isKithPerson, siteGateway } from 'kithtown/kith/worker'
 import type { SharedDb } from './db'
 
 /**

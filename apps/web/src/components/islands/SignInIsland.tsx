@@ -1,5 +1,5 @@
-import type { SignInView } from 'kithtown/ui/react/sign-in'
-import { SignIn } from 'kithtown/ui/react/sign-in'
+import type { SignInView } from 'kithtown/kith/ui/react/sign-in'
+import { SignIn } from 'kithtown/kith/ui/react/sign-in'
 import { AUTH_PATHS, KITH, SIGN_IN_PAGES, SITE_HOST } from '../../lib/auth/paths'
 
 /** Every way in, in order: the kit's `methods`. */

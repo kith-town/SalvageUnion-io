@@ -18,20 +18,14 @@
  * is answered as it is. A Mediator can still make a Game here alone: nothing here runs
  * unless Kith asks.
  */
-import {
-  accountById,
-  accountForPerson,
-  accountIdOfPerson,
-  personOfAccount
-} from 'kithtown/worker/auth'
-import type { Sql } from 'kithtown/worker/d1'
+
 import type {
   AdoptInput,
   ProvisionInput,
   Seated,
   SeatedInput,
   SeatInput
-} from 'kithtown/worker/kith'
+} from 'kithtown/kith/worker'
 import {
   adoptInput,
   kithNames,
@@ -39,7 +33,14 @@ import {
   ProvisionRefusal,
   provisionInput,
   seatedOf
-} from 'kithtown/worker/kith'
+} from 'kithtown/kith/worker'
+import {
+  accountById,
+  accountForPerson,
+  accountIdOfPerson,
+  personOfAccount
+} from 'kithtown/worker/auth'
+import type { Sql } from 'kithtown/worker/d1'
 import { HAND_OFF } from '../auth'
 import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'

@@ -1,4 +1,4 @@
-import { migrateRoom as migrate } from 'kithtown/worker/rooms'
+import { migrateRoom as migrate } from 'kithtown/kith/worker/rooms'
 import {
   crawlerFixture,
   mechFixture,
