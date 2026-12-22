@@ -26,7 +26,7 @@ describe('what a player is told when an assignment leaves them', () => {
     ])
   })
 
-  test('nothing for what was never theirs, what is still theirs, or what left the Game', () => {
+  test('nothing for what was never theirs, what is still theirs, or what left the Campaign', () => {
     expect(assignmentNotices([held('u-other')], [held(null)], 'u-me')).toEqual([])
     expect(assignmentNotices([held('u-me')], [held('u-me')], 'u-me')).toEqual([])
     expect(assignmentNotices([held('u-me')], [], 'u-me')).toEqual([])

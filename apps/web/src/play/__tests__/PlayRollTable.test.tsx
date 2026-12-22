@@ -178,7 +178,7 @@ describe('rolling a standard table', () => {
     expect(queued).toEqual([])
   })
 
-  test('the result is reported to the consumer (the Game log) with its label folded in', async () => {
+  test('the result is reported to the consumer (the Campaign log) with its label folded in', async () => {
     const reported: Array<[string, string]> = []
     queued = [20]
     render(

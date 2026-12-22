@@ -68,7 +68,7 @@ describe('the table’s events', () => {
     const [event] = act(MEDIATOR, 'setMediator', { userId: PLAYER, mediator: true })
     expect(event).toMatchObject({
       kind: 'role',
-      text: 'Player now mediates this Game',
+      text: 'Player now mediates this Campaign',
       actorId: MEDIATOR,
       about: PLAYER
     })
@@ -93,20 +93,20 @@ describe('the table’s events', () => {
     act(MEDIATOR, 'session.start', undefined as never, AT + 1)
     act(MEDIATOR, 'setMediator', { userId: PLAYER, mediator: true }, AT + 2)
     expect(texts()).toContain('Med started the group session')
-    expect(texts()).toContain('Player now mediates this Game')
+    expect(texts()).toContain('Player now mediates this Campaign')
   })
 
   test('the Feed names people, never their role: a member with no name by their place (r7 A6)', () => {
     const { act, texts, code, room } = seated()
     act(STRANGER, 'redeem', { code, profile: { displayName: null, avatarUrl: null } }, AT + 1)
     const place = room.store.members().findIndex(m => m.userId === STRANGER) + 1
-    expect(texts()[0]).toBe(`Player ${place} joined the Game`)
+    expect(texts()[0]).toBe(`Player ${place} joined the Campaign`)
     act(MEDIATOR, 'downtime.begin', undefined as never, AT + 2)
     expect(texts()[0]).toBe('Med began Downtime')
     act(MEDIATOR, 'scenes.setUpNow', { pilotId: 'p1' }, AT + 3)
     // Where the role is the news, it is said.
     act(MEDIATOR, 'setMediator', { userId: PLAYER, mediator: true }, AT + 4)
-    expect(texts()[0]).toBe('Player now mediates this Game')
+    expect(texts()[0]).toBe('Player now mediates this Campaign')
   })
 
   test('a line written under a role reads under the name its person has now (r7 A6)', () => {
@@ -303,7 +303,7 @@ describe('the table’s events', () => {
     act(MEDIATOR, 'session.end', undefined as never, AT + 7)
     act(STRANGER, 'redeem', { code, profile: { displayName: 'Nell', avatarUrl: null } }, AT + 8)
     expect(texts()).toEqual([
-      'Nell joined the Game',
+      'Nell joined the Campaign',
       // Left resolving when the session ended, with nothing to apply: no line (r7 A5).
       'Med ended the group session',
       'Player accepted: p1 AP → 2',
@@ -723,9 +723,9 @@ describe('the table’s events', () => {
   test('a member removed is a line for the table, as their joining was (r3 A4)', () => {
     const { room, texts } = seated()
     const told = room.events.removed('d-org', PLAYER, AT + 1)
-    expect(told).toMatchObject({ kind: 'leave', text: 'Player was removed from the Game' })
+    expect(told).toMatchObject({ kind: 'leave', text: 'Player was removed from the Campaign' })
     expect(isMirrored(told)).toBe(true)
-    expect(texts(MEDIATOR)).toEqual(['Player was removed from the Game'])
+    expect(texts(MEDIATOR)).toEqual(['Player was removed from the Campaign'])
   })
 
   test('Up now clears when the session ends and when Downtime begins (r2 E1)', () => {

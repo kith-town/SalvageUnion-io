@@ -207,11 +207,11 @@ describe("the crawler's Storage Bay", () => {
   })
 
   test("a crawler the viewer may not write closes Load with the lock's reason", async () => {
-    const { cargo } = cargoWith({ locked: "Only the Mediator moves the Game's crawler cargo." })
+    const { cargo } = cargoWith({ locked: "Only the Mediator moves the Campaign's crawler cargo." })
     const tile = await renderLot({ lot: scrap, side: 'crawler', cargo })
     const load = tile.getByRole('button', { name: 'Load T2 Scrap' }) as HTMLButtonElement
     expect(load.disabled).toBe(true)
-    expect(load.title).toBe("Only the Mediator moves the Game's crawler cargo.")
+    expect(load.title).toBe("Only the Mediator moves the Campaign's crawler cargo.")
   })
 
   test('Unstow drops it from the bay', async () => {

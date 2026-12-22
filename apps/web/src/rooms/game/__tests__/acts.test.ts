@@ -19,7 +19,7 @@ function roll(description: string) {
 }
 
 describe('acts by name', () => {
-  test('the room names the Game and the time, not the caller', () => {
+  test('the room names the Campaign and the time, not the caller', () => {
     const { room } = emptyRoom()
     const at = AT + 7
     const made = runAct({ room, actor: PLAYER, gameId: 'g-own', at }, 'create', {
@@ -37,12 +37,14 @@ describe('acts by name', () => {
     const c = { room, actor: STRANGER, gameId: 'g1', at: AT }
     expect(runAct(c, 'downtime.begin', undefined as never)).toEqual({
       ok: false,
-      refusal: 'Not a member of this Game'
+      refusal: 'Not a member of this Campaign'
     })
     expect(() =>
       runAct(c, 'seats.setRange' as never, { pilotId: 'nope', range: 'Orbit' } as never)
     ).toThrow()
-    expect(() => runAct(c, 'toString' as never, undefined as never)).toThrow('No Game act named')
+    expect(() => runAct(c, 'toString' as never, undefined as never)).toThrow(
+      'No Campaign act named'
+    )
   })
 
   test('the bot sees the actor’s own units and the primary crawler, with whose they are', () => {
@@ -69,9 +71,9 @@ describe('server-only op sources', () => {
     const { room } = table()
     room.units.create(PLAYER, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT })
     const forged = op('p1', { currentHP: 1 }, { id: 'forged', source: 'mediator-proposal' })
-    expect(() => room.units.submit(PLAYER, [forged])).toThrow('only come from the Game')
+    expect(() => room.units.submit(PLAYER, [forged])).toThrow('only come from the Campaign')
     expect(() => room.units.submit(PLAYER, [{ ...forged, source: 'ownership' }])).toThrow(
-      'only come from the Game'
+      'only come from the Campaign'
     )
     expect(room.proposals.sent(MEDIATOR)).toEqual([])
 

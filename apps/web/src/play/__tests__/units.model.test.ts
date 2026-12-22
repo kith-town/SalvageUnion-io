@@ -22,7 +22,7 @@ describe('unitLiveness (play.md §4)', () => {
     }
   })
 
-  test('the crawler: in solo Downtime, or always for the Mediator; never a player’s in a Game', () => {
+  test('the crawler: in solo Downtime, or always for the Mediator; never a player’s in a Campaign', () => {
     const at = (solo: boolean, mediator: boolean, situation: 'onFoot' | 'downtime') =>
       unitLiveness({ situation, solo, mediator, ...ALL_HELD }).crawler
     expect(at(true, false, 'downtime')).toBe(true)

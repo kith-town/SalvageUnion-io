@@ -121,7 +121,7 @@ describe('who may read a pattern', () => {
     expect(room.sharing.countBuild('gone', PLAYER, AT)).toBe(false)
   })
 
-  test('a Game must be named, and the pattern must be there', () => {
+  test('a Campaign must be named, and the pattern must be there', () => {
     const room = shelf()
     room.sharing.putRecord(PLAYER, 'patterns', pattern('pat1'), AT)
     expect(() => room.sharing.setPatternVisibility(PLAYER, 'pat1', 'game', null, AT)).toThrow(

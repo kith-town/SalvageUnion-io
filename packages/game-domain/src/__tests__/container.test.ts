@@ -4,7 +4,7 @@ import { containerOf, moveTo, sameContainer } from '../container'
 /** The container resolver (ADR-030 §2). */
 
 describe('containerOf', () => {
-  test('a gameId names its Game', () => {
+  test('a gameId names its Campaign', () => {
     expect(containerOf({ gameId: 'g1' })).toEqual({ kind: 'game', gameId: 'g1' })
   })
 

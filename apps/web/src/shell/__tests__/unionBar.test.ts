@@ -20,7 +20,7 @@ describe('the shell’s Union bar', () => {
     expect(header?.getAttribute('style')).toContain('view-transition-name:nav')
   })
 
-  test('links its lockup and the Training Bay tab home under the base, Reference to the root, Games to Your Games', () => {
+  test('links its lockup and the Training Bay tab home under the base, Reference to the root, Campaigns to Your Campaigns', () => {
     const doc = bar()
     expect(doc.querySelector('.su-union-bar__brand')?.getAttribute('href')).toBe('/')
     // Vite puts the base in front of it.
@@ -86,7 +86,7 @@ function hereIn(html: string) {
  * (`markUnionRoute`): the right mode, tab and nav item from the first paint.
  */
 describe('the shell’s Union bar, marked for its route', () => {
-  test('on Your Games: the Games tab', () => {
+  test('on Your Campaigns: the Campaigns tab', () => {
     expect(hereIn(markUnionRoute(renderUnionBar(), '/campaigns/'))).toEqual({
       mode: 'play',
       current: ['Campaigns=true']
@@ -131,7 +131,7 @@ describe('the shell’s Union bar, marked for its route', () => {
     expect(markUnionRoute(marked, '/')).toBe(shell)
   })
   // MD3-17: the Games page loaded under the Training Bay's tab title.
-  test('titles the shell for the Games on a Games route, and leaves the rest', () => {
+  test('titles the shell for the Campaigns on a Campaigns route, and leaves the rest', () => {
     const titleOf = (html: string) => /<title>([^<]*)<\/title>/.exec(html)?.[1]
     const shell = renderShell()
     expect(titleOf(markUnionRoute(shell, '/campaigns/'))).toBe('Campaigns · SalvageUnion.io')

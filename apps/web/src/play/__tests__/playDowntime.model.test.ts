@@ -286,7 +286,7 @@ describe('the craft step: Process Nanites (False Flag p.66)', () => {
     ])
   })
 
-  test('in a Game a player reads that the Mediator processes them', () => {
+  test('in a Campaign a player reads that the Mediator processes them', () => {
     const [line] = plan({
       stepName: CRAFT,
       crawler: site('intact', 4),

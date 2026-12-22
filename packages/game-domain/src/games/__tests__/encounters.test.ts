@@ -123,7 +123,7 @@ describe('the order an encounter is fielded in (MD3-05)', () => {
   })
 })
 
-describe('what a Game keeps of a running encounter', () => {
+describe('what a Campaign keeps of a running encounter', () => {
   test('its name, a copy of its tables, its notes, and when it started', () => {
     const encounter: Encounter = {
       id: 'enc-1',

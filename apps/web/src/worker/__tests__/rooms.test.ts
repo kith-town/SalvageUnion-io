@@ -86,7 +86,7 @@ describe('an account room', () => {
     return room
   }
 
-  test('is its player’s from the start, so a Game can hand them a unit before they open it', () => {
+  test('is its player’s from the start, so a Campaign can hand them a unit before they open it', () => {
     const room = new AccountRoom(roomState([], 'd-rook') as never, {} as never)
     const body = pilotFixture({ id: 'p1', name: 'Pilot', callsign: 'p1', classRef: 'salvager' })
     expect(() => room.accept(parcel('d-rook', 'pilot', 'p1', body), 'd-rook', 1)).not.toThrow()
@@ -207,7 +207,7 @@ describe('an account room', () => {
   })
 })
 
-describe('a Game room’s socket', () => {
+describe('a Campaign room’s socket', () => {
   const received = (s: Sock) =>
     s.sent.map(m => JSON.parse(m) as { type: string; [key: string]: unknown })
   function seated() {
@@ -244,7 +244,7 @@ describe('a Game room’s socket', () => {
       ]
     })
 
-  test('an act that changes the Game sends every socket its snapshot', () => {
+  test('an act that changes the Campaign sends every socket its snapshot', () => {
     const { room, org, player } = seated()
     room.act('d-player', 'removeUnit', { unitId: 'p1' })
     expect(received(org)).toMatchObject([
@@ -275,7 +275,7 @@ describe('a Game room’s socket', () => {
     ])
   })
 
-  test('a Downtime step’s op sends the Game again, so its step reads as taken', () => {
+  test('a Downtime step’s op sends the Campaign again, so its step reads as taken', () => {
     const { room, org, player } = seated()
     room.webSocketMessage(player as never, batch('downtime:run:p1:0'))
     expect(received(org).map(m => m.type)).toEqual(['applied', 'snapshot'])
@@ -334,7 +334,7 @@ describe('a Game room’s socket', () => {
     }
   })
 
-  test('a member who leaves for good hears the Game emptied, and their socket closes for good', async () => {
+  test('a member who leaves for good hears the Campaign emptied, and their socket closes for good', async () => {
     const { room, org, player } = seated()
     await room.forget('d-player')
     expect(received(player)).toEqual([{ type: 'snapshot', units: [], records: {}, links: [] }])
@@ -361,7 +361,7 @@ describe('a Game room’s socket', () => {
     expect(running).toMatchObject({ ok: true, value: { name: 'Ambush', notes: '' } })
   })
 
-  test('an act is answered to its sender, and every socket hears the Game change', () => {
+  test('an act is answered to its sender, and every socket hears the Campaign change', () => {
     const { room, org, player } = seated()
     room.webSocketMessage(player as never, act('a-1', 'safety.showStop'))
     expect(received(player).map(m => m.type)).toEqual(['snapshot', 'answered'])
@@ -387,7 +387,7 @@ describe('a Game room’s socket', () => {
   })
 })
 
-describe('a Game room’s presence', () => {
+describe('a Campaign room’s presence', () => {
   test('a closing socket leaves, and everyone left hears who is here', () => {
     const watcher = sock('u9', 'watch')
     const rook = sock('u1', 'seat')
@@ -470,7 +470,7 @@ describe('serveGameSocket', () => {
     expect((await serveGameSocket(new Request('https://x/'), 'g1', env, signedIn)).status).toBe(426)
   })
 
-  test('refuses someone signed out, or outside the Game', async () => {
+  test('refuses someone signed out, or outside the Campaign', async () => {
     room({ _id: 'g1' })
     expect((await serveGameSocket(upgrade(), 'g1', env, async () => null)).status).toBe(403)
     room(null)
@@ -483,7 +483,7 @@ describe('serveGameSocket', () => {
     expect(res.status).toBe(403)
   })
 
-  test('hands a member to the Game’s room, saying who', async () => {
+  test('hands a member to the Campaign’s room, saying who', async () => {
     globalThis.Request = Request
     const seen = room({ _id: 'g1' })
     const res = await serveGameSocket(upgrade(), 'g1', env, signedIn)

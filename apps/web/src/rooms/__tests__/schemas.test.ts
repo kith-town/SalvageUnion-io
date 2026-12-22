@@ -21,7 +21,7 @@ describe('room schemas under the kit’s dump', () => {
     expect(Object.keys(dump.tables).length).toBeGreaterThan(0)
   })
 
-  test('a Game with a roster comes back whole in a fresh room', () => {
+  test('a Campaign with a roster comes back whole in a fresh room', () => {
     const { sql } = table()
     const dump = dumpRoom(sql)
     const fresh = bunSql()

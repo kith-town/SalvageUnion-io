@@ -17,7 +17,7 @@ describe('situationOf', () => {
 describe('soloMechOptions', () => {
   const links = [softLinkFixture('mech-to-pilot', 'buzzard', 'bonesaw')]
 
-  test('the shelf’s mechs, the assigned one first; a Game’s mechs are not offered', () => {
+  test('the shelf’s mechs, the assigned one first; a Campaign’s mechs are not offered', () => {
     const options = soloMechOptions(
       'bonesaw',
       [

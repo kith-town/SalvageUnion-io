@@ -10,14 +10,14 @@ export const activityCopy = messages({
   wentWrong: 'Something went wrong.',
   atTheTable: 'At the table',
   back: 'Back',
-  games: 'Games',
-  thisGame: 'This Game',
+  games: 'Campaigns',
+  thisGame: 'This Campaign',
   manageOnWeb: 'Manage on the web',
-  noGames: 'You are in no Game yet. Make one, or join with an invite, on the web.',
-  notInGame: 'You are not in this Game.',
+  noGames: 'You are in no Campaign yet. Make one, or join with an invite, on the web.',
+  notInGame: 'You are not in this Campaign.',
   here: 'Here',
-  nothingHere: 'No Game is played here yet. Ask your Mediator to run one here, or play solo.',
+  nothingHere: 'No Campaign is played here yet. Ask your Mediator to run one here, or play solo.',
   runHere: 'Run {name} here',
   runHereNote: 'Opens it for everyone who launches the Activity in this channel’s category.',
-  bindDidNotLand: 'That Game could not be run here. Try again.'
+  bindDidNotLand: 'That Campaign could not be run here. Try again.'
 })

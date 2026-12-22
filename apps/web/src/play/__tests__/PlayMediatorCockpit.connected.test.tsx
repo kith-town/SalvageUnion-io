@@ -299,18 +299,18 @@ const feedLines = () =>
     .map(li => li.textContent ?? '')
 
 describe('the bar', () => {
-  test('the Mediator stamp, the Game’s name, and LIVE "3 of 4 here"', async () => {
+  test('the Mediator stamp, the Campaign’s name, and LIVE "3 of 4 here"', async () => {
     await renderCockpit()
     const bar = within(screen.getByRole('banner'))
     expect(bar.getByRole('heading', { name: 'The Rust Belt Run' })).toBeTruthy()
     expect(bar.getByText('Mediator')).toBeTruthy()
     expect(bar.getByText('3 of 4 here')).toBeTruthy()
-    expect(bar.getByRole('button', { name: 'Game channel: where rolls post' })).toBeTruthy()
+    expect(bar.getByRole('button', { name: 'Campaign channel: where rolls post' })).toBeTruthy()
   })
 
   test('Begin Downtime asks once, then starts it for the whole table (r2 E2)', async () => {
     await renderCockpit()
-    const state = within(screen.getByRole('group', { name: 'Game state' }))
+    const state = within(screen.getByRole('group', { name: 'Campaign state' }))
     expect(state.getByRole('button', { name: 'Scene' }).getAttribute('aria-pressed')).toBe('true')
     await click(state.getByRole('button', { name: 'Begin Downtime' }))
     expect(names()).toEqual([])
@@ -328,7 +328,7 @@ describe('the bar', () => {
 
   test('running, it names the step; Scene ends it, asking first before the last step', async () => {
     await renderCockpit(downtimeAt(2))
-    const state = within(screen.getByRole('group', { name: 'Game state' }))
+    const state = within(screen.getByRole('group', { name: 'Campaign state' }))
     expect(state.getByRole('button', { name: 'Downtime · Step 3' })).toBeTruthy()
     await click(state.getByRole('button', { name: 'Scene' }))
     expect(names()).toEqual([])
@@ -958,7 +958,7 @@ describe('the Opposition', () => {
     expect(screen.queryByRole('button', { name: /^Propose 3 HP/ })).toBeNull()
   })
 
-  test('a unit’s actions, flattened; Use opens the NPC Action table, its roll lands on the Feed, the Game’s log and Discord', async () => {
+  test('a unit’s actions, flattened; Use opens the NPC Action table, its roll lands on the Feed, the Campaign’s log and Discord', async () => {
     await renderCockpit()
     await click(named('Strikebreaker’s actions'))
     const list = within(screen.getByRole('list', { name: 'Strikebreaker’s actions' }))
@@ -1041,7 +1041,7 @@ describe('the Opposition', () => {
     expect(postRoll).not.toHaveBeenCalled()
   })
 
-  test('Private rolls is remembered for the Game across a reload, and sits in the Rolls head (r2 B2)', async () => {
+  test('Private rolls is remembered for the Campaign across a reload, and sits in the Rolls head (r2 B2)', async () => {
     await renderCockpit()
     await click(named('Private rolls'))
     cleanup()
@@ -1060,7 +1060,7 @@ describe('the Opposition', () => {
     expect(named('Private rolls').getAttribute('aria-pressed')).toBe('false')
   })
 
-  test('a roll made before a reload is on the Feed from the Game’s log', async () => {
+  test('a roll made before a reload is on the Feed from the Campaign’s log', async () => {
     await renderCockpit({
       'changeLog.rolls': [
         {
@@ -1428,16 +1428,16 @@ describe('Downtime', () => {
 })
 
 describe('every Mediator capability is reachable here', () => {
-  test('the way back to the Game page is ⋯ › Game page', async () => {
+  test('the way back to the Campaign page is ⋯ › Campaign page', async () => {
     await renderCockpit()
     await click(named('More'))
-    expect(screen.getByRole('menuitem', { name: /Game page/ })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: /Campaign page/ })).toBeTruthy()
   })
 
-  test('the bar’s “‹ Game” goes back to the Game’s page (ADR-052 §6)', async () => {
+  test('the bar’s “‹ Campaign” goes back to the Campaign’s page (ADR-052 §6)', async () => {
     await renderCockpit()
     const bar = within(screen.getAllByRole('banner')[0] as HTMLElement)
-    expect(bar.getByRole('link', { name: 'Back to Game' }).getAttribute('href')).toBe(
+    expect(bar.getByRole('link', { name: 'Back to Campaign' }).getAttribute('href')).toBe(
       `/campaigns/${GAME}`
     )
   })
@@ -1472,7 +1472,7 @@ describe('every Mediator capability is reachable here', () => {
     })
     // It points at the Game page's add controls, where a crawler is added.
     expect(
-      screen.getByRole('link', { name: 'Add a crawler on the Game page' }).getAttribute('href')
+      screen.getByRole('link', { name: 'Add a crawler on the Campaign page' }).getAttribute('href')
     ).toBe(`/campaigns/${GAME}#add-crew`)
   })
 
@@ -1519,7 +1519,7 @@ describe('every Mediator capability is reachable here', () => {
 
   test('the roll tables are the Tables section, and its rolls post', async () => {
     await renderCockpit()
-    expect(screen.getByText('Rolls post to the Game’s channel')).toBeTruthy()
+    expect(screen.getByText('Rolls post to the Campaign’s channel')).toBeTruthy()
     expect(screen.getByRole('list', { name: 'Pinned tables' })).toBeTruthy()
   })
 
@@ -1537,7 +1537,7 @@ describe('every Mediator capability is reachable here', () => {
     expect(screen.queryByRole('menuitem', { name: 'Rules' })).toBeNull()
   })
 
-  test('the Game’s rolls and the alerts sent are the Feed', async () => {
+  test('the Campaign’s rolls and the alerts sent are the Feed', async () => {
     await renderCockpit()
     const lines = feedLines()
     expect(lines.some(l => l.includes('Mags · Core Mechanic · 20 · Nailed it'))).toBe(true)
@@ -1550,7 +1550,7 @@ describe('every Mediator capability is reachable here', () => {
     expect((named('Add opposition from the reference') as HTMLButtonElement).disabled).toBe(true)
     expect(
       (
-        within(screen.getByRole('group', { name: 'Game state' })).getByRole('button', {
+        within(screen.getByRole('group', { name: 'Campaign state' })).getByRole('button', {
           name: 'Begin Downtime'
         }) as HTMLButtonElement
       ).disabled
@@ -1582,7 +1582,7 @@ describe('below `lg`, on a phone (play.md §11)', () => {
     const tabs = within(tabRow('Play')).getAllByRole('tab')
     expect(tabs.map(t => t.textContent)).toEqual(['Table', 'Opposition', 'Rolls', 'Propose'])
     expect(document.querySelector('.su-play-frame__pinned')).toBeNull()
-    expect(openPanel().getByRole('group', { name: 'Game state' })).toBeTruthy()
+    expect(openPanel().getByRole('group', { name: 'Campaign state' })).toBeTruthy()
     expect(openPanel().getByRole('heading', { name: 'The table' })).toBeTruthy()
     // The Feed, the table's log, runs under the Table.
     expect(openPanel().getByRole('heading', { name: 'Feed' })).toBeTruthy()
@@ -1684,7 +1684,7 @@ describe('from `lg`: the Mediator’s jumps and notes', () => {
     })
     const plan = await screen.findByRole('region', { name: 'Plan' })
     expect(within(plan).getByLabelText('Session plan · The Pylon')).toBeTruthy()
-    expect(within(plan).getByLabelText('Game notes')).toBeTruthy()
+    expect(within(plan).getByLabelText('Campaign notes')).toBeTruthy()
   })
 
   test('the skip links come before everything else on the screen, and Notes head the end column', async () => {

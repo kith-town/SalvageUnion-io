@@ -138,8 +138,8 @@ describe('yours', () => {
   })
 })
 
-describe('a crewmate’s, in a Game you belong to', () => {
-  test('read-only, credited to its maker, crewing the Game crawler', async () => {
+describe('a crewmate’s, in a Campaign you belong to', () => {
+  test('read-only, credited to its maker, crewing the Campaign crawler', async () => {
     setQueryAnswers({
       'games.listMine': [],
       'account.me': { displayName: 'alxjrvs' },

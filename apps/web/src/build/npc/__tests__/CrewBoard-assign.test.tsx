@@ -246,7 +246,7 @@ describe('assigning an NPC already here', () => {
   })
 })
 
-describe('a Game crawler, crewed by its table runner', () => {
+describe('a Campaign crawler, crewed by its table runner', () => {
   const GAME_CRAWLER = { ...TENACITY, gameId: 'g1' }
 
   beforeEach(() => {
@@ -257,7 +257,7 @@ describe('a Game crawler, crewed by its table runner', () => {
     serve('g1', { members: [{ userId: 'u-sam', displayName: 'Sam' }] })
   })
 
-  test('another member’s NPC in the Game is offered, and once assigned credited to them', async () => {
+  test('another member’s NPC in the Campaign is offered, and once assigned credited to them', async () => {
     seed({
       crawlers: [GAME_CRAWLER],
       softLinks: [
@@ -289,7 +289,7 @@ describe('a Game crawler, crewed by its table runner', () => {
     ).toBeTruthy()
   })
 
-  test('the Game’s NPCs are candidates for an open slot', async () => {
+  test('the Campaign’s NPCs are candidates for an open slot', async () => {
     seed({ crawlers: [GAME_CRAWLER] })
     await renderBoard('c1', 'med-bay')
     const list = screen.getByRole('list', { name: 'NPCs that can crew the Med Bay' })
@@ -297,8 +297,8 @@ describe('a Game crawler, crewed by its table runner', () => {
   })
 })
 
-describe('a player in someone else’s Game', () => {
-  test('an open slot reads the book’s line and the Game rule, offering nothing', async () => {
+describe('a player in someone else’s Campaign', () => {
+  test('an open slot reads the book’s line and the Campaign rule, offering nothing', async () => {
     seed({ crawlers: [{ ...TENACITY, gameId: 'g1' }] })
     setQueryAnswers({
       'games.listMine': [{ _id: 'g1', name: 'Tenacity', tableRunner: false }],

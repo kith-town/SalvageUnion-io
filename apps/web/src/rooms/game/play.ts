@@ -66,7 +66,7 @@ export class GamePlay extends SeatTable {
     this.store.requireMember(actor)
     const unit = this.store.unit(unitId)
     if (unit === null || unit.kind !== kind) {
-      throw new RoomRefusal(`That ${kind === 'pilot' ? 'Pilot' : 'Mech'} is not in this Game`)
+      throw new RoomRefusal(`That ${kind === 'pilot' ? 'Pilot' : 'Mech'} is not in this Campaign`)
     }
     this.units.assertMayPlay(actor, unit)
     return unit
@@ -153,7 +153,7 @@ export class GamePlay extends SeatTable {
       const member = this.store.requireMember(actor)
       const pilot = this.store.unit(a.pilotId)
       if (pilot === null || pilot.kind !== 'pilot')
-        throw new RoomRefusal('That Pilot is not in this Game')
+        throw new RoomRefusal('That Pilot is not in this Campaign')
       const byMediator = member.mediator && DOWNTIME_RULINGS.scrapMove === 'mediator-at-upkeep'
       if (!byMediator) this.units.assertMayPlay(actor, pilot)
       const mech = a.mechId === null ? null : this.store.unit(a.mechId)

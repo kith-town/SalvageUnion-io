@@ -62,11 +62,11 @@ describe('a room’s rows in the shared database', () => {
     const game = publisher(db, 'game:g1', null)
     shelf.set({ sheets: [sheet('p1')] })
     await shelf.it.changed()
-    game.set({ sheets: [sheet('p1', 'In the Game')] })
+    game.set({ sheets: [sheet('p1', 'In the Campaign')] })
     await game.it.changed()
     shelf.set({})
     await shelf.it.changed()
-    expect(await publicPage(db, 'pilot', 'p1')).toMatchObject({ body: { name: 'In the Game' } })
+    expect(await publicPage(db, 'pilot', 'p1')).toMatchObject({ body: { name: 'In the Campaign' } })
   })
 
   test('changes while a write is out land as one more write, of the latest', async () => {
@@ -81,7 +81,7 @@ describe('a room’s rows in the shared database', () => {
     expect(await publicPage(db, 'pilot', 'p1')).toMatchObject({ body: { name: 'Last' } })
   })
 
-  test('a Game room keeps its row, members and invite, and takes them with it when wiped', async () => {
+  test('a Campaign room keeps its row, members and invite, and takes them with it when wiped', async () => {
     const db = testDb()
     const game = publisher(db, 'game:g1', null)
     const roster = (members: string[], invite: string | null) => ({

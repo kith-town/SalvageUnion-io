@@ -46,7 +46,7 @@ describe('GamePage', () => {
   test('signed out, it asks for a sign-in, under Play’s band', () => {
     setQueryAnswers({})
     renderAs('signedOut')
-    expect(screen.getByRole('heading', { name: 'Sign in to open this Game' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Sign in to open this Campaign' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
     expect(screen.queryByText(/The page of/)).toBeNull()
   })
@@ -61,14 +61,14 @@ describe('GamePage', () => {
     setQueryAnswers({})
     renderAs('offline')
     expect(
-      screen.getByRole('heading', { name: 'This Game opens once you are back online' })
+      screen.getByRole('heading', { name: 'This Campaign opens once you are back online' })
     ).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Back to Training Bay' }).getAttribute('href')).toBe(
       '/'
     )
   })
 
-  test('connected, it is the Game’s page', () => {
+  test('connected, it is the Campaign’s page', () => {
     setQueryAnswers({})
     renderAs('live')
     expect(screen.getByText('The page of g1')).toBeTruthy()

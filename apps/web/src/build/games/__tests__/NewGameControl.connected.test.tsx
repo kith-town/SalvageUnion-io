@@ -88,7 +88,7 @@ async function renderOpen(): Promise<void> {
       </SyncProvider>
     )
   })
-  fireEvent.click(screen.getByRole('button', { name: '+ New Game' }))
+  fireEvent.click(screen.getByRole('button', { name: '+ New Campaign' }))
 }
 
 async function press(name: string): Promise<void> {
@@ -111,9 +111,9 @@ describe('who gets it', () => {
     expect(container?.textContent).toBe('')
   })
 
-  test('"+ New Game" opens the two ways to start one, and no code to type', async () => {
+  test('"+ New Campaign" opens the two ways to start one, and no code to type', async () => {
     await renderOpen()
-    expect(screen.getByRole('heading', { name: 'Start a Game' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Start a Campaign' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'From a template' })).toBeTruthy()
     expect(screen.getByText('Reclamation of the Wastes')).toBeTruthy()
     expect(screen.queryByLabelText('Invite code')).toBeNull()
@@ -134,7 +134,7 @@ describe('the dialog’s focus (MD2-04)', () => {
     try {
       await renderOpen()
       await act(async () => undefined)
-      expect(document.activeElement === screen.getByLabelText('New Game name')).toBe(true)
+      expect(document.activeElement === screen.getByLabelText('New Campaign name')).toBe(true)
     } finally {
       frame.mockRestore()
     }
@@ -145,7 +145,7 @@ describe('starting a game', () => {
   // r7 C15 (LG7-04): the suggested name is a value, so Create works at once.
   test('Create takes the suggested name as it stands', async () => {
     await renderOpen()
-    const field = screen.getByLabelText('New Game name') as HTMLInputElement
+    const field = screen.getByLabelText('New Campaign name') as HTMLInputElement
     expect(field.value).toBe('Union Crawler #430')
     expect(field.getAttribute('placeholder')).toBeNull()
     await press('Create')
@@ -154,17 +154,17 @@ describe('starting a game', () => {
 
   test('Create waits for a name, then makes the game and shows it', async () => {
     await renderOpen()
-    fireEvent.change(screen.getByLabelText('New Game name'), { target: { value: ' ' } })
+    fireEvent.change(screen.getByLabelText('New Campaign name'), { target: { value: ' ' } })
     const create = screen.getByRole('button', { name: 'Create' })
     expect(create.hasAttribute('disabled')).toBe(true)
     // No longer than the room takes.
-    expect(screen.getByLabelText('New Game name').getAttribute('maxlength')).toBe('80')
+    expect(screen.getByLabelText('New Campaign name').getAttribute('maxlength')).toBe('80')
 
-    fireEvent.change(screen.getByLabelText('New Game name'), {
+    fireEvent.change(screen.getByLabelText('New Campaign name'), {
       target: { value: 'Union Crawler #430' }
     })
     // Its maker is its Mediator, and is told so; nothing is asked.
-    expect(screen.getByText(/You will be this Game’s Mediator/)).toBeTruthy()
+    expect(screen.getByText(/You will be this Campaign’s Mediator/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Yes' })).toBeNull()
     await press('Create')
 
@@ -174,9 +174,9 @@ describe('starting a game', () => {
   })
 
   // LG3-10, MD3-04: the cursor is in the name, so Enter there is Create.
-  test('Enter in the name creates the Game, and does nothing while it is empty', async () => {
+  test('Enter in the name creates the Campaign, and does nothing while it is empty', async () => {
     await renderOpen()
-    const name = screen.getByLabelText('New Game name')
+    const name = screen.getByLabelText('New Campaign name')
     fireEvent.change(name, { target: { value: '' } })
     await act(async () => {
       fireEvent.keyDown(name, { key: 'Enter' })
@@ -193,7 +193,7 @@ describe('starting a game', () => {
 
   test('from a template, the new game is shown too', async () => {
     await renderOpen()
-    await press('Start this Game')
+    await press('Start this Campaign')
 
     expect(mutations).toEqual([
       {
@@ -205,17 +205,19 @@ describe('starting a game', () => {
   })
 
   // r6 C9 (MD6-13), r8 C1 (LG8-16): one Game name field names either way to start.
-  test('a template takes the one Game name, else the campaign’s short name', async () => {
+  test('a template takes the one Campaign name, else the campaign’s short name', async () => {
     await renderOpen()
-    expect(screen.queryByLabelText(/^Name of the Game from /)).toBeNull()
-    expect(screen.getAllByRole('textbox', { name: /Game name/ })).toHaveLength(1)
+    expect(screen.queryByLabelText(/^Name of the Campaign from /)).toBeNull()
+    expect(screen.getAllByRole('textbox', { name: /Campaign name/ })).toHaveLength(1)
     expect(
       screen.getByText('Named Reclamation of the Wastes unless you name it above.')
     ).toBeTruthy()
     expect(screen.getByText("Your crawler: Union Crawler #430 'Tenacity'")).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('New Game name'), { target: { value: 'Rust Coast' } })
+    fireEvent.change(screen.getByLabelText('New Campaign name'), {
+      target: { value: 'Rust Coast' }
+    })
     expect(screen.queryByText(/unless you name it above/)).toBeNull()
-    await press('Start this Game')
+    await press('Start this Campaign')
     expect(mutations).toEqual([
       {
         name: 'templates.createGame',
@@ -227,7 +229,7 @@ describe('starting a game', () => {
   test('a refusal is shown in the server’s own words, and goes nowhere', async () => {
     await renderOpen()
     mutationError = new RoomDeclined('You have too many games')
-    await press('Start this Game')
+    await press('Start this Campaign')
 
     expect(screen.getByRole('alert').textContent).toBe('You have too many games')
     expect(assigned).toEqual([])
@@ -257,7 +259,7 @@ describe('the Display name', () => {
     expect(accountWrites).toEqual([{ name: 'updateProfile', args: { displayName: 'mara.k' } }])
   })
 
-  test('a changed name is saved to the profile before the Game is made', async () => {
+  test('a changed name is saved to the profile before the Campaign is made', async () => {
     accountAnswers.me = { displayName: null }
     await renderOpen()
     fireEvent.change(screen.getByLabelText('Display name'), { target: { value: ' Jo ' } })

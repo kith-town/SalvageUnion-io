@@ -50,7 +50,7 @@ describe('useGamePresence', () => {
     expect(seats()).toEqual([])
   })
 
-  test('screens of one Game share one seat, stood when the last unmounts', () => {
+  test('screens of one Campaign share one seat, stood when the last unmounts', () => {
     openRooms('g1')
     const first = mount([{ name: 's1', gameId: 'g1', role: 'seat' }])
     const second = mount([{ name: 's2', gameId: 'g1', role: 'seat' }])

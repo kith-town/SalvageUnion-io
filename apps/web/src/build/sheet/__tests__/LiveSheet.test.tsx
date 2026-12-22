@@ -146,7 +146,7 @@ describe('LiveSheet — the chapter band', () => {
   })
 
   // r5 A15 (SB5-19): moved into a Game, Play solo became Open table with no word why.
-  test('in a Game the band says solo play is now its table', () => {
+  test('in a Campaign the band says solo play is now its table', () => {
     renderShell({
       band: {
         game: { name: 'Tenacity', href: '/campaigns/g1' },

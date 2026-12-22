@@ -254,7 +254,7 @@ describe('the shell’s Union bar is marked for the route', () => {
     }
   }
 
-  it('wears the Games on Your Games, its tab current', async () => {
+  it('wears the Campaigns on Your Campaigns, its tab current', async () => {
     expect(await served('/campaigns/')).toEqual({
       mode: 'play',
       current: ['Campaigns'],
@@ -419,7 +419,7 @@ describe('a retired address 301s to where it lives now', () => {
     ['/games/g1/mediate', '/campaigns/g1/mediate'],
     ['/games/invite/A1B2C3D4?ref=dm', '/campaigns/invite/A1B2C3D4?ref=dm']
   ] as const) {
-    it(`${from} at the Games' retired root → ${to}`, async () => {
+    it(`${from} at the Campaigns' retired root → ${to}`, async () => {
       const res = await worker.fetch(navigateTo(`https://salvageunion.io${from}`), envWith())
 
       expect(res.status).toBe(301)

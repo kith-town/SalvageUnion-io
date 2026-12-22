@@ -40,7 +40,7 @@ describe('Read | Edit | Play', () => {
   })
 
   // SB4-08: "Open table" read as something for a shared table to a Pilot with none.
-  test('a Pilot in no Game: the door says Play solo, and who plays', () => {
+  test('a Pilot in no Campaign: the door says Play solo, and who plays', () => {
     const onPlay = mock(() => undefined)
     render(
       <SheetModeToggle

@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 
 /**
- * The Game's invite URL, on the Game page: "Copy invite link" and "Reset
+ * The Game's invite URL, on the Game page: "Copy link" and "New
  * link".
  *
  * What these pin: the link is read as the panel opens (`invites.link`) and on
@@ -73,7 +73,7 @@ describe('the invite link', () => {
   test('Copy puts the whole URL on the clipboard, asking nothing more', async () => {
     await renderPanel()
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Copy invite link' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
     })
     expect(copied).toEqual([URL])
     expect(mutations).toHaveLength(1)
@@ -85,7 +85,7 @@ describe('the invite link', () => {
       throw new Error('no clipboard')
     })
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Copy invite link' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
     })
     expect(screen.getByText(URL)).toBeTruthy()
   })
@@ -111,18 +111,18 @@ describe('the invite link', () => {
   })
 })
 
-describe('Reset link', () => {
+describe('New link', () => {
   async function openConfirm(): Promise<void> {
     await renderPanel()
     mutations.length = 0
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Reset link' }))
+      fireEvent.click(screen.getByRole('button', { name: 'New link' }))
     })
   }
 
   test('asks before resetting, and Cancel resets nothing', async () => {
     await openConfirm()
-    expect(screen.getByRole('alertdialog', { name: 'Reset the invite link?' })).toBeTruthy()
+    expect(screen.getByRole('alertdialog', { name: 'Make a new invite link?' })).toBeTruthy()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     })
@@ -130,11 +130,11 @@ describe('Reset link', () => {
     expect(mutations).toEqual([])
   })
 
-  test('confirming asks the server for a new link for this Game', async () => {
+  test('confirming asks the server for a new link for this Campaign', async () => {
     await openConfirm()
-    const dialog = screen.getByRole('alertdialog', { name: 'Reset the invite link?' })
+    const dialog = screen.getByRole('alertdialog', { name: 'Make a new invite link?' })
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Reset link' }))
+      fireEvent.click(within(dialog).getByRole('button', { name: 'New link' }))
     })
 
     expect(mutations).toEqual([{ name: 'invites.reset', args: { gameId: 'g1' } }])

@@ -22,7 +22,7 @@ export const unionBarCopy = messages({
   navCrawlers: 'Crawlers',
   navPatterns: 'Patterns',
   navStarterSet: 'Starter Set',
-  navYourGames: 'Your campaigns',
+  navYourGames: 'Your Campaigns',
   navJoin: 'Join with a link',
   navKit: 'Mediator’s Kit'
 })

@@ -134,14 +134,14 @@ describe('the Cockpit frame', () => {
     expect(screen.getByRole('banner').dataset.ground).toBe('paper')
   })
 
-  test('in a Game, the bar reads the Game’s name', async () => {
+  test('in a Campaign, the bar reads the Campaign’s name', async () => {
     await renderCockpit({ gameId: 'g1', gameName: 'Tenacity' })
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Tenacity')
     // Connected is the normal state: no line, no Online stamp says it (K18).
     expect(screen.queryByText(/Connected|Online/)).toBeNull()
   })
 
-  test('in a Game, “‹ Sheet” goes back to the pilot’s page and ⋯ › Game page opens the Game’s (ADR-066)', async () => {
+  test('in a Campaign, “‹ Sheet” goes back to the pilot’s page and ⋯ › Campaign page opens the Campaign’s (ADR-066)', async () => {
     await renderCockpit({ gameId: 'g1', gameName: 'Tenacity' })
     const bar = within(screen.getByRole('banner'))
     expect(bar.getByRole('link', { name: 'Back to Sheet' }).getAttribute('href')).toMatch(
@@ -152,10 +152,10 @@ describe('the Cockpit frame', () => {
     await act(async () => {
       fireEvent.click(more)
     })
-    expect(await screen.findByRole('menuitem', { name: /Game page/ })).toBeTruthy()
+    expect(await screen.findByRole('menuitem', { name: /Campaign page/ })).toBeTruthy()
   })
 
-  test('in a Game, the bar has Stop; up, the Stop Sign turns the band the stop colour', async () => {
+  test('in a Campaign, the bar has Stop; up, the Stop Sign turns the band the stop colour', async () => {
     answerReads({
       ...ANSWERS,
       'safety.stopSign': {

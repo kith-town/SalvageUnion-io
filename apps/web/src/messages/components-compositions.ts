@@ -8,7 +8,7 @@ export const compositionsCopy = messages({
   accountMenu: 'Account menu',
   accountMenuFor: 'Account menu for {name}',
   account: 'Account',
-  yourGames: 'Your Games',
+  yourGames: 'Your Campaigns',
   trainingBay: 'Training Bay',
   settings: 'Settings',
   signOut: 'Sign out',
@@ -67,7 +67,7 @@ export const compositionsCopy = messages({
   chooseAChassisAndPattern: 'Choose a chassis and pattern, then fill its System and Module slots.',
   joinOrMakeACrawler: 'Join or make a Crawler',
   yourCrewSharesOneUnion:
-    'Your crew shares one Union Crawler. Make it, or open the invite link a crewmate sends you to join their Game.',
+    'Your crew shares one Union Crawler. Make it, or open the invite link a crewmate sends you to join their Campaign.',
   step: 'Step',
   seeAllResults: 'See all {count} results',
   startHere: 'Start here',

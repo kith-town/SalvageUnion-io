@@ -169,7 +169,7 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
 /** The Game section's ⋯ (`More for The Game`), where Delete this Game lives. */
 async function openGameMenu(): Promise<void> {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'More for The Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'More for The Campaign' }))
   })
 }
 
@@ -190,7 +190,7 @@ async function renderHub(
 const theRail = (): HTMLElement => {
   const rail = document.querySelector<HTMLElement>('[slot="rail"]')
   if (rail === null) throw new Error('no rail')
-  expect(rail.closest('st-campaign')?.getAttribute('rail-label')).toBe('The Game')
+  expect(rail.closest('st-campaign')?.getAttribute('rail-label')).toBe('The Campaign')
   return rail
 }
 
@@ -204,7 +204,7 @@ const drawnText = (el: Element) => {
 }
 describe('a Manage page in Play (ADR-052 §5, §7)', () => {
   // MD2-07: the description and the next session's day reached nobody after the invite.
-  test('every member reads what the Game is and when the table next meets', async () => {
+  test('every member reads what the Campaign is and when the table next meets', async () => {
     const pad = (n: number) => String(n).padStart(2, '0')
     const day = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
     const now = new Date()
@@ -225,40 +225,40 @@ describe('a Manage page in Play (ADR-052 §5, §7)', () => {
     )
   })
 
-  test('a Game with no day set says nothing of a next session', async () => {
+  test('a Campaign with no day set says nothing of a next session', async () => {
     await renderHub()
     expect(screen.queryByText('Next session')).toBeNull()
   })
 
-  test('the Game’s name on Play’s band, and none of Build’s controls', async () => {
+  test('the Campaign’s name on Play’s band, and none of Build’s controls', async () => {
     await renderHub()
     const title = screen.getByRole('heading', { level: 1, name: 'Union Crawler #430' })
     const band = title.closest('.su-chapter-band') as HTMLElement
     expect(colorOf(band.style.getPropertyValue('--su-strip'))).toBe(
       colorOf(CHAPTER_BAND_COLOR.play)
     )
-    expect(screen.queryByLabelText('Games')).toBeNull()
+    expect(screen.queryByLabelText('Campaigns')).toBeNull()
     expect(screen.queryByRole('button', { name: /Import/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Export/ })).toBeNull()
   })
 
   test('the sections are Slabs (solid stamps), level 2 under the page’s h1', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true } }, 'crew')
-    for (const name of ['Crew', 'Invite link', 'The Game']) {
+    for (const name of ['Crew', 'Invite link', 'The Campaign']) {
       expect(heading(name)).toBeTruthy()
     }
   })
 })
 
 describe('the sections under the roster', () => {
-  test('every member gets the answer queue and The Game, below the lists; no Crew & seats', async () => {
+  test('every member gets the answer queue and The Campaign, below the lists; no Crew & seats', async () => {
     await renderHub({
       'ops.pending': [
         { _id: 'c1', entityType: 'pilot', field: 'currentHP', after: 3, reason: null }
       ]
     })
 
-    for (const name of ['Awaiting your answer', 'The Game']) {
+    for (const name of ['Awaiting your answer', 'The Campaign']) {
       expect(heading(name)).toBeTruthy()
     }
     // Its seats ride the pilots' rows.
@@ -267,7 +267,7 @@ describe('the sections under the roster', () => {
     expect(heading('Downtime')).toBeNull()
     // The crew comes first in the document.
     const pilots = screen.getByRole('heading', { level: 2, name: 'Crew' })
-    const game = screen.getByRole('heading', { level: 2, name: 'The Game' })
+    const game = screen.getByRole('heading', { level: 2, name: 'The Campaign' })
     expect(pilots.compareDocumentPosition(game) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
@@ -280,19 +280,19 @@ describe('the sections under the roster', () => {
     expect(screen.queryByRole('button', { name: /Hand over|Appoint/ })).toBeNull()
     // What a member may do is leave: the menu holds that and nothing of the Mediator's.
     await openGameMenu()
-    expect(screen.getByRole('menuitem', { name: 'Leave this Game…' })).toBeTruthy()
-    expect(screen.queryByRole('menuitem', { name: 'Delete this Game…' })).toBeNull()
-    expect(screen.queryByRole('menuitem', { name: 'Game settings…' })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: 'Leave this Campaign…' })).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: 'Delete this Campaign…' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Campaign settings…' })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull()
   })
 
-  test('a member leaves behind a confirm; their units go home, the page goes to Games (MD-11)', async () => {
+  test('a member leaves behind a confirm; their units go home, the page goes to Campaigns (MD-11)', async () => {
     await renderHub()
     await openGameMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Leave this Game…' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Leave this Campaign…' }))
     const dialog = screen.getByRole('alertdialog')
     expect(dialog.textContent).toContain(
-      'The Pilots and Mechs you brought go back to your Training Bay, and any this Game came with go back to its spares; nothing is deleted.'
+      'The Pilots and Mechs you brought go back to your Training Bay, and any this Campaign came with go back to its spares; nothing is deleted.'
     )
     expect(mutations).toHaveLength(0)
     await act(async () => {
@@ -322,13 +322,13 @@ describe('the sections under the roster', () => {
     const members = screen.getByRole('list', { name: 'Members' })
     expect(members.textContent).toContain('Pumpkin')
     expect(members.textContent).not.toContain('Ana Vex')
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Sam from this Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Sam from this Campaign' }))
     const dialog = within(screen.getByRole('alertdialog'))
     expect(dialog.getByRole('heading', { name: 'Remove Sam (Pumpkin)?' })).toBeTruthy()
     expect(dialog.getByRole('button', { name: 'Remove Sam (Pumpkin)' })).toBeTruthy()
   })
 
-  test('the Mediator removes a member, and renames and describes the Game (MD-11, MD-12)', async () => {
+  test('the Mediator removes a member, and renames and describes the Campaign (MD-11, MD-12)', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true },
       'games.members': [
@@ -337,8 +337,8 @@ describe('the sections under the roster', () => {
       ]
     })
     // Nobody removes the Mediator, themselves included.
-    expect(screen.queryByRole('button', { name: 'Remove Ash from this Game' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Beefcake from this Game' }))
+    expect(screen.queryByRole('button', { name: 'Remove Ash from this Campaign' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Beefcake from this Campaign' }))
     await act(async () => {
       fireEvent.click(
         within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Remove Beefcake' })
@@ -351,12 +351,12 @@ describe('the sections under the roster', () => {
     expect(navigations).toEqual([])
 
     mutations.length = 0
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Beefcake from this Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Beefcake from this Campaign' }))
     const removing = within(screen.getByRole('alertdialog'))
-    const tick = removing.getByRole('checkbox', { name: 'Reset the invite link too' })
+    const tick = removing.getByRole('checkbox', { name: 'Make a new invite link too' })
     expect((tick as HTMLInputElement).checked).toBe(false)
     // MD4-11: the words beside the box toggle it.
-    fireEvent.click(removing.getByText('Reset the invite link too'))
+    fireEvent.click(removing.getByText('Make a new invite link too'))
     expect((tick as HTMLInputElement).checked).toBe(true)
     await act(async () => {
       fireEvent.click(removing.getByRole('button', { name: 'Remove Beefcake' }))
@@ -367,7 +367,7 @@ describe('the sections under the roster', () => {
     ])
 
     mutations.length = 0
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Beefcake from this Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Beefcake from this Campaign' }))
     // It arrives unticked again.
     await act(async () => {
       fireEvent.click(
@@ -380,7 +380,7 @@ describe('the sections under the roster', () => {
 
     mutations.length = 0
     await openGameMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Game settings…' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Campaign settings…' }))
     const settings = within(screen.getByRole('alertdialog'))
     // The name is renamed on the band, not here (r8 C4, MD8-29).
     expect(settings.queryByLabelText('Name')).toBeNull()
@@ -406,7 +406,7 @@ describe('the sections under the roster', () => {
     // Handing the table over is the only way the Mediator flag moves.
     expect(screen.getByRole('button', { name: 'Hand over' })).toBeTruthy()
     await openGameMenu()
-    expect(screen.getByRole('menuitem', { name: 'Delete this Game…' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Delete this Campaign…' })).toBeTruthy()
     // Each member is a small social card in the page's sidebar (R50): their
     // name, their roles as chips, none of their units.
     const sidebar = theRail()
@@ -445,14 +445,14 @@ describe('the sections under the roster', () => {
     expect(screen.queryByRole('button', { name: 'Start session' })).toBeNull()
   })
 
-  test('the Mediator renames the Game in place, on its band (r6 C9)', async () => {
+  test('the Mediator renames the Campaign in place, on its band (r6 C9)', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true }
     })
     // The heading is the name alone, its Rename beside it (r8 C4, LG8-22).
     expect(screen.getByRole('heading', { level: 1, name: GAME.name })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: `Rename ${GAME.name}` }))
-    const field = screen.getByRole('textbox', { name: 'Game name' }) as HTMLInputElement
+    const field = screen.getByRole('textbox', { name: 'Campaign name' }) as HTMLInputElement
     expect(field.value).toBe(GAME.name)
     fireEvent.change(field, { target: { value: 'Rust Coast' } })
     await act(async () => {
@@ -464,7 +464,7 @@ describe('the sections under the roster', () => {
     })
   })
 
-  test('a player reads the Game’s name and cannot rename it', async () => {
+  test('a player reads the Campaign’s name and cannot rename it', async () => {
     await renderHub({})
     expect(screen.queryByRole('button', { name: /^Rename / })).toBeNull()
   })
@@ -530,11 +530,11 @@ describe('the sections under the roster', () => {
     expect(dialog.queryByRole('button', { name: /^Edit/ })).toBeNull()
   })
 
-  test('ending the game asks first, says where everything lands, and then shows your Games', async () => {
+  test('ending the game asks first, says where everything lands, and then shows your Campaigns', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true } })
 
     await openGameMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Game…' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Campaign…' }))
     const dialog = screen.getByRole('alertdialog')
     expect(dialog.textContent).toContain('It cannot be undone')
     expect(dialog.textContent).toContain('4 pilots and 3 mechs go back to whoever owns them')
@@ -550,14 +550,14 @@ describe('the sections under the roster', () => {
     expect(mutations).toHaveLength(0)
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Game' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete Campaign' }))
     })
     expect(mutations).toEqual([{ name: 'games.destroy', args: { gameId: 'g1' } }])
     expect(navigations).toEqual([{ to: '/campaigns' }])
   })
 
   // LG4-03: the dialog said "their Pilots and Mechs go back", the Game's own with them.
-  test('removing a player names what goes home and which of the Game’s own stay', async () => {
+  test('removing a player names what goes home and which of the Campaign’s own stay', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true, templateUnitIds: ['s-hotdog', 's-mazona'] },
       'games.members': [
@@ -575,25 +575,25 @@ describe('the sections under the roster', () => {
         softLinks: []
       }
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Cy from this Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Cy from this Campaign' }))
     const dialog = within(screen.getByRole('alertdialog'))
     expect(dialog.getByText('Goes back to their Training Bay: Wrench.')).toBeTruthy()
     // r8 C6 (LG8-13): rejoining hands them back, and the dialog says so.
     expect(
       dialog.getByText(
-        'Back to this Game’s spares, and offered back if they rejoin: Hotdog, Mazona.'
+        'Back to this Campaign’s spares, and offered back if they rejoin: Hotdog, Mazona.'
       )
     ).toBeTruthy()
   })
 
   // MD2-02: a template tried and deleted left its thirteen units in the Training Bay.
   // MD4-10, MD4-11: the offer arrives unticked, and says where they go if it stays so.
-  test('a template Game offers to take its untouched units, unticked, and says where they go', async () => {
+  test('a template Campaign offers to take its untouched units, unticked, and says where they go', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true, templateUnits: { came: 13, untouched: 13 } }
     })
     await openGameMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Game…' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Campaign…' }))
     const also = screen.getByRole('checkbox', {
       name: 'Also delete the 13 units it came with?'
     }) as HTMLInputElement
@@ -605,7 +605,7 @@ describe('the sections under the roster', () => {
     expect(also.checked).toBe(true)
     expect(dialog.queryByText('Left unticked, they move to your Training Bay.')).toBeNull()
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Game' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete Campaign' }))
     })
     expect(mutations).toEqual([
       { name: 'games.destroy', args: { gameId: 'g1', dropTemplateUnits: true } }
@@ -617,13 +617,13 @@ describe('the sections under the roster', () => {
       'games.get': { ...GAME, mediator: true, templateUnits: { came: 13, untouched: 11 } }
     })
     await openGameMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Game…' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Campaign…' }))
     const also = screen.getByRole('checkbox', {
       name: 'Also delete the 11 units it came with that nobody has changed?'
     }) as HTMLInputElement
     expect(also.checked).toBe(false)
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Game' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete Campaign' }))
     })
     expect(mutations).toEqual([{ name: 'games.destroy', args: { gameId: 'g1' } }])
   })
@@ -653,9 +653,9 @@ describe('the sections under the roster', () => {
       )
     })
     await openGameMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Game…' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Campaign…' }))
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Delete Game' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Delete Campaign' }))
     })
     expect(
       await screen.findByText('Union Crawler #430 is deleted. 3 units moved to your Training Bay.')
@@ -665,7 +665,7 @@ describe('the sections under the roster', () => {
   test('a game with no crawler does not promise one', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true, crawlerName: null, pilotCount: 0 } })
     await openGameMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Game…' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Campaign…' }))
 
     expect(
       screen.getByText(/^Anything unassigned comes to you, in your Training Bay\.$/)
@@ -724,7 +724,7 @@ describe('the seats, on the Pilots rows', () => {
     // The head's tally says what it counts (r5 B14): `1/2 ASSIGNED`.
     expect(crew.querySelector('.su-rule-head__tally')?.textContent).toBe('1/2Assigned')
     expect(crew.querySelector('.su-rule-head__tally')?.getAttribute('title')).toBe(
-      '1 of the 2 Pilots in this Game are assigned to a player.'
+      '1 of the 2 Pilots in this Campaign are assigned to a player.'
     )
     // No presence column: nothing writes it, and a false "Here" is worse than none.
     expect(screen.queryByText(/^(Here|Away)$/)).toBeNull()
@@ -767,7 +767,7 @@ describe('a free pair, as a template’s arrive', () => {
 })
 
 // MD-20: the Game's page and its settings had no word of the Discord channel.
-describe('the Discord channel on the Game page', () => {
+describe('the Discord channel on the Campaign page', () => {
   /** Connected, so the bound channel is read. */
   async function renderLive(over: QueryAnswers = {}): Promise<void> {
     answer(answers(over))
@@ -807,13 +807,13 @@ describe('the Discord channel on the Game page', () => {
     expect(sidebar.getByText('None bound: rolls stay at the table')).toBeTruthy()
     expect(sidebar.getAllByRole('button', { name: /Discord channel/ }).length).toBe(1)
     await openGameMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Game settings…' }))
-    const settings = within(screen.getByRole('alertdialog', { name: 'Game settings' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Campaign settings…' }))
+    const settings = within(screen.getByRole('alertdialog', { name: 'Campaign settings' }))
     expect(settings.queryByText('Discord channel')).toBeNull()
   })
 })
 
-describe('the Mediator on the Game page', () => {
+describe('the Mediator on the Campaign page', () => {
   test('a player gets no Mediator door', async () => {
     await renderHub()
     expect(screen.queryByText('You mediate')).toBeNull()
@@ -823,12 +823,12 @@ describe('the Mediator on the Game page', () => {
     expect(heading('Your prep')).toBeNull()
   })
 
-  test('the table runner gets a door to this Game’s Prep, under its title (MD-02, MD-24)', async () => {
+  test('the table runner gets a door to this Campaign’s Prep, under its title (MD-02, MD-24)', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true, tableRunner: true } }, 'table')
     expect(heading('Prep')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Open this Game’s Prep' }).getAttribute('href')).toBe(
-      '/campaigns/g1/prep'
-    )
+    expect(
+      screen.getByRole('link', { name: 'Open this Campaign’s Prep' }).getAttribute('href')
+    ).toBe('/campaigns/g1/prep')
     // The band carries the same door, beside Mediate.
     expect(screen.getByRole('link', { name: 'Prep' }).getAttribute('href')).toBe(
       '/campaigns/g1/prep'
@@ -872,7 +872,7 @@ describe('the Mediator on the Game page', () => {
 })
 
 describe('who plays whom', () => {
-  test('each person in The Game wears the pilots they play; a crew row wears its Class', async () => {
+  test('each person in The Campaign wears the pilots they play; a crew row wears its Class', async () => {
     await renderHub({
       'games.listing': {
         pilots: [
@@ -888,7 +888,7 @@ describe('who plays whom', () => {
         softLinks: []
       }
     })
-    const game = screen.getByRole('region', { name: 'The Game' })
+    const game = screen.getByRole('region', { name: 'The Campaign' })
     const beefcake = [...game.querySelectorAll('li')].find(li =>
       li.textContent?.includes('Beefcake')
     )
@@ -910,13 +910,13 @@ describe('the Mediator before they have proposed anything', () => {
 })
 
 describe('a game the viewer is not in', () => {
-  test('explains itself, and offers the way back to your Games, instead of rendering the table', async () => {
+  test('explains itself, and offers the way back to your Campaigns, instead of rendering the table', async () => {
     await renderHub({ 'games.get': null })
 
-    expect(screen.getByText(/not in this Game/i)).toBeTruthy()
+    expect(screen.getByText(/not in this Campaign/i)).toBeTruthy()
     expect(screen.getByText(/invite link/i)).toBeTruthy()
     expect(heading('Crew & seats')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Back to Games' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Back to Campaigns' }).getAttribute('href')).toBe(
       '/campaigns/'
     )
   })
@@ -924,12 +924,12 @@ describe('a game the viewer is not in', () => {
   test('still loading is not the same as not a member', async () => {
     await renderHub({ 'games.get': undefined })
 
-    expect(screen.getByText(/Loading this Game/i)).toBeTruthy()
-    expect(screen.queryByText(/not in this Game/i)).toBeNull()
+    expect(screen.getByText(/Loading this Campaign/i)).toBeTruthy()
+    expect(screen.queryByText(/not in this Campaign/i)).toBeNull()
   })
 })
 
-describe('Play from the Game page', () => {
+describe('Play from the Campaign page', () => {
   /** A Game whose Mediator is Beefcake; the viewer, Ash, plays. */
   const MEDIATED = [
     { userId: 'u1', displayName: 'Ash', mediator: false },
@@ -1038,7 +1038,7 @@ describe('Play from the Game page', () => {
     expect(links.map(a => a.getAttribute('href'))).toEqual(['/campaigns/g1/mediate'])
   })
 
-  test('a Game with no Mediator plays too', async () => {
+  test('a Campaign with no Mediator plays too', async () => {
     await renderHub({ 'games.listing': listing(PILOTS) })
     const dialog = await openPicker()
     expect(offered(dialog)).toEqual(['Vex Arlo (Pilot)MineSelected', 'Mira (Pilot)Mine'])
@@ -1138,7 +1138,7 @@ describe('Play from the Game page', () => {
     const dialog = await openPicker()
 
     expect(offered(dialog)).toEqual([])
-    expect(within(dialog).getByText(/No Pilot in this Game is assigned to you/)).toBeTruthy()
+    expect(within(dialog).getByText(/No Pilot in this Campaign is assigned to you/)).toBeTruthy()
     expect(
       within(dialog).getByRole('button', { name: 'Open table' }).hasAttribute('disabled')
     ).toBe(true)
@@ -1275,7 +1275,7 @@ function kithCard() {
 }
 
 describe('Kith (ADR-070)', () => {
-  test('a Game not linked yet says it is powered by kith.town, and asks nothing of anybody', async () => {
+  test('a Campaign not linked yet says it is powered by kith.town, and asks nothing of anybody', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true, tableRunner: true } })
     expect(heading('Kith.town')).toBeTruthy()
     const powered = screen.getByRole('link', { name: 'Powered by Kith.town' })
@@ -1288,7 +1288,7 @@ describe('Kith (ADR-070)', () => {
     expect(screen.queryByRole('button', { name: /Stop running it/ })).toBeNull()
   })
 
-  test("the Kith section leads the Game's home, in the main column, and no other tab", async () => {
+  test("the Kith section leads the Campaign's home, in the main column, and no other tab", async () => {
     await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
     await waitFor(() => kithCard())
     expect(theRail().contains(kithCard())).toBe(false)
@@ -1303,18 +1303,20 @@ describe('Kith (ADR-070)', () => {
     expect(document.querySelector('st-campaign-card')).toBeNull()
   })
 
-  test('a Game taken off Kith.town before says so, with nothing to hide', async () => {
+  test('a Campaign taken off Kith.town before says so, with nothing to hide', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true, tableRunner: true },
       'kith.table': { campaignId: null, table: null, off: true }
     })
     expect(
-      await screen.findByText('Its Mediator took this Game off Kith.town. It plays on here alone.')
+      await screen.findByText(
+        'Its Mediator took this Campaign off Kith.town. It plays on here alone.'
+      )
     ).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Hide the Kith.town section' })).toBeNull()
   })
 
-  test("a linked Game shows the kit's Kith section: next session, answers, latest recap", async () => {
+  test("a linked Campaign shows the kit's Kith section: next session, answers, latest recap", async () => {
     await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
     await waitFor(() => kithCard())
     const card = kithCard()
@@ -1330,7 +1332,7 @@ describe('Kith (ADR-070)', () => {
     expect(heading('Kith.town')).toBeTruthy()
   })
 
-  test('an answer picked in the Kith section goes to Kith through the Game', async () => {
+  test('an answer picked in the Kith section goes to Kith through the Campaign', async () => {
     await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
     await waitFor(() => kithCard())
     await act(async () => {
@@ -1376,7 +1378,7 @@ describe('Kith (ADR-070)', () => {
     expect(document.querySelector('st-campaign-card')).toBeNull()
   })
 
-  test('a Game whose Kith.town table cannot be read says so, and plays on', async () => {
+  test('a Campaign whose Kith.town campaign cannot be read says so, and plays on', async () => {
     await renderHub({ 'kith.table': { campaignId: 'hollow', table: null } })
     expect(screen.getByText(/Kith.town may also be away just now/)).toBeTruthy()
     expect(document.querySelector('st-campaign-card')).toBeNull()
@@ -1386,7 +1388,7 @@ describe('Kith (ADR-070)', () => {
 describe('the tabs on the band (the Kith Framework family’s campaign layout)', () => {
   test('Overview, Crew and Table sit on the band, the open one marked, each its own address', async () => {
     await renderHub({}, 'crew')
-    const row = within(screen.getByRole('navigation', { name: 'This Game' }))
+    const row = within(screen.getByRole('navigation', { name: 'This Campaign' }))
     const links = row.getAllByRole('link')
     expect(links.map(link => link.textContent)).toEqual(['Overview', 'Crew', 'Table'])
     expect(links.map(link => link.getAttribute('href'))).toEqual([
@@ -1404,7 +1406,7 @@ describe('the tabs on the band (the Kith Framework family’s campaign layout)',
     expect(heading('Proposals you sent')).toBeNull()
   })
 
-  test('the crew and the Mediator’s invite are on Overview, where a new Game lands, and on Crew', async () => {
+  test('the crew and the Mediator’s invite are on Overview, where a new Campaign lands, and on Crew', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true } })
     expect(heading('Crew')).toBeTruthy()
     expect(heading('Invite link')).toBeTruthy()

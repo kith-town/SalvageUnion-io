@@ -50,9 +50,9 @@ export type StoredOp = Op & { supersededBy: string | null }
 type Row = SqlRow
 
 /** The copy every act refuses with for someone outside the Game. */
-const NOT_A_MEMBER = 'Not a member of this Game'
+const NOT_A_MEMBER = 'Not a member of this Campaign'
 
-const ENDING = 'This Game is ending'
+const ENDING = 'This Campaign is ending'
 
 const TABLE_RUNNER_ONLY = 'Only the Mediator can do that'
 
@@ -77,7 +77,7 @@ export class GameStore {
 
   requireGame(): GameRow {
     const game = this.game()
-    if (game === null) throw new RoomRefusal('That Game no longer exists')
+    if (game === null) throw new RoomRefusal('That Campaign no longer exists')
     return game
   }
 
@@ -163,7 +163,7 @@ export class GameStore {
 
   requireUnit(id: string): UnitRow {
     const unit = this.unit(id)
-    if (unit === null) throw new RoomRefusal('That is not in this Game')
+    if (unit === null) throw new RoomRefusal('That is not in this Campaign')
     return unit
   }
 

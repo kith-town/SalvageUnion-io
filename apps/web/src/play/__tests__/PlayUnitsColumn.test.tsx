@@ -318,7 +318,7 @@ describe('the Units column (play.md §4)', () => {
   })
 })
 
-describe('in a Game', () => {
+describe('in a Campaign', () => {
   const GAME = 'g-units'
   const listing = {
     pilots: [],
@@ -341,7 +341,7 @@ describe('in a Game', () => {
   }
   const rook = pilotFixture({ id: 'units-rook', name: 'Rook' })
 
-  test('a player’s Game crawler comes from the listing, and is never theirs to write', async () => {
+  test('a player’s Campaign crawler comes from the listing, and is never theirs to write', async () => {
     setQueryAnswers({ 'games.listing': listing })
     await renderColumn(
       playFor({ situation: 'downtime', gameId: GAME, stepIndex: 0, pilotRecord: rook }).play

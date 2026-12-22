@@ -25,7 +25,7 @@ const GAME = 'The Glass Road'
 const PILOT = 'Bonesaw'
 
 test(
-  'a Game made in Play: invite, join, a pilot moved in from Build, then Play',
+  'a Campaign made in Play: invite, join, a pilot moved in from Build, then Play',
   { tag: '@pr' },
   async ({ page, browser }, info) => {
     test.setTimeout(5 * 60_000)

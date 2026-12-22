@@ -23,7 +23,7 @@ beforeEach(resetStores)
 afterEach(resetStores)
 
 describe('createBlank — where it lands', () => {
-  test('started from a Game’s page, the unit lands in that Game (ADR-052 §3)', async () => {
+  test('started from a Campaign’s page, the unit lands in that Campaign (ADR-052 §3)', async () => {
     const pilot = await createBlank('pilot', { name: 'Kestrel', callsign: 'K' }, { gameId: 'g1' })
     const mech = await createBlank('mech', { name: 'Buzzard' }, { gameId: 'g1' })
     const crawler = await createBlank('crawler', { name: 'Iron Mother' }, { gameId: 'g1' })

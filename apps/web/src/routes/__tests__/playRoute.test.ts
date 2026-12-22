@@ -18,7 +18,7 @@ import { Route as PlayLanding } from '../campaigns/index'
 import { Route as PlayPilot } from '../pilots/$id_/play'
 import { land } from './landOn'
 
-describe('the Games and Play routes', () => {
+describe('the Campaigns and Play routes', () => {
   test('each has a page title', async () => {
     expect((await PlayLanding.options.head?.({} as never))?.meta).toEqual([
       { title: 'Campaigns · SalvageUnion.io' }
@@ -31,7 +31,7 @@ describe('the Games and Play routes', () => {
     ])
   })
 
-  test('the landing, a pilot’s screen and a Game’s each stay put', async () => {
+  test('the landing, a pilot’s screen and a Campaign’s each stay put', async () => {
     expect(await land('/campaigns/')).toEqual({ pathname: '/campaigns/', leaf: '/campaigns/' })
     expect(await land('/pilots/p1/play')).toEqual({
       pathname: '/pilots/p1/play',
@@ -47,7 +47,7 @@ describe('the Games and Play routes', () => {
     })
   })
 
-  test('on the site, the Games are at their own root and Build under the base', async () => {
+  test('on the site, the Campaigns are at their own root and Build under the base', async () => {
     expect(await land('/campaigns/g1', true)).toEqual({
       pathname: '/campaigns/g1',
       address: '/campaigns/g1',

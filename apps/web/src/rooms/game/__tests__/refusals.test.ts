@@ -24,7 +24,7 @@ describe('what the room refuses', () => {
   test('holding, unassigning and the primary crawler answer to their roles', () => {
     const { room } = crewed()
     expect(() => room.units.unassign(CREATOR, 'p1', AT)).toThrow('Only its holder')
-    expect(() => room.units.setPrimaryCrawler(MEDIATOR, 'p1')).toThrow('not in this Game')
+    expect(() => room.units.setPrimaryCrawler(MEDIATOR, 'p1')).toThrow('not in this Campaign')
     expect(() =>
       room.proposals.propose(MEDIATOR, {
         id: 'pr-c',

@@ -68,7 +68,7 @@ describe('eventsToTell', () => {
       event({ _id: 'a', kind: 'action', text: 'Nell uses Crush' }),
       event({ _id: 'b', kind: 'board', text: 'Nell boards Reaper' }),
       event({ _id: 'as', kind: 'assign', text: 'Razor is assigned to Nell' }),
-      event({ _id: 'j', kind: 'join', text: 'Nell joined the Game' }),
+      event({ _id: 'j', kind: 'join', text: 'Nell joined the Campaign' }),
       event({ _id: 'r', kind: 'roll', text: 'Nell · Core Mechanic · 14 · Success' })
     ]
     expect(eventsToTell(quiet, heard, 'me').tell).toEqual([])
@@ -97,7 +97,7 @@ describe('eventsToTell', () => {
       }),
       event({ _id: 't', kind: 'turn', text: 'Razor ended their turn', actorId: 'ada', ts: 3 }),
       event({ _id: 'd', kind: 'downtime', text: 'Med moved Downtime to 3 Repair', ts: 4 }),
-      event({ _id: 'ro', kind: 'role', text: 'Med now mediates this Game', about: 'gm', ts: 5 })
+      event({ _id: 'ro', kind: 'role', text: 'Med now mediates this Campaign', about: 'gm', ts: 5 })
     ]
     expect(eventsToTell(routine, heard, 'me', true, 'act').tell).toEqual([])
     const acts = [
@@ -116,7 +116,7 @@ describe('eventsToTell', () => {
     const joined = event({
       _id: 'j',
       kind: 'join',
-      text: 'Me joined the Game',
+      text: 'Me joined the Campaign',
       actorId: 'me',
       ts: 5
     })
@@ -194,7 +194,12 @@ describe('pinnedSays (r3 H2): no toast for what the pinned strip is saying', () 
   test('the pinned alert and the pinned hand over, by id', () => {
     expect(pinnedSays(alert, { ...none, alertId: 'al' }, 'me')).toBe(true)
     expect(pinnedSays(alert, { ...none, alertId: 'other' }, 'me')).toBe(false)
-    const role = event({ _id: 'r', kind: 'role', text: 'Me now mediates this Game', about: 'me' })
+    const role = event({
+      _id: 'r',
+      kind: 'role',
+      text: 'Me now mediates this Campaign',
+      about: 'me'
+    })
     expect(pinnedSays(role, { ...none, roleId: 'r' }, 'me')).toBe(true)
     expect(pinnedSays(role, none, 'me')).toBe(false)
   })
@@ -224,7 +229,7 @@ describe('pinnedRole (r2 B3)', () => {
     _id: 'r1',
     ts: 1000,
     kind: 'role',
-    text: 'Nell now mediates this Game',
+    text: 'Nell now mediates this Campaign',
     actorId: 'org',
     about: 'nell'
   })
@@ -291,7 +296,7 @@ describe('pinnedAlert clears itself (r3 H1)', () => {
 
   test('it is not shown to someone who joined after it was sent', () => {
     const joined = (ts: number, actorId: string) =>
-      event({ _id: `j${ts}`, kind: 'join', text: 'Pip joined the Game', actorId, ts })
+      event({ _id: `j${ts}`, kind: 'join', text: 'Pip joined the Campaign', actorId, ts })
     expect(pinnedAlert([alert, joined(1500, 'me')], new Set(), 'me', 2000)).toBeNull()
     expect(pinnedAlert([joined(500, 'me'), alert], new Set(), 'me', 2000)).toBe(alert)
     // Somebody else joining, or a member removed by the viewer, changes nothing.
@@ -305,7 +310,7 @@ describe('pinnedAlert clears itself (r3 H1)', () => {
     expect(pinnedAlert([alert, joined(1500, 'pip'), removed], new Set(), 'me', 2000)).toBe(alert)
   })
 
-  test('which Game a page is, so an alert is never pinned over another Game’s', () => {
+  test('which Campaign a page is, so an alert is never pinned over another Campaign’s', () => {
     const games = [
       { id: 'g1', root: '/campaigns/g1', pilotRoots: ['/pilots/p1'] },
       { id: 'g2', root: '/campaigns/g2', pilotRoots: [] }
@@ -468,7 +473,7 @@ describe('the Mediator’s role taken back (r3 A4)', () => {
     const role = event({
       _id: 'r',
       kind: 'role',
-      text: 'Ash now mediates this Game',
+      text: 'Ash now mediates this Campaign',
       actorId: 'org',
       about: 'ash'
     })
@@ -494,7 +499,7 @@ describe('the session’s end (r2 C5)', () => {
 
   test('never to someone who joined after it ended, nor on a later day (r4 B5)', () => {
     const joined = (ts: number) =>
-      event({ _id: `j${ts}`, kind: 'join', text: 'Pip joined the Game', actorId: 'me', ts })
+      event({ _id: `j${ts}`, kind: 'join', text: 'Pip joined the Campaign', actorId: 'me', ts })
     expect(endedSession([end, joined(1500)], 2000, 'me')).toBeNull()
     expect(endedSession([joined(500), end], 2000, 'me')).toBe(1000)
     // Ended two minutes before midnight, opened three minutes after it.
@@ -504,7 +509,7 @@ describe('the session’s end (r2 C5)', () => {
     expect(endedSession([night], late + 5 * 60_000, 'me')).toBeNull()
   })
 
-  test('and only on that Game’s pages', () => {
+  test('and only on that Campaign’s pages', () => {
     const pages = (path: string) => onGamePages(path, '/campaigns/g1', ['/pilots/p1'])
     expect(pages('/campaigns/g1/')).toBe(true)
     expect(pages('/campaigns/g1/mediate')).toBe(true)
@@ -536,7 +541,7 @@ describe('gamesGone (r2 B4)', () => {
   const rust = { _id: 'g1', name: 'Rust Choir' }
   const coast = { _id: 'g2', name: 'Rust Coast' }
 
-  test('a Game the viewer is in no longer is told once', () => {
+  test('a Campaign the viewer is in no longer is told once', () => {
     expect(gamesGone([rust, coast], [coast])).toEqual([rust])
     expect(gamesGone([coast], [coast])).toEqual([])
   })

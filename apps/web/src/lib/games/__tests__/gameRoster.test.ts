@@ -46,7 +46,7 @@ describe('who runs the table', () => {
     expect(isTableRunner('u-play', ALL)).toBe(false)
   })
 
-  test('a member who once organised the Game is a player like any other', () => {
+  test('a member who once organised the Campaign is a player like any other', () => {
     expect(isTableRunner('u-org', ALL)).toBe(false)
   })
 
@@ -276,7 +276,7 @@ describe('moveDestinations — the move control lists only what the server accep
   ]
   const labels = (d: ReturnType<typeof moveDestinations>) => d.map(x => x.label)
 
-  test('a pilot or mech may go to your shelves or any Game I belong to', () => {
+  test('a pilot or mech may go to your shelves or any Campaign I belong to', () => {
     expect(labels(moveDestinations({ kind: 'pilot', current: { kind: 'shelf' }, games }))).toEqual([
       'Training Bay',
       'Run by me',
@@ -287,13 +287,13 @@ describe('moveDestinations — the move control lists only what the server accep
     ).toEqual(['Run by someone else', 'Training Bay', 'Run by me'])
   })
 
-  test('a Training Bay crawler may go only into a Game I run', () => {
+  test('a Training Bay crawler may go only into a Campaign I run', () => {
     expect(
       labels(moveDestinations({ kind: 'crawler', current: { kind: 'shelf' }, games }))
     ).toEqual(['Training Bay', 'Run by me'])
   })
 
-  test('a Game crawler may come out to my shelf only if I run that Game — never Game to Game', () => {
+  test('a Campaign crawler may come out to my shelf only if I run that Campaign — never Campaign to Campaign', () => {
     expect(
       labels(moveDestinations({ kind: 'crawler', current: { kind: 'game', gameId: 'g1' }, games }))
     ).toEqual(['Run by me', 'Training Bay'])
@@ -302,7 +302,7 @@ describe('moveDestinations — the move control lists only what the server accep
     ).toEqual(['Run by someone else'])
   })
 
-  test('an NPC in no Game is in the Mediator’s Kit, never the Training Bay (r3 K7)', () => {
+  test('an NPC in no Campaign is in the Mediator’s Kit, never the Training Bay (r3 K7)', () => {
     expect(labels(moveDestinations({ kind: 'npc', current: { kind: 'shelf' }, games }))).toEqual([
       'Mediator’s Kit',
       'Run by me',
@@ -310,13 +310,13 @@ describe('moveDestinations — the move control lists only what the server accep
     ])
   })
 
-  test('a Game I am not in is named, not passed off as Training Bay', () => {
+  test('a Campaign I am not in is named, not passed off as Training Bay', () => {
     const [here] = moveDestinations({
       kind: 'pilot',
       current: { kind: 'game', gameId: 'phantom' },
       games
     })
-    expect(here?.label).toBe('Unknown Game')
+    expect(here?.label).toBe('Unknown Campaign')
     expect(here?.container).toEqual({ kind: 'game', gameId: 'phantom' })
   })
 })
@@ -341,7 +341,7 @@ describe('groupColumn — yours first, then everyone else', () => {
     expect(others.map(r => r.name)).toEqual(['Theirs', 'Pre-gen'])
   })
 
-  test('signed out of the Game (no viewer), nothing is yours', () => {
+  test('signed out of the Campaign (no viewer), nothing is yours', () => {
     const rows = ownableRows({
       kind: 'pilot',
       rows: [{ _id: 's2', appId: 'a2', ownerId: 'u-play', body: { name: 'Mine A' } }],

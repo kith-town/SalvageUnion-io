@@ -68,8 +68,8 @@ const motto = (motto: string, over: object = {}) => ({
   ...over
 })
 
-describe('the Game room over RPC', () => {
-  it('starts a Game from a template in one transaction, and files its roster in the shared database', async () => {
+describe('the Campaign room over RPC', () => {
+  it('starts a Campaign from a template in one transaction, and files its roster in the shared database', async () => {
     const room = exports.GameRoom.getByName('g-template')
     expect(
       await room.act(CREATOR, 'createFromTemplate', {
@@ -105,14 +105,14 @@ describe('the Game room over RPC', () => {
     expect(await room.unit(PLAYER, 'p1')).toMatchObject({ ownerName: 'Player' })
     expect(await room.act('d-stranger', 'downtime.begin', undefined as never)).toEqual({
       ok: false,
-      refusal: 'Not a member of this Game'
+      refusal: 'Not a member of this Campaign'
     })
     // Not a pilot's field: the schema refuses it, and nothing lands.
     const bad = await room.act(PLAYER, 'submit', { ops: [motto('x', { patch: { motto: 3 } })] })
     expect(bad.ok && bad.value.ok).toBe(false)
   })
 
-  it('moves a unit to another Game room', async () => {
+  it('moves a unit to another Campaign room', async () => {
     const from = await game('g-from')
     const to = await game('g-to')
     // The target holds a p1 of its own, so move a second pilot.
@@ -170,7 +170,7 @@ describe('the table’s state', () => {
   })
 })
 
-describe('ending a Game', () => {
+describe('ending a Campaign', () => {
   it('lands each unit on its holder’s shelf, and leaves the room empty', async () => {
     const room = await game('g-end')
     expect(await room.disband(CREATOR)).toEqual({ ok: true, value: null })
@@ -186,7 +186,7 @@ describe('ending a Game', () => {
   })
 })
 
-describe('what the Game room publishes', () => {
+describe('what the Campaign room publishes', () => {
   it('writes its shared units to the shared database, and drops them once it is wiped', async () => {
     const room = exports.GameRoom.getByName('g-publish')
     const pilot = pilotFixture({ id: 'p9', name: 'Rosa', callsign: 'Rosa', classRef: 'salvager' })
@@ -208,7 +208,7 @@ describe('what the Game room publishes', () => {
   })
 })
 
-describe('the Game room’s socket', () => {
+describe('the Campaign room’s socket', () => {
   it('opens on a snapshot, and answers an ops batch with applied and ack', async () => {
     const room = (await game('g-socket')) as unknown as GameRoomStub & {
       fetch(url: string, init: RequestInit): Promise<Response>

@@ -318,14 +318,14 @@ describe("an encounter's threat read and spoils", () => {
   })
 })
 
-describe('the Game an encounter is prepared for', () => {
+describe('the Campaign an encounter is prepared for', () => {
   const GAMES = [
     { _id: 'g1', name: 'Rust Road', tableRunner: true },
     { _id: 'g2', name: 'Dust Bowl', tableRunner: true },
     { _id: 'g3', name: 'I only play here', tableRunner: false }
   ]
 
-  test('Threat read opens at the crew of the Game it is prepared for, not a guess of 4 (r4 D5)', async () => {
+  test('Threat read opens at the crew of the Campaign it is prepared for, not a guess of 4 (r4 D5)', async () => {
     setQueryAnswers({
       'games.listMine': [{ ...GAMES[0], pilotCount: 1 }],
       // Its crawler is Tech 3: the crew's Tech Level, not one stepped to by hand (r7 C13).
@@ -349,7 +349,7 @@ describe('the Game an encounter is prepared for', () => {
     })
   })
 
-  test('an encounter for no Game keeps the crew remembered on the device', async () => {
+  test('an encounter for no Campaign keeps the crew remembered on the device', async () => {
     localStorage.setItem('su.encounter.crew', JSON.stringify({ size: 6, techLevel: 2 }))
     setQueryAnswers({ 'games.listMine': [{ ...GAMES[0], pilotCount: 1 }] })
     await renderPage()
@@ -360,12 +360,12 @@ describe('the Game an encounter is prepared for', () => {
     })
   })
 
-  test('For offers only the Games its reader runs, and Any Game', async () => {
+  test('For offers only the Campaigns its reader runs, and Any Campaign', async () => {
     setQueryAnswers({ 'games.listMine': GAMES })
     await renderPage()
     const select = screen.getByLabelText('For') as HTMLSelectElement
     expect([...select.options].map(o => o.textContent)).toEqual([
-      'Any Game',
+      'Any Campaign',
       'Rust Road',
       'Dust Bowl'
     ])
@@ -376,7 +376,7 @@ describe('the Game an encounter is prepared for', () => {
     await settle(() => current()?.gameId === 'g2')
     expect(current()?.gameId).toBe('g2')
     // Its way back is now that Game's Prep.
-    expect(screen.getByRole('link', { name: /Game Prep/ }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: /Campaign Prep/ }).getAttribute('href')).toBe(
       '/campaigns/g2/prep'
     )
     await act(async () => {
@@ -389,7 +389,7 @@ describe('the Game an encounter is prepared for', () => {
     )
   })
 
-  test('a reader who runs no Game is not asked', async () => {
+  test('a reader who runs no Campaign is not asked', async () => {
     setQueryAnswers({ 'games.listMine': [GAMES[2]] })
     await renderPage()
     expect(screen.queryByLabelText('For')).toBeNull()

@@ -43,7 +43,7 @@ const games = (...ids: string[]) =>
   setQueryAnswers({ 'games.listMine': ids.map(id => ({ _id: id, name: id })) })
 
 describe('RoomFeed', () => {
-  test('signed in, it opens the account room and each Game’s', () => {
+  test('signed in, it opens the account room and each Campaign’s', () => {
     games('g1', 'g2')
     const { unmount } = render(<RoomFeed />)
     expect(opened).toEqual([gameSocketPath('g1'), gameSocketPath('g2'), accountSocketPath()])
@@ -51,7 +51,7 @@ describe('RoomFeed', () => {
     expect([...closed].sort()).toEqual([...opened].sort())
   })
 
-  test('a Game the player leaves closes its room', () => {
+  test('a Campaign the player leaves closes its room', () => {
     games('g1', 'g2')
     const { rerender, unmount } = render(<RoomFeed />)
     games('g2')

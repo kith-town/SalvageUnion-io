@@ -63,7 +63,7 @@ describe('crewParty', () => {
     expect(bo?.mechs).toEqual([])
   })
 
-  test('names who plays them when the Game says', () => {
+  test('names who plays them when the Campaign says', () => {
     const [ada, bo] = party()
     expect(ada?.player).toBe('Ada')
     expect(bo?.player).toBeUndefined()
@@ -89,8 +89,8 @@ describe('crewParty', () => {
   })
 })
 
-describe('crewParty with links that do not match the Game', () => {
-  test('a link to a pilot the Game no longer lists leaves the Mech its player’s', () => {
+describe('crewParty with links that do not match the Campaign', () => {
+  test('a link to a pilot the Campaign no longer lists leaves the Mech its player’s', () => {
     const [ada] = crewParty({
       pilotId: 'p-self',
       listing: {

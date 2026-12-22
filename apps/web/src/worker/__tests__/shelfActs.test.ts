@@ -112,7 +112,7 @@ describe('the Shelf acts', () => {
     ).toEqual({ ok: true, value: { isPublic: true } })
   })
 
-  test('a Game share is to a Game the player is in, or is refused', async () => {
+  test('a Campaign share is to a Campaign the player is in, or is refused', async () => {
     const logic = room()
     const db = testDb()
     await publishGame(db, 'g1', {
@@ -124,7 +124,7 @@ describe('the Shelf acts', () => {
 
     expect(
       await run(logic, 'shelf.setPatternVisibility', { patternId: 'pat1', visibility: 'game' }, db)
-    ).toEqual({ ok: false, refusal: 'Choose which Game to share it with' })
+    ).toEqual({ ok: false, refusal: 'Choose which Campaign to share it with' })
     expect(
       await run(
         logic,
@@ -132,7 +132,7 @@ describe('the Shelf acts', () => {
         { patternId: 'pat1', visibility: 'game', gameId: 'g2' },
         db
       )
-    ).toEqual({ ok: false, refusal: 'You are not in that Game' })
+    ).toEqual({ ok: false, refusal: 'You are not in that Campaign' })
     expect(
       await run(
         logic,
@@ -140,7 +140,7 @@ describe('the Shelf acts', () => {
         { patternId: 'pat1', visibility: 'game', gameId: 'g1' },
         undefined
       )
-    ).toEqual({ ok: false, refusal: 'You are not in that Game' })
+    ).toEqual({ ok: false, refusal: 'You are not in that Campaign' })
 
     expect(
       await run(

@@ -58,7 +58,7 @@ describe('the Crew (play.md §7)', () => {
     expect(crewLineLabel(first)).toStartWith('Mags, Played by Ada, here, ')
   })
 
-  test('presence is the player having the Game open: Wren’s player has not', () => {
+  test('presence is the player having the Campaign open: Wren’s player has not', () => {
     expect(lines.map(l => [l.name, l.present])).toEqual([
       ['Mags', true],
       ['Rook', true],
@@ -150,7 +150,7 @@ describe('the Crew (play.md §7)', () => {
     expect(crewSeatLines(null, [], 'bonesaw', CREW_HERE)).toEqual([])
   })
 
-  test('"N here" counts every player at a seat who has the Game open, the viewer included, once each', () => {
+  test('"N here" counts every player at a seat who has the Campaign open, the viewer included, once each', () => {
     const pilots = crewAt().pilots
     expect(hereCount(pilots, CREW_HERE)).toBe(3)
     expect(hereCount([...pilots, { ownerId: [...CREW_HERE][0] ?? 'missing' }], CREW_HERE)).toBe(3)
@@ -375,7 +375,7 @@ describe('the Feed (play.md §8)', () => {
     expect(first?.kind === 'proposal' && first.text).toBe('Mediator proposes Bonesaw HP 7 → 5')
   })
 
-  test('my roll’s copy on the Game’s log is dropped: the screen’s carries its post state', () => {
+  test('my roll’s copy on the Campaign’s log is dropped: the screen’s carries its post state', () => {
     const mine = roll({ id: 'm1', at: 400 })
     const echo = crewRoll('r9', 400, playRollDescription('Bonesaw', mine))
     const entries = playFeedEntries({
@@ -707,7 +707,7 @@ describe('the roll log (playRolls)', () => {
     )
   })
 
-  test('the Game’s log line: who, what for, the dice, what it came to', () => {
+  test('the Campaign’s log line: who, what for, the dice, what it came to', () => {
     expect(playRollDescription('Bonesaw', roll({ id: 'x', at: 1, rolls: [3, 17] }))).toBe(
       'Bonesaw · Core Mechanic · 3, 17 · Success'
     )
@@ -749,7 +749,7 @@ describe('the Tables (play.md §8)', () => {
 describe('Discord channels (play.md §9)', () => {
   test('the Tables say where rolls post: the channel by name, else whose it is', () => {
     expect(postsToLabel(true)).toBe('Rolls post to my channel')
-    expect(postsToLabel(false)).toBe('Rolls post to the Game’s channel')
+    expect(postsToLabel(false)).toBe('Rolls post to the Campaign’s channel')
     const named = { channelId: 'c1', channelName: 'salvage-run', boundAt: 1 }
     expect(postsToLabel(false, named)).toBe('Rolls post to #salvage-run')
     expect(postsToLabel(true, { ...named, channelName: null })).toBe('Rolls post to my channel')
@@ -762,7 +762,7 @@ describe('Discord channels (play.md §9)', () => {
     const named = { channelId: 'c1', channelName: 'salvage-run', boundAt: 1 }
     expect(channelButtonLabel(game, null)).toBe('Discord channel')
     expect(channelButtonLabel(game, named)).toBe('#salvage-run')
-    expect(channelButtonLabel(game, { ...named, channelName: null })).toBe('# Game channel')
+    expect(channelButtonLabel(game, { ...named, channelName: null })).toBe('# Campaign channel')
     expect(channelButtonLabel({ kind: 'solo' }, { ...named, channelName: null })).toBe(
       '# My channel'
     )
@@ -813,26 +813,26 @@ describe('the Mediator on the Feed', () => {
     const events = [
       event('downtime', 'Mediator began Downtime', 'med'),
       event('downtime', 'Mediator ended Downtime', 'med'),
-      event('role', 'Crewmate now mediates this Game', 'org', { about: 'med' }),
+      event('role', 'Crewmate now mediates this Campaign', 'org', { about: 'med' }),
       event('proposal', 'Crewmate accepted: Bonesaw HP → 5', 'nell', { answer: 'accepted' }),
       event('proposal', 'Crewmate undid: Bonesaw HP → 5', 'nell', { answer: 'undone' }),
-      event('join', 'Crewmate joined the Game', 'nell')
+      event('join', 'Crewmate joined the Campaign', 'nell')
     ]
     expect(events.map(e => tableLine(e, 'med'))).toEqual([
       'You began Downtime',
       'You ended Downtime',
-      'You now mediate this Game',
+      'You now mediate this Campaign',
       'Crewmate accepted: Bonesaw HP → 5',
       'Crewmate undid: Bonesaw HP → 5',
-      'Crewmate joined the Game'
+      'Crewmate joined the Campaign'
     ])
     expect(events.map(e => tableLine(e, 'nell'))).toEqual([
       'Mediator began Downtime',
       'Mediator ended Downtime',
-      'Crewmate now mediates this Game',
+      'Crewmate now mediates this Campaign',
       'You accepted: Bonesaw HP → 5',
       'You undid: Bonesaw HP → 5',
-      'You joined the Game'
+      'You joined the Campaign'
     ])
     // A Mediator's roll on a list that knows no roller's name ("Last session").
     const rolled = {
@@ -850,8 +850,8 @@ describe('the Mediator on the Feed', () => {
     const lifted = event('stop', 'Nell lifted the Stop Sign. Play resumes.', 'nell')
     expect(tableLine(lifted, 'nell')).toBe('You lifted the Stop Sign. Play resumes.')
     expect(tableLine(lifted, 'med')).toBe('Nell lifted the Stop Sign. Play resumes.')
-    const removed = event('leave', 'Nell was removed from the Game', 'org', { about: 'nell' })
-    expect(tableLine(removed, 'nell')).toBe('You were removed from the Game')
-    expect(tableLine(removed, 'med')).toBe('Nell was removed from the Game')
+    const removed = event('leave', 'Nell was removed from the Campaign', 'org', { about: 'nell' })
+    expect(tableLine(removed, 'nell')).toBe('You were removed from the Campaign')
+    expect(tableLine(removed, 'med')).toBe('Nell was removed from the Campaign')
   })
 })

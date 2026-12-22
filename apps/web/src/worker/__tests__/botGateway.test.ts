@@ -91,7 +91,7 @@ describe('answerBot', () => {
     ])
   })
 
-  it('binds and unbinds a channel, naming the Game by id or by name', async () => {
+  it('binds and unbinds a channel, naming the Campaign by id or by name', async () => {
     const db = await filled()
     const bind = { discordId: 'd-rosa', channelId: 'c-1', channelName: 'salvage-run' }
     expect(await answerBot(db, 'bindChannel', { ...bind, game: 'reclamation' })).toMatchObject({
@@ -130,7 +130,7 @@ describe('answerBot', () => {
     )
   })
 
-  it('puts a public roll in a Game’s bound channel on that Game’s log, as its roller', async () => {
+  it('puts a public roll in a Campaign’s bound channel on that Campaign’s log, as its roller', async () => {
     const db = await filled()
     signedIn(db, { accountId: 'acct-sol', discordId: 'd-sol', name: 'sol' })
     await answerBot(db, 'bindChannel', { discordId: 'd-rosa', channelId: 'c-1', game: 'g-1' })

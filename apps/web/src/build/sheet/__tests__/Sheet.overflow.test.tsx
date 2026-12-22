@@ -84,7 +84,7 @@ describe('the sheet’s ⋯ writes', () => {
     await waitFor(() => expect(useUnits.getState().pilots).toHaveLength(0))
   })
 
-  test('Delete asks first for a pilot in a Game, gone for the whole table, and not before', async () => {
+  test('Delete asks first for a pilot in a Campaign, gone for the whole table, and not before', async () => {
     const pilot = await useUnits.getState().create('pilot', { ...PILOT, gameId: 'g1' })
     render(<Sheet kind="pilot" id={pilot.id} />)
 

@@ -11,7 +11,7 @@ withSignedInBackend()
 const pilot = (id: string, gameId: string | null) => ({ id, gameId })
 
 describe('soleMechlessPilot (LG-07)', () => {
-  test('your one pilot in the Game with no mech', () => {
+  test('your one pilot in the Campaign with no mech', () => {
     const pilots = [pilot('razor', 'g1'), pilot('mara', 'g1'), pilot('solo', null)]
     const links = [softLinkFixture('mech-to-pilot', 'thresher', 'razor')]
     expect(soleMechlessPilot(pilots, links, 'g1')?.id).toBe('mara')
@@ -27,13 +27,13 @@ describe('soleMechlessPilot (LG-07)', () => {
     expect(soleMechlessPilot(pilots, links, 'g1')).toBeNull()
   })
 
-  test('a pilot in another Game, or in the Training Bay, is not this Game’s', () => {
+  test('a pilot in another Campaign, or in the Training Bay, is not this Campaign’s', () => {
     expect(soleMechlessPilot([pilot('razor', 'g2'), pilot('solo', null)], [], 'g1')).toBeNull()
   })
 })
 
 describe('solePilotIn', () => {
-  test('your one pilot in the Game, whether or not they fly a mech', () => {
+  test('your one pilot in the Campaign, whether or not they fly a mech', () => {
     expect(solePilotIn([pilot('razor', 'g1'), pilot('solo', null)], 'g1')?.id).toBe('razor')
   })
 

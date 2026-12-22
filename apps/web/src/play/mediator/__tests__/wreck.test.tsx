@@ -181,7 +181,9 @@ describe('the Salvage control', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Roll the die on Mech Salvage' }))
     })
-    expect(screen.getByText('This Game has no crawler: give it to a Mech’s cargo.')).toBeTruthy()
+    expect(
+      screen.getByText('This Campaign has no crawler: give it to a Mech’s cargo.')
+    ).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /^Mule · T1/ }))
     await act(async () => {
       fireEvent.click(screen.getByText("Take to Pickle's Mule"))

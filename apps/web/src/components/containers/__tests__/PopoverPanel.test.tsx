@@ -9,7 +9,7 @@ function Menu({ onPick }: { onPick: () => void }) {
       <Button onClick={onPick}>Delete</Button>
       <select aria-label="Move" defaultValue="shelf" onChange={onPick}>
         <option value="shelf">Shelf</option>
-        <option value="game">Game</option>
+        <option value="game">Campaign</option>
       </select>
     </PopoverPanel>
   )

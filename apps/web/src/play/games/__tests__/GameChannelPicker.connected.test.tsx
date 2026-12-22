@@ -46,7 +46,7 @@ async function renderPicker(places: unknown) {
   })
 }
 
-describe('picking a Game’s channel on its page', () => {
+describe('picking a Campaign’s channel on its page', () => {
   test('the channels you manage, by server and category; Bind binds the one picked', async () => {
     await renderPicker(PLACES)
     const select = screen.getByRole('combobox', { name: 'Pick a channel' })

@@ -13,7 +13,7 @@ describe('one apostrophe (’)', () => {
       "const a = 'The world\\'s best mech game'",
       "const b = <p>Don't leave yet</p>",
       // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture is source text
-      "const c = `${name}'s Game is ready`"
+      "const c = `${name}'s Campaign is ready`"
     ].join('\n')
     expect(words('apps/web/src/x.tsx', source)).toEqual(["world's", "Don't", "'s"])
   })

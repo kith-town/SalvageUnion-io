@@ -16,7 +16,7 @@ export function WizardGameChip({ gameId }: { gameId: string }) {
   if (!game) return null
   return (
     <Tag
-      tag={relation('game', 'Game', game.name, { href: gamePath(gameId) })}
+      tag={relation('game', 'Campaign', game.name, { href: gamePath(gameId) })}
       linkable
       size="mini"
       wrap

@@ -74,7 +74,7 @@ describe('the words beside the image are the words on it', () => {
 })
 
 describe('sheetCard', () => {
-  test('a pilot: callsign, class, the player and the Game', () => {
+  test('a pilot: callsign, class, the player and the Campaign', () => {
     const card = sheetCard(PILOT, titleCaseSlug, ADDRESS)
     expect(card).toMatchObject({
       kind: 'sheet',
@@ -85,7 +85,7 @@ describe('sheetCard', () => {
     })
   })
 
-  test("a Game's crawler is named by its Game", () => {
+  test("a Campaign's crawler is named by its Campaign", () => {
     expect(sheetCard(CRAWLER, titleCaseSlug, ADDRESS)).toMatchObject({
       byline: 'Crew crawler · Reclamation of the Wastes',
       tone: color.crawler
@@ -118,7 +118,7 @@ describe('sheetCard', () => {
 })
 
 describe('inviteCard', () => {
-  test('the Game and its Mediator', () => {
+  test('the Campaign and its Mediator', () => {
     expect(inviteCard(INVITE, 'intheunionnow.com')).toMatchObject({
       kind: 'invite',
       title: 'Reclamation of the Wastes',

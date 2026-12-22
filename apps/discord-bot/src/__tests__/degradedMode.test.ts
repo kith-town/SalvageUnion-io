@@ -65,7 +65,7 @@ describe('with the app unavailable', () => {
     expect(deferred.ephemeral).toBe(true)
     expect(followUps).toHaveLength(0)
     expect(edits).toHaveLength(1)
-    expect(edits[0]?.content).toContain('salvageunion.io')
+    expect(edits[0]?.content).toContain('SalvageUnion.io')
   })
 
   test('/su sheet needs no channel: a DM asks the server like anywhere else', async () => {
@@ -75,6 +75,6 @@ describe('with the app unavailable', () => {
     })
     await sheetCommand.execute(interaction)
     expect(deferred.called).toBe(true)
-    expect(edits[0]?.content).toContain('salvageunion.io')
+    expect(edits[0]?.content).toContain('SalvageUnion.io')
   })
 })

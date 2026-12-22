@@ -156,7 +156,7 @@ describe('buildSeeTableMessage', () => {
   })
 })
 
-describe('a public roll is offered to its Game’s Feed (logRoll)', () => {
+describe('a public roll is offered to its Campaign’s Feed (logRoll)', () => {
   const logged: unknown[] = []
   const watch = () =>
     setSiteClient({

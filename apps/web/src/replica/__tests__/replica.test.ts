@@ -216,7 +216,7 @@ describe('the caller’s own rows (what Build reads)', () => {
   const G = gameScope('g1')
   const inGame = (id: string) => ({ ...pilot(id), gameId: 'g1' })
 
-  test('the account’s rows, and a Game’s unit only when it is served as theirs', () => {
+  test('the account’s rows, and a Campaign’s unit only when it is served as theirs', () => {
     serve('account', ['pilot'], [{ table: 'pilot', row: pilot('mine'), version: 1, owner: 'me' }])
     serve(
       G,

@@ -258,7 +258,7 @@ function roleLabel(game: { mediator: boolean }): string {
 }
 
 function gameLines(games: GameSummary[]): string {
-  if (games.length === 0) return '_No Games yet._'
+  if (games.length === 0) return '_No Campaigns yet._'
   return games
     .map(game => `[${game.name}](${gameUrl(game.gameId)}) — ${roleLabel(game)}`)
     .join('\n')
@@ -273,7 +273,7 @@ export function meCard(me: MeResult): ContainerData {
     description: 'Linked at sign-in. Discord is the only way in, so this is always current.',
     fields: [
       {
-        name: `Your Games (${me.games.length})`,
+        name: `Your Campaigns (${me.games.length})`,
         value: gameLines(me.games)
       }
     ]
@@ -283,7 +283,7 @@ export function meCard(me: MeResult): ContainerData {
 /** `/su games` — every Game you belong to, each linked to its page; the card to Your Games. */
 export function gamesCard(games: GameSummary[]): ContainerData {
   return entityCard({
-    title: `Your Games (${games.length})`,
+    title: `Your Campaigns (${games.length})`,
     url: appUrl('/campaigns/'),
     accent: DISCORD_NEUTRAL_ACCENT,
     description: gameLines(games),

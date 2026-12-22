@@ -31,6 +31,6 @@ export async function fromShelfMenu(page: Page, name: string, row: string): Prom
 
 /** Move an item into a Game, or out (`Not in a Game`, which asks first), from its ⋯ menu. */
 export async function moveToGame(page: Page, name: string, where: string): Promise<void> {
-  await fromShelfMenu(page, name, 'Move to a Game…')
+  await fromShelfMenu(page, name, 'Move to a Campaign…')
   await page.getByRole('list', { name: 'Where to' }).getByRole('button', { name: where }).click()
 }

@@ -111,15 +111,19 @@ describe('againstBaseline', () => {
   })
 
   test('a finding is held only by a debt on its family and rule whose match it contains', () => {
-    const baseline = [debt('training-bay', 'sibling', 'button.su-btn "New Game"')]
+    const baseline = [debt('training-bay', 'sibling', 'button.su-btn "New Campaign"')]
     const findings = [
       finding(
         'training-bay',
         'sibling',
-        'training-bay /build/ at phone, div.row: 44px button.su-btn "New Game"'
+        'training-bay /build/ at phone, div.row: 44px button.su-btn "New Campaign"'
       ),
-      finding('play-hub', 'sibling', 'play-hub at phone, div.row: 44px button.su-btn "New Game"'),
-      finding('training-bay', 'gap', 'training-bay at phone, gap: button.su-btn "New Game"')
+      finding(
+        'play-hub',
+        'sibling',
+        'play-hub at phone, div.row: 44px button.su-btn "New Campaign"'
+      ),
+      finding('training-bay', 'gap', 'training-bay at phone, gap: button.su-btn "New Campaign"')
     ]
     const { fresh, held, stale } = againstBaseline(findings, baseline)
     expect(held).toEqual([findings[0] as DesignFinding])

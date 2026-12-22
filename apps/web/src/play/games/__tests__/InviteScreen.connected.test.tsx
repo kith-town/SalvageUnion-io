@@ -94,7 +94,7 @@ describe('a live invite', () => {
     renderJoin(preview())
     expect(screen.getByText(/Vex/)).toBeTruthy()
     expect(screen.getByText('Union Crawler #430')).toBeTruthy()
-    expect(screen.getByText('Join this Game')).toBeTruthy()
+    expect(screen.getByText('Join this Campaign')).toBeTruthy()
   })
 
   test('warns that a table reads each other’s sheets', () => {
@@ -102,9 +102,9 @@ describe('a live invite', () => {
     expect(screen.getByText(/read each other/i)).toBeTruthy()
   })
 
-  test('accepting opens the Game’s page in Play', async () => {
+  test('accepting opens the Campaign’s page in Play', async () => {
     renderJoin(preview())
-    fireEvent.click(screen.getByText('Join this Game'))
+    fireEvent.click(screen.getByText('Join this Campaign'))
     await waitFor(() => expect(navigations).toEqual([THE_GAME]))
   })
 
@@ -120,7 +120,7 @@ describe('a live invite', () => {
     const field = screen.getByLabelText('Display name') as HTMLInputElement
     expect(field.value).toBe('Sam')
     fireEvent.change(field, { target: { value: 'Ana' } })
-    fireEvent.click(screen.getByText('Join this Game'))
+    fireEvent.click(screen.getByText('Join this Campaign'))
     await waitFor(() => expect(navigations).toEqual([THE_GAME]))
     expect(accountWrites).toEqual([{ name: 'updateProfile', args: { displayName: 'Ana' } }])
   })
@@ -140,7 +140,7 @@ describe('a live invite', () => {
   test('a refusal is surfaced in the server’s own words', async () => {
     renderJoin(preview())
     redeemError = new RoomDeclined('That invite link no longer works')
-    fireEvent.click(screen.getByText('Join this Game'))
+    fireEvent.click(screen.getByText('Join this Campaign'))
     await waitFor(() => expect(screen.getByText(/no longer works/)).toBeTruthy())
   })
 })
@@ -149,11 +149,11 @@ describe('a link that is no good', () => {
   test('an unknown link says so, explains invite links and offers no sign-in', () => {
     renderJoin(null)
     expect(screen.getByText(/has expired/i)).toBeTruthy()
-    expect(screen.getByText(/may have been reset/i)).toBeTruthy()
+    expect(screen.getByText(/may have been replaced/i)).toBeTruthy()
     // An old typed code from `/join/…` lands here too: say how joining works now.
     expect(screen.getByText(/there is no code to type/i)).toBeTruthy()
-    expect(screen.queryByText('Join this Game')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Back to Games' }).getAttribute('href')).toBe(
+    expect(screen.queryByText('Join this Campaign')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Back to Campaigns' }).getAttribute('href')).toBe(
       '/campaigns/'
     )
   })
@@ -183,7 +183,7 @@ describe('a visitor who is not signed in', () => {
     expect(screen.getByText(/Sign in to join\. Your pilots/i)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Sign in to join' })).toBeTruthy()
     // Not offered the button, because pressing it could not work yet.
-    expect(screen.queryByText('Join this Game')).toBeNull()
+    expect(screen.queryByText('Join this Campaign')).toBeNull()
   })
 
   test('a dead code is refused without ever prompting a sign-in', () => {
@@ -198,11 +198,11 @@ describe('a visitor who is not signed in', () => {
     expect(screen.getByText(/has expired/i)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Sign in to join' })).toBeNull()
     // Its ways on: back to your shelves, and — signed out — a plain sign-in.
-    expect(screen.getByRole('link', { name: 'Back to Games' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Back to Campaigns' }).getAttribute('href')).toBe(
       '/campaigns/'
     )
     // r8 C7 (LG8-21): Games leads; sign-in, which cannot fix the link, is second and outlined.
-    const games = screen.getByRole('link', { name: 'Back to Games' })
+    const games = screen.getByRole('link', { name: 'Back to Campaigns' })
     const signIn = screen.getByRole('button', { name: 'Sign in' })
     expect(games.className).toContain('su-btn--primary')
     expect(signIn.className).not.toContain('su-btn--primary')

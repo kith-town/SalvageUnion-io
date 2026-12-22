@@ -150,7 +150,7 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
     title: 'The app, signed in',
     tone: 'var(--pilot)',
     intro:
-      'A fresh test account with Bonesaw, the Mazona and Tenacity copied from the Starter Set, Bonesaw moved into a Game.',
+      'A fresh test account with Bonesaw, the Mazona and Tenacity copied from the Starter Set, Bonesaw moved into a Campaign.',
     pages: [
       app('/', 'Training Bay', 'The roster of what the account keeps.', { signedIn: true }),
       app(':pilot', 'Bonesaw, editing', 'A pilot sheet in Edit.', {
@@ -164,7 +164,7 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
       }),
       app('/pilots/new', 'New pilot', 'The pilot builder.', { signedIn: true }),
       app('/mechs/new', 'New mech', 'The mech builder.', { signedIn: true }),
-      app(':game', 'A Game', "A Game's page with Bonesaw moved in.", { signedIn: true })
+      app(':game', 'A Campaign', "A Campaign's page with Bonesaw moved in.", { signedIn: true })
     ]
   }
 ]

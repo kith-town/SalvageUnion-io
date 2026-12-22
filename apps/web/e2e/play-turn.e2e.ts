@@ -112,13 +112,13 @@ test('a boarded turn on the columns: board, use, roll, apply', { tag: '@pr' }, a
     'true'
   )
   await expect(actionsOnHand(page).first()).toBeVisible()
-  await expectNoPageScroll(page, 'player in a Game, On foot')
-  const a11y = await axeViolations(page, 'player in a Game, On foot')
+  await expectNoPageScroll(page, 'player in a Campaign, On foot')
+  const a11y = await axeViolations(page, 'player in a Campaign, On foot')
 
   const action = await boardedTurn(page)
   await expectOnFeed(page, action)
-  await expectNoPageScroll(page, 'player in a Game, Boarded, resolving')
-  a11y.push(...(await axeViolations(page, 'player in a Game, Boarded, resolving')))
+  await expectNoPageScroll(page, 'player in a Campaign, Boarded, resolving')
+  a11y.push(...(await axeViolations(page, 'player in a Campaign, Boarded, resolving')))
 
   // Back on foot from the switch.
   await situation(page).getByRole('button', { name: 'On foot' }).click()

@@ -45,7 +45,7 @@ describe('mediatorSeats', () => {
     expect(second?.player).toBeNull()
   })
 
-  test('presence comes from the Game room: Wren is away', () => {
+  test('presence comes from the Campaign room: Wren is away', () => {
     expect(seats.map(s => s.present)).toEqual([true, true, true, false])
   })
 

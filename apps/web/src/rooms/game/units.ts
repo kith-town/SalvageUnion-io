@@ -50,7 +50,7 @@ export function unitName(unit: Pick<UnitRow, 'kind' | 'body'>): string | null {
 const UNASSIGNED = 'That entity is unassigned — it must be assigned before it can be edited'
 const NOT_YOURS = 'You cannot edit another player’s entity'
 const LEAVING = 'That is on its way somewhere else; try again in a moment'
-const SERVER_ONLY = 'That change can only come from the Game itself'
+const SERVER_ONLY = 'That change can only come from the Campaign itself'
 /**
  * Op sources only the room writes: a proposal (`propose`) and an assignment
  * (`reassign`). `ledger` marks the retired Factions and Jobs pay-outs still in
@@ -59,7 +59,7 @@ const SERVER_ONLY = 'That change can only come from the Game itself'
 const SERVER_SOURCES: ReadonlySet<string> = new Set([PROPOSAL_SOURCE, 'ownership', 'ledger'])
 const ONLINE_ONLY = 'That changes the whole table, so it needs a connection: try it again now'
 const CREW_REFUSAL =
-  'Only whoever runs the table assigns crawler crew — design an NPC in your Training Bay and move it into this Game to offer it.'
+  'Only whoever runs the table assigns crawler crew — design an NPC in your Training Bay and move it into this Campaign to offer it.'
 const PAIRED_ELSEWHERE =
   'That Pilot already flies another Mech — whoever holds that Mech or that Pilot has to unassign it first'
 
@@ -342,7 +342,7 @@ export class GameUnits {
         )
       }
       if (!self && this.store.member(assignee) === null) {
-        throw new RoomRefusal('They are not in this Game')
+        throw new RoomRefusal('They are not in this Campaign')
       }
       this.withMech(unit, assignee, actor, at)
     })
@@ -534,7 +534,7 @@ export class GameUnits {
     this.store.sql.transaction(() => {
       this.store.requireTableRunner(actor)
       if (this.store.unit(crawlerId)?.kind !== 'crawler') {
-        throw new RoomRefusal('That crawler is not in this Game')
+        throw new RoomRefusal('That crawler is not in this Campaign')
       }
       this.store.setPrimaryCrawlerId(crawlerId)
     })

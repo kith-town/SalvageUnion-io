@@ -38,7 +38,7 @@ describe('offerNewMechToPilot', () => {
     offerNewMechToPilot({ id: 'lizzie', name: 'Tin Lizzie' }, pilot)
     // Nothing is assigned unasked.
     expect(pairs()).toEqual([])
-    expect(message.mock.calls[0]?.[0]).toBe('Tin Lizzie is in the Game with no Pilot.')
+    expect(message.mock.calls[0]?.[0]).toBe('Tin Lizzie is in the Campaign with no Pilot.')
     const offer = message.mock.calls[0]?.[1] as unknown as Offer
     expect(offer.action.label).toBe('Give to Bonesaw')
 

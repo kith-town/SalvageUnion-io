@@ -187,13 +187,13 @@ describe('what the Shelf refuses', () => {
         to: { kind: 'account', userId: STRANGER } as never,
         at: AT
       })
-    ).toThrow('into a Game')
+    ).toThrow('into a Campaign')
     expect(room.transit.refuseLease('L-new', AT)).toBe('refused')
     expect(room.transit.refuseLease('L-new', AT)).toBe('refused')
   })
 })
 
-describe('moving between the Shelf and a Game', () => {
+describe('moving between the Shelf and a Campaign', () => {
   test('the mech goes first and keeps the solo seat boarded; the pilot follows and sits aboard', async () => {
     const { room, sql } = shelf()
     const game = table('g1').room
@@ -218,7 +218,7 @@ describe('moving between the Shelf and a Game', () => {
     })
   })
 
-  test('only the player moves it, and a Game that refuses leaves it on the Shelf, writable', async () => {
+  test('only the player moves it, and a Campaign that refuses leaves it on the Shelf, writable', async () => {
     const { room } = shelf()
     const game = table('g1').room
     const move = (actor: string) =>
@@ -231,12 +231,12 @@ describe('moving between the Shelf and a Game', () => {
       })
     await expect(move(STRANGER)).rejects.toThrow(/not your Training Bay/)
     game.units.create(PLAYER, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT })
-    await expect(move(PLAYER)).rejects.toThrow(/already in this Game/)
+    await expect(move(PLAYER)).rejects.toThrow(/already in this Campaign/)
     expect(room.shelf.store.unit('p1')?.leaseId).toBeNull()
     expect(room.shelf.submit(PLAYER, [op('p1', { currentHP: 2 })])).toMatchObject({ ok: true })
   })
 
-  test('a unit comes back from a Game with its history', async () => {
+  test('a unit comes back from a Campaign with its history', async () => {
     const { room } = shelf()
     const game = table('g1').room
     await handOff(accountHome(room), gameHome(game), {
@@ -277,7 +277,7 @@ describe('a unit handed to the Shelf', () => {
     ).toEqual(['m1', 'p1'])
   })
 
-  test('a pilot comes home assigned to the mech that is here, and sits where the Game left them', () => {
+  test('a pilot comes home assigned to the mech that is here, and sits where the Campaign left them', () => {
     const { room, sql } = shelf()
     const home = {
       ...parcel(PLAYER, 'pilot', 'p2', bodies.pilot('p2')),

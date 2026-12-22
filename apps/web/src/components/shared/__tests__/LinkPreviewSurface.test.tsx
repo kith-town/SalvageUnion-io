@@ -49,7 +49,7 @@ describe('LinkPreviewSurface', () => {
     expect(container.querySelector('[data-og-card]')).toBeNull()
   })
 
-  test('draws an invite with the Game and its Mediator', async () => {
+  test('draws an invite with the Campaign and its Mediator', async () => {
     answerRoutes({
       [sharedPaths.invite('K7QR2XA')]: {
         gameName: 'Reclamation of the Wastes',

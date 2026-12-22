@@ -27,8 +27,8 @@ function wired() {
   return made
 }
 
-describe('what a Game room tells a socket', () => {
-  test('a member’s snapshot holds every unit in this Game, and every link with its key', () => {
+describe('what a Campaign room tells a socket', () => {
+  test('a member’s snapshot holds every unit in this Campaign, and every link with its key', () => {
     const { room } = wired()
     const snapshot = ServerMessageSchema.parse(gameSnapshot(room, PLAYER, 'g1'))
     if (snapshot.type !== 'snapshot') throw new Error(snapshot.type)
@@ -46,7 +46,7 @@ describe('what a Game room tells a socket', () => {
     ])
   })
 
-  test('an NPC in a Game is its Mediator’s: the room serves a player nothing of it, by snapshot, by address or by its log (r3 A3)', () => {
+  test('an NPC in a Campaign is its Mediator’s: the room serves a player nothing of it, by snapshot, by address or by its log (r3 A3)', () => {
     const { room, gameId } = wired()
     room.units.create(MEDIATOR, { id: 'n1', kind: 'npc', body: bodies.npc('n1'), at: AT })
     room.units.create(PLAYER, { id: 'n2', kind: 'npc', body: bodies.npc('n2'), at: AT })
@@ -215,7 +215,7 @@ describe('what the sender of a batch hears', () => {
   })
 })
 
-describe('what a Game room reads from a socket', () => {
+describe('what a Campaign room reads from a socket', () => {
   test('an ops batch or an act, and nothing else', () => {
     const ops = [
       {

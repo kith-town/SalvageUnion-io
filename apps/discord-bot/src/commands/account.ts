@@ -17,7 +17,7 @@ import { respondWithSite } from './siteReply'
 
 export const meCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
-    return sub.setName('me').setDescription(`Your ${PRODUCT.wordmark} account and Games`)
+    return sub.setName('me').setDescription(`Your ${PRODUCT.wordmark} account and Campaigns`)
   },
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {
@@ -30,7 +30,7 @@ export const meCommand = {
 
 export const gamesCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
-    return sub.setName('games').setDescription('Every Game you belong to')
+    return sub.setName('games').setDescription('Every Campaign you belong to')
   },
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {

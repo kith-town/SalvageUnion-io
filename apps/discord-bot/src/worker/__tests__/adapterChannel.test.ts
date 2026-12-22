@@ -38,7 +38,7 @@ describe('the channel a command ran in', () => {
     expect(interaction.channelName).toBe('salvage-run')
   })
 
-  test('its category and server, for the Game binding that covers the category', () => {
+  test('its category and server, for the Campaign binding that covers the category', () => {
     const interaction = execute({
       channel_id: '123',
       guild_id: '900',

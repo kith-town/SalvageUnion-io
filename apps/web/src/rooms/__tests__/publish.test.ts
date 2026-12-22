@@ -42,7 +42,7 @@ function mechToPilot(store: GameStore, mech: string, pilot: string) {
   )
 }
 
-describe('what a Game room publishes', () => {
+describe('what a Campaign room publishes', () => {
   test('a shared unit only, with what its page and preview may say', () => {
     const { room } = table('g1')
     const { store } = room
@@ -135,7 +135,7 @@ describe('what a Game room publishes', () => {
     expect(gamePublished(room.store, 'g1').roster?.game?.mediatedBy).toBe(`Player ${place + 1}`)
   })
 
-  test('a Game nobody mediates names no Mediator', () => {
+  test('a Campaign nobody mediates names no Mediator', () => {
     const { room } = table('g1')
     room.store.sql.exec('update members set mediator = 0')
     expect(gamePublished(room.store, 'g1').roster?.game?.mediatedBy).toBeNull()

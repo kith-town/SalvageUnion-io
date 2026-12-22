@@ -53,7 +53,7 @@ export async function serveGameCall(
     if (answer === null) return new Response(null, { status: 404 })
     return new Response(JSON.stringify(answer), { headers })
   } catch (error) {
-    console.error('a Game call failed', said.name, error)
+    console.error('a Campaign call failed', said.name, error)
     return new Response(JSON.stringify({ error: 'call_failed' }), { status: 500, headers })
   }
 }

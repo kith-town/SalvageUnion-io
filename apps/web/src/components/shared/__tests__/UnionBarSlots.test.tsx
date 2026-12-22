@@ -56,7 +56,7 @@ describe('UnionBarSlots', () => {
     ).toEqual(['Phone search', 'Avatar', 'Open menu'])
   })
 
-  test('marks the tab you are under: Games on Your Games and every Game route, Training Bay everywhere else', () => {
+  test('marks the tab you are under: Campaigns on Your Campaigns and every Campaign route, Training Bay everywhere else', () => {
     const tools = () => within(screen.getByRole('navigation', { name: 'Salvage Union tools' }))
     const current = () =>
       tools()
@@ -78,7 +78,7 @@ describe('UnionBarSlots', () => {
     expect(current()).toEqual(['Campaigns'])
   })
 
-  test('a page that says its own tab holds it while it is on screen: a pilot in a Game is under Play', () => {
+  test('a page that says its own tab holds it while it is on screen: a pilot in a Campaign is under Play', () => {
     const tools = () => within(screen.getByRole('navigation', { name: 'Salvage Union tools' }))
     const current = () =>
       tools()
@@ -166,12 +166,12 @@ describe('the bar’s rules', () => {
     expect(hidesUnionBar('/pilots/abc')).toBe(false)
   })
 
-  test('Your Games keeps the bar: its Games tab is how you got there', () => {
+  test('Your Campaigns keeps the bar: its Campaigns tab is how you got there', () => {
     expect(hidesUnionBar('/campaigns/')).toBe(false)
     expect(hidesUnionBar('/play')).toBe(false)
   })
 
-  test('which tab a route is under: the Games for /campaigns and below, the Training Bay for the rest', () => {
+  test('which tab a route is under: the Campaigns for /campaigns and below, the Training Bay for the rest', () => {
     expect(unionHere('/')).toBe('build')
     expect(unionHere('/patterns/')).toBe('build')
     expect(unionHere('/starter/pilot/x')).toBe('build')
@@ -190,7 +190,7 @@ describe('the bar’s rules', () => {
     expect(unionHere('/campaigns/g1/prep')).toBe('play')
   })
 
-  test('a Game’s page keeps the bar: it is a Manage page, not a Cockpit', () => {
+  test('a Campaign’s page keeps the bar: it is a Manage page, not a Cockpit', () => {
     expect(hidesUnionBar('/campaigns/g1')).toBe(false)
     expect(unionHere('/campaigns/g1')).toBe('play')
     // The Mediator's Cockpit for the same Game still draws its own bar.

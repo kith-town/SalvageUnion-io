@@ -215,7 +215,7 @@ async function downloadedJson(index = 0): Promise<Record<string, unknown>> {
 // --- tests -----------------------------------------------------------------
 
 describe('only what is yours', () => {
-  test('lists your units, in a Game or not, and none of a Game’s that are not yours', async () => {
+  test('lists your units, in a Campaign or not, and none of a Campaign’s that are not yours', async () => {
     await renderShelves()
     const pilots = screen.getByRole('region', { name: 'Pilots' })
     expect(within(pilots).getByText('Nia Vale')).toBeTruthy()
@@ -227,14 +227,14 @@ describe('only what is yours', () => {
     expect(screen.queryByText(/Tray Grunt/)).toBeNull()
   })
 
-  test('has no Showing filter: a unit’s Game is its tag', async () => {
+  test('has no Showing filter: a unit’s Campaign is its tag', async () => {
     await renderShelves()
     expect(screen.queryByLabelText('Showing')).toBeNull()
   })
 })
 
-describe('a unit’s Game', () => {
-  test('is a link in its Game column, opening the Game’s page in Play; in no Game, none', async () => {
+describe('a unit’s Campaign', () => {
+  test('is a link in its Campaign column, opening the Campaign’s page in Play; in no Campaign, none', async () => {
     await renderShelves()
     const pilots = screen.getByRole('region', { name: 'Pilots' })
     const games = [...pilots.querySelectorAll('a[href^="/campaigns/"]')]
@@ -260,21 +260,21 @@ describe('Play, one press from the shelf', () => {
     expect(within(mechs).queryByRole('link', { name: /^(Open table|Play solo)/ })).toBeNull()
   })
 
-  test('the Training Bay lists no Games: they are the Games tab’s (ADR-066)', async () => {
+  test('the Training Bay lists no Campaigns: they are the Campaigns tab’s (ADR-066)', async () => {
     await renderShelves()
-    expect(screen.queryByRole('region', { name: 'Games' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Campaigns' })).toBeNull()
   })
 })
 
 describe('Crawlers', () => {
-  test('a Game’s crawler is in your Training Bay only where you run the table', async () => {
+  test('a Campaign’s crawler is in your Training Bay only where you run the table', async () => {
     await renderShelves()
     const crawlers = screen.getByRole('region', { name: 'Crawlers' })
     expect(within(crawlers).getByText('Bulwark')).toBeTruthy()
     expect(within(crawlers).queryByText('Table Crawler')).toBeNull()
   })
 
-  test('as the table runner, the Game’s crawler is yours to keep; its crew’s units still are not', async () => {
+  test('as the table runner, the Campaign’s crawler is yours to keep; its crew’s units still are not', async () => {
     setQueryAnswers({
       'games.listMine': [
         { _id: 'g1', name: 'Tenacity', tableRunner: false },
@@ -297,7 +297,7 @@ describe('What a shelf says of a unit (L9)', () => {
       .getAllByRole('columnheader')
       .map(th => th.textContent)
     // No pilot here has a mech: each line offers "+ Add a mech" (ADR-066 §4).
-    expect(columns.slice(1, 6)).toEqual(['Class', 'Mech', 'Game', 'HP', 'AP'])
+    expect(columns.slice(1, 6)).toEqual(['Class', 'Mech', 'Campaign', 'HP', 'AP'])
     const cells = within(within(pilots).getByText('Nia Vale').closest('tr') as HTMLElement)
       .getAllByRole('cell')
       .map(td => td.textContent)
@@ -309,7 +309,7 @@ describe('What a shelf says of a unit (L9)', () => {
 })
 
 describe('+ New Mech', () => {
-  test('asks who it is for while a pilot of yours is in a Game', async () => {
+  test('asks who it is for while a pilot of yours is in a Campaign', async () => {
     await renderShelves()
     const mechs = screen.getByRole('region', { name: 'Mechs' })
     await act(async () => {
@@ -433,7 +433,7 @@ describe('Disconnected', () => {
     // No row offers a Copy it could not write (r6 E9).
     expect(screen.queryByRole('button', { name: /^Make a copy of/ })).toBeNull()
     // A Training Bay pilot's Delete asks nothing (its notice undoes it), so it wears no ellipsis.
-    for (const verb of ['Move to a Game…', 'Delete']) {
+    for (const verb of ['Move to a Campaign…', 'Delete']) {
       expect(within(menu).getByRole('menuitem', { name: verb }).hasAttribute('data-disabled')).toBe(
         true
       )
@@ -468,13 +468,13 @@ describe('a unit’s ⋯ menu', () => {
     expect(assigned).toEqual(['/pilots/p-nia'])
   })
 
-  test('Move to a Game… with no Game offers + New Game, never a dead end (r4 E15)', async () => {
+  test('Move to a Campaign… with no Campaign offers + New Campaign, never a dead end (r4 E15)', async () => {
     setQueryAnswers({ 'games.listMine': [] })
     await renderShelves()
-    await choose(await openMenu('Iron Jaw'), 'Move to a Game…')
+    await choose(await openMenu('Iron Jaw'), 'Move to a Campaign…')
     const dialog = await screen.findByRole('dialog')
-    expect(dialog.textContent).toContain('You are in no Game to move it to.')
-    expect(within(dialog).getByRole('button', { name: '+ New Game' })).toBeTruthy()
+    expect(dialog.textContent).toContain('You are in no Campaign to move it to.')
+    expect(within(dialog).getByRole('button', { name: '+ New Campaign' })).toBeTruthy()
   })
 
   test('a mech’s Save as pattern opens its dialog over the Hangar', async () => {
@@ -709,7 +709,7 @@ describe('the encounter tray on the NPC shelf', () => {
 })
 
 // MD3-03: an earlier Game delete left its field in the Kit as loose Tray rows.
-describe('rows left over from a deleted Game’s field', () => {
+describe('rows left over from a deleted Campaign’s field', () => {
   const SECOND: EncounterNpc = { ...GRUNT, id: 'enc-2', name: 'Tray Mauler' }
 
   test('the Kit says what they are in one line, and Remove them asks first', async () => {
@@ -717,7 +717,9 @@ describe('rows left over from a deleted Game’s field', () => {
     await renderShelves('live', 'kit')
     const npcs = screen.getByRole('region', { name: 'NPCs' })
     expect(
-      within(npcs).getByText('The 2 units marked Tray were on the field of a Game deleted earlier.')
+      within(npcs).getByText(
+        'The 2 units marked Tray were on the field of a Campaign deleted earlier.'
+      )
     ).toBeTruthy()
     await act(async () => {
       fireEvent.click(within(npcs).getByRole('button', { name: 'Remove them' }))
@@ -736,7 +738,7 @@ describe('rows left over from a deleted Game’s field', () => {
   test('one row reads in the singular; with none, there is no notice', async () => {
     await renderShelves('live', 'kit')
     expect(
-      screen.getByText('The 1 unit marked Tray was on the field of a Game deleted earlier.')
+      screen.getByText('The 1 unit marked Tray was on the field of a Campaign deleted earlier.')
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Remove it' })).toBeTruthy()
     cleanup()

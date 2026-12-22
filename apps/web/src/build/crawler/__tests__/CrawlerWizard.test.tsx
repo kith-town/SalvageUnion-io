@@ -91,7 +91,7 @@ function nonWeaponSystemAtTL(tl: number): { id: string; name: string } {
 // ---------------------------------------------------------------------------
 
 describe('CrawlerWizard — create mode', () => {
-  it('in a Game, step 1 counts the Game’s pilots and mechs, not your own (r3 L4)', async () => {
+  it('in a Campaign, step 1 counts the Campaign’s pilots and mechs, not your own (r3 L4)', async () => {
     const view = render(<CrawlerWizard gameId="g1" onComplete={() => {}} onCancel={() => {}} />)
     await waitFor(() => screen.getByRole('radio', { name: 'Battle' }))
     // Before the Game's room answers, no count at all: never your Training Bay's.
@@ -119,7 +119,7 @@ describe('CrawlerWizard — create mode', () => {
         links: []
       })
     })
-    expect(view.container.textContent).toContain('(This Game has 2 Pilots and 1 Mech so far.)')
+    expect(view.container.textContent).toContain('(This Campaign has 2 Pilots and 1 Mech so far.)')
     expect(view.container.textContent).not.toContain('You have')
   })
 

@@ -181,7 +181,7 @@ export function LeaveGameDialog({
           })
           return
         }
-        // The member is gone either way: a reset that fails says so, and Reset link is beside the roster.
+        // The member is gone either way: a reset that fails says so, and New link is beside the roster.
         try {
           await reset({ gameId })
           toast.success(playGamesCopy('removedAndReset', { name: member.name, game: gameName }), {

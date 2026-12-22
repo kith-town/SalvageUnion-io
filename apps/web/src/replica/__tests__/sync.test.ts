@@ -86,7 +86,7 @@ describe('a write', () => {
 
   test('refused, says the act and not the condition', () => {
     const err = new WritesBlockedOffline('offline')
-    expect(err.message).toBe('That change was not saved: your Games are read-only for now.')
+    expect(err.message).toBe('That change was not saved: your Campaigns are read-only for now.')
     expect(err.name).toBe('WritesBlockedOffline')
     expect(new WritesBlockedOffline('settling').message).toMatch(/still signing in/i)
   })

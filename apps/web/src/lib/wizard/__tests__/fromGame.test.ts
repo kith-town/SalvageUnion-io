@@ -3,7 +3,7 @@ import { newInGameHref, parseGameParam } from '../fromGame'
 
 /** `?game=` on a wizard: a Game room's id, or nothing. */
 describe('parseGameParam', () => {
-  test('keeps a Game room’s id', () => {
+  test('keeps a Campaign room’s id', () => {
     const id = '3c802d02-7333-4e32-a43e-519c919fea87'
     expect(parseGameParam(id)).toBe(id)
   })

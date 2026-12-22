@@ -40,7 +40,7 @@ describe('the weekly counters', () => {
 })
 
 describe('the totals', () => {
-  it('sum the account rooms, the Games and the servers on every read', async () => {
+  it('sum the account rooms, the Campaigns and the servers on every read', async () => {
     const db = testDb()
     const now = MONDAY + 3 * DAY
     await putAccountTotals(db, {

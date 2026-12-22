@@ -155,7 +155,7 @@ describe('design, assign, unassign', () => {
 })
 
 describe('only whoever may write the crawler assigns its crew (D7)', () => {
-  test('a player sees a Game crawler read-only, and is told why', async () => {
+  test('a player sees a Campaign crawler read-only, and is told why', async () => {
     useUnits.setState({ crawlers: [{ ...SHELF_CRAWLER, gameId: 'g1' }] })
     setQueryAnswers({
       'games.listMine': [{ _id: 'g1', name: 'Tenacity', tableRunner: false }],

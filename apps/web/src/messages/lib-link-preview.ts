@@ -8,7 +8,7 @@ export const libLinkPreviewCopy = messages({
   mechPattern: 'Mech Pattern',
   inviteKicker: 'You’re invited · Player seat',
   mediatedBy: 'Mediated by {name}.',
-  aGameOn: 'A Salvage Union Game on {site}.',
+  aGameOn: 'A Salvage Union Campaign on {site}.',
   notShared: 'Its owner hasn’t shared this.',
   madeBy: 'Made by {name}'
 })

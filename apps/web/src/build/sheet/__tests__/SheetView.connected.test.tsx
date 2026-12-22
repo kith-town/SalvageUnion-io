@@ -153,7 +153,7 @@ async function view(kind: 'pilot' | 'mech' | 'crawler', id: string) {
 }
 
 describe("a crewmate's sheet", () => {
-  test('shows its mech and crawler, read live from the Game', async () => {
+  test('shows its mech and crawler, read live from the Campaign', async () => {
     setQueryAnswers({
       'entities.locate': { id: THEIR_PILOT.id, gameId: GAME, mayEdit: false },
       'games.get': runsTable(false),
@@ -366,7 +366,7 @@ describe('your own sheet', () => {
   })
 })
 
-describe("a player's view of the Game's crawler", () => {
+describe("a player's view of the Campaign's crawler", () => {
   test('is read-only even when this browser holds it, and says whose it is', async () => {
     // The wiring feed holds every crawler in your Games, so a player holds it.
     useUnits.setState({ crawlers: [CRAWLER], pilots: [MY_PILOT] })
@@ -385,7 +385,7 @@ describe("a player's view of the Game's crawler", () => {
   })
 })
 
-describe("your own mech's hold, against the Game's crawler", () => {
+describe("your own mech's hold, against the Campaign's crawler", () => {
   const MY_MECH = mechFixture({
     id: 'm-mine',
     name: 'Rust Bucket',
@@ -434,7 +434,7 @@ describe("your own mech's hold, against the Game's crawler", () => {
 })
 
 describe('the tab title', () => {
-  test('names your entity and follows a rename; a pilot in a Game is titled with the Game (glossary §9)', async () => {
+  test('names your entity and follows a rename; a pilot in a Campaign is titled with the Campaign (glossary §9)', async () => {
     useUnits.setState({ pilots: [MY_PILOT] })
     setQueryAnswers({
       'entities.locate': { id: MY_PILOT.id, gameId: GAME, mayEdit: true },
@@ -452,7 +452,7 @@ describe('the tab title', () => {
     expect(document.title).toBe('Roach-Man · Tenacity · SalvageUnion.io')
   })
 
-  test('a pilot in no Game is the Training Bay’s', async () => {
+  test('a pilot in no Campaign is the Training Bay’s', async () => {
     useUnits.setState({ pilots: [{ ...MY_PILOT, gameId: null }] })
     setQueryAnswers({
       'entities.locate': { id: MY_PILOT.id, gameId: null, mayEdit: true },

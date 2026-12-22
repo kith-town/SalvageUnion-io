@@ -6,7 +6,7 @@ const sent = (id: string, ts: number, state: SentProposal['state']) =>
   ({ _id: id, ts, state }) as SentProposal
 
 /** r8 B8 (MD8-23): last session's answered proposals leave the Game page. */
-describe('the proposals the Game page lists', () => {
+describe('the proposals the Campaign page lists', () => {
   const OLD = sent('old', 100, 'applied')
   const WAITING = sent('waiting', 100, 'proposed')
   const NEW = sent('new', 300, 'declined')

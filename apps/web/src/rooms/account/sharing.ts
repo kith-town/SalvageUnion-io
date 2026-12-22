@@ -107,7 +107,7 @@ export class AccountSharing {
     this.shelf.requireOwner(actor)
     const row = this.pattern(patternId)
     if (visibility === 'game' && gameId === null) {
-      throw new RoomRefusal('Choose which Game to share it with')
+      throw new RoomRefusal('Choose which Campaign to share it with')
     }
     if (visibility !== 'private' && !parseMechPattern(row.body).success) {
       throw new RoomRefusal('This pattern cannot be shared: it is not a whole pattern')

@@ -269,7 +269,7 @@ describe('Starter Set — copying a template', () => {
     expect(() => PilotSchema.parse(stored)).not.toThrow()
   })
 
-  test('lands in the Game the player chose', async () => {
+  test('lands in the Campaign the player chose', async () => {
     await copyStarter('mech', STARTER_MECHS[0]?.id as string, { kind: 'game', gameId: 'g1' })
     const [stored] = useUnits.getState().list('mech')
     expect(stored?.gameId).toBe('g1')

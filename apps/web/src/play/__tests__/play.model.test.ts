@@ -15,18 +15,18 @@ import {
 } from '../play.model'
 
 describe('playTitle', () => {
-  test('the Game’s name in a Game, the pilot’s from the shelf', () => {
+  test('the Campaign’s name in a Campaign, the pilot’s from the shelf', () => {
     expect(playTitle({ gameId: 'g1', gameName: 'Tenacity' }, 'Rook')).toBe('Tenacity')
     expect(playTitle({ gameId: null, gameName: null }, 'Wren')).toBe('Wren')
   })
 
-  test('a Game whose name has not arrived reads "Game"', () => {
-    expect(playTitle({ gameId: 'g1', gameName: null }, 'Rook')).toBe('Game')
+  test('a Campaign whose name has not arrived reads "Campaign"', () => {
+    expect(playTitle({ gameId: 'g1', gameName: null }, 'Rook')).toBe('Campaign')
   })
 })
 
 describe('playStamp', () => {
-  test('a solo screen wears the Solo chip; a Game’s none', () => {
+  test('a solo screen wears the Solo chip; a Campaign’s none', () => {
     expect(playStamp({ gameId: null })).toBe('Solo')
     expect(playStamp({ gameId: 'g1' })).toBeUndefined()
   })
@@ -64,7 +64,7 @@ describe('the landing’s pilots', () => {
   const rook = pilotFixture({ id: 'p-rook', name: 'Rook', gameId: 'g1' })
   const wren = pilotFixture({ id: 'p-wren', name: 'Wren', gameId: null })
   const kite = pilotFixture({ id: 'p-kite', name: 'Kite', gameId: null })
-  test('a Game’s Play doors are your pilots in that Game alone', () => {
+  test('a Campaign’s Play doors are your pilots in that Campaign alone', () => {
     expect(gamePilots([rook, wren, kite], 'g1').map(p => p.id)).toEqual(['p-rook'])
     expect(gamePilots([rook, wren, kite], 'g2')).toEqual([])
   })

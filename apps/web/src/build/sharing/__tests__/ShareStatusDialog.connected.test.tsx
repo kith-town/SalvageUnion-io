@@ -95,7 +95,7 @@ function shadow(): ShadowRoot {
 /** Each answer by its words, as the radio's value. */
 const ANSWERS: [RegExp, string][] = [
   [/only me/i, 'private'],
-  [/my game’s crew/i, 'game'],
+  [/my campaign’s crew/i, 'game'],
   [/^public/i, 'link']
 ]
 
@@ -134,8 +134,8 @@ describe('ShareStatusDialog — a sheet on the shelf, not shared', () => {
     expect(radio(/only me/i).checked).toBe(true)
     expect(radio(/^public/i).checked).toBe(false)
     // On the shelf there is no crew to share with: shown, disabled, explained.
-    expect(radio(/my game’s crew/i).disabled).toBe(true)
-    expect(shareText()).toMatch(/move it into a game/i)
+    expect(radio(/my campaign’s crew/i).disabled).toBe(true)
+    expect(shareText()).toMatch(/move it into a campaign/i)
     expect(screen.queryByRole('button', { name: /snapshot/i })).toBeNull()
     // Nothing is public, so there is no link to show or encode.
     expect(copyButton()).toBeNull()
@@ -255,15 +255,15 @@ describe('ShareStatusDialog — a sheet shared by link', () => {
   })
 })
 
-describe('ShareStatusDialog — a sheet in a Game', () => {
-  test('its crew can see it, so the answer is My Game’s crew and Only me is out of reach', async () => {
+describe('ShareStatusDialog — a sheet in a Campaign', () => {
+  test('its crew can see it, so the answer is My Campaign’s crew and Only me is out of reach', async () => {
     sheetShared('mech-1', false, 'game-1')
     setQueryAnswers({ 'games.listMine': GAMES })
     await act(async () => {
       renderDialog({ kind: 'mech', id: 'mech-1', gameId: 'game-1' })
     })
 
-    expect(radio(/my game’s crew/i).checked).toBe(true)
+    expect(radio(/my campaign’s crew/i).checked).toBe(true)
     expect(radio(/only me/i).disabled).toBe(true)
     expect(shareText()).toMatch(/everyone in the long haul can see it/i)
   })
@@ -276,7 +276,7 @@ describe('ShareStatusDialog — a sheet in a Game', () => {
     })
 
     await act(async () => {
-      fireEvent.click(radio(/my game’s crew/i))
+      fireEvent.click(radio(/my campaign’s crew/i))
     })
 
     expect(mutations()).toEqual([{ kind: 'mech', appId: 'mech-1', isPublic: false }])
@@ -315,10 +315,10 @@ describe('ShareStatusDialog — a mech pattern', () => {
     })
 
     expect(radio(/only me/i).checked).toBe(true)
-    expect(radio(/my game’s crew/i).disabled).toBe(false)
+    expect(radio(/my campaign’s crew/i).disabled).toBe(false)
 
     await act(async () => {
-      fireEvent.click(radio(/my game’s crew/i))
+      fireEvent.click(radio(/my campaign’s crew/i))
     })
     await act(async () => {
       fireEvent.click(radio(/^public/i))
@@ -330,7 +330,7 @@ describe('ShareStatusDialog — a mech pattern', () => {
     ])
   })
 
-  test('shared with a crew, a player in two Games picks which', async () => {
+  test('shared with a crew, a player in two Campaigns picks which', async () => {
     patternSharing({
       appId: 'pattern-1',
       visibility: 'game',
@@ -345,7 +345,7 @@ describe('ShareStatusDialog — a mech pattern', () => {
       renderDialog({ kind: 'pattern', id: 'pattern-1' })
     })
 
-    const which = screen.getByLabelText(/which game/i) as HTMLSelectElement
+    const which = screen.getByLabelText(/which campaign/i) as HTMLSelectElement
     expect(which.value).toBe('game-1')
     await act(async () => {
       fireEvent.change(which, { target: { value: 'game-2' } })
@@ -385,7 +385,7 @@ describe('ShareStatusDialog — a mech pattern', () => {
 
     expect(radio(/^public/i).checked).toBe(true)
     // No Game to share with: the crew answer is shown, disabled, explained.
-    expect(radio(/my game’s crew/i).disabled).toBe(true)
+    expect(radio(/my campaign’s crew/i).disabled).toBe(true)
     expect(linkShown()).toBe(`${pageOrigin()}${APP_BASE}/p/pattern/pattern-1`)
   })
 

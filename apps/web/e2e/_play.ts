@@ -84,7 +84,7 @@ export function situation(page: Page): Locator {
 
 /** The Mediator's Scene / Downtime switch. */
 export function gameState(page: Page): Locator {
-  return page.getByRole('group', { name: 'Game state' })
+  return page.getByRole('group', { name: 'Campaign state' })
 }
 
 /** Open the bar's ⋯ and return its menu: on a phone the Situation's moves, Table mode and Units. */

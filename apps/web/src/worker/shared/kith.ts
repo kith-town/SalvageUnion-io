@@ -47,17 +47,18 @@ import { bindablePlaces } from './launchBinding'
 
 /** What linking, or answering, refuses with: the player's words. */
 const KITH_REFUSALS = {
-  notALink: 'That is not a Kith.town table’s address: copy it from the table’s page on kith.town.',
+  notALink:
+    'That is not a Kith.town campaign’s address: copy it from the campaign’s page on kith.town.',
   unreachable: 'Kith.town can’t be reached just now: try again in a moment.',
-  notFound: 'Kith.town has no such table you can see, or can’t be reached just now.',
-  notYours: 'Only someone who runs that table on Kith.town can link this Game to it.',
-  notMediator: 'Only the Game’s Mediator can link it to Kith.',
+  notFound: 'Kith.town has no such campaign you can see, or can’t be reached just now.',
+  notYours: 'Only someone who runs that campaign on Kith.town can link this Campaign to it.',
+  notMediator: 'Only the Campaign’s Mediator can link it to Kith.',
   cantTakeOff:
-    'A Game can’t be taken off Kith.town, which keeps every campaign. Its Mediator can hide its Kith.town section instead.',
-  notMediatorHide: 'Only the Game’s Mediator can hide or show its Kith.town section.',
-  notLinked: 'This Game is not linked to a Kith.town table.',
-  notNext: 'That is not the Kith.town table’s next session.',
-  notInGame: 'That Game could not be found, or you are not in it.'
+    'A Campaign can’t be taken off Kith.town, which keeps every campaign. Its Mediator can hide its Kith.town section instead.',
+  notMediatorHide: 'Only the Campaign’s Mediator can hide or show its Kith.town section.',
+  notLinked: 'This Campaign is not linked to a Kith.town campaign.',
+  notNext: 'That is not the Kith.town campaign’s next session.',
+  notInGame: 'That Campaign could not be found, or you are not in it.'
 } as const
 
 export type { KithIntent }
@@ -85,7 +86,7 @@ type Caller = { discordId: string }
 const gateway = (kith: KithBinding, viewer: string): KithClient => siteGateway(kith, viewer)
 
 /** A Game its Mediator took off Kith.town stays off it. */
-const TAKEN_OFF = 'Its Mediator took this Game off Kith.town for good.'
+const TAKEN_OFF = 'Its Mediator took this Campaign off Kith.town for good.'
 
 /** How long a new Game's Kith.town setup waits before its one retry. */
 const SETUP_RETRY_MS = 3_000
@@ -494,7 +495,7 @@ async function setUpNewGame(
     if (name === '') return
     await setUpOnKith(deps, who, { gameId, name })
   } catch (error) {
-    console.warn('[kith] a Game’s Kith.town side was not set up', error)
+    console.warn('[kith] a Campaign’s Kith.town side was not set up', error)
   }
 }
 

@@ -122,8 +122,8 @@ function world(over: Partial<CallDeps> = {}) {
   return { db, deps, call, game, notesOf }
 }
 
-describe('the Games calls', () => {
-  test('games.liveSessions names the caller’s Games with a session running, and no others (r2 I1)', async () => {
+describe('the Campaigns calls', () => {
+  test('games.liveSessions names the caller’s Campaigns with a session running, and no others (r2 I1)', async () => {
     const { call, game } = world()
     const quiet = (await call('games.create', { name: 'Quiet' })) as string
     const live = (await call('games.create', { name: 'Rust Choir' })) as string
@@ -149,7 +149,7 @@ describe('the Games calls', () => {
     expect(quiet).not.toBe(live)
   })
 
-  test('a new Game is listed, its invite joins a player, and its roster names them', async () => {
+  test('a new Campaign is listed, its invite joins a player, and its roster names them', async () => {
     const { call, deps, game } = world()
     const gameId = (await call('games.create', { name: ' Tenacity ' })) as string
     expect(await call('games.listMine', {})).toEqual([
@@ -177,7 +177,7 @@ describe('the Games calls', () => {
     expect(reset).toEqual({ ok: false, refusal: 'Only the Mediator can do that' })
   })
 
-  test('the Mediator renames and describes a Game; its invite then says so (MD-12)', async () => {
+  test('the Mediator renames and describes a Campaign; its invite then says so (MD-12)', async () => {
     const { call, deps } = world()
     const gameId = (await call('games.create', { name: 'Tenacity' })) as string
     const code = (await call('invites.link', { gameId })) as string
@@ -224,7 +224,7 @@ describe('the Games calls', () => {
     })
   })
 
-  test('a Game’s creator is its Mediator, its GM, as the Game starts', async () => {
+  test('a Campaign’s creator is its Mediator, its GM, as the Campaign starts', async () => {
     const { call } = world()
     const mine = (await call('games.create', { name: 'Tenacity' })) as string
     expect(await call('games.get', { gameId: mine })).toMatchObject({
@@ -233,7 +233,7 @@ describe('the Games calls', () => {
     })
   })
 
-  test('a roster’s names are read from each account, never from the Game', async () => {
+  test('a roster’s names are read from each account, never from the Campaign', async () => {
     const { call, db } = world()
     const gameId = (await call('games.create', { name: 'Eldridge' })) as string
     await call(
@@ -253,7 +253,7 @@ describe('the Games calls', () => {
     expect(await call('games.names', { gameId }, outsider)).toEqual({})
   })
 
-  test('each account room notes the Games its player starts or joins, and not a refused start', async () => {
+  test('each account room notes the Campaigns its player starts or joins, and not a refused start', async () => {
     const { call, deps, notesOf } = world()
     const gameId = (await call('games.create', { name: 'Tenacity' })) as string
     const fromTemplate = (await call('templates.createGame', {
@@ -265,7 +265,7 @@ describe('the Games calls', () => {
     expect([...notesOf(PLAYER.discordId)]).toEqual([gameId])
   })
 
-  test('a Game from the Starter Set lists its crew unassigned, aboard its crawler', async () => {
+  test('a Campaign from the Starter Set lists its crew unassigned, aboard its crawler', async () => {
     const w = world()
     const templates = (await w.call('templates.list', {}, null)) as { id: string }[]
     const gameId = (await w.call('templates.createGame', {
@@ -300,7 +300,7 @@ describe('the Games calls', () => {
     expect(await gameCall('games.get', null, ORG, deps)).toEqual(refused)
     expect(await gameCall('games.create', { name: 'x'.repeat(81) }, ORG, deps)).toEqual({
       ok: false,
-      refusal: 'A Game’s name is at most 80 characters'
+      refusal: 'A Campaign’s name is at most 80 characters'
     })
   })
 })
@@ -333,8 +333,8 @@ async function starterGame(w: ReturnType<typeof world>) {
   return { gameId, listed: await listing(w, gameId) }
 }
 
-describe('who holds what in a Game', () => {
-  test('assign, reassign, unassign and remove a unit; the primary crawler; ending the Game', async () => {
+describe('who holds what in a Campaign', () => {
+  test('assign, reassign, unassign and remove a unit; the primary crawler; ending the Campaign', async () => {
     const w = world()
     const { gameId, listed } = await starterGame(w)
     const [pilot, other] = listed.pilots
@@ -388,7 +388,7 @@ describe('where a unit is, and a move between rooms', () => {
     }
   })
 
-  test('a unit on the shelf, in a Game, or nowhere the player can see', async () => {
+  test('a unit on the shelf, in a Campaign, or nowhere the player can see', async () => {
     const w = world({ account: () => shelf([]) as never })
     const { gameId, listed } = await starterGame(w)
     const pilot = listed.pilots[0]?._id as string
@@ -464,7 +464,7 @@ describe("Discord's channels", () => {
       .run(channelId, gameId, 'd-org', `#${channelId}`)
   const roll = { tableName: 'Core Mechanic', rolls: [17] }
 
-  test('the player’s bindings, solo and per Game, and the current one', async () => {
+  test('the player’s bindings, solo and per Campaign, and the current one', async () => {
     const w = world()
     const { gameId } = await starterGame(w)
     bind(w, 'c-solo', null)
@@ -489,7 +489,7 @@ describe("Discord's channels", () => {
     expect(await w.call('channelBindings.current', { gameId: 'g-elsewhere' })).toBeNull()
   })
 
-  test('a Game with no channel bound falls back to the roller’s own', async () => {
+  test('a Campaign with no channel bound falls back to the roller’s own', async () => {
     const w = world()
     const { gameId } = await starterGame(w)
     expect(await w.call('channelBindings.current', { gameId })).toBeNull()
@@ -515,7 +515,7 @@ describe("Discord's channels", () => {
       gameCall('channelBindings.postRoll', { roll, ...args }, who, w.deps)
     expect(await post({ gameId: 'g-elsewhere' })).toEqual({
       ok: false,
-      refusal: 'Not a member of this Game'
+      refusal: 'Not a member of this Campaign'
     })
     expect(await post({ gameId })).toEqual({ ok: true, value: { kind: 'unbound' } })
     bind(w, 'c-game', gameId)
@@ -675,10 +675,10 @@ const KITH_BOT = {
               channelId: '222222222222222222',
               name: 'hollow',
               categoryId: 'cat',
-              categoryName: 'Games'
+              categoryName: 'Campaigns'
             },
             { channelId: 'c-war', name: 'war-room', categoryId: null, categoryName: null },
-            { channelId: 'c-cat', name: 'other', categoryId: 'cat', categoryName: 'Games' }
+            { channelId: 'c-cat', name: 'other', categoryId: 'cat', categoryName: 'Campaigns' }
           ]
         }
       ]
@@ -693,7 +693,7 @@ async function takenOffBefore(db: CallDeps['db'], gameId: string) {
   ])
 }
 
-describe('a Game run on Kith (ADR-070)', () => {
+describe('a Campaign run on Kith (ADR-070)', () => {
   const bot = KITH_BOT
 
   async function linkedWorld() {
@@ -705,7 +705,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     return { ...w, kith, gameId }
   }
 
-  test('the Mediator links a table they run; its channel becomes the Game’s', async () => {
+  test('the Mediator links a table they run; its channel becomes the Campaign’s', async () => {
     const { call, deps, gameId } = await linkedWorld()
     expect(await call('kith.table', { gameId })).toEqual({ campaignId: null, table: null })
     const linked = (await call('kith.link', {
@@ -723,7 +723,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(await call('kith.table', { gameId }, PLAYER)).toMatchObject({ campaignId: 'hollow' })
     expect(await gameCall('kith.link', { gameId, link: null }, PLAYER, deps)).toEqual({
       ok: false,
-      refusal: 'Only the Game’s Mediator can link it to Kith.'
+      refusal: 'Only the Campaign’s Mediator can link it to Kith.'
     })
     // A blank link alone (an older page's Unlink) only unlinks: Kith may link it again.
     await call('kith.link', { gameId, link: '' })
@@ -732,7 +732,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(await call('kith.table', { gameId })).toMatchObject({ campaignId: 'hollow' })
   })
 
-  test('a player Kith.town has not seated yet is seated there as they open the Game', async () => {
+  test('a player Kith.town has not seated yet is seated there as they open the Campaign', async () => {
     // Joined before a seat here was a seat on Kith.town: the table is hidden from them there.
     const RILEY = { discordId: '333333333333333333', accountId: 'a-riley' }
     const seatedOnKith = new Set<string>()
@@ -799,7 +799,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     await call('kith.link', { gameId, link: 'hollow' })
     expect(await gameCall('kith.hide', { gameId, hidden: true }, PLAYER, deps)).toEqual({
       ok: false,
-      refusal: 'Only the Game’s Mediator can hide or show its Kith.town section.'
+      refusal: 'Only the Campaign’s Mediator can hide or show its Kith.town section.'
     })
     expect(await call('kith.hide', { gameId, hidden: true })).toEqual({
       campaignId: 'hollow',
@@ -828,7 +828,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     })
   })
 
-  test('the Mediator hides the section before Kith.town has linked the Game', async () => {
+  test('the Mediator hides the section before Kith.town has linked the Campaign', async () => {
     const { call, gameId } = await linkedWorld()
     expect(await call('kith.hide', { gameId, hidden: true })).toEqual({
       campaignId: null,
@@ -841,7 +841,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     })
   })
 
-  test('a channel the Mediator picked by hand stays the Game’s', async () => {
+  test('a channel the Mediator picked by hand stays the Campaign’s', async () => {
     const { call, gameId } = await linkedWorld()
     await call('channelBindings.bindPicked', { gameId, channelId: 'c-war' })
     await call('kith.link', { gameId, link: 'hollow' })
@@ -857,7 +857,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(await call('channelBindings.current', { gameId })).toBeNull()
   })
 
-  test('a category another Game holds stays that Game’s', async () => {
+  test('a category another Campaign holds stays that Campaign’s', async () => {
     const { call, gameId } = await linkedWorld()
     const other = (await call('games.create', { name: 'Other', mediator: true })) as string
     await call('channelBindings.bindPicked', { gameId: other, channelId: 'c-cat' })
@@ -886,11 +886,11 @@ describe('a Game run on Kith (ADR-070)', () => {
     )
     expect(await gameCall('kith.link', { gameId, link: 'hollow' }, PLAYER, deps)).toEqual({
       ok: false,
-      refusal: 'Only someone who runs that table on Kith.town can link this Game to it.'
+      refusal: 'Only someone who runs that campaign on Kith.town can link this Campaign to it.'
     })
     expect(
       await gameCall('kith.link', { gameId, link: 'https://example.com/x' }, PLAYER, deps)
-    ).toMatchObject({ ok: false, refusal: expect.stringContaining('not a Kith.town table') })
+    ).toMatchObject({ ok: false, refusal: expect.stringContaining('not a Kith.town campaign') })
   })
 
   test('a seated player answers the next session, and their pilot goes on their seat once', async () => {
@@ -931,7 +931,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     ).toBe(false)
   })
 
-  test('a Game made here asks Kith.town for its side at once, as its Mediator', async () => {
+  test('a Campaign made here asks Kith.town for its side at once, as its Mediator', async () => {
     const { kith, gameId } = await linkedWorld()
     expect(kith.writes.filter(w => w.path === '/site-campaigns')).toEqual([
       {
@@ -943,7 +943,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     ])
   })
 
-  test('Kith.town away, a Game is made all the same', async () => {
+  test('Kith.town away, a Campaign is made all the same', async () => {
     const w = world({ kith: { fetch: async () => Promise.reject(new Error('away')) } as never })
     // The setup (and its one retry) runs after the answer; the Game is already made.
     const deps = { ...w.deps, waitUntil: () => undefined }
@@ -954,7 +954,7 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(await w.call('kith.table', { gameId })).toEqual({ campaignId: null, table: null })
   })
 
-  test('a new Game asks Kith after its answer where the Worker can', async () => {
+  test('a new Campaign asks Kith after its answer where the Worker can', async () => {
     const kith = fakeKith()
     const deferred: Promise<unknown>[] = []
     const w = world({ kith: kith.binding })
@@ -967,18 +967,18 @@ describe('a Game run on Kith (ADR-070)', () => {
     expect(kith.writes.filter(x => x.path === '/site-campaigns')).toHaveLength(1)
   })
 
-  test('a Mediator can no longer take a Game off Kith.town, only hide its section', async () => {
+  test('a Mediator can no longer take a Campaign off Kith.town, only hide its section', async () => {
     const { call, deps, gameId } = await linkedWorld()
     await call('kith.link', { gameId, link: 'hollow' })
     expect(await gameCall('kith.link', { gameId, link: null, off: true }, ORG, deps)).toEqual({
       ok: false,
       refusal:
-        'A Game can’t be taken off Kith.town, which keeps every campaign. Its Mediator can hide its Kith.town section instead.'
+        'A Campaign can’t be taken off Kith.town, which keeps every campaign. Its Mediator can hide its Kith.town section instead.'
     })
     expect(await call('kith.table', { gameId })).toMatchObject({ campaignId: 'hollow' })
   })
 
-  test('a Game taken off Kith.town stays off: Kith adopting it later is refused', async () => {
+  test('a Campaign taken off Kith.town stays off: Kith adopting it later is refused', async () => {
     const { call, deps, gameId } = await linkedWorld()
     await call('kith.link', { gameId, link: 'hollow' })
     await takenOffBefore(deps.db, gameId)
@@ -987,7 +987,7 @@ describe('a Game run on Kith (ADR-070)', () => {
         { discordId: '111111111111111111', gameId, kithCampaignId: 'hollow' } as never,
         { ...deps, sql: d1Sql(deps.db as never) } as never
       )
-    ).rejects.toThrow('took that Game off Kith.town')
+    ).rejects.toThrow('took that Campaign off Kith.town')
     expect(await call('kith.table', { gameId })).toEqual({
       campaignId: null,
       table: null,
@@ -995,17 +995,17 @@ describe('a Game run on Kith (ADR-070)', () => {
     })
   })
 
-  test('a Game taken off Kith.town is not linked again by hand', async () => {
+  test('a Campaign taken off Kith.town is not linked again by hand', async () => {
     const { call, deps, gameId } = await linkedWorld()
     await takenOffBefore(deps.db, gameId)
     expect(await gameCall('kith.link', { gameId, link: 'hollow' }, ORG, deps as never)).toEqual({
       ok: false,
-      refusal: 'Its Mediator took this Game off Kith.town for good.'
+      refusal: 'Its Mediator took this Campaign off Kith.town for good.'
     })
     expect(await call('kith.table', { gameId })).toMatchObject({ off: true })
   })
 
-  test('a Game taken off before Kith linked it stays off too', async () => {
+  test('a Campaign taken off before Kith linked it stays off too', async () => {
     const { call, deps, gameId } = await linkedWorld()
     expect(await call('kith.table', { gameId })).toEqual({ campaignId: null, table: null })
     await takenOffBefore(deps.db, gameId)
@@ -1015,10 +1015,10 @@ describe('a Game run on Kith (ADR-070)', () => {
         { discordId: '111111111111111111', gameId, kithCampaignId: 'hollow' } as never,
         { ...deps, sql: d1Sql(deps.db as never) } as never
       )
-    ).rejects.toThrow('took that Game off Kith.town')
+    ).rejects.toThrow('took that Campaign off Kith.town')
   })
 
-  test('without the binding the Game reads as linked, with no table to show', async () => {
+  test('without the binding the Campaign reads as linked, with no table to show', async () => {
     const w = world()
     const gameId = (await w.call('games.create', { name: 'Quiet', mediator: true })) as string
     await w.deps.db.prepare("insert into kith_links values (?1, 'hollow', 1)").bind(gameId).run()
@@ -1041,14 +1041,14 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     return { ...w, deps }
   }
 
-  test('never asks Kith back for a side of a Game Kith itself asked for', async () => {
+  test('never asks Kith back for a side of a Campaign Kith itself asked for', async () => {
     const kith = fakeKith()
     const w = world({ kith: kith.binding })
     await provision(INPUT, { ...w.deps, sql: d1Sql(w.db as never) }, 5000)
     expect(kith.writes.filter(x => x.path === '/site-campaigns')).toEqual([])
   })
 
-  test('makes the Mediator an account, a Game named for the Kith table they mediate, linked to it', async () => {
+  test('makes the Mediator an account, a Campaign named for the Kith table they mediate, linked to it', async () => {
     const { db, deps } = kithWorld()
     const made = await provision(INPUT, deps, 5000)
     expect(made.url).toBe(`https://salvageunion.io/campaigns/${made.gameId}`)
@@ -1074,7 +1074,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect(link?.kith_campaign_id).toBe('hollow-crown')
   })
 
-  test('answers the same Game when asked twice, or twice at once', async () => {
+  test('answers the same Campaign when asked twice, or twice at once', async () => {
     const { db, deps } = kithWorld()
     const [a, b] = await Promise.all([provision(INPUT, deps), provision(INPUT, deps)])
     expect(a).toEqual(b)
@@ -1083,7 +1083,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect(links?.n).toBe(1)
   })
 
-  test('asked again after its Mediator took it off Kith.town, the Game stays off and Kith hears so', async () => {
+  test('asked again after its Mediator took it off Kith.town, the Campaign stays off and Kith hears so', async () => {
     const { db, deps } = kithWorld()
     const made = await provision(INPUT, deps)
     await db.batch([
@@ -1092,12 +1092,12 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
         .prepare('insert into kith_unlinked (game_id, unlinked_at) values (?1, 1)')
         .bind(made.gameId)
     ])
-    await expect(provision(INPUT, deps)).rejects.toThrow('took that Game off Kith.town')
+    await expect(provision(INPUT, deps)).rejects.toThrow('took that Campaign off Kith.town')
     const links = await db.prepare('select count(*) as n from kith_links').first<{ n: number }>()
     expect(links?.n).toBe(0)
   })
 
-  test('another person’s Game on the same Kith table is not theirs', async () => {
+  test('another person’s Campaign on the same Kith table is not theirs', async () => {
     const { db, deps } = kithWorld()
     const theirs = await provision({ ...INPUT, discordId: '222222222222222222' }, deps)
     const mine = await provision(INPUT, deps)
@@ -1106,7 +1106,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect(links?.n).toBe(2)
   })
 
-  test('answers a Game they linked themselves as its Organiser, but not one they only play in', async () => {
+  test('answers a Campaign they linked themselves as its Organiser, but not one they only play in', async () => {
     const { db, deps, call } = kithWorld()
     const me = { discordId: INPUT.discordId, accountId: 'a-me' }
     const link = (gameId: string, kith: string) =>
@@ -1131,7 +1131,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     )
   })
 
-  test('a call that failed partway, asked again, makes the same Game', async () => {
+  test('a call that failed partway, asked again, makes the same Campaign', async () => {
     const { db, deps } = kithWorld()
     let fail = true
     const flaky = {
@@ -1160,7 +1160,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect(games?.n).toBe(1)
   })
 
-  test('a Game ended lets go of its Kith table, and asking again makes a new one', async () => {
+  test('a Campaign ended lets go of its Kith table, and asking again makes a new one', async () => {
     const { db, deps } = kithWorld()
     const first = await provision(INPUT, deps)
     // The room publishes the Game as gone once it has ended.
@@ -1168,7 +1168,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect((await provision(INPUT, deps)).gameId).not.toBe(first.gameId)
   })
 
-  test('answers a made Game as it stands: unlinked stays unlinked, and Mediator stays handed on', async () => {
+  test('answers a made Campaign as it stands: unlinked stays unlinked, and Mediator stays handed on', async () => {
     const { db, deps } = kithWorld()
     const made = await provision(INPUT, deps)
     await db.prepare('delete from kith_links where game_id = ?1').bind(made.gameId).run()
@@ -1180,7 +1180,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect(link).toBeNull()
   })
 
-  test('a Mediator who left the Game made for them gets a new one', async () => {
+  test('a Mediator who left the Campaign made for them gets a new one', async () => {
     const { db, deps } = kithWorld()
     const made = await provision(INPUT, deps)
     await db
@@ -1190,7 +1190,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect((await provision(INPUT, deps)).gameId).not.toBe(made.gameId)
   })
 
-  test('binds the Kith table’s channel to the Game it made, as a link by hand does', async () => {
+  test('binds the Kith table’s channel to the Campaign it made, as a link by hand does', async () => {
     const kith = fakeKith()
     // The fake Kith knows its runner as the Organiser; here that runner is Kith's caller.
     const binding = {
@@ -1211,7 +1211,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect(bound?.channel_id).toBe('222222222222222222')
   })
 
-  test('a call that made the Game but not its link, asked again, links it', async () => {
+  test('a call that made the Campaign but not its link, asked again, links it', async () => {
     const { db, deps } = kithWorld()
     const made = await provision(INPUT, deps)
     await db.prepare('delete from kith_links where game_id = ?1').bind(made.gameId).run()
@@ -1224,7 +1224,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect(link?.kith_campaign_id).toBe('hollow-crown')
   })
 
-  test('a call asked again leaves a Game linked since to another table as it is', async () => {
+  test('a call asked again leaves a Campaign linked since to another table as it is', async () => {
     const { db, deps } = kithWorld()
     const made = await provision(INPUT, deps)
     await db
@@ -1253,7 +1253,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect(member?.mediator).toBe(0)
   })
 
-  test('a Game they linked by hand since a call failed stands in for the one not made', async () => {
+  test('a Campaign they linked by hand since a call failed stands in for the one not made', async () => {
     const { db, deps, call } = kithWorld()
     await db
       .prepare(
@@ -1302,14 +1302,14 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
       ProvisionRefusal
     )
     await expect(provision({ ...INPUT, campaignName: ' ' }, deps)).rejects.toThrow(
-      'A Game needs a name'
+      'A Campaign needs a name'
     )
     const accounts = await db.prepare('select count(*) as n from accounts').first<{ n: number }>()
     expect(accounts?.n).toBe(2)
   })
 })
 
-describe('a Game made here alone, linked to the Kith table back-ported for it (ADR-070 §6)', () => {
+describe('a Campaign made here alone, linked to the Kith table back-ported for it (ADR-070 §6)', () => {
   const kithWorld = () => {
     const w = world()
     const deps = { ...w.deps, sql: d1Sql(w.db as never) }
@@ -1322,7 +1322,7 @@ describe('a Game made here alone, linked to the Kith table back-ported for it (A
       .bind(gameId)
       .first<{ kith_campaign_id: string }>()
 
-  test('links a Game its Organiser runs, and answers its address; again answers the same', async () => {
+  test('links a Campaign its Organiser runs, and answers its address; again answers the same', async () => {
     const { db, deps, call } = kithWorld()
     const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
     const input = { discordId: ME.discordId, gameId, kithCampaignId: 'alone' }
@@ -1334,7 +1334,7 @@ describe('a Game made here alone, linked to the Kith table back-ported for it (A
     expect((await linkOf(db, gameId))?.kith_campaign_id).toBe('alone')
   })
 
-  test('refuses someone who only plays in the Game, or is not in it', async () => {
+  test('refuses someone who only plays in the Campaign, or is not in it', async () => {
     const { db, deps, call } = kithWorld()
     const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
     await db
@@ -1343,18 +1343,18 @@ describe('a Game made here alone, linked to the Kith table back-ported for it (A
       .run()
     for (const discordId of ['222222222222222222', '333333333333333333'])
       await expect(adopt({ discordId, gameId, kithCampaignId: 'alone' }, deps)).rejects.toThrow(
-        'They no longer run that Game'
+        'They no longer run that Campaign'
       )
     expect(await linkOf(db, gameId)).toBeNull()
   })
 
-  test('never moves a Game linked to another Kith table', async () => {
+  test('never moves a Campaign linked to another Kith table', async () => {
     const { db, deps, call } = kithWorld()
     const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
     await db.prepare("insert into kith_links values (?1, 'theirs', 1)").bind(gameId).run()
     await expect(
       adopt({ discordId: ME.discordId, gameId, kithCampaignId: 'alone' }, deps)
-    ).rejects.toThrow('That Game is linked to another Kith.town table')
+    ).rejects.toThrow('That Campaign is linked to another Kith.town campaign')
     expect((await linkOf(db, gameId))?.kith_campaign_id).toBe('theirs')
     const claimed = await db
       .prepare('select count(*) as n from kith_adoptions')
@@ -1376,11 +1376,11 @@ describe('a Game made here alone, linked to the Kith table back-ported for it (A
       .run()
     await expect(
       adopt({ discordId: ME.discordId, gameId, kithCampaignId: 'alone' }, deps)
-    ).rejects.toThrow('They no longer run that Game')
+    ).rejects.toThrow('They no longer run that Campaign')
     expect(await linkOf(db, gameId)).toBeNull()
   })
 
-  test('is done once: an unlink since holds, and the table is no other Game’s', async () => {
+  test('is done once: an unlink since holds, and the table is no other Campaign’s', async () => {
     const { db, deps, call } = kithWorld()
     const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
     const input = { discordId: ME.discordId, gameId, kithCampaignId: 'alone' }
@@ -1390,11 +1390,11 @@ describe('a Game made here alone, linked to the Kith table back-ported for it (A
     expect(await linkOf(db, gameId)).toBeNull()
     const other = (await call('games.create', { name: 'Other' }, ME)) as string
     await expect(adopt({ ...input, gameId: other }, deps)).rejects.toThrow(
-      'That Kith.town table is another Game’s'
+      'That Kith.town campaign is another Campaign’s'
     )
   })
 
-  test('its Mediator links it, and a Game that ends lets go of it', async () => {
+  test('its Mediator links it, and a Campaign that ends lets go of it', async () => {
     const { db, deps, call } = kithWorld()
     const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
     await adopt({ discordId: ME.discordId, gameId, kithCampaignId: 'alone' }, deps)
@@ -1415,16 +1415,16 @@ describe('a Game made here alone, linked to the Kith table back-ported for it (A
     expect(row?.bound).toBe(1)
   })
 
-  test('refuses what is not a Kith.town account, a Kith table or a Game', async () => {
+  test('refuses what is not a Kith.town account, a Kith table or a Campaign', async () => {
     const { deps } = kithWorld()
     const ok = { discordId: '111111111111111111', gameId: 'g', kithCampaignId: 'alone' }
     await expect(adopt({ ...ok, discordId: 'nope' }, deps)).rejects.toThrow(
       'Not a Kith.town account'
     )
     await expect(adopt({ ...ok, kithCampaignId: 'a b' }, deps)).rejects.toThrow(
-      'Not a Kith.town table'
+      'Not a Kith.town campaign'
     )
-    await expect(adopt({ ...ok, gameId: '' }, deps)).rejects.toThrow('Not a Game')
+    await expect(adopt({ ...ok, gameId: '' }, deps)).rejects.toThrow('Not a Campaign')
   })
 })
 
@@ -1456,7 +1456,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
       .bind(gameId, discordId)
       .first<{ mediator: number }>()
 
-  test('joins them as a player through the Game’s own invite, minting it if need be', async () => {
+  test('joins them as a player through the Campaign’s own invite, minting it if need be', async () => {
     const { db, deps, notesOf } = kithWorld()
     const made = await provision(GM, deps)
     expect(await db.prepare('select 1 from invites').first()).toBeNull()
@@ -1475,7 +1475,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     })
   })
 
-  test('uses the invite the Game has, and seats a member no further', async () => {
+  test('uses the invite the Campaign has, and seats a member no further', async () => {
     const { db, deps, call } = kithWorld()
     const made = await provision(GM, deps)
     const me = {
@@ -1496,13 +1496,15 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(n?.n).toBe(2)
   })
 
-  test('refuses when nothing here, or more than one Game, is linked to the table', async () => {
+  test('refuses when nothing here, or more than one Campaign, is linked to the table', async () => {
     const { db, deps } = kithWorld()
-    await expect(seat(RILEY, deps)).rejects.toThrow('No Game here is linked to that Kith table')
+    await expect(seat(RILEY, deps)).rejects.toThrow(
+      'No Campaign here is linked to that Kith.town campaign'
+    )
     expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: false, gm: null })
     await provision(GM, deps)
     await provision({ ...GM, discordId: '222222222222222222' }, deps)
-    await expect(seat(RILEY, deps)).rejects.toThrow('More than one Game')
+    await expect(seat(RILEY, deps)).rejects.toThrow('More than one Campaign')
     await expect(seat(RILEY, deps)).rejects.toBeInstanceOf(ProvisionRefusal)
     expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: false, gm: null })
     await expect(seat({ ...RILEY, discordId: 'x' }, deps)).rejects.toThrow(
@@ -1517,7 +1519,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     })
   })
 
-  test('refuses unless the Game’s Mediator is the one Kith checked', async () => {
+  test('refuses unless the Campaign’s Mediator is the one Kith checked', async () => {
     const { db, deps } = kithWorld()
     const made = await provision(GM, deps)
     await expect(seat({ ...RILEY, gm: '999999999999999999' }, deps)).rejects.toThrow(
@@ -1560,7 +1562,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     ).toEqual(made)
   })
 
-  test('takes the Game Kith made for the table over one linked by hand', async () => {
+  test('takes the Campaign Kith made for the table over one linked by hand', async () => {
     const { db, deps, call } = kithWorld()
     const made = await provision(GM, deps)
     const other = (await call('games.create', { name: 'Old' })) as string
@@ -1573,7 +1575,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: true, gm: GM.discordId })
   })
 
-  test('takes the Game Kith adopted for the table over one linked by hand', async () => {
+  test('takes the Campaign Kith adopted for the table over one linked by hand', async () => {
     const { db, deps, call } = kithWorld()
     const me = { discordId: GM.discordId, accountId: 'a-me' }
     const own = (await call('games.create', { name: 'Mine' }, me)) as string
@@ -1587,7 +1589,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(await memberOf(db, other, RILEY.discordId)).toBeNull()
   })
 
-  test('keeps a removal the Mediator made here, until the Game’s own invite brings them back', async () => {
+  test('keeps a removal the Mediator made here, until the Campaign’s own invite brings them back', async () => {
     const { db, deps, call } = kithWorld()
     const made = await provision(GM, deps)
     await seat(RILEY, deps)
@@ -1616,7 +1618,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(await seat(RILEY, deps)).toEqual(made)
   })
 
-  test('seats a player who joins by the Game’s own invite at the Kith table too, kept alive past the answer', async () => {
+  test('seats a player who joins by the Campaign’s own invite at the Kith table too, kept alive past the answer', async () => {
     const { db, deps, call } = kithWorld()
     const made = await provision(GM, deps)
     const me = {

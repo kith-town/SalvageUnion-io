@@ -38,11 +38,11 @@ export const bindCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
     return sub
       .setName('bind')
-      .setDescription('Post Play’s rolls to this channel: a Game’s, or yours when solo')
+      .setDescription('Post Play’s rolls to this channel: a Campaign’s, or yours when solo')
       .addStringOption(option =>
         option
           .setName('game')
-          .setDescription('A Game you mediate; leave empty for solo play')
+          .setDescription('A Campaign you mediate; leave empty for solo play')
           .setRequired(false)
           .setAutocomplete(true)
       )

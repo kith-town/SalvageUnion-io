@@ -7,9 +7,9 @@ export const libGamesCopy = messages({
   assignToFailed: '{name} could not be assigned to {to}. Try again.',
   unassignTitle: 'Unassign {name}?',
   unassignMine:
-    'You’ll stop editing {name}, and anyone in the Game can assign {them} to themselves.',
+    'You’ll stop editing {name}, and anyone in the Campaign can assign {them} to themselves.',
   unassignTheirs:
-    'Its holder stops editing {name}, and anyone in the Game can assign {them} to themselves.',
+    'Its holder stops editing {name}, and anyone in the Campaign can assign {them} to themselves.',
   unassignUndoMine: 'You can take {them} back yourself, as long as nobody else has first.',
   unassignUndoTheirs: 'You can assign {them} to anyone again at any time.',
   unassign: 'Unassign',
@@ -20,7 +20,7 @@ export const libGamesCopy = messages({
   assignedToACrewmate: '{name} is now assigned to a crewmate. You can still read it.',
   assignedToYou: '{name} is now assigned to you.',
 
-  thisGame: 'this Game',
+  thisGame: 'this Campaign',
   clearedPilot:
     'Their crawler assignment in {from} is cleared, and so is the Mech they fly there, if any.',
   clearedMech:
@@ -42,14 +42,14 @@ export const libGamesCopy = messages({
   itLeavesNamedCrew: 'It leaves {name}’s crew.',
   copyTitle: 'Make a copy of {name}?',
   copyBody:
-    'This puts “{copy}” in your {bay}, in no Game. The copy is separate: changes to it won’t sync back, and {name} is left as it is.',
+    'This puts “{copy}” in your {bay}, in no Campaign. The copy is separate: changes to it won’t sync back, and {name} is left as it is.',
   copyUndo: 'Don’t want it later? Delete the copy.',
   makeACopy: 'Make a copy',
   copyFailed: '{name} could not be copied. Try again.',
   deleteFromGameBody:
-    'This cannot be undone. {name} will be removed from this Game for everyone, and from this browser.',
+    'This cannot be undone. {name} will be removed from this Campaign for everyone, and from this browser.',
   deleteFromGameInstead:
-    'Only leaving the table? “Unassign” hands them back instead: they stay in the Game for a crewmate to take with “Assign to me”.',
+    'Only leaving the table? “Unassign” hands them back instead: they stay in the Campaign for a crewmate to take with “Assign to me”.',
   deleteFailed: '{name} could not be deleted. Try again.',
   deleted: 'Deleted {name}.',
   deleteBuildBody: 'This action cannot be undone. {name} will be permanently removed.',
@@ -63,14 +63,14 @@ export const libGamesCopy = messages({
   deleteNpcFromOne: '{name} is in {encounters}, and will be removed from it.',
   deleteNpcFromMany: '{name} is in {encounters}, and will be removed from them.',
   mechIsKept: 'Their Mech, {mech}, is kept, with no Pilot.',
-  scrapBody: 'This deletes {name} for everyone in the Game and can’t be undone.',
+  scrapBody: 'This deletes {name} for everyone in the Campaign and can’t be undone.',
   moveFailed: '{name} could not be moved. Try again.',
   moveOutTitle: 'Move {name} out of {from}?',
   moveOutBody:
-    '{name} leaves the Game’s roster and goes back to your {bay}, so the rest of the table won’t see {it} any more.',
-  moveBackIntoGame: 'You can move {it} back into the Game later.',
+    '{name} leaves the Campaign’s roster and goes back to your {bay}, so the rest of the table won’t see {it} any more.',
+  moveBackIntoGame: 'You can move {it} back into the Campaign later.',
   moveToYourBay: 'Move to your {bay}',
-  anotherGame: 'another Game',
+  anotherGame: 'another Campaign',
   moveOnBody:
     '{name} leaves {from}’s roster and joins {to}’s, so {from}’s table won’t see {it} any more.',
   moveBackLater: 'You can move {it} back later.',
@@ -78,8 +78,8 @@ export const libGamesCopy = messages({
     'You can move {them} back to your {bay} later, but you’ll need to make that assignment again.',
   enterUndoMany:
     'You can move {them} back to your {bay} later, but you’ll need to make those assignments again.',
-  onlyMembersCanBring: 'Only members of this Game can bring builds into it.',
-  unknownGame: 'Unknown Game',
+  onlyMembersCanBring: 'Only members of this Campaign can bring builds into it.',
+  unknownGame: 'Unknown Campaign',
   mediatorsKit: 'Mediator’s Kit',
   unionCrawler: 'Union Crawler'
 })

@@ -21,7 +21,7 @@ const line = (id: string, displayName: string) => ({
 
 beforeEach(resetReplica)
 
-describe('a Game room’s table state', () => {
+describe('a Campaign room’s table state', () => {
   test('nothing is known before the room’s snapshot; after it, a missing record is none', () => {
     expect(readTableState(G1, 'scene')).toBeUndefined()
     foldRoomMessage(G1, snapshot({}))
@@ -62,7 +62,7 @@ describe('a Game room’s table state', () => {
     expect(readTableState(G1, 'scene')).toBeNull()
   })
 
-  test('a Game left, or signing out, forgets its state', () => {
+  test('a Campaign left, or signing out, forgets its state', () => {
     foldRoomMessage(G1, snapshot({ scene: [scene] }))
     foldRoomMessage(G2, snapshot({ scene: [scene] }))
     forgetTableState(G1)
@@ -73,7 +73,7 @@ describe('a Game room’s table state', () => {
   })
 })
 
-describe('a Game room’s Opposition, for its Mediator', () => {
+describe('a Campaign room’s Opposition, for its Mediator', () => {
   test('the tray reads as `mediator.npcs` answered; the one mediator record is the running encounter', () => {
     const npc = { appId: 'n1', body: { id: 'n1', name: 'Raider' }, updatedAt: 1 }
     const mediator = { appId: 'mediator', body: { running: null }, updatedAt: 0 }

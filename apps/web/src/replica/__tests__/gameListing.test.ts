@@ -50,7 +50,7 @@ const snapshot = (primaryCrawlerId: string | null) => ({
 
 beforeEach(resetStores)
 
-describe('a Game’s listing', () => {
+describe('a Campaign’s listing', () => {
   test('is nothing until the room’s first snapshot', () => {
     expect(readGameListing('g1')).toBeUndefined()
   })

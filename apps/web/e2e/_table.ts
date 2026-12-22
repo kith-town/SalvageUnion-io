@@ -37,10 +37,10 @@ export async function secondAccount(
  */
 export async function joinByInvite(page: Page, token: string): Promise<string> {
   await openApp(page, invitePath(token))
-  await page.getByRole('button', { name: 'Join this Game' }).click()
+  await page.getByRole('button', { name: 'Join this Campaign' }).click()
   await page.waitForURL(/\/campaigns\/[^/]+$/, { timeout: 20_000 })
   const id = new URL(page.url()).pathname.split('/').pop()
-  if (!id) throw new Error(`No Game id in ${page.url()}`)
+  if (!id) throw new Error(`No Campaign id in ${page.url()}`)
   return id
 }
 
@@ -69,8 +69,12 @@ async function assignToMe(page: Page, name: string): Promise<void> {
  */
 export async function setUpTable(page: Page): Promise<{ gameId: string; gameName: string }> {
   await openApp(page, '/campaigns/')
-  await page.getByRole('button', { name: '+ New Game' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Start this Game' }).first().click()
+  await page.getByRole('button', { name: '+ New Campaign' }).click()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Start this Campaign' })
+    .first()
+    .click()
   await page.waitForURL(/\/campaigns\/[^/]+$/, { timeout: 20_000 })
   // The creator is the Mediator, the Game's GM.
   await expect(page.getByRole('link', { name: 'Mediate' })).toBeVisible({ timeout: 20_000 })
@@ -78,6 +82,6 @@ export async function setUpTable(page: Page): Promise<{ gameId: string; gameName
   await assignToMe(page, 'Bonesaw')
   const gameId = new URL(page.url()).pathname.split('/').pop() ?? ''
   const gameName = (await page.getByRole('heading', { level: 1 }).first().innerText()).trim()
-  if (!gameId || !gameName) throw new Error(`No Game id or name on ${page.url()}`)
+  if (!gameId || !gameName) throw new Error(`No Campaign id or name on ${page.url()}`)
   return { gameId, gameName }
 }

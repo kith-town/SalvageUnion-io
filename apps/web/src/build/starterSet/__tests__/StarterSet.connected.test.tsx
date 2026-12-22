@@ -120,7 +120,7 @@ describe('Make a copy', () => {
     expect(useUnits.getState().list('mech')).toHaveLength(0)
   })
 
-  test('a player in a Game picks where on the sheet too, under the same name', async () => {
+  test('a player in a Campaign picks where on the sheet too, under the same name', async () => {
     renderBonesaw()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Make a copy' }))
@@ -163,7 +163,7 @@ describe('Make a copy on the Starter Set page', () => {
     expect(sheet.contains(trigger)).toBe(false)
   })
 
-  test('offers Training Bay and every Game the player is in', async () => {
+  test('offers Training Bay and every Campaign the player is in', async () => {
     renderPage()
     const menu = await openCopy('Bonesaw')
     const options = within(menu)
@@ -186,7 +186,7 @@ describe('Make a copy on the Starter Set page', () => {
     expect(useUnits.getState().list('pilot')[0]?.gameId).toBeNull()
   })
 
-  test('choosing the Game makes Bonesaw and their mech builds of the player’s own there, at once', async () => {
+  test('choosing the Campaign makes Bonesaw and their mech builds of the player’s own there, at once', async () => {
     renderPage()
 
     const menu = await openCopy('Bonesaw')

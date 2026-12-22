@@ -94,7 +94,7 @@ export function EncounterShelf({
       title={buildPrepCopy('encounters')}
       tone="adversary"
       columns={[
-        { key: 'game', label: 'Game', kind: 'text' },
+        { key: 'game', label: 'Campaign', kind: 'text' },
         { key: 'opp', label: 'Opposition', kind: 'figure' },
         { key: 'tables', label: 'Tables', kind: 'figure' }
       ]}

@@ -62,7 +62,7 @@ describe('KithSite.adopt', () => {
         kithCampaignId: 'k',
         aliases: []
       })
-    ).toEqual({ ok: false, refusal: 'They no longer run that Game' })
+    ).toEqual({ ok: false, refusal: 'They no longer run that Campaign' })
   })
 })
 
@@ -144,7 +144,7 @@ describe('KithSite.seat and seated', () => {
     const site = new KithSite({ props: { caller: 'kith' } } as never, { SHARED: testDb() } as never)
     expect(await site.seat(SEAT)).toEqual({
       ok: false,
-      refusal: 'No Game here is linked to that Kith table'
+      refusal: 'No Campaign here is linked to that Kith.town campaign'
     })
     expect(await site.seated(SEAT)).toEqual({ seated: false, gm: null })
   })

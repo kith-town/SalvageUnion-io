@@ -18,11 +18,12 @@ export const sharedCopy = messages({
   referenceData: 'reference data',
   offline: 'Offline',
   offlineReadOnly: 'Offline · read-only',
-  notConnectedYourGamesAre: 'Not connected — your Games are read-only until the connection returns',
+  notConnectedYourGamesAre:
+    'Not connected — your Campaigns are read-only until the connection returns',
   signInLapsed: 'You’ve been signed out. Sign in again to carry on.',
   signInAgain: 'Sign in',
   offlineChangeDeclined: 'A change made offline was not saved: {reason}',
-  offlineGameGone: 'its Game has ended, or you are no longer in it',
+  offlineGameGone: 'its Campaign has ended, or you are no longer in it',
   somethingWentWrong: 'Something went wrong',
   theAppHitAnUnexpected: 'The app hit an unexpected error. {savedWorkCopy}',
   tryAgain: 'Try again',
@@ -47,7 +48,7 @@ export const sharedCopy = messages({
   readOnlyUpdating: 'Read-only — updating',
 
   writeBlockedSettling: 'Still signing in — that change was not saved. Try again in a moment.',
-  writeBlockedOffline: 'That change was not saved: your Games are read-only for now.',
+  writeBlockedOffline: 'That change was not saved: your Campaigns are read-only for now.',
   writeBlockedSignedOut: 'Sign in to build and edit — nothing is saved without an account.',
   writeBlockedOutdated:
     'The app has been updated — that change was not saved. Reloading onto the new version.',

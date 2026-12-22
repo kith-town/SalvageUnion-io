@@ -300,7 +300,7 @@ export class GameRoom extends Room {
 
   private get gameId(): string {
     const name = this.ctx.id.name
-    if (name === undefined) throw new Error('A Game room is reached by its Game id')
+    if (name === undefined) throw new Error('A Campaign room is reached by its Campaign id')
     return name
   }
 

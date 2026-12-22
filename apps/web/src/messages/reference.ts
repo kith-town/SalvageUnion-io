@@ -47,7 +47,7 @@ export const referenceCopy = messages({
   showLookUp: 'Look something up',
   showWelcomeBack: 'Welcome back',
   showTrainingBay: 'Training Bay',
-  showGames: 'Games',
+  showGames: 'Campaigns',
   showReference: 'Know the rules',
   showReferenceBody:
     'Every Chassis, System, Module, Ability and rule in the book, searchable and cited to its page.',
@@ -56,8 +56,8 @@ export const referenceCopy = messages({
     'Make a Pilot, a Mech and a Union Crawler step by step, or start from the Starter Set crew.',
   showPlay: 'Play at the table',
   showPlayBody:
-    'Roll, spend and take damage on live sheets, solo or with your whole crew in one shared Game.',
-  showMediate: 'Run the Game',
+    'Roll, spend and take damage on live sheets, solo or with your whole crew in one shared Campaign.',
+  showMediate: 'Run the Campaign',
   showMediateBody:
     'Mediators design NPCs, prepare encounters and plan sessions, then run the opposition from one screen.',
   showBuy: 'Get the books',

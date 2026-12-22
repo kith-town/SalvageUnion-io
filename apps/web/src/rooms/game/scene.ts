@@ -311,7 +311,7 @@ export class GameScene {
       this.store.requireMember(actor)
       const pilot = this.store.unit(pilotId)
       if (pilot === null || pilot.kind !== 'pilot') {
-        throw new RoomRefusal('That Pilot is not in this Game')
+        throw new RoomRefusal('That Pilot is not in this Campaign')
       }
       this.units.assertMayPlay(actor, pilot)
       return spendSalvageSupply(this.store, at)

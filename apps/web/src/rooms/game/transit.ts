@@ -17,7 +17,7 @@ import type { GameUnits } from './units'
  * whose other end is not where the unit lands is dropped (ADR-037).
  */
 
-const ALREADY_HERE = 'That is already in this Game'
+const ALREADY_HERE = 'That is already in this Campaign'
 
 export class GameTransit {
   private readonly leases: Leases
@@ -51,7 +51,7 @@ export class GameTransit {
       if (unit.kind === 'crawler') {
         if (args.to.kind !== 'account' || args.to.userId !== args.actor) {
           throw new RoomRefusal(
-            'A crawler moves between a Game and its table runner’s Training Bay: move it out first'
+            'A crawler moves between a Campaign and its table runner’s Training Bay: move it out first'
           )
         }
       } else if (args.to.kind === 'account' && args.to.userId !== args.actor) {

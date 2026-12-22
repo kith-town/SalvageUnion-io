@@ -182,7 +182,7 @@ describe('assignLink', () => {
 })
 
 describe('a move drops the links it would leave straddling two containers', () => {
-  test('moving a pilot into a Game drops its shelf crew link, keeps a link already there', async () => {
+  test('moving a pilot into a Campaign drops its shelf crew link, keeps a link already there', async () => {
     const store = useUnits.getState()
     const pilot = await store.create('pilot', { ...pilotInput, gameId: null })
     const shelfCrawler = await store.create('crawler', { ...crawlerInput, gameId: null })

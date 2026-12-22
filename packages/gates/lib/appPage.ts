@@ -122,7 +122,7 @@ export async function playDoor(page: Page, name: string | RegExp, base = ''): Pr
   const door = page.getByRole('link', { name }).first()
   await door.waitFor({ timeout: 30_000 })
   const href = await door.getAttribute('href')
-  if (!href) throw new Error(`"${name}" on Your Games has no href`)
+  if (!href) throw new Error(`"${name}" on Your Campaigns has no href`)
   return new URL(href, page.url()).pathname
 }
 

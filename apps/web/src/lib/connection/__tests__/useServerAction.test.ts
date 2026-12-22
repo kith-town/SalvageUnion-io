@@ -72,8 +72,8 @@ describe('failureMessage', () => {
     expect(failureMessage(new WritesBlockedOffline(), FAILURE)).toBe(
       new WritesBlockedOffline().message
     )
-    expect(failureMessage(new LinkRefused('That NPC is in another Game.'), FAILURE)).toBe(
-      'That NPC is in another Game.'
+    expect(failureMessage(new LinkRefused('That NPC is in another Campaign.'), FAILURE)).toBe(
+      'That NPC is in another Campaign.'
     )
   })
 
@@ -98,7 +98,7 @@ describe('what gets reported', () => {
   test('a refusal, a blocked or refused write, and a named player error are not', () => {
     failureMessage(new RoomDeclined('Only the Organiser can do that.'), FAILURE)
     failureMessage(new WritesBlockedOffline(), FAILURE)
-    failureMessage(new LinkRefused('That NPC is in another Game.'), FAILURE)
+    failureMessage(new LinkRefused('That NPC is in another Campaign.'), FAILURE)
     failureMessage(new FileRefused('Not a backup.'), FAILURE, [FileRefused])
     expect(captured).toEqual([])
   })

@@ -33,7 +33,7 @@ describe('kinds and tables', () => {
 })
 
 describe('app addresses', () => {
-  test('the live sheet, the public page, the Game and its Cockpits', () => {
+  test('the live sheet, the public page, the Campaign and its Cockpits', () => {
     expect(sheetPath('mech', 'm1')).toBe('/mechs/m1')
     expect(sheetPath('npc', 'n1')).toBe('/npcs/n1')
     expect(publicPath('npc', 'n1')).toBe('/p/npc/n1')

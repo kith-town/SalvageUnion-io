@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { gameTabPath, parseGameTab } from '../gameTabs.model'
 
-describe('a Game page’s tabs', () => {
+describe('a Campaign page’s tabs', () => {
   test('a ?tab= value names its tab; anything else is Overview', () => {
     expect(parseGameTab('crew')).toBe('crew')
     expect(parseGameTab('table')).toBe('table')

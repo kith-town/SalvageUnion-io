@@ -40,7 +40,7 @@ export class AccountTransit {
       if (unit !== null && unit.leaseId === args.leaseId) return this.parcelOf(unit)
       const writable = this.shelf.writable(args.actor, args.unitId)
       if (args.to.kind !== 'game')
-        throw new RoomRefusal('A build moves from your Training Bay into a Game')
+        throw new RoomRefusal('A build moves from your Training Bay into a Campaign')
       const leaving = { ...writable, leaseId: args.leaseId }
       this.store.putUnit(leaving)
       this.leases.put(args.leaseId, writable.id, 'out', 'offered', args.to, args.at)

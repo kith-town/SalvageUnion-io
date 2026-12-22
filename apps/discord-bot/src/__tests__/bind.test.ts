@@ -63,7 +63,7 @@ const BOUND_SOLO: SiteResult<BindChannelResult> = {
 }
 
 describe('/su bind', () => {
-  test('binds the channel it ran in to the picked Game, privately', async () => {
+  test('binds the channel it ran in to the picked Campaign, privately', async () => {
     let asked: unknown[] = []
     restore = setSiteClient(
       client({
@@ -99,7 +99,7 @@ describe('/su bind', () => {
     expect(followUps[0]?.flags).toBe(MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral)
   })
 
-  test('with no Game, binds the channel to the caller’s solo play', async () => {
+  test('with no Campaign, binds the channel to the caller’s solo play', async () => {
     let asked: unknown[] = []
     restore = setSiteClient(
       client({
@@ -122,7 +122,7 @@ describe('/su bind', () => {
     expect(followUps).toHaveLength(1)
   })
 
-  test('a blank Game option is solo too, never an empty id', async () => {
+  test('a blank Campaign option is solo too, never an empty id', async () => {
     let game: unknown = 'unset'
     restore = setSiteClient(
       client({
@@ -137,8 +137,8 @@ describe('/su bind', () => {
     expect(game).toBeNull()
   })
 
-  test('a player who does not run the Game is refused, privately, in the server’s words', async () => {
-    const message = 'Only the Game’s Mediator can bind a channel to it.'
+  test('a player who does not run the Campaign is refused, privately, in the server’s words', async () => {
+    const message = 'Only the Campaign’s Mediator can bind a channel to it.'
     restore = setSiteClient(
       client({
         bindChannel: () => Promise.resolve({ kind: 'denied', reason: 'forbidden', message })
@@ -179,7 +179,7 @@ describe('/su bind', () => {
     expect(edits[0]?.content).toContain('could not be reached')
   })
 
-  test('a Game’s bind asks the site without Manage Channels: its Mediator decides', async () => {
+  test('a Campaign’s bind asks the site without Manage Channels: its Mediator decides', async () => {
     let asked = false
     restore = setSiteClient(
       client({
@@ -232,7 +232,7 @@ describe('/su bind', () => {
     expect(replies[0]?.content).toContain('channel')
   })
 
-  test('autocomplete offers only the Games the caller mediates (ADR-068 §6)', async () => {
+  test('autocomplete offers only the Campaigns the caller mediates (ADR-068 §6)', async () => {
     const games: SiteResult<GamesResult> = {
       kind: 'ok',
       value: {
@@ -295,7 +295,7 @@ describe('/su unbind', () => {
   })
 
   test('somebody else’s binding is refused, privately', async () => {
-    const message = 'Only the Game’s Mediator can unbind its channel.'
+    const message = 'Only the Campaign’s Mediator can unbind its channel.'
     restore = setSiteClient(
       client({
         unbindChannel: () => Promise.resolve({ kind: 'denied', reason: 'forbidden', message })
@@ -309,7 +309,7 @@ describe('/su unbind', () => {
 })
 
 describe('the replies', () => {
-  test('a Game binding names the Game and the channel', () => {
+  test('a Campaign binding names the Campaign and the channel', () => {
     const text = cardText(boundContainer(BOUND_GAME.kind === 'ok' ? BOUND_GAME.value : never()))
     expect(text).toContain('<#channel-1>')
     expect(text).toContain('Tenacity')

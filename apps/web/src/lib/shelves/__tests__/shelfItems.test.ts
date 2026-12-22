@@ -35,27 +35,27 @@ const LINK: SoftLink = {
 const chipLabels = (chips: { label: string; value?: string }[]) =>
   chips.map(c => (c.value ? `${c.label} | ${c.value}` : c.label))
 
-describe('its Game', () => {
-  test('GAME | its name, a relation opening the Game’s page in Play', () => {
+describe('its Campaign', () => {
+  test('GAME | its name, a relation opening the Campaign’s page in Play', () => {
     expect(gameRelation({ gameId: 'g1' }, GAMES)).toEqual([
       {
         key: 'game',
-        label: 'Game',
+        label: 'Campaign',
         value: 'Reclamation of the Wastes',
         href: '/campaigns/g1'
       }
     ])
   })
 
-  test('in no Game the lane stays empty: never an "Unassigned" chip', () => {
+  test('in no Campaign the lane stays empty: never an "Unassigned" chip', () => {
     expect(gameRelation({ gameId: null }, GAMES)).toEqual([])
     expect(gameRelation({}, GAMES)).toEqual([])
   })
 
-  test('a Game it cannot name still links, as "A Game"', () => {
-    expect(gameRelation({ gameId: 'gone' }, GAMES)[0]?.value).toBe('A Game')
+  test('a Campaign it cannot name still links, as "A Campaign"', () => {
+    expect(gameRelation({ gameId: 'gone' }, GAMES)[0]?.value).toBe('A Campaign')
     expect(gameRelation({ gameId: 'g1' }, undefined)[0]).toMatchObject({
-      value: 'A Game',
+      value: 'A Campaign',
       href: '/campaigns/g1'
     })
   })
@@ -98,7 +98,7 @@ describe('a unit’s crew link', () => {
 })
 
 describe('a crawler’s chips', () => {
-  test('a crawler in a Game you mediate says so; in one you only play, it does not', () => {
+  test('a crawler in a Campaign you mediate says so; in one you only play, it does not', () => {
     expect(
       chipLabels(
         crawlerChips({ crawler: crawlerFixture({ id: 'c1', gameId: 'g2' }), games: GAMES })
@@ -119,7 +119,7 @@ describe('shared by link', () => {
     expect(linkChip(undefined, 'p1')).toEqual([])
   })
 
-  test('an NPC always says who can see it: by link first, else only you; in a Game only its Mediator, or the table for crawler crew (r3 A3)', () => {
+  test('an NPC always says who can see it: by link first, else only you; in a Campaign only its Mediator, or the table for crawler crew (r3 A3)', () => {
     const shelf = { gameId: null }
     const inGame = { gameId: 'g1' }
     expect(chipLabels(npcChips({ npc: shelf }))).toEqual(['Only me'])
@@ -147,7 +147,7 @@ describe('a pattern’s chips', () => {
     expect(patternChips(undefined, games)).toEqual([])
   })
 
-  test('a crew share names its Game from the player’s own, and reaches nobody once they left it', () => {
+  test('a crew share names its Campaign from the player’s own, and reaches nobody once they left it', () => {
     const crew = { appId: 'p', visibility: 'game' as const, gameId: 'g1', builtCount: 0 }
     expect(chipLabels(patternChips(crew, undefined))).toEqual(['Shared with a crew'])
     expect(chipLabels(patternChips(crew, []))).toEqual(['Only me'])
