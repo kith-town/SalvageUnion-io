@@ -1,7 +1,6 @@
-import { DiscordAPIError, HTTPError, RateLimitError } from '@discordjs/rest'
 import type { APIUser } from 'discord-api-types/v10'
 import { Routes } from 'discord-api-types/v10'
-import { oneShotRest } from './oneShotRest'
+import { DiscordRestError, discordRest } from 'kithtown/bot/rest'
 
 /** What Discord answered `/health`'s token check, or that it could not be reached. */
 export type Probe = { discordStatus: number; botUser: string | null } | 'unreachable'
@@ -32,16 +31,11 @@ export async function probeDiscord(token: string): Promise<Probe> {
   }
   let probe: Probe
   try {
-    const me = (await oneShotRest(token).get(Routes.user())) as Partial<APIUser>
+    const me = await discordRest(token).get<Partial<APIUser>>(Routes.user())
     probe = { discordStatus: 200, botUser: me.username ?? null }
   } catch (err) {
-    if (err instanceof DiscordAPIError || err instanceof HTTPError) {
-      probe = { discordStatus: err.status, botUser: null }
-    } else if (err instanceof RateLimitError) {
-      probe = { discordStatus: 429, botUser: null }
-    } else {
-      probe = 'unreachable'
-    }
+    probe =
+      err instanceof DiscordRestError ? { discordStatus: err.status, botUser: null } : 'unreachable'
   }
   lastProbe = { token, at: now, probe }
   return probe

@@ -14,10 +14,9 @@
  *
  * Measured on real workerd, not inferred:
  *
- *   1. **Module scope forbids timers, async I/O and randomness.** `new REST()`
- *      registers sweeper timers and throws outright with *"Disallowed operation
- *      called within global scope"*. It is therefore constructed per request.
- *      The same rule is why observability init is not hoisted here.
+ *   1. **Module scope forbids timers, async I/O and randomness**: each throws
+ *      *"Disallowed operation called within global scope"*, which is why
+ *      observability init is not hoisted here.
  *   2. **Top-level `await` works**, so `preload('all')` runs once per isolate at
  *      startup — charged against the 1 s startup budget (measured 141 ms by
  *      Cloudflare) rather than the 10 ms per-request CPU budget. Moving it into
@@ -29,13 +28,13 @@
  *      its own CPU time. Read `cpuTime` from `wrangler tail` instead.
  */
 
-import { REST } from '@discordjs/rest'
 import type { APIInteraction } from 'discord-api-types/v10'
 import { InteractionResponseType, InteractionType, MessageFlags } from 'discord-api-types/v10'
 
 export { Relay } from './relay'
 
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyDiscordRequest } from 'kithtown/bot'
+import { discordRest } from 'kithtown/bot/rest'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { handleButtonInteraction } from '../buttons'
 import { commands } from '../commands/index'
@@ -57,7 +56,6 @@ import {
   webhookRoutes
 } from './adapter'
 import { probeDiscord } from './healthProbe'
-import { viaFetch } from './oneShotRest'
 
 /**
  * Reference data, loaded once per isolate at module scope.
@@ -121,7 +119,7 @@ async function dispatch(
   ctx: ExecutionCtx
 ): Promise<InitialResponse> {
   const sink = new ResponseSink()
-  const rest = new REST({ version: '10', makeRequest: viaFetch }).setToken(env.DISCORD_TOKEN)
+  const rest = discordRest(env.DISCORD_TOKEN, { retries: 3 })
   const adapterCtx = {
     raw,
     applicationId: env.DISCORD_APPLICATION_ID,
@@ -173,9 +171,10 @@ async function dispatch(
       // only way to say anything is to edit the message it promised. PATCH
       // @original with the same rest client the adapter uses.
       try {
-        await rest.patch(webhookRoutes(env.DISCORD_APPLICATION_ID, raw.token).original, {
-          body: toWire(errorEdit(sink.sent))
-        })
+        await rest.patch(
+          webhookRoutes(env.DISCORD_APPLICATION_ID, raw.token).original,
+          toWire(errorEdit(sink.sent))
+        )
       } catch (patchError) {
         // The interaction token has a 15-minute life and Discord can refuse.
         // Nothing further can be said to the user at this point; make sure the

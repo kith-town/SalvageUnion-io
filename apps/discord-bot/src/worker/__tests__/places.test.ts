@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 import { ChannelType } from 'discord-api-types/v10'
 import type { PlacesAnswer } from 'game-domain/botWire'
 import { BOT_RELAY_PLACES_PATH } from 'game-domain/botWire'
@@ -127,5 +127,19 @@ describe('the places relay', () => {
     stubFetch(async () => Response.json({ message: 'Unauthorized' }, { status: 401 }))
     expect((await ask('111')).body).toEqual({ servers: [] })
     expect((await ask('rae')).status).toBe(400)
+  })
+
+  test('a rate limit is no servers, and is reported; a refusal is not', async () => {
+    const logged = spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      stubFetch(async () => Response.json({ message: 'Unauthorized' }, { status: 401 }))
+      await ask('111')
+      expect(logged).not.toHaveBeenCalled()
+      stubFetch(async () => Response.json({ retry_after: 1 }, { status: 429 }))
+      expect((await ask('111')).body).toEqual({ servers: [] })
+      expect(logged).toHaveBeenCalledTimes(1)
+    } finally {
+      logged.mockRestore()
+    }
   })
 })
