@@ -31,6 +31,7 @@ import {
   Segmented,
   SegmentedOption,
   Select,
+  Text,
   tokens
 } from '../../components/index'
 import { npcAsReferenceEntity } from '../../lib/npcs/npcModel'
@@ -403,6 +404,7 @@ function RenameDialog({
             autoComplete="off"
             onChange={e => setNewName(e.target.value)}
           />
+          <Text variant="note">{mediatorCopy('playersSeeThisName')}</Text>
         </>
       }
       confirmLabel={mediatorCopy('rename')}

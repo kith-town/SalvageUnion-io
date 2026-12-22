@@ -34,13 +34,11 @@ import {
 } from '../../../components/index'
 import { CharactersLeft } from '../../../components/shared/CharactersLeft'
 import type { Confirm } from '../../../components/shared/useConfirm'
-import { todayDay } from '../../../lib/formatDate'
 import { playGamesCopy } from '../../../messages/play-games'
 import { useGamesQuery } from '../../../replica/roomCalls'
 import {
   addSession,
   heldSessions,
-  nextSessionDay,
   patchSession,
   removeSession,
   sessionName
@@ -206,6 +204,7 @@ export function GamePlanSections({
                   </Field>
                 </div>
               </div>
+              <Text variant="note">{playGamesCopy('playersSeeTheDay')}</Text>
               <Field
                 label={playGamesCopy('sessionPrivateNote')}
                 htmlFor={`${id}-${session.id}-note`}
@@ -253,7 +252,7 @@ export function GamePlanSections({
             disabled={!canWrite || loading || plan.sessions.length >= GAME_PLAN_MAX_SESSIONS}
             onClick={() => {
               const session = crypto.randomUUID()
-              write(addSession(plan, session, nextSessionDay(plan, todayDay())))
+              write(addSession(plan, session))
               setAdded(session)
             }}
           >

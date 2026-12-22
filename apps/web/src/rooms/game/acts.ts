@@ -18,6 +18,9 @@ import { seedTemplate } from './template'
 /** Who is acting, in which Game, and when: the Worker vouches for the first, the room supplies the rest. */
 type ActContext = { room: GameRoomLogic; actor: string; gameId: string; at: number }
 
+/** Ended this soon with nothing played, a session a message opened is one the table never sat down to. */
+const A_MESSAGE_MS = 10 * 60 * 1000
+
 /** A table act that played: it starts the group session when none is live (r6 C3, `startWithPlay`). */
 function withPlay<T>(c: ActContext, value: T): T {
   c.room.session.startWithPlay(c.actor, c.at)
@@ -154,8 +157,11 @@ const GAME_ACTS = {
 
   'changeLog.appendChangeLog': (c: ActContext, a: { entries: LogEntry[] }) =>
     c.room.log.append(c.actor, a.entries),
-  'changeLog.broadcast': (c: ActContext, a: { message: string }) =>
-    withPlay(c, c.room.log.broadcast(c.actor, a.message, c.at)),
+  'changeLog.broadcast': (c: ActContext, a: { message: string }) => {
+    const said = c.room.log.broadcast(c.actor, a.message, c.at)
+    c.room.session.startWithMessage(c.actor, c.at)
+    return said
+  },
   'changeLog.withdrawAlert': (c: ActContext, a: { alertId: string }) =>
     c.room.log.withdrawAlert(c.actor, a.alertId),
   'changeLog.reveal': (c: ActContext, a: { rollId: string }) =>
@@ -250,11 +256,17 @@ const GAME_ACTS = {
   'session.state': (c: ActContext) => c.room.session.session(c.actor),
   'session.start': (c: ActContext) => c.room.session.start(c.actor, c.at),
   'session.end': (c: ActContext, a?: { day?: string }) => {
-    const wasLive = c.room.session.isLive()
+    const played = c.room.session.played()
+    // One a message opened, ended soon after with nothing played in it, was no evening at the table.
+    const told =
+      played !== null &&
+      c.at - played.startedAt < A_MESSAGE_MS &&
+      c.room.session.onlyAMessage(played.startedAt)
     c.room.session.end(c.actor)
     // The plan just played is played (r8 B8), by the Mediator's day, else the room's;
     // only once, so a second End (or one after an idle end) marks nothing.
-    if (wasLive) c.room.plan.markPlayed(a?.day ?? new Date(c.at).toISOString().slice(0, 10), c.at)
+    if (played !== null && !told)
+      c.room.plan.markPlayed(a?.day ?? new Date(c.at).toISOString().slice(0, 10), played, c.at)
     // The table got up: nobody is up now (r2 E1), and nothing is left resolving (r5 A7).
     c.room.scene.clearUpNow(c.at)
     c.room.opposition.endInitiative(c.at)

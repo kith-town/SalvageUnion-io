@@ -40,6 +40,7 @@ export function FlavorStep({
           <div className="su-wiz-stack su-wiz-stack--8">
             <RollTableButton
               field={field}
+              replaces={value}
               onRoll={onChange}
               label={buildWizardCopy('roll', { lowerCase: label.toLowerCase() })}
               _deps={_rollDeps}
@@ -61,7 +62,7 @@ export function FlavorStep({
               onChange={e => onChange(e.target.value)}
               placeholder={placeholder}
             />
-            <RollTableButton field={field} onRoll={onChange} _deps={_rollDeps} />
+            <RollTableButton field={field} replaces={value} onRoll={onChange} _deps={_rollDeps} />
           </div>
         )}
       </Field>

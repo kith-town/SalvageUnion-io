@@ -6,7 +6,7 @@
  *    pattern", with the shell's own line after them on the same line (signed
  *    out: "Saving needs a free sign-in.", said once, r7 F5);
  *  - a kept draft (r6 F6): "Continue your draft · Discard", on the step the
- *    wizard reopened on, until answered;
+ *    wizard reopened on, until answered; Discard asks first, as Cancel does;
  *  - who the build is for (a mech built for a pilot), as the chooser said it.
  *
  * `NewEntityScreen` provides it around the wizard (`wizStarts.model.ts`); a
@@ -15,6 +15,7 @@
 
 import type { CSSProperties } from 'react'
 import { useContext, useState } from 'react'
+import { ConfirmDialog } from '../../components/app'
 import { Button, InlineRef, tokens } from '../../components/index'
 import { readWizardDraft, wizardDraftKey } from '../../lib/wizard/wizardDraft'
 import { buildWizardCopy } from '../../messages/build-wizard'
@@ -56,6 +57,7 @@ export function WizStartLines({
   const [draft, setDraft] = useState(
     () => starts !== null && readWizardDraft(wizardDraftKey(starts.kind)) !== null
   )
+  const [discarding, setDiscarding] = useState(false)
   const note = tryNote ? <p style={tryNoteStyle}>{tryNote}</p> : null
   if (starts === null || redesign) return note
   return (
@@ -65,16 +67,22 @@ export function WizStartLines({
           <Button size="compact" variant="primary" onClick={() => setDraft(false)}>
             {buildWizardCopy('continueYourDraft')}
           </Button>
-          <Button
-            size="compact"
-            variant="ghost"
-            onClick={() => {
+          <Button size="compact" variant="ghost" onClick={() => setDiscarding(true)}>
+            {buildWizardCopy('discard')}
+          </Button>
+          <ConfirmDialog
+            open={discarding}
+            onOpenChange={setDiscarding}
+            title={buildWizardCopy('discardThisDraft')}
+            tone="danger"
+            body={buildWizardCopy('thisDraftIsTheOnlyCopy')}
+            confirmLabel={buildWizardCopy('discard')}
+            cancelLabel={buildWizardCopy('keepEditing')}
+            onConfirm={() => {
               setDraft(false)
               starts.onDiscard()
             }}
-          >
-            {buildWizardCopy('discard')}
-          </Button>
+          />
         </div>
       )}
       {active === 0 && starts.forLine !== undefined && <p style={tryNoteStyle}>{starts.forLine}</p>}

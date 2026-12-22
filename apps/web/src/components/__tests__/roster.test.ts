@@ -110,6 +110,7 @@ const ROSTER = {
     'HeaderMenu',
     'PopoverPanel',
     'useModKeyHint',
+    'useOverlayRoot', // the open modal dialog around a part, where the page's toasts are out of reach
     // §3.12 caps: the one recipe a label in caps asks
     'capsLabel',
     // The shell: the Union bar, its drawer and foot, the chapter band (ruleset Source 2, §3.11)

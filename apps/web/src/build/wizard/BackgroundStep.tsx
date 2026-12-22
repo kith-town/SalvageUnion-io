@@ -33,7 +33,8 @@ export function BackgroundStep({
         <div className="su-wiz-stack su-wiz-stack--8">
           <RollTableButton
             field="background"
-            onRoll={value => onChange(value)}
+            replaces={background}
+            onRoll={onChange}
             label={buildWizardCopy('rollBackground')}
             _deps={_rollDeps}
           />

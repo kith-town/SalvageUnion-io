@@ -117,11 +117,12 @@ export const mediatorCopy = messages({
   beginningAgainStartsFromThe:
     'Beginning again starts from the first step, and upkeep is due again in {upkeepStepName}.',
   opposition: 'Opposition',
+  playersSeeThisName: 'Players see this name when it goes Down, or when you show it to them.',
   add: '+ Add',
   addOppositionFromTheReference: 'Add opposition from the reference',
   theTrayIsOnIts: 'The tray is on its way.',
   noOppositionYetAddNpcs:
-    'No opposition yet. Add NPCs, Mechs, Squads and Creatures from the reference; players never see them.',
+    'No opposition yet. Add NPCs, Mechs, Squads and Creatures from the reference. Players see a name when it goes Down, or when you show it to them.',
   aimProposeHere: '{label}. Aim Propose here',
   seatShown: '{name} ({kind})',
   rollAsked: 'Roll asked',

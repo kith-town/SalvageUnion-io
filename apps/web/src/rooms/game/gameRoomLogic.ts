@@ -81,16 +81,22 @@ export class GameRoomLogic {
   }
 
   endIdleSession(at: number): TableEvent[] {
-    const last = this.session.lastPlayed()
-    if (SESSION_ENDS_IDLE_MS === null || last === null || at - last < SESSION_ENDS_IDLE_MS)
-      return []
-    const ended = last + SESSION_ENDS_IDLE_MS
+    const played = this.session.played()
+    if (SESSION_ENDS_IDLE_MS === null || played === null) return []
+    const ended = played.lastPlayed + SESSION_ENDS_IDLE_MS
+    if (at < ended) return []
+    // A message to the table between games starts a session too, and plays no plan. Asked before
+    // the room tidies up, which writes lines of its own.
+    const onlyAMessage = this.session.onlyAMessage(played.startedAt)
     this.store.sql.transaction(() => {
       this.session.endIdle()
       this.scene.clearUpNow(ended)
       this.opposition.endInitiative(ended)
       this.play.closeUnapplied(null, ended)
-      this.plan.markPlayed(new Date(last).toISOString().slice(0, 10), ended)
+      if (!onlyAMessage) {
+        const day = new Date(played.lastPlayed).toISOString().slice(0, 10)
+        this.plan.markPlayed(day, played, played.lastPlayed, ended)
+      }
     })
     return [this.events.endedIdle(ended)]
   }

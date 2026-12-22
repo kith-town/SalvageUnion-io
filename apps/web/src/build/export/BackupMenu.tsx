@@ -28,16 +28,36 @@ import { buildExportCopy } from '../../messages/build-export'
 import { ownUnits, useUnits } from '../../replica/units'
 
 /**
- * What an import says as it lands, in sheets (r4 E20): how many it added, and
- * where it added none because they were all here already, that.
+ * What an import says as it lands (r4 E20): how many sheets, NPCs and Patterns
+ * it added (and the links it put back, where it added no sheet or NPC), that what was here already stayed as it is, and where it added
+ * nothing for that reason, how to bring the backup's version back.
  */
 function importToast(summary: MergeSummary): string {
-  const made = Object.values(summary.created).reduce((sum, count) => sum + count, 0)
-  if (made === 0 && summary.skippedDuplicates > 0) return buildExportCopy('importAlreadyHere')
-  const sheets = summary.created.pilots + summary.created.mechs + summary.created.crawlers
-  return buildExportCopy(sheets === 1 ? 'importCompleteOne' : 'importCompleteMany', {
-    count: sheets
-  })
+  const { created, skippedDuplicates, linksLeft } = summary
+  const sheets = created.pilots + created.mechs + created.crawlers
+  const npcs = created.npcs + created.encounterNpcs
+  const patterns = created.mechPatterns
+  // Links that come with a new sheet or NPC go unsaid.
+  const links = sheets + npcs === 0 ? created.softLinks : 0
+  const made = sheets + npcs + patterns + links
+  const left = linksLeft > 0 ? [buildExportCopy('importLinksLeft')] : []
+  if (made === 0 && skippedDuplicates > 0)
+    return left.length > 0
+      ? [buildExportCopy('importNothingNew'), ...left].join(' ')
+      : buildExportCopy('importAlreadyHere')
+  const added = [
+    ...(sheets > 0 || made === 0
+      ? [buildExportCopy(sheets === 1 ? 'oneSheet' : 'manySheets', { count: sheets })]
+      : []),
+    ...(npcs > 0 ? [buildExportCopy(npcs === 1 ? 'oneNpc' : 'manyNpcs', { count: npcs })] : []),
+    ...(patterns > 0
+      ? [buildExportCopy(patterns === 1 ? 'onePattern' : 'manyPatterns', { count: patterns })]
+      : []),
+    ...(links > 0 ? [buildExportCopy(links === 1 ? 'oneLink' : 'manyLinks', { count: links })] : [])
+  ].join(', ')
+  const said = buildExportCopy('importComplete', { added })
+  const here = skippedDuplicates > 0 ? [buildExportCopy('importSomeHere')] : []
+  return [said, ...here, ...left].join(' ')
 }
 
 const IMPORT_PLAYER_ERRORS = [ImportRefused]

@@ -864,13 +864,11 @@ describe('the plan', () => {
       await renderPrep()
       await click(screen.getByRole('button', { name: '+ Add a session plan' }))
       await settle(() => saves.length > 0)
-      const now = new Date()
-      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-      const day = today > '2026-12-06' ? today : '2026-12-06'
       expect(saves).toHaveLength(1)
       expect(saves[0]?.sessions).toHaveLength(3)
-      expect(saves[0]?.sessions[2]).toMatchObject({ date: day, note: '' })
-      expect(sessionDays()).toEqual(['2026-11-28', '2026-12-05', day])
+      expect(saves[0]?.sessions[2]).toEqual({ id: expect.any(String), note: '' })
+      // No day until one is set: the players would read it as the next session.
+      expect(sessionDays()).toEqual(['2026-11-28', '2026-12-05', ''])
       const rows = within(screen.getByRole('list', { name: 'Session plans' })).getAllByRole(
         'listitem'
       )
