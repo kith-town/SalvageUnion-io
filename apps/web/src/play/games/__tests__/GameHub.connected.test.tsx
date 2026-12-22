@@ -546,6 +546,10 @@ describe('the sections under the roster', () => {
     // MD3-03: what goes is the field, said so; what was prepared stays, said so.
     expect(dialog.textContent).toContain('the Opposition on the field')
     expect(dialog.textContent).not.toContain('tray')
+    // The Campaign's own writing goes too, said so.
+    expect(dialog.textContent).toContain(
+      'Your Campaign notes, session plans and the session log are deleted for good.'
+    )
     expect(dialog.textContent).toContain(
       'The NPCs and encounters prepared for it stay in the Mediator’s Kit of whoever made them.'
     )

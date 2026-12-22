@@ -20,6 +20,8 @@ export const playGamesCopy = messages({
     '{crawlerName} and anything unassigned come to you, in your {build}.',
   theCrewItsInviteLink:
     'The crew, its invite link, the Opposition on the field and the assignments between everyone’s builds go with the Campaign.',
+  notesPlansAndLogGo:
+    'Your Campaign notes, session plans and the session log are deleted for good.',
   whatWasPreparedStays:
     'The NPCs and encounters prepared for it stay in the Mediator’s Kit of whoever made them.',
   theRestGoesHome:

@@ -1,10 +1,15 @@
 import { MechSchema } from 'game-domain/schemas/mech'
 import type { ReactNode } from 'react'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { BookCite, ChoiceSelections } from 'salvageunion-reference'
 import { bookQuote, nameToSlug } from 'salvageunion-reference'
-import { computeMechCapacity, MECH_CREATION_SCRAP_CAP } from 'salvageunion-reference/rules'
+import {
+  computeMechCapacity,
+  MECH_CREATION_SCRAP_CAP,
+  resolveChassisRef
+} from 'salvageunion-reference/rules'
 import { toast } from '../../components/index'
+import { droppedNames } from '../../lib/rules/chassisSwap'
 import {
   clampMechCreationDraft,
   mechCreationBudgetFor,
@@ -17,6 +22,7 @@ import {
   EMPTY_MECH_FORM_STATE,
   leftoverScrapSplit,
   mechFormToCreateInput,
+  removedParts,
   withLeftoverScrap,
   withPatternPrefill
 } from '../../lib/wizard/mechFormState'
@@ -63,6 +69,9 @@ const STEP_TITLES: Record<MechStep, string> = {
   review: mechCopy('nameYourMechAnd')
 }
 
+/** The one toast that offers a replaced loadout back. */
+const LOADOUT_UNDO = 'mech-wizard-loadout-undo'
+
 type MechWizardProps = {
   /** Called on successful create with the mech's id. */
   onComplete: (mechId: string) => void
@@ -98,7 +107,8 @@ const LIST_CITES = {
  *   - exactly 1 chassis (radio); systems/modules are OPTIONAL;
  *     the pattern name is required — Next is gated by `mechCreationStepGate`
  *     and the unmet requirement shows on the step (`footerNote`);
- *   - chassis change refunds + wipes the loadout with a toast; draft-restore
+ *   - a chassis, pattern or custom pick that takes parts off names them in a
+ *     toast with an Undo; draft-restore
  *     clamping is a deterministic knapsack (newest copies dropped first),
  *     always announced by toast;
  *   - there is no warnings Banner — nothing can be in violation.
@@ -179,18 +189,55 @@ export function MechWizard({
     [form.chassisName, form.systems, form.modules]
   )
 
+  // The offer goes with the wizard: there is no draft left to put the parts back in.
+  useEffect(() => () => toast.dismiss(LOADOUT_UNDO), [])
+
+  /**
+   * Writes a pick that replaces the loadout. Parts it takes off are named in a
+   * toast whose Undo puts the whole build back: chassis, pattern, parts, and
+   * the name where the pick was what set it.
+   */
+  function replaceLoadout(next: MechWizardFormState, said: (names: string) => string) {
+    const before = form
+    const removed = removedParts(before, next)
+    setForm(next)
+    if (removed.length === 0) {
+      // Parts put on since an earlier offer are not that Undo's to take off.
+      if (next.systems.length > 0 || next.modules.length > 0) toast.dismiss(LOADOUT_UNDO)
+      return
+    }
+    toast.info(said(droppedNames(removed).join(', ')), {
+      id: LOADOUT_UNDO,
+      action: {
+        label: mechCopy('undo'),
+        onClick: () =>
+          setForm(now => ({
+            ...now,
+            chassisName: before.chassisName,
+            patternName: before.patternName,
+            systems: before.systems,
+            modules: before.modules,
+            name: now.name === next.name ? before.name : now.name
+          }))
+      }
+    })
+  }
+
   /**
    * Chassis pick (radio). Changing the chassis REFUNDS its scrap and wipes
    * the pattern + loadout (their arithmetic hangs off the chassis) — never a
-   * silent mutation, the toast names what happened (§5.3).
+   * silent mutation, the toast names what went and gives it back (§5.3).
    */
   function selectChassis(chassisSlug: string) {
     if (chassisSlug === form.chassisName) return
-    const hadLoadout = form.systems.length > 0 || form.modules.length > 0 || form.patternName !== ''
-    if (hadLoadout) {
-      toast.info(mechCopy('chassisChangedItsScrapRefunded'))
-    }
-    updateForm({ chassisName: chassisSlug, patternName: '', systems: [], modules: [] })
+    replaceLoadout(
+      { ...form, chassisName: chassisSlug, patternName: '', systems: [], modules: [] },
+      names =>
+        mechCopy('pickedAndRemoved', {
+          picked: resolveChassisRef(chassisSlug)?.name ?? chassisSlug,
+          names
+        })
+    )
   }
 
   /**
@@ -203,15 +250,18 @@ export function MechWizard({
    * while it is empty (r8 E10).
    */
   function selectPattern(pattern: ChassisPattern) {
-    setForm(prev => withPatternPrefill(prev, pattern))
+    replaceLoadout(withPatternPrefill(form, pattern), names =>
+      mechCopy('pickedAndRemoved', { picked: pattern.name, names })
+    )
     goTo('review')
   }
 
   /** Custom build: clear the prefill for a manual craft (idempotent-ish). */
   function selectCustom() {
     if (form.patternName === '' && form.systems.length === 0 && form.modules.length === 0) return
-    toast.info(mechCopy('customBuildPatternPrefillCleared'))
-    updateForm({ patternName: '', systems: [], modules: [] })
+    replaceLoadout({ ...form, patternName: '', systems: [], modules: [] }, names =>
+      mechCopy('customBuildRemoved', { names })
+    )
   }
 
   /**
@@ -223,6 +273,8 @@ export function MechWizard({
   function setInstallCount(kind: 'systems' | 'modules', itemName: string, next: number) {
     const slug = nameToSlug(itemName)
     const isThis = (ref: string) => ref === slug
+    // A newer part is not the last pick's Undo to take off.
+    toast.dismiss(LOADOUT_UNDO)
     setForm(prev => {
       const list = prev[kind]
       const current = list.filter(isThis).length

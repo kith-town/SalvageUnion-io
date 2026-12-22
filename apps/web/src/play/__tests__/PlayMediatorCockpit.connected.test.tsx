@@ -363,10 +363,9 @@ describe('the bar', () => {
       fireEvent.keyDown(document.body, { key: 't' })
     })
     frame.mockRestore()
-    expect(screen.getByRole('dialog', { name: 'Tell the table' })).toBeTruthy()
-    await act(async () => {
-      fireEvent.keyDown(document.body, { key: 'Escape' })
-    })
+    const tell = screen.getByRole('dialog', { name: 'Tell the table' })
+    // The keys stand down until it is closed.
+    await click(within(tell).getByRole('button', { name: 'Close' }))
     acts.length = 0
     await act(async () => {
       fireEvent.keyDown(document.body, { key: 'n' })

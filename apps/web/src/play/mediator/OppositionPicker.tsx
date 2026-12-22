@@ -19,7 +19,7 @@
 import type { RosterLine } from 'game-domain/rules/encounterRoster'
 import type { Npc } from 'game-domain/schemas/npc'
 import type { ComponentProps, CSSProperties } from 'react'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import type { RefEntity, RefObjectAnyPattern } from 'salvageunion-reference'
 import { findEntityBySlug, searchIn } from 'salvageunion-reference'
 import { resolveChassisRef } from 'salvageunion-reference/rules'
@@ -380,12 +380,15 @@ function RenameDialog({
 }) {
   const renameId = useId()
   const [newName, setNewName] = useState(npc?.name ?? '')
+  // Typing starts in the name, over the old one.
+  const field = useRef<HTMLInputElement>(null)
   return (
     <ConfirmDialog
       open={npc !== null}
       onOpenChange={open => {
         if (!open) onClose()
       }}
+      initialFocus={field}
       title={mediatorCopy('renameNpcTitle', { name: npc?.name ?? mediatorCopy('thisNpc') })}
       body={
         <>
@@ -393,8 +396,10 @@ function RenameDialog({
             {mediatorCopy('name')}
           </Eyebrow>
           <Input
+            ref={field}
             id={renameId}
             value={newName}
+            onFocus={e => e.currentTarget.select()}
             autoComplete="off"
             onChange={e => setNewName(e.target.value)}
           />

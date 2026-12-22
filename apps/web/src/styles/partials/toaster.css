@@ -3,7 +3,7 @@
  * The kit's `st-toaster`, drawn by SU (`native`: its toasts are in the page,
  * found by their `part`s). One toast stands at a time (`toast.ts`): ink, paper
  * text, the popup radius and the one lift (chrome K4), 356px wide, 24px in
- * from the corner; on a phone it spans the screen 16px in, clear of a tab row
+ * from the corner, over a wizard's action bar; on a phone it spans the screen 16px in, clear of a tab row
  * at the foot (`--su-toast-bottom`) or under a held top (`--su-toast-top`).
  * A success or error toast's status icon takes the status colour.
  */
@@ -17,7 +17,7 @@ st-toaster[native] {
 }
 
 st-toaster[native][position='bottom-right'] {
-  inset-block-end: var(--space-24);
+  inset-block-end: max(var(--space-24), var(--su-foot-clear, 0px));
   inset-inline-end: var(--space-24);
 }
 

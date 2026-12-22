@@ -16,6 +16,14 @@ export function isTyping(target: EventTarget | null): boolean {
   return target.isContentEditable || target.matches(FIELDS)
 }
 
+/**
+ * Whether a modal dialog is up. A screen's own letter keys (Play's, Mediate's)
+ * stand down behind one: a name typed into it must never press the screen.
+ */
+export function isDialogOpen(): boolean {
+  return document.querySelector('dialog[open]') !== null
+}
+
 /** Whether `event` is one of the search shortcuts. */
 export function isSearchShortcut(event: KeyboardEvent): boolean {
   if ((event.metaKey || event.ctrlKey) && event.key === 'k') return true

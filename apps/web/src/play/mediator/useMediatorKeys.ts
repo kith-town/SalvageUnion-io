@@ -3,11 +3,11 @@
  * being typed in, T opens Tell the table, R rolls the open NPC action's die,
  * N moves Group Initiative on to the next side, and "?" opens the sheet that
  * lists them (`PlayKeysSheet`). The moves a Mediator repeats all night are a
- * key each.
+ * key each. None of them works behind an open dialog.
  */
 
 import { useEffect, useState } from 'react'
-import { isTyping } from '../../lib/searchShortcut'
+import { isDialogOpen, isTyping } from '../../lib/searchShortcut'
 import { ROLL_BUTTON } from '../useFindKey'
 
 /** What R and N press: the open action's Roll the die, and Next side. */
@@ -30,7 +30,7 @@ export function useMediatorKeys(onTell: () => void): { keysOpen: boolean; closeK
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return
-      if (event.defaultPrevented || isTyping(event.target)) return
+      if (event.defaultPrevented || isTyping(event.target) || isDialogOpen()) return
       if (event.key === '?') {
         event.preventDefault()
         setKeysOpen(true)

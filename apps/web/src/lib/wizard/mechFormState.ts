@@ -80,6 +80,17 @@ export function withPatternPrefill(
   }
 }
 
+/** The parts `before` had that `after` does not, a ref per copy. */
+export function removedParts(before: MechWizardFormState, after: MechWizardFormState): string[] {
+  const left = [...after.systems, ...after.modules]
+  return [...before.systems, ...before.modules].filter(ref => {
+    const at = left.indexOf(ref)
+    if (at === -1) return true
+    left.splice(at, 1)
+    return false
+  })
+}
+
 /**
  * Where unspent starting Scrap goes (r3 F1): into the hold up to its free
  * Cargo Slots, each Scrap taking one (Core Book p.246), and the rest to the

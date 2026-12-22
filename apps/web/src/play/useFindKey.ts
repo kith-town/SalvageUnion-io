@@ -7,12 +7,12 @@
  * opens the sheet that lists them (`PlayKeysSheet`). A turn is a handful of
  * keys. Ctrl+K (⌘K) opens the Rules' search, as it opens search elsewhere,
  * and a letter that has nothing to press says why (`said`), never silent
- * (r8 A7).
+ * (r8 A7). None of the letters works behind an open dialog.
  */
 
 import type { RefObject } from 'react'
 import { useEffect, useState } from 'react'
-import { isTyping } from '../lib/searchShortcut'
+import { isDialogOpen, isTyping } from '../lib/searchShortcut'
 import { playKeysCopy } from '../messages/play-keys'
 import { focusTopNotice, noteActionFocus } from './tableNoticesDom.model'
 
@@ -72,7 +72,7 @@ export function useFindKey(within: RefObject<HTMLElement | null>): {
         return
       }
       if (event.altKey || event.ctrlKey || event.metaKey) return
-      if (event.defaultPrevented || isTyping(event.target)) return
+      if (event.defaultPrevented || isTyping(event.target) || isDialogOpen()) return
       if (event.key === '?') {
         event.preventDefault()
         setKeysOpen(true)

@@ -40,6 +40,31 @@ describe('useMediatorKeys', () => {
     act(() => result.current.closeKeys())
     expect(result.current.keysOpen).toBe(false)
   })
+
+  test('no key works behind an open dialog, whatever has the focus', () => {
+    const onTell = mock(() => {})
+    const next = mock(() => {})
+    render(
+      <div>
+        <button type="button" data-initiative-next="" onClick={next}>
+          Next side
+        </button>
+        <dialog open>
+          <button type="button">Close</button>
+        </dialog>
+      </div>
+    )
+    const { result } = renderHook(() => useMediatorKeys(onTell))
+    const close = document.querySelector('dialog button') as Element
+    for (const key of ['t', 'n', 'r', '?']) {
+      act(() => {
+        fireEvent.keyDown(close, { key })
+      })
+    }
+    expect(onTell).not.toHaveBeenCalled()
+    expect(next).not.toHaveBeenCalled()
+    expect(result.current.keysOpen).toBe(false)
+  })
 })
 
 describe('the last Opposition change', () => {

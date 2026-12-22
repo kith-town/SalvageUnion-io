@@ -56,6 +56,21 @@ describe('Play’s keys (r8 A7)', () => {
     )
   })
 
+  test('a letter does nothing behind an open dialog', () => {
+    render(
+      <>
+        <Keys />
+        <dialog open>
+          <button type="button">Close</button>
+        </dialog>
+      </>
+    )
+    act(() => {
+      fireEvent.keyDown(screen.getByText('Close'), { key: 'r' })
+    })
+    expect(screen.getByRole('status').textContent).toBe('')
+  })
+
   test('A never finishes an action nothing was done with; it says so', () => {
     document.body.removeAttribute('data-finished')
     render(<Keys open />)
