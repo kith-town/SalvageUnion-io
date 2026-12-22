@@ -134,6 +134,11 @@ export function MechLiveSheet({
       pages
       name={mech.name}
       quoted
+      rename={
+        editable && !readOnly
+          ? { id: mech.id, value: mech.name, onSave: next => patch({ name: next }) }
+          : undefined
+      }
       strip={strip}
       segments={segments}
       band={band}

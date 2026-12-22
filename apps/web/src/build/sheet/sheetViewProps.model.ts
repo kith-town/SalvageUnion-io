@@ -32,6 +32,8 @@ export type WithheldUnit = { key: string; kind: EntityRef['type']; name?: string
  */
 export type SheetBand = {
   actions?: ReactNode
+  /** Edit | Done alone: what the condensed bar keeps of `actions`, beside the sheet's tabs. */
+  edit?: ReactNode
   /** The Game the unit is in: a GAME relation chip on the band, linking to its page. */
   game?: { name: string; href: string } | undefined
   /** In a Game, under the door: solo play is now that Game's table (r5 A15). */

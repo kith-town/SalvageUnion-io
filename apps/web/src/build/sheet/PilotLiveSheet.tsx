@@ -16,10 +16,12 @@ import { Stat, Text } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { assignedRail } from './assignedRail'
 import { pilotStamp } from './bandStamps.model'
+import { ChangeClass } from './ChangeClass'
 import { CrewParty } from './CrewParty'
 import type { LiveSheetStripItem } from './LiveSheet'
 import { LiveSheet } from './LiveSheet'
 import { PilotSheet } from './PilotSheet'
+import { usePilotSheetActions } from './pilotSheetActions.model'
 import type { SheetViewCommonProps } from './sheetViewProps.model'
 
 type PilotLiveSheetProps = SheetViewCommonProps & { pilot: Pilot }
@@ -80,7 +82,7 @@ export function PilotLiveSheet({
     }
   )
 
-  // In a Game, the Party: everyone else at the table, their pilot and Mechs, after
+  // In a Game, the Party: everyone else at the table, their pilot and Mechs, before
   // Related units. The only thing the sheet adds in a Game; the layout is the same.
   // Only where the Game's members are known (`ownerOf`, the sheet's own page): Play's
   // panes have their Crew beside them, and a public copy names no table.
@@ -90,8 +92,8 @@ export function PilotLiveSheet({
     ) : null
   const side = party ? (
     <>
-      {rail}
       {party}
+      {rail}
     </>
   ) : (
     rail
@@ -115,6 +117,22 @@ export function PilotLiveSheet({
       band={band}
       source={pilot.seedRef ? 'starter' : undefined}
       kindDetail={pilotStamp(pilot.classRef)}
+      // Change Class sits where the class is named (R57).
+      kindAction={
+        editable && !readOnly ? (
+          <PilotClassChange
+            pilot={pilot}
+            store={store}
+            storeState={storeState}
+            crawlerTechLevel={statInput.crawlerTechLevel}
+          />
+        ) : undefined
+      }
+      rename={
+        editable && !readOnly
+          ? { id: pilot.id, value: callsign, onSave: next => patch({ callsign: next }) }
+          : undefined
+      }
       out={
         isPilotDead(statInput)
           ? {
@@ -137,4 +155,10 @@ export function PilotLiveSheet({
       )}
     />
   )
+}
+
+/** A class change is a build edit: it goes the way that says which rule it breaks, with Undo. */
+function PilotClassChange(options: Parameters<typeof usePilotSheetActions>[0]) {
+  const { patchPilot } = usePilotSheetActions(options)
+  return <ChangeClass pilot={options.pilot} patch={patchPilot} />
 }

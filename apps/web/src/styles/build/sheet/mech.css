@@ -37,17 +37,34 @@
   }
 }
 
-/* The phone's Pilot/Mech/Crawler switch: phones only, never on paper. */
+/* The Pilot | Mech switch, at the far end of the name's line; never on paper. */
 /* Not once it left the band for the page's first row (`data-fill-out`, C2b):
    this sheet is unlayered, so its `display` would beat the out state. */
 .su-sheet-live-segments:not([data-fill-out]) {
   display: flex;
+  gap: var(--space-8);
 }
 
-/* Hidden at the phone rule's own weight, which would otherwise win. */
+/* The band's spring, never a margin: the fill counts a margin as the switch's
+   own width and sends it to the next line (`chipFill.ts`). */
 @media (width >= 40rem) {
-  .su-sheet-live-segments:not([data-fill-out]) {
-    display: none;
+  .su-chapter-band
+    .su-chapter-band__row[data-chip-fill]:has(.su-sheet-live-segments:not([data-fill-out]))::after {
+    content: '';
+    flex: 1 0 0;
+    margin-inline-start: calc(-1 * var(--space-8));
+    order: -4;
+  }
+
+  .su-chapter-band .su-sheet-live-segments {
+    order: -3;
+  }
+}
+
+/* On a phone each is a thumb's target. */
+@media not (width >= 40rem) {
+  .su-sheet-live-segments .su-page-action {
+    height: var(--size-full);
   }
 }
 
@@ -94,12 +111,6 @@
   border-top-width: var(--bw-hairline);
   margin-top: var(--space-14);
   padding-top: var(--space-14);
-}
-
-/* Appearance takes the identity card's remaining height (`Field` takes a
-   className, no style). */
-.su-sheet-mech-fill {
-  flex: 1 1 0%;
 }
 
 /* Related units (`RelatedUnits`, every kind): one line a unit, its

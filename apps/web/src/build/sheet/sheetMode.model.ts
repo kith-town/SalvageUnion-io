@@ -1,13 +1,12 @@
 /**
- * Sheet | Edit — the sheet's two states ("print reads, pencil writes"). The
- * band's control reads Sheet | Edit | Play; code and comments call the first
- * state Read.
+ * Read | Edit — the sheet's two states ("print reads, pencil writes"). The
+ * band's one button opens Edit, and reads Done while it is open.
  *
- * **Read** (the "Sheet" tab) is the printed sheet: identity typeset as label and value with the
+ * **Read** is the printed sheet: identity typeset as label and value with the
  * empty fields left out, gauges and counters as read-outs, inventory as pills,
  * and no Manage, Assign or stepper anywhere. **Edit** is the same sheet with
- * every write affordance it already had. A sheet opens on the tab last used:
- * the toggle in its band switches, and the choice holds from one sheet to the
+ * every write affordance it already had. A sheet opens in the state last used:
+ * the button in its band switches, and the choice holds from one sheet to the
  * next and across a reload (this browser's `localStorage`, a convenience that
  * degrades to Read), so a player who is building does not re-press Edit on
  * every hop.
@@ -16,7 +15,7 @@
  * provider (a component test, the public sheet's frozen render) has no
  * mode and keeps the behaviour it always had: writable when its caller lets it
  * write. A sheet the viewer cannot write (a crewmate's, the Starter Set's) has
- * no toggle — it is always Read.
+ * no button: it is always Read.
  */
 
 import { createContext, useContext } from 'react'

@@ -1,4 +1,6 @@
-import { Button } from '../../components/index'
+import type { ComponentProps } from 'react'
+import { Button, cn } from '../../components/index'
+import { AppLink } from '../../components/shared/AppLink'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { SheetTab } from './sheetTab.model'
 import { sheetTabHref } from './sheetTab.model'
@@ -9,10 +11,16 @@ const TAB_LABEL: Record<SheetTab, string> = {
   log: buildSheetCopy('logTab')
 }
 
+/** A tab changes the section under it, so the page stays where it is scrolled. */
+function TabLink(props: ComponentProps<typeof AppLink>) {
+  return <AppLink {...props} resetScroll={false} />
+}
+
 /**
- * The sheet's pages, right of the name on the band (the shared sheet layout):
- * each a link that names its tab, the page you are on an ink plate (a
- * here-state is ink), as the phone's Pilot/Mech/Crawler switch draws it.
+ * The sheet's tabs, on the section they switch (the shared sheet layout):
+ * under the strip, from the page's own column, the open one joined to the
+ * section below it. Each is a link that names its tab. The condensed bar draws
+ * them again (`inBar`), where `onPick` brings the section's start into view.
  * Inside another page (Play's crewmate sheet and sheet pane) the host owns the
  * address, so `pick` swaps the page in place: buttons, the shown one pressed.
  */
@@ -20,31 +28,40 @@ export function SheetPages({
   tabs,
   here,
   path,
-  pick
+  pick,
+  inBar = false,
+  onPick
 }: {
   tabs: readonly SheetTab[]
   here: SheetTab
   path: string
-  pick?: (tab: SheetTab) => void
+  pick?: ((tab: SheetTab) => void) | undefined
+  inBar?: boolean
+  onPick?: () => void
 }) {
   return (
     <nav
       aria-label={buildSheetCopy('sheetPages')}
-      className="su-sheet-pages"
-      data-fill-copy=""
+      className={cn(inBar ? 'su-sheet-bar__tabs' : 'su-sheet-tabs')}
       data-print="hide"
     >
       {tabs.map(tab => (
         <Button
           key={tab}
           {...(pick
-            ? { type: 'button', onClick: () => pick(tab) }
-            : { href: sheetTabHref(path, tab) })}
+            ? {
+                type: 'button',
+                onClick: () => {
+                  pick(tab)
+                  onPick?.()
+                }
+              }
+            : { href: sheetTabHref(path, tab), linkAs: TabLink, onClick: onPick })}
           // A link's here-state is its page; a button's, the shown one of the set.
           aria-current={tab === here ? (pick ? true : 'page') : undefined}
-          variant={tab === here ? 'ink' : undefined}
+          variant={inBar && tab === here ? 'ink' : undefined}
           size="compact"
-          className="su-page-action"
+          className={inBar ? 'su-page-action' : 'su-sheet-tab'}
         >
           {TAB_LABEL[tab]}
         </Button>

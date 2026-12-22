@@ -27,7 +27,7 @@ const crawler = crawlerFixture({
 })
 
 describe('CrawlerSheet, read', () => {
-  test('weapons, the type, the hold and the description each have their place', () => {
+  test('weapons, the type’s crew, the hold and the Scrap each have their place', () => {
     render(
       <CrawlerSheet crawler={crawler} store={makeSingleUnitStore('crawler', crawler)} readOnly />
     )
@@ -35,7 +35,6 @@ describe('CrawlerSheet, read', () => {
     const weapons = screen.getByRole('table', { name: /Weapons/ })
     expect(within(weapons).getByText(/120mm Cannon/)).toBeTruthy()
 
-    expect(screen.getAllByText(/Battle/).length).toBeGreaterThan(0)
     const typeCrew = screen.getByRole('table', { name: /crew/i })
     expect(within(typeCrew).getByText('Old Brann')).toBeTruthy()
 
@@ -43,6 +42,7 @@ describe('CrawlerSheet, read', () => {
     expect(within(stored).getByText('Sealed Crate')).toBeTruthy()
     expect(screen.getAllByText(/Chimerium/).length).toBeGreaterThan(0)
 
-    expect(screen.getByText('Patched hull, proud crew.')).toBeTruthy()
+    // What was written about it is Story's (`Sheet-pages.test.tsx`).
+    expect(screen.queryByText('Patched hull, proud crew.')).toBeNull()
   })
 })

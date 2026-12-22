@@ -74,7 +74,8 @@ export function Facts({
 export function Prose({
   text,
   lines = 4,
-  children
+  children,
+  onMore
 }: {
   /** The text, a paragraph a blank line. */
   text?: string | undefined
@@ -82,16 +83,23 @@ export function Prose({
   lines?: number | 'all'
   /** In place of `text`: prose already set (`TraitProse`). */
   children?: ReactNode
+  /** More goes where the text reads whole (a sheet's Story), in place of opening here. */
+  onMore?: (() => void) | undefined
 }) {
   const [open, setOpen] = useState(false)
   const [clipped, setClipped] = useState(false)
   const ref = useRef<HTMLDivElement | null>(null)
-  // Only a text that overflows its lines offers "More".
+  // Only a text that overflows its lines offers "More"; a turned phone asks again.
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-measured when the text or the fold changes
   useEffect(() => {
     const node = ref.current
     if (!node || open || lines === 'all') return
-    setClipped(node.scrollHeight > node.clientHeight + 1)
+    const measure = () => setClipped(node.scrollHeight > node.clientHeight + 1)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    return () => observer.disconnect()
   }, [text, open, lines])
   const paragraphs = (text ?? '').split(/\n\s*\n/).filter(part => part.trim() !== '')
   if (!children && paragraphs.length === 0) return null
@@ -109,8 +117,8 @@ export function Prose({
         <button
           type="button"
           className={cn('su-dash-more', CAPS)}
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          aria-expanded={onMore ? undefined : open}
+          onClick={onMore ?? (() => setOpen(!open))}
         >
           {atomsCopy(open ? 'less' : 'more')}
         </button>

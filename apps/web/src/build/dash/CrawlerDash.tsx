@@ -2,45 +2,42 @@
  * CrawlerDash — A Union Crawler's Read
  * sheet as a dashboard, in the printed sheet's order.
  *
- *   The strip: the art, SP and the Upgrade Pool live, then Tech Level,
- *     Upkeep and the bays still Intact; Pay Upkeep, Fund and Trade on its foot.
+ *   The strip, the same on every tab, in Read and in Edit: the art, SP and the
+ *     Upgrade Pool live; Tech Level, then Upkeep with Pay Upkeep and Fund; the
+ *     Scrap Pool with Trade; beside them the weapons and what its type does.
  *   The bays: ONE crew manifest, a line a bay in the sheet's own order: who
  *     leads it, their Keepsake and Motto, their HP, and a stamp only where
  *     the bay is Damaged. A line opens the bay's rules, what it does when
  *     damaged, its choices and its crew lead in full.
- *   The Storage Bay: one flat ledger, not a box in a box. Scrap by Tech
- *     Level as six cells on the colour map, then what is stored, a line a
- *     lot. Its condition and its crew lead are its line in the manifest, as
- *     every bay's are.
- *   Then the weapons, the crawler's type (its ability and its crew) and
- *     what was written about it.
+ *   What is Stored, a line a lot; the type's crew; the units assigned to it.
+ *   Story: what was written about it, and Edit's field and picture.
  *
- * Edit is the same dashboard with its controls in place (R11): the identity's
- * fields under the board, the photo, SP's max, each bay's condition, Repair
- * and remove on its row, its choices and crew lead's fields in its
- * opened line, + Bay and Crew on the manifest's head, the pool's steppers and
- * the hold's moves and intake, the weapons' Mount and remove, and the type's
- * crew lead's fields.
+ * Edit is the same dashboard with its controls in place (R11): SP's max where
+ * it is read, each bay's condition, Repair and remove on its row, its choices
+ * and crew lead's fields in its opened line, + Bay and Crew on the manifest's
+ * head, the pool's Adjust and the hold's moves and intake, the weapons' Mount
+ * and remove, and the type's crew lead's fields.
  */
 
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { ComponentProps, ReactNode } from 'react'
 import { STAT_LABELS, toEntityModel } from 'salvageunion-reference'
-import { Facts, Prose, STRIP_ART, Strip, StripFigure } from '../../components/app'
+import { Conditions, Prose, STRIP_ART, Strip, StripFigure, StripRow } from '../../components/app'
 import type { LedgerColumn, LedgerRow, PhoneVital } from '../../components/index'
 import {
   Button,
   Content,
+  capsLabel,
   embeddedPeekAddress,
   HeaderMenu,
   Ledger,
   Mention,
-  Stat,
-  TechLevel
+  Stat
 } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import type { UseCargoResult } from '../../lib/cargo/useCargo'
+import { cn } from '../../lib/cn'
 import {
   resolveCrawlerBay,
   resolveCrawlerType,
@@ -54,8 +51,8 @@ import { resolveCrawlerSystem } from '../../lib/rules/crawlerItems'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
-import { CrawlerIdentityFields } from '../sheet/CrawlerIdentity'
 import type { CrawlerBayEntry } from '../sheet/CrawlerSheetItems'
+import { usePrinting } from '../sheet/printing.model'
 import { SheetRemoveButton } from '../sheet/rowControls'
 import { useSheetTab } from '../sheet/sheetTab.model'
 import type { SheetPatch } from '../sheet/sheetViewProps.model'
@@ -65,7 +62,12 @@ import { BayControls, BayDetail } from './BayRow'
 import { LeadCell } from './bayLead'
 import { leadOf } from './bayLead.model'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
+import { itemFact } from './itemFact.model'
+import { ScrapBoard } from './ScrapBoard'
 import { StorageBay } from './StorageBay'
+
+/** A caps label: the condensed face in capitals (ruleset §3.12). */
+const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 
 const BAY_COLUMNS: readonly LedgerColumn[] = [
   { key: 'lead', label: buildSheetCopy('crewLeadColumn'), kind: 'text', phone: true },
@@ -75,7 +77,6 @@ const BAY_COLUMNS: readonly LedgerColumn[] = [
 ]
 
 const WEAPON_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
   { key: 'range', label: buildSheetCopy('rng'), title: buildSheetCopy('range'), phone: true },
   { key: 'damage', label: buildSheetCopy('dmg'), title: buildSheetCopy('damage'), phone: true }
 ]
@@ -138,6 +139,7 @@ export function CrawlerDash({
   phone
 }: CrawlerDashProps) {
   const tab = useSheetTab()
+  const printing = usePrinting()
   const editing = edit !== undefined
   const tl = crawler.techLevel
   const bays = crawler.crawlerBays ?? []
@@ -149,10 +151,6 @@ export function CrawlerDash({
   const weapons: LedgerRow[] = crawler.systems.map(slug => {
     const system = resolveCrawlerSystem(slug)
     const model = system ? toEntityModel(system) : undefined
-    const short = (key: string) => {
-      const found = model?.facts.find(fact => fact.key === key)
-      return found ? (found.shortValue ?? found.value) : ''
-    }
     return {
       id: slug,
       name: model?.title ?? slug,
@@ -161,31 +159,27 @@ export function CrawlerDash({
         <SheetRemoveButton name={model?.title ?? slug} onRemove={() => edit.removeWeapon(slug)} />
       ) : undefined,
       // Traits are the open row's, not the line's.
-      cells: [
-        model?.techLevel !== undefined ? <TechLevel key="tl" level={model.techLevel} /> : '',
-        short('range'),
-        short('damage')
-      ]
+      cells: [itemFact(system, model, 'range'), itemFact(system, model, 'damage')]
     }
   })
-  const weaponsLedger =
-    weapons.length > 0 || edit ? (
-      <Ledger
-        open
-        title={buildSheetCopy('weapons')}
-        columns={WEAPON_COLUMNS}
-        groups={[{ key: 'weapons', rows: weapons }]}
-        actions={
-          edit ? (
-            <Button size="compact" onClick={edit.mountWeapons}>
-              {buildSheetCopy('mount')}
-            </Button>
-          ) : undefined
-        }
-        // A weapon picked on the Armament Bay's own choice is mounted.
-        empty={armamentPicked(crawler) ? undefined : buildSheetCopy('noWeaponsMounted')}
-      />
-    ) : null
+  const weaponsLedger = (
+    <Ledger
+      open
+      as="h2"
+      title={buildSheetCopy('weapons')}
+      columns={WEAPON_COLUMNS}
+      groups={[{ key: 'weapons', rows: weapons }]}
+      actions={
+        edit ? (
+          <Button size="compact" onClick={edit.mountWeapons}>
+            {buildSheetCopy('mount')}
+          </Button>
+        ) : undefined
+      }
+      // A weapon picked on the Armament Bay's own choice is mounted.
+      empty={armamentPicked(crawler) ? undefined : buildSheetCopy('noWeaponsMounted')}
+    />
+  )
 
   const bayRows: LedgerRow[] = bays.map((entry, index) => {
     const bay = resolveCrawlerBay(entry.bayRef)
@@ -268,14 +262,20 @@ export function CrawlerDash({
     : undefined
 
   const owed = upkeepOwed(tl, crawler.type)
-  const figures = (
+  const press = (keys: readonly string[]) =>
+    vitalActions
+      .filter(action => keys.includes(action.key))
+      .map(action => (
+        <Button key={action.key} size="mini" onClick={action.onClick}>
+          {action.label}
+        </Button>
+      ))
+  const cells = (
     <>
       <StripFigure
-        label={buildSheetCopy('tl')}
+        label={buildSheetCopy('techLevel')}
         name={buildSheetCopy('techLevel')}
         value={tl}
-        meter="bar"
-        tint={{ tl }}
       />
       {upkeep && (
         <StripFigure
@@ -283,6 +283,7 @@ export function CrawlerDash({
           // The row's note carries the working where the type takes some off (r4 A8).
           name={upkeep.note ?? buildSheetCopy('tScrapEachDowntime', { tl })}
           value={upkeep.value}
+          action={press(['upkeep', 'upgrade'])}
           unit={
             owed.less > 0
               ? `${buildSheetCopy('tScrap', { tl })} ${buildSheetCopy('upkeepWorking', owed)}`
@@ -292,181 +293,209 @@ export function CrawlerDash({
       )}
     </>
   )
-  const actionsFoot =
-    vitalActions.length > 0
-      ? vitalActions.map(action => (
-          <Button key={action.key} size="compact" onClick={action.onClick}>
-            {action.label}
-          </Button>
-        ))
-      : undefined
+  const downed = bays
+    .filter(entry => entry.condition === 'damaged')
+    .map(entry => resolveCrawlerBay(entry.bayRef)?.name ?? entry.bayRef)
   const art = (
     <EntityPhoto
       photo={crawler.photo}
       fallback={crawlerTypeArt(crawler.type)}
       name={crawler.name}
       frame={STRIP_ART}
-      onChange={
-        edit
-          ? photo => store.getState().update('crawler', crawler.id, { photo }, LIVE_SHEET_MANUAL)
-          : undefined
-      }
     />
   )
-  const identity = edit ? (
-    <CrawlerIdentityFields crawler={crawler} storeState={store.getState()} patch={edit.patch} />
-  ) : // On a page what was written about the crawler sits beside its numbers.
-  crawler.description ? (
-    <Facts
-      facts={[
-        {
-          key: 'about',
-          label: buildSheetCopy('about'),
-          value: (
-            <Prose text={crawler.description} lines={tab === 'story' ? 'all' : phone ? 3 : 5} />
-          ),
-          wide: true
-        }
-      ]}
-    />
-  ) : undefined
+  const aside = (
+    <>
+      {weapons.length > 0 && (
+        <Ledger
+          open
+          as="h2"
+          className="su-open--strip"
+          title={buildSheetCopy('weapons')}
+          columns={WEAPON_COLUMNS}
+          groups={[
+            {
+              key: 'weapons',
+              rows: weapons.map(({ controls: _, ...row }) => row)
+            }
+          ]}
+        />
+      )}
+      {abilities.map(ability => {
+        const model = toEntityModel(ability)
+        return (
+          <div key={ability.id} className="su-mast__words">
+            <p className={cn('su-mast__head', CAPS)}>
+              <Mention entityRef={model.ref}>{model.title}</Mention>
+              <small>{buildSheetCopy('typeAbility')}</small>
+            </p>
+            <div className="su-dash-prose">
+              <Content
+                body={(ability.content ?? []) as ComponentProps<typeof Content>['body']}
+                fontSize="sm"
+              />
+            </div>
+          </div>
+        )
+      })}
+    </>
+  )
   return (
     <>
       <Strip
         label={buildSheetCopy('unitVitals', { name: crawler.name })}
-        art={phone && !edit ? undefined : art}
+        art={phone ? undefined : art}
         vitals={gauges}
-        figures={figures}
-        foot={actionsFoot}
-        edit={editing}
-        identity={tab === 'story' ? undefined : identity}
+        cells={cells}
+        row={
+          <StripRow label={buildSheetCopy('scrapPool')} action={press(['trade'])}>
+            <ScrapBoard pool={crawler.scrapPool} />
+          </StripRow>
+        }
+        foot={
+          downed.length > 0 ? (
+            <>
+              <span className={cn('su-strip__foot-label', CAPS)}>{buildSheetCopy('damaged')}</span>
+              <Conditions conditions={downed} />
+            </>
+          ) : undefined
+        }
+        aside={weapons.length + abilities.length > 0 ? aside : undefined}
       />
       {tab === 'log' ? null : tab === 'story' ? (
-        <DashStory about={identity} />
+        <DashStory
+          picture={
+            edit ? (
+              <EntityPhoto
+                photo={crawler.photo}
+                fallback={crawlerTypeArt(crawler.type)}
+                name={crawler.name}
+                frame={STRIP_ART}
+                onChange={photo =>
+                  store.getState().update('crawler', crawler.id, { photo }, LIVE_SHEET_MANUAL)
+                }
+              />
+            ) : (
+              art
+            )
+          }
+          lines={[
+            {
+              key: 'about',
+              label: buildSheetCopy('about'),
+              value: crawler.description,
+              onSave: edit
+                ? next => edit.patch({ description: next === '' ? undefined : next })
+                : undefined,
+              placeholder: buildSheetCopy('describeYourCrawler')
+            }
+          ]}
+        />
       ) : (
-        <>
-          {phone && linkedUnits}
-          <Dash>
-            <DashColumn wide label={buildSheetCopy('bays')}>
+        <Dash>
+          <DashColumn label={buildSheetCopy('bays')}>
+            <Ledger
+              open
+              as="h2"
+              title={buildSheetCopy('bays')}
+              columns={BAY_COLUMNS}
+              groups={[{ key: 'bays', rows: bayRows }]}
+              className="su-open--manifest"
+              actions={
+                edit && (edit.installable.length > 0 || edit.crewHref !== undefined) ? (
+                  <>
+                    {edit.installable.length > 0 && (
+                      // + Bay: a menu of the bays it can add, Crew beside it.
+                      <HeaderMenu
+                        variant="button"
+                        size="compact"
+                        trigger={buildSheetCopy('addBay')}
+                        label={buildSheetCopy('addAnExpansionBay')}
+                        sections={[
+                          edit.installable.map(b => ({
+                            id: b.slug,
+                            label: b.name,
+                            onSelect: () => edit.addBay(b.slug)
+                          }))
+                        ]}
+                      />
+                    )}
+                    {edit.crewHref !== undefined && (
+                      <Button
+                        href={edit.crewHref}
+                        size="compact"
+                        aria-label={buildSheetCopy('crewDesignAndAssignCrawler', {
+                          name: crawler.name
+                        })}
+                      >
+                        {buildSheetCopy('crew')}
+                      </Button>
+                    )}
+                  </>
+                ) : undefined
+              }
+            />
+          </DashColumn>
+          <DashColumn label={buildSheetCopy('whatCarries', { name: crawler.name })}>
+            <StorageBay crawler={crawler} mech={mech} cargo={cargo} store={store} edit={editing} />
+            {/* Mounted and taken off here; the strip shows what it fires. */}
+            {edit && weaponsLedger}
+            {/* The type's crew lead is a section of its own. */}
+            {edit && crawler.type && (
+              <DashGroup title={buildSheetCopy('typeCrew')}>
+                <TypeCrewLead
+                  crawler={crawler}
+                  typeRef={crawler.type}
+                  store={store}
+                  assigned={assignmentFor(crew, { kind: 'type' })}
+                />
+              </DashGroup>
+            )}
+            {!edit && typeLead && type && (typeLead.name || typeLead.position) && (
               <Ledger
                 open
                 as="h2"
-                title={buildSheetCopy('bays')}
-                columns={BAY_COLUMNS}
-                groups={[{ key: 'bays', rows: bayRows }]}
-                className="su-open--manifest"
-                actions={
-                  edit && (edit.installable.length > 0 || edit.crewHref !== undefined) ? (
-                    <>
-                      {edit.installable.length > 0 && (
-                        // + Bay: a menu of the bays it can add, Crew beside it.
-                        <HeaderMenu
-                          variant="button"
-                          size="compact"
-                          trigger={buildSheetCopy('addBay')}
-                          label={buildSheetCopy('addAnExpansionBay')}
-                          sections={[
-                            edit.installable.map(b => ({
-                              id: b.slug,
-                              label: b.name,
-                              onSelect: () => edit.addBay(b.slug)
-                            }))
-                          ]}
-                        />
-                      )}
-                      {edit.crewHref !== undefined && (
-                        <Button
-                          href={edit.crewHref}
-                          size="compact"
-                          aria-label={buildSheetCopy('crewDesignAndAssignCrawler', {
-                            name: crawler.name
-                          })}
-                        >
-                          {buildSheetCopy('crew')}
-                        </Button>
-                      )}
-                    </>
-                  ) : undefined
-                }
+                title={buildSheetCopy('typeCrew')}
+                columns={TYPE_COLUMNS}
+                groups={[
+                  {
+                    key: 'type',
+                    rows: [
+                      {
+                        id: 'type-lead',
+                        name: (
+                          <LeadCell
+                            lead={typeLead}
+                            peekAt={embeddedPeekAddress('crawlers', type.id, 'npc')}
+                          />
+                        ),
+                        cells: [typeLead.hp],
+                        under:
+                          typeLead.keepsake || typeLead.motto ? (
+                            <p className="su-open__clamp">
+                              {[
+                                typeLead.keepsake &&
+                                  `${buildSheetCopy('keepsake')}: ${typeLead.keepsake}`,
+                                typeLead.motto && `${buildSheetCopy('motto')}: ${typeLead.motto}`
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </p>
+                          ) : undefined
+                      }
+                    ]
+                  }
+                ]}
               />
-            </DashColumn>
-            <DashColumn label={buildSheetCopy('whatCarries', { name: crawler.name })}>
-              {!phone && linkedUnits}
-              <StorageBay
-                crawler={crawler}
-                mech={mech}
-                cargo={cargo}
-                store={store}
-                edit={editing}
-              />
-              {weaponsLedger}
-              {type && (
-                <DashGroup title={buildSheetCopy('crawlerType', { type: type.name })}>
-                  {abilities.map(ability => {
-                    const model = toEntityModel(ability)
-                    return (
-                      <div key={ability.id} className="su-dash-item">
-                        <p className="su-dash-entity__name">
-                          <Mention entityRef={model.ref}>{model.title}</Mention>
-                        </p>
-                        {/* An ability is text, every word showing. */}
-                        <Content
-                          body={(ability.content ?? []) as ComponentProps<typeof Content>['body']}
-                          fontSize="sm"
-                        />
-                      </div>
-                    )
-                  })}
-                  {/* The type's crew lead is a section of its own: the abilities' Mentions are no strip of theirs (C8). */}
-                  {edit && crawler.type && (
-                    <section className="su-dash-item" aria-label={buildSheetCopy('typeCrew')}>
-                      <TypeCrewLead
-                        crawler={crawler}
-                        typeRef={crawler.type}
-                        store={store}
-                        assigned={assignmentFor(crew, { kind: 'type' })}
-                      />
-                    </section>
-                  )}
-                  {!edit && typeLead && (typeLead.name || typeLead.position) && (
-                    <Ledger
-                      open
-                      as="h3"
-                      title={buildSheetCopy('typeCrew')}
-                      columns={TYPE_COLUMNS}
-                      groups={[
-                        {
-                          key: 'type',
-                          rows: [
-                            {
-                              id: 'type-lead',
-                              name: <LeadCell lead={typeLead} />,
-                              cells: [typeLead.hp],
-                              under:
-                                typeLead.keepsake || typeLead.motto ? (
-                                  <p className="su-open__clamp">
-                                    {[
-                                      typeLead.keepsake &&
-                                        `${buildSheetCopy('keepsake')}: ${typeLead.keepsake}`,
-                                      typeLead.motto &&
-                                        `${buildSheetCopy('motto')}: ${typeLead.motto}`
-                                    ]
-                                      .filter(Boolean)
-                                      .join(' · ')}
-                                  </p>
-                                ) : undefined
-                            }
-                          ]
-                        }
-                      ]}
-                      className="su-open--sub"
-                    />
-                  )}
-                </DashGroup>
-              )}
-            </DashColumn>
-          </Dash>
-        </>
+            )}
+            {printing && crawler.description && (
+              <DashGroup title={buildSheetCopy('about')}>
+                <Prose text={crawler.description} lines="all" />
+              </DashGroup>
+            )}
+            {linkedUnits}
+          </DashColumn>
+        </Dash>
       )}
     </>
   )

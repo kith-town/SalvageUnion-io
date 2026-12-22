@@ -3,13 +3,12 @@
  * library's strip and Ledger (`partials/rule-head.css`,
  * `partials/open-ledger.css`).
  *
- *   - The header strip (`.su-strip`): art, live vitals, then the fixed
- *     figures, every cell a small label, a big numeral and a slim meter.
- *   - The dashboard grid (`.su-dash`): three columns from 80rem, two from
- *     48rem, one below; a phone stacks them under the strip, whose vitals step.
- *   - The masthead (`.su-mast`): art, chapter-rung numerals over chunky
- *     segments, the fixed figures and the view switch on one rail, identity
- *     beside; the unit's short lines on the figures' rail.
+ *   - The header strip (`.su-mast`): art, live vitals at the chapter rung
+ *     over chunky segments, the figures and short lines in the vitals' own
+ *     columns, and what play reaches for beside them. It lays out by its own
+ *     width (`@container su-strip`), so a page and Play's pane draw one strip.
+ *   - The dashboard grid (`.su-dash`): the main list and a side column from
+ *     64rem, one below; a phone stacks them under the strip, whose vitals step.
  *   - The chassis pick's plates and the Storage Bay's Scrap board.
  *
  * Unlayered and app-only: `app.css` imports it.
@@ -19,24 +18,6 @@
   background-color: var(--color-paper);
   display: inline-block;
   padding: var(--space-4) var(--space-8);
-}
-
-.su-strip__vitals {
-  display: flex;
-  flex: 3 1 24rem;
-  min-width: 0;
-}
-
-.su-strip__figures {
-  display: flex;
-  flex: 0 1 auto;
-  margin: 0;
-  min-width: 0;
-}
-
-/* A counter (Training Points) takes a figure's room, not a gauge's. */
-.su-strip__cell[data-counter] {
-  flex: 0 1 12rem;
 }
 
 /* A cell: a small label, a big numeral, a slim meter. */
@@ -138,14 +119,8 @@
   margin: 0;
 }
 
-.su-strip__value > .su-strip__num,
-.su-strip__bar,
-.su-strip__meter {
+.su-strip__value > .su-strip__num {
   display: block;
-}
-
-.su-strip__value > .su-strip__meter {
-  display: grid;
 }
 
 .su-strip__num[data-over] > b {
@@ -193,28 +168,6 @@
   background-color: color-mix(in srgb, var(--color-status-bad) 28%, var(--color-paper));
 }
 
-.su-strip__meter[data-ink] .su-strip__seg[data-state='on'] {
-  background-color: var(--color-ink);
-}
-
-.su-strip__meter[data-cargo] .su-strip__seg[data-state='on'] {
-  background-color: var(--color-cargo);
-}
-
-/* A meter that is one bar: a Tech Level's colour, an upgrade's progress. */
-.su-strip__bar {
-  background-color: var(--color-ink-10);
-  border-radius: var(--radius-pip);
-  height: var(--space-6);
-  overflow: hidden;
-}
-
-.su-strip__bar > span {
-  background-color: var(--bar, var(--color-ink));
-  display: block;
-  height: 100%;
-}
-
 /* − | +: one joined control beside the numeral. */
 .su-strip__stepper {
   display: inline-flex;
@@ -260,14 +213,6 @@
   cursor: default;
 }
 
-/* On a phone the joined − | + is the Full Size, a thumb's target (§2.1). */
-@media not (width >= 40rem) {
-  .su-strip__stepper > button {
-    height: var(--size-full);
-    width: var(--size-full);
-  }
-}
-
 /* Edit's max: a button on the max's own type, underlined dotted; the field
    it opens is as wide as three figures. An override reads in the deep tone. */
 .su-vital-max {
@@ -308,6 +253,12 @@
   text-align: start;
 }
 
+.su-strip__vitals
+  .su-strip__num
+  > b:has(> :is(.su-numeral-field__button, .su-numeral-field__input)) {
+  min-inline-size: 2.2ch;
+}
+
 .su-strip__num .su-numeral-field__input {
   block-size: 1lh;
   vertical-align: top;
@@ -334,17 +285,22 @@
   margin-block-end: 0;
 }
 
-.su-strip__cell--figure {
-  flex: 1 0 5.25rem;
-  padding-inline: var(--space-12);
+/* In a strip its number stays where Read has it, on a target that takes no room. */
+.su-strip__vitals .su-vital-max__button {
+  margin-block: calc(var(--space-6) * -1);
+  text-align: start;
 }
 
-.su-strip__cell--figure .su-strip__num > b {
-  font-size: var(--text-title);
+/* In a strip it stands at the cell's top corner, clear of the − | +. */
+.su-strip__vitals .su-strip__cell {
+  position: relative;
 }
 
-.su-strip__cell--figure .su-strip__num > i {
-  font-size: var(--text-body);
+.su-strip__vitals .su-vital-max__why {
+  background-color: var(--color-paper);
+  inset-block-start: var(--space-8);
+  inset-inline-end: var(--space-8);
+  position: absolute;
 }
 
 .su-strip__foot {
@@ -364,21 +320,6 @@
   letter-spacing: var(--tracking-caps);
 }
 
-@media (width >= 40rem) {
-  .su-strip__vitals {
-    border-left: 0;
-  }
-}
-
-/* The figures wrap under the vitals before a cell is squeezed: their first
-   cell then has no rule to its left, and a rule over the row. */
-@media not (width >= 64rem) {
-  .su-strip__figures {
-    border-top: var(--bw-hairline) solid var(--color-ink-20);
-    flex-basis: 100%;
-  }
-}
-
 /* ── The dashboard ──────────────────────────────────────────────────────── */
 
 /* The strip sits on the band: the body's top padding is the grid's. */
@@ -387,6 +328,7 @@
 }
 
 .su-dash-top {
+  container: su-strip / inline-size;
   margin-inline: calc(-1 * var(--su-page-gutter-inline));
 }
 
@@ -408,48 +350,20 @@
   min-width: 0;
 }
 
-@media (width >= 48rem) {
-  .su-dash {
-    grid-template-columns: /* design-tokens-ignore(item-grid): the page's columns, a layout */ repeat(
-        2,
-        minmax(0, 1fr)
-      );
-  }
-
-  /* Two columns: what it does keeps the first, the rest stack in the second. */
-  .su-dash[data-cols='3'] > .su-dash__col:first-child {
-    grid-row: span 2;
-  }
-
-  /* A wide column takes the row; a lone column after it takes the next one
-     whole, never half a row with the other half empty. */
-  .su-dash__col--wide,
-  .su-dash__col--wide + .su-dash__col:last-child {
-    grid-column: 1 / -1;
+/* The main list, and beside it what is carried, a third of the page. */
+@container (width >= 64rem) {
+  .su-dash[data-side] {
+    grid-template-columns: /* design-tokens-ignore(item-grid): the page's columns, a layout */
+      minmax(0, 2.1fr)
+      minmax(20rem, 1fr);
   }
 }
 
-@media (width >= 80rem) {
-  .su-dash[data-cols='3'] {
-    gap: var(--space-40);
-    grid-template-columns: /* design-tokens-ignore(item-grid): the page's columns, a layout */ repeat(
-        3,
-        minmax(0, 1fr)
-      );
-  }
-
-  .su-dash[data-cols='3'] > .su-dash__col:first-child {
-    grid-row: auto;
-  }
-
-  .su-dash[data-cols='3'] > .su-dash__col--wide {
-    grid-column: span 2;
-  }
-
-  /* Three across, the column after a wide one stands beside it again. */
-  .su-dash[data-cols='3'] > .su-dash__col--wide + .su-dash__col:last-child {
-    grid-column: auto;
-  }
+/* The side column is a name wide: Edit's controls take their own line under it. */
+.su-dash [data-sheet-carried] .su-open__controls {
+  flex: 1 0 100%;
+  justify-content: flex-start;
+  padding-inline-start: calc(var(--space-24) + var(--space-8));
 }
 
 /* A group: its head, then its body. */
@@ -700,24 +614,6 @@
   letter-spacing: var(--tracking-caps-tight);
 }
 
-@media not (width >= 40rem) {
-  .su-dash {
-    gap: var(--space-24);
-  }
-
-  .su-dash__col {
-    gap: var(--space-24);
-  }
-
-  .su-strip__cell {
-    padding: var(--space-8) var(--space-12);
-  }
-
-  .su-strip__figures {
-    border-top: 0;
-  }
-}
-
 /* ── The masthead ───────────────────────────────────────────────────────── */
 /* Three borders, by role, nothing louder than its peers: a frame
    (`--bw-chrome`/`--bw-entity-compact` in ink or the unit's paint) round a
@@ -727,31 +623,16 @@
 .su-mast {
   background-color: var(--color-paper);
   border-bottom: var(--bw-hairline) solid var(--color-ink-20);
+  column-gap: var(--space-20);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   padding-inline: var(--su-page-gutter-inline);
 }
 
 .su-mast__art {
-  align-self: center;
+  align-self: start;
   display: none;
-  padding-block: var(--space-12);
-}
-
-/* Edit keeps the photo at every width: it is where the photo is changed. */
-.su-mast[data-edit] .su-mast__art {
-  display: block;
-}
-
-@media not (width >= 40rem) {
-  .su-mast[data-edit] .su-mast__art {
-    justify-self: start;
-    max-width: 9rem;
-  }
-}
-
-.su-mast__art figure {
-  height: 100%;
+  padding-block: var(--space-16);
 }
 
 .su-mast__art img {
@@ -766,71 +647,39 @@
   min-width: 0;
 }
 
-.su-mast .su-strip__vitals {
-  flex: 1 1 auto;
+/* The vitals and what stands under them share their columns. */
+.su-strip__vitals,
+.su-strip__cells {
+  display: grid;
+  grid-template-columns: /* design-tokens-ignore(item-grid): a column a vital, a fixed track */ repeat(
+      var(--su-cols, 3),
+      minmax(0, 1fr)
+    );
+  margin: 0;
+  min-width: 0;
+}
+
+.su-strip__cells {
+  border-top: var(--bw-hairline) solid var(--color-ink-20);
+}
+
+/* Over one vital (a crawler with no Upgrade left to fund), two still stand side by side. */
+.su-strip__vitals:has(> :only-child)
+  + .su-strip__cells:has(> .su-strip__cell--figure:last-child:nth-child(2)) {
+  grid-template-columns: /* design-tokens-ignore(item-grid): a level beside its upkeep, a fixed track */
+    minmax(0, 1fr)
+    minmax(0, 2.4fr);
 }
 
 .su-mast .su-strip__cell {
   gap: var(--space-8);
-  padding: var(--space-16) var(--space-20);
+  padding: var(--space-14) var(--space-16) var(--space-12);
 }
 
-.su-mast .su-strip__vitals > .su-strip__cell:first-child {
+.su-mast .su-strip__cell:first-child,
+.su-mast .su-strip__cell--note[data-wide],
+.su-mast .su-strip__cell--row {
   padding-inline-start: 0;
-}
-
-/* On a phone the vitals stack, one a row at the page's width, so the Full
-   Size − | + sits beside its numeral, never over the next vital (§2.1). */
-@media not (width >= 40rem) {
-  .su-mast .su-strip__vitals {
-    flex-direction: column;
-  }
-
-  .su-mast .su-strip__vitals > .su-strip__cell {
-    flex: none;
-    padding-inline: 0;
-  }
-
-  .su-mast .su-strip__vitals > .su-strip__cell + .su-strip__cell {
-    border-left: 0;
-    border-top: var(--bw-hairline) solid var(--color-ink-20);
-  }
-}
-
-/* A shared page's masthead on a phone (r5 C18): nothing to step, so the
-   vitals share one short row under the build, at the title rung. */
-@media not (width >= 40rem) {
-  .su-mast[data-compact] .su-strip__vitals {
-    flex-direction: row;
-  }
-
-  .su-mast[data-compact] .su-strip__vitals > .su-strip__cell {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: var(--space-8) var(--space-8) var(--space-8) 0;
-  }
-
-  .su-mast[data-compact] .su-strip__vitals .su-strip__label,
-  .su-mast[data-compact] .su-strip__vitals .su-strip__label > .su-chip-link,
-  .su-mast[data-compact] .su-strip__vitals .su-strip__label > st-button > .su-chip-link {
-    flex-wrap: wrap;
-    row-gap: var(--space-2);
-    white-space: normal;
-  }
-
-  .su-mast[data-compact] .su-strip__vitals > .su-strip__cell + .su-strip__cell {
-    border-left: var(--bw-hairline) solid var(--color-ink-20);
-    border-top: 0;
-    padding-inline-start: var(--space-8);
-  }
-
-  .su-mast[data-compact] .su-strip__vitals .su-strip__num > b {
-    font-size: var(--text-title);
-  }
-
-  .su-mast[data-compact] .su-strip__vitals .su-strip__num > i {
-    font-size: var(--text-body);
-  }
 }
 
 .su-mast .su-strip__label {
@@ -839,181 +688,318 @@
 }
 
 /* The numerals: the chapter rung, already on the ladder (§4.8). */
-.su-mast .su-strip__vitals .su-strip__num > b {
+.su-strip__vitals .su-strip__num > b {
   font-size: var(--text-chapter);
   letter-spacing: normal;
   line-height: 0.82;
 }
 
-.su-mast .su-strip__vitals .su-strip__num > i {
+.su-strip__vitals .su-strip__num > i {
   font-size: var(--text-title);
 }
 
-.su-mast .su-strip__read {
-  align-items: flex-end;
-}
-
 /* The segments: chunky, in the kind's tone, the sheet's own pips. */
-.su-mast .su-strip__vitals .su-strip__meter {
+.su-strip__vitals .su-strip__meter {
   gap: var(--space-4);
 }
 
-.su-mast .su-strip__vitals .su-strip__seg {
+.su-strip__vitals .su-strip__seg {
   border-radius: var(--radius-badge);
   height: var(--space-14);
 }
 
-.su-mast .su-strip__vitals .su-strip__meter[data-rows='2'] .su-strip__seg {
+.su-strip__vitals .su-strip__meter[data-rows='2'] {
+  gap: var(--space-2);
+}
+
+.su-strip__vitals .su-strip__meter[data-rows='2'] .su-strip__seg {
   height: var(--space-6);
 }
 
-.su-mast .su-strip__vitals .su-strip__seg[data-state='off'] {
+.su-strip__vitals .su-strip__seg[data-state='off'] {
   background-color: transparent;
   box-shadow: inset 0 0 0 var(--bw-chrome) var(--color-ink-30);
 }
 
-.su-mast .su-strip__vitals .su-strip__seg[data-state='redline'] {
+.su-strip__vitals .su-strip__seg[data-state='redline'] {
   background-color: transparent;
   box-shadow: inset 0 0 0 var(--bw-chrome) var(--color-status-bad);
 }
 
-/* The rail: the fixed figures, then the view switch at its end. */
-.su-mast__rail {
-  align-items: stretch;
-  border-top: var(--bw-hairline) solid var(--color-ink-20);
-  display: flex;
-  flex-wrap: wrap;
+/* Too many to tell apart: one bar, still pressed anywhere along it. */
+.su-strip__vitals .su-strip__meter[data-solid] {
+  background-color: var(--color-ink-10);
+  gap: 0;
 }
 
-/* The figures wrap to a second line before one runs off the sheet: a build
-   of mixed Tech Levels shows a cost for each (seven, at the most). */
-.su-mast .su-strip__figures {
-  border-top: 0;
-  flex: 0 1 auto;
-  flex-wrap: wrap;
+.su-strip__vitals .su-strip__meter[data-solid] .su-strip__seg {
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.su-mast .su-strip__cell--figure {
-  flex: 0 0 auto;
-  gap: var(--space-4);
-  min-width: 5.5rem;
-  padding: var(--space-8) var(--space-20) var(--space-12) 0;
-  border-left: 0;
+/* A cell under a vital: a quiet label over a figure, or over a line of words. */
+.su-mast .su-strip__cell--figure,
+.su-mast .su-strip__cell--note,
+.su-mast .su-strip__cell--row {
+  gap: var(--space-2);
+  justify-content: flex-start;
+  padding-block: var(--space-8) var(--space-12);
 }
 
-.su-mast .su-strip__cell--figure + .su-strip__cell--figure {
-  border-left: var(--bw-hairline) solid var(--color-ink-20);
-  padding-inline-start: var(--space-20);
-}
-
-/* On a phone the figures wrap to a second line before one is cut off (r3
-   I1): a Tech 2 build's four costs all read, and the sheet never slides
-   sideways. A wrapped line has no cell to rule off from, so the rules go. */
-@media not (width >= 40rem) {
-  .su-mast .su-strip__cell--figure + .su-strip__cell--figure {
-    border-left: 0;
-    padding-inline-start: 0;
-  }
-}
-
-.su-mast .su-strip__cell--figure .su-strip__label {
+.su-mast
+  :is(.su-strip__cell--figure, .su-strip__cell--note, .su-strip__cell--row)
+  .su-strip__label {
+  align-items: center;
   color: var(--color-ink-75);
+  flex-wrap: wrap;
   font-size: var(--text-chip);
   font-weight: var(--font-weight-bold);
+  gap: var(--space-4) var(--space-8);
+  min-block-size: var(--space-24);
+}
+
+.su-strip__acts {
+  display: inline-flex;
+  gap: var(--space-8);
+}
+
+.su-strip__acts .su-btn {
+  color: var(--color-ink);
+}
+
+.su-strip__cell--figure .su-strip__num > b {
+  font-size: var(--text-title);
+}
+
+.su-strip__cell--figure .su-strip__num > i {
+  font-size: var(--text-body);
+}
+
+.su-strip__cell--figure .su-strip__value {
+  align-items: center;
+  flex-direction: row;
+}
+
+.su-strip__words {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: 1.4;
+  margin: 0;
+  min-block-size: var(--space-24);
+  overflow-wrap: anywhere;
+}
+
+/* A line across the board: under the cells' own, ruled off from them. */
+.su-mast .su-strip__cell--note[data-wide] {
+  align-items: baseline;
+  border-left: 0;
+  border-top: var(--bw-hairline) solid var(--color-ink-20);
+  flex-direction: row;
+  gap: var(--space-12);
+  grid-column: 1 / -1;
+}
+
+.su-strip__cell--note[data-wide] .su-strip__words {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.su-mast .su-strip__cell--note[data-wide] .su-strip__label {
+  flex: none;
+}
+
+.su-mast .su-strip__cell--row {
+  border-left: 0;
+  border-top: var(--bw-hairline) solid var(--color-ink-20);
+}
+
+/* Edit writes words where Read sets them (a Motto, a name on the band): the
+   pencil's dashed line is an outline, so the strip is as tall in both. */
+.su-write-here {
+  outline: var(--bw-chrome) dashed var(--color-ink-60);
+  outline-offset: var(--space-2);
+}
+
+.su-write-here.su-field__box {
+  background-color: transparent;
+  border: 0;
+  min-height: 0;
+}
+
+/* On the name's own line, so the real name stays beside it in Edit too. */
+.su-sheet-title {
+  display: inline-block;
+  max-inline-size: 100%;
+  min-inline-size: 2ch;
+  vertical-align: bottom;
+}
+
+.su-sheet-title.su-field__box {
+  display: inline-flex;
+  inline-size: auto;
 }
 
 .su-mast .su-strip__foot {
   padding-inline: 0;
 }
 
-.su-mast__identity {
+/* What play reaches for: weapons, the ability; a pilot's About. */
+.su-mast__aside {
   border-top: var(--bw-hairline) solid var(--color-ink-20);
+  display: grid;
+  gap: var(--space-12) var(--space-24);
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  padding-block: var(--space-16);
+  padding-block: var(--space-14);
 }
 
-.su-mast-id {
+.su-mast__aside .su-dash-prose {
+  line-height: 1.4;
+}
+
+.su-mast__words {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-4);
+  min-width: 0;
 }
 
-.su-mast-id__label {
+.su-mast__head {
   align-items: center;
-  color: var(--color-ink-75);
+  color: var(--color-ink);
   display: flex;
+  flex-wrap: wrap;
   font-family: var(--font-cond);
-  font-size: var(--text-chip);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-bold);
-  gap: var(--space-6);
+  gap: var(--space-2) var(--space-8);
   letter-spacing: var(--tracking-caps);
   line-height: 1.3;
   margin: 0;
 }
 
-@media (width >= 40rem) {
-  .su-mast {
-    column-gap: var(--space-24);
-    grid-template-columns: 9rem minmax(0, 1fr);
-  }
+.su-mast__head > small {
+  color: var(--color-ink-75);
+  font-size: var(--text-chip);
+  font-weight: var(--font-weight-semibold);
+}
 
-  .su-mast__art {
-    display: block;
-    grid-row: span 2;
-  }
-
-  .su-mast__identity {
-    grid-column: 2;
-  }
-
-  /* Edit's column runs the board and every field: the photo sits at its
-     top, not halfway down beside the fields (r3 I4). */
-  .su-mast[data-edit] .su-mast__art {
-    align-self: start;
+/* Between a phone and the full board: the aside runs under it, side by side. */
+@container su-strip (width >= 40rem) and (not (width >= 64rem)) {
+  .su-mast__aside {
+    align-items: start;
+    grid-template-columns: /* design-tokens-ignore(item-grid): the weapons beside the ability, a layout */ repeat(
+        auto-fit,
+        minmax(17rem, 1fr)
+      );
   }
 }
 
-@media (width >= 80rem) {
-  .su-mast {
-    column-gap: var(--space-32);
-    grid-template-columns: 12.5rem minmax(0, 1fr) minmax(0, 20rem);
+@container su-strip (width >= 64rem) {
+  .su-mast[data-aside] {
+    grid-template-columns: minmax(0, 1fr) 21rem;
   }
 
-  .su-mast__art {
-    grid-row: auto;
-    height: 12.5rem;
+  .su-mast__aside {
+    align-content: start;
+    border-top: 0;
+    padding-inline-start: var(--space-20);
   }
 
-  .su-mast__board + .su-mast__identity {
+  .su-mast__board + .su-mast__aside {
     border-left: var(--bw-hairline) solid var(--color-ink-20);
   }
 
-  .su-mast__identity {
-    align-self: stretch;
-    border-top: 0;
-    grid-column: auto;
-    padding-inline-start: var(--space-32);
+  .su-mast__board {
+    margin-inline-end: calc(-1 * var(--space-20));
   }
 
-  /* Edit's identity is its fields: under the board, at the board's and the
-     column's width, so the board keeps its height. */
-  .su-mast[data-edit] .su-mast__art {
-    grid-row: span 2;
-  }
-
-  .su-mast[data-edit] .su-mast__identity {
-    border-left: 0;
-    border-top: var(--bw-hairline) solid var(--color-ink-20);
-    grid-column: 2 / -1;
-    padding-inline-start: 0;
+  .su-mast:not([data-aside]) .su-mast__board {
+    margin-inline-end: 0;
   }
 }
 
-/* ── A phone ────────────────────────────────────────────────────────────── */
-@media not (width >= 40rem) {
-  .su-mast .su-strip__cell--figure {
-    min-width: 0;
-    padding-block: var(--space-8);
+/* The picture comes once it leaves the vitals and the weapons their widths. */
+@container su-strip (width >= 75rem) {
+  /* design-tokens-ignore(raw-breakpoint): at 80rem a laptop would never show it */
+  .su-mast:has(> .su-mast__art:not(:empty)) {
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+  }
+
+  .su-mast[data-aside]:has(> .su-mast__art:not(:empty)) {
+    grid-template-columns: 10.5rem minmax(0, 1fr) 22rem;
+  }
+
+  .su-mast__art:not(:empty) {
+    display: block;
+  }
+}
+
+/* On a phone the vitals stand side by side, each number over its own Full
+   Size − | + at the column's width (§2.1). */
+@container su-strip not (width >= 40rem) {
+  .su-mast .su-strip__cell {
+    padding: var(--space-12) var(--space-8);
+  }
+
+  .su-mast .su-strip__cell:last-child {
+    padding-inline-end: 0;
+  }
+
+  .su-mast :is(.su-strip__cell:first-child, .su-strip__cell--row, [data-wide]) {
+    padding-inline-start: 0;
+  }
+
+  .su-mast .su-strip__vitals .su-strip__label small {
+    display: none;
+  }
+
+  .su-strip__vitals .su-strip__read {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .su-strip__vitals .su-strip__num > b {
+    font-size: var(--text-display-lg);
+  }
+
+  .su-strip__vitals .su-strip__num > i {
+    font-size: var(--text-body);
+  }
+
+  /* Beside its Tech Level, the upkeep and what pays it want the wider part. */
+  .su-strip__cells:has(> .su-strip__cell--figure:last-child:nth-child(2)) {
+    grid-template-columns: /* design-tokens-ignore(item-grid): a level beside its upkeep, a fixed track */
+      minmax(0, 1fr)
+      minmax(0, 2.4fr);
+  }
+
+  .su-strip__vitals .su-strip__stepper {
+    align-self: stretch;
+  }
+
+  .su-strip__vitals .su-strip__stepper > button {
+    flex: 1 1 0;
+    height: var(--size-full);
+    max-width: 4rem;
+  }
+
+  .su-strip__cell:not([data-wide], .su-strip__cell--row) .su-strip__acts {
+    flex-basis: 100%;
+  }
+
+  .su-strip__acts .su-btn {
+    height: var(--size-full);
+  }
+
+  /* The quiet Use lines its pip up with the label over it. */
+  .su-strip__acts > [aria-pressed] {
+    margin-inline-start: calc(var(--space-8) * -1);
+  }
+
+  /* A pilot's About is on Story: a phone's strip is what play marks. */
+  .su-mast__aside:has(> .su-mast__about--on-story:only-child) {
+    display: none;
   }
 }
 
@@ -1197,69 +1183,6 @@
   row-gap: var(--space-4);
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
- * THE MASTHEAD'S WORDS.
- * The right column is About (clamped, More). The unit's short lines (a
- * pilot's Motto, Keepsake, Background; a mech's Quirk, Appearance) sit on
- * the figures' rail, beside the tallies: label and value on one line.
- * ══════════════════════════════════════════════════════════════════════ */
-.su-mast__traits {
-  flex: 1 1 16rem;
-  min-width: 0;
-  padding: var(--space-12) 0 var(--space-12) var(--space-24);
-}
-
-/* The traits (Motto, Keepsake, Background; a
-   mech's Quirk, Appearance) stand side by side, a column each: its label and
-   Used mark on one line, its words under them. A phone stacks them. */
-.su-mast-traits {
-  display: grid;
-  gap: var(--space-8) var(--space-16);
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  margin: 0;
-}
-
-.su-mast-trait {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-@media not (width >= 40rem) {
-  .su-mast-traits {
-    grid-auto-flow: row;
-  }
-}
-
-.su-mast-trait > dt {
-  align-items: baseline;
-  display: flex;
-  gap: var(--space-6);
-  white-space: nowrap;
-}
-
-.su-mast-trait > dd {
-  font-size: var(--text-body);
-  line-height: 1.35;
-  margin: 0;
-  min-width: 0;
-}
-
-.su-mast-id__about > .su-mast-id__label {
-  margin-bottom: var(--space-4);
-}
-
-/* A phone: the lines take the rail's whole width under the tallies. */
-@media not (width >= 40rem) {
-  .su-mast__traits {
-    border-top: var(--bw-hairline) solid var(--color-ink-20);
-    flex-basis: 100%;
-    padding-inline: 0;
-  }
-}
-
 /* A CHASSIS ABILITY IS TEXT. The name, then every
    word of it, in the Chassis group of the side column; never a row. */
 .su-chassis-ability > .su-dash-entity__name {
@@ -1269,6 +1192,55 @@
   gap: var(--space-8);
 }
 
-.su-mast-trait > dt .su-btn {
-  color: var(--color-ink);
+/* A weapons list in the strip: framed, as one object on the strip's paper. */
+.su-mast__aside .su-open--strip {
+  border: var(--bw-hairline) solid var(--color-ink-20);
+}
+
+.su-mast__under {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-8);
+}
+
+.su-mast__names {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.su-mast__more {
+  font-family: var(--font-cond);
+  font-size: var(--text-chip);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-caps);
+  margin: 0;
+}
+
+/* ── Story: the picture beside the words, above them where there is no room ── */
+.su-story {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-20) var(--space-24);
+}
+
+.su-story__picture {
+  flex: 0 0 12rem;
+}
+
+/* A unit with no picture (a crawler of no book type) keeps no room for one. */
+.su-story__picture:empty {
+  display: none;
+}
+
+.su-story__lines {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 68ch;
+  min-width: 0;
 }

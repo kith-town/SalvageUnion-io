@@ -13,16 +13,11 @@ import { MechSheet } from '../MechSheet'
 
 const FABRICATOR = ['chassis-modder']
 
-/** The side column's Chassis Ability groups, together. */
+/** The strip's chassis abilities: one reads, several are named. */
 function abilityList(): HTMLElement {
-  const groups = screen
-    .getAllByText('Chassis ability')
-    .map(label => label.closest<HTMLElement>('section'))
-    .filter((group): group is HTMLElement => group !== null)
-  if (groups.length === 0) throw new Error('no Chassis Ability group')
-  const all = document.createElement('div')
-  for (const group of groups) all.append(group.cloneNode(true))
-  return all
+  const words = document.querySelector<HTMLElement>('.su-mast__aside .su-mast__words')
+  if (!words) throw new Error('no chassis ability on the strip')
+  return words
 }
 
 describe('MechSheet — Chassis Modder', () => {
@@ -42,7 +37,6 @@ describe('MechSheet — Chassis Modder', () => {
     const list = abilityList()
     expect(within(list).getAllByText(/Integrated Cargo Bay/).length).toBeGreaterThan(0)
     expect(within(list).getAllByText(/^Fast$/).length).toBeGreaterThan(0)
-    expect(within(list).getAllByText(/Chassis Modder/).length).toBeGreaterThan(0)
   })
 
   test('another pilot does not get the added ability', () => {

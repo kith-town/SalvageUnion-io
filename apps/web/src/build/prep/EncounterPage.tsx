@@ -334,7 +334,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                     <Button href={home.href} back variant="ink" size="compact">
                       {home.label}
                     </Button>
-                    <SheetModeToggle mode={mode} kind={buildPrepCopy('encounterKind')} />
+                    <SheetModeToggle mode={mode} />
                   </>
                 ),
                 game: inGame

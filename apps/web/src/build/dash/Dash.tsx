@@ -1,8 +1,8 @@
 /**
  * Dash — The sheet dashboard's layout.
  *
- * `Dash` is the grid under the header strip: three columns from 80rem (what
- * the unit does, what it has, what it carries and who it is), two from 48rem,
+ * `Dash` is the grid under the header strip: the main list, and from 64rem
+ * what is carried beside it, a third of the page;
  * one below. `DashGroup` is a group in a column: a label on a rule (the
  * `SlabSection`, drawn by the surface's look) over its body. A group's written fields
  * are the library's `Facts`, a long text its `Prose`.
@@ -10,12 +10,12 @@
 
 import type { ReactNode } from 'react'
 import type { SlabCount } from '../../components/index'
-import { cn, SlabSection } from '../../components/index'
+import { Field, SlabSection } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
 
-export function Dash({ children, cols = 3 }: { children: ReactNode; cols?: 2 | 3 }) {
+export function Dash({ children }: { children: ReactNode }) {
   return (
-    <div className="su-dash" data-cols={cols}>
+    <div className="su-dash" data-side="">
       {children}
     </div>
   )
@@ -23,22 +23,15 @@ export function Dash({ children, cols = 3 }: { children: ReactNode; cols?: 2 | 3
 
 export function DashColumn({
   children,
-  wide = false,
   label
 }: {
   children: ReactNode
-  /** Takes two of the three columns (a crawler's bays). */
-  wide?: boolean
   /** Names the column for assistive tech: "What Mazona does". */
   label?: string
 }) {
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: a labelled group, not a landmark
-    <div
-      role={label ? 'group' : undefined}
-      aria-label={label}
-      className={cn('su-dash__col', wide && 'su-dash__col--wide')}
-    >
+    <div role={label ? 'group' : undefined} aria-label={label} className="su-dash__col">
       {children}
     </div>
   )
@@ -68,37 +61,56 @@ export function DashGroup({
   )
 }
 
+/** A line of a unit's story: what it is called, and in Edit how it is written. */
+export type StoryLine = {
+  key: string
+  label: string
+  value: string | undefined
+  /** Edit's write, the words trimmed; without it the line is typeset, or nothing where empty. */
+  onSave?: ((next: string) => void) | undefined
+  placeholder?: string
+  /** A line of its own words (a name), not a paragraph. */
+  short?: boolean
+}
+
 /**
- * The sheet's Story page (`?tab=story`): the unit's words in full, under its
- * strip (`strip`, where the dash draws it). Its short lines stay on the strip
- * as well; a sheet says them twice.
+ * The sheet's Story page (`?tab=story`), under its strip: the unit's words in
+ * full. The picture stands beside them, since a narrow strip has no room for it. Edit writes them here: the strip keeps its height,
+ * and a long text gets the room to be written in.
  */
 export function DashStory({
-  strip,
-  lines,
-  about
+  picture,
+  lines
 }: {
-  strip?: ReactNode
-  lines?: ReactNode
-  about?: ReactNode
+  /** The unit's picture; Edit's has Upload and Remove. */
+  picture?: ReactNode
+  lines: readonly StoryLine[]
 }) {
+  const shown = lines.filter(line => line.onSave || (line.value ?? '').trim() !== '')
   return (
-    <>
-      {strip}
-      <div className="su-dash su-dash-story" data-cols={2}>
-        <div className="su-dash__col su-dash__col--wide">
-          <DashGroup title={buildSheetCopy('story')}>
-            {lines || about ? (
-              <>
-                {lines}
-                {about}
-              </>
-            ) : (
-              <p className="su-dash-quiet">{buildSheetCopy('noStoryYet')}</p>
-            )}
-          </DashGroup>
-        </div>
+    <div className="su-dash">
+      <div className="su-dash__col">
+        <DashGroup title={buildSheetCopy('story')}>
+          <div className="su-story">
+            <div className="su-story__picture">{picture}</div>
+            <div className="su-story__lines">
+              {shown.length === 0 && (
+                <p className="su-dash-quiet">{buildSheetCopy('noStoryYet')}</p>
+              )}
+              {shown.map(({ key, label, value, onSave, placeholder, short = false }) => (
+                <Field
+                  key={key}
+                  label={label}
+                  value={value ?? ''}
+                  multiline={!short}
+                  {...(onSave ? { onSave: (next: string) => onSave(next.trim()) } : {})}
+                  {...(placeholder ? { placeholder } : {})}
+                />
+              ))}
+            </div>
+          </div>
+        </DashGroup>
       </div>
-    </>
+    </div>
   )
 }

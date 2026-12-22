@@ -19,7 +19,11 @@ import { Sheet } from '../Sheet'
 beforeAll(hydrateStores)
 
 test('each stat label on a Pilot sheet is the control that opens its meaning', () => {
-  const pilot = pilotFixture({ id: 'pilot-meaning-1', name: 'Yara Voss' })
+  const pilot = pilotFixture({
+    id: 'pilot-meaning-1',
+    name: 'Yara Voss',
+    genericInventory: [{ id: 'g1', name: 'Scrap', slotCost: 1 }]
+  })
   const { container } = render(
     <Sheet
       kind="pilot"
@@ -36,7 +40,7 @@ test('each stat label on a Pilot sheet is the control that opens its meaning', (
     )
     expect(label.querySelector('[data-peek], [data-term]')).not.toBeNull()
   }
-  const inventory = [...container.querySelectorAll('.su-strip__label')].find(label =>
+  const inventory = [...container.querySelectorAll('.su-open__title')].find(label =>
     label.textContent?.includes('Inventory')
   )
   expect(must(inventory).querySelector('[data-term]')).not.toBeNull()

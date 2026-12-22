@@ -58,7 +58,7 @@ describe('Sheet — top-bar Edit action', () => {
     )
     // No gate: the field is its own affordance from the first render, with no
     // section toggle to reveal it.
-    expect(screen.getByRole('button', { name: /edit callsign/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /edit name/i })).toBeTruthy()
     // Class is picker-backed: its affordance opens the shared picker modal, so
     // its accessible name matches the visible 'Change' word (WCAG 2.5.3).
     expect(screen.getByRole('button', { name: /change class/i })).toBeTruthy()
@@ -136,7 +136,7 @@ describe('Sheet — mobile segment switch', () => {
     )
     const nav = screen.getByRole('navigation', { name: /assigned sheets/i })
     expect(nav).toBeTruthy()
-    // mobile-only row, stitched into the sticky bar (`display: none` from sm)
+    // On the band at every width.
     expect(nav.className).toContain('su-sheet-live-segments')
 
     // Active segment = the viewed kind: an INK plate, never the rust primary
@@ -156,10 +156,8 @@ describe('Sheet — mobile segment switch', () => {
       a.textContent,
       a.getAttribute('href')
     ])
-    expect(links).toEqual([
-      ['Mech', '/mechs/mech-1'],
-      ['Crawler', '/crawlers/crawler-1']
-    ])
+    // The crawler homes a whole crew: it is in Related units, not the switch.
+    expect(links).toEqual([['Mech', '/mechs/mech-1']])
   })
 
   test('wired mech sheet marks Mech active', () => {
@@ -195,7 +193,6 @@ describe('Sheet — mobile segment switch', () => {
     const { container } = render(
       <SheetEmbedContext.Provider
         value={{
-          // The host offers the mech, not the crawler: that one keeps its link.
           show: (kind, id) => (kind === 'mech' ? () => shown.push(`${kind}:${id}`) : undefined)
         }}
       >
@@ -215,7 +212,6 @@ describe('Sheet — mobile segment switch', () => {
     expect(nav.querySelector('a[href*="mech-1"]')).toBeNull()
     fireEvent.click(mech as HTMLElement)
     expect(shown).toEqual(['mech:mech-1'])
-    expect(nav.querySelector('a[href*="crawler-1"]')).toBeTruthy()
   })
 
   test('on its own page the sheet is the page’s main', () => {

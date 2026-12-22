@@ -14,7 +14,7 @@
  */
 
 import { beforeAll, describe, expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
@@ -65,8 +65,10 @@ describe('Pilot sheet — conditions display (#254)', () => {
   test('renders existing conditions as chips in the hero inset', () => {
     const pilot: Pilot = { ...basePilot, conditions: ['Exposed', 'Impaired'] }
     renderPilotSheet(pilot)
-    expect(screen.getByText('Exposed')).toBeTruthy()
-    expect(screen.getByText('Impaired')).toBeTruthy()
+    // Marked on the strip, and in Edit written in the list under it.
+    const strip = document.querySelector<HTMLElement>('.su-mast') as HTMLElement
+    expect(within(strip).getByText('Exposed')).toBeTruthy()
+    expect(within(strip).getByText('Impaired')).toBeTruthy()
   })
 
   test('shows the one empty state with no conditions', () => {

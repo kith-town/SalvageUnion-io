@@ -166,16 +166,15 @@ describe('MechSheet — no chassis stat column (C10)', () => {
   })
 })
 
-/** Read's chassis-ability group: the section its "Chassis ability" head (a dash group, h2) names. */
+/** The strip's chassis ability: its name, then its words. */
 function chassisAbility(): HTMLElement {
-  const head = screen.getByText('Chassis ability', { selector: 'h2, h2 *' })
-  const section = head.closest<HTMLElement>('section')
-  if (!section) throw new Error('no chassis ability group')
-  return section
+  const words = document.querySelector<HTMLElement>('.su-mast__aside .su-mast__words')
+  if (!words) throw new Error('no chassis ability on the strip')
+  return words
 }
 
 describe('MechSheet — the hero and the Chassis card', () => {
-  test("Read's masthead wears the chassis art; the chassis ability leads the side column", () => {
+  test("Read's masthead wears the chassis art; the chassis ability reads beside its numbers", () => {
     const spectrum: Mech = { ...fakeMech, chassisRef: 'spectrum', systems: [], cargoLots: [] }
     const { container } = render(
       <MechSheet mech={spectrum} store={makeStubStore(spectrum)} crawler={fakeCrawler} readOnly />
@@ -184,7 +183,6 @@ describe('MechSheet — the hero and the Chassis card', () => {
     // the chassis art until changed.
     const mast = container.querySelector('.su-mast')
     expect(mast?.querySelector('img')?.getAttribute('alt')).toBe('Spectrum artwork')
-    // The chassis ability is its own group, its name and every word showing.
     const ability = chassisAbility()
     expect(ability.textContent).toContain('Data Scanner')
     // Read leaves the pattern name out: it is the band's title.

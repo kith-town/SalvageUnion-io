@@ -26,7 +26,7 @@ import { useMemo } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import { getAssetUrl, STAT_LABELS, toEntityModel } from 'salvageunion-reference'
 import { installedSlots, resolveGauge, resolvePool } from 'salvageunion-reference/rules'
-import { Facts, Prose, STRIP_ART, Strip, StripFigure } from '../../components/app'
+import { Prose, STRIP_ART, Strip, StripFigure, StripNote } from '../../components/app'
 import type { LedgerColumn, LedgerRow, PhoneVital } from '../../components/index'
 import {
   ChapterBand,
@@ -339,15 +339,13 @@ export function CompanionSheet({
               />
             }
             vitals={vitals}
-            figures={
+            cells={
               <>
                 <StripFigure
                   label={STAT_LABELS.systemSlots.short}
                   name={STAT_LABELS.systemSlots.label}
                   value={sysUsed}
                   max={sysMax}
-                  meter="pips"
-                  tint="ink"
                   over={sysUsed > sysMax}
                 />
                 <StripFigure
@@ -355,8 +353,6 @@ export function CompanionSheet({
                   name={STAT_LABELS.moduleSlots.label}
                   value={modUsed}
                   max={modMax}
-                  meter="pips"
-                  tint="ink"
                   over={modUsed > modMax}
                 />
                 <StripFigure
@@ -364,40 +360,31 @@ export function CompanionSheet({
                   name={STAT_LABELS.cargoCapacity.label}
                   value={cargoUsed}
                   max={max.cargoCapacity}
-                  meter="pips"
-                  tint="cargo"
                   over={cargoUsed > max.cargoCapacity}
                 />
-              </>
-            }
-            traits={
-              <Facts
-                className="su-mast-traits"
-                itemClassName="su-mast-trait"
-                labelClassName="su-mast-id__label"
-                facts={[
+                {[
                   {
                     key: 'tech-level',
                     label: buildSheetCopy('techLevel'),
                     value: <TechLevel level={techLevel} />
                   },
                   ...lines
-                ]}
-              />
+                ].map(line => (
+                  <StripNote key={line.key} wide label={line.label} value={line.value} />
+                ))}
+              </>
             }
-            identity={
+            aside={
               about !== '' ? (
-                <div className="su-mast-id">
-                  <div className="su-mast-id__about">
-                    <p className={cn('su-mast-id__label', CAPS)}>{buildSheetCopy('about')}</p>
-                    <Prose text={about} lines={5} />
-                  </div>
+                <div className="su-mast__words su-mast__about">
+                  <p className={cn('su-mast__head', CAPS)}>{buildSheetCopy('about')}</p>
+                  <Prose text={about} lines={5} />
                 </div>
               ) : undefined
             }
           />
           <Dash>
-            <DashColumn wide label={name}>
+            <DashColumn label={name}>
               {abilityRows.length > 0 && (
                 <Ledger
                   open

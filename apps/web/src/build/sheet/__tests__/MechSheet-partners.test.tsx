@@ -114,7 +114,7 @@ describe('MechSheet — Partners', () => {
     expect(screen.queryByText(/^Partners$/i)).toBe(null)
   })
 
-  test('read, the mech’s About and lines print; its drones are no cells of their own', () => {
+  test('read, the strip has the Quirk and what ails it; its drones are no cells of their own', () => {
     const mech = seededMech('big-brother', 'DronTek', {
       name: 'Panopticon',
       description: 'A patient watcher.',
@@ -126,9 +126,10 @@ describe('MechSheet — Partners', () => {
 
     // Its drones are in Related units (`Sheet-related-units.test.tsx`), not cells of their own.
     expect(document.querySelector('.su-companion-cell')).toBeNull()
-    expect(screen.getByText('A patient watcher.')).toBeTruthy()
     expect(screen.getByText('Hums when idle.')).toBeTruthy()
-    expect(screen.getByText('Rust-streaked.')).toBeTruthy()
+    // Its About and Appearance are Story's (`Sheet-pages.test.tsx`).
+    expect(screen.queryByText('A patient watcher.')).toBeNull()
+    expect(screen.queryByText('Rust-streaked.')).toBeNull()
     expect(screen.getAllByText(/Vulnerable/).length).toBeGreaterThan(0)
   })
 })

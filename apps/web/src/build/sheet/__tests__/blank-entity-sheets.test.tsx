@@ -86,7 +86,7 @@ const noLinks: SoftLinkStore = makeSoftLinkStoreMock()
 describe('blank entities render on their live sheets', () => {
   test('blank pilot (classRef "") renders without crashing', () => {
     render(<Sheet kind="pilot" id={blankPilot.id} entityStore={lookup} softLinkStore={noLinks} />)
-    expect(screen.getAllByText('Rook Halden').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Rook/).length).toBeGreaterThan(0)
   })
 
   test('blank mech (chassisRef "") renders without crashing', () => {

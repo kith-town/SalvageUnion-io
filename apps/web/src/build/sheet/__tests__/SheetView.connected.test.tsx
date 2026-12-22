@@ -48,15 +48,26 @@ const serverMocks = await installServerMocks({
   },
   also: {
     '@tanstack/react-router': () => ({
-      Link: ({ children, to, ...rest }: { children: ReactNode; to: string }) =>
-        createElement('a', { href: to, ...rest }, children),
+      Link: ({
+        children,
+        to,
+        resetScroll: _,
+        search: __,
+        ...rest
+      }: {
+        children: ReactNode
+        to: string
+        resetScroll?: boolean
+        search?: unknown
+      }) => createElement('a', { href: to, ...rest }, children),
       useNavigate: () => async (opts: unknown) => {
         navigations.push(opts)
       },
       useRouter: () => ({
         navigate: async (opts: unknown) => {
           navigations.push(opts)
-        }
+        },
+        options: { parseSearch: (query: string) => ({ query }) }
       })
     })
   }
@@ -256,14 +267,12 @@ describe('your own sheet', () => {
     expect(screen.queryByRole('note', { name: 'Read-only crew sheet' })).toBeNull()
     expect(screen.getByRole('button', { name: /^Share this pilot$/ })).toBeTruthy()
     // Print reads: no pencil until Edit is pressed.
-    const read = screen.getByRole('button', { name: 'Sheet' })
-    expect(read.getAttribute('aria-pressed')).toBe('true')
     expect(screen.queryByRole('button', { name: /^Manage abilities$/i })).toBeNull()
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     })
-    expect(screen.getByRole('button', { name: 'Edit' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy()
     expect(screen.getByRole('button', { name: /^Manage abilities$/i })).toBeTruthy()
     // The choice holds for the visit, from this sheet to the next.
     expect(useSheetModeStore.getState().editing).toBe(true)

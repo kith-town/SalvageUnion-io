@@ -229,7 +229,7 @@ export function NpcSheet({
         <Button href={inGame?.href ?? KIT_PATH} back variant="ink" size="compact">
           {inGame ? npcCopy('gamePrep') : npcCopy('mediatorsKit')}
         </Button>
-        <SheetModeToggle mode={sheetMode} kind="NPC" />
+        <SheetModeToggle mode={sheetMode} />
       </>
     ) : undefined
 

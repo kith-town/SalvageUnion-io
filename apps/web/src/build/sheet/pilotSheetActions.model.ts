@@ -51,9 +51,9 @@ import type { ChangeMeta, UnitsState } from '../../replica/units'
 import { takeBack } from './changeLog.model'
 import { destroyedUndoToast } from './destroyedUndoToast.model'
 import { changedFields, freshEntity } from './freshEntity.model'
-import type { UsedTraitKey } from './PilotIdentity'
 import { buildBreakToast, overLine, ruleBreakToast } from './ruleBreakToast.model'
 import type { SheetPatch } from './sheetViewProps.model'
+import type { UsedTraitKey } from './UsedChip'
 import { undoToast } from './undoToast.model'
 
 type PilotSheetActionsOptions = {

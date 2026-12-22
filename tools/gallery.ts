@@ -171,10 +171,7 @@ async function shootPage(page: Page, url: string, file: (view: string) => string
     if (res && res.status() >= 400) throw new Error(`${url} answered ${res.status()}`)
     await settle(page, 1500)
     if (edit) {
-      const control = page
-        .getByRole('radio', { name: 'Edit' })
-        .or(page.getByRole('button', { name: 'Edit', exact: true }))
-        .first()
+      const control = page.getByRole('button', { name: 'Edit', exact: true }).first()
       if (await control.count()) {
         await control.click()
         await settle(page, 800)

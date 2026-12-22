@@ -1,5 +1,5 @@
 /**
- * A Live Sheet's pages (the shared sheet layout's tabs, right of the name):
+ * A Live Sheet's pages (the shared sheet layout's tabs, on the section they switch):
  * Sheet, Story and Log, each a real address, `?tab=story`. The Sheet page is
  * the dashboard; Story is the unit's words (its strip keeps its short lines
  * too); Log is the Change Log, for a sheet the viewer may write.
@@ -51,6 +51,12 @@ export function useSheetTabFromAddress(): { tab: SheetTab; path: string } {
 
 /** The page a sheet's body draws (`LiveSheet` provides it). */
 export const SheetTabContext = createContext<SheetTab>('sheet')
+
+/** How the body goes to another tab: its address, or the host's swap in place (`LiveSheet`). */
+export const SheetTabGoContext = createContext<{
+  path: string
+  pick: ((tab: SheetTab) => void) | undefined
+} | null>(null)
 
 export const useSheetTab = (): SheetTab => useContext(SheetTabContext)
 

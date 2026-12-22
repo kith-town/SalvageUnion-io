@@ -28,6 +28,7 @@ import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_OVERRIDE } from '../../replica/provenance'
 import { assignedRail } from './assignedRail'
 import { crawlerStamp } from './bandStamps.model'
+import { ChangeType } from './ChangeType'
 import type { CrawlerEconomyDialog } from './CrawlerEconomyControl'
 import { CrawlerEconomyControl } from './CrawlerEconomyControl'
 import { CrawlerSheet } from './CrawlerSheet'
@@ -198,6 +199,17 @@ export function CrawlerLiveSheet({
         band={band}
         source={crawler.seedRef ? 'starter' : undefined}
         kindDetail={crawlerStamp(crawler.type)}
+        // Change Type sits where the type is named (R57).
+        kindAction={
+          editable && !readOnly ? (
+            <ChangeType crawler={crawler} storeState={storeState} />
+          ) : undefined
+        }
+        rename={
+          editable && !readOnly
+            ? { id: crawler.id, value: crawler.name, onSave: next => patch({ name: next }) }
+            : undefined
+        }
         // The crawler's rung is the band's TL chip, ahead of its type (C2's
         // rank before relation); Edit grows its stepper on the chip, a Free
         // Edit of the stored rung (the Upgrade dialog is the play path).

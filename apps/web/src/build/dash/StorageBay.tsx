@@ -1,10 +1,8 @@
 /**
- * The Storage Bay on a crawler's dashboard, as one deliberate object:
- * "Unlimited" on its head, Scrap as a six-cell board (a Tech Level chip over
- * its count) with the expansion resources beside it, then what is stored, a
- * row a lot.
+ * The Storage Bay on a crawler's dashboard: what is stored, a row a lot. Its
+ * Scrap is read on the strip (`ScrapBoard`), on every tab.
  *
- * Edit adds its controls in place: Adjust turns the board's counts into
+ * Edit adds its controls in place: Adjust opens the Scrap board's counts as
  * steppers whose numbers are typed too (r6 E18: 8 Scrap is "8, Enter"; so
  * the bay is not eighteen controls at rest; each a Free Edit of the pool,
  * ADR-021), each lot's Load onto the docked mech and its
@@ -15,13 +13,11 @@
 import type { CargoLot } from 'game-domain/schemas/cargoLot'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
-import type { CSSProperties } from 'react'
 import { lazy, Suspense, useState } from 'react'
 import { NUMERIC_TECH_LEVELS } from 'salvageunion-reference/rules'
 import { Facts } from '../../components/app'
 import type { CSSVarStyle, LedgerColumn } from '../../components/index'
-import { Button, capsLabel, Ledger, Stat, TechLevel } from '../../components/index'
-import { color, space } from '../../design/tokens'
+import { Button, Ledger, Stat, TechLevel } from '../../components/index'
 import {
   addToScrapPool,
   loadableQty,
@@ -32,12 +28,7 @@ import {
 import { reportCargo } from '../../lib/cargo/reportCargo'
 import type { UseCargoResult } from '../../lib/cargo/useCargo'
 import type { ExoticKey } from '../../lib/rules/exoticSalvage'
-import {
-  addToExotic,
-  EXOTIC_RESOURCES,
-  exoticBucket,
-  hasExotic
-} from '../../lib/rules/exoticSalvage'
+import { addToExotic, EXOTIC_RESOURCES, exoticBucket } from '../../lib/rules/exoticSalvage'
 import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
@@ -122,14 +113,6 @@ function breakDown(cargo: UseCargoResult, crawlerId: string, lot: CargoLot) {
   })
 }
 
-/** The Scrap board's caption: a caps label over its six cells. */
-const POOL_HEAD = capsLabel()
-const POOL_HEAD_STYLE = {
-  margin: 0,
-  padding: `${space[8]} ${space[8]} 0`,
-  backgroundColor: color.paper
-} satisfies CSSProperties
-
 const STORED_COLUMNS: readonly LedgerColumn[] = [
   { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
   { key: 'units', label: buildSheetCopy('units'), phone: true }
@@ -173,56 +156,42 @@ export function StorageBay({
   const setExotic = (key: ExoticKey, value: number) =>
     setPool(current => addToExotic(current, key, value - exoticBucket(current, key)))
 
+  const adjust = edit ? (
+    <Button size="compact" onClick={() => setAdjusting(value => !value)}>
+      {adjusting ? buildSheetCopy('doneAdjusting') : buildSheetCopy('adjustScrap')}
+    </Button>
+  ) : undefined
+
   return (
-    <DashGroup
-      title={buildSheetCopy('storageBay')}
-      tally={buildSheetCopy('unlimited')}
-      actions={
-        edit ? (
-          <Button size="compact" onClick={() => setAdjusting(value => !value)}>
-            {adjusting ? buildSheetCopy('done') : buildSheetCopy('adjust')}
-          </Button>
-        ) : undefined
-      }
-    >
-      <div data-storage-side="crawler">
-        {/* The board by its name, as the wizard asked for it (r8 D2, SB8-18). */}
-        <p className={POOL_HEAD} style={POOL_HEAD_STYLE}>
-          {buildSheetCopy('scrapPool')}
-        </p>
-        <Facts
-          className={stepping ? 'su-scrap su-scrap--stepping' : 'su-scrap'}
-          itemClassName="su-scrap__cell"
-          label={buildSheetCopy('scrapPool')}
-          facts={NUMERIC_TECH_LEVELS.map(level => {
-            const count = scrapPoolBucket(pool, level)
-            return {
+    <div className="su-dash-group" data-storage-side="crawler">
+      {stepping && (
+        <DashGroup title={buildSheetCopy('scrapPool')}>
+          <Facts
+            className="su-scrap su-scrap--stepping"
+            itemClassName="su-scrap__cell"
+            label={buildSheetCopy('scrapPool')}
+            facts={NUMERIC_TECH_LEVELS.map(level => ({
               key: String(level),
               label: <TechLevel level={level} />,
-              value: stepping ? (
+              value: (
                 <Stat
                   label={buildSheetCopy('t', { t: level })}
-                  value={count}
+                  value={scrapPoolBucket(pool, level)}
                   min={0}
                   mode="edit"
                   typeable
                   stepperLabel={buildSheetCopy('tlScrap', { t: level })}
                   onChange={next => setScrap(level, next)}
                 />
-              ) : (
-                count
               ),
-              empty: count === 0,
               style: { '--tl': `var(--color-tl-${level})` } as CSSVarStyle
-            }
-          })}
-        />
-        {(stepping || hasExotic(pool)) && (
+            }))}
+          />
           <Facts
             facts={EXOTIC_RESOURCES.map(resource => ({
               key: resource.key,
               label: EXOTIC_NAME[resource.key],
-              value: stepping ? (
+              value: (
                 <Stat
                   label={EXOTIC_NAME[resource.key]}
                   value={exoticBucket(pool, resource.key)}
@@ -231,67 +200,62 @@ export function StorageBay({
                   typeable
                   onChange={next => setExotic(resource.key, next)}
                 />
-              ) : (
-                exoticBucket(pool, resource.key)
               )
             }))}
           />
-        )}
-        <Ledger
-          open
-          as="h3"
-          title={buildSheetCopy('stored')}
-          columns={STORED_COLUMNS}
-          groups={[
-            {
-              key: 'lots',
-              rows: lots.map(lot => ({
-                id: lot.id,
-                name: lot.name,
-                meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag cat={lot.cat} />,
-                controls: edit ? (
-                  <CargoLotControls
-                    lot={lot}
-                    side="crawler"
-                    cargo={cargo}
-                    linked={mech !== null}
-                    onRemove={() => setUnstowing(lot)}
-                    onScrap={() => breakDown(cargo, crawler.id, lot)}
-                  />
-                ) : undefined,
-                cells: [
-                  lot.tl !== undefined ? <TechLevel key="tl" level={lot.tl} /> : '',
-                  lot.units
-                ]
-              }))
-            }
-          ]}
-          empty={buildSheetCopy('nothingStored')}
-          className="su-open--sub"
-        />
-        {unstowing !== null && (
-          <Suspense fallback={null}>
-            <UnstowDialog
-              lot={unstowing}
-              mechName={mech?.name ?? null}
-              fits={mech === null ? 0 : loadableQty(unstowing, cargo.usage.free)}
-              onClose={() => setUnstowing(null)}
-              onUnstow={(qty, to) => {
-                const lot = unstowing
-                setUnstowing(null)
-                unstow(cargo, crawler.id, lot, qty, to)
-              }}
-            />
-          </Suspense>
-        )}
-        {edit && (
-          <HoldAdder
-            verb="Stow"
-            containerLabel={buildSheetCopy('storageBay')}
-            onAdd={lot => reportCargo(cargo.addCrawlerLot(lot))}
+        </DashGroup>
+      )}
+      <Ledger
+        open
+        as="h2"
+        title={buildSheetCopy('stored')}
+        actions={adjust}
+        columns={STORED_COLUMNS}
+        groups={[
+          {
+            key: 'lots',
+            rows: lots.map(lot => ({
+              id: lot.id,
+              name: lot.name,
+              meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag cat={lot.cat} />,
+              controls: edit ? (
+                <CargoLotControls
+                  lot={lot}
+                  side="crawler"
+                  cargo={cargo}
+                  linked={mech !== null}
+                  onRemove={() => setUnstowing(lot)}
+                  onScrap={() => breakDown(cargo, crawler.id, lot)}
+                />
+              ) : undefined,
+              cells: [lot.tl !== undefined ? <TechLevel key="tl" level={lot.tl} /> : '', lot.units]
+            }))
+          }
+        ]}
+        empty={buildSheetCopy('nothingStored')}
+      />
+      {unstowing !== null && (
+        <Suspense fallback={null}>
+          <UnstowDialog
+            lot={unstowing}
+            mechName={mech?.name ?? null}
+            fits={mech === null ? 0 : loadableQty(unstowing, cargo.usage.free)}
+            onClose={() => setUnstowing(null)}
+            onUnstow={(qty, to) => {
+              const lot = unstowing
+              setUnstowing(null)
+              unstow(cargo, crawler.id, lot, qty, to)
+            }}
           />
-        )}
-      </div>
-    </DashGroup>
+        </Suspense>
+      )}
+      {edit && (
+        <HoldAdder
+          verb="Stow"
+          containerLabel={buildSheetCopy('storageBay')}
+          onAdd={lot => reportCargo(cargo.addCrawlerLot(lot))}
+        />
+      )}
+    </div>
   )
 }

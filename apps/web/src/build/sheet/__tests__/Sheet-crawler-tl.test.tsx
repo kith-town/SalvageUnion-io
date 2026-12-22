@@ -47,7 +47,7 @@ describe('Crawler sheet — TL in the head', () => {
     })
 
     // Read is the sheet dashboard: TL is the masthead's figure, read-only.
-    const tl = screen.getByText('TL', { selector: '.su-strip__label' })
+    const tl = screen.getByText('Tech Level', { selector: '.su-strip__label' })
     expect(tl.closest('.su-strip__cell')?.textContent).toContain('2')
     expect(screen.queryByRole('button', { name: /tech level/i })).toBeNull()
   })
@@ -58,7 +58,6 @@ describe('Crawler sheet — TL in the head', () => {
       render(<Sheet kind="crawler" id={crawler.id} />)
     })
 
-    expect(within(screen.getByLabelText('Crawler identity')).queryByText('TL')).toBeNull()
     await act(async () => {
       fireEvent.click(within(bandOf()).getByRole('button', { name: 'Increase Tech Level' }))
     })

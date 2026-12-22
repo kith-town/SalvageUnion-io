@@ -74,7 +74,6 @@ export const buildPrepCopy = messages({
   whatThePilotsSee: 'What the Pilots see',
   briefingPlaceholder: 'Read out or sent to the table when it starts. Keep secrets in your notes.',
   you: 'You',
-  encounterKind: 'encounter',
   deleteNamed: 'Delete {name}',
   threatRead: 'Threat read',
   // The same NPC again asks for a count (r7 C13).

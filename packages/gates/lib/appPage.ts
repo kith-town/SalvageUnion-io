@@ -53,20 +53,18 @@ export async function openApp(page: Page, route: string, base = ''): Promise<voi
 
 /**
  * Put the open sheet in Edit. A sheet opens in Read, so every Manage, Assign
- * and bay control is one press of Edit away: a toggle on the band, or a
- * Read | Edit radio. Pressing it when it is already on is a no-op.
+ * and bay control is one press of the band's Edit away. Pressing it when it is already on is a no-op.
  */
 export async function editSheet(page: Page): Promise<void> {
-  const control = page
-    .getByRole('button', { name: 'Edit', exact: true })
-    .or(page.getByRole('radio', { name: 'Edit', exact: true }))
-    .first()
-  await control.waitFor({ timeout: 15_000 })
-  const on = async () =>
-    (await control.getAttribute('aria-pressed')) ?? (await control.getAttribute('aria-checked'))
-  if ((await on()) !== 'true') await control.click()
-  for (let i = 0; i < 50 && (await on()) !== 'true'; i++) await page.waitForTimeout(100)
-  if ((await on()) !== 'true') throw new Error(`the sheet at ${page.url()} did not go into Edit`)
+  // One button (R11): it reads Edit, and Done while the sheet is in Edit.
+  const edit = page.getByRole('button', { name: 'Edit', exact: true }).first()
+  const done = page.getByRole('button', { name: 'Done', exact: true }).first()
+  await edit.or(done).first().waitFor({ timeout: 15_000 })
+  if (await done.isVisible()) return
+  await edit.click()
+  await done.waitFor({ timeout: 5_000 }).catch(() => {
+    throw new Error(`the sheet at ${page.url()} did not go into Edit`)
+  })
 }
 
 /**

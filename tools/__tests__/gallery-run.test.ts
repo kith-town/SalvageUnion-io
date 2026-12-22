@@ -220,7 +220,7 @@ describe('gallery run', () => {
     const pilot = ALL.find(p => p.path === ':pilot')
     if (!pilot) throw new Error('no :pilot page')
     expect(w.calls).toContain(`shot ${join(r.out, 'shots', `${pageSlug(pilot)}-desk.jpg`)}`)
-    expect(w.calls.filter(c => c.startsWith('click radio:Edit')).length).toBeGreaterThan(0)
+    expect(w.calls.filter(c => c.startsWith('click button:Edit')).length).toBeGreaterThan(0)
   })
 
   test('the default seed signs a fresh account up through the seam on the app root', async () => {

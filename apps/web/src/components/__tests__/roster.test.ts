@@ -43,6 +43,9 @@ const ROSTER = {
     'Prose', // §3.7's words at length: a sheet's long text, folded
     'Strip', // §1.2 a Live Sheet's masthead
     'StripFigure', // §1.2 the masthead's fixed figures
+    'StripNote', // §1.2 the masthead's short lines, written where they are read
+    'StripRow', // §1.2 a row at the masthead's width (the Scrap pool)
+    'FieldEditor', // a unit's name, written on its band
     'STRIP_ART', // §1.2 the masthead's art plate
     'RuleBreakMark' // R71 the one mark of a build past its rules, by its count
   ],
