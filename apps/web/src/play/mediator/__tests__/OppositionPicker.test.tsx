@@ -211,6 +211,9 @@ describe('Delete and Rename', () => {
     const dialog = within(screen.getByRole('alertdialog', { name: 'Rename Rifle Squad' }))
     const field = dialog.getByLabelText('Name') as HTMLInputElement
     expect(field.value).toBe('Rifle Squad')
+    // Typing starts in the name, over the old one.
+    expect(document.activeElement).toBe(field)
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 'Rifle Squad'.length])
     await act(async () => {
       fireEvent.change(field, { target: { value: '  Red Leader ' } })
     })

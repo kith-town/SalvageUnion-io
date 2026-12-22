@@ -20,7 +20,8 @@
  * clicked.
  *
  * What genuinely does not survive is named too — the invite link, the
- * Opposition on the field, and the crew's wiring. Softening that would be the
+ * Opposition on the field, the crew's wiring, and the Campaign's notes,
+ * session plans and session log. Softening that would be the
  * failure mode of a confirm dialog: it exists to be read once, correctly. The
  * field's units are copies made for a fight and end with the Game
  * (`roster.disband`); the NPCs and encounters they were drawn from stay with
@@ -212,6 +213,8 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
           )}
 
           <Text variant="hint">{playGamesCopy('theCrewItsInviteLink')}</Text>
+          {/* The Game's own writing is wiped with its room: said as plainly as the first line. */}
+          <Text>{playGamesCopy('notesPlansAndLogGo')}</Text>
           {/* What stays (MD3-03): a fielded unit is a copy, and goes; its design does not. */}
           <Text variant="hint">{playGamesCopy('whatWasPreparedStays')}</Text>
 

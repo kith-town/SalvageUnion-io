@@ -237,6 +237,12 @@
   margin-inline: calc(-1 * var(--space-20));
 }
 
+/* A toast stands over the bar, never on its Next (`--su-toast-bottom` reads
+   `--su-foot-clear`, `atoms-leaves.css`): the bar and the line above it. */
+:root:has(.su-wiz-footer) {
+  --su-foot-clear: 8rem;
+}
+
 .su-wiz-footer__strip {
   bottom: 100%;
   inset-inline: 0;

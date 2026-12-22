@@ -10,11 +10,12 @@
  * SalvageUnionReference is preloaded via bunfig.toml.
  */
 
-import { describe, expect, it, mock } from 'bun:test'
+import { beforeEach, describe, expect, it, mock } from 'bun:test'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
 import { legalStartingPatterns, MECH_CREATION_SCRAP_CAP } from 'salvageunion-reference/rules'
 import { must } from '../../../components/__tests__/must'
+import { toast } from '../../../components/index'
 import { useUnits } from '../../../replica/units'
 import {
   addOne,
@@ -67,6 +68,18 @@ function getCreateButton(): HTMLButtonElement {
 
 function renderWizard() {
   return render(<MechWizard onComplete={() => {}} onCancel={() => {}} />)
+}
+
+/** The toast that offers a replaced loadout back, if it stands. */
+function undoOffer() {
+  return toast.getToasts().find(line => line.action !== undefined)
+}
+
+/** Presses the standing offer's Undo. */
+async function pressUndo(): Promise<void> {
+  await act(async () => {
+    must(must(undoOffer()).action).onClick(new MouseEvent('click') as never)
+  })
 }
 
 /** Chassis (the Mule) → Systems & Modules. */
@@ -210,6 +223,59 @@ describe('MechWizard — hard creation enforcement', () => {
     // Loadout wiped — the Cargo Pod copy is gone (its Qty stepper reads 0).
     expect(qtyOf('Cargo Pod')).toBe('0')
     expect(screen.getByTestId('system-slot-count').textContent).toContain('0/')
+  })
+
+  describe('a pick that takes parts off', () => {
+    beforeEach(() => toast.dismiss())
+
+    it('names them, and Undo puts the chassis and the parts back', async () => {
+      renderWizard()
+      await walkToLoadout()
+      await addOne('Cargo Pod')
+      await clickButton(/Chassis$/)
+      await pickRadio('Scrapper')
+      expect(undoOffer()?.title).toBe('Scrapper picked. Removed: Cargo Pod.')
+
+      await pressUndo()
+      expect(isPicked('Mule')).toBe(true)
+      await clickNext()
+      expect(qtyOf('Cargo Pod')).toBe('1')
+    })
+
+    it('a pattern says so too, and Undo takes back the name it gave', async () => {
+      const pattern = must(legalStartingPatterns(mule().patterns)[0])
+      renderWizard()
+      await walkToLoadout()
+      await addOne('Cargo Pod')
+      await addOne('Cargo Pod')
+      await addOne('Comms Module')
+      await clickButton(/Chassis$/)
+      await pickRadio(pattern.name)
+      expect(undoOffer()?.title).toStartWith(`${pattern.name} picked. Removed: `)
+
+      await pressUndo()
+      expect(screen.getByRole<HTMLInputElement>('textbox', { name: /^mech name/i }).value).toBe('')
+      await clickButton(/Systems & Modules/)
+      expect(qtyOf('Cargo Pod')).toBe('2')
+      expect(qtyOf('Comms Module')).toBe('1')
+    })
+
+    it('the offer goes once a newer part is on, and with the wizard', async () => {
+      const { unmount } = renderWizard()
+      await walkToLoadout()
+      await addOne('Cargo Pod')
+      await clickButton(/Chassis$/)
+      await pickRadio('Scrapper')
+      await clickNext()
+      await addOne('Cargo Pod')
+      expect(undoOffer()).toBeUndefined()
+
+      await clickButton(/Chassis$/)
+      await pickRadio('Mule')
+      expect(undoOffer()).toBeDefined()
+      unmount()
+      expect(undoOffer()).toBeUndefined()
+    })
   })
 })
 
