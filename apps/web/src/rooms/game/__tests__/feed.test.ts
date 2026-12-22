@@ -94,7 +94,7 @@ describe('what a Campaign room tells a socket', () => {
     const { room } = wired()
     room.scene.setConditions(MEDIATOR, ['freezing'], AT)
     room.scene.setSalvageArea(MEDIATOR, { name: 'Camp', techLevel: 2, supply: 3 }, AT)
-    room.safety.showStop(PLAYER, AT + 1)
+    room.safety.showStop(PLAYER, 's1', AT + 1)
     const mine = ServerMessageSchema.parse(gameSnapshot(room, PLAYER, 'g1'))
     expect(mine).toMatchObject({
       records: {

@@ -7,8 +7,7 @@
  *  - **Bar** — the MEDIATOR stamp, ONLINE "3 of 4 here" (the seats' presence,
  *    `useGamePresence`), the Scene / Downtime switch (`PlayGameStateSwitch`; below
  *    `lg` at the head of the Table pane, so the sticky head is the bar alone), the
- *    Stop (the Stop Sign, `StopSign.tsx`, its banner under the bar while
- *    it is up), the channel button (`channelBindings.current`), Tell the
+ *    channel button (`channelBindings.current`), Tell the
  *    table and ⋯.
  *  - **Table** (start) — a seat per player, then the crawler
  *    (`PlayMediatorTable`).
@@ -64,7 +63,6 @@ import type { MediatorPane } from './playPanes.model'
 import { mediatorPanes } from './playPanes.model'
 import { rememberPrivateRolls, setPrivateRolls, storedPrivateRolls } from './playRolls.model'
 import { FoldRolledTables, PrivateRolls } from './privateRolls.model'
-import { StopSignButton } from './StopSign'
 import { useGameSession } from './useGameSession'
 import { usePlayChannelBinding } from './usePlayChannel'
 import { usePlayChannelControls } from './usePlayChannelControls'
@@ -277,7 +275,6 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
                   ) : undefined
                 }
                 channel={channel.button}
-                stop={<StopSignButton sign={sign} compact={!wide} inPlay />}
                 menu={
                   <PlayMediatorBarActions mediator={mediator} wide={wide} channel={channel.row} />
                 }

@@ -1,8 +1,14 @@
 import type { BotRelay } from 'game-domain/botWire'
 import type { RelayClient, RelayPostResult } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
+import type { KithBinding } from 'kithtown/client'
+import type { StoppedAnswer } from 'kithtown/kith/worker'
+import { KITH_CAMPAIGN_ID, stoppedOf } from 'kithtown/kith/worker'
+import type { StopHeard } from '../../rooms/game/safety'
 import { reportError } from '../errorReports'
 import type { SharedDb } from './db'
+import { linkedKith } from './kithAway'
+import { outwardName } from './people'
 
 /**
  * A Game room's posts to the table's Discord channel, through the bot Worker's
@@ -24,13 +30,30 @@ import type { SharedDb } from './db'
  */
 
 /** What posting needs from the Worker's environment. */
-export type StopSignEnv = { SHARED?: SharedDb; BOT?: BotRelay }
+export type StopSignEnv = { SHARED?: SharedDb; BOT?: BotRelay; KITH?: KithBinding }
 
 /**
  * Whether the table's channel got a post: `none` when it has no channel, or
  * this Worker no way to post; `missed`, why, and whether trying again may help.
  */
 export type Heard = 'landed' | 'none' | { missed: string; again: boolean }
+
+/** The Kith.town campaign a Game is linked to, and what Kith.town calls `person`; null with neither. */
+export async function kithOf(
+  env: StopSignEnv,
+  gameId: string,
+  person: string
+): Promise<{ campaign: string; viewer: string } | null> {
+  if (!env.SHARED || !env.KITH) return null
+  try {
+    const campaign = await linkedKith(env.SHARED, gameId)
+    return campaign === null ? null : { campaign, viewer: await outwardName(env.SHARED, person) }
+  } catch (error) {
+    // The bot posts instead: better twice than not at all.
+    reportError(error, { where: 'room.stopSign' })
+    return null
+  }
+}
 
 /** The Stop Sign, to the table's channel. */
 export function postStopSign(
@@ -126,4 +149,52 @@ async function tableChannel(
     if (own !== null) return own.channelId
   }
   return null
+}
+
+/** The Games here linked to a Kith.town campaign. */
+async function gamesOn(db: SharedDb, kithCampaignId: string): Promise<string[]> {
+  const { results } = await db
+    .prepare('select game_id from kith_links where kith_campaign_id = ?1')
+    .bind(kithCampaignId)
+    .all<{ game_id: string }>()
+  return results.map(row => row.game_id)
+}
+
+/** Whether a Kith.town campaign is played here (`KithSite.linked`): asked before it says who pressed. */
+export async function stopLinked(db: SharedDb, raw: unknown): Promise<boolean> {
+  const { kithCampaignId } = (raw ?? {}) as { kithCampaignId?: unknown }
+  if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId)) return false
+  return (await gamesOn(db, kithCampaignId)).length > 0
+}
+
+/**
+ * Kith.town's word on a campaign's Stop Sign (`KithSite.stopped`): up or down
+ * on every screen of its Games as it is there. Answers with what was lifted
+ * here that Kith.town still has up.
+ */
+export async function stopHeard(
+  raw: unknown,
+  deps: {
+    db: SharedDb
+    /** Who somebody Kith.town names is here (`personHere`). */
+    person(names: readonly string[]): Promise<{ person: string } | null>
+    game(gameId: string): { hearStop(told: StopHeard): Promise<string[]> }
+  }
+): Promise<StoppedAnswer> {
+  const told = stoppedOf(raw)
+  if (told === null) throw new Error('not a Stop Sign')
+  const gameIds = await gamesOn(deps.db, told.kithCampaignId)
+  const named = async (names: readonly string[]) => (await deps.person(names))?.person ?? null
+  const up = await Promise.all(
+    told.up.map(async ({ id, name, names, gm }) => ({
+      id,
+      name,
+      account: await named(names),
+      gm: await named(gm)
+    }))
+  )
+  const lifted = await Promise.all(
+    gameIds.map(gameId => deps.game(gameId).hearStop({ rev: told.rev, up }))
+  )
+  return { ok: true, lifted: [...new Set(lifted.flat())] }
 }

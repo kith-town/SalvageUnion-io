@@ -22,8 +22,7 @@
  *     way there.
  *     Downtime runs in the Cockpit, not here. The Mediator's too: the
  *     Invite link (on show, with copy, share and reset), on Crew, and on
- *     Overview too until somebody has joined. **Every member** again, in
- *     the sidebar: Safety (`GameSafety`: the Stop Sign).
+ *     Overview too until somebody has joined.
  *  2. A small sidebar: The Game (`TheGame`), the table's people as small
  *     cards, with the Mediator's Hand over, which the server refuses anyone
  *     else (`requireMediator`). On a phone it drops below the main column.
@@ -56,14 +55,12 @@ import { useTableRead } from '../../replica/useTable'
 import { useGameSession } from '../useGameSession'
 import { sceneConditionNames, useScene } from '../useScene'
 import { useSettled } from '../useSettled'
-import { useStopSign } from '../useStopSign'
 import { InviteLink } from './CopyInviteLink'
 import { DeleteGameDialog } from './DeleteGameDialog'
 import { FormerNotes } from './FormerNotes'
 import { GameBand } from './GameBand'
 import { GameKith } from './GameKith'
 import { GameRoster } from './GameRoster'
-import { GameSafety } from './GameSafety'
 import { GameTabs } from './GameTabs'
 import type { GameTab } from './gameTabs.model'
 import { HUB_BODY, HUB_MAIN, HUB_SIDEBAR } from './hubStyles.model'
@@ -118,7 +115,6 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
   // RouterProvider, and `AppLink` degrades the same way.
   const router = useRouter({ warn: false })
   const viewerId = useViewerId()
-  const sign = useStopSign(gameId)
   const plans = useNextSession(game)
   // Read on every tab, shown on Overview: a seated player's Kith seat is kept wherever they land.
   const kith = useKithSide(gameId)
@@ -218,8 +214,6 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
           />
           {/* A former Mediator's own notes, read-only; nothing for anyone who wrote none. */}
           {!game.tableRunner && <FormerNotes gameId={gameId} />}
-          {/* Safety runs last, so the two columns end together. */}
-          <GameSafety sign={sign} />
         </div>
       )}
 

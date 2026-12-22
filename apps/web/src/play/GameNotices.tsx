@@ -40,6 +40,7 @@ import type { TableEvent } from '../rooms/game/events'
 import type { ProposalRead } from '../rooms/game/proposals'
 import { gamePilots } from './play.model'
 import { acceptedUndo, proposalChange } from './proposalAnswer.model'
+import { StopSignActions } from './StopSign'
 import { downtimeWaits, firstSight, onHub } from './sessionNotices.model'
 import { STRIP_PINS } from './stripRuling.model'
 import type { Notice } from './TableNoticeStack'
@@ -293,12 +294,8 @@ export function GameNotices({
         playSafetyCopy(sign.mine ? 'pausedYours' : 'pausedBody'),
         ...(sign.missed ? [playSafetyCopy('notInDiscord')] : [])
       ].join(' '),
-      actions: sign.mayLift ? (
-        <Button size="compact" disabled={!sign.canWrite || sign.pending} onClick={sign.lift}>
-          {playSafetyCopy('resume')}
-        </Button>
-      ) : undefined,
-      sig: `stop:${gameId}:${sign.mine}:${sign.missed}:${sign.mayLift}:${sign.canWrite}:${sign.pending}`
+      actions: <StopSignActions sign={sign} />,
+      sig: `stop:${gameId}:${sign.by}:${sign.mine}:${sign.missed}:${sign.mayLift}:${sign.canWrite}:${sign.pending}`
     })
   }
   // The player who is up has gone Away: the Mediator is told, and passes the turn on (r7 A3).

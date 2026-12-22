@@ -249,8 +249,8 @@ st-button[native] {
   background-color: var(--color-paper-30);
 }
 
-/* A plate: a paper button on every band, an ink one too (the Stop Sign and
-   the Mediator's two controls), so no stamp and no tab looks like it. */
+/* A plate: a paper button on every band, an ink one too (the Mediator's
+   two controls), so no stamp and no tab looks like it. */
 .su-btn.su-btn--default.su-btn--plate {
   background-color: var(--color-paper);
   border-color: var(--color-ink);
@@ -265,13 +265,6 @@ st-button[native] {
 
 .su-btn.su-btn--default.su-btn--plate:active:not(:disabled) {
   background-color: var(--color-desk);
-}
-
-/* The Stop Sign's octagon: the stop colour, solid (ruleset §3.3). */
-.su-stop-octagon {
-  color: var(--color-status-bad);
-  fill: currentColor;
-  flex: none;
 }
 
 /* ── The Sizes (styles/sizing.ts). Each Size's height is exactly its

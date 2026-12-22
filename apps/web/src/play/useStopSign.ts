@@ -1,7 +1,8 @@
 /**
  * useStopSign — a Game's Stop Sign, read once per screen (`safety.stopSign`,
  * live), with its two writes: show it (anyone) and lift it (whoever showed
- * it, or the table runner). Drawn by `StopSign.tsx`.
+ * it, or the table runner). Its button is `StopSign.tsx`'s, its words the strip's
+ * (`GameNotices`).
  *
  * The Stop Sign asks the table to pause; it locks nothing, and sheets stay
  * usable (r5 A8). Whoever showed it is told when it is lifted by someone else
@@ -34,6 +35,8 @@ export type StopSign = {
   shown: boolean
   /** The caller showed it. */
   mine: boolean
+  /** Who showed it, by name: said to the Mediator alone. */
+  by: string | undefined
   /** Its Discord post did not land; said only to whoever showed it and the table runner. */
   missed: boolean
   /** The caller may lift it: they showed it, or they run the table. */
@@ -101,6 +104,7 @@ export function useStopSign(gameId: string | null): StopSign | null {
   return {
     shown: read.stop !== null,
     mine: read.stop?.mine === true,
+    by: read.stop?.by,
     missed: read.stop?.missed === true,
     mayLift: read.mayLift,
     canWrite,

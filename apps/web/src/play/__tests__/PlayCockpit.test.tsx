@@ -155,7 +155,7 @@ describe('the Cockpit frame', () => {
     expect(await screen.findByRole('menuitem', { name: /Campaign page/ })).toBeTruthy()
   })
 
-  test('in a Campaign, the bar has Stop; up, the Stop Sign turns the band the stop colour', async () => {
+  test('in a Campaign, the Stop Sign turns the band the stop colour', async () => {
     answerReads({
       ...ANSWERS,
       'safety.stopSign': {
@@ -165,10 +165,6 @@ describe('the Cockpit frame', () => {
     })
     try {
       await renderCockpit({ gameId: 'g1', gameName: 'Tenacity' })
-      const stop = within(screen.getByRole('banner')).getByRole('button', {
-        name: 'Show the Stop Sign'
-      }) as HTMLButtonElement
-      expect(stop.disabled).toBe(true)
       // The words and Resume are the pinned notice's (`TableNotices`), over every screen.
       expect(screen.getByRole('banner').style.getPropertyValue('--su-strip')).toBe(
         'rgb(176, 67, 43)'
@@ -176,11 +172,6 @@ describe('the Cockpit frame', () => {
     } finally {
       answerReads(ANSWERS)
     }
-  })
-
-  test('solo there is no table, so no Stop', async () => {
-    await renderCockpit({ gameId: null, gameName: null })
-    expect(screen.queryByRole('button', { name: 'Show the Stop Sign' })).toBeNull()
   })
 
   test('a bound channel: the button names it, as it was when bound', async () => {
@@ -230,9 +221,6 @@ describe('the Cockpit frame', () => {
       const bar = within(screen.getByRole('banner'))
       expect(bar.getByRole('status').textContent).toBe('Offline · read-only')
       expect(within(screen.getByRole('contentinfo')).queryByRole('status')).toBeNull()
-      // The table stays in view as last read (r6 A14): Stop is there, off until reconnect.
-      const stop = bar.getByRole('button', { name: 'Show the Stop Sign' }) as HTMLButtonElement
-      expect(stop.disabled).toBe(true)
     } finally {
       answerReads(ANSWERS)
     }

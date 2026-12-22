@@ -24,6 +24,7 @@ import type { EventsBefore } from './eventsBefore'
 import { downtimeStepNow, eventsBefore, resolvingDone, trayNpc, unappliedOf } from './eventsBefore'
 import { isPrivateRoll, isRevealedRoll, rollLineFor } from './log'
 import { undoes } from './proposals'
+import { STOP_SAID } from './safety'
 import type { GameStore, StoredOp } from './store'
 import type { TableEvent, TableEventKind } from './tableEvent'
 import { MERGE_MS } from './tableEvent'
@@ -341,24 +342,22 @@ export class GameEvents {
           : started()
       case 'safety.showStop':
         // Nobody is named: who showed it stays in the room.
-        return before.stop === true
-          ? []
-          : [this.note(null, at, { kind: 'stop', text: 'The Stop Sign is up. Play is paused.' })]
+        return before.stop === true ? [] : [this.stopSign('up', at)]
       case 'safety.liftStop':
         if (before.stop !== true) return []
         // Lifted for someone else, the Feed says who lifted it (r5 A8); whoever
         // showed it lifting it themselves stays unnamed.
-        return before.stopBy !== actor
-          ? [
-              this.note(actor, at, {
-                kind: 'stop',
-                text: `${who} lifted the Stop Sign. Play resumes.`
-              })
-            ]
-          : [this.note(null, at, { kind: 'stop', text: 'The Stop Sign is lifted. Play resumes.' })]
+        return [this.stopSign('down', at, before.stopBy === actor ? null : actor)]
       default:
         return started()
     }
+  }
+
+  /** The Stop Sign went up, or down, wherever that was: only one who `lifted` another's is named. */
+  stopSign(now: 'up' | 'down', at: number, lifted: string | null = null): TableEvent {
+    const by =
+      lifted === null ? null : `${this.memberName(lifted)} lifted the Stop Sign. Play resumes.`
+    return this.note(lifted, at, { kind: 'stop', text: by ?? STOP_SAID[now] })
   }
 
   /**

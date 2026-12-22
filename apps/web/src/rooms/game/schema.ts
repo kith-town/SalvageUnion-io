@@ -263,3 +263,14 @@ export const GAME_ROOM_CHANGE_LOG: readonly string[] = [
 export const GAME_ROOM_STOP_MISSED: readonly string[] = [
   'alter table stop_sign add column missed_at integer'
 ]
+
+/**
+ * Step 11 of `GAME_ROOM`: the Stop Sign as every Kith.town site keeps it (the
+ * kit's `StopState`, JSON), and whether Kith.town tells Discord of the pause
+ * that is up. `shown_by` and `shown_at` go on being written, for a Worker
+ * rolled back.
+ */
+export const GAME_ROOM_STOP_STATE: readonly string[] = [
+  'alter table stop_sign add column state text',
+  'alter table stop_sign add column told_by_kith integer not null default 0'
+]

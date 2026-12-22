@@ -1302,51 +1302,6 @@ describe('Play from the Campaign page', () => {
   })
 })
 
-describe('Safety (Core Book pp.12-13)', () => {
-  /** The hub as `GamePage` mounts it: connected, so the Stop Sign is read. */
-  async function renderConnected(over: QueryAnswers): Promise<void> {
-    answer(answers(over))
-    const connected = {
-      status: 'live' as const,
-      canWrite: true,
-      outdated: false
-    }
-    await act(async () => {
-      render(
-        <SyncContext.Provider value={connected}>
-          <GameHub gameId="g1" />
-        </SyncContext.Provider>
-      )
-    })
-  }
-
-  test('there is no Discord opt-in: a bound channel always gets the Stop Sign', async () => {
-    await renderHub()
-    expect(screen.queryByRole('switch')).toBeNull()
-  })
-
-  test('while the Stop Sign is up, the head’s button says so by being disabled', async () => {
-    // The words and Resume play are the pinned notice's, over every screen (`TableNotices`).
-    await renderConnected({
-      'safety.stopSign': {
-        stop: { shownAt: 1, mine: false },
-        mayLift: false
-      }
-    })
-    expect(
-      (screen.getByRole('button', { name: 'Show the Stop Sign' }) as HTMLButtonElement).disabled
-    ).toBe(true)
-  })
-
-  test('Stop Sign on the section’s head shows it', async () => {
-    await renderConnected({})
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Show the Stop Sign' }))
-    })
-    expect(mutations).toEqual([{ name: 'safety.showStop', args: {} }])
-  })
-})
-
 const HOLLOW = {
   campaignId: 'hollow',
   name: 'The Hollow Crown',

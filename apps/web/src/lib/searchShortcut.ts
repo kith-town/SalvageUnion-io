@@ -21,7 +21,10 @@ export function isTyping(target: EventTarget | null): boolean {
  * stand down behind one: a name typed into it must never press the screen.
  */
 export function isDialogOpen(): boolean {
-  return document.querySelector('dialog[open]') !== null
+  if (document.querySelector('dialog[open]') !== null) return true
+  // The Stop Sign's question is a dialog in the kit's own shadow root.
+  const stop = document.querySelector('st-stop-sign')?.shadowRoot?.querySelector('st-confirm')
+  return stop != null && 'open' in stop && stop.open === true
 }
 
 /** Whether `event` is one of the search shortcuts. */

@@ -1,6 +1,7 @@
 import { Database } from 'bun:sqlite'
 import { describe, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { exports } from 'cloudflare:workers'
+import { fakeKith } from 'kithtown/client/testing'
 import { crawlerFixture, mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import type { UnitParcel } from '../../rooms/handoff'
 import { GameRoom } from '../rooms'
@@ -607,12 +608,18 @@ describe('the Campaign room Durable Object', () => {
     (game as unknown as { discord: { mirror: TableMirror } }).discord.mirror.flush()
 
   /** A Game bound to channel `c-1`, and a bot that records its posts and answers `answer`. */
-  async function bound(gameId: string, answer: () => Response) {
+  async function bound(gameId: string, answer: () => Response, env: Record<string, unknown> = {}) {
     const db = testDb()
     db.sqlite
       .query(
         `insert into channel_bindings (channel_id, game_id, bound_by, channel_name, bound_at)
          values ('c-1', ?, 'd-org', 'table', 0)`
+      )
+      .run(gameId)
+    db.sqlite
+      .query(
+        `insert into kith_links (game_id, kith_campaign_id, linked_at)
+         values (?, 'c1', 0)`
       )
       .run(gameId)
     const posts: unknown[] = []
@@ -623,7 +630,7 @@ describe('the Campaign room Durable Object', () => {
         return answer()
       }
     }
-    const made = await seeded(gameId, { SHARED: db, BOT })
+    const made = await seeded(gameId, { SHARED: db, BOT, ...env })
     made.game.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
     const quiet = async () => {
       posted(made)
@@ -631,7 +638,7 @@ describe('the Campaign room Durable Object', () => {
     }
     await quiet()
     posts.length = 0
-    return { ...made, posts, quiet }
+    return { ...made, posts, quiet, db }
   }
 
   test('Discord’s last word is never that play is on while the table is stopped', async () => {
@@ -729,12 +736,70 @@ describe('the Campaign room Durable Object', () => {
     }
   })
 
+  test('Kith.town runs a linked Campaign’s Stop Sign: it posts, and is told of the lifting', async () => {
+    const kith = fakeKith()
+    kith.state.seated.add(PLAYER)
+    const { game, posts, quiet, waiting } = await bound(
+      'g-stop-kith',
+      () => Response.json({ ok: true, messageId: 'm' }),
+      { KITH: kith.binding }
+    )
+    game.act(PLAYER, 'safety.showStop', undefined as never)
+    await Promise.all(waiting)
+    expect([...kith.state.stopsUp.values()]).toEqual([PLAYER])
+    game.act(PLAYER, 'safety.liftStop', undefined as never)
+    await quiet()
+    expect(kith.state.stopsUp.size).toBe(0)
+    // Kith.town said both in Discord, so the bot says neither.
+    expect(posts).toEqual([])
+    // Away, the bot says both.
+    kith.state.up = false
+    game.act(PLAYER, 'safety.showStop', undefined as never)
+    await Promise.all(waiting)
+    game.act(PLAYER, 'safety.liftStop', undefined as never)
+    await quiet()
+    expect(posts).toEqual(['/relay/post-stop', ['The Stop Sign is lifted. Play resumes.']])
+  })
+
+  test('unlinked while the Stop Sign is up, the bot says it is lifted', async () => {
+    const kith = fakeKith()
+    kith.state.seated.add(PLAYER)
+    const { game, posts, quiet, waiting, db } = await bound(
+      'g-stop-unlinked',
+      () => Response.json({ ok: true, messageId: 'm' }),
+      { KITH: kith.binding }
+    )
+    game.act(PLAYER, 'safety.showStop', undefined as never)
+    await Promise.all(waiting)
+    db.sqlite.exec("delete from kith_links where game_id = 'g-stop-unlinked'")
+    game.act(PLAYER, 'safety.liftStop', undefined as never)
+    await quiet()
+    expect(posts).toEqual([['The Stop Sign is lifted. Play resumes.']])
+  })
+
+  test('a Stop Sign shown on Kith.town pauses the Campaign here, and Kith.town alone posts it', async () => {
+    const { game, posts, quiet } = await bound('g-stop-heard', () =>
+      Response.json({ ok: true, messageId: 'm' })
+    )
+    const up = [{ id: 'k1', name: 'Rook', account: PLAYER, gm: CREATOR }]
+    expect(game.hearStop({ rev: 1, up })).toEqual([])
+    expect(game.act(CREATOR, 'safety.stopSign', undefined as never)).toMatchObject({
+      value: { stop: { mine: false, by: 'Rook' }, mayLift: true }
+    })
+    expect(game.hearStop({ rev: 2, up: [] })).toEqual([])
+    expect(game.act(PLAYER, 'safety.stopSign', undefined as never)).toMatchObject({
+      value: { stop: null }
+    })
+    await quiet()
+    expect(posts).toEqual([])
+  })
+
   test('a Stop Sign is posted after the act, once for each showing', async () => {
     const made = await seeded('g-stop')
     const { game, waiting } = made
-    expect(game.act(PLAYER, 'safety.showStop', undefined as never)).toEqual({
+    expect(game.act(PLAYER, 'safety.showStop', undefined as never)).toMatchObject({
       ok: true,
-      value: true
+      value: { wentUp: true }
     })
     expect(waiting).toHaveLength(1)
     // No relay configured: the post is skipped, and the game stays paused.
@@ -743,14 +808,15 @@ describe('the Campaign room Durable Object', () => {
       value: { stop: { mine: true } }
     })
     game.act(PLAYER, 'safety.liftStop', undefined as never)
-    expect(game.act(PLAYER, 'safety.showStop', undefined as never)).toEqual({
+    expect(game.act(PLAYER, 'safety.showStop', undefined as never)).toMatchObject({
       ok: true,
-      value: true
+      value: { wentUp: true }
     })
-    expect(waiting).toHaveLength(2)
-    // Shown while it is up, it changes nothing.
-    game.act(CREATOR, 'safety.showStop', undefined as never)
-    expect(waiting).toHaveLength(2)
+    // The showing, the lifting for Kith.town, and the next showing.
+    expect(waiting).toHaveLength(3)
+    // Shown again by them while it is up, it changes nothing.
+    game.act(PLAYER, 'safety.showStop', undefined as never)
+    expect(waiting).toHaveLength(3)
   })
 
   test('the Mediator’s alert is posted after the act; a refused one is not', async () => {

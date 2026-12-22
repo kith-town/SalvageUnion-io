@@ -48,7 +48,7 @@ callsign or name, and its `/p/pilot/` address only while they share it. It is
 written only when the seat Kith holds says otherwise, and a description
 written there is kept.
 
-5. **Kith is optional.** The crew, seats, Downtime, Stop Sign and play stay this site's; Kith never
+5. **Kith is optional.** The crew, seats, Downtime and play stay this site's, and the Stop Sign works without it (§10); Kith never
 writes a Game. Unbound, unreachable or answering nothing, the
 section says Kith can't be reached and the Game plays on.
 
@@ -124,3 +124,13 @@ And the other way: a Game its Mediator deletes here is told to Kith
 (`tellKithGone`, `siteCampaignGone`), which removes its campaign if it never
 met and otherwise asks its GM whether to conclude it (Jrvs, 2026-12-22). It is
 tried twice; a miss leaves Kith's campaign, to conclude there.
+
+10. **The Stop Sign.** Kith runs it for every site (Jrvs, 2026-12-22), on the
+kit's pieces (`kithtown/kith/worker`). A press or a lift here changes the room
+at once (`rooms/game/safety.ts`), then goes to Kith (`tableDiscord.ts`), which
+tells the campaign's Discord without a name and every other site it is played
+on. One shown or lifted there reaches the room through `KithSite.stopped`
+(`worker/shared/stopSign.ts`), numbered, so an old word never undoes a newer
+one; what was lifted here meanwhile is answered as lifted. Kith away, or the
+Game unlinked, the room's sign stands and the bot posts. Only the Mediator at
+the time of the press is ever told who pressed.
