@@ -177,7 +177,11 @@ describe('useGamesQuery', () => {
       () => Promise.reject(new TypeError('Failed to fetch')),
       () => Promise.resolve(reply({ round: 2 }))
     ]
-    globalThis.fetch = (() => turns.shift()?.()) as unknown as typeof fetch
+    // Only this read takes a turn: a call another file left going may land here too.
+    globalThis.fetch = ((_url: string, init?: RequestInit) =>
+      String(init?.body).includes('"g3"')
+        ? turns.shift()?.()
+        : Promise.reject(new TypeError('Failed to fetch'))) as unknown as typeof fetch
     const { result } = renderHook(() => useGamesQuery('games.get', { gameId: 'g3' }))
     act(() => noteRoomChange())
     await waitFor(() => expect(turns).toHaveLength(1))
