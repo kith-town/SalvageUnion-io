@@ -235,7 +235,10 @@ const GAME_ACTS = {
   'safety.stopSign': (c: ActContext) => c.room.safety.stopSign(c.actor),
   'plan.get': (c: ActContext) => c.room.plan.read(c.actor),
   'plan.mine': (c: ActContext) => c.room.plan.readOwn(c.actor),
-  'plan.set': (c: ActContext, a: { plan: unknown }) => c.room.plan.write(c.actor, a.plan, c.at),
+  'plan.set': (
+    c: ActContext,
+    a: { plan: unknown; was?: number[] | undefined; saveId?: string | undefined }
+  ) => c.room.plan.write(c.actor, a.plan, c.at, a),
   'session.state': (c: ActContext) => c.room.session.session(c.actor),
   'session.start': (c: ActContext) => c.room.session.start(c.actor, c.at),
   'session.end': (c: ActContext, a?: { day?: string }) => {

@@ -242,7 +242,7 @@ export class GameRoster {
           kept.push(unit.id)
         }
       }
-      // One already on its way out (a retried leave) finishes the trip it started.
+      // One still on its way out (a leave cut off midway) refuses this until the room's alarm settles it.
       const moved = held
         .filter(unit => !cameWithGame(game, unit) || unit.leaseId !== null)
         .map(unit => unit.id)

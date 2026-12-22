@@ -1,5 +1,5 @@
 import { Database } from 'bun:sqlite'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, setSystemTime, test } from 'bun:test'
 import { exports } from 'cloudflare:workers'
 import { mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import type { UnitParcel } from '../../rooms/handoff'
@@ -25,6 +25,7 @@ function storage() {
     state,
     sql: { exec: (query: string, ...b: never[]) => ({ toArray: () => db.query(query).all(...b) }) },
     transactionSync: <T>(fn: () => T) => db.transaction(fn)(),
+    getAlarm: async () => state.alarm,
     setAlarm: async (at: number) => {
       state.alarm = at
     },
@@ -57,6 +58,13 @@ function room(gameId: string, env: Record<string, unknown> = {}) {
 
 /** Shelves the Game room hands units to, recording what each was given. */
 const shelves = new Map<string, { parcels: UnitParcel[]; left: string[] }>()
+/** What every shelf refuses with, as it comes over a call between rooms: a plain error. */
+let refusing: string | null = null
+/** Whether every shelf is out of reach, as one is while a deploy resets it. */
+let cutOff = false
+const reached = () => {
+  if (cutOff) throw new Error('Durable Object reset')
+}
 Object.assign(exports, {
   GameRoom: { getByName: (name: string) => made.get(name) },
   AccountRoom: {
@@ -64,7 +72,15 @@ Object.assign(exports, {
       const shelf = shelves.get(userId) ?? { parcels: [], left: [] }
       shelves.set(userId, shelf)
       return {
-        accept: async (parcel: UnitParcel) => void shelf.parcels.push(parcel),
+        accept: async (parcel: UnitParcel) => {
+          reached()
+          if (refusing !== null) throw Object.assign(new Error(refusing), { name: 'RoomRefusal' })
+          shelf.parcels.push(parcel)
+        },
+        refuseLease: async (leaseId: string) => {
+          reached()
+          return shelf.parcels.some(p => p.leaseId === leaseId) ? 'accepted' : 'refused'
+        },
         leftGame: async (gameId: string) => void shelf.left.push(gameId)
       }
     }
@@ -116,7 +132,7 @@ describe('the Campaign room Durable Object', () => {
   test('an offer sets the alarm, and the alarm settles it back home', async () => {
     const { game: from, store } = await seeded('g-from')
     await seeded('g-to')
-    from.offer({
+    await from.offer({
       leaseId: 'L1',
       unitId: 'p1',
       actor: PLAYER,
@@ -135,7 +151,7 @@ describe('the Campaign room Durable Object', () => {
   test('the alarm leaves a fresh offer for later, and the move lands', async () => {
     const { game: from, store } = await seeded('g-fresh')
     const { game: to } = await seeded('g-fresh-to')
-    const parcel = from.offer({
+    const parcel = await from.offer({
       leaseId: 'L2',
       unitId: 'p1',
       actor: PLAYER,
@@ -223,6 +239,69 @@ describe('the Campaign room Durable Object', () => {
     expect(await game.unit(CREATOR, 'm1')).toBeNull()
   })
 
+  /** Run `move` with every shelf out of reach, then the alarm it left once a minute has passed. */
+  async function cutOffThenSettled(
+    { game, store }: ReturnType<typeof room>,
+    move: () => Promise<unknown>
+  ) {
+    store.state.alarm = null
+    cutOff = true
+    try {
+      await expect(move()).rejects.toThrow('Durable Object reset')
+    } finally {
+      cutOff = false
+    }
+    const due = store.state.alarm as number | null
+    expect(due).not.toBeNull()
+    setSystemTime(new Date(due as number))
+    try {
+      await game.alarm()
+    } finally {
+      setSystemTime()
+    }
+  }
+
+  test('a removal cut off midway mends itself, and the next try goes through', async () => {
+    shelves.clear()
+    const seat = await seeded('g-cut-off')
+    const { game } = seat
+    await cutOffThenSettled(seat, () => game.dismiss(CREATOR, PLAYER))
+    // The pilot takes edits again, and the removal goes through.
+    const op = { id: 'op-mended', unitId: 'p1', baseSeq: null, at: 0, kind: 'manual' as const }
+    expect(
+      game.act(PLAYER, 'submit', { ops: [{ ...op, source: 'live-sheet', patch: { motto: 'x' } }] })
+    ).toMatchObject({ ok: true, value: { ok: true } })
+    expect(await game.dismiss(CREATOR, PLAYER)).toEqual({ ok: true, value: null })
+    expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p1'])
+  })
+
+  test('a removal the Training Bay refuses is answered in its words', async () => {
+    const { game } = await seeded('g-refused')
+    refusing = 'That is already in your Training Bay'
+    try {
+      expect(await game.dismiss(CREATOR, PLAYER)).toEqual({ ok: false, refusal: refusing })
+    } finally {
+      refusing = null
+    }
+  })
+
+  test('a removal tried again before then is refused in words, and puts nothing off', async () => {
+    shelves.clear()
+    const { game, store } = await seeded('g-again')
+    store.state.alarm = null
+    cutOff = true
+    await expect(game.dismiss(CREATOR, PLAYER)).rejects.toThrow('Durable Object reset')
+    cutOff = false
+    const due = store.state.alarm as number | null
+    setSystemTime(new Date(Date.now() + 30_000))
+    try {
+      expect(await game.dismiss(CREATOR, PLAYER)).toMatchObject({ ok: false })
+      expect(store.state.alarm as number | null).toBe(due)
+    } finally {
+      setSystemTime()
+    }
+  })
+
   test('the Organiser removes a member the same way', async () => {
     shelves.clear()
     const { game } = await seeded('g-remove')
@@ -236,7 +315,7 @@ describe('the Campaign room Durable Object', () => {
 
   /** A Game from the Starter Set template, a player joined; its pre-gens arrive unassigned. */
   async function fromTemplate(gameId: string) {
-    const { game, store } = room(gameId)
+    const { game, store, waiting } = room(gameId)
     game.act(CREATOR, 'createFromTemplate', {
       templateId: 'starter-set',
       profile: profile('Org')
@@ -263,7 +342,7 @@ describe('the Campaign room Durable Object', () => {
     const pilots = units()
       .filter(unit => unit.kind === 'pilot')
       .map(unit => unit.id)
-    return { game, read, units, pilots }
+    return { game, store, waiting, read, units, pilots }
   }
 
   // LG4-03: removing a player took the Game's own pre-generated Pilot and Mech with them.
@@ -301,6 +380,22 @@ describe('the Campaign room Durable Object', () => {
     expect(await game.dismiss(PLAYER, PLAYER)).toEqual({ ok: true, value: null })
     expect(shelves.get(PLAYER)?.parcels ?? []).toEqual([])
     expect(units()).toEqual(before)
+  })
+
+  test('taking a pre-gen off the roster, cut off midway, mends itself too', async () => {
+    shelves.clear()
+    const seat = await fromTemplate('g-shelve-cut-off')
+    const { game, pilots } = seat
+    const spare = pilots[0] as string
+    await cutOffThenSettled(seat, () => game.shelve(CREATOR, spare))
+    const went = await game.shelve(CREATOR, spare)
+    if (!went.ok) throw new Error(went.refusal)
+    expect(
+      shelves
+        .get(CREATOR)
+        ?.parcels.map(p => p.unit.id)
+        .sort()
+    ).toEqual([...went.value].sort())
   })
 
   // LG4-20: spare pre-gens stayed in the crew list and in the seats for good.
@@ -432,7 +527,7 @@ describe('the Campaign room Durable Object', () => {
 
   test('a lease the alarm cannot settle is logged and tried again; a socket needs the Worker’s headers', async () => {
     const { game, store } = await seeded('g-lost')
-    game.offer({
+    await game.offer({
       leaseId: 'L-lost',
       unitId: 'p1',
       actor: PLAYER,

@@ -34,6 +34,7 @@ import {
   KithRefusal,
   kithTableOf,
   linkKithTable,
+  readKithTable,
   siteGateway,
   syncKithSeat
 } from 'kithtown/kith/worker'
@@ -42,7 +43,7 @@ import { RoomRefusal } from '../../rooms/refusal'
 import { bindChannel, bindingBy } from './channelBindings'
 import type { SharedDb } from './db'
 import { membershipOf } from './games'
-import { notingHidden, seatAt } from './kithSeats'
+import { seatAt } from './kithSeats'
 import { bindablePlaces } from './launchBinding'
 import type { Named } from './people'
 
@@ -51,7 +52,7 @@ const KITH_REFUSALS = {
   notALink:
     'That is not a Kith.town campaign’s address: copy it from the campaign’s page on kith.town.',
   unreachable: 'Kith.town can’t be reached just now: try again in a moment.',
-  notFound: 'Kith.town has no such campaign you can see, or can’t be reached just now.',
+  notFound: 'Kith.town has no such campaign you can see.',
   notYours: 'Only someone who runs that campaign on Kith.town can link this Campaign to it.',
   notMediator: 'Only the Campaign’s Mediator can link it to Kith.',
   cantTakeOff:
@@ -302,18 +303,21 @@ async function kithSideOf(
     return off === null ? { campaignId, table: null } : { campaignId, table: null, off: true }
   }
   if (deps.kith === undefined) return { campaignId, table: null }
-  const kith = notingHidden(deps.kith)
-  const client = gateway(kith.binding, who.discordId)
-  const table = await tableOf(client, campaignId)
+  const client = gateway(deps.kith, who.discordId)
+  const read = async () => {
+    const got = await readKithTable(client, campaignId)
+    return typeof got === 'string' ? { why: got, table: null } : { why: null, table: got }
+  }
+  const { why, table } = await read()
   // Only a player Kith.town answered "no such table" (not one it never answered).
-  if (table !== null || mayBindChannel(seat) || !kith.hidden()) return { campaignId, table }
+  if (why !== 'refused' || mayBindChannel(seat)) return { campaignId, table }
   // A player seated here whom Kith.town won't show the table to yet (they joined
   // before a seat here was a seat there, or that seat missed): seated there now,
   // so the section shows for every player as for the Mediator, then read again.
   // Kith seats nobody its GM took off the table.
   if (!(await seatAt(deps.db, deps.kith, a.gameId, who, { unasked: true })))
     return { campaignId, table }
-  return { campaignId, table: await tableOf(client, campaignId) }
+  return { campaignId, table: (await read()).table }
 }
 
 /** Run `work` after the answer where the Worker can, else now. Never throws. */

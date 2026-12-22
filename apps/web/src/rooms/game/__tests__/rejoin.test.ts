@@ -37,6 +37,42 @@ describe('rejoining after a removal', () => {
     expect(act(PLAYER, 'returning', undefined as never).value).toEqual({ moved: [], kept: [] })
   })
 
+  test('a removal finished on a second try owes what the first already moved', () => {
+    const { room, act, code } = removedAndBack()
+    room.units.create(PLAYER, { id: 'p2', kind: 'pilot', body: bodies.pilot('p2'), at: AT })
+    expect(room.roster.leaving(MEDIATOR, PLAYER, AT + 1).sort()).toEqual(['p1', 'p2'])
+    // Only p1 had landed when the first try was cut off.
+    const to = { kind: 'account', userId: PLAYER } as const
+    room.transit.offer({ leaseId: 'L1', unitId: 'p1', actor: PLAYER, to, at: AT + 1 })
+    room.transit.release('L1')
+    expect(room.roster.leaving(MEDIATOR, PLAYER, AT + 2)).toEqual(['p2'])
+    room.units.drop(room.store.requireUnit('p2'))
+    room.roster.forgetMember(PLAYER)
+    act(PLAYER, 'redeem', { code, profile: profile('Player') }, AT + 3)
+    expect(act(PLAYER, 'returning', undefined as never).value).toEqual({
+      moved: ['p1', 'p2'],
+      kept: []
+    })
+  })
+
+  test('what the player took home after a removal failed is not owed', () => {
+    const { room, act, code } = removedAndBack()
+    room.units.create(PLAYER, { id: 'p2', kind: 'pilot', body: bodies.pilot('p2'), at: AT })
+    room.roster.leaving(MEDIATOR, PLAYER, AT + 1)
+    // It had landed, came back to the Campaign, and was taken home again.
+    const to = { kind: 'account', userId: PLAYER } as const
+    room.transit.offer({ leaseId: 'L1', unitId: 'p1', actor: PLAYER, to, at: AT + 1 })
+    room.transit.release('L1')
+    room.units.create(PLAYER, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT + 40 })
+    room.transit.offer({ leaseId: 'L2', unitId: 'p1', actor: PLAYER, to, at: AT + 50 })
+    room.transit.release('L2')
+    expect(room.roster.leaving(MEDIATOR, PLAYER, AT + 90)).toEqual(['p2'])
+    room.units.drop(room.store.requireUnit('p2'))
+    room.roster.forgetMember(PLAYER)
+    act(PLAYER, 'redeem', { code, profile: profile('Player') }, AT + 91)
+    expect(act(PLAYER, 'returning', undefined as never).value).toEqual({ moved: ['p2'], kept: [] })
+  })
+
   test('leaving of one’s own accord owes nothing', () => {
     const { room, act, code } = removedAndBack()
     room.roster.leaving(PLAYER, PLAYER, AT + 1)

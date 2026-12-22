@@ -318,10 +318,22 @@ const CALLS = {
   /** The caller's own notes from when they ran the table, or null: any member's read. */
   'plan.mine': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
     act(deps.game(a.gameId), who.person, 'plan.mine', undefined as never),
-  'plan.set': async (who: Caller, a: { gameId: string; plan: GamePlan }, deps: CallDeps) => {
-    await act(deps.game(a.gameId), who.person, 'plan.set', { plan: a.plan })
-    return null
-  },
+  /** Null once kept; the plan as it is now when it is not one the save may replace (`was`). */
+  'plan.set': async (
+    who: Caller,
+    a: {
+      gameId: string
+      plan: GamePlan
+      was?: number[] | undefined
+      saveId?: string | undefined
+    },
+    deps: CallDeps
+  ) =>
+    act(deps.game(a.gameId), who.person, 'plan.set', {
+      plan: a.plan,
+      was: a.was,
+      saveId: a.saveId
+    }),
   'games.setPrimaryCrawler': async (
     who: Caller,
     a: { gameId: string; crawlerId: string },

@@ -32,7 +32,11 @@ export const CALL_ARGS = {
   'games.putBack': GAME.extend({ unitIds: z.array(z.string()).min(1).max(8) }),
   'plan.get': GAME,
   'plan.mine': GAME,
-  'plan.set': GAME.extend({ plan: GamePlanSchema }),
+  'plan.set': GAME.extend({
+    plan: GamePlanSchema,
+    was: z.array(z.number().int()).optional(),
+    saveId: z.string().max(64).optional()
+  }),
   'games.setPrimaryCrawler': GAME.extend({ crawlerId: z.string() }),
   'invites.link': GAME,
   'invites.reset': GAME,

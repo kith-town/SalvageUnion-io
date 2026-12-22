@@ -275,6 +275,39 @@ describe('a Campaign room’s socket', () => {
     ])
   })
 
+  test('a kept plan is told to its author’s screens alone, and never says what is in it', () => {
+    const { room, org, player } = seated()
+    const plan = { schemaVersion: 1 as const, notes: 'The bridge is out.', sessions: [] }
+    expect(room.act('d-org', 'plan.set', { plan })).toEqual({ ok: true, value: null })
+    expect(received(org)).toEqual([expect.objectContaining({ type: 'record', table: 'crew' })])
+    expect(org.sent.join()).not.toContain('bridge')
+    expect(player.sent).toEqual([])
+    // One not kept changed nothing.
+    org.sent.length = 0
+    const late = { plan: { ...plan, notes: 'Late.' }, was: [1] }
+    expect(room.act('d-org', 'plan.set', late)).toEqual({ ok: true, value: plan })
+    expect(org.sent).toEqual([])
+  })
+
+  test('a plan sent again from a device that never heard it was kept changes nothing newer', () => {
+    const { room } = seated()
+    const plan = (notes: string) => ({ schemaVersion: 1 as const, notes, sessions: [] })
+    const saveId = 'save-1'
+    room.act('d-org', 'plan.set', { plan: plan('Laptop.'), saveId })
+    room.act('d-org', 'plan.set', { plan: plan('Phone.') })
+    const again = { was: [1], saveId }
+    const kept = { ok: true as const, value: plan('Phone.') }
+    expect(room.act('d-org', 'plan.set', { plan: plan('Laptop.'), ...again })).toEqual({
+      ok: true,
+      value: null
+    })
+    expect(room.act('d-org', 'plan.get', undefined as never)).toEqual(kept)
+    // The same words typed afresh are still the Mediator's to choose.
+    expect(
+      room.act('d-org', 'plan.set', { plan: plan('Laptop.'), was: [1], saveId: 'save-2' })
+    ).toEqual(kept)
+  })
+
   test('a Downtime step’s op sends the Campaign again, so its step reads as taken', () => {
     const { room, org, player } = seated()
     room.webSocketMessage(player as never, batch('downtime:run:p1:0'))

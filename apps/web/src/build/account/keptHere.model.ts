@@ -1,19 +1,21 @@
 /**
  * What this browser keeps for the signed-in player, as the kit's sign-out
- * (`signOutHere`) reads it: the replica with its waiting edits, and the wizard
- * drafts. Every sign-out goes through `useSignOut`.
+ * (`signOutHere`) reads it: the replica with its waiting edits, a
+ * Campaign plan no save has landed, and the wizard drafts. Every sign-out goes through `useSignOut`.
  */
 
 import { ENTITY_KINDS } from 'game-domain/entityKinds'
 import { pilotLabelOf } from 'game-domain/pilotLabel'
 import type { KeptHere } from 'kithtown/ui/sign-out'
 import { clearAccountHint } from '../../lib/accountHint'
+import { myPerson } from '../../lib/auth/session'
 import { localStore } from '../../lib/safeLocalStorage'
 import { wizardDrafts } from '../../lib/wizard/draftSummary'
 import { clearWizardDraft, readWizardDraft, wizardDraftKey } from '../../lib/wizard/wizardDraft'
 import { buildAccountCopy } from '../../messages/build-account'
 import { forgetOutbox, refusedEdits, sendAllWaiting, waitingUnits } from '../../replica/outbox'
 import { dropFromDevice } from '../../replica/persist'
+import { forgetPlans, plansWaiting, sendPlansWaiting } from '../../replica/planDesk'
 import { row } from '../../replica/replica'
 import { writesInFlight, writesSettled } from '../../replica/unsaved'
 
@@ -62,6 +64,13 @@ const drafts: KeptHere = {
   }
 }
 
+/** What a Mediator typed in a Game's Prep and no save has landed (`planDesk.ts`). */
+const plans: KeptHere = {
+  unsaved: () => (plansWaiting(myPerson()) > 0 ? [buildAccountCopy('planUnsaved')] : []),
+  send: () => sendPlansWaiting(myPerson()),
+  clear: forgetPlans
+}
+
 /** Who the SRD's bar shows, and the Game the home names. */
 const hint: KeptHere = {
   unsaved: () => [],
@@ -69,7 +78,7 @@ const hint: KeptHere = {
 }
 
 /** What one sign-out looks at, sends and clears; fresh for each. */
-export const keptHere = (): readonly KeptHere[] => [units(), drafts, hint]
+export const keptHere = (): readonly KeptHere[] => [units(), plans, drafts, hint]
 
 /** The same with nothing to ask about: the account they would be saved to is gone. */
 export const keptForNobody = (): readonly KeptHere[] =>

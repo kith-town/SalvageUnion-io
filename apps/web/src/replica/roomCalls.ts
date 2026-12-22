@@ -131,6 +131,11 @@ function fetchAnswer(key: string, name: GameCallName, args: unknown, at: number)
   )
 }
 
+/** The change count (`roomChangeCount`) a read's last answer was fetched at; -1 before its first. */
+export function gamesReadAt<N extends GameCallName>(name: N, args: GameCallArgs<N>): number {
+  return answers.get(`${name} ${JSON.stringify(args)}`)?.at ?? -1
+}
+
 /** A Games read: undefined until its first answer, and while skipped. */
 export function useGamesQuery<N extends GameCallName>(
   name: N,

@@ -192,26 +192,3 @@ export async function seatAt(
     return false
   }
 }
-
-/** Kith's read of one campaign, `GET /v1/campaigns/{id}`. */
-const CAMPAIGN_READ = /^\/v1\/campaigns\/[^/]+$/
-
-/**
- * `kith`, noting whether Kith answered a 404 (a table it won't show this
- * viewer), which `kithTableOf` answers as null just as it does Kith away.
- */
-export function notingHidden(kith: KithBinding): { binding: KithBinding; hidden: () => boolean } {
-  let hidden = false
-  return {
-    binding: {
-      fetch: async request => {
-        const response = await kith.fetch(request)
-        // The campaign's own read: not its sessions, nor anything else Kith may not have.
-        if (response.status === 404 && CAMPAIGN_READ.test(new URL(request.url).pathname))
-          hidden = true
-        return response
-      }
-    },
-    hidden: () => hidden
-  }
-}
