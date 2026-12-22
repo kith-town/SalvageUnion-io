@@ -105,9 +105,12 @@ export function CompanionSheetView({ hostKind, hostId, partnerId }: Props) {
     () => (listing ? makeReadOnlySheetStore(sheetDataFromListing(listing)) : null),
     [listing]
   )
+  // Keyed by where the host is read: each store calls its own hooks, so the
+  // sheet starts fresh when a host changes hands under a mounted page.
   if (status === 'yours') {
     return (
       <CompanionSheet
+        key="yours"
         hostKind={hostKind}
         hostId={hostId}
         partnerId={partnerId}
@@ -128,6 +131,7 @@ export function CompanionSheetView({ hostKind, hostId, partnerId }: Props) {
   }
   return (
     <CompanionSheet
+      key="listed"
       hostKind={hostKind}
       hostId={hostId}
       partnerId={partnerId}

@@ -136,9 +136,11 @@ function ListedSheet({ gameId, shown }: { gameId: string; shown: SheetChoice }) 
   if (store === null) return <Pending label={playCopy('theirSheet')} />
   const [kind, id] =
     shown.kind === 'partner' ? [shown.host.kind, shown.host.id] : [shown.kind, shown.id]
+  // Keyed by the store read: each calls its own hooks, so the sheet starts
+  // fresh when the listing gains or loses the unit.
   if (store.getState().get(kind, id) === null && shown.yours)
-    return <ShownSheetBody shown={shown} store={useUnits} />
-  return <ShownSheetBody shown={shown} store={store} />
+    return <ShownSheetBody key="yours" shown={shown} store={useUnits} />
+  return <ShownSheetBody key="listed" shown={shown} store={store} />
 }
 
 /**
