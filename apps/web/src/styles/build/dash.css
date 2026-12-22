@@ -303,7 +303,7 @@
 
 /* A counter's numeral is as wide and as tall typed as it is read, so opening
    its field moves nothing. */
-.su-strip__num .su-numeral-field__button {
+.su-strip__num > b:has(> :is(.su-numeral-field__button, .su-numeral-field__input)) {
   min-inline-size: 3.5ch;
   text-align: start;
 }
