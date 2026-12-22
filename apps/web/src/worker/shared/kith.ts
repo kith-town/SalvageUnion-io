@@ -200,8 +200,7 @@ async function pilotOf(
 /**
  * Put the viewer's pilot on their player's seat at the Kith table (Jrvs: "name
  * auto, sheet link if shared"), as the kit's `syncKithSeat` does: what Kith
- * holds is the record, a description written there is kept, and nothing goes
- * on a GM's seat. Best effort: Kith refusing or away changes nothing here.
+ * holds is the record, and nothing goes on a GM's seat. Best effort: Kith refusing or away changes nothing here.
  */
 async function syncKithCharacter(
   deps: KithDeps,

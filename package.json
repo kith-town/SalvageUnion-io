@@ -1,7 +1,7 @@
 {
   "name": "susrd",
   "private": true,
-  "version": "4.47.2",
+  "version": "4.48.0",
   "type": "module",
   "packageManager": "bun@1.4.5",
   "license": "https://leyline.press/pages/salvage-union-open-game-licence-1-0b",
@@ -23,7 +23,7 @@
       "react": "19.2.8",
       "react-dom": "19.2.8",
       "sharp": "0.35.5",
-      "kithtown": "3.1.0"
+      "kithtown": "3.2.0"
     }
   },
   "overrides": {

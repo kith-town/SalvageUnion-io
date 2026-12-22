@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
+import { fakeKith } from 'kithtown/client/testing'
+import { pilotFixture } from '../../../components/__tests__/fixtures'
 import { RoomRefusal } from '../../../rooms/refusal'
 import type { AccountDeletionDeps } from '../accountDeletion'
 import { deleteRoomAccount } from '../accountDeletion'
@@ -11,6 +13,8 @@ import { testDb } from './d1'
  */
 
 const WHO = { accountId: 'u-1', discordId: 'd-1' }
+/** Somebody Kith.town can know: a Discord id. */
+const PERSON = { accountId: 'u-3', discordId: '111111111111111111' }
 let db: ReturnType<typeof testDb>
 let calls: string[]
 /** The Games the player's account room noted. */
@@ -53,10 +57,22 @@ function deps(overrides: Partial<AccountDeletionDeps> = {}): AccountDeletionDeps
         calls.push(`republish ${gameId}`)
         if (gameId === 'g-alone') db.sqlite.run("delete from games where game_id = 'g-alone'")
         return { sheets: 0, homebrew: 0 }
-      }
+      },
+      act: async actor => ({
+        ok: true,
+        value: [
+          {
+            kind: 'pilot',
+            ownerId: actor,
+            body: pilotFixture({ id: 'p-9', name: `In ${gameId}` })
+          },
+          { kind: 'pilot', ownerId: 'd-2', body: pilotFixture({ id: 'p-9', name: 'Theirs' }) }
+        ]
+      })
     }),
     account: discordId => ({
       gameIds: async () => noted,
+      exportFor: async () => ({ pilots: [pilotFixture({ id: 'p-9', name: 'Shelved' })] }),
       forget: async actor => {
         calls.push(`wipe ${discordId} as ${actor}`)
       }
@@ -119,11 +135,34 @@ describe('deleteRoomAccount', () => {
     expect(calls).toEqual(['wipe d-1 as d-1'])
   })
 
+  test('their pilots come off their Kith.town seats, before and after they go', async () => {
+    const kith = fakeKith()
+    expect(await deleteRoomAccount(PERSON, deps({ kith: kith.binding }))).toBeNull()
+    const asked = {
+      viewer: PERSON.discordId,
+      body: { names: expect.arrayContaining(['Shelved', 'In g-shared']) }
+    }
+    expect(kith.state.forgotten).toMatchObject([asked, asked])
+    expect(JSON.stringify(kith.state.forgotten)).not.toContain('Theirs')
+  })
+
+  test('nothing goes while Kith.town is away, and the answer says why', async () => {
+    const kith = fakeKith()
+    kith.state.up = false
+    const refused = await deleteRoomAccount(PERSON, deps({ kith: kith.binding }))
+    expect(refused?.status).toBe(409)
+    expect(await refused?.json()).toEqual({
+      errorMessage: expect.stringContaining('Nothing was deleted')
+    })
+    expect(calls).toEqual([])
+  })
+
   test("a room's refusal answers 409 with its words; anything else, without them", async () => {
     const refusing = (error: Error) =>
       deps({
         account: () => ({
           gameIds: async () => [],
+          exportFor: async () => null,
           forget: async () => {
             throw error
           }

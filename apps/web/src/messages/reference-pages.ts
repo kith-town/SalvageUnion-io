@@ -424,7 +424,7 @@ export const pagesCopy = messages({
   exportAndDelete: 'Export and delete',
   sitePrivacyExport: 'lets you export everything your account holds or delete the account.',
   sitePrivacyDelete:
-    'Deleting it removes your sign-in, your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, the sheets you shared and any feedback not yet posted. The Games you are in carry on without you, and one you are the Mediator of passes to its longest-standing member.',
+    'Deleting it removes your sign-in, your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, the sheets you shared and any feedback not yet posted. The Games you are in carry on without you, and one you are the Mediator of passes to its longest-standing member. Your Pilots come off your seats on Kith.town, and your accounts on Kith.town and Duality.town stay.',
   sitePrivacyOutlast:
     'That step does not remove the files of photos you uploaded, or the backups already taken. For those, or anything else, contact'
 })

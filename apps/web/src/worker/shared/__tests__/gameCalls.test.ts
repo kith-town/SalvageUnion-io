@@ -595,11 +595,10 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
     canAnswer: true,
     myIntent: null as string | null
   }
-  /** The player's seat, with what they wrote about their character on Kith. */
+  /** The player's seat, as Kith keeps it. */
   const seat = {
     name: null as string | null,
-    sheetUrl: null as string | null,
-    description: 'Owes the Union' as string | null
+    sheetUrl: null as string | null
   }
   const binding = {
     fetch: async (request: Request) => {
@@ -641,7 +640,6 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
               person: null,
               character: null,
               sheetUrl: null,
-              description: null,
               mine: viewer === ORG.discordId,
               role: 'gm',
               state: 'in'
@@ -650,7 +648,6 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
               person: null,
               character: seat.name,
               sheetUrl: seat.sheetUrl,
-              description: seat.description,
               mine: viewer === PLAYER.discordId,
               role: 'player',
               state: 'in'
@@ -907,14 +904,13 @@ describe('a Game run on Kith (ADR-070)', () => {
     await call('kith.character', { gameId }, PLAYER)
     await call('kith.character', { gameId }, PLAYER)
     const seats = kith.writes.filter(w => w.path === '/homes/hollow/character')
-    // Unshared, the seat gets the name and no sheet, keeping what was written on Kith; and only
-    // once while it stays so.
+    // Unshared, the seat gets the name and no sheet, and only once while it stays so.
     expect(seats).toEqual([
       {
         viewer: PLAYER.discordId,
         method: 'PUT',
         path: '/homes/hollow/character',
-        body: { name: 'Brick', sheetUrl: null, description: 'Owes the Union' }
+        body: { name: 'Brick', sheetUrl: null }
       }
     ])
     const answered = (await call(

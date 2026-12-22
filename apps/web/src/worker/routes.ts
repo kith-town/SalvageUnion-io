@@ -61,7 +61,11 @@ type Serve = (
 ) => Promise<Response>
 
 /** Sign-in: Discord's OAuth, the session, and account export and deletion. */
-async function auth(request: Request, env: Env): Promise<Response> {
+async function auth(
+  request: Request,
+  env: Env,
+  waitUntil?: (work: Promise<unknown>) => void
+): Promise<Response> {
   const res = await handleAuth(request, {
     sql: d1Sql(env.SHARED),
     discord:
@@ -74,7 +78,9 @@ async function auth(request: Request, env: Env): Promise<Response> {
       deleteRoomAccount(who, {
         db: env.SHARED as unknown as SharedDb,
         game: gameId => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
-        account: discordId => rooms().AccountRoom.getByName(discordId)
+        account: discordId => rooms().AccountRoom.getByName(discordId),
+        kith: env.KITH,
+        waitUntil
       }),
     exportAccount: who => accountExportOf(env, who).catch(exportFailed),
     testAuth: env.TEST_AUTH === 'true',
