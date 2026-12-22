@@ -89,8 +89,13 @@
   ],
 
   // The daily usage snapshot, the hourly feedback sweep and the nightly room
-  // backup (src/worker/crons.ts, which names each schedule).
-  "triggers": { "crons": ["23 * * * *", "43 4 * * *"] },
+  // backup, and the move of people to their account ids, which does nothing
+  // until asked (src/worker/crons.ts, which names each schedule).
+  "triggers": { "crons": ["23 * * * *", "43 4 * * *", "* * * * *"] },
+
+  // The move of people to their account ids reads every room in one run
+  // (src/worker/shared/personMove.ts).
+  "limits": { "cpu_ms": 300000, "subrequests": 50000 },
 
   // A Worker Preview (tools/workers-builds.ts preview) inherits none of the vars and
   // bindings above: its own shared database and photos, so a Preview never

@@ -14,6 +14,7 @@ import { RoomRefusal } from '../../rooms/refusal'
 import { bindChannel, launchBinding } from './channelBindings'
 import type { SharedDb } from './db'
 import { gamesOf } from './games'
+import type { Named } from './people'
 
 /** The refusal when Discord does not confirm the caller's Activity runs in the channel. */
 export const NOT_PRESENT = 'Run it here from the Activity in that channel.'
@@ -58,12 +59,12 @@ type LaunchGame = { gameId: string; gameName: string }
 export async function launchAnswer(
   db: SharedDb,
   bot: BotRelay | undefined,
-  discordId: string,
+  person: string,
   channelId: string
 ): Promise<{ game: LaunchGame | null; bindable: LaunchGame[] }> {
   const place = await channelPlace(bot, channelId)
   const bound = await launchBinding(db, { channelId, ...place })
-  const games = await gamesOf(db, discordId)
+  const games = await gamesOf(db, person)
   const mine = bound === null ? undefined : games.find(g => g.gameId === bound.gameId)
   if (mine !== undefined)
     return { game: { gameId: mine.gameId, gameName: mine.name }, bindable: [] }
@@ -88,15 +89,15 @@ export async function launchAnswer(
 export async function bindHere(
   db: SharedDb,
   bot: BotRelay | undefined,
-  discordId: string,
+  who: Named,
   args: { channelId: string; gameId: string; instanceId: string }
 ): Promise<LaunchGame> {
   const place = await channelPlace(bot, args.channelId, {
     instanceId: args.instanceId,
-    discordId
+    discordId: who.discordId
   })
   if (place.present !== true) throw new RoomRefusal(NOT_PRESENT)
-  const result = await bindChannel(db, discordId, {
+  const result = await bindChannel(db, who.person, {
     channelId: args.channelId,
     gameId: args.gameId,
     channelName: place.name,
@@ -143,17 +144,17 @@ export const NOT_YOURS_TO_BIND = 'You can no longer bind that channel. Pick anot
 export async function bindPicked(
   db: SharedDb,
   bot: BotRelay | undefined,
-  discordId: string,
+  who: Named,
   args: { gameId: string; channelId: string }
 ): Promise<LaunchGame> {
-  const { servers } = await bindablePlaces(bot, discordId)
+  const { servers } = await bindablePlaces(bot, who.discordId)
   let picked: { channel: BindableChannel; guildId: string } | null = null
   for (const server of servers) {
     const channel = server.channels.find(c => c.channelId === args.channelId)
     if (channel !== undefined) picked = { channel, guildId: server.guildId }
   }
   if (picked === null) throw new RoomRefusal(NOT_YOURS_TO_BIND)
-  const result = await bindChannel(db, discordId, {
+  const result = await bindChannel(db, who.person, {
     channelId: args.channelId,
     gameId: args.gameId,
     channelName: picked.channel.name,

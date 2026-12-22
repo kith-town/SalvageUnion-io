@@ -8,8 +8,8 @@
  *
  * `POST /__rooms/call` `{name, args}` answers `{ok: true, value}` or
  * `{ok: false, refusal}` for a refusal worded for the player; a defect is a
- * 500 without its message. The session cookie names the player, by Discord
- * id, as the rooms do; signed out, only an invite's preview and the template
+ * 500 without its message. The session cookie names the player, as
+ * the rooms do; signed out, only an invite's preview and the template
  * list answer.
  *
  * A Game room decides every rule; this file finds the rooms a call needs
@@ -43,6 +43,8 @@ import type { KithIntent } from './kith'
 import { answerKith, hideKith, kithCharacter, kithTable, linkKith } from './kith'
 import { noteKithRemoval, seatOnKith } from './kithSeats'
 import { bindablePlaces, bindHere, bindPicked, launchAnswer } from './launchBinding'
+import type { Named } from './people'
+import { outwardName } from './people'
 import { bringBack } from './rejoin'
 
 /** A player's account room, as these calls use it. */
@@ -57,7 +59,7 @@ type AccountStub = UnitHome & {
 export type CallDeps = {
   db: SharedDb
   game(gameId: string): GameRoomStub
-  account(discordId: string): AccountStub
+  account(person: string): AccountStub
   /** The bot's relay (`wrangler.jsonc` `BOT`); unbound, a roll is not posted. */
   bot: BotRelay | undefined
   /** Kith's gateway (`wrangler.jsonc` `KITH`, ADR-070); unbound, a Game plays on without Kith. */
@@ -69,7 +71,8 @@ export type CallDeps = {
   waitUntil?: (work: Promise<unknown>) => void
 }
 
-type Caller = { discordId: string; accountId: string }
+/** `person` is who the rooms name them as; `discordId`, who Discord and Kith.town do (`./people.ts`). */
+type Caller = Named & { accountId: string }
 type Call = (who: Caller, args: never, deps: CallDeps) => Promise<unknown>
 
 /** An act's value, or its refusal thrown for the answer. */
@@ -94,7 +97,7 @@ function gameView(read: GameRead) {
 async function profileOf(deps: CallDeps, who: Caller): Promise<Profile> {
   const [discord, own] = await Promise.all([
     signInProfile(deps.db, who.accountId),
-    deps.account(who.discordId).profile(who.discordId)
+    deps.account(who.person).profile(who.person)
   ])
   return shownProfile(own, discord)
 }
@@ -108,7 +111,7 @@ const normalized = (code: string) => code.trim().toUpperCase()
  * A refused start was never theirs, so the note goes again.
  */
 async function started(who: Caller, gameId: string, deps: CallDeps, start: () => Promise<void>) {
-  const account = deps.account(who.discordId)
+  const account = deps.account(who.person)
   await account.joinedGame(gameId)
   try {
     await start()
@@ -127,18 +130,18 @@ async function republished<T>(room: GameRoomStub, value: T): Promise<T> {
 
 /** Where a unit the player may see lives, and whether they may write it; null when nowhere. */
 async function find(who: Caller, kind: EntityKind, id: string, deps: CallDeps) {
-  const shelved = await deps.account(who.discordId).unit(who.discordId, id)
+  const shelved = await deps.account(who.person).unit(who.person, id)
   if (shelved !== null && shelved.kind === kind) {
-    return { home: { kind: 'account', userId: who.discordId } as HomeAddress, mayEdit: true }
+    return { home: { kind: 'account', userId: who.person } as HomeAddress, mayEdit: true }
   }
-  for (const { gameId } of await gamesOf(deps.db, who.discordId)) {
+  for (const { gameId } of await gamesOf(deps.db, who.person)) {
     const room = deps.game(gameId)
-    const unit = (await act(room, who.discordId, 'units', undefined as never)).find(
+    const unit = (await act(room, who.person, 'units', undefined as never)).find(
       u => u.id === id && u.kind === kind
     )
     if (unit === undefined) continue
-    const runsTable = (await act(room, who.discordId, 'read', undefined as never))?.tableRunner
-    const mayEdit = unit.ownerId === who.discordId || (kind === 'crawler' && runsTable === true)
+    const runsTable = (await act(room, who.person, 'read', undefined as never))?.tableRunner
+    const mayEdit = unit.ownerId === who.person || (kind === 'crawler' && runsTable === true)
     return { home: { kind: 'game', gameId } as HomeAddress, mayEdit }
   }
   return null
@@ -157,7 +160,7 @@ async function rollerName(
   deps: CallDeps
 ) {
   if (pilotId !== undefined && gameId !== null) {
-    const unit = await act(deps.game(gameId), who.discordId, 'unit', { unitId: pilotId })
+    const unit = await act(deps.game(gameId), who.person, 'unit', { unitId: pilotId })
     const named = unit?.kind === 'pilot' ? pilotLabelOf(unit.body) : null
     if (named !== null) return named
   }
@@ -174,9 +177,9 @@ const kithDeps = (deps: CallDeps) => ({
 
 const CALLS = {
   'games.listMine': async (who: Caller, _: object, deps: CallDeps) => {
-    const games = await gamesOf(deps.db, who.discordId)
+    const games = await gamesOf(deps.db, who.person)
     const reads = await Promise.all(
-      games.map(({ gameId }) => act(deps.game(gameId), who.discordId, 'read', undefined as never))
+      games.map(({ gameId }) => act(deps.game(gameId), who.person, 'read', undefined as never))
     )
     return reads.flatMap(read => (read === null ? [] : [gameView(read)]))
   },
@@ -186,14 +189,14 @@ const CALLS = {
    * or the one pilot assigned to them there, whose seat the door opens.
    */
   'games.liveSessions': async (who: Caller, _: object, deps: CallDeps) => {
-    const games = await gamesOf(deps.db, who.discordId)
+    const games = await gamesOf(deps.db, who.person)
     const live = games.map(async ({ gameId }) => {
       const room = deps.game(gameId)
-      const session = await act(room, who.discordId, 'session.state', undefined as never)
-      const read = session.live ? await act(room, who.discordId, 'read', undefined as never) : null
+      const session = await act(room, who.person, 'session.state', undefined as never)
+      const read = session.live ? await act(room, who.person, 'read', undefined as never) : null
       if (read === null) return null
-      const units = await act(room, who.discordId, 'units', undefined as never)
-      const mine = units.filter(unit => unit.kind === 'pilot' && unit.ownerId === who.discordId)
+      const units = await act(room, who.person, 'units', undefined as never)
+      const mine = units.filter(unit => unit.kind === 'pilot' && unit.ownerId === who.person)
       const seat = mine.length === 1 ? mine[0] : undefined
       return {
         gameId,
@@ -206,7 +209,7 @@ const CALLS = {
     return (await Promise.all(live)).filter(game => game !== null)
   },
   'games.get': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
-    const read = await act(deps.game(a.gameId), who.discordId, 'read', undefined as never)
+    const read = await act(deps.game(a.gameId), who.person, 'read', undefined as never)
     return read === null ? null : gameView(read)
   },
   /**
@@ -215,12 +218,12 @@ const CALLS = {
    * missing name. Members only; a name nobody has is left out.
    */
   'games.names': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
-    if ((await membershipOf(deps.db, a.gameId, who.discordId)) === null) return {}
+    if ((await membershipOf(deps.db, a.gameId, who.person)) === null) return {}
     const accounts = await memberAccountNames(deps.db, a.gameId)
     const named = await Promise.all(
-      accounts.map(async ({ discordId, name }) => {
-        const own = await deps.account(discordId).profile(discordId)
-        return [discordId, shownProfile(own, { name, avatar_url: null }).displayName] as const
+      accounts.map(async ({ person, name }) => {
+        const own = await deps.account(person).profile(person)
+        return [person, shownProfile(own, { name, avatar_url: null }).displayName] as const
       })
     )
     return Object.fromEntries(named.filter((entry): entry is [string, string] => entry[1] !== null))
@@ -234,7 +237,7 @@ const CALLS = {
     const profile = await profileOf(deps, who)
     return started(who, gameId, deps, async () => {
       // Its creator is its Mediator, the Game's GM (`roster.create`).
-      await act(deps.game(gameId), who.discordId, 'create', { ...a, profile })
+      await act(deps.game(gameId), who.person, 'create', { ...a, profile })
     })
   },
   /** End the Game; `dropTemplateUnits` takes a template's untouched units with it. */
@@ -245,7 +248,7 @@ const CALLS = {
   ) => {
     const room = deps.game(a.gameId)
     const answer = await room.disband(
-      who.discordId,
+      who.person,
       a.dropTemplateUnits === true ? { dropTemplateUnits: true } : {}
     )
     if (!answer.ok) throw new RoomRefusal(answer.refusal)
@@ -257,7 +260,7 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
-    await act(room, who.discordId, 'setMediator', { userId: a.userId, mediator: a.mediator })
+    await act(room, who.person, 'setMediator', { userId: a.userId, mediator: a.mediator })
     return republished(room, null)
   },
   /** The Game's name or description (ADR-067 §3), the Mediator's to change. */
@@ -268,7 +271,7 @@ const CALLS = {
   ) => {
     const room = deps.game(a.gameId)
     const { gameId: _gameId, ...patch } = a
-    await act(room, who.discordId, 'updateSettings', patch)
+    await act(room, who.person, 'updateSettings', patch)
     return republished(room, null)
   },
   /** Leave (`userId` absent) or, as the Mediator, remove a member; their units go home first. */
@@ -278,10 +281,10 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
-    const answer = await room.dismiss(who.discordId, a.userId ?? who.discordId)
+    const answer = await room.dismiss(who.person, a.userId ?? who.person)
     if (!answer.ok) throw new RoomRefusal(answer.refusal)
-    if (a.userId !== undefined && a.userId !== who.discordId)
-      await noteKithRemoval(deps.db, a.gameId, a.userId, true)
+    if (a.userId !== undefined && a.userId !== who.person)
+      await noteKithRemoval(deps.db, a.gameId, outwardName(deps.db, a.userId), true)
     return republished(room, null)
   },
   /**
@@ -295,7 +298,7 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
-    const answer = await room.shelve(who.discordId, a.pilotId)
+    const answer = await room.shelve(who.person, a.pilotId)
     if (!answer.ok) throw new RoomRefusal(answer.refusal)
     return republished(room, answer.value)
   },
@@ -305,18 +308,18 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
-    const answer = await room.unshelve(who.discordId, a.unitIds)
+    const answer = await room.unshelve(who.person, a.unitIds)
     if (!answer.ok) throw new RoomRefusal(answer.refusal)
     return republished(room, null)
   },
   /** The Game's plan (ADR-067 §4): its table runner's alone. */
   'plan.get': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
-    act(deps.game(a.gameId), who.discordId, 'plan.get', undefined as never),
+    act(deps.game(a.gameId), who.person, 'plan.get', undefined as never),
   /** The caller's own notes from when they ran the table, or null: any member's read. */
   'plan.mine': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
-    act(deps.game(a.gameId), who.discordId, 'plan.mine', undefined as never),
+    act(deps.game(a.gameId), who.person, 'plan.mine', undefined as never),
   'plan.set': async (who: Caller, a: { gameId: string; plan: GamePlan }, deps: CallDeps) => {
-    await act(deps.game(a.gameId), who.discordId, 'plan.set', { plan: a.plan })
+    await act(deps.game(a.gameId), who.person, 'plan.set', { plan: a.plan })
     return null
   },
   'games.setPrimaryCrawler': async (
@@ -324,16 +327,16 @@ const CALLS = {
     a: { gameId: string; crawlerId: string },
     deps: CallDeps
   ) => {
-    await act(deps.game(a.gameId), who.discordId, 'setPrimaryCrawler', { crawlerId: a.crawlerId })
+    await act(deps.game(a.gameId), who.person, 'setPrimaryCrawler', { crawlerId: a.crawlerId })
     return null
   },
   'invites.link': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
     const room = deps.game(a.gameId)
-    return republished(room, await act(room, who.discordId, 'inviteCode', undefined as never))
+    return republished(room, await act(room, who.person, 'inviteCode', undefined as never))
   },
   'invites.reset': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
     const room = deps.game(a.gameId)
-    const { code } = await act(room, who.discordId, 'resetInvite', undefined as never)
+    const { code } = await act(room, who.person, 'resetInvite', undefined as never)
     return republished(room, code)
   },
   'invites.redeem': async (who: Caller, a: { code: string }, deps: CallDeps) => {
@@ -343,16 +346,16 @@ const CALLS = {
     const profile = await profileOf(deps, who)
     // Noted before the join, as a start is. A refused join leaves a note for a Game
     // they are not in, which deletion's forget passes over.
-    await deps.account(who.discordId).joinedGame(gameId)
-    const kind = await act(room, who.discordId, 'redeem', { code: a.code, profile })
+    await deps.account(who.person).joinedGame(gameId)
+    const kind = await act(room, who.person, 'redeem', { code: a.code, profile })
     // Back after a removal: what it took comes back too (r6 C7).
     if (kind === 'joined')
-      await bringBack(room, deps.account(who.discordId), gameId, who.discordId, deps.newId)
+      await bringBack(room, deps.account(who.person), gameId, who.person, deps.newId)
     const done = await republished(room, { kind, gameId })
     if (deps.fromKith !== true) {
       await noteKithRemoval(deps.db, gameId, who.discordId, false)
       // A new player only: a member (the Mediator too) opening the link again sends nothing.
-      if (kind === 'joined') await seatOnKith(deps, gameId, who.discordId)
+      if (kind === 'joined') await seatOnKith(deps, gameId, who)
     }
     return done
   },
@@ -366,7 +369,7 @@ const CALLS = {
     const gameId = deps.newId()
     const profile = await profileOf(deps, who)
     return started(who, gameId, deps, async () => {
-      await act(deps.game(gameId), who.discordId, 'createFromTemplate', { ...a, profile })
+      await act(deps.game(gameId), who.person, 'createFromTemplate', { ...a, profile })
     })
   },
 
@@ -376,7 +379,7 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const args = { unitId: a.entityId, ...(a.userId === undefined ? {} : { userId: a.userId }) }
-    await act(deps.game(a.gameId), who.discordId, 'assign', args)
+    await act(deps.game(a.gameId), who.person, 'assign', args)
     return null
   },
   'ownership.unassign': async (
@@ -384,7 +387,7 @@ const CALLS = {
     a: { gameId: string; entityId: string },
     deps: CallDeps
   ) => {
-    await act(deps.game(a.gameId), who.discordId, 'unassign', { unitId: a.entityId })
+    await act(deps.game(a.gameId), who.person, 'unassign', { unitId: a.entityId })
     return null
   },
 
@@ -393,7 +396,7 @@ const CALLS = {
     a: { gameId: string; entityId: string },
     deps: CallDeps
   ) => {
-    await act(deps.game(a.gameId), who.discordId, 'removeUnit', { unitId: a.entityId })
+    await act(deps.game(a.gameId), who.person, 'removeUnit', { unitId: a.entityId })
     return null
   },
   'entities.removeCrawler': async (
@@ -401,7 +404,7 @@ const CALLS = {
     a: { gameId: string; crawlerId: string },
     deps: CallDeps
   ) => {
-    await act(deps.game(a.gameId), who.discordId, 'removeUnit', { unitId: a.crawlerId })
+    await act(deps.game(a.gameId), who.person, 'removeUnit', { unitId: a.crawlerId })
     return null
   },
   'entities.locate': async (who: Caller, a: { kind: EntityKind; id: string }, deps: CallDeps) => {
@@ -423,7 +426,7 @@ const CALLS = {
     if (found === null) throw new RoomRefusal('That build could not be found')
     const to: HomeAddress =
       a.gameId === null
-        ? { kind: 'account', userId: who.discordId }
+        ? { kind: 'account', userId: who.person }
         : { kind: 'game', gameId: a.gameId }
     const from = found.home
     if (
@@ -435,7 +438,7 @@ const CALLS = {
     const args = {
       leaseId: deps.newId(),
       unitId: a.appId,
-      actor: who.discordId,
+      actor: who.person,
       to,
       at: Date.now()
     }
@@ -452,7 +455,7 @@ const CALLS = {
 
   'channelBindings.mine': async (who: Caller, _: object, deps: CallDeps) => {
     const games = []
-    for (const game of await gamesOf(deps.db, who.discordId)) {
+    for (const game of await gamesOf(deps.db, who.person)) {
       games.push({
         gameId: game.gameId,
         gameName: game.name,
@@ -460,27 +463,27 @@ const CALLS = {
         binding: await gameBindingView(deps.db, game.gameId)
       })
     }
-    return { personal: await soloBindingView(deps.db, who.discordId), games }
+    return { personal: await soloBindingView(deps.db, who.person), games }
   },
   // The Activity's launch: the Game bound where it opened, or the one-tap bind (ADR-068 §6).
   'channelBindings.launch': async (who: Caller, a: { channelId: string }, deps: CallDeps) =>
-    launchAnswer(deps.db, deps.bot, who.discordId, a.channelId),
+    launchAnswer(deps.db, deps.bot, who.person, a.channelId),
   'channelBindings.bindHere': async (
     who: Caller,
     a: { channelId: string; gameId: string; instanceId: string },
     deps: CallDeps
-  ) => bindHere(deps.db, deps.bot, who.discordId, a),
+  ) => bindHere(deps.db, deps.bot, who, a),
   'channelBindings.places': async (who: Caller, _a: object, deps: CallDeps) =>
     bindablePlaces(deps.bot, who.discordId),
   'channelBindings.bindPicked': async (
     who: Caller,
     a: { gameId: string; channelId: string },
     deps: CallDeps
-  ) => bindPicked(deps.db, deps.bot, who.discordId, a),
+  ) => bindPicked(deps.db, deps.bot, who, a),
   'channelBindings.current': async (who: Caller, a: { gameId?: string }, deps: CallDeps) => {
-    if (a.gameId === undefined) return soloBindingView(deps.db, who.discordId)
-    const read = await act(deps.game(a.gameId), who.discordId, 'read', undefined as never)
-    return read === null ? null : rollChannel(deps.db, who.discordId, a.gameId)
+    if (a.gameId === undefined) return soloBindingView(deps.db, who.person)
+    const read = await act(deps.game(a.gameId), who.person, 'read', undefined as never)
+    return read === null ? null : rollChannel(deps.db, who.person, a.gameId)
   },
   // A Game run on Kith (ADR-070, `./kith.ts`).
   'kith.table': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
@@ -507,10 +510,10 @@ const CALLS = {
   ): Promise<PostRollResult> => {
     const gameId = a.gameId ?? null
     if (gameId !== null) {
-      const read = await act(deps.game(gameId), who.discordId, 'read', undefined as never)
+      const read = await act(deps.game(gameId), who.person, 'read', undefined as never)
       if (read === null) throw new RoomRefusal('Not a member of this Campaign')
     }
-    const binding = await rollChannel(deps.db, who.discordId, gameId)
+    const binding = await rollChannel(deps.db, who.person, gameId)
     if (binding === null) return { kind: 'unbound' }
     const { channelId } = binding
     const { tableName, rolls, label } = a.roll

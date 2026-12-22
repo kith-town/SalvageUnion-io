@@ -74,6 +74,15 @@ describe('roomCall', () => {
     await expect(roomCall('games.listMine', {})).rejects.toThrow('games.listMine answered 500')
   })
 
+  test('while saving is paused, it is declined in the Worker’s words', async () => {
+    answer = () => ({ status: 503, body: { refusal: 'Saving is paused' } })
+    const call = roomCall('games.listMine', {})
+    await expect(call).rejects.toBeInstanceOf(RoomDeclined)
+    await expect(call).rejects.toThrow('Saving is paused')
+    answer = () => ({ status: 503, body: {} })
+    await expect(roomCall('games.listMine', {})).rejects.toThrow('games.listMine answered 503')
+  })
+
   test('a request that never reached the server is a RoomUnreachable', async () => {
     globalThis.fetch = (async () => {
       throw new TypeError('Load failed')

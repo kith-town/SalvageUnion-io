@@ -74,24 +74,25 @@ export async function membershipOf(
 
 /**
  * The names a Game's members go by, read from their sign-in, never stored in
- * the Game: by Discord id (or `account:<Kith id>` for one tied to Kith without
+ * the Game: by the rooms' name for them (their account's id, or before the move
+ * to it their Discord id, or `account:<Kith id>` for one tied to Kith without
  * Discord), the sign-in's name, null where the account has none.
  */
 export async function memberAccountNames(
   db: SharedDb,
   gameId: string
-): Promise<{ discordId: string; name: string | null }[]> {
+): Promise<{ person: string; name: string | null }[]> {
   const { results } = await db
     .prepare(
       `select m.discord_id, a.name from memberships m
-       left join accounts a on a.discord_id = m.discord_id
+       left join accounts a on a.account_id = m.discord_id or a.discord_id = m.discord_id
          or (a.discord_id is null and m.discord_id like 'account:%'
            and a.central_id = 'kith:' || substr(m.discord_id, 9))
        where m.game_id = ?1`
     )
     .bind(gameId)
     .all<{ discord_id: string; name: string | null }>()
-  return results.map(row => ({ discordId: row.discord_id, name: row.name }))
+  return results.map(row => ({ person: row.discord_id, name: row.name }))
 }
 
 /** The Game an invite code joins, or null for a code that is no Game's now. */

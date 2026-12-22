@@ -40,7 +40,7 @@ export async function serveGameCall(
   const deps: CallDeps = {
     db: env.SHARED as unknown as SharedDb,
     game: gameId => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
-    account: discordId => rooms().AccountRoom.getByName(discordId) as unknown as AccountStub,
+    account: person => rooms().AccountRoom.getByName(person) as unknown as AccountStub,
     bot: env.BOT,
     kith: env.KITH,
     newId: () => crypto.randomUUID(),

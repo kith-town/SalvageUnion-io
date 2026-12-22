@@ -50,6 +50,9 @@ function bot(asked: string[] = []): BotRelay {
 /** Rosa's tap in channel 100, from the Activity instance running there. */
 const HERE = { channelId: '100', gameId: 'g-1', instanceId: 'inst-100' }
 
+/** A caller by both names, the same before the move to account ids. */
+const as = (person: string) => ({ discordId: person, person })
+
 describe('the Activity’s launch (ADR-068 §6)', () => {
   it('a Mediator in an unbound channel may run their Campaign here; a player may not', async () => {
     const db = await table()
@@ -63,7 +66,7 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
   it('the one-tap bind binds the channel and its category, so the whole category opens it', async () => {
     const db = await table()
     const asked: string[] = []
-    expect(await bindHere(db, bot(asked), 'rosa', HERE)).toEqual({
+    expect(await bindHere(db, bot(asked), as('rosa'), HERE)).toEqual({
       gameId: 'g-1',
       gameName: 'Reclamation'
     })
@@ -82,8 +85,10 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
 
   it('a player cannot bind; without the bot, the channel alone is matched', async () => {
     const db = await table()
-    await expect(bindHere(db, bot(), 'tam', HERE)).rejects.toThrow('Only the Campaign’s Mediator')
-    await bindHere(db, bot(), 'rosa', HERE)
+    await expect(bindHere(db, bot(), as('tam'), HERE)).rejects.toThrow(
+      'Only the Campaign’s Mediator'
+    )
+    await bindHere(db, bot(), as('rosa'), HERE)
     expect((await launchAnswer(db, undefined, 'tam', '100')).game?.gameId).toBe('g-1')
     expect((await launchAnswer(db, undefined, 'tam', '200')).game).toBeNull()
   })
@@ -91,8 +96,8 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
   it('binds only the channel Discord says the Activity runs in, never one merely named', async () => {
     const db = await table()
     const elsewhere = { ...HERE, instanceId: 'inst-999' }
-    await expect(bindHere(db, bot(), 'rosa', elsewhere)).rejects.toThrow(NOT_PRESENT)
-    await expect(bindHere(db, undefined, 'rosa', HERE)).rejects.toThrow(NOT_PRESENT)
+    await expect(bindHere(db, bot(), as('rosa'), elsewhere)).rejects.toThrow(NOT_PRESENT)
+    await expect(bindHere(db, undefined, as('rosa'), HERE)).rejects.toThrow(NOT_PRESENT)
     expect(await bindingForGame(db, 'g-1')).toBeNull()
   })
 
@@ -125,12 +130,12 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
       }
     }
     await expect(
-      bindPicked(db, places, 'rosa', { gameId: 'g-1', channelId: '999' })
+      bindPicked(db, places, as('rosa'), { gameId: 'g-1', channelId: '999' })
     ).rejects.toThrow(NOT_YOURS_TO_BIND)
     await expect(
-      bindPicked(db, undefined, 'rosa', { gameId: 'g-1', channelId: '300' })
+      bindPicked(db, undefined, as('rosa'), { gameId: 'g-1', channelId: '300' })
     ).rejects.toThrow(NOT_YOURS_TO_BIND)
-    expect(await bindPicked(db, places, 'rosa', { gameId: 'g-1', channelId: '300' })).toEqual({
+    expect(await bindPicked(db, places, as('rosa'), { gameId: 'g-1', channelId: '300' })).toEqual({
       gameId: 'g-1',
       gameName: 'Reclamation'
     })
@@ -146,7 +151,7 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
     expect((await launchAnswer(db, inCategory, 'tam', '301')).game?.gameId).toBe('g-1')
     // A player still cannot: the pick is the Mediator's.
     await expect(
-      bindPicked(db, places, 'tam', { gameId: 'g-1', channelId: '300' })
+      bindPicked(db, places, as('tam'), { gameId: 'g-1', channelId: '300' })
     ).rejects.toThrow('Only the Campaign’s Mediator')
   })
 })

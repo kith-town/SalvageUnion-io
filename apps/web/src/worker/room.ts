@@ -10,12 +10,13 @@ import type { RoomDump, RoomMigrations, RoomSql } from 'kithtown/kith/worker/roo
 import { dumpRoom, loadRoom, migrateRoom, storageSql } from 'kithtown/kith/worker/rooms'
 import { defectAnswer, readClientMessage, UNREADABLE } from '../rooms/game/feed'
 import type { LeaseOutcome, UnitHome, UnitParcel } from '../rooms/handoff'
+import { settleLease } from '../rooms/handoff'
 import { ROOM_PROTOCOL } from '../rooms/presence'
 import type { ClientMessage } from '../rooms/protocol'
 import { loadCrewReference } from '../rooms/vitals'
 import { reportError } from './errorReports'
 import { LEASE_SETTLE_MS, settleStaleOffers } from './leaseAlarm'
-import { sendQuietly } from './roomSockets'
+import { closeQuietly, sendQuietly } from './roomSockets'
 import { homeOf } from './roomStubs'
 import type { RoomPublisher } from './shared/roomRows'
 import { sharedDb } from './shared/roomRows'
@@ -25,6 +26,9 @@ type RoomHealth = { schema: number }
 
 /** How long a room waits to write its shared rows again after a write failed. */
 const PUBLISH_RETRY_MS = 60_000
+
+/** The close code of a server restarting, which a client answers by opening the socket again. */
+const RESTARTING = 1012
 
 /** workerd's global; this workspace's types are the DOM's. */
 declare const WebSocketPair: typeof import('@cloudflare/workers-types').WebSocketPair
@@ -79,6 +83,57 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
     this.published()
   }
 
+  /** While `hold` waits, whether a write of the shared rows failed: its to write, not an alarm's. */
+  private unlanded: boolean | null = null
+
+  /** Once nothing this room set going is still to write. */
+  protected quiet(): Promise<void> {
+    return this.publisher.idle()
+  }
+
+  /** Between `hold` and the next socket, nothing a socket had sent is heard. */
+  private held = false
+
+  /**
+   * Stop here while people move to their account ids (`./shared/personMove.ts`),
+   * the Worker letting no request through: every socket closed for its client
+   * to open again, every offer settled, the shared rows as the room has them,
+   * and no alarm due. Answers the offers still out.
+   */
+  async hold(): Promise<number> {
+    this.held = true
+    for (const ws of this.ctx.getWebSockets()) closeQuietly(ws as RoomSocket, RESTARTING)
+    for (const { leaseId, to } of this.transit.staleOffers(Number.MAX_SAFE_INTEGER)) {
+      await settleLease(this, homeOf(to), leaseId, Date.now())
+    }
+    this.unlanded = false
+    try {
+      await this.quiet()
+      if (this.unlanded || (await this.ctx.storage.getAlarm()) !== null)
+        await this.publisher.republish()
+    } catch (error) {
+      await this.ctx.storage.setAlarm(Date.now() + PUBLISH_RETRY_MS)
+      throw error
+    } finally {
+      this.unlanded = null
+    }
+    const out = this.transit.staleOffers(Number.MAX_SAFE_INTEGER).length
+    // One made while this waited is still to settle, and the move stops for it.
+    if (out > 0) await this.ctx.storage.setAlarm(Date.now() + LEASE_SETTLE_MS)
+    else await this.ctx.storage.deleteAlarm()
+    return out
+  }
+
+  /** Replace the room's storage, telling nobody: the move's own writes. */
+  load(dump: RoomDump): void {
+    loadRoom(this.sql, dump)
+  }
+
+  /** Empty a room nobody is named by: a rehearsal's, or a player's from before the move. */
+  retire(): Promise<void> {
+    return this.wipe()
+  }
+
   protected abstract readonly publisher: RoomPublisher
 
   /** Write every row this room publishes to the shared database now, before a call answers. */
@@ -103,6 +158,10 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
 
   /** The shared rows did not land: the alarm writes them again, unless it is due sooner anyway. */
   protected publishLater(): void {
+    if (this.unlanded !== null) {
+      this.unlanded = true
+      return
+    }
     const at = Date.now() + PUBLISH_RETRY_MS
     void this.ctx.storage.getAlarm().then(async due => {
       if (due === null || due > at) await this.ctx.storage.setAlarm(at)
@@ -120,6 +179,7 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
    * client's write fails rather than waiting on an answer that never comes.
    */
   override webSocketMessage(ws: RoomSocket, message: string | ArrayBuffer): void {
+    if (this.held) return
     const [member] = this.ctx.getTags(ws)
     const said = member === undefined ? null : readClientMessage(message)
     if (member === undefined || said === null) {
@@ -183,6 +243,7 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
 
   /** Accept a hibernatable socket tagged `tags`, its first message `first`. */
   protected openSocket(tags: string[], first: unknown): Response {
+    this.held = false
     const pair = new WebSocketPair()
     this.ctx.acceptWebSocket(pair[1], tags)
     pair[1].send(JSON.stringify(first))

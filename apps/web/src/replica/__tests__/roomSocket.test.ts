@@ -4,11 +4,12 @@
  * rows, and a row leaves only when no room still holds it.
  */
 
-import { afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, jest, spyOn, test } from 'bun:test'
 import { crawlerFixture, FIXTURE_NOW, pilotFixture } from '../../components/__tests__/fixtures'
 import { ROOM_GONE } from '../../rooms/protocol'
 import { gameScope, getView, hold } from '../replica'
 import {
+  beforeReopening,
   foldRoomMessage,
   gameGone,
   holdGames,
@@ -246,6 +247,37 @@ describe('openRoom', () => {
     expect(await ready).toBe(roomOf(null))
     expect(await ready).not.toBeNull()
     close()
+  })
+
+  test('opens again after a close only once what it waits for is done', async () => {
+    let done: (() => void) | undefined
+    const undo = beforeReopening(
+      () =>
+        new Promise<void>(resolve => {
+          done = resolve
+        })
+    )
+    const timer = spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void, ms = 0) => {
+      // The retry comes at once; the longest wait never does.
+      if (ms < 5_000) run()
+      return 0
+    }) as unknown as typeof setTimeout)
+    try {
+      const close = openRoom('/__rooms/account/socket', 'account')
+      const [first] = FakeSocket.all as [FakeSocket]
+      first.opens()
+      first.onclose?.({ code: 1012 })
+      await Promise.resolve()
+      expect(FakeSocket.all).toHaveLength(1)
+      done?.()
+      await new Promise(resolve => queueMicrotask(() => queueMicrotask(() => resolve(null))))
+      await Promise.resolve()
+      expect(FakeSocket.all).toHaveLength(2)
+      close()
+    } finally {
+      timer.mockRestore()
+      undo()
+    }
   })
 
   test('a room opened again waits for its new socket, though the old one closes after', async () => {

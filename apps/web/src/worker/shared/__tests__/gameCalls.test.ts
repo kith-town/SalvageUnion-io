@@ -29,8 +29,8 @@ import { publish, signedIn, testDb } from './d1'
  * Durable Object's publisher writes them.
  */
 
-const ORG = { discordId: 'd-org', accountId: 'a-org' }
-const PLAYER = { discordId: 'd-player', accountId: 'a-player' }
+const ORG = { discordId: 'd-org', person: 'd-org', accountId: 'a-org' }
+const PLAYER = { discordId: 'd-player', person: 'd-player', accountId: 'a-player' }
 
 function world(over: Partial<CallDeps> = {}) {
   const db = testDb()
@@ -249,7 +249,7 @@ describe('the Campaigns calls', () => {
     await db.prepare("update accounts set name = 'Rosa B' where discord_id = 'd-player'").run()
     expect(await call('games.names', { gameId })).toEqual({ 'd-org': 'Org', 'd-player': 'Rosa B' })
     // Someone outside the Game reads nothing.
-    const outsider = { discordId: 'd-out', accountId: 'a-out' }
+    const outsider = { discordId: 'd-out', person: 'd-out', accountId: 'a-out' }
     expect(await call('games.names', { gameId }, outsider)).toEqual({})
   })
 
@@ -734,7 +734,11 @@ describe('a Campaign run on Kith (ADR-070)', () => {
 
   test('a player Kith.town has not seated yet is seated there as they open the Campaign', async () => {
     // Joined before a seat here was a seat on Kith.town: the table is hidden from them there.
-    const RILEY = { discordId: '333333333333333333', accountId: 'a-riley' }
+    const RILEY = {
+      discordId: '333333333333333333',
+      person: '333333333333333333',
+      accountId: 'a-riley'
+    }
     const seatedOnKith = new Set<string>()
     const kith = fakeKith({ seatedOnKith })
     const w = world({ kith: kith.binding, bot: KITH_BOT as never })
@@ -763,7 +767,11 @@ describe('a Campaign run on Kith (ADR-070)', () => {
   })
 
   test('Kith.town away seats nobody: the player’s read waits on one call, not two', async () => {
-    const RILEY = { discordId: '333333333333333333', accountId: 'a-riley' }
+    const RILEY = {
+      discordId: '333333333333333333',
+      person: '333333333333333333',
+      accountId: 'a-riley'
+    }
     const kith = fakeKith({ seatedOnKith: new Set() })
     let up = true
     const whileAway: string[] = []
@@ -1108,7 +1116,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
 
   test('answers a Campaign they linked themselves as its Organiser, but not one they only play in', async () => {
     const { db, deps, call } = kithWorld()
-    const me = { discordId: INPUT.discordId, accountId: 'a-me' }
+    const me = { discordId: INPUT.discordId, person: INPUT.discordId, accountId: 'a-me' }
     const link = (gameId: string, kith: string) =>
       db
         .prepare('insert into kith_links (game_id, kith_campaign_id, linked_at) values (?1, ?2, 1)')
@@ -1266,6 +1274,7 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
       { name: 'Own' },
       {
         discordId: INPUT.discordId,
+        person: INPUT.discordId,
         accountId: 'a-me'
       }
     )) as string
@@ -1315,7 +1324,7 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
     const deps = { ...w.deps, sql: d1Sql(w.db as never) }
     return { ...w, deps }
   }
-  const ME = { discordId: '111111111111111111', accountId: 'a-me' }
+  const ME = { discordId: '111111111111111111', person: '111111111111111111', accountId: 'a-me' }
   const linkOf = (db: ReturnType<typeof world>['db'], gameId: string) =>
     db
       .prepare('select kith_campaign_id from kith_links where game_id = ?1')
@@ -1480,6 +1489,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     const made = await provision(GM, deps)
     const me = {
       discordId: GM.discordId,
+      person: GM.discordId,
       accountId: (await deps.sql.first<{ account_id: string }>(
         'select account_id from accounts where discord_id = ?',
         GM.discordId
@@ -1548,7 +1558,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(await seated(db, deps.sql, riley)).toEqual({ seated: true, gm: 'account:k-gm' })
     // Named in the Game's roster by their sign-in, as anybody with Discord is.
     expect(
-      (await memberAccountNames(db, made.gameId)).find(m => m.discordId === 'account:k-riley')?.name
+      (await memberAccountNames(db, made.gameId)).find(m => m.person === 'account:k-riley')?.name
     ).toBe(RILEY.name)
     // Riley attached Discord on Kith since: Kith names them by it, with their older name.
     const attached = { ...riley, discordId: RILEY.discordId, aliases: ['account:k-riley'] }
@@ -1577,7 +1587,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
 
   test('takes the Campaign Kith adopted for the table over one linked by hand', async () => {
     const { db, deps, call } = kithWorld()
-    const me = { discordId: GM.discordId, accountId: 'a-me' }
+    const me = { discordId: GM.discordId, person: GM.discordId, accountId: 'a-me' }
     const own = (await call('games.create', { name: 'Mine' }, me)) as string
     await adopt({ discordId: GM.discordId, gameId: own, kithCampaignId: GM.kithCampaignId }, deps)
     const other = (await call('games.create', { name: 'Old' })) as string
@@ -1595,6 +1605,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     await seat(RILEY, deps)
     const me = {
       discordId: GM.discordId,
+      person: GM.discordId,
       accountId: (await accountIdOf(deps.sql, GM.discordId)) ?? ''
     }
     await call('games.removeMember', { gameId: made.gameId, userId: RILEY.discordId }, me)
@@ -1604,6 +1615,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     const code = (await call('invites.link', { gameId: made.gameId }, me)) as string
     const riley = {
       discordId: RILEY.discordId,
+      person: RILEY.discordId,
       accountId: (await accountIdOf(deps.sql, RILEY.discordId)) ?? ''
     }
     await call('invites.redeem', { code }, riley)
@@ -1618,11 +1630,29 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(await seat(RILEY, deps)).toEqual(made)
   })
 
+  test('keeps a removal past the player deleting their account, once people go by account id', async () => {
+    const { db, deps, call } = kithWorld()
+    db.sqlite.exec('update person_move set moved = 1')
+    const made = await provision(GM, deps)
+    await seat(RILEY, deps)
+    const gm = (await accountIdOf(deps.sql, GM.discordId)) ?? ''
+    const riley = (await accountIdOf(deps.sql, RILEY.discordId)) ?? ''
+    expect(await memberOf(db, made.gameId, riley)).not.toBeNull()
+    await call(
+      'games.removeMember',
+      { gameId: made.gameId, userId: riley },
+      { discordId: GM.discordId, person: gm, accountId: gm }
+    )
+    db.sqlite.exec(`delete from accounts where account_id = '${riley}'`)
+    await expect(seat(RILEY, deps)).rejects.toThrow('removed them')
+  })
+
   test('seats a player who joins by the Campaign’s own invite at the Kith table too, kept alive past the answer', async () => {
     const { db, deps, call } = kithWorld()
     const made = await provision(GM, deps)
     const me = {
       discordId: GM.discordId,
+      person: GM.discordId,
       accountId: (await accountIdOf(deps.sql, GM.discordId)) ?? ''
     }
     const code = (await call('invites.link', { gameId: made.gameId }, me)) as string
@@ -1638,24 +1668,35 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
         return Response.json({ seated: true })
       }
     }
-    const redeem = (who: { discordId: string; accountId: string }) =>
+    const redeem = (who: { discordId: string; person: string; accountId: string }) =>
       gameCall('invites.redeem', { code }, who, {
         ...deps,
         kith: kith as never,
         waitUntil: work => later.push(work)
       })
-    expect((await redeem({ discordId: RILEY.discordId, accountId: 'a-riley' }))?.ok).toBe(true)
+    expect(
+      (await redeem({ discordId: RILEY.discordId, person: RILEY.discordId, accountId: 'a-riley' }))
+        ?.ok
+    ).toBe(true)
     expect(later).toHaveLength(1)
     await Promise.all(later)
     expect(asked).toEqual([`PUT /v1/campaigns/${GM.kithCampaignId}/seat ${RILEY.discordId}`])
     // A member opening the link again, the Mediator included, sends nothing.
-    await redeem({ discordId: RILEY.discordId, accountId: 'a-riley' })
+    await redeem({ discordId: RILEY.discordId, person: RILEY.discordId, accountId: 'a-riley' })
     await redeem(me)
     await Promise.all(later)
     expect(asked).toHaveLength(1)
     // Kith away: the join here stands.
     up = false
-    expect((await redeem({ discordId: '444444444444444444', accountId: 'a-sam' }))?.ok).toBe(true)
+    expect(
+      (
+        await redeem({
+          discordId: '444444444444444444',
+          person: '444444444444444444',
+          accountId: 'a-sam'
+        })
+      )?.ok
+    ).toBe(true)
     await Promise.all(later)
     expect(await memberOf(db, made.gameId, '444444444444444444')).toEqual({ mediator: 0 })
   })

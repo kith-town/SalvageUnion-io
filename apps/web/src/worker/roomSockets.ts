@@ -42,11 +42,15 @@ export function closeGone(ctx: RoomState, belongs: (member: string) => boolean):
   for (const ws of ctx.getWebSockets()) {
     const [member] = ctx.getTags(ws)
     if (member !== undefined && belongs(member)) continue
-    try {
-      ;(ws as RoomSocket).close(ROOM_GONE)
-    } catch {
-      // Already closing.
-    }
+    closeQuietly(ws as RoomSocket, ROOM_GONE)
+  }
+}
+
+export function closeQuietly(ws: RoomSocket, code: number): void {
+  try {
+    ws.close(code)
+  } catch {
+    // Already closing.
   }
 }
 

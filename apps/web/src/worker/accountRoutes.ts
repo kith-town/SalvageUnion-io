@@ -44,8 +44,8 @@ type AccountRoomStub = {
   noteDiscordName(actor: string, name: string | null): Promise<boolean>
 }
 
-function accountRoom(discordId: string): AccountRoomStub {
-  return rooms().AccountRoom.getByName(discordId) as unknown as AccountRoomStub
+function accountRoom(person: string): AccountRoomStub {
+  return rooms().AccountRoom.getByName(person) as unknown as AccountRoomStub
 }
 
 /** What `me` answers: sign-in's account id as `_id`. */
@@ -131,7 +131,7 @@ export async function serveAccount(
       if (who === null) return signedOut()
       const patch = await body(request, ProfileSchema)
       if (patch === null) return new Response(null, { status: 400 })
-      await accountRoom(who.discordId).setProfile(who.discordId, patch)
+      await accountRoom(who.person).setProfile(who.person, patch)
       await showOnRosters(env, who)
       return json(null)
     }
@@ -162,7 +162,7 @@ export async function serveAccount(
       if (!env.ARCHIVE) return new Response(null, { status: 503 })
       const room = await body(request, RestoreSchema)
       if (room === null) return new Response(null, { status: 400 })
-      const outcome = await restoreRoom(env.ARCHIVE, roomsForBackup(), room)
+      const outcome = await restoreRoom(shared(env), env.ARCHIVE, roomsForBackup(), room)
       return outcome === 'restored' ? json(null) : new Response(null, { status: 404 })
     }
     default:
@@ -172,13 +172,13 @@ export async function serveAccount(
 
 /** Their own name and avatar where they set one, else the Discord ones sign-in keeps. */
 async function me(env: AccountEnv, who: Identity): Promise<Me> {
-  const room = accountRoom(who.discordId)
+  const room = accountRoom(who.person)
   const [account, own] = await Promise.all([
     signInProfile(shared(env), who.accountId),
-    room.profile(who.discordId)
+    room.profile(who.person)
   ])
   // Sign-in refreshes the Discord name; the room and the rosters follow when it changed.
-  if (await room.noteDiscordName(who.discordId, account?.name ?? null)) {
+  if (await room.noteDiscordName(who.person, account?.name ?? null)) {
     await showOnRosters(env, who)
   }
   return {
@@ -194,20 +194,20 @@ async function me(env: AccountEnv, who: Identity): Promise<Me> {
 async function showOnRosters(env: AccountEnv, who: Identity): Promise<void> {
   const [account, own, games] = await Promise.all([
     signInProfile(shared(env), who.accountId),
-    accountRoom(who.discordId).profile(who.discordId),
-    gamesOf(shared(env), who.discordId)
+    accountRoom(who.person).profile(who.person),
+    gamesOf(shared(env), who.person)
   ])
   const profile = shownProfile(own, account)
   await Promise.all(
-    games.map(({ gameId }) => gameRoom(gameId).act(who.discordId, 'updateProfile', { profile }))
+    games.map(({ gameId }) => gameRoom(gameId).act(who.person, 'updateProfile', { profile }))
   )
 }
 
 /** @public For sign-in's `exportAccount` (`routes.ts`). Everything the player holds here, by section. */
 export async function accountExportOf(env: AccountEnv, who: Identity): Promise<AccountExport> {
-  const room = accountRoom(who.discordId)
+  const room = accountRoom(who.person)
   const [shelf, rows] = await Promise.all([
-    room.exportFor(who.discordId),
+    room.exportFor(who.person),
     room.gameIds().then(noted => exportedRows(shared(env), who, noted))
   ])
   return {

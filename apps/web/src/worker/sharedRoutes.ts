@@ -31,6 +31,7 @@ import {
   reportHomebrew,
   setHomebrewHidden
 } from './shared/homebrew'
+import { arrived, moveState, PAUSED } from './shared/people'
 import { publicPage, publicPreview } from './shared/publicSheets'
 import { crossOrigin, decodeSegment, REFUSALS } from './shared/refusals'
 
@@ -65,10 +66,11 @@ async function readJson(request: Request): Promise<Record<string, unknown>> {
 }
 
 export async function serveShared(
-  request: Request,
+  asked: Request,
   env: SharedRoutesEnv,
   identify: Identify = identityOf
 ): Promise<Response> {
+  const request = await arrived(asked)
   const decoded = new URL(request.url).pathname
     .slice(SHARED_PATH.length + 1)
     .split('/')
@@ -80,6 +82,7 @@ export async function serveShared(
   const db = env.SHARED
   if (post && crossOrigin(request, env.DISCORD_CLIENT_ID)) return refused(403, REFUSALS.crossOrigin)
   try {
+    if (post && (await moveState(db)).paused) return refused(503, PAUSED)
     const [route, a, b] = parts
     if (get && (route === 'sheets' || route === 'previews') && parts.length === 3) {
       if (a === undefined || b === undefined || !isPreviewKind(a)) return value(null)
@@ -97,7 +100,7 @@ export async function serveShared(
         const { reason } = await readJson(request)
         const refusal = await reportHomebrew(db, {
           appId: a,
-          reporterId: who.discordId,
+          reporterId: who.person,
           reason: typeof reason === 'string' ? reason : ''
         })
         return refusal === null ? value(null) : refused(400, REPORT_REFUSALS[refusal])
@@ -119,11 +122,11 @@ export async function serveShared(
     }
     if (get && route === 'crew-patterns' && parts.length === 1) {
       const who = await identify(request, env)
-      return value(who === null ? [] : await crewPatternsFor(db, who.discordId))
+      return value(who === null ? [] : await crewPatternsFor(db, who.person))
     }
     if (get && route === 'games' && a !== undefined && b === 'patterns' && parts.length === 3) {
       const who = await identify(request, env)
-      return value(who === null ? [] : await gamePatternsFor(db, a, who.discordId))
+      return value(who === null ? [] : await gamePatternsFor(db, a, who.person))
     }
     return refused(404, REFUSALS.notFound)
   } catch (error) {
@@ -135,11 +138,11 @@ export async function serveShared(
 /** `homebrew.status`: a takedown is told to its maker and admins only. */
 async function standing(db: SharedDb, appId: string, who: Identity | null) {
   const admin = who?.admin === true
-  const row = await homebrewStanding(db, appId, who?.discordId ?? null)
+  const row = await homebrewStanding(db, appId, who?.person ?? null)
   if (row.ownerId === null) {
     return { listed: false, hidden: false, reported: false, mine: false, admin }
   }
-  const mine = who !== null && row.ownerId === who.discordId
+  const mine = who !== null && row.ownerId === who.person
   return {
     listed: row.listed,
     hidden: row.hidden && (admin || mine),

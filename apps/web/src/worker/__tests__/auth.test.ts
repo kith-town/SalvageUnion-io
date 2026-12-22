@@ -244,6 +244,7 @@ describe('identityOf', () => {
     expect(await identityOf(request, { SHARED })).toEqual({
       accountId: expect.stringMatching(ACCOUNT_ID),
       discordId: '80351110224678912',
+      person: '80351110224678912',
       admin: false
     })
     const admin = await identityOf(request, { SHARED, ADMIN_DISCORD_IDS: '1, 80351110224678912' })
@@ -261,6 +262,7 @@ describe('identityOf', () => {
     expect(identity).toEqual({
       accountId: expect.stringMatching(ACCOUNT_ID),
       discordId: expect.stringMatching(/^test:[0-9a-f]{64}$/),
+      person: identity?.discordId ?? '',
       admin: false
     })
     expect((await identityOf(request, env))?.discordId).toBe(identity?.discordId)

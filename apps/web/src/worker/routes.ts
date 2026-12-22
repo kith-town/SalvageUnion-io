@@ -29,8 +29,11 @@
  */
 
 import { d1Sql } from 'kithtown/worker/d1'
+import type { SessionAnswer } from '../lib/auth/paths'
+import { AUTH_PATHS } from '../lib/auth/paths'
 import { buildAccountCopy } from '../messages/build-account'
 import {
+  ACCOUNT_PATHS,
   accountSocketPath,
   gameOfSocketPath,
   ROOMS_CALL_PATH,
@@ -51,6 +54,7 @@ import { rooms } from './roomStubs'
 import type { WorkerRouteName } from './routeTable'
 import { deleteRoomAccount } from './shared/accountDeletion'
 import type { SharedDb } from './shared/db'
+import { arrived, moveState, named, PAUSED } from './shared/people'
 import { isSharedPath, serveShared } from './sharedRoutes'
 
 /** `waitUntil`: the request's, for work that outlives the answer. */
@@ -74,24 +78,40 @@ async function auth(
         : undefined,
     callbackOrigin: env.AUTH_CALLBACK_ORIGIN,
     adminIds: env.ADMIN_DISCORD_IDS,
-    removeAccount: who =>
-      deleteRoomAccount(who, {
+    removeAccount: async who => {
+      if ((await moveState(env.SHARED)).paused)
+        return Response.json({ errorMessage: PAUSED }, { status: 409 })
+      return deleteRoomAccount(await named(env.SHARED, who), {
         db: env.SHARED as unknown as SharedDb,
         game: gameId => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
-        account: discordId => rooms().AccountRoom.getByName(discordId),
+        account: person => rooms().AccountRoom.getByName(person),
         kith: env.KITH,
         waitUntil
-      }),
-    exportAccount: who => accountExportOf(env, who).catch(exportFailed),
+      })
+    },
+    exportAccount: who =>
+      named(env.SHARED, who)
+        .then(known => accountExportOf(env, known))
+        .catch(exportFailed),
     testAuth: env.TEST_AUTH === 'true',
     kith: env.KITH
   })
+  if (res?.ok && new URL(request.url).pathname.startsWith(AUTH_PATHS.session)) {
+    return sessionAs(res, env)
+  }
   if (res?.status === 503 && request.method === 'GET' && isPage(request)) {
     return unavailablePage(request, env, res)
   }
   // A write path opened as a page (an old link to sign-out) is the site's miss, not a bare 405.
   if (res === null || (res.status === 405 && isPage(request))) return serveMiss(request, env)
   return res
+}
+
+/** `/auth/session`'s answer with the player as the rooms name them (`./shared/people.ts`). */
+async function sessionAs(res: Response, env: Env): Promise<Response> {
+  if (!(await moveState(env.SHARED)).moved) return res
+  const said = (await res.json()) as SessionAnswer
+  return Response.json({ ...said, person: said.account }, { headers: res.headers })
 }
 
 /**
@@ -130,20 +150,32 @@ async function unavailablePage(request: Request, env: Env, plain: Response): Pro
 /** The built page `unavailablePage` answers with. */
 const SIGN_IN_UNAVAILABLE_PAGE = '/sign-in-unavailable/'
 
+const paused = () =>
+  Response.json({ refusal: PAUSED }, { status: 503, headers: { 'cache-control': 'no-store' } })
+
 /** `/__rooms/*`: the rooms answer for themselves. */
-function roomsRoute(
-  request: Request,
+async function roomsRoute(
+  asked: Request,
   env: Env,
   waitUntil?: (work: Promise<unknown>) => void
 ): Promise<Response> {
-  const { pathname } = new URL(request.url)
-  if (pathname === ROOMS_HEALTH_PATH && request.method === 'GET') return serveRoomsHealth()
+  const { pathname } = new URL(asked.url)
+  if (pathname === ROOMS_HEALTH_PATH && asked.method === 'GET') return serveRoomsHealth()
+  if (pathname === ACCOUNT_PATHS.floor) return serveAccount(asked, env)
   const gameId = gameOfSocketPath(pathname)
+  const known =
+    gameId !== null ||
+    pathname === accountSocketPath() ||
+    pathname === ROOMS_CALL_PATH ||
+    isAccountPath(pathname)
+  if (!known) return serveMiss(asked, env)
+  const request = await arrived(asked)
+  // No room is reached while people move to their account ids; sockets retry until it is over.
+  if ((await moveState(env.SHARED)).paused) return paused()
   if (gameId !== null) return serveGameSocket(request, gameId, env)
   if (pathname === accountSocketPath()) return serveAccountSocket(request, env)
   if (pathname === ROOMS_CALL_PATH) return serveGameCall(request, env, undefined, waitUntil)
-  if (isAccountPath(pathname)) return serveAccount(request, env)
-  return serveMiss(request, env)
+  return serveAccount(request, env)
 }
 
 /** Each route by its name in `WORKER_ROUTES`. */

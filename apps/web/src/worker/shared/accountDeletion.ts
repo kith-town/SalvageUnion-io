@@ -7,7 +7,8 @@
  *     passes on if they held it, and a Game left with nobody ends (its channel binding too).
  *     Their Games are those their account room noted and those the shared
  *     database's memberships name, so a Game whose rows never landed is found.
- *  3. Their account room is wiped: their Shelf, solo table and tray.
+ *  3. Their account room is wiped: their Shelf, solo table and tray; so is the
+ *     room they had before the move to account ids.
  *  4. What the shared database holds of theirs goes, in one batch: public
  *     sheets, Homebrew (and its reports and moderation), crew patterns,
  *     memberships, totals, their reports of others' patterns, their solo
@@ -33,10 +34,11 @@ export type AccountDeletionDeps = {
   game(gameId: string): Pick<GameRoomStub, 'forget' | 'republish'> & {
     act(actor: string, name: 'units', args: never): Promise<GameActAnswer<unknown>>
   }
-  account(discordId: string): {
+  account(person: string): {
     gameIds(): Promise<string[]>
     exportFor(actor: string): Promise<{ pilots: unknown[] } | null>
     forget(actor: string): Promise<void>
+    retire(): Promise<void>
   }
   /** Kith's gateway (`wrangler.jsonc` `KITH`); unbound, there is nothing of theirs there to take. */
   kith?: KithBinding | undefined
@@ -47,18 +49,18 @@ export type AccountDeletionDeps = {
 /** What Kith.town may call their pilots: those on their Shelf and in each Game. */
 async function kithNamesOf(
   deps: AccountDeletionDeps,
-  discordId: string,
+  person: string,
   gameIds: readonly string[]
 ): Promise<string[]> {
   const [shelf, ...crews] = await Promise.all([
-    deps.account(discordId).exportFor(discordId),
-    ...gameIds.map(gameId => deps.game(gameId).act(discordId, 'units', undefined as never))
+    deps.account(person).exportFor(person),
+    ...gameIds.map(gameId => deps.game(gameId).act(person, 'units', undefined as never))
   ])
   // A Game that no longer counts them in answers no units: it holds no pilot of theirs.
   const inGames = crews.flatMap(answer =>
     answer.ok && Array.isArray(answer.value)
       ? (answer.value as { kind: string; ownerId?: string; body: unknown }[])
-          .filter(unit => unit.kind === 'pilot' && unit.ownerId === discordId)
+          .filter(unit => unit.kind === 'pilot' && unit.ownerId === person)
           .map(unit => unit.body)
       : []
   )
@@ -70,19 +72,19 @@ async function kithNamesOf(
  * `{ errorMessage }` the app says when a step failed.
  */
 export async function deleteRoomAccount(
-  who: Pick<Identity, 'accountId' | 'discordId'>,
+  who: Pick<Identity, 'accountId' | 'discordId' | 'person'>,
   deps: AccountDeletionDeps
 ): Promise<Response | null> {
   const { db } = deps
-  const { discordId } = who
+  const { discordId, person } = who
   try {
-    const account = deps.account(discordId)
-    const gameIds = await playerGameIds(db, discordId, await account.gameIds())
-    const names = deps.kith === undefined ? [] : await kithNamesOf(deps, discordId, gameIds)
+    const account = deps.account(person)
+    const gameIds = await playerGameIds(db, person, await account.gameIds())
+    const names = deps.kith === undefined ? [] : await kithNamesOf(deps, person, gameIds)
     await takeOffKith(deps.kith, discordId, names)
     for (const gameId of gameIds) {
       const room = deps.game(gameId)
-      await room.forget(discordId)
+      await room.forget(person)
       // The Game's rows follow now, so nothing below races its publish: a
       // Game that ended has dropped its own row, and its channel goes with it.
       await room.republish()
@@ -94,22 +96,29 @@ export async function deleteRoomAccount(
         .run()
     }
 
-    await account.forget(discordId)
+    await account.forget(person)
+    // Their room from before the move to account ids, kept until now (`./personMove.ts`).
+    const before = await db
+      .prepare('select old_id from person_ids where person_id = ?1')
+      .bind(person)
+      .all<{ old_id: string }>()
+    for (const { old_id } of before.results) await deps.account(old_id).retire()
 
     await db.batch([
-      ...homebrewShelf(db).forget(discordId),
-      db.prepare('delete from crew_patterns where owner_id = ?1').bind(discordId),
+      ...homebrewShelf(db).forget(person),
+      db.prepare('delete from crew_patterns where owner_id = ?1').bind(person),
       db
         .prepare('delete from public_sheets where owner_id = ?1 or room = ?2')
-        .bind(discordId, `account:${discordId}`),
-      db.prepare('delete from memberships where discord_id = ?1').bind(discordId),
-      db.prepare('delete from kith_provisions where discord_id = ?1').bind(discordId),
-      db.prepare('delete from kith_adoptions where discord_id = ?1').bind(discordId),
-      db.prepare('delete from kith_seat_asks where discord_id = ?1').bind(discordId),
-      db.prepare('delete from account_totals where discord_id = ?1').bind(discordId),
+        .bind(person, `account:${person}`),
+      db.prepare('delete from memberships where discord_id = ?1').bind(person),
+      db.prepare('delete from kith_provisions where discord_id = ?1').bind(person),
+      db.prepare('delete from kith_adoptions where discord_id = ?1').bind(person),
+      db.prepare('delete from kith_seat_asks where discord_id = ?1').bind(person),
+      db.prepare('delete from account_totals where discord_id = ?1').bind(person),
       db
         .prepare('delete from channel_bindings where game_id is null and bound_by = ?1')
-        .bind(discordId),
+        .bind(person),
+      db.prepare('delete from person_ids where person_id = ?1').bind(person),
       // `discord:` as the Worker and the bot write it; `user:` as older site feedback was filed.
       db
         .prepare('delete from feedback where sender in (?1, ?2)')

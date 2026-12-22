@@ -35,7 +35,6 @@ import { FEEDBACK_REFUSAL, FEEDBACK_THANKS } from 'game-domain/feedback'
 import type { LogEntry } from '../rooms/game/log'
 import type { BotRooms } from './botSheets'
 import { mine, sheet, shownName } from './botSheets'
-import { accountByDiscordId } from './shared/accounts'
 import {
   bindChannel,
   bindingBy,
@@ -46,6 +45,7 @@ import {
 import type { SharedDb } from './shared/db'
 import { acceptFeedback } from './shared/feedback'
 import { gamesOf, membershipOf } from './shared/games'
+import { discordPerson, moveState } from './shared/people'
 import { bumpUsage, touchGuild } from './shared/signals'
 
 type GatewayEnv = { SHARED?: SharedDb }
@@ -57,16 +57,16 @@ async function me(
   rooms: BotRooms | undefined,
   discordId: string
 ): Promise<BotFailure | BotSuccess<MeResult>> {
-  const account = await accountByDiscordId(db, discordId)
+  const { account, person } = await discordPerson(db, discordId)
   if (account === null) return botDenial('unlinked')
   return {
     ok: true,
     user: {
       userId: account.account_id,
-      displayName: await shownName(rooms, discordId, account),
+      displayName: await shownName(rooms, person, account),
       avatarUrl: account.avatar_url
     },
-    games: await gamesOf(db, discordId)
+    games: await gamesOf(db, person)
   }
 }
 
@@ -74,9 +74,9 @@ async function games(
   db: SharedDb,
   discordId: string
 ): Promise<BotFailure | BotSuccess<GamesResult>> {
-  const account = await accountByDiscordId(db, discordId)
+  const { account, person } = await discordPerson(db, discordId)
   if (account === null) return botDenial('unlinked')
-  return { ok: true, games: await gamesOf(db, discordId) }
+  return { ok: true, games: await gamesOf(db, person) }
 }
 
 async function usage(db: SharedDb, args: BotUsageArgs): Promise<BotUsageResult> {
@@ -104,10 +104,10 @@ async function feedback(db: SharedDb, args: BotFeedbackArgs): Promise<BotFeedbac
  * The Game a `/su bind` option names among the account's own: the id the
  * autocomplete sends, or a name typed by hand (any case); null for neither.
  */
-async function callerGame(db: SharedDb, discordId: string, raw: string): Promise<string | null> {
+async function callerGame(db: SharedDb, person: string, raw: string): Promise<string | null> {
   const text = raw.trim()
-  if ((await membershipOf(db, text, discordId)) !== null) return text
-  const named = (await gamesOf(db, discordId)).find(
+  if ((await membershipOf(db, text, person)) !== null) return text
+  const named = (await gamesOf(db, person)).find(
     game => game.name.trim().toLowerCase() === text.toLowerCase()
   )
   return named?.gameId ?? null
@@ -122,16 +122,16 @@ async function bind(
   db: SharedDb,
   args: BindChannelArgs
 ): Promise<BotFailure | BotSuccess<BindChannelResult>> {
-  const account = await accountByDiscordId(db, args.discordId)
+  const { account, person } = await discordPerson(db, args.discordId)
   if (account === null) return botDenial('unlinked')
   const channelId = args.channelId.trim()
   if (channelId.length === 0) return botDenial('not-found', CHANNEL_NOT_FOUND)
   let gameId: string | null = null
   if (args.game !== undefined && args.game.trim().length > 0) {
-    gameId = await callerGame(db, args.discordId, args.game)
+    gameId = await callerGame(db, person, args.game)
     if (gameId === null) return botDenial('not-found', GAME_NOT_FOUND)
   }
-  return bindChannel(db, args.discordId, {
+  return bindChannel(db, person, {
     channelId,
     gameId,
     channelName: args.channelName ?? null,
@@ -150,9 +150,9 @@ async function unbind(
   db: SharedDb,
   args: UnbindChannelArgs
 ): Promise<BotFailure | BotSuccess<UnbindChannelResult>> {
-  const account = await accountByDiscordId(db, args.discordId)
+  const { account, person } = await discordPerson(db, args.discordId)
   if (account === null) return botDenial('unlinked')
-  return unbindChannel(db, args.discordId, args.channelId.trim(), manageChannelsOf(args))
+  return unbindChannel(db, person, args.channelId.trim(), manageChannelsOf(args))
 }
 
 /** A Game room's one act the bot causes (`GameRoom.act`): a member's roll, onto the log. */
@@ -187,12 +187,12 @@ async function logRoll(
   const binding = await bindingBy(db, 'channel', String(args.channelId))
   const gameId = binding?.game_id ?? null
   if (gameId === null) return none
-  const discordId = String(args.discordId)
-  if ((await membershipOf(db, gameId, discordId)) === null) return none
-  const name = await shownName(rooms, discordId, await accountByDiscordId(db, discordId))
+  const { account, person } = await discordPerson(db, String(args.discordId))
+  if ((await membershipOf(db, gameId, person)) === null) return none
+  const name = await shownName(rooms, person, account)
   const outcome = typeof args.outcome === 'string' ? args.outcome.slice(0, ROLL_OUTCOME_MAX) : ''
   const description = [name, tableName, rolls.join(', '), ...(outcome ? [outcome] : [])].join(' · ')
-  const answer = await log(gameId).act(discordId, 'changeLog.appendChangeLog', {
+  const answer = await log(gameId).act(person, 'changeLog.appendChangeLog', {
     entries: [
       {
         entityType: 'game',
@@ -269,15 +269,17 @@ function workerRooms(): BotRooms {
     { getByName(name: string): unknown }
   >
   return {
-    account: discordId => named.AccountRoom.getByName(discordId) as ReturnType<BotRooms['account']>,
+    account: person => named.AccountRoom.getByName(person) as ReturnType<BotRooms['account']>,
     game: gameId => named.GameRoom.getByName(gameId) as ReturnType<BotRooms['game']>
   }
 }
 
 /** @public Loaded by workerd: the bot's binding names it as its `entrypoint`. */
 export class BotGateway extends WorkerEntrypoint<GatewayEnv> {
-  answer(op: BotOpName, args: Record<string, unknown>): Promise<BotAnswer | null> {
+  async answer(op: BotOpName, args: Record<string, unknown>): Promise<BotAnswer | null> {
     const rooms = workerRooms()
+    // While people move to their account ids, the bot says the site is unavailable.
+    if (this.env.SHARED && (await moveState(this.env.SHARED)).paused) return null
     return answerBot(
       this.env.SHARED,
       op,

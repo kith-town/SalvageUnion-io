@@ -1,7 +1,7 @@
 /**
  * Reads and writes against the site Worker's JSON routes (`worker/sharedRoutes.ts`):
  * what crosses rooms, which no one room's socket serves. Each answer is
- * `{ value }`, or `{ refusal }` with a 4xx.
+ * `{ value }`, or `{ refusal }` with a 4xx (or a 503, while saving is paused).
  *
  * `useWorkerRead` stands in for `useQuery`: undefined while it loads, then the
  * value, kept per address for every screen that asks. A write refreshes the
@@ -28,7 +28,9 @@ function subscribe(listener: () => void): () => void {
 async function answerOf(res: Response): Promise<unknown> {
   const body = (await res.json().catch(() => null)) as { value?: unknown; refusal?: unknown } | null
   if (res.ok) return body?.value ?? null
-  if (res.status < 500 && typeof body?.refusal === 'string') throw new RoomDeclined(body.refusal)
+  // A 503 with one is saving paused; any other server error is not the player's to read.
+  if ((res.status < 500 || res.status === 503) && typeof body?.refusal === 'string')
+    throw new RoomDeclined(body.refusal)
   throw new Error(`${res.url || 'A Worker route'} answered ${res.status}`)
 }
 

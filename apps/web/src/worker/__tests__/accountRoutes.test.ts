@@ -21,7 +21,7 @@ import { bumpUsage } from '../shared/signals'
  */
 
 const ORIGIN = 'https://salvageunion.io'
-const PLAYER: Identity = { accountId: 'u-1', discordId: 'd-1', admin: false }
+const PLAYER: Identity = { accountId: 'u-1', discordId: 'd-1', person: 'd-1', admin: false }
 const ADMIN: Identity = { ...PLAYER, admin: true }
 
 const namespaces = exports as Record<string, unknown>

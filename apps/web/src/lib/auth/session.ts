@@ -100,7 +100,7 @@ export function useSession(): AuthState {
 }
 
 /**
- * Who the rooms name the signed-in player as (their Discord id), `null`
+ * Who the rooms name the signed-in player as (their account's id), `null`
  * until the session is answered or once signed out. Under the rooms it is
  * the id a member, a seat or a unit's owner is compared with.
  */

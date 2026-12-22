@@ -33,6 +33,13 @@ describe('what a player is told when an assignment leaves them', () => {
     expect(assignmentNotices([held('u-me')], [held(null)], null)).toEqual([])
   })
 
+  test('nothing when the same holder goes by their account id now, whichever name the page knows', () => {
+    const [before, now] = [[held('111111111111111111')], [held('a-me')]]
+    expect(assignmentNotices(before, now, 'a-me')).toEqual([])
+    expect(assignmentNotices(before, now, '111111111111111111')).toEqual([])
+    expect(assignmentNotices(before, [held(null)], '111111111111111111')).toHaveLength(1)
+  })
+
   test('nothing for one they handed back themselves', () => {
     handedBack('p1')
     expect(assignmentNotices([held('u-me')], [held(null)], 'u-me')).toEqual([])
