@@ -199,7 +199,7 @@ export const playGamesCopy = messages({
   removedAndReset:
     'Removed {name} from {game}. There is a new invite link; the old one no longer works.',
   removedNotReset:
-    'Removed {name} from {game}, but no new invite link was made. Use New link to stop the old one working.',
+    'Removed {name} from {game}, but no new invite link was made. Use New link on the Crew tab to stop the old one working.',
   remove: 'Remove',
   couldNotLeave: 'That did not work. Try again.',
   mediator: 'Mediator',
@@ -317,5 +317,8 @@ export const playGamesCopy = messages({
   tabCrew: 'Crew',
   tabTable: 'Table',
   tableForPlayers:
-    'What the Mediator asks of the crew lands here. Downtime and play happen in Play.'
+    'What the Mediator asks of the crew lands here. Downtime and play happen in Play.',
+  noProposalsWaiting: 'No proposals waiting.',
+  discordChannelMenu: 'Discord channel…',
+  channelIsOptional: 'Optional: also posts rolls there'
 })

@@ -23,9 +23,11 @@ import { routeInApp } from '../../lib/appBase'
 
 type AppLinkProps = Omit<ComponentPropsWithRef<'a'>, 'href'> & {
   href: string
+  /** False for another view of the page you are on (a sheet's tabs): the scroll stays where it is. */
+  resetScroll?: boolean
 }
 
-export function AppLink({ href, children, ref, ...rest }: AppLinkProps) {
+export function AppLink({ href, children, ref, resetScroll = true, ...rest }: AppLinkProps) {
   const router = useRouter({ warn: false })
 
   if (!router) {
@@ -44,6 +46,7 @@ export function AppLink({ href, children, ref, ...rest }: AppLinkProps) {
     <Link
       ref={ref}
       to={path as LinkProps['to']}
+      resetScroll={resetScroll}
       {...(query === '' ? {} : { search: router.options.parseSearch(query) as never })}
       {...(hash === '' ? {} : { hash })}
       {...rest}
@@ -69,7 +72,7 @@ function splitHref(href: string): { path: string; query: string; hash: string } 
  * app's base routes in place through `AppLink`; any other (a reference page)
  * is a plain anchor, a document load.
  */
-export function SiteLink({ href, ...rest }: AppLinkProps) {
+export function SiteLink({ href, ...rest }: Omit<AppLinkProps, 'resetScroll'>) {
   const query = href.search(/[?#]/)
   const path = query === -1 ? href : href.slice(0, query)
   const route = routeInApp(path)

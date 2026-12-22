@@ -72,7 +72,7 @@ export function GameBand({
   actions,
   session,
   scene = '',
-  tabs
+  doorsOnRail = false
 }: {
   gameId: string | null
   /** The Game's name; "Game" while it loads. */
@@ -86,11 +86,10 @@ export function GameBand({
   /** The Scene conditions that are on, by name; empty with none (r4 A11). */
   scene?: string
   /**
-   * The page's tab row (`GameTabs`). With it the tabs take the title's line,
-   * right of the name, and the doors ride the area rail, as a sheet's acts do.
-   * On a phone they are the band's first row.
+   * The doors ride the area rail, as a sheet's acts do, and the name has its
+   * line to itself: the Game's own page. On a phone they are the band's first row.
    */
-  tabs?: ReactNode
+  doorsOnRail?: boolean
 }) {
   const mediates = mediator && gameId !== null
   const live = session?.live === true
@@ -114,6 +113,7 @@ export function GameBand({
             href={mediatePath(gameId)}
             variant="primary"
             size="compact"
+            data-rail-door=""
             aria-describedby={`${gameId}-session-state`}
           >
             {playGamesCopy('mediate')}
@@ -151,17 +151,16 @@ export function GameBand({
       titleLabel={mediates ? name : undefined}
       asideAt="controls"
       aside={
-        tabs ??
-        (shown ? (
+        !doorsOnRail && shown ? (
           // One row of doors, the session's state under the whole row (r7 C12).
           <span style={DOOR}>
             <Cluster gap={8}>{acts}</Cluster>
             {state}
           </span>
-        ) : undefined)
+        ) : undefined
       }
       corner={
-        tabs !== undefined && shown ? (
+        doorsOnRail && shown ? (
           // The state leads the line, where it reads before the doors it explains.
           <RailActs>
             {state}

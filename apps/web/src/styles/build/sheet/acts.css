@@ -68,6 +68,20 @@
   }
 }
 
+/* A Game page's one door (Mediate, or a player's Open table): filled, so it
+   reads as the way in and not as one more link of the rail. */
+.su-rail-acts .su-btn[data-rail-door] {
+  background: var(--color-ink);
+  border-radius: var(--radius-card);
+  color: var(--color-paper);
+  margin-inline: var(--space-4);
+}
+
+/* Last on the line, its edge is the page's, where a link's words end. */
+.su-rail-acts .su-btn[data-rail-door]:last-child {
+  margin-inline-end: var(--space-12);
+}
+
 /* Edit's own chips (TL, Change Chassis), ahead of the acts on the rail. */
 .su-rail-acts__edit {
   align-items: center;

@@ -21,9 +21,9 @@
  *     Your prep (`MediatorPrep`): what the Training Bay keeps ready, and the
  *     way there.
  *     Downtime runs in the Cockpit, not here. The Mediator's too: the
- *     Invite link (on show, with copy, share and reset). **Every member**
- *     again: Safety (`GameSafety`: the Stop Sign, whose banner heads the
- *     page while it is up).
+ *     Invite link (on show, with copy, share and reset), on Crew, and on
+ *     Overview too until somebody has joined. **Every member** again, in
+ *     the sidebar: Safety (`GameSafety`: the Stop Sign).
  *  2. A small sidebar: The Game (`TheGame`), the table's people as small
  *     cards, with the Mediator's Hand over, which the server refuses anyone
  *     else (`requireMediator`). On a phone it drops below the main column.
@@ -84,8 +84,6 @@ type GameHubProps = {
   tab?: GameTab
 }
 
-/** The Stop Sign's banner leads the page: the sections start a block's gap under it. */
-
 /** Play's hub, where your Games are listed. */
 const PLAY_HUB = '/campaigns/'
 
@@ -127,7 +125,13 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
   // The record leads Overview when there is one: the column shows once that is
   // known, so it never lands on top of a crew already drawn.
   const record = useTableRead('changeLog.events', { gameId })
-  const settled = useSettled(tab !== 'overview' || record !== undefined)
+  // Whether anybody has joined decides if the invite is on Overview: known before it is drawn.
+  const members = useTableRead('games.members', { gameId })
+  const alone = members !== undefined && members.length < 2
+  const settled = useSettled(
+    tab === 'table' ||
+      ((tab !== 'overview' || record !== undefined) && (!game.mediator || members !== undefined))
+  )
 
   const crew = (
     <GameRoster
@@ -168,13 +172,20 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
               <GameKith gameId={gameId} mediator={game.mediator} kith={kith} />
               {/* Renders nothing until the Mediator has asked something. */}
               <ProposalInbox gameId={gameId} />
+              {/* A new table's first need, until somebody has joined: then it is on Crew. */}
+              {alone && invite}
               {/* The crew manifest: what the table is made of. */}
               {crew}
               {/* The table's record, outside Play: nothing until the Game has been played. */}
               <LastSession gameId={gameId} place="after" />
             </>
           )}
-          {tab === 'crew' && crew}
+          {tab === 'crew' && (
+            <>
+              {crew}
+              {invite}
+            </>
+          )}
           {tab === 'table' && (
             <>
               {/* The table runner's door to this Game's Prep (ADR-067 §3); a
@@ -184,15 +195,17 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
               ) : (
                 <Text>{playGamesCopy('tableForPlayers')}</Text>
               )}
-              <ProposalInbox gameId={gameId} />
+              <ProposalInbox
+                gameId={gameId}
+                // A Mediator reads the same of the ones they sent, below.
+                empty={game.mediator ? null : <Text>{playGamesCopy('noProposalsWaiting')}</Text>}
+              />
               {/* `ops.sent` is the Mediator's alone (`requireMediator`). */}
               {game.mediator && <ProposalsSent gameId={gameId} />}
             </>
           )}
         </div>,
         <div key="rail" slot="rail" style={HUB_SIDEBAR}>
-          {/* First in the rail on every tab, as on every Kith.town site. */}
-          {invite}
           <TheGame
             gameId={gameId}
             viewerId={viewerId}
@@ -244,7 +257,7 @@ export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
     if (gameName) writeLastGame({ id: gameId, name: gameName, mediator: mediates }, localStore())
   }, [gameId, gameName, mediates])
   // Until it answers, what the Games' list or this browser says of it, so the
-  // band is drawn whole at once: its name, its tabs and its doors.
+  // page's top is drawn whole at once: its name, its doors and its tabs.
   const listed = useGamesQuery('games.listMine', {})?.find(g => g._id === gameId)
   const [last] = useState(() => readLastGame(localStore()))
   const known = game ?? listed ?? (last?.id === gameId ? last : undefined)
@@ -259,7 +272,7 @@ export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
           gameId={gameId}
           name={game === null ? playGamesCopy('notYourCampaign') : (shown?.name ?? 'Campaign')}
           mediator={shown?.mediator}
-          tabs={shown ? <GameTabs gameId={gameId} tab={tab} /> : undefined}
+          doorsOnRail={shown !== undefined}
           actions={
             shown ? (
               <LaunchPlay
@@ -277,6 +290,8 @@ export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
         />
       }
     >
+      {/* On the sections it switches, drawn before they answer. */}
+      {shown && <GameTabs gameId={gameId} tab={tab} />}
       {game === undefined ? (
         <Pending label={playGamesCopy('thisGame')} />
       ) : game === null ? (

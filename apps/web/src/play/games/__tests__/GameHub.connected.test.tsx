@@ -54,6 +54,8 @@ const serverMocks = await installServerMocks({
       kithReads += 1
       return kithSide
     }
+    // The Discord servers a Mediator could bind a channel of: none.
+    if (name === 'channelBindings.places') return { servers: [] }
     mutations.push({ name, args })
     // A Kith write answers with the Game's Kith side as it now stands.
     if (name === 'kith.link' || name === 'kith.answer' || name === 'kith.hide') return kithSide
@@ -63,12 +65,24 @@ const serverMocks = await installServerMocks({
   // `AppLink` renders this `Link`: a plain anchor carrying its props.
   also: {
     '@tanstack/react-router': () => ({
-      Link: ({ children, to, ...rest }: { children: ReactNode; to: string }) =>
-        createElement('a', { href: to, ...rest }, children),
+      Link: ({
+        children,
+        to,
+        search = '',
+        resetScroll: _resetScroll,
+        ...rest
+      }: {
+        children: ReactNode
+        to: string
+        search?: string
+        resetScroll?: boolean
+      }) => createElement('a', { href: `${to}${search}`, ...rest }, children),
       useNavigate: () => async (opts: unknown) => {
         navigations.push(opts)
       },
       useRouter: () => ({
+        // The address's query as it stands, for the `Link` above to write back.
+        options: { parseSearch: (query: string) => query },
         navigate: async (opts: unknown) => {
           navigations.push(opts)
         }
@@ -788,36 +802,54 @@ describe('the Discord channel on the Campaign page', () => {
     })
   }
 
-  test('a player reads who connects one; no control that could only say no', async () => {
+  test('a player is told nothing of it: a Campaign needs no Discord', async () => {
     await renderLive()
-    const sidebar = within(theRail())
-    expect(sidebar.getByText('Discord channel')).toBeTruthy()
-    expect(sidebar.getByText('None bound: the Mediator connects one')).toBeTruthy()
-    expect(sidebar.queryByRole('button', { name: /Discord/ })).toBeNull()
+    expect(within(theRail()).queryAllByText('Discord channel')).toHaveLength(0)
+    await openGameMenu()
+    expect(screen.queryByRole('menuitem', { name: /Discord/ })).toBeNull()
   })
 
-  test('a player is offered no control (ADR-068 §6)', async () => {
-    await renderLive({ 'games.get': GAME })
-    const sidebar = within(theRail())
-    expect(sidebar.getByText('None bound: the Mediator connects one')).toBeTruthy()
-    expect(sidebar.queryByRole('button', { name: /Discord/ })).toBeNull()
+  test('the Mediator’s set-up waits in the ⋯ menu, said to be optional, and nowhere on the page', async () => {
+    await renderLive({ 'games.get': { ...GAME, mediator: true } })
+    expect(within(theRail()).queryAllByText('Discord channel')).toHaveLength(0)
+    await openGameMenu()
+    const row = screen.getByRole('menuitem', { name: /Discord channel…/ })
+    expect(row.textContent).toContain('Optional')
+    await act(async () => {
+      fireEvent.click(row)
+    })
+    expect(screen.getByRole('dialog', { name: /Discord channel/ })).toBeTruthy()
   })
 
-  test('the Mediator is offered Set up there, and only there (r8 C4)', async () => {
+  test('a dropped connection shuts its dialog, and coming back does not open it', async () => {
+    answer(answers({ 'games.get': { ...GAME, mediator: true } }))
+    const at = (status: 'live' | 'offline') => (
+      <SyncContext.Provider value={{ status, canWrite: status === 'live', outdated: false }}>
+        <GameHub gameId="g1" />
+      </SyncContext.Provider>
+    )
+    const page = await act(async () => render(at('live')))
+    await openGameMenu()
+    await act(async () => {
+      fireEvent.click(screen.getByRole('menuitem', { name: /Discord channel…/ }))
+    })
+    const shown = () => screen.queryAllByRole('dialog', { name: /Discord channel/ }).length
+    expect(shown()).toBe(1)
+    await act(async () => page.rerender(at('offline')))
+    expect(shown()).toBe(0)
+    await act(async () => page.rerender(at('live')))
+    expect(shown()).toBe(0)
+  })
+
+  test('once one is bound the menu says where rolls post', async () => {
     await renderLive({
       'games.get': { ...GAME, mediator: true },
-      'games.members': [
-        { userId: 'u1', displayName: 'Ash', mediator: true, joinedAt: 1 },
-        { userId: 'u2', displayName: 'Beefcake', mediator: false, joinedAt: 2 }
-      ]
+      'channelBindings.current': { channelName: 'salvage-run', boundAt: 1, own: false }
     })
-    const sidebar = within(theRail())
-    expect(sidebar.getByText('None bound: rolls stay at the table')).toBeTruthy()
-    expect(sidebar.getAllByRole('button', { name: /Discord channel/ }).length).toBe(1)
     await openGameMenu()
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Campaign settings…' }))
-    const settings = within(screen.getByRole('alertdialog', { name: 'Campaign settings' }))
-    expect(settings.queryByText('Discord channel')).toBeNull()
+    expect(screen.getByRole('menuitem', { name: /Discord channel…/ }).textContent).toContain(
+      '#salvage-run'
+    )
   })
 })
 
@@ -910,10 +942,55 @@ describe('who plays whom', () => {
 })
 
 describe('the Mediator before they have proposed anything', () => {
-  test('has no empty Proposals you sent', async () => {
-    await renderHub({ 'games.get': { ...GAME, mediator: true }, 'ops.sent': [] })
+  test('has no empty Proposals you sent, only a line that none waits', async () => {
+    await renderHub({ 'games.get': { ...GAME, mediator: true }, 'ops.sent': [] }, 'table')
     expect(screen.getByRole('link', { name: 'Mediate' })).toBeTruthy()
     expect(heading('Proposals you sent')).toBeNull()
+    expect(screen.getAllByText('No proposals waiting.')).toHaveLength(1)
+  })
+
+  test('with more sent than were read, it is not said that none waits', async () => {
+    const answered = Array.from({ length: 20 }, (_, i) => ({
+      _id: `c${i}`,
+      entityId: 'p1',
+      entityType: 'pilot',
+      targetName: 'Judge',
+      field: 'currentHP',
+      after: 4,
+      reason: null,
+      state: 'accepted',
+      ts: i + 1,
+      mine: true,
+      actorName: null
+    }))
+    const reads = {
+      'games.get': { ...GAME, mediator: true },
+      'changeLog.events': [
+        { _id: 'e1', kind: 'session', session: 'start', ts: 500 },
+        { _id: 'e2', kind: 'session', session: 'end', ts: 1_000 }
+      ]
+    }
+    await renderHub({ ...reads, 'ops.sent': answered }, 'table')
+    expect(heading('Proposals you sent')).toBeNull()
+    expect(screen.queryAllByText('No proposals waiting.')).toHaveLength(0)
+    cleanup()
+    await renderHub({ ...reads, 'ops.sent': answered.slice(1) }, 'table')
+    expect(screen.queryAllByText('No proposals waiting.')).toHaveLength(1)
+  })
+
+  test('one waiting for their own answer is never said not to be', async () => {
+    await renderHub(
+      {
+        'games.get': { ...GAME, mediator: true },
+        'ops.sent': [],
+        'ops.pending': [
+          { _id: 'c1', entityType: 'pilot', field: 'currentHP', after: 3, reason: null }
+        ]
+      },
+      'table'
+    )
+    expect(heading('Awaiting your answer')).toBeTruthy()
+    expect(screen.queryAllByText('No proposals waiting.')).toHaveLength(0)
   })
 })
 
@@ -1460,9 +1537,12 @@ describe('Kith (ADR-070)', () => {
   })
 })
 
-describe('the tabs on the band (the Kith Framework family’s campaign layout)', () => {
-  test('Overview, Crew and Table sit on the band, the open one marked, each its own address', async () => {
+describe('the tabs under the band (the Kith Framework family’s campaign layout)', () => {
+  test('Overview, Crew and Table sit under the band, the open one marked, each its own address', async () => {
     await renderHub({}, 'crew')
+    expect(
+      screen.getByRole('navigation', { name: 'This Campaign' }).closest('.su-chapter-band')
+    ).toBeNull()
     const row = within(screen.getByRole('navigation', { name: 'This Campaign' }))
     const links = row.getAllByRole('link')
     expect(links.map(link => link.textContent)).toEqual(['Overview', 'Crew', 'Table'])
@@ -1477,13 +1557,26 @@ describe('the tabs on the band (the Kith Framework family’s campaign layout)',
   test('a player’s Table says what lands there, with no Prep and no proposals sent', async () => {
     await renderHub({}, 'table')
     expect(screen.getByText(/What the Mediator asks of the crew lands here/)).toBeTruthy()
+    expect(screen.getByText('No proposals waiting.')).toBeTruthy()
     expect(heading('Prep')).toBeNull()
     expect(heading('Proposals you sent')).toBeNull()
   })
 
-  test('the crew and the Mediator’s invite are on Overview, where a new Campaign lands, and on Crew', async () => {
-    await renderHub({ 'games.get': { ...GAME, mediator: true } })
+  test('the invite is on Overview until somebody has joined, and always on Crew', async () => {
+    const mediates = { 'games.get': { ...GAME, mediator: true } }
+    const alone = {
+      ...mediates,
+      'games.members': [{ userId: 'u1', displayName: 'Ash', mediator: true, joinedAt: 1 }]
+    }
+    await renderHub(alone)
     expect(heading('Crew')).toBeTruthy()
+    expect(heading('Invite link')).toBeTruthy()
+    cleanup()
+    await renderHub(mediates)
+    expect(heading('Crew')).toBeTruthy()
+    expect(heading('Invite link')).toBeNull()
+    cleanup()
+    await renderHub(mediates, 'crew')
     expect(heading('Invite link')).toBeTruthy()
   })
 })
