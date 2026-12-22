@@ -4,16 +4,15 @@
  * column so all three read the same table.
  *
  * It reads the table live — the seats (`crew.vitals`, `seats.forGame`, in
- * `games.members` join order), the primary crawler (`useGameListing`;
- * the Mediator's store holds it, so its box is live), the Game's Downtime
+ * `games.members` join order), the primary crawler (`useGameListing`; the
+ * Mediator's store holds it, so its box is live), the Game's Downtime
  * (`usePlayDowntime`, as the Mediator), the tray (`mediator.npcs`, through
- * `useTableRead`, so the Game room serves it once it feeds the replica), the saved
- * patterns the picker may field, the proposals sent, the alerts, the
- * Game's rolls, its Scene's conditions (`useScene`) and the area being
- * salvaged — and makes the writes the Mediator holds: the Opposition, a
+ * `useTableRead`), the saved patterns the picker may field, the proposals
+ * sent, the alerts, the Game's rolls, its Scene's conditions (`useScene`) and
+ * the area being salvaged — and makes the writes the Mediator holds: the Opposition, a
  * downed wreck's salvage into the crawler, the area, proposals (ADR-030 §4),
- * alerts and the Scene's conditions. It
- * writes nothing a player owns; a player's sheet is reached only by proposal.
+ * alerts and the Scene's conditions. It writes nothing a player owns: a
+ * player's sheet is reached only by proposal.
  *
  * A Morale roll is kept on the NPC (`lastMediatorRoll`) and goes on Play's
  * roll log (`recordPlayRoll`), which writes each to the Game's log and posts
@@ -68,8 +67,8 @@ import type { SalvageAreaView } from '../useSalvageArea'
 import { useSalvageArea } from '../useSalvageArea'
 import type { SceneState } from '../useScene'
 import { useScene } from '../useScene'
-import type { MediatorSeat } from './mediatorTable.model'
-import { mediatorSeats } from './mediatorTable.model'
+import type { MediatorSeat, Unseated } from './mediatorTable.model'
+import { mediatorSeats, unseatedMembers } from './mediatorTable.model'
 import type { TrayWrites } from './OppositionPicker'
 import type { SavedPattern, TrayNpc } from './opposition.model'
 import {
@@ -109,8 +108,9 @@ const FEED_ROLLS = 30
 export type PlayMediator = {
   gameId: string
   gameName: string
-  /** Every claimed seat, in join order. */
+  /** Every claimed seat, in join order, and who joined with no Pilot yet. */
   seats: MediatorSeat[]
+  unseated: Unseated[]
   /** The crew read, for Propose's targets and the seats' sheets. */
   crew: CrewVitals | null
   /** The Game's primary crawler, and whether the store holds it (may write it). */
@@ -499,6 +499,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
     gameId,
     gameName,
     seats: mediatorSeats(crew ?? null, seats ?? [], members ?? [], here),
+    unseated: unseatedMembers(crew ?? null, members ?? []),
     crew: crew ?? null,
     crawler,
     downtime,

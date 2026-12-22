@@ -164,4 +164,35 @@ describe("Field's edit state", () => {
     open()
     expect(container.querySelector('.su-field__box')).toBeNull()
   })
+
+  // A refused save leaves the old value: a paragraph must not have to be typed again.
+  test('opened again after a save that did not land, it holds what was typed', () => {
+    const saves: string[] = []
+    const field = (value: string) => (
+      <Field label="Callsign" value={value} multiline onSave={next => void saves.push(next)} />
+    )
+    const { rerender } = render(field('Roach-Boy'))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit callsign' }))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Ghost' } })
+    fireEvent.blur(screen.getByRole('textbox'))
+    expect(screen.getByRole('button', { name: 'Edit callsign' }).textContent).toBe('Roach-Boy')
+    fireEvent.click(screen.getByRole('button', { name: 'Edit callsign' }))
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('Ghost')
+    fireEvent.blur(screen.getByRole('textbox'))
+    // Refused because somebody else saved first: their words show, yours are still here.
+    rerender(field('Moth'))
+    expect(screen.getByRole('button', { name: 'Edit callsign' }).textContent).toBe('Moth')
+    fireEvent.click(screen.getByRole('button', { name: 'Edit callsign' }))
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Ghost')
+    // A look and away writes nothing over theirs, and keeps yours.
+    expect(saves).toEqual(['Ghost', 'Ghost'])
+    fireEvent.blur(screen.getByRole('textbox'))
+    expect(saves).toEqual(['Ghost', 'Ghost'])
+    fireEvent.click(screen.getByRole('button', { name: 'Edit callsign' }))
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Ghost')
+    // Escape lets them go.
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: 'Edit callsign' }))
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('Moth')
+  })
 })

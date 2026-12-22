@@ -88,7 +88,9 @@ export function SheetView({ kind, id }: SheetViewProps) {
   if (status === 'yours') {
     return (
       <SheetModeContext.Provider value={sheetMode}>
+        {/* Keyed: a field's unsaved words never follow the reader to the next sheet. */}
         <Sheet
+          key={id}
           kind={kind}
           id={id}
           others={others}

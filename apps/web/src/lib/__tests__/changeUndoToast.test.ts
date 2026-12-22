@@ -50,4 +50,21 @@ describe('one line a number', () => {
       minus.remove()
     }
   })
+
+  // The line is up before the answer: a refusal beside "HP 8 → 7 · Undo" would be two stories.
+  test('a change the server refuses takes its line down', async () => {
+    const { useUnits } = await import('../../replica/units')
+    const refused = (patch: object) =>
+      expect(
+        useUnits
+          .getState()
+          .update('pilot', 'gone', patch, { kind: 'manual', source: 'test' } as never)
+      ).rejects.toThrow()
+    changeUndoToast({ id: 'pilot:gone:currentHP', label: 'HP', from: 8, to: 7, undo: () => {} })
+    // Another number of the same Pilot is a change of its own.
+    await refused({ currentAP: 4 })
+    expect(open('pilot:gone:currentHP')).toHaveLength(1)
+    await refused({ currentHP: 7 })
+    expect(open('pilot:gone:currentHP')).toHaveLength(0)
+  })
 })

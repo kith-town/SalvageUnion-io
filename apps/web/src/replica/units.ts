@@ -57,6 +57,7 @@ import {
 } from './replica'
 import { requireWritable } from './sync'
 import type { CreateInput, EntityForType, EntityType } from './types'
+import { hearRefusal, wrote } from './unitWatch'
 import { noteWrite } from './unsaved'
 
 export type { ChangeMeta } from './provenance'
@@ -237,10 +238,7 @@ function inTurn<R>(ids: readonly string[], write: () => Promise<R>): Promise<R> 
 function track<R>(ids: readonly string[], write: Promise<R>): Promise<R> {
   // Unsaved until the room answers: leaving asks first, the sheet's sign reads it.
   const run = noteWrite(write)
-  const settled = run.then(
-    () => undefined,
-    () => undefined
-  )
+  const settled = run.catch(() => undefined)
   for (const id of ids) writing.set(id, settled)
   void settled.then(() => {
     for (const id of ids) if (writing.get(id) === settled) writing.delete(id)
@@ -307,13 +305,15 @@ async function updateNow<T extends EntityType>(
   // Merge and validate, send, then hold: a refused edit leaves the held
   // record exactly as it was.
   const updated = prepareUpdate(kindOf(type), before, id, patch)
+  let arrived = false
   if (type === 'softLink') {
     await sendLink('upsert', updated as unknown as SoftLink)
   } else if (before !== null) {
     const { op, move } = opOf(type, id, before, updated, patch, meta)
     await sendOp(type, (updated as ContainerFields).gameId ?? null, op, move)
+    arrived = move === undefined && arrivedSince(type, op)
   }
-  holdApplied(type, updated, undefined)
+  if (!arrived) holdApplied(type, updated, undefined)
 
   // A move takes along only the links whose other end is already where it
   // is going (ADR-037); the server pruned the rest in the same send.
@@ -328,8 +328,17 @@ async function updateNow<T extends EntityType>(
       dropAll(broken.map(l => ({ table: 'softLink' as const, id: l.id })))
     }
   }
-  return updated
+  return arrived ? (units.get(type, id) ?? updated) : updated
 }
+
+/**
+ * Whether the room's own copy of the op's unit came down while the op was out.
+ * It carries this change and any made meanwhile on another screen, so the copy
+ * built before sending is stale: held, the sheet would show old numbers, and
+ * the next press would write them over the new ones.
+ */
+const arrivedSince = (type: EntityType, op: OpInput): boolean =>
+  (headSeqOf(type, op.unitId) ?? null) !== op.baseSeq
 
 /** One transfer, made against the copies held when its turn comes (`inTurn`). */
 async function transferNow(ops: { updates?: TransferUpdate[] }, meta: ChangeMeta): Promise<void> {
@@ -367,7 +376,13 @@ async function transferNow(ops: { updates?: TransferUpdate[] }, meta: ChangeMeta
   await sendTransfer(sent)
 
   // Hold it as one change, each half knowing the others (`transferPartsOf`).
-  holdAll(prepared.map(pu => ({ table: pu.type, row: pu.record })))
+  holdAll(
+    prepared.flatMap((pu, at) => {
+      const { op, move } = sent[at] ?? {}
+      if (op !== undefined && move === undefined && arrivedSince(pu.type, op)) return []
+      return [{ table: pu.type, row: pu.record }]
+    })
+  )
   const parts: TransferPart[] = sent.map(({ unit, op }, at) => ({
     type: unit,
     id: op.unitId,
@@ -402,23 +417,6 @@ const madeTogether = new Map<string, TransferPart[]>()
  */
 export const transferPartsOf = (opId: string): readonly TransferPart[] =>
   madeTogether.get(opId) ?? []
-
-/** Who hears each write to a unit as it starts: its id. */
-const writeWatchers = new Set<(id: string) => void>()
-
-/**
- * Hear every write to a unit as it starts (`update`, `delete`), by the unit's
- * id: a notice that stands "until the next change to that sheet" leaves on it
- * (`undoToast`). Answers the way to stop hearing.
- */
-export function onUnitWrite(watch: (id: string) => void): () => void {
-  writeWatchers.add(watch)
-  return () => writeWatchers.delete(watch)
-}
-
-function wrote(id: string): void {
-  for (const watch of writeWatchers) watch(id)
-}
 
 export const units: UnitsApi = {
   hydrate: type => untilArrived(type).then(() => markArrived([type])),
@@ -463,12 +461,19 @@ export const units: UnitsApi = {
     meta: ChangeMeta
   ) {
     wrote(id)
-    return inTurn([id], () => updateNow(type, id, patch, meta))
+    return hearRefusal(
+      [{ id, patch }],
+      inTurn([id], () => updateNow(type, id, patch, meta))
+    )
   },
 
   async transfer(ops, meta) {
-    const ids = (ops.updates ?? []).map(u => u.id)
-    return inTurn(ids, () => transferNow(ops, meta))
+    const updates = ops.updates ?? []
+    const ids = updates.map(u => u.id)
+    return hearRefusal(
+      updates,
+      inTurn(ids, () => transferNow(ops, meta))
+    )
   },
 
   async updateCrawlerBay(crawlerId, bayRef, patch, index, meta) {

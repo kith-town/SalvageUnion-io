@@ -24,7 +24,7 @@ import { MOST_ACTION_TOASTS, toast } from '../../components/index'
 import { dismissChangeUndo } from '../../lib/changeUndoToast'
 import { stepBackOr } from '../../lib/sheetHistory'
 import { componentsCopy } from '../../messages/components'
-import { onUnitWrite } from '../../replica/units'
+import { onUnitWrite } from '../../replica/unitWatch'
 import { dismissRuleBreaks } from './ruleBreakToast.model'
 
 /** Sheets with a standing Undo line, by unit id. */

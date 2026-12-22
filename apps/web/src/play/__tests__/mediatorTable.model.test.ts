@@ -14,7 +14,8 @@ import {
   hereOf,
   mediatorSeats,
   seatDone,
-  seatStepLine
+  seatStepLine,
+  unseatedMembers
 } from '../mediator/mediatorTable.model'
 import { npcActions, npcKind } from '../mediator/npcActions.model'
 import { MEDIATOR_MEMBERS, MEDIATOR_SEATS, mediatorCrewAt, TABLE_HERE } from './mediatorFixture'
@@ -84,6 +85,28 @@ describe('mediatorSeats', () => {
 
   test('"3 of 4 here"', () => {
     expect(hereOf(seats)).toEqual({ here: 3, of: 4 })
+  })
+
+  test('who joined with no Pilot yet is named, but not whoever mediates', () => {
+    const member = (userId: string, joinedAt: number, displayName: string | null = userId) => ({
+      userId,
+      joinedAt,
+      displayName,
+      mediator: userId === 'u-gm'
+    })
+    const crew = mediatorCrewAt()
+    const owner = crew.pilots.find(p => p.ownerId !== null)?.ownerId ?? ''
+    const members = [
+      member('u-new', 9),
+      member('u-gm', 0),
+      member(owner, 1),
+      member('u-newer', 10, null)
+    ]
+    expect(unseatedMembers(crew, members)).toEqual([
+      { userId: 'u-new', name: 'u-new' },
+      { userId: 'u-newer', name: 'A player' }
+    ])
+    expect(unseatedMembers(null, [member('u-new', 9)])).toEqual([])
   })
 
   test('a player with two pilots counts once, here and done', () => {
