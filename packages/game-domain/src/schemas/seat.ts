@@ -4,7 +4,7 @@ import { z } from 'salvageunion-reference/zod'
  * The vocabulary of a pilot's seat, whose rows the rooms keep (`rooms/seats.ts`).
  *
  * A seat is a pilot's play state, in a Game (shared with the crew and saved on
- * the Game, [ADR-038](../../../../docs/adr/038-dashboard-game-surface.md) §2)
+ * the Game, [ADR-038](../../../../docs/architecture/table.md) §2)
  * or solo, on its owner's shelf (Play's solo screen).
  *
  * One seat per pilot, not per member: a member covering for an absent player

@@ -7,7 +7,7 @@ import { routesCopy } from '../../../messages/routes'
 
 /**
  * `/p/$kind/$appId` — one published sheet, readable with no account
- * ([ADR-032](../../../../docs/adr/032-public-read-only-sheets.md)).
+ * ([ADR-032](../../../../docs/architecture/sharing.md)).
  *
  * Addressed by the **app id**, not the row id, so the owner can build
  * this URL with no round trip and the Discord bot can build it from the `appId`

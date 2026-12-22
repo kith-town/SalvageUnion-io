@@ -16,7 +16,7 @@
  *
  * ## One account-free way to share
  *
- * The live public page ([ADR-032](../../../../../docs/adr/032-public-read-only-sheets.md))
+ * The live public page ([ADR-032](../../../../../docs/architecture/sharing.md))
  * is the only account-free way to share
  * ([ADR-036](../../../../../docs/ARCHITECTURE.md#decisions)): "Anyone with the
  * link", its link and a QR of it.
