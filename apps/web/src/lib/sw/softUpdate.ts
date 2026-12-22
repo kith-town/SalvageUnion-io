@@ -66,6 +66,13 @@ export type SoftUpdateRouter = { history: Pick<RouterHistory, 'block'> } & Pick<
 >
 
 /**
+ * How long a load may take to leave this page. Still here after it, the player
+ * chose to stay (a change was still saving, so the browser asked), and links
+ * work again.
+ */
+const LEAVING_MS = 3_000
+
+/**
  * Once `signal` is live, turns the next page change into a full load of that
  * page on the new build. `go` performs the load. Tests pass a recorder. Returns
  * a teardown.
@@ -74,7 +81,8 @@ export function installSoftUpdate(
   router: SoftUpdateRouter,
   signal: BuildSignal = newBuild,
   go: (href: string) => void = href =>
-    void reloadOntoNewBuild(undefined, () => window.location.assign(href))
+    void reloadOntoNewBuild(undefined, () => window.location.assign(href)),
+  leavingMs = LEAVING_MS
 ): () => void {
   let unblock: (() => void) | undefined
   let moving = false
@@ -87,6 +95,9 @@ export function installSoftUpdate(
     if (!moving) {
       moving = true
       go(nextLocation.href)
+      setTimeout(() => {
+        moving = false
+      }, leavingMs)
     }
     return true
   }

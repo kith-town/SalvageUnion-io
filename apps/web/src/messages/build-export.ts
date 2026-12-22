@@ -12,7 +12,8 @@ export const buildExportCopy = messages({
   exportedToFoundry: 'Exported {name}. In Foundry, make an empty {kind} and choose Import Data.',
   exportToFoundry: 'Export to Foundry',
   import: 'Import…',
-  importFailed: 'That backup could not be imported. Try again.',
+  importFailed:
+    'The import did not finish. Some of it may be here already, and trying again adds another copy: look before you do.',
   backupFailed: 'The backup could not be downloaded. Try again.',
   importCompleteOne: 'Import complete: {count} sheet added.',
   importCompleteMany: 'Import complete: {count} sheets added.',
