@@ -38,7 +38,7 @@ describe('smoke-production wiring', () => {
     expect(nightly).toMatch(/needs: \[[^\]]*\bproduction-smoke\b[^\]]*\]/)
     // The shared nightly-report judges every needed job: anything but
     // `success` is broken, so a skipped smoke still opens the issue.
-    expect(nightly).toContain('uses: jrvs-works/ci/nightly-report@v1')
+    expect(nightly).toContain('uses: alxjrvs/ci/nightly-report@v1')
     expect(nightly).toMatch(/results: \$\{\{ toJSON\(needs\) \}\}/)
   })
 })

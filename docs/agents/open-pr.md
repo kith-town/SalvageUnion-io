@@ -12,8 +12,8 @@ the review.
 A conventional commit: `type(scope): description`, scope optional (several
 scopes comma-separated), `!` for a breaking change. The one source of the
 regex and the type list is the shared
-[`pr-title.yml`](https://github.com/jrvs-works/ci/blob/v1/.github/workflows/pr-title.yml)
-in jrvs-works/ci, which
+[`pr-title.yml`](https://github.com/alxjrvs/ci/blob/v1/.github/workflows/pr-title.yml)
+in alxjrvs/ci, which
 [`.github/workflows/pr-title.yml`](../../.github/workflows/pr-title.yml) calls;
 read it there rather than from memory. A title that does not match fails that
 required check, and an edited title reruns it on its own: no push needed.

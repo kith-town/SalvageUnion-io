@@ -71,7 +71,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Bun
-        uses: jrvs-works/ci/setup-bun@v1
+        uses: alxjrvs/ci/setup-bun@v1
         with:
           cache: 'false'
 
@@ -81,7 +81,7 @@ jobs:
           test-auth: 'true'
 
       - name: Set up Playwright
-        uses: jrvs-works/ci/playwright@v1
+        uses: alxjrvs/ci/playwright@v1
 
       # E2E_EXPECT_AUTH_SEAM is what keeps this honest. Without it a spec
       # that needs an account SKIPS when the seam is missing (the right call in
@@ -131,7 +131,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Bun
-        uses: jrvs-works/ci/setup-bun@v1
+        uses: alxjrvs/ci/setup-bun@v1
         with:
           cache: 'false'
 
@@ -151,7 +151,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Bun
-        uses: jrvs-works/ci/setup-bun@v1
+        uses: alxjrvs/ci/setup-bun@v1
         with:
           cache: 'false'
 
@@ -183,7 +183,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Bun
-        uses: jrvs-works/ci/setup-bun@v1
+        uses: alxjrvs/ci/setup-bun@v1
         with:
           cache: 'false'
 
@@ -218,7 +218,7 @@ jobs:
             bun tools/environments.ts --secrets-from-env
           fi
 
-  # ONE notifier, the shared nightly-report from jrvs-works/ci: on any result
+  # ONE notifier, the shared nightly-report from alxjrvs/ci: on any result
   # that is not `success` it opens (or comments on) a single tracking issue
   # labeled `nightly-e2e-failure`; on the next all-green run it comments and
   # closes it, with the default GITHUB_TOKEN. The verdict is derived from
@@ -245,7 +245,7 @@ jobs:
       issues: write
     steps:
       - name: Open, update or close the nightly-e2e-failure tracking issue
-        uses: jrvs-works/ci/nightly-report@v1
+        uses: alxjrvs/ci/nightly-report@v1
         with:
           results: ${{ toJSON(needs) }}
           label: nightly-e2e-failure

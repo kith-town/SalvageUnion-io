@@ -1,5 +1,5 @@
 # Deploys salvageunion.io and its Discord bot once CI is green, with the shared
-# Deploy from jrvs-works/ci (ADR-033 §4, amended 2026-12-11): every JRVS.works
+# Deploy from alxjrvs/ci (ADR-033 §4, amended 2026-12-11): every JRVS.works
 # site ships the same way, and nothing reaches production before CI passes.
 # What each step does is still `tools/workers-builds.ts`.
 #
@@ -34,7 +34,7 @@ permissions: {}
 
 jobs:
   site:
-    uses: jrvs-works/ci/.github/workflows/deploy.yml@v1
+    uses: alxjrvs/ci/.github/workflows/deploy.yml@v1
     permissions:
       contents: write
       actions: write
@@ -57,7 +57,7 @@ jobs:
   bot:
     # After the site, whose deploy applies the su-shared migrations.
     needs: site
-    uses: jrvs-works/ci/.github/workflows/deploy.yml@v1
+    uses: alxjrvs/ci/.github/workflows/deploy.yml@v1
     permissions:
       contents: write
       actions: write

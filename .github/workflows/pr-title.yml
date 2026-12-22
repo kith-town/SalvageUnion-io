@@ -2,7 +2,7 @@ name: PR title
 
 # Squash merges make the PR title the commit subject each site's changelog
 # reads (ADR-041, docs/ARCHITECTURE.md#repo-settings). The shared check from
-# jrvs-works/ci. It is its own workflow, not a ci.yml job, because ci.yml does
+# alxjrvs/ci. It is its own workflow, not a ci.yml job, because ci.yml does
 # not run on `edited`: a red title fixed in the UI stayed red until someone
 # pushed a commit, and adding `edited` to ci.yml would rerun the whole suite on
 # every title or body edit. Its verdict is a required status context in the
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   pr-title:
-    uses: jrvs-works/ci/.github/workflows/pr-title.yml@v1
+    uses: alxjrvs/ci/.github/workflows/pr-title.yml@v1
 
   # The `main` ruleset requires this job's name (MAIN_RULESET), and a shared
   # workflow's check reports as `pr-title / PR title`. This passes on its

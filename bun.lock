@@ -12,7 +12,7 @@
         "@types/react": "19.2.18",
         "@types/react-dom": "19.2.4",
         "bun-types": "1.4.5",
-        "jrvs-works-ci": "github:jrvs-works/ci#v1",
+        "jrvs-works-ci": "github:alxjrvs/ci#v1",
         "kithtown": "catalog:",
         "knip": "6.32.2",
         "lefthook": "2.1.10",
@@ -90,7 +90,7 @@
       "devDependencies": {
         "axe-core": "4.13.0",
         "game-domain": "workspace:*",
-        "jrvs-works-ci": "github:jrvs-works/ci#v1",
+        "jrvs-works-ci": "github:alxjrvs/ci#v1",
         "oxc-parser": "0.143.0",
         "salvageunion-reference": "workspace:*",
       },
@@ -1114,7 +1114,7 @@
 
     "jiti": ["jiti@2.7.0", "", { "bin": { "jiti": "lib/jiti-cli.mjs" } }, "sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ=="],
 
-    "jrvs-works-ci": ["jrvs-works-ci@github:jrvs-works/ci#c9c5229", { "peerDependencies": { "@playwright/test": ">=1.52", "axe-core": ">=4.10" }, "optionalPeers": ["@playwright/test", "axe-core"], "bin": { "review-stamp": "bin/review-stamp.mjs", "audit-new": "bin/audit-new.mjs", "shot": "bin/shot.mjs", "gallery": "bin/gallery.mjs" } }, "jrvs-works-ci-c9c5229", "sha512-YcvbdUthdf24ma8CDDkQtVCWC9/kkYyHXoUMzZWi1kBnU5e3q32OTULR8jgr/CUpG9OwAbIKLhw8dhVu9FpDEw=="],
+    "jrvs-works-ci": ["jrvs-works-ci@github:alxjrvs/ci#c9c5229", { "peerDependencies": { "@playwright/test": ">=1.52", "axe-core": ">=4.10" }, "optionalPeers": ["@playwright/test", "axe-core"], "bin": { "review-stamp": "bin/review-stamp.mjs", "audit-new": "bin/audit-new.mjs", "shot": "bin/shot.mjs", "gallery": "bin/gallery.mjs" } }, "jrvs-works-ci-c9c5229", "sha512-YcvbdUthdf24ma8CDDkQtVCWC9/kkYyHXoUMzZWi1kBnU5e3q32OTULR8jgr/CUpG9OwAbIKLhw8dhVu9FpDEw=="],
 
     "js-tokens": ["js-tokens@4.0.0", "", {}, "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ=="],
 
@@ -1678,7 +1678,7 @@
 
     "fetch-blob/web-streams-polyfill": ["web-streams-polyfill@3.3.3", "", {}, "sha512-d2JWLCivmZYTSIoge9MsgFCZrt571BikcWGYkjC1khllbTeDlGqZ2D8vD8E/lJa8WGWbb7Plm8/XJYV7IJHZZw=="],
 
-    "gates/jrvs-works-ci": ["jrvs-works-ci@github:jrvs-works/ci#da03adc", { "peerDependencies": { "@playwright/test": ">=1.52", "axe-core": ">=4.10" }, "optionalPeers": ["@playwright/test", "axe-core"], "bin": { "review-stamp": "bin/review-stamp.mjs", "audit-new": "bin/audit-new.mjs", "shot": "bin/shot.mjs", "gallery": "bin/gallery.mjs" } }, "jrvs-works-ci-da03adc", "sha512-4Yh38exa0/2oYrbV2l2DvrRCChPomvTozCPUvLL1VQBGS58uk+n40DyKjvQno6HMltfnmc00cSaU50xJ76CPmA=="],
+    "gates/jrvs-works-ci": ["jrvs-works-ci@github:alxjrvs/ci#da03adc", { "peerDependencies": { "@playwright/test": ">=1.52", "axe-core": ">=4.10" }, "optionalPeers": ["@playwright/test", "axe-core"], "bin": { "review-stamp": "bin/review-stamp.mjs", "audit-new": "bin/audit-new.mjs", "shot": "bin/shot.mjs", "gallery": "bin/gallery.mjs" } }, "jrvs-works-ci-da03adc", "sha512-4Yh38exa0/2oYrbV2l2DvrRCChPomvTozCPUvLL1VQBGS58uk+n40DyKjvQno6HMltfnmc00cSaU50xJ76CPmA=="],
 
     "h3/cookie-es": ["cookie-es@1.2.3", "", {}, "sha512-lXVyvUvrNXblMqzIRrxHb57UUVmqsSWlxqt3XIjCkUP0wDAf6uicO6KMbEgYrMNtEvWgWHwe42CKxPu9MYAnWw=="],
 
