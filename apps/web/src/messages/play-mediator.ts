@@ -135,6 +135,9 @@ export const mediatorCopy = messages({
   noOneHasASeat:
     'No one has a seat yet. A player takes one when a Pilot in this Campaign is assigned to them.',
   seats: 'Seats',
+  aPlayer: 'A player',
+  noPilotYet: 'No Pilot yet: {names}. They pick one with Open table on the Campaign page.',
+  vitalsAtAGlance: 'Everyone’s vitals',
   thisGameHasNoUnion: 'This Campaign has no Union Crawler yet.',
   raiseOneFromTheGame: 'Add a crawler on the Campaign page',
   actions: '{name} · Actions',

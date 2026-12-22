@@ -7,27 +7,33 @@
  * Each change has its own Undo (r3 B2): a second change to the same number
  * while its line is up replaces the line, and Undo writes back the value from
  * just before that change, never one from further back. Undo hands the
- * keyboard back to the control that made the change (r3 J4).
+ * keyboard back to the control that made the change (r3 J4). A change the
+ * server refuses takes its line down, so only the refusal is left standing.
  */
 
 import { toast, tokens } from '../components/index'
 import { componentsCopy } from '../messages/components'
+import { onUnitWriteRefused } from '../replica/unitWatch'
 import { stepBackOr } from './sheetHistory'
 
 /** One number a line moves: its name, the value just before the change, and now. */
 export type UndoChange = { key: string; label: string; from: number; to: number }
 
-/** The lines now showing, by their key. */
-const open = new Set<string>()
+/**
+ * The line now showing (one toast with an action stands at a time), by its key,
+ * and the stored fields it speaks of.
+ */
+const open = new Map<string, readonly string[]>()
 
 /**
  * Take down every open line about one unit (r3 B3): a line's key carries its
  * unit's id as a whole segment (`mech:<id>:currentEP`). The sheet's own call,
- * when the player leaves it.
+ * when the player leaves it. With `fields`, only the lines about one of them.
  */
-export function dismissChangeUndo(unitId: string) {
-  for (const id of [...open]) {
+export function dismissChangeUndo(unitId: string, fields?: readonly string[]) {
+  for (const [id, about] of [...open]) {
     if (!id.split(':').includes(unitId)) continue
+    if (fields !== undefined && !about.some(field => fields.includes(field))) continue
     open.delete(id)
     toast.dismiss(id)
   }
@@ -91,6 +97,8 @@ function watchFocus(): void {
   note(document.activeElement)
   if (watching) return
   watching = true
+  // The line is up before the server answers: refused, the change it names never happened.
+  onUnitWriteRefused(dismissChangeUndo)
   document.addEventListener('focusin', event => note(event.target as Element | null))
 }
 
@@ -103,7 +111,7 @@ export function changeUndoToast({
   did,
   sheet
 }: {
-  /** The number's own key (`mech:<id>:currentEP`): one line a number. */
+  /** The number's own key, its kind, unit and stored field (`mech:<id>:currentEP`): one line a number. */
   id: string
   /** The number's name as its gauge says it: "EP". */
   label: string
@@ -153,7 +161,9 @@ export function changesUndoToast({
   if (moved.length === 0) return
   const start = Object.fromEntries(changes.map(c => [c.key, c.from]))
   watchFocus()
-  open.add(id)
+  // An activation's line speaks of each number it moved; any other names its field in its key.
+  const [, , field = ''] = id.split(':')
+  open.set(id, field === 'activation' ? moved.map(c => c.key) : [field])
   toast(figuresLine(did, moved), {
     id,
     action: {

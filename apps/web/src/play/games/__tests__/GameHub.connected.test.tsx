@@ -1130,7 +1130,7 @@ describe('Play from the Campaign page', () => {
 
   // LG-01, LG-24: a crewmate's pilot and an unassigned one are not yours to
   // play, held in this browser or not.
-  test('a viewer with no pilot of their own is told so, and offered nothing', async () => {
+  test('a viewer with no pilot of their own is told so, and offered the ways to have one', async () => {
     await renderHub({
       'games.members': MEDIATED,
       'games.listing': listing([THEIRS, PREGEN])
@@ -1139,6 +1139,12 @@ describe('Play from the Campaign page', () => {
 
     expect(offered(dialog)).toEqual([])
     expect(within(dialog).getByText(/No Pilot in this Campaign is assigned to you/)).toBeTruthy()
+    expect(
+      within(dialog).getByRole('link', { name: '+ New Pilot' }).getAttribute('href')
+    ).toContain('game=g1')
+    expect(
+      (await within(dialog).findAllByRole('button', { name: /^Make a copy of/ })).length
+    ).toBeGreaterThan(1)
     expect(
       within(dialog).getByRole('button', { name: 'Open table' }).hasAttribute('disabled')
     ).toBe(true)

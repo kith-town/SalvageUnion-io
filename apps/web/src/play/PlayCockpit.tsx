@@ -354,7 +354,12 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
                   ? undefined
                   : {
                       game: target.gameName,
-                      phase: PHASE_WORDS[play.situation]
+                      // The foot says it on a desk; a phone's tabs stand there. The
+                      // turn, while one is kept, needs the room, and says as much.
+                      phase:
+                        session?.live && !turnLine
+                          ? `${PHASE_WORDS[play.situation]} · ${playCopy('sessionLive')}`
+                          : PHASE_WORDS[play.situation]
                     }
               }
               stamp={playStamp(target)}

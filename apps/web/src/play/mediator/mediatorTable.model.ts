@@ -64,6 +64,9 @@ export type MediatorSeat = {
 }
 
 type Member = { userId: string; joinedAt: number }
+
+/** Someone who joined and has no Pilot here yet. */
+export type Unseated = { userId: string; name: string }
 type CrewPilot = CrewVitals['pilots'][number]
 type CrewMech = CrewVitals['mechs'][number]
 
@@ -159,6 +162,19 @@ export function mediatorSeats(
     .map(({ seat }) => seat)
 }
 
+/** The players who joined and have no Pilot yet, in join order: whoever mediates needs none. */
+export function unseatedMembers(
+  crew: CrewVitals | null,
+  members: readonly (Member & { displayName: string | null; mediator: boolean })[]
+): Unseated[] {
+  if (crew === null) return []
+  const seated = new Set(crew.pilots.map(p => p.ownerId))
+  return members
+    .filter(m => !m.mediator && !seated.has(m.userId))
+    .sort((a, b) => a.joinedAt - b.joinedAt)
+    .map(m => ({ userId: m.userId, name: m.displayName ?? mediatorCopy('aPlayer') }))
+}
+
 /**
  * The players the table counts: one per member who owns a seat, so a player
  * with two pilots counts once, as on the player's own screen (`hereCount`).
@@ -179,7 +195,10 @@ export function hereOf(seats: readonly Pick<MediatorSeat, 'ownerId' | 'present'>
   of: number
 } {
   const all = players(seats)
-  return { here: all.filter(own => own.some(s => s.present)).length, of: all.length }
+  return {
+    here: all.filter(own => own.some(s => s.present)).length,
+    of: all.length
+  }
 }
 
 /** Whether a seat's player has marked the current Downtime step done. */

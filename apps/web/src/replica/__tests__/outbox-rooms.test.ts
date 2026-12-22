@@ -126,6 +126,48 @@ describe('fed by the rooms', () => {
     expect(useUnits.getState().get('pilot', 'gp')).toMatchObject({ currentHP: 8, currentAP: 3 })
   })
 
+  // Another screen's change lands while this one's edit is out: the copy built
+  // before sending is older than the one held, and must not go back on top.
+  test('an edit keeps what another screen changed while it was out', async () => {
+    const seq = (n: number, patch: object, id = 'other') => ({
+      type: 'applied',
+      op: {
+        id,
+        unitId: 'gp',
+        baseSeq: 0,
+        at: n,
+        ...TXN,
+        patch,
+        author: 'u1',
+        state: 'applied',
+        seq: n,
+        before: {}
+      },
+      unit: {
+        kind: 'pilot',
+        appId: 'gp',
+        gameId: 'g1',
+        owner: null,
+        publicRead: false,
+        body: {
+          ...pilotFixture({ id: 'gp', name: n === 1 ? 'Before' : 'After', gameId: 'g1' }),
+          currentHP: 6
+        },
+        headSeq: n,
+        fieldSeqs: {},
+        updatedAt: n
+      }
+    })
+    const says = (message: object) => socket.onmessage?.({ data: JSON.stringify(message) })
+    const edit = useUnits.getState().update('pilot', 'gp', { name: 'After' }, TXN)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    says(seq(1, { currentHP: 6 }))
+    says(seq(2, { name: 'After' }, socket.sent[0]?.ops[0]?.id))
+    await answer({ type: 'ack' })
+    expect(await edit).toMatchObject({ name: 'After', currentHP: 6 })
+    expect(useUnits.getState().get('pilot', 'gp')).toMatchObject({ name: 'After', currentHP: 6 })
+  })
+
   test('a refused edit does not hold up the one behind it', async () => {
     const units = useUnits.getState()
     const first = units.update('pilot', 'gp', { name: 'Refused' }, TXN)

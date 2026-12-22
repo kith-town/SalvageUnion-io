@@ -1,10 +1,10 @@
 /**
- * StarterHere — the empty "Bring into this Game" dialog's Starter Set, in
- * place (r5 B18): each Starter Set Pilot a button that copies them, with the
- * Mech their book pairs them with already assigned, straight into this Game.
- * The player stays on the Game's page; the notice names the copy and carries
- * its Undo. Its own file, imported only once the empty dialog opens: the
- * Starter Set's templates are not the Game page's to load.
+ * StarterHere — the Starter Set in place, where a player has no Pilot to bring
+ * (the empty "Bring into this Game" dialog, r5 B18) or to play (Open table's):
+ * each Starter Set Pilot a button that copies them, with the Mech their book
+ * pairs them with already assigned, straight into this Game. The notice names
+ * the copy and carries its Undo. Its own file, imported only once an empty
+ * dialog opens: the Starter Set's templates are not the Game page's to load.
  */
 
 import type { CSSProperties } from 'react'
@@ -28,12 +28,18 @@ const PILOTS = { display: 'flex', flexWrap: 'wrap', gap: tokens.space[8] } satis
 export function StarterHere({
   gameId,
   gameName,
+  onCopying,
   onCopied
 }: {
   gameId: string
   gameName: string | null
-  /** The copy is made: the dialog closes. */
-  onCopied: () => void
+  /** A copy is on its way (three rows, the Pilot's first), or has ended. */
+  onCopying?: (copying: boolean) => void
+  /**
+   * The copy is made, by its id: the dialog closes. Answers whether its sheet
+   * is now on screen, where the notice has no Undo to delete it from under the player.
+   */
+  onCopied: (pilotId: string) => boolean
 }) {
   const [copying, setCopying] = useState(false)
   const where = gameName ?? playGamesCopy('thisGame')
@@ -43,23 +49,30 @@ export function StarterHere({
     const what =
       mech === null ? name : buildStarterSetCopy('pilotAndMech', { name, mech: mech.name })
     setCopying(true)
+    onCopying?.(true)
     try {
       const made = await copyStarterPilot(templateId, { kind: 'game', gameId })
-      onCopied()
-      toast.success(buildStarterSetCopy('copiedTo', { name: what, label: where }), {
-        action: {
-          label: buildStarterSetCopy('undo'),
-          onClick: () =>
-            void undoCopies([
-              { kind: 'pilot', id: made.id },
-              ...(made.mech === null ? [] : [{ kind: 'mech' as const, id: made.mech.id }])
-            ]).then(() => toast.success(buildStarterSetCopy('copyUndone', { name: what })))
-        }
-      })
+      const shown = onCopied(made.id)
+      toast.success(
+        buildStarterSetCopy('copiedTo', { name: what, label: where }),
+        shown
+          ? undefined
+          : {
+              action: {
+                label: buildStarterSetCopy('undo'),
+                onClick: () =>
+                  void undoCopies([
+                    { kind: 'pilot', id: made.id },
+                    ...(made.mech === null ? [] : [{ kind: 'mech' as const, id: made.mech.id }])
+                  ]).then(() => toast.success(buildStarterSetCopy('copyUndone', { name: what })))
+              }
+            }
+      )
     } catch (err) {
       toast.error(failureMessage(err, buildStarterSetCopy('notCopied', { name })))
     } finally {
       setCopying(false)
+      onCopying?.(false)
     }
   }
 

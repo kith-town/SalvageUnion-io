@@ -206,7 +206,14 @@ export function AddFromTrainingBay({
                   </Button>
                 }
               >
-                <StarterHere gameId={gameId} gameName={gameName} onCopied={() => setOpen(false)} />
+                <StarterHere
+                  gameId={gameId}
+                  gameName={gameName}
+                  onCopied={() => {
+                    setOpen(false)
+                    return false
+                  }}
+                />
               </Suspense>
             </>
           )

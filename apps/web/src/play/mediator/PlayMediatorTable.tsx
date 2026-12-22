@@ -25,11 +25,13 @@ import { PlayCrawlerUnit } from '../PlayUnits'
 import { useGamePresence } from '../useGamePresence'
 import { useOpenSheet } from '../useOpenSheet'
 import { MediatorInitiative } from './MediatorInitiative'
+import { NOTE } from './mediatorStyles.model'
 import type { MediatorSeat } from './mediatorTable.model'
 import { seatDone, seatStepLine } from './mediatorTable.model'
 import type { SeatHit } from './PlayMediatorSeat'
 import { PlayMediatorSeat } from './PlayMediatorSeat'
 import type { ProposeArgs } from './ProposeDock'
+import { SeatVitals } from './SeatVitals'
 import { useInitiative } from './useInitiative'
 import type { PlayMediator } from './usePlayMediator'
 
@@ -56,10 +58,12 @@ export function PlayMediatorTable({ mediator, picked, onPick }: PlayMediatorTabl
   return (
     <>
       <Slab as="h2" label={mediatorCopy('theTable')} flush />
+      {/* In a fight the tracker takes the column's top, and the seats scroll under it. */}
+      {kept !== null && <SeatVitals seats={seats} upNow={mediator.scene.upNow ?? null} />}
       {!running && seats.length > 0 && <MediatorInitiative mediator={mediator} tracker={tracker} />}
       {mediator.crew === null ? (
         <EmptyState variant="inline" body={mediatorCopy('theTableAppearsOnceThe')} />
-      ) : seats.length === 0 ? (
+      ) : seats.length === 0 && mediator.unseated.length === 0 ? (
         <EmptyState variant="inline" body={mediatorCopy('noOneHasASeat')} />
       ) : (
         <ul
@@ -108,6 +112,11 @@ export function PlayMediatorTable({ mediator, picked, onPick }: PlayMediatorTabl
             />
           ))}
         </ul>
+      )}
+      {mediator.unseated.length > 0 && (
+        <p style={NOTE}>
+          {mediatorCopy('noPilotYet', { names: mediator.unseated.map(m => m.name).join(', ') })}
+        </p>
       )}
       {crawler === null ? (
         <>

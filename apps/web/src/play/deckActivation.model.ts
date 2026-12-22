@@ -177,7 +177,12 @@ function payPilot(
   if (typeof patch.currentAP === 'number' && patch.currentAP !== before)
     changes.push({ key: 'currentAP', label: 'AP', from: before, to: patch.currentAP })
   if (usesBefore > 0) {
-    changes.push({ key: 'uses', label: playCopy('uses'), from: usesBefore, to: usesBefore - 1 })
+    changes.push({
+      key: 'equipmentUses',
+      label: playCopy('uses'),
+      from: usesBefore,
+      to: usesBefore - 1
+    })
     recordPlayChange(
       `${playCopy('usedAction', { name: action.name })} · ${playCopy('uses')} ${usesBefore}→${usesBefore - 1}`
     )
@@ -193,10 +198,10 @@ function payPilot(
       const now = store.get('pilot', pilot.id) ?? fresh
       const fields: Partial<Pilot> = {}
       if (start.currentAP !== undefined) fields.currentAP = start.currentAP
-      if (start.uses !== undefined) {
-        fields.equipmentUses = { ...now.equipmentUses, [action.slug]: start.uses }
+      if (start.equipmentUses !== undefined) {
+        fields.equipmentUses = { ...now.equipmentUses, [action.slug]: start.equipmentUses }
         recordPlayChange(
-          `${playCopy('undoOf', { name: action.name })} · ${playCopy('uses')} ${usesBefore - 1}→${start.uses}`
+          `${playCopy('undoOf', { name: action.name })} · ${playCopy('uses')} ${usesBefore - 1}→${start.equipmentUses}`
         )
       }
       runWrite(() => store.update('pilot', pilot.id, fields, PLAY_UNDO))
@@ -247,7 +252,8 @@ function payCompanion(
   }
   spend(() => write(patch), onPaid, onRefused)
   activationUndo({
-    id: `partner:${companion.id}:activation`,
+    // Its host's row holds it, in `partners`.
+    id: `${companion.host.kind}:${companion.host.id}:partners:${companion.id}`,
     prefix: `${companion.name} `,
     action,
     patch,
@@ -311,7 +317,7 @@ function activationUndo({
   const usesTo = patch.itemUses?.[action.slug]
   if (typeof usesTo === 'number')
     changes.push({
-      key: 'uses',
+      key: 'itemUses',
       label: `${prefix}${playCopy('uses')}`,
       from: Math.min(before.itemUses?.[action.slug] ?? maxUses, maxUses),
       to: usesTo
@@ -327,7 +333,8 @@ function activationUndo({
           const fields: Partial<Mech> = {}
           if (start.currentEP !== undefined) fields.currentEP = start.currentEP
           if (start.currentHeat !== undefined) fields.currentHeat = start.currentHeat
-          if (start.uses !== undefined) fields.itemUses = { ...usesNow, [action.slug]: start.uses }
+          if (start.itemUses !== undefined)
+            fields.itemUses = { ...usesNow, [action.slug]: start.itemUses }
           return fields
         })
       )
