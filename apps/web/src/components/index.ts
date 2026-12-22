@@ -69,6 +69,7 @@ export { FOCUS_RING } from './atoms/interaction'
 export { KofiButton } from './atoms/KofiButton'
 // A phone's vitals block, for the sheets and Play.
 export type { PhoneVital, PhoneVitalCell } from './atoms/PhoneVitals'
+export { PlateCite } from './atoms/PlateCite'
 export { ScrapSplit } from './atoms/ScrapSplit'
 // slotPips — a slot count as a line of pips, for a wizard's tracker tab.
 export { SearchField } from './atoms/SearchField'
@@ -146,6 +147,7 @@ export { OgCard } from './compositions/OgCard'
 export { ogCardForEntity } from './compositions/ogCardForEntity'
 export type { OgCardProps, OgCardStat } from './compositions/ogCardText'
 export {
+  BRAND_ART,
   OG_CARD_HEIGHT,
   OG_CARD_WIDTH,
   ogCardDescription,

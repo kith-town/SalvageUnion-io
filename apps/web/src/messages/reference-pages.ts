@@ -6,6 +6,8 @@ export const pagesCopy = messages({
   signInTitle: 'Sign in',
   signUpTitle: 'Create account',
   resetPasswordTitle: 'Choose a new password',
+  signInNote:
+    'Your sheets save to your account and open on any device. Reading the Reference needs no account.',
   signInDescription: 'Your Kith.town account, for SalvageUnion.io and every Kith.town site.',
   loadout: 'Loadout',
   loadoutOf: '{name} loadout',
@@ -197,6 +199,8 @@ export const pagesCopy = messages({
   referenceHome: 'Reference',
   referenceHomeDescription:
     'The Salvage Union rules, chapter by chapter: Pilots, Mechs, the Union Crawler, the Wasteland and the rules a table reaches for.',
+  referenceImprint:
+    'Rules and entries from {count} Salvage Union books, cited to the page. Workshop Manual {edition}.',
   atTheTable: 'At the table',
   chapterDescription: 'The Salvage Union {chapter}, every entry by listing: {listings}.',
   ogCardRender: 'OG card render',

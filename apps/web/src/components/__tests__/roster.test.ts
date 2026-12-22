@@ -100,6 +100,7 @@ const ROSTER = {
     'Radio',
     'RadioCardGroup',
     'Eyebrow',
+    'PlateCite', // EDL E20 the printings under a Page's title
     'SearchField',
     'BreadcrumbTrail',
     'ChapterBandTrail',
@@ -178,6 +179,7 @@ const ROSTER = {
     'AbilityTrack',
     'abilityTreeNeighbours',
     'grantedByNeighbours',
+    'BRAND_ART',
     'BrandCard',
     'OgCard',
     'ogCardForEntity',

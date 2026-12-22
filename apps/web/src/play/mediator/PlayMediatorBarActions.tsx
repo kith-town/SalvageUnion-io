@@ -72,7 +72,7 @@ export function PlayMediatorBarActions({
     <>
       {/* On the board, never in a menu, a phone's bar too (r8 B10): the table's own switch, and its word. */}
       <SessionControl session={session} inBar stay />
-      <Button variant="ink" size="compact" onClick={() => setTelling(true)}>
+      <Button className="su-btn--plate" size="compact" onClick={() => setTelling(true)}>
         {mediatorCopy('tellTheTable')}
       </Button>
       <HeaderMenu

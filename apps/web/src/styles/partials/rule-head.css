@@ -115,6 +115,30 @@
   font-size: var(--text-chip);
 }
 
+/* A page's sections are named at the title's rung, as its Ledgers are, on a
+   strip as tall as theirs; a side column's, a Peek's, a sheet's and Play's
+   keep the readout's (ruleset §4.9). */
+.su-page-body {
+  --su-head-line: 1.8125rem; /* design-tokens-ignore(size-literal): a Ledger's title tab */
+  --su-head-size: var(--text-title);
+  --su-head-top: var(--space-8);
+}
+
+.su-page-body
+  :is(
+    .su-manual__side,
+    .su-sparse-rail,
+    .su-entity-page__side,
+    .su-entity-page__neighbour-row,
+    .su-doc-page__sidebar,
+    .su-play-game > [slot='rail'],
+    [role='dialog']
+  ) {
+  --su-head-line: var(--space-24);
+  --su-head-size: var(--text-readout);
+  --su-head-top: var(--space-6);
+}
+
 /* A section's strip is its cut-out's height (the 24px its actions share,
    §4.7) and the cut-out's 6px above it; where its controls wrap to a line
    over the cut-out (a narrow column), the paint grows to hold them. The
@@ -122,7 +146,7 @@
    beside it (a note, the buttons) wraps on to a line above it, never under
    it (wrap-reverse, so the cross start is the foot). */
 .su-rule-head:not(.su-rule-head--sub) {
-  --su-rule-strip: calc(var(--space-24) + var(--space-6));
+  --su-rule-strip: calc(var(--su-head-line, var(--space-24)) + var(--su-head-top, var(--space-6)));
   --su-strip: var(--su-kind, var(--color-ink));
   align-items: flex-start;
   border-bottom: 0;
@@ -130,7 +154,7 @@
   column-gap: var(--space-12);
   flex-wrap: wrap-reverse;
   min-height: var(--su-rule-strip);
-  padding: var(--space-6) var(--space-8) 0;
+  padding: var(--su-head-top, var(--space-6)) var(--space-8) 0;
   row-gap: 0;
 }
 
@@ -149,8 +173,8 @@
   color: var(--color-ink);
   display: inline-flex;
   flex: 0 1 auto;
-  font-size: var(--text-readout);
-  height: var(--space-24);
+  font-size: var(--su-head-size, var(--text-readout));
+  height: var(--su-head-line, var(--space-24));
   line-height: 1;
   padding: var(--space-4) var(--space-12) var(--space-2);
 }
@@ -180,12 +204,10 @@
 }
 
 /* A tally and a note stand on the strip's foot beside the cut-out, on its
-   text's line ("TRAINING p.23"). They wear the strip's paint as their own
-   ground too, so what reads their contrast reads the strip. */
+   text's line ("TRAINING p.23"). */
 .su-rule-head:not(.su-rule-head--sub) > :is(.su-rule-head__tallies, .su-rule-head__note) {
   align-items: baseline;
   align-self: flex-start;
-  background-color: var(--su-head-paint, var(--su-kind, var(--color-ink)));
   box-sizing: border-box;
   display: inline-flex;
   height: auto;
@@ -232,6 +254,7 @@
    cut-out stands right above it. */
 [role='dialog'] .su-rule-head.su-slab-section__head {
   --su-strip: transparent;
+  --su-strip-grain: none;
   background: none;
   border-bottom: var(--bw-pill) solid var(--color-ink);
   min-height: 0;
@@ -310,10 +333,10 @@
   .su-class-brief > *,
   :has(+ .su-discord)
 ) {
-  /* Its note and tallies read in ink on the ground, with no paint of their own. */
+  /* Its note and tallies read in ink on the ground. */
   --su-head-on: var(--color-ink-75);
-  --su-head-paint: transparent;
   --su-strip: transparent;
+  --su-strip-grain: none;
   align-items: center;
   background-color: transparent;
   border-bottom: var(--bw-pill) solid var(--su-kind, var(--color-ink));

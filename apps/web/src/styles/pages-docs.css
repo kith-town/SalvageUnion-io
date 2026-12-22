@@ -42,6 +42,35 @@
 
 /* The changelog page's entries (`reference/Changelog.tsx`). The bullets' spacing and marker colour
    are child and pseudo-element selectors. */
+/* A day of the changelog: its changes as sentences, each PR a quiet number
+   at its end. */
+.su-changelog__items {
+  font-size: var(--text-lede);
+  line-height: 1.5;
+  list-style-type: disc;
+  margin-inline-start: var(--space-16);
+}
+
+.su-changelog__kind {
+  font-family: var(--font-cond);
+  font-size: var(--text-readout);
+  font-weight: var(--font-weight-bold);
+  margin-block-end: var(--space-4);
+}
+
+.su-changelog__pr {
+  color: var(--color-ink-2);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: var(--space-6);
+}
+
+@media (hover: hover) {
+  .su-changelog__pr:hover {
+    text-decoration: underline;
+  }
+}
+
 .su-changelog__items > :not(:last-child) {
   margin-block-end: var(--space-4);
 }
@@ -49,6 +78,30 @@
 .su-changelog__items *::marker,
 .su-changelog__items::marker {
   color: var(--color-wk-muted);
+}
+
+/* This site's own sign-in pages (`sign-in.page.tsx`): the form on one panel at
+   the page's edge, what an account is for under it. The band names the page,
+   so the form's heading shows only on a step the band does not name. */
+.su-sign-in {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.su-sign-in > * {
+  max-width: 28rem;
+}
+
+.su-sign-in__note {
+  color: var(--color-ink-2);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.su-sign-in st-sign-in:is([view='sign-in'], [view='sign-up'], [view='reset']) [part='heading'] {
+  display: none;
 }
 
 /* The About page's colophon (`components/Colophon.tsx`): one column, two from `md` (48rem) up. */
@@ -60,6 +113,11 @@
   .su-colophon {
     --su-grid-max: 2;
   }
+}
+
+/* A document's words keep a reading measure, whatever its column. */
+.su-doc-page :is(p, li) {
+  max-width: 72ch;
 }
 
 /* A document page with a sidebar (`DocPage`'s `sidebar`: the Discord page's

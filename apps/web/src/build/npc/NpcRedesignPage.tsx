@@ -51,7 +51,7 @@ export function NpcRedesignPage({
   return (
     <main style={PAGE}>
       <ChapterBand
-        tone="denizen"
+        tone="adversary"
         // The designer is a wizard, whose step title is the page's h1 (WizShell).
         as="p"
         measure="80rem"

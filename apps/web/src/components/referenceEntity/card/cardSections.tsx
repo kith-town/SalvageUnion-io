@@ -73,6 +73,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
     isLegalStartingPatternCard,
     hasSubLine,
     asideLeadRequested,
+    asideExtraContent,
     tone,
     hide,
     foldedAction,
@@ -155,6 +156,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
         chassisName={resolvedChassisName}
         NestedCard={NestedCard}
         page={onPage}
+        aside={onPage ? asideExtraContent : undefined}
       />
     ) : null
 
@@ -177,6 +179,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
         aside={asideLead}
         hero={onPage}
         bare={assetBare}
+        caption={referenceEntityCopy('artCredit', { name: entityName })}
       />
     ) : undefined
 

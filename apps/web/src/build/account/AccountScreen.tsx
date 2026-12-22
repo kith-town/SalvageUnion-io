@@ -50,7 +50,10 @@ const BODY = {
   gap: tokens.space[12]
 } satisfies CSSProperties
 
-const NOTE = { margin: 0 } satisfies CSSProperties
+/** What a concern says: upright, at the reading measure. */
+const NOTE = { margin: 0, maxWidth: '65ch' } satisfies CSSProperties
+
+const FINAL = { ...NOTE, fontWeight: tokens.weight.bold } satisfies CSSProperties
 
 const GROW = { flex: '1 1 12rem', maxWidth: '24rem', minWidth: 0 } satisfies CSSProperties
 
@@ -119,7 +122,7 @@ function SignedInAccount() {
         <EmptyState variant="quiet" body={buildAccountCopy('yourAccountIsUnreachableRight')} />
       )}
       <Section id="account-name" title={buildAccountCopy('displayName')}>
-        <Text variant="hint" style={NOTE}>
+        <Text variant="body" style={NOTE}>
           {buildAccountCopy('displayNameHint')}
         </Text>
         {/* No `Field` wrapper: the stamp already reads "Display name". */}
@@ -151,13 +154,13 @@ function SignedInAccount() {
           </Button>
         </Cluster>
         <FieldError>{save.error}</FieldError>
-        <Text as="p" variant="hint" role="status" style={NOTE}>
+        <Text as="p" variant="body" role="status" style={NOTE}>
           {saved ? buildAccountCopy('saved') : ''}
         </Text>
       </Section>
 
       <Section id="account-kith" title={KITH.heading}>
-        <Text variant="hint" style={NOTE}>
+        <Text variant="body" style={NOTE}>
           {KITH.body}
         </Text>
         <Cluster gap={8}>
@@ -168,7 +171,7 @@ function SignedInAccount() {
       </Section>
 
       <Section id="account-data" title={buildAccountCopy('yourData')}>
-        <Text variant="hint" style={NOTE}>
+        <Text variant="body" style={NOTE}>
           {buildAccountCopy('everythingYouOwnCrewmatesCharacters')}
         </Text>
         <Cluster gap={8}>
@@ -189,16 +192,14 @@ function SignedInAccount() {
       </Section>
 
       <Section id="account-delete" title={buildAccountCopy('deleteAccount')}>
-        <Text variant="hint" style={NOTE}>
+        <Text variant="body" style={NOTE}>
           {buildAccountCopy('deletesYourPilotsAndMechs')}
         </Text>
+        <Text variant="body" style={FINAL}>
+          {buildAccountCopy('cannotBeUndone')}
+        </Text>
         <Cluster gap={8}>
-          <Button
-            variant="primary"
-            className={ACTION}
-            disabled={away}
-            onClick={() => setConfirming(true)}
-          >
+          <Button className={ACTION} disabled={away} onClick={() => setConfirming(true)}>
             {buildAccountCopy('deleteMyAccount')}
           </Button>
         </Cluster>

@@ -7,23 +7,41 @@
  */
 
 import type { RefEnumSchemaName } from 'salvageunion-reference'
-import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
+import { bookName, getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
 import type { ContentsRow } from '../../components/index'
 import { ChapterBand, ContentsChapter } from '../../components/index'
 import { Tagline } from '../../components/Tagline'
 import { buildChapters } from '../../lib/chapters'
 import { SITE_URL, WEBSITE } from '../../lib/constants'
 import { itemHref } from '../../lib/entityHref'
+import { listingPages, MAIN_BOOK } from '../../lib/listingEntries'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
 import type { PageModule, PageResult } from '../types'
 import '../../lib/gameData'
 
-/** An entity's page by name, or nothing when the dataset no longer has it. */
-function hrefByName(schemaName: RefEnumSchemaName, name: string): string | undefined {
+/** An entity's row by name, with its page in the book, or nothing when the dataset no longer has it. */
+function rowByName(
+  schemaName: RefEnumSchemaName,
+  name: string,
+  label: string
+): ContentsRow | undefined {
   const entity = SalvageUnionReference.findIn(schemaName, e => e.name === name)
-  return entity ? itemHref(schemaName, getEntitySlug(entity)) : undefined
+  if (!entity) return undefined
+  const page = 'page' in entity && typeof entity.page === 'number' ? entity.page : undefined
+  return {
+    label,
+    href: itemHref(schemaName, getEntitySlug(entity)),
+    ...(page !== undefined ? { page: `p.${page}` } : {})
+  }
+}
+
+/** What the Reference is made from: its books, and the main one's edition. */
+function imprint(): string {
+  const books = SalvageUnionReference.Sources.all()
+  const main = books.find(book => bookName(book.name) === MAIN_BOOK)
+  return pagesCopy('referenceImprint', { count: books.length, edition: main?.version ?? '' })
 }
 
 /** The rules a table reaches for mid-session ("At the table"). */
@@ -38,8 +56,8 @@ const AT_THE_TABLE: { schema: RefEnumSchemaName; name: string; label: string }[]
 function page(): PageResult {
   const chapters = buildChapters()
   const atTheTable = AT_THE_TABLE.flatMap(({ schema, name, label }): ContentsRow[] => {
-    const href = hrefByName(schema, name)
-    return href ? [{ label, href }] : []
+    const row = rowByName(schema, name, label)
+    return row ? [row] : []
   })
   const title = pageTitle(pagesCopy('referenceHome'))
   const description = pagesCopy('referenceHomeDescription')
@@ -73,7 +91,10 @@ function page(): PageResult {
                   id={chapter.id}
                   title={chapter.title}
                   tone={chapter.tone}
-                  rows={chapter.rows}
+                  rows={chapter.rows.map(row => ({
+                    ...row,
+                    stat: String(listingPages(row.schemaId).length)
+                  }))}
                 />
               ))}
               {/* Players' own patterns, not the book's (ADR-061). */}
@@ -89,6 +110,7 @@ function page(): PageResult {
                 tone="ink"
                 rows={atTheTable}
               />
+              <p className="su-front__imprint">{imprint()}</p>
             </div>
           </section>
         </div>

@@ -6,20 +6,22 @@
  * the paper panel the strip heads when it stands inside that panel. No
  * cut-out guesses a ground any more.
  *
- * A strip names its paint in `--su-strip` (`--su-hole` is that paint as an
- * image). Its cut-out stands on its foot (the cut-out law), so the paint is
+ * A strip names its paint in `--su-strip` and its speckle in
+ * `--su-strip-grain`. Its cut-out stands on its foot (the cut-out law), so the paint is
  * drawn above, left and right of it and never below. The strip is its own
  * stacking context, so the paint lies under everything in it.
  */
 
 /* ── A section band (`.su-rule-head`) ─────────────────────────────────────
-   Its cut-out stands at the foot of its last line (wrap-reverse), the
-   strip's 24px. The strip paints what is above that line; the cut-out
-   paints the line left and right of itself. The strip clips only sideways,
-   so a focus ring or a popup above or below it is never cut off. */
+   Its cut-out stands at the foot of its last line (wrap-reverse) and paints
+   the band round itself, above, left and right, never below, in the kind's
+   colour and speckle (ruleset §3.5). The strip clips that paint at its top
+   and sides only, so a menu under it is never cut off. */
 .su-rule-head:not(.su-rule-head--sub) {
-  --su-hole: linear-gradient(var(--su-strip) 0 0); /* design-tokens-ignore(gradient): solid */
-  background: var(--su-hole) top left / 100% calc(100% - var(--space-24)) no-repeat;
+  --su-strip-grain: var(--su-kind-grain);
+  /* The paint is an image to a contrast checker, as a chapter band's is. */
+  background-image: linear-gradient(transparent 0 0); /* design-tokens-ignore(gradient): clear */
+  clip-path: inset(0 0 -100vmax);
   isolation: isolate;
   overflow-x: clip;
 }
@@ -27,25 +29,6 @@
 .su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label {
   background-color: transparent;
   position: relative;
-}
-
-.su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label::before,
-.su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label::after {
-  background-image: var(--su-hole);
-  content: '';
-  inset-block: 0;
-  pointer-events: none;
-  position: absolute;
-  width: 100vmax;
-  z-index: -1;
-}
-
-.su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label::before {
-  right: 100%;
-}
-
-.su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label::after {
-  left: 100%;
 }
 
 /* ── A Ledger's strip (`LedgerOpen`) ───────────────────────────────────────
@@ -60,7 +43,7 @@
   thead
   th:has(.su-open__col-tab, .su-open__title > .su-rule-head__label) {
   --su-strip: var(--su-kind, var(--color-ink));
-  --su-hole: linear-gradient(var(--su-strip) 0 0); /* design-tokens-ignore(gradient): solid */
+  --su-strip-grain: var(--su-kind-grain);
   background-color: transparent;
   isolation: isolate;
   overflow: clip;
@@ -87,18 +70,54 @@
   background-color: var(--color-paper);
 }
 
-/* A Ledger's tab can sit anywhere along its cell's foot, so it paints its
-   cell above, left and right of itself: a `border-image` outset past the
-   cell on those sides, with no fill, which the cell clips. */
+/* The panel closes in its band's paint (hard rule R38): its sides, and a foot
+   as heavy as a Ledger's, drawn over its edge so nothing in it moves. */
+:is(
+  .su-manual__lore,
+  .su-manual__ability,
+  .su-slab-section--panel,
+  .su-class-brief:has(> .su-class-brief__cards[data-rows]),
+  .su-slab-section:has(
+    > .su-slab-section__body > :is(.su-chassis-ability, .su-dash-facts, .su-dash-prose)
+  ),
+  .su-slab-section:not(.su-starter-shelf):has(
+    > .su-slab-section__body > :is(p, st-prose, .su-entity-page__prose):first-child
+  )
+):has(> .su-rule-head):not([role='dialog'] *) {
+  position: relative;
+
+  &::after {
+    border: var(--bw-hairline) solid var(--su-kind, var(--color-ink));
+    border-block-end-width: var(--bw-pill);
+    border-block-start: 0;
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+}
+
+/* The paint round a section band's cut-out or a Ledger's tab: one box 100vmax
+   larger above and to each side, its shape cut out round the tab. */
+.su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label::before,
 .su-open:not(.su-open--sub)
   thead
   :is(.su-open__col-tab, .su-open__title > .su-rule-head__label)::before {
-  border-image-outset: 100vmax 100vmax 0 100vmax;
-  border-image-slice: 1;
-  border-image-source: var(--su-hole);
-  border-image-width: 100vmax 100vmax 0 100vmax;
+  background-color: var(--su-strip);
+  background-image: var(--su-strip-grain);
+  background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    calc(100% - 100vmax) 100%,
+    calc(100% - 100vmax) 100vmax,
+    100vmax 100vmax,
+    100vmax 100%,
+    0 100%
+  );
   content: '';
-  inset: 0;
+  inset: -100vmax -100vmax 0;
   pointer-events: none;
   position: absolute;
   z-index: -1;

@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import type { LedgerColumn, LedgerRow } from './Ledger'
-import { cellBody, isEmpty } from './ledgerCell'
+import { LedgerFigure } from './LedgerFigure'
+import { isEmpty } from './ledgerCell'
 
 /**
  * The rows a filter hides from a Ledger (its `sizer`, chrome K17): stacked in
@@ -14,6 +15,7 @@ export function LedgerSizer({
   columns,
   nameClass,
   phoneLine,
+  figures,
   hasTrailing,
   hasFill
 }: {
@@ -23,6 +25,8 @@ export function LedgerSizer({
   nameClass: string
   /** The column a phone drops under the name, as the drawn rows mark it. */
   phoneLine: string | undefined
+  /** Each figure column's box in characters (`figureWidths`). */
+  figures: readonly (number | undefined)[]
   hasTrailing: boolean
   hasFill: boolean
 }) {
@@ -50,7 +54,7 @@ export function LedgerSizer({
           >
             {rows.map(row => (
               <div key={row.id} data-empty={isEmpty(row.cells[cell]) || undefined}>
-                {isEmpty(row.cells[cell]) ? '—' : cellBody(row.cells[cell])}
+                <LedgerFigure cell={row.cells[cell]} width={figures[cell]} />
               </div>
             ))}
           </td>

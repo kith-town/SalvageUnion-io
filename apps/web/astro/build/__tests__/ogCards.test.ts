@@ -1,11 +1,18 @@
 import { describe, expect, test } from 'bun:test'
+import { DEFAULT_OG_IMAGE } from '../../../src/lib/constants'
 import { ogImagePath } from '../../../src/lib/ogCard'
 import { getItemStaticPaths, getPatternStaticPaths } from '../../../src/lib/staticPaths'
-import { OG_CARD_SHOTS, ogCards } from '../ogCards'
+import { BRAND_CARD, OG_CARD_SHOTS, ogCards } from '../ogCards'
 
-const cards = [...ogCards()]
+const [brand, ...cards] = [...ogCards()]
 
 describe('the reference cards the build draws', () => {
+  test('the site’s own card leads, at the path every page without a card names', () => {
+    expect(brand).toEqual([DEFAULT_OG_IMAGE, BRAND_CARD])
+    expect(OG_CARD_SHOTS.path(BRAND_CARD)).toBe('/og-card/?brand')
+    expect(OG_CARD_SHOTS.ready?.(BRAND_CARD)).toBe('html[data-og-current="brand"]')
+  })
+
   test('one per entity and pattern page, at the path the page names', () => {
     expect(cards).toHaveLength(getItemStaticPaths().length + getPatternStaticPaths().length)
     for (const [path, card] of cards)

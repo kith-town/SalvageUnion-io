@@ -78,7 +78,7 @@ export function DocPage({
       >
         {title}
       </ChapterBand>
-      <div className="su-page-body">
+      <div className="su-page-body su-doc-page">
         {side ? (
           <div className="su-doc-page__grid">
             <div style={docMeasure(measure, gap)}>{children}</div>

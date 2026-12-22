@@ -7,8 +7,7 @@
  *
  * A day's time is its date at midnight UTC: the history keeps the day
  * (`%ad`, short), and Atom asks for a time, so the feed adds none of its own.
- * Its items are the page's, inline markdown: a PR link becomes a link, the
- * rest escaped text.
+ * Its items are the page's, each ending on its PR's link.
  */
 
 import { longDay } from 'kithtown'
@@ -16,26 +15,18 @@ import { SITE_URL } from '../../lib/constants'
 import { escapeMarkup, SITE_NAME } from '../../lib/documentHead'
 import { readChangelog } from '../../lib/gitChangelog'
 import { pagesCopy } from '../../messages/reference-pages'
-import type { ChangelogEntry } from '../Changelog'
+import type { ChangelogEntry, ChangelogItem } from '../Changelog'
 import type { EndpointModule } from '../types'
 
 /** The feed's own address, and the page it stands for. */
 export const CHANGELOG_FEED_PATH = '/changelog.xml'
 const PAGE = `${SITE_URL}/changelog/`
 
-const LINK = /\[([^\]]+)\]\((https:[^)\s]+)\)/g
-
-/** One item's inline markdown as HTML: its links linked, the rest escaped. */
-function itemHtml(item: string): string {
-  let html = ''
-  let last = 0
-  for (const match of item.matchAll(LINK)) {
-    const [whole, text = '', href = ''] = match
-    const at = match.index ?? 0
-    html += `${escapeMarkup(item.slice(last, at))}<a href="${escapeMarkup(href)}">${escapeMarkup(text)}</a>`
-    last = at + whole.length
-  }
-  return html + escapeMarkup(item.slice(last))
+/** One item as HTML: its words escaped, then its PR's link. */
+function itemHtml({ text, pr }: ChangelogItem): string {
+  return pr
+    ? `${escapeMarkup(text)} (<a href="${escapeMarkup(pr.href)}">${escapeMarkup(pr.label)}</a>)`
+    : escapeMarkup(text)
 }
 
 const stamp = (date: string) => `${date}T00:00:00Z`

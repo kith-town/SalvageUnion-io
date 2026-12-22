@@ -24,6 +24,7 @@ import {
   ogCardPrintedTitle,
   ogCardTitle,
   ogChipsLift,
+  ogLeadChips,
   REFERENCE_KINDS
 } from './ogCardText'
 
@@ -31,11 +32,10 @@ import {
  * OgCard — the link preview: a
  * 1200 × 630 picture of the page a link opens, built from the same parts as
  * that page. The chapter band with its speckle and the notched title
- * (`ChapterBand` at its `og` scale; nothing above the title, EDL E20), the
- * entity's one chip group beside it on the band, right-aligned on the title's
+ * (`ChapterBand` at its `og` scale), the entity's one chip group beside it on the band, right-aligned on the title's
  * capitals' middle as a show page's header chips are (E17: the page's own
  * horizontal `Stat` cells, the cost's pointy box last, extra rows stacking
- * upward). The
+ * upward), or, on a card with art, its first few on one line over it. The
  * band's colour comes as far down the card as it can; under the notch only a
  * strip of the page ground, or the rules text. The foot is the page's footer:
  * the kind in caps and the cite on the band's colour (E9), then the Union
@@ -99,7 +99,7 @@ const CARD = {
 } satisfies CSSProperties
 
 /**
- * The band: the notch on its foot, nothing above the title (EDL E20). The
+ * The band: the notch on its foot. The
  * colour comes as far down the card as it can: the band takes every pixel the
  * body and the foot leave, and never less than `ogCardLayout`'s height for the
  * chips beside the title.
@@ -255,7 +255,7 @@ function Chips({
   width: number
   baseline: string
 }) {
-  // Under the notch the chips read as a line of text: left-aligned, wrapping down.
+  // Over or under the notch the chips read as a line of text: left-aligned, wrapping down.
   // One gap wider: `.su-og-chips` cancels the leading gap of each row.
   const style = width > 0 ? { paddingBottom: baseline, width: width + OG_CHIP_GAP } : CHIPS_BELOW
   return (
@@ -319,19 +319,24 @@ export function OgCard({ markSrc = MARK_SRC, ...props }: OgCardProps & { markSrc
   const tier = props.kind === 'do' ? props.tier : undefined
   const stats = 'stats' in props ? props.stats : []
   const cost = 'cost' in props ? props.cost : undefined
-  const chips: OgCardChip[] = [
+  const art = ogCardArt(props)
+  const all: OgCardChip[] = [
     ...(userMade ? [{ kind: 'stamp', text: HOMEBREW } as const] : []),
     ...stats.map(stat => ({ kind: 'stat', label: stat.label, value: stat.value }) as const),
     ...(cost ? [{ kind: 'cost', text: cost } as const] : [])
   ]
-  const art = ogCardArt(props)
+  const chips = art ? ogLeadChips(all) : all
   const layout = ogCardLayout(tier ? `${tier} ${printed}` : printed, chips, art !== undefined)
   const titlePx = layout.titleSize
   const titleSize = `${titlePx}px`
   const chipGroup =
     chips.length > 0 ? (
       <Chips
-        stats={stats}
+        stats={chips.flatMap(chip =>
+          chip.kind === 'stat'
+            ? [{ label: chip.label, ...(chip.value ? { value: chip.value } : {}) }]
+            : []
+        )}
         cost={cost}
         userMade={userMade}
         width={layout.chipsWidth}
@@ -351,6 +356,7 @@ export function OgCard({ markSrc = MARK_SRC, ...props }: OgCardProps & { markSrc
           userMade={userMade}
           titleSize={titleSize}
           lead={tier ? <span style={{ fontSize: titleSize }}>{tier}</span> : undefined}
+          eyebrow={layout.chips === 'above' ? chipGroup : undefined}
           aside={layout.chips === 'beside' ? chipGroup : undefined}
         >
           {printed}

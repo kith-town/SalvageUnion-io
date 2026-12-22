@@ -56,7 +56,8 @@ export const buildAccountCopy = messages({
   deleteAccount: 'Delete account',
   // One list, said by the section and its dialog alike (r5 C13).
   deletesYourPilotsAndMechs:
-    'Deletes your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. Campaigns you are in survive: their crawler stays, and one you are the Mediator of passes to its longest-standing member. Your Pilots come off your seats on Kith.town too. Your Kith.town and Duality.town accounts are separate and stay. This cannot be undone.',
+    'Deletes your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. Campaigns you are in survive: their crawler stays, and one you are the Mediator of passes to its longest-standing member. Your Pilots come off your seats on Kith.town too. Your Kith.town and Duality.town accounts are separate and stay.',
+  cannotBeUndone: 'This cannot be undone.',
   deleteMyAccount: 'Delete my account',
   deleteYourAccount: 'Delete your account?',
   everythingYouOwnIsDeleted:

@@ -95,9 +95,9 @@
      (4.2:1) nor paper (3.7:1) at 4.5:1, so a crawler band that carries paper
      text is this deeper pink: paper on it measures 4.6:1. */
   --color-crawler-band: rgb(184, 74, 134); /* #b84a86 */
-  /* The navy band of the NPC designer and sheet and Play's
-     Mediator Scene, carrying paper text at 8.8:1. The Denizens chapter's
-     band is the adversary brown its cards wear. */
+  /* The navy band of an encounter and Play's Mediator Scene, carrying paper
+     text at 8.8:1. The Denizens chapter's band and an NPC's are the
+     adversary brown its cards wear. */
   --color-denizen-band: rgb(47, 74, 102); /* #2f4a66 */
   /* The 5th ontology domain — NOT the action rust (#a85222). It is the shared
      header tone for the world/opposition schemas: creatures, bio-titans,
@@ -461,12 +461,13 @@
   --on-tone-band: var(--color-paper);
 }
 
-/* The NPC designer's wizard (WizShell, hard rule R16), a built NPC's sheet
-   and an encounter's (`LiveSheet`, R11): the Denizens navy. Each its own
-   rule, as `contrast.test.ts` reads them. */
+/* The NPC designer's wizard (WizShell, hard rule R16) and a built NPC's
+   sheet (`LiveSheet`, R11): the Adversary brown its Reference page wears. An
+   encounter's is the Denizens navy. Each its own rule, as `contrast.test.ts`
+   reads them. */
 .su-sheet--npc {
-  --tone-default: var(--color-denizen-band);
-  --tone-deep: var(--color-denizen-band);
+  --tone-default: var(--color-adversary);
+  --tone-deep: var(--color-adversary);
   --ground: oklch(from var(--tone) 0.955 0.02 h);
   --tone-band: var(--tone);
   --on-tone-band: var(--color-paper);

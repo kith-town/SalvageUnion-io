@@ -148,7 +148,8 @@ export function GuideSteps({
   tableTone,
   chassisName,
   NestedCard,
-  page = false
+  page = false,
+  aside
 }: {
   steps: ResolvedGuideStep[]
   prose: CardProseContext
@@ -163,6 +164,8 @@ export function GuideSteps({
   NestedCard: NestedCard
   /** The guide is its own page: H2 section heads, anchors and the rail. */
   page?: boolean
+  /** What stands under the contents in the rail, and after the steps on a phone (its keywords). */
+  aside?: ReactNode
 }) {
   // Terminal in a tooltip popup (ruleset §1): the step table carries controls.
   const insidePeek = useContext(InsidePeekContext)
@@ -398,12 +401,15 @@ export function GuideSteps({
         {contents}
       </nav>
       <div className="su-guide__flow">{body}</div>
-      <nav className="su-guide__rail" aria-label={referenceEntityCopy('onThisPage')}>
-        <p className={TOC_TITLE} aria-hidden="true">
-          {referenceEntityCopy('onThisPage')}
-        </p>
-        {contents}
-      </nav>
+      <div className="su-guide__rail">
+        <nav className="su-guide__rail-contents" aria-label={referenceEntityCopy('onThisPage')}>
+          <p className={TOC_TITLE} aria-hidden="true">
+            {referenceEntityCopy('onThisPage')}
+          </p>
+          {contents}
+        </nav>
+        {aside}
+      </div>
     </div>
   )
 }

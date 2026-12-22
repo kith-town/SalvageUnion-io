@@ -16,6 +16,7 @@
 
 import type { EntityModel, RefMetaEntity, RefObjectAnyPattern } from 'salvageunion-reference'
 import { isChassis, toEntityModel } from 'salvageunion-reference'
+import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import type { StatItem } from '../../containers/statsBarTypes'
 import type { TagItem } from '../../entity'
 import { actionTypeStamps, costCell, factCells, traitTags } from '../../entity'
@@ -124,6 +125,13 @@ export function pageStatLine(entity: RefMetaEntity): BookStat[] {
   )
 }
 
+/** Which edition of a book the Reference is written from. */
+function edition(entity: RefMetaEntity): StatItem[] {
+  return 'version' in entity && entity.version
+    ? [{ key: 'edition', label: referenceEntityCopy('edition'), value: String(entity.version) }]
+    : []
+}
+
 /** What an entity's page says around its body, read off its entity model. */
 export function resolveEntityPageMeta(
   entity: RefMetaEntity,
@@ -139,11 +147,14 @@ export function resolveEntityPageMeta(
     stats: statsInBody(entity) ? [] : bookStatsOf(model, entity),
     numeral: model.tier,
     actionTypes: actionTypeStamps(model.actionType, model.mechActionType),
-    facts: factCells(
-      model.facts.filter(fact => !isOwnStat(fact.key)),
-      [],
-      'full'
-    ),
+    facts: [
+      ...edition(entity),
+      ...factCells(
+        model.facts.filter(fact => !isOwnStat(fact.key)),
+        [],
+        'full'
+      )
+    ],
     tags: traitTags(model.traits),
     relations: pattern ? [] : abilityTreeRelations(entity),
     ...(cost

@@ -10,8 +10,8 @@
  * the component's style objects; what is here changes at a breakpoint, on
  * hover or with "you are here".
  *
- * One geometry for both: a 56px row at every width, the mark alone (no
- * wordmark), the product nav inline from `lg`, the search entry 14rem wide
+ * One geometry for both: a 56px row at every width, the mark, with the
+ * site's name beside it from `xl`, the product nav inline from `lg`, the search entry 14rem wide
  * (below `lg`, a full-width row of its own under the 56px one),
  * and one control height (`--su-union-bar-control`, the Compact Size) for
  * everything you press in the bar: the switcher, the search, "Buy the game", the account controls
@@ -60,10 +60,8 @@
   padding-inline: var(--space-16);
 }
 
-/* The mark keeps the bar's control height as its target, but the tile itself
-   is drawn a step smaller: its solid paint and bright frame run to its edge,
-   where the switcher's and the buttons' faint frames do not, so at the same
-   box it reads larger than they do. */
+/* The mark is the bar's control height. The site's name stands beside it
+   where the bar has room for both; narrower, the mark is alone. */
 .su-union-bar__brand {
   align-items: center;
   display: inline-flex;
@@ -73,8 +71,28 @@
 }
 
 .su-union-bar__mark {
-  height: calc(var(--su-union-bar-control) - var(--space-4));
-  width: calc(var(--su-union-bar-control) - var(--space-4));
+  height: var(--su-union-bar-control);
+  width: var(--su-union-bar-control);
+}
+
+.su-union-bar__name {
+  display: none;
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-extrabold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (width >= 80rem) {
+  .su-union-bar__brand:has(> .su-union-bar__name) {
+    gap: var(--space-12);
+    margin-inline-end: var(--space-8);
+    width: auto;
+  }
+
+  .su-union-bar__name {
+    display: block;
+  }
 }
 
 /* The bar's controls, one height and one corner. The search field's height

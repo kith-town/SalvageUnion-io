@@ -23,10 +23,11 @@ function renderAt(query: string) {
 }
 
 describe('OgCardIsland', () => {
-  test('?brand draws the site’s own preview, with the SRD kicker, and needs no entity', () => {
+  test('?brand draws the site’s own preview, and needs no entity', async () => {
     const { container } = renderAt('?brand')
     expect(container.querySelector('[data-brand-card]')).not.toBeNull()
-    expect(screen.getByText('Reference and Character Manager')).toBeTruthy()
+    expect(screen.getByText('Unofficial fan project')).toBeTruthy()
+    await waitFor(() => expect(html.getAttribute('data-og-current')).toBe('brand'))
     expect(container.querySelector('[data-og-card]')).toBeNull()
   })
 

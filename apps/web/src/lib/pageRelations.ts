@@ -277,8 +277,8 @@ export function relationsFor(schema: string, item: RefEntity): Relation[] {
   return out
 }
 
-/** The key of a Page's Rolled on list (`relationsFor`): its side column's. */
-const ROLLED_ON = 'tables'
+/** The keys of the lists a Page's side column holds (`relationsFor`): Rolled on, and a guide's keywords. */
+const SIDE_LISTS: ReadonlySet<string> = new Set(['tables', 'keywords'])
 
 /** The band a list wears: its rows' kind's, or ink where they mix. */
 export function relationTone(relation: Relation): string {
@@ -290,14 +290,15 @@ export function relationTone(relation: Relation): string {
 }
 
 /**
- * A Page's relations split: the Rolled on list goes to the side column, a
- * compact box of links (r7 review), and the rest stay full width.
+ * A Page's relations split: the Rolled on list, or a guide's keywords, goes to
+ * the side column, a compact box of links (r7 review), and the rest stay full
+ * width.
  */
 export function sideLinksOf(relations: readonly Relation[]): {
   side: SideLinkList | undefined
   rest: readonly Relation[]
 } {
-  const rolled = relations.find(relation => relation.key === ROLLED_ON)
+  const rolled = relations.find(relation => SIDE_LISTS.has(relation.key))
   if (!rolled) return { side: undefined, rest: relations }
   return {
     side: {

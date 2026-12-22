@@ -10,13 +10,18 @@
  * them all), never from an island. The page hands the island the ids.
  */
 
-import type { EntitySchemaName, RefEntity } from 'salvageunion-reference'
+import type { EntitySchemaName, RefEntity, RefEnumSchemaName } from 'salvageunion-reference'
 import {
   EntitySchemaNames,
+  getEntitySlug,
   SalvageUnionReference,
   topLevelRollTables
 } from 'salvageunion-reference'
 import { isGrantedOnly } from 'salvageunion-reference/rules'
+import { itemHref } from './entityHref'
+
+/** The book a page number stands for on its own. */
+export const MAIN_BOOK = 'Workshop Manual'
 
 export function listingEntries(schemaId: string, data: RefEntity[]): RefEntity[] {
   if (schemaId !== 'roll-tables') {
@@ -28,4 +33,17 @@ export function listingEntries(schemaId: string, data: RefEntity[]): RefEntity[]
   )
   const records = SalvageUnionReference.getAllBySchemaNames(others).map(({ entity }) => entity)
   return topLevelRollTables(data, records)
+}
+
+/** A listing's entries, one a page: two that share an address are one row, and one in its count. */
+export function listingPages(schemaId: string): RefEntity[] {
+  const all = SalvageUnionReference.findAllIn(
+    schemaId as RefEnumSchemaName,
+    () => true
+  ) as RefEntity[]
+  const seen = new Set<string>()
+  return listingEntries(schemaId, all).filter(entity => {
+    const href = itemHref(schemaId, getEntitySlug(entity))
+    return !seen.has(href) && seen.add(href)
+  })
 }

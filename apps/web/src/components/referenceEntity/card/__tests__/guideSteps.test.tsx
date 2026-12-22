@@ -256,7 +256,7 @@ describe('GuideSteps on the page', () => {
   test('"On this page" lists every section and step, each linking to its anchor', () => {
     const downtime = guide('Crawler Downtime')
     const { container } = render(<ReferenceEntityCard data={downtime} presentation="page" />)
-    const rail = container.querySelector('nav.su-guide__rail')
+    const rail = container.querySelector('nav.su-guide__rail-contents')
     expect(rail?.getAttribute('aria-label')).toBe('On this page')
     const links = within(rail as HTMLElement).getAllByRole('link')
     const sections = new Set(downtime.steps.flatMap(step => step.section ?? []))

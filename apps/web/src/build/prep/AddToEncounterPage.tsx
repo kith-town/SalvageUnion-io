@@ -42,6 +42,7 @@ export function AddToEncounterPage({ schema, slug }: { schema: string; slug: str
   if (entity === null || !isDenizenKind(schema)) {
     return (
       <NotFoundPanel
+        tone="adversary"
         title={buildPrepCopy('notADenizen')}
         message={buildPrepCopy('notADenizenBody')}
         back={{ href: KIT_PATH, label: buildPrepCopy('mediatorsKit') }}

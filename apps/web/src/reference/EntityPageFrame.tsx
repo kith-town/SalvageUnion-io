@@ -4,7 +4,7 @@ import type { EntityRef } from 'salvageunion-reference'
 import { NextLabel } from '../components/app'
 import type { PageContentsEntry } from '../components/classContents.model'
 import type { ChapterTone, EntityPageMeta } from '../components/index'
-import { Button, ChapterBand, EntityPageStamps, KindLabel } from '../components/index'
+import { Button, ChapterBand, EntityPageStamps, KindLabel, PlateCite } from '../components/index'
 import { ReferenceSurface } from '../components/ReferenceSurface'
 import { iconSize } from '../design/tokens'
 import type { BuildLink, GuideExits, MediatorLinks } from '../lib/buildLink'
@@ -21,7 +21,8 @@ import { SharePageButton } from './SharePageButton'
  * stamps, then Share, its quiet Report a correction, and "Build With This" (EDL E20: nothing but the
  * breadcrumb sits above a show page's title; on a phone the cluster follows
  * the title, the band's `asideAt="notch"`, and the buttons, the band's
- * `action`, stay on the band beside it); then the body. The page's foot — its printings on one
+ * `action`, stay on the band beside it); then the body. Its printings stand under
+ * the title (`PlateCite`), and again on the page's foot, on one
  * line (`Workshop Manual · p.65 // … (CR) · p.37`), no kind — is the site
  * `Footer`'s, so the page ends once: the page module hands its printings
  * to the layout as its `PageResult.foot`.
@@ -140,6 +141,8 @@ export function EntityPageFrame({
           tone={tone}
           fill={fill}
           measure={PAGE_MEASURE}
+          // A book is not cited to itself.
+          cite={meta.printings[0]?.source !== title && <PlateCite printings={meta.printings} />}
           aside={
             <EntityPageStamps
               meta={meta}

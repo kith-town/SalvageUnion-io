@@ -40,6 +40,7 @@ export const playGamesCopy = messages({
   nameYou: '{name} (you)',
   nobodyToHandOverTo: 'Hand over needs another member: invite a crewmate first.',
   mediate: 'Mediate',
+  notYourCampaign: 'Not your Campaign',
   youAreNotInThis:
     'You are not in this Campaign. Ask its Mediator for the invite link, then open it to join.',
   // The way back names the place the header names (glossary 9): Games, never "Play".

@@ -4,9 +4,15 @@ import { changelogFeed } from '../changelogFeed'
 const feed = changelogFeed([
   {
     date: '2026-12-09',
-    items: ['marks & things ([#2011](https://github.com/kith-town/SalvageUnion-io/pull/2011))']
+    items: [
+      {
+        kind: 'new',
+        text: 'marks & things',
+        pr: { label: '#2011', href: 'https://github.com/kith-town/SalvageUnion-io/pull/2011' }
+      }
+    ]
   },
-  { date: '2026-12-07', items: ['a <finishing> pass'] }
+  { date: '2026-12-07', items: [{ kind: 'fixed', text: 'a <finishing> pass' }] }
 ])
 
 describe('changelogFeed', () => {

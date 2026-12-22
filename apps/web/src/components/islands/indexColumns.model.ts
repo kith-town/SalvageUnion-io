@@ -203,6 +203,7 @@ const WORDS: Readonly<Record<string, readonly IndexColumn[]>> = {
     },
     names(islandsCopy('ability'), 'actions')
   ],
+  sources: [word(islandsCopy('edition'), 'version')],
   'crawler-bays': [
     {
       key: 'npc',
@@ -256,30 +257,26 @@ export function indexColumns(
     ...(WORDS[schemaId]?.some(column => column.kind === 'quiet') ? [] : [quiet]),
     COST
   ]
-  // A stat only a few rows carry (an Auto-Turret's among the equipment) is its
-  // Page's, not a column of dashes: a stat column needs a quarter of the rows.
+  // A stat or a cost only a few rows carry (an Auto-Turret's among the
+  // equipment, a system's EP) is its Page's, not a column of dashes: such a
+  // column needs a quarter of the rows (ledger L5).
   const kept = all.filter(column =>
-    stats.has(column.key) ? filled(column) * 4 >= models.length : filled(column) > 0
+    stats.has(column.key) || column === COST
+      ? filled(column) * 4 >= models.length
+      : filled(column) > 0
   )
   // A stat that repeats another on every row (a Bio-Titan's Bio-Salvage Value
   // is its Structure Points) says nothing the first did not: its Page has it.
   const cells = (column: IndexColumn) =>
     models.map(({ item, model }) => column.value(item, model)).join('\u0000')
   const seen = new Set<string>()
-  const shown = kept
-    .filter(column => {
-      if (!stats.has(column.key) || models.length < 2) return true
-      const key = cells(column)
-      if (seen.has(key)) return false
-      seen.add(key)
-      return true
-    })
-    .map(column =>
-      // A cost few rows carry (a system's EP) is the one a narrow frame spares
-      // first, before the quiet line (`data-spare`, `ledger.css`): a column of
-      // dashes never pushes the traits out (r5 E8).
-      column === COST && filled(column) * 4 < models.length ? { ...column, spare: true } : column
-    )
+  const shown = kept.filter(column => {
+    if (!stats.has(column.key) || models.length < 2) return true
+    const key = cells(column)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
   return leadWithReach(schemaId, shown)
 }
 

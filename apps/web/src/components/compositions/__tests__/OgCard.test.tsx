@@ -14,6 +14,7 @@ import {
   ogCardThemeColor,
   ogCardTitle,
   ogChipsLift,
+  ogLeadChips,
   ogTitleSize
 } from '../ogCardText'
 
@@ -183,12 +184,10 @@ const SEEN: [string, OgCardProps, Seen][] = [
         ['TL', '1'],
         ['SV', '6'],
         ['SP', '9'],
-        ['EP', '9'],
-        ['SYS', '12'],
-        ['MODS', '2']
+        ['EP', '9']
       ],
       // No kind on the foot; every printing on one line (rulings 1 and 3, 2026-10-19).
-      lines: ['Workshop Manual · p.104 // Starter Set (PC) · p.16'],
+      lines: ['Workshop Manual · p.104'],
       wordmark: 'SalvageUnion.io',
       address: '/chassis/scrapper'
     }
@@ -454,6 +453,20 @@ describe('OgCard', () => {
     })
   })
 
+  test('a card with art prints what fits one line over its title, the cost always', () => {
+    const stat = (label: string, value?: string) => ({ kind: 'stat', label, value }) as const
+    const cost = { kind: 'cost', text: '2 EP' } as const
+    const lead = ogLeadChips([
+      stat('TL', '1'),
+      stat('Turn Action'),
+      stat('RNG', 'Medium'),
+      stat('DMG', '3 SP'),
+      cost
+    ])
+    expect(lead).toEqual([stat('TL', '1'), stat('Turn Action'), cost])
+    expect(ogCardLayout('Mule', lead, true)).toMatchObject({ chips: 'above', titleSize: 120 })
+  })
+
   test('a name too long to share its line keeps it whole, the chips under it', () => {
     const name = '\u201CSergeant Kessler of the Ninth\u201D'
     const layout = ogCardLayout(name, [
@@ -605,7 +618,6 @@ describe('ogCardForEntity', () => {
     host.innerHTML = renderToStaticMarkup(<OgCard {...DO} />)
     const heading = host.querySelector('.su-chapter-band__heading')
     expect(heading?.querySelector('.su-chapter-band__lead')?.textContent).toBe('3')
-    expect(host.querySelector('.su-chapter-band__eyebrow')).toBeNull()
     // The cost is the last chip.
     const chips = host.querySelector('.su-og-chips')
     expect(chips?.lastElementChild?.textContent).toBe('X AP')

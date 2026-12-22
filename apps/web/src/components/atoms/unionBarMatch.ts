@@ -25,7 +25,7 @@ export const BAND_KEY_ATTRIBUTE = 'data-band'
 
 /**
  * The kind colour every head strip and
- * zebra band reads (`--su-kind`, `--su-on-kind`). The page's leading band
+ * zebra band reads (`--su-kind`, `--su-on-kind`, its speckle `--su-kind-grain`). The page's leading band
  * sets it for the page; any other band (a Peek's, a dialog's) sets it for
  * what shares its parent, so a Peek over a pilot's sheet keeps its own colour
  * and does not repaint the sheet.
@@ -33,7 +33,7 @@ export const BAND_KEY_ATTRIBUTE = 'data-band'
 export function kindMatchCss(key: string, band: string, foreground: Foreground): string {
   // The area rail stands on the band itself and writes in its foreground
   // (`--su-on-kind`): one colour from the header's foot to the band's.
-  const vars = `{--su-kind:${band};--su-on-kind:var(--color-${foreground})}`
+  const vars = `{--su-kind:${band};--su-on-kind:var(--color-${foreground});--su-kind-grain:var(--su-grain-${foreground})}`
   return (
     `:root:has(${LEADING_BAND}[${BAND_KEY_ATTRIBUTE}='${key}'])${vars}` +
     `:has(> ${BAND}[${BAND_KEY_ATTRIBUTE}='${key}'])${vars}`

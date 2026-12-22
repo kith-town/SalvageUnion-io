@@ -96,7 +96,8 @@
    page's plate is 8px a side on a phone, above.) */
 @media not (width >= 40rem) {
   .su-chapter-band[data-aside='notch'] .su-chapter-band__plate > .su-chapter-band__title,
-  .su-chapter-band[data-aside='notch'] .su-chapter-band__plate > .su-chapter-band__trail {
+  .su-chapter-band[data-aside='notch'] .su-chapter-band__plate > .su-chapter-band__trail,
+  .su-chapter-band[data-aside='notch'] .su-chapter-band__plate > .su-plate-cite {
     padding-inline: var(--space-8);
   }
 }

@@ -19,7 +19,9 @@ import { fromFaults } from './_findings'
  *   stand a gutter apart, so an action Mini is never one line with the
  *   Units column's steppers or the Tables column's Minis.
  * - A section head (`Slab`) is a line of its own: its name stamp, its count
- *   and its actions share one height.
+ *   and its actions share one height. A page section's name is title type on a
+ *   cut-out, as a Ledger's is (§4.9), and no stamp: there its count and
+ *   actions alone share one.
  */
 export type SiblingMismatch = {
   /** The line's element, as `tag.class.class`. */
@@ -158,13 +160,16 @@ function scan({
       break
     }
   }
+  // `--text-title`, in the page's own px.
+  const titleSize = 1.375 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
   // A section head (`Slab`): its name stamp and every control in its row,
   // its count and actions, are one line.
   for (const row of document.querySelectorAll('[data-slab]')) {
     const name = row.firstElementChild
     if (!name || !visible(name)) continue
     if (within !== null && row.closest(within) === null) continue
-    const group = [name, ...controls.filter(o => row.contains(o))].map(box)
+    const titled = Number.parseFloat(getComputedStyle(name).fontSize) >= titleSize
+    const group = [...(titled ? [] : [name]), ...controls.filter(o => row.contains(o))].map(box)
     if (group.length < 2) continue
     const heights = group.map(g => Math.round(g.h))
     if (Math.max(...heights) - Math.min(...heights) >= 1) {

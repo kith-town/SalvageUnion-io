@@ -317,3 +317,83 @@
     --su-band-mid: calc(var(--text-chapter) * 0.428);
   }
 }
+
+/* ── A front door's painting (`art`) ───────────────────────────────────────
+   The painting fills the band and the title's cut-out stands on its foot,
+   painted the page ground: over a picture there is no paint to leave a hole
+   in. The band's colour shows until the painting is in. */
+.su-chapter-band[data-art] {
+  background-color: var(--su-strip);
+}
+
+.su-chapter-band[data-art][data-band-grain]
+  :is(.su-chapter-band__plate, .su-chapter-band__title:not(.su-chapter-band__plate > *))::before {
+  content: none;
+}
+
+.su-chapter-band[data-art] .su-chapter-band__plate {
+  background-color: var(--color-wk-bg);
+}
+
+.su-chapter-band__art {
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+  object-position: center 57%;
+}
+
+/* A phone: 100px of painting over the title, which stands on its foot; the
+   quote follows on the page ground. */
+@media not (width >= 40rem) {
+  .su-chapter-band[data-art] {
+    --su-band-name: calc(var(--space-8) + var(--text-hero) * 0.92);
+    background-color: transparent;
+  }
+
+  .su-chapter-band__art {
+    background-color: var(--su-strip);
+    block-size: calc(100px + var(--su-band-name));
+    margin-block-end: calc(-1 * var(--su-band-name));
+  }
+
+  .su-chapter-band[data-art]:not([role='dialog'] *) > .su-chapter-band__row {
+    padding-top: 0;
+    position: relative;
+  }
+}
+
+@media (width >= 40rem) {
+  .su-chapter-band__art {
+    block-size: 100%;
+    inset: 0;
+    position: absolute;
+  }
+
+  .su-chapter-band[data-art]:not([role='dialog'] *) > .su-chapter-band__row {
+    min-height: 212px;
+    position: relative;
+  }
+
+  .su-chapter-band[data-art] .su-tagline {
+    background-color: var(--color-ink-deep);
+    margin-block-end: var(--space-4);
+    padding: var(--space-12) var(--space-16);
+  }
+
+  .su-chapter-band[data-art] .su-tagline * {
+    color: var(--color-paper);
+  }
+}
+
+/* The area's rail floats over the band's top (`shell.css`): its line keeps
+   the band's colour and the painting starts under it. */
+@media (width >= 64rem) {
+  .su-chapter-band[data-art][data-band-grain] {
+    background-image: var(--su-strip-grain);
+  }
+
+  .su-chapter-band__art {
+    block-size: calc(100% - var(--size-full));
+    inset-block-start: var(--size-full);
+  }
+}

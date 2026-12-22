@@ -7,13 +7,14 @@
  * and static: every row is a plain link.
  */
 
-import type { RefEntity, RefEnumSchemaName } from 'salvageunion-reference'
+import type { RefEntity } from 'salvageunion-reference'
 import {
+  bookName,
   getEntitySlug,
   getTechLevel,
   getTechLevelNumber,
   getTree,
-  SalvageUnionReference
+  toEntityModel
 } from 'salvageunion-reference'
 import type { ContentsGroup, ContentsRow } from '../../components/index'
 import {
@@ -29,7 +30,7 @@ import type { SrdChapter } from '../../lib/chapters'
 import { buildChapters } from '../../lib/chapters'
 import { SITE_URL, SRD_CRUMB, WEBSITE } from '../../lib/constants'
 import { itemHref } from '../../lib/entityHref'
-import { listingEntries } from '../../lib/listingEntries'
+import { listingPages, MAIN_BOOK } from '../../lib/listingEntries'
 import type { TechLevel } from '../../lib/listingGroups'
 import { groupEntities, resolveGroupBy } from '../../lib/listingGroups'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
@@ -48,21 +49,21 @@ const GROUP_FROM = 24
  */
 const IN_BOOK_ORDER = new Set(['guides', 'distances'])
 
+/** Where an entry is printed, the Workshop Manual's page alone, another book's under its name. */
+function printedPage(entity: RefEntity): { page?: string } {
+  const { source, page } = toEntityModel(entity).cite.printings[0] ?? {}
+  if (page === undefined) return {}
+  const book = source ? bookName(source) : ''
+  return { page: book === MAIN_BOOK || !book ? `p.${page}` : `${book} p.${page}` }
+}
+
 /**
  * A listing's entries by name, under sub-heads where the list is big: the
  * listing page's own groups (tech level in the book's order, tree, kind, bay;
  * `listingGroups.ts`), else by first letter. Its title links the listing.
  */
-function listingGroups(schemaId: string): ContentsGroup[] {
-  const all = SalvageUnionReference.findAllIn(
-    schemaId as RefEnumSchemaName,
-    () => true
-  ) as RefEntity[]
-  const seen = new Set<string>()
-  const items = listingEntries(schemaId, all).filter(entity => {
-    const href = itemHref(schemaId, getEntitySlug(entity))
-    return !seen.has(href) && seen.add(href)
-  })
+function listingGroups(schemaId: string, paged: boolean): ContentsGroup[] {
+  const items = listingPages(schemaId)
   // One stat a name, the listing's own first measure (`indexLeadStat`).
   const statOf = indexLeadStat(schemaId, items)
   const row = (entity: RefEntity): ContentsRow => {
@@ -70,7 +71,8 @@ function listingGroups(schemaId: string): ContentsGroup[] {
     return {
       label: entity.name,
       href: itemHref(schemaId, getEntitySlug(entity)),
-      ...(stat !== undefined ? { stat } : {})
+      ...(stat !== undefined ? { stat } : {}),
+      ...(paged && stat === undefined ? printedPage(entity) : {})
     }
   }
   const byName = (list: RefEntity[]) =>
@@ -110,8 +112,11 @@ function listingGroups(schemaId: string): ContentsGroup[] {
 }
 
 /** A listing's rows for its Contents section: plain, or under sub-heads. */
-function chapterRows(schemaId: string): { rows: ContentsRow[]; groups?: ContentsGroup[] } {
-  const groups = listingGroups(schemaId)
+function chapterRows(
+  schemaId: string,
+  paged: boolean
+): { rows: ContentsRow[]; groups?: ContentsGroup[] } {
+  const groups = listingGroups(schemaId, paged)
   const [only] = groups
   return groups.length === 1 && only && only.label === ''
     ? { rows: only.rows }
@@ -143,7 +148,13 @@ function chapterPage(chapterId: string): PageResult {
     { name: chapter.title, url: chapter.href }
   ]
 
-  const listed = chapter.rows.map(row => ({ ...row, list: chapterRows(row.schemaId) }))
+  // The rules are looked up in the book, so each of their rows says its page.
+  // A book is on no page but its own.
+  const paged = (schemaId: string) => chapterId === 'rules-reference' && schemaId !== 'sources'
+  const listed = chapter.rows.map(row => ({
+    ...row,
+    list: chapterRows(row.schemaId, paged(row.schemaId))
+  }))
   const small = listed.filter(row => !row.list.groups)
   const big = listed.filter(row => row.list.groups)
 

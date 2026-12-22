@@ -16,9 +16,12 @@
 
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 import { color, space } from '../../design/tokens'
+import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { sharedCopy } from '../../messages/components-shared'
+import { PageShell } from '../app'
 import { Text } from '../atoms/Text'
-import { Button, Pending, TitledBox } from '../index'
+import type { ChapterTone } from '../index'
+import { Button, ChapterBand, Pending } from '../index'
 import { DidYouMeanIsland } from '../islands/DidYouMeanIsland'
 import { SearchIsland } from '../islands/SearchIsland'
 import { NotFound } from '../NotFound'
@@ -31,11 +34,14 @@ const SHELL = {
   padding: space[24]
 } satisfies CSSProperties
 
-/** The 404 card's width; its body's padding opens up from `sm` (routeStates.css). */
-const PANEL = { maxWidth: '36rem', width: '100%' } satisfies CSSProperties
-
-/** Its body: a column, the exit at its head's edge. */
-const PANEL_BODY = { alignItems: 'flex-start', gap: space[16] } satisfies CSSProperties
+/** What a dead end says, then its ways on: a column at the reading measure. */
+const DEAD_END = {
+  alignItems: 'flex-start',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space[16],
+  maxWidth: '65ch'
+} satisfies CSSProperties
 
 /** The 404's exit, at the head of its column (a flex column that would stretch it). */
 const HANGAR_LINK = { alignSelf: 'flex-start' } satisfies CSSProperties
@@ -50,7 +56,9 @@ export function FullPageShell({ children, ...rest }: ComponentPropsWithoutRef<'m
 }
 
 type NotFoundPanelProps = {
-  /** The title on the cut-out, e.g. 'Page not found' / 'Pilot not found'. */
+  /** The area the missing thing belongs to: its band. Defaults to the Training Bay's. */
+  tone?: ChapterTone
+  /** The band's title, e.g. 'Page not found' / 'Pilot not found'. */
   title: string
   /** What is missing and why it might be. */
   message: ReactNode
@@ -64,33 +72,35 @@ type NotFoundPanelProps = {
 }
 
 /**
- * The app's 404 card: a `TitledBox` with the title on its cut-out, a muted
- * explanation, and one ghost-button exit link, under the rust act when there
- * is one that could open the record.
+ * A dead end wears its area's chapter band, the plain fact its title, then one
+ * line of body text, the act that could open it when there is one, and the way
+ * back.
  */
 export function NotFoundPanel({
+  tone = 'build',
   title,
   message,
   back = { href: '/', label: sharedCopy('trainingBay') },
   action
 }: NotFoundPanelProps) {
   return (
-    <FullPageShell>
-      <div style={PANEL}>
-        <TitledBox
-          title={title}
-          titleAs="h1"
-          bodyClassName="su-not-found-panel"
-          bodyStyle={PANEL_BODY}
-        >
-          <Text variant="note">{message}</Text>
-          {action}
-          <Button href={back.href} back variant="ghost" size="compact">
-            {back.label}
-          </Button>
-        </TitledBox>
+    <PageShell
+      measure={PAGE_MEASURE}
+      stack={false}
+      band={
+        <ChapterBand tone={tone} measure={PAGE_MEASURE}>
+          {title}
+        </ChapterBand>
+      }
+    >
+      <div style={DEAD_END}>
+        <Text variant="body">{message}</Text>
+        {action}
+        <Button href={back.href} back variant="ghost" size="compact">
+          {back.label}
+        </Button>
       </div>
-    </FullPageShell>
+    </PageShell>
   )
 }
 

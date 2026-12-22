@@ -124,6 +124,7 @@ function HomebrewLedger({
   if (!first) return empty === null ? null : <Text variant="hint">{empty}</Text>
   return (
     <Ledger
+      reading
       label={islandsCopy('homebrewPatterns')}
       // The band is the chassis's (a mech's tone), as the book's patterns' is.
       paint={paintFor(toEntityModel(first.chassis as RefMetaEntity).tone, {

@@ -427,6 +427,7 @@ function ReferenceEntityCardInner({
     isLegalStartingPatternCard,
     hasSubLine,
     asideLeadRequested,
+    asideExtraContent,
     tone,
     hide,
     foldedAction,

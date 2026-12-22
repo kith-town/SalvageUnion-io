@@ -5,12 +5,12 @@ import { Fragment, useMemo, useState } from 'react'
 import type { EntityRef, RefEntity, RefMetaEntity } from 'salvageunion-reference'
 import { toEntityModel } from 'salvageunion-reference'
 import { islandsCopy } from '../../messages/components-islands'
-import { Stat } from '../atoms/Stat'
 import { paintFor } from '../entity'
 import { useEntitySurface } from '../entity/entitySurfaceContext'
 import { Mention } from '../entity/forms/Mention'
 import type { LedgerRow, LedgerSort } from '../entity/Ledger'
 import { Ledger } from '../entity/Ledger'
+import { TechLevel } from '../entity/TechLevel'
 import { Select } from '../index'
 import type { IndexTerm } from './indexColumns.model'
 import {
@@ -57,7 +57,10 @@ function ledgerRow(row: {
     name: row.name,
     entityRef: row.entityRef,
     stamp: row.techLevel ? (
-      <Stat label={islandsCopy('tl')} value={row.techLevel} size="mini" />
+      <span>
+        <span className="su-sr-only">{islandsCopy('tl')} </span>
+        <TechLevel level={row.techLevel} />
+      </span>
     ) : undefined,
     cells: row.cells
   }
@@ -217,6 +220,7 @@ export function IndexLedger({
           picks over it are the listing's tools, never controls beside it (C8). */}
       <section>
         <Ledger
+          reading
           label={noun}
           paint={paintFor(first.tone, { texture: surface.texture })}
           nameLabel={plain ? islandsCopy('name') : noun}
@@ -235,6 +239,7 @@ export function IndexLedger({
               }
             : {})}
           dense={shown.length >= DENSE_COLUMNS}
+          prose={shown.length <= 1 && columns.some(column => column.key === 'lead')}
         />
       </section>
     </>

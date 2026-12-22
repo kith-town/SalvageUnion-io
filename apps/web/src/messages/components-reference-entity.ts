@@ -3,6 +3,8 @@
 import { messages } from './define'
 
 export const referenceEntityCopy = messages({
+  edition: 'Edition',
+  artCredit: '{name}. Art © Leyline Press',
   level: 'Level',
   perTechLevel: 'Per Tech Level',
   actions: 'Actions',

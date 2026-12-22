@@ -30,6 +30,7 @@ export function PageRelations({ relations }: { relations: readonly Relation[] })
           const list = (
             <Ledger
               key={relation.key}
+              reading
               label={relation.label}
               nameLabel={relation.label}
               tone={relationTone(relation)}

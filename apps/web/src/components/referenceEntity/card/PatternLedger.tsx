@@ -130,6 +130,7 @@ export function PatternLedger({
   const titans = patterns.every(isBioTitanPattern)
   return (
     <Ledger
+      reading
       label={referenceEntityCopy('patternsOf', { name: model.title })}
       paint={paintFor(model.tone, { texture: surface.texture })}
       nameLabel={referenceEntityCopy('patterns')}

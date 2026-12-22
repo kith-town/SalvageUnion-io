@@ -34,7 +34,7 @@ export function docMeasure(maxWidth: '48rem' | '64rem' | 'full', gap: string): C
 }
 
 /** Body prose at the reading size. */
-export const PROSE = { fontSize: fontSize.lede, lineHeight: 1.625 } satisfies CSSProperties
+export const PROSE = { fontSize: fontSize.readout, lineHeight: 1.6 } satisfies CSSProperties
 
 /** A column of prose blocks. */
 export function proseColumn(gap: string): CSSProperties {

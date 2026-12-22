@@ -20,6 +20,14 @@
   gap: var(--space-12);
 }
 
+/* The page's rank falls a rung a step: its sections' heads the title's, each
+   tree's stamp the Slab's 14px, and what a tree holds the readout's
+   (ruleset §4.9). */
+.su-ability-tree {
+  --su-compact-title-size: var(--text-readout);
+  --su-stamp-size: var(--text-body);
+}
+
 /* From `lg` the Page floats its side column (`.su-manual`,
    `partials/manual-page.css`): the trees' wrapper steps aside so each block
    narrows beside the column on its own and runs the full measure under it. */

@@ -270,7 +270,7 @@ describe("the List's columns", () => {
     expect(labels.indexOf('Traits')).toBe(labels.indexOf('DMG') + 1)
   })
 
-  it('the Traits column shows each trait’s value, and a cost few rows carry is the column a narrow frame spares (r5 E8)', () => {
+  it('the Traits column shows each trait’s value, and a cost few rows carry is left to the Page (r5 E8)', () => {
     const { container } = render(
       <IndexLedger schemaId="systems" noun="Systems" items={all('systems')} />
     )
@@ -279,12 +279,7 @@ describe("the List's columns", () => {
       tr.querySelector('th')?.textContent?.startsWith('Blue Mining Laser')
     )
     expect(row?.children[at]?.textContent).toBe('Energy, Hot 3')
-    const cost = Array.from(container.querySelectorAll('thead th')).find(th =>
-      th.textContent?.includes('Cost')
-    )
-    expect(cost?.hasAttribute('data-spare')).toBe(true)
-    const traits = container.querySelectorAll('thead th')[at]
-    expect(traits?.hasAttribute('data-spare')).toBe(false)
+    expect(heads(container)).not.toContain('Cost')
   })
 
   it('a stat that repeats another on every row is left to the Page (RR-23)', () => {

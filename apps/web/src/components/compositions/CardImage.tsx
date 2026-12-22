@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { ease } from '../../design/tokens'
+import { cn } from '../../lib/cn'
 import {
   CARD_IMAGE_CONTAINER_WIDTH,
   cardImageSizes,
@@ -44,6 +45,8 @@ type CardImageProps = {
   plate?: boolean
   /** With `hero`: the art stands bare, with no paper plate or hairline frame (a book's cover). */
   bare?: boolean
+  /** With `hero`: the line under the plate that names the art and whose it is. */
+  caption?: string
 }
 
 /**
@@ -72,7 +75,8 @@ export function CardImage({
   aside,
   hero,
   plate,
-  bare = false
+  bare = false,
+  caption
 }: CardImageProps) {
   const [showImage, setShowImage] = useState(true)
   // The fade-in is a CLIENT-ONLY enhancement, so it starts already-`loaded` on
@@ -139,13 +143,19 @@ export function CardImage({
         onError={() => setShowImage(false)}
       />
     )
-    return crop ? (
-      <figure className="su-entity-hero su-entity-hero--crop" style={crop.frame}>
-        <div className="su-entity-hero__window">{img}</div>
-      </figure>
-    ) : (
-      <figure className={bare ? 'su-entity-hero su-entity-hero--bare' : 'su-entity-hero'}>
-        {img}
+    return (
+      <figure
+        className={cn(
+          'su-entity-hero',
+          crop && 'su-entity-hero--crop',
+          bare && 'su-entity-hero--bare'
+        )}
+        style={crop?.frame}
+      >
+        <div className="su-entity-hero__plate">
+          {crop ? <div className="su-entity-hero__window">{img}</div> : img}
+        </div>
+        {caption && !bare && <figcaption className="su-entity-hero__caption">{caption}</figcaption>}
       </figure>
     )
   }

@@ -1,5 +1,5 @@
 // The home page: its slideshow (`HomeHero`), the site's name on an ink-deep
-// cut-out under the header, over eight slides of the book's art: first the
+// cut-out under the header, over seven slides of the book's art: first the
 // pitch with the two ways most visits go (build, look something up), then
 // each a line and one action named for the slide, on a cut-out over the
 // footer, then the tagline's slide. Every slide has a way forward. A
@@ -16,6 +16,7 @@ import { appPath } from '../lib/appBase'
 import { cn } from '../lib/cn'
 import { DISCORD_INSTALL_URL } from '../lib/constants'
 import { BUY_HREF } from '../lib/docPages'
+import { listingPages } from '../lib/listingEntries'
 import { referenceCopy } from '../messages/reference'
 
 /**
@@ -32,7 +33,7 @@ const HERO_TURNS_ITSELF: boolean = false
 type Slide = {
   key: string
   /** The slide's ground: a painting from the books. */
-  art: { url: string } | undefined
+  art: { url: string }
 } & (
   | {
       kind: 'action'
@@ -55,6 +56,16 @@ type Slide = {
  * yet draws nothing and the slide shows its ink ground under its words.
  */
 const painting = (name: string) => ({ url: assetUrl(`hero/${name}.webp`) })
+
+/** How many entries the pitch's listings hold, the Contents' own counts. */
+function counts() {
+  return {
+    chassis: listingPages('chassis').length,
+    systems: listingPages('systems').length,
+    modules: listingPages('modules').length,
+    tables: listingPages('roll-tables').length
+  }
+}
 
 /** The slides: the pitch, what each part of the site is for over a piece of the book's art, then the tagline. */
 function heroSlides(): Slide[] {
@@ -84,16 +95,6 @@ function heroSlides(): Slide[] {
       body: referenceCopy('showPlayBody'),
       href: appPath('/campaigns/'),
       art: painting('slide-union')
-    },
-    // The Mediator's side of Play: prep, then the table. On the ink ground
-    // until its painting is in the bucket (`hero/slide-mediator.webp`).
-    {
-      key: 'mediate',
-      kind: 'action',
-      title: referenceCopy('showMediate'),
-      body: referenceCopy('showMediateBody'),
-      href: appPath('/campaigns/'),
-      art: undefined
     },
     {
       key: 'buy',
@@ -142,7 +143,8 @@ function HeroActs() {
         size="full"
         className="su-front__show-act"
       >
-        {referenceCopy('showLookUp')}
+        <span className="su-front__show-wide">{referenceCopy('showLookUp')}</span>
+        <span className="su-front__show-narrow">{referenceCopy('showLookUpShort')}</span>
       </Button>
     </div>
   )
@@ -178,7 +180,7 @@ export function HomeHero() {
             className="su-front__show-slide"
             style={{ '--su-show-i': index } as CSSProperties}
           >
-            {slide.art && (
+            {
               // An <img>, not a background, so a phone takes the 880px
               // derivative (1760px at 3x, never the whole master) and the
               // first slide (the page's LCP) loads first.
@@ -194,7 +196,7 @@ export function HomeHero() {
                 // layout, so they never share the first one's bandwidth.
                 loading={index === 0 ? 'eager' : 'lazy'}
               />
-            )}
+            }
             {/* The slide's words on an ink-deep cut-out at its lower right, speckled as the header, on the
                 footer: its heading and line, then its action (named for the
                 slide) at the plate's right. The pitch's and the tagline's
@@ -206,6 +208,7 @@ export function HomeHero() {
                   data-ground="ink"
                 >
                   <p className="su-front__show-pitch">{referenceCopy('pitchValue')}</p>
+                  <p className="su-front__show-counts">{referenceCopy('pitchCounts', counts())}</p>
                   {HERO_TURNS_ITSELF && <HeroActs />}
                 </div>
               ) : slide.kind === 'quote' ? (
