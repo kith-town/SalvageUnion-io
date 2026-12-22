@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it, spyOn } from 'bun:test'
 import { SHEET_NOT_FOUND } from 'game-domain/botDenials'
 import type { SheetVitals } from 'game-domain/botWire'
+import type { KithBinding } from 'kithtown/client'
 import type { BotRooms } from '../botSheets'
 import { mine, sheet } from '../botSheets'
 import { publish, publishGame, signedIn, testDb } from '../shared/__tests__/d1'
@@ -142,5 +143,18 @@ describe('sheet', () => {
     expect(
       await sheet(db, rooms, { discordId: 'd-rosa', table: 'pilots', entityId: 'p-tam' })
     ).toMatchObject({ publicRead: true, ownerName: 'Tam' })
+    // A published sheet needs nobody's name; one of their own does.
+    const away = { fetch: () => Promise.reject(new Error('away')) } as unknown as KithBinding
+    const whileAway = (entityId: string) =>
+      sheet(db, rooms, { discordId: 'd-nobody', table: 'pilots', entityId }, away)
+    const errors = spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      expect(await whileAway('p-tam')).toMatchObject({ ok: true, id: 'p-tam' })
+      // The answer hides the failure, so it is logged.
+      expect(errors).toHaveBeenCalledTimes(1)
+      await expect(whileAway('p-other')).rejects.toThrow('away')
+    } finally {
+      errors.mockRestore()
+    }
   })
 })

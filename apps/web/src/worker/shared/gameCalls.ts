@@ -463,9 +463,9 @@ const CALLS = {
     launchAnswer(deps.db, deps.bot, who.person, a.channelId),
   'channelBindings.bindHere': async (
     who: Caller,
-    a: { channelId: string; gameId: string; instanceId: string },
+    a: { channelId: string; gameId: string; instanceId: string; discordId?: string },
     deps: CallDeps
-  ) => bindHere(deps.db, deps.bot, who, a),
+  ) => bindHere(deps.db, deps.bot, who, a, deps.kith),
   'channelBindings.places': async (who: Caller, _a: object, deps: CallDeps) =>
     bindablePlaces(deps.bot, who.discordId),
   'channelBindings.bindPicked': async (

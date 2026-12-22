@@ -98,7 +98,15 @@ const opened = new Set<string>()
  * at once; with none, a Mediator runs one of theirs here with one tap, and a
  * player is told to ask theirs.
  */
-function ActivityHere({ channelId, instanceId }: { channelId: string; instanceId: string }) {
+function ActivityHere({
+  channelId,
+  instanceId,
+  discordId
+}: {
+  channelId: string
+  instanceId: string
+  discordId: string
+}) {
   const launch = useGamesQuery('channelBindings.launch', { channelId })
   const bind = useServerAction(useGamesCall('channelBindings.bindHere'), {
     failure: activityCopy('bindDidNotLand'),
@@ -132,9 +140,11 @@ function ActivityHere({ channelId, instanceId }: { channelId: string; instanceId
               size="compact"
               disabled={bind.pending}
               onClick={() =>
-                void bind.run({ channelId, gameId: game.gameId, instanceId }).then(done => {
-                  if (done.ok) open(game.gameId)
-                })
+                void bind
+                  .run({ channelId, gameId: game.gameId, instanceId, discordId })
+                  .then(done => {
+                    if (done.ok) open(game.gameId)
+                  })
               }
             >
               {activityCopy('runHere', { name: game.gameName })}
@@ -152,13 +162,14 @@ export function ActivityHome({ only }: { only?: string }) {
   const activity = useActivity()
   const channelId = activity?.channelId ?? null
   const instanceId = activity?.instanceId ?? null
+  const discordId = activity?.me.id ?? null
   if (status === 'syncing' || status === 'signedOut') {
     return <RoutePending label={playCopy('yourSession')} />
   }
   return (
     <main className="su-activity-page">
-      {only === undefined && channelId && instanceId ? (
-        <ActivityHere channelId={channelId} instanceId={instanceId} />
+      {only === undefined && channelId && instanceId && discordId ? (
+        <ActivityHere channelId={channelId} instanceId={instanceId} discordId={discordId} />
       ) : null}
       <ActivityGames {...(only === undefined ? {} : { only })} />
     </main>

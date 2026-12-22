@@ -679,6 +679,8 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
               person: null,
               character: seat.name,
               sheetUrl: seat.sheetUrl,
+              // As Kith.town marks a character a site put there.
+              ...(seat.name === null ? {} : { characterSite: 'salvageunion' }),
               mine: viewer === PLAYER.discordId,
               role: 'player',
               state: 'in'

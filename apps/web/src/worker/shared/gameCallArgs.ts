@@ -59,7 +59,11 @@ export const CALL_ARGS = {
   'channelBindings.bindHere': z.object({
     channelId: z.string().min(1),
     gameId: z.string(),
-    instanceId: z.string().min(1)
+    instanceId: z.string().min(1),
+    discordId: z
+      .string()
+      .regex(/^\d{1,25}$/)
+      .optional()
   }),
   'channelBindings.places': z.object({}),
   'channelBindings.bindPicked': z.object({ gameId: z.string(), channelId: z.string().min(1) }),

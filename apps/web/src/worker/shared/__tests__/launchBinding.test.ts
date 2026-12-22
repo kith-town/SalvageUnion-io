@@ -1,17 +1,21 @@
 import { describe, expect, it } from 'bun:test'
 import type { BotRelay } from 'game-domain/botWire'
 import { BOT_RELAY_CHANNEL_PATH, BOT_RELAY_PLACES_PATH } from 'game-domain/botWire'
+import type { KithBinding } from 'kithtown/client'
 import { bindingForGame } from '../channelBindings'
+import type { CallDeps } from '../gameCalls'
+import { gameCall } from '../gameCalls'
 import {
   bindablePlaces,
   bindHere,
   bindPicked,
   DISCORD_DID_NOT_ANSWER,
+  KITH_DID_NOT_ANSWER,
   launchAnswer,
   NOT_PRESENT,
   NOT_YOURS_TO_BIND
 } from '../launchBinding'
-import { publishGame, testDb } from './d1'
+import { publishGame, signedIn, testDb } from './d1'
 
 /** Rosa mediates Reclamation; Tam plays in it; Ines is in no Game. */
 async function table() {
@@ -101,6 +105,39 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
     await expect(bindHere(db, bot(), as('rosa'), elsewhere)).rejects.toThrow(NOT_PRESENT)
     await expect(bindHere(db, undefined, as('rosa'), HERE)).rejects.toThrow(NOT_PRESENT)
     expect(await bindingForGame(db, 'g-1')).toBeNull()
+  })
+
+  it('takes a Mediator’s Discord attached at Kith.town, once Kith.town says it is theirs', async () => {
+    const db = await table()
+    signedIn(db, { accountId: 'rosa', discordId: 'unused', name: 'Rosa' })
+    db.sqlite.run("update accounts set discord_id = null, central_id = 'kith:k-rosa'")
+    const only333: BotRelay = {
+      fetch: async (_url, init) => {
+        const { discordId } = JSON.parse(String(init?.body)) as { discordId?: string }
+        return Response.json({ name: 'ch-100', present: discordId === '333' })
+      }
+    }
+    const kith = {
+      fetch: async (request: Request) => {
+        const { discordId } = (await request.json()) as { discordId: string }
+        return Response.json({ account: discordId === '333' ? 'k-rosa' : null })
+      }
+    } as unknown as KithBinding
+    const away = { fetch: () => Promise.reject(new Error('away')) } as unknown as KithBinding
+    const rosa = { discordId: 'account:k-rosa', person: 'rosa' }
+    const tam = { discordId: 'account:k-tam', person: 'tam' }
+    const from333 = { ...HERE, discordId: '333' }
+    // Somebody else's Discord is never taken on their word, nor is it with one of their own.
+    await expect(bindHere(db, only333, tam, from333, kith)).rejects.toThrow(NOT_PRESENT)
+    await expect(bindHere(db, only333, as('rosa'), from333, kith)).rejects.toThrow(NOT_PRESENT)
+    await expect(bindHere(db, only333, rosa, HERE, kith)).rejects.toThrow(NOT_PRESENT)
+    await expect(bindHere(db, only333, rosa, from333, away)).rejects.toThrow(KITH_DID_NOT_ANSWER)
+    // Through the call the Activity makes, whose arguments are checked first.
+    const deps = { db, bot: only333, kith } as unknown as CallDeps
+    expect(await gameCall('channelBindings.bindHere', from333, rosa as never, deps)).toMatchObject({
+      ok: true,
+      value: { gameId: 'g-1' }
+    })
   })
 
   it('a bot that fails says nowhere, never an error', async () => {

@@ -295,7 +295,8 @@ export const pagesCopy = messages({
   whenYouSignInTo:
     'when you sign in to SalvageUnion.io with Discord, your account keeps your Discord user ID, name and avatar. The Bot uses that ID to recognise you in',
   and: 'and',
-  andShowsOnlyWhatYour: ', and shows only what your account may see.',
+  andShowsOnlyWhatYour:
+    ', and shows only what your account may see. Where no account here has that ID, a command that needs one, or a public roll in a channel bound to a Campaign, asks Kith.town, our own campaign site, whether the ID is attached to an account there. Nothing is stored by asking.',
   theChannelsIdAndName:
     '): the channel’s ID and name, the Campaign it posts for (or none, for solo play), who bound it and when.',
   deletesItRunByWhoever:
@@ -305,6 +306,9 @@ export const pagesCopy = messages({
   theBotDoes: 'The Bot does',
   readMessageContentExcept:
     'read message content, except the one message you choose with “Look up in Salvage Union”, which it reads to answer you and never stores. It never stores your messages.',
+  kithTownParty: 'Kith.town',
+  isAskedWhoseADiscord:
+    '— which we also run, is asked whose a Discord user ID is when no account here has it.',
   yourUseOfTheBot: '— your use of the Bot is also governed by Discord’s Privacy Policy.',
   hostsTheBotAndSalvageunion:
     '— hosts the Bot and SalvageUnion.io, logs their errors, and stores SalvageUnion.io accounts, Campaigns, sheets, bound channels and feedback (in Durable Objects and D1) and the photos you upload (in R2).',
@@ -373,7 +377,7 @@ export const pagesCopy = messages({
     'Short version: reading the reference needs no account. If you sign in to SalvageUnion.io, we store your account and what you make with it: sheets, Campaigns and photos. We store only what those features need, and you can export or delete it from Your account.',
   yourAccount: 'Your account',
   sitePrivacyAccountIs:
-    'You sign in here with your Kith.town account (by email and password, Google or Discord), or with Discord inside the Discord Activity. This site’s sign-in page passes your email and password straight to Kith.town, which checks them; this site never stores a password. Your account here keeps your sheets and Campaigns; Kith.town only tells us who you are.',
+    'You sign in here with your Kith.town account (by email and password, Google or Discord), or with Discord inside the Discord Activity. This site’s sign-in page passes your email and password straight to Kith.town, which checks them; this site never stores a password. Your account here keeps your sheets and Campaigns; Kith.town only tells us who you are. Signing in inside the Activity with a Discord that has no account here, or running a Campaign in a channel from it, asks Kith.town whether that Discord user ID is attached to an account there.',
   sitePrivacyAccountKeeps:
     'Your account keeps your Discord user ID, name, avatar and the email address Discord gives us, when you have them. When you sign in with Kith, it also keeps your Kith.town account ID, so the two stay tied, and takes your name and avatar from Kith.town. The name and avatar are refreshed each time you sign in.',
   sitePrivacySession:

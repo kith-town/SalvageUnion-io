@@ -21,6 +21,7 @@ import type {
 } from 'game-domain/botWire'
 import type { EntityKind, SheetKind, SheetTable } from 'game-domain/entityKinds'
 import { SHEET_KINDS, TABLE_OF_KIND } from 'game-domain/entityKinds'
+import type { KithBinding } from 'kithtown/client'
 import type { Profile } from '../rooms/account/shelf'
 import type { DiscordAccount } from './shared/accounts'
 import { shownProfile } from './shared/accounts'
@@ -73,9 +74,10 @@ const KIND_OF_TABLE = Object.fromEntries(
 export async function mine(
   db: SharedDb,
   rooms: BotRooms,
-  discordId: string
+  discordId: string,
+  kith?: KithBinding
 ): Promise<BotFailure | BotSuccess<MineResult>> {
-  const { account, person } = await discordPerson(db, discordId)
+  const { account, person } = await discordPerson(db, discordId, kith)
   if (account === null) return botDenial('unlinked')
   const games = await gamesOf(db, person)
   const lists = await Promise.all([
@@ -113,16 +115,21 @@ async function reachable(
 export async function sheet(
   db: SharedDb,
   rooms: BotRooms,
-  args: { discordId: string; table: SheetTable; entityId: string }
+  args: { discordId: string; table: SheetTable; entityId: string },
+  kith?: KithBinding
 ): Promise<BotFailure | BotSuccess<SheetResult>> {
   const kind = KIND_OF_TABLE[args.table]
   if (kind === undefined) return botDenial('not-found', SHEET_NOT_FOUND)
   const entityId = args.entityId.trim()
-  const { account, person } = await discordPerson(db, args.discordId)
   const published = (await publicPage(db, kind, entityId)) as {
     appId: string
     body: EntityBody
   } | null
+  const { account, person } = await discordPerson(db, args.discordId, kith).catch(error => {
+    // A published sheet is anybody's to read, whoever they turn out to be.
+    if (published === null) throw error
+    return { account: null, person: args.discordId }
+  })
   const found = account === null ? null : await reachable(db, rooms, person, kind, entityId)
   if (found !== null) {
     return {
