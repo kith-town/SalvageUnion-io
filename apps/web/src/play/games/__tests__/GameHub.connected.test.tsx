@@ -196,10 +196,12 @@ const theRail = (): HTMLElement => {
 
 const heading = (name: string) => screen.queryByRole('heading', { level: 2, name })
 
-/** An element's text as drawn: a bodyless Compact's +MORE is hidden until a chip does not fit (C5). */
+/** An element's text as drawn: a bodyless Compact's +MORE is hidden until a chip does not fit (C5),
+ * and an unpicked one's seal holds its room undrawn. */
 const drawnText = (el: Element) => {
   const copy = el.cloneNode(true) as Element
-  for (const hidden of copy.querySelectorAll('[hidden]')) hidden.remove()
+  for (const hidden of copy.querySelectorAll('[hidden], [style*="visibility: hidden"]'))
+    hidden.remove()
   return copy.textContent
 }
 describe('a Manage page in Play (ADR-052 §5, §7)', () => {
@@ -1046,6 +1048,30 @@ describe('Play from the Campaign page', () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Open table as Vex Arlo' }))
     })
     expect(navigations).toEqual([{ to: '/pilots/$id/play', params: { id: 'hub-mine' } }])
+  })
+
+  test('until the Game answers, its name and tabs are the Games list’s, else this browser’s', async () => {
+    const band = () => screen.getByRole('heading', { level: 1 }).textContent
+    setQueryAnswers({ ...answers(), 'games.get': undefined, 'games.listMine': [GAME] })
+    await act(async () => {
+      render(<GameHub gameId="g1" />)
+    })
+    expect(band()).toContain(GAME.name)
+    expect(screen.getByRole('link', { name: 'Crew' })).toBeTruthy()
+    cleanup()
+
+    localStorage.setItem('su:session', 's')
+    localStorage.setItem('su:last-game', JSON.stringify({ id: 'g1', name: 'Kept', mediator: true }))
+    try {
+      setQueryAnswers({ ...answers(), 'games.get': undefined, 'games.listMine': undefined })
+      await act(async () => {
+        render(<GameHub gameId="g1" />)
+      })
+      expect(band()).toContain('Kept')
+    } finally {
+      localStorage.removeItem('su:session')
+      localStorage.removeItem('su:last-game')
+    }
   })
 
   test('nothing shows while the crew is still loading', async () => {

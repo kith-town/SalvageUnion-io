@@ -94,7 +94,7 @@ html[data-signed-out-view]:not([data-signed-out-fonts]) .su-signed-out-static {
 }
 
 /*
- * The table's notices (`play/TableNotices.tsx`): pinned to the top of every
+ * The table's notices (`play/TableNotices.tsx`): pinned on every
  * screen of the app while a Game of the reader's has something to say (a
  * Stop Sign, a proposal, the Mediator's alert, a live session). Empty, it
  * takes no room.
@@ -113,29 +113,41 @@ html[data-signed-out-view]:not([data-signed-out-fonts]) .su-signed-out-static {
   display: none;
 }
 
-/* Under the Union bar, from `lg`: a page's band starts behind the header's
-   rail (`chapter-band-controls.css`), and notices standing between the two
-   would leave the rail with no band. So there the notices take no room of
-   their own: the band makes it under the rail (their measured height,
-   `useNoticesHeight`), and a page with no band makes it above its content. */
-@media (width >= 64rem) {
-  .su-table-notices[data-under-bar]:not(:empty) {
-    margin-bottom: calc(-1 * var(--su-table-notices-h, 0px));
-    padding-bottom: var(--space-8);
-  }
+/* Off Play the strip sits at the window's foot, over the page, so one
+   arriving or leaving moves nothing being read; a long list opened scrolls. */
+.su-table-notices[data-at-foot] {
+  bottom: 0;
+  inset-inline: 0;
+  max-block-size: 100dvh;
+  overflow-y: auto;
+  padding: 0 var(--space-12) var(--space-8);
+  position: fixed;
+  top: auto;
+}
 
-  .su-table-notices[data-under-bar]:not(:empty) + #main-content:not(:has(.su-chapter-band)) {
-    padding-top: var(--su-table-notices-h, 0px);
-  }
+/* The page's end, and what the keyboard reaches, keep clear of it (`useNoticesHeight`). */
+html:has(.su-table-notices[data-at-foot]:not(:empty)) {
+  scroll-padding-bottom: var(--su-table-notices-h, 0px);
+}
 
-  .su-table-notices[data-under-bar]:not(:empty)
-    + #main-content
-    .su-chapter-band:not([role='dialog'] *) {
-    padding-top: calc(
-      2.75rem +
-      var(--su-table-notices-h, 0px)
-    ); /* design-tokens-ignore(raw-spacing): the rail's height */
+/* Inside the screen-tall shell, so a short page still fits its screen. */
+@media screen {
+  html:has(.su-table-notices[data-at-foot]:not(:empty)) :is(st-page, .su-activity-shell) {
+    box-sizing: border-box;
+    padding-bottom: var(--su-table-notices-h, 0px);
   }
+}
+
+/* On a wizard's action bar (`WizShell`), which places it: a long list opened scrolls. */
+.su-wiz-footer:has(> .su-wiz-footer__strip > .su-table-notices:not(:empty)) {
+  margin-block-start: var(--su-table-notices-h, 0px);
+}
+
+.su-wiz-footer__strip > .su-table-notices {
+  max-block-size: 60dvh;
+  overflow-y: auto;
+  padding: 0 0 var(--space-8);
+  position: static;
 }
 
 .su-table-notice {

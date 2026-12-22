@@ -41,7 +41,7 @@ export function AccountHintSync() {
     if (games === undefined) return
     const game = lastGameAmong(
       readLastGame(localStore()),
-      games.map(g => ({ id: g._id, name: g.name }))
+      games.map(g => ({ id: g._id, name: g.name, mediator: g.mediator }))
     )
     if (game) writeLastGame(game, localStore())
   }, [games])

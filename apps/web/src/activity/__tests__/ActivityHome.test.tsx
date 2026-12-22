@@ -47,7 +47,10 @@ const GAME = {
 const QUIET = {
   'channelBindings.mine': { personal: null, games: [] },
   'games.listing': { pilots: [], mechs: [], crawlers: [], softLinks: [], primaryCrawlerId: null },
-  'crew.vitals': { viewerId: 'u-me', pilots: [], mechs: [] }
+  'crew.vitals': { viewerId: 'u-me', pilots: [], mechs: [] },
+  'session.state': { live: false, startedAt: null },
+  'changeLog.events': [],
+  'ops.pending': []
 }
 
 function answerReads(answers: Record<string, unknown>): void {

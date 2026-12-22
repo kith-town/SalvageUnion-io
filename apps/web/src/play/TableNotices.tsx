@@ -14,7 +14,10 @@
  * a Game the viewer was removed from, which would otherwise just vanish. It
  * shows one and counts the rest. On a Play screen it stands under the bar
  * (`tableStripSlot.model.ts`) at one height, so nothing under it moves while it
- * speaks; with nothing to say it takes no room (r7 A2). Offline it keeps what it last showed, marked Offline (r6
+ * speaks; with nothing to say it takes no room (r7 A2). Everywhere else it sits
+ * at the window's foot, as a Reference page's does (`SessionBarIsland`), so it
+ * pushes nothing down; on a wizard it stands on the action bar docked there
+ * (`useTableStripFoot`). Offline it keeps what it last showed, marked Offline (r6
  * A14), under a row of its own that says to say it aloud (r8 A1).
  *
  * Nothing here is a toast but the viewer losing the Mediator's role (r3 A4):
@@ -41,7 +44,7 @@ import { NoticeStack } from './TableNoticeStack'
 import type { KnownGame } from './tableNotices.model'
 import { gameOfPage, gamesGone, YOUR_TURN_ID } from './tableNotices.model'
 import { focusYourTurn, useNoticesHeight } from './tableNoticesDom.model'
-import { useScreenNotices, useTableStripSlot } from './tableStripSlot.model'
+import { useScreenNotices, useTableStripFoot, useTableStripSlot } from './tableStripSlot.model'
 
 /** A Game the viewer was removed from, with when this screen learned of it. */
 type GoneGame = KnownGame & { at: number }
@@ -56,6 +59,7 @@ export function TableNotices({ pathname }: { pathname: string }) {
   if (served !== undefined) lastGames.current = served
   const games = served ?? (status === 'offline' ? lastGames.current : undefined)
   const slot = useTableStripSlot()
+  const foot = useTableStripFoot()
   const screen = useScreenNotices()
   // A Game the viewer was in and is in no longer, not by their own doing (r2 B4).
   const known = useRef<readonly KnownGame[] | null>(null)
@@ -135,12 +139,17 @@ export function TableNotices({ pathname }: { pathname: string }) {
       offline={offline ? playCopy('stripOffline') : undefined}
     />
   )
+  // Drawn in another element, the strip leaves this section holding nothing to
+  // see (a skip link, the Games' readers), so it takes no box.
+  const onBar = !inPlay && foot !== null
+  const elsewhere = fixed || onBar
   return (
     <section
-      ref={measured}
-      className="su-table-notices"
-      data-under-bar={inPlay ? undefined : ''}
-      aria-label={fixed ? undefined : playCopy('tableNotices')}
+      ref={onBar ? undefined : measured}
+      className={elsewhere ? undefined : 'su-table-notices'}
+      data-at-foot={inPlay || onBar ? undefined : ''}
+      data-print={inPlay ? undefined : 'hide'}
+      aria-label={elsewhere ? undefined : playCopy('tableNotices')}
     >
       {/* The first Tab stop while it is the viewer's turn (r5 A17). */}
       {theirs.some(notice => notice.kind === 'turn') && (
@@ -180,7 +189,18 @@ export function TableNotices({ pathname }: { pathname: string }) {
             </section>,
             slot
           )
-        : strip}
+        : onBar
+          ? createPortal(
+              <section
+                ref={measured}
+                className="su-table-notices"
+                aria-label={playCopy('tableNotices')}
+              >
+                {strip}
+              </section>,
+              foot
+            )
+          : strip}
     </section>
   )
 }

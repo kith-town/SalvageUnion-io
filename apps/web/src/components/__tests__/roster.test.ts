@@ -113,6 +113,7 @@ const ROSTER = {
     'capsLabel',
     // The shell: the Union bar, its drawer and foot, the chapter band (ruleset Source 2, §3.11)
     'AppBar',
+    'AccountHold',
     'AccountMenu',
     'NavDrawer',
     'Footer',

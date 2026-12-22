@@ -68,6 +68,19 @@
   }
 }
 
+/* Edit's own chips (TL, Change Chassis), ahead of the acts on the rail. */
+.su-rail-acts__edit {
+  align-items: center;
+  display: inline-flex;
+  margin-inline-end: var(--space-12);
+}
+
+/* On the acts' line they are the acts' height (ruleset §4.7). */
+.su-rail-acts__edit :is(.su-stat-cell, .su-step-btn--cell) {
+  height: var(--size-full);
+  min-height: var(--size-full);
+}
+
 /* The rail's line: the acts end on the page's right edge. */
 .su-union-bar__rail-acts .su-rail-acts {
   margin-inline-end: calc(-1 * var(--space-12));

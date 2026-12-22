@@ -6,10 +6,28 @@ import { FOCUS_RING } from '../../atoms/interaction'
 import { RadioCard } from '../../containers/RadioCardGroup'
 import type { EntityMode } from '../types'
 
+/** An unpicked card's seal: its room, undrawn. */
+const HELD = { display: 'inline-flex', flex: 'none', visibility: 'hidden' } satisfies CSSProperties
+
 type SelectMode = Extract<EntityMode, { kind: 'select' }>
 
-/** SELECT's seal in the head's right slot: "Selected", ink. */
-export function SelectedSeal({ word = 'Selected' }: { word?: string }) {
+/**
+ * SELECT's seal in the head's right slot: "Selected", ink. With `shown` false it
+ * is not drawn but keeps its place, so picking a card moves none of its numbers.
+ */
+export function SelectedSeal({
+  word = 'Selected',
+  shown = true
+}: {
+  word?: string | undefined
+  shown?: boolean
+}) {
+  if (!shown)
+    return (
+      <span aria-hidden="true" style={HELD}>
+        <SelectedSeal word={word} />
+      </span>
+    )
   return (
     <Badge
       shape="stamp"

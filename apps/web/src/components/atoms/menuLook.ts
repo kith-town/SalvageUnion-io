@@ -30,8 +30,9 @@ export const TRIGGER_CAPS = capsLabel({ size: 'lede' })
 
 // No `outline` here: the highlight sets one for forced-colors mode, and an
 // inline value would out-rank it.
+// No `display` either: until the menu element's script arrives a rule hides the
+// rows (`.su-account-menu:not(:defined)`), and an inline value would draw them.
 export const ITEM = {
-  display: 'flex',
   flexDirection: 'column',
   gap: space[2],
   padding: `${space[8]} ${space[14]}`,

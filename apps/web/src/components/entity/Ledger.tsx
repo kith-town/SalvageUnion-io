@@ -142,7 +142,7 @@ export type LedgerOpenProps = {
   columns: readonly LedgerColumn[]
   groups: readonly LedgerGroup[]
   /** Said when there is nothing to list. */
-  empty?: string
+  empty?: ReactNode
   /** The books these rows are printed in: the foot's cut-out, bottom right. */
   cite?: ReactNode
   /** Every row's rules stand open, with no opener: a reference Page shows its whole self (R43, R44). */
@@ -210,7 +210,7 @@ type LedgerListProps = {
   /** At the head strip's end, on its own paper cut-out: the list's one make (`+ New pilot`). */
   action?: ReactNode
   /** Said in the body when the list holds nothing (`No pilots yet.`). */
-  empty?: string
+  empty?: ReactNode
   /** The list's sums, a last line set in ink (`Total`, one cell a column). */
   total?: { label: string; cells: readonly ReactNode[] }
   /** The trailing cell's stamp (`Qty`); with it every row has a trailing cell. */

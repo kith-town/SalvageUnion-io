@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 import { SyncBadge } from '../../components/shared/SyncBadge'
 import { CreateAccountLink } from '../../components/unionBar/CreateAccountLink'
+import { readAccountHint } from '../../lib/accountHint'
+import { browserStorage } from '../../lib/accountState'
 import { useSync } from '../../replica/syncContext'
 import { AppAccountMenu } from './AppAccountMenu'
 import { SignInControl } from './SignInControl'
@@ -25,11 +27,23 @@ import { SignInControl } from './SignInControl'
 /** The avatar, the sync badge's dot pinned to its corner. */
 const AVATAR = { display: 'inline-flex', position: 'relative' } satisfies CSSProperties
 
+/**
+ * Whether the bar shows the account: signed in, or connecting on a browser
+ * that remembers who was (`readAccountHint`), so Sign in never flashes up on a
+ * signed-in player's load and pushes the bar along.
+ */
+function useShowsAccount(): boolean {
+  const { status } = useSync()
+  return (
+    status === 'live' ||
+    status === 'offline' ||
+    (status === 'syncing' && readAccountHint(browserStorage()) !== null)
+  )
+}
+
 /** Desktop, at the bar's end: the sync badge and the account menu (or sign-in). */
 export function HeaderActions() {
-  const { status } = useSync()
-
-  if (status === 'live' || status === 'offline') {
+  if (useShowsAccount()) {
     return (
       <>
         <SyncBadge />
@@ -47,8 +61,7 @@ export function HeaderActions() {
 
 /** Mobile header row: the avatar-only account menu, the sync badge a dot on it. Nothing when signed out. */
 export function HeaderMobileActions() {
-  const { status } = useSync()
-  if (status !== 'live' && status !== 'offline') return null
+  if (!useShowsAccount()) return null
   return (
     <span style={AVATAR}>
       <AppAccountMenu compact />
@@ -59,8 +72,7 @@ export function HeaderMobileActions() {
 
 /** Mobile drawer: sign-in while nobody is signed in; signed in, the avatar is the account. */
 export function HeaderDrawerAccount() {
-  const { status } = useSync()
-  if (status === 'live' || status === 'offline') return null
+  if (useShowsAccount()) return null
   return (
     <>
       <SignInControl returnHere />

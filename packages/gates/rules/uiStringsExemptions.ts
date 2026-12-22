@@ -436,6 +436,16 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     reason: 'A CSS `max-height` value in a style object.'
   },
   {
+    file: 'apps/web/src/lib/accountHintScript.ts',
+    strings: [
+      'var s=localStorage,h=s.getItem(',
+      'h=JSON.parse(h);if(typeof h!=="object"||h===null)return;',
+      'var r=document.documentElement,n=typeof h.name==="string"&&h.name||',
+      'var b=String.fromCharCode(92),q=n.replace(/[^]/g,function(c){var i=c.charCodeAt(0);return i<32||i===34||i===92?b+i.toString(16)+" ":c});'
+    ],
+    reason: "Lines of a reference page's inline head script: code a browser runs, never drawn."
+  },
+  {
     file: 'apps/web/src/lib/listingPending.ts',
     strings: [
       'var d=document.documentElement,q=new URLSearchParams(location.search),v=null;',

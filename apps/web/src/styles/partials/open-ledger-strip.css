@@ -455,6 +455,14 @@
   }
 }
 
+/* The narrowest phones: the title takes two lines, so the Mech column keeps to the page. */
+@media not (width >= 22.5625rem) {
+  /* design-tokens-ignore(raw-breakpoint): the smallest phones, where a 360px fit gives out */
+  .su-open.su-open--pairs .su-open__title > .su-rule-head__label {
+    white-space: normal;
+  }
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
  * ONE LINE IN A HEAD STRIP (L-5).
  * The cut-out title, its tally and every column label share one baseline:

@@ -13,13 +13,13 @@
 @import './pilot-panel.css';
 
 /* The Union bar's account controls (`lib/accountBar.ts`): Sign in gives way
-   to the account menu while somebody is signed in, and an account island that
-   has not mounted (signed out, or not yet) takes no place in the bar's gap. */
+   to the account menu while somebody is signed in, and signed out an account
+   island takes no place in the bar's gap. */
 html[data-srd-signed-in] .su-sign-in {
   display: none;
 }
-[data-island='AccountIsland']:empty,
-[data-island='AccountAvatarIsland']:empty {
+html:not([data-srd-signed-in])
+  :is([data-island='AccountIsland'], [data-island='AccountAvatarIsland']) {
   display: none;
 }
 

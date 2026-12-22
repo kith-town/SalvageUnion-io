@@ -47,6 +47,12 @@ type PickListProps<T> = {
   disabled?: (row: T) => string | undefined
   /** A dimmed row's reason in a word or two, marked on the row itself, undimmed (r4 E22). */
   why?: (row: T) => string | undefined
+  /**
+   * The words `why` may come to say as the player picks. The name column is as
+   * wide as the widest of them from the start, so a row that stops being
+   * pickable moves no column.
+   */
+  whys?: readonly string[]
   /** The selected row's card, opened under its line where no column stands beside the list. */
   detail?: (row: T) => ReactNode
   /** `always`: the detail opens under its line at every width (a row's own fields). */
@@ -70,10 +76,20 @@ export function PickList<T>({
   phoneUnder,
   disabled,
   why,
+  whys = [],
   detail,
   detailAt,
   foot
 }: PickListProps<T>) {
+  const widest = whys.reduce((a, b) => (b.length > a.length ? b : a), '')
+  const stampOf = (row: T, mark: string) => (
+    <>
+      {stamp?.(row)}
+      <span className="su-ledger__why">
+        <Stat size="mini" label={mark} />
+      </span>
+    </>
+  )
   return (
     <Ledger
       label={title}
@@ -95,17 +111,7 @@ export function PickList<T>({
           id: key,
           name,
           entityRef: undefined,
-          stamp:
-            mark === undefined ? (
-              stamp?.(row)
-            ) : (
-              <>
-                {stamp?.(row)}
-                <span className="su-ledger__why">
-                  <Stat size="mini" label={mark} />
-                </span>
-              </>
-            ),
+          stamp: mark === undefined ? stamp?.(row) : stampOf(row, mark),
           cells: columns.map(column => column.value(row)),
           under: underOf(picked ? under?.(row) : undefined, phoneUnder?.(row)),
           ...(count ? { picked } : {}),
@@ -126,6 +132,17 @@ export function PickList<T>({
             : {})
         }
       })}
+      {...(widest === ''
+        ? {}
+        : {
+            sizer: rows.map(row => ({
+              id: rowKey(row),
+              name: rowName(row),
+              entityRef: undefined,
+              stamp: stampOf(row, widest),
+              cells: columns.map(() => '')
+            }))
+          })}
       {...(foot?.cite ? { foot: <CiteLine text={formatCite(foot.cite)} /> } : {})}
       {...(foot?.meta ? { footMeta: [foot.meta] } : {})}
     />

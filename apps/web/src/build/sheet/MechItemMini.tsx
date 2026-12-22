@@ -276,6 +276,16 @@ export function MechItemControls({
   const maxUses = entity ? itemEconomy(entity).maxUses : 0
   return (
     <>
+      {/* Before the condition's step: the line ends at the right, so drawn after
+          it Repair took the step's place, under the pointer that marked the part. */}
+      {entity && condition === 'damaged' && (
+        <RepairControl
+          entity={entity}
+          scrapPool={scrapPool}
+          scrapPoolLocked={scrapPoolLocked}
+          onRepair={onRepair}
+        />
+      )}
       <ConditionStep name={name} condition={condition} onCycle={onStatusCycle} />
       {entity && maxUses > 0 && (
         <UsesStep
@@ -283,14 +293,6 @@ export function MechItemControls({
           remaining={itemUsesRemaining(maxUses, usesRemaining)}
           max={maxUses}
           onChange={onUsesChange}
-        />
-      )}
-      {entity && condition === 'damaged' && (
-        <RepairControl
-          entity={entity}
-          scrapPool={scrapPool}
-          scrapPoolLocked={scrapPoolLocked}
-          onRepair={onRepair}
         />
       )}
       {entity && choices && choicesOf(entity).length > 0 && (

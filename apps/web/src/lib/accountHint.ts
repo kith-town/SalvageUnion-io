@@ -74,7 +74,8 @@ export function writeAccountHint(hint: AccountHint, storage: Storage | null): vo
 /** The `localStorage` key of the last Game opened. */
 export const LAST_GAME_KEY = 'su:last-game'
 
-export type LastGameHint = { id: string; name: string }
+/** `mediator`: the reader mediates it, so its page opens with the Mediator's doors in place. */
+export type LastGameHint = { id: string; name: string; mediator?: boolean }
 
 /** The last Game the signed-in reader opened, or null (nobody signed in, none opened, unreadable). */
 export function readLastGame(storage: Storage | null): LastGameHint | null {
@@ -84,9 +85,11 @@ export function readLastGame(storage: Storage | null): LastGameHint | null {
     if (raw === null || !storage.getItem(STORED_SESSION_KEY)) return null
     const parsed: unknown = JSON.parse(raw)
     if (typeof parsed !== 'object' || parsed === null) return null
-    const { id, name } = parsed as Record<string, unknown>
+    const { id, name, mediator } = parsed as Record<string, unknown>
     const [gameId, gameName] = [textOrNull(id), textOrNull(name)]
-    return gameId && gameName ? { id: gameId, name: gameName } : null
+    return gameId && gameName
+      ? { id: gameId, name: gameName, ...(typeof mediator === 'boolean' ? { mediator } : {}) }
+      : null
   } catch {
     return null
   }
@@ -95,7 +98,10 @@ export function readLastGame(storage: Storage | null): LastGameHint | null {
 /** Records the Game the reader has open. */
 export function writeLastGame(game: LastGameHint, storage: Storage | null): void {
   try {
-    storage?.setItem(LAST_GAME_KEY, JSON.stringify({ id: game.id, name: game.name }))
+    storage?.setItem(
+      LAST_GAME_KEY,
+      JSON.stringify({ id: game.id, name: game.name, mediator: game.mediator })
+    )
   } catch {
     // Full or blocked storage: the home names no Game, and still links to Games.
   }
@@ -114,11 +120,15 @@ export function lastGameAmong(
   return games.find(game => game.id === remembered?.id) ?? games[0] ?? null
 }
 
-/** Forgets who was signed in, and the Game they last opened. */
+/** Set once the player has owned a finished build (`wizTaught.model.ts`). */
+export const WIZ_TAUGHT_KEY = 'su:wiz-taught'
+
+/** Forgets who was signed in, the Game they last opened and what they had built. */
 export function clearAccountHint(storage: Storage | null): void {
   try {
     storage?.removeItem(ACCOUNT_HINT_KEY)
     storage?.removeItem(LAST_GAME_KEY)
+    storage?.removeItem(WIZ_TAUGHT_KEY)
   } catch {
     // Blocked storage held no hint to clear.
   }

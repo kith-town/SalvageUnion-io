@@ -202,12 +202,14 @@
   }
 }
 
+/* On a window just wide enough for it, the search field in it gives way. */
 .su-union-bar__end {
   align-items: center;
   display: none;
-  flex-shrink: 0;
+  flex-shrink: 1;
   gap: var(--space-20);
   margin-left: auto;
+  min-width: 0;
 }
 
 .su-union-bar__mobile {
@@ -264,6 +266,13 @@
   width: 14rem;
 }
 
+/* As wide for "⌘K", as served, as for the "Ctrl K" a script makes it, so the bar holds still. */
+.su-union-bar .su-search-field__shortcut > kbd {
+  box-sizing: border-box;
+  min-width: 2.5rem;
+  text-align: center;
+}
+
 /* Below `sm` the switcher's three tabs (Reference | Training Bay | Games) set at the
    11px type floor (ruleset §4.6), tight-tracked and closer-padded: at the
    desktop's 13px wide caps the third tab cost the row about 58px, past a
@@ -278,6 +287,20 @@
   /* Buy the game wraps past the row on a phone; the drawer carries it. */
   .su-union-bar__buy {
     display: none;
+  }
+}
+
+/* At 360px and under "Campaigns" ran beneath the avatar: there the tabs are set
+   closer, and a step left of centre. */
+@media not (width >= 22.5625rem) {
+  /* design-tokens-ignore(raw-breakpoint): the smallest phones, where a 360px fit gives out */
+  .su-union-bar__switch {
+    left: calc(50% - var(--space-20));
+  }
+
+  .su-union-bar__tab {
+    letter-spacing: 0;
+    padding-inline: var(--space-4);
   }
 }
 

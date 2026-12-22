@@ -14,6 +14,7 @@
 
 import type { CampaignCardAnswerDetail } from 'kithtown/kith/ui/react/campaign-card'
 import { CampaignCard, memberCampaign } from 'kithtown/kith/ui/react/campaign-card'
+import type { CSSProperties } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { FieldError } from '../../components/app'
 import { Button, InlineRef, SlabSection, Text } from '../../components/index'
@@ -25,6 +26,9 @@ import type { KithSide as Side } from './useKithSide'
 
 /** Where a Game not yet on Kith.town points. */
 const KITH_HOME = 'https://kith.town/'
+
+/** The Hide control's room, while what it hides is unknown. */
+const HELD = { visibility: 'hidden' } satisfies CSSProperties
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
 function define(): Promise<unknown> {
@@ -39,11 +43,32 @@ export function GameKith({
   gameId: string
   mediator: boolean
   /** The Game's Kith side, as `useKithSide` reads it. */
-  kith: readonly [Side | undefined, (side: Side | undefined) => void]
+  kith: readonly [Side | null | undefined, (side: Side | null | undefined) => void]
 }) {
   const [side, setSide] = kith
-  // Nothing while unknown: a section that could only guess.
-  if (side === undefined) return null
+  // Not read: nothing, for a section that could only guess.
+  if (side === null) return null
+  // While it is asked, the section stands at its unlinked height, so the crew
+  // under it is drawn where it stays.
+  if (side === undefined)
+    return (
+      <SlabSection
+        as="h2"
+        id="kith-heading"
+        title={playKithCopy('kith')}
+        panel
+        bodyStyle={HUB_BODY}
+      >
+        {mediator && (
+          <span aria-hidden="true" style={HELD}>
+            <Button size="compact" disabled>
+              {playKithCopy('hide')}
+            </Button>
+          </span>
+        )}
+        <Text variant="hint">{playKithCopy('poweredByKith')}</Text>
+      </SlabSection>
+    )
   const { campaignId, table } = side
   // Hidden by the Mediator: nothing for players; the Mediator gets the way back.
   if (side.hidden === true) {

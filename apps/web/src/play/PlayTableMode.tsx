@@ -137,16 +137,19 @@ export function PlayTableMode({
         <Button variant="primary" size="full" style={ROLL} disabled={rolling} onClick={roll}>
           {playCopy('rollTheDie')}
         </Button>
-        {last ? (
-          <p
-            style={RESULT}
-            role="status"
-            aria-label={playCopy('rolledBand', { die: last.die, band: last.band })}
-          >
-            <span style={RESULT_DIE}>{last.die}</span>
-            <span className={RESULT_BAND}>{last.band}</span>
-          </p>
-        ) : null}
+        {/* Its line stands before the first roll too, empty, so rolling moves nothing under it. */}
+        <p
+          style={RESULT}
+          {...(last
+            ? {
+                role: 'status',
+                'aria-label': playCopy('rolledBand', { die: last.die, band: last.band })
+              }
+            : { 'aria-hidden': true })}
+        >
+          <span style={RESULT_DIE}>{last?.die ?? '\u00a0'}</span>
+          <span className={RESULT_BAND}>{last?.band ?? '\u00a0'}</span>
+        </p>
       </div>
       {units.length === 0 ? (
         <EmptyState variant="inline" body={playCopy('nothingToTrackInDowntime')} />

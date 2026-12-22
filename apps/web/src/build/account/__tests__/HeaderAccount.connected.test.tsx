@@ -43,6 +43,7 @@ const serverMocks = await installServerMocks({
 
 const { HeaderActions, HeaderDrawerAccount, HeaderMobileActions } = await import('../HeaderAccount')
 const { SyncProvider } = await import('../../../replica/SyncProvider')
+const { SyncContext } = await import('../../../replica/syncContext')
 const { resetSync } = await import('../../../replica/sync')
 
 const ME = { _id: 'u1', displayName: 'Beefcake', avatarUrl: null, email: null }
@@ -111,6 +112,25 @@ describe('signed in and connected', () => {
     expect(trigger.textContent).toContain('Beefcake')
     // No avatar URL: the chip falls back to the initials.
     expect(trigger.textContent).toContain('BE')
+  })
+
+  test('while the session connects, a browser that remembers the account shows it, not Sign in', () => {
+    localStorage.setItem('su:session', 's')
+    localStorage.setItem('su:account', JSON.stringify({ name: 'Beefcake', avatarUrl: null }))
+    setQueryAnswers(QUERIES)
+    const connecting = { status: 'syncing' as const, canWrite: false, outdated: false }
+    try {
+      render(
+        <SyncContext.Provider value={connecting}>
+          <HeaderActions />
+        </SyncContext.Provider>
+      )
+      expect(screen.getByText('Beefcake')).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
+    } finally {
+      localStorage.removeItem('su:session')
+      localStorage.removeItem('su:account')
+    }
   })
 
   test('its menu holds Your Campaigns and Training Bay, Settings and Sign out, then the site’s pages', async () => {

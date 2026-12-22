@@ -26,9 +26,10 @@ function FilterToken({
 
 /**
  * What a listing is filtered by, on its rail's status line after the count
- * (`ListingRail`'s `status`): a token per filter that removes it, and Clear all.
- * A sorted List's way back to its own order shares the line, so the listing
- * holds one reserved line above its results, not two.
+ * (`ListingRail`'s `status`): Clear all, then a token per filter that removes it.
+ * A sorted List's way back to its own order ends the line, so the listing
+ * holds one reserved line above its results, not two, and Clear all holds
+ * still as filters and sorts come and go.
  */
 export function ListingFilterStatus({
   techLevels,
@@ -46,12 +47,12 @@ export function ListingFilterStatus({
 }) {
   return (
     <>
+      {filtered && <FilterTokens techLevels={techLevels} filters={filters} />}
       {backTo && (
         <Button variant="ghost" size="compact" onClick={filters.clearSort}>
           {islandsCopy(backTo === 'az' ? 'backToAzOrder' : 'backToBookOrder')}
         </Button>
       )}
-      {filtered && <FilterTokens techLevels={techLevels} filters={filters} />}
     </>
   )
 }
@@ -65,6 +66,9 @@ function FilterTokens({
 }) {
   return (
     <>
+      <Button variant="ghost" size="compact" onClick={filters.clear}>
+        {islandsCopy('clearAll')}
+      </Button>
       {[...filters.techLevelFilters].map(key => {
         const level = techLevels.find(tl => String(tl) === key)
         if (level == null) return null
@@ -126,9 +130,6 @@ function FilterTokens({
           onRemove={() => filters.setName('')}
         />
       )}
-      <Button variant="ghost" size="compact" onClick={filters.clear}>
-        {islandsCopy('clearAll')}
-      </Button>
     </>
   )
 }

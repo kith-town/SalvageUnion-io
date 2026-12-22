@@ -113,6 +113,12 @@ describe("a live vital's meter", () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  test('the number stands in as many digits as its max, so 9 and 10 share a box', () => {
+    const { view } = renderVital({ value: 9, max: 10 })
+    const number = view.container.querySelector<HTMLElement>('.su-strip__num > b')
+    expect(number?.style.getPropertyValue('--su-digits')).toBe('2')
+  })
+
   test('without onChange it is a picture of the number, not a slider', () => {
     const vital: PhoneVital = { key: 'sp', label: 'SP', name: 'Structure Points', value: 3, max: 5 }
     const view = render(<Strip label="Mazona vitals" vitals={[vital]} />)

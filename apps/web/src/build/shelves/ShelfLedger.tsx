@@ -57,7 +57,7 @@ type ShelfLedgerProps = {
   /** The shelf's one make, at the head strip's end. */
   action?: ReactNode
   /** Said when the shelf is bare (`No pilots yet.`). */
-  empty: string
+  empty: ReactNode
   /** What the shelf is for, under it. */
   note?: string
   /** A line under the shelf with an act of its own (the Kit's leftover rows). */

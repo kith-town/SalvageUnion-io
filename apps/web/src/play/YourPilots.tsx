@@ -15,7 +15,7 @@ import { cockpitPath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { ShelfLedger } from '../build/shelves/ShelfLedger'
 import { inGame, paired } from '../build/shelves/shelfColumns'
-import { Button } from '../components/index'
+import { Button, Pending } from '../components/index'
 import { useHydrateEntities, useOwnUnits, useSoftLinkList } from '../lib/entities'
 import type { ShelfGame } from '../lib/shelves/shelfItems'
 import { crewLinked, gameRelation, pilotFact } from '../lib/shelves/shelfItems'
@@ -36,7 +36,7 @@ export function YourPilots({
   /** Offers "+ New Pilot"; the Discord Activity, which only plays, does not. */
   makes?: boolean
 }) {
-  useHydrateEntities(['pilot', 'mech', 'softLink'])
+  const loaded = useHydrateEntities(['pilot', 'mech', 'softLink'])
   const { canWrite } = useSync()
   const pilots = useOwnUnits('pilot')
   const mechs = useOwnUnits('mech')
@@ -56,7 +56,13 @@ export function YourPilots({
           </Button>
         ) : undefined
       }
-      empty={playCopy('noPilotsPlayWorksSolo')}
+      empty={
+        loaded ? (
+          playCopy('noPilotsPlayWorksSolo')
+        ) : (
+          <Pending as="span" label={playCopy('yourPilots')} />
+        )
+      }
       rows={pilots.map(p => ({
         id: p.id,
         name: pilotLabel(p),

@@ -6,7 +6,7 @@
  */
 
 /** Set on `<html>` while somebody is signed in. */
-const SIGNED_IN_ATTRIBUTE = 'data-srd-signed-in'
+export const SIGNED_IN_ATTRIBUTE = 'data-srd-signed-in'
 
 /** This origin's `localStorage`, or null where there is none or it is blocked. */
 export function browserStorage(): Storage | null {

@@ -2,6 +2,10 @@ import { describe, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { TitledBox } from '../TitledBox'
 
+/** The seals on show: an unpicked one holds its room, undrawn. */
+const drawnSeals = () =>
+  screen.queryAllByText('Selected').filter(seal => !seal.closest('[aria-hidden]'))
+
 describe('TitledBox', () => {
   test('puts its title on the cut-out of an ink band, over a padded paper body', () => {
     const { container } = render(
@@ -91,7 +95,7 @@ describe('TitledBox', () => {
     const radio = screen.getByRole('radio', { name: 'Start blank' })
     expect(radio.getAttribute('aria-checked')).toBe('false')
     expect(radio.classList.contains('su-box')).toBe(true)
-    expect(screen.queryByText('Selected')).toBeNull()
+    expect(drawnSeals()).toHaveLength(0)
     fireEvent.click(radio)
     expect(onSelect).toHaveBeenCalled()
 
@@ -102,6 +106,7 @@ describe('TitledBox', () => {
     // The seal on the band's right, the ring on the solid frame.
     const head = container.querySelector('.su-entity-compact__head')
     expect(head?.textContent).toContain('Selected')
+    expect(drawnSeals()).toHaveLength(1)
     const frame = container.querySelector<HTMLElement>('.su-entity-compact__frame')
     expect(frame?.style.boxShadow).toContain('3px')
     expect(frame?.hasAttribute('data-user-made')).toBe(false)

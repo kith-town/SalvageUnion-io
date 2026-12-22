@@ -103,7 +103,7 @@ export { USER_MADE_HATCH } from './atoms/userMadeHatch'
 // tree's "or"): the SRD's class page and abilities Tree, the app's pilot sheet.
 export { AbilityTrack } from './compositions/AbilityTrack'
 // AccountMenu — who is signed in, at the Union bar's end, on both tools.
-export { AccountMenu } from './compositions/AccountMenu'
+export { AccountHold, AccountMenu } from './compositions/AccountMenu'
 // Deliberately its own module rather than the card-image component's file,
 // which stays internal.
 // The reference site's item pages need this string for their `rel=preload`: it must match the

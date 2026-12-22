@@ -13,6 +13,8 @@
   box-sizing: border-box;
   height: var(--size-mini);
   justify-content: center;
+  /* As wide as "Destroyed", so a step of the condition moves nothing beside it. */
+  min-inline-size: 4.9rem;
 }
 
 /* A condition that steps is a button drawn exactly its chip's Mini height

@@ -27,6 +27,7 @@ import type { EntitySurfaceValue } from '../../src/components/index'
 import { EntitySurfaceProvider } from '../../src/components/index'
 import { ACCOUNT_HINT_KEY, STORED_SESSION_KEY } from '../../src/lib/accountHint'
 import { APP_BASE, appPath } from '../../src/lib/appBase'
+import { scriptLiteral } from '../../src/lib/scriptLiteral'
 
 /** The app's links, which its router puts under the base (`AppLink`), as plain anchors. */
 const StaticAppLink: EntityLinkComponent = ({ href, children, ...rest }) => (
@@ -66,20 +67,9 @@ export async function signedOutViewsMarkup(): Promise<string> {
  * live one that replaces it, which a browser then counts as the page's
  * largest paint; its faces are preloaded with the stylesheets, so the wait is
  * short. The front door does not wait: its largest text is the tagline, whose
- * hand is not preloaded (`lib/scriptFont.ts`) and is narrower than its fallback.
+ * hand is preloaded (`frontDoorFontScript`) and is narrower than its fallback.
  */
 export const SIGNED_OUT_FONTS_ATTRIBUTE = 'data-signed-out-fonts'
-
-/**
- * `value` as a JavaScript literal inside an inline `<script>`: JSON, with the
- * characters that could end the element or the line (`<`, `>`, U+2028,
- * U+2029) as escapes, which read back as themselves.
- */
-const literal = (value: unknown): string =>
-  JSON.stringify(value).replace(
-    /[<>\u2028\u2029]/g,
-    c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`
-  )
 
 /**
  * `signedOutViewAt`, as the shell's inline head script, which runs before the
@@ -88,4 +78,12 @@ const literal = (value: unknown): string =>
  * `browserStorage` does. `__tests__/signedOutViews.test.ts` holds the two equal.
  * It then waits for the faces (`SIGNED_OUT_FONTS_ATTRIBUTE`).
  */
-export const SIGNED_OUT_VIEW_SCRIPT = `(function(){var p=location.pathname,b=${literal(APP_BASE)},r=p===b?"/":p.indexOf(b+"/")===0?p.slice(b.length):null;if(r===null||${literal(Object.keys(SIGNED_OUT_VIEWS))}.indexOf(r)<0)return;var s=null;try{s=localStorage}catch(e){}try{if(s&&s.getItem(${literal(ACCOUNT_HINT_KEY)})!==null&&s.getItem(${literal(STORED_SESSION_KEY)}))return}catch(e){}var d=document.documentElement,f=document.fonts,k=function(){d.setAttribute(${literal(SIGNED_OUT_FONTS_ATTRIBUTE)},"")},w=function(){if(f.status==="loaded")k()};d.setAttribute(${literal(SIGNED_OUT_VIEW_ATTRIBUTE)},r);if(!f||r==="/"){k();return}setTimeout(k,3000);f.addEventListener("loadingdone",w);f.addEventListener("loadingerror",w)})()`
+export const SIGNED_OUT_VIEW_SCRIPT = `(function(){var p=location.pathname,b=${scriptLiteral(APP_BASE)},r=p===b?"/":p.indexOf(b+"/")===0?p.slice(b.length):null;if(r===null||${scriptLiteral(Object.keys(SIGNED_OUT_VIEWS))}.indexOf(r)<0)return;var s=null;try{s=localStorage}catch(e){}try{if(s&&s.getItem(${scriptLiteral(ACCOUNT_HINT_KEY)})!==null&&s.getItem(${scriptLiteral(STORED_SESSION_KEY)}))return}catch(e){}var d=document.documentElement,f=document.fonts,k=function(){d.setAttribute(${scriptLiteral(SIGNED_OUT_FONTS_ATTRIBUTE)},"")},w=function(){if(f.status==="loaded")k()};d.setAttribute(${scriptLiteral(SIGNED_OUT_VIEW_ATTRIBUTE)},r);if(!f||r==="/"){k();return}setTimeout(k,3000);f.addEventListener("loadingdone",w);f.addEventListener("loadingerror",w)})()`
+
+/**
+ * Preloads the tagline's hand (`url`) when the document opens on the front
+ * door, which quotes it above the fold; no other view pays for the face. Runs
+ * after `SIGNED_OUT_VIEW_SCRIPT`, whose mark it reads.
+ */
+export const frontDoorFontScript = (url: string): string =>
+  `(function(){var d=document;if(d.documentElement.getAttribute(${scriptLiteral(SIGNED_OUT_VIEW_ATTRIBUTE)})!=="/")return;var l=d.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href=${scriptLiteral(url)};d.head.appendChild(l)})()`

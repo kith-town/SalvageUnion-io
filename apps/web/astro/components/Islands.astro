@@ -40,8 +40,8 @@ const idle = { timeout: 2000 }
 {name === 'MobileNavIsland' && <MobileNavIslandClient client:interaction={wake} {...p}><Fragment set:html={standIn} /></MobileNavIslandClient>}
 {name === 'SchemaViewerIsland' && <SchemaViewerIslandClient client:interaction={wake} {...p}><Fragment set:html={standIn} /></SchemaViewerIslandClient>}
 {name === 'PeekIsland' && <PeekIslandClient client:interaction={wake} {...p} />}
-{name === 'AccountIsland' && <AccountIslandClient client:signedIn {...p} />}
-{name === 'AccountAvatarIsland' && <AccountAvatarIslandClient client:signedIn {...p} />}
+{name === 'AccountIsland' && <AccountIslandClient client:signedIn {...p}><Fragment set:html={standIn} /></AccountIslandClient>}
+{name === 'AccountAvatarIsland' && <AccountAvatarIslandClient client:signedIn {...p}><Fragment set:html={standIn} /></AccountAvatarIslandClient>}
 {name === 'SessionBarIsland' && <SessionBarIslandClient client:signedIn {...p} />}
 {name === 'ReferenceEntityIsland' && <ReferenceEntityIslandClient client:visible {...p}><Fragment set:html={standIn} /></ReferenceEntityIslandClient>}
 {name === 'KofiIsland' && <KofiIslandClient client:visible {...p}><Fragment set:html={standIn} /></KofiIslandClient>}

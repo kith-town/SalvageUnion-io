@@ -169,6 +169,23 @@ st-state.su-state::part(actions) {
   min-width: 0;
 }
 
+/* The chapters wait for the guesses above them, so they are drawn once, where
+   they stay; after four seconds, or with no script, they are drawn anyway. */
+.su-not-found__chapters {
+  transition: none;
+}
+
+@media (scripting: enabled) {
+  .su-not-found__body:has([data-guesses-pending], [data-island='DidYouMeanIsland'][data-standin])
+    .su-not-found__chapters {
+    transition: visibility 0s linear 4s; /* design-tokens-ignore(raw-duration, raw-easing): a wait, not a motion */
+
+    @starting-style {
+      visibility: hidden;
+    }
+  }
+}
+
 /* The guesses: search-result Compacts. */
 .su-not-found__results {
   display: flex;
