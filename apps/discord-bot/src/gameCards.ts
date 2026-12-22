@@ -270,7 +270,7 @@ export function meCard(me: MeResult): ContainerData {
     title: `${me.user.displayName} — ${PRODUCT.wordmark}`,
     url: appUrl('/account/'),
     accent: DISCORD_NEUTRAL_ACCENT,
-    description: 'Linked at sign-in. Discord is the only way in, so this is always current.',
+    description: 'Linked by this Discord account.',
     fields: [
       {
         name: `Your Campaigns (${me.games.length})`,

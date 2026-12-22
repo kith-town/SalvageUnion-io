@@ -129,7 +129,7 @@ function SignedInAccount() {
         <Cluster gap={8}>
           <Input
             aria-label={buildAccountCopy('displayName')}
-            placeholder={buildAccountCopy('yourDiscordName')}
+            placeholder={buildAccountCopy('yourAccountName')}
             style={GROW}
             value={value}
             onChange={e => {

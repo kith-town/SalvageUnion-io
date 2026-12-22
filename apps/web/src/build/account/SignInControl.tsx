@@ -22,7 +22,7 @@ type SignInControlProps = {
   /** Sits in the Union bar: outlined in the bar's foreground, never a second rust CTA. */
   inBar?: boolean
   /**
-   * Where Discord's round trip lands, as a route in the app. An invite link
+   * Where the round trip of signing in lands, as a route in the app. An invite link
    * passes its own route, so signing in from it comes back to it and joins.
    * Unset, the app's front door.
    */
@@ -32,7 +32,7 @@ type SignInControlProps = {
    * Sign in, which is on every page, a shared sheet's among them (r3 E3).
    */
   returnHere?: boolean
-  /** The button's words. Defaults to "Sign in with Discord". */
+  /** The button's words. Defaults to "Sign in". */
   label?: string
   /** `full` for a page's primary call to action (the front door). */
   size?: 'compact' | 'full'
@@ -42,7 +42,7 @@ type SignInControlProps = {
   variant?: 'primary' | 'default'
 }
 
-/** Sign in / sign out with Discord. */
+/** Sign in / sign out. */
 export function SignInControl({
   inBar,
   redirectTo,
