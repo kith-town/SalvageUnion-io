@@ -137,12 +137,13 @@ export function usePlaySide({ target, play }: PlayColumnProps): PlaySide {
     rollerName: pilotLabel(play.pilot),
     binding,
     // A Game's channel is its Mediator's to bind; solo, the player's own.
-    channel: inGame
-      ? {
-          owner: { kind: 'game', gameName: target.gameName },
-          mayBind: mayBindChannel({ mediator: target.mediator })
-        }
-      : { owner: { kind: 'solo' }, mayBind: true },
+    channel:
+      target.gameId !== null
+        ? {
+            owner: { kind: 'game', gameId: target.gameId, gameName: target.gameName },
+            mayBind: mayBindChannel({ mediator: target.mediator })
+          }
+        : { owner: { kind: 'solo' }, mayBind: true },
     logged: inGame
       ? undefined
       : {

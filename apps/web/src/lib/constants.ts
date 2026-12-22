@@ -29,10 +29,11 @@ export const SRD_CRUMB = { name: 'Reference', url: `${SITE_URL}/reference/` } as
 /**
  * The SalvageUnion.io Discord bot's install link. The client id is public by design —
  * it appears in every Discord invite URL; the bot authenticates with its
- * token, never this id. It asks for no server permissions.
+ * token, never this id. It asks to see channels
+ * and send messages (1024 + 2048), which posting to a bound channel takes.
  */
 export const DISCORD_INSTALL_URL =
-  'https://discord.com/oauth2/authorize?client_id=1442878052823470172&scope=bot%20applications.commands&permissions=0'
+  'https://discord.com/oauth2/authorize?client_id=1442878052823470172&scope=bot%20applications.commands&permissions=3072'
 
 /**
  * The same bot added by one person to their own apps (Discord's user install):

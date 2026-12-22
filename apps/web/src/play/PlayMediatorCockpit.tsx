@@ -109,7 +109,7 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
     target: mediatorTarget(mediator.gameId),
     rollerName: 'Mediator',
     binding,
-    channel: { owner: { kind: 'game', gameName }, mayBind: true },
+    channel: { owner: { kind: 'game', gameId, gameName }, mayBind: true },
     rolls: mediator.rolls,
     alerts: mediator.alerts,
     events: mediator.events,
@@ -118,7 +118,7 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
   const wide = usePlayWide()
   // The Mediator may bind the Game's channel (`mayBindChannel`).
   const channel = usePlayChannelControls({
-    owner: { kind: 'game', gameName },
+    owner: { kind: 'game', gameId, gameName },
     binding,
     mayBind: true,
     compact: !wide

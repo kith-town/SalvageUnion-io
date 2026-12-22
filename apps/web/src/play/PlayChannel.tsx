@@ -7,16 +7,15 @@
  * solo) and nobody else, so a player is never shown a control that can only
  * say no. A bound channel is the bar's button for everyone, by its name.
  *
- * A channel is bound in Discord: `/su bind` run in a channel binds it to one
- * of the caller's Games (the Mediator, `mayBindChannel`),
- * or with no Game to the caller's own solo play. So the dialog explains that,
- * and says what is bound now; the Game's page also offers a pick (`pick`). The button names the
+ * A Game's Mediator picks the channel here (`GameChannelPicker`), or runs
+ * `/su bind` in it (`mayBindChannel`); with no Game, `/su bind` binds the
+ * caller's own solo play. The dialog says what is bound now. The button names the
  * channel as it was when bound (`#salvage-run`), or by whose it is where the
  * binding kept no name (`channelButtonLabel`).
  */
 
 import { Copy } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { CopiedIcon, CopiedStatus, useCopied } from '../components/app'
 import { Button, Callout, ModalShell, tokens } from '../components/index'
 import { iconSize } from '../design/tokens'
@@ -25,6 +24,7 @@ import { inlineCode } from '../lib/docPageStyles'
 import { formatDateTime } from '../lib/formatDate'
 import { playCopy } from '../messages/play'
 import type { ChannelOwner, PlayBinding } from './channels.model'
+import { GameChannelPicker } from './games/GameChannelPicker'
 
 const BODY = {
   color: tokens.color.ink,
@@ -55,9 +55,7 @@ type PlayChannelDialogProps = {
   /** The bound channel, or null when none is. */
   binding: PlayBinding | null
   /** The viewer may bind: offered the bot's install link and the command to copy. */
-  mayBind?: boolean
-  /** Binding without Discord open, where the screen offers it (the Game's page). */
-  pick?: ReactNode
+  mayBind: boolean
 }
 
 export function PlayChannelDialog({
@@ -65,8 +63,7 @@ export function PlayChannelDialog({
   onClose,
   owner,
   binding,
-  mayBind = true,
-  pick
+  mayBind
 }: PlayChannelDialogProps) {
   const { copied, flash } = useCopied()
   const whose =
@@ -139,7 +136,7 @@ export function PlayChannelDialog({
           </div>
         )}
         {mayBind && binding === null && <p style={NOTE}>{playCopy('addTheBotFirst')}</p>}
-        {mayBind && open && pick}
+        {mayBind && open && owner.kind === 'game' && <GameChannelPicker gameId={owner.gameId} />}
         {owner.kind === 'game' && <Callout>{playCopy('onlyTheGamesMediator')}</Callout>}
       </div>
     </ModalShell>

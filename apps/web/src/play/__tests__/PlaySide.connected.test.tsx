@@ -42,7 +42,10 @@ const postRoll = mock((_args: unknown) => postResult())
 const presence: { here: ReadonlySet<string> | null } = { here: CREW_HERE }
 
 const serverMocks = await installServerMocks({
-  call: (name, args) => (name === 'channelBindings.postRoll' ? postRoll(args) : undefined),
+  call: (name, args) => {
+    if (name === 'channelBindings.places') return { servers: [] }
+    return name === 'channelBindings.postRoll' ? postRoll(args) : undefined
+  },
   // Who the Game's room says is here (`useGamePresence`); a test changes it and rerenders.
   also: { '../../play/useGamePresence': () => ({ useGamePresence: () => presence.here }) }
 })

@@ -68,6 +68,7 @@ export function usePlayChannelControls({
           onClose={() => setOpen(false)}
           owner={owner}
           binding={binding}
+          mayBind={mayBind}
         />
       )
   }

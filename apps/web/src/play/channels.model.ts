@@ -17,8 +17,10 @@ export type PlayBinding = {
   own?: true
 }
 
-/** Whose channel: a Game's (by name), or my own for solo play. */
-export type ChannelOwner = { kind: 'game'; gameName: string | null } | { kind: 'solo' }
+/** Whose channel: a Game's, or my own for solo play. */
+export type ChannelOwner =
+  | { kind: 'game'; gameId: string; gameName: string | null }
+  | { kind: 'solo' }
 
 /** What `channelBindings.mine` answers. */
 export type MyChannels = {

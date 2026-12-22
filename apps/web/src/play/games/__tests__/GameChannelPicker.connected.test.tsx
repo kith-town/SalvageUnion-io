@@ -2,26 +2,35 @@ import { afterAll, afterEach, describe, expect, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 
 /**
- * Binding a Game's channel from its page (`../GameChannelPicker.tsx`): the
+ * Binding a Game's channel on the site (`../GameChannelPicker.tsx`): the
  * channels the bot says the viewer manages, by server and category, and Bind
  * asking `channelBindings.bindPicked` for the one picked.
  */
 
-import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
+import { installServerMocks } from '../../../components/__tests__/serverMock'
 
 const calls: { name: string; args: unknown }[] = []
+let places: () => unknown = () => ({ servers: [] })
+let asked = 0
 const serverMocks = await installServerMocks({
   call: (name, args) => {
+    if (name === 'channelBindings.places') {
+      asked += 1
+      return places()
+    }
     calls.push({ name, args })
     return { gameId: 'g1', gameName: 'Tenacity' }
   }
 })
 
 const { GameChannelPicker } = await import('../GameChannelPicker')
+const { RoomUnreachable } = await import('../../../replica/roomCalls')
+const { noteRoomChange } = await import('../../../replica/roomChanges')
 
 afterEach(() => {
   cleanup()
   calls.length = 0
+  asked = 0
 })
 
 afterAll(() => serverMocks.restore())
@@ -39,8 +48,8 @@ const PLACES = {
   ]
 }
 
-async function renderPicker(places: unknown) {
-  setQueryAnswers({ 'channelBindings.places': places })
+async function renderPicker(answer: () => unknown) {
+  places = answer
   await act(async () => {
     render(<GameChannelPicker gameId="g1" />)
   })
@@ -48,7 +57,7 @@ async function renderPicker(places: unknown) {
 
 describe('picking a Campaign’s channel on its page', () => {
   test('the channels you manage, by server and category; Bind binds the one picked', async () => {
-    await renderPicker(PLACES)
+    await renderPicker(() => PLACES)
     const select = screen.getByRole('combobox', { name: 'Pick a channel' })
     expect(screen.getByRole('option', { name: 'Salvage · #rolls' })).toBeTruthy()
     expect(screen.getByRole('option', { name: '#rules' })).toBeTruthy()
@@ -65,8 +74,25 @@ describe('picking a Campaign’s channel on its page', () => {
     ])
   })
 
-  test('nowhere to bind says why', async () => {
-    await renderPicker({ servers: [] })
-    expect(screen.getByText('No channel to pick: the bot is in no server you are in.')).toBeTruthy()
+  test('nowhere to bind says why, and looks again on a press alone', async () => {
+    await renderPicker(() => ({ servers: [] }))
+    expect(screen.getByText(/^No channel to pick:/)).toBeTruthy()
+    // Discord limits how often it is asked: a change in the Game does not ask again.
+    await act(async () => noteRoomChange())
+    expect(asked).toBe(1)
+    places = () => PLACES
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Look again' }))
+    })
+    expect(asked).toBe(2)
+    expect(screen.getByRole('combobox', { name: 'Pick a channel' })).toBeTruthy()
+  })
+
+  test('an answer that never comes is said, not waited on for good', async () => {
+    await renderPicker(() => {
+      throw new RoomUnreachable('channelBindings.places did not reach the server')
+    })
+    expect(screen.getByRole('button', { name: 'Look again' })).toBeTruthy()
+    expect(screen.queryByRole('combobox')).toBeNull()
   })
 })

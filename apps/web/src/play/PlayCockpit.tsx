@@ -178,7 +178,10 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
   // A Game's channel is its Mediator's to bind
   // (`mayBindChannel`); solo, the channel is the player's own.
   const channel = usePlayChannelControls({
-    owner: solo ? { kind: 'solo' } : { kind: 'game', gameName: target.gameName },
+    owner:
+      target.gameId === null
+        ? { kind: 'solo' }
+        : { kind: 'game', gameId: target.gameId, gameName: target.gameName },
     binding,
     mayBind: solo || mayBindChannel({ mediator: target.mediator }),
     compact: !wide

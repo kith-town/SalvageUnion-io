@@ -174,7 +174,7 @@ export const pagesCopy = messages({
   theSalvageunionIoBotBrings:
     'The SalvageUnion.io bot brings this reference to your table’s Discord server: roll on every Salvage Union table and look up any game entity — chassis, Systems, Modules, equipment, keywords, and more — without leaving the conversation. Results link back to the full entry on this site.',
   itAsksForNoServer:
-    'It asks for no server permissions — it only ever replies to slash commands. Add it to a server, or to your own apps to use it in any server or DM. Free and with no configuration; rolling and lookups need no account.',
+    'In a server it asks to see channels and send messages, so it can post your table’s rolls to the channel you bind. Add it to a server, or to your own apps to use it in any server or DM. Free and with no configuration; rolling and lookups need no account.',
   commands: 'Commands',
   withYourAccount: 'With your account',
   signIn: 'Sign in',
@@ -182,7 +182,7 @@ export const pagesCopy = messages({
   theBotServesTheSame:
     'The bot serves the same dataset as this site, including expansion content. It updates automatically when the reference does.',
   itNeverReadsMessagesIts:
-    'It never reads messages — its only Discord capability is answering slash commands.',
+    'It never reads your messages. It answers slash commands, and where a Mediator binds a channel to a Campaign it posts there: the table’s rolls, its news and its Stop Sign.',
   runningACampaign: 'Running a campaign?',
   randsum: 'RANDSUM',
   theCoreMechanic: 'The Core Mechanic',

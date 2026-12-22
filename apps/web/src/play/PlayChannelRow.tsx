@@ -6,7 +6,7 @@
  * is shown no control that could only say no.
  */
 
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { useState } from 'react'
 import { Button, tokens } from '../components/index'
 import { playCopy } from '../messages/play'
@@ -38,11 +38,9 @@ type PlayChannelRowProps = {
   owner: ChannelOwner
   binding: PlayBinding | null
   mayBind: boolean
-  /** Binding without Discord open (`PlayChannelDialog`'s `pick`). */
-  pick?: ReactNode
 }
 
-export function PlayChannelRow({ owner, binding, mayBind, pick }: PlayChannelRowProps) {
+export function PlayChannelRow({ owner, binding, mayBind }: PlayChannelRowProps) {
   const [open, setOpen] = useState(false)
   const offered = binding !== null || mayBind
   return (
@@ -70,7 +68,6 @@ export function PlayChannelRow({ owner, binding, mayBind, pick }: PlayChannelRow
           owner={owner}
           binding={binding}
           mayBind={mayBind}
-          {...(pick === undefined ? {} : { pick })}
         />
       )}
     </div>
