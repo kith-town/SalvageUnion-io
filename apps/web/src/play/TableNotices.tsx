@@ -145,7 +145,7 @@ export function TableNotices({ pathname }: { pathname: string }) {
   const elsewhere = fixed || onBar
   return (
     <section
-      ref={measured}
+      ref={onBar ? undefined : measured}
       className={elsewhere ? undefined : 'su-table-notices'}
       data-at-foot={inPlay || onBar ? undefined : ''}
       data-print={inPlay ? undefined : 'hide'}
@@ -191,7 +191,11 @@ export function TableNotices({ pathname }: { pathname: string }) {
           )
         : onBar
           ? createPortal(
-              <section className="su-table-notices" aria-label={playCopy('tableNotices')}>
+              <section
+                ref={measured}
+                className="su-table-notices"
+                aria-label={playCopy('tableNotices')}
+              >
                 {strip}
               </section>,
               foot

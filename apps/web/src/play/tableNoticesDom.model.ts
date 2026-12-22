@@ -28,17 +28,26 @@ export function rememberRole(id: string): void {
   }
 }
 
-/** Says the notices' height changed: Play's frame fills the window below them. */
+/**
+ * Says the notices' height changed (Play's frame fills the window below them)
+ * and publishes it as `--su-table-notices-h`: at the window's foot they stand
+ * over the page, whose end keeps that much room (`screens.css`).
+ */
 export function useNoticesHeight() {
   const observer = useRef<ResizeObserver | null>(null)
   return useCallback((node: HTMLElement | null) => {
     observer.current?.disconnect()
     observer.current = null
+    const root = document.documentElement
     if (node === null || typeof ResizeObserver === 'undefined') {
+      root.style.removeProperty('--su-table-notices-h')
       window.dispatchEvent(new Event(NOTICES_RESIZED))
       return
     }
-    const publish = () => window.dispatchEvent(new Event(NOTICES_RESIZED))
+    const publish = () => {
+      root.style.setProperty('--su-table-notices-h', `${node.getBoundingClientRect().height}px`)
+      window.dispatchEvent(new Event(NOTICES_RESIZED))
+    }
     observer.current = new ResizeObserver(publish)
     observer.current.observe(node)
     publish()

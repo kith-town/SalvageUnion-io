@@ -125,8 +125,23 @@ html[data-signed-out-view]:not([data-signed-out-fonts]) .su-signed-out-static {
   top: auto;
 }
 
-/* On a wizard's action bar (`WizShell`), which places it. */
+/* The page's end, and what the keyboard reaches, keep clear of it (`useNoticesHeight`). */
+html:has(.su-table-notices[data-at-foot]:not(:empty)) {
+  scroll-padding-bottom: var(--su-table-notices-h, 0px);
+}
+
+html:has(.su-table-notices[data-at-foot]:not(:empty)) body {
+  padding-bottom: var(--su-table-notices-h, 0px);
+}
+
+/* On a wizard's action bar (`WizShell`), which places it: a long list opened scrolls. */
+.su-wiz-footer:has(> .su-wiz-footer__strip > .su-table-notices:not(:empty)) {
+  margin-block-start: var(--su-table-notices-h, 0px);
+}
+
 .su-wiz-footer__strip > .su-table-notices {
+  max-block-size: 60dvh;
+  overflow-y: auto;
   padding: 0 0 var(--space-8);
   position: static;
 }

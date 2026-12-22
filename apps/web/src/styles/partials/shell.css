@@ -202,20 +202,6 @@
   }
 }
 
-/* At 360px and under "Campaigns" ran beneath the avatar: there the tabs are set
-   closer, and a step left of centre. */
-@media not (width >= 22.5625rem) {
-  /* design-tokens-ignore(raw-breakpoint): the smallest phones, where a 360px fit gives out */
-  .su-union-bar__switch {
-    left: calc(50% - var(--space-20));
-  }
-
-  .su-union-bar__tab {
-    letter-spacing: 0;
-    padding-inline: var(--space-4);
-  }
-}
-
 /* On a window just wide enough for it, the search field in it gives way. */
 .su-union-bar__end {
   align-items: center;
@@ -301,6 +287,20 @@
   /* Buy the game wraps past the row on a phone; the drawer carries it. */
   .su-union-bar__buy {
     display: none;
+  }
+}
+
+/* At 360px and under "Campaigns" ran beneath the avatar: there the tabs are set
+   closer, and a step left of centre. */
+@media not (width >= 22.5625rem) {
+  /* design-tokens-ignore(raw-breakpoint): the smallest phones, where a 360px fit gives out */
+  .su-union-bar__switch {
+    left: calc(50% - var(--space-20));
+  }
+
+  .su-union-bar__tab {
+    letter-spacing: 0;
+    padding-inline: var(--space-4);
   }
 }
 
