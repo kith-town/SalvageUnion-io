@@ -8,7 +8,8 @@
  *  - `syncing`: signed in (or still finding out) and the server's first answer
  *    is not in yet. Writes wait: we do not yet know whose rows these are.
  *  - `live`: the feed is answering. Writes go up.
- *  - `offline`: signed in with no network. The replica shows what the device
+ *  - `offline`: signed in and out of reach: no network, or one that carries
+ *    nothing (`line.ts`). The replica shows what the device
  *    kept; a player's own units take edits that the outbox sends on reconnect
  *    (the outbox), Game-wide acts wait for the network.
  *
@@ -28,7 +29,7 @@ export type SyncInputs = {
   /** The auth layer has finished deciding whether there is a session. */
   authSettled: boolean
   signedIn: boolean
-  /** `navigator.onLine`. */
+  /** The server is within reach: the browser's word (`navigator.onLine`), and the rooms' (`line.ts`). */
   online: boolean
   /** A session token is on the device: an offline boot that was signed in. */
   storedSession: boolean
@@ -96,18 +97,20 @@ export function resetSync(next: SyncStatus = 'signedOut'): void {
 // ── Refusing a write ─────────────────────────────────────────────────────
 
 /**
- * Why a write was refused: four different things to say to a player. One
- * they wait out, one resolves itself in a moment, one needs them to sign in,
- * and one is this tab running a build the backend has moved past.
+ * Why a write was refused: different things to say to a player. One they wait
+ * out, one resolves itself in a moment, one needs them to sign in, one is this
+ * tab running a build the backend has moved past, and one went out and was
+ * never answered, so nobody here knows whether it landed.
  */
-export type BlockedWriteReason = 'offline' | 'settling' | 'signedOut' | 'outdated'
+export type BlockedWriteReason = 'offline' | 'settling' | 'signedOut' | 'outdated' | 'unanswered'
 
 const BLOCKED_WRITE_COPY: Record<BlockedWriteReason, string> = {
   settling: sharedCopy('writeBlockedSettling'),
   // The act, not the condition: the bar's sync status says why.
   offline: sharedCopy('writeBlockedOffline'),
   signedOut: sharedCopy('writeBlockedSignedOut'),
-  outdated: sharedCopy('writeBlockedOutdated')
+  outdated: sharedCopy('writeBlockedOutdated'),
+  unanswered: sharedCopy('writeUnanswered')
 }
 
 const REASON_OF: Record<Exclude<SyncStatus, 'live'>, BlockedWriteReason> = {
@@ -129,6 +132,13 @@ export class WritesBlockedOffline extends Error {
     this.name = 'WritesBlockedOffline'
     this.reason = reason
   }
+}
+
+/** A fetch that failed on the way: the player's network, not a defect. */
+export function lostOnTheWay(cause: unknown): never {
+  const error = new WritesBlockedOffline('unanswered')
+  error.cause = cause
+  throw error
 }
 
 /**

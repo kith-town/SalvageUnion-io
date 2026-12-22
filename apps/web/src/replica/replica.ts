@@ -53,6 +53,8 @@ type Held = {
   version: number | undefined
   /** The unit's `headSeq` (ADR-063), when the server sent one. */
   headSeq: number | undefined
+  /** The `headSeq` each field was last written at, when the server sent them. */
+  fieldSeqs?: Readonly<Record<string, number>>
   /** A served unit's owner or assignee (Discord id), kept beside its body, never in it. */
   owner?: string | null
   scopes: ReadonlySet<Scope>
@@ -64,6 +66,7 @@ export type Served<T extends Table = Table> = {
   row: unknown
   version: number
   headSeq?: number
+  fieldSeqs?: Readonly<Record<string, number>>
   owner?: string | null
 }
 
@@ -178,8 +181,18 @@ export function serve(scope: Scope, tables: readonly Table[], served: readonly S
     scopes.add(scope)
     if (!newer(s, current)) {
       // The same version can still carry a new owner (a reassign is a room act).
-      if (current !== undefined && (!current.scopes.has(scope) || current.owner !== s.owner))
-        put(s.table, id, { ...current, owner: s.owner, scopes })
+      // The device's copy keeps no `fieldSeqs`, so they are taken from here.
+      const told = current?.fieldSeqs === undefined && s.fieldSeqs !== undefined
+      if (
+        current !== undefined &&
+        (!current.scopes.has(scope) || current.owner !== s.owner || told)
+      )
+        put(s.table, id, {
+          ...current,
+          ...(told && { fieldSeqs: s.fieldSeqs }),
+          owner: s.owner,
+          scopes
+        })
       continue
     }
     const row = parse(s.table, s.row)
@@ -188,7 +201,8 @@ export function serve(scope: Scope, tables: readonly Table[], served: readonly S
       if (current !== undefined) put(s.table, id, { ...current, scopes })
       continue
     }
-    put(s.table, id, { row, version: s.version, headSeq: s.headSeq, owner: s.owner, scopes })
+    const { version, headSeq, fieldSeqs, owner } = s
+    put(s.table, id, { row, version, headSeq, ...(fieldSeqs && { fieldSeqs }), owner, scopes })
   }
   for (const table of tables) {
     const ids = seen.get(table) as Set<string>
@@ -359,6 +373,12 @@ export function headSeqOf(table: Table, id: string): number | undefined {
   return tableOf(table).get(id)?.headSeq
 }
 
+/** The `headSeq` the unit's `field` was last written at, as last served; undefined when no room said. */
+export function fieldSeqOf(table: Table, id: string, field: string): number | undefined {
+  const seqs = tableOf(table).get(id)?.fieldSeqs
+  return seqs === undefined ? undefined : (seqs[field] ?? 0)
+}
+
 /**
  * Whether a held row is the caller's own (`me`, their account id): everything
  * the account room serves, a Game's unit the room serves as theirs (its owner
@@ -369,6 +389,12 @@ export function headSeqOf(table: Table, id: string): number | undefined {
 function ownedBy(h: Held, me: string | null): boolean {
   if (h.scopes.has('account') || h.owner === undefined) return true
   return me !== null && h.owner === me
+}
+
+/** Whether the unit held as `id` is the caller's own (`ownedBy`); one not held is taken to be. */
+export function isOwn(table: Table, id: string, me: string | null): boolean {
+  const h = tableOf(table).get(id)
+  return h === undefined || ownedBy(h, me)
 }
 
 /** Each table's own rows as last read, for the view and caller they were read under. */

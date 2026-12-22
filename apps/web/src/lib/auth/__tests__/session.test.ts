@@ -24,7 +24,8 @@ const {
   signOut,
   testSignIn,
   useMyPerson,
-  useSession
+  useSession,
+  useSessionUnreachable
 } = (await import(FRESH)) as typeof import('../session')
 
 type Answer = Response | Error
@@ -63,6 +64,14 @@ describe('useSession', () => {
     await waitFor(() => expect(calls).toHaveLength(1))
     expect(result.current).toMatchObject({ isLoading: true, isAuthenticated: false })
     expect(localStore()?.getItem(SESSION_KEY)).toBe('stale')
+    // Known to be out of reach, so the device's copy can stand in meanwhile.
+    const reach = renderHook(() => useSessionUnreachable())
+    await waitFor(() => expect(reach.result.current).toBe(true))
+
+    // Asked again by itself; a captive portal's page is no answer either.
+    answers = [new Response('<p>Accept the terms</p>', { status: 200 })]
+    await waitFor(() => expect(calls).toHaveLength(2), { timeout: 3_000 })
+    expect(result.current.isLoading).toBe(true)
 
     // Any other copy of the session still loading in this run asks too.
     otherwise = () => new Response(null, { status: 401 })
@@ -75,7 +84,8 @@ describe('useSession', () => {
       otherwise = null
     }
     expect(result.current.isAuthenticated).toBe(false)
-    expect(calls[1]?.url).toBe(AUTH_PATHS.session)
+    expect(calls[2]?.url).toBe(AUTH_PATHS.session)
+    expect(reach.result.current).toBe(false)
     expect(localStore()?.getItem(SESSION_KEY)).toBeNull()
   })
 

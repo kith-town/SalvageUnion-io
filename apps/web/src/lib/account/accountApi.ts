@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { RoomDeclined } from '../../replica/roomSocket'
+import { lostOnTheWay } from '../../replica/sync'
 import { ACCOUNT_PATHS } from '../../rooms/routes'
 import type { Me } from '../../worker/accountRoutes'
 import type { MetricsRead } from '../../worker/shared/signals'
@@ -23,6 +24,9 @@ type FeedbackNote = { kind: 'suggestion' | 'report'; text: string; page?: string
 /** The admin metrics, or null for anyone else. */
 export type AdminMetrics = MetricsRead | null
 
+/** How long an answer may take: a network that carries nothing never fails by itself. */
+const ASK_WAIT_MS = 30_000
+
 /** One Worker route's answer as JSON; a refusal throws a `RoomDeclined` with its words. */
 async function ask<T>(path: string, init?: { body: unknown }): Promise<T> {
   const res = await fetch(path, {
@@ -34,9 +38,14 @@ async function ask<T>(path: string, init?: { body: unknown }): Promise<T> {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify(init.body)
-        })
-  })
-  const answer = (await res.json().catch(() => null)) as { refusal?: string } | null
+        }),
+    signal: AbortSignal.timeout(ASK_WAIT_MS)
+  }).catch(lostOnTheWay)
+  const answer = (await res.json().catch((cause: unknown) => {
+    // Cut off on the way, or a network's own sign-in page in its place, it is no answer.
+    if (cause instanceof SyntaxError && !res.ok) return null
+    return lostOnTheWay(cause)
+  })) as { refusal?: string } | null
   if ((res.status === 400 || res.status === 503) && typeof answer?.refusal === 'string') {
     throw new RoomDeclined(answer.refusal)
   }
@@ -46,13 +55,22 @@ async function ask<T>(path: string, init?: { body: unknown }): Promise<T> {
 
 // ── Worker reads, shared by key ───────────────────────────────────────────
 
-type Entry = { value: unknown; loaded: boolean; asking: boolean; listeners: Set<() => void> }
+/** Waits before a read nothing answered is asked again, while something still shows it. */
+const RETRY_MS = [2_000, 5_000, 15_000, 30_000]
+
+type Entry = {
+  value: unknown
+  loaded: boolean
+  asking: boolean
+  failures: number
+  listeners: Set<() => void>
+}
 const entries = new Map<string, Entry>()
 
 function entryOf(key: string): Entry {
   let entry = entries.get(key)
   if (entry === undefined) {
-    entry = { value: undefined, loaded: false, asking: false, listeners: new Set() }
+    entry = { value: undefined, loaded: false, asking: false, failures: 0, listeners: new Set() }
     entries.set(key, entry)
   }
   return entry
@@ -67,9 +85,16 @@ function load(key: string, path: string): void {
       value => {
         entry.value = value
         entry.loaded = true
+        entry.failures = 0
       },
-      // Unreachable: the read stays loading until it is asked again.
-      () => undefined
+      // Unreachable: the read stays loading, and is asked again a few times.
+      () => {
+        const wait = RETRY_MS[entry.failures++]
+        if (wait === undefined) return
+        setTimeout(() => {
+          if (entry.listeners.size > 0) load(key, path)
+        }, wait)
+      }
     )
     .finally(() => {
       entry.asking = false
@@ -101,7 +126,9 @@ function useWorkerRead<T>(path: string, enabled: boolean): T | undefined {
     () => undefined
   )
   useEffect(() => {
-    if (key !== null && !entryOf(key).loaded) load(key, path)
+    if (key === null || entryOf(key).loaded) return
+    entryOf(key).failures = 0
+    load(key, path)
   }, [key, path])
   return value as T | undefined
 }

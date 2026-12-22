@@ -72,6 +72,7 @@ import { newInGameHref } from '../../lib/wizard/fromGame'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGameListing } from '../../replica/gameListing'
 import { useGamesCall, useViewerId } from '../../replica/roomCalls'
+import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
 import { useTableRead } from '../../replica/useTable'
 import { AddFromTrainingBay } from './AddFromTrainingBay'
@@ -118,7 +119,9 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   const makePrimary = useServerAction(useGamesCall('games.setPrimaryCrawler'), {
     failure: playGamesCopy('primaryCrawlerFailed')
   })
-  const busy = makePrimary.pending
+  // Nothing here is offered while the Game cannot be reached.
+  const { canWrite } = useSync()
+  const busy = makePrimary.pending || !canWrite
   const error = makePrimary.error
 
   // Local copies decide what opens without a round trip, so the list needs

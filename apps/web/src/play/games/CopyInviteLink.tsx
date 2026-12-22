@@ -98,7 +98,7 @@ function ConnectedInviteLink({
       clipboardWriter(
         url !== null ? Promise.resolve(url) : link({ gameId }).then(t => inviteUrl(t))
       ),
-    { failure: playGamesCopy('inviteLinkCopyFailed'), toastId: 'invite-link-copy' }
+    { failure: playGamesCopy('inviteLinkCopyFailed'), toastId: 'invite-link-copy', reads: true }
   )
 
   // Copied is the control's own Check swap and a polite status, never a toast

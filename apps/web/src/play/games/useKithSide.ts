@@ -2,9 +2,10 @@
  * useKithSide — a Game's Kith.town side (ADR-070), for `GameKith` on its home.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { GameCallResult } from '../../replica/roomCalls'
 import { roomCall } from '../../replica/roomCalls'
+import { useSync } from '../../replica/syncContext'
 
 /** The Game's Kith side: its Kith table, or why there is none. */
 export type KithSide = GameCallResult<'kith.table'>
@@ -19,13 +20,25 @@ export type KithSide = GameCallResult<'kith.table'>
  */
 export function useKithSide(gameId: string) {
   const [side, setSide] = useState<KithSide | null | undefined>(undefined)
+  // Opened with no connection, the page asks once it is back.
+  const away = useSync().status === 'offline'
+  const read = useRef<string | null>(null)
   useEffect(() => {
+    if (read.current === gameId) return
+    read.current = null
+    if (away) {
+      setSide(null)
+      return
+    }
     let live = true
     roomCall('kith.table', { gameId }).then(
-      read => {
-        if (live) setSide(read)
+      answer => {
+        if (live) {
+          read.current = gameId
+          setSide(answer)
+        }
         // A seated player's pilot goes on their Kith seat, after the table is drawn.
-        if (read.table?.member) void roomCall('kith.character', { gameId }).catch(() => undefined)
+        if (answer.table?.member) void roomCall('kith.character', { gameId }).catch(() => undefined)
       },
       // Not in the Game, or the call failed: no section to show.
       () => live && setSide(null)
@@ -33,6 +46,6 @@ export function useKithSide(gameId: string) {
     return () => {
       live = false
     }
-  }, [gameId])
+  }, [gameId, away])
   return [side, setSide] as const
 }

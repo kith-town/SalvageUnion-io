@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, test } from 'bun:test'
+import { afterAll, afterEach, describe, expect, jest, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
 import { act } from 'react'
 import { installServerMocks } from '../../components/__tests__/serverMock'
@@ -14,14 +14,16 @@ import { installServerMocks } from '../../components/__tests__/serverMock'
  */
 
 let auth = { isAuthenticated: false, isLoading: false }
+let answers = true
 
 // Module scope, before the imports below: see `serverMock.ts`.
 const serverMocks = await installServerMocks({
-  authReact: { useSession: () => auth }
+  authReact: { useSession: () => auth, workerAnswers: async () => answers }
 })
 afterAll(() => serverMocks.restore())
 
 const { SyncProvider } = await import('../SyncProvider')
+const { CUT_OFF_MS, noteRoomLine } = await import('../line')
 const { useSync } = await import('../syncContext')
 const { resetSync, syncStatus } = await import('../sync')
 
@@ -62,6 +64,41 @@ function withOnLine(run: () => void): void {
 const probe = () => screen.getByTestId('probe').textContent
 
 describe('SyncProvider', () => {
+  test('rooms out of reach are offline only when the Worker is too, and a room open again ends it', async () => {
+    auth = { isAuthenticated: true, isLoading: false }
+    const Probe = makeProbe()
+    const room = {}
+    jest.useFakeTimers()
+    try {
+      render(
+        <SyncProvider>
+          <Probe />
+        </SyncProvider>
+      )
+      const pass = (ms: number) =>
+        act(async () => {
+          jest.advanceTimersByTime(ms)
+        })
+      // A network that refuses only sockets: the account's pages still work.
+      act(() => noteRoomLine(room, false))
+      await pass(CUT_OFF_MS)
+      expect(probe()).toBe('live:true')
+      answers = false
+      await pass(10_000)
+      expect(probe()).toBe('offline:false')
+      // The Worker answers again first: an edit still waits until a room is open.
+      answers = true
+      await pass(10_000)
+      expect(probe()).toBe('offline:false')
+      act(() => noteRoomLine(room, true))
+      expect(probe()).toBe('live:true')
+    } finally {
+      act(() => noteRoomLine(room, null))
+      jest.useRealTimers()
+      answers = true
+    }
+  })
+
   test('a signed-out visitor is unaffected by going offline and back', () => {
     withOnLine(() => {
       const Probe = makeProbe()

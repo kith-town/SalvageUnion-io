@@ -139,7 +139,9 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
     },
     { failure: buildGamesCopy('gameNotCreated') }
   )
-  const { pending: busy, error } = start
+  const { canWrite } = useSync()
+  const { pending, error } = start
+  const busy = pending || !canWrite
 
   // A dialog opened afresh shows no failure from the last time.
   const { clearError } = start
@@ -233,8 +235,16 @@ function ConnectedNewGameDialog({ open, onOpenChange, stay = false }: NewGameDia
   )
 }
 
-function ConnectedNewGameControl({ stay }: { stay: boolean }) {
+/**
+ * "+ New Game" and its dialog; nothing at all outside Connected mode, but for
+ * a dialog already open, which a dropped line leaves with what was typed. With
+ * `stay` the new Game does not open: whoever asked (Move to a Game… with no
+ * Game to move to, r4 E15) lists it and carries on.
+ */
+export function NewGameControl({ stay = false }: { stay?: boolean }) {
+  const { status } = useSync()
   const [open, setOpen] = useState(false)
+  if (status !== 'live' && !(open && status === 'offline')) return null
   return (
     <>
       {/* A make (+ New) is outlined wherever it stands (ruleset §3.14). */}
@@ -244,15 +254,4 @@ function ConnectedNewGameControl({ stay }: { stay: boolean }) {
       <ConnectedNewGameDialog open={open} onOpenChange={setOpen} stay={stay} />
     </>
   )
-}
-
-/**
- * "+ New Game" and its dialog; nothing at all outside Connected mode. With
- * `stay` the new Game does not open: whoever asked (Move to a Game… with no
- * Game to move to, r4 E15) lists it and carries on.
- */
-export function NewGameControl({ stay = false }: { stay?: boolean }) {
-  const { status } = useSync()
-  if (status !== 'live') return null
-  return <ConnectedNewGameControl stay={stay} />
 }

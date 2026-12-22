@@ -159,7 +159,8 @@ function ConnectedInvite({ token, joinOnArrival = false }: InviteProps) {
     void navigate({ to: '/campaigns/$gameId', params: { gameId: result.value.gameId } })
   }
 
-  const live = preview != null
+  const { canWrite } = useSync()
+  const live = preview != null && canWrite
 
   // Back from signing in, the press was the decision: join at once, under the
   // account's name, unless it has none yet, when the field asks first.
@@ -180,9 +181,14 @@ function ConnectedInvite({ token, joinOnArrival = false }: InviteProps) {
       <Text variant="hint" style={WORDS}>
         {playGamesCopy('everyoneAtATableCan')}
       </Text>
-      <TableNameField name={name} onEnter={() => void (join.pending || accept())} />
+      <TableNameField name={name} onEnter={() => void (join.pending || !canWrite || accept())} />
       <div style={ACTIONS}>
-        <Button variant="primary" size="full" disabled={join.pending} onClick={() => void accept()}>
+        <Button
+          variant="primary"
+          size="full"
+          disabled={join.pending || !canWrite}
+          onClick={() => void accept()}
+        >
           {playGamesCopy('joinThisGame')}
         </Button>
       </div>
@@ -222,9 +228,12 @@ function SignedOutInvite({ token }: { token: string }) {
 
 export function InviteScreen({ token, joinOnArrival = false }: InviteProps) {
   const { status } = useSync()
+  const preview = useInvitePreview(token)
 
   const body = () => {
-    if (status === 'live') return <ConnectedInvite token={token} joinOnArrival={joinOnArrival} />
+    // One already read stays when the line drops, with the name being typed on it.
+    if (status === 'live' || (status === 'offline' && preview != null))
+      return <ConnectedInvite token={token} joinOnArrival={joinOnArrival} />
     if (status === 'offline') {
       return (
         // What being offline means here (chrome K5): an unlabelled note.

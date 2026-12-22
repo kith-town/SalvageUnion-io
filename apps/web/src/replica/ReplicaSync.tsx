@@ -16,10 +16,11 @@
 import { useEffect, useRef } from 'react'
 import { sessionEndedOnPurpose } from '../lib/auth/session'
 import { captureException } from '../lib/observability'
+import { useCutOff } from './line'
 import { forgetOutbox } from './outbox'
 import { dropFromDevice, keepOnDevice, sessionAccount } from './persist'
 import { RoomFeed } from './RoomFeed'
-import { clear, markArrived, rowsComingChanged, setRowsComing, TABLES } from './replica'
+import { clear, getView, markArrived, rowsComingChanged, setRowsComing, TABLES } from './replica'
 import { forgetGamesAnswers } from './roomCalls'
 import type { SyncStatus } from './sync'
 import { isSignedIn, subscribeSync, syncStatus } from './sync'
@@ -31,6 +32,10 @@ let reading = false
 /** Whether the feed is mounted: until it answers, every table's rows are coming. */
 let feeding = false
 
+/** Whether what the device kept is the answer: it kept something, or no room is trying to say more. */
+const answersFromDevice = (): boolean =>
+  !feeding || Object.values(getView()).some(rows => Array.isArray(rows) && rows.length > 0)
+
 // Rows are on their way while the session settles (`main.tsx` boots
 // `syncing`), the device is read, or the feed has yet to answer; a table's
 // `hydrate()` waits only then. In a unit test, signed out, none are coming.
@@ -40,18 +45,21 @@ subscribeSync(rowsComingChanged)
 /** Keep the replica the account's as the status moves. */
 export function ReplicaSync() {
   const { status, outdated } = useSync()
+  const cutOff = useCutOff()
+  // Cut off, the rooms go on trying: it is their opening that ends it.
+  const fed = (status === 'live' || (status === 'offline' && cutOff)) && !outdated
   // Null on mount, so a boot that starts signed in still starts keeping.
   const last = useRef<SyncStatus | null>(null)
   // Leaving asks first only while a write is not yet kept (`unsaved.ts`).
   useEffect(() => guardLeaving(), [])
   useEffect(() => {
-    feeding = status === 'live' && !outdated
+    feeding = fed
     rowsComingChanged()
     return () => {
       feeding = false
       rowsComingChanged()
     }
-  }, [status, outdated])
+  }, [fed])
   useEffect(() => {
     const was = last.current
     last.current = status
@@ -64,7 +72,13 @@ export function ReplicaSync() {
       if (was !== null && was !== 'signedOut') clear()
       return
     }
-    if (!isSignedIn(status) || (was !== null && isSignedIn(was))) return
+    if (!isSignedIn(status)) return
+    if (was !== null && isSignedIn(was)) {
+      // No room answered before the line went: the device's copy is the answer,
+      // if it kept anything. With none, the rows are still coming, not gone.
+      if (status === 'offline' && !reading && answersFromDevice()) markArrived(TABLES)
+      return
+    }
     const account = sessionAccount()
     if (account === null) return
     reading = true
@@ -72,10 +86,9 @@ export function ReplicaSync() {
     void keepOnDevice(account).finally(() => {
       reading = false
       // Offline, the device's copy is the answer.
-      if (syncStatus() === 'offline') markArrived(TABLES)
+      if (syncStatus() === 'offline' && answersFromDevice()) markArrived(TABLES)
       rowsComingChanged()
     })
   }, [status])
-  if (status !== 'live' || outdated) return null
-  return <RoomFeed />
+  return fed ? <RoomFeed /> : null
 }

@@ -57,7 +57,7 @@ import {
 } from './replica'
 import { requireWritable } from './sync'
 import type { CreateInput, EntityForType, EntityType } from './types'
-import { hearRefusal, wrote } from './unitWatch'
+import { arrivedSince, hearRefusal, untouchedSince, wrote } from './unitWatch'
 import { noteWrite } from './unsaved'
 
 export type { ChangeMeta } from './provenance'
@@ -304,14 +304,20 @@ async function updateNow<T extends EntityType>(
 
   // Merge and validate, send, then hold: a refused edit leaves the held
   // record exactly as it was.
-  const updated = prepareUpdate(kindOf(type), before, id, patch)
+  let updated = prepareUpdate(kindOf(type), before, id, patch)
   let arrived = false
   if (type === 'softLink') {
     await sendLink('upsert', updated as unknown as SoftLink)
   } else if (before !== null) {
     const { op, move } = opOf(type, id, before, updated, patch, meta)
-    await sendOp(type, (updated as ContainerFields).gameId ?? null, op, move)
+    const sent = await sendOp(type, (updated as ContainerFields).gameId ?? null, op, move)
     arrived = move === undefined && arrivedSince(type, op)
+    // Waiting, the room's copy lacks this change: it goes on top of that copy,
+    // unless that copy wrote the same field, when the room will refuse this one.
+    if (arrived && sent === 'waits' && untouchedSince(type, op)) {
+      updated = prepareUpdate(kindOf(type), units.get(type, id) ?? before, id, patch)
+      arrived = false
+    }
   }
   if (!arrived) holdApplied(type, updated, undefined)
 
@@ -330,15 +336,6 @@ async function updateNow<T extends EntityType>(
   }
   return arrived ? (units.get(type, id) ?? updated) : updated
 }
-
-/**
- * Whether the room's own copy of the op's unit came down while the op was out.
- * It carries this change and any made meanwhile on another screen, so the copy
- * built before sending is stale: held, the sheet would show old numbers, and
- * the next press would write them over the new ones.
- */
-const arrivedSince = (type: EntityType, op: OpInput): boolean =>
-  (headSeqOf(type, op.unitId) ?? null) !== op.baseSeq
 
 /** One transfer, made against the copies held when its turn comes (`inTurn`). */
 async function transferNow(ops: { updates?: TransferUpdate[] }, meta: ChangeMeta): Promise<void> {

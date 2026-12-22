@@ -51,6 +51,7 @@ import { playGamesCopy } from '../../messages/play-games'
 import { routesCopy } from '../../messages/routes'
 import type { GameCallResult } from '../../replica/roomCalls'
 import { useGamesQuery, useViewerId } from '../../replica/roomCalls'
+import { useSync } from '../../replica/syncContext'
 import { useTableRead } from '../../replica/useTable'
 import { useGameSession } from '../useGameSession'
 import { sceneConditionNames, useScene } from '../useScene'
@@ -234,7 +235,9 @@ export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
   // `games.get` rather than listMine-and-find: it distinguishes "still
   // loading" from "not a member" without fetching every table you are in.
   const game = useGamesQuery('games.get', { gameId: gameId })
-  const session = useGameSession(gameId)
+  // Offline, nobody can say a session is still live.
+  const heard = useGameSession(gameId)
+  const session = useSync().status === 'offline' ? undefined : heard
   const scene = useScene(gameId)
   useTabTitle(game ? areaTitle(PRODUCT.play, `${game.name} · ${routesCopy('game')}`) : null)
   // The home's welcome-back strip names the Game last opened (`accountHint`).

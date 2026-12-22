@@ -9,7 +9,7 @@ import { acceptingRooms, roomAnswer, roomOps } from '../../../test/roomsStub'
 import { mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import { SESSION_KEY } from '../../lib/auth/storedSession'
 import { DEFECT_REFUSAL } from '../../rooms/refusal'
-import { dropFromDevice, readOutbox, resetPersist } from '../persist'
+import { dropFromDevice, keepOutbox, readOutbox, resetPersist } from '../persist'
 import { fakeIndexedDb } from './fakeIndexedDb'
 
 const { RoomDeclined } = await import('../roomSocket')
@@ -200,6 +200,18 @@ describe('two tabs offline', () => {
     setSyncStatus('live')
     await flushOutbox()
     expect(roomOps.flatMap(({ ops }) => ops.map(each => each.id))).toEqual(['later'])
+  })
+
+  test('one the other tab moved on past an edit it landed goes from here as it moved it', async () => {
+    await sendOp('pilot', null, op('second', 'p1'))
+    const [held] = (await readOutbox<{ made: number; op: object }>()) ?? []
+    if (held === undefined) throw new Error('nothing was kept')
+    const write = { ...held, op: { ...held.op, baseSeq: 4 } }
+    await keepOutbox([{ id: 'second', made: held.made, write }])
+
+    setSyncStatus('live')
+    await flushOutbox()
+    expect(roomOps.flatMap(({ ops }) => ops)).toMatchObject([{ id: 'second', baseSeq: 4 }])
   })
 
   test('one refused in the other tab is not sent here, and once answered there is not made again', async () => {

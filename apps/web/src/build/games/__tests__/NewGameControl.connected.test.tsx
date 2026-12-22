@@ -40,6 +40,7 @@ const serverMocks = await installServerMocks({
 const { NewGameControl } = await import('../NewGameControl')
 const { SyncProvider } = await import('../../../replica/SyncProvider')
 const { resetSync } = await import('../../../replica/sync')
+const { SyncContext } = await import('../../../replica/syncContext')
 
 const TEMPLATES = [
   {
@@ -98,6 +99,21 @@ async function press(name: string): Promise<void> {
 }
 
 describe('who gets it', () => {
+  test('a line that drops leaves an open dialog, its name kept and its Create off', async () => {
+    const as = (status: 'live' | 'offline') => (
+      <SyncContext.Provider value={{ status, canWrite: status === 'live', outdated: false }}>
+        <NewGameControl />
+      </SyncContext.Provider>
+    )
+    const view = render(as('live'))
+    fireEvent.click(screen.getByRole('button', { name: '+ New Campaign' }))
+    const field = screen.getByRole('textbox', { name: /New Campaign name/i })
+    fireEvent.change(field, { target: { value: 'Rust R' } })
+    await act(async () => view.rerender(as('offline')))
+    expect(screen.getByDisplayValue('Rust R')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Create' }).hasAttribute('disabled')).toBe(true)
+  })
+
   test('nothing at all for somebody who is not signed in', async () => {
     authed = false
     let container: HTMLElement | undefined

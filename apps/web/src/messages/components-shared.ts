@@ -47,6 +47,8 @@ export const sharedCopy = messages({
   readOnlyUpdating: 'Read-only — updating',
 
   writeBlockedSettling: 'Still signing in — that change was not saved. Try again in a moment.',
+  writeUnanswered:
+    'The connection dropped before an answer came. That may or may not have gone through: check before you try again.',
   writeBlockedOffline: 'That change was not saved: your Campaigns are read-only for now.',
   writeBlockedSignedOut: 'Sign in to build and edit — nothing is saved without an account.',
   writeBlockedOutdated:

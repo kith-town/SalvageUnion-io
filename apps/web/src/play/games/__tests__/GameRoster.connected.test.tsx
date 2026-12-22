@@ -1,6 +1,8 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { RoomDeclined } from '../../../replica/roomSocket'
+import type { SyncState } from '../../../replica/syncContext'
+import { SIGNED_OUT, SyncContext } from '../../../replica/syncContext'
 
 /**
  * `GameRoster` — a Game's crew on its page in Play, one list, connected.
@@ -120,7 +122,8 @@ async function renderAs(
   me: unknown,
   rows: ReturnType<typeof listing>,
   members: unknown = MEMBERS,
-  pregens?: readonly string[]
+  pregens?: readonly string[],
+  sync: SyncState = SIGNED_OUT
 ): Promise<void> {
   // The roster, as the Game's socket serves it.
   serve('g1', { members: members as Record<string, unknown>[] })
@@ -133,10 +136,10 @@ async function renderAs(
   // Async act: the roster flips its hydrated flag from a promise after mount.
   await act(async () => {
     render(
-      <>
+      <SyncContext.Provider value={sync}>
         <ToasterMount />
         <GameRoster gameId="g1" gameName="Tenacity" pregens={pregens} />
-      </>
+      </SyncContext.Provider>
     )
   })
 }
@@ -269,6 +272,21 @@ describe('assigning yourself what nobody holds', () => {
     expect(screen.queryByRole('button', { name: /Unassigned/i })).toBeNull()
     // The row's menu says the same words.
     expect(await verbsOf('Pre-gen')).toContain('Assign to me')
+  })
+
+  test('offline, the row stays to read and nothing on it can be pressed but its sheet', async () => {
+    await renderAs(ME, listing({ pilots: [PRE_GEN] }), MEMBERS, undefined, {
+      status: 'offline',
+      canWrite: false,
+      outdated: false
+    })
+    const take = screen.getByRole('button', { name: 'Assign to me: Pre-gen' })
+    expect((take as HTMLButtonElement).disabled).toBe(true)
+    const menu = await openMenu('Pre-gen')
+    const usable = within(menu)
+      .getAllByRole('menuitem')
+      .filter(item => !item.matches(':disabled, [aria-disabled="true"], [data-disabled]'))
+    expect(usable.map(item => item.textContent)).toEqual(['Open sheet'])
   })
 
   // r6 C8 (LG6-08): a reversible act asks nothing; its toast carries the Undo.

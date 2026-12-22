@@ -18,6 +18,7 @@ import { deleteAccount, exportAccount } from '../../lib/auth/session'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { buildAccountCopy } from '../../messages/build-account'
+import { isSignedIn } from '../../replica/sync'
 import { useSync } from '../../replica/syncContext'
 import { SignInControl } from './SignInControl'
 import { useSignOut } from './useSignOut'
@@ -81,11 +82,13 @@ function Section({ id, title, children }: SectionProps) {
 
 function SignedInAccount() {
   const me = useMe()
+  const away = useSync().status !== 'live'
   const save = useServerAction(useUpdateProfile(), {
     failure: buildAccountCopy('displayNameNotSaved')
   })
   const exported = useServerAction(exportAccount, {
-    failure: buildAccountCopy('dataNotGathered')
+    failure: buildAccountCopy('dataNotGathered'),
+    reads: true
   })
   const erase = useServerAction(deleteAccount, {
     failure: buildAccountCopy('accountNotDeleted')
@@ -113,6 +116,9 @@ function SignedInAccount() {
 
   return (
     <Stack gap={32}>
+      {away && (
+        <EmptyState variant="quiet" body={buildAccountCopy('yourAccountIsUnreachableRight')} />
+      )}
       <Section id="settings-name" title={buildAccountCopy('displayName')}>
         <Text variant="hint" style={NOTE}>
           {buildAccountCopy('displayNameHint')}
@@ -130,7 +136,7 @@ function SignedInAccount() {
             }}
             // Enter saves, as Save does (r5 C4).
             onKeyDown={e => {
-              if (e.key !== 'Enter' || save.pending) return
+              if (e.key !== 'Enter' || save.pending || away) return
               e.preventDefault()
               saveName()
             }}
@@ -139,7 +145,7 @@ function SignedInAccount() {
             variant="primary"
             size="full"
             className={ACTION}
-            disabled={save.pending}
+            disabled={save.pending || away}
             onClick={saveName}
           >
             {save.pending ? buildAccountCopy('saving') : buildAccountCopy('save')}
@@ -170,7 +176,7 @@ function SignedInAccount() {
           {/* Sign-in's export (`GET /auth/export-account`), fetched then saved. */}
           <Button
             className={ACTION}
-            disabled={exported.pending}
+            disabled={exported.pending || away}
             onClick={() =>
               void exported.run().then(answer => {
                 if (answer.ok) saveFile('salvageunion-account-export.json', answer.value)
@@ -188,7 +194,12 @@ function SignedInAccount() {
           {buildAccountCopy('deletesYourPilotsAndMechs')}
         </Text>
         <Cluster gap={8}>
-          <Button variant="primary" className={ACTION} onClick={() => setConfirming(true)}>
+          <Button
+            variant="primary"
+            className={ACTION}
+            disabled={away}
+            onClick={() => setConfirming(true)}
+          >
             {buildAccountCopy('deleteMyAccount')}
           </Button>
         </Cluster>
@@ -222,8 +233,10 @@ function SignedInAccount() {
 
 function SettingsBody() {
   const { status } = useSync()
+  const me = useMe(isSignedIn(status))
 
-  if (status === 'live') return <SignedInAccount />
+  // Once read, it stays through a dropped line, with whatever is being typed in it.
+  if (status === 'live' || (status === 'offline' && me != null)) return <SignedInAccount />
 
   if (status === 'offline') {
     return <EmptyState variant="quiet" body={buildAccountCopy('yourAccountIsUnreachableRight')} />

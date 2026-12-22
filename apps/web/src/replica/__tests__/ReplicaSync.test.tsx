@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterAll, afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { act, render } from '@testing-library/react'
 
 /**
@@ -8,11 +8,12 @@ import { act, render } from '@testing-library/react'
  */
 
 import { pilotFixture } from '../../components/__tests__/fixtures'
-import { installServerMocks } from '../../components/__tests__/serverMock'
+import { installServerMocks, setQueryAnswers } from '../../components/__tests__/serverMock'
 import type { SyncStatus } from '../sync'
 
 const serverMocks = await installServerMocks()
 
+const { CUT_OFF_MS, noteRoomLine } = await import('../line')
 const { ReplicaSync } = await import('../ReplicaSync')
 const { SyncContext } = await import('../syncContext')
 const { useUnits } = await import('../units')
@@ -35,6 +36,7 @@ function tree(status: SyncStatus, outdated = false) {
 
 beforeEach(() => {
   resetStores()
+  setQueryAnswers({ 'games.listMine': [] })
 })
 afterEach(() => {
   resetPersist()
@@ -44,6 +46,32 @@ afterEach(() => {
 })
 
 describe('the session', () => {
+  test('a line that goes before any room answered leaves the device’s copy as the answer', async () => {
+    const view = render(tree('live'))
+    await act(async () => {})
+    expect(getView().hydrated.mechs).toBe(false)
+    hold('pilot', pilotFixture({ id: 'p1' }), { version: 1 })
+    await act(async () => view.rerender(tree('offline')))
+    expect(getView().hydrated.mechs).toBe(true)
+  })
+
+  test('with nothing kept, the rows still coming are not said to be missing', async () => {
+    const room = {}
+    jest.useFakeTimers()
+    try {
+      const view = render(tree('live'))
+      act(() => noteRoomLine(room, false))
+      await act(async () => {
+        jest.advanceTimersByTime(CUT_OFF_MS)
+      })
+      await act(async () => view.rerender(tree('offline')))
+      expect(getView().hydrated.pilots).toBe(false)
+    } finally {
+      act(() => noteRoomLine(room, null))
+      jest.useRealTimers()
+    }
+  })
+
   test('signing out drops every held row', async () => {
     const view = render(tree('offline'))
     hold('pilot', pilotFixture({ id: 'p1' }), { version: 1 })

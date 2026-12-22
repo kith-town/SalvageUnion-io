@@ -360,7 +360,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
                       // The foot says it on a desk; a phone's tabs stand there. The
                       // turn, while one is kept, needs the room, and says as much.
                       phase:
-                        session?.live && !turnLine
+                        session?.live && status === 'live' && !turnLine
                           ? `${PHASE_WORDS[play.situation]} · ${playCopy('sessionLive')}`
                           : PHASE_WORDS[play.situation]
                     }
@@ -471,7 +471,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
           <PlayFoot
             solo={solo}
             tone={PHASE_TONE[play.situation]}
-            note={session?.live ? playCopy('sessionLive') : undefined}
+            note={session?.live && status === 'live' ? playCopy('sessionLive') : undefined}
           />
         }
       />

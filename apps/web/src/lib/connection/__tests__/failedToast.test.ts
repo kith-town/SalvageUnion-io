@@ -21,6 +21,7 @@ describe('failedToast', () => {
     expect(line.action?.label).toBe('Try again')
     line.action?.onClick(undefined as never)
     expect(again).toBe(1)
+    expect(mayTryAgain(new WritesBlockedOffline('unanswered'))).toBe(true)
   })
 
   test('a refusal, or a tab that cannot write at all, says why alone', () => {

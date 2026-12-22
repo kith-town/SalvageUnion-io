@@ -7,7 +7,8 @@
  *  - **Connected:** the page (`GameHub`), which `games.get` answers live: a
  *    Game you are not in reads as an explanation.
  *  - **Disconnected:** a Game is the server's record, so its page waits for the
- *    connection; your own builds stay in the Training Bay.
+ *    connection; your own builds stay in the Training Bay. One already open
+ *    stays open, as last read, so a dropped line takes nothing being typed.
  */
 
 import '../../styles/play/play.css'
@@ -15,13 +16,15 @@ import { gamePath } from 'game-domain/entityKinds'
 import { PRODUCT } from 'game-domain/product'
 import { RoutePending } from '../../components/shared/RouteFallbacks'
 import { playGamesCopy } from '../../messages/play-games'
-import { useSync } from '../../replica/syncContext'
+import { useGamesQuery } from '../../replica/roomCalls'
+import { readsHeld, useSync } from '../../replica/syncContext'
 import { PlayRefusal } from '../PlayRefusal'
 import { GameHub } from './GameHub'
 import type { GameTab } from './gameTabs.model'
 
 export function GamePage({ gameId, tab = 'overview' }: { gameId: string; tab?: GameTab }) {
   const { status } = useSync()
+  const game = useGamesQuery('games.get', readsHeld(status) ? { gameId } : 'skip')
   if (status === 'signedOut') {
     return (
       <PlayRefusal
@@ -32,7 +35,7 @@ export function GamePage({ gameId, tab = 'overview' }: { gameId: string; tab?: G
     )
   }
   if (status === 'syncing') return <RoutePending label={playGamesCopy('yourSession')} />
-  if (status === 'offline') {
+  if (status === 'offline' && game === undefined) {
     return (
       <PlayRefusal
         title={playGamesCopy('thisGameOpensOnceYou')}

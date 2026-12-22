@@ -111,18 +111,13 @@ afterAll(async () => {
 })
 
 async function renderAs(status: SyncStatus) {
-  const state = {
-    status,
-    canWrite: status === 'live',
-    outdated: false
-  }
-  await act(async () => {
-    render(
-      <SyncContext.Provider value={state}>
-        <PlayLanding />
-      </SyncContext.Provider>
-    )
-  })
+  const page = (at: SyncStatus) => (
+    <SyncContext.Provider value={{ status: at, canWrite: at === 'live', outdated: false }}>
+      <PlayLanding />
+    </SyncContext.Provider>
+  )
+  const view = await act(async () => render(page(status)))
+  return { to: (at: SyncStatus) => act(async () => view.rerender(page(at))) }
 }
 
 const section = (name: string) => within(screen.getByRole('region', { name }))
@@ -625,6 +620,32 @@ describe('the Play landing', () => {
     } finally {
       presence.here = null
     }
+  })
+
+  test('a line that drops leaves New Campaign open, with the name typed', async () => {
+    answerReads({
+      'games.listMine': [],
+      'channelBindings.mine': { games: [] },
+      'templates.list': []
+    })
+    const { to } = await renderAs('live')
+    fireEvent.click(screen.getByRole('button', { name: '+ New Campaign' }))
+    fireEvent.change(screen.getByRole('textbox', { name: /New Campaign name/i }), {
+      target: { value: 'Rust R' }
+    })
+    await to('offline')
+    expect(screen.getByDisplayValue('Rust R')).toBeTruthy()
+  })
+
+  test('and Join with a link, with what was pasted', async () => {
+    answerReads({ 'games.listMine': [], 'channelBindings.mine': { games: [] } })
+    const { to } = await renderAs('live')
+    fireEvent.click(screen.getByRole('button', { name: 'Join with a link' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Invite link' }), {
+      target: { value: 'half-a-li' }
+    })
+    await to('offline')
+    expect(screen.getByDisplayValue('half-a-li')).toBeTruthy()
   })
 
   test('offline, Your Campaigns wait for the connection', async () => {

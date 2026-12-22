@@ -107,6 +107,21 @@ const wrap = () =>
 
 const ME = { displayName: 'Beefcake', avatarUrl: null, discordId: 'd1' }
 
+test('a line that drops keeps the page, and the name being typed on it', () => {
+  withQueries(profileQueries(ME))
+  wrap()
+  const name = () => screen.getByRole('textbox', { name: 'Display name' }) as HTMLInputElement
+  fireEvent.change(name(), { target: { value: 'Half a na' } })
+  setOnline(false)
+  act(() => {
+    window.dispatchEvent(new Event('offline'))
+  })
+  expect(name().value).toBe('Half a na')
+  expect(screen.getByText(/unreachable right now/i)).toBeTruthy()
+  for (const button of ['Save', 'Download my data', 'Delete my account'])
+    expect((screen.getByRole('button', { name: button }) as HTMLButtonElement).disabled).toBe(true)
+})
+
 describe('what the settings page is when there is no account', () => {
   test('signed out says it is read-only and offers the way in', () => {
     authed = false
