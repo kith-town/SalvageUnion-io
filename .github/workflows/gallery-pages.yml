@@ -59,7 +59,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Bun
-        uses: jrvs-works/ci/setup-bun@v1
+        uses: alxjrvs/ci/setup-bun@v1
         with:
           cache: 'false'
 

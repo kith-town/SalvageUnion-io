@@ -3,7 +3,7 @@
  * workers-builds — the commands that build and deploy our two Workers
  * (ADR-033 §4), the kit's `deployPreset` (`kithtown/gates/workers-builds`)
  * with Salvage Union's settings. `deploy.yml`
- * (the shared Deploy from jrvs-works/ci) calls them once CI is green, naming
+ * (the shared Deploy from alxjrvs/ci) calls them once CI is green, naming
  * the branch and commit as `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`
  * (Cloudflare Workers Builds' names, from when it ran them), so what a deploy
  * does is reviewed here, in git:

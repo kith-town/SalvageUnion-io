@@ -95,7 +95,7 @@ export const ENVIRONMENTS: readonly EnvironmentSpec[] = [
     secrets: []
   },
   {
-    // `deploy.yml`'s `site` job on main (the shared Deploy from jrvs-works/ci,
+    // `deploy.yml`'s `site` job on main (the shared Deploy from alxjrvs/ci,
     // ADR-033 §4). Its credentials come from 1Password, so it holds no secret.
     name: 'production',
     branches: ['main'],

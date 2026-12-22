@@ -1,7 +1,7 @@
 name: Shared checks
 
 # The JRVS.works checks every repo runs the same way, from
-# https://github.com/jrvs-works/ci. This repo's Test is ci.yml's `CI Success`:
+# https://github.com/alxjrvs/ci. This repo's Test is ci.yml's `CI Success`:
 # its own suite outgrows one `bun run check` command.
 #
 # Review: every commit a PR or a push to main adds carries a passing agent
@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   audit:
-    uses: jrvs-works/ci/.github/workflows/audit.yml@v1
+    uses: alxjrvs/ci/.github/workflows/audit.yml@v1
     permissions:
       contents: read
       checks: read
@@ -41,7 +41,7 @@ jobs:
       bun-version: 1.4.5 # package.json's packageManager
   review:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
-    uses: jrvs-works/ci/.github/workflows/review.yml@v1
+    uses: alxjrvs/ci/.github/workflows/review.yml@v1
     permissions:
       contents: read
       checks: read
