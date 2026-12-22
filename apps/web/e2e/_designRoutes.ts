@@ -48,15 +48,20 @@ export type DesignView = {
 export type DesignScan = (view: DesignView) => Promise<Placed[]>
 
 /**
- * Let the page come to rest: game data, the network, the fonts, any "Loading …",
- * the chip fits, then every finite animation. A page still loading or fitting
- * fails here rather than handing a gate a skeleton to measure; only the
- * network wait may time out (a live room keeps its socket busy).
+ * Let the page come to rest: game data, the network, the fonts, any "Loading …"
+ * (its words, or a skeleton's name), the chip fits, then every finite
+ * animation. A page still loading or fitting fails here rather than handing a
+ * gate a skeleton to measure; only the network wait may time out (a live room
+ * keeps its socket busy).
  */
 async function settle(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle').catch(() => {})
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   await expect(page.getByText(/^Loading\b.*…$/), 'the page finished loading').toHaveCount(0, {
+    timeout: 15_000
+  })
+  // A skeleton (`SkeletonFrame`) says so in its name alone, never in its text.
+  await expect(page.locator('.su-pulse[role="status"]'), 'no skeleton is left').toHaveCount(0, {
     timeout: 15_000
   })
   // The chip fill's later turns (`chipFillWatch.ts`): every head fitted.

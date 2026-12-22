@@ -54,11 +54,14 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
 
   const transparent = (c: string) => c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c)
   /**
-   * A page's chapter band is a cut-out (`cutout.css`): it paints nothing itself
-   * and hands its paint to its cut-out as `--su-strip`, which paints it above
-   * the cut-out's foot and to each side, never below. A link preview's band
-   * (no `--su-strip`) still paints its own ground.
+   * A strip that wears a cut-out (`cutout.css`) paints nothing itself: a
+   * page's chapter band, or an entity's head (a Mini's pill, a Compact's or a
+   * CompactIndex's band, `data-notch`). It hands its paint to its cut-out as
+   * `--su-strip`, which paints it above the cut-out's foot and to each side,
+   * never below. One with no `--su-strip` (a link preview's band, a row)
+   * still paints its own ground.
    */
+  const CUT_STRIP = '.su-chapter-band, [data-notch]'
   const stripOf = (band: HTMLElement): string | undefined => {
     if (!band.style.getPropertyValue('--su-strip')) return undefined
     const strip = document.createElement('span')
@@ -68,11 +71,12 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
     strip.remove()
     return paint
   }
-  /** Where a cut-out band's paint stops: its cut-out's foot. */
+  /** Where a cut-out strip's paint stops: its cut-out's foot. */
   const footOf = (band: Element): number => {
     const cut =
       band.querySelector('.su-chapter-band__plate') ??
       band.querySelector('.su-chapter-band__title') ??
+      band.querySelector('[class$="__hole"]') ??
       band
     return cut.getBoundingClientRect().bottom
   }
@@ -82,12 +86,12 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
     : getComputedStyle(document.body).backgroundColor
   /**
    * The colour actually under an element: its nearest ancestor with an opaque
-   * fill, or a cut-out band's paint where it stands above the cut-out's foot.
+   * fill, or a cut-out strip's paint where it stands above the cut-out's foot.
    */
   const groundOf = (el: Element): string => {
     const r = el.getBoundingClientRect()
     for (let at = el.parentElement; at; at = at.parentElement) {
-      if (at.matches('.su-chapter-band')) {
+      if (at.matches(CUT_STRIP)) {
         const paint = stripOf(at as HTMLElement)
         if (paint && r.top + r.height / 2 < footOf(at)) return paint
       }
