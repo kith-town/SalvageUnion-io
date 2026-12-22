@@ -202,21 +202,17 @@
   }
 }
 
-/* At 360px and under "Campaigns" ran beneath the avatar: there it is the
-   shorter `data-narrow`, its `aria-label` keeping its name. */
+/* At 360px and under "Campaigns" ran beneath the avatar: there the tabs are set
+   closer, and a step left of centre. */
 @media not (width >= 22.5625rem) {
   /* design-tokens-ignore(raw-breakpoint): the smallest phones, where a 360px fit gives out */
-  /* A step left of centre, clear of the avatar. */
   .su-union-bar__switch {
-    left: calc(50% - var(--space-12));
+    left: calc(50% - var(--space-20));
   }
 
-  .su-union-bar__tab[data-narrow] .su-union-bar__tab-long {
-    display: none;
-  }
-
-  .su-union-bar__tab[data-narrow]::after {
-    content: attr(data-narrow);
+  .su-union-bar__tab {
+    letter-spacing: 0;
+    padding-inline: var(--space-4);
   }
 }
 

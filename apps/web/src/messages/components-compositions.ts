@@ -16,7 +16,6 @@ export const compositionsCopy = messages({
   changelog: 'Changelog',
   reference: 'Reference',
   ref: 'Ref',
-  gamesShort: 'Games',
   salvageUnion: 'Salvage Union',
   salvageUnionTools: 'Salvage Union tools',
   io: '.io',
