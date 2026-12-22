@@ -11,7 +11,10 @@ import type { CSSProperties } from 'react'
 import { useState } from 'react'
 import { Button, Stat, Text, tokens } from '../components/index'
 import { changesUndoToast } from '../lib/changeUndoToast'
+import type { Injury } from '../lib/rules/injuries'
+import { countInjury, injuryName, withoutInjury } from '../lib/rules/injuries'
 import { runWrite } from '../lib/runWrite'
+import { pilotTurn, writeInTurn } from '../lib/writeInTurn'
 import { playCopy } from '../messages/play'
 import { PLAY_TXN } from '../replica/provenance'
 import type { UnitsStore } from '../replica/units'
@@ -92,15 +95,26 @@ export function ApplyInjury({
   const [, applied] = useState(0)
   const injury = last === undefined ? null : rolledInjury(last)
   if (last === undefined || injury === null || appliedInjuries.has(last.id)) return null
-  const name = playCopy(injury === 'major' ? 'majorInjury' : 'minorInjury')
+  const name = injuryName(injury)
   const apply = () => {
-    const before = pilot.injuries ?? []
-    const write = (injuries: Pilot['injuries']) =>
-      store.getState().update('pilot', pilot.id, { injuries }, PLAY_TXN)
+    const taken: Injury = { severity: injury, note: '' }
+    // The list as it stands when each write's turn comes: the sheet edits it too.
+    const write = (next: (from: Injury[]) => Injury[]) =>
+      writeInTurn(pilotTurn(pilot.id), () => {
+        const now = (store.getState().get('pilot', pilot.id) ?? pilot).injuries ?? []
+        return store.getState().update('pilot', pilot.id, { injuries: next(now) }, PLAY_TXN)
+      })
+    // How many like it were there before: once healed on the sheet, Undo has
+    // nothing left to take back, and never heals an older one.
+    let older = 0
     appliedInjuries.add(last.id)
     applied(n => n + 1)
     runWrite(
-      () => write([...before, { severity: injury, note: '' }]),
+      () =>
+        write(from => {
+          older = countInjury(from, taken)
+          return [...from, taken]
+        }),
       () =>
         changesUndoToast({
           id: `pilot:${pilot.id}:injuries`,
@@ -113,7 +127,10 @@ export function ApplyInjury({
               to: maxHp - (injury === 'major' ? 2 : 1)
             }
           ],
-          undo: () => runWrite(() => write(before))
+          undo: () =>
+            runWrite(() =>
+              write(from => (countInjury(from, taken) > older ? withoutInjury(from, taken) : from))
+            )
         })
     )
   }

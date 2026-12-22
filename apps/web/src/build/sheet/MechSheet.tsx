@@ -116,7 +116,14 @@ export function MechSheet({
     crawlerReadOnly,
     pilotAbilities
   })
-  const actions = useMechSheetActions({ mech, store, storeState, crawler, pilotAbilities })
+  const actions = useMechSheetActions({
+    mech,
+    store,
+    storeState,
+    crawler,
+    pilotAbilities,
+    cargo: model.cargo
+  })
   const phone = usePhone()
   const partners = !readOnly && (mech.partners ?? []).length > 0 && (
     // The drones this mech's CHASSIS ABILITY fields (Little Sestra's Sestra

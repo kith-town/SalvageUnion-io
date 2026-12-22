@@ -181,7 +181,9 @@ export function queues(unit: EntityRef['type'] | 'softLink', patch: object): boo
 /** What the op's fields hold here before it does, an absent one undefined. */
 function heldBefore(unit: UnitKind, op: OpInput): Record<string, unknown> {
   const held = (row(unit, op.unitId) ?? {}) as Record<string, unknown>
-  const fields = [...Object.keys(op.patch), ...(op.unset ?? [])]
+  // A Mech's loadout too: a mark on one of its parts names a copy by its place there.
+  const loadout = unit === 'mech' ? ['systems', 'modules'] : []
+  const fields = [...Object.keys(op.patch), ...(op.unset ?? []), ...loadout]
   return Object.fromEntries(fields.map(field => [field, held[field]]))
 }
 

@@ -125,3 +125,51 @@ test("without the book's data, the fields alone", () => {
   const edit = refused({ itemUses: { a: 1 } }, { itemUses: { a: 0 } }, 'mech')
   expect(lines(edit, { itemUses: { a: 1 } }, false)).toEqual(['Item uses'])
 })
+
+test('a System removed leaves the copy after it in the condition it has now', () => {
+  const edit = refused(
+    { systems: ['red-laser', 'red-laser'], systemConditions: { 'red-laser#2': 'damaged' } },
+    { systems: ['red-laser'], systemConditions: { 'red-laser': 'damaged' } },
+    'mech'
+  )
+  // The second was repaired on another screen meanwhile.
+  const now = {
+    systems: ['red-laser', 'red-laser'],
+    modules: [],
+    systemConditions: { 'red-laser#2': 'intact' }
+  }
+  expect(refusedPatch(edit, now)).toEqual({
+    systems: ['red-laser'],
+    systemConditions: { 'red-laser': 'intact' }
+  })
+  expect(refusedPatch(edit, { systems: [], modules: [] })).toEqual({})
+})
+
+test('a mark on a part is not made again once a copy of it has come off: the key is another’s', () => {
+  const lasers = { systems: ['red-laser', 'red-laser', 'red-laser'], modules: [] }
+  const edit = refused(
+    { ...lasers, systemConditions: { 'red-laser#3': 'damaged' } },
+    { systemConditions: { 'red-laser#2': 'destroyed', 'red-laser#3': 'damaged' } },
+    'mech'
+  )
+  const now = {
+    systems: ['red-laser', 'red-laser'],
+    modules: [],
+    systemConditions: { 'red-laser#2': 'damaged' }
+  }
+  expect(refusedPatch(edit, now)).toEqual({ systemConditions: { 'red-laser#2': 'damaged' } })
+  expect(lines(edit, now)).toEqual([])
+  // The copies as they were: the mark goes on.
+  expect(refusedPatch(edit, { ...lasers })).toEqual({
+    systemConditions: { 'red-laser#2': 'destroyed' }
+  })
+})
+
+test('one of several copies of a part goes by its name and number, not its key', () => {
+  const edit = refused(
+    { systemConditions: undefined },
+    { systemConditions: { 'red-laser#2': 'damaged' } },
+    'mech'
+  )
+  expect(lines(edit, { systemConditions: {} }).join()).toContain('Red Laser #2: ')
+})

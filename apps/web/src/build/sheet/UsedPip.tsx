@@ -21,8 +21,14 @@ const PIP_SET = {
  * The pip that carries a once-per-something flag: hollow while it is free,
  * filled with the sheet's tone once it is used. The sheet's Mark used (a
  * quiet `Toggle`) leads with it, and a read-only sheet's static "Used" stamp
- * wears it too.
+ * wears it too. On paper it is a box to tick (`data-pip`, print.css).
  */
 export function UsedPip({ used }: { used: boolean }) {
-  return <span aria-hidden="true" style={used ? { ...PIP, ...PIP_SET } : PIP} />
+  return (
+    <span
+      aria-hidden="true"
+      data-pip={used ? 'on' : 'off'}
+      style={used ? { ...PIP, ...PIP_SET } : PIP}
+    />
+  )
 }

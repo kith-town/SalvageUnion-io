@@ -155,6 +155,31 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
     )
   })
 
+  test('a double press repairs once and pays once', async () => {
+    restore = await patchCrawlerBays()
+    let held: Crawler = { ...fakeCrawler, scrapPool: { tl2: 12 } }
+    const store = makeSingleUnitStore('crawler', () => held, {
+      update: mock(async (_type: string, _id: string, patch: Partial<Crawler>) => {
+        await Promise.resolve()
+        held = { ...held, ...patch }
+        return held
+      }),
+      updateCrawlerBay: mock(async (_id: string, _ref: string, patch: object, at = 0) => {
+        await Promise.resolve()
+        const crawlerBays = held.crawlerBays?.map((b, i) => (i === at ? { ...b, ...patch } : b))
+        held = { ...held, crawlerBays } as Crawler
+        return held
+      })
+    })
+    render(<CrawlerSheet crawler={held} store={store} />)
+    const repair = screen.getByRole('button', { name: 'Repair' })
+    await act(async () => {
+      fireEvent.click(repair)
+      fireEvent.click(repair)
+    })
+    expect(held.scrapPool).toEqual({ tl2: 7 })
+  })
+
   test('a short pool is advisory — Repair still proceeds (never blocks)', async () => {
     restore = await patchCrawlerBays()
     const broke: Crawler = { ...fakeCrawler, scrapPool: { tl2: 1 } }

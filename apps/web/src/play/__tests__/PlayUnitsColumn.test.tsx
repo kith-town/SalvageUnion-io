@@ -170,7 +170,7 @@ function playFor({
       doneSteps: gameId === null ? [] : null,
       markStepDone: gameId === null ? async () => true : null,
       healAgain: null,
-      claim: async () => true,
+      claim: async () => 'made' as const,
       moveScrap: null
     },
     canWrite: true,

@@ -40,13 +40,14 @@ import {
   UPKEEP_STEP_NAME
 } from 'game-domain/rules/downtime'
 import { scrapCount } from 'game-domain/rules/tallyScrap'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { crawlerUpkeepCost } from 'salvageunion-reference/rules'
 import { ConfirmDialog } from '../../components/app'
 import { Badge, Button, Entity, rollForTable, Slab, Stat, TitledBox } from '../../components/index'
 import { rollD20 } from '../../lib/dice'
 import { unitRowModel } from '../../lib/units/unitModel'
 import { playCopy } from '../../messages/play'
+import { playDowntimeCopy } from '../../messages/play-downtime'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { useUnits } from '../../replica/units'
 import { DowntimeStepNav } from '../DowntimeStepNav'
@@ -56,13 +57,18 @@ import { carriedScrap, passesByItself } from '../playDowntime.model'
 import { playLineModel } from '../playLine.model'
 import { naniteStatus, processDowntimeNanites } from '../playNanites.model'
 import { reportingRoll } from '../playRolls.model'
-import { payDowntimeUpkeep, upkeepShort } from '../playUpkeep.model'
+import { payDowntimeUpkeep, upkeepOpen, upkeepShort } from '../playUpkeep.model'
 import type { PlayActions } from '../usePlayActions'
 import { DowntimeBoard } from './DowntimeBoard'
 import { doneOf, seatDone } from './mediatorTable.model'
 import type { PlayMediator } from './usePlayMediator'
 
 const UPKEEP = playLineModel({ name: 'Upkeep', key: 'upkeep' })
+/** The Upkeep step's upgrade, repairs and Deterioration, loaded with the step. */
+const PlayCrawlerWorks = lazy(() =>
+  import('../PlayCrawlerWorks').then(m => ({ default: m.PlayCrawlerWorks }))
+)
+
 const NANITES = playLineModel({ name: mediatorCopy('processNanites'), key: 'nanites' })
 
 type PlayMediatorDowntimeProps = {
@@ -89,7 +95,7 @@ export function PlayMediatorDowntime({
   const [upkeepNote, setUpkeepNote] = useState<string | null>(null)
   const [naniteNote, setNaniteNote] = useState<string | null>(null)
   const { steps, index: idx, step, count, last } = currentDowntimeStep(downtime.downtime.stepIndex)
-  const { completedBy, upkeepSpent } = downtime.downtime
+  const { completedBy, upkeepSpent, deteriorated = false, bayOwed = false } = downtime.downtime
   const { done, of } = doneOf(seats, completedBy)
   const upkeepStep = isUpkeepStep(idx)
   const unit = crawler?.crawler ?? null
@@ -97,6 +103,8 @@ export function PlayMediatorDowntime({
   const short = unit === null || upkeepSpent ? 0 : upkeepShort(unit)
   const upkeepCost = crawlerUpkeepCost(unit?.techLevel ?? 1, unit?.type)
   const off = !canWrite
+  // One at a time: a second press would read the pool the first has just spent.
+  const [settling, setSettling] = useState(false)
   const nanites = naniteStatus(unit)
   const craftStep = step?.name === CRAFT_STEP_NAME
   const working = seats.filter(seat => !seatDone(seat, completedBy)).map(s => s.name)
@@ -117,24 +125,30 @@ export function PlayMediatorDowntime({
   const [byItself, setByItself] = useState<readonly string[]>([])
   const passedFrom = useRef<number | null>(null)
   const unitsRead = seats.every(seat => store.get('pilot', seat.pilotId) !== null)
+  // Upkeep settled with a job still on offer for the crawler: the Mediator may
+  // be in the middle of it, so spending the last of its Scrap never moves on.
+  const jobs = unit !== null && upkeepOpen(unit, downtime.downtime)
+  const offered = useRef(false)
+  if (upkeepStep && upkeepSpent && jobs) offered.current = true
   const passes =
     DOWNTIME_AUTO_PASS &&
     step !== undefined &&
     passesByItself({
       stepName: step.name,
       last,
-      held: held.has(idx),
+      held: held.has(idx) || (upkeepStep && offered.current),
       done,
       of,
       crawler: unit !== null,
       carried: tally && unitsRead ? stillCarried : null,
-      upkeepUnpaid: unit !== null && !upkeepSpent,
+      upkeepOpen: jobs,
       nanitesWaiting: nanites.operational && nanites.inert > 0
     })
   // Said on the Feed as passed automatically, crediting nobody (r8 A4).
   const advance = downtime.pass ?? downtime.advance
   furthest.current = Math.max(furthest.current, idx)
   const seenAll = last || furthest.current >= count - 1
+  const owedNote = playDowntimeCopy('bayStillOwed', { upkeepStepName: UPKEEP_STEP_NAME })
   const stepLabel = step === undefined ? '' : `${idx + 1} ${step.name}`
   useEffect(() => {
     if (!passes || off || passedFrom.current === idx) return
@@ -196,9 +210,9 @@ export function PlayMediatorDowntime({
     else moveTo(to, () => setStep(to))
   }
 
-  /** Moving on past a step with a seat still working asks once for that step (r8 B9). */
+  /** Moving on past a step with a seat still working, or a Bay still to pick, asks once for that step (r8 B9). */
   function next(move: () => void) {
-    if (working.length === 0 || confirmed.has(idx)) return move()
+    if ((working.length === 0 && !(upkeepStep && bayOwed)) || confirmed.has(idx)) return move()
     setLeaving(() => move)
   }
 
@@ -215,20 +229,30 @@ export function PlayMediatorDowntime({
     }
   }
 
+  async function settle(act: () => Promise<void>) {
+    setSettling(true)
+    try {
+      await act()
+    } finally {
+      setSettling(false)
+    }
+  }
+
   async function pay() {
-    setUpkeepNote(await payDowntimeUpkeep({ crawler: unit, store, claim: downtime.claim }))
+    const paid = await payDowntimeUpkeep({ crawler: unit, store, claim: downtime.claim })
+    setUpkeepNote(paid.said)
   }
 
   async function processNanites() {
-    setNaniteNote(
-      await processDowntimeNanites({
-        crawler: unit,
-        store,
-        rollD20,
-        label: CRAFT_STEP_NAME,
-        claim: downtime.claim
-      })
-    )
+    const processed = await processDowntimeNanites({
+      crawler: unit,
+      store,
+      rollD20,
+      label: CRAFT_STEP_NAME,
+      runId: downtime.downtime.runId ?? '',
+      claim: downtime.claim
+    })
+    setNaniteNote(processed.said)
   }
 
   return (
@@ -240,7 +264,8 @@ export function PlayMediatorDowntime({
         seats={seats}
         doneStepsBy={downtime.downtime.doneStepsBy ?? {}}
         doneNow={seat => seatDone(seat, completedBy)}
-        upkeepSpent={upkeepSpent}
+        // Rolled for, it was not paid: the board says Unpaid.
+        upkeepSpent={upkeepSpent && !deteriorated}
         upkeepDue={unit !== null}
         onStep={downtime.setStep === null ? null : onStep}
         canWrite={canWrite}
@@ -317,6 +342,7 @@ export function PlayMediatorDowntime({
               {mediatorCopy('movedOnByItself', { steps: byItself.join(', ') })}
             </p>
           )}
+          {bayOwed && !upkeepStep && <p className="su-play-act__need">{owedNote}</p>}
           {passed.length > 0 && (
             <p className="su-play-resolve__note">
               {mediatorCopy('passedOver', { steps: passed.join(', ') })}
@@ -335,7 +361,7 @@ export function PlayMediatorDowntime({
                       downtime.setStep?.(idx - 1)
                     }
               }
-              onEnd={seenAll ? downtime.end : () => setConfirmEnd(true)}
+              onEnd={seenAll && !bayOwed ? downtime.end : () => setConfirmEnd(true)}
               onAdvance={() =>
                 next(() => {
                   sweepScrap()
@@ -369,31 +395,46 @@ export function PlayMediatorDowntime({
               : {})}
             controls={
               upkeepSpent ? (
-                <Stat size="mini" label={mediatorCopy('paid')} />
+                <Stat size="mini" label={mediatorCopy(deteriorated ? 'unpaid' : 'paid')} />
               ) : (
                 <Button
                   size="mini"
-                  disabled={off || !upkeepStep || unit === null || short > 0}
+                  disabled={off || settling || !upkeepStep || unit === null || short > 0}
                   title={
                     upkeepStep
                       ? undefined
                       : mediatorCopy('upkeepIsPaidInThe', { upkeepStepName: UPKEEP_STEP_NAME })
                   }
-                  onClick={() => void pay()}
+                  onClick={() => void settle(pay)}
                 >
                   {/* What it will take, said on the button (r4 A7). */}
                   {playCopy('payScrap', { scrap: upkeepCost })}
                 </Button>
               )
             }
-            {...(upkeepNote || short > 0
+            {...(upkeepNote || short > 0 || (upkeepStep && unit !== null)
               ? {
                   body: {
                     text: false,
                     children: (
-                      <p className="su-play-resolve__note" aria-live="polite">
-                        {upkeepNote ?? playCopy('unpaidUpkeepCite')}
-                      </p>
+                      <>
+                        {(upkeepNote !== null || short > 0) && (
+                          <p className="su-play-resolve__note" aria-live="polite">
+                            {upkeepNote ?? playCopy('unpaidUpkeepCite')}
+                          </p>
+                        )}
+                        {upkeepStep && unit !== null && (
+                          <Suspense fallback={null}>
+                            <PlayCrawlerWorks
+                              crawler={unit}
+                              store={store}
+                              rollFor={rollFor}
+                              downtime={downtime}
+                              canWrite={canWrite}
+                            />
+                          </Suspense>
+                        )}
+                      </>
                     )
                   }
                 }
@@ -416,7 +457,9 @@ export function PlayMediatorDowntime({
               controls={
                 <Button
                   size="mini"
-                  disabled={off || !craftStep || !nanites.operational || nanites.inert === 0}
+                  disabled={
+                    off || settling || !craftStep || !nanites.operational || nanites.inert === 0
+                  }
                   title={
                     !nanites.operational
                       ? mediatorCopy('naniteBayDamaged')
@@ -426,7 +469,7 @@ export function PlayMediatorDowntime({
                             craftStepName: CRAFT_STEP_NAME
                           })
                   }
-                  onClick={() => void processNanites()}
+                  onClick={() => void settle(processNanites)}
                 >
                   {mediatorCopy('process')}
                 </Button>
@@ -477,7 +520,14 @@ export function PlayMediatorDowntime({
           if (!open) setLeaving(null)
         }}
         title={mediatorCopy('moveOnWithWorkLeft', { step: stepLabel })}
-        body={mediatorCopy('stillWorking', { who: working.join(', ') })}
+        body={
+          <>
+            {working.length > 0 && (
+              <span>{mediatorCopy('stillWorking', { who: working.join(', ') })}</span>
+            )}
+            {upkeepStep && bayOwed && <span>{owedNote}</span>}
+          </>
+        }
         confirmLabel={mediatorCopy('moveOn')}
         onConfirm={() => {
           const move = leaving
@@ -494,6 +544,7 @@ export function PlayMediatorDowntime({
         body={
           <>
             <span>{mediatorCopy('theTableIsOnStep2', { value: idx + 1, count })}</span>
+            {bayOwed && <span>{owedNote}</span>}
             <span>
               {mediatorCopy('beginningAgainStartsFromThe', { upkeepStepName: UPKEEP_STEP_NAME })}
             </span>

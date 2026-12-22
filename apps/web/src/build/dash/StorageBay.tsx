@@ -30,6 +30,7 @@ import type { UseCargoResult } from '../../lib/cargo/useCargo'
 import type { ExoticKey } from '../../lib/rules/exoticSalvage'
 import { addToExotic, EXOTIC_RESOURCES, exoticBucket } from '../../lib/rules/exoticSalvage'
 import { runWrite } from '../../lib/runWrite'
+import { scrapTurn, writeInTurn } from '../../lib/writeInTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
@@ -141,14 +142,12 @@ export function StorageBay({
 
   /** Write the freshest pool with one bucket moved to `next` (floored at 0). */
   function setPool(next: (current: NonNullable<Crawler['scrapPool']>) => Crawler['scrapPool']) {
-    const fresh = storeState.get('crawler', crawler.id) ?? crawler
     runWrite(() =>
-      storeState.update(
-        'crawler',
-        crawler.id,
-        { scrapPool: next(fresh.scrapPool ?? {}) },
-        LIVE_SHEET_MANUAL
-      )
+      writeInTurn(scrapTurn(crawler.id), () => {
+        const fresh = storeState.get('crawler', crawler.id) ?? crawler
+        const scrapPool = next(fresh.scrapPool ?? {})
+        return storeState.update('crawler', crawler.id, { scrapPool }, LIVE_SHEET_MANUAL)
+      })
     )
   }
   const setScrap = (level: number, value: number) =>
@@ -217,7 +216,7 @@ export function StorageBay({
             rows: lots.map(lot => ({
               id: lot.id,
               name: lot.name,
-              meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag cat={lot.cat} />,
+              meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag lot={lot} />,
               controls: edit ? (
                 <CargoLotControls
                   lot={lot}

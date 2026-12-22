@@ -6,8 +6,7 @@ import type { GameActName } from './acts'
 import { carriedOver } from './carriedOver'
 import type { NamesNow, Stored } from './eventLines'
 import {
-  CONDITION_WORDS,
-  CONDITIONS,
+  conditionChanges,
   crewedLabel,
   effectName,
   eventOf,
@@ -448,19 +447,9 @@ export class GameEvents {
 
   /** A system or module switched to damaged, destroyed or back: a line each. */
   private conditions(actor: string, op: StoredOp, who: string, at: number): TableEvent[] {
-    const out: TableEvent[] = []
-    for (const [field, resolve] of Object.entries(CONDITIONS)) {
-      const next = op.patch[field]
-      if (next === null || typeof next !== 'object') continue
-      const was = (op.before?.[field] ?? {}) as Record<string, unknown>
-      for (const [ref, condition] of Object.entries(next as Record<string, unknown>)) {
-        const words = CONDITION_WORDS[String(condition)]
-        if (words === undefined || (was[ref] ?? 'intact') === condition) continue
-        const text = `${who} · ${resolve(ref)?.name ?? ref} ${words}`
-        out.push(this.note(actor, at, { kind: 'vitals', text }))
-      }
-    }
-    return out
+    return conditionChanges(op.patch, op.before ?? {}).map(change =>
+      this.note(actor, at, { kind: 'vitals', text: `${who} · ${change}` })
+    )
   }
 
   /** Write one line, or rewrite the open line it repeats. */

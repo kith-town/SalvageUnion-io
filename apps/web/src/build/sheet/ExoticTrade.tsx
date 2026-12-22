@@ -1,19 +1,17 @@
 /**
  * ExoticTrade — the Trading Bay dialog's section (`CrawlerEconomyControl`)
  * that trades the expansion resources for Scrap (`tradeExotic`). Its writes
- * are `LIVE_SHEET_TXN`, the crawler Trade on the closed Live-Sheet list
- * (`docs/ARCHITECTURE.md#live-sheet`).
+ * are the dialog's `txn`: the crawler Trade on the closed Live-Sheet list
+ * (`docs/ARCHITECTURE.md#live-sheet`), or Play's.
  */
 
-import type { Crawler } from 'game-domain/schemas/crawler'
 import { useState } from 'react'
 import { Button, Eyebrow, Select, Slab, Stat } from '../../components/index'
 import type { ExoticKey } from '../../lib/rules/exoticSalvage'
 import { EXOTIC_RESOURCES, exoticBucket, tradeExotic } from '../../lib/rules/exoticSalvage'
-import { runWrite } from '../../lib/runWrite'
+import { useScrapTurn } from '../../lib/useScrapTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import { LIVE_SHEET_TXN } from '../../replica/provenance'
-import type { UnitsStore } from '../../replica/units'
+import type { EconomyDialogProps } from './economyDialog.model'
 import {
   ACTION_ROW,
   PICKER,
@@ -31,8 +29,13 @@ import { freshEntity } from './freshEntity.model'
  * Scrap of its trade Tech Level, Tech 1 or Tech 6 (Core Book p.275, p.288; We
  * Were Here First! p.9; False Flag p.66). Shown only while the pool holds any.
  */
-export function ExoticTrade({ crawler, store }: { crawler: Crawler; store: UnitsStore }) {
+export function ExoticTrade({
+  crawler,
+  store,
+  txn
+}: Pick<EconomyDialogProps, 'crawler' | 'store' | 'txn'>) {
   const storeState = store()
+  const { saving, press } = useScrapTurn(crawler.id)
   const pool = crawler.scrapPool ?? {}
   const held = EXOTIC_RESOURCES.filter(r => exoticBucket(pool, r.key) > 0)
   const [picked, setPicked] = useState<ExoticKey | null>(null)
@@ -49,26 +52,24 @@ export function ExoticTrade({ crawler, store }: { crawler: Crawler; store: Units
 
   function handleTrade() {
     if (!resource) return
-    const fresh = freshEntity(storeState, 'crawler', crawler)
-    const result = tradeExotic(fresh.scrapPool ?? {}, resource.key, count)
-    if (!result) {
-      setNote(buildSheetCopy('thePoolNoLongerCovers'))
-      return
-    }
-    runWrite(
-      () => storeState.update('crawler', crawler.id, { scrapPool: result.pool }, LIVE_SHEET_TXN),
-      () => {
-        setNote(
-          buildSheetCopy('tradedExotic', {
-            count,
-            name: EXOTIC_NAME[resource.key],
-            scrap: result.scrap,
-            tl: result.tl
-          })
-        )
-        setCount(1)
+    press(async () => {
+      const fresh = freshEntity(storeState, 'crawler', crawler)
+      const result = tradeExotic(fresh.scrapPool ?? {}, resource.key, count)
+      if (!result) {
+        setNote(buildSheetCopy('thePoolNoLongerCovers'))
+        return
       }
-    )
+      await storeState.update('crawler', crawler.id, { scrapPool: result.pool }, txn)
+      setNote(
+        buildSheetCopy('tradedExotic', {
+          count,
+          name: EXOTIC_NAME[resource.key],
+          scrap: result.scrap,
+          tl: result.tl
+        })
+      )
+      setCount(1)
+    })
   }
 
   return (
@@ -124,7 +125,7 @@ export function ExoticTrade({ crawler, store }: { crawler: Crawler; store: Units
         <Button
           size="compact"
           variant="primary"
-          disabled={count < 1 || count > bucket}
+          disabled={saving || count < 1 || count > bucket}
           onClick={handleTrade}
         >
           {buildSheetCopy('makeTheTrade')}

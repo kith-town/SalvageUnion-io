@@ -66,11 +66,23 @@ export function undoToast(
   {
     stack = false,
     label = componentsCopy('undo'),
-    wrote
-  }: { stack?: boolean; label?: string; wrote?: Readonly<Record<string, unknown>> } = {}
+    wrote,
+    landed,
+    also
+  }: {
+    stack?: boolean
+    label?: string
+    wrote?: Readonly<Record<string, unknown>>
+    /** Whether the edit landed: Undo waits for it, and takes nothing back where it did not. */
+    landed?: Promise<boolean>
+    /** A quieter second answer beside Undo ("Store it"). */
+    also?: { label: string; onClick: () => void }
+  } = {}
 ) {
   const marks = wrote ? Object.entries(wrote).map(([field, to]) => ({ field, to })) : []
-  const back = wrote ? () => stepBackOr(sheetId, marks, undo) : undo
+  const step = wrote ? () => stepBackOr(sheetId, marks, undo) : undo
+  // The history holds no such change until it lands: asked before, it could take back an older one.
+  const back = landed ? () => void landed.then(did => did && step()) : step
   if (stack) {
     serial += 1
     const lineId = `${toastId(sheetId)}:${serial}`
@@ -87,6 +99,18 @@ export function undoToast(
           back()
         }
       },
+      ...(also
+        ? {
+            cancel: {
+              label: also.label,
+              onClick: () => {
+                unstack(sheetId, lineId)
+                toast.dismiss(lineId)
+                also.onClick()
+              }
+            }
+          }
+        : {}),
       onDismiss: () => unstack(sheetId, lineId)
     })
     return

@@ -174,6 +174,79 @@ describe('toggleEquipment — the grant is the lifecycle', () => {
     expect(must(captured[0]).patch).not.toHaveProperty('partners')
   })
 
+  test('two pieces picked before the first is answered are both kept', async () => {
+    let held = pilotFixture({ id: 'pilot-1', equipment: [] })
+    const answers: (() => void)[] = []
+    const storeState = {
+      ...makeEntityStoreMock({ pilots: [held] }).getState(),
+      get: () => held,
+      // Server-first: the record changes when the write is answered.
+      update: (_type: string, _id: string, patch: Partial<Pilot>) =>
+        new Promise<Pilot>(resolve =>
+          answers.push(() => {
+            held = { ...held, ...patch }
+            resolve(held)
+          })
+        )
+    } as unknown as UnitsState
+    const { result } = renderHook(() =>
+      usePilotSheetActions({
+        pilot: held,
+        store: makeEntityStoreMock({ pilots: [held] }) as never,
+        storeState
+      })
+    )
+
+    act(() => {
+      result.current.toggleEquipment('rifle')
+      result.current.toggleEquipment('rifle')
+      result.current.toggleEquipment('first-aid-kit')
+    })
+    await act(async () => {
+      must(answers[0])()
+      await new Promise(resolve => setTimeout(resolve, 0))
+      must(answers[1])()
+    })
+
+    expect(answers).toHaveLength(2)
+    expect(held.equipment).toEqual(['rifle', 'first-aid-kit'])
+  })
+
+  test('a double press on Remove takes the piece off once', async () => {
+    let held = pilotFixture({ id: 'pilot-1', equipment: ['rifle'] })
+    const answers: (() => void)[] = []
+    const storeState = {
+      ...makeEntityStoreMock({ pilots: [held] }).getState(),
+      get: () => held,
+      // Server-first: the record changes when the write is answered.
+      update: (_type: string, _id: string, patch: Partial<Pilot>) =>
+        new Promise<Pilot>(resolve =>
+          answers.push(() => {
+            held = { ...held, ...patch }
+            resolve(held)
+          })
+        )
+    } as unknown as UnitsState
+    const { result } = renderHook(() =>
+      usePilotSheetActions({
+        pilot: held,
+        store: makeEntityStoreMock({ pilots: [held] }) as never,
+        storeState
+      })
+    )
+
+    act(() => {
+      result.current.toggleEquipment('rifle')
+      result.current.toggleEquipment('rifle')
+    })
+    await act(async () => {
+      must(answers[0])()
+    })
+
+    expect(answers).toHaveLength(1)
+    expect(held.equipment).toEqual([])
+  })
+
   test('the actions surface offers no partner removal of its own', () => {
     const pilot = pilotFixture({ id: 'pilot-1', equipment: [] })
     const { result } = setup(pilot)
@@ -198,6 +271,17 @@ describe('toggleAbility — an ability can bring gear that takes slots', () => {
       result.current.toggleAbility('auto-turret')
     })
     expect(await screen.findByText(/Inventory slots 8\/6, 2 over/)).toBeTruthy()
+    act(() => void toast.dismiss())
+  })
+
+  test('so does a carried thing of the table’s own', async () => {
+    const pilot = pilotFixture({ id: 'pilot-1' })
+    const { result } = setup(pilot)
+    render(<ToasterMount />)
+    await act(async () => {
+      result.current.handleGenericInventoryChange([{ id: 'g', name: 'Crate', slotCost: 9 }])
+    })
+    expect(await screen.findByText(/Inventory slots \d+\/6, \d over/)).toBeTruthy()
     act(() => void toast.dismiss())
   })
 })

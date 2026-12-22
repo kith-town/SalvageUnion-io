@@ -4,6 +4,7 @@
  * draws the same lines (`PatternLoadoutRows`).
  */
 
+import { copyKeys, slugOfCopy } from 'game-domain/itemCopies'
 import type { Mech } from 'game-domain/schemas/mech'
 import { CONDITION_LABELS, STAT_LABELS, toEntityModel } from 'salvageunion-reference'
 import type { LedgerColumn, LedgerRow } from '../../components/index'
@@ -17,6 +18,7 @@ import {
 } from '../../lib/rules/mechItems'
 import { buildDashCopy } from '../../messages/build-dash'
 import type { ItemKind } from '../sheet/mechSheetActions.model'
+import { ConditionStep } from '../sheet/rowControls'
 import { choicesOf, chosenChips, unmadeChoiceChip } from '../wizard/pickColumns'
 import { Cost } from './Cost'
 import { itemFact } from './itemFact.model'
@@ -66,14 +68,18 @@ export function itemRows(
    * Spend an item's EP from its row (r5 C9): its cost is the press, naming
    * the item to the write. Absent, the cost only reads.
    */
-  spend?: (name: string, ep: number) => void
+  spend?: (name: string, ep: number) => void,
+  /** Step an item's condition from its row, for whoever may write it; absent, its stamp only reads. */
+  onCondition?: (itemKey: string) => void
 ): LedgerRow[] {
   const slugs = kind === 'system' ? mech.systems : mech.modules
   const conditions = (kind === 'system' ? mech.systemConditions : mech.moduleConditions) ?? {}
   const keys = occurrenceKeys(slugs)
+  const itemKeys = copyKeys(slugs)
   return slugs.map((slug, index) => {
     const entity = kind === 'system' ? resolveSystem(slug) : resolveModule(slug)
-    const condition = conditions[slug] ?? 'intact'
+    const itemKey = itemKeys[index] ?? slug
+    const condition = conditions[itemKey] ?? 'intact'
     const economy = entity ? itemEconomy(entity) : undefined
     const maxUses = economy?.maxUses ?? 0
     const ep = economy?.epCost ?? 0
@@ -90,6 +96,14 @@ export function itemRows(
       entity && keepsChoices
         ? unmadeChoiceChip(choicesOf(entity), mech.itemChoices?.[slug])
         : undefined
+    const step = onCondition ? (
+      <ConditionStep
+        key="condition"
+        name={entity?.name ?? slug}
+        condition={condition}
+        onCycle={() => onCondition(itemKey)}
+      />
+    ) : null
     return {
       id: keys[index] ?? slug,
       // An item the data no longer holds keeps its slug.
@@ -106,7 +120,9 @@ export function itemRows(
           <>
             {chosen}
             {unmade}
-            {condition !== 'intact' && (
+            {condition === 'intact' ? null : onCondition ? (
+              step
+            ) : (
               <Stat size="mini" label={CONDITION_LABELS[condition]} state="critical" />
             )}
           </>
@@ -118,7 +134,7 @@ export function itemRows(
         action,
         range,
         damage,
-        maxUses > 0 ? `${itemUsesRemaining(maxUses, mech.itemUses?.[slug])}/${maxUses}` : '',
+        maxUses > 0 ? `${itemUsesRemaining(maxUses, mech.itemUses?.[itemKey])}/${maxUses}` : '',
         !model?.cost ? (
           ''
         ) : spend && entity && ep > 0 && condition !== 'destroyed' ? (
@@ -139,29 +155,41 @@ export function itemRows(
         )
       ],
       dim: condition === 'destroyed',
-      detail: entity ? <RowRules entity={entity} /> : undefined
+      detail: entity ? (
+        <>
+          {/* An Intact item keeps its line clean: it is marked from its open row. */}
+          {condition === 'intact' && step}
+          <RowRules entity={entity} />
+        </>
+      ) : undefined
     }
   })
 }
+
+/** Where the Uses cell stands in a line (`ITEM_COLUMNS`). */
+export const USES_AT = ITEM_COLUMNS.findIndex(column => column.key === 'uses')
 
 /** Slots and SV, the cells a stacked line counts for each copy (`ITEM_COLUMNS`). */
 const COUNTED_CELLS = [1, 2]
 
 /**
  * Read's lines, copies stacked as a pattern's page lists them (r7 G7): one
- * line a part, "Armour Plating ×2", its Slots and SV for all of them. The
- * copies share their state (Uses and condition are kept by part), so one line
- * says it all; Edit keeps a line a copy, each with its own Remove.
+ * line a part, "Armour Plating ×2", its Slots and SV for all of them. Copies
+ * in different conditions, or with different Uses left, are lines of their
+ * own; Edit keeps a line a copy, each with its own Remove.
  */
-export function stackedRows(rows: readonly LedgerRow[], slugs: readonly string[]): LedgerRow[] {
-  const counts = new Map<string, number>()
-  for (const slug of slugs) counts.set(slug, (counts.get(slug) ?? 0) + 1)
+export function stackedRows(rows: readonly LedgerRow[], unit: Fitted, kind: ItemKind): LedgerRow[] {
+  const conditions = kind === 'system' ? unit.systemConditions : unit.moduleConditions
+  const states = copyKeys(kind === 'system' ? unit.systems : unit.modules).map(
+    (key, at) =>
+      `${slugOfCopy(key)} ${conditions?.[key] ?? 'intact'} ${String(rows[at]?.cells[USES_AT])}`
+  )
   const seen = new Set<string>()
   return rows.flatMap((row, index) => {
-    const slug = slugs[index] ?? row.id
-    if (seen.has(slug)) return []
-    seen.add(slug)
-    const count = counts.get(slug) ?? 1
+    const state = states[index] ?? row.id
+    if (seen.has(state)) return []
+    seen.add(state)
+    const count = states.filter(each => each === state).length
     if (count === 1) return [row]
     return [
       {

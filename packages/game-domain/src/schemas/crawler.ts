@@ -1,9 +1,9 @@
 import { parseCrawlerTechLevel } from 'salvageunion-reference/rules'
 import { z } from 'salvageunion-reference/zod'
 import { CargoLotSchema } from './cargoLot'
+import { ChoiceSelectionsSchema } from './choiceSelections'
 import { containerFields } from './entity'
 import { photoFields } from './photo'
-import { ChoiceSelectionsSchema } from './pilot'
 
 /**
  * The party's shared scrap pool, bucketed by tech level ("the party

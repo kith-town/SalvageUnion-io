@@ -1,7 +1,7 @@
 /**
  * ExoticTrade — the Trading Bay's trade of Bio-Salvage, Chimerium and Meld
  * Nanites for Scrap (`tradeExotic`): one Scrap of the resource's trade Tech
- * Level a piece, written as a Live-Sheet transaction.
+ * Level a piece, written as the dialog's own transaction.
  */
 
 import { describe, expect, mock, test } from 'bun:test'
@@ -10,7 +10,7 @@ import type { Crawler } from 'game-domain/schemas/crawler'
 import { crawlerFixture } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
 import type { ChangeMeta } from '../../../replica/provenance'
-import { LIVE_SHEET_TXN } from '../../../replica/provenance'
+import { PLAY_TXN } from '../../../replica/provenance'
 import { ExoticTrade } from '../ExoticTrade'
 
 function setup(scrapPool: Crawler['scrapPool']) {
@@ -19,7 +19,7 @@ function setup(scrapPool: Crawler['scrapPool']) {
     (type: string, id: string, patch: Partial<Crawler>, meta?: ChangeMeta) => Promise<Crawler>
   >(async () => crawler)
   const store = makeSingleUnitStore('crawler', crawler, { update })
-  render(<ExoticTrade crawler={crawler} store={store} />)
+  render(<ExoticTrade crawler={crawler} store={store} txn={PLAY_TXN} />)
   return { update }
 }
 
@@ -37,7 +37,7 @@ describe('ExoticTrade', () => {
     })
     const call = update.mock.calls.at(-1)
     expect(call?.[2]).toEqual({ scrapPool: { bio: 2, chimerium: 1, tl1: 1 } })
-    expect(call?.[3]).toEqual(LIVE_SHEET_TXN)
+    expect(call?.[3]).toEqual(PLAY_TXN)
     expect(screen.getByRole('status').textContent).toBe('Traded 1× Bio-Salvage for 1× T1.')
   })
 

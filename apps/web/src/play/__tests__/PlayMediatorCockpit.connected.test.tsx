@@ -1288,6 +1288,33 @@ describe('Downtime', () => {
     expect(names()).toEqual(['downtime.advance'])
   })
 
+  test('a Bay the Deterioration roll leaves to pick holds the step, and is said after it', async () => {
+    const owed = (stepIndex: number) => {
+      const at = downtimeAt(stepIndex, true)
+      const state = at['downtime.state'] as Record<string, unknown>
+      return { ...at, 'downtime.state': { ...state, deteriorated: true, bayOwed: true } }
+    }
+    await renderCockpit(owed(UPKEEP_STEP))
+    expect(names()).toEqual([])
+    await click(named(/^Next: /))
+    const ask = within(screen.getByRole('alertdialog', { name: /^Move on from 2 / }))
+    expect(ask.getByText(/leaves a Bay to be Damaged/)).toBeTruthy()
+    expect(names()).toEqual([])
+    cleanup()
+    await renderCockpit(owed(UPKEEP_STEP + 1))
+    expect(screen.getByText(/leaves a Bay to be Damaged/)).toBeTruthy()
+    cleanup()
+    // Ending at the last step asks too, from the bar's switch as from the box.
+    for (const control of ['Scene', 'End Downtime']) {
+      await renderCockpit(owed(9))
+      await click(named(control))
+      const end = within(screen.getByRole('alertdialog'))
+      expect(end.getByText(/leaves a Bay to be Damaged/)).toBeTruthy()
+      expect(names()).toEqual([])
+      cleanup()
+    }
+  })
+
   // MD8-15: pressing Step 2 landed on 3, the step passing by itself.
   test('a step pressed on the track is the step opened: it waits for Next (r8 B9)', async () => {
     await renderCockpit(downtimeAt(0))
@@ -1307,6 +1334,38 @@ describe('Downtime', () => {
     })
     expect(sent()).toEqual([{ name: 'downtime.advance', args: { auto: true } }])
     expect(screen.getByText(/^Moved on by itself, nothing left to do: 6 /)).toBeTruthy()
+  })
+
+  test('Upkeep waits for Next once it offered the crawler a job, its last Scrap spent or not', async () => {
+    const everyone = ['u-bonesaw', 'u-mags', 'u-rook', 'u-wren'].map(userId => ({
+      userId,
+      displayName: userId
+    }))
+    const paid = {
+      'downtime.state': {
+        running: true,
+        stepIndex: UPKEEP_STEP,
+        completedBy: everyone,
+        upkeepSpent: true
+      }
+    }
+    const spend = (scrapPool: Record<string, number>) =>
+      act(async () => {
+        await useUnits.getState().update('crawler', tenacity.id, { scrapPool }, PLAY_TXN)
+      })
+    try {
+      await renderCockpit(paid)
+      // Its jobs load as they are first shown.
+      await screen.findByRole('button', { name: 'Fund' })
+      await spend({})
+      expect(names()).not.toContain('downtime.advance')
+      cleanup()
+      // Nothing on offer from the start: it moves on.
+      await renderCockpit(paid)
+      expect(names()).toContain('downtime.advance')
+    } finally {
+      await restoreCrawler()
+    }
   })
 
   test('the last step, and one a seat is still working in, wait for the Mediator', async () => {
@@ -1388,9 +1447,14 @@ describe('Downtime', () => {
       await renderCockpit(downtimeAt(UPKEEP_STEP))
       expect((named('Pay 5 Scrap') as HTMLButtonElement).disabled).toBe(true)
       expect(screen.getByText('Short by 5')).toBeTruthy()
-      expect(screen.getByText('Unpaid Upkeep: Workshop Manual · p.218.')).toBeTruthy()
+      expect(screen.getByText('Unpaid Upkeep: Workshop Manual · pp.218-219.')).toBeTruthy()
       expect(screen.queryByText('Paid')).toBeNull()
       expect(names()).toEqual([])
+      // Unpaid Upkeep is rolled for here, and settles it (p.219).
+      await click(await screen.findByRole('button', { name: 'Roll Deterioration' }))
+      await waitFor(() =>
+        expect(sent()).toMatchObject([{ name: 'downtime.claim', args: { claim: 'deterioration' } }])
+      )
     } finally {
       await restoreCrawler()
     }

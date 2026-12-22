@@ -10,8 +10,12 @@ import {
 
 describe('upkeepReducer', () => {
   test('paying finishes the dialog', () => {
-    const next = upkeepReducer(INITIAL_UPKEEP_STATE, { type: 'paid', message: 'Paid 5 Scrap' })
-    expect(next).toEqual({ result: 'Paid 5 Scrap', choosePrompt: false, done: true })
+    const paid = { type: 'paid', message: 'Paid 5 Scrap' } as const
+    expect(upkeepReducer(INITIAL_UPKEEP_STATE, paid)).toEqual({
+      result: 'Paid 5 Scrap',
+      choosePrompt: false,
+      done: true
+    })
   })
 
   test('a Deterioration roll finishes the dialog and carries the Bay-pick prompt', () => {

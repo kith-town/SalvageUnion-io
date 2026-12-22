@@ -17,17 +17,23 @@
  */
 
 import type { SheetKind } from 'game-domain/entityKinds'
+import { sameValue } from 'game-domain/itemCopies'
+import type { Mech } from 'game-domain/schemas/mech'
 import { useEffect, useRef, useState } from 'react'
 import type { HeaderMenuItem } from '../../components/index'
 import { toast } from '../../components/index'
+import { mountMadeAgain, mountTakenBack } from '../../lib/cargo/mountsBack'
 import { runWrite } from '../../lib/runWrite'
 import type { HistoryMark } from '../../lib/sheetHistory'
 import { holdHistory } from '../../lib/sheetHistory'
+import { inUnitTurns } from '../../lib/writeInTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import { libCargoCopy } from '../../messages/lib-cargo'
 import { sheetRedo, sheetUndo } from '../../replica/provenance'
 import { roomOrStandIn as roomOf } from '../../replica/roomSocket'
 import type { TransferPart, UnitsState } from '../../replica/units'
 import { madeInThisTab, transferPartsOf } from '../../replica/units'
+import { unitsSettled } from '../../replica/unitTurns'
 import { onUnitWrite } from '../../replica/unitWatch'
 import type { EntityLogRow } from '../../rooms/ops'
 import type { LogChange, LogDefaults, Reversal } from './changeLog.model'
@@ -40,6 +46,13 @@ import {
   reversible
 } from './changeLog.model'
 import { MERGED } from './changeStory.model'
+import {
+  lotsAsTheyAre,
+  lotsMovedOn,
+  lotsUnfitted,
+  mountedIsGone,
+  partsPutOn
+} from './partsTakenBack.model'
 import { undoToast } from './undoToast.model'
 
 type SheetUndoInput = {
@@ -129,6 +142,16 @@ type Undone = {
   did: Reversal
   prior: Record<string, unknown>
   others: { part: TransferPart; prior: Record<string, unknown> }[]
+  /** The fields it moved on every unit, as the undo left them: Redo writes only over those. */
+  left: { type: TransferPart['type']; id: string; fields: Record<string, unknown> }[]
+  /** The parts it took back off a Mech. */
+  off: { mechId: string; slug: string; copy: number }[]
+}
+
+/** A field as the store keeps it: absent and empty read alike, and nothing in it is undefined. */
+const asKept = (value: unknown): unknown => {
+  const kept = JSON.parse(JSON.stringify(value) ?? 'null') as unknown
+  return kept !== null && typeof kept === 'object' && Object.keys(kept).length === 0 ? null : kept
 }
 
 /** The fields of `now` a patch is about to move: what its Redo puts back. */
@@ -139,6 +162,9 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
   // Changes this sheet has taken back whose write the log may not show yet:
   // two quick presses step back twice, never the same change twice.
   const taken = useRef(new Set<string>())
+  // Those whose write is out or stands: a second press on one (a double click
+  // on the log's own button) is nothing, where a move refused may be asked again.
+  const undoing = useRef(new Set<string>())
   const busy = useRef(false)
   // What Redo puts back, newest last; the sheet's next change (not ours) clears it.
   const redos = useRef<Undone[]>([])
@@ -160,10 +186,11 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     [id]
   )
 
-  const write = (patch: Record<string, unknown>, meta: Parameters<UnitsState['update']>[3]) => {
+  /** `write` as this history's own, which leaves what Redo puts back standing. */
+  const asOurs = <T>(write: () => T): T => {
     ours.current = true
     try {
-      return storeState.update(kind, id, patch, meta)
+      return write()
     } finally {
       ours.current = false
     }
@@ -180,37 +207,122 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     meta: (changeId: string) => Parameters<UnitsState['update']>[3],
     changeId: string
   ): Promise<unknown> => {
-    if (halves.length === 0) return write(patch, meta(changeId))
+    if (halves.length === 0) return asOurs(() => storeState.update(kind, id, patch, meta(changeId)))
     const ids = [changeId, ...halves.map(({ part }) => part.opId)].join(MERGED)
     const updates = [
       { type: kind, id, patch },
       ...halves.map(half => ({ type: half.part.type, id: half.part.id, patch: half.prior }))
     ] as Parameters<UnitsState['transfer']>[0]['updates']
-    return storeState.transfer({ updates }, meta(ids))
+    return asOurs(() => storeState.transfer({ updates }, meta(ids)))
   }
+
+  /** Every unit a change moved: this sheet's, and a transfer's others. */
+  const unitsOf = (change: LogChange) => [{ type: kind, id }, ...transferPartsOf(change.id)]
+
+  /** A change's own id, and a transfer's other halves'. */
+  const idsOf = (change: LogChange) => [
+    change.id,
+    ...transferPartsOf(change.id).map(part => part.opId)
+  ]
 
   const redo = (undone: Undone): void => {
     setRedos(redos.current.filter(each => each !== undone))
-    taken.current.delete(undone.change.id)
-    for (const { part } of undone.others) taken.current.delete(part.opId)
-    runWrite(() => writeAll(undone.prior, undone.others, sheetRedo, undone.change.id))
-    undoToast(buildSheetCopy('changeRedone'), () => void reverse(undone.change, undone.did), id)
+    const units = unitsOf(undone.change)
+    runWrite(() =>
+      inUnitTurns(units, async () => {
+        await unitsSettled(units.map(unit => unit.id))
+        // It writes whole fields: one moved since, here or by a crewmate, is not written over.
+        const moved = undone.left.some(({ type, id: at, fields }) => {
+          const now = storeState.get(type, at) as Record<string, unknown> | null
+          // `updatedAt` moves with every write, the undo's own too.
+          return Object.entries(fields).some(
+            ([field, left]) =>
+              field !== 'updatedAt' && !sameValue(asKept(now?.[field]), asKept(left))
+          )
+        })
+        if (moved) return void toast(buildSheetCopy('redoTooLate'), { id: `undo-none:${id}` })
+        for (const each of idsOf(undone.change)) {
+          taken.current.delete(each)
+          undoing.current.delete(each)
+        }
+        const done = writeAll(undone.prior, undone.others, sheetRedo, undone.change.id)
+        undoToast(buildSheetCopy('changeRedone'), () => void reverse(undone.change, undone.did), id)
+        await done
+        for (const { mechId, slug, copy } of undone.off) mountMadeAgain(mechId, slug, copy)
+      })
+    )
   }
 
-  const reverse = (change: LogChange, did: Reversal): Promise<unknown> => {
+  /**
+   * The change taken back once the writes out on its units have landed: it
+   * writes whole fields. Claimed as it is pressed, not when its turn comes, so
+   * a press meanwhile neither takes it back again nor picks it.
+   */
+  const reverse = async (change: LogChange, did: Reversal): Promise<void> => {
+    const ids = idsOf(change)
+    if (ids.some(each => undoing.current.has(each))) return
+    for (const each of ids) {
+      taken.current.add(each)
+      undoing.current.add(each)
+    }
+    let stands = false
+    try {
+      const units = unitsOf(change)
+      stands = await inUnitTurns(units, async () => {
+        // An edit that takes no turn (an ability, a note) may be out too.
+        await unitsSettled(units.map(unit => unit.id))
+        return reverseNow(change, did)
+      })
+    } finally {
+      if (!stands) for (const each of ids) undoing.current.delete(each)
+    }
+  }
+
+  /** Whether the change was taken back: not one that could not be, nor a write refused. */
+  const reverseNow = async (change: LogChange, did: Reversal): Promise<boolean> => {
     const now = storeState.get(kind, id) as Record<string, unknown> | null
-    if (now === null) return Promise.resolve()
+    if (now === null) return false
+    // A part's move whose other half this tab never made (a reload, another
+    // screen), or whose unit is gone: one half alone would lose the part, or
+    // make two of it.
+    const parts = transferPartsOf(change.id)
+    const alone =
+      parts.length === 0 || parts.some(part => storeState.get(part.type, part.id) === null)
+    if (change.halved && alone) {
+      toast(buildSheetCopy('undoHalfAlone'), { id: `undo-none:${id}` })
+      return false
+    }
     const back = reverseChange(change, now)
-    const prior = priorOf(back, now)
     // A transfer's other halves come back with it: a craft's Scrap (r7 D6).
-    const others = transferPartsOf(change.id).flatMap(part => {
+    const others = parts.flatMap(part => {
       const theirs = storeState.get(part.type, part.id) as Record<string, unknown> | null
       if (theirs === null) return []
-      const undo = reverseChange(part, theirs)
-      return [{ part, prior: priorOf(undo, theirs), undo }]
+      const undo = reverseChange({ ...part, ts: change.ts }, theirs)
+      return [{ part, prior: priorOf(undo, theirs), undo, theirs }]
     })
-    taken.current.add(change.id)
-    for (const { part } of others) taken.current.add(part.opId)
+    const halves = [
+      { type: kind, id, fields: change.fields, ts: change.ts, now, patch: back },
+      ...others.map(({ part, theirs, undo }) => ({
+        ...part,
+        ts: change.ts,
+        now: theirs,
+        patch: undo
+      }))
+    ]
+    const fitted = halves.find(half => half.type === 'mech')
+    // A part put on that a lot or Scrap goes back for, unlike one just added.
+    const traded = halves.length > 1 || 'cargoLots' in back
+    if (
+      lotsMovedOn(halves) ||
+      (fitted && traded && mountedIsGone(fitted, fitted.now)) ||
+      (fitted && !lotsUnfitted(fitted, fitted.now as unknown as Mech, halves))
+    ) {
+      // The next press goes on to the change before it, never this one again.
+      toast(libCargoCopy('partIsGone'), { id: `undo-none:${id}` })
+      return false
+    }
+    if (others.length > 0) lotsAsTheyAre(halves)
+    const prior = priorOf(back, now)
     const done = writeAll(
       back,
       others.map(({ part, undo }) => ({ part, prior: undo })),
@@ -218,15 +330,26 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
       change.id
     )
     runWrite(() => done)
+    const off = fitted
+      ? partsPutOn(fitted).map(({ slug, copy }) => ({ mechId: fitted.id, slug, copy }))
+      : []
     const undone: Undone = {
       change,
       did,
       prior,
-      others: others.map(({ part, prior: was }) => ({ part, prior: was }))
+      others: others.map(({ part, prior: was }) => ({ part, prior: was })),
+      left: halves.map(half => ({ type: half.type, id: half.id, fields: half.patch })),
+      off
     }
     setRedos([...redos.current, undone])
     undoToast(did.done, () => redo(undone), id, { label: buildSheetCopy('redo') })
-    return done.catch(() => undefined)
+    return done.then(
+      () => {
+        for (const { mechId, slug, copy } of off) mountTakenBack(mechId, slug, copy)
+        return true
+      },
+      () => false
+    )
   }
 
   const redoLast = (): void => {

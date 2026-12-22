@@ -48,6 +48,7 @@ import { playCopy } from '../messages/play'
 import { PLAY_TXN } from '../replica/provenance'
 import { NeedChip } from './PlayActionRow'
 import { PlayRollInstrument } from './PlayRollInstrument'
+import { noteLoss, overloadLoss } from './partLoss.model'
 import type { PlayStore } from './play.model'
 import { playLineModel } from './playLine.model'
 import { recordPlayChange } from './playRolls.model'
@@ -156,6 +157,7 @@ export function PlayReactorRow({
         setLog({ text, meltdown, ...(overloadRoll === undefined ? {} : { overloadRoll }) })
         hurtPilot(store, { pilot, crawler }, effect)
         if (effect.shutdown) noteShutdown(mech.name)
+        noteLoss(mech.id, overloadLoss(effect))
       }
     )
   }

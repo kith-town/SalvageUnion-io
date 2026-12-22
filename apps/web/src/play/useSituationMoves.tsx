@@ -7,12 +7,13 @@
  * confirms; the caller renders it once.
  */
 
-import { downtimeStepCount } from 'game-domain/rules/downtime'
+import { downtimeStepCount, UPKEEP_STEP_NAME } from 'game-domain/rules/downtime'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { ConfirmDialog } from '../components/app'
 import type { HeaderMenuItem } from '../components/index'
 import { playCopy } from '../messages/play'
+import { playDowntimeCopy } from '../messages/play-downtime'
 import { AssignAndBoardConfirm } from './AssignAndBoardConfirm'
 import type { BoardOption } from './boardMenu.model'
 import { boardable } from './boardMenu.model'
@@ -56,7 +57,16 @@ export function useSituationMoves(play: Play): SituationMoves {
           }}
           tone="danger"
           title={playCopy('endDowntime2')}
-          body={endDowntimeBody(downtime.stepIndex, play.target.gameId !== null)}
+          body={
+            <>
+              <span>{endDowntimeBody(downtime.stepIndex, play.target.gameId !== null)}</span>
+              {downtime.bayOwed && (
+                <span>
+                  {playDowntimeCopy('bayStillOwed', { upkeepStepName: UPKEEP_STEP_NAME })}
+                </span>
+              )}
+            </>
+          }
           confirmLabel={playCopy('endDowntime')}
           onConfirm={() => {
             const to = leaving

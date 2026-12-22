@@ -13,6 +13,7 @@ import type { ScrapPool } from 'game-domain/schemas/crawler'
 import { resultForTable, SalvageUnionReference } from 'salvageunion-reference'
 import type { Roll } from 'salvageunion-reference/rules'
 import { crawlerUpkeepCost } from 'salvageunion-reference/rules'
+import { crawlerFixture } from '../../../components/__tests__/fixtures'
 import {
   bayGate,
   contributeToUpgradePool,
@@ -20,15 +21,15 @@ import {
   convertScrap,
   crawlerUpgradeQuote,
   DETERIORATION_SP_LOSS,
+  deteriorate,
   deteriorationOutcome,
   drawFromPool,
   exchangeStep,
   payUpkeep,
   performDeterioration,
-  performTradingRoll,
   poolAvailableAtOrAbove,
-  tradingAvailability,
-  tradingSourceTl,
+  refundDraws,
+  restoreSpPatch,
   upkeepOwed,
   upkeepShortfall
 } from '../crawlerEconomy'
@@ -142,7 +143,8 @@ describe('payUpkeep', () => {
     const payment = payUpkeep({ tl1: 50, tl3: 4 }, 3)
     expect(payment.pool).toEqual({ tl1: 50, tl3: 0 })
     expect(payment.short).toBe(1)
-    expect(payment.upgradeCredit).toBe(4)
+    // Only Upkeep paid in full feeds the Upgrade Pool (p.218).
+    expect(payment.upgradeCredit).toBe(0)
   })
 
   it('the Engineering Crawler draws 2 less and adds 2 free Scrap to the Upgrade Pool (p.216)', () => {
@@ -154,11 +156,13 @@ describe('payUpkeep', () => {
     expect(payment.upgradeCredit).toBe(payment.cost + 2)
   })
 
-  it('the free Scrap lands even when the pool is empty', () => {
+  it('a short payment credits nothing: the Deterioration roll it owes brings the free Scrap', () => {
     const payment = payUpkeep({}, 3, 'engineering')
     expect(payment.drawn).toBe(0)
     expect(payment.short).toBe(payment.cost)
-    expect(payment.upgradeCredit).toBe(2)
+    expect(payment.upgradeCredit).toBe(0)
+    const crawler = crawlerFixture({ id: 'c', techLevel: 3, type: 'engineering', upgradePool: 1 })
+    expect(deteriorate(crawler, () => 20).patch).toEqual({ upgradePool: 3 })
   })
 })
 
@@ -339,35 +343,23 @@ describe('convertScrap', () => {
   })
 })
 
-// ---------------------------------------------------------------------------
-// Trading Bay availability roll (p.223)
-// ---------------------------------------------------------------------------
-
-describe('tradingAvailability', () => {
-  it('maps every d20 band per the Trading Bay Table', () => {
-    expect(tradingAvailability(1)).toBe('nothing')
-    expect(tradingAvailability(2)).toBe('module')
-    expect(tradingAvailability(5)).toBe('module')
-    expect(tradingAvailability(6)).toBe('system')
-    expect(tradingAvailability(10)).toBe('system')
-    expect(tradingAvailability(11)).toBe('system-and-module')
-    expect(tradingAvailability(19)).toBe('system-and-module')
-    expect(tradingAvailability(20)).toBe('chassis')
+describe('restoreSpPatch (p.220)', () => {
+  const crawler = crawlerFixture({
+    id: 'c',
+    name: 'Calypso',
+    techLevel: 2,
+    currentSP: 10,
+    scrapPool: { tl1: 9, tl2: 2, tl3: 1 }
   })
-})
-
-describe('tradingSourceTl', () => {
-  it('is one Tech Level above the crawler, capped at 6', () => {
-    expect(tradingSourceTl(1)).toBe(2)
-    expect(tradingSourceTl(5)).toBe(6)
-    expect(tradingSourceTl(6)).toBe(6)
+  it('takes 1 Scrap of the crawler’s Tech Level or higher for each SP', () => {
+    const paid = restoreSpPatch(crawler, 3)
+    expect(paid?.patch).toEqual({ scrapPool: { tl1: 9, tl2: 0, tl3: 0 }, currentSP: 13 })
+    expect(refundDraws({ tl2: 1 }, paid?.draws ?? [])).toEqual({ tl2: 3, tl3: 1 })
   })
-})
-
-describe('performTradingRoll', () => {
-  it('bundles the roll, its band, and the source TL', () => {
-    const result = performTradingRoll({ crawlerTl: 2, roll: seqRoll(20) })
-    expect(result).toEqual({ roll: 20, availability: 'chassis', sourceTl: 3 })
+  it('is refused past the pool or the maximum', () => {
+    expect(restoreSpPatch(crawler, 4)).toBeNull()
+    const full = { ...crawler, currentSP: undefined, scrapPool: { tl2: 9 } }
+    expect(restoreSpPatch(full, 1)).toBeNull()
   })
 })
 

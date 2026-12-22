@@ -74,8 +74,17 @@ export type DowntimeView = {
   stepIndex: number | null
   /** Who has taken the current step with every pilot of theirs; a Game's only. */
   completedBy: readonly DowntimeMember[]
-  /** Upkeep is paid once per Downtime (`claim`). */
+  /** Upkeep is settled once per Downtime (`claim`): paid, or rolled for when `deteriorated`. */
   upkeepSpent: boolean
+  deteriorated?: boolean
+  /** The Deterioration roll left a Bay to pick, and nobody has. */
+  bayOwed?: boolean
+  /** With one owed: the places of the Bays already Damaged when the roll was made, where known. */
+  damagedBefore?: readonly number[]
+  /** The Research Engineer's one craft above the crawler's Tech Level is made. */
+  researched?: boolean
+  /** Names this Downtime; '' before the first answer. */
+  runId?: string
   /** Every member of the Game: one ready pip each; none solo. */
   members: readonly DowntimeMember[]
   /** The pilots whose carried Scrap is in the crawler this Downtime (r6 D1); a Game's only. */
@@ -83,6 +92,13 @@ export type DowntimeView = {
   /** Every pilot's steps taken this Downtime, by pilot id; a Game's only (the Crew board). */
   doneStepsBy?: Readonly<Record<string, readonly number[]>>
 }
+
+/**
+ * What came of a Downtime's claim: this call `made` it; it had been made
+ * `already`; it went and failed (and said so), so it may have landed `unheard`;
+ * or it could not go (and said so), `unsent`.
+ */
+export type ClaimAnswer = 'made' | 'already' | 'unheard' | 'unsent'
 
 /** The Game's or the solo seat's Downtime, and the writes Play may send for it. */
 export type PlayDowntime = {
@@ -126,16 +142,15 @@ export type PlayDowntime = {
    */
   healAgain: ((stepIndex: number, pilotPatch: Record<string, unknown>) => Promise<boolean>) | null
   /**
-   * Pay the crawler's Upkeep or process its Nanites: its patch, sent as this
-   * Downtime's one op for it (`downtime.claim`, in its own step). True when
-   * this call applied it; false when it already had been, or was refused
-   * (and said so).
+   * What a Downtime does once to its crawler (`DowntimeClaim`): its patch, sent as this
+   * Downtime's one op for it (`downtime.claim`, in its own step), answered as
+   * `ClaimAnswer` says.
    */
   claim: (
     claim: DowntimeClaim,
     crawlerId: string,
     patch: Record<string, unknown>
-  ) => Promise<boolean>
+  ) => Promise<ClaimAnswer>
   /**
    * Tally Salvage: move a pilot's carried Scrap (theirs and their mech's) into
    * the crawler, taking the step (`downtime.moveScrap`, r6 D1). True when this

@@ -46,7 +46,7 @@ import { PlayRollTable } from './PlayRollTable'
 import { recordPlayRoll } from './playRolls.model'
 import { usePrivateRolls } from './privateRolls.model'
 import { findTables, pinnedTables } from './tables.model'
-import { onPlayTableAsked } from './zeroVital.model'
+import { onPlayTableAsked, tablePicked } from './zeroVital.model'
 
 const STACK = {
   display: 'flex',
@@ -126,6 +126,7 @@ export function PlayTables({
   const table = open === null ? undefined : SalvageUnionReference.RollTables.getByName(open)
 
   const pick = (name: string) => {
+    tablePicked()
     setOpen(current => (current === name ? null : name))
     setLanded(null)
     setQuery('')

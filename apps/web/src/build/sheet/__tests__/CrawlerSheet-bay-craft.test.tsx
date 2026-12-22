@@ -43,7 +43,7 @@ describe('the Crafting Bay on the crawler sheet', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Craft' }))
     })
     expect(
-      await screen.findByRole('searchbox', { name: 'Find a System or Module to craft' })
+      await screen.findByRole('searchbox', { name: 'Find a Chassis, System or Module to craft' })
     ).toBeTruthy()
   })
 

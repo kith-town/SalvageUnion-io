@@ -5,7 +5,7 @@
  * crawler's shared scrap pool:
  *
  * - Upkeep (p.218): the tier's `upkeepCost` in Scrap of the crawler's Tech
- *   Level per Downtime. Paid Upkeep credits the Upgrade Pool in full. Failing
+ *   Level per Downtime. Upkeep paid in full credits the Upgrade Pool. Failing
  *   to pay triggers a d20 roll on the Crawler Deterioration Table (p.219).
  * - Deterioration Table (p.219): 20 nothing; 11-19 lose 5 SP; 6-10 the player
  *   CHOOSES a Bay to damage; 2-5 a random Bay is damaged; 1 both (5 SP + a
@@ -17,9 +17,8 @@
  * - Trading Scrap (p.223): each piece of Scrap is worth its Tech Level and
  *   trades at fixed, exact-value rates (4× T1 → 1× T4; 3× T2 → 2× T3, …).
  *   A Damaged Trading Bay blocks Scrap trading and the availability roll.
- * - Trading Bay Table (p.223): d20 — 20 a Chassis; 11-19 a System AND a
- *   Module; 6-10 a System; 2-5 a Module; 1 nothing. Wares are always one Tech
- *   Level above the crawler's.
+ * - What the Trading Bay sells is `tradingBay.ts`.
+ * - Restoring SP (p.220): 1 Scrap of the crawler's Tech Level or higher each.
  *
  * Every 'Scrap of its Tech Level or higher' payment (Upkeep, bay repair, mech
  * repair) follows one policy: draw from the lowest qualifying bucket upward,
@@ -38,13 +37,14 @@
 import type { Crawler, ScrapPool } from 'game-domain/schemas/crawler'
 import type { Roll } from 'salvageunion-reference/rules'
 import {
+  crawlerMaxSP,
   crawlerTypeDowntimeUpgradeBonus,
   crawlerUpkeepCost,
   isNumericTechLevel,
   NUMERIC_TECH_LEVELS,
-  nextTierUpgradeCost
+  nextTierUpgradeCost,
+  resolvePoolStart
 } from 'salvageunion-reference/rules'
-import { libRulesCopy } from '../../messages/lib-rules'
 import { addToScrapPool, scrapPoolBucket } from '../cargo/cargoTransfer'
 
 // ---------------------------------------------------------------------------
@@ -126,6 +126,11 @@ export function drawFromPool(
   return { pool: next, draws }
 }
 
+/** A draw's Scrap back in the pool as it is now, in the buckets it came from. */
+export function refundDraws(pool: ScrapPool, draws: readonly PoolDraw[]): ScrapPool {
+  return draws.reduce((next, { tl, count }) => addToScrapPool(next, tl, count), pool)
+}
+
 // ---------------------------------------------------------------------------
 // Upkeep (p.218)
 // ---------------------------------------------------------------------------
@@ -141,7 +146,7 @@ export type UpkeepPayment = {
   drawn: number
   /** Free Scrap the crawler type adds each Downtime (Engineering +2, p.216). */
   freeCredit: number
-  /** Scrap credited to the Upgrade Pool: what was drawn plus the free Scrap. */
+  /** Scrap credited to the Upgrade Pool: the Upkeep, when paid in full, plus the free Scrap. */
   upgradeCredit: number
   /** What the pool could not cover (0 = paid in full); advisory. */
   short: number
@@ -168,24 +173,24 @@ export function upkeepShortfall(pool: ScrapPool, crawlerTl: number, typeRef?: st
 
 /**
  * Pay Upkeep: draw the tier's Upkeep (crawler TL or higher, less the type's
- * reduction) from the pool and credit what was drawn to the Upgrade Pool
- * (p.218), plus the type's free Scrap for the Downtime (p.216). A short pool
- * spends what it has, credits only that, and names the rest in `short`
- * (advisory: the payment still lands); the caller still offers Deterioration.
+ * reduction) from the pool and credit it to the Upgrade Pool (p.218), plus the
+ * type's free Scrap for the Downtime (p.216). A short pool spends what it has
+ * and names the rest in `short` (advisory: the payment still lands), but
+ * credits nothing: the Deterioration roll it still owes brings the free Scrap.
  */
 export function payUpkeep(pool: ScrapPool, crawlerTl: number, typeRef?: string): UpkeepPayment {
   const cost = crawlerUpkeepCost(crawlerTl, typeRef)
   const short = poolShortfall(pool, crawlerTl, cost)
   const paid = drawFromPool(pool, crawlerTl, cost, { partial: true })
   const drawn = cost - short
-  const freeCredit = crawlerTypeDowntimeUpgradeBonus(typeRef)
+  const freeCredit = short > 0 ? 0 : crawlerTypeDowntimeUpgradeBonus(typeRef)
   return {
     pool: paid.pool,
     draws: paid.draws,
     cost,
     drawn,
     freeCredit,
-    upgradeCredit: drawn + freeCredit,
+    upgradeCredit: short > 0 ? 0 : drawn + freeCredit,
     short
   }
 }
@@ -295,6 +300,68 @@ export function performDeterioration({
   }
 }
 
+/** Unpaid Upkeep on one crawler: what the roll came to, and the patch that applies it. */
+export type DeteriorationResult = {
+  effect: DeteriorationEffect
+  /** The bay the random pick damages, by slug; null when the row picks none. */
+  bayRef: string | null
+  patch: Partial<Pick<Crawler, 'currentSP' | 'crawlerBays' | 'upgradePool'>>
+}
+
+/**
+ * Roll the Crawler Deterioration Table for `crawler`: the SP loss and the
+ * "chosen at random" Bay as one patch, so neither half lands alone. The 6-10
+ * row's Bay is the player's to pick, so it patches nothing (ADR-007).
+ * The type's free Scrap for the Downtime (Engineering, p.216) comes with it:
+ * a short payment leaves it to this roll, so it is credited once.
+ */
+export function deteriorate(crawler: Crawler, roll: Roll): DeteriorationResult {
+  const bays = crawler.crawlerBays ?? []
+  // Lost from the stored SP, not the clamped display (`resolvePoolStart`).
+  const currentSP = resolvePoolStart(crawler.currentSP, crawlerMaxSP(crawler))
+  const effect = performDeterioration({ currentSP, bayCount: bays.length, roll })
+  const free = crawlerTypeDowntimeUpgradeBonus(crawler.type)
+  const entry = effect.randomBayIndex === null ? undefined : bays[effect.randomBayIndex]
+  return {
+    effect,
+    bayRef: entry?.bayRef ?? null,
+    patch: {
+      ...(effect.spLoss > 0 ? { currentSP: effect.nextSP } : {}),
+      ...(entry ? { crawlerBays: withBayDamaged(bays, effect.randomBayIndex ?? -1) } : {}),
+      ...(free > 0 ? { upgradePool: (crawler.upgradePool ?? 0) + free } : {})
+    }
+  }
+}
+
+/** The bays with the one at `index` Damaged. */
+export function withBayDamaged<T extends { condition?: 'intact' | 'damaged' | undefined }>(
+  bays: readonly T[],
+  index: number
+): T[] {
+  return bays.map((bay, i) => (i === index ? { ...bay, condition: 'damaged' as const } : bay))
+}
+
+// ---------------------------------------------------------------------------
+// Restoring the crawler (p.220)
+// ---------------------------------------------------------------------------
+
+/**
+ * Restore `amount` SP for 1 Scrap of the crawler's Tech Level or higher each
+ * (p.220), or null when the pool or the SP missing does not cover it.
+ */
+export function restoreSpPatch(
+  crawler: Crawler,
+  amount: number
+): { patch: Pick<Crawler, 'scrapPool' | 'currentSP'>; draws: PoolDraw[] } | null {
+  const max = crawlerMaxSP(crawler)
+  const now = resolvePoolStart(crawler.currentSP, max)
+  if (amount <= 0 || now + amount > max) return null
+  const paid = drawFromPool(crawler.scrapPool ?? {}, crawler.techLevel, amount)
+  return paid === null
+    ? null
+    : { patch: { scrapPool: paid.pool, currentSP: now + amount }, draws: paid.draws }
+}
+
 // ---------------------------------------------------------------------------
 // Upgrading the crawler (p.218-219)
 // ---------------------------------------------------------------------------
@@ -328,6 +395,25 @@ export function crawlerUpgradeQuote(
     cost,
     affordable: upgradePool >= cost,
     remainingPool: Math.max(0, upgradePool - cost)
+  }
+}
+
+/**
+ * The upgrade as one patch: the next Tech Level, its cost off the Upgrade
+ * Pool, and every damaged Bay repaired (p.219). Null while the pool is short.
+ */
+export function upgradePatch(
+  crawler: Pick<Crawler, 'techLevel' | 'upgradePool' | 'crawlerBays'>
+): Partial<Pick<Crawler, 'techLevel' | 'upgradePool' | 'crawlerBays'>> | null {
+  const quote = crawlerUpgradeQuote(crawler.techLevel, crawler.upgradePool ?? 0)
+  if (!quote?.affordable) return null
+  const bays = crawler.crawlerBays ?? []
+  return {
+    techLevel: quote.toTl,
+    upgradePool: quote.remainingPool,
+    ...(bays.some(bay => (bay.condition ?? 'intact') === 'damaged')
+      ? { crawlerBays: bays.map(bay => ({ ...bay, condition: 'intact' as const })) }
+      : {})
   }
 }
 
@@ -376,66 +462,6 @@ export function convertScrap(
   if (scrapPoolBucket(pool, fromTl) < fromCount) return null
   const next = addToScrapPool(addToScrapPool(pool, fromTl, -fromCount), toTl, toCount)
   return { pool: next, toCount }
-}
-
-// ---------------------------------------------------------------------------
-// Trading Bay Table — Downtime availability roll (p.223)
-// ---------------------------------------------------------------------------
-
-export type TradingAvailability =
-  | 'chassis' // 20
-  | 'system-and-module' // 11-19
-  | 'system' // 6-10
-  | 'module' // 2-5
-  | 'nothing' // 1
-
-/** Display text per band — mirrors the SRD Trading Bay Table (p.223). */
-export const TRADING_AVAILABILITY_LABEL: Record<TradingAvailability, string> = {
-  chassis: libRulesCopy('tradeChassis'),
-  'system-and-module': libRulesCopy('tradeSystemAndModule'),
-  system: libRulesCopy('tradeSystem'),
-  module: libRulesCopy('tradeModule'),
-  nothing: libRulesCopy('tradeNothing')
-}
-
-/** Maps a Trading Bay Table d20 roll to its availability band (p.223). */
-export function tradingAvailability(roll: number): TradingAvailability {
-  if (roll <= 1) return 'nothing'
-  if (roll <= 5) return 'module'
-  if (roll <= 10) return 'system'
-  if (roll <= 19) return 'system-and-module'
-  return 'chassis'
-}
-
-/**
- * Wares for trade are always ONE Tech Level above the crawler's (p.223),
- * capped at Tech 6 (the highest tech level that exists).
- */
-export function tradingSourceTl(crawlerTl: number): number {
-  return Math.min(crawlerTl + 1, 6)
-}
-
-export type TradingRollResult = {
-  roll: number
-  availability: TradingAvailability
-  /** The Tech Level of whatever is available (crawler TL + 1, capped). */
-  sourceTl: number
-}
-
-/** Roll the Trading Bay Table for this Downtime (once per Downtime, p.223). */
-export function performTradingRoll({
-  crawlerTl,
-  roll
-}: {
-  crawlerTl: number
-  roll: Roll
-}): TradingRollResult {
-  const tableRoll = roll(20)
-  return {
-    roll: tableRoll,
-    availability: tradingAvailability(tableRoll),
-    sourceTl: tradingSourceTl(crawlerTl)
-  }
 }
 
 // ---------------------------------------------------------------------------

@@ -78,6 +78,18 @@ export function liveSheetFor(did: string): ChangeMeta {
 }
 
 /**
+ * A removed part put into the Mech's Cargo from its toast ("Store it"): a hand
+ * edit said apart, so the Change Log knows the removal it follows (`heldByLater`).
+ */
+export const SHEET_STORED: ChangeMeta = { kind: 'manual', source: 'live-sheet-stored' }
+
+/**
+ * A part fitted from the crawler's Storage Bay, or sent back there: one change
+ * in two logs, so neither half is ever taken back alone (`useSheetUndo`).
+ */
+export const SHEET_FITTED: ChangeMeta = { kind: 'manual', source: 'live-sheet-fitted' }
+
+/**
  * A sheet's Undo taking one change back (r4 E2, E3), from the Change Log's
  * button, Ctrl+Z or "Undo last change": a hand edit whose `source` names the
  * change it reverses (`live-sheet-undo:<change id>`), so the log can say that

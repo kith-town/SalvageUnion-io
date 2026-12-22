@@ -33,6 +33,7 @@ import { playCopy } from '../messages/play'
 import { momentCopy } from '../messages/play-moment'
 import type { TableBeat } from './moment.model'
 import { momentOf, tableBeat } from './moment.model'
+import { PartLossAsk } from './PartLossAsk'
 import { PlayActionEntry } from './PlayActionEntry'
 import { PlayActionsList, PlayActionsTools } from './PlayActionsList'
 import { PlayDowntimeColumn } from './PlayDowntimeColumn'
@@ -68,7 +69,17 @@ export function PlayActionsColumn({
   const heat = useHeatCheckDue(actions, play.situation === 'boarded', onShow)
   const beat = usePlayBeat(actions, heat)
   const again = useAgain(play.target.pilotId, actions.doneKey)
-  if (play.situation === 'downtime') return <PlayDowntimeColumn play={play} actions={actions} />
+  // Owed until it is answered, a Downtime begun meanwhile or not.
+  const lossAsk = actions.mech !== null && (
+    <PartLossAsk mech={actions.mech} store={actions.store} canWrite={play.canWrite} />
+  )
+  if (play.situation === 'downtime')
+    return (
+      <>
+        {lossAsk}
+        <PlayDowntimeColumn play={play} actions={actions} />
+      </>
+    )
   // With no beat of your own, what the Mediator put on the table (ADR-068
   // §4), else the beat another seat has in play (§3).
   const spot = beat.entry === null ? (play.scene.onTable ?? null) : null
@@ -122,6 +133,7 @@ export function PlayActionsColumn({
   )
   return (
     <>
+      {lossAsk}
       <PlayScene scene={play.scene} />
       {/* One wrapper either way, so the list never remounts as a beat opens. */}
       <div className={split ? 'su-play-moment-split' : 'su-play-moment-stack'}>

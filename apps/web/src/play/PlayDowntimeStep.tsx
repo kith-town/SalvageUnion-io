@@ -1,4 +1,3 @@
-import { crawlerTechLevelOf } from 'game-domain/crawlerLevel'
 /**
  * PlayDowntimeStep — the current Downtime step as one level-1 box (play.md §6): the step's name, who moves the table on, and exactly what
  * the step will apply (`playDowntime.model.ts`), each line untickable
@@ -39,32 +38,27 @@ import { crawlerTechLevelOf } from 'game-domain/crawlerLevel'
 import {
   downtimeMechPatch,
   downtimePilotPatch,
+  EQUIPMENT_STEP_NAME,
   isSeatFreeStep,
-  isTallyStep
+  isTallyStep,
+  isUpkeepStep,
+  UPKEEP_STEP_NAME
 } from 'game-domain/rules/downtime'
-import { lazy, Suspense, useId, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { RefObjectGuideStep } from 'salvageunion-reference'
 import { ConfirmDialog } from '../components/app'
-import {
-  Badge,
-  Button,
-  Checkbox,
-  Content,
-  capsLabel,
-  cn,
-  SELECT_DIM,
-  Stat,
-  TitledBox,
-  toast
-} from '../components/index'
+import { Badge, Button, Content, capsLabel, TitledBox, toast } from '../components/index'
 import { rollD20 } from '../lib/dice'
-import { runWrite } from '../lib/runWrite'
+import { loadoutTurn, pilotTurn, stepInTurn } from '../lib/writeInTurn'
 import { componentsCopy } from '../messages/components'
 import { playCopy } from '../messages/play'
 import { playDowntimeCopy } from '../messages/play-downtime'
-import { PLAY_UNDO } from '../replica/provenance'
+import { restoreTechLevel } from './chassisRepair.model'
 import { DowntimeStepNav } from './DowntimeStepNav'
 import { DOWNTIME_FORWARD } from './downtimeRulings.model'
+import { mechTakeBack, pilotTakeBack, takeStepBack } from './downtimeUndo.model'
+import { PlayChassisRepair } from './PlayChassisRepair'
+import { PlanLineItem } from './PlayDowntimeLine'
 import type { PlanChip, PlanLine } from './playDowntime.model'
 import {
   carriedScrap,
@@ -77,10 +71,12 @@ import {
   skippedSteps,
   stepNames,
   stepPlan,
-  stepsFor
+  stepsFor,
+  untickedLines
 } from './playDowntime.model'
 import { processDowntimeNanites } from './playNanites.model'
 import { recordPlayChange } from './playRolls.model'
+import type { Settling } from './playUpkeep.model'
 import { payDowntimeUpkeep } from './playUpkeep.model'
 import type { Play } from './situation.model'
 import { makeCrawlerHref } from './units.model'
@@ -91,14 +87,15 @@ const TradeStepBay = lazy(() =>
   import('./PlayDowntimeCraftTrade').then(m => ({ default: m.TradeStepBay }))
 )
 
-/** A line's title is a caps label; its weight is the `strong`'s. */
-const LINE_LABEL = cn('su-play-dt-line__label', capsLabel({ weight: 'inherit' }))
+/** The Upkeep step's upgrade, repairs and Deterioration, loaded the same way. */
+const PlayCrawlerWorks = lazy(() =>
+  import('./PlayCrawlerWorks').then(m => ({ default: m.PlayCrawlerWorks }))
+)
 
-/** Each field a patch writes, as the unit held it before: what its Undo writes back. */
-function priorOf(unit: object, patch: object): Record<string, unknown> {
-  const was = unit as Record<string, unknown>
-  return Object.fromEntries(Object.keys(patch).map(field => [field, was[field]]))
-}
+/** The equipment step's press, loaded the same way. */
+const PlayDowntimeEquipment = lazy(() =>
+  import('./PlayDowntimeEquipment').then(m => ({ default: m.PlayDowntimeEquipment }))
+)
 
 /** The caption over the step's quoted text where the step's own line says otherwise (r6 D7). */
 const GENERAL_RULE = capsLabel()
@@ -111,6 +108,8 @@ type PlayDowntimeStepProps = {
   stepCount: number
   /** Every step of the Downtime, for End Downtime's list of the skipped ones. */
   steps: readonly RefObjectGuideStep[]
+  /** Opens the pilot's equipment picker (Obtain Pilot Equipment). */
+  onChooseEquipment: () => void
 }
 
 export function PlayDowntimeStep({
@@ -119,13 +118,14 @@ export function PlayDowntimeStep({
   step,
   stepIndex,
   stepCount,
-  steps
+  steps,
+  onChooseEquipment
 }: PlayDowntimeStepProps) {
   const { downtime } = play
   const inGame = play.target.gameId !== null
   const { pilot, mech, crawler, store } = actions
   const canPay = !downtime.locked
-  const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set())
+  const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set())
   const [claimedHere, setClaimedHere] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   // The changes this step made, as they read when it applied them.
@@ -137,9 +137,14 @@ export function PlayDowntimeStep({
     mech,
     crawler,
     pilotCrawlerTl: actions.crawlerTechLevel,
-    upkeep: { spent: downtime.downtime.upkeepSpent, canPay }
+    upkeep: {
+      spent: downtime.downtime.upkeepSpent,
+      canPay,
+      deteriorated: downtime.downtime.deteriorated
+    }
   }
   const plan = stepPlan(planInput)
+  const unticked = untickedLines(plan, toggled)
   const applicable = plan.filter(line => line.skippable)
   // Why a hurt pilot cannot heal, said first, with its page (r6 D7).
   const lead = restoreLead(planInput)
@@ -180,10 +185,14 @@ export function PlayDowntimeStep({
         ...(again !== null && (canHealAgain || !again.skippable) ? [again] : [])
       ]
     : plan
-  const off = !play.canWrite
+  // Taking the step, one way or the other: a second press waits for the answer.
+  const [taking, setTaking] = useState(false)
+  const off = !play.canWrite || taking
   // Solo, the way on applies what the step proposes; skipping is the small link (r7 D1).
   const pending = !inGame && !claimed && applicable.length > 0 && !canMove
-  const forwardApplies = pending && DOWNTIME_FORWARD === 'apply'
+  // With every line left off the way on takes nothing, so the step stays open to come back to.
+  const noneTicked = applicable.every(line => unticked.has(line.key))
+  const forwardApplies = pending && DOWNTIME_FORWARD === 'apply' && !noneTicked
   const forward = !pending
     ? undefined
     : forwardApplies
@@ -191,6 +200,7 @@ export function PlayDowntimeStep({
       : playDowntimeCopy('skipStepN', { n: stepIndex + 1 })
   // End Downtime with steps walked past unapplied asks first (r4 A6), as
   // leaving mid-way does (`useSituationMoves`).
+  const bayOwed = canPay && downtime.downtime.bayOwed === true
   const [ending, setEnding] = useState<readonly number[] | null>(null)
   function end() {
     const skipped = skippedSteps({
@@ -204,22 +214,21 @@ export function PlayDowntimeStep({
       pilotCrawlerTl: actions.crawlerTechLevel,
       upkeep: { spent: downtime.downtime.upkeepSpent, canPay }
     })
-    if (pilot === null || skipped.length === 0) play.endDowntime()
+    if (!bayOwed && (pilot === null || skipped.length === 0)) play.endDowntime()
     else setEnding(skipped)
   }
 
   function toggle(key: string) {
-    const next = new Set(unticked)
+    const next = new Set(toggled)
     if (next.has(key)) next.delete(key)
     else next.add(key)
-    setUnticked(next)
+    setToggled(next)
   }
 
   /**
    * Take the step for this pilot, with what it applies to them and their
    * mech (one batch). False when it was already done (another tab, before a
-   * reload, before a Back) or the write was refused: apply nothing
-   * more.
+   * reload, before a Back) or the write was refused: apply nothing more.
    */
   async function take(
     pilotPatch: Record<string, unknown>,
@@ -232,20 +241,25 @@ export function PlayDowntimeStep({
     return ok
   }
 
-  /** Skip the step, or mark one with nothing to apply done: the step op, applying nothing. */
-  async function skip() {
-    await take({})
+  const once = (press: () => Promise<boolean>) => {
+    setTaking(true)
+    return press().finally(() => setTaking(false))
   }
+
+  /** Skip the step, or mark one with nothing to apply done: the step op, applying nothing. */
+  const skip = () => once(() => take({}))
 
   /** The Med Bay's healing, for a Restore taken before there was one: its own op, once. */
   async function healAgain() {
-    if (pilot === null || downtime.healAgain === null) return
-    const fresh = store.get('pilot', pilot.id) ?? pilot
-    const patch = healAgainPatch(fresh, crawler, actions.crawlerTechLevel)
-    const ok = await downtime.healAgain(stepIndex, patch)
+    const { healAgain: heal } = downtime
+    if (pilot === null || heal === null) return
+    const ok = await inPilotTurn(() => {
+      const now = store.get('pilot', pilot.id) ?? pilot
+      return heal(stepIndex, healAgainPatch(now, crawler, actions.crawlerTechLevel))
+    })
     setHealedAgain(true)
-    if (ok) recordPlayChange(`${step.name} · ${fresh.name}`)
-    setNote(playCopy(ok ? 'appliedTo' : 'stepAlreadyDone', { what: fresh.name }))
+    if (ok) recordPlayChange(`${step.name} · ${pilot.name}`)
+    setNote(playCopy(ok ? 'appliedTo' : 'stepAlreadyDone', { what: pilot.name }))
   }
 
   /** Move the carried Scrap into the crawler; the room takes the step with it. */
@@ -265,12 +279,30 @@ export function PlayDowntimeStep({
     setMoved({ chips: carried.chips, crawler: crawler.name })
   }
 
-  /** Pay this Downtime's Upkeep (`payDowntimeUpkeep`). */
-  function payTheUpkeep(): Promise<string | null> {
-    return payDowntimeUpkeep({ crawler, store, claim: downtime.claim })
+  /** Pay the step's Upkeep and process its Nanites, those ticked: what came of them, and whether all settled. */
+  async function settleClaims(): Promise<Settling> {
+    const ticked = (key: string) =>
+      plan.some(l => l.key === key && l.skippable && !unticked.has(l.key))
+    const { runId = '' } = downtime.downtime
+    const works = { crawler, store, claim: downtime.claim }
+    const answers = [
+      ...(ticked('upkeep') ? [await payDowntimeUpkeep(works)] : []),
+      ...(ticked('nanites')
+        ? [await processDowntimeNanites({ ...works, rollD20, label: step.name, runId })]
+        : [])
+    ]
+    const said = answers.flatMap(answer => answer.said ?? []).join(' ')
+    return { said: said || null, settled: answers.every(answer => answer.settled) }
   }
 
-  async function apply(): Promise<boolean> {
+  /** Once the pilot's marks and injuries on their way have landed; the next wait for it. */
+  const inPilotTurn = <T,>(write: () => Promise<T>) =>
+    pilot ? stepInTurn(pilotTurn(pilot.id), write) : write()
+  /** And once the marks on the mech's parts have: Restore writes them whole. */
+  const inMechTurn = <T,>(write: () => Promise<T>) =>
+    mech ? stepInTurn(loadoutTurn(mech.id), write) : write()
+  const apply = () => once(() => inPilotTurn(() => inMechTurn(applyNow)))
+  async function applyNow(): Promise<boolean> {
     const steps = stepsFor(plan, unticked)
     const applied: string[] = []
     const freshPilot = pilot ? (store.get('pilot', pilot.id) ?? pilot) : null
@@ -282,7 +314,7 @@ export function PlayDowntimeStep({
       ? downtimeMechPatch(
           freshMech,
           freshPilot?.abilities,
-          crawlerTechLevelOf(crawler),
+          restoreTechLevel(crawler, actions.crawlerTechLevel),
           steps,
           mechBayOf(crawler)
         )
@@ -291,34 +323,30 @@ export function PlayDowntimeStep({
       freshMech && Object.keys(mechPatch).length > 0
         ? { id: freshMech.id, patch: mechPatch }
         : undefined
-    if (!(await take(pilotPatch, mechShare))) return false
+    // The crawler's part first: one that did not go leaves the step to take again.
+    const crawlerPart = await settleClaims()
+    if (!crawlerPart.settled) {
+      setNote(crawlerPart.said)
+      return false
+    }
+    if (!(await take(pilotPatch, mechShare))) {
+      if (crawlerPart.said) setNote(`${crawlerPart.said} ${playCopy('stepAlreadyDone')}`)
+      return false
+    }
     // What it changed says itself with Undo, as every change of a live number does (r7 D1).
     offerUndo(
-      freshPilot && { id: freshPilot.id, prior: priorOf(freshPilot, pilotPatch) },
-      freshMech && mechShare ? { id: freshMech.id, prior: priorOf(freshMech, mechPatch) } : null
+      freshPilot && pilotTakeBack(freshPilot, pilotPatch),
+      freshMech && mechTakeBack(freshMech, mechPatch)
     )
     setApplied(plan.filter(l => l.steps.length > 0 && l.skippable && !unticked.has(l.key)))
     if (freshMech && mechShare) applied.push(freshMech.name)
     if (freshPilot && Object.keys(pilotPatch).length > 0) applied.push(freshPilot.name)
     // What was applied lands on the Feed as a change (play.md §8).
     if (applied.length > 0) recordPlayChange(`${step.name} · ${applied.join(', ')}`)
-    const upkeep = plan.find(l => l.key === 'upkeep' && l.skippable && !unticked.has(l.key))
-    const paid = upkeep ? await payTheUpkeep() : null
-    const nanites = plan.find(l => l.key === 'nanites' && l.skippable && !unticked.has(l.key))
-    const processed = nanites
-      ? await processDowntimeNanites({
-          crawler,
-          store,
-          rollD20,
-          label: step.name,
-          claim: downtime.claim
-        })
-      : null
     setNote(
       [
         applied.length > 0 ? playCopy('appliedTo', { what: applied.join(' and ') }) : null,
-        paid,
-        processed
+        crawlerPart.said
       ]
         .filter(Boolean)
         .join(' ') || playCopy('nothingToApply')
@@ -326,21 +354,18 @@ export function PlayDowntimeStep({
     return true
   }
 
-  /** The step's Undo: each field it wrote on the pilot and the mech, back as it was. */
+  /** The step's Undo: what it did to the pilot and the mech taken back. */
   function offerUndo(
-    onPilot: { id: string; prior: Record<string, unknown> } | null,
-    onMech: { id: string; prior: Record<string, unknown> } | null
+    pilotBack: ReturnType<typeof pilotTakeBack>,
+    mechBack: ReturnType<typeof mechTakeBack>
   ) {
-    const pilotBack = onPilot && Object.keys(onPilot.prior).length > 0 ? onPilot : null
-    if (pilotBack === null && onMech === null) return
+    if (pilotBack === null && mechBack === null) return
     toast(playDowntimeCopy('stepApplied', { step: step.name }), {
       id: `downtime-step:${stepIndex}`,
       action: {
         label: componentsCopy('undo'),
         onClick: () => {
-          if (pilotBack)
-            runWrite(() => store.update('pilot', pilotBack.id, pilotBack.prior, PLAY_UNDO))
-          if (onMech) runWrite(() => store.update('mech', onMech.id, onMech.prior, PLAY_UNDO))
+          takeStepBack(store, pilotBack, mechBack)
           recordPlayChange(playDowntimeCopy('stepUndone', { step: step.name }))
         }
       }
@@ -354,7 +379,7 @@ export function PlayDowntimeStep({
 
   /** Solo "Skip this step": taken with nothing applied, then on to the next. */
   async function skipAndGoOn() {
-    if (await take({})) downtime.advance()
+    if (await skip()) downtime.advance()
   }
 
   const chip = inGame ? (
@@ -453,6 +478,27 @@ export function PlayDowntimeStep({
           <Content body={step.content} grouped />
         </>
       ) : null}
+      {claimed && <PlayChassisRepair input={planInput} store={store} canWrite={play.canWrite} />}
+      {step.name === EQUIPMENT_STEP_NAME && pilot !== null && crawler !== null && (
+        <Suspense fallback={null}>
+          <PlayDowntimeEquipment
+            crawler={crawler}
+            onChoose={onChooseEquipment}
+            canWrite={play.canWrite}
+          />
+        </Suspense>
+      )}
+      {isUpkeepStep(stepIndex) && canPay && crawler !== null && (
+        <Suspense fallback={null}>
+          <PlayCrawlerWorks
+            crawler={crawler}
+            store={store}
+            rollFor={actions.rollFor}
+            downtime={downtime}
+            canWrite={play.canWrite}
+          />
+        </Suspense>
+      )}
       {note && (
         <p className="su-play-resolve__note" aria-live="polite">
           {note}
@@ -488,12 +534,17 @@ export function PlayDowntimeStep({
           <Button size="compact" variant="ghost" onClick={() => void skipAndGoOn()} disabled={off}>
             {playDowntimeCopy('skipThisStep')}
           </Button>
-        ) : applicable.length > 0 ? (
+        ) : applicable.length > 0 && (inGame || DOWNTIME_FORWARD !== 'apply') ? (
           <>
             <Button size="compact" onClick={() => void skip()} disabled={off}>
               {playCopy('skip')}
             </Button>
-            <Button size="compact" variant="primary" onClick={() => void apply()} disabled={off}>
+            <Button
+              size="compact"
+              variant="primary"
+              onClick={() => void apply()}
+              disabled={off || noneTicked}
+            >
               {playCopy('applyMarkDone')}
             </Button>
           </>
@@ -521,7 +572,18 @@ export function PlayDowntimeStep({
           if (!open) setEnding(null)
         }}
         title={playCopy('endDowntime2')}
-        body={playCopy('endDowntimeSkipped', { steps: stepNames(steps, ending ?? []) })}
+        body={
+          <>
+            {(ending ?? []).length > 0 && (
+              <span>
+                {playCopy('endDowntimeSkipped', { steps: stepNames(steps, ending ?? []) })}
+              </span>
+            )}
+            {bayOwed && (
+              <span>{playDowntimeCopy('bayStillOwed', { upkeepStepName: UPKEEP_STEP_NAME })}</span>
+            )}
+          </>
+        }
         confirmLabel={playCopy('endAnyway')}
         cancelLabel={playCopy('goBack')}
         onConfirm={() => {
@@ -530,58 +592,5 @@ export function PlayDowntimeStep({
         }}
       />
     </TitledBox>
-  )
-}
-
-function PlanLineItem({
-  line,
-  ticked,
-  onToggle,
-  disabled,
-  crawlerHref
-}: {
-  line: PlanLine
-  ticked: boolean
-  onToggle: () => void
-  disabled: boolean
-  /** Solo, where a line that needs a Union Crawler links to making one. */
-  crawlerHref: string | null
-}) {
-  const id = useId()
-  return (
-    // An unticked line wears select mode's one dim (hard rule R15).
-    <li className={cn('su-play-dt-line', line.skippable && !ticked && SELECT_DIM)}>
-      {line.skippable ? (
-        // The check is named by the title beside it, never a hand-rolled <label> (R16).
-        <span className={LINE_LABEL}>
-          <Checkbox
-            id={id}
-            checked={ticked}
-            onChange={onToggle}
-            disabled={disabled}
-            aria-labelledby={`${id}-title`}
-            hitArea
-          />
-          <strong id={`${id}-title`}>{line.title}</strong>
-        </span>
-      ) : (
-        <strong className={LINE_LABEL}>{line.title}</strong>
-      )}
-      {line.blocked ? (
-        <span className="su-play-act__need">{line.blocked}</span>
-      ) : (
-        <span className="su-play-dt-line__chips">
-          {line.chips.map(chip => (
-            <Stat key={chip.label} size="mini" label={chip.label} value={chip.value} />
-          ))}
-        </span>
-      )}
-      {line.note && <span className="su-play-act__need">{line.note}</span>}
-      {line.needsCrawler && crawlerHref !== null && (
-        <Button size="mini" href={crawlerHref}>
-          {playCopy('makeAUnionCrawler')}
-        </Button>
-      )}
-    </li>
   )
 }

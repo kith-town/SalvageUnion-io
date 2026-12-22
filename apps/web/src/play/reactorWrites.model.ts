@@ -15,8 +15,10 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import type { HeatCheckEffect, Roll } from 'salvageunion-reference/rules'
 import { mechPush, pilotOverloadPatch } from '../lib/rules/actionPatches'
 import { runWrite } from '../lib/runWrite'
+import { pilotTurn, writeInTurn } from '../lib/writeInTurn'
 import { playCopy } from '../messages/play'
 import { PLAY_TXN } from '../replica/provenance'
+import { noteLoss, overloadLoss } from './partLoss.model'
 import type { PlayStore } from './play.model'
 import { recordPlayChange } from './playRolls.model'
 
@@ -31,8 +33,13 @@ export type Pushed = NonNullable<ReturnType<typeof mechPush>>
 /** A Bio-Chassis overload's harm to the pilot aboard, written to the pilot. */
 export function hurtPilot(store: Store, { pilot, crawler }: Crew, effect: HeatCheckEffect): void {
   if (pilot === null) return
-  const patch = pilotOverloadPatch(store.get('pilot', pilot.id) ?? pilot, crawler, effect)
-  if (patch !== null) runWrite(() => store.update('pilot', pilot.id, patch, PLAY_TXN))
+  // In turn with the injuries the sheet and the Injury roll write.
+  runWrite(() =>
+    writeInTurn(pilotTurn(pilot.id), async () => {
+      const patch = pilotOverloadPatch(store.get('pilot', pilot.id) ?? pilot, crawler, effect)
+      if (patch !== null) await store.update('pilot', pilot.id, patch, PLAY_TXN)
+    })
+  )
 }
 
 /**
@@ -59,6 +66,7 @@ export function pushMech(
     () => {
       hurtPilot(store, { pilot, crawler }, pushed.effect)
       if (pushed.effect.shutdown) noteShutdown(mech.name)
+      noteLoss(mech.id, overloadLoss(pushed.effect))
       onApplied(pushed)
     }
   )

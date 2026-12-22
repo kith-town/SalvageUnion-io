@@ -82,8 +82,8 @@ export function usePlayUnits(play: Play): PlayUnits {
   // The mech: boarded, else assigned (`mech-to-pilot`), else none.
   const assignedId = linked('mech-to-pilot', l => l.to.id === target.pilotId)?.from.id ?? null
   const mechId = play.boardedMechId ?? assignedId
-  const pilotAbilities =
-    target.pilotId === null ? undefined : store.get('pilot', target.pilotId)?.abilities
+  const pilot = target.pilotId === null ? null : store.get('pilot', target.pilotId)
+  const pilotAbilities = pilot?.abilities
   const heldMech = mechId === null ? null : store.get('mech', mechId)
   const mech = heldMech ?? (mechId === null ? null : listed(listing?.mechs, 'mech', mechId))
 
@@ -141,7 +141,8 @@ export function usePlayUnits(play: Play): PlayUnits {
                     mech,
                     pilotAbilities,
                     crawler,
-                    play.downtime.downtime.stepIndex
+                    play.downtime.downtime.stepIndex,
+                    pilot?.crawlerLevel
                   )
                 : {},
             held: heldMech !== null

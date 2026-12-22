@@ -46,7 +46,7 @@ import {
 import type { CrewAssignment } from '../../lib/npcs/npcModel'
 import { assignmentFor } from '../../lib/npcs/npcModel'
 import { crawlerTypeArt } from '../../lib/photos/defaultArt'
-import { upkeepOwed } from '../../lib/rules/crawlerEconomy'
+import { bayGate, upkeepOwed } from '../../lib/rules/crawlerEconomy'
 import { resolveCrawlerSystem } from '../../lib/rules/crawlerItems'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
@@ -61,6 +61,7 @@ import { BayCraft } from './BayCraft'
 import { BayControls, BayDetail } from './BayRow'
 import { LeadCell } from './bayLead'
 import { leadOf } from './bayLead.model'
+import { CrawlerAtZero } from './CrawlerAtZero'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
 import { itemFact } from './itemFact.model'
 import { ScrapBoard } from './ScrapBoard'
@@ -148,6 +149,8 @@ export function CrawlerDash({
   const gauges = vitals.filter(vital => vital.max !== undefined)
   const upkeep = vitals.find(vital => vital.key === 'upkeep')
 
+  // A Damaged Armament Bay's weapons cannot be used: they say so too.
+  const disarmed = bayGate(crawler, 'armament-bay').damaged
   const weapons: LedgerRow[] = crawler.systems.map(slug => {
     const system = resolveCrawlerSystem(slug)
     const model = system ? toEntityModel(system) : undefined
@@ -155,6 +158,9 @@ export function CrawlerDash({
       id: slug,
       name: model?.title ?? slug,
       entityRef: model?.ref,
+      stamp: disarmed ? (
+        <Stat size="mini" label={buildSheetCopy('damaged')} state="critical" />
+      ) : undefined,
       controls: edit ? (
         <SheetRemoveButton name={model?.title ?? slug} onRemove={() => edit.removeWeapon(slug)} />
       ) : undefined,
@@ -362,6 +368,7 @@ export function CrawlerDash({
         }
         aside={weapons.length + abilities.length > 0 ? aside : undefined}
       />
+      <CrawlerAtZero crawler={crawler} />
       {tab === 'log' ? null : tab === 'story' ? (
         <DashStory
           picture={

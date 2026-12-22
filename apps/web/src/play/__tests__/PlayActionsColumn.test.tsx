@@ -372,7 +372,7 @@ describe('the list', () => {
     expect(group().getAllByRole('listitem')).toHaveLength(1)
   })
 
-  test('two copies of a System share one condition, so it locks neither', () => {
+  test('of two copies of a System, only the one that is Damaged or Destroyed is locked', () => {
     for (const [condition, says] of [
       ['damaged', 'Damaged'],
       ['destroyed', 'Destroyed']
@@ -380,11 +380,11 @@ describe('the list', () => {
       renderBoarded({
         mech: makeMech({
           systems: [costedSystem, costedSystem],
-          systemConditions: { [costedSystem]: condition }
+          systemConditions: { [`${costedSystem}#2`]: condition }
         })
       })
-      expect(screen.getAllByRole('button', { name: `Use ${primary().name}` })).toHaveLength(2)
-      expect(screen.getAllByText(says).length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByRole('button', { name: `Use ${primary().name}` })).toHaveLength(1)
+      expect(screen.getAllByText(says).length).toBeGreaterThanOrEqual(1)
       cleanup()
     }
   })

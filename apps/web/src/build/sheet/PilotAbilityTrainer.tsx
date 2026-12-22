@@ -12,26 +12,28 @@
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { UnitsStore } from '../../replica/units'
 import { useUnits } from '../../replica/units'
+import type { PilotPicker } from './PilotSheetPickers'
 import { PilotSheetPickers } from './PilotSheetPickers'
 import { usePilotSheetModel } from './pilotSheet.model'
 import { usePilotSheetActions } from './pilotSheetActions.model'
 
-export function PilotAbilityTrainer({
-  pilot,
-  onClose,
-  store = useUnits,
-  spendOnly = false
-}: {
+type OwnPickerProps = {
   pilot: Pilot
   onClose: () => void
   /** Injectable store, as `PilotSheet`'s. */
   store?: UnitsStore
-  /** Refuse an ability the Pilot cannot afford but by the rule-breaking add (r8 D4). */
-  spendOnly?: boolean
-}) {
+}
+
+/** One of the sheet's pickers with no sheet under it. */
+function OwnPicker({
+  pilot,
+  onClose,
+  store = useUnits,
+  ...picks
+}: OwnPickerProps & { picker: PilotPicker; spendOnly?: boolean; techLevel?: number }) {
   const storeState = store()
   const fresh = storeState.get('pilot', pilot.id) ?? pilot
-  const model = usePilotSheetModel({ pilot: fresh, storeState, picker: 'abilities' })
+  const model = usePilotSheetModel({ pilot: fresh, storeState, picker: picks.picker })
   const actions = usePilotSheetActions({
     pilot: fresh,
     store,
@@ -40,13 +42,33 @@ export function PilotAbilityTrainer({
   })
   return (
     <PilotSheetPickers
-      picker="abilities"
+      {...picks}
       onClose={onClose}
       pilot={fresh}
       model={model}
       actions={actions}
       store={store}
-      spendOnly={spendOnly}
     />
   )
+}
+
+export function PilotAbilityTrainer({
+  spendOnly = false,
+  ...rest
+}: OwnPickerProps & {
+  /** Refuse an ability the Pilot cannot afford but by the rule-breaking add (r8 D4). */
+  spendOnly?: boolean
+}) {
+  return <OwnPicker {...rest} picker="abilities" spendOnly={spendOnly} />
+}
+
+/**
+ * Manage Equipment on its own, for Play's Downtime step "Obtain Pilot
+ * Equipment": it opens on the Crawler's Tech Level and lower (Core Book p.228).
+ */
+export function PilotEquipmentChooser({
+  techLevel,
+  ...rest
+}: OwnPickerProps & { techLevel: number }) {
+  return <OwnPicker {...rest} picker="equipment" techLevel={techLevel} />
 }

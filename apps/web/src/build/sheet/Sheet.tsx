@@ -36,6 +36,7 @@ import { buildEntityExport } from '../../lib/export/buildExportBundle'
 import { downloadJson, exportFileName } from '../../lib/export/downloadJson'
 import { runWrite } from '../../lib/runWrite'
 import { useOpenedOnce } from '../../lib/useOpenedOnce'
+import { loadoutTurn, writeInTurn } from '../../lib/writeInTurn'
 import { buildExportCopy } from '../../messages/build-export'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { askToBoard } from '../../play/boardIntent.model'
@@ -471,16 +472,18 @@ export function Sheet({
   }
 
   /**
-   * Persist a partial patch on the sheet's own entity (fire-and-forget).
-   * The updater form receives the FRESHEST store record so array edits don't
-   * race the async store.update round-trip (see SheetPatch docs).
+   * Persist a partial patch on the sheet's own entity (fire-and-forget), the
+   * updater form on the FRESHEST store record (see SheetPatch docs).
    */
   const patch: SheetPatch = input => {
-    const fields = typeof input === 'function' ? input(storeState.get(kind, id) ?? entity) : input
-    // `runWrite`, not `void`: the store refuses a write whose backend is blocked,
-    // and a bare `void` on that turns a refusal into an unhandled rejection and a
-    // control that visibly does nothing.
-    runWrite(() => storeState.update(kind, id, fields, LIVE_SHEET_MANUAL))
+    const write = () => {
+      const fields = typeof input === 'function' ? input(storeState.get(kind, id) ?? entity) : input
+      return storeState.update(kind, id, fields, LIVE_SHEET_MANUAL)
+    }
+    // `runWrite`, not `void`: a refused write (its backend blocked) is said.
+    // A Mech's updater can write its loadout, so it waits its turn there.
+    const inTurn = kind === 'mech' && typeof input === 'function'
+    runWrite(() => (inTurn ? writeInTurn(loadoutTurn(id), write) : write()))
   }
 
   // The band: the type stamps' provenance, and Edit and the door into Play. Edit

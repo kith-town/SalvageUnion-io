@@ -33,6 +33,7 @@ import { NeedChip } from './PlayActionRow'
 import type { DowntimeActionId } from './playActions.model'
 import { playLineModel } from './playLine.model'
 import { RUMOUR_TABLE, rumourRowText, rumourTableHref } from './rumours.model'
+import type { PlayDowntime } from './situation.model'
 import { makeCrawlerHref } from './units.model'
 import type { SheetTarget } from './useOpenSheet'
 import { useOpenSheet } from './useOpenSheet'
@@ -56,6 +57,8 @@ type PlayDowntimeActionRowProps = {
   /** Why it is not on hand ("needs Downtime"), or null when it is. */
   need: string | null
   canWrite: boolean
+  /** Solo Craft · Trade's one craft above the crawler's Tech Level (`PlayDowntimeCraftTrade`). */
+  downtime?: Pick<PlayDowntime, 'downtime' | 'claim'>
   /** A solo table: no Mediator to answer a rumour, and the crawler is the player's own to make. */
   solo?: boolean
 }
@@ -80,7 +83,8 @@ export function PlayDowntimeActionRow({
   canWrite,
   solo = false,
   mech = null,
-  store
+  store,
+  downtime
 }: PlayDowntimeActionRowProps) {
   const [rumour, setRumour] = useState<{ roll: number; text: string } | null>(null)
   const [training, setTraining] = useState(false)
@@ -160,8 +164,7 @@ export function PlayDowntimeActionRow({
     </Button>
   ) : undefined
 
-  const craftOpen =
-    id === 'craftTrade' && !away && solo && crafting && crawler !== null && store !== undefined
+  const craftOpen = id === 'craftTrade' && !away && solo && crafting && store !== undefined
   const rumours = id === 'rumours' && !away && rumour !== null
   const tableHref = rumours ? rumourTableHref() : null
   return (
@@ -180,7 +183,7 @@ export function PlayDowntimeActionRow({
             ? {}
             : { state: chips })}
         {...(controls === undefined ? {} : { controls })}
-        {...(craftOpen && crawler !== null && store !== undefined
+        {...(craftOpen && crawler !== null && store !== undefined && downtime !== undefined
           ? {
               body: {
                 text: false,
@@ -192,6 +195,11 @@ export function PlayDowntimeActionRow({
                       store={store}
                       rollFor={rollFor}
                       canWrite={canWrite}
+                      research={{
+                        runId: downtime.downtime.runId ?? '',
+                        used: downtime.downtime.researched === true,
+                        claim: () => downtime.claim('research', crawler.id, {})
+                      }}
                       onClose={() => setCrafting(false)}
                     />
                   </Suspense>

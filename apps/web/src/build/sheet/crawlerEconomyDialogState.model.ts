@@ -15,12 +15,9 @@
  */
 
 import { plainTraitText, resultForTable, SalvageUnionReference } from 'salvageunion-reference'
-import type {
-  DeteriorationEffect,
-  TradingRollResult,
-  UpkeepPayment
-} from '../../lib/rules/crawlerEconomy'
+import type { DeteriorationEffect, UpkeepPayment } from '../../lib/rules/crawlerEconomy'
 import { exchangeStep } from '../../lib/rules/crawlerEconomy'
+import type { TradingRollResult } from '../../lib/rules/tradingBay'
 import { buildSheetCopy } from '../../messages/build-sheet'
 
 // ---------------------------------------------------------------------------
@@ -34,13 +31,17 @@ export function describeUpkeepPaid(
   upgradeCost: number | undefined
 ): string {
   const drawText = payment.draws.map(d => `${d.count}× T${d.tl}`).join(' + ')
-  return buildSheetCopy('paidUpkeep', {
+  const facts = {
     drawn: payment.drawn,
     cost: payment.cost,
     draws: drawText || buildSheetCopy('paidNoDraws'),
-    free: payment.freeCredit > 0 ? buildSheetCopy('paidFree', { count: payment.freeCredit }) : '',
     pool: upgradePool,
     ofCost: upgradeCost === undefined ? '' : buildSheetCopy('paidOfCost', { cost: upgradeCost })
+  }
+  const count = payment.freeCredit
+  return buildSheetCopy('paidUpkeep', {
+    ...facts,
+    free: count > 0 ? buildSheetCopy('paidFree', { count }) : ''
   })
 }
 
@@ -49,7 +50,7 @@ export type UpkeepState = {
   result: string | null
   /** The Deterioration roll landed on 6-10: the PLAYER picks the damaged Bay. */
   choosePrompt: boolean
-  /** A roll or payment has landed; the dialog only offers Done. */
+  /** Nothing is left to do: paid in full, or the Deterioration rolled. */
   done: boolean
 }
 
@@ -57,14 +58,18 @@ export type UpkeepAction =
   | { type: 'paid'; message: string }
   | { type: 'deteriorated'; message: string; choosePrompt: boolean }
 
-export const INITIAL_UPKEEP_STATE: UpkeepState = { result: null, choosePrompt: false, done: false }
+export const INITIAL_UPKEEP_STATE: UpkeepState = {
+  result: null,
+  choosePrompt: false,
+  done: false
+}
 
 export function upkeepReducer(state: UpkeepState, action: UpkeepAction): UpkeepState {
   switch (action.type) {
     case 'paid':
       return { ...state, result: action.message, done: true }
     case 'deteriorated':
-      return { result: action.message, choosePrompt: action.choosePrompt, done: true }
+      return { ...state, result: action.message, choosePrompt: action.choosePrompt, done: true }
   }
 }
 

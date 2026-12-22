@@ -5,11 +5,14 @@
  * build is past the starting rules, and its Undo deletes the mech again.
  */
 
+import { keptWithLoadout } from 'game-domain/itemCopies'
+import type { Mech } from 'game-domain/schemas/mech'
 import { toast } from '../../../components/index'
 import { failureMessage } from '../../../lib/connection/useServerAction'
 import { refreshWorkerReads } from '../../../lib/connection/workerRead'
 import { namesOn } from '../../../lib/copyEntity'
 import { sharedPaths } from '../../../lib/sharing/paths'
+import { loadoutTurn, writeInTurn } from '../../../lib/writeInTurn'
 import { mechCopy } from '../../../messages/build-mech'
 import { usePatterns } from '../../../replica/collections'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
@@ -118,10 +121,49 @@ async function writeBuild(id: string, build: Build): Promise<void> {
 
 type Loadout = { systems: string[]; modules: string[] }
 
-/** Write each loadout in turn; the first refusal stops the run. */
-async function writeLoadouts(writes: readonly { id: string; loadout: Loadout }[]): Promise<void> {
-  for (const { id, loadout } of writes)
-    await useUnits.getState().update('mech', id, loadout, LIVE_SHEET_MANUAL)
+/**
+ * Write each Mech's fields in turn, `make`n from it as it then is; the first
+ * refusal stops the run. Resolves each as it was.
+ */
+async function writeLoadouts(
+  mechs: readonly string[],
+  make: (now: Mech, id: string) => Partial<Mech>
+): Promise<Mech[]> {
+  const were: Mech[] = []
+  for (const id of mechs)
+    await writeInTurn(loadoutTurn(id), async () => {
+      const { get, update } = useUnits.getState()
+      const now = get('mech', id)
+      if (now === null) return
+      await update('mech', id, make(now, id), LIVE_SHEET_MANUAL)
+      were.push(now)
+    })
+  return were
+}
+
+type Marks = 'systemConditions' | 'moduleConditions' | 'itemUses'
+
+/**
+ * A Mech's loadout as it was before `loadout` replaced it: the marks of the
+ * copies that took off come back with them, and any made since stay.
+ */
+function putBack(now: Mech, was: Mech, loadout: Loadout): Partial<Mech> {
+  const back = { systems: was.systems, modules: was.modules }
+  const [kept, stays] = [keptWithLoadout(was, loadout), keptWithLoadout(now, back)]
+  const marks = <F extends Marks>(field: F) => {
+    const left = kept[field] ?? was[field] ?? {}
+    const gone = Object.entries(was[field] ?? {}).filter(([key]) => !(key in left))
+    return gone.length === 0
+      ? {}
+      : { [field]: { ...(stays[field] ?? now[field]), ...Object.fromEntries(gone) } }
+  }
+  return {
+    ...back,
+    ...stays,
+    ...marks('systemConditions'),
+    ...marks('moduleConditions'),
+    ...marks('itemUses')
+  }
 }
 
 const sameSlugs = (a: readonly string[], b: readonly string[]) =>
@@ -139,22 +181,24 @@ export async function bringUpToDate(
   pattern: Build & { name: string },
   mechs: readonly (Loadout & { id: string; name: string })[]
 ): Promise<void> {
-  const before = mechs.map(mech => ({
-    id: mech.id,
-    loadout: { systems: [...mech.systems], modules: [...mech.modules] }
-  }))
-  await writeLoadouts(
-    mechs.map(mech => ({
-      id: mech.id,
-      loadout: { systems: [...pattern.systems], modules: [...pattern.modules] }
-    }))
+  const loadout = { systems: [...pattern.systems], modules: [...pattern.modules] }
+  const before = await writeLoadouts(
+    mechs.map(mech => mech.id),
+    // A copy the pattern lacks takes its condition and Uses with it.
+    now => ({ ...loadout, ...keptWithLoadout(now, loadout) })
   )
   const said =
     mechs.length === 1
       ? mechCopy('broughtOneUpToDate', { name: mechs[0]?.name ?? '', pattern: pattern.name })
       : mechCopy('broughtAllUpToDate', { count: mechs.length, pattern: pattern.name })
   restoreToast(said, () => {
-    void writeLoadouts(before).then(
+    void writeLoadouts(
+      before.map(({ id }) => id),
+      (now, id) => {
+        const was = before.find(each => each.id === id)
+        return was ? putBack(now, was, loadout) : {}
+      }
+    ).then(
       () => toast.success(mechCopy('loadoutsPutBack')),
       (err: unknown) => toast.error(failureMessage(err, mechCopy('loadoutsNotPutBack')))
     )

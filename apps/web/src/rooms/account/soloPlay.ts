@@ -1,10 +1,10 @@
 import type { DowntimeClaim } from 'game-domain/ops/downtimeStep'
 import type { ScrapByTl } from 'game-domain/rules/tallyScrap'
-import type { DowntimePlace, Running } from '../downtime'
+import type { ClaimState, DowntimePlace, Running } from '../downtime'
 import {
   beginDowntime,
-  claimed,
   claimInStep,
+  claimState,
   doneSteps,
   moveDowntime,
   moveScrapInStep
@@ -38,12 +38,7 @@ type SoloDowntime = {
 
 /** A solo seat as `seats.solo` answered: its Downtime, with the steps taken, beside it. */
 export type SoloSeatRead = SeatRead & {
-  downtime:
-    | (Omit<Running, 'legacyClaims'> & {
-        upkeepSpent: boolean
-        doneSteps: number[]
-      })
-    | null
+  downtime: (Omit<Running, 'legacyClaims'> & ClaimState & { doneSteps: number[] }) | null
 }
 
 export class AccountSoloPlay extends SeatTable {
@@ -74,7 +69,7 @@ export class AccountSoloPlay extends SeatTable {
                 runId: running.runId,
                 stepIndex: running.stepIndex,
                 startedAt: running.startedAt,
-                upkeepSpent: claimed(this.store, running, 'upkeep'),
+                ...claimState(this.store, running),
                 doneSteps: doneSteps(this.store, running.runId, seat.pilotId)
               }
       }
@@ -99,7 +94,7 @@ export class AccountSoloPlay extends SeatTable {
     this.asPilot(actor, pilotId, place => place.write(null))
   }
 
-  /** Pay the crawler's Upkeep or process its Nanites in the pilot's Downtime (`claimInStep`). */
+  /** Make one of the pilot's Downtime's claims on their crawler (`claimInStep`). */
   claim(actor: string, pilotId: string, claim: DowntimeClaim, op: OpInput): boolean {
     return this.asPilot(actor, pilotId, place => {
       const crawler = this.shelf.writable(actor, op.unitId)

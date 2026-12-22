@@ -11,6 +11,7 @@ import {
   resolveSystemRef
 } from 'salvageunion-reference/rules'
 import { resolveEffectiveCrawlerLevel } from '../crawlerLevel'
+import { slugOfCopy } from '../itemCopies'
 import type { ReactorCondition } from '../mechConditions'
 import { hasCondition } from '../mechConditions'
 import type { Crawler } from '../schemas/crawler'
@@ -127,7 +128,7 @@ function destroyedItems(
 ): string[] {
   return Object.entries(conditions ?? {})
     .filter(([, condition]) => condition === 'destroyed')
-    .map(([ref]) => find(ref)?.name ?? ref)
+    .map(([key]) => find(slugOfCopy(key))?.name ?? slugOfCopy(key))
 }
 
 export function mechStatus(mech: Mech, maxHeat: number): MechStatus {

@@ -12,6 +12,7 @@
  * a picked variant's own actions follow it as rows of their own.
  */
 
+import { copyKeys, slugOfCopy } from 'game-domain/itemCopies'
 import type { ItemCondition } from 'game-domain/schemas/itemCondition'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { PartnerInstance } from 'game-domain/schemas/partner'
@@ -65,17 +66,17 @@ export type PlayAction = {
   ownerName: string
   /** The installed item / ability / equipment slug; the chassis ref for chassis. */
   slug: string
+  /**
+   * An installed System or Module's own key in its carrier's Uses and
+   * conditions (`copyKeys`): the slug, but for a second copy of one part.
+   */
+  itemKey?: string
   /** What one activation costs / produces (per action). */
   economy: MechItemEconomy
   /** The action itself, for the reference card + range/damage/traits meta. */
   action: RefMetaAction
   /** Live condition of the owning item ('intact' for chassis/pilot abilities). */
   condition: ItemCondition
-  /**
-   * Its mech holds more than one of the item, and `condition` is all of
-   * theirs: it cannot say which copy is hurt, so it locks none of them.
-   */
-  conditionShared?: true
   /**
    * A carried item's choices and the player's picks on them (a Custom Sniper
    * Rifle's Weapon Type and Modifications), which change its action's Range,
@@ -185,29 +186,28 @@ function itemActions(args: {
   modules: readonly string[]
   systemConditions: Record<string, ItemCondition> | undefined
   moduleConditions: Record<string, ItemCondition> | undefined
-  keyOf: (kind: 'system' | 'module', slug: string) => string
+  keyOf: (kind: 'system' | 'module', itemKey: string) => string
   companion?: PlayActionCompanion
 }): PlayAction[] {
   const out: PlayAction[] = []
   const build = (slugs: readonly string[], kind: 'system' | 'module') => {
     const conditions = kind === 'system' ? args.systemConditions : args.moduleConditions
-    // An item installed twice lists its actions twice, each row under a key of its own.
-    const seen = new Map<string, number>()
-    for (const slug of slugs) {
-      const copy = seen.get(slug) ?? 0
-      seen.set(slug, copy + 1)
-      const owner = copy === 0 ? args.keyOf(kind, slug) : `${args.keyOf(kind, slug)}#${copy}`
+    // An item installed twice lists its actions twice, each copy by its own
+    // condition and Uses, and each row under a key of its own.
+    for (const itemKey of copyKeys(slugs)) {
+      const slug = slugOfCopy(itemKey)
+      const owner = args.keyOf(kind, itemKey)
       const item = kind === 'system' ? resolveSystem(slug) : resolveModule(slug)
       if (!item) continue
-      const condition = conditions?.[slug] ?? 'intact'
+      const condition = conditions?.[itemKey] ?? 'intact'
       const base = {
         kind,
         stamp: kind === 'system' ? 'SYS' : 'MOD',
         currency: 'EP',
         ownerName: item.name,
         slug,
+        itemKey,
         condition,
-        ...(slugs.filter(s => s === slug).length > 1 ? { conditionShared: true as const } : {}),
         ...(args.companion ? { companion: args.companion } : {})
       } as const
       deckActions(item).forEach((action, i) => {
@@ -517,5 +517,5 @@ export function actionSource(pa: Pick<PlayAction, 'kind' | 'slug'>): RefMetaEnti
 
 /** Whether its item works: Damaged or Destroyed, none does until repaired (Core Book p.219). */
 export function itemWorks(action: PlayAction): boolean {
-  return action.condition === 'intact' || action.conditionShared === true
+  return action.condition === 'intact'
 }

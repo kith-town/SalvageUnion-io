@@ -121,6 +121,33 @@ describe('MechSheet — system/module entity cards', () => {
     )
   })
 
+  test('in Read, whoever may write it marks a part from its open row, and steps a Damaged one on its line', async () => {
+    const mech = makeMech({
+      systems: ['red-laser', 'floodlights'],
+      systemConditions: { floodlights: 'damaged' }
+    })
+    const updateSpy = mock(async () => mech)
+    const store = makeStubStore(mech, updateSpy)
+    const { rerender } = render(
+      <MechSheet mech={mech} chassis={fakeChassis} store={store} readOnly live />
+    )
+    // Only what is wrong shows on the lines; an Intact part's step waits in its open row.
+    expect(screen.getAllByRole('button', { name: /status:/i })).toHaveLength(1)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /status: damaged/i }))
+    })
+    expect(updateSpy).toHaveBeenCalledWith(
+      'mech',
+      mech.id,
+      { systemConditions: { floodlights: 'destroyed' } },
+      LIVE_SHEET_MANUAL
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Red Laser/, expanded: false }))
+    expect(screen.getByRole('button', { name: /status: intact/i })).toBeTruthy()
+    rerender(<MechSheet mech={mech} chassis={fakeChassis} store={store} readOnly />)
+    expect(screen.queryAllByRole('button', { name: /status:/i })).toHaveLength(0)
+  })
+
   test('a damaged status badge cycles on to destroyed', async () => {
     const mech = makeMech({
       systems: [REAL_SYSTEM],

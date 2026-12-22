@@ -1,4 +1,3 @@
-import { crawlerTechLevelOf } from 'game-domain/crawlerLevel'
 /**
  * The Units column's pure half (play.md §4): which units are live, what the
  * current Downtime step will restore on the mech, the crawler's bay chips,
@@ -72,15 +71,19 @@ export function mechRestorePreview(
   mech: Mech,
   pilotAbilities: string[] | undefined,
   crawler: Pick<Crawler, 'crawlerBays' | 'techLevel'> | null,
-  stepIndex: number | null
+  stepIndex: number | null,
+  /** The Tech Level the Pilot names where no crawler is linked. */
+  pilotTl = 1
 ): MechRestore {
   if (stepIndex === null) return {}
   if (downtimeGuideSteps()[stepIndex]?.name !== RESTORE_STEP_NAME) return {}
+  const crawlerTl = crawler?.techLevel ?? pilotTl
   const patch = downtimeMechPatch(
     mech,
     pilotAbilities,
-    crawlerTechLevelOf(crawler),
-    allDowntimeSteps(),
+    crawlerTl,
+    // A Chassis repair still to be paid for starts unticked in the step box, so it is not promised.
+    { ...allDowntimeSteps(), repairChassis: false },
     crawler === null ? undefined : mechBayStatus(crawler)
   )
   return {

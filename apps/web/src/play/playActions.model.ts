@@ -276,8 +276,3 @@ export function lockReason(
 function conditionWord(action: PlayAction): string {
   return action.condition === 'destroyed' ? playCopy('destroyed') : playActionsCopy('damagedLock')
 }
-
-/** What a row says of a condition its item's copies share, which locks none of them. */
-export function sharedCondition(action: PlayAction): string | null {
-  return action.conditionShared && action.condition !== 'intact' ? conditionWord(action) : null
-}

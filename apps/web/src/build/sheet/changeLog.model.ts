@@ -20,9 +20,11 @@ import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import { resolveEquipment } from '../../lib/rules/pilotInventory'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { usePatterns } from '../../replica/collections'
-import { LIVE_SHEET_MANUAL, SHEET_REDO_SOURCE, SHEET_UNDO_SOURCE } from '../../replica/provenance'
 import type { EntityLogRow } from '../../rooms/ops'
+import { origin } from './changeOrigin.model'
 import { MERGED } from './changeStory.model'
+import { injuriesNamed, usedMarksText } from './logWords.model'
+import { heldByLater, isPartField, partsTakenBack } from './partsTakenBack.model'
 
 /** One line of a change: a sentence, or a named value's before and after. */
 export type LogLine =
@@ -47,8 +49,14 @@ export type LogChange = {
    * change's id, from the write's `source` (`sheetUndo`, `sheetRedo`).
    */
   reverses?: { id: string; again: boolean }
+  /** A removed part put into the hold (`SHEET_STORED`): its removal waits for this one. */
+  stored?: true
+  /** A part moved between the Mech and the crawler's bay (`SHEET_FITTED`): half of it is here. */
+  halved?: true
   /** A later write took this change back, and none has redone it since. */
   reversed?: boolean
+  /** A later change stands on this one, so it goes back only after that (`heldByLater`). */
+  held?: boolean
 }
 
 /** One field of a write: absent sides are undefined. */
@@ -89,7 +97,9 @@ const LISTS: Record<string, NameOf> = {
   systems: slug => resolveSystem(slug)?.name,
   modules: slug => resolveModule(slug)?.name,
   abilities: slug => SalvageUnionReference.Abilities.getBySlug(slug)?.name,
-  equipment: slug => resolveEquipment(slug)?.name
+  equipment: slug => resolveEquipment(slug)?.name,
+  // Each already in words (`injuriesNamed`).
+  injuries: line => line
 }
 
 /** Fields that hold one of the book's things, as the sheet labels it. */
@@ -192,9 +202,13 @@ function missing(from: readonly string[], to: readonly string[]): string[] {
 }
 
 function rowLines(row: EntityLogRow, defaults: LogDefaults): LogLine[] {
+  if (row.field === 'usedToggles') {
+    return [{ key: row._id, text: usedMarksText(row.before, row.after) }]
+  }
   const nameOf = LISTS[row.field]
-  const before = slugs(row.before)
-  const after = slugs(row.after)
+  const injuries = row.field === 'injuries'
+  const before = slugs(injuries ? injuriesNamed(row.before) : row.before)
+  const after = slugs(injuries ? injuriesNamed(row.after) : row.after)
   if (nameOf && before && after) {
     const names = (list: string[]) => list.map(slug => nameOf(slug) ?? slug).join(', ')
     const removed = missing(before, after)
@@ -238,24 +252,6 @@ function rowLines(row: EntityLogRow, defaults: LogDefaults): LogLine[] {
 const opOf = (row: EntityLogRow) =>
   row._id.endsWith(`:${row.field}`) ? row._id.slice(0, -row.field.length - 1) : row._id
 
-/**
- * A write's surface and what it was for, from its `source`: `play` or
- * `downtime`, then the action's name after a colon where the write gave one
- * (`sourceOf`, `replica/provenance.ts`).
- */
-function origin(source: string): Pick<LogChange, 'from' | 'did' | 'reverses'> {
-  const at = source.indexOf(':')
-  const surface = at === -1 ? source : source.slice(0, at)
-  if ((surface === SHEET_UNDO_SOURCE || surface === SHEET_REDO_SOURCE) && at !== -1) {
-    return { reverses: { id: source.slice(at + 1), again: surface === SHEET_REDO_SOURCE } }
-  }
-  const did = at === -1 ? '' : source.slice(at + 1).trim()
-  // A sheet edit for something it names (`liveSheetFor`): what, not where (r5 C9).
-  if (surface === LIVE_SHEET_MANUAL.source) return did === '' ? {} : { did }
-  if (surface !== 'play' && surface !== 'downtime') return {}
-  return did === '' ? { from: surface } : { from: surface, did }
-}
-
 /** The log as changes, in the order the rows came (newest first). */
 export function logChanges(rows: readonly EntityLogRow[], defaults: LogDefaults = {}): LogChange[] {
   const changes = new Map<string, LogChange>()
@@ -295,16 +291,18 @@ export function logChanges(rows: readonly EntityLogRow[], defaults: LogDefaults 
     }
   }
   for (const change of all) if (reversed.has(change.id)) change.reversed = true
+  for (const change of heldByLater(all)) change.held = true
   return all
 }
 
 /**
  * Whether a change still offers its button (r4 E2): an applied change that
  * has not been taken back, and is not itself a taking back (its own way back
- * is the change it reversed, whose button returns with a redo).
+ * is the change it reversed, whose button returns with a redo). One a later
+ * change stands on waits for that one.
  */
 export const reversible = (change: LogChange): boolean =>
-  change.state === 'applied' && !change.reversed && !change.reverses
+  change.state === 'applied' && !change.reversed && !change.reverses && !change.held
 
 /**
  * The change Ctrl+Z and "Undo last change" take back next (r4 E3): the newest
@@ -449,11 +447,13 @@ export const list = (value: unknown): unknown[] | null =>
  * keys it moved; any other field is set to what it was (undefined: absent).
  */
 export function reverseChange(
-  change: Pick<LogChange, 'fields'>,
+  change: Pick<LogChange, 'fields'> & { ts?: number },
   now: Readonly<Record<string, unknown>>
 ): Record<string, unknown> {
-  const patch: Record<string, unknown> = {}
+  const parts = partsTakenBack(change, now)
+  const patch: Record<string, unknown> = { ...parts }
   for (const { field, before, after } of change.fields) {
+    if (parts !== null && isPartField(field)) continue
     const was = list(before)
     const became = list(after)
     const current = list(now[field])

@@ -3,6 +3,8 @@
 import { messages } from './define'
 
 export const libRulesCopy = messages({
+  majorInjury: 'Major Injury',
+  minorInjury: 'Minor Injury',
   heatCheckVsHeat: 'Heat Check {roll} vs Heat {heat}',
   statByThisMechs: '{stat} by this Mech’s {from}',
   rehomeToACoreClass: 'Re-home to a Core Class',
@@ -17,6 +19,11 @@ export const libRulesCopy = messages({
   sixCoreAbilitiesOneTree: '6 Core Abilities, 3 of them one whole Core tree',
   coreAbilitiesOfSix: '{count} of 6 Core Abilities trained',
   noCoreTreeComplete: 'No Core tree complete',
+  tradeChassisSystemAndModule:
+    'An Intact Mech Chassis, System, and Module are all available for trade.',
+  tradeChassisAndSystem: 'An Intact Mech Chassis and an Intact System are available for trade.',
+  tradeChassisAndModule: 'An Intact Mech Chassis and an Intact Module are available for trade.',
+  tradeRerolled: 'A 1, rolled again.',
   tradeChassis: 'An Intact Mech Chassis is available for trade.',
   tradeSystemAndModule: 'An Intact System and an Intact Module are available for trade.',
   tradeSystem: 'An Intact System is available for trade.',

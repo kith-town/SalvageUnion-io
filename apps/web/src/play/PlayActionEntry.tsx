@@ -131,6 +131,7 @@ export function PlayActionEntry({
           crawler={actions.crawler}
           mech={actions.mech}
           store={actions.store}
+          downtime={play.downtime}
           rollFor={actions.rollFor}
           need={need}
           canWrite={play.canWrite}

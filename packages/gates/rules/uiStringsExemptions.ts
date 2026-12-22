@@ -124,14 +124,25 @@ export const EXEMPTIONS: readonly StringExemption[] = [
       "The book's title as the reference's source value on a cite: game data from the Source enum, not interface copy."
   },
   {
-    file: 'apps/web/src/build/sheet/CrawlerEconomyControl.tsx',
-    strings: ['Crawler Deterioration', 'Trading Bay'],
+    file: 'apps/web/src/build/sheet/UpkeepDialog.tsx',
+    strings: ['Crawler Deterioration'],
     reason: 'Roll-table names passed to rollFor: lookup keys into the dataset, never drawn.'
   },
   {
-    file: 'apps/web/src/play/craftTrade.model.ts',
-    strings: ['Trading Bay'],
+    file: 'apps/web/src/lib/rules/tradingBay.ts',
+    strings: ['Trading Bay', 'Improved Trading Bay', 'Research Engineer'],
+    reason:
+      "Roll-table names passed to rollFor, and a crew lead's position compared with the dataset's: lookup keys, never drawn."
+  },
+  {
+    file: 'apps/web/src/play/playUpkeep.model.ts',
+    strings: ['Crawler Deterioration'],
     reason: 'Roll-table name passed to rollFor: a lookup key into the dataset, never drawn.'
+  },
+  {
+    file: 'apps/web/src/build/dash/CrawlerAtZero.tsx',
+    strings: ['Crawler Damage'],
+    reason: 'Roll-table name passed to RollTables.getByName: a lookup key into the dataset.'
   },
   {
     file: 'apps/web/src/build/sheet/crawlerEconomyDialogState.model.ts',

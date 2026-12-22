@@ -292,6 +292,33 @@ describe('the table’s events', () => {
     ])
   })
 
+  test('a second copy is named as the first is, and taking one off moves its conditions without a word', () => {
+    const { act, texts } = seated()
+    const gun = '50-cal-machine-gun'
+    act(PLAYER, 'submit', { ops: [op('m1', { systems: [gun, gun] })] }, AT + 1)
+    act(
+      PLAYER,
+      'submit',
+      { ops: [op('m1', { systemConditions: { [`${gun}#2`]: 'damaged' } }, { baseSeq: 1 })] },
+      AT + 2
+    )
+    expect(texts()[0]).toContain('.50 Cal Machine Gun is damaged')
+    const before = texts().filter(text => / is (damaged|repaired)/.test(text)).length
+    act(
+      PLAYER,
+      'submit',
+      {
+        ops: [op('m1', { systems: [gun], systemConditions: { [gun]: 'damaged' } }, { baseSeq: 2 })]
+      },
+      AT + 3
+    )
+    expect(texts().filter(text => / is (damaged|repaired)/.test(text))).toHaveLength(before)
+    // One op of two edits made offline: the part marked beside the one added is still said.
+    const both = { systems: [gun, 'chainsaw-arm'], systemConditions: { [gun]: 'destroyed' } }
+    act(PLAYER, 'submit', { ops: [op('m1', both, { baseSeq: 3 })] }, AT + 4)
+    expect(texts()[0]).toContain('.50 Cal Machine Gun is destroyed')
+  })
+
   test('boarding, an action, the session, a proposal and joining each say themselves', () => {
     const { act, texts, room, code } = seated()
     act(PLAYER, 'seats.board', { pilotId: 'p1', mechId: 'm1' }, AT + 1)

@@ -262,6 +262,7 @@
     display: block;
   }
 
+  .su-dash__col:not(#\#) + .su-dash__col,
   .su-dash__col:not(#\#) > * + * {
     margin-top: 12pt;
   }
@@ -330,6 +331,23 @@
     white-space: normal;
   }
 
+  /* -------------------------------------------------------------------------
+   * Related units' and the Party's columns become wrapping rows: a
+   * multi-column list that nears a page's end sends all that follows it to the
+   * next page.
+   * ------------------------------------------------------------------------- */
+  .su-mini-grid:has(> :is([data-assigned-unit], [data-party-member])):not(#\#) {
+    columns: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8pt;
+  }
+
+  .su-mini-grid:has(> :is([data-assigned-unit], [data-party-member])):not(#\#) > li {
+    flex: 1 1 40%;
+    margin: 0;
+  }
+
   /* A trait's Use box goes under its label where the two don't fit a line. */
   .su-strip__cell--note:not(#\#) > dt {
     flex-wrap: wrap;
@@ -366,6 +384,24 @@
   [data-pip]:not(#\#),
   .su-strip__seg:not(#\#) {
     animation-name: su-print-edged;
+  }
+
+  /* A section's frame is laid over it: painted as paper it would hide its words. */
+  .su-slab-section:not(#\#)::after {
+    animation-name: none;
+    background: none;
+  }
+
+  /* An empty segment is a tint on screen, with no edge of its own: on paper it
+   * is a box to cross off by pen. The live numbers only: a figure's meter is
+   * too narrow for edges, which would read as full. */
+  .su-strip__vitals:not(#\#) .su-strip__seg {
+    border: 1px solid #000;
+  }
+
+  /* Two rows are thinner than their edges would be: tall enough to show white. */
+  .su-strip__vitals:not(#\#) .su-strip__meter[data-rows='2'] .su-strip__seg {
+    height: 6px;
   }
 
   [data-pip='on']:not(#\#),

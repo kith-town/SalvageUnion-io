@@ -57,6 +57,22 @@ describe('the pinned vitals', () => {
     expect(onWrite).toHaveBeenLastCalledWith('mech', 'currentHeat', 4, 'Heat')
   })
 
+  test('the pilot’s re-rolls sit under its own rows, never the mech’s', () => {
+    render(
+      <PlayPinnedVitals
+        units={PINNED}
+        live={{ pilot: true, mech: true }}
+        onWrite={() => {}}
+        pilotFoot={<p>Motto</p>}
+      />
+    )
+    expect(screen.queryByText('Motto')).toBeNull()
+    fireEvent.click(cell('AP'))
+    expect(screen.getByText('Motto')).toBeTruthy()
+    fireEvent.click(cell('SP'))
+    expect(screen.queryByText('Motto')).toBeNull()
+  })
+
   test('a second press closes the rows', () => {
     render(
       <PlayPinnedVitals units={PINNED} live={{ pilot: true, mech: true }} onWrite={() => {}} />

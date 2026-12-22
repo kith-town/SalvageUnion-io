@@ -56,5 +56,12 @@ export function assignedRail(
     ),
     ...(extra ? { extra } : {})
   })
-  return <RelatedUnits {...assigned} editable={editable} writes={editable || liveInRead} />
+  return (
+    <RelatedUnits
+      {...assigned}
+      editable={editable}
+      writes={editable || liveInRead}
+      companionsOnPaper={subject.kind === 'mech'}
+    />
+  )
 }

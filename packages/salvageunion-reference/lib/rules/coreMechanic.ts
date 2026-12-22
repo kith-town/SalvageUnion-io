@@ -124,8 +124,8 @@ export function performCoreRoll(roll: Roll): CoreRollResult {
  */
 const OVERLOAD_BOOKKEEPING: Record<ReactorOverloadOutcome, string> = {
   meltdown: '',
-  'system-destroyed': 'Mark the System on the sheet.',
-  'module-destroyed': 'Mark the Module on the sheet.',
+  'system-destroyed': 'Choose the System it destroys.',
+  'module-destroyed': 'Choose the Module it destroys.',
   overheat: 'Shutdown, Vulnerable and the SP damage are applied.',
   overdrive: '',
   'death-throes': '',

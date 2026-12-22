@@ -18,7 +18,7 @@
  */
 
 import { describe, expect, mock, spyOn, test } from 'bun:test'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Roll } from 'salvageunion-reference/rules'
 import { crawlerFixture } from '../../../components/__tests__/fixtures'
@@ -117,7 +117,10 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
       />
     )
 
-    expect(screen.getByRole('button', { name: 'Pay Upkeep' })).toBeTruthy()
+    // A short pool pays nothing, so no Scrap is spent on a roll still owed.
+    expect((screen.getByRole('button', { name: 'Pay Upkeep' }) as HTMLButtonElement).disabled).toBe(
+      true
+    )
     expect(screen.getByRole('alert').textContent).toContain('2 scrap short')
 
     fireEvent.click(screen.getByRole('button', { name: 'Roll Deterioration (d20)' }))
@@ -136,26 +139,6 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
     expect(screen.getByRole('status').textContent).toContain('Med Bay is Damaged')
   })
 
-  test('paying from a short pool is advisory: it spends what it has and credits only that', async () => {
-    const crawler = makeCrawler({ scrapPool: { tl2: 3 }, upgradePool: 0 })
-    const { store, update } = makeStubStore(crawler)
-    render(
-      <CrawlerEconomyControl
-        crawler={crawler}
-        store={store}
-        open="upkeep"
-        onClose={() => {}}
-        rollFor={async () => seqRoll(1)}
-      />
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Pay Upkeep' }))
-    await screen.findByRole('status')
-
-    expect(update.mock.calls[0]?.[2]).toEqual({ scrapPool: { tl2: 0 }, upgradePool: 3 })
-    expect(screen.getByRole('status').textContent).toContain('Paid 3 of 5 Scrap')
-  })
-
   test('a 1 loses SP and damages a Bay in one write; a refusal applies neither', async () => {
     const crawler = makeCrawler({ scrapPool: {}, currentSP: 10 })
     const { store, update } = makeStubStore(crawler)
@@ -163,13 +146,17 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
       throw new Error('refused')
     })
     const quiet = spyOn(console, 'error').mockImplementation(() => undefined)
+    let rolls = 0
     render(
       <CrawlerEconomyControl
         crawler={crawler}
         store={store}
         open="upkeep"
         onClose={() => {}}
-        rollFor={async () => seqRoll(1, 1)}
+        rollFor={async () => {
+          rolls += 1
+          return rolls === 1 ? seqRoll(1, 1) : seqRoll(20)
+        }}
       />
     )
 
@@ -181,7 +168,33 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
     })
     // The dialog never claims an outcome the write did not land.
     expect(screen.queryByRole('status')).toBeNull()
+
+    // The table saw those dice: the next press sends them again, and rolls no better.
+    update.mockImplementation(async () => crawler)
+    fireEvent.click(await screen.findByRole('button', { name: 'Roll Deterioration (d20)' }))
+    await screen.findByRole('status')
+    expect(rolls).toBe(1)
+    expect(update.mock.calls[1]?.[2]).toEqual(update.mock.calls[0]?.[2] ?? {})
     quiet.mockRestore()
+  })
+
+  test('a pool that pays by the time the dice are in owes no roll', async () => {
+    const crawler = makeCrawler({ scrapPool: { tl2: 3 }, currentSP: 10 })
+    const { store, update } = makeStubStore(crawler)
+    let dice: (roll: Roll) => void = () => {}
+    render(
+      <CrawlerEconomyControl
+        crawler={crawler}
+        store={store}
+        open="upkeep"
+        onClose={() => {}}
+        rollFor={() => new Promise<Roll>(done => (dice = done))}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Roll Deterioration (d20)' }))
+    crawler.scrapPool = { tl2: 30 }
+    await act(async () => dice(seqRoll(1, 1)))
+    expect(update).not.toHaveBeenCalled()
   })
 
   test('the 11-19 band auto-applies the 5 SP loss', async () => {
@@ -246,7 +259,7 @@ describe('CrawlerEconomyControl — Upgrade Crawler', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Upgrade to Tech 3' }))
-    await Promise.resolve()
+    await act(async () => {})
 
     expect(update).toHaveBeenCalledTimes(1)
     expect(update.mock.calls[0]).toEqual([
@@ -263,6 +276,28 @@ describe('CrawlerEconomyControl — Upgrade Crawler', () => {
       LIVE_SHEET_TXN
     ])
     expect(onClose).toHaveBeenCalled()
+  })
+
+  test('a double press rises one Tech Level, whatever the pool holds', async () => {
+    let crawler = makeCrawler({ techLevel: 2, upgradePool: 500 })
+    const store = makeSingleUnitStore('crawler', () => crawler, {
+      update: mock(async (_type: string, _id: string, patch: Partial<Crawler>) => {
+        await Promise.resolve()
+        crawler = { ...crawler, ...patch }
+        return crawler
+      })
+    })
+    const onClose = mock(() => {})
+    render(
+      <CrawlerEconomyControl crawler={crawler} store={store} open="upgrade" onClose={onClose} />
+    )
+    const upgrade = screen.getByRole('button', { name: /^Upgrade to Tech 3/ })
+    await act(async () => {
+      fireEvent.click(upgrade)
+      fireEvent.click(upgrade)
+    })
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(crawler.techLevel).toBe(3)
   })
 
   test('an underfunded Upgrade Pool disables the confirm', () => {
@@ -285,7 +320,7 @@ describe('CrawlerEconomyControl — Upgrade Crawler', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Add to Upgrade Pool' }))
-    await Promise.resolve()
+    await act(async () => {})
 
     expect(update.mock.calls[0]).toEqual([
       'crawler',
@@ -320,6 +355,30 @@ describe('CrawlerEconomyControl — Trading Bay', () => {
       { scrapPool: { tl1: 1, tl4: 1 } },
       LIVE_SHEET_TXN
     ])
+  })
+
+  test('a Trade Caravan rolls on its Improved Trading Bay (p.217)', async () => {
+    const crawler = makeCrawler({ type: 'trade-caravan' })
+    const { store } = makeStubStore(crawler)
+    const tables: string[] = []
+    const dice = seqRoll(1, 9)
+    render(
+      <CrawlerEconomyControl
+        crawler={crawler}
+        store={store}
+        open="trade"
+        onClose={() => {}}
+        rollFor={async table => {
+          tables.push(table)
+          return dice
+        }}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Roll availability/i }))
+    const said = await screen.findByText(/Intact Mech Chassis and an Intact Module/)
+    expect(said.textContent).toContain('A 1, rolled again.')
+    // Each die is a roll of its own.
+    expect(tables).toEqual(['Improved Trading Bay', 'Improved Trading Bay'])
   })
 
   test('the availability roll reports the band and the TL+1 source', async () => {

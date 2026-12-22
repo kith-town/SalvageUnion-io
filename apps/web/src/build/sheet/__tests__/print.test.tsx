@@ -22,6 +22,7 @@ import {
   makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { Sheet } from '../Sheet'
+import { UsedChip } from '../UsedChip'
 
 beforeAll(hydrateStores)
 
@@ -109,6 +110,26 @@ describe('Print markup — PilotSheet', () => {
     expect(fields()).toBeGreaterThan(0)
   })
 
+  test('a Damaged part says so on paper: its stamp is no button there, which print hides', () => {
+    const damaged = { ...fakeMech, systemConditions: { 'laser-lance': 'damaged' as const } }
+    const { container } = render(
+      <Sheet
+        kind="mech"
+        id="print-mech-1"
+        entityStore={makeEntityLookupMock([damaged])}
+        softLinkStore={makeSoftLinkStoreMock()}
+      />
+    )
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'))
+    })
+    const stamps = [...container.querySelectorAll('.su-open--loadout *')].filter(
+      node => node.childElementCount === 0 && node.textContent === 'Damaged'
+    )
+    expect(stamps.length).toBeGreaterThan(0)
+    expect(stamps.every(stamp => stamp.closest('button') === null)).toBe(true)
+  })
+
   test('marks the LiveSheet top bar data-print="hide" (the chrome-hide rule target)', () => {
     const { container } = render(
       <Sheet
@@ -120,6 +141,38 @@ describe('Print markup — PilotSheet', () => {
     )
     const bar = container.querySelector('section[aria-label="Sheet controls"]')
     expect(bar?.getAttribute('data-print')).toBe('hide')
+  })
+
+  test("a trait's Use box prints, filled in once it is used", () => {
+    const { container } = render(
+      <Sheet
+        kind="pilot"
+        id="print-pilot-1"
+        entityStore={makeEntityLookupMock([{ ...fakePilot, usedToggles: { motto: true } }])}
+        softLinkStore={makeSoftLinkStoreMock()}
+      />
+    )
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'))
+    })
+    const boxes = [...container.querySelectorAll('button[data-print="keep"] [data-pip]')]
+    expect(boxes.map(box => box.getAttribute('data-pip'))).toEqual(['on', 'off'])
+    act(() => {
+      window.dispatchEvent(new Event('afterprint'))
+    })
+  })
+
+  test("a trait's box prints on a sheet only read too, empty until it is used", () => {
+    const { container } = render(<UsedChip label="motto" used={false} />)
+    expect(container.querySelector('[data-pip]')).toBeNull()
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'))
+    })
+    expect(container.querySelector('[data-pip]')?.getAttribute('data-pip')).toBe('off')
+    act(() => {
+      window.dispatchEvent(new Event('afterprint'))
+    })
+    expect(container.querySelector('[data-pip]')).toBeNull()
   })
 
   /**
@@ -163,6 +216,35 @@ describe('Print markup — MechSheet', () => {
     )
     const section = container.querySelector('section[aria-labelledby="mech-sheet-heading"]')
     expect(section).toBeTruthy()
+  })
+
+  test('on paper the Chassis Ability and Cargo come before the Systems', () => {
+    const { container } = render(
+      <Sheet
+        kind="mech"
+        id="print-mech-1"
+        entityStore={makeEntityLookupMock([fakeMech])}
+        softLinkStore={makeSoftLinkStoreMock()}
+      />
+    )
+    const cargoFirst = () => {
+      const cargo = container.querySelector('[data-storage-side="mech"]')
+      const systems = container.querySelector('.su-open--loadout')
+      if (cargo === null || systems === null) throw new Error('no cargo or systems')
+      return (cargo.compareDocumentPosition(systems) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+    }
+    expect(cargoFirst()).toBe(false)
+    const build = container.querySelector('.su-open--loadout')
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'))
+    })
+    expect(cargoFirst()).toBe(true)
+    act(() => {
+      window.dispatchEvent(new Event('afterprint'))
+    })
+    expect(cargoFirst()).toBe(false)
+    // Moved, never drawn anew: a row left open stays open.
+    expect(container.querySelector('.su-open--loadout')).toBe(build)
   })
 
   test('renders a <dl> for stats (print page-break-inside: avoid target)', () => {

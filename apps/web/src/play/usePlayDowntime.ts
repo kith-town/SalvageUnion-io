@@ -30,11 +30,12 @@ import { DOWNTIME_RULINGS } from 'game-domain/rules/downtimeRulings'
 import { useGuardedWrite } from '../lib/connection/useGuardedWrite'
 import { sendStep } from '../replica/outbox'
 import { DOWNTIME_TXN } from '../replica/provenance'
+import { headSeqOf } from '../replica/replica'
 import { isSignedIn } from '../replica/sync'
 import { useSync } from '../replica/syncContext'
 import { useTableAct, useTableRead } from '../replica/useTable'
 import type { PlayScreen } from './play.model'
-import type { DowntimeView, PlayDowntime } from './situation.model'
+import type { ClaimAnswer, DowntimeView, PlayDowntime } from './situation.model'
 
 /** Downtime with no answer yet, or none running. */
 const NOT_RUNNING: DowntimeView = {
@@ -44,6 +45,9 @@ const NOT_RUNNING: DowntimeView = {
   upkeepSpent: false,
   members: []
 }
+
+/** When this tab first asked for each Research claim, by its op. */
+const researchAt = new Map<string, number>()
 
 export function usePlayDowntime(target: PlayScreen): PlayDowntime {
   const signedIn = isSignedIn(useSync().status)
@@ -74,6 +78,11 @@ export function usePlayDowntime(target: PlayScreen): PlayDowntime {
           stepIndex: state.stepIndex,
           completedBy: state.completedBy,
           upkeepSpent: state.upkeepSpent,
+          deteriorated: state.deteriorated === true,
+          bayOwed: state.bayOwed === true,
+          ...(state.damagedBefore === undefined ? {} : { damagedBefore: state.damagedBefore }),
+          researched: state.researched === true,
+          runId: run,
           // The players the step waits on: never the Mediator, who advances it.
           members: (members ?? [])
             .filter(m => !m.mediator)
@@ -135,17 +144,28 @@ export function usePlayDowntime(target: PlayScreen): PlayDowntime {
       pilotId !== null || (target.mediator && DOWNTIME_RULINGS.scrapMove === 'mediator-at-upkeep')
         ? move => guarded.ask(async () => (await moveScrap(move)) !== null)
         : null,
-    claim: (kind, crawlerId, patch) =>
-      guarded.ask(async () => {
-        const op = {
-          id: downtimeClaimOpId(run, kind),
-          unitId: crawlerId,
-          baseSeq: null,
-          at: Date.now(),
-          ...DOWNTIME_TXN,
-          patch
-        }
-        return (await claim({ ...place, claim: kind, op })) === true
+    claim: async (kind, crawlerId, patch) => {
+      const id = downtimeClaimOpId(run, kind)
+      // Asked again after an answer never heard, this tab's claim is known by its time.
+      const at = (kind === 'research' ? researchAt.get(id) : undefined) ?? Date.now()
+      if (kind === 'research') researchAt.set(id, at)
+      const op = {
+        id,
+        unitId: crawlerId,
+        // The crawler the patch was read off: one changed since (a repair on its way) refuses it.
+        baseSeq: headSeqOf('crawler', crawlerId) ?? null,
+        at,
+        ...DOWNTIME_TXN,
+        patch
+      }
+      const heard: { answer: ClaimAnswer } = { answer: 'unsent' }
+      await guarded.ask(async () => {
+        heard.answer = 'unheard'
+        const made = (await claim({ ...place, claim: kind, op })) === true
+        heard.answer = made ? 'made' : 'already'
+        return made
       })
+      return heard.answer
+    }
   }
 }

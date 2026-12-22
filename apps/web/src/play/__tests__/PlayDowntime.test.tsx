@@ -190,7 +190,7 @@ describe('a solo Downtime, end to end', () => {
         downtime={{ stepIndex: 0 }}
         payUpkeep={async () => {
           upkeepClaims += 1
-          return upkeepClaims === 1
+          return upkeepClaims === 1 ? 'made' : 'already'
         }}
       />
     )
@@ -223,7 +223,7 @@ describe('a solo Downtime, end to end', () => {
       within(stepBox())
         .getAllByRole('button')
         .map(b => b.textContent)
-    ).toEqual(['Skip this step', 'Apply and go on'])
+    ).toEqual(expect.arrayContaining(['Skip this step', 'Apply and go on']))
     expect(within(stepBox()).getByText('5 Scrap · T2')).toBeTruthy()
     await click(button('Apply and go on'))
     expect(upkeepClaims).toBe(1)
@@ -273,6 +273,37 @@ describe('a solo Downtime, end to end', () => {
   })
 
   // r7 D1 (SB7-10): the way on applies, and what it applied says itself with Undo.
+  test.each(['pilot', 'mech'])(
+    'a mark on the %s still on its way lands before the step is read and applied',
+    async marked => {
+      const { loadoutTurn, pilotTurn, writeInTurn } = await import('../../lib/writeInTurn')
+      const { pilot, mech, crawler } = units()
+      const { store } = stubStore(pilot, mech, crawler)
+      const writes: Write[] = []
+      let land = () => {}
+      const turn = marked === 'pilot' ? pilotTurn(pilot.id) : loadoutTurn(mech.id)
+      void writeInTurn(turn, () => new Promise<void>(done => (land = done)))
+      await act(async () => {
+        render(
+          <Harness
+            pilot={pilot}
+            mech={mech}
+            situation="downtime"
+            store={store}
+            writes={writes}
+            downtime={{ stepIndex: STEPS.indexOf('Train your Pilot') }}
+          />
+        )
+      })
+      await click(button('Apply and go on'))
+      expect(writes.filter(w => w.name === 'downtime.markStepDone')).toEqual([])
+      // Nor can Skip overtake it, or it would be applied after the step was left.
+      expect((button('Skip this step') as HTMLButtonElement).disabled).toBe(true)
+      await act(async () => land())
+      expect(writes.filter(w => w.name === 'downtime.markStepDone')).toHaveLength(1)
+    }
+  )
+
   test('Apply and go on applies the step and moves on; its Undo writes the numbers back', async () => {
     const { ToasterMount, toast } = await import('../../components/index')
     toast.dismiss()
@@ -312,6 +343,57 @@ describe('a solo Downtime, end to end', () => {
     }
   })
 
+  test('the Upkeep step funds the Upgrade Pool, restores SP and repairs a Bay for Scrap (pp.218-220)', async () => {
+    const { pilot, mech, crawler: base } = units()
+    const crawler: Crawler = {
+      ...base,
+      currentSP: 12,
+      crawlerBays: [{ bayRef: 'med-bay', condition: 'damaged' }, { bayRef: 'mech-bay' }]
+    }
+    const { store, calls } = stubStore(pilot, mech, crawler)
+    render(
+      <Harness
+        pilot={pilot}
+        mech={mech}
+        situation="downtime"
+        store={store}
+        writes={[]}
+        downtime={{ stepIndex: STEPS.indexOf('Upkeep & Upgrade') }}
+      />
+    )
+    expect(await within(stepBox()).findByRole('button', { name: 'Fund' })).toBeTruthy()
+    // The pool covers the Upkeep: no roll is owed.
+    expect(within(stepBox()).queryByRole('button', { name: 'Roll Deterioration' })).toBeNull()
+    await click(button('Restore · 1 T2+'))
+    expect(calls.at(-1)?.patch).toEqual({ scrapPool: { tl2: 6 }, currentSP: 13 })
+    await click(button('Repair · 5 T2+'))
+    expect(calls.at(-1)?.patch).toEqual({
+      scrapPool: { tl2: 2 },
+      crawlerBays: [{ bayRef: 'med-bay', condition: 'intact' }, { bayRef: 'mech-bay' }]
+    })
+  })
+
+  test('solo, a Bay left to pick is said past the Upkeep step, and before Downtime ends', async () => {
+    const { pilot, mech, crawler } = units()
+    const writes: Write[] = []
+    render(
+      <Harness
+        pilot={pilot}
+        mech={mech}
+        situation="downtime"
+        store={stubStore(pilot, mech, crawler).store}
+        writes={writes}
+        downtime={{ stepIndex: 9, doneSteps: STEPS.map((_, i) => i), bayOwed: true }}
+      />
+    )
+    expect(screen.getByText(/leaves a Bay to be Damaged/)).toBeTruthy()
+    await click(button('End Downtime'))
+    const ask = within(screen.getByRole('alertdialog'))
+    expect(ask.getByText(/leaves a Bay to be Damaged/)).toBeTruthy()
+    expect(ask.queryByText(/Nothing was applied/)).toBeNull()
+    expect(writes.map(w => w.name)).not.toContain('downtime.end')
+  })
+
   test('Upkeep is paid once: an Upkeep op already landed says so', async () => {
     const { pilot, mech, crawler } = units()
     const { store, calls } = stubStore(pilot, mech, crawler)
@@ -323,12 +405,93 @@ describe('a solo Downtime, end to end', () => {
         store={store}
         writes={[]}
         downtime={{ stepIndex: STEPS.indexOf('Upkeep & Upgrade') }}
-        payUpkeep={async () => false}
+        payUpkeep={async () => 'already'}
       />
     )
     await click(button('Apply and go on'))
     expect(calls.filter(c => c.type === 'crawler')).toHaveLength(0)
     expect(STEPS[currentStep()]).toBe('Restore your Mech & Pilot')
+  })
+
+  test('an Upkeep the room refused leaves the step to take again, unpaid and not left', async () => {
+    const { pilot, mech, crawler } = units()
+    const { store } = stubStore(pilot, mech, crawler)
+    const writes: Write[] = []
+    const upkeep = STEPS.indexOf('Upkeep & Upgrade')
+    render(
+      <Harness
+        pilot={pilot}
+        mech={mech}
+        situation="downtime"
+        store={store}
+        writes={writes}
+        downtime={{ stepIndex: upkeep }}
+        payUpkeep={async () => 'unheard'}
+      />
+    )
+    await click(button('Apply and go on'))
+    expect(currentStep()).toBe(upkeep)
+    expect(button('Apply and go on')).toBeTruthy()
+    expect(within(stepBox()).queryByText(/already paid/)).toBeNull()
+    expect(writes.map(w => w.name)).not.toContain('downtime.markStepDone')
+  })
+
+  test('a step whose only line waits unticked is passed, never spent: the repair is still there to take', async () => {
+    const { crawler: base } = units()
+    const pilot = pilotFixture({ id: 'dt-p', name: 'Bonesaw' })
+    const crawler: Crawler = { ...base, techLevel: 1 }
+    const mech = mechFixture({
+      id: 'dt-m',
+      name: 'Atlas',
+      chassisRef: 'colossus',
+      currentSP: 0,
+      conditions: ['Chassis Damaged']
+    })
+    const { store } = stubStore(pilot, mech, crawler)
+    const writes: Write[] = []
+    const restore = STEPS.indexOf('Restore your Mech & Pilot')
+    render(
+      <Harness
+        pilot={pilot}
+        mech={mech}
+        situation="downtime"
+        store={store}
+        writes={writes}
+        downtime={{ stepIndex: restore }}
+      />
+    )
+    expect(within(stepBox()).getByText(/Atlas/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Apply and go on' })).toBeNull()
+    await click(button(`Skip step ${restore + 1}`))
+    expect(writes.filter(w => w.name === 'downtime.markStepDone')).toHaveLength(0)
+    expect(writes.filter(w => w.name === 'downtime.advance')).toHaveLength(1)
+  })
+
+  test('Restore taken without the Chassis repair still offers it, paid for later', async () => {
+    const { crawler: base } = units()
+    const mech = mechFixture({
+      id: 'dt-m',
+      name: 'Atlas',
+      chassisRef: 'colossus',
+      currentSP: 0,
+      conditions: ['Chassis Damaged']
+    })
+    const pilot = pilotFixture({ id: 'dt-p', name: 'Bonesaw' })
+    const { store, calls } = stubStore(pilot, mech, { ...base, techLevel: 1 })
+    const restore = STEPS.indexOf('Restore your Mech & Pilot')
+    render(
+      <Harness
+        pilot={pilot}
+        mech={mech}
+        situation="downtime"
+        store={store}
+        writes={[]}
+        downtime={{ stepIndex: restore, doneSteps: [restore] }}
+      />
+    )
+    await click(button('Paid: repair the Chassis'))
+    const patch = calls.find(c => c.type === 'mech')?.patch as Partial<Mech>
+    expect(patch.currentSP).toBeGreaterThan(0)
   })
 
   test('the Craft step processes Nanites: every Inert pile spent, a 20 an Active one', async () => {
@@ -606,7 +769,9 @@ test('solo, Craft · Trade opens its bays inside Downtime, and crafting spends S
     )
     const onHand = within(screen.getByRole('list', { name: 'Downtime actions' }))
     await click(onHand.getByRole('button', { name: 'Open' }))
-    const find = await onHand.findByRole('searchbox', { name: 'Find a System or Module to craft' })
+    const find = await onHand.findByRole('searchbox', {
+      name: 'Find a Chassis, System or Module to craft'
+    })
     // No trip to the sheet, and no Edit mode left on for the next one.
     expect(assigned).toEqual([])
     expect(useSheetModeStore.getState().editing).toBe(false)
@@ -708,7 +873,7 @@ describe('Downtime’s dead ends say why', () => {
     // Craft · Trade shows the same roll: it is made once a Downtime (p.223).
     const onHand = within(screen.getByRole('list', { name: 'Downtime actions' }))
     await click(onHand.getByRole('button', { name: 'Open' }))
-    await onHand.findByRole('searchbox', { name: 'Find a System or Module to craft' })
+    await onHand.findByRole('searchbox', { name: 'Find a Chassis, System or Module to craft' })
     expect(onHand.queryByRole('button', { name: 'Roll availability' })).toBeNull()
   })
 

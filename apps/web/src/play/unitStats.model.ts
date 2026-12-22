@@ -18,7 +18,6 @@ import {
   resolvePool
 } from 'salvageunion-reference/rules'
 import { resolveCrawlerBay } from '../lib/crawlerRefs'
-import { playCopy } from '../messages/play'
 
 /** One vital: its current value and its derived maximum. */
 export type UnitGauge = { label: string; value: number; max: number }
@@ -40,13 +39,12 @@ export function pilotVitals(
   }
 }
 
-/** Each injury, as the Units box and the Crew read it ("Major injury: broken arm"). */
-export function injuryLines(pilot: Pilot): string[] {
-  return (pilot.injuries ?? []).map(injury => {
-    const kind = playCopy(injury.severity === 'major' ? 'majorInjury' : 'minorInjury')
-    return injury.note ? `${kind}: ${injury.note}` : kind
-  })
-}
+/**
+ * The once-a-Downtime re-rolls a pilot has written, in the sheet's order (Core Book p.18-19).
+ * A pilot stored before one of these fields existed has none of it.
+ */
+export const rerollTraits = (pilot: Pilot): ('motto' | 'keepsake' | 'background')[] =>
+  (['motto', 'keepsake', 'background'] as const).filter(key => (pilot[key] ?? '').trim() !== '')
 
 /**
  * The mech's pools and their maxima. Beefcake is a PILOT ability that raises

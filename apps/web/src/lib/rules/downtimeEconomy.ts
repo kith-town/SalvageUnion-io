@@ -21,6 +21,7 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import type { AreaSalvageResult, MechSalvageBand } from 'salvageunion-reference/rules'
 import { halfSalvageValue, mechSalvageAllows } from 'salvageunion-reference/rules'
 import { addToScrapPool, carrierCargoUsage } from '../cargo/cargoTransfer'
+import { partNamed } from '../cargo/partLots'
 import type { PoolDraw } from './crawlerEconomy'
 import { pilotInventoryUsed } from './pilotInventory'
 
@@ -171,13 +172,14 @@ export function wreckHaulLots(
     modules: chosen.filter(p => p.kind === 'module').length
   }
   if (chosen.length === 0 || !mechSalvageAllows(band, pick)) return { lots: [], taken: [] }
-  const lots = chosen.map(p =>
-    makeUnitLot(`${p.name} (Damaged)`, {
+  const lots = chosen.map(p => ({
+    ...makeUnitLot(`${p.name} (Damaged)`, {
       cat: 'SYSTEM',
       units: Math.max(1, p.salvageValue),
       ...(p.techLevel === undefined ? {} : { tl: p.techLevel })
-    })
-  )
+    }),
+    ...partNamed(p.kind, p.name, true)
+  }))
   return { lots, taken: chosen.map(p => p.name) }
 }
 
