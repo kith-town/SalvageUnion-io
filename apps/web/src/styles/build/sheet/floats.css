@@ -1,0 +1,81 @@
+/*
+ * A sheet's floating Undo and Roll (`SheetFloats`): the window's bottom right,
+ * under every overlay, gone while a dialog asks something. The page keeps their
+ * height clear at its foot, so scrolled to the end they cover nothing; they
+ * stand over a table's notices there (behind them where a long list is opened), and a toast stands over them. The Stop
+ * Sign keeps its own corner, so they never lift it. `sheet.css` imports it.
+ */
+
+/* The window's own insets, or Discord's in its Activity (`play/activity.css`). */
+:root:has(.su-sheet-floats) {
+  --su-floats-foot: calc(
+    min(var(--su-table-notices-h, 0px), 50dvh) +
+    max(env(safe-area-inset-bottom, 0px), var(--discord-safe-area-inset-bottom, 0px))
+  );
+  --su-floats-room: calc(var(--size-full) + var(--space-24));
+  --su-toast-bottom: calc(
+    max(var(--su-floats-room) + 1rem, var(--su-stop-room, 0px)) +
+    var(--su-floats-foot)
+  );
+}
+
+/* What the keyboard reaches is scrolled clear of them, a table's notices up too (over `screens.css`'s own rule). */
+:root:has(.su-sheet-floats),
+html:has(.su-table-notices[data-at-foot]:not(:empty)):has(.su-sheet-floats) {
+  scroll-padding-bottom: calc(
+    max(
+      var(--su-floats-room) +
+      var(--su-floats-foot),
+      var(--su-stop-room, 0px) +
+      var(--su-floats-foot),
+      var(--su-stop-room, 0px) +
+      var(--su-table-notices-h, 0px)
+    )
+  );
+}
+
+.su-sheet-floats {
+  display: flex;
+  gap: var(--space-8);
+  inset-block-end: calc(var(--space-16) + var(--su-floats-foot));
+  inset-inline-end: calc(
+    var(--space-16) +
+    max(env(safe-area-inset-right, 0px), var(--discord-safe-area-inset-right, 0px))
+  );
+  position: fixed;
+  z-index: calc(var(--z-sticky) - 1);
+}
+
+.su-sheet-floats .su-sheet-float {
+  box-shadow: var(--shadow-lift);
+  min-block-size: var(--size-full);
+  padding-inline: var(--space-20);
+}
+
+.su-sheet-floats .su-sheet-float:focus-visible {
+  box-shadow: var(--focus-ring-shadow);
+}
+
+:root:has(.su-sheet-floats) st-toaster[native][position='bottom-right'] {
+  inset-block-end: var(--su-toast-bottom);
+}
+
+/* The page's last lines; the Activity's shell has no footer, so its own end. */
+@media screen {
+  :root:has(.su-sheet-floats) .su-footer > .su-chapter-foot {
+    padding-block-end: calc(
+      max(var(--su-floats-room), var(--su-stop-room, 0px)) +
+      env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  :root:has(.su-sheet-floats) .su-activity-shell::after {
+    block-size: max(var(--su-floats-room), var(--su-stop-room, 0px));
+    content: '';
+    flex: none;
+  }
+}
+
+:root:has([role='dialog'], [role='alertdialog']) .su-sheet-floats {
+  display: none;
+}

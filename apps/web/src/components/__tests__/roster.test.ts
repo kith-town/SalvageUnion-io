@@ -221,6 +221,7 @@ const ROSTER = {
     'assetSrcSetFor',
     'heroImageSizes',
     'digestRollTable',
+    'rollRangeLabel',
     'withNothingHappens',
     'digestColumnsTable',
     'trackForTree',

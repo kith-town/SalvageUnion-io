@@ -8,7 +8,7 @@
 
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { useEffect } from 'react'
-import { LIVE_SHEET_TXN } from '../replica/provenance'
+import { SHEET_AUTO } from '../replica/provenance'
 import type { UnitsStore } from '../replica/units'
 import { inPartnerTurn } from './partnerTurn'
 import { readReference } from './readReference'
@@ -31,7 +31,7 @@ export function useMissingPartners(pilot: Pilot | null, store: UnitsStore, write
       // In turn with Play's companion writes, on the list as they leave it.
       inPartnerTurn(pilot.id, async () => {
         const partners = lacking()
-        if (partners) await store.getState().update('pilot', pilot.id, { partners }, LIVE_SHEET_TXN)
+        if (partners) await store.getState().update('pilot', pilot.id, { partners }, SHEET_AUTO)
       }).catch((refused: unknown) => {
         // Not fielded after all: the next change to the pilot tries again.
         fielded.delete(pilot.id)

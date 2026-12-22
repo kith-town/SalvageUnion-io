@@ -18,7 +18,9 @@ import type { SoftLink } from 'game-domain/schemas/softLink'
 import { myPerson } from '../lib/auth/session'
 import { sharedCopy } from '../messages/components-shared'
 import { gameGone } from './myGames'
+import { foldOps } from './outboxFold'
 import { keepOutbox as keepOnDevice, readOutbox } from './persist'
+import { SHEET_AUTO } from './provenance'
 import { fieldSeqOf, headSeqOf, isOwn, row } from './replica'
 import { roomCall } from './roomCalls'
 import { noteRoomChange } from './roomChanges'
@@ -280,7 +282,9 @@ async function queue(write: Omit<Waiting, 'made'>): Promise<void> {
   const last = ops.findLast(
     w => w.refused === undefined && w.unit === write.unit && w.op.unitId === write.op.unitId
   )
-  const same = write.sent === true || last?.sent === true ? undefined : last
+  // Nor the player's edit and the app's own (`SHEET_AUTO`) into one: only the first is theirs to undo.
+  const mixed = (last?.op.source === SHEET_AUTO.source) !== (write.op.source === SHEET_AUTO.source)
+  const same = write.sent === true || last?.sent === true || mixed ? undefined : last
   if (same === undefined) {
     const mine = { ...write, made: Math.max(Date.now(), (ops.at(-1)?.made ?? 0) + 1) }
     ops.push(mine)
@@ -294,26 +298,6 @@ async function queue(write: Omit<Waiting, 'made'>): Promise<void> {
   // One kept by an older version has none, and keeps none: half would mislead.
   if (same.was !== undefined) same.was = { ...write.was, ...same.was }
   await keep(ops, same, [was])
-}
-
-/** `a` then `b` as one op: `b`'s fields win, its id and its provenance. */
-function foldOps(a: OpInput, b: OpInput): OpInput {
-  const patch: Record<string, unknown> = { ...a.patch, ...b.patch }
-  const unset = new Set((a.unset ?? []).filter(field => !(field in b.patch)))
-  for (const field of b.unset ?? []) {
-    unset.add(field)
-    delete patch[field]
-  }
-  const { unset: _was, ...rest } = a
-  return {
-    ...rest,
-    id: b.id,
-    at: b.at,
-    kind: b.kind,
-    source: b.source,
-    patch,
-    ...(unset.size === 0 ? {} : { unset: [...unset] })
-  }
 }
 
 /**
@@ -349,6 +333,25 @@ export async function waitingUnits(): Promise<{ unit: UnitKind; id: string }[]> 
     if (refused === undefined) units.set(op.unitId, { unit, id: op.unitId })
   }
   return [...units.values()]
+}
+
+const flushWatchers = new Set<() => void>()
+
+/** Hear each time a flush that had something to send is over, whatever became of it. */
+export function onOutboxFlushed(watch: () => void): () => void {
+  flushWatchers.add(watch)
+  return () => flushWatchers.delete(watch)
+}
+
+/**
+ * Whether nothing of a unit's is left to go up, so its room has every edit:
+ * at once where none waits, else once a flush under way is over.
+ */
+export async function allSent(id: string): Promise<boolean> {
+  const sent = async () => !(await waitingUnits()).some(waits => waits.id === id)
+  if (await sent()) return true
+  await flushing
+  return sent()
 }
 
 /** An edit made offline that the room did not take, kept until the player answers it. */
@@ -407,6 +410,7 @@ export function flushOutbox(): Promise<string[]> {
   if (flushing !== null) return flushing.then(() => [])
   flushing = (async () => {
     const declined: string[] = []
+    const tried = new Set<Waiting>()
     try {
       const ops = await everyWaitingOp()
       const refuse = async (write: Waiting, reason: string) => {
@@ -415,7 +419,6 @@ export function flushOutbox(): Promise<string[]> {
         noteRefused(ops)
         await keep(ops, write)
       }
-      const tried = new Set<Waiting>()
       const passed = new Set<string>()
       // Found afresh each time: an edit may be queued while another is out, and
       // one refused, or answered in another tab, is no longer to be sent.
@@ -454,6 +457,7 @@ export function flushOutbox(): Promise<string[]> {
       // Gone again: what is left waits for the next reconnect.
     } finally {
       flushing = null
+      if (tried.size > 0) for (const watch of flushWatchers) watch()
     }
     return declined
   })()
