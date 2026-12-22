@@ -198,6 +198,12 @@ describe('groups on the tray', () => {
     expect(within(members).getAllByRole('region')).toHaveLength(3)
     // Nothing was rolled for the Mediator.
     expect(sent).toEqual([])
+    // A Reaction is the group's one roll: no member's menu offers its own.
+    const more = within(members).getAllByRole('button', { name: /^More/ }).at(-1)
+    if (!more) throw new Error('no menu')
+    await click(more)
+    expect(screen.getByRole('menuitem', { name: 'Roll Morale' })).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: 'Roll Reaction' })).toBeNull()
   })
 
   test('one Reaction roll for the whole group is sent for its members', async () => {

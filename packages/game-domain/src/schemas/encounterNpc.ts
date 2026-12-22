@@ -113,7 +113,14 @@ export const EncounterNpcSchema = z
          */
         kind: z.enum(NPC_TEMPLATE_KINDS).optional(),
         /** The design's Bio-Salvage Value, where it has one. */
-        bioSalvageValue: z.number().int().min(0).optional()
+        bioSalvageValue: z.number().int().min(0).optional(),
+        /**
+         * What the design's template is salvaged for: a Vehicle's or a Drone's
+         * Scrap (p.246), a Meld's Nanite Salvage (p.288; 0 for the Behemoth).
+         * Absent on a snapshot taken before it was kept, which leaves nothing.
+         */
+        techLevel: z.number().int().min(1).max(6).optional(),
+        salvageValue: z.number().int().min(0).optional()
       })
       .strict()
       .optional(),
@@ -156,6 +163,12 @@ export const EncounterNpcSchema = z
       .object({ roll: z.number().int().min(1).max(20), rolledAt: z.string().datetime() })
       .strict()
       .optional(),
+
+    /**
+     * A downed Meld's Nanite Salvage dice (Core Book p.288), a d20 for each
+     * piece, kept as they fell: a haul refused is tried again with these.
+     */
+    naniteRolls: z.array(z.number().int().min(1).max(20)).max(100).optional(),
 
     /** Last Mediator table roll recorded against this NPC. */
     lastMediatorRoll: MediatorRollResultSchema.optional(),

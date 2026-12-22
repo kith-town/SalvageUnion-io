@@ -179,14 +179,14 @@ export function PlayMediatorOpposition({
     .map(t => ({ id: t.id, label: t.label }))
 
   // A group's roll reads once, under its header (r7 C7, MD7-08): never again on its members.
-  const box = (unit: TrayNpc, groupLast: MoraleRoll | null = null) => {
+  const box = (unit: TrayNpc, groupLast: MoraleRoll | null) => {
     const npc =
       groupLast !== null && unit.lastRoll?.rolledAt === groupLast.rolledAt
         ? { ...unit, lastRoll: null }
         : unit
-    return boxOf(npc)
+    return boxOf(npc, true)
   }
-  const boxOf = (npc: TrayNpc) => (
+  const boxOf = (npc: TrayNpc, grouped = false) => (
     <PlayNpcBox
       key={npc.id}
       npc={npc}
@@ -201,7 +201,7 @@ export function PlayMediatorOpposition({
           <PlayNpcActions
             npc={npc}
             canWrite={canWrite}
-            onMorale={() => fail(tray.morale(npc))}
+            onMorale={() => fail(tray.rollOn(npc, 'morale'))}
             hit={hit}
             rollFor={rollFor}
             // Rolling an action is its turn: it is marked Acted (r7 C3).
@@ -244,7 +244,9 @@ export function PlayMediatorOpposition({
       onCritical={() => fail(tray.critical(npc))}
       onHeatCheck={() => fail(tray.heatCheck(npc))}
       moraleDue={grouping && moraleDue(npc)}
-      onMorale={() => fail(tray.morale(npc))}
+      onMorale={() => fail(tray.rollOn(npc, 'morale'))}
+      // A group rolls its Reaction as one, from its header.
+      {...(grouped ? {} : { onReaction: () => fail(tray.rollOn(npc, 'reaction')) })}
       hit={hitOn(npc)}
       acted={
         initiative === null || npc.down
@@ -379,7 +381,7 @@ export function PlayMediatorOpposition({
         <ul className="su-play-npcs" aria-label={mediatorCopy('opposition')}>
           {entries.map(entry =>
             entry.kind === 'alone' ? (
-              box(entry.npc)
+              boxOf(entry.npc)
             ) : (
               <PlayNpcGroup
                 key={entry.id}

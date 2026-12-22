@@ -8,7 +8,8 @@
  *   Parked it is for reference, with Board. In Downtime it is in the Mech Bay
  *   and says what the current step restores.
  * - **Companions** — the pilot's partners under its box, the mech's drones
- *   under its: Minis whose tap puts the companion's card on the screen.
+ *   under its: Minis whose tap puts the companion's card on the screen, with
+ *   its SP, EP and Heat, live as its host is.
  * - **Hangar** — the pilot's other mechs, Minis in the Mini grid.
  * - **Crawler** — SP, TL and its bays; live in solo Downtime (or for the
  *   Mediator, whose screen draws the same box), otherwise for reference.
@@ -22,7 +23,9 @@
 import { resolveEffectiveCrawlerLevel } from 'game-domain/crawlerLevel'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { CloseButton, EmptyState, MiniGrid, Slab } from '../components/index'
+import { useMissingPartners } from '../lib/useMissingPartners'
 import { playCopy } from '../messages/play'
+import { useUnits } from '../replica/units'
 import { PlayCompanions } from './PlayCompanions'
 import { PlayCrawlerUnit, PlayHangarMech, PlayMechUnit, PlayPilotUnit } from './PlayUnits'
 import type { PlayColumnProps } from './situation.model'
@@ -37,6 +40,7 @@ export function PlayUnitsColumn({
   onClose?: () => void
 }) {
   const units = usePlayUnits(play)
+  useMissingPartners(play.pilot, useUnits, units.live.pilot)
   const setSheet = useOpenSheet()
   const { pilot, seat } = play
   const mech = units.mech?.mech ?? null
@@ -65,6 +69,7 @@ export function PlayUnitsColumn({
           host={{ kind: 'pilot', id: pilot.id, name: pilotLabel(pilot) }}
           partners={pilot.partners}
           crawlerTechLevel={resolveEffectiveCrawlerLevel(pilot, crawler)}
+          live={units.live.pilot}
         />
       ) : null}
       {units.mech ? (
@@ -90,6 +95,7 @@ export function PlayUnitsColumn({
         <PlayCompanions
           host={{ kind: 'mech', id: mech.id, name: mech.name }}
           partners={mech.partners}
+          live={units.live.mech}
         />
       ) : null}
       {units.hangar.length > 0 ? (

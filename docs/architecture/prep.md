@@ -8,7 +8,7 @@ Encounters, designed NPCs and a Game's plan ([prep](../ARCHITECTURE.md#prep)). R
 2. **§2 Groups, waves and a briefing** (ADR-059 §5), behind the `encounterSheet` flag:
    - **Groups** — up to 12 named ones; an opponent is in one or fights alone, and removing a group keeps its opponents.
    - **Waves** — a group arrives with the encounter or is held back to wave 2 or 3 until Bring in. Nothing arrives on its own.
-   - **On the tray** — a fielded group stays together after End too, with one Reaction and one Morale roll, kept on each member still standing.
+   - **On the tray** — a fielded group stays together after End too, with one Reaction and one Morale roll, kept on each member still standing. A unit alone has both in its ⋯.
    - **Morale due** — a chip where the book calls for a check (Core Book p.268): a Mech or Creature at half, or a group half down, with no Morale roll since. Never rolled for the Mediator (ADR-007).
    - **Briefing** — up to 1,000 characters of what the Pilots see. It reaches them only by Tell the table.
    - **Threat read** — the inputs p.255 eyeballs a fight by, against a crew size and Tech Level the Mediator steps. No difficulty score: the book says fights are not balanced.

@@ -87,7 +87,7 @@ function pilotScrapName(tl: number): string {
  * As for a mech, what does not fit stays in the area.
  */
 export function areaSalvageToPilot(
-  pilot: Pick<Pilot, 'equipment' | 'genericInventory'>,
+  pilot: Pick<Pilot, 'equipment' | 'genericInventory' | 'abilities'>,
   inventoryCap: number,
   result: AreaSalvageResult
 ): AreaSalvageHaul<Pilot> {

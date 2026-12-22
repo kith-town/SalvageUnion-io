@@ -122,6 +122,31 @@ describe('a roll held offline (r7 B3)', () => {
     expect(result.current.posts.get(roll.id)).toEqual({ kind: 'unbound' })
   })
 
+  test.each([
+    ['many dice', 'Mech Salvage', [3, 12, 18]],
+    ['a table the reference has not', 'Nanite Salvage', [14]]
+  ])(
+    'a roll no card can replay (%s) reaches the log and is not offered to Discord',
+    async (_why, tableName, rolls) => {
+      setSyncStatus('offline')
+      const { result, online } = renderDispatch()
+      let roll = { id: '' }
+      act(() => {
+        roll = recordPlayRoll({ tableName, rolls, label: 'Nanites' })
+      })
+      closeRoom = openRoom('http://localhost/__rooms/games/g1/socket', gameScope('g1'), 'g1')
+      const socket = OpeningSocket.last as OpeningSocket
+      online()
+      await act(async () => {
+        socket.readyState = OpeningSocket.OPEN
+        socket.onopen?.()
+      })
+      await flush()
+      expect(socket.acts.map(a => a.name)).toEqual(['changeLog.appendChangeLog'])
+      expect(result.current.posts.has(roll.id)).toBe(false)
+    }
+  )
+
   test('a room that never opens keeps the roll held, and it goes when the room does', async () => {
     setSyncStatus('offline')
     const { result, online } = renderDispatch()

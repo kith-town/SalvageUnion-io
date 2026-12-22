@@ -15,8 +15,8 @@
  *    failure is shown, never swallowed, and a failed one can be tried again
  *    from its line (`postNow`).
  *
- * Every roll but a private one posts while a channel is bound, the Mediator's
- * too: there is no opt-in. `/su unbind` is how rolls stop posting.
+ * Every roll on a table of the reference but a private one posts while a channel
+ * is bound, the Mediator's too: there is no opt-in. `/su unbind` is how rolls stop posting.
  *
  * A roll made while Play cannot write (offline) is held (r5 A6): its line says
  * "Not sent yet", and it is logged and posted once the connection returns, or
@@ -27,8 +27,10 @@
  * opens. Held in memory, for the open tab, oldest first.
  */
 
+import { isPostableRoll } from 'game-domain/botWire'
 import type { PostRollResult } from 'game-domain/games/discord'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { SalvageUnionReference } from 'salvageunion-reference'
 import { failureMessage } from '../lib/connection/useServerAction'
 import { playCopy } from '../messages/play'
 import { roomCall, useGamesCall, useGamesQuery } from '../replica/roomCalls'
@@ -51,6 +53,14 @@ import { CORE_MECHANIC_TABLE } from './tables.model'
 
 /** One roll's post, as its Feed line says it; `held` is a roll not sent yet (r5 A6). */
 export type PlayPostState = { kind: 'posting' } | { kind: 'held' } | PostRollResult
+
+/** Whether the bot's card can replay a roll: one or two dice, on a table of the reference. */
+function cardCanReplay({ tableName, label, rolls }: PlayRoll): boolean {
+  const name = tableName || label
+  return (
+    isPostableRoll(name, rolls) && SalvageUnionReference.RollTables.getByName(name) !== undefined
+  )
+}
 
 /** The bound channel: undefined while unknown, null when none is bound. */
 export function usePlayChannelBinding(
@@ -187,7 +197,7 @@ export function usePlayRollDispatch({
         if (!landed) return false
       }
       // A private roll stays off Discord: nothing mirrors it out of the room.
-      if (roll.private || !isDiceRoll(roll)) forget(roll.id)
+      if (roll.private || !cardCanReplay(roll)) forget(roll.id)
       else send(roll)
       return true
     },

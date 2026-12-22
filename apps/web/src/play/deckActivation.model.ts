@@ -33,9 +33,9 @@ import {
   resolveGauge,
   resolvePoolStart
 } from 'salvageunion-reference/rules'
+import { toast } from '../components/index'
 import type { UndoChange } from '../lib/changeUndoToast'
 import { changesUndoToast } from '../lib/changeUndoToast'
-import { replacePartner } from '../lib/partnerLookup'
 import type { PlayAction, PlayActionCompanion, PlayActionCurrency } from '../lib/rules/actionList'
 import { activationPatch, pilotActivationPatch } from '../lib/rules/actionPatches'
 import type { MechItemEconomy } from '../lib/rules/mechItems'
@@ -45,6 +45,7 @@ import { equipmentMaxUses, resolveEquipment } from '../lib/rules/pilotInventory'
 import { runWrite } from '../lib/runWrite'
 import { playCopy } from '../messages/play'
 import { PLAY_TXN, PLAY_UNDO, playTxn } from '../replica/provenance'
+import { companionVitalNow, writeCompanion } from './companionWrites.model'
 import type { PlayStore } from './play.model'
 import { recordPlayChange } from './playRolls.model'
 
@@ -84,7 +85,8 @@ export function companionNow(
     partner,
     maxEP: max.energyPoints,
     heatCap: max.heatCapacity,
-    currentHeat: resolveGauge(partner.currentHeat)
+    // Where its − / + is heading, so the cap counts a step still on its way.
+    currentHeat: companionVitalNow(companion.id, 'currentHeat', resolveGauge(partner.currentHeat))
   }
 }
 
@@ -228,12 +230,23 @@ function payCompanion(
 ) {
   const now = companionNow(units, companion)
   if (!now) return onRefused()
-  const before = resolvePoolStart(now.partner.currentEP, now.maxEP)
+  // From where its − / + is heading, so a step still on its way is not put back.
+  const before = companionVitalNow(
+    companion.id,
+    'currentEP',
+    resolvePoolStart(now.partner.currentEP, now.maxEP)
+  )
+  const heat = now.currentHeat
+  // The deck drew before that step: the cap is asked again as it is paid.
+  if (economy.heat > 0 && heat + economy.heat > now.heatCap) {
+    toast(playCopy('activatingWouldExceed'))
+    return onRefused()
+  }
   const patch = activationPatch({
     slug: action.slug,
     economy,
     currentEP: before,
-    currentHeat: now.currentHeat,
+    currentHeat: heat,
     heatCap: now.heatCap,
     prevUses: now.partner.itemUses
   })
@@ -242,14 +255,8 @@ function payCompanion(
     return
   }
   // Each write reads the host again, so a refund never drops a later change.
-  const write = (fields: typeof patch) => {
-    const fresh = companionNow(units, companion)
-    if (!fresh) return Promise.resolve()
-    const partners = replacePartner(fresh.host.partners, companion.id, fields)
-    return companion.host.kind === 'pilot'
-      ? units.store.update('pilot', companion.host.id, { partners }, PLAY_TXN)
-      : units.store.update('mech', companion.host.id, { partners }, PLAY_TXN)
-  }
+  const write = (fields: typeof patch) =>
+    writeCompanion(() => units.store, companion, fields, PLAY_TXN)
   spend(() => write(patch), onPaid, onRefused)
   activationUndo({
     // Its host's row holds it, in `partners`.
@@ -257,7 +264,7 @@ function payCompanion(
     prefix: `${companion.name} `,
     action,
     patch,
-    before: { currentEP: before, currentHeat: now.currentHeat, itemUses: now.partner.itemUses },
+    before: { currentEP: before, currentHeat: heat, itemUses: now.partner.itemUses },
     maxUses: economy.maxUses,
     write: fields => {
       const fresh = companionNow(units, companion)

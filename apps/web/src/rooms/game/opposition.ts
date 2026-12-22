@@ -36,6 +36,7 @@ const TrayBodySchema = EncounterNpcSchema.partial().extend({ name: EncounterNpcS
 
 /** A wreck's kept Mech Salvage roll, as the record holds it. */
 const SalvageRollSchema = EncounterNpcSchema.shape.salvageRoll.unwrap()
+const NaniteRollsSchema = EncounterNpcSchema.shape.naniteRolls.unwrap()
 
 /** The fields a fight changes on a tray NPC. */
 export type TrayPatch = {
@@ -47,6 +48,8 @@ export type TrayPatch = {
   salvaged?: true
   /** A downed Mech's Mech Salvage roll, kept until it is salvaged (r5 B1). */
   salvageRoll?: unknown
+  /** A downed Meld's Nanite Salvage dice, rolled once. */
+  naniteRolls?: unknown
   important?: boolean
   /** The chassis's EP and Heat Capacity, frozen when it is marked important. */
   maxEp?: number
@@ -151,10 +154,20 @@ export class GameOpposition {
         }
         next.salvaged = true
       }
-      if (patch.salvageRoll !== undefined) {
+      if (patch.salvageRoll !== undefined || patch.naniteRolls !== undefined) {
         if (body.salvaged === true) throw new RoomRefusal('That wreck is already salvaged')
         if (!trayNpcDown(next)) throw new RoomRefusal('Only a downed wreck can be salvaged')
+      }
+      if (patch.salvageRoll !== undefined) {
         next.salvageRoll = SalvageRollSchema.parse(patch.salvageRoll)
+      }
+      if (patch.naniteRolls !== undefined) {
+        const rolls = NaniteRollsSchema.parse(patch.naniteRolls)
+        // The first dice stand: a second tab's are never better ones.
+        if (body.naniteRolls !== undefined && String(body.naniteRolls) !== String(rolls)) {
+          throw new RoomRefusal('Its dice are already rolled')
+        }
+        next.naniteRolls = rolls
       }
       if (patch.lastImportantRoll !== undefined) {
         next.lastImportantRoll = MediatorRollResultSchema.parse(patch.lastImportantRoll)

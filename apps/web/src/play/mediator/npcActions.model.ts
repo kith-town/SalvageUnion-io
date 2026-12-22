@@ -1,14 +1,16 @@
 /**
  * The chosen NPC's actions, flattened like a player's list (play.md §10): every
  * action the reference gives the NPC's entity (an NPC's, a squad's, a
- * Bio-Titan's, a chassis's abilities), and for a mech drawn as a pattern each
- * of the pattern's Systems and Modules, sorted by action type as the player's
+ * Bio-Titan's, a chassis's abilities), those of the Systems and Modules it
+ * carries itself (a drone's), and for a mech drawn as a pattern each of the
+ * pattern's Systems and Modules, sorted by action type as the player's
  * list sorts them (`typeRank`: Turn, Short, Long, Reaction, Free, …), each in
  * its book order. Pure apart from the reference lookups.
  */
 
 import type { RefEntity, RefMetaAction, RefMetaEntity } from 'salvageunion-reference'
 import { SalvageUnionReference } from 'salvageunion-reference'
+import { ownItems } from '../../lib/npcs/ownItems'
 import type { ActionTypeKey } from '../playActions.model'
 import { actionTypeOf, typeRank } from '../playActions.model'
 import type { TrayNpc } from './opposition.model'
@@ -53,6 +55,8 @@ export function npcActions(npc: Pick<TrayNpc, 'id' | 'entity' | 'pattern'>): Npc
   const owners: { source: string; item: RefMetaEntity }[] = [
     { source: 'name' in entity ? String(entity.name) : 'NPC', item: entity as RefMetaEntity }
   ]
+  // A drone's own Systems and Modules, its gun among them.
+  for (const item of ownItems(entity)) owners.push({ source: item.name, item })
   for (const schema of ['systems', 'modules'] as const) {
     for (const name of installed(npc.pattern, schema)) {
       const item = patternItem(schema, name)

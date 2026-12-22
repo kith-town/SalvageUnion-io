@@ -20,6 +20,7 @@ import type { PartnerInstance } from 'game-domain/schemas/partner'
 import {
   isPartnerEquipment,
   mechPartnerSeeds,
+  missingPartners,
   partnerGrantCount,
   pilotPartnerSeeds,
   syncPartners
@@ -264,8 +265,26 @@ describe('syncPartners — the grant is the lifecycle', () => {
     expect(result[1]?.currentSP).toBeUndefined()
   })
 
-  test('PILOT: unequipping the granting item takes BOTH instances with it', () => {
-    expect(syncPartners(twoCompanions(), pilotPartnerSeeds([], ['mecha-packmaster']))).toEqual([])
+  test('PILOT: losing the granting ability takes BOTH instances with it', () => {
+    expect(syncPartners(twoCompanions(), pilotPartnerSeeds([], []))).toEqual([])
+  })
+
+  test('PILOT: the ability alone fields its companions, with no equipment entry', () => {
+    const kept = syncPartners(twoCompanions(), pilotPartnerSeeds([], ['mecha-packmaster']))
+    expect(kept?.map(p => p.id)).toEqual(twoCompanions().map(p => p.id))
+    expect(pilotPartnerSeeds([], ['auto-turret']).map(seed => seed.hostRef)).toEqual([
+      'auto-turret'
+    ])
+  })
+
+  test('PILOT: one who already has the ability is fielded what the record lacks, once', () => {
+    const pilot = { abilities: ['auto-turret'], equipment: [], partners: [] }
+    const partners = missingPartners(pilot)
+    expect(partners?.map(p => p.hostRef)).toEqual(['auto-turret'])
+    expect(missingPartners({ ...pilot, partners: partners ?? [] })).toBeNull()
+    // It only ever adds: a companion with no grant is not its to take.
+    const stray = twoCompanions()
+    expect(missingPartners({ ...pilot, partners: stray })?.slice(0, 2)).toEqual(stray)
   })
 
   test('PILOT: an existing partner never has its loadout rewritten', () => {

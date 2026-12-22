@@ -34,6 +34,8 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import type { SoftWarning } from 'salvageunion-reference/rules'
 import { enrichPilotSnapshot, pilotMaxAP, resolvePoolStart } from 'salvageunion-reference/rules'
 import { useSoftWarnings } from '../../components/shared/useSoftWarnings'
+import { partnersAsTheyAre } from '../../lib/partnerLookup'
+import { inPartnerTurn } from '../../lib/partnerTurn'
 import { pilotActivationPatch } from '../../lib/rules/actionPatches'
 import { inClosedTree } from '../../lib/rules/classTrees'
 import { copyCondition, withCopyCondition } from '../../lib/rules/equipmentCopies'
@@ -50,7 +52,7 @@ import { takeBack } from './changeLog.model'
 import { destroyedUndoToast } from './destroyedUndoToast.model'
 import { changedFields, freshEntity } from './freshEntity.model'
 import type { UsedTraitKey } from './PilotIdentity'
-import { buildBreakToast, ruleBreakToast } from './ruleBreakToast.model'
+import { buildBreakToast, overLine, ruleBreakToast } from './ruleBreakToast.model'
 import type { SheetPatch } from './sheetViewProps.model'
 import { undoToast } from './undoToast.model'
 
@@ -116,20 +118,37 @@ export function usePilotSheetActions({
     return freshEntity(storeState, 'pilot', pilot)
   }
 
+  /** Where an edit takes the inventory over its slots, or further over. */
+  function slotsBroken(fields: Partial<Pilot>) {
+    const before = freshPilot()
+    return ruleBreaksMade(pilotRuleBreaks(before), pilotRuleBreaks({ ...before, ...fields }))
+  }
+
+  /**
+   * Send a patch in turn with the companions' own writes, so the edits land in
+   * the order they were made. One that grants or retires a companion takes each
+   * other as those writes left it, never its SP, EP, Heat or cargo of before.
+   */
+  function send(fields: Partial<Pilot>, meta: ChangeMeta): Promise<unknown> {
+    return inPartnerTurn(pilot.id, () => {
+      const { partners } = fields
+      const patch =
+        partners === undefined
+          ? fields
+          : { ...fields, partners: partnersAsTheyAre(freshPilot().partners, partners) }
+      return storeState.update('pilot', pilot.id, patch, meta)
+    })
+  }
+
   /**
    * The one fire-and-forget write on this sheet — see the header note. A write
    * that takes the inventory over its slots, or further over, still saves, and
    * says so as it does (R71).
    */
   function write(fields: Partial<Pilot>, meta: ChangeMeta = LIVE_SHEET_MANUAL): void {
-    if ('equipment' in fields || 'genericInventory' in fields) {
-      const before = freshPilot()
-      ruleBreakToast(
-        pilot.id,
-        ruleBreaksMade(pilotRuleBreaks(before), pilotRuleBreaks({ ...before, ...fields }))
-      )
-    }
-    runWrite(() => storeState.update('pilot', pilot.id, fields, meta))
+    if ('equipment' in fields || 'genericInventory' in fields)
+      ruleBreakToast(pilot.id, slotsBroken(fields))
+    runWrite(() => send(fields, meta))
   }
 
   /** The one awaited write on this sheet — see the header note. */
@@ -137,7 +156,7 @@ export function usePilotSheetActions({
     fields: Partial<Pilot>,
     meta: ChangeMeta = LIVE_SHEET_MANUAL
   ): Promise<unknown> {
-    return storeState.update('pilot', pilot.id, fields, meta)
+    return send(fields, meta)
   }
 
   /**
@@ -148,17 +167,17 @@ export function usePilotSheetActions({
    */
   function saveBuildEdit(fields: Partial<Pilot>, extra: SoftWarning[] = []): boolean {
     const before: Partial<Pilot> = freshPilot()
-    const broken = [...extra, ...softWarnings.preview(fields)]
-    runWrite(() => softWarnings.saveAnyway())
+    const broken = [
+      ...[...extra, ...softWarnings.preview(fields)].map(warning => warning.message),
+      // An ability can bring gear that takes slots (Auto-Turret).
+      ...slotsBroken(fields).map(overLine)
+    ]
+    runWrite(() => send(fields, LIVE_SHEET_MANUAL))
     if (broken.length === 0) return false
     const prior = Object.fromEntries(
       Object.keys(fields).map(key => [key, before[key as keyof Pilot]])
     )
-    buildBreakToast(
-      pilot.id,
-      broken.map(warning => warning.message),
-      () => write(prior)
-    )
+    buildBreakToast(pilot.id, broken, () => write(prior))
     return true
   }
 
@@ -223,11 +242,9 @@ export function usePilotSheetActions({
     const broke = saveBuildEdit(
       {
         abilities,
-        // Abilities are the second grant-lifecycle edge, because they carry the
-        // COUNT: Mecha Packmaster's `grants` lists Mecha Companion twice, so
-        // taking it fields a second companion and dropping it retires one. The
-        // equipment slug does not move either way — it is a set, and it was
-        // already there.
+        // An ability is what grants a companion, and how many: Auto-Turret
+        // fields the turret, Mecha Packmaster (whose `grants` lists Mecha
+        // Companion twice) a second companion, and dropping it retires one.
         partners: syncPartners(current.partners, pilotPartnerSeeds(current.equipment, abilities)),
         // Training it pays its Training Points with the add (Core Book p.224).
         ...(cost > 0 ? { trainingPoints: Math.max(0, (current.trainingPoints ?? 0) - cost) } : {}),
@@ -284,10 +301,10 @@ export function usePilotSheetActions({
    * Equip / unequip, granting or revoking a partner in the SAME write.
    *
    * Auto-Turret, Survey Drone and Mecha Companion are not inventory: each is a
-   * statted partner that renders in place of its equipment card (ADR-028). The
-   * equipment slug IS the grant, so unequipping it takes the partner with it and
-   * re-equipping grants a fresh one — that is the only lifecycle a partner has,
-   * which is why no card offers a bare "remove" of its own.
+   * statted partner that renders in place of its equipment card (ADR-028). An
+   * ability grants it, or an older record's equipment slug does; losing both
+   * takes the partner with it, the only lifecycle a partner has, which is why no
+   * card offers a bare "remove" of its own.
    */
   function toggleEquipment(slug: string) {
     const current = freshPilot()

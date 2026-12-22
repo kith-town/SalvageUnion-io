@@ -14,6 +14,7 @@
 import { afterAll, beforeAll, describe, expect, spyOn, test } from 'bun:test'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { downtimeGuideSteps, RESTORE_STEP_NAME } from 'game-domain/rules/downtime'
+import type { PartnerInstance } from 'game-domain/schemas/partner'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import {
   crawlerFixture,
@@ -50,6 +51,16 @@ const pilot = pilotFixture({
   currentHP: 7,
   currentAP: 3
 })
+
+const REX: PartnerInstance = {
+  id: 'pt-rex',
+  hostRef: 'mecha-companion',
+  hostSchema: 'equipment',
+  name: 'Rex',
+  systems: [],
+  modules: [],
+  conditions: []
+}
 
 beforeAll(async () => {
   await hydrateStores()
@@ -375,8 +386,8 @@ describe('Sheet', () => {
   test('a pilot’s companion is a Mini under the pilot; tapping it puts its card on the screen', async () => {
     const withCompanion = {
       ...pilot,
-      partners: [{ id: 'pt-rex', hostRef: 'mecha-companion', hostSchema: 'equipment', name: 'Rex' }]
-    } as Pilot
+      partners: [REX]
+    }
     const shown: SheetTarget[] = []
     await renderColumn(playFor({ situation: 'onFoot', pilotRecord: withCompanion }).play, t =>
       shown.push(t)

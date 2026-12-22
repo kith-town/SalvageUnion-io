@@ -10,7 +10,9 @@ import { installed, patternItem } from './npcActions.model'
 import type { TrayNpc } from './opposition.model'
 
 /** The salvage a tray NPC leaves once down, or null when it leaves none. */
-export function wreckOf(npc: Pick<TrayNpc, 'refSchema' | 'entity' | 'pattern'>): Wreck | null {
+export function wreckOf(
+  npc: Pick<TrayNpc, 'refSchema' | 'entity' | 'pattern' | 'builtKind' | 'maxHp' | 'statKind'>
+): Wreck | null {
   if (npc.entity === null) return null
   const mounted = (
     [
@@ -24,5 +26,13 @@ export function wreckOf(npc: Pick<TrayNpc, 'refSchema' | 'entity' | 'pattern'>):
       item: { ...(patternItem(schema, name) ?? {}) } as Record<string, unknown>
     }))
   )
-  return wreckFrom(npc.refSchema, { ...npc.entity }, mounted)
+  // A design is salvaged as the kind it was made from; a Meld by its Max SP as it stands.
+  const kind = npc.builtKind ?? npc.refSchema
+  // A Meld designed before its salvage was kept: how much it drops is not known.
+  if (npc.builtKind === 'meld' && !('salvageValue' in npc.entity)) return null
+  const entity = {
+    ...npc.entity,
+    ...(kind === 'meld' && npc.statKind === 'sp' ? { structurePoints: npc.maxHp } : {})
+  }
+  return wreckFrom(kind, entity, mounted)
 }

@@ -28,6 +28,31 @@ function scrapperRows() {
 }
 
 describe('an Opposition unit’s action rows', () => {
+  test('a Reaction it rolled is never marked as its Morale', () => {
+    const marked = (table: 'morale' | 'reaction') => {
+      const npc = {
+        ...scrapper(),
+        lastRoll: { table, roll: 3, label: 'x', rolledAt: '2026-11-22T00:00:00.000Z' }
+      }
+      const { container, unmount } = render(
+        <PlayNpcActions npc={npc as never} canWrite onMorale={() => {}} />
+      )
+      const row = container.querySelector('[data-action-key="morale"]')?.innerHTML ?? ''
+      unmount()
+      return row
+    }
+    expect(marked('reaction')).not.toBe(marked('morale'))
+  })
+
+  test('a drone lists what the Systems it carries do (Core Book p.294)', () => {
+    const drone = SalvageUnionReference.Drones.all().find(
+      d => (d.actions ?? []).length === 0 && (d.systems ?? []).length > 0
+    )
+    if (drone === undefined) throw new Error('no drone armed by its Systems')
+    const body = newTrayNpc('drones', drone, [], '2026-11-22T00:00:00.000Z')
+    expect(npcActions(readTrayNpc({ _id: 'd1', body })).length).toBeGreaterThan(0)
+  })
+
   test('a weapon with no effect text still shows its traits before Use (r5 B8)', () => {
     const rigging = scrapperRows().find(row => row.startsWith('Rigging Arm'))
     // Its Range chip and its trait, past the name.

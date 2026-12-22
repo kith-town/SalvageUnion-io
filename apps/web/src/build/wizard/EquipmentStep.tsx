@@ -25,6 +25,8 @@ const asksAChoice = (item: RefEquipment) =>
   (item.choices?.length ?? 0) > 0 && !isPartnerEquipment(getEntitySlug(item))
 
 type EquipmentStepProps = {
+  /** The abilities picked: one that grants gear takes its Slots too. */
+  abilities: readonly string[]
   /** Picked slugs — duplicates allowed (one entry per copy). */
   selectedEquipment: string[]
   /** Set the count of copies for a slug (its Qty stepper). */
@@ -55,6 +57,7 @@ type EquipmentStepProps = {
  * picks, duplicates allowed; at the budget every `+` is off.
  */
 export function EquipmentStep({
+  abilities,
   selectedEquipment,
   onCountChange,
   budget,
@@ -123,7 +126,11 @@ export function EquipmentStep({
       <div className="su-wiz-budget">
         <WizMeter
           label={buildWizardCopy('inventorySlots')}
-          value={pilotInventoryUsed({ equipment: selectedEquipment, genericInventory: [] })}
+          value={pilotInventoryUsed({
+            abilities: [...abilities],
+            equipment: selectedEquipment,
+            genericInventory: []
+          })}
           max={pilotInventoryCapacity()}
         />
       </div>

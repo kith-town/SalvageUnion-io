@@ -172,6 +172,29 @@ describe('the tray’s writes', () => {
     expect(sent('mediator.updateNpc')).toEqual([{ npcId: 'n-1', patch: { name: 'Scar' } }])
   })
 
+  test('a Reaction rolled on its box is kept on that NPC (Core Book p.267)', async () => {
+    const m = await mediator()
+    const [npc] = m().npcs ?? []
+    if (npc === undefined) throw new Error('no tray')
+    await act(async () => {
+      await m().tray.rollOn(npc, 'reaction')
+    })
+    const [kept] = sent('mediator.updateNpc')
+    expect(kept).toMatchObject({ npcId: 'n-1', patch: { lastMediatorRoll: { table: 'reaction' } } })
+  })
+
+  test('a Reaction never replaces a Morale already rolled, which would read as due again', async () => {
+    const lastMediatorRoll = { table: 'morale', roll: 12, value: 'x', rolledAt: 'now' }
+    const checked = { ...RAIDER_ROW, body: { ...RAIDER_ROW.body, lastMediatorRoll } }
+    const m = await mediator({ 'mediator.npcs': [checked] })
+    const [npc] = m().npcs ?? []
+    if (npc === undefined) throw new Error('no tray')
+    await act(async () => {
+      await m().tray.rollOn(npc, 'reaction')
+    })
+    expect(sent('mediator.updateNpc')).toEqual([])
+  })
+
   test('marking a mech important gives it its reactor; unmarking sends the mark alone', async () => {
     const mule = {
       _id: 'n-mule',
@@ -283,6 +306,23 @@ describe('when the room refuses', () => {
       await m().scene.setUpNow('bonesaw')
     })
     expect(sent('scenes.setUpNow')).toEqual([{ pilotId: 'bonesaw' }])
+    expect(await said('Only the Mediator sets the Scene.')).toBeTruthy()
+  })
+
+  test('keeping a wreck’s dice says why and rejects, so nothing is hauled on them', async () => {
+    const m = await mediator()
+    refuse()
+    const npc = m().npcs?.[0]
+    if (npc === undefined) throw new Error('no NPC on the tray')
+    let refused = false
+    await act(async () => {
+      await m()
+        .tray.salvageRoll(npc, [12, 20])
+        .catch(() => {
+          refused = true
+        })
+    })
+    expect(refused).toBe(true)
     expect(await said('Only the Mediator sets the Scene.')).toBeTruthy()
   })
 

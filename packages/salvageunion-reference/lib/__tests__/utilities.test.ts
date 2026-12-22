@@ -466,6 +466,14 @@ describe('Property Extractors', () => {
     })
   })
 
+  describe('one that takes SP (damageType)', () => {
+    it('reads its figure as Structure Points, never Hit Points', () => {
+      const squadron = defined(SalvageUnionReference.Squads.find(s => s.damageType === 'SP'))
+      expect(getStructurePoints(squadron)).toBe(defined(squadron.hitPoints))
+      expect(getHitPoints(squadron)).toBeUndefined()
+    })
+  })
+
   describe('getUpkeepCost / getUpgradeCost', () => {
     const tier = (techLevel: number) =>
       defined(SalvageUnionReference.CrawlerTechLevels.find(t => t.techLevel === techLevel))

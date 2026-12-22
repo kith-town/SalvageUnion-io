@@ -8,9 +8,9 @@
  *   - Building a Little Sestra fields its Sestra Drone, and a Big Brother on
  *     the DronTek pattern fields all four of its drones, in the mech sheet's
  *     Partners region.
- *   - Equipping a pilot's Survey Drone / Auto-Turret / Mecha Companion fields a
- *     partner with its own structure, energy and loadout, not an inert
- *     equipment card.
+ *   - Learning the ability that grants a pilot's Survey Drone / Auto-Turret /
+ *     Mecha Companion fields a partner with its own structure, energy and
+ *     loadout, not an inert equipment card.
  *
  * It answers "what does this host's current
  * configuration grant?" as a list of SEEDS, and reconciles that list against
@@ -19,7 +19,7 @@
  * ── The grant is the lifecycle ───────────────────────────────────────────────
  *
  * Removal is tied to the grant, never to the partner card: you drop a pilot's
- * Survey Drone equipment and the drone goes with it; you change a mech's
+ * Survey Drone ability and the drone goes with it; you change a mech's
  * chassis and its drones change with it. There is deliberately no standalone
  * "remove this partner" control, because a partner that could be removed on its
  * own would immediately be unrecoverable — nothing would ever grant it back.
@@ -29,8 +29,8 @@
  * A MECH's count comes from its pattern, which says how many drones are fielded
  * and what each carries (Big Brother's DronTek fields four).
  *
- * A PILOT's count comes from their ABILITIES, while `pilot.equipment` is only
- * the gate. It has to work that way: `pilot.equipment` is a set, so it could
+ * A PILOT's comes from their ABILITIES, and an older pilot's may also stand in
+ * `pilot.equipment`. The count has to be the abilities': `pilot.equipment` is a set, so it could
  * never express "two Mecha Companions", and Mecha Packmaster's `grants` already
  * lists Mecha Companion twice. See `partnerGrantCount` — including why it takes
  * the MAX across abilities rather than the sum.
@@ -42,6 +42,7 @@
  */
 
 import type { PartnerInstance } from 'game-domain/schemas/partner'
+import type { Pilot } from 'game-domain/schemas/pilot'
 import { nameToSlug, normalizePatternName, SalvageUnionReference } from 'salvageunion-reference'
 import { resolveChassisRef } from 'salvageunion-reference/rules'
 
@@ -214,13 +215,31 @@ export function partnerGrantCount(hostRef: string, abilityRefs: readonly string[
 }
 
 /**
- * One seed per partner a pilot's equipment grants — `partnerGrantCount` copies
- * of each granting slug.
+ * The partner gear a pilot's abilities grant, each slug once: "You acquire …"
+ * puts the drone beside them, and nothing else offers it (`isGrantedOnly`,
+ * hard rule R63), so `pilot.equipment` never has to carry it.
+ */
+export function abilityPartnerSlugs(abilityRefs: readonly string[]): string[] {
+  const out = new Set<string>()
+  for (const ref of abilityRefs) {
+    for (const grant of SalvageUnionReference.Abilities.getBySlug(ref)?.grants ?? []) {
+      if (grant.schema !== 'equipment') continue
+      const slug = nameToSlug(grant.name)
+      if (isPartnerEquipment(slug)) out.add(slug)
+    }
+  }
+  return [...out]
+}
+
+/**
+ * One seed per partner a pilot has — `partnerGrantCount` copies of each
+ * granting slug, whether the record carries it (an older pilot's) or an
+ * ability grants it.
  *
- * Equipment membership is the GATE and abilities are the COUNT: unequipping the
- * item takes every instance with it, while Mecha Packmaster turns the one
- * equipment entry into two companions. `pilot.equipment` is a set (it is
- * toggled), so it could never have carried the count itself.
+ * The slug is the GATE and abilities are the COUNT: losing both takes every
+ * instance with it, while Mecha Packmaster turns the one slug into two
+ * companions. `pilot.equipment` is a set (it is toggled), so it could never
+ * have carried the count itself.
  *
  * The equipment records have no `systems`/`modules` of their own, so these seeds
  * are always bare — a pilot's partner starts empty and is kitted out in play,
@@ -230,7 +249,11 @@ export function pilotPartnerSeeds(
   equipment: readonly string[],
   abilityRefs: readonly string[] = []
 ): PartnerSeed[] {
-  return equipment.filter(isPartnerEquipment).flatMap(slug =>
+  const slugs = new Set([
+    ...equipment.filter(isPartnerEquipment),
+    ...abilityPartnerSlugs(abilityRefs)
+  ])
+  return [...slugs].flatMap(slug =>
     Array.from({ length: partnerGrantCount(slug, abilityRefs) }, () => ({
       hostRef: slug,
       hostSchema: 'equipment' as const,
@@ -289,8 +312,8 @@ export type SyncPartnersOptions = {
  * from its pattern, a pilot's from `partnerGrantCount`.
  *
  * It also relies on a data invariant: a pilot partner's `hostRef` must appear
- * in `pilot.equipment`. A partner whose grant is missing answers to no seed and
- * is reaped on the owner's next edit.
+ * in `pilot.equipment` or be granted by an ability. A partner whose grant is
+ * missing answers to no seed and is reaped on the owner's next edit.
  *
  * Live state is never collateral damage: a matched instance keeps its id,
  * structure, energy, heat, conditions, name, appearance, A.I. personality and
@@ -334,4 +357,18 @@ export function syncPartners(
 
   if (next.length === 0) return current.length === 0 ? undefined : []
   return next
+}
+
+/**
+ * A pilot's partners with the ones they should have and do not added, or null
+ * when none is missing: a pilot who learned Auto-Turret while only equipment
+ * fielded a partner has the ability and no turret. Never takes one away.
+ */
+export function missingPartners(
+  pilot: Pick<Pilot, 'abilities' | 'equipment' | 'partners'>
+): PartnerInstance[] | null {
+  const current = pilot.partners ?? []
+  const wanted = syncPartners(current, pilotPartnerSeeds(pilot.equipment, pilot.abilities)) ?? []
+  const added = wanted.filter(partner => !current.some(each => each.id === partner.id))
+  return added.length > 0 ? [...current, ...added] : null
 }

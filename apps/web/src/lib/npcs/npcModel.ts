@@ -18,14 +18,16 @@
 
 import { slotKey } from 'game-domain/links/linkRules'
 import type { Crawler } from 'game-domain/schemas/crawler'
+import type { EncounterNpc } from 'game-domain/schemas/encounterNpc'
 import type { Npc, NpcTemplateKind, NpcTemplateRef, NpcTrait } from 'game-domain/schemas/npc'
 import { NPC_TEMPLATE_KINDS } from 'game-domain/schemas/npc'
 import type { CrewSlot, SoftLink } from 'game-domain/schemas/softLink'
 import type { RefEntity, RefNPC, RefObjectChoice } from 'salvageunion-reference'
 import { findEntityBySlug, nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
-import { resolvePool } from 'salvageunion-reference/rules'
+import { isNumericTechLevel, resolvePool } from 'salvageunion-reference/rules'
 import { libNpcsCopy } from '../../messages/lib-npcs'
 import { readReference } from '../readReference'
+import { ownItems } from './ownItems'
 
 /** The parts of an NPC the renderers read — a saved record or a designer draft. */
 export type NpcView = Pick<
@@ -42,10 +44,17 @@ export type NpcView = Pick<
   | 'traits'
   | 'bioSalvageValue'
   | 'templateRef'
-> & { id?: string; currentHP?: number }
+> & { id?: string; currentHP?: number } & Salvage
+
+/** What a Vehicle, a Drone or a Meld is salvaged for (Core Book p.246, 288). */
+export type Salvage = Pick<NonNullable<EncounterNpc['built']>, 'techLevel' | 'salvageValue'>
 
 /** A reference NPC, as `npcs.json` stores one. */
-export type ReferenceNpc = RefNPC & { schemaName: string }
+export type ReferenceNpc = RefNPC & {
+  schemaName: string
+  techLevel?: number
+  salvageValue?: number
+}
 
 /* -------------------------------------------------------------------------- */
 /* Actions: slugs on the record, names in the data                            */
@@ -68,6 +77,30 @@ export function npcActionName(slug: string): string {
 /** The slug an action name is stored by (Q3: "a stored ref is a slug, and only a slug"). */
 export function npcActionSlug(name: string): string {
   return nameToSlug(name)
+}
+
+/**
+ * The Tech Level and Salvage Value an entry or a design is scrapped for, each
+ * where it has one Scrap has a bucket for (Tech 1 to 6).
+ */
+export function salvageOf(from: { techLevel?: unknown; salvageValue?: unknown }): Salvage {
+  const { techLevel, salvageValue } = from
+  return {
+    ...(typeof techLevel === 'number' && isNumericTechLevel(techLevel) ? { techLevel } : {}),
+    ...(typeof salvageValue === 'number' ? { salvageValue } : {})
+  }
+}
+
+/**
+ * What a design is salvaged for: its template's own figures, read from the
+ * reference, so a design saved before this was asked has them too. A Meld that
+ * prints none reads 0 (the Behemoth, whose Max SP it leaves instead).
+ */
+export function templateSalvage(ref: NpcTemplateRef | null | undefined): Salvage {
+  if (ref?.schema !== 'vehicles' && ref?.schema !== 'drones' && ref?.schema !== 'meld') return {}
+  const template = denizenTemplate(ref)
+  if (template === null) return {}
+  return { ...(ref.schema === 'meld' ? { salvageValue: 0 } : {}), ...salvageOf(template) }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -104,6 +137,8 @@ export function npcAsReferenceEntity(npc: NpcView): ReferenceNpc {
     actions: npc.actions.map(npcActionName),
     traits: npc.traits,
     ...(npc.bioSalvageValue === undefined ? {} : { bioSalvageValue: npc.bioSalvageValue }),
+    ...templateSalvage(npc.templateRef),
+    ...salvageOf(npc),
     ...(description ? { content: [{ type: 'paragraph' as const, value: description }] } : {})
   }
 }
@@ -221,6 +256,10 @@ export function npcDesignHref(npcId: string): string {
 export type DenizenTemplate = Pick<RefNPC, 'id' | 'name' | 'content'> &
   Partial<Pick<RefNPC, 'hitPoints' | 'damageType' | 'actions' | 'traits' | 'bioSalvageValue'>> & {
     structurePoints?: number
+    techLevel?: unknown
+    salvageValue?: number
+    systems?: string[]
+    modules?: string[]
   }
 
 /** The denizen a template ref names, or null when the reference has none by it. */
@@ -247,7 +286,17 @@ export function statFillFromReference(
     hitPoints: ref.hitPoints ?? ref.structurePoints ?? 0,
     damageType:
       ref.damageType ?? (ref.hitPoints === undefined && ref.structurePoints ? 'SP' : 'HP'),
-    actions: (ref.actions ?? []).map(npcActionSlug),
+    actions: [
+      ...new Set([
+        ...(ref.actions ?? []).map(npcActionSlug),
+        // What it carries is what it does: a drone's gun is its System's (p.294).
+        ...ownItems(ref).flatMap(item =>
+          (SalvageUnionReference.resolveActions(item) ?? [])
+            .filter(action => !action.hidden)
+            .map(action => npcActionSlug(action.name))
+        )
+      ])
+    ],
     traits: (ref.traits ?? []).map(
       (t): NpcTrait =>
         t.amount === undefined ? { type: t.type } : { type: t.type, amount: t.amount }

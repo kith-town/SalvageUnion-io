@@ -19,7 +19,7 @@ import {
   nameToSlug,
   resolveFormerSlug
 } from 'salvageunion-reference'
-import { npcAsReferenceEntity } from '../../lib/npcs/npcModel'
+import { npcAsReferenceEntity, salvageOf, templateSalvage } from '../../lib/npcs/npcModel'
 import { asReferencePattern } from '../../lib/patterns/patterns'
 import type { ImportantRoll, ImportantTrack, MoraleRoll } from '../../lib/rules/opposition'
 import { importantTrackOf, isDown, isImportantRoll, trackOf } from '../../lib/rules/opposition'
@@ -60,6 +60,8 @@ export type TrayNpc = {
   salvaged: boolean
   /** Its wreck's Mech Salvage roll, kept until it is salvaged (r5 B1); null before one. */
   salvageRoll: number | null
+  /** A downed Meld's Nanite Salvage dice, kept as they fell; null before they are rolled. */
+  naniteRolls: readonly number[] | null
   lastRoll: MoraleRoll | null
   /** What marking it important adds; null when it cannot be (a Bio-Titan, Meld). */
   track: ImportantTrack | null
@@ -96,6 +98,12 @@ function readSalvageRoll(value: unknown): number | null {
   return typeof roll === 'number' && Number.isInteger(roll) && roll >= 1 && roll <= 20 ? roll : null
 }
 
+/** What keeps a wreck's dice with it: a Mech Salvage roll, or a Meld's Nanite Salvage dice. */
+export const wreckRollPatch = (rolled: number | readonly number[]) =>
+  typeof rolled === 'number'
+    ? { salvageRoll: { roll: rolled, rolledAt: new Date().toISOString() } }
+    : { naniteRolls: rolled }
+
 /** Read a `mediator.npcs` row without trusting its body's shape. */
 export function readTrayNpc(row: { _id: string; body: unknown }): TrayNpc {
   const body = (row.body ?? {}) as Record<string, unknown>
@@ -117,7 +125,8 @@ export function readTrayNpc(row: { _id: string; body: unknown }): TrayNpc {
         damageType: statKind === 'sp' ? 'SP' : 'HP',
         actions: built.actions,
         traits: built.traits,
-        ...(built.bioSalvageValue === undefined ? {} : { bioSalvageValue: built.bioSalvageValue })
+        ...(built.bioSalvageValue === undefined ? {} : { bioSalvageValue: built.bioSalvageValue }),
+        ...salvageOf(built)
       }) as RefEntity)
     : null
   const entity = own ?? live ?? former?.host ?? null
@@ -146,6 +155,7 @@ export function readTrayNpc(row: { _id: string; body: unknown }): TrayNpc {
     down: isDown(currentHp, maxHp),
     salvaged: body.salvaged === true,
     salvageRoll: readSalvageRoll(body.salvageRoll),
+    naniteRolls: Array.isArray(body.naniteRolls) ? body.naniteRolls : null,
     lastRoll: roll && typeof roll.roll === 'number' ? roll : null,
     track,
     important,
@@ -187,7 +197,8 @@ function readBuilt(value: unknown): NonNullable<EncounterNpc['built']> | null {
     actions: actions.filter((a): a is string => typeof a === 'string'),
     traits: traits as NonNullable<EncounterNpc['built']>['traits'],
     ...(isTemplateKind(kind) ? { kind } : {}),
-    ...(typeof bioSalvageValue === 'number' ? { bioSalvageValue } : {})
+    ...(typeof bioSalvageValue === 'number' ? { bioSalvageValue } : {}),
+    ...salvageOf(value)
   }
 }
 
@@ -197,7 +208,7 @@ const isTemplateKind = (value: unknown): value is NpcTemplateKind =>
 /**
  * A designed NPC's stat block as a fight keeps it (`built`): its name, actions
  * and traits, the kind of denizen it was built from where that is not a plain
- * NPC, and its Bio-Salvage Value.
+ * NPC, and what it is salvaged for.
  */
 export function builtSnapshot(
   npc: Pick<Npc, 'id' | 'name' | 'actions' | 'traits'> &
@@ -210,7 +221,8 @@ export function builtSnapshot(
     actions: [...npc.actions],
     traits: [...npc.traits],
     ...(isTemplateKind(kind) && kind !== 'npcs' ? { kind } : {}),
-    ...(npc.bioSalvageValue === undefined ? {} : { bioSalvageValue: npc.bioSalvageValue })
+    ...(npc.bioSalvageValue === undefined ? {} : { bioSalvageValue: npc.bioSalvageValue }),
+    ...templateSalvage(npc.templateRef)
   }
 }
 

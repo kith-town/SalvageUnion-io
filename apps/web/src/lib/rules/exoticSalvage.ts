@@ -105,6 +105,14 @@ export type NaniteProcessing = {
   pool: ScrapPool
 }
 
+/**
+ * The Active Meld Nanites among these dice: the 20s, of piles processed or of
+ * a Meld's Nanite Salvage as it is found (Core Book p.288).
+ */
+export function activeAmong(rolls: readonly number[]): number {
+  return rolls.filter(roll => roll >= ACTIVE_ON).length
+}
+
 /** The crawler's Nanite Processing Bay: installed, and not Damaged. */
 export function naniteProcessingGate(crawler: Pick<Crawler, 'crawlerBays'>) {
   return bayGate(crawler, NANITE_PROCESSING_BAY)
@@ -117,7 +125,7 @@ export function naniteProcessingGate(crawler: Pick<Crawler, 'crawlerBays'>) {
 export function processNanites(pool: ScrapPool, rollD20: () => number): NaniteProcessing {
   const processed = exoticBucket(pool, 'inertNanites')
   const rolls = Array.from({ length: processed }, () => rollD20())
-  const found = rolls.filter(r => r >= ACTIVE_ON).length
+  const found = activeAmong(rolls)
   const next = addToExotic(addToExotic(pool, 'inertNanites', -processed), 'activeNanites', found)
   return { processed, found, rolls, pool: next }
 }

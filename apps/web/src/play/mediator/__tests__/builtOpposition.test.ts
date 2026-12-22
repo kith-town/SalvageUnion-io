@@ -6,8 +6,10 @@
 
 import { describe, expect, test } from 'bun:test'
 import { EncounterNpcSchema } from 'game-domain/schemas/encounterNpc'
+import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
 import { npcActions, npcKind } from '../npcActions.model'
 import { newBuiltTrayNpc, readTrayNpc } from '../opposition.model'
+import { wreckOf } from '../wreck.model'
 
 const NOW = '2026-11-21T12:00:00.000Z'
 const KESSLER = {
@@ -75,5 +77,40 @@ describe('a designed NPC on the field', () => {
     expect(newBuiltTrayNpc(crew, [], NOW).built?.kind).toBeUndefined()
     const fed = newBuiltTrayNpc({ ...KESSLER, bioSalvageValue: 3 }, [], NOW)
     expect(fed.built?.bioSalvageValue).toBe(3)
+  })
+
+  test('is salvaged for its template’s own figures, read as it is fielded', () => {
+    const made = (schema: 'vehicles' | 'meld', slug: string) => {
+      const npc = { ...KESSLER, damageType: 'SP' as const, templateRef: { schema, slug } }
+      const body = newBuiltTrayNpc({ ...npc, hitPoints: 20 }, [], NOW)
+      expect(EncounterNpcSchema.safeParse({ ...body, id: 't9' }).success).toBe(true)
+      return readTrayNpc({ _id: 't9', body })
+    }
+    const vehicle = SalvageUnionReference.Vehicles.all()[0]
+    const nanoid = SalvageUnionReference.Meld.all().find(m => m.salvageValue !== undefined)
+    const behemoth = SalvageUnionReference.Meld.all().find(m => m.salvageValue === undefined)
+    if (!vehicle || !nanoid || !behemoth) throw new Error('the reference has all three')
+    expect(wreckOf(made('vehicles', nameToSlug(vehicle.name)))).toMatchObject({
+      kind: 'scrap',
+      salvageValue: vehicle.salvageValue
+    })
+    expect(wreckOf(made('meld', nameToSlug(nanoid.name)))).toEqual({
+      kind: 'nanite',
+      count: nanoid.salvageValue as number,
+      inert: false
+    })
+    expect(wreckOf(made('meld', nameToSlug(behemoth.name)))).toEqual({
+      kind: 'nanite',
+      count: 20,
+      inert: true
+    })
+    // Fielded before its salvage was kept: never taken for a Behemoth.
+    const old = newBuiltTrayNpc(
+      { ...KESSLER, templateRef: { schema: 'meld', slug: nameToSlug(nanoid.name) } },
+      [],
+      NOW
+    )
+    const { salvageValue: _, ...built } = old.built ?? {}
+    expect(wreckOf(readTrayNpc({ _id: 't8', body: { ...old, built } }))).toBeNull()
   })
 })

@@ -56,6 +56,7 @@ import { usePartnerCargo } from '../../lib/cargo/usePartnerCargo'
 import { occurrenceKeys } from '../../lib/occurrenceKeys'
 import type { PartnerWithHost } from '../../lib/partnerLookup'
 import { replacePartner } from '../../lib/partnerLookup'
+import { inPartnerTurn } from '../../lib/partnerTurn'
 import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import type { PartnerStatKey } from '../../lib/rules/partnerStats'
 import {
@@ -165,18 +166,19 @@ export function PartnerCard({
   const ep = resolvePoolStart(partner.currentEP, max.energyPoints)
   const heat = resolveGauge(partner.currentHeat)
 
-  /** Write through the HOST — a partner has no store row of its own. */
+  /** Write through the HOST, in turn and on it as it then is: a partner has no store row of its own. */
   const patch = (fields: Partial<PartnerInstance>, meta: ChangeMeta = LIVE_SHEET_MANUAL): void => {
     if (readOnly) return
     runWrite(() =>
-      storeState.update(
-        hostKind,
-        host.id,
-        {
-          partners: replacePartner(host.partners, partner.id, fields)
-        },
-        meta
-      )
+      inPartnerTurn(host.id, () => {
+        const now = storeState.get(hostKind, host.id) ?? host
+        return storeState.update(
+          hostKind,
+          host.id,
+          { partners: replacePartner(now.partners, partner.id, fields) },
+          meta
+        )
+      })
     )
   }
 

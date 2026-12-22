@@ -133,8 +133,15 @@ type MoraleRead = {
 }
 
 /** A Morale check or the Retreat it led to has been rolled since. */
-const checked = (npc: Pick<MoraleRead, 'lastRoll'>) =>
+const moraleChecked = (npc: Pick<MoraleRead, 'lastRoll'>) =>
   npc.lastRoll?.table === 'morale' || npc.lastRoll?.table === 'retreat'
+
+/**
+ * Whether a roll on `table` is kept on the NPC: its row holds one, and a
+ * Reaction over its Morale would read the check as due again.
+ */
+export const keepsRoll = (npc: Pick<MoraleRead, 'lastRoll'>, table: 'reaction' | 'morale') =>
+  table === 'morale' || !moraleChecked(npc)
 
 /** The book checks a Mech's and a Creature's own Morale; others check as a group. */
 const CHECKS_ALONE = new Set(['chassis', 'creatures', 'bio-titans'])
@@ -195,7 +202,7 @@ export function groupedInOneGo<
  */
 export function moraleDue(npc: MoraleRead): boolean {
   if (npc.refSchema === null || !CHECKS_ALONE.has(npc.refSchema)) return false
-  if (npc.maxHp <= 0 || npc.currentHp <= 0 || checked(npc)) return false
+  if (npc.maxHp <= 0 || npc.currentHp <= 0 || moraleChecked(npc)) return false
   return npc.currentHp * 2 <= npc.maxHp
 }
 
@@ -208,7 +215,7 @@ export function groupMoraleDue(members: readonly MoraleRead[]): boolean {
   const down = members.filter(m => m.maxHp > 0 && m.currentHp <= 0)
   const standing = members.filter(m => !down.includes(m))
   if (down.length === 0 || standing.length === 0) return false
-  return down.length * 2 >= members.length && !standing.every(checked)
+  return down.length * 2 >= members.length && !standing.every(moraleChecked)
 }
 
 /**

@@ -7591,6 +7591,27 @@
     "actionType": "Passive"
   },
   {
+    "name": "Needler (Needle Drone)",
+    "id": "ec1310ef-f8de-4083-b916-2f7c92c3c596",
+    "range": ["Close"],
+    "damage": { "damageType": "SP", "amount": 1 },
+    "traits": [{ "type": "Poison" }, { "type": "Deadly" }],
+    "actionSource": "drones",
+    "actionType": "Turn"
+  },
+  {
+    "name": "Polycarbonate Stealth Chassis (Needle Drone)",
+    "id": "165fcb42-6fee-4a39-9643-b9b089ba2831",
+    "content": [
+      {
+        "type": "paragraph",
+        "value": "The Needle Drone cannot be targeted with anything that uses the [[Targeter]] Trait such as targeting Modules. It also cannot be seen by anything with the [[Optics]] Trait or [[Scanner]] Trait. It does not appear on sensors, radar systems, or scanners and needs direct visual confirmation to be spotted."
+      }
+    ],
+    "actionSource": "drones",
+    "actionType": "Passive"
+  },
+  {
     "id": "d80088b7-b4a1-4549-aacc-a264298c50c4",
     "name": "Portable Arc Welder",
     "content": [
