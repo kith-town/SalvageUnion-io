@@ -22,12 +22,12 @@ function wrangler(answers: Record<string, { exitCode: number; stderr?: string }>
 describe('d1-migrate', () => {
   it('applies migrations to a database that exists, naming it alone', async () => {
     const fake = wrangler({})
-    await migrate('su-shared-preview', fake.run)
+    await migrate('su-shared-staging', fake.run)
     expect(fake.calls.map(c => c.slice(0, 3).join(' '))).toEqual([
-      'd1 info su-shared-preview',
+      'd1 info su-shared-staging',
       'd1 migrations apply'
     ])
-    expect(fake.configs).toEqual([migrationConfig('su-shared-preview')])
+    expect(fake.configs).toEqual([migrationConfig('su-shared-staging')])
   })
 
   it('creates the database on the first run', async () => {

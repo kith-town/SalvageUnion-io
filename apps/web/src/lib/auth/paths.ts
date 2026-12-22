@@ -1,3 +1,6 @@
+import { KITH_SITE } from 'kithtown/kith/core'
+import { SITE_URL } from '../siteUrl'
+
 /** The sign-in's addresses on the site, served by the Worker (`src/worker/auth/`). */
 export const AUTH_PATHS = {
   /** `GET ?to=<site path>`: off to Discord, back to `to`. */
@@ -43,10 +46,10 @@ export const SIGN_IN_PAGES = {
 } as const
 
 /** Kith, where this site's accounts sign in (`handOff`), and its hand-off address. */
-export const KITH = { name: 'kith', handOff: 'https://kith.town/auth/hand-off/' } as const
+export const KITH = { name: 'kith', handOff: `${KITH_SITE}/auth/hand-off/` } as const
 
-/** The one host Kith hands visitors back to: a Preview or local build signs in with Discord. */
-export const SITE_HOST = 'salvageunion.io'
+/** The one host Kith hands visitors back to: a local build signs in with Discord. */
+export const SITE_HOST: string = new URL(SITE_URL).host
 
 export const AUTH_PREFIX = '/auth/'
 

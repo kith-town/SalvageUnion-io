@@ -52,7 +52,7 @@ const PREVIEW_DESCRIPTION = shellCopy('previewDescription', {
   play: PLAY_NAME
 })
 
-/** The app's front door on production's origin; a Preview's build names its own (`shellOrigin`). */
+/** The app's front door on production's origin; staging's build names its own (`shellOrigin`). */
 const siteUrl = appUrl('/', originOf())
 /** The site's own link preview (`public/og-image.png`), the reference pages' default too. */
 const ogImage = `${originOf()}/og-image.png`

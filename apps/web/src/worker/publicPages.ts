@@ -16,8 +16,8 @@
  * too, so it carries no canonical of its own: the Worker adds it for a crawler's
  * request (`app.ts`'s `share-preview` rule).
  *
- * Every URL is built from the deployment's origin (a Worker Preview's for its
- * build, the request's for the Worker) and the app's base, so a Preview names
+ * Every URL is built from the deployment's origin (staging's for its
+ * build, the request's for the Worker) and the app's base, so staging names
  * only itself, as `linkPreview.ts` does.
  *
  * The picture is the site's own `/og-image.png`: the render surfaces

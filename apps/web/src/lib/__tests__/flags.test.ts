@@ -10,7 +10,7 @@ describe('feature flags', () => {
     expect(flagsOnAt('')).toBe(false)
   })
 
-  test('are on on a Worker Preview and the dev server', () => {
+  test('are on on staging and the dev server', () => {
     expect(flagsOnAt('https://pr-1732-su-srd.alxjrvs.workers.dev')).toBe(true)
     expect(flagsOnAt('http://localhost:4321')).toBe(true)
   })

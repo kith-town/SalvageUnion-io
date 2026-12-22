@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Shell } from '../workers-builds'
-import { buildEnv, cli, previewName, previewOrigin, SHELL } from '../workers-builds'
+import { cli, SHELL } from '../workers-builds'
 
 type Call = { cmd: string; cwd?: string; env?: Record<string, string | undefined> }
 
@@ -28,41 +30,6 @@ const GIT = {
   'git rev-parse HEAD': 'abcdef1234567890\n'
 }
 
-describe('previewName', () => {
-  it('makes a branch a DNS label', () => {
-    expect(previewName('claude/project-thread-48l9jd')).toBe('claude-project-thread-48l9jd')
-    expect(previewName('su-io-4.5')).toBe('su-io-4-5')
-    expect(previewName('Feature/Big__Thing-')).toBe('feature-big-thing')
-  })
-
-  it('fits the host label with the Worker name, never ending in a dash', () => {
-    const name = previewName(`${'a'.repeat(55)}/b`)
-    expect(`${name}-su-srd`.length).toBeLessThanOrEqual(63)
-    expect(name.endsWith('-')).toBe(false)
-  })
-
-  it('refuses a branch that names nothing', () => {
-    expect(() => previewName('///')).toThrow()
-  })
-})
-
-describe('buildEnv', () => {
-  it('builds main for production', () => {
-    expect(buildEnv({ WORKERS_CI_COMMIT_SHA: 'abc' }, 'main', 'local')).toEqual({
-      VITE_COMMIT_REF: 'abc',
-      VITE_SITE_ORIGIN: ''
-    })
-  })
-
-  it('builds any other branch for its own Preview', () => {
-    expect(buildEnv({}, 'claude/x', 'local')).toEqual({
-      VITE_COMMIT_REF: 'local',
-      VITE_SITE_ORIGIN: 'https://claude-x-su-srd.alxjrvs.workers.dev'
-    })
-    expect(previewOrigin('claude-x')).toBe('https://claude-x-su-srd.alxjrvs.workers.dev')
-  })
-})
-
 describe('cli', () => {
   // Each refusal is printed for the build log; keep it out of the run's output.
   let logged: ReturnType<typeof spyOn>
@@ -75,10 +42,10 @@ describe('cli', () => {
     expect(cli([], {})).toBe(2)
   })
 
-  it('never deploys off main, nor previews main', () => {
+  it('never deploys off main', () => {
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'claude/x' })).toBe(1)
     expect(cli(['deploy-bot'], { WORKERS_CI_BRANCH: 'claude/x' })).toBe(1)
-    expect(cli(['preview'], { WORKERS_CI_BRANCH: 'main' })).toBe(1)
+    expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'claude/x', TARGET: 'staging' })).toBe(1)
   })
 
   it('refuses to ship the bot without its token', () => {
@@ -104,7 +71,7 @@ describe('the commands', () => {
     })
     expect(cli(['build'], { WORKERS_CI_BRANCH: 'main', WORKERS_CI_COMMIT_SHA: 'sha1' }, sh)).toBe(0)
     expect(ran()).toEqual(['git fetch --unshallow --no-tags origin', 'bun --filter web build'])
-    expect(calls[1]?.env).toEqual({ VITE_COMMIT_REF: 'sha1', VITE_SITE_ORIGIN: '' })
+    expect(calls[1]?.env).toEqual({ VITE_COMMIT_REF: 'sha1' })
   })
 
   it('refuses to build when git cannot answer, rather than ship a shallow or unnamed build', () => {
@@ -134,21 +101,17 @@ describe('the commands', () => {
     ])
   })
 
-  it("builds a branch git names for that branch's Preview", () => {
-    const { sh, calls } = fakeShell({ ...GIT, 'git rev-parse --abbrev-ref HEAD': 'feat/x\n' })
-    expect(cli(['build'], {}, sh)).toBe(0)
-    expect(calls[0]?.env).toEqual({
-      VITE_COMMIT_REF: 'abcdef1234567890',
-      VITE_SITE_ORIGIN: 'https://feat-x-su-srd.alxjrvs.workers.dev'
-    })
-  })
-
   it('fails when git cannot answer', () => {
     expect(cli(['build'], {}, fakeShell().sh)).toBe(1)
   })
 
+  const built = (name: string) => ({
+    'wrangler.json': JSON.stringify({ name }),
+    'staging.sql': readFileSync(join(import.meta.dir, '../../apps/web/staging.sql'), 'utf8')
+  })
+
   it('deploys main: migrations, the Worker, then the smoke list', () => {
-    const { sh, ran } = fakeShell()
+    const { sh, ran } = fakeShell({}, built('su-srd'))
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran()).toEqual([
       'bun tools/d1-migrate.ts su-shared',
@@ -157,50 +120,27 @@ describe('the commands', () => {
     ])
   })
 
-  const ORIGIN = 'https://claude-x-su-srd.alxjrvs.workers.dev'
-  const OUT = {
-    'preview.ndjson': `${JSON.stringify({ type: 'preview', preview_urls: [`${ORIGIN}/`] })}\n`
-  }
-  const OWN = 'bunx wrangler preview secret list --name claude-x --json'
-  const BASE = 'bunx wrangler preview base-config secret list --json'
-
-  it('previews a branch under its own name, at the origin its links name', () => {
-    const { sh, calls, ran } = fakeShell({}, OUT)
-    const env = { WORKERS_CI_BRANCH: 'claude/x', WORKERS_CI_COMMIT_SHA: 'abcdef1234567890' }
-    expect(cli(['preview'], env, sh)).toBe(0)
+  it('a staging deploy touches staging alone, and refuses a production build', () => {
+    const env = { WORKERS_CI_BRANCH: 'main', TARGET: 'staging' }
+    const { sh, ran } = fakeShell({}, built('su-srd-staging'))
+    expect(cli(['deploy'], env, sh)).toBe(0)
     expect(ran()).toEqual([
-      'bun tools/d1-migrate.ts su-shared-preview',
-      'bunx wrangler preview --name claude-x --message claude-x@abcdef123456'
+      'bunx wrangler d1 execute su-shared-staging --remote --yes --env staging --command DROP TRIGGER IF EXISTS staging_game;',
+      'bun tools/d1-migrate.ts su-shared-staging',
+      expect.stringMatching(
+        /^bunx wrangler d1 execute su-shared-staging .* --file .*apps\/web\/staging\.sql$/
+      ),
+      'bunx wrangler deploy --env staging'
     ])
-    expect(calls[1]?.env?.WRANGLER_OUTPUT_FILE_PATH).toEndWith('preview.ndjson')
+    const wrong = fakeShell({}, built('su-srd'))
+    expect(cli(['deploy'], env, wrong.sh)).toBe(1)
+    expect(wrong.ran()).toEqual([])
   })
 
-  it('remakes a Preview that lacks a base config secret, keeps one that has them all, and stops when it cannot tell', () => {
-    const lacking = fakeShell(
-      { ...GIT, [OWN]: '[{"name":"A"}]', [BASE]: '[{"name":"A"},{"name":"B"}]' },
-      OUT
-    )
-    expect(cli(['preview'], { WORKERS_CI_BRANCH: 'claude/x' }, lacking.sh)).toBe(0)
-    expect(lacking.ran()).toContain('bunx wrangler preview delete --name claude-x -y')
-
-    const whole = fakeShell({ ...GIT, [OWN]: '[{"name":"A"}]', [BASE]: '[{"name":"A"}]' }, OUT)
-    expect(cli(['preview'], { WORKERS_CI_BRANCH: 'claude/x' }, whole.sh)).toBe(0)
-    expect(whole.ran().some(c => c.includes('delete'))).toBe(false)
-
-    // An existing Preview whose base secrets can't be listed is never trusted blind.
-    const unknown = fakeShell({ ...GIT, [OWN]: '[{"name":"A"}]' }, OUT)
-    expect(cli(['preview'], { WORKERS_CI_BRANCH: 'claude/x' }, unknown.sh)).toBe(1)
-  })
-
-  it('fails a Preview that answers somewhere its links do not name', () => {
-    const elsewhere = {
-      'preview.ndjson': JSON.stringify({
-        type: 'preview',
-        preview_urls: ['https://other.workers.dev']
-      })
-    }
-    const { sh } = fakeShell(GIT, elsewhere)
-    expect(cli(['preview'], { WORKERS_CI_BRANCH: 'claude/x' }, sh)).toBe(1)
+  it('a staging bot needs no token and registers no commands: they are the live bot’s', () => {
+    const { sh, ran } = fakeShell()
+    expect(cli(['deploy-bot'], { WORKERS_CI_BRANCH: 'main', TARGET: 'staging' }, sh)).toBe(0)
+    expect(ran()).toEqual(['bunx wrangler deploy --env staging'])
   })
 
   it('deploys the bot, then its slash commands under its public application id', () => {

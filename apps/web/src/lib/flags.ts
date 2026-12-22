@@ -18,7 +18,7 @@ export type Flag = keyof typeof FLAGS
 
 /**
  * Whether flagged surfaces show on a build served from `origin`: never on
- * production's origin, always on a Worker Preview's or the dev server's. A
+ * production's origin, always on staging's or the dev server's. A
  * build with the test sign-in seam never deploys (`TestAuthBridge`), so it
  * shows them too, and the e2e suites cover them before they ship.
  */

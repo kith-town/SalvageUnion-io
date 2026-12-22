@@ -108,12 +108,14 @@ export const ENVIRONMENTS: readonly EnvironmentSpec[] = [
     secrets: []
   },
   {
-    // `deploy.yml`'s `site` job for a PR labelled `preview`. Any PR branch may
-    // deploy a Preview, so it admits every branch. It holds no secret; the
-    // Cloudflare token comes from 1Password, and only a same-repo PR that a
-    // maintainer labelled gets it.
-    name: 'preview',
-    branches: ['**'],
+    // The same two jobs' staging deploys, which every green main makes.
+    name: 'su-srd-staging',
+    branches: ['main'],
+    secrets: []
+  },
+  {
+    name: 'su-discord-bot-staging',
+    branches: ['main'],
     secrets: []
   }
 ]

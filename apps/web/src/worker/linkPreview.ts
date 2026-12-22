@@ -42,7 +42,7 @@
  * secrets). Without them no `og:image` is advertised and the unfurl is text.
  *
  * Every URL is built from the request's own origin and the app's base, so
- * it works on salvageunion.io/build and on a Worker Preview alike.
+ * it works on salvageunion.io/build and on staging alike.
  */
 
 import { APP_BASE, routeInApp } from '../lib/appBase'

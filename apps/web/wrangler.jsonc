@@ -8,8 +8,8 @@
   // Astro builds `main` through the Cloudflare adapter (its routes are Astro
   // endpoints, src/worker/routes.ts) into `dist/server`, beside the site in
   // `dist/client`, and writes this config there as `dist/server/wrangler.json`;
-  // `.wrangler/deploy/config.json` points `wrangler deploy`, `wrangler dev`
-  // and `wrangler preview` at it, so they ship the build, never this source.
+  // `.wrangler/deploy/config.json` points `wrangler deploy` and `wrangler dev`
+  // at it, so they ship the build, never this source.
   "name": "su-srd",
   "main": "src/worker/index.ts",
   // At or below the workerd the wrangler devDependency bundles (tools/workers-builds.ts).
@@ -51,7 +51,7 @@
   // Homebrew, Games, memberships and invites (src/worker/shared/). Its tables
   // are migrations/*.sql, applied by the deploy before the Worker ships;
   // sign-in's accounts and sessions make theirs on first use
-  // (src/worker/auth/store.ts). The ids are pinned because a Preview cannot provision a database by name.
+  // (src/worker/auth/store.ts).
   "d1_databases": [
     {
       "binding": "SHARED",
@@ -60,9 +60,8 @@
     }
   ],
 
-  // PHOTOS: entity photos (src/worker/photos.ts); `su-photos-preview` in `previews`.
-  // ARCHIVE: the private bucket the nightly room backups go to
-  // (src/worker/shared/backups.ts); a Preview has none, and runs no crons.
+  // PHOTOS: entity photos (src/worker/photos.ts). ARCHIVE: the private bucket the
+  // nightly room backups go to (src/worker/shared/backups.ts).
   "r2_buckets": [
     { "binding": "PHOTOS", "bucket_name": "su-photos" },
     { "binding": "ARCHIVE", "bucket_name": "su-archive" }
@@ -70,14 +69,13 @@
 
   // BOT: the Discord bot's relay (`su-discord-bot`'s `Relay` entrypoint), which
   // posts a Play roll or a Stop Sign to a bound channel
-  // (src/worker/shared/gameCalls.ts, stopSign.ts). Not on a Preview, so a
-  // Preview never posts to a real channel. The bot must ship its `Relay`
-  // before this binding deploys.
+  // (src/worker/shared/gameCalls.ts, stopSign.ts). The bot must ship its
+  // `Relay` before this binding deploys.
   //
   // KITH: Kith's gateway (the `kith` Worker's `KithGateway` entrypoint, ADR-070):
   // the Kith table a Game is linked to, read as whoever is looking, and a
   // player's answer to its next session. Kith names this site (`props.site`)
-  // in its allowlist. Not on a Preview; unbound, a Game plays on without Kith.
+  // in its allowlist. Unbound, a Game plays on without Kith.
   "services": [
     { "binding": "BOT", "service": "su-discord-bot", "entrypoint": "Relay" },
     {
@@ -97,27 +95,8 @@
   // account room in one run (src/worker/shared/oldRooms.ts).
   "limits": { "cpu_ms": 300000, "subrequests": 50000 },
 
-  // A Worker Preview (tools/workers-builds.ts preview) inherits none of the vars and
-  // bindings above: its own shared database and photos, so a Preview never
-  // reads or writes production's.
-  // Its error endpoints run without the rate limits, which the Worker allows.
-  // Every Preview signs in through production's one Discord redirect
-  // (AUTH_CALLBACK_ORIGIN, src/worker/auth/index.ts).
-  "previews": {
-    "vars": { "AUTH_CALLBACK_ORIGIN": "https://salvageunion.io" },
-    "d1_databases": [
-      {
-        "binding": "SHARED",
-        "database_name": "su-shared-preview",
-        "database_id": "732d672a-81b8-4c5e-acaa-bab54b2e874c"
-      }
-    ],
-    "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "su-photos-preview" }]
-  },
-
   // The rooms (ADR-064, src/worker/rooms.ts), SQLite Durable Objects reached
-  // through `exports` from `cloudflare:workers`, so each Preview gets its own namespaces and no
-  // `durable_objects` binding is needed. A class is retired with a `deleted`
+  // through `exports` from `cloudflare:workers`, so no `durable_objects` binding is needed. A class is retired with a `deleted`
   // tombstone, which drops its data: never without Jrvs's go.
   "exports": {
     "AccountRoom": { "type": "durable-object", "storage": "sqlite" },
@@ -185,5 +164,48 @@
 
   // `bun run preview` (`wrangler dev`) serves the build exactly as
   // above on the dev server's port: the e2e suite's CI server.
-  "dev": { "port": 4321 }
+  "dev": { "port": 4321 },
+
+  // Staging (staging.salvageunion.io, docs/ARCHITECTURE.md#staging): what a green main deploys,
+  // with storage of its own and the staging Kith.town and bot, never a live one. Bindings are not
+  // inherited: a new one goes in both. Production stays the top level, never `env.production`.
+  "env": {
+    "staging": {
+      "name": "su-srd-staging",
+      "routes": [{ "pattern": "staging.salvageunion.io", "custom_domain": true }],
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "SHARED",
+          "database_name": "su-shared-staging",
+          "database_id": "22c65062-40d5-4af8-9c81-c3ab6a6132e1"
+        }
+      ],
+      "r2_buckets": [
+        { "binding": "PHOTOS", "bucket_name": "su-photos-staging" },
+        { "binding": "ARCHIVE", "bucket_name": "su-archive-staging" }
+      ],
+      "services": [
+        { "binding": "BOT", "service": "su-discord-bot-staging", "entrypoint": "Relay" },
+        {
+          "binding": "KITH",
+          "service": "kith-staging",
+          "entrypoint": "KithGateway",
+          "props": { "site": "salvageunion" }
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "ERROR_REPORT_LIMIT",
+          "namespace_id": "2002",
+          "simple": { "limit": 30, "period": 60 }
+        },
+        {
+          "name": "OG_RENDER_LIMIT",
+          "namespace_id": "2001",
+          "simple": { "limit": 30, "period": 60 }
+        }
+      ]
+    }
+  }
 }

@@ -1,18 +1,9 @@
 import { libCopy } from '../messages/lib'
 import { SITE_NAME } from './documentHead'
 import { pageTitle } from './pageTitle'
-import { originOf } from './site'
+import { SITE_URL } from './siteUrl'
 
-/**
- * Where this build is served, and every absolute link to a page of it:
- * production's origin (`site.ts`), or a Worker Preview's, which
- * `tools/workers-builds.ts` passes as `VITE_SITE_ORIGIN` (the dev server sets its
- * own, `astro.config.ts`). Canonicals, `og:` tags, the
- * Discord Component Embed, structured data, the sitemap and llms.txt all follow
- * it, so a Preview names only itself. A Preview answers `noindex`, so its
- * canonicals are never indexed.
- */
-export const SITE_URL = originOf(import.meta.env.VITE_SITE_ORIGIN)
+export { SITE_URL }
 
 /** The site's description: the home page's, and any page's that sets none. */
 export const DEFAULT_DESCRIPTION = libCopy('defaultDescription')

@@ -49,7 +49,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     The one account-free share is the public sheet `/p/:kind/:appId`, opt-in via the `publicRead` column.
     A pattern shared by link may also be listed at `/homebrew/`, never mixed into the book's data.
 15. **Deployments** <a id="deployments"></a>
-    Production is the su-srd Worker with D1 `su-shared`; each Preview has its own rooms and the D1 `su-shared-preview`. Retired Convex: its last export in private R2 `su-archive`, its code at tag `convex-last`.
+    Production is the su-srd Worker with D1 `su-shared`; staging has its own rooms and the D1 `su-shared-staging`. Retired Convex: its last export in private R2 `su-archive`, its code at tag `convex-last`.
     `bun run dev` runs the Worker beside the dev server with test auth; setup and rotations are [site operations](agents/site-ops.md).
 16. **Worker environment** <a id="worker-env"></a>
     Sign-in is the site Worker's (`src/worker/auth/`, D1 `SHARED`): `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`; the bot is reached by service binding (`BOT`), with no shared secret.
@@ -90,9 +90,9 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
 28. **Deploy** · ADR-041, ADR-042 · [spec](architecture/hosting.md) <a id="deploy"></a>
     `deploy.yml`, the shared Deploy from alxjrvs/ci, once CI is green on `main`, per Worker: `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard, never past a new room step ([hosting](architecture/hosting.md) §2); the deployed commit is the release.
     D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no deployed Worker reads it (the `migrations` gate).
-29. **Preview deploys** <a id="previews"></a>
-    Off by default: a PR labelled `preview` gets a su-srd Preview named for its branch (its own rooms), rebuilt on each green head.
-    Previews share the D1 `su-shared-preview`.
+29. **Staging** <a id="staging"></a>
+    https://staging.salvageunion.io: `env.staging` in both `wrangler.jsonc` files, its own rooms, D1 and buckets, built and deployed with `TARGET=staging`. A new binding goes in both the top level and `env.staging`. Flagged surfaces show there. No Previews.
+    It talks to staging.kith.town alone. Every Discord post lands in one Staging channel through a webhook, its bot holds no token, and `apps/web/staging.sql` counts every Campaign as bound; slash commands and the Activity stay on production.
 30. **Dependencies** <a id="dependencies"></a>
     Dependabot: Actions and own libraries (no bump); others by hand, pinned exactly, with a 3-day `bunfig.toml` cooldown.
     Declare every import; a shared runtime package is a root `catalog:` entry, a shared dev tool a root devDependency.
@@ -140,7 +140,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
 46. **Usage signals and feedback** · ADR-057 · [spec](architecture/signals.md) <a id="signals"></a>
     Aggregate counts only, never a log of people; feedback is filed as public GitHub issues with no name.
 47. **Feature flags** · ADR-060 <a id="flags"></a>
-    `src/lib/flags.ts`: an unfinished surface merges dark, off on production's origin and on in Previews, dev and test builds. Build-time and all-or-nothing, never a kill switch; the PR that finishes the surface deletes its flag.
+    `src/lib/flags.ts`: an unfinished surface merges dark, off on production's origin and on in staging, dev and test builds. Build-time and all-or-nothing, never a kill switch; the PR that finishes the surface deletes its flag.
     The Worker and rooms are not flagged: a flagged surface's calls must be safe live, its schema changes additive.
 
 ## Decisions

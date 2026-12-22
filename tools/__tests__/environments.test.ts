@@ -188,12 +188,13 @@ describe('the declaration', () => {
       for (const name of RETIRED_SECRETS) expect(env.secrets).not.toContain(name)
   })
 
-  test('github-pages and the deploys hold no secret, and only Previews admit a branch but main', () => {
+  test('github-pages and the deploys hold no secret, and admit only main', () => {
     expect(ENVIRONMENTS).toEqual([
       { name: 'github-pages', branches: ['main'], secrets: [] },
       { name: 'production', branches: ['main'], secrets: [] },
       { name: 'su-discord-bot', branches: ['main'], secrets: [] },
-      { name: 'preview', branches: ['**'], secrets: [] }
+      { name: 'su-srd-staging', branches: ['main'], secrets: [] },
+      { name: 'su-discord-bot-staging', branches: ['main'], secrets: [] }
     ])
   })
 

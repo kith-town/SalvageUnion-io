@@ -24,13 +24,6 @@
  *     exactly `'true'` (never production's `wrangler.jsonc`); no route elsewhere.
  *
  * An admin is a Discord id `ADMIN_DISCORD_IDS` lists.
- *
- * A Worker Preview has its own origin, which Discord would have to list. With
- * `AUTH_CALLBACK_ORIGIN` set, its round trip comes back through that origin's
- * `/auth/callback` instead, which hands the code on to the Preview named in
- * the state (a `PREVIEW_SUFFIX` host only). The Preview trades it there: PKCE
- * ties the code to the verifier in its own cookie, so the hand-off carries
- * nothing another host could use.
  */
 
 import { APP_BASE } from 'game-domain/appAddress'
@@ -47,15 +40,10 @@ import { named } from '../shared/people'
 
 export { discordAvatar } from 'kithtown/worker/auth'
 
-/** A Worker Preview of su-srd (`<alias>-su-srd.alxjrvs.workers.dev`): the only hosts a callback hands a code on to. */
-const PREVIEW_SUFFIX = '-su-srd.alxjrvs.workers.dev'
-
 export type AuthDeps = {
   sql: Sql
   /** Unset, nobody can sign in with Discord. */
   discord?: { clientId: string; clientSecret: string } | undefined
-  /** `AUTH_CALLBACK_ORIGIN`: whose `/auth/callback` Discord returns to. Unset, this origin's. */
-  callbackOrigin?: string | undefined
   /**
    * Deletes everything the account holds in the rooms and the shared database:
    * `null` once it is gone, or the refusal to answer (`deleteRoomAccount`).
@@ -123,8 +111,6 @@ function authFor(deps: AuthDeps): Auth {
     removeAccount: who => deps.removeAccount(narrow(who)),
     ...exportOf(deps.exportAccount),
     activity: true,
-    callbackOrigin: deps.callbackOrigin,
-    previewSuffix: PREVIEW_SUFFIX,
     testSignIn: deps.testAuth,
     handOff: {
       ...HAND_OFF,

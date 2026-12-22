@@ -119,7 +119,7 @@ async function dispatch(
   ctx: ExecutionCtx
 ): Promise<InitialResponse> {
   const sink = new ResponseSink()
-  const rest = discordRest(env.DISCORD_TOKEN, { retries: 3 })
+  const rest = discordRest(env.DISCORD_TOKEN ?? '', { retries: 3 })
   const adapterCtx = {
     raw,
     applicationId: env.DISCORD_APPLICATION_ID,
@@ -233,7 +233,7 @@ async function health(env: Env): Promise<Response> {
     site: Boolean(env.SITE)
   }
 
-  if (!configured.token) {
+  if (!env.DISCORD_TOKEN) {
     return Response.json(
       { ok: false, reason: 'DISCORD_TOKEN is not set', configured },
       { status: 503 }

@@ -10,27 +10,21 @@ import type { SharedDb } from './shared/db'
 
 export type Env = AppEnv &
   CronEnv & {
-    /** Caps error reports per address (`wrangler.jsonc`); absent in a Preview. */
+    /** Caps error reports per address (`wrangler.jsonc`). */
     ERROR_REPORT_LIMIT?: RateLimiter
     /** The shared D1 database; sign-in keeps accounts and sessions there (`kithtown/worker/auth`). */
     SHARED: SharedDb
     /** The Discord application's OAuth client, secrets both. Unset, sign-in answers 503. */
     DISCORD_CLIENT_ID?: string
     DISCORD_CLIENT_SECRET?: string
-    /**
-     * The origin whose `/auth/callback` Discord returns to, for a Worker
-     * Preview: production's, which hands the code back (`./auth/index.ts`).
-     * Unset, each origin is its own and Discord must list it.
-     */
-    AUTH_CALLBACK_ORIGIN?: string
     /** `'true'` only in `.dev.vars` for a test build: the test sign-in seam. */
     TEST_AUTH?: string
     /** Entity photos (R2, `./photos.ts`); unset, an upload answers 503. */
     PHOTOS?: PhotoBucket
     /** The site admins' Discord ids, comma-separated (`./auth/index.ts` `identityOf`). */
     ADMIN_DISCORD_IDS?: string
-    /** The bot's relay (`wrangler.jsonc`, not on a Preview): Stop Signs and rolls post through it. */
+    /** The bot's relay (`wrangler.jsonc`): Stop Signs and rolls post through it. */
     BOT?: BotRelay
-    /** Kith's gateway (`wrangler.jsonc`, not on a Preview): a Game run on Kith (ADR-070). */
+    /** Kith's gateway (`wrangler.jsonc`): a Game run on Kith (ADR-070). */
     KITH?: KithBinding
   }

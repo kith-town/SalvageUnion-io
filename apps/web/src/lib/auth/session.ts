@@ -181,7 +181,7 @@ export function signIn(route = '/'): void {
 
 /**
  * Where Sign in goes: Sign in with Kith on salvageunion.io, the one host Kith
- * hands visitors back to; Discord's own round trip on a Preview or local build.
+ * hands visitors back to; Discord's own round trip on a local build.
  */
 export function signInHref(to: string, hostname: string): string {
   const back = encodeURIComponent(to)

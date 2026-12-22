@@ -44,5 +44,26 @@
   },
 
   // Issues' stacks point at the source, not the bundle.
-  "upload_source_maps": true
+  "upload_source_maps": true,
+
+  // Staging's bot (docs/ARCHITECTURE.md#staging). It only posts, to the one Staging channel
+  // through that channel's webhook (src/worker/relay.ts): it holds no bot token, and Discord sends
+  // every command to the live bot.
+  "env": {
+    "staging": {
+      "name": "su-discord-bot-staging",
+      "workers_dev": false,
+      "vars": {
+        "DISCORD_APPLICATION_ID": "1442878052823470172",
+        "DISCORD_PUBLIC_KEY": "3cda4815a9676fee399a6475c5533f7d2375d1293af87993c5cd1f4e4f2c0200"
+      },
+      "secrets": {
+        "required": ["DISCORD_WEBHOOK_URL"]
+      },
+      "services": [{ "binding": "SITE", "service": "su-srd-staging", "entrypoint": "BotGateway" }],
+      "analytics_engine_datasets": [
+        { "binding": "USAGE", "dataset": "su_discord_bot_staging_usage" }
+      ]
+    }
+  }
 }

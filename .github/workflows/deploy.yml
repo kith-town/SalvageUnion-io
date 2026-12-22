@@ -5,10 +5,6 @@
 #
 # - `site` on main: `build`, then `deploy` (su-shared migrations,
 #   `wrangler deploy`, the production smoke list).
-# - `site` on a pull request labelled `preview` (off by default): `build`, then
-#   `preview` (su-shared-preview migrations, a named Preview), once CI is green
-#   on the PR's head and on every later green head. Adding the label to a PR
-#   whose CI is already green deploys straight away.
 # - `bot` on main, after `site` and only when something since its last deploy
 #   touches it: `deploy-bot` (`wrangler deploy`, then the slash commands).
 #
@@ -18,17 +14,15 @@
 # redeploy, re-run the last green Deploy run.
 #
 # zizmor's dangerous-triggers is suppressed: the shared Deploy runs only this
-# repository's commits (never a fork's), keeps no token in the checkout, uses
-# no artifact from the triggering run, and runs a PR's code only after someone
-# who can label it asked for a preview.
+# repository's commits (never a fork's), keeps no token in the checkout and uses
+# no artifact from the triggering run.
 name: Deploy
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [CI]
     types: [completed]
-  pull_request: # a `preview` label on a PR whose CI is already green
-    types: [labeled]
+    branches: [main]
 
 permissions: {}
 
@@ -42,13 +36,10 @@ jobs:
       deployments: read
     with:
       name: su-srd
-      previews: true
       # The changelog page is main's history (ADR-041).
       fetch-depth: 0
       build: WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA" bun tools/workers-builds.ts build
-      run: >-
-        WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA"
-        bun tools/workers-builds.ts "$(if [ "$TARGET" = preview ]; then echo preview; else echo deploy; fi)"
+      run: WORKERS_CI_BRANCH="$BRANCH" WORKERS_CI_COMMIT_SHA="$SHA" bun tools/workers-builds.ts deploy
       op-environment-id: ${{ vars.OP_ENVIRONMENT_ID }}
       url: https://salvageunion.io
     secrets:

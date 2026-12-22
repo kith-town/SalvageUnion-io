@@ -1,7 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { MessageFlags } from 'discord-api-types/v10'
 import type { ChannelPlace } from 'game-domain/botWire'
-import { BOT_RELAY_CHANNEL_PATH, BOT_RELAY_POST_ROLL_PATH } from 'game-domain/botWire'
+import {
+  BOT_RELAY_CHANNEL_PATH,
+  BOT_RELAY_PLACES_PATH,
+  BOT_RELAY_POST_ROLL_PATH
+} from 'game-domain/botWire'
 import type { RelayPostResult } from 'kithtown/bot/relay'
 import { RELAY_POST_ALERT_PATH, RELAY_POST_STOP_PATH } from 'kithtown/bot/relay'
 import { Relay } from '../relay'
@@ -44,6 +48,30 @@ const ROLL = {
 }
 
 describe('the post-roll relay', () => {
+  test('on staging every post goes to the one webhook, and Discord is asked nothing', async () => {
+    const calls: { url: string; auth: string | null }[] = []
+    stubFetch(async (input, init) => {
+      calls.push({ url: String(input), auth: new Headers(init?.headers).get('authorization') })
+      return Response.json({ id: 'msg-1' })
+    })
+    const staging = env({
+      DISCORD_TOKEN: undefined,
+      DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/1/secret'
+    })
+    const res = await relay(relayRequest(ROLL), staging)
+    expect(((await res.json()) as RelayPostResult).ok).toBe(true)
+    const place = await relay(
+      relayRequest({ channelId: ROLL.channelId }, BOT_RELAY_CHANNEL_PATH),
+      staging
+    )
+    expect(await place.json()).toEqual({ categoryId: null, guildId: null, name: null })
+    const places = await relay(relayRequest({ discordId: '999' }, BOT_RELAY_PLACES_PATH), staging)
+    expect(await places.json()).toEqual({ servers: [] })
+    expect(calls).toEqual([
+      { url: expect.stringContaining('https://discord.com/api/webhooks/1/secret?'), auth: null }
+    ])
+  })
+
   test('posts the roll card to the channel with the bot token', async () => {
     let posted: { url: string; auth: string | null; body: Record<string, unknown> } | null = null
     stubFetch(async (input, init) => {

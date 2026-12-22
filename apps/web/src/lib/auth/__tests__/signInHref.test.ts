@@ -9,7 +9,7 @@ describe('signInHref', () => {
     )
   })
 
-  test('on a Preview or local build, Discord’s own round trip', () => {
+  test('on a local build, Discord’s own round trip', () => {
     expect(signInHref('/build/', 'pr-1-su-srd.alxjrvs.workers.dev')).toBe(
       `${AUTH_PATHS.signIn}?to=%2Fbuild%2F`
     )

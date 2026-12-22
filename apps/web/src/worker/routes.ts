@@ -75,7 +75,6 @@ async function auth(
       env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET
         ? { clientId: env.DISCORD_CLIENT_ID, clientSecret: env.DISCORD_CLIENT_SECRET }
         : undefined,
-    callbackOrigin: env.AUTH_CALLBACK_ORIGIN,
     adminIds: env.ADMIN_DISCORD_IDS,
     removeAccount: who =>
       deleteRoomAccount(named(who), {

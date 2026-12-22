@@ -49,7 +49,7 @@ written only when the seat Kith holds says otherwise, and a description
 written there is kept.
 
 5. **Kith is optional.** The crew, seats, Downtime, Stop Sign and play stay this site's; Kith never
-writes a Game. Unbound (a Preview), unreachable or answering nothing, the
+writes a Game. Unbound, unreachable or answering nothing, the
 section says Kith can't be reached and the Game plays on.
 
 6. **Made on Kith.** A Mediator who makes a table on Kith and picks Salvage

@@ -1,4 +1,6 @@
 import { describe, expect, spyOn, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   RELAY_POST_ALERT_PATH,
   RELAY_POST_EVENTS_PATH,
@@ -39,6 +41,25 @@ describe('posting the Stop Sign', () => {
     expect(calls).toHaveLength(1)
     expect(new URL(calls[0]?.url ?? '').pathname).toBe(RELAY_POST_STOP_PATH)
     expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({ channelId: 'c-1' })
+  })
+
+  test('on staging every Campaign counts as bound (staging.sql), each to an id of its own', async () => {
+    const db = testDb()
+    const staging = readFileSync(join(import.meta.dir, '../../../../staging.sql'), 'utf8')
+    // Every deploy runs it again.
+    db.sqlite.exec(staging)
+    db.sqlite.exec(staging)
+    db.sqlite.exec(`insert into games (game_id, name, mediated_by, updated_at)
+      values ('g-1', 'One', 'd-med', 0), ('g-2', 'Two', null, 0)`)
+    const { calls, BOT } = relay(ok)
+    await postStopSign({ SHARED: db, BOT }, 'g-1')
+    await postStopSign({ SHARED: db, BOT }, 'g-2')
+    const channels = calls.map(
+      c => (JSON.parse(String(c.init?.body)) as { channelId: string }).channelId
+    )
+    expect(channels).toHaveLength(2)
+    for (const id of channels) expect(id).toMatch(/^\d{17}$/)
+    expect(new Set(channels).size).toBe(2)
   })
 
   test('posts nothing for an unbound Campaign or a Worker without the binding', async () => {

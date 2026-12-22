@@ -35,7 +35,7 @@ export type CronEnv = {
    * Unset, feedback waits, and is dropped after a week.
    */
   GITHUB_FEEDBACK_TOKEN?: string
-  /** The private archive bucket the room backups go to (`su-archive`); not on a Preview. */
+  /** The private archive bucket the room backups go to (`su-archive`). */
   ARCHIVE?: ArchiveBucket
 }
 
