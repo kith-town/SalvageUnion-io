@@ -288,15 +288,75 @@
   display: none;
 }
 
-/* Sheet · Story · Log, right of the name on the band; once it left the band
-   for the page's first row (`data-fill-out`, C2b) only its copy shows. */
-.su-sheet-pages:not([data-fill-out]) {
+/* Sheet · Story · Log on the section they switch: folder tabs from the page's
+   own column, on the strip's paper; the open one takes the ground of the
+   section under it and covers its rule, so the two read as one. */
+.su-sheet-tabs {
+  background-color: var(--color-paper);
+  border-block-end: var(--bw-pill) solid var(--color-ink);
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
+  gap: var(--space-6);
+  padding: var(--space-8) var(--su-page-gutter-inline) 0;
 }
 
-/* The strip sits in the sheet's stats row, on the band: the body's top padding is the grid's. */
-.su-kit-sheet:has(.su-sheet-stats__strip > .su-dash-top) .su-sheet-live-body {
-  padding-top: 0;
+.su-sheet-tabs .su-sheet-tab {
+  background-color: var(--color-paper);
+  border: var(--bw-pill) solid var(--color-ink);
+  border-block-end: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: none;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  height: var(--size-full);
+  justify-content: center;
+  padding-inline: var(--space-20);
+  position: relative;
+}
+
+.su-sheet-tabs .su-sheet-tab[aria-current] {
+  background-color: var(--color-wk-bg);
+}
+
+/* Its ground runs over the rule under it. */
+.su-sheet-tabs .su-sheet-tab[aria-current]::after {
+  background-color: inherit;
+  content: '';
+  height: var(--bw-pill);
+  inset: 100% 0 auto;
+  position: absolute;
+}
+
+@media (hover: hover) {
+  .su-sheet-tabs .su-sheet-tab:not([aria-current]):hover {
+    background-color: var(--color-ink-10);
+  }
+}
+
+/* The ring is a shadow, which the tab's own rule takes off. */
+.su-sheet-tabs .su-sheet-tab:focus-visible {
+  box-shadow: var(--focus-ring-shadow);
+  outline: 3px solid transparent;
+}
+
+/* On a phone they fill the row, a thumb's target each. */
+@media not (width >= 40rem) {
+  .su-sheet-tabs .su-sheet-tab {
+    flex: 1 1 0;
+    padding-inline: var(--space-4);
+  }
+}
+
+/* The strip's paper runs into the tabs under it: no rule between them. */
+.su-sheet-stats:has(> .su-sheet-tabs) .su-mast {
+  border-block-end: 0;
+}
+
+/* Where a tab pressed in the condensed bar lands: clear of the bar. */
+.su-sheet-section-start {
+  scroll-margin-top: 4rem;
+}
+
+.su-sheet-bar__tabs {
+  display: flex;
+  gap: var(--space-4);
 }

@@ -1,14 +1,13 @@
 /**
- * The pilot's identity panel in Edit: each field writes its trimmed text, a
- * required one (name, callsign) never writes empty, and Change Class writes the
- * new class in one patch once confirmed. Read offers no edit at all.
+ * Change Class writes the picked class in one patch once confirmed; Cancel
+ * writes nothing.
  */
 
 import { describe, expect, test } from 'bun:test'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
 import { resolveClassName } from '../../../lib/classRef'
-import { PilotIdentityPanel } from '../PilotIdentity'
+import { ChangeClass } from '../ChangeClass'
 
 const PILOT = pilotFixture({
   id: 'p1',
@@ -17,33 +16,10 @@ const PILOT = pilotFixture({
   classRef: 'hauler'
 })
 
-/** Type `value` into the field labelled `label` and commit it. */
-function edit(label: string, value: string) {
-  const control = () => screen.getByLabelText(`Edit ${label}`)
-  fireEvent.click(control())
-  fireEvent.change(control(), { target: { value } })
-  fireEvent.keyDown(control(), { key: 'Enter' })
-}
-
-describe('PilotIdentityPanel', () => {
-  test('a freeform field writes its trimmed text', async () => {
-    const patches: object[] = []
-    render(<PilotIdentityPanel pilot={PILOT} patch={p => patches.push(p)} />)
-    edit('pronouns', '  they/them ')
-    await waitFor(() => expect(patches).toEqual([{ pronouns: 'they/them' }]))
-  })
-
-  test('a required field writes trimmed, and never writes empty', async () => {
-    const patches: object[] = []
-    render(<PilotIdentityPanel pilot={PILOT} patch={p => patches.push(p)} />)
-    edit('callsign', '   ')
-    edit('name', ' Yara Voss-Kade ')
-    await waitFor(() => expect(patches).toEqual([{ name: 'Yara Voss-Kade' }]))
-  })
-
+describe('ChangeClass', () => {
   test('Change Class writes the picked class once confirmed, and Cancel writes nothing', async () => {
     const patches: Record<string, unknown>[] = []
-    render(<PilotIdentityPanel pilot={PILOT} patch={p => patches.push(p as never)} />)
+    render(<ChangeClass pilot={PILOT} patch={p => patches.push(p as never)} />)
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Change Class' }))
@@ -74,11 +50,5 @@ describe('PilotIdentityPanel', () => {
     })
     expect(patches).toHaveLength(1)
     expect(resolveClassName(String(patches[0]?.classRef))).toBe('Scout')
-  })
-
-  test('Read offers no class change and no field to edit', () => {
-    render(<PilotIdentityPanel pilot={PILOT} />)
-    expect(screen.queryByRole('button', { name: 'Change Class' })).toBeNull()
-    expect(screen.queryByLabelText('Edit pronouns')).toBeNull()
   })
 })

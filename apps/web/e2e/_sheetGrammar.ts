@@ -7,7 +7,7 @@ import type { Finding } from './_findings'
  *
  * - `shell` — the page is `LiveSheet`'s (`main[data-variant]`), its chapter
  *   band's corner holds the sheet's actions, and on a sheet the viewer may
- *   write the band offers Read | Edit.
+ *   write the band offers Edit (Done while it writes).
  * - `hero` — a pilot, mech or crawler is its dashboard (`.su-dash`) in Read
  *   and Edit alike, its masthead and columns standing for the hero and the
  *   sidebar; an NPC opens on `SheetHero` (`.su-sheet-hero`), its vitals the
@@ -25,7 +25,8 @@ import type { Finding } from './_findings'
  * - `remove` — in Edit every remove control in the body is the one
  *   `SheetRemoveButton` (a photo's own control aside).
  * - `aside` — on a dashboard every carried list and hold is in its side
- *   column (`.su-dash__col` that is not `--wide`). Otherwise what the unit
+ *   column (its last `.su-dash__col`), or on a phone over both, never in the
+ *   main one. Otherwise what the unit
  *   carries is the permanent right sidebar
  *   (`SheetColumns`, ruleset §1.2): a sheet that carries something has one
  *   (`[data-sheet-aside]`), every carried list (`[data-sheet-carried]`) and
@@ -85,11 +86,13 @@ export function scanSheetGrammar({
   const band = main.querySelector('.su-chapter-band')
   const corner = band?.querySelector('.su-chapter-band__corner')
   if (!corner) found.push({ rule: 'shell', detail: `${kind}: the band has no corner` })
-  // Read | Edit is a `Segmented`: a group named by its `aria-label`.
-  const toggle = corner?.querySelector('[role="group"][aria-label^="Read or edit"]')
+  // One button: Edit, and Done while the sheet is in Edit.
+  const toggle = [...(corner?.querySelectorAll('button') ?? [])].some(button =>
+    ['Edit', 'Done'].includes(button.textContent?.trim() ?? '')
+  )
   const writable = corner?.querySelector('[aria-label^="Share"]')
   if (writable && !toggle) {
-    found.push({ rule: 'shell', detail: `${kind}: a writable sheet with no Read | Edit` })
+    found.push({ rule: 'shell', detail: `${kind}: a writable sheet with no Edit` })
   }
   // Actions are the corner's, never the body's foot.
   const body = main.querySelector<HTMLElement>('.su-sheet-live-body')
@@ -144,10 +147,13 @@ export function scanSheetGrammar({
   if (!carries && aside) {
     found.push({ rule: 'aside', detail: `${kind}: a sidebar on a sheet that carries nothing` })
   }
-  // On a dashboard, the side column holds what the unit carries.
-  const home = dash ? '.su-dash__col:not(.su-dash__col--wide)' : '[data-sheet-aside]'
+  // On a dashboard the main column never holds what the unit carries.
+  const misplaced = (held: Element) =>
+    dash
+      ? held.closest('.su-dash > .su-dash__col:not(:last-child)') !== null
+      : held.closest('[data-sheet-aside]') === null
   for (const held of body.querySelectorAll('[data-sheet-carried], [data-storage-side]')) {
-    if (!held.closest(home)) {
+    if (misplaced(held)) {
       const name = held.getAttribute('aria-label') ?? held.getAttribute('data-storage-side')
       found.push({ rule: 'aside', detail: `${kind}: carried things outside the sidebar (${name})` })
     }

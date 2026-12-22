@@ -3,9 +3,10 @@
  * One shell, three variants, "so the three screens cannot drift apart".
  *
  * The page starts with the chapter band: there is no back link and no bar
- * above it at rest. The sheet's controls — Read | Edit, "Make a copy", Share,
+ * above it at rest. The sheet's controls — Edit, "Make a copy", Share,
  * "⋯" — sit in the band's top-right corner; the type stamp sits right of the
- * name, and the phone's Pilot/Mech/Crawler switch below it.
+ * name, and the Pilot | Mech switch at the line's far end. Under the band the
+ * strip, the same on every tab, then the tabs on the section they switch.
  *
  * Condense: the top bar is sticky and takes no room at rest; when the hero
  * scrolls out of view (an IntersectionObserver threshold, not a scroll
@@ -22,7 +23,7 @@
 
 import type { SheetKind } from 'game-domain/entityKinds'
 import type { CSSProperties, ReactNode } from 'react'
-import { createElement, useContext, useEffect, useState } from 'react'
+import { createElement, useContext, useRef, useState } from 'react'
 import { StatMeanings, StripSlot } from '../../components/app'
 import type { EntitySurfaceValue } from '../../components/index'
 import {
@@ -56,6 +57,8 @@ import { SheetBannerContext } from './readOnlyBanner.model'
 import { SaveSign } from './SaveSign'
 import { SheetBarStrip } from './SheetBarStrip'
 import { SheetPages } from './SheetPages'
+import type { SheetRename } from './SheetTitle'
+import { SheetTitle } from './SheetTitle'
 import { swapHere, useSheetEmbed } from './sheetEmbed.model'
 import type { SheetTab } from './sheetTab.model'
 import {
@@ -63,9 +66,11 @@ import {
   SheetLogContext,
   SheetOwnsPage,
   SheetTabContext,
+  SheetTabGoContext,
   useSheetTabFromAddress
 } from './sheetTab.model'
 import type { SheetBand } from './sheetViewProps.model'
+import { useCompact, useKitSheet } from './useKitSheet'
 import { useRailSlot } from './useRailSlot'
 
 /** The band's strip draws only the host's stamps: the unit's own chips are its body's. */
@@ -128,13 +133,14 @@ type LiveSheetProps = {
   name: string
   /** A pilot's real name after the callsign, plain words on the title's baseline. */
   nameAside?: string
+  /** In Edit, the name is written on the band (`SheetTitle`). */
+  rename?: SheetRename | undefined
   /** Condensed-bar MiniStat readouts (values live, from the entity record). */
   strip?: LiveSheetStripItem[]
   /**
-   * Mobile segmented Pilot/Mech/Crawler switch — rendered as a
-   * full-width row of flex-1 sm btns under the name, the band's last line,
-   * visible only below the sm breakpoint (the 390 endpoint). Provided by the
-   * caller for wired compositions; omit to hide.
+   * The units wired to this one and this one itself. The band switches between
+   * its pilot and its mech, at every width; the condensed bar links each.
+   * Provided by the caller for wired compositions; omit to hide.
    */
   segments?: LiveSheetSegment[]
   /**
@@ -154,8 +160,9 @@ type LiveSheetProps = {
    */
   kindDetail?: BandStamp
   /**
-   * In Edit, the act that changes what the stamp names, in the strip's last
-   * slot (r4 E17: a mech's Change Chassis is where its chassis is named).
+   * In Edit, the act that changes what the stamp names (r4 E17: a mech's
+   * Change Chassis is where its chassis is named): on the rail, or after its
+   * stamp where there is none.
    */
   kindAction?: ReactNode
   /** A mech's pattern (`PATTERN | Nimble Hauler`), linked to its page. */
@@ -203,14 +210,6 @@ type LiveSheetProps = {
 /** As tall as its content; `#root`'s column keeps the foot on the window's edge. */
 const ROOT = { background: 'var(--color-wk-bg)' } satisfies CSSProperties
 
-/** The phone switch row; its `display` (phones only) is `.su-sheet-live-segments`. */
-const SEGMENTS = {
-  gap: tokens.space[8],
-  width: '100%'
-} satisfies CSSProperties
-
-const SEGMENT = { flex: '1 1 0%' } satisfies CSSProperties
-
 const BODY_FRAME = { position: 'relative' } satisfies CSSProperties
 
 /** The unit-out line sits over the body, a block's gap above its first region. */
@@ -221,34 +220,11 @@ const OUT_NOTE = {
   margin: `0 0 ${tokens.space[16]}`
 } satisfies CSSProperties
 
-/**
- * True while the shared sheet layout (`st-sheet`) shows its sticky bar: the
- * strip has scrolled away. The element reflects it as its `compact` attribute.
- */
-function useCompact(sheet: HTMLElement | null): boolean {
-  const [compact, setCompact] = useState(false)
-  useEffect(() => {
-    if (!sheet) return
-    const read = () => setCompact(sheet.hasAttribute('compact'))
-    read()
-    const observer = new MutationObserver(read)
-    observer.observe(sheet, { attributes: true, attributeFilter: ['compact'] })
-    return () => observer.disconnect()
-  }, [sheet])
-  return compact
-}
-
-/** Loads `st-sheet` once, off the app's entry chunk (its Lit stays in its own). */
-function useKitSheet(): void {
-  useEffect(() => {
-    void import('kithtown/ui/sheet').catch(() => undefined)
-  }, [])
-}
-
 export function LiveSheet({
   variant,
   name,
   nameAside,
+  rename,
   strip = [],
   segments,
   renderBody,
@@ -287,6 +263,10 @@ export function LiveSheet({
   const [picked, setPicked] = useState<SheetTab>('sheet')
   const want = paged ? asked : picked
   const tab: SheetTab = pages && tabs.includes(want) ? want : 'sheet'
+  const section = useRef<HTMLDivElement>(null)
+  const tabNav = { tabs, here: tab, path, pick: inPlace ? setPicked : undefined }
+  // The band's switch is Pilot | Mech: a crawler homes a whole crew, and Related units has it.
+  const pair = (segments ?? []).filter(segment => segment.key !== 'crawler')
   // Paper is always the Sheet page, whichever page Print was pressed on.
   const shown: SheetTab = usePrinting() ? 'sheet' : tab
 
@@ -369,8 +349,20 @@ export function LiveSheet({
             `segments` already carries the wired set (it drives the mobile
             switcher below); the active one is this sheet, so it is skipped. */}
           <div className="su-sheet-bar__end" style={BAR_END}>
-            {/* The band's acts, compact, at the end. */}
-            {condensed && (band?.actions || actions) && (
+            {/* The tabs and Edit, the ways round a long sheet: a tab pressed
+              here lands at its section's start. A sheet with no tabs keeps the
+              band's acts. */}
+            {condensed && pages && (
+              <>
+                <SheetPages
+                  {...tabNav}
+                  inBar
+                  onPick={() => section.current?.scrollIntoView({ block: 'start' })}
+                />
+                {band?.edit && <div className="su-sheet-bar__acts">{band.edit}</div>}
+              </>
+            )}
+            {condensed && !pages && (band?.actions || actions) && (
               <div className="su-sheet-bar__acts">
                 {band?.actions}
                 {actions}
@@ -398,6 +390,8 @@ export function LiveSheet({
         <div slot="head" className="su-sheet-head su-page-gutters">
           <ChapterBand
             tone={BAND_TONE[variant]}
+            // Written in place, the heading still goes by the name.
+            {...(rename ? { titleLabel: `${title} ${KIND_LABEL[variant]}` } : {})}
             userMade={userMade !== undefined}
             asideAt="notch"
             corner={
@@ -434,8 +428,6 @@ export function LiveSheet({
                   }
                   nodes={{
                     rank: editInRail ? undefined : rank,
-                    // The strip's last slot (C8): chips never part for a control.
-                    menu: editInRail ? undefined : kindAction,
                     relation: (
                       <>
                         {stamp &&
@@ -450,6 +442,9 @@ export function LiveSheet({
                           ) : (
                             <Stat label={stamp.label} value={stamp.name} wrap />
                           ))}
+                        {/* With no rail (a phone) it follows the stamp it changes to the
+                          page's first row, and the name keeps the switch beside it. */}
+                        {!editInRail && kindAction}
                         {fromPattern &&
                           (fromPattern.href || fromPattern.page ? (
                             <Tag
@@ -488,22 +483,12 @@ export function LiveSheet({
                   }}
                   state={out && <Stat label={out.stamp} state="critical" wrap />}
                 />
-                {/* Inside Play the cockpit owns the address: its pages swap in place. */}
-                {(paged || inPlace) && (
-                  <SheetPages
-                    tabs={tabs}
-                    here={tab}
-                    path={path}
-                    {...(inPlace ? { pick: setPicked } : {})}
-                  />
-                )}
                 {band?.doorNote && <Text variant="note">{band.doorNote}</Text>}
-                {/* The phone's segmented Pilot/Mech/Crawler switch, full width
-                under the name so it stays thumb-reachable. The active segment
-                is the sheet being viewed (an ink plate, never rust: a
-                here-state is ink); the others navigate to their wired
-                counterpart's sheet. */}
-                {segments && segments.length > 1 && (
+                {/* Pilot | Mech, at the far end of the name's line at every
+                width. The active segment is the sheet being viewed (an ink
+                plate, never rust: a here-state is ink); the other is its
+                wired counterpart's sheet. */}
+                {pair.length > 1 && (
                   <nav
                     aria-label={buildSheetCopy('assignedSheets')}
                     className="su-sheet-live-segments"
@@ -511,9 +496,9 @@ export function LiveSheet({
                     // so where it leaves the name too little it takes the page's
                     // first row, under the name (`chipFill.ts`).
                     data-fill-copy=""
-                    style={SEGMENTS}
+                    data-print="hide"
                   >
-                    {segments.map(segment =>
+                    {pair.map(segment =>
                       segment.active ? (
                         // The sheet you are on: marked, and no link (there is
                         // nowhere to go); an ink plate, as a here-state is ink.
@@ -523,7 +508,6 @@ export function LiveSheet({
                           variant="ink"
                           size="compact"
                           className="su-page-action"
-                          style={SEGMENT}
                         >
                           {segment.label}
                         </Button>
@@ -533,7 +517,6 @@ export function LiveSheet({
                           {...(swapHere(embed, segment.key, segment.id) ?? { href: segment.href })}
                           size="compact"
                           className="su-page-action"
-                          style={SEGMENT}
                         >
                           {segment.label}
                         </Button>
@@ -544,7 +527,7 @@ export function LiveSheet({
               </>
             }
           >
-            {title}
+            {rename ? <SheetTitle rename={rename} /> : title}
             {/* "Stumpy · Mara Voss", to the eye and to a screen reader alike (r6 E20). */}
             {nameAside && (
               <>
@@ -560,14 +543,16 @@ export function LiveSheet({
         </div>,
 
         // A public sheet's read-only banner, under the band at every width (r7 G1),
-        // then the strip, which `Strip` draws here.
+        // then the strip, which `Strip` draws here, and the tabs on the section
+        // under it. Inside Play the cockpit owns the address: they swap in place.
         <div slot="stats" className="su-sheet-stats">
           {banner}
           <div ref={setStats} className="su-sheet-stats__strip" />
+          {pages && <SheetPages {...tabNav} />}
         </div>,
 
         // Body slabs. The body owns the hero, so it takes the hero's top padding.
-        <div style={BODY_FRAME}>
+        <div ref={section} className="su-sheet-section-start" style={BODY_FRAME}>
           <div className="su-sheet-live-body">
             {/* A sheet is a play surface you read down, not an index you
               navigate out of: its cards' feet link no books (`referenceLinks`). */}
@@ -583,10 +568,12 @@ export function LiveSheet({
               <StatMeanings>
                 <StripSlot.Provider value={stats}>
                   <SheetTabContext.Provider value={shown}>
-                    {/* Once the stats row is there, so the strip mounts in it once. */}
-                    {/* On Log the body draws its strip alone, and the log goes under it. */}
-                    {stats && renderBody()}
-                    {stats && shown === 'log' && log}
+                    <SheetTabGoContext.Provider value={pages ? tabNav : null}>
+                      {/* Once the stats row is there, so the strip mounts in it once. */}
+                      {/* On Log the body draws its strip alone, and the log goes under it. */}
+                      {stats && renderBody()}
+                      {stats && shown === 'log' && log}
+                    </SheetTabGoContext.Provider>
                   </SheetTabContext.Provider>
                 </StripSlot.Provider>
               </StatMeanings>

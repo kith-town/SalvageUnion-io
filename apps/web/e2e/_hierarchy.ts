@@ -295,12 +295,13 @@ type Look = { act: string; variant: string }
  * Runs in the page: every drawn, labelled `Button` and its variant; a Toggle's
  * pressed plate and the page you are on (`aria-current`, a sheet's Sheet ·
  * Story · Log) are state, not emphasis, and a role's door (`data-role-door`,
- * §1.9) is rust by the viewer's role.
+ * §1.9) is rust by the viewer's role. A band's act (`.su-page-action`: Edit,
+ * Open table, Share) is drawn as the band's words, whatever its variant.
  */
 function readActsIn(): Look[] {
   const out: Look[] = []
   for (const el of document.querySelectorAll(
-    '.su-btn:not([aria-pressed], [aria-current], [data-role-door])'
+    '.su-btn:not([aria-pressed], [aria-current], [data-role-door], .su-page-action)'
   )) {
     const r = el.getBoundingClientRect()
     const s = getComputedStyle(el)

@@ -13,7 +13,7 @@
  */
 
 import { beforeAll, describe, expect, test } from 'bun:test'
-import { act, render } from '@testing-library/react'
+import { act, render, within } from '@testing-library/react'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { crawlerFixture, mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
@@ -125,9 +125,9 @@ describe('Print markup — PilotSheet', () => {
   /**
    * Regression. The print rule `button:not([data-print='keep'])` once hid the
    * pilot's class on paper, because a picker `Field` renders its value INSIDE
-   * its button. In Edit the class now leads the card (R57) as text beside a
-   * Change Class button, so the value sits outside every button and prints,
-   * while the button itself is chrome and hides.
+   * its button. The class is now the band's own stamp (R57) beside a Change
+   * Class button, so it sits outside that button and prints, while the button
+   * itself is chrome and hides.
    *
    * jsdom applies no `@media print` rules, so assert the containment, not a
    * computed style.
@@ -141,16 +141,13 @@ describe('Print markup — PilotSheet', () => {
         softLinkStore={makeSoftLinkStoreMock()}
       />
     )
-    const button = [...container.querySelectorAll('button')].find(
-      b => b.textContent === 'Change Class'
+    const button = within(container).getByRole('button', { name: 'Change Class' })
+    expect(button.getAttribute('data-print')).toBeNull()
+    const name = [...container.querySelectorAll('.su-chapter-band *')].find(
+      el => el.textContent === 'Engineer'
     )
-    expect(button).toBeTruthy()
-    expect(button?.getAttribute('data-print')).toBeNull()
-    // The button is wrapped in the kit's st-button; its name is the wrapper's sibling.
-    const host = button?.closest('st-button') ?? button
-    const name = [...(host?.parentElement?.children ?? [])].find(el => el !== host)
-    expect(name?.textContent).toBe('Engineer')
-    expect(name?.closest('button')).toBeNull()
+    expect(name).toBeTruthy()
+    expect(button.contains(name as Node)).toBe(false)
   })
 })
 

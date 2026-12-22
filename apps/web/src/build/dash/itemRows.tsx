@@ -19,6 +19,7 @@ import { buildDashCopy } from '../../messages/build-dash'
 import type { ItemKind } from '../sheet/mechSheetActions.model'
 import { choicesOf, chosenChips, unmadeChoiceChip } from '../wizard/pickColumns'
 import { Cost } from './Cost'
+import { itemFact } from './itemFact.model'
 import { RowRules } from './RowRules'
 
 // THE stat order (ledger.md, `ledgerOrder.ts`): where it comes from (TL,
@@ -77,10 +78,8 @@ export function itemRows(
     const maxUses = economy?.maxUses ?? 0
     const ep = economy?.epCost ?? 0
     const model = entity ? toEntityModel(entity) : undefined
-    const fact = (key: string) => {
-      const found = model?.facts.find(entry => entry.key === key)
-      return found ? (found.shortValue ?? found.value) : ''
-    }
+    const range = itemFact(entity, model, 'range')
+    const damage = itemFact(entity, model, 'damage')
     // Traits stay out of the collapsed row; the row's
     // open view (`RowRules`) lists them.
     const action = typeWord(model?.actionType)
@@ -99,9 +98,7 @@ export function itemRows(
       meta:
         action !== '' ? (
           <span className="su-open__phone-only">
-            {[action, fact('range') && `RNG ${fact('range')}`, fact('damage')]
-              .filter(Boolean)
-              .join(' · ')}
+            {[action, range && `RNG ${range}`, damage].filter(Boolean).join(' · ')}
           </span>
         ) : undefined,
       stamp:
@@ -119,8 +116,8 @@ export function itemRows(
         entity?.slotsRequired ?? '',
         entity?.salvageValue ?? '',
         action,
-        fact('range'),
-        fact('damage'),
+        range,
+        damage,
         maxUses > 0 ? `${itemUsesRemaining(maxUses, mech.itemUses?.[slug])}/${maxUses}` : '',
         !model?.cost ? (
           ''

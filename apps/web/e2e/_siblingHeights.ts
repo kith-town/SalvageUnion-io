@@ -33,11 +33,13 @@ export type SiblingMismatch = {
 const CONTROL = [
   // A compact gauge's value is its head's read-out, pressable (`VitalGaugeValue`):
   // it heads the pips, and is no control on the steppers' line beside them.
-  'button:not(.su-chip-link):not(.su-vital-gauge__value-button)',
+  // Nor is a max Edit writes: it is the figure's own words.
+  'button:not(.su-chip-link):not(.su-vital-gauge__value-button):not(.su-vital-max__button)',
   'a.su-btn',
   // A multiline field's read state is prose as tall as it runs, as its
-  // `Textarea` is: neither is a control on a line.
-  '[role=button]:not(.su-chip-link):not([data-multiline])',
+  // `Textarea` is: neither is a control on a line. Nor are words written where
+  // they are read (a sheet's name on its band): they keep Read's own type.
+  '[role=button]:not(.su-chip-link):not([data-multiline]):not(.su-write-here *)',
   '[role=radio]',
   '[role=tab]',
   'input:not([type=hidden]):not([type=checkbox]):not([type=radio])',

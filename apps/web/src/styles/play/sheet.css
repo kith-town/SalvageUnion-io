@@ -4,8 +4,8 @@
  * rung it is on (`@media`, `dash.css`, the chapter band, the page shell); here
  * the same sheet has only the centre column, so each rung the window reached
  * and the pane did not is taken back, by the pane's own width
- * (`play-sheet`, `frame.css`). The rungs are the sheet's: 80rem, 64rem, 48rem
- * and 40rem. The e2e design walk holds it (`findSheetPaneLayout`).
+ * (`play-sheet`, `frame.css`). The rungs are the sheet's: 64rem and 40rem.
+ * Its strip needs none of this: it lays out by its own width (`dash.css`). The e2e design walk holds it (`findSheetPaneLayout`).
  */
 
 /* No header rail stands over the pane: the band starts under the pane's head,
@@ -23,74 +23,10 @@
   --su-page-gutter-inline: var(--space-32);
 }
 
-/* ── Under 80rem of pane: the masthead keeps two columns, the dashboard two ── */
-@container play-sheet not (width >= 80rem) {
-  .su-play-sheet .su-mast {
-    column-gap: var(--space-24);
-    grid-template-columns: 9rem minmax(0, 1fr);
-  }
-
-  .su-play-sheet .su-mast__art {
-    grid-row: span 2;
-    height: auto;
-  }
-
-  .su-play-sheet .su-mast__board + .su-mast__identity {
-    border-left: 0;
-  }
-
-  .su-play-sheet .su-mast__identity {
-    align-self: auto;
-    border-top: var(--bw-hairline) solid var(--color-ink-20);
-    grid-column: 2;
-    padding-inline-start: 0;
-  }
-
-  .su-play-sheet .su-dash[data-cols='3'] {
-    gap: var(--space-32);
-    grid-template-columns: /* design-tokens-ignore(item-grid): the page's columns, a layout */ repeat(
-        2,
-        minmax(0, 1fr)
-      );
-  }
-
-  .su-play-sheet .su-dash[data-cols='3'] > .su-dash__col:first-child {
-    grid-row: span 2;
-  }
-
-  .su-play-sheet .su-dash[data-cols='3'] > .su-dash__col--wide,
-  .su-play-sheet .su-dash[data-cols='3'] > .su-dash__col--wide + .su-dash__col:last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ── Under 64rem: the figures wrap under the vitals ── */
+/* ── Under 64rem of pane: the side column goes under the main list ── */
 @container play-sheet not (width >= 64rem) {
-  .su-play-sheet .su-strip__figures {
-    border-top: var(--bw-hairline) solid var(--color-ink-20);
-    flex-basis: 100%;
-  }
-
-  .su-play-sheet .su-mast .su-strip__figures {
-    border-top: 0;
-  }
-}
-
-/* ── Under 48rem: the dashboard is one column ── */
-@container play-sheet not (width >= 48rem) {
-  .su-play-sheet .su-dash,
-  .su-play-sheet .su-dash[data-cols='3'] {
+  .su-play-sheet .su-dash[data-side] {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .su-play-sheet .su-dash[data-cols='3'] > .su-dash__col:first-child {
-    grid-row: auto;
-  }
-
-  .su-play-sheet .su-dash .su-dash__col,
-  .su-play-sheet .su-dash[data-cols='3'] > .su-dash__col--wide,
-  .su-play-sheet .su-dash[data-cols='3'] > .su-dash__col--wide + .su-dash__col:last-child {
-    grid-column: auto;
   }
 }
 
@@ -113,50 +49,7 @@
     padding: var(--space-8) var(--space-12) 0;
   }
 
-  .su-play-sheet .su-mast {
-    column-gap: 0;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .su-play-sheet .su-mast__art {
-    display: none;
-  }
-
-  .su-play-sheet .su-mast__identity {
-    grid-column: auto;
-  }
-
-  .su-play-sheet .su-mast .su-strip__vitals {
-    flex-direction: column;
-  }
-
-  .su-play-sheet .su-mast .su-strip__vitals > .su-strip__cell {
-    flex: none;
-    padding-inline: 0;
-  }
-
-  .su-play-sheet .su-mast .su-strip__vitals > .su-strip__cell + .su-strip__cell {
-    border-left: 0;
-    border-top: var(--bw-hairline) solid var(--color-ink-20);
-  }
-
-  .su-play-sheet .su-mast .su-strip__cell--figure {
-    min-width: 0;
-    padding-block: var(--space-8);
-  }
-
-  .su-play-sheet .su-mast-traits {
-    grid-auto-flow: row;
-  }
-
-  .su-play-sheet .su-mast__traits {
-    border-top: var(--bw-hairline) solid var(--color-ink-20);
-    flex-basis: 100%;
-    padding-inline: 0;
-  }
-
   .su-play-sheet .su-dash,
-  .su-play-sheet .su-dash[data-cols='3'],
   .su-play-sheet .su-dash__col {
     gap: var(--space-24);
   }

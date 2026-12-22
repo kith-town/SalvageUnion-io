@@ -335,7 +335,7 @@ describe('CrawlerSheet — Scrap Pool steppers', () => {
     // stepper `Increase T{n}`, so T2's increment is unique.
     expect(screen.queryByRole('button', { name: /increase t2/i })).toBeNull()
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Adjust' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Adjust Scrap' }))
     })
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /increase t2/i }))
@@ -424,7 +424,7 @@ describe('CrawlerSheet — Bio-Salvage and Nanites, expansion bays', () => {
     const update = mock(async () => fakeCrawler)
     render(<CrawlerSheet crawler={fakeCrawler} store={makeStubStore(fakeCrawler, { update })} />)
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Adjust' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Adjust Scrap' }))
     })
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /increase inert meld nanites/i }))

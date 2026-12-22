@@ -22,7 +22,7 @@ beforeEach(() => {
   document.body.innerHTML = ''
 })
 
-const READ_EDIT = '<st-segmented role="group" aria-label="Read or edit this sheet"></st-segmented>'
+const EDIT = '<button>Edit</button>'
 const SHARE = '<button aria-label="Share this sheet">Share</button>'
 
 /** A vital gauge captioned `words`, with a pip inside it. */
@@ -33,7 +33,7 @@ const HERO = `<div class="su-sheet-hero"><div class="su-sheet-vitals">${vital('h
 
 /** A Live Sheet of `kind`: its band's corner, then its body. */
 const sheet = ({
-  corner = `${READ_EDIT}${SHARE}`,
+  corner = `${EDIT}${SHARE}`,
   body = HERO,
   kind = 'pilot'
 }: {
@@ -55,7 +55,7 @@ const scan = (html: string, edit = false, carries = false) => {
 const details = (html: string, edit = false) => scan(html, edit).map(f => `${f.rule}: ${f.detail}`)
 
 describe('shell', () => {
-  test('a Live Sheet with its corner, Read | Edit and hero is within the law', () => {
+  test('a Live Sheet with its corner, Edit and hero is within the law', () => {
     expect(scan(sheet({}))).toEqual([])
     expect(scan(sheet({}), true)).toEqual([])
   })
@@ -73,11 +73,11 @@ describe('shell', () => {
     ])
   })
 
-  test('a writable sheet offers Read | Edit', () => {
+  test('a writable sheet offers Edit', () => {
     expect(details(sheet({ corner: SHARE }))).toEqual([
-      'shell: pilot: a writable sheet with no Read | Edit'
+      'shell: pilot: a writable sheet with no Edit'
     ])
-    // A sheet the viewer may only read has no Share, so no switch is owed.
+    // A sheet the viewer may only read has no Share, so no Edit is owed.
     expect(scan(sheet({ corner: '' }))).toEqual([])
   })
 
@@ -283,7 +283,7 @@ describe('the sidebar', () => {
 describe('dashboard', () => {
   /** A dashboard: its wide column, then its side column. */
   const dash = (wideCol: string, side: string) =>
-    `<div class="su-dash"><div class="su-dash__col su-dash__col--wide">${wideCol}</div><div class="su-dash__col">${side}</div></div>`
+    `<div class="su-dash"><div class="su-dash__col">${wideCol}</div><div class="su-dash__col">${side}</div></div>`
 
   test('stands for the hero and the sidebar in Read and in Edit', () => {
     const body = dash('<p>Bays</p>', '<div data-storage-side="crawler"></div>')
@@ -321,7 +321,7 @@ describe('findSheetGrammar', () => {
     document.body.innerHTML = sheet({ corner: SHARE })
     const { page, waited } = browser(true)
     expect(await findSheetGrammar(page, { edit: false, carries: false })).toEqual([
-      { rule: 'shell', detail: 'pilot: a writable sheet with no Read | Edit' }
+      { rule: 'shell', detail: 'pilot: a writable sheet with no Edit' }
     ])
     expect(waited).toEqual(['main[data-variant] :is(.su-sheet-hero, .su-dash)'])
   })

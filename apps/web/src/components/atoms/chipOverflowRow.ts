@@ -66,20 +66,42 @@ function pressedOf(item: HTMLElement): string {
     .join('')
 }
 
+/** What a copy forwards: an item's buttons and links. */
+const PRESSABLE = 'button,a[href]'
+
+function pressablesOf(el: HTMLElement): HTMLElement[] {
+  return [...(el.matches(PRESSABLE) ? [el] : []), ...el.querySelectorAll<HTMLElement>(PRESSABLE)]
+}
+
+/** Whether pressing a link opens it somewhere other than this tab. */
+function opensElsewhere(event: MouseEvent, link: HTMLElement): boolean {
+  const target = link.getAttribute('target')
+  return (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    (target !== null && target !== '_self')
+  )
+}
+
 /**
- * A copy's buttons press the item's own (`forwards`): its handlers are the
- * item's, which the copy cannot carry, and the item re-renders its value,
- * which the next fit copies again.
+ * A copy's buttons and links press the item's own (`forwards`): its handlers
+ * are the item's, which the copy cannot carry, and the item re-renders its
+ * value, which the next fit copies again. A link's handler is the app's
+ * router: without it the copy loaded the whole page again. A press that opens
+ * a link elsewhere (a new tab, a modifier) stays the copy's own.
  */
 function forwardClicks(copy: HTMLElement, item: HTMLElement): void {
-  const own = [...(item.matches('button') ? [item] : []), ...item.querySelectorAll('button')]
+  const own = pressablesOf(item)
   if (own.length === 0) return
-  const copies = [...(copy.matches('button') ? [copy] : []), ...copy.querySelectorAll('button')]
+  const copies = pressablesOf(copy)
   copy.addEventListener('click', event => {
-    const pressed = (event.target as Element | null)?.closest('button')
+    const pressed = (event.target as Element | null)?.closest<HTMLElement>(PRESSABLE)
     const index = pressed ? copies.indexOf(pressed) : -1
     if (index < 0) return
+    if (pressed?.matches('a') && opensElsewhere(event, pressed)) return
     event.preventDefault()
-    ;(own[index] as HTMLButtonElement | undefined)?.click()
+    own[index]?.click()
   })
 }

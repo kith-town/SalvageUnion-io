@@ -224,7 +224,8 @@ export async function installServerMocks(options: InstallOptions = {}): Promise<
           ? {
               navigate: async (opts: unknown) => {
                 navigations.push(opts)
-              }
+              },
+              options: { parseSearch: (query: string) => ({ query }) }
             }
           : undefined
     }))

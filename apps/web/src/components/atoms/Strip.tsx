@@ -10,8 +10,12 @@
  *                 − | + beside it where the viewer may write, and a segmented
  *                 meter in the kind's tone that is the one slider tab stop.
  *                 A vital with no `max` is a counter (Training Points).
- *   `StripFigure` a fixed figure (slots, cargo, TL, SV, upkeep): the numeral
- *                 over a small meter, a colour bar, or nothing.
+ *   `StripFigure` a fixed figure (slots, cargo, TL, upkeep): the numeral.
+ *   `StripNote`   a short line the player wrote (Motto, Quirk), written where
+ *                 it is read.
+ *
+ * The figures and the notes stand in the vitals' own columns, so the hairline
+ * between two vitals runs on down between the cells under them.
  *
  * The vitals take the same `PhoneVital` rows the phone's block takes, so a
  * sheet words and writes its numbers once (`sheetVitals.model.ts`). Built for
@@ -27,9 +31,9 @@ import { cn } from '../../lib/cn'
 import { atomsCopy } from '../../messages/components-atoms'
 import type { CSSVarStyle } from '../../styles/cssVars'
 import { capsLabel } from './capsLabel'
+import { FieldEditor } from './FieldEditor'
 import { FOCUS_RING } from './interaction'
 import { NumeralField } from './NumeralField'
-import { trackSegmentState } from './pipRows'
 import { RuleBreakMark } from './RuleBreakMark'
 import { StatMeaningContext } from './statMeaning'
 import { useStripSlot } from './stripSlot'
@@ -51,44 +55,8 @@ const digitsOf = (max: number | undefined): CSSVarStyle | undefined =>
 // biome-ignore lint/style/useComponentExportOnlyModules: the strip's own frame, beside it
 export const STRIP_ART = { aspectRatio: '1 / 1' } satisfies CSSProperties
 
-function Meter({
-  value,
-  max,
-  danger,
-  ink,
-  cargo,
-  perRow
-}: {
-  value: number
-  max: number
-  danger?: number | undefined
-  ink?: boolean
-  cargo?: boolean
-  perRow?: number | undefined
-}) {
-  const count = Math.max(max, value)
-  const columns = perRow ? Math.min(perRow, count) : meterColumns(count)
-  const tracks = { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } // design-tokens-ignore(item-grid): a meter's segments, a fixed track
-  return (
-    <span
-      className="su-strip__meter"
-      aria-hidden="true"
-      data-rows={count > 12 ? 2 : 1}
-      data-ink={ink ? '' : undefined}
-      data-cargo={cargo ? '' : undefined}
-      style={tracks}
-    >
-      {Array.from({ length: count }, (_, index) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: a meter's segments are its positions
-          key={index}
-          className="su-strip__seg"
-          data-state={trackSegmentState(index, value, max, danger)}
-        />
-      ))}
-    </span>
-  )
-}
+/** Past this many a meter's segments would thin to slivers: it reads as one bar. */
+const SOLID_PAST = 30
 
 /**
  * A live number: label, numeral, − | +, and its meter, stepping through the
@@ -118,8 +86,9 @@ function StripVital({ vital }: { vital: PhoneVital }) {
       data-state={control.segment(index)}
     />
   ))
+  const solid = count > SOLID_PAST
   const meterStyle = {
-    gridTemplateColumns: `repeat(${meterColumns(count)}, minmax(0, 1fr))` // design-tokens-ignore(item-grid): a meter's segments, a fixed track
+    gridTemplateColumns: `repeat(${solid ? count : meterColumns(count)}, minmax(0, 1fr))` // design-tokens-ignore(item-grid): a meter's segments, a fixed track
   }
   return (
     <div
@@ -187,7 +156,8 @@ function StripVital({ vital }: { vital: PhoneVital }) {
           aria-valuenow={shown}
           aria-valuetext={summary}
           className={cn('su-strip__meter', FOCUS_RING)}
-          data-rows={count > 12 ? 2 : 1}
+          data-rows={count > 12 && !solid ? 2 : 1}
+          data-solid={solid ? '' : undefined}
           data-live=""
           style={meterStyle}
           onKeyDown={control.onKeyDown}
@@ -200,7 +170,8 @@ function StripVital({ vital }: { vital: PhoneVital }) {
           role="img"
           aria-label={summary}
           className="su-strip__meter"
-          data-rows={count > 12 ? 2 : 1}
+          data-rows={count > 12 && !solid ? 2 : 1}
+          data-solid={solid ? '' : undefined}
           style={meterStyle}
         >
           {segments}
@@ -219,39 +190,32 @@ export type StripFigureProps = {
   max?: number
   /** A quiet word after the numeral: `T1+ Scrap`. */
   unit?: string
-  /** `pips`: one segment a unit (to 24). `bar`: one bar, `fill` of it lit. */
-  meter?: 'pips' | 'bar'
-  /** The bar's colour on the colour map (a Tech Level's), or the pips' kind. */
-  tint?: 'ink' | 'cargo' | { tl: number | string }
   /** The reading is over its cap: it wears the one rule-breaking mark (R71). */
   over?: boolean
-  /** Pips to a row: a pilot's six inventory slots sit 3 × 2. */
-  perRow?: number
   /** The stat's key, where its label opens what it means (`inventory`, r4 E21). */
   statKey?: string
+  /** Presses beside the label: a crawler's Pay Upkeep and Fund. */
+  action?: ReactNode
 }
 
-/** A fixed figure: label, numeral, and a small meter where there is one. */
+/** A fixed figure: its label, what acts on it beside it, and the numeral. */
 export function StripFigure({
   label,
   name,
   value,
   max,
   unit,
-  meter,
-  tint,
   over,
-  perRow,
-  statKey
+  statKey,
+  action
 }: StripFigureProps) {
   const meaning = useContext(StatMeaningContext)
   const numeric = typeof value === 'number' ? value : Number(value)
-  const tl = typeof tint === 'object' ? tint.tl : undefined
-  const bar = tl !== undefined ? `var(--color-tl-${String(tl).toLowerCase()})` : undefined
   return (
     <div className="su-strip__cell su-strip__cell--figure" title={name}>
       <dt className={cn('su-strip__label', CAPS)}>
         {meaning && statKey ? meaning(statKey, label) : label}
+        {action && <span className="su-strip__acts">{action}</span>}
       </dt>
       <dd className="su-strip__value">
         <span className={cn('su-strip__num', CAPS)} data-over={over ? '' : undefined}>
@@ -260,87 +224,127 @@ export function StripFigure({
           {unit && <small>{unit}</small>}
         </span>
         {over && <RuleBreakMark />}
-        {meter === 'pips' && max !== undefined && max <= 24 ? (
-          <Meter
-            value={numeric}
-            max={max}
-            ink={tint === 'ink'}
-            cargo={tint === 'cargo'}
-            perRow={perRow}
-          />
-        ) : meter === 'bar' ? (
-          <span
-            className="su-strip__bar"
-            aria-hidden="true"
-            style={bar ? ({ '--bar': bar } as CSSVarStyle) : undefined}
-          >
-            <span
-              style={{
-                width: `${max !== undefined && max > 0 ? Math.min(100, (numeric / max) * 100) : 100}%`
-              }}
-            />
-          </span>
-        ) : (
-          <span className="su-strip__bar" aria-hidden="true" style={{ visibility: 'hidden' }} />
-        )}
       </dd>
     </div>
   )
 }
 
 /**
- * The masthead (best variant): the unit's face, its live numbers and who it
- * is, in one paper block under the band.
+ * A short line the player wrote, in a cell of its own. With `onSave` the words
+ * are their own field, outlined where they stand, so Edit is no taller.
+ */
+export function StripNote({
+  label,
+  action,
+  value,
+  onSave,
+  placeholder = '—',
+  wide = false
+}: {
+  label: string
+  /** Beside the label: a trait's once-a-Downtime Use. */
+  action?: ReactNode
+  /** The words; with `onSave`, a string. */
+  value: ReactNode
+  onSave?: ((next: string) => void) | undefined
+  placeholder?: string
+  /** Takes the row (a Quirk). */
+  wide?: boolean
+}) {
+  return (
+    <div
+      className="su-strip__cell su-strip__cell--note"
+      data-wide={wide ? '' : undefined}
+      data-write={onSave ? '' : undefined}
+    >
+      <dt className={cn('su-strip__label', CAPS)}>
+        {label}
+        {action && <span className="su-strip__acts">{action}</span>}
+      </dt>
+      <dd className="su-strip__words">
+        {onSave ? (
+          <FieldEditor
+            value={typeof value === 'string' ? value : ''}
+            onSave={onSave}
+            multiline
+            placeholder={placeholder}
+            ariaLabel={atomsCopy('edit', { lowerCase: label.toLowerCase() })}
+            className="su-write-here"
+            inPlace
+            startEditing={false}
+            maxLength={undefined}
+          />
+        ) : (
+          value
+        )}
+      </dd>
+    </div>
+  )
+}
+
+/** A row of the strip at the board's whole width (a crawler's Scrap pool). */
+export function StripRow({
+  label,
+  action,
+  children
+}: {
+  label: string
+  action?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className="su-strip__cell su-strip__cell--row">
+      <p className={cn('su-strip__label', CAPS)}>
+        {label}
+        {action && <span className="su-strip__acts">{action}</span>}
+      </p>
+      {children}
+    </div>
+  )
+}
+
+/**
+ * The masthead: the unit's face, its live numbers and what it is played by, in
+ * one paper block under the band. It is one thing on every tab of a sheet, in
+ * Read and in Edit, and keeps its height through all of them.
  *
- *   art      the portrait or chassis drawing at a size that reads as a face
- *            (the current sheet's hero; the bold mock's poster art).
- *   board    the live vitals, numerals at the chapter rung over chunky
- *            segments (COMP/CON's stat cells; the current sheet's pips), then
- *            one quiet rail: the fixed figures.
- *   identity what the printed sheet opens with: a pilot's Motto, Keepsake
- *            and Background; a mech's Quirk and Appearance.
+ *   art    the portrait or chassis drawing at a size that reads as a face.
+ *   board  the live vitals, numerals at the chapter rung over chunky segments;
+ *          under them, in their columns, the figures and short lines; then any
+ *          row at the board's width, and the marks a player must see.
+ *   aside  what is reached for in play: a mech's weapons and chassis ability,
+ *          a crawler's weapons and type ability, a pilot's About.
  */
 export function Strip({
   label,
   art,
   vitals,
-  figures,
+  cells,
+  row,
   foot,
-  identity,
-  traits,
-  edit = false,
-  compact = false
+  aside
 }: {
   /** Names the strip: "Mazona vitals". */
   label: string
   art?: ReactNode
   vitals: readonly PhoneVital[]
-  figures?: ReactNode
+  /** `StripFigure`s and `StripNote`s, one a column under the vitals. */
+  cells?: ReactNode
+  /** `StripRow`s, under the cells. */
+  row?: ReactNode
+  /** Conditions and injuries, as marks. */
   foot?: ReactNode
-  /** The printed sheet's identity block, beside the board. */
-  identity?: ReactNode
-  /** The unit's short lines (Motto, Keepsake, Background; Quirk, Appearance), inline on the figures' rail. */
-  traits?: ReactNode
-  /** Edit: the identity is its fields, laid under the board at its width. */
-  edit?: boolean
-  /** A shared page's: on a phone the vitals sit in one short row (r5 C18). */
-  compact?: boolean
+  aside?: ReactNode
 }) {
-  // On a Live Sheet the strip is the shared layout's stats row (`LiveSheet`);
-  // a shared page's compact row stays under the body's lead (r5 C18).
+  // On a Live Sheet the strip is the shared layout's stats row (`LiveSheet`).
   const slot = useStripSlot()
+  const columns: CSSVarStyle = { '--su-cols': Math.max(1, vitals.length) }
   const strip = (
     <div className="su-dash-top" data-print-keep="">
       {/* biome-ignore lint/a11y/useSemanticElements: a labelled group, not a landmark */}
-      <div
-        role="group"
-        aria-label={label}
-        className="su-mast"
-        data-edit={edit ? '' : undefined}
-        data-compact={compact ? '' : undefined}
-      >
+      <div role="group" aria-label={label} className="su-mast" data-aside={aside ? '' : undefined}>
         {art && <div className="su-mast__art">{art}</div>}
-        <div className="su-mast__board">
+        <div className="su-mast__board" style={columns as CSSProperties}>
           {vitals.length > 0 && (
             <div className="su-strip__vitals">
               {vitals.map(vital => (
@@ -348,17 +352,13 @@ export function Strip({
               ))}
             </div>
           )}
-          {(figures || traits) && (
-            <div className="su-mast__rail">
-              {figures && <dl className="su-strip__figures">{figures}</dl>}
-              {traits && <div className="su-mast__traits">{traits}</div>}
-            </div>
-          )}
+          {cells && <dl className="su-strip__cells">{cells}</dl>}
+          {row}
           {foot && <div className="su-strip__foot">{foot}</div>}
         </div>
-        {identity && <div className="su-mast__identity">{identity}</div>}
+        {aside && <div className="su-mast__aside">{aside}</div>}
       </div>
     </div>
   )
-  return slot && !compact ? createPortal(strip, slot) : strip
+  return slot ? createPortal(strip, slot) : strip
 }

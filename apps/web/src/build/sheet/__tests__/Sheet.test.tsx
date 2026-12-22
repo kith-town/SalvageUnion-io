@@ -86,8 +86,8 @@ describe('Sheet — one unit, no links', () => {
     // nowhere in the body.
     const band = screen.getByRole('heading', { level: 1 }).closest('.su-chapter-band__row')
     expect(within(band as HTMLElement).getByText('TL')).toBeTruthy()
-    const identity = screen.getByRole('region', { name: 'Crawler identity' })
-    expect(within(identity).queryByText('TL')).toBeNull()
+    const strip = document.querySelector<HTMLElement>('.su-mast')
+    expect(within(strip as HTMLElement).queryByText('TL')).toBeNull()
   })
 })
 

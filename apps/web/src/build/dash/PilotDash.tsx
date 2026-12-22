@@ -3,18 +3,19 @@
  * is used at the table. Read and Edit are this one layout (R11): Edit adds
  * its controls in place, never a second form.
  *
- *   The strip: the portrait, HP, AP and Training Points, then the
- *     inventory's slots; the once-a-Downtime traits beside them and About.
- *     Edit: the portrait takes a new one, each max is a field (Free Edit),
- *     Conditions are written, and the identity fields stand where Read
- *     typesets them.
+ *   The strip, the same on every tab, in Read and in Edit: the portrait, HP,
+ *     AP and Training Points; under them Motto, Keepsake and Background, each
+ *     with its once-a-Downtime Use; About beside them, shortened. Edit makes
+ *     each max a field and each of the three lines its own.
  *   What they know: the class's trees as the class page draws them (R48),
  *     the taken abilities in ink with their rules, the rest greyed, a
  *     header line each. Edit: Manage Abilities, and each taken ability's
  *     Spend AP and Used.
- *   What they carry: the Inventory, then any Generic abilities taken, then
- *     their assigned units. Edit: Manage Equipment, each item's condition,
- *     Uses, Details and ✕, and the adder for a carried thing of the table's.
+ *   What they carry: the Inventory (first on a phone), any Generic abilities
+ *     taken, then their assigned units. Edit: Conditions, Manage
+ *     Equipment, each item's condition, Uses, Details and ✕, and the adder
+ *     for a carried thing of the table's.
+ *   Story: everything written about them, beside the portrait; Edit's fields.
  */
 
 import { pilotLabel } from 'game-domain/pilotLabel'
@@ -24,23 +25,16 @@ import type { RefAbility, RefMetaEntity } from 'salvageunion-reference'
 import { CONDITION_LABELS, toEntityModel } from 'salvageunion-reference'
 import {
   Conditions,
-  Facts,
   Prose,
+  RuleBreakMark,
   SlotGrid,
   STRIP_ART,
+  StatMeaning,
   Strip,
-  StripFigure
+  StripNote
 } from '../../components/app'
 import type { LedgerColumn, LedgerRow } from '../../components/index'
-import {
-  AbilityTrack,
-  Button,
-  capsLabel,
-  Ledger,
-  SlabSection,
-  Stat,
-  TechLevel
-} from '../../components/index'
+import { AbilityTrack, Button, capsLabel, Ledger, SlabSection, Stat } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import { cn } from '../../lib/cn'
 import { classArt } from '../../lib/photos/defaultArt'
@@ -59,20 +53,23 @@ import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
 import { ChipListEditor } from '../sheet/ChipListEditor'
 import { CONDITION_DRAFT } from '../sheet/chipWell.model'
-import type { UsedTraitKey } from '../sheet/PilotIdentity'
-import { PilotIdentityPanel, UsedChip } from '../sheet/PilotIdentity'
 import { AbilityMenu, GenericEntryAdder, PilotAbilityItem } from '../sheet/PilotSheetItems'
 import type { PilotPicker } from '../sheet/PilotSheetPickers'
 import type { AbilityEntry, AbilityTreeGroup, PilotSheetModel } from '../sheet/pilotSheet.model'
 import { inventoryEmpty } from '../sheet/pilotSheet.model'
 import type { PilotSheetActions } from '../sheet/pilotSheetActions.model'
+import { usePrinting } from '../sheet/printing.model'
 import { ConditionStep, EquipmentDetails, SheetRemoveButton, UsesStep } from '../sheet/rowControls'
 import { useSheetTab } from '../sheet/sheetTab.model'
+import type { UsedTraitKey } from '../sheet/UsedChip'
+import { UsedChip } from '../sheet/UsedChip'
 import { unmadeChoiceChip } from '../wizard/pickColumns'
 import { Cost } from './Cost'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
+import { itemFact } from './itemFact.model'
 import { pilotVitalRows } from './pilotVitalRows.model'
 import { RowRules } from './RowRules'
+import { useStoryMore } from './useStoryMore'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
 const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
@@ -87,22 +84,30 @@ const ABILITY_COLUMNS: readonly LedgerColumn[] = [
   }
 ]
 
-/** An item's slots as cargo chips, one a slot (a Heavy item's two). */
-const slotChips = (slots: number) => (
-  <SlotGrid
-    size="mini"
-    used={slots}
-    cap={slots}
-    label={slots === 1 ? buildSheetCopy('oneSlot') : buildSheetCopy('slotCount', { count: slots })}
-  />
-)
-
+// What the item does, as the printed sheet lists it; the kind of action it
+// takes, and its slots where they are not one, are the line under its name.
 const GEAR_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel'), phone: true },
-  { key: 'slots', label: buildSheetCopy('slots'), phone: true },
+  { key: 'range', label: buildSheetCopy('rng'), title: buildSheetCopy('range'), phone: true },
+  { key: 'damage', label: buildSheetCopy('dmg'), title: buildSheetCopy('damage'), phone: true },
   // A Uses count is a column, not a chip on the name (L4); Edit steps it in place.
   { key: 'uses', label: buildSheetCopy('uses'), phone: true }
 ]
+
+/** The line under an item's name: its action, and how many slots it fills unless that is one. */
+const gearLine = (action: string, slots: number): string =>
+  [
+    action,
+    slots === 1 && action !== ''
+      ? ''
+      : slots === 1
+        ? buildSheetCopy('oneSlot')
+        : buildSheetCopy('slotCount', { count: slots })
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+const actionWord = (type: string | undefined): string =>
+  type === 'DownTime' ? 'Downtime' : (type ?? '')
 
 /**
  * One tree on its track under a slab naming it, as the class page draws it
@@ -153,9 +158,9 @@ type PilotDashProps = {
   onManage?: (picker: PilotPicker) => void
   /** Where an item's choices are saved (Edit's Details). */
   store: UnitsStore
-  /** Related units, companions included (R70): under the strip on a phone, else heading the side column. */
+  /** Related units, companions included (R70), last on the sheet. */
   linkedUnits?: ReactNode
-  /** A phone: the groups stacked, the About clamped shorter. */
+  /** A phone: one column, the Inventory first. */
   phone: boolean
 }
 
@@ -171,55 +176,25 @@ export function PilotDash({
   phone
 }: PilotDashProps) {
   const tab = useSheetTab()
+  const printing = usePrinting()
+  const storyMore = useStoryMore()
   const writes = live || edit
   const vitals = pilotVitalRows({ pilot, model, actions, writes, edit })
   const used = pilot.usedAbilities ?? []
-  const foot = edit ? (
-    <>
-      <span className={cn('su-strip__foot-label', CAPS)}>{buildSheetCopy('conditions')}</span>
-      <ChipListEditor
-        items={pilot.conditions}
-        onChange={actions.handleConditionsChange}
-        noun="condition"
-        draftWidth={CONDITION_DRAFT}
-        unique
-      />
-    </>
-  ) : pilot.conditions.length > 0 ? (
-    <>
-      <span className={cn('su-strip__foot-label', CAPS)}>{buildSheetCopy('conditions')}</span>
-      <Conditions conditions={[...pilot.conditions]} />
-    </>
-  ) : undefined
-  const figures = (
-    <StripFigure
-      label={buildSheetCopy('inventory')}
-      name={buildSheetCopy('inventorySlotsFilled', {
-        used: model.slotsUsed,
-        cap: model.slotsCap
-      })}
-      value={model.slotsUsed}
-      max={model.slotsCap}
-      meter="pips"
-      tint="cargo"
-      over={model.overCapacity}
-      perRow={3}
-      statKey="inventory"
-    />
-  )
-  const art = (
-    <EntityPhoto
-      photo={pilot.photo}
-      fallback={classArt(pilot.classRef)}
-      name={pilotLabel(pilot)}
-      frame={STRIP_ART}
-      onChange={
-        edit
-          ? photo => store.getState().update('pilot', pilot.id, { photo }, LIVE_SHEET_MANUAL)
-          : undefined
-      }
-    />
-  )
+  const foot =
+    pilot.conditions.length > 0 ? (
+      <>
+        <span className={cn('su-strip__foot-label', CAPS)}>{buildSheetCopy('conditions')}</span>
+        <Conditions conditions={[...pilot.conditions]} />
+      </>
+    ) : undefined
+  const portrait = {
+    photo: pilot.photo,
+    fallback: classArt(pilot.classRef),
+    name: pilotLabel(pilot),
+    frame: STRIP_ART
+  }
+  const art = <EntityPhoto {...portrait} />
 
   /** A taken ability, in ink with its rules; an untaken one greyed, no controls (R48). */
   const renderAbility = ({ slug, ability, unlearned }: AbilityEntry) => (
@@ -242,7 +217,7 @@ export function PilotDash({
   const generic = model.genericAbilities.filter(entry => !entry.unlearned)
   const genericRows: LedgerRow[] = generic.map(entry => {
     const ability = toEntityModel(entry.ability)
-    const action = ability.actionType === 'DownTime' ? 'Downtime' : (ability.actionType ?? '')
+    const action = actionWord(ability.actionType)
     const isUsed = used.includes(entry.slug)
     return {
       id: entry.slug,
@@ -287,7 +262,6 @@ export function PilotDash({
       // R59: gear an ability grants prints its rules under the ability alone.
       const granted = model.granted.has(slug) || (pilot.abilities ?? []).includes(slug)
       const item = entity ? toEntityModel(entity, instance) : undefined
-      const level = item?.facts.find(fact => fact.key === 'tech-level')?.value
       const name = entity?.name ?? slug
       const hasChoices = Array.isArray(entity?.choices) && (entity?.choices.length ?? 0) > 0
       const made = chosen.map(picked => (
@@ -357,10 +331,11 @@ export function PilotDash({
           </>
         ) : undefined,
         cells: [
-          entity ? <TechLevel key="tl" level={level ?? entity.techLevel} /> : '',
-          slotChips(equipmentSlotCost(entity)),
+          itemFact(entity, item, 'range'),
+          itemFact(entity, item, 'damage'),
           !edit && maxUses !== null ? `${usesLeft ?? maxUses}/${maxUses}` : ''
         ],
+        under: gearLine(actionWord(item?.actionType), equipmentSlotCost(entity)),
         dim: condition === 'destroyed',
         detail: entity && !granted ? <RowRules entity={entity} instance={instance} /> : undefined
       }
@@ -370,7 +345,8 @@ export function PilotDash({
         id: entry.id,
         name: entry.qty && entry.qty > 1 ? `${entry.name} ×${entry.qty}` : entry.name,
         meta: entry.note,
-        cells: ['', slotChips(genericEntrySlots(entry)), ''],
+        cells: ['', '', ''],
+        under: gearLine('', genericEntrySlots(entry)),
         controls: edit ? (
           <SheetRemoveButton
             name={entry.name}
@@ -384,73 +360,31 @@ export function PilotDash({
       })
     )
   ]
-  const usedChip = (key: UsedTraitKey, label: string) => (
-    <UsedChip
-      label={label}
-      used={pilot.usedToggles?.[key] ?? false}
-      onToggle={live ? next => actions.toggleUsed(key, next) : undefined}
-    />
-  )
-  const trait = (key: UsedTraitKey, label: string, value: string) =>
-    value.trim() === ''
-      ? null
-      : {
-          key,
-          label: (
-            <>
-              {label}
-              {usedChip(key, label.toLowerCase())}
-            </>
-          ),
-          value,
-          wide: true
-        }
-  const traits = [
-    trait('motto', buildSheetCopy('motto'), pilot.motto),
-    trait('keepsake', buildSheetCopy('keepsake'), pilot.keepsake),
-    trait('background', buildSheetCopy('background'), pilot.background)
-  ]
-  // The masthead's right column is About (the Bio, clamped, with More;
-  // Appearance under it). Motto, Keepsake and Background, each with its
-  // once-a-Downtime Used mark, are short lines on the figures' rail. Edit
-  // writes all of them in the same place: the identity fields.
-  const identity = edit ? (
-    <PilotIdentityPanel
-      pilot={pilot}
-      onToggleUsed={actions.toggleUsed}
-      patch={actions.patchPilot}
-    />
-  ) : pilot.description || pilot.appearance.trim() !== '' ? (
-    <div className="su-mast-id">
-      {pilot.description && (
-        <div className="su-mast-id__about">
-          <p className={cn('su-mast-id__label', CAPS)}>{buildSheetCopy('about')}</p>
-          <Prose text={pilot.description} lines={tab === 'story' ? 'all' : phone ? 3 : 5} />
-        </div>
-      )}
-      {pilot.appearance.trim() !== '' && (
-        <Facts
-          facts={[
-            {
-              key: 'appearance',
-              label: buildSheetCopy('appearance'),
-              value: pilot.appearance,
-              wide: true
+  const notes = (
+    [
+      ['motto', buildSheetCopy('motto')],
+      ['keepsake', buildSheetCopy('keepsake')],
+      ['background', buildSheetCopy('background')]
+    ] as const satisfies readonly (readonly [UsedTraitKey, string])[]
+  ).flatMap(([key, label]) =>
+    edit || pilot[key].trim() !== ''
+      ? [
+          <StripNote
+            key={key}
+            label={label}
+            value={pilot[key]}
+            onSave={edit ? next => actions.patchPilot({ [key]: next.trim() }) : undefined}
+            action={
+              <UsedChip
+                label={label.toLowerCase()}
+                used={pilot.usedToggles?.[key] ?? false}
+                onToggle={writes ? next => actions.toggleUsed(key, next) : undefined}
+              />
             }
-          ]}
-        />
-      )}
-    </div>
-  ) : undefined
-  const traitLines =
-    !edit && traits.some(Boolean) ? (
-      <Facts
-        className="su-mast-traits"
-        itemClassName="su-mast-trait"
-        labelClassName="su-mast-id__label"
-        facts={traits}
-      />
-    ) : undefined
+          />
+        ]
+      : []
+  )
   const manage = (picker: PilotPicker, label: string) =>
     edit && onManage ? (
       <Button size="compact" onClick={() => onManage(picker)}>
@@ -458,25 +392,134 @@ export function PilotDash({
       </Button>
     ) : undefined
   const empty = inventoryEmpty(pilot, model)
+  const save = (field: 'appearance' | 'description' | 'pronouns') =>
+    edit ? (next: string) => actions.patchPilot({ [field]: next }) : undefined
+  const inventory = (!empty || edit) && (
+    <div className="su-dash-group" data-sheet-carried="">
+      <Ledger
+        open
+        as="h2"
+        title={<StatMeaning statKey="inventory">{buildSheetCopy('inventory')}</StatMeaning>}
+        note={
+          <>
+            <SlotGrid
+              size="mini"
+              perRow={3}
+              used={model.slotsUsed}
+              cap={model.slotsCap}
+              readOnly={!edit}
+              label={buildSheetCopy('inventorySlotsFilled', {
+                used: model.slotsUsed,
+                cap: model.slotsCap
+              })}
+            />
+            {model.overCapacity && <RuleBreakMark />}
+          </>
+        }
+        actions={manage('equipment', buildSheetCopy('manageEquipment'))}
+        columns={GEAR_COLUMNS}
+        groups={[{ key: 'gear', rows: gear }]}
+        empty={buildSheetCopy('nothingCarried')}
+      />
+      {edit && (
+        <GenericEntryAdder
+          onAdd={entry => actions.handleGenericInventoryChange([...model.genericInventory, entry])}
+        />
+      )}
+    </div>
+  )
+  /** Edit writes what ails them here; the strip shows it, in Read and Edit alike. */
+  const ailments = edit && (
+    <DashGroup title={buildSheetCopy('conditions')}>
+      <ChipListEditor
+        items={pilot.conditions}
+        onChange={actions.handleConditionsChange}
+        noun="condition"
+        draftWidth={CONDITION_DRAFT}
+        unique
+      />
+    </DashGroup>
+  )
   return (
     <>
       <Strip
         label={buildSheetCopy('unitVitals', { name: pilotLabel(pilot) })}
-        art={phone && !edit ? undefined : art}
+        art={phone ? undefined : art}
         vitals={vitals}
-        figures={figures}
+        cells={notes.length > 0 ? notes : undefined}
         foot={foot}
-        identity={tab === 'story' ? undefined : identity}
-        traits={traitLines}
-        edit={edit}
+        aside={
+          pilot.description ? (
+            <div
+              className={cn(
+                'su-mast__words su-mast__about',
+                storyMore && 'su-mast__about--on-story'
+              )}
+            >
+              <p className={cn('su-mast__head', CAPS)}>{buildSheetCopy('about')}</p>
+              <Prose text={pilot.description} lines={printing ? 'all' : 4} onMore={storyMore} />
+            </div>
+          ) : undefined
+        }
       />
       {tab === 'log' ? null : tab === 'story' ? (
-        <DashStory lines={traitLines} about={identity} />
+        <DashStory
+          picture={
+            edit ? (
+              <EntityPhoto
+                {...portrait}
+                onChange={photo =>
+                  store.getState().update('pilot', pilot.id, { photo }, LIVE_SHEET_MANUAL)
+                }
+              />
+            ) : (
+              art
+            )
+          }
+          lines={[
+            ...(edit
+              ? [
+                  {
+                    key: 'name',
+                    label: buildSheetCopy('realName'),
+                    value: pilot.name,
+                    short: true,
+                    // Required: never written empty.
+                    onSave: (next: string) => {
+                      if (next !== '') actions.patchPilot({ name: next })
+                    }
+                  },
+                  {
+                    key: 'pronouns',
+                    label: buildSheetCopy('pronouns'),
+                    value: pilot.pronouns,
+                    short: true,
+                    onSave: save('pronouns')
+                  }
+                ]
+              : []),
+            {
+              key: 'about',
+              label: buildSheetCopy('about'),
+              value: pilot.description,
+              onSave: save('description'),
+              placeholder: buildSheetCopy('noBioWrittenYet')
+            },
+            {
+              key: 'appearance',
+              label: buildSheetCopy('appearance'),
+              value: pilot.appearance,
+              onSave: save('appearance'),
+              placeholder: buildSheetCopy('noAppearanceRecorded')
+            }
+          ]}
+        />
       ) : (
         <>
-          {phone && linkedUnits}
+          {phone && ailments}
+          {phone && inventory}
           <Dash>
-            <DashColumn wide label={buildSheetCopy('abilities')}>
+            <DashColumn label={buildSheetCopy('abilities')}>
               {(takenAny || edit) && (
                 <DashGroup
                   title={buildSheetCopy('abilities')}
@@ -523,40 +566,8 @@ export function PilotDash({
               )}
             </DashColumn>
             <DashColumn label={buildSheetCopy('whatCarries', { name: pilotLabel(pilot) })}>
-              {!phone && linkedUnits}
-              {(!empty || edit) && (
-                <div className="su-dash-group" data-sheet-carried="">
-                  <Ledger
-                    open
-                    as="h2"
-                    title={buildSheetCopy('inventory')}
-                    note={
-                      <SlotGrid
-                        size="mini"
-                        perRow={3}
-                        used={model.slotsUsed}
-                        cap={model.slotsCap}
-                        readOnly={!edit}
-                        label={buildSheetCopy('inventorySlotsFilled', {
-                          used: model.slotsUsed,
-                          cap: model.slotsCap
-                        })}
-                      />
-                    }
-                    actions={manage('equipment', buildSheetCopy('manageEquipment'))}
-                    columns={GEAR_COLUMNS}
-                    groups={[{ key: 'gear', rows: gear }]}
-                    empty={buildSheetCopy('nothingCarried')}
-                  />
-                  {edit && (
-                    <GenericEntryAdder
-                      onAdd={entry =>
-                        actions.handleGenericInventoryChange([...model.genericInventory, entry])
-                      }
-                    />
-                  )}
-                </div>
-              )}
+              {!phone && ailments}
+              {!phone && inventory}
               {generic.length > 0 && (
                 // Every pilot's Generic Abilities are a table of the side column,
                 // under Inventory: a row each, header only, opening its rules in place.
@@ -570,6 +581,13 @@ export function PilotDash({
                   />
                 </div>
               )}
+              {/* Paper is one page: what Story holds and the strip does not. */}
+              {printing && pilot.appearance.trim() !== '' && (
+                <DashGroup title={buildSheetCopy('appearance')}>
+                  <Prose text={pilot.appearance} lines="all" />
+                </DashGroup>
+              )}
+              {linkedUnits}
             </DashColumn>
           </Dash>
         </>

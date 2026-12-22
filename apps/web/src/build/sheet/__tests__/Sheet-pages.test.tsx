@@ -5,12 +5,13 @@
  * sheet opened inside another page (Play's) swaps its pages in place.
  */
 
-import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { afterAll, afterEach, beforeAll, describe, expect, mock, test } from 'bun:test'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { crawlerFixture, mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
+  makeSingleUnitStore,
   makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
@@ -55,6 +56,19 @@ function showPilot(readOnly = false) {
 
 const pages = () => within(screen.getByRole('navigation', { name: 'Sheet pages' }))
 
+/** A store whose writes are counted. */
+function editable() {
+  const updateMock = mock(async () => pilot)
+  const base = makeSingleUnitStore('pilot', pilot)
+  const state = { ...base.getState(), update: updateMock }
+  const store = Object.assign(
+    (pick?: (s: typeof state) => unknown) => (pick ? pick(state) : state),
+    base,
+    { getState: () => state }
+  ) as unknown as typeof base
+  return { store, updateMock }
+}
+
 describe('the sheet pages', () => {
   test('each is a link on this page that names its tab, the one shown marked current', () => {
     at('')
@@ -73,7 +87,7 @@ describe('the sheet pages', () => {
     const { container } = showPilot()
     expect(pages().getByRole('link', { name: 'Log' }).getAttribute('aria-current')).toBe('page')
     expect(await screen.findByText('Change Log')).toBeTruthy()
-    expect(container.querySelector('.su-dash-story')).toBeNull()
+    expect(container.querySelector('.su-story')).toBeNull()
   })
 
   test('a sheet the viewer may not write has no Log', () => {
@@ -86,9 +100,9 @@ describe('the sheet pages', () => {
     at('?tab=story')
     const { container } = showPilot(true)
     expect(pages().getByRole('link', { name: 'Story' }).getAttribute('aria-current')).toBe('page')
-    const story = container.querySelector('.su-dash-story')
+    const story = container.querySelector('.su-story')
     expect(story).toBeTruthy()
-    expect(within(story as HTMLElement).getByText('Line 12 of what was written.')).toBeTruthy()
+    expect(story?.textContent).toContain('Line 12 of what was written.')
     expect(story?.querySelector('[data-clamp]')).toBeNull()
   })
 
@@ -103,7 +117,8 @@ describe('the sheet pages', () => {
         readOnly
       />
     )
-    expect(container.querySelector('.su-dash-story')).toBeTruthy()
+    expect(container.querySelector('.su-story .su-field')).toBeNull()
+    expect(screen.getByText(/^Nothing written yet\./)).toBeTruthy()
   })
 
   test("a crawler's Story page holds what was written about it", () => {
@@ -118,9 +133,32 @@ describe('the sheet pages', () => {
         readOnly
       />
     )
-    const story = container.querySelector<HTMLElement>('.su-dash-story')
+    const story = container.querySelector<HTMLElement>('.su-story')
     expect(story).toBeTruthy()
-    expect(within(story as HTMLElement).getByText('Line 12 of what was written.')).toBeTruthy()
+    expect(story?.textContent).toContain('Line 12 of what was written.')
+  })
+
+  test("Edit writes a pilot's words on Story, trimmed, and never an empty real name", async () => {
+    at('?tab=story')
+    const { store, updateMock } = editable()
+    render(
+      <Sheet
+        kind="pilot"
+        id={pilot.id}
+        entityStore={makeEntityLookupMock([pilot])}
+        softLinkStore={makeSoftLinkStoreMock([])}
+        store={store}
+      />
+    )
+    const write = (label: string, value: string) => {
+      fireEvent.click(screen.getByLabelText(`Edit ${label}`))
+      fireEvent.change(screen.getByLabelText(`Edit ${label}`), { target: { value } })
+      fireEvent.keyDown(screen.getByLabelText(`Edit ${label}`), { key: 'Enter' })
+    }
+    write('real name', '   ')
+    write('pronouns', '  they/them ')
+    await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1))
+    expect((updateMock.mock.calls as unknown[][])[0]?.[2]).toEqual({ pronouns: 'they/them' })
   })
 
   test('a sheet inside another page swaps its pages in place, the address untouched', () => {
@@ -139,10 +177,10 @@ describe('the sheet pages', () => {
     // The host's `?tab=` is not the sheet's: it opens on the Sheet page.
     expect(pages().queryByRole('link')).toBeNull()
     expect(pages().getByRole('button', { name: 'Sheet' }).getAttribute('aria-current')).toBe('true')
-    expect(container.querySelector('.su-dash-story')).toBeNull()
+    expect(container.querySelector('.su-story')).toBeNull()
     fireEvent.click(pages().getByRole('button', { name: 'Story' }))
     expect(pages().getByRole('button', { name: 'Story' }).getAttribute('aria-current')).toBe('true')
-    expect(container.querySelector('.su-dash-story')).toBeTruthy()
+    expect(container.querySelector('.su-story')).toBeTruthy()
     expect(location.search).toBe('?tab=story')
   })
 })

@@ -232,8 +232,8 @@ describe('CrawlerSheet — the type and its special NPC', () => {
 
     expect(screen.queryByText('Improved Armour and Armaments')).toBeNull()
     expect(screen.queryByLabelText('Battle crew lead')).toBeNull()
-    // The identity fields still render (Type shows its empty placeholder).
-    expect(screen.getByLabelText('Crawler identity')).toBeTruthy()
+    // Its numbers still render.
+    expect(document.querySelector('.su-mast')).toBeTruthy()
   })
 })
 

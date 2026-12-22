@@ -41,37 +41,30 @@ export function CrewParty({
         : null,
     [listing, pilotId, hrefFor, ownerOf]
   )
-  if (party === null) return null
+  // Nobody else at the table yet: no section to say so.
+  if (party === null || party.length === 0) return null
   return (
-    <SlabSection
-      id="crew-party"
-      title={buildSheetCopy('party')}
-      {...(party.length > 0 ? { count: party.length } : {})}
-    >
-      {party.length === 0 ? (
-        <p className="su-dash-quiet">{buildSheetCopy('nobodyElseInThisGame')}</p>
-      ) : (
-        <MiniGrid label={buildSheetCopy('party')} edit={false}>
-          {party.map(member => (
-            <li key={member.pilot.id} data-party-member="">
-              <Entity
-                size="mini"
-                context="roster"
-                model={unitRowModel({ kind: 'pilot', name: member.pilot.name })}
-                {...(member.pilot.href
-                  ? { mode: { kind: 'link' as const, href: member.pilot.href } }
-                  : {})}
-                {...(member.player ? { state: <Stat label={member.player} size="mini" /> } : {})}
-                relations={member.mechs.map(mech =>
-                  relation(`party-mech-${mech.id}`, buildSheetCopy('mech'), mech.name, {
-                    href: mech.href
-                  })
-                )}
-              />
-            </li>
-          ))}
-        </MiniGrid>
-      )}
+    <SlabSection id="crew-party" title={buildSheetCopy('party')} count={party.length}>
+      <MiniGrid label={buildSheetCopy('party')} edit={false}>
+        {party.map(member => (
+          <li key={member.pilot.id} data-party-member="">
+            <Entity
+              size="mini"
+              context="roster"
+              model={unitRowModel({ kind: 'pilot', name: member.pilot.name })}
+              {...(member.pilot.href
+                ? { mode: { kind: 'link' as const, href: member.pilot.href } }
+                : {})}
+              {...(member.player ? { state: <Stat label={member.player} size="mini" /> } : {})}
+              relations={member.mechs.map(mech =>
+                relation(`party-mech-${mech.id}`, buildSheetCopy('mech'), mech.name, {
+                  href: mech.href
+                })
+              )}
+            />
+          </li>
+        ))}
+      </MiniGrid>
     </SlabSection>
   )
 }

@@ -210,12 +210,12 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
 
     await expect(page.getByRole('status', { name: /Not connected/ })).toBeVisible()
     await expect(page.getByText('Offline Keeper').first()).toBeVisible()
-    await expect(page.getByRole('group', { name: /read or edit this/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeVisible()
 
     await context.setOffline(false)
 
     await expect(page.getByRole('status', { name: /Not connected/ })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeVisible()
   })
 
   /**

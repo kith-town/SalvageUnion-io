@@ -33,7 +33,10 @@ function marksOn(mech: Mech): string[] {
 function figuresMarked(container: HTMLElement): string[] {
   return [...container.querySelectorAll(MARK)].map(
     mark =>
-      mark.closest('.su-strip__cell')?.querySelector('dt')?.textContent ?? '(outside a figure)'
+      // A figure's label, or the head of the list whose slots it counts.
+      mark.closest('.su-strip__cell')?.querySelector('dt')?.textContent ??
+      mark.closest('.su-open__title')?.textContent ??
+      '(outside a figure)'
   )
 }
 

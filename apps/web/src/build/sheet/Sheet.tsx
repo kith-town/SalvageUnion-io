@@ -483,7 +483,7 @@ export function Sheet({
     runWrite(() => storeState.update(kind, id, fields, LIVE_SHEET_MANUAL))
   }
 
-  // The band: the type stamps' provenance, and Read | Edit | Play. Read | Edit
+  // The band: the type stamps' provenance, and Edit and the door into Play. Edit
   // only where the viewer may write: a read-only sheet (`readOnlyProp`: the
   // Starter Set's, a crewmate's, a public one) has nothing to switch to — a
   // disabled Edit was a control that could only say no. Play wherever there is
@@ -491,11 +491,7 @@ export function Sheet({
   const editable = sheetMode !== null && !readOnlyProp && !writesBlocked
   const modeToggle =
     editable || (play && !readOnlyProp) ? (
-      <SheetModeToggle
-        mode={editable ? sheetMode : null}
-        kind={kind}
-        play={readOnlyProp ? undefined : play}
-      />
+      <SheetModeToggle mode={editable ? sheetMode : null} play={readOnlyProp ? undefined : play} />
     ) : null
   const band: SheetBand = {
     game,
@@ -506,7 +502,8 @@ export function Sheet({
           {modeToggle}
           {bandActions}
         </>
-      )
+      ),
+    edit: editable ? <SheetModeToggle mode={sheetMode} /> : undefined
   }
 
   const common = {

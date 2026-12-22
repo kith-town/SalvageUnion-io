@@ -28,9 +28,54 @@ const READOUT_EMPTY = { ...READOUT, fontWeight: weight.normal } satisfies CSSPro
 /** A multiline value keeps the lines it was written in, as the read state does. */
 const READOUT_PROSE = { ...READOUT, whiteSpace: 'pre-line' } satisfies CSSProperties
 
+/** `inPlace`: words written where they are read, in their own type and at their own height. */
+const IN_PLACE = {
+  color: 'inherit',
+  cursor: 'pointer',
+  display: 'block',
+  font: 'inherit',
+  letterSpacing: 'inherit',
+  minHeight: 0,
+  padding: 0,
+  textTransform: 'inherit',
+  whiteSpace: 'inherit',
+  width: '100%'
+} satisfies CSSProperties
+
+const IN_PLACE_PROSE = { ...IN_PLACE, whiteSpace: 'pre-line' } satisfies CSSProperties
+
+/** The control an in-place field opens: the same words in the same room, growing as they do. */
+const IN_PLACE_CONTROL = {
+  backgroundColor: 'transparent',
+  border: 0,
+  color: 'inherit',
+  display: 'block',
+  fieldSizing: 'content',
+  font: 'inherit',
+  // Below 16px a phone zooms the page to the field (`inputs.tsx`).
+  fontSize: 'max(1em,1rem)',
+  height: 'auto',
+  letterSpacing: 'inherit',
+  maxWidth: '100%',
+  minHeight: 0,
+  minWidth: '4ch',
+  padding: 0,
+  resize: 'none',
+  textTransform: 'inherit'
+} satisfies CSSProperties
+
+/** One line of it: a browser makes an input at least its font's own height, over a tight title's line. */
+const IN_PLACE_LINE = { ...IN_PLACE_CONTROL, height: '1lh' } satisfies CSSProperties
+
 const FULL_WIDTH = { width: '100%' } satisfies CSSProperties
 
 const NO_RESIZE = { resize: 'none' } satisfies CSSProperties
+
+function readoutStyle(inPlace: boolean, multiline: boolean, hasValue: boolean): CSSProperties {
+  if (inPlace) return multiline ? IN_PLACE_PROSE : IN_PLACE
+  if (!hasValue) return READOUT_EMPTY
+  return multiline ? READOUT_PROSE : READOUT
+}
 
 /**
  * Field's edit state: the click-to-edit / commit engine inside the one value
@@ -48,7 +93,8 @@ export function FieldEditor({
   ariaLabel,
   className,
   startEditing,
-  maxLength
+  maxLength,
+  inPlace = false
 }: {
   value: string
   onSave: (next: string) => Promise<void> | void
@@ -58,6 +104,8 @@ export function FieldEditor({
   className: string
   startEditing: boolean
   maxLength: number | undefined
+  /** Outlined where the words are read (the box's class draws the outline): Edit is no taller. */
+  inPlace?: boolean
 }) {
   const [editing, setEditing] = useState(startEditing)
   const [draft, setDraft] = useState(startEditing ? value : '')
@@ -144,7 +192,7 @@ export function FieldEditor({
             !hasValue && 'su-field__readout--empty',
             INPUT_FOCUS
           )}
-          style={hasValue ? (multiline ? READOUT_PROSE : READOUT) : READOUT_EMPTY}
+          style={readoutStyle(inPlace, multiline, hasValue)}
         >
           {hasValue ? value : placeholder}
         </span>
@@ -153,12 +201,12 @@ export function FieldEditor({
   }
 
   return (
-    <div className={className} style={FULL_WIDTH}>
+    <div className={className} style={inPlace ? undefined : FULL_WIDTH}>
       {multiline ? (
         <Textarea
           ref={areaRef}
           value={draft}
-          rows={3}
+          rows={inPlace ? 1 : 3}
           maxLength={maxLength}
           aria-label={ariaLabel}
           placeholder={placeholder}
@@ -173,7 +221,7 @@ export function FieldEditor({
               cancel()
             }
           }}
-          style={NO_RESIZE}
+          style={inPlace ? { ...IN_PLACE_CONTROL, width: '100%' } : NO_RESIZE}
         />
       ) : (
         <Input
@@ -193,6 +241,7 @@ export function FieldEditor({
               cancel()
             }
           }}
+          {...(inPlace ? { style: IN_PLACE_LINE } : {})}
         />
       )}
     </div>

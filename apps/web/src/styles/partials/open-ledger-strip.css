@@ -333,6 +333,12 @@
   }
 }
 
+/* A word or two under a name (a weapon's action, a load's slots) stays under
+   it at every width; only a line of text takes the row on a phone. */
+.su-open__row[data-opens] + .su-open__under > td:not(:has(.su-open__clamp)) {
+  padding-inline-start: calc(var(--space-12) + var(--space-24) + var(--space-2));
+}
+
 /* The name, then what marks it, close by; a live stamp rides the cell's end. */
 /* biome-ignore lint/style/noDescendingSpecificity: an opened row's name keeps the rule above; this sets every row's indent */
 .su-open__toggle + .su-open__name,

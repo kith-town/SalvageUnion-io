@@ -1,26 +1,5 @@
 /* The pilot sheet group's rules: only what a style object cannot express. */
 
-/* — PilotSheet — */
-
-/* A rail slot's wrapper and `Field` take a class only: fill the remaining row/column. */
-.su-sheet-pilot-fill {
-  flex: 1 1 0%;
-}
-
-/* — PilotIdentity — */
-
-/* The identity's two field columns, side by side from `sm`: a layout of two
-   regions, each its own stack of fields. */
-.su-sheet-pilot-split {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (width >= 40rem) {
-  .su-sheet-pilot-split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
 /* — NpcLines (`NpcLines.tsx`): a crew lead's id lines — */
 
 /* The id lines fill their rows (R68): one a row, two once the bay card is
@@ -53,11 +32,4 @@
 
 .su-crew-lead__body > .su-crew-lead__hp:only-child {
   grid-column: 1 / -1;
-}
-
-/* Motto, Keepsake and Background side by side, as many as fit, a short last
-   row sharing the line (R68). */
-.su-sheet-pilot-traits > * {
-  flex: 1 1 10rem;
-  min-width: 0;
 }

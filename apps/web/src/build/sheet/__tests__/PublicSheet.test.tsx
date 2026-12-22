@@ -151,26 +151,16 @@ describe('a shared mech on a phone (r5 C18)', () => {
   const before = (a: Element, b: Element) =>
     (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 
-  test('leads with Systems and Modules, its vitals one compact row under them', () => {
-    widths(false)
-    const { container } = render(
-      <PublicSheet appId="m1" answer={answer({ kind: 'mech', body: mech })} />
-    )
-    const systems = screen.getByRole('table', { name: /^Systems/ })
-    const mast = container.querySelector('.su-mast')
-    expect(mast).toBeTruthy()
-    expect(before(systems, mast as Element)).toBe(true)
-    expect(mast?.hasAttribute('data-compact')).toBe(true)
-  })
-
-  test('wider than a phone the masthead still leads', () => {
-    widths(true)
-    const { container } = render(
-      <PublicSheet appId="m1" answer={answer({ kind: 'mech', body: mech })} />
-    )
-    const systems = screen.getByRole('table', { name: /^Systems/ })
-    const mast = container.querySelector('.su-mast') as Element
-    expect(before(mast, systems)).toBe(true)
-    expect(mast.hasAttribute('data-compact')).toBe(false)
+  test('its numbers lead, then Systems, on a phone and wider alike', () => {
+    for (const wide of [false, true]) {
+      widths(wide)
+      const { container, unmount } = render(
+        <PublicSheet appId="m1" answer={answer({ kind: 'mech', body: mech })} />
+      )
+      const systems = screen.getByRole('table', { name: /^Systems/ })
+      const mast = container.querySelector('.su-mast') as Element
+      expect(before(mast, systems)).toBe(true)
+      unmount()
+    }
   })
 })

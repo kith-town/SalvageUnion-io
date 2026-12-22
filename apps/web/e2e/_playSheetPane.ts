@@ -23,7 +23,7 @@ const PANE = '.su-play-sheet'
 const LAYOUTS = [
   '.su-mast',
   '.su-strip__vitals',
-  '.su-mast-traits',
+  '.su-strip__cells',
   '.su-dash',
   '.su-sheet-columns'
 ]
@@ -79,7 +79,7 @@ export async function findSheetPaneLayout(page: Page): Promise<Finding[]> {
           }
         }
       }
-      for (const line of pane.querySelectorAll('.su-mast-trait')) {
+      for (const line of pane.querySelectorAll('.su-strip__cell--note')) {
         const { width } = line.getBoundingClientRect()
         if (width > 0 && width < floor)
           found.push({

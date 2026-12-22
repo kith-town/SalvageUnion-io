@@ -108,9 +108,9 @@ async function readRow(name: string, open = true): Promise<HTMLElement> {
 
 /** A row's text with its opened rules. */
 function rowText(row: HTMLElement): string {
-  const detail = row.nextElementSibling?.classList.contains('su-open__detail')
-    ? (row.nextElementSibling.textContent ?? '')
-    : ''
+  let next = row.nextElementSibling
+  if (next?.classList.contains('su-open__under')) next = next.nextElementSibling
+  const detail = next?.classList.contains('su-open__detail') ? (next.textContent ?? '') : ''
   return `${row.textContent ?? ''}${detail}`
 }
 
