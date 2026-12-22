@@ -279,6 +279,8 @@ export const playGamesCopy = messages({
   removeSessionBody: 'The session plan and its private note are removed for good.',
   // The Game page's crew manifest.
   mechsGroup: 'Mechs with no Pilot',
+  mechsAndCrawler: 'Mechs and Crawler',
+  roomForAPilot: 'Room for another Pilot',
   crawlerGroup: 'Union Crawler',
   primaryCrawlerFailed: 'That crawler could not be made primary. Try again.',
   tl: 'TL',

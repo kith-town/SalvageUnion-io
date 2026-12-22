@@ -79,7 +79,7 @@ export type LedgerRow = {
   href?: string | undefined
   /** Attributes for that link: a search result's `role="option"`. */
   linkAttrs?: Record<string, unknown>
-  /** Open form: before the name, a level numeral or a Tech Level swatch. */
+  /** Before the name: a pilot's face; in the open form, a level numeral or a Tech Level swatch. */
   lead?: ReactNode
   /** Open form: after the name, quiet caps (its traits, where it comes from). */
   meta?: ReactNode
@@ -480,6 +480,7 @@ function LedgerList({
                     : {})}
                 >
                   <th scope="row">
+                    {row.lead}
                     <span className="su-ledger__name-line">
                       {select ? (
                         <label className="su-ledger__pick">

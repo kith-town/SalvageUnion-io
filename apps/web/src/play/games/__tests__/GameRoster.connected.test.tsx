@@ -236,13 +236,9 @@ describe('what a row offers', () => {
     await renderAs(ME, listing({ pilots: [THEIR_PILOT] }))
 
     expect(screen.getByText('Ash')).toBeTruthy()
-    // A held row names its holder in the Member column; it carries no seal
-    // (only an unassigned one does).
-    const line = screen.getByRole('link', { name: 'Ash' }).closest('tr')
-    expect(line?.querySelector('td')?.textContent).toBe('Mediator')
-    // A phone drops that column: the holder's name is kept under the Pilot's (r4 B8).
-    expect(line?.querySelector('th .su-open__phone-only')?.textContent).toContain('Mediator')
-    expect(document.querySelectorAll('th .su-open__phone-only')).toHaveLength(1)
+    // A held plate names its holder; only an unassigned one carries a button.
+    const plate = screen.getByRole('region', { name: 'Ash' })
+    expect(within(plate).getByText('Mediator')).toBeTruthy()
     // Readable: a shared table whose crew you cannot look at is not shared.
     // The same address as your own rows; `SheetView` renders it read-only.
     const row = screen.getByRole('link', { name: 'Ash' })
@@ -384,6 +380,32 @@ describe('what the game will accept', () => {
   })
 })
 
+describe('the empty slot', () => {
+  test('ends the pilots, holding + New Pilot, and says so when nobody has brought anything', async () => {
+    await renderAs(ME, listing({ pilots: [MY_PILOT] }))
+    const slot = screen.getByText('Room for another Pilot').parentElement as HTMLElement
+    expect(within(slot).getByRole('link', { name: '+ New Pilot' })).toBeTruthy()
+    cleanup()
+    await renderAs(ME, listing())
+    expect(screen.getByText('Nobody has brought a unit to this Campaign yet.')).toBeTruthy()
+    expect(screen.queryByText('Room for another Pilot')).toBeNull()
+  })
+})
+
+describe('the units no Pilot flies', () => {
+  test('one list, titled for what is in it', async () => {
+    for (const [over, title] of [
+      [{ mechs: [MY_MECH] }, 'Mechs with no Pilot'],
+      [{ crawlers: [CRAWLER] }, 'Union Crawler'],
+      [{ mechs: [MY_MECH], crawlers: [CRAWLER] }, 'Mechs and Crawler']
+    ] as const) {
+      await renderAs(ME, listing(over))
+      expect(screen.getByRole('table', { name: title })).toBeTruthy()
+      cleanup()
+    }
+  })
+})
+
 describe('yours first, then everyone else', () => {
   test('your rows lead, wearing MINE; the rest follow, and only the unassigned one wears a seal', async () => {
     await renderAs(ME, listing({ pilots: [THEIR_PILOT, MY_PILOT, PRE_GEN] }))
@@ -397,9 +419,8 @@ describe('yours first, then everyone else', () => {
       .getAllByRole('link', { name: /^(Roach-Boy|Ash|Pre-gen)$/ })
       .map(link => link.getAttribute('aria-label') ?? link.textContent)
     expect(names).toEqual(['Roach-Boy', 'Ash', 'Pre-gen'])
-    // Your row wears MINE (its stamp, and its Member cell).
-    const mine = screen.getByRole('link', { name: 'Roach-Boy' }).closest('tr')
-    expect(within(mine as HTMLElement).getAllByText('Mine').length).toBeGreaterThan(0)
+    const mine = screen.getByRole('region', { name: 'Roach-Boy' })
+    expect(within(mine).getByText('Mine')).toBeTruthy()
     expect(screen.getByRole('button', { name: /^Assign to me: / })).toBeTruthy()
   })
 

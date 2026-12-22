@@ -31,10 +31,10 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
       No stepper or in-place edit; acts are Buttons in a chip group or under a Slab, destruction `confirm`. Rust is the role's door (Play, Mediate); a make (+ New) is outlined (§3.14); Open and filters are ink.
    10. **Two measures** — Reference and Manage sit on `--page-measure` (a band title's words on it); a Live Sheet and Play fill the window. A phone page's first content is on its first screen.
 2. **§2 The rendering matrix** — one primitive per role on every surface; the surface picks its skin.
-   1. **Vitals** — `VitalGauge`; a `Stat` in listings. TP is a counter, no gauge. Below 40rem a pinned vital is the plain row (`PhoneVitals`): a slim meter, the value large, − and + at the Full Size; no stamp, pip track or texture.
+   1. **Vitals** — `VitalGauge`; a `Stat` in listings. TP is a counter, no gauge. In Play a live one's value is 22px over a small max; a read-only one stays at caption size. Below 40rem a pinned vital is the plain row (`PhoneVitals`): a slim meter, the value large, − and + at the Full Size; no stamp, pip track or texture.
    2. **Caps and slots** — `Stat`; an override is a dashed, logged control.
    3. **Condition** — `StatusBadge`: a tri-state control, a glyph in listings, absent from Reference.
-   4. **Rolls** — `RollTableInstrument` (R8): the result a readout plus a marked row (§3.4); Reference toasts it.
+   4. **Rolls** — `RollTableInstrument` (R8): the number rolled large in the marked row's own range cell, over its range, no row moving (§3.4); Reference toasts it.
    5. **Cargo** — `SlotGrid`; Reference shows the cap only.
    6. **Stat order** — one everywhere; a form drops stats, never moves them: TL, Slots, SV · SP or HP, EP, Bio · SYS, MODS, Heat, Cargo; Upkeep, Upgrade · action type, RNG (Page `Close`, else `C`), DMG · traits A–Z, Uses last · cost, the book's pointy box (`2 EP`), the last read chip; action slots follow it (C8). A Ledger's columns too (L5).
 3. **§3 Cross-cutting laws**

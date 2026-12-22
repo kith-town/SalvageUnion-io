@@ -16,6 +16,7 @@ import { pilotLabel } from 'game-domain/pilotLabel'
 import { ShelfLedger } from '../build/shelves/ShelfLedger'
 import { inGame, paired } from '../build/shelves/shelfColumns'
 import { Button, InlineRef, Pending } from '../components/index'
+import { PilotFace } from '../components/shared/PilotFace'
 import { useHydrateEntities, useOwnUnits, useSoftLinkList } from '../lib/entities'
 import type { ShelfGame } from '../lib/shelves/shelfItems'
 import { crewLinked, gameRelation, pilotFact } from '../lib/shelves/shelfItems'
@@ -70,6 +71,7 @@ export function YourPilots({
         id: p.id,
         name: pilotLabel(p),
         href: `/pilots/${p.id}`,
+        face: <PilotFace photo={p.photo} classRef={p.classRef} />,
         cells: [
           pilotFact(p) ?? '',
           paired(crewLinked({ kind: 'pilot', id: p.id, softLinks, names: mechNames })),

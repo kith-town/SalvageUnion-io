@@ -188,33 +188,13 @@
     flex-direction: row-reverse;
   }
 
-  /* The second half's text sits right, against its numbers; its rolled
-     pennant moves to the row's far (left) corner, clear of the text. */
+  /* The second half's text sits right, against its numbers. */
   .su-roll__rows[data-side='right'] .su-roll__body {
     text-align: right;
   }
 
   .su-roll__rows[data-side='right'] .su-roll__head {
     justify-content: flex-end;
-  }
-
-  .su-roll__rows[data-side='right'] .su-roll__tag {
-    clip-path: polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%);
-    left: 0;
-    padding: var(--space-2) var(--space-12) var(--space-2) var(--space-6);
-    right: auto;
-  }
-
-  .su-roll__rows[data-side='right']
-    .su-roll__row[data-rolled]
-    .su-roll__body:not(:has(.su-roll__head)) {
-    padding-inline-end: var(--space-8);
-    padding-inline-start: var(--su-roll-tag-room);
-  }
-
-  .su-roll__rows[data-side='right'] .su-roll__row[data-rolled] .su-roll__head {
-    padding-inline-end: 0;
-    padding-inline-start: calc(var(--su-roll-tag-room) - var(--space-12));
   }
 
   .su-roll__bands[data-split] .su-roll__body {
@@ -240,7 +220,12 @@
     --su-roll-range: 2.75rem;
   }
 
+  .su-roll[data-density='dense'] .su-roll__bands[data-split] .su-roll__within {
+    display: none;
+  }
+
   .su-roll[data-density='dense'] .su-roll__bands[data-split] {
+    --su-roll-reading-size: var(--text-title);
     --su-roll-range: 2.75rem;
     --su-roll-range-size: var(--text-readout);
     --su-roll-label-size: var(--text-body);

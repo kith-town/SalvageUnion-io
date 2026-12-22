@@ -5,7 +5,6 @@
  */
 
 import { ENCOUNTER_MAX_TABLES } from 'game-domain/schemas/encounter'
-import type { CSSProperties } from 'react'
 import { useState } from 'react'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { RollMini } from '../../components/entity/forms/RollMini'
@@ -16,15 +15,11 @@ import {
   MiniGrid,
   SearchField,
   SlabSection,
-  Stack,
-  tokens
+  Stack
 } from '../../components/index'
 import { buildPrepCopy } from '../../messages/build-prep'
 import { PlayRollTable } from '../../play/PlayRollTable'
 import { findTables } from '../../play/tables.model'
-
-/** Room inside a table list for the open table's ring, as Play's Tables give it. */
-const TABLE_LIST = { padding: tokens.space[4] } satisfies CSSProperties
 
 /** Tables to hand: the pinned ones, each opening to read and try, and "Pin a table…". */
 export function EncounterTables({
@@ -68,7 +63,7 @@ export function EncounterTables({
         />
       )}
       {found.length > 0 && (
-        <MiniGrid label={buildPrepCopy('tablesFound')} style={TABLE_LIST}>
+        <MiniGrid label={buildPrepCopy('tablesFound')}>
           {found.map(name => (
             <li key={name} data-choice-toggle="">
               <RollMini
@@ -88,15 +83,14 @@ export function EncounterTables({
       {tables.length === 0 ? (
         <EmptyState variant="inline" body={buildPrepCopy('noTables')} />
       ) : (
-        <MiniGrid label={buildPrepCopy('pinnedTables')} style={TABLE_LIST}>
+        <MiniGrid label={buildPrepCopy('pinnedTables')}>
           {tables.map(name => (
             <li key={name} data-choice-toggle="">
               <RollMini
                 name={name}
                 toggle={{
                   pressed: open === name,
-                  onToggle: () => setOpen(current => (current === name ? null : name)),
-                  dim: open !== null && open !== name
+                  onToggle: () => setOpen(current => (current === name ? null : name))
                 }}
               />
             </li>

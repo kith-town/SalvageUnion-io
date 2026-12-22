@@ -3,7 +3,6 @@ import { entityCopy } from '../../../messages/components-entity'
 import { capsLabel } from '../../atoms/capsLabel'
 import { FOCUS_RING } from '../../atoms/interaction'
 import { RollControl } from '../../compositions/RollTableInstrument'
-import { SELECT_DIM, SELECTED_RING } from '../modes/selectedRing'
 import { toggleAttrs } from '../modes/toggle'
 import { holeBand } from '../parts/paint'
 import { usePeekAttrs } from '../peekContext'
@@ -37,10 +36,9 @@ function Name({ name }: { name: string }) {
  *   table's rows): no button sits in a link, and the rows never open in the
  *   card.
  * - **In a list of tables to choose from** (`toggle`: Play's Tables, ruleset
- *   §1.3): the toggle Mini (EDL Modes), the whole Mini one button, pressed
- *   while its table is open, the ring on its pill; an unchosen one beside a
- *   chosen one in the one dim. Choosing it opens the table's instrument
- *   (R8), whose stamp is the one roll, so it carries no roll of its own; its
+ *   §1.3): a paper row over a hairline, the whole row one button, the solid
+ *   ink bar only while its table is open, none dimmed. Choosing it opens the
+ *   table's instrument (R8), whose stamp is the one roll, so it carries no roll of its own; its
  *   parent marks it (`data-choice-toggle`, N7).
  *
  * The Mini form's own markup (`.su-entity-mini__*`), here in `entity/`
@@ -62,8 +60,8 @@ export function RollMini({
   onRoll?: () => void
   /** The table's Peek address; none, and its name only reads. */
   peekAt?: string
-  /** A choice of table: pressed while it is open, `dim` beside a chosen one. */
-  toggle?: { pressed: boolean; onToggle: () => void; dim?: boolean }
+  /** A choice of table: a paper row, pressed (the ink bar) while it is open. */
+  toggle?: { pressed: boolean; onToggle: () => void }
   /** Nested in a Page (a Full host), one size up: a Compact head. */
   size?: 'mini' | 'compact'
 }) {
@@ -72,18 +70,11 @@ export function RollMini({
   if (toggle) {
     return (
       <div
-        className={cn('su-entity-mini su-roll-token', FOCUS_RING, toggle.dim && SELECT_DIM)}
-        {...toggleAttrs({ pressed: toggle.pressed, onToggle: toggle.onToggle, label: name })}
+        className={cn('su-roll-choice', FOCUS_RING)}
+        {...toggleAttrs({ ...toggle, label: name })}
       >
-        <span
-          className={PILL}
-          data-notch=""
-          style={{ ...TOKEN_PILL, ...(toggle.pressed ? SELECTED_RING : {}) }}
-        >
-          <span className="su-entity-mini__notch">
-            <Name name={name} />
-          </span>
-        </span>
+        {name}
+        <span className="su-sr-only"> {entityCopy('rollTable')}</span>
       </div>
     )
   }

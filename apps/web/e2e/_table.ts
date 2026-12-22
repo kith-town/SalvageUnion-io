@@ -45,16 +45,16 @@ export async function joinByInvite(page: Page, token: string): Promise<string> {
 }
 
 /**
- * Assign yourself an unassigned pre-gen from the Game's Crew: the manifest's row
- * naming it that still offers its seal.
+ * Assign yourself an unassigned pre-gen from the Game's Crew: the plate
+ * naming it, which offers its seal.
  */
 async function assignToMe(page: Page, name: string): Promise<void> {
   const seal = page.getByRole('button', { name: /^Assign to me: / })
-  const crew = page.getByRole('table', { name: 'Crew' })
-  const row = crew.locator('tr', { hasText: name }).filter({ has: seal }).last()
-  // At once, with Undo in its toast (r6 C8): the row's seal goes once it lands.
-  await row.getByRole('button', { name: /^Assign to me: / }).click()
-  await expect(row.getByRole('button', { name: /^Assign to me: / })).toBeHidden({
+  const crew = page.getByRole('region', { name: 'Crew', exact: true })
+  const plate = crew.getByRole('region', { name, exact: true }).filter({ has: seal })
+  // At once, with Undo in its toast (r6 C8): the plate's seal goes once it lands.
+  await plate.getByRole('button', { name: /^Assign to me: / }).click()
+  await expect(plate.getByRole('button', { name: /^Assign to me: / })).toBeHidden({
     timeout: 15_000
   })
 }

@@ -61,7 +61,9 @@ test(
       })
       await openApp(player.page, `/campaigns/${gameId}`)
       await expect(
-        player.page.getByRole('table', { name: 'Crew' }).getByText(PILOT).first()
+        player.page
+          .getByRole('region', { name: 'Crew', exact: true })
+          .getByRole('link', { name: PILOT })
       ).toBeVisible({ timeout: 20_000 })
 
       // --- 4. Play: the pilot's Cockpit ---

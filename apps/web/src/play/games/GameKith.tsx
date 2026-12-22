@@ -137,12 +137,13 @@ function KithHide({
   const { canWrite } = useSync()
   const save = useServerAction(send, { failure: playKithCopy('hideDidNotLand') })
   return (
-    <>
+    // Its own box, so the button keeps its words' width in the panel's column.
+    <div>
       <Button size="compact" disabled={save.pending || !canWrite} onClick={() => void save.run()}>
         {playKithCopy(hidden ? 'show' : 'hide')}
       </Button>
       <FieldError>{save.error}</FieldError>
-    </>
+    </div>
   )
 }
 

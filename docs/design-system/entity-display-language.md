@@ -25,7 +25,7 @@ Each is a Size (ruleset §4.7) and an extent: **header-only** (overflow ends in 
 ## Modes
 
 1. **read** — no affordance; all forms. 2. **link** — the whole surface, contentful its head, no chevron.
-3. **select** — ink ring and "Selected" seal; Compact or contentful (N7); one choice is a radio. An in-card choice is a toggle Mini: ring on its pill, unchosen dimmed (`selectable`), no seal.
+3. **select** — ink ring and "Selected" seal; Compact or contentful (N7); one choice is a radio. An in-card choice is a toggle Mini: ring on its pill, unchosen dimmed (`selectable`), no seal. A table to choose (`RollMini` `toggle`) is a paper row, the open one the solid ink bar, none dimmed.
 
 ## Hard rules
 

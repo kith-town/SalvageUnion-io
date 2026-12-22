@@ -74,7 +74,7 @@ describe('RollTableInstrument — the roll', () => {
 })
 
 describe('RollTableInstrument — the rolled row', () => {
-  test('pins its pennant beside the row’s content, adding no line to it', () => {
+  test('reads the roll in its range cell, adding no line to the row’s content', () => {
     const marked = (mark?: { key: string; roll: number }) => {
       const { container, unmount } = render(
         <RollTableInstrument
@@ -86,15 +86,15 @@ describe('RollTableInstrument — the rolled row', () => {
       const row = container.querySelectorAll('.su-roll__row')[1] as HTMLElement
       const body = row.querySelector('.su-roll__body') as HTMLElement
       const shape = [...body.children].map(child => child.classList[0])
-      const tag = body.querySelector('.su-roll__tag')?.textContent ?? null
+      const tag = row.querySelector('.su-roll__range .su-roll__tag')?.textContent ?? null
       unmount()
       return { shape, tag }
     }
     const before = marked()
     const after = marked({ key: '1-19', roll: 7 })
     expect(after.tag).toBe('Rolled 7')
-    // The same head and value as unrolled; the pennant is the one addition.
-    expect(after.shape).toEqual([...before.shape, 'su-roll__tag'])
+    // The same head and value as unrolled: the reading is the range cell's.
+    expect(after.shape).toEqual(before.shape)
   })
 })
 

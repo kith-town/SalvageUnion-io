@@ -136,6 +136,28 @@
   font-weight: var(--font-weight-extrabold);
 }
 
+/* A pilot's face stands before the name, and holds the row at its height,
+   where the list is wide enough for it (`ledger.md` L3). */
+.su-ledger__table .su-pilot-face {
+  display: none;
+}
+
+@container (width >= 46rem) {
+  /* design-tokens-ignore(raw-breakpoint): the columns' own fit, not a page's */
+  .su-ledger__table tbody th:has(> .su-pilot-face) {
+    height: calc(var(--space-40) + var(--space-12));
+    padding-left: calc(var(--space-40) + var(--space-16));
+    position: relative;
+  }
+
+  .su-ledger__table .su-pilot-face {
+    display: block;
+    inset: 0 auto 0 var(--space-6);
+    margin-block: auto;
+    position: absolute;
+  }
+}
+
 /* A list that is read (a Reference index, search results, a Page's lists):
    its names as the book spells them, a hairline under each, rust only under
    the pointer or the keys: where every name is a link, none is marked out. */
@@ -712,6 +734,14 @@
 @media (width >= 40rem) {
   .su-shelf-ledger .su-ledger__table tbody th {
     min-width: 10rem;
+  }
+}
+
+/* A name behind a face keeps the same room, beside the face. */
+@container (width >= 46rem) {
+  /* design-tokens-ignore(raw-breakpoint): the face's own breakpoint, above */
+  .su-shelf-ledger .su-ledger__table tbody th:has(> .su-pilot-face) {
+    min-width: calc(10rem + var(--space-40) + var(--space-8));
   }
 }
 

@@ -199,8 +199,7 @@ button.su-phone-vitals__value {
   color: var(--color-ink);
   column-gap: var(--space-4);
   cursor: pointer;
-  /* Label and value share a line where they fit; in a narrow cell (five
-     across a phone) the value wraps under its label rather than over it. */
+  /* Label and value share a line where they fit. */
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -220,6 +219,11 @@ button.su-phone-vitals__value {
   line-height: 1;
 }
 
+/* Past two cells, every value stands under its label, so the meters line up. */
+.su-phone-glance:has(> li:nth-child(3)) .su-phone-glance__label {
+  flex-basis: 100%;
+}
+
 .su-phone-glance__value {
   font-family: var(--font-cond);
   font-variant-numeric: tabular-nums;
@@ -228,7 +232,7 @@ button.su-phone-vitals__value {
 }
 
 .su-phone-glance__value > b {
-  font-size: var(--text-lede);
+  font-size: var(--text-title);
   font-weight: var(--font-weight-extrabold);
 }
 

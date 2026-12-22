@@ -17,10 +17,10 @@ import {
   C_LABEL,
   C_PIP,
   C_READOUT,
+  C_READOUT_LIVE,
   C_ROW,
   C_ROWS,
   C_SHELL,
-  C_VALUE,
   STEP,
   STEPPERS
 } from './vitalGaugeCompact'
@@ -355,19 +355,19 @@ export function VitalGauge({
       </>
     )
     const readout = (
-      <div style={C_READOUT}>
+      <div style={stepper ? C_READOUT_LIVE : C_READOUT}>
         {/* The label and the value share one row, the pips sit below. */}
         <div style={C_HEAD}>
           <span className={capsLabel({ size: 'badge' })} style={{ ...C_LABEL, color: color.ink }}>
             {label}
           </span>
           <VitalGaugeValue
-            style={{ ...C_VALUE, color: isOver ? color.statusBad : color.ink }}
+            shown={shown}
+            max={max}
+            large={stepper !== null}
             name={atomsCopy('changeByAmount', { label, value: shown, max })}
             onPress={editable ? onValuePress : undefined}
-          >
-            {shown}/{max}
-          </VitalGaugeValue>
+          />
         </div>
         {/*
          * Pips follow the §4.5 row split (`statBlockRowStarts`: at most six a
