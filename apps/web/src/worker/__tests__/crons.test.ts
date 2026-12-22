@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { join } from 'node:path'
-import { BACKUP_CRON, FEEDBACK_CRON, OLD_ROOMS_CRON, runCron } from '../crons'
+import { BACKUP_CRON, FEEDBACK_CRON, runCron } from '../crons'
 import type { Env } from '../env'
 import { testDb } from '../shared/__tests__/d1'
 import { acceptFeedback } from '../shared/feedback'
@@ -15,8 +15,8 @@ const WRANGLER = (
 ).default
 
 describe('the Cron Triggers', () => {
-  it('are the three wrangler.jsonc schedules', () => {
-    expect(WRANGLER.triggers.crons).toEqual([FEEDBACK_CRON, BACKUP_CRON, OLD_ROOMS_CRON])
+  it('are the two wrangler.jsonc schedules', () => {
+    expect(WRANGLER.triggers.crons).toEqual([FEEDBACK_CRON, BACKUP_CRON])
   })
 
   it('run through the Worker, and an unknown schedule throws there too', async () => {
@@ -44,14 +44,6 @@ describe('the Cron Triggers', () => {
     await expect(runCron('9 9 * * *', { SHARED })).rejects.toThrow('no job')
     await expect(runCron(FEEDBACK_CRON, {})).rejects.toThrow('no shared database')
     await expect(runCron(BACKUP_CRON, { SHARED })).rejects.toThrow('no archive bucket')
-  })
-
-  it('look at the old rooms only when asked', async () => {
-    const SHARED = testDb()
-    const ARCHIVE = { put: async () => {}, get: async () => null }
-    await runCron(OLD_ROOMS_CRON, { SHARED })
-    await runCron(OLD_ROOMS_CRON, { SHARED, ARCHIVE })
-    expect(SHARED.sqlite.query('select report from person_move').get()).toEqual({ report: null })
   })
 
   it('back up every room the shared database knows into the archive', async () => {

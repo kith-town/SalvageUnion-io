@@ -29,4 +29,4 @@ How a player's things are stored, changed and kept ([rooms](../ARCHITECTURE.md#r
 9. **§9 Adding a field** — A stored field is additive and optional: a row without it reads as before. Never drop a room's table or column.
 10. **§10 Who a person is** — An account room, a member, an owner, an op's author and every person column in D1 name somebody by their account's id (`accounts.account_id`), which never changes. Discord and Kith.town are told the name they know, `discordId`; `Named` (`src/worker/shared/people.ts`) carries both, and `outwardName` turns the first into the second.
    - Rooms used to name people by that outward name, until December 22, 2026. `person_ids` keeps the old names, which restoring a backup from before then needs.
-   - The account rooms from before are read by nobody. Setting `person_move.run` to `check` compares each with its backup from the move, and `clear` also empties the ones that match (`clear-reviewed` those with a unit moved on since too) (`src/worker/shared/oldRooms.ts`); `person_move.report` says what was kept and why.
+   - The account rooms from before were emptied that day, each checked against its backup from the move first.

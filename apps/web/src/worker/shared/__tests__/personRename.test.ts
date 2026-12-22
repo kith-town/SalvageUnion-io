@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import type { RoomDump } from 'kithtown/kith/worker/rooms'
-import { renamed, sameRoom } from '../personRename'
+import { renamed } from '../personRename'
 
 const ROSA = '111111111111111111'
 const TAM = 'account:0b0d3f7e-3c5e-4a52-9d6e-0a1b2c3d4e5f'
@@ -36,39 +36,5 @@ describe('renaming people in a room’s storage', () => {
       expect(cell(text)).toBe(text)
     const before = dump({ t: [{ c: null, n: 111111111111111 }], empty: [] })
     expect(renamed(before, ids)).toEqual(before)
-  })
-})
-
-describe('comparing two rooms', () => {
-  it('minds every cell, and not the order rows come in', () => {
-    const a = dump({
-      t: [
-        { id: 'a', n: 1 },
-        { id: 'b', n: null }
-      ],
-      u: []
-    })
-    const b = dump({
-      u: [],
-      t: [
-        { n: null, id: 'b' },
-        { n: 1, id: 'a' }
-      ]
-    })
-    expect(sameRoom(a, b)).toBe(true)
-    expect(
-      sameRoom(
-        a,
-        dump({
-          t: [
-            { id: 'a', n: 2 },
-            { id: 'b', n: null }
-          ],
-          u: []
-        })
-      )
-    ).toBe(false)
-    expect(sameRoom(a, { ...b, sequences: { t: 4 } })).toBe(false)
-    expect(sameRoom(a, dump({ t: [{ id: 'a', n: 1 }], u: [] }))).toBe(false)
   })
 })

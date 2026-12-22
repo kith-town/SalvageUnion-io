@@ -39,7 +39,6 @@ export type AccountDeletionDeps = {
     gameIds(): Promise<string[]>
     exportFor(actor: string): Promise<{ pilots: unknown[] } | null>
     forget(actor: string): Promise<void>
-    retire(): Promise<void>
   }
   /** Kith's gateway (`wrangler.jsonc` `KITH`); unbound, there is nothing of theirs there to take. */
   kith?: KithBinding | undefined
@@ -104,12 +103,6 @@ export async function deleteRoomAccount(
     }
 
     await account.forget(person)
-    // Their room from before the move to account ids, if it is not cleared yet (`./oldRooms.ts`).
-    const before = await db
-      .prepare('select old_id from person_ids where person_id = ?1')
-      .bind(person)
-      .all<{ old_id: string }>()
-    for (const { old_id } of before.results) await deps.account(old_id).retire()
 
     await db.batch([
       ...homebrewShelf(db).forget(person),

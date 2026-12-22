@@ -89,11 +89,7 @@
   // The daily usage snapshot, the hourly feedback sweep and the nightly room
   // backup, and clearing the rooms from before the move to account ids, which does nothing
   // until asked (src/worker/crons.ts, which names each schedule).
-  "triggers": { "crons": ["23 * * * *", "43 4 * * *", "* * * * *"] },
-
-  // Clearing the rooms from before the move to account ids reads every
-  // account room in one run (src/worker/shared/oldRooms.ts).
-  "limits": { "cpu_ms": 300000, "subrequests": 50000 },
+  "triggers": { "crons": ["23 * * * *", "43 4 * * *"] },
 
   // The rooms (ADR-064, src/worker/rooms.ts), SQLite Durable Objects reached
   // through `exports` from `cloudflare:workers`, so no `durable_objects` binding is needed. A class is retired with a `deleted`

@@ -79,9 +79,6 @@ function deps(overrides: Partial<AccountDeletionDeps> = {}): AccountDeletionDeps
       exportFor: async () => ({ pilots: [pilotFixture({ id: 'p-9', name: 'Shelved' })] }),
       forget: async actor => {
         calls.push(`wipe ${discordId} as ${actor}`)
-      },
-      retire: async () => {
-        calls.push(`retire ${discordId}`)
       }
     }),
     ...overrides
@@ -164,13 +161,13 @@ describe('deleteRoomAccount', () => {
     expect(calls).toEqual([])
   })
 
-  test('after the move to account ids, the room and the names from before it go too', async () => {
+  test('after the move to account ids, the names from before it go too', async () => {
     db.sqlite.run("insert into person_ids values ('d-1', 'u-1'), ('d-2', 'u-2')")
     for (const table of ['memberships', 'account_totals', 'kith_provisions', 'kith_seat_asks'])
       db.sqlite.run(`update ${table} set discord_id = 'u-1' where discord_id = 'd-1'`)
     expect(await deleteRoomAccount({ ...WHO, person: 'u-1' }, deps())).toBeNull()
     expect(calls).toContain('forget g-shared u-1')
-    expect(calls.slice(-2)).toEqual(['wipe u-1 as u-1', 'retire d-1'])
+    expect(calls.at(-1)).toBe('wipe u-1 as u-1')
     expect(left('select * from person_ids')).toEqual([{ old_id: 'd-2', person_id: 'u-2' }])
     expect(left("select 1 from memberships where discord_id = 'u-1'")).toEqual([])
     // Feedback is kept by the name Discord gives them, whatever the rooms call them.
@@ -185,8 +182,7 @@ describe('deleteRoomAccount', () => {
           exportFor: async () => null,
           forget: async () => {
             throw error
-          },
-          retire: async () => undefined
+          }
         })
       })
     const refused = await deleteRoomAccount(WHO, refusing(new RoomRefusal('Not yours')))

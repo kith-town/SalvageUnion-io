@@ -31,19 +31,3 @@ export function renamed(dump: RoomDump, ids: ReadonlyMap<string, string>): RoomD
   )
   return { ...dump, tables }
 }
-
-/** Whether two dumps hold the same rows, in any order. */
-export function sameRoom(a: RoomDump, b: RoomDump): boolean {
-  const plain = (dump: RoomDump) =>
-    JSON.stringify([
-      dump.schema,
-      Object.entries(dump.sequences ?? {}).sort(),
-      Object.entries(dump.tables)
-        .map(([table, rows]) => [
-          table,
-          rows.map(row => JSON.stringify(Object.entries(row).sort())).sort()
-        ])
-        .sort()
-    ])
-  return plain(a) === plain(b)
-}

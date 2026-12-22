@@ -6,30 +6,24 @@
  *     old rows deleted (`sweepFeedback`); and hand-overs still to be handed back
  *     on Kith.town (`payHandBacks`).
  *   - `BACKUP_CRON`, daily: every room's storage into R2 (`backUpRooms`).
- *   - `OLD_ROOMS_CRON`, every minute: the rooms from before people were named by
- *     account id checked or cleared, when asked for (`runOldRooms`).
  *
  * A failure throws, so it reaches Workers Issues as the run's exception: for
  * feedback, notes GitHub refused, or one it filed that could not be marked filed.
  */
 
 import type { KithBinding } from 'kithtown/client'
-import { accountRooms, backupRooms, gameRoom } from './roomStubs'
+import { backupRooms, gameRoom } from './roomStubs'
 import type { ArchiveBucket, BackupRooms } from './shared/backups'
 import { backUpRooms } from './shared/backups'
 import type { SharedDb } from './shared/db'
 import { sweepFeedback } from './shared/feedback'
 import { payHandBacks } from './shared/kithHandBack'
-import { runOldRooms } from './shared/oldRooms'
 
 /** Twenty-three minutes past every hour. */
 export const FEEDBACK_CRON = '23 * * * *'
 
 /** 04:43 UTC every day, the quietest hour. */
 export const BACKUP_CRON = '43 4 * * *'
-
-/** Every minute. */
-export const OLD_ROOMS_CRON = '* * * * *'
 
 export type CronEnv = {
   SHARED?: SharedDb
@@ -69,18 +63,6 @@ export async function runCron(
   if (cron === BACKUP_CRON) {
     if (!env.ARCHIVE) throw new Error('cron: no archive bucket bound for the room backup')
     await backUpRooms(env.SHARED, env.ARCHIVE, rooms(), now)
-    return
-  }
-  if (cron === OLD_ROOMS_CRON) {
-    // A Preview has no archive to compare with, and runs no crons.
-    if (!env.ARCHIVE) return
-    const report = await runOldRooms({
-      db: env.SHARED,
-      archive: env.ARCHIVE,
-      rooms: accountRooms()
-    })
-    if (report?.ok === false)
-      throw new Error(`old rooms: ${report.problems.length} kept (person_move.report)`)
     return
   }
   throw new Error(`cron: no job for "${cron}"`)

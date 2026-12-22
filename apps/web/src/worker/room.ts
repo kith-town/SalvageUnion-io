@@ -83,11 +83,6 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
     this.published()
   }
 
-  /** Empty a player's room from before they were named by account id (`./shared/oldRooms.ts`). */
-  retire(): Promise<void> {
-    return this.wipe()
-  }
-
   protected abstract readonly publisher: RoomPublisher
 
   /** Write every row this room publishes to the shared database now, before a call answers. */
