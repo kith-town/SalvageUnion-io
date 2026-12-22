@@ -758,7 +758,7 @@ describe('Discord channels (play.md §9)', () => {
   })
 
   test('the channel control: Discord channel, the channel by name, else whose it is', () => {
-    const game = { kind: 'game' as const, gameName: 'Rust Belt Run' }
+    const game = { kind: 'game' as const, gameId: 'g1', gameName: 'Rust Belt Run' }
     const named = { channelId: 'c1', channelName: 'salvage-run', boundAt: 1 }
     expect(channelButtonLabel(game, null)).toBe('Discord channel')
     expect(channelButtonLabel(game, named)).toBe('#salvage-run')

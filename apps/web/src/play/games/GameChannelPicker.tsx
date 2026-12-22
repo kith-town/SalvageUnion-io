@@ -1,18 +1,20 @@
 /**
- * Bind a Game's channel from its page, with no command run (ADR-068 §6): the
- * servers the bot is in that the viewer is in, and their
+ * Bind a Game's channel from its page or from Play, with no command run
+ * (ADR-068 §6): the servers the bot is in that the viewer is in, and their
  * text channels by category (`channelBindings.places`). The Worker binds only
  * a channel the bot still says is theirs, with its category and server, as
- * `/su bind` would. Mounted only while the channel dialog is open, since each
- * read asks Discord.
+ * `/su bind` would. Each read asks Discord about every server, and Discord
+ * limits how often: so it is asked once when the channel dialog opens, and
+ * again only on a press, never as the Game changes (`useGamesQuery`).
  */
 
 import type { CSSProperties } from 'react'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Button, Pending, Select, tokens } from '../../components/index'
-import { useServerAction } from '../../lib/connection/useServerAction'
+import { failureMessage, useServerAction } from '../../lib/connection/useServerAction'
 import { channelPickCopy } from '../../messages/play-channel'
-import { useGamesCall, useGamesQuery } from '../../replica/roomCalls'
+import type { GameCallResult } from '../../replica/roomCalls'
+import { RoomUnreachable, roomCall, useGamesCall } from '../../replica/roomCalls'
 
 const ROW = {
   alignItems: 'center',
@@ -23,15 +25,44 @@ const ROW = {
 
 const NOTE = { color: tokens.color.ink75, margin: 0 } satisfies CSSProperties
 
+type Places = GameCallResult<'channelBindings.places'>
+
 export function GameChannelPicker({ gameId }: { gameId: string }) {
-  const places = useGamesQuery('channelBindings.places', {})
+  const [places, setPlaces] = useState<Places | 'asking' | { failed: string }>('asking')
+  const ask = useCallback(() => {
+    setPlaces('asking')
+    void roomCall('channelBindings.places', {}).then(setPlaces, (error: unknown) =>
+      setPlaces({
+        // The player's own connection is no defect to report.
+        failed:
+          error instanceof RoomUnreachable
+            ? channelPickCopy('channelsDidNotLoad')
+            : failureMessage(error, channelPickCopy('channelsDidNotLoad'))
+      })
+    )
+  }, [])
+  useEffect(ask, [ask])
   const bind = useServerAction(useGamesCall('channelBindings.bindPicked'), {
     failure: channelPickCopy('bindPickedDidNotLand'),
     toastId: 'game-channel-pick'
   })
   const [picked, setPicked] = useState('')
-  if (places === undefined) return <Pending label={channelPickCopy('yourChannels')} />
-  if (places.servers.length === 0) return <p style={NOTE}>{channelPickCopy('noChannelToPick')}</p>
+  const lookAgain = (
+    <Button variant="ghost" size="compact" onClick={ask}>
+      {channelPickCopy('lookAgain')}
+    </Button>
+  )
+  if (places === 'asking') return <Pending label={channelPickCopy('yourChannels')} />
+  if ('failed' in places || places.servers.length === 0) {
+    return (
+      <div style={ROW}>
+        <p style={NOTE}>
+          {'failed' in places ? places.failed : channelPickCopy('noChannelToPick')}
+        </p>
+        {lookAgain}
+      </div>
+    )
+  }
   return (
     <>
       <p style={NOTE}>{channelPickCopy('orPickOneHere')}</p>
@@ -61,6 +92,7 @@ export function GameChannelPicker({ gameId }: { gameId: string }) {
         >
           {channelPickCopy('bindThisChannel')}
         </Button>
+        {lookAgain}
       </div>
     </>
   )
