@@ -69,22 +69,26 @@ beforeEach(() => {
   setQueryAnswers({})
 })
 
+/** The seals on show: an unpicked one holds its room, undrawn. */
+const drawnSeals = () =>
+  screen.queryAllByText('Selected').filter(seal => !seal.closest('[aria-hidden]'))
+
 describe('the template step', () => {
   test('is one choice: a radio group, the pick ringed and sealed "Selected"', async () => {
     await renderDesigner()
     expect(screen.getByRole('radiogroup', { name: 'Template' })).toBeTruthy()
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
-    expect(screen.queryByText('Selected')).toBeNull()
+    expect(drawnSeals()).toHaveLength(0)
     await pick('Start from Veteran')
     expect(
       screen.getByRole('radio', { name: 'Start from Veteran' }).getAttribute('aria-checked')
     ).toBe('true')
-    expect(screen.getAllByText('Selected')).toHaveLength(1)
+    expect(drawnSeals()).toHaveLength(1)
     await pick('Start blank')
     expect(screen.getByRole('radio', { name: 'Start blank' }).getAttribute('aria-checked')).toBe(
       'true'
     )
-    expect(screen.getAllByText('Selected')).toHaveLength(1)
+    expect(drawnSeals()).toHaveLength(1)
   })
 
   test('Next waits for a template or a blank start', async () => {

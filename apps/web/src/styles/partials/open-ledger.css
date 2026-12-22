@@ -204,6 +204,14 @@
   margin-left: auto;
 }
 
+/* On a phone they wrap inside the line rather than run over the next cell. */
+@media not (width >= 40rem) {
+  .su-open__controls {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+  }
+}
+
 .su-open__row > td {
   color: var(--color-ink);
   font-family: var(--font-cond);

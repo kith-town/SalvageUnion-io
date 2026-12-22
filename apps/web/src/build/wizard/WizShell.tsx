@@ -39,6 +39,7 @@ import { useWizTaught, WizTaughtContext } from './wizTaught.model'
 import '../../styles/build/wizard.css'
 import { cn } from '../../lib/cn'
 import { buildWizardCopy } from '../../messages/build-wizard'
+import { setTableStripFoot } from '../../play/tableStripSlot.model'
 import { useStepFocus } from './useStepFocus'
 
 /**
@@ -564,6 +565,8 @@ export function WizShell({
               reach as the step scrolls. On a phone it is one line: one
               budget, the ⋯ menu and the Next filling the rest. */}
           <footer className="su-wiz-footer" data-print="hide">
+            {/* The table's strip stands on this bar, over the step (`TableNotices`). */}
+            <div className="su-wiz-footer__strip" ref={setTableStripFoot} />
             {/* What the step still asks for, or offers further down, said
                 where the Next is: a press scrolls to it. */}
             {(prompt ?? footerNote) && promptShows({ key: promptKey, used, inView }) && (

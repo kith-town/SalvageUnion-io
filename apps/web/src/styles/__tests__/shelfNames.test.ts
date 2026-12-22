@@ -46,7 +46,7 @@ describe('a shelf never runs wider than its frame', () => {
     expect(
       rules('.su-shelf-ledger').some(rule => rule.includes('container-type: inline-size'))
     ).toBe(true)
-    const narrow = css.slice(css.indexOf('@container not (width >= 48rem)'))
+    const narrow = css.slice(css.indexOf('@container not (width >= 56rem)'))
     expect(narrow.slice(0, narrow.indexOf('}'))).toContain('[data-spare]')
     expect(narrow.slice(0, narrow.indexOf('}'))).toContain('display: none')
   })

@@ -19,6 +19,10 @@ const hauler = () => {
   return found
 }
 
+/** The seals on show: an unpicked one holds its room, undrawn. */
+const drawnSeals = () =>
+  screen.queryAllByText('Selected').filter(seal => !seal.closest('[aria-hidden]'))
+
 describe('a selected Card (level 1)', () => {
   test('wears the ring and the "Selected" seal by default', () => {
     const { container } = render(
@@ -47,7 +51,7 @@ describe('a selected Card (level 1)', () => {
         onCardClick={() => {}}
       />
     )
-    expect(screen.queryByText('Selected')).toBeNull()
+    expect(drawnSeals()).toHaveLength(0)
     expect(container.querySelector<HTMLElement>('.su-ec-frame')?.style.boxShadow).toBe('')
   })
 })
@@ -58,7 +62,7 @@ describe('a chosen Mini (level 2)', () => {
     expect(container.querySelector<HTMLElement>('.su-entity-mini__pill')?.style.boxShadow).toBe(
       RING
     )
-    expect(screen.queryByText('Selected')).toBeNull()
+    expect(drawnSeals()).toHaveLength(0)
   })
 })
 

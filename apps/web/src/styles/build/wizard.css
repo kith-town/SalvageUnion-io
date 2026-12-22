@@ -237,6 +237,12 @@
   margin-inline: calc(-1 * var(--space-20));
 }
 
+.su-wiz-footer__strip {
+  bottom: 100%;
+  inset-inline: 0;
+  position: absolute;
+}
+
 .su-wiz-pill {
   align-items: center;
   flex-flow: row wrap;
@@ -360,13 +366,10 @@
     width: auto;
   }
 
-  /* From sm the ⋯ menu shows only when it holds the off-rules escape. */
-  .su-wiz-pill-more {
-    display: none;
-  }
-
-  .su-wiz-pill-more--escape {
-    display: flex;
+  /* From sm the ⋯ menu shows only when it holds the off-rules escape; its
+     place is kept, so Back and Cancel hold still as a step is met. */
+  .su-wiz-pill-more:not(.su-wiz-pill-more--escape) {
+    visibility: hidden;
   }
 
   .su-wiz-pill-nav {

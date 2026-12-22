@@ -92,7 +92,7 @@ export function TitledBox({
           top={top}
           // Select mode's seal, on the band's right as a selected Compact's (R15).
           affordance={
-            affordance ?? (select?.selected ? <SelectedSeal word={select.seal} /> : undefined)
+            affordance ?? (select && <SelectedSeal word={select.seal} shown={select.selected} />)
           }
         />
       }

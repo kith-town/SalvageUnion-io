@@ -699,6 +699,12 @@
   white-space: normal;
 }
 
+/* A cell that names a Game (or a unit) keeps room for its words, so a name
+   wraps between them and never inside one. */
+.su-shelf-ledger .su-ledger__table td[data-kind='text']:has(.su-inline-ref) {
+  min-width: 7rem;
+}
+
 /* A pilot's mech under its name, where the Mech column is hidden: a phone. */
 .su-shelf-ledger__flown {
   display: none;
@@ -718,8 +724,18 @@
     width: auto;
   }
 
+  .su-shelf-ledger .su-ledger__table td[data-kind='text']:has(.su-inline-ref) {
+    min-width: 0;
+  }
+
   .su-shelf-ledger__flown {
     display: inline;
+  }
+
+  /* A door and its ⋯ stack before a long door runs them past the frame. */
+  .su-shelf-ledger .su-ledger__trailing-line {
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   /* A column's stamp keeps its caret only while the shelf sorts by it: the
@@ -729,14 +745,24 @@
   }
 }
 
-/* A shelf of many figures (Mechs) sets its cells closer, and under 48rem
+/* The narrowest phones (and a desktop zoomed to 400%): the shelf's word column
+   goes, so every line's door, its ⋯ and the make stay in reach. */
+@media not (width >= 22.5625rem) {
+  /* design-tokens-ignore(raw-breakpoint): the smallest phones, where a 360px fit gives out */
+  .su-shelf-ledger .su-ledger__table :is(th, td)[data-kind='text'] {
+    display: none;
+  }
+}
+
+/* A shelf of many figures (Mechs) sets its cells closer, and under 56rem
    spares the columns marked for it, so its make and each line's menu stay
    inside the frame. */
 .su-shelf-ledger .su-ledger__table:has([data-spare]) tr > :is(th, td):not(:first-child) {
   padding-inline: var(--space-4);
 }
 
-@container not (width >= 48rem) {
+@container not (width >= 56rem) {
+  /* design-tokens-ignore(raw-breakpoint): the figures' own fit, not a page's */
   .su-shelf-ledger .su-ledger__table :is(th, td)[data-spare] {
     display: none;
   }
@@ -844,6 +870,32 @@
 .su-ledger__table .su-ledger__sizer > tr > * > * {
   height: 0;
   overflow: hidden;
+}
+
+/* A picker whose rows may come to say why they cannot be picked (`PickList`'s
+   `whys`): its hidden rows hold the name column wide enough for a name and its
+   reason, up to what the frame has room for; a longer pair takes two lines. A
+   phone's columns never moved, so it draws none. */
+.su-ledger__table:has(> .su-ledger__sizer .su-ledger__why) .su-ledger__name-line {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+
+.su-ledger__table .su-ledger__sizer > tr > th > .su-ledger__name-line:has(.su-ledger__why) {
+  max-width: 10rem;
+}
+
+@container (width >= 40rem) {
+  .su-ledger__table .su-ledger__sizer > tr > th > .su-ledger__name-line:has(.su-ledger__why) {
+    flex-wrap: nowrap;
+    max-width: 16.75rem;
+  }
+}
+
+@media not (width >= 40rem) {
+  .su-ledger__sizer:has(.su-ledger__why) {
+    display: none;
+  }
 }
 
 /* A phone's list with no phone column draws its rows as blocks: there are no

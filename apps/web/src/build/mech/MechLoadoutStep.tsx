@@ -178,6 +178,7 @@ export function MechLoadoutStep({
             under={item => chosenChips(item, choices?.[getEntitySlug(item)])}
             disabled={item => blocked(kind, item)}
             why={item => limit(kind, item)}
+            whys={[mechCopy('tooFewSlots'), mechCopy('tooLittleScrap')]}
             detail={item => card(kind, item, true)}
             foot={{
               cite: cites[kind],

@@ -149,11 +149,11 @@ export function Compact({
     mode.kind === 'select' && mode.role === 'toggle' ? (
       // A toggle's control is a real checkbox; the seal still marks the pick.
       <>
-        {selected && <SelectedSeal word={mode.seal} />}
+        <SelectedSeal word={mode.seal} shown={selected} />
         <SelectCheck mode={mode} label={mode.label ?? title} accent={paint.color} />
       </>
-    ) : selected ? (
-      <SelectedSeal word={mode.seal} />
+    ) : mode.kind === 'select' ? (
+      <SelectedSeal word={mode.seal} shown={selected} />
     ) : undefined
   const note = omit.includes('kind') ? undefined : model.kind.note
   // The model's own labels (a unit's note, the HOMEBREW stamp): `CardLabels`

@@ -368,7 +368,7 @@ function ReferenceEntityCardInner({
   // band's right (EDL Modes, R15): nothing rides the frame or sits under it.
   const slots = cardStripSlots({ controls, status, subject: entityName })
   // A selected Card always wears the "Selected" seal. A Mini (level 2) is ring only.
-  const seal = selected ? <SelectedSeal /> : undefined
+  const seal = selected === undefined ? undefined : <SelectedSeal shown={selected} />
 
   // A card met inside another names its own Page: its name links (`CardTitleLink`).
   const interactive = !!(onCardClick || selectable || selectionRole)
