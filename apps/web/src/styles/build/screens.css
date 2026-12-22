@@ -130,8 +130,12 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)) {
   scroll-padding-bottom: var(--su-table-notices-h, 0px);
 }
 
-html:has(.su-table-notices[data-at-foot]:not(:empty)) body {
-  padding-bottom: var(--su-table-notices-h, 0px);
+/* Inside the screen-tall shell, so a short page still fits its screen. */
+@media screen {
+  html:has(.su-table-notices[data-at-foot]:not(:empty)) :is(st-page, .su-activity-shell) {
+    box-sizing: border-box;
+    padding-bottom: var(--su-table-notices-h, 0px);
+  }
 }
 
 /* On a wizard's action bar (`WizShell`), which places it: a long list opened scrolls. */
