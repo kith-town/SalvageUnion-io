@@ -1,22 +1,19 @@
 import { describe, expect, it } from 'bun:test'
-import { join } from 'node:path'
 import { BACKUP_CRON, FEEDBACK_CRON, runCron } from '../crons'
 import type { Env } from '../env'
 import { testDb } from '../shared/__tests__/d1'
 import { acceptFeedback } from '../shared/feedback'
 import { worker } from './worker'
+import { workerFor } from './workerConfig'
 
 /** The Worker's Cron Triggers: the hourly feedback sweep and the nightly backup. */
 
-const WRANGLER = (
-  (await import(join(import.meta.dir, '../../../wrangler.jsonc'))) as {
-    default: { triggers: { crons: string[] } }
-  }
-).default
-
 describe('the Cron Triggers', () => {
-  it('are the two wrangler.jsonc schedules', () => {
-    expect(WRANGLER.triggers.crons).toEqual([FEEDBACK_CRON, BACKUP_CRON])
+  it('are the two cloudflare.config.ts schedules', () => {
+    expect(workerFor('production').triggers.map(t => t.schedule)).toEqual([
+      FEEDBACK_CRON,
+      BACKUP_CRON
+    ])
   })
 
   it('run through the Worker, and an unknown schedule throws there too', async () => {

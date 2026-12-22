@@ -7,17 +7,17 @@
   "scripts": {
     "dev": "ref-generate && VITE_TEST_AUTH=true astro dev",
     "typecheck": "tsc -b",
-    "build": "bun astro/build/genNavCatalog.ts && bun --bun astro build",
+    "build": "bun astro/build/genNavCatalog.ts && astro build",
     "brand": "bun scripts/brand/build.ts",
     "brand:discord": "bun scripts/brand/build.ts --upload-discord",
     "brand:screenshots": "bun scripts/brand/screenshots.ts",
-    "preview": "wrangler dev",
+    "preview": "astro preview",
     "test": "bun test --parallel=4 --no-isolate",
     "test:workerd": "vitest run",
     "e2e": "playwright test",
     "check:examples": "bun astro/build/checkPageExamples.ts",
-    "deploy": "wrangler deploy",
-    "worker:bundle": "wrangler deploy --dry-run"
+    "deploy": "cf deploy --prebuilt",
+    "worker:bundle": "cf deploy --prebuilt --dry-run"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
@@ -41,9 +41,9 @@
     "zustand": "5.0.15"
   },
   "devDependencies": {
-    "@astrojs/cloudflare": "14.4.2",
-    "@astrojs/react": "7.1.1",
-    "@cloudflare/vitest-plugin": "1.4.6",
+    "@astrojs/cloudflare": "15.0.0",
+    "@astrojs/react": "7.1.10",
+    "@cloudflare/vitest-plugin": "1.11.3",
     "@happy-dom/global-registrator": "21.0.4",
     "@lit-labs/ssr": "4.1.0",
     "@testing-library/dom": "10.4.1",
@@ -51,7 +51,7 @@
     "@testing-library/react": "16.3.2",
     "@types/qrcode": "1.5.6",
     "@vitejs/plugin-react": "6.1.2",
-    "astro": "7.4.10",
+    "astro": "7.5.2",
     "gates": "workspace:*",
     "sharp": "catalog:",
     "vite": "8.3.8",

@@ -1,8 +1,8 @@
 /**
  * salvageunion.io on Workers Static Assets (ADR-033): the one Worker for the
- * whole app, `wrangler.jsonc`'s `main`. Every reference page is pre-rendered,
+ * whole app, `cloudflare.config.ts`'s `entrypoint`. Every reference page is pre-rendered,
  * so the script runs only for the requests no file matches, and for
- * everything under `/build` and `/play` (`run_worker_first`). Astro answers
+ * everything under `/build` and `/play` (`runWorkerFirst`). Astro answers
  * them, through the Cloudflare adapter, from the Worker's routes
  * (`routes.ts`); this module adds what a Worker exports beside its `fetch`:
  * the rooms, the bot's gateway and the Cron Triggers.
@@ -16,8 +16,11 @@ import { runCron } from './crons'
 import type { Env } from './env'
 import { SERVE } from './routes'
 
+/** @public The bot's `SITE` binding names it. */
 export { BotGateway } from './botGateway'
+/** @public Kith's binding names it. */
 export { KithSite } from './kithSite'
+/** @public The rooms, which `cloudflare.config.ts` `exports`. */
 export { AccountRoom, GameRoom } from './rooms'
 
 /** @public Cloudflare Worker entrypoint — loaded by workerd, not imported. */

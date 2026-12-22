@@ -1,5 +1,5 @@
 /**
- * The site's root, which the Worker runs first (`wrangler.jsonc`,
+ * The site's root, which the Worker runs first (`cloudflare.config.ts`,
  * `RUN_WORKER_FIRST`) for the Discord Activity's launch. The portal's root URL
  * Mapping is this site's root, so the app and its calls reach the Worker by
  * their own paths through Discord's proxy, and Discord launches the Activity

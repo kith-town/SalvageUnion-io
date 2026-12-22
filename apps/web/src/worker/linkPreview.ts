@@ -74,7 +74,7 @@ export type PreviewEnv = {
   CF_ACCOUNT_ID?: string
   /** An API token with Browser Rendering edit permission. */
   BROWSER_RENDERING_TOKEN?: string
-  /** Caps fresh renders per Cloudflare location (`ratelimits` in wrangler.jsonc). */
+  /** Caps fresh renders per Cloudflare location (`OG_RENDER_LIMIT` in cloudflare.config.ts). */
   OG_RENDER_LIMIT?: RenderLimit
 }
 

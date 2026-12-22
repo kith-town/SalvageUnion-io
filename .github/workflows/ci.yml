@@ -201,14 +201,14 @@ jobs:
   # The build jobs need only `changes`: they take no artifact from the check
   # jobs, and `CI Success` already fails on any of them.
   # The site's one build (`bun run build`: the reference pages, then the app into
-  # `dist/build/`, ADR-050), then both apps' PR-blocking browser tiers against
-  # it, served by this PR's own Worker under `wrangler dev`, its rooms and
+  # its `build/`, ADR-050), then both apps' PR-blocking browser tiers against
+  # it, served by this PR's own Worker under `astro preview`, its rooms and
   # shared database local to the runner: a PR gate makes no production calls.
   #
   # The build carries the test sign-in seam (`test-auth`), so Play's signed-in
   # flows gate merges (#1632). That ships nothing: deploy.yml builds its
   # own from the merged commit (tools/workers-builds.ts, ADR-033 §4), never
-  # this `dist`, and the seam's server half is only this
+  # this build, and the seam's server half is only this
   # runner's `.dev.vars`. The seam renders nothing, so the
   # signed-out scans see the UI players get; the bundle budgets carry its few
   # hundred bytes inside their ~20% headroom.
@@ -237,9 +237,9 @@ jobs:
       - name: Check printed examples against the built site
         run: bun --filter web check:examples
 
-      # The build emits the assets; this bundles the Worker `main` that ships.
-      - name: Bundle the Worker that actually deploys
-        run: bun --filter web worker:bundle --outdir /tmp/web-worker
+      # What a deploy would send, checked without sending it.
+      - name: Check the Worker that the build made
+        run: bun --filter web worker:bundle
 
       - name: Set up Playwright
         uses: alxjrvs/ci/playwright@v1
@@ -277,7 +277,7 @@ jobs:
           path: apps/web/playwright-report/
           retention-days: 7
 
-  # The Worker-only app has no build but wrangler's bundle, which is what
+  # The Worker-only app has no build but cf's bundle, which is what
   # deploys; its typecheck already runs in static-checks.
   bundle-workers:
     needs: [changes]
@@ -302,7 +302,9 @@ jobs:
       - name: Bundle the Worker that actually deploys
         env:
           APP: ${{ matrix.app }}
-        run: bun --filter "$APP" worker:bundle --outdir "/tmp/$APP-worker"
+        run: |
+          bun --filter "$APP" build
+          bun --filter "$APP" worker:bundle
 
   # ---------------------------------------------------------------------------
   # Every PR into `main` releases (release.yml), so it must bump the root

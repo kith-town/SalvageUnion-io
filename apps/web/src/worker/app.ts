@@ -2,7 +2,7 @@
  * The app under `/build`, and Play at `/play` (ADR-062), as the one Worker
  * (`index.ts`) answers them.
  *
- * `wrangler.jsonc`'s `run_worker_first` sends `/build`, `/play` and everything
+ * `cloudflare.config.ts`'s `runWorkerFirst` sends `/build`, `/play` and everything
  * under them to the Worker before Static Assets looks (`RUN_WORKER_FIRST`,
  * which the routing test holds equal), so no file there is served before these
  * rules read it. The binding is the site's own, `not_found_handling: none`;
@@ -60,7 +60,7 @@ import { frontDoorShell } from './publicPages'
 import { applyMeta, hideUnionBar, markUnionRoute } from './shellMeta'
 
 /**
- * `wrangler.jsonc`'s `run_worker_first`. A positive list only: a negative
+ * `cloudflare.config.ts`'s `runWorkerFirst`. A positive list only: a negative
  * pattern sends its matches straight to the assets, and `true` would run the
  * script for every SRD page.
  */

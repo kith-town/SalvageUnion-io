@@ -8,7 +8,7 @@ rather than a config gap. The commands are trivial; the traps are not.
 
 ## Local and agent backends
 
-`bun run dev` runs the site Worker under `wrangler dev` beside `astro dev`
+`bun run dev` runs the site Worker inside `astro dev`
 (`apps/web/astro/build/devWorker.ts`), rooms, shared database and the test
 sign-in included. There is no setup. To sign in, run
 `await __appTestSignIn('<any email>', '<8+ char password>')` in the browser
@@ -63,10 +63,10 @@ deploys, or the site's deploy fails on a missing entrypoint.
 
 Staging's bot holds no `DISCORD_TOKEN`. Its one secret is the webhook of the
 Kith.town server's Staging channel ("Staging sites"), so nothing on staging can
-post anywhere else. From `apps/discord-bot`, the URL on the clipboard:
+post anywhere else. With the URL on the clipboard:
 
 ```bash
-pbpaste | bunx wrangler secret put DISCORD_WEBHOOK_URL --env staging
+pbpaste | bunx cf workers secrets update DISCORD_WEBHOOK_URL --worker su-discord-bot-staging --type secret_text
 ```
 
 ## 3. Verify sign-in without signing in

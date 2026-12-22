@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import botConfig from '../../apps/discord-bot/cloudflare.config'
+import webConfig from '../../apps/web/cloudflare.config'
 import type { Shell } from '../workers-builds'
-import { cli, DATABASE_IDS, SHELL } from '../workers-builds'
+import { cli, PRESET, SHELL } from '../workers-builds'
 
 type Call = { cmd: string; cwd?: string; env?: Record<string, string | undefined> }
 
@@ -105,9 +107,10 @@ describe('the commands', () => {
     expect(cli(['build'], {}, fakeShell().sh)).toBe(1)
   })
 
+  const SQL = readFileSync(join(import.meta.dir, '../../apps/web/staging.sql'), 'utf8')
   const built = (name: string) => ({
-    'wrangler.json': JSON.stringify({ name }),
-    'staging.sql': readFileSync(join(import.meta.dir, '../../apps/web/staging.sql'), 'utf8')
+    'worker.config.json': JSON.stringify({ name }),
+    'staging.sql': SQL
   })
 
   it('deploys main: migrations, the Worker, then the smoke list', () => {
@@ -115,15 +118,27 @@ describe('the commands', () => {
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran()).toEqual([
       'bunx cf d1 migrations apply 10bc74c2-6953-42f3-875b-71dd62f54856 --dir migrations',
-      'bunx wrangler deploy',
+      'bunx cf deploy --prebuilt --force',
       'bash tools/smoke-production.sh --settle 30'
     ])
   })
 
-  it('migrates the databases the Worker binds, from its folder', () => {
-    const config = readFileSync(join(import.meta.dir, '../../apps/web/wrangler.jsonc'), 'utf8')
-    const bound = config.matchAll(/"database_name": "([^"]+)",\s*"database_id": "([^"]+)"/g)
-    expect(Object.fromEntries([...bound].map(m => [m[1], m[2]]))).toEqual(DATABASE_IDS)
+  it('checks each build for the Worker its mode makes, and migrates the database that binds', () => {
+    const { site, bot } = PRESET
+    const worker = (config: typeof webConfig | typeof botConfig, mode: string) =>
+      config({ mode, isPreview: false }).worker
+    for (const [mode, siteName, botName, database] of [
+      ['production', site.worker, bot.worker, site.database.production],
+      ['staging', site.staging.worker, bot.stagingWorker, site.database.staging]
+    ] as const) {
+      expect(worker(webConfig, mode).name).toBe(siteName)
+      expect(worker(botConfig, mode).name).toBe(botName)
+      expect(worker(webConfig, mode).env).toMatchObject({ SHARED: { id: database } })
+    }
+    expect(() => worker(botConfig, 'stagin')).toThrow("'stagin' is no mode of ours")
+  })
+
+  it('migrates from the site’s folder', () => {
     const { sh, calls } = fakeShell({}, built('su-srd'))
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(calls[0]?.cwd).toEndWith('apps/web')
@@ -134,12 +149,10 @@ describe('the commands', () => {
     const { sh, ran } = fakeShell({}, built('su-srd-staging'))
     expect(cli(['deploy'], env, sh)).toBe(0)
     expect(ran()).toEqual([
-      'bunx wrangler d1 execute su-shared-staging --remote --yes --env staging --command DROP TRIGGER IF EXISTS staging_game;',
+      'bunx cf d1 query 22c65062-40d5-4af8-9c81-c3ab6a6132e1 --sql=DROP TRIGGER IF EXISTS staging_game;',
       'bunx cf d1 migrations apply 22c65062-40d5-4af8-9c81-c3ab6a6132e1 --dir migrations',
-      expect.stringMatching(
-        /^bunx wrangler d1 execute su-shared-staging .* --file .*apps\/web\/staging\.sql$/
-      ),
-      'bunx wrangler deploy --env staging'
+      `bunx cf d1 query 22c65062-40d5-4af8-9c81-c3ab6a6132e1 --sql=${SQL}`,
+      'bunx cf deploy --prebuilt --force'
     ])
     const wrong = fakeShell({}, built('su-srd'))
     expect(cli(['deploy'], env, wrong.sh)).toBe(1)
@@ -147,24 +160,26 @@ describe('the commands', () => {
   })
 
   it('a staging bot needs no token and registers no commands: they are the live bot’s', () => {
-    const { sh, ran } = fakeShell()
+    const { sh, ran } = fakeShell({}, built('su-discord-bot-staging'))
     expect(cli(['deploy-bot'], { WORKERS_CI_BRANCH: 'main', TARGET: 'staging' }, sh)).toBe(0)
-    expect(ran()).toEqual(['bunx wrangler deploy --env staging'])
+    expect(ran()).toEqual(['bunx cf build --mode staging', 'bunx cf deploy --prebuilt --force'])
   })
 
   it('deploys the bot, then its slash commands under its public application id', () => {
-    const { sh, calls, ran } = fakeShell(
-      {},
-      { 'wrangler.jsonc': '"DISCORD_APPLICATION_ID": "123"' }
-    )
+    const { sh, calls, ran } = fakeShell({}, built('su-discord-bot'))
     expect(cli(['deploy-bot'], { WORKERS_CI_BRANCH: 'main', DISCORD_TOKEN: 't' }, sh)).toBe(0)
-    expect(ran()).toEqual(['bunx wrangler deploy', 'bun run deploy-commands:global'])
-    expect(calls[1]?.env).toEqual({ DISCORD_CLIENT_ID: '123' })
+    expect(ran()).toEqual([
+      'bunx cf build --mode production',
+      'bunx cf deploy --prebuilt --force',
+      'bun run deploy-commands:global'
+    ])
+    expect(calls[2]?.env).toEqual({ DISCORD_CLIENT_ID: '1442878052823470172' })
   })
 
-  it('stops the bot when its config names no application', () => {
-    const { sh } = fakeShell({}, { 'wrangler.jsonc': '{}' })
+  it('refuses to ship a bot built for staging to production', () => {
+    const { sh, ran } = fakeShell({}, built('su-discord-bot-staging'))
     expect(cli(['deploy-bot'], { WORKERS_CI_BRANCH: 'main', DISCORD_TOKEN: 't' }, sh)).toBe(1)
+    expect(ran()).toEqual(['bunx cf build --mode production'])
   })
 })
 

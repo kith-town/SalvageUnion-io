@@ -2,14 +2,20 @@ import { describe, expect, test } from 'bun:test'
 import { buildBaseStylesheet, emitBaseStylesheet } from '../baseStylesheet'
 
 describe('the base stylesheet', () => {
-  test('builds one hashed stylesheet under /assets/, naming no font file', async () => {
+  test('builds one hashed stylesheet under /assets/, with no face but the Google button’s', async () => {
     const base = await buildBaseStylesheet()
     expect(base.href).toMatch(/^\/assets\/base-[\w-]+\.css$/)
     const css = String(base.files.find(file => `/${file.fileName}` === base.href)?.source)
-    // The package entry's layers; the faces are each document's (`Fonts.astro`).
+    // The package entry's layers; the site's faces are each document's (`Fonts.astro`).
     expect(css).toContain('@layer su-reset')
-    expect(css).not.toContain('@font-face')
-    expect(base.files.map(file => file.fileName)).toEqual([base.href.slice(1)])
+    // The kit's "Sign in with Google" button brings Google's own letters, served from
+    // here (the CSP's `font-src 'self'`), never inlined.
+    expect(css.match(/@font-face\{font-family:[^;]+/g)).toEqual([
+      '@font-face{font-family:Google Sans Button'
+    ])
+    const fonts = base.files.map(file => file.fileName).filter(name => name !== base.href.slice(1))
+    expect(fonts).toEqual([expect.stringMatching(/^assets\/google-sans-[\w-]+\.woff2$/)])
+    expect(css).toContain(`url(/${fonts[0]})`)
   }, 30_000)
 
   test('is built once per process', () => {

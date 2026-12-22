@@ -6,11 +6,11 @@
 
 # Bun's lockfile: change a package.json and run `bun install`.
 */bun.lock
-# `bun run check generated` (ref-generate, the router, wrangler types).
+# `bun run check generated` (ref-generate, the router).
 /packages/salvageunion-reference/schemas/*
 /packages/salvageunion-reference/lib/generated/*
 */routeTree.gen.ts
-*/worker-configuration.d.ts
 # Build output.
 */dist/*
+*/.cloudflare/*
 *.tsbuildinfo

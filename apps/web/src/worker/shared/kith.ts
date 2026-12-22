@@ -75,7 +75,7 @@ export type KithDeps = {
     act(actor: string, name: 'units', args: never): Promise<GameActAnswer<unknown>>
     renamed(name: string): Promise<void>
   }
-  /** Kith's gateway (`wrangler.jsonc` `KITH`); unbound, a Game plays on without Kith. */
+  /** Kith's gateway (`cloudflare.config.ts` `KITH`); unbound, a Game plays on without Kith. */
   kith: KithBinding | undefined
   /** The bot's relay, which says what channels the Mediator can see. */
   bot: BotRelay | undefined

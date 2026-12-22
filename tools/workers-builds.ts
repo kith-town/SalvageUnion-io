@@ -14,13 +14,13 @@
  *
  * - `build`: the site's one build. Its commit is `WORKERS_CI_COMMIT_SHA`. The
  *   changelog is `main`'s history (ADR-041), so a shallow clone is deepened first.
- * - `deploy` (`main`): the shared database's migrations (with cf), `wrangler
- *   deploy`, then the production smoke list. A failed smoke fails the build.
- * - `deploy-bot`: the bot's `wrangler deploy`, then its slash commands, with
+ * - `deploy` (`main`): the shared database's migrations, `cf deploy`
+ *   of that build, then the production smoke list. A failed smoke fails the build.
+ * - `deploy-bot`: the bot's `cf build` and `cf deploy`, then its slash commands, with
  *   `DISCORD_TOKEN` (`SU_DISCORD_TOKEN` in 1Password).
  *
- * With `TARGET=staging` each of them is for staging instead (`env.staging` in
- * the wrangler configs): its links name staging (`VITE_SITE_ORIGIN`), it talks
+ * With `TARGET=staging` each of them is for staging instead (`--mode staging`
+ * of each `cloudflare.config.ts`): its links name staging (`VITE_SITE_ORIGIN`), it talks
  * to staging.kith.town alone (`KITH_ORIGIN`), its own database is migrated and
  * then runs `apps/web/staging.sql`, and neither the smoke list (production's
  * addresses) nor the slash commands (the live bot's) run.
@@ -32,42 +32,25 @@
  */
 
 import { join, resolve } from 'node:path'
-import type { BuildEnv, Shell } from 'kithtown/gates/workers-builds'
+import type { BuildEnv, DeployPresetOptions, Shell } from 'kithtown/gates/workers-builds'
 import { deployPreset, nodeShell, targetOf, workersBuilds } from 'kithtown/gates/workers-builds'
+import { DISCORD_APPLICATION_ID } from '../apps/discord-bot/cloudflare.config'
+import { DATABASE } from '../apps/web/cloudflare.config'
 
 export type { Shell }
 
 const ROOT = resolve(import.meta.dir, '..')
-const BOT = join(ROOT, 'apps/discord-bot')
-
-/** The databases' ids in apps/web/wrangler.jsonc, production's and staging's: cf takes no names. */
-export const DATABASE_IDS: Readonly<Record<string, string>> = {
-  'su-shared': '10bc74c2-6953-42f3-875b-71dd62f54856',
-  'su-shared-staging': '22c65062-40d5-4af8-9c81-c3ab6a6132e1'
-}
-
-/**
- * Applies the migrations one database has not had, with cf, which acts on the live one unless
- * told `--local`. Forward only: the old Worker (and a rollback) runs on the new schema, and a
- * merged file is never edited (the `migrations` gate holds both).
- */
-function migrate(name: string, sh: Shell): void {
-  const id = DATABASE_IDS[name]
-  if (!id) throw new Error(`no database id for ${name}`)
-  sh.run(['bunx', 'cf', 'd1', 'migrations', 'apply', id, '--dir', 'migrations'], {
-    cwd: join(ROOT, 'apps/web')
-  })
-}
 
 /** The real one: processes run from the repo root. */
 export const SHELL: Shell = nodeShell(ROOT)
 
-const PRESET = {
+/** The kit's commands (`deployPreset`), from Salvage Union's settings. */
+export const PRESET = {
   root: ROOT,
+  cf: true,
   site: {
     dir: 'apps/web',
     worker: 'su-srd',
-    builtConfig: 'apps/web/dist/server/wrangler.json',
     commitVar: 'VITE_COMMIT_REF',
     // The changelog page is main's history (ADR-041): a shallow clone is deepened first.
     fullHistory: true,
@@ -76,9 +59,9 @@ const PRESET = {
     beforeBuild: (_env: BuildEnv, sh: Shell) =>
       sh.run(['bunx', 'playwright', 'install', 'chromium', '--only-shell']),
     database: {
-      production: 'su-shared',
-      staging: 'su-shared-staging',
-      migrate
+      // By id: cf takes no names.
+      production: DATABASE.production.id,
+      staging: DATABASE.staging.id
     },
     staging: {
       worker: 'su-srd-staging',
@@ -86,7 +69,6 @@ const PRESET = {
         KITH_ORIGIN: 'https://staging.kith.town',
         VITE_SITE_ORIGIN: 'https://staging.salvageunion.io'
       },
-      headers: 'apps/web/dist/client/_headers',
       sql: 'apps/web/staging.sql'
     },
     afterDeploy(env: BuildEnv, sh: Shell) {
@@ -101,15 +83,13 @@ const PRESET = {
     stagingWorker: 'su-discord-bot-staging',
     afterDeploy(env: BuildEnv, sh: Shell) {
       if (targetOf(env) === 'staging') return
-      // The application id is public, written once in the bot's wrangler.jsonc.
-      const id = sh
-        .file(join(BOT, 'wrangler.jsonc'))
-        .match(/"DISCORD_APPLICATION_ID":\s*"(\d+)"/)?.[1]
-      if (!id) throw new Error('no DISCORD_APPLICATION_ID in apps/discord-bot/wrangler.jsonc')
-      sh.run(['bun', 'run', 'deploy-commands:global'], { cwd: BOT, env: { DISCORD_CLIENT_ID: id } })
+      sh.run(['bun', 'run', 'deploy-commands:global'], {
+        cwd: join(ROOT, 'apps/discord-bot'),
+        env: { DISCORD_CLIENT_ID: DISCORD_APPLICATION_ID }
+      })
     }
   }
-}
+} satisfies DeployPresetOptions
 
 const commands = deployPreset(PRESET)
 const deployBot = commands['deploy-bot']

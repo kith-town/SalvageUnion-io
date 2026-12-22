@@ -34,13 +34,13 @@ declare module 'cloudflare:workers' {
     implements Rpc.WorkerEntrypointBranded
   {
     [Rpc.__WORKER_ENTRYPOINT_BRAND]: never
-    /** `props`: what the binding that called this entrypoint set (its `wrangler.jsonc`). */
+    /** `props`: what the binding that called this entrypoint set (its `cloudflare.config.ts`). */
     protected ctx: ExecutionContext & { readonly props: Props }
     protected env: Env
     constructor(ctx: ExecutionContext, env: Env)
   }
 
-  /** This Worker's own classes, by name (`exports` in `wrangler.jsonc`). */
+  /** This Worker's own classes, by name (`exports` in `cloudflare.config.ts`). */
   export const exports: Record<string, DurableObjectNamespace | undefined>
 
   /** The Worker's bindings, vars and secrets (`src/worker/env.ts` types them). */

@@ -5,20 +5,8 @@
  * Several committed files are machine output: the static-accessor block in
  * the reference package's `lib/index.ts` (`bun run build:package`; its
  * `schemas/` and `lib/generated/` are gitignored build output, not checked
- * here), the app's `src/routeTree.gen.ts`,
- * and the `worker-configuration.d.ts` that `wrangler types` writes for each of
- * the two Workers (`Env` from wrangler.jsonc, so a binding added there without
- * the types fails here). Each is regenerated here and then compared with what
- * is committed. A
- * stale one fails.
- *
- * The Worker files hold `Env` only (`--include-runtime=false`): the workerd
- * runtime globals come once from the `@cloudflare/workers-types` root
- * devDependency, listed in the bot's tsconfig `types`, instead
- * of a 16k-line copy per Worker. apps/web typechecks its Worker with the
- * DOM lib, which conflicts with that package, so its file is committed and
- * drift-checked but no tsconfig includes it; its `Env` stays hand-written. Bump it with `wrangler` — its peer range names the version
- * matching the workerd it bundles.
+ * here) and the app's `src/routeTree.gen.ts`. Each is regenerated here and
+ * then compared with what is committed. A stale one fails.
  *
  * ## Why one tool
  *
@@ -33,10 +21,7 @@
  *      reads another's output (the test pins the disjointness):
  *      - `bun run build` in packages/salvageunion-reference (every generator);
  *      - `bun apps/web/scripts/generate-route-tree.ts` — the router plugin's
- *        own generator with the Vite config's options, without a build;
- *      - `wrangler types --strict-vars=false --include-runtime=false` in
- *        each Worker app (not strict: the bot's tests sign with their own
- *        public key).
+ *        own generator with the Vite config's options, without a build.
  *   2. Fails on any tracked change OR untracked file under GENERATED_PATHS.
  *
  * It WRITES those files — that is how the diff is produced — so it must run
@@ -46,7 +31,7 @@
  *
  * Off CI, a generator is skipped when a hash of everything that can change its
  * output matches the hash recorded after its last run: its `inputs` (the
- * generator sources, the data, wrangler.jsonc, route files — whole directories
+ * generator sources, the data, route files — whole directories
  * where unsure), its own outputs (so a hand edit re-runs it), the lockfile,
  * the installed versions of the tools it shells out to, the Bun version and
  * this file. A wrong hit would pass a stale tree, so when in doubt an input
@@ -68,16 +53,13 @@ import {
   writeFileSync
 } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { WORKER_APPS } from './workers'
 
 const ROOT = join(import.meta.dir, '..')
 
 /** Every committed path a generator below writes. */
 export const GENERATED_PATHS = [
   'packages/salvageunion-reference/lib/index.ts',
-  'apps/web/src/routeTree.gen.ts',
-  'apps/web/worker-configuration.d.ts',
-  'apps/discord-bot/worker-configuration.d.ts'
+  'apps/web/src/routeTree.gen.ts'
 ] as const
 
 export type GeneratorSpec = {
@@ -101,25 +83,6 @@ const SHARED_INPUTS = [
   'tools/check-generated.ts'
 ]
 
-const workerTypes = (app: (typeof WORKER_APPS)[number]): GeneratorSpec => ({
-  label: `${app} worker types`,
-  cmd: ['bunx', 'wrangler', 'types', '--strict-vars=false', '--include-runtime=false'],
-  cwd: app,
-  outputs: [`${app}/worker-configuration.d.ts`],
-  // What wrangler reads: wrangler.jsonc, the `.dev.vars`/`.env*` it takes
-  // secret names from, and the main module it names. Not the whole app: the
-  // site would re-run it on every UI edit.
-  inputs: [
-    `${app}/wrangler.jsonc`,
-    `${app}/.dev.vars`,
-    `${app}/.env`,
-    `${app}/.env.local`,
-    `${app}/src/worker/index.ts`,
-    `${app}/worker-configuration.d.ts`
-  ],
-  tools: ['wrangler']
-})
-
 export const GENERATORS: GeneratorSpec[] = [
   {
     label: 'salvageunion-reference build',
@@ -142,8 +105,7 @@ export const GENERATORS: GeneratorSpec[] = [
       'apps/web/package.json'
     ],
     tools: ['@tanstack/router-plugin']
-  },
-  ...WORKER_APPS.map(workerTypes)
+  }
 ]
 
 export type Drift = { changed: string[]; untracked: string[] }

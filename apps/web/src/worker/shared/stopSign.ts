@@ -23,7 +23,7 @@ import { outwardName } from './people'
  * Sign's: their channel would name them, and the Stop Sign never says who.
  *
  * The posts are the kit's relay (`kithtown/bot/relay`); the bot sets each in
- * its own containers. `BOT` is the Worker's service binding to the bot (`wrangler.jsonc`);
+ * its own containers. `BOT` is the Worker's service binding to the bot (`cloudflare.config.ts`);
  * unbound, nothing posts and the log says why. The table has
  * already seen it in Play by then; one that did not land is logged, and
  * answered (`Heard`) for the room to tell its Mediator.

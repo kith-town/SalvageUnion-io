@@ -161,7 +161,7 @@ export const CHECKS: readonly CheckSpec[] = [
     profiles: ALL,
   }),
   // Every Worker one shape: src/worker/index.ts, one script set (deploy and the
-  // bundle alike), Env types, equal shared wrangler keys, Logs + Issues +
+  // bundle alike), Env types, equal shared config keys, Logs + Issues +
   // source maps on. A new Worker joins WORKERS in tools/workers.ts.
   workers({
     workers: WORKER_APPS,

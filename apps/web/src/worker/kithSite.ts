@@ -1,6 +1,6 @@
 /**
  * Kith's door in (ADR-070, [kith.md §6](../../../../docs/architecture/kith.md)), by
- * service binding: Kith's `wrangler.jsonc` names this entrypoint. Only a Worker
+ * service binding: Kith's `cloudflare.config.ts` names this entrypoint. Only a Worker
  * on this Cloudflare account can bind it; that is the access control. The
  * `caller` prop is a label, so a binding made for something else (a preview, a
  * test) is refused rather than trusted.

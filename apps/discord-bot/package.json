@@ -11,9 +11,10 @@
     "gen:sample-replies": "bun run src/gen-sample-replies.ts",
     "typecheck": "tsc -b",
     "test": "bun test --parallel=4 --no-isolate",
-    "deploy": "wrangler deploy",
-    "worker:bundle": "wrangler deploy --dry-run",
-    "dev": "wrangler dev"
+    "build": "cf build --mode production",
+    "deploy": "cf deploy --prebuilt",
+    "worker:bundle": "cf deploy --prebuilt --dry-run",
+    "dev": "cf dev"
   },
   "dependencies": {
     "@discordjs/builders": "1.14.1",
@@ -23,5 +24,8 @@
     "game-domain": "workspace:*",
     "salvageunion-reference": "workspace:*",
     "kithtown": "catalog:"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
   }
 }

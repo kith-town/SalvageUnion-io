@@ -1,6 +1,6 @@
 /**
  * The shared database: one D1 database, binding `SHARED` in
- * wrangler.jsonc, holding what crosses rooms. Its tables are
+ * cloudflare.config.ts, holding what crosses rooms. Its tables are
  * `apps/web/migrations/*.sql`; the deploy applies them before it ships.
  *
  * The rooms write it when a thing changes, through the writers beside this

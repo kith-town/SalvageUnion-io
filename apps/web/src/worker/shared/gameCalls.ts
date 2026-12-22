@@ -64,9 +64,9 @@ export type CallDeps = {
   db: SharedDb
   game(gameId: string): GameRoomStub
   account(person: string): AccountStub
-  /** The bot's relay (`wrangler.jsonc` `BOT`); unbound, a roll is not posted. */
+  /** The bot's relay (`cloudflare.config.ts` `BOT`); unbound, a roll is not posted. */
   bot: BotRelay | undefined
-  /** Kith's gateway (`wrangler.jsonc` `KITH`, ADR-070); unbound, a Game plays on without Kith. */
+  /** Kith's gateway (`cloudflare.config.ts` `KITH`, ADR-070); unbound, a Game plays on without Kith. */
   kith?: KithBinding | undefined
   newId(): string
   /** Kith seating (`KithSite.seat`): a join that never clears a removal made here. */

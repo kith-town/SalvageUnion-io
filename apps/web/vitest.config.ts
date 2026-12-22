@@ -11,9 +11,9 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig(async () => ({
   plugins: [
     cloudflareTest({
-      // Not `wrangler.jsonc`'s `main`, which hands `fetch` to Astro's build.
+      // Not `cloudflare.config.ts`'s `entrypoint`, which hands `fetch` to Astro's build.
       main: './workerd/entry.ts',
-      wrangler: { configPath: './wrangler.jsonc' },
+      config: true,
       miniflare: {
         bindings: {
           TEST_MIGRATIONS: await readD1Migrations(join(import.meta.dirname, 'migrations'))

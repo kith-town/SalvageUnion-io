@@ -5,9 +5,9 @@
 # What each step does is still `tools/workers-builds.ts`.
 #
 # - `site` on main: `build`, then `deploy` (su-shared migrations,
-#   `wrangler deploy`; on production, the smoke list).
+#   `cf deploy`; on production, the smoke list).
 # - `bot` on main, after `site` and only when something since its last deploy
-#   touches it: `deploy-bot` (`wrangler deploy`; on production, the slash commands).
+#   touches it: `deploy-bot` (`cf deploy`; on production, the slash commands).
 #
 # Credentials come from the kith-town-ci 1Password Environment, loaded with
 # the repository secret OP_SERVICE_ACCOUNT_TOKEN (REPOSITORY_SECRETS in

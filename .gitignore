@@ -85,6 +85,8 @@ apps/web/src/.routeTree.gen.*.ts
 # errors the moment a dev server has run. Ignoring it keeps `bun run lint` from
 # depending on whether someone left a server up.
 .wrangler/
+# cf's local state (apps/web/astro/build/devWorker.ts) and what a build deploys.
+.cloudflare/
 
 # `bun run shot`'s screenshots (tools/shot.ts)
 /.shots/

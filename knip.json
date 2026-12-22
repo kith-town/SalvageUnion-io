@@ -9,9 +9,7 @@
   "workspaces": {
     // The root's only code is the check registry, read by `kithtown gates`.
     ".": {
-      "entry": ["gates.config.ts"],
-      // Cloudflare's command line, run by the deploy (tools/workers-builds.ts) and by hand.
-      "ignoreDependencies": ["cf"]
+      "entry": ["gates.config.ts"]
     },
     "tools": {
       // Every top-level script is run directly (`bun tools/<name>.ts`), by a
@@ -41,6 +39,8 @@
         "src/routes/**/*.tsx",
         // The app's entry: its shell (`src/shell/shell.ts`) is rendered, not a file knip reads.
         "src/main.tsx",
+        // The Worker, which cloudflare.config.ts names by path.
+        "src/worker/index.ts",
         // The Playwright specs.
         "e2e/**/*.e2e.ts"
       ],
@@ -67,12 +67,9 @@
       }
     },
     "apps/discord-bot": {
-      // `src/worker/index.ts` (the Worker) comes from wrangler.jsonc's `main`
-      // via knip's wrangler plugin, and `src/deploy-commands.ts` from the
-      // package.json scripts, so neither is listed. If the wrangler plugin
-      // ever stops applying (wrangler removed from the root manifest), knip will
-      // report the whole HTTP-interactions transport as dead code; restore the
-      // entry then.
+      // cloudflare.config.ts names the Worker by path, which knip does not read.
+      // `src/deploy-commands.ts` comes from the package.json scripts.
+      "entry": ["src/worker/index.ts", "*.config.ts"],
       "project": ["src/**/*.ts"],
       // workerd's built-in `cloudflare:workers` (the relay's entrypoint), no package.
       "ignoreDependencies": ["cloudflare"]

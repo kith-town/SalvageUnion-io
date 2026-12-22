@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
+import type { Env } from '../env'
 import { resetHealthProbe } from '../healthProbe'
 import worker from '../index'
 import { withFetchStub } from './stubFetch'

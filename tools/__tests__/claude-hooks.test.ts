@@ -111,14 +111,6 @@ describe('.claude/generated-paths', () => {
     'apps/web/src/routeTree.gen.ts': {
       file: 'apps/web/src/routeTree.gen.ts',
       denied: true
-    },
-    'apps/web/worker-configuration.d.ts': {
-      file: 'apps/web/worker-configuration.d.ts',
-      denied: true
-    },
-    'apps/discord-bot/worker-configuration.d.ts': {
-      file: 'apps/discord-bot/worker-configuration.d.ts',
-      denied: true
     }
   }
 
