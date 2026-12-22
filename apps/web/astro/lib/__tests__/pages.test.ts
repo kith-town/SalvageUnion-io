@@ -10,6 +10,7 @@ import { readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { executableInlineScripts } from 'kithtown/astro'
 import { getModel } from 'salvageunion-reference'
+import { ACCOUNT_HINT_SCRIPT } from '../../../src/lib/accountHintScript'
 import { APP_BASE } from '../../../src/lib/appBase'
 import { listingEntries } from '../../../src/lib/listingEntries'
 import { listingPendingScript } from '../../../src/lib/listingPending'
@@ -53,12 +54,16 @@ describe('the page shells', () => {
     const first = resolved.find(r => r.pattern === pattern)?.pages[0]
     const html = first?.render() ?? ''
     expect(html).toStartWith('<!doctype html>')
-    // A page's only inline scripts are its speculation rules and, on a
-    // listing, the one that holds the served rows back (`listingPending`); the
+    // A page's only inline scripts are its speculation rules, the account hint's
+    // (`accountHintScript`) and, on a listing, the one that holds the served rows back (`listingPending`); the
     // build hashes both into the CSP with Astro's island scripts
     // (`csp` in astro.config.ts, the kit's).
     const own = executableInlineScripts(html).filter(body => !body.startsWith('{"prerender"'))
-    expect(own).toEqual(pattern === '/[schemaId]' ? [listingPendingScript()] : [])
+    expect(own).toEqual([
+      // The preview card's shell has no bar.
+      ...(pattern === '/og-card' ? [] : [ACCOUNT_HINT_SCRIPT]),
+      ...(pattern === '/[schemaId]' ? [listingPendingScript()] : [])
+    ])
   })
 
   it('server-renders a /<id>/ listing as links, without inlining its entities', () => {

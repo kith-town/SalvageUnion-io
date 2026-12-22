@@ -17,6 +17,7 @@ import { Footer, SkipLink } from '../../components/app'
 import type { FooterFoot } from '../../components/index'
 import { BreadcrumbTrail, ChapterBandTrail } from '../../components/index'
 import { color } from '../../design/tokens'
+import { ACCOUNT_HINT_SCRIPT } from '../../lib/accountHintScript'
 import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, SITE_URL } from '../../lib/constants'
 import { SITE_LINKS } from '../../lib/docPages'
 import { metaTags, SITE_ICONS, THEME_COLOR } from '../../lib/documentHead'
@@ -129,6 +130,11 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
         {/* Before the stylesheet: the site is light-only (`reset.css`). */}
         <meta name="color-scheme" content="light" />
         <meta name="text-scale" content="scale" />
+        {/* Before the stylesheet, so it waits for nothing: who is signed in. */}
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: the build's own constant script
+          dangerouslySetInnerHTML={{ __html: ACCOUNT_HINT_SCRIPT }}
+        />
         <style>{VIEW_TRANSITION_OPT_IN}</style>
         <title>{title}</title>
         {/* The link-preview block every document carries (`metaTags`). Every

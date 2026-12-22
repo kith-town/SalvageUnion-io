@@ -198,12 +198,13 @@ describe('hydration directives', () => {
       const { islands } = renderIslands(<TopNavigation />)
 
       // The account islands are not reached for: they mount on idle, and only
-      // while somebody is signed in (`lib/accountBar.ts`), over no server markup.
+      // while somebody is signed in (`lib/accountBar.ts`), over the place `AccountHold` keeps for them.
       const account = islands.filter(i => i.name.startsWith('Account'))
-      expect(account.map(i => `${i.name}:${i.client}:${i.inner}`)).toEqual([
-        'AccountIsland:idle:',
-        'AccountAvatarIsland:idle:'
+      expect(account.map(i => `${i.name}:${i.client}`)).toEqual([
+        'AccountIsland:idle',
+        'AccountAvatarIsland:idle'
       ])
+      for (const island of account) expect(island.inner).toContain('su-account-hold')
       const chrome = islands.filter(i => !i.name.startsWith('Account'))
       expect(chrome.map(i => `${i.name}:${i.client}`)).toEqual([
         'SearchIsland:interaction',

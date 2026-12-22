@@ -80,6 +80,13 @@ describe('DidYouMeanIsland', () => {
     )
   })
 
+  test('marks the page pending until the guesses are in, so the chapter links wait for them', async () => {
+    const { container } = render(<DidYouMeanIsland pathname="/chassis/gophr/" />)
+    expect(container.querySelector('[data-guesses-pending]')).not.toBeNull()
+    expect(await screen.findByRole('heading', { name: 'Did you mean' })).toBeTruthy()
+    expect(container.querySelector('[data-guesses-pending]')).toBeNull()
+  })
+
   test('a mistyped listing is offered the listing, first', async () => {
     render(<DidYouMeanIsland pathname="/chasis/" />)
     expect(await screen.findByRole('heading', { name: 'Did you mean' })).toBeTruthy()

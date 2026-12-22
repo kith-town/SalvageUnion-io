@@ -15,10 +15,10 @@
  * The account controls are the app's, through the account hint
  * (`lib/accountBar.ts`): Sign in is served on every page, and the account menu
  * islands (`when="signed-in"`; on a phone the avatar alone) mount in its place
- * only while somebody is signed in.
+ * only while somebody is signed in, over a stand-in that holds their room.
  */
 
-import { Button } from '../components/index'
+import { AccountHold, Button } from '../components/index'
 import { MobileNavIsland } from '../components/islands/MobileNavIsland'
 import { MobileSearchIsland } from '../components/islands/MobileSearchIsland'
 import { SearchIsland } from '../components/islands/SearchIsland'
@@ -98,7 +98,9 @@ export function TopNavigation({
       actions={
         <>
           <SignInLink />
-          <Island name="AccountIsland" client="idle" when="signed-in" />
+          <Island name="AccountIsland" client="idle" when="signed-in" ssr>
+            <AccountHold />
+          </Island>
         </>
       }
       mobile={
@@ -106,7 +108,9 @@ export function TopNavigation({
           <Island name="MobileSearchIsland" client="interaction" ssr>
             <MobileSearchIsland />
           </Island>
-          <Island name="AccountAvatarIsland" client="idle" when="signed-in" />
+          <Island name="AccountAvatarIsland" client="idle" when="signed-in" ssr>
+            <AccountHold compact />
+          </Island>
           <Island name="MobileNavIsland" client="interaction" ssr>
             <MobileNavIsland />
           </Island>

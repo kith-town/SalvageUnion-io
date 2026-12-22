@@ -104,7 +104,7 @@ type DidYouMeanIslandProps = {
 export function DidYouMeanIsland({ pathname }: DidYouMeanIslandProps = {}) {
   const missed = pathname ?? (typeof window === 'undefined' ? '' : window.location.pathname)
   const query = queryFromPathname(missed)
-  const { ready, index } = useSearchIndex({ defer: !query })
+  const { ready, index, error } = useSearchIndex({ defer: !query })
   // The listings the address names (`/chasis/`, `/chassis/atlas/patterns/`).
   const listings = useMemo(() => (query ? listingGuessesFor(missed) : []), [missed, query])
   const guesses = useMemo(() => {
@@ -129,6 +129,9 @@ export function DidYouMeanIsland({ pathname }: DidYouMeanIslandProps = {}) {
   }, [ready, index, query, missed])
   const models = useMemo(() => new Map(index.map(entry => [entry.id, entry.model])), [index])
 
+  // Said while the guesses are on their way: the chapters under them wait
+  // (`.su-not-found__chapters`), so they are never pushed down.
+  if (query && !ready && !error) return <span data-guesses-pending="" hidden />
   if (!query || !ready) return null
 
   // The Reference page's search, opened on the query (`SearchIsland`'s bar).

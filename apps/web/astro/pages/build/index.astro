@@ -9,14 +9,26 @@
  * load, and holds the parser, and so the entry's imports, with it.
  */
 
+import { fontData } from 'astro:assets'
+import { SCRIPT_FONT_VARIABLE } from '../../../src/lib/scriptFont'
 import { appShell } from '../../build/appShell'
-import { SIGNED_OUT_VIEW_SCRIPT, signedOutViewsMarkup } from '../../build/signedOutViews'
+import {
+  frontDoorFontScript,
+  SIGNED_OUT_VIEW_SCRIPT,
+  signedOutViewsMarkup
+} from '../../build/signedOutViews'
 import Fonts from '../../components/Fonts.astro'
 
 const { head, body } = appShell(import.meta.env.VITE_SITE_ORIGIN, await signedOutViewsMarkup())
+// The front door's tagline hand, asked for with the shell: its fallback is wider,
+// and took the quote onto a second line on a phone until the face landed.
+const hand = fontData[SCRIPT_FONT_VARIABLE]
+  .flatMap(face => face.src)
+  .find(src => src.format === 'woff2')
+if (!hand) throw new Error('[build] the script font has no woff2 file')
 ---
 <html lang="en">
-  <head><script is:inline set:html={SIGNED_OUT_VIEW_SCRIPT}></script><Fragment set:html={head} /><Fonts /></head>
+  <head><script is:inline set:html={`${SIGNED_OUT_VIEW_SCRIPT};${frontDoorFontScript(hand.url)}`}></script><Fragment set:html={head} /><Fonts /></head>
   <body><Fragment set:html={body} /><script>
     import '@vitejs/plugin-react/preamble'
     import '../../../src/main'

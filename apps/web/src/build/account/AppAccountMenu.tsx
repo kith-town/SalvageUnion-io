@@ -2,6 +2,8 @@ import { useNavigate } from '@tanstack/react-router'
 import { lazy, Suspense, useState } from 'react'
 import { AccountMenu as SharedAccountMenu } from '../../components/index'
 import { useMe } from '../../lib/account/accountApi'
+import { readAccountHint } from '../../lib/accountHint'
+import { browserStorage } from '../../lib/accountState'
 import { DOC_PAGES } from '../../lib/docPages'
 import { useOpenedOnce } from '../../lib/useOpenedOnce'
 import { useSync } from '../../replica/syncContext'
@@ -15,7 +17,7 @@ const FeedbackDialog = lazy(() =>
 /**
  * The app's account menu: the UI library's `AccountMenu`, the one the SRD's
  * bar shows too, over this session. The name and avatar come from
- * `useMe`; Settings routes in place, Sign out ends the session
+ * `useMe` (the account hint's until it answers); Settings routes in place, Sign out ends the session
  * here, and Suggest or report opens `FeedbackDialog`.
  *
  * ## When it renders
@@ -23,7 +25,9 @@ const FeedbackDialog = lazy(() =>
  * Only for a signed-in session — Connected **or Disconnected**. Offline, the
  * player is still signed in, so the identity stays on screen. Sign out needs the
  * server; when it can't be reached, a toast says so and nothing is removed. `useMe`
- * has no answer on a cold start offline, so the trigger then reads "Account".
+ * has no answer on a cold start offline, so the trigger then shows the account
+ * hint's name, or reads "Account". `HeaderAccount` also mounts it while the
+ * session connects, on a browser with such a hint.
  *
  * Signed out it renders nothing; the sign-in button is the header's job
  * (`HeaderAccount.tsx`).
@@ -35,7 +39,12 @@ type AppAccountMenuProps = {
 }
 
 function SignedInAccountMenu({ compact = false }: AppAccountMenuProps) {
-  const me = useMe()
+  // Until the Worker answers, the name this browser remembers, so the bar
+  // is drawn at its final width.
+  const answer = useMe()
+  const [hint] = useState(() => readAccountHint(browserStorage()))
+  const me =
+    answer === undefined ? hint && { displayName: hint.name, avatarUrl: hint.avatarUrl } : answer
   const signOut = useSignOut()
   const navigate = useNavigate()
   const [feedback, setFeedback] = useState(false)
@@ -66,6 +75,6 @@ function SignedInAccountMenu({ compact = false }: AppAccountMenuProps) {
 
 export function AppAccountMenu({ compact }: AppAccountMenuProps) {
   const { status } = useSync()
-  if (status !== 'live' && status !== 'offline') return null
+  if (status === 'signedOut') return null
   return <SignedInAccountMenu compact={compact} />
 }

@@ -158,7 +158,14 @@ export function AppBar({
   // not off-site links. Their hrefs are site paths, whichever is current.
   // `short`, where given, is the tab's label below `sm` (`data-short`, drawn by
   // `shell.css`); its name stays `label`.
-  const tabs: { key: AppBarProduct; label: string; short?: string; href: string }[] = [
+  // `narrow` is the same on the narrowest phones alone (`data-narrow`).
+  const tabs: {
+    key: AppBarProduct
+    label: string
+    short?: string
+    narrow?: string
+    href: string
+  }[] = [
     {
       key: 'reference',
       label: compositionsCopy('reference'),
@@ -167,7 +174,12 @@ export function AppBar({
     },
     // The bar names each area by what it is for (glossary §9), spelled once.
     { key: 'build', label: AREA_NAV.build.name, href: buildHref },
-    { key: 'play', label: AREA_NAV.play.name, href: playHref }
+    {
+      key: 'play',
+      label: AREA_NAV.play.name,
+      narrow: compositionsCopy('gamesShort'),
+      href: playHref
+    }
   ]
 
   return (
@@ -219,8 +231,9 @@ export function AppBar({
                 // Last, where the shell's marking adds it (`markUnionRoute`).
                 aria-current={!noCurrent && tab.key === product ? 'true' : undefined}
                 {...(tab.short ? { 'aria-label': tab.label, 'data-short': tab.short } : {})}
+                {...(tab.narrow ? { 'aria-label': tab.label, 'data-narrow': tab.narrow } : {})}
               >
-                {tab.short ? (
+                {tab.short || tab.narrow ? (
                   <span className="su-union-bar__tab-long">{tab.label}</span>
                 ) : (
                   tab.label

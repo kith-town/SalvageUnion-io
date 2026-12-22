@@ -2,9 +2,11 @@ import { ChevronDown } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createElement, Fragment, useEffect } from 'react'
 import { iconSize } from '../../design/tokens'
+import { cn } from '../../lib/cn'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { Avatar } from '../atoms/Avatar'
 import { MenuRow, MenuSeparator, MenuTrigger } from '../atoms/MenuParts'
+import { TRIGGER, TRIGGER_CAPS } from '../atoms/menuLook'
 
 /**
  * AccountMenu — who is signed in, at the Union bar's end, the same on both
@@ -57,6 +59,29 @@ const NAME = {
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap'
 } satisfies CSSProperties
+
+/** The avatar's side, in px. */
+const chipSize = (compact: boolean) => (compact ? 32 : 28)
+
+/**
+ * The trigger's place in a reference page's bar until its island mounts: its
+ * box, with the hinted name (`lib/accountHintScript.ts`), drawn only while
+ * somebody is signed in. Not a control, so it is hidden from a screen reader.
+ */
+export function AccountHold({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="su-account-hold" aria-hidden="true">
+      <span className={cn('su-header-menu-trigger', TRIGGER_CAPS)} style={TRIGGER}>
+        <span
+          className="su-account-hold__chip"
+          style={{ height: chipSize(compact), width: chipSize(compact) }}
+        />
+        {!compact && <span className="su-account-hold__name" style={NAME} />}
+        {!compact && <ChevronDown size={iconSize.mini} aria-hidden="true" />}
+      </span>
+    </span>
+  )
+}
 
 type Row = { id: string; label: string; onSelect: () => void }
 
@@ -122,7 +147,7 @@ export function AccountMenu({
     'st-account-menu',
     { native: true, label, className: 'su-account-menu' },
     <MenuTrigger label={label}>
-      <Avatar src={avatarUrl} name={name ?? ''} size={compact ? 32 : 28} />
+      <Avatar src={avatarUrl} name={name ?? ''} size={chipSize(compact)} />
       {!compact && <span style={NAME}>{name ?? compositionsCopy('account')}</span>}
       {!compact && <ChevronDown size={iconSize.mini} aria-hidden="true" />}
     </MenuTrigger>,

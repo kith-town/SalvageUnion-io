@@ -387,6 +387,7 @@
   background-color: transparent;
   color: var(--color-ink);
   cursor: pointer;
+  display: flex;
   outline: none;
 }
 /* Under a coarse pointer a menu's rows are a thumb's height (ruleset §4.6):
@@ -419,9 +420,37 @@
    Its panel is HeaderMenu's popup: the paper popup surface (`popupSurface.ts`),
    8px below the trigger at its end, above the masthead, scrolling inside
    when a long list would leave the window. Until the element's script
-   arrives its rows are not drawn: only the trigger shows. */
+   arrives its rows are not drawn: only the trigger shows, in a box as tall
+   as itself, so the bar's control does not grow when the script lands. */
+.su-account-menu:not(:defined) {
+  display: inline-flex;
+}
+
 .su-account-menu:not(:defined) > :not([slot='trigger']) {
   display: none;
+}
+
+/* The account's place in a reference page's bar while its island loads
+   (`AccountHold`): the head script marks who is signed in and names them
+   (`lib/accountHintScript.ts`), so the bar is drawn at its final width. */
+.su-account-hold {
+  display: none;
+}
+
+html[data-srd-signed-in] .su-account-hold {
+  display: inline-flex;
+}
+
+.su-account-hold__chip {
+  background-color: var(--color-pilot);
+  border: var(--bw-hairline) solid var(--color-paper-30);
+  border-radius: var(--radius-card);
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.su-account-hold__name::before {
+  content: var(--su-account-name, '');
 }
 
 .su-account-menu::part(panel) {
