@@ -3,6 +3,8 @@
 import { messages } from './define'
 
 export const referenceCopy = messages({
+  changelogNew: 'New',
+  changelogFixed: 'Fixed',
   noChangelogEntriesYet: 'Nothing new yet.',
   upkeep: 'Upkeep',
   upgrade: 'Upgrade',
@@ -31,6 +33,8 @@ export const referenceCopy = messages({
   copySectionLink: 'Copy link to {name}',
   siteName: 'SalvageUnion.io',
   pitchValue: 'Everything you need to play the world’s best post-apocalyptic mech TTRPG.',
+  pitchCounts:
+    '{chassis} Chassis, {systems} Systems, {modules} Modules and {tables} roll tables from Leyline Press’s Salvage Union, each cited to its page.',
   usedBy: 'Used by',
   usedByCount: '{count} uses',
   relatedRules: 'Related rules',
@@ -45,6 +49,7 @@ export const referenceCopy = messages({
   relationPage: 'Page',
   showStart: 'Start building',
   showLookUp: 'Look something up',
+  showLookUpShort: 'Look it up',
   showWelcomeBack: 'Welcome back',
   showTrainingBay: 'Training Bay',
   showGames: 'Campaigns',
@@ -57,9 +62,6 @@ export const referenceCopy = messages({
   showPlay: 'Play at the table',
   showPlayBody:
     'Roll, spend and take damage on live sheets, solo or with your whole crew in one shared Campaign.',
-  showMediate: 'Run the Campaign',
-  showMediateBody:
-    'Mediators design NPCs, prepare encounters and plan sessions, then run the opposition from one screen.',
   showBuy: 'Get the books',
   showBuyBody: 'Get the Source Books direct from Leyline Press, available in Print and Digital.',
   showDiscord: 'Roll in Discord',

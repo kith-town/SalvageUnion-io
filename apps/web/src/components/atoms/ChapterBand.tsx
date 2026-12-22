@@ -1,5 +1,6 @@
 import type { CSSProperties, ElementType, ReactNode } from 'react'
 import { isValidElement, useContext, useId, useRef } from 'react'
+import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { foregroundOn } from '../../design/contrast'
 import { color, font, space, weight } from '../../design/tokens'
 import { cn } from '../../lib/cn'
@@ -85,7 +86,7 @@ function kindPaint(band: string): string {
  * `tone` is the book's colour map (ruleset, "The source"): `rules` is the
  * rules-blue band of Contents, Core Rules, Salvaging, Guides and Keywords;
  * `pilot`, `mech`, `crawler` and `adversary` (Denizens' brown) are the four
- * chapters; `denizen` is the navy of the NPC designer and Play's Scene. `ink` is the
+ * chapters; `denizen` is the navy of Play's Scene and an encounter. `ink` is the
  * dark band of a page that is the player's own (Build's Shelves): it
  * wears paper flecks instead of ink speckle (ruleset §3.5). `build` and `play`
  * are the app's two areas' own bands: the Training Bay's pilot orange and the
@@ -148,6 +149,8 @@ export type ChapterBandProps = {
    * the band.
    */
   measure?: string
+  /** A line under the title on its plate: a Page's printings (`PlateCite`, EDL E20). Drawn where the band has its trail. */
+  cite?: ReactNode
   /** For a region that names itself by the title (`aria-labelledby`). */
   id?: string
   /**
@@ -166,6 +169,12 @@ export type ChapterBandProps = {
    * on a link preview). Overrides `tone`'s colour.
    */
   fill?: string
+  /**
+   * A painting behind the notch, for a signed-out front door alone (ruleset
+   * §1.8): its master's URL in the art bucket. The band's colour stands under
+   * it until it loads, and stays the rail's over it.
+   */
+  art?: string
   /** The speckle: `ink` grain on a colour band, `paper` flecks on ink (default follows `tone`). */
   grain?: SpeckleGrain
   /** `page` (default) or `og`, the fixed 1200 × 630 link-preview scale. */
@@ -284,10 +293,12 @@ export function ChapterBand({
   action,
   corner,
   measure,
+  cite,
   id,
   eyebrow,
   userMade = false,
   fill,
+  art,
   grain,
   scale = 'page',
   titleSize,
@@ -302,7 +313,8 @@ export function ChapterBand({
   // With a trail the dashes frame the plate, around both.
   const titleStyle = {
     ...TITLE,
-    ...(bleed ? {} : OG_CUT),
+    // Over a painting there is no paint to draw round a hole.
+    ...(bleed && !art ? {} : OG_CUT),
     ...(dashes && !trail ? dashes : {})
   }
   // The book's crawler pink carries neither ink nor paper at 4.5:1: a band on
@@ -349,6 +361,7 @@ export function ChapterBand({
     >
       <div className="su-chapter-band__trail">{trail}</div>
       {title}
+      {cite}
     </div>
   ) : (
     title
@@ -361,6 +374,7 @@ export function ChapterBand({
       data-scale={scale === 'og' ? 'og' : undefined}
       data-layout={bleed ? 'bleed' : undefined}
       data-measured={measure ? '' : undefined}
+      data-art={art ? '' : undefined}
       data-aside={aside && asideAt !== 'end' ? asideAt : undefined}
       data-action={action ? '' : undefined}
       // The band is the frame: one that prints paper is an ink ground, and the
@@ -392,6 +406,17 @@ export function ChapterBand({
         <style>{kindMatchCss(key, kindPaint(band), foregroundOn(kindPaint(band), 'ink'))}</style>
       )}
       {!bleed && <Speckle grain={speckle} />}
+      {art && (
+        <img
+          className="su-chapter-band__art"
+          src={art}
+          srcSet={`${assetDerivativeUrl(art, 880)} 880w, ${assetDerivativeUrl(art, 1760)} 1760w, ${art} 2400w`}
+          sizes="100vw"
+          alt=""
+          decoding="async"
+          fetchPriority="high"
+        />
+      )}
       {corner && (
         <div className="su-chapter-band__corner" style={CORNER}>
           {corner}

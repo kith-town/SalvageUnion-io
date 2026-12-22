@@ -47,7 +47,7 @@ export function SessionControl({
   if (session === null) return null
   const blocked = !session.canWrite || session.pending
   const endButton = (
-    <Button variant="ink" size="compact" disabled={blocked} onClick={end.ask}>
+    <Button className="su-btn--plate" size="compact" disabled={blocked} onClick={end.ask}>
       {playCopy('endGroupSession')}
     </Button>
   )
@@ -62,7 +62,7 @@ export function SessionControl({
       ) : (
         <span className={inBar ? 'su-play-session' : undefined} style={inBar ? undefined : START}>
           <Button
-            variant="ink"
+            className="su-btn--plate"
             size="compact"
             disabled={blocked}
             aria-describedby={hintId}

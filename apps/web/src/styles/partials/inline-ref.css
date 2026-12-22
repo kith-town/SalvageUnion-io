@@ -20,17 +20,20 @@
 }
 
 .su-inline-ref--link {
-  border-bottom-color: var(--color-rust); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
+  --su-ref-rust: var(--color-rust); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
+  border-bottom-color: var(--su-ref-line, var(--su-ref-rust));
 }
 
 @media (hover: hover) {
   .su-inline-ref--link:hover {
+    --su-ref-line: initial;
     color: var(--color-rust); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
   }
 }
 
 /* Pressed, a link answers as it does under the pointer: a finger has no hover. */
 .su-inline-ref--link:active {
+  --su-ref-line: initial;
   color: var(--color-rust); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
 }
 

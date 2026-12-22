@@ -113,10 +113,7 @@
   margin-bottom: var(--space-2);
 }
 
-/* ── The contrast floor (§3.8, §4.6) ──────────────
-   Every word passes 4.5:1 on what it stands on (3:1 large or a UI edge). */
-
-/* An empty cell's dash and an empty figure read at ink-75, not a ghost. */
-.su-ledger__table tbody [data-empty] {
-  color: var(--color-ink-75);
+/* The rank's stamp stands as tall as the name it sorts beside (§4.7). */
+.su-ledger__title-line .su-ledger__rank .su-badge--stamp-solid {
+  min-height: calc(1.05 * var(--text-title));
 }

@@ -94,7 +94,7 @@ const BAND_TONE = {
   pilot: 'pilot',
   mech: 'mech',
   crawler: 'crawler',
-  npc: 'denizen',
+  npc: 'adversary',
   encounter: 'denizen'
 } as const satisfies Record<SheetVariant, string>
 

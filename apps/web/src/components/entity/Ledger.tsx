@@ -26,9 +26,10 @@ import type { CardFootMeta } from '../referenceEntity/card/referenceEntityCardTy
 import { CostMark } from './CostMark'
 import { useEntitySurface } from './entitySurfaceContext'
 import { Mention } from './forms/Mention'
+import { LedgerFigure } from './LedgerFigure'
 import { LedgerOpen } from './LedgerOpen'
 import { LedgerSizer } from './LedgerSizer'
-import { cellBody, isEmpty, MARKUP } from './ledgerCell'
+import { figureWidths, filledColumns, isEmpty, MARKUP } from './ledgerCell'
 import type { LedgerSort } from './ledgerSort'
 import { sortSlot, useSortRove } from './ledgerSort'
 import type { Paint } from './parts/paint'
@@ -163,6 +164,8 @@ export type LedgerSelect = {
 const CAPS = capsLabel({ weight: 'inherit' })
 const TITLE_LINE = cn('su-ledger__title-line', CAPS)
 const NAME = cn('su-ledger__name', capsLabel({ size: 'lede', weight: 'inherit' }))
+/** A Reference list's names, as the book spells them (ledger L4). */
+const READING_NAME = cn('su-ledger__name', 'su-ledger__name--reading')
 
 export type { LedgerSort } from './ledgerSort'
 
@@ -205,6 +208,8 @@ type LedgerListProps = {
   sortTab?: boolean
   /** More columns than a narrow frame holds: between a phone and `lg` the quiet line gives way and the cells sit closer. */
   dense?: boolean
+  /** The rows are told apart by their words alone (a list of keywords): the quiet line reads as text, on two lines. */
+  prose?: boolean
   /** Names the table for a screen reader. */
   label: string
   /** At the head strip's end, on its own paper cut-out: the list's one make (`+ New pilot`). */
@@ -232,13 +237,11 @@ type LedgerListProps = {
    * its columns sideways (chrome K17).
    */
   sizer?: readonly LedgerRow[]
-}
-
-/** The indices of the columns some row fills: a list drops a column no row fills (L5). */
-function filledColumns(columns: readonly LedgerColumn[], rows: readonly LedgerRow[]): number[] {
-  const all = columns.map((_, index) => index)
-  if (rows.length === 0) return all
-  return all.filter(index => rows.some(row => !isEmpty(row.cells[index])))
+  /**
+   * A Reference or search list, read rather than picked from: its names in the
+   * book's own spelling, not caps, on a quiet ink line (ledger L4).
+   */
+  reading?: boolean
 }
 
 const keep = <T,>(cells: readonly T[], kept: readonly number[]) =>
@@ -305,8 +308,12 @@ function LedgerList({
   note,
   footMeta,
   presentation = false,
-  sizer = []
+  sizer = [],
+  reading = false,
+  prose = false
 }: LedgerListProps) {
+  const nameClass = reading ? READING_NAME : NAME
+  const figures = figureWidths(columns, [...rows, ...sizer])
   const group = useId()
   const surface = useEntitySurface()
   const meaning = useContext(StatMeaningContext)
@@ -374,6 +381,7 @@ function LedgerList({
         data-phone-line={phoneLine ? '' : undefined}
         data-trailing-fills={!roomy && hasTrailing ? '' : undefined}
         data-dense={dense ? '' : undefined}
+        data-prose={prose ? '' : undefined}
       >
         <thead>
           <tr
@@ -482,10 +490,10 @@ function LedgerList({
                             checked={selected}
                             onChange={() => select.onSelect(row.id)}
                           />
-                          <span className={NAME}>{row.name}</span>
+                          <span className={nameClass}>{row.name}</span>
                         </label>
                       ) : (
-                        <span className={NAME}>
+                        <span className={nameClass}>
                           {row.href ? (
                             <AddressedName row={row} href={row.href} />
                           ) : (
@@ -509,7 +517,11 @@ function LedgerList({
                       data-empty={isEmpty(row.cells[cell]) || undefined}
                       title={cellTitle(column, row.cells[cell])}
                     >
-                      {isEmpty(row.cells[cell]) ? '—' : cellBody(row.cells[cell])}
+                      <LedgerFigure
+                        cell={row.cells[cell]}
+                        width={figures[cell]}
+                        prose={prose && column.kind === 'quiet'}
+                      />
                     </td>
                   ))}
                   {hasTrailing && (
@@ -539,8 +551,9 @@ function LedgerList({
           <LedgerSizer
             rows={sizer}
             columns={columns}
-            nameClass={NAME}
+            nameClass={nameClass}
             phoneLine={phoneLine}
+            figures={figures}
             hasTrailing={hasTrailing}
             hasFill={hasFill}
           />

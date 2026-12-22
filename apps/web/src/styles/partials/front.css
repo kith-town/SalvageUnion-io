@@ -112,6 +112,12 @@
 /* ── The home (`index.page.tsx`, `HomeFront.tsx`) ─────────────────────────── */
 
 /* Level-1 blocks 24px apart. */
+.su-front__imprint {
+  color: var(--color-ink-2);
+  font-size: var(--text-lede);
+  margin: 0;
+}
+
 .su-front__body {
   display: flex;
   flex-direction: column;
@@ -188,6 +194,18 @@ body:has(.su-front--show) main {
   max-inline-size: 31rem;
 }
 
+/* What the pitch stands on, in numbers. A phone's plate has no room for it. */
+.su-front__show-counts {
+  font-size: var(--text-lede);
+  line-height: 1.4;
+  margin: 0;
+  max-inline-size: 31rem;
+}
+
+.su-front__show-narrow {
+  display: none;
+}
+
 /* The site's name on a cut-out in the header's dress (paper on ink-deep,
    its speckle: `.su-grain--paper`) notched into it at the top left, the
    chapter title's face at its size. */
@@ -218,7 +236,7 @@ body:has(.su-front--show) main {
   color: var(--color-paper);
   font-family: var(--font-cond);
   font-size: var(--text-chapter);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-extrabold);
   line-height: 0.92;
   margin: 0;
   padding: var(--space-12) var(--space-16);
@@ -359,7 +377,7 @@ html[data-srd-signed-in] .su-front__show-name {
   text-wrap: balance;
 }
 
-/* One slide's turn in a show of eight (`heroSlides`): each holds an eighth
+/* One slide's turn in a show of seven (`heroSlides`): each holds a seventh
    of the loop, sliding in from the right over its first fifth of a step and
    out to the left as the next slides in behind it. Out of its turn, before it
    and after, a slide is hidden (K3): never seen, pressed or focused over the
@@ -369,12 +387,12 @@ html[data-srd-signed-in] .su-front__show-name {
     transform: translateX(100%);
     visibility: hidden;
   }
-  2.5%,
-  12.5% {
+  2.857%,
+  14.286% {
     transform: translateX(0);
     visibility: visible;
   }
-  15%,
+  17.143%,
   100% {
     transform: translateX(-100%);
     visibility: hidden;
@@ -490,15 +508,36 @@ html[data-srd-signed-in] .su-front__show-name {
     font-size: var(--text-display-lg);
   }
 
-  /* The controls in a row at the foot of the art, under the plate, never
-     over the picture (RR7-14); each keeps the act's Full height (§4.7). */
+  /* Both actions share a line, on a plate narrower than the painting. */
+  .su-front__show-wide,
+  .su-front__show-counts {
+    display: none;
+  }
+
+  .su-front__show-narrow {
+    display: inline;
+  }
+
+  .su-front__show-fixed .su-front__show-acts {
+    flex-wrap: nowrap;
+    gap: var(--space-8);
+  }
+
+  .su-front__show-fixed .su-front__show-act.su-btn {
+    font-size: var(--text-body);
+    padding-inline: var(--space-8);
+  }
+
+  /* The controls stand inside the plate's right end, at the foot of the art,
+     so one plate covers it; each keeps the act's Full height (§4.7). */
   .su-front__show-controls {
-    left: var(--space-12);
+    left: auto;
+    right: var(--space-12);
   }
 
   .su-front__show-copy {
-    bottom: calc(var(--size-full) + var(--space-8) * 2);
-    max-width: calc(100% - var(--space-12) * 2);
+    left: var(--space-12);
+    max-width: none;
     right: var(--space-12);
   }
 
@@ -510,7 +549,9 @@ html[data-srd-signed-in] .su-front__show-name {
      the button a sentence was a column two words wide (r2 H6). */
   .su-front__show-plate {
     align-items: flex-start;
+    flex: 1 1 auto;
     flex-direction: column;
+    padding-inline-end: calc(var(--size-full) * 2 + var(--space-16));
   }
 
   .su-front__show-plate > .su-front__show-words {

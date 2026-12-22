@@ -136,6 +136,21 @@
   font-weight: var(--font-weight-extrabold);
 }
 
+/* A list that is read (a Reference index, search results, a Page's lists):
+   its names as the book spells them, a hairline under each, rust only under
+   the pointer or the keys: where every name is a link, none is marked out. */
+.su-ledger__name--reading {
+  --su-ref-line: var(--color-ink-50);
+  font-family: var(--font-cond);
+  font-size: var(--text-readout);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+.su-ledger__name--reading .su-inline-ref--link {
+  border-bottom-width: var(--bw-hairline);
+}
+
 /* A row's rank (`TL | 1`) is one width down the list: its numeral centred in
    a frame as wide as it is tall, so a 1 and a 4 end on the same edge. */
 .su-ledger__name-line .su-stat-plate--value {
@@ -180,6 +195,14 @@
   line-height: 1.35;
 }
 
+/* Figures of different lengths end on one line, in a box as wide as the
+   longest, centred under the stamp: tens under tens. */
+.su-ledger__figure {
+  display: inline-block;
+  min-width: var(--su-figure);
+  text-align: end;
+}
+
 /* A quiet line of words: one line, muted, taking the room left. */
 .su-ledger__table tbody [data-kind='quiet'] {
   color: var(--color-wk-muted);
@@ -191,7 +214,7 @@
 }
 
 .su-ledger__table tbody [data-empty] {
-  color: var(--color-ink-35);
+  color: var(--color-ink-75);
   font-weight: var(--font-weight-normal);
 }
 
@@ -434,20 +457,16 @@
   }
 }
 
-/* Between a phone and `lg` a dense list (an index of seven stats) has no room
-   left for its quiet line: the line gives way, as on a phone, and the cells
-   sit closer, so every measure stays inside the frame (R44). */
+/* Between a phone and `md` a dense list (an index of seven stats) has no room
+   left for its quiet line: the line gives way, as on a phone (R44). */
+@media (width >= 40rem) and (not (width >= 48rem)) {
+  .su-ledger__table[data-dense] :is(th, td)[data-kind='quiet'] {
+    display: none;
+  }
+}
+
+/* Up to `lg` its cells sit closer, so every measure stays inside the frame. */
 @media (width >= 40rem) and (not (width >= 64rem)) {
-  .su-ledger__table[data-dense]:not(:has([data-spare])) :is(th, td)[data-kind='quiet'] {
-    display: none;
-  }
-
-  /* A list with a column to spare (a cost few rows carry) drops that instead,
-     and its quiet line (the systems' traits) stays (r5 E8). */
-  .su-ledger__table[data-dense] :is(th, td)[data-spare] {
-    display: none;
-  }
-
   .su-ledger__table[data-dense] :is(th, td) {
     padding-inline: var(--space-4);
   }
@@ -598,6 +617,15 @@
      (§4.7), its hit area the row's full height. */
   .su-ledger__table tbody tr:has(.su-header-menu-trigger--overflow) > * {
     height: var(--size-full);
+  }
+
+  /* The door and the ⋯ sit closer, so the row keeps to its frame. */
+  .su-ledger__table tbody .su-ledger__trailing-line {
+    gap: var(--space-4);
+  }
+
+  .su-ledger__table tbody .su-ledger__trailing-line > .su-btn--compact {
+    padding-inline: var(--space-8);
   }
 
   .su-ledger__table tbody .su-ledger__trailing-line > .su-header-menu-trigger--overflow {
@@ -870,6 +898,26 @@
 .su-ledger__table .su-ledger__sizer > tr > * > * {
   height: 0;
   overflow: hidden;
+}
+
+/* A list told apart by its words alone (Keywords, Traits, Sources): its line
+   is what the reader came for, set as text on up to two lines. */
+@media (width >= 40rem) {
+  .su-ledger__table[data-prose] tbody:not(.su-ledger__sizer) td[data-kind='quiet'] {
+    color: var(--color-ink-2);
+    font-size: var(--text-body);
+    line-height: 1.4;
+    padding-block: var(--space-6);
+    white-space: normal;
+  }
+
+  .su-ledger__table[data-prose] .su-ledger__words {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
 }
 
 /* A picker whose rows may come to say why they cannot be picked (`PickList`'s

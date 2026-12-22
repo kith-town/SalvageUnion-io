@@ -3,6 +3,7 @@
 import { messages } from './define'
 
 export const islandsCopy = messages({
+  edition: 'Edition',
   didYouMean: 'Did you mean',
   searchNoneBrowse: 'Browse',
   searchNoneListings: 'the listings',
@@ -87,7 +88,6 @@ export const islandsCopy = messages({
   dmg: 'DMG',
   damage: 'Damage',
   filters: 'Filters',
-  referenceAndCharacterManager: 'Reference and Character Manager',
   nameFilter: 'name filter',
   yourGames: 'Your Campaigns',
   sessionLiveIn: 'Session live · {game}',

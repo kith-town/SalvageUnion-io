@@ -4,8 +4,9 @@
  * (ADR-034 as amended): there is nothing of the visitor's to list, so the
  * area's home is its front door instead, one tree for both —
  *
- *  - **the area's name** on its chapter band in the area's tone, the legacy
- *    tagline quoted beside it (under it on a phone);
+ *  - **the area's name** cut out of one of the book's paintings, the area's
+ *    rail in its tone over it, the legacy tagline quoted beside it on an ink
+ *    plate (under it on a phone);
  *  - **the pitch** (`FrontPitch`): what the area is, the page's one rust
  *    action (sign in, back to this area) and outlines beside it: a round of
  *    Play signed out on a Starter pilot, and on Build's door the Starter crew;
@@ -20,6 +21,7 @@
 import { cockpitPath } from 'game-domain/entityKinds'
 import { PRODUCT } from 'game-domain/product'
 import type { ReactNode } from 'react'
+import { assetUrl } from 'salvageunion-reference'
 import { FrontPitch, PageShell, StartHere } from '../../components/app'
 import { Button, ChapterBand } from '../../components/index'
 import { Tagline } from '../../components/Tagline'
@@ -36,6 +38,7 @@ import { WizardDrafts } from '../wizard/WizardDrafts'
 const AREAS = {
   build: {
     name: PRODUCT.build,
+    art: 'hero/build.webp',
     pitch: {
       value: rosterCopy('buildPitchValue'),
       lede: rosterCopy('buildPitchLede'),
@@ -50,6 +53,7 @@ const AREAS = {
   },
   play: {
     name: PRODUCT.play,
+    art: 'hero/slide-union.webp',
     pitch: {
       value: rosterCopy('playPitchValue'),
       lede: rosterCopy('playPitchLede'),
@@ -79,7 +83,13 @@ export function FrontDoor({ area, steps, lead }: FrontDoorProps) {
     <PageShell
       measure={PAGE_MEASURE}
       band={
-        <ChapterBand tone={area} measure={PAGE_MEASURE} asideAt="notch" aside={<Tagline />}>
+        <ChapterBand
+          tone={area}
+          art={assetUrl(door.art)}
+          measure={PAGE_MEASURE}
+          asideAt="notch"
+          aside={<Tagline />}
+        >
           {door.name}
         </ChapterBand>
       }

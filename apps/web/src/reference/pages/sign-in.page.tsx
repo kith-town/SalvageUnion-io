@@ -3,22 +3,17 @@
  * pages, in its look and on its address. The account is a Kith.town account
  * (`SignInIsland`): "Sign in" signs in at once when the visitor is already
  * signed in on Kith.town, and lands here otherwise (`worker/auth` `ownSignIn`).
- * Never indexed.
+ * The band says what the page is, so the element's own heading stands down
+ * where they would say the same (`.su-sign-in`). Never indexed.
  */
 
 import type { SignInView } from 'kithtown/kith/ui/react/sign-in'
-import { space } from '../../design/tokens'
+import { Box, ChapterBand } from '../../components/index'
+import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
 import { Island } from '../../runtime/Island'
 import type { PageModule, PageResult } from '../types'
-
-const COLUMN = {
-  maxWidth: '28rem',
-  marginInline: 'auto',
-  paddingBlock: space[40],
-  paddingInline: space[16]
-} as const
 
 function pageFor(view: SignInView, title: string): () => PageResult {
   return () => ({
@@ -28,8 +23,16 @@ function pageFor(view: SignInView, title: string): () => PageResult {
       noindex: true
     },
     children: (
-      <div className="su-page-body" style={COLUMN}>
-        <Island name="SignInIsland" client="only" props={{ view }} />
+      <div className="su-front">
+        <ChapterBand tone="ink" measure={PAGE_MEASURE}>
+          {title}
+        </ChapterBand>
+        <div className="su-page-body su-sign-in">
+          <Box frameColor="var(--color-ink)">
+            <Island name="SignInIsland" client="only" props={{ view }} />
+          </Box>
+          <p className="su-sign-in__note">{pagesCopy('signInNote')}</p>
+        </div>
       </div>
     )
   })

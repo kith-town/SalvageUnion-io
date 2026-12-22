@@ -135,7 +135,7 @@ describe('CompactIndex art', () => {
     expect(container.querySelector('.su-entity-index__art img')).not.toBeNull()
   })
 
-  test("measured art sits in a window carrying its ink box, for the phone's band", () => {
+  test('measured art sits in a window carrying its ink box', () => {
     const { container } = render(<Entity size="compact" layout="index" entity={mule()} />)
     const window = container.querySelector('.su-entity-index__art > .su-entity-index__window')
     if (!(window instanceof HTMLElement)) throw new Error('no art window')
@@ -145,9 +145,10 @@ describe('CompactIndex art', () => {
       expect(window.style.getPropertyValue(`--su-index-art-${side}`)).toMatch(/%$/)
   })
 
-  test('on a phone the art place is a 2:1 band; wider, the window is no box', () => {
+  test('the art place is a square, a 2:1 band on a phone, and the window is a box in both', () => {
     const css = readPackageStylesheet().replace(/\/\*[\s\S]*?\*\//g, '')
-    expect(css).toMatch(/\.su-entity-index__window\s*\{\s*display: contents;/)
+    expect(css).toMatch(/\.su-entity-index__art\s*\{\s*aspect-ratio: 1;/)
+    expect(css).not.toMatch(/\.su-entity-index__window\s*\{\s*display: contents;/)
     const phone = css.slice(css.indexOf('.su-entity-index__window {'))
     expect(phone).toMatch(
       /@media not \(width >= 40rem\)\s*\{\s*\.su-entity-index__art\s*\{\s*aspect-ratio: 2 \/ 1;/

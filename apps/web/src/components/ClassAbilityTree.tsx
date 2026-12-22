@@ -395,7 +395,10 @@ function PathCard({ path, classEntity }: { path: ClassPath; classEntity: RefClas
         </div>
         {/* The foot shares the head's colour, its citation on a paper cut-out,
             as a page's foot band does; text, never chips (EDL E9). */}
-        <p className="su-class-path__foot" style={{ backgroundColor: TIER_BAND[track] }}>
+        <p
+          className="su-class-path__foot su-grain--ink"
+          style={{ backgroundColor: TIER_BAND[track] }}
+        >
           <span className="su-class-path__cite">
             {componentsCopy('workshopManualP', { page: (hybrid ?? classEntity).page })}
           </span>

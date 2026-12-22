@@ -503,7 +503,7 @@ export function WizShell({
           title is the page's h1. */}
       {band && (
         <ChapterBand
-          tone={kind === 'npc' ? 'denizen' : kind}
+          tone={kind === 'npc' ? 'adversary' : kind}
           as="p"
           asideAt="notch"
           aside={gameId === undefined ? undefined : <WizardGameChip gameId={gameId} />}

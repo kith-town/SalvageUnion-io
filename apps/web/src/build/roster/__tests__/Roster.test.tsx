@@ -401,7 +401,7 @@ describe('Training Bay — items', () => {
     expect(screen.queryByText(/^Assigned: /)).toBeNull()
   })
 
-  test('the ⋯ menu offers Open, Move, Rename and Save as pattern (mechs), Export and Delete; Copy is on the row (r6 E9)', async () => {
+  test('the ⋯ menu offers Open, Make a copy, Move, Rename and Save as pattern (mechs), Export and Delete', async () => {
     await seedEntity('mech', 'Iron Jaw')
     await renderShelves()
 
@@ -410,7 +410,15 @@ describe('Training Bay — items', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map(item => item.textContent)
-    ).toEqual(['Open', 'Move to a Campaign…', 'Rename…', 'Save as pattern', 'Export', 'Delete'])
+    ).toEqual([
+      'Open',
+      'Make a copy',
+      'Move to a Campaign…',
+      'Rename…',
+      'Save as pattern',
+      'Export',
+      'Delete'
+    ])
   })
 
   test('Rename… changes a mech’s name from the list', async () => {
@@ -476,12 +484,13 @@ describe('Training Bay — items', () => {
 })
 
 describe('Training Bay — Make a copy', () => {
-  test('the row’s Copy copies at once, with no confirm, and puts a separate copy on the shelf', async () => {
+  test('it copies at once, with no confirm, and puts a separate copy on the shelf', async () => {
     await seedEntity('pilot', 'Fen Oya')
     await renderShelves()
 
+    const menu = await openMenu('Ghost')
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Make a copy of Ghost' }))
+      fireEvent.click(within(menu).getByRole('menuitem', { name: 'Make a copy' }))
     })
     await settle(() => screen.queryByText('Ghost 2') !== null)
 

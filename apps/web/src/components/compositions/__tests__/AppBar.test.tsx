@@ -18,7 +18,7 @@ const CRUMBS = [
 ]
 
 describe('AppBar', () => {
-  test('one lockup: the mark alone names the home link, with no wordmark', () => {
+  test('one lockup: the mark names the home link, the site’s name beside it is unspoken', () => {
     render(
       <AppBar
         product="reference"
@@ -29,8 +29,9 @@ describe('AppBar', () => {
     )
     const home = screen.getByRole('link', { name: 'Salvage Union' })
     expect(home.getAttribute('href')).toBe('/')
-    expect(home.textContent).toBe('')
-    expect(home.querySelector('.su-union-bar__wordmark')).toBeNull()
+    const name = home.querySelector('.su-union-bar__name')
+    expect(name?.textContent).toBe('SalvageUnion.io')
+    expect(name?.getAttribute('aria-hidden')).toBe('true')
   })
 
   test('the switcher: the product you are in is the current tab; the other is same-tab', () => {

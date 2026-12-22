@@ -18,10 +18,11 @@ import { chromeExecutable } from 'gates/lib/chromium'
 import type { Previews } from 'kithtown/astro'
 import type { PageShotOptions } from 'kithtown/astro/og'
 import { pageShots } from 'kithtown/astro/og'
+import { DEFAULT_OG_IMAGE } from '../../src/lib/constants'
 import { itemHref, patternHref } from '../../src/lib/entityHref'
 import { getItemStaticPaths, getPatternStaticPaths } from '../../src/lib/staticPaths'
 
-/** One card: the page it belongs to. */
+/** One card: the page it belongs to, or the site's own (`BRAND_CARD`). */
 export type OgCardTarget = {
   readonly schema: string
   readonly item: string
@@ -36,14 +37,23 @@ function cardPath(card: OgCardTarget): string {
   return `${page.slice(0, -1)}.og.png`
 }
 
+/**
+ * The site's own preview (`BrandCard`), for every page with no card of its
+ * own. It is drawn here, never committed: its painting is Leyline Press's.
+ */
+export const BRAND_CARD: OgCardTarget = { schema: 'brand', item: '' }
+
 /** `OgCardIsland`'s key for a card: a pattern under its chassis. */
-const keyOf = (card: OgCardTarget): string =>
-  card.pattern
+function keyOf(card: OgCardTarget): string {
+  if (card === BRAND_CARD) return card.schema
+  return card.pattern
     ? `${card.schema}/${card.item}/pattern/${card.pattern}`
     : `${card.schema}/${card.item}`
+}
 
-/** Every reference card, one per entity and pattern page. */
+/** The site's own card, then every reference card, one per entity and pattern page. */
 export function* ogCards(): Generator<[string, OgCardTarget]> {
+  yield [DEFAULT_OG_IMAGE, BRAND_CARD]
   for (const { params } of getItemStaticPaths()) {
     const card = { schema: params.schemaId, item: params.itemId }
     yield [cardPath(card), card]
@@ -57,6 +67,7 @@ export function* ogCards(): Generator<[string, OgCardTarget]> {
 /** How `/og-card/` draws a card, for `pageShots`. */
 export const OG_CARD_SHOTS: Omit<PageShotOptions<OgCardTarget>, 'list' | 'browser'> = {
   path: card => {
+    if (card === BRAND_CARD) return '/og-card/?brand'
     const query = new URLSearchParams({ schema: card.schema, item: card.item })
     if (card.pattern) query.set('pattern', card.pattern)
     return `/og-card/?${query}`

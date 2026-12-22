@@ -281,7 +281,9 @@ describe('toEntityModel parity, every entity', () => {
   test('page meta agrees with resolveEntityPageMeta', () => {
     for (const row of ENTITIES) {
       const model = toEntityModel(row.entity)
-      const meta = resolveEntityPageMeta(row.entity)
+      const resolved = resolveEntityPageMeta(row.entity)
+      // A book's edition is on its page alone, never on the model.
+      const meta = { ...resolved, facts: resolved.facts.filter(fact => fact.key !== 'edition') }
       agree(label(row), pageMetaOf(model, abilityTreeRelations(row.entity)), meta)
     }
   })

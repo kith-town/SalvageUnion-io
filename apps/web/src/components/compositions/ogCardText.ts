@@ -1,3 +1,4 @@
+import { assetUrl } from 'salvageunion-reference'
 import { color, space } from '../../design/tokens'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { textBand } from '../referenceEntity/referenceEntityHelpers'
@@ -13,6 +14,9 @@ import { textBand } from '../referenceEntity/referenceEntityHelpers'
 /** The canvas: the size every unfurl draws a "large" card at. */
 export const OG_CARD_WIDTH = 1200
 export const OG_CARD_HEIGHT = 630
+
+/** The painting on the site's own card (`BrandCard`): the home's first slide. */
+export const BRAND_ART = assetUrl('hero/reference.webp')
 
 /**
  * The previews' one grid, shared by `OgCard` and `BrandCard` so every link
@@ -163,7 +167,8 @@ function bylineOf(props: OgCardProps): string | undefined {
   switch (props.kind) {
     case 'thing':
     case 'do':
-      return props.cite
+      // Beside art the line is short: the first printing, whole.
+      return props.art ? props.cite?.split(CITE_BREAK)[0] : props.cite
     case 'sheet':
       return props.byline
     case 'userMade':
@@ -174,6 +179,9 @@ function bylineOf(props: OgCardProps): string | undefined {
       return PRIVATE_LINE
   }
 }
+
+/** Between two printings on a cite's one line (`citeLine`). */
+const CITE_BREAK = ' // '
 
 /** The `og:title`: the thing's name, or "Private". */
 export function ogCardTitle(props: OgCardProps): string {
@@ -288,6 +296,27 @@ export type OgCardChip =
   | { kind: 'cost'; text: string }
   | { kind: 'stamp'; text: string }
 
+/** The most chips a card with art prints, on one line over its title. */
+const LEAD_CHIPS_MAX = 4
+
+/**
+ * The chips a card with art prints: the first in the stat order that fit one
+ * line of its column, the cost always among them, so each reads at the 34px
+ * floor. Its page has the rest.
+ */
+export function ogLeadChips(chips: readonly OgCardChip[]): OgCardChip[] {
+  const cost = chips.filter(chip => chip.kind === 'cost')
+  const kept: OgCardChip[] = []
+  let room = NOTCH_ROOM_ART - cost.reduce((sum, chip) => sum + chipWidth(chip) + OG_CHIP_GAP, 0)
+  for (const chip of chips) {
+    if (chip.kind === 'cost') continue
+    room -= chipWidth(chip) + (kept.length > 0 ? OG_CHIP_GAP : 0)
+    if (room < 0 || kept.length + cost.length === LEAD_CHIPS_MAX) break
+    kept.push(chip)
+  }
+  return [...kept, ...cost]
+}
+
 /** How many rows `widths` packs into at `width`, left to right. */
 function rowsAt(widths: number[], width: number): number {
   let rows = 1
@@ -311,14 +340,15 @@ function widthFor(widths: number[], rows: number): number {
 }
 
 /**
- * Where the chips go: `beside` the title (centred on its capitals,
+ * Where the chips go: `above` it on one line, in the empty colour of a card
+ * with art (`ogLeadChips`), `beside` the title (centred on its capitals,
  * `ogChipsLift`), or `below` it, on
  * the page ground under the notch, when a name too long to share its line
- * would otherwise be cut (nothing goes above the title, EDL E20). Their
+ * would otherwise be cut. Their
  * width, the band's height and the title's size.
  */
 export type OgCardLayout = {
-  chips: 'beside' | 'below'
+  chips: 'above' | 'beside' | 'below'
   chipsWidth: number
   bandHeight: number
   titleSize: number
@@ -342,6 +372,7 @@ export function ogCardLayout(
   if (chips.length === 0) {
     return { chips: 'beside', chipsWidth: 0, bandHeight: OG_BAND_HEIGHT, titleSize: alone }
   }
+  if (art) return { chips: 'above', chipsWidth: 0, bandHeight: OG_BAND_HEIGHT, titleSize: alone }
   const widths = chips.map(chipWidth)
   const layouts: OgCardLayout[] = []
   for (let rows = 1; rows <= Math.min(CHIP_ROWS_MAX, widths.length); rows++) {

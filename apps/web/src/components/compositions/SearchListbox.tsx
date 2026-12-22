@@ -321,6 +321,7 @@ function SearchLedger({
   return (
     <div className="su-search-ledger">
       <Ledger
+        reading
         label={compositionsCopy('results')}
         paint={INK_PAINT}
         nameLabel={compositionsCopy('results')}

@@ -165,7 +165,8 @@ const LABEL = {
 /** The Mini Size's stamp: the Mini's 18px, its chip type. */
 const LABEL_MINI = {
   ...LABEL,
-  fontSize: fontSize.chip,
+  // A page's own rung where it sets one (a class's trees, `pages-class.css`).
+  fontSize: 'var(--su-stamp-size, var(--text-chip))',
   lineHeight: 1,
   minHeight: 'var(--size-mini)',
   paddingBottom: 0,

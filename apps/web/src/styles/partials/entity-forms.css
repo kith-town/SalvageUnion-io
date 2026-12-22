@@ -127,7 +127,7 @@
 .su-entity-compact__title {
   display: block;
   flex: 0 100 auto;
-  font-size: var(--text-title);
+  font-size: var(--su-compact-title-size, var(--text-title));
   font-weight: var(--font-weight-extrabold);
   line-height: 1.05;
   margin: 0;
@@ -172,7 +172,7 @@
 .su-entity-compact__tier {
   display: inline;
   flex: none;
-  font-size: var(--text-title);
+  font-size: var(--su-compact-title-size, var(--text-title));
   font-weight: var(--font-weight-extrabold);
   line-height: 1.05;
   margin: 0;
@@ -785,7 +785,7 @@
 
 /*
  * THE TILE (`src/entity/forms/CompactIndex.tsx`): a listing's Catalog view, art first.
- * The art at 3:4 on paper (the line art multiplied onto it), then the tone
+ * The art in a square on paper (the line art multiplied onto it), then the tone
  * band with the name notched into its foot on a cut-out of the paper below,
  * in ink (ruleset, "Chapter band"), then the value cells. The art box holds
  * its ratio before the image arrives, so a lazy image never shifts the grid.
@@ -816,9 +816,11 @@
 }
 
 .su-entity-index__art {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1;
   background-color: var(--color-paper);
+  container-type: size;
   display: flex;
+  overflow: hidden;
   position: relative;
 }
 
@@ -850,43 +852,33 @@
   }
 }
 
-/* The art's window (`CompactIndex.tsx`'s `tileArtWindow`, set only on measured art):
-   at a tablet's or desktop's width it is not a box, and the art draws whole
-   at 3:4 as above. */
+/* The art's window (`CompactIndex.tsx`'s `tileArtWindow`, set only on
+   measured art): it takes the line art's own aspect, as large as the art
+   place's inset allows, so the canvas's empty margin falls outside it, no
+   line is cut off and every tile's ink draws at one scale. Art with no
+   measured box draws whole; a No illustration plate fills the place. */
 .su-entity-index__window {
-  display: contents;
+  aspect-ratio: var(--su-art-aspect);
+  display: block;
+  margin: auto;
+  overflow: hidden;
+  position: relative;
+  width: min(100cqw - 2 * var(--space-12), (100cqh - 2 * var(--space-12)) * var(--su-art-aspect));
 }
 
-/* On a phone the catalog is one column, and a 3:4 art box ran ~470px a tile
-   (a 31,000px chassis index). There the art place is a 2:1 band, and the
-   window inside it takes the line art's own aspect, as tall as the band's
-   inset allows (narrower than the band for a wide ink), so the canvas's empty
-   margin falls outside it and no line is cut off. Art with no measured box
-   draws whole in the band; a No illustration plate fills it. The band, chips and lead
-   are unchanged. */
+.su-entity-index__window img {
+  height: var(--su-index-art-height);
+  inset: auto;
+  left: var(--su-index-art-left);
+  max-width: none;
+  top: var(--su-index-art-top);
+  width: var(--su-index-art-width);
+}
+
+/* On a phone the catalog is one column: its art place is a 2:1 band. */
 @media not (width >= 40rem) {
   .su-entity-index__art {
     aspect-ratio: 2 / 1;
-    container-type: inline-size;
-    overflow: hidden;
-  }
-
-  .su-entity-index__window {
-    aspect-ratio: var(--su-art-aspect);
-    display: block;
-    margin: auto;
-    overflow: hidden;
-    position: relative;
-    width: min(100cqw - 2 * var(--space-12), (50cqw - 2 * var(--space-12)) * var(--su-art-aspect));
-  }
-
-  .su-entity-index__window img {
-    height: var(--su-index-art-height);
-    inset: auto;
-    left: var(--su-index-art-left);
-    max-width: none;
-    top: var(--su-index-art-top);
-    width: var(--su-index-art-width);
   }
 }
 
@@ -1782,7 +1774,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   border-bottom-width: var(--bw-pill);
   border-top: 0;
   --su-compact-frame: var(--color-ink);
-  border-inline-width: 0;
+  border-inline-width: var(--bw-hairline);
 }
 
 [data-rows] .su-entity-mini,

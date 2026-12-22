@@ -7,11 +7,9 @@
 // links, and its ⋯ menu at the line's end. A shelf of things a player made
 // that could pass for canon (patterns, NPCs) wears the one dashed HOMEBREW
 // stamp beside its tab (ruleset §3.9, ledger.md L9).
-import { Copy } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { HeaderMenuItem, LedgerColumn, LedgerRow, LedgerSort } from '../../components/index'
 import { Button, HeaderMenu, HomebrewStamp, InlineRef, Ledger, Text } from '../../components/index'
-import { iconSize } from '../../design/tokens'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 import { sessionDoor, sessionDoorAs } from '../../play/sessionDoor.model'
 import { useSessionLive } from '../../play/useSessionLive'
@@ -33,7 +31,7 @@ type ShelfLedgerRow = {
    * This, r3 L5): what the row is for, never a menu row away.
    */
   act?: { label: string; onSelect: () => void } | undefined
-  /** Its Copy, a button beside its name (r6 E9); without it, none. */
+  /** Its Make a copy, in the ⋯ menu; without it, none. */
   copy?: (() => void) | undefined
   /** Its Play door (a pilot's Cockpit), before the ⋯ menu. */
   play?: string
@@ -98,7 +96,7 @@ function PlayDoor({
     <Button
       href={href}
       variant="primary"
-      size="mini"
+      size="compact"
       aria-label={sessionDoorAs(live, name, null, solo)}
     >
       {sessionDoor(live, solo)}
@@ -106,16 +104,25 @@ function PlayDoor({
   )
 }
 
+/** A row's ⋯ menu, its Make a copy the second row, after Open. */
+function menuOf(row: ShelfLedgerRow): HeaderMenuItem[][] {
+  if (!row.copy) return row.menu
+  const [first = [], ...rest] = row.menu
+  const copy = { id: 'copy', label: buildShelvesCopy('makeACopy'), onSelect: row.copy }
+  return [[...first.slice(0, 1), copy, ...first.slice(1)], ...rest]
+}
+
 /** A line's end: its act or its Play door, then its ⋯ menu; none draws nothing. */
 function trailingOf(row: ShelfLedgerRow): ReactNode {
-  const menu = row.menu.some(section => section.length > 0)
-  if (!row.play && !row.act && !menu) return undefined
+  const menu = menuOf(row)
+  const some = menu.some(section => section.length > 0)
+  if (!row.play && !row.act && !some) return undefined
   return (
     <span className="su-ledger__trailing-line">
       {row.act && (
         <Button
           variant="default"
-          size="mini"
+          size="compact"
           aria-label={buildShelvesCopy('actOnName', { act: row.act.label, name: row.name })}
           onClick={row.act.onSelect}
         >
@@ -130,30 +137,16 @@ function trailingOf(row: ShelfLedgerRow): ReactNode {
           yields={row.playYieldsWhileLive === true}
         />
       )}
-      {menu && (
+      {some && (
         <HeaderMenu
           variant="overflow"
+          size="compact"
           trigger={null}
           label={buildShelvesCopy('moreFor', { name: row.name })}
-          sections={row.menu}
+          sections={menu}
         />
       )}
     </span>
-  )
-}
-
-/** A row's Copy beside its name (r6 E9): one press, its notice opens the copy. */
-function CopyButton({ name, onCopy }: { name: string; onCopy: () => void }) {
-  return (
-    <Button
-      variant="ghost"
-      size="iconOnly"
-      aria-label={buildShelvesCopy('copyName', { name })}
-      title={buildShelvesCopy('copyName', { name })}
-      onClick={onCopy}
-    >
-      <Copy aria-hidden="true" size={iconSize.mini} />
-    </Button>
   )
 }
 
@@ -190,7 +183,6 @@ export function ShelfLedger({
     ...(row.href ? { href: row.href } : {}),
     cells: kept.map(({ index }) => row.cells[index]),
     ...(row.under ? { under: row.under } : {}),
-    ...(row.copy && !check ? { stamp: <CopyButton name={row.name} onCopy={row.copy} /> } : {}),
     // While selecting, a line's check stands in for its acts.
     trailing: check ? check(row.id, row.name) : trailingOf(row)
   })

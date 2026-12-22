@@ -440,7 +440,7 @@ describe('Disconnected', () => {
 
     const menu = await openMenu('Nia Vale')
     // No row offers a Copy it could not write (r6 E9).
-    expect(screen.queryByRole('button', { name: /^Make a copy of/ })).toBeNull()
+    expect(within(menu).queryByRole('menuitem', { name: 'Make a copy' })).toBeNull()
     // A Training Bay pilot's Delete asks nothing (its notice undoes it), so it wears no ellipsis.
     for (const verb of ['Move to a Campaign…', 'Delete']) {
       expect(within(menu).getByRole('menuitem', { name: verb }).hasAttribute('data-disabled')).toBe(
@@ -575,9 +575,7 @@ describe('Patterns', () => {
 
   test('Copy copies at once, opens Rename on the copy, and its notice opens the copy (r6 E9)', async () => {
     await renderShelves()
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Make a copy of Brawler' }))
-    })
+    await choose(await openMenu('Brawler'), 'Make a copy')
     // A copy only adds: nothing asks first.
     await settle(() => usePatterns.getState().mechPatterns.length === 2)
     expect(

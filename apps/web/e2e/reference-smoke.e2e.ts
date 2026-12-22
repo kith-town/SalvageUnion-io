@@ -93,7 +93,7 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
   // The show holds still (r6 G14): the two ways forward stand in view on
   // load, outside the slides; Next turns it by hand to the first action.
   await expect(show.getByRole('link', { name: 'Start building' })).toBeVisible()
-  await expect(show.getByRole('link', { name: 'Look something up' })).toBeVisible()
+  await expect(show.getByRole('link', { name: /^Look (something|it) up$/ })).toBeVisible()
   await show.getByRole('button', { name: 'Next slide' }).click()
   await expect(show.getByRole('link', { name: 'Know the rules' })).toBeVisible()
   expect((await pageOverflow(page)).across).toBeLessThanOrEqual(0)
@@ -212,7 +212,7 @@ for (const width of [1440, 390]) {
     await expect(art).toBeVisible()
     const box = await art.boundingBox()
     expect(box).not.toBeNull()
-    if (box && width > 640) expect(box.height).toBeCloseTo(384, 0)
+    if (box && width > 640) expect(box.height).toBeCloseTo(304, 0)
     else if (box) expect(Math.abs(box.width / box.height - 2 / 1)).toBeLessThan(0.02)
   })
 }
@@ -235,4 +235,31 @@ test('the abilities open on their List and offer a Tree and a flat Catalog', {
   await expect(page.locator('.su-listing__group')).toHaveCount(1)
   await expect(page.locator('.su-listing__tiles a.su-entity-index').first()).toBeVisible()
   await expect(page).toHaveURL(/view=catalog/)
+})
+
+test('a link preview sets nothing under 34px, so it reads at a chat’s size', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 630 })
+  for (const query of ['schema=chassis&item=mule', 'brand']) {
+    await page.goto(`/og-card/?${query}`)
+    const card = page.locator('[data-og-card], [data-brand-card]')
+    await expect(card).toBeVisible({ timeout: 30_000 })
+    await expect
+      .poll(() => card.evaluate(el => el.textContent?.trim().length ?? 0), { timeout: 30_000 })
+      .toBeGreaterThan(5)
+    const small = await card.evaluate(root => {
+      const found: string[] = []
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement
+        const text = node.nodeValue?.trim()
+        if (!parent || !text || parent.getClientRects().length === 0) continue
+        const box = parent.getBoundingClientRect()
+        if (box.width <= 1 || box.height <= 1) continue
+        const size = Number.parseFloat(getComputedStyle(parent).fontSize)
+        if (size < 34) found.push(`${text}: ${size}px`)
+      }
+      return found
+    })
+    expect(small, query).toEqual([])
+  }
 })

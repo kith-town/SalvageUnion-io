@@ -41,7 +41,7 @@ import { PRODUCT } from 'game-domain/product'
 import type { CSSProperties } from 'react'
 import { createElement, useEffect, useState } from 'react'
 import { PageShell } from '../../components/app'
-import { Button, Callout, Pending, SlabSection, Text } from '../../components/index'
+import { Button, Pending, SlabSection, Stack, Text } from '../../components/index'
 import { readLastGame, writeLastGame } from '../../lib/accountHint'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { areaTitle } from '../../lib/pageTitle'
@@ -93,18 +93,20 @@ const PLAY_HUB = '/campaigns/'
  * A Game the viewer is not in: they left, it ended, or an old link points at
  * it. `games.get` answers `null` for all of them alike, deliberately — a
  * non-member must not be able to tell an existing Game from a deleted one.
- * It says so in an unlabelled note (chrome K5), with the way back to Play.
+ * The band says it, then one line of body text and the way back to Play.
  */
 function NotInGame() {
   return (
-    <Callout role="note">
-      <Text>{playGamesCopy('youAreNotInThis')}</Text>
+    <Stack gap={16}>
+      <Text variant="body" style={{ maxWidth: '65ch' }}>
+        {playGamesCopy('youAreNotInThis')}
+      </Text>
       <div>
-        <Button href={PLAY_HUB} back size="compact">
+        <Button href={PLAY_HUB} back variant="ghost" size="compact">
           {playGamesCopy('play')}
         </Button>
       </div>
-    </Callout>
+    </Stack>
   )
 }
 
@@ -255,7 +257,7 @@ export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
       band={
         <GameBand
           gameId={gameId}
-          name={shown?.name ?? 'Campaign'}
+          name={game === null ? playGamesCopy('notYourCampaign') : (shown?.name ?? 'Campaign')}
           mediator={shown?.mediator}
           tabs={shown ? <GameTabs gameId={gameId} tab={tab} /> : undefined}
           actions={

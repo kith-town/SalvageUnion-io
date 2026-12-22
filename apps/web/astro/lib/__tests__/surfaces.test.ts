@@ -84,10 +84,10 @@ describe('home: the front door, its slideshow alone', () => {
 
   it('gives every slide a way forward: its own, or the two that stand under the name', () => {
     const slides = show.split('class="su-front__show-slide"').slice(1)
-    expect(slides).toHaveLength(8)
+    expect(slides).toHaveLength(7)
     expect(show.slice(show.indexOf('su-front__show-fixed'))).toContain('su-front__show-act')
     const own = slides.filter(slide => slide.includes('su-front__show-act'))
-    expect(own.length).toBeGreaterThanOrEqual(6)
+    expect(own.length).toBeGreaterThanOrEqual(5)
   })
 
   it('serves a signed-in reader the doors to their Training Bay and Campaigns, out of the page until then (MD-28)', () => {
@@ -100,12 +100,12 @@ describe('home: the front door, its slideshow alone', () => {
     expect(show).not.toContain('su-front__show-heading')
   })
 
-  it('shows the pitch, six action slides each one action to one part of the site, then the tagline', () => {
-    expect(show.match(/class="su-front__show-slide"/g)).toHaveLength(8)
-    // The six; "Start building" stands under the name, outside the slides (r6 G14).
+  it('shows the pitch, five action slides each one action to one part of the site, then the tagline', () => {
+    expect(show.match(/class="su-front__show-slide"/g)).toHaveLength(7)
+    // The five; "Start building" stands under the name, outside the slides (r6 G14).
     // Counted in the slides alone: the strip and the search under them have their own.
     const slides = show.slice(0, show.indexOf('class="su-front__show-head"'))
-    expect(slides.match(/su-btn--primary/g)).toHaveLength(6)
+    expect(slides.match(/su-btn--primary/g)).toHaveLength(5)
     for (const href of ['/reference/', '/build/', '/campaigns/']) {
       expect(show).toContain(`href="${href}"`)
     }
@@ -118,7 +118,6 @@ describe('home: the front door, its slideshow alone', () => {
       'Know the rules',
       'Build your crew',
       'Play at the table',
-      'Run the Campaign',
       'Get the books',
       'Roll in Discord'
     ]) {
@@ -128,7 +127,7 @@ describe('home: the front door, its slideshow alone', () => {
 
   it('draws each slide’s art as a decorative image (empty alt, so art not yet uploaded draws nothing), the first one first', () => {
     const arts = show.match(/<img[^>]*su-front__show-art[^>]*>/g) ?? []
-    // Eight slides, seven paintings (the Mediator's waits for its own), none twice.
+    // Seven slides, seven paintings, none twice.
     expect(arts).toHaveLength(7)
     expect(new Set(arts.map(art => art.match(/src="([^"]+)"/)?.[1])).size).toBe(7)
     for (const art of arts) {

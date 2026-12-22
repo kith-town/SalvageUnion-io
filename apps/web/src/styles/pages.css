@@ -294,7 +294,7 @@ html[data-srd-signed-in] .su-mediator-acts {
 .su-listing {
   /* A tile's art place from `sm`, and its band under it (the Catalog's
      placeholders, below). */
-  --srd-tile-art: 24rem;
+  --srd-tile-art: 19rem;
   --srd-tile-band: 8.3125rem;
   display: flex;
   flex-direction: column;
@@ -392,7 +392,7 @@ html[data-srd-signed-in] .su-mediator-acts {
 /* The browser skips laying out and painting a tile until it nears the
    viewport: an index ships every tile as HTML (200–290 KB), and laying them
    all out was most of what still blocked the main thread on load. The
-   reserved height is a tile's (3:4 art over its band) until it has been
+   reserved height is a tile's (its art over its band) until it has been
    laid out once, then its own (`auto`). Off-screen only, so the opening row
    and anything in view are unaffected; find-in-page still reaches them.
    `content-visibility` also contains paint, which would clip the focus
@@ -401,7 +401,7 @@ html[data-srd-signed-in] .su-mediator-acts {
    inside it. (`overflow-clip-margin` would do it, but Safari ignores it.) */
 .su-listing__tiles > li:nth-child(n + 5) {
   content-visibility: auto;
-  contain-intrinsic-size: auto calc(36rem + 8px);
+  contain-intrinsic-size: auto calc(27.375rem + 8px);
   margin: calc(-1 * var(--space-4));
   padding: var(--space-4);
 }
@@ -612,10 +612,10 @@ html[data-srd-signed-in] .su-mediator-acts {
   white-space: nowrap;
 }
 
-/* The count stands at the far end of the controls' last line (r8 owner
-   review): it changes with each filter, and nothing after it moves. */
-.su-rail > .su-rail__tally {
-  margin-inline-start: auto;
+/* The count leads the status line, as wide as its widest, so a filter
+   changing it moves nothing after it (K17). */
+.su-rail__status > .su-rail__tally {
+  min-inline-size: 10ch;
 }
 
 /* One voice across the rail's controls: every label the menus' size, the
@@ -688,18 +688,10 @@ html[data-srd-signed-in] .su-mediator-acts {
     display: none;
   }
 
-  /* Filters leads, so the name filter opening under it moves nothing above (K17);
-     the count shares its line, at its end. */
-  .su-rail > :is(.su-rail__filters, .su-rail__tally),
+  /* Filters leads, so the name filter opening under it moves nothing above (K17). */
+  .su-rail > .su-rail__filters,
   .su-rail > st-button > .su-rail__filters {
     order: -1;
-  }
-
-  /* As wide as its widest count, so a filter changing it never narrows
-     Filters beside it (K17). */
-  .su-rail > .su-rail__tally {
-    min-inline-size: 10ch;
-    text-align: end;
   }
 }
 

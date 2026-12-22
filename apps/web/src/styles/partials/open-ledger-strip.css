@@ -22,7 +22,7 @@
 .su-open:not(.su-open--sub) .su-open__title > .su-rule-head__label {
   color: var(--color-ink);
   flex: 0 1 auto;
-  font-size: var(--text-readout);
+  font-size: var(--su-head-size, var(--text-readout));
   line-height: 1;
   padding: var(--space-6) var(--space-12) var(--space-4);
 }
@@ -396,11 +396,16 @@
   }
 }
 
-/* L-4: no borders on a table. */
-.su-open,
+/* The table closes in its strip's paint (L1): its sides and its foot; a
+   sub-table has none. */
+.su-open {
+  border: var(--bw-hairline) solid var(--su-kind, var(--color-ink));
+  border-block-end-width: var(--bw-pill);
+  border-block-start: 0;
+}
+
 .su-open.su-open--sub {
-  border-bottom: 0;
-  border-top: 0;
+  border: 0;
 }
 
 .su-open .su-open__row > :is(th, td) {
@@ -550,7 +555,7 @@
   > .su-rule-head__label {
   align-self: flex-start;
   box-sizing: border-box;
-  height: var(--space-24);
+  height: var(--su-head-line, var(--space-24));
   padding-block: var(--space-4) var(--space-2);
 }
 

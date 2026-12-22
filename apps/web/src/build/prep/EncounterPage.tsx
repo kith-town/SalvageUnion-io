@@ -126,6 +126,7 @@ export function EncounterPage({ id }: { id: string }) {
   if (encounter === null) {
     return (
       <NotFoundPanel
+        tone="denizen"
         title={buildPrepCopy('notFound')}
         message={buildPrepCopy('notFoundBody')}
         back={{ href: KIT_PATH, label: buildPrepCopy('backToTheTrainingBay') }}

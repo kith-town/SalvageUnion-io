@@ -1,3 +1,4 @@
+import { PRODUCT } from 'game-domain/product'
 import { ArrowUpRight } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { iconSize, layer, space } from '../../design/tokens'
@@ -188,7 +189,8 @@ export function AppBar({
           <Speckle grain="ink" />
         </span>
         <div className="su-union-bar__row">
-          {/* The lockup is the mark alone; its alt names the link. A plain
+          {/* The lockup: the mark, whose alt names the link, and from `xl` the
+              site's name beside it (`shell.css`; the home says it itself). A plain
               anchor to the site's root, the marketing home, on every surface:
               the app's link component would route "/" to the app's own home. */}
           <a href="/" className={cn('su-union-bar__brand', FOCUS_RING)} style={BRAND}>
@@ -203,6 +205,11 @@ export function AppBar({
               className="su-union-bar__mark"
               style={MARK}
             />
+            {!noCurrent && (
+              <span aria-hidden="true" className={cn('su-union-bar__name', capsLabel())}>
+                {PRODUCT.wordmark}
+              </span>
+            )}
           </a>
 
           <nav

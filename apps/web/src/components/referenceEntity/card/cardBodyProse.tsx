@@ -58,6 +58,7 @@ export type CardBodyInput = Pick<
   | 'selections'
   | 'onSelectionChange'
   | 'afterExtraContent'
+  | 'asideExtraContent'
   | 'showChassisAbility'
 > & {
   data: ReferenceCardEntity

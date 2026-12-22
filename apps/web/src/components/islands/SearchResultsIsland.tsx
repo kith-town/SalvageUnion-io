@@ -208,6 +208,7 @@ export function SearchResultsIsland({ search }: SearchResultsIslandProps = {}) {
                     {group.kind}
                   </h2>
                   <Ledger
+                    reading
                     label={group.kind}
                     nameLabel={group.kind}
                     tone={first?.tone ?? 'ink'}

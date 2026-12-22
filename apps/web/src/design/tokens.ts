@@ -239,8 +239,8 @@ const base = {
   /** The deeper crawler band that carries paper text (4.6:1) — crawler pink
    *  carries neither ink nor paper at 4.5:1 (ruleset §3.8). */
   crawlerBand: 'rgb(184, 74, 134)',
-  /** The navy band of the NPC designer and sheet and Play's Mediator Scene,
-   *  carrying paper text at 8.8:1. The Denizens chapter wears `adversary`. */
+  /** The navy band of an encounter and Play's Mediator Scene, carrying paper
+   *  text at 8.8:1. The Denizens chapter and an NPC wear `adversary`. */
   denizenBand: 'rgb(47, 74, 102)',
   /** The world/opposition schemas — creatures, bio-titans, factions, npcs,
    *  meld, squads — and the Denizens chapter's band. NOT the action rust,

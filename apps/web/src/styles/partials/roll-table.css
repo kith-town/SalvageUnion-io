@@ -64,6 +64,12 @@
   padding: var(--space-8) var(--su-roll-pad-x);
 }
 
+/* The rust Roll button on a coloured bar parts from it by the bar's own ink
+   or paper, so it never sinks into a warm band. */
+.su-roll .su-roll__bar .su-btn--primary {
+  border-color: var(--su-on-kind, var(--color-paper));
+}
+
 /* The book's "ROLL THE DIE:" (ruleset, "The source"): an underlined ink stamp. */
 .su-roll__stamp {
   background-color: var(--color-ink);

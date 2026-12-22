@@ -19,7 +19,7 @@ export type SideLinkList = {
 const LIST = {
   display: 'flex',
   flexDirection: 'column',
-  gap: space[4],
+  gap: space[6],
   listStyle: 'none',
   margin: 0,
   padding: 0

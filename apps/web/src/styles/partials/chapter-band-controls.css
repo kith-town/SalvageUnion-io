@@ -310,6 +310,44 @@
   padding-top: var(--space-4);
 }
 
+/* A Page's printings, under its name on the plate (`PlateCite`): a phone
+   reads the first, the foot has them all. Paper takes the foot's alone. */
+.su-plate-cite {
+  --su-ref-line: var(--color-ink-50);
+  color: var(--color-ink-2);
+  font-family: var(--font-cond);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+  margin: 0;
+  padding: 0 var(--space-12) var(--space-6);
+}
+
+.su-plate-cite > span + span {
+  display: none;
+}
+
+.su-plate-cite .su-inline-ref--link {
+  border-bottom-width: var(--bw-hairline);
+}
+
+@media (width >= 40rem) {
+  .su-plate-cite {
+    padding-inline: var(--space-20);
+  }
+
+  .su-plate-cite > span + span {
+    display: inline;
+  }
+}
+
+@media print {
+  .su-plate-cite {
+    display: none;
+  }
+}
+
 /* The trail no longer needs the band's room above the notch, so a band that
    carries it closes up under the Union bar: a tighter header, more page. */
 .su-chapter-band__row:has(.su-chapter-band__plate) {

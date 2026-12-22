@@ -11,7 +11,13 @@ describe('Changelog', () => {
 
   test('renders the date as the headline and bullet items', () => {
     const entries: ChangelogEntry[] = [
-      { date: '2026-07-20', items: ['Added a chassis', 'Fixed a typo'] }
+      {
+        date: '2026-07-20',
+        items: [
+          { kind: 'new', text: 'Added a chassis' },
+          { kind: 'fixed', text: 'Fixed a typo' }
+        ]
+      }
     ]
     render(<Changelog entries={entries} />)
     const headline = screen.getByRole('heading', { level: 2 })
@@ -22,7 +28,9 @@ describe('Changelog', () => {
   })
 
   test('each entry is a TitledBox article, the date on the tab', () => {
-    const entries: ChangelogEntry[] = [{ date: '2026-07-20', items: ['Added a chassis'] }]
+    const entries: ChangelogEntry[] = [
+      { date: '2026-07-20', items: [{ kind: 'new', text: 'Added a chassis' }] }
+    ]
     const { container } = render(<Changelog entries={entries} />)
     const head = container.querySelector('st-box[role="article"].su-box .su-entity-compact__head')
     expect(head?.getAttribute('style')).toContain('--su-strip')
@@ -30,19 +38,34 @@ describe('Changelog', () => {
     expect(head?.querySelector('.su-entity-compact__notch h2 time')).not.toBeNull()
   })
 
-  test('renders inline markdown links in a bullet item as anchors', () => {
-    // Each item carries its PR as a `[label](href)` link; it must render as a
-    // clickable anchor, not literal markdown punctuation.
+  test('an item ends on its pull request’s link', () => {
     const entries: ChangelogEntry[] = [
       {
         date: '2026-07-23',
-        items: ['chassis patterns get their own pages ([#518](https://example.com/pull/518))']
+        items: [
+          {
+            kind: 'new',
+            text: 'Chassis patterns get their own pages',
+            pr: { label: '#518', href: 'https://example.com/pull/518' }
+          }
+        ]
       }
     ]
     render(<Changelog entries={entries} />)
     const link = screen.getByRole('link', { name: '#518' })
     expect(link.getAttribute('href')).toBe('https://example.com/pull/518')
-    // The non-link prose around it is still present.
-    expect(screen.getByText(/chassis patterns get their own pages/)).toBeTruthy()
+    expect(screen.getByText('Chassis patterns get their own pages')).toBeTruthy()
+  })
+
+  test('a day of more than four items sorts them under New and Fixed; a shorter one does not', () => {
+    const items = (['new', 'fixed', 'new', 'fixed', 'fixed'] as const).map((kind, n) => ({
+      kind,
+      text: `Change ${n}`
+    }))
+    const { container, rerender } = render(<Changelog entries={[{ date: '2026-07-23', items }]} />)
+    const heads = () => Array.from(container.querySelectorAll('h3'), h => h.textContent)
+    expect(heads()).toEqual(['New', 'Fixed'])
+    rerender(<Changelog entries={[{ date: '2026-07-23', items: items.slice(0, 4) }]} />)
+    expect(heads()).toEqual([])
   })
 })

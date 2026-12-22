@@ -57,7 +57,7 @@ export const buildShelvesCopy = messages({
   renameMenu: 'Rename…',
   deleteMenu: 'Delete…',
   deleteNow: 'Delete',
-  copyName: 'Make a copy of {name}',
+  makeACopy: 'Make a copy',
   undo: 'Undo',
   deletedName: 'Deleted {name}.',
   deletedLinkStops: '{line} Its public link stops working.',

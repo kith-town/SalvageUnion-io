@@ -57,6 +57,7 @@ const DOOR = {
 
 /** What Mediate would start, or that a session is live; a step off the doors on the rail. */
 const DOOR_STATE = {
+  color: 'var(--color-paper)',
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
   lineHeight: 1.3,

@@ -107,9 +107,12 @@
   padding-bottom: 0;
 }
 
+/* A chip here is its type's height, not a page Size's. */
 .su-og-chips .su-stat-cell {
   border-radius: calc(var(--radius-badge) * 2);
   border-width: var(--bw-entity);
+  height: auto;
+  min-height: 0;
 }
 
 /* The HOMEBREW stamp (`HomebrewStamp`) at the preview's scale: the cells'
@@ -129,7 +132,8 @@
   vertical-align: bottom;
 }
 
-.su-og-chips .su-stat-plate {
+/* Through the cell, so it outranks the page chips' steps (`reference-card.css`). */
+.su-og-chips .su-stat-cell .su-stat-plate {
   font-family: var(--font-cond);
   font-size: 36px;
   font-weight: var(--font-weight-bold);

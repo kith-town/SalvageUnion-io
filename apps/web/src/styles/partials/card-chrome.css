@@ -32,6 +32,8 @@
 :root {
   --su-grain-ink: url('../grain/ink.svg');
   --su-grain-paper: url('../grain/paper.svg');
+  /* The speckle of the page's kind paint (`--su-kind`): ink's, until a band sets its own. */
+  --su-kind-grain: var(--su-grain-paper);
 }
 
 .su-grain--ink {

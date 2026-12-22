@@ -51,20 +51,18 @@ const READ: CompactIndexMode = { kind: 'read' }
 
 /**
  * The 440 derivative is the index Compact's own rendition: a catalog column tops out
- * near 22rem, so 440 covers it at 1x–1.25x and 880 at 2x and up. On a phone
- * the art is cropped to its ink in a 2:1 band (`tileArtWindow`), where it
+ * near 22rem, so 440 covers it at 1x–1.25x and 880 at 2x and up. The art is
+ * cropped to its ink (`tileArtWindow`); in a phone's 2:1 band that
  * draws about half the viewport wide: 50vw is that slot too.
  */
 const SIZES = `${widthAtLeast('xl')} 22rem, 50vw`
 
 /**
  * The art's measured ink box (`heroArtCrop`) as custom properties on the
- * tile's art window. Only the phone band reads them (`.su-entity-index__window`
- * in `entity-forms.css`): there the window takes the ink's aspect inside the
- * short band and the canvas's empty margin falls outside it, so a mech is
- * never cut off. At wider widths the window is `display: contents` and the
- * art draws whole at 3:4. Unmeasured art has no window and draws
- * whole in the band.
+ * tile's art window (`.su-entity-index__window` in `entity-forms.css`): it
+ * takes the ink's aspect inside the art place, a square or a phone's 2:1 band,
+ * and the canvas's empty margin falls outside it, so a mech is never cut off.
+ * Unmeasured art has no window and draws whole in the place.
  */
 function tileArtWindow(url: string): CSSVarStyle | undefined {
   const crop = heroArtCrop(url)
@@ -83,7 +81,7 @@ function tileArtWindow(url: string): CSSVarStyle | undefined {
 const MEASURE_KEY = 'ref-stat-'
 
 /**
- * INDEX COMPACT — the catalog form: the artwork is the hero. The art at 3:4 on paper
+ * INDEX COMPACT — the catalog form: the artwork is the hero. The art in a square on paper
  * (the line art multiplied onto it); an entity without art wears a "No
  * illustration" plate there in a catalog that has art (`missingArt`), and elsewhere has no
  * art place, so its index Compact opens on the band. Then the tone band with the name notched

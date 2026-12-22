@@ -8,7 +8,7 @@
  * lift it (`safety.liftStop`). Solo play has no table, so it has none.
  */
 
-import { OctagonPause } from 'lucide-react'
+import { Octagon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Button, tokens } from '../components/index'
@@ -33,8 +33,14 @@ const LABELLED = {
   gap: tokens.space[4]
 } satisfies CSSProperties
 
+/** The sign itself, solid in the stop colour: its shape sets the button apart. */
+function StopOctagon() {
+  return <Octagon className="su-stop-octagon" size={tokens.iconSize.full} aria-hidden="true" />
+}
+
 /**
- * The control: **Stop Sign**, by the one name on the bar and the Game page, rust, the one press anyone may make. Pressed while
+ * The control: **Stop Sign**, by the one name on the bar and the Game page, a
+ * paper plate with a solid octagon, like no other button, the one press anyone may make. Pressed while
  * the sign is up it does nothing more, so it says so by being disabled. On
  * the phone's bar, where the whole name would push ⋯ off the line, it is the
  * octagon and "Stop · hold" (r6 A12), and it fires on a hold (`STOP_HOLD_MS`), never on a
@@ -77,12 +83,14 @@ export function StopSignButton({
   if (!compact) {
     return (
       <Button
-        variant="primary"
+        variant="default"
+        className="su-btn--plate"
         size="compact"
         aria-label={playSafetyCopy('showTheStopSign')}
         disabled={disabled}
         onClick={sign.show}
       >
+        <StopOctagon />
         {playSafetyCopy('stopSign')}
       </Button>
     )
@@ -95,7 +103,8 @@ export function StopSignButton({
   return (
     <span className="su-play-stop" data-holding={holding ? '' : undefined}>
       <Button
-        variant="primary"
+        variant="default"
+        className="su-btn--plate"
         size="compact"
         aria-label={playSafetyCopy('showTheStopSign')}
         title={playSafetyCopy('holdToShow')}
@@ -129,7 +138,7 @@ export function StopSignButton({
         }}
       >
         <span style={LABELLED}>
-          <OctagonPause size={tokens.iconSize.mini} aria-hidden="true" />
+          <StopOctagon />
           {playSafetyCopy('stopHold')}
         </span>
       </Button>
@@ -151,7 +160,8 @@ function OfflineStop({ compact, inStrip }: { compact: boolean; inStrip: boolean 
   return (
     <span className="su-play-stop">
       <Button
-        variant="primary"
+        variant="default"
+        className="su-btn--plate"
         size="compact"
         aria-label={playSafetyCopy('showTheStopSign')}
         aria-describedby={why}
@@ -159,11 +169,14 @@ function OfflineStop({ compact, inStrip }: { compact: boolean; inStrip: boolean 
       >
         {compact ? (
           <span style={LABELLED}>
-            <OctagonPause size={tokens.iconSize.mini} aria-hidden="true" />
+            <StopOctagon />
             {playSafetyCopy('stopHold')}
           </span>
         ) : (
-          playSafetyCopy('stopSign')
+          <>
+            <StopOctagon />
+            {playSafetyCopy('stopSign')}
+          </>
         )}
       </Button>
       {/* On a Play screen the strip shows it, a row of its own above the notices (r8 A1). */}

@@ -1,11 +1,12 @@
+import { PRODUCT } from 'game-domain/product'
 import type { CSSProperties } from 'react'
-import { foregroundOn } from '../../design/contrast'
-import { borderWidth, color, space, weight } from '../../design/tokens'
+import { borderWidth, color, font, space, weight } from '../../design/tokens'
+import { MARK_SRC } from '../../lib/documentHead'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { capsLabel } from '../atoms/capsLabel'
 import { CHAPTER_BAND_COLOR } from '../atoms/chapterBandColor'
 import { Speckle } from '../atoms/Speckle'
-import { OG_CARD_HEIGHT, OG_CARD_WIDTH, OG_GUTTER, OG_NOTCH_INSET } from './ogCardText'
+import { BRAND_ART, OG_CARD_HEIGHT, OG_CARD_WIDTH, OG_GUTTER, OG_NOTCH_INSET } from './ogCardText'
 
 /**
  * BrandCard — the site's own link preview: the picture a link unfurls with
@@ -13,23 +14,15 @@ import { OG_CARD_HEIGHT, OG_CARD_WIDTH, OG_GUTTER, OG_NOTCH_INSET } from './ogCa
  * rules pages; every app route but a shared sheet or invite, which carry
  * their own).
  *
- * It is the Discord bot's profile banner (`apps/discord-bot/brand/banner.png`)
- * redrawn to fill the 1200 × 630 of a link preview, so every surface a player
- * meets the Union on wears one face: the rules-blue chapter band with ink
- * speckle, a kicker across the top, "SALVAGE UNION.io" notched in ink on the page
- * ground, and the book's five chapter colours along the foot in book order.
+ * The home's painting, with the site's name cut out of its foot and one line
+ * saying what the site is, then the book's five chapter colours in book order
+ * over the Union bar's ink row: the mark, and that this is a fan's project.
  *
- * `/og-card?brand` draws it, and its screenshot is committed as the default
- * `og-image.png`, so the image exists whether or not a build renders anything.
- * Re-shoot it when it changes:
- *
- *   bun run shot '/og-card?brand' --width page        → apps/web/public/og-image.png
+ * `/og-card?brand` draws it and the build photographs it to `/og-image.png`
+ * (`astro/build/ogCards.ts`). It is never committed: the painting is Leyline
+ * Press's, and artwork never lives in git. Without the painting it stands on
+ * the rules blue.
  */
-
-export type BrandCardProps = {
-  /** The line across the top, set in caps. */
-  kicker: string
-}
 
 /** The frame: a poster's, as `OgCard`'s. */
 const FRAME_WIDTH = borderWidth.poster
@@ -38,6 +31,7 @@ const FRAME_WIDTH = borderWidth.poster
 const FOOT_TONES = ['rules', 'pilot', 'mech', 'crawler', 'denizen'] as const
 
 const CARD = {
+  backgroundColor: CHAPTER_BAND_COLOR.rules,
   borderColor: color.ink,
   borderStyle: 'solid',
   borderWidth: FRAME_WIDTH,
@@ -52,91 +46,77 @@ const CARD = {
   width: OG_CARD_WIDTH
 } satisfies CSSProperties
 
-/**
- * The band: the kicker on one line, the notch filling everything under it.
- * It is set on the entity previews' grid (`OG_GUTTER`): the kicker starts on
- * the notch's side, as an entity card's chips and cite do.
- */
-const BODY = {
+/** The painting's room: everything over the foot, the notch on its foot. */
+const SCENE = {
+  alignItems: 'flex-end',
+  // The painting as a ground, not an <img>: one that never came draws nothing.
+  backgroundImage: `url("${BRAND_ART}")`,
+  backgroundPosition: '80% 60%',
+  backgroundSize: 'cover',
   display: 'flex',
   flex: '1 1 auto',
-  flexDirection: 'column',
-  gap: space[24],
   minHeight: 0,
-  padding: `${space[24]} ${OG_GUTTER} 0`
+  paddingInline: OG_GUTTER
 } satisfies CSSProperties
 
-const KICKER = {
-  fontSize: '52px',
+const NOTCH = {
+  backgroundColor: color.wkBg,
+  padding: `${space[20]} ${OG_NOTCH_INSET} ${space[16]}`
+} satisfies CSSProperties
+
+const NAME = {
+  fontSize: '112px',
   fontWeight: weight.extrabold,
-  lineHeight: 1,
+  lineHeight: 0.92,
   margin: 0
 } satisfies CSSProperties
-const KICKER_CAPS = capsLabel({ weight: 'inherit' })
+const NAME_CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 
-/**
- * The notch: the page ground, full width and standing on the foot. Unlike the
- * banner, a link preview has no avatar to clear, so the wordmark takes the
- * whole card.
- */
-const NOTCH = {
-  alignItems: 'center',
-  backgroundColor: color.wkBg,
-  boxSizing: 'border-box',
-  display: 'flex',
-  flex: '1 1 auto',
-  minHeight: 0,
-  // Set flush left at the notched title's inset, not centred: a centred
-  // wordmark starts wherever its own width puts it, never on the grid.
-  paddingInline: OG_NOTCH_INSET,
-  // Caps sit low in their line box; this centres the ink, not the box.
-  paddingBottom: space[24]
+const LINE = {
+  fontFamily: font.cond,
+  fontSize: '40px',
+  fontWeight: weight.semibold,
+  lineHeight: 1.2,
+  margin: 0
 } satisfies CSSProperties
 
-const TITLE = {
-  fontSize: '284px',
-  fontWeight: weight.extrabold,
-  lineHeight: 0.84,
-  // The face's side bearing grows with its size: pull the wordmark's ink back
-  // onto the inset an entity card's 120px title starts on.
-  margin: '0 0 0 -0.03em' // design-tokens-ignore(raw-spacing): a fit, the face's side bearing at this size
-} satisfies CSSProperties
-const TITLE_CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
-
-/** ".io", set small on the second line's baseline. */
-const TLD = { fontSize: '128px', textTransform: 'none' } satisfies CSSProperties
+const TONES = { display: 'flex', flex: '0 0 12px' } satisfies CSSProperties
 
 const FOOT = {
-  borderTopColor: color.ink,
-  borderTopStyle: 'solid',
-  borderTopWidth: FRAME_WIDTH,
+  alignItems: 'center',
+  backgroundColor: color.inkDeep,
+  color: color.paper,
   display: 'flex',
-  flex: '0 0 28px'
+  flex: '0 0 96px',
+  gap: space[16],
+  isolation: 'isolate',
+  justifyContent: 'space-between',
+  padding: `0 ${OG_GUTTER}`,
+  position: 'relative'
 } satisfies CSSProperties
 
-export function BrandCard({ kicker }: BrandCardProps) {
-  const band = CHAPTER_BAND_COLOR.rules
-  const kickerColor = foregroundOn(band, 'ink') === 'ink' ? color.ink : color.paper
+const FAN = { ...LINE, fontSize: '36px' } satisfies CSSProperties
+
+export function BrandCard() {
   return (
-    <div data-brand-card="" style={{ ...CARD, backgroundColor: band }}>
-      <Speckle grain="ink" />
-      <div style={BODY}>
-        <p className={KICKER_CAPS} style={{ ...KICKER, color: kickerColor }}>
-          {kicker}
-        </p>
+    <div data-brand-card="" style={CARD}>
+      <div style={SCENE}>
         <div style={NOTCH}>
-          <p className={TITLE_CAPS} style={TITLE}>
-            {compositionsCopy('salvage')}
-            <br />
-            {compositionsCopy('union')}
-            <span style={TLD}>{compositionsCopy('io')}</span>
+          <p className={NAME_CAPS} style={NAME}>
+            {PRODUCT.wordmark}
           </p>
+          <p style={LINE}>{compositionsCopy('brandLine')}</p>
         </div>
       </div>
-      <div aria-hidden="true" style={FOOT}>
+      <div aria-hidden="true" style={TONES}>
         {FOOT_TONES.map(tone => (
           <span key={tone} style={{ backgroundColor: CHAPTER_BAND_COLOR[tone], flex: '1 1 0' }} />
         ))}
+      </div>
+      <div style={FOOT}>
+        <Speckle grain="paper" />
+        <img src={MARK_SRC} alt="" width={56} height={56} />
+        <p style={FAN}>{compositionsCopy('brandFan')}</p>
       </div>
     </div>
   )

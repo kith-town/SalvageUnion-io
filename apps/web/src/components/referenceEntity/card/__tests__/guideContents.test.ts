@@ -43,7 +43,7 @@ describe('watchGuideContents', () => {
     document.body.innerHTML = `
       <div class="su-guide--page">
         <nav><a class="su-guide__toc-link" href="#one">1</a><a class="su-guide__toc-link" href="#two">2</a></nav>
-        <nav class="su-guide__rail"><a class="su-guide__toc-link" href="#one">1</a><a class="su-guide__toc-link" href="#two">2</a></nav>
+        <div class="su-guide__rail"><nav><a class="su-guide__toc-link" href="#one">1</a><a class="su-guide__toc-link" href="#two">2</a></nav></div>
         <h2 id="one">One</h2><h2 id="two">Two</h2>
       </div>`
     const one = document.getElementById('one') as HTMLElement

@@ -12,12 +12,12 @@
 
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import type { ChangelogEntry } from '../reference/Changelog'
+import type { ChangelogEntry, ChangelogItem } from '../reference/Changelog'
 
 const REPO = 'https://github.com/kith-town/SalvageUnion-io'
 /** The app's scope, then the ones its history used. */
 const SCOPES: readonly string[] = ['web', 'srd', 'cantina', 'itun']
-const SUBJECT = /^(?:feat|fix|perf)\(([a-z0-9./-]+(?:,[a-z0-9./-]+)*)\)!?: (.+?)(?: \(#(\d+)\))?$/
+const SUBJECT = /^(feat|fix|perf)\(([a-z0-9./-]+(?:,[a-z0-9./-]+)*)\)!?: (.+?)(?: \(#(\d+)\))?$/
 
 /**
  * `log` is `git log --format=%ad%x09%s --date=short` output, newest first.
@@ -31,9 +31,14 @@ export function changelogFromLog(log: string): ChangelogEntry[] {
   for (const line of log.split('\n')) {
     const [date, subject] = line.split('\t')
     const match = subject?.match(SUBJECT)
-    if (!date || !match?.[1]?.split(',').some(s => SCOPES.includes(s))) continue
-    const pr = match[3]
-    const item = pr ? `${match[2]} ([#${pr}](${REPO}/pull/${pr}))` : (match[2] ?? '')
+    if (!date || !match?.[2]?.split(',').some(s => SCOPES.includes(s))) continue
+    const text = match[3] ?? ''
+    const pr = match[4]
+    const item: ChangelogItem = {
+      kind: match[1] === 'feat' ? 'new' : 'fixed',
+      text: text.charAt(0).toUpperCase() + text.slice(1),
+      ...(pr ? { pr: { label: `#${pr}`, href: `${REPO}/pull/${pr}` } } : {})
+    }
     const day = byDate.get(date)
     if (day) day.items.push(item)
     else byDate.set(date, { date, items: [item] })

@@ -29,6 +29,16 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     reason: 'The `--shadow-lift` token: a CSS box-shadow value.'
   },
   {
+    file: 'apps/web/src/components/atoms/Slab.tsx',
+    strings: ['var(--su-stamp-size, var(--text-chip))'],
+    reason: 'A CSS `font-size` value: a custom property and its fallback.'
+  },
+  {
+    file: 'apps/web/src/lib/listingEntries.ts',
+    strings: ['Workshop Manual'],
+    reason: "A book's name compared against the dataset's own: a data key, never drawn."
+  },
+  {
     file: 'apps/web/src/lib/npcs/npcModel.ts',
     strings: ['Salvage Union Workshop Manual'],
     reason:

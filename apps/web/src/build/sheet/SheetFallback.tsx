@@ -18,6 +18,14 @@ const KIND_NAME: Record<EntityKind, string> = {
   npc: 'NPC'
 }
 
+/** The kind's own band, as its sheet wears it. */
+const BAND_TONE = {
+  pilot: 'pilot',
+  mech: 'mech',
+  crawler: 'crawler',
+  npc: 'adversary'
+} as const satisfies Record<EntityKind, string>
+
 export function SheetFallback({
   kind,
   status,
@@ -42,6 +50,7 @@ export function SheetFallback({
       if (signedOut) {
         return (
           <NotFoundPanel
+            tone={BAND_TONE[kind]}
             title={buildSheetCopy('signInToOpenThis', { name })}
             message={buildSheetCopy('thisIsKeptOnAn', { name })}
             action={<SignInControl returnHere />}
@@ -53,6 +62,7 @@ export function SheetFallback({
       // app, and a bare one-liner stranded the user.
       return (
         <NotFoundPanel
+          tone={BAND_TONE[kind]}
           title={buildSheetCopy('notFound', { name })}
           message={buildSheetCopy('thisMayHaveBeenDeleted', { name })}
           back={back}
@@ -61,6 +71,7 @@ export function SheetFallback({
     case 'offline':
       return (
         <NotFoundPanel
+          tone={BAND_TONE[kind]}
           title={buildSheetCopy('unavailableOffline', { name })}
           message={buildSheetCopy('thisWasNotLoadedBefore', { name })}
         />
@@ -68,6 +79,7 @@ export function SheetFallback({
     case 'unreadable':
       return (
         <NotFoundPanel
+          tone={BAND_TONE[kind]}
           title={buildSheetCopy('couldNotShowThis', { name })}
           message={buildSheetCopy('thisSDataDoesntMatch', { name })}
           back={back}

@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { changelogFromLog, readChangelog } from '../gitChangelog'
 
+/** A pull request's link, as an item ends on. */
+const pull = (n: number) => ({
+  label: `#${n}`,
+  href: `https://github.com/kith-town/SalvageUnion-io/pull/${n}`
+})
+
 const LOG = [
   '2026-10-09\tfeat(cantina,srd): release 3.0.0 (#1344)',
   '2026-10-08\tfeat(cantina): the Starter Set is read-only reference (#1114)',
@@ -18,17 +24,21 @@ describe('changelogFromLog', () => {
     expect(changelogFromLog(LOG)).toEqual([
       {
         date: '2026-10-09',
-        items: ['release 3.0.0 ([#1344](https://github.com/kith-town/SalvageUnion-io/pull/1344))']
+        items: [{ kind: 'new', text: 'Release 3.0.0', pr: pull(1344) }]
       },
       {
         date: '2026-10-08',
         items: [
-          'the Starter Set is read-only reference ([#1114](https://github.com/kith-town/SalvageUnion-io/pull/1114))',
-          'mount nothing when chunk recovery swallows an import ([#1108](https://github.com/kith-town/SalvageUnion-io/pull/1108))',
-          'send an absent side as null ([#1107](https://github.com/kith-town/SalvageUnion-io/pull/1107))'
+          { kind: 'new', text: 'The Starter Set is read-only reference', pr: pull(1114) },
+          {
+            kind: 'fixed',
+            text: 'Mount nothing when chunk recovery swallows an import',
+            pr: pull(1108)
+          },
+          { kind: 'fixed', text: 'Send an absent side as null', pr: pull(1107) }
         ]
       },
-      { date: '2026-10-06', items: ['a direct push with no PR number'] }
+      { date: '2026-10-06', items: [{ kind: 'fixed', text: 'A direct push with no PR number' }] }
     ])
   })
 
@@ -40,7 +50,7 @@ describe('changelogFromLog', () => {
     expect(changelogFromLog(log)).toEqual([
       {
         date: '2026-10-16',
-        items: ['one app ([#3](https://github.com/kith-town/SalvageUnion-io/pull/3))']
+        items: [{ kind: 'new', text: 'One app', pr: pull(3) }]
       }
     ])
   })
@@ -60,7 +70,7 @@ describe('changelogFromLog', () => {
 
   test('a title from before the rename still counts', () => {
     const [entry] = changelogFromLog('2026-10-01\tfeat(itun): an old title (#9)')
-    expect(entry?.items[0]).toStartWith('an old title ([#9]')
+    expect(entry?.items[0]).toEqual({ kind: 'new', text: 'An old title', pr: pull(9) })
   })
 
   test('an empty log is no entries', () => {

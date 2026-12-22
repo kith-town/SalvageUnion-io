@@ -7,9 +7,8 @@ import {
   visiblePatterns
 } from 'salvageunion-reference'
 import { ogCardFor } from '../../lib/ogCard'
-import { islandsCopy } from '../../messages/components-islands'
 import { GameDataGate } from '../GameDataGate'
-import { BrandCard, OgCard } from '../index'
+import { BRAND_ART, BrandCard, OgCard } from '../index'
 
 /**
  * The OG-card render surface.
@@ -34,6 +33,9 @@ import { BrandCard, OgCard } from '../index'
  */
 type Target = { schema: string; item: string; pattern: string }
 
+/** The site's own card, drawn by `?brand` and `__ogSetEntity('brand', '')`. */
+const BRAND = 'brand'
+
 declare global {
   interface Window {
     __ogSetEntity?: (schema: string, item: string, pattern?: string) => void
@@ -43,6 +45,7 @@ declare global {
 function readParams(): Target {
   if (typeof window === 'undefined') return { schema: '', item: '', pattern: '' }
   const params = new URLSearchParams(window.location.search)
+  if (params.has(BRAND)) return { schema: BRAND, item: '', pattern: '' }
   return {
     schema: params.get('schema') ?? '',
     item: params.get('item') ?? '',
@@ -52,6 +55,7 @@ function readParams(): Target {
 
 /** The key the generator waits on — a pattern is addressed under its chassis. */
 function targetKey(target: Target): string {
+  if (target.schema === BRAND) return BRAND
   return target.pattern
     ? `${target.schema}/${target.item}/pattern/${target.pattern}`
     : `${target.schema}/${target.item}`
@@ -98,7 +102,8 @@ function OgCardResolved() {
     return visiblePatterns(patterns).find(p => nameToSlug(p.name) === target.pattern) ?? null
   }, [entity, target.pattern])
 
-  const resolved = !!entity && (!target.pattern || !!pattern)
+  const brand = target.schema === BRAND
+  const resolved = brand || (!!entity && (!target.pattern || !!pattern))
   const card = useMemo(
     () =>
       entity && resolved
@@ -112,7 +117,11 @@ function OgCardResolved() {
         : null,
     [entity, pattern, resolved, target]
   )
-  const art = card && (card.kind === 'thing' || card.kind === 'do') ? card.art : undefined
+  const art = brand
+    ? BRAND_ART
+    : card && (card.kind === 'thing' || card.kind === 'do')
+      ? card.art
+      : undefined
 
   // Publish which entity is now committed so the tool captures the right card:
   // with art, once the art is decoded, so the screenshot never catches an
@@ -130,24 +139,24 @@ function OgCardResolved() {
     }
     root.removeAttribute('data-og-current')
     let live = true
+    // The card's own images too: its mark, on the first card a page draws.
     const image = new Image()
     image.src = art
+    const drawn = [image, ...(document.getElementById('og-card')?.querySelectorAll('img') ?? [])]
     const publish = () => {
       if (live) root.setAttribute('data-og-current', key)
     }
-    image.decode().then(publish, publish)
+    Promise.allSettled(drawn.map(img => img.decode())).then(publish)
     return () => {
       live = false
     }
   }, [art, resolved, target])
 
+  if (brand) return <BrandCard />
   if (!card) return null
 
   return <OgCard {...card} />
 }
-
-/** The default preview's kicker; the Discord banner's says the app's. */
-const SRD_KICKER = islandsCopy('referenceAndCharacterManager')
 
 /**
  * Deliberately NOT wrapped in `IslandErrorBoundary`: this is rendered by the
@@ -156,11 +165,6 @@ const SRD_KICKER = islandsCopy('referenceAndCharacterManager')
  * resolve reference data at runtime.
  */
 export function OgCardIsland() {
-  // `?brand` draws the site's own preview, `public/og-image.png`: every page,
-  // the app's too, without a card of its own unfurls with it. It needs no game data.
-  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('brand')) {
-    return <BrandCard kicker={SRD_KICKER} />
-  }
   return (
     <GameDataGate fallback={null}>
       <OgCardResolved />
