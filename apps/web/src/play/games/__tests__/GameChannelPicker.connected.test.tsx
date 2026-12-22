@@ -76,7 +76,7 @@ describe('picking a Campaign’s channel on its page', () => {
 
   test('nowhere to bind says why, and looks again on a press alone', async () => {
     await renderPicker(() => ({ servers: [] }))
-    expect(screen.getByText(/^No channel to pick:/)).toBeTruthy()
+    expect(screen.getByText(/^No channel to pick\./)).toBeTruthy()
     // Discord limits how often it is asked: a change in the Game does not ask again.
     await act(async () => noteRoomChange())
     expect(asked).toBe(1)
@@ -86,6 +86,17 @@ describe('picking a Campaign’s channel on its page', () => {
     })
     expect(asked).toBe(2)
     expect(screen.getByRole('combobox', { name: 'Pick a channel' })).toBeTruthy()
+  })
+
+  test('Discord not answering is said as that, and a short list as short', async () => {
+    await renderPicker(() => ({ servers: [], unanswered: true }))
+    expect(screen.getByText('Discord did not answer. Look again in a moment.')).toBeTruthy()
+    places = () => ({ ...PLACES, unanswered: true })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Look again' }))
+    })
+    expect(screen.getByRole('combobox', { name: 'Pick a channel' })).toBeTruthy()
+    expect(screen.getByText(/^Discord did not answer for every server/)).toBeTruthy()
   })
 
   test('an answer that never comes is said, not waited on for good', async () => {

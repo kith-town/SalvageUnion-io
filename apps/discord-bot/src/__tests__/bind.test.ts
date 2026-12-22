@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { MessageFlags } from 'discord-api-types/v10'
 import { boundContainer, unboundContainer } from '../bindingContainer'
-import { bindCommand, NO_BOT_HERE, unbindCommand } from '../commands/bind'
+import { BOT_CANNOT_POST, bindCommand, NO_BOT_HERE, unbindCommand } from '../commands/bind'
 import { setSiteClient } from '../commands/siteReply'
 import { suCommand } from '../commands/su'
 import type { SiteClient } from '../play/client'
@@ -222,6 +222,18 @@ describe('/su bind', () => {
     expect(deferred.called).toBe(false)
     expect(replies[0]?.flags).toBe(MessageFlags.Ephemeral)
     expect(replies[0]?.content).toBe(NO_BOT_HERE)
+  })
+
+  test('where the bot cannot post, it says what to give it and binds nothing', async () => {
+    restore = setSiteClient(client({}))
+    const { interaction, replies, deferred } = fakeExecute({
+      subcommand: 'bind',
+      strings: { game: 'game-1' },
+      botMayPost: false
+    })
+    await bindCommand.execute(interaction)
+    expect(deferred.called).toBe(false)
+    expect(replies[0]).toEqual({ content: BOT_CANNOT_POST, flags: MessageFlags.Ephemeral })
   })
 
   test('with no channel to bind it asks for one and calls nothing', async () => {

@@ -7,6 +7,7 @@
 import { afterEach, beforeEach, describe, expect, jest, spyOn, test } from 'bun:test'
 import { act, renderHook } from '@testing-library/react'
 import { crawlerFixture, FIXTURE_NOW, pilotFixture } from '../../components/__tests__/fixtures'
+import { PING, PONG } from '../../rooms/presence'
 import { ROOM_GONE } from '../../rooms/protocol'
 import {
   ANSWER_MS,
@@ -198,7 +199,7 @@ describe('openRoom', () => {
       FakeSocket.all.push(this)
     }
     send(text: string) {
-      this.sent.push(JSON.parse(text))
+      this.sent.push(text === PING ? PING : JSON.parse(text))
     }
     close(code: number) {
       this.closedWith = code
@@ -206,6 +207,9 @@ describe('openRoom', () => {
     opens() {
       this.readyState = FakeSocket.OPEN
       this.onopen?.()
+    }
+    pongs() {
+      this.onmessage?.({ data: PONG })
     }
     says(message: object) {
       this.onmessage?.({ data: JSON.stringify(message) })
@@ -370,7 +374,7 @@ describe('openRoom', () => {
       const refused = pressed?.catch((error: unknown) => error)
       // An act may only be slow in the room, so the line is asked first.
       jest.advanceTimersByTime(ANSWER_MS)
-      expect(socket.sent.at(-1)).toMatchObject({ id: 'line' })
+      expect(socket.sent.at(-1)).toBe(PING)
       jest.advanceTimersByTime(DOUBTED_MS - 1)
       expect(roomOf('g1')).not.toBeNull()
       // No close is heard: the socket still says it is open.
@@ -408,7 +412,7 @@ describe('openRoom', () => {
       second.says({ type: 'presence', here: [] })
       // Asked and answered at once: back to the usual time.
       window.dispatchEvent(new Event('online'))
-      second.says({ type: 'refused', id: 'line', reason: '' })
+      second.pongs()
       window.dispatchEvent(new Event('online'))
       jest.advanceTimersByTime(DOUBTED_MS)
       expect(roomOf('g1')).toBeNull()
@@ -446,11 +450,11 @@ describe('openRoom', () => {
       socket.says({ type: 'presence', here: [] })
       const slow = roomOf(null)?.act('shelf.savePattern', {})
       jest.advanceTimersByTime(ANSWER_MS)
-      socket.says({ type: 'refused', id: 'line', reason: '' })
+      socket.pongs()
       // Asked again while the act is out, and answered again.
       jest.advanceTimersByTime(ANSWER_MS)
-      expect(socket.sent.filter(m => (m as { id: string }).id === 'line')).toHaveLength(2)
-      socket.says({ type: 'refused', id: 'line', reason: '' })
+      expect(socket.sent.filter(m => m === PING)).toHaveLength(2)
+      socket.pongs()
       jest.advanceTimersByTime(DOUBTED_MS)
       const { id } = socket.sent.find(
         m => (m as { name: string }).name === 'shelf.savePattern'
@@ -460,7 +464,7 @@ describe('openRoom', () => {
       socket.says({ type: 'answered', id, value: 'saved' })
       expect(await slow).toBe('saved')
       jest.advanceTimersByTime(ANSWER_MS)
-      expect(socket.sent.filter(m => (m as { id: string }).id === 'line')).toHaveLength(2)
+      expect(socket.sent.filter(m => m === PING)).toHaveLength(2)
     } finally {
       close()
       jest.useRealTimers()
@@ -561,8 +565,9 @@ describe('openRoom', () => {
       socket.says({ type: 'answered', id, value: null })
       socket.sent = []
       jest.advanceTimersByTime(IDLE_MS)
-      expect(socket.sent).toMatchObject([{ name: 'presence.here', args: { here: true } }])
-      socket.says({ type: 'answered', id: 'line', value: null })
+      expect(socket.sent).toEqual([PING])
+      // A room from before it answered these says it cannot read one: a word all the same.
+      socket.says({ type: 'declined', opIds: [], reason: '' })
       jest.advanceTimersByTime(ANSWER_MS)
       expect(FakeSocket.all).toHaveLength(1)
       // Back on the tab: asked at once.

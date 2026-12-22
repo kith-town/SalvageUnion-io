@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { runAct } from '../acts'
-import { AT, bodies, CREATOR, MEDIATOR, op, PLAYER, STRANGER, table } from './harness'
+import { AT, bodies, CREATOR, MEDIATOR, op, PLAYER, profile, STRANGER, table } from './harness'
 
 /** A table with a primary crawler and the player's pilot. */
 function crewed() {
@@ -188,6 +188,24 @@ describe('the retired ledger', () => {
 })
 
 describe('Safety Protocols', () => {
+  test('a post that did not land is told to its shower and the table runner alone', () => {
+    const { room } = table()
+    room.roster.redeem(STRANGER, room.roster.inviteCode(MEDIATOR, AT), profile('Third'), AT)
+    room.safety.showStop(PLAYER, AT)
+    expect(room.safety.heardInDiscord(AT, false, AT + 1)).toBe(true)
+    expect(room.safety.heardInDiscord(AT, false, AT + 2)).toBe(false)
+    expect(room.safety.stopSign(PLAYER)?.stop?.missed).toBe(true)
+    expect(room.safety.stopSign(MEDIATOR)?.stop?.missed).toBe(true)
+    expect(room.safety.stopSign(STRANGER)?.stop).toEqual({ shownAt: AT, mine: false })
+    // Landed on the second try.
+    expect(room.safety.heardInDiscord(AT, true, AT + 3)).toBe(true)
+    expect(room.safety.stopSign(PLAYER)?.stop).toEqual({ shownAt: AT, mine: true })
+    // Word of an earlier sign says nothing of the one that is up.
+    room.safety.liftStop(PLAYER, AT + 5)
+    expect(room.safety.showStop(PLAYER, AT + 6)).toBe(true)
+    expect(room.safety.heardInDiscord(AT, false, AT + 7)).toBe(false)
+  })
+
   test('the Stop Sign pauses the game without saying who, and is lifted by them or the table runner', () => {
     const { room } = table()
     expect(room.safety.stopSign(STRANGER)).toBeNull()
@@ -208,15 +226,13 @@ describe('Safety Protocols', () => {
     room.safety.liftStop(PLAYER, AT)
   })
 
-  test('showing it always posts, at most once a minute, while it is still up', () => {
+  test('each showing is posted, however soon after another', () => {
     const { room } = table()
     expect(room.safety.showStop(PLAYER, AT)).toBe(true)
-    expect(room.safety.stillPosting()).toBe(true)
-    room.safety.liftStop(PLAYER, AT)
-    expect(room.safety.stillPosting()).toBe(false)
-    expect(room.safety.showStop(PLAYER, AT + 30_000)).toBe(false)
-    room.safety.liftStop(PLAYER, AT)
-    expect(room.safety.showStop(PLAYER, AT + 60_000)).toBe(true)
+    expect(room.safety.shownAt()).toBe(AT)
+    room.safety.liftStop(PLAYER, AT + 1)
+    expect(room.safety.shownAt()).toBeNull()
+    expect(room.safety.showStop(PLAYER, AT + 2)).toBe(true)
   })
 })
 

@@ -36,6 +36,7 @@ import type {
 import {
   ApplicationCommandOptionType,
   ApplicationIntegrationType,
+  ChannelType,
   InteractionResponseType,
   PermissionFlagsBits,
   Routes
@@ -194,7 +195,12 @@ function displayNameOf(raw: RawActor): string | undefined {
 type RawActor = {
   channel_id?: string | null
   /** The partial channel Discord sends beside (and, in newer payloads, instead of) `channel_id`. */
-  channel?: { id?: string; name?: string | null; parent_id?: string | null } | null
+  channel?: {
+    id?: string
+    type?: number
+    name?: string | null
+    parent_id?: string | null
+  } | null
   /** The server the interaction came from; absent in a DM. */
   guild_id?: string
   /**
@@ -202,6 +208,8 @@ type RawActor = {
    * installed here, key `1` (USER_INSTALL) for the caller's own install.
    */
   authorizing_integration_owners?: Record<string, string>
+  /** The bot's own permissions in this channel, overwrites applied: a decimal bitfield. */
+  app_permissions?: string
   member?: {
     /** The member's permissions in this channel, overwrites applied: a decimal bitfield. */
     permissions?: string
@@ -230,16 +238,34 @@ function actorOf(raw: RawActor): Pick<CommandExecuteInteraction, 'user'> {
  * member. A bitfield that does not parse holds nothing.
  */
 function manageChannelsOf(raw: RawActor): boolean | null {
-  const permissions = raw.member?.permissions
   if (raw.member === undefined) return null
+  return holds(raw.member.permissions, PermissionFlagsBits.ManageChannels)
+}
+
+/** Whether a permission bitfield holds all of `wanted`; an Administrator's holds everything. */
+function holds(permissions: string | undefined, wanted: bigint): boolean {
   let bits: bigint
   try {
     bits = BigInt(permissions ?? '0')
   } catch {
     return false
   }
-  const grants = PermissionFlagsBits.ManageChannels | PermissionFlagsBits.Administrator
-  return (bits & grants) !== 0n
+  return (bits & PermissionFlagsBits.Administrator) !== 0n || (bits & wanted) === wanted
+}
+
+const THREADS: readonly (number | undefined)[] = [
+  ChannelType.AnnouncementThread,
+  ChannelType.PublicThread,
+  ChannelType.PrivateThread
+]
+
+/** Whether the bot can post where the command ran; null outside a server, or when Discord did not say. */
+function botMayPostIn(raw: RawActor): boolean | null {
+  if (raw.guild_id === undefined || raw.app_permissions === undefined) return null
+  const send = THREADS.includes(raw.channel?.type)
+    ? PermissionFlagsBits.SendMessagesInThreads
+    : PermissionFlagsBits.SendMessages
+  return holds(raw.app_permissions, PermissionFlagsBits.ViewChannel | send)
 }
 
 /**
@@ -377,6 +403,7 @@ export function makeExecuteInteraction(ctx: AdapterContext): CommandExecuteInter
     botPresent: raw.authorizing_integration_owners
       ? ApplicationIntegrationType.GuildInstall in raw.authorizing_integration_owners
       : true,
+    botMayPost: botMayPostIn(raw),
     targetMessage: targetMessageOf(raw.data),
     ...replyMembers(ctx)
   } as CommandExecuteInteraction

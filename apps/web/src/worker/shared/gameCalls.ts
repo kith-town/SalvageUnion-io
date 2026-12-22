@@ -179,7 +179,11 @@ const CALLS = {
   'games.listMine': async (who: Caller, _: object, deps: CallDeps) => {
     const games = await gamesOf(deps.db, who.person)
     const reads = await Promise.all(
-      games.map(({ gameId }) => act(deps.game(gameId), who.person, 'read', undefined as never))
+      games.map(({ gameId }) => {
+        const read = () => act(deps.game(gameId), who.person, 'read', undefined as never)
+        // One room restarting fails its first call, and would fail the whole list: asked once more.
+        return read().catch(read)
+      })
     )
     return reads.flatMap(read => (read === null ? [] : [gameView(read)]))
   },

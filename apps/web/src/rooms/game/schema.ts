@@ -258,3 +258,8 @@ export const GAME_ROOM_CHANGE_LOG: readonly string[] = [
       )`,
   'create index change_log_field on change_log (field, ts)'
 ]
+
+/** Step 10 of `GAME_ROOM`: when a Stop Sign's post did not reach the bound channel (`safety.ts`). */
+export const GAME_ROOM_STOP_MISSED: readonly string[] = [
+  'alter table stop_sign add column missed_at integer'
+]

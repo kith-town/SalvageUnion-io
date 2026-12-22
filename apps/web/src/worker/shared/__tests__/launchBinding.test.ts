@@ -3,8 +3,10 @@ import type { BotRelay } from 'game-domain/botWire'
 import { BOT_RELAY_CHANNEL_PATH, BOT_RELAY_PLACES_PATH } from 'game-domain/botWire'
 import { bindingForGame } from '../channelBindings'
 import {
+  bindablePlaces,
   bindHere,
   bindPicked,
+  DISCORD_DID_NOT_ANSWER,
   launchAnswer,
   NOT_PRESENT,
   NOT_YOURS_TO_BIND
@@ -50,8 +52,8 @@ function bot(asked: string[] = []): BotRelay {
 /** Rosa's tap in channel 100, from the Activity instance running there. */
 const HERE = { channelId: '100', gameId: 'g-1', instanceId: 'inst-100' }
 
-/** A caller by both names, the same before the move to account ids. */
-const as = (person: string) => ({ discordId: person, person })
+/** A caller by both names: the rooms' and Discord's. */
+const as = (person: string) => ({ discordId: '111', person })
 
 describe('the Activity’s launch (ADR-068 §6)', () => {
   it('a Mediator in an unbound channel may run their Campaign here; a player may not', async () => {
@@ -109,6 +111,23 @@ describe('the Activity’s launch (ADR-068 §6)', () => {
       }
     }
     expect(await launchAnswer(db, broken, 'rosa', '100')).toMatchObject({ game: null })
+  })
+
+  it('Discord not answering is said as that, never as no channel or no longer theirs', async () => {
+    const db = await table()
+    const pick = { gameId: 'g-1', channelId: '300' }
+    const bots: BotRelay[] = [
+      { fetch: async () => Response.json({ servers: [], unanswered: true }) },
+      { fetch: async () => new Response(null, { status: 500 }) },
+      { fetch: () => Promise.reject(new Error('timed out')) }
+    ]
+    for (const silent of bots) {
+      expect(await bindablePlaces(silent, '111')).toEqual({ servers: [], unanswered: true })
+      await expect(bindPicked(db, silent, as('rosa'), pick)).rejects.toThrow(DISCORD_DID_NOT_ANSWER)
+    }
+    expect(await bindablePlaces(undefined, '111')).toEqual({ servers: [] })
+    // Signed in without Discord: nobody to ask about, and nothing to try again.
+    expect(await bindablePlaces(bots[0], 'account:u1')).toEqual({ servers: [] })
   })
 
   it('binds a channel picked on the site, only one the bot says the caller manages', async () => {

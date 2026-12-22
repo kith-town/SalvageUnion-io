@@ -69,6 +69,8 @@ export type FakeExecuteOptions = {
   guildId?: string | null
   /** Whether the bot is installed where it ran; true by default. */
   botPresent?: boolean
+  /** Whether the bot can post there; unsaid (null) by default. */
+  botMayPost?: boolean | null
 }
 
 export function fakeExecute(options: FakeExecuteOptions = {}): FakeExecute {
@@ -104,6 +106,7 @@ export function fakeExecute(options: FakeExecuteOptions = {}): FakeExecute {
     guildId: options.guildId ?? null,
     manageChannels: options.manageChannels ?? null,
     botPresent: options.botPresent ?? true,
+    botMayPost: options.botMayPost ?? null,
     targetMessage: options.targetMessage ?? null,
     reply: (arg: ReplyArg) => {
       replies.push(arg)

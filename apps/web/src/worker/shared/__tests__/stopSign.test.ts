@@ -1,6 +1,10 @@
 import { describe, expect, spyOn, test } from 'bun:test'
-import { RELAY_POST_ALERT_PATH, RELAY_POST_STOP_PATH } from 'kithtown/bot/relay'
-import { postStopSign, postTableAlert } from '../stopSign'
+import {
+  RELAY_POST_ALERT_PATH,
+  RELAY_POST_EVENTS_PATH,
+  RELAY_POST_STOP_PATH
+} from 'kithtown/bot/relay'
+import { postStopSign, postTableAlert, postTableEvents } from '../stopSign'
 import { testDb } from './d1'
 
 function bound() {
@@ -67,15 +71,20 @@ describe('posting the Stop Sign', () => {
     ])
   })
 
-  test('a refusal or an unreachable bot is only logged', async () => {
+  test('a refusal or an unreachable bot is logged, and answered with why', async () => {
     const warn = spyOn(console, 'warn').mockImplementation(() => undefined)
     try {
       const refused = relay(() =>
         Promise.resolve(Response.json({ ok: false, status: 403, message: 'no' }, { status: 502 }))
       )
-      await postStopSign({ SHARED: bound(), BOT: refused.BOT }, 'g-1')
+      expect(await postStopSign({ SHARED: bound(), BOT: refused.BOT }, 'g-1')).toEqual({
+        missed: 'no',
+        again: false
+      })
       const down = relay(() => Promise.reject(new Error('offline')))
-      await postStopSign({ SHARED: bound(), BOT: down.BOT }, 'g-1')
+      expect(await postStopSign({ SHARED: bound(), BOT: down.BOT }, 'g-1')).toMatchObject({
+        again: true
+      })
       const garbled = relay(() => Promise.resolve(new Response('not json')))
       await postStopSign({ SHARED: bound(), BOT: garbled.BOT }, 'g-1')
       expect(refused.calls.length + down.calls.length + garbled.calls.length).toBe(3)
@@ -83,6 +92,38 @@ describe('posting the Stop Sign', () => {
     } finally {
       warn.mockRestore()
     }
+  })
+})
+
+describe('posting the table’s events', () => {
+  const heat = 'Heat 3'
+  const lifted = 'The Stop Sign is lifted. Play resumes.'
+  const lines = [heat, lifted]
+
+  test('every line goes to the Campaign’s own channel', async () => {
+    const { calls, BOT } = relay(ok)
+    expect(await postTableEvents({ SHARED: bound(), BOT }, 'g-1', lines, ['d-med'])).toBe('landed')
+    expect(new URL(calls[0]?.url ?? '').pathname).toBe(RELAY_POST_EVENTS_PATH)
+    expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({
+      channelId: 'c-1',
+      lines
+    })
+  })
+
+  test('with none bound, only the Stop Sign’s follow it to a runner’s own channel', async () => {
+    const db = bound()
+    db.sqlite
+      .query(
+        `insert into channel_bindings (channel_id, game_id, bound_by, channel_name, bound_at)
+         values ('c-med', null, 'd-med', 'haven', 0)`
+      )
+      .run()
+    const { calls, BOT } = relay(ok)
+    expect(await postTableEvents({ SHARED: db, BOT }, 'g-2', [lifted], ['d-med'])).toBe('landed')
+    expect(await postTableEvents({ SHARED: db, BOT }, 'g-2', [heat])).toBe('none')
+    expect(calls.map(c => JSON.parse(String(c.init?.body)))).toEqual([
+      { channelId: 'c-med', lines: [lifted] }
+    ])
   })
 })
 

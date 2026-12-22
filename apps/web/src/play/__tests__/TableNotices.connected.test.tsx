@@ -118,6 +118,13 @@ describe('the pinned notices', () => {
     expect(mutations).toEqual([{ name: 'safety.liftStop', args: {} }])
   })
 
+  test('a Stop Sign that did not reach Discord says to say it aloud', async () => {
+    await renderNotices({
+      'safety.stopSign': { stop: { shownAt: 1, mine: true, missed: true }, mayLift: true }
+    })
+    expect(notice('stop')?.textContent).toContain('It did not reach Discord. Say it aloud')
+  })
+
   test('someone else’s Stop Sign offers no Resume', async () => {
     await renderNotices({
       'safety.stopSign': { stop: { shownAt: 1, mine: false }, mayLift: false }

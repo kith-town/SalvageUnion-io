@@ -57,7 +57,9 @@ export function GameChannelPicker({ gameId }: { gameId: string }) {
     return (
       <div style={ROW}>
         <p style={NOTE}>
-          {'failed' in places ? places.failed : channelPickCopy('noChannelToPick')}
+          {'failed' in places
+            ? places.failed
+            : channelPickCopy(places.unanswered ? 'discordDidNotAnswer' : 'noChannelToPick')}
         </p>
         {lookAgain}
       </div>
@@ -94,6 +96,7 @@ export function GameChannelPicker({ gameId }: { gameId: string }) {
         </Button>
         {lookAgain}
       </div>
+      {places.unanswered && <p style={NOTE}>{channelPickCopy('someServersMissing')}</p>}
     </>
   )
 }

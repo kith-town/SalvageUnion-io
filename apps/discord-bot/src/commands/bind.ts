@@ -34,6 +34,10 @@ const NO_CHANNEL = 'Run this in the channel you want rolls posted to.'
 export const NO_BOT_HERE =
   'The SalvageUnion.io bot isn’t in this server, so it can’t post rolls here. Add it to the server first.'
 
+/** Said where the bot is in the server but its permissions stop it posting in the channel. */
+export const BOT_CANNOT_POST =
+  'The SalvageUnion.io bot can’t post in this channel. Give it View Channel and Send Messages here, then bind it again.'
+
 export const bindCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
     return sub
@@ -76,6 +80,10 @@ export const bindCommand = {
     }
     if (!interaction.botPresent) {
       await interaction.reply({ content: NO_BOT_HERE, flags: MessageFlags.Ephemeral })
+      return
+    }
+    if (interaction.botMayPost === false) {
+      await interaction.reply({ content: BOT_CANNOT_POST, flags: MessageFlags.Ephemeral })
       return
     }
     const game = interaction.options.getString('game')?.trim() || null

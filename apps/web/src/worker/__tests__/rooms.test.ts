@@ -66,6 +66,7 @@ function roomState(sockets: Sock[], name?: string) {
     },
     blockConcurrencyWhile: (fn: () => Promise<void>) => fn(),
     waitUntil: (work: Promise<unknown>) => void work,
+    setWebSocketAutoResponse: () => {},
     getWebSockets: () => sockets,
     getTags: (ws: Sock) => ws.tags
   }

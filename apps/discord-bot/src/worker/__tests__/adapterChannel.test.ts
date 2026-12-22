@@ -60,6 +60,19 @@ describe('the channel a command ran in', () => {
     expect(execute({ member: undefined, user: { id: 'u1' } }).manageChannels).toBeNull()
   })
 
+  test('whether the bot can post there, in a server, a thread by its own permission', () => {
+    const post = (app_permissions: string | undefined, type = 0) =>
+      execute({ guild_id: '900', app_permissions, channel: { id: '123', type } }).botMayPost
+    const view = 1024n
+    expect(post(String(view | 2048n))).toBe(true)
+    expect(post(String(view))).toBe(false)
+    expect(post('8')).toBe(true) // Administrator
+    expect(post(String(view | 2048n), 11)).toBe(false)
+    expect(post(String(view | (1n << 38n)), 11)).toBe(true)
+    expect(post(undefined)).toBeNull()
+    expect(execute({ app_permissions: '0' }).botMayPost).toBeNull() // a DM
+  })
+
   test('whether the bot is installed there, from the installs that authorized it', () => {
     const owners = (o: Record<string, string>) => execute({ authorizing_integration_owners: o })
     expect(owners({ '0': '900' }).botPresent).toBe(true) // added to this server
