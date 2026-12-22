@@ -17,6 +17,7 @@ import { waitForReady } from './_helpers'
 import type { Act } from './_hierarchy'
 import { actTwins, findHierarchy, readActs } from './_hierarchy'
 import { findLedgers } from './_ledger'
+import { findNeedlessScroll } from './_needlessScroll'
 import { findNesting } from './_nestingDepth'
 import { eachSheetInPane, findSheetPaneLayout } from './_playSheetPane'
 import { findRelationChips } from './_relationChips'
@@ -349,6 +350,16 @@ function designGates(page: Page): Gate[] {
         expect.soft(paneSheets, 'the walk read sheets in the Play pane').toBeGreaterThan(7)
         return wider
       }
+    },
+    {
+      /**
+       * No needless scrolling (Jrvs, `_needlessScroll.ts`): a view scrolls only
+       * when its content demands it, and a short one's footer stands at the
+       * foot of the screen. The signed-out pages are `needless-scroll.e2e.ts`'s.
+       */
+      gate: 'needless-scroll',
+      scan: async ({ where }) => place(where, await findNeedlessScroll(page)),
+      baseline: []
     },
     {
       /**

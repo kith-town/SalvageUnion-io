@@ -69,6 +69,12 @@ export function isLongPage(pageHeight: number, screenHeight: number): boolean {
   return screenHeight > 0 && pageHeight - screenHeight > SHOW_AFTER
 }
 
+/** The room the page's foot leaves the buttons now (`pages.css`), in pixels. */
+function footRoom(doc: Document): number {
+  const foot = doc.querySelector('.su-footer > .su-chapter-foot')
+  return foot ? Number.parseFloat(getComputedStyle(foot).paddingBlockEnd) || 0 : 0
+}
+
 type PageJumpWindow = Pick<Window, 'addEventListener' | 'innerHeight' | 'scrollY' | 'location'>
 
 /** Starts the button on `doc`, where the layout served one. */
@@ -129,8 +135,8 @@ export function watchPageJump(doc: Document, win: PageJumpWindow = window): void
     trigger.click()
   })
 
+  let long = false
   const update = () => {
-    const long = isLongPage(doc.documentElement.scrollHeight, win.innerHeight)
     const show = long && win.scrollY > SHOW_AFTER
     if (root.hidden === show) {
       root.hidden = !show
@@ -139,7 +145,16 @@ export function watchPageJump(doc: Document, win: PageJumpWindow = window): void
     }
     if (!show) close()
   }
+  const measure = () => {
+    // Less the room itself, or a page that shrank would stay long for it.
+    long = isLongPage(doc.documentElement.scrollHeight - footRoom(doc), win.innerHeight)
+    // The foot leaves the buttons room on a page that floats them (`pages.css`).
+    root.toggleAttribute('data-long', long)
+    update()
+  }
   win.addEventListener('scroll', update, { passive: true })
-  win.addEventListener('resize', update, { passive: true })
-  update()
+  win.addEventListener('resize', measure, { passive: true })
+  // An island that arrives, or a list filtered, changes the page's height with no scroll.
+  new ResizeObserver(measure).observe(doc.body)
+  measure()
 }

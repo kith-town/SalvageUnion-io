@@ -281,6 +281,43 @@ export function corpusRoutes(trait?: CorpusTrait): DesignRoute[] {
   }))
 }
 
+/**
+ * The site's own signed-out pages, outside R0's families and the corpus: the
+ * chapters, the documents, the sign-in pages, the search results and the 404.
+ * Only the needless-scrolling gate walks them (`needless-scroll.e2e.ts`).
+ */
+export const SITE_PAGES: readonly DesignRoute[] = [
+  '/pilots/',
+  '/mechs/',
+  '/union-crawler/',
+  '/wasteland/',
+  '/rules/',
+  '/reference/',
+  '/search/',
+  '/search/?q=drill',
+  // A search that finds nothing.
+  '/search/?q=zzqxjv',
+  '/starter/',
+  '/homebrew/',
+  '/about/',
+  '/api/',
+  '/changelog/',
+  '/privacy/',
+  '/bot/',
+  '/bot/terms/',
+  '/bot/privacy/',
+  '/offline/',
+  '/sign-in/',
+  '/sign-up/',
+  '/reset-password/',
+  '/sign-in-unavailable/',
+  '/no-such-page/',
+  at('/patterns/'),
+  at('/settings'),
+  at('/account'),
+  at('/no-such-page')
+].map(path => ({ family: 'reference-page', path, widths: BOTH }))
+
 /** One finding a gate made, on one view, under one of the gate's rules. */
 export type DesignFinding = { family: DesignFamily; rule: string; line: string }
 
