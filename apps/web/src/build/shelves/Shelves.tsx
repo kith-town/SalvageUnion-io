@@ -89,7 +89,7 @@ import { buildExportCopy } from '../../messages/build-export'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 import { useEncounters, usePatterns, useTray } from '../../replica/collections'
 import { useGamesQuery } from '../../replica/roomCalls'
-import { useSync } from '../../replica/syncContext'
+import { readsHeld, useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
 import { BackupMenu } from '../export/BackupMenu'
 import { SavePatternDialog } from '../mech/Pattern/SavePatternDialog'
@@ -141,18 +141,23 @@ type ServerFacts = {
   sharedByLink: readonly string[] | undefined
 }
 
-function ConnectedShelves() {
-  const games = useGamesQuery('games.listMine', {})
-  const sharing = usePatternSharing()
-  const sharedByLink = useSharedByLink()
-  return <ShelvesPage games={games} sharing={sharing} sharedByLink={sharedByLink} />
-}
-
-/** Shelves: the server's facts when Connected, the cached pile otherwise. */
+/**
+ * Shelves: the server's facts when Connected, the cached pile otherwise. One
+ * page for both, so a dropped line shuts no dialog and takes nothing typed.
+ */
 export function Shelves() {
   const { status } = useSync()
-  if (status === 'live') return <ConnectedShelves />
-  return <ShelvesPage games={undefined} sharing={undefined} sharedByLink={undefined} />
+  const live = status === 'live'
+  const games = useGamesQuery('games.listMine', readsHeld(status) ? {} : 'skip')
+  const sharing = usePatternSharing()
+  const sharedByLink = useSharedByLink()
+  return (
+    <ShelvesPage
+      games={games}
+      sharing={live ? sharing : undefined}
+      sharedByLink={live ? sharedByLink : undefined}
+    />
+  )
 }
 
 // ---------------------------------------------------------------------------

@@ -7,8 +7,9 @@
 
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useState } from 'react'
-import { useSession } from '../lib/auth/session'
+import { useSession, useSessionUnreachable, workerAnswers } from '../lib/auth/session'
 import { useBuildFloor } from '../lib/connection/buildFloor'
+import { openRoomsNow, useCutOff } from './line'
 import { flushOutbox } from './outbox'
 import { sessionAccount } from './persist'
 import { onRoomOpen } from './roomSocket'
@@ -34,6 +35,44 @@ function useOnline(): boolean {
   return online
 }
 
+/** How long the Worker has to answer a page whose rooms went, and how often it is asked. */
+const REACH_WAIT_MS = 3_000
+const REACH_EVERY_MS = 10_000
+
+/**
+ * Whether the server is out of reach: no room answers, and nor does the
+ * Worker over plain HTTP. A network that refuses only sockets still opens
+ * the account's pages, so it is not offline.
+ */
+function useReachLost(): boolean {
+  const cutOff = useCutOff()
+  const [lost, setLost] = useState(false)
+  useEffect(() => {
+    if (!cutOff) return
+    let over = false
+    let was: boolean | null = null
+    let next: ReturnType<typeof setTimeout> | undefined
+    const ask = async () => {
+      const answers = await workerAnswers(REACH_WAIT_MS)
+      if (over) return
+      // Back from being out of reach, the rooms get the first chance to open:
+      // live before one has, an edit would be refused rather than wait.
+      const back = answers && was === false
+      was = answers
+      if (back) openRoomsNow()
+      else setLost(!answers)
+      next = setTimeout(ask, REACH_EVERY_MS)
+    }
+    void ask()
+    return () => {
+      over = true
+      clearTimeout(next)
+      setLost(false)
+    }
+  }, [cutOff])
+  return cutOff && lost
+}
+
 export function SyncProvider({ children }: { children: ReactNode }) {
   // Both flags matter: `isAuthenticated` is false for the whole initial
   // handshake, so on its own it would read that window as signed out.
@@ -41,7 +80,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   // The one build-floor subscriber: a tab older than the backend stops writing
   // and reloads onto the new build.
   const outdated = useBuildFloor()
-  const online = useOnline()
+  // Online is the browser's word; the rooms and the session check say whether it is so.
+  const browserOnline = useOnline()
+  const lost = useReachLost()
+  const unreachable = useSessionUnreachable()
+  const online = browserOnline && !lost && !unreachable
   const authSettled = !isLoading
   const storedSession = useMemo(
     () => !authSettled && !online && sessionAccount() !== null,

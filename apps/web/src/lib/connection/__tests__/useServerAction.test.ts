@@ -200,3 +200,18 @@ describe('useServerAction', () => {
     expect(hook.result.current.error).toBeNull()
   })
 })
+
+test('a read nobody answered says the caller’s line, and is no defect', async () => {
+  const lost = async () => {
+    throw new WritesBlockedOffline('unanswered')
+  }
+  const read = renderHook(() => useServerAction(lost, { failure: FAILURE, reads: true }))
+  const write = renderHook(() => useServerAction(lost, { failure: FAILURE }))
+  await act(async () => {
+    await read.result.current.run()
+    await write.result.current.run()
+  })
+  expect(read.result.current.error).toBe(FAILURE)
+  expect(write.result.current.error).toBe(new WritesBlockedOffline('unanswered').message)
+  expect(captured).toEqual([])
+})

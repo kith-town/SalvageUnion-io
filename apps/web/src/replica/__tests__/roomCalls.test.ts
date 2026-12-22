@@ -42,6 +42,17 @@ afterEach(() => {
   answer = () => ({ body: { ok: true, value: [] } })
 })
 
+test('a read nothing answered is asked again by itself', async () => {
+  let up = false
+  answer = () => (up ? { body: { ok: true, value: ['here'] } } : { status: 502, body: {} })
+  const { result } = renderHook(() => useGamesQuery('games.listMine', {}))
+  await waitFor(() => expect(sent).toHaveLength(1))
+  expect(result.current).toBeUndefined()
+  up = true
+  await waitFor(() => expect(result.current as unknown).toEqual(['here']), { timeout: 4_000 })
+  expect(sent).toHaveLength(2)
+})
+
 describe('roomCall', () => {
   test('posts the call by name and answers its value', async () => {
     answer = () => ({ body: { ok: true, value: 'ABC' } })
@@ -89,7 +100,10 @@ describe('roomCall', () => {
     }) as unknown as typeof fetch
     const call = roomCall('games.listMine', {})
     await expect(call).rejects.toBeInstanceOf(RoomUnreachable)
-    await expect(call).rejects.toThrow('games.listMine did not reach the server')
+    await expect(call).rejects.toMatchObject({
+      reason: 'unanswered',
+      cause: { message: 'games.listMine did not reach the server' }
+    })
   })
 
   test('an answer cut off while its body is read is a RoomUnreachable', async () => {
@@ -103,7 +117,9 @@ describe('roomCall', () => {
     }) as unknown as typeof fetch
     const call = roomCall('games.listMine', {})
     await expect(call).rejects.toBeInstanceOf(RoomUnreachable)
-    await expect(call).rejects.toThrow('games.listMine’s answer did not reach the page')
+    await expect(call).rejects.toMatchObject({
+      cause: { message: 'games.listMine’s answer did not reach the page' }
+    })
   })
 
   test('an answer that does not parse is still a bug, not a RoomUnreachable', async () => {
@@ -151,6 +167,25 @@ describe('useGamesQuery', () => {
     await waitFor(() => expect(result.current).toEqual({ round: 1 } as never))
     act(() => noteRoomChange())
     await waitFor(() => expect(result.current).toEqual({ round: 2 } as never))
+  })
+
+  test('an older answer arriving late does not call off the newer read’s retry', async () => {
+    let late: (res: Response) => void = () => undefined
+    const reply = (value: unknown) => new Response(JSON.stringify({ ok: true, value }))
+    const turns = [
+      () => new Promise<Response>(resolve => (late = resolve)),
+      () => Promise.reject(new TypeError('Failed to fetch')),
+      () => Promise.resolve(reply({ round: 2 }))
+    ]
+    globalThis.fetch = (() => turns.shift()?.()) as unknown as typeof fetch
+    const { result } = renderHook(() => useGamesQuery('games.get', { gameId: 'g3' }))
+    act(() => noteRoomChange())
+    await waitFor(() => expect(turns).toHaveLength(1))
+    await act(async () => {
+      await Promise.resolve()
+      late(reply({ round: 1 }))
+    })
+    await waitFor(() => expect(result.current).toEqual({ round: 2 } as never), { timeout: 4_000 })
   })
 
   test('a refused read keeps the last answer', async () => {

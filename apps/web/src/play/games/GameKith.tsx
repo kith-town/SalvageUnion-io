@@ -21,6 +21,7 @@ import { Button, InlineRef, SlabSection, Text } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { playKithCopy } from '../../messages/play-kith'
 import { useGamesCall } from '../../replica/roomCalls'
+import { useSync } from '../../replica/syncContext'
 import { HUB_BODY } from './hubStyles.model'
 import type { KithSide as Side } from './useKithSide'
 
@@ -132,10 +133,11 @@ function KithHide({
     async () => onSide((await write({ gameId, hidden: !hidden } as never)) as Side),
     [write, gameId, hidden, onSide]
   )
+  const { canWrite } = useSync()
   const save = useServerAction(send, { failure: playKithCopy('hideDidNotLand') })
   return (
     <>
-      <Button size="compact" disabled={save.pending} onClick={() => void save.run()}>
+      <Button size="compact" disabled={save.pending || !canWrite} onClick={() => void save.run()}>
         {playKithCopy(hidden ? 'show' : 'hide')}
       </Button>
       <FieldError>{save.error}</FieldError>
@@ -165,19 +167,20 @@ function KithSection({
     },
     [write, onAnswered]
   )
+  const { canWrite } = useSync()
   const answer = useServerAction(send, { failure: playKithCopy('answerDidNotLand') })
   const next = table.next
-  // A pick dropped while one is saving: drawn again, so the card shows the saved answer.
+  // A pick dropped while one is saving, or while offline: drawn again, so the card shows the saved answer.
   const [, redraw] = useState(0)
   const onStAnswer = useCallback(
     (event: CustomEvent<CampaignCardAnswerDetail>) => {
-      if (next === null || answer.pending) {
+      if (next === null || answer.pending || !canWrite) {
         redraw(n => n + 1)
         return
       }
       void answer.run({ sessionId: next.sessionId, intent: event.detail.answer })
     },
-    [next, answer]
+    [next, answer, canWrite]
   )
   return (
     <section aria-labelledby="kith-heading">

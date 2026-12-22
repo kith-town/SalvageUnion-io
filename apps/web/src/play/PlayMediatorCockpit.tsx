@@ -305,7 +305,7 @@ export function PlayMediatorCockpit({ gameId, gameName, rollFor }: PlayMediatorC
             <PlayFoot
               solo={false}
               tone={PHASE_TONE[running ? 'downtime' : 'scene']}
-              note={session?.live ? playCopy('sessionLive') : undefined}
+              note={session?.live && status === 'live' ? playCopy('sessionLive') : undefined}
             />
           }
         />

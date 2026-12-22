@@ -18,6 +18,7 @@ import { ROOMS_CALL_PATH } from '../rooms/routes'
 import type { GameCallArgs, GameCallName, GameCallResult } from '../worker/shared/gameCalls'
 import { noteRoomChange, roomChangeCount, subscribeRoomChanges } from './roomChanges'
 import { RoomDeclined } from './roomSocket'
+import { WritesBlockedOffline } from './sync'
 
 export type { GameCallArgs, GameCallResult } from '../worker/shared/gameCalls'
 
@@ -26,12 +27,26 @@ export type { GameCallArgs, GameCallResult } from '../worker/shared/gameCalls'
  * the page: the browser's own network failure (`Failed to fetch`, `Load
  * failed`, `NetworkError when attempting to fetch resource.`), or a page
  * unloading mid-request, which can land while the answer's body is still being
- * read (Firefox: `AbortError: The operation was aborted.`).
+ * read (Firefox: `AbortError: The operation was aborted.`), or no answer in
+ * time. The player is told as of any write nobody answered.
  */
-export class RoomUnreachable extends Error {}
+export class RoomUnreachable extends WritesBlockedOffline {
+  constructor(detail: string, options?: { cause?: unknown }) {
+    super('unanswered')
+    this.name = 'RoomUnreachable'
+    this.cause = new Error(detail, options)
+  }
+}
 
-/** `keepalive`: the page is being hidden or left, and the request must outlive it. */
-export type RoomCallOptions = { keepalive?: boolean }
+/**
+ * `keepalive`: the page is being hidden or left, and the request must outlive
+ * it. `waitMs`: how long the answer may take, as a network that carries
+ * nothing never fails by itself.
+ */
+export type RoomCallOptions = { keepalive?: boolean; waitMs?: number }
+
+const CALL_WAIT_MS = 30_000
+const READ_WAIT_MS = 15_000
 
 /** Under the 64 KiB a keepalive request may carry, with room for multi-byte text. */
 const KEEPALIVE_MAX_CHARS = 16_000
@@ -48,6 +63,7 @@ export async function roomCall<N extends GameCallName>(
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json' },
     body,
+    signal: AbortSignal.timeout(options?.waitMs ?? CALL_WAIT_MS),
     // A browser refuses a keepalive body over 64 KiB: a larger one goes as an ordinary request.
     ...(options?.keepalive && body.length < KEEPALIVE_MAX_CHARS ? { keepalive: true } : {})
   }).catch((cause: unknown) => {
@@ -78,11 +94,17 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
+/** Waits before a read nothing answered is asked again. */
+const READ_RETRY_MS = [2_000, 5_000, 15_000, 30_000]
+/** How many times in a row each read has gone unanswered since the change it was asked `at`. */
+const failures = new Map<string, { at: number; count: number }>()
+
 function fetchAnswer(key: string, name: GameCallName, args: unknown, at: number): void {
   if ((answers.get(key)?.at ?? -1) >= at || (fetching.get(key) ?? -1) >= at) return
   fetching.set(key, at)
-  roomCall(name, args as never).then(
+  roomCall(name, args as never, { waitMs: READ_WAIT_MS }).then(
     value => {
+      if ((failures.get(key)?.at ?? at) <= at) failures.delete(key)
       if ((answers.get(key)?.at ?? -1) > at) return
       answers.set(key, { value, at })
       for (const listener of listeners) listener()
@@ -91,8 +113,20 @@ function fetchAnswer(key: string, name: GameCallName, args: unknown, at: number)
       // A refusal on a read is an answer the screen has no way to show, and an
       // unreachable server is the player's network, not a bug: it keeps the last one.
       if (!(error instanceof RoomDeclined || error instanceof RoomUnreachable)) {
-        captureException(error)
+        if (!failures.has(key)) captureException(error)
       }
+      if (error instanceof RoomDeclined || fetching.get(key) !== at) return
+      // Nothing answered: asked again, a few times, or by the next change.
+      fetching.delete(key)
+      const last = failures.get(key)
+      const count = last?.at === at ? last.count : 0
+      const wait = READ_RETRY_MS[count]
+      failures.set(key, { at, count: count + 1 })
+      if (wait === undefined) return
+      setTimeout(() => {
+        // Forgotten meanwhile (signed out), or no longer the newest question.
+        if (failures.get(key)?.at === at) fetchAnswer(key, name, args, at)
+      }, wait)
     }
   )
 }
@@ -144,5 +178,6 @@ export function useViewerId(): string | null {
 export function forgetGamesAnswers(): void {
   answers.clear()
   fetching.clear()
+  failures.clear()
   for (const listener of listeners) listener()
 }

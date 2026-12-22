@@ -44,6 +44,11 @@ describe('a write to a Worker route', () => {
     expect(refused).rejects.toThrow('Only a site admin can do that')
   })
 
+  test('a network’s own page in its place is no answer', async () => {
+    answer = new Response('<html>Sign in to the Wi-Fi</html>')
+    await expect(workerWrite(sharedPaths.dismiss('pat-1'))).rejects.toThrow('answered 200')
+  })
+
   test('a fault is not a refusal', async () => {
     answer = new Response('down', { status: 503 })
     expect(workerWrite(sharedPaths.dismiss('pat-1'))).rejects.not.toBeInstanceOf(RoomDeclined)

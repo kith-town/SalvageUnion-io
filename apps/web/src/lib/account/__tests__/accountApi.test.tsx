@@ -73,6 +73,40 @@ describe('reads', () => {
     await act(async () => undefined)
     expect(result.current).toBeUndefined()
   })
+
+  test('a page in place of the answer, as a hotel’s network gives, is no answer', async () => {
+    person = 'd-portal'
+    globalThis.fetch = (async () => new Response('<html>Sign in</html>')) as unknown as typeof fetch
+    const { result } = renderHook(() => api.useMe())
+    await act(async () => new Promise(resolve => setTimeout(resolve, 20)))
+    expect(result.current).toBeUndefined()
+  })
+
+  test('an answer cut off on the way is no answer: it stays loading, never nobody', async () => {
+    person = 'd-cut-off'
+    let cut = 0
+    globalThis.fetch = (async () => {
+      const res = new Response('{}')
+      res.json = () => {
+        cut += 1
+        return Promise.reject(new DOMException('timed out', 'TimeoutError'))
+      }
+      return res
+    }) as unknown as typeof fetch
+    const { result } = renderHook(() => api.useMe())
+    await waitFor(() => expect(cut).toBe(1))
+    await act(async () => undefined)
+    expect(result.current).toBeUndefined()
+  })
+})
+
+test('a read nothing answered is asked again by itself', async () => {
+  person = 'd-again'
+  answers[ACCOUNT_PATHS.me] = { status: 502, body: null }
+  const { result } = renderHook(() => api.useMe())
+  await waitFor(() => expect(gets(ACCOUNT_PATHS.me)).toHaveLength(1))
+  answers[ACCOUNT_PATHS.me] = { body: { displayName: 'Rosa' } }
+  await waitFor(() => expect(result.current?.displayName).toBe('Rosa'), { timeout: 4_000 })
 })
 
 describe('writes', () => {

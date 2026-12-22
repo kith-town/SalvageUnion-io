@@ -80,6 +80,8 @@ export type ServerActionOptions = {
    * repeated failure to one toast.
    */
   toastId?: string
+  /** It changes nothing: left unanswered it simply failed, and says `failure`, not to check whether it went through. */
+  reads?: true
   /** Error classes, beyond the store's, whose message is written for the player. */
   playerErrors?: readonly PlayerError[]
 }
@@ -109,7 +111,7 @@ export type ServerAction<A extends unknown[], R> = {
  */
 export function useServerAction<A extends unknown[], R>(
   fn: (...args: A) => Promise<R>,
-  { failure, toastId, playerErrors }: ServerActionOptions
+  { failure, toastId, reads, playerErrors }: ServerActionOptions
 ): ServerAction<A, R> {
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -124,14 +126,16 @@ export function useServerAction<A extends unknown[], R>(
           try {
             resolve({ ok: true, value: await latest.current(...args) })
           } catch (err) {
-            const message = failureMessage(err, failure, playerErrors)
+            const unread =
+              reads && err instanceof WritesBlockedOffline && err.reason === 'unanswered'
+            const message = unread ? failure : failureMessage(err, failure, playerErrors)
             if (toastId === undefined) setError(message)
             else toast.error(message, { id: toastId })
             resolve({ ok: false, error: message })
           }
         })
       }),
-    [failure, toastId, playerErrors]
+    [failure, toastId, reads, playerErrors]
   )
 
   const clearError = useCallback(() => setError(null), [])

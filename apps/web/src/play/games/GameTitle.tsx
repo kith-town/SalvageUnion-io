@@ -46,7 +46,8 @@ export function GameTitle({
     if (editing) field.current?.select()
   }, [editing])
 
-  if (!editable || !canWrite) return <>{name}</>
+  // A field already open stays when the line drops, and saves once it is back.
+  if (!editable || (!canWrite && draft === null)) return <>{name}</>
   if (draft === null) {
     return (
       <>
@@ -63,6 +64,7 @@ export function GameTitle({
     )
   }
   const save = () => {
+    if (!canWrite) return
     const next = draft.trim()
     setDraft(null)
     if (next === '' || next === name) return

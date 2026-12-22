@@ -3,15 +3,17 @@
  * HttpOnly cookie this code never sees, and who it signs in, from
  * `/auth/session`.
  *
- * The first answer settles the handshake. Offline it never comes: the state
- * stays loading, which `ConnectionProvider` reads with the device's stored
- * session as "signed in, unreachable", and it is asked again when the
- * browser is back online.
+ * The first answer settles the handshake. Out of reach it does not come: the
+ * state stays loading and reads as unreachable (`useSessionUnreachable`),
+ * which `SyncProvider` takes with the device's stored session as offline. It
+ * is asked again, less and less often, and at once when the browser is back
+ * online or the tab is looked at.
  */
 
 import { useSyncExternalStore } from 'react'
 import { buildAccountCopy } from '../../messages/build-account'
 import { RoomDeclined } from '../../replica/roomSocket'
+import { lostOnTheWay } from '../../replica/sync'
 import { appPath } from '../appBase'
 import { localStore } from '../safeLocalStorage'
 import type { SessionAnswer } from './paths'
@@ -23,6 +25,11 @@ type AuthState = { isLoading: boolean; isAuthenticated: boolean }
 let state: AuthState = { isLoading: true, isAuthenticated: false }
 let cached: SessionAnswer | null = null
 let started = false
+/** The first answer is still owed, and the last ask went unanswered. */
+let unreachable = false
+/** How many asks in a row went unanswered. */
+let failures = 0
+let again: ReturnType<typeof setTimeout> | undefined
 /** Whether the last session ended by the player's own hand (sign-out, deletion), not a lapse. */
 let endedOnPurpose = false
 const listeners = new Set<() => void>()
@@ -30,31 +37,68 @@ const listeners = new Set<() => void>()
 function settle(answer: SessionAnswer | null): void {
   const before = cached?.person ?? null
   cached = answer
+  failures = 0
+  clearTimeout(again)
   if (answer !== null) endedOnPurpose = false
   writeStoredSession(localStore(), answer?.account ?? null)
   const next = { isLoading: false, isAuthenticated: answer !== null }
-  const same = next.isLoading === state.isLoading && next.isAuthenticated === state.isAuthenticated
+  const reached = unreachable
+  unreachable = false
+  const same =
+    !reached && next.isLoading === state.isLoading && next.isAuthenticated === state.isAuthenticated
   if (same && before === (cached?.person ?? null)) return
   if (!same) state = next
   for (const listener of listeners) listener()
 }
 
-/** Asks the Worker; `undefined` when it could not be reached, so nothing is settled. */
-async function ask(): Promise<void> {
+/** Waits before the first question is asked again: at most 30 s. */
+const RETRY_MS = [1_000, 2_000, 4_000, 8_000, 15_000, 30_000]
+/** How long an answer may take; a network that carries nothing never fails by itself. */
+const ANSWER_MS = 10_000
+
+/** No answer to the first question: say so, and ask again before long. */
+function unanswered(): void {
+  if (!state.isLoading) return
+  clearTimeout(again)
+  again = setTimeout(() => void ask(), RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)])
+  if (unreachable) return
+  unreachable = true
+  for (const listener of listeners) listener()
+}
+
+/** Who the Worker says is signed in, null for nobody; undefined when no answer of its own came. */
+async function answerOf(waitMs: number): Promise<SessionAnswer | null | undefined> {
   let res: Response
   try {
-    res = await fetch(AUTH_PATHS.session, { credentials: 'same-origin', cache: 'no-store' })
+    res = await fetch(AUTH_PATHS.session, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(waitMs)
+    })
   } catch {
-    return
+    return undefined
   }
   if (!res.ok) {
     // Read to the end: a body left unread keeps the request open in the
     // browser, and the page never goes network-idle.
     await res.text().catch(() => '')
-    if (res.status === 401) settle(null)
-    return
+    return res.status === 401 ? null : undefined
   }
-  settle((await res.json()) as SessionAnswer)
+  // A captive portal answers with its own page, and says it is well.
+  const answer = (await res.json().catch(() => null)) as SessionAnswer | null
+  return typeof answer?.account === 'string' ? answer : undefined
+}
+
+/** Asks the Worker; when it could not be reached, nothing is settled. */
+async function ask(): Promise<void> {
+  const answer = await answerOf(ANSWER_MS)
+  if (answer === undefined) unanswered()
+  else settle(answer)
+}
+
+/** Whether the Worker answers at all, within `waitMs`; settles nothing. */
+export async function workerAnswers(waitMs: number): Promise<boolean> {
+  return (await answerOf(waitMs)) !== undefined
 }
 
 /** The question in flight (`sessionLapsed`), so rooms refused together ask once. */
@@ -79,9 +123,11 @@ function start(): void {
   if (started || typeof window === 'undefined') return
   started = true
   void ask()
-  window.addEventListener('online', () => {
-    if (state.isLoading) void ask()
-  })
+  const askNow = () => {
+    if (state.isLoading && !document.hidden) void ask()
+  }
+  window.addEventListener('online', askNow)
+  document.addEventListener('visibilitychange', askNow)
 }
 
 function subscribe(listener: () => void): () => void {
@@ -99,6 +145,15 @@ export function useSession(): AuthState {
   )
 }
 
+/** Whether the first answer is still owed because the Worker is out of reach. */
+export function useSessionUnreachable(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => unreachable,
+    () => false
+  )
+}
+
 /**
  * Who the rooms name the signed-in player as (their account's id), `null`
  * until the session is answered or once signed out. Under the rooms it is
@@ -111,6 +166,9 @@ export function useMyPerson(): string | null {
     () => null
   )
 }
+
+/** `useMyPerson`, for code outside the tree. */
+export const myPerson = (): string | null => cached?.person ?? null
 
 /**
  * Off to Discord, and back to `route` in the app (the app's front door if
@@ -158,7 +216,10 @@ export async function signOut(signal: AbortSignal): Promise<void> {
  * A refusal throws its words, so `useServerAction` says them.
  */
 export async function deleteAccount(): Promise<void> {
-  const res = await fetch(AUTH_PATHS.deleteAccount, { method: 'POST', credentials: 'same-origin' })
+  const res = await fetch(AUTH_PATHS.deleteAccount, {
+    method: 'POST',
+    credentials: 'same-origin'
+  }).catch(lostOnTheWay)
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { errorMessage?: string }
     if (res.status === 409 && body.errorMessage) throw new RoomDeclined(body.errorMessage)
@@ -174,7 +235,9 @@ export async function deleteAccount(): Promise<void> {
  * `useServerAction` says them and no error lands in a saved file.
  */
 export async function exportAccount(): Promise<Blob> {
-  const res = await fetch(AUTH_PATHS.exportAccount, { credentials: 'same-origin' })
+  const res = await fetch(AUTH_PATHS.exportAccount, { credentials: 'same-origin' }).catch(
+    lostOnTheWay
+  )
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { errorMessage?: string }
     if (res.status === 409 && body.errorMessage) throw new RoomDeclined(body.errorMessage)
@@ -185,7 +248,7 @@ export async function exportAccount(): Promise<Blob> {
     }
     throw new Error(`account export answered ${res.status}: ${body.errorMessage ?? ''}`)
   }
-  return res.blob()
+  return res.blob().catch(lostOnTheWay)
 }
 
 /** The test seam's client half (`TestAuthBridge`); the Worker refuses it without `TEST_AUTH`. */

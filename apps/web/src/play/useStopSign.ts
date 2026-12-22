@@ -13,8 +13,21 @@ import { useEffect, useRef } from 'react'
 import { toast } from '../components/index'
 import { useServerAction } from '../lib/connection/useServerAction'
 import { playSafetyCopy } from '../messages/play-safety'
+import { RoomDeclined } from '../replica/roomSocket'
+import { WritesBlockedOffline } from '../replica/sync'
 import { readsHeld, useSync } from '../replica/syncContext'
 import { useTableAct, useTableRead } from '../replica/useTable'
+
+/** How long the Stop Sign waits for a socket still opening: whoever pressed it needs to know. */
+const SHOW_WAIT_MS = 3_000
+/** How long the press waits in all before it is said that the table may not have heard. */
+const SHOW_ANSWER_MS = 6_000
+
+/** Rejects as an unanswered write does once `SHOW_ANSWER_MS` is up. */
+const tooLate = (): Promise<never> =>
+  new Promise((_, reject) =>
+    setTimeout(() => reject(new WritesBlockedOffline('unanswered')), SHOW_ANSWER_MS)
+  )
 
 export type StopSign = {
   /** True while the table is asked to pause. */
@@ -54,10 +67,19 @@ export function useStopSign(gameId: string | null): StopSign | null {
     'safety.stopSign',
     gameId !== null && readsHeld(status) ? { gameId } : 'skip'
   )
-  const showStop = useServerAction(useTableAct('safety.showStop', gameId), {
-    failure: playSafetyCopy('couldNotShow'),
-    toastId: 'stop-sign'
-  })
+  const show = useTableAct('safety.showStop', gameId, SHOW_WAIT_MS)
+  // Unsent or unanswered, the table may not have paused: said as what to do about it.
+  const showStop = useServerAction(
+    (args: Record<never, never>) =>
+      Promise.race([show(args), tooLate()]).catch((error: unknown) => {
+        if (!(error instanceof WritesBlockedOffline)) throw error
+        throw new RoomDeclined(playSafetyCopy('didNotReachTheTable'))
+      }),
+    {
+      failure: playSafetyCopy('couldNotShow'),
+      toastId: 'stop-sign'
+    }
+  )
   const liftStop = useServerAction(useTableAct('safety.liftStop', gameId), {
     failure: playSafetyCopy('couldNotResume'),
     toastId: 'stop-sign'

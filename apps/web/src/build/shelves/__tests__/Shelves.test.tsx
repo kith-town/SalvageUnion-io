@@ -172,18 +172,18 @@ async function renderShelves(
   status: SyncState['status'] = 'live',
   part: 'bay' | 'kit' | 'patterns' = 'bay'
 ) {
-  await act(async () => {
-    render(
-      <SyncContext.Provider value={connection(status)}>
-        <ToasterMount />
-        <ShelvesPart.Provider value={part}>
-          <Shelves />
-        </ShelvesPart.Provider>
-      </SyncContext.Provider>
-    )
-  })
+  const page = (at: SyncState['status']) => (
+    <SyncContext.Provider value={connection(at)}>
+      <ToasterMount />
+      <ShelvesPart.Provider value={part}>
+        <Shelves />
+      </ShelvesPart.Provider>
+    </SyncContext.Provider>
+  )
+  const view = await act(async () => render(page(status)))
   const first = part === 'kit' ? 'NPCs' : part === 'patterns' ? 'Patterns' : 'Pilots'
   await settle(() => screen.queryByRole('region', { name: first }) !== null)
+  return { to: (at: SyncState['status']) => act(async () => view.rerender(page(at))) }
 }
 
 async function openMenu(name: string): Promise<HTMLElement> {
@@ -423,6 +423,15 @@ describe('Homebrew on a shelf (ruleset §3.9, L9)', () => {
 })
 
 describe('Disconnected', () => {
+  test('a line that drops leaves Rename open, with what was typed', async () => {
+    const { to } = await renderShelves()
+    await choose(await openMenu('Nia Vale'), 'Rename…')
+    const [field] = within(screen.getByRole('dialog')).getAllByRole('textbox')
+    fireEvent.change(field as HTMLElement, { target: { value: 'Half a na' } })
+    await to('offline')
+    expect(within(screen.getByRole('dialog')).getByDisplayValue('Half a na')).toBeTruthy()
+  })
+
   test('shows what it holds, and offers nothing that writes', async () => {
     await renderShelves('offline')
     expect(screen.getByText('Nia Vale')).toBeTruthy()

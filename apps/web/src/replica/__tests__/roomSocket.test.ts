@@ -5,8 +5,18 @@
  */
 
 import { afterEach, beforeEach, describe, expect, jest, spyOn, test } from 'bun:test'
+import { act, renderHook } from '@testing-library/react'
 import { crawlerFixture, FIXTURE_NOW, pilotFixture } from '../../components/__tests__/fixtures'
 import { ROOM_GONE } from '../../rooms/protocol'
+import {
+  ANSWER_MS,
+  CUT_OFF_MS,
+  DOUBTED_MS,
+  FIRST_WORD_MS,
+  IDLE_MS,
+  openRoomsNow,
+  useCutOff
+} from '../line'
 import { gameScope, getView, hold } from '../replica'
 import {
   beforeReopening,
@@ -19,7 +29,8 @@ import {
   REFUSALS_BEFORE_ASKING,
   RoomDeclined,
   roomOf,
-  roomReady
+  roomReady,
+  sitAt
 } from '../roomSocket'
 import { WritesBlockedOffline } from '../sync'
 import { resetStores } from './resetStores'
@@ -326,7 +337,7 @@ describe('openRoom', () => {
     try {
       const refuse = () => {
         ;(FakeSocket.all.at(-1) as FakeSocket).onclose?.({ code: 1006 })
-        jest.advanceTimersByTime(30_000)
+        jest.advanceTimersByTime(4_000)
       }
       for (let i = 1; i < REFUSALS_BEFORE_ASKING; i++) refuse()
       expect(heard).toBe(0)
@@ -342,6 +353,277 @@ describe('openRoom', () => {
     } finally {
       close()
       stop()
+      jest.useRealTimers()
+    }
+  })
+
+  test('a line that stops answering is given up and opened again, with what was asked said', async () => {
+    jest.useFakeTimers()
+    const close = openRoom('/__rooms/games/g1/socket', G1, 'g1')
+    try {
+      const socket = FakeSocket.all[0] as FakeSocket
+      socket.opens()
+      socket.says({ type: 'presence', here: [] })
+      const room = roomOf('g1')
+      const batch = room?.submit([op('op-1')])
+      const pressed = room?.act('safety.showStop', {})
+      const refused = pressed?.catch((error: unknown) => error)
+      // An act may only be slow in the room, so the line is asked first.
+      jest.advanceTimersByTime(ANSWER_MS)
+      expect(socket.sent.at(-1)).toMatchObject({ id: 'line' })
+      jest.advanceTimersByTime(DOUBTED_MS - 1)
+      expect(roomOf('g1')).not.toBeNull()
+      // No close is heard: the socket still says it is open.
+      jest.advanceTimersByTime(1)
+      expect(socket.closedWith).toBeUndefined()
+      expect(roomOf('g1')).toBeNull()
+      // An act may have landed, so it is never sent again, and says so.
+      expect(await refused).toMatchObject({ reason: 'unanswered' })
+      jest.advanceTimersByTime(1_000)
+      const next = FakeSocket.all[1] as FakeSocket
+      next.opens()
+      expect(next.sent).toEqual([{ type: 'ops', ops: [op('op-1')] }])
+      next.says({ type: 'ack', opIds: ['op-1'] })
+      expect(await batch).toEqual(['op-1'])
+    } finally {
+      close()
+      jest.useRealTimers()
+    }
+  })
+
+  test('a line given up is waited on longer the next time, until one answers promptly', () => {
+    jest.useFakeTimers()
+    const close = openRoom('/__rooms/games/g1/socket', G1, 'g1')
+    try {
+      const first = FakeSocket.all[0] as FakeSocket
+      first.opens()
+      jest.advanceTimersByTime(FIRST_WORD_MS)
+      expect(roomOf('g1')).toBeNull()
+      jest.advanceTimersByTime(1_000)
+      const second = FakeSocket.all[1] as FakeSocket
+      second.opens()
+      // A whole table over a slow network, silent until it is all here.
+      jest.advanceTimersByTime(FIRST_WORD_MS + 5_000)
+      expect(roomOf('g1')).not.toBeNull()
+      second.says({ type: 'presence', here: [] })
+      // Asked and answered at once: back to the usual time.
+      window.dispatchEvent(new Event('online'))
+      second.says({ type: 'refused', id: 'line', reason: '' })
+      window.dispatchEvent(new Event('online'))
+      jest.advanceTimersByTime(DOUBTED_MS)
+      expect(roomOf('g1')).toBeNull()
+    } finally {
+      close()
+      jest.useRealTimers()
+    }
+  })
+
+  test('a first word that is long in coming is waited for: the whole table may be on its way', () => {
+    jest.useFakeTimers()
+    const stand = sitAt('g1')
+    const close = openRoom('/__rooms/games/g1/socket', G1, 'g1')
+    try {
+      const socket = FakeSocket.all[0] as FakeSocket
+      socket.opens()
+      expect(socket.sent).toHaveLength(1)
+      jest.advanceTimersByTime(FIRST_WORD_MS - 1)
+      expect(roomOf('g1')).not.toBeNull()
+      jest.advanceTimersByTime(1)
+      expect(roomOf('g1')).toBeNull()
+    } finally {
+      close()
+      stand()
+      jest.useRealTimers()
+    }
+  })
+
+  test('an act the room is slow over keeps its line, while the line answers', async () => {
+    jest.useFakeTimers()
+    const close = openRoom('/__rooms/account/socket', 'account')
+    try {
+      const socket = FakeSocket.all[0] as FakeSocket
+      socket.opens()
+      socket.says({ type: 'presence', here: [] })
+      const slow = roomOf(null)?.act('shelf.savePattern', {})
+      jest.advanceTimersByTime(ANSWER_MS)
+      socket.says({ type: 'refused', id: 'line', reason: '' })
+      // Asked again while the act is out, and answered again.
+      jest.advanceTimersByTime(ANSWER_MS)
+      expect(socket.sent.filter(m => (m as { id: string }).id === 'line')).toHaveLength(2)
+      socket.says({ type: 'refused', id: 'line', reason: '' })
+      jest.advanceTimersByTime(DOUBTED_MS)
+      const { id } = socket.sent.find(
+        m => (m as { name: string }).name === 'shelf.savePattern'
+      ) as {
+        id: string
+      }
+      socket.says({ type: 'answered', id, value: 'saved' })
+      expect(await slow).toBe('saved')
+      jest.advanceTimersByTime(ANSWER_MS)
+      expect(socket.sent.filter(m => (m as { id: string }).id === 'line')).toHaveLength(2)
+    } finally {
+      close()
+      jest.useRealTimers()
+    }
+  })
+
+  test('a network that dies takes every room at once, not one after another', () => {
+    jest.useFakeTimers()
+    const closes = ['g1', 'g2', 'g3', 'g4'].map(id =>
+      openRoom(`/__rooms/games/${id}/socket`, `game:${id}`, id)
+    )
+    try {
+      for (const socket of FakeSocket.all) {
+        socket.opens()
+        socket.says({ type: 'presence', here: [] })
+      }
+      void roomOf('g1')
+        ?.act('safety.showStop', {})
+        .catch(() => undefined)
+      jest.advanceTimersByTime(ANSWER_MS + DOUBTED_MS * 2)
+      expect(['g1', 'g2', 'g3', 'g4'].map(roomOf)).toEqual([null, null, null, null])
+    } finally {
+      for (const close of closes) close()
+      jest.useRealTimers()
+    }
+  })
+
+  test('a batch sent twice under one id is one answer to both; a closed room takes none', async () => {
+    const close = openRoom('/__rooms/account/socket', 'account')
+    const socket = FakeSocket.all[0] as FakeSocket
+    socket.opens()
+    const room = roomOf(null)
+    const other = { ...op('step'), patch: { name: 'Other' } }
+    const both = Promise.all([room?.submit([op('step')]), room?.submit([other])])
+    // The first asked is the one that goes, so the answer is true of it.
+    expect(socket.sent).not.toContainEqual({ type: 'ops', ops: [other] })
+    socket.says({ type: 'ack', opIds: ['step'] })
+    expect(await both).toEqual([['step'], []])
+    // Withdrawn, it is not sent again when the line comes back.
+    void room?.submit([op('gone')])
+    room?.withdraw?.('gone')
+    socket.sent = []
+    socket.opens()
+    expect(socket.sent).toEqual([])
+    close()
+    await expect(room?.submit([op('late')])).rejects.toMatchObject({ reason: 'offline' })
+  })
+
+  test('the Worker within reach again opens a room not open yet now, and once', () => {
+    jest.useFakeTimers()
+    const close = openRoom('/__rooms/account/socket', 'account')
+    try {
+      ;(FakeSocket.all[0] as FakeSocket).onclose?.({ code: 1006 })
+      openRoomsNow()
+      expect(FakeSocket.all).toHaveLength(2)
+      jest.advanceTimersByTime(2_000)
+      expect(FakeSocket.all).toHaveLength(2)
+      // One still connecting began on the dead network: it is begun again too.
+      openRoomsNow()
+      expect(FakeSocket.all).toHaveLength(3)
+      const last = FakeSocket.all[2] as FakeSocket
+      last.opens()
+      openRoomsNow()
+      jest.advanceTimersByTime(2_000)
+      expect(FakeSocket.all).toHaveLength(3)
+    } finally {
+      close()
+      jest.useRealTimers()
+    }
+  })
+
+  test('the browser back on a network opens a room not open yet at once', () => {
+    jest.useFakeTimers()
+    const close = openRoom('/__rooms/account/socket', 'account')
+    try {
+      ;(FakeSocket.all[0] as FakeSocket).onclose?.({ code: 1006 })
+      expect(FakeSocket.all).toHaveLength(1)
+      window.dispatchEvent(new Event('online'))
+      expect(FakeSocket.all).toHaveLength(2)
+    } finally {
+      close()
+      jest.useRealTimers()
+    }
+  })
+
+  test('a quiet line is asked whether it is there while its table is on screen, and any word is an answer', () => {
+    jest.useFakeTimers()
+    const close = openRoom('/__rooms/games/g1/socket', G1, 'g1')
+    const socket = FakeSocket.all[0] as FakeSocket
+    socket.opens()
+    socket.says({ type: 'presence', here: [] })
+    let stand = () => {}
+    try {
+      jest.advanceTimersByTime(IDLE_MS * 2)
+      expect(socket.sent).toEqual([])
+      stand = sitAt('g1')
+      const { id } = socket.sent[0] as { id: string }
+      socket.says({ type: 'answered', id, value: null })
+      socket.sent = []
+      jest.advanceTimersByTime(IDLE_MS)
+      expect(socket.sent).toMatchObject([{ name: 'presence.here', args: { here: true } }])
+      socket.says({ type: 'answered', id: 'line', value: null })
+      jest.advanceTimersByTime(ANSWER_MS)
+      expect(FakeSocket.all).toHaveLength(1)
+      // Back on the tab: asked at once.
+      socket.sent = []
+      window.dispatchEvent(new Event('online'))
+      expect(socket.sent).toHaveLength(1)
+    } finally {
+      close()
+      stand()
+      jest.useRealTimers()
+    }
+  })
+
+  test('a word heard on a room already closed does not count as a line', () => {
+    jest.useFakeTimers()
+    const { result } = renderHook(() => useCutOff())
+    openRoom('/__rooms/account/socket', 'account')()
+    const gone = FakeSocket.all[0] as FakeSocket
+    const close = openRoom('/__rooms/account/socket', 'account')
+    try {
+      gone.says({ type: 'presence', here: [] })
+      act(() => jest.advanceTimersByTime(CUT_OFF_MS))
+      expect(result.current).toBe(true)
+    } finally {
+      act(close)
+      jest.useRealTimers()
+    }
+  })
+
+  test('no room open for a while reads as cut off, until one opens', () => {
+    jest.useFakeTimers()
+    const { result } = renderHook(() => useCutOff())
+    const close = openRoom('/__rooms/account/socket', 'account')
+    const closeGame = openRoom('/__rooms/games/g1/socket', G1, 'g1')
+    try {
+      const [account, game] = FakeSocket.all as [FakeSocket, FakeSocket]
+      account.opens()
+      game.opens()
+      account.says({ type: 'presence', here: [] })
+      game.says({ type: 'presence', here: [] })
+      game.onclose?.({ code: 1006 })
+      act(() => jest.advanceTimersByTime(CUT_OFF_MS))
+      // One Campaign's room is away: the others are reached.
+      expect(result.current).toBe(false)
+      account.onclose?.({ code: 1006 })
+      // The last line to go is given a moment only: the wait counts from the first.
+      act(() => jest.advanceTimersByTime(1_900))
+      expect(result.current).toBe(false)
+      act(() => jest.advanceTimersByTime(100))
+      expect(result.current).toBe(true)
+      const last = FakeSocket.all.at(-1) as FakeSocket
+      // Open but silent carries nothing yet.
+      act(() => last.opens())
+      expect(result.current).toBe(true)
+      act(() => last.says({ type: 'presence', here: [] }))
+      expect(result.current).toBe(false)
+    } finally {
+      act(() => {
+        close()
+        closeGame()
+      })
       jest.useRealTimers()
     }
   })
@@ -391,7 +673,8 @@ describe('openRoom', () => {
     ;(FakeSocket.all[0] as FakeSocket).opens()
     const sent = roomOf('g1')?.submit([op('o1')])
     close()
-    await expect(sent).rejects.toBeInstanceOf(WritesBlockedOffline)
+    // It went out: nobody can say it was not saved.
+    await expect(sent).rejects.toMatchObject({ reason: 'unanswered' })
   })
 
   test('a batch in flight when the socket drops goes again when it reopens', async () => {

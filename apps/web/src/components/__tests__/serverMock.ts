@@ -188,6 +188,7 @@ export async function installServerMocks(options: InstallOptions = {}): Promise<
   mock.module('../../lib/auth/session', () => ({
     ...realSession,
     useSession: () => ({ isAuthenticated: true, isLoading: false }),
+    useSessionUnreachable: () => false,
     signIn: (...args: unknown[]) => {
       signIns.push(args)
     },

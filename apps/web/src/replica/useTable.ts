@@ -262,18 +262,25 @@ export function useTableRead<N extends ReadName>(
   )
 }
 
-/** The act `name`, sent to `gameId`'s room (the account room's when null); refused offline. */
+/**
+ * The act `name`, sent to `gameId`'s room (the account room's when null);
+ * refused offline. `waitMs` is how long it waits for a socket still opening.
+ */
 export function useTableAct<N extends TableActName>(
   name: N,
-  gameId: string | null
+  gameId: string | null,
+  waitMs?: number
 ): (args: TableActArgs<N>) => Promise<TableActResult<N>> {
   return useCallback(
     // A socket still opening is waited for (`roomReady`), as a unit write's is.
     async (args: TableActArgs<N>) => {
-      const room = await roomReady(gameId, { standIns: false })
+      const room = await roomReady(gameId, {
+        standIns: false,
+        ...(waitMs === undefined ? {} : { waitMs })
+      })
       if (room === null) throw new WritesBlockedOffline()
       return (await room.act(name, args)) as TableActResult<N>
     },
-    [name, gameId]
+    [name, gameId, waitMs]
   )
 }

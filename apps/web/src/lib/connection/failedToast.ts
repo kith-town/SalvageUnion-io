@@ -15,7 +15,7 @@ import { failureMessage } from './useServerAction'
 export function mayTryAgain(err: unknown): boolean {
   if (err instanceof RoomDeclined || err instanceof StaleWriteRefused) return false
   if (err instanceof WritesBlockedOffline)
-    return err.reason === 'offline' || err.reason === 'settling'
+    return ['offline', 'settling', 'unanswered'].includes(err.reason)
   return true
 }
 

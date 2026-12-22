@@ -24,10 +24,13 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-/** The value a route answered, or a throw: a refusal the player reads as `RoomDeclined`. */
+/**
+ * The value a route answered, or a throw: a refusal the player reads as
+ * `RoomDeclined`. A network's own sign-in page, or an answer cut off, is none.
+ */
 async function answerOf(res: Response): Promise<unknown> {
   const body = (await res.json().catch(() => null)) as { value?: unknown; refusal?: unknown } | null
-  if (res.ok) return body?.value ?? null
+  if (res.ok && body !== null) return body.value ?? null
   // A 503 with one is saving paused; any other server error is not the player's to read.
   if ((res.status < 500 || res.status === 503) && typeof body?.refusal === 'string')
     throw new RoomDeclined(body.refusal)

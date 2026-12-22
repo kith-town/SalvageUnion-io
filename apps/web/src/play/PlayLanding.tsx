@@ -243,14 +243,16 @@ export function PlayLanding() {
   // Signed out, the hub is Play's front door, in the home's dress.
   if (status === 'signedOut') return <PlayFrontDoor />
   if (status === 'syncing') return <RoutePending label={playCopy('yourSession')} />
-  if (status === 'live') return <ConnectedPlayLanding />
-  return <PlayLandingView games={undefined} channels={undefined} />
+  return <SignedInPlayLanding connected={status === 'live'} />
 }
 
-function ConnectedPlayLanding() {
-  const games = useGamesQuery('games.listMine', {})
-  const channels = useGamesQuery('channelBindings.mine', {}) as MyChannels | undefined
-  return <PlayLandingView games={games} channels={channels} connected />
+/** One page live and offline, so a dropped line shuts no dialog with a name typed in it. */
+function SignedInPlayLanding({ connected }: { connected: boolean }) {
+  const games = useGamesQuery('games.listMine', connected ? {} : 'skip')
+  const channels = useGamesQuery('channelBindings.mine', connected ? {} : 'skip') as
+    | MyChannels
+    | undefined
+  return <PlayLandingView games={games} channels={channels} connected={connected} />
 }
 
 type PlayLandingViewProps = {
@@ -274,6 +276,9 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
     ((games ?? []).some(g => g.mediator || g.tableRunner) ||
       npcs.length > 0 ||
       encounters.length > 0)
+  // Once shown it stays through a dropped line, with any dialog open in it.
+  const [kitShown, setKitShown] = useState(showsKit)
+  if (connected && kitShown !== showsKit) setKitShown(showsKit)
   const channelOf = new Map(
     (channels?.games ?? []).map(g => [g.gameId, channelTag(g.binding)] as const)
   )
@@ -292,12 +297,10 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
           title={playCopy('yourGames')}
           id="play-games"
           action={
-            connected ? (
-              <div style={CONTROLS}>
-                <NewGameControl />
-                <JoinGame />
-              </div>
-            ) : undefined
+            <div style={CONTROLS}>
+              <NewGameControl />
+              <JoinGame connected={connected} />
+            </div>
           }
           isEmpty={games === undefined || games.length === 0}
           empty={
@@ -333,7 +336,7 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
             <Text variant="hint">{playGamesCopy('kitIsTheMediators')}</Text>
           </SlabSection>
         )}
-        {showsKit && (
+        {kitShown && (
           // A band with its title's cut-out, as Your Games wears.
           <SlabSection
             id={MEDIATORS_KIT_ANCHOR}
@@ -358,9 +361,10 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
  * Join with a link: a Your Games control opening one field. Paste an invite link
  * (or the token alone) and Join opens the invite screen, which does the
  * joining. Anything that is not a link or a token says so here rather than
- * opening a dead link's page.
+ * opening a dead link's page. Offline there is none, but for one already open,
+ * which keeps what was pasted.
  */
-function JoinGame() {
+function JoinGame({ connected }: { connected: boolean }) {
   const go = useGo()
   const [open, setOpen] = useState(false)
   const [pasted, setPasted] = useState('')
@@ -371,6 +375,7 @@ function JoinGame() {
   // A router link changes the hash with no `hashchange`, and a second press
   // changes nothing at all, so the press itself is heard too (MD-03).
   useEffect(() => {
+    if (!connected) return
     const arrive = () => {
       if (window.location.hash === '#join') setOpen(true)
     }
@@ -387,7 +392,7 @@ function JoinGame() {
       window.removeEventListener('popstate', arrive)
       document.removeEventListener('click', pressed)
     }
-  }, [])
+  }, [connected])
 
   function join(event: FormEvent) {
     event.preventDefault()
@@ -400,6 +405,7 @@ function JoinGame() {
     go(invitePath(token))
   }
 
+  if (!connected && !open) return null
   return (
     <>
       <Button id="join" variant="default" size="compact" onClick={() => setOpen(true)}>
@@ -427,7 +433,12 @@ function JoinGame() {
               />
               <FieldError>{wrong ? playCopy('thatIsNotAnInvite') : null}</FieldError>
             </div>
-            <Button type="submit" variant="primary" size="compact" disabled={pasted.trim() === ''}>
+            <Button
+              type="submit"
+              variant="primary"
+              size="compact"
+              disabled={!connected || pasted.trim() === ''}
+            >
               {playCopy('join')}
             </Button>
           </div>

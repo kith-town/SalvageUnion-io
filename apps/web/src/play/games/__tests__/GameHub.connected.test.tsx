@@ -1335,6 +1335,43 @@ describe('Kith (ADR-070)', () => {
     expect(document.querySelector('st-campaign-card')).toBeNull()
   })
 
+  test('a line that drops leaves the name being typed, unsaved, in its field', async () => {
+    const { SyncContext } = await import('../../../replica/syncContext')
+    const as = (status: 'offline' | 'live') => (
+      <SyncContext.Provider value={{ status, canWrite: status === 'live', outdated: false }}>
+        <GameHub gameId="g1" />
+      </SyncContext.Provider>
+    )
+    answer(answers({ 'games.get': { ...GAME, mediator: true, tableRunner: true } }))
+    const view = await act(async () => render(as('live')))
+    fireEvent.click(screen.getByRole('button', { name: `Rename ${GAME.name}` }))
+    fireEvent.change(screen.getByDisplayValue(GAME.name), { target: { value: 'Rust R' } })
+    await act(async () => view.rerender(as('offline')))
+    fireEvent.blur(screen.getByDisplayValue('Rust R'))
+    expect(screen.getByDisplayValue('Rust R')).toBeTruthy()
+    expect(mutations.filter(m => m.name === 'games.update')).toEqual([])
+  })
+
+  test('opened offline, the Kith section is asked for once the connection is back, and once', async () => {
+    kithReads = 0
+    const { SyncContext } = await import('../../../replica/syncContext')
+    const as = (status: 'offline' | 'live') => (
+      <SyncContext.Provider value={{ status, canWrite: status === 'live', outdated: false }}>
+        <GameHub gameId="g1" />
+      </SyncContext.Provider>
+    )
+    kithSide = { campaignId: 'hollow', table: HOLLOW }
+    answer(answers({}))
+    const view = render(as('offline'))
+    await act(async () => undefined)
+    expect(kithReads).toBe(0)
+    for (const status of ['live', 'offline', 'live'] as const) {
+      view.rerender(as(status))
+      await waitFor(() => kithCard())
+    }
+    expect(kithReads).toBe(1)
+  })
+
   test('a Campaign taken off Kith.town before says so, with nothing to hide', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true, tableRunner: true },

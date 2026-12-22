@@ -3,6 +3,10 @@
  * speak of a change before the server answers it.
  */
 
+import type { OpInput } from 'game-domain/ops/applyOp'
+import { fieldSeqOf, headSeqOf } from './replica'
+import type { EntityType } from './types'
+
 /** Who hears each write to a unit as it starts: its id. */
 const writeWatchers = new Set<(id: string) => void>()
 
@@ -60,3 +64,20 @@ export function hearRefusal<R>(
   })
   return write
 }
+
+/**
+ * Whether the room's own copy of the op's unit came down while the op was out.
+ * It carries this change and any made meanwhile on another screen, so the copy
+ * built before sending is stale: held, the sheet would show old numbers, and
+ * the next press would write them over the new ones.
+ */
+export const arrivedSince = (type: EntityType, op: OpInput): boolean =>
+  (headSeqOf(type, op.unitId) ?? null) !== op.baseSeq
+
+/** Whether nobody else has written a field `op` writes since the copy it was made against, as far as the room said. */
+export const untouchedSince = (type: EntityType, op: OpInput): boolean =>
+  [...Object.keys(op.patch), ...(op.unset ?? [])].every(
+    field =>
+      field === 'updatedAt' ||
+      (fieldSeqOf(type, op.unitId, field) ?? Number.POSITIVE_INFINITY) <= (op.baseSeq ?? 0)
+  )

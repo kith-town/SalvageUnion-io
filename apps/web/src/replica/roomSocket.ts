@@ -22,6 +22,8 @@ import { captureException } from '../lib/observability'
 import { HERE_ACT, ROOM_PROTOCOL } from '../rooms/presence'
 import type { RecordTable, RoomUnit, ServerMessage } from '../rooms/protocol'
 import { ROOM_GONE, ServerMessageSchema } from '../rooms/protocol'
+import type { LineWatch, Patience } from './line'
+import { moreTime, noteRoomLine, OPEN_MS, watchLine, whenReached } from './line'
 import { holdPresence } from './presence'
 import type { Scope, Served, Table } from './replica'
 import { release, serve } from './replica'
@@ -68,6 +70,7 @@ function servedUnit(unit: RoomUnit): Served {
     row: { ...unit.body, id: unit.appId, gameId: unit.gameId },
     version: unit.updatedAt,
     headSeq: unit.headSeq,
+    fieldSeqs: unit.fieldSeqs,
     owner: unit.owner
   }
 }
@@ -168,6 +171,8 @@ export type Room = {
   /** One batch; `replayed` when it was made offline (the outbox's), which the room takes only on the player's own units. */
   /** Answers the op ids this batch applied; one that had landed before is not among them. */
   submit(ops: readonly OpInput[], options?: { replayed?: boolean }): Promise<readonly string[]>
+  /** Do not send the batch opening with op `id` again: whoever sent it has been told, or keeps it. */
+  withdraw?(id: string): void
   /** One named write the room decides (`salvageArea.spend`, …): its value, or a `RoomDeclined`. */
   act(name: string, args: unknown): Promise<unknown>
 }
@@ -356,8 +361,9 @@ export class RoomDeclined extends Error {}
  * `declined`, and one in flight when the socket drops goes again when it reopens
  * (an op id is idempotent, so a batch the room had already applied is safe
  * to send again). An act waits for its `answered` or `refused`; one in flight
- * when the socket drops fails as an offline write does and is never sent
- * again, since an act (spending a Supply) is not safe to repeat. A socket
+ * when the socket drops fails, saying it may have landed, and is never sent
+ * again, since an act (spending a Supply) is not safe to repeat. A socket that
+ * stops answering, or never opens, is given up as dropped (`line.ts`). One
  * the room closes for good (`ROOM_GONE`: the Game ended, or the player is no
  * longer in it) is not reopened. Answers its close.
  */
@@ -367,16 +373,19 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
   const waiting = new Map<string, Batch>()
   const acting = new Map<string, Pending>()
   const dropActs = () => {
-    for (const pending of acting.values()) pending.reject(new WritesBlockedOffline())
+    for (const pending of acting.values()) pending.reject(new WritesBlockedOffline('unanswered'))
     acting.clear()
   }
   // Nothing will answer these now: the edit fails as one made offline does,
   // rather than hang, and an outbox op stays queued for the next send.
   const settleWaiting = () => {
-    for (const batch of waiting.values()) batch.settle(new WritesBlockedOffline())
+    for (const batch of waiting.values()) batch.settle(new WritesBlockedOffline('unanswered'))
     waiting.clear()
   }
   let socket: WebSocket | null = null
+  /** The open socket's watch. */
+  let watch: LineWatch | null = null
+  const patience: Patience = { times: 1 }
   let retry: ReturnType<typeof setTimeout> | undefined
   let attempt = 0
   /** Sockets in a row that closed before they opened. */
@@ -385,6 +394,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
   const send = ({ ops, replayed }: Pick<Batch, 'ops' | 'replayed'>) => {
     if (socket?.readyState !== WebSocket.OPEN) return
     socket.send(JSON.stringify({ type: 'ops', ops, ...(replayed ? { replayed: true } : {}) }))
+    watch?.sent()
   }
   const answer = (opIds: readonly string[], refusal: Error | null, fresh?: readonly string[]) => {
     const batch = waiting.get(opIds[0] ?? '')
@@ -392,10 +402,12 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
     waiting.delete(opIds[0] as string)
     batch.settle(refusal, fresh)
   }
+  let unheard: (() => void) | null = null
   const reconnect = () => {
+    clearTimeout(retry)
+    unheard?.()
+    unheard = null
     if (ready === null) return connect()
-    // A write made meanwhile waits for the socket, not failing as offline.
-    coming.set(gameId ?? ACCOUNT, room)
     // An answer that never comes holds nothing up for long.
     const late = new Promise(resolve => {
       retry = setTimeout(resolve, READY_MS)
@@ -408,13 +420,49 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
   }
   const connect = () => {
     coming.set(gameId ?? ACCOUNT, room)
-    socket = new WebSocket(url.href, [ROOM_PROTOCOL])
+    const mine = new WebSocket(url.href, [ROOM_PROTOCOL])
+    socket = mine
     let answered = false
+    /** Give the socket up: its own close may not be heard for minutes. */
+    const giveUp = () => {
+      mine.onopen = null
+      mine.onmessage = null
+      mine.onclose = null
+      mine.close()
+      dropped(0)
+    }
+    // Begun on a network that carried nothing, it may hang long after that one is back.
+    unheard?.()
+    unheard = whenReached(() => {
+      patience.times = 1
+      giveUp()
+      reconnect()
+    })
+    const slow = setTimeout(() => {
+      moreTime(patience)
+      giveUp()
+    }, OPEN_MS * patience.times)
     socket.onopen = () => {
       answered = true
+      clearTimeout(slow)
+      unheard?.()
+      unheard = null
+      watch = watchLine({
+        // Sitting (or not) at the table, said again: the one act that changes nothing.
+        ask: () => {
+          const args = { here: gameId !== null && seated.has(gameId) }
+          mine.send(JSON.stringify({ type: 'act', id: 'line', name: HERE_ACT, args }))
+          watch?.sent(true)
+        },
+        idle: () => gameId !== null && seated.has(gameId),
+        patience,
+        pending: () => waiting.size > 0 || acting.size > 0,
+        dead: giveUp
+      })
+      // Its snapshot is owed: a line that never brings it is given up too.
+      watch.sent()
       // Again now it is open: the answer from before may be a moment old.
       if (attempt > 0) void ready?.()
-      attempt = 0
       refused = 0
       notComing(gameId ?? ACCOUNT, room)
       open.set(gameId ?? ACCOUNT, room)
@@ -423,6 +471,14 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       for (const listener of opened) listener()
     }
     socket.onmessage = event => {
+      // Only now does the line carry something: one that opens and stays silent is tried less often.
+      attempt = 0
+      // A last word on a socket this tab already closed opens nothing.
+      if (!closed) noteRoomLine(room, true)
+      read(event)
+      watch?.heard()
+    }
+    const read = (event: { data: unknown }) => {
       let data: unknown
       try {
         data = JSON.parse(String(event.data))
@@ -454,11 +510,14 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
         if (reply?.type !== 'presence') noteRoomChange()
       }
     }
-    socket.onclose = event => {
+    const dropped = (code: number) => {
+      clearTimeout(slow)
+      watch?.stop()
+      watch = null
       if (open.get(gameId ?? ACCOUNT) === room) open.delete(gameId ?? ACCOUNT)
       holdPresence(scope, null)
       dropActs()
-      if (event.code === ROOM_GONE) {
+      if (code === ROOM_GONE) {
         // Nothing here is the player's now: what waited fails as an offline
         // write does, and their Games are read again, which unmounts this.
         closed = true
@@ -467,38 +526,61 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       }
       if (closed) {
         notComing(gameId ?? ACCOUNT, room)
+        noteRoomLine(room, null)
         return
       }
+      // A write made before it is back waits for the socket, not failing as offline.
+      coming.set(gameId ?? ACCOUNT, room)
+      noteRoomLine(room, false)
       if (!answered && ++refused >= REFUSALS_BEFORE_ASKING)
         for (const listener of refusedHeard) listener()
       retry = setTimeout(reconnect, RETRY_MS[Math.min(attempt++, RETRY_MS.length - 1)])
+      unheard?.()
+      unheard = whenReached(reconnect)
     }
+    socket.onclose = event => dropped(event.code)
   }
   const room: Room = {
     submit: (ops, options) =>
       new Promise((resolve, reject) => {
         const first = ops[0]
         if (first === undefined) return resolve([])
+        // Closed for good, nothing would ever answer it.
+        if (closed) return reject(new WritesBlockedOffline())
+        const before = waiting.get(first.id)
         const batch: Batch = {
-          ops,
-          replayed: options?.replayed === true,
-          settle: (refusal, fresh = []) => (refusal === null ? resolve(fresh) : reject(refusal))
+          // Asked again under an id still out, the first asking is the one that goes.
+          ops: before?.ops ?? ops,
+          replayed: before?.replayed ?? options?.replayed === true,
+          settle: (refusal, fresh = []) => {
+            // The same batch sent again (a Downtime step's): one answer is both's,
+            // but only the first of them applied it.
+            before?.settle(refusal, fresh)
+            if (refusal === null) resolve(before === undefined ? fresh : [])
+            else reject(refusal)
+          }
         }
         waiting.set(first.id, batch)
         send(batch)
       }),
+    withdraw: id => void waiting.delete(id),
     act: (name, args) =>
       new Promise((resolve, reject) => {
         if (socket?.readyState !== WebSocket.OPEN) return reject(new WritesBlockedOffline())
         const id = crypto.randomUUID()
         acting.set(id, { resolve, reject })
         socket.send(JSON.stringify({ type: 'act', id, name, args }))
+        watch?.sent()
       })
   }
+  noteRoomLine(room, false)
   connect()
   return () => {
     closed = true
     clearTimeout(retry)
+    unheard?.()
+    watch?.stop()
+    noteRoomLine(room, null)
     notComing(gameId ?? ACCOUNT, room)
     if (open.get(gameId ?? ACCOUNT) === room) open.delete(gameId ?? ACCOUNT)
     holdPresence(scope, null)
