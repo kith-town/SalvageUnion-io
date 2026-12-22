@@ -71,7 +71,9 @@ const PRESET = {
       sql: 'apps/web/staging.sql'
     },
     afterDeploy(env: BuildEnv, sh: Shell) {
-      if (targetOf(env) === 'production') sh.run(['bash', 'tools/smoke-production.sh'])
+      // The new version takes a moment to reach every location, so a failed check has 30 seconds.
+      if (targetOf(env) === 'production')
+        sh.run(['bash', 'tools/smoke-production.sh', '--settle', '30'])
     }
   },
   bot: {

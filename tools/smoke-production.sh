@@ -1,16 +1,40 @@
 #!/usr/bin/env bash
 # smoke-production — does every production surface actually answer?
 #
-#   bash tools/smoke-production.sh
+#   bash tools/smoke-production.sh [--settle <seconds>]
 #
 # Run by `tools/workers-builds.ts deploy` after each deploy and by
 # `.github/workflows/e2e-nightly.yml` on its daily schedule, so one list covers
 # both "did what we just shipped come up" and "did something drift since". Reads
 # nothing from the repo and needs no credentials — only curl and open egress.
 # Exits 1 if any check fails, after running all of them.
+#
+# `--settle` is for the deploy alone: a check that fails is tried again until that
+# many seconds after the first failure, while the new version is still reaching
+# every Cloudflare location. The nightly run takes one answer
+# (docs/architecture/hosting.md §2).
 set -euo pipefail
 
+settle=0
+if [ "${1:-}" = --settle ]; then
+  if [[ ! "${2:-}" =~ ^[0-9]+$ ]]; then
+    echo "--settle needs a number of seconds" >&2
+    exit 1
+  fi
+  settle=$((10#$2)) # base ten, or 08 is a broken octal number
+fi
+
 fail=0
+deadline=
+
+# After a failed check: true, 5 seconds on, while it may be tried again.
+again() {
+  [ "$settle" -gt 0 ] || return 1
+  deadline=${deadline:-$((SECONDS + settle))}
+  [ "$SECONDS" -lt "$deadline" ] || return 1
+  echo "  wait $1, trying again"
+  sleep 5
+}
 
 # Status code of a GET, following no redirects.
 check() {
@@ -22,6 +46,8 @@ check() {
   got=${got:-000}
   if [ "$got" = "$want" ]; then
     echo "  ok   $label ($got)"
+  elif again "$label"; then
+    check "$@"
   else
     echo "  FAIL $label — wanted $want, got $got" >&2
     fail=1
@@ -38,6 +64,8 @@ check_post() {
   got=${got:-000}
   if [ "$got" = "$want" ]; then
     echo "  ok   $label ($got)"
+  elif again "$label"; then
+    check_post "$@"
   else
     echo "  FAIL $label — wanted $want, got $got" >&2
     fail=1
@@ -57,14 +85,16 @@ check_header() {
   local headers line
   headers=$(curl -sSI --max-time 20 "$url" 2>/dev/null) || true
   line=$(printf '%s\n' "$headers" | grep -i "^${header}:" || true)
-  if [ -z "$line" ]; then
+  if [ -n "$line" ] && printf '%s' "$line" | grep -F -- "$want" >/dev/null; then
+    echo "  ok   $label"
+  elif again "$label"; then
+    check_header "$@"
+  elif [ -z "$line" ]; then
     echo "  FAIL $label — no '${header}' in response headers" >&2
     fail=1
-  elif [ -n "$want" ] && ! printf '%s' "$line" | grep -F "$want" >/dev/null; then
+  else
     echo "  FAIL $label — '${header}' does not contain '${want}'" >&2
     fail=1
-  else
-    echo "  ok   $label"
   fi
 }
 
@@ -77,6 +107,8 @@ check_redirect() {
   location=${out#* }
   if [ "$got" = "$want_status" ] && [ "$location" = "$want_location" ]; then
     echo "  ok   $label ($got → $location)"
+  elif again "$label"; then
+    check_redirect "$@"
   else
     echo "  FAIL $label — wanted $want_status → $want_location, got ${got:-000} → ${location}" >&2
     fail=1
@@ -89,11 +121,13 @@ check_header_lacks() {
   local headers line
   headers=$(curl -sSI --max-time 20 "$url" 2>/dev/null) || true
   line=$(printf '%s\n' "$headers" | grep -i "^${header}:" || true)
-  if printf '%s' "$line" | grep -F "$unwanted" >/dev/null; then
+  if ! printf '%s' "$line" | grep -F "$unwanted" >/dev/null; then
+    echo "  ok   $label"
+  elif again "$label"; then
+    check_header_lacks "$@"
+  else
     echo "  FAIL $label — '${header}' contains '${unwanted}'" >&2
     fail=1
-  else
-    echo "  ok   $label"
   fi
 }
 
@@ -176,13 +210,19 @@ check https://assets.salvageunion.io/cdn-cgi/image/width=100/chassis/mule.webp 4
 # and carries no `Disallow`, so a status check would pass on exactly the
 # regression this exists to catch — the licensed-artwork origin opening up to
 # every crawler.
-robots=$(curl -fsS --max-time 15 https://assets.salvageunion.io/robots.txt || true)
-if printf '%s' "$robots" | grep -q '^Disallow: /$'; then
-  echo "  ok   artwork origin disallows crawlers"
-else
-  echo "  FAIL artwork origin robots.txt has no 'Disallow: /'" >&2
-  fail=1
-fi
+check_robots() {
+  local robots
+  robots=$(curl -fsS --max-time 15 https://assets.salvageunion.io/robots.txt || true)
+  if printf '%s' "$robots" | grep -q '^Disallow: /$'; then
+    echo "  ok   artwork origin disallows crawlers"
+  elif again "artwork origin robots.txt"; then
+    check_robots
+  else
+    echo "  FAIL artwork origin robots.txt has no 'Disallow: /'" >&2
+    fail=1
+  fi
+}
+check_robots
 
 # One workers.dev check, deliberately: if the custom domains fail and this
 # passes, the Worker deployed fine and the routing layer is what broke.
