@@ -64,8 +64,7 @@ const BACK = {
  */
 const TITLE = {
   color: 'var(--color-ink)',
-  margin: 0,
-  minWidth: 0
+  margin: 0
 } satisfies CSSProperties
 const CLIPS = {
   display: 'block',

@@ -28,28 +28,17 @@ export function rememberRole(id: string): void {
   }
 }
 
-/**
- * The notices' height, published as `--su-table-notices-h` on the document:
- * under the Union bar a page's band starts behind the header's rail, so from
- * `lg` the notices take no room of their own and the band makes it for them
- * (`screens.css`), which keeps the rail on its band.
- */
+/** Says the notices' height changed: Play's frame fills the window below them. */
 export function useNoticesHeight() {
   const observer = useRef<ResizeObserver | null>(null)
   return useCallback((node: HTMLElement | null) => {
     observer.current?.disconnect()
     observer.current = null
-    const root = document.documentElement
     if (node === null || typeof ResizeObserver === 'undefined') {
-      root.style.removeProperty('--su-table-notices-h')
       window.dispatchEvent(new Event(NOTICES_RESIZED))
       return
     }
-    const publish = () => {
-      root.style.setProperty('--su-table-notices-h', `${node.getBoundingClientRect().height}px`)
-      // Play's frame sits under the notices and fills the window below them.
-      window.dispatchEvent(new Event(NOTICES_RESIZED))
-    }
+    const publish = () => window.dispatchEvent(new Event(NOTICES_RESIZED))
     observer.current = new ResizeObserver(publish)
     observer.current.observe(node)
     publish()

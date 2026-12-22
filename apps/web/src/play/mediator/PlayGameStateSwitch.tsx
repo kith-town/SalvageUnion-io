@@ -62,7 +62,7 @@ export function PlayGameStateSwitch({
   return (
     <div style={fill ? FILL_ROW : ROW}>
       {!fill && (
-        <span style={LABEL} aria-hidden="true">
+        <span className="su-play-bar__state-word" style={LABEL} aria-hidden="true">
           {mediatorCopy('gameState')}
         </span>
       )}

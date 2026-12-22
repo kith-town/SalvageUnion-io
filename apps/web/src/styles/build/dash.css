@@ -115,8 +115,12 @@
 }
 
 .su-strip__num > b {
+  display: inline-block;
   font-size: var(--text-display-lg);
   font-weight: var(--font-weight-extrabold);
+  /* A capped number keeps its cap's digits (`digitsOf`, `Strip.tsx`). */
+  min-inline-size: calc(var(--su-digits, 0) * 1ch);
+  text-align: end;
 }
 
 .su-strip__num > i {
@@ -295,6 +299,18 @@
 .su-numeral-field__input {
   font: inherit;
   inline-size: 3.5ch;
+}
+
+/* A counter's numeral is as wide and as tall typed as it is read, so opening
+   its field moves nothing. */
+.su-strip__num .su-numeral-field__button {
+  min-inline-size: 3.5ch;
+  text-align: start;
+}
+
+.su-strip__num .su-numeral-field__input {
+  block-size: 1lh;
+  vertical-align: top;
 }
 
 /* Its ⓘ stands the max's 24px beside it (§4.7). */

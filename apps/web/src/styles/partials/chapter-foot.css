@@ -87,6 +87,11 @@
   }
 }
 
+/* On a page that pads its own body (a live sheet) the row takes that gutter. */
+.su-page-gutters > .su-chapter-band__overflow {
+  padding-inline: var(--su-page-gutter-inline);
+}
+
 /* (The Mazona phone fit's other half, after the trail's own padding: a show
    page's plate is 8px a side on a phone, above.) */
 @media not (width >= 40rem) {

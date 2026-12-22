@@ -12,12 +12,13 @@ export type KithSide = GameCallResult<'kith.table'>
 /**
  * The Game's Kith side, read once when the page opens and again after its own
  * Kith answers, never on every room change: each read asks Kith, and a table at
- * play changes its rooms many times a minute. Undefined until read. The page
+ * play changes its rooms many times a minute. Undefined until read, null when the read
+ * failed. The page
  * reads it above its tabs, so a player's Kith seat is kept on every tab and
  * coming back to Overview asks Kith nothing.
  */
 export function useKithSide(gameId: string) {
-  const [side, setSide] = useState<KithSide | undefined>(undefined)
+  const [side, setSide] = useState<KithSide | null | undefined>(undefined)
   useEffect(() => {
     let live = true
     roomCall('kith.table', { gameId }).then(
@@ -27,7 +28,7 @@ export function useKithSide(gameId: string) {
         if (read.table?.member) void roomCall('kith.character', { gameId }).catch(() => undefined)
       },
       // Not in the Game, or the call failed: no section to show.
-      () => live && setSide(undefined)
+      () => live && setSide(null)
     )
     return () => {
       live = false

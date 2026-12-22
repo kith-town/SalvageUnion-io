@@ -38,10 +38,11 @@
 
 import { useRouter } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
+import type { CSSProperties } from 'react'
 import { createElement, useEffect, useState } from 'react'
 import { PageShell } from '../../components/app'
 import { Button, Callout, Pending, SlabSection, Text } from '../../components/index'
-import { writeLastGame } from '../../lib/accountHint'
+import { readLastGame, writeLastGame } from '../../lib/accountHint'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { areaTitle } from '../../lib/pageTitle'
 import { localStore } from '../../lib/safeLocalStorage'
@@ -50,8 +51,10 @@ import { playGamesCopy } from '../../messages/play-games'
 import { routesCopy } from '../../messages/routes'
 import type { GameCallResult } from '../../replica/roomCalls'
 import { useGamesQuery, useViewerId } from '../../replica/roomCalls'
+import { useTableRead } from '../../replica/useTable'
 import { useGameSession } from '../useGameSession'
 import { sceneConditionNames, useScene } from '../useScene'
+import { useSettled } from '../useSettled'
 import { useStopSign } from '../useStopSign'
 import { InviteLink } from './CopyInviteLink'
 import { DeleteGameDialog } from './DeleteGameDialog'
@@ -104,6 +107,8 @@ function NotInGame() {
   )
 }
 
+const HUB_MAIN_HELD = { ...HUB_MAIN, visibility: 'hidden' } satisfies CSSProperties
+
 /** The page's sections in the main column, and the table's people in a small sidebar. */
 function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
   const gameId = game._id
@@ -116,6 +121,10 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
   const plans = useNextSession(game)
   // Read on every tab, shown on Overview: a seated player's Kith seat is kept wherever they land.
   const kith = useKithSide(gameId)
+  // The record leads Overview when there is one: the column shows once that is
+  // known, so it never lands on top of a crew already drawn.
+  const record = useTableRead('changeLog.events', { gameId })
+  const settled = useSettled(tab !== 'overview' || record !== undefined)
 
   const crew = (
     <GameRoster
@@ -147,7 +156,7 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
       {createElement(
         'st-campaign',
         { className: 'su-play-game', 'rail-label': playGamesCopy('theGame') },
-        <div key="main" style={HUB_MAIN}>
+        <div key="main" style={settled ? HUB_MAIN : HUB_MAIN_HELD}>
           {tab === 'overview' && (
             <>
               {/* An ended session's recap leads the page until the next one starts (r6 C1). */}
@@ -230,9 +239,16 @@ export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
   useTabTitle(game ? areaTitle(PRODUCT.play, `${game.name} · ${routesCopy('game')}`) : null)
   // The home's welcome-back strip names the Game last opened (`accountHint`).
   const gameName = game?.name
+  const mediates = game?.mediator
   useEffect(() => {
-    if (gameName) writeLastGame({ id: gameId, name: gameName }, localStore())
-  }, [gameId, gameName])
+    if (gameName) writeLastGame({ id: gameId, name: gameName, mediator: mediates }, localStore())
+  }, [gameId, gameName, mediates])
+  // Until it answers, what the Games' list or this browser says of it, so the
+  // band is drawn whole at once: its name, its tabs and its doors.
+  const listed = useGamesQuery('games.listMine', {})?.find(g => g._id === gameId)
+  const [last] = useState(() => readLastGame(localStore()))
+  const known = game ?? listed ?? (last?.id === gameId ? last : undefined)
+  const shown = game === null ? undefined : known
 
   return (
     <PageShell
@@ -241,18 +257,18 @@ export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
       band={
         <GameBand
           gameId={gameId}
-          name={game ? game.name : 'Campaign'}
-          mediator={game?.mediator}
-          tabs={game ? <GameTabs gameId={gameId} tab={tab} /> : undefined}
+          name={shown?.name ?? 'Campaign'}
+          mediator={shown?.mediator}
+          tabs={shown ? <GameTabs gameId={gameId} tab={tab} /> : undefined}
           actions={
-            game ? (
+            shown ? (
               <LaunchPlay
                 gameId={gameId}
-                gameName={game.name}
-                onlyWithPilots={game.mediator}
+                gameName={shown.name}
+                onlyWithPilots={shown.mediator === true}
                 live={session?.live === true}
                 // A player's door is Play; the Mediator's is Mediate.
-                door={!game.mediator}
+                door={shown.mediator === false}
               />
             ) : undefined
           }

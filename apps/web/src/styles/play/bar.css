@@ -48,6 +48,7 @@
 
 .su-play-bar__notch {
   line-height: 1;
+  min-width: 0;
   order: 2;
   padding: var(--space-8) var(--space-12) var(--space-6);
 }
@@ -77,11 +78,24 @@
 
   .su-play-bar__notch {
     line-height: var(--size-compact);
+    /* Cut short, a title still says which: never down to a letter. */
+    min-width: 10rem;
     order: 0;
     padding: var(--space-4) var(--space-12) var(--space-12);
   }
 
   .su-play-bar__break {
+    display: none;
+  }
+}
+
+/* On a tight line the state's switch goes without its word (its group keeps the name). */
+@container play (width >= 64rem) and (not (width >= 80rem)) {
+  .su-play-bar {
+    gap: var(--space-6);
+  }
+
+  .su-play-bar__state-word {
     display: none;
   }
 }
@@ -261,6 +275,11 @@
 .su-play-session {
   display: inline-flex;
   position: relative;
+}
+
+/* Start and End are one width, so a session starting moves nothing beside it. */
+.su-play-session .su-btn {
+  min-width: 9.5rem;
 }
 
 .su-play-session__hint {

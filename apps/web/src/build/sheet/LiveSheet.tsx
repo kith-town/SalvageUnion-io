@@ -65,6 +65,7 @@ import {
   useSheetTabFromAddress
 } from './sheetTab.model'
 import type { SheetBand } from './sheetViewProps.model'
+import { useRailSlot } from './useRailSlot'
 
 /** The band's strip draws only the host's stamps: the unit's own chips are its body's. */
 const NO_CHIPS = { durations: [], facts: [], tags: [] }
@@ -284,6 +285,8 @@ export function LiveSheet({
   // crewmate sheet, the sheet pane) Play owns the address, so they swap in place.
   const paged = pages && ownsPage && !embed
   const inPlace = pages && !paged
+  // With a rail, Edit's own chips stand there, so pressing Edit moves nothing on the band.
+  const editInRail = useRailSlot() !== null
   const [picked, setPicked] = useState<SheetTab>('sheet')
   const want = paged ? asked : picked
   const tab: SheetTab = pages && tabs.includes(want) ? want : 'sheet'
@@ -406,6 +409,12 @@ export function LiveSheet({
                 <RailActs>
                   {/* Quiet unless one of the sheet's own saves is slow (K18). */}
                   {actions && <SaveSign />}
+                  {editInRail && (rank || kindAction) && (
+                    <span className="su-rail-acts__edit">
+                      {rank}
+                      {kindAction}
+                    </span>
+                  )}
                   {band?.actions}
                   {actions}
                 </RailActs>
@@ -427,9 +436,9 @@ export function LiveSheet({
                     </>
                   }
                   nodes={{
-                    rank,
+                    rank: editInRail ? undefined : rank,
                     // The strip's last slot (C8): chips never part for a control.
-                    menu: kindAction,
+                    menu: editInRail ? undefined : kindAction,
                     relation: (
                       <>
                         {stamp &&

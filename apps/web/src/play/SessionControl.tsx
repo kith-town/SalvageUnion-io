@@ -46,12 +46,19 @@ export function SessionControl({
   const hintId = useId()
   if (session === null) return null
   const blocked = !session.canWrite || session.pending
+  const endButton = (
+    <Button variant="ink" size="compact" disabled={blocked} onClick={end.ask}>
+      {playCopy('endGroupSession')}
+    </Button>
+  )
   return (
     <>
       {session.live ? (
-        <Button variant="ink" size="compact" disabled={blocked} onClick={end.ask}>
-          {playCopy('endGroupSession')}
-        </Button>
+        inBar ? (
+          <span className="su-play-session">{endButton}</span>
+        ) : (
+          endButton
+        )
       ) : (
         <span className={inBar ? 'su-play-session' : undefined} style={inBar ? undefined : START}>
           <Button

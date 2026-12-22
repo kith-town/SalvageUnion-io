@@ -92,6 +92,7 @@ import { gamePilots } from './play.model'
 import { gameChips, gameCrew, gameDoors } from './playHub.model'
 import { useGamePresence } from './useGamePresence'
 import { useGameSession } from './useGameSession'
+import { useSettled } from './useSettled'
 import { YourPilots } from './YourPilots'
 
 type GameSummary = GameCallResult<'games.listMine'>[number]
@@ -457,6 +458,7 @@ function useCampaign(game: GameSummary) {
     endedAt === null ? null : todayDay(new Date(endedAt))
   )
   return {
+    read: events !== undefined && waiting !== undefined,
     pending: (waiting?.length ?? 0) + (sent ?? []).filter(p => p.state === 'proposed').length,
     played: endedAt === null ? null : formatAgo(endedAt, Date.now()),
     next: plans.next
@@ -489,10 +491,17 @@ export function PlayGameItem({
   const viewerId = useViewerId()
   const live = session?.live === true
   const campaign = useCampaign(game)
-  const chips = gameChips({ mediator: game.mediator, live, here, downtime, channel, ...campaign })
-  const doors = gameDoors(game, pilots, session === null ? null : live)
+  // Its session, crew and record come from separate reads. Drawn as each
+  // answers, the card rearranged itself under the pointer; it waits for them.
+  const settled = useSettled(
+    session !== null && listing !== undefined && vitals != null && campaign.read
+  )
+  const chips = settled
+    ? gameChips({ mediator: game.mediator, live, here, downtime, channel, ...campaign })
+    : []
+  const doors = settled ? gameDoors(game, pilots, session === null ? null : live) : []
   const crew =
-    listing && vitals
+    settled && listing && vitals
       ? gameCrew(
           {
             crawlers: listing.crawlers,

@@ -22,6 +22,7 @@ const serverMocks = await installServerMocks({
 })
 
 const { TableNotices } = await import('../TableNotices')
+const { setTableStripFoot } = await import('../tableStripSlot.model')
 const { SyncContext } = await import('../../replica/syncContext')
 const { hydrateStores } = await import('../../components/__tests__/hydrateStores')
 const components = await import('../../components/index')
@@ -85,6 +86,25 @@ describe('the pinned notices', () => {
   test('with nothing to say, it takes no room', async () => {
     await renderNotices()
     expect(screen.getByRole('region', { name: 'Table notices' }).childElementCount).toBe(0)
+  })
+
+  test('off Play the strip stands at the window’s foot, on a docked bar where the page has one', async () => {
+    const live = { 'session.state': { live: true, startedAt: 1 } }
+    await renderNotices(live, '/pilots')
+    expect(notice('session')?.closest('[data-at-foot]')).not.toBeNull()
+    cleanup()
+
+    const bar = document.createElement('div')
+    document.body.append(bar)
+    setTableStripFoot(bar)
+    try {
+      await renderNotices(live, '/pilots/new')
+      expect(bar.querySelector('[data-table-notice="session"]')).not.toBeNull()
+    } finally {
+      cleanup()
+      setTableStripFoot(null)
+      bar.remove()
+    }
   })
 
   test('the Stop Sign pins on a sheet too, names the tab, and whoever may lift it resumes', async () => {

@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'bun:test'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 /**
  * The Games hub (`/campaigns/`, ADR-066): + New Game and Join with a link on its
@@ -71,7 +71,10 @@ const QUIET = {
     softLinks: [],
     primaryCrawlerId: null
   },
-  'crew.vitals': { viewerId: 'u-me', pilots: [], mechs: [] }
+  'crew.vitals': { viewerId: 'u-me', pilots: [], mechs: [] },
+  'session.state': { live: false, startedAt: null },
+  'changeLog.events': [],
+  'ops.pending': []
 }
 
 beforeAll(async () => {
@@ -302,10 +305,10 @@ describe('the Play landing', () => {
 
   test('a live group session: a chip says so, and your pilot’s door reads Join session', async () => {
     answerReads({
+      ...QUIET,
       'games.listMine': [TENACITY],
       'downtime.state': IN_DOWNTIME,
-      'session.state': { live: true, startedAt: 1 },
-      ...QUIET
+      'session.state': { live: true, startedAt: 1 }
     })
     await renderAs('live')
     const tenacity = card('Tenacity')
@@ -329,6 +332,7 @@ describe('the Play landing', () => {
       ...more
     })
     answerReads({
+      ...QUIET,
       'games.listMine': [{ ...TENACITY, sessionDays: ['2999-01-02'] }],
       'ops.pending': [
         { _id: 'pr1', entityType: 'pilot', field: 'currentHP', after: 3, reason: null }
@@ -337,8 +341,7 @@ describe('the Play landing', () => {
         at(ended - 60_000, { kind: 'session', session: 'start' }),
         at(ended - 30_000, { kind: 'roll' }),
         at(ended, { kind: 'session', session: 'end' })
-      ],
-      ...QUIET
+      ]
     })
     await renderAs('live')
     const tenacity = card('Tenacity')
@@ -413,6 +416,14 @@ describe('the Play landing', () => {
         for (const pilot of held) await store.adopt('pilot', pilot)
       })
     }
+  })
+
+  test('a card waits for its Game’s reads, then draws its doors at once; a room that never answers still has them', async () => {
+    answerReads({ 'games.listMine': [TENACITY], ...QUIET, 'crew.vitals': undefined })
+    await renderAs('live')
+    const door = () => card('Tenacity').queryByRole('link', { name: /^Open table/ })
+    expect(door()).toBeNull()
+    await waitFor(() => expect(door()).not.toBeNull(), { timeout: 3000 })
   })
 
   test('the head offers + New Campaign and Join; Join opens the invite screen from a link or its token', async () => {
@@ -633,6 +644,7 @@ describe('the Play landing', () => {
 function answerReads(answers: Record<string, unknown>): void {
   setQueryAnswers(answers)
   serveReads('land-g1', answers)
+  serveReads('land-g2', answers)
 }
 
 afterEach(closeRooms)

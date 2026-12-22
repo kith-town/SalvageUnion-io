@@ -40,6 +40,13 @@ import { meterColumns, useVitalControl } from './vitalControl'
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
 const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 
+/**
+ * A capped numeral's room, in digits: as many as its cap has, so 9 and 10 stand
+ * in one box and the cap beside them holds still.
+ */
+const digitsOf = (max: number | undefined): CSSVarStyle | undefined =>
+  max === undefined ? undefined : { '--su-digits': String(max).length }
+
 /** The strip's art frame (`EntityPhoto`'s `frame`): a square thumbnail. */
 // biome-ignore lint/style/useComponentExportOnlyModules: the strip's own frame, beside it
 export const STRIP_ART = { aspectRatio: '1 / 1' } satisfies CSSProperties
@@ -125,7 +132,7 @@ function StripVital({ vital }: { vital: PhoneVital }) {
       <div className="su-strip__read">
         <p className={cn('su-strip__num', CAPS)} data-over={control.over ? '' : undefined}>
           {/* A live counter is typed as well as stepped (r6 E18): 6 TP is "6, Enter". */}
-          <b>
+          <b style={digitsOf(max)}>
             {onChange && max === undefined ? (
               <NumeralField label={name} value={shown} onSet={onChange} />
             ) : (
@@ -248,7 +255,7 @@ export function StripFigure({
       </dt>
       <dd className="su-strip__value">
         <span className={cn('su-strip__num', CAPS)} data-over={over ? '' : undefined}>
-          <b>{value}</b>
+          <b style={numeric >= 0 ? digitsOf(max) : undefined}>{value}</b>
           {max !== undefined && <i>/{max}</i>}
           {unit && <small>{unit}</small>}
         </span>

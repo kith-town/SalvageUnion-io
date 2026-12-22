@@ -134,6 +134,17 @@ describe('MechSheet — Damaged promotes Repair', () => {
     expect(repair.textContent).toMatch(/1 scrap/i)
   })
 
+  test('Repair is drawn before the status, so a second press on the status never lands on it', () => {
+    const mech = makeMech({
+      systems: ['smoke-machine'],
+      systemConditions: { 'smoke-machine': 'damaged' }
+    })
+    render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStore(mech, [])} />)
+    const repair = screen.getByRole('button', { name: /^repair smoke machine$/i })
+    const status = screen.getByRole('button', { name: /status: damaged/i })
+    expect(repair.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   test('Repair without deducting flips the item to Intact (never blocks)', async () => {
     const captured: CapturedUpdate[] = []
     const mech = makeMech({

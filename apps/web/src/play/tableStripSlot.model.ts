@@ -1,5 +1,5 @@
 /**
- * Where a Play screen keeps the table's strip (r6 A1): the frame's slot under
+ * Where a screen keeps the table's strip (r6 A1): on Play the frame's slot under
  * its bar (`PlayFrame`), which the root's `TableNotices` draws into, and what
  * the screen itself has to say there (`setScreenNotices`: the Heat Check due,
  * r6 A6), solo too. No React here but the hooks, so the root's notices carry
@@ -32,6 +32,26 @@ const none = () => null
 /** The Play screen's strip slot, or null off Play. */
 export function useTableStripSlot(): HTMLElement | null {
   return useSyncExternalStore(subscribe, current, none)
+}
+
+let foot: HTMLElement | null = null
+
+/**
+ * The ref of a bar docked to the window's foot (the wizard's action bar): off
+ * Play the strip sits at the window's foot, so on such a page it is drawn in
+ * this element, which stands on the bar.
+ */
+export function setTableStripFoot(node: HTMLElement | null): void {
+  if (node === foot) return
+  foot = node
+  for (const listener of listeners) listener()
+}
+
+const currentFoot = () => foot
+
+/** The docked bar's place for the strip, or null on a page with none. */
+export function useTableStripFoot(): HTMLElement | null {
+  return useSyncExternalStore(subscribe, currentFoot, none)
 }
 
 /** What the open Play screen puts on the strip, by who says it: the Heat Check, the trial's line. */
