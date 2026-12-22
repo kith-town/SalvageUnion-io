@@ -11,7 +11,9 @@ import { pilotFixture } from '../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../components/__tests__/serverMock'
 import type { SyncStatus } from '../sync'
 
-const serverMocks = await installServerMocks()
+const serverMocks = await installServerMocks({
+  call: name => (name === 'games.memberships' ? [] : undefined)
+})
 
 const { CUT_OFF_MS, noteRoomLine } = await import('../line')
 const { ReplicaSync } = await import('../ReplicaSync')

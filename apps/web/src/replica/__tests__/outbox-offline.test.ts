@@ -12,7 +12,8 @@ import { crawlerFixture, pilotFixture } from '../../components/__tests__/fixture
 /** Each op the rooms took. */
 const sent = () => roomOps.flatMap(({ ops }) => ops)
 
-const { holdGames, RoomDeclined } = await import('../roomSocket')
+const { RoomDeclined } = await import('../roomSocket')
+const { holdGames } = await import('../myGames')
 const { flushOutbox, forgetOutbox, sendTransfer, waitingUnits } = await import('../outbox')
 const { LONG_LIST, sendChangeLog } = await import('../sendRolls')
 const { hold, serve } = await import('../replica')
@@ -162,6 +163,41 @@ describe('back live', () => {
     acceptingRooms()
     expect(await flushOutbox()).toEqual([])
     expect(sent()).toEqual([])
+  })
+
+  test('an op for a hidden Campaign waits, and follows its unit once that is in the Training Bay (kith.md §9)', async () => {
+    const units = useUnits.getState()
+    await units.adopt('pilot', pilotFixture({ id: 'p2', callsign: 'Away', gameId: 'g-hid' }))
+    await units.update('pilot', 'p2', { callsign: 'Kept' }, TXN)
+    roomAnswer.open = gameId => gameId !== 'g-hid'
+    holdGames(['g-other'], ['g-hid'])
+    setSyncStatus('live')
+    expect(await flushOutbox()).toEqual([])
+    expect(sent()).toEqual([])
+
+    const row = pilotFixture({ id: 'p2', callsign: 'Away' })
+    serve('account', ['pilot'], [{ table: 'pilot', row, version: 1, headSeq: 0 } as never])
+    expect(await flushOutbox()).toEqual([])
+    expect(sent().map(op => op.patch.callsign)).toEqual(['Kept'])
+  })
+
+  test('an op made in the Training Bay follows its unit back to a Campaign shown again', async () => {
+    const pilot = pilotFixture({ id: 'p3', callsign: 'Home' })
+    const served = [{ table: 'pilot', row: pilot, version: 1, headSeq: 0 }] as never
+    serve('account', ['pilot'], served)
+    await useUnits.getState().update('pilot', 'p3', { callsign: 'Kept' }, TXN)
+    roomAnswer.open = gameId => gameId === null
+    setSyncStatus('live')
+    // Back online: the Training Bay has let it go, and its Campaign has not said it holds it.
+    serve('account', ['pilot'], [])
+    holdGames(['g-back'])
+    expect(await flushOutbox()).toEqual([])
+    expect(sent()).toEqual([])
+
+    roomAnswer.open = () => true
+    serve('game:g-back', ['pilot'], served)
+    expect(await flushOutbox()).toEqual([])
+    expect(roomOps.map(({ gameId }) => gameId)).toEqual(['g-back'])
   })
 
   test('a send that fails keeps the op for next time', async () => {

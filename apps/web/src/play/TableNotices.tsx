@@ -33,7 +33,7 @@ import { SkipLink } from '../components/app'
 import { useOwnUnits } from '../lib/entities'
 import { playCopy } from '../messages/play'
 import { playSafetyCopy } from '../messages/play-safety'
-import { useGamesQuery, useViewerId } from '../replica/roomCalls'
+import { roomCall, useGamesQuery, useViewerId } from '../replica/roomCalls'
 import { useSync } from '../replica/syncContext'
 import { hidesUnionBar } from '../shell/unionSlots'
 /** The Mediator's screen, whose Propose dock says every answer (r5 B7). */
@@ -69,10 +69,20 @@ export function TableNotices({ pathname }: { pathname: string }) {
     const now = games.map(game => ({ _id: game._id, name: game.name }))
     const lost = known.current === null ? [] : gamesGone(known.current, now)
     known.current = now
-    if (lost.length > 0) {
-      const at = Date.now()
-      setGone(prev => [...prev, ...lost.map(game => ({ ...game, at }))])
-    }
+    if (lost.length === 0) return
+    const at = Date.now()
+    // One hidden with its Kith.town campaign is neither deleted nor left: nothing to say here.
+    roomCall('games.memberships', {}).then(
+      mine => {
+        const still = new Set(mine.map(game => game.gameId))
+        const ended = lost.filter(game => !still.has(game._id))
+        if (ended.length > 0) setGone(prev => [...prev, ...ended.map(game => ({ ...game, at }))])
+      },
+      // Not known: asked again at the next read, rather than said wrongly.
+      () => {
+        known.current = [...(known.current ?? []), ...lost]
+      }
+    )
   }, [games])
   // Each Game's notices, as its own reads make them (`GameNotices`), for the one strip.
   const reported = useRef(new Map<string, readonly Notice[]>())

@@ -36,6 +36,7 @@ import { BIND_NEEDS_MANAGE_CHANNELS } from 'game-domain/botWire'
 import { mayBindChannel } from 'game-domain/games/discord'
 import type { SharedDb } from './db'
 import { membershipOf } from './games'
+import { isAway, notAway } from './kithAway'
 
 /** The refusal when the caller names a Game they are not in, or none exists. */
 export const GAME_NOT_FOUND = 'That Campaign could not be found, or you are not in it.'
@@ -116,7 +117,7 @@ async function mayTake(
   manageChannels: boolean | undefined
 ) {
   if (held.game_id === null) return manageChannels === true || held.bound_by === discordId
-  const member = await membershipOf(db, held.game_id, discordId)
+  const member = await membershipOf(db, held.game_id, discordId, { hidden: true })
   return member !== null && mayBindChannel(member)
 }
 
@@ -268,6 +269,16 @@ export async function launchBinding(
   db: SharedDb,
   at: { channelId: string; categoryId: string | null; guildId: string | null }
 ): Promise<ChannelBindingSummary | null> {
+  const bound = await boundAt(db, at)
+  // A channel of one hidden with its Kith.town campaign opens nothing, never another's table.
+  return bound?.gameId && (await isAway(db, bound.gameId)) ? null : bound
+}
+
+/** The Game bound at a launch place, hidden or not. */
+async function boundAt(
+  db: SharedDb,
+  at: { channelId: string; categoryId: string | null; guildId: string | null }
+): Promise<ChannelBindingSummary | null> {
   const game = 'b.game_id is not null'
   if (at.categoryId !== null) {
     const row = await db
@@ -280,7 +291,7 @@ export async function launchBinding(
   if (own !== null && own.game_id !== null) return summaryOf(own)
   if (at.guildId === null) return null
   const { results } = await db
-    .prepare(`${BINDING} where ${game} and b.guild_id = ?1 limit 2`)
+    .prepare(`${BINDING} where ${game} and ${notAway('b.game_id')} and b.guild_id = ?1 limit 2`)
     .bind(at.guildId)
     .all<BindingColumns>()
   const [only, another] = results

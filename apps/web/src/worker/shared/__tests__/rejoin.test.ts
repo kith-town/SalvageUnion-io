@@ -4,7 +4,9 @@
  * where it can, else each on its own, and tells the room which came back.
  */
 import { describe, expect, test } from 'bun:test'
+import { LEAVING } from '../../../rooms/game/units'
 import type { UnitHome, UnitParcel } from '../../../rooms/handoff'
+import { RoomRefusal } from '../../../rooms/refusal'
 import type { GameRoomStub } from '../../roomStubs'
 import { bringBack } from '../rejoin'
 
@@ -36,7 +38,7 @@ function homes(owed: Owed, refuse: string[] = []) {
   } as unknown as GameRoomStub
   let n = 0
   const run = () => bringBack(room, account, 'g1', 'u1', () => `lease-${++n}`)
-  return { run, acts, accepted }
+  return { run, acts, accepted, room }
 }
 
 describe('bringBack', () => {
@@ -58,5 +60,24 @@ describe('bringBack', () => {
     await run()
     expect(accepted).toContain('p1')
     expect(acts.at(-1)).toEqual(['returned', { moved: ['p1'] }])
+  })
+
+  test('one deleted meanwhile does not keep the others on their way, a hidden Campaign shown again too', async () => {
+    const { acts, accepted, room } = homes({ moved: ['p1', 'm1'], kept: [] })
+    const leased = new Map<string, string>()
+    const account = {
+      offer: ({ leaseId, unitId }: { leaseId: string; unitId: string }) => {
+        if (unitId === 'm1') throw new RoomRefusal('That is not in your Training Bay')
+        if ([...leased.values()].includes(unitId)) throw new RoomRefusal(LEAVING)
+        leased.set(leaseId, unitId)
+        return { leaseId, unit: { id: unitId } } as unknown as UnitParcel
+      },
+      release: () => undefined,
+      cancel: (leaseId: string) => void leased.delete(leaseId)
+    } as unknown as UnitHome
+    let n = 0
+    await bringBack(room, account, 'g1', 'u1', () => `lease-${++n}`, { quiet: true })
+    expect(accepted).toEqual(['p1'])
+    expect(acts.at(-1)).toEqual(['returned', { moved: ['p1'], quiet: true }])
   })
 })

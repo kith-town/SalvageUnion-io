@@ -15,9 +15,13 @@ import { answerActs, closeRooms, openRooms, serveReads } from '../../replica/__t
 const mutations: { name: string; args: unknown }[] = []
 const toasts: { text: string; id: unknown }[] = []
 
+/** The Games hidden with their Kith.town campaign, as the Worker says when asked. */
+let away: { gameId: string; mediator: boolean; hidden: boolean }[] = []
 const serverMocks = await installServerMocks({
   call: (name, args) => {
+    if (name === 'games.memberships') return away
     mutations.push({ name, args })
+    return undefined
   }
 })
 
@@ -405,6 +409,27 @@ describe('the pinned notices', () => {
       drop('pilot', 'tn-theirs')
       drop('pilot', 'tn-mine')
     })
+  })
+
+  test('one hidden with its Kith.town campaign is not said to have removed them (kith.md §9)', async () => {
+    serveAll(answers())
+    away = [{ gameId: 'g1', mediator: false, hidden: true }]
+    const connected = { status: 'live' as const, canWrite: true, outdated: false }
+    const tree = () => (
+      <SyncContext.Provider value={connected}>
+        <TableNotices pathname="/pilots/p1" />
+      </SyncContext.Provider>
+    )
+    const view = render(tree())
+    try {
+      await act(async () => {
+        serveAll(answers({ 'games.listMine': [] }))
+        view.rerender(tree())
+      })
+      expect(notice('removed')).toBeNull()
+    } finally {
+      away = []
+    }
   })
 
   test('a Campaign the viewer was removed from says so, until dismissed (r2 B4)', async () => {

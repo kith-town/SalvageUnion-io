@@ -16,9 +16,13 @@ import { parseShareSegment } from 'kithtown'
 import type { PreviewAnswer, PreviewKind } from '../../lib/linkPreview/previewSummary'
 import type { SharedDb } from './db'
 import { parseJson } from './db'
+import { notAway } from './kithAway'
 
 /** Rows a short address's prefix can match before the lookup stops looking. */
 const PREFIX_MATCH_CAP = 8
+
+/** What a hidden Game holds is not read by link either (`./kithAway.ts`): its room is `game:<id>`. */
+const SHOWS = notAway('substr(public_sheets.room, 6)')
 
 type Columns = { page: string; preview: string }
 
@@ -37,7 +41,7 @@ async function rowByAddress(
     const { results } = await db
       .prepare(
         `select page, preview from public_sheets
-         where kind = ?1 and app_id >= ?2 and app_id < ?3
+         where kind = ?1 and app_id >= ?2 and app_id < ?3 and ${SHOWS}
          order by created_at limit ${PREFIX_MATCH_CAP}`
       )
       .bind(kind, parsed.prefix, `${parsed.prefix}\uffff`)
@@ -45,7 +49,7 @@ async function rowByAddress(
     if (results[0]) return results[0]
   }
   return db
-    .prepare('select page, preview from public_sheets where kind = ?1 and app_id = ?2')
+    .prepare(`select page, preview from public_sheets where kind = ?1 and app_id = ?2 and ${SHOWS}`)
     .bind(kind, segment)
     .first<Columns>()
 }

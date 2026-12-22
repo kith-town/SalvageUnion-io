@@ -9,6 +9,7 @@ import { MEMBER_HEADER } from './room'
 import type { GameRoomStub } from './roomStubs'
 import { rooms } from './roomStubs'
 import type { SharedDb } from './shared/db'
+import { isAway } from './shared/kithAway'
 import { crossOrigin } from './shared/refusals'
 
 export async function serveRoomsHealth(): Promise<Response> {
@@ -28,7 +29,7 @@ export async function serveRoomsHealth(): Promise<Response> {
 /**
  * Who may open a Game's room, the one place the Worker decides it (ADR-064
  * §5): the session cookie's player, when the Game room counts
- * them a member.
+ * them a member and the Game is not hidden with its Kith.town campaign.
  */
 async function signedInMember(
   request: Request,
@@ -37,7 +38,7 @@ async function signedInMember(
   identify: Identify
 ): Promise<string | null> {
   const who = await identify(request, env)
-  if (who === null) return null
+  if (who === null || (await isAway(env.SHARED, gameId))) return null
   const room = rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub
   const read = await room.act(who.person, 'read', undefined as never)
   return read.ok && read.value !== null ? who.person : null
@@ -57,7 +58,11 @@ export async function serveGameSocket(
   if (crossOrigin(request, env.DISCORD_CLIENT_ID)) return new Response(null, { status: 403 })
   const member = await signedInMember(request, env, gameId, identify)
   if (member === null) return new Response(null, { status: 403 })
-  return forwardTo(rooms().GameRoom.getByName(gameId), request, member)
+  const answer = await forwardTo(rooms().GameRoom.getByName(gameId), request, member)
+  // Hidden while they were connecting: sent away like whoever was there already.
+  if (await isAway(env.SHARED, gameId))
+    await (rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub).sendAway()
+  return answer
 }
 
 /** The signed-in player's socket to their own account room; signed out or another site's page, a 403. */

@@ -25,7 +25,7 @@ import type { ArchiveBucket, BackupRooms } from './shared/backups'
 import { backUpRooms, MOVE_RUN, restoreRoom } from './shared/backups'
 import type { SharedDb } from './shared/db'
 import { acceptFeedback } from './shared/feedback'
-import { gamesOf } from './shared/games'
+import { membershipGameIds } from './shared/games'
 import { readMetrics } from './shared/signals'
 
 export type AccountEnv = { SHARED: SharedDb; ADMIN_DISCORD_IDS?: string; ARCHIVE?: ArchiveBucket }
@@ -195,11 +195,11 @@ async function showOnRosters(env: AccountEnv, who: Identity): Promise<void> {
   const [account, own, games] = await Promise.all([
     signInProfile(shared(env), who.accountId),
     accountRoom(who.person).profile(who.person),
-    gamesOf(shared(env), who.person)
+    membershipGameIds(shared(env), who.person)
   ])
   const profile = shownProfile(own, account)
   await Promise.all(
-    games.map(({ gameId }) => gameRoom(gameId).act(who.person, 'updateProfile', { profile }))
+    games.map(gameId => gameRoom(gameId).act(who.person, 'updateProfile', { profile }))
   )
 }
 

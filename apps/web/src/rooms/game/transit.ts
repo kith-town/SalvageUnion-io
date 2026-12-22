@@ -134,6 +134,12 @@ export class GameTransit {
     return this.leases.refuse(leaseId, at)
   }
 
+  /** Seat again each pilot that came back to a Game that was hidden (`./hiding.ts`). */
+  reseat(seats: Record<string, ParcelSeat>, at: number): void {
+    for (const [pilotId, seat] of Object.entries(seats))
+      if (this.store.unit(pilotId) !== null) this.seatPilot(pilotId, seat, at)
+  }
+
   /** The seat a pilot brings: range, effects and ejection carry, the mount only to a free mech of theirs here. */
   private seatPilot(pilotId: string, seat: ParcelSeat, at: number): void {
     let mount = seat.mount

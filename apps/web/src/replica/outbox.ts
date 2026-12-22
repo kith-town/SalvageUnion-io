@@ -17,14 +17,16 @@ import type { EntityRef } from 'game-domain/schemas/entity'
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { myPerson } from '../lib/auth/session'
 import { sharedCopy } from '../messages/components-shared'
+import { gameGone } from './myGames'
 import { keepOutbox as keepOnDevice, readOutbox } from './persist'
 import { fieldSeqOf, headSeqOf, isOwn, row } from './replica'
 import { roomCall } from './roomCalls'
 import { noteRoomChange } from './roomChanges'
 import type { Room } from './roomSocket'
-import { gameGone, onRoomOpen, RoomDeclined, roomOrStandIn, roomReady } from './roomSocket'
+import { onRoomOpen, RoomDeclined, roomReady } from './roomSocket'
 import { mayQueue, subscribeSync, syncStatus, WritesBlockedOffline, writable } from './sync'
 import { holdOutboxUnkept } from './unsaved'
+import { roomToSend } from './waitingRoom'
 
 /** What the room answered for a unit it made: its version and `headSeq`. */
 export type Applied = { version: number; headSeq: number }
@@ -285,6 +287,8 @@ async function queue(write: Omit<Waiting, 'made'>): Promise<void> {
   }
   const was = same.op.id
   same.op = foldOps(same.op, write.op)
+  // Where the unit is now: a hidden Game sent it home since.
+  same.gameId = write.gameId
   // One kept by an older version has none, and keeps none: half would mislead.
   if (same.was !== undefined) same.was = { ...write.was, ...same.was }
   await keep(ops, same, [was])
@@ -422,7 +426,9 @@ export function flushOutbox(): Promise<string[]> {
           continue
         }
         // A unit's edits go in the order they were made: past one still waiting, none does.
-        const room = passed.has(write.op.unitId) ? null : roomOrStandIn(write.gameId)
+        const room = passed.has(write.op.unitId)
+          ? null
+          : roomToSend(write.unit, write.op.unitId, write.gameId)
         if (room === null) {
           passed.add(write.op.unitId)
           continue

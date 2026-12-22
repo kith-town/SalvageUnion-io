@@ -75,6 +75,13 @@ function wentRemoved(store: GameStore, userId: string, unitId: string): boolean 
   )
 }
 
+/** Note more of `userId`'s units gone home, beside any still owed them: they are a member throughout. */
+export function noteGone(store: GameStore, userId: string, moved: string[], at: number): void {
+  if (moved.length === 0) return
+  const owed = owedTo(store, userId)
+  noteLeft(store, userId, { ...owed, moved: [...new Set([...owed.moved, ...moved])] }, at)
+}
+
 /** What is owed `userId` on rejoining: their last removal's units, unless already returned. */
 export function owedTo(store: GameStore, userId: string): LeftUnits {
   const row = store.rows(

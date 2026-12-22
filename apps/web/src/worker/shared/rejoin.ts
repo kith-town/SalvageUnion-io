@@ -8,16 +8,26 @@
 
 import type { GameActAnswer } from '../../rooms/game/acts'
 import type { LeftUnits } from '../../rooms/game/rejoin'
+import { LEAVING } from '../../rooms/game/units'
 import type { UnitHome } from '../../rooms/handoff'
 import { handOff, handOffTogether } from '../../rooms/handoff'
 import type { GameRoomStub } from '../roomStubs'
+
+/** A room's own no (its class is lost over RPC), not a miss or a move still settling. */
+const refused = (error: unknown) =>
+  error instanceof Error && error.name === 'RoomRefusal' && error.message !== LEAVING
 
 export async function bringBack(
   room: GameRoomStub,
   account: UnitHome,
   gameId: string,
   actor: string,
-  newId: () => string
+  newId: () => string,
+  /**
+   * `quiet`, a hidden Game shown again: the table is not told, and a unit that
+   * could not come just now stays owed, thrown for the caller to ask again.
+   */
+  opts: { quiet?: true } = {}
 ): Promise<void> {
   const owed: GameActAnswer<LeftUnits> = await room.act(actor, 'returning', undefined as never)
   if (!owed.ok || (owed.value.moved.length === 0 && owed.value.kept.length === 0)) return
@@ -33,10 +43,11 @@ export async function bringBack(
       try {
         await handOff(account, game, move(unitId))
         moved.push(unitId)
-      } catch {
+      } catch (error) {
+        if (opts.quiet && !refused(error)) throw error
         // Gone from the Training Bay, or refused: it stays where it is.
       }
     }
   }
-  await room.act(actor, 'returned', { moved })
+  await room.act(actor, 'returned', { moved, ...opts })
 }

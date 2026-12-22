@@ -83,6 +83,7 @@ import type { GameCallResult } from '../replica/roomCalls'
 import { useGamesQuery, useViewerId } from '../replica/roomCalls'
 import { useSync } from '../replica/syncContext'
 import { useTableRead } from '../replica/useTable'
+import { AwayGames } from './AwayGames'
 import type { MyChannels } from './channels.model'
 import { channelTag } from './channels.model'
 import { hereCount } from './crew.model'
@@ -326,6 +327,7 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
             />
           ))}
         </Shelf>
+        {connected && <AwayGames />}
         {/* What the header's Play can always play: your pilots, solo or in a Game. */}
         <YourPilots games={games} />
         {/* The Mediator's Kit lives with the tables

@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite'
 import { describe, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { exports } from 'cloudflare:workers'
-import { mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
+import { crawlerFixture, mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import type { UnitParcel } from '../../rooms/handoff'
 import { GameRoom } from '../rooms'
 import { testDb } from '../shared/__tests__/d1'
@@ -302,6 +302,102 @@ describe('the Campaign room Durable Object', () => {
     } finally {
       setSystemTime()
     }
+  })
+
+  test('hidden, it sends everybody’s own units home once, and owes them back', async () => {
+    shelves.clear()
+    const { game } = await seeded('g-hidden')
+    await game.sendHome()
+    expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p1'])
+    expect(await game.unit(CREATOR, 'p1')).toBeNull()
+    // Asked again, nothing moves twice and nothing owed is forgotten.
+    await game.sendHome()
+    expect(shelves.get(PLAYER)?.parcels).toHaveLength(1)
+    expect(game.act(PLAYER, 'returning', undefined as never)).toEqual({
+      ok: true,
+      value: { moved: ['p1'], kept: [] }
+    })
+    // Still a member.
+    expect(game.act(CREATOR, 'members', undefined as never)).toMatchObject({
+      ok: true,
+      value: expect.arrayContaining([expect.objectContaining({ userId: PLAYER })])
+    })
+  })
+
+  test('hidden and shown, links to what stayed and to another player’s units are drawn again', async () => {
+    shelves.clear()
+    const { game } = await seeded('g-links')
+    for (const id of ['c1', 'c2'])
+      expect(
+        game.act(CREATOR, 'createUnit', {
+          id,
+          kind: 'crawler',
+          body: crawlerFixture({ id, name: id })
+        })
+      ).toMatchObject({ ok: true })
+    // Docked on the crawler that is not the primary one.
+    const docked = {
+      type: 'pilot-to-crawler' as const,
+      from: { type: 'pilot' as const, id: 'p1' },
+      to: { type: 'crawler' as const, id: 'c2' }
+    }
+    expect(game.act(PLAYER, 'drawLink', { link: docked })).toMatchObject({ ok: true })
+    // The Mediator's own mech, flown by the player's pilot.
+    const mech = mechFixture({ id: 'm9', name: 'm9', chassisRef: 'iron-mongrel' })
+    game.act(CREATOR, 'createUnit', { id: 'm9', kind: 'mech', body: mech })
+    const flown = {
+      type: 'mech-to-pilot' as const,
+      from: { type: 'mech' as const, id: 'm9' },
+      to: { type: 'pilot' as const, id: 'p1' }
+    }
+    expect(game.act(CREATOR, 'drawLink', { link: flown })).toMatchObject({ ok: true })
+    await game.sendHome()
+    await game.sendHome()
+    const linksOf = () =>
+      (game.act(CREATOR, 'links', undefined as never) as { value: unknown[] }).value
+    expect(linksOf()).toEqual([])
+    for (const who of [PLAYER, CREATOR]) {
+      const [parcel] = shelves.get(who)?.parcels ?? []
+      const back = { ...(parcel as UnitParcel), leaseId: `back-${who}`, links: [] }
+      game.accept(back, who, Date.now())
+    }
+    await game.shownAgain()
+    expect(linksOf()).toEqual(expect.arrayContaining([docked, flown]))
+  })
+
+  test('hidden and shown, a player’s own pair and the pilot’s seat are as they were, however they came back', async () => {
+    shelves.clear()
+    const { game } = await seeded('g-seat')
+    const mech = mechFixture({ id: 'm1', name: 'Mech m1', chassisRef: 'iron-mongrel' })
+    game.act(PLAYER, 'createUnit', { id: 'm1', kind: 'mech', body: mech })
+    const pairing = {
+      type: 'mech-to-pilot' as const,
+      from: { type: 'mech' as const, id: 'm1' },
+      to: { type: 'pilot' as const, id: 'p1' }
+    }
+    expect(game.act(PLAYER, 'drawLink', { link: pairing })).toMatchObject({ ok: true })
+    game.act(PLAYER, 'seats.setRange', { pilotId: 'p1', range: 'Long' })
+    await game.sendHome()
+    // Each on its own, its link lost on the way.
+    for (const parcel of shelves.get(PLAYER)?.parcels ?? []) {
+      const back = { ...parcel, leaseId: `back-${parcel.unit.id}`, links: [] }
+      game.accept(back, PLAYER, Date.now())
+    }
+    await game.shownAgain()
+    expect(game.act(CREATOR, 'links', undefined as never)).toMatchObject({ value: [pairing] })
+    expect(game.act(CREATOR, 'seats.forGame', undefined as never)).toMatchObject({
+      value: expect.arrayContaining([expect.objectContaining({ pilotId: 'p1', range: 'Long' })])
+    })
+  })
+
+  test('a half-deleted Campaign hands nothing over when it is hidden: its deletion does', async () => {
+    shelves.clear()
+    const { game } = await seeded('g-ending')
+    ;(
+      game as unknown as { logic: { roster: { disband(a: string, at: number): unknown } } }
+    ).logic.roster.disband(CREATOR, 1)
+    await game.sendHome()
+    expect(shelves.get(PLAYER)?.parcels ?? []).toEqual([])
   })
 
   test('the Organiser removes a member the same way', async () => {

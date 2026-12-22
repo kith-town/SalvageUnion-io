@@ -170,8 +170,8 @@ export class GameEvents {
       case 'redeem':
         return value === 'joined' ? say('join', `${who} joined the Campaign`) : []
       case 'returned': {
-        // Rejoining brought their units back (r6 C7).
-        const back = (value as string[]).map(id => unit(id))
+        // Rejoining brought their units back (r6 C7); a hidden Game shown again does so quietly.
+        const back = a.quiet === true ? [] : (value as string[]).map(id => unit(id))
         return back.length === 0 ? [] : say('join', `${who} is back, with ${back.join(' and ')}`)
       }
       case 'session.start': {

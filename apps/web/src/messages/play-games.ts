@@ -3,6 +3,12 @@
 import { messages } from './define'
 
 export const playGamesCopy = messages({
+  // Hidden with their Kith.town campaign, for the Mediator who can bring them back.
+  gameAway:
+    '1 Campaign is hidden because the Kith.town account that runs it is deleted. Nothing is lost: sign in there with it to bring it back.',
+  gamesAway:
+    '{count} Campaigns are hidden because the Kith.town account that runs them is deleted. Nothing is lost: sign in there with it to bring them back.',
+  signInToKith: 'Sign in to Kith.town',
   inviteLinkResetTheOld: 'New invite link made. The old link no longer works.',
   resetLink: 'New link',
   resetTheInviteLink: 'Make a new invite link?',

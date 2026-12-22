@@ -40,6 +40,9 @@ export type GameRoomStub = {
     | 'shelve'
     | 'unshelve'
     | 'forget'
+    | 'sendHome'
+    | 'sendAway'
+    | 'shownAgain'
     | 'republish']: (...args: Parameters<GameRoom[K]>) => Promise<Awaited<ReturnType<GameRoom[K]>>>
 } & {
   act<N extends GameActName>(

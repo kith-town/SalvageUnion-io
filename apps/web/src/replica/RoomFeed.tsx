@@ -14,9 +14,10 @@ import { useAssignmentNotices } from '../lib/games/assignmentNotices'
 import { hereInApp } from '../lib/hereInApp'
 import { sharedCopy } from '../messages/components-shared'
 import { accountSocketPath, gameSocketPath } from '../rooms/routes'
+import { holdGames } from './myGames'
 import { gameScope, serve, TABLES } from './replica'
-import { useGamesQuery } from './roomCalls'
-import { beforeReopening, holdGames, onRoomRefused, openRoom } from './roomSocket'
+import { roomCall, useGamesQuery } from './roomCalls'
+import { beforeReopening, onRoomRefused, openRoom } from './roomSocket'
 import { forgetTableState } from './tableState'
 
 function GameFeed({ gameId }: { gameId: string }) {
@@ -62,7 +63,23 @@ export function RoomFeed() {
       forgetTableState(gameScope(gameId))
     }
     was.current = now
-    holdGames(now)
+    // One missing may be hidden with its Kith.town campaign, not ended or left: nothing
+    // that waits is let go until the Worker has said which, and never on a failed ask.
+    holdGames(null)
+    let stale = false
+    roomCall('games.memberships', {}).then(
+      mine => {
+        if (stale) return
+        const ids = (hidden: boolean) =>
+          mine.filter(game => game.hidden === hidden).map(game => game.gameId)
+        // Both from the one read: `games` may be from before one was hidden, or shown.
+        holdGames(ids(false), ids(true))
+      },
+      () => undefined
+    )
+    return () => {
+      stale = true
+    }
   }, [games])
   useEffect(() => () => holdGames(null), [])
   if (person === null) return null

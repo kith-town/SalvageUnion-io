@@ -41,7 +41,6 @@ import {
 } from '../rooms/game/socketActs'
 import type { UnitRow } from '../rooms/game/store'
 import { GameStore } from '../rooms/game/store'
-import { handOffTogether } from '../rooms/handoff'
 import type { PresenceMessage } from '../rooms/presence'
 import { HERE_ACT } from '../rooms/presence'
 import type { ClientMessage, ServerMessage } from '../rooms/protocol'
@@ -50,6 +49,7 @@ import { answerOrRefuse, answerOrRefuseLater } from '../rooms/refusal'
 import { ACCOUNT_ROOM, GAME_ROOM } from '../rooms/schemas'
 import { unitVitals } from '../rooms/vitals'
 import { reportError } from './errorReports'
+import { handedHome, sentHome } from './hiding'
 import { builtMech, countPatternBuild } from './patternBuilds'
 import type { RoomEnv, RoomState, RoomTransit } from './room'
 import { Room } from './room'
@@ -236,6 +236,11 @@ export class AccountRoom extends Room {
   /** The player is no longer in Game `gameId`: it ended. */
   leftGame(gameId: string): void {
     this.logic.games.left(gameId)
+  }
+
+  /** The player's Games changed by no act of theirs: every tab of theirs reads the list again. */
+  gamesChanged(): void {
+    this.broadcastSnapshots()
   }
 
   /** Every Game this room has noted the player in, for export and deletion. */
@@ -427,21 +432,10 @@ export class GameRoom extends Room {
     const at = Date.now()
     const leaving = answerOrRefuse(() => this.logic.roster.leaving(actor, userId, at))
     if (!leaving.ok) return leaving
-    const to = { kind: 'account', userId } as const
     await this.settleLater()
     // Together, so a pilot and their mech arrive still assigned to each other.
     const handed = await answerOrRefuseLater(() =>
-      handOffTogether(
-        this.logic.transit,
-        accountHome(userId),
-        leaving.value.map(unitId => ({
-          leaseId: crypto.randomUUID(),
-          unitId,
-          actor: userId,
-          to,
-          at
-        }))
-      )
+      handedHome(this.logic.transit, userId, leaving.value, at)
     )
     if (!handed.ok) return handed
     // The table is told of a removal, as it was of the joining (r3 A4); leaving is one's own.
@@ -451,6 +445,25 @@ export class GameRoom extends Room {
     this.dropStrangers()
     this.discord.add(told)
     return { ok: true, value: null }
+  }
+
+  /** The Game is hidden with its Kith.town campaign: everybody is sent away, their units home. */
+  async sendHome(): Promise<void> {
+    // None, or one half deleted: that sends every unit home itself.
+    if (this.logic.store.game()?.disbandingAt !== null) return
+    this.sendAway()
+    await sentHome(this.logic, this).finally(() => this.published())
+  }
+
+  /** The Game shows again, everybody's units back: linked and seated as they were, and the list told. */
+  async shownAgain(): Promise<void> {
+    this.logic.transit.reseat(this.logic.roster.shownAgain(), Date.now())
+    await this.republish()
+  }
+
+  /** Every socket closed for good; the Worker opens none while the Game is hidden. */
+  sendAway(): void {
+    closeGone(this.ctx, () => false)
   }
 
   /** An unused pre-gen leaves the roster, and its Undo (`shelving.ts`, LG4-20). */
