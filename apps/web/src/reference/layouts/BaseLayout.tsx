@@ -12,6 +12,7 @@
 
 import { breadcrumbList, speculationRules } from 'kithtown/astro/head'
 import type { CSSProperties, ReactNode } from 'react'
+import { createElement } from 'react'
 import { Footer, SkipLink } from '../../components/app'
 import type { FooterFoot } from '../../components/index'
 import { BreadcrumbTrail, ChapterBandTrail } from '../../components/index'
@@ -55,23 +56,29 @@ const VIEW_TRANSITION_OPT_IN =
   '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}'
 
 /**
- * The page column: the bar, the content, the footer, at least a screen tall
- * (`.su-page-column`, the screen's alone: on paper a page a sheet tall pushed
- * a table's citation onto a sheet of its own, RR6-08). The column and its
- * content are flex columns on a screen only, so the class holds `display`:
- * on paper a flex column split over two sheets keeps its first height, and
- * the citation printed over the page's last box.
+ * The page's own paint on the kit's page shell. The shell's stylesheet holds
+ * the layout, on a screen only: on paper a page a sheet tall pushed a table's
+ * citation onto a sheet of its own (RR6-08), and a flex column split over two
+ * sheets keeps its first height, so the citation printed over the page's last
+ * box. An inline `display` here would beat it.
  */
 const PAGE = {
   backgroundColor: color.paper,
   position: 'relative'
 } satisfies CSSProperties
 
-/** The content, on the book's page ground, taking the column's spare height. */
+/** The content, on the book's page ground. */
 const MAIN = {
-  backgroundColor: color.wkBg,
-  flex: 1
+  backgroundColor: color.wkBg
 } satisfies CSSProperties
+
+/**
+ * The kit's page shell (`st-page`) around the site's own bar, `<main>` and
+ * footer: at least a screen tall, `<main>` taking the spare height. Its layout
+ * is `kithtown/ui/page.css` (`styles/entry.css`), so it needs no script.
+ */
+const Shell = ({ children }: { children: ReactNode }) =>
+  createElement('st-page', { native: true, style: PAGE, children })
 
 export type BaseLayoutProps = {
   meta: DocumentMeta
@@ -221,7 +228,7 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
         />
       </head>
       <body>
-        <div className="su-page-column" style={PAGE}>
+        <Shell>
           {/*
             Skip link — WCAG 2.4.1. Must be the FIRST focusable thing in the
             document, so it sits above TopNavigation rather than inside it.
@@ -271,7 +278,7 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
             // row alone. Its address prints with the citation, on paper alone.
             foot={{ ...foot, measure: PAGE_MEASURE, address: canonicalUrl }}
           />
-        </div>
+        </Shell>
         {/* A long page's way back to search and its sections on a phone; the
             home is its slideshow, one screen tall. */}
         {pathname === '/' ? null : <PageJump />}

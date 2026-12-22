@@ -870,19 +870,13 @@ html[data-listing-pending] .su-listing__groups {
   padding: var(--space-8) var(--space-12);
 }
 
-/* The page column is a screen tall, so a short page's foot reaches the
-   screen's bottom (`BaseLayout`); paper's sheet is no screen. The column and
-   its content are flex columns there alone: on paper they are plain blocks,
-   which a printer splits over sheets without the foot's citation landing on
-   the last box above it. */
+/* The page is the kit's shell (`st-page`, `BaseLayout`): a screen tall, so a
+   short page's foot reaches the screen's bottom, and a plain block on paper.
+   Its content is a flex column on a screen alone too: a printer splits a plain
+   block over sheets without the foot's citation landing on the last box above
+   it. */
 @media screen {
-  .su-page-column {
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-  }
-
-  .su-page-column > main {
+  st-page > main {
     display: flex;
     flex-direction: column;
   }

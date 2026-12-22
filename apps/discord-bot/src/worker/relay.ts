@@ -22,7 +22,6 @@
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers'
-import { DiscordAPIError, HTTPError } from '@discordjs/rest'
 import { Routes } from 'discord-api-types/v10'
 import type { ChannelPlace, PostRollRelayRequest } from 'game-domain/botWire'
 import {
@@ -33,6 +32,7 @@ import {
 } from 'game-domain/botWire'
 import type { RelayDesign, RelayMessage, RelayRoute } from 'kithtown/bot/relay'
 import { createRelay, isChannelId, relayAnswer } from 'kithtown/bot/relay'
+import { discordRest } from 'kithtown/bot/rest'
 import { buildPostedRollMessage } from '../commands/roll'
 import { v2Reply } from '../container'
 import { encodeRollResult } from '../customId'
@@ -41,7 +41,7 @@ import { stopSignContainer } from '../stopSignContainer'
 import { tableAlertContainer } from '../tableAlertContainer'
 import { tableEventsContainer } from '../tableEventsContainer'
 import type { MessagePayload } from '../wire'
-import { oneShotRest } from './oneShotRest'
+import { isRefusal } from './isRefusal'
 import { handlePlaces } from './places'
 
 /** A built message as the relay posts it: only the keys Discord reads (`toWire` adds the rest). */
@@ -112,11 +112,11 @@ async function handleChannel(request: Request, env: Env): Promise<Response> {
   if (!isChannelId(body?.channelId)) return Response.json(none, { status: 400 })
   const { channelId, instanceId, discordId } = body
   try {
-    const channel = (await oneShotRest(env.DISCORD_TOKEN).get(Routes.channel(channelId))) as {
+    const channel = await discordRest(env.DISCORD_TOKEN).get<{
       parent_id?: string | null
       guild_id?: string
       name?: string | null
-    }
+    }>(Routes.channel(channelId))
     const place: ChannelPlace = {
       categoryId: channel.parent_id ?? null,
       guildId: channel.guild_id ?? null,
@@ -127,7 +127,7 @@ async function handleChannel(request: Request, env: Env): Promise<Response> {
     }
     return Response.json(place)
   } catch (error) {
-    if (!(error instanceof DiscordAPIError || error instanceof HTTPError)) {
+    if (!isRefusal(error)) {
       reportError(error, { fn: 'handleChannel' })
     }
     return Response.json(none)
@@ -147,12 +147,13 @@ async function presentIn(
 ): Promise<boolean> {
   if (!/^[\w-]{1,100}$/.test(instanceId)) return false
   try {
-    const instance = (await oneShotRest(env.DISCORD_TOKEN).get(
-      `/applications/${env.DISCORD_APPLICATION_ID}/activity-instances/${instanceId}`
-    )) as { location?: { channel_id?: string }; users?: unknown[] }
+    const instance = await discordRest(env.DISCORD_TOKEN).get<{
+      location?: { channel_id?: string }
+      users?: unknown[]
+    }>(`/applications/${env.DISCORD_APPLICATION_ID}/activity-instances/${instanceId}`)
     return instance.location?.channel_id === channelId && (instance.users ?? []).includes(discordId)
   } catch (error) {
-    if (!(error instanceof DiscordAPIError || error instanceof HTTPError)) {
+    if (!isRefusal(error)) {
       reportError(error, { fn: 'presentIn' })
     }
     return false

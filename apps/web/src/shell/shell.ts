@@ -90,19 +90,26 @@ function headTags(): string {
 }
 
 /**
- * The body: the Union bar (`./unionBar`), the root the app mounts on, and
- * `main.tsx`, the source entry, which the build replaces with its hashed chunk
+ * The body: the kit's page shell (`st-page`, laid out by `kithtown/ui/page.css`)
+ * around the Union bar (`./unionBar`) and the root the app mounts on, which
+ * takes the spare height (`data-main`), then `main.tsx`, the source entry, which the build replaces with its hashed chunk
  * (and the dev server serves as is). The build's root holds the front door's
  * markup (`root`, `astro/build/frontDoor.tsx`), which the app's first render
  * replaces.
  */
 function bodyMarkup(root = ''): string {
-  return (
-    renderUnionBar() +
-    renderToStaticMarkup(
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: the build's own render of the front door
-      createElement('div', { id: 'root', dangerouslySetInnerHTML: { __html: root } })
-    )
+  const mount = createElement('div', {
+    id: 'root',
+    'data-main': '',
+    // biome-ignore lint/security/noDangerouslySetInnerHtml: the build's own render of the front door
+    dangerouslySetInnerHTML: { __html: root }
+  })
+  return renderToStaticMarkup(
+    createElement('st-page', {
+      native: true,
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: the bar's own markup, already rendered
+      dangerouslySetInnerHTML: { __html: renderUnionBar() + renderToStaticMarkup(mount) }
+    })
   )
 }
 

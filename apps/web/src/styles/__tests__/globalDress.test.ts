@@ -52,12 +52,12 @@ describe('the global dress', () => {
 })
 
 describe('a Reference page on paper', () => {
-  test('the page column and its content are flex columns on a screen only', () => {
+  test('the page is the kit’s shell, and its content a flex column on a screen only', () => {
     const pages = read('pages.css')
-    const screen = pages.slice(pages.indexOf('@media screen {\n  .su-page-column {'))
+    const screen = pages.slice(pages.indexOf('@media screen {\n  st-page > main {'))
     const block = screen.slice(0, screen.indexOf('\n}\n'))
-    expect(block).toContain('.su-page-column {\n    display: flex;')
-    expect(block).toContain('.su-page-column > main {\n    display: flex;')
+    expect(block).toContain('st-page > main {\n    display: flex;')
+    expect(read('entry.css')).toContain("@import 'kithtown/ui/page.css' layer(su-kit);")
     // An inline `display` would beat the print sheet, so the layout holds none.
     const layout = readFileSync(
       join(import.meta.dir, '../../reference/layouts/BaseLayout.tsx'),
