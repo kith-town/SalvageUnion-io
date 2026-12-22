@@ -1,3 +1,5 @@
+import { compositionsCopy } from '../messages/components-compositions'
+
 /**
  * The site's own pages every page foot and menu links to: the reference
  * pages' footer, the app's footer, phone drawer and account menu, and the
@@ -5,10 +7,12 @@
  * pages of this origin, whichever deployment served it.
  */
 export const DOC_PAGES = {
-  changelog: { label: 'Changelog', href: '/changelog/' },
+  changelog: { label: 'What’s new', href: '/changelog/' },
   api: { label: 'API', href: '/api/' },
   discord: { label: 'Discord', href: '/bot/' },
   about: { label: 'About', href: '/about/' },
+  /** The app's, but served at the site's root: a note to the workshop. */
+  feedback: { label: compositionsCopy('suggestOrReport'), href: '/feedback/' },
   /** The site's privacy policy: accounts, sheets, Games and photos. The bot's own stays at `/bot/privacy/`. */
   privacy: { label: 'Privacy', href: '/privacy/' }
 } as const
@@ -16,13 +20,14 @@ export const DOC_PAGES = {
 /**
  * The site's own pages in the one order every list of them keeps (the page
  * foot, the phone drawer): what the site is, what changed, its two other
- * surfaces, then the policy.
+ * surfaces, how to reach us, then the policy.
  */
 export const SITE_LINKS = [
   DOC_PAGES.about,
   DOC_PAGES.changelog,
   DOC_PAGES.discord,
   DOC_PAGES.api,
+  DOC_PAGES.feedback,
   DOC_PAGES.privacy
 ]
 

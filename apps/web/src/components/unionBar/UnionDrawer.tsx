@@ -1,6 +1,5 @@
 import type { CSSProperties, ElementType, ReactNode } from 'react'
 import { NAV_CATALOG } from '../../generated/navCatalog'
-import { SIGN_IN_HREF } from '../../lib/accountBar'
 import { readAccountHint } from '../../lib/accountHint'
 import { browserStorage } from '../../lib/accountState'
 import { BUY_HREF, SITE_LINKS, siteLinkAt } from '../../lib/docPages'
@@ -8,7 +7,7 @@ import { MARK_SRC } from '../../lib/documentHead'
 import { unionBarCopy } from '../../messages/components-union-bar'
 import { FOCUS_RING } from '../atoms/interaction'
 import type { NavDrawerCategory, NavDrawerItem } from '../index'
-import { Button, NavDrawer } from '../index'
+import { NavDrawer } from '../index'
 import type { AreaNav } from './areaNav.model'
 import { AREA_NAV } from './areaNav.model'
 import { CreateAccountLink } from './CreateAccountLink'
@@ -23,7 +22,7 @@ import { CreateAccountLink } from './CreateAccountLink'
  * reference ORM onto every page, which `reference-bundle-budget.e2e.ts` forbids), then the
  * site's pages and "Buy the game". The app adds its account controls
  * (`extra`); without them the drawer
- * offers Sign in while nobody is signed in, from the account hint.
+ * offers Create account while nobody is signed in, from the account hint.
  */
 
 // The Union bar's lockup, the mark alone (ruleset §3.11), at the Compact Size.
@@ -39,24 +38,16 @@ const BRAND = (
   </a>
 )
 
-/** Sign in, atop the drawer while nobody is signed in; signed in, the bar's avatar is the account. */
-function signInFromHint(): ((close: () => void) => ReactNode) | undefined {
+/** Create account, atop the drawer while nobody is signed in: Sign in is in the bar, on every page. */
+function createAccountFromHint(): ((close: () => void) => ReactNode) | undefined {
   if (readAccountHint(browserStorage()) !== null) return undefined
-  return () => (
-    // A site path, loaded as a document: the drawer is the shell's, not the router's.
-    <>
-      <Button href={SIGN_IN_HREF} linkAs="a" variant="primary" size="compact">
-        {unionBarCopy('signInWithDiscord')}
-      </Button>
-      <CreateAccountLink variant="default" />
-    </>
-  )
+  return () => <CreateAccountLink variant="default" />
 }
 
 type UnionDrawerProps = {
   /** The search field at the drawer's head. */
   search?: ReactNode
-  /** App-owned controls at the drawer's top, handed `close`; defaults to Sign in from the hint. */
+  /** App-owned controls at the drawer's top, handed `close`; defaults to Create account from the hint. */
   extra?: (close: () => void) => ReactNode
   /** Link component for internal items; the app routes its own in place. */
   LinkComponent?: ElementType
@@ -66,7 +57,7 @@ type UnionDrawerProps = {
 
 export function UnionDrawer({
   search,
-  extra = signInFromHint(),
+  extra = createAccountFromHint(),
   LinkComponent,
   reference = false
 }: UnionDrawerProps) {

@@ -29,5 +29,5 @@ export const libSharingCopy = messages({
   patternLinkCreditedAs:
     'A public pattern page, like a reference page, that anyone can read and copy. It says it was made by {name}.',
   patternLinkNoName:
-    'A public pattern page, like a reference page, that anyone can read and copy. It names its maker by display name, and you have none yet: set one in Settings, or it says “a player”.'
+    'A public pattern page, like a reference page, that anyone can read and copy. It names its maker by display name, and you have none yet: set one in Your account, or it says “a player”.'
 })

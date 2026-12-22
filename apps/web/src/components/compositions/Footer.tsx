@@ -188,6 +188,7 @@ function useStampElements(marks: { current: HTMLElement | null }) {
     let timer: ReturnType<typeof setTimeout> | undefined
     const define = () => {
       timer = setTimeout(() => {
+        void import('kithtown/ui/tip-jar')
         void import('kithtown/ui/kithtown-stamp')
         void import('kithtown/ui/jrvs-works-stamp')
         void import('@randsum/ui/rolls-by')
@@ -214,7 +215,7 @@ function useStampElements(marks: { current: HTMLElement | null }) {
 }
 
 /**
- * Under the site links: Rolls by RANDSUM (`@randsum/ui`, the dice roll on it),
+ * Under the site links: the Tip jar (`kithtown/ui`), Rolls by RANDSUM (`@randsum/ui`, the dice roll on it),
  * then the Kith.town stamp (the site is built on the kit) and the JRVS.works
  * stamp (`kithtown/ui`), then the "Powered by Salvage" mark. The stamps are shorter
  * than the mark, so their line is the mark's height (`footer.css`). Each is a web
@@ -227,6 +228,7 @@ function Marks({ src }: { src: string }) {
   useStampElements(marks)
   return (
     <div className="su-footer__marks" ref={marks}>
+      {createElement('st-tip-jar', { className: 'su-footer__stamp' })}
       {createElement('randsum-rolls-by', { className: 'su-footer__stamp' })}
       {createElement('st-kithtown-stamp', { className: 'su-footer__stamp' })}
       {createElement('st-jrvs-works-stamp', { className: 'su-footer__stamp' })}

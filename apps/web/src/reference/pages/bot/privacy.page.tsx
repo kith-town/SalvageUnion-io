@@ -6,7 +6,7 @@
 
 import { InlineRef, Slab } from '../../../components/index'
 import { space } from '../../../design/tokens'
-import { appPath } from '../../../lib/appBase'
+import { ACCOUNT_HREF } from '../../../lib/accountBar'
 import { BOLD, bulletList, proseColumn, SMALL_PRINT } from '../../../lib/docPageStyles'
 import { pageTitle } from '../../../lib/pageTitle'
 import { pagesCopy } from '../../../messages/reference-pages'
@@ -92,8 +92,8 @@ function page(): PageResult {
             <Slab as="h2" label={pagesCopy('yourData')} />
             <p>
               {pagesCopy('signedInAtSalvageunionIo')}{' '}
-              <InlineRef href={appPath('/settings')} style={BOLD}>
-                {pagesCopy('settings')}
+              <InlineRef href={ACCOUNT_HREF} style={BOLD}>
+                {pagesCopy('yourAccountPage')}
               </InlineRef>{' '}
               {pagesCopy('letsYouExportEverything')} <code>{pagesCopy('suUnbind')}</code>
               {pagesCopy('forAnythingElseContact')}{' '}

@@ -1,8 +1,6 @@
-import type { CSSProperties } from 'react'
 import { SITE_LINKS } from '../../lib/docPages'
 import { usePageCredit } from '../../stores/pageCredit'
 import { Footer } from '../app'
-import { tokens } from '../index'
 
 /**
  * SiteFooter — the app's page foot: the shared `Footer` both tools end on, in
@@ -19,21 +17,16 @@ import { tokens } from '../index'
  * the viewport, and the page never scrolls.
  */
 
-/** Room between the page and its foot band, as the old hairline foot had. */
-const GAP = { marginTop: tokens.space[48] } satisfies CSSProperties
-
 /** The reference site's `public/` file, at the site's root. */
 const MARK = '/Powered_by_Salvage_Black.webp'
 
 export function SiteFooter() {
   const credit = usePageCredit(state => state.credit)
   return (
-    <div style={GAP}>
-      <Footer
-        links={SITE_LINKS}
-        poweredBySalvageUrl={MARK}
-        {...(credit ? { foot: { credit } } : {})}
-      />
-    </div>
+    <Footer
+      links={SITE_LINKS}
+      poweredBySalvageUrl={MARK}
+      {...(credit ? { foot: { credit } } : {})}
+    />
   )
 }

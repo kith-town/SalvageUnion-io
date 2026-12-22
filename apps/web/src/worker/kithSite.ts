@@ -35,8 +35,8 @@ type KithSiteEnv = { SHARED: SharedDb; BOT?: BotRelay; KITH?: KithBinding }
 /** What Kith gets back: the Game, or why not in words for the Mediator. */
 export type KithSiteAnswer = Answer<Provisioned>
 
-/** Where a player downloads or deletes their account here (`/build/settings`). */
-const ACCOUNT_PAGE = 'https://salvageunion.io/build/settings'
+/** Where a player downloads or deletes their account here (`/account/`). */
+const ACCOUNT_PAGE = 'https://salvageunion.io/account/'
 
 /** @public Loaded by workerd: Kith's binding names it as its `entrypoint`. */
 export class KithSite

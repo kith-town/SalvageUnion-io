@@ -20,7 +20,6 @@ import {
   DISCORD_INSTALL_URL,
   DISCORD_USER_INSTALL_URL,
   SITE_URL,
-  SRD_CRUMB,
   WEBSITE
 } from '../../lib/constants'
 import {
@@ -197,8 +196,7 @@ function page(): PageResult {
         url: `${SITE_URL}/bot/`,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         isPartOf: WEBSITE
-      },
-      breadcrumbs: [SRD_CRUMB, { name: pagesCopy('discordBot'), url: `${SITE_URL}/bot/` }]
+      }
     },
     children: (
       <DocPage

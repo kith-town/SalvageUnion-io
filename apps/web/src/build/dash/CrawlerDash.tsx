@@ -341,7 +341,7 @@ export function CrawlerDash({
         edit={editing}
         identity={tab === 'story' ? undefined : identity}
       />
-      {tab === 'story' ? (
+      {tab === 'log' ? null : tab === 'story' ? (
         <DashStory about={identity} />
       ) : (
         <>

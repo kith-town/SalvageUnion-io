@@ -9,12 +9,12 @@ import type { ReactNode } from 'react'
  *
  * - **Signed in, Connected** — the trigger is a menu button carrying the
  *   player's display name and avatar circle; its menu holds the player's own
- *   places (Your Games, Training Bay), then Settings (to `/settings`) and
- *   Sign out, then About, Changelog and Suggest or report. The slot itself
+ *   places (Your Games, Training Bay), then Your account (to `/account`) and
+ *   Sign out, then About, What’s new and Suggest or report. The slot itself
  *   carries no Games button: Play is a tab of the bar (ADR-066).
  * - **Signed in, offline** — the identity stays and Sign out still works.
- * - **Signed out** — "Sign in" and "Create account" take the slot, on desktop and in
- *   the mobile drawer; the mobile header row stays empty.
+ * - **Signed out** — "Sign in" and "Create account" take the slot on desktop; on a phone
+ *   Sign in is in the header row and Create account in the drawer.
  */
 
 import type { QueryAnswers } from '../../../components/__tests__/serverMock'
@@ -133,7 +133,7 @@ describe('signed in and connected', () => {
     }
   })
 
-  test('its menu holds Your Campaigns and Training Bay, Settings and Sign out, then the site’s pages', async () => {
+  test('its menu holds Your Campaigns and Training Bay, Your account and Sign out, then the site’s pages', async () => {
     serve(QUERIES)
     wrap(<HeaderActions />)
 
@@ -145,10 +145,10 @@ describe('signed in and connected', () => {
     ).toEqual([
       'Your Campaigns',
       'Training Bay',
-      'Settings',
+      'Your account',
       'Sign out',
       'About',
-      'Changelog',
+      'What’s new',
       'Suggest or report'
     ])
   })
@@ -163,13 +163,13 @@ describe('signed in and connected', () => {
     expect(serverMocks.navigations).toEqual([{ to: '/campaigns' }, { to: '/' }])
   })
 
-  test('Settings goes to /settings', async () => {
+  test('Your account goes to /account', async () => {
     serve(QUERIES)
     wrap(<HeaderActions />)
 
     const menu = await openMenu(screen.getByRole('button', { name: 'Account menu for Beefcake' }))
-    await choose(menu, 'Settings')
-    expect(serverMocks.navigations).toEqual([{ to: '/settings' }])
+    await choose(menu, 'Your account')
+    expect(serverMocks.navigations).toEqual([{ to: '/account' }])
     expect(menu.hasAttribute('open')).toBe(false)
   })
 
@@ -260,14 +260,15 @@ describe('signed out', () => {
     }
   })
 
-  test('mobile: the header row stays empty and the drawer offers sign-in', () => {
+  test('mobile: Sign in is in the header row, Create account in the drawer', () => {
     authed = false
     setQueryAnswers({})
     const row = wrap(<HeaderMobileActions />)
-    expect(row.container.innerHTML).toBe('')
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
     row.unmount()
 
     wrap(<HeaderDrawerAccount />)
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Create account' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
   })
 })

@@ -31,24 +31,21 @@ import { referenceCopy } from '../messages/reference'
 import { Island } from '../runtime/Island'
 
 /**
- * Sign in, served on every page and hidden while somebody is signed in
+ * Sign in, served on every page at every width and hidden while somebody is signed in
  * (`lib/accountBar.ts`), when the account menu's island takes its place.
  * Dressed as "Buy the game" beside it, as the app's is.
  */
 function SignInLink() {
   return (
-    <>
-      <Button
-        href={SIGN_IN_HREF}
-        linkAs="a"
-        variant="ghost"
-        size="compact"
-        className="su-union-bar__action su-sign-in"
-      >
-        {referenceCopy('signInWithDiscord')}
-      </Button>
-      <CreateAccountLink className="su-union-bar__action su-sign-in" />
-    </>
+    <Button
+      href={SIGN_IN_HREF}
+      linkAs="a"
+      variant="ghost"
+      size="compact"
+      className="su-union-bar__action su-sign-in"
+    >
+      {referenceCopy('signInWithDiscord')}
+    </Button>
   )
 }
 
@@ -98,6 +95,7 @@ export function TopNavigation({
       actions={
         <>
           <SignInLink />
+          <CreateAccountLink className="su-union-bar__action su-sign-in" />
           <Island name="AccountIsland" client="idle" when="signed-in" ssr>
             <AccountHold />
           </Island>
@@ -108,6 +106,7 @@ export function TopNavigation({
           <Island name="MobileSearchIsland" client="interaction" ssr>
             <MobileSearchIsland />
           </Island>
+          <SignInLink />
           <Island name="AccountAvatarIsland" client="idle" when="signed-in" ssr>
             <AccountHold compact />
           </Island>

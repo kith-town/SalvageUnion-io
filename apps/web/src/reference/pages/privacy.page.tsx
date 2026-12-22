@@ -10,7 +10,7 @@ import { privacyBasics } from 'kithtown/core/privacy'
 import { KITH_ACCOUNT } from 'kithtown/kith/core'
 import { InlineRef, Slab } from '../../components/index'
 import { space } from '../../design/tokens'
-import { appPath } from '../../lib/appBase'
+import { ACCOUNT_HREF } from '../../lib/accountBar'
 import { SITE_URL, WEBSITE } from '../../lib/constants'
 import { BOLD, bulletList, proseColumn, SMALL_PRINT } from '../../lib/docPageStyles'
 import { DOC_PAGES } from '../../lib/docPages'
@@ -46,7 +46,7 @@ const CONTENTS = [
   ...BASICS.map(section => section.heading)
 ]
 
-const TITLE = pageTitle(pagesCopy('privacyPolicy'))
+const TITLE = pageTitle(pagesCopy('privacy'))
 const DESCRIPTION = pagesCopy('sitePrivacyDescription')
 const PAGE_URL = `${SITE_URL}${DOC_PAGES.privacy.href}`
 
@@ -197,8 +197,8 @@ function page(): PageResult {
           <div>
             <Slab as="h2" label={pagesCopy('exportAndDelete')} />
             <p>
-              <InlineRef href={appPath('/settings')} style={BOLD}>
-                {pagesCopy('settings')}
+              <InlineRef href={ACCOUNT_HREF} style={BOLD}>
+                {pagesCopy('yourAccountPage')}
               </InlineRef>{' '}
               {pagesCopy('sitePrivacyExport')} {pagesCopy('sitePrivacyDelete')}
             </p>

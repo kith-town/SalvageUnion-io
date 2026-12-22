@@ -58,6 +58,7 @@ describe('Footer', () => {
         )
         const marks = container.querySelector('.su-footer__marks')
         expect([...(marks?.children ?? [])].map(child => child.tagName.toLowerCase())).toEqual([
+          'st-tip-jar',
           'randsum-rolls-by',
           'st-kithtown-stamp',
           'st-jrvs-works-stamp',

@@ -470,7 +470,7 @@ export function PilotDash({
         traits={traitLines}
         edit={edit}
       />
-      {tab === 'story' ? (
+      {tab === 'log' ? null : tab === 'story' ? (
         <DashStory lines={traitLines} about={identity} />
       ) : (
         <>

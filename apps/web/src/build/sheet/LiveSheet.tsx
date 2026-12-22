@@ -42,6 +42,7 @@ import {
 } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { BandStamp, PatternStamp } from './bandStamps.model'
+import { patternName } from './bandStamps.model'
 import {
   BAR_END,
   BAR_HIDDEN,
@@ -69,10 +70,6 @@ import { useRailSlot } from './useRailSlot'
 
 /** The band's strip draws only the host's stamps: the unit's own chips are its body's. */
 const NO_CHIPS = { durations: [], facts: [], tags: [] }
-
-/** The pattern relation has one label (r6 E1), PATTERN: its name says "differs" once the loadout drifts. */
-const patternName = (stamp: PatternStamp) =>
-  stamp.changed ? buildSheetCopy('patternDiffers', { name: stamp.name }) : stamp.name
 
 /** No links out to the Reference in a sheet's body (the surface's `referenceLinks`, E13). */
 const NO_REFERENCE_LINK: Partial<EntitySurfaceValue> = { referenceLinks: false }
@@ -587,7 +584,9 @@ export function LiveSheet({
                 <StripSlot.Provider value={stats}>
                   <SheetTabContext.Provider value={shown}>
                     {/* Once the stats row is there, so the strip mounts in it once. */}
-                    {stats && (shown === 'log' ? log : renderBody())}
+                    {/* On Log the body draws its strip alone, and the log goes under it. */}
+                    {stats && renderBody()}
+                    {stats && shown === 'log' && log}
                   </SheetTabContext.Provider>
                 </StripSlot.Provider>
               </StatMeanings>

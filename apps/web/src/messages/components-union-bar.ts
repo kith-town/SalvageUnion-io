@@ -4,7 +4,6 @@ import { messages } from './define'
 
 export const unionBarCopy = messages({
   salvageUnion: 'Salvage Union',
-  signInWithDiscord: 'Sign in',
   createAccount: 'Create account',
   buyTheGame: 'Buy the game',
   navReference: 'Reference',

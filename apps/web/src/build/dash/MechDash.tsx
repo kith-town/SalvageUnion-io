@@ -473,6 +473,8 @@ export function MechDash({
       edit={edit}
     />
   )
+  // The Log page draws its own list under the strip (`LiveSheet`).
+  if (tab === 'log') return strip
   // The Story page: the strip, then the unit's words in full.
   if (tab === 'story') return <DashStory strip={strip} lines={traitLines} about={identity} />
   return (

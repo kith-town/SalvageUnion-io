@@ -17,12 +17,12 @@
 
 /* The body column under the chapter band. */
 .su-sheet-live-body {
-  padding: var(--space-16) var(--su-page-gutter-inline) var(--space-32);
+  padding: var(--space-16) var(--su-page-gutter-inline) var(--su-page-foot);
 }
 
 @media (width >= 40rem) {
   .su-sheet-live-body {
-    padding-block: var(--space-24) var(--space-64);
+    padding-block-start: var(--space-24);
   }
 }
 

@@ -98,7 +98,7 @@ export const pagesCopy = messages({
   salvageUnionBotPrivacyPolicy: 'SalvageUnion.io bot: Privacy Policy',
   lastUpdated: 'Last updated: {lastUpdated}',
   shortVersionRollingAndLooking:
-    'Short version: rolling and looking things up store nothing about you; we count how often each command is used, and in how many servers. If you sign in to SalvageUnion.io with Discord, the Bot can show your account, Campaigns and sheets, and post Play’s rolls to a channel you bind. We store only what those features need, and you can export or delete it from Settings.',
+    'Short version: rolling and looking things up store nothing about you; we count how often each command is used, and in how many servers. If you sign in to SalvageUnion.io with Discord, the Bot can show your account, Campaigns and sheets, and post Play’s rolls to a channel you bind. We store only what those features need, and you can export or delete it from Your account.',
   whatWeCollect: 'What we collect',
   rollsAndLookups: 'Rolls and lookups',
   suRoll: '/su roll',
@@ -127,7 +127,7 @@ export const pagesCopy = messages({
   github: 'GitHub',
   hostsThePublicIssues: '— hosts the public issues your feedback becomes.',
   yourData: 'Your data',
-  settings: 'Settings',
+  yourAccountPage: 'Your account',
   contactSalvageunionIo: 'admin@salvageunion.io',
   termsOfService: 'Terms of Service',
   termsOfServiceForThe:
@@ -147,7 +147,8 @@ export const pagesCopy = messages({
     'To the maximum extent permitted by law, the operators of the Bot are not liable for any damages arising from its use or unavailability.',
   contact: 'Contact',
   privacyPolicy: 'Privacy Policy',
-  changelog: 'Changelog',
+  privacy: 'Privacy',
+  changelog: 'What’s new',
   about: 'About',
   pageNotFoundTitle: 'Page not found',
   discordBotTermsTitle: 'Discord Bot Terms of Service',
@@ -356,9 +357,9 @@ export const pagesCopy = messages({
   // /privacy/, the site's policy (the bot's own is /bot/privacy/).
   sitePrivacyDescription:
     'What SalvageUnion.io stores when you sign in: your account, sheets, Campaigns and photos, who can see them, and how to export or delete them.',
-  sitePrivacyHeading: 'SalvageUnion.io Privacy Policy',
+  sitePrivacyHeading: 'Privacy at SalvageUnion.io',
   sitePrivacyShort:
-    'Short version: reading the reference needs no account. If you sign in to SalvageUnion.io, we store your account and what you make with it: sheets, Campaigns and photos. We store only what those features need, and you can export or delete it from Settings.',
+    'Short version: reading the reference needs no account. If you sign in to SalvageUnion.io, we store your account and what you make with it: sheets, Campaigns and photos. We store only what those features need, and you can export or delete it from Your account.',
   yourAccount: 'Your account',
   sitePrivacyAccountIs:
     'You sign in here with your Kith.town account (by email and password, Google or Discord), or with Discord inside the Discord Activity. This site’s sign-in page passes your email and password straight to Kith.town, which checks them; this site never stores a password. Your account here keeps your sheets and Campaigns; Kith.town only tells us who you are.',

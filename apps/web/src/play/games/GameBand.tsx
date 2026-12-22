@@ -23,6 +23,7 @@
 
 import { mediatePath } from 'game-domain/entityKinds'
 import type { CSSProperties, ReactNode } from 'react'
+import { RailActs } from '../../build/sheet/RailActs'
 import { Cluster } from '../../components/app'
 import { Badge, Button, ChapterBand, tokens } from '../../components/index'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
@@ -54,17 +55,13 @@ const DOOR = {
   gap: tokens.space[4]
 } satisfies CSSProperties
 
-/** In the band's corner the doors keep to its right edge, the state under them. */
-const DOOR_AT_CORNER = {
-  ...DOOR,
-  alignItems: 'flex-end',
-  textAlign: 'end'
-} satisfies CSSProperties
-
+/** What Mediate would start, or that a session is live; a step off the doors on the rail. */
 const DOOR_STATE = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  lineHeight: 1.3
+  lineHeight: 1.3,
+  marginInlineEnd: tokens.space[12],
+  textTransform: 'none'
 } satisfies CSSProperties
 
 export function GameBand({
@@ -89,64 +86,61 @@ export function GameBand({
   scene?: string
   /**
    * The page's tab row (`GameTabs`). With it the tabs take the title's line,
-   * right of the name, and the doors move up to the band's top-right corner.
+   * right of the name, and the doors ride the area rail, as a sheet's acts do.
+   * On a phone they are the band's first row.
    */
   tabs?: ReactNode
 }) {
   const mediates = mediator && gameId !== null
   const live = session?.live === true
-  const doors =
-    mediates || actions || live ? (
-      // One row of doors, so a phone's strip under the band keeps them on a
-      // line; the session's state under the whole row (r7 C12).
-      <span style={tabs === undefined ? DOOR : DOOR_AT_CORNER}>
-        <Cluster gap={8}>
-          {mediates && (
-            <>
-              {/* The table's first act on Mediate starts the session (r6
-                      C3), so the band holds no Start of its own. The band's one
-                      rust button (ruleset §3.13). */}
-              <Button
-                href={mediatePath(gameId)}
-                variant="primary"
-                size="compact"
-                aria-describedby={`${gameId}-session-state`}
-              >
-                {playGamesCopy('mediate')}
-              </Button>
-              {/* The Game's Prep (ADR-067 §3): any other control on a pink band is ink (R44). */}
-              <Button href={gamePrepPath(gameId)} variant="ink" size="compact">
-                {playGamesCopy('prep')}
-              </Button>
-              {/* Ending tells the whole table, so it asks first (`SessionControl`). */}
-              {live && <SessionControl session={session ?? null} />}
-            </>
-          )}
-          {/* A condition left on says so outside Play too (r4 A11). */}
-          {/* Only while the table plays: left on after it, it is stale (r6 C2). */}
-          {scene !== '' && live && (
-            <Badge shape="stamp" size="compact" style={STAMP_AT_COMPACT}>
-              {mediatorCopy('sceneUnderStamp', { scene })}
-            </Badge>
-          )}
-          {live && !mediates && (
-            <Badge shape="stamp" size="compact" style={STAMP_AT_COMPACT}>
-              {playCopy('sessionLive')}
-            </Badge>
-          )}
-          {actions}
-        </Cluster>
-        {mediates && (
-          <span id={`${gameId}-session-state`} style={DOOR_STATE}>
-            {live
-              ? playCopy('sessionLive')
-              : PLAY_STARTS_SESSION === 'auto'
-                ? playGamesCopy('sessionStartsWithPlay')
-                : playGamesCopy('noSessionYet')}
-          </span>
-        )}
-      </span>
-    ) : undefined
+  const state = mediates && (
+    <span id={`${gameId}-session-state`} style={DOOR_STATE}>
+      {live
+        ? playCopy('sessionLive')
+        : PLAY_STARTS_SESSION === 'auto'
+          ? playGamesCopy('sessionStartsWithPlay')
+          : playGamesCopy('noSessionYet')}
+    </span>
+  )
+  const acts = (
+    <>
+      {mediates && (
+        <>
+          {/* The table's first act on Mediate starts the session (r6
+                  C3), so the band holds no Start of its own. The band's one
+                  rust button (ruleset §3.13). */}
+          <Button
+            href={mediatePath(gameId)}
+            variant="primary"
+            size="compact"
+            aria-describedby={`${gameId}-session-state`}
+          >
+            {playGamesCopy('mediate')}
+          </Button>
+          {/* The Game's Prep (ADR-067 §3): any other control on a pink band is ink (R44). */}
+          <Button href={gamePrepPath(gameId)} variant="ink" size="compact">
+            {playGamesCopy('prep')}
+          </Button>
+          {/* Ending tells the whole table, so it asks first (`SessionControl`). */}
+          {live && <SessionControl session={session ?? null} />}
+        </>
+      )}
+      {/* A condition left on says so outside Play too (r4 A11). */}
+      {/* Only while the table plays: left on after it, it is stale (r6 C2). */}
+      {scene !== '' && live && (
+        <Badge shape="stamp" size="compact" style={STAMP_AT_COMPACT}>
+          {mediatorCopy('sceneUnderStamp', { scene })}
+        </Badge>
+      )}
+      {live && !mediates && (
+        <Badge shape="stamp" size="compact" style={STAMP_AT_COMPACT}>
+          {playCopy('sessionLive')}
+        </Badge>
+      )}
+      {actions}
+    </>
+  )
+  const shown = mediates || actions || live
   return (
     <ChapterBand
       tone="play"
@@ -155,8 +149,25 @@ export function GameBand({
       // The Mediator's Rename stands in the title: the heading is the name alone (LG8-22).
       titleLabel={mediates ? name : undefined}
       asideAt="controls"
-      aside={tabs ?? doors}
-      corner={tabs === undefined ? undefined : doors}
+      aside={
+        tabs ??
+        (shown ? (
+          // One row of doors, the session's state under the whole row (r7 C12).
+          <span style={DOOR}>
+            <Cluster gap={8}>{acts}</Cluster>
+            {state}
+          </span>
+        ) : undefined)
+      }
+      corner={
+        tabs !== undefined && shown ? (
+          // The state leads the line, where it reads before the doors it explains.
+          <RailActs>
+            {state}
+            {acts}
+          </RailActs>
+        ) : undefined
+      }
     >
       {gameId === null ? name : <GameTitle gameId={gameId} name={name} editable={mediates} />}
     </ChapterBand>

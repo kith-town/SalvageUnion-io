@@ -40,7 +40,7 @@ export const playGamesCopy = messages({
   thisGame: 'this Campaign',
   signInToOpenThis: 'Sign in to open this Campaign',
   aGameLivesOnIts:
-    "A Campaign lives on its players' accounts. Sign in, then open it from Campaigns.",
+    'A Campaign lives on its players’ accounts. Sign in, then open it from Campaigns.',
   yourSession: 'your session',
   thisGameOpensOnceYou: 'This Campaign opens once you are back online',
   aGamesPageIsRead:

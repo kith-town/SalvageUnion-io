@@ -41,13 +41,6 @@
   gap: var(--space-8);
 }
 
-/* The open tab: an ink control like the rest, its words underlined in the
-   paper they are written in (the focus ring stays the control's own). */
-.su-game-tab[aria-current='page'] {
-  text-decoration: underline var(--bw-entity);
-  text-underline-offset: 0.3em;
-}
-
 /* The invite URL: one framed well on the panel's paper, selected whole. */
 .su-play-invite__url {
   background-color: var(--color-wk-bg);

@@ -20,6 +20,7 @@
  */
 
 import { PRODUCT } from 'game-domain/product'
+import { appPath } from '../lib/appBase'
 import { unionHere } from '../lib/barLinks'
 import type { PreviewMeta } from '../lib/documentHead'
 import { escapeMarkup, META_END, META_START, metaTags, renderTags } from '../lib/documentHead'
@@ -115,20 +116,28 @@ function withAttribute(tag: string, name: string, value: string | null): string 
   return present.test(tag) ? tag.replace(present, attribute) : tag.replace(/>$/, `${attribute}>`)
 }
 
-/** The shell's title as it is built, and as a Games route is served it. */
-const AREA_TITLE = {
-  build: `<title>${escapeMarkup(areaTitle(PRODUCT.build))}</title>`,
-  play: `<title>${escapeMarkup(areaTitle(PRODUCT.play))}</title>`
+/** An area's title as the shell writes it, and the path its front door is at. */
+const AREA = {
+  build: { title: escapeMarkup(areaTitle(PRODUCT.build)), path: appPath('/') },
+  play: { title: escapeMarkup(areaTitle(PRODUCT.play)), path: appPath('/campaigns/') }
 } as const
 
 /**
  * The shell opens titled for the Training Bay; on a Games route its tab says
- * Games from the start (MD3-17), until the page names itself. Only the
- * area's own title is swapped: a shell built with a page's title keeps it.
+ * Games from the start (MD3-17), until the page names itself, and its link
+ * preview names the Games and their address. Only the area's own title is
+ * swapped: a shell built with a page's title keeps it, and its preview.
  */
 function titledFor(mode: ReturnType<typeof unionHere>, shell: string): string {
-  const other = mode === 'play' ? 'build' : 'play'
-  return shell.replace(AREA_TITLE[other], () => AREA_TITLE[mode])
+  const here = AREA[mode]
+  const other = AREA[mode === 'play' ? 'build' : 'play']
+  if (!shell.includes(`<title>${other.title}</title>`)) return shell
+  return shell
+    .replace(`<title>${other.title}</title>`, () => `<title>${here.title}</title>`)
+    .replaceAll(`content="${other.title}"`, () => `content="${here.title}"`)
+    .replace(/<meta property="og:url" content="[^"]*"/, tag =>
+      tag.endsWith(`${other.path}"`) ? `${tag.slice(0, -other.path.length - 1)}${here.path}"` : tag
+    )
 }
 
 /**

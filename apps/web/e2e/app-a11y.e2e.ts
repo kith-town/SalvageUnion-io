@@ -19,7 +19,8 @@ const PAGES = [
   '/mechs/new',
   '/crawlers/new',
   '/patterns/',
-  '/settings',
+  '/account/',
+  '/feedback/',
   '/starter',
   // The Starter Set sheets, one of each kind: a sheet's one <main> and its
   // sticky bar, which is no second banner.

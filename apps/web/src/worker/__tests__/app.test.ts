@@ -324,7 +324,14 @@ describe('only the public client routes are indexable', () => {
     })
   }
 
-  for (const path of ['/pilots/xyz', '/campaigns/g1', '/pilots/new', '/settings', '/s/AAAAAAAA']) {
+  for (const path of [
+    '/pilots/xyz',
+    '/campaigns/g1',
+    '/pilots/new',
+    '/account/',
+    '/feedback/',
+    '/s/AAAAAAAA'
+  ]) {
     it(`marks ${path} noindex, keeping the shell and its headers`, async () => {
       const res = await worker.fetch(
         navigateTo(`https://salvageunion.io${appPath(path)}`),
@@ -400,7 +407,9 @@ describe('a retired address 301s to where it lives now', () => {
     ['/mediator/g1', '/campaigns/g1/mediate'],
     ['/play/game/g1', '/campaigns/g1/mediate'],
     ['/invite/A1B2C3D4', '/campaigns/invite/A1B2C3D4'],
-    ['/sheet/mech/m1', `${BASE}/mechs/m1`]
+    ['/sheet/mech/m1', `${BASE}/mechs/m1`],
+    ['/settings', '/account/'],
+    ['/account?from=discord', '/account/?from=discord']
   ]
   for (const [from, to] of cases) {
     it(`${BASE}${from} → ${to}`, async () => {

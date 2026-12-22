@@ -11,12 +11,11 @@
 import type { CSSProperties } from 'react'
 import { borderWidth, color, fontSize, radius, space, weight } from '../design/tokens'
 
-/** The page column: fills `<main>`, the band on top, a 48px foot. */
+/** The page column: fills `<main>`, the band on top; the body's foot is the room over the footer. */
 export const DOC_PAGE = {
   display: 'flex',
   flex: 1,
   flexDirection: 'column',
-  paddingBottom: space[48],
   width: '100%'
 } satisfies CSSProperties
 

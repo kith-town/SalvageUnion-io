@@ -1,3 +1,4 @@
+import { longDay } from 'kithtown'
 import type { CSSProperties } from 'react'
 import { InlineMarkdown } from '../components/app'
 import { CHAPTER_BAND_COLOR, EmptyState, TitledBox } from '../components/index'
@@ -62,8 +63,8 @@ export function Changelog({ entries }: ChangelogProps) {
               its one `h1`. */}
           <TitledBox
             as="article"
-            title={entry.date}
-            titleContent={<time dateTime={entry.date}>{entry.date}</time>}
+            title={longDay(entry.date)}
+            titleContent={<time dateTime={entry.date}>{longDay(entry.date)}</time>}
             titleAs="h2"
             paint={BAND}
           >

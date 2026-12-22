@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { SETTINGS_HREF, SIGN_IN_HREF, signOutHref } from '../accountBar'
+import { ACCOUNT_HREF, SIGN_IN_HREF, signOutHref } from '../accountBar'
 import { markSignedIn } from '../accountState'
 import { appPath } from '../appBase'
 
 describe('accountBar', () => {
-  test('Sign in, Settings and Sign out are the app’s', () => {
+  test('Sign in, Your account and Sign out are the app’s', () => {
     expect(SIGN_IN_HREF).toBe(`${appPath('/sign-in')}`)
-    expect(SETTINGS_HREF).toBe(`${appPath('/settings')}`)
+    expect(ACCOUNT_HREF).toBe('/account/')
   })
 
   test('Sign out carries the page it was opened on, encoded', () => {

@@ -31,7 +31,7 @@ describe('PageShell', () => {
     expect(body.className).toBe('su-page-body')
     expect(body.style.maxWidth).toBe('75rem')
     expect(body.style.gap).toBe('32px')
-    expect(body.style.paddingBlock).toBe('20px 48px')
+    expect(body.style.paddingBlockStart).toBe('20px')
   })
 
   test('measured body style overrides its head and foot', () => {

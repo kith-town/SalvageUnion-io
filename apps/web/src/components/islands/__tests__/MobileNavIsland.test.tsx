@@ -72,9 +72,9 @@ describe('MobileNavIsland', () => {
     window.location.href = 'http://localhost/changelog/'
     render(<MobileNavIsland />)
     const menu = await openMenu()
-    expect(within(menu).getByRole('link', { name: 'Changelog' }).getAttribute('aria-current')).toBe(
-      'page'
-    )
+    expect(
+      within(menu).getByRole('link', { name: 'What’s new' }).getAttribute('aria-current')
+    ).toBe('page')
     expect(within(menu).getByRole('link', { name: 'About' }).hasAttribute('aria-current')).toBe(
       false
     )

@@ -12,8 +12,8 @@ const COLUMN = { display: 'flex', flexDirection: 'column' } satisfies CSSPropert
 /** A measured page's ground: no gutters, so its band runs full-bleed. */
 const MEASURED_GROUND = { backgroundColor: color.wkBg, minHeight: '100%' } satisfies CSSProperties
 
-/** A measured page's body: under the band, a 48px foot. */
-const MEASURED_BODY = { paddingBlock: `${space[20]} ${space[48]}` } satisfies CSSProperties
+/** A measured page's body: under the band; its foot is `.su-page-body`'s, the room over the footer on every page. */
+const MEASURED_BODY = { paddingBlockStart: space[20] } satisfies CSSProperties
 
 /**
  * The full-bleed page shell: the `<main>` landmark every top-level app screen
@@ -47,7 +47,7 @@ export type PageShellProps = {
   measure?: string
   /** The measured layout's band (and anything else full-bleed above the body). */
   band?: ReactNode
-  /** The measured body's own style over its 20px head and 48px foot. */
+  /** The measured body's own style over its 20px head. */
   bodyStyle?: CSSProperties
   className?: string
 }

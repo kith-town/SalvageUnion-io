@@ -52,6 +52,12 @@ describe('the app paths', () => {
     expect(APP_PATH.test(path)).toBe(routeInApp(path) !== null)
   })
 
+  test('a root route keeps its own path with a query on it, and a longer name does not', () => {
+    expect(appPath('/feedback?from=/x/')).toBe('/feedback?from=/x/')
+    expect(appPath('/campaigns/x#crew')).toBe('/campaigns/x#crew')
+    expect(appPath('/feedbacks?x')).toBe(`${APP_BASE}/feedbacks?x`)
+  })
+
   test('are the apps the worker boots from the one shell, and holds updates for', () => {
     expect(config.apps).toEqual([...APP_ROOTS])
     expect(config.holdWhile).toEqual([...APP_ROOTS])

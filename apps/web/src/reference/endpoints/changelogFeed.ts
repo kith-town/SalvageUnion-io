@@ -11,6 +11,7 @@
  * rest escaped text.
  */
 
+import { longDay } from 'kithtown'
 import { SITE_URL } from '../../lib/constants'
 import { escapeMarkup, SITE_NAME } from '../../lib/documentHead'
 import { readChangelog } from '../../lib/gitChangelog'
@@ -44,7 +45,7 @@ function entryXml(entry: ChangelogEntry): string {
   const content = `<ul>${entry.items.map(item => `<li>${itemHtml(item)}</li>`).join('')}</ul>`
   return [
     '<entry>',
-    `<title>${entry.date}</title>`,
+    `<title>${longDay(entry.date)}</title>`,
     `<id>${url}</id>`,
     `<link href="${url}"/>`,
     `<updated>${stamp(entry.date)}</updated>`,

@@ -51,7 +51,7 @@ export const buildAccountCopy = messages({
   saved: 'Saved',
   yourData: 'Your data',
   everythingYouOwnCrewmatesCharacters:
-    "Everything you own. Crewmates' characters and shared crawlers are theirs.",
+    'Everything you own. Crewmates’ characters and shared crawlers are theirs.',
   downloadMyData: 'Download my data',
   deleteAccount: 'Delete account',
   // One list, said by the section and its dialog alike (r5 C13).
@@ -67,7 +67,10 @@ export const buildAccountCopy = messages({
     'Your account is unreachable right now. Reconnect to change your settings.',
   youAreNotSignedIn:
     'You are not signed in. Signed out, the app is read-only: building anything needs an account.',
-  settings: 'Settings',
+  yourAccountTitle: 'Your account',
+  signInToSuggestOrReport:
+    'Sign in to send a suggestion or report a problem. You come straight back here.',
+  feedbackNeedsAConnection: 'Your account is unreachable right now. Reconnect to send a note.',
   signOut: 'Sign out',
   notSignedOut: 'You are still signed in: that didn’t go through. Try again in a moment.',
   signedOutCopyLeft:

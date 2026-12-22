@@ -1,24 +1,17 @@
 import { useNavigate } from '@tanstack/react-router'
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { AccountMenu as SharedAccountMenu } from '../../components/index'
 import { useMe } from '../../lib/account/accountApi'
 import { readAccountHint } from '../../lib/accountHint'
 import { browserStorage } from '../../lib/accountState'
-import { DOC_PAGES } from '../../lib/docPages'
-import { useOpenedOnce } from '../../lib/useOpenedOnce'
 import { useSync } from '../../replica/syncContext'
 import { useSignOut } from './useSignOut'
-
-/** Suggest or report, a chunk of its own: fetched when it first opens. */
-const FeedbackDialog = lazy(() =>
-  import('./FeedbackDialog').then(m => ({ default: m.FeedbackDialog }))
-)
 
 /**
  * The app's account menu: the UI library's `AccountMenu`, the one the SRD's
  * bar shows too, over this session. The name and avatar come from
- * `useMe` (the account hint's until it answers); Settings routes in place, Sign out ends the session
- * here, and Suggest or report opens `FeedbackDialog`.
+ * `useMe` (the account hint's until it answers); Your account routes in place and Sign out ends
+ * the session here.
  *
  * ## When it renders
  *
@@ -47,29 +40,17 @@ function SignedInAccountMenu({ compact = false }: AppAccountMenuProps) {
     answer === undefined ? hint && { displayName: hint.name, avatarUrl: hint.avatarUrl } : answer
   const signOut = useSignOut()
   const navigate = useNavigate()
-  const [feedback, setFeedback] = useState(false)
-  const feedbackMounted = useOpenedOnce(feedback)
 
   return (
-    <>
-      <SharedAccountMenu
-        name={me?.displayName ?? null}
-        avatarUrl={me?.avatarUrl ?? null}
-        compact={compact}
-        onGames={() => void navigate({ to: '/campaigns' })}
-        onTrainingBay={() => void navigate({ to: '/' })}
-        onSettings={() => void navigate({ to: '/settings' })}
-        onSignOut={signOut}
-        aboutHref={DOC_PAGES.about.href}
-        changelogHref={DOC_PAGES.changelog.href}
-        onFeedback={() => setFeedback(true)}
-      />
-      {feedbackMounted && (
-        <Suspense fallback={null}>
-          <FeedbackDialog open={feedback} onOpenChange={setFeedback} />
-        </Suspense>
-      )}
-    </>
+    <SharedAccountMenu
+      name={me?.displayName ?? null}
+      avatarUrl={me?.avatarUrl ?? null}
+      compact={compact}
+      onGames={() => void navigate({ to: '/campaigns' })}
+      onTrainingBay={() => void navigate({ to: '/' })}
+      onAccount={() => void navigate({ to: '/account' })}
+      onSignOut={signOut}
+    />
   )
 }
 

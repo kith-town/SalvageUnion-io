@@ -256,6 +256,7 @@ export function retiredDocPage(path: string): string | null {
  *     `/play/game/:gameId`                   → `/campaigns/:gameId/mediate`
  *   - `/invite/:token`                       → `/campaigns/invite/:token`
  *   - `/sheet/:kind/:id`                     → `/<kind>s/:id` (`sheetPath`)
+ *   - `/settings`, `/account` under the base → `/account/`, its own root
  *   - `/mechs/patterns`                      → `/patterns/`
  *
  * And the Games' own root before its rename, `/games/…`, with intheunionnow.com's, once TanStack routes that redirected in the
@@ -290,6 +291,7 @@ export function retiredTarget(path: string): string | null {
   if (first === 'play') return playTarget(parts)
   if (first === 'sheet' && parts.length === 3 && second !== undefined && third !== undefined)
     return isEntityKind(second) ? sheetPath(second, third) : null
+  if ((first === 'settings' || first === 'account') && parts.length === 1) return '/account/'
   if (first === 'mechs' && second === 'patterns' && parts.length === 2) return '/patterns/'
   if (first === 'invite' && parts.length === 2 && second !== undefined) return invitePath(second)
   if (first === 'games' && parts.length === 1) return GAMES_HOME

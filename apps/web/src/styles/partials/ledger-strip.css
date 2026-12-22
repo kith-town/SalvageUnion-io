@@ -33,6 +33,14 @@
   padding: 0;
 }
 
+/* As tall as every other strip's buttons (`rule-head.css`). */
+.su-ledger__head .su-ledger__action .su-btn {
+  font-size: var(--text-chip);
+  height: 1.5rem; /* design-tokens-ignore(size-literal): inside the strip, as rule-head.css */
+  min-height: 0;
+  padding-block: 0;
+}
+
 .su-ledger__head > th[data-kind='trailing']:has(.su-ledger__action) {
   padding: var(--space-6) var(--space-8);
   vertical-align: middle;
