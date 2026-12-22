@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Shell } from '../workers-builds'
-import { cli, SHELL } from '../workers-builds'
+import { cli, DATABASE_IDS, SHELL } from '../workers-builds'
 
 type Call = { cmd: string; cwd?: string; env?: Record<string, string | undefined> }
 
@@ -114,10 +114,19 @@ describe('the commands', () => {
     const { sh, ran } = fakeShell({}, built('su-srd'))
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran()).toEqual([
-      'bun tools/d1-migrate.ts su-shared',
+      'bunx cf d1 migrations apply 10bc74c2-6953-42f3-875b-71dd62f54856 --dir migrations',
       'bunx wrangler deploy',
       'bash tools/smoke-production.sh --settle 30'
     ])
+  })
+
+  it('migrates the databases the Worker binds, from its folder', () => {
+    const config = readFileSync(join(import.meta.dir, '../../apps/web/wrangler.jsonc'), 'utf8')
+    const bound = config.matchAll(/"database_name": "([^"]+)",\s*"database_id": "([^"]+)"/g)
+    expect(Object.fromEntries([...bound].map(m => [m[1], m[2]]))).toEqual(DATABASE_IDS)
+    const { sh, calls } = fakeShell({}, built('su-srd'))
+    expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
+    expect(calls[0]?.cwd).toEndWith('apps/web')
   })
 
   it('a staging deploy touches staging alone, and refuses a production build', () => {
@@ -126,7 +135,7 @@ describe('the commands', () => {
     expect(cli(['deploy'], env, sh)).toBe(0)
     expect(ran()).toEqual([
       'bunx wrangler d1 execute su-shared-staging --remote --yes --env staging --command DROP TRIGGER IF EXISTS staging_game;',
-      'bun tools/d1-migrate.ts su-shared-staging',
+      'bunx cf d1 migrations apply 22c65062-40d5-4af8-9c81-c3ab6a6132e1 --dir migrations',
       expect.stringMatching(
         /^bunx wrangler d1 execute su-shared-staging .* --file .*apps\/web\/staging\.sql$/
       ),

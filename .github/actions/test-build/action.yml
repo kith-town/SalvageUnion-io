@@ -31,7 +31,7 @@ runs:
       run: echo 'TEST_AUTH=true' > .dev.vars
 
     # The local shared database `wrangler dev` serves, with every migration
-    # the deploy applies to production's (tools/d1-migrate.ts).
+    # the deploy applies to production's (tools/workers-builds.ts).
     - name: Migrate the local shared database
       shell: bash
       working-directory: apps/web

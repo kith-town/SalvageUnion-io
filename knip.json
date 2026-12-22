@@ -9,7 +9,9 @@
   "workspaces": {
     // The root's only code is the check registry, read by `kithtown gates`.
     ".": {
-      "entry": ["gates.config.ts"]
+      "entry": ["gates.config.ts"],
+      // Cloudflare's command line, run by the deploy (tools/workers-builds.ts) and by hand.
+      "ignoreDependencies": ["cf"]
     },
     "tools": {
       // Every top-level script is run directly (`bun tools/<name>.ts`), by a

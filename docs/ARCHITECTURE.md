@@ -53,7 +53,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     `bun run dev` runs the Worker beside the dev server with test auth; setup and rotations are [site operations](agents/site-ops.md).
 16. **Worker environment** <a id="worker-env"></a>
     Sign-in is the site Worker's (`src/worker/auth/`, D1 `SHARED`): `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`; the bot is reached by service binding (`BOT`), with no shared secret.
-    `TEST_AUTH` never in production; `wrangler secret list` prints names only.
+    `TEST_AUTH` never in production; `cf workers secrets list --worker su-srd` prints names only.
 17. **Room conventions** <a id="room-conventions"></a>
     A room reads and writes through `RoomSql`; an act is named (`src/rooms/game/acts.ts`, `src/rooms/account/acts.ts`) and the Games calls go through `/__rooms/call`.
     A refusal the player reads is a `RoomRefusal` (`src/rooms/refusal.ts`), a `RoomDeclined` in the app; anything else a room throws is a defect, answered without its message.
@@ -109,7 +109,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     Merge: `gh api -X PUT repos/{owner}/{repo}/pulls/<n>/merge -f merge_method=squash` or `mcp__github__merge_pull_request`; no `gh stack`. Environment, `su-rules`: [cloud-environment.md](ops/cloud-environment.md).
 35. **Cloudflare** · ADR-033 · [spec](architecture/hosting.md) <a id="cloudflare"></a>
     Workers `su-srd` (`salvageunion.io`, `www.`, `intheunionnow.com` → `/build`) and `su-discord-bot`, both on workers.dev (the bot's Discord endpoint, the smoke check); D1 `su-shared`(`-preview`); R2 `su-photos`(`-preview`), `su-archive` ([room backups](ops/room-backups.md), the Convex export), `su-rules-private`, and `su-lp-assets` on `assets.salvageunion.io` (derivatives baked into the bucket; zone rules "artwork…" cache, set headers).
-    The account is shared with RANDSUM; re-derive from `apps/*/wrangler.jsonc`, `wrangler deployments list`.
+    The account is shared with RANDSUM; re-derive from `apps/*/wrangler.jsonc`, `cf workers deployments list --worker <name>`.
 36. **Error tracking** · ADR-049 <a id="errors"></a>
     Workers Issues, no SDK, browser stacks minified; browsers post to `/__errors`.
     the `observability` gate guards it.
