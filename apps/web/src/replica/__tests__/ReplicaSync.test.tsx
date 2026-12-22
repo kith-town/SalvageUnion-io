@@ -8,7 +8,7 @@ import { act, render } from '@testing-library/react'
  */
 
 import { pilotFixture } from '../../components/__tests__/fixtures'
-import { installServerMocks } from '../../components/__tests__/serverMock'
+import { installServerMocks, setQueryAnswers } from '../../components/__tests__/serverMock'
 import type { SyncStatus } from '../sync'
 
 const serverMocks = await installServerMocks()
@@ -36,6 +36,7 @@ function tree(status: SyncStatus, outdated = false) {
 
 beforeEach(() => {
   resetStores()
+  setQueryAnswers({ 'games.listMine': [] })
 })
 afterEach(() => {
   resetPersist()
