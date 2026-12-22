@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { PING } from '../../rooms/presence'
 
@@ -165,4 +165,46 @@ describe('a roll held offline (r7 B3)', () => {
     expect(socket.acts.map(a => a.name)).toEqual(['changeLog.appendChangeLog'])
     expect(result.current.posts.get(roll.id)).toEqual({ kind: 'unbound' })
   })
+})
+
+test('a roll posts to a channel bound since this screen last read that there was none', async () => {
+  setSyncStatus('live')
+  closeRoom = openRoom('http://localhost/__rooms/games/g1/socket', gameScope('g1'), 'g1')
+  const socket = OpeningSocket.last as OpeningSocket
+  socket.readyState = OpeningSocket.OPEN
+  socket.onopen?.()
+  const realFetch = globalThis.fetch
+  const posted = { kind: 'posted', channelId: 'c1', messageId: 'm1' }
+  let bound: { channelId: string } | null = null
+  const calls: string[] = []
+  globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+    const { name } = JSON.parse(String(init?.body)) as { name: string }
+    calls.push(name)
+    const value = name === 'channelBindings.postRoll' ? posted : bound
+    return new Response(JSON.stringify({ ok: true, value }))
+  }) as unknown as typeof fetch
+  const roll = () =>
+    recordPlayRoll({ tableName: 'Core Mechanic', rolls: [12], label: 'Core Mechanic' })
+  try {
+    const { result, online } = renderDispatch()
+    online()
+    // Still none: nothing is posted.
+    let first = { id: '' }
+    act(() => {
+      first = roll()
+    })
+    await waitFor(() => expect(calls).toContain('channelBindings.current'))
+    await flush()
+    expect(result.current.posts.get(first.id)).toEqual({ kind: 'unbound' })
+    expect(calls).not.toContain('channelBindings.postRoll')
+
+    bound = { channelId: 'c1' }
+    let second = { id: '' }
+    act(() => {
+      second = roll()
+    })
+    await waitFor(() => expect(result.current.posts.get(second.id) as unknown).toEqual(posted))
+  } finally {
+    globalThis.fetch = realFetch
+  }
 })
