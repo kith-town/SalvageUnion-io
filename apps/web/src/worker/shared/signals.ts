@@ -173,13 +173,25 @@ export async function readMetrics(db: SharedDb, now = Date.now()): Promise<Metri
  */
 export class AccountTotalsWriter {
   private written = ''
+  private writing: Promise<void> = Promise.resolve()
 
   constructor(
     private readonly db: SharedDb | undefined,
     private readonly current: () => AccountTotals | null
   ) {}
 
-  async write(now = Date.now()): Promise<void> {
+  /** Once no write is out. */
+  idle(): Promise<void> {
+    return this.writing
+  }
+
+  write(now = Date.now()): Promise<void> {
+    const write = this.put(now)
+    this.writing = Promise.all([this.writing, write]).then(() => undefined)
+    return write
+  }
+
+  private async put(now: number): Promise<void> {
     const totals = this.current()
     if (this.db === undefined || totals === null) return
     const key = JSON.stringify(totals)

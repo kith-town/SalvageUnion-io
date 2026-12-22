@@ -27,7 +27,7 @@ export async function serveRoomsHealth(): Promise<Response> {
 
 /**
  * Who may open a Game's room, the one place the Worker decides it (ADR-064
- * §5): the session cookie's player, by Discord id, when the Game room counts
+ * §5): the session cookie's player, when the Game room counts
  * them a member.
  */
 async function signedInMember(
@@ -39,8 +39,8 @@ async function signedInMember(
   const who = await identify(request, env)
   if (who === null) return null
   const room = rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub
-  const read = await room.act(who.discordId, 'read', undefined as never)
-  return read.ok && read.value !== null ? who.discordId : null
+  const read = await room.act(who.person, 'read', undefined as never)
+  return read.ok && read.value !== null ? who.person : null
 }
 
 /** Who signs the request in: `identityOf`, or a test's stand-in. */
@@ -70,7 +70,7 @@ export async function serveAccountSocket(
   if (crossOrigin(request, env.DISCORD_CLIENT_ID)) return new Response(null, { status: 403 })
   const who = await identify(request, env)
   if (who === null) return new Response(null, { status: 403 })
-  return forwardTo(rooms().AccountRoom.getByName(who.discordId), request, who.discordId)
+  return forwardTo(rooms().AccountRoom.getByName(who.person), request, who.person)
 }
 
 /** The socket request on to `room`, as `member`'s (`MEMBER_HEADER`), with `more` headers set. */

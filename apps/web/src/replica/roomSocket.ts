@@ -238,6 +238,24 @@ export function onRoomRefused(listener: () => void): () => void {
   return () => refusedHeard.delete(listener)
 }
 
+/** The longest a room waits for it. */
+const READY_MS = 5_000
+
+/** What a room waits for before it opens again after a close (`beforeReopening`). */
+let ready: (() => Promise<unknown>) | null = null
+
+/**
+ * Have every room wait for `work` before it opens again after a close, so
+ * what its first snapshot names people by is known by then, and run it again
+ * once it is open; answers the undo.
+ */
+export function beforeReopening(work: () => Promise<unknown>): () => void {
+  ready = work
+  return () => {
+    if (ready === work) ready = null
+  }
+}
+
 /** The player's Games, as the Worker last listed them (`RoomFeed`); null before it answers. */
 let games: ReadonlySet<string> | null = null
 
@@ -374,12 +392,28 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
     waiting.delete(opIds[0] as string)
     batch.settle(refusal, fresh)
   }
+  const reconnect = () => {
+    if (ready === null) return connect()
+    // A write made meanwhile waits for the socket, not failing as offline.
+    coming.set(gameId ?? ACCOUNT, room)
+    // An answer that never comes holds nothing up for long.
+    const late = new Promise(resolve => {
+      retry = setTimeout(resolve, READY_MS)
+    })
+    const go = () => {
+      clearTimeout(retry)
+      if (!closed) connect()
+    }
+    void Promise.race([ready(), late]).then(go, go)
+  }
   const connect = () => {
     coming.set(gameId ?? ACCOUNT, room)
     socket = new WebSocket(url.href, [ROOM_PROTOCOL])
     let answered = false
     socket.onopen = () => {
       answered = true
+      // Again now it is open: the answer from before may be a moment old.
+      if (attempt > 0) void ready?.()
       attempt = 0
       refused = 0
       notComing(gameId ?? ACCOUNT, room)
@@ -437,7 +471,7 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       }
       if (!answered && ++refused >= REFUSALS_BEFORE_ASKING)
         for (const listener of refusedHeard) listener()
-      retry = setTimeout(connect, RETRY_MS[Math.min(attempt++, RETRY_MS.length - 1)])
+      retry = setTimeout(reconnect, RETRY_MS[Math.min(attempt++, RETRY_MS.length - 1)])
     }
   }
   const room: Room = {

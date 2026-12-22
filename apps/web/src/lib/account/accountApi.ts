@@ -37,7 +37,7 @@ async function ask<T>(path: string, init?: { body: unknown }): Promise<T> {
         })
   })
   const answer = (await res.json().catch(() => null)) as { refusal?: string } | null
-  if (res.status === 400 && typeof answer?.refusal === 'string') {
+  if ((res.status === 400 || res.status === 503) && typeof answer?.refusal === 'string') {
     throw new RoomDeclined(answer.refusal)
   }
   if (!res.ok) throw new Error(`${path} answered ${res.status}`)

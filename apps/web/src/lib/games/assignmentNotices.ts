@@ -29,6 +29,16 @@ export function handedBack(unitId: string): () => void {
   }
 }
 
+/** What the rooms named people before they named them by account id. */
+const OLD_NAME = /^(?:account:|test:|\d{15,20}$)/
+
+/** A unit whose holder goes by an account id now and did not before: the same player, renamed. */
+const renamed = (before: HeldUnit | undefined, now: HeldUnit): boolean =>
+  typeof before?.owner === 'string' &&
+  now.owner !== null &&
+  OLD_NAME.test(before.owner) &&
+  !OLD_NAME.test(now.owner)
+
 /**
  * One line for each unit that was `me`'s in `before` and is still here, held
  * by another or nobody; and one for each that was here, not `me`'s, and now
@@ -50,6 +60,13 @@ export function assignmentNotices(
     now.some(unit => unit.kind === 'pilot' && moved(unit) && ownDoing.has(unit.id))
   const quiet = { gained: own(gained), lost: own(lost) }
   return now.flatMap(unit => {
+    if (
+      renamed(
+        before.find(u => u.id === unit.id),
+        unit
+      )
+    )
+      return []
     if (gained(unit)) {
       if (ownDoing.delete(unit.id) || (quiet.gained && unit.kind === 'mech')) return []
       return [libGamesCopy('assignedToYou', { name: unit.name })]

@@ -8,6 +8,7 @@ import type { KithBinding } from 'kithtown/client'
 import { KithError } from 'kithtown/client'
 import { isKithPerson, siteGateway } from 'kithtown/kith/worker'
 import type { SharedDb } from './db'
+import type { Named } from './people'
 
 /**
  * Kith's own no to a seat (`PUT /campaigns/{id}/seat`): ended, full or removed. A 404 is not
@@ -20,25 +21,27 @@ function refused(error: unknown): boolean {
 /**
  * The Mediator removed someone here (`removed`), or they came back by the
  * Game's own link: Kith seats nobody the Mediator took off (`KithSite.seat`).
+ * Kept by the name Kith knows them by (`discordId`), which outlives their account here.
  * Best effort, after the act it follows: a miss never undoes the removal or the join.
  */
 export async function noteKithRemoval(
   db: SharedDb,
   gameId: string,
-  discordId: string,
+  discordId: string | Promise<string>,
   removed: boolean
 ): Promise<void> {
-  const write = removed
-    ? db
-        .prepare(
-          `insert into kith_seat_removals (game_id, discord_id, removed_at) values (?1, ?2, ?3)
-           on conflict (game_id, discord_id) do update set removed_at = excluded.removed_at`
-        )
-        .bind(gameId, discordId, Date.now())
-    : db
-        .prepare('delete from kith_seat_removals where game_id = ?1 and discord_id = ?2')
-        .bind(gameId, discordId)
   try {
+    const who = await discordId
+    const write = removed
+      ? db
+          .prepare(
+            `insert into kith_seat_removals (game_id, discord_id, removed_at) values (?1, ?2, ?3)
+           on conflict (game_id, discord_id) do update set removed_at = excluded.removed_at`
+          )
+          .bind(gameId, who, Date.now())
+      : db
+          .prepare('delete from kith_seat_removals where game_id = ?1 and discord_id = ?2')
+          .bind(gameId, who)
     await write.run()
   } catch (error) {
     console.warn(`[kith] seat removal for ${gameId} not ${removed ? 'noted' : 'cleared'}`, error)
@@ -46,7 +49,7 @@ export async function noteKithRemoval(
 }
 
 /**
- * The Game linked to a Kith table, and its Mediator's Discord id. More than one Game here
+ * The Game linked to a Kith table, and its Mediator, as the rooms name them. More than one Game here
  * may link one table (a link is per Game): then which is the table's is
  * unknown, and `'ambiguous'` says so.
  */
@@ -94,12 +97,12 @@ export async function seatOnKith(
     waitUntil?: (work: Promise<unknown>) => void
   },
   gameId: string,
-  discordId: string
+  who: Named
 ): Promise<void> {
   const { db, kith, waitUntil } = deps
-  if (kith === undefined || !isKithPerson(discordId)) return
+  if (kith === undefined || !isKithPerson(who.discordId)) return
   // Kith calls back here (`KithSite.seated`) to check: after the answer, where the request allows.
-  const seating = seatAt(db, kith, gameId, discordId)
+  const seating = seatAt(db, kith, gameId, who)
   if (waitUntil) waitUntil(seating)
   else await seating
 }
@@ -108,7 +111,7 @@ export async function seatOnKith(
 export function keepSeatAnswer(
   db: SharedDb,
   gameId: string,
-  discordId: string,
+  person: string,
   kithCampaignId: string,
   now = Date.now()
 ) {
@@ -118,7 +121,7 @@ export function keepSeatAnswer(
        values (?1, ?2, ?3, ?4)
        on conflict (game_id, discord_id, kith_campaign_id) do update set answered_at = excluded.answered_at`
     )
-    .bind(gameId, discordId, kithCampaignId, now)
+    .bind(gameId, person, kithCampaignId, now)
     .run()
 }
 
@@ -136,7 +139,7 @@ async function kithKnows(db: SharedDb, person: string): Promise<boolean> {
 }
 
 /**
- * Seat `discordId` at the Game's Kith table; whether Kith seated them. Never
+ * Seat `who` at the Game's Kith table; whether Kith seated them. Never
  * throws. Kith's answer, yes or a refusal, is kept (`kith_seat_asks`); with
  * `unasked`, only where none is kept for that table, so opening the Game never
  * puts back a player who left the table on Kith.town, nor asks again for one
@@ -146,7 +149,7 @@ export async function seatAt(
   db: SharedDb,
   kith: KithBinding,
   gameId: string,
-  discordId: string,
+  { discordId, person }: Named,
   { unasked = false }: { unasked?: boolean } = {}
 ): Promise<boolean> {
   if (!isKithPerson(discordId)) return false
@@ -164,14 +167,14 @@ export async function seatAt(
       // A join asks afresh: an answer kept from an earlier seat no longer stands.
       await db
         .prepare('delete from kith_seat_asks where game_id = ?1 and discord_id = ?2')
-        .bind(gameId, discordId)
+        .bind(gameId, person)
         .run()
     } else {
       const kept = await db
         .prepare(
           'select 1 from kith_seat_asks where game_id = ?1 and discord_id = ?2 and kith_campaign_id = ?3'
         )
-        .bind(gameId, discordId, kithCampaignId)
+        .bind(gameId, person, kithCampaignId)
         .first()
       if (kept !== null) return false
     }
@@ -179,10 +182,10 @@ export async function seatAt(
       await siteGateway(kith, discordId).seat(kithCampaignId)
     } catch (error) {
       // Kith's own no (ended, full, removed) stands.
-      if (refused(error)) await keepSeatAnswer(db, gameId, discordId, kithCampaignId)
+      if (refused(error)) await keepSeatAnswer(db, gameId, person, kithCampaignId)
       throw error
     }
-    await keepSeatAnswer(db, gameId, discordId, kithCampaignId)
+    await keepSeatAnswer(db, gameId, person, kithCampaignId)
     return true
   } catch (error) {
     console.warn(`[kith] seat at the Kith table for ${gameId} failed`, error)

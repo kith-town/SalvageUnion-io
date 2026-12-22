@@ -94,6 +94,7 @@ describe('the nightly backup', () => {
 
 describe('restoring a room', () => {
   it('loads the dump that day holds into its room', async () => {
+    const db = seeded()
     const bucket = archive()
     await bucket.put(backupKey('2026-10-29', 'account', 'd-1'), JSON.stringify(FULL), {
       httpMetadata: { contentType: 'application/json' }
@@ -106,14 +107,46 @@ describe('restoring a room', () => {
       }
     }
     expect(
-      await restoreRoom(bucket, rooms, { day: '2026-10-29', kind: 'account', name: 'd-1' })
+      await restoreRoom(db, bucket, rooms, { day: '2026-10-29', kind: 'account', name: 'd-1' })
     ).toBe('restored')
     expect(loaded).toEqual([['account', 'd-1', FULL]])
     expect(
-      await restoreRoom(bucket, rooms, { day: '2026-10-28', kind: 'account', name: 'd-1' })
+      await restoreRoom(db, bucket, rooms, { day: '2026-10-28', kind: 'account', name: 'd-1' })
     ).toBe('missing')
     await expect(
-      restoreRoom(bucket, rooms, { day: '../x', kind: 'account', name: 'd-1' })
+      restoreRoom(db, bucket, rooms, { day: '../x', kind: 'account', name: 'd-1' })
     ).rejects.toThrow('not a backup day')
+  })
+
+  it('names people by account id in a dump from before the move, by either name', async () => {
+    const db = seeded()
+    const [ROSA, SOL] = ['111111111111111111', '333333333333333333']
+    db.sqlite.exec(`update person_move set moved = 1;
+      insert into person_ids (old_id, person_id) values ('${ROSA}', 'a-1')`)
+    const bucket = archive()
+    const day = '2026-10-29'
+    const file = (kind: RoomKind, name: string, owners: string[]) =>
+      bucket.put(
+        backupKey(day, kind, name),
+        JSON.stringify({ ...FULL, tables: { units: owners.map(owner_id => ({ owner_id })) } }),
+        { httpMetadata: { contentType: 'application/json' } }
+      )
+    await file('account', ROSA, [ROSA])
+    await file('game', 'g-1', [ROSA, SOL])
+    const loaded: [RoomKind, string, unknown][] = []
+    const rooms: BackupRooms = {
+      dump: async () => EMPTY,
+      restore: async (kind, name, dump) => {
+        loaded.push([kind, name, dump.tables.units])
+      }
+    }
+    for (const name of [ROSA, 'a-1'])
+      expect(await restoreRoom(db, bucket, rooms, { day, kind: 'account', name })).toBe('restored')
+    await restoreRoom(db, bucket, rooms, { day, kind: 'game', name: 'g-1' })
+    expect(loaded).toEqual([
+      ['account', 'a-1', [{ owner_id: 'a-1' }]],
+      ['account', 'a-1', [{ owner_id: 'a-1' }]],
+      ['game', 'g-1', [{ owner_id: 'a-1' }, { owner_id: SOL }]]
+    ])
   })
 })

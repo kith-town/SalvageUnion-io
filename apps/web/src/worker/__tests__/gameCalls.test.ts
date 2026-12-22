@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 const env = () => ({ SHARED: testDb() as never })
-const ORG = { discordId: 'd-org', accountId: 'a-org' }
+const ORG = { discordId: 'd-org', person: 'd-org', accountId: 'a-org' }
 
 const post = (body: unknown, who: typeof ORG | null = null, origin = 'https://salvageunion.io') =>
   serveGameCall(

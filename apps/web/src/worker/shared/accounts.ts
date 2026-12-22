@@ -8,6 +8,7 @@ import type { Profile } from '../../rooms/account/shelf'
 import type { SharedDb } from './db'
 import { playerGameIds } from './games'
 import { homebrewShelf } from './homebrew'
+import type { Named } from './people'
 
 /** The account a Discord user signs in with: Discord's name and avatar. */
 export type DiscordAccount = {
@@ -74,10 +75,10 @@ function parsed(body: string): unknown {
  */
 export async function exportedRows(
   db: SharedDb,
-  who: { discordId: string; accountId: string },
+  who: Named & { accountId: string },
   noted: readonly string[]
 ) {
-  const { discordId, accountId } = who
+  const { discordId, person, accountId } = who
   const all = <Row>(sql: string, ...binds: string[]) =>
     db
       .prepare(sql)
@@ -98,12 +99,12 @@ export async function exportedRows(
     adoptions,
     seatAnswers
   ] = await Promise.all([
-    homebrewShelf(db).reportsBy(discordId),
+    homebrewShelf(db).reportsBy(person),
     all<{ game_id: string; mediator: number }>(
       'select game_id, mediator from memberships where discord_id = ?1',
-      discordId
+      person
     ),
-    playerGameIds(db, discordId, noted),
+    playerGameIds(db, person, noted),
     all<{
       app_id: string
       chassis_ref: string | null
@@ -113,7 +114,7 @@ export async function exportedRows(
       shared_at: number | null
     }>(
       'select app_id, chassis_ref, name, body, made_by, shared_at from homebrew_patterns where owner_id = ?1 order by app_id',
-      discordId
+      person
     ),
     all<{
       app_id: string
@@ -123,12 +124,12 @@ export async function exportedRows(
       shared_at: number | null
     }>(
       'select app_id, game_id, body, made_by, shared_at from crew_patterns where owner_id = ?1 order by app_id',
-      discordId
+      person
     ),
     all<{ kind: string; app_id: string; page: string; created_at: number; updated_at: number }>(
       'select kind, app_id, page, created_at, updated_at from public_sheets where owner_id = ?1 or room = ?2 order by kind, app_id',
-      discordId,
-      `account:${discordId}`
+      person,
+      `account:${person}`
     ),
     all<{
       pilots: number
@@ -139,7 +140,7 @@ export async function exportedRows(
       updated_at: number
     }>(
       'select pilots, mechs, crawlers, npcs, patterns, updated_at from account_totals where discord_id = ?1',
-      discordId
+      person
     ),
     all<{
       channel_id: string
@@ -149,7 +150,7 @@ export async function exportedRows(
       bound_at: number
     }>(
       'select channel_id, guild_id, channel_name, game_id, bound_at from channel_bindings where bound_by = ?1 order by bound_at',
-      discordId
+      person
     ),
     all<{
       kind: string
@@ -164,15 +165,15 @@ export async function exportedRows(
     ),
     all<{ kith_campaign_id: string; game_id: string; made_at: number }>(
       'select kith_campaign_id, game_id, made_at from kith_provisions where discord_id = ?1 order by made_at',
-      discordId
+      person
     ),
     all<{ kith_campaign_id: string; game_id: string; adopted_at: number }>(
       'select kith_campaign_id, game_id, adopted_at from kith_adoptions where discord_id = ?1 order by adopted_at',
-      discordId
+      person
     ),
     all<{ kith_campaign_id: string; game_id: string; answered_at: number }>(
       'select kith_campaign_id, game_id, answered_at from kith_seat_asks where discord_id = ?1 order by answered_at',
-      discordId
+      person
     )
   ])
   const roleOf = new Map(roles.map(g => [g.game_id, g]))

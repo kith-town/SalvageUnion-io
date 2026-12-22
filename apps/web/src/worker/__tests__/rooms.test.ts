@@ -444,7 +444,12 @@ describe('serveGameSocket', () => {
     new Request('https://salvageunion.io/__rooms/games/g1/socket', {
       headers: { upgrade: 'websocket', origin }
     })
-  const signedIn = async () => ({ accountId: 'a1', discordId: 'd-rook', admin: false })
+  const signedIn = async () => ({
+    accountId: 'a1',
+    discordId: 'd-rook',
+    person: 'd-rook',
+    admin: false
+  })
   const pageRequest = globalThis.Request
 
   afterEach(() => {
@@ -498,7 +503,12 @@ describe('serveAccountSocket', () => {
     new Request('https://salvageunion.io/__rooms/account/socket', {
       headers: { upgrade: 'websocket', origin }
     })
-  const signedIn = async () => ({ accountId: 'a1', discordId: 'd-rook', admin: false })
+  const signedIn = async () => ({
+    accountId: 'a1',
+    discordId: 'd-rook',
+    person: 'd-rook',
+    admin: false
+  })
   const signedOut = async () => null
   const pageRequest = globalThis.Request
 

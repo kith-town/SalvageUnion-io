@@ -22,8 +22,7 @@ import type {
   UnitSheet
 } from '../rooms/game/acts'
 import { GAME_READ_ACTS, runAct } from '../rooms/game/acts'
-import type { TableEvent } from '../rooms/game/events'
-import { isMirrored, isUndone } from '../rooms/game/events'
+import { isUndone } from '../rooms/game/events'
 import {
   appliedMessages,
   batchAnswer,
@@ -63,6 +62,7 @@ import type { StopSignEnv } from './shared/stopSign'
 import { postStopSign, postTableAlert, postTableEvents } from './shared/stopSign'
 import { isShelfAct, runShelfAct } from './shelfActs'
 import { shelved, unshelved } from './shelving'
+import { TableMirror } from './tableMirror'
 
 /**
  * @public A player's shelf, named by their Discord id; loaded by workerd
@@ -102,6 +102,11 @@ export class AccountRoom extends Room {
   protected override published(): void {
     super.published()
     void this.totals.write()
+  }
+
+  protected override async quiet(): Promise<void> {
+    await super.quiet()
+    await this.totals.idle()
   }
 
   /** The player's own units; anyone else is answered none. */
@@ -267,12 +272,6 @@ export class AccountRoom extends Room {
   }
 }
 
-/** How long the table must be quiet before its events post to Discord. */
-const MIRROR_QUIET_MS = 3_000
-
-/** The longest a burst of events waits to post. */
-const MIRROR_MAX_MS = 10_000
-
 /**
  * @public A Game; loaded by workerd (`wrangler.jsonc` `exports`), named by
  * its Game id. The Worker and the bot name the player (`actor`, a Discord id,
@@ -322,7 +321,7 @@ export class GameRoom extends Room {
       answer.ok && before !== null
         ? this.logic.events.after(actor, name, args, answer.value, before, at)
         : []
-    this.mirror([...idle, ...events])
+    this.mirror.add([...idle, ...events])
     if (name === 'safety.showStop' && answer.ok && answer.value === true) {
       this.ctx.waitUntil(this.postStop())
     }
@@ -363,34 +362,15 @@ export class GameRoom extends Room {
     return answer
   }
 
-  /** The lines waiting to post to the bound channel, by event id: a merged repeat rewrites its own. */
-  private readonly mirroring = new Map<string, string>()
-  private mirrorTimer: ReturnType<typeof setTimeout> | null = null
-  private mirrorSince = 0
+  /** Events to the bound Discord channel. Posting seals the lines, so a later repeat starts a new one. */
+  private readonly mirror = new TableMirror(lines => {
+    this.logic.events.seal()
+    this.ctx.waitUntil(postTableEvents(this.env as StopSignEnv, this.gameId, lines))
+  })
 
-  /**
-   * Mirror events to the bound Discord channel, a burst as one message: it
-   * posts once the table has been quiet for `MIRROR_QUIET_MS`, or
-   * `MIRROR_MAX_MS` after the burst began. Posting seals the lines, so a
-   * later repeat starts a new one. A private event never enters (`isMirrored`).
-   */
-  private mirror(events: readonly TableEvent[]): void {
-    const lines = events.filter(isMirrored)
-    if (lines.length === 0) return
-    if (this.mirroring.size === 0) this.mirrorSince = Date.now()
-    for (const event of lines) this.mirroring.set(event._id, event.text)
-    if (this.mirrorTimer !== null) clearTimeout(this.mirrorTimer)
-    const wait = Math.max(
-      0,
-      Math.min(MIRROR_QUIET_MS, this.mirrorSince + MIRROR_MAX_MS - Date.now())
-    )
-    this.mirrorTimer = setTimeout(() => {
-      this.mirrorTimer = null
-      const posting = [...this.mirroring.values()]
-      this.mirroring.clear()
-      this.logic.events.seal()
-      this.ctx.waitUntil(postTableEvents(this.env as StopSignEnv, this.gameId, posting))
-    }, wait)
+  protected override async quiet(): Promise<void> {
+    this.mirror.flush()
+    await super.quiet()
   }
 
   /** The Stop Sign to the bound channel, while it is still up. */
@@ -479,7 +459,7 @@ export class GameRoom extends Room {
     this.logic.forget(userId, at)
     await accountHome(userId).leftGame(this.gameId)
     this.dropStrangers()
-    this.mirror(told)
+    this.mirror.add(told)
     return { ok: true, value: null }
   }
 

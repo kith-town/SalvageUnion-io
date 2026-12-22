@@ -29,7 +29,11 @@ function calls(gameId: string) {
     bot: undefined,
     newId: () => gameId
   }
-  return async (who: { discordId: string; accountId: string }, name: string, args: object) => {
+  return async (
+    who: { discordId: string; person: string; accountId: string },
+    name: string,
+    args: object
+  ) => {
     const answer = await gameCall(name, args, who, deps)
     if (answer === null || !answer.ok) throw new Error(JSON.stringify(answer))
     return answer.value
@@ -38,8 +42,8 @@ function calls(gameId: string) {
 
 describe('account deletion over the rooms', () => {
   it('forgets a Campaign whose membership never reached the shared database', async () => {
-    const leaver = { discordId: 'd-leaver', accountId: 'a-leaver' }
-    const stayer = { discordId: 'd-stayer', accountId: 'a-stayer' }
+    const leaver = { discordId: 'd-leaver', person: 'd-leaver', accountId: 'a-leaver' }
+    const stayer = { discordId: 'd-stayer', person: 'd-stayer', accountId: 'a-stayer' }
     const call = calls('g-unlisted')
     expect(await call(leaver, 'games.create', { name: 'Tenacity' })).toBe('g-unlisted')
     const code = await call(leaver, 'invites.link', { gameId: 'g-unlisted' })

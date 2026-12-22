@@ -16,7 +16,7 @@ import { sharedCopy } from '../messages/components-shared'
 import { accountSocketPath, gameSocketPath } from '../rooms/routes'
 import { gameScope, serve, TABLES } from './replica'
 import { useGamesQuery } from './roomCalls'
-import { holdGames, onRoomRefused, openRoom } from './roomSocket'
+import { beforeReopening, holdGames, onRoomRefused, openRoom } from './roomSocket'
 import { forgetTableState } from './tableState'
 
 function GameFeed({ gameId }: { gameId: string }) {
@@ -30,8 +30,8 @@ function GameFeed({ gameId }: { gameId: string }) {
  * whether it still stands. Lapsed, the page is signed out (which closes every
  * socket, so nothing retries) and the player is told, with the way back in.
  */
-function askWhetherLapsed(): void {
-  void sessionLapsed().then(lapsed => {
+function askWhetherLapsed(): Promise<void> {
+  return sessionLapsed().then(lapsed => {
     if (!lapsed) return
     toast(sharedCopy('signInLapsed'), {
       id: 'session-lapsed',
@@ -43,7 +43,9 @@ function askWhetherLapsed(): void {
 export function RoomFeed() {
   const person = useMyPerson()
   const games = useGamesQuery('games.listMine', {})
-  useEffect(() => onRoomRefused(askWhetherLapsed), [])
+  useEffect(() => onRoomRefused(() => void askWhetherLapsed()), [])
+  // The site may have moved people to their account ids since: asked before a room says who holds what.
+  useEffect(() => beforeReopening(askWhetherLapsed), [])
   useEffect(() => {
     if (person === null) return
     return openRoom(accountSocketPath(), 'account')

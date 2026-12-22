@@ -44,6 +44,7 @@ import type { SharedDb } from './db'
 import { membershipOf } from './games'
 import { notingHidden, seatAt } from './kithSeats'
 import { bindablePlaces } from './launchBinding'
+import type { Named } from './people'
 
 /** What linking, or answering, refuses with: the player's words. */
 const KITH_REFUSALS = {
@@ -80,7 +81,8 @@ export type KithDeps = {
   waitUntil?: ((work: Promise<unknown>) => void) | undefined
 }
 
-type Caller = { discordId: string }
+/** Kith.town is asked as `discordId`; the Game's rows and room know them as `person` (`./people.ts`). */
+type Caller = Named
 
 /** Kith's gateway as these calls ask it, as `viewer`: a call that outlasts the kit's timeout fails. */
 const gateway = (kith: KithBinding, viewer: string): KithClient => siteGateway(kith, viewer)
@@ -122,7 +124,7 @@ async function gameName(db: SharedDb, gameId: string): Promise<string> {
 }
 
 async function member(db: SharedDb, gameId: string, who: Caller) {
-  const found = await membershipOf(db, gameId, who.discordId)
+  const found = await membershipOf(db, gameId, who.person)
   if (found === null) throw new RoomRefusal(KITH_REFUSALS.notInGame)
   return found
 }
@@ -161,7 +163,7 @@ async function bindKithChannel(
           .first<{ yes: number }>()
         if (held !== null) return
       }
-      await bindChannel(deps.db, who.discordId, {
+      await bindChannel(deps.db, who.person, {
         channelId,
         gameId,
         channelName: channel.name,
@@ -181,10 +183,10 @@ async function pilotOf(
   who: Caller,
   gameId: string
 ): Promise<{ name: string; sheetUrl: string | null } | null> {
-  const answer = await deps.game(gameId).act(who.discordId, 'units', undefined as never)
+  const answer = await deps.game(gameId).act(who.person, 'units', undefined as never)
   if (!answer.ok || !Array.isArray(answer.value)) return null
   const pilot = (answer.value as { id: string; kind: string; ownerId?: string; body: unknown }[])
-    .filter(u => u.kind === 'pilot' && u.ownerId === who.discordId)
+    .filter(u => u.kind === 'pilot' && u.ownerId === who.person)
     .map(u => ({ id: u.id, name: pilotLabelOf(u.body as never)?.trim() ?? '' }))
     .find(u => u.name !== '')
   if (pilot === undefined) return null
@@ -309,7 +311,7 @@ async function kithSideOf(
   // before a seat here was a seat there, or that seat missed): seated there now,
   // so the section shows for every player as for the Mediator, then read again.
   // Kith seats nobody its GM took off the table.
-  if (!(await seatAt(deps.db, deps.kith, a.gameId, who.discordId, { unasked: true })))
+  if (!(await seatAt(deps.db, deps.kith, a.gameId, who, { unasked: true })))
     return { campaignId, table }
   return { campaignId, table: await tableOf(client, campaignId) }
 }

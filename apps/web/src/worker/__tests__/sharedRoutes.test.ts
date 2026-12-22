@@ -23,9 +23,9 @@ afterAll(() => {
 })
 
 const ORIGIN = 'https://salvageunion.io'
-const MAKER: Identity = { accountId: 'a-1', discordId: 'd-1', admin: false }
-const READER: Identity = { accountId: 'a-2', discordId: 'd-2', admin: false }
-const ADMIN: Identity = { accountId: 'a-3', discordId: 'd-3', admin: true }
+const MAKER: Identity = { accountId: 'a-1', discordId: 'd-1', person: 'd-1', admin: false }
+const READER: Identity = { accountId: 'a-2', discordId: 'd-2', person: 'd-2', admin: false }
+const ADMIN: Identity = { accountId: 'a-3', discordId: 'd-3', person: 'd-3', admin: true }
 
 const listing = {
   appId: 'pat-1',

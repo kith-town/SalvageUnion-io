@@ -53,6 +53,11 @@ export async function roomCall<N extends GameCallName>(
   }).catch((cause: unknown) => {
     throw new RoomUnreachable(`${name} did not reach the server`, { cause })
   })
+  if (res.status === 503) {
+    // Saving is paused: the Worker says so in the player's words.
+    const { refusal } = (await res.json().catch(() => ({}))) as { refusal?: string }
+    if (refusal !== undefined) throw new RoomDeclined(refusal)
+  }
   if (!res.ok) throw new Error(`${name} answered ${res.status}`)
   const answer = (await res.json().catch((cause: unknown) => {
     // An answer that does not parse is the Worker's bug; one cut off on the way is not.

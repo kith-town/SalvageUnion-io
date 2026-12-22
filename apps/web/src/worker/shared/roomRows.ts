@@ -65,6 +65,11 @@ export class RoomPublisher {
     return this.writing
   }
 
+  /** Once no write is out: what came of it is `failed`'s to hear. */
+  async idle(): Promise<void> {
+    await this.writing
+  }
+
   /** Write the room's rows now, whatever was written before; the counts written. */
   async republish(): Promise<{ sheets: number; homebrew: number }> {
     this.written.clear()

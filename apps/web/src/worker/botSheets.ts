@@ -1,8 +1,8 @@
 /**
  * The bot's `mine` and `sheet` (`/su sheet`), answered from the rooms: the
  * caller's account room for their Shelf, and each Game room they belong to
- * (from the shared database's memberships). Rooms name people by Discord id,
- * so that is the actor every call passes; a room answers a stranger nothing.
+ * (from the shared database's memberships). The rooms' name for
+ * the caller (`discordPerson`) is the actor every call passes; a room answers a stranger nothing.
  *
  * A sheet nobody lets the caller reach may still be published (ADR-032):
  * its `/p/` page, from the shared database, serves the body. A room derives
@@ -23,9 +23,10 @@ import type { EntityKind, SheetKind, SheetTable } from 'game-domain/entityKinds'
 import { SHEET_KINDS, TABLE_OF_KIND } from 'game-domain/entityKinds'
 import type { Profile } from '../rooms/account/shelf'
 import type { DiscordAccount } from './shared/accounts'
-import { accountByDiscordId, shownProfile } from './shared/accounts'
+import { shownProfile } from './shared/accounts'
 import type { SharedDb } from './shared/db'
 import { gamesOf } from './shared/games'
+import { discordPerson } from './shared/people'
 import { publicPage } from './shared/publicSheets'
 
 /** One unit as a room hands it to the bot. */
@@ -40,9 +41,9 @@ type UnitReader<U> = {
   unit(actor: string, unitId: string): Promise<U | null>
 }
 
-/** The rooms, by name: an account room by Discord id, a Game room by Game id. */
+/** The rooms, by name: an account room by its player, a Game room by Game id. */
 export type BotRooms = {
-  account(discordId: string): UnitReader<RoomSheet> & {
+  account(person: string): UnitReader<RoomSheet> & {
     profile(actor: string): Promise<Profile | null>
   }
   game(gameId: string): UnitReader<RoomSheet & { ownerName: string | null }>
@@ -51,15 +52,15 @@ export type BotRooms = {
 /** The name the player shows: their own where they set one (their account room's), else Discord's. */
 export async function shownName(
   rooms: BotRooms | undefined,
-  discordId: string,
+  person: string,
   account: DiscordAccount | null
 ): Promise<string> {
   const own =
     rooms === undefined
       ? null
       : await rooms
-          .account(discordId)
-          .profile(discordId)
+          .account(person)
+          .profile(person)
           .catch(() => null)
   return shownProfile(own, account).displayName ?? 'Crewmate'
 }
@@ -74,12 +75,12 @@ export async function mine(
   rooms: BotRooms,
   discordId: string
 ): Promise<BotFailure | BotSuccess<MineResult>> {
-  const account = await accountByDiscordId(db, discordId)
+  const { account, person } = await discordPerson(db, discordId)
   if (account === null) return botDenial('unlinked')
-  const games = await gamesOf(db, discordId)
+  const games = await gamesOf(db, person)
   const lists = await Promise.all([
-    rooms.account(discordId).unitsFor(discordId),
-    ...games.map(game => rooms.game(game.gameId).unitsFor(discordId))
+    rooms.account(person).unitsFor(person),
+    ...games.map(game => rooms.game(game.gameId).unitsFor(person))
   ])
   // Keyed by id: a crawler you own can also be a Game's primary one.
   const units = [...new Map(lists.flat().map(unit => [unit.id, unit])).values()]
@@ -92,17 +93,17 @@ export async function mine(
 async function reachable(
   db: SharedDb,
   rooms: BotRooms,
-  discordId: string,
+  person: string,
   kind: SheetKind,
   unitId: string
 ) {
-  const own = await rooms.account(discordId).unit(discordId, unitId)
+  const own = await rooms.account(person).unit(person, unitId)
   if (own !== null && own.kind === kind) {
     return { unit: own, ownerName: null as string | null, mine: true }
   }
   // A player is in a handful of Games at most; a room answers a stranger null.
-  for (const game of await gamesOf(db, discordId)) {
-    const unit = await rooms.game(game.gameId).unit(discordId, unitId)
+  for (const game of await gamesOf(db, person)) {
+    const unit = await rooms.game(game.gameId).unit(person, unitId)
     if (unit !== null && unit.kind === kind) return { unit, ownerName: unit.ownerName, mine: false }
   }
   return null
@@ -117,12 +118,12 @@ export async function sheet(
   const kind = KIND_OF_TABLE[args.table]
   if (kind === undefined) return botDenial('not-found', SHEET_NOT_FOUND)
   const entityId = args.entityId.trim()
-  const account = await accountByDiscordId(db, args.discordId)
+  const { account, person } = await discordPerson(db, args.discordId)
   const published = (await publicPage(db, kind, entityId)) as {
     appId: string
     body: EntityBody
   } | null
-  const found = account === null ? null : await reachable(db, rooms, args.discordId, kind, entityId)
+  const found = account === null ? null : await reachable(db, rooms, person, kind, entityId)
   if (found !== null) {
     return {
       ok: true,
@@ -130,7 +131,7 @@ export async function sheet(
       id: found.unit.id,
       appId: found.unit.id,
       publicRead: published !== null,
-      ownerName: found.mine ? await shownName(rooms, args.discordId, account) : found.ownerName,
+      ownerName: found.mine ? await shownName(rooms, person, account) : found.ownerName,
       body: found.unit.body,
       vitals: found.unit.vitals ?? null
     }

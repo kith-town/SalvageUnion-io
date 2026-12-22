@@ -42,6 +42,8 @@ import { d1Sql } from 'kithtown/worker/d1'
 import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../../lib/auth/paths'
 import { SIGN_IN_FAILED } from '../../lib/auth/signInMark'
 import type { SharedDb } from '../shared/db'
+import type { Named } from '../shared/people'
+import { named } from '../shared/people'
 
 export { discordAvatar } from 'kithtown/worker/auth'
 
@@ -58,9 +60,9 @@ export type AuthDeps = {
    * Deletes everything the account holds in the rooms and the shared database:
    * `null` once it is gone, or the refusal to answer (`deleteRoomAccount`).
    */
-  removeAccount(who: Identity): Promise<Response | null>
+  removeAccount(who: SignedIn): Promise<Response | null>
   /** Everything the account holds, by section, for `GET /auth/export-account` (`accountExportOf`). Unset, not served. */
-  exportAccount?: ((who: Identity) => Promise<Record<string, unknown> | Response>) | undefined
+  exportAccount?: ((who: SignedIn) => Promise<Record<string, unknown> | Response>) | undefined
   /** `ADMIN_DISCORD_IDS`, as `identityOf` reads it. */
   adminIds?: string | undefined
   /** `TEST_AUTH === 'true'`. */
@@ -87,13 +89,16 @@ export const HAND_OFF = {
 } as const
 
 /**
- * Who a Worker route's caller is. `discordId` is never null: the rooms key
- * people by it, so a test account (no Discord) answers a stable stand-in,
- * `test:` and the SHA-256 of its email, which no Discord id can equal.
+ * Whom a session signs in. `discordId` is never null: a test account (no
+ * Discord) answers a stable stand-in, `test:` and the SHA-256 of its email,
+ * which no Discord id can equal.
  */
-export type Identity = { accountId: string; discordId: string; admin: boolean }
+type SignedIn = { accountId: string; discordId: string; admin: boolean }
 
-const narrow = ({ accountId, discordId, admin }: KitIdentity): Identity => ({
+/** Who a Worker route's caller is: `person` is who the rooms name them as (`../shared/people.ts`). */
+export type Identity = SignedIn & Named
+
+const narrow = ({ accountId, discordId, admin }: KitIdentity): SignedIn => ({
   accountId,
   discordId,
   admin
@@ -155,5 +160,5 @@ export async function identityOf(
     testAuth: false,
     now: () => now
   }).identityOf(request)
-  return who === null ? null : narrow(who)
+  return who === null ? null : named(env.SHARED, narrow(who))
 }

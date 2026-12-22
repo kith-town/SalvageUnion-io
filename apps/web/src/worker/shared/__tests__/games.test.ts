@@ -53,7 +53,12 @@ describe('a player’s Campaigns, for export and deletion', () => {
     const db = await table()
     // g-3 is noted by the player's room, its publish not landed yet.
     expect(
-      (await exportedRows(db, { discordId: 'u-1', accountId: 'acct-1' }, ['g-3', 'g-1'])).games
+      (
+        await exportedRows(db, { discordId: 'u-1', person: 'u-1', accountId: 'acct-1' }, [
+          'g-3',
+          'g-1'
+        ])
+      ).games
     ).toEqual([
       { gameId: 'g-3', mediator: false, kithTable: null },
       { gameId: 'g-1', mediator: true, kithTable: null },

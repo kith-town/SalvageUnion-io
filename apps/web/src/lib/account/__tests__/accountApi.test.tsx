@@ -99,6 +99,8 @@ describe('writes', () => {
     const refused = submit({ kind: 'report', text: 'no' })
     await expect(refused).rejects.toBeInstanceOf(RoomDeclined)
     await expect(refused).rejects.toThrow('Say a little more.')
+    answers[ACCOUNT_PATHS.feedback] = { status: 503, body: { refusal: 'Saving is paused' } }
+    await expect(submit({ kind: 'report', text: 'no' })).rejects.toBeInstanceOf(RoomDeclined)
     answers[ACCOUNT_PATHS.feedback] = { status: 401, body: null }
     await expect(submit({ kind: 'report', text: 'no' })).rejects.toThrow(
       `${ACCOUNT_PATHS.feedback} answered 401`

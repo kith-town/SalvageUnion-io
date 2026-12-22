@@ -11,15 +11,35 @@ import { accountSocketPath, gameSocketPath } from '../../rooms/routes'
 
 let person: string | null = 'u1'
 const opened: string[] = []
+/** How often the session was asked who is signed in. */
+let asked = 0
+const refusedHeard = new Set<() => void>()
+let ready: (() => Promise<unknown>) | null = null
 const closed: string[] = []
 
 // Captured before anything is mocked: the stand-in keeps every other export.
 const realRoomSocket = { ...(await import('../roomSocket')) }
 const serverMocks = await installServerMocks({
-  authReact: { useMyPerson: () => person },
+  authReact: {
+    useMyPerson: () => person,
+    sessionLapsed: async () => {
+      asked += 1
+      return false
+    }
+  },
   also: {
     '../../replica/roomSocket': () => ({
       ...realRoomSocket,
+      onRoomRefused: (listener: () => void) => {
+        refusedHeard.add(listener)
+        return () => refusedHeard.delete(listener)
+      },
+      beforeReopening: (work: () => Promise<unknown>) => {
+        ready = work
+        return () => {
+          ready = null
+        }
+      },
       openRoom: (path: string) => {
         opened.push(path)
         return () => closed.push(path)
@@ -37,6 +57,7 @@ beforeEach(() => {
   person = 'u1'
   opened.length = 0
   closed.length = 0
+  asked = 0
 })
 
 const games = (...ids: string[]) =>
@@ -58,6 +79,19 @@ describe('RoomFeed', () => {
     act(() => rerender(<RoomFeed />))
     expect(closed).toEqual([gameSocketPath('g1')])
     unmount()
+  })
+
+  test('has the session asked before a room opens again, and once one refuses this tab', async () => {
+    games()
+    const { unmount } = render(<RoomFeed />)
+    expect(asked).toBe(0)
+    await ready?.()
+    expect(asked).toBe(1)
+    for (const listener of refusedHeard) listener()
+    expect(asked).toBe(2)
+    unmount()
+    expect(ready).toBeNull()
+    expect(refusedHeard.size).toBe(0)
   })
 
   test('signed out, nothing opens', () => {
