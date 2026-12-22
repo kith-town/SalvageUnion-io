@@ -52,7 +52,7 @@ export const componentsCopy = messages({
   signInUnavailable: 'Sign-in unavailable',
   signInUnavailableLead: 'Sign-in is not set up here.',
   signInUnavailableBody:
-    'This copy of the site cannot sign anyone in with Discord. Every page of the Reference still opens with no account.',
+    'This copy of the site cannot sign anyone in. Every page of the Reference still opens with no account.',
   signInUnavailableReference: 'Open the Reference',
   randsum: 'RANDSUM',
   takeAbilitiesFromAnyOfThese: ': take Abilities from any of these.',

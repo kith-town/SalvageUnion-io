@@ -33,7 +33,7 @@ const COLUMN = {
 type SignInToBuildProps = {
   /** The heading: what the visitor came here to do. */
   title: string
-  /** Where Discord's round trip lands (`SignInControl`'s `redirectTo`); unset, the site root. */
+  /** Where the round trip of signing in lands (`SignInControl`'s `redirectTo`); unset, the site root. */
   redirectTo?: string
   /** What signing in gives here; unset, the units' line (an NPC's wall names NPCs, r6 F9). */
   body?: string
