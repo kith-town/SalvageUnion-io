@@ -23,9 +23,7 @@
  */
 
 import type { BotRelay } from 'game-domain/botWire'
-import { publicPath } from 'game-domain/entityKinds'
 import { mayBindChannel } from 'game-domain/games/discord'
-import { pilotLabelOf } from 'game-domain/pilotLabel'
 import type { KithBinding, KithClient, ManagedTable } from 'kithtown/client'
 import type { KithIntent } from 'kithtown/kith/worker'
 import {
@@ -34,17 +32,17 @@ import {
   kithTableOf,
   linkKithTable,
   readKithTable,
-  siteGateway,
-  syncKithSeat
+  siteGateway
 } from 'kithtown/kith/worker'
-import { SITE_URL } from '../../lib/siteUrl'
 import type { GameActAnswer } from '../../rooms/game/acts'
 import { RoomRefusal } from '../../rooms/refusal'
 import { bindChannel, bindingBy } from './channelBindings'
 import type { SharedDb } from './db'
 import { membershipOf } from './games'
+import { seatOnKith } from './kithLeaves'
+import { syncKithCharacter } from './kithPilot'
 import { isRefused, mediatorNow, nameOwed, nameSettled, sayNow } from './kithSay'
-import { seatAt } from './kithSeats'
+import { invitedAt, inviteSeenTo, seatRefusal } from './kithSeats'
 import { linkedSoon } from './kithStart'
 import { later } from './later'
 import { bindablePlaces } from './launchBinding'
@@ -74,8 +72,9 @@ export type { KithIntent }
 export type KithDeps = {
   db: SharedDb
   game(gameId: string): {
-    act(actor: string, name: 'units', args: never): Promise<GameActAnswer<unknown>>
+    act(actor: string, name: 'units' | 'membership', args: never): Promise<GameActAnswer<unknown>>
     renamed(name: string): Promise<void>
+    republish(): Promise<unknown>
   }
   /** Kith's gateway (`cloudflare.config.ts` `KITH`); unbound, a Game plays on without Kith. */
   kith: KithBinding | undefined
@@ -179,49 +178,6 @@ async function bindKithChannel(
   }
 }
 
-/** The viewer's pilot in the Game, as Kith's roster shows it: its name, and its sheet when shared. */
-async function pilotOf(
-  deps: KithDeps,
-  who: Caller,
-  gameId: string
-): Promise<{ name: string; sheetUrl: string | null } | null> {
-  const answer = await deps.game(gameId).act(who.person, 'units', undefined as never)
-  if (!answer.ok || !Array.isArray(answer.value)) return null
-  const pilot = (answer.value as { id: string; kind: string; ownerId?: string; body: unknown }[])
-    .filter(u => u.kind === 'pilot' && u.ownerId === who.person)
-    .map(u => ({ id: u.id, name: pilotLabelOf(u.body as never)?.trim() ?? '' }))
-    .find(u => u.name !== '')
-  if (pilot === undefined) return null
-  const shared = await deps.db
-    .prepare("select 1 as yes from public_sheets where kind = 'pilot' and app_id = ?1")
-    .bind(pilot.id)
-    .first<{ yes: number }>()
-  return {
-    name: pilot.name,
-    sheetUrl: shared === null ? null : `${SITE_URL}${publicPath('pilot', pilot.id, pilot.name)}`
-  }
-}
-
-/**
- * Put the viewer's pilot on their player's seat at the Kith table (Jrvs: "name
- * auto, sheet link if shared"), as the kit's `syncKithSeat` does: what Kith
- * holds is the record, and nothing goes on a GM's seat. Best effort: Kith refusing or away changes nothing here.
- */
-async function syncKithCharacter(
-  deps: KithDeps,
-  who: Caller,
-  gameId: string,
-  campaignId: string
-): Promise<void> {
-  try {
-    const pilot = await pilotOf(deps, who, gameId)
-    if (pilot === null) return
-    await syncKithSeat(deps.kith, who.discordId, campaignId, pilot)
-  } catch (error) {
-    console.warn('[kith] putting a pilot on its Kith seat failed', error)
-  }
-}
-
 /**
  * The Kith channel of a table this Game was just linked to on Kith's asking
  * (`./kithSite.ts`), bound as a link by hand binds it: best effort, as `who`.
@@ -259,8 +215,10 @@ export type KithSide = {
   table: ManagedTable | null
   off?: true
   hidden?: true
-  /** Kith.town could not be asked just now, so `table` is null whoever asks. */
-  away?: true
+  /** Why there is no table to show: not on Kith.town yet, not answering, or not shown to them. */
+  why?: 'setup' | 'away' | 'unseated'
+  /** Kith.town's own words for refusing this player a seat there. */
+  says?: string
 }
 
 /** Whether the Game's Mediator hid its Kith.town section. */
@@ -303,25 +261,33 @@ async function kithSideOf(
       .prepare('select 1 as off from kith_unlinked where game_id = ?1')
       .bind(a.gameId)
       .first<{ off: number }>()
-    return off === null ? { campaignId, table: null } : { campaignId, table: null, off: true }
+    return off === null
+      ? { campaignId, table: null, why: 'setup' }
+      : { campaignId, table: null, off: true }
   }
-  if (deps.kith === undefined) return { campaignId, table: null }
+  if (deps.kith === undefined) return { campaignId, table: null, why: 'away' }
   const client = gateway(deps.kith, who.discordId)
-  const read = async () => {
-    const got = await readKithTable(client, campaignId)
-    return typeof got === 'string' ? { why: got, table: null } : { why: null, table: got }
+  const asked = Date.now()
+  let got = await readKithTable(client, campaignId)
+  if (!mayBindChannel(seat)) {
+    // A player seated here whom Kith.town answered "no such table" (they joined before a seat
+    // here was a seat there, or that seat missed), or whose invite here it never answered:
+    // seated there now, so the section shows for every player as for the Mediator, then read
+    // again. Kith seats nobody who left the table or whom its GM took off it.
+    const unseated =
+      got === 'refused' ||
+      (typeof got !== 'string' &&
+        !got.member &&
+        (await invitedAt(deps.db, gameId, who.person)) !== null)
+    if (unseated && (await seatOnKith(deps, gameId, who)))
+      got = await readKithTable(client, campaignId)
+    if (typeof got !== 'string' && got.member)
+      await inviteSeenTo(deps.db, gameId, who.person, asked)
   }
-  const sideOf = ({ why, table }: Awaited<ReturnType<typeof read>>): KithSide =>
-    why === 'away' ? { campaignId, table, away: true } : { campaignId, table }
-  const first = await read()
-  // Only a player Kith.town answered "no such table" (not one it never answered).
-  if (first.why !== 'refused' || mayBindChannel(seat)) return sideOf(first)
-  // A player seated here whom Kith.town won't show the table to yet (they joined
-  // before a seat here was a seat there, or that seat missed): seated there now,
-  // so the section shows for every player as for the Mediator, then read again.
-  // Kith seats nobody its GM took off the table.
-  if (!(await seatAt(deps.db, deps.kith, a.gameId, who, { unasked: true }))) return sideOf(first)
-  return sideOf(await read())
+  if (typeof got !== 'string') return { campaignId, table: got }
+  if (got === 'away') return { campaignId, table: null, why: 'away' }
+  const says = await seatRefusal(deps.db, gameId, who.person, campaignId)
+  return { campaignId, table: null, why: 'unseated', ...(says !== null && { says }) }
 }
 
 /**

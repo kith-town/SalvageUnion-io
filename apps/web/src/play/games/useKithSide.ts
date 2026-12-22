@@ -13,12 +13,16 @@ export type KithSide = GameCallResult<'kith.table'>
 /** How often an open page reads its Kith side again, while it is looked at. */
 const ASKED_AGAIN_MS = 60_000
 
+/** How long a new Game's Kith.town setup may take, its one retry included. */
+const SET_UP_BY_MS = 8_000
+
 /**
  * The Game's Kith side, read when the page opens, after its own Kith answers,
  * as the reader comes back to the page and once a minute while they look at it
  * (the schedule changes on Kith.town meanwhile), never on every room change:
  * each read asks Kith, and a table at play changes its rooms many times a
- * minute. Undefined until read, null when the read failed. The page
+ * minute. One not on Kith yet is read once more, shortly: a Game just made is linked
+ * after New Game has answered. Undefined until read, null when the read failed. The page
  * reads it above its tabs, so a player's Kith seat is kept on every tab and
  * coming back to Overview asks Kith nothing.
  */
@@ -59,6 +63,7 @@ export function useKithSide(gameId: string) {
   const wasAway = useRef(false)
   const isRead = side !== undefined && side !== null
   const hidden = side?.hidden === true
+  const settingUp = side?.why === 'setup'
   useEffect(() => {
     if (away && isRead) wasAway.current = true
     if (!isRead || away) return
@@ -71,7 +76,7 @@ export function useKithSide(gameId: string) {
         answer => {
           if (!live || held.current !== before || asks.current !== ask) return
           // Kith.town away for a moment takes nothing off the page.
-          if (answer.away && before?.table) return
+          if (answer.why === 'away' && before?.table) return
           setSide(answer)
           // The table came only now: the player's pilot goes on their seat, as on opening.
           if (answer.table?.member && !before?.table?.member)
@@ -85,12 +90,14 @@ export function useKithSide(gameId: string) {
     wasAway.current = false
     // Hidden, there is nothing to keep up: only the reader coming back asks whether it still is.
     const timer = hidden ? undefined : setInterval(again, ASKED_AGAIN_MS)
+    const soon = settingUp ? setTimeout(again, SET_UP_BY_MS) : undefined
     document.addEventListener('visibilitychange', again)
     return () => {
       live = false
       clearInterval(timer)
+      clearTimeout(soon)
       document.removeEventListener('visibilitychange', again)
     }
-  }, [gameId, isRead, hidden, away])
+  }, [gameId, isRead, hidden, settingUp, away])
   return [side, setSide] as const
 }

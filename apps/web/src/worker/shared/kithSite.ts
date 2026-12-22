@@ -42,8 +42,9 @@ import type { CallDeps } from './gameCalls'
 import { gameCall } from './gameCalls'
 import { bindLinkedChannel, takeKithName } from './kith'
 import { isAway } from './kithAway'
+import { offAlready } from './kithLeaves'
 import { handedThere, sayNameOwed, sayNow } from './kithSay'
-import { gameFor, keepSeatAnswer } from './kithSeats'
+import { gameFor, keepSeatAnswer, stillLeft } from './kithSeats'
 import { beingMade } from './kithStart'
 import type { Named } from './people'
 import { named, outwardName } from './people'
@@ -464,7 +465,8 @@ export async function adopt(
  * refuses its own invite (ending, say), or when its Mediator is not the `gm`
  * Kith checked runs the table (Kith asks `seated` first).
  * A player the Mediator removed here is refused (`kith_seat_removals`) until
- * the Game's own invite brings them back.
+ * the Game's own invite brings them back. So is one who left here, which Kith has
+ * not heard (`kith_leaves`), unless they followed an invite since (`invitedAt`).
  */
 export async function seat(
   raw: SeatInput,
@@ -497,10 +499,10 @@ export async function seat(
   // Kith seated them there: opening the Game never asks it again for this table (`seatAt`).
   // Best effort: the seat here stands whether or not its answer is kept.
   const seatedThere = (joining: string) =>
-    keepSeatAnswer(deps.db, game.gameId, joining, kithCampaignId, now).catch(error =>
+    keepSeatAnswer(deps.db, game.gameId, joining, kithCampaignId, { asked: now }).catch(error =>
       console.warn(`[kith] seat answer for ${game.gameId} not kept`, error)
     )
-  if (member !== null) {
+  if (member !== null && !(await offAlready(deps, { gameId: game.gameId, person }))) {
     await seatedThere(person)
     return answer
   }
@@ -513,6 +515,8 @@ export async function seat(
     .first()
   if (removed !== null)
     throw new ProvisionRefusal('The Mediator removed them from that Campaign here')
+  if (await stillLeft(deps.db, game.gameId, person, raw.invitedAt))
+    throw new ProvisionRefusal('They left that Campaign here')
   const input = inOurWords(() =>
     provisionInput(
       {

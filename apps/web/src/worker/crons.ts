@@ -4,7 +4,7 @@
  *
  *   - `FEEDBACK_CRON`, hourly: waiting feedback filed as GitHub issues, and
  *     old rows deleted (`sweepFeedback`); and hand-overs still to be handed back
- *     on Kith.town (`payHandBacks`).
+ *     on Kith.town (`payHandBacks`), and leavings it has not heard (`tellLeavings`).
  *   - `BACKUP_CRON`, daily: every room's storage into R2 (`backUpRooms`).
  *
  * A failure throws, so it reaches Workers Issues as the run's exception: for
@@ -18,6 +18,7 @@ import { backUpRooms } from './shared/backups'
 import type { SharedDb } from './shared/db'
 import { sweepFeedback } from './shared/feedback'
 import { payHandBacks } from './shared/kithHandBack'
+import { tellLeavings } from './shared/kithLeaves'
 
 /** Twenty-three minutes past every hour. */
 export const FEEDBACK_CRON = '23 * * * *'
@@ -48,16 +49,20 @@ export async function runCron(
 ): Promise<void> {
   if (!env.SHARED) throw new Error('cron: no shared database bound')
   if (cron === FEEDBACK_CRON) {
-    // Side by side: neither waits for the other, nor stops it.
+    // Side by side: none waits for another, nor stops it.
     const paid = env.KITH
       ? payHandBacks({ db: env.SHARED, kith: env.KITH, game: gameRoom })
       : Promise.resolve()
+    const told = env.KITH
+      ? tellLeavings({ db: env.SHARED, kith: env.KITH, game: gameRoom })
+      : Promise.resolve()
     const swept = sweepFeedback(env.SHARED, env.GITHUB_FEEDBACK_TOKEN, fetchImpl, now)
-    await Promise.allSettled([paid, swept])
+    await Promise.allSettled([paid, told, swept])
     const result = await swept
     if (result.failed > 0)
       throw new Error(`feedback sweep: GitHub refused ${result.failed} note(s)`)
     await paid
+    await told
     return
   }
   if (cron === BACKUP_CRON) {

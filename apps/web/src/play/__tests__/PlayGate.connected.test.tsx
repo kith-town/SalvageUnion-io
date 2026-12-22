@@ -162,7 +162,7 @@ describe('refusals', () => {
     await act(async () => {
       await store.forget('pilot', 'play-pregen')
     })
-    expect(heading('You were removed from Tenacity')).toBeTruthy()
+    expect(heading('You are no longer in Tenacity')).toBeTruthy()
     expect(screen.queryByText('Pilot not found')).toBeNull()
     expect(screen.getByRole('link', { name: /Campaigns/ }).getAttribute('href')).toBe('/campaigns/')
     expect(pageShowsBar.get()).toBe(true)
@@ -176,7 +176,7 @@ describe('refusals', () => {
     await act(async () => {
       view.rerender(gate('play-rook', 'live'))
     })
-    expect(heading('You were removed from Tenacity')).toBeTruthy()
+    expect(heading('You are no longer in Tenacity')).toBeTruthy()
   })
 
   test('the session still settling waits', async () => {

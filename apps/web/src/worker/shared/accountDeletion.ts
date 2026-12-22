@@ -28,12 +28,13 @@ import { playerGameIds } from './games'
 import { homebrewShelf } from './homebrew'
 import { pilotNames, takeOffKith } from './kithForget'
 import { payAllOf } from './kithHandBack'
+import { tellLeftBefore } from './kithLeaves'
 
 /** The shared database and the rooms by name: `rooms().GameRoom` / `.AccountRoom.getByName`. */
 export type AccountDeletionDeps = {
   db: SharedDb
   game(gameId: string): Pick<GameRoomStub, 'forget' | 'republish'> & {
-    act(actor: string, name: 'units', args: never): Promise<GameActAnswer<unknown>>
+    act(actor: string, name: 'units' | 'membership', args: never): Promise<GameActAnswer<unknown>>
   }
   account(person: string): {
     gameIds(): Promise<string[]>
@@ -88,6 +89,7 @@ export async function deleteRoomAccount(
     if (deps.kith && !(await payAllOf({ db, kith: deps.kith, game: deps.game }, person)))
       throw new RoomRefusal(HAND_BACK_WAITS)
     await takeOffKith(deps.kith, discordId, names)
+    await tellLeftBefore({ db, kith: deps.kith, game: deps.game }, person)
     for (const gameId of gameIds) {
       const room = deps.game(gameId)
       await room.forget(person)
@@ -116,6 +118,8 @@ export async function deleteRoomAccount(
       db.prepare('delete from kith_seat_asks where discord_id = ?1').bind(person),
       db.prepare('delete from kith_linked where discord_id = ?1').bind(person),
       db.prepare('delete from kith_picks where discord_id = ?1').bind(person),
+      db.prepare('delete from kith_leaves where person = ?1').bind(person),
+      db.prepare('delete from kith_joins where person = ?1').bind(person),
       db.prepare('delete from kith_hand_backs where discord_id = ?1').bind(person),
       db.prepare('update kith_hand_backs set asked_by = null where asked_by = ?1').bind(person),
       db.prepare('delete from account_totals where discord_id = ?1').bind(person),

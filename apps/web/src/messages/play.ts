@@ -442,7 +442,7 @@ export const playCopy = messages({
   sessionEndedIn: 'Session ended · {game}',
   noLongerIn: 'You are no longer in {game}',
   noLongerInBody:
-    'Its Mediator removed you, or deleted the Campaign. Your Pilots and Mechs from it are in your Training Bay.',
+    'You left it on Kith.town, or its Mediator removed you or deleted it. Your Pilots and Mechs from it are in your Training Bay.',
   dismiss: 'Dismiss',
   dismissWhat: 'Dismiss: {what}',
   dismissAll: 'Dismiss all',

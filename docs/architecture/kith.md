@@ -89,19 +89,28 @@ not clear it (the row is the Game's, dropped when the Game ends). Kith seats onl
 Mediator it checked runs the table (`gm`). `KithSite.seated` tells
 Kith whether someone plays in the linked Game, and who mediates it, so Kith
 checks this site's word before seating on Kith a player who joined here.
-The other way round, a player who joins by the Game's own invite is seated at
-the linked Kith table too (`seatOnKith`: `client.seat`, kept alive past the
+The other way round, a player who follows the Game's own invite is seated at
+the linked Kith table too (`seatOnKith`, `worker/shared/kithLeaves.ts`: `client.seat`, kept alive past the
 answer by the request's `waitUntil`; best effort, only from the Game Kith
-reads, never for an account with no Discord). A player Kith.town still hides
-the table from (they joined before seats crossed over, or that seat missed) is
-seated as they open the Game (`kith.table`), when Kith answered "no such
-table" rather than not at all. Kith's answer to each seat is kept per Kith
-table (`kith_seat_asks`), so opening the Game asks only where none is kept: a
-player who left the table on Kith.town is never put back by a page view, and
-one Kith refused is not asked on every view. A join here always asks, and
-clears what was kept before. Rows from before `kith_seat_asks` existed are
-none: a player seated at their join who left the Kith table before then is
-seated once more the next time they open the Game.
+reads, never for an account with no Discord). Kith is told they followed the
+Mediator's invite (`invited`; `kith_joins.invited_at`), for a day at most and until they
+have the seat, so it also takes back one who had left there. A player Kith.town still hides
+the table from is seated as they open the Game (`kith.table`), when Kith answered "no such
+table" rather than not at all; that is no invite, so Kith puts back nobody
+who left there or whom its GM took off. Kith's answer is kept per Kith
+table for an hour (`kith_seat_asks`), so opening the Game doesn't ask on every
+view, and its words for a no (`refusal`) are what that player's page shows.
+A player who leaves the Game, or whom its Mediator removes, comes off
+the Kith table, and so off every other site it is on (`client.leave`). It is written
+down before the room lets them go (`kith_leaves`, `migrations/0027_kith_leaves.sql`),
+told after the answer, and again hourly until Kith answers (whether they are still in is the
+room's word, `membership`, which the shared rows trail); while it waits, Kith
+seating them is refused unless they followed an invite since. It outlives a Game
+that ends. A known limit: Kith's `leave` takes no time, so one told late takes off somebody
+who has since followed Kith's own invite, when Kith could not reach this site as they did;
+following an invite once more seats them. Coming off the Kith table takes them off the Game
+(`KithSite.unseat`), their units home as when they leave, unless they joined here
+since; that keeps no removal, so either site's invite brings them back.
 
 9. **Hidden with Kith's.** Deleting a Kith.town account switches it off, and
 the campaigns only that person runs are hidden there until they sign in to

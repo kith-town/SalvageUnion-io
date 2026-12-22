@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 /**
@@ -1417,7 +1417,7 @@ describe('Kith (ADR-070)', () => {
     await comeBack()
     await waitFor(() => expect(kithCard().campaign?.name).toBe('The Hollow, Renamed'))
 
-    kithSide = { campaignId: 'hollow', table: null, away: true }
+    kithSide = { campaignId: 'hollow', table: null, why: 'away' }
     kithReads = 0
     await comeBack()
     await waitFor(() => expect(kithReads).toBe(1))
@@ -1504,11 +1504,38 @@ describe('Kith (ADR-070)', () => {
     expect(document.querySelector('st-campaign-card')).toBeNull()
   })
 
-  test('a Campaign whose Kith.town campaign cannot be read says so, and plays on', async () => {
-    await renderHub({ 'kith.table': { campaignId: 'hollow', table: null } })
-    expect(screen.getByText(/Kith.town may also be away just now/)).toBeTruthy()
-    expect(document.querySelector('st-campaign-card')).toBeNull()
+  test('a Campaign just made asks once more, by when Kith.town has set it up', async () => {
+    jest.useFakeTimers()
+    try {
+      await renderHub({ 'kith.table': { campaignId: null, table: null, why: 'setup' } })
+      expect(screen.getByText(/isn’t on Kith.town yet/)).toBeTruthy()
+      kithSide = { campaignId: 'hollow', table: HOLLOW }
+      await act(async () => {
+        jest.advanceTimersByTime(10_000)
+      })
+      expect(document.querySelector('st-campaign-card')).not.toBeNull()
+      expect(screen.queryByText(/isn’t on Kith.town yet/)).toBeNull()
+    } finally {
+      jest.useRealTimers()
+    }
   })
+
+  test.each([
+    [{ campaignId: null, why: 'setup' }, /isn’t on Kith.town/],
+    [{ campaignId: 'hollow', why: 'away' }, /isn’t answering just now/],
+    [{ campaignId: 'hollow', why: 'unseated' }, /isn’t showing you this Campaign/],
+    [
+      { campaignId: 'hollow', why: 'unseated', says: 'That campaign is full.' },
+      /That campaign is full\. The Campaign here plays on/
+    ]
+  ])(
+    'a Campaign with no Kith.town campaign to show says why, and plays on: %o',
+    async (side, words) => {
+      await renderHub({ 'kith.table': { ...side, table: null } as never })
+      expect(screen.getByText(words)).toBeTruthy()
+      expect(document.querySelector('st-campaign-card')).toBeNull()
+    }
+  )
 })
 
 describe('the tabs under the band (the Kith Framework family’s campaign layout)', () => {

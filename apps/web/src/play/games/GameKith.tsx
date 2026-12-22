@@ -37,6 +37,14 @@ function define(): Promise<unknown> {
   return import('kithtown/kith/ui/campaign-card').catch(() => undefined)
 }
 
+/** Why the section has no campaign to show, in Kith.town's words where it gave some. */
+function whyNot(side: Side, mediator: boolean): string {
+  if (side.why === 'setup') return playKithCopy('notOnKithYet')
+  if (side.why === 'away') return playKithCopy('kithAway')
+  if (side.says !== undefined) return `${side.says} ${playKithCopy('playsOn')}`
+  return playKithCopy(mediator ? 'notShownMediator' : 'notShownPlayer')
+}
+
 export function GameKith({
   gameId,
   mediator,
@@ -71,7 +79,7 @@ export function GameKith({
         <Text variant="hint">{playKithCopy('poweredByKith')}</Text>
       </SlabSection>
     )
-  const { campaignId, table } = side
+  const { table } = side
   // Hidden by the Mediator: nothing for players; the Mediator gets the way back.
   if (side.hidden === true) {
     if (!mediator) return null
@@ -107,7 +115,7 @@ export function GameKith({
     </>
   ) : (
     <SlabSection as="h2" id="kith-heading" title={playKithCopy('kith')} panel bodyStyle={HUB_BODY}>
-      {campaignId !== null && <Text variant="note">{playKithCopy('kithCantBeReached')}</Text>}
+      {side.why !== undefined && <Text variant="note">{whyNot(side, mediator)}</Text>}
       {side.off === true && <Text variant="note">{playKithCopy('offKith')}</Text>}
       {control}
       {powered}
