@@ -14,8 +14,8 @@
  *
  * - `build`: the site's one build. Its commit is `WORKERS_CI_COMMIT_SHA`. The
  *   changelog is `main`'s history (ADR-041), so a shallow clone is deepened first.
- * - `deploy` (`main`): the shared database's migrations, `wrangler deploy`,
- *   then the production smoke list. A failed smoke fails the build.
+ * - `deploy` (`main`): the shared database's migrations (with cf), `wrangler
+ *   deploy`, then the production smoke list. A failed smoke fails the build.
  * - `deploy-bot`: the bot's `wrangler deploy`, then its slash commands, with
  *   `DISCORD_TOKEN` (`SU_DISCORD_TOKEN` in 1Password).
  *
@@ -40,6 +40,25 @@ export type { Shell }
 const ROOT = resolve(import.meta.dir, '..')
 const BOT = join(ROOT, 'apps/discord-bot')
 
+/** The databases' ids in apps/web/wrangler.jsonc, production's and staging's: cf takes no names. */
+export const DATABASE_IDS: Readonly<Record<string, string>> = {
+  'su-shared': '10bc74c2-6953-42f3-875b-71dd62f54856',
+  'su-shared-staging': '22c65062-40d5-4af8-9c81-c3ab6a6132e1'
+}
+
+/**
+ * Applies the migrations one database has not had, with cf, which acts on the live one unless
+ * told `--local`. Forward only: the old Worker (and a rollback) runs on the new schema, and a
+ * merged file is never edited (the `migrations` gate holds both).
+ */
+function migrate(name: string, sh: Shell): void {
+  const id = DATABASE_IDS[name]
+  if (!id) throw new Error(`no database id for ${name}`)
+  sh.run(['bunx', 'cf', 'd1', 'migrations', 'apply', id, '--dir', 'migrations'], {
+    cwd: join(ROOT, 'apps/web')
+  })
+}
+
 /** The real one: processes run from the repo root. */
 export const SHELL: Shell = nodeShell(ROOT)
 
@@ -59,7 +78,7 @@ const PRESET = {
     database: {
       production: 'su-shared',
       staging: 'su-shared-staging',
-      migrate: (name: string, sh: Shell) => sh.run(['bun', 'tools/d1-migrate.ts', name])
+      migrate
     },
     staging: {
       worker: 'su-srd-staging',

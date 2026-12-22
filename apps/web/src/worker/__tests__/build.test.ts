@@ -89,7 +89,6 @@ describe('wrangler.jsonc agrees with the Worker', () => {
     )
     expect(builds).toContain("production: 'su-shared',")
     expect(builds).toContain("staging: 'su-shared-staging',")
-    expect(builds).toContain("sh.run(['bun', 'tools/d1-migrate.ts', name])")
   })
 
   it('sets one CSP for the whole app, connecting to its own origin', () => {

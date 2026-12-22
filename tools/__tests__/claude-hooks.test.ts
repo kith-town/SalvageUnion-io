@@ -151,7 +151,15 @@ describe('settings.json deny rules', () => {
     'Bash(*wrangler* d1 execute*)',
     'Bash(*wrangler*--remote*)',
     'Bash(*wrangler* rollback*)',
-    'Bash(*d1-migrate*)',
+    'Bash(cf *)',
+    'Bash(cloudflare *)',
+    'Bash(*bun* cf *)',
+    'Bash(*bun* cf@*)',
+    'Bash(*bun* cloudflare *)',
+    'Bash(*bun* cloudflare@*)',
+    'Bash(*.bin/cf*)',
+    'Bash(*.bin/cloudflare*)',
+    'Bash(*cf/bin/cf*)',
     'Bash(*environments.ts*--apply*)'
   ])('asks before %s', rule => {
     expect(ask).toContain(rule)

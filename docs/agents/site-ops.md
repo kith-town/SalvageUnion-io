@@ -31,18 +31,19 @@ bun run shot :game --signed-in --width phone # also :pilot, :mech, :crawler, app
 - **Pipe a secret in on stdin; never pass it as an argument.** Node's
   `execFileSync` embeds the whole command line in its error message, so a
   failure prints the secret even with output suppressed.
-- **Check presence by name, never by value**: `bunx wrangler secret list`
-  prints names only.
+- **Check presence by name, never by value**: `bunx cf workers secrets list
+  --worker su-srd` prints names only.
+- **Sign in first** with `bunx cf auth login`: `cf` doesn't use wrangler's
+  sign-in, and stores any stray space or line end piped to it.
 
 ## 1. Set up sign-in
 
 Sign-in runs on the su-srd Worker (`apps/web/src/worker/auth/`): Discord OAuth,
-accounts and sessions in D1 (`SHARED`: `su-shared`). Two Worker secrets, from
-`apps/web`:
+accounts and sessions in D1 (`SHARED`: `su-shared`). Two Worker secrets:
 
 ```bash
-bunx wrangler secret put DISCORD_CLIENT_ID       # op://Kith/susrd-discord-bot,
-bunx wrangler secret put DISCORD_CLIENT_SECRET   # the OAuth client, on stdin
+bunx cf workers secrets update DISCORD_CLIENT_ID --worker su-srd --type secret_text       # op://Kith/susrd-discord-bot,
+bunx cf workers secrets update DISCORD_CLIENT_SECRET --worker su-srd --type secret_text   # the OAuth client, on stdin
 ```
 
 The Discord application lists `<origin>/auth/callback` as a redirect for every
@@ -87,7 +88,7 @@ sign-in is broken until the Worker is updated. Have the command ready, then
 reset, copy, and run it back to back:
 
 ```bash
-pbpaste | tr -d '\n' | bunx wrangler secret put DISCORD_CLIENT_SECRET
+pbpaste | tr -d '[:space:]' | bunx cf workers secrets update DISCORD_CLIENT_SECRET --worker su-srd --type secret_text
 ```
 
 Guard on **length 32** before writing: if the copy silently failed, refusing
