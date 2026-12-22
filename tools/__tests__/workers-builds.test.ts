@@ -116,7 +116,7 @@ describe('the commands', () => {
     expect(ran()).toEqual([
       'bun tools/d1-migrate.ts su-shared',
       'bunx wrangler deploy',
-      'bash tools/smoke-production.sh'
+      'bash tools/smoke-production.sh --settle 30'
     ])
   })
 
