@@ -933,7 +933,7 @@ main [id] {
     display: none;
   }
 
-  body:has(.su-page-contents-menu) .su-footer > .su-chapter-foot {
+  body:has(.su-page-contents-menu):has(.su-page-jump[data-long]) .su-footer > .su-chapter-foot {
     padding-block-end: calc(var(--size-full) + var(--space-32));
   }
 }
@@ -941,9 +941,10 @@ main [id] {
 /* Below a desktop the page's foot leaves the floating buttons room: its last
    lines scroll clear of them (a button's height and its two gaps). The room
    is the band's own, so the foot still reaches the screen's bottom in ink,
-   never a strip of page ground under it (RR6-12). */
+   never a strip of page ground under it (RR6-12). Only a long page floats them
+   (`data-long`, `watchPageJump`): a short one would scroll for the room alone. */
 @media not (width >= 64rem) {
-  body:has(.su-page-jump) .su-footer > .su-chapter-foot {
+  body:has(.su-page-jump[data-long]) .su-footer > .su-chapter-foot {
     padding-block-end: calc(var(--size-full) + var(--space-32));
   }
 }

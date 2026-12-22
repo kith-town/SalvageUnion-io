@@ -64,11 +64,12 @@
   }
 }
 
-/* The results page keeps a screen's height for its list, which arrives after
+/* The results page holds a screen's height for its list until it arrives, after
    the first paint: under an empty page the footer was in view, and the list
-   then threw it off the screen (a layout shift of 0.08 to 0.27). A short
-   answer keeps the room too: giving it back would move the footer instead. */
-.su-search-results {
+   then threw it off the screen (a layout shift of 0.08 to 0.27). Once it has
+   answered the page is as tall as the answer: a short one never scrolls, at
+   the cost of its footer moving up once. */
+.su-search-results:has([data-standin], .su-pending) {
   min-height: 100svh;
 }
 
