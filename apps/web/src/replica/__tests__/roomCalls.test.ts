@@ -15,7 +15,7 @@ import {
   useGamesCall,
   useGamesQuery
 } from '../roomCalls'
-import { noteRoomChange } from '../roomChanges'
+import { noteRoomChange, subscribeRoomChanges } from '../roomChanges'
 import { RoomDeclined } from '../roomSocket'
 
 type Sent = { url: string; name: string; args: unknown }
@@ -26,7 +26,18 @@ let answer: (name: string) => { status?: number; body: unknown } = () => ({
   body: { ok: true, value: [] }
 })
 
-beforeEach(() => {
+/** Wait out a room change an earlier test or file left pending: it would send a read once more. */
+const settled = (): Promise<void> =>
+  new Promise(resolve => {
+    const stop = subscribeRoomChanges(() => {
+      stop()
+      resolve()
+    })
+    noteRoomChange()
+  })
+
+beforeEach(async () => {
+  await settled()
   sent = []
   forgetGamesAnswers()
   globalThis.fetch = (async (url: string, init: RequestInit) => {
