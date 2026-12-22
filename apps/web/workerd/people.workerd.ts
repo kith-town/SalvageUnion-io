@@ -6,22 +6,17 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { pilotFixture } from '../src/components/__tests__/fixtures'
 import { answerBot } from '../src/worker/botGateway'
 import type { GameRoomStub } from '../src/worker/roomStubs'
-import { accountRooms, rooms } from '../src/worker/roomStubs'
-import { deleteRoomAccount } from '../src/worker/shared/accountDeletion'
-import type { ArchiveBucket } from '../src/worker/shared/backups'
-import { backupKey, MOVE_RUN } from '../src/worker/shared/backups'
+import { rooms } from '../src/worker/roomStubs'
 import type { SharedDb } from '../src/worker/shared/db'
 import type { CallDeps } from '../src/worker/shared/gameCalls'
 import { gameCall } from '../src/worker/shared/gameCalls'
 import { provision, seat, seated } from '../src/worker/shared/kithSite'
-import { runOldRooms } from '../src/worker/shared/oldRooms'
 import { named } from '../src/worker/shared/people'
 
-/** People by their account ids over real rooms, and the rooms from before that cleared. */
+/** People by their account ids over real rooms. */
 
-const { SHARED, ARCHIVE, TEST_MIGRATIONS } = env as unknown as {
+const { SHARED, TEST_MIGRATIONS } = env as unknown as {
   SHARED: D1Database
-  ARCHIVE: ArchiveBucket
   TEST_MIGRATIONS: D1Migration[]
 }
 
@@ -36,7 +31,6 @@ const shelfOf = async (person: string): Promise<string[]> => {
 const MORGAN = { accountId: 'a-morgan', discordId: '111111111111111111' }
 /** Signs in with email: Kith's account is the only name anybody knows them by. */
 const TAM = { accountId: 'a-tam', discordId: 'account:0b0d3f7e-3c5e-4a52-9d6e-0a1b2c3d4e5f' }
-const SOL = { accountId: 'a-sol', discordId: '333333333333333333' }
 const RILEY = {
   discordId: '444444444444444444',
   name: 'Riley',
@@ -67,31 +61,6 @@ async function call<T = unknown>(who: Who, name: string, args: object): Promise<
 const pilot = (id: string) =>
   pilotFixture({ id, name: id, callsign: id, classRef: 'salvager' }) as never
 
-/** One pilot into `room`'s Shelf, `owner`'s. */
-async function shelve(room: string, owner: string, id: string): Promise<void> {
-  const home = account(room) as unknown as { accept(...args: unknown[]): Promise<void> }
-  await home.accept(
-    {
-      leaseId: `seed-${room}`,
-      from: { kind: 'game', gameId: 'g-old' },
-      unit: {
-        id,
-        kind: 'pilot',
-        ownerId: owner,
-        body: pilot(id),
-        headSeq: 0,
-        fieldSeqs: {},
-        publicRead: true
-      },
-      ops: [],
-      links: [],
-      seat: null
-    },
-    owner,
-    1
-  )
-}
-
 let gameId: string
 
 beforeAll(async () => {
@@ -102,14 +71,7 @@ beforeAll(async () => {
     ).bind(MORGAN.discordId),
     SHARED.prepare(
       "insert into accounts (account_id, central_id, name, created_at, updated_at) values ('a-tam', ?1, 'Tam', 1, 1)"
-    ).bind(`kith:${TAM.discordId.slice(8)}`),
-    SHARED.prepare(
-      "insert into accounts (account_id, discord_id, name, created_at, updated_at) values ('a-sol', ?1, 'Sol', 1, 1)"
-    ).bind(SOL.discordId),
-    SHARED.prepare('insert into person_ids (old_id, person_id) values (?1, ?2)').bind(
-      SOL.discordId,
-      SOL.accountId
-    )
+    ).bind(`kith:${TAM.discordId.slice(8)}`)
   ])
   gameId = (
     await provision(
@@ -172,48 +134,5 @@ describe('people named by their account id', () => {
     expect(bot).toMatchObject({ ok: true, user: { userId: 'a-morgan' }, games: [{ gameId }] })
     const bind = { discordId: MORGAN.discordId, channelId: '900', game: gameId }
     expect(await answerBot(db, 'bindChannel', bind)).toMatchObject({ ok: true })
-  })
-})
-
-describe('the rooms from before', () => {
-  const asked = async (run: 'check' | 'clear') => {
-    await SHARED.prepare('update person_move set moved = 1, run = ?1').bind(run).run()
-    return runOldRooms({ db, archive: ARCHIVE, rooms: accountRooms() })
-  }
-
-  it('are checked against the move’s backup, then emptied, the room now read untouched', async () => {
-    await shelve(SOL.discordId, SOL.discordId, 'p-sol')
-    await shelve(SOL.accountId, SOL.accountId, 'p-sol')
-    const refused = await asked('clear')
-    expect(refused?.problems).toEqual(['a-sol: has no backup from the move'])
-    expect(await shelfOf(SOL.discordId)).toEqual(['p-sol'])
-
-    const dump = await accountRooms().dump(SOL.discordId)
-    await ARCHIVE.put(backupKey(MOVE_RUN, 'account', SOL.discordId), JSON.stringify(dump), {
-      httpMetadata: { contentType: 'application/json' }
-    })
-    expect(await asked('check')).toMatchObject({ ok: true, counts: { matched: 1, cleared: 0 } })
-    expect(await shelfOf(SOL.discordId)).toEqual(['p-sol'])
-    expect(await asked('clear')).toMatchObject({ ok: true, counts: { matched: 1, cleared: 1 } })
-    expect(await shelfOf(SOL.discordId)).toEqual([])
-    expect(await shelfOf(SOL.accountId)).toEqual(['p-sol'])
-    expect(await asked('clear')).toMatchObject({ ok: true, counts: { alreadyEmpty: 1 } })
-  })
-
-  it('go with a deleted account', async () => {
-    const ash = { accountId: 'a-ash', discordId: '666666666666666666' }
-    await SHARED.batch([
-      SHARED.prepare(
-        "insert into accounts (account_id, discord_id, name, created_at, updated_at) values ('a-ash', ?1, 'Ash', 1, 1)"
-      ).bind(ash.discordId),
-      SHARED.prepare("insert into person_ids (old_id, person_id) values (?1, 'a-ash')").bind(
-        ash.discordId
-      )
-    ])
-    await shelve(ash.discordId, ash.discordId, 'p-ash')
-    expect(await deleteRoomAccount(named(ash), { db, game, account })).toBeNull()
-    expect(await shelfOf(ash.discordId)).toEqual([])
-    const left = await SHARED.prepare("select 1 from person_ids where person_id = 'a-ash'").first()
-    expect(left).toBeNull()
   })
 })

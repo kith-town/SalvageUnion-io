@@ -1,7 +1,7 @@
 import type { D1Migration } from 'cloudflare:test'
 import { applyD1Migrations, runDurableObjectAlarm } from 'cloudflare:test'
 import { env, exports as workerExports } from 'cloudflare:workers'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { pilotFixture } from '../src/components/__tests__/fixtures'
 import { handOff } from '../src/rooms/handoff'
 import type { GameRoomStub } from '../src/worker/roomStubs'
@@ -221,8 +221,10 @@ describe('the Campaign room’s socket', () => {
     const heard: { type: string; [key: string]: unknown }[] = []
     ws.addEventListener('message', e => heard.push(JSON.parse(String(e.data))))
     ws.accept()
-    const settle = () => new Promise(resolve => setTimeout(resolve, 50))
-    await settle()
+    /** Until the room has said it, however busy the machine. */
+    const hear = (type: string) =>
+      vi.waitFor(() => expect(heard.map(m => m.type)).toContain(type), { timeout: 5000 })
+    await hear('snapshot')
     expect(heard[0]).toMatchObject({
       type: 'snapshot',
       units: [{ appId: 'p1', gameId: 'g-socket' }]
@@ -230,7 +232,7 @@ describe('the Campaign room’s socket', () => {
 
     const op = motto('Up')
     ws.send(JSON.stringify({ type: 'ops', ops: [op] }))
-    await settle()
+    await hear('ack')
     expect(heard.slice(-3)).toMatchObject([
       { type: 'applied', unit: { appId: 'p1', headSeq: 1 } },
       { type: 'record', table: 'crew' },

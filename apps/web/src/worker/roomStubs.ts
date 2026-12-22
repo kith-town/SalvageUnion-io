@@ -10,7 +10,6 @@ import type { GameActAnswer, GameActArgs, GameActName, GameActResult } from '../
 import type { HomeAddress, UnitHome } from '../rooms/handoff'
 import type { AccountRoom, GameRoom } from './rooms'
 import type { BackupRooms, RoomKind } from './shared/backups'
-import type { OldRooms } from './shared/oldRooms'
 
 /** What the Game room asks of a player's account room: the handoff, and at a Game's end its list of Games. */
 type AccountHome = UnitHome & {
@@ -71,16 +70,6 @@ export function homeOf(address: HomeAddress): UnitHome {
 /** A player's account room, by the rooms' name for them (`./shared/people.ts`). */
 export function accountHome(userId: string): AccountHome {
   return rooms().AccountRoom.getByName(userId) as unknown as AccountHome
-}
-
-/** The account rooms by name, as clearing the ones from before the move reaches them. */
-export function accountRooms(): OldRooms {
-  const room = (name: string) =>
-    rooms().AccountRoom.getByName(name) as unknown as {
-      dump(): Promise<RoomDump>
-      retire(): Promise<void>
-    }
-  return { dump: name => room(name).dump(), retire: name => room(name).retire() }
 }
 
 /** Every room by kind and name, as the nightly backup and an admin's restore reach it. */
