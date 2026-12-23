@@ -110,12 +110,17 @@ export class GameSafety {
     })
   }
 
-  /** Lift the Stop Sign and resume play: whoever showed it, or the table runner. The presses it was, for Kith.town. */
-  liftStop(actor: string, at: number): readonly string[] {
+  /**
+   * Lift the Stop Sign and resume play: whoever showed it, or the table runner.
+   * With `shownAt`, only the one shown then: a newer one stays up. The presses
+   * it was, for Kith.town; none where nothing was lifted.
+   */
+  liftStop(actor: string, at: number, shownAt?: number): readonly string[] {
     return this.store.sql.transaction(() => {
       this.store.requireMember(actor)
       const row = this.row()
       if (row.state.at === null) return []
+      if (shownAt !== undefined && shownAt !== row.state.at) return []
       const lifted = liftStop(row.state, this.viewer(actor), row.state.at)
       if (lifted === null) {
         throw new RoomRefusal('Only whoever showed the Stop Sign, or the Mediator, can lift it')

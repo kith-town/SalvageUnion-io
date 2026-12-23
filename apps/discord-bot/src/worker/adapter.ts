@@ -391,6 +391,7 @@ export function makeExecuteInteraction(ctx: AdapterContext): CommandExecuteInter
     channelId: raw.channel_id ?? raw.channel?.id ?? null,
     channelName: raw.channel?.name ?? null,
     categoryId: raw.channel?.parent_id ?? null,
+    inThread: THREADS.includes(raw.channel?.type),
     guildId: raw.guild_id ?? null,
     manageChannels: manageChannelsOf(raw),
     // A payload without owners predates user installs: the bot was there.

@@ -59,9 +59,11 @@ export type CommandExecuteInteraction = {
   channelName: string | null
   /**
    * The category that channel sits in (`/su bind` binds the whole category,
-   * ADR-068 §6); null outside one, or when Discord sent no channel object.
+   * ADR-068 §6), or in a thread the channel it hangs off; null outside one, or when Discord sent no channel object.
    */
   categoryId: string | null
+  /** Whether it ran in a thread, whose `categoryId` is then a channel. */
+  inThread: boolean
   /** The server the command ran in; null in a DM. */
   guildId: string | null
   /**
@@ -110,6 +112,9 @@ export type CommandButtonInteraction = {
   /** The channel the button was pressed in, when Discord sent one. */
   channelId?: string | null
   reply(payload: ReplyPayload): Promise<unknown>
+  deferReply(options?: { flags?: MessageFlags.Ephemeral }): Promise<unknown>
+  editReply(payload: EditReplyPayload): Promise<unknown>
+  followUp(payload: ReplyPayload): Promise<unknown>
 }
 
 /** What `autocomplete` handlers read off an autocomplete interaction. */

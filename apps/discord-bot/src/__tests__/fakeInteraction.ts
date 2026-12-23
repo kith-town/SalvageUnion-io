@@ -63,6 +63,8 @@ export type FakeExecuteOptions = {
   manageChannels?: boolean | null
   /** The channel's category; none by default. */
   categoryId?: string | null
+  /** Whether it ran in a thread; false by default. */
+  inThread?: boolean
   /** The server; none (a DM) by default. */
   guildId?: string | null
   /** Whether the bot is installed where it ran; true by default. */
@@ -100,6 +102,7 @@ export function fakeExecute(options: FakeExecuteOptions = {}): FakeExecute {
     channelId: options.channelId === undefined ? 'channel-1' : options.channelId,
     channelName: options.channelName === undefined ? 'salvage-run' : options.channelName,
     categoryId: options.categoryId ?? null,
+    inThread: options.inThread ?? false,
     guildId: options.guildId ?? null,
     manageChannels: options.manageChannels ?? null,
     botPresent: options.botPresent ?? true,

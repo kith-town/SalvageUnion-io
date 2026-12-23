@@ -22,6 +22,7 @@ import type { CommandAutocompleteInteraction, CommandExecuteInteraction } from '
 import { lookupCommand } from './lookup'
 import { rollCommand } from './roll'
 import { sheetCommand } from './sheet'
+import { stopSignCommand } from './stopSign'
 
 export const suCommand = {
   data: new SlashCommandBuilder()
@@ -41,6 +42,8 @@ export const suCommand = {
     // Which channel Play's rolls post to: a Game's, or one person's solo play.
     .addSubcommand(sub => bindCommand.subcommand(sub))
     .addSubcommand(sub => unbindCommand.subcommand(sub))
+    // The Stop Sign, from Discord.
+    .addSubcommand(sub => stopSignCommand.subcommand(sub))
     // Suggest or report, filed as a GitHub issue (ADR-057).
     .addSubcommand(sub => feedbackCommand.subcommand(sub)),
 
@@ -60,6 +63,8 @@ export const suCommand = {
         return bindCommand.execute(interaction)
       case 'unbind':
         return unbindCommand.execute(interaction)
+      case 'stop-sign':
+        return stopSignCommand.execute(interaction)
       case 'feedback':
         return feedbackCommand.execute(interaction)
       default:
@@ -79,6 +84,8 @@ export const suCommand = {
         return sheetCommand.autocomplete(interaction)
       case 'bind':
         return bindCommand.autocomplete(interaction)
+      case 'stop-sign':
+        return stopSignCommand.autocomplete(interaction)
       default:
         await interaction.respond([])
     }

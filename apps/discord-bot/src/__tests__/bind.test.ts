@@ -37,6 +37,8 @@ function client(overrides: Partial<SiteClient>): SiteClient {
     usage: unexpected,
     feedback: unexpected,
     logRoll: unexpected,
+    showStop: unexpected,
+    liftStop: unexpected,
     ...overrides
   }
 }

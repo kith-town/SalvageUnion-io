@@ -415,6 +415,8 @@ describe('the table’s events', () => {
     expect(act(MEDIATOR, 'safety.liftStop', undefined as never, AT + 4)).toEqual([])
     act(PLAYER, 'safety.showStop', undefined as never, AT + 5)
     expect(act(MEDIATOR, 'safety.showStop', undefined as never, AT + 6)).toEqual([])
+    // An older one lifted, from a button in Discord: the one that is up stays.
+    expect(act(PLAYER, 'safety.liftStop', { shownAt: AT }, AT + 7)).toEqual([])
     expect(texts()).toEqual([
       'The Stop Sign is up. Play is paused.',
       'Med started the group session'
