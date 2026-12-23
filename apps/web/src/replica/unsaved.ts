@@ -18,6 +18,8 @@ let latest: WriteState | null = null
 let serial = 0
 let inFlight = 0
 let outboxUnkept = false
+/** Which signing in the writes belong to: `forgetUnsaved` starts another. */
+let turn = 0
 const listeners = new Set<() => void>()
 
 function changed(): void {
@@ -34,9 +36,11 @@ export function noteWrite<R>(run: Promise<R>): Promise<R> {
   inFlight += 1
   serial += 1
   const mine = serial
+  const from = turn
   latest = 'saving'
   changed()
   const settle = (state: WriteState) => {
+    if (from !== turn) return
     inFlight -= 1
     // A later write speaks for the tab now.
     if (mine === serial) latest = state
@@ -53,6 +57,18 @@ export function noteWrite<R>(run: Promise<R>): Promise<R> {
 export function holdOutboxUnkept(unkept: boolean): void {
   if (unkept === outboxUnkept) return
   outboxUnkept = unkept
+  changed()
+}
+
+/**
+ * Signed out, and this browser's copy gone: nobody is left to save anything for,
+ * so nothing asks before the page is left. A write still out settles unheard.
+ */
+export function forgetUnsaved(): void {
+  turn += 1
+  latest = null
+  inFlight = 0
+  outboxUnkept = false
   changed()
 }
 
@@ -117,9 +133,6 @@ export function guardLeaving(
 
 /** A unit test's reset. */
 export function resetUnsaved(): void {
-  latest = null
   serial = 0
-  inFlight = 0
-  outboxUnkept = false
-  changed()
+  forgetUnsaved()
 }

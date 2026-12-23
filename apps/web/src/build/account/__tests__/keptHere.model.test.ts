@@ -19,6 +19,8 @@ const { holdGames } = await import('../../../replica/myGames')
 const { noteWrite, resetUnsaved } = await import('../../../replica/unsaved')
 const { useUnits } = await import('../../../replica/units')
 
+const { deletesWaiting, holdDelete } = await import('../../shelves/heldDeletes.model')
+
 const unsaved = async (kept = keptHere()) =>
   (await Promise.all(kept.map(each => each.unsaved()))).flat()
 const editOffline = async () => {
@@ -152,4 +154,63 @@ test('a Campaign plan no save has landed is sent, and one that cannot be is name
   }
   for (const each of keptHere()) await each.clear()
   expect(Object.keys(localStorage)).toEqual(['su:plans-forgotten'])
+})
+
+test('a pattern deleted a moment ago, its Undo still up, is deleted before the session ends', async () => {
+  const written: string[] = []
+  holdDelete(
+    ['a', 'b'],
+    'Deleted',
+    async id => void written.push(id),
+    () => 'Not deleted'
+  )
+  expect(await unsaved()).toHaveLength(1)
+  for (const each of keptHere()) await each.send?.()
+  expect(written).toEqual(['a', 'b'])
+  expect(deletesWaiting()).toBe(0)
+  expect(await unsaved()).toEqual([])
+})
+
+test('a pattern’s delete refused, or slow, as signing out sends it is named', async () => {
+  let answer: (error: Error) => void = () => undefined
+  const slow = () => new Promise<void>((_, reject) => (answer = reject))
+  holdDelete(['a'], 'Deleted', slow, () => 'Not deleted')
+  const sent = Promise.all(keptHere().map(each => each.send?.()))
+  expect(await unsaved()).toHaveLength(1)
+  answer(new Error('refused'))
+  await sent
+  expect(await unsaved()).toHaveLength(1)
+  // Asked again with nothing held any more, it is not named for ever.
+  await Promise.all(keptHere().map(each => each.send?.()))
+  expect(await unsaved()).toEqual([])
+})
+
+test('sent once: signing out waits for a delete already on its way', async () => {
+  let land: () => void = () => undefined
+  const asked: string[] = []
+  const slow = (id: string) => {
+    asked.push(id)
+    return new Promise<void>(resolve => (land = resolve))
+  }
+  holdDelete(['a'], 'Deleted', slow, () => 'Not deleted')
+  void Promise.all(keptHere().map(each => each.send?.()))
+  const sent = Promise.all(keptHere().map(each => each.send?.()))
+  land()
+  await sent
+  expect(asked).toEqual(['a'])
+  expect(await unsaved()).toEqual([])
+})
+
+test('with the account gone, a held delete is let go, never written', async () => {
+  const written: string[] = []
+  holdDelete(
+    ['a'],
+    'Deleted',
+    async id => void written.push(id),
+    () => 'Not deleted'
+  )
+  for (const each of keptForNobody()) await each.clear()
+  await new Promise(done => setTimeout(done, 20))
+  expect(written).toEqual([])
+  expect(deletesWaiting()).toBe(0)
 })

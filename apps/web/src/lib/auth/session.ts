@@ -145,6 +145,19 @@ export function useSession(): AuthState {
   )
 }
 
+/** Whether anyone is signed in, for code outside the tree, once the Worker has said. */
+export function signedIn(): Promise<boolean> {
+  return new Promise(resolve => {
+    const stop = subscribe(() => heard())
+    const heard = () => {
+      if (state.isLoading) return
+      stop()
+      resolve(state.isAuthenticated)
+    }
+    heard()
+  })
+}
+
 /** Whether the first answer is still owed because the Worker is out of reach. */
 export function useSessionUnreachable(): boolean {
   return useSyncExternalStore(

@@ -4,7 +4,14 @@
  */
 
 import { beforeEach, describe, expect, test } from 'bun:test'
-import { guardLeaving, hasUnsaved, holdOutboxUnkept, noteWrite, resetUnsaved } from '../unsaved'
+import {
+  forgetUnsaved,
+  guardLeaving,
+  hasUnsaved,
+  holdOutboxUnkept,
+  noteWrite,
+  resetUnsaved
+} from '../unsaved'
 
 beforeEach(resetUnsaved)
 
@@ -23,6 +30,22 @@ function fakeWindow() {
 }
 
 describe('guardLeaving', () => {
+  test('asks nothing once signed out, and an old write landing does not hide a new one', async () => {
+    const win = fakeWindow()
+    const stop = guardLeaving(win as never)
+    let land: () => void = () => undefined
+    const old = noteWrite(new Promise<void>(resolve => (land = resolve)))
+    holdOutboxUnkept(true)
+    forgetUnsaved()
+    expect(win.held.size).toBe(0)
+    void noteWrite(new Promise<void>(() => undefined))
+    land()
+    await old
+    expect(hasUnsaved()).toBe(true)
+    expect(win.held.size).toBe(1)
+    stop()
+  })
+
   test('asks only while a write is on its way, and stands down once it lands', async () => {
     const win = fakeWindow()
     const stop = guardLeaving(win as never)

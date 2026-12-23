@@ -18,6 +18,7 @@ import { dropFromDevice } from '../../replica/persist'
 import { forgetPlans, plansWaiting, sendPlansWaiting } from '../../replica/planDesk'
 import { row } from '../../replica/replica'
 import { writesInFlight, writesSettled } from '../../replica/unsaved'
+import { deletesWaiting, dropHeldDeletes, writeHeldDeletes } from '../shelves/heldDeletes.model'
 
 /** A unit by its own name, or its kind while it has none. */
 export function unitName({ unit, id }: Awaited<ReturnType<typeof waitingUnits>>[number]): string {
@@ -71,6 +72,13 @@ const plans: KeptHere = {
   clear: forgetPlans
 }
 
+/** Patterns deleted whose notice still offers Undo: written now, while there is a session to. */
+const deletes: KeptHere = {
+  unsaved: () => (deletesWaiting() > 0 ? [buildAccountCopy('changeOnItsWay')] : []),
+  send: writeHeldDeletes,
+  clear: dropHeldDeletes
+}
+
 /** Who the SRD's bar shows, and the Game the home names. */
 const hint: KeptHere = {
   unsaved: () => [],
@@ -78,7 +86,7 @@ const hint: KeptHere = {
 }
 
 /** What one sign-out looks at, sends and clears; fresh for each. */
-export const keptHere = (): readonly KeptHere[] => [units(), plans, drafts, hint]
+export const keptHere = (): readonly KeptHere[] => [deletes, units(), plans, drafts, hint]
 
 /** The same with nothing to ask about: the account they would be saved to is gone. */
 export const keptForNobody = (): readonly KeptHere[] =>

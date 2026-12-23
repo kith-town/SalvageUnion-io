@@ -5,4 +5,6 @@
  * rides in this chunk, not in the script every page loads.
  */
 
-export const drawSignInNotice = () => import('./signInNoticeDrawn').then(m => m.drawSignInNotice())
+/** `restored`: Back brought the page as it was (`signOutNotice.ts`). */
+export const drawSignInNotice = (restored = false) =>
+  import('./signInNoticeDrawn').then(m => m.drawSignInNotice(document, restored))
