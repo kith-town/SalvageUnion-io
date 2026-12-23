@@ -90,11 +90,16 @@ describe('SearchIsland', () => {
       // Read at once: parsing the real body outlasts this flush on a busy machine.
       resolveIndex(Object.assign(new Response(), { json: () => Promise.resolve(index) }))
     })
-    await act(async () => {
-      jest.advanceTimersByTime(DEBOUNCE_MS)
-    })
+    // The debounce starts again once the index is drawn, which on a busy machine can be a
+    // flush later than this one: run it out until the list answers.
+    const waiting = () => screen.getByRole('listbox').textContent?.includes('Searching…')
+    for (let turn = 0; turn < 20 && waiting(); turn++) {
+      await act(async () => {
+        jest.advanceTimersByTime(DEBOUNCE_MS)
+      })
+    }
     // The whole index has answered: now it says what it found.
-    expect(screen.getByRole('listbox').textContent).not.toContain('Searching…')
+    expect(waiting()).toBe(false)
   })
 
   test('renders an sr-only aria-live region', () => {

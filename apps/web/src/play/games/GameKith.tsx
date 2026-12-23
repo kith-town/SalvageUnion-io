@@ -171,6 +171,12 @@ function KithHide({
   )
 }
 
+/** Clear of what sticks to the window's top. */
+const IN_VIEW = { scrollMarginBlock: '6rem' } satisfies CSSProperties
+
+/** Brings a message into view as it is drawn: a reader scrolled to the answer buttons is past it. */
+const intoView = (message: HTMLElement | null) => message?.scrollIntoView({ block: 'nearest' })
+
 /** The kit's Kith section for this Game's table; an answer goes to Kith.town through the Game. */
 function KithSection({
   gameId,
@@ -213,8 +219,13 @@ function KithSection({
       <h2 id="kith-heading" className="su-sr-only">
         {playKithCopy('kith')}
       </h2>
+      {/* Over the card: under it, a long recap would put this off the screen from the buttons. */}
+      {answer.error && (
+        <div ref={intoView} style={IN_VIEW}>
+          <FieldError>{answer.error}</FieldError>
+        </div>
+      )}
       <CampaignCard variant="member" campaign={memberCampaign(table)} onStAnswer={onStAnswer} />
-      <FieldError>{answer.error}</FieldError>
     </section>
   )
 }
