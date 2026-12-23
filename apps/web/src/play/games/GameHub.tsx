@@ -64,7 +64,7 @@ import { ProposalsSent } from './ProposalsSent'
 import { TheGame } from './TheGame'
 import type { KithSide } from './useKithSide'
 import { useKithSide } from './useKithSide'
-import { useNextSession } from './useNextSession'
+import { kithDayOf, useNextSession } from './useNextSession'
 
 type Game = NonNullable<GameCallResult<'games.get'>>
 
@@ -105,7 +105,15 @@ function GameUnread() {
 }
 
 /** The side half's boxes: the table's people, the invite, and the reader's own old notes. */
-function GameSide({ game, onDelete }: { game: Game; onDelete: () => void }) {
+function GameSide({
+  game,
+  kithDay,
+  onDelete
+}: {
+  game: Game
+  kithDay: string | undefined
+  onDelete: () => void
+}) {
   const gameId = game._id
   // Probed rather than required: component tests render the page without a
   // RouterProvider, and `AppLink` degrades the same way.
@@ -120,6 +128,7 @@ function GameSide({ game, onDelete }: { game: Game; onDelete: () => void }) {
         viewerId={viewerId}
         mediates={game.mediator}
         game={game}
+        kithDay={kithDay}
         onDelete={onDelete}
         onLinkReset={() => setLinkResets(n => n + 1)}
         onLeft={() => {
@@ -149,14 +158,16 @@ function GameSide({ game, onDelete }: { game: Game; onDelete: () => void }) {
 function GameSections({
   game,
   tab,
-  kith
+  kith,
+  kithDay
 }: {
   game: Game
   tab: GameTab
+  kithDay: string | undefined
   kith: readonly [KithSide | null | undefined, (side: KithSide | null | undefined) => void]
 }) {
   const gameId = game._id
-  const plans = useNextSession(game)
+  const plans = useNextSession(game, kithDay)
   const crew = (
     <GameRoster
       gameId={gameId}
@@ -218,6 +229,8 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   // Read on every tab, shown on its own: a seated player's Kith seat is kept wherever they land.
   const kith = useKithSide(game ? gameId : null)
+  // The one next session this page names, in the side box and in the recap.
+  const kithDay = kithDayOf(kith[0])
   useTabTitle(game ? areaTitle(PRODUCT.play, `${game.name} · ${routesCopy('game')}`) : null)
   // The home's welcome-back strip names the Game last opened (`accountHint`).
   const gameName = game?.name
@@ -269,7 +282,7 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
       side={
         game && (
           <Together>
-            <GameSide game={game} onDelete={() => setConfirmingDelete(true)} />
+            <GameSide game={game} kithDay={kithDay} onDelete={() => setConfirmingDelete(true)} />
           </Together>
         )
       }
@@ -301,7 +314,7 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
         ) : game === null ? (
           <NotInGame />
         ) : (
-          <GameSections game={game} tab={tab} kith={kith} />
+          <GameSections game={game} tab={tab} kith={kith} kithDay={kithDay} />
         )}
       </Together>
       <DeleteGameDialog
