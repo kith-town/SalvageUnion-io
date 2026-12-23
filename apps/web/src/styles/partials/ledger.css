@@ -505,6 +505,27 @@
   }
 }
 
+/* In a page's half (`SplitFrame`) up to 80rem its cells sit as close, and the
+   quiet line gives way. */
+@media (width >= 64rem) and (not (width >= 80rem)) {
+  .su-halves__page .su-ledger__table[data-dense] :is(th, td) {
+    padding-inline: var(--space-2);
+  }
+
+  .su-halves__page .su-ledger__table[data-dense] :is(th, td)[data-kind='quiet'] {
+    display: none;
+  }
+
+  .su-halves__page .su-ledger__table[data-dense] tbody th {
+    white-space: normal;
+    width: auto;
+  }
+
+  .su-halves__page .su-ledger__table[data-dense] tbody [data-kind='text'] {
+    white-space: normal;
+  }
+}
+
 /* A build's Scrap breaks between its Tech Levels, never inside one (r6 E4). */
 .su-ledger__table td .su-scrap-split {
   white-space: normal;
@@ -803,6 +824,15 @@
   }
 }
 
+/* A shelf in a page's side half is as narrow as a phone's. */
+@container not (width >= 24rem) {
+  /* design-tokens-ignore(raw-breakpoint): the trailing cell's own fit, not a page's */
+  .su-shelf-ledger .su-ledger__trailing-line {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
 /* The narrowest phones (and a desktop zoomed to 400%): the shelf's word column
    goes, so every line's door, its ⋯ and the make stay in reach. */
 @media not (width >= 22.5625rem) {
@@ -868,6 +898,14 @@
     .su-shelf-ledger .su-ledger__table:has([data-spare]) tr > [data-kind='trailing']:last-child {
       padding-right: var(--space-4);
     }
+  }
+}
+
+/* In a page's half on a tablet (`SplitPage`), a shelf of many figures keeps what a phone keeps. */
+@container not (width >= 38rem) {
+  /* design-tokens-ignore(raw-breakpoint): the columns' own fit, not a page's */
+  .su-shelf-ledger .su-ledger__table:has([data-spare]) :is(th, td):not(:first-child, [data-phone]) {
+    display: none;
   }
 }
 

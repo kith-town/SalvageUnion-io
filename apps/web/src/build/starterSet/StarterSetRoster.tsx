@@ -21,10 +21,9 @@
  */
 
 import type { CSSProperties } from 'react'
-import { PageShell } from '../../components/app'
-import { ChapterBand, Slab, Text, tokens } from '../../components/index'
+import { SplitPage } from '../../components/app'
+import { Slab, Text, tokens } from '../../components/index'
 import { useConfirm } from '../../components/shared/useConfirm'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import {
   QUICKSTART_BOOK,
   STARTER_SET_ADVENTURE,
@@ -33,7 +32,6 @@ import {
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { useSync } from '../../replica/syncContext'
 import { showsSignedOutView } from '../account/signedOutView.model'
-import { RailActs } from '../sheet/RailActs'
 import { CopyCrew } from './CopyCrew'
 import { StarterAside } from './StarterAside'
 import { StarterCrewLedger } from './StarterCrewLedger'
@@ -111,29 +109,15 @@ export function StarterSetRoster({ headingLevel = 'h2', copy }: StarterSetRoster
   if (headingLevel === 'h2') return body
   // Its own page sits on the page measure (ruleset §1.10), band and body alike.
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      band={
-        <ChapterBand
-          tone="build"
-          measure={PAGE_MEASURE}
-          // The page's act rides the area rail.
-          corner={
-            <RailActs>
-              <CopyCrew confirm={confirm} />
-            </RailActs>
-          }
-        >
-          {buildStarterSetCopy('starterSet2')}
-        </ChapterBand>
-      }
+    <SplitPage
+      tone="build"
+      name={buildStarterSetCopy('starterSet2')}
+      sideLabel={buildStarterSetCopy('fromCrewToTable')}
+      // The way to the table and the book, beside the crews.
+      side={<StarterAside signedIn={status === 'live'} />}
+      acts={<CopyCrew confirm={confirm} />}
     >
-      {/* The crews stand in the page's main track, as a Reference Page's do,
-          the way to the table and the book in the side track beside them. */}
-      <div className="su-starter-tracks">
-        <div className="su-main-track">{body}</div>
-        <StarterAside signedIn={status === 'live'} />
-      </div>
-    </PageShell>
+      {body}
+    </SplitPage>
   )
 }

@@ -94,6 +94,8 @@ type CardPageProps = {
   aside?: ReactNode
   /** `leadExtraContent`: the Page's first block, before the art in the markup. */
   lead?: ReactNode
+  /** `mainLeadExtraContent`: the main track's first block, after the chassis ability. */
+  mainLead?: ReactNode
   /** `afterExtraContent`. */
   after: ReactNode
   sectionAs?: ElementType
@@ -124,6 +126,7 @@ export function CardPage({
   actionSeal,
   patterns,
   lead,
+  mainLead,
   after,
   aside,
   sectionAs,
@@ -290,9 +293,8 @@ export function CardPage({
           </SlabSection>
         )
       })
-    // A Page with no art (a system, a module, an
-    // ability) keeps its stats in the side track; a Page with art keeps them
-    // first in the main one.
+    // The numbers lead the side track of every Page, the art under them, as they
+    // do a sheet's side half.
     const stats = line.length > 0 && (
       <ul
         className="su-grid su-stat-column su-manual__stats"
@@ -338,7 +340,6 @@ export function CardPage({
         })}
       </ul>
     )
-    const statsAside = !hero && line.length > 0
     // A Page with art keeps its actions in the main track, under the art's
     // column. One without holds them in the side track, beside its words; a
     // Page that is mostly actions splits them between the two (`splitActions`).
@@ -360,20 +361,22 @@ export function CardPage({
     // What stands under the art (`aside`) is a side track of its own, after
     // the main track in the markup: a phone draws it last, so the markup
     // reads in the order every width shows it (WCAG 1.3.2).
-    const side = !!hero || statsAside || split.side.length > 0
+    const side = !!hero || !!stats || split.side.length > 0
     // A denizen the table fights (it carries actions and no Tech Level: a
     // Bio-Titan, an NPC) is opened for its actions: on a phone its art is a
     // short banner and the actions come before its words (`manual-page.css`).
     const fought =
       !!hero && split.main.length > 0 && 'actions' in entity && !('techLevel' in entity)
     // A Page with art and an ability (a chassis) leads with both: the stats,
-    // the ability, then the art, a short band on a phone. The side track
-    // follows the main one in the markup, so Tab reads what the eye does.
+    // the ability, then the art, a short band on a phone. The art is a side
+    // track of its own after the main one in the markup, so Tab reads what a
+    // phone draws.
     const led = !!hero && !!ability
+    const art = hero && <div className="su-manual__art">{hero}</div>
     const sideTrack = side && (
       <div className="su-manual__side">
-        {hero && <div className="su-manual__art">{hero}</div>}
-        {statsAside && stats}
+        {stats}
+        {!led && art}
         {!led && ability}
         {actionsSection(
           split.side,
@@ -390,13 +393,13 @@ export function CardPage({
         )}
       >
         {lead && <div className="su-manual__lead">{lead}</div>}
-        {!led && sideTrack}
+        {sideTrack}
         {/* The main track, always beside a side
             track (empty or not), so every Page's blocks share one width. */}
         <div className="su-manual__main">
           {loreOnly && !led && words}
-          {!statsAside && stats}
           {led && ability}
+          {mainLead && <div className="su-manual__main-lead">{mainLead}</div>}
           {loreOnly && led && words}
           {opening && <div className="su-entity-page__opening">{opening}</div>}
           {!loreOnly && words}
@@ -423,10 +426,17 @@ export function CardPage({
           />
           {after && <div className="su-manual__after">{after}</div>}
         </div>
-        {led && sideTrack}
-        {aside && (
-          <div className="su-manual__side su-manual__side--after">
-            <div className="su-manual__aside">{aside}</div>
+        {(led || aside) && (
+          // One track, so the page has two side boxes at most and what follows
+          // the main track never waits for a third (`split-frame.css`).
+          <div
+            className={cn(
+              'su-manual__side',
+              led ? 'su-manual__side--art' : 'su-manual__side--after'
+            )}
+          >
+            {led && art}
+            {aside && <div className="su-manual__aside">{aside}</div>}
           </div>
         )}
       </div>

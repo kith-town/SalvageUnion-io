@@ -23,6 +23,7 @@ export const buildShelvesCopy = messages({
   noUnassignedMechs: 'Every Mech of yours has its Pilot.',
   youMediate: 'You mediate',
   starterCrews: 'Starter crews',
+  patternsAndStarterCrews: 'Patterns and Starter crews',
   starterCrewsLead:
     'New to the game? Try the Quickstart crew of the {book} first; the Starter Set crew plays {adventure}. Both by {publisher}: open any sheet to read it, then make a copy to play it.',
   game: 'Campaign',

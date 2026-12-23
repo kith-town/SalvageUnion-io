@@ -85,6 +85,13 @@
   gap: var(--space-8);
 }
 
+/* The cost box is its chips' height (R12), as in the band's fill (`chapter-band.css`). */
+.su-halves__facts .su-entity-stamps .su-cost,
+.su-halves__head[data-ground='ink'] .su-entity-stamps .su-cost-edge {
+  box-sizing: border-box;
+  height: var(--size-compact);
+}
+
 .su-entity-stamps > .su-chip-lane > *,
 .su-entity-stamps > .su-chip-lane > st-button > * {
   flex: 0 1 auto;

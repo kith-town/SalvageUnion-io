@@ -22,11 +22,10 @@ import { cockpitPath } from 'game-domain/entityKinds'
 import { PRODUCT } from 'game-domain/product'
 import type { ReactNode } from 'react'
 import { assetUrl } from 'salvageunion-reference'
-import { FrontPitch, PageShell, StartHere } from '../../components/app'
-import { Button, ChapterBand } from '../../components/index'
+import { FrontPitch, SplitPage, StartHere } from '../../components/app'
+import { Button } from '../../components/index'
 import { Tagline } from '../../components/Tagline'
 import { appPath } from '../../lib/appBase'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { STARTER_ROSTERS } from '../../lib/starterSet/starterTemplates'
 import { wizardDrafts } from '../../lib/wizard/draftSummary'
 import { rosterCopy } from '../../messages/build-roster'
@@ -81,45 +80,42 @@ type FrontDoorProps = {
 export function FrontDoor({ area, steps, lead }: FrontDoorProps) {
   const door = AREAS[area]
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      band={
-        <ChapterBand
-          tone={area}
-          art={assetUrl(door.art)}
-          measure={PAGE_MEASURE}
-          asideAt="notch"
-          aside={<Tagline />}
-        >
-          {door.name}
-        </ChapterBand>
+    <SplitPage
+      tone={area}
+      name={door.name}
+      art={assetUrl(door.art)}
+      sideLabel={door.name}
+      facts={
+        <>
+          <FrontPitch
+            value={door.pitch.value}
+            actions={
+              <>
+                <SignInControl size="full" redirectTo={door.signInTo} />
+                {door.trial !== null && (
+                  <Button href={cockpitPath(door.trial)} variant="default" size="full">
+                    {playTrialCopy('tryARound')}
+                  </Button>
+                )}
+                {door.meetCrew && (
+                  <Button href={`#${door.starterId}`} variant="default" size="full">
+                    {rosterCopy('meetTheStarterCrew')}
+                  </Button>
+                )}
+              </>
+            }
+            note={door.pitch.note}
+          >
+            {door.pitch.lede}
+          </FrontPitch>
+          <Tagline />
+        </>
       }
     >
       {lead}
-      <FrontPitch
-        value={door.pitch.value}
-        actions={
-          <>
-            <SignInControl size="full" redirectTo={door.signInTo} />
-            {door.trial !== null && (
-              <Button href={cockpitPath(door.trial)} variant="default" size="full">
-                {playTrialCopy('tryARound')}
-              </Button>
-            )}
-            {door.meetCrew && (
-              <Button href={`#${door.starterId}`} variant="default" size="full">
-                {rosterCopy('meetTheStarterCrew')}
-              </Button>
-            )}
-          </>
-        }
-        note={door.pitch.note}
-      >
-        {door.pitch.lede}
-      </FrontPitch>
       {steps}
       <StarterSetCrew id={door.starterId} note={door.starterNote} />
-    </PageShell>
+    </SplitPage>
   )
 }
 

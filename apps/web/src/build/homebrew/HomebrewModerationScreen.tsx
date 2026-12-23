@@ -1,6 +1,5 @@
-import { PageShell } from '../../components/app'
-import { ChapterBand, Text } from '../../components/index'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
+import { SplitPage } from '../../components/app'
+import { Text } from '../../components/index'
 import { useHomebrewModeration } from '../../lib/sharing/reads'
 import { buildHomebrewCopy } from '../../messages/build-homebrew'
 import { HomebrewModeration } from './HomebrewModeration'
@@ -8,17 +7,15 @@ import { HomebrewModeration } from './HomebrewModeration'
 export function HomebrewModerationScreen() {
   const queue = useHomebrewModeration()
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      band={
-        <ChapterBand tone="mech" userMade measure={PAGE_MEASURE}>
-          {buildHomebrewCopy('moderationTitle')}
-        </ChapterBand>
-      }
+    <SplitPage
+      tone="mech"
+      userMade
+      name={buildHomebrewCopy('moderationTitle')}
+      sideLabel={buildHomebrewCopy('moderationTitle')}
+      facts={<p className="su-split-page__lede">{buildHomebrewCopy('moderationLede')}</p>}
     >
-      <Text variant="hint">{buildHomebrewCopy('moderationLede')}</Text>
       {queue === null && <Text>{buildHomebrewCopy('adminsOnly')}</Text>}
       {queue && <HomebrewModeration queue={queue} />}
-    </PageShell>
+    </SplitPage>
   )
 }

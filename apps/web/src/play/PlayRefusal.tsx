@@ -17,8 +17,8 @@ import { PRODUCT } from 'game-domain/product'
 import type { CSSProperties, ReactNode } from 'react'
 import { useEffect } from 'react'
 import { SignInControl } from '../build/account/SignInControl'
-import { PageShell } from '../components/app'
-import { Button, ChapterBand, Text, TitledBox, tokens } from '../components/index'
+import { SplitPage } from '../components/app'
+import { Button, Text, TitledBox, tokens } from '../components/index'
 import { pageShowsBar } from '../shell/unionSlots'
 
 /** The prompt's panel: the not-found panel's measure, on the page's gutters. */
@@ -60,8 +60,7 @@ export function PlayRefusal({
   // No Play bar here, so the site's header is the way out (r8 C6, LG8-12).
   useEffect(() => pageShowsBar.hold(), [])
   return (
-    <PageShell>
-      <ChapterBand tone={area}>{PRODUCT[area]}</ChapterBand>
+    <SplitPage tone={area} name={PRODUCT[area]} sideLabel={PRODUCT[area]}>
       {/* What is missing, as a titled panel with its own padding, never flush
           on the column's edge (the signed-out and refused screens alike). */}
       <div style={PANEL}>
@@ -82,6 +81,6 @@ export function PlayRefusal({
         </TitledBox>
       </div>
       {children}
-    </PageShell>
+    </SplitPage>
   )
 }

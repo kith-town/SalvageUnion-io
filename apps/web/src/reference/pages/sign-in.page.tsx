@@ -8,8 +8,7 @@
  */
 
 import type { SignInView } from 'kithtown/kith/ui/react/sign-in'
-import { Box, ChapterBand } from '../../components/index'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
+import { Box, SplitFrame } from '../../components/index'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
 import { Island } from '../../runtime/Island'
@@ -23,17 +22,14 @@ function pageFor(view: SignInView, title: string): () => PageResult {
       noindex: true
     },
     children: (
-      <div className="su-front">
-        <ChapterBand tone="ink" measure={PAGE_MEASURE}>
-          {title}
-        </ChapterBand>
-        <div className="su-page-body su-sign-in">
+      <SplitFrame name={title} tone="ink">
+        <div className="su-sign-in">
           <Box frameColor="var(--color-ink)">
             <Island name="SignInIsland" client="only" props={{ view }} />
           </Box>
           <p className="su-sign-in__note">{pagesCopy('signInNote')}</p>
         </div>
-      </div>
+      </SplitFrame>
     )
   })
 }

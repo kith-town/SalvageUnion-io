@@ -11,11 +11,11 @@
 import type { RefChassis, RefEntity } from 'salvageunion-reference'
 import { nameToSlug, SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { computeMechCapacity } from 'salvageunion-reference/rules'
-import { RuleBreakMark } from '../components/app'
-import type { LedgerColumn, LedgerRow } from '../components/index'
-import { Ledger, Stat } from '../components/index'
 import { mechScrap, scrapSplit } from '../lib/rules/mechScrap'
-import { pagesCopy } from '../messages/reference-pages'
+import { referenceEntityCopy } from '../messages/components-reference-entity'
+import { RuleBreakMark } from './atoms/RuleBreakMark'
+import type { LedgerColumn, LedgerRow } from './index'
+import { Ledger, Stat } from './index'
 
 type PatternPart = { name: string; count?: number | undefined }
 type MechPatternLike = {
@@ -25,26 +25,36 @@ type MechPatternLike = {
 }
 
 const COLUMNS: LedgerColumn[] = [
-  { key: 'rng', label: pagesCopy('rng'), title: pagesCopy('range'), kind: 'text' },
-  { key: 'dmg', label: pagesCopy('dmg'), title: pagesCopy('damage'), kind: 'text' },
+  {
+    key: 'rng',
+    label: referenceEntityCopy('rng'),
+    title: referenceEntityCopy('range'),
+    kind: 'text'
+  },
+  {
+    key: 'dmg',
+    label: referenceEntityCopy('dmg'),
+    title: referenceEntityCopy('damage'),
+    kind: 'text'
+  },
   {
     key: 'sys',
-    label: pagesCopy('sys'),
-    title: pagesCopy('systemSlots'),
+    label: referenceEntityCopy('sys'),
+    title: referenceEntityCopy('systemSlots'),
     kind: 'figure',
     phone: true
   },
   {
     key: 'mod',
-    label: pagesCopy('mod'),
-    title: pagesCopy('moduleSlots'),
+    label: referenceEntityCopy('mod'),
+    title: referenceEntityCopy('moduleSlots'),
     kind: 'figure',
     phone: true
   },
   {
     key: 'scrap',
-    label: pagesCopy('scrap'),
-    title: pagesCopy('salvageValue'),
+    label: referenceEntityCopy('scrap'),
+    title: referenceEntityCopy('salvageValue'),
     kind: 'figure',
     phone: true
   }
@@ -76,15 +86,15 @@ function partRow(
     under:
       range || damage ? (
         <span className="su-loadout-reach">
-          {range && <Stat label={pagesCopy('rng')} value={range} size="mini" />}
-          {damage && <Stat label={pagesCopy('dmg')} value={damage} size="mini" />}
+          {range && <Stat label={referenceEntityCopy('rng')} value={range} size="mini" />}
+          {damage && <Stat label={referenceEntityCopy('dmg')} value={damage} size="mini" />}
         </span>
       ) : undefined,
     cells: [range, damage, column === 'sys' ? slots : '', column === 'mod' ? slots : '', scrap]
   }
 }
 
-export function PatternLoadout({
+export function LoadoutLedger({
   chassis,
   pattern
 }: {
@@ -127,9 +137,9 @@ export function PatternLoadout({
   ]
   return (
     <Ledger
-      label={pagesCopy('loadoutOf', { name: pattern.name })}
+      label={referenceEntityCopy('loadoutOf', { name: pattern.name })}
       tone="mech"
-      nameLabel={pagesCopy('loadout')}
+      nameLabel={referenceEntityCopy('loadout')}
       columns={COLUMNS}
       rows={rows}
       total={{
@@ -138,16 +148,16 @@ export function PatternLoadout({
           capacity.asPrinted &&
           (capacity.systemSlotsUsed > capacity.systemSlotsMax ||
             capacity.moduleSlotsUsed > capacity.moduleSlotsMax)
-            ? pagesCopy('totalAsPrinted')
-            : pagesCopy('total'),
+            ? referenceEntityCopy('totalAsPrinted')
+            : referenceEntityCopy('total'),
         cells: [
           '',
           '',
           slots(capacity.systemSlotsUsed, capacity.systemSlotsMax),
           slots(capacity.moduleSlotsUsed, capacity.moduleSlotsMax),
           // By Tech Level, as it is paid (r4 E11), and labelled so (r5 E13).
-          <span key="scrap" title={pagesCopy('scrapByTechLevel')}>
-            <span className="su-sr-only">{pagesCopy('scrapByTechLevel')}: </span>
+          <span key="scrap" title={referenceEntityCopy('scrapByTechLevel')}>
+            <span className="su-sr-only">{referenceEntityCopy('scrapByTechLevel')}: </span>
             {scrapSplit(mechScrap(build))}
           </span>
         ]

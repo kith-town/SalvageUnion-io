@@ -142,21 +142,31 @@
 }
 
 /* ── A page (`SplitPage`) ── */
-/* It takes the height the window has to spare, both halves of it. */
-#main-content:has(> .su-split-page),
+/* It takes the height the window has to spare, both halves of it. So does a
+   Reference page drawn in the app (`SplitFrame`: a shared pattern, the 404). */
+#main-content:has(> .su-split-page, > main .su-halves),
+#main-content > main:has(> .su-halves),
 .su-split-page {
   display: flex;
   flex-direction: column;
 }
 
+#main-content > main:has(> .su-halves),
 .su-split-page {
   flex: 1 0 auto;
 }
 
 .su-split-page__frame {
   background-color: var(--tone-band);
-  background-image: var(--su-grain-ink);
-  background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
+  background-image: var(--su-split-hatch, none), var(--su-grain-ink);
+  /* A player's page wears its hatch as a strip over the name, clear of every word. */
+  background-position:
+    0 var(--su-split-hatch-top, 0),
+    0 0;
+  background-repeat: no-repeat, repeat;
+  background-size:
+    100% var(--space-12),
+    calc(6 * var(--space-64)) calc(6 * var(--space-64));
   color: inherit;
   display: flex;
   flex: 1 0 auto;
@@ -218,12 +228,77 @@
   padding-block: var(--space-4) var(--space-8);
 }
 
+/* Words on the colour, in the ink that reads there. */
+.su-split-page__lede {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.su-split-page__facts :is(.su-tagline, .su-front-pitch, .su-front-pitch *:not(.su-btn, .su-btn *)),
+.su-split-page__facts .su-inline-ref.su-inline-ref {
+  border-color: currentcolor;
+  color: inherit;
+}
+
+.su-split-page__facts .su-tagline.su-tagline {
+  align-items: flex-start;
+  color: inherit;
+  text-align: start;
+}
+
+.su-split-page__facts .su-front-pitch {
+  display: flex;
+  margin-block-end: var(--space-24);
+}
+
+/* The page's sections, each a jump to one. */
+.su-split-page__jumps {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Beside the page only: a phone's page is short, and starts under its name. */
+@media not (width >= 60rem) {
+  /* design-tokens-ignore(raw-breakpoint): where the kit sets the halves side by side */
+  .su-split-page__jumps {
+    display: none;
+  }
+}
+
+.su-split-page__jumps a {
+  align-items: center;
+  color: inherit;
+  display: flex;
+  font-weight: var(--font-weight-bold);
+  min-block-size: var(--size-compact);
+}
+
+/* A painting over the page's head, to its edges. */
+.su-split-page__art {
+  background-color: var(--color-wk-bg);
+  block-size: 14rem;
+  display: block;
+  inline-size: auto;
+  margin: calc(-1 * var(--space-24)) calc(-1 * var(--su-page-gutter-inline)) 0;
+  max-inline-size: none;
+  object-fit: cover;
+}
+
 .su-split-page__acts {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
   padding: 0 var(--su-page-gutter-inline) var(--space-8);
+}
+
+/* Its acts are on the area rail. */
+.su-split-page__acts:empty {
+  display: none;
 }
 
 .su-split-page__side,
@@ -245,6 +320,10 @@
 /* Until the element's script is in, the page has its own ground. */
 .su-split-page__frame:not(:defined) > .su-split-page__page {
   background-color: var(--color-surface);
+}
+
+.su-split-page__frame:not(:defined) > [slot='rail'] {
+  padding: var(--st-side-padding);
 }
 
 /* The side half's boxes keep one home, which stands in either half (`SplitPage`). */
@@ -296,6 +375,10 @@
     padding-inline-start: var(--space-28);
   }
 
+  .su-split-page__frame:has(> [slot='rail']) .su-split-page__art {
+    margin-inline-start: calc(-1 * var(--space-28));
+  }
+
   /* Until its script is in, the element's children stand where it will put them. */
   .su-split-page__frame:not(:defined) {
     display: grid;
@@ -320,7 +403,6 @@
   .su-split-page__frame:not(:defined) > [slot='rail'] {
     align-self: start;
     grid-area: 2 / 1;
-    padding: var(--st-side-padding);
   }
 
   .su-split-page__frame:not(:defined) > .su-split-page__page {
@@ -349,6 +431,7 @@
 @media (width >= 64rem) {
   /* The colour runs up behind the area rail. */
   .su-split-page__frame {
+    --su-split-hatch-top: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
     margin-block-start: -2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
     padding-block-start: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
   }

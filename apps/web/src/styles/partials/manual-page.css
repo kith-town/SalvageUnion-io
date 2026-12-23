@@ -31,6 +31,10 @@
   order: 1;
 }
 
+.su-manual__art:empty {
+  display: none;
+}
+
 .su-manual__side > .su-manual__lore {
   order: 3;
 }
@@ -182,7 +186,7 @@
 
 /* A phone reads it with the rules, after the art. */
 .su-manual__side > .su-manual__ability {
-  order: 2;
+  order: 1;
 }
 
 /* A Page's actions in the side track follow its words on a phone; split
@@ -191,7 +195,7 @@
   order: 3;
 }
 
-/* What stands under the art (a class's Advancement) follows everything the
+/* What stands under the art (the tables it is rolled on) follows everything the
    Page appends on a phone. */
 .su-manual__side > .su-manual__aside {
   display: flex;
@@ -225,8 +229,15 @@
   order: 2;
 }
 
-.su-manual__main > .su-manual__stats {
+.su-manual__side > .su-manual__stats {
   order: 0;
+}
+
+.su-manual__main > .su-manual__main-lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  order: 1;
 }
 
 .su-manual__main > .su-entity-page__opening {
@@ -234,6 +245,9 @@
 }
 
 .su-manual__main > .su-manual__after {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
   order: 4;
 }
 
@@ -251,12 +265,6 @@
   .su-manual__main > .su-manual__after > .su-ability-tree > * {
     margin-top: 0;
   }
-
-  .su-manual__main > .su-manual__after {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
-  }
 }
 
 /* What stands under the art (`.su-manual__aside`) is a side track of its own, after the main track in the markup (the
@@ -264,17 +272,22 @@
    column's second row, and the main track runs beside both. The second row
    takes what height the main track has to spare, so the art keeps its own. */
 @media (width >= 64rem) {
-  .su-manual:has(> .su-manual__side--after) {
-    grid-template-rows: auto 1fr;
+  .su-manual:has(> :is(.su-manual__side--art, .su-manual__side--after)) {
+    grid-template-rows: auto auto 1fr;
   }
 
-  .su-manual:has(> .su-manual__side--after) > .su-manual__main {
-    grid-row: 1 / span 2;
+  .su-manual:has(> :is(.su-manual__side--art, .su-manual__side--after)) > .su-manual__main {
+    grid-row: 1 / span 3;
   }
 
-  /* The grid's own row gap parts it from the art. */
-  .su-manual > .su-manual__side.su-manual__side--after {
+  /* The grid's own row gap parts each from the one over it. */
+  .su-manual > .su-manual__side.su-manual__side--art {
     grid-row: 2;
+    margin-top: 0;
+  }
+
+  .su-manual > .su-manual__side.su-manual__side--after {
+    grid-row: 3;
     margin-top: 0;
   }
 }

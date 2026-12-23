@@ -1,7 +1,6 @@
-import { PAGE_MEASURE } from '../lib/pageMeasure'
 import { componentsCopy } from '../messages/components'
 import { State } from './containers/State'
-import { Button, ChapterBand } from './index'
+import { Button, SplitFrame } from './index'
 import { GREY_HEADER } from './referenceEntity/card/cardChrome'
 
 /**
@@ -13,13 +12,10 @@ import { GREY_HEADER } from './referenceEntity/card/cardChrome'
  */
 export function SignInUnavailable() {
   return (
-    <div className="su-not-found">
-      <ChapterBand measure={PAGE_MEASURE} fill={GREY_HEADER}>
-        {componentsCopy('signInUnavailable')}
-      </ChapterBand>
+    <SplitFrame name={componentsCopy('signInUnavailable')} fill={GREY_HEADER}>
       <State
         kind="sign-in-unavailable"
-        className="su-not-found__body su-page-body"
+        className="su-not-found__body"
         actionsClassName="su-offline__exits"
         actions={
           <>
@@ -37,6 +33,6 @@ export function SignInUnavailable() {
           {componentsCopy('signInUnavailableBody')}
         </p>
       </State>
-    </div>
+    </SplitFrame>
   )
 }

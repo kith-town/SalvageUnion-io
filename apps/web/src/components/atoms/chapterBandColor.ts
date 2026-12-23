@@ -44,3 +44,12 @@ export const CHAPTER_BAND_COLOR: Record<ChapterTone, string> = {
   build: color.pilot,
   play: color.crawlerBand
 }
+
+/**
+ * The paint a head strip wears on this
+ * band. The book's crawler pink carries neither ink nor paper text at 4.5:1,
+ * so a head on it wears the deeper crawler band with paper text.
+ */
+export function kindPaint(band: string): string {
+  return band === color.crawler ? color.crawlerBand : band
+}

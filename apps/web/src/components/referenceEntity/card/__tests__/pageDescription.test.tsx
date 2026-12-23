@@ -24,14 +24,15 @@ test('the entity’s own words are plain prose, under no Description heading', (
   )
 })
 
-test('a chassis reads stats, its ability, then its words; the side column holds the art (RR6-06)', () => {
+test('a chassis reads stats, its ability, then its words; the art is a side track after them (RR6-06)', () => {
   const container = page()
   const main = container.querySelector('.su-manual__main')
   const kids = [...(main?.children ?? [])].map(kid => kid.className)
-  expect(kids[0]).toContain('su-manual__stats')
-  expect(kids[1]).toContain('su-manual__ability')
-  expect(kids[2]).toContain('su-entity-page__prose')
-  const side = container.querySelector('.su-manual__side')
+  expect(kids[0]).toContain('su-manual__ability')
+  expect(kids[1]).toContain('su-entity-page__prose')
+  const stats = container.querySelector('.su-manual__side > .su-manual__stats')
+  expect(stats?.compareDocumentPosition(main as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  const side = container.querySelector('.su-manual__side--art')
   expect(side?.querySelector('.su-entity-page__prose')).toBeNull()
   expect(side?.firstElementChild?.classList.contains('su-manual__art')).toBe(true)
   // The art follows the rules in the markup, so Tab reads what the eye does.

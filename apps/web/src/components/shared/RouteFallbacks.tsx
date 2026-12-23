@@ -16,12 +16,11 @@
 
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 import { space, themed } from '../../design/tokens'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { sharedCopy } from '../../messages/components-shared'
-import { PageShell } from '../app'
+import { SplitPage } from '../app'
 import { Text } from '../atoms/Text'
 import type { ChapterTone } from '../index'
-import { Button, ChapterBand, Pending } from '../index'
+import { Button, Pending } from '../index'
 import { DidYouMeanIsland } from '../islands/DidYouMeanIsland'
 import { SearchIsland } from '../islands/SearchIsland'
 import { NotFound } from '../NotFound'
@@ -89,15 +88,7 @@ export function NotFoundPanel({
   action
 }: NotFoundPanelProps) {
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      stack={false}
-      band={
-        <ChapterBand tone={tone} measure={PAGE_MEASURE}>
-          {title}
-        </ChapterBand>
-      }
-    >
+    <SplitPage tone={tone} name={title} sideLabel={title}>
       <div style={DEAD_END}>
         <Text variant="body">{message}</Text>
         {action}
@@ -105,7 +96,7 @@ export function NotFoundPanel({
           {back.label}
         </Button>
       </div>
-    </PageShell>
+    </SplitPage>
   )
 }
 

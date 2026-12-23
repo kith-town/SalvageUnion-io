@@ -189,13 +189,6 @@
   }
 }
 
-/* L-1: a sheet's gutters grow to the measure, so its band still bleeds. */
-@media (width >= 80rem) {
-  .su-page-gutters {
-    --su-page-gutter-inline: max(var(--space-48), var(--su-shell-edge));
-  }
-}
-
 /* A PILOT'S REAL NAME. Plain words on the callsign's
    baseline, inside the title's cut-out, in the body face at a lighter weight. */
 .su-title-aka {

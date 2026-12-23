@@ -28,7 +28,7 @@ test('each kind of SRD Page keeps one rhythm', { tag: '@pr' }, async ({ page }) 
   test.setTimeout(5 * 60_000)
   await expectCorpusClean(page, 'page-rhythm', () => findRhythm(page), {
     routes: corpusRoutes('rhythm'),
-    draws: '.su-entity__body .su-entity-page',
+    draws: '.su-halves--spans > .su-halves__page .su-entity-page',
     message: 'a Page off its rhythm'
   })
 })

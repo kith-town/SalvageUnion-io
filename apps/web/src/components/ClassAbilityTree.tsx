@@ -438,18 +438,6 @@ export function ClassContents({ classEntity }: ClassAbilityTreeProps) {
   )
 }
 
-/**
- * How many of a class's Core trees stand in the main track. A class with no
- * Advancement (the Salvager: twelve Core trees, no path) has nothing for the
- * side track under its art, so its later trees flow there instead, a pair at
- * a time: the main track keeps the first half, rounded up to a whole pair.
- */
-function mainCoreCount(plan: Extract<ClassPlan, { kind: 'core' }>): number {
-  const count = plan.coreTrees.length
-  if (plan.paths.length > 0 || count < 4) return count
-  return Math.ceil(count / 4) * 2
-}
-
 function coreTreesSection(trees: Extract<ClassPlan, { kind: 'core' }>['coreTrees']) {
   return (
     <SlabSection title={componentsCopy('coreTrees')} page>
@@ -483,12 +471,11 @@ export function ClassAbilityTree({ classEntity }: ClassAbilityTreeProps) {
   }
 
   // The Core trees two across, on the path cards' shared rows. The paths the
-  // class advances along are `ClassAdvancement`'s, which a Page stands in its
-  // side track, under the art.
+  // class advances along follow them (`ClassAdvancement`).
   return (
     <div className="su-ability-tree">
       <ClassBrief plan={plan} />
-      {plan.coreTrees.length > 0 && coreTreesSection(plan.coreTrees.slice(0, mainCoreCount(plan)))}
+      {plan.coreTrees.length > 0 && coreTreesSection(plan.coreTrees)}
     </div>
   )
 }
@@ -500,14 +487,8 @@ export function ClassAbilityTree({ classEntity }: ClassAbilityTreeProps) {
  */
 export function ClassAdvancement({ classEntity }: ClassAbilityTreeProps) {
   const plan = useMemo(() => resolveClassPlan(classEntity), [classEntity])
-  if (plan.kind !== 'core') return null
-  // No path: the Core trees the main track leaves (`mainCoreCount`).
-  const rest = plan.coreTrees.slice(mainCoreCount(plan))
-  if (plan.paths.length === 0) {
-    return rest.length > 0 ? (
-      <div className="su-ability-tree su-ability-tree--more">{coreTreesSection(rest)}</div>
-    ) : null
-  }
+  // The Salvager has no path: its page ends on its Core trees.
+  if (plan.kind !== 'core' || plan.paths.length === 0) return null
   return (
     <div className="su-ability-tree">
       <SlabSection title={componentsCopy('advancement')} page>

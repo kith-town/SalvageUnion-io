@@ -198,7 +198,6 @@ export { MasonryColumns } from './containers/MasonryColumns'
 // abilities, actions, systems and modules; a pattern's loadout)
 export { MiniGrid } from './containers/MiniGrid'
 export { ModalShell } from './containers/ModalShell'
-// PageShell — the full-bleed <main> landmark for a top-level app screen
 // Pending — the one "Loading X…" line (role="status"), for data that resolves inside a screen
 export { Pending } from './containers/Pending'
 // PopoverPanel — a trigger and the small non-modal panel of controls it opens
@@ -211,6 +210,7 @@ export { RadioCardGroup } from './containers/RadioCardGroup'
 export { RecoveryPanel } from './containers/RecoveryPanel'
 export { Skeleton, SkeletonFrame } from './containers/Skeleton'
 export { SlabSection } from './containers/SlabSection'
+export { SplitFrame } from './containers/SplitFrame'
 export { Stack } from './containers/Stack'
 /** The `statsOverride` element type — public because the prop that takes it is. */
 export type { StatItem } from './containers/statsBarTypes'

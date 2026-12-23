@@ -109,7 +109,16 @@ st-button[native] {
    reaches 3 : 1 against rust, and ink does against every one. A Mini's
    strip control wears its own in `entity-forms.css`. */
 /* A section's strip is a band's colour too: a rust control on it keys the same. */
-:is(.su-chapter-band, .su-play-bar, .su-rule-head, .su-open thead, .su-ledger, .su-split-page__acts)
+:is(
+    .su-chapter-band,
+    .su-play-bar,
+    .su-rule-head,
+    .su-open thead,
+    .su-ledger,
+    .su-split-page__acts,
+    .su-split-page__facts,
+    .su-halves__acts
+  )
   .su-btn--primary:not(:disabled) {
   border-color: var(--color-tone-ink);
 }

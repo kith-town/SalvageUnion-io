@@ -20,11 +20,11 @@ import {
 import type { ContentsGroup, ContentsRow } from '../../components/index'
 import {
   BreadcrumbTrail,
-  ChapterBand,
   ChapterBandTrail,
   ContentsChapter,
   InlineRef,
-  NeighbourRow
+  NeighbourRow,
+  SplitFrame
 } from '../../components/index'
 import { indexLeadStat } from '../../components/islands/indexColumns.model'
 import { Tagline } from '../../components/Tagline'
@@ -35,12 +35,18 @@ import { itemHref, schemaHref } from '../../lib/entityHref'
 import { listingPages, MAIN_BOOK } from '../../lib/listingEntries'
 import type { TechLevel } from '../../lib/listingGroups'
 import { groupEntities, resolveGroupBy } from '../../lib/listingGroups'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
+import { PageSections } from '../PageSections'
 import type { PageModule, PageResult } from '../types'
 import '../../lib/gameData'
 
+/** The page's blocks: a note, the listings, Previous and Next. */
+const BLOCKS = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--space-24)'
+} satisfies CSSProperties
 const NOTE = { margin: 0 } satisfies CSSProperties
 
 /** A big list breaks up under sub-heads (more than this many rows). */
@@ -187,42 +193,43 @@ function chapterPage(chapterId: string): PageResult {
       breadcrumbs: [SRD_CRUMB, { name: chapter.title, url }]
     },
     children: (
-      <div className="su-front">
-        <ChapterBandTrail.Provider value={<BreadcrumbTrail breadcrumbs={trail} placement="band" />}>
-          <ChapterBand
-            tone={chapter.tone}
-            measure={PAGE_MEASURE}
-            asideAt="notch"
-            aside={<Tagline />}
-          >
-            {chapter.title}
-          </ChapterBand>
-        </ChapterBandTrail.Provider>
-        <div className="su-front__body su-page-body">
-          {chapter.id === 'denizens' && (
-            <p style={NOTE}>
-              {pagesCopy('denizensLevels')}{' '}
-              <InlineRef href={schemaHref('chassis')}>{pagesCopy('chassisLink')}</InlineRef>.
-            </p>
-          )}
-          {/* The short lists first, the big ones under them: each section's
+      <ChapterBandTrail.Provider value={<BreadcrumbTrail breadcrumbs={trail} placement="band" />}>
+        <SplitFrame
+          name={chapter.title}
+          tone={chapter.tone}
+          facts={<Tagline />}
+          side={
+            <PageSections
+              sections={[...small, ...big].map(row => ({ id: row.schemaId, label: row.label }))}
+            />
+          }
+        >
+          <div style={BLOCKS}>
+            {chapter.id === 'denizens' && (
+              <p style={NOTE}>
+                {pagesCopy('denizensLevels')}{' '}
+                <InlineRef href={schemaHref('chassis')}>{pagesCopy('chassisLink')}</InlineRef>.
+              </p>
+            )}
+            {/* The short lists first, the big ones under them: each section's
               rows run down the page's columns under its own heading, so no
               list is parted from it (`.su-chapter-flow`). */}
-          <div className="su-chapter-flow">
-            {[...small, ...big].map(row => (
-              <ContentsChapter
-                key={row.schemaId}
-                id={row.schemaId}
-                title={row.label}
-                tone={chapter.tone}
-                href={row.href}
-                {...row.list}
-              />
-            ))}
+            <div className="su-chapter-flow">
+              {[...small, ...big].map(row => (
+                <ContentsChapter
+                  key={row.schemaId}
+                  id={row.schemaId}
+                  title={row.label}
+                  tone={chapter.tone}
+                  href={row.href}
+                  {...row.list}
+                />
+              ))}
+            </div>
+            <NeighbourRow as="h2" neighbours={chapterNeighbours(chapters, at)} />
           </div>
-          <NeighbourRow as="h2" neighbours={chapterNeighbours(chapters, at)} />
-        </div>
-      </div>
+        </SplitFrame>
+      </ChapterBandTrail.Provider>
     )
   }
 }

@@ -168,6 +168,8 @@ export type ReferenceEntityCardProps = {
   afterExtraContent?: ReactNode
   /** On a Page, its first block, before the art in the markup and at every width (a class's On this page). */
   leadExtraContent?: ReactNode
+  /** On a Page, the first block of the main track (a pattern's loadout at a glance). */
+  mainLeadExtraContent?: ReactNode
   /** On a Page, what stands in the side track under the art (a class's Advancement). */
   asideExtraContent?: ReactNode
   /** ASIDE LEAD — opt in when this card's `afterExtraContent` is a SECTION of

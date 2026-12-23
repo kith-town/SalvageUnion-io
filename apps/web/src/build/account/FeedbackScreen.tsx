@@ -1,10 +1,9 @@
 import { useRouter } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { useState } from 'react'
-import { Cluster, FieldError, PageShell } from '../../components/app'
+import { Cluster, FieldError, SplitPage } from '../../components/app'
 import {
   Button,
-  ChapterBand,
   EmptyState,
   InlineRef,
   Pending,
@@ -18,7 +17,6 @@ import { CharactersLeft } from '../../components/shared/CharactersLeft'
 import { useSubmitFeedback } from '../../lib/account/accountApi'
 import { appPath } from '../../lib/appBase'
 import { useServerAction } from '../../lib/connection/useServerAction'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { ISSUES_URL } from '../../lib/reportIssue'
 import { buildAccountCopy } from '../../messages/build-account'
 import { readsHeld, useSync } from '../../replica/syncContext'
@@ -76,6 +74,19 @@ function cameFrom(left: string | undefined): string {
   )
 }
 
+/** Where a note goes, on the colour beside the form. */
+function NoteGoes() {
+  return (
+    <p className="su-split-page__lede">
+      {buildAccountCopy('yourNoteBecomesAPublic')}{' '}
+      <InlineRef href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
+        {buildAccountCopy('githubIssue')}
+      </InlineRef>
+      {buildAccountCopy('withoutYourNamePlease')}
+    </p>
+  )
+}
+
 function FeedbackForm({ page }: { page: string }) {
   const { status } = useSync()
   const submit = useServerAction(useSubmitFeedback(), {
@@ -97,13 +108,6 @@ function FeedbackForm({ page }: { page: string }) {
 
   return (
     <Stack gap={12} style={FORM}>
-      <p style={NOTE}>
-        {buildAccountCopy('yourNoteBecomesAPublic')}{' '}
-        <InlineRef href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
-          {buildAccountCopy('githubIssue')}
-        </InlineRef>
-        {buildAccountCopy('withoutYourNamePlease')}
-      </p>
       <Segmented label={buildAccountCopy('kindOfNote')} size="compact">
         <SegmentedOption pressed={kind === 'suggestion'} onClick={() => setKind('suggestion')}>
           {buildAccountCopy('suggestion')}
@@ -177,16 +181,13 @@ export function FeedbackScreen() {
   const router = useRouter({ warn: false })
   const [page] = useState(() => cameFrom(router?.state.resolvedLocation?.pathname))
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      stack={false}
-      band={
-        <ChapterBand tone="ink" measure={PAGE_MEASURE}>
-          {buildAccountCopy('suggestOrReport')}
-        </ChapterBand>
-      }
+    <SplitPage
+      tone="ink"
+      name={buildAccountCopy('suggestOrReport')}
+      sideLabel={buildAccountCopy('suggestOrReport')}
+      facts={<NoteGoes />}
     >
       <FeedbackBody page={page} />
-    </PageShell>
+    </SplitPage>
   )
 }

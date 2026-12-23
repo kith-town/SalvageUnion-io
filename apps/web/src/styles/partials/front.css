@@ -64,65 +64,9 @@
   .su-front-pitch__value {
     font-size: var(--text-hero);
   }
-
-  /* From a desktop's width the actions stand beside the words, in the room at
-     their right, so the pitch is two lines tall and what it opens on is in
-     view. */
-  .su-front-pitch {
-    align-items: end;
-    column-gap: var(--space-32);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .su-front-pitch__value,
-  .su-front-pitch__lede {
-    grid-column: 1;
-  }
-
-  /* One block of equal buttons, two to a line: with an odd count the first
-     (the rust one) takes the whole top line, so the block never ends ragged. */
-  .su-front-pitch__actions {
-    grid-column: 2;
-    grid-row: 1;
-    max-width: 30rem;
-  }
-
-  /* A kit st-button lays its button out in its place (display: contents):
-     the rule reaches through it. */
-  .su-front-pitch__actions > :not(st-button),
-  .su-front-pitch__actions > st-button > * {
-    flex: 1 1 calc(50% - var(--space-8));
-  }
-
-  .su-front-pitch__actions > :first-child:nth-last-child(2n + 1):not(st-button),
-  .su-front-pitch__actions > st-button:first-child:nth-last-child(2n + 1) > * {
-    flex-basis: 100%;
-  }
-
-  .su-front-pitch__note {
-    align-self: start;
-    grid-column: 2;
-    grid-row: 2;
-    max-width: 30rem;
-    text-align: right;
-  }
 }
 
 /* ── The home (`index.page.tsx`, `HomeFront.tsx`) ─────────────────────────── */
-
-/* Level-1 blocks 24px apart. */
-.su-front__imprint {
-  color: var(--color-ink-2);
-  font-size: var(--text-lede);
-  margin: 0;
-}
-
-.su-front__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
-}
 
 /* EXPERIMENT (hero slideshow): the home is its slideshow, edge to edge, the
    whole height between the header and the footer; the footer always sits at

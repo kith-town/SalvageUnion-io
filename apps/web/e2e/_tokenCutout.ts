@@ -67,21 +67,17 @@ export function scanMiniCutouts({
   a: MiniCutoutSelectors
   minStrip: number
 }): string[] {
-  // The paper as the page resolves it, in the form computed styles report.
-  const probe = document.createElement('span')
-  probe.style.backgroundColor = 'var(--color-paper)'
-  document.body.append(probe)
-  const paper = getComputedStyle(probe).backgroundColor
-  probe.remove()
-  /** The ground a header-only Mini stands on, resolved where it stands. */
-  const groundOf = (token: HTMLElement) => {
+  /** A ground as it resolves where the token stands, in the form computed styles report. */
+  const resolve = (token: HTMLElement, ground: string) => {
     const here = document.createElement('span')
-    here.style.backgroundColor = 'var(--su-ground)'
+    here.style.backgroundColor = ground
     token.append(here)
     const color = getComputedStyle(here).backgroundColor
     here.remove()
     return color
   }
+  /** The ground a header-only Mini stands on. */
+  const groundOf = (token: HTMLElement) => resolve(token, 'var(--su-ground)')
   const faults: string[] = []
   for (const token of document.querySelectorAll<HTMLElement>(a.token)) {
     const pill = token.querySelector<HTMLElement>(a.pill)
@@ -97,6 +93,8 @@ export function scanMiniCutouts({
       continue
     }
     const contentful = token.matches(a.contentful)
+    // The paper: white on the page, cream in a colored side half's boxes.
+    const paper = resolve(token, 'var(--color-surface, var(--color-paper))')
     const ns = getComputedStyle(notch)
     // A contentful Mini may set its name plain (R45): no strip, no tab, the
     // name on the Mini's own ground, which its body shares with no rule

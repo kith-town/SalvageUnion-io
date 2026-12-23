@@ -10,7 +10,6 @@ import {
   getReferenceEntityName,
   getTechLevel,
   isAbility,
-  isBioTitanPattern,
   isCrawler,
   isTitanicAction,
   resolveGrantedEntities,
@@ -182,6 +181,7 @@ function ReferenceEntityCardInner({
   subtitleExtra,
   afterExtraContent,
   leadExtraContent,
+  mainLeadExtraContent,
   asideExtraContent,
   asideLead: asideLeadRequested = false,
   footMeta,
@@ -485,16 +485,13 @@ function ReferenceEntityCardInner({
         bodyRules={entityChoices.length > 0 && !hide?.choices}
         opening={patternSection}
         loadout={<PatternLoadoutRows groups={pageLoadout} as={sectionAs} host={nestedHost} />}
-        bodyLabel={
-          isPattern
-            ? patternBodyLabel(resolvedChassisName ?? entityName, isBioTitanPattern(pattern))
-            : undefined
-        }
+        bodyLabel={patternBodyLabel(resolvedChassisName ?? entityName, pattern)}
         table={rollTableNode}
         guide={guideStepsNode}
         sections={nestedGroupsNode}
         patterns={hide?.patterns ? [] : patternList}
         lead={leadExtraContent}
+        mainLead={mainLeadExtraContent}
         after={afterExtraContent}
         aside={asideExtraContent}
         sectionAs={sectionAs}

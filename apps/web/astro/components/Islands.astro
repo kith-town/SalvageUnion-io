@@ -43,7 +43,7 @@ const idle = { timeout: 2000 }
 {name === 'AccountIsland' && <AccountIslandClient client:signedIn {...p}><Fragment set:html={standIn} /></AccountIslandClient>}
 {name === 'AccountAvatarIsland' && <AccountAvatarIslandClient client:signedIn {...p}><Fragment set:html={standIn} /></AccountAvatarIslandClient>}
 {name === 'SessionBarIsland' && <SessionBarIslandClient client:signedIn {...p} />}
-{name === 'ReferenceEntityIsland' && <ReferenceEntityIslandClient client:visible {...p}><Fragment set:html={standIn} /></ReferenceEntityIslandClient>}
+{name === 'ReferenceEntityIsland' && <ReferenceEntityIslandClient client:inView {...p}><Fragment set:html={standIn} /></ReferenceEntityIslandClient>}
 {name === 'KofiIsland' && <KofiIslandClient client:visible {...p}><Fragment set:html={standIn} /></KofiIslandClient>}
 {name === 'DidYouMeanIsland' && <DidYouMeanIslandClient client:idle={idle} {...p} />}
 {name === 'SearchResultsIsland' && <SearchResultsIslandClient client:load {...p} />}

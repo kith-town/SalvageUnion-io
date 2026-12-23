@@ -68,6 +68,16 @@ test('a chassis entity page renders its card', { tag: '@pr' }, async ({ page }) 
 // (d) The home page is the site's front door: its name, then one action to
 // each part of the site, each named for its slide. The manual's Contents is
 // the Reference's home (`/reference/`), every chapter under its own heading.
+// On a wide screen the card stands on the page's grid with no box of its own,
+// which once left its island asleep and its Roll a stamp (`client:inView`).
+test('a card with a table of its own wakes on a wide screen, and rolls', {
+  tag: '@pr'
+}, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/bio-titans/tyrant/')
+  await expect(page.getByRole('button', { name: /^Roll the die/i }).first()).toBeVisible()
+})
+
 test('the home page opens every way in; the Reference indexes the book’s chapters', {
   tag: '@pr'
 }, async ({ page }) => {
@@ -115,7 +125,7 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
 
 // (e) A chassis page at a phone's width and a desktop's: its stat column
 // leads the body, clear of the title (the phone bug was a stat strip over
-// it), beside the side column's art from `lg`, and nothing scrolls sideways.
+// it), over the side half's art from `lg`, and nothing scrolls sideways.
 for (const width of [375, 1440]) {
   test(`an entity page at ${width}px keeps its stats clear of its title`, { tag: '@pr' }, async ({
     page
@@ -134,10 +144,10 @@ for (const width of [375, 1440]) {
     }
     expect((await pageOverflow(page)).across).toBeLessThanOrEqual(0)
     if (width === 1440) {
-      // The stats at the left, the line-art hero in the side column at the right.
+      // The stats lead the side half, the line art under them.
       const art = await page.locator('.su-manual__art').first().boundingBox()
       expect(art).toBeTruthy()
-      if (art && statsBox) expect(statsBox.x).toBeLessThan(art.x)
+      if (art && statsBox) expect(statsBox.y + statsBox.height).toBeLessThanOrEqual(art.y)
     }
   })
 }

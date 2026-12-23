@@ -630,3 +630,13 @@
     margin: 0;
   }
 }
+
+/* A box on a page's colored side half is cream in the light look, so it stands
+   apart from the white page beside it (`split-frame.css`). */
+@media (width >= 64rem) {
+  .su-halves__side,
+  .su-halves--spans
+    :is(.su-manual__side:not(.su-entity__railed-main *), .su-sparse-rail, .su-guide__rail) {
+    --color-surface: var(--color-wk-bg);
+  }
+}

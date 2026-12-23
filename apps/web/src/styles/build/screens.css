@@ -31,34 +31,12 @@ html[data-signed-out-view]:not([data-signed-out-fonts]) .su-signed-out-static {
   visibility: hidden;
 }
 
-/* The Starter Set page (`StarterSetRoster`) reads as a Reference Page: the
-   crews in the main track and the side track's info boxes beside them, the
-   sparse Page's split (`pages.css`). Stacked under `lg`, the boxes follow the
-   crews. Beside them, the side track is never taller than the crews: its own
-   size contained, it only fills the row they make. */
-.su-starter-tracks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
-}
-
+/* The Starter Set's own page: the way to the table and the book, in its side half. */
 .su-starter-aside {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
   min-width: 0;
-}
-
-@media (width >= 64rem) {
-  .su-starter-tracks {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
-  }
-
-  .su-starter-aside {
-    contain: size;
-    overflow: hidden;
-  }
 }
 
 .su-starter-aside__steps {

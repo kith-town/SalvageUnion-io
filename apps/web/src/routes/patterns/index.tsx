@@ -4,9 +4,7 @@ import { CrewPatterns } from '../../build/mech/Pattern/CrewPatterns'
 import { SignedOutPatterns } from '../../build/mech/Pattern/SignedOutPatterns'
 import { Shelves } from '../../build/shelves/Shelves'
 import { ShelvesPart } from '../../build/shelves/shelvesPart.model'
-import { PageShell } from '../../components/app'
-import { ChapterBand, Text } from '../../components/index'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
+import { SplitPage } from '../../components/app'
 import { areaTitle } from '../../lib/pageTitle'
 import { mechsCopy } from '../../messages/routes-mechs'
 import { useSync } from '../../replica/syncContext'
@@ -19,15 +17,12 @@ export const Route = createFileRoute('/patterns/')({
 function MechPatternsPage() {
   const { status } = useSync()
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      band={
-        <ChapterBand tone="mech" measure={PAGE_MEASURE}>
-          {mechsCopy('mechPatterns')}
-        </ChapterBand>
-      }
+    <SplitPage
+      tone="mech"
+      name={mechsCopy('mechPatterns')}
+      sideLabel={mechsCopy('mechPatterns')}
+      facts={<p className="su-split-page__lede">{mechsCopy('aPatternKeepsAChassis')}</p>}
     >
-      <Text variant="note">{mechsCopy('aPatternKeepsAChassis')}</Text>
       {status === 'signedOut' ? (
         // Nowhere to keep one signed out: the sign-in, and the book's own (r3 E3).
         <SignedOutPatterns />
@@ -40,6 +35,6 @@ function MechPatternsPage() {
           <CrewPatterns />
         </>
       )}
-    </PageShell>
+    </SplitPage>
   )
 }
