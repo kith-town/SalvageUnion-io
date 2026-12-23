@@ -1,4 +1,4 @@
-import type { ComponentProps, CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Provenance } from 'salvageunion-reference'
 import { citeLine, provenancePrintings } from 'salvageunion-reference'
 import { BAND_FOREGROUND } from '../../../design/contrast'
@@ -8,8 +8,8 @@ import { cn } from '../../../lib/cn'
 import type { Size } from '../../../styles/sizing'
 import { CiteLine } from '../../atoms/CiteLine'
 import { capsLabel } from '../../atoms/capsLabel'
+import { DOCUMENT_LINKS } from '../../entity/documentLinks'
 import { EntitySurfaceProvider } from '../../entity/EntitySurface'
-import type { EntitySurfaceValue } from '../../entity/entitySurfaceContext'
 import { useEntitySurface } from '../../entity/entitySurfaceContext'
 import type { CardColors } from './cardChrome'
 import type { CardGrain } from './cardGrain'
@@ -99,15 +99,6 @@ const CUTOUT_SLOT = {
   alignSelf: 'flex-start',
   marginTop: `calc(-1 * ${space[8]})`
 } satisfies CSSProperties
-
-type RouterLink = NonNullable<EntitySurfaceValue['linkAs']>
-
-/** A plain anchor: a book's page is the Reference's, outside any router. */
-function DocumentAnchor({ children, ...rest }: ComponentProps<RouterLink>) {
-  return <a {...rest}>{children}</a>
-}
-
-const DOCUMENT_LINKS = { linkAs: DocumentAnchor } satisfies Partial<EntitySurfaceValue>
 
 export function EntityCardIdentityFooter({
   provenance,

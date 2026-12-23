@@ -1,15 +1,6 @@
-import type { ComponentProps, ReactNode } from 'react'
-import type { EntitySurfaceValue } from '../index'
+import type { ReactNode } from 'react'
+import { DOCUMENT_LINKS } from '../entity/documentLinks'
 import { EntitySurfaceProvider } from '../index'
-
-type EntityLink = NonNullable<EntitySurfaceValue['linkAs']>
-
-/** A plain anchor: following it loads the page. */
-function DocumentAnchor({ children, ...rest }: ComponentProps<EntityLink>) {
-  return <a {...rest}>{children}</a>
-}
-
-const SURFACE = { linkAs: DocumentAnchor } satisfies Partial<EntitySurfaceValue>
 
 /**
  * The entity links below it are reference pages, which live outside any
@@ -18,5 +9,5 @@ const SURFACE = { linkAs: DocumentAnchor } satisfies Partial<EntitySurfaceValue>
  * plain `<a href>` that opens the page in the same tab.
  */
 export function DocumentLinks({ children }: { children: ReactNode }) {
-  return <EntitySurfaceProvider value={SURFACE}>{children}</EntitySurfaceProvider>
+  return <EntitySurfaceProvider value={DOCUMENT_LINKS}>{children}</EntitySurfaceProvider>
 }
