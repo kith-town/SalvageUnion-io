@@ -38,6 +38,9 @@ export const pagesCopy = messages({
   andUnionCrawlersEverywhere: 'And Union Crawlers everywhere',
   weGetByWithA: '"We get by with a little help from our friends"',
   whatIsThis: 'What is this?',
+  artists: 'Artists',
+  artistsIntro:
+    'The art on this site is from the Salvage Union books. Each book credits its illustrators together, so they are listed here with the books they worked on. All art is © Leyline Press.',
   freeAndTheBooks:
     'Everything here is free. The site has the rules, the tables and the game’s data; the books also have the setting, the art and the adventures.',
   salvageUnion: 'Salvage Union',

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { ease } from '../../design/tokens'
 import { cn } from '../../lib/cn'
@@ -46,7 +46,7 @@ type CardImageProps = {
   /** With `hero`: the art stands bare, with no paper plate or hairline frame (a book's cover). */
   bare?: boolean
   /** With `hero`: the line under the plate that names the art and whose it is. */
-  caption?: string
+  caption?: ReactNode
 }
 
 /**
