@@ -280,6 +280,17 @@ export function indexColumns(
   return leadWithReach(schemaId, shown)
 }
 
+/** What a listing's shortened column names stand for, for the key beside the List. */
+export function listingColumnKeys(
+  schemaId: string,
+  items: readonly RefEntity[]
+): { label: string; title: string }[] {
+  const models = items.map(item => ({ item, model: toEntityModel(item as RefMetaEntity) }))
+  return indexColumns(schemaId, models).flatMap(({ label, title }) =>
+    title && title !== label ? [{ label, title }] : []
+  )
+}
+
 /**
  * The listings whose rows a phone opens on how far and how hard (RR7-04), as
  * Equipment's do: "which hits hardest" is the table's question of a weapon,

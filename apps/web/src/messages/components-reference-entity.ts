@@ -39,6 +39,8 @@ export const referenceEntityCopy = messages({
   asPrintedInTheBook: 'as printed in the book',
   patternsOf: '{name} patterns',
   drones: 'Drones',
+  systems: 'Systems',
+  modules: 'Modules',
   dronesInstalled: '{value}Drones installed',
   patternActions: 'Pattern Actions',
   whenDamaged: 'When Damaged',

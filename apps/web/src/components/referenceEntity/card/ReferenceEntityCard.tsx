@@ -184,6 +184,7 @@ function ReferenceEntityCardInner({
   mainLeadExtraContent,
   asideExtraContent,
   asideLead: asideLeadRequested = false,
+  patternsTab,
   footMeta,
   className,
   titleAs,
@@ -490,6 +491,7 @@ function ReferenceEntityCardInner({
         guide={guideStepsNode}
         sections={nestedGroupsNode}
         patterns={hide?.patterns ? [] : patternList}
+        patternsTab={patternsTab}
         lead={leadExtraContent}
         mainLead={mainLeadExtraContent}
         after={afterExtraContent}

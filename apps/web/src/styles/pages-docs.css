@@ -118,14 +118,30 @@
   line-height: 1.75;
 }
 
-/* The About page's colophon (`components/Colophon.tsx`): one column, two from `md` (48rem) up. */
-.su-colophon {
-  --su-grid-max: 1;
+/* A document's section to read (`containers/RowSection.tsx`): its words beside its name from `lg`. */
+.su-row-section {
+  border-block-start: var(--bw-pill) solid var(--tone-band, var(--color-ink));
+  display: grid;
+  gap: var(--space-8) var(--space-28);
+  padding-block-start: var(--space-16);
 }
 
-@media (width >= 48rem) {
-  .su-colophon {
-    --su-grid-max: 2;
+.su-row-section__title {
+  font-size: var(--text-title);
+  line-height: 1.2;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.su-row-section__body {
+  font-size: var(--text-readout);
+  line-height: 1.6;
+  min-width: 0;
+}
+
+@media (width >= 64rem) {
+  .su-row-section {
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); /* design-tokens-ignore(item-grid): a name beside its words, a layout */
   }
 }
 

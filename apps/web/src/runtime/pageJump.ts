@@ -58,6 +58,8 @@ export function pageSections(doc: Document): PageSection[] {
   }
   if (sections.length === 0) {
     for (const heading of main.querySelectorAll<HTMLElement>('h2')) {
+      // A part its tab stands aside (a chassis's Homebrew) is not on the page.
+      if (heading.checkVisibility?.() === false) continue
       add(heading.textContent ?? '', heading)
     }
   }

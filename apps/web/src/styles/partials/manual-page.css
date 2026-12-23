@@ -28,7 +28,7 @@
 }
 
 .su-manual__art {
-  order: 1;
+  order: 0;
 }
 
 .su-manual__art:empty {
@@ -64,13 +64,9 @@
   }
 }
 
-/* A chassis Page (`.su-manual--led`) leads with its stats and the chassis
-   ability, the rule a reader came for; the art follows, on a phone a short
-   band, so the ability starts in the first screen (RR6-06). */
-.su-manual__main > .su-manual__ability {
-  order: 0;
-}
-
+/* A chassis Page (`.su-manual--led`) opens on its art, a short band on a
+   phone, its stats and the chassis ability, the rule a reader came for, all
+   in the first screen (RR6-06). */
 @media not (width >= 40rem) {
   .su-manual--led .su-entity-hero {
     --su-hero-max-h: 9rem;
@@ -184,9 +180,9 @@
 
 /* ── The chassis ability in the side column ─────── */
 
-/* A phone reads it with the rules, after the art. */
+/* A phone reads it with the numbers, before the words. */
 .su-manual__side > .su-manual__ability {
-  order: 1;
+  order: 0;
 }
 
 /* A Page's actions in the side track follow its words on a phone; split
@@ -272,22 +268,17 @@
    column's second row, and the main track runs beside both. The second row
    takes what height the main track has to spare, so the art keeps its own. */
 @media (width >= 64rem) {
-  .su-manual:has(> :is(.su-manual__side--art, .su-manual__side--after)) {
-    grid-template-rows: auto auto 1fr;
+  .su-manual:has(> .su-manual__side--after) {
+    grid-template-rows: auto 1fr;
   }
 
-  .su-manual:has(> :is(.su-manual__side--art, .su-manual__side--after)) > .su-manual__main {
-    grid-row: 1 / span 3;
+  .su-manual:has(> .su-manual__side--after) > .su-manual__main {
+    grid-row: 1 / span 2;
   }
 
   /* The grid's own row gap parts each from the one over it. */
-  .su-manual > .su-manual__side.su-manual__side--art {
-    grid-row: 2;
-    margin-top: 0;
-  }
-
   .su-manual > .su-manual__side.su-manual__side--after {
-    grid-row: 3;
+    grid-row: 2;
     margin-top: 0;
   }
 }

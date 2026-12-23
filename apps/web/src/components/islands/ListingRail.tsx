@@ -274,6 +274,12 @@ export function ListingRail({
       {showFilters && hasFacets && (
         <div className="su-rail__facets" id="srd-rail-facets">
           {hasTechLevels && (
+            // Said over its options in the side half, by its stamp on one line.
+            <span className="su-rail__caption" aria-hidden="true">
+              {islandsCopy('techLevel')}
+            </span>
+          )}
+          {hasTechLevels && (
             <Segmented label={islandsCopy('techLevel')} wrap>
               <span className="su-rail__stamp" aria-hidden="true">
                 {islandsCopy('tl')}

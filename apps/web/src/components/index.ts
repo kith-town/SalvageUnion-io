@@ -197,6 +197,9 @@ export { MasonryColumns } from './containers/MasonryColumns'
 // abilities, actions, systems and modules; a pattern's loadout)
 export { MiniGrid } from './containers/MiniGrid'
 export { ModalShell } from './containers/ModalShell'
+// PageTabs — a Reference page's tabs, links to the pages beside it, in a split page's header
+export type { PageTab } from './containers/PageTabs'
+export { PageTabs } from './containers/PageTabs'
 // Pending — the one "Loading X…" line (role="status"), for data that resolves inside a screen
 export { Pending } from './containers/Pending'
 // PopoverPanel — a trigger and the small non-modal panel of controls it opens
@@ -207,6 +210,7 @@ export { RadioCardGroup } from './containers/RadioCardGroup'
 // RecoveryPanel — the shared error-recovery card (title / message / primary
 // action) behind the reference site's island error boundary and the app's root error component.
 export { RecoveryPanel } from './containers/RecoveryPanel'
+export { RowSection } from './containers/RowSection'
 export { Skeleton, SkeletonFrame } from './containers/Skeleton'
 export { SlabSection } from './containers/SlabSection'
 export { SplitFrame } from './containers/SplitFrame'

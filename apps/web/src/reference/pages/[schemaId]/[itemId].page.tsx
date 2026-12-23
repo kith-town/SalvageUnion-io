@@ -73,6 +73,8 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const schemaName = schema.displayName || 'Item'
   const pluralName = schema.displayNamePlural || schemaName
   const chapter = chapterForSchema(schemaId)
+  const homebrew = schemaId === 'chassis'
+  const bookPatterns = 'patterns' in item ? (item.patterns?.length ?? 0) : 0
   const fill = bandFillFor(schemaId, item)
   // A crawler tech level's facts are its body's block of text, the book's
   // (`CrawlerTechLevelPage`): its band keeps its Tech Level and Structure
@@ -204,6 +206,24 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
         buy={'purchaseLink' in item ? item.purchaseLink : undefined}
         exits={guideExitsFor(schemaId, item)}
         mediator={mediatorLinksFor(schemaId, item)}
+        tabs={
+          homebrew
+            ? [
+                // A chassis the book gives no patterns (X0315) opens on its players'.
+                ...(bookPatterns > 0
+                  ? [
+                      {
+                        label: pagesCopy('patterns'),
+                        href: '#patterns',
+                        count: bookPatterns,
+                        here: true
+                      }
+                    ]
+                  : []),
+                { label: pagesCopy('homebrew'), href: '#homebrew', here: bookPatterns === 0 }
+              ]
+            : undefined
+        }
         rail={
           sparse ? (
             <SparseRail rail={sparse} tone={chapter.tone} sideLinks={sideLinks} />
@@ -228,14 +248,15 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
           ))}
         {/* What links here, listed back (E26). */}
         <PageRelations relations={fullWidth} />
-        {/* A chassis's players' patterns, under the book's (ADR-061). It waits
-            for its switch (`interaction` holds the press that wakes it and
-            plays it back), or mounts in view when the reader left it on
-            (`mountsNow`). */}
-        {schemaId === 'chassis' && (
-          <Island name="HomebrewIsland" client="interaction" ssr props={{ chassisRef: itemId }}>
-            <HomebrewIsland chassisRef={itemId} />
-          </Island>
+        {/* A chassis's players' patterns (ADR-061), the tab beside the book's.
+            It mounts, and reads them, when its tab first shows it. */}
+        {homebrew && (
+          <section id="homebrew" className="su-homebrew">
+            <h2 className="su-sr-only">{pagesCopy('homebrew')}</h2>
+            <Island name="HomebrewIsland" client="visible" ssr props={{ chassisRef: itemId }}>
+              <HomebrewIsland chassisRef={itemId} />
+            </Island>
+          </section>
         )}
       </EntityPageFrame>
     )

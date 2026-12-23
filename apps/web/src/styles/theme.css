@@ -597,11 +597,6 @@
     display: none;
   }
 
-  /* A homebrew section with none listed says nothing on paper (RR6-08). */
-  .su-homebrew:not(:has(.su-ledger)):not(#\#) {
-    display: none;
-  }
-
   /* A page's citation prints with its last lines, never alone on a sheet. */
   .su-footer:not(#\#) {
     break-before: avoid;

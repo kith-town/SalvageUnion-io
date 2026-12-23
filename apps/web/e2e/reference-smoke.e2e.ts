@@ -124,8 +124,8 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
 })
 
 // (e) A chassis page at a phone's width and a desktop's: its stat column
-// leads the body, clear of the title (the phone bug was a stat strip over
-// it), over the side half's art from `lg`, and nothing scrolls sideways.
+// is clear of the title (the phone bug was a stat strip over it), under the
+// side half's art from `lg`, and nothing scrolls sideways.
 for (const width of [375, 1440]) {
   test(`an entity page at ${width}px keeps its stats clear of its title`, { tag: '@pr' }, async ({
     page
@@ -144,10 +144,10 @@ for (const width of [375, 1440]) {
     }
     expect((await pageOverflow(page)).across).toBeLessThanOrEqual(0)
     if (width === 1440) {
-      // The stats lead the side half, the line art under them.
+      // The line art leads the side half, the stats under it.
       const art = await page.locator('.su-manual__art').first().boundingBox()
       expect(art).toBeTruthy()
-      if (art && statsBox) expect(statsBox.y + statsBox.height).toBeLessThanOrEqual(art.y)
+      if (art && statsBox) expect(art.y + art.height).toBeLessThanOrEqual(statsBox.y)
     }
   })
 }

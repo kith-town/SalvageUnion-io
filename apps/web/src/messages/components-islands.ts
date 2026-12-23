@@ -45,7 +45,9 @@ export const islandsCopy = messages({
   backToBookOrder: 'Book order',
   backToAzOrder: 'A to Z',
   allTrees: 'All {count} trees',
-  of: '{count} of {count2}',
+  of: '{count} of {count2} shown',
+  theColumns: 'The columns',
+  inThisChapter: 'In this chapter',
   tl2: 'TL {level}',
   classGear: 'Class gear',
   classGearShort: 'CL',
@@ -59,11 +61,9 @@ export const islandsCopy = messages({
   homebrewNoun: 'homebrew',
   homebrewFailed: 'Homebrew did not load. Try again later.',
   homebrewPatterns: 'Homebrew',
-  showHomebrew: 'Show Homebrew',
-  hideHomebrew: 'Hide Homebrew',
   homebrewNoneOnChassis: 'No player has shared a pattern for this chassis yet.',
   homebrewEvery: 'Every chassis’s Homebrew',
-  homebrewOff:
+  homebrewWhat:
     'Community patterns for this chassis, from players on the Reference. Not from the book.',
   homebrewNone: 'No player has shared a pattern yet.',
   homebrewCite: 'Homebrew // Made by players',

@@ -198,6 +198,7 @@ export const pagesCopy = messages({
   searchResultsDescription:
     'Every entry in the Salvage Union Reference that matches a search, grouped by kind.',
   homebrew: 'Homebrew',
+  patterns: 'Patterns',
   homebrewPatternsRow: 'Mech Patterns',
   homebrewDescription:
     'Mech patterns the Salvage Union community designed and shared: homebrew, not from the book.',

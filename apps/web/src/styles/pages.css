@@ -182,16 +182,47 @@ html[data-srd-signed-in] .su-mediator-acts {
   display: contents;
 }
 
-/* The filters stand in the side half (ledger L10): what they say of the list
-   is words on the colour. */
-.su-listing-page__filters {
-  color: var(--on-tone-band);
+/* A short list has no filters, and no box for them. */
+.su-listing-page__filters:empty {
+  display: none;
 }
 
-/* Clear all and Back to book order stand on the band's colour, not on paper. */
-.su-listing-page__filters .su-rail__status .su-btn--ghost {
-  border-color: currentcolor;
-  color: var(--on-tone-band);
+/* The filters stand in the side half (ledger L10), in one cream box: the name,
+   the facets under it, and how many are shown. */
+.su-listing-page__filters,
+.su-listing-key {
+  background-color: var(--color-wk-bg);
+  border-radius: var(--space-8);
+  color: var(--color-ink);
+  padding: var(--space-12);
+}
+
+.su-listing-key__title {
+  font-size: var(--text-lede);
+  font-weight: var(--font-weight-bold);
+  margin: 0 0 var(--space-4);
+}
+
+.su-listing-key__list {
+  font-size: var(--text-body);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.su-listing-key__list > li {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.su-listing-key__list b {
+  flex: 0 0 4rem;
+  font-weight: var(--font-weight-bold);
+}
+
+@media not (width >= 64rem) {
+  .su-listing-key {
+    display: none;
+  }
 }
 
 .su-listing {
@@ -472,6 +503,49 @@ html[data-srd-signed-in] .su-mediator-acts {
   color: var(--color-on-picked);
 }
 
+/* In the side half each facet has the box's width, the Tech Levels named over
+   their options and shared out in equal cells, line by line. */
+.su-rail__caption {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .su-rail[data-part='filters'] {
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .su-rail[data-part='filters'] > .su-rail__search,
+  .su-rail[data-part='filters'] .su-rail__menu {
+    flex: none;
+    max-width: none;
+    width: 100%;
+  }
+
+  .su-rail[data-part='filters'] .su-rail__caption {
+    display: block;
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+    margin-block-end: calc(-1 * var(--space-8));
+  }
+
+  .su-rail[data-part='filters'] .su-rail__stamp {
+    display: none;
+  }
+
+  .su-rail[data-part='filters'] .su-seg[data-wrap] {
+    background-color: var(--color-surface);
+    display: flex;
+  }
+
+  .su-rail[data-part='filters'] .su-seg[data-wrap] > .su-seg__option {
+    border-block-start: var(--bw-hairline) solid var(--color-ink-15);
+    flex: 1 1 20%;
+    padding-inline: var(--space-4);
+  }
+}
+
 /* The TL badge: its ink stamp leads the Tech Level `Segmented`, as `[TL | 2]` reads on a card. */
 .su-rail__stamp {
   align-items: center;
@@ -520,7 +594,7 @@ html[data-srd-signed-in] .su-mediator-acts {
 /* The count leads the status line, as wide as its widest, so a filter
    changing it moves nothing after it (K17). */
 .su-rail__status > .su-rail__tally {
-  min-inline-size: 10ch;
+  min-inline-size: 16ch;
 }
 
 /* One voice across the rail's controls: every label the menus' size, the
@@ -790,6 +864,19 @@ html[data-listing-pending] .su-listing__groups {
    (and a stamp's notch over it) reads whole, never clipped (RR6-19). */
 main [id] {
   scroll-margin-block-start: var(--space-24);
+}
+
+/* A chassis's two parts, one shown at a time (`public/page-tabs.js`). Wide, both
+   stand beside the name, so an address that names one opens the page at its
+   top; a phone's column goes to the part itself. */
+main :is(#homebrew, #patterns) {
+  scroll-margin-block-start: var(--space-64);
+}
+
+@media (width >= 64rem) {
+  main :is(#homebrew, #patterns) {
+    scroll-margin-block-start: 100vh;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

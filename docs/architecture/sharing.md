@@ -9,7 +9,7 @@ What someone outside a Game may read ([sharing](../ARCHITECTURE.md#sharing)).
 5. **§5 Search and unfurls** — A public sheet is crawlable and names its canonical URL; a missing or private one answers `noindex`, and the sitemap never lists `/p/`. Links unfurl from the same public answer (`src/worker/linkPreview.ts`); a private one as the Private card.
 6. **§6 Patterns** (ADR-032 §7) — A saved pattern may also be shared with one Game's crew: `gameId` is then a read scope, never a container. Only its maker sets it (`shelf.setPatternVisibility`). Deleting the Game returns it to Only me.
 7. **§7 Homebrew** (ADR-061) — A pattern shared by link may also be listed on the reference, a second opt-in (`homebrew.setShared`). Withdrawing the link clears both, and sharing the link again does not bring the listing back. Patterns only.
-   - It shows at `/homebrew/` and, behind a chassis page's "Show Homebrew" switch (the reader's, off by default, kept in their browser), under the book's patterns: always stamped HOMEBREW, never mixed into the book's data.
+   - It shows at `/homebrew/` and in a chassis page's Homebrew tab, beside the book's Patterns: always stamped HOMEBREW, never mixed into the book's data.
    - The static pages read `GET /homebrew/patterns.json` (`?chassis=`), unauthenticated and cached a minute.
    - A signed-in reader reports one once, with a reason. A site admin (`ADMIN_DISCORD_IDS`) hides it at `/build/admin/homebrew`, which re-sharing does not undo. Account deletion removes a player's reports; the export includes them.
    - The reference data holds only what the books print. The `homebrew`, `author` and `origin` pattern fields stay in the schema, set by no record, because the dataset API only adds.

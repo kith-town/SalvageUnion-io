@@ -1,7 +1,7 @@
 /**
- * `/reference/` — the Reference's home: the book's Contents, each chapter
- * opened by its band, then Homebrew and the rules a table reaches for under
- * an ink band. The site's home (`/`) is its front door; this is where the
+ * `/reference/` — the Reference's home: the rules a table reaches for in its
+ * side half, and beside them the book's Contents, each chapter opened by its
+ * band, then Homebrew. The site's home (`/`) is its front door; this is where the
  * header's Reference link and the area rail's chapters land.
  * Server-rendered and static: every row is a plain link.
  */
@@ -79,15 +79,9 @@ function page(): PageResult {
     children: (
       <SplitFrame
         name={pagesCopy('referenceHome')}
-        facts={
+        facts={<p className="su-halves__lede">{imprint()}</p>}
+        side={
           <>
-            <Tagline />
-            <p className="su-halves__lede">{imprint()}</p>
-          </>
-        }
-      >
-        <section id="contents" aria-label={pagesCopy('contents')}>
-          <div className="su-home__index su-front__index">
             {/* What a phone is opened for mid-session: ahead of the book's own order. */}
             <ContentsChapter
               id="at-the-table"
@@ -95,6 +89,12 @@ function page(): PageResult {
               tone="ink"
               rows={atTheTable}
             />
+            <Tagline />
+          </>
+        }
+      >
+        <section id="contents" aria-label={pagesCopy('contents')}>
+          <div className="su-home__index su-front__index">
             {chapters.map(chapter => (
               <ContentsChapter
                 key={chapter.id}

@@ -14,7 +14,7 @@ import type { RefChassis, RefObjectPattern } from 'salvageunion-reference'
 import { appPath } from '../appBase'
 import { asReferencePattern, patternChassis } from '../patterns/patterns'
 import type { HomebrewRow } from './endpoint'
-import { homebrewPatternsUrl, SHOW_HOMEBREW_KEY } from './endpoint'
+import { homebrewPatternsUrl } from './endpoint'
 
 /** A homebrew pattern whose body parsed, with its chassis. */
 export type HomebrewItem = {
@@ -78,23 +78,4 @@ export async function fetchHomebrewPatterns(
 /** The drawable rows, as items. */
 export function homebrewItems(rows: readonly HomebrewRow[]): HomebrewItem[] {
   return rows.map(homebrewItem).filter(item => item !== null)
-}
-
-/** The reader's Show Homebrew setting; off when storage is not there. */
-export function readShowHomebrew(): boolean {
-  try {
-    return localStorage.getItem(SHOW_HOMEBREW_KEY) === 'on'
-  } catch {
-    return false
-  }
-}
-
-/** Remember the reader's Show Homebrew setting, where storage allows. */
-export function writeShowHomebrew(on: boolean): void {
-  try {
-    if (on) localStorage.setItem(SHOW_HOMEBREW_KEY, 'on')
-    else localStorage.removeItem(SHOW_HOMEBREW_KEY)
-  } catch {
-    // Private browsing or blocked storage: the switch holds for this page only.
-  }
 }

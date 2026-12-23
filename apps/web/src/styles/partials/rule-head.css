@@ -233,7 +233,7 @@
   border-color: var(--su-edge);
 }
 
-/* A strip's own controls (Show Homebrew, + New Game, Copy the crew to …) are
+/* A strip's own controls (+ New Game, Copy the crew to …) are
    compact buttons at the strip's end, on its line: never a full-width bar
    under it. */
 .su-rule-head:not(.su-rule-head--sub) > .su-rule-head__actions {

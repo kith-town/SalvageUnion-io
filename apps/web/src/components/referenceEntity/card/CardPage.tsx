@@ -20,7 +20,7 @@ import type { Down } from './cardChrome'
 import { cardKey, nestedTitleLevel, stackedTitleLevel } from './cardHelpers'
 import { pageBodyStats, pageStatLine } from './entityPage'
 import { ActionMinis } from './NestedCards'
-import { PatternLedger } from './PatternLedger'
+import { PatternCards } from './PatternCards'
 import type { NestedCard, ReferenceCardEntity } from './referenceEntityCardTypes'
 
 /**
@@ -33,7 +33,7 @@ import type { NestedCard, ReferenceCardEntity } from './referenceEntityCardTypes
  * numbers first, every book stat in the stat order (§2.6) as the book's stat
  * column, four to a row. Then the rules: the chassis ability and the actions
  * as the app's action Minis (`ActionMinis`: an action's own rules text), the
- * nested cards, the table, the patterns as one Ledger (`PatternLedger`). The
+ * nested cards, the table, the patterns as cards (`PatternCards`). The
  * side column (from `lg`, floated right so the rules run the full measure
  * once it ends) is the art with the entity's own words under it, headed
  * Description; with no art it is the Description alone. Words that hold the
@@ -87,6 +87,7 @@ type CardPageProps = {
   actionSeal?: { label: string; tone: string }
   /** A basic host's patterns, as full-width link rows. */
   patterns: RefObjectAnyPattern[]
+  patternsTab?: boolean | undefined
   /**
    * `asideExtraContent`: under the art in the side track, after `after` on a
    * phone; its own side track, after the main one in the markup.
@@ -125,6 +126,7 @@ export function CardPage({
   sections,
   actionSeal,
   patterns,
+  patternsTab,
   lead,
   mainLead,
   after,
@@ -375,15 +377,31 @@ export function CardPage({
     const art = hero && <div className="su-manual__art">{hero}</div>
     const sideTrack = side && (
       <div className="su-manual__side">
+        {art}
         {stats}
-        {!led && art}
-        {!led && ability}
+        {ability}
         {actionsSection(
           split.side,
           cn('su-manual__side-actions', split.main.length > 0 && 'su-manual__side-actions--more')
         )}
       </div>
     )
+    const Heading = sectionAs
+    const patternCards = (
+      <PatternCards chassis={entity} patterns={patterns} as={sectionAs && 'h3'} />
+    )
+    const patternsSection =
+      patterns.length === 0 ? null : patternsTab ? (
+        // The page's tab names them; its Homebrew tab stands them aside (`guides-patterns.css`).
+        <section id="patterns" className="su-manual__patterns">
+          {Heading && <Heading className="su-sr-only">{referenceEntityCopy('patterns')}</Heading>}
+          {patternCards}
+        </section>
+      ) : (
+        <SlabSection as={sectionAs} title={referenceEntityCopy('patterns')} page cards>
+          {patternCards}
+        </SlabSection>
+      )
     return (
       <div
         className={cn(
@@ -398,7 +416,6 @@ export function CardPage({
             track (empty or not), so every Page's blocks share one width. */}
         <div className="su-manual__main">
           {loreOnly && !led && words}
-          {led && ability}
           {mainLead && <div className="su-manual__main-lead">{mainLead}</div>}
           {loreOnly && led && words}
           {opening && <div className="su-entity-page__opening">{opening}</div>}
@@ -408,14 +425,7 @@ export function CardPage({
           {actionsSection(split.main)}
           {sections}
           {table && <div className="su-entity-page__table">{table}</div>}
-          {patterns.length > 0 && (
-            // The Ledger's title tab names the section and keeps the count. A
-            // section of its own: the stat tiles before it are the Page's,
-            // never controls beside this list (C8).
-            <section>
-              <PatternLedger chassis={entity} patterns={patterns} />
-            </section>
-          )}
+          {patternsSection}
           <NeighbourRow
             as={sectionAs}
             neighbours={neighbours.map(({ label, abilities }) => ({
@@ -426,17 +436,9 @@ export function CardPage({
           />
           {after && <div className="su-manual__after">{after}</div>}
         </div>
-        {(led || aside) && (
-          // One track, so the page has two side boxes at most and what follows
-          // the main track never waits for a third (`split-frame.css`).
-          <div
-            className={cn(
-              'su-manual__side',
-              led ? 'su-manual__side--art' : 'su-manual__side--after'
-            )}
-          >
-            {led && art}
-            {aside && <div className="su-manual__aside">{aside}</div>}
+        {aside && (
+          <div className="su-manual__side su-manual__side--after">
+            <div className="su-manual__aside">{aside}</div>
           </div>
         )}
       </div>

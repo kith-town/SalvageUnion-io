@@ -119,6 +119,51 @@
   padding: 0 var(--su-page-gutter-inline) var(--space-16);
 }
 
+/* The pages beside this one, the open one its paper: over the page at every width. */
+.su-page-tabs {
+  display: flex;
+  gap: var(--space-6);
+  overflow-x: auto;
+  padding-block-start: var(--space-8);
+  padding-inline: var(--su-page-gutter-inline);
+  scrollbar-width: none;
+}
+
+.su-page-tab {
+  align-items: center;
+  background-color: color-mix(in srgb, var(--color-surface) 82%, var(--tone-band));
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  color: var(--color-ink);
+  display: inline-flex;
+  flex: none;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-6);
+  min-height: var(--size-full);
+  padding-inline: var(--space-16);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.su-page-tab[aria-current] {
+  background-color: var(--color-surface);
+  /* A strip longer than the screen opens on it. */
+  /* biome-ignore lint/correctness/noUnknownProperty: newer than the linter knows; ignored where unsupported */
+  scroll-initial-target: nearest;
+}
+
+@media (hover: hover) {
+  .su-page-tab:not([aria-current]):hover {
+    background-color: color-mix(in srgb, var(--color-surface) 92%, var(--tone-band));
+  }
+}
+
+.su-page-tab__count {
+  color: var(--color-ink-2);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
 .su-halves__page {
   background-color: var(--color-surface);
   display: flex;
@@ -129,15 +174,57 @@
 }
 
 /* Words straight on the colour are its own ink, which never turns with the
-   look: a page's sections, a guide's steps, the filters' count. */
+   look: a tagline, the filters' count. */
 .su-halves__head .su-chapter-band.su-chapter-band :is(.su-crumbs__link, .su-crumbs__separator),
-.su-halves__side > .su-page-sections,
-.su-halves__side > .su-page-sections :is(.su-guide__toc-title, .su-guide__toc-link),
-.su-halves__side > .su-listing-page__filters .su-rail__tally,
+.su-halves__side > .su-tagline.su-tagline,
 .su-halves__side > * > .su-rule-head.su-rule-head > .su-rule-head__label,
 .su-halves__side > * > section > .su-rule-head.su-rule-head > .su-rule-head__label {
   border-color: currentcolor;
   color: var(--on-tone-band);
+}
+
+/* A list in the side half, a cream box: a page's sections, the rules a table reaches for. */
+.su-halves__side > :is(.su-page-sections, .su-contents__chapter) {
+  background-color: var(--color-wk-bg);
+  border-radius: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+}
+
+.su-halves__side > .su-contents__chapter > .su-tone-strip {
+  display: none;
+}
+
+.su-halves__side > .su-contents__chapter > .su-contents__heading {
+  border: 0;
+  padding-block-start: 0;
+}
+
+:is(.su-halves__side > .su-page-sections, .su-halves--spans .su-guide__rail) .su-guide__toc-title {
+  border: 0;
+  font-size: var(--text-lede);
+  margin: 0;
+}
+
+:is(.su-halves__side > .su-page-sections, .su-halves--spans .su-guide__rail) .su-guide__toc {
+  gap: 0;
+}
+
+:is(.su-halves__side > .su-page-sections, .su-halves--spans .su-guide__rail) .su-guide__toc > li {
+  border-block-start: var(--bw-hairline) solid var(--color-ink-15);
+}
+
+:is(.su-halves__side > .su-page-sections, .su-halves--spans .su-guide__rail) .su-guide__toc-link {
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  padding-block: var(--space-8);
+}
+
+/* The tagline says goodbye at the side half's foot, where there is one. */
+.su-halves__side > .su-tagline.su-tagline {
+  align-items: flex-start;
+  display: none;
+  margin-block-start: auto;
+  text-align: start;
 }
 
 /* A narrow screen has the page's contents button in their place (`PageJump`). */
@@ -152,19 +239,20 @@
 }
 
 @media (width >= 64rem) {
-  .su-halves--spans .su-guide__rail :is(.su-guide__toc-title, .su-guide__toc-link),
   .su-halves--spans .su-manual__side :is(.su-entity-hero__caption, .su-entity-hero__caption a),
   .su-halves--spans
     .su-manual__side:not(.su-entity__railed-main *)
-    > *
+    > :not(.su-manual__ability)
     > .su-rule-head.su-rule-head
     > .su-rule-head__label {
     border-color: currentcolor;
     color: var(--on-tone-band);
   }
 
-  .su-halves--spans .su-guide__rail .su-guide__toc-num {
-    box-shadow: inset 0 0 0 var(--bw-chrome) currentcolor;
+  .su-halves--spans .su-guide__rail-contents {
+    background-color: var(--color-wk-bg);
+    border-radius: var(--space-8);
+    padding: var(--space-12) var(--space-16);
   }
 }
 
@@ -192,6 +280,21 @@
     padding-inline-start: var(--su-side-gap);
   }
 
+  .su-halves__tabs {
+    align-self: end;
+    grid-area: 1 / 2;
+    min-width: 0;
+  }
+
+  .su-page-tabs {
+    padding-inline: var(--su-side-gap) 0;
+  }
+
+  /* Tabs and acts share the line: the acts at its far end, the tabs in what is left. */
+  .su-halves:has(> .su-halves__acts) > .su-halves__tabs {
+    margin-inline-end: calc(var(--su-page-gutter-inline) + var(--su-acts, 13rem));
+  }
+
   /* A long page's sections stay in view beside it. */
   .su-halves__side > .su-page-sections {
     position: sticky;
@@ -206,6 +309,16 @@
   .su-halves__page {
     grid-area: 2 / 2;
     padding: var(--space-24) var(--su-page-gutter-inline) var(--su-page-foot) var(--su-side-gap);
+  }
+
+  .su-halves__side > .su-tagline.su-tagline {
+    display: flex;
+  }
+
+  /* With nothing over it, no tab and no act, the page opens at the top, beside the name. */
+  .su-halves:not(.su-halves--spans, :has(> :is(.su-halves__tabs, .su-halves__acts)))
+    > .su-halves__page {
+    grid-row: 1 / 3;
   }
 
   /* An entity's page runs under both halves, its paper painted by the frame. */
@@ -258,6 +371,7 @@
 
   .su-halves--spans .su-manual > .su-manual__side.su-manual__side {
     align-self: start;
+    contain: none; /* the art multiplies on to the colour behind it */
     grid-column: 1;
     grid-row: 1 / -1;
     margin-block-start: calc(-1 * var(--space-20));
@@ -274,8 +388,103 @@
     margin-block-start: var(--space-12);
   }
 
-  .su-halves--spans .su-stat-column.su-manual__stats {
-    --su-grid-max: 2;
+  /* A chassis's Homebrew stands where its patterns stood, right under the words:
+     the flexible fourth row takes what the side boxes have over them. */
+  .su-halves--spans
+    > .su-halves__page:has(> .su-homebrew):is(
+      .su-halves[data-part='homebrew'] > *,
+      :has(> .su-homebrew:target)
+    ) {
+    align-self: start;
+    grid-template-rows: repeat(3, auto) 1fr repeat(5, auto);
+
+    .su-manual.su-manual > .su-manual__main {
+      grid-row: 1;
+    }
+
+    .su-manual.su-manual > .su-manual__side:has(~ .su-manual__side) {
+      grid-row: 1 / span 4;
+    }
+
+    .su-manual > .su-manual__side ~ .su-manual__side.su-manual__side {
+      grid-row: 5 / -1;
+    }
+  }
+
+  /* The line art prints straight on the colour, which never turns with the look. A
+     colour that takes paper words is too dark for black lines: there it keeps its plate. */
+  .su-halves--spans .su-manual__side .su-entity-hero {
+    --su-hero-max-h: 16rem;
+  }
+
+  .su-halves--spans .su-manual__side .su-entity-hero > .su-entity-hero__plate {
+    border: 0;
+    border-radius: var(--space-8);
+  }
+
+  .su-halves--spans:not([data-grain-on='ink']) .su-manual__side .su-entity-hero {
+    --su-hero-inset: 0px; /* a length: the width sums it */
+  }
+
+  .su-halves--spans:not([data-grain-on='ink'])
+    .su-manual__side
+    .su-entity-hero
+    > .su-entity-hero__plate {
+    background: none;
+  }
+
+  /* A book's cover is a picture, not lines: drawn as it is. */
+  .su-halves--spans .su-manual__side .su-entity-hero--bare .su-entity-hero__img {
+    mix-blend-mode: normal;
+  }
+
+  /* A cream box a number, four across, read by its short name. */
+  .su-halves--spans .su-stat-column.su-manual__stats.su-manual__stats {
+    --su-grid-gap: var(--space-8);
+    --su-grid-max: 4;
+    gap: var(--space-8);
+  }
+
+  .su-halves--spans .su-manual__stats .su-stat-label--long {
+    display: none;
+  }
+
+  .su-halves--spans .su-manual__stats .su-stat-label--short {
+    display: inline;
+  }
+
+  .su-halves--spans .su-manual__stats.su-manual__stats.su-manual__stats .su-stat-column__stat {
+    align-items: center;
+    background: var(--color-wk-bg);
+    border: 0;
+    border-radius: var(--space-8);
+    box-shadow: none;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .su-halves--spans
+    .su-manual__stats.su-manual__stats.su-manual__stats
+    .su-stat-column__stat
+    > .su-stat-plate--value {
+    flex: none;
+    font-size: var(--text-title);
+    justify-content: center;
+    padding: 0;
+  }
+
+  .su-halves--spans
+    .su-manual__stats.su-manual__stats.su-manual__stats
+    .su-stat-column__stat
+    > .su-stat-plate--label {
+    align-self: center;
+    background: none;
+    font-size: var(--text-chip);
+    height: auto;
+    justify-content: center;
+    margin: 0;
+    padding: var(--space-4) 0 0;
   }
 
   /* A guide's contents. */

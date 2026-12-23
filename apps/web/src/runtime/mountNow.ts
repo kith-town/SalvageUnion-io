@@ -10,14 +10,11 @@
  * or the bar's on the Reference page, mounts at once for an address with a query
  * (`/reference/?q=mule`, where a 404's and a retired page's links land), to open on it,
  * and the bar on the results page (`/search/?q=mule`), to keep its query.
- * A chassis's Homebrew mounts at once when the reader left its switch on, to
- * list them; off, it waits for a press, which is held and played back.
  *
  * Free of React and of the islands, like `interaction.ts`: the client entry
  * asks this on every page.
  */
 
-import { SHOW_HOMEBREW_KEY } from '../lib/homebrew/endpoint'
 import { LISTING_PARAMS, listingViewStorageKey } from '../lib/listingParams'
 import { RESULTS_PAGE, SEARCH_PAGE, searchQuery } from '../lib/searchHref'
 
@@ -33,7 +30,6 @@ function stored(win: Window, key: string): string | null {
 }
 
 const MOUNTS_NOW: Record<string, Predicate> = {
-  HomebrewIsland: (_props, win) => stored(win, SHOW_HOMEBREW_KEY) === 'on',
   // The results page's bar keeps its query (RR6-02).
   SearchIsland: (props, win) =>
     (props.variant === 'hero' || [SEARCH_PAGE, RESULTS_PAGE].includes(win.location.pathname)) &&

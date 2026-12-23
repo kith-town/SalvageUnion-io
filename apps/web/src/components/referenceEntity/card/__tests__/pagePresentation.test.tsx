@@ -145,15 +145,9 @@ describe('the card as a page', () => {
     expect(container.firstElementChild?.classList.contains('su-manual')).toBe(true)
     expect(container.querySelector('h1')).toBeNull()
     expect(container.querySelector('.su-ec-frame')).toBeNull()
-    // No head is filled in the entity's own tone but its patterns' Ledger's.
-    for (const fill of container.querySelectorAll('[data-fill]')) {
-      expect(fill.closest('.su-ledger')).not.toBeNull()
-    }
-    // The book is cited once, on the patterns' Ledger: the Page's own
-    // citation is its foot band's, outside the card.
-    const outside = container.cloneNode(true) as HTMLElement
-    for (const ledger of outside.querySelectorAll('.su-ledger')) ledger.remove()
-    expect(outside.textContent).not.toContain('Workshop Manual')
+    expect(container.querySelector('[data-fill]')).toBeNull()
+    // The book is cited in the Page's foot band, outside the card.
+    expect(container.textContent).not.toContain('Workshop Manual')
   })
 
   test('a suggested pick says so in a stamp under the band, after any extra line', () => {
@@ -176,14 +170,14 @@ describe('the card as a page', () => {
     expect(container.querySelector('.su-entity-page__tags')).toBeNull()
   })
 
-  test('the line art is the hero, at the head of a side track of its own', () => {
+  test('the line art is the hero, at the head of the side track', () => {
     const { container } = render(<ReferenceEntityCard data={gopher()} presentation="page" />)
-    const side = container.querySelector('.su-manual > .su-manual__side--art')
+    const side = container.querySelector('.su-manual > .su-manual__side')
     expect(side?.firstElementChild?.classList.contains('su-manual__art')).toBe(true)
     expect(side?.querySelector('.su-manual__art img')).not.toBeNull()
   })
 
-  test('a chassis’s stats lead the side track as the stat column, in the book’s words, in the stat order', () => {
+  test('a chassis’s stats follow its art as the stat column, in the book’s words, in the stat order', () => {
     const { container } = render(<ReferenceEntityCard data={gopher()} presentation="page" />)
     const column = container.querySelector('.su-manual__side > ul.su-manual__stats')
     expect(column?.getAttribute('aria-label')).toBe('Gopher stats')
@@ -191,13 +185,12 @@ describe('the card as a page', () => {
       label => label.textContent
     )
     expect(labels).toEqual(BOOK_EIGHT)
-    // The stat column leads the Page; the chassis ability leads the main track after it (RR6-06).
-    expect(column?.previousElementSibling).toBeNull()
-    const main = container.querySelector('.su-manual__main')
-    expect(main?.firstElementChild?.classList.contains('su-manual__ability')).toBe(true)
+    // Art, numbers, ability: what the chassis is, beside its words (RR6-06).
+    expect(column?.previousElementSibling?.classList.contains('su-manual__art')).toBe(true)
+    expect(column?.nextElementSibling?.classList.contains('su-manual__ability')).toBe(true)
   })
 
-  test('the chassis ability follows the stats in the main column, its name the h2 and "Chassis Ability" beside it: its rules text, never a heading', () => {
+  test('the chassis ability follows the stats in the side track, its name the h2 and "Chassis Ability" beside it: its rules text, never a heading', () => {
     const { container } = render(<ReferenceEntityCard data={gopher()} presentation="page" />)
     const section = need(
       screen
@@ -208,7 +201,7 @@ describe('the card as a page', () => {
     expect(section.querySelector('.su-slab-section__head')?.textContent).toContain(
       'Chassis Ability'
     )
-    expect(section.closest('.su-manual__main')).not.toBeNull()
+    expect(section.closest('.su-manual__side')).not.toBeNull()
     expect(section.querySelector('.su-row-rules')?.textContent).toContain('Cargo Capacity')
     expect(section.querySelectorAll('h3, h4, h5, h6')).toHaveLength(0)
     expect(container.querySelector('.su-ec-frame')).toBeNull()
@@ -265,7 +258,7 @@ describe('the card as a page', () => {
     expect(flamethrowers[0]).toContain('×2')
   })
 
-  test('patterns are one Ledger, a line each: its name the link, its loadout said whole', () => {
+  test('patterns are cards: each one’s name the link, its loadout said whole', () => {
     const chassis = gopher()
     const count = chassis.patterns?.length ?? 0
     render(
@@ -273,18 +266,18 @@ describe('the card as a page', () => {
         <ReferenceEntityCard data={chassis} presentation="page" />
       </EntitySurfaceProvider>
     )
-    const ledger = screen.getByRole('table', { name: 'Gopher patterns' })
-    const rows = [...ledger.querySelectorAll('tbody tr')]
-    expect(rows).toHaveLength(count)
-    expect(ledger.querySelectorAll('tbody a[href="/pattern/"]')).toHaveLength(count)
-    expect(rows[0]?.textContent).toContain(chassis.patterns?.[0]?.systems?.[0]?.name ?? '')
+    const list = screen.getByRole('list', { name: 'Gopher patterns' })
+    const cards = [...list.children]
+    expect(cards).toHaveLength(count)
+    expect(list.querySelectorAll('a[href="/pattern/"]')).toHaveLength(count)
+    expect(cards[0]?.textContent).toContain(chassis.patterns?.[0]?.systems?.[0]?.name ?? '')
     expect(screen.queryByRole('link', { name: /show all/i })).toBeNull()
   })
 
-  test('a pattern’s line counts a multiple and names each drone as the pattern does', () => {
+  test('a pattern’s card counts a multiple and names each drone as the pattern does', () => {
     const chassis = need(SalvageUnionReference.Chassis.getByName('Big Brother'), 'big brother')
     render(<ReferenceEntityCard data={chassis} presentation="page" />)
-    const line = screen.getByRole('table', { name: 'Big Brother patterns' }).textContent ?? ''
+    const line = screen.getByRole('list', { name: 'Big Brother patterns' }).textContent ?? ''
     expect(line).toContain('Shield Drone')
     expect(line).toContain('Minelayer Drone')
     const multiple = SalvageUnionReference.Chassis.all()
@@ -296,7 +289,7 @@ describe('the card as a page', () => {
       'counted system'
     )
     render(<ReferenceEntityCard data={c} presentation="page" />)
-    expect(screen.getByRole('table', { name: `${c.name} patterns` }).textContent).toContain(
+    expect(screen.getByRole('list', { name: `${c.name} patterns` }).textContent).toContain(
       `${part.name} ×${part.count}`
     )
   })

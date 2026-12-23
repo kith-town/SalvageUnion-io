@@ -185,6 +185,8 @@ export type ReferenceEntityCardProps = {
    * artwork-bearing chassis to a layout meant only for class pages. Only the
    * class consumers set this. */
   asideLead?: boolean
+  /** Its page has a tab that names its patterns, so they stand under no heading of their own. */
+  patternsTab?: boolean
   /** Write-layer: inline `[label value]` meta pairs (cost / SV) folded into the
    * identity footer's right side, before the source/page. */
   footMeta?: CardFootMeta[]

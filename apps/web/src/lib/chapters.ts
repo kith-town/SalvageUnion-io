@@ -136,6 +136,11 @@ export function buildChapters(): SrdChapter[] {
   })
 }
 
+/** The listings of the chapter a schema's listing stands in, itself among them; none outside the five. */
+export function chapterListings(schemaId: string): readonly ChapterRow[] {
+  return buildChapters().find(({ rows }) => rows.some(row => row.schemaId === schemaId))?.rows ?? []
+}
+
 /** A chapter's own page. */
 const chapterHref = (path: string): string => `/${path}/`
 

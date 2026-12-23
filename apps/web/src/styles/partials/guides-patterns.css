@@ -24,10 +24,82 @@
   gap: var(--space-8);
 }
 
-/* A chassis page's Homebrew (`HomebrewIsland`), a block of its own under the
-   card: the gap between blocks (R17). */
+/* A chassis page's Homebrew (`HomebrewIsland`): the tab beside its Patterns.
+   The page shows the one its tab script says (`public/page-tabs.js`), or with
+   scripts off the one its address names, the book's until then. */
 .su-homebrew {
+  display: none;
   margin-top: var(--space-12);
+}
+
+.su-halves:not([data-part], :has(.su-manual__patterns)) .su-homebrew,
+.su-halves:not([data-part]) .su-homebrew:target,
+.su-halves[data-part='homebrew'] .su-homebrew {
+  display: block;
+}
+
+.su-halves:not([data-part]):has(.su-homebrew:target) .su-manual__patterns,
+.su-halves[data-part='homebrew'] .su-manual__patterns {
+  display: none;
+}
+
+/* A host's patterns as cards, two across where there is room (`PatternCards`):
+   a row's cards one height. */
+.su-pattern-cards {
+  --su-grid-gap: var(--space-12);
+  --su-grid-max: 2;
+  --su-grid-min: 20rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.su-pattern-cards > li {
+  display: grid;
+  min-width: 0;
+}
+
+.su-pattern-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.su-pattern-card__words,
+.su-pattern-card__note {
+  font-size: var(--text-body);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.su-pattern-card__note {
+  color: var(--color-ink-2);
+}
+
+.su-pattern-card__loadout {
+  border-block-start: var(--bw-hairline) solid var(--color-ink-15);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-body);
+  gap: var(--space-4);
+  line-height: 1.5;
+  margin: 0;
+  padding-block-start: var(--space-8);
+}
+
+.su-pattern-card__loadout > li {
+  display: flex;
+  gap: var(--space-12);
+}
+
+.su-pattern-card__kind {
+  color: var(--color-ink-2);
+  flex: 0 0 4.5rem;
+}
+
+.su-pattern-card__parts {
+  font-weight: var(--font-weight-semibold);
+  min-width: 0;
 }
 
 /* The link-preview scale (`scale="og"`, OgCard): a band drawn at
