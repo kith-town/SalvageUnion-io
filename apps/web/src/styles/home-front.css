@@ -1,0 +1,292 @@
+/* The home page (`reference/HomeFront.tsx`): the split view with the parts of the
+ * site as tabs over the book's paintings. `base.css` imports it, unlayered, over
+ * the frame it dresses (`split-frame.css`).
+ */
+
+/* One screen at both design widths, never more (Jrvs): the paintings take what
+   the words, the Union bar and the footer leave, down to a floor. */
+.su-home-name {
+  display: block;
+  font-size: var(--text-display-lg);
+  letter-spacing: 0;
+  line-height: 1.08;
+  text-transform: none;
+}
+
+.su-home-pitch {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-body);
+  gap: var(--space-12);
+  line-height: 1.45;
+}
+
+.su-home-pitch > p {
+  margin: 0;
+}
+
+.su-home-acts {
+  display: flex;
+  gap: var(--space-8);
+}
+
+/* The kit's button is a wrapper with no box of its own: the link in it is the row's item. */
+.su-home-acts > st-button > .su-btn {
+  flex: 1 1 0;
+  padding-inline: var(--space-8);
+}
+
+.su-home-acts__wide {
+  display: none;
+}
+
+/* Signed in, a reader's own doors take the place of the two actions (§1.8). */
+.su-home-yours {
+  color: var(--color-paper);
+  display: none;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.su-home-yours__label {
+  font-size: var(--text-caption);
+  margin: 0;
+}
+
+.su-home-yours > .su-home-acts {
+  flex-wrap: wrap;
+}
+
+html[data-srd-signed-in] .su-home-yours {
+  display: flex;
+}
+
+html[data-srd-signed-in] .su-home .su-halves__side > .su-home-acts {
+  display: none;
+}
+
+/* They know what the site is. */
+html[data-srd-signed-in] .su-home .su-halves__facts {
+  display: none;
+}
+
+/* The Campaign last opened: out of the page until the script names one. */
+.su-home-acts > st-button > .su-home-yours__game[hidden] {
+  display: none;
+}
+
+/* Its name is never cut (R56): a long one wraps inside the button, which grows. */
+.su-home-acts > st-button > .su-home-yours__game {
+  flex-basis: 100%;
+  height: auto;
+  min-height: var(--size-full);
+  overflow-wrap: break-word;
+  padding-block: var(--space-4);
+  white-space: normal;
+}
+
+/* The tabs stand on the dark half's colour, the open one in its area's. */
+.su-home .su-page-tab {
+  background-color: color-mix(in srgb, var(--color-paper) 14%, var(--color-stamp));
+  color: var(--color-paper);
+}
+
+.su-home .su-page-tab[aria-current] {
+  background-color: var(--su-tab-tone);
+  color: var(--on-su-tab-tone);
+}
+
+@media (hover: hover) {
+  .su-home .su-page-tab:not([aria-current]):hover {
+    background-color: color-mix(in srgb, var(--color-paper) 24%, var(--color-stamp));
+  }
+}
+
+.su-home > .su-halves__page {
+  background-color: var(--color-stamp);
+  padding: 0;
+}
+
+/* One part at a time: the open one the script marks on the frame, else the one
+   the address names, else the first. */
+.su-home-part {
+  border-block-start: var(--space-6) solid var(--su-home-tone);
+  display: none;
+  flex: 1 1 auto;
+  flex-direction: column;
+  isolation: isolate;
+  justify-content: flex-end;
+  position: relative;
+}
+
+.su-home:not([data-part], :has(.su-home-part:target)) .su-home-part:first-child,
+.su-home:not([data-part]) .su-home-part:target,
+.su-home[data-part='home-reference'] #home-reference,
+.su-home[data-part='home-build'] #home-build,
+.su-home[data-part='home-campaigns'] #home-campaigns,
+.su-home[data-part='home-discord'] #home-discord,
+.su-home[data-part='home-books'] #home-books {
+  display: flex;
+}
+
+/* The painting fills what the words leave, edge to edge. */
+.su-home-part__art {
+  block-size: 0;
+  flex: 1 1 0;
+  inline-size: 100%;
+  min-block-size: 8rem;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.su-home-part__say {
+  align-items: flex-start;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--su-page-gutter-inline) var(--space-16);
+}
+
+.su-home-part__title {
+  font-family: var(--font-cond);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.su-home-part__body {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* A phone keeps one screen: the pitch, the doors, and each part's name beside
+   its way in; what the wider page says of them is left to the pages they open. */
+@media not (width >= 40rem) {
+  .su-home :is(.su-halves__facts, .su-home-part__body, .su-home-yours__label) {
+    display: none;
+  }
+
+  .su-home > .su-halves__head {
+    padding-block: var(--space-8);
+  }
+
+  .su-home > .su-halves__side {
+    padding-block-end: var(--space-8);
+  }
+
+  .su-home-part__art {
+    min-block-size: var(--space-40);
+  }
+
+  .su-home-part__say {
+    align-items: center;
+    flex-direction: row;
+    gap: var(--space-12);
+    padding-block: var(--space-12);
+  }
+
+  .su-home-part__title {
+    flex: 1 1 6rem;
+    min-inline-size: 0;
+  }
+
+  .su-home-part__say > st-button > .su-btn {
+    flex: none;
+    padding-inline: var(--space-12);
+  }
+
+  /* Zoomed to 200% (under 320px) the rows and the labels wrap in the room they have (RR3-09). */
+  .su-home-acts,
+  .su-home-part__say {
+    flex-wrap: wrap;
+  }
+
+  .su-home :is(.su-home-acts, .su-home-part__say) > st-button > .su-btn {
+    height: auto;
+    max-inline-size: 100%;
+    min-height: var(--size-full);
+    white-space: normal;
+  }
+}
+
+@media (width >= 64rem) {
+  .su-home.su-halves {
+    grid-template-rows: auto auto 1fr;
+    margin-block-start: 0; /* no area rail over the home */
+    padding-block-start: 0;
+  }
+
+  .su-home > .su-halves__head {
+    grid-area: 1 / 1 / 3;
+    padding-block-start: var(--space-28);
+  }
+
+  .su-home > .su-halves__side {
+    grid-area: 3 / 1;
+    padding-block-start: var(--space-16);
+  }
+
+  .su-home > .su-halves__tabs {
+    grid-area: 1 / 2;
+    padding-block-start: var(--space-12);
+  }
+
+  .su-home.su-home > .su-halves__page {
+    grid-area: 2 / 2 / 4;
+    padding: 0;
+  }
+
+  .su-home-name {
+    font-size: var(--text-hero);
+    line-height: 1.05;
+    padding-block-end: var(--space-8);
+  }
+
+  .su-home-pitch {
+    font-size: var(--text-lede);
+  }
+
+  .su-home-acts {
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+
+  .su-home-acts > st-button > .su-btn {
+    flex: none;
+  }
+
+  .su-home-acts__wide {
+    display: inline;
+  }
+
+  .su-home-acts__narrow {
+    display: none;
+  }
+
+  /* The words stand on the painting's foot, at the page's near edge. */
+  .su-home-part__art {
+    block-size: 100%;
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+  }
+
+  .su-home-part__say {
+    align-self: flex-start;
+    gap: var(--space-12);
+    max-inline-size: 27rem;
+    padding: var(--space-24) var(--space-28);
+  }
+
+  .su-home-part__title {
+    font-size: var(--text-display-lg);
+  }
+
+  .su-home-part__body {
+    font-size: var(--text-lede);
+  }
+}

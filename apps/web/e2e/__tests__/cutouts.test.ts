@@ -100,18 +100,4 @@ describe('the cut-out reader', () => {
       'alone: band "Support the Project" heads no body of its own'
     ])
   })
-
-  test("the home: the name hangs from the show's top, the slide in view stands on its foot", async () => {
-    document.body.innerHTML = `
-      <section class="su-front__show" data-box="0,56,1440,600">
-        <ul>
-          <li class="su-front__show-slide"><div class="su-front__show-copy" data-box="900,600,400,56">Know the rules</div></li>
-          <li class="su-front__show-slide" style="visibility: hidden"><div class="su-front__show-copy" data-box="900,500,400,56">Faded</div></li>
-        </ul>
-        <h1 class="su-front__show-name" data-box="80,56,500,74">SalvageUnion.io</h1>
-      </section>`
-    expect(await details()).toEqual([])
-    document.querySelector('.su-front__show-name')?.setAttribute('data-box', '80,80,500,74')
-    expect(await details()).toEqual([`foot: home "SalvageUnion.io" 24.0px off its strip's foot`])
-  })
 })

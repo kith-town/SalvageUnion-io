@@ -295,11 +295,19 @@ async function scanAs(
   })
   page.on('requestfinished', request => inFlight.delete(request))
   page.on('requestfailed', request => inFlight.delete(request))
+  // The last page's requests say nothing about the next one, and what it asks for
+  // as it is left (the footer's stamps, on a timer) never reports back: they are
+  // dropped as the next page arrives, not before the way there.
+  let arriving = false
+  page.on('framenavigated', frame => {
+    if (!arriving || frame !== page.mainFrame()) return
+    arriving = false
+    inFlight.clear()
+  })
 
   const results: PageResult[] = []
   for (const pathname of pages) {
-    // The previous page's requests say nothing about this one.
-    inFlight.clear()
+    arriving = true
     try {
       await page.goto(pathname, { waitUntil: 'load', timeout: SETTLE_TIMEOUT_MS })
       await waitUntilSettled(page, inFlight, ready)

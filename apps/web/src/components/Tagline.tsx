@@ -33,7 +33,7 @@ export function Tagline() {
   return (
     <figure className="su-tagline">
       {/* Each line's words are an inline span, so a ground can hug them line
-          by line where the page gives one (the home's art, `front.css`). */}
+          by line where the page gives one (the home, `home-front.css`). */}
       <blockquote style={QUOTE}>
         <span className="su-tagline__line">“{PRODUCT.tagline}”</span>
       </blockquote>

@@ -288,7 +288,7 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
           />
         </Shell>
         {/* A long page's way back to search and its sections on a phone; the
-            home is its slideshow, one screen tall. */}
+            home is one screen tall. */}
         {pathname === '/' ? null : <PageJump />}
         {/* The page's one Peek: every Mention and Tag above carries only its
             entity's address, and this host shows it (no props, no SSR). It

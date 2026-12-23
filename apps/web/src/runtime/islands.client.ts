@@ -26,8 +26,6 @@ import { ISLAND_COMMIT } from './islandCommit'
 import { watchListingCrumb } from './listingCrumb'
 import { PAGE_CONTENTS_MENU_ID } from './pageContentsMenuId'
 import { trackScrollbarWidth } from './scrollbarWidth'
-import { shrinkWrap } from './shrinkWrap'
-import { watchSlideshow } from './slideshow'
 import { themeKit } from './themeKit'
 import { whenShown } from './whenShown'
 
@@ -152,10 +150,6 @@ contentsMenu?.addEventListener('click', event => {
     contentsMenu.hidePopover?.()
   }
 })
-// The home's slide captions: each cut-out as wide as its own words.
-shrinkWrap(document, '.su-front__show-body')
-// The home's slideshow: its Pause.
-watchSlideshow(document)
 
 // A guide page served as static HTML: its contents mark the section in view.
 // Plain DOM in its own chunk, fetched only on such a page; a guide card that

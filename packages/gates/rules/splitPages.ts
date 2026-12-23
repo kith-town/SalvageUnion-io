@@ -115,7 +115,7 @@ const PAGES: Readonly<Record<string, readonly string[] | string>> = {
   'reference/pages/homebrew.page.tsx': DOC,
   'reference/pages/how-to-use/[topic].page.tsx': DOC,
   'reference/pages/how-to-use/index.page.tsx': DOC,
-  'reference/pages/index.page.tsx': 'the front page: its own opening',
+  'reference/pages/index.page.tsx': ['reference/HomeFront.tsx'],
   'reference/pages/offline.page.tsx': ['components/Offline.tsx'],
   'reference/pages/og-card.page.tsx': 'a link preview’s picture, not a page',
   'reference/pages/privacy.page.tsx': DOC,
