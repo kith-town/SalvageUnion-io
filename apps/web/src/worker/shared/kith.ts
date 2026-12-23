@@ -41,7 +41,6 @@ import { bindChannel, bindingBy } from './channelBindings'
 import type { SharedDb } from './db'
 import { membershipOf } from './games'
 import { seatOnKith } from './kithLeaves'
-import { syncKithCharacter } from './kithPilot'
 import { isRefused, mediatorNow, nameOwed, nameSettled, sayNow } from './kithSay'
 import { invitedAt, inviteSeenTo, seatRefusal } from './kithSeats'
 import { linkedSoon } from './kithStart'
@@ -76,6 +75,8 @@ export type KithDeps = {
     act(actor: string, name: 'units' | 'membership', args: never): Promise<GameActAnswer<unknown>>
     renamed(name: string): Promise<void>
     republish(): Promise<unknown>
+    tellKith(person: string): Promise<unknown>
+    tellKithAll(): Promise<void>
   }
   /** Kith's gateway (`cloudflare.config.ts` `KITH`); unbound, a Game plays on without Kith. */
   kith: KithBinding | undefined
@@ -179,6 +180,14 @@ async function bindKithChannel(
   }
 }
 
+/** A Game newly linked: Kith.town has heard of none of its pilots. A miss waits for each player's page. */
+async function crewOnKith(deps: Pick<KithDeps, 'game'>, gameId: string): Promise<void> {
+  await deps
+    .game(gameId)
+    .tellKithAll()
+    .catch(error => console.warn(`[kith] ${gameId}'s pilots were not to be told`, error))
+}
+
 /**
  * The Kith channel of a table this Game was just linked to on Kith's asking
  * (`./kithSite.ts`), bound as a link by hand binds it: best effort, as `who`.
@@ -190,6 +199,7 @@ export async function bindLinkedChannel(
   campaignId: string
 ): Promise<void> {
   if (deps.kith === undefined) return
+  await crewOnKith(deps, gameId)
   try {
     const table = await tableOf(gateway(deps.kith, who.discordId), campaignId)
     // Still linked to it once Kith answered: an unlink meanwhile binds nothing.
@@ -244,8 +254,7 @@ export async function kithTable(
   // so a player's missing seat there is still mended, and their pilot still goes on it
   // (the page asks `kith.character` only for a table it was shown).
   if (!(await kithHidden(deps.db, a.gameId))) return side
-  if (side.table?.member && campaignId !== null)
-    await later(deps, syncKithCharacter(deps, who, a.gameId, campaignId))
+  if (side.table?.member && campaignId !== null) await later(deps, sayPilot(deps, who, a.gameId))
   return { campaignId, table: null, hidden: true }
 }
 
@@ -292,9 +301,9 @@ async function kithSideOf(
 }
 
 /**
- * `kith.character`: put the viewer's pilot on their seat at the Game's Kith
- * table. The page asks it after it draws the table, so the read never waits
- * on it. Answers whether anything was there to try.
+ * `kith.character`: the Game's room says the viewer's pilot on their seat at its
+ * Kith table again, should its own word of a change have missed. The page asks
+ * after it draws the table, so the read never waits on it.
  */
 export async function kithCharacter(
   deps: KithDeps,
@@ -302,10 +311,17 @@ export async function kithCharacter(
   a: { gameId: string }
 ): Promise<null> {
   await member(deps.db, a.gameId, who)
-  const campaignId = await kithLinkOf(deps.db, a.gameId)
-  if (campaignId === null || deps.kith === undefined) return null
-  await syncKithCharacter(deps, who, a.gameId, campaignId)
+  const linked = (await kithLinkOf(deps.db, a.gameId)) !== null
+  if (linked && deps.kith !== undefined) await sayPilot(deps, who, a.gameId)
   return null
+}
+
+/** Best effort: the page is the same without it. */
+async function sayPilot(deps: KithDeps, who: Caller, gameId: string): Promise<void> {
+  await deps
+    .game(gameId)
+    .tellKith(who.person)
+    .catch(error => console.warn('[kith] putting a pilot on its Kith seat failed', error))
 }
 
 const NAME_RETRY_MS = 1000
@@ -390,6 +406,7 @@ export async function linkKith(
     .bind(a.gameId, table.campaignId, now)
     .run()
   if ((await kithLinkOf(deps.db, a.gameId)) !== table.campaignId) throw new RoomRefusal(TAKEN_OFF)
+  await crewOnKith(deps, a.gameId)
   await bindKithChannel(deps, who, a.gameId, table)
   if (!(await takeKithName(deps, who, a.gameId, table.campaignId, table.name)))
     throw new RoomRefusal(KITH_REFUSALS.unnamed)

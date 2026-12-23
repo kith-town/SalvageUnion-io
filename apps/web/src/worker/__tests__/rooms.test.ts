@@ -63,7 +63,12 @@ function roomState(sockets: Sock[], name?: string) {
     id: { name },
     storage: {
       sql: { exec: (q: string, ...b: never[]) => ({ toArray: () => sql.exec(q, ...b) }) },
-      transactionSync: <T>(fn: () => T) => sql.transaction(fn)
+      transactionSync: <T>(fn: () => T) => sql.transaction(fn),
+      get: async () => undefined,
+      put: async () => {},
+      delete: async () => true,
+      getAlarm: async () => null,
+      setAlarm: async () => {}
     },
     blockConcurrencyWhile: (fn: () => Promise<void>) => fn(),
     waitUntil: (work: Promise<unknown>) => void work,

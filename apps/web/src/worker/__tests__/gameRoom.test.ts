@@ -23,10 +23,14 @@ const profile = (displayName: string) => ({ displayName, avatarUrl: null })
 function storage() {
   const db = new Database(':memory:', { strict: true })
   const state = { alarm: null as number | null }
+  const kept = new Map<string, unknown>()
   return {
     state,
     sql: { exec: (query: string, ...b: never[]) => ({ toArray: () => db.query(query).all(...b) }) },
     transactionSync: <T>(fn: () => T) => db.transaction(fn)(),
+    get: async (key: string) => kept.get(key),
+    put: async (key: string, value: unknown) => void kept.set(key, value),
+    delete: async (key: string) => kept.delete(key),
     getAlarm: async () => state.alarm,
     setAlarm: async (at: number) => {
       state.alarm = at
@@ -35,6 +39,7 @@ function storage() {
       state.alarm = null
     },
     deleteAll: async () => {
+      kept.clear()
       const tables = db.query("select name from sqlite_master where type = 'table'").all()
       for (const { name } of tables as { name: string }[]) db.run(`drop table "${name}"`)
     }
@@ -43,8 +48,9 @@ function storage() {
 
 const made = new Map<string, GameRoom>()
 
-function room(gameId: string, env: Record<string, unknown> = {}) {
-  const store = storage()
+const settled = () => new Promise(resolve => setTimeout(resolve, 5))
+
+function room(gameId: string, env: Record<string, unknown> = {}, store = storage()) {
   const waiting: Promise<unknown>[] = []
   const ctx = {
     id: { name: gameId },
@@ -130,6 +136,65 @@ describe('the Campaign room Durable Object', () => {
       vitals: { kind: 'pilot' }
     })
     expect(await game.unit('d-stranger', 'p1')).toBeNull()
+  })
+
+  test('a player’s pilot follows on Kith.town as it changes, and comes off when it dies', async () => {
+    const SHARED = testDb()
+    SHARED.sqlite.exec(
+      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-kith', 'k1', 1)"
+    )
+    const kith = fakeKith({ campaignId: 'k1', gm: CREATOR, players: [PLAYER] })
+    const { game, store } = await seeded('g-kith', { SHARED, KITH: kith.binding })
+    const said = async () => {
+      expect(await game.tellKith(PLAYER)).toBe(true)
+      return kith.state.characters.map(c => c.body)
+    }
+    expect(await said()).toEqual([{ name: 'p1', sheetUrl: null }])
+    const change = (id: string, patch: Record<string, unknown>) =>
+      game.act(PLAYER, 'submit', {
+        ops: [
+          { id, unitId: 'p1', baseSeq: null, at: 0, kind: 'manual', source: 'live-sheet', patch }
+        ]
+      } as never)
+    change('op-motto', { motto: 'Keep moving' })
+    change('op-name', { callsign: 'Brick' })
+    expect(await said()).toHaveLength(2)
+    change('op-dead', { injuries: Array(6).fill({ severity: 'major', note: '' }) })
+    const [, brick, ...off] = await said()
+    expect(brick).toEqual({ name: 'Brick', sheetUrl: null })
+    // Said as they died, and again when asked.
+    expect(off).toEqual(Array(2).fill({ name: null, sheetUrl: null }))
+    // Kith.town away as it changes: kept, and said again for as long as it is.
+    kith.state.up = false
+    change('op-alive', { injuries: [] })
+    expect(await game.tellKith(PLAYER)).toBe(false)
+    await settled()
+    const later = async (of: typeof game, at: number) => {
+      store.state.alarm = null
+      setSystemTime(at)
+      await of.alarm()
+      return store.state.alarm ?? 0
+    }
+    // The alarm runs for others too: too soon, it only waits.
+    const first = await later(game, Date.now())
+    expect(first).toBeGreaterThan(Date.now())
+    const second = await later(game, first + 1)
+    expect(second - first).toBeGreaterThan(60_000)
+    // A room woken anew still holds it, and says it once Kith.town is back.
+    kith.state.up = true
+    const woken = room('g-kith', { SHARED, KITH: kith.binding }, store).game
+    await settled()
+    await later(woken, second + 1)
+    expect(kith.state.characters.at(-1)?.body).toEqual({ name: 'Brick', sheetUrl: null })
+    const told = kith.state.characters.length
+    await later(woken, second + 120_000)
+    expect(kith.state.characters).toHaveLength(told)
+    // Off the Campaign, whatever Kith.town does with the seat.
+    await woken.forget(PLAYER)
+    expect(kith.state.characters.slice(told).map(c => c.body)).toEqual([
+      { name: null, sheetUrl: null }
+    ])
+    setSystemTime()
   })
 
   test('an offer sets the alarm, and the alarm settles it back home', async () => {

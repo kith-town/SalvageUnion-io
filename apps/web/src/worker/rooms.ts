@@ -31,7 +31,6 @@ import {
   refusedBatch
 } from '../rooms/game/feed'
 import { GameRoomLogic } from '../rooms/game/gameRoomLogic'
-import { readerOf } from '../rooms/game/readers'
 import type { StopHeard } from '../rooms/game/safety'
 import {
   ACCOUNT_SOCKET_ACTS,
@@ -41,9 +40,8 @@ import {
 } from '../rooms/game/socketActs'
 import type { UnitRow } from '../rooms/game/store'
 import { GameStore } from '../rooms/game/store'
-import type { PresenceMessage } from '../rooms/presence'
 import { HERE_ACT } from '../rooms/presence'
-import type { ClientMessage, ServerMessage } from '../rooms/protocol'
+import type { ClientMessage } from '../rooms/protocol'
 import { gamePublished, shelfPublished } from '../rooms/publish'
 import { answerOrRefuse, answerOrRefuseLater } from '../rooms/refusal'
 import { ACCOUNT_ROOM, GAME_ROOM } from '../rooms/schemas'
@@ -51,9 +49,18 @@ import { unitVitals } from '../rooms/vitals'
 import { reportError } from './errorReports'
 import { handedHome, sentHome } from './hiding'
 import { builtMech, countPatternBuild } from './patternBuilds'
+import { PilotsOnKith } from './pilotsOnKith'
 import type { RoomEnv, RoomState, RoomTransit } from './room'
 import { Room } from './room'
-import { closeGone, membersHere, sendEach, sendQuietly, snapshotEach } from './roomSockets'
+import {
+  closeGone,
+  membersHere,
+  sendEach,
+  sendPresence,
+  sendQuietly,
+  sendToCrew,
+  snapshotEach
+} from './roomSockets'
 import { accountHome } from './roomStubs'
 import { membershipGameIds } from './shared/games'
 import { RoomPublisher, sharedDb } from './shared/roomRows'
@@ -293,6 +300,16 @@ export class GameRoom extends Room {
       () => gamePublished(this.logic.store, this.gameId),
       () => this.publishLater()
     )
+    this.pilots = new PilotsOnKith(ctx, env, this.logic.store, wait => this.publishLater(wait))
+  }
+
+  /** The player's pilot, or everybody's, said to Kith.town again; false when it is still to say. */
+  tellKith(person: string): Promise<boolean> {
+    return this.pilots?.tell(person) ?? Promise.resolve(true)
+  }
+
+  async tellKithAll(): Promise<void> {
+    await this.pilots?.tellAll()
   }
 
   private get gameId(): string {
@@ -346,11 +363,11 @@ export class GameRoom extends Room {
       if (name !== 'submit') this.broadcastSnapshots()
       else if (result.ok) {
         const ids = result.applied.map(op => op.id)
-        this.broadcast(appliedMessages(this.logic.store, ids, this.gameId))
+        sendToCrew(this.ctx, this.logic.store, appliedMessages(this.logic.store, ids, this.gameId))
         // A Downtime step is read back off its op (`doneSteps`); a proposal's Undo off its row.
         if (ids.some(isDowntimeStepOp) || events.some(isUndone)) this.broadcastSnapshots()
         else {
-          this.broadcast([
+          sendToCrew(this.ctx, this.logic.store, [
             { type: 'record', table: 'crew', record: crewRecord(this.logic) },
             // A vital's change is no private event, so every member hears the same record.
             ...events.map(event => ({
@@ -503,6 +520,8 @@ export class GameRoom extends Room {
   async forget(userId: string): Promise<void> {
     if (this.logic.forget(userId, Date.now()).empty) await this.wipe()
     this.dropStrangers()
+    // Kith.town is asked to forget them after this, with nothing still on its way.
+    await this.pilots?.settled(userId)
   }
 
   /**
@@ -527,7 +546,7 @@ export class GameRoom extends Room {
     const member = this.socketMember(request)
     if (member === null) return new Response(null, { status: 400 })
     const socket = this.openSocket([member], gameSnapshot(this.logic, member, this.gameId))
-    this.broadcastPresence()
+    sendPresence(this.ctx)
     return socket
   }
 
@@ -540,7 +559,7 @@ export class GameRoom extends Room {
       const here = (said.args as { here?: unknown } | undefined)?.here === true
       ws.serializeAttachment({ here } satisfies SocketPresence)
       ws.send(JSON.stringify(actAnswer(said.id, { ok: true, value: null })))
-      this.broadcastPresence()
+      sendPresence(this.ctx)
       return
     }
     if (said.type === 'act') {
@@ -565,36 +584,15 @@ export class GameRoom extends Room {
   }
 
   override webSocketClose(ws: RoomSocket): void {
-    this.broadcastPresence(ws)
+    sendPresence(this.ctx, ws)
   }
 
   override webSocketError(ws: RoomSocket): void {
-    this.broadcastPresence(ws)
+    sendPresence(this.ctx, ws)
   }
 
   protected broadcastSnapshots(): void {
     snapshotEach(this.ctx, member => gameSnapshot(this.logic, member, this.gameId))
     this.published()
-  }
-
-  /**
-   * The same messages to every member's open socket; a unit's `applied` only
-   * to the members the room serves that unit (`readerOf`, r3 A3).
-   */
-  private broadcast(messages: readonly ServerMessage[]): void {
-    const { store } = this.logic
-    for (const message of messages) {
-      const unit = message.type === 'applied' ? store.unit(message.unit.appId) : null
-      const hears = (m: string) => this.isMember(m) && (unit === null || readerOf(store, m)(unit))
-      sendEach(this.ctx, [message], hears)
-    }
-  }
-
-  /** Who is here, to every open socket but `gone` (the one closing). */
-  private broadcastPresence(gone?: RoomSocket): void {
-    const open = this.ctx.getWebSockets().filter(ws => ws !== gone)
-    const message: PresenceMessage = { type: 'presence', here: membersHere(this.ctx, gone) }
-    const text = JSON.stringify(message)
-    for (const ws of open) sendQuietly(ws, text)
   }
 }

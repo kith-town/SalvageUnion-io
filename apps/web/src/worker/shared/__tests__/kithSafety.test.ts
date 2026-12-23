@@ -24,7 +24,8 @@ function world() {
     insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);
   `)
   const kith = fakeKith({ campaignId: 'k1', gm: GM.discordId, players: [PLAYER.discordId] })
-  const deps = { db, kith: kith.binding, bot: undefined, game: () => ({}) } as unknown as KithDeps
+  const game = () => ({ tellKith: async () => true })
+  const deps = { db, kith: kith.binding, bot: undefined, game } as unknown as KithDeps
   const ask = (who: typeof GM, change: SafetyChange | null = null, gameId = 'g1') =>
     safetyOnKith(deps, who, { gameId, change })
   return { ask, kith, db }

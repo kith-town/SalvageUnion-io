@@ -36,6 +36,7 @@ export type LeavesDeps = {
   game(gameId: string): {
     act(actor: string, name: 'membership', args: never): Promise<GameActAnswer<unknown>>
     republish(): Promise<unknown>
+    tellKith(person: string): Promise<unknown>
   }
   kith?: KithBinding | undefined
   waitUntil?: ((work: Promise<unknown>) => void) | undefined
@@ -90,7 +91,7 @@ async function noteLeaving(
  */
 export async function dismissed(
   deps: Omit<LeavesDeps, 'game'> & {
-    game(gameId: string): Pick<GameRoomStub, 'act' | 'dismiss' | 'republish'>
+    game(gameId: string): Pick<GameRoomStub, 'act' | 'dismiss' | 'republish' | 'tellKith'>
   },
   actor: string,
   seat: Seat
@@ -201,7 +202,16 @@ export async function seatOnKith(
  */
 export async function invitedIn(deps: LeavesDeps, gameId: string, who: Named): Promise<void> {
   await noteKithRemoval(deps.db, gameId, who.discordId, false)
-  await after(deps, seatOnKith(deps, gameId, who))
+  await after(deps, seatWithPilot(deps, gameId, who))
+}
+
+/** Seated, their pilot is said again: said while they had no seat there, it went nowhere. (A page does so itself.) */
+async function seatWithPilot(
+  deps: Omit<LeavesDeps, 'waitUntil'>,
+  gameId: string,
+  who: Named
+): Promise<void> {
+  if (await seatOnKith(deps, gameId, who)) await deps.game(gameId).tellKith(who.person)
 }
 
 /** {@link tellLeft}, after the answer where the request allows. */
@@ -282,7 +292,7 @@ async function tellLeft(deps: Omit<LeavesDeps, 'waitUntil'>, seat: Seat): Promis
     await forgetLeft(db, seat, left.left_at)
     if ((await playerSince(deps, seat)) === null) return
     await sayAgain(db, seat)
-    await seatOnKith(deps, gameId, { discordId, person })
+    await seatWithPilot(deps, gameId, { discordId, person })
   } catch (error) {
     console.warn(`[kith] a leaving from ${gameId} is not told yet`, error)
   }
@@ -321,7 +331,7 @@ export async function unseat(
   deps: {
     db: SharedDb
     sql: Sql
-    game: (gameId: string) => Pick<GameRoomStub, 'act' | 'dismiss' | 'republish'>
+    game: (gameId: string) => Pick<GameRoomStub, 'act' | 'dismiss' | 'republish' | 'tellKith'>
   }
 ): Promise<Record<string, never>> {
   const kithCampaignId = seatedOf(raw)?.kithCampaignId
