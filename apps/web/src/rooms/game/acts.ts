@@ -49,10 +49,18 @@ export type UnitSheet = { id: string; kind: EntityKind; body: Record<string, unk
  * create one under another room's id.
  */
 const GAME_ACTS = {
-  create: (c: ActContext, a: { name: string; templateOrigin?: string; profile: Profile }) =>
-    c.room.roster.create(c.actor, { ...a, gameId: c.gameId, at: c.at }),
-  createFromTemplate: (c: ActContext, a: { templateId: string; name?: string; profile: Profile }) =>
-    seedTemplate(c.room, c.actor, { ...a, gameId: c.gameId, at: c.at }),
+  // Both answer the template of the Game there: an earlier one's, where that stood already.
+  create: (c: ActContext, a: { name: string; templateOrigin?: string; profile: Profile }) => {
+    c.room.roster.create(c.actor, { ...a, gameId: c.gameId, at: c.at })
+    return c.room.store.game()?.templateOrigin ?? null
+  },
+  createFromTemplate: (
+    c: ActContext,
+    a: { templateId: string; name?: string; profile: Profile }
+  ) => {
+    seedTemplate(c.room, c.actor, { ...a, gameId: c.gameId, at: c.at })
+    return c.room.store.game()?.templateOrigin ?? null
+  },
   read: (c: ActContext) => c.room.roster.read(c.actor, c.at),
   members: (c: ActContext) => c.room.roster.members(c.actor),
   setMediator: (c: ActContext, a: { userId: string; mediator: boolean }) => {

@@ -291,7 +291,15 @@ describe('the account’s routes', () => {
     await run(
       "insert into kith_hand_backs (game_id, kith_campaign_id, discord_id, asked_by, owed_at, free_at) values ('g-1', 'kith-1', 'd-1', null, 8, 0), ('g-2', 'kith-2', 'd-2', 'd-3', 9, 0)"
     )
+    await run("insert or replace into kith_linked (discord_id, linked_at) values ('d-1', 12)")
+    await run(
+      "insert into kith_picks (discord_id, kith_campaign_id, game_id, name, picked_at) values ('d-1', 'kith-3', 'g-3', 'Salt', 13), ('d-2', 'kith-4', 'g-4', 'Not mine', 14)"
+    )
     const mine = await accountExportOf({ SHARED: db as never }, PLAYER)
+    expect(mine.kithLinkedAt).toBe(12)
+    expect(mine.kithPicks).toEqual([
+      { kithTable: 'kith-3', name: 'Salt', gameId: 'g-3', pickedAt: 13 }
+    ])
     expect(mine.kithHandOvers).toEqual([{ kithTable: 'kith-1', gameId: 'g-1', askedAt: 8 }])
     expect(mine.games).toEqual([{ gameId: 'g-1', mediator: true, kithTable: 'kith-1' }])
     expect(mine.kithSeatAnswers).toEqual([{ kithTable: 'kith-1', gameId: 'g-1', answeredAt: 8 }])

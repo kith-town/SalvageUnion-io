@@ -114,6 +114,8 @@ export async function deleteRoomAccount(
       db.prepare('delete from kith_provisions where discord_id = ?1').bind(person),
       db.prepare('delete from kith_adoptions where discord_id = ?1').bind(person),
       db.prepare('delete from kith_seat_asks where discord_id = ?1').bind(person),
+      db.prepare('delete from kith_linked where discord_id = ?1').bind(person),
+      db.prepare('delete from kith_picks where discord_id = ?1').bind(person),
       db.prepare('delete from kith_hand_backs where discord_id = ?1').bind(person),
       db.prepare('update kith_hand_backs set asked_by = null where asked_by = ?1').bind(person),
       db.prepare('delete from account_totals where discord_id = ?1').bind(person),

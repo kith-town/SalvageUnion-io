@@ -26,10 +26,18 @@ const mutations: { name: string; args: unknown }[] = []
 /** What each mutation resolves to, by name. */
 let results: Record<string, unknown> = {}
 let mutationError: unknown = null
+/** What Kith.town is asked before New Campaign opens, and answers: linked long ago, nothing to pick. */
+const starts: unknown[] = []
+const LINKED = { linked: true, away: false, tables: [] }
+let kithSays: (args: { link?: true }) => unknown = () => LINKED
 
 const serverMocks = await installServerMocks({
   authReact: { useSession: () => ({ isAuthenticated: authed, isLoading: false }) },
   call: (name, args) => {
+    if (name === 'kith.start') {
+      starts.push(args)
+      return kithSays(args as { link?: true })
+    }
     if (mutationError !== null) throw mutationError
     mutations.push({ name, args })
     return results[name]
@@ -37,6 +45,8 @@ const serverMocks = await installServerMocks({
   also: { '../../lib/account/accountApi': accountApiStub }
 })
 
+// Loaded as the first answer that needs it comes; here already, so no test waits on it.
+await import('kithtown/kith/ui/link-dialog')
 const { NewGameControl } = await import('../NewGameControl')
 const { SyncProvider } = await import('../../../replica/SyncProvider')
 const { resetSync } = await import('../../../replica/sync')
@@ -61,6 +71,8 @@ const assignSpy = spyOn(window.location, 'assign').mockImplementation((to: strin
 beforeEach(() => {
   authed = true
   mutations.length = 0
+  starts.length = 0
+  kithSays = () => LINKED
   assigned = []
   mutationError = null
   results = {
@@ -89,7 +101,7 @@ async function renderOpen(): Promise<void> {
       </SyncProvider>
     )
   })
-  fireEvent.click(screen.getByRole('button', { name: '+ New Campaign' }))
+  await press('+ New Campaign')
 }
 
 async function press(name: string): Promise<void> {
@@ -106,7 +118,7 @@ describe('who gets it', () => {
       </SyncContext.Provider>
     )
     const view = render(as('live'))
-    fireEvent.click(screen.getByRole('button', { name: '+ New Campaign' }))
+    await press('+ New Campaign')
     const field = screen.getByRole('textbox', { name: /New Campaign name/i })
     fireEvent.change(field, { target: { value: 'Rust R' } })
     await act(async () => view.rerender(as('offline')))
@@ -282,5 +294,84 @@ describe('the Display name', () => {
     await press('Create')
     expect(accountWrites).toEqual([{ name: 'updateProfile', args: { displayName: 'Jo' } }])
     expect(mutations.map(m => m.name)).toEqual(['games.create'])
+  })
+})
+
+/** The kit's dialog, which draws itself in a browser: here, what it is told and what it says. */
+type LinkDialog = HTMLElement & { open: boolean; away: boolean; linked: boolean; error?: string }
+const linkDialog = () => document.querySelector('st-link-dialog') as LinkDialog
+const say = (event: string, detail: unknown = null) =>
+  act(async () => {
+    linkDialog().dispatchEvent(new CustomEvent(event, { detail }))
+  })
+
+describe('Kith.town first (kith.md §12)', () => {
+  test('an account not linked yet is asked to, once, before New Campaign opens', async () => {
+    kithSays = ({ link }) => ({ ...LINKED, linked: link === true })
+    await renderOpen()
+    expect(linkDialog()).toMatchObject({ open: true, away: false, linked: false })
+    expect(screen.queryByRole('heading', { name: 'Start a Campaign' })).toBeNull()
+
+    await say('st-link', { campaignId: null })
+    expect(starts).toEqual([{}, { link: true }])
+    expect(linkDialog().open).toBe(false)
+    await press('Create')
+    expect(mutations).toEqual([{ name: 'games.create', args: { name: 'Union Crawler #430' } }])
+  })
+
+  test('Not now starts nothing', async () => {
+    kithSays = () => ({ ...LINKED, linked: false })
+    await renderOpen()
+    await say('st-cancel')
+    expect(linkDialog().open).toBe(false)
+    expect(screen.queryByRole('heading', { name: 'Start a Campaign' })).toBeNull()
+    expect(starts).toEqual([{}])
+  })
+
+  test('with Kith.town away it says to wait, and asks again when told to', async () => {
+    kithSays = () => ({ ...LINKED, away: true })
+    await renderOpen()
+    expect(linkDialog()).toMatchObject({ open: true, away: true })
+    kithSays = () => LINKED
+    await say('st-retry')
+    expect(linkDialog().open).toBe(false)
+    expect(screen.getByRole('heading', { name: 'Start a Campaign' })).toBeTruthy()
+  })
+
+  test('asking again and failing says so in the dialog, which covers the page', async () => {
+    kithSays = () => ({ ...LINKED, away: true })
+    await renderOpen()
+    kithSays = () => {
+      throw new RoomDeclined('No answer.')
+    }
+    await say('st-retry')
+    expect(linkDialog()).toMatchObject({ open: true, away: true, error: 'No answer.' })
+  })
+
+  test('Kith.town going away as they link starts nothing either', async () => {
+    kithSays = ({ link }) => ({ linked: false, away: link === true, tables: [] })
+    await renderOpen()
+    await say('st-link', { campaignId: null })
+    expect(linkDialog()).toMatchObject({ open: true, away: true })
+    expect(screen.queryByRole('heading', { name: 'Start a Campaign' })).toBeNull()
+  })
+
+  test('a campaign they run there is picked, and names the new one', async () => {
+    kithSays = () => ({ ...LINKED, tables: [{ campaignId: 'salt', name: 'The Salt Road' }] })
+    await renderOpen()
+    expect(linkDialog()).toMatchObject({ open: true, linked: true })
+    await say('st-link', { campaignId: 'salt' })
+    // Linked already: nothing more to keep.
+    expect(starts).toEqual([{}])
+    const name = screen.getByLabelText('New Campaign name') as HTMLInputElement
+    expect(name.value).toBe('The Salt Road')
+    expect(name.readOnly).toBe(true)
+    await press('Start this Campaign')
+    expect(mutations).toEqual([
+      {
+        name: 'templates.createGame',
+        args: { templateId: 'starter-set', name: 'The Salt Road', campaignId: 'salt' }
+      }
+    ])
   })
 })

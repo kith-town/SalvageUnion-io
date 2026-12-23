@@ -45,6 +45,8 @@ import type { SharedDb } from './db'
 import { membershipOf } from './games'
 import { isRefused, mediatorNow, nameOwed, nameSettled, sayNow } from './kithSay'
 import { seatAt } from './kithSeats'
+import { linkedSoon } from './kithStart'
+import { later } from './later'
 import { bindablePlaces } from './launchBinding'
 import type { Named } from './people'
 
@@ -322,16 +324,6 @@ async function kithSideOf(
   return sideOf(await read())
 }
 
-/** Run `work` after the answer where the Worker can, else now. Never throws. */
-function later(deps: Pick<KithDeps, 'waitUntil'>, work: Promise<unknown>): void | Promise<void> {
-  const settled = work.then(
-    () => undefined,
-    () => undefined
-  )
-  if (deps.waitUntil) deps.waitUntil(settled)
-  else return settled
-}
-
 /**
  * `kith.character`: put the viewer's pilot on their seat at the Game's Kith
  * table. The page asks it after it draws the table, so the read never waits
@@ -491,7 +483,7 @@ export async function answerKith(
 async function setUpOnKith(
   deps: Pick<KithDeps, 'kith' | 'db'>,
   who: Caller,
-  a: { gameId: string; name: string }
+  a: { gameId: string; name: string; pick: object }
 ): Promise<string | null> {
   if (deps.kith === undefined) return null
   // Whoever runs it as it is first asked: Kith may make it theirs without the answer coming, and
@@ -515,7 +507,8 @@ async function setUpOnKith(
     try {
       const { campaignId } = await gateway(deps.kith, gm.discordId).siteCampaign({
         siteCampaignId: a.gameId,
-        name
+        name,
+        ...a.pick
       })
       // Changed since the first ask, whose campaign it may be though its answer never came, when
       // Kith had none to change (`kithChange.ts`). Not changed, Kith's name stands.
@@ -551,7 +544,8 @@ async function setUpNewGame(
   deps: Pick<KithDeps, 'kith' | 'db'>,
   who: Caller,
   gameId: string,
-  typed: string
+  typed: string,
+  pick: { campaignId?: string }
 ): Promise<void> {
   if (deps.kith === undefined) return
   try {
@@ -568,7 +562,9 @@ async function setUpNewGame(
     const name = (await gameName(deps.db, gameId).catch(() => typed)).trim()
     // No name to give Kith: a later back-port run picks it up.
     if (name === '') return
-    await setUpOnKith(deps, who, { gameId, name })
+    await setUpOnKith(deps, who, { gameId, name, pick })
+    if (pick.campaignId === undefined || (await linkedSoon(deps.db, gameId))) return
+    await setUpOnKith(deps, who, { gameId, name, pick })
   } catch (error) {
     console.warn('[kith] a Campaign’s Kith.town side was not set up', error)
   }
@@ -590,7 +586,9 @@ export function setUpAfter(
   const deps = { db: on.db, kith: on.kith, waitUntil: on.waitUntil }
   if (who === null || !NEW_GAME.has(name) || answer?.ok !== true) return
   if (typeof answer.value !== 'string') return
-  const typed = (args as { name?: unknown } | null)?.name
-  const work = setUpNewGame(deps, who, answer.value, typeof typed === 'string' ? typed : '')
+  const { name: typed, campaignId } = (args ?? {}) as { name?: unknown; campaignId?: unknown }
+  // The campaign they picked again (`startOnKith`): Kith may have let go of it meanwhile.
+  const pick = typeof campaignId === 'string' ? { campaignId } : {}
+  const work = setUpNewGame(deps, who, answer.value, typeof typed === 'string' ? typed : '', pick)
   return later(deps, work)
 }

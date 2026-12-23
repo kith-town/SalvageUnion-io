@@ -13,8 +13,13 @@ export const buildGamesCopy = messages({
   gameName: 'Campaign name',
   templateNamedAs: 'Named {name} unless you name it above.',
   comesWithCrawler: 'Your crawler: {crawler}',
-  setUpOnKith:
-    'Kith.town, which keeps schedules and recaps for game sites, gets this Campaign ready on its own: nothing to link, and the Campaign is all here whether you use Kith.town or not.',
+  keptOnKith: 'Kith.town keeps this Campaign’s name, players and schedule. You run it from here.',
+  pickedOnKith: 'This Campaign goes with {name} on Kith.town, so it keeps that name.',
+  kithSite: 'SalvageUnion.io',
+  kithSiteKeeps:
+    'Your account, your Pilots, Mechs and Crawlers, and everything that happens in play.',
+  kithCharactersReturn: 'Pilots and Mechs go back to each owner’s Training Bay',
+  startNotAsked: 'Could not check with Kith.town. Try again.',
   joiningAFriendsGameOpen: 'Joining a friend’s Campaign? Open the invite link they sent you.',
   newGame2: '+ New Campaign',
   youMediate:

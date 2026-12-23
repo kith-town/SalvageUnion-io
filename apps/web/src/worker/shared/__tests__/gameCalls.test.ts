@@ -20,6 +20,7 @@ import { gameCall } from '../gameCalls'
 import { invitePreview, memberAccountNames } from '../games'
 import { setUpAfter } from '../kith'
 import { adopt, ProvisionRefusal, provision, seat, seated } from '../kithSite'
+import { START_REFUSALS } from '../kithStart'
 import { RoomPublisher } from '../roomRows'
 import { publish, signedIn, testDb } from './d1'
 
@@ -642,6 +643,7 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
         if (path === '/campaigns/hollow/seat' && viewer !== null) seatedOnKith?.add(viewer)
         return Response.json({ ok: true })
       }
+      if (path === '/site-campaigns') return Response.json({ campaigns: [] })
       // With `seatedOnKith`, a members-only table: shown to its seats and whoever runs it.
       if (
         seatedOnKith !== undefined &&
@@ -982,15 +984,65 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     ])
   })
 
-  test('Kith.town away, a Campaign is made all the same', async () => {
-    const w = world({ kith: { fetch: async () => Promise.reject(new Error('away')) } as never })
+  test('Kith.town going away once a Campaign is made leaves it made', async () => {
+    let up = true
+    const there = fakeKith()
+    const fetch = async (request: Request) => {
+      if (!up) throw new Error('away')
+      return there.binding.fetch(request)
+    }
+    const w = world({ kith: { fetch } as never })
     // The setup (and its one retry) runs after the answer; the Game is already made.
     const deps = { ...w.deps, waitUntil: () => undefined }
     const made = await gameCall('games.create', { name: 'Alone' }, ORG, deps)
+    up = false
     await setUpAfter(deps, ORG, { name: 'games.create', args: { name: 'Alone' }, answer: made })
     expect(made).toMatchObject({ ok: true })
     const gameId = (made as { value: string }).value
     expect(await w.call('kith.table', { gameId })).toEqual({ campaignId: null, table: null })
+  })
+
+  test('a picked campaign with a name longer than Kith takes from a site is sent cut', async () => {
+    const kith = kithAnswering({ campaignId: 'salt', name: 'S'.repeat(120), gm: ORG.discordId })
+    const w = world({ kith: kith.binding })
+    await gameCall('kith.start', { link: true }, ORG, w.deps)
+    const args = { name: 'The Salt Road', campaignId: 'salt' }
+    expect(await gameCall('games.create', args, ORG, w.deps)).toMatchObject({ ok: true })
+    expect(kith.state.asked[0]?.body).toMatchObject({ name: 'S'.repeat(100) })
+  })
+
+  test('a picked campaign is asked for again once made, and another way to start it is refused', async () => {
+    const kith = kithAnswering({ campaignId: 'salt', name: 'The Salt Road', gm: ORG.discordId })
+    const w = world({ kith: kith.binding })
+    await gameCall('kith.start', { link: true }, ORG, w.deps)
+    const unlisted = (gameId: string) => ({
+      ...w.deps.game(gameId),
+      republish: () => Promise.reject(new Error('D1 away'))
+    })
+    const args = { name: 'The Salt Road', campaignId: 'salt' }
+    const away = { ...w.deps, game: unlisted as unknown as typeof w.deps.game }
+    await expect(gameCall('games.create', args, ORG, away)).rejects.toThrow('D1 away')
+    const starter = { templateId: 'starter-set', campaignId: 'salt' }
+    const deferred: Promise<unknown>[] = []
+    const deps = {
+      ...w.deps,
+      waitUntil: (work: Promise<unknown>) => void deferred.push(work.catch(() => null))
+    }
+    expect(await gameCall('templates.createGame', starter, ORG, deps)).toEqual({
+      ok: false,
+      refusal: START_REFUSALS.already
+    })
+    // The Game there gets its Kith side all the same, and once more as Kith has not linked it.
+    const kept = kith.state.asked.length
+    await Promise.all(deferred)
+    const made = await w.db.prepare('select game_id from games').first<{ game_id: string }>()
+    const ask = { siteCampaignId: made?.game_id, name: 'The Salt Road', campaignId: 'salt' }
+    expect(kith.state.asked.slice(kept).map(x => x.body)).toEqual([ask, ask])
+    // Pressed once more as it was, its answer lost, it is the same Game.
+    expect(await gameCall('games.create', args, ORG, deps)).toEqual({
+      ok: true,
+      value: made?.game_id
+    })
   })
 
   test('a new Campaign asks Kith after its answer where the Worker can', async () => {

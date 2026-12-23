@@ -98,7 +98,9 @@ export async function exportedRows(
     provisions,
     adoptions,
     seatAnswers,
-    handOvers
+    handOvers,
+    kithLinks,
+    kithPicks
   ] = await Promise.all([
     homebrewShelf(db).reportsBy(person),
     all<{ game_id: string; mediator: number }>(
@@ -178,6 +180,11 @@ export async function exportedRows(
     ),
     all<{ kith_campaign_id: string | null; game_id: string; owed_at: number }>(
       'select kith_campaign_id, game_id, owed_at from kith_hand_backs where ?1 in (discord_id, asked_by) order by owed_at',
+      person
+    ),
+    all<{ linked_at: number }>('select linked_at from kith_linked where discord_id = ?1', person),
+    all<{ kith_campaign_id: string; name: string; game_id: string; picked_at: number }>(
+      'select kith_campaign_id, name, game_id, picked_at from kith_picks where discord_id = ?1 order by picked_at',
       person
     )
   ])
@@ -260,6 +267,13 @@ export async function exportedRows(
       kithTable: k.kith_campaign_id,
       gameId: k.game_id,
       askedAt: k.owed_at
+    })),
+    kithLinkedAt: kithLinks[0]?.linked_at ?? null,
+    kithPicks: kithPicks.map(k => ({
+      kithTable: k.kith_campaign_id,
+      name: k.name,
+      gameId: k.game_id,
+      pickedAt: k.picked_at
     }))
   }
 }

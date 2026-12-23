@@ -7,15 +7,14 @@ Discord side"), as Duality Town's ADR-006 did for its live tables. Kith
 
 1. **The link.** A Game names at most one Kith table, by its campaign id (`kith_links`,
 `migrations/0013_kith_links.sql`). It is made on its own: a Game made here
-asks Kith for its side once it is saved (`setUpAfter` in `serveGameCall`, then `setUpNewGame`, Kith's
+asks Kith for its side once it is saved, unless its Mediator picked a campaign (§12) (`setUpAfter` in `serveGameCall`, then `setUpNewGame`, Kith's
 `POST /v1/site-campaigns` as the Mediator), and Kith links it back
 (`KithSite.adopt`) at once, or when the Mediator first signs in to Kith.town.
-Nothing is pasted, and there is no linking by hand to another table (Jrvs,
-Dec 16: no paste or transfer step); a Game made on kith.town first comes here
+Nothing is pasted (Jrvs, Dec 16: no paste or transfer step); a Game made on kith.town first comes here
 by Kith's own provisioning (§6). A Game Kith itself asked for (`kith_provisions`) is
-not asked back. It is asked after New Game answers (`waitUntil`), so New Game
-never waits on Kith. It is tried twice; a Game made while Kith is away stays
-off it until a later back-port run picks it up (Kith's `backport.py`). The Mediator can't
+not asked back. It is asked after New Game answers (`waitUntil`), and
+tried twice; a Game it missed stays
+off Kith until a later back-port run picks it up (Kith's `backport.py`). The Mediator can't
 take a Game off Kith.town (Jrvs, Dec 16: every campaign is kept there); they can only hide
 its section from the Game's page, for everyone, and show it again (`kith.hide`, a
 `kith_hidden` row, `migrations/0021_kith_hidden.sql`). Games taken off before that
@@ -48,7 +47,7 @@ callsign or name, and its `/p/pilot/` address only while they share it. It is
 written only when the seat Kith holds says otherwise, and a description
 written there is kept.
 
-5. **Kith is optional.** The crew, seats, Downtime and play stay this site's, and the Stop Sign works without it (§10); Kith never
+5. **Play never waits on Kith.** Only starting a Game needs it (§12). The crew, seats, Downtime and play stay this site's, and the Stop Sign works without it (§10); Kith never
 writes a Game. Unbound, unreachable or answering nothing, the
 section says Kith can't be reached and the Game plays on.
 
@@ -163,3 +162,17 @@ Kith is asked (`kith_hand_backs`, `worker/shared/kithHandBack.ts`), so one the
 room then refuses, or cut off halfway, is handed back on Kith: at once, hourly,
 and before the next change made here, which waits for it; of several Mediators, to the one who asked. A Game Kith asked for whose link was never finished
 (`kith_provisions`) is linked first.
+12. **Starting one needs Kith.** Whoever starts a Campaign links their account
+to Kith.town first, once (Jrvs, 2026-12-22: "require for new campaigns, backfill
+for existing ones"), and none starts while Kith is away ("ask them to wait").
+"+ New Campaign" asks `kith.start` before its dialog opens
+(`build/games/useLinkToKith.ts`), and shows the kit's `<st-link-dialog>` when
+they aren't linked, when Kith is away, or when they run campaigns on Kith that no
+game site has: they may pick one, whose name the Game takes. Their press is
+kept in `kith_linked` (`migrations/0026_kith_linked.sql`). `games.create` and
+`templates.createGame` check it all again (`startOnKith`,
+`worker/shared/kithStart.ts`). Kith notes a pick under the Game's id before the
+Game is made, so one it won't take, or twice never answers about, makes nothing;
+`adopt` has Kith ask again while the Game is being made, and a start that failed
+is offered and tried again under the same id (`kith_picks`). A Game Kith asked for passes. Games from before stand as they are. A
+test build (`TEST_AUTH`) has no Kith and asks nothing.
