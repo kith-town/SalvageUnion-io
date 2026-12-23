@@ -5,6 +5,7 @@
  */
 
 import type { CSSProperties } from 'react'
+import { useRef } from 'react'
 import { Button, tokens } from '../../components/index'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import type { PilotIdentityField, RollTableDeps } from './rollTableHelpers.model'
@@ -28,14 +29,18 @@ type RollTheRestProps = {
 
 export function RollTheRest({ values, onRolled, _rollDeps }: RollTheRestProps) {
   const anyEmpty = ROLLED_BY_THE_REST.some(field => values[field].trim() === '')
+  /** What the fields hold as the dice land: words typed meanwhile are left as typed. */
+  const held = useRef(values)
+  held.current = values
+  const roll = async () => {
+    const rolled = await rollTheRest(values, _rollDeps)
+    const fields = Object.keys(rolled) as PilotIdentityField[]
+    const empty = fields.filter(field => held.current[field].trim() === '')
+    onRolled(Object.fromEntries(empty.map(field => [field, rolled[field]])))
+  }
   return (
     <p style={LINE}>
-      <Button
-        size="compact"
-        glyph="⚄"
-        disabled={!anyEmpty}
-        onClick={() => void rollTheRest(values, _rollDeps).then(onRolled)}
-      >
+      <Button size="compact" glyph="⚄" disabled={!anyEmpty} onClick={() => void roll()}>
         {buildWizardCopy('rollTheRest')}
       </Button>
       <span>{buildWizardCopy('rollTheRestHint')}</span>

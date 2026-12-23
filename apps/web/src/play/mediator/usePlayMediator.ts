@@ -27,9 +27,9 @@ import type { Encounter, RunningEncounter } from 'game-domain/schemas/encounter'
 import { RunningEncounterSchema } from 'game-domain/schemas/encounter'
 import type { Npc } from 'game-domain/schemas/npc'
 import type { SceneConditionId } from 'game-domain/schemas/scene'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { dieForTable, rollD20, rollForTable, toast } from '../../components/index'
+import { dieForTable, rollForTable, toast } from '../../components/index'
 import { failureMessage } from '../../lib/connection/useServerAction'
 import { useWorkerRead } from '../../lib/connection/workerRead'
 import { useOwnUnits } from '../../lib/entities/entities'
@@ -45,7 +45,6 @@ import {
   rollNpcCritical,
   rollReaction
 } from '../../lib/rules/opposition'
-import { parseFrozenEntity } from '../../lib/schemas/frozenEntity'
 import { sharedPaths } from '../../lib/sharing/paths'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { useEncounters, usePatterns } from '../../replica/collections'
@@ -69,7 +68,7 @@ import { useSalvageArea } from '../useSalvageArea'
 import type { SceneState } from '../useScene'
 import { useScene } from '../useScene'
 import type { MediatorSeat, Unseated } from './mediatorTable.model'
-import { mediatorSeats, unseatedMembers } from './mediatorTable.model'
+import { mediatorSeats, primaryCrawler, unseatedMembers } from './mediatorTable.model'
 import type { TrayWrites } from './OppositionPicker'
 import type { SavedPattern, TrayNpc } from './opposition.model'
 import {
@@ -197,24 +196,6 @@ function readRunning(body: unknown): RunningEncounter | null {
   return parsed.success ? parsed.data : null
 }
 
-/** The Game's primary crawler: from the store when it is held (live), else the listing. */
-function primaryCrawler(
-  listing: { crawlers: { _id: string; appId: string | null; body: unknown }[] } & {
-    primaryCrawlerId: string | null
-  },
-  get: (id: string) => Crawler | null
-): { crawler: Crawler; held: boolean } | null {
-  const row = listing.crawlers.find(c => c._id === listing.primaryCrawlerId) ?? listing.crawlers[0]
-  if (row === undefined) return null
-  const parsed = parseFrozenEntity('crawler', row.body)
-  const id = row.appId ?? (parsed.ok ? parsed.entity.id : null)
-  if (id === null) return null
-  const held = get(id)
-  if (held !== null) return { crawler: held, held: true }
-  if (!parsed.ok || parsed.kind !== 'crawler') return null
-  return { crawler: { ...(parsed.entity as Crawler), id }, held: false }
-}
-
 export function usePlayMediator(gameId: string, gameName: string): PlayMediator {
   const id = gameId
   const connection = useSync()
@@ -267,6 +248,12 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
   const setUpNow = useTableAct('scenes.setUpNow', gameId)
 
   const tray = npcs?.map(readTrayNpc) ?? null
+  /** The Opposition as it stands, for dice that land after a hit does. */
+  const latestTray = useRef(tray)
+  latestTray.current = tray
+  /** One of it now; undefined once it is removed. */
+  const asItStands = (npc: TrayNpc): TrayNpc | undefined =>
+    latestTray.current ? latestTray.current.find(({ id }) => id === npc.id) : npc
 
   /** A refusal reads as the server's own words; anything else is reported. */
   const onFailure = (err: unknown) => {
@@ -310,11 +297,14 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
   async function rollGroupTable(
     name: string,
     table: 'reaction' | 'morale',
-    keep: (roll: MoraleRoll) => Promise<unknown>
+    keep: (roll: MoraleRoll) => Promise<unknown>,
+    gone = () => false
   ) {
     const tableName = groupTableName(table)
     const roll = table === 'reaction' ? rollReaction : rollMorale
-    const result = roll(await dieForTable(tableName), new Date().toISOString())
+    const die = await dieForTable(tableName)
+    if (gone()) return
+    const result = roll(die, new Date().toISOString())
     if (result === null) throw new Error(`The ${tableName} table could not be read`)
     await keep(result)
     recordPlayRoll({
@@ -342,10 +332,15 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
       updateNpc({ npcId: npcId(npc), patch: wreckRollPatch(rolled) })
     ),
     rollOn: (npc, table) =>
-      rollGroupTable(npc.name, table, async roll => {
-        if (keepsRoll(npc, table))
-          await updateNpc({ npcId: npcId(npc), patch: { lastMediatorRoll: roll } })
-      }),
+      rollGroupTable(
+        npc.name,
+        table,
+        async roll => {
+          if (keepsRoll(npc, table))
+            await updateNpc({ npcId: npcId(npc), patch: { lastMediatorRoll: roll } })
+        },
+        () => asItStands(npc) === undefined
+      ),
     groupRoll: (group, table) =>
       rollGroupTable(group.name, table, roll => recordGroupRoll({ groupId: group.id, roll })),
     setImportant: (npc, important) =>
@@ -369,11 +364,10 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
       if (npc.track === null) return
       const tableName = criticalTable(npc.track.critical)?.name
       if (tableName === undefined) throw new Error('The Critical table could not be read')
-      const rolled = rollNpcCritical(
-        npc.track.critical,
-        await dieForTable(tableName),
-        new Date().toISOString()
-      )
+      const die = await dieForTable(tableName)
+      // Removed, or back up, while the die was in the air: nothing to roll for.
+      if (asItStands(npc)?.down !== npc.down) return
+      const rolled = rollNpcCritical(npc.track.critical, die, new Date().toISOString())
       if (rolled === null) throw new Error('The Critical table could not be read')
       await updateNpc({
         npcId: npcId(npc),
@@ -397,7 +391,11 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
       // The check's own d20 is plain; the overload roll is the table's.
       const roll = await rollForTable(overloadTable, { plainD20s: 1 })
       const now = new Date().toISOString()
-      const checked = npcHeatCheck(npc.reactor.heat, npc.currentHp, roll, now)
+      const held = asItStands(npc)
+      // Removed or down while the dice were in the air: there is nothing left to check.
+      if (held === undefined || held.down || held.reactor === null) return
+      const { reactor, currentHp } = held
+      const checked = npcHeatCheck(reactor.heat, currentHp, roll, now)
       if (checked === null) throw new Error('The overload table could not be read')
       const { overload } = checked
       const result: ImportantRoll = {
@@ -420,7 +418,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
         npcId: npcId(npc),
         patch: {
           lastImportantRoll: result,
-          ...(checked.nextSp === npc.currentHp ? {} : { currentHp: checked.nextSp })
+          ...(checked.nextSp === currentHp ? {} : { currentHp: checked.nextSp })
         }
       })
       const heatCheck = mediatorCopy('heatCheck')
@@ -464,7 +462,7 @@ export function usePlayMediator(gameId: string, gameName: string): PlayMediator 
         const { schema, entity, pattern } = line.draw
         let count = line.count
         if (count === 'd20') {
-          count = rollD20()
+          count = (await dieForTable('d20'))()
           recordPlayRoll({
             tableName: 'd20',
             rolls: [count],

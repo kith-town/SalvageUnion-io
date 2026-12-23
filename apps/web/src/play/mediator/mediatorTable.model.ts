@@ -15,6 +15,8 @@
  * not a seat here.
  */
 
+import type { Crawler } from 'game-domain/schemas/crawler'
+import { parseFrozenEntity } from '../../lib/schemas/frozenEntity'
 import { mediatorCopy } from '../../messages/play-mediator'
 import type { BoardSources } from '../boardMenu.model'
 import { crewSeatLines, problemsOf } from '../crew.model'
@@ -237,4 +239,22 @@ export function doneOf(
 /** The bar's Downtime option: "Begin Downtime", or running, "Downtime · Step 3". */
 export function downtimeOptionLabel(running: boolean, stepIndex: number | null): string {
   return running ? `Downtime · Step ${(stepIndex ?? 0) + 1}` : mediatorCopy('beginDowntime')
+}
+
+/** The Game's primary crawler: from the store when it is held (live), else the listing. */
+export function primaryCrawler(
+  listing: { crawlers: { _id: string; appId: string | null; body: unknown }[] } & {
+    primaryCrawlerId: string | null
+  },
+  get: (id: string) => Crawler | null
+): { crawler: Crawler; held: boolean } | null {
+  const row = listing.crawlers.find(c => c._id === listing.primaryCrawlerId) ?? listing.crawlers[0]
+  if (row === undefined) return null
+  const parsed = parseFrozenEntity('crawler', row.body)
+  const id = row.appId ?? (parsed.ok ? parsed.entity.id : null)
+  if (id === null) return null
+  const held = get(id)
+  if (held !== null) return { crawler: held, held: true }
+  if (!parsed.ok || parsed.kind !== 'crawler') return null
+  return { crawler: { ...(parsed.entity as Crawler), id }, held: false }
 }

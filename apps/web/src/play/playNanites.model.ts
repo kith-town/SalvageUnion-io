@@ -14,6 +14,7 @@
 
 import type { Crawler } from 'game-domain/schemas/crawler'
 import { keptRoll, letDiceGo } from '../lib/keptDice'
+import { diceInTheAir } from '../lib/rollSuspense'
 import { exoticBucket, naniteProcessingGate, processNanites } from '../lib/rules/exoticSalvage'
 import { scrapTurn, writeInTurn } from '../lib/writeInTurn'
 import { playCopy } from '../messages/play'
@@ -29,6 +30,19 @@ export function naniteStatus(crawler: Crawler | null) {
     : { present: false, damaged: false, operational: false }
   const inert = crawler ? exoticBucket(crawler.scrapPool ?? {}, 'inertNanites') : 0
   return { ...gate, inert }
+}
+
+/**
+ * The dice for the Inert piles in the air, where there are any: before anything
+ * they are processed with is read, so what the crew changes meanwhile stands.
+ */
+export async function naniteDiceInTheAir(
+  crawler: Crawler | null,
+  store: Pick<PlayStore, 'get'>
+): Promise<void> {
+  if (crawler === null) return
+  const { operational, inert } = naniteStatus(store.get('crawler', crawler.id) ?? crawler)
+  if (operational && inert > 0) await diceInTheAir()
 }
 
 /** Process every Inert pile: what happened, and whether there is nothing left to try again. */
@@ -50,6 +64,7 @@ export async function processDowntimeNanites({
   claim: PlayDowntime['claim']
 }): Promise<Settling> {
   if (crawler === null) return { said: null, settled: true }
+  await naniteDiceInTheAir(crawler, store)
   return writeInTurn(scrapTurn(crawler.id), async () => {
     const fresh = store.get('crawler', crawler.id) ?? crawler
     if (!naniteProcessingGate(fresh).operational) return { said: null, settled: true }

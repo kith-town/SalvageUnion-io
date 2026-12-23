@@ -78,7 +78,8 @@ export type ResolveModel =
         activateDisabled: boolean
         activateTitle?: string
         onActivate: () => void
-        onRoll: () => void
+        /** `still`: whether the press may go ahead, asked once its dice land. */
+        onRoll: (still?: () => boolean) => void
         /** Why Roll is refused: it would pay a cost that cannot be paid now. */
         rollLockedReason?: string
         /**
@@ -91,7 +92,7 @@ export type ResolveModel =
           pushed: boolean
           /** The Heat a Push adds (Core Book p.233), which its label says (r7 B1). */
           heat: number
-          onPush: () => void
+          onPush: (still?: () => boolean) => void
           /** Why Push is refused at this Heat, or undefined when it is not. */
           lockedReason?: string
         }

@@ -25,11 +25,12 @@
  */
 
 import { mechMaxima } from 'game-domain/rules/crewStatus'
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { resolveGauge } from 'salvageunion-reference/rules'
 import { Button, MiniGrid, Slab } from '../components/index'
 import { widthAtLeast } from '../design/tokens'
+import { tableDiceLanded } from '../lib/dice'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { playCopy } from '../messages/play'
 import { momentCopy } from '../messages/play-moment'
@@ -70,7 +71,7 @@ export function PlayActionsColumn({
   const actions = usePlayActions(play, deps)
   const wide = usePlayWide()
   const beside = useMediaQuery(widthAtLeast('xl'))
-  const heat = useHeatCheckDue(actions, play.situation === 'boarded', onShow)
+  const heat = useHeatCheckDue(actions, play.situation === 'boarded', play.canWrite, onShow)
   const beat = usePlayBeat(actions, heat)
   const again = useAgain(play.target.pilotId, actions.doneKey)
   // Owed until it is answered, a Downtime begun meanwhile or not.
@@ -180,6 +181,7 @@ type PlayBeatState = {
   /** The owed Heat Check was rolled from the Moment. */
   rolled: boolean
   setRolled: (rolled: boolean) => void
+  landed: HeatCheckDue['landed']
 }
 
 /**
@@ -243,7 +245,8 @@ function usePlayBeat(actions: PlayActions, heat: HeatCheckDue): PlayBeatState {
       else setParkedAt(heat.heat)
     },
     rolled,
-    setRolled
+    setRolled,
+    landed: heat.landed
   }
 }
 
@@ -280,7 +283,7 @@ function PlayBeat({
       <div
         onClickCapture={event => {
           if (event.target instanceof Element && event.target.closest(HEAT_ROLL) !== null)
-            beat.setRolled(true)
+            void beat.landed().then(made => made && beat.setRolled(true))
         }}
       >
         <MiniGrid label={beat.title} play>
@@ -302,6 +305,8 @@ type HeatCheckDue = {
   due: boolean
   heat: number
   checked: () => void
+  /** The dice of the check just pressed have landed: whether the Reactor row made it. */
+  landed: () => Promise<boolean>
   /** Set by the beat: puts the owed Heat Check back on the Moment. */
   toMoment: { current: (() => void) | null }
 }
@@ -309,8 +314,16 @@ type HeatCheckDue = {
 function useHeatCheckDue(
   actions: PlayActions,
   boarded: boolean,
+  canWrite: boolean,
   onShow?: () => void
 ): HeatCheckDue {
+  // As the Reactor row reads it when the dice land: a check it drops stays due.
+  const able = useRef(false)
+  able.current = boarded && canWrite
+  const landed = useCallback(async () => {
+    const landed = await tableDiceLanded().catch(() => null)
+    return landed !== null && able.current
+  }, [])
   const toMoment = useRef<(() => void) | null>(null)
   const mech =
     actions.mech === null ? null : (actions.store.get('mech', actions.mech.id) ?? actions.mech)
@@ -335,8 +348,9 @@ function useHeatCheckDue(
       flushSync(() => toMoment.current?.())
       const stamp = document.querySelector<HTMLButtonElement>(HEAT_ROLL)
       stamp?.click()
-      // On the Moment the beat stays until its Done; anywhere else the check is made.
-      if (stamp?.closest('[data-play-moment]') == null) setCheckedAt(heat)
+      // On the Moment the beat stays until its Done; anywhere else the check is made as they land.
+      if (stamp?.closest('[data-play-moment]') == null)
+        void landed().then(made => made && setCheckedAt(heat))
       requestAnimationFrame(() => stamp?.closest('li')?.scrollIntoView?.({ block: 'nearest' }))
     }
     setScreenNotices('heat', [
@@ -355,7 +369,7 @@ function useHeatCheckDue(
         sig: title
       }
     ])
-  }, [due, heat, cap])
+  }, [due, heat, cap, landed])
   useEffect(() => () => setScreenNotices('heat', []), [])
-  return { due, heat, checked: () => setCheckedAt(heat), toMoment }
+  return { due, heat, checked: () => setCheckedAt(heat), landed, toMoment }
 }

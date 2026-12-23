@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ColumnsRoll, ColumnsTablePageData } from '../../lib/columnsTablePage'
 import { columnsAnnouncement } from '../../lib/columnsTablePage'
+import { diceInTheAir } from '../../lib/rollSuspense'
 import { ColumnsTableView } from '../ColumnsTableView'
 import { rollD20, ToasterMount, toastRoll } from '../index'
 import { IslandErrorBoundary } from './IslandErrorBoundary'
@@ -22,7 +23,8 @@ type ColumnsTableIslandProps = {
 export function ColumnsTableIsland({ data, tone, d20 = rollD20 }: ColumnsTableIslandProps) {
   const [roll, setRoll] = useState<ColumnsRoll | null>(null)
 
-  const onRoll = () => {
+  const onRoll = async () => {
+    await diceInTheAir()
     const next = { column: d20(), entry: d20() }
     setRoll(next)
     const announced = columnsAnnouncement(data, next)
@@ -31,7 +33,7 @@ export function ColumnsTableIsland({ data, tone, d20 = rollD20 }: ColumnsTableIs
 
   return (
     <IslandErrorBoundary>
-      <ColumnsTableView data={data} tone={tone} roll={roll} onRoll={onRoll} />
+      <ColumnsTableView data={data} tone={tone} roll={roll} onRoll={() => void onRoll()} />
       <ToasterMount />
     </IslandErrorBoundary>
   )

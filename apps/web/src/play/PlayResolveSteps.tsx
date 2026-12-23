@@ -43,6 +43,7 @@
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Callout, tokens } from '../components/index'
+import { useStanding } from '../lib/useStanding'
 import { playCopy } from '../messages/play'
 import { playActionsCopy } from '../messages/play-actions'
 import { useSync } from '../replica/syncContext'
@@ -84,10 +85,12 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
   // reads Push: a second Enter there would reroll and add Heat (r4 A3).
   const applyRef = useRef<HTMLButtonElement>(null)
   const rolling = useRef(false)
-  const rolls = (run: () => void) => () => {
-    rolling.current = true
-    run()
-  }
+  const rolls = (run: (still: () => boolean) => void, need: 'writes' | 'sends') => () =>
+    run(() => {
+      // From here the next roll drawn is this press's; until its dice land, the last one's.
+      rolling.current = standing.current?.[need] !== false
+      return rolling.current
+    })
   const hostRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!rolling.current || !canWrite) return
@@ -122,6 +125,8 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
   const holds = offline && salvage === undefined
   const writes = canWrite || holds
   const waits = offline && (!holds || stampPush !== null)
+  // As it stands when the dice land: the connection may have dropped while they were in the air.
+  const standing = useStanding({ writes, sends: canWrite && !offline && salvageOpen })
   return (
     <div ref={hostRef} className="su-play-resolve">
       {/* Mounted before the first roll, so the d20, its band and Apply are
@@ -217,7 +222,10 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
             pressAs={stampPush ? 'push' : 'roll'}
             onRoll={
               writes && !waits && !quietPush && salvageOpen && !controls.rollLockedReason
-                ? rolls(stampPush ? stampPush.onPush : controls.onRoll)
+                ? rolls(
+                    stampPush ? stampPush.onPush : controls.onRoll,
+                    stampPush || salvage ? 'sends' : 'writes'
+                  )
                 : undefined
             }
             // What waits for the connection says where a die still rolls (r6 A14).
@@ -227,7 +235,7 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
             <Button
               variant="ghost"
               size="mini"
-              onClick={rolls(push.onPush)}
+              onClick={rolls(push.onPush, 'sends')}
               disabled={!canWrite}
               title={canWrite ? undefined : playCopy('rollWaitsOffline')}
             >

@@ -21,6 +21,7 @@ import { heatDangerFrom, VitalGauge } from '../components/app'
 import type { CSSVarStyle } from '../components/index'
 import { Box, Button, capsLabel, EmptyState, tokens } from '../components/index'
 import { dieForTable } from '../lib/dice'
+import { useStanding } from '../lib/useStanding'
 import { playCopy } from '../messages/play'
 import { recordPlayRoll } from './playRolls.model'
 import type { TableUnit } from './tableMode.model'
@@ -103,12 +104,10 @@ export type PlayTableModeProps = {
   /** Write one vital: the unit, the record field, the next value (clamped). */
   onWrite: (kind: TableUnit['kind'], field: string, next: number) => void
   /** The die (a test injects its own); the Core Mechanic's by default. */
-  rollDie?: () => Promise<number>
+  rollDie?: () => Promise<() => number>
 }
 
-async function coreMechanicDie(): Promise<number> {
-  return (await dieForTable(TABLE_ROLL))()
-}
+const coreMechanicDie = () => dieForTable(TABLE_ROLL)
 
 export function PlayTableMode({
   units,
@@ -118,11 +117,15 @@ export function PlayTableMode({
 }: PlayTableModeProps) {
   const [last, setLast] = useState<LastRoll | null>(null)
   const [rolling, setRolling] = useState(false)
+  const here = useStanding(true)
 
   const roll = async () => {
     setRolling(true)
     try {
-      const die = await rollDie()
+      const throwDie = await rollDie()
+      // Left while it was in the air: never thrown.
+      if (here.current === null) return
+      const die = throwDie()
       const band = coreRollBandLabel(coreRollBand(die))
       recordPlayRoll({ tableName: TABLE_ROLL, rolls: [die], label: TABLE_ROLL, outcome: band })
       setLast({ die, band })

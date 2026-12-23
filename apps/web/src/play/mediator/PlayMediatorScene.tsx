@@ -31,6 +31,8 @@ import { useId, useState } from 'react'
 import { resultForTable, SalvageUnionReference } from 'salvageunion-reference'
 import { ConfirmDialog } from '../../components/app'
 import { Button, Checkbox, MiniGrid, rollForTable, Slab, tokens } from '../../components/index'
+import { diceInTheAir, onceLanded } from '../../lib/rollSuspense'
+import { useStanding } from '../../lib/useStanding'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { SceneConditionMini } from '../PlayScene'
 import { recordPlayRoll } from '../playRolls.model'
@@ -124,7 +126,17 @@ export function PlayMediatorScene({ mediator, rollFor = rollForTable }: PlayMedi
     return n
   }
 
+  /** One press, one moment in the air, however many tables the Hour rolls on. */
   async function passHour() {
+    const rolling = steps.some(s => !sheltered.has(s.key) && s.cost.tables.length > 0)
+    if (rolling || tables.length > 0) await diceInTheAir()
+    // The Scene and the crew as they stand now; left by then, no Hour passes.
+    if (standing.current) await onceLanded(standing.current)
+  }
+
+  const standing = useStanding(hourPassed)
+
+  async function hourPassed() {
     const hour = await scene.passHour()
     const lines: string[] = []
     for (const step of steps) {

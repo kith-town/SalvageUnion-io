@@ -31,10 +31,12 @@ import { CrawlerEconomyControl } from '../build/sheet/CrawlerEconomyControl'
 import { Button, capsLabel, Mention, SearchField, Stat, toast } from '../components/index'
 import { mountTakenBack } from '../lib/cargo/mountsBack'
 import { rollDie } from '../lib/dice'
+import { diceInTheAir, onceLanded } from '../lib/rollSuspense'
 import { bayGate } from '../lib/rules/crawlerEconomy'
 import { performTradingRoll, TRADING_AVAILABILITY_LABEL } from '../lib/rules/tradingBay'
 import { askWrite, runWrite } from '../lib/runWrite'
 import { useScrapTurn } from '../lib/useScrapTurn'
+import { useStanding } from '../lib/useStanding'
 import { loadoutTurn, scrapTurn, writeInTurn } from '../lib/writeInTurn'
 import { componentsCopy } from '../messages/components'
 import { libCargoCopy } from '../messages/lib-cargo'
@@ -405,13 +407,19 @@ function TradingBay({ crawler, store, rollFor, canWrite }: TradeProps) {
     if (was) put(crawler.id, { ...was, ...change(was) })
   }
 
+  const standing = useStanding(canWrite)
   async function roll() {
+    await diceInTheAir()
+    // The step moved on while they were in the air: never thrown.
+    if (!standing.current) return
     const { type: typeRef } = crawler
-    const result = await performTradingRoll({
-      crawlerTl: crawler.techLevel,
-      typeRef,
-      rollOn: table => rollFor(table, playCopy('tradingBay'))
-    })
+    const result = await onceLanded(() =>
+      performTradingRoll({
+        crawlerTl: crawler.techLevel,
+        typeRef,
+        rollOn: table => rollFor(table, playCopy('tradingBay'))
+      })
+    )
     const label = TRADING_AVAILABILITY_LABEL[result.availability]
     put(crawler.id, {
       rolled: {

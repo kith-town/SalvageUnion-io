@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { RefObjectTable } from 'salvageunion-reference'
 import { plainTraitText, resultForColumnsTable, resultForTable } from 'salvageunion-reference'
 import { dieForTable, rollD20 } from '../../../lib/dice'
+import { diceInTheAir } from '../../../lib/rollSuspense'
+import { useStanding } from '../../../lib/useStanding'
 import { compositionsCopy } from '../../../messages/components-compositions'
 import type { Size } from '../../../styles/sizing'
 import { FOCUS_RING } from '../../atoms/interaction'
@@ -109,17 +111,23 @@ export function CardRollTable({
 
   const rows = isColumns ? [] : digestRollTable(table)
 
+  // What it reports to, as it stands when the dice land.
+  const standing = useStanding({ onRollResult })
+
   const rollBands = () => {
     // A named table (the Core Mechanic's own card) rolls through
     // @randsum/games/salvageunion; an entity's table gets Randsum's plain d20. Either
     // way the row is read from this table's data, by the total.
     void dieForTable(name).then(d20 => {
+      // Closed while they were in the air: never thrown.
+      const here = standing.current
+      if (here === null) return
       const die = d20()
       const { key } = resultForTable(table, die)
       setRolled({ roll: die, key })
       const entry = rows.find(row => row.key === key)
       if (!entry) return
-      onRollResult?.(entry.label ? `${entry.label}: ${entry.value}` : entry.value, key)
+      here.onRollResult?.(entry.label ? `${entry.label}: ${entry.value}` : entry.value, key)
       toastRoll({
         table: name,
         roll: die,
@@ -130,14 +138,17 @@ export function CardRollTable({
     })
   }
 
-  const rollColumns = () => {
+  const rollColumns = async () => {
+    await diceInTheAir()
+    const here = standing.current
+    if (here === null) return
     // Two plain d20s: a columns table is never a named Salvage Union table.
     const entryRoll = rollD20()
     const res = resultForColumnsTable(table, rollD20(), entryRoll)
     if (!res.success) return
     const { columnKey, entryKey, result } = res
     setRolledColumns({ column: columnKey, entry: entryKey, roll: entryRoll, value: result.value })
-    onRollResult?.(result.value, entryKey)
+    here.onRollResult?.(result.value, entryKey)
     toastRoll({
       table: name,
       roll: entryRoll,
@@ -147,7 +158,7 @@ export function CardRollTable({
   }
 
   const stamp = isColumns ? compositionsCopy('rollTheDice') : compositionsCopy('rollTheDie')
-  const onRoll = disabled ? undefined : isColumns ? rollColumns : rollBands
+  const onRoll = disabled ? undefined : isColumns ? () => void rollColumns() : rollBands
 
   if (inline) {
     return (

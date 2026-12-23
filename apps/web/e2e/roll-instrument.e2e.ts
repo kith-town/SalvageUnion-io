@@ -98,3 +98,19 @@ test('two outcomes mark their rows with identical computed styles (§3.4)', { ta
   expect(success.key, 'the two rolls landed on different outcomes').not.toBe(cascade.key)
   expect(cascade.style, 'a Cascade Failure is marked as a Success is').toEqual(success.style)
 })
+
+test('the dice are in the air for a moment before the row is marked', { tag: '@pr' }, async ({
+  page
+}) => {
+  await page.goto('/roll-tables/core-mechanic/')
+  const roll = page.getByRole('button', { name: 'Roll the die on Core Mechanic' })
+  await expect(roll).toBeVisible({ timeout: 30_000 })
+  const marked = page.locator('main .su-roll [aria-current="true"]')
+  await expect(async () => {
+    await roll.click()
+    await expect(page.locator('st-rolling')).toBeVisible({ timeout: 2_000 })
+  }).toPass({ timeout: 30_000 })
+  await expect(marked).toHaveCount(0)
+  await expect(marked).toHaveCount(1)
+  await expect(page.locator('st-rolling')).toHaveCount(0)
+})

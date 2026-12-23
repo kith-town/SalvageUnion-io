@@ -28,7 +28,8 @@ function view(over: Partial<Resolving> = {}, controls: Partial<Resolving['contro
     controls: {
       activateDisabled: false,
       onActivate: () => undefined,
-      onRoll: () => undefined,
+      // The dice land at once: the deck asks whether the press may still go ahead.
+      onRoll: still => void still?.(),
       activated: true,
       applyLabel: 'Apply',
       applyDisabled: true,
@@ -49,7 +50,7 @@ function view(over: Partial<Resolving> = {}, controls: Partial<Resolving['contro
   return resolve
 }
 
-function rolled(band: string, onPush: () => void) {
+function rolled(band: string, onPush: (still?: () => boolean) => void) {
   return view(
     {
       roll: {
@@ -133,5 +134,28 @@ describe('one primary per action (r8 A6)', () => {
     expect(document.activeElement).not.toBe(cancel)
     rerender(row({ ...rolled('failure', () => undefined), rollLeads: true }))
     expect(document.activeElement).toBe(cancel)
+  })
+
+  test('a Push in the air leaves the keyboard where it is until its dice land', () => {
+    let land: (() => boolean) | undefined
+    const row = () => (
+      <div className="su-play-act">
+        <PlayResolveSteps
+          view={{ ...rolled('failure', still => (land = still)), nothingToApply: true }}
+          canWrite
+        />
+        <button type="button" className="su-play-act__use">
+          Done
+        </button>
+      </div>
+    )
+    const { rerender } = render(row())
+    const done = screen.getByRole('button', { name: 'Done' })
+    fireEvent.click(screen.getByRole('button', { name: /^Push/ }))
+    rerender(row())
+    expect(document.activeElement).not.toBe(done)
+    expect(land?.()).toBe(true)
+    rerender(row())
+    expect(document.activeElement).toBe(done)
   })
 })
