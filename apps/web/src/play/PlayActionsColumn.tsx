@@ -25,10 +25,12 @@
  */
 
 import { mechMaxima } from 'game-domain/rules/crewStatus'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { resolveGauge } from 'salvageunion-reference/rules'
 import { Button, MiniGrid, Slab } from '../components/index'
+import { widthAtLeast } from '../design/tokens'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { playCopy } from '../messages/play'
 import { momentCopy } from '../messages/play-moment'
 import { focusActionRow } from './focusActionRow.model'
@@ -67,6 +69,7 @@ export function PlayActionsColumn({
 }: PlayColumnProps & PlayActionsDeps & { onShow?: () => void; table?: PlayTable | undefined }) {
   const actions = usePlayActions(play, deps)
   const wide = usePlayWide()
+  const beside = useMediaQuery(widthAtLeast('xl'))
   const heat = useHeatCheckDue(actions, play.situation === 'boarded', onShow)
   const beat = usePlayBeat(actions, heat)
   const again = useAgain(play.target.pilotId, actions.doneKey)
@@ -93,8 +96,8 @@ export function PlayActionsColumn({
   // is spoken on the line the beat closes into; from `lg` the list runs
   // under it (ADR-068).
   const listed = wide || beat.entry === null || beat.listShown
-  // From `lg`, a beat on the Moment sits beside the list where the pane has room for two.
-  const split = wide && (beat.entry !== null || shared !== null || spot !== null)
+  // From `xl`, where the pane has room for two, a beat on the Moment sits at the list's right.
+  const split = beside && (beat.entry !== null || shared !== null || spot !== null)
   const moment =
     beat.entry === null || (!wide && beat.listShown) ? (
       spot !== null ? (
@@ -132,14 +135,17 @@ export function PlayActionsColumn({
       />
     </div>
   )
+  // Keyed, so the window crossing `xl` moves them and keeps their state.
+  const listPart = <Fragment key="list">{list}</Fragment>
+  const momentPart = <Fragment key="moment">{moment}</Fragment>
   return (
     <>
       {lossAsk}
       <PlayScene scene={play.scene} />
-      {/* One wrapper either way, so the list never remounts as a beat opens. */}
+      {/* One wrapper either way, so the list never remounts as a beat opens; drawn in
+          reading order, the list first where the Moment is at its right. */}
       <div className={split ? 'su-play-moment-split' : 'su-play-moment-stack'}>
-        {moment}
-        {list}
+        {beside ? [listPart, momentPart] : [momentPart, listPart]}
       </div>
       {actions.dialog}
     </>

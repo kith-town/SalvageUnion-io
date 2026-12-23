@@ -381,7 +381,8 @@ export function useActionsDeck({
     const spends = [
       ...(cost.amount > 0 ? [`${cost.amount} ${effCurrency}`] : []),
       ...(cost.heat > 0 ? [playCopy('spendsHeat', { heat: cost.heat })] : []),
-      ...(counted && counted.left > 0 ? [playCopy('spendsUse')] : [])
+      // Still said once paid, the last Use too: the held line keeps its words.
+      ...(counted && (activated || counted.left > 0) ? [playCopy('spendsUse')] : [])
     ]
     /**
      * Pay the cost where it is not paid yet, once, then go on with the resolve
@@ -449,10 +450,7 @@ export function useActionsDeck({
       free: cost.amount <= 0 && cost.heat <= 0 && cost.uses <= 0,
       rollLeads: rolls,
       noRoll,
-      rollSpends:
-        activated || spends.length === 0
-          ? null
-          : playCopy('rollSpends', { cost: spends.join(', ') }),
+      rollSpends: spends.length === 0 ? null : playCopy('rollSpends', { cost: spends.join(', ') }),
       currency: effCurrency,
       currencyChoice: currencyChoice
         ? {

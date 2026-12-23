@@ -145,7 +145,7 @@ type PlayFrameProps<Value extends string> = {
    * The screen's first Tab stop (WCAG 2.4.1, r4 A3): a skip link that opens
    * `pane` and puts the keyboard on its first `first`, else on the pane.
    */
-  skip?: { pane: Value; label: string; first: string }
+  skip?: { pane: Value; label: string; first: readonly string[] }
   /** Skip links ahead of the bar: each opens its pane and moves focus into it. */
   jumps?: readonly { pane: Value; label: string; first?: string }[]
 }
@@ -242,7 +242,8 @@ export function PlayFrame<Value extends string>({
   useEffect(() => {
     if (skipped === 0 || skipTo === null) return
     const target = document.getElementById(skipTo)
-    const first = skipFirst ? target?.querySelector<HTMLElement>(skipFirst) : null
+    let first: HTMLElement | null = null
+    for (const selector of skipFirst ?? []) first ??= target?.querySelector(selector) ?? null
     afterKit(hostRef.current, () => (first ?? target)?.focus())
   }, [skipped, skipTo, skipFirst])
 

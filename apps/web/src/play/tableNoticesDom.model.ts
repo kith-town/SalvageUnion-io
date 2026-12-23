@@ -104,16 +104,19 @@ const usable = (el: HTMLElement | null): el is HTMLElement =>
 
 /**
  * After End my turn, Accept or Decline (r5 A17, r7 A7): focus goes back to
- * where it stood in the action list, else to the first action's Use on a
- * Play screen, else to the page's content, never the body.
+ * where it stood in the action list, else to the open action's own first
+ * control, else to the first action's Use on a Play screen, else to the page's content, never the body.
  */
 export function focusTheActions(): void {
   if (usable(lastInActions)) {
     lastInActions.focus()
     return
   }
-  const uses = document.querySelectorAll<HTMLElement>('[data-action-key] button:not([disabled])')
-  const use = [...uses].find(button => button.closest('[hidden]') === null)
+  const uses = [
+    ...document.querySelectorAll<HTMLElement>('[data-action-key] button:not([disabled])')
+  ].filter(button => button.closest('[hidden]') === null)
+  // The Moment first: from `xl` it comes after the list.
+  const use = uses.find(button => button.closest('[data-play-moment]') !== null) ?? uses[0]
   ;(use ?? document.getElementById('main-content'))?.focus()
 }
 

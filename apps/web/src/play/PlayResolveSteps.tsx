@@ -70,6 +70,8 @@ const NOTE = {
   color: tokens.color.ink
 } satisfies CSSProperties
 
+const HELD = { ...NOTE, visibility: 'hidden' } satisfies CSSProperties
+
 export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite: boolean }) {
   const { controls, roll, salvage } = view
   // Rolled, a mech's action Pushes from the same stamp while it may.
@@ -176,8 +178,11 @@ export function PlayResolveSteps({ view, canWrite }: { view: Resolving; canWrite
       )}
       {view.noRoll ? null : (
         <>
-          {/* Roll pays what Activate has not (r4 A1): said before it is pressed. */}
-          {view.rollSpends && !controls.rollLockedReason && <p style={NOTE}>{view.rollSpends}</p>}
+          {/* Roll pays what Activate has not (r4 A1): said before it is pressed. Paid,
+              its line keeps its place, unseen, so the table never moves under the press. */}
+          {view.rollSpends && !controls.rollLockedReason && (
+            <p style={controls.activated ? HELD : NOTE}>{view.rollSpends}</p>
+          )}
           {controls.rollLockedReason && <p style={NOTE}>{controls.rollLockedReason}</p>}
 
           {salvage && (

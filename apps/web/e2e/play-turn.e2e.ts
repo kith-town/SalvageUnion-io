@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { escapeRegExp, pageOverflow } from './_helpers'
 import {
   actionsOnHand,
@@ -43,6 +43,12 @@ import { expect, test } from './fixtures'
  * PR, and the nightly `e2e` job again.
  */
 
+/** Its top left corner in the window. */
+async function cornerOf(target: Locator): Promise<{ x: number; y: number }> {
+  const box = await target.boundingBox()
+  return { x: Math.round(box?.x ?? Number.NaN), y: Math.round(box?.y ?? Number.NaN) }
+}
+
 /** Board, Use, Activate, Roll, Done; resolves to the action's name. */
 async function boardedTurn(page: Page): Promise<string> {
   await board(page, 'Scrapper')
@@ -61,11 +67,18 @@ async function boardedTurn(page: Page): Promise<string> {
   const use = row.getByRole('button', { name: /^Use / })
   const name = ((await use.getAttribute('aria-label')) ?? '').replace(/^Use /, '')
   expect(name, 'an action on hand to use').not.toBe('')
+  const list = page.locator('.su-play-act-list')
+  const listAt = await cornerOf(list.locator('li[data-action-key]').first())
   await use.click()
   // Use lifts the action out of the list onto the Moment (ADR-068).
   const moment = page.locator('[data-play-moment]')
   await expect(moment.locator(`[data-action-key="${key}"]`)).toHaveCount(1)
   await expect(moment.getByRole('button', { name: `Cancel ${name}` })).toBeVisible()
+  // On the columns the list stays where it was, and the Moment opens at its right.
+  if (page.viewportSize()?.width === WIDE.width) {
+    expect(await cornerOf(list.locator('li[data-action-key]').first())).toEqual(listAt)
+    expect((await cornerOf(moment)).x).toBeGreaterThan(listAt.x)
+  }
 
   // Activate pays the cost where there is one to pay; a free action has none, nor an attack (r5 A16).
   const activate = moment.getByRole('button', { name: 'Activate', exact: true })

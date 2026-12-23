@@ -53,7 +53,7 @@ export type ResolveModel =
        * drawn, and using it finishes it.
        */
       noRoll: boolean
-      /** What pressing Roll will spend, while the cost is unpaid; null when nothing. */
+      /** What pressing Roll spends (its line keeps its place once paid); null when nothing. */
       rollSpends: string | null
       /** What this activation spends: the mech's EP or the pilot's AP. */
       currency: 'EP' | 'AP'
