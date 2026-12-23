@@ -104,6 +104,20 @@
   display: none;
 }
 
+/* The About page's artists, each over the books that credit them. */
+.su-artists {
+  --su-grid-min: 16rem;
+  --su-grid-max: 3;
+  --su-grid-gap: var(--space-20);
+  margin-block-start: var(--space-16);
+}
+
+/* A line tall enough to tap, each book's link on its own. */
+.su-artists__books {
+  font-size: var(--text-body);
+  line-height: 1.75;
+}
+
 /* The About page's colophon (`components/Colophon.tsx`): one column, two from `md` (48rem) up. */
 .su-colophon {
   --su-grid-max: 1;

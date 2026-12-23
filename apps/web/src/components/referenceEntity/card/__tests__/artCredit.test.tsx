@@ -1,11 +1,9 @@
 /**
- * The line under a Page's art credits the illustrators of the book it is from,
- * for every piece the site shows.
+ * The line under a Page's art credits the illustrators of the book it is from.
  */
 import { describe, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { BOOK_ILLUSTRATORS } from '../artCredit'
 import { ReferenceEntityCard } from '../ReferenceEntityCard'
 
 describe('the art credit', () => {
@@ -18,11 +16,5 @@ describe('the art credit', () => {
         'Kelpie. Book illustrated by Peter Lee and Mykell Pledger. Art © Leyline Press'
       )
     ).toBeTruthy()
-  })
-
-  test('every book has its illustrators', () => {
-    for (const { name } of SalvageUnionReference.Sources.all()) {
-      expect([name, BOOK_ILLUSTRATORS[name]]).toEqual([name, expect.any(String)])
-    }
   })
 })

@@ -21,6 +21,7 @@
  *    `RouteContext.builtAssets`. See `BuiltAssets` in `src/reference/types.ts`.
  */
 
+import '../../lib/gameData'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { PRODUCT } from 'game-domain/product'
@@ -28,6 +29,7 @@ import { loadAbout } from 'kithtown'
 import { X } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Fragment } from 'react'
+import { getEntitySlug } from 'salvageunion-reference'
 import { Colophon } from '../../components/Colophon'
 import { Button, capsLabel, cn, InlineRef, SlabSection } from '../../components/index'
 import { KofiIsland } from '../../components/islands/KofiIsland'
@@ -36,6 +38,8 @@ import { appPath } from '../../lib/appBase'
 import { builtAssetUrl, ELDRIDGE_COAST_MAP } from '../../lib/builtAssets'
 import { SITE_URL, WEBSITE } from '../../lib/constants'
 import { BOLD, PROSE } from '../../lib/docPageStyles'
+import { itemHref } from '../../lib/entityHref'
+import { artists } from '../../lib/illustrators'
 import { pageTitle } from '../../lib/pageTitle'
 import { componentsCopy } from '../../messages/components'
 import { pagesCopy } from '../../messages/reference-pages'
@@ -64,6 +68,7 @@ const headingOf = (markdown: string) => /^#{1,6}\s+(.+?)\s*$/m.exec(markdown)?.[
 /** The page's sections, in its order, for its "On this page". */
 const CONTENTS = [
   pagesCopy('whatIsThis'),
+  pagesCopy('artists'),
   headingOf(aboutJrvsMd),
   componentsCopy('supportTheProject'),
   headingOf(specialThanksMd),
@@ -406,6 +411,27 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
               </InlineRef>
               {pagesCopy('artworkIsNotCoveredBy')}
             </p>
+          </SlabSection>
+
+          {/* Artists: who illustrated the books, each with the books that credit them */}
+          <SlabSection as="h2" title={pagesCopy('artists')} bodyStyle={PROSE} page>
+            <p style={PARAGRAPH}>{pagesCopy('artistsIntro')}</p>
+            <ul className="su-grid su-artists">
+              {artists().map(({ name, books }) => (
+                <li key={name}>
+                  <div style={BOLD}>{name}</div>
+                  <ul className="su-artists__books">
+                    {books.map(book => (
+                      <li key={book.id}>
+                        <InlineRef href={itemHref('sources', getEntitySlug(book))}>
+                          {book.name}
+                        </InlineRef>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
           </SlabSection>
 
           {/* Colophon: About the Dev + support + Special Thanks | LLM Statement.
