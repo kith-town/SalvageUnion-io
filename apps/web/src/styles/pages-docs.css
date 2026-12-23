@@ -131,7 +131,7 @@
 
 /* A document's words keep a reading measure, whatever its column. */
 .su-doc-page :is(p, li) {
-  max-width: 72ch;
+  max-width: 43.2em; /* 72ch in Barlow; `ch` would follow the stand-in too */
 }
 
 /* A document page with a sidebar (`DocPage`'s `sidebar`: the Discord page's

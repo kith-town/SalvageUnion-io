@@ -37,10 +37,10 @@
 
 import { useRouter } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
-import type { CSSProperties } from 'react'
 import { createElement, useEffect, useState } from 'react'
 import { PageShell } from '../../components/app'
 import { Button, Pending, SlabSection, Stack, Text } from '../../components/index'
+import { Together } from '../../components/shared/Together'
 import { readLastGame, writeLastGame } from '../../lib/accountHint'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { areaTitle } from '../../lib/pageTitle'
@@ -48,13 +48,13 @@ import { localStore } from '../../lib/safeLocalStorage'
 import { useTabTitle } from '../../lib/useTabTitle'
 import { playGamesCopy } from '../../messages/play-games'
 import { routesCopy } from '../../messages/routes'
+import { useAwaited } from '../../replica/awaited'
 import type { GameCallResult } from '../../replica/roomCalls'
 import { useGamesQuery, useViewerId } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { useTableRead } from '../../replica/useTable'
 import { useGameSession } from '../useGameSession'
 import { sceneConditionNames, useScene } from '../useScene'
-import { useSettled } from '../useSettled'
 import { InviteLink } from './CopyInviteLink'
 import { DeleteGameDialog } from './DeleteGameDialog'
 import { FormerNotes } from './FormerNotes'
@@ -106,8 +106,6 @@ function NotInGame() {
   )
 }
 
-const HUB_MAIN_HELD = { ...HUB_MAIN, visibility: 'hidden' } satisfies CSSProperties
-
 /** The page's sections in the main column, and the table's people in a small sidebar. */
 function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
   const gameId = game._id
@@ -119,17 +117,9 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
   const plans = useNextSession(game)
   // Read on every tab, shown on Overview: a seated player's Kith seat is kept wherever they land.
   const kith = useKithSide(gameId)
-  // The record leads Overview when there is one: the column shows once that is
-  // known, so it never lands on top of a crew already drawn.
-  const record = useTableRead('changeLog.events', { gameId })
   // Whether anybody has joined decides if the invite is on Overview: known before it is drawn.
   const members = useTableRead('games.members', { gameId })
   const alone = members !== undefined && members.length < 2
-  const settled = useSettled(
-    tab === 'table' ||
-      tab === 'safety' ||
-      ((tab !== 'overview' || record !== undefined) && (!game.mediator || members !== undefined))
-  )
 
   const crew = (
     <GameRoster
@@ -160,49 +150,52 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
       {createElement(
         'st-campaign',
         { className: 'su-play-game', 'rail-label': playGamesCopy('theGame') },
-        <div key="main" style={settled ? HUB_MAIN : HUB_MAIN_HELD}>
-          {tab === 'overview' && (
-            <>
-              {/* An ended session's recap leads the page until the next one starts (r6 C1). */}
-              <LastSession gameId={gameId} place="lead" plans={plans} />
-              {/* Then the table on Kith, which keeps its schedule (ADR-070): it
+        <div key="main" style={HUB_MAIN}>
+          {/* A tab opened later waits for its own reads, beside a rail that stands. */}
+          <Together key={tab}>
+            {tab === 'overview' && (
+              <>
+                {/* An ended session's recap leads the page until the next one starts (r6 C1). */}
+                <LastSession gameId={gameId} place="lead" plans={plans} />
+                {/* Then the table on Kith, which keeps its schedule (ADR-070): it
                   leads the Game's home on every Kith.town site (Jrvs, Dec 17). */}
-              <GameKith gameId={gameId} mediator={game.mediator} kith={kith} />
-              {/* Renders nothing until the Mediator has asked something. */}
-              <ProposalInbox gameId={gameId} />
-              {/* A new table's first need, until somebody has joined: then it is on Crew. */}
-              {alone && invite}
-              {/* The crew manifest: what the table is made of. */}
-              {crew}
-              {/* The table's record, outside Play: nothing until the Game has been played. */}
-              <LastSession gameId={gameId} place="after" />
-            </>
-          )}
-          {tab === 'crew' && (
-            <>
-              {crew}
-              {invite}
-            </>
-          )}
-          {tab === 'table' && (
-            <>
-              {/* The table runner's door to this Game's Prep (ADR-067 §3); a
+                <GameKith gameId={gameId} mediator={game.mediator} kith={kith} />
+                {/* Renders nothing until the Mediator has asked something. */}
+                <ProposalInbox gameId={gameId} />
+                {/* A new table's first need, until somebody has joined: then it is on Crew. */}
+                {alone && invite}
+                {/* The crew manifest: what the table is made of. */}
+                {crew}
+                {/* The table's record, outside Play: nothing until the Game has been played. */}
+                <LastSession gameId={gameId} place="after" />
+              </>
+            )}
+            {tab === 'crew' && (
+              <>
+                {crew}
+                {invite}
+              </>
+            )}
+            {tab === 'table' && (
+              <>
+                {/* The table runner's door to this Game's Prep (ADR-067 §3); a
                   player is told what lands here. */}
-              {game.tableRunner ? (
-                <MediatorPrep gameId={gameId} />
-              ) : (
-                <Text>{playGamesCopy('tableForPlayers')}</Text>
-              )}
-              <ProposalInbox
-                gameId={gameId}
-                // A Mediator reads the same of the ones they sent, below.
-                empty={game.mediator ? null : <Text>{playGamesCopy('noProposalsWaiting')}</Text>}
-              />
-              {/* `ops.sent` is the Mediator's alone (`requireMediator`). */}
-              {game.mediator && <ProposalsSent gameId={gameId} />}
-            </>
-          )}
-          {tab === 'safety' && <GameSafety gameId={gameId} mediator={game.mediator} />}
+                {game.tableRunner ? (
+                  <MediatorPrep gameId={gameId} />
+                ) : (
+                  <Text>{playGamesCopy('tableForPlayers')}</Text>
+                )}
+                <ProposalInbox
+                  gameId={gameId}
+                  // A Mediator reads the same of the ones they sent, below.
+                  empty={game.mediator ? null : <Text>{playGamesCopy('noProposalsWaiting')}</Text>}
+                />
+                {/* `ops.sent` is the Mediator's alone (`requireMediator`). */}
+                {game.mediator && <ProposalsSent gameId={gameId} />}
+              </>
+            )}
+            {tab === 'safety' && <GameSafety gameId={gameId} mediator={game.mediator} />}
+          </Together>
         </div>,
         <div key="rail" slot="rail" style={HUB_SIDEBAR}>
           <TheGame
@@ -233,6 +226,12 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
       />
     </>
   )
+}
+
+/** The page's place until the Game answers, which holds what follows it. */
+function GameUnread() {
+  useAwaited(true)
+  return <Pending label={playGamesCopy('thisGame')} />
 }
 
 export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
@@ -289,13 +288,15 @@ export function GameHub({ gameId, tab = 'overview' }: GameHubProps) {
     >
       {/* On the sections it switches, drawn before they answer. */}
       {shown && <GameTabs gameId={gameId} tab={tab} />}
-      {game === undefined ? (
-        <Pending label={playGamesCopy('thisGame')} />
-      ) : game === null ? (
-        <NotInGame />
-      ) : (
-        <GameSections game={game} tab={tab} />
-      )}
+      <Together>
+        {game === undefined ? (
+          <GameUnread />
+        ) : game === null ? (
+          <NotInGame />
+        ) : (
+          <GameSections game={game} tab={tab} />
+        )}
+      </Together>
     </PageShell>
   )
 }

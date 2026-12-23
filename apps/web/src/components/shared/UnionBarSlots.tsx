@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { inAppRoute, markUnionBar, unionHere, useBarModeStore } from '../../lib/barLinks'
 import type { UnionSlot } from '../../shell/unionSlots'
-import { slotSelector, UNION_SLOTS } from '../../shell/unionSlots'
+import { SLOT_HOLD_ATTRIBUTE, slotSelector, UNION_SLOTS } from '../../shell/unionSlots'
 import { UnionDrawer } from '../unionBar/UnionDrawer'
 import { SiteLink } from './AppLink'
 
@@ -56,7 +56,10 @@ function useSlots(): Partial<Record<UnionSlot, Element>> {
     const found: Partial<Record<UnionSlot, Element>> = {}
     for (const name of UNION_SLOTS) {
       const element = document.querySelector(slotSelector(name))
-      if (element) found[name] = element
+      if (!element) continue
+      found[name] = element
+      // What the build stood there goes in the same paint the live one arrives in.
+      element.querySelector(`:scope > [${SLOT_HOLD_ATTRIBUTE}]`)?.remove()
     }
     setSlots(found)
   }, [])

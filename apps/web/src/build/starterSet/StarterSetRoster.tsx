@@ -32,6 +32,7 @@ import {
 } from '../../lib/starterSet/starterTemplates'
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { useSync } from '../../replica/syncContext'
+import { showsSignedOutView } from '../account/signedOutView.model'
 import { RailActs } from '../sheet/RailActs'
 import { CopyCrew } from './CopyCrew'
 import { StarterAside } from './StarterAside'
@@ -59,6 +60,8 @@ type StarterSetRosterProps = {
 
 export function StarterSetRoster({ headingLevel = 'h2', copy }: StarterSetRosterProps) {
   const { status } = useSync()
+  // While the session settles, the words the reader this browser remembers will get.
+  const mine = status === 'live' || (status === 'syncing' && !showsSignedOutView(status))
   const { confirm, dialog } = useConfirm()
   useCopyCrewOnArrival(copy, confirm)
 
@@ -75,7 +78,7 @@ export function StarterSetRoster({ headingLevel = 'h2', copy }: StarterSetRoster
               adventure: STARTER_SET_ADVENTURE,
               publisher: STARTER_SET_PUBLISHER
             })}{' '}
-            {status === 'live'
+            {mine
               ? buildStarterSetCopy('copyOneIntoYourTraining')
               : buildStarterSetCopy('signInToCopyOne')}
           </Text>
@@ -94,7 +97,7 @@ export function StarterSetRoster({ headingLevel = 'h2', copy }: StarterSetRoster
             />
             <Text variant="body">
               {buildStarterSetCopy('quickstartCrewIntro', { book: QUICKSTART_BOOK })}{' '}
-              {status === 'live'
+              {mine
                 ? buildStarterSetCopy('copyOneIntoYourTraining')
                 : buildStarterSetCopy('signInToCopyOne')}
             </Text>

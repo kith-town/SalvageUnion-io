@@ -10,12 +10,13 @@
  */
 import { PRODUCT } from 'game-domain/product'
 import { useUnits } from '../replica/units'
+import { kitSheet } from './kitSheet'
 import { areaTitle } from './pageTitle'
 
 /**
  * Hydrate ALL entity kinds (not just the viewed one): wired compositions
  * resolve linked entities (rail chips, Hold Load targets) from the other
- * kinds' stores via SoftLinks.
+ * kinds' stores via SoftLinks. The sheet's layout comes with them (`kitSheet`).
  */
 export async function loadSheet(): Promise<void> {
   const store = useUnits.getState()
@@ -24,7 +25,8 @@ export async function loadSheet(): Promise<void> {
     store.hydrate('mech'),
     store.hydrate('crawler'),
     store.hydrate('npc'),
-    store.hydrate('softLink')
+    store.hydrate('softLink'),
+    kitSheet()
   ])
 }
 

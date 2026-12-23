@@ -21,8 +21,10 @@ import { FieldError } from '../../components/app'
 import { Button, InlineRef, SlabSection, Text } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { playKithCopy } from '../../messages/play-kith'
+import { useAwaited } from '../../replica/awaited'
 import { useGamesCall } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
+import { useSettled } from '../useSettled'
 import { HUB_BODY } from './hubStyles.model'
 import type { KithSide as Side } from './useKithSide'
 
@@ -56,6 +58,9 @@ export function GameKith({
   kith: readonly [Side | null | undefined, (side: Side | null | undefined) => void]
 }) {
   const [side, setSide] = kith
+  // Kith.town is another site: the page waits for it half as long as for its own rooms.
+  const answered = useSettled(side !== undefined)
+  useAwaited(!answered)
   // Not read: nothing, for a section that could only guess.
   if (side === null) return null
   // While it is asked, the section stands at its unlinked height, so the crew

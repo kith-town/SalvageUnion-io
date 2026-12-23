@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 /**
  * `/campaigns/invite/$token` — a Game's invite URL, in Play (ADR-052 §4).
@@ -158,8 +158,9 @@ describe('a link that is no good', () => {
     )
   })
 
-  test('still checking is not the same as invalid', () => {
+  test('still checking is not the same as invalid', async () => {
     renderJoin(undefined)
+    await act(async () => {})
     expect(screen.getByText(/Checking that invite/i)).toBeTruthy()
     expect(screen.queryByText(/has expired/i)).toBeNull()
   })

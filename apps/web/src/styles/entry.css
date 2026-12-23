@@ -12,6 +12,8 @@
  * reset. Importing `index.css` bare would instead make it compete with every
  * app rule on specificity, and flip whichever ones it out-specifies.
  *
+ * `fonts.css` is only `@font-face` rules: the stand-ins drawn until the webfonts land.
+ *
  * `su-kit` holds the kithtown/ui stylesheets the site wears (`page.css`, the
  * page shell `st-page`, and `prose.css`, for `st-prose`): below the reset, so the site's own rules always win and the
  * kit's fill only what the site leaves unset. `su-kit-forms` holds the kit's
@@ -28,4 +30,5 @@
 @import 'kithtown/ui/prose.css' layer(su-kit);
 @import './reset.css' layer(su-reset);
 @import './index.css' layer(su-base);
+@import './fonts.css' layer(su-base);
 @import 'kithtown/kith/ui/sign-in.css' layer(su-kit-forms);

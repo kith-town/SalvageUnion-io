@@ -309,7 +309,7 @@
   font-size: var(--text-body);
   line-height: 1.45;
   margin: 0 0 var(--space-12);
-  max-width: 72ch;
+  max-width: 43.2em; /* 72ch in Barlow; `ch` would follow the stand-in too */
 }
 
 /* A path's trees split the card in equal columns, the same in every path

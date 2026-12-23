@@ -13,7 +13,7 @@
   font-size: var(--text-body);
   line-height: 1.45;
   margin: 0;
-  max-width: 72ch;
+  max-width: 43.2em; /* 72ch in Barlow; `ch` would follow the stand-in too */
 }
 
 /* What the pattern changes (`PatternUniques`): its loadout Minis, or the

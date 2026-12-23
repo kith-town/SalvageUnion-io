@@ -14,12 +14,8 @@
 /* The /about junk slab, the one CSS illustration. */
 @import './pilot-panel.css';
 
-/* The Union bar's account controls (`lib/accountBar.ts`): Sign in gives way
-   to the account menu while somebody is signed in, and signed out an account
-   island takes no place in the bar's gap. */
-html[data-srd-signed-in] .su-sign-in {
-  display: none;
-}
+/* The Union bar's account controls (`lib/accountBar.ts`): signed out,
+   an account island takes no place in the bar's gap. */
 html:not([data-srd-signed-in])
   :is([data-island='AccountIsland'], [data-island='AccountAvatarIsland']) {
   display: none;

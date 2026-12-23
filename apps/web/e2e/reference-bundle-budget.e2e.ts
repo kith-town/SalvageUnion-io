@@ -103,12 +103,10 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
   test('search never loads the salvageunion-reference data chunks — only the compact index', async ({
     page
   }) => {
+    // The names, a smaller file, can answer the search before the index is in:
+    // the options showing doesn't mean the index has come, so it is waited for.
+    const searchIndex = page.waitForResponse('**/search-index.json')
     await page.goto('/')
-
-    let sawSearchIndex = false
-    page.on('response', response => {
-      if (response.url().endsWith('/search-index.json')) sawSearchIndex = true
-    })
 
     // Served as a plain field; it becomes the combobox when reached for.
     const name = /search the reference/i
@@ -122,7 +120,7 @@ test.describe('bundle-size budget', { tag: '@pr' }, () => {
       timeout: 30_000
     })
 
-    expect(sawSearchIndex).toBe(true)
+    expect((await searchIndex).ok()).toBe(true)
     const jsTotals = await jsChunkTotals(page)
     // Zero salvageunion-reference schema data chunks — search runs entirely
     // against the compact index, never the ORM.

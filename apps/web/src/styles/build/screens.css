@@ -394,6 +394,12 @@ summary.su-table-notice__text::-webkit-details-marker {
   content: none;
 }
 
+/* With no notch to paint round, the split sheet's band paints itself. */
+.su-chapter-band:has(.su-loading-band__name[data-split]) {
+  background-color: var(--su-strip);
+  background-image: var(--su-strip-grain);
+}
+
 .su-loading-band__name {
   display: inline-block;
   width: 5ch;

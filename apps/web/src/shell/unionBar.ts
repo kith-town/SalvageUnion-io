@@ -13,27 +13,40 @@
  *  and the phone's drawer, the app renders into the empty slots below through
  * portals (`components/shared/UnionBarSlots.tsx`; the slot names: `./unionSlots`). Each slot is a
  * `display: contents` box, so an empty one takes no room and a filled one lays
- * out as the bar's own children would.
+ * out as the bar's own children would. The build stands a picture of each in
+ * its slot (`astro/build/barHolds.tsx`), in a box of its own that
+ * `UnionBarSlots` takes away as it fills it; the dev server's slots are empty.
  *
  * Its links are plain anchors under the base (`/build/…`); the app routes a
  * click on one in place and moves the current tab as it routes.
  */
 
+import type { ReactNode } from 'react'
 import { createElement, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { SkipLink } from '../components/atoms/SkipLink'
 import { UnionBar } from '../components/unionBar/UnionBar'
 import type { UnionMode } from '../lib/barLinks'
 import type { UnionSlot } from './unionSlots'
+import { SLOT_HOLD_ATTRIBUTE } from './unionSlots'
 
-const slot = (name: UnionSlot) =>
-  createElement('div', { 'data-union-slot': name, style: { display: 'contents' } })
+const CONTENTS = { display: 'contents' }
+
+const slot = (name: UnionSlot, hold: ReactNode) =>
+  createElement(
+    'div',
+    { 'data-union-slot': name, style: CONTENTS },
+    hold && createElement('div', { [SLOT_HOLD_ATTRIBUTE]: '', inert: true, style: CONTENTS }, hold)
+  )
 
 /**
  * The skip link and the bar, ahead of the app's root: on
  * Build's front door unless told where (a test renders each route's).
  */
-export function renderUnionBar(mode: UnionMode = 'build'): string {
+export function renderUnionBar(
+  mode: UnionMode = 'build',
+  holds: Partial<Record<UnionSlot, ReactNode>> = {}
+): string {
   return renderToStaticMarkup(
     createElement(
       Fragment,
@@ -42,9 +55,9 @@ export function renderUnionBar(mode: UnionMode = 'build'): string {
       createElement(SkipLink),
       createElement(UnionBar, {
         product: mode,
-        search: slot('search'),
-        actions: slot('actions'),
-        mobile: slot('mobile')
+        search: slot('search', holds.search),
+        actions: slot('actions', holds.actions),
+        mobile: slot('mobile', holds.mobile)
       })
     )
   )

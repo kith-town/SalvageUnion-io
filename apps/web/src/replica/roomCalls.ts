@@ -16,6 +16,7 @@ import { useMyPerson } from '../lib/auth/session'
 import { captureException } from '../lib/observability'
 import { ROOMS_CALL_PATH } from '../rooms/routes'
 import type { GameCallArgs, GameCallName, GameCallResult } from '../worker/shared/gameCalls'
+import { useAwaited } from './awaited'
 import { noteRoomChange, roomChangeCount, subscribeRoomChanges } from './roomChanges'
 import { RoomDeclined } from './roomSocket'
 import { WritesBlockedOffline } from './sync'
@@ -96,6 +97,8 @@ function subscribe(listener: () => void): () => void {
 
 /** Waits before a read nothing answered is asked again. */
 const READ_RETRY_MS = [2_000, 5_000, 15_000, 30_000]
+/** Reads the room refused: no answer is coming. */
+const refused = new Set<string>()
 /** How many times in a row each read has gone unanswered since the change it was asked `at`. */
 const failures = new Map<string, { at: number; count: number }>()
 
@@ -115,13 +118,19 @@ function fetchAnswer(key: string, name: GameCallName, args: unknown, at: number)
       if (!(error instanceof RoomDeclined || error instanceof RoomUnreachable)) {
         if (!failures.has(key)) captureException(error)
       }
-      if (error instanceof RoomDeclined || fetching.get(key) !== at) return
+      if (error instanceof RoomDeclined) {
+        refused.add(key)
+        for (const listener of listeners) listener()
+        return
+      }
+      if (fetching.get(key) !== at) return
       // Nothing answered: asked again, a few times, or by the next change.
       fetching.delete(key)
       const last = failures.get(key)
       const count = last?.at === at ? last.count : 0
       const wait = READ_RETRY_MS[count]
       failures.set(key, { at, count: count + 1 })
+      for (const listener of listeners) listener()
       if (wait === undefined) return
       setTimeout(() => {
         // Forgotten meanwhile (signed out), or no longer the newest question.
@@ -147,6 +156,12 @@ export function useGamesQuery<N extends GameCallName>(
   useEffect(() => {
     if (key !== null && argsText !== null) fetchAnswer(key, name, JSON.parse(argsText), changes)
   }, [key, name, argsText, changes])
+  // Refused, or unanswered once: whatever shows it stops waiting.
+  const coming = useSyncExternalStore(
+    subscribe,
+    () => key !== null && !answers.has(key) && !refused.has(key) && !failures.has(key)
+  )
+  useAwaited(coming)
   return useSyncExternalStore(subscribe, () =>
     key === null ? undefined : answers.get(key)?.value
   ) as GameCallResult<N> | undefined
@@ -184,5 +199,6 @@ export function forgetGamesAnswers(): void {
   answers.clear()
   fetching.clear()
   failures.clear()
+  refused.clear()
   for (const listener of listeners) listener()
 }

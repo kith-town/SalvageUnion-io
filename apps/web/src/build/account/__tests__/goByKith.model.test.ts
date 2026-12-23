@@ -16,11 +16,15 @@ afterEach(async () => {
 test('Back to the page left behind loads it afresh, with nobody’s work on it', async () => {
   const reload = spyOn(window.location, 'reload').mockImplementation(() => undefined)
   try {
+    // Pages other files' sign-outs left still listen in this process: theirs are counted out.
+    restore()
+    const others = reload.mock.calls.length
+    reload.mockClear()
     await goByKith(async () => 'left', '/', { replace: false })
     window.dispatchEvent(new Event('pageshow'))
     expect(reload).not.toHaveBeenCalled()
     restore()
-    expect(reload).toHaveBeenCalledTimes(1)
+    expect(reload).toHaveBeenCalledTimes(others + 1)
   } finally {
     reload.mockRestore()
   }

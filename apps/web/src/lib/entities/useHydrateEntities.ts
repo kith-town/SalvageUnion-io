@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useState } from 'react'
+import { useAwaited } from '../../replica/awaited'
 import type { EntityType } from '../../replica/units'
 import { useUnits } from '../../replica/units'
 
@@ -47,6 +48,8 @@ export function useHydrateOnMount(hydrate: () => Promise<unknown>): boolean {
       cancelled = true
     }
   }, [])
+
+  useAwaited(!state.hydrated)
 
   // A rejected hydration must surface as the nearest error boundary's recovery
   // screen — NEVER an infinite loading skeleton. Re-throwing during render

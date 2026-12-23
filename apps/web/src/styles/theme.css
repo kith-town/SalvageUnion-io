@@ -9,8 +9,8 @@
 :root {
   /* === Typography === */
   /* TWO faces, no aliases: Barlow for body/values, Barlow Semi Condensed for
-     all-caps chrome. Each stack, metric-matched fallbacks included, is Astro's
-     (`astro/build/fonts.ts`). */
+     all-caps chrome. Each stack, its sized stand-in included (`fonts.css`), is
+     Astro's (`astro/build/fonts.ts`). */
   --font-body: var(--font-barlow);
   --font-cond: var(--font-barlow-cond);
 

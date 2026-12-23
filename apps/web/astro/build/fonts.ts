@@ -7,10 +7,10 @@
  * (`lib/scriptFont.ts`).
  *
  * Self-hosted from the `@fontsource` packages (the local provider: the build
- * fetches nothing), latin only. Each family falls back to a metric-matched
- * local face Astro generates per weight, so the swap to the webfont does not
- * re-wrap text: a wider fallback once moved `<main>` on a phone by a CLS of
- * 0.2-0.3.
+ * fetches nothing), latin only. Each family falls back to a local face sized
+ * to it weight by weight (`src/styles/fonts.css`), so the swap to the webfont
+ * does not re-wrap text. Astro's own generated fallback is off: it measures one
+ * face for every weight and for capitals alike, and has none for a hand.
  */
 
 import { createRequire } from 'node:module'
@@ -42,7 +42,8 @@ function family(
     provider: fontProviders.local(),
     name,
     cssVariable,
-    fallbacks: [fallback],
+    fallbacks: [`${name} Stand-in`, fallback],
+    optimizedFallbacks: false,
     options: { variants: [first, ...rest] as [typeof first, ...(typeof first)[]] }
   }
 }

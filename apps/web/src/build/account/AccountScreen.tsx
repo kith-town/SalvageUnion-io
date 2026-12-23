@@ -13,11 +13,13 @@ import {
   Text,
   tokens
 } from '../../components/index'
+import { Together } from '../../components/shared/Together'
 import { useMe, useUpdateProfile } from '../../lib/account/accountApi'
 import { deleteAccount, exportAccount } from '../../lib/auth/session'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { buildAccountCopy } from '../../messages/build-account'
+import { useAwaited } from '../../replica/awaited'
 import { isSignedIn } from '../../replica/sync'
 import { useSync } from '../../replica/syncContext'
 import { SignInControl } from './SignInControl'
@@ -232,6 +234,12 @@ function SignedInAccount() {
   )
 }
 
+/** Nobody is known to be here yet: neither the account nor the way in is drawn. */
+function AccountUnread() {
+  useAwaited(true)
+  return <Pending label={buildAccountCopy('yourAccount')} />
+}
+
 function AccountBody() {
   const { status } = useSync()
   const me = useMe(isSignedIn(status))
@@ -242,6 +250,8 @@ function AccountBody() {
   if (status === 'offline') {
     return <EmptyState variant="quiet" body={buildAccountCopy('yourAccountIsUnreachableRight')} />
   }
+
+  if (status === 'syncing') return <AccountUnread />
 
   return (
     <EmptyState
@@ -263,7 +273,9 @@ export function AccountScreen() {
         </ChapterBand>
       }
     >
-      <AccountBody />
+      <Together>
+        <AccountBody />
+      </Together>
     </PageShell>
   )
 }

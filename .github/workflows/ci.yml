@@ -244,6 +244,12 @@ jobs:
       - name: Set up Playwright
         uses: alxjrvs/ci/playwright@v1
 
+      # A runner has no Arial, nor anything of its measure. Every reader's machine
+      # has one, and the sized stand-ins (`styles/fonts.css`) are drawn with it:
+      # `holds-still.e2e.ts` measures those.
+      - name: Install a system face
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-liberation
+
       # The PR tier in one run: exactly the tests tagged `@pr`
       # (`{ tag: '@pr' }` on a test or its file's describe). Every other test
       # (the gate specs not tagged, the app's other signed-in specs) runs only

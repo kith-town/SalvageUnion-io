@@ -83,6 +83,12 @@ jobs:
       - name: Set up Playwright
         uses: alxjrvs/ci/playwright@v1
 
+      # A runner has no Arial, nor anything of its measure. Every reader's machine
+      # has one, and the sized stand-ins (`styles/fonts.css`) are drawn with it:
+      # `holds-still.e2e.ts` measures those.
+      - name: Install a system face
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-liberation
+
       # E2E_EXPECT_AUTH_SEAM is what keeps this honest. Without it a spec
       # that needs an account SKIPS when the seam is missing (the right call in
       # an ordinary build); with it, a missing seam THROWS — so a regression in
