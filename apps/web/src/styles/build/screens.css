@@ -377,3 +377,23 @@ summary.su-table-notice__text::-webkit-details-marker {
   letter-spacing: var(--tracking-caps-snug);
   text-transform: uppercase; /* design-tokens-ignore(hand-caps): inside the kit's element */
 }
+
+/* The foot is not drawn under a page that is still only its band: it would
+   jump as the page under it takes its height. */
+:root:has(main > .su-chapter-band .su-loading-band__name, .su-sheet-skeleton__band) footer {
+  visibility: hidden;
+}
+
+/* A loading page's band (`LoadingBand`): its notch stands empty, as wide as a
+   short name, and where there is no area rail the band keeps the row its
+   page's acts take (`RailActs`: 44px of them). */
+.su-loading-band__name {
+  display: inline-block;
+  width: 5ch;
+}
+
+@media not (width >= 64rem) {
+  .su-chapter-band:has(.su-loading-band__name[data-acts]) {
+    padding-top: var(--size-full);
+  }
+}

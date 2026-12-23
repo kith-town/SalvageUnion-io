@@ -25,6 +25,8 @@ import { Button, ChapterBand, Pending } from '../index'
 import { DidYouMeanIsland } from '../islands/DidYouMeanIsland'
 import { SearchIsland } from '../islands/SearchIsland'
 import { NotFound } from '../NotFound'
+import { LoadingBand } from './LoadingBand'
+import { useLoadingBand } from './useLoadingBand'
 
 const SHELL = {
   alignItems: 'center',
@@ -33,6 +35,9 @@ const SHELL = {
   justifyContent: 'center',
   padding: space[24]
 } satisfies CSSProperties
+
+/** The wait under a loading page's band: on the page's own ground. */
+const BAND_WAIT = { ...SHELL, backgroundColor: undefined } satisfies CSSProperties
 
 /** What a dead end says, then its ways on: a column at the reading measure. */
 const DEAD_END = {
@@ -128,9 +133,21 @@ export function RouteNotFound() {
  * A route's wait (chrome K6): `Pending`'s line, centred in the page shell.
  * The router's default pending component (no subject: "Loading the page…"),
  * and the app's wait on the reference data (`GameDataReady`) and on a Play
- * gate's session or Game.
+ * gate's session or Game. Where the address says what band the page wears, the
+ * wait wears it (`useLoadingBand`), so the page's colour stands from the start.
  */
 export function RoutePending({ label = sharedCopy('thePage') }: { label?: string }) {
+  const band = useLoadingBand()
+  if (band !== null) {
+    return (
+      <main aria-busy="true">
+        <LoadingBand {...band} />
+        <div style={BAND_WAIT}>
+          <Pending label={label} />
+        </div>
+      </main>
+    )
+  }
   return (
     <FullPageShell aria-busy="true">
       <Pending label={label} />

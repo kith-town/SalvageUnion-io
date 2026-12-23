@@ -4,7 +4,8 @@
  * serves for every `/build/*` and `/play/*` navigation. Astro bundles the
  * app's entry into it, after React's Fast Refresh preamble (empty in a build).
  * Its root holds the signed-out views' markup (`../../build/signedOutViews`),
- * and the head script shows the one the document opens on. That script
+ * and the head script shows the one the document opens on; any other page's
+ * band stands there while the app boots (`../../build/loadingBands`). That script
  * comes before the stylesheets: an inline script after one waits for it to
  * load, and holds the parser, and so the entry's imports, with it.
  */
@@ -12,6 +13,7 @@
 import { fontData } from 'astro:assets'
 import { SCRIPT_FONT_VARIABLE } from '../../../src/lib/scriptFont'
 import { appShell } from '../../build/appShell'
+import { LOADING_BAND_SCRIPT, loadingBandsMarkup } from '../../build/loadingBands'
 import {
   frontDoorFontScript,
   SIGNED_OUT_VIEW_SCRIPT,
@@ -19,7 +21,10 @@ import {
 } from '../../build/signedOutViews'
 import Fonts from '../../components/Fonts.astro'
 
-const { head, body } = appShell(import.meta.env.VITE_SITE_ORIGIN, await signedOutViewsMarkup())
+const { head, body } = appShell(
+  import.meta.env.VITE_SITE_ORIGIN,
+  (await signedOutViewsMarkup()) + loadingBandsMarkup()
+)
 // The front door's tagline hand, asked for with the shell: its fallback is wider,
 // and took the quote onto a second line on a phone until the face landed.
 const hand = fontData[SCRIPT_FONT_VARIABLE]
@@ -28,7 +33,7 @@ const hand = fontData[SCRIPT_FONT_VARIABLE]
 if (!hand) throw new Error('[build] the script font has no woff2 file')
 ---
 <html lang="en">
-  <head><script is:inline set:html={`${SIGNED_OUT_VIEW_SCRIPT};${frontDoorFontScript(hand.url)}`}></script><Fragment set:html={head} /><Fonts /></head>
+  <head><script is:inline set:html={`${SIGNED_OUT_VIEW_SCRIPT};${frontDoorFontScript(hand.url)};${LOADING_BAND_SCRIPT}`}></script><Fragment set:html={head} /><Fonts /></head>
   <body><Fragment set:html={body} /><script>
     import '@vitejs/plugin-react/preamble'
     import '../../../src/main'

@@ -29,3 +29,18 @@ test('the roster loads and asks a signed-out visitor to sign in', { tag: '@pr' }
     page.getByRole('link', { name: /Build your first pilot|Create Pilot/i })
   ).toHaveCount(0)
 })
+
+test('a page still loading its app shows its own band, right under the bar', {
+  tag: '@pr'
+}, async ({ page }) => {
+  // The shell alone: none of the app's scripts arrive.
+  await page.route(/\/assets\/.*\.js$/, route => route.abort())
+  for (const path of ['/build/pilots/a1', '/campaigns/a1']) {
+    await page.goto(path)
+    const band = page.locator('main[aria-busy] > .su-chapter-band')
+    await expect(band, path).toBeVisible()
+    const bar = await page.locator('.su-union-bar__row').boundingBox()
+    const box = await band.boundingBox()
+    expect(box?.y, path).toBeCloseTo((bar?.y ?? 0) + (bar?.height ?? 0), 0)
+  }
+})

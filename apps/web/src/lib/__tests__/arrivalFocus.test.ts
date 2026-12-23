@@ -54,8 +54,11 @@ function fakeRouter() {
       return () => listeners.delete(event)
     },
     navigate: (pathChanged = true) => listeners.get('onBeforeNavigate')?.({ pathChanged } as never),
-    resolve: (event: { fromLocation?: { pathname: string }; pathChanged: boolean }) =>
-      listeners.get('onResolved')?.(event as never)
+    resolve: (event: {
+      fromLocation?: { pathname: string }
+      toLocation?: { pathname: string }
+      pathChanged: boolean
+    }) => listeners.get('onResolved')?.({ toLocation: { pathname: '/ghost' }, ...event } as never)
   }
 }
 
@@ -84,13 +87,19 @@ describe('announceArrivals', () => {
     stop()
   })
 
-  test('the first load, and a change of the query alone, move nothing', () => {
+  test('the first load, its address losing a slash, and a change of the query alone move nothing', () => {
     const router = fakeRouter()
     const f = frames()
     const stop = announceArrivals(router, { schedule: f.schedule })
     document.body.innerHTML = '<main><h1>Training Bay</h1></main>'
     router.resolve({ pathChanged: true })
     router.resolve({ fromLocation: { pathname: '/' }, pathChanged: false })
+    // Opened at `/campaigns/?q`: the router drops the slash from the address.
+    router.resolve({
+      fromLocation: { pathname: '/campaigns/' },
+      toLocation: { pathname: '/campaigns' },
+      pathChanged: true
+    })
     expect(f.pending()).toBe(0)
     expect(document.activeElement).toBe(document.body)
     stop()

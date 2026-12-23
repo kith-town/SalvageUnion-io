@@ -96,62 +96,50 @@
   padding: var(--space-24) var(--su-page-gutter-inline) var(--su-page-foot);
 }
 
-/* SheetSkeleton: the live sheet's gutters, the slab rhythm and the slab grid. */
-.su-sheet-skeleton-bar {
-  padding-inline: var(--space-16);
+/* SheetSkeleton: under the band, the paper strip at the height a pilot's
+   vitals take, on its rule, then the panels in the page's column. */
+.su-sheet-skeleton__band {
+  background-color: var(--color-paper);
 }
 
-.su-sheet-skeleton-hero {
-  padding-inline: var(--space-16);
-  padding-top: var(--space-16);
+.su-sheet-skeleton__strip {
+  background-color: var(--color-paper);
+  border-block-end: var(--bw-pill) solid var(--color-ink-20);
+  display: flex;
+  gap: var(--space-16);
+  min-height: 20rem;
+  padding: var(--space-20) var(--su-page-gutter-inline);
 }
 
-.su-sheet-skeleton-frame {
-  padding: var(--space-20);
+.su-sheet-skeleton__label {
+  flex: 1 1 0;
+  height: var(--space-16);
+  max-width: 12rem;
 }
 
-.su-sheet-skeleton-title {
-  width: 50%;
+.su-sheet-skeleton__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-28);
+  padding: var(--space-24) var(--su-page-gutter-inline) var(--su-page-foot);
 }
 
-.su-sheet-skeleton-body {
-  padding: var(--space-16) var(--space-16) var(--su-page-foot);
-}
-
-.su-sheet-skeleton-slab {
-  margin-top: var(--space-28);
-}
-
-.su-sheet-skeleton-slab:first-child {
-  margin-top: 0;
-}
-
-/* Two placeholder cards a row where both fit, one on a phone (R68). */
-.su-sheet-skeleton-grid > * {
+/* Two panels a row where both fit, one on a phone (R68). */
+.su-sheet-skeleton__panel {
+  background-color: var(--color-paper);
+  border: var(--bw-hairline) solid var(--color-ink-15);
   flex: 1 1 18rem;
-  min-width: 0;
+  min-height: 12rem;
+}
+
+.su-sheet-skeleton__head {
+  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 26%, var(--color-paper));
+  height: var(--space-40);
 }
 
 @media (width >= 40rem) {
-  .su-sheet-skeleton-bar {
-    padding-inline: var(--space-32);
-  }
-
-  .su-sheet-skeleton-hero {
-    padding-inline: var(--space-32);
-    padding-top: var(--space-24);
-  }
-
-  .su-sheet-skeleton-frame {
-    padding: var(--space-24);
-  }
-
-  .su-sheet-skeleton-title {
-    width: 40%;
-  }
-
-  .su-sheet-skeleton-body {
-    padding: var(--space-24) var(--space-32) var(--su-page-foot);
+  .su-sheet-skeleton__strip {
+    min-height: 16rem;
   }
 }
 
