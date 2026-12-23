@@ -15,6 +15,7 @@ import { StopSign as KitStopSign } from 'kithtown/ui/react/stop-sign'
 import { useRef, useState } from 'react'
 import { Button } from '../components/index'
 import { playSafetyCopy } from '../messages/play-safety'
+import { Afloat } from '../shell/Afloat'
 import type { StopSign } from './useStopSign'
 import { useStopSign } from './useStopSign'
 
@@ -36,16 +37,18 @@ export function GameStopSign({
   const sign = read ?? last.current
   if (sign === null) return null
   return (
-    <KitStopSign
-      data-print="hide"
-      game={gameName}
-      runs={runs}
-      runner={playSafetyCopy('runner')}
-      unavailable={sign.offline ? playSafetyCopy('offlineSayAloud') : undefined}
-      // The viewer's own is up already: the strip says so, with its Resume.
-      busy={sign.pending || sign.mine}
-      onStStop={sign.show}
-    />
+    <Afloat>
+      <KitStopSign
+        data-print="hide"
+        game={gameName}
+        runs={runs}
+        runner={playSafetyCopy('runner')}
+        unavailable={sign.offline ? playSafetyCopy('offlineSayAloud') : undefined}
+        // The viewer's own is up already: the strip says so, with its Resume.
+        busy={sign.pending || sign.mine}
+        onStStop={sign.show}
+      />
+    </Afloat>
   )
 }
 
