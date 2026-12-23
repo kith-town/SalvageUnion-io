@@ -194,7 +194,7 @@ export const buildSheetCopy = messages({
   crawlerDamagePage: '(Workshop Manual · p.219).',
   tl: 'TL',
   techLevel: 'Tech Level',
-  mount: 'Mount',
+  mount: 'Mount weapon',
   noWeaponsMounted: 'No weapons mounted.',
   bioSalvage: 'Bio-Salvage',
   chimerium: 'Chimerium',

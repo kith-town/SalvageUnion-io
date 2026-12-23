@@ -70,8 +70,8 @@ test('arm a crawler further from its live sheet', async ({ page }) => {
 
   // Each bay carries a verb rather than a generic add (BAY_FUNCTIONS in
   // CrawlerSheetItems: Dock / Craft / Heal / Mount…), so the Armament Bay's
-  // control is 'Mount': that verb IS "open the weapons picker".
-  await addThroughPicker(page, /^Mount$/i, 'Chainsaw Arm')
+  // control is 'Mount weapon': that verb IS "open the weapons picker".
+  await addThroughPicker(page, /^Mount weapon$/i, 'Chainsaw Arm')
 
   // The bay's new weapon is the write-through's visible effect, and it
   // survives a reload (the server, same record — no duplicate crawler).

@@ -5,7 +5,8 @@
  *   The strip, the same on every tab, in Read and in Edit: the art, SP and the
  *     Upgrade Pool live; Tech Level, then Upkeep with Pay Upkeep and Upgrade; the
  *     Scrap Pool with Trade; and what its type does.
- *   Sheet: its Weapons, then its bays in the sheet's own order, each a card
+ *   Sheet: its bays in the sheet's own order, its weapons after the Armament Bay
+ *     that holds them (Jrvs: no section of their own), each a card
  *     (`RuleCards`): its rules, what it does when Damaged, its choices, who
  *     leads it, their Keepsake, Motto and HP, and a stamp only where the bay is
  *     Damaged; then the type's crew.
@@ -175,22 +176,22 @@ export function CrawlerDash({
       detail: system ? <RowRules entity={system} /> : undefined
     }
   })
-  const mounted = (weapons.length > 0 || edit) && (
+  const mount = edit && (
+    <Button size="compact" onClick={edit.mountWeapons}>
+      {buildSheetCopy('mount')}
+    </Button>
+  )
+  // Paper lists them apart, beside the bays' own table.
+  const mounted = printing && (weapons.length > 0 || edit) && (
     <RuleCards
-      whole={printing}
+      whole
       edit={editing}
       open
       as="h2"
       title={buildSheetCopy('weapons')}
       columns={WEAPON_COLUMNS}
       groups={[{ key: 'weapons', rows: weapons }]}
-      actions={
-        edit ? (
-          <Button size="compact" onClick={edit.mountWeapons}>
-            {buildSheetCopy('mount')}
-          </Button>
-        ) : undefined
-      }
+      actions={mount}
       // A weapon picked on the Armament Bay's own choice is mounted.
       empty={armamentPicked(crawler) ? undefined : buildSheetCopy('noWeaponsMounted')}
     />
@@ -270,6 +271,18 @@ export function CrawlerDash({
         : {})
     }
   })
+
+  // On screen the weapons stand in the bays' list, after the bay that holds them.
+  const holds = bays.findLastIndex(entry => entry.bayRef === 'armament-bay')
+  const inBays = weapons.map(row => ({
+    ...row,
+    cells: [...BAY_COLUMNS.map(() => ''), ...row.cells]
+  }))
+  const listed = printing
+    ? bayRows
+    : holds < 0
+      ? [...bayRows, ...inBays]
+      : bayRows.toSpliced(holds + 1, 0, ...inBays)
 
   const typeLead = type
     ? leadOf(
@@ -420,19 +433,19 @@ export function CrawlerDash({
       ) : (
         <Dash side={printing}>
           <DashColumn label={buildSheetCopy('bays')}>
-            {!printing && mounted}
             <RuleCards
               whole={printing}
               edit={editing}
               open
               as="h2"
               title={buildSheetCopy('bays')}
-              columns={BAY_COLUMNS}
-              groups={[{ key: 'bays', rows: bayRows }]}
+              columns={printing ? BAY_COLUMNS : [...BAY_COLUMNS, ...WEAPON_COLUMNS]}
+              groups={[{ key: 'bays', rows: listed }]}
               className="su-open--manifest"
               actions={
-                edit && (edit.installable.length > 0 || edit.crewHref !== undefined) ? (
+                edit ? (
                   <>
+                    {!printing && mount}
                     {edit.installable.length > 0 && (
                       // + Bay: a menu of the bays it can add, Crew beside it.
                       <HeaderMenu
@@ -467,7 +480,7 @@ export function CrawlerDash({
           </DashColumn>
           <DashColumn label={buildSheetCopy('whatCarries', { name: crawler.name })}>
             {printing && stored}
-            {printing && mounted}
+            {mounted}
             {/* The type's crew lead is a section of its own. */}
             {edit && crawler.type && (
               <DashGroup title={buildSheetCopy('typeCrew')}>
