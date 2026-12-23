@@ -9,9 +9,11 @@ import { WorkerEntrypoint } from 'cloudflare:workers'
 import type { BotRelay } from 'game-domain/botWire'
 import type { KithBinding } from 'kithtown/client'
 import type {
+  AdoptCall,
   KithSiteAnswer as Answer,
   KithPersonInput,
   KithSite as KithSiteContract,
+  ProvisionCall,
   RenamedInput,
   Seated,
   SeatedInput,
@@ -30,13 +32,9 @@ import type { CallDeps } from './shared/gameCalls'
 import type { closeIfAway } from './shared/kithAway'
 import { closeAllAway, shown } from './shared/kithAway'
 import { renamed } from './shared/kithChange'
-import type { AdoptInput, Provisioned, ProvisionInput, SeatInput } from './shared/kithSite'
-import { stopHeard, stopLinked } from './shared/stopSign'
-
-/** What Kith sends: its older names for the person (`aliases`) only from a Kith that sends them. */
-type FromKith<T extends { aliases?: string[] }> = Omit<T, 'aliases'> & { aliases?: string[] }
-
+import type { Provisioned, SeatInput } from './shared/kithSite'
 import { adopt, personHere, provision, seat, seated } from './shared/kithSite'
+import { stopHeard, stopLinked } from './shared/stopSign'
 
 type KithSiteEnv = { SHARED: SharedDb; BOT?: BotRelay; KITH?: KithBinding }
 
@@ -56,7 +54,7 @@ export class KithSite
    * or find them. A refusal comes back as words for the Mediator; anything else
    * is logged here and reaches Kith as a bare failure, its text kept back.
    */
-  provision(input: FromKith<ProvisionInput>): Promise<KithSiteAnswer> {
+  provision(input: ProvisionCall): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'provision', async () => {
       const deps = depsOf(this.env)
       return linkedNow(deps, input.kithCampaignId, provision(input, deps))
@@ -67,7 +65,7 @@ export class KithSite
    * Link a Game made here alone to the Kith table Kith made for it (Kith's
    * back-port), once its Mediator has signed in to Kith. Answered as `provision` is.
    */
-  adopt(input: FromKith<AdoptInput>): Promise<KithSiteAnswer> {
+  adopt(input: AdoptCall): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'adopt', async () => {
       const deps = depsOf(this.env)
       return linkedNow(deps, input.kithCampaignId, adopt(input, deps))

@@ -19,13 +19,7 @@
  * unless Kith asks.
  */
 
-import type {
-  AdoptInput,
-  ProvisionInput,
-  Seated,
-  SeatedInput,
-  SeatInput
-} from 'kithtown/kith/worker'
+import type { ProvisionInput, Seated, SeatedInput, SeatInput } from 'kithtown/kith/worker'
 import {
   adoptInput,
   kithNames,
@@ -56,7 +50,7 @@ import { named, outwardName } from './people'
 /** A Game its Mediator took off Kith.town (`kith_unlinked`): Kith hears this. */
 const TAKEN_OFF = 'Its Mediator took that Campaign off Kith.town'
 
-export type { AdoptInput, ProvisionInput, SeatInput }
+export type { SeatInput }
 export { ProvisionRefusal }
 
 /** The Game made (or found) here for a Kith table. */
@@ -427,7 +421,7 @@ export async function adopt(
       if (told === 'changed') throw new Error('adopt: handed over, ask again as its new GM')
       // Run there by the same new GM already (made so on Kith, say): linked as theirs.
       const now = await handedThere(deps, who, about)
-      if (now !== null) return adopt({ ...asked, discordId: now.discordId, aliases: [] }, deps)
+      if (now !== null) return adopt({ gameId, kithCampaignId, discordId: now.discordId }, deps)
       // Asked again, until Kith can: they sign in there, or it leaves the other game site.
       if (told === 'unknown') throw new Error("adopt: Kith can't take its new GM yet")
       throw new ProvisionRefusal('They no longer run that Campaign')
@@ -519,7 +513,6 @@ export async function seat(
       {
         ...raw,
         discordId: here?.discordId ?? name,
-        aliases: names,
         kithCampaignId,
         campaignName: '-'
       },
