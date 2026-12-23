@@ -2,6 +2,7 @@ import { ACCOUNT_HREF, signOutHref } from '../../lib/accountBar'
 import { readAccountHint } from '../../lib/accountHint'
 import { browserStorage } from '../../lib/accountState'
 import { appPath } from '../../lib/appBase'
+import { markSignOutPress } from '../../lib/auth/signOutPress'
 import { clientSwap } from '../../runtime/clientSwap'
 import { AccountMenu } from '../index'
 import { IslandErrorBoundary } from './IslandErrorBoundary'
@@ -24,7 +25,10 @@ function AccountIslandBody({ compact }: { compact: boolean }) {
         onGames={() => window.location.assign(appPath('/campaigns/'))}
         onTrainingBay={() => window.location.assign(appPath('/'))}
         onAccount={() => window.location.assign(ACCOUNT_HREF)}
-        onSignOut={() => window.location.assign(signOutHref(window.location.href))}
+        onSignOut={() => {
+          markSignOutPress()
+          window.location.assign(signOutHref(window.location.href))
+        }}
       />
     </IslandErrorBoundary>
   )

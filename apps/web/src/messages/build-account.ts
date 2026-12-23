@@ -77,7 +77,10 @@ export const buildAccountCopy = messages({
   signOut: 'Sign out',
   notSignedOut: 'You are still signed in: that didn’t go through. Try again in a moment.',
   signedOutCopyLeft:
-    'You are signed out, but your work could not be removed from this browser. Clear this site’s data in your browser to remove it.',
+    'You are signed out, but your work could not be removed from this browser. Clear this site’s data in your browser to remove it, and sign out on Kith.town too.',
+  signingOutOfKith: 'You are signed out here. Signing you out of Kith.town too…',
+  stillOnKith:
+    'You are signed out here, but Kith.town can’t be reached, so you may still be signed in there. Sign out on Kith.town too if others use this browser.',
   draftKept: '{name} (draft)',
   draftNpc: 'NPC',
   planUnsaved: 'a Campaign plan',

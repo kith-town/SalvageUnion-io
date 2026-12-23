@@ -50,6 +50,8 @@ export type ToastOptions = {
   besideActions?: boolean
   /** Leaves every toast standing beside it: somebody else's news never takes away the viewer's own. */
   besideAll?: boolean
+  /** Not taken away by a later toast, only by the player, or one of its own `id`. */
+  stays?: boolean
 }
 
 /** A toast that is showing, as `getToasts` reads it back. */
@@ -155,7 +157,7 @@ function loadedToaster(): StToaster | undefined {
 }
 
 /** What each showing toast was posted as, by id. */
-type Posted = { type: ToastType; duration: number; closeButton: boolean }
+type Posted = { type: ToastType; duration: number; closeButton: boolean; stays?: boolean }
 const posted = new Map<ToastId, Posted>()
 
 function lineOf(record: ReturnType<StToaster['list']>[number]): ToastLine {
@@ -190,12 +192,13 @@ function say(type: ToastType) {
         if (
           old.id === id ||
           options.besideAll === true ||
+          posted.get(old.id)?.stays === true ||
           (options.besideActions === true && old.action !== undefined)
         )
           continue
         toaster.dismiss(old.id)
       }
-      posted.set(id, { type, duration, closeButton })
+      posted.set(id, { type, duration, closeButton, stays: options.stays === true })
       toaster.post(message, {
         id,
         tone: TONE[type],

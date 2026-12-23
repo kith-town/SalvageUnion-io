@@ -25,6 +25,7 @@ import { routeTree } from './routeTree.gen'
 import { watchInstall } from './runtime/installPrompt'
 import { trackScrollbarWidth } from './runtime/scrollbarWidth'
 import { saySignInNotice } from './runtime/signInNotice'
+import { saySignOutNoticeAgain } from './runtime/signOutNotice'
 import { themeKit } from './runtime/themeKit'
 
 // Discord's launch of the Activity (`worker/activityLaunch.ts`): the app runs
@@ -200,3 +201,5 @@ if (activityLaunch === null) watchInstall()
 
 // A sign-in that did not finish and came back here: its one notice.
 saySignInNotice()
+// Signed out onto a new build: what the last page had no time to say.
+saySignOutNoticeAgain()

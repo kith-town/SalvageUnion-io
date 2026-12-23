@@ -25,14 +25,33 @@ const setHeld = (ids: readonly string[], on: boolean) =>
     return { held: next }
   })
 
-/** What leaving the page writes: every delete still held. */
-const pending = new Map<string, () => Promise<void>>()
+type HeldDelete = { write: () => Promise<void>; drop: () => void }
+
+/** Every delete held, until it lands or is refused: leaving the page writes them. */
+const pending = new Map<string, HeldDelete>()
 
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', () => {
-    for (const run of pending.values()) void run()
-    pending.clear()
+    for (const { write } of pending.values()) void write()
   })
+}
+
+/** Refused when last asked for by `writeHeldDeletes`. */
+const refused = new Set<string>()
+
+/** How many deletes have not landed: held, on their way, or refused as signing out sent them. */
+export const deletesWaiting = (): number => pending.size + refused.size
+
+/** Writes every delete still held, whose Undo goes with its notice: signing out is about to end the session. */
+export async function writeHeldDeletes(): Promise<void> {
+  refused.clear()
+  await Promise.all([...pending.values()].map(({ write }) => write()))
+}
+
+/** Lets go of every delete held, unwritten, with its notice: the account is gone. */
+export function dropHeldDeletes(): void {
+  refused.clear()
+  for (const { drop } of [...pending.values()]) drop()
 }
 
 /**
@@ -46,31 +65,40 @@ export function holdDelete(
   failed: (id: string) => string
 ): void {
   setHeld(ids, true)
-  let settled = false
-  const write = async () => {
-    if (settled) return
-    settled = true
-    for (const id of ids) pending.delete(id)
+  /** Set once it is decided: being written, undone, or let go. */
+  let settled: Promise<void> | undefined
+  const commitAll = async () => {
     for (const id of ids) {
       try {
         await commit(id)
       } catch (err) {
+        refused.add(id)
         toast.error(failureMessage(err, failed(id)))
       } finally {
+        pending.delete(id)
         setHeld([id], false)
       }
     }
   }
-  for (const id of ids) pending.set(id, write)
-  toast.success(message, {
-    action: {
-      label: buildShelvesCopy('undo'),
-      onClick: () => {
-        settled = true
-        for (const id of ids) pending.delete(id)
-        setHeld(ids, false)
-      }
-    },
+  const write = () => {
+    if (settled !== undefined) return settled
+    settled = commitAll()
+    // Too late for Undo, where something other than the notice's end wrote it.
+    toast.dismiss(notice)
+    return settled
+  }
+  const letGo = () => {
+    settled ??= Promise.resolve()
+    for (const id of ids) pending.delete(id)
+    setHeld(ids, false)
+  }
+  const drop = () => {
+    letGo()
+    toast.dismiss(notice)
+  }
+  for (const id of ids) pending.set(id, { write, drop })
+  const notice = toast.success(message, {
+    action: { label: buildShelvesCopy('undo'), onClick: letGo },
     onDismiss: () => void write(),
     onAutoClose: () => void write()
   })
