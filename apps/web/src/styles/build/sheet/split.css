@@ -392,34 +392,55 @@
 .su-rule-card {
   background-color: var(--color-surface);
   border: var(--bw-hairline) solid var(--su-kind, var(--color-ink-40));
-  border-block-start-width: var(--space-6);
   container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  padding: var(--space-12) var(--space-14);
+  padding: 0 var(--space-14) var(--space-12);
 }
 
+/* The band, from edge to edge of the card. It paints nothing: the name's
+   cut-out paints it round itself (cutout.css), so the hole is the card's paper.
+   What does not fit beside the name wraps to a line over it, so the cut-out
+   always stands on the band's foot. */
 .su-rule-card__head {
+  --su-strip: var(--su-kind, var(--color-stamp));
+  --su-strip-grain: var(--su-kind-grain);
   align-items: center;
+  /* The paint is an image to a contrast checker, as a chapter band's is. */
+  background-image: linear-gradient(transparent 0 0); /* design-tokens-ignore(gradient): clear */
+  clip-path: inset(0 0 -100vmax);
+  color: var(--su-on-kind, var(--color-paper));
+  column-gap: var(--space-8);
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
+  flex-wrap: wrap-reverse;
+  isolation: isolate;
+  margin-inline: calc(-1 * var(--space-14));
+  min-height: var(--size-compact);
+  overflow-x: clip;
+  padding: var(--space-6) var(--space-12) 0 var(--space-6);
 }
 
 .su-rule-card__name {
-  font-family: var(--font-body);
+  /* Under `wrap-reverse` the cross axis runs up: `flex-start` is the foot. */
+  align-self: flex-start;
+  color: var(--color-ink);
   font-size: var(--text-title);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0;
-  line-height: 1.25;
+  font-weight: var(--font-weight-extrabold);
+  line-height: 1.1;
   margin: 0;
-  overflow-wrap: anywhere;
-  text-transform: none;
+  min-width: 0;
+  overflow-wrap: break-word;
+  padding: var(--space-6) var(--space-8) var(--space-2);
+  position: relative;
+}
+
+/* What stands on the band clears its foot by what it clears its top. */
+.su-rule-card__head > :not(.su-rule-card__name) {
+  margin-block-end: var(--space-6);
 }
 
 .su-rule-card__meta {
-  color: var(--color-ink-75);
   font-size: var(--text-caption);
 }
 
@@ -478,7 +499,13 @@
   flex-basis: 100%;
 }
 
-.su-rule-card[data-dim] :is(.su-rule-card__name, .su-row-rules) {
+/* Destroyed: its band goes grey, as every head's does. */
+.su-rule-card[data-dim] > .su-rule-card__head {
+  --su-strip: color-mix(in srgb, var(--color-tone-ink) 50%, var(--color-paper));
+  color: var(--color-tone-ink);
+}
+
+.su-rule-card[data-dim] .su-row-rules {
   opacity: 0.6;
 }
 

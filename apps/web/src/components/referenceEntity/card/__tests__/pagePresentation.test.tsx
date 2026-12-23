@@ -317,7 +317,19 @@ describe('the card as a page', () => {
       mini => mini.querySelector('.su-entity-mini__name')?.textContent
     )
     expect(names).toContain('Tail Sweep (Action)')
+    // Several stand as cards on the ground, each name a cut-out in its own band.
+    expect(section.querySelectorAll('.su-entity-mini__hole')).toHaveLength(names.length)
     expect(section.querySelectorAll('h3, h4, h5, h6')).toHaveLength(0)
+  })
+
+  test('actions split between two tracks all wear the one look, a lone one too', () => {
+    const arm = need(SalvageUnionReference.Systems.getByName('Nanite Repair Arm'), 'arm')
+    const { container } = render(<ReferenceEntityCard data={arm} presentation="page" />)
+    const bodies = [...container.querySelectorAll('.su-slab-section__body:has(> .su-mini-grid)')]
+    expect(bodies.map(body => body.querySelectorAll('.su-entity-mini__hole').length)).toEqual([
+      1, 2
+    ])
+    expect(container.querySelector('[data-rows] .su-entity-mini')).toBeNull()
   })
 
   test('a denizen the table fights says so, for a phone’s actions-first read; a chassis does not (r2 H5)', () => {
