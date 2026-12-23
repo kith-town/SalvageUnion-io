@@ -1,18 +1,16 @@
 /**
  * NpcSheet — a built NPC's own page, `/npcs/:id` (ADR-044;
  * `docs/architecture/npc-builder.md` §4.2), on the shell every Live Sheet
- * shares (hard rule R11): `LiveSheet`'s chapter band, Read | Edit and the
- * corner actions (Share, then Move, Make a copy and Delete under "⋯"), a `SheetHero`
- * opening, its actions under a Slab.
+ * shares (hard rule R11): `LiveSheet`'s split view, Read | Edit and the
+ * corner actions (Share, then Move, Make a copy and Delete under "⋯").
  *
  * - The band names it once (the sheet's one h1), hatched as a full user-made
- *   page (ruleset §3.9), with its HOMEBREW stamp, "Made by [maker]" and what
- *   it was built from (`FROM | Veteran`) right of the name.
- * - The opening: its portrait beside its identity lines (`NpcLines`: role,
- *   keepsake, motto, detail, facts; its name a field in Edit), and its HP as
- *   the sheet's one vital gauge (`SheetVitalGauge`).
+ *   page (ruleset §3.9). The side half has its portrait, what it was built from,
+ *   its Campaign, "Made by [maker]" and the HOMEBREW stamp, and its HP (`Strip`).
+ * - The page: its identity lines (`NpcLines`: role, keepsake, motto, detail,
+ *   facts; its name a field in Edit) and its traits.
  * - Its actions as contentful Minis under an Actions slab, their rules the
- *   book's; its traits as Tags.
+ *   book's.
  * - Down at 0 HP is the one unit-out treatment.
  *
  * Read is the printed sheet: an empty line is left out and nothing writes;
@@ -29,6 +27,7 @@ import type { CrewSlot } from 'game-domain/schemas/softLink'
 import type { CSSProperties } from 'react'
 import { lazy, Suspense, useState } from 'react'
 import { toEntityModel } from 'salvageunion-reference'
+import { STRIP_ART, Strip } from '../../components/app'
 import {
   ActionMinis,
   Button,
@@ -56,12 +55,14 @@ import {
 import { npcTemplateArt } from '../../lib/photos/defaultArt'
 import { runWrite } from '../../lib/runWrite'
 import { npcCopy } from '../../messages/build-npc'
+import { buildSheetCopy } from '../../messages/build-sheet'
 import { KIT_PATH } from '../../play/games/prep/gamePrep.model'
 import { useEncounters } from '../../replica/collections'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import { isSignedIn } from '../../replica/sync'
 import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
+import { Dash, DashColumn } from '../dash/Dash'
 import { MoveToContainerControl } from '../entityContainer/MoveToContainerControl'
 import { deleteUnitNow, undoesDelete } from '../mech/deleteMech.model'
 import { encountersFielding } from '../prep/encounter.model'
@@ -70,14 +71,11 @@ import { ShareStatusDialog } from '../sharing/ShareStatusDialog'
 import { npcStamp } from '../sheet/bandStamps.model'
 import { LiveSheet } from '../sheet/LiveSheet'
 import { NpcLines } from '../sheet/NpcLines'
-import { PhotoBeside } from '../sheet/PhotoBeside'
 import { usePrinting } from '../sheet/printing.model'
 import { SheetActionsMenu } from '../sheet/SheetActionsMenu'
-import { SheetColumns } from '../sheet/SheetColumns'
-import { SheetHero } from '../sheet/SheetHero'
 import { SheetModeToggle } from '../sheet/SheetModeToggle'
-import { SheetVitalGauge } from '../sheet/SheetVitalGauge'
 import { useSheetMode } from '../sheet/sheetMode.model'
+import { SHEET_VITALS } from '../sheet/sheetVitals.model'
 import { NOTE } from './npcStyles.model'
 import { deleteNpcDesign } from './redesign.model'
 
@@ -114,13 +112,7 @@ type NpcSheetProps = {
   readOnlyNote?: string
 }
 
-/** The opening's fields: the identity lines, then the traits. */
-const FIELDS = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: tokens.space[12],
-  minWidth: 0
-} satisfies CSSProperties
+const NPC_PAGES = ['sheet'] as const
 
 const SHEET = {
   containerType: 'inline-size',
@@ -286,16 +278,52 @@ export function NpcSheet({
   )
 
   const hp = npcCurrentHP(view)
+  // One built from a mech-scale denizen takes Structure Points (MD2-05).
+  const vital = npc.damageType === 'SP' ? 'sp' : 'hp'
   const npcActions = npc.actions
     .map(slug => resolveNpcAction(slug))
     .filter(action => action !== null)
     .map(action => ({ ...action, schemaName: 'actions' }))
   const traits = traitTags(toEntityModel(npcAsReferenceEntity(view)).traits)
 
+  const portrait = {
+    photo: npc.photo,
+    fallback: npcTemplateArt(npc.templateRef),
+    name: npc.name
+  }
+  const lines = (
+    <NpcLines
+      bayName={npc.name}
+      title={npc.position}
+      role={npc.position ?? ''}
+      name={npc.name}
+      hp={hp}
+      maxHp={npc.hitPoints}
+      keepsake={npc.keepsake ?? ''}
+      motto={npc.motto ?? ''}
+      detail={npc.description ?? ''}
+      facts={npc.facts ?? []}
+      // The name is the band's; in Edit it is also a field here.
+      identity
+      {...(editable
+        ? {
+            onNameChange: (next: string) => {
+              if (next.trim()) patch({ name: next.trim() })
+            },
+            onKeepsakeChange: (next: string) => patch({ keepsake: next.trim() || undefined }),
+            onMottoChange: (next: string) => patch({ motto: next.trim() || undefined }),
+            onDetailChange: (next: string) => patch({ description: next.trim() || undefined }),
+            onFactsChange: (next: string[]) => patch({ facts: next })
+          }
+        : {})}
+    />
+  )
+
   return (
     <>
       <LiveSheet
         variant="npc"
+        pages={NPC_PAGES}
         name={npc.name}
         band={{ actions: modeToggle, game: inGame }}
         actions={actions}
@@ -313,107 +341,73 @@ export function NpcSheet({
                 {readOnlyNote}
               </p>
             )}
-            {/* The columns every sheet shares (`SheetColumns`): an NPC carries
-                nothing (its schema holds no equipment or cargo), so it has no
-                sidebar and its main column takes the width. */}
-            <SheetColumns
-              asideLabel={npcCopy('whatCarries', { name: npc.name })}
-              hero={
-                <SheetHero
-                  name={npc.name}
-                  fields={
-                    <PhotoBeside
-                      photo={
-                        <EntityPhoto
-                          photo={npc.photo}
-                          fallback={npcTemplateArt(npc.templateRef)}
-                          name={npc.name}
-                          onChange={
-                            editable
-                              ? photo =>
-                                  useUnits
-                                    .getState()
-                                    .update('npc', npc.id, { photo }, LIVE_SHEET_MANUAL)
-                              : undefined
-                          }
-                        />
+            <Strip
+              label={buildSheetCopy('unitVitals', { name: npc.name })}
+              art={<EntityPhoto {...portrait} frame={STRIP_ART} />}
+              vitals={
+                npc.hitPoints > 0
+                  ? [
+                      {
+                        key: vital,
+                        label: SHEET_VITALS[vital].short,
+                        name: SHEET_VITALS[vital].label,
+                        value: hp,
+                        max: npc.hitPoints,
+                        ...(editable
+                          ? { onChange: (next: number) => patch({ currentHP: next }) }
+                          : {})
                       }
-                    >
-                      <div style={FIELDS}>
-                        <NpcLines
-                          bayName={npc.name}
-                          title={npc.position}
-                          role={npc.position ?? ''}
-                          name={npc.name}
-                          hp={hp}
-                          maxHp={npc.hitPoints}
-                          keepsake={npc.keepsake ?? ''}
-                          motto={npc.motto ?? ''}
-                          detail={npc.description ?? ''}
-                          facts={npc.facts ?? []}
-                          // The name is the band's; in Edit it is also a field here.
-                          identity
-                          {...(editable
-                            ? {
-                                onNameChange: (next: string) => {
-                                  if (next.trim()) patch({ name: next.trim() })
-                                },
-                                onKeepsakeChange: (next: string) =>
-                                  patch({ keepsake: next.trim() || undefined }),
-                                onMottoChange: (next: string) =>
-                                  patch({ motto: next.trim() || undefined }),
-                                onDetailChange: (next: string) =>
-                                  patch({ description: next.trim() || undefined }),
-                                onFactsChange: (next: string[]) => patch({ facts: next })
-                              }
-                            : {})}
-                        />
-                        {traits.length > 0 && <Tags tags={traits} linkable />}
-                        {crewing && (
-                          <p style={NOTE}>
-                            {npcCopy('crewsSlotOn', { slot: slotPhrase(crewing.slot) })}{' '}
-                            <InlineRef href={`/crawlers/${crewing.crawlerId}`}>
-                              {crewing.crawlerName}
-                            </InlineRef>
-                            {npcCopy('whoeverRunsThatCrawler')}
-                          </p>
-                        )}
-                      </div>
-                    </PhotoBeside>
-                  }
-                  vitals={
-                    npc.hitPoints > 0 ? (
-                      <SheetVitalGauge
-                        // One built from a mech-scale denizen takes Structure Points (MD2-05).
-                        vital={npc.damageType === 'SP' ? 'sp' : 'hp'}
-                        value={hp}
-                        max={npc.hitPoints}
-                        onChange={editable ? next => patch({ currentHP: next }) : undefined}
-                        readOnly={!editable}
-                      />
-                    ) : undefined
-                  }
-                />
+                    ]
+                  : []
               }
-            >
-              {editable && isRedesignable(npc) ? (
-                <Suspense fallback={null}>
-                  <NpcSheetDesign key={npc.id} npc={npc} />
-                </Suspense>
-              ) : (
-                npcActions.length > 0 && (
-                  <SlabSection fold="open" title={npcCopy('actions')} count={npcActions.length}>
-                    <ActionMinis
-                      actions={npcActions}
-                      size="compact"
-                      hostName={npc.name}
-                      chassisName={undefined}
-                      grid
-                    />
-                  </SlabSection>
-                )
-              )}
-            </SheetColumns>
+            />
+            <Dash side={false}>
+              <DashColumn label={npc.name}>
+                {editable ? (
+                  // The picture is changed on the page: the side half only shows it.
+                  <div className="su-story">
+                    <div className="su-story__picture">
+                      <EntityPhoto
+                        {...portrait}
+                        onChange={photo =>
+                          useUnits.getState().update('npc', npc.id, { photo }, LIVE_SHEET_MANUAL)
+                        }
+                      />
+                    </div>
+                    <div className="su-story__lines">{lines}</div>
+                  </div>
+                ) : (
+                  lines
+                )}
+                {traits.length > 0 && <Tags tags={traits} linkable />}
+                {crewing && (
+                  <p style={NOTE}>
+                    {npcCopy('crewsSlotOn', { slot: slotPhrase(crewing.slot) })}{' '}
+                    <InlineRef href={`/crawlers/${crewing.crawlerId}`}>
+                      {crewing.crawlerName}
+                    </InlineRef>
+                    {npcCopy('whoeverRunsThatCrawler')}
+                  </p>
+                )}
+                {editable && isRedesignable(npc) ? (
+                  <Suspense fallback={null}>
+                    <NpcSheetDesign key={npc.id} npc={npc} />
+                  </Suspense>
+                ) : (
+                  npcActions.length > 0 && (
+                    <SlabSection fold="open" title={npcCopy('actions')} count={npcActions.length}>
+                      <ActionMinis
+                        actions={npcActions}
+                        size="compact"
+                        hostName={npc.name}
+                        chassisName={undefined}
+                        grid
+                      />
+                    </SlabSection>
+                  )
+                )}
+              </DashColumn>
+            </Dash>
           </section>
         )}
       />

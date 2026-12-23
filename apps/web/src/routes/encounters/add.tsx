@@ -5,7 +5,7 @@
 
 import { createFileRoute } from '@tanstack/react-router'
 import { AddToEncounterPage } from '../../build/prep/AddToEncounterPage'
-import { RosterSkeleton } from '../../components/app'
+import { SheetSkeleton } from '../../build/sheet/SheetSkeleton'
 import { areaTitle } from '../../lib/pageTitle'
 import { buildPrepCopy } from '../../messages/build-prep'
 import { routesCopy } from '../../messages/routes'
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/encounters/add')({
     meta: [{ title: areaTitle(routesCopy('mediatorsKit'), buildPrepCopy('addToAnEncounter')) }]
   }),
   component: AddRoute,
-  pendingComponent: RosterSkeleton
+  pendingComponent: SheetSkeleton
 })
 
 function AddRoute() {

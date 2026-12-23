@@ -111,7 +111,6 @@ export const npcCopy = messages({
   openTheCopy: 'Open the copy',
   at0HpNothingIs: 'At 0 HP. Nothing is removed: heal them on the HP track.',
   npcSheet: '{name} NPC sheet',
-  whatCarries: 'What {name} carries',
   actions: 'Actions',
   introTemplate:
     'Start from anything in the reference’s denizens (an NPC, a Squad, a Creature, a Vehicle, a Drone, a Meld, a Bio-Titan): it fills the stats, actions and traits, and you change what you like. Or start blank.',

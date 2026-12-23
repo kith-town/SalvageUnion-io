@@ -149,14 +149,6 @@
   color: var(--color-paper);
 }
 
-/* A live sheet's opening panel (`build/sheet/SheetHero.tsx`): the stack in its
-   box's body, which merges the hero's classes (the fields card's grid). */
-.su-sheet-section-stack {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
 /* RecoveryPanel (`components/containers/RecoveryPanel.tsx`): its box's body
    padding steps up at `sm`. */
 .su-recovery-panel {

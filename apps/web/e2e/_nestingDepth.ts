@@ -75,8 +75,6 @@ export type NestingSelectors = {
   twoUp: string
   /** A masonry grid of contentful Minis (`MiniGrid`, EDL E3): each of its columns is a line. */
   miniGrid: string
-  /** A live sheet's columns (`SheetColumns`): its main column and its sidebar are each a line. */
-  sheetColumns: string
   /** How many px narrower than its line a Mini may be. */
   tolerance: number
   /**
@@ -108,7 +106,6 @@ export const NESTING_SELECTORS: NestingSelectors = {
   step: '.su-wiz-main',
   twoUp: '.su-entity-mini-list--two-up',
   miniGrid: '.su-mini-grid',
-  sheetColumns: '.su-sheet-columns',
   tolerance: 1,
   oneDeep: null,
   notNested: '[role="listbox"], [data-peek-popup], [role="dialog"]',
@@ -249,9 +246,6 @@ export function scanNesting(a: NestingSelectors): NestingFinding[] {
       // A masonry grid's line is its column, and a multi-column flow gives
       // each item its column's whole width: the Mini filled its item below.
       if (p.matches(a.miniGrid)) return undefined
-      // A sheet's sidebar is a column of the page, a line of its own beside
-      // the main column: what fills the sidebar fills its line.
-      if (p.matches(a.sheetColumns)) return undefined
       // A two-up list's line is its column: the item must fill its track.
       if (p.matches(a.twoUp)) {
         const track = px(ps.gridTemplateColumns.split(' ')[0] ?? '')

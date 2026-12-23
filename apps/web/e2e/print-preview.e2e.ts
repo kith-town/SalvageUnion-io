@@ -34,7 +34,7 @@ test.describe('sheet print preview', () => {
     // a <span>; role=heading targets the visible hero <h1> and dodges it.
     await expect(page.getByRole('heading', { name: 'Print Test' })).toBeVisible()
     // The class must also survive print: the hero band's `CLASS | Engineer`
-    // chip (R11's SheetHero), named by its control, so this fails if the
+    // chip (`SheetBandStamps`), named by its control, so this fails if the
     // class stops rendering rather than matching some unrelated occurrence.
     await expect(page.getByRole('button', { name: 'Class: Engineer' })).toBeVisible()
     // Stat pips keep their print hooks (filled pips survive the bg reset): a

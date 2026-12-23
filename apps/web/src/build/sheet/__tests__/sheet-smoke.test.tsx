@@ -45,9 +45,9 @@ beforeAll(hydrateStores)
 // ---------------------------------------------------------------------------
 // Scenario 1 — Stat-edit round-trip via the Sheet hero trackers
 //
-// Stat editing lives in the hero VitalGauges now (Sheet.tsx): clicking a
+// Stat editing lives in the strip's meters: clicking a
 // track segment patches current* fields through the injected store. This
-// exercises the Sheet → SheetHero → VitalGauge → store.update pipeline.
+// exercises the Sheet → Strip → store.update pipeline.
 // ---------------------------------------------------------------------------
 
 describe('Smoke — stat-edit round-trip (Sheet hero trackers)', () => {

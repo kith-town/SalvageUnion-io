@@ -74,45 +74,6 @@
   }
 }
 
-/* ---- SheetHero ---- */
-
-/* Fields beside a 260px vitals column once the SHEET (its `@container`) is
-   wide enough; stacked below that. */
-.su-sheet-hero {
-  align-items: start;
-  gap: var(--space-16);
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@container (width >= 48rem) {
-  .su-sheet-hero {
-    gap: var(--space-24);
-    grid-template-columns: minmax(0, 1fr) 260px;
-  }
-}
-
-/* The fields card and its stack (`SheetHero`'s hairline `Box`). */
-.su-sheet-hero-fields {
-  display: flex;
-  flex-direction: column;
-}
-
-.su-sheet-hero-fields-body {
-  display: flex;
-  flex: 1 1 0%;
-  flex-direction: column;
-  min-height: 0;
-}
-
-/* The vitals stack (`SheetHero`, every kind): a deep-tone rule between each row. */
-.su-sheet-vitals > * + * {
-  border-color: color-mix(in srgb, var(--tone-deep) 40%, transparent);
-  border-style: solid;
-  border-top-width: var(--bw-hairline);
-  margin-top: var(--space-14);
-  padding-top: var(--space-14);
-}
-
 /* Related units (`RelatedUnits`, every kind): one line a unit, its
    relation chip and, in Edit, its controls. */
 .su-sheet-linked {

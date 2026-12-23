@@ -67,7 +67,7 @@ function gameListing(npcBody: unknown = THEIRS) {
   }
 }
 
-/** "Made by [maker]": the band's label-first chip (`MADE BY | Sam`). */
+/** "Made by [maker]": a fact on the side half. */
 function madeBy(name: string) {
   return screen.getByText(name, { selector: '*' })
 }

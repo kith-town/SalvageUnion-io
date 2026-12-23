@@ -12,7 +12,7 @@ import type { Finding } from './_findings'
  * - `overflow`: the pane scrolls sideways.
  * - `covered`: the pane's own head (its × back to Actions) lies under the sheet.
  * - `overlap`: two regions of one of the sheet's layouts (the masthead, its
- *   vitals and lines, the dashboard's columns, the sheet's columns) are drawn
+ *   vitals and lines, the dashboard's columns) are drawn
  *   over each other.
  * - `squeezed`: a masthead line (Motto, Keepsake, …) is a column too narrow to
  *   read, a word a line.
@@ -20,13 +20,7 @@ import type { Finding } from './_findings'
 const PANE = '.su-play-sheet'
 
 /** The layouts whose children must not overlap. */
-const LAYOUTS = [
-  '.su-mast',
-  '.su-strip__vitals',
-  '.su-strip__cells',
-  '.su-dash',
-  '.su-sheet-columns'
-]
+const LAYOUTS = ['.su-mast', '.su-strip__vitals', '.su-strip__cells', '.su-dash']
 
 /** A masthead line under this many px is a word a line. */
 const LINE_FLOOR = 96

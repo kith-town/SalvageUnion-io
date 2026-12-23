@@ -23,7 +23,6 @@
  *   phone's column.
  * - On a live sheet a section of entities is this, unframed: the cards carry
  *   their own frames, so a second would stack two enclosures into one block.
- *   A section of fields and gauges is a hairline `Box` (`SheetHero`'s panel).
  * - **A panel** (`panel`): its body is paper under the band, as a section
  *   whose body is words already is (`containers.css`).
  * - The column is a class (`.su-slab-section`, `containers.css`), so a page
