@@ -228,11 +228,14 @@
   }
 }
 
-/* `action`, a show page's Share and "Build With This": the Union bar's
+/* `action` (in the split view the header's acts, `SplitFrame`), a show page's Share and "Build With This": the Union bar's
    buttons, their height (the Compact Size, as the chips beside them) and
    type, a chip's gap apart: one height on the line (R12). */
-.su-chapter-band__action {
+:is(.su-chapter-band__action, .su-halves__acts) {
   --su-band-action: var(--size-compact);
+}
+
+.su-chapter-band__action {
   column-gap: var(--space-8);
   display: flex;
   flex: none;
@@ -245,7 +248,7 @@
   display: none;
 }
 
-.su-chapter-band__action .su-page-action {
+:is(.su-chapter-band__action, .su-halves__acts) .su-page-action {
   font-size: var(--text-caption);
   height: var(--su-band-action);
   letter-spacing: var(--tracking-caps-snug);
@@ -255,7 +258,7 @@
 
 /* A glyph-only act on the band (Report a correction) is a square at its
    height: its glyph centred, none of the worded acts' padding. */
-.su-chapter-band__action .su-btn--icon-only.su-page-action {
+:is(.su-chapter-band__action, .su-halves__acts) .su-btn--icon-only.su-page-action {
   justify-content: center;
   padding-inline: 0;
 }
@@ -279,18 +282,18 @@
     column-gap: var(--space-8);
   }
 
-  .su-chapter-band__action .su-share-page {
+  :is(.su-chapter-band__action, .su-halves__acts) .su-share-page {
     justify-content: center;
     padding-inline: 0;
     width: var(--su-band-action);
   }
 
-  .su-chapter-band__action .su-share-page__label {
+  :is(.su-chapter-band__action, .su-halves__acts) .su-share-page__label {
     display: none;
   }
 
   /* The glyph's square opens for the word while a copy has just landed. */
-  .su-chapter-band__action .su-share-page[data-copied] {
+  :is(.su-chapter-band__action, .su-halves__acts) .su-share-page[data-copied] {
     padding-inline: var(--space-8);
     width: auto;
   }

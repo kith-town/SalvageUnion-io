@@ -1,5 +1,5 @@
 /*
- * The package stylesheet: the Union bar's trail and the page shell.
+ * The package stylesheet: the Union bar's trail and the page's gutters.
  * `../index.css` imports the parts in cascade order.
  */
 
@@ -106,33 +106,31 @@
   }
 }
 
-/* ══ The page shell (`components/containers/PageShell.tsx`) ══════════════════════
+/* ══ The page's gutters ══════════════════════════════════════════════════════
  *
- * The shell's gutters, as custom properties as well as its padding, so a child
- * that bleeds to the shell's edges (a `ChapterBand`) can undo exactly them.
+ * As custom properties, so a page (`SplitPage`, `LiveSheet`), its band and
+ * whatever bleeds to its edges all read the one figure.
  */
-.su-page-shell,
 .su-page-gutters {
   --su-page-gutter-inline: var(--space-16);
-  --su-page-gutter-block: var(--space-20);
-}
-
-.su-page-shell {
-  padding: var(--su-page-gutter-block) var(--su-page-gutter-inline) var(--su-page-foot);
 }
 
 @media (width >= 40rem) {
-  .su-page-shell,
   .su-page-gutters {
     --su-page-gutter-inline: var(--space-32);
-    --su-page-gutter-block: var(--space-40);
   }
 }
 
 @media (width >= 64rem) {
-  .su-page-shell,
   .su-page-gutters {
     --su-page-gutter-inline: var(--space-48);
+  }
+}
+
+/* L-1: a page's gutters grow to the measure, so its band still bleeds. */
+@media (width >= 80rem) {
+  .su-page-gutters {
+    --su-page-gutter-inline: max(var(--space-48), var(--su-shell-edge));
   }
 }
 

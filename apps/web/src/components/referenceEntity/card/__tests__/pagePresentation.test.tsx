@@ -176,24 +176,25 @@ describe('the card as a page', () => {
     expect(container.querySelector('.su-entity-page__tags')).toBeNull()
   })
 
-  test('the line art is the hero, at the head of the side column', () => {
+  test('the line art is the hero, at the head of a side track of its own', () => {
     const { container } = render(<ReferenceEntityCard data={gopher()} presentation="page" />)
-    const side = container.querySelector('.su-manual > .su-manual__side')
+    const side = container.querySelector('.su-manual > .su-manual__side--art')
     expect(side?.firstElementChild?.classList.contains('su-manual__art')).toBe(true)
     expect(side?.querySelector('.su-manual__art img')).not.toBeNull()
   })
 
-  test('a chassis’s stats lead the body as the stat column, in the book’s words, in the stat order', () => {
+  test('a chassis’s stats lead the side track as the stat column, in the book’s words, in the stat order', () => {
     const { container } = render(<ReferenceEntityCard data={gopher()} presentation="page" />)
-    const column = container.querySelector('.su-manual__main > ul.su-manual__stats')
+    const column = container.querySelector('.su-manual__side > ul.su-manual__stats')
     expect(column?.getAttribute('aria-label')).toBe('Gopher stats')
     const labels = [...(column?.querySelectorAll('.su-stat-label--long') ?? [])].map(
       label => label.textContent
     )
     expect(labels).toEqual(BOOK_EIGHT)
-    // The stat column leads the main track; the chassis ability follows it (RR6-06).
+    // The stat column leads the Page; the chassis ability leads the main track after it (RR6-06).
     expect(column?.previousElementSibling).toBeNull()
-    expect(column?.nextElementSibling?.classList.contains('su-manual__ability')).toBe(true)
+    const main = container.querySelector('.su-manual__main')
+    expect(main?.firstElementChild?.classList.contains('su-manual__ability')).toBe(true)
   })
 
   test('the chassis ability follows the stats in the main column, its name the h2 and "Chassis Ability" beside it: its rules text, never a heading', () => {

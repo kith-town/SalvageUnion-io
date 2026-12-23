@@ -56,25 +56,30 @@ export function CrawlerTechLevelPage({ item }: { item: RefEntity }) {
   const level = ladder.find(rung => rung.id === item.id)
   if (!level) throw new Error(`${item.id} is not a Union Crawler Tech Level`)
   return (
-    <div className="su-tech-level">
-      <Box className="su-tech-level__block">
-        {/* The book's lines, "Upkeep: 5× Tech 1 Scrap", each a fact under a
+    <div className="su-manual su-tech-level">
+      <div className="su-manual__main">
+        <Box className="su-tech-level__block">
+          {/* The book's lines, "Upkeep: 5× Tech 1 Scrap", each a fact under a
             crawler-pink rule, its label in caps and its figure set large
             (R47). */}
-        <div className="su-tech-level__lines">
-          {bookLines(level).map(({ label, figure, rest }) => (
-            <div key={label} className="su-tech-level__line">
-              <span className={cn(capsLabel(), 'su-tech-level__label')}>{label}</span>
-              <p className="su-tech-level__value">
-                {figure && <span className="su-tech-level__figure">{figure}</span>}
-                {figure && rest ? ' ' : ''}
-                {rest}
-              </p>
-            </div>
-          ))}
-        </div>
-      </Box>
-      <aside className="su-tech-level__ladder" aria-label={referenceCopy('unionCrawlerTechLevels')}>
+          <div className="su-tech-level__lines">
+            {bookLines(level).map(({ label, figure, rest }) => (
+              <div key={label} className="su-tech-level__line">
+                <span className={cn(capsLabel(), 'su-tech-level__label')}>{label}</span>
+                <p className="su-tech-level__value">
+                  {figure && <span className="su-tech-level__figure">{figure}</span>}
+                  {figure && rest ? ' ' : ''}
+                  {rest}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Box>
+      </div>
+      <aside
+        className="su-manual__side su-tech-level__ladder"
+        aria-label={referenceCopy('unionCrawlerTechLevels')}
+      >
         <Slab as="h2" label={referenceCopy('techLevels')} />
         <ol className="su-tech-level__rungs">
           {ladder.map(rung => {

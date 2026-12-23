@@ -118,21 +118,21 @@
 /* A page's sections are named at the title's rung, as its Ledgers are, on a
    strip as tall as theirs; a side column's, a Peek's, a sheet's and Play's
    keep the readout's (ruleset §4.9). */
-.su-page-body,
+.su-halves__page,
 .su-split-page__page {
   --su-head-line: 1.8125rem; /* design-tokens-ignore(size-literal): a Ledger's title tab */
   --su-head-size: var(--text-title);
   --su-head-top: var(--space-8);
 }
 
+.su-halves__side,
 .su-split-page__side,
-.su-page-body
+.su-halves__page
   :is(
     .su-manual__side,
     .su-sparse-rail,
     .su-entity-page__side,
     .su-entity-page__neighbour-row,
-    .su-doc-page__sidebar,
     [role='dialog']
   ) {
   --su-head-line: var(--space-24);
@@ -175,7 +175,7 @@
   display: inline-flex;
   flex: 0 1 auto;
   font-size: var(--su-head-size, var(--text-readout));
-  height: var(--su-head-line, var(--space-24));
+  min-height: var(--su-head-line, var(--space-24));
   line-height: 1;
   padding: var(--space-4) var(--space-12) var(--space-2);
 }
@@ -305,12 +305,6 @@
 
 .su-rule-head:not(.su-rule-head--sub):has(> .su-rule-head__actions) > .su-rule-head__label {
   margin-bottom: calc(-1 * var(--space-4));
-}
-
-@media not (width >= 64rem) {
-  .su-ability-tree--more > .su-slab-section > .su-rule-head {
-    display: none;
-  }
 }
 
 /* A head's read-out (a class's "Abilities | Up to 10") stands the head's 24px

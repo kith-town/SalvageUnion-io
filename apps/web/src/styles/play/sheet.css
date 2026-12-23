@@ -34,7 +34,6 @@
 @container play-sheet not (width >= 40rem) {
   .su-play-sheet .su-page-gutters {
     --su-page-gutter-inline: var(--space-16);
-    --su-page-gutter-block: var(--space-20);
   }
 
   .su-play-sheet .su-chapter-band__row {

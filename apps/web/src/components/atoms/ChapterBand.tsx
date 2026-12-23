@@ -8,22 +8,13 @@ import { Tagline } from '../Tagline'
 import { ChapterBandTrail } from './ChapterBandTrail'
 import { capsLabel } from './capsLabel'
 import type { ChapterTone } from './chapterBandColor'
-import { CHAPTER_BAND_COLOR } from './chapterBandColor'
+import { CHAPTER_BAND_COLOR, kindPaint } from './chapterBandColor'
 import { ChipOverflowRow } from './chipOverflow'
 import type { SpeckleGrain } from './Speckle'
 import { Speckle } from './Speckle'
 import { BAND_KEY_ATTRIBUTE, kindMatchCss } from './unionBarMatch'
 import { useChipFill } from './useChipFill'
 import { USER_MADE_HATCH } from './userMadeHatch'
-
-/**
- * The paint a head strip wears on this
- * band. The book's crawler pink carries neither ink nor paper text at 4.5:1,
- * so a head on it wears the deeper crawler band with paper text.
- */
-function kindPaint(band: string): string {
-  return band === color.crawler ? color.crawlerBand : band
-}
 
 /**
  * ChapterBand — the page title as the Workshop Manual sets it (ruleset, "The
@@ -37,11 +28,7 @@ function kindPaint(band: string): string {
  *
  * ## Layout
  *
- * The band is full-bleed: it fills its
- * container, and as a `PageShell`'s first child it also cancels the shell's
- * gutters, out to the shell's edges and up to its top, so the band meets the
- * masthead the way it does on the SRD. Anywhere deeper in the shell it only
- * fills its container. `measure` caps the inner row so the
+ * The band is full-bleed: it fills its container. `measure` caps the inner row so the
  * notch lines up with the column of content under it. The notch's bottom edge
  * IS the band's bottom edge, and it paints nothing (`partials/cutout.css`), so
  * the title reads as cut out of the band rather than
@@ -68,7 +55,7 @@ function kindPaint(band: string): string {
  * `action` is a show page's one button ("Build With This"), the cluster's
  * last item: the band's bottom-right corner.
  *
- * A band that leads the page (a `PageShell`'s first child) sets the page's
+ * A band that leads the page sets the page's
  * kind colour (`unionBarMatch.ts`); the site header and footer stay ink-deep
  * (K13).
  *
@@ -391,7 +378,7 @@ export function ChapterBand({
     <div
       className="su-chapter-band__plate"
       data-fill-name={fills && lone ? '' : undefined}
-      style={dashes ? { ...PLATE, ...dashes } : PLATE}
+      style={{ ...PLATE, ...(onBand ? { color: 'inherit' } : {}), ...dashes }}
     >
       <div className="su-chapter-band__trail">{trail}</div>
       {title}

@@ -128,8 +128,8 @@ const ROSTER = {
     'CiteLine', // Source 2 the foot's citations, a bold `//` between
     'ToneStrip',
     'Speckle', // §3.5.1 the speckle on a band or an ink ground
-    'PageShell',
-    'SplitPage', // the split view every sheet and campaign page wears
+    'SplitPage', // the split view every app page wears
+    'SplitFrame', // the split view a static page wears
     'sideNameSize', // its name's size, by how much of it there is
     'KofiButton',
     'Text',

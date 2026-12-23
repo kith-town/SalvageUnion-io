@@ -10,19 +10,9 @@
  * sets the title at hero; from `sm` they share one row and the title is the
  * chapter size.
  */
-/* `layout="bleed"` (the default) fills its container; a band that is a page
-   shell's first child also reaches out to the shell's edges and up to its top,
-   by the shell's own gutters. The gutter properties inherit to every
-   descendant, so this selector, not their presence, is what stops a band
-   deeper in the shell (mid-page, in a column) from bleeding past its box. */
+/* `layout="bleed"` (the default) fills its container. */
 .su-chapter-band[data-layout='bleed'] {
   width: 100%;
-}
-
-.su-page-shell > .su-chapter-band[data-layout='bleed']:first-child {
-  margin-inline: calc(-1 * var(--su-page-gutter-inline));
-  margin-top: calc(-1 * var(--su-page-gutter-block));
-  width: calc(100% + 2 * var(--su-page-gutter-inline));
 }
 
 .su-chapter-band__row {
@@ -166,12 +156,10 @@
    builder) sets its notch, corner and eyebrow on the page's own gutter, so the
    title's cut-out lines up with the column of content under it, as a measured
    band's does on the SRD. `.su-page-gutters` is a page that pads its own body
-   by the same gutters without being a `PageShell` (`LiveSheet`). It comes after
+   by the same gutters (`SplitPage`, `LiveSheet`). It comes after
    the band's own padding so it wins at every width. */
-:is(
-    .su-page-shell > .su-chapter-band[data-layout='bleed']:first-child,
-    .su-page-gutters > .su-chapter-band[data-layout='bleed']
-  ):not([data-measured])
+.su-page-gutters
+  > .su-chapter-band[data-layout='bleed']:not([data-measured])
   :is(.su-chapter-band__row, .su-chapter-band__corner, .su-chapter-band__eyebrow) {
   padding-inline: var(--su-page-gutter-inline);
 }
@@ -187,29 +175,23 @@
   --su-band-corner-control: var(--size-compact);
 }
 
-:is(
-    .su-page-shell > .su-chapter-band[data-layout='bleed']:first-child,
-    .su-page-gutters > .su-chapter-band[data-layout='bleed']
-  ):not([data-measured])
+.su-page-gutters
+  > .su-chapter-band[data-layout='bleed']:not([data-measured])
   .su-chapter-band__corner {
   padding-inline-end: var(--space-16);
 }
 
 @media not (width >= 40rem) {
-  :is(
-      .su-page-shell > .su-chapter-band[data-layout='bleed']:first-child,
-      .su-page-gutters > .su-chapter-band[data-layout='bleed']
-    ):not([data-measured])
+  .su-page-gutters
+    > .su-chapter-band[data-layout='bleed']:not([data-measured])
     .su-chapter-band__corner {
     padding-inline-end: var(--space-12);
   }
 }
 
 @media (width >= 40rem) {
-  :is(
-      .su-page-shell > .su-chapter-band[data-layout='bleed']:first-child,
-      .su-page-gutters > .su-chapter-band[data-layout='bleed']
-    ):not([data-measured])
+  .su-page-gutters
+    > .su-chapter-band[data-layout='bleed']:not([data-measured])
     .su-chapter-band__corner {
     padding-inline-end: var(--space-32);
   }

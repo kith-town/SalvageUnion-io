@@ -13,14 +13,17 @@
  */
 
 import type { CSSProperties, ReactNode } from 'react'
-import { createElement, useCallback, useEffect, useState } from 'react'
+import { createElement, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
+import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { foregroundOn } from '../../design/contrast'
 import { cn } from '../../lib/cn'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 import { ChapterBand } from '../atoms/ChapterBand'
 import type { ChapterTone } from '../atoms/chapterBandColor'
-import { CHAPTER_BAND_COLOR } from '../atoms/chapterBandColor'
+import { CHAPTER_BAND_COLOR, kindPaint } from '../atoms/chapterBandColor'
+import { USER_MADE_HATCH } from '../atoms/userMadeHatch'
+import { assetSrcSetFor } from '../compositions/assetSrcSet'
 import { sideNameSize } from './sideNameSize'
 
 /** Where the kit's `st-campaign` sets the halves side by side. */
@@ -41,9 +44,33 @@ type SplitPageProps = {
   /** What a screen reader calls the side half. */
   sideLabel: string
   tabs?: ReactNode
+  /** The page is a player's own making, and says so: a hatched header (ruleset §3.9). */
+  userMade?: boolean
+  /** A painting over the page's head: its master's URL in the art bucket. */
+  art?: string | undefined
+  className?: string
   /** The page's acts, at the header's far end: one filled, the rest ink. */
   acts?: ReactNode
-  children: ReactNode
+  /**
+   * The page. A page that goes on after the side half's boxes where the two are
+   * one column is a function: it places them itself (beside the page, nothing).
+   */
+  children: ReactNode | ((boxes: ReactNode) => ReactNode)
+}
+
+const never = () => () => undefined
+
+/** The painting, bled to the page's edges; the page's ground stands under it until it loads. */
+function SplitArt({ art }: { art: string }) {
+  const srcSet = assetSrcSetFor(art)
+  return (
+    <img
+      className="su-split-page__art"
+      src={assetDerivativeUrl(art, 1760)}
+      {...(srcSet ? { srcSet, sizes: '100vw' } : {})}
+      alt=""
+    />
+  )
 }
 
 export function SplitPage({
@@ -56,6 +83,9 @@ export function SplitPage({
   sideLabel,
   tabs,
   acts,
+  userMade = false,
+  art,
+  className,
   children
 }: SplitPageProps) {
   useEffect(() => {
@@ -64,21 +94,37 @@ export function SplitPage({
   const beside = useMediaQuery(BESIDE)
   // The side's boxes are drawn once, into an element of their own, and that element
   // moves: turning a tablet closes no dialog in them and loses nothing typed.
-  const [boxes] = useState(() => {
+  // A page rendered on the server, and its hydration, draw them in place.
+  const [home] = useState(() => {
+    if (typeof document === 'undefined') return null
     const element = document.createElement('div')
     element.className = 'su-split-page__boxes'
     return element
   })
-  const stand = useCallback((half: HTMLDivElement | null) => half?.append(boxes), [boxes])
+  const drawn = useSyncExternalStore(
+    never,
+    () => true,
+    () => false
+  )
+  const boxes = drawn ? home : null
+  const stand = useCallback(
+    (half: HTMLDivElement | null) => {
+      if (boxes) half?.append(boxes)
+    },
+    [boxes]
+  )
+  const half = boxes ? <div className="su-split-page__boxes" ref={stand} /> : side
+  const under = !beside && side ? half : null
   const size = sideNameSize(name)
-  const band = CHAPTER_BAND_COLOR[tone]
+  const band = kindPaint(CHAPTER_BAND_COLOR[tone])
   const paint = {
     '--tone-band': band,
     '--on-tone-band':
-      foregroundOn(band, 'ink') === 'paper' ? 'var(--color-paper)' : 'var(--color-tone-ink)'
+      foregroundOn(band, 'ink') === 'paper' ? 'var(--color-paper)' : 'var(--color-tone-ink)',
+    ...(userMade ? { '--su-split-hatch': USER_MADE_HATCH } : {})
   } as CSSProperties
   return (
-    <main className="su-split-page su-page-gutters" style={paint}>
+    <main className={cn('su-split-page', 'su-page-gutters', className)} style={paint}>
       {createElement(
         'st-campaign',
         { class: cn('su-split', 'su-split-page__frame'), halves: true, 'rail-label': sideLabel },
@@ -86,6 +132,7 @@ export function SplitPage({
           <ChapterBand
             tone={tone}
             onBand
+            userMade={userMade}
             {...(size ? { titleSize: size } : {})}
             {...(titleId ? { id: titleId } : {})}
             {...(title ? { titleLabel: name } : {})}
@@ -97,7 +144,7 @@ export function SplitPage({
         (facts || beside) && (
           <div key="rail" slot="rail" className="su-split-page__side">
             {facts && <div className="su-split-page__facts">{facts}</div>}
-            {beside && side && <div className="su-split-page__boxes" ref={stand} />}
+            {beside && side && half}
           </div>
         ),
         tabs && (
@@ -111,11 +158,12 @@ export function SplitPage({
           </div>
         ),
         <div key="page" className="su-split-page__page">
-          {children}
-          {!beside && side && <div className="su-split-page__boxes" ref={stand} />}
+          {art && <SplitArt art={art} />}
+          {typeof children === 'function' ? children(under) : children}
+          {typeof children !== 'function' && under}
         </div>
       )}
-      {createPortal(side, boxes)}
+      {boxes && createPortal(side, boxes)}
     </main>
   )
 }

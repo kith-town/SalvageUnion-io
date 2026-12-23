@@ -49,9 +49,9 @@ import { pilotLabel } from 'game-domain/pilotLabel'
 import { PRODUCT } from 'game-domain/product'
 import type { MechPattern } from 'game-domain/schemas/pattern'
 import { lazy, Suspense, useContext, useState } from 'react'
-import { PageShell, RuleBreakMark } from '../../components/app'
+import { RuleBreakMark, SplitPage } from '../../components/app'
 import type { HeaderMenuItem } from '../../components/index'
-import { Button, ChapterBand, HeaderMenu, toast } from '../../components/index'
+import { Button, HeaderMenu, toast } from '../../components/index'
 import { PilotFace } from '../../components/shared/PilotFace'
 import { useConfirm } from '../../components/shared/useConfirm'
 import { useGo } from '../../components/shared/useGo'
@@ -70,7 +70,6 @@ import { downloadJson, exportFileName } from '../../lib/export/downloadJson'
 import type { MoveTargetGame } from '../../lib/games/gameRoster'
 import { ROW_ACTION_COPY } from '../../lib/games/rowActionCopy'
 import { crewLinkOf } from '../../lib/npcs/npcModel'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { usePatternSharing, useSharedByLink } from '../../lib/sharing/reads'
 import type { PatternSharing, ShelfGame } from '../../lib/shelves/shelfItems'
 import {
@@ -467,35 +466,36 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   }
 
   return (
-    <PageShell
+    <SplitPage
       className="su-shelves"
-      measure={PAGE_MEASURE}
-      band={
-        <ChapterBand
-          tone="build"
-          measure={PAGE_MEASURE}
-          asideAt="notch"
-          aside={<Tagline />}
-          eyebrow={
-            <p role="status" aria-live="polite" className="su-shelves-band__status">
-              {importResult}
-            </p>
-          }
-          corner={
-            // The acts ride the area rail.
-            <RailActs>
-              <BackupMenu canImport={canWrite} onResult={setImportResult} />
-            </RailActs>
-          }
-        >
-          {PRODUCT.build}
-        </ChapterBand>
+      tone="build"
+      name={PRODUCT.build}
+      sideLabel={buildShelvesCopy('patternsAndStarterCrews')}
+      facts={
+        <>
+          <Tagline />
+          <p role="status" aria-live="polite" className="su-shelves-band__status">
+            {importResult}
+          </p>
+        </>
+      }
+      // They ride the area rail where there is one.
+      acts={
+        <RailActs>
+          <BackupMenu canImport={canWrite} onResult={setImportResult} />
+        </RailActs>
+      }
+      // Your plans and prep, patterns first, then the book's read-only crews.
+      side={
+        <ShelvesTogether ready={ready} games={games} sharing={sharing} skeleton={null}>
+          {patternShelf}
+          <StarterShelf />
+        </ShelvesTogether>
       }
     >
       <ShelvesTogether ready={ready} games={games} sharing={sharing}>
-        {/* Every shelf is a Ledger, one framed list a kind. Your units on the
-              left, pilots first (Play runs a pilot, its mech beside it); your
-              plans and prep on the right, patterns first; one column on a phone. */}
+        {/* Every shelf is a Ledger, one framed list a kind: your units, pilots
+              first (Play runs a pilot, its mech beside it). */}
         {/* A draft left mid-wizard; empty, the front door's way in. */}
         <ShelfLead empty={pilots.length + mechs.length + crawlers.length === 0} />
         <div className="su-shelf-ledgers">
@@ -509,12 +509,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
               empty={buildShelvesCopy('noPilotsYet')}
               rows={pilots.map(p => {
                 const r = pilotReadings.get(p.id)
-                const flies = crewLinked({
-                  kind: 'pilot',
-                  id: p.id,
-                  softLinks,
-                  names: mechNames
-                })
+                const flies = crewLinked({ kind: 'pilot', id: p.id, softLinks, names: mechNames })
                 // By callsign, as everywhere a pilot is named (r8 F1).
                 const name = pilotLabel(p)
                 return {
@@ -579,13 +574,6 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
               copy={c => unitCopy('crawler', c, c)}
             />
           </div>
-          <div className="su-shelf-ledgers__col">
-            {patternShelf}
-            {/* The Mediator's Kit moved to Games. */}
-            {/* The read-only crews stand under the
-                  side column's Patterns, at its width. */}
-            <StarterShelf />
-          </div>
         </div>
       </ShelvesTogether>
       <MoveToGameDialog
@@ -595,6 +583,6 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
         confirm={confirm}
       />
       {patternDialogs}
-    </PageShell>
+    </SplitPage>
   )
 }

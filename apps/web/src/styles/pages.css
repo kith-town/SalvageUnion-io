@@ -11,65 +11,9 @@
 /*
  * A Contents page: the Starter Set landing (`starter.page.tsx`), and the
  * home's own index (`index.page.tsx`; the rest of the home is `front.css`).
- * At the one page measure: the index in columns and a sidebar at its right;
- * on a phone, the title, the lede, the sidebar's "Start here", then the index.
+ * In the split view: "Start here" in the side half, the index in columns
+ * beside it; on a phone, the title, the lede, "Start here", then the index.
  */
-.su-home__lede {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  max-width: 38rem;
-  width: 100%;
-}
-
-/* Below the desktop the lede has no room beside the title, so it follows the
-   title instead of riding above it (the band's own stack is column-reverse):
-   the title notched into the band's foot, then the lede (the tagline) on the
-   page ground the notch is cut from. The aside spans the row's padding so the
-   ground runs edge to edge, and the row drops its gap so the notch sits flush
-   on the band's foot. */
-@media not (width >= 64rem) {
-  .su-home__band .su-chapter-band__row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .su-home__band .su-chapter-band__aside {
-    align-self: stretch;
-    margin-inline: calc(-1 * var(--space-16));
-    padding: var(--space-16) var(--space-16) 0;
-  }
-}
-
-@media (width >= 40rem) and (not (width >= 64rem)) {
-  .su-home__band .su-chapter-band__aside {
-    margin-inline: calc(-1 * var(--space-24));
-    padding-inline: var(--space-24);
-  }
-}
-
-@media (width >= 64rem) {
-  .su-home__band .su-chapter-band__title {
-    flex: none;
-  }
-
-  /* Beside the title the lede stands on the coloured band: the band's ink. */
-  .su-home__band .su-chapter-band__aside {
-    color: var(--color-tone-ink);
-    flex: 0 1 38rem;
-    min-width: 0;
-  }
-}
-
-/* Start Here, then the index: one stack under 64rem. Start Here leads, so a
-   phone's reader meets the way in before the catalogs. */
-.su-home__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
-}
-
 .su-home__aside {
   min-width: 0;
 }
@@ -102,35 +46,15 @@
   min-width: 0;
 }
 
-/* A desktop pins Start Here to a 20rem sidebar at the right of the index. */
-@media (width >= 64rem) {
-  .su-home__body {
-    align-items: start;
-    column-gap: var(--space-28);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 20rem;
-  }
-
-  .su-home__aside {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .su-home__index {
-    grid-column: 1;
-    grid-row: 1;
-  }
-}
-
-/* The home's Contents run the page's measure under their Slab, with no
-   sidebar beside them. From `lg` they read as a book's contents page: one
-   flow in the book's order down four columns, each chapter whole, so a short
+/* The home's Contents fill the page half. From `lg` they read as a book's
+   contents page: one flow in the book's order, down as many columns as the
+   half holds, each chapter whole, so a short
    chapter sits under its neighbour rather than over a void the tallest one
    leaves beside it (the masonry flow, `.su-masonry`). */
 @media (width >= 64rem) {
   .su-front__index {
     column-gap: var(--space-28);
-    columns: 4;
+    columns: 13rem;
     display: block;
   }
 
@@ -144,33 +68,8 @@
   }
 }
 
-/*
- * An entity page (`EntityPageFrame`): band, then body. The article fills the
- * page so the site footer's citation band closes it at the foot. The band
- * always sits flush under the site bar; the body takes the rest of the
- * height, starts under the band whatever its length, and its blocks stack one
- * 12px gap apart (ruleset §1.7, hard rule R17). The foot stays at the
- * window's bottom edge.
- */
-.su-entity {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.su-entity__body {
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-}
-
-/* A Ledger that opens the body (a pattern's loadout) is a block of the Page:
-   one rhythm gap over the card it heads (R17). */
-.su-entity__body > .su-ledger {
-  margin-bottom: var(--space-12);
-}
-
-/* The Page's foot (Previous / Next): the body's last block, at the page's
+/* An entity's Page (`EntityPageFrame`): its frame is `SplitFrame`'s.
+   The Page's foot (Previous / Next): the body's last block, at the page's
    bottom however short the words, under the body and the sidebar both, one
    rhythm gap under the block above it (R17). */
 .su-entity__foot {
@@ -178,7 +77,7 @@
   padding-top: var(--space-12);
 }
 
-.su-entity__body .su-entity-page__wide:empty {
+.su-halves__page .su-entity-page__wide:empty {
   display: none;
 }
 
@@ -258,7 +157,7 @@ html[data-srd-signed-in] .su-mediator-acts {
   }
 
   /* The page sits closer under its band: a line the fold needs. */
-  .su-page-body:has(.su-roll-page) {
+  .su-halves__page:has(.su-roll-page) {
     padding-top: var(--space-16);
   }
 }
@@ -273,7 +172,7 @@ html[data-srd-signed-in] .su-mediator-acts {
 .su-listing-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  flex: 1 0 auto;
 }
 
 /* The island draws the band and the listing under it, so its element is no
@@ -283,14 +182,16 @@ html[data-srd-signed-in] .su-mediator-acts {
   display: contents;
 }
 
-.su-listing-page {
-  background-color: var(--color-wk-bg);
+/* The filters stand in the side half (ledger L10): what they say of the list
+   is words on the colour. */
+.su-listing-page__filters {
+  color: var(--on-tone-band);
 }
 
-/* The filter bar at the top of the list (ledger L10): the search, the
-   facets and what is filtered, a block's gap above the list. */
-.su-listing-page__filters {
-  margin-bottom: var(--space-12);
+/* Clear all and Back to book order stand on the band's colour, not on paper. */
+.su-listing-page__filters .su-rail__status .su-btn--ghost {
+  border-color: currentcolor;
+  color: var(--on-tone-band);
 }
 
 .su-listing {
