@@ -312,6 +312,33 @@ describe('the resolve', () => {
     expect(calls).toHaveLength(1)
   })
 
+  test('the last Use spent, the line of what Roll spends still keeps its place', async () => {
+    const mech = mechFixture({
+      id: 'm1',
+      name: 'Rig',
+      chassisRef: 'unknown-chassis',
+      systems: ['mini-mortar'],
+      itemUses: { 'mini-mortar': 1 }
+    })
+    const { store, calls } = stubStore(mech)
+    // Written back, as the replica does, so the paid Mech has no Use left.
+    const live: PlayStore = {
+      ...store,
+      update: (type, id, patch, meta) => {
+        Object.assign(mech, patch)
+        return store.update(type, id, patch, meta)
+      }
+    }
+    const { container } = renderDeck(mech, live)
+    clickActionByName(container, 'Mini Mortar')
+    const said = screen.getByText(/^Roll the die spends/).textContent
+    await clickRolling('Roll the Die')
+    expect(calls[0]?.patch).toEqual({ itemUses: { 'mini-mortar': 0 } })
+    const held = screen.getByText(/^Roll the die spends/)
+    expect(held.textContent).toBe(said)
+    expect(held.style.visibility).toBe('hidden')
+  })
+
   test('an action with no cost has no Activate: Roll the die alone (r4 A2)', async () => {
     const free = SalvageUnionReference.Systems.all().find(sys => {
       const resolved = sys.id ? resolveSystem(getEntitySlug(sys)) : undefined
