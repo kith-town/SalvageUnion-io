@@ -3,7 +3,9 @@ import type {
   BotFeedbackArgs,
   BotOpName,
   BotUsageArgs,
+  LiftStopArgs,
   LogRollArgs,
+  ShowStopArgs,
   UnbindChannelArgs
 } from 'game-domain/botWire'
 import { PRODUCT } from 'game-domain/product'
@@ -14,11 +16,13 @@ import type {
   BotUsageResult,
   DenialReason,
   GamesResult,
+  LiftStopResult,
   LogRollResult,
   MeResult,
   MineResult,
   SheetResult,
   SheetTable,
+  ShowStopResult,
   SiteResult,
   UnbindChannelResult
 } from './types'
@@ -77,6 +81,10 @@ export type SiteClient = {
   usage(name: string, guildId: string | null): Promise<SiteResult<BotUsageResult>>
   /** A public roll answered in `channelId`: onto its Game's Feed where the channel is bound to one. */
   logRoll(args: LogRollArgs): Promise<SiteResult<LogRollResult>>
+  /** `/su stop-sign`: show the Stop Sign in a Game the caller is in. */
+  showStop(args: ShowStopArgs): Promise<SiteResult<ShowStopResult>>
+  /** Its "Resume play". */
+  liftStop(args: LiftStopArgs): Promise<SiteResult<LiftStopResult>>
   /** `/su feedback`: hand a note on to be filed as a GitHub issue. */
   feedback(
     discordId: string,
@@ -185,6 +193,8 @@ export function createSiteClient(gateway: SiteGateway | undefined): SiteClient {
       return call('usage', args)
     },
     logRoll: args => call('logRoll', args),
+    showStop: args => call('showStop', args),
+    liftStop: args => call('liftStop', args),
     feedback: (discordId, kind, text) => {
       const args: BotFeedbackArgs = { discordId, kind, text }
       return call('feedback', args)

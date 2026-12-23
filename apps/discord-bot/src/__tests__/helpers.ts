@@ -16,8 +16,12 @@ export function buttonInteractionHandlerFor(
 ): {
   handle: () => Promise<void>
   replies: ReplyArg[]
+  edits: ReplyArg[]
+  followUps: ReplyArg[]
 } {
   const replies: ReplyArg[] = []
+  const edits: ReplyArg[] = []
+  const followUps: ReplyArg[] = []
 
   const interaction: CommandButtonInteraction = {
     customId,
@@ -26,8 +30,17 @@ export function buttonInteractionHandlerFor(
     reply: (arg: ReplyArg) => {
       replies.push(arg)
       return Promise.resolve()
+    },
+    deferReply: () => Promise.resolve(),
+    editReply: (arg: ReplyArg) => {
+      edits.push(arg)
+      return Promise.resolve()
+    },
+    followUp: (arg: ReplyArg) => {
+      followUps.push(arg)
+      return Promise.resolve()
     }
   }
 
-  return { handle: () => handleButtonInteraction(interaction), replies }
+  return { handle: () => handleButtonInteraction(interaction), replies, edits, followUps }
 }

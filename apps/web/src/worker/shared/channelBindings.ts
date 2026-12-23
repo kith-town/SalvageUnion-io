@@ -57,11 +57,12 @@ type BindingColumns = {
 const BINDING = `select b.channel_id, b.game_id, b.bound_by, b.channel_name, b.bound_at,
   g.name as game_name from channel_bindings b left join games g on g.game_id = b.game_id`
 
-/** How a binding is found: by its Game, by the account whose solo play it is, or by its channel. */
+/** How a binding is found: by its Game, by the account whose solo play it is, its channel, or a Game's category. */
 const BINDING_BY = {
   game: 'b.game_id = ?1',
   solo: 'b.game_id is null and b.bound_by = ?1',
-  channel: 'b.channel_id = ?1'
+  channel: 'b.channel_id = ?1',
+  category: 'b.category_id = ?1 and b.game_id is not null'
 } as const
 
 function summaryOf(row: BindingColumns): ChannelBindingSummary {
@@ -79,7 +80,7 @@ function channelNameOf(raw: string | null | undefined): string | null {
   return name.length === 0 ? null : name
 }
 
-/** The binding a Game, an account's solo play (by Discord id) or a channel holds; null when none. */
+/** The binding a Game, an account's solo play (by Discord id), a channel or a category holds; null when none. */
 export function bindingBy(
   db: SharedDb,
   by: keyof typeof BINDING_BY,

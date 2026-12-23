@@ -24,6 +24,8 @@ import type { SheetTable } from './entityKinds'
  * unbind`) are the bot's own apparatus, `usage` bumps a weekly command tally
  * and `feedback` hands on a `/su feedback` note (ADR-057). `logRoll` puts a
  * public `/su roll` made in a Game's bound channel on that Game's Feed.
+ * `showStop` and `liftStop` are the Stop Sign of a Game the caller is in
+ * (`/su stop-sign`), the same acts as its button on the site.
  */
 const BOT_OP_NAMES = [
   'me',
@@ -34,7 +36,9 @@ const BOT_OP_NAMES = [
   'unbindChannel',
   'usage',
   'feedback',
-  'logRoll'
+  'logRoll',
+  'showStop',
+  'liftStop'
 ] as const
 
 /** One of {@link BOT_OP_NAMES}. */
@@ -328,6 +332,40 @@ export type LogRollArgs = {
 }
 
 export type LogRollResult = { ok: true; logged: boolean }
+
+/**
+ * `showStop`: show the Stop Sign in `game` (its id, or a name typed by hand);
+ * with none, in the Game `channelIds` are bound to (the channel it was typed in,
+ * then the channel or the category that one sits in), or the caller's only one. `inThread`: Discord named the thread's channel but not that
+ * channel's category, which may be a Game's.
+ */
+export type ShowStopArgs = {
+  discordId: string
+  channelIds: string[]
+  inThread?: boolean
+  game?: string
+}
+
+/**
+ * The Stop Sign as it stands for whoever showed it. `pick`: nothing is up,
+ * because it could be any of these Games, or the channel is another Game's.
+ */
+export type ShowStopResult =
+  | {
+      stop: 'up'
+      game: GameSummary
+      /** When the pause that is up began, which `liftStop` names; null if the room can't say. */
+      shownAt: number | null
+      /** Whether they may lift it: nobody else has shown it, or they are the Mediator. */
+      mayLift: boolean
+    }
+  | { stop: 'pick'; games: GameSummary[] }
+
+/** `liftStop`: resume play in `gameId`, if the pause that began at `shownAt` is still the one up. */
+export type LiftStopArgs = { discordId: string; gameId: string; shownAt: number }
+
+/** `over`: that pause had ended already, and nothing changed. */
+export type LiftStopResult = { stop: 'down' | 'over' }
 
 /** The table every check rolls on, whose Feed rows are kind `core`. */
 export const CORE_MECHANIC_TABLE = 'Core Mechanic'

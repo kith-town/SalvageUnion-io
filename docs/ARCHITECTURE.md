@@ -74,7 +74,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     App UI goes through `controls` and slot props, never schema props. The design laws are `docs/design-system/`.
 23. **Discord bot as a Game client** <a id="bot-game-client"></a>
     Game commands ask the site Worker's `BotGateway` (`src/worker/botGateway.ts`) over the bot's `SITE` binding; the site posts Play's rolls through the bot's `Relay` (its `BOT` binding).
-    Writes only channel bindings; the site unreachable: every Game command answers `unavailable`. Each interaction logs its command.
+    Writes only channel bindings and the Stop Sign (`/su stop-sign`, the room's own `safety.showStop`); the site unreachable: every Game command answers `unavailable`. Each interaction logs its command.
 24. **SEO** <a id="seo"></a>
     One site name (`pageTitle`), one WebSite JSON-LD (`WEBSITE`), one sitemap; heads: `BaseLayout.tsx`; shared sheets: ADR-032; `/llms.txt` exact; SW: `src/pwa.ts`.
     No-JS fallback: each island's stand-in (an interactive entity card's is the static card itself), which the island swaps in over (`clientSwap`); an `<Island hydrate>` Astro renders and hydrates itself.

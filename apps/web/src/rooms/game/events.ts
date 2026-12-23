@@ -343,7 +343,8 @@ export class GameEvents {
         // Nobody is named: who showed it stays in the room.
         return before.stop === true ? [] : [this.stopSign('up', at)]
       case 'safety.liftStop':
-        if (before.stop !== true) return []
+        // A lift of an older one leaves the one that is up.
+        if (before.stop !== true || this.before(name, args).stop === true) return []
         // Lifted for someone else, the Feed says who lifted it (r5 A8); whoever
         // showed it lifting it themselves stays unnamed.
         return [this.stopSign('down', at, before.stopBy === actor ? null : actor)]

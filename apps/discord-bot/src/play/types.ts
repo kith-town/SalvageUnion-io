@@ -27,12 +27,14 @@ export type {
   EntityBody,
   GameSummary,
   GamesResult,
+  LiftStopResult,
   LogRollResult,
   MechDerived,
   MeResult,
   MineResult,
   PilotDerived,
   SheetResult,
+  ShowStopResult,
   UnbindChannelResult
 } from 'game-domain/botWire'
 export type { SheetTable } from 'game-domain/entityKinds'

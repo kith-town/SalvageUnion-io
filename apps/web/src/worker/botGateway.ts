@@ -11,7 +11,7 @@
  */
 
 import { exports, WorkerEntrypoint } from 'cloudflare:workers'
-import { botDenial } from 'game-domain/botDenials'
+import { botDenial, NO_GAMES } from 'game-domain/botDenials'
 import type {
   BindChannelArgs,
   BindChannelResult,
@@ -22,10 +22,15 @@ import type {
   BotSuccess,
   BotUsageArgs,
   BotUsageResult,
+  GameSummary,
   GamesResult,
+  LiftStopArgs,
+  LiftStopResult,
   LogRollArgs,
   LogRollResult,
   MeResult,
+  ShowStopArgs,
+  ShowStopResult,
   UnbindChannelArgs,
   UnbindChannelResult
 } from 'game-domain/botWire'
@@ -33,9 +38,9 @@ import { CORE_MECHANIC_TABLE, isPostableRoll } from 'game-domain/botWire'
 import type { SheetTable } from 'game-domain/entityKinds'
 import { FEEDBACK_REFUSAL, FEEDBACK_THANKS } from 'game-domain/feedback'
 import type { KithBinding } from 'kithtown/client'
-import type { LogEntry } from '../rooms/game/log'
 import type { BotRooms } from './botSheets'
 import { mine, sheet, shownName } from './botSheets'
+import type { GameRoomStub } from './roomStubs'
 import {
   bindChannel,
   bindingBy,
@@ -160,14 +165,8 @@ async function unbind(
   return unbindChannel(db, person, args.channelId.trim(), manageChannelsOf(args))
 }
 
-/** A Game room's one act the bot causes (`GameRoom.act`): a member's roll, onto the log. */
-export type RollLog = (gameId: string) => {
-  act(
-    actor: string,
-    name: 'changeLog.appendChangeLog',
-    args: { entries: LogEntry[] }
-  ): Promise<{ ok: boolean }>
-}
+/** A Game room's acts (`GameRoom.act`), which the bot causes as a member: a roll logged, the Stop Sign. */
+export type GameActs = (gameId: string) => Pick<GameRoomStub, 'act'>
 
 /** The longest outcome a Discord roll's Feed line keeps. */
 const ROLL_OUTCOME_MAX = 160
@@ -181,7 +180,7 @@ const ROLL_OUTCOME_MAX = 160
 async function logRoll(
   db: SharedDb,
   rooms: BotRooms,
-  log: RollLog,
+  log: GameActs,
   args: LogRollArgs,
   kith: KithBinding | undefined
 ): Promise<BotSuccess<LogRollResult>> {
@@ -219,13 +218,94 @@ async function logRoll(
   return { ok: true, logged: answer.ok }
 }
 
+/**
+ * The Game these channels are bound to: the one it was typed in, then what that
+ * sits in, a thread's channel or a channel's category, all of which is the
+ * Game's (ADR-068 §6). Null when none is, or only to solo play.
+ */
+async function gameOfChannels(db: SharedDb, channelIds: unknown): Promise<string | null> {
+  for (const id of Array.isArray(channelIds) ? channelIds.slice(0, 2) : []) {
+    for (const by of ['channel', 'category'] as const) {
+      const gameId = (await bindingBy(db, by, String(id)))?.game_id ?? null
+      if (gameId !== null) return gameId
+    }
+  }
+  return null
+}
+
+/**
+ * `/su stop-sign`: the act the site's own button makes, as the caller, so the
+ * room's rules hold: it tells the screens, Kith.town and Discord, and names
+ * whoever showed it to the Mediator alone. Without a Game to be sure of, it
+ * asks: a Game is never paused by a guess.
+ */
+async function showStop(
+  db: SharedDb,
+  acts: GameActs,
+  args: ShowStopArgs,
+  kith: KithBinding | undefined
+): Promise<BotFailure | BotSuccess<ShowStopResult>> {
+  const { account, person } = await discordPerson(db, String(args.discordId), kith)
+  if (account === null) return botDenial('unlinked')
+  const theirs = await gamesOf(db, person)
+  let game: GameSummary | undefined
+  if (typeof args.game === 'string' && args.game.trim().length > 0) {
+    const text = args.game.trim()
+    const named = theirs.filter(one => one.name.trim().toLowerCase() === text.toLowerCase())
+    game = theirs.find(one => one.gameId === text) ?? named[0]
+    if (game?.gameId !== text && named.length > 1) return { ok: true, stop: 'pick', games: named }
+    if (game === undefined) return botDenial('not-found', GAME_NOT_FOUND)
+  } else {
+    const here = await gameOfChannels(db, args.channelIds)
+    game = theirs.find(one => one.gameId === here)
+    if (game === undefined) {
+      if (theirs.length === 0) return botDenial('not-found', NO_GAMES)
+      if (theirs.length > 1 || here !== null || args.inThread === true)
+        return { ok: true, stop: 'pick', games: theirs }
+      game = theirs[0] as GameSummary
+    }
+  }
+  const room = acts(game.gameId)
+  const shown = await room.act(person, 'safety.showStop', undefined)
+  if (!shown.ok) return botDenial('forbidden', shown.refusal)
+  // It is up now, whatever this read comes to.
+  const read = await room.act(person, 'safety.stopSign', undefined).catch(() => null)
+  const sign = read?.ok ? read.value : null
+  return {
+    ok: true,
+    stop: 'up',
+    game,
+    shownAt: sign?.stop?.shownAt ?? null,
+    mayLift: sign?.mayLift ?? false
+  }
+}
+
+/** Its "Resume play": the pause they saw, never a newer one somebody else has shown since. */
+async function liftStop(
+  db: SharedDb,
+  acts: GameActs,
+  args: LiftStopArgs,
+  kith: KithBinding | undefined
+): Promise<BotFailure | BotSuccess<LiftStopResult>> {
+  const { account, person } = await discordPerson(db, String(args.discordId), kith)
+  if (account === null) return botDenial('unlinked')
+  const gameId = String(args.gameId)
+  if ((await membershipOf(db, gameId, person)) === null) {
+    return botDenial('not-found', GAME_NOT_FOUND)
+  }
+  const shownAt = Number(args.shownAt)
+  const lifted = await acts(gameId).act(person, 'safety.liftStop', { shownAt })
+  if (!lifted.ok) return botDenial('forbidden', lifted.refusal)
+  return { ok: true, stop: lifted.value.length > 0 ? 'down' : 'over' }
+}
+
 /** One op's answer, or null when the site cannot answer it (no database, or a room that fails). */
 export async function answerBot(
   db: SharedDb | undefined,
   op: BotOpName,
   args: Record<string, unknown>,
   rooms?: BotRooms,
-  log?: RollLog,
+  acts?: GameActs,
   kith?: KithBinding
 ): Promise<BotAnswer | null> {
   if (!db) return null
@@ -243,9 +323,13 @@ export async function answerBot(
     case 'unbindChannel':
       return unbind(db, args as UnbindChannelArgs, kith)
     case 'logRoll':
-      return rooms && log
-        ? fromRooms(() => logRoll(db, rooms, log, args as unknown as LogRollArgs, kith))
+      return rooms && acts
+        ? fromRooms(() => logRoll(db, rooms, acts, args as unknown as LogRollArgs, kith))
         : null
+    case 'showStop':
+      return acts ? fromRooms(() => showStop(db, acts, args as ShowStopArgs, kith)) : null
+    case 'liftStop':
+      return acts ? fromRooms(() => liftStop(db, acts, args as LiftStopArgs, kith)) : null
     case 'mine':
       return rooms ? fromRooms(() => mine(db, rooms, String(args.discordId), kith)) : null
     case 'sheet':
@@ -295,7 +379,7 @@ export class BotGateway extends WorkerEntrypoint<GatewayEnv> {
       op,
       args,
       rooms,
-      gameId => rooms.game(gameId) as unknown as ReturnType<RollLog>,
+      gameId => rooms.game(gameId) as unknown as ReturnType<GameActs>,
       this.env.KITH
     )
   }

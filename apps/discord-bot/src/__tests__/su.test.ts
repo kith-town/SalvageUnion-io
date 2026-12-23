@@ -24,7 +24,17 @@ describe('/su command', () => {
     // appears or vanishes depending on deployment configuration is harder to
     // explain than one that answers "The app is not configured for
     // this bot" (or that it is unavailable).
-    expect(subs).toEqual(['bind', 'feedback', 'games', 'lookup', 'me', 'roll', 'sheet', 'unbind'])
+    expect(subs).toEqual([
+      'bind',
+      'feedback',
+      'games',
+      'lookup',
+      'me',
+      'roll',
+      'sheet',
+      'stop-sign',
+      'unbind'
+    ])
 
     // Discord caps a command at 25 options, and subcommands + groups both
     // count against it. Worth pinning: overflowing fails at deploy time, in a

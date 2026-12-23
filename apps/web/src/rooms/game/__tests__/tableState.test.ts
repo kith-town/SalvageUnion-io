@@ -239,7 +239,10 @@ describe('Safety Protocols', () => {
     room.forget(PLAYER, AT + 2)
     expect(JSON.stringify(room.store.rows('select * from stop_sign'))).not.toContain(PLAYER)
     expect(room.safety.shownAt()).toBe(AT)
-    expect(room.safety.liftStop(MEDIATOR, AT + 3)).toEqual(['s1', 's2'])
+    // Named by when it was shown, only that one: a newer one stays up.
+    expect(room.safety.liftStop(MEDIATOR, AT + 3, AT - 1)).toEqual([])
+    expect(room.safety.shownAt()).toBe(AT)
+    expect(room.safety.liftStop(MEDIATOR, AT + 3, AT)).toEqual(['s1', 's2'])
   })
 
   test('shown or lifted on Kith.town, it is here too, and what was lifted here stays lifted', () => {

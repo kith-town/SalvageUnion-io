@@ -78,6 +78,17 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
     "needsAccount": true
   },
   {
+    "name": "stop-sign",
+    "description": "Pause the game, no reason needed. Only your Mediator learns it was you",
+    "options": [
+      {
+        "name": "game",
+        "required": false
+      }
+    ],
+    "needsAccount": true
+  },
+  {
     "name": "feedback",
     "description": "Suggest an idea or report a problem (filed publicly on GitHub, without your name)",
     "options": [

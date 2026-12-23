@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { exports as workerExports } from 'cloudflare:workers'
 import { FEEDBACK_REFUSAL, FEEDBACK_THANKS } from 'game-domain/feedback'
 import type { KithBinding } from 'kithtown/client'
+import type { GameActs } from '../botGateway'
 import { answerBot as answer, BotGateway } from '../botGateway'
 import type { BotRooms } from '../botSheets'
 import { publishGame, signedIn, testDb } from '../shared/__tests__/d1'
@@ -154,12 +155,12 @@ describe('answerBot', () => {
     const rooms = {
       account: () => ({ profile: async () => null })
     } as unknown as BotRooms
-    const log = (gameId: string) => ({
+    const log = ((gameId: string) => ({
       act: async (actor: string, name: string, args: unknown) => {
         acts.push({ gameId, actor, name, args })
         return { ok: true }
       }
-    })
+    })) as unknown as GameActs
     const roll = { channelId: 'c-1', tableName: 'Core Mechanic', rolls: [14], outcome: 'Success' }
     expect(await answerBot(db, 'logRoll', { ...roll, discordId: 'd-rosa' }, rooms, log)).toEqual({
       ok: true,
@@ -198,9 +199,118 @@ describe('answerBot', () => {
     expect(acts).toHaveLength(1)
   })
 
+  describe('the Stop Sign from Discord', () => {
+    /** Rosa mediates g-1 and plays in g-2 with Tam; Sol is in neither. */
+    async function table() {
+      const db = await filled()
+      signedIn(db, { accountId: 'acct-tam', discordId: 'd-tam', name: 'tam' })
+      signedIn(db, { accountId: 'acct-sol', discordId: 'd-sol', name: 'sol' })
+      await publishGame(db, 'g-2', {
+        name: 'Rust Coast',
+        mediatedBy: 'Tam',
+        members: [
+          { discordId: 'acct-tam', mediator: true },
+          { discordId: 'acct-rosa', mediator: false }
+        ]
+      })
+      await answerBot(db, 'bindChannel', {
+        discordId: 'd-tam',
+        channelId: 'c-2',
+        categoryId: '900',
+        game: 'g-2'
+      })
+      const acts: string[] = []
+      const sign = { shownAt: null as number | null }
+      const rooms = { account: () => ({ profile: async () => null }) } as unknown as BotRooms
+      const doors = ((gameId: string) => ({
+        act: async (actor: string, name: string, args?: { shownAt: number }) => {
+          if (name === 'safety.stopSign') {
+            const stop = sign.shownAt === null ? null : { shownAt: sign.shownAt, mine: true }
+            return { ok: true, value: { stop, mayLift: stop !== null } }
+          }
+          if (name === 'safety.liftStop' && args?.shownAt !== sign.shownAt) {
+            return { ok: true, value: [] }
+          }
+          acts.push(`${gameId} ${actor} ${name}`)
+          sign.shownAt = name === 'safety.showStop' ? 1000 : null
+          return { ok: true, value: ['press'] }
+        }
+      })) as unknown as GameActs
+      const ask = (op: 'showStop' | 'liftStop', args: Record<string, unknown>) =>
+        answerBot(db, op, args, rooms, doors)
+      return { db, ask, acts, sign }
+    }
+
+    it('shows it as whoever asked, in the channel’s Campaign or a thread’s', async () => {
+      const { ask, acts } = await table()
+      const up = { ok: true, stop: 'up', shownAt: 1000, mayLift: true }
+      expect(
+        await ask('showStop', { discordId: 'd-rosa', channelIds: ['thread', 'c-2'] })
+      ).toMatchObject({ ...up, game: { gameId: 'g-2', name: 'Rust Coast', mediator: false } })
+      // Anywhere in the category its Campaign holds.
+      expect(
+        await ask('showStop', { discordId: 'd-rosa', channelIds: ['c-3', '900'] })
+      ).toMatchObject({
+        game: { gameId: 'g-2' }
+      })
+      // Named, or their only one.
+      const named = { discordId: 'd-rosa', channelIds: ['c-2'], game: 'reclamation' }
+      expect(await ask('showStop', named)).toMatchObject({ ...up, game: { gameId: 'g-1' } })
+      expect(await ask('showStop', { discordId: 'd-tam', channelIds: [] })).toMatchObject(up)
+      expect(acts).toEqual([
+        'g-2 acct-rosa safety.showStop',
+        'g-2 acct-rosa safety.showStop',
+        'g-1 acct-rosa safety.showStop',
+        'g-2 acct-tam safety.showStop'
+      ])
+    })
+
+    it('asks which, and never pauses a Campaign by a guess or a stranger’s', async () => {
+      const { ask, acts } = await table()
+      expect(await ask('showStop', { discordId: 'd-rosa', channelIds: ['c-9'] })).toMatchObject({
+        stop: 'pick',
+        games: [{ gameId: 'g-1' }, { gameId: 'g-2' }]
+      })
+      // Nor their only one from a thread, whose category Discord doesn't say.
+      const thread = { discordId: 'd-tam', channelIds: ['thread', 'c-3'], inThread: true }
+      expect(await ask('showStop', thread)).toMatchObject({ stop: 'pick' })
+      const stranger = { discordId: 'd-sol', channelIds: ['c-2'] }
+      expect(await ask('showStop', stranger)).toMatchObject({ reason: 'not-found' })
+      expect(await ask('showStop', { ...stranger, game: 'g-2' })).toMatchObject({
+        reason: 'not-found'
+      })
+      expect(await ask('showStop', { ...stranger, discordId: 'd-nobody' })).toMatchObject({
+        reason: 'unlinked'
+      })
+      expect(
+        await ask('liftStop', { discordId: 'd-sol', gameId: 'g-2', shownAt: 1000 })
+      ).toMatchObject({ reason: 'not-found' })
+      expect(acts).toEqual([])
+    })
+
+    it('asks where two Campaigns have the name typed', async () => {
+      const { db, ask, acts } = await table()
+      db.sqlite.run("update games set name = 'Reclamation'")
+      const typed = { discordId: 'd-rosa', channelIds: [], game: 'reclamation' }
+      expect(await ask('showStop', typed)).toMatchObject({ stop: 'pick' })
+      expect(acts).toEqual([])
+      expect(await ask('showStop', { ...typed, game: 'g-2' })).toMatchObject({ stop: 'up' })
+    })
+
+    it('lifts the pause they saw, never a newer one', async () => {
+      const { ask, acts, sign } = await table()
+      sign.shownAt = 2000
+      const lift = { discordId: 'd-tam', gameId: 'g-2' }
+      expect(await ask('liftStop', { ...lift, shownAt: 1000 })).toEqual({ ok: true, stop: 'over' })
+      expect(acts).toEqual([])
+      expect(await ask('liftStop', { ...lift, shownAt: 2000 })).toEqual({ ok: true, stop: 'down' })
+      expect(acts).toEqual(['g-2 acct-tam safety.liftStop'])
+    })
+  })
+
   it('cannot answer the rooms’ ops without the rooms', async () => {
     const db = await filled()
-    for (const op of ['sheet', 'mine', 'logRoll'] as const) {
+    for (const op of ['sheet', 'mine', 'logRoll', 'showStop', 'liftStop'] as const) {
       expect(await answerBot(db, op, { discordId: 'd-rosa' })).toBeNull()
     }
   })

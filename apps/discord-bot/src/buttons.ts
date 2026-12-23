@@ -19,6 +19,7 @@ import {
   buildSeeTableMessage,
   logPublicRoll
 } from './commands/roll'
+import { liftStopSign, showStopSign } from './commands/stopSign'
 import { v2Reply } from './container'
 import { decodeRollRequest, parseCustomId } from './customId'
 import { dieForTable } from './dice'
@@ -94,6 +95,16 @@ export async function handleButtonInteraction(
       return
     }
     await interaction.reply(v2Reply(open, true))
+    return
+  }
+
+  // The Stop Sign, and resuming play: only whoever pressed sees the answer.
+  if (parsed.action === 'stop') {
+    await showStopSign(interaction, { game: parsed.payload, channelIds: [] })
+    return
+  }
+  if (parsed.action === 'lift') {
+    await liftStopSign(interaction, parsed.payload)
     return
   }
 

@@ -255,6 +255,7 @@ export const HOW_TO: HowTo = {
       }),
       notes: [
         '**Take the time you need.** You or your Mediator press “Resume play” when everyone’s ready.',
+        '**In Discord?** Type **/su stop-sign** and only you see the answer. Kith.town’s bot has it too, as **/stop-sign**, for anybody with the Campaign’s Discord role.',
         '**No Discord?** Somebody who doesn’t have the Campaign open won’t see it, so say out loud that you’re stopping.',
         '**Offline?** The Stop Sign can’t reach the others without a connection, so say it out loud.',
         'Based on the [X-Card](https://tinyurl.com/x-card-rpg) by John Stavropoulos.'

@@ -311,7 +311,7 @@ export const pagesCopy = messages({
     'read message content, except the one message you choose with “Look up in Salvage Union”, which it reads to answer you and never stores. It never stores your messages.',
   kithTownParty: 'Kith.town',
   isAskedWhoseADiscord:
-    '— which we also run, is asked whose a Discord user ID is when no account here has it.',
+    '— which we also run, is asked whose a Discord user ID is when no account here has it. Showing the Stop Sign with /su stop-sign, in a Campaign on Kith.town, tells it who showed it, as the button here does: only the Mediator is told, and the post in Discord never says.',
   yourUseOfTheBot: '— your use of the Bot is also governed by Discord’s Privacy Policy.',
   hostsTheBotAndSalvageunion:
     '— hosts the Bot and SalvageUnion.io, logs their errors, and stores SalvageUnion.io accounts, Campaigns, sheets, bound channels and feedback (in Durable Objects and D1) and the photos you upload (in R2).',

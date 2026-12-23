@@ -286,7 +286,8 @@ const GAME_ACTS = {
     c.room.play.closeUnapplied(null, c.at)
   },
   'safety.showStop': (c: ActContext) => c.room.safety.showStop(c.actor, c.room.newId(), c.at),
-  'safety.liftStop': (c: ActContext) => c.room.safety.liftStop(c.actor, c.at),
+  'safety.liftStop': (c: ActContext, a?: { shownAt: number }) =>
+    c.room.safety.liftStop(c.actor, c.at, a?.shownAt),
 
   'publicSheet.setPublic': (
     c: ActContext,

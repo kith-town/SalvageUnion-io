@@ -37,7 +37,9 @@ function clientReturning(result: SiteResult<unknown>): SiteClient {
     unbindChannel: answer,
     usage: answer,
     feedback: answer,
-    logRoll: answer
+    logRoll: answer,
+    showStop: answer,
+    liftStop: answer
   }
 }
 
