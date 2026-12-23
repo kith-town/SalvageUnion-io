@@ -20,6 +20,7 @@ import { gameCall } from '../gameCalls'
 import { invitePreview, memberAccountNames } from '../games'
 import { setUpAfter } from '../kith'
 import { tellLeavings, tellLeftBefore, unseat } from '../kithLeaves'
+import { gameFor } from '../kithSeats'
 import { adopt, ProvisionRefusal, provision, seat, seated } from '../kithSite'
 import { START_REFUSALS } from '../kithStart'
 import { RoomPublisher } from '../roomRows'
@@ -1394,6 +1395,62 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
       .prepare('select count(*) as n from kith_provisions')
       .first<{ n: number }>()
     expect(rows?.n).toBe(0)
+  })
+
+  test('the Campaign they linked by hand is answered once the one Kith made isn’t linked to the table any more', async () => {
+    const { db, deps, call } = kithWorld()
+    const made = await provision(INPUT, deps)
+    const person = (await accountIdOf(deps.sql, INPUT.discordId)) as string
+    await db
+      .prepare("update kith_links set kith_campaign_id = 'other-table' where game_id = ?1")
+      .bind(made.gameId)
+      .run()
+    // With none linked by hand, the one Kith made is all there is to answer.
+    expect(await provision(INPUT, deps)).toEqual(made)
+    const me = { discordId: INPUT.discordId, person, accountId: person }
+    const own = (await call('games.create', { name: 'Own' }, me)) as string
+    await db
+      .prepare('insert into kith_links (game_id, kith_campaign_id, linked_at) values (?1, ?2, 1)')
+      .bind(own, INPUT.kithCampaignId)
+      .run()
+    expect((await provision(INPUT, deps)).gameId).toBe(own)
+    // From now on it is the table's here, even with the one Kith made linked back to it.
+    await db
+      .prepare('update kith_links set kith_campaign_id = ?2 where game_id = ?1')
+      .bind(made.gameId, INPUT.kithCampaignId)
+      .run()
+    expect((await provision(INPUT, deps)).gameId).toBe(own)
+    expect((await gameFor(db, INPUT.kithCampaignId)) as object).toMatchObject({ gameId: own })
+    // Unlinked both, it is answered as it stands, and no other is made.
+    await db.prepare('delete from kith_links').run()
+    expect((await provision(INPUT, deps)).gameId).toBe(own)
+  })
+
+  test('of two Campaigns linked by hand, the one Kith adopted for the table is answered', async () => {
+    const { db, deps, call } = kithWorld()
+    const made = await provision(INPUT, deps)
+    await db.prepare('delete from kith_links').run()
+    const person = (await accountIdOf(deps.sql, INPUT.discordId)) as string
+    const me = { discordId: INPUT.discordId, person, accountId: person }
+    const linked = async (name: string, at: number) => {
+      const id = (await call('games.create', { name }, me)) as string
+      await db
+        .prepare(
+          'insert into kith_links (game_id, kith_campaign_id, linked_at) values (?1, ?2, ?3)'
+        )
+        .bind(id, INPUT.kithCampaignId, at)
+        .run()
+      return id
+    }
+    await linked('First', 1)
+    const adopted = await linked('Adopted', 2)
+    await db
+      .prepare('insert into kith_adoptions values (?1, ?2, ?3, 2, 1)')
+      .bind(adopted, INPUT.kithCampaignId, person)
+      .run()
+    expect(made.gameId).not.toBe(adopted)
+    expect((await provision(INPUT, deps)).gameId).toBe(adopted)
+    expect((await gameFor(db, INPUT.kithCampaignId)) as object).toMatchObject({ gameId: adopted })
   })
 
   test('keeps no avatar that is not their Discord avatar', async () => {

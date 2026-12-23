@@ -90,6 +90,24 @@ export async function gameFor(
   return { gameId: first.game_id, mediator: first.discord_id }
 }
 
+/** A Game they mediate that they linked to the Kith table themselves: the one Kith adopted for it, else first linked. */
+export async function handLinked(
+  db: SharedDb,
+  person: string,
+  kithCampaignId: string
+): Promise<string | null> {
+  const row = await db
+    .prepare(
+      `select k.game_id from kith_links k join memberships m on m.game_id = k.game_id
+       where k.kith_campaign_id = ?1 and m.discord_id = ?2 and m.mediator = 1
+       order by exists (select 1 from kith_adoptions a where a.game_id = k.game_id
+         and a.kith_campaign_id = ?1 and a.discord_id = ?2) desc, k.linked_at, k.game_id limit 1`
+    )
+    .bind(kithCampaignId, person)
+    .first<{ game_id: string }>()
+  return row?.game_id ?? null
+}
+
 /**
  * Whether Kith names this person so: a Discord id, or `account:<id>` of an
  * account here tied to Kith's account `<id>`. Never this site's own account ids.

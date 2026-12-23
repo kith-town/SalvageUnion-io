@@ -44,7 +44,7 @@ import { bindLinkedChannel, takeKithName } from './kith'
 import { isAway } from './kithAway'
 import { offAlready } from './kithLeaves'
 import { handedThere, sayNameOwed, sayNow } from './kithSay'
-import { gameFor, keepSeatAnswer, stillLeft } from './kithSeats'
+import { gameFor, handLinked, keepSeatAnswer, stillLeft } from './kithSeats'
 import { beingMade } from './kithStart'
 import type { Named } from './people'
 import { named, outwardName } from './people'
@@ -127,23 +127,6 @@ export async function personHere(
   return named({ accountId: account.accountId, discordId })
 }
 
-/** A Game they mediate that they linked to the Kith table themselves, first linked. */
-async function handLinked(
-  db: SharedDb,
-  person: string,
-  kithCampaignId: string
-): Promise<string | null> {
-  const row = await db
-    .prepare(
-      `select k.game_id from kith_links k join memberships m on m.game_id = k.game_id
-       where k.kith_campaign_id = ?1 and m.discord_id = ?2 and m.mediator = 1
-       order by k.linked_at, k.game_id limit 1`
-    )
-    .bind(kithCampaignId, person)
-    .first<{ game_id: string }>()
-  return row?.game_id ?? null
-}
-
 /** The Game id chosen for them and the Kith table, `fresh` unless one was chosen first; marked as at work now. */
 async function claimed(
   db: SharedDb,
@@ -196,15 +179,28 @@ export async function provision(
       .prepare(
         `select exists (select 1 from games where game_id = ?1) as made,
            exists (select 1 from memberships where game_id = ?1 and discord_id = ?2) as member,
-           exists (select 1 from kith_unlinked where game_id = ?1) as off`
+           exists (select 1 from kith_unlinked where game_id = ?1) as off,
+           exists (select 1 from kith_links where game_id = ?1 and kith_campaign_id = ?3) as here`
       )
-      .bind(chosen.game_id, person)
-      .first<{ made: number; member: number; off: number }>()
+      .bind(chosen.game_id, person, asked.kithCampaignId)
+      .first<{ made: number; member: number; off: number; here: number }>()
     // Theirs but taken off Kith.town since: Kith hears so, as `adopt` tells it.
     if (state?.made && state.member && state.off) throw new ProvisionRefusal(TAKEN_OFF)
-    // Made, linked and theirs: answered as it stands now, whatever they have done with it since.
-    if (state?.made && state.member && chosen.linked_at !== null)
-      return { gameId: chosen.game_id, url: gameUrl(chosen.game_id) }
+    // Made, linked and theirs: answered as it stands now, whatever they have done with it since,
+    // unless it isn't linked to this table any more and they linked another of theirs instead.
+    if (state?.made && state.member && chosen.linked_at !== null) {
+      const own = state.here ? null : await handLinked(deps.db, person, asked.kithCampaignId)
+      if (own === null) return { gameId: chosen.game_id, url: gameUrl(chosen.game_id) }
+      // That one stands for the table from now on (`gameFor`), whatever they do with either.
+      await deps.db
+        .prepare(
+          `update kith_provisions set game_id = ?4, linked_at = ?5
+           where discord_id = ?1 and kith_campaign_id = ?2 and game_id = ?3`
+        )
+        .bind(person, asked.kithCampaignId, chosen.game_id, own, now)
+        .run()
+      return { gameId: own, url: gameUrl(own) }
+    }
     // Made, but they left it: that one is not theirs any more, and a new one is made. The one
     // they left stays linked to the Kith table for those still in it: that link is theirs now.
     if (state?.made && !state.member) {
