@@ -43,11 +43,10 @@ import type { KithIntent } from './kith'
 import { answerKith, hideKith, kithCharacter, kithTable, linkKith, setUpAfter } from './kith'
 import * as kithAway from './kithAway'
 import { throughKith } from './kithChange'
-import { noteKithRemoval, seatOnKith } from './kithSeats'
+import { dismissed, invitedIn, noteCameIn } from './kithLeaves'
 import { kithStart, START_REFUSALS, startOnKith } from './kithStart'
 import { bindablePlaces, bindHere, bindPicked, launchAnswer } from './launchBinding'
 import type { Named } from './people'
-import { outwardName } from './people'
 import { bringBack } from './rejoin'
 import { act, findUnit, homeOf } from './unitHomes'
 
@@ -276,12 +275,12 @@ const CALLS = {
     a: { gameId: string; userId?: string },
     deps: CallDeps
   ) => {
-    const room = deps.game(a.gameId)
-    const answer = await room.dismiss(who.person, a.userId ?? who.person)
+    const answer = await dismissed(deps, who.person, {
+      gameId: a.gameId,
+      person: a.userId ?? who.person
+    })
     if (!answer.ok) throw new RoomRefusal(answer.refusal)
-    if (a.userId !== undefined && a.userId !== who.person)
-      await noteKithRemoval(deps.db, a.gameId, outwardName(deps.db, a.userId), true)
-    return republished(room, null)
+    return null
   },
   /**
    * Take an unused pre-generated Pilot, with its Mech, off the roster to the
@@ -356,16 +355,16 @@ const CALLS = {
     // they are not in, which deletion's forget passes over.
     await deps.account(who.person).joinedGame(gameId)
     const kind = await act(room, who.person, 'redeem', { code: a.code, profile })
+    const invited = deps.fromKith !== true
+    // Before the shared rows show them here, so Kith's late word of an earlier leaving finds it
+    // (`unseat`). Following the invite again counts too: they are back from now.
+    if (invited || kind === 'joined') await noteCameIn(deps.db, gameId, who.person, invited)
     // Back after a removal: what it took comes back too (r6 C7).
     if (kind === 'joined')
       await bringBack(room, deps.account(who.person), gameId, who.person, deps.newId)
     const done = await republished(room, { kind, gameId })
     await kithAway.broughtIn(deps, gameId)
-    if (deps.fromKith !== true) {
-      await noteKithRemoval(deps.db, gameId, who.discordId, false)
-      // A new player only: a member (the Mediator too) opening the link again sends nothing.
-      if (kind === 'joined') await seatOnKith(deps, gameId, who)
-    }
+    if (invited) await invitedIn(deps, gameId, who)
     return done
   },
 

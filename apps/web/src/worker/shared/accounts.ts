@@ -100,7 +100,10 @@ export async function exportedRows(
     seatAnswers,
     handOvers,
     kithLinks,
-    kithPicks
+    kithPicks,
+    joins,
+    leavings,
+    removals
   ] = await Promise.all([
     homebrewShelf(db).reportsBy(person),
     all<{ game_id: string; mediator: number }>(
@@ -174,8 +177,13 @@ export async function exportedRows(
       'select kith_campaign_id, game_id, adopted_at from kith_adoptions where discord_id = ?1 order by adopted_at',
       person
     ),
-    all<{ kith_campaign_id: string; game_id: string; answered_at: number }>(
-      'select kith_campaign_id, game_id, answered_at from kith_seat_asks where discord_id = ?1 order by answered_at',
+    all<{
+      kith_campaign_id: string
+      game_id: string
+      answered_at: number
+      refusal: string | null
+    }>(
+      'select kith_campaign_id, game_id, answered_at, refusal from kith_seat_asks where discord_id = ?1 order by answered_at',
       person
     ),
     all<{ kith_campaign_id: string | null; game_id: string; owed_at: number }>(
@@ -186,6 +194,18 @@ export async function exportedRows(
     all<{ kith_campaign_id: string; name: string; game_id: string; picked_at: number }>(
       'select kith_campaign_id, name, game_id, picked_at from kith_picks where discord_id = ?1 order by picked_at',
       person
+    ),
+    all<{ game_id: string; joined_at: number; invited_at: number | null }>(
+      'select game_id, joined_at, invited_at from kith_joins where person = ?1 order by joined_at',
+      person
+    ),
+    all<{ kith_campaign_id: string; game_id: string; removed: number; left_at: number }>(
+      'select kith_campaign_id, game_id, removed, left_at from kith_leaves where person = ?1 order by left_at',
+      person
+    ),
+    all<{ game_id: string; removed_at: number }>(
+      'select game_id, removed_at from kith_seat_removals where discord_id = ?1 order by removed_at',
+      discordId
     )
   ])
   const roleOf = new Map(roles.map(g => [g.game_id, g]))
@@ -261,8 +281,21 @@ export async function exportedRows(
     kithSeatAnswers: seatAnswers.map(k => ({
       kithTable: k.kith_campaign_id,
       gameId: k.game_id,
-      answeredAt: k.answered_at
+      answeredAt: k.answered_at,
+      refusal: k.refusal
     })),
+    kithJoins: joins.map(k => ({
+      gameId: k.game_id,
+      joinedAt: k.joined_at,
+      invitedAt: k.invited_at
+    })),
+    kithLeavings: leavings.map(k => ({
+      kithTable: k.kith_campaign_id,
+      gameId: k.game_id,
+      removed: k.removed === 1,
+      leftAt: k.left_at
+    })),
+    removals: removals.map(k => ({ gameId: k.game_id, removedAt: k.removed_at })),
     kithHandOvers: handOvers.map(k => ({
       kithTable: k.kith_campaign_id,
       gameId: k.game_id,

@@ -20,7 +20,8 @@ import type {
   ShownInput,
   SiteAccount,
   StoppedAnswer,
-  StoppedInput
+  StoppedInput,
+  UnseatInput
 } from 'kithtown/kith/worker'
 import { kithNames, kithSiteAnswer } from 'kithtown/kith/worker'
 import { d1Sql } from 'kithtown/worker/d1'
@@ -32,6 +33,7 @@ import type { CallDeps } from './shared/gameCalls'
 import type { closeIfAway } from './shared/kithAway'
 import { closeAllAway, shown } from './shared/kithAway'
 import { renamed } from './shared/kithChange'
+import { unseat } from './shared/kithLeaves'
 import type { Provisioned, SeatInput } from './shared/kithSite'
 import { adopt, personHere, provision, seat, seated } from './shared/kithSite'
 import { stopHeard, stopLinked } from './shared/stopSign'
@@ -90,6 +92,11 @@ export class KithSite
    */
   seat(input: SeatInput): Promise<KithSiteAnswer> {
     return kithSiteAnswer(this.ctx.props, 'seat', () => seat(input, depsOf(this.env)))
+  }
+
+  /** Take a player who came off the Kith table off the Game here linked to it (`shared/kithLeaves.ts`). */
+  unseat(input: UnseatInput): Promise<Answer<object>> {
+    return kithSiteAnswer(this.ctx.props, 'unseat', () => unseat(input, depsOf(this.env)))
   }
 
   /**

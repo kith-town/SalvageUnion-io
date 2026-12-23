@@ -63,6 +63,11 @@ const GAME_ACTS = {
   },
   read: (c: ActContext) => c.room.roster.read(c.actor, c.at),
   members: (c: ActContext) => c.room.roster.members(c.actor),
+  /** The caller's own place here, or null: the room's word, which the shared rows trail. */
+  membership: (c: ActContext): { mediator: boolean; joinedAt: number } | null => {
+    const member = c.room.store.member(c.actor)
+    return member && { mediator: member.mediator, joinedAt: member.joinedAt }
+  },
   setMediator: (c: ActContext, a: { userId: string; mediator: boolean }) => {
     // Notes written before they had authors stay with whoever runs the table now.
     c.room.plan.settle(c.at)
@@ -319,6 +324,7 @@ export type GameActResult<N extends GameActName> = ReturnType<Act<N>>
 export const GAME_READ_ACTS: ReadonlySet<GameActName> = new Set<GameActName>([
   'read',
   'members',
+  'membership',
   'returning',
   'inviteCode',
   'units',

@@ -302,7 +302,9 @@ describe('the account’s routes', () => {
     ])
     expect(mine.kithHandOvers).toEqual([{ kithTable: 'kith-1', gameId: 'g-1', askedAt: 8 }])
     expect(mine.games).toEqual([{ gameId: 'g-1', mediator: true, kithTable: 'kith-1' }])
-    expect(mine.kithSeatAnswers).toEqual([{ kithTable: 'kith-1', gameId: 'g-1', answeredAt: 8 }])
+    expect(mine.kithSeatAnswers).toEqual([
+      { kithTable: 'kith-1', gameId: 'g-1', answeredAt: 8, refusal: null }
+    ])
     expect(mine.homebrew).toEqual([
       { appId: 'hb-d-1', chassis: 'c', name: 'Lark', madeBy: 'rosa', sharedAt: 5, body: { a: 1 } }
     ])

@@ -310,9 +310,9 @@ export const playGamesCopy = messages({
   noPilotYet: 'No Pilot yet',
   mediatorAddsTheCrawler: 'No Union Crawler yet: your Mediator adds it.',
   waitingForAPlayer: 'Waiting for a player',
-  removedFromGame: 'You were removed from {game}',
+  removedFromGame: 'You are no longer in {game}',
   removedFromGameBody:
-    'What you brought to it is back in your Training Bay. A Pilot the Campaign came with stays with it, and is yours again if you rejoin while it is free.',
+    'You left it on Kith.town, or its Mediator removed you. What you brought to it is back in your Training Bay. A Pilot the Campaign came with stays with it; if you were removed, it is yours again if you rejoin while it is free.',
   kitIsTheMediators:
     'NPCs and encounters for a table you run. Design an NPC now and it is kept here; start a Campaign as its Mediator to prepare encounters.',
   sessionEnded: 'The group session has ended.',
