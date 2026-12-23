@@ -216,6 +216,27 @@ describe('Sign in with Kith', () => {
     expect(kith.searchParams.get('sign-in')).toBe('here')
   })
 
+  it('signed out here, asks nothing of Kith.town’s own session: another account can be chosen', async () => {
+    const d = deps()
+    const out = await answer(post(AUTH_PATHS.signOut, undefined, { cookie: await signedUp(d) }), d)
+    const cookie = out.headers
+      .getSetCookie()
+      .map(c => c.split(';')[0] ?? '')
+      .filter(c => !c.endsWith('='))
+      .join('; ')
+    const go = async (query: string) =>
+      (
+        await answer(
+          new Request(`${ORIGIN}${AUTH_PATHS.handOff}?from=kith${query}&to=%2Fbuild%2F`, {
+            headers: { cookie }
+          }),
+          d
+        )
+      ).headers.get('location')
+    expect(await go('&sign-in=1')).toBe('/sign-in/?to=%2Fbuild%2F')
+    expect(await go('')).toBe('/build/')
+  })
+
   it('gives no passes: Kith is the only site that does', async () => {
     const res = await answer(
       new Request(

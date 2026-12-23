@@ -41,10 +41,6 @@
   # avatars and the Ko-fi button. A player's photo is served from 'self'
   # (/__photos), never from the url its body stored.
   #
-  # Kith.town in connect-src: signing out asks whether it is up before going
-  # there (src/lib/auth/leavingKith.ts). Staging's is beside it because one
-  # file serves both builds.
-  #
   # default-src does not stand in for base-uri or form-action: without them
   # an injected <base> repoints every relative script, and a form may post
   # anywhere. The site's forms are its own search and script-handled ones.
@@ -57,7 +53,7 @@
   # service worker's register('/sw.js') passes through the page's default
   # policy (src/lib/trustedTypes.ts), which lets only that URL through.
   Content-Security-Policy-Report-Only: require-trusted-types-for 'script'
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://storage.ko-fi.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://assets.salvageunion.io https://cdn.discordapp.com https://storage.ko-fi.com; font-src 'self'; connect-src 'self' https://kith.town https://staging.kith.town https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self';
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://storage.ko-fi.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://assets.salvageunion.io https://cdn.discordapp.com https://storage.ko-fi.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self';
 
 # The production Worker's own workers.dev address serves the same pages as
 # salvageunion.io (it stays on for the smoke check). Its canonicals already name

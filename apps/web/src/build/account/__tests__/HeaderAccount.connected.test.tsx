@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterAll, afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 
@@ -86,7 +86,20 @@ async function choose(menu: HTMLElement, name: string): Promise<void> {
   })
 }
 
+/** Where the page was sent, as a page of its own: nothing of the last player's stays in memory. */
+let left: string[] = []
+let assign: ReturnType<typeof spyOn> | null = null
+beforeEach(() => {
+  left = []
+  assign = spyOn(window.location, 'assign').mockImplementation((to: string | URL) => {
+    left.push(String(to))
+  })
+})
 afterEach(() => {
+  // A sign-out's page left, as going off to the next one does.
+  window.dispatchEvent(new Event('pagehide'))
+  document.body.inert = false
+  assign?.mockRestore()
   authed = true
   setOnline(true)
   signIn.mockClear()
@@ -179,8 +192,10 @@ describe('signed in and connected', () => {
 
     const menu = await openMenu(screen.getByRole('button', { name: 'Account menu for Beefcake' }))
     await choose(menu, 'Sign out')
-    await waitFor(() => expect(serverMocks.navigations).toEqual([{ to: '/' }]))
+    await waitFor(() => expect(left).toEqual(['/build/']))
     expect(signOut).toHaveBeenCalledTimes(1)
+    // Nothing more is typed into the page they are leaving.
+    expect(document.body.inert).toBe(true)
   })
 
   test('the account slot carries no Campaigns control: Campaigns is a tab', () => {
@@ -222,7 +237,7 @@ describe('signed in but offline', () => {
 
     const menu = await openMenu(screen.getByRole('button', { name: 'Account menu for Beefcake' }))
     await choose(menu, 'Sign out')
-    await waitFor(() => expect(serverMocks.navigations).toEqual([{ to: '/' }]))
+    await waitFor(() => expect(left).toEqual(['/build/']))
     expect(signOut).toHaveBeenCalledTimes(1)
   })
 

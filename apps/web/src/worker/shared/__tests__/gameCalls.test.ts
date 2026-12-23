@@ -2029,13 +2029,13 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
       await w.leave()
       expect(w.told).toEqual([
         { path: 'seat', body: { invited: true } },
-        { path: 'leave', body: {} }
+        { path: 'leave', body: { leftAt: expect.any(Number) } }
       ])
       await w.join()
       await w.remove()
       expect(w.told.slice(2)).toEqual([
         { path: 'seat', body: { invited: true } },
-        { path: 'leave', body: { removed: true } }
+        { path: 'leave', body: { removed: true, leftAt: expect.any(Number) } }
       ])
       expect(await w.waiting()).toEqual([])
     })
@@ -2050,7 +2050,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
       expect(await w.here()).toBe(false)
       w.kith.status = 200
       await tellLeavings(w.deps)
-      expect(w.told.at(-1)).toEqual({ path: 'leave', body: {} })
+      expect(w.told.at(-1)).toEqual({ path: 'leave', body: { leftAt: expect.any(Number) } })
       expect(await w.waiting()).toEqual([])
     })
 
@@ -2078,8 +2078,8 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
       w.told.length = 0
       await tellLeavings(w.deps)
       expect(w.told).toEqual([
-        { path: 'leave', body: { removed: true } },
-        { path: 'leave', body: {} }
+        { path: 'leave', body: { removed: true, leftAt: expect.any(Number) } },
+        { path: 'leave', body: { leftAt: expect.any(Number) } }
       ])
       expect(await w.waiting()).toEqual([])
     })
@@ -2090,7 +2090,9 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
       w.kith.status = 403
       w.told.length = 0
       await w.remove()
-      expect(w.told).toEqual([{ path: 'leave', body: { removed: true } }])
+      expect(w.told).toEqual([
+        { path: 'leave', body: { removed: true, leftAt: expect.any(Number) } }
+      ])
       expect(await w.waiting()).toEqual([])
     })
 
@@ -2192,7 +2194,7 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
       }
       await tellLeavings(w.deps)
       expect(stillListed).toBe(false)
-      expect(w.told.at(-1)).toEqual({ path: 'leave', body: {} })
+      expect(w.told.at(-1)).toEqual({ path: 'leave', body: { leftAt: expect.any(Number) } })
     })
 
     test('a leaving cut off midway is told to nobody', async () => {

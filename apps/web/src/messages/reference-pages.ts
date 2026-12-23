@@ -384,7 +384,7 @@ export const pagesCopy = messages({
   sitePrivacyAccountKeeps:
     'Your account keeps your Discord user ID, name, avatar and the email address Discord gives us, when you have them. When you sign in with Kith, it also keeps your Kith.town account ID, so the two stay tied, and takes your name and avatar from Kith.town. The name and avatar are refreshed each time you sign in.',
   sitePrivacySession:
-    'Signing in sets one session cookie, which keeps you signed in for 30 days and is renewed while you keep using the site. We store only a hash of it.',
+    'Signing in sets one session cookie, which keeps you signed in for 30 days and is renewed while you keep using the site. We store only a hash of it. Signing out leaves one that says only that someone signed out here, so the next Sign in asks who it is. It goes at the next sign-in.',
   whatWeStore: 'What we store',
   sitePrivacySheetsLabel: 'Sheets:',
   sitePrivacySheets:

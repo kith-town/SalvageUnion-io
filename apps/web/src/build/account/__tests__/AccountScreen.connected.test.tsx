@@ -89,6 +89,9 @@ function setOnline(value: boolean): void {
 }
 
 afterEach(() => {
+  // A sign-out's page left, as going off to the next one does.
+  window.dispatchEvent(new Event('pagehide'))
+  document.body.inert = false
   authed = true
   deletionFailure = null
   exportFailure = null

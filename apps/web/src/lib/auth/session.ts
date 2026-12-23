@@ -225,6 +225,23 @@ export async function signOut(signal: AbortSignal): Promise<void> {
 }
 
 /**
+ * Sign out pressed once the session had lapsed: the Worker still notes it on this
+ * browser, so the next Sign in asks who it is rather than taking Kith.town's word.
+ * Not a sign-out to this page (`endedOnPurpose`): edits waiting stay. False when it
+ * could not.
+ */
+export async function noteSignOut(): Promise<boolean> {
+  return await fetch(AUTH_PATHS.signOut, {
+    method: 'POST',
+    credentials: 'same-origin',
+    signal: AbortSignal.timeout(5_000)
+  }).then(
+    res => res.ok,
+    () => false
+  )
+}
+
+/**
  * Deletes the account through the Worker, which ends every session with it.
  * A refusal throws its words, so `useServerAction` says them.
  */

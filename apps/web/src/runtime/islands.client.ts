@@ -57,24 +57,26 @@ markLastGame(document, readLastGame(browserStorage()), gameId =>
   appPath(`/campaigns/${encodeURIComponent(gameId)}`)
 )
 
-// A sign-in that did not finish and came back to this page: its one notice,
-// in a toaster drawn for it (`signInNoticeDoor.ts`, a chunk only that page loads).
-// The mark is `SIGN_IN_FAILED` (lib/auth/signInMark.ts), spelled out so no module rides every page for it.
-if (document.cookie.includes('su_sign_in=failed')) {
-  void import('./signInNoticeDoor').then(m => m.drawSignInNotice()).catch(() => undefined)
+/** Something the last page had no time to say as a player signed out (`signOutNotice.ts`'s key). */
+function signOutNoticeOwed(): boolean {
+  try {
+    return sessionStorage.getItem('su:sign-out-notice') !== null
+  } catch {
+    // No storage: nothing was marked.
+    return false
+  }
 }
 
-// Signed out here, but perhaps not on Kith.town: said the same way. On `pageshow`, as Back may
-// bring this page without loading it. The key is `signOutNotice.ts`'s, spelled out likewise.
+// A sign-in that did not finish and came back to this page, or a sign-out with something
+// still to say: its one notice, in a toaster drawn for it (`signInNoticeDoor.ts`, a chunk only
+// that page loads). The marks are `SIGN_IN_FAILED` (lib/auth/signInMark.ts) and
+// `signOutNotice.ts`'s, spelled out so no module rides every page for them.
+const drawNotice = () =>
+  void import('./signInNoticeDoor').then(m => m.drawSignInNotice()).catch(() => undefined)
+if (document.cookie.includes('su_sign_in=failed') || signOutNoticeOwed()) drawNotice()
+// Back may bring this page as it was, without running it again.
 window.addEventListener('pageshow', event => {
-  try {
-    if (sessionStorage.getItem('su:sign-out-notice') === null) return
-  } catch {
-    return
-  }
-  void import('./signInNoticeDoor')
-    .then(m => m.drawSignInNotice(event.persisted))
-    .catch(() => undefined)
+  if (event.persisted && signOutNoticeOwed()) drawNotice()
 })
 
 // A contentful Mini's chips that do not fit beside its name go to its body's first row (C2b); an island's fit from `Mini`.

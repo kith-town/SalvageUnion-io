@@ -1,18 +1,19 @@
 import { useNavigate } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Text } from '../../components/index'
 import { returnTo } from '../../lib/account/returnTo'
 import { clearAccountHint } from '../../lib/accountHint'
-import { leavingKith } from '../../lib/auth/leavingKith'
-import { signIn } from '../../lib/auth/session'
-import { forgetSignOutPress, signOutPressed } from '../../lib/auth/signOutPress'
+import { noteSignOut, signIn } from '../../lib/auth/session'
 import { localStore } from '../../lib/safeLocalStorage'
 import { buildAccountCopy } from '../../messages/build-account'
 import { useSync } from '../../replica/syncContext'
-import { owedSignOutNotice } from '../../runtime/signOutNotice'
-import { goByKith } from './goByKith.model'
-import { pathOf, useSignOut } from './useSignOut'
+import {
+  owedSignOutNotice,
+  saySignOutNotice,
+  unmarkSignOutNotice
+} from '../../runtime/signOutNotice'
+import { useSignOut } from './useSignOut'
 
 /**
  * The two doors the SRD's Union bar opens into the app. The SRD has no
@@ -58,10 +59,7 @@ export function SignInHandoff() {
 export function SignOutHandoff({ to }: { to?: string }) {
   const { status } = useSync()
   const page = returnTo(to, window.location.href)
-  // Another site's link ends nothing on Kith.town. A notice still owed is of a press here
-  // too, whose trip there a reload cut short.
-  const [pressedHere] = useState(() => signOutPressed() || owedSignOutNotice() !== undefined)
-  const signOut = useSignOut({ back: page, kithToo: pressedHere })
+  const signOut = useSignOut({ back: page })
   const navigate = useNavigate()
   const started = useRef(false)
 
@@ -72,20 +70,25 @@ export function SignOutHandoff({ to }: { to?: string }) {
     started.current = true
     if (status === 'signedOut') {
       // The session lapsed before the press: only the bar's name is left to
-      // clear. Edits still waiting stay for the next sign-in (`ReplicaSync`).
+      // clear, and the press to note. Edits still waiting stay for the next sign-in (`ReplicaSync`).
       clearAccountHint(localStore())
-      // Kith.town's own session may well stand, and would sign them straight back in.
-      const leaveKith = pressedHere ? leavingKith() : null
-      if (leaveKith === null) window.location.replace(page)
-      else
-        void goByKith(leaveKith, pathOf(page), { replace: true }).then(going => {
-          if (!going) void navigate({ to: '/', replace: true })
-        })
+      void noteSignOut().then(noted => {
+        if (noted) {
+          // That an earlier press was not noted is no longer so.
+          if (owedSignOutNotice() === 'signOutNotNoted') unmarkSignOutNotice()
+          window.location.replace(page)
+          return
+        }
+        // The page passed through has nothing to say it on.
+        void navigate({ to: '/', replace: true })
+        // Work still in this browser, owed from a sign-out a reload cut short, matters more.
+        saySignOutNotice(owedSignOutNotice() ?? 'signOutNotNoted')
+      })
       return
     }
-    // It goes on from here itself; staying signed in takes the press back.
-    void signOut().then(forgetSignOutPress)
-  }, [status, signOut, page, pressedHere, navigate])
+    // It goes on from here itself.
+    void signOut()
+  }, [status, signOut, page, navigate])
 
   return <Handoff>{buildAccountCopy('signingOut')}</Handoff>
 }

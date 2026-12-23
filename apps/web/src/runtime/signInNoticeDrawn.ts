@@ -1,6 +1,6 @@
 /**
  * signInNoticeDrawn — a reference page's notice of a sign-in that did not
- * finish, or of a sign-out Kith.town didn't hear (`signOutNotice.ts`). Such a page has a toaster only where an island toasts, so this
+ * finish, or of what a player who signed out must still read (`signOutNotice.ts`). Such a page has a toaster only where an island toasts, so this
  * mounts a `ToasterMount` for the notice. A chunk only a page carrying the mark loads.
  */
 
@@ -11,13 +11,13 @@ import { saySignInNotice } from './signInNotice'
 import { saySignOutNoticeAgain } from './signOutNotice'
 
 /** Mounts a toaster (its region) and says the notice owed; the answer unmounts it (a test's use). */
-export function drawSignInNotice(doc: Document = document, restored = false): () => void {
+export function drawSignInNotice(doc: Document = document): () => void {
   // The toast region is fixed, so its host's place in the page does not show.
   const host = doc.body.appendChild(doc.createElement('div'))
   const root = createRoot(host)
   root.render(createElement(ToasterMount))
   saySignInNotice(doc)
-  saySignOutNoticeAgain(restored)
+  saySignOutNoticeAgain()
   return () => {
     root.unmount()
     host.remove()
