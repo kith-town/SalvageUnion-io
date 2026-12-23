@@ -87,7 +87,7 @@ describe('Sheet — one unit, no links', () => {
 
   test("Edit steps a crawler's Tech Level by its name", () => {
     renderSheet('crawler')
-    expect(screen.getByText('TL').closest('.su-sheet-who__marks')).toBeTruthy()
+    expect(screen.getByText('TL').closest('.su-split-who__marks')).toBeTruthy()
   })
 })
 
@@ -106,7 +106,7 @@ describe('Sheet — a mech band', () => {
         softLinkStore={makeSoftLinkStoreMock([])}
       />
     )
-    const marks = document.querySelector<HTMLElement>('.su-sheet-who__marks')
+    const marks = document.querySelector<HTMLElement>('.su-split-who__marks')
     expect(within(marks as HTMLElement).getByText('TL')).toBeTruthy()
     expect(within(marks as HTMLElement).queryByText('Scrap')).toBeNull()
     expect(within(marks as HTMLElement).queryByText('SV')).toBeNull()

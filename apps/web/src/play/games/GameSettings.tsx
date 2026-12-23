@@ -87,7 +87,8 @@ export function LeaveGameDialog({
   self,
   held,
   onClose,
-  onLeft
+  onLeft,
+  onLinkReset
 }: {
   gameId: string
   gameName: string
@@ -99,6 +100,8 @@ export function LeaveGameDialog({
   onClose: () => void
   /** After the viewer has left: this Game is no longer theirs to see. */
   onLeft: () => void
+  /** The invite link was reset with the removal: whatever shows it reads it again. */
+  onLinkReset?: (() => void) | undefined
 }) {
   const remove = useGamesCall('games.removeMember', { gameId })
   const reset = useGamesCall('invites.reset')
@@ -181,9 +184,10 @@ export function LeaveGameDialog({
           })
           return
         }
-        // The member is gone either way: a reset that fails says so, and New link is on the Crew tab.
+        // The member is gone either way: a reset that fails says so, and New link is under Invite link.
         try {
           await reset({ gameId })
+          onLinkReset?.()
           toast.success(playGamesCopy('removedAndReset', { name: member.name, game: gameName }), {
             id: 'member-removed'
           })

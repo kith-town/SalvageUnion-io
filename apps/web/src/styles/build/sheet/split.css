@@ -4,34 +4,11 @@
  * a side half, the name on it, everything marked on it in cream boxes, and the
  * open page beside it is white paper. On a phone, or where the sheet has little
  * room (`stacked`: Play's pane), the halves stack and the tabs stand between
- * them. Paper is not split. `sheet.css` imports it, after the sheet's own rules.
+ * them. Paper is not split. What every split page shares is `../split.css`; this is
+ * the sheet's own. `sheet.css` imports it, after the sheet's own rules.
  */
 
 @media screen {
-  .su-kit-sheet[halves] {
-    --st-side: calc(var(--su-page-gutter-inline) + 20rem + var(--space-28));
-    --st-side-padding: var(--space-8) var(--su-page-gutter-inline) var(--space-20);
-    /* What stands in a box is on cream, whichever look is on. */
-    --st-side-ground: var(--color-wk-bg);
-    --st-side-raised: var(--color-surface);
-    --st-side-sunken: var(--color-desk);
-    --st-side-line: var(--color-ink-20);
-    --st-side-line-strong: var(--color-ink-40);
-    --st-side-ink: var(--color-ink);
-    --st-side-ink-muted: var(--color-ink-2);
-    --st-side-ink-subtle: var(--color-wk-muted);
-    --st-side-focus: var(--color-ink);
-    --st-side-brand: var(--color-ink);
-    --st-side-on-brand: var(--color-surface);
-    --st-side-accent: var(--color-ink);
-    --st-side-danger: var(--color-bad-ink);
-    --st-side-on-danger: var(--color-paper);
-    --st-side-success: var(--color-status-ok);
-    --st-side-warning: var(--color-status-warn);
-    --st-side-scheme: inherit;
-    --st-side-top: var(--space-16);
-  }
-
   /* One paint: the header and the side half under it, up behind the area rail. */
   .su-kit-sheet[halves]::part(sheet) {
     background-color: var(--tone-band);
@@ -60,32 +37,6 @@
   .su-kit-sheet[halves]::part(pages),
   .su-kit-sheet[halves]::part(actions) {
     margin-block-start: 0;
-  }
-
-  /* The name on the colour, with no cut-out: the band paints nothing here. */
-  .su-kit-sheet[halves] > .su-sheet-head > .su-chapter-band.su-chapter-band {
-    background-color: transparent;
-    clip-path: none;
-    margin-top: 0;
-    overflow: visible;
-    padding-top: 0;
-  }
-
-  .su-kit-sheet[halves]
-    .su-chapter-band[data-on-band]
-    .su-chapter-band__title.su-chapter-band__title {
-    background: none;
-    border: 0;
-    line-height: 1;
-    overflow-wrap: anywhere;
-    padding: var(--space-12) 0 var(--space-8);
-    text-wrap: balance;
-  }
-
-  .su-kit-sheet[halves]
-    .su-chapter-band[data-on-band]
-    .su-chapter-band__title.su-chapter-band__title::before {
-    content: none;
   }
 
   /* A pilot's long real name wraps in the side half, as the callsign does. */
@@ -150,33 +101,6 @@
     grid-column: 1 / -1;
   }
 
-  .su-sheet-who {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    margin: 0;
-  }
-
-  .su-sheet-who__fact > dt {
-    font-family: var(--font-cond);
-    font-size: var(--text-chip);
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.2;
-  }
-
-  .su-sheet-who__fact > dd {
-    font-size: var(--text-lede);
-    font-weight: var(--font-weight-bold);
-    line-height: 1.3;
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .su-sheet-who__fact .su-inline-ref.su-inline-ref {
-    border-color: currentcolor;
-    color: inherit;
-  }
-
   /* The boxes. */
   .su-kit-sheet[halves] .su-mast :is(.su-strip__vitals, .su-strip__cells) {
     border: 0;
@@ -222,53 +146,33 @@
     background-color: transparent;
   }
 
-  /* ── The tabs over the page, the open one its paper ── */
-  .su-kit-sheet[halves] .su-sheet-tabs {
-    background: none;
-    border-block-end: 0;
-    overflow-x: auto;
-    padding-block-start: var(--space-8);
-    scrollbar-width: none;
-  }
-
-  .su-kit-sheet[halves] .su-sheet-tabs .su-sheet-tab {
-    background-color: color-mix(in srgb, var(--color-surface) 82%, var(--tone-band));
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }
-
-  .su-kit-sheet[halves] .su-sheet-tabs .su-sheet-tab[aria-current] {
-    background-color: var(--color-surface);
-  }
-
-  .su-kit-sheet[halves] .su-sheet-tabs .su-sheet-tab[aria-current]::after {
-    content: none;
-  }
-
   /* ── Side by side ── */
+  /* With little to spare, the acts take a line over the tabs. */
+  @media (60rem <= width < 78rem) {
+    /* design-tokens-ignore(raw-breakpoint): under it the tabs and the acts do not fit one line */
+    .su-kit-sheet[halves]:not([stacked])::part(actions) {
+      align-self: start;
+      grid-area: 1 / 2 / auto / -1;
+      justify-self: end;
+      position: relative;
+      z-index: 1;
+    }
+
+    .su-kit-sheet[halves]:not([stacked]):has(> [slot='actions'])::part(pages) {
+      grid-area: 1 / 2 / auto / -1;
+      padding-block-start: calc(var(--size-compact) + var(--space-8));
+    }
+  }
+
   /* The kit's st-sheet sets its halves side by side here. */
   @media (width >= 60rem) {
     /* design-tokens-ignore(raw-breakpoint): where the kit's st-sheet sets its halves side by side */
-    .su-kit-sheet[halves]:not([stacked]) {
-      --st-side-padding: var(--space-8) var(--space-28) var(--space-32) var(--su-page-gutter-inline);
-    }
-
     .su-kit-sheet[halves]:not([stacked])::part(pages) {
       padding-inline-start: 0;
     }
 
-    .su-kit-sheet[halves]:not([stacked]) .su-sheet-tabs {
-      padding-inline: var(--space-28) 0;
-    }
-
     .su-kit-sheet[halves]:not([stacked])::part(actions) {
       padding-inline-start: var(--space-16);
-    }
-
-    .su-kit-sheet[halves]:not([stacked])
-      > .su-sheet-head
-      .su-chapter-band__row.su-chapter-band__row {
-      padding-inline: var(--su-page-gutter-inline) var(--space-28);
     }
 
     .su-kit-sheet[halves]:not([stacked]) .su-sheet-live-body {
