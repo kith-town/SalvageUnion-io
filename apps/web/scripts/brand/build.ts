@@ -7,19 +7,19 @@
  * the reference site's favicon set and `favicon.ico`, the app's favicon and PWA icons, and the
  * Discord bot's profile icon. It lives in the reference site because the reference site owns sharp.
  *
- * It also screenshots the profile banners (`banner.ts`): Discord's and the Ko-fi
- * cover, `apps/discord-bot/brand/{banner,kofi-cover}.png`.
+ * It also screenshots the Ko-fi cover (`banner.ts`), `apps/discord-bot/brand/kofi-cover.png`.
  *
  * `bun run brand:discord` (this file with `--upload-discord`) also sets the
- * bot's app icon, user avatar and profile banner through the Discord API. The bot token is
+ * bot's app icon, user avatar and profile banner through the Discord API. It draws the
+ * banner then, to `apps/discord-bot/brand/banner.png`, which is gitignored: it carries
+ * the book's art, fetched from the site's asset host. The bot token is
  * `DISCORD_TOKEN` when set, else read from 1Password with the `op` CLI at
  * `DISCORD_TOKEN_REF`, the reference `apps/discord-bot/.env.example` uses.
  * Without the flag nothing leaves the machine.
  *
- * The profile slots: Discord's banner `banner.png` (680 × 240, 17:6; the title
- * sits right because the avatar covers the bottom left), the app icon and
+ * The profile slots: Discord's banner `banner.png` (680 × 240 at 2x), the app icon and
  * avatar `icon.png` (1024², also Ko-fi's avatar) and Ko-fi's cover
- * `kofi-cover.png` (1500 × 500, centred because Ko-fi crops a phone's sides).
+ * `kofi-cover.png` (1500 × 500).
  *
  * Not covered: the default link preview (`og-image.png`) carries no mark, and
  * Ko-fi has no API, so its avatar (`icon.png`) and cover go up by hand.
@@ -28,7 +28,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { launchBrowser } from 'gates/lib/chromium'
 import sharp from 'sharp'
-import { BANNERS, bannerHtml } from './banner'
+import { DISCORD_BANNER, discordBannerHtml, KOFI_COVER, kofiCoverHtml } from './banner'
 import { ICO_FILE, ICO_SIZES, PNG_FILES, SVG_FILES } from './files'
 import { iconSvg } from './icon'
 
@@ -67,24 +67,25 @@ function ico(images: readonly { size: number; data: Buffer }[]): Buffer {
   return Buffer.concat([header, ...entries, ...images.map(i => i.data)])
 }
 
-/** Screenshots each banner page at its exact size; the wordmark needs a browser's text. */
-async function banners(): Promise<Map<string, Buffer>> {
+/** Screenshots a banner page at its exact size, once its art and fonts are in. */
+async function shoot(
+  html: string,
+  { width, height }: { width: number; height: number },
+  deviceScaleFactor = 1
+): Promise<Buffer> {
   const browser = await launchBrowser()
-  const out = new Map<string, Buffer>()
-  for (const [path, layout] of Object.entries(BANNERS)) {
-    const page = await browser.newPage({ viewport: { width: layout.width, height: layout.height } })
-    await page.setContent(bannerHtml(layout))
-    await page.evaluate(() => document.fonts.ready)
-    out.set(
-      path,
-      await sharp(await page.screenshot())
-        .png({ palette: true, compressionLevel: 9 })
-        .toBuffer()
-    )
-    await page.close()
+  try {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor })
+    await page.setContent(html)
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      // Rejects when the art did not load, so a banner without it is never sent.
+      await Promise.all([...document.images].map(image => image.decode()))
+    })
+    return await page.screenshot()
+  } finally {
+    await browser.close()
   }
-  await browser.close()
-  return out
 }
 
 function write(path: string, data: string | Buffer) {
@@ -146,11 +147,12 @@ async function main() {
     ICO_SIZES.map(async size => ({ size, data: await png(plain, size) }))
   )
   write(ICO_FILE, ico(images))
-  const rendered = await banners()
-  for (const [path, data] of rendered) write(path, data)
-  const discordBanner = rendered.get('apps/discord-bot/brand/banner.png')
-  if (process.argv.includes('--upload-discord') && discordIcon && discordBanner) {
-    await uploadDiscord(discordIcon, discordBanner)
+  const cover = await shoot(kofiCoverHtml(), KOFI_COVER)
+  write(KOFI_COVER.path, await sharp(cover).png({ palette: true, compressionLevel: 9 }).toBuffer())
+  if (process.argv.includes('--upload-discord') && discordIcon) {
+    const banner = await shoot(discordBannerHtml(), DISCORD_BANNER, 2)
+    write(DISCORD_BANNER.path, banner)
+    await uploadDiscord(discordIcon, banner)
   }
 }
 

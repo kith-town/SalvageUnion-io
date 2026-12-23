@@ -97,3 +97,6 @@ apps/web/src/.routeTree.gen.*.ts
 
 # Astro (ADR-065 spike): its generated types and its build
 apps/web/.astro/
+
+# The Discord bot's banner (`bun run brand:discord`): it carries the book's art, which is never in git
+/apps/discord-bot/brand/banner.png
