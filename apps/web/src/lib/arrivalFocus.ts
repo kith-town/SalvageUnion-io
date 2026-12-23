@@ -73,9 +73,16 @@ function focusPlaced(doc: Document): boolean {
 type Navigations = {
   subscribe(
     event: 'onBeforeNavigate' | 'onResolved',
-    listener: (event: { fromLocation?: { pathname: string }; pathChanged: boolean }) => void
+    listener: (event: {
+      fromLocation?: { pathname: string }
+      toLocation: { pathname: string }
+      pathChanged: boolean
+    }) => void
   ): () => void
 }
+
+/** A path without its last slash: the router drops it from the address a page was opened at. */
+const unslashed = (path: string) => path.replace(/\/$/, '')
 
 /** The one polite region an arrival is said in, made on first use. */
 function liveRegion(doc: Document): HTMLElement {
@@ -109,7 +116,9 @@ export function announceArrivals(
   })
   const stopResolved = router.subscribe('onResolved', event => {
     // The first load is the browser's own, and a query or hash change stays on the page.
-    if (event.fromLocation === undefined || !event.pathChanged) return
+    const { fromLocation, toLocation, pathChanged } = event
+    if (fromLocation === undefined || !pathChanged) return
+    if (unslashed(fromLocation.pathname) === unslashed(toLocation.pathname)) return
     arrival += 1
     const mine = arrival
     let frames = 0

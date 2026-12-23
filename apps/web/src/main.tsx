@@ -128,8 +128,30 @@ const whenIdle = (run: () => void): void => {
 // Each new page of a client-side navigation is said, and its heading focused.
 announceArrivals(router)
 
+// How long a page change keeps the page it leaves before the next one's wait
+// shows, and how long that then stays: the router's own.
+const { defaultPendingMs, defaultPendingMinMs } = router.options
+const pageChangeWaits = { defaultPendingMs, defaultPendingMinMs }
+
+/**
+ * Opening a document, the shell's own band stands (`astro/build/loadingBands.tsx`)
+ * until the app can draw the page, or for this long: the router mounts nothing
+ * before a page is ready or its wait is due, and a sheet's loader waits on the
+ * session, which connects only once the app is mounted. The wait it then shows
+ * wears the same band, so it needs no stay of its own.
+ */
+const FIRST_PAGE_MS = 150
+const firstPage = async (): Promise<void> => {
+  Object.assign(router.options, { defaultPendingMs: FIRST_PAGE_MS, defaultPendingMinMs: 0 })
+  await Promise.race([
+    router.load(),
+    new Promise<void>(resolve => setTimeout(resolve, FIRST_PAGE_MS))
+  ])
+}
+
 const stopWaiting = router.subscribe('onResolved', () => {
   stopWaiting()
+  Object.assign(router.options, pageChangeWaits)
   void firstRender.then(() => whenIdle(() => void preloadGameData('all', 'full')))
 })
 
@@ -138,6 +160,10 @@ if (activityLaunch === null && document.documentElement.hasAttribute(SIGNED_OUT_
     preloadGameData(firstPaintSchemas(window.location.pathname), 'full'),
     router.load()
   ]).then(() => renderApp(rootEl))
+} else if (activityLaunch === null) {
+  firstRender = firstPage()
+    .catch(() => undefined)
+    .then(() => renderApp(rootEl))
 } else {
   renderApp(rootEl)
 }
