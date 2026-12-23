@@ -134,6 +134,16 @@
   }
 }
 
+/* Too narrow for two names on a line ("Roughhou / se"): one up, in order. */
+@container not (width >= 19rem) {
+  /* design-tokens-ignore(raw-breakpoint): the names' own fit, under a phone's width */
+  .su-roll__stack-list {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+}
+
 @media (width >= 64rem) {
   /*
    * A long or wordy page table (`split`) sets its halves side by side: the

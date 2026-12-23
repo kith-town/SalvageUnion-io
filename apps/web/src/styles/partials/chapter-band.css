@@ -55,6 +55,18 @@
   padding: var(--space-8) var(--space-12) 0;
 }
 
+/* A long word fits the line rather than break ("ENDOSKELETO / N"):
+   `--su-title-word` is its width in em (`ChapterBand`), and the rest of the
+   line is the gutters, the notch's padding and the lead numeral. Past the
+   smallest size (a player's own 40-letter name) the word breaks after all. */
+.su-chapter-band__title[data-long-word] {
+  font-size: clamp(
+    var(--text-title),
+    calc((100vw - 7rem) / var(--su-title-word)),
+    var(--text-hero)
+  );
+}
+
 /* Beside controls, or as the chips' fill name, the title holds its line's
    left; they keep the right. */
 .su-chapter-band__title[data-beside] {
@@ -118,6 +130,15 @@
   .su-chapter-band__title {
     font-size: var(--text-chapter);
     padding: var(--space-12) var(--space-20) 0;
+  }
+
+  /* Beside the page's acts too. */
+  .su-chapter-band__title[data-long-word] {
+    font-size: clamp(
+      var(--text-hero),
+      calc((100vw - 21rem) / var(--su-title-word)),
+      var(--text-chapter)
+    );
   }
 
   .su-chapter-band__lead {

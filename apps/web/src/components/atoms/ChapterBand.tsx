@@ -1,5 +1,5 @@
 import type { CSSProperties, ElementType, ReactNode } from 'react'
-import { isValidElement, useContext, useId, useRef } from 'react'
+import { Children, isValidElement, useContext, useId, useRef } from 'react'
 import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { foregroundOn } from '../../design/contrast'
 import { color, font, space, weight } from '../../design/tokens'
@@ -283,6 +283,23 @@ const LEAD = {
   lineHeight: 0.92
 } satisfies CSSProperties
 
+/** The font's widest common advance at the title's weight, in em: what a word's letters are priced at. */
+const LETTER = 0.62
+/** Letters and marks about half as wide as the rest, in the title's capitals. */
+const THIN = /[Ii1.,:;'\u2018\u2019\u201C\u201D"!-]/g
+
+/** The width of the title's longest word, in em, when it is long enough to need fitting. */
+function longWord(title: ReactNode): number | undefined {
+  // A Page's title carries words for a screen reader beside its own: its strings are what shows.
+  const widths = Children.toArray(title)
+    .filter(part => typeof part === 'string')
+    .join('')
+    .split(/\s+/)
+    .map(word => (word.length - (word.match(THIN)?.length ?? 0) / 2) * LETTER)
+  const widest = Math.max(...widths)
+  return widest > 4.7 ? Math.round(widest * 100) / 100 : undefined
+}
+
 export function ChapterBand({
   children,
   tone = 'rules',
@@ -340,13 +357,17 @@ export function ChapterBand({
   // Beside controls, or as the fill's name, the title holds the left of its
   // line and they keep the right (`.su-chapter-band__title[data-beside]`).
   const beside = fillName || (aside && asideAt === 'controls')
-  const placed = titleStyle
+  // A word too long for a narrow band steps its size down rather than break
+  // ("ENDOSKELETO / N"): the stylesheet's `data-long-word`.
+  const word = titleSize || scale === 'og' ? undefined : longWord(children)
+  const placed = word ? { ...titleStyle, '--su-title-word': word } : titleStyle
   const title = (
     <Tag
       id={id}
       aria-label={titleLabel}
       data-fill-name={fillName ? '' : undefined}
       data-beside={beside ? '' : undefined}
+      data-long-word={word ? '' : undefined}
       className={cn('su-chapter-band__title', TITLE_CAPS)}
       style={titleSize ? { ...placed, fontSize: titleSize } : placed}
     >

@@ -27,6 +27,21 @@ describe('ChapterBand', () => {
     expect(title.style.backgroundColor).toBe(color.wkBg)
   })
 
+  test('a long word is fitted to a narrow band, so it never breaks; short words keep the size', () => {
+    render(
+      <ChapterBand>
+        Bionic Endoskeleton<span className="su-sr-only"> (Ability)</span>
+      </ChapterBand>
+    )
+    const long = screen.getByRole('heading', { name: 'Bionic Endoskeleton (Ability)' })
+    expect(long.hasAttribute('data-long-word')).toBe(true)
+    // Its longest word's twelve letters at 0.62em each.
+    expect(long.style.getPropertyValue('--su-title-word')).toBe('7.44')
+    render(<ChapterBand>Can’t Stop Won’t Stop</ChapterBand>)
+    const short = screen.getByRole('heading', { name: 'Can’t Stop Won’t Stop' })
+    expect(short.hasAttribute('data-long-word')).toBe(false)
+  })
+
   test('takes the band colour from the book’s colour map', () => {
     const { container } = render(<ChapterBand tone="mech">Gopher</ChapterBand>)
     const band = container.firstElementChild as HTMLElement
