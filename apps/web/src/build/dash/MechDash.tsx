@@ -5,8 +5,8 @@
  *   The strip, the same on every tab, in Read and in Edit: the art, SP · EP ·
  *     Heat live, SYS · MODS · CARGO in their columns, the Quirk, and what its
  *     chassis does.
- *   Sheet: its Weapons, its other Systems, then its Modules, each a card with
- *     its rules printed (`RuleCards`), and what the build costs.
+ *   Sheet: its Systems, its weapons among them, then its Modules, each a card
+ *     with its rules printed (`RuleCards`), and what the build costs.
  *   Cargo: its Hold. Related units: who it is assigned to.
  *   Story: what was written about it, and Edit's fields and picture.
  *
@@ -14,8 +14,7 @@
  * the Quirk where they are read; each item's condition, Uses, Repair, Details
  * and remove, Manage, the conditions, the Chassis Modder pick, the Hold's
  * moves and its intake, and the drones' cards under the parts, where their
- * loadouts are fitted. On paper it is one page: the weapons are listed with the
- * Systems, each part prints its rules, and the Hold and Related units follow.
+ * loadouts are fitted. On paper it is one page: each part prints its rules, and the Hold and Related units follow.
  */
 
 import { copyKeys } from 'game-domain/itemCopies'
@@ -69,12 +68,6 @@ import { unloadLot } from './unloadLot.model'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
 const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
-
-/** Where Damage stands in an item's line (`ITEM_COLUMNS`). */
-const at = (key: string): number => ITEM_COLUMNS.findIndex(column => column.key === key)
-const DAMAGE_AT = at('damage')
-/** A part that does damage is a weapon: it has a section of its own, not the Systems'. */
-const isWeapon = (row: LedgerRow): boolean => (row.cells[DAMAGE_AT] ?? '') !== ''
 
 const CARGO_COLUMNS: readonly LedgerColumn[] = [
   { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
@@ -276,11 +269,6 @@ export function MechDash({
       }
     })
   }
-  // The weapons are Systems, in a section of their own over the rest; paper keeps
-  // the one list, whose rows count the slots they fill.
-  const systems = loadoutRows('system')
-  const weapons = printing ? [] : systems.filter(isWeapon)
-  const others = printing ? systems : systems.filter(row => !isWeapon(row))
   // On paper each part prints its rules line, with no opener to press (r5 C17).
   const loadout = {
     open: true,
@@ -294,14 +282,7 @@ export function MechDash({
   const scrap = mechScrap(mech).byTechLevel
   const build = (
     <DashColumn key="build" label={buildSheetCopy('whatHas', { name: mech.name })}>
-      {weapons.length > 0 && (
-        <RuleCards
-          {...loadout}
-          title={buildSheetCopy('weapons')}
-          groups={[{ key: 'weapons', rows: weapons }]}
-        />
-      )}
-      {(others.length > 0 || edit) && (
+      {(mech.systems.length > 0 || edit) && (
         <RuleCards
           {...loadout}
           title={buildSheetCopy('systems')}
@@ -313,7 +294,7 @@ export function MechDash({
             capacity.asPrinted,
             'systems'
           )}
-          groups={[{ key: 'systems', rows: others }]}
+          groups={[{ key: 'systems', rows: loadoutRows('system') }]}
         />
       )}
       {(mech.modules.length > 0 || edit) && (

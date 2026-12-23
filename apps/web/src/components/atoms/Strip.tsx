@@ -217,8 +217,8 @@ export function StripFigure({
     <div className="su-strip__cell su-strip__cell--figure" title={name}>
       <dt className={cn('su-strip__label', CAPS)}>
         {meaning && statKey ? meaning(statKey, label) : label}
-        {action && <span className="su-strip__acts">{action}</span>}
       </dt>
+      {action && <dd className="su-strip__acts">{action}</dd>}
       <dd className="su-strip__value">
         <span className={cn('su-strip__num', CAPS)} data-over={over ? '' : undefined}>
           <b style={numeric >= 0 ? digitsOf(max) : undefined}>{value}</b>
@@ -259,10 +259,8 @@ export function StripNote({
       data-wide={wide ? '' : undefined}
       data-write={onSave ? '' : undefined}
     >
-      <dt className={cn('su-strip__label', CAPS)}>
-        {label}
-        {action && <span className="su-strip__acts">{action}</span>}
-      </dt>
+      <dt className={cn('su-strip__label', CAPS)}>{label}</dt>
+      {action && <dd className="su-strip__acts">{action}</dd>}
       <dd className="su-strip__words">
         {onSave ? (
           <FieldEditor
@@ -296,10 +294,8 @@ export function StripRow({
 }) {
   return (
     <div className="su-strip__cell su-strip__cell--row">
-      <p className={cn('su-strip__label', CAPS)}>
-        {label}
-        {action && <span className="su-strip__acts">{action}</span>}
-      </p>
+      <p className={cn('su-strip__label', CAPS)}>{label}</p>
+      {action && <span className="su-strip__acts">{action}</span>}
       {children}
     </div>
   )

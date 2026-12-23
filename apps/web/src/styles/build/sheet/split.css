@@ -107,33 +107,86 @@
     gap: var(--space-8);
   }
 
-  .su-kit-sheet[halves]
-    .su-mast.su-mast
-    :is(.su-strip__cell.su-strip__cell, .su-mast__words, .su-strip__foot) {
+  .su-kit-sheet[halves] .su-mast.su-mast .su-strip__foot {
     background-color: var(--color-wk-bg);
     border: 0;
-    border-radius: var(--space-8);
-    padding: var(--space-12) var(--space-12);
+    border-radius: var(--radius-card);
+    padding: var(--space-12);
+  }
+
+  /* Each box is cut as the site's others are: its label on a tab of its paper that
+     stands up into the colour, its buttons on the colour beside the tab. */
+  .su-kit-sheet[halves] .su-mast.su-mast :is(.su-strip__cell.su-strip__cell, .su-mast__words) {
+    --su-tab: var(--space-28);
+    align-content: start;
+    border: 0;
+    column-gap: var(--space-8);
+    display: grid;
+    grid-template-columns: /* design-tokens-ignore(item-grid): the tab, then its buttons */
+      auto
+      minmax(0, 1fr);
+    grid-template-rows: minmax(var(--su-tab), auto);
+    isolation: isolate;
+    padding: 0 var(--space-12) var(--space-12);
+    position: relative;
+    row-gap: var(--space-6);
+  }
+
+  .su-kit-sheet[halves] .su-mast :is(.su-strip__cell, .su-mast__words) > * {
+    grid-column: 1 / -1;
+  }
+
+  .su-kit-sheet[halves]
+    .su-mast.su-mast
+    :is(.su-strip__cell > .su-strip__label, .su-mast__words > .su-mast__head) {
+    align-self: end;
+    background-color: var(--color-wk-bg);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    grid-column: 1;
+    justify-self: start;
+    margin: 0 calc(-1 * var(--space-12));
+    min-block-size: var(--su-tab);
+    padding: var(--space-8) var(--space-12) 0;
+  }
+
+  .su-kit-sheet[halves] .su-mast .su-strip__cell > .su-strip__acts:not(.su-strip__lead) {
+    align-self: center;
+    grid-area: 1 / 2;
+    justify-self: end;
+    margin-block: calc(-1 * var(--space-6));
+    margin-inline-end: calc(-1 * var(--space-12));
+  }
+
+  /* A phone: two buttons do not fit beside a figure's tab, so they stand in its box. */
+  @media (width < 40rem) {
+    /* design-tokens-ignore(raw-breakpoint): where Pay Upkeep would cover its label */
+    .su-kit-sheet[halves] .su-mast .su-strip__cell--figure > .su-strip__acts:not(.su-strip__lead) {
+      flex-wrap: wrap;
+      grid-area: 3 / 1 / auto / -1;
+      justify-self: start;
+      margin: 0;
+    }
+  }
+
+  /* On the colour, so its words never turn with the paper and a set pip shows. */
+  .su-kit-sheet[halves] .su-mast .su-strip__acts .su-btn[aria-pressed] {
+    --tone: var(--color-tone-ink);
+    color: var(--color-tone-ink);
+  }
+
+  /* The box under the tab. */
+  .su-kit-sheet[halves] .su-mast :is(.su-strip__cell, .su-mast__words)::before {
+    background-color: var(--color-wk-bg);
+    border-radius: 0 var(--radius-card) var(--radius-card) var(--radius-card);
+    content: '';
+    grid-row: 2 / auto;
+    inset: calc(-1 * var(--space-6)) 0 0;
+    position: absolute;
+    z-index: -1;
   }
 
   .su-kit-sheet[halves] .su-strip__cell--note {
     grid-column: 1 / -1;
-  }
-
-  /* A line's once-a-Downtime Use stands beside its label. */
-  .su-kit-sheet[halves] .su-strip__cell--note:not([data-wide]) .su-strip__acts {
-    flex-basis: auto;
-  }
-
-  /* A figure's buttons do not fit beside its label here: they stand under its
-     number, not between the two. */
-  .su-kit-sheet[halves] .su-strip__cell--figure > .su-strip__label:has(> .su-strip__acts) {
-    display: contents;
-  }
-
-  .su-kit-sheet[halves] .su-strip__cell--figure > .su-strip__label > .su-strip__acts {
-    margin-block-start: var(--space-4);
-    order: 1;
   }
 
   /* Its steppers stand clear of the number, so its digits need no reserve. */
@@ -300,6 +353,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+  /* Whole to the columns it stands in: left to be split between them, the name's
+     cut-out (`cutout.css`) lost its hole, or was painted over the card. */
+  overflow: hidden;
   padding: 0 var(--space-14) var(--space-12);
 }
 
