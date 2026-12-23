@@ -348,11 +348,6 @@
     margin: 0;
   }
 
-  /* A trait's Use box goes under its label where the two don't fit a line. */
-  .su-strip__cell--note:not(#\#) > dt {
-    flex-wrap: wrap;
-  }
-
   /* -------------------------------------------------------------------------
    * Border adjustments for ink-friendliness
    * ------------------------------------------------------------------------- */

@@ -30,7 +30,7 @@
 import type { SheetKind } from 'game-domain/entityKinds'
 import type { CSSProperties, ReactNode } from 'react'
 import { createElement, useContext, useRef, useState } from 'react'
-import { StatMeanings, StripSlot, StripWho } from '../../components/app'
+import { StatMeanings, StripSlot, StripWho, sideNameSize } from '../../components/app'
 import type { EntitySurfaceValue } from '../../components/index'
 import {
   Button,
@@ -208,16 +208,6 @@ type LiveSheetProps = {
 /** As tall as its content; `#root`'s column keeps the foot on the window's edge. */
 const ROOT = { background: 'var(--color-wk-bg)' } satisfies CSSProperties
 
-/**
- * The name's size on the side half, by how much there is of it: one line at the
- * band's own size, else two of the hero size, else the display size.
- */
-function sideNameSize(title: string): string | undefined {
-  const longest = Math.max(...title.split(/\s+/).map(word => word.length))
-  if (title.length <= 10) return undefined
-  return title.length <= 34 && longest <= 17 ? tokens.fontSize.hero : tokens.fontSize.displayLg
-}
-
 const BODY_FRAME = { position: 'relative' } satisfies CSSProperties
 
 /** The unit-out line sits over the body, a block's gap above its first region. */
@@ -365,7 +355,7 @@ export function LiveSheet({
       {split && banner && <div className="su-sheet-lead">{banner}</div>}
       {createElement(
         'st-sheet',
-        { ref: setSheet, class: 'su-kit-sheet', halves: split },
+        { ref: setSheet, class: cn('su-kit-sheet', 'su-split'), halves: split },
         <section
           slot="bar"
           aria-label={buildSheetCopy('sheetControls')}
@@ -445,7 +435,7 @@ export function LiveSheet({
           )}
         </section>,
 
-        <div slot="head" className="su-sheet-head su-page-gutters">
+        <div slot="head" className="su-sheet-head su-split__head su-page-gutters">
           {/* A sheet the reader cannot change says so first: a strip on the band's
               top edge, over the name, at every width. */}
           {!split && banner && <div className="su-sheet-lead">{banner}</div>}

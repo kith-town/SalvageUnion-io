@@ -162,7 +162,11 @@ export const playGamesCopy = messages({
   // Under the band's Mediate (r6 C3).
   sessionStartsWithPlay:
     'Running an encounter, Group Initiative or telling the table starts the session',
-  noSessionYet: 'No session yet',
+  groupSession: 'Group session',
+  sessionIsLive: 'Live now',
+  sessionNotStarted: 'Not started',
+  scene: 'Scene',
+  nobodyYet: 'Nobody yet',
   // The band's title, renamed in place (r6 C9).
   rename: 'Rename',
   renameGame: 'Rename {name}',
@@ -200,7 +204,7 @@ export const playGamesCopy = messages({
   removedAndReset:
     'Removed {name} from {game}. There is a new invite link; the old one no longer works.',
   removedNotReset:
-    'Removed {name} from {game}, but no new invite link was made. Use New link on the Crew tab to stop the old one working.',
+    'Removed {name} from {game}, but no new invite link was made. Use New link under Invite link to stop the old one working.',
   remove: 'Remove',
   couldNotLeave: 'That did not work. Try again.',
   mediator: 'Mediator',

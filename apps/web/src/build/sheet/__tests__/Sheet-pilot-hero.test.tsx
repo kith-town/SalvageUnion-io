@@ -262,7 +262,7 @@ describe('Pilot hero — readOnly identity', () => {
     const pilot = makePilot()
     renderHero(pilot, undefined, true)
     const className = must(pilotStamp(pilot.classRef)).name
-    expect(screen.getByText(className).closest('.su-sheet-who')).not.toBeNull()
+    expect(screen.getByText(className).closest('.su-split-who')).not.toBeNull()
   })
 
   test('a callsign that differs from the name still prints', () => {
@@ -295,6 +295,6 @@ describe('Pilot hero — readOnly identity', () => {
     renderHero(makePilot())
     const [change, ...others] = screen.getAllByRole('button', { name: /change class/i })
     expect(others).toHaveLength(0)
-    expect(must(change).closest('.su-sheet-who__marks')).not.toBeNull()
+    expect(must(change).closest('.su-split-who__marks')).not.toBeNull()
   })
 })

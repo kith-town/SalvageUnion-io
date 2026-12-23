@@ -138,7 +138,7 @@ test.describe('signed in', { tag: '@pr' }, () => {
     await editSheet(page)
     failures.push(...(await scan(page, 'the crawler sheet in Edit')))
     // The Armament Bay's weapon picker, a dialog over the sheet.
-    await page.getByRole('button', { name: /^Mount$/i }).click()
+    await page.getByRole('button', { name: /^Mount weapon$/i }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     failures.push(...(await scan(page, "the Armament Bay's picker")))
     await page.keyboard.press('Escape')

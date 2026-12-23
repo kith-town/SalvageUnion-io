@@ -1,6 +1,6 @@
 /**
  * RuleCards — a section of what a unit has, each thing a card with its rules
- * printed: a mech's Weapons, Systems and Modules, a crawler's bays, a pilot's
+ * printed: a mech's Systems and Modules, a crawler's bays, a pilot's
  * gear. It takes the open Ledger's props, so a section words its rows once: the
  * card's head is a band in the unit's colour with the name cut out of it (R45),
  * the Damage (or a crew lead's HP) and the cost big on the band beside its way

@@ -86,7 +86,7 @@ describe('RoutePending', () => {
     try {
       render(<RoutePending />)
       const main = screen.getByRole('main')
-      expect(main.firstElementChild?.className).toContain('su-chapter-band')
+      expect(main.querySelector('.su-chapter-band')).not.toBeNull()
       expect(screen.queryByRole('heading')).toBeNull()
       expect(within(main).getByText('Loading the page…')).toBeTruthy()
     } finally {

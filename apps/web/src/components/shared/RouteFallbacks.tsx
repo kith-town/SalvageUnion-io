@@ -25,7 +25,7 @@ import { Button, ChapterBand, Pending } from '../index'
 import { DidYouMeanIsland } from '../islands/DidYouMeanIsland'
 import { SearchIsland } from '../islands/SearchIsland'
 import { NotFound } from '../NotFound'
-import { LoadingBand } from './LoadingBand'
+import { LoadingBand, LoadingSplit } from './LoadingBand'
 import { loadingBandAt } from './loadingBand.model'
 
 const SHELL = {
@@ -138,6 +138,13 @@ export function RouteNotFound() {
  */
 export function RoutePending({ label = sharedCopy('thePage') }: { label?: string }) {
   const band = loadingBandAt(window.location.pathname)
+  if (band?.split) {
+    return (
+      <LoadingSplit band={band}>
+        <Pending label={label} />
+      </LoadingSplit>
+    )
+  }
   if (band !== null) {
     return (
       <main aria-busy="true">

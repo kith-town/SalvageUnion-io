@@ -16,8 +16,8 @@ import type { ChapterTone } from '../atoms/chapterBandColor'
 /**
  * A band before its page: the tone, and whether the page's acts (Share, ⋯)
  * take a row in it where there is no area rail to carry them (`RailActs`).
- * `split` is a unit's sheet, whose name stands on the colour with no cut-out
- * and whose colour runs on down beside the page (`LiveSheet`).
+ * `split` is a unit's sheet or a Campaign's page, whose name stands on the colour with no cut-out
+ * and whose colour runs on down beside the page (`LiveSheet`, `SplitPage`).
  */
 type Band = { tone: ChapterTone; acts: boolean; split?: true }
 
@@ -45,7 +45,7 @@ export const LOADING_BANDS = [
   ['^/npcs/', { tone: 'adversary', acts: true }],
   ['^/p/npc/', { tone: 'adversary', acts: false }],
   ['^/campaigns(?:/invite/.*)?/?$', { tone: 'play', acts: false }],
-  ['^/campaigns/', { tone: 'play', acts: true }],
+  ['^/campaigns/', { tone: 'play', acts: false, split: true }],
   ['^/(?:starter/?)?$', { tone: 'build', acts: true }]
 ] as const satisfies readonly (readonly [pattern: string, band: Band | null])[]
 

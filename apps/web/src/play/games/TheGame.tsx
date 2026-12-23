@@ -86,7 +86,8 @@ export function TheGame({
   mediates,
   game,
   onDelete,
-  onLeft
+  onLeft,
+  onLinkReset
 }: {
   gameId: string
   /** The Game's name and description, for its settings, and the days its table next meets. */
@@ -103,6 +104,8 @@ export function TheGame({
   /** The viewer is this Game's Mediator: Hand over, settings and Delete are theirs. */
   mediates: boolean
   onDelete: () => void
+  /** A removal reset the invite link too. */
+  onLinkReset?: (() => void) | undefined
 }) {
   const id = useId()
   const members = useTableRead('games.members', { gameId })
@@ -298,6 +301,7 @@ export function TheGame({
         }
         onClose={() => setGoing(null)}
         onLeft={onLeft}
+        onLinkReset={onLinkReset}
       />
       <ConfirmDialog
         open={handing}
