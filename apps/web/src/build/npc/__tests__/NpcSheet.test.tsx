@@ -37,7 +37,7 @@ const KESSLER = npcFixture({
   templateRef: { schema: 'npcs', slug: 'veteran' }
 })
 
-/** "Made by [maker]": the band's label-first chip (`MADE BY | Sam`). */
+/** "Made by [maker]": a fact on the side half. */
 function madeBy(name: string) {
   return screen.getByText(name, { selector: '*' })
 }
@@ -105,10 +105,10 @@ describe('an NPC kept in a Campaign (MD2-14)', () => {
     })
   }
 
-  test('wears that Campaign on its band, and its way back is the Campaign’s Prep', async () => {
+  test('wears that Campaign on its side half, and its way back is the Campaign’s Prep', async () => {
     setQueryAnswers({ 'games.listMine': [{ _id: 'g1', name: 'Rust Run', tableRunner: true }] })
     await renderInMode({ ...KESSLER, gameId: 'g1' })
-    expect(screen.getByRole('link', { name: 'Campaign: Rust Run' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Rust Run' }).getAttribute('href')).toBe(
       '/campaigns/g1/prep'
     )
     expect(screen.getByRole('link', { name: 'Back to Campaign Prep' }).getAttribute('href')).toBe(
@@ -309,12 +309,12 @@ describe('Redesign from a template', () => {
 describe('one Edit (r6 B12)', () => {
   async function renderEditing() {
     await renderInMode(true)
-    await waitFor(() => expect(screen.getByLabelText(/Hit Points/)).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('textbox', { name: /Hit Points/ })).toBeTruthy())
   }
 
   test('edits its stats: a new HP saves when the field is left', async () => {
     await renderEditing()
-    const hp = screen.getByLabelText(/Hit Points/)
+    const hp = screen.getByRole('textbox', { name: /Hit Points/ })
     await act(async () => {
       fireEvent.change(hp, { target: { value: '14' } })
     })
@@ -337,7 +337,7 @@ describe('one Edit (r6 B12)', () => {
 
   test('Sheet view keeps the printed actions and no stat fields', async () => {
     await renderInMode(false)
-    expect(screen.queryByLabelText(/Hit Points/)).toBeNull()
+    expect(screen.queryByRole('textbox', { name: /Hit Points/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Carry / })).toBeNull()
   })
 })

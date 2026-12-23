@@ -1,18 +1,18 @@
 /**
  * LiveSheet — the shared sheet shell (R11: one Live Sheet grammar).
- * One shell, three variants, "so the three screens cannot drift apart".
+ * One shell for them all, "so the screens cannot drift apart".
  *
  * The page starts with the chapter band: there is no back link and no bar
  * above it at rest. The sheet's controls — Edit, "Make a copy", Share,
  * "⋯" — sit in the band's top-right corner.
  *
- * A unit's sheet (`pages`) is split, as the book prints its own: the band's
+ * A sheet is split, as the book prints its own: the band's
  * colour runs on down a side half that stays in view, with the name, who the
  * unit is and everything marked on it (the strip) in pale boxes; the tabs stand
  * in the header over the page beside it, the Pilot | Mech switch at the line's
- * far end. On a phone the halves stack, the tabs between them. A built NPC's
- * and an encounter's sheet has no pages: the strip under the band, the type
- * stamp right of the name.
+ * far end. On a phone the halves stack, the tabs between them. A sheet of one
+ * page (a built NPC's, an encounter's, a companion's) has no tabs. Paper is not
+ * split: the strip under the band, the type stamp right of the name.
  *
  * Condense: the top bar is sticky and takes no room at rest; when the hero
  * scrolls out of view (an IntersectionObserver threshold, not a scroll
@@ -40,8 +40,10 @@ import {
   KindLabel,
   LinkedUnits,
   Text,
-  tokens
+  tokens,
+  USER_MADE_HATCH
 } from '../../components/index'
+import { foregroundOn } from '../../design/contrast'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { BandStamp, PatternStamp } from './bandStamps.model'
 import {
@@ -59,7 +61,7 @@ import { SheetBarStrip } from './SheetBarStrip'
 import { SheetPages } from './SheetPages'
 import type { SheetRename } from './SheetTitle'
 import { SheetTitle } from './SheetTitle'
-import type { SheetUnitOut } from './SheetWho'
+import type { SheetHost, SheetUnitOut } from './SheetWho'
 import { SheetBandStamps, SheetWho } from './SheetWho'
 import { swapHere, useSheetEmbed } from './sheetEmbed.model'
 import type { SheetTab } from './sheetTab.model'
@@ -78,14 +80,15 @@ import { useRailSlot } from './useRailSlot'
 /** No links out to the Reference in a sheet's body (the surface's `referenceLinks`, E13). */
 const NO_REFERENCE_LINK: Partial<EntitySurfaceValue> = { referenceLinks: false }
 
-/** The sheets that share this shell (hard rule R11): a unit's, a built NPC's and an encounter's. */
-type SheetVariant = SheetKind | 'npc' | 'encounter'
+/** The sheets that share this shell (hard rule R11): a unit's, a companion's, a built NPC's and an encounter's. */
+type SheetVariant = SheetKind | 'companion' | 'npc' | 'encounter'
 
 /** Each sheet's kind, for its h1's screen-reader text (never a stamp, EDL E9). */
 const KIND_LABEL: Record<SheetVariant, string> = {
   pilot: buildSheetCopy('kindPilotLabel'),
   mech: buildSheetCopy('kindMechLabel'),
   crawler: buildSheetCopy('kindCrawlerLabel'),
+  companion: buildSheetCopy('kindCompanionLabel'),
   npc: buildSheetCopy('kindNpcLabel'),
   encounter: buildSheetCopy('kindEncounterLabel')
 }
@@ -95,12 +98,13 @@ const BAND_TONE = {
   pilot: 'pilot',
   mech: 'mech',
   crawler: 'crawler',
+  companion: 'mech',
   npc: 'adversary',
   encounter: 'denizen'
 } as const satisfies Record<SheetVariant, string>
 
 export type LiveSheetSegment = {
-  key: SheetVariant
+  key: SheetKind
   label: string
   /** The unit's own name: its Mini in the condensed bar. */
   name: string
@@ -199,8 +203,12 @@ type LiveSheetProps = {
    * `fromPattern` relation's alone: with no pattern to name there is no chip.
    */
   quoted?: boolean
-  /** Its pages, of `SHEET_TABS`: a unit whose dash draws each one. With them the sheet is split. */
-  pages?: readonly SheetTab[]
+  /** Its pages, of `SHEET_TABS`, each drawn by its body; one alone shows no tabs. */
+  pages: readonly SheetTab[]
+  /** Its own colour, over its kind's: a drone's Tech Level. */
+  paint?: string
+  /** A companion's host, first in what it is. */
+  host?: SheetHost
   /** The Party page, for a unit in a Game: its tab shows only where there is one. */
   party?: ReactNode
 }
@@ -238,6 +246,8 @@ export function LiveSheet({
   userMade,
   quoted = false,
   pages,
+  paint,
+  host,
   party
 }: LiveSheetProps) {
   // The shared sheet layout (kithtown's st-sheet): the band, the strip as its
@@ -252,19 +262,20 @@ export function LiveSheet({
   const { tab: asked, path } = useSheetTabFromAddress()
   const tabs = SHEET_TABS.filter(
     tab =>
-      pages?.includes(tab) &&
+      pages.includes(tab) &&
       (tab !== 'log' || log !== null) &&
       (tab !== 'party' || party !== undefined)
   )
   const printing = usePrinting()
   // Paper is one page, its strip across the top under the name.
-  const split = pages !== undefined && !printing
+  const split = !printing
   const embed = useSheetEmbed()
   const ownsPage = useContext(SheetOwnsPage)
   // Its pages: on a unit's own page each is an address; inside Play's (the
   // crewmate sheet, the sheet pane) Play owns the address, so they swap in place.
   const paged = split && ownsPage && !embed
   const inPlace = split && !paged
+  const tabbed = split && tabs.length > 1
   // With a rail, Edit's own chips stand there, so pressing Edit moves nothing on the band.
   const editInRail = useRailSlot() !== null
   const [picked, setPicked] = useState<SheetTab>('sheet')
@@ -322,7 +333,29 @@ export function LiveSheet({
     </nav>
   )
   // Who the unit is: at the head of the side half beside its art, or stamped on the band.
-  const about = { stamp, fromPattern, game, source, out, rank, kindAction, inRail: editInRail }
+  const about = {
+    stamp,
+    host,
+    fromPattern,
+    game,
+    source,
+    out,
+    rank,
+    kindAction,
+    userMade,
+    inRail: editInRail
+  }
+  const dress = {
+    ...ROOT,
+    ...(paint
+      ? {
+          '--sheet-tone': paint,
+          '--on-tone-band':
+            foregroundOn(paint, 'ink') === 'paper' ? 'var(--color-paper)' : 'var(--color-tone-ink)'
+        }
+      : {}),
+    ...(userMade ? { '--su-split-hatch': USER_MADE_HATCH } : {})
+  } as CSSProperties
   const doorNote = band?.doorNote && <Text variant="note">{band.doorNote}</Text>
 
   return (
@@ -332,7 +365,7 @@ export function LiveSheet({
     // belongs here rather than around `Sheet`.
     <Root
       className={cn(`su-sheet--${variant}`, 'su-page-gutters')}
-      style={ROOT}
+      style={dress}
       data-variant={variant}
     >
       {/* Top bar — a labelled section, not a <header>: outside a <main> a
@@ -400,7 +433,7 @@ export function LiveSheet({
             {/* The tabs and Edit, the ways round a long sheet: a tab pressed
               here lands at its section's start. A sheet with no tabs keeps the
               band's acts. */}
-            {condensed && split && (
+            {condensed && tabbed && (
               <>
                 <SheetPages
                   {...tabNav}
@@ -410,7 +443,7 @@ export function LiveSheet({
                 {band?.edit && <div className="su-sheet-bar__acts">{band.edit}</div>}
               </>
             )}
-            {condensed && !split && (band?.actions || actions) && (
+            {condensed && !tabbed && (band?.actions || actions) && (
               <div className="su-sheet-bar__acts">
                 {band?.actions}
                 {actions}
@@ -441,6 +474,7 @@ export function LiveSheet({
           {!split && banner && <div className="su-sheet-lead">{banner}</div>}
           <ChapterBand
             tone={BAND_TONE[variant]}
+            {...(paint ? { fill: paint } : {})}
             // Written in place, the heading still goes by the name.
             {...(rename ? { titleLabel: `${title} ${KIND_LABEL[variant]}` } : {})}
             userMade={userMade !== undefined}
@@ -467,7 +501,7 @@ export function LiveSheet({
             aside={
               split ? undefined : (
                 <>
-                  <SheetBandStamps {...about} userMade={userMade} />
+                  <SheetBandStamps {...about} />
                   {doorNote}
                   {unitSwitch}
                 </>
@@ -496,7 +530,7 @@ export function LiveSheet({
 
         // The tabs, in the header over the page. Inside Play the cockpit owns
         // the address: they swap in place.
-        split && (
+        tabbed && (
           <div slot="pages" className="su-sheet-pages">
             <SheetPages {...tabNav} />
           </div>

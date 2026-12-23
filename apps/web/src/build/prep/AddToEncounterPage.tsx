@@ -2,11 +2,14 @@
  * /encounters/add?from=<schema>:<slug> — a Reference denizen's "Add to an
  * encounter" (ADR-067 §3): the reader picks one of their encounters, or starts
  * a new one with it, and lands on that encounter with the denizen fielded.
+ * Split as every page is (`SplitPage`): the denizen on the side half.
  */
 
 import type { CSSProperties } from 'react'
-import { Button, Callout, Text, TitledBox, toast } from '../../components/index'
-import { FullPageShell, NotFoundPanel } from '../../components/shared/RouteFallbacks'
+import type { RefEntity } from 'salvageunion-reference'
+import { SplitPage } from '../../components/app'
+import { Button, Callout, ReferenceEntityCard, Text, toast } from '../../components/index'
+import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { useGo } from '../../components/shared/useGo'
 import { space } from '../../design/tokens'
 import { useHydrateOnMount } from '../../lib/entities/useHydrateEntities'
@@ -18,12 +21,12 @@ import { useEncounters } from '../../replica/collections'
 import { useSync } from '../../replica/syncContext'
 import { blankEncounter, encounterHref, hasRoomFor, oppositionWith } from './encounter.model'
 
-const PANEL = { maxWidth: '36rem', width: '100%' } satisfies CSSProperties
 const BODY = {
   alignItems: 'stretch',
   display: 'flex',
   flexDirection: 'column',
-  gap: space[12]
+  gap: space[12],
+  maxWidth: '36rem'
 } satisfies CSSProperties
 const ROW = {
   alignItems: 'center',
@@ -73,53 +76,46 @@ export function AddToEncounterPage({ schema, slug }: { schema: string; slug: str
   }
 
   return (
-    <FullPageShell>
-      <div style={PANEL}>
-        <TitledBox
-          title={buildPrepCopy('addNameToAnEncounter', { name: entity.name })}
-          titleAs="h1"
-          bodyStyle={BODY}
-        >
-          {!canWrite ? (
-            <Callout role="note">
-              <Text>{buildPrepCopy('signInToPrepare')}</Text>
-            </Callout>
-          ) : (
-            <>
-              <Text variant="note">
-                {hydrated && encounters.length === 0
-                  ? buildPrepCopy('noEncountersToAddTo')
-                  : buildPrepCopy('pickAnEncounter')}
-              </Text>
-              {encounters.map(encounter => (
-                <div key={encounter.id} style={ROW}>
-                  <Text>{encounter.name}</Text>
-                  <Button
-                    size="compact"
-                    variant="default"
-                    disabled={!hasRoomFor(encounter)}
-                    aria-label={`${buildPrepCopy('add')} ${entity.name}: ${encounter.name}`}
-                    onClick={() => runWrite(() => addTo(encounter.id))}
-                  >
-                    {hasRoomFor(encounter)
-                      ? buildPrepCopy('add')
-                      : buildPrepCopy('encounterIsFull')}
-                  </Button>
-                </div>
-              ))}
-              <div>
+    <SplitPage
+      tone="adversary"
+      name={buildPrepCopy('addNameToAnEncounter', { name: entity.name })}
+      sideLabel={entity.name}
+      side={<ReferenceEntityCard data={entity as RefEntity} size="compact" />}
+    >
+      <div style={BODY}>
+        {!canWrite ? (
+          <Callout role="note">
+            <Text>{buildPrepCopy('signInToPrepare')}</Text>
+          </Callout>
+        ) : (
+          <>
+            <Text variant="note">
+              {hydrated && encounters.length === 0
+                ? buildPrepCopy('noEncountersToAddTo')
+                : buildPrepCopy('pickAnEncounter')}
+            </Text>
+            {encounters.map(encounter => (
+              <div key={encounter.id} style={ROW}>
+                <Text>{encounter.name}</Text>
                 <Button
                   size="compact"
-                  variant="primary"
-                  onClick={() => runWrite(() => addTo(null))}
+                  variant="default"
+                  disabled={!hasRoomFor(encounter)}
+                  aria-label={`${buildPrepCopy('add')} ${entity.name}: ${encounter.name}`}
+                  onClick={() => runWrite(() => addTo(encounter.id))}
                 >
-                  {buildPrepCopy('inANewEncounter')}
+                  {hasRoomFor(encounter) ? buildPrepCopy('add') : buildPrepCopy('encounterIsFull')}
                 </Button>
               </div>
-            </>
-          )}
-        </TitledBox>
+            ))}
+            <div>
+              <Button size="compact" variant="primary" onClick={() => runWrite(() => addTo(null))}>
+                {buildPrepCopy('inANewEncounter')}
+              </Button>
+            </div>
+          </>
+        )}
       </div>
-    </FullPageShell>
+    </SplitPage>
   )
 }

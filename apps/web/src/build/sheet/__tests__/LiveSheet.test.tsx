@@ -10,6 +10,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { EntityRef } from 'salvageunion-reference'
 import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { must } from '../../../components/__tests__/must'
+import { Strip } from '../../../components/app'
 import { EntitySurfaceProvider } from '../../../components/index'
 import { LiveSheet } from '../LiveSheet'
 
@@ -33,14 +34,15 @@ function renderShell(props: Partial<Parameters<typeof LiveSheet>[0]> = {}) {
     <LiveSheet
       variant="pilot"
       name="Mara Vex"
+      pages={['sheet']}
       strip={[
         { key: 'hp', label: 'HP', value: 7, max: 10 },
         { key: 'cargo', label: 'Cargo', value: 0, max: 6 }
       ]}
       renderBody={() => (
         <>
-          {/* The body owns the identity band — the shell has no hero slot. */}
-          <section aria-label="hero">Hero</section>
+          {/* The body draws its strip, which the shell sets on the side half. */}
+          <Strip label="Vitals" vitals={[]} />
           <div>Body</div>
         </>
       )}
@@ -117,12 +119,12 @@ describe('LiveSheet — the chapter band', () => {
   test('the name is the band’s h1 (its kind for screen readers) and its detail', () => {
     renderShell({ kindDetail: ENGINEER })
     const title = screen.getByRole('heading', { level: 1, name: 'Mara Vex (Pilot)' })
-    const band = within(must(title.closest<HTMLElement>('.su-chapter-band')))
     // The kind is never stamped (EDL E9).
-    expect(band.queryByText('pilot')).toBeNull()
-    // What it is built as is a label-first chip: `CLASS | Engineer`.
-    const chip = must(band.getByText('Engineer').closest('.su-stat-cell'))
-    expect(chip.textContent).toBe('ClassEngineer')
+    expect(within(must(title.closest('.su-chapter-band'))).queryByText('pilot')).toBeNull()
+    // What it is built as is a fact on the side half: `Class Engineer`.
+    expect(must(screen.getByText('Engineer').closest('.su-split-who__fact')).textContent).toBe(
+      'ClassEngineer'
+    )
   })
 
   test('a resolved detail opens and Peeks the entity it names', () => {
@@ -134,35 +136,36 @@ describe('LiveSheet — the chapter band', () => {
         <LiveSheet
           variant="pilot"
           name="Mara Vex"
-          renderBody={() => null}
+          pages={['sheet']}
+          renderBody={() => <Strip label="Vitals" vitals={[]} />}
           kindDetail={{ label: 'Class', name: 'Engineer', entityRef }}
         />
       </EntitySurfaceProvider>
     )
-    const chip = screen.getByRole('button', { name: 'Class: Engineer' })
+    const chip = must(screen.getByText('Engineer').closest<HTMLElement>('[data-peek]'))
     expect(chip.getAttribute('data-peek')).toBe(`classes:${engineer.id}`)
     fireEvent.click(chip)
     expect(openPage).toHaveBeenCalledTimes(1)
   })
 
   // r5 A15 (SB5-19): moved into a Game, Play solo became Open table with no word why.
-  test('in a Campaign the band says solo play is now its table', () => {
+  test('in a Campaign the side half says solo play is now its table', () => {
     renderShell({
       band: {
         game: { name: 'Tenacity', href: '/campaigns/g1' },
         doorNote: 'Solo play is now Tenacity’s table: Open table plays here.'
       }
     })
-    const title = screen.getByRole('heading', { level: 1, name: 'Mara Vex (Pilot)' })
-    const band = within(must(title.closest<HTMLElement>('.su-chapter-band')))
-    expect(band.getByText('Solo play is now Tenacity’s table: Open table plays here.')).toBeTruthy()
+    expect(
+      screen.getByText('Solo play is now Tenacity’s table: Open table plays here.')
+    ).toBeTruthy()
   })
 
   test('a detail is stamped even when it repeats the name (ADR-066: explicit)', () => {
     renderShell({ name: 'Scrapper', kindDetail: { label: 'Chassis', name: 'Scrapper' } })
-    const title = screen.getByRole('heading', { level: 1, name: 'Scrapper (Pilot)' })
-    const band = must(title.closest<HTMLElement>('.su-chapter-band'))
-    expect(within(band).getAllByText('Scrapper')).toHaveLength(2)
+    expect(must(screen.getByText('Chassis').closest('.su-split-who__fact')).textContent).toBe(
+      'ChassisScrapper'
+    )
   })
 
   test('a mech built from a pattern names it, linked to its page', () => {
@@ -172,19 +175,15 @@ describe('LiveSheet — the chapter band', () => {
       quoted: true,
       fromPattern: { name: 'Nimble Hauler', href: '/p/pattern/p1' }
     })
-    const title = screen.getByRole('heading', { level: 1, name: /“Mazona”/ })
-    const band = must(title.closest<HTMLElement>('.su-chapter-band'))
-    expect(within(band).getAllByText('Pattern')).toHaveLength(1)
-    expect(within(band).getByText('Nimble Hauler').closest('a')?.getAttribute('href')).toBe(
+    expect(screen.getAllByText('Pattern')).toHaveLength(1)
+    expect(screen.getByText('Nimble Hauler').closest('a')?.getAttribute('href')).toBe(
       '/p/pattern/p1'
     )
   })
 
   test('a pattern-named mech with no pattern to name wears no bare PATTERN chip (r2 G2)', () => {
     renderShell({ variant: 'mech', name: 'Mazona', quoted: true })
-    const title = screen.getByRole('heading', { level: 1, name: /“Mazona”/ })
-    const band = must(title.closest<HTMLElement>('.su-chapter-band'))
-    expect(within(band).queryByText('Pattern')).toBeNull()
+    expect(screen.queryByText('Pattern')).toBeNull()
   })
 
   test('the band’s controls sit in its top-right corner, above the name', () => {
@@ -228,7 +227,6 @@ describe('LiveSheet — the chapter band', () => {
       (title.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
     expect(after(screen.getByRole('navigation', { name: 'Assigned sheets' }))).toBe(true)
     expect(after(screen.getByText('Engineer'))).toBe(true)
-    expect(must(title.closest('.su-chapter-band')).getAttribute('data-aside')).toBe('notch')
   })
 })
 

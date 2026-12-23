@@ -12,8 +12,42 @@
   /* One paint: the header and the side half under it, up behind the area rail. */
   .su-kit-sheet[halves]::part(sheet) {
     background-color: var(--tone-band);
-    background-image: var(--su-grain-ink);
-    background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
+    background-image: var(--su-split-hatch, none), var(--su-grain-ink);
+    /* A player's own wears its hatch as a strip over the name, clear of every word. */
+    background-position:
+      0 var(--su-split-hatch-top, 0),
+      0 0;
+    background-repeat: no-repeat, repeat;
+    background-size:
+      100% var(--space-12),
+      calc(6 * var(--space-64)) calc(6 * var(--space-64));
+  }
+
+  /* It takes the height the window has to spare, both halves of it. */
+  #main-content:has(> main > .su-kit-sheet[halves]),
+  #main-content > main:has(> .su-kit-sheet[halves]),
+  #main-content > main > .su-kit-sheet[halves] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #main-content > main:has(> .su-kit-sheet[halves]),
+  #main-content > main > .su-kit-sheet[halves],
+  #main-content > main > .su-kit-sheet[halves]::part(sheet) {
+    flex: 1 0 auto;
+  }
+
+  /* In one column the page alone takes the spare height, never the rows over it. */
+  @media not (width >= 60rem) {
+    /* design-tokens-ignore(raw-breakpoint): where the kit's st-sheet sets its halves side by side */
+    #main-content > main > .su-kit-sheet[halves]::part(sheet) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #main-content > main > .su-kit-sheet[halves]::part(light) {
+      flex: 1 0 auto;
+    }
   }
 
   .su-kit-sheet[halves]::part(side) {
@@ -85,6 +119,10 @@
     padding-block: var(--space-8);
   }
 
+  .su-kit-sheet[halves] .su-mast__art:empty {
+    display: none;
+  }
+
   /* On the colour: a small label over what it is, each a link where it leads. */
   .su-kit-sheet[halves] .su-mast__who {
     --su-ref-line: currentcolor;
@@ -97,7 +135,7 @@
     padding-block: var(--space-8);
   }
 
-  .su-kit-sheet[halves] .su-mast__who:first-child {
+  .su-kit-sheet[halves] :is(.su-mast__who:first-child, .su-mast__art:empty + .su-mast__who) {
     grid-column: 1 / -1;
   }
 
@@ -107,7 +145,7 @@
     gap: var(--space-8);
   }
 
-  .su-kit-sheet[halves] .su-mast.su-mast .su-strip__foot {
+  .su-kit-sheet[halves] .su-mast.su-mast :is(.su-strip__foot, .su-strip__panel) {
     background-color: var(--color-wk-bg);
     border: 0;
     border-radius: var(--radius-card);
@@ -183,6 +221,11 @@
     inset: calc(-1 * var(--space-6)) 0 0;
     position: absolute;
     z-index: -1;
+  }
+
+  /* A figure over its cap says so under its number, never over the next box. */
+  .su-kit-sheet[halves] .su-strip__cell--figure .su-strip__value {
+    flex-wrap: wrap;
   }
 
   .su-kit-sheet[halves] .su-strip__cell--note {
@@ -293,6 +336,7 @@
 
   @media (width >= 64rem) {
     .su-kit-sheet[halves]::part(sheet) {
+      --su-split-hatch-top: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
       margin-block-start: -2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
       padding-block-start: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
     }
@@ -300,6 +344,7 @@
     /* Play's pane has no rail over it; nor has a sheet under a banner. */
     .su-play-sheet .su-kit-sheet[halves]::part(sheet),
     .su-sheet-lead + .su-kit-sheet[halves]::part(sheet) {
+      --su-split-hatch-top: 0;
       margin-block-start: 0;
       padding-block-start: 0;
     }

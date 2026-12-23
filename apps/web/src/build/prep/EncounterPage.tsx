@@ -2,9 +2,10 @@
  * EncounterPage — `/encounters/:id`, one of the Mediator's encounters
  * (ADR-059), built ahead of the session and run later from a Game's Play.
  *
- * A Live Sheet as an NPC's is (hard rule R11): the Denizens navy band, hatched
- * as user-made with "Made by You", Read | Edit and the "⋯" (Delete) in its
- * corner. Read is the printed encounter, its empty sections left out; Edit
+ * A Live Sheet as an NPC's is (hard rule R11), split as every sheet is: Denizens
+ * navy, hatched as user-made, "Made by You" on it, Read | Edit and the "⋯"
+ * (Delete) in its corner; on its side half how many it fields and a threat read
+ * against a crew the Mediator picks. Read is the printed encounter, its empty sections left out; Edit
  * gives the name field, the + buttons and every row's "⋯" back. Then
  *
  *  - **Opposition**: what it fields, each a Compact with its HP or SP and a
@@ -18,7 +19,6 @@
  *  - **Spoils**: what the opposition could leave behind (`EncounterThreat`).
  *
  * Opponents can be put in groups, each arriving in a wave (`EncounterGroups`).
- * Under the opposition, a threat read against a crew the Mediator picks.
  * Groups, the briefing, the threat read and the spoils are behind the
  * `encounterSheet` flag (ADR-060).
  *
@@ -34,7 +34,7 @@ import {
 } from 'game-domain/schemas/encounter'
 import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Grid } from '../../components/app'
+import { Grid, Strip, StripFigure } from '../../components/app'
 import type { HeaderMenuItem } from '../../components/index'
 import {
   Button,
@@ -58,6 +58,7 @@ import { areaTitle } from '../../lib/pageTitle'
 import { reportWriteFailure } from '../../lib/runWrite'
 import { useTabTitle } from '../../lib/useTabTitle'
 import { buildPrepCopy } from '../../messages/build-prep'
+import { buildSheetCopy } from '../../messages/build-sheet'
 import { routesCopy } from '../../messages/routes'
 import { KIT_PATH } from '../../play/games/prep/gamePrep.model'
 import { OppositionDialogs, OppositionPicker } from '../../play/mediator/OppositionPicker'
@@ -111,6 +112,8 @@ const LIST = {
 } satisfies CSSProperties
 
 const ROW = { alignItems: 'start' } satisfies CSSProperties
+
+const ENCOUNTER_PAGES = ['sheet'] as const
 
 /** The sheet body, as an NPC's: its sections a column apart. */
 const SHEET = {
@@ -323,6 +326,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
     <>
       <LiveSheet
         variant="encounter"
+        pages={ENCOUNTER_PAGES}
         name={encounter.name}
         userMade={{ madeBy: buildPrepCopy('you') }}
         band={
@@ -356,6 +360,36 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
         }
         renderBody={() => (
           <section aria-label={encounter.name} className="su-sheet-section" style={SHEET}>
+            <Strip
+              label={buildSheetCopy('unitVitals', { name: encounter.name })}
+              vitals={[]}
+              cells={
+                <>
+                  <StripFigure
+                    label={buildPrepCopy('opposition')}
+                    name={buildPrepCopy('opposition')}
+                    value={encounter.opposition.length}
+                  />
+                  <StripFigure
+                    label={buildPrepCopy('tablesToHand')}
+                    name={buildPrepCopy('tablesToHand')}
+                    value={encounter.tables.length}
+                  />
+                </>
+              }
+              row={
+                grouping && encounter.opposition.length > 0 ? (
+                  <div className="su-strip__panel">
+                    <ThreatReadLine
+                      encounter={encounter}
+                      editing={canWrite}
+                      gameCrew={gameCrew}
+                      gameTech={gameTech}
+                    />
+                  </div>
+                ) : undefined
+              }
+            />
             {canWrite && <Text variant="note">{buildPrepCopy('lede')}</Text>}
             {canWrite && (
               <Field
@@ -412,39 +446,29 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                       ) : undefined
                     }
                   >
-                    <Stack gap={16}>
-                      {grouping && groups.length > 0 ? (
-                        <GroupedOpposition
-                          blocks={oppositionBlocks(encounter)}
-                          row={opponentRow}
-                          canWrite={canWrite}
-                          writes={{
-                            rename: group => setNaming(group),
-                            setWave: (group, wave) =>
-                              fire(current => ({
-                                groups: setGroupWave(groupsOf(current), group.id, wave)
-                              })),
-                            remove: group => fire(current => removeGroup(current, group.id))
-                          }}
-                        />
-                      ) : encounter.opposition.length === 0 ? (
-                        <EmptyState variant="inline" body={buildPrepCopy('noOpposition')} />
-                      ) : (
-                        <ul style={LIST} aria-label={buildPrepCopy('opposition')}>
-                          {encounter.opposition.map(opponent => (
-                            <li key={opponent.id}>{opponentRow(opponent)}</li>
-                          ))}
-                        </ul>
-                      )}
-                      {grouping && encounter.opposition.length > 0 && (
-                        <ThreatReadLine
-                          encounter={encounter}
-                          editing={canWrite}
-                          gameCrew={gameCrew}
-                          gameTech={gameTech}
-                        />
-                      )}
-                    </Stack>
+                    {grouping && groups.length > 0 ? (
+                      <GroupedOpposition
+                        blocks={oppositionBlocks(encounter)}
+                        row={opponentRow}
+                        canWrite={canWrite}
+                        writes={{
+                          rename: group => setNaming(group),
+                          setWave: (group, wave) =>
+                            fire(current => ({
+                              groups: setGroupWave(groupsOf(current), group.id, wave)
+                            })),
+                          remove: group => fire(current => removeGroup(current, group.id))
+                        }}
+                      />
+                    ) : encounter.opposition.length === 0 ? (
+                      <EmptyState variant="inline" body={buildPrepCopy('noOpposition')} />
+                    ) : (
+                      <ul style={LIST} aria-label={buildPrepCopy('opposition')}>
+                        {encounter.opposition.map(opponent => (
+                          <li key={opponent.id}>{opponentRow(opponent)}</li>
+                        ))}
+                      </ul>
+                    )}
                   </SlabSection>
                 )}
                 {(canWrite || encounter.tables.length > 0) && (

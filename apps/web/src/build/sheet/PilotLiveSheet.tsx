@@ -3,7 +3,7 @@
  * it), in the poster layout.
  *
  * The body owns the identity band (Workshop-Manual layout): `PilotSheet`
- * renders the `SheetHero` band as its first region. This
+ * draws the `Strip` on the side half. This
  * component's remaining job is the condensed strip and the Related units
  * (`assignedUnitsFor`), handed to `PilotSheet` as `linkedUnits`.
  */

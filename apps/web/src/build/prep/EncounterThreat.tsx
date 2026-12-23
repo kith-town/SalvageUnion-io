@@ -1,6 +1,6 @@
 /**
  * An encounter's threat read and spoils on its page (ADR-059 §5), from
- * `threat.model.ts`: the read under the opposition, set against a crew the
+ * `threat.model.ts`: the read on the side half, set against a crew the
  * Mediator steps to size, and the spoils beside the notes. Both read the
  * encounter and write nothing to it; the crew opens at the Game's own (its
  * Pilots, its crawler's Tech Level, r7 C13) where the encounter is prepared for one, and what is stepped to is remembered on this device.
@@ -54,7 +54,7 @@ function writeCrew(crew: Crew): void {
   }
 }
 
-/** The threat read (Core Book p.255), under the opposition. */
+/** The threat read (Core Book p.255), a row of the encounter's strip. */
 export function ThreatReadLine({
   encounter,
   editing,
@@ -87,7 +87,7 @@ export function ThreatReadLine({
   }
   const read = encounterThreat(encounter, crew)
   return (
-    <SlabSection as="h3" size="mini" id="encounter-threat" title={buildPrepCopy('threatRead')}>
+    <SlabSection as="h2" size="mini" id="encounter-threat" title={buildPrepCopy('threatRead')}>
       <Stack gap={8}>
         <Cluster gap={8}>
           <Stat

@@ -2,7 +2,7 @@
 /**
  * Rule-set gates — `bun run check styling` and `bun run check copy`.
  *
- * One engine (`packages/gates/lib/ruleEngine.ts`), one runner, twelve rule sets:
+ * One engine (`packages/gates/lib/ruleEngine.ts`), one runner, these rule sets:
  *
  *   - `tokens`       — design-token laws (packages/gates/rules/designTokens.ts)
  *   - `chrome-tokens` — rails, dashes, motion, breakpoints (packages/gates/rules/chromeTokens.ts)
@@ -15,6 +15,7 @@
  *   - `chrome`       — hard-rules' chrome laws: one ground signal, one focus ring, three dialog widths, one job per notice (packages/gates/rules/chrome.ts)
  *   - `select-mode`  — hard rule R15: one select dim, no level-2 seal (packages/gates/rules/selectMode.ts)
  *   - `controls`     — icons take their Size; tabs, segments and toggles by job (packages/gates/rules/controls.ts)
+ *   - `split-pages`  — every page is in the split view (packages/gates/rules/splitPages.ts)
  *   - `copy`         — game terms capitalised as the book does (packages/gates/rules/copyTerms.ts)
  *   - `ui-strings`   — the interface's words live in the message catalogue (packages/gates/rules/uiStrings.ts)
  *

@@ -148,7 +148,7 @@ export type ChapterBandProps = {
   eyebrow?: ReactNode
   /**
    * USER-MADE (ruleset §3.9): a hatched band and a dashed frame around the
-   * notched title. For a player's page that could pass for the book.
+   * notched title (`onBand` has no notch to frame). For a player's page that could pass for the book.
    */
   userMade?: boolean
   /**
@@ -323,7 +323,8 @@ export function ChapterBand({
   const context = useContext(ChapterBandTrail)
   // A page band carries the layout's trail, unless it brings its own eyebrow.
   const trail = bleed && !eyebrow ? context : null
-  const dashes = userMade ? userMadeTitle(scale === 'og' ? OG_DASH : DASH) : undefined
+  // A title with no plate has nothing to frame: the hatch and the HOMEBREW stamp say it.
+  const dashes = userMade && !onBand ? userMadeTitle(scale === 'og' ? OG_DASH : DASH) : undefined
   // With a trail the dashes frame the plate, around both.
   const titleStyle = {
     ...TITLE,

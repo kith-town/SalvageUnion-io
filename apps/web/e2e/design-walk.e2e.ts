@@ -227,24 +227,15 @@ function designGates(page: Page): Gate[] {
       /**
        * Hard rule R11, one Live Sheet grammar (ruleset §0, §1.2,
        * `_sheetGrammar.ts`), on each kind's sheet in Read and Edit:
-       * `LiveSheet`'s band with its corner actions and Read | Edit, a
-       * `SheetHero` opening whose vitals are `SheetVitalGauge`s in full words,
-       * a typeset Read (no field, stepper or empty section), in Edit the one
-       * remove control, and the permanent right sidebar of what the unit
-       * carries: beside the sheet at page width, under the opening on a phone,
-       * never folded. The seed carries something on the pilot, the mech and the
-       * crawler; an NPC carries nothing, so its sheet has no sidebar.
+       * `LiveSheet`'s band with its corner actions and Read | Edit, its `Strip`
+       * on the side half beside its dashboard, a typeset Read (no field, stepper
+       * or empty section), in Edit the one remove control, and nothing the unit
+       * carries on the side half.
        */
       gate: 'sheet-grammar',
       reads: family => DESIGN_FAMILIES[family] === 'sheet',
       scan: async ({ family, where }) =>
-        place(
-          where,
-          await findSheetGrammar(page, {
-            edit: family.endsWith('-edit'),
-            carries: !family.startsWith('sheet-npc-')
-          })
-        ),
+        place(where, await findSheetGrammar(page, { edit: family.endsWith('-edit') })),
       baseline: []
     },
     {
