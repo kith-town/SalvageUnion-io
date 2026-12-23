@@ -449,10 +449,7 @@ export function useActionsDeck({
       free: cost.amount <= 0 && cost.heat <= 0 && cost.uses <= 0,
       rollLeads: rolls,
       noRoll,
-      rollSpends:
-        activated || spends.length === 0
-          ? null
-          : playCopy('rollSpends', { cost: spends.join(', ') }),
+      rollSpends: spends.length === 0 ? null : playCopy('rollSpends', { cost: spends.join(', ') }),
       currency: effCurrency,
       currencyChoice: currencyChoice
         ? {

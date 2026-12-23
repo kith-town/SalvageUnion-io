@@ -93,7 +93,7 @@ export function PlayActionsColumn({
   // is spoken on the line the beat closes into; from `lg` the list runs
   // under it (ADR-068).
   const listed = wide || beat.entry === null || beat.listShown
-  // From `lg`, a beat on the Moment sits beside the list where the pane has room for two.
+  // From `lg`, a beat on the Moment sits at the list's right where the pane has room for two.
   const split = wide && (beat.entry !== null || shared !== null || spot !== null)
   const moment =
     beat.entry === null || (!wide && beat.listShown) ? (

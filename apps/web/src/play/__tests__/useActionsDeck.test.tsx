@@ -304,7 +304,8 @@ describe('the resolve', () => {
     expect(calls).toHaveLength(1)
     expect(calls[0]?.patch.currentEP).toBe(Math.max(0, 6 - epCost))
     expect(screen.getByRole('button', { name: 'Activated ✓' })).toBeTruthy()
-    expect(screen.queryByText(/^Roll the die spends/)).toBeNull()
+    // Paid, its line is unseen but keeps its place, so the table holds still.
+    expect(screen.getByText(/^Roll the die spends/).style.visibility).toBe('hidden')
     // Start over keeps what was paid: the next roll spends nothing more.
     fireEvent.click(screen.getByText('Start over'))
     await clickRolling('Roll the Die')

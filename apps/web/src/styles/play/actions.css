@@ -537,7 +537,8 @@ button.su-play-dt-board__step:disabled {
 }
 
 /* …or, with a beat on the Moment and room for two phone-wide columns (the
-   Act pane at about 38rem, from a 80rem window), side by side. */
+   Act pane at about 38rem, from a 80rem window), side by side: the list keeps
+   its left edge and the Moment opens at its right. */
 @container play (width >= 80rem) {
   .su-play-moment-split {
     align-items: start;
@@ -550,6 +551,7 @@ button.su-play-dt-board__step:disabled {
     display: flex;
     flex-direction: column;
     gap: var(--space-12);
+    order: -1;
   }
 
   /* Its column is a phone's width: the filter and Find each take a line. */
