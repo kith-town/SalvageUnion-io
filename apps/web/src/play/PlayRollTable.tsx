@@ -14,6 +14,7 @@ import {
   tokens
 } from '../components/index'
 import { dieForTable } from '../lib/dice'
+import { useStanding } from '../lib/useStanding'
 import { playCopy } from '../messages/play'
 import { useFoldRolledTables, usePrivateRolls } from './privateRolls.model'
 
@@ -69,27 +70,36 @@ export function PlayRollTable({
   const isColumns = table.type === 'columns'
   const rows = isColumns ? [] : digestRollTable(table)
 
+  const standing = useStanding({ onRollResult })
+
   /**
    * One roll on the table (`rollOnTable` owns the flat-vs-columns branch, as
    * the Training Bay and the bot read it): a banded row, a column's entry, or
    * a roll that lands on no row (`NO_EFFECT`), which is still a roll.
    */
+  const inTheAir = useRef(false)
   const roll = () => {
+    // One throw at a time, whichever control pressed it.
+    if (inTheAir.current) return
+    inTheAir.current = true
     setWhole(false)
     dieForTable(name)
       .then(d20 => {
+        // Another table is open by now: this one's dice were never thrown.
+        const here = standing.current
+        if (here === null) return
         const outcome = rollOnTable(table as RefObjectTable, d20)
         if (!outcome.success) return
         if (outcome.kind === 'columns') {
           const { columnKey, columnRoll, entryRoll, value } = outcome
           const entryKey = String(outcome.entryKey)
           setLanded({ kind: 'columns', column: columnKey, entry: entryKey, text: value })
-          onRollResult?.(value, entryKey, [columnRoll, entryRoll])
+          here.onRollResult?.(value, entryKey, [columnRoll, entryRoll])
           return
         }
         if (outcome.kind === 'no-effect') {
           setLanded({ kind: 'none', roll: outcome.roll, text: NO_EFFECT })
-          onRollResult?.(NO_EFFECT, '', [outcome.roll])
+          here.onRollResult?.(NO_EFFECT, '', [outcome.roll])
           return
         }
         const { key, roll: die } = outcome
@@ -100,9 +110,12 @@ export function PlayRollTable({
         }
         const text = entry.label ? `${entry.label}: ${entry.value}` : entry.value
         setLanded({ kind: 'bands', key, roll: die, text })
-        onRollResult?.(text, key, [die])
+        here.onRollResult?.(text, key, [die])
       })
       .catch(() => toast(playCopy('rollFailed')))
+      .finally(() => {
+        inTheAir.current = false
+      })
   }
 
   // A press made elsewhere for this table rolls it once, as it opens.

@@ -61,6 +61,7 @@ import {
   resolveGauge
 } from 'salvageunion-reference/rules'
 import { rollForTable, toast } from '../components/index'
+import { onceLanded } from '../lib/rollSuspense'
 import type { PlayAction, PlayActionCurrency } from '../lib/rules/actionList'
 import {
   actionRolls,
@@ -99,6 +100,7 @@ import type { PlayStore } from './play.model'
 import { recordPlayRoll } from './playRolls.model'
 import { confirmMeltdown, pushMech } from './reactorWrites.model'
 import { CORE_MECHANIC_TABLE } from './tables.model'
+import { useRollLanding } from './useRollLanding'
 import { mechCanAct } from './zeroVital.model'
 
 /** Every write here is Play's enforced transaction (ADR-022). */
@@ -163,6 +165,11 @@ export function useActionsDeck({
   // One spend at a time: a second press while it lands pays nothing more.
   const paying = useRef(false)
 
+  const { turn, landing, afterTheDice } = useRollLanding(
+    paying,
+    `${resolving?.ref}:${resolving?.roll?.roll}:${resolving?.salvage?.roll}`
+  )
+
   const selected = resolving === null ? null : (deck.find(a => a.key === resolving.ref) ?? null)
   const roll: CoreRollResult | null = resolving?.roll ?? null
   // The action's own table (an Escape Hatch's), rolled in place of the Core Mechanic.
@@ -180,7 +187,9 @@ export function useActionsDeck({
           expert: isExpertSalvager(pilot)
         })
 
+  /** The resolve on show is left, or started over: its local state goes. */
   function resetLocal() {
+    turn.current += 1
     setPushLog(null)
     setMeltdown(false)
     setHotX(1)
@@ -441,6 +450,15 @@ export function useActionsDeck({
       selected.companion !== undefined ||
       (mech !== null && !mechCanAct(mech) && !pushed)
 
+    landing.current = {
+      roll: () =>
+        payThen(paid => void onceLanded(() => (salvaging ? doSalvageRoll : doRoll)(paid))),
+      // Not where the control itself has gone or is off by now.
+      ...(noPush || roll === null || pushed || pushLocked
+        ? {}
+        : { push: () => void onceLanded(() => doPush(current)) })
+    }
+
     const rolledSays = said?.says ?? (noRoll && activated ? playCopy('usedIt') : null)
     return {
       kind: 'resolve',
@@ -479,7 +497,7 @@ export function useActionsDeck({
         activateTitle: unpayable,
         onActivate: () => payThen(() => undefined),
         activated,
-        onRoll: () => payThen(paid => void (salvaging ? doSalvageRoll(paid) : doRoll(paid))),
+        onRoll: still => void afterTheDice('roll', still),
         ...(!activated && unpayable !== undefined ? { rollLockedReason: unpayable } : {}),
         push:
           // A companion cannot Push (Core Book p.68).
@@ -496,7 +514,7 @@ export function useActionsDeck({
                       gain: pushHeat
                     })
                   : undefined,
-                onPush: () => void doPush(current)
+                onPush: still => void afterTheDice('push', still)
               },
         applyLabel: applied ? 'Applied' : 'Apply',
         // Never done with its cost unpaid (r4 A1).

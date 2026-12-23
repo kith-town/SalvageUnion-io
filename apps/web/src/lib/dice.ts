@@ -19,6 +19,7 @@ import { roll } from '@randsum/roller'
 import type { SalvageUnionReference as Reference, TableDice } from 'salvageunion-reference'
 import { d20ForTable } from 'salvageunion-reference'
 import type { Roll } from 'salvageunion-reference/rules'
+import { diceInTheAir } from './rollSuspense'
 
 /** One die of `sides` faces, from 1 to `sides`, rolled by @randsum/roller. */
 export const rollDie: Roll = sides => roll({ sides }).total
@@ -76,9 +77,18 @@ function loadTableDice(): Promise<TableDice> {
  * The die for a roll on `tableName`: salvageunion-reference's `d20ForTable`
  * over these dice — `rollTable(tableName)` when it is a named Salvage Union
  * table, Randsum's plain d20 otherwise (a table an entity owns).
+ *
+ * It comes once the dice have been in the air for their moment (`diceInTheAir`).
  */
 export async function dieForTable(tableName: string): Promise<TableDie> {
-  return d20ForTable(tableName, await loadTableDice())
+  return d20ForTable(tableName, await tableDiceLanded())
+}
+
+/** The table dice, once they have loaded and landed: for what waits on a roll another control makes. */
+export async function tableDiceLanded(): Promise<TableDice> {
+  const loaded = loadTableDice()
+  const [dice] = await Promise.all([loaded, diceInTheAir(loaded)])
+  return dice
 }
 
 /**

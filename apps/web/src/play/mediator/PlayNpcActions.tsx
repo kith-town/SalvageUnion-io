@@ -35,7 +35,7 @@
 import type { ProposalTarget } from 'game-domain/games/proposals'
 import { PROPOSAL_REASON_MAX } from 'game-domain/games/proposals'
 import type { CSSProperties } from 'react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { resultForTable, SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import {
   Button,
@@ -49,6 +49,7 @@ import {
   tokens
 } from '../../components/index'
 import { actionEffect } from '../../lib/rules/actionEffect'
+import { useStanding } from '../../lib/useStanding'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { PlayRollInstrument } from '../PlayRollInstrument'
 import { PlayVital } from '../PlayVital'
@@ -256,17 +257,27 @@ function NpcActionRow({
   // A Passive, and the Titanic count, are read, never rolled (r8 B3).
   const canUse = usable(entry)
 
+  // As it stands when the die lands: which opening of the panel it is, and its Uses.
+  const turn = useRef(0)
+  const latest = useStanding({ open, live, usesNow, onActed })
+
   async function roll() {
+    const began = turn.current
+    const dice = await rollFor(NPC_ACTION)
+    // Cancelled, gone, down, spent, or another action opened, while it was in the air: never thrown.
+    const here = latest.current
+    if (!here?.open || !here.live || here.usesNow === 0 || turn.current !== began) return
     let said: string | undefined
-    const die = reportingRoll(await rollFor(NPC_ACTION), NPC_ACTION, () => ({
+    const die = reportingRoll(dice, NPC_ACTION, () => ({
       label: `${npc.name} · ${entry.name}`,
       veiled: true as const,
       ...(said ? { outcome: said } : {})
     }))(20)
     said = npcActionOutcome(die) || undefined
-    onActed?.()
+    here.onActed?.()
     // A limited action spends one of its Uses (r8 B3).
-    if (uses !== null && usesNow !== null) counts?.onUses(key, uses - usesNow + 1)
+    const left = here.usesNow
+    if (uses !== null && left !== null) counts?.onUses(key, uses - left + 1)
     // Rolled, the action is done with (r8 B5): its line is on the Feed, and
     // the panel folds, so only one Roll the die is ever open. A hit to offer
     // keeps it, without the roll, until it is proposed.
@@ -275,6 +286,7 @@ function NpcActionRow({
   }
 
   function fold() {
+    turn.current += 1
     setRolled(null)
     onOpen(false)
   }

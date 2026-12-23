@@ -170,6 +170,23 @@ describe('rolling a standard table', () => {
     expect(screen.queryByText('Gapped: rolled 5')).toBeNull()
   })
 
+  test('one throw at a time, whichever control pressed it', async () => {
+    const told: string[] = []
+    const table = (rollNow: boolean) => (
+      <PlayRollTable
+        table={RANGE_TABLE}
+        name="Core Mechanic"
+        rollNow={rollNow}
+        onRollResult={(_text, key) => told.push(key)}
+      />
+    )
+    queued = [7, 7]
+    render(table(true))
+    fireEvent.click(screen.getByRole('button', { name: ROLL_BUTTON }))
+    await act(async () => Promise.resolve())
+    expect(told).toHaveLength(1)
+  })
+
   test('the table asks for its own die by name', async () => {
     queued = [7]
     render(<PlayRollTable table={RANGE_TABLE} name="Core Mechanic" />)

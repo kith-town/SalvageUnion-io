@@ -39,6 +39,7 @@ import {
 import { ConfirmDialog } from '../../components/app'
 import { Button, Field, rollForTable, Select, Text, Toggle, tokens } from '../../components/index'
 import { rollD20 as plainD20 } from '../../lib/dice'
+import { diceInTheAir } from '../../lib/rollSuspense'
 import {
   wreckHaulLots,
   wreckSalvageOutcome,
@@ -46,6 +47,7 @@ import {
   wreckScrapOutcome
 } from '../../lib/rules/downtimeEconomy'
 import { activeAmong, addToExotic } from '../../lib/rules/exoticSalvage'
+import { useStanding } from '../../lib/useStanding'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { PlayRollInstrument } from '../PlayRollInstrument'
 import { recordPlayRoll, reportingRoll } from '../playRolls.model'
@@ -109,6 +111,9 @@ export function PlayWreckSalvage({
   const [busy, setBusy] = useState(false)
   const [asking, setAsking] = useState(false)
   const [to, setTo] = useState<string>(hasCrawler ? CRAWLER : (mechs[0]?.id ?? CRAWLER))
+
+  /** The wreck as it stands, for dice that land after another tab took it. */
+  const latest = useStanding(npc)
 
   if (npc.salvaged) return <Text variant="note">{mediatorCopy('salvaged')}</Text>
 
@@ -224,8 +229,14 @@ export function PlayWreckSalvage({
       <Button
         size="mini"
         disabled={!live}
-        onClick={() => {
-          const kept = npc.naniteRolls ?? naniteDice.get(npc.id)
+        onClick={async () => {
+          if (!inert && !npc.naniteRolls && !naniteDice.has(npc.id)) {
+            setBusy(true)
+            await diceInTheAir()
+            if (!latest.current || latest.current.salvaged) return
+          }
+          const known = latest.current?.naniteRolls
+          const kept = known ?? naniteDice.get(npc.id)
           const rolls = inert ? [] : [...(kept ?? Array.from({ length: count }, () => rollD20()))]
           const active = activeAmong(rolls)
           const taken = mediatorCopy('wreckNaniteTaken', { inert: count - active, active })
@@ -234,7 +245,7 @@ export function PlayWreckSalvage({
           // Its row keeps them first, so a reload or another tab takes the same
           // dice; kept, they are the table's, whatever comes of the haul.
           const keep = async () => {
-            if (inert || npc.naniteRolls) return
+            if (inert || known) return
             await onRoll(npc, rolls)
             const line = `${npc.name} · ${tableName}`
             recordPlayRoll({ tableName, rolls, label: line, veiled: true, outcome: taken, slot })
@@ -287,8 +298,14 @@ export function PlayWreckSalvage({
   }
 
   async function roll() {
+    const dice = await rollFor(MECH_SALVAGE)
+    // Salvaged or rolled for in another tab while they were in the air: that one stands.
+    const here = latest.current
+    if (!here || here.salvaged) return
+    // This screen's own last roll, read back meanwhile, is no other tab's.
+    if (here.salvageRoll !== npc.salvageRoll && here.salvageRoll !== mine) return
     let said: string | undefined
-    const face = reportingRoll(await rollFor(MECH_SALVAGE), MECH_SALVAGE, () => ({
+    const face = reportingRoll(dice, MECH_SALVAGE, () => ({
       label,
       veiled: true as const,
       slot,

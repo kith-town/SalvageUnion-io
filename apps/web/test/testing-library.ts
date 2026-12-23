@@ -3,6 +3,7 @@ import { format } from 'node:util'
 import * as matchers from '@testing-library/jest-dom/matchers'
 import { act, cleanup, configure } from '@testing-library/react'
 import { toast } from '../src/components/containers/toast'
+import { holdRollsFor } from '../src/lib/rollSuspense'
 
 expect.extend(matchers)
 
@@ -38,3 +39,6 @@ console.error = (...args: unknown[]) => {
   }
   consoleError(...args)
 }
+
+// A roll's result comes at once here; `rollSuspense.test.ts` is about the wait.
+holdRollsFor(0)

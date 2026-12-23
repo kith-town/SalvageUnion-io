@@ -36,7 +36,7 @@ import {
   resolveGauge,
   resolvePoolStart
 } from 'salvageunion-reference/rules'
-import { Button, Entity, Toggle } from '../components/index'
+import { Button, Entity, Toggle, toast } from '../components/index'
 import {
   describeHeatCheck,
   heatCheckOncePatch,
@@ -44,6 +44,7 @@ import {
   ventPatch
 } from '../lib/rules/actionPatches'
 import { runWrite } from '../lib/runWrite'
+import { useStanding } from '../lib/useStanding'
 import { playCopy } from '../messages/play'
 import { PLAY_TXN } from '../replica/provenance'
 import { NeedChip } from './PlayActionRow'
@@ -117,6 +118,8 @@ export function PlayReactorRow({
     if (logText !== undefined) noteRef.current?.scrollIntoView?.({ block: 'nearest' })
   }, [logText])
 
+  const standing = useStanding({ off })
+
   async function doPush() {
     setPushing(false)
     // What the Push came to, read by the roll log once the dice are.
@@ -125,6 +128,8 @@ export function PlayReactorRow({
       plainD20s: 1,
       outcome: () => said
     })
+    // Gone, or off from another screen, while they were in the air: not pushed.
+    if (standing.current?.off !== false) return
     const pushed = pushMech(
       { store, mech, pilot, crawler, roll, heatScale },
       ({ text, meltdown, overloadRoll }) =>
@@ -139,6 +144,8 @@ export function PlayReactorRow({
       plainD20s: 1,
       outcome: () => said
     })
+    // Said, since the strip's press takes the check as made.
+    if (standing.current?.off !== false) return void toast(playCopy('rollFailed'))
     const m = fresh()
     const { maxHeat, maxSP } = mechMaxima(m, pilot?.abilities, [])
     const { patch, effect, meltdown } = heatCheckOncePatch({

@@ -5,6 +5,7 @@
  */
 
 import { useReducer, useState } from 'react'
+import type { Roll } from 'salvageunion-reference/rules'
 import { crawlerUpkeepCost } from 'salvageunion-reference/rules'
 import { Cluster, DialogActions, FieldError } from '../../components/app'
 import { Button, ModalShell } from '../../components/index'
@@ -17,7 +18,9 @@ import {
   poolAvailableAtOrAbove,
   upkeepShortfall
 } from '../../lib/rules/crawlerEconomy'
+import { runWrite } from '../../lib/runWrite'
 import { useScrapTurn } from '../../lib/useScrapTurn'
+import { useStanding } from '../../lib/useStanding'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { useTableRead } from '../../replica/useTable'
 import { ScrapSteppers } from '../dash/ScrapSteppers'
@@ -56,6 +59,8 @@ export function UpkeepDialog({
   const upkeepCost = crawlerUpkeepCost(tl, crawler.type)
   const quote = crawlerUpgradeQuote(tl, crawler.upgradePool ?? 0)
 
+  const standing = useStanding({ owed: !done && !inDowntime })
+
   /** Pay the Upkeep in full and credit it to the Upgrade Pool; a short pool pays nothing (p.219). */
   function handlePay() {
     press(async () => {
@@ -79,24 +84,30 @@ export function UpkeepDialog({
    * leaves neither half applied.
    */
   function handleDeterioration() {
-    press(async () => {
+    runWrite(async () => {
+      // Out of the Scrap's turn, so what is added while they are in the air counts.
       const roll = await keptRoll(sheetDeterioration(crawler.id), () =>
         rollFor('Crawler Deterioration')
       )
-      const fresh = freshEntity(storeState, 'crawler', crawler)
-      // Scrap gained while this waited or the dice loaded: a pool that pays owes no roll.
-      if (upkeepShortfall(fresh.scrapPool ?? {}, fresh.techLevel, fresh.type) === 0) return
-      const { effect, bayRef, patch } = deteriorate(fresh, roll)
-      if (Object.keys(patch).length > 0) {
-        await storeState.update('crawler', crawler.id, patch, txn)
-      }
-      letDiceGo(sheetDeterioration(crawler.id))
-      const bayName = bayRef === null ? null : (resolveCrawlerBay(bayRef)?.name ?? bayRef)
-      dispatch({
-        type: 'deteriorated',
-        message: describeDeterioration(effect, bayName),
-        choosePrompt: effect.requiresPlayerChoice
-      })
+      // Closed, settled or a Downtime's to settle meanwhile: never thrown.
+      if (standing.current?.owed) press(() => deteriorateNow(roll))
+    })
+  }
+
+  async function deteriorateNow(roll: Roll) {
+    const fresh = freshEntity(storeState, 'crawler', crawler)
+    // Scrap gained while this waited or the dice loaded: a pool that pays owes no roll.
+    if (upkeepShortfall(fresh.scrapPool ?? {}, fresh.techLevel, fresh.type) === 0) return
+    const { effect, bayRef, patch } = deteriorate(fresh, roll)
+    if (Object.keys(patch).length > 0) {
+      await storeState.update('crawler', crawler.id, patch, txn)
+    }
+    letDiceGo(sheetDeterioration(crawler.id))
+    const bayName = bayRef === null ? null : (resolveCrawlerBay(bayRef)?.name ?? bayRef)
+    dispatch({
+      type: 'deteriorated',
+      message: describeDeterioration(effect, bayName),
+      choosePrompt: effect.requiresPlayerChoice
     })
   }
 

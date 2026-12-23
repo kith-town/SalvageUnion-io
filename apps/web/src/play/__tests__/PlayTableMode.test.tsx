@@ -96,7 +96,7 @@ describe('the roll', () => {
         units={[]}
         live={{ pilot: true, mech: true }}
         onWrite={() => {}}
-        rollDie={async () => 14}
+        rollDie={async () => () => 14}
       />
     )
     await act(async () => {

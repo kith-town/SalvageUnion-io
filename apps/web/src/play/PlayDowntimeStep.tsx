@@ -24,14 +24,10 @@
  * (`claim`), so a second press changes nothing. Process Nanites (the Craft
  * step, with a Nanite Processing Bay) goes to whoever pays Upkeep, and is the
  * run's one Nanites op the same way (`processDowntimeNanites`).
- * Restore never confirms: its patches only heal, repair and recharge, and
- * refuse a Destroyed mech: nothing destructive, so nothing to confirm (ADR-007).
+ * Restore never confirms: its patches only heal, repair and recharge (ADR-007).
  *
- * End Downtime with a step walked past unapplied (`skippedSteps`) lists them
- * and asks "End anyway" or "Go back" (r4 A6).
- *
- * What it applies lands on the Feed as a change (`recordPlayChange`).
- * Inside the box, the lines are plain content (labels and Stat chips), never
+ * End Downtime with a step walked past unapplied (`skippedSteps`) asks first (r4 A6).
+ * What it applies lands on the Feed as a change (`recordPlayChange`). Inside the box, the lines are plain content (labels and Stat chips), never
  * a box of their own (play.md §12).
  */
 
@@ -49,6 +45,7 @@ import type { RefObjectGuideStep } from 'salvageunion-reference'
 import { ConfirmDialog } from '../components/app'
 import { Badge, Button, Content, capsLabel, TitledBox, toast } from '../components/index'
 import { rollD20 } from '../lib/dice'
+import { useStanding } from '../lib/useStanding'
 import { loadoutTurn, pilotTurn, stepInTurn } from '../lib/writeInTurn'
 import { componentsCopy } from '../messages/components'
 import { playCopy } from '../messages/play'
@@ -74,7 +71,7 @@ import {
   stepsFor,
   untickedLines
 } from './playDowntime.model'
-import { processDowntimeNanites } from './playNanites.model'
+import { naniteDiceInTheAir, processDowntimeNanites } from './playNanites.model'
 import { recordPlayChange } from './playRolls.model'
 import type { Settling } from './playUpkeep.model'
 import { payDowntimeUpkeep } from './playUpkeep.model'
@@ -279,10 +276,10 @@ export function PlayDowntimeStep({
     setMoved({ chips: carried.chips, crawler: crawler.name })
   }
 
+  const ticked = (key: string) =>
+    plan.some(l => l.key === key && l.skippable && !unticked.has(l.key))
   /** Pay the step's Upkeep and process its Nanites, those ticked: what came of them, and whether all settled. */
   async function settleClaims(): Promise<Settling> {
-    const ticked = (key: string) =>
-      plan.some(l => l.key === key && l.skippable && !unticked.has(l.key))
     const { runId = '' } = downtime.downtime
     const works = { crawler, store, claim: downtime.claim }
     const answers = [
@@ -301,7 +298,14 @@ export function PlayDowntimeStep({
   /** And once the marks on the mech's parts have: Restore writes them whole. */
   const inMechTurn = <T,>(write: () => Promise<T>) =>
     mech ? stepInTurn(loadoutTurn(mech.id), write) : write()
-  const apply = () => once(() => inPilotTurn(() => inMechTurn(applyNow)))
+  // The step may move on, or the screen close, while the Nanites' dice are in the air.
+  const standing = useStanding(play.canWrite ? applyNow : null)
+  const apply = () =>
+    once(async () => {
+      if (ticked('nanites')) await naniteDiceInTheAir(crawler, store)
+      const now = standing.current
+      return now !== null && inPilotTurn(() => inMechTurn(now))
+    })
   async function applyNow(): Promise<boolean> {
     const steps = stepsFor(plan, unticked)
     const applied: string[] = []

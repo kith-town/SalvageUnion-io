@@ -666,6 +666,15 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
     return { resolve, calls }
   }
 
+  test('a Push whose control went off while the dice were in the air changes nothing', async () => {
+    const { resolve, calls } = await rolledAt(0)
+    const before = calls.length
+    await act(async () => resolve().controls.push?.onPush(() => false))
+    expect(calls).toHaveLength(before)
+    await act(async () => resolve().controls.push?.onPush(() => true))
+    expect(calls.length).toBeGreaterThan(before)
+  })
+
   test("the resolve carries the activation's spend as numbers, for its chips", async () => {
     const { resolve } = await rolledAt(0)
     const { cost, currency } = resolve()

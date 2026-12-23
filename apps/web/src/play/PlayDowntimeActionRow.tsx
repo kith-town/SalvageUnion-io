@@ -26,6 +26,7 @@ import { lazy, Suspense, useState } from 'react'
 import { PilotAbilityTrainer } from '../build/sheet/PilotAbilityTrainer'
 import { Button, Entity, Stat } from '../components/index'
 import { bayGate } from '../lib/rules/crawlerEconomy'
+import { useStanding } from '../lib/useStanding'
 import { playCopy } from '../messages/play'
 import { playDowntimeCopy } from '../messages/play-downtime'
 import { SPEND_TP_REFUSES_SHORT } from './downtimeRulings.model'
@@ -97,15 +98,13 @@ export function PlayDowntimeActionRow({
    * D8). A player in a Game rolls a plain d20 the Mediator answers (p.228).
    */
   const onTable = solo || pilot === null
+  const standing = useStanding(canWrite && !away)
   async function rollRumour() {
-    if (!onTable) {
-      const die = await rollFor(name, name)
-      setRumour({ roll: die(20), text: playCopy('rumourPlainRoll') })
-      return
-    }
-    const die = await rollFor(RUMOUR_TABLE, name)
+    const die = await rollFor(onTable ? RUMOUR_TABLE : name, name)
+    // The step moved on while it was in the air: never thrown.
+    if (!standing.current) return
     const roll = die(20)
-    setRumour({ roll, text: rumourRowText(roll) })
+    setRumour({ roll, text: onTable ? rumourRowText(roll) : playCopy('rumourPlainRoll') })
   }
 
   /** "Open": the unit's sheet, over Play, or where `onOpen` takes it. */
