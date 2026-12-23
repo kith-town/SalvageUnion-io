@@ -23,6 +23,7 @@ import { LiveSheet } from './LiveSheet'
 import { PilotSheet } from './PilotSheet'
 import { usePilotSheetActions } from './pilotSheetActions.model'
 import type { SheetViewCommonProps } from './sheetViewProps.model'
+import { useShownSheet } from './useShownSheet'
 
 type PilotLiveSheetProps = SheetViewCommonProps & { pilot: Pilot }
 
@@ -82,22 +83,14 @@ export function PilotLiveSheet({
     }
   )
 
-  // In a Game, the Party: everyone else at the table, their pilot and Mechs, before
-  // Related units. The only thing the sheet adds in a Game; the layout is the same.
-  // Only where the Game's members are known (`ownerOf`, the sheet's own page): Play's
-  // panes have their Crew beside them, and a public copy names no table.
+  // In a Game, the Party: everyone else at the table, their pilot and Mechs, on a tab
+  // of its own. The only thing the sheet adds in a Game, wherever it is opened; a
+  // public copy names no table.
+  const isPublic = useShownSheet()
   const party =
-    typeof pilot.gameId === 'string' && ownerOf !== undefined ? (
-      <CrewParty gameId={pilot.gameId} pilotId={pilot.id} hrefFor={hrefFor} ownerOf={ownerOf} />
-    ) : null
-  const side = party ? (
-    <>
-      {party}
-      {rail}
-    </>
-  ) : (
-    rail
-  )
+    typeof pilot.gameId === 'string' && !isPublic ? (
+      <CrewParty gameId={pilot.gameId} pilotId={pilot.id} hrefFor={hrefFor} />
+    ) : undefined
 
   // The band's title is the callsign; a real name that differs follows it as
   // plain words.
@@ -110,6 +103,7 @@ export function PilotLiveSheet({
     <LiveSheet
       variant="pilot"
       pages
+      party={party}
       name={callsign}
       nameAside={realName}
       strip={strip}
@@ -150,7 +144,7 @@ export function PilotLiveSheet({
           // Read keeps HP, AP and TP live for whoever may write the sheet (R11).
           live={liveInRead}
           crawlerReadOnly={crawlerReadOnly}
-          linkedUnits={side}
+          linkedUnits={rail}
         />
       )}
     />

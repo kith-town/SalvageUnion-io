@@ -1,15 +1,16 @@
 /**
  * CrewParty — a pilot's Party in a Game: each crewmate's pilot by name,
- * opening its sheet, and every Mech they bring as a chip; nothing at all
- * until the Game's listing comes.
+ * opening its sheet, and every Mech they bring as a chip; it says it is
+ * loading until the Game's listing comes, and so where nobody else is in it.
  */
 
 import { afterAll, describe, expect, test } from 'bun:test'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 
 const serverMocks = await installServerMocks()
 const { CrewParty } = await import('../CrewParty')
+const { SheetEmbedContext } = await import('../sheetEmbed.model')
 
 afterAll(() => {
   serverMocks.restore()
@@ -23,6 +24,15 @@ const row = (id: string, ownerId: string, body: object) => ({
 })
 
 const href = (kind: 'pilot' | 'mech', id: string) => `/${kind}/${id}/`
+
+const LISTING = (pilots: ReturnType<typeof row>[]) => ({
+  pilots,
+  mechs: [],
+  crawlers: [],
+  npcs: [],
+  softLinks: [],
+  primaryCrawlerId: null
+})
 
 describe('CrewParty', () => {
   test('lists each crewmate’s pilot and their Mechs', () => {
@@ -54,9 +64,35 @@ describe('CrewParty', () => {
     expect(screen.queryByText('Self')).toBeNull()
   })
 
-  test('draws nothing before the Campaign’s listing comes', () => {
+  test('says it is loading before the Campaign’s listing comes', () => {
     setQueryAnswers({ 'games.listing': undefined })
-    const { container } = render(<CrewParty gameId="g1" pilotId="p1" hrefFor={href} />)
-    expect(container.textContent).toBe('')
+    render(<CrewParty gameId="g1" pilotId="p1" hrefFor={href} />)
+    expect(screen.getByRole('status').textContent).toContain('the Party')
+  })
+
+  test('says so where nobody else has a pilot', () => {
+    setQueryAnswers({ 'games.listing': LISTING([row('p1', 'u1', { name: 'Mine' })]) })
+    render(<CrewParty gameId="g1" pilotId="p1" hrefFor={href} />)
+    expect(screen.getByText('Nobody else in this Campaign has a Pilot yet.')).toBeTruthy()
+  })
+
+  test('inside Play a pilot Play can show opens there', () => {
+    const shown: string[] = []
+    setQueryAnswers({
+      'games.listing': {
+        ...LISTING([row('p2', 'u2', { name: 'Ada', callsign: 'Bonesaw' })]),
+        mechs: [row('m2', 'u2', { name: 'Scrapper' })]
+      }
+    })
+    render(
+      <SheetEmbedContext.Provider
+        value={{ show: (kind, id) => () => void shown.push(`${kind}:${id}`) }}
+      >
+        <CrewParty gameId="g1" pilotId="p1" hrefFor={href} />
+      </SheetEmbedContext.Provider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Bonesaw/ }))
+    expect(shown).toEqual(['pilot:p2'])
+    expect(screen.queryByRole('link')).toBeNull()
   })
 })

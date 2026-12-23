@@ -31,6 +31,7 @@ import type { PilotPicker } from './PilotSheetPickers'
 import { PilotSheetPickers } from './PilotSheetPickers'
 import { usePilotSheetModel } from './pilotSheet.model'
 import { usePilotSheetActions } from './pilotSheetActions.model'
+import { useSheetTab } from './sheetTab.model'
 import { usePhone } from './usePhone'
 
 /** The sheet body; `container-type` scopes the region grid to its own width. */
@@ -100,6 +101,7 @@ export function PilotSheet({
   })
   useMissingPartners(pilot, store, live || !readOnly)
   const phone = usePhone()
+  const tab = useSheetTab()
   /**
    * Ability-granted COMPANIONS (a pilot's partners). Each carries a nested
    * loadout and a cargo hold, and acts on its own turn rather than being one
@@ -160,7 +162,7 @@ export function PilotSheet({
         phone={phone}
       />
       {/* Read reaches a companion from Related units (R70); Edit fits it here. */}
-      {!readOnly && companions(true)}
+      {!readOnly && tab !== 'party' && companions(true)}
 
       <PilotSheetPickers
         picker={picker}

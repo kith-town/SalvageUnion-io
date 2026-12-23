@@ -8,7 +8,8 @@ import { sheetTabHref } from './sheetTab.model'
 const TAB_LABEL: Record<SheetTab, string> = {
   sheet: buildSheetCopy('sheetTab'),
   story: buildSheetCopy('storyTab'),
-  log: buildSheetCopy('logTab')
+  log: buildSheetCopy('logTab'),
+  party: buildSheetCopy('party')
 }
 
 /** A tab changes the section under it, so the page stays where it is scrolled. */

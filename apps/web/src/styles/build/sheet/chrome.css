@@ -84,7 +84,17 @@
   }
 }
 
-/* PublicSheet's read-only banner, under the band (r7 G1), and Play's note on a
+/* A read-only sheet's banner stands over the band (`LiveSheet`). From 64rem the
+   band runs up behind the area rail (`chapter-band-controls.css`); under a
+   banner it stays in the flow, or it would cover it. */
+@media (width >= 64rem) {
+  .su-sheet-head > .su-sheet-lead + .su-chapter-band.su-chapter-band {
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* PublicSheet's read-only banner, and Play's note on a
    crewmate's sheet: the page's own gutter, so its line starts at the band's cut-out. */
 .su-sheet-public-banner,
 .su-sheet-note {

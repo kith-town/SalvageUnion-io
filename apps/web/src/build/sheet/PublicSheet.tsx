@@ -26,14 +26,12 @@
 
 import { publicPath } from 'game-domain/entityKinds'
 import type { EntityRef } from 'game-domain/schemas/entity'
-import type { CSSProperties } from 'react'
 import { lazy, Suspense, useMemo } from 'react'
-import { tokens } from '../../components/index'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { useSync } from '../../replica/syncContext'
 import { PublicMechBuild } from './PublicMechBuild'
-import { READ_ONLY_BANNER, SheetBannerContext } from './readOnlyBanner.model'
+import { BANNER_LINE, READ_ONLY_BANNER, SheetBannerContext } from './readOnlyBanner.model'
 import type { PublicSheetAnswer } from './readOnlySheetStore.model'
 import { makeReadOnlySheetStore, sheetDataFromPublic } from './readOnlySheetStore.model'
 import { Sheet } from './Sheet'
@@ -60,15 +58,6 @@ type PublicSheetProps = {
     pilotAbilities?: string[]
   }
 }
-
-/** The banner's line: what the page is, then its one act, wrapping under it on a phone. */
-const BANNER_LINE = {
-  alignItems: 'center',
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: `${tokens.space[8]} ${tokens.space[16]}`,
-  justifyContent: 'space-between'
-} satisfies CSSProperties
 
 export function PublicSheet({ appId, answer }: PublicSheetProps) {
   const { data, withheld, published } = useMemo(
@@ -102,8 +91,7 @@ export function PublicSheet({ appId, answer }: PublicSheetProps) {
     )
   }
 
-  // Under the chapter band, in the page flow (r7 G1): above it, the desktop
-  // band, which runs up behind the area rail, covered it and took its clicks.
+  // Over the chapter band, where every read-only sheet says so (`LiveSheet`).
   const banner = (
     <div
       role="note"
