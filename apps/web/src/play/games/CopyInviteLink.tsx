@@ -20,6 +20,7 @@ import { Button, toast, tokens } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { inviteUrl } from '../../lib/games/inviteLink'
 import { playGamesCopy } from '../../messages/play-games'
+import { useAwaited } from '../../replica/awaited'
 import { useGamesCall } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 
@@ -65,6 +66,9 @@ type InviteLinkProps = CopyInviteLinkProps & {
   share?: ((data: ShareData) => Promise<void>) | undefined
 }
 
+/** The Games whose link this page has read: only the first read holds the tab. */
+const askedLinks = new Set<string>()
+
 /**
  * The invite link on show, with Copy beside it, Share on a phone, and Reset
  * (r8 C7, SB8-21): where the clipboard refuses, the link is already there to
@@ -78,15 +82,20 @@ function ConnectedInviteLink({
 }: InviteLinkProps) {
   const link = useGamesCall('invites.link')
   const [url, setUrl] = useState<string | null>(null)
+  const [asked, setAsked] = useState(() => askedLinks.has(gameId))
+  useAwaited(!asked)
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per Game; `link` is a fresh closure each render
   useEffect(() => {
     let live = true
     link({ gameId }).then(
       token => {
-        if (live) setUrl(inviteUrl(token))
+        if (!live) return
+        setUrl(inviteUrl(token))
+        askedLinks.add(gameId)
+        setAsked(true)
       },
       // Unread, Copy still fetches it on the press.
-      () => undefined
+      () => live && setAsked(true)
     )
     return () => {
       live = false

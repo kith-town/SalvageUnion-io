@@ -289,6 +289,31 @@
   }
 }
 
+/* Together (`components/shared/Together.tsx`): a page's parts held unseen until
+   they can all be shown, and the line that stands at their head meanwhile. Out
+   of the flow, so it moves nothing as it goes; it comes late, as Pending's does,
+   and later, so a page that is nearly in never says it. */
+.su-together {
+  display: contents;
+}
+
+.su-together[data-held] {
+  visibility: hidden;
+}
+
+.su-together__line {
+  animation: su-comes 0s 1s both; /* design-tokens-ignore(raw-duration, raw-easing): a wait, not a motion */
+  color: var(--color-ink-60);
+  margin: 0;
+  position: absolute;
+}
+
+@keyframes su-comes {
+  from {
+    visibility: hidden;
+  }
+}
+
 /* RosterSkeleton (`components/containers/RosterSkeleton.tsx`), on the item
    grid (`.su-grid`): one column on a phone, three from `md`. */
 .su-roster-skeleton {
@@ -455,6 +480,11 @@
 
 html[data-srd-signed-in] .su-account-hold {
   display: inline-flex;
+}
+
+/* Sign in gives way to it. */
+html[data-srd-signed-in] .su-sign-in {
+  display: none;
 }
 
 .su-account-hold__chip {

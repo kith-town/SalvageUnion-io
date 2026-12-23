@@ -156,6 +156,7 @@ const GAME = {
 function answers(over: QueryAnswers = {}): QueryAnswers {
   return {
     'games.get': GAME,
+    'entities.locate': null,
     'account.me': { _id: 'u1', displayName: 'Ash' },
     'games.members': [
       { userId: 'u1', displayName: 'Ash', mediator: false, joinedAt: 1 },

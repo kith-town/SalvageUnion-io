@@ -49,7 +49,7 @@ import { pilotLabel } from 'game-domain/pilotLabel'
 import { PRODUCT } from 'game-domain/product'
 import type { MechPattern } from 'game-domain/schemas/pattern'
 import { lazy, Suspense, useContext, useState } from 'react'
-import { PageShell, RosterSkeleton, RuleBreakMark } from '../../components/app'
+import { PageShell, RuleBreakMark } from '../../components/app'
 import type { HeaderMenuItem } from '../../components/index'
 import { Button, ChapterBand, HeaderMenu, toast } from '../../components/index'
 import { PilotFace } from '../../components/shared/PilotFace'
@@ -112,6 +112,7 @@ import {
 } from './patternMenu.model'
 import { RenameDialog } from './RenameDialog'
 import { ShelfLedger } from './ShelfLedger'
+import { ShelvesTogether } from './ShelvesTogether'
 import { StarterShelf } from './StarterShelf'
 import {
   inGame,
@@ -207,8 +208,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   // Chip names from your own units alone: a link to a crewmate's names nothing here.
   const pilotNames = new Map(pilots.map(p => [p.id, pilotLabel(p)]))
   const mechNames = new Map(mechs.map(m => [m.id, m.name]))
-  // A pilot's max HP and AP follow the crawler they are aboard, a Game's
-  // crawler too, which is no shelf item of theirs (C13) but still read here.
+  // A pilot's max HP and AP follow the crawler they are aboard, a Game's too (C13).
   const anyCrawlers = useCrawlers()
   const { pilotReadings, mechReadings } = crewReadings(pilots, mechs, anyCrawlers, softLinks)
   const patternSource = mechs.find(m => m.id === savingPattern)
@@ -395,7 +395,9 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   if (part === 'patterns') {
     return (
       <>
-        {hydratedUnits && hydratedPatterns ? patternShelf : <RosterSkeleton />}
+        <ShelvesTogether ready={hydratedUnits && hydratedPatterns} sharing={sharing}>
+          {patternShelf}
+        </ShelvesTogether>
         {patternDialogs}
       </>
     )
@@ -490,101 +492,102 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
         </ChapterBand>
       }
     >
-      {!ready ? (
-        <RosterSkeleton />
-      ) : (
-        <>
-          {/* Every shelf is a Ledger, one framed list a kind. Your units on the
+      <ShelvesTogether ready={ready} games={games} sharing={sharing}>
+        {/* Every shelf is a Ledger, one framed list a kind. Your units on the
               left, pilots first (Play runs a pilot, its mech beside it); your
               plans and prep on the right, patterns first; one column on a phone. */}
-          {/* A draft left mid-wizard; empty, the front door's way in. */}
-          <ShelfLead empty={pilots.length + mechs.length + crawlers.length === 0} />
-          <div className="su-shelf-ledgers">
-            <div className="su-shelf-ledgers__col">
-              <ShelfLedger
-                id="shelf-pilots"
-                title={buildShelvesCopy('pilots')}
-                tone="pilot"
-                columns={PILOT_COLUMNS}
-                action={newLink('/pilots/new', buildShelvesCopy('newPilot'))}
-                empty={buildShelvesCopy('noPilotsYet')}
-                rows={pilots.map(p => {
-                  const r = pilotReadings.get(p.id)
-                  const flies = crewLinked({ kind: 'pilot', id: p.id, softLinks, names: mechNames })
-                  // By callsign, as everywhere a pilot is named (r8 F1).
-                  const name = pilotLabel(p)
-                  return {
-                    id: p.id,
-                    name,
-                    href: `/pilots/${p.id}`,
-                    face: <PilotFace photo={p.photo} classRef={p.classRef} />,
-                    // On a phone its mech rides under the name (the column is hidden).
-                    under: underWith(linkChip(sharedByLink, p.id), flies),
-                    cells: [
-                      pilotFact(p) ?? '',
-                      // The pilot carries its mech; with none, Add a mech builds or assigns one.
-                      paired(
-                        flies,
-                        canWrite ? (
-                          <AddAMech
-                            pilot={{ id: p.id, name }}
-                            spares={spareMechs.filter(m =>
-                              sameContainer(containerOf(m), containerOf(p))
-                            )}
-                            newHref={newMechFor(p.id)}
-                          />
-                        ) : undefined
-                      ),
-                      inGame(gameRelation(p, games)),
-                      read(r, VITAL.hp),
-                      read(r, VITAL.ap)
-                    ],
-                    menu: unitMenu('pilot', { id: p.id, name, gameId: p.gameId }),
-                    copy: unitCopy('pilot', { id: p.id, name }, p),
-                    // Play runs a pilot (ADR-066): one press from the Training Bay.
-                    ...(status === 'signedOut'
-                      ? {}
-                      : { play: cockpitPath(p.id), playGameId: p.gameId ?? null })
-                  }
-                })}
-              />
-              {/* Every mech of yours: one a pilot flies is on that pilot's row
+        {/* A draft left mid-wizard; empty, the front door's way in. */}
+        <ShelfLead empty={pilots.length + mechs.length + crawlers.length === 0} />
+        <div className="su-shelf-ledgers">
+          <div className="su-shelf-ledgers__col">
+            <ShelfLedger
+              id="shelf-pilots"
+              title={buildShelvesCopy('pilots')}
+              tone="pilot"
+              columns={PILOT_COLUMNS}
+              action={newLink('/pilots/new', buildShelvesCopy('newPilot'))}
+              empty={buildShelvesCopy('noPilotsYet')}
+              rows={pilots.map(p => {
+                const r = pilotReadings.get(p.id)
+                const flies = crewLinked({
+                  kind: 'pilot',
+                  id: p.id,
+                  softLinks,
+                  names: mechNames
+                })
+                // By callsign, as everywhere a pilot is named (r8 F1).
+                const name = pilotLabel(p)
+                return {
+                  id: p.id,
+                  name,
+                  href: `/pilots/${p.id}`,
+                  face: <PilotFace photo={p.photo} classRef={p.classRef} />,
+                  // On a phone its mech rides under the name (the column is hidden).
+                  under: underWith(linkChip(sharedByLink, p.id), flies),
+                  cells: [
+                    pilotFact(p) ?? '',
+                    // The pilot carries its mech; with none, Add a mech builds or assigns one.
+                    paired(
+                      flies,
+                      canWrite ? (
+                        <AddAMech
+                          pilot={{ id: p.id, name }}
+                          spares={spareMechs.filter(m =>
+                            sameContainer(containerOf(m), containerOf(p))
+                          )}
+                          newHref={newMechFor(p.id)}
+                        />
+                      ) : undefined
+                    ),
+                    inGame(gameRelation(p, games)),
+                    read(r, VITAL.hp),
+                    read(r, VITAL.ap)
+                  ],
+                  menu: unitMenu('pilot', { id: p.id, name, gameId: p.gameId }),
+                  copy: unitCopy('pilot', { id: p.id, name }, p),
+                  // Play runs a pilot (ADR-066): one press from the Training Bay.
+                  ...(status === 'signedOut'
+                    ? {}
+                    : { play: cockpitPath(p.id), playGameId: p.gameId ?? null })
+                }
+              })}
+            />
+            {/* Every mech of yours: one a pilot flies is on that pilot's row
                   too, and says here whose it is (r4 E20). */}
-              <MechShelf
-                mechs={mechs}
-                readings={mechReadings}
-                action={newMech}
-                empty={buildShelvesCopy('noMechsYet')}
-                line={m => ({
-                  under: underPilot(
-                    linkChip(sharedByLink, m.id),
-                    crewLinked({ kind: 'mech', id: m.id, softLinks, names: pilotNames })
-                  ),
-                  game: gameRelation(m, games),
-                  menu: unitMenu('mech', m),
-                  copy: unitCopy('mech', m, m)
-                })}
-                remove={canWrite ? deleteMechsNow : undefined}
-              />
-              <CrawlerShelf
-                crawlers={crawlers}
-                games={games}
-                sharedByLink={sharedByLink}
-                action={newLink('/crawlers/new', buildShelvesCopy('newCrawler'))}
-                menu={c => unitMenu('crawler', c)}
-                copy={c => unitCopy('crawler', c, c)}
-              />
-            </div>
-            <div className="su-shelf-ledgers__col">
-              {patternShelf}
-              {/* The Mediator's Kit moved to Games. */}
-              {/* The read-only crews stand under the
-                  side column's Patterns, at its width. */}
-              <StarterShelf />
-            </div>
+            <MechShelf
+              mechs={mechs}
+              readings={mechReadings}
+              action={newMech}
+              empty={buildShelvesCopy('noMechsYet')}
+              line={m => ({
+                under: underPilot(
+                  linkChip(sharedByLink, m.id),
+                  crewLinked({ kind: 'mech', id: m.id, softLinks, names: pilotNames })
+                ),
+                game: gameRelation(m, games),
+                menu: unitMenu('mech', m),
+                copy: unitCopy('mech', m, m)
+              })}
+              remove={canWrite ? deleteMechsNow : undefined}
+            />
+            <CrawlerShelf
+              crawlers={crawlers}
+              games={games}
+              sharedByLink={sharedByLink}
+              action={newLink('/crawlers/new', buildShelvesCopy('newCrawler'))}
+              menu={c => unitMenu('crawler', c)}
+              copy={c => unitCopy('crawler', c, c)}
+            />
           </div>
-        </>
-      )}
+          <div className="su-shelf-ledgers__col">
+            {patternShelf}
+            {/* The Mediator's Kit moved to Games. */}
+            {/* The read-only crews stand under the
+                  side column's Patterns, at its width. */}
+            <StarterShelf />
+          </div>
+        </div>
+      </ShelvesTogether>
       <MoveToGameDialog
         subject={moving}
         onClose={() => setMoving(null)}

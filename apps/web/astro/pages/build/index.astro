@@ -5,13 +5,15 @@
  * app's entry into it, after React's Fast Refresh preamble (empty in a build).
  * Its root holds the signed-out views' markup (`../../build/signedOutViews`),
  * and the head script shows the one the document opens on, after setting the
- * light or dark look (`themeScript`); any other page's band stands there while
+ * light or dark look (`themeScript`) and who is signed in (`accountHintScript`,
+ * for the bar's stand-ins, `../../build/barHolds`); any other page's band stands there while
  * the app boots (`../../build/loadingBands`). That script
  * comes before the stylesheets: an inline script after one waits for it to
  * load, and holds the parser, and so the entry's imports, with it.
  */
 
 import { fontData } from 'astro:assets'
+import { ACCOUNT_HINT_SCRIPT } from '../../../src/lib/accountHintScript'
 import { SCRIPT_FONT_VARIABLE } from '../../../src/lib/scriptFont'
 import { THEME_SCRIPT } from '../../../src/lib/themeScript'
 import { appShell } from '../../build/appShell'
@@ -35,7 +37,7 @@ const hand = fontData[SCRIPT_FONT_VARIABLE]
 if (!hand) throw new Error('[build] the script font has no woff2 file')
 ---
 <html lang="en">
-  <head><Fragment set:html={lead} /><script is:inline set:html={`${THEME_SCRIPT}${SIGNED_OUT_VIEW_SCRIPT};${frontDoorFontScript(hand.url)};${LOADING_BAND_SCRIPT}`}></script><Fragment set:html={head} /><Fonts /></head>
+  <head><Fragment set:html={lead} /><script is:inline set:html={`${THEME_SCRIPT}${ACCOUNT_HINT_SCRIPT};${SIGNED_OUT_VIEW_SCRIPT};${frontDoorFontScript(hand.url)};${LOADING_BAND_SCRIPT}`}></script><Fragment set:html={head} /><Fonts /></head>
   <body><Fragment set:html={body} /><script>
     import '@vitejs/plugin-react/preamble'
     import '../../../src/main'

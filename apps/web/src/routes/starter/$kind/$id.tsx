@@ -1,5 +1,6 @@
 import { createFileRoute, useParams } from '@tanstack/react-router'
 import { StarterSheetView } from '../../../build/starterSet/StarterSheetView'
+import { kitSheet } from '../../../lib/kitSheet'
 import { starterPageTitle } from '../../../lib/starterSet/starterTemplates'
 
 /**
@@ -12,6 +13,7 @@ import { starterPageTitle } from '../../../lib/starterSet/starterTemplates'
  * `routes/__tests__/routeExports.test.ts`).
  */
 export const Route = createFileRoute('/starter/$kind/$id')({
+  loader: kitSheet,
   head: ({ params }) => ({ meta: [{ title: starterPageTitle(params.kind, params.id) }] }),
   component: StarterSheetRoute
 })

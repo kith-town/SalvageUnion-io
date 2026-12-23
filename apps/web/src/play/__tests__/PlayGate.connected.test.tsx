@@ -145,14 +145,14 @@ describe('refusals', () => {
   })
 
   test('an id that is neither a pilot nor a mech is not found', async () => {
-    setQueryAnswers({})
+    setQueryAnswers({ 'entities.locate': null })
     await renderGate('play-nobody')
     expect(heading('Pilot not found')).toBeTruthy()
   })
 
   // r8 C6 (LG8-12): removed while at the table, the page says so, under the site's header.
   test('a pregen taken away by a removal says you were removed, and leads to Campaigns', async () => {
-    setQueryAnswers({ 'games.get': GAME })
+    setQueryAnswers({ 'games.get': GAME, 'entities.locate': null })
     const store = useUnits.getState()
     await store.adopt('pilot', pilotFixture({ id: 'play-pregen', name: 'Sam', gameId: GAME_ID }))
     const { pageShowsBar } = await import('../../shell/unionSlots')

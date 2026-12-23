@@ -26,6 +26,7 @@ import type { ACCOUNT_SOCKET_ACTS, GAME_SOCKET_ACTS } from '../rooms/game/socket
 import type { Member } from '../rooms/game/store'
 import type { SeatRead } from '../rooms/seats'
 import type { CrewVitals } from '../rooms/vitals'
+import { useAwaited } from './awaited'
 import type { Scope } from './replica'
 import { gameScope } from './replica'
 import { useGamesQuery } from './roomCalls'
@@ -250,6 +251,7 @@ export function useTableRead<N extends ReadName>(
     const table = typeof how.table === 'string' ? how.table : how.table(given)
     return answered(name, how, readTableState(scopeOf(given.gameId ?? null), table), given)
   }) as ReadAnswer<N> | undefined
+  useAwaited(given !== null && held === undefined)
   // A roster's names are read from the members' accounts, not the Game.
   const gameId = name === 'games.members' ? (given?.gameId ?? null) : null
   const names = useGamesQuery('games.names', gameId === null ? 'skip' : { gameId })
