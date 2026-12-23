@@ -12,6 +12,7 @@ import { toast } from '../../components/index'
 import type { PilotWizardStepId } from '../../lib/rules/creation'
 import { clampPilotCreationDraft, pilotCreationStepGate } from '../../lib/rules/creation'
 import { pilotInventoryCapacity, pilotInventoryUsed } from '../../lib/rules/pilotInventory'
+import { artUrlFor } from '../../lib/sourceCovers'
 import { withItemChoice } from '../../lib/wizard/itemChoices'
 import type { PilotWizardFormState } from '../../lib/wizard/pilotFormState'
 import { EMPTY_PILOT_FORM_STATE, pilotFormToCreateInput } from '../../lib/wizard/pilotFormState'
@@ -23,6 +24,7 @@ import { CallsignStep } from '../wizard/CallsignStep'
 import { ClassAbilityStep } from '../wizard/ClassAbilityStep'
 import { EquipmentStep } from '../wizard/EquipmentStep'
 import { FlavorStep } from '../wizard/FlavorStep'
+import { pickNames, pickWords } from '../wizard/pickNames.model'
 import { RollTheRest } from '../wizard/RollTheRest'
 import type { StepRule } from '../wizard/RuleBrief'
 import { RuleBrief } from '../wizard/RuleBrief'
@@ -31,10 +33,11 @@ import { SkipToNext } from '../wizard/SkipToNext'
 import { useWizardDraft } from '../wizard/useWizardDraft'
 import { useWizardFlow } from '../wizard/useWizardFlow'
 import { WizTracker } from '../wizard/WizBudget'
+import { WizBuild } from '../wizard/WizBuild'
 import { WizShell } from '../wizard/WizShell'
 import { FIRST_ABILITY_ID } from '../wizard/wizPrompt.model'
+import { PilotStats } from './PilotStats'
 import { ReviewStep } from './ReviewStep'
-import { StatsStep } from './StatsStep'
 
 /**
  * The book's eight steps (pp.18–19) as four, each one a decision (N6: a step
@@ -347,49 +350,50 @@ export function PilotWizard({
     )
   }
 
-  // The action bar's budgets: live pick counts, and on the equipment step the
-  // slot preview via the sheets' pilotInventory math (Heavy/Portable = 2
-  // slots — the tracker is the live truth, never the pick count).
-  const trackers = (() => {
-    switch (step) {
-      case 'classAbility':
-        return (
-          <WizTracker
-            label={pilotCopy('ability')}
-            value={form.abilities.length}
-            max={PILOT_CREATION_ABILITY_PICKS}
-            testId="ability-count"
-          />
-        )
-      case 'equipment': {
-        const picks = (
-          <WizTracker
-            label={pilotCopy('picks')}
-            value={form.equipment.length}
-            max={PILOT_CREATION_EQUIPMENT_PICKS}
-            testId="equipment-count"
-          />
-        )
-        const slotsUsed = pilotInventoryUsed({ ...form, genericInventory: [] })
-        return (
-          <>
-            {picks}
-            {/* One budget on a phone's bar; the step's own meters show both. */}
-            <span className="su-wiz-pill-wide">
-              <WizTracker
-                label={pilotCopy('slots')}
-                value={slotsUsed}
-                max={pilotInventoryCapacity()}
-                testId="slot-preview"
-              />
-            </span>
-          </>
-        )
-      }
-      default:
-        return undefined
-    }
-  })()
+  // The budgets: both down the side half, on a phone's action bar the step's
+  // own. What is carried reads on the build's Inventory (Heavy and Portable
+  // take 2 slots: the live truth, never the pick count).
+  const abilityPicks = (
+    <WizTracker
+      label={pilotCopy('ability')}
+      value={form.abilities.length}
+      max={PILOT_CREATION_ABILITY_PICKS}
+      testId="ability-count"
+    />
+  )
+  const equipmentPicks = (
+    <WizTracker
+      label={pilotCopy('picks')}
+      value={form.equipment.length}
+      max={PILOT_CREATION_EQUIPMENT_PICKS}
+      testId="equipment-count"
+    />
+  )
+  const inventoryUsed = pilotInventoryUsed({ ...form, genericInventory: [] })
+  const trackers =
+    step === 'classAbility' ? (
+      abilityPicks
+    ) : step === 'equipment' ? (
+      <>
+        {equipmentPicks}
+        <WizTracker
+          label={pilotCopy('slots')}
+          value={inventoryUsed}
+          max={pilotInventoryCapacity()}
+          testId="slot-preview"
+        />
+      </>
+    ) : undefined
+
+  const pilotClass = form.classId ? sur.Classes.find(c => c.id === form.classId) : undefined
+  const abilityBySlug = (slug: string) => sur.Abilities.findAll(a => nameToSlug(a.name) === slug)[0]
+  const equipmentBySlug = (slug: string) =>
+    sur.Equipment.findAll(e => nameToSlug(e.name) === slug)[0]
+  const picks = [
+    pickNames([pilotClass?.name, ...form.abilities.map(slug => abilityBySlug(slug)?.name)]),
+    pickNames(form.equipment.map(slug => equipmentBySlug(slug)?.name)),
+    pickWords([form.callsign, form.name])
+  ]
 
   return (
     <WizShell
@@ -399,6 +403,19 @@ export function PilotWizard({
       {...shell}
       title={STEP_TITLES[step]}
       trackers={trackers}
+      budget={
+        <>
+          {abilityPicks}
+          {equipmentPicks}
+        </>
+      }
+      picks={picks}
+      // Every pilot's starting stats (p.18) are fixed: they stand here, never a step.
+      build={
+        <WizBuild name={pilotClass?.name} art={pilotClass && artUrlFor(pilotClass)}>
+          <PilotStats inventoryUsed={inventoryUsed} />
+        </WizBuild>
+      }
       footerNote={gate.ok ? undefined : gate.reason}
       // The reason's press lands on the table it asks from, once a class opens it.
       noteTargetId={step === 'classAbility' && form.classId ? FIRST_ABILITY_ID : undefined}
@@ -407,9 +424,6 @@ export function PilotWizard({
       {step === 'classAbility' && (
         <>
           {brief('classAbility')}
-          {/* Every pilot's starting stats (p.18) are fixed, so they lead the
-              first step that asks for something instead of being a step. */}
-          <StatsStep inventoryUsed={pilotInventoryUsed({ ...form, genericInventory: [] })} />
           <ClassAbilityStep
             classId={form.classId}
             selectedAbilities={form.abilities}

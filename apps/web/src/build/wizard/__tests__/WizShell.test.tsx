@@ -1,7 +1,7 @@
 /**
  * WizShell render tests: a wizard step is its title and its content (N6) —
- * the number chip and h1 over an untitled frame, no head band around the
- * step's entities.
+ * the page of a split view, its h1 the one heading, no frame or head band round
+ * it, the steps down the side half.
  */
 
 import { describe, expect, mock, test } from 'bun:test'
@@ -94,22 +94,33 @@ describe('WizShell', () => {
     expect(h1.closest('article')).toBeTruthy()
   })
 
-  test('the number chip sits beside the title, hidden from a screen reader', () => {
+  test('the step is the page: its title the one h1, no frame or head band round it', () => {
     const { container } = renderStep()
-    const h1 = screen.getByRole('heading', { level: 1 })
-    const chip = h1.previousElementSibling
-    expect(chip?.textContent).toBe('2')
-    expect(chip?.getAttribute('aria-hidden')).toBe('true')
-    expect(container.querySelector('article')?.contains(chip ?? null)).toBe(true)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByText('New Mech').tagName).toBe('P')
+    expect(screen.getByText('Step content').closest('.su-box')).toBeNull()
+    expect(container.querySelector('.su-entity-compact__head')).toBeNull()
   })
 
-  test('the content sits in an untitled frame: no head band wraps it', () => {
-    const { container } = renderStep()
-    const content = screen.getByText('Step content')
-    const frame = content.closest('.su-box')
-    expect(frame).toBeTruthy()
-    expect(frame?.querySelector('.su-entity-compact__head')).toBeNull()
-    expect(container.querySelector('.su-entity-compact__head')).toBeNull()
+  test('the steps stand down the side half, each with what it holds (Jrvs, Dec 23)', () => {
+    render(
+      <WizShell
+        kind="mech"
+        eyebrow="New Mech"
+        steps={['Chassis', 'Review']}
+        active={1}
+        title="Review"
+        picks={['Mazona']}
+        onCancel={() => {}}
+        onNext={() => {}}
+        submitLabel="Create Mech"
+      >
+        <p>Step content</p>
+      </WizShell>
+    )
+    const steps = screen.getByRole('navigation', { name: 'Steps' })
+    expect(steps.closest('.su-split-page__side')).not.toBeNull()
+    expect(steps.textContent).toContain(', Mazona')
   })
 
   test("a phone's rail says the step in words: its number, the count and its name", () => {

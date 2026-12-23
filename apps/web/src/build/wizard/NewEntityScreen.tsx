@@ -121,13 +121,13 @@ export function NewEntityScreen({
           }
         }
 
-  // The NPC designer is its own `<main>`; a unit's screen is in this one.
+  // Each screen is a `SplitPage`, its own `<main>`.
   return (
     <GameDataGate fallback={<RoutePending label={sharedCopy('referenceData')} />}>
       {kind === 'npc' ? (
         wizard
       ) : drawsWizard(mode) ? (
-        <main>
+        <>
           <WizStartsContext.Provider value={starts}>
             <Fragment key={run}>{wizard}</Fragment>
           </WizStartsContext.Provider>
@@ -144,23 +144,20 @@ export function NewEntityScreen({
               />
             </Suspense>
           )}
-        </main>
+        </>
       ) : (
-        // The wait is its own `<main>`, so it stands in for this one.
         <Suspense fallback={<RoutePending />}>
-          <main>
-            <CreateDoors
-              kind={kind}
-              mode={mode}
-              onModeChange={onModeChange}
-              onCreated={onCreated}
-              gameId={gameId}
-              forPilot={forPilot}
-              forMech={forMech}
-              forCrew={forCrew}
-              book={book}
-            />
-          </main>
+          <CreateDoors
+            kind={kind}
+            mode={mode}
+            onModeChange={onModeChange}
+            onCreated={onCreated}
+            gameId={gameId}
+            forPilot={forPilot}
+            forMech={forMech}
+            forCrew={forCrew}
+            book={book}
+          />
         </Suspense>
       )}
     </GameDataGate>
@@ -175,7 +172,7 @@ const nameOfSlug = (slug: string) =>
   )
 
 /**
- * The signed-out screen: the sign-in panel, in the `<main>` its band leads.
+ * The signed-out screen: the sign-in panel, a page of its own (`SplitPage`).
  * Reads no reference data, so the build draws the NPC designer's into the
  * shell too (`astro/build/signedOutViews.tsx`).
  */
@@ -199,23 +196,21 @@ export function SignInGate({
         ? buildWizardCopy('blankNeedsSignIn')
         : buildWizardCopy('blankChassisNeedsSignIn', { chassis: nameOfSlug(chassis) })
   return (
-    <main>
-      <SignInToBuild
-        title={
-          kind === 'npc'
-            ? buildWizardCopy('signInToBuildAn')
-            : buildWizardCopy('signInToBuildA', { kind })
-        }
-        redirectTo={returnTo}
-        // An NPC's wall says what signing in gives a Mediator (r6 F9).
-        body={body}
-      >
-        {kind !== 'npc' && onGuided !== undefined && (
-          <InlineRef onOpen={onGuided}>
-            {buildWizardCopy(chassis === undefined ? 'orBuildItGuided' : 'orBuildAStartingMech')}
-          </InlineRef>
-        )}
-      </SignInToBuild>
-    </main>
+    <SignInToBuild
+      title={
+        kind === 'npc'
+          ? buildWizardCopy('signInToBuildAn')
+          : buildWizardCopy('signInToBuildA', { kind })
+      }
+      redirectTo={returnTo}
+      // An NPC's wall says what signing in gives a Mediator (r6 F9).
+      body={body}
+    >
+      {kind !== 'npc' && onGuided !== undefined && (
+        <InlineRef onOpen={onGuided}>
+          {buildWizardCopy(chassis === undefined ? 'orBuildItGuided' : 'orBuildAStartingMech')}
+        </InlineRef>
+      )}
+    </SignInToBuild>
   )
 }

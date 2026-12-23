@@ -14,7 +14,7 @@ import {
   isWeaponSystem,
   resolveSystemRef
 } from 'salvageunion-reference/rules'
-import { toast, tokens } from '../../components/index'
+import { Stat, toast, tokens } from '../../components/index'
 import { resolveCrawlerType } from '../../lib/crawlerRefs'
 import { useOwnUnits } from '../../lib/entities'
 import type { CrawlerWizardStepId } from '../../lib/rules/creation'
@@ -23,6 +23,7 @@ import {
   crawlerCreationStepGate,
   crawlerWeaponSlotsFor
 } from '../../lib/rules/creation'
+import { artUrlFor } from '../../lib/sourceCovers'
 import type { CrawlerWizardFormState } from '../../lib/wizard/crawlerFormState'
 import {
   crawlerFormToCreateInput,
@@ -35,12 +36,14 @@ import { routesCopy } from '../../messages/routes'
 import { useGameListing } from '../../replica/gameListing'
 import { CrawlerStatsStep } from '../wizard/CrawlerStatsStep'
 import { CrawlerTypeSelectStep } from '../wizard/CrawlerTypeStep'
+import { pickNames, pickWords } from '../wizard/pickNames.model'
 import type { StepRule } from '../wizard/RuleBrief'
 import { RuleBrief } from '../wizard/RuleBrief'
 import { SystemsList } from '../wizard/SystemsList'
 import { useWizardDraft } from '../wizard/useWizardDraft'
 import { useWizardFlow } from '../wizard/useWizardFlow'
 import { WizTracker } from '../wizard/WizBudget'
+import { WizBuild } from '../wizard/WizBuild'
 import { WizShell } from '../wizard/WizShell'
 import { CrawlerCrewStep } from './CrawlerCrewStep'
 import { CrawlerIdentityStep } from './CrawlerIdentityStep'
@@ -355,18 +358,24 @@ export function CrawlerWizard({
     )
   }
 
-  // Tracker tab in the action pill: the WEAPONS pip chip rides on the
-  // Armament step.
-  const trackers =
-    step === 'weapons' ? (
-      <WizTracker
-        label={crawlerCopy('weapons')}
-        value={installedWeaponCount}
-        max={weaponSlots}
-        pips
-        testId="weapon-system-count"
-      />
-    ) : undefined
+  // The one budget, the weapons: down the side half; on a phone's action bar at its step.
+  const weapons = (
+    <WizTracker
+      label={crawlerCopy('weapons')}
+      value={installedWeaponCount}
+      max={weaponSlots}
+      testId="weapon-system-count"
+    />
+  )
+  const picks = [
+    selectedType?.name,
+    pickNames(form.systems.map(ref => resolveSystemRef(ref)?.name)),
+    pickWords([form.name])
+  ]
+  const structure = crawlerMaxSP({
+    techLevel: form.techLevel ?? 1,
+    ...(form.type !== null ? { type: form.type } : {})
+  })
 
   const footerNote = !gate.ok ? gate.reason : undefined
 
@@ -377,7 +386,15 @@ export function CrawlerWizard({
       eyebrow={routesCopy('newCrawler')}
       {...shell}
       title={STEP_TITLES[step]}
-      trackers={trackers}
+      trackers={step === 'weapons' ? weapons : undefined}
+      budget={weapons}
+      picks={picks}
+      build={
+        <WizBuild name={selectedType?.name} art={selectedType && artUrlFor(selectedType)}>
+          <Stat label={crawlerCopy('tl')} value={form.techLevel ?? 1} />
+          <Stat label={crawlerCopy('sp')} value={structure} />
+        </WizBuild>
+      }
       footerNote={footerNote}
       submitLabel={crawlerCopy('createCrawler')}
     >

@@ -73,7 +73,7 @@
  *   `Checkbox`'s hit area, `Radio`'s row).
  * - `breadcrumb-nav`: `aria-label="Breadcrumb"` only in `BreadcrumbTrail`,
  *   which owns its nav.
- * - `step-current`: `aria-current="step"` only in `WizShell`.
+ * - `step-current`: `aria-current="step"` only in `WizSteps`.
  *
  * ## Stats render through Stat (ruleset §3.7)
  *
@@ -359,7 +359,7 @@ const ATOMS = 'apps/web/src/components/atoms/'
 /** The one component each chrome role's markup may appear in (R16). */
 const ROLE_HOMES = {
   breadcrumb: 'apps/web/src/components/atoms/BreadcrumbTrail.tsx',
-  step: 'apps/web/src/build/wizard/WizShell.tsx',
+  step: 'apps/web/src/build/wizard/WizSteps.tsx',
   // Its row's pick (a radio whose label is the row's name, L7) and an index's sorting head stamp (L2).
   ledger: 'apps/web/src/components/entity/Ledger.tsx',
   // The open form's row opener and a folding sub-group's head (L1, L3).
@@ -540,8 +540,8 @@ const RULES: ChromeRule[] = [
   {
     id: 'step-current',
     mode: 'zero',
-    rule: 'hard rule R16 (chrome Roles) — a stepper is `WizShell`, the one `aria-current="step"`',
-    fix: "Draw the steps with `WizShell` (its `band={false}` under a page's own band), driven by `useWizardFlow`'s `shell`.",
+    rule: 'hard rule R16 (chrome Roles) — a stepper is `WizSteps`, the one `aria-current="step"`',
+    fix: "Draw the steps with `WizShell` (its `tabs` and `acts` fill the page's header), driven by `useWizardFlow`'s `shell`.",
     scan: root => scanOutside(root, STEP_CURRENT, ROLE_HOMES.step)
   },
   {

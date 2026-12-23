@@ -149,6 +149,8 @@ export const buildWizardCopy = messages({
   keepEditing: 'Keep editing',
   saving: 'Saving…',
   steps: 'Steps',
+  yourBuild: 'Your build',
+  budget: 'Budget',
   stepOf: 'Step {value} of {count} ·',
   saved: 'Saved {value}.',
   rulesForThisStep: 'Rules for this step',

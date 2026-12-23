@@ -2,9 +2,9 @@
  * CrewBoard — design the crawler type's special NPC and each bay's
  * crew, and assign them (ADR-044; `docs/architecture/npc-builder.md`).
  *
- * The left column lists every crew slot — the type, then one per bay. A slot
- * is either filled by a built NPC (dashed, HOMEBREW) or keeps the book's crew
- * line, with a Design button. The right column is the selected slot:
+ * The coloured side lists every crew slot — the type, then one per bay
+ * (`CrewSlotRow`), each naming who holds it: a built NPC or the book's crew.
+ * The page beside it is the selected slot:
  *
  *  - **designing** — the slot's own choices in data order (D3), Roll only
  *    where the data has a table (D1), position and HP fixed by the slot (D2),
@@ -17,7 +17,7 @@
  *
  * Only whoever may write the crawler assigns or unassigns: its owner on a
  * shelf, the table runner in a Game (D7). Anyone else sees the board
- * read-only, with a note saying why. Below 48rem the slot opens in a
+ * read-only, with a note saying why. Where the page is one column the slot opens in a
  * full-height modal (§5).
  */
 
@@ -26,23 +26,22 @@ import { slotKey } from 'game-domain/links/linkRules'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Npc } from 'game-domain/schemas/npc'
 import { NpcSchema } from 'game-domain/schemas/npc'
+import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import { nameToSlug } from 'salvageunion-reference'
-import { FieldError, Grid } from '../../components/app'
+import { FieldError, SplitPage } from '../../components/app'
 import {
-  Badge,
   Button,
   EmptyState,
-  Entity,
   Field,
   Input,
   ModalShell,
+  Pending,
   Select,
   Slab,
   SlabSection,
   Textarea,
-  toast,
-  useMediaQuery
+  toast
 } from '../../components/index'
 import { UnitRow } from '../../components/shared/UnitRow'
 import { useServerAction } from '../../lib/connection/useServerAction'
@@ -57,8 +56,7 @@ import {
   slotParam
 } from '../../lib/npcs/npcModel'
 import { npcNameGate } from '../../lib/rules/creation'
-import type { UnitReading } from '../../lib/units/unitModel'
-import { unitRowModel } from '../../lib/units/unitModel'
+import { useSplitBeside } from '../../lib/useSplitBeside'
 import type { CrewDraft } from '../../lib/wizard/crewFormState'
 import {
   crewChoiceField,
@@ -75,24 +73,25 @@ import { npcStats } from '../roster/rowStats.model'
 import { rowAppId } from '../sheet/readOnlySheetStore.model'
 import { RollTableButton } from '../wizard/RollTableButton'
 import { assignedCrewControls, unassignCrew } from './assignedCrewControls.model'
+import { CrewSlotRow } from './CrewSlotRow'
 import { NpcCard } from './NpcCard'
 import {
   CAPS,
   CAPS_LABEL,
   COLUMN,
-  COLUMNS,
   FIELD_ROW,
   HINT,
   LIST,
   MODAL_BODY,
   NOTE,
   PENCIL,
-  ROW,
-  WIDE_QUERY
+  ROW
 } from './npcStyles.model'
 
 /** The Game rule, said where an assignment would be made (D7). */
 const GAME_RULE = npcCopy('gameRule')
+
+const NO_DRAFT: CrewDraft = {}
 
 type CrewBoardProps = {
   /** `&crawler=<id>` — the crawler being crewed, when the route names one. */
@@ -103,9 +102,11 @@ type CrewBoardProps = {
   madeBy: string
   /** Change the crawler or the open slot (the route maps it onto the URL). */
   onSelect: (next: { crawler?: string | undefined; slot?: string | undefined }) => void
+  /** The designer's tabs, in the header. */
+  tabs?: ReactNode
 }
 
-export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect }: CrewBoardProps) {
+export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect, tabs }: CrewBoardProps) {
   const hydrated = useHydrateEntities(['crawler', 'npc', 'softLink'])
   const { status, canWrite } = useSync()
   const connected = status === 'live'
@@ -122,11 +123,27 @@ export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect }: CrewBo
     (crawlerId === undefined ? undefined : crawlers.find(c => c.id === crawlerId)) ??
     (crawlerId === undefined && candidates.length === 1 ? candidates[0] : undefined)
 
-  if (!hydrated) return null
+  if (!hydrated) {
+    return (
+      <SplitPage
+        tone="crawler"
+        name={npcCopy('crawlerCrew')}
+        sideLabel={npcCopy('crawlerCrew')}
+        tabs={tabs}
+      >
+        <Pending label={npcCopy('crawlerCrew')} />
+      </SplitPage>
+    )
+  }
 
   if (crawler === undefined) {
     return (
-      <Grid min="26rem" gap={32} style={COLUMNS}>
+      <SplitPage
+        tone="crawler"
+        name={npcCopy('crawlerCrew')}
+        sideLabel={npcCopy('crawlerCrew')}
+        tabs={tabs}
+      >
         <SlabSection as="h2" id="crew-pick" title={npcCopy('whichCrawler')} bodyStyle={COLUMN}>
           {crawlerId !== undefined ? (
             <EmptyState variant="quiet" body={npcCopy('thatCrawlerIsNotOne')} />
@@ -149,7 +166,7 @@ export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect }: CrewBo
             </Field>
           )}
         </SlabSection>
-      </Grid>
+      </SplitPage>
     )
   }
 
@@ -161,6 +178,7 @@ export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect }: CrewBo
       selectedParam={slotArg}
       madeBy={madeBy}
       onSelect={slot => onSelect({ crawler: crawler.id, slot })}
+      tabs={tabs}
     />
   )
 }
@@ -171,7 +189,8 @@ function CrewSlots({
   canWrite,
   selectedParam,
   madeBy,
-  onSelect
+  onSelect,
+  tabs
 }: {
   crawler: Crawler
   /** The viewer may write this crawler (D7). */
@@ -181,8 +200,10 @@ function CrewSlots({
   selectedParam: string | undefined
   madeBy: string
   onSelect: (slot: string | undefined) => void
+  tabs: ReactNode
 }) {
-  const wide = useMediaQuery(WIDE_QUERY)
+  /** Where the slot list stands beside the panel; under it the panel would open off screen. */
+  const wide = useSplitBeside()
   const npcs = useNpcs()
   const links = useSoftLinkList()
   const where = containerOf(crawler)
@@ -219,6 +240,10 @@ function CrewSlots({
   const allowed = writer && canWrite
   const typeName = slots.find(s => s.slot.kind === 'type')?.name
 
+  // By slot, held here and not in the panel: turning a tablet moves the panel between the
+  // page and the modal, and what was typed goes with it.
+  const [drafts, setDrafts] = useState<Record<string, CrewDraft>>({})
+
   /** In the modal the slot's name is the modal title, so the panel drops its own. */
   const panel = (inModal: boolean) =>
     selected === undefined ? (
@@ -228,6 +253,11 @@ function CrewSlots({
         key={selected.key}
         crawler={crawler}
         slot={selected}
+        draft={drafts[selected.key] ?? NO_DRAFT}
+        onDraft={(field, value) => {
+          const { key } = selected
+          setDrafts(prev => ({ ...prev, [key]: { ...prev[key], [field]: value } }))
+        }}
         assignment={assignmentFor(crew, selected.slot)}
         candidates={inContainer}
         allowed={allowed}
@@ -236,50 +266,72 @@ function CrewSlots({
         makerOf={makerOf}
         gameId={gameId}
         titled={!inModal}
-        onDone={() => onSelect(undefined)}
+        onDone={() => {
+          setDrafts(({ [selected.key]: _done, ...rest }) => rest)
+          onSelect(undefined)
+        }}
       />
     )
 
-  return (
-    <Grid min="26rem" gap={32} style={COLUMNS}>
-      <SlabSection as="h2" id="crew-slots" title={npcCopy('crewSlots')} bodyStyle={COLUMN}>
-        <p style={HINT}>
-          {typeName ? npcCopy('oneSlotForTheCrawler') : npcCopy('oneSlotPerBay')}
-          {npcCopy('anEmptySlotUses')}
-        </p>
-        {!writer && <p style={NOTE}>{npcCopy('onlyTheMediatorAssignsCrawler')}</p>}
-        <ul style={LIST} aria-label={npcCopy('crewSlots2', { name: crawler.name })}>
-          {slots.map(s => (
-            <SlotRow
-              key={s.key}
-              slot={s}
-              assignment={assignmentFor(crew, s.slot)}
-              current={selected?.key === s.key}
-              allowed={allowed}
-              onOpen={() => onSelect(slotParam(s.slot))}
-            />
-          ))}
-        </ul>
-      </SlabSection>
+  const board = (
+    <SlabSection as="h2" id="crew-slots" title={npcCopy('crewSlots')} bodyStyle={COLUMN}>
+      <p style={HINT}>
+        {typeName ? npcCopy('oneSlotForTheCrawler') : npcCopy('oneSlotPerBay')}
+        {npcCopy('anEmptySlotUses')}
+      </p>
+      {!writer && <p style={NOTE}>{npcCopy('onlyTheMediatorAssignsCrawler')}</p>}
+      <ul style={LIST} aria-label={npcCopy('crewSlots2', { name: crawler.name })}>
+        {slots.map(s => (
+          <CrewSlotRow
+            key={s.key}
+            slot={s}
+            assignment={assignmentFor(crew, s.slot)}
+            current={selected?.key === s.key}
+            allowed={allowed}
+            onOpen={() => onSelect(slotParam(s.slot))}
+          />
+        ))}
+      </ul>
+    </SlabSection>
+  )
 
-      {wide ? (
-        <section style={COLUMN} aria-label={npcCopy('crewSlot')}>
-          {panel(false)}
-        </section>
-      ) : (
-        <ModalShell
-          open={selected !== undefined}
-          onOpenChange={open => {
-            if (!open) onSelect(undefined)
-          }}
-          title={selected ? slotTitle(selected) : npcCopy('crewSlot')}
-          align="top"
-        >
-          {/* ModalShell's Card body supplies no padding: the gutter is ours. */}
-          <div style={MODAL_BODY}>{panel(true)}</div>
-        </ModalShell>
+  return (
+    <SplitPage
+      tone="crawler"
+      name={npcCopy('crawlerCrew')}
+      facts={
+        <p className="su-split-page__lede">
+          {[crawler.name, typeName ? `${typeName} type` : null].filter(Boolean).join(' · ')}
+        </p>
+      }
+      side={board}
+      sideLabel={npcCopy('crewSlots')}
+      tabs={tabs}
+    >
+      {/* In one column the slots come first: the open one is what they ask for. */}
+      {boxes => (
+        <>
+          {boxes}
+          {wide ? (
+            <section style={COLUMN} aria-label={npcCopy('crewSlot')}>
+              {panel(false)}
+            </section>
+          ) : (
+            <ModalShell
+              open={selected !== undefined}
+              onOpenChange={open => {
+                if (!open) onSelect(undefined)
+              }}
+              title={selected ? slotTitle(selected) : npcCopy('crewSlot')}
+              align="top"
+            >
+              {/* ModalShell's Card body supplies no padding: the gutter is ours. */}
+              <div style={MODAL_BODY}>{panel(true)}</div>
+            </ModalShell>
+          )}
+        </>
       )}
-    </Grid>
+    </SplitPage>
   )
 }
 
@@ -288,91 +340,12 @@ function slotTitle(slot: CrewSlotView): string {
   return `${slot.name} · the ${slot.position}`
 }
 
-/**
- * One slot on the board, a Compact in select mode (EDL "Modes"): picking it opens
- * the slot. Filled, it is the NPC (dashed, HOMEBREW); designing, the slot's
- * position under an "Editing" seal; else the book's crew line. The slot's
- * name is its note, the HP a chip (`HP | 4`), Design the Compact's control.
- */
-function SlotRow({
-  slot,
-  assignment,
-  current,
-  allowed,
-  onOpen
-}: {
-  slot: CrewSlotView
-  assignment: CrewAssignment | undefined
-  current: boolean
-  allowed: boolean
-  onOpen: () => void
-}) {
-  const npc = assignment?.npc ?? null
-  const designing = !assignment && current && allowed
-  const name = assignment
-    ? (npc?.name ?? npcCopy('assignedNpcUnavailable'))
-    : designing
-      ? slot.position
-      : (slot.bookName ?? slot.position)
-  const readings: UnitReading[] = assignment
-    ? npc
-      ? [
-          { label: npcCopy('role'), value: npc.position ?? slot.position },
-          { label: npcCopy('hp'), value: npc.hitPoints }
-        ]
-      : []
-    : [
-        ...(designing || !slot.bookName ? [] : [{ label: npcCopy('role'), value: slot.position }]),
-        { label: npcCopy('hp'), value: slot.hitPoints }
-      ]
-  return (
-    <li>
-      <Entity
-        size="compact"
-        model={unitRowModel({
-          kind: 'npc',
-          name,
-          note: slot.label,
-          userMade: !!assignment && npc !== null,
-          readings
-        })}
-        mode={{
-          kind: 'select',
-          role: 'radio',
-          selected: current,
-          onSelect: onOpen,
-          ...(designing ? { seal: 'Editing' } : {}),
-          label:
-            assignment && npc ? `${slot.label}: ${npc.name}` : `${slot.label}: ${slot.position}`
-        }}
-        labels={
-          assignment ? undefined : (
-            <Badge shape="stamp" size="mini">
-              {designing ? npcCopy('designingNow') : npcCopy('booksCrewLine')}
-            </Badge>
-          )
-        }
-        controls={
-          !assignment && !current && allowed ? (
-            <Button
-              size="compact"
-              variant="default"
-              onClick={onOpen}
-              aria-label={npcCopy('designCrew', { name: slot.name })}
-            >
-              {npcCopy('design')}
-            </Button>
-          ) : undefined
-        }
-      />
-    </li>
-  )
-}
-
 /** The open slot: its NPC and Unassign, or the form that designs one. */
 function SlotPanel({
   crawler,
   slot,
+  draft,
+  onDraft,
   assignment,
   candidates,
   allowed,
@@ -385,6 +358,10 @@ function SlotPanel({
 }: {
   crawler: Crawler
   slot: CrewSlotView
+  /** What was typed for this slot so far. */
+  draft: CrewDraft
+  /** A field's new value. A roll and its Undo call this late, so it carries no draft. */
+  onDraft: (field: string, value: string) => void
   assignment: CrewAssignment | undefined
   candidates: readonly Npc[]
   allowed: boolean
@@ -398,7 +375,6 @@ function SlotPanel({
   titled?: boolean
   onDone: () => void
 }) {
-  const [draft, setDraft] = useState<CrewDraft>({})
   // The form's own complaint; a failed save is `save.error`.
   const [invalid, setInvalid] = useState<string | null>(null)
   const save = useServerAction(
@@ -511,7 +487,7 @@ function SlotPanel({
         const table = source?.kind === 'table' ? source.rollTable : undefined
         const ownAllowed = source?.kind !== 'table' || source.orChooseOwn === true
         const value = draft[choice.name] ?? ''
-        const set = (next: string) => setDraft(prev => ({ ...prev, [choice.name]: next }))
+        const set = (next: string) => onDraft(choice.name, next)
         return (
           <Field
             key={choice.id}

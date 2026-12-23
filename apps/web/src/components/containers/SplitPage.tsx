@@ -18,7 +18,7 @@ import { createPortal } from 'react-dom'
 import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { foregroundOn } from '../../design/contrast'
 import { cn } from '../../lib/cn'
-import { useMediaQuery } from '../../lib/useMediaQuery'
+import { useSplitBeside } from '../../lib/useSplitBeside'
 import { ChapterBand } from '../atoms/ChapterBand'
 import type { ChapterTone } from '../atoms/chapterBandColor'
 import { CHAPTER_BAND_COLOR, kindPaint } from '../atoms/chapterBandColor'
@@ -26,17 +26,16 @@ import { USER_MADE_HATCH } from '../atoms/userMadeHatch'
 import { assetSrcSetFor } from '../compositions/assetSrcSet'
 import { sideNameSize } from './sideNameSize'
 
-/** Where the kit's `st-campaign` sets the halves side by side. */
-const BESIDE = '(width >= 60rem)' // design-tokens-ignore(raw-breakpoint): the kit's own step
-
 type SplitPageProps = {
   /** The section's colour. */
   tone: ChapterTone
-  /** The page's name, its one `h1`. */
+  /** The page's name, its one `h1` unless `as` says otherwise. */
   name: string
   /** The name as it is drawn, when it holds a control beside its words. */
   title?: ReactNode
   titleId?: string | undefined
+  /** The name's element: a paragraph where the page names itself in its `h1` (a wizard's step). */
+  as?: 'h1' | 'p'
   /** What the page is, on the colour under its name: a few short lines, at every width. */
   facts?: ReactNode
   /** The side half's boxes. */
@@ -78,6 +77,7 @@ export function SplitPage({
   name,
   title,
   titleId,
+  as,
   facts,
   side,
   sideLabel,
@@ -91,7 +91,7 @@ export function SplitPage({
   useEffect(() => {
     void import('kithtown/kith/ui/campaign').catch(() => undefined)
   }, [])
-  const beside = useMediaQuery(BESIDE)
+  const beside = useSplitBeside()
   // The side's boxes are drawn once, into an element of their own, and that element
   // moves: turning a tablet closes no dialog in them and loses nothing typed.
   // A page rendered on the server, and its hydration, draw them in place.
@@ -134,6 +134,7 @@ export function SplitPage({
             onBand
             userMade={userMade}
             {...(size ? { titleSize: size } : {})}
+            {...(as ? { as } : {})}
             {...(titleId ? { id: titleId } : {})}
             {...(title ? { titleLabel: name } : {})}
           >

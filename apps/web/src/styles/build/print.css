@@ -185,18 +185,37 @@
    * may break where a page ends, and the action bar is not drawn.
    * ------------------------------------------------------------------------- */
   .su-wiz-shell:not(#\#),
-  .su-wiz-body:not(#\#),
   .su-wiz-main:not(#\#),
   .su-wiz-step-frame:not(#\#) {
     display: block;
     padding: 0;
   }
 
+  /* The side half is the review's own list again, and the header names a page of the site. */
+  .su-wiz-shell :is([slot='head'], [slot='rail'], [slot='tabs'], [slot='actions']):not(#\#),
+  .su-wiz-under:not(#\#),
   .su-wiz-footer:not(#\#) {
     display: none;
   }
 
-  .su-wiz-step-frame article:not(#\#) {
+  .su-wiz-shell .su-split-page__frame:not(#\#) {
+    background: none;
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  .su-wiz-shell .su-split-page__frame::part(rail) {
+    display: none;
+  }
+
+  .su-wiz-shell .su-split-page__frame::part(page),
+  .su-wiz-shell .su-split-page__page:not(#\#) {
+    display: block;
+    padding: 0;
+  }
+
+  .su-wiz-step-frame:not(#\#) {
     break-inside: auto;
     page-break-inside: auto;
   }

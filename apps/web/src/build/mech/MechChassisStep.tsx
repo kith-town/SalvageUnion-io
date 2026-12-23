@@ -80,8 +80,8 @@ type MechChassisStepProps = {
 /**
  * Step 1 · Chassis (Workshop Manual p.94). The Tech 1 chassis are the rows of
  * one picker (`PickList`, ledger.md L7): a line a chassis with its seven
- * figures in fixed columns, exactly one picked (radio). The pick stands beside
- * the lists as its contentful card (its art, its ability as a contentful
+ * figures in fixed columns, exactly one picked (radio). The pick stands under
+ * the gallery, over its patterns, as its contentful card (its art, its ability as a contentful
  * Mini: N3, E19). "Or start from a pattern" is the same picker: the chassis's
  * `legalStarting` patterns and Custom build, a name and a loadout line each,
  * then the rest it prints, dimmed (built as printed from New Mech).
@@ -151,84 +151,78 @@ export function MechChassisStep({
         ?.name
 
   return (
-    <div className="su-wiz-compare-layout">
-      <div className="su-wiz-compare-main">
-        <div>
-          <ChassisGallery
-            title={mechCopy('tech1Chassis')}
-            note={mechCopy('choose1')}
-            pool={chassisPool.filter(c => chassisFitsCreationBudget(c.salvageValue))}
-            selected={chassisName || undefined}
-            onSelect={onSelectChassis}
-          />
-        </div>
-        {selectedChassis !== undefined && (
-          <div id={PATTERN_STRIP_ID}>
-            <PickList
-              // "Optional" is the title's own note, never a column's head (r7 F11).
-              title={mechCopy('orStartFromAPatternOptional')}
-              rows={patternRows}
-              rowKey={row => row.key}
-              rowName={row => row.name}
-              columns={PATTERN_COLUMNS}
-              selected={selectedPatternKey}
-              onSelect={key => {
-                const row = patternRows.find(r => r.key === key)
-                if (row?.beyond) return setPressed({ chassis: chassisName, pattern: row.name })
-                setPressed(null)
-                if (row?.pattern) onSelectPattern(row.pattern)
-                else onSelectCustom()
-              }}
-              disabled={row => (row.beyond ? mechCopy('notAStartingPattern') : undefined)}
-              why={() => mechCopy('notAStartingBuild')}
-            />
-            {/* A dimmed row says why on itself (r4 E22). A pressed one answers here,
-                with the way to build it; until then the hint gives that way. Both links are routes: the
-                surface's link adds the app's base. */}
-            {asked !== undefined ? (
-              <Text variant="hint" role="status">
-                {mechCopy('patternNotStarting', { name: asked })}{' '}
-                <InlineRef
-                  href={`/mechs/new?chassis=${chassisName}&pattern=${nameToSlug(asked)}${inGame}`}
-                  style={NO_WRAP}
-                >
-                  {mechCopy('buildNameAsPrinted', { name: asked })}
-                </InlineRef>
-              </Text>
-            ) : (
-              beyond.length > 0 && (
-                <Text variant="hint">
-                  {mechCopy('dimmedPatternsAreBuilt')}{' '}
-                  {/* One line, so a press on its middle lands on it wherever the hint wraps. */}
-                  <InlineRef
-                    href={`${gameId === undefined ? '/mechs/new?' : `${newInGameHref('/mechs/new', gameId)}&`}mode=pattern`}
-                    style={NO_WRAP}
-                  >
-                    {mechCopy('newMechFromAPattern')}
-                  </InlineRef>
-                </Text>
-              )
-            )}
-          </div>
-        )}
-      </div>
-
+    <div className="su-wiz-parts__col">
+      <ChassisGallery
+        title={mechCopy('tech1Chassis')}
+        note={mechCopy('choose1')}
+        pool={chassisPool.filter(c => chassisFitsCreationBudget(c.salvageValue))}
+        selected={chassisName || undefined}
+        onSelect={onSelectChassis}
+      />
       {/* Past the card's links to Next (r5 C6). */}
       <SkipToNext />
-      <div className="su-wiz-compare-detail su-wiz-compare-detail--sticky">
-        {selectedChassis === undefined ? (
-          <EmptyState variant="quiet" body={mechCopy('pickAChassisToReveal')} bodyInk="inherit" />
-        ) : (
-          <ReferenceEntityCard
-            data={selectedChassis}
-            size="compact"
-            hide={{ actions: true, choices: true, patterns: true }}
-            // Choosing a chassis needs its ability: nested in the pick, a
-            // contentful Mini (N3, E19).
-            showChassisAbility
+      {selectedChassis === undefined ? (
+        <EmptyState variant="quiet" body={mechCopy('pickAChassisToReveal')} bodyInk="inherit" />
+      ) : (
+        <ReferenceEntityCard
+          data={selectedChassis}
+          size="compact"
+          hide={{ actions: true, choices: true, patterns: true }}
+          // Choosing a chassis needs its ability: nested in the pick, a
+          // contentful Mini (N3, E19).
+          showChassisAbility
+        />
+      )}
+
+      {selectedChassis !== undefined && (
+        <div id={PATTERN_STRIP_ID}>
+          <PickList
+            // "Optional" is the title's own note, never a column's head (r7 F11).
+            title={mechCopy('orStartFromAPatternOptional')}
+            rows={patternRows}
+            rowKey={row => row.key}
+            rowName={row => row.name}
+            columns={PATTERN_COLUMNS}
+            selected={selectedPatternKey}
+            onSelect={key => {
+              const row = patternRows.find(r => r.key === key)
+              if (row?.beyond) return setPressed({ chassis: chassisName, pattern: row.name })
+              setPressed(null)
+              if (row?.pattern) onSelectPattern(row.pattern)
+              else onSelectCustom()
+            }}
+            disabled={row => (row.beyond ? mechCopy('notAStartingPattern') : undefined)}
+            why={() => mechCopy('notAStartingBuild')}
           />
-        )}
-      </div>
+          {/* A dimmed row says why on itself (r4 E22). A pressed one answers here,
+                with the way to build it; until then the hint gives that way. Both links are routes: the
+                surface's link adds the app's base. */}
+          {asked !== undefined ? (
+            <Text variant="hint" role="status">
+              {mechCopy('patternNotStarting', { name: asked })}{' '}
+              <InlineRef
+                href={`/mechs/new?chassis=${chassisName}&pattern=${nameToSlug(asked)}${inGame}`}
+                style={NO_WRAP}
+              >
+                {mechCopy('buildNameAsPrinted', { name: asked })}
+              </InlineRef>
+            </Text>
+          ) : (
+            beyond.length > 0 && (
+              <Text variant="hint">
+                {mechCopy('dimmedPatternsAreBuilt')}{' '}
+                {/* One line, so a press on its middle lands on it wherever the hint wraps. */}
+                <InlineRef
+                  href={`${gameId === undefined ? '/mechs/new?' : `${newInGameHref('/mechs/new', gameId)}&`}mode=pattern`}
+                  style={NO_WRAP}
+                >
+                  {mechCopy('newMechFromAPattern')}
+                </InlineRef>
+              </Text>
+            )
+          )}
+        </div>
+      )}
     </div>
   )
 }

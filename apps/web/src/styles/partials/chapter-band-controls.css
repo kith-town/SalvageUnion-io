@@ -420,11 +420,6 @@
     :is(.su-chapter-band__row, .su-chapter-band__eyebrow, .su-chapter-band__corner) {
     padding-inline: 0;
   }
-
-  /* A wizard too: its title, step rail and step keep the measure. */
-  .su-chapter-band:has(+ .su-wiz-body) .su-chapter-band__row {
-    padding-inline: var(--su-shell-edge);
-  }
 }
 
 /* With its acts on the rail the band's corner is empty: the band is the

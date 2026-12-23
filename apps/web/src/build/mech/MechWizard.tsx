@@ -1,14 +1,16 @@
 import { MechSchema } from 'game-domain/schemas/mech'
 import type { ReactNode } from 'react'
 import { useEffect, useMemo } from 'react'
-import type { BookCite, ChoiceSelections } from 'salvageunion-reference'
-import { bookQuote, nameToSlug } from 'salvageunion-reference'
+import type { ChoiceSelections } from 'salvageunion-reference'
+import { getChassisAbilities, nameToSlug } from 'salvageunion-reference'
 import {
   computeMechCapacity,
   MECH_CREATION_SCRAP_CAP,
-  resolveChassisRef
+  resolveChassisRef,
+  resolveModuleRef,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
-import { toast } from '../../components/index'
+import { quotePatternName, Stat, toast } from '../../components/index'
 import { droppedNames } from '../../lib/rules/chassisSwap'
 import {
   clampMechCreationDraft,
@@ -16,6 +18,7 @@ import {
   mechCreationStepGate
 } from '../../lib/rules/creation'
 import { hasIntegratedLocomotion } from '../../lib/rules/locomotion'
+import { artUrlFor } from '../../lib/sourceCovers'
 import { withItemChoice } from '../../lib/wizard/itemChoices'
 import type { MechPattern, MechWizardFormState } from '../../lib/wizard/mechFormState'
 import {
@@ -30,17 +33,20 @@ import { withMechPreselection } from '../../lib/wizard/preselect'
 import { mechCopy } from '../../messages/build-mech'
 import { routesCopy } from '../../messages/routes'
 import { MechFlavorStep } from '../wizard/MechFlavorStep'
-import type { StepRule } from '../wizard/RuleBrief'
+import { pickNames, pickWords } from '../wizard/pickNames.model'
 import { RuleBrief } from '../wizard/RuleBrief'
 import { useWizardDraft } from '../wizard/useWizardDraft'
 import { useWizardFlow } from '../wizard/useWizardFlow'
 import { WizTracker } from '../wizard/WizBudget'
+import { WizBuild } from '../wizard/WizBuild'
 import { WizShell } from '../wizard/WizShell'
 import { PATTERN_STRIP_ID } from './chassisColumns.model'
 import type { ChassisPattern } from './MechChassisStep'
 import { MechChassisStep } from './MechChassisStep'
 import { MechLoadoutStep } from './MechLoadoutStep'
 import { MechReviewStep } from './MechReviewStep'
+import type { MechBookStep } from './mechRules.model'
+import { BOOK, MECH_LIST_CITES, mechRuleFor } from './mechRules.model'
 
 /**
  * The book's nine steps (pp.94–95) as four, each one a decision (N6: a step
@@ -86,13 +92,6 @@ type MechWizardProps = {
   /** That chassis's pattern to prefill (`?pattern=`), already checked by `preselectedPattern`. */
   preselectPattern?: MechPattern
 }
-
-/** Where the book prints each list's rule (the lists' feet). */
-const BOOK = 'Salvage Union Workshop Manual'
-const LIST_CITES = {
-  systems: { source: BOOK, page: 95, see: [{ label: mechCopy('systems'), page: [162, 187] }] },
-  modules: { source: BOOK, page: 95, see: [{ label: mechCopy('modules'), page: [188, 207] }] }
-} satisfies Record<string, BookCite>
 
 /**
  * The mech wizard on the shared WizShell skeleton: the Mech Workshop's book
@@ -318,94 +317,14 @@ export function MechWizard({
     setForm(prev => ({ ...prev, itemChoices: withItemChoice(prev.itemChoices, slug, next) }))
   }
 
-  // Per-step RuleBrief: the Core Book's own Mech Workshop copy, pp.94–95,
-  // each quote a `bookQuote` so the rules-fidelity lock holds it to the book.
-  // Kept by the book step each part of a step answers to.
-  type BookStep = 'scrap' | 'systems' | 'modules' | 'quirk' | 'appearance' | 'pattern'
-  const ruleFor = (bookStep: BookStep): StepRule => {
-    switch (bookStep) {
-      case 'scrap':
-        return {
-          rule: bookQuote(
-            { source: 'Salvage Union Workshop Manual', page: 94 },
-            'You start with 20 Tech 1 Scrap. You will use this Scrap to craft your first Mech. This is built out of a Tech 1 Mech Chassis and any number of Tech 1 Systems and Modules installed on the Mech Chassis. Any spare Scrap you have after this can be stored in your Union Crawler and be used later on in the game.'
-          ),
-          cite: {
-            source: BOOK,
-            page: 94,
-            see: [{ label: mechCopy('theUnionCrawler'), page: 212 }]
-          }
-        }
-      case 'systems':
-        return {
-          rule: bookQuote(
-            { source: 'Salvage Union Workshop Manual', page: 95 },
-            'You now craft Tech 1 Systems from the System Blueprints list to install on your Mech. Each System costs its Salvage Value in Tech 1 Scrap to craft, as per the normal crafting rules. For example, a Locomotion System has a Salvage Value of 2, so costs 2 Tech 1 Scrap to craft. A Mech can only install as many Systems as it has System slots.'
-          ),
-          cite: {
-            source: BOOK,
-            page: 95,
-            see: [{ label: mechCopy('theSystemList'), page: 162 }]
-          }
-        }
-      case 'modules':
-        return {
-          rule: bookQuote(
-            { source: 'Salvage Union Workshop Manual', page: 95 },
-            'Next, you may craft Tech 1 Modules from the Module Blueprints list to install on your Mech. Each Module costs its Salvage Value in Tech 1 Scrap to craft, as per the normal crafting rules. For example, a Comms Module has a Salvage Value of 1, so costs 1 Tech 1 Scrap to craft. A Mech can only install as many Modules as it has Module Slots.'
-          ),
-          cite: {
-            source: BOOK,
-            page: 95,
-            see: [{ label: mechCopy('theModulesList'), page: 188 }]
-          }
-        }
-      case 'quirk':
-        return {
-          rule: bookQuote(
-            { source: 'Salvage Union Workshop Manual', page: 95 },
-            'In addition to the Systems and Modules you have installed in your Mech, you can also give it a unique Quirk that will make it stand out from other Mechs. For example, their comms and sensor array could look like rabbit ears or they might make beeping noises when being operated. Either roll on the Quirks Table or create one yourself.'
-          ),
-          cite: {
-            source: BOOK,
-            page: 95,
-            see: [{ label: mechCopy('quirksTable'), page: 208 }]
-          }
-        }
-      case 'appearance':
-        return {
-          rule: bookQuote(
-            { source: 'Salvage Union Workshop Manual', page: 94 },
-            'Describe the appearance of your Mech. The Mech Chassis is simply an example of the Mech in its stock form before a salvager gets their hands on it. Your Mech can take on any appearance that you can imagine.'
-          ),
-          cite: {
-            source: BOOK,
-            page: 94,
-            see: [{ label: mechCopy('mechAppearanceTable'), page: 208 }]
-          }
-        }
-      case 'pattern':
-        return {
-          rule: bookQuote(
-            { source: 'Salvage Union Workshop Manual', page: 94 },
-            'Finally give your Mech a unique pattern name that marks it as your own creation. This could be something like ‘Butcher’, ‘Slinky’, ‘Bullseye’, or ‘Roach’. For example: if you built a Mule with Zoom Optics and a Red Laser, you might want to call it a ‘Bullseye Pattern Mule’.'
-          ),
-          cite: {
-            source: BOOK,
-            page: 94,
-            see: [{ label: mechCopy('patternNameTable'), page: 209 }]
-          }
-        }
-    }
-  }
-  const brief = (bookStep: BookStep) => {
-    const { rule, cite } = ruleFor(bookStep)
+  const brief = (bookStep: MechBookStep) => {
+    const { rule, cite } = mechRuleFor(bookStep)
     return <RuleBrief rule={rule} cite={cite} className="su-wiz-rule-brief" fold />
   }
 
   /** A part of a step: its field in the brief's frame, over the book's words for it. */
-  const part = (bookStep: BookStep, field: ReactNode) => {
-    const { rule, cite } = ruleFor(bookStep)
+  const part = (bookStep: MechBookStep, field: ReactNode) => {
+    const { rule, cite } = mechRuleFor(bookStep)
     return (
       <RuleBrief rule={rule} cite={cite} className="su-wiz-rule-brief" fold>
         {field}
@@ -413,50 +332,67 @@ export function MechWizard({
     )
   }
 
-  // The action bar's budgets, the one place they show (r7 F10). Scrap rides
-  // every step that can spend it; the slot counts join it on step 2.
-  const trackers = (() => {
-    const scrap = (
-      // Spent, as the slots read filled: every budget counts up to its cap.
-      <WizTracker
-        label={mechCopy('scrapSpent')}
-        short={mechCopy('scrap')}
-        value={MECH_CREATION_SCRAP_CAP - budget.remaining}
-        max={MECH_CREATION_SCRAP_CAP}
-        testId="scrap-spent"
-      />
-    )
-    switch (step) {
-      case 'loadout':
-        return (
-          <>
-            {scrap}
-            <span className="su-wiz-pill-wide">
-              <WizTracker
-                label={mechCopy('systemSlots')}
-                short={mechCopy('sys')}
-                value={capacity.systemSlotsUsed}
-                max={capacity.systemSlotsMax}
-                testId="system-slot-count"
-              />
-            </span>
-            <span className="su-wiz-pill-wide">
-              <WizTracker
-                label={mechCopy('moduleSlots')}
-                short={mechCopy('mod')}
-                value={capacity.moduleSlotsUsed}
-                max={capacity.moduleSlotsMax}
-                testId="module-slot-count"
-              />
-            </span>
-          </>
-        )
-      case 'look':
-        return undefined // flavor step: nothing debits — keep the bar quiet
-      default:
-        return scrap
-    }
-  })()
+  // The budgets (r7 F10): every one of them down the side half; on a phone's
+  // action bar the ones the step spends.
+  const scrap = (
+    // Spent, as the slots read filled: every budget counts up to its cap.
+    <WizTracker
+      label={mechCopy('scrapSpent')}
+      short={mechCopy('scrap')}
+      value={MECH_CREATION_SCRAP_CAP - budget.remaining}
+      max={MECH_CREATION_SCRAP_CAP}
+      testId="scrap-spent"
+    />
+  )
+  const budgets = (
+    <>
+      {scrap}
+      {form.chassisName !== '' && (
+        <>
+          <WizTracker
+            label={mechCopy('systemSlots')}
+            short={mechCopy('sys')}
+            value={capacity.systemSlotsUsed}
+            max={capacity.systemSlotsMax}
+            testId="system-slot-count"
+          />
+          <WizTracker
+            label={mechCopy('moduleSlots')}
+            short={mechCopy('mod')}
+            value={capacity.moduleSlotsUsed}
+            max={capacity.moduleSlotsMax}
+            testId="module-slot-count"
+          />
+        </>
+      )}
+    </>
+  )
+  // Quirk & Look spends nothing: a phone's bar is quiet there.
+  const trackers = step === 'loadout' ? budgets : step === 'look' ? undefined : scrap
+
+  const chassis = form.chassisName ? (resolveChassisRef(form.chassisName) ?? undefined) : undefined
+  // The build down the side half: what each step holds, the chassis's numbers, every budget.
+  const picks = [
+    pickNames([chassis?.name, form.patternName && quotePatternName(form.patternName)]),
+    pickNames([
+      ...form.systems.map(ref => resolveSystemRef(ref)?.name),
+      ...form.modules.map(ref => resolveModuleRef(ref)?.name)
+    ]),
+    pickWords([form.quirk, form.appearance]),
+    pickWords([form.name])
+  ]
+  const build = chassis && (
+    <WizBuild
+      name={chassis.name}
+      art={artUrlFor(chassis)}
+      note={pickNames((getChassisAbilities(chassis) ?? []).map(ability => ability.name))}
+    >
+      <Stat label={mechCopy('sp')} value={chassis.structurePoints} />
+      <Stat label={mechCopy('ep')} value={chassis.energyPoints} />
+      <Stat label={mechCopy('heat')} value={chassis.heatCapacity} />
+      <Stat label={mechCopy('cargo')} value={chassis.cargoCapacity} />
+    </WizBuild>
+  )
 
   // A locked Next's reason, on the step it locks.
   const footerNote = !gate.ok ? gate.reason : undefined
@@ -473,6 +409,9 @@ export function MechWizard({
       }
       title={STEP_TITLES[step]}
       trackers={trackers}
+      budget={budgets}
+      picks={picks}
+      build={build}
       footerNote={footerNote}
       // The pattern strip opens under the chassis gallery, out of sight on a phone.
       prompt={
@@ -500,7 +439,7 @@ export function MechWizard({
         <>
           {/* One brief for the step's one pick, the book's two rules in it (r8 E8). */}
           <RuleBrief
-            rule={`${String(ruleFor('systems').rule)} ${String(ruleFor('modules').rule)}`}
+            rule={`${String(mechRuleFor('systems').rule)} ${String(mechRuleFor('modules').rule)}`}
             cite={{
               source: BOOK,
               page: 95,
@@ -524,7 +463,7 @@ export function MechWizard({
             }}
             choices={form.itemChoices}
             onChoices={setItemChoice}
-            cites={LIST_CITES}
+            cites={MECH_LIST_CITES}
           />
         </>
       )}

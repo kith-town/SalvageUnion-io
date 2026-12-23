@@ -473,7 +473,8 @@
   contain: inline-size;
 }
 
-@media (width >= 64rem) {
+@media (width >= 88rem) {
+  /* design-tokens-ignore(raw-breakpoint): where a builder's list and its card stand side by side */
   .su-ledger__table tbody .su-ledger__detail[data-at='narrow'] {
     display: none;
   }

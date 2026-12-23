@@ -5,27 +5,18 @@
  * hold because they change with the viewport or with state.
  */
 
-/* The live preview: its own column from 48rem; below that, a Preview button
-   in the step opens it in a modal (§5). */
+/* The NPC's card, filling in down the side half (§5). */
 .su-npc-preview {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-8);
   min-width: 0;
 }
 
-.su-npc-preview-toggle {
-  display: none;
-}
-
-@media not (width >= 48rem) {
-  .su-npc-preview {
-    display: none;
-  }
-
-  .su-npc-preview-toggle {
-    display: inline-flex;
-  }
+.su-split-page__side .su-npc-preview {
+  background-color: var(--color-wk-bg);
+  border-radius: var(--space-8);
+  padding: var(--space-12);
 }
 
 /* An action or trait row's header is an ink band: its name reads paper, as the

@@ -77,14 +77,8 @@ describe('the slots', () => {
     await renderBoard('c1')
     // Each slot is a Compact in select status: picking it opens the slot.
     expect(screen.getByRole('radio', { name: 'Type · Augmented: Union Crawler A.I.' })).toBeTruthy()
-    // The book's crew line: its name on the Compact, its HP a label-first chip.
-    const mags = screen.getByText('Old Mags').closest('.su-entity-compact')
-    if (!(mags instanceof HTMLElement)) throw new Error('no Old Mags row')
-    expect(within(mags).getByText('Book’s crew line')).toBeTruthy()
-    expect(within(mags).getByText('HP')).toBeTruthy()
-    // Design is the Compact's control, never inside its radio.
-    const design = screen.getByRole('button', { name: 'Design Med Bay crew' })
-    expect(design.closest('[role="radio"]')).toBeNull()
+    // Beside the open slot each row names its slot, and who fills it stands in a line under it.
+    expect(screen.getByText('Old Mags').closest('li')?.textContent).toContain('Med Bay')
   })
 })
 
@@ -94,7 +88,7 @@ describe('design, assign, unassign', () => {
     await renderBoard('c1')
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Design Med Bay crew' }))
+      fireEvent.click(screen.getByRole('radio', { name: 'Med Bay: Doc' }))
     })
     // Position and HP are the slot's; the form is the book's four choices.
     expect(screen.getByText(/position Doc, 4 Hit Points/)).toBeTruthy()
@@ -174,7 +168,7 @@ describe('only whoever may write the crawler assigns its crew (D7)', () => {
   })
 })
 
-describe('below 48rem the slot opens in a modal (§5)', () => {
+describe('where the page is one column the slot opens in a modal (§5)', () => {
   /** A phone viewport: the designer's wide query does not match. */
   function onPhone() {
     const original = window.matchMedia
@@ -188,6 +182,34 @@ describe('below 48rem the slot opens in a modal (§5)', () => {
       window.matchMedia = original
     }
   }
+
+  test('turning the tablet keeps what was typed', async () => {
+    const original = window.matchMedia
+    let beside = true
+    const turned = new Set<() => void>()
+    window.matchMedia = ((query: string) => ({
+      get matches() {
+        return beside
+      },
+      media: query,
+      addEventListener: (_: string, listener: () => void) => turned.add(listener),
+      removeEventListener: (_: string, listener: () => void) => turned.delete(listener)
+    })) as unknown as typeof window.matchMedia
+    try {
+      await renderBoard('c1', 'med-bay')
+      await act(async () => {
+        fireEvent.change(screen.getByLabelText(/Name/), { target: { value: 'Doc Marrow' } })
+      })
+      await act(async () => {
+        beside = false
+        for (const listener of [...turned]) listener()
+      })
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByLabelText<HTMLInputElement>(/Name/).value).toBe('Doc Marrow')
+    } finally {
+      window.matchMedia = original
+    }
+  })
 
   test('the modal names the slot once, and its body carries its own gutter', async () => {
     const restore = onPhone()

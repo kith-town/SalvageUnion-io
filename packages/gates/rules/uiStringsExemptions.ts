@@ -112,7 +112,7 @@ export const EXEMPTIONS: readonly StringExemption[] = [
       "The book's title as the reference's source value on a cite: game data from the Source enum, not interface copy."
   },
   {
-    file: 'apps/web/src/build/mech/MechWizard.tsx',
+    file: 'apps/web/src/build/mech/mechRules.model.ts',
     strings: ['Salvage Union Workshop Manual'],
     reason:
       "The book's title as the reference's source value on a cite: game data from the Source enum, not interface copy."
@@ -178,16 +178,6 @@ export const EXEMPTIONS: readonly StringExemption[] = [
   {
     file: 'apps/web/src/build/sheet/UsedPip.tsx',
     strings: ['solid currentColor', 'var(--tone, var(--color-pilot))'],
-    reason: 'CSS values in a style object.'
-  },
-  {
-    file: 'apps/web/src/build/wizard/WizShell.tsx',
-    strings: [
-      '0 0 0 4px var(--tone)',
-      'inset 0 0 0 2.5px var(--color-ink)',
-      '9px solid transparent',
-      '14px solid'
-    ],
     reason: 'CSS values in a style object.'
   },
   {

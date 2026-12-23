@@ -2,33 +2,28 @@
  * NpcDesignerPage — `/npcs/new`, the one NPC designer with two modes
  * (`docs/architecture/npc-builder.md`).
  *
- * "Any NPC | Crawler crew" is a tab row on the band (`?view=any|crew`):
+ * "Any NPC | Crawler crew" are the header's tabs (`?view=any|crew`), each a
+ * page in the split view:
  *
- *  - **Any NPC** on the Denizens navy band — five steps from a
- *    reference template or a blank start (`AnyNpcDesigner`).
- *  - **Crawler crew** on the crawler band — a crawler's type and
- *    bay slots, designed and assigned (`CrewBoard`, `&crawler=&slot=`).
- *
- * Both bands are solid: the designer is a tool, and the hatched user-made
- * band belongs to an NPC's own page (D9). The selected tab is ink, never
- * rust; rust is only for the do-buttons (Next, Save and assign, Roll).
+ *  - **Any NPC**, in the Denizens' navy: the steps from a reference template or
+ *    a blank start, the NPC's card filling in under them (`AnyNpcDesigner`).
+ *  - **Crawler crew**, in the crawler's pink: a crawler's type and bay slots
+ *    down the side, the open one designed and assigned beside them
+ *    (`CrewBoard`, `&crawler=&slot=`).
  *
  * Router-agnostic, as `NewEntityScreen` is: the route maps every change onto
  * the URL. Signed out, `NewEntityScreen` shows the sign-in panel instead.
  */
 
 import type { NpcTemplateRef } from 'game-domain/schemas/npc'
-import { Tab, TabList, TabPanel, Tabs } from '../../components/app'
-import { ChapterBand, tokens } from '../../components/index'
+import { useCallback, useRef } from 'react'
+import { Button } from '../../components/index'
 import { useMe } from '../../lib/account/accountApi'
-import { resolveCrawlerType } from '../../lib/crawlerRefs'
 import { npcCopy } from '../../messages/build-npc'
 import { isSignedIn } from '../../replica/sync'
 import { useSync } from '../../replica/syncContext'
-import { useUnits } from '../../replica/units'
 import { AnyNpcDesigner } from './AnyNpcDesigner'
 import { CrewBoard } from './CrewBoard'
-import { EYEBROW, EYEBROW_LABEL, PAGE } from './npcStyles.model'
 
 export type NpcDesignerView = 'any' | 'crew'
 
@@ -64,54 +59,50 @@ export function NpcDesignerPage({
   const signedIn = isSignedIn(status)
   const me = useMe(signedIn)
   const madeBy = me?.displayName ?? 'you'
-  const crawler = useUnits(s => (crawlerId ? s.get('crawler', crawlerId) : null))
-  const typeName = crawler?.type ? resolveCrawlerType(crawler.type)?.name : undefined
 
-  const crew = view === 'crew'
-  const eyebrow = crew
-    ? [crawler?.name ?? npcCopy('unionCrawler'), typeName ? `${typeName} type` : null, 'Crew']
-        .filter(Boolean)
-        .join(' · ')
-    : npcCopy('denizensNewNpc')
+  // Each view is a page of its own, as is its wait, so a press takes the pressed
+  // tab with it: the tab in its place takes the focus, unless something else has it.
+  const pressed = useRef(false)
+  const standIn = useCallback((tab: HTMLButtonElement | null) => {
+    if (pressed.current && document.activeElement === document.body) tab?.focus()
+  }, [])
 
-  return (
-    <main style={PAGE}>
-      <Tabs value={view} onValueChange={onViewChange}>
-        <ChapterBand
-          tone={crew ? 'crawler' : 'adversary'}
-          // Any NPC is a wizard, whose step title is the page's h1 (WizShell).
-          as={crew ? 'h1' : 'p'}
-          // The crawler pink behind paper text needs the deeper crawlerBand. Passed here,
-          // not set in ChapterBand, so every other crawler band keeps its tone.
-          fill={crew ? tokens.color.crawlerBand : undefined}
-          measure="80rem"
-          eyebrow={
-            <p className={EYEBROW_LABEL} style={EYEBROW}>
-              {eyebrow}
-            </p>
-          }
-          aside={
-            <TabList label={npcCopy('whatToDesign')}>
-              <Tab value="any">{npcCopy('anyNpc')}</Tab>
-              <Tab value="crew">{npcCopy('crawlerCrew')}</Tab>
-            </TabList>
-          }
+  const tabs = (
+    <nav aria-label={npcCopy('whatToDesign')} className="su-sheet-tabs" data-print="hide">
+      {(['any', 'crew'] as const).map(tab => (
+        <Button
+          key={tab}
+          {...(tab === view ? { ref: standIn } : {})}
+          size="compact"
+          className="su-sheet-tab"
+          aria-current={tab === view ? true : undefined}
+          onClick={() => {
+            pressed.current = true
+            onViewChange(tab)
+          }}
         >
-          {crew ? npcCopy('crawlerCrew') : npcCopy('designAnNpc')}
-        </ChapterBand>
-        <TabPanel value="any">
-          <AnyNpcDesigner
-            madeBy={madeBy}
-            onCreated={onCreated}
-            onCancel={onCancel}
-            startFrom={from}
-            gameId={gameId}
-          />
-        </TabPanel>
-        <TabPanel value="crew">
-          <CrewBoard crawlerId={crawlerId} slot={slot} madeBy={madeBy} onSelect={onCrewSelect} />
-        </TabPanel>
-      </Tabs>
-    </main>
+          {npcCopy(tab === 'any' ? 'anyNpc' : 'crawlerCrew')}
+        </Button>
+      ))}
+    </nav>
+  )
+
+  return view === 'crew' ? (
+    <CrewBoard
+      crawlerId={crawlerId}
+      slot={slot}
+      madeBy={madeBy}
+      onSelect={onCrewSelect}
+      tabs={tabs}
+    />
+  ) : (
+    <AnyNpcDesigner
+      madeBy={madeBy}
+      onCreated={onCreated}
+      onCancel={onCancel}
+      startFrom={from}
+      gameId={gameId}
+      tabs={tabs}
+    />
   )
 }

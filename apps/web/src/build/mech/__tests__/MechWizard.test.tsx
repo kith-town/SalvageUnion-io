@@ -213,7 +213,7 @@ describe('MechWizard — hard creation enforcement', () => {
     expect(screen.getByTestId('system-slot-count').textContent).toContain('1/')
 
     // Back to the chassis step, swap to another Tech 1 chassis.
-    await clickButton(/Chassis$/)
+    await clickButton(/^Chassis/)
     await pickRadio('Scrapper')
     const scrapper = SalvageUnionReference.Chassis.getByName('Scrapper')
     expect(screen.getByTestId('scrap-spent').textContent).toContain(
@@ -232,7 +232,7 @@ describe('MechWizard — hard creation enforcement', () => {
       renderWizard()
       await walkToLoadout()
       await addOne('Cargo Pod')
-      await clickButton(/Chassis$/)
+      await clickButton(/^Chassis/)
       await pickRadio('Scrapper')
       expect(undoOffer()?.title).toBe('Scrapper picked. Removed: Cargo Pod.')
 
@@ -249,7 +249,7 @@ describe('MechWizard — hard creation enforcement', () => {
       await addOne('Cargo Pod')
       await addOne('Cargo Pod')
       await addOne('Comms Module')
-      await clickButton(/Chassis$/)
+      await clickButton(/^Chassis/)
       await pickRadio(pattern.name)
       expect(undoOffer()?.title).toStartWith(`${pattern.name} picked. Removed: `)
 
@@ -264,13 +264,13 @@ describe('MechWizard — hard creation enforcement', () => {
       const { unmount } = renderWizard()
       await walkToLoadout()
       await addOne('Cargo Pod')
-      await clickButton(/Chassis$/)
+      await clickButton(/^Chassis/)
       await pickRadio('Scrapper')
       await clickNext()
       await addOne('Cargo Pod')
       expect(undoOffer()).toBeUndefined()
 
-      await clickButton(/Chassis$/)
+      await clickButton(/^Chassis/)
       await pickRadio('Mule')
       expect(undoOffer()).toBeDefined()
       unmount()

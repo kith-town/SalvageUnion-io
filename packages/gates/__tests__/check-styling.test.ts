@@ -956,7 +956,7 @@ describe('chrome rule set', () => {
         'apps/web/src/components/atoms/inputs.tsx':
           '<input className="su-text-input" />\n<label />\n',
         'apps/web/src/components/atoms/BreadcrumbTrail.tsx': '<nav aria-label="Breadcrumb">\n',
-        'apps/web/src/build/wizard/WizShell.tsx':
+        'apps/web/src/build/wizard/WizSteps.tsx':
           "<button aria-current={a ? 'step' : undefined} />\n",
         'apps/web/src/build/__tests__/A.test.tsx': '<input />\n<label />\n'
       })

@@ -129,7 +129,7 @@ describe('NewEntityScreen — the gate’s landmark', () => {
       rtlRender(
         <NewEntityScreen
           kind={kind}
-          mode={undefined}
+          mode="blank"
           wizard={null}
           onModeChange={noop}
           onCreated={noop}

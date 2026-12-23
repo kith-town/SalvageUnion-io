@@ -9,22 +9,18 @@
  */
 
 import type { SheetKind } from 'game-domain/entityKinds'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
-import { Button, ChapterBand, TitledBox, tokens } from '../../components/index'
+import { SplitPage } from '../../components/app'
+import { Button } from '../../components/index'
 import type { DraftLinkPicks } from '../../lib/wizard/draftSummary'
 import { draftConflict } from '../../lib/wizard/draftSummary'
 import { clearWizardDraft, wizardDraftKey } from '../../lib/wizard/wizardDraft'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import '../../styles/build/wizard.css'
+import { WizChoice } from './WizChoice'
 
 const KIND_LABEL: Record<SheetKind, string> = { pilot: 'Pilot', mech: 'Mech', crawler: 'Crawler' }
-
-/** The chooser's measure and padding (`.su-wiz-chooser-body`): this stands where it would. */
-const MEASURE = '56rem'
-const BODY = { marginInline: 'auto', maxWidth: MEASURE, width: '100%' } satisfies CSSProperties
-const NOTE = { margin: 0 } satisfies CSSProperties
-const ACTS = { display: 'flex', flexWrap: 'wrap', gap: tokens.space[8] } satisfies CSSProperties
 
 export function DraftGate({
   kind,
@@ -49,14 +45,16 @@ export function DraftGate({
   if (asking === null) return children
   const question = buildWizardCopy('resumeOrStartNew', asking)
   return (
-    <section className={`su-sheet--${kind}`} aria-label={question}>
-      <ChapterBand tone={kind} measure={MEASURE}>
-        {buildWizardCopy('new', { label: KIND_LABEL[kind] })}
-      </ChapterBand>
-      <div className="su-wiz-chooser-body" style={BODY}>
-        <TitledBox title={question} titleAs="h2" tone={kind}>
-          <p style={NOTE}>{buildWizardCopy('resumeOrStartNewNote')}</p>
-          <div style={ACTS}>
+    <SplitPage
+      tone={kind}
+      name={buildWizardCopy('new', { label: KIND_LABEL[kind] })}
+      sideLabel={buildWizardCopy('yourBuild')}
+    >
+      <WizChoice
+        title={question}
+        body={buildWizardCopy('resumeOrStartNewNote')}
+        acts={
+          <>
             <Button
               variant="primary"
               onClick={() => {
@@ -74,9 +72,9 @@ export function DraftGate({
             >
               {buildWizardCopy('startNew', { fresh: asking.fresh })}
             </Button>
-          </div>
-        </TitledBox>
-      </div>
-    </section>
+          </>
+        }
+      />
+    </SplitPage>
   )
 }

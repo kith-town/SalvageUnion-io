@@ -4,8 +4,6 @@ import { messages } from './define'
 
 export const npcCopy = messages({
   theNpcCouldNotBe: 'The NPC could not be saved. Try again.',
-  denizensNewNpc: 'Denizens · New NPC',
-  denizensEditDesign: 'Denizens · Redesign',
   saveNpc: 'Save NPC',
   saveChanges: 'Save changes',
   editDesign: 'Redesign from a template',
@@ -20,9 +18,7 @@ export const npcCopy = messages({
   startedBlank: 'Started blank',
   preview: 'Preview',
   livePreview: 'Live preview',
-  livePreviewHowItWill: 'Live preview · how it will look in your Mediator’s Kit and in a Campaign',
   yoursNotTheBooks: 'Yours, not the book’s.',
-  howItWillLookIn: 'How it will look in your Mediator’s Kit and in a Campaign',
   startBlank: 'Start blank?',
   yourStatsActionsAndTraits:
     'Your stats, actions and traits are cleared. The name and identity you wrote stay.',
@@ -139,7 +135,6 @@ export const npcCopy = messages({
   giveTheNpcAName: 'Give the NPC a name.',
   holdsThisSlot: 'holds this slot from the book’s crew line ({hitPoints} Hit Points).',
   crawlerCrewKicker: 'Crawler crew · {slot}',
-  unionCrawler: 'Union Crawler',
   deleteBodyCrewing:
     'This cannot be undone. {name} will be permanently removed, and {slot} on {crawler} goes back to the book’s crew line.',
   crewsSlotOn: 'Crews {slot} on',

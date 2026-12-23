@@ -65,7 +65,7 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
   await editSheet(page)
   await page.getByRole('link', { name: /design and assign crawler crew/i }).click()
   await page.waitForURL(/\/npcs\/new\?view=crew/, { timeout: 15_000 })
-  await page.getByRole('button', { name: 'Design Med Bay crew' }).click()
+  await page.getByRole('radio', { name: 'Med Bay: Doc' }).click()
   await page.getByRole('button', { name: 'Assign Sergeant Kessler to Med Bay' }).click()
   await expect(page.getByRole('radio', { name: 'Med Bay: Sergeant Kessler' })).toBeVisible({
     timeout: 15_000
@@ -82,7 +82,7 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
   await page.getByRole('link', { name: /design and assign crawler crew/i }).click()
   await page.getByRole('radio', { name: 'Med Bay: Sergeant Kessler' }).click()
   await page.getByRole('button', { name: 'Unassign Sergeant Kessler from Med Bay' }).click()
-  await expect(page.getByRole('button', { name: 'Design Med Bay crew' })).toBeVisible({
+  await expect(page.getByRole('radio', { name: 'Med Bay: Doc' })).toBeVisible({
     timeout: 15_000
   })
 

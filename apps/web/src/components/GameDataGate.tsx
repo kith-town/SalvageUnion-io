@@ -22,11 +22,14 @@ const FAILED = {
 export function GameDataGate({
   children,
   fallback,
+  frame = body => body,
   schemas,
   projection
 }: {
   children: ReactNode
   fallback?: ReactNode
+  /** The page the wait and the failure stand in, where `children` bring their own. */
+  frame?: (body: ReactNode) => ReactNode
   /** Which schemas to preload — defaults to `'all'`. See `useGameData`. */
   schemas?: SchemaList
   /** Which copy of each schema — defaults to `'full'`. See `useGameData`. */
@@ -36,7 +39,7 @@ export function GameDataGate({
   // reference-based), so a fresh `[...]` array literal each render is safe.
   const { ready, error, retry } = useGameData({ schemas, projection })
   if (error) {
-    return (
+    return frame(
       <div style={FAILED}>
         <RecoveryPanel
           title={componentsCopy('theReferenceDataDidNot')}
@@ -46,6 +49,6 @@ export function GameDataGate({
       </div>
     )
   }
-  if (!ready) return fallback ?? null
+  if (!ready) return frame(fallback ?? null)
   return children
 }

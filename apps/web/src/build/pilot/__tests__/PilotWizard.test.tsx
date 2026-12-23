@@ -222,7 +222,7 @@ describe('PilotWizard — hard creation enforcement', () => {
     await pickRadio('Engineering Expertise')
     await clickNext()
     // 0 picks → 0 / 6 slots (base capacity).
-    expect(screen.getByTestId('slot-preview').textContent).toContain('/6')
+    expect(screen.getByText('Inventory Slots').parentElement?.textContent).toContain('0/6')
   })
 })
 
