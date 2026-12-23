@@ -40,7 +40,7 @@ export type AccountDeletionDeps = {
     exportFor(actor: string): Promise<{ pilots: unknown[] } | null>
     forget(actor: string): Promise<void>
   }
-  /** Kith's gateway (`wrangler.jsonc` `KITH`); unbound, there is nothing of theirs there to take. */
+  /** Kith's gateway (`cloudflare.config.ts` `KITH`); unbound, there is nothing of theirs there to take. */
   kith?: KithBinding | undefined
   /** The request's, for work that outlives the answer. */
   waitUntil?: ((work: Promise<unknown>) => void) | undefined

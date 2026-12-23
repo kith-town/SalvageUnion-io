@@ -3,7 +3,7 @@
  * browser's errors into them: the Kith Framework's `kithtown/worker/errors`.
  *
  * Workers Issues is the error tracker. Every Worker turns on
- * `observability.issues` (`wrangler.jsonc`), which records an uncaught
+ * `observability.issues` (`cloudflare.config.ts`), which records an uncaught
  * exception, a failed invocation, a `5xx` and any `console.error`, with no SDK
  * and no wrapper; `upload_source_maps` points a Worker's own stacks at the
  * source. So a Worker reports a handled error by logging it (`reportError`),

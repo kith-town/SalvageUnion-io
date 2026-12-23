@@ -1,4 +1,4 @@
-/** The site Worker's bindings, vars and secrets (`wrangler.jsonc`), as its routes read them. */
+/** The site Worker's bindings, vars and secrets (`cloudflare.config.ts`), as its routes read them. */
 
 import type { BotRelay } from 'game-domain/botWire'
 import type { KithBinding } from 'kithtown/client'
@@ -10,7 +10,7 @@ import type { SharedDb } from './shared/db'
 
 export type Env = AppEnv &
   CronEnv & {
-    /** Caps error reports per address (`wrangler.jsonc`). */
+    /** Caps error reports per address (`cloudflare.config.ts`). */
     ERROR_REPORT_LIMIT?: RateLimiter
     /** The shared D1 database; sign-in keeps accounts and sessions there (`kithtown/worker/auth`). */
     SHARED: SharedDb
@@ -23,8 +23,8 @@ export type Env = AppEnv &
     PHOTOS?: PhotoBucket
     /** The site admins' Discord ids, comma-separated (`./auth/index.ts` `identityOf`). */
     ADMIN_DISCORD_IDS?: string
-    /** The bot's relay (`wrangler.jsonc`): Stop Signs and rolls post through it. */
+    /** The bot's relay (`cloudflare.config.ts`): Stop Signs and rolls post through it. */
     BOT?: BotRelay
-    /** Kith's gateway (`wrangler.jsonc`): a Game run on Kith (ADR-070). */
+    /** Kith's gateway (`cloudflare.config.ts`): a Game run on Kith (ADR-070). */
     KITH?: KithBinding
   }

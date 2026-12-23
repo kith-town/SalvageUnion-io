@@ -5,6 +5,7 @@ import { APP_BASE } from '../../lib/appBase'
 import { RUN_WORKER_FIRST, spaAssets } from '../app'
 import type { Env } from '../env'
 import { worker } from './worker'
+import { workerFor } from './workerConfig'
 
 /**
  * The app under `/build`, served by the one Worker (`../app.ts`): the
@@ -58,37 +59,33 @@ function envWith(files: Record<string, { body: string; type: string }> = FILES) 
   }
 }
 
-const WRANGLER: unknown = (
-  (await import(join(import.meta.dir, '../../../wrangler.jsonc'))) as { default: unknown }
-).default
-
 const req = (path: string, init?: RequestInit) =>
   new Request(`https://salvageunion.io${path}`, init)
 
-describe('wrangler.jsonc agrees with the Worker', () => {
-  // Bun's JSONC loader, as the `workers` gate reads it.
-  const config = WRANGLER as {
-    assets: { run_worker_first: unknown }
-    env: { staging: { d1_databases: { binding: string; database_name: string }[] } }
-    d1_databases: { binding: string; database_name: string }[]
-  }
-
+describe('cloudflare.config.ts agrees with the Worker', () => {
   it('runs the script first for /build and below, and nothing else', () => {
-    expect(config.assets.run_worker_first).toEqual(RUN_WORKER_FIRST)
+    expect(workerFor('production').assets.runWorkerFirst).toEqual(RUN_WORKER_FIRST)
   })
 
   it('migrates the shared database it reads before it ships, staging its own', () => {
-    const name = (dbs: { binding: string; database_name: string }[]) =>
-      dbs.find(db => db.binding === 'SHARED')?.database_name
-    expect(name(config.d1_databases)).toBe('su-shared')
-    expect(name(config.env.staging.d1_databases)).toBe('su-shared-staging')
-    // The commands deploy.yml runs (ADR-033 §4): the kit's deployPreset, from these settings.
-    const builds = readFileSync(
-      join(import.meta.dir, '../../../../../tools/workers-builds.ts'),
-      'utf8'
+    expect(workerFor('production').env.SHARED).toMatchObject({ name: 'su-shared' })
+    expect(workerFor('staging').env.SHARED).toMatchObject({ name: 'su-shared-staging' })
+  })
+
+  it('shares nothing but the asset binding between production and staging', () => {
+    const [live, staging] = [workerFor('production'), workerFor('staging')]
+    expect(staging.name).toBe('su-srd-staging')
+    expect(staging.workersDev).toBe(false)
+    expect(staging.domains).toEqual(['staging.salvageunion.io'])
+    expect(Object.keys(staging.env)).toEqual(Object.keys(live.env))
+    const same = Object.keys(live.env).filter(key =>
+      Bun.deepEquals(live.env[key], staging.env[key])
     )
-    expect(builds).toContain("production: 'su-shared',")
-    expect(builds).toContain("staging: 'su-shared-staging',")
+    expect(same).toEqual(['ASSETS'])
+  })
+
+  it('refuses a mode it does not know, rather than build production', () => {
+    expect(() => workerFor('stagin')).toThrow("'stagin' is no mode of ours")
   })
 
   it('sets one CSP for the whole app, connecting to its own origin', () => {

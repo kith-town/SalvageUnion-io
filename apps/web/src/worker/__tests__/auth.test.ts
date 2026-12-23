@@ -11,6 +11,7 @@ import { discordAvatar, handleAuth, identityOf } from '../auth/index'
 import type { Env } from '../env'
 import { testDb } from '../shared/__tests__/d1'
 import { worker } from './worker'
+import { workerFor } from './workerConfig'
 
 /**
  * Sign-in on the Worker (`src/worker/auth/`): the test seam's gate, sessions
@@ -129,9 +130,10 @@ describe('the test seam', () => {
     )
   })
 
-  it("is never on in production's wrangler.jsonc", async () => {
-    const config = await Bun.file(new URL('../../../wrangler.jsonc', import.meta.url)).text()
-    expect(config).not.toMatch(/"TEST_AUTH"\s*:/)
+  it('is bound on this computer alone, never on a Worker that deploys', () => {
+    expect(workerFor('development').env).toHaveProperty('TEST_AUTH')
+    for (const mode of ['production', 'staging'])
+      expect(workerFor(mode).env).not.toHaveProperty('TEST_AUTH')
   })
 
   it('signs up once, and signs in again only with the same password', async () => {

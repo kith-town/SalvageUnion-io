@@ -8,6 +8,7 @@ import {
 } from 'game-domain/botWire'
 import type { RelayPostResult } from 'kithtown/bot/relay'
 import { RELAY_POST_ALERT_PATH, RELAY_POST_STOP_PATH } from 'kithtown/bot/relay'
+import type { Env } from '../env'
 import { Relay } from '../relay'
 import { withFetchStub } from './stubFetch'
 

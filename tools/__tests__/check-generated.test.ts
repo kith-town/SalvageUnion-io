@@ -72,12 +72,6 @@ describe('the cache key', () => {
     'apps/web/routeTree.config.ts',
     'apps/web/scripts/generate-route-tree.ts',
     'apps/web/src/routeTree.gen.ts',
-    'apps/discord-bot/wrangler.jsonc',
-    'apps/discord-bot/src/worker/index.ts',
-    'apps/discord-bot/worker-configuration.d.ts',
-    'apps/web/wrangler.jsonc',
-    'apps/web/worker-configuration.d.ts',
-    'node_modules/wrangler/package.json',
     'node_modules/zod/package.json',
     'node_modules/@tanstack/router-plugin/package.json'
   ]
@@ -89,8 +83,6 @@ describe('the cache key', () => {
   }
   const ref = gen('salvageunion-reference build')
   const routes = gen('apps/web route tree')
-  const bot = gen('apps/discord-bot worker types')
-  const web = gen('apps/web worker types')
 
   /** Touch `rel` and report which generators' keys moved. */
   const moved = (rel: string, content = `changed ${Math.random()}`) => {
@@ -118,14 +110,7 @@ describe('the cache key', () => {
     ['apps/web/scripts/generate-route-tree.ts', [routes.label]],
     ['apps/web/src/routeTree.gen.ts', [routes.label]],
     ['node_modules/@tanstack/router-plugin/package.json', [routes.label]],
-    ['apps/discord-bot/wrangler.jsonc', [bot.label]],
-    ['apps/discord-bot/.dev.vars', [bot.label]],
-    ['apps/discord-bot/src/worker/index.ts', [bot.label]],
-    ['apps/discord-bot/worker-configuration.d.ts', [bot.label]],
-    ['apps/web/wrangler.jsonc', [web.label]],
-    ['apps/web/worker-configuration.d.ts', [web.label]],
     ['apps/web/src/main.tsx', []],
-    ['node_modules/wrangler/package.json', [web.label, bot.label]],
     ['bun.lock', ALL],
     ['package.json', ALL],
     ['biome.jsonc', ALL],

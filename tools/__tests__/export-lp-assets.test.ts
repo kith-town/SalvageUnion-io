@@ -63,6 +63,16 @@ describe('main', () => {
     )
   })
 
+  test('without R2 credentials it stops before it asks the bucket for anything', async () => {
+    const saved = { ...process.env }
+    for (const name of Object.keys(process.env)) if (/^R2_/.test(name)) delete process.env[name]
+    try {
+      await expect(main([tree({})])).rejects.toThrow('missing R2 credential(s)')
+    } finally {
+      Object.assign(process.env, saved)
+    }
+  })
+
   test('refuses an empty listing rather than writing an empty export', async () => {
     const r = await run([tree({}), '--bucket', 'other'], bucket({}).connect)
     expect(r.code).toBe(1)

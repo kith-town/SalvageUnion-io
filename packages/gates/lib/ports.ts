@@ -8,7 +8,7 @@
  * measure that checkout's code.
  *
  * - The primary checkout (its `.git` is a directory) and CI keep the base
- *   port: `.claude/launch.json`, `wrangler.jsonc`'s `dev.port` and the CI
+ *   port: `.claude/launch.json`, `astro.config.ts`'s `server.port` and the CI
  *   workflows name it.
  * - A linked worktree (its `.git` is a file) adds an offset of 1–99 hashed
  *   from its own path: stable across restarts, distinct between worktrees

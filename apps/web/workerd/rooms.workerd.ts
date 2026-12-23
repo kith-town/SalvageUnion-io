@@ -5,7 +5,7 @@ import { PING, PONG } from '../src/rooms/presence'
 import { ACCOUNT_ROOM, GAME_ROOM } from '../src/rooms/schemas'
 import type { AccountRoom, GameRoom } from '../src/worker/rooms'
 
-/** Typed here, not by `worker-configuration.d.ts`, whose main module drags in the app. */
+/** Typed here: the site's `Env` drags in the app. */
 const exports = workerExports as unknown as {
   AccountRoom: DurableObjectNamespace<AccountRoom>
   GameRoom: DurableObjectNamespace<GameRoom>

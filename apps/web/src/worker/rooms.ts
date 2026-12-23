@@ -65,7 +65,7 @@ import { TableDiscord } from './tableDiscord'
 
 /**
  * @public A player's shelf, named by their Discord id; loaded by workerd
- * (`wrangler.jsonc`). Its RPC is their units, profile and handoff; the Worker names the actor.
+ * (`cloudflare.config.ts`). Its RPC is their units, profile and handoff; the Worker names the actor.
  */
 export class AccountRoom extends Room {
   private readonly logic: AccountRoomLogic
@@ -271,7 +271,7 @@ export class AccountRoom extends Room {
 }
 
 /**
- * @public A Game; loaded by workerd (`wrangler.jsonc` `exports`), named by
+ * @public A Game; loaded by workerd (`cloudflare.config.ts` `exports`), named by
  * its Game id. The Worker and the bot name the player (`actor`, a Discord id,
  * ADR-064 §5); the room enforces their role and takes the time itself.
  */

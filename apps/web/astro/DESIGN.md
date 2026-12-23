@@ -16,7 +16,7 @@ The reference site, built by Astro 7 (ADR-065 in [ARCHITECTURE.md](../../../docs
 
 ## URL -> file table
 
-`build.format: 'directory'`, in `dist/client` (`trailingSlash: 'ignore'`, for the Worker's routes):
+`build.format: 'directory'`, in `.cloudflare/output/v1/workers/default/assets` (`trailingSlash: 'ignore'`, for the Worker's routes):
 
 | route                                  | file                                              |
 | --- | --- |

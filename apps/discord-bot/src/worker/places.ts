@@ -14,6 +14,7 @@ import type { BindableChannel, PlacesAnswer } from 'game-domain/botWire'
 import type { DiscordRest } from 'kithtown/bot/rest'
 import { discordRest } from 'kithtown/bot/rest'
 import { reportError } from '../reportError'
+import type { Env } from './env'
 import { isRefusal } from './isRefusal'
 
 const ADMINISTRATOR = 8n

@@ -274,7 +274,7 @@ async function fromRooms(read: () => Promise<BotAnswer>): Promise<BotAnswer | nu
   }
 }
 
-/** The rooms, as this Worker exports them (`wrangler.jsonc` `exports`). */
+/** The rooms, as this Worker exports them (`cloudflare.config.ts` `exports`). */
 function workerRooms(): BotRooms {
   const named = exports as unknown as Record<
     'AccountRoom' | 'GameRoom',

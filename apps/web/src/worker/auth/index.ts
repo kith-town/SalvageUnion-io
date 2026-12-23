@@ -21,7 +21,7 @@
  *     here tied to their Kith account (`migrations/0017_sign_in_with_kith.sql`).
  *     Signed out of Kith, the button (`sign-in=1`) signs in on Kith first.
  *   - `POST /auth/test-sign-in` → the test seam, only where `TEST_AUTH` is
- *     exactly `'true'` (never production's `wrangler.jsonc`); no route elsewhere.
+ *     exactly `'true'` (never production's `cloudflare.config.ts`); no route elsewhere.
  *
  * An admin is a Discord id `ADMIN_DISCORD_IDS` lists.
  */

@@ -76,11 +76,11 @@ jobs:
           browser: full
 
       # One server, as in production: the workspace's Worker (`bun run
-      # preview`, wrangler on 4321) serves the reference pages and answers
+      # preview`, `astro preview` on 4321) serves the reference pages and answers
       # `/build` with the app, as CI's e2e does.
       - name: Serve the app
         run: |
-          (cd apps/web && bun run preview > /tmp/web.log 2>&1 &)
+          (cd apps/web && bun run preview --ignore-lock > /tmp/web.log 2>&1 &)
           for url in http://localhost:4321/ http://localhost:4321/build/; do
             for _ in $(seq 1 60); do curl -sf -o /dev/null "$url" && break; sleep 1; done
             curl -sf -o /dev/null "$url" || {

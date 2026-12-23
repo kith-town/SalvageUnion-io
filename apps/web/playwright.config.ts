@@ -12,10 +12,10 @@ import { sitePreset } from 'jrvs-works-ci/playwright'
  *   `_`-prefixed modules and `fixtures.ts` are shared helpers. A file filter is
  *   a pattern, so `smoke.e2e.ts` runs `reference-smoke.e2e.ts` and
  *   `app-smoke.e2e.ts` both.
- * - CI serves the BUILT app with `bun run preview`: `wrangler dev` over
- *   `wrangler.jsonc` (one Worker serves the whole site), so the specs run
+ * - CI serves the BUILT app with `bun run preview`: `astro preview` over
+ *   `cloudflare.config.ts` (one Worker serves the whole site), so the specs run
  *   against the Worker and the `not_found_handling` mode production serves, in
- *   workerd. An existing `dist/` is reused (the PR jobs have just built it).
+ *   workerd. An existing `.cloudflare/output/` is reused (the PR jobs have just built it).
  *   Locally every spec runs against the one dev server (`bun run dev`),
  *   reused when running, on the checkout's own port
  *   (`packages/gates/lib/ports.ts`: offset in a linked worktree), so a
@@ -49,7 +49,7 @@ import { sitePreset } from 'jrvs-works-ci/playwright'
  * whole suite), carry the seam, its server half the Worker's `.dev.vars`
  * (`.github/actions/test-build`); a build without it SKIPS those specs.
  * Locally, `bun run dev` always carries the seam, on the Worker that
- * `wrangler dev` runs beside it.
+ * `astro dev` runs in it.
  */
 
 const ci = Boolean(process.env.CI)
@@ -58,7 +58,7 @@ export default defineConfig(
   sitePreset({
     port: portFor(),
     dev: 'bun run dev',
-    ci: '[ -d dist ] || bun run build; bun run preview',
+    ci: '[ -d .cloudflare/output ] || bun run build; bun run preview --ignore-lock',
     phone: /smoke\.e2e\.ts$/,
     overrides: {
       retries: ci ? 2 : 0,

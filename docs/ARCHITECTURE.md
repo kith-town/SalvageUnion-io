@@ -91,7 +91,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     `deploy.yml`, the shared Deploy from alxjrvs/ci, to staging once CI is green on `main`, to production by hand (Run workflow), per Worker: `tools/workers-builds.ts` builds, migrates D1, deploys, smokes. Roll back in the dashboard, never past a new room step ([hosting](architecture/hosting.md) §2); a merge tags the release, the production deploy ships it.
     D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no Worker in production reads it, whatever staging runs (the `migrations` gate).
 29. **Staging** <a id="staging"></a>
-    https://staging.salvageunion.io: `env.staging` in both `wrangler.jsonc` files, its own rooms, D1 and buckets, built and deployed with `TARGET=staging`. A new binding goes in both the top level and `env.staging`. Flagged surfaces show there. No Previews.
+    https://staging.salvageunion.io: `--mode staging` of both `cloudflare.config.ts` files, its own rooms, D1 and buckets, built and deployed with `TARGET=staging`. `PRODUCTION` and `STAGING` there hold what differs; a new binding takes its name from both. Flagged surfaces show there. No Previews.
     It talks to staging.kith.town alone. Every Discord post lands in one Staging channel through a webhook, its bot holds no token, and `apps/web/staging.sql` counts every Campaign as bound; slash commands and the Activity stay on production.
 30. **Dependencies** <a id="dependencies"></a>
     Dependabot: Actions and own libraries (no bump); others by hand, pinned exactly, with a 3-day `bunfig.toml` cooldown.
@@ -109,7 +109,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     Merge: `gh api -X PUT repos/{owner}/{repo}/pulls/<n>/merge -f merge_method=squash` or `mcp__github__merge_pull_request`; no `gh stack`. Environment, `su-rules`: [cloud-environment.md](ops/cloud-environment.md).
 35. **Cloudflare** · ADR-033 · [spec](architecture/hosting.md) <a id="cloudflare"></a>
     Workers `su-srd` (`salvageunion.io`, `www.`, `intheunionnow.com` → `/build`) and `su-discord-bot`, both on workers.dev (the bot's Discord endpoint, the smoke check); D1 `su-shared`(`-preview`); R2 `su-photos`(`-preview`), `su-archive` ([room backups](ops/room-backups.md), the Convex export), `su-rules-private`, and `su-lp-assets` on `assets.salvageunion.io` (derivatives baked into the bucket; zone rules "artwork…" cache, set headers).
-    The account is shared with RANDSUM; re-derive from `apps/*/wrangler.jsonc`, `cf workers deployments list --worker <name>`.
+    The account is shared with RANDSUM; re-derive from `apps/*/cloudflare.config.ts`, `cf workers deployments list --worker <name>`.
 36. **Error tracking** · ADR-049 <a id="errors"></a>
     Workers Issues, no SDK, browser stacks minified; browsers post to `/__errors`.
     the `observability` gate guards it.

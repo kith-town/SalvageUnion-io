@@ -15,7 +15,7 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { glob, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { routeInApp } from 'game-domain/appAddress'
 
@@ -124,7 +124,7 @@ export async function findDeadAnchors(distDir: string): Promise<DeadAnchor[]> {
     }
   }
   const dead: DeadAnchor[] = []
-  for await (const file of new Bun.Glob('**/*.html').scan(distDir)) {
+  for await (const file of glob('**/*.html', { cwd: distDir })) {
     const path = pagePath(file)
     if (inApp(path.replace(/\/+$/, ''))) continue
     const html = await readFile(join(distDir, file), 'utf-8')

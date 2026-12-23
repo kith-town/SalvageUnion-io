@@ -1,5 +1,5 @@
 /**
- * The Worker's Cron Triggers (`triggers.crons` in wrangler.jsonc), over the
+ * The Worker's Cron Triggers (`triggers` in cloudflare.config.ts), over the
  * shared database (ADR-057):
  *
  *   - `FEEDBACK_CRON`, hourly: waiting feedback filed as GitHub issues, and
@@ -28,7 +28,7 @@ export const BACKUP_CRON = '43 4 * * *'
 export type CronEnv = {
   SHARED?: SharedDb
   /**
-   * A GitHub token that may open issues on SU-SRD (`wrangler secret put`).
+   * A GitHub token that may open issues on SU-SRD (set by hand).
    * Unset, feedback waits, and is dropped after a week.
    */
   GITHUB_FEEDBACK_TOKEN?: string

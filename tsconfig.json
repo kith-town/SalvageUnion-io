@@ -3,8 +3,7 @@
   // `packages/*` (Node + Bun). `bun run typecheck` is one `tsc -b` over this
   // project and the three apps it references; each app extends these options
   // and adds its own runtime: the DOM and JSX (`apps/web`) or the workerd
-  // globals (the two Workers, one project each so their generated `Env`s do not
-  // merge). An app checks the package sources it imports under its own runtime.
+  // globals (the two Workers, one project each). An app checks the package sources it imports under its own runtime.
   // The JRVS.works baseline (jrvs-works-ci: strict, noUncheckedIndexedAccess,
   // noImplicitOverride, noFallthroughCasesInSwitch, bundler resolution, JSON
   // modules, noEmit, skipLibCheck) is extended; SU's own options follow.

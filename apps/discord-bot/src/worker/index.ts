@@ -25,12 +25,13 @@
  *      JIT parser compiles validators with `new Function`, which workerd bans.
  *      `packages/salvageunion-reference/lib/zod.ts` already sets it.
  *   4. **`Date.now()` is frozen between I/O**, so nothing here tries to measure
- *      its own CPU time. Read `cpuTime` from `wrangler tail` instead.
+ *      its own CPU time. Read `cpuTime` from `cf workers tail` instead.
  */
 
 import type { APIInteraction } from 'discord-api-types/v10'
 import { InteractionResponseType, InteractionType, MessageFlags } from 'discord-api-types/v10'
 
+/** @public The site's `BOT` binding names it (`cloudflare.config.ts` there). */
 export { Relay } from './relay'
 
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyDiscordRequest } from 'kithtown/bot'
@@ -55,6 +56,7 @@ import {
   ResponseSink,
   webhookRoutes
 } from './adapter'
+import type { Env } from './env'
 import { probeDiscord } from './healthProbe'
 
 /**
@@ -131,7 +133,7 @@ async function dispatch(
   // Logs (docs/ARCHITECTURE.md#bot-game-client).
   const name = interactionName(raw)
   console.log(JSON.stringify({ evt: 'interaction', type: raw.type, name }))
-  // The same count, kept: Workers Analytics Engine (`USAGE` in wrangler.jsonc).
+  // The same count, kept: Workers Analytics Engine (`USAGE` in cloudflare.config.ts).
   // blob1 is the name, double1 the interaction type; never anything about who.
   env.USAGE?.writeDataPoint({ indexes: [name ?? ''], blobs: [name ?? ''], doubles: [raw.type] })
   // And the weekly tally the admin metrics read (ADR-057): a command answered,

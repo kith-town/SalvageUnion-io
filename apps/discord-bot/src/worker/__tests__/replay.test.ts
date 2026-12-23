@@ -4,6 +4,7 @@ import { InteractionResponseType, InteractionType, MessageFlags } from 'discord-
 import { commands } from '../../commands/index'
 import type { CommandExecuteInteraction } from '../../commands/interactions'
 import { v2Reply } from '../../container'
+import type { Env } from '../env'
 import worker from '../index'
 import { withFetchStub } from './stubFetch'
 

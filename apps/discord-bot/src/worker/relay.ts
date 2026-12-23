@@ -41,6 +41,7 @@ import { stopSignContainer } from '../stopSignContainer'
 import { tableAlertContainer } from '../tableAlertContainer'
 import { tableEventsContainer } from '../tableEventsContainer'
 import type { MessagePayload } from '../wire'
+import type { Env } from './env'
 import { isRefusal } from './isRefusal'
 import { handlePlaces } from './places'
 

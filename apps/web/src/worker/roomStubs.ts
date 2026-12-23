@@ -1,5 +1,5 @@
 /**
- * How the Worker and the rooms reach a room: the namespaces `wrangler.jsonc`
+ * How the Worker and the rooms reach a room: the namespaces `cloudflare.config.ts`
  * declares, and the stubs callers hold.
  */
 
@@ -17,7 +17,7 @@ type AccountHome = UnitHome & {
   leftGame(gameId: string): Promise<void>
 }
 
-/** The room namespaces, as `wrangler.jsonc` declares them. */
+/** The room namespaces, as `cloudflare.config.ts` declares them. */
 export function rooms() {
   return exports as unknown as {
     AccountRoom: DurableObjectNamespace<AccountRoom>

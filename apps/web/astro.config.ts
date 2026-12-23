@@ -1,7 +1,7 @@
 /**
  * The one build (ADR-065): Astro renders the reference site's pages and
  * endpoints (`astro/pages/`) and, in the same client pass, bundles the app
- * (its shell at `build/index.html`, ADR-050) into one `dist/`. One dev server
+ * (its shell at `build/index.html`, ADR-050) into one `.cloudflare/output/`. One dev server
  * (`astro dev`) serves both.
  */
 
@@ -97,7 +97,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory', inlineStylesheets: 'never', assets: 'assets' },
   server: { port: PORT, headers: { [CHECKOUT_HEADER]: CHECKOUT_ROOT } },
-  // The site Worker (`wrangler.jsonc`'s `main`), whose routes are endpoints
+  // The site Worker (`cloudflare.config.ts`'s `entrypoint`), whose routes are endpoints
   // (`workerRoutes`). Pages stay pre-rendered, in Node; no sessions, no
   // image service, no inspector.
   adapter: cloudflare({
