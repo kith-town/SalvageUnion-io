@@ -9,26 +9,11 @@
  * sign-in rather than a wizard whose last step would be refused.
  */
 
-import type { CSSProperties, ReactNode } from 'react'
-import { ChapterBand, Text, tokens } from '../../components/index'
+import type { ReactNode } from 'react'
+import { SplitPage } from '../../components/app'
+import { Text } from '../../components/index'
 import { buildAccountCopy } from '../../messages/build-account'
 import { SignInControl } from './SignInControl'
-
-/** The column under the band; the band's notch starts where it does. */
-const MEASURE = '36rem'
-
-/** The band runs the full width of the route's `<main>`; the content centres under it. */
-const COLUMN = {
-  alignItems: 'flex-start',
-  boxSizing: 'border-box',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: tokens.space[20],
-  marginInline: 'auto',
-  maxWidth: MEASURE,
-  padding: `${tokens.space[32]} ${tokens.space[16]}`,
-  width: '100%'
-} satisfies CSSProperties
 
 type SignInToBuildProps = {
   /** The heading: what the visitor came here to do. */
@@ -43,15 +28,12 @@ type SignInToBuildProps = {
 
 export function SignInToBuild({ title, redirectTo, body, children }: SignInToBuildProps) {
   return (
-    <section aria-label={title}>
-      <ChapterBand tone="build" measure={MEASURE}>
-        {title}
-      </ChapterBand>
-      <div style={COLUMN}>
+    <SplitPage tone="build" name={title} sideLabel={title}>
+      <div className="su-split-page__ask">
         <Text variant="body">{body ?? buildAccountCopy('buildAndRunYourSalvage')}</Text>
         <SignInControl size="full" redirectTo={redirectTo} />
         {children}
       </div>
-    </section>
+    </SplitPage>
   )
 }

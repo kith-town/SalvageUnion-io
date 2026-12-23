@@ -29,11 +29,11 @@ export const LOADING_BANDS = [
   ['/companions/', null],
   ['^/npcs/new/?$', null],
   ['^/patterns/?$', { tone: 'mech', acts: false, split: true }],
-  // The builders: a title alone.
-  ['^/pilots/new/?$', { tone: 'pilot', acts: false }],
-  ['^/mechs/new/?$', { tone: 'mech', acts: false }],
-  ['^/crawlers/new/?$', { tone: 'crawler', acts: false }],
-  ['^/npcs/[^/]+/design/?$', { tone: 'adversary', acts: false }],
+  // The builders.
+  ['^/pilots/new/?$', { tone: 'pilot', acts: false, split: true }],
+  ['^/mechs/new/?$', { tone: 'mech', acts: false, split: true }],
+  ['^/crawlers/new/?$', { tone: 'crawler', acts: false, split: true }],
+  ['^/npcs/[^/]+/design/?$', { tone: 'adversary', acts: true, split: true }],
   // The sheets: yours and the Starter Set's have acts, a shared one has none.
   ['^/(?:pilots|starter/pilot)/', { tone: 'pilot', acts: true, split: true }],
   ['^/p/pilot/', { tone: 'pilot', acts: false, split: true }],

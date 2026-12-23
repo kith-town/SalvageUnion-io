@@ -152,7 +152,7 @@ describe('CrawlerWizard — create mode', () => {
   it('step 1’s type table takes the pane and wraps its Ability, kept on a phone over Weapons (r5 C16)', async () => {
     const { container } = renderWizard()
     await waitFor(() => screen.getByRole('radio', { name: 'Battle' }))
-    expect(container.querySelector('.su-wiz-compare-layout--wide')).not.toBeNull()
+    expect(container.querySelector('.su-wiz-compare-layout--under')).not.toBeNull()
     const head = (label: string) =>
       [...container.querySelectorAll('thead th')].find(th => th.textContent === label)
     expect(head('Ability')?.getAttribute('data-kind')).toBe('line')

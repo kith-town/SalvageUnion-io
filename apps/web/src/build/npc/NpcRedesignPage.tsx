@@ -9,9 +9,9 @@
  * shown why, with the way back to the sheet.
  */
 
+import { SplitPage } from '../../components/app'
 import { GameDataGate } from '../../components/GameDataGate'
-import { Button, Callout, ChapterBand, Text } from '../../components/index'
-import { RoutePending } from '../../components/shared/RouteFallbacks'
+import { Button, Callout, Pending, Text } from '../../components/index'
 import { isRedesignable } from '../../lib/npcs/npcModel'
 import { areaTitle } from '../../lib/pageTitle'
 import { useTabTitle } from '../../lib/useTabTitle'
@@ -21,7 +21,6 @@ import { routesCopy } from '../../messages/routes'
 import { SheetFallback } from '../sheet/SheetFallback'
 import { useLocatedSheet } from '../sheet/useLocatedSheet'
 import { NpcRedesigner } from './AnyNpcDesigner'
-import { EYEBROW, EYEBROW_LABEL, PAGE } from './npcStyles.model'
 
 export function NpcRedesignPage({
   id,
@@ -48,42 +47,39 @@ export function NpcRedesignPage({
       />
     )
   }
-  return (
-    <main style={PAGE}>
-      <ChapterBand
-        tone="adversary"
-        // The designer is a wizard, whose step title is the page's h1 (WizShell).
-        as="p"
-        measure="80rem"
-        eyebrow={
-          <p className={EYEBROW_LABEL} style={EYEBROW}>
-            {npcCopy('denizensEditDesign')}
-          </p>
-        }
-        aside={
-          <Button href={`/npcs/${id}`} back variant="ink" size="compact">
-            {npcCopy('backToTheSheet')}
-          </Button>
-        }
-      >
-        {npcCopy('redesign', { name: held.name })}
-      </ChapterBand>
-      {isRedesignable(held) ? (
-        <GameDataGate fallback={<RoutePending label={sharedCopy('referenceData')} />}>
-          {/* Keyed by the NPC: another one's form never carries over. */}
-          <NpcRedesigner
-            key={id}
-            npc={held}
-            madeBy={me?.displayName ?? 'you'}
-            onSaved={onSaved}
-            onCancel={onCancel}
-          />
-        </GameDataGate>
-      ) : (
+  const name = npcCopy('redesign', { name: held.name })
+  const back = (
+    <Button href={`/npcs/${id}`} back variant="ink" size="compact">
+      {npcCopy('backToTheSheet')}
+    </Button>
+  )
+  if (!isRedesignable(held)) {
+    return (
+      <SplitPage tone="adversary" name={name} sideLabel={name} acts={back}>
         <Callout role="note">
           <Text>{npcCopy('crewDesignIsTheSlots')}</Text>
         </Callout>
+      </SplitPage>
+    )
+  }
+  return (
+    <GameDataGate
+      fallback={<Pending label={sharedCopy('referenceData')} />}
+      frame={body => (
+        <SplitPage tone="adversary" name={name} sideLabel={name} acts={back}>
+          {body}
+        </SplitPage>
       )}
-    </main>
+    >
+      {/* Keyed by the NPC: another one's form never carries over. */}
+      <NpcRedesigner
+        key={id}
+        npc={held}
+        madeBy={me?.displayName ?? 'you'}
+        onSaved={onSaved}
+        onCancel={onCancel}
+        acts={back}
+      />
+    </GameDataGate>
   )
 }

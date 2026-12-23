@@ -34,7 +34,6 @@ const ROSTER = {
     'RollTableInstrument', // §5.8 RollTable
     'StatusBadge', // §5.9 Condition
     'SlotGrid', // §5.10 SlotGrid
-    'slotPips', // §4.5 a slot count as pips, a wizard's tracker tab
     'ActivationCost', // §6.1 the cost's pointed box, the one standout
     'ChipButton', // §6.1 Badge: a chip that is its own control (R16)
     'Ledger', // §5.12 Ledger: a compared or picked list's table (L9)

@@ -1,46 +1,36 @@
 import type { SheetKind } from 'game-domain/entityKinds'
-import { Check, ChevronDown } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
-import { ConfirmDialog, NextLabel, TrackStep } from '../../components/app'
-import {
-  Badge,
-  Box,
-  Button,
-  ChapterBand,
-  capsLabel,
-  HeaderMenu,
-  tokens
-} from '../../components/index'
+import { ConfirmDialog, NextLabel, SplitPage } from '../../components/app'
+import { Button, HeaderMenu, tokens } from '../../components/index'
+import { cn } from '../../lib/cn'
+import { useSplitBeside } from '../../lib/useSplitBeside'
+import { buildWizardCopy } from '../../messages/build-wizard'
+import { setTableStripFoot } from '../../play/tableStripSlot.model'
 import type { KeepAsFileActs } from './KeepAsFile'
 import { KeepAsFile } from './KeepAsFile'
 import { SaveSignInDialog } from './SaveSignInDialog'
 import { SignedInBack } from './SignedInBack'
 import { WIZ_NEXT_ID } from './SkipToNext'
+import { useStepFocus } from './useStepFocus'
 import { WizardGameChip } from './WizardGameChip'
+import { WizFigures } from './WizBuild'
 import { WizStartLines } from './WizStarts'
+import { WizSteps } from './WizSteps'
 import { promptShows, scrollToAsked, useInView } from './wizPrompt.model'
 import {
   ctaLockedStyle,
   ctaStyle,
   keepRowStyle,
-  pillNavStyle,
-  pillStyle,
-  pillTrackersStyle,
   promptStyle,
   STEP_BODY,
-  stepHeadStyle,
   stepNoteStyle,
-  stepNumberStyle,
   stepTitleCaps,
   stepTitleStyle
 } from './wizShellStyles.model'
 import { useWizTaught, WizTaughtContext } from './wizTaught.model'
 import '../../styles/build/wizard.css'
-import { cn } from '../../lib/cn'
-import { buildWizardCopy } from '../../messages/build-wizard'
-import { setTableStripFoot } from '../../play/tableStripSlot.model'
-import { useStepFocus } from './useStepFocus'
 
 /**
  * Sheet tone context — picks the `.su-sheet--{kind}` poster theming. The NPC
@@ -49,20 +39,23 @@ import { useStepFocus } from './useStepFocus'
 type WizKind = SheetKind | 'npc'
 
 type WizShellProps = {
-  /** Sheet tone context (`.su-sheet--{kind}`) — themes ground, band, and rail. */
+  /** Sheet tone context (`.su-sheet--{kind}`): the header and the side half. */
   kind: WizKind
-  /** Poster band banner, e.g. 'New Pilot' / 'Edit Pilot'. */
+  /** What is being made, the side half's name, e.g. 'New Pilot' / 'Edit Pilot'. */
   eyebrow: string
   /**
    * The Game the wizard was started for (`?game=<id>`, ADR-052 §3): its
-   * relation chip, `GAME | name`, on the band beside the title.
+   * relation chip, `GAME | name`, under the name.
    */
   gameId?: string | undefined
-  /**
-   * Draw the poster band. False when the page around the wizard draws its own
-   * (the NPC designer's, which carries its Any NPC | Crawler crew tabs).
-   */
-  band?: boolean
+  /** The header's tabs (the NPC designer's Any NPC | Crawler crew). */
+  tabs?: ReactNode
+  /** The header's acts (a redesign's way back to the sheet). */
+  acts?: ReactNode
+  /** What each step holds so far, under its name in the side's list. */
+  picks?: readonly (string | undefined)[]
+  /** The build so far, in the side half (`WizBuild`). */
+  build?: ReactNode
   /** Ordered step labels — also drives the primary CTA (`NextLabel`: "Next: {label}"). */
   steps: readonly string[]
   /** Index of the active step. */
@@ -78,10 +71,12 @@ type WizShellProps = {
   /** Main pane content (detail card, pick grid, form, review). */
   children: ReactNode
   /**
-   * The step's budgets in the action bar, live. Pass `WizTracker` elements; one
-   * a phone keeps, the rest in `.su-wiz-pill-wide` (from sm).
+   * The step's budgets, live, as `WizTracker`s: on the action bar where the
+   * page is one column, in the side half beside it.
    */
   trackers?: ReactNode
+  /** The whole build's budgets, the side half's; unset, the step's own. */
+  budget?: ReactNode
   /**
    * Why Next is locked, in one line under the step's content: the step it
    * locks says so, and the action bar stays its budgets and its buttons.
@@ -138,221 +133,24 @@ type WizShellProps = {
 
 const STEP_NOTE_ID = 'wiz-step-note'
 
-/** Its vertical margin opens at lg, and a disabled tab ignores the pointer
- *  (`.su-wiz-rail-step`). */
-const railStepStyle = {
-  alignItems: 'center',
-  display: 'flex',
-  gap: tokens.space[8],
-  position: 'relative',
-  textAlign: 'left',
-  zIndex: 1
-} satisfies CSSProperties satisfies CSSProperties
-
-const railStepClickableStyle = { ...railStepStyle, cursor: 'pointer' } satisfies CSSProperties
-
-const railTabStyle = {
-  borderRadius: tokens.radius.badge,
-  display: 'grid',
-  flexShrink: 0,
-  fontFamily: tokens.font.cond,
-  fontWeight: tokens.weight.bold,
-  placeItems: 'center'
-} satisfies CSSProperties
-
-/** A tab's size is `.su-wiz-rail-tab`'s: a notch on a phone, a number block
- *  from sm. Its lg pull-left is `.su-wiz-rail-tab--active`. */
-const railTabActiveStyle = {
-  ...railTabStyle,
-  backgroundColor: tokens.themed.stamp,
-  boxShadow: '0 0 0 4px var(--tone)',
-  color: tokens.color.paper,
-  lineHeight: 1
-} satisfies CSSProperties
-
-const railTabDoneStyle = {
-  ...railTabStyle,
-  backgroundColor: tokens.themed.stamp,
-  color: tokens.color.pilot
-} satisfies CSSProperties
-
-const railTabFutureStyle = {
-  ...railTabStyle,
-  backgroundColor: tokens.themed.surface,
-  boxShadow: 'inset 0 0 0 2.5px var(--color-ink)',
-  color: tokens.themed.ink
-} satisfies CSSProperties
-
 /**
- * Hidden until 721px (`.su-wiz-rail-label`). No lineHeight: the label inherits
- * its line height, and that is the rendered look. Don't add one.
- */
-const railLabelStyle = {
-  color: tokens.themed.ink
-} satisfies CSSProperties
-const railLabelCaps = capsLabel({ tracking: 'snug' })
-
-const railLabelActiveStyle = {
-  ...railLabelStyle,
-  fontSize: tokens.fontSize.caption
-} satisfies CSSProperties
-
-const railLabelDoneStyle = {
-  ...railLabelStyle,
-  fontSize: tokens.fontSize.chip,
-  opacity: 0.8
-} satisfies CSSProperties
-
-const railLabelFutureStyle = {
-  ...railLabelStyle,
-  fontSize: tokens.fontSize.chip,
-  opacity: 0.66
-} satisfies CSSProperties
-
-/** Connector-pipe rail entry — one step tab + label. */
-function RailStep({
-  label,
-  index,
-  active,
-  done,
-  clickable,
-  onClick
-}: {
-  label: string
-  index: number
-  active: boolean
-  done: boolean
-  clickable: boolean
-  onClick?: () => void
-}) {
-  return (
-    <TrackStep
-      disabled={!clickable && !active}
-      aria-current={active ? 'step' : undefined}
-      onClick={clickable ? onClick : undefined}
-      className="su-wiz-rail-step"
-      style={clickable ? railStepClickableStyle : railStepStyle}
-    >
-      {/* Sharp ink number tab: done = amber check, active = enlarged + tone
-          ring, future = hollow ink-outlined block (never opacity-faded). */}
-      <span
-        aria-hidden="true"
-        className={cn('su-wiz-rail-tab', active && 'su-wiz-rail-tab--active')}
-        style={active ? railTabActiveStyle : done ? railTabDoneStyle : railTabFutureStyle}
-      >
-        {done ? <Check size={tokens.iconSize.full} /> : index + 1}
-      </span>
-      <span
-        className={cn('su-wiz-rail-label', railLabelCaps)}
-        style={active ? railLabelActiveStyle : done ? railLabelDoneStyle : railLabelFutureStyle}
-      >
-        {label}
-      </span>
-    </TrackStep>
-  )
-}
-
-/** The phone's step line over the notch track: `STEP 2 OF 9 · CLASS & ABILITY`. */
-const railLineStyle = { color: tokens.themed.ink, margin: 0 } satisfies CSSProperties
-const railLineCaps = capsLabel({ size: 'caption', tracking: 'snug' })
-
-/** Shown from lg (`.su-wiz-rail-pipe`). */
-const pipeStyle = {
-  backgroundColor: tokens.themed.stamp,
-  // The pipe is a drawn shape, not a frame (ruleset §4.4's 3px is for frames).
-  borderTopLeftRadius: '0.75rem', // design-tokens-ignore(raw-radius): the rail pipe's drawn end
-  borderTopRightRadius: '0.75rem', // design-tokens-ignore(raw-radius): the rail pipe's drawn end
-  bottom: tokens.space[48],
-  left: tokens.space[4],
-  position: 'absolute',
-  top: tokens.space[4],
-  width: tokens.space[28]
-} satisfies CSSProperties satisfies CSSProperties
-
-/** Shown from lg (`.su-wiz-rail-stub`). */
-const pipeStubStyle = {
-  backgroundColor: tokens.themed.stamp,
-  borderBottomLeftRadius: '0.5rem', // design-tokens-ignore(raw-radius): the rail pipe's drawn end
-  borderBottomRightRadius: '0.5rem', // design-tokens-ignore(raw-radius): the rail pipe's drawn end
-  bottom: tokens.space[12],
-  height: '2.25rem',
-  justifyContent: 'center',
-  left: tokens.space[4],
-  position: 'absolute',
-  width: tokens.space[28]
-} satisfies CSSProperties satisfies CSSProperties
-
-/** A CSS triangle: its borders are the arrowhead's geometry, not a frame weight. */
-const arrowheadStyle = {
-  borderLeft: '9px solid transparent', // design-tokens-ignore(raw-border-width): triangle geometry
-  borderRight: '9px solid transparent', // design-tokens-ignore(raw-border-width): triangle geometry
-  borderTop: `14px solid ${tokens.color.paper}`, // design-tokens-ignore(raw-border-width): triangle geometry
-  height: 0,
-  marginTop: tokens.space[8],
-  width: 0
-} satisfies CSSProperties
-
-/**
- * The wizard's stepper rail: the manual's connector pipe down a 196px column
- * from lg (a thick ink pipe, arrow-capped, behind the step tabs), a row of
- * number tabs above the pane under it (labels from md), and on a phone one
- * step line over a track of notches. A step already passed goes back to it.
- */
-function WizRail({
-  steps,
-  active,
-  reached,
-  onStepClick,
-  unfilled = []
-}: Pick<WizShellProps, 'steps' | 'active' | 'onStepClick' | 'unfilled'> & { reached: number }) {
-  return (
-    <aside className="su-wiz-rail" data-print="hide">
-      {/* A phone's rail is one line and a track of notches; the h1 reads
-          the same count to a screen reader. */}
-      <p aria-hidden="true" className={cn('su-wiz-rail-line', railLineCaps)} style={railLineStyle}>
-        {buildWizardCopy('stepOf', { value: active + 1, count: steps.length })} {steps[active]}
-      </p>
-      <nav aria-label={buildWizardCopy('steps')} className="su-wiz-rail-nav">
-        {/* The pipe — thick, runs behind the tabs (lg only). */}
-        <span aria-hidden="true" className="su-wiz-rail-pipe" style={pipeStyle} />
-        {steps.map((label, i) => (
-          <RailStep
-            key={label}
-            label={label}
-            index={i}
-            active={i === active}
-            done={i < active && !unfilled.includes(i)}
-            clickable={!!onStepClick && i !== active && i <= reached}
-            onClick={onStepClick ? () => onStepClick(i) : undefined}
-          />
-        ))}
-        {/* Black stub at the pipe's end with a chunky white arrowhead. */}
-        <span aria-hidden="true" className="su-wiz-rail-stub" style={pipeStubStyle}>
-          <span style={arrowheadStyle} />
-        </span>
-      </nav>
-    </aside>
-  )
-}
-
-/**
- * Shared wizard skeleton, a poster sibling: the `.su-sheet--{kind}` tone context
- * on the `var(--ground)` page, a tone band banner up top, the manual's
- * connector-pipe stepper rail (196px) and a flex-1 main pane holding the
- * step: its number stamp and h1 title over an untitled frame of its content
- * (ruleset N6: a container that holds entities is untitled, so the entities
- * in the step are the titled things), and the ink action bar on its reserved
- * strip at the foot (the budgets, ghost Back and Cancel, the rust Next).
- * The shell is layout-only — all wizard state lives in the caller.
+ * Every builder's page, in the split view (`SplitPage`): the side half holds
+ * what is being made, the steps with what each holds so far (`WizSteps`), and
+ * the build filling in under them; the page is the one step, its title the
+ * page's h1, and the way on at its foot. The shell is layout only: all wizard
+ * state lives in the caller.
  *
- * Under lg the panes stack full-width with a horizontal tab rail (labels
- * from md); on a phone the rail is one step line over a track of notches.
+ * On a phone the steps stand over the page and the build under it, and the
+ * budgets a step spends are on the action bar, where the thumb is.
  */
 export function WizShell({
   kind,
   eyebrow,
   gameId,
-  band = true,
+  tabs,
+  acts,
+  picks,
+  build,
   steps,
   active,
   reached = active,
@@ -361,6 +159,7 @@ export function WizShell({
   title,
   children,
   trackers,
+  budget = trackers,
   footerNote,
   onEscape,
   onBack,
@@ -381,6 +180,7 @@ export function WizShell({
 }: WizShellProps) {
   const [confirmingCancel, setConfirmingCancel] = useState(false)
   const headingRef = useStepFocus(active, focusId)
+  const beside = useSplitBeside()
   const isLast = active >= steps.length - 1
   // From sm the Next names its step in words ("Next: Systems & modules").
   // A redesign saves from any step; its Next is a ghost beside Back.
@@ -401,19 +201,13 @@ export function WizShell({
   const [used, setUsed] = useState<string | null>(null)
   const inView = useInView(prompt || footerNote ? promptTargetId : undefined)
 
-  // The ink action bar: its trackers, ghost Back and Cancel, and the one rust
-  // Next, so nothing in it outgrows the Next. It declares its ink ground
-  // (chrome K1), so its ghost buttons read paper.
+  // The way on: ghost Back and Cancel, and the one rust Next at the far end.
   const actionPill = (
-    <div className="su-wiz-pill" data-ground="ink" style={pillStyle}>
-      {trackers && (
-        <div className="su-wiz-pill-start" style={pillTrackersStyle}>
-          {trackers}
-        </div>
-      )}
+    <div className="su-wiz-pill">
+      {trackers && !beside && <div className="su-wiz-pill-start">{trackers}</div>}
       {/* Back and Cancel take the CTA's Full Size: one Size per line (§4.7).
           On a phone Cancel is the ⋯ menu's row. */}
-      <div className="su-wiz-pill-nav" style={pillNavStyle}>
+      <div className="su-wiz-pill-nav">
         {onBack && (
           <Button
             variant="ghost"
@@ -498,72 +292,69 @@ export function WizShell({
   const taught = useWizTaught()
 
   return (
-    <div className={`su-wiz-shell su-sheet--${kind}`}>
-      {/* The page title as every other page sets it. A paragraph: the step's
-          title is the page's h1. */}
-      {band && (
-        <ChapterBand
-          tone={kind === 'npc' ? 'adversary' : kind}
-          as="p"
-          asideAt="notch"
-          aside={gameId === undefined ? undefined : <WizardGameChip gameId={gameId} />}
-        >
-          {eyebrow}
-        </ChapterBand>
-      )}
-
-      <div className="su-wiz-body">
-        <WizRail
-          steps={steps}
-          active={active}
-          reached={reached}
-          onStepClick={onStepClick && !busy ? onStepClick : undefined}
-          unfilled={unfilled}
-        />
-
-        {/* (b) flex-1 main pane — always owns the step heading. A plain
-            block: the route wraps the wizard in the page's one <main>. */}
+    <SplitPage
+      tone={kind === 'npc' ? 'adversary' : kind}
+      name={eyebrow}
+      // The step's title is the page's h1.
+      as="p"
+      className={`su-wiz-shell su-sheet--${kind}`}
+      sideLabel={buildWizardCopy('yourBuild')}
+      tabs={tabs}
+      acts={acts}
+      facts={
+        <>
+          {gameId !== undefined && <WizardGameChip gameId={gameId} />}
+          <WizSteps
+            steps={steps}
+            active={active}
+            reached={reached}
+            onStepClick={onStepClick && !busy ? onStepClick : undefined}
+            unfilled={unfilled}
+            picks={picks}
+          />
+        </>
+      }
+      side={
+        (build || budget) && (
+          <>
+            {build}
+            {beside && budget && (
+              <WizFigures label={buildWizardCopy('budget')}>{budget}</WizFigures>
+            )}
+          </>
+        )
+      }
+    >
+      {boxes => (
         <div className="su-wiz-main">
-          {/* The step (N6): its number stamp and h1 over an untitled frame,
-              with no band, so the entities in it are the titled things. */}
-          <div className="su-wiz-step-frame">
-            <article>
-              <div style={stepHeadStyle}>
-                <Badge shape="stamp" size="full" aria-hidden="true" style={stepNumberStyle}>
-                  {active + 1}
-                </Badge>
-                <h1 ref={headingRef} tabIndex={-1} className={stepTitleCaps} style={stepTitleStyle}>
-                  <span className="su-sr-only">
-                    {buildWizardCopy('stepOf', { value: active + 1, count: steps.length })}{' '}
-                  </span>
-                  {title}
-                </h1>
-              </div>
-              <WizStartLines active={active} tryNote={tryNote} redesign={saveNow !== undefined} />
-              <Box body="flush">
-                <div className={STEP_BODY}>
-                  {/* Before the build, so it is seen with Create and before
-                      the sign-in ask (r3 E2). Chrome: paper leaves it out. */}
-                  {keepAsFile && (
-                    <div data-print="hide" style={keepRowStyle}>
-                      <KeepAsFile {...keepAsFile} />
-                    </div>
-                  )}
-                  <WizTaughtContext.Provider value={taught}>{children}</WizTaughtContext.Provider>
-                  {footerNote && (
-                    <p id={STEP_NOTE_ID} role="status" style={stepNoteStyle}>
-                      {footerNote}
-                    </p>
-                  )}
+          <article className="su-wiz-step-frame">
+            <h1 ref={headingRef} tabIndex={-1} className={stepTitleCaps} style={stepTitleStyle}>
+              <span className="su-sr-only">
+                {buildWizardCopy('stepOf', { value: active + 1, count: steps.length })}{' '}
+              </span>
+              {title}
+            </h1>
+            <WizStartLines active={active} tryNote={tryNote} redesign={saveNow !== undefined} />
+            <div className={STEP_BODY}>
+              {/* Before the build, so it is seen with Create and before
+                  the sign-in ask (r3 E2). Chrome: paper leaves it out. */}
+              {keepAsFile && (
+                <div data-print="hide" style={keepRowStyle}>
+                  <KeepAsFile {...keepAsFile} />
                 </div>
-              </Box>
-            </article>
-          </div>
+              )}
+              <WizTaughtContext.Provider value={taught}>{children}</WizTaughtContext.Provider>
+              {footerNote && (
+                <p id={STEP_NOTE_ID} role="status" style={stepNoteStyle}>
+                  {footerNote}
+                </p>
+              )}
+            </div>
+          </article>
+          {boxes && <div className="su-wiz-under">{boxes}</div>}
 
-          {/* The action bar: a reserved strip pinned to the viewport's foot
-              (never a card floating over the step), so Back and Next stay in
-              reach as the step scrolls. On a phone it is one line: one
-              budget, the ⋯ menu and the Next filling the rest. */}
+          {/* The way on, pinned to the foot of the screen while the step runs
+              past it, so Back and Next stay in reach. */}
           <footer className="su-wiz-footer" data-print="hide">
             {/* The table's strip stands on this bar, over the step (`TableNotices`). */}
             <div className="su-wiz-footer__strip" ref={setTableStripFoot} />
@@ -594,7 +385,7 @@ export function WizShell({
             <SaveSignInDialog open={signIn.open} onClose={signIn.onClose} keep={keepAsFile} />
           )}
         </div>
-      </div>
-    </div>
+      )}
+    </SplitPage>
   )
 }

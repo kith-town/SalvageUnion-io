@@ -71,7 +71,6 @@ export { KofiButton } from './atoms/KofiButton'
 export type { PhoneVital, PhoneVitalCell } from './atoms/PhoneVitals'
 export { PlateCite } from './atoms/PlateCite'
 export { ScrapSplit } from './atoms/ScrapSplit'
-// slotPips — a slot count as a line of pips, for a wizard's tracker tab.
 export { SearchField } from './atoms/SearchField'
 export { Segmented, SegmentedOption } from './atoms/Segmented'
 // SkipLink — the one skip-to-content link, first in every document (K9).

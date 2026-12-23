@@ -84,7 +84,7 @@ export function CrawlerTypeSelectStep({
 
   return (
     // Wide: the type table takes the pane, its Ability read whole (r5 C16).
-    <div className="su-wiz-compare-layout su-wiz-compare-layout--wide">
+    <div className="su-wiz-compare-layout su-wiz-compare-layout--under">
       <div className="su-wiz-compare-main">
         <div>
           <PickList
@@ -101,7 +101,7 @@ export function CrawlerTypeSelectStep({
         </div>
         {selected && stats}
       </div>
-      <div className="su-wiz-compare-detail su-wiz-compare-detail--sticky">
+      <div className="su-wiz-compare-detail">
         {selected ? (
           <>
             <ReferenceEntityCard data={selected} size="compact" />

@@ -25,15 +25,14 @@
 
 import type { Npc, NpcTemplateKind, NpcTemplateRef } from 'game-domain/schemas/npc'
 import { NPC_TEMPLATE_KINDS, NpcSchema } from 'game-domain/schemas/npc'
-import type { CSSProperties } from 'react'
+import type { ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RefEntity } from 'salvageunion-reference'
 import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
-import { ConfirmDialog, FieldError, Grid } from '../../components/app'
+import { ConfirmDialog, FieldError } from '../../components/app'
 import {
   Button,
   Entity,
-  ModalShell,
   RadioCardGroup,
   SearchField,
   Segmented,
@@ -82,8 +81,6 @@ const STEP_INTRO: Record<NpcStepId, string> = {
 }
 
 /** The step beside its live preview, where there is room for both; stacked where not. */
-const STEP_COLUMNS = { alignItems: 'start' } satisfies CSSProperties
-
 type AnyNpcDesignerProps = {
   /** The maker's display name, for the preview's "Made by". */
   madeBy: string
@@ -94,6 +91,10 @@ type AnyNpcDesignerProps = {
   startFrom?: NpcTemplateRef
   /** The Game the new NPC is made in (`?game=`, from that Game's Prep); unset, the Kit. */
   gameId?: string | undefined
+  /** The page's tabs, Any NPC | Crawler crew. */
+  tabs?: ReactNode
+  /** The page's acts, in the header. */
+  acts?: ReactNode
 }
 
 /** A template waiting to be applied: the denizen and the kind it is. */
@@ -109,13 +110,16 @@ export function NpcRedesigner({
   npc,
   madeBy,
   onSaved,
-  onCancel
+  onCancel,
+  acts
 }: {
   npc: Npc
   madeBy: string
   /** The redesign was saved onto the NPC. */
   onSaved: (npcId: string) => void
   onCancel: () => void
+  /** The page's acts, in the header. */
+  acts?: ReactNode
 }) {
   // The NPC as it stood when the designer opened: saving it must not restart the form.
   const [baseline] = useState(() => npcFormFromNpc(npc))
@@ -126,6 +130,7 @@ export function NpcRedesigner({
       madeBy={madeBy}
       onCreated={onSaved}
       onCancel={onCancel}
+      acts={acts}
       draft={{ form, setForm, formDirty, draftKey: `su-npc-redesign:${npc.id}` }}
       existing={npc}
     />
@@ -138,6 +143,8 @@ function NpcDesignerSteps({
   onCancel,
   startFrom,
   gameId,
+  tabs,
+  acts,
   draft,
   existing
 }: AnyNpcDesignerProps & {
@@ -149,7 +156,6 @@ function NpcDesignerSteps({
   const { form, setForm, formDirty, draftKey } = draft
   /** A restart waiting on the player's yes: a template, or `'blank'` (D4). */
   const [pendingStart, setPendingStart] = useState<Start | 'blank' | null>(null)
-  const [previewOpen, setPreviewOpen] = useState(false)
 
   // A template (or a saved NPC) is one page after Template; a blank start, the steps (r6 B3).
   const onePage = existing !== undefined || form.templateRef !== null
@@ -215,18 +221,28 @@ function NpcDesignerSteps({
     setForm(prev => applyBlankStart(prev))
   }
 
-  const preview = <NpcCard npc={npcFormView(form)} madeBy={madeBy} />
+  const picks = [template?.name ?? (form.templateChosen ? npcCopy('startedBlank') : undefined)]
+  const build = (
+    <section className="su-npc-preview" aria-label={npcCopy('livePreview')}>
+      <NpcCard npc={npcFormView(form)} madeBy={madeBy} />
+      <p style={NOTE}>
+        <strong>{npcCopy('yoursNotTheBooks')}</strong> {npcCopy('aDesignedNpcKeeps')}
+      </p>
+    </section>
+  )
   const writesBlocked = step === (onePage ? 'design' : 'identity') && !canWrite
 
   return (
     <>
-      {/* The one wizard (hard rule R16): WizShell's rail, step head and action
-          pill, under the designer page's own band (its Any NPC | Crawler crew
-          tabs). The step sits beside its live preview. */}
+      {/* The one wizard (hard rule R16), the NPC's card filling in down its side half. */}
       <WizShell
         kind="npc"
-        eyebrow={existing ? npcCopy('denizensEditDesign') : npcCopy('denizensNewNpc')}
-        band={false}
+        eyebrow={existing ? npcCopy('redesign', { name: existing.name }) : npcCopy('designAnNpc')}
+        gameId={gameId}
+        tabs={tabs}
+        acts={acts}
+        picks={picks}
+        build={build}
         {...shell}
         nextDisabled={shell.nextDisabled || writesBlocked}
         title={NPC_STEP_LABELS[step]}
@@ -235,95 +251,65 @@ function NpcDesignerSteps({
         focusId={step === 'design' ? NPC_NAME_ID : undefined}
         submitLabel={existing ? npcCopy('saveChanges') : npcCopy('saveNpc')}
       >
-        <Grid min="24rem" gap={32} style={STEP_COLUMNS}>
-          <section style={COLUMN} aria-label={NPC_STEP_LABELS[step]}>
-            {step !== 'template' && form.templateChosen && (
-              <div style={ROW}>
-                <span className={CAPS_LABEL} style={CAPS}>
-                  {npcCopy('template')}
-                </span>
-                {/* Change is the template Mini's last chip (C8). */}
-                {template ? (
-                  <Entity
-                    size="mini"
-                    context="browse"
-                    entity={template}
-                    controls={
-                      <Button
-                        size="mini"
-                        aria-label={npcCopy('changeTheTemplate')}
-                        onClick={() => shell.onStepClick(0)}
-                      >
-                        {npcCopy('change')}
-                      </Button>
-                    }
-                  />
-                ) : (
-                  <>
-                    <span style={HINT}>{npcCopy('startedBlank')}</span>
-                    <Button variant="ghost" size="compact" onClick={() => shell.onStepClick(0)}>
+        <section style={COLUMN} aria-label={NPC_STEP_LABELS[step]}>
+          {step !== 'template' && form.templateChosen && (
+            <div style={ROW}>
+              <span className={CAPS_LABEL} style={CAPS}>
+                {npcCopy('template')}
+              </span>
+              {/* Change is the template Mini's last chip (C8). */}
+              {template ? (
+                <Entity
+                  size="mini"
+                  context="browse"
+                  entity={template}
+                  controls={
+                    <Button
+                      size="mini"
+                      aria-label={npcCopy('changeTheTemplate')}
+                      onClick={() => shell.onStepClick(0)}
+                    >
                       {npcCopy('change')}
                     </Button>
-                  </>
-                )}
-              </div>
-            )}
-            <p style={HINT}>
-              {existing && step === 'design' ? npcCopy('introDesignRedesign') : STEP_INTRO[step]}
-            </p>
-            <Button
-              variant="ghost"
-              size="compact"
-              className="su-npc-preview-toggle"
-              onClick={() => setPreviewOpen(true)}
-            >
-              {npcCopy('preview')}
-            </Button>
+                  }
+                />
+              ) : (
+                <>
+                  <span style={HINT}>{npcCopy('startedBlank')}</span>
+                  <Button variant="ghost" size="compact" onClick={() => shell.onStepClick(0)}>
+                    {npcCopy('change')}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+          <p style={HINT}>
+            {existing && step === 'design' ? npcCopy('introDesignRedesign') : STEP_INTRO[step]}
+          </p>
+          {step === 'template' && (
+            <TemplateStep form={form} onTemplate={chooseTemplate} onBlank={chooseBlank} />
+          )}
+          {step === 'stats' && <NpcStatsFields form={form} onChange={update} />}
+          {step === 'actions' && <NpcActionsFields form={form} onChange={setForm} />}
+          {step === 'identity' && <NpcIdentityFields form={form} onChange={update} />}
+          {step === 'design' && (
+            <>
+              <NpcNameField form={form} onChange={update} />
+              <TitledBox title={NPC_STEP_LABELS.stats}>
+                <NpcStatsFields form={form} onChange={update} />
+              </TitledBox>
+              <TitledBox title={NPC_STEP_LABELS.actions}>
+                <NpcActionsFields form={form} onChange={setForm} />
+              </TitledBox>
+              <TitledBox title={NPC_STEP_LABELS.identity}>
+                <NpcIdentityFields form={form} onChange={update} withName={false} />
+              </TitledBox>
+            </>
+          )}
 
-            {step === 'template' && (
-              <TemplateStep form={form} onTemplate={chooseTemplate} onBlank={chooseBlank} />
-            )}
-            {step === 'stats' && <NpcStatsFields form={form} onChange={update} />}
-            {step === 'actions' && <NpcActionsFields form={form} onChange={setForm} />}
-            {step === 'identity' && <NpcIdentityFields form={form} onChange={update} />}
-            {step === 'design' && (
-              <>
-                <NpcNameField form={form} onChange={update} />
-                <TitledBox title={NPC_STEP_LABELS.stats}>
-                  <NpcStatsFields form={form} onChange={update} />
-                </TitledBox>
-                <TitledBox title={NPC_STEP_LABELS.actions}>
-                  <NpcActionsFields form={form} onChange={setForm} />
-                </TitledBox>
-                <TitledBox title={NPC_STEP_LABELS.identity}>
-                  <NpcIdentityFields form={form} onChange={update} withName={false} />
-                </TitledBox>
-              </>
-            )}
-
-            {submitError && <FieldError>{submitError}</FieldError>}
-          </section>
-
-          <section className="su-npc-preview" aria-label={npcCopy('livePreview')}>
-            <p className={CAPS_LABEL} style={CAPS}>
-              {npcCopy('livePreviewHowItWill')}
-            </p>
-            {preview}
-            <p style={NOTE}>
-              <strong>{npcCopy('yoursNotTheBooks')}</strong> {npcCopy('aDesignedNpcKeeps')}
-            </p>
-          </section>
-        </Grid>
+          {submitError && <FieldError>{submitError}</FieldError>}
+        </section>
       </WizShell>
-
-      <ModalShell
-        open={previewOpen}
-        onOpenChange={setPreviewOpen}
-        title={npcCopy('preview')}
-        subtitle={npcCopy('howItWillLookIn')}
-      >
-        {preview}
-      </ModalShell>
 
       <ConfirmDialog
         open={pendingStart !== null}

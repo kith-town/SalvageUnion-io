@@ -2,20 +2,15 @@
  * PatternStart — `/mechs/new?mode=pattern`: the New Mech page with only its
  * patterns (`PatternDoor`), reached from the wizard's "From a pattern" link
  * now that no chooser stands before the wizard (r6 F2). The way back is the
- * guided build, the link under the band.
+ * guided build, the link in the side half.
  */
 
-import type { CSSProperties } from 'react'
-import { ChapterBand, InlineRef, tokens } from '../../components/index'
+import { SplitPage } from '../../components/app'
+import { InlineRef } from '../../components/index'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { PatternDoor } from './CreateModeChooser'
 import { WizardGameChip } from './WizardGameChip'
 import '../../styles/build/wizard.css'
-
-/** The chooser's measure and padding (`.su-wiz-chooser-body`). */
-const MEASURE = '56rem'
-const BODY = { marginInline: 'auto', maxWidth: MEASURE, width: '100%' } satisfies CSSProperties
-const BACK = { margin: `0 0 ${tokens.space[12]}` } satisfies CSSProperties
 
 export function PatternStart({
   onBuilt,
@@ -34,22 +29,21 @@ export function PatternStart({
 }) {
   const label = buildWizardCopy('new', { label: 'Mech' })
   return (
-    <section className="su-sheet--mech" aria-label={label}>
-      <ChapterBand
-        tone="mech"
-        measure={MEASURE}
-        asideAt="notch"
-        aside={gameId === undefined ? undefined : <WizardGameChip gameId={gameId} />}
-      >
-        {label}
-      </ChapterBand>
-      <div className="su-wiz-chooser-body" style={BODY}>
-        {forLine !== undefined && <p style={BACK}>{forLine}</p>}
-        <p style={BACK}>
-          <InlineRef onOpen={onGuided}>{buildWizardCopy('orBuildItGuided')}</InlineRef>
-        </p>
-        <PatternDoor book={book} onBuilt={onBuilt} gameId={gameId} />
-      </div>
-    </section>
+    <SplitPage
+      tone="mech"
+      name={label}
+      sideLabel={buildWizardCopy('fromAPattern')}
+      facts={
+        <>
+          {gameId !== undefined && <WizardGameChip gameId={gameId} />}
+          {forLine !== undefined && <p className="su-split-page__lede">{forLine}</p>}
+          <p className="su-split-page__lede">
+            <InlineRef onOpen={onGuided}>{buildWizardCopy('orBuildItGuided')}</InlineRef>
+          </p>
+        </>
+      }
+    >
+      <PatternDoor book={book} onBuilt={onBuilt} gameId={gameId} />
+    </SplitPage>
   )
 }

@@ -9,7 +9,8 @@ import { pilotCopy } from '../../messages/build-pilot'
 import { abilityColumns, equipmentColumns } from '../wizard/pickColumns'
 import { ReviewLedger } from '../wizard/ReviewLedger'
 import { Recap, RecapEntity, RecapStat } from '../wizard/ReviewRecap'
-import { StatsStep } from './StatsStep'
+import { WizFigures } from '../wizard/WizBuild'
+import { PilotStats } from './PilotStats'
 
 /**
  * Typed lookup surfaces for the injectable SUR seam — declared against the
@@ -69,7 +70,12 @@ export function ReviewStep({ form, submitError, _sur }: ReviewStepProps) {
           </Recap>
           {submitError && <FieldError>{submitError}</FieldError>}
         </Box>
-        <StatsStep inventoryUsed={pilotInventoryUsed({ ...form, genericInventory: [] })} />
+        {/* On screen the side half has them. */}
+        <div className="su-wiz-printed">
+          <WizFigures>
+            <PilotStats inventoryUsed={pilotInventoryUsed({ ...form, genericInventory: [] })} />
+          </WizFigures>
+        </div>
         <div className="su-wiz-ledgers">
           <ReviewLedger
             title={pilotCopy('abilities')}

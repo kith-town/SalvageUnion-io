@@ -32,145 +32,118 @@
   margin-block-end: var(--space-20);
 }
 
-/* — CreateModeChooser — */
-
-/* The doors' column, on the band's measure: its gutters are the band row's,
-   so the doors start under the title's cut-out. */
-.su-wiz-chooser-body {
-  padding: var(--space-24) var(--space-16);
-}
-
-/* The two doors: stacked on a phone, side by side from sm. */
-.su-wiz-chooser-doors {
+/* — The ways to go on (`WizChoice`): side by side where they fit — */
+.su-wiz-choices {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-12);
+  gap: var(--space-32);
 }
 
-.su-wiz-chooser-doors > * {
+.su-wiz-choices > * {
   flex: 1 1 18rem;
+}
+
+.su-wiz-choice {
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
   min-width: 0;
 }
 
-@media (width >= 40rem) {
-  .su-wiz-chooser-body {
-    padding-inline: var(--space-24);
-  }
+.su-wiz-choice__title {
+  border-block-end: var(--bw-chrome) solid var(--tone-band);
+  font-size: var(--text-title);
+  line-height: 1.1;
+  margin: 0;
+  padding-block-end: var(--space-6);
 }
 
-/* — WizShell — */
+.su-wiz-choice__words,
+.su-wiz-choice__cite {
+  margin: 0;
+  max-width: 70ch;
+}
 
-/* The shell's column. Its layout is classes, not style objects: paper lays
-   the step out as a plain block (`print.css`). */
-.su-wiz-shell {
+.su-wiz-choice__cite {
+  color: var(--color-ink-2);
+  font-size: var(--text-caption);
+}
+
+.su-wiz-choice__acts {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: var(--space-8);
 }
 
-/* Rail and main pane: stacked, then side by side at lg. */
-.su-wiz-body {
-  display: flex;
-  flex: 1 1 0%;
-  flex-direction: column;
-}
+/* — The side half: the steps, then the build filling in — */
 
-/* The stepper rail: a ruled strip above the pane, then the 196px column. */
+/* The steps: a cream box of rows, the open one the page's paper. */
 .su-wiz-rail {
-  border-bottom: var(--bw-chrome) solid var(--color-ink);
-  flex-shrink: 0;
-  padding: var(--space-12) var(--space-16);
+  margin-block: var(--space-8);
 }
 
-/* A phone's rail: the step line, then one notch a step on a single track. */
 .su-wiz-rail-line {
-  display: block;
-  margin-bottom: var(--space-8);
+  color: var(--on-tone-band);
+  margin: 0 0 var(--space-8);
 }
 
 .su-wiz-rail-nav {
   display: flex;
-  flex-flow: row nowrap;
   gap: var(--space-4);
-  position: relative;
-}
-
-/* The pipe and its arrow-capped stub exist only beside the lg column. */
-.su-wiz-rail-pipe,
-.su-wiz-rail-stub {
-  display: none;
 }
 
 .su-wiz-rail-step {
+  align-items: center;
+  color: var(--color-ink);
+  cursor: pointer;
+  display: flex;
   flex: 1 1 0%;
   min-width: 0;
   padding-block: var(--space-8);
+  text-align: start;
+}
+
+.su-wiz-rail-step:disabled,
+.su-wiz-rail-step[aria-current] {
+  cursor: default;
 }
 
 .su-wiz-rail-step:disabled {
   pointer-events: none;
 }
 
-/* A step's tab: on a phone a bar on the track with its number whole (a done
-   step's check is not drawn), the 34px number block from sm, the active one
-   a Full 44px. */
+/* A step's number: hollow until reached, inked where it stands and once done. */
 .su-wiz-rail-tab {
+  background-color: var(--color-wk-bg);
+  border-radius: var(--radius-badge);
+  color: var(--color-ink);
+  display: grid;
   flex: 1 1 0%;
+  font-family: var(--font-cond);
   font-size: var(--text-chip);
+  font-weight: var(--font-weight-bold);
   height: var(--space-20);
   line-height: 1;
-  white-space: nowrap;
+  place-items: center;
+}
+
+.su-wiz-rail-step:is([aria-current], [data-done]) .su-wiz-rail-tab {
+  background-color: var(--color-stamp);
+  color: var(--color-paper);
 }
 
 .su-wiz-rail-tab > svg {
-  display: none;
+  height: var(--space-14);
 }
 
-@media (width >= 40rem) {
-  .su-wiz-rail {
-    padding: var(--space-16);
-  }
-
-  .su-wiz-rail-line {
-    display: none;
-  }
-
-  .su-wiz-rail-nav {
-    flex-wrap: wrap;
-    gap: var(--space-8) var(--space-12);
-  }
-
-  .su-wiz-rail-step {
-    flex: none;
-    padding-block: 0;
-  }
-
-  .su-wiz-rail-tab {
-    flex: none;
-    font-size: var(--text-readout);
-    height: 34px;
-    width: 34px;
-  }
-
-  .su-wiz-rail-tab > svg {
-    display: block;
-  }
-
-  .su-wiz-rail-tab--active {
-    font-size: var(--text-title);
-    height: var(--size-full);
-    width: var(--size-full);
-  }
-}
-
-/* The step labels show from `md`; under it each is read, not drawn (as
-   `.su-sr-only`), so a step's button keeps its name. */
-@media not (width >= 48rem) {
-  .su-wiz-rail-label {
+/* On a phone the line over the track says the open step; the names are read, not drawn. */
+@media not (width >= 60rem) {
+  /* design-tokens-ignore(raw-breakpoint): where the kit sets the halves side by side */
+  .su-wiz-rail-words {
     border-width: 0;
     clip-path: inset(50%);
     height: 1px;
-    inset-block-start: 0;
-    inset-inline-start: 0;
     margin: -1px; /* design-tokens-ignore(raw-spacing): the visually-hidden pattern, not spacing */
     overflow: hidden;
     padding: 0;
@@ -180,31 +153,238 @@
   }
 }
 
-@media (width >= 48rem) {
-  .su-wiz-rail-label {
-    display: block;
+@media (width >= 60rem) {
+  /* design-tokens-ignore(raw-breakpoint): where the kit sets the halves side by side */
+  .su-wiz-rail-line {
+    display: none;
   }
+
+  .su-wiz-rail-nav {
+    background-color: var(--color-wk-bg);
+    border-radius: var(--space-8);
+    flex-direction: column;
+    gap: 0;
+    isolation: isolate;
+  }
+
+  .su-wiz-rail-step:first-child {
+    border-start-end-radius: var(--space-8);
+    border-start-start-radius: var(--space-8);
+  }
+
+  .su-wiz-rail-step:last-child {
+    border-end-end-radius: var(--space-8);
+    border-end-start-radius: var(--space-8);
+  }
+
+  /* The open step's ground lies under the rows, so no row's focus ring is cut by it. */
+  .su-wiz-rail-step[aria-current] {
+    background-color: var(--color-surface);
+    position: relative;
+    z-index: -1;
+  }
+
+  .su-wiz-rail-step {
+    flex: none;
+    gap: var(--space-12);
+    min-height: var(--size-full);
+    padding: var(--space-8) var(--space-12);
+  }
+
+  .su-wiz-rail-step + .su-wiz-rail-step {
+    border-block-start: var(--bw-hairline) solid var(--color-ink-15);
+  }
+
+  .su-wiz-rail-tab {
+    align-self: start;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 var(--bw-hairline) var(--color-ink-40);
+    flex: none;
+    font-size: var(--text-body);
+    height: var(--space-28);
+    width: var(--space-28);
+  }
+
+  .su-wiz-rail-step:is([aria-current], [data-done]) .su-wiz-rail-tab {
+    box-shadow: none;
+  }
+
+  .su-wiz-rail-tab > svg {
+    height: var(--space-16);
+  }
+
+  .su-wiz-rail-words {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .su-wiz-rail-label {
+    font-family: var(--font-cond);
+    font-size: var(--text-lede);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.2;
+  }
+
+  .su-wiz-rail-step:disabled .su-wiz-rail-label {
+    color: var(--color-ink-2);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .su-wiz-rail-pick {
+    font-size: var(--text-caption);
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+}
+
+@media (hover: hover) {
+  .su-wiz-rail-step:not(:disabled, [aria-current]):hover .su-wiz-rail-label {
+    text-decoration: underline;
+    text-underline-offset: var(--space-4);
+  }
+}
+
+/* The build: its line art on the colour, its name, a cream box a number. */
+.su-wiz-build {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.su-wiz-build__art {
+  block-size: 11rem;
+  display: block;
+  inline-size: 100%;
+  mix-blend-mode: multiply;
+  object-fit: contain;
+}
+
+.su-wiz-build__name {
+  color: var(--on-tone-band);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-extrabold);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.su-wiz-build__note {
+  color: var(--on-tone-band);
+  font-size: var(--text-body);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.su-wiz-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.su-wiz-figures > * {
+  display: flex;
+  flex: 1 1 4rem;
+  min-width: 0;
+  width: auto;
+}
+
+/* Alone in the line a number is its own item, so it takes its share of it too. */
+.su-wiz-figures .su-stat-cell.su-stat-cell {
+  align-items: center;
+  background-color: var(--color-wk-bg);
+  border: 0;
+  border-radius: var(--space-8);
+  color: var(--color-ink);
+  display: flex;
+  flex: 1 1 4rem;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  height: auto;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+  white-space: normal;
+  width: auto;
+}
+
+.su-wiz-figures .su-stat-cell > .su-stat-plate.su-stat-plate {
+  align-self: center;
+  justify-content: center;
+}
+
+.su-wiz-figures .su-stat-cell > .su-stat-plate--label.su-stat-plate--label {
+  background: none;
+  color: var(--color-ink);
+  font-size: var(--text-chip);
+  line-height: 1.2;
+  padding: 0;
+}
+
+.su-wiz-figures .su-stat-cell > .su-stat-plate--value.su-stat-plate--value {
+  background: none;
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-extrabold);
+  line-height: 1.1;
+  padding: 0;
+}
+
+/* What the side half says on screen, a review says on paper. */
+@media screen {
+  .su-wiz-printed {
+    display: none;
+  }
+}
+
+/* Where the page is one column the side's boxes come under the step, on its paper. */
+.su-wiz-under {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* No paper to print on there in the dark look: multiplied on to its ground it would be black. */
+[data-theme='dark'] .su-wiz-under .su-wiz-build__art {
+  background-color: var(--tone-band);
+  border-radius: var(--space-8);
+  mix-blend-mode: normal;
+}
+
+.su-wiz-under :is(.su-wiz-build__name, .su-wiz-build__note) {
+  color: inherit;
+}
+
+/* A small laptop gives the step the room its tables need: a narrower side half,
+   and "Choose 1" is said by the step alone. An NPC's has none, and its name may be long. */
+@media (60rem <= width < 80rem) {
+  /* design-tokens-ignore(raw-breakpoint): from where the kit sets the halves side by side */
+  .su-wiz-shell:not(.su-sheet--npc) .su-split[halves] {
+    --st-side: calc(var(--su-page-gutter-inline) + 15rem + var(--space-28));
+  }
+
+  .su-wiz-compare-layout--under .su-ledger__table :is(th, td)[data-kind='trailing'] {
+    display: none;
+  }
+}
+
+/* — The step — */
+.su-wiz-shell .su-split-page__page {
+  padding-block-end: 0;
 }
 
 .su-wiz-main {
   display: flex;
-  flex: 1 1 0%;
+  flex: 1 0 auto;
   flex-direction: column;
+  gap: var(--space-24);
   min-width: 0;
-  padding: var(--space-20);
 }
 
-/* The step's frame, over the action bar's strip: a block gap under it. */
 .su-wiz-step-frame {
-  flex: 1 1 0%;
-  min-height: 0;
-  padding-bottom: var(--space-24);
-}
-
-/* The step's paper body: on a phone its lists keep the width, so a count's
-   two 44px steps fit beside a name (SB-17). */
-.su-wiz-step-body {
-  padding: var(--space-20) var(--space-4);
+  flex: 1 0 auto;
+  min-width: 0;
 }
 
 /* What the action bar's prompt scrolls to lands a little under the screen's
@@ -213,28 +393,27 @@
   scroll-margin-top: var(--space-12);
 }
 
-@media (width >= 40rem) {
-  .su-wiz-step-body {
-    padding: var(--space-20);
-  }
-}
-
-/* The action bar's budget. One line at every width: the trackers, ghost Back
-   and Cancel, the rust Next. On a phone it is docked to the screen's foot,
-   edge to edge (chrome, not a card floating over the step's cards), and holds
-   the Scrap budget, the ⋯ menu (Back, Cancel, the escape) and the Next; from
-   sm it is the flat ink card at the pane's corner. */
+/* The way on: one line at the step's foot, ruled in the section's colour, pinned
+   to the foot of the screen while the step runs past it. On a phone the step's
+   budgets take a line over it, and Cancel is the ⋯ menu's row. */
 .su-wiz-footer {
-  align-items: flex-end;
-  background-color: var(--color-wk-bg);
-  border-top: var(--bw-chrome) solid var(--color-ink);
+  background-color: var(--color-surface);
+  border-top: var(--bw-chrome) solid var(--tone-band);
   bottom: 0;
   display: flex;
   flex-direction: column;
+  margin-inline: calc(-1 * var(--su-page-gutter-inline));
+  padding-inline: var(--su-page-gutter-inline);
   position: sticky;
   z-index: var(--z-sticky);
-  margin-block-end: calc(-1 * var(--space-20));
-  margin-inline: calc(-1 * var(--space-20));
+}
+
+@media (width >= 60rem) {
+  /* design-tokens-ignore(raw-breakpoint): where the kit sets the halves side by side */
+  .su-wiz-footer {
+    margin-inline-start: calc(-1 * var(--space-28));
+    padding-inline-start: var(--space-28);
+  }
 }
 
 /* A toast stands over the bar, never on its Next (`--su-toast-bottom` reads
@@ -251,13 +430,14 @@
 
 .su-wiz-pill {
   align-items: center;
+  display: flex;
   flex-flow: row wrap;
   gap: var(--space-8);
-  padding: var(--space-8) var(--space-12);
-  width: 100%;
+  padding-block: var(--space-8);
 }
 
 .su-wiz-pill-start {
+  display: flex;
   flex: 1 0 100%;
   flex-wrap: wrap;
   gap: var(--space-8);
@@ -324,8 +504,10 @@
 }
 
 .su-wiz-pill-nav {
+  align-items: center;
   display: flex;
   flex: none;
+  gap: var(--space-8);
 }
 
 .su-wiz-pill-cta {
@@ -334,26 +516,8 @@
 }
 
 @media (width >= 40rem) {
-  /* From sm the strip is the pane's ground, the ink card at its end: the step
-     scrolls under a reserved foot, never under a card floating on it. */
-  /* From sm the bar's strip keeps to the step's frame: its rule ends where the card does. */
-  .su-wiz-footer {
-    margin-inline: 0;
-    padding: var(--space-8) 0;
-  }
-
   .su-wiz-pill {
-    border-radius: var(--radius-card);
-    gap: var(--space-12);
-    flex-wrap: nowrap;
-    max-width: 100%;
-    padding: var(--space-12);
-    padding-left: var(--space-16);
-    width: auto;
-  }
-
-  .su-wiz-pill-start {
-    flex: none;
+    padding-block: var(--space-12);
   }
 
   .su-wiz-pill-cancel {
@@ -378,55 +542,9 @@
     visibility: hidden;
   }
 
-  .su-wiz-pill-nav {
-    display: contents;
-  }
-
   .su-wiz-pill-cta {
     flex: none;
-  }
-}
-
-@media (width >= 64rem) {
-  .su-wiz-body {
-    flex-direction: row;
-  }
-
-  .su-wiz-rail {
-    border-bottom-width: 0;
-    padding: var(--space-28) var(--space-16);
-    width: 196px;
-  }
-
-  .su-wiz-rail-nav {
-    flex-direction: column;
-    gap: 0;
-    padding-bottom: var(--space-64);
-    padding-left: var(--space-4);
-  }
-
-  .su-wiz-rail-pipe {
-    display: block;
-  }
-
-  .su-wiz-rail-stub {
-    display: flex;
-  }
-
-  .su-wiz-rail-step {
-    margin-block: var(--space-6);
-  }
-
-  .su-wiz-rail-tab--active {
-    margin-left: -5px; /* design-tokens-ignore(raw-spacing): a fit, centres the 44px active tab on the 34px tabs' column */
-  }
-
-  .su-wiz-main {
-    padding: var(--space-32) var(--space-40);
-  }
-
-  .su-wiz-footer {
-    margin-block-end: calc(-1 * var(--space-32));
+    margin-inline-start: auto;
   }
 }
 
@@ -571,7 +689,13 @@
   flex-grow: 3;
 }
 
-@media (width >= 64rem) {
+/* A list that needs the page's whole width: its detail reads under it. */
+.su-wiz-compare-layout--under > * {
+  flex: 1 1 100%;
+}
+
+@media (width >= 88rem) {
+  /* design-tokens-ignore(raw-breakpoint): where a list and its card both fit beside the side half */
   /* Beside a long column the pick's card rides the scroll. */
   .su-wiz-compare-detail--sticky {
     position: sticky;
@@ -581,14 +705,16 @@
 
 /* Beside a list of many columns the detail keeps to a card's width, and the
    list takes the rest (its Traits read whole). */
-@media (width >= 64rem) {
+@media (width >= 88rem) {
+  /* design-tokens-ignore(raw-breakpoint): as above */
   .su-wiz-compare-layout--wide > .su-wiz-compare-detail {
-    max-width: 21rem;
+    max-width: 20rem;
   }
 }
 
-/* Beside the list only from lg: under it the same card opens in the list. */
-@media not (width >= 64rem) {
+/* Beside the list only where both fit: under that the same card opens in the list. */
+@media not (width >= 88rem) {
+  /* design-tokens-ignore(raw-breakpoint): as above */
   .su-wiz-compare-detail--desk {
     display: none;
   }
@@ -680,19 +806,11 @@
 
 /* Beside a long list the detail column rides the scroll, and scrolls in
    itself where it outgrows the screen over the action bar. */
-@media (width >= 64rem) {
+@media (width >= 88rem) {
+  /* design-tokens-ignore(raw-breakpoint): as above */
   .su-wiz-compare-detail--scroll {
     max-height: calc(100dvh - var(--space-64) - var(--space-48));
     overflow-y: auto;
-  }
-}
-
-/* L-1: at the measure the rail and step keep the band's title's edge. */
-@media (width >= 80rem) {
-  .su-wiz-body {
-    box-sizing: border-box;
-    padding-inline: calc(var(--su-shell-edge) - var(--space-16) - var(--space-4))
-      calc(var(--su-shell-edge) - var(--space-40));
   }
 }
 

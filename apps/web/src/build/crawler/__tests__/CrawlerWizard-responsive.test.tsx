@@ -24,12 +24,10 @@ async function renderBuilder() {
 }
 
 describe('CrawlerWizard — responsive wizard layout', () => {
-  test('renders the WizShell row layout (stacked on mobile, rail beside panes at lg)', async () => {
+  test('stands in the split view, its steps down the side half', async () => {
     const { container } = await renderBuilder()
-    // The rail/pane row: a column on a phone, a row from lg (`.su-wiz-body` in
-    // styles/wizard.css).
-    const shell = container.querySelector('.su-wiz-body')
-    expect(shell).toBeTruthy()
+    const steps = container.querySelector('st-campaign[halves] .su-split-page__side .su-wiz-rail')
+    expect(steps).toBeTruthy()
   })
 
   test('renders a stepper navigation rail with its four steps', async () => {

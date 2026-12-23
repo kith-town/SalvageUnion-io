@@ -129,7 +129,7 @@ export function ClassAbilityStep({
   )
 
   return (
-    <div className="su-wiz-compare-layout su-wiz-compare-layout--wide">
+    <div className="su-wiz-compare-layout su-wiz-compare-layout--under">
       <div className="su-wiz-compare-main">
         <div>
           <PickList
@@ -161,6 +161,7 @@ export function ClassAbilityStep({
               selected={pickedAbility ? getEntitySlug(pickedAbility) : undefined}
               onSelect={onSelectAbility}
               detail={abilityCard}
+              detailAt="always"
               foot={{
                 meta: { label: selectedClass.name, value: buildWizardCopy('level1OfItsCore') }
               }}
@@ -187,19 +188,11 @@ export function ClassAbilityStep({
             bodyInk="inherit"
           />
         ) : (
-          <>
-            {/* The picked ability's own rules lead the panel from lg (r4 E8:
-                under the list they sat below the fold); on a phone they open
-                under its line (`detail`). */}
-            {pickedAbility && (
-              <div className="su-wiz-compare-detail--desk">{abilityCard(pickedAbility)}</div>
-            )}
-            <ReferenceEntityCard
-              data={selectedClass as RefClass}
-              size="compact"
-              hide={{ actions: true, choices: true }}
-            />
-          </>
+          <ReferenceEntityCard
+            data={selectedClass as RefClass}
+            size="compact"
+            hide={{ actions: true, choices: true }}
+          />
         )}
       </div>
     </div>

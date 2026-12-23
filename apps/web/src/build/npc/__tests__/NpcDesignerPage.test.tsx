@@ -9,6 +9,7 @@
 
 import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { crawlerFixture } from '../../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import {
@@ -83,20 +84,58 @@ beforeEach(() => {
 })
 
 describe('Any NPC', () => {
-  test('the Denizens band, the template designer, credited to the player', async () => {
+  test('the designer names itself on the colour, the template designer, credited to the player', async () => {
     await renderPage()
-    expect(screen.getByText('Denizens · New NPC')).toBeTruthy()
     expect(screen.getByText('Design an NPC')).toBeTruthy()
-    expect(screen.getByRole('tab', { name: 'Any NPC' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Any NPC' }).getAttribute('aria-current')).toBe(
+      'true'
+    )
     expect(screen.getAllByText('Made by alxjrvs').length).toBeGreaterThan(0)
   })
 
   test('pressing the other tab asks the route to change view', async () => {
     const { onViewChange } = await renderPage()
     await act(async () => {
-      fireEvent.click(screen.getByRole('tab', { name: 'Crawler crew' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Crawler crew' }))
     })
     expect(onViewChange.mock.calls[0]?.[0]).toBe('crew')
+  })
+
+  test('a press on the other tab leaves the focus on it, on the page it opens', async () => {
+    function Page() {
+      const [view, setView] = useState<Props['view']>('any')
+      return (
+        <SyncContext.Provider value={connection('live')}>
+          <NpcDesignerPage
+            view={view}
+            crawlerId={undefined}
+            slot={undefined}
+            onViewChange={setView}
+            onCrewSelect={() => undefined}
+            onCreated={() => undefined}
+            onCancel={() => undefined}
+          />
+        </SyncContext.Provider>
+      )
+    }
+    await act(async () => {
+      render(<Page />)
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Crawler crew' }))
+    })
+    const tab = screen.getByRole('button', { name: 'Crawler crew' })
+    expect(tab.getAttribute('aria-current')).toBe('true')
+    expect(document.activeElement?.outerHTML.slice(0, 300)).toBe(tab.outerHTML.slice(0, 300))
+  })
+
+  test('the crew view names itself and keeps its tabs while the records load', async () => {
+    useUnits.setState({
+      hydrated: { pilots: true, mechs: true, crawlers: false, npcs: true, softLinks: true }
+    })
+    await renderPage({ view: 'crew' })
+    expect(screen.getByRole('heading', { level: 1, name: 'Crawler crew' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Any NPC' })).toBeTruthy()
   })
 
   test('signed out, nobody is asked who you are', async () => {
@@ -108,16 +147,15 @@ describe('Any NPC', () => {
 })
 
 describe('Crawler crew', () => {
-  test('the band names the crawler and its type, over its crew slots', async () => {
+  test('the side half names the crawler and its type, over its crew slots', async () => {
     await renderPage({ view: 'crew', crawlerId: 'c1' })
-    expect(screen.getByText('#430 Tenacity · Augmented type · Crew')).toBeTruthy()
+    expect(screen.getByText('#430 Tenacity · Augmented type')).toBeTruthy()
     expect(screen.getAllByText('Crawler crew').length).toBeGreaterThan(1)
     expect(screen.getByRole('list', { name: '#430 Tenacity crew slots' })).toBeTruthy()
   })
 
-  test('with no crawler named, the band says so plainly', async () => {
+  test('with no crawler named, the page says so plainly', async () => {
     await renderPage({ view: 'crew', crawlerId: 'gone' })
-    expect(screen.getByText('Union Crawler · Crew')).toBeTruthy()
     expect(screen.getByText(/That crawler is not one this browser holds/)).toBeTruthy()
   })
 })

@@ -8,20 +8,6 @@
 import type { CSSProperties } from 'react'
 import { capsLabel, tokens } from '../../components/index'
 
-export const PAGE = {
-  backgroundColor: tokens.themed.wkBg,
-  minHeight: '100%',
-  paddingBottom: tokens.space[48]
-} satisfies CSSProperties
-
-/** The board's `Grid` (26rem items, a 32px gap): two columns where there is room, one where not. */
-export const COLUMNS = {
-  alignItems: 'start',
-  margin: '0 auto',
-  maxWidth: '80rem',
-  padding: `${tokens.space[24]} ${tokens.space[16]} 0`
-} satisfies CSSProperties
-
 export const COLUMN = {
   display: 'flex',
   flexDirection: 'column',
@@ -36,16 +22,6 @@ export const CAPS = {
 } satisfies CSSProperties
 /** The caps label those regions wear (`capsLabel`). */
 export const CAPS_LABEL = capsLabel({ size: 'badge' })
-
-/** The eyebrow's caps, a step up the ladder and snug as the label. */
-export const EYEBROW_LABEL = capsLabel({ size: 'caption', tracking: 'snug' })
-
-/** The band's eyebrow on a chapter colour that carries paper text. */
-export const EYEBROW = {
-  ...CAPS,
-  color: tokens.color.paper,
-  fontSize: tokens.fontSize.caption
-} satisfies CSSProperties
 
 /** The pencil look of a field the player writes (ruleset §1, the edit field). */
 export const PENCIL = { borderStyle: 'dashed' } satisfies CSSProperties
@@ -99,9 +75,3 @@ export const FIELD_ROW = {
   display: 'flex',
   gap: tokens.space[8]
 } satisfies CSSProperties
-
-/**
- * The breakpoint the NPC designer's two columns start at (`styles/npc.css`).
- * Below it the crew slot form opens in a full-height modal (§5).
- */
-export const WIDE_QUERY = tokens.widthAtLeast('md')

@@ -1,18 +1,15 @@
 // A wizard's budgets: `WizTracker` in the action bar, `WizMeter` on the step.
 
-import { slotPips } from '../../components/app'
 import { Stat } from '../../components/index'
 
 /**
- * A wizard budget in the action pill (`SCRAP | 20/20`): the `Stat` cell, its
- * value read against its cap. `pips` leads the reading with one pip a slot
- * (`slotPips`). Its value is the caller's: the tracker does no budget math.
+ * A wizard budget, in the side half or on a phone's action bar (`SCRAP | 20/20`): the `Stat` cell, its
+ * value read against its cap. Its value is the caller's: the tracker does no budget math.
  */
 export function WizTracker({
   label,
   value,
   max,
-  pips = false,
   short,
   testId
 }: {
@@ -21,18 +18,12 @@ export function WizTracker({
   short?: string
   value: number
   max: number
-  pips?: boolean
   /** The reading's test hook. */
   testId?: string
 }) {
   return (
     <span data-testid={testId}>
-      <Stat
-        label={label}
-        {...(short ? { shortLabel: short } : {})}
-        value={pips ? `${slotPips(value, max)}${value}` : value}
-        max={max}
-      />
+      <Stat label={label} {...(short ? { shortLabel: short } : {})} value={value} max={max} />
     </span>
   )
 }
