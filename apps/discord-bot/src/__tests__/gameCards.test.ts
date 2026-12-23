@@ -167,6 +167,18 @@ describe('the server derives the maxima and status', () => {
     expect(sheetCard(dead).accent).toBe(CRITICAL)
   })
 
+  test('two of one System each say their own condition', () => {
+    const card = sheetCard(
+      sheet('mechs', {
+        name: 'Mule',
+        chassisRef: 'mule',
+        systems: ['red-laser', 'red-laser'],
+        systemConditions: { 'red-laser#2': 'destroyed' }
+      })
+    )
+    expect(cardText(card).match(/~~\[Red Laser\]/g)).toHaveLength(1)
+  })
+
   test('a mech the server reports destroyed is critical and says so', () => {
     const wreck = sheet(
       'mechs',

@@ -18,6 +18,7 @@
  * each part prints its rules.
  */
 
+import { copyKeys } from 'game-domain/itemCopies'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { ComponentProps, ReactNode } from 'react'
@@ -59,7 +60,7 @@ import { useSheetTab } from '../sheet/sheetTab.model'
 import { SHEET_VITALS } from '../sheet/sheetVitals.model'
 import { Cost } from './Cost'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
-import { ITEM_COLUMNS, itemRows, stackedRows } from './itemRows'
+import { ITEM_COLUMNS, itemRows, stackedRows, USES_AT } from './itemRows'
 import { mechVitalRows } from './mechVitalRows.model'
 import { RowRules } from './RowRules'
 import { StripAbility } from './StripAbility'
@@ -75,7 +76,6 @@ const DAMAGE_AT = at('damage')
 const ACTION_AT = at('action')
 const COST_AT = at('cost')
 const SLOTS_AT = at('slots')
-const USES_AT = at('uses')
 
 /** A part that does damage is a weapon: the strip lists it, not the Systems. */
 const isWeapon = (row: LedgerRow): boolean => (row.cells[DAMAGE_AT] ?? '') !== ''
@@ -252,17 +252,29 @@ export function MechDash({
     ) : undefined
   const printing = usePrinting()
   /** A collection's lines as Read sets them, copies stacked as a pattern's page does (r7 G7). */
-  const readRows = (kind: ItemKind): LedgerRow[] => stackedRows(rowsOf(kind), slugsOf(kind))
+  const readRows = (kind: ItemKind): LedgerRow[] => stackedRows(rowsOf(kind), mech, kind)
   const slugsOf = (kind: ItemKind) => (kind === 'system' ? mech.systems : mech.modules)
-  const rowsOf = (kind: ItemKind): LedgerRow[] => itemRows(mech, kind, true, spendEP)
+  /** Read steps a part's condition from its line; paper hides buttons, so there it prints as its stamp. */
+  const rowsOf = (kind: ItemKind): LedgerRow[] =>
+    itemRows(
+      mech,
+      kind,
+      true,
+      spendEP,
+      live && !edit && !printing
+        ? itemKey => runWrite(() => actions.cycleItemCondition(kind, itemKey))
+        : undefined
+    )
   /** A collection's rows; in Edit each item's controls close its line. */
   const loadoutRows = (kind: ItemKind): LedgerRow[] => {
     if (!edit) return readRows(kind)
     const rows = rowsOf(kind)
     const slugs = slugsOf(kind)
+    const itemKeys = copyKeys(slugs)
     const held = (kind === 'system' ? mech.systemConditions : mech.moduleConditions) ?? {}
     return rows.map((row, index) => {
       const slug = slugs[index] ?? ''
+      const itemKey = itemKeys[index] ?? slug
       return {
         ...row,
         stamp: undefined,
@@ -272,14 +284,14 @@ export function MechDash({
           <MechItemControls
             slug={slug}
             entity={kind === 'system' ? resolveSystem(slug) : resolveModule(slug)}
-            condition={held[slug] ?? 'intact'}
-            usesRemaining={mech.itemUses?.[slug]}
+            condition={held[itemKey] ?? 'intact'}
+            usesRemaining={mech.itemUses?.[itemKey]}
             scrapPool={model.scrapPool}
             scrapPoolLocked={cargo.crawlerLocked}
-            onStatusCycle={() => runWrite(() => actions.cycleItemCondition(kind, slug))}
-            onUsesChange={next => runWrite(() => actions.setItemUses(slug, next))}
+            onStatusCycle={() => runWrite(() => actions.cycleItemCondition(kind, itemKey))}
+            onUsesChange={next => runWrite(() => actions.setItemUses(itemKey, next))}
             onRepair={(deductTl, cost) =>
-              runWrite(() => actions.repairItem(kind, slug, deductTl, cost))
+              runWrite(() => actions.repairItem(kind, itemKey, deductTl, cost))
             }
             choices={{ mechId: mech.id, seed: mech.itemChoices?.[slug], store }}
             onRemove={() => actions.removeItem(kind, index)}
@@ -415,7 +427,7 @@ export function MechDash({
               rows: lots.map(lot => ({
                 id: lot.id,
                 name: lot.name,
-                meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag cat={lot.cat} />,
+                meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag lot={lot} />,
                 controls: edit ? (
                   <CargoLotControls
                     lot={lot}

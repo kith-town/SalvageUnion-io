@@ -1,4 +1,5 @@
 import { ENTITY_KINDS } from 'game-domain/entityKinds'
+import { DOWNTIME_CLAIMS } from 'game-domain/ops/downtimeStep'
 import { EntityRefSchema } from 'game-domain/schemas/entity'
 import { CrewSlotSchema, SoftLinkSchema } from 'game-domain/schemas/softLink'
 import { z } from 'salvageunion-reference/zod'
@@ -102,7 +103,10 @@ const DOWNTIME_ACTS = {
   'downtime.advance': PLACE.extend({ auto: z.boolean().optional() }),
   'downtime.setStep': PLACE.extend({ stepIndex: z.number() }),
   'downtime.end': PLACE,
-  'downtime.claim': PLACE.extend({ claim: z.enum(['upkeep', 'nanites']), op: OpInputSchema }),
+  'downtime.claim': PLACE.extend({
+    claim: z.enum(DOWNTIME_CLAIMS),
+    op: OpInputSchema
+  }),
   /** Tally Salvage: a pilot's carried Scrap into the crawler (r6 D1); the room builds the patches. */
   'downtime.moveScrap': z.object({
     pilotId: z.string(),

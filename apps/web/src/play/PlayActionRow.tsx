@@ -46,7 +46,7 @@ import { beatTrack } from './moment.model'
 import { PlayMoment } from './PlayMoment'
 import { PlayResolveSteps } from './PlayResolveSteps'
 import type { ListEntry } from './playActions.model'
-import { NEED_TEXT, sharedCondition } from './playActions.model'
+import { NEED_TEXT } from './playActions.model'
 import { ROLL_BUTTON } from './useFindKey'
 import { usePlayWide } from './usePlayWide'
 
@@ -306,7 +306,7 @@ export function PlayActionRow({
           ? { state: <NeedChip need={NEED_TEXT[entry.need ?? 'boarded']} /> }
           : done
             ? { state: <Stat size="mini" label={playCopy('actionDone')} /> }
-            : lockChip(locked ?? sharedCondition(entry.action)))}
+            : lockChip(locked))}
         {...(wide && control ? { controls: control } : {})}
         // Open, the Mini prints the whole effect (its model's prose), then
         // the steps; closed, the short line alone.

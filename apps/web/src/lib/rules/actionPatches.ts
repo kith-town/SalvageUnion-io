@@ -363,14 +363,15 @@ export function pilotActivationPatch(args: { apCost: number; currentAP: number }
  * `mechSheetActions.model.ts`) writes, so Play and the sheet can't drift.
  */
 export function activationPatch(args: {
-  slug: string
+  /** The item's key in the Uses map (`copyKeys`). */
+  itemKey: string
   economy: MechItemEconomy
   currentEP: number
   currentHeat: number
   heatCap: number
   prevUses: Record<string, number> | undefined
 }): Partial<Mech> {
-  const { slug, economy, currentEP, currentHeat, heatCap, prevUses } = args
+  const { itemKey, economy, currentEP, currentHeat, heatCap, prevUses } = args
   const patch: Partial<Mech> = {}
   if (economy.epCost > 0) {
     patch.currentEP = Math.max(0, currentEP - economy.epCost)
@@ -380,8 +381,8 @@ export function activationPatch(args: {
   }
   if (economy.maxUses > 0) {
     const prev = prevUses ?? {}
-    const remaining = Math.min(prev[slug] ?? economy.maxUses, economy.maxUses)
-    patch.itemUses = { ...prev, [slug]: Math.max(0, remaining - 1) }
+    const remaining = Math.min(prev[itemKey] ?? economy.maxUses, economy.maxUses)
+    patch.itemUses = { ...prev, [itemKey]: Math.max(0, remaining - 1) }
   }
   return patch
 }

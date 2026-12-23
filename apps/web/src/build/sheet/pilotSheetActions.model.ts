@@ -18,8 +18,9 @@ import type { UnitsStore } from '../../replica/units'
  *   This is the default and what almost every handler wants.
  * - `writeAwait(fields, meta?)` — returns the promise, so a handler can
  *   sequence something AFTER the write lands (the destroyed-undo toast has to
- *   know the write happened before it offers the undo). Only
- *   `handleEquipmentConditionChange` uses it, and its callers run it through
+ *   know the write happened before it offers the undo), or build the next
+ *   write on it (`writeInTurn`: the Used marks, the injuries, the equipment).
+ *   `handleEquipmentConditionChange`'s callers run it through
  *   `runWrite`, so a refusal is said and the undo toast is never offered for a
  *   change that did not persist.
  *
@@ -30,6 +31,7 @@ import type { UnitsStore } from '../../replica/units'
 
 import type { ItemCondition } from 'game-domain/schemas/itemCondition'
 import type { GenericInventoryEntry, Pilot } from 'game-domain/schemas/pilot'
+import { useEffect, useRef } from 'react'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import type { SoftWarning } from 'salvageunion-reference/rules'
 import { enrichPilotSnapshot, pilotMaxAP, resolvePoolStart } from 'salvageunion-reference/rules'
@@ -39,11 +41,14 @@ import { inPartnerTurn } from '../../lib/partnerTurn'
 import { pilotActivationPatch } from '../../lib/rules/actionPatches'
 import { inClosedTree } from '../../lib/rules/classTrees'
 import { copyCondition, withCopyCondition } from '../../lib/rules/equipmentCopies'
+import type { Injury } from '../../lib/rules/injuries'
+import { withoutInjury } from '../../lib/rules/injuries'
 import { isPartnerEquipment, pilotPartnerSeeds, syncPartners } from '../../lib/rules/partnerGrants'
 import { resolveEquipment } from '../../lib/rules/pilotInventory'
 import { pilotRuleBreaks, ruleBreaksMade } from '../../lib/rules/ruleBreaks'
 import { abilityTrainingCost } from '../../lib/rules/training'
-import { runWrite } from '../../lib/runWrite'
+import { landed, runWrite } from '../../lib/runWrite'
+import { pilotTurn, writeInTurn } from '../../lib/writeInTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { libRulesCopy } from '../../messages/lib-rules'
 import { LIVE_SHEET_MANUAL, LIVE_SHEET_OVERRIDE } from '../../replica/provenance'
@@ -55,6 +60,12 @@ import { buildBreakToast, overLine, ruleBreakToast } from './ruleBreakToast.mode
 import type { SheetPatch } from './sheetViewProps.model'
 import type { UsedTraitKey } from './UsedChip'
 import { undoToast } from './undoToast.model'
+
+/** The injuries (`<pilot id>:<severity>:<note>:<twin>`) whose × was pressed and not yet answered. */
+const healing = new Set<string>()
+
+/** The equipment (`<pilot id>:<slug>`) being taken off and not yet answered. */
+const unequipping = new Set<string>()
 
 type PilotSheetActionsOptions = {
   pilot: Pilot
@@ -73,6 +84,9 @@ export type PilotSheetActions = {
   overridePilotMax: (fields: Partial<Pilot>) => void
   toggleUsed: (key: UsedTraitKey, next: boolean) => void
   handleConditionsChange: (next: string[]) => void
+  addInjury: (injury: Injury) => void
+  /** Heal one injury; `twin` says which chip of those that read the same was pressed. */
+  removeInjury: (injury: Injury, twin: number) => void
   toggleAbility: (slug: string) => void
   /** Add an ability and pay its Training Points in the one write. */
   trainAbility: (slug: string) => void
@@ -113,6 +127,15 @@ export function usePilotSheetActions({
     store
   })
 
+  /** Whether the sheet is still open, for what a queued write would say. */
+  const onScreen = useRef(true)
+  useEffect(() => {
+    onScreen.current = true
+    return () => {
+      onScreen.current = false
+    }
+  }, [])
+
   /** Freshest pilot record from the store, falling back to the render prop. */
   function freshPilot(): Pilot {
     return freshEntity(storeState, 'pilot', pilot)
@@ -146,9 +169,13 @@ export function usePilotSheetActions({
    * says so as it does (R71).
    */
   function write(fields: Partial<Pilot>, meta: ChangeMeta = LIVE_SHEET_MANUAL): void {
-    if ('equipment' in fields || 'genericInventory' in fields)
-      ruleBreakToast(pilot.id, slotsBroken(fields))
+    if ('equipment' in fields || 'genericInventory' in fields) sayRuleBreaks(fields)
     runWrite(() => send(fields, meta))
+  }
+
+  /** Say what an inventory write takes over its slots. */
+  function sayRuleBreaks(fields: Partial<Pilot>): void {
+    ruleBreakToast(pilot.id, slotsBroken(fields))
   }
 
   /** The one awaited write on this sheet — see the header note. */
@@ -165,20 +192,23 @@ export function usePilotSheetActions({
    * Answers whether it broke a rule: then its line carries the Undo, which
    * writes the patch's fields back as they were.
    */
-  function saveBuildEdit(fields: Partial<Pilot>, extra: SoftWarning[] = []): boolean {
+  function saveBuildEdit(
+    fields: Partial<Pilot>,
+    extra: SoftWarning[] = []
+  ): Promise<boolean> | null {
     const before: Partial<Pilot> = freshPilot()
     const broken = [
       ...[...extra, ...softWarnings.preview(fields)].map(warning => warning.message),
       // An ability can bring gear that takes slots (Auto-Turret).
       ...slotsBroken(fields).map(overLine)
     ]
-    runWrite(() => send(fields, LIVE_SHEET_MANUAL))
-    if (broken.length === 0) return false
+    const saved = landed(() => send(fields, LIVE_SHEET_MANUAL))
+    if (broken.length === 0) return saved
     const prior = Object.fromEntries(
       Object.keys(fields).map(key => [key, before[key as keyof Pilot]])
     )
     buildBreakToast(pilot.id, broken, () => write(prior))
-    return true
+    return null
   }
 
   /**
@@ -210,13 +240,35 @@ export function usePilotSheetActions({
 
   /** Toggle one of the once-per-Downtime used flags. */
   function toggleUsed(key: UsedTraitKey, next: boolean) {
-    const prev = freshPilot().usedToggles ?? {}
-    write({ usedToggles: { ...prev, [key]: next } })
+    runWrite(() =>
+      writeInTurn(pilotTurn(pilot.id), () =>
+        writeAwait({ usedToggles: { ...(freshPilot().usedToggles ?? {}), [key]: next } })
+      )
+    )
   }
 
   /** Persist the full conditions list (flat string set, no partial merge). */
   function handleConditionsChange(next: string[]) {
     write({ conditions: next })
+  }
+
+  /** Take an injury, or heal one: Max HP follows (Core Book p.241). */
+  function changeInjuries(next: (from: Injury[]) => Injury[]): Promise<unknown> {
+    return writeInTurn(pilotTurn(pilot.id), () =>
+      writeAwait({ injuries: next(freshPilot().injuries ?? []) })
+    )
+  }
+  function addInjury(injury: Injury) {
+    runWrite(() => changeInjuries(from => [...from, injury]))
+  }
+  function removeInjury(injury: Injury, twin: number) {
+    // A second press on a chip still leaving never heals its twin.
+    const mine = `${pilot.id}:${injury.severity}:${injury.note}:${twin}`
+    if (healing.has(mine)) return
+    healing.add(mine)
+    runWrite(() =>
+      changeInjuries(from => withoutInjury(from, injury)).finally(() => healing.delete(mine))
+    )
   }
 
   // Collection add/remove (unified edit language archetype B) — always
@@ -239,7 +291,7 @@ export function usePilotSheetActions({
     const abilities = removing
       ? current.abilities.filter(a => a !== slug)
       : [...current.abilities, slug]
-    const broke = saveBuildEdit(
+    const saved = saveBuildEdit(
       {
         abilities,
         // An ability is what grants a companion, and how many: Auto-Turret
@@ -275,7 +327,7 @@ export function usePilotSheetActions({
       ]
     )
     // A clean removal offers Undo: the abilities and partners as they were.
-    if (!broke && removing) {
+    if (saved && removing) {
       // Its own Undo (r4 E3): this ability back on the sheet as it is by then.
       undoToast(
         buildSheetCopy('removedName', { name }),
@@ -292,7 +344,7 @@ export function usePilotSheetActions({
             })
           ),
         pilot.id,
-        { stack: true }
+        { stack: true, landed: saved }
       )
     }
   }
@@ -307,42 +359,49 @@ export function usePilotSheetActions({
    * card offers a bare "remove" of its own.
    */
   function toggleEquipment(slug: string) {
-    const current = freshPilot()
-    const removing = current.equipment.includes(slug)
-    const equipment = removing
-      ? current.equipment.filter(e => e !== slug)
-      : [...current.equipment, slug]
-    write({
-      equipment,
-      ...(isPartnerEquipment(slug)
-        ? {
-            partners: syncPartners(
-              current.partners,
-              pilotPartnerSeeds(equipment, current.abilities)
-            )
-          }
-        : {})
-    })
+    // What the press asked for, settled now: a second press on the same button
+    // before the first is answered asks for the same thing, not its reverse.
+    const removing = freshPilot().equipment.includes(slug)
+    const mine = `${pilot.id}:${slug}`
+    if (removing && unequipping.has(mine)) return
+    const inTurn = (next: (current: Pilot) => Partial<Pilot> | undefined) =>
+      writeInTurn(pilotTurn(pilot.id), async () => {
+        const fields = next(freshPilot())
+        if (fields === undefined) return
+        // A write that waited its turn may start after the player has left.
+        if (fields.equipment && onScreen.current) sayRuleBreaks(fields)
+        await writeAwait(fields)
+      })
+    let done: { before: Pilot; wrote: Partial<Pilot> } | undefined
+    const toggle = (current: Pilot) => {
+      if (current.equipment.includes(slug) !== removing) return undefined
+      const equipment = removing
+        ? current.equipment.filter(e => e !== slug)
+        : [...current.equipment, slug]
+      const wrote: Partial<Pilot> = {
+        equipment,
+        ...(isPartnerEquipment(slug)
+          ? {
+              partners: syncPartners(
+                current.partners,
+                pilotPartnerSeeds(equipment, current.abilities)
+              )
+            }
+          : {})
+      }
+      done = { before: current, wrote }
+      return wrote
+    }
+    if (removing) unequipping.add(mine)
+    const off = landed(() => inTurn(toggle).finally(() => unequipping.delete(mine)))
+    // Said at the press, not the write's turn, so the line leaves with the sheet.
     if (removing) {
       const name = SalvageUnionReference.Equipment.getBySlug(slug)?.name ?? slug
       undoToast(
         buildSheetCopy('removedName', { name }),
-        () =>
-          write(
-            takeBack(freshPilot(), current, {
-              equipment,
-              ...(isPartnerEquipment(slug)
-                ? {
-                    partners: syncPartners(
-                      current.partners,
-                      pilotPartnerSeeds(equipment, current.abilities)
-                    )
-                  }
-                : {})
-            })
-          ),
+        () => runWrite(() => inTurn(now => done && takeBack(now, done.before, done.wrote))),
         pilot.id,
-        { stack: true }
+        { stack: true, landed: off }
       )
     }
   }
@@ -391,7 +450,8 @@ export function usePilotSheetActions({
 
   function handleGenericInventoryChange(next: GenericInventoryEntry[]) {
     const before = freshPilot().genericInventory ?? []
-    write({ genericInventory: next })
+    sayRuleBreaks({ genericInventory: next })
+    const saved = landed(() => writeAwait({ genericInventory: next }))
     if (next.length < before.length) {
       const gone = before.find(entry => !next.some(kept => kept.id === entry.id))
       undoToast(
@@ -405,7 +465,7 @@ export function usePilotSheetActions({
             )
           ),
         pilot.id,
-        { stack: true }
+        { stack: true, landed: saved }
       )
     }
   }
@@ -415,6 +475,8 @@ export function usePilotSheetActions({
     overridePilotMax,
     toggleUsed,
     handleConditionsChange,
+    addInjury,
+    removeInjury,
     toggleAbility: slug => toggleAbility(slug),
     trainAbility: slug => toggleAbility(slug, true),
     untrainAbility: (slug, refund) => toggleAbility(slug, false, refund),

@@ -8,6 +8,7 @@ import type { Crawler, ScrapPool } from 'game-domain/schemas/crawler'
 import type { RefEntity } from 'salvageunion-reference'
 import { resolveSystemRef } from 'salvageunion-reference/rules'
 import { readReference } from '../readReference'
+import type { PoolDraw } from './crawlerEconomy'
 import { drawFromPool } from './crawlerEconomy'
 
 /** Resolve a stored crawler-system slug to its SRD entity. */
@@ -25,6 +26,8 @@ type CrawlerBayEntry = NonNullable<Crawler['crawlerBays']>[number]
 export type BayRepairPatch = {
   crawlerPatch: Pick<Crawler, 'scrapPool'>
   bayPatch: Pick<CrawlerBayEntry, 'condition'>
+  /** Which buckets paid, for an Undo to put back. */
+  draws: PoolDraw[]
 }
 
 /**
@@ -34,5 +37,9 @@ export type BayRepairPatch = {
  */
 export function bayRepairPatch(pool: ScrapPool, crawlerTl: number): BayRepairPatch {
   const drawn = drawFromPool(pool, crawlerTl, BAY_REPAIR_COST, { partial: true })
-  return { crawlerPatch: { scrapPool: drawn.pool }, bayPatch: { condition: 'intact' } }
+  return {
+    crawlerPatch: { scrapPool: drawn.pool },
+    bayPatch: { condition: 'intact' },
+    draws: drawn.draws
+  }
 }

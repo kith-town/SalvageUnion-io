@@ -19,23 +19,44 @@ import type { UnitsStore } from '../../replica/units'
  * render-time prop, so rapid sequential edits do not stomp each other.
  */
 
+import {
+  addCopy,
+  copiesOf,
+  copyKeys,
+  removeCopy,
+  restoreCopy,
+  sameCopies,
+  slugOfCopy
+} from 'game-domain/itemCopies'
+import type { CargoLot } from 'game-domain/schemas/cargoLot'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { ItemCondition } from 'game-domain/schemas/itemCondition'
 import type { Mech } from 'game-domain/schemas/mech'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { SoftWarning } from 'salvageunion-reference/rules'
+import { toast } from '../../components/index'
 import { useSoftWarnings } from '../../components/shared/useSoftWarnings'
+import { lotOfInstalled } from '../../lib/cargo/partLots'
+import { reportCargo } from '../../lib/cargo/reportCargo'
+import type { UseCargoResult } from '../../lib/cargo/useCargo'
 import { drawFromPool } from '../../lib/rules/crawlerEconomy'
 import { cycleCondition, resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import { mechRuleBreaks, ruleBreaksMade } from '../../lib/rules/ruleBreaks'
-import { runWrite } from '../../lib/runWrite'
+import { landed, runWrite } from '../../lib/runWrite'
+import { loadoutTurn, scrapTurn, writeInTurn } from '../../lib/writeInTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import { LIVE_SHEET_MANUAL, LIVE_SHEET_OVERRIDE, liveSheetFor } from '../../replica/provenance'
+import { libCargoCopy } from '../../messages/lib-cargo'
+import {
+  LIVE_SHEET_MANUAL,
+  LIVE_SHEET_OVERRIDE,
+  liveSheetFor,
+  SHEET_STORED
+} from '../../replica/provenance'
 import type { ChangeMeta, UnitsState } from '../../replica/units'
-import { takeBack } from './changeLog.model'
 import { destroyedUndoToast } from './destroyedUndoToast.model'
 import { changedFields, freshEntity } from './freshEntity.model'
-import { ruleBreakToast } from './ruleBreakToast.model'
+import { removalsOut } from './removals.model'
+import { cargoBreakToast, ruleBreakToast } from './ruleBreakToast.model'
 import type { SheetPatch } from './sheetViewProps.model'
 import { undoToast } from './undoToast.model'
 
@@ -50,6 +71,35 @@ type MechSheetActionsOptions = {
   crawler: Crawler | null
   /** The assigned pilot's abilities: one can raise the mech's Cargo Capacity (ADR-029). */
   pilotAbilities?: string[]
+  /** Where a removed part can be stored: the crawler's bay when the viewer may write it, else the hold. */
+  cargo: UseCargoResult
+}
+
+const conditionsOf = (of: Mech, kind: ItemKind) =>
+  (kind === 'system' ? of.systemConditions : of.moduleConditions) ?? {}
+
+/**
+ * Whether the part that came off `index` is on the Mech again, `left` being the
+ * Mech as the removal left it. Put back, it stands where it did, as it was; a
+ * copy added since goes on last, Intact, and is another.
+ */
+function isBack(now: Mech, left: Mech, kind: ItemKind, index: number, lot: CargoLot): boolean {
+  const slug = lot.part?.slug ?? ''
+  if (copiesOf(now, slug) <= copiesOf(left, slug)) return false
+  const [slugs, had] = kind === 'system' ? [now.systems, left.systems] : [now.modules, left.modules]
+  const addedLast = had.every((each, at) => slugs[at] === each)
+  if (!addedLast) return true
+  const keys = copyKeys(slugs)
+  return (
+    index >= had.length &&
+    slugs.some(
+      (each, at) =>
+        at >= had.length &&
+        each === slug &&
+        ((conditionsOf(now, kind)[keys[at] ?? each] ?? 'intact') !== 'intact') ===
+          (lot.part?.damaged === true)
+    )
+  )
 }
 
 export type MechSheetActions = {
@@ -59,11 +109,12 @@ export type MechSheetActions = {
   overrideMechMax: (fields: Partial<Mech>) => void
   addItem: (kind: ItemKind, slug: string) => void
   removeItem: (kind: ItemKind, index: number) => void
-  cycleItemCondition: (kind: ItemKind, slug: string) => Promise<void>
-  setItemUses: (slug: string, next: number) => Promise<void>
+  /** One installed copy's, each by its own key (`copyKeys`). */
+  cycleItemCondition: (kind: ItemKind, itemKey: string) => Promise<void>
+  setItemUses: (itemKey: string, next: number) => Promise<void>
   repairItem: (
     kind: ItemKind,
-    slug: string,
+    itemKey: string,
     payFromTl: number | null,
     cost: number
   ) => Promise<void>
@@ -84,7 +135,8 @@ export function useMechSheetActions({
   store,
   storeState,
   crawler,
-  pilotAbilities
+  pilotAbilities,
+  cargo
 }: MechSheetActionsOptions): MechSheetActions {
   // Soft warnings (ADR-021) on the one mech BUILD edit the rules
   // evaluate: system removal. Play-state writes (SP/EP/heat, conditions, item
@@ -98,6 +150,9 @@ export function useMechSheetActions({
     store
   })
   const [warningSubtitle, setWarningSubtitle] = useState<string | null>(null)
+  // The removal the dialog asks about, made on its press.
+  const confirming = useRef<(() => void) | null>(null)
+  const removals = useRef(removalsOut())
 
   /** Freshest mech from the store — rapid actions must not stomp each other. */
   function freshMech(): Mech {
@@ -107,9 +162,10 @@ export function useMechSheetActions({
   /**
    * The one fire-and-forget write on this sheet — see the header note. A write
    * that takes the loadout over its slots or the hold over its Cargo, or
-   * further over, still saves, and says so as it does (R71).
+   * further over, still saves, and says so as it does (R71). Resolves whether
+   * it landed, for what must wait on it; a refusal has said so.
    */
-  function write(fields: Partial<Mech>, meta: ChangeMeta = LIVE_SHEET_MANUAL): void {
+  function write(fields: Partial<Mech>, meta: ChangeMeta = LIVE_SHEET_MANUAL): Promise<boolean> {
     if ('systems' in fields || 'modules' in fields || 'chassisRef' in fields) {
       const before = freshMech()
       ruleBreakToast(
@@ -120,7 +176,21 @@ export function useMechSheetActions({
         )
       )
     }
-    runWrite(() => storeState.update('mech', mech.id, fields, meta))
+    return landed(() => storeState.update('mech', mech.id, fields, meta))
+  }
+
+  /**
+   * A write of the loadout, or of what is kept beside it, made in turn from the
+   * Mech as the write before it left it. Null from `make` writes nothing: the
+   * part is gone, and the player is told. Resolves whether it landed.
+   */
+  function writeParts(make: (now: Mech) => Partial<Mech> | null): Promise<boolean> {
+    return writeInTurn(loadoutTurn(mech.id), async () => {
+      const fields = make(freshMech())
+      if (fields !== null) return write(fields)
+      toast(libCargoCopy('partIsGone'))
+      return false
+    })
   }
 
   /** The one awaited write on this sheet — see the header note. */
@@ -131,10 +201,10 @@ export function useMechSheetActions({
     return storeState.update('mech', mech.id, fields, meta)
   }
 
-  /** Partial merge on this mech, reading the freshest record when needed. */
+  /** Partial merge on this mech; an updater reads the freshest record, in the loadout's turn. */
   const patchMech: SheetPatch = input => {
-    const fields = typeof input === 'function' ? input(freshMech()) : input
-    write(fields)
+    if (typeof input === 'function') void writeParts(input)
+    else void write(input)
   }
 
   // Cap overrides (ADR-022 amendment, Free Edit): a pinned maximum is stored
@@ -159,12 +229,7 @@ export function useMechSheetActions({
   // Hand-editing the loadout never clears startingPatternRef: it is where the mech
   // started, not what it is now. Free Edit: add/remove is not rule-gated (ADR-021).
   function addItem(kind: ItemKind, slug: string) {
-    const fresh = freshMech()
-    write(
-      kind === 'system'
-        ? { systems: [...fresh.systems, slug] }
-        : { modules: [...fresh.modules, slug] }
-    )
+    void writeParts(now => addCopy(now, kind, slug))
   }
 
   /**
@@ -176,84 +241,158 @@ export function useMechSheetActions({
    */
   function removeItem(kind: ItemKind, index: number) {
     const fresh = freshMech()
+    const slug = (kind === 'system' ? fresh.systems : fresh.modules)[index] ?? ''
     // A removal lands at once and offers its own Undo (r4 E3): that one item
     // back, choices and all, on the loadout as it is by then.
-    const offerUndo = (name: string | undefined, after: Partial<Mech>) =>
+    // A part still in one piece can go into store instead (Core Book p.228).
+    const lot = lotOfInstalled(fresh, kind, index)
+    const offerUndo = (name: string | undefined, after: Partial<Mech>, off: Promise<boolean>) => {
+      // The Mech as the removal left it: null where it did not land.
+      const left = off.then(landed => (landed ? freshMech() : null))
       undoToast(
         buildSheetCopy('removedName', { name: name ?? buildSheetCopy('item') }),
-        () => write(takeBack(freshMech(), fresh, after)),
+        () => void writeParts(now => restoreCopy(now, fresh, kind, index)),
         mech.id,
-        { stack: true, wrote: after }
+        {
+          stack: true,
+          // Only once it is off: put back beside a copy the room kept, it would be two.
+          landed: off,
+          // Its conditions and Uses too, so the history takes it back only while
+          // they still stand: a copy marked since has another key by then.
+          wrote: {
+            ...(kind === 'system'
+              ? { systemConditions: fresh.systemConditions }
+              : { moduleConditions: fresh.moduleConditions }),
+            itemUses: fresh.itemUses,
+            ...after
+          },
+          ...(lot
+            ? {
+                also: {
+                  label: buildSheetCopy('storeIt'),
+                  onClick: () => storePart(lot, kind, index, left)
+                }
+              }
+            : {})
+        }
       )
-    if (kind === 'module') {
-      const gone = fresh.modules[index]
-      const modules = fresh.modules.filter((_, i) => i !== index)
-      const after = { modules, ...choicesLeft(fresh, gone, modules) }
-      write(after)
-      offerUndo((gone && resolveModule(gone)?.name) || gone, after)
-      return
     }
-    const removed = fresh.systems[index]
-    const systems = fresh.systems.filter((_, i) => i !== index)
-    const patch = { systems, ...choicesLeft(fresh, removed, systems) }
-    if (softWarnings.preview(patch).length === 0) {
-      runWrite(() => softWarnings.saveAnyway())
-      offerUndo((removed && resolveSystem(removed)?.name) || removed, patch)
-      return
+    const name = (slug && (kind === 'system' ? resolveSystem : resolveModule)(slug)?.name) || slug
+    const patch = removeCopy(fresh, kind, index)
+    const remove = () => {
+      const off = removals.current(fresh, kind, index, writeParts)
+      // Its removal is out already: this press was the same copy's.
+      if (off !== null) offerUndo(name, patch, off)
     }
-    setWarningSubtitle(`Remove ${(removed && resolveSystem(removed)?.name) || removed || 'system'}`)
+    if (kind === 'module' || softWarnings.preview(patch).length === 0) return remove()
+    confirming.current = remove
+    setWarningSubtitle(`Remove ${name || 'system'}`)
   }
 
-  /** Write one item's condition (used by the cycle and the toast Undo). */
-  async function setItemCondition(kind: ItemKind, slug: string, condition: ItemCondition) {
-    const fresh = freshMech()
-    const prev = (kind === 'system' ? fresh.systemConditions : fresh.moduleConditions) ?? {}
-    const nextMap = { ...prev, [slug]: condition }
-    await writeAwait(
-      kind === 'system' ? { systemConditions: nextMap } : { moduleConditions: nextMap }
-    )
+  /**
+   * Put a part that came off into the Mech's Cargo, from where Stow sends it to
+   * the crawler's Storage Bay. A change of this sheet, after the removal: Undo
+   * takes the lot back before it mounts the part, so there is never one of each
+   * (and an Undo made first takes this offer's toast down with it). `left` is
+   * the Mech as the removal left it: a part the room kept there, or one put
+   * back since from another tab, is never stored.
+   */
+  async function storePart(
+    lot: CargoLot,
+    kind: ItemKind,
+    index: number,
+    left: Promise<Mech | null>
+  ) {
+    const was = await left
+    if (was === null) return
+    if (isBack(freshMech(), was, kind, index, lot)) {
+      toast(libCargoCopy('partIsMounted', { name: lot.name }))
+      return
+    }
+    const stored = cargo.addMechLot(lot, SHEET_STORED)
+    reportCargo(stored)
+    const result = await stored
+    if (!result.ok) return
+    toast(buildSheetCopy('storedInCargo', { name: lot.name }))
+    cargoBreakToast(mech.id, cargo.usage, result)
   }
 
-  async function cycleItemCondition(kind: ItemKind, slug: string) {
-    const fresh = freshMech()
-    const prev = (kind === 'system' ? fresh.systemConditions : fresh.moduleConditions) ?? {}
-    const prevCondition = prev[slug] ?? 'intact'
-    const next = cycleCondition(prevCondition)
-    await setItemCondition(kind, slug, next)
+  /**
+   * Write what is kept for one installed copy, in the loadout's turn. Its key
+   * names it as the sheet read at the press (`seen`): once a copy of the same
+   * part has gone on or off since, nothing is written and the player is told.
+   * Null from `make` writes nothing. Resolves whether it wrote.
+   */
+  async function markPart(
+    itemKey: string,
+    make: (now: Mech) => Partial<Mech> | null,
+    seen = freshMech()
+  ): Promise<boolean> {
+    const patch = await writeInTurn(loadoutTurn(mech.id), async () => {
+      const now = freshMech()
+      const fields = sameCopies(now, seen, itemKey) ? make(now) : null
+      if (fields !== null) await writeAwait(fields)
+      return fields
+    })
+    if (patch === null) toast(libCargoCopy('partIsGone'))
+    return patch !== null
+  }
+
+  const conditionMade = (of: Mech, kind: ItemKind, itemKey: string, condition: ItemCondition) => {
+    const next = { ...conditionsOf(of, kind), [itemKey]: condition }
+    return kind === 'system' ? { systemConditions: next } : { moduleConditions: next }
+  }
+
+  async function cycleItemCondition(kind: ItemKind, itemKey: string) {
+    let was: ItemCondition = 'intact'
+    const marked = await markPart(itemKey, now => {
+      was = conditionsOf(now, kind)[itemKey] ?? 'intact'
+      return conditionMade(now, kind, itemKey, cycleCondition(was))
+    })
     // Landing on 'destroyed' offers a one-tap Undo (mis-tap mid-combat).
-    if (next === 'destroyed') {
+    if (marked && cycleCondition(was) === 'destroyed') {
+      const slug = slugOfCopy(itemKey)
       const name = (kind === 'system' ? resolveSystem(slug) : resolveModule(slug))?.name ?? slug
+      const seen = freshMech()
       destroyedUndoToast(name, () => {
-        runWrite(() => setItemCondition(kind, slug, prevCondition))
+        const back = (now: Mech) =>
+          conditionsOf(now, kind)[itemKey] === 'destroyed'
+            ? conditionMade(now, kind, itemKey, was)
+            : null
+        runWrite(() => markPart(itemKey, back, seen))
       })
     }
   }
 
-  async function setItemUses(slug: string, next: number) {
-    const prevUses = freshMech().itemUses ?? {}
-    await writeAwait({ itemUses: { ...prevUses, [slug]: Math.max(0, next) } })
+  async function setItemUses(itemKey: string, next: number) {
+    await markPart(itemKey, now => ({
+      itemUses: { ...now.itemUses, [itemKey]: Math.max(0, next) }
+    }))
   }
 
   /**
    * Repair to Intact (half SV in Scrap — the cost is shown on the button).
    * `payFromTl` (the item's Tech Level) draws the cost from the crawler pool at
    * that Tech Level or higher; a short pool spends what it has (advisory), and
-   * null repairs without paying.
+   * null repairs without paying. A second press on one already whole pays nothing.
    */
-  async function repairItem(kind: ItemKind, slug: string, payFromTl: number | null, cost: number) {
-    const fresh = freshMech()
-    const prev = (kind === 'system' ? fresh.systemConditions : fresh.moduleConditions) ?? {}
-    const nextMap: Record<string, ItemCondition> = {
-      ...prev,
-      [slug]: 'intact'
-    }
-    await writeAwait(
-      kind === 'system' ? { systemConditions: nextMap } : { moduleConditions: nextMap }
-    )
-    if (payFromTl !== null && crawler) {
-      const freshCrawler = freshEntity(storeState, 'crawler', crawler)
-      const drawn = drawFromPool(freshCrawler.scrapPool ?? {}, payFromTl, cost, { partial: true })
-      await storeState.update('crawler', crawler.id, { scrapPool: drawn.pool }, LIVE_SHEET_MANUAL)
+  async function repairItem(
+    kind: ItemKind,
+    itemKey: string,
+    payFromTl: number | null,
+    cost: number
+  ) {
+    let whole = false
+    const marked = await markPart(itemKey, now => {
+      whole = (conditionsOf(now, kind)[itemKey] ?? 'intact') === 'intact'
+      return conditionMade(now, kind, itemKey, 'intact')
+    })
+    if (marked && !whole && payFromTl !== null && crawler) {
+      await writeInTurn(scrapTurn(crawler.id), () => {
+        const { scrapPool = {} } = freshEntity(storeState, 'crawler', crawler)
+        const { pool } = drawFromPool(scrapPool, payFromTl, cost, { partial: true })
+        return storeState.update('crawler', crawler.id, { scrapPool: pool }, LIVE_SHEET_MANUAL)
+      })
     }
   }
 
@@ -289,23 +428,10 @@ export function useMechSheetActions({
       setWarningSubtitle(null)
     },
     confirmBuildEdit: () => {
-      runWrite(() => softWarnings.saveAnyway())
+      const remove = confirming.current
+      softWarnings.fixIt()
+      remove?.()
       setWarningSubtitle(null)
     }
   }
-}
-
-/**
- * The item choices left once `slug`'s copy goes: its picks go with the last
- * copy, so re-installing it starts fresh, as the wizard's do (`madeChoices`).
- */
-function choicesLeft(
-  mech: Mech,
-  slug: string | undefined,
-  remaining: readonly string[]
-): Pick<Mech, 'itemChoices'> | Record<string, never> {
-  const choices = mech.itemChoices
-  if (!slug || !choices || !(slug in choices) || remaining.includes(slug)) return {}
-  const { [slug]: _gone, ...kept } = choices
-  return { itemChoices: kept }
 }

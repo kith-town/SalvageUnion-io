@@ -9,7 +9,7 @@
  *    Running, the option reads "Downtime · Step 3".
  *  - **Scene** ends it. At the last step it simply ends; before it, it asks
  *    first, since a new Downtime starts from the first step and its upkeep is
- *    due again (ADR-007).
+ *    due again (ADR-007); so does a Bay the Deterioration roll left to pick.
  *
  * Every option is off while writes cannot go.
  */
@@ -19,6 +19,7 @@ import type { CSSProperties } from 'react'
 import { useState } from 'react'
 import { ConfirmDialog } from '../../components/app'
 import { Segmented, SegmentedOption, tokens } from '../../components/index'
+import { playDowntimeCopy } from '../../messages/play-downtime'
 import { mediatorCopy } from '../../messages/play-mediator'
 import type { PlayDowntime } from '../situation.model'
 import { useTidyUp } from '../useTidyUp'
@@ -55,7 +56,7 @@ export function PlayGameStateSwitch({
   const [confirmEnd, setConfirmEnd] = useState(false)
   const [confirmBegin, setConfirmBegin] = useState(false)
   const tidy = useTidyUp(gameId)
-  const { running, stepIndex } = downtime.downtime
+  const { running, stepIndex, bayOwed = false } = downtime.downtime
   const count = downtimeStepCount()
   const last = (stepIndex ?? 0) >= count - 1
 
@@ -77,7 +78,7 @@ export function PlayGameStateSwitch({
           disabled={!canWrite}
           onClick={() => {
             if (!running) return
-            if (last) downtime.end()
+            if (last && !bayOwed) downtime.end()
             else setConfirmEnd(true)
           }}
         >
@@ -120,11 +121,20 @@ export function PlayGameStateSwitch({
         onOpenChange={setConfirmEnd}
         tone="danger"
         title={mediatorCopy('endDowntimeEarly')}
-        body={mediatorCopy('theTableIsOnStep', {
-          value: (stepIndex ?? 0) + 1,
-          count,
-          upkeepStepName: UPKEEP_STEP_NAME
-        })}
+        body={
+          <>
+            <span>
+              {mediatorCopy('theTableIsOnStep', {
+                value: (stepIndex ?? 0) + 1,
+                count,
+                upkeepStepName: UPKEEP_STEP_NAME
+              })}
+            </span>
+            {bayOwed && (
+              <span>{playDowntimeCopy('bayStillOwed', { upkeepStepName: UPKEEP_STEP_NAME })}</span>
+            )}
+          </>
+        }
         confirmLabel={mediatorCopy('endDowntime')}
         onConfirm={() => {
           downtime.end()

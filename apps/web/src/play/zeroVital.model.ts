@@ -23,6 +23,7 @@ import { createElement, useSyncExternalStore } from 'react'
 import { damageTableName, overloadTableOf, resolveChassisRef } from 'salvageunion-reference/rules'
 import { Button, toast } from '../components/index'
 import { playCopy } from '../messages/play'
+import { noteLoss, tableLoss, withdrawLoss } from './partLoss.model'
 import { onPlayRoll, recordPlayChange } from './playRolls.model'
 import type { Notice } from './TableNoticeStack'
 import { setScreenNotices } from './tableStripSlot.model'
@@ -47,6 +48,7 @@ export function playTablesShown(): boolean {
 
 /** Ask Play to open a roll table by its name; with `roll`, to roll it too (the player's press). */
 export function askPlayTable(name: string, roll = false): void {
+  serving = null
   for (const listener of [...listeners]) listener(name, { roll })
 }
 
@@ -60,6 +62,26 @@ const results = new Map<string, DownResult>()
 const resultWatchers = new Set<() => void>()
 /** The unit whose Critical table the strip's press rolled, while its roll is awaited. */
 let awaited: { unitId: string; table: string; toastId: string } | null = null
+
+/** The loss each Down unit's Critical roll made, until it rises: its re-roll takes that back. */
+const lost = new Map<string, number | null>()
+/**
+ * The Down unit whose card's result was pressed, until its table is rolled or
+ * opened another way: that one roll is its re-roll. Any other roll there may be
+ * for anyone (an NPC's), so it leaves the unit's result and loss as they are.
+ */
+let serving: { unitId: string; table: string } | null = null
+
+/** Open a Down unit's result in its table, to read or to roll again for it. */
+export function openDownResult(unitId: string, { table }: DownResult): void {
+  askPlayTable(table)
+  serving = { unitId, table }
+}
+
+/** A table chosen from the Tables section's lists is opened for no unit in particular. */
+export function tablePicked(): void {
+  serving = null
+}
 
 /** The viewer's own Down units on the strip, each until its Critical roll lands (r7 A1). */
 const downs = new Map<string, Notice & { table: string }>()
@@ -94,12 +116,34 @@ function rowName(outcome: string | undefined): string | null {
 
 onPlayRoll(roll => {
   if (roll.rolls.length === 0) return
-  // Its roll made, from the strip or the Tables section: the strip has said its piece (r7 A1).
-  for (const [unitId, notice] of downs) if (notice.table === roll.tableName) clearDue(unitId)
-  if (awaited === null || roll.tableName !== awaited.table) return
+  const waiting = [...downs].filter(([, notice]) => notice.table === roll.tableName)
+  const pressed = awaited?.table === roll.tableName ? awaited.unitId : undefined
+  // Rolled again from the card of a unit still Down.
+  const again =
+    pressed === undefined && serving?.table === roll.tableName && lost.has(serving.unitId)
+      ? serving.unitId
+      : undefined
+  // Else what it destroys is the unit's whose press rolled it, or the only one waiting's.
+  const rolledFor =
+    again === undefined
+      ? (pressed ?? (waiting.length === 1 ? waiting[0]?.[0] : undefined))
+      : undefined
+  // A re-roll replaces the roll: what that one destroyed is not lost as well.
+  const before = again === undefined ? null : lost.get(again)
+  if (before) withdrawLoss(before)
+  const unitId = rolledFor ?? again
+  if (unitId !== undefined) {
+    lost.set(unitId, noteLoss(unitId, tableLoss(roll.tableName, roll.rolls[0])))
+  }
+  if (again !== undefined) serving = null
+  // With more than one waiting, a roll made for none of them leaves each its button.
+  if (rolledFor !== undefined) clearDue(rolledFor)
   const name = rowName(roll.outcome)
   const text = [roll.tableName, roll.rolls.join(', '), ...(name === null ? [] : [name])]
-  keepResult(awaited.unitId, { table: awaited.table, text: text.join(' · ') })
+  const result = { table: roll.tableName, text: text.join(' · ') }
+  if (again !== undefined) keepResult(again, result)
+  if (awaited === null || roll.tableName !== awaited.table) return
+  keepResult(awaited.unitId, result)
   // Rolled: the marked row is the result, and the toast has said its piece.
   toast.dismiss(awaited.toastId)
   awaited = null
@@ -128,6 +172,8 @@ export function useDownResult(unitId: string | null): DownResult | null {
 /** Forget every kept result (tests). */
 export function clearDownResults(): void {
   results.clear()
+  lost.clear()
+  serving = null
   awaited = null
   downs.clear()
   showDue()
@@ -187,6 +233,7 @@ export function zeroVitalNotice(
       toast.dismiss(id)
       clearDue(at.unit.id)
       keepResult(at.unit.id, null)
+      lost.delete(at.unit.id)
     }
     return
   }
@@ -214,6 +261,8 @@ function dueNotice(
   table: string,
   roll: () => void
 ): void {
+  // The next roll on its table is its own, not a re-roll of one before it.
+  if (serving?.table === table) serving = null
   downs.set(unitId, {
     key,
     kind: 'down',

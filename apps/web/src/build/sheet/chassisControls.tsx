@@ -11,6 +11,7 @@
  *     Chassis Ability it adds (or changes, or removes).
  */
 
+import { keptWithLoadout } from 'game-domain/itemCopies'
 import type { Mech } from 'game-domain/schemas/mech'
 import { lazy, Suspense, useState } from 'react'
 import { resolveChassisRef } from 'salvageunion-reference/rules'
@@ -21,6 +22,7 @@ import { mechCopy } from '../../messages/build-mech'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { usePatterns } from '../../replica/collections'
 import { mechPatternStamp } from './bandStamps.model'
+import { swapLoadout } from './loadoutSwap.model'
 import type { MechSheetModel } from './mechSheet.model'
 import type { SheetPatch } from './sheetViewProps.model'
 import { undoToast } from './undoToast.model'
@@ -54,32 +56,36 @@ export function ChangeChassis({ mech, patch }: { mech: Mech; patch: SheetPatch }
             loadout={mech}
             pattern={pattern}
             onConfirm={(chassisRef, keep = false) => {
-              const before = {
-                name: mech.name,
-                chassisRef: mech.chassisRef,
-                systems: mech.systems,
-                modules: mech.modules
-              }
               const name = resolveChassisRef(chassisRef)?.name ?? chassisRef
-              // A mech still named for its chassis is named for the new one (r5 C10).
-              const renamed = namedForChassis(mech) ? { name } : {}
-              const swap = loadoutOnChassis(chassisRef, mech)
-              // Keep everything: the loadout stays whole, over the slots (r5 C10).
-              const wrote = keep
-                ? { chassisRef, ...renamed }
-                : { chassisRef, systems: swap.systems, modules: swap.modules, ...renamed }
-              patch(wrote)
-              const left = keep ? [] : droppedNames(swap.dropped)
-              undoToast(
-                keep && swap.dropped.length > 0
-                  ? mechCopy('chassisChangedKeptAll', { name })
-                  : left.length === 0
-                    ? mechCopy('chassisChanged', { name })
-                    : mechCopy('chassisChangedLeftOff', { name, names: left.join(', ') }),
-                () => patch(before),
-                mech.id,
-                { wrote }
-              )
+              let swap = loadoutOnChassis(chassisRef, mech)
+              const swapped = (now: Mech) => {
+                // A mech still named for its chassis is named for the new one (r5 C10).
+                const renamed = namedForChassis(now) ? { name } : {}
+                swap = loadoutOnChassis(chassisRef, now)
+                // Keep everything: the loadout stays whole, over the slots (r5 C10).
+                if (keep) return { chassisRef, ...renamed }
+                const { systems, modules } = swap
+                return {
+                  chassisRef,
+                  systems,
+                  modules,
+                  ...keptWithLoadout(now, swap),
+                  ...renamed
+                }
+              }
+              swapLoadout(patch, swapped, (wrote, undo) => {
+                const left = keep ? [] : droppedNames(swap.dropped)
+                undoToast(
+                  keep && swap.dropped.length > 0
+                    ? mechCopy('chassisChangedKeptAll', { name })
+                    : left.length === 0
+                      ? mechCopy('chassisChanged', { name })
+                      : mechCopy('chassisChangedLeftOff', { name, names: left.join(', ') }),
+                  undo,
+                  mech.id,
+                  { wrote }
+                )
+              })
             }}
           />
         </Suspense>

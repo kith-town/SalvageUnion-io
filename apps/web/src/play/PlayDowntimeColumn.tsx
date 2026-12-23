@@ -11,10 +11,11 @@
  * so the step box and every row stay level 1 (play.md §12).
  */
 
-import { currentDowntimeStep } from 'game-domain/rules/downtime'
-import { useEffect, useRef } from 'react'
+import { currentDowntimeStep, isUpkeepStep, UPKEEP_STEP_NAME } from 'game-domain/rules/downtime'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Slab, toast } from '../components/index'
 import { playCopy } from '../messages/play'
+import { playDowntimeCopy } from '../messages/play-downtime'
 import { PlayAwayGroup, PlayEntryList, PlayOrphanResolve } from './PlayActionsList'
 import { PlayDowntimeStep } from './PlayDowntimeStep'
 import { PlayDowntimeTrack } from './PlayDowntimeTrack'
@@ -24,9 +25,17 @@ import type { Play } from './situation.model'
 import { clearTradeRolls } from './tradeRoll.model'
 import type { PlayActions } from './usePlayActions'
 
+/** The equipment step's picker, loaded once it is asked for (the sheet route's bundle budget). */
+const PilotEquipmentChooser = lazy(() =>
+  import('../build/sheet/PilotAbilityTrainer').then(m => ({ default: m.PilotEquipmentChooser }))
+)
+
 export function PlayDowntimeColumn({ play, actions }: { play: Play; actions: PlayActions }) {
   const { steps, index: idx, step, count } = currentDowntimeStep(play.downtime.downtime.stepIndex)
   const setStep = play.downtime.setStep
+  // Held here, over the steps: the Mediator moving on never closes it mid-choice.
+  const [choosing, setChoosing] = useState(false)
+  const bayOwed = !play.downtime.locked && play.downtime.downtime.bayOwed === true
   const { onHand, away } = splitOnHand(actions.entries)
   // Walked past without applying what it previewed: skipped, never done (r4 A6).
   const skipped = skippedSteps({
@@ -73,6 +82,12 @@ export function PlayDowntimeColumn({ play, actions }: { play: Play; actions: Pla
           {playCopy('skippedSteps', { steps: stepNames(steps, skipped) })}
         </p>
       )}
+      {/* Whoever runs the Downtime picks the Bay; a Game's player is not told of it. */}
+      {bayOwed && !isUpkeepStep(idx) && (
+        <p className="su-play-act__need">
+          {playDowntimeCopy('bayStillOwed', { upkeepStepName: UPKEEP_STEP_NAME })}
+        </p>
+      )}
       {step && (
         <PlayDowntimeStep
           key={idx}
@@ -82,7 +97,17 @@ export function PlayDowntimeColumn({ play, actions }: { play: Play; actions: Pla
           stepIndex={idx}
           stepCount={count}
           steps={steps}
+          onChooseEquipment={() => setChoosing(true)}
         />
+      )}
+      {choosing && actions.pilot !== null && (
+        <Suspense fallback={null}>
+          <PilotEquipmentChooser
+            pilot={actions.pilot}
+            techLevel={actions.crawlerTechLevel}
+            onClose={() => setChoosing(false)}
+          />
+        </Suspense>
       )}
       <PlayOrphanResolve actions={actions} />
       <Slab label={playCopy('downtimeActions')} flush />

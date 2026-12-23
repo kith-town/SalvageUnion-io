@@ -4,7 +4,7 @@
  */
 
 import { beforeEach, describe, expect, test } from 'bun:test'
-import { mechFixture } from '../../../components/__tests__/fixtures'
+import { crawlerFixture, mechFixture } from '../../../components/__tests__/fixtures'
 import { resetStores } from '../../../replica/__tests__/resetStores'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import { LIVE_SHEET_MANUAL, PLAY_TXN } from '../../../replica/provenance'
@@ -72,38 +72,134 @@ describe('lastUndoableHere', () => {
 })
 
 describe('Redo in the ⋯ menu (r7 G8)', () => {
-  test('what was undone is offered by name until the sheet’s next change', async () => {
+  test.each(['update', 'transfer'] as const)(
+    'what was undone is offered by name until the sheet’s next change (%s)',
+    async how => {
+      const { act, renderHook } = await import('@testing-library/react')
+      const { useSheetUndo } = await import('../sheetUndo.model')
+      const units = useUnits.getState()
+      await units.adopt('mech', mechFixture({ id: 'm-redo', systems: ['armour-plating'] }))
+      const { result } = renderHook(() =>
+        useSheetUndo({
+          kind: 'mech',
+          id: 'm-redo',
+          gameId: null,
+          storeState: useUnits.getState(),
+          defaults: {},
+          blocked: false
+        })
+      )
+      expect(result.current.redoNext).toBeNull()
+      const added: LogChange = {
+        ...change('c-add'),
+        fields: [{ field: 'systems', before: [], after: ['armour-plating'] }]
+      }
+      await act(async () => {
+        await result.current.reverse(added, { done: 'Removed Armour Plating.' } as never)
+      })
+      expect(result.current.redoNext?.what).toBe('add Armour Plating')
+      // Another change to the sheet ends it.
+      await act(async () => {
+        const { update, transfer } = useUnits.getState()
+        const patch = { currentSP: 3 }
+        await (how === 'update'
+          ? update('mech', 'm-redo', patch, LIVE_SHEET_MANUAL)
+          : transfer({ updates: [{ type: 'mech', id: 'm-redo', patch }] }, LIVE_SHEET_MANUAL)
+        ).catch(() => {})
+      })
+      expect(result.current.redoNext).toBeNull()
+    }
+  )
+})
+
+describe('Undo of a part moved to or from the crawler', () => {
+  test('its other half made elsewhere, nothing is written: no part lost, none made twice', async () => {
     const { act, renderHook } = await import('@testing-library/react')
     const { useSheetUndo } = await import('../sheetUndo.model')
-    const units = useUnits.getState()
-    await units.adopt('mech', mechFixture({ id: 'm-redo', systems: ['armour-plating'] }))
+    await useUnits.getState().adopt('mech', mechFixture({ id: 'm-half', systems: ['red-laser'] }))
     const { result } = renderHook(() =>
       useSheetUndo({
         kind: 'mech',
-        id: 'm-redo',
+        id: 'm-half',
         gameId: null,
         storeState: useUnits.getState(),
         defaults: {},
         blocked: false
       })
     )
-    expect(result.current.redoNext).toBeNull()
-    const added: LogChange = {
-      ...change('c-add'),
-      fields: [{ field: 'systems', before: [], after: ['armour-plating'] }]
+    const fitted: LogChange = {
+      ...change('c-fit'),
+      halved: true,
+      fields: [{ field: 'systems', before: [], after: ['red-laser'] }]
     }
     await act(async () => {
-      await result.current.reverse(added, { done: 'Removed Armour Plating.' } as never)
+      await result.current.reverse(fitted, { done: 'Removed Red Laser.' } as never)
     })
-    expect(result.current.redoNext?.what).toBe('add Armour Plating')
-    // Another change to the sheet ends it.
-    await act(async () => {
-      await useUnits
-        .getState()
-        .update('mech', 'm-redo', { currentSP: 3 }, LIVE_SHEET_MANUAL)
-        .catch(() => {})
-    })
+    expect(useUnits.getState().get('mech', 'm-half')?.systems).toEqual(['red-laser'])
     expect(result.current.redoNext).toBeNull()
+  })
+})
+
+describe('a double press on a Change Log line', () => {
+  test('puts the part back once; undone again after a Redo, it goes back once more', async () => {
+    const { act, renderHook } = await import('@testing-library/react')
+    const { useSheetUndo } = await import('../sheetUndo.model')
+    await useUnits.getState().adopt('mech', mechFixture({ id: 'm-twice', systems: [] }))
+    const { result } = renderHook(() =>
+      useSheetUndo({
+        kind: 'mech',
+        id: 'm-twice',
+        gameId: null,
+        storeState: useUnits.getState(),
+        defaults: {},
+        blocked: false
+      })
+    )
+    const removed: LogChange = {
+      ...change('c-off'),
+      fields: [{ field: 'systems', before: ['red-laser'], after: [] }]
+    }
+    const systems = () => useUnits.getState().get('mech', 'm-twice')?.systems
+    const press = () => result.current.reverse(removed, { done: 'Put back Red Laser.' } as never)
+    await act(async () => void (await Promise.all([press(), press()])))
+    expect(systems()).toEqual(['red-laser'])
+    await act(async () => {
+      result.current.redoLast()
+      await new Promise(settle => setTimeout(settle, 0))
+    })
+    expect(systems()).toEqual([])
+    await act(async () => press())
+    expect(systems()).toEqual(['red-laser'])
+  })
+})
+
+describe('Undo with another write of the sheet still out', () => {
+  test('reads the list that write leaves: what it took off stays off', async () => {
+    const { act, renderHook } = await import('@testing-library/react')
+    const { useSheetUndo } = await import('../sheetUndo.model')
+    const { pilotFixture } = await import('../../../components/__tests__/fixtures')
+    const { update, adopt } = useUnits.getState()
+    await adopt('pilot', pilotFixture({ id: 'p-out', equipment: ['a', 'b'] }))
+    const { result } = renderHook(() =>
+      useSheetUndo({
+        kind: 'pilot',
+        id: 'p-out',
+        gameId: null,
+        storeState: useUnits.getState(),
+        defaults: {},
+        blocked: false
+      })
+    )
+    const added: LogChange = {
+      ...change('c-b'),
+      fields: [{ field: 'equipment', before: ['a'], after: ['a', 'b'] }]
+    }
+    await act(async () => {
+      const off = update('pilot', 'p-out', { equipment: ['b'] }, LIVE_SHEET_MANUAL)
+      await result.current.reverse(added, { done: 'Removed B.' } as never)
+      await off
+    })
+    expect(useUnits.getState().get('pilot', 'p-out')?.equipment).toEqual([])
   })
 })
 
@@ -167,6 +263,15 @@ describe('Undo of a craft (r7 D6)', () => {
     await new Promise(settle => setTimeout(settle, 0))
     expect(useUnits.getState().get('mech', 'm-craft')?.systems).toEqual(['armour-plating'])
     expect(useUnits.getState().get('crawler', 'c-craft')?.scrapPool).toEqual({ tl1: 1 })
+    // Undone again, and the crawler's Scrap moves on its own sheet: no Redo over it.
+    await act(async () => {
+      await result.current.reverse(crafted(made[1] ?? ''), { done: 'Removed.' } as never)
+      await units.update('crawler', 'c-craft', { scrapPool: { tl1: 9 } }, LIVE_SHEET_MANUAL)
+      result.current.redoLast()
+    })
+    await new Promise(settle => setTimeout(settle, 0))
+    expect(useUnits.getState().get('mech', 'm-craft')?.systems).toEqual([])
+    expect(useUnits.getState().get('crawler', 'c-craft')?.scrapPool).toEqual({ tl1: 9 })
   })
 })
 
@@ -302,5 +407,151 @@ describe('changeForMarks (r8 E1)', () => {
     expect(
       changeForMarks([heat], [{ field: 'currentHeat', to: 2 }], new Set([mine]))
     ).toBeUndefined()
+  })
+})
+
+describe('a Fit whose part is gone', () => {
+  test('is said once: the next Ctrl+Z goes on to the change before it', async () => {
+    const { act, renderHook } = await import('@testing-library/react')
+    const { useSheetUndo } = await import('../sheetUndo.model')
+    const { partLot } = await import('../../../lib/cargo/partLots')
+    const { acceptingRooms, roomAnswer, roomOps } = await import('../../../../test/roomsStub')
+    acceptingRooms()
+    const lot = partLot({ kind: 'system', slug: 'red-laser' })
+    if (lot === null) throw new Error('no Red Laser')
+    const start = mechFixture({ id: 'm-gone', systems: [], currentSP: 10, cargoLots: [lot] })
+    const before: Record<string, unknown> = { currentSP: 10, systems: [], cargoLots: [lot] }
+    roomAnswer.act = async name =>
+      name !== 'changeLog.forEntity'
+        ? undefined
+        : roomOps
+            .flatMap(({ ops }) => ops)
+            .filter(op => op.unitId === 'm-gone')
+            .reverse()
+            .flatMap(op =>
+              Object.entries(op.patch as Record<string, unknown>)
+                .filter(([field]) => field in before)
+                .map(([field, after]) => ({
+                  _id: `${op.id}:${field}`,
+                  ts: op.at,
+                  kind: op.kind,
+                  field,
+                  before: before[field],
+                  after,
+                  source: op.source,
+                  state: 'applied'
+                }))
+            )
+    try {
+      const units = useUnits.getState()
+      await units.adopt('mech', start)
+      const { result, unmount } = renderHook(() =>
+        useSheetUndo({
+          kind: 'mech',
+          id: 'm-gone',
+          gameId: null,
+          storeState: useUnits.getState(),
+          defaults: {},
+          blocked: false
+        })
+      )
+      const fit = { systems: ['red-laser'], cargoLots: [] }
+      await units.update('mech', 'm-gone', { currentSP: 6 }, LIVE_SHEET_MANUAL)
+      await units.update('mech', 'm-gone', fit, LIVE_SHEET_MANUAL)
+      // Marked Destroyed on another screen, whose change is not this tab's.
+      const sent = roomOps.length
+      const destroyed = { systemConditions: { 'red-laser': 'destroyed' as const } }
+      await units.update('mech', 'm-gone', destroyed, LIVE_SHEET_MANUAL)
+      roomOps.splice(sent)
+      const press = () => act(async () => void (await result.current.undoLast()))
+      await press()
+      expect(useUnits.getState().get('mech', 'm-gone')).toMatchObject({ ...fit, currentSP: 6 })
+      await press()
+      expect(useUnits.getState().get('mech', 'm-gone')).toMatchObject({ ...fit, currentSP: 10 })
+      unmount()
+    } finally {
+      acceptingRooms()
+    }
+  })
+})
+
+describe('Undo of a part stowed on the crawler', () => {
+  /** A Mech's Red Laser stowed on its crawler as one change, then Undo pressed after `since`. */
+  async function undoStow(
+    name: string,
+    since: (crawlerId: string) => Promise<unknown>,
+    halved?: true
+  ) {
+    const { act, renderHook } = await import('@testing-library/react')
+    const { useSheetUndo } = await import('../sheetUndo.model')
+    const { partLot } = await import('../../../lib/cargo/partLots')
+    const { acceptingRooms, roomOps } = await import('../../../../test/roomsStub')
+    acceptingRooms()
+    const lot = partLot({ kind: 'system', slug: 'red-laser' })
+    if (lot === null) throw new Error('no Red Laser')
+    const [mechId, crawlerId] = [`m-${name}`, `c-${name}`]
+    const units = useUnits.getState()
+    await units.adopt('mech', mechFixture({ id: mechId, systems: [], cargoLots: [lot] }))
+    await units.adopt('crawler', crawlerFixture({ id: crawlerId, cargoLots: [] }))
+    const updates = [
+      { type: 'mech' as const, id: mechId, patch: { cargoLots: [] } },
+      { type: 'crawler' as const, id: crawlerId, patch: { cargoLots: [lot] } }
+    ]
+    await units.transfer({ updates }, LIVE_SHEET_MANUAL)
+    const op = roomOps.flatMap(({ ops }) => ops).findLast(each => each.unitId === mechId)
+    if (op === undefined) throw new Error('nothing sent')
+    await since(crawlerId)
+    const { result, unmount } = renderHook(() =>
+      useSheetUndo({
+        kind: 'mech',
+        id: mechId,
+        gameId: null,
+        storeState: useUnits.getState(),
+        defaults: {},
+        blocked: false
+      })
+    )
+    const stow: LogChange = {
+      ...change(op.id),
+      ...(halved && { halved }),
+      fields: [{ field: 'cargoLots', before: [lot], after: [] }]
+    }
+    await act(
+      async () => void (await result.current.reverse(stow, { label: '', done: '', was: '' }))
+    )
+    unmount()
+    const lotsOf = (type: 'mech' | 'crawler', id: string) =>
+      useUnits.getState().get(type, id)?.cargoLots?.length
+    const damaged = useUnits.getState().get('mech', mechId)?.cargoLots?.[0]?.part?.damaged
+    return {
+      mech: lotsOf('mech', mechId),
+      crawler: lotsOf('crawler', crawlerId),
+      ...(damaged !== undefined && { damaged })
+    }
+  }
+
+  test('brings it back', async () => {
+    expect(await undoStow('back', async () => {})).toEqual({ mech: 1, crawler: 0 })
+  })
+
+  test('brings it back as it is there now, not as it was stowed', async () => {
+    const marked = async (id: string) => {
+      const [lot] = useUnits.getState().get('crawler', id)?.cargoLots ?? []
+      if (!lot?.part) throw new Error('no part')
+      const cargoLots = [{ ...lot, part: { ...lot.part, damaged: true as const } }]
+      await useUnits.getState().update('crawler', id, { cargoLots }, LIVE_SHEET_MANUAL)
+    }
+    expect(await undoStow('marked', marked)).toEqual({ mech: 1, crawler: 0, damaged: true })
+  })
+
+  test('is refused once it has been fitted from there: it would be two', async () => {
+    const fitted = (id: string) =>
+      useUnits.getState().update('crawler', id, { cargoLots: [] }, LIVE_SHEET_MANUAL)
+    expect(await undoStow('fitted', fitted)).toEqual({ mech: 0, crawler: 0 })
+  })
+
+  test('is refused where the crawler has been deleted, for a part both units’ halves move', async () => {
+    const deleted = (id: string) => useUnits.getState().delete('crawler', id)
+    expect(await undoStow('gone', deleted, true)).toEqual({ mech: 0, crawler: undefined })
   })
 })

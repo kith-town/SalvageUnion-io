@@ -12,6 +12,7 @@ import { reportCargo as report } from '../../lib/cargo/reportCargo'
 import type { UseCargoResult } from '../../lib/cargo/useCargo'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { CargoLotLine } from './CargoLotLine'
+import { PartLotControls } from './PartLotControls'
 import { undoToast } from './undoToast.model'
 
 /** How many to take out: fetched when a stack's Unload first asks. */
@@ -109,7 +110,8 @@ export function CargoLotItem({ lot, side, cargo, linked, readOnly, onRemove }: C
 
 /**
  * A lot's Edit controls, wherever its line is drawn (its `CargoLotLine`, a
- * Ledger's row): this side's cap-checked move, and its remove.
+ * Ledger's row): a part's Repair or Fit, this side's cap-checked move, and its
+ * remove.
  */
 export function CargoLotControls({
   lot,
@@ -147,6 +149,7 @@ export function CargoLotControls({
 
   return (
     <>
+      <PartLotControls lot={lot} side={side} cargo={cargo} linked={linked} />
       <Button
         variant="pencil"
         size="mini"

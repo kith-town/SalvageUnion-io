@@ -1,10 +1,10 @@
 import { z } from 'salvageunion-reference/zod'
 import { CargoLotSchema } from './cargoLot'
+import { ChoiceSelectionsSchema } from './choiceSelections'
 import { containerFields } from './entity'
 import { ItemConditionMapSchema } from './itemCondition'
 import { PartnerInstanceSchema } from './partner'
 import { photoFields } from './photo'
-import { ChoiceSelectionsSchema } from './pilot'
 
 /**
  * chassisRef / systems / modules store SLUG references into
@@ -126,22 +126,21 @@ export const MechSchema = z
     partners: z.array(PartnerInstanceSchema).optional(),
 
     /**
-     * Per-system condition map. Keyed by system slug.
+     * Per-system condition map. Keyed by installed copy (`itemCopies`).
      * When absent or key missing, the display layer defaults to 'intact'.
      */
     systemConditions: ItemConditionMapSchema.optional(),
 
     /**
-     * Per-module condition map. Keyed by module slug.
+     * Per-module condition map. Keyed by installed copy (`itemCopies`).
      * When absent or key missing, the display layer defaults to 'intact'.
      */
     moduleConditions: ItemConditionMapSchema.optional(),
 
     /**
      * Per-installed-item Uses (X) counters covering BOTH systems and modules
-     * (trait glossary "Uses (X)"). Keyed by the installed item's
-     * stable key — the item slug today, the loadout instance id once installed
-     * items gain instance ids. Value = uses remaining. When absent or a key is
+     * (trait glossary "Uses (X)"). Keyed by installed copy
+     * (`itemCopies`). Value = uses remaining. When absent or a key is
      * missing, the display layer falls back to the item's full Uses value.
      * All uses recharge after a week of Downtime.
      */
@@ -150,9 +149,8 @@ export const MechSchema = z
     /**
      * The options chosen on an installed System or Module that asks a choice
      * (an Automated Weapon Turret's Turret Model), as a pilot's
-     * `equipmentChoices`: keyed by the installed item's stable key (the same
-     * key as `itemUses`: the item slug today, the loadout instance id once
-     * installed items gain instance ids), then by choiceId → selected option
+     * `equipmentChoices`: keyed by the item's slug, its copies sharing one
+     * pick, then by choiceId → selected option
      * values. Optional: when absent or a key is missing, that item has no
      * selections made.
      */

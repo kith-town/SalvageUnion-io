@@ -8,10 +8,72 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { LinkedUnitLink } from '../LinkedUnitLink'
+import { usePrinting } from '../printing.model'
 import { RelatedUnits } from '../RelatedUnits'
 import { FoldEmptyRelated } from '../relatedUnitsFold.model'
 
 describe('RelatedUnits', () => {
+  test("on paper a Mech's drones print, its Pilot does not", () => {
+    render(
+      <RelatedUnits
+        editable={false}
+        companionsOnPaper
+        units={[
+          { key: 'p1', kind: 'pilot', name: 'Bonesaw', href: '/p1' },
+          { key: 'd1', kind: 'companion', name: 'Sestra Drone', href: '/d1' }
+        ]}
+      />
+    )
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'))
+    })
+    expect(screen.getAllByRole('listitem').map(li => li.textContent)).toEqual([
+      expect.stringContaining('Sestra Drone')
+    ])
+    act(() => {
+      window.dispatchEvent(new Event('afterprint'))
+    })
+  })
+
+  test('mounted by the switch to paper itself, it is drawn for paper at once', () => {
+    const slots = [
+      { key: 'mech', kind: 'mech', assign: null, createHref: '/build/new/mech' }
+    ] as const
+    const Page = () =>
+      usePrinting() ? <RelatedUnits editable={false} writes units={[]} slots={slots} /> : 'Story'
+    render(<Page />)
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'))
+    })
+    expect(screen.queryByText('Story')).toBeNull()
+    expect(screen.queryByText('Related units')).toBeNull()
+    act(() => {
+      window.dispatchEvent(new Event('afterprint'))
+    })
+    expect(screen.getByText('Story')).toBeTruthy()
+  })
+
+  test('on paper a place to fill is not drawn, nor a head with nothing under it', () => {
+    render(
+      <RelatedUnits
+        editable={false}
+        writes
+        units={[]}
+        slots={[{ key: 'mech', kind: 'mech', assign: null, createHref: '/build/new/mech' }]}
+      />
+    )
+    expect(screen.getByText('Related units')).toBeTruthy()
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'))
+    })
+    expect(screen.queryByText('Related units')).toBeNull()
+    act(() => {
+      window.dispatchEvent(new Event('afterprint'))
+    })
+    expect(screen.getByText('Related units')).toBeTruthy()
+  })
+
   test('a unit held in a Campaign wears its owner chip on its head', () => {
     render(
       <RelatedUnits

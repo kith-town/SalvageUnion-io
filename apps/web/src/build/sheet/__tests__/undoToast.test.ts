@@ -50,6 +50,21 @@ describe('undoToast', () => {
     expect(undone).toBe(1)
   })
 
+  test('Undo of an edit that did not land takes nothing back', async () => {
+    let undone = 0
+    const press = async (landed: Promise<boolean>) => {
+      undoToast('Removed Red Laser', () => undone++, 'm1', { wrote: { itemUses: {} }, landed })
+      const line = toast.getToasts().find(t => t.id === 'undo:m1') as unknown as {
+        action: { onClick: (e: unknown) => void }
+      }
+      line.action.onClick({})
+      await Bun.sleep(0)
+      return undone
+    }
+    expect(await press(Promise.resolve(false))).toBe(0)
+    expect(await press(Promise.resolve(true))).toBe(1)
+  })
+
   test("leaving a sheet takes its Undo, its number lines and its rule-break lines, and no other sheet's (r3 B3)", () => {
     const open = () =>
       toast

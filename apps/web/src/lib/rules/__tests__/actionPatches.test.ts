@@ -159,7 +159,7 @@ describe('under a Scene’s conditions (Workshop Manual p.306, False Flag p.9)',
 describe('activationPatch', () => {
   test('spends EP + Hot Heat and ticks Uses down', () => {
     const patch = activationPatch({
-      slug: 'flak-cannon',
+      itemKey: 'flak-cannon',
       economy: { epCost: 2, heat: 1, maxUses: 3 },
       currentEP: 5,
       currentHeat: 4,
@@ -173,7 +173,7 @@ describe('activationPatch', () => {
 
   test('clamps Heat to the cap and EP at 0', () => {
     const patch = activationPatch({
-      slug: 'x',
+      itemKey: 'x',
       economy: { epCost: 9, heat: 5, maxUses: 0 },
       currentEP: 2,
       currentHeat: 8,

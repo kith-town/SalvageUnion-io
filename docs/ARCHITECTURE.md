@@ -29,7 +29,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
    `/schema/*` serves the same files byte for byte, the unversioned alias; each schema's `$id` is the URL it is served at; CORS on.
 8. **discord-bot** <a id="discord-bot"></a>
    A Worker answering HTTP interactions (no gateway, no `discord.js`); conventions in [its CLAUDE.md](../apps/discord-bot/CLAUDE.md).
-   Imports `game-domain` types, values only from leaf modules (botWire, product, appAddress, entityKinds, mechConditions, pilotLabel; `noRestrictedImports`; entityKinds loads `kithtown` for share links); changes are cross-package. Lookup = embed: `discordEntryCard`.
+   Imports `game-domain` types, values only from leaf modules (botWire, product, appAddress, entityKinds, mechConditions, pilotLabel, itemCopies; `noRestrictedImports`; entityKinds loads `kithtown` for share links); changes are cross-package. Lookup = embed: `discordEntryCard`.
 9. **game-domain** <a id="game-domain"></a>
    Zod schemas, roles, link/crew/downtime rules and bot wire types for the app, the rooms and the bot; import by subpath.
    Rules: pure → reference `lib/rules`; shared → here; client → `src/lib/rules`; `check rules-home` bars a rule in a product folder.
@@ -62,7 +62,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     The app automates bookkeeping (Heat, EP / AP, uses, SP damage) but never changes a condition or destroys without the player; conditions cycle intact → damaged → destroyed by `StatusBadge`.
 19. **Live-Sheet transactions** <a id="live-sheet"></a>
     A closed list: crawler Upkeep / Upgrade / Trade / Craft, bay Repair, item repair and uses; advisory, never blocking.
-    New ones go in Play.
+    New ones go in Play (paid crawler SP: Downtime's Upkeep step).
 20. **Change Log** · ADR-022 <a id="change-log"></a>
     A unit's history is its applied ops (`transaction` / `override` / `manual`); `changeLog` keeps Game rows and moves.
     Read in `ChangeLogDrawer`; destruction waits for the player (ADR-007).

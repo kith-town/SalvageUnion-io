@@ -28,10 +28,23 @@ export function downtimeScrapOpId(run: string, pilotId: string): string {
   return `${PREFIX}${run}:${pilotId}:scrap`
 }
 
-/** What a Downtime does once to its crawler, in its own step: pay the Upkeep, process the Nanites. */
-export type DowntimeClaim = 'upkeep' | 'nanites'
+/**
+ * What a Downtime does once to its crawler: pay the Upkeep, or roll the
+ * Deterioration for not paying it (`deterioration-bay` where the roll leaves a
+ * Bay to pick, `owed-bay` once it is picked); process the Nanites; and make
+ * the Research Engineer's one craft above the crawler's Tech Level.
+ */
+export const DOWNTIME_CLAIMS = [
+  'upkeep',
+  'deterioration',
+  'deterioration-bay',
+  'owed-bay',
+  'nanites',
+  'research'
+] as const
+export type DowntimeClaim = (typeof DOWNTIME_CLAIMS)[number]
 
-/** The crawler op that pays a run's Upkeep or processes its Nanites, once per Downtime. */
+/** The crawler op that makes a run's claim, once per Downtime. */
 export function downtimeClaimOpId(run: string, claim: DowntimeClaim): string {
   return `${PREFIX}${run}:${claim}`
 }

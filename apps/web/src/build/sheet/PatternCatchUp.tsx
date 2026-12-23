@@ -19,6 +19,7 @@
  * once, with the sheet's Undo line. Damage, Heat and cargo stay.
  */
 
+import { keptWithLoadout } from 'game-domain/itemCopies'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { CSSProperties } from 'react'
 import { lazy, Suspense, useState } from 'react'
@@ -27,6 +28,7 @@ import { failureMessage } from '../../lib/connection/useServerAction'
 import { useOpenedOnce } from '../../lib/useOpenedOnce'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { PatternStamp } from './bandStamps.model'
+import { swapLoadout } from './loadoutSwap.model'
 import type { SheetPatch } from './sheetViewProps.model'
 import { undoToast } from './undoToast.model'
 
@@ -72,12 +74,16 @@ export function PatternCatchUp({
   // Behind its pattern: only the pattern's changes come in (r8 E3).
   const behind = stamp.lacksOnly === true
   const bring = () => {
-    const before = { systems: mech.systems, modules: mech.modules }
-    const wrote = { systems: [...loadout.systems], modules: [...loadout.modules] }
-    patch?.(wrote)
-    undoToast(buildSheetCopy('broughtUpToDate', names), () => patch?.(before), mech.id, {
-      wrote
-    })
+    if (patch === undefined) return
+    swapLoadout(
+      patch,
+      now => ({
+        systems: [...loadout.systems],
+        modules: [...loadout.modules],
+        ...keptWithLoadout(now, loadout)
+      }),
+      (wrote, undo) => undoToast(buildSheetCopy('broughtUpToDate', names), undo, mech.id, { wrote })
+    )
   }
   return (
     <section aria-label={buildSheetCopy('driftLabel', { name: mech.name })} style={LINE}>

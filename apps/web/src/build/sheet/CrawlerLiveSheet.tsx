@@ -130,7 +130,15 @@ export function CrawlerLiveSheet({
         { label: buildSheetCopy('payUpkeep'), dialog: 'upkeep' },
         ...(upgradeCost === null
           ? []
-          : [{ label: buildSheetCopy('fund'), dialog: 'upgrade' as const }]),
+          : [
+              {
+                // Full, the pool is spent, not funded.
+                label: buildSheetCopy(
+                  (crawler.upgradePool ?? 0) >= upgradeCost ? 'upgrade' : 'fund'
+                ),
+                dialog: 'upgrade' as const
+              }
+            ]),
         ...(trading.present ? [{ label: buildSheetCopy('trade'), dialog: 'trade' as const }] : [])
       ]
     : []

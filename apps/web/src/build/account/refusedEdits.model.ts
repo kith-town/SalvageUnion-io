@@ -3,6 +3,8 @@
  * patch Apply again writes, and its lines in the Change Log's own words.
  */
 
+import { removalMadeAgain, sameCopies, slugOfCopy } from 'game-domain/itemCopies'
+import type { Mech } from 'game-domain/schemas/mech'
 import type { PartnerInstance } from 'game-domain/schemas/partner'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
@@ -26,6 +28,7 @@ import {
 } from '../sheet/changeLog.model'
 import { resolveSheetComposition } from '../sheet/composition.model'
 import { partnerDisplayName } from '../sheet/partnerDisplay.model'
+import { isPartField } from '../sheet/partsTakenBack.model'
 import { remakeChange, WHOLE } from '../sheet/remakeChange.model'
 
 type Body = Readonly<Record<string, unknown>>
@@ -39,10 +42,43 @@ export function refusedPatch({ op, was }: RefusedEdit, now: Body): Record<string
   const { updatedAt: _stamp, ...patch } = op.patch
   for (const field of op.unset ?? []) patch[field] = undefined
   if (was === undefined) return patch
-  return remakeChange(
-    Object.entries(patch).map(([field, after]) => ({ field, before: was[field], after })),
-    now
-  )
+  const old = Object.fromEntries(Object.keys(patch).map(field => [field, was[field]]))
+  // A System or Module off moves the copies after it a key: by its place, never by the keys.
+  const off = hasLoadout(now) ? removalMadeAgain(now, old, patch) : null
+  const moved = Object.entries(patch)
+    .filter(([field]) => off === null || !isPartField(field))
+    .map(([field, after]) => ({
+      field,
+      before: old[field],
+      after: PART_MARKS.has(field) ? standingMarks(old[field], after, was, now) : after
+    }))
+  return { ...remakeChange(moved, now), ...off }
+}
+
+const hasLoadout = (body: Body): body is Body & Mech =>
+  Array.isArray(body.systems) && Array.isArray(body.modules)
+
+/** What is kept of a Mech's parts by each copy's key. */
+const PART_MARKS: ReadonlySet<string> = new Set([
+  'systemConditions',
+  'moduleConditions',
+  'itemUses'
+])
+
+/**
+ * The marks the edit left, less those on a part a copy has gone on or off since
+ * (`was`: the Mech as it stood): the key names another copy by now, or none.
+ */
+function standingMarks(before: unknown, after: unknown, was: Body, now: Body): unknown {
+  const [old, made] = [keyed(before), keyed(after)]
+  if (!hasLoadout(was) || !hasLoadout(now) || !old || !made) return after
+  const marks = { ...made }
+  for (const key of new Set([...Object.keys(old), ...Object.keys(made)])) {
+    if (sameCopies(now, was, key)) continue
+    if (key in old) marks[key] = old[key]
+    else delete marks[key]
+  }
+  return marks
 }
 
 /** Whether a value is a record or a list of them: told by what differs in it, not whole. */
@@ -70,11 +106,12 @@ const ABSENT: Record<string, string> = {
 /** A key of a record in words: the book's thing, or the field; none for a bare id. */
 function keyName(key: string): string | undefined {
   if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(key)) return undefined
-  const thing =
-    resolveSystem(key) ??
-    resolveModule(key) ??
-    resolveEquipment(key) ??
-    SalvageUnionReference.Abilities.getBySlug(key)
+  const slug = slugOfCopy(key)
+  const part = resolveSystem(slug) ?? resolveModule(slug)
+  if (part && slug !== key) {
+    return buildAccountCopy('refusedCopy', { name: part.name, copy: key.slice(slug.length + 1) })
+  }
+  const thing = part ?? resolveEquipment(key) ?? SalvageUnionReference.Abilities.getBySlug(key)
   return thing?.name ?? (/^[a-z][a-zA-Z]*$/.test(key) ? fieldLabel(key) : key)
 }
 

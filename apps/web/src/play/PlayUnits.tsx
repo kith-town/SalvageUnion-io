@@ -36,6 +36,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { lazy, Suspense } from 'react'
 import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { resolveInstalledRef } from 'salvageunion-reference/rules'
+import { CrawlerAtZero } from '../build/dash/CrawlerAtZero'
 import { heatDangerFrom } from '../components/app'
 import type { TagItem } from '../components/index'
 import {
@@ -57,6 +58,7 @@ import { changeUndoToast } from '../lib/changeUndoToast'
 import { resolveClassName } from '../lib/classRef'
 import type { ActivatableEffect } from '../lib/rules/activatableEffects'
 import { activatableEffects } from '../lib/rules/activatableEffects'
+import { injuryLines } from '../lib/rules/injuries'
 import { runWrite } from '../lib/runWrite'
 import { unitRowModel } from '../lib/units/unitModel'
 import { playCopy } from '../messages/play'
@@ -65,16 +67,16 @@ import { PLAY_TXN, PLAY_UNDO } from '../replica/provenance'
 import type { EntityForType } from '../replica/types'
 import { useUnits } from '../replica/units'
 import { rolledInjury } from './criticalInjury.model'
+import { DownResultLine } from './DownResultLine'
 import { PlayVital } from './PlayVital'
 import { usePlayRollLog } from './playRolls.model'
 import { reactorStates } from './reactorWrites.model'
 import { poolText } from './scrapPool.model'
-import { hullGauge, injuryLines, mechStats, pilotVitals } from './unitStats.model'
+import { hullGauge, mechStats, pilotVitals } from './unitStats.model'
 import type { MechRestore } from './units.model'
 import { bayChips } from './units.model'
 import { headedVital, vitalNow, vitalSettled } from './vitalWrites.model'
-import type { DownResult } from './zeroVital.model'
-import { askPlayTable, useDownResult, zeroUnit, zeroVitalNotice } from './zeroVital.model'
+import { useDownResult, zeroUnit, zeroVitalNotice } from './zeroVital.model'
 
 /** What a box says only once it is so (Shut down, an injury to apply): loaded then (r7 B2, B6). */
 const ReactorStates = lazy(() =>
@@ -82,6 +84,9 @@ const ReactorStates = lazy(() =>
 )
 const ApplyInjury = lazy(() =>
   import('./PlayUnitStates').then(({ ApplyInjury }) => ({ default: ApplyInjury }))
+)
+const PlayPilotTraits = lazy(() =>
+  import('./PlayPilotTraits').then(m => ({ default: m.PlayPilotTraits }))
 )
 
 /** The store a box writes through; the app's own unless a test hands one in. */
@@ -246,9 +251,10 @@ export function PlayPilotUnit({
         {injuries.length === 0 ? (
           <Stat label={playCopy('noInjuries')} size="mini" />
         ) : (
-          injuries.map(line => (
+          injuries.map((line, i) => (
             <Stat
-              key={line}
+              // biome-ignore lint/suspicious/noArrayIndexKey: two injuries may read the same
+              key={`${line}-${i}`}
               label={line}
               size="mini"
               state="critical"
@@ -257,12 +263,15 @@ export function PlayPilotUnit({
           ))
         )}
       </div>
-      {result === null ? null : <DownResultLine result={result} />}
+      {result === null ? null : <DownResultLine unitId={pilot.id} result={result} />}
       {live && injured ? (
         <Suspense fallback={null}>
           <ApplyInjury pilot={pilot} maxHp={hp?.max ?? 0} store={store} />
         </Suspense>
       ) : null}
+      <Suspense fallback={null}>
+        <PlayPilotTraits pilot={pilot} live={live} store={store} />
+      </Suspense>
     </TitledBox>
   )
 }
@@ -446,20 +455,9 @@ export function PlayMechUnit({
           </Segmented>
         </div>
       ) : null}
-      {result === null ? null : <DownResultLine result={result} />}
+      {result === null ? null : <DownResultLine unitId={mech.id} result={result} />}
       {place === 'parked' ? <Text variant="note">{playCopy('readOnlyUntilBoarded')}</Text> : null}
     </TitledBox>
-  )
-}
-
-/** A Down unit's Critical result, named once: a press opens its row (r6 A4). */
-function DownResultLine({ result }: { result: DownResult }) {
-  return (
-    <Text variant="note">
-      <Button variant="ghost" size="compact" onClick={() => askPlayTable(result.table)}>
-        {result.text}
-      </Button>
-    </Text>
   )
 }
 
@@ -535,6 +533,7 @@ export function PlayCrawlerUnit({
         tone="crawler"
         onChange={live ? vital('currentSP', sp.value, sp.max, playCopy('sp')) : undefined}
       />
+      <CrawlerAtZero crawler={crawler} />
       {downtime ? (
         <div style={CHIPS}>
           <Stat

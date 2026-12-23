@@ -73,23 +73,37 @@ export function moveDowntime(place: DowntimePlace, next: (running: Running) => n
   place.write({ ...running, stepIndex })
 }
 
+/** The ways a Downtime's Upkeep is settled: one of them, once (p.218). */
+const SETTLES_UPKEEP: readonly DowntimeClaim[] = ['upkeep', 'deterioration', 'deterioration-bay']
+
+const UNPAID = {
+  inStep: isUpkeepStep,
+  refusal: `Unpaid Upkeep is rolled for in the ${UPKEEP_STEP_NAME} step`
+}
+
 /** The step each claim is made in, and the words for one made outside it. */
 const CLAIM_STEP: Record<
   DowntimeClaim,
   { inStep: (stepIndex: number) => boolean; refusal: string }
 > = {
   upkeep: { inStep: isUpkeepStep, refusal: `Upkeep is paid in the ${UPKEEP_STEP_NAME} step` },
+  deterioration: UNPAID,
+  'deterioration-bay': UNPAID,
+  'owed-bay': UNPAID,
   nanites: {
     inStep: stepIndex => downtimeGuideSteps()[stepIndex]?.name === CRAFT_STEP_NAME,
     refusal: `Nanites are processed in the ${CRAFT_STEP_NAME} step`
-  }
+  },
+  // Craft · Trade is open through the whole Downtime.
+  research: { inStep: () => true, refusal: '' }
 }
 
 /**
- * Pay the Upkeep or process the Nanites: in its own step, once per Downtime.
+ * Make one of a Downtime's claims (`DowntimeClaim`): in its own step, once per Downtime.
  * `op` is the crawler's change under the run's stable id (`downtimeClaimOpId`),
  * applied with the claim in one write, so a claim never stands without its
- * Scrap; a second press applies nothing. True when this call applied it.
+ * Scrap; a second press applies nothing. True when this call applied it, or
+ * (research) when the same claim is asked again.
  */
 export function claimInStep(
   room: { store: GameStore; units: GameUnits; place: DowntimePlace },
@@ -105,18 +119,66 @@ export function claimInStep(
   if (op.id !== downtimeClaimOpId(running.runId, claim) || op.unitId !== crawler.id) {
     throw new RoomRefusal('That is not this Downtime’s crawler')
   }
-  if (running.legacyClaims.includes(claim) || store.op(op.id) !== null) return false
+  // Research's is asked again, under the time it was made at, by the tab that heard no answer.
+  const kept = store.op(op.id)
+  if (claim === 'research' && kept?.state === 'applied' && kept.at === op.at) return true
+  if (claimed(store, running, claim) || kept !== null) return false
+  // Upkeep is paid or rolled for, never both (p.218).
+  const settles = SETTLES_UPKEEP.includes(claim)
+  if (settles && SETTLES_UPKEEP.some(other => claimed(store, running, other))) return false
+  if (claim === 'owed-bay' && !claimed(store, running, 'deterioration-bay')) return false
   try {
     units.applyTo(crawler, op, author)
   } catch (error) {
-    if (error instanceof BatchRefused) throw new RoomRefusal('The crawler could not take that')
+    if (error instanceof BatchRefused)
+      throw new RoomRefusal(
+        error.result.reason === 'conflict'
+          ? 'The crawler changed a moment ago: try that again'
+          : 'The crawler could not take that'
+      )
     throw error
   }
   return true
 }
 
+/** What the running Downtime's claims come to, as its readers are told. */
+export type ClaimState = {
+  /** The Upkeep is settled: paid, or rolled for when `deteriorated`. */
+  upkeepSpent: boolean
+  deteriorated?: true
+  /** The roll left a Bay to pick (p.219), and nobody has picked it. */
+  bayOwed?: true
+  /** With one owed: the places of the Bays already Damaged when the roll was made. */
+  damagedBefore?: number[]
+  /** The Research Engineer's craft is made (p.216). */
+  researched?: true
+}
+
+export function claimState(store: GameStore, running: Running): ClaimState {
+  const made = (claim: DowntimeClaim) => claimed(store, running, claim)
+  const bay = made('deterioration-bay')
+  const deteriorated = bay || made('deterioration')
+  return {
+    upkeepSpent: deteriorated || made('upkeep'),
+    ...(deteriorated ? { deteriorated: true } : {}),
+    ...(bay && !made('owed-bay') ? { bayOwed: true, ...damagedBefore(store, running) } : {}),
+    ...(made('research') ? { researched: true } : {})
+  }
+}
+
+/** The Bays Damaged as the roll that owes one was made: its op carries them as they stood. */
+function damagedBefore(store: GameStore, running: Running): Pick<ClaimState, 'damagedBefore'> {
+  const bays = store.op(downtimeClaimOpId(running.runId, 'deterioration-bay'))?.patch.crawlerBays
+  if (!Array.isArray(bays)) return {}
+  return {
+    damagedBefore: bays.flatMap((bay: { condition?: string }, at) =>
+      bay.condition === 'damaged' ? [at] : []
+    )
+  }
+}
+
 /** Whether the running Downtime has made `claim`: its crawler op landed (or an old flag says so). */
-export function claimed(store: GameStore, running: Running, claim: DowntimeClaim): boolean {
+function claimed(store: GameStore, running: Running, claim: DowntimeClaim): boolean {
   if (running.legacyClaims.includes(claim)) return true
   return store.op(downtimeClaimOpId(running.runId, claim))?.state === 'applied'
 }

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Badge, Toggle, tokens } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import { usePrinting } from './printing.model'
 import { UsedPip } from './UsedPip'
 
 /** A pilot's traits, each called on once a Downtime. */
@@ -25,12 +26,14 @@ export function UsedChip({
   used: boolean
   onToggle?: (next: boolean) => void
 }) {
+  const printing = usePrinting()
   if (!onToggle) {
-    if (!used) return null
+    // On paper a free one is a box to mark, on a sheet read as on one's own.
+    if (!used && !printing) return null
     return (
       <Badge shape="chip" style={USED_CHIP}>
-        <UsedPip used />
-        {buildSheetCopy('used')}
+        <UsedPip used={used} />
+        {buildSheetCopy(used ? 'used' : 'use')}
       </Badge>
     )
   }

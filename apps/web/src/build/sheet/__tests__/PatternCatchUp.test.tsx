@@ -1,9 +1,10 @@
 /** The drift line (r6 E2): how the Mech differs, from its side, and the two ways to act on it. */
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { mechFixture } from '../../../components/__tests__/fixtures'
 import { toast } from '../../../components/index'
 import { PatternCatchUp } from '../PatternCatchUp'
+import type { SheetPatch } from '../sheetViewProps.model'
 
 afterEach(() => {
   cleanup()
@@ -20,8 +21,9 @@ const stamp = {
 
 describe('PatternCatchUp', () => {
   test('says how the Mech differs, and Bring back writes the pattern’s loadout at once, with Undo', async () => {
-    const patch = mock(() => {})
     const mech = mechFixture({ id: 'm-1', name: 'Digger 2', systems: ['red-laser'], modules: [] })
+    const wrote: unknown[] = []
+    const patch: SheetPatch = input => wrote.push(typeof input === 'function' ? input(mech) : input)
     render(<PatternCatchUp mech={mech} stamp={stamp} patch={patch} />)
     expect(screen.getByText('Digger has 1 System this Mech lacks: Chainsaw Arm')).toBeTruthy()
     // Not the viewer's pattern: nothing to update.
@@ -31,14 +33,14 @@ describe('PatternCatchUp', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Bring in the pattern’s changes' }))
     })
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(patch).toHaveBeenCalledWith({ systems: ['red-laser', 'chainsaw-arm'], modules: [] })
+    expect(wrote).toEqual([{ systems: ['red-laser', 'chainsaw-arm'], modules: [] }])
     const line = toast.getToasts().find(t => 'action' in t && t.action) as
       | { action: { onClick: (e: never) => void } }
       | undefined
     expect(line).toBeDefined()
     expect((line as { title?: unknown } | undefined)?.title).toBe('Digger 2 now matches Digger.')
     line?.action.onClick(undefined as never)
-    expect(patch).toHaveBeenLastCalledWith({ systems: ['red-laser'], modules: [] })
+    expect(wrote.at(-1)).toEqual({ systems: ['red-laser'], modules: [] })
   })
 
   test('a Mech behind its own pattern is never offered to write itself over it (r8 E3)', () => {

@@ -1,3 +1,4 @@
+import { slugOfCopy } from 'game-domain/itemCopies'
 import { memberName } from 'game-domain/memberName'
 import { pilotCallsign } from 'game-domain/pilotLabel'
 import { SalvageUnionReference } from 'salvageunion-reference'
@@ -25,17 +26,43 @@ export const VITALS: Readonly<Record<string, string>> = {
   currentHeat: 'Heat'
 }
 
-/** A mech's item conditions, by the sheet field that holds them (`ItemConditionMapSchema`). */
-export const CONDITIONS = {
-  systemConditions: resolveSystemRef,
-  moduleConditions: resolveModuleRef
+/**
+ * A mech's item conditions, by the sheet field that holds them
+ * (`ItemConditionMapSchema`), beside the loadout they are kept for.
+ */
+const CONDITIONS = {
+  systemConditions: { list: 'systems', resolve: resolveSystemRef },
+  moduleConditions: { list: 'modules', resolve: resolveModuleRef }
 } as const
 
 /** A system or module's new condition, in the line's words. */
-export const CONDITION_WORDS: Readonly<Record<string, string>> = {
+const CONDITION_WORDS: Readonly<Record<string, string>> = {
   intact: 'is repaired',
   damaged: 'is damaged',
   destroyed: 'is destroyed'
+}
+
+/** Each item an op damaged, destroyed or mended, in the line's words ("Red Laser is damaged"). */
+export function conditionChanges(
+  patch: Readonly<Record<string, unknown>>,
+  before: Readonly<Record<string, unknown>>
+): string[] {
+  return Object.entries(CONDITIONS).flatMap(([field, { list, resolve }]) => {
+    const next = patch[field]
+    if (next === null || typeof next !== 'object') return []
+    const was = (before[field] ?? {}) as Record<string, unknown>
+    const copies = (of: unknown, slug: string) =>
+      (Array.isArray(of) ? of : []).filter(each => each === slug).length
+    // A copy came off or went on, and those after it may have new keys: nothing was hurt or mended.
+    const moved = (slug: string) =>
+      list in patch && copies(patch[list], slug) !== copies(before[list], slug)
+    return Object.entries(next as Record<string, unknown>).flatMap(([ref, condition]) => {
+      const words = CONDITION_WORDS[String(condition)]
+      if (words === undefined || (was[ref] ?? 'intact') === condition) return []
+      if (moved(slugOfCopy(ref))) return []
+      return [`${resolve(slugOfCopy(ref))?.name ?? ref} ${words}`]
+    })
+  })
 }
 
 /** What a stored event row carries beside its line. */

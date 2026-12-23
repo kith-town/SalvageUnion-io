@@ -22,6 +22,7 @@
  */
 
 import { resolveEffectiveCrawlerLevel } from 'game-domain/crawlerLevel'
+import { sameCopies } from 'game-domain/itemCopies'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
@@ -43,6 +44,7 @@ import { itemUsesRemaining } from '../lib/rules/mechItems'
 import { partnerDerivedStats, partnerTechLevel } from '../lib/rules/partnerStats'
 import { equipmentMaxUses, resolveEquipment } from '../lib/rules/pilotInventory'
 import { runWrite } from '../lib/runWrite'
+import { loadoutTurn, writeInTurn } from '../lib/writeInTurn'
 import { playCopy } from '../messages/play'
 import { PLAY_TXN, PLAY_UNDO, playTxn } from '../replica/provenance'
 import { companionVitalNow, writeCompanion } from './companionWrites.model'
@@ -120,6 +122,9 @@ function spend(write: () => Promise<unknown>, onPaid: () => void, onRefused: () 
   }, onPaid)
 }
 
+/** Where an EP action's item keeps its Uses: its own copy's key. */
+const usesKey = (action: PlayAction): string => action.itemKey ?? action.slug
+
 /**
  * The Uses an action has left and counts from, as one activation of it in
  * `currency` would tick them; null where it counts none.
@@ -139,11 +144,13 @@ export function actionUsesLeft(
   if (max <= 0) return null
   if (action.companion) {
     const now = companionNow(units, action.companion)
-    return now ? { left: itemUsesRemaining(max, now.partner.itemUses?.[action.slug]), max } : null
+    return now
+      ? { left: itemUsesRemaining(max, now.partner.itemUses?.[usesKey(action)]), max }
+      : null
   }
   if (!units.mech) return null
   const fresh = units.store.get('mech', units.mech.id) ?? units.mech
-  return { left: itemUsesRemaining(max, fresh.itemUses?.[action.slug]), max }
+  return { left: itemUsesRemaining(max, fresh.itemUses?.[usesKey(action)]), max }
 }
 
 function payPilot(
@@ -243,7 +250,7 @@ function payCompanion(
     return onRefused()
   }
   const patch = activationPatch({
-    slug: action.slug,
+    itemKey: usesKey(action),
     economy,
     currentEP: before,
     currentHeat: heat,
@@ -268,7 +275,8 @@ function payCompanion(
     maxUses: economy.maxUses,
     write: fields => {
       const fresh = companionNow(units, companion)
-      return write(fields(fresh?.partner.itemUses))
+      const moved = fresh !== null && !sameCopies(fresh.partner, now.partner, usesKey(action))
+      return write(fields(moved ? null : fresh?.partner.itemUses))
     }
   })
 }
@@ -301,9 +309,9 @@ function activationUndo({
   patch: Partial<Mech>
   before: ActivationBefore
   maxUses: number
-  /** Writes the fields made from the unit's Uses as they are now. */
+  /** Writes the fields made from the unit's Uses as they are now; null once the item's copies have moved. */
   write: (
-    fields: (usesNow: Record<string, number> | undefined) => Partial<Mech>
+    fields: (usesNow: Record<string, number> | null | undefined) => Partial<Mech>
   ) => Promise<unknown>
 }) {
   const changes: UndoChange[] = []
@@ -321,12 +329,12 @@ function activationUndo({
       from: before.currentHeat,
       to: patch.currentHeat
     })
-  const usesTo = patch.itemUses?.[action.slug]
+  const usesTo = patch.itemUses?.[usesKey(action)]
   if (typeof usesTo === 'number')
     changes.push({
       key: 'itemUses',
       label: `${prefix}${playCopy('uses')}`,
-      from: Math.min(before.itemUses?.[action.slug] ?? maxUses, maxUses),
+      from: Math.min(before.itemUses?.[usesKey(action)] ?? maxUses, maxUses),
       to: usesTo
     })
   if (changes.length === 0) return
@@ -340,8 +348,8 @@ function activationUndo({
           const fields: Partial<Mech> = {}
           if (start.currentEP !== undefined) fields.currentEP = start.currentEP
           if (start.currentHeat !== undefined) fields.currentHeat = start.currentHeat
-          if (start.itemUses !== undefined)
-            fields.itemUses = { ...usesNow, [action.slug]: start.itemUses }
+          if (start.itemUses !== undefined && usesNow !== null)
+            fields.itemUses = { ...usesNow, [usesKey(action)]: start.itemUses }
           return fields
         })
       )
@@ -360,37 +368,47 @@ function payMech(
   const chassis = resolveChassisRef(mech.chassisRef)
   const fresh = store.get('mech', mech.id) ?? mech
   // Unrecorded EP means a mech that has never spent any: full, not empty.
-  const before = resolvePoolStart(fresh.currentEP, mechMaxEP(fresh, chassis))
-  const patch = activationPatch({
-    slug: action.slug,
-    economy,
-    currentEP: before,
-    currentHeat: resolveGauge(fresh.currentHeat),
-    heatCap: mechMaxHeat(fresh, chassis),
-    prevUses: fresh.itemUses
+  const readsOf = (now: Mech): ActivationBefore => ({
+    currentEP: resolvePoolStart(now.currentEP, mechMaxEP(now, chassis)),
+    currentHeat: resolveGauge(now.currentHeat),
+    itemUses: now.itemUses
   })
-  if (Object.keys(patch).length === 0) {
+  const spentOff = (now: Mech) => {
+    const { itemUses: prevUses, ...reads } = readsOf(now)
+    const heatCap = mechMaxHeat(now, chassis)
+    return activationPatch({ itemKey: usesKey(action), economy, ...reads, heatCap, prevUses })
+  }
+  if (Object.keys(spentOff(fresh)).length === 0) {
     onPaid()
     return
   }
-  spend(() => store.update('mech', mech.id, patch, playTxn(action.name)), onPaid, onRefused)
-  activationUndo({
-    id: `mech:${mech.id}:activation`,
-    prefix: '',
-    action,
-    patch,
-    before: {
-      currentEP: before,
-      currentHeat: resolveGauge(fresh.currentHeat),
-      itemUses: fresh.itemUses
-    },
-    maxUses: economy.maxUses,
-    write: fields =>
-      store.update(
-        'mech',
-        mech.id,
-        fields(store.get('mech', mech.id)?.itemUses ?? fresh.itemUses),
-        PLAY_UNDO
-      )
-  })
+  // The Uses are kept by each copy's key: written in the loadout's turn, which moves them.
+  const inTurn = (write: (now: Mech, stands: boolean) => Promise<unknown>) =>
+    writeInTurn(loadoutTurn(mech.id), async () => {
+      const now = store.get('mech', mech.id) ?? fresh
+      return write(now, sameCopies(now, fresh, usesKey(action)))
+    })
+  const pay = () =>
+    inTurn((now, stands) => {
+      const { itemUses, ...rest } = spentOff(now)
+      const patch = stands && itemUses !== undefined ? { ...rest, itemUses } : rest
+      const written = store.update('mech', mech.id, patch, playTxn(action.name))
+      // Said as it is paid, from what it was paid off: a press before it may have moved the numbers.
+      sayWithUndo(patch, readsOf(now))
+      return written
+    })
+  const sayWithUndo = (patch: Partial<Mech>, before: ActivationBefore) =>
+    activationUndo({
+      id: `mech:${mech.id}:activation`,
+      prefix: '',
+      action,
+      patch,
+      before,
+      maxUses: economy.maxUses,
+      write: fields =>
+        inTurn((now, stands) =>
+          store.update('mech', mech.id, fields(stands ? now.itemUses : null), PLAY_UNDO)
+        )
+    })
+  spend(pay, onPaid, onRefused)
 }

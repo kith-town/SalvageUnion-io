@@ -1150,9 +1150,10 @@
                       "!game-domain/entityKinds",
                       "!game-domain/mechConditions",
                       "!game-domain/pilotLabel",
+                      "!game-domain/itemCopies",
                       "!game-domain/schemas/**"
                     ],
-                    "message": "The bot imports values only from game-domain's leaf modules (botWire, product, appAddress, entityKinds, mechConditions, pilotLabel); anything else would load Zod and the schemas at Worker startup (docs/ARCHITECTURE.md#discord-bot)."
+                    "message": "The bot imports values only from game-domain's leaf modules (botWire, product, appAddress, entityKinds, mechConditions, pilotLabel, itemCopies); anything else would load Zod and the schemas at Worker startup (docs/ARCHITECTURE.md#discord-bot)."
                   },
                   {
                     "group": ["game-domain/schemas/**"],

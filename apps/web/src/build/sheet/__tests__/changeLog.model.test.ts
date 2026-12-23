@@ -61,6 +61,26 @@ describe('logChanges', () => {
     expect(log.flat().join()).not.toContain('engineer')
   })
 
+  test('names an injury taken and one healed, never the stored record', () => {
+    const arm = { severity: 'major', note: 'broken arm' }
+    const taken = row({ _id: 'i:injuries', field: 'injuries', before: null, after: [arm] })
+    expect(texts([taken])).toEqual([['Added Major Injury: broken arm']])
+    const healed = row({
+      _id: 'j:injuries',
+      field: 'injuries',
+      before: [arm, { severity: 'minor', note: '' }],
+      after: [arm]
+    })
+    expect(texts([healed])).toEqual([['Removed Minor Injury']])
+  })
+
+  test('names the re-roll marks used and ready again', () => {
+    const marks = (before: unknown, after: unknown) =>
+      texts([row({ _id: 'm:usedToggles', field: 'usedToggles', before, after })])
+    expect(marks(null, { motto: true })).toEqual([['Used Motto']])
+    expect(marks({ motto: true, keepsake: true }, {})).toEqual([['Motto, Keepsake ready again']])
+  })
+
   test('counts repeats: one of two taken off is one removed', () => {
     expect(
       texts([
@@ -397,6 +417,110 @@ describe('takeBack: a removal put back on the sheet as it is now (r4 E3)', () =>
   })
 })
 
+describe('a change a later one stands on waits for it', () => {
+  const removal = [
+    row({ _id: 'op2:systems', field: 'systems', before: ['a', 'a', 'a'], after: ['a', 'a'] }),
+    row({
+      _id: 'op2:systemConditions',
+      field: 'systemConditions',
+      before: { 'a#2': 'damaged', 'a#3': 'destroyed' },
+      after: { a: 'damaged', 'a#2': 'destroyed' }
+    })
+  ]
+  const mark = row({
+    _id: 'op1:systemConditions',
+    field: 'systemConditions',
+    before: undefined,
+    after: { 'a#2': 'damaged' }
+  })
+  const offered = (rows: EntityLogRow[]) =>
+    logChanges(rows)
+      .filter(reversible)
+      .map(change => change.id)
+
+  test('a mark on one copy, once another came off: the key names another copy by now', () => {
+    expect(offered([...removal, mark])).toEqual(['op2'])
+    const undone = row({ _id: 'op3:systems', field: 'systems', source: 'live-sheet-undo:op2' })
+    expect(offered([undone, ...removal, mark])).toEqual(['op1'])
+  })
+
+  test('a part fitted from the crawler’s bay says half of it is elsewhere', () => {
+    const fit = row({
+      _id: 'op7:systems',
+      field: 'systems',
+      before: [],
+      after: ['red-laser'],
+      source: 'live-sheet-fitted'
+    })
+    expect(logChanges([fit], {})[0]?.halved).toBe(true)
+  })
+
+  test('a removal, once its part was stored: never one of each', () => {
+    const store = row({
+      _id: 'op3:cargoLots',
+      field: 'cargoLots',
+      before: [],
+      after: [{ id: 'lot', part: { kind: 'system', slug: 'red-laser', damaged: true } }],
+      source: 'live-sheet-stored'
+    })
+    const off = row({
+      _id: 'op2:systems',
+      field: 'systems',
+      before: ['red-laser', 'red-laser'],
+      after: ['red-laser']
+    })
+    const mended = row({
+      _id: 'op2:systemConditions',
+      field: 'systemConditions',
+      before: { 'red-laser': 'damaged' },
+      after: {}
+    })
+    expect(offered([store, off, mended])).toEqual(['op3'])
+    // One loaded from the crawler is no removal's.
+    expect(offered([{ ...store, source: 'live-sheet' }, off, mended])).toEqual(['op3', 'op2'])
+  })
+})
+
+describe('a removed part put back after the copies moved a key', () => {
+  const was = {
+    systems: ['a', 'a', 'a'],
+    modules: [],
+    systemConditions: { a: 'damaged', 'a#2': 'destroyed' },
+    itemUses: { 'a#3': 1 }
+  }
+  const after = {
+    systems: ['a', 'a'],
+    systemConditions: { a: 'destroyed' },
+    itemUses: { 'a#2': 1 }
+  }
+
+  test('the copies still on keep what they hold now', () => {
+    // Since the removal: the first copy was repaired, the second marked Damaged.
+    const now = {
+      systems: ['a', 'a'],
+      modules: [],
+      systemConditions: { 'a#2': 'damaged' },
+      itemUses: { 'a#2': 1 }
+    }
+    expect(takeBack<Record<string, unknown>>(now, was, after)).toEqual({
+      systems: ['a', 'a', 'a'],
+      systemConditions: { a: 'damaged', 'a#3': 'damaged' },
+      itemUses: { 'a#3': 1 }
+    })
+  })
+
+  test('what else the write changed goes back beside it', () => {
+    const now = { ...was, ...after, scrap: 4 }
+    const back = takeBack<Record<string, unknown>>(
+      now,
+      { ...was, scrap: 1 },
+      { ...after, scrap: 4 }
+    )
+    expect(back).toEqual({ ...back, scrap: 1 })
+    expect(back.systemConditions).toEqual({ a: 'damaged', 'a#2': 'destroyed' })
+  })
+})
+
 describe("the log as the sheet's story (r6 E14)", () => {
   const sp = (id: string, ts: number, before: number, after: number, source = 'live-sheet') =>
     row({ _id: `${id}:currentSP`, field: 'currentSP', ts, before, after, source })
@@ -454,6 +578,12 @@ describe("the log as the sheet's story (r6 E14)", () => {
       source: 'live-sheet-redo:a'
     })
     expect(logStory(logChanges([redo, undo, add])).map(c => c.id)).toEqual(['a'])
+  })
+
+  test('a change a later one stands on never joins a free one: Set back takes a line whole', () => {
+    const [newer, older] = logChanges([sp('b', 2000, 9, 8), sp('a', 1000, 10, 9)])
+    if (!newer || !older) throw new Error('no changes')
+    expect(logStory([newer, { ...older, held: true }])).toHaveLength(2)
   })
 
   test('a run that ends where it started says nothing', () => {

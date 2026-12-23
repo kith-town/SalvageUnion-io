@@ -1,9 +1,10 @@
 import { appPath } from 'game-domain/appAddress'
 import { gamePath, kindOf, publicPath, sheetPath } from 'game-domain/entityKinds'
+import { copyKeys } from 'game-domain/itemCopies'
 import { hasCondition, storedMechConditions } from 'game-domain/mechConditions'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { PRODUCT } from 'game-domain/product'
-import type { ItemCondition, RefEnumSchemaName } from 'salvageunion-reference'
+import type { RefEnumSchemaName } from 'salvageunion-reference'
 import {
   CONDITION_LABELS,
   DISCORD_NEUTRAL_ACCENT,
@@ -27,6 +28,7 @@ import type { BodyKey } from './bodyRead'
 import { num, poolLabel, str, strArray } from './bodyRead'
 import type { CardField, ContainerData } from './container'
 import { entityCard } from './container'
+import { conditionOf } from './itemCondition'
 import type {
   DenialReason,
   EntityBody,
@@ -377,14 +379,6 @@ function refArtwork(schemaName: RefEnumSchemaName, slug: string | null): string 
   return entity === null ? undefined : getAssetUrl(entity)
 }
 
-/** Item condition as stored per-slug on a mech body. */
-function conditionOf(body: EntityBody, key: string, slug: string): ItemCondition {
-  const map = body[key]
-  if (map === null || typeof map !== 'object') return 'intact'
-  const value = (map as Record<string, unknown>)[slug]
-  return value === 'damaged' || value === 'destroyed' ? value : 'intact'
-}
-
 /**
  * One collection rendered as lines, condition markers included.
  *
@@ -400,11 +394,12 @@ function collectionLines(
   conditionKey?: string
 ): string {
   if (slugs.length === 0) return '_None._'
+  const keys = copyKeys(slugs)
   return slugs
-    .map(slug => {
+    .map((slug, at) => {
       const link = refLink(schemaName, slug)
       if (body === undefined || conditionKey === undefined) return link
-      const condition = conditionOf(body, conditionKey, slug)
+      const condition = conditionOf(body, conditionKey, keys[at] ?? slug)
       const word = CONDITION_LABELS[condition]
       if (condition === 'damaged') return `${link} · ${word}`
       if (condition === 'destroyed') return `~~${link}~~ · ${word}`

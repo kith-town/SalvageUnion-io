@@ -6,8 +6,10 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
+import { mechFixture } from '../../components/__tests__/fixtures'
 import { toast } from '../../components/containers/toast'
 import type { PlayAction } from '../../lib/rules/actionList'
+import { loadoutTurn, writeInTurn } from '../../lib/writeInTurn'
 import { actionUsesLeft, companionNow, payActivation } from '../deckActivation.model'
 import { clearPlayRolls, onPlayRoll } from '../playRolls.model'
 import { headTo, vitalSettled } from '../vitalWrites.model'
@@ -118,7 +120,7 @@ describe('a spend says itself with Undo', () => {
     const undo = undoOf('pilot:p-undo:currentAP')
     expect(undo).toBeDefined()
     undo?.({} as never)
-    await Promise.resolve()
+    await Bun.sleep(0)
     expect(calls.at(-1)).toEqual({ type: 'pilot', id: 'p-undo', patch: { currentAP: 3 } })
   })
 })
@@ -133,7 +135,7 @@ describe("a mech's activation: Undo writes back everything it spent", () => {
   }
 
   const mechWith = (id: string, over: Partial<Mech> = {}) =>
-    ({ id, chassisRef: 'mule', currentEP: 6, currentHeat: 1, ...over }) as unknown as Mech
+    mechFixture({ id, chassisRef: 'mule', currentEP: 6, currentHeat: 1, ...over })
 
   test('EP, Heat and a Use: one line, and Undo restores all three', async () => {
     const mech = mechWith('m-all', { itemUses: { 'hold-fast': 2, other: 1 } })
@@ -153,12 +155,52 @@ describe("a mech's activation: Undo writes back everything it spent", () => {
       }
     ])
     undoOf('mech:m-all:activation')?.({} as never)
-    await Promise.resolve()
+    await Bun.sleep(0)
     expect(calls.at(-1)).toEqual({
       type: 'mech',
       id: 'm-all',
       patch: { currentEP: 6, currentHeat: 1, itemUses: { 'hold-fast': 2, other: 1 } }
     })
+  })
+
+  test('a copy taken off while the press waited: its Uses stay under their new keys', async () => {
+    const mech = mechWith('m-turn', { systems: ['a', 'a'], itemUses: { a: 0, 'a#2': 2 } })
+    const { store, calls } = stubStore(mech)
+    let now = mech
+    const held = { ...store, get: () => now } as unknown as typeof store
+    let land = () => {}
+    void writeInTurn(loadoutTurn('m-turn'), () => new Promise<void>(done => (land = done)))
+    payActivation(
+      { store: held, pilot, mech, crawler: null },
+      { ...action(), slug: 'a', itemKey: 'a#2' },
+      'EP',
+      { epCost: 2, heat: 0, maxUses: 3 },
+      () => {}
+    )
+    expect(calls).toEqual([])
+    now = { ...mech, systems: ['a'], itemUses: { a: 2 } }
+    land()
+    await Bun.sleep(0)
+    expect(calls).toEqual([{ type: 'mech', id: 'm-turn', patch: { currentEP: 4 } }])
+  })
+
+  test('one that waited for another is undone from what it was paid off, not from its press', async () => {
+    const mech = mechWith('m-two', { currentEP: 10 })
+    const { store, calls } = stubStore(mech)
+    let now = mech
+    const held = { ...store, get: () => now } as unknown as typeof store
+    let land = () => {}
+    void writeInTurn(loadoutTurn('m-two'), () => new Promise<void>(done => (land = done)))
+    const units = { store: held, pilot, mech, crawler: null }
+    payActivation(units, action(), 'EP', { epCost: 3, heat: 0, maxUses: 0 }, () => {})
+    // The one before it lands: 2 EP.
+    now = { ...mech, currentEP: 8 }
+    land()
+    await Bun.sleep(0)
+    expect(calls.at(-1)?.patch).toEqual({ currentEP: 5 })
+    undoOf('mech:m-two:activation')?.({} as never)
+    await Bun.sleep(0)
+    expect(calls.at(-1)?.patch).toEqual({ currentEP: 8 })
   })
 
   test('an action that costs only Heat says itself, and Undo takes the Heat off', async () => {
@@ -175,7 +217,7 @@ describe("a mech's activation: Undo writes back everything it spent", () => {
     const undo = undoOf('mech:m-heat:activation')
     expect(undo).toBeDefined()
     undo?.({} as never)
-    await Promise.resolve()
+    await Bun.sleep(0)
     expect(calls.at(-1)).toEqual({ type: 'mech', id: 'm-heat', patch: { currentHeat: 1 } })
   })
 
@@ -193,7 +235,7 @@ describe("a mech's activation: Undo writes back everything it spent", () => {
     const undo = undoOf('mech:m-uses:activation')
     expect(undo).toBeDefined()
     undo?.({} as never)
-    await Promise.resolve()
+    await Bun.sleep(0)
     expect(calls.at(-1)).toEqual({
       type: 'mech',
       id: 'm-uses',
@@ -235,11 +277,11 @@ describe("a pilot's gear with Uses is counted", () => {
     expect(calls).toEqual([
       { type: 'pilot', id: 'p-kit', patch: { equipmentUses: { 'first-aid-kit': 2 } } }
     ])
-    await Promise.resolve()
+    await Bun.sleep(0)
     expect(onPaid).toHaveBeenCalledTimes(1)
     expect(fed).toEqual(['Used First Aid Kit · Uses 3→2'])
     undoOf('pilot:p-kit:activation')?.({} as never)
-    await Promise.resolve()
+    await Bun.sleep(0)
     expect(calls.at(-1)).toEqual({
       type: 'pilot',
       id: 'p-kit',

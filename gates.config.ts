@@ -200,7 +200,7 @@ export const CHECKS: readonly CheckSpec[] = [
     // Files over 600 lines when the gate landed, each held at that size: lower an entry when its
     // file shrinks, delete it once within 600. Never raise one, never add one: split the file.
     overBudget: {
-      'apps/discord-bot/src/gameCards.ts': 653,
+      'apps/discord-bot/src/gameCards.ts': 648,
       'apps/web/src/build/npc/CrewBoard.tsx': 610,
       'apps/web/src/lib/rules/creation.ts': 713,
       'packages/gates/lib/statFidelity.ts': 780,

@@ -86,6 +86,31 @@ describe('a live pilot', () => {
     expect(updates.at(-1)?.meta).toEqual(PLAY_UNDO)
   })
 
+  // The sheet audit: the three re-rolls were nowhere in Play, where the dice are.
+  test('Motto, Keepsake and Background are marked used here, a blank one not listed', async () => {
+    const { store, updates } = recordingStore()
+    const named = {
+      ...pilot,
+      motto: 'Never late',
+      keepsake: 'A bent spoon',
+      background: '',
+      usedToggles: { keepsake: true }
+    }
+    render(<PlayPilotUnit pilot={named} crawler={null} live store={store} />)
+    const traits = await screen.findByRole('list', { name: 'Once per Downtime re-rolls' })
+    expect(traits.textContent).toContain('Ally re-rolls')
+    expect(traits.textContent).not.toContain('Background')
+    fireEvent.click(screen.getByRole('button', { name: /motto/i }))
+    expect(updates).toEqual([
+      {
+        type: 'pilot',
+        id: 'w-pilot',
+        patch: { usedToggles: { keepsake: true, motto: true } },
+        meta: PLAY_TXN
+      }
+    ])
+  })
+
   // LG-03: the gauge shows what the server last answered, so three presses
   // before the first answer each read "one off 7"; all three must apply.
   test('quick presses each step from where the vital is heading', async () => {
@@ -240,6 +265,40 @@ describe('a Critical Injury, offered to the sheet (r7 B6)', () => {
     ])
     // Applied: it is not offered again.
     expect(screen.queryByRole('button', { name: /^Apply / })).toBeNull()
+    act(() => clearPlayRolls())
+  })
+
+  test('Undo after the injury was healed on the sheet never heals an older one', async () => {
+    clearPlayRolls()
+    const older = { severity: 'minor' as const, note: '' }
+    let held = { ...pilot, injuries: [older] }
+    const { store } = recordingStore()
+    const live = {
+      ...store,
+      getState: () => ({
+        ...store.getState(),
+        get: () => held,
+        update: async (_type: string, _id: string, patch: Partial<typeof held>) => {
+          held = { ...held, ...patch }
+          return held
+        }
+      })
+    } as unknown as typeof store
+    render(
+      <>
+        <ToasterMount />
+        <PlayPilotUnit pilot={held} crawler={null} live store={live} />
+      </>
+    )
+    await injure(8)
+    fireEvent.click(await screen.findByRole('button', { name: 'Apply Minor Injury to Bonesaw' }))
+    const undo = await screen.findByRole('button', { name: 'Undo' })
+    expect(held.injuries).toEqual([older, older])
+    held = { ...held, injuries: [older] }
+    await act(async () => {
+      fireEvent.click(undo)
+    })
+    expect(held.injuries).toEqual([older])
     act(() => clearPlayRolls())
   })
 

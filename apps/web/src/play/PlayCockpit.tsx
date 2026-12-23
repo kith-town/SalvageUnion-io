@@ -46,7 +46,7 @@ import { mayBindChannel } from 'game-domain/games/discord'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { PRODUCT } from 'game-domain/product'
 import type { CSSProperties, ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ACTIVITY_HOME, useActivity } from '../activity/activityStore'
 import type { HeaderMenuItem } from '../components/index'
 import { Button, HeaderMenu, tokens } from '../components/index'
@@ -82,6 +82,7 @@ import type { PlayerPane } from './playPanes.model'
 import { PLAYER_TABS, pinnedUnits, playerPanes, playerPhonePanes } from './playPanes.model'
 import { tableUnits } from './tableMode.model'
 import { tableTurnLine } from './tableNotices.model'
+import { rerollTraits } from './unitStats.model'
 import { useFeedMark } from './useFeedMark'
 import { PLAY_RULES_ASKED, RULES_SEARCH } from './useFindKey'
 import { useGamePresence } from './useGamePresence'
@@ -103,6 +104,11 @@ import { useTableMode } from './useTableMode'
 import { useWakeLock } from './useWakeLock'
 import { headedVital, vitalNow, vitalSettled } from './vitalWrites.model'
 import { onPlayTableAsked, zeroUnit, zeroVitalNotice } from './zeroVital.model'
+
+/** The pilot's re-rolls under its pinned rows, loaded once a phone draws them. */
+const PlayPilotTraits = lazy(() =>
+  import('./PlayPilotTraits').then(m => ({ default: m.PlayPilotTraits }))
+)
 
 /** The Rules pane holds the Reference's own frame, edge to edge. */
 const RULES = { margin: `calc(-1 * ${tokens.space[8]})` } satisfies CSSProperties
@@ -428,6 +434,13 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
                 units={pinned}
                 live={{ pilot: units.live.pilot, mech: units.live.mech }}
                 onWrite={writeVital}
+                pilotFoot={
+                  play.pilot && rerollTraits(play.pilot).length > 0 ? (
+                    <Suspense fallback={null}>
+                      <PlayPilotTraits pilot={play.pilot} live={units.live.pilot} />
+                    </Suspense>
+                  ) : undefined
+                }
               />
               {/* On foot, Board and Downtime stay on screen in every Situation,
                   boarded too (r5 A15); in Downtime with the numbers (r4 A10). */}

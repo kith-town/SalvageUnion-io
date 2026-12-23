@@ -13,7 +13,7 @@
  *   4. readOnly: chips render but no add/remove affordance, store.update unused.
  */
 
-import { beforeAll, describe, expect, mock, test } from 'bun:test'
+import { beforeAll, describe, expect, mock, spyOn, test } from 'bun:test'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
@@ -33,7 +33,7 @@ beforeAll(hydrateStores)
 // ---------------------------------------------------------------------------
 
 const basePilot = pilotFixture({
-  id: 'pilot-cond-1',
+  id: 'pilot-cond-sheet-1',
   name: 'Yara Voss',
   callsign: 'Ghost',
   currentHP: 10,
@@ -207,5 +207,108 @@ describe('Pilot sheet — conditions readOnly (#254)', () => {
     renderPilotSheet(pilot, updateSpy, true)
 
     expect(updateSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('Pilot sheet: injuries', () => {
+  const hurt: Pilot = { ...basePilot, injuries: [{ severity: 'major', note: 'broken arm' }] }
+
+  test('Edit takes an injury with its note, and one with none', async () => {
+    const updateSpy = mock(async () => hurt)
+    renderPilotSheet(hurt, updateSpy)
+    fireEvent.click(screen.getByRole('button', { name: 'Add Minor Injury' }))
+    const note = screen.getByRole('textbox', { name: 'What happened: Minor Injury' })
+    fireEvent.change(note, { target: { value: ' burns ' } })
+    await act(async () => fireEvent.keyDown(note, { key: 'Enter' }))
+    expect(updateSpy).toHaveBeenLastCalledWith(
+      'pilot',
+      hurt.id,
+      { injuries: [...(hurt.injuries ?? []), { severity: 'minor', note: 'burns' }] },
+      LIVE_SHEET_MANUAL
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Major Injury' }))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Add Major Injury' })))
+    expect(updateSpy).toHaveBeenLastCalledWith(
+      'pilot',
+      hurt.id,
+      { injuries: [...(hurt.injuries ?? []), { severity: 'major', note: '' }] },
+      LIVE_SHEET_MANUAL
+    )
+  })
+
+  test('Escape leaves it, and its × heals one', async () => {
+    const updateSpy = mock(async () => hurt)
+    renderPilotSheet(hurt, updateSpy)
+    fireEvent.click(screen.getByRole('button', { name: 'Add Minor Injury' }))
+    fireEvent.keyDown(screen.getByRole('textbox', { name: /What happened/ }), { key: 'Escape' })
+    expect(updateSpy).not.toHaveBeenCalled()
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: /Remove injury.*broken arm/i }))
+    )
+    expect(updateSpy).toHaveBeenLastCalledWith(
+      'pilot',
+      hurt.id,
+      { injuries: [] },
+      LIVE_SHEET_MANUAL
+    )
+  })
+
+  test('leaving the field with a note in it takes the injury; Cancel never does', async () => {
+    const updateSpy = mock(async () => hurt)
+    renderPilotSheet(hurt, updateSpy)
+    const open = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Add Minor Injury' }))
+      const note = screen.getByRole('textbox', { name: /What happened/ })
+      fireEvent.change(note, { target: { value: 'burns' } })
+      return note
+    }
+    const first = open()
+    const cancel = screen.getByRole('button', { name: 'Cancel' })
+    fireEvent.blur(first, { relatedTarget: cancel })
+    fireEvent.click(cancel)
+    expect(updateSpy).not.toHaveBeenCalled()
+    const second = open()
+    // Off to another window: the field is still being typed in.
+    const focused = spyOn(document, 'hasFocus').mockReturnValue(false)
+    await act(async () => fireEvent.blur(second))
+    expect(updateSpy).not.toHaveBeenCalled()
+    focused.mockReturnValue(true)
+    await act(async () => fireEvent.blur(second))
+    focused.mockRestore()
+    expect(updateSpy).toHaveBeenCalledTimes(1)
+    // By keyboard, past its own buttons and out.
+    open()
+    fireEvent.focusOut(screen.getByRole('button', { name: 'Cancel' }))
+    await act(async () => undefined)
+    expect(updateSpy).toHaveBeenCalledTimes(2)
+  })
+
+  test('a double press on one × never heals its twin; a press on each heals both', async () => {
+    const twins: Pilot = {
+      ...basePilot,
+      injuries: [
+        { severity: 'minor', note: '' },
+        { severity: 'minor', note: '' }
+      ]
+    }
+    const answers: (() => void)[] = []
+    const updateSpy = mock(() => new Promise<Pilot>(resolve => answers.push(() => resolve(twins))))
+    renderPilotSheet(twins, updateSpy)
+    const [first, second] = screen.getAllByRole('button', { name: /Remove injury/ })
+    if (first === undefined || second === undefined) throw new Error('no ×')
+    fireEvent.click(first)
+    fireEvent.click(first)
+    fireEvent.click(second)
+    await act(async () => {
+      for (const answer of answers) answer()
+    })
+    expect(updateSpy).toHaveBeenCalledTimes(2)
+  })
+
+  test('Read says each injury, with nothing to press', () => {
+    renderPilotSheet(hurt, undefined, true)
+    expect(screen.getByText('Major Injury: broken arm')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Injury/ })).toBeNull()
   })
 })

@@ -1,0 +1,166 @@
+/**
+ * Pay Upkeep, and the Deterioration roll it owes when the pool is short (Core
+ * Book pp.218-219). A short payment spends what the pool has and credits no
+ * Upgrade Pool, so the roll stays the one main button until it is made.
+ */
+
+import { useReducer } from 'react'
+import { crawlerUpkeepCost } from 'salvageunion-reference/rules'
+import { DialogActions, FieldError } from '../../components/app'
+import { Button, ModalShell } from '../../components/index'
+import { resolveCrawlerBay } from '../../lib/crawlerRefs'
+import { keptRoll, letDiceGo, sheetDeterioration } from '../../lib/keptDice'
+import {
+  crawlerUpgradeQuote,
+  deteriorate,
+  payUpkeepPatch,
+  poolAvailableAtOrAbove,
+  upkeepShortfall
+} from '../../lib/rules/crawlerEconomy'
+import { useScrapTurn } from '../../lib/useScrapTurn'
+import { buildSheetCopy } from '../../messages/build-sheet'
+import { useTableRead } from '../../replica/useTable'
+import {
+  describeDeterioration,
+  describeUpkeepPaid,
+  INITIAL_UPKEEP_STATE,
+  upkeepReducer
+} from './crawlerEconomyDialogState.model'
+import type { EconomyDialogProps, RollFor } from './economyDialog.model'
+import { BODY, MUTED, TEXT } from './economyStyles.model'
+import { freshEntity } from './freshEntity.model'
+
+export function UpkeepDialog({
+  crawler,
+  store,
+  rollFor,
+  txn,
+  onClose
+}: EconomyDialogProps & RollFor) {
+  const storeState = store()
+  const { saving, press } = useScrapTurn(crawler.id)
+  const [{ result, choosePrompt, done }, dispatch] = useReducer(upkeepReducer, INITIAL_UPKEEP_STATE)
+  // A running Downtime pays its Upkeep, or rolls for it, once (`downtime.claim`), in Play.
+  const downtime = useTableRead(
+    'downtime.state',
+    crawler.gameId ? { gameId: crawler.gameId } : 'skip'
+  )
+  const inDowntime = downtime?.stepIndex != null
+
+  const tl = crawler.techLevel
+  const pool = crawler.scrapPool ?? {}
+  const available = poolAvailableAtOrAbove(pool, tl)
+  const shortfall = upkeepShortfall(pool, tl, crawler.type)
+  const upkeepCost = crawlerUpkeepCost(tl, crawler.type)
+  const quote = crawlerUpgradeQuote(tl, crawler.upgradePool ?? 0)
+
+  /** Pay the Upkeep in full and credit it to the Upgrade Pool; a short pool pays nothing (p.219). */
+  function handlePay() {
+    press(async () => {
+      const fresh = freshEntity(storeState, 'crawler', crawler)
+      const { patch, payment } = payUpkeepPatch(fresh, fresh.techLevel)
+      // The pool the screen read can be older than the one it pays from.
+      if (payment.short > 0) return
+      await storeState.update('crawler', crawler.id, patch, txn)
+      letDiceGo(sheetDeterioration(crawler.id))
+      dispatch({
+        type: 'paid',
+        message: describeUpkeepPaid(payment, patch.upgradePool, quote?.cost)
+      })
+    })
+  }
+
+  /**
+   * Failed Upkeep: roll the Deterioration Table. SP loss and the "chosen at
+   * random" Bay damage auto-apply; the 6-10 band leaves the Bay pick to the
+   * player (ADR-007). The SP loss and the Bay are one write, so a refusal
+   * leaves neither half applied.
+   */
+  function handleDeterioration() {
+    press(async () => {
+      const roll = await keptRoll(sheetDeterioration(crawler.id), () =>
+        rollFor('Crawler Deterioration')
+      )
+      const fresh = freshEntity(storeState, 'crawler', crawler)
+      // Scrap gained while this waited or the dice loaded: a pool that pays owes no roll.
+      if (upkeepShortfall(fresh.scrapPool ?? {}, fresh.techLevel, fresh.type) === 0) return
+      const { effect, bayRef, patch } = deteriorate(fresh, roll)
+      if (Object.keys(patch).length > 0) {
+        await storeState.update('crawler', crawler.id, patch, txn)
+      }
+      letDiceGo(sheetDeterioration(crawler.id))
+      const bayName = bayRef === null ? null : (resolveCrawlerBay(bayRef)?.name ?? bayRef)
+      dispatch({
+        type: 'deteriorated',
+        message: describeDeterioration(effect, bayName),
+        choosePrompt: effect.requiresPlayerChoice
+      })
+    })
+  }
+
+  return (
+    <ModalShell
+      open
+      onOpenChange={next => {
+        if (!next) onClose()
+      }}
+      title={buildSheetCopy('payUpkeep')}
+      subtitle={buildSheetCopy('techScrapPerDowntime', {
+        downtimeUpkeepScrap: upkeepCost,
+        tl
+      })}
+      width="narrow"
+    >
+      <div style={BODY}>
+        <p style={MUTED}>
+          {buildSheetCopy('upkeepCostsScrapOfTech', {
+            downtimeUpkeepScrap: upkeepCost,
+            tl
+          })}
+        </p>
+        <p style={TEXT}>
+          {buildSheetCopy('poolHolds')} <strong>{available}</strong>{' '}
+          {buildSheetCopy('scrapAtTech', { tl })}
+        </p>
+
+        {!done && shortfall > 0 && (
+          <FieldError>{buildSheetCopy('thePoolIsScrapShort', { shortfall })}</FieldError>
+        )}
+
+        {result && (
+          <p role="status" style={TEXT}>
+            {result}
+          </p>
+        )}
+        {choosePrompt && <FieldError>{buildSheetCopy('chooseABayAndMark')}</FieldError>}
+        {!done && inDowntime && <FieldError>{buildSheetCopy('upkeepInPlay')}</FieldError>}
+
+        <DialogActions>
+          <Button variant="ghost" size="compact" onClick={onClose}>
+            {done ? buildSheetCopy('done') : buildSheetCopy('cancel')}
+          </Button>
+          {!done && (
+            <Button
+              variant={shortfall > 0 ? 'ghost' : 'primary'}
+              size="compact"
+              onClick={handlePay}
+              disabled={saving || inDowntime || shortfall > 0}
+            >
+              {buildSheetCopy('payUpkeep')}
+            </Button>
+          )}
+          {!done && shortfall > 0 && (
+            <Button
+              variant="primary"
+              size="compact"
+              onClick={handleDeterioration}
+              disabled={saving || inDowntime}
+            >
+              {buildSheetCopy('rollDeteriorationD20')}
+            </Button>
+          )}
+        </DialogActions>
+      </div>
+    </ModalShell>
+  )
+}

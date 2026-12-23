@@ -4,13 +4,15 @@
  */
 
 import { describe, expect, test } from 'bun:test'
-import { resolveSystem } from '../../../lib/rules/mechItems'
-import { itemRows, stackedRows } from '../itemRows'
+import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
+import { itemEconomy, resolveSystem } from '../../../lib/rules/mechItems'
+import { itemRows, stackedRows, USES_AT } from '../itemRows'
 
 describe('stackedRows', () => {
   test('copies of a part read as one counted line, in their first place', () => {
     const systems = ['armour-plating', 'floodlights', 'armour-plating']
-    const rows = stackedRows(itemRows({ systems, modules: [] }, 'system'), systems)
+    const mech = { systems, modules: [] }
+    const rows = stackedRows(itemRows(mech, 'system'), mech, 'system')
     const plating = resolveSystem('armour-plating')
     expect(rows.map(row => row.name)).toEqual([
       `${plating?.name} ×2`,
@@ -22,7 +24,31 @@ describe('stackedRows', () => {
 
   test('a loadout of one of each is untouched', () => {
     const systems = ['armour-plating', 'floodlights']
-    const rows = itemRows({ systems, modules: [] }, 'system')
-    expect(stackedRows(rows, systems)).toEqual(rows)
+    const mech = { systems, modules: [] }
+    const rows = itemRows(mech, 'system')
+    expect(stackedRows(rows, mech, 'system')).toEqual(rows)
+  })
+
+  test('a Damaged copy is a line of its own, beside the Intact ones', () => {
+    const mech = {
+      systems: ['armour-plating', 'armour-plating', 'armour-plating'],
+      modules: [],
+      systemConditions: { 'armour-plating#2': 'damaged' as const }
+    }
+    const rows = stackedRows(itemRows(mech, 'system'), mech, 'system')
+    const name = resolveSystem('armour-plating')?.name
+    expect(rows.map(row => row.name)).toEqual([`${name} ×2`, name])
+    expect(rows[0]?.stamp).toBeUndefined()
+    expect(rows[1]?.stamp).toBeDefined()
+  })
+
+  test('copies with different Uses left are lines of their own, each with its count', () => {
+    const item = SalvageUnionReference.Systems.all().find(each => itemEconomy(each).maxUses > 1)
+    if (item === undefined) throw new Error('no System with Uses')
+    const fitted = getEntitySlug(item)
+    const max = itemEconomy(item).maxUses
+    const mech = { systems: [fitted, fitted], modules: [], itemUses: { [`${fitted}#2`]: 1 } }
+    const rows = stackedRows(itemRows(mech, 'system'), mech, 'system')
+    expect(rows.map(row => row.cells[USES_AT])).toEqual([`${max}/${max}`, `1/${max}`])
   })
 })

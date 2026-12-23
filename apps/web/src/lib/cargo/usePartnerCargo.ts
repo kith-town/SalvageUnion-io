@@ -35,6 +35,7 @@ import type { PartnerWithHost } from '../partnerLookup'
 import { replacePartner } from '../partnerLookup'
 import { inPartnerTurn } from '../partnerTurn'
 import { partnerDerivedStats } from '../rules/partnerStats'
+import { scrapTurn, writeInTurn } from '../writeInTurn'
 import type {
   CargoBoundaryState,
   CargoTransferAction,
@@ -97,7 +98,12 @@ export function usePartnerCargo({
   }
 
   const dispatch = (action: CargoTransferAction, needsDepot: boolean) =>
-    inPartnerTurn(host.id, () => dispatchNow(action, needsDepot))
+    inPartnerTurn(host.id, () =>
+      // A stowed Scrap lot goes into the pool, so it waits for its spends too.
+      crawler
+        ? writeInTurn(scrapTurn(crawler.id), () => dispatchNow(action, needsDepot))
+        : dispatchNow(action, needsDepot)
+    )
 
   async function dispatchNow(
     action: CargoTransferAction,

@@ -1,4 +1,4 @@
-import { crawlerTechLevelOf } from 'game-domain/crawlerLevel'
+import { slugOfCopy } from 'game-domain/itemCopies'
 import { hasCondition } from 'game-domain/mechConditions'
 import { pilotLabel } from 'game-domain/pilotLabel'
 /**
@@ -38,6 +38,8 @@ import {
 import { resolveModule, resolveSystem } from '../lib/rules/mechItems'
 import { resolveEquipment } from '../lib/rules/pilotInventory'
 import { playCopy } from '../messages/play'
+import { playDowntimeCopy } from '../messages/play-downtime'
+import { chassisRepair, onlySteps, restoreTechLevel } from './chassisRepair.model'
 import { naniteStatus } from './playNanites.model'
 import { upkeepShort } from './playUpkeep.model'
 
@@ -54,7 +56,7 @@ const NO_MED_BAY: MedBayStatus = {
 export type PlanChip = { label: string; value?: string }
 
 export type PlanLine = {
-  key: 'mech' | 'pilot' | 'uses' | 'resets' | 'train' | 'upkeep' | 'nanites' | 'scrap'
+  key: 'mech' | 'chassis' | 'pilot' | 'uses' | 'resets' | 'train' | 'upkeep' | 'nanites' | 'scrap'
   /** The unit or thing it applies to: "Buzzard", "Uses recharge". */
   title: string
   chips: PlanChip[]
@@ -62,6 +64,10 @@ export type PlanLine = {
   steps: DowntimeStepKey[]
   /** Whether the reader may untick it; a line only read (Upkeep, someone else's) may not. */
   skippable: boolean
+  /** Left as it is, the step is unfinished though it has nothing to tick: Deterioration not rolled. */
+  owed?: boolean
+  /** The line starts unticked: the player ticks it once what `note` asks is done. */
+  startsOff?: boolean
   /** Why nothing on this line applies (a damaged bay), shown in place of its chips. */
   blocked?: string
   /** A line under its chips: where the book covers what the chips say (unpaid Upkeep). */
@@ -82,27 +88,8 @@ export type StepPlanInput = {
    * Upkeep: whether it is paid this Downtime, and whether this reader pays it.
    * Whoever pays the crawler's Upkeep also processes its Nanites.
    */
-  upkeep: { spent: boolean; canPay: boolean }
-}
-
-/** Every step off: a line switches its own on. */
-function noDowntimeSteps(): DowntimeSteps {
-  return {
-    restoreMechs: false,
-    repairItems: false,
-    healPilots: false,
-    healInjuries: false,
-    trainPilots: false,
-    rechargeUses: false,
-    clearUsed: false
-  }
-}
-
-/** Only these steps on. */
-function onlySteps(keys: readonly DowntimeStepKey[]): DowntimeSteps {
-  const steps = noDowntimeSteps()
-  for (const key of keys) steps[key] = true
-  return steps
+  /** `deteriorated`: settled by the Deterioration roll, never paid. */
+  upkeep: { spent: boolean; canPay: boolean; deteriorated?: boolean | undefined }
 }
 
 /** The crawler's Med Bay this Downtime, none without a crawler. */
@@ -120,7 +107,12 @@ const arrow = (from: number, to: number) => `${from}→${to}`
 /** The Reactor's conditions Restore clears (r7 D2), as the unit card names them. */
 const REACTOR_RESTS = ['Shutdown', 'Vulnerable'] as const
 
-function mechLine(mech: Mech, pilot: Pilot | null, crawler: Crawler | null): PlanLine | null {
+function mechLine(
+  mech: Mech,
+  pilot: Pilot | null,
+  crawler: Crawler | null,
+  tl: number
+): PlanLine | null {
   const steps: DowntimeStepKey[] = ['restoreMechs', 'repairItems']
   const bay = mechBayOf(crawler)
   if (bay && !bay.operational) {
@@ -133,13 +125,7 @@ function mechLine(mech: Mech, pilot: Pilot | null, crawler: Crawler | null): Pla
       blocked: playCopy('mechBayDamagedNoRestore')
     }
   }
-  const patch = downtimeMechPatch(
-    mech,
-    pilot?.abilities,
-    crawlerTechLevelOf(crawler),
-    onlySteps(steps),
-    bay
-  )
+  const patch = downtimeMechPatch(mech, pilot?.abilities, tl, onlySteps(steps), bay)
   const { maxSP, maxEP } = mechMaxima(mech, pilot?.abilities, [])
   const chips: PlanChip[] = []
   if (patch.currentSP !== undefined)
@@ -165,6 +151,35 @@ function mechLine(mech: Mech, pilot: Pilot | null, crawler: Crawler | null): Pla
     if (cleared(label)) chips.push({ label, value: playCopy('clears') })
   if (chips.length === 0) return null
   return { key: 'mech', title: mech.name, chips, steps, skippable: true }
+}
+
+/**
+ * A Chassis the crawler cannot repair for free (p.221): its SP on a line of
+ * its own that starts off, with the price, so the rest of Restore goes on.
+ */
+function chassisLine(
+  mech: Mech,
+  pilot: Pilot | null,
+  crawler: Crawler | null,
+  tl: number
+): PlanLine | null {
+  const owed = chassisRepair(mech, pilot, crawler, tl)
+  if (owed === null) return null
+  const { due, patch } = owed
+  const { maxSP } = mechMaxima(mech, pilot?.abilities, [])
+  const chips: PlanChip[] =
+    patch.currentSP === undefined
+      ? [{ label: CHASSIS_DAMAGED_CONDITION, value: playCopy('clears') }]
+      : [{ label: 'SP', value: arrow(resolvePool(mech.currentSP, maxSP), patch.currentSP) }]
+  return {
+    key: 'chassis',
+    title: playDowntimeCopy('chassisOf', { mech: mech.name }),
+    chips,
+    steps: ['repairChassis'],
+    skippable: true,
+    startsOff: true,
+    note: `${playDowntimeCopy('chassisRepairDue', due)} ${playDowntimeCopy('tickOncePaid')}`
+  }
 }
 
 function pilotLine(pilot: Pilot, crawler: Crawler | null, tl: number): PlanLine | null {
@@ -280,14 +295,16 @@ function usesLine(pilot: Pilot | null, mech: Mech | null, crawler: Crawler | nul
     const patch = downtimeMechPatch(
       mech,
       pilot?.abilities,
-      crawlerTechLevelOf(crawler),
+      restoreTechLevel(crawler, tl),
       onlySteps(steps),
       mechBayOf(crawler)
     )
     if (patch.itemUses !== undefined) {
-      for (const [slug, left] of Object.entries(mech.itemUses ?? {})) {
+      for (const [key, left] of Object.entries(mech.itemUses ?? {})) {
+        const slug = slugOfCopy(key)
         const name = resolveSystem(slug)?.name ?? resolveModule(slug)?.name ?? slug
-        chips.push({ label: name, value: `${left}→full` })
+        // Two of one part are two chips: "Red Laser", "Red Laser #2".
+        chips.push({ label: `${name} ${key.slice(slug.length)}`.trim(), value: `${left}→full` })
       }
     }
   }
@@ -372,7 +389,8 @@ export function stepPlan(input: StepPlanInput): PlanLine[] {
   const { stepName, pilot, mech, crawler, pilotCrawlerTl, upkeep } = input
   const lines: (PlanLine | null)[] = []
   if (stepName === RESTORE_STEP_NAME) {
-    if (mech) lines.push(mechLine(mech, pilot, crawler))
+    const tl = restoreTechLevel(crawler, pilotCrawlerTl)
+    if (mech) lines.push(mechLine(mech, pilot, crawler, tl), chassisLine(mech, pilot, crawler, tl))
     if (pilot) lines.push(pilotLine(pilot, crawler, pilotCrawlerTl))
     lines.push(usesLine(pilot, mech, crawler, pilotCrawlerTl))
     if (pilot) lines.push(resetsLine(pilot, crawler, pilotCrawlerTl))
@@ -399,7 +417,9 @@ export function stepPlan(input: StepPlanInput): PlanLine[] {
         },
         {
           label: upkeep.spent
-            ? 'Paid'
+            ? upkeep.deteriorated
+              ? playDowntimeCopy('deteriorated')
+              : 'Paid'
             : short > 0
               ? playCopy('shortBy', { short })
               : upkeep.canPay
@@ -409,7 +429,7 @@ export function stepPlan(input: StepPlanInput): PlanLine[] {
       ],
       steps: [],
       skippable: upkeep.canPay && !upkeep.spent && short === 0,
-      ...(short > 0 ? { note: playCopy('unpaidUpkeepCite') } : {})
+      ...(short > 0 ? { note: playCopy('unpaidUpkeepCite'), owed: upkeep.canPay } : {})
     })
   } else if (stepName === CRAFT_STEP_NAME && crawler) {
     lines.push(nanitesLine(crawler, upkeep.canPay))
@@ -420,7 +440,8 @@ export function stepPlan(input: StepPlanInput): PlanLine[] {
 /**
  * The steps up to `upTo` (0-based, inclusive) that preview a change this
  * pilot has not taken: skipped, never done (r4 A6). A step that applies
- * nothing (the table does it), and one taken with Skip or Apply, is not one.
+ * nothing (the table does it), and one taken with Skip or Apply, is not one,
+ * but an Upkeep the pool cannot pay is until its Deterioration is rolled.
  */
 export function skippedSteps(
   input: Omit<StepPlanInput, 'stepName'> & {
@@ -434,8 +455,9 @@ export function skippedSteps(
   if (taken === null) return []
   return steps.flatMap((step, index) =>
     index <= upTo &&
-    !taken.includes(index) &&
-    stepPlan({ ...units, stepName: step.name }).some(line => line.skippable)
+    stepPlan({ ...units, stepName: step.name }).some(
+      line => line.owed || (line.skippable && !taken.includes(index))
+    )
       ? [index]
       : []
   )
@@ -452,6 +474,17 @@ export function leftOnMove(from: number, to: number, skipped: readonly number[])
 /** Steps by number and name, as a list reads them: "3 Restore your Mech & Pilot, 7 Train". */
 export function stepNames(steps: readonly { name: string }[], indexes: readonly number[]): string {
   return indexes.map(i => `${i + 1} ${steps[i]?.name ?? ''}`.trim()).join(', ')
+}
+
+/**
+ * The lines left off: those the player `toggled` from where each starts, ticked
+ * or not (`startsOff`).
+ */
+export function untickedLines(
+  lines: readonly PlanLine[],
+  toggled: ReadonlySet<string>
+): ReadonlySet<string> {
+  return new Set(lines.filter(l => toggled.has(l.key) !== (l.startsOff ?? false)).map(l => l.key))
 }
 
 /** The Downtime steps the ticked lines switch on. */
@@ -506,8 +539,8 @@ export function nobodyActs(input: {
  * Whether a Game's step moves on by itself on the Mediator's screen (r7 D3,
  * `DOWNTIME_AUTO_PASS`): every seat has finished it, or nobody can act in it.
  * Never the last step (ending asks first), never one the Mediator stepped
- * back to (`held`), never Upkeep while the crawler's is unpaid (the
- * Mediator's to pay), and never Craft while Nanites wait to be processed.
+ * back to (`held`), never Upkeep while there is something left to do for the
+ * crawler (`upkeepOpen`), and never Craft while Nanites wait to be processed.
  */
 export function passesByItself(input: {
   stepName: string
@@ -517,12 +550,12 @@ export function passesByItself(input: {
   of: number
   crawler: boolean
   carried: number | null
-  upkeepUnpaid: boolean
+  upkeepOpen: boolean
   nanitesWaiting: boolean
 }): boolean {
   const { stepName, last, held, done, of } = input
   if (last || held) return false
-  if (stepName === UPKEEP_STEP_NAME && input.upkeepUnpaid) return false
+  if (stepName === UPKEEP_STEP_NAME && input.upkeepOpen) return false
   if (stepName === CRAFT_STEP_NAME && input.nanitesWaiting) return false
   return nobodyActs(input) || (of > 0 && done >= of)
 }

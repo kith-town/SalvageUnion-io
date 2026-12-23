@@ -6,16 +6,20 @@
  * Every Inert pile rolls a d20 and is spent; a 20 is an Active Meld Nanite
  * (`processNanites`). It needs an Intact Nanite Processing Bay. The spent
  * piles go as this Downtime's one Nanites op (`claim`), as Upkeep does, so
- * two presses or two tabs cannot spend the same piles twice. The dice go
+ * two presses or two tabs cannot spend the same piles twice, and a claim that
+ * did not land is sent again with the same dice (`keptRoll`). The dice go
  * on the roll log (`recordPlayRoll`, play.md §8) and the words come back only
  * once the op has landed.
  */
 
 import type { Crawler } from 'game-domain/schemas/crawler'
+import { keptRoll, letDiceGo } from '../lib/keptDice'
 import { exoticBucket, naniteProcessingGate, processNanites } from '../lib/rules/exoticSalvage'
+import { scrapTurn, writeInTurn } from '../lib/writeInTurn'
 import { playCopy } from '../messages/play'
 import type { PlayStore } from './play.model'
 import { recordPlayRoll } from './playRolls.model'
+import type { Settling } from './playUpkeep.model'
 import type { PlayDowntime } from './situation.model'
 
 /** What the crawler's bay can do this Downtime, and how many piles wait. */
@@ -27,12 +31,13 @@ export function naniteStatus(crawler: Crawler | null) {
   return { ...gate, inert }
 }
 
-/** Process every Inert pile; what happened, in words, or null with nothing done. */
+/** Process every Inert pile: what happened, and whether there is nothing left to try again. */
 export async function processDowntimeNanites({
   crawler,
   store,
   rollD20,
   label,
+  runId,
   claim
 }: {
   crawler: Crawler | null
@@ -40,22 +45,29 @@ export async function processDowntimeNanites({
   rollD20: () => number
   /** What the roll log calls it: the step it was processed in. */
   label: string
+  /** This Downtime: dice kept through a refusal never reach the next. */
+  runId: string
   claim: PlayDowntime['claim']
-}): Promise<string | null> {
-  if (crawler === null) return null
-  const fresh = store.get('crawler', crawler.id) ?? crawler
-  if (!naniteProcessingGate(fresh).operational) return null
-  const result = processNanites(fresh.scrapPool ?? {}, rollD20)
-  if (result.processed === 0) return playCopy('noInertNanites')
-  if (!(await claim('nanites', crawler.id, { scrapPool: result.pool }))) {
-    return playCopy('nanitesAlreadyProcessed')
-  }
-  const said = playCopy('processedNanites', { processed: result.processed, found: result.found })
-  recordPlayRoll({
-    tableName: playCopy('processNanites'),
-    rolls: result.rolls,
-    label,
-    outcome: said
+}): Promise<Settling> {
+  if (crawler === null) return { said: null, settled: true }
+  return writeInTurn(scrapTurn(crawler.id), async () => {
+    const fresh = store.get('crawler', crawler.id) ?? crawler
+    if (!naniteProcessingGate(fresh).operational) return { said: null, settled: true }
+    const kept = `nanites:${runId}:${crawler.id}`
+    const roll = await keptRoll(kept, async () => rollD20)
+    const result = processNanites(fresh.scrapPool ?? {}, () => roll(20))
+    if (result.processed === 0) return { said: playCopy('noInertNanites'), settled: true }
+    const answer = await claim('nanites', crawler.id, { scrapPool: result.pool })
+    if (answer === 'already' || answer === 'made') letDiceGo(kept)
+    if (answer === 'already') return { said: playCopy('nanitesAlreadyProcessed'), settled: true }
+    if (answer !== 'made') return { said: null, settled: false }
+    const said = playCopy('processedNanites', { processed: result.processed, found: result.found })
+    recordPlayRoll({
+      tableName: playCopy('processNanites'),
+      rolls: result.rolls,
+      label,
+      outcome: said
+    })
+    return { said, settled: true }
   })
-  return said
 }

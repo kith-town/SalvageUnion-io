@@ -23,6 +23,7 @@
  * Pure: no React, no store. The reference data must be loaded (`preload`).
  */
 
+import { copyKeys, slugOfCopy } from 'game-domain/itemCopies'
 import { mechMaxima, pilotMaxima } from 'game-domain/rules/crewStatus'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
@@ -384,7 +385,8 @@ export function pilotToFoundry(
 
 // — Mech —
 
-function installedItem(slug: string, kind: 'system' | 'module', mech: Mech): FoundryItem | null {
+function installedItem(key: string, kind: 'system' | 'module', mech: Mech): FoundryItem | null {
+  const slug = slugOfCopy(key)
   const entity = kind === 'system' ? resolveSystemRef(slug) : resolveModuleRef(slug)
   if (!entity) return null
   const actions = visibleActions(entity)
@@ -402,12 +404,12 @@ function installedItem(slug: string, kind: 'system' | 'module', mech: Mech): Fou
       slots: entity.slotsRequired ?? 0,
       cargo: 0,
       salvageValue: entity.salvageValue ?? 0,
-      status: CONDITION_STATUS[conditions?.[slug] ?? 'intact'],
+      status: CONDITION_STATUS[conditions?.[key] ?? 'intact'],
       action: fields.action,
       range: fields.range,
       damage: fields.damage,
       traits: fields.traits,
-      uses: { value: mech.itemUses?.[slug] ?? fields.usesMax, max: fields.usesMax },
+      uses: { value: mech.itemUses?.[key] ?? fields.usesMax, max: fields.usesMax },
       table_id: '',
       visible: true
     },
@@ -471,12 +473,12 @@ export function mechToFoundry(mech: Mech, pilotAbilities: string[] | undefined):
       flags: refFlag('chassis', chassisRef)
     })
   }
-  for (const slug of mech.systems) {
-    const item = installedItem(slug, 'system', mech)
+  for (const key of copyKeys(mech.systems)) {
+    const item = installedItem(key, 'system', mech)
     if (item) items.push(item)
   }
-  for (const slug of mech.modules) {
-    const item = installedItem(slug, 'module', mech)
+  for (const key of copyKeys(mech.modules)) {
+    const item = installedItem(key, 'module', mech)
     if (item) items.push(item)
   }
   // The mech's name is its pattern's; the book pattern it started from is provenance, not shown.

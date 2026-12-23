@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import type { DowntimeClaim } from 'game-domain/ops/downtimeStep'
 import { downtimeClaimOpId, downtimeStepOpId } from 'game-domain/ops/downtimeStep'
 import {
   CRAFT_STEP_NAME,
@@ -201,11 +202,7 @@ describe('Downtime', () => {
   })
 
   /** The run's claim op on the crawler: its id names the run and the claim. */
-  function claimOp(
-    room: ReturnType<typeof seated>['room'],
-    claim: 'upkeep' | 'nanites',
-    patch = {}
-  ) {
+  function claimOp(room: ReturnType<typeof seated>['room'], claim: DowntimeClaim, patch = {}) {
     const runId = room.play.downtime(MEDIATOR)?.runId ?? ''
     return op('c1', patch, { id: downtimeClaimOpId(runId, claim), baseSeq: null, source: 'play' })
   }
@@ -229,6 +226,69 @@ describe('Downtime', () => {
     expect(room.play.claim(MEDIATOR, 'upkeep', { ...paid, patch: { upgradePool: 6 } })).toBe(false)
     expect(room.store.unit('c1')?.body).toMatchObject({ upgradePool: 3 })
     expect(room.play.downtime(PLAYER)?.upkeepSpent).toBe(true)
+  })
+
+  test('unpaid Upkeep is rolled for once, and then never paid (p.219)', () => {
+    const { room } = seated()
+    room.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
+    room.play.beginDowntime(MEDIATOR, AT)
+    const upkeep = Array.from({ length: downtimeStepCount() }, (_, i) => i).find(isUpkeepStep) ?? 0
+    room.play.setDowntimeStep(MEDIATOR, upkeep)
+    const roll = claimOp(room, 'deterioration', { currentSP: 5 })
+    expect(room.play.claim(MEDIATOR, 'deterioration', roll)).toBe(true)
+    expect(room.play.claim(MEDIATOR, 'deterioration', roll)).toBe(false)
+    expect(room.play.claim(MEDIATOR, 'upkeep', claimOp(room, 'upkeep'))).toBe(false)
+    expect(room.play.downtime(PLAYER)).toMatchObject({ upkeepSpent: true, deteriorated: true })
+  })
+
+  test('a Bay the roll leaves to pick stays owed until it is picked, once', () => {
+    const { room } = seated()
+    room.units.create(MEDIATOR, {
+      id: 'c1',
+      kind: 'crawler',
+      body: bodies.crawler('c1'),
+      at: AT
+    })
+    room.play.beginDowntime(MEDIATOR, AT)
+    const upkeep = Array.from({ length: downtimeStepCount() }, (_, i) => i).find(isUpkeepStep) ?? 0
+    room.play.setDowntimeStep(MEDIATOR, upkeep)
+    const claim = (name: DowntimeClaim) => room.play.claim(MEDIATOR, name, claimOp(room, name))
+    expect(claim('owed-bay')).toBe(false)
+    const crawlerBays = [{ bayRef: 'med-bay', condition: 'damaged' }, { bayRef: 'mech-bay' }]
+    const roll = claimOp(room, 'deterioration-bay', { crawlerBays })
+    expect(room.play.claim(MEDIATOR, 'deterioration-bay', roll)).toBe(true)
+    expect(claim('deterioration')).toBe(false)
+    expect(claim('upkeep')).toBe(false)
+    expect(room.play.downtime(PLAYER)).toMatchObject({
+      deteriorated: true,
+      bayOwed: true,
+      damagedBefore: [0]
+    })
+    expect(claim('owed-bay')).toBe(true)
+    expect(claim('owed-bay')).toBe(false)
+    expect(room.play.downtime(PLAYER)?.bayOwed).toBeUndefined()
+  })
+
+  test('the Research Engineer’s craft is claimed once, in any step', () => {
+    const { room } = seated()
+    room.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
+    room.play.beginDowntime(MEDIATOR, AT)
+    const mine = claimOp(room, 'research')
+    expect(room.play.claim(MEDIATOR, 'research', mine)).toBe(true)
+    // Asked again by the tab that made it, it is still that tab's; another's is not.
+    expect(room.play.claim(MEDIATOR, 'research', mine)).toBe(true)
+    expect(room.play.claim(MEDIATOR, 'research', { ...mine, at: mine.at + 1 })).toBe(false)
+    expect(room.play.downtime(PLAYER)).toMatchObject({ researched: true, upkeepSpent: false })
+  })
+
+  test('a roll that changes nothing still settles the Upkeep', () => {
+    const { room } = seated()
+    room.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
+    room.play.beginDowntime(MEDIATOR, AT)
+    const upkeep = Array.from({ length: downtimeStepCount() }, (_, i) => i).find(isUpkeepStep) ?? 0
+    room.play.setDowntimeStep(MEDIATOR, upkeep)
+    expect(room.play.claim(MEDIATOR, 'deterioration', claimOp(room, 'deterioration'))).toBe(true)
+    expect(room.play.downtime(PLAYER)?.deteriorated).toBe(true)
   })
 
   test('a Downtime that paid its Upkeep under the old flag stays paid', () => {

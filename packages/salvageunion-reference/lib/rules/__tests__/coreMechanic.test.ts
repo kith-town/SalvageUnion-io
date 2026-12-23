@@ -110,7 +110,7 @@ describe('describePushOutcome', () => {
     const effect = performHeatCheck({ heat: 6, currentSP: 8, roll: seqRoll(3, 4) })
     const line = describePushOutcome(6, effect)
     expect(line).toContain('System Overload: One of your Mech')
-    expect(line).toContain('Mark the System on the sheet.')
+    expect(line).toContain('Choose the System it destroys.')
   })
 
   test('a 20 is Reactor Overdrive: the free action or Push, verbatim (p.235)', () => {

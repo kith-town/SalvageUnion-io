@@ -1,5 +1,6 @@
 import { crawlerTechLevelOf } from '../crawlerLevel'
-import { withCondition } from '../mechConditions'
+import { slugOfCopy } from '../itemCopies'
+import { hasCondition, withCondition } from '../mechConditions'
 /**
  * Union Crawler Downtime Procedure.
  *
@@ -36,6 +37,7 @@ import { withCondition } from '../mechConditions'
 
 import { SalvageUnionReference } from 'salvageunion-reference'
 import {
+  halfSalvageValue,
   pilotMaxAP,
   pilotMaxHP,
   resolveChassisRef,
@@ -56,6 +58,7 @@ import { mechHasCondition, mechMaxima } from './crewStatus'
 const DOWNTIME_STEP_KEYS = [
   'restoreMechs',
   'repairItems',
+  'repairChassis',
   'healPilots',
   'healInjuries',
   'trainPilots',
@@ -73,6 +76,7 @@ export function allDowntimeSteps(): DowntimeSteps {
   return {
     restoreMechs: true,
     repairItems: true,
+    repairChassis: true,
     healPilots: true,
     healInjuries: true,
     trainPilots: true,
@@ -100,6 +104,9 @@ export const TRAIN_STEP_NAME = 'Train your Pilot'
  * so what the table means to sell is sold first.
  */
 export const CRAFT_STEP_NAME = 'Craft Mech Chassis, Systems, and Modules'
+
+/** The Crawler Downtime step a pilot takes equipment from the Armoury in (p.228). */
+export const EQUIPMENT_STEP_NAME = 'Obtain Pilot Equipment'
 
 /** The Crawler Downtime guide's steps, in order; empty when the guide is missing. */
 export function downtimeGuideSteps() {
@@ -233,12 +240,16 @@ export function mechBayStatus(crawler: Pick<Crawler, 'crawlerBays'>): MechBaySta
 // Mech patch (restore + repair + recharge)
 // ---------------------------------------------------------------------------
 
-/** The 'Chassis Damaged' condition label written by the Critical Damage flow. */
+/** The 'Chassis Damaged' condition, as a player writes it: nothing in the app does, and a Mech at 0 SP reads the same. */
 export const CHASSIS_DAMAGED_CONDITION = 'Chassis Damaged'
 
-/** Resolve an installed system/module slug to its Tech Level. */
+/** Conditions without 'Chassis Damaged', however it was written. */
+const chassisMended = (conditions: readonly string[]): string[] =>
+  conditions.filter(c => c.trim().toLowerCase() !== CHASSIS_DAMAGED_CONDITION.toLowerCase())
+
+/** Resolve an installed system/module's key (`copyKeys`) to its Tech Level. */
 function installedItemTechLevel(ref: string): number | undefined {
-  const item = resolveInstalledRef(ref)
+  const item = resolveInstalledRef(slugOfCopy(ref))
   return typeof item?.techLevel === 'number' ? item.techLevel : undefined
 }
 
@@ -246,6 +257,23 @@ function installedItemTechLevel(ref: string): number | undefined {
 function chassisTechLevel(chassisRef: string): number | undefined {
   const chassis = resolveChassisRef(chassisRef)
   return typeof chassis?.techLevel === 'number' ? chassis.techLevel : undefined
+}
+
+/**
+ * What a downed Mech's Chassis costs to repair where the crawler cannot do it
+ * for free (Core Book p.221): half its Salvage Value in Scrap of its Tech
+ * Level or higher. Null at any other time: SP left, a Chassis of the crawler's
+ * Tech Level or lower, or one with no numeric Tech Level.
+ */
+export function chassisRepairDue(
+  mech: Pick<Mech, 'currentSP' | 'conditions' | 'chassisRef'>,
+  crawlerTl: number
+): { cost: number; tl: number } | null {
+  if (mech.currentSP !== 0 && !hasCondition(mech.conditions, CHASSIS_DAMAGED_CONDITION)) return null
+  const chassis = resolveChassisRef(mech.chassisRef)
+  const tl = chassis?.techLevel
+  if (typeof tl !== 'number' || tl <= crawlerTl) return null
+  return { cost: halfSalvageValue(chassis?.salvageValue ?? 0), tl }
 }
 
 export type RepairableItems = {
@@ -336,10 +364,15 @@ export function downtimeMechPatch(
   if (mechHasCondition(mech, 'Destroyed')) return {}
   const patch: Partial<Mech> = {}
   const bayOperational = mechBay?.operational ?? true
+  const { maxSP, maxEP } = mechMaxima(mech, pilotAbilities, [])
+  // A Chassis the crawler cannot repair for free keeps its SP until it is paid for.
+  const chassisDue = chassisRepairDue(mech, crawlerTl) !== null
+
+  if (bayOperational && (chassisDue ? steps.repairChassis : steps.restoreMechs)) {
+    if (mech.currentSP !== undefined && mech.currentSP !== maxSP) patch.currentSP = maxSP
+  }
 
   if (steps.restoreMechs && bayOperational) {
-    const { maxSP, maxEP } = mechMaxima(mech, pilotAbilities, [])
-    if (mech.currentSP !== undefined && mech.currentSP !== maxSP) patch.currentSP = maxSP
     if (mech.currentEP !== undefined && mech.currentEP !== maxEP) patch.currentEP = maxEP
     if (resolveGauge(mech.currentHeat) !== 0) patch.currentHeat = 0
     // The Reactor's Shutdown and Vulnerable are a fight's, never next week's
@@ -359,11 +392,13 @@ export function downtimeMechPatch(
     if (nextSystems) patch.systemConditions = nextSystems
     const nextModules = repairConditionMap(mech.moduleConditions, repairSet)
     if (nextModules) patch.moduleConditions = nextModules
-    if (chassisRepairable) {
-      patch.conditions = (patch.conditions ?? mech.conditions).filter(
-        c => c.trim().toLowerCase() !== CHASSIS_DAMAGED_CONDITION.toLowerCase()
-      )
-    }
+    if (chassisRepairable) patch.conditions = chassisMended(patch.conditions ?? mech.conditions)
+  }
+
+  if (steps.repairChassis && bayOperational && chassisDue) {
+    const conditions = patch.conditions ?? mech.conditions
+    if (hasCondition(conditions, CHASSIS_DAMAGED_CONDITION))
+      patch.conditions = chassisMended(conditions)
   }
 
   if (steps.rechargeUses && Object.keys(mech.itemUses ?? {}).length > 0) {

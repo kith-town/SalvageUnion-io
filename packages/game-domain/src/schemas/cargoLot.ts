@@ -1,10 +1,11 @@
 import { z } from 'salvageunion-reference/zod'
+import { ChoiceSelectionsSchema } from './choiceSelections'
 
 /**
  * CargoLot — the unified cargo model shared by mechs, mech patterns, and
  * crawlers.
  *
- * Shape: `{ id, kind: 'bulk' | 'unit', name, cat, tl?, qty?, units, code }`
+ * Shape: `{ id, kind: 'bulk' | 'unit', name, cat, tl?, qty?, units, code, part? }`
  *   - `kind: 'bulk'`  — arbitrary ×N quantity, splittable when moved (qty set).
  *   - `kind: 'unit'`  — atomic entity, moves whole-or-not (qty absent).
  *   - `units`         — total cargo-slot cost of the lot (bulk: per the whole lot).
@@ -30,7 +31,24 @@ export const CargoLotSchema = z
     /** Cargo-slot cost of the whole lot. */
     units: z.number().int().min(0),
     /** Short display code for cargo chits. */
-    code: z.string()
+    code: z.string(),
+    /**
+     * The System or Module the lot is, so it can be repaired and fitted.
+     * Absent on a Chassis, goods, and a lot stored before parts were kept.
+     * Uses are not kept: parts come off and go on in Downtime, which recharges
+     * them all (Core Book p.228).
+     */
+    part: z
+      .object({
+        kind: z.enum(['system', 'module']),
+        slug: z.string().min(1),
+        /** It may not be mounted until it is repaired (Core Book p.249). */
+        damaged: z.boolean().optional(),
+        /** The options picked on it, as `itemChoices` keeps them on a Mech. */
+        choices: ChoiceSelectionsSchema.optional()
+      })
+      .strict()
+      .optional()
   })
   .strict()
   .superRefine((lot, ctx) => {

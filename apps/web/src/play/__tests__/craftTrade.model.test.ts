@@ -16,16 +16,19 @@ import {
 
 /** Solo Downtime's Crafting and Trading Bays (Core Book pp.222-223, r6 D5, D6). */
 describe('crafting', () => {
-  test('a Crafting Bay makes Systems and Modules of its Tech Level or lower', () => {
+  test('a Crafting Bay makes Chassis, Systems and Modules of its Tech Level or lower', () => {
     expect(craftables(1).every(w => w.tl === 1)).toBe(true)
     expect(craftables(2).some(w => w.tl === 2)).toBe(true)
-    expect(craftables(2).some(w => w.kind === 'chassis')).toBe(false)
+    expect(craftables(2).every(w => w.tl <= 2)).toBe(true)
+    expect(findCraftables(1, 'mule').map(w => w.kind)).toEqual(['chassis'])
+    // An Engineering crawler's Research Engineer makes one a level higher (p.216).
+    expect(craftables(2, 'engineering').at(-1)?.tl).toBe(3)
     expect(findCraftables(6, '')).toEqual([])
     expect(findCraftables(1, 'armour plating').map(w => w.name)).toContain('Armour Plating')
   })
 
   test('crafting spends its Salvage Value in Scrap of its Tech Level or higher, or says the shortfall', () => {
-    const ware = { tl: 2, salvageValue: 5 }
+    const ware = { tl: 2, price: 5 }
     expect(spendFor({ tl1: 9, tl2: 3, tl3: 4 }, ware)).toMatchObject({
       ok: true,
       pool: { tl1: 9, tl2: 0, tl3: 2 }
@@ -34,7 +37,7 @@ describe('crafting', () => {
   })
 
   test('what a ware lacks is known before the press: 0 when the pool pays it (r8 D1)', () => {
-    const ware = { tl: 2, salvageValue: 5 }
+    const ware = { tl: 2, price: 5 }
     expect(shortOf({ tl1: 9, tl2: 3 }, ware)).toBe(2)
     expect(shortOf({ tl2: 3, tl3: 2 }, ware)).toBe(0)
     expect(shortOf({}, ware)).toBe(5)
@@ -85,6 +88,20 @@ describe('a craft is one change', () => {
     ])
   })
 
+  test('once the item has left where the craft put it, nothing is taken back', () => {
+    const stored = craftUpdates(crawler, null, ware, false)
+    const mounted = craftUpdates(crawler, mech, ware, true)
+    if (!stored.ok || !mounted.ok) throw new Error('short')
+    // Fitted from the Storage Bay since; taken off the Mech since.
+    expect(uncraftUpdates({ ...crawler, cargoLots: [] }, null, stored.crafted)).toBeNull()
+    expect(uncraftUpdates(crawler, mech, mounted.crafted)).toBeNull()
+    // Beside a copy the Mech already had, which stays.
+    const one = { ...mech, systems: [ware.slug] }
+    const second = craftUpdates(crawler, one, ware, true)
+    if (!second.ok) throw new Error('short')
+    expect(uncraftUpdates(crawler, one, second.crafted)).toBeNull()
+  })
+
   test('short, nothing is written', () => {
     expect(craftUpdates({ ...crawler, scrapPool: {} }, mech, ware, true)).toMatchObject({
       ok: false
@@ -101,6 +118,10 @@ describe('the Trading Bay’s wares', () => {
     const last = waresAt('module', 3).length
     expect(tradeOffers('module', 3, n => n)[0]?.slug).toBe(waresAt('module', 3)[last - 1]?.slug)
     expect(tradeOffers('nothing', 3, () => 1)).toEqual([])
+    const caravan = tradeOffers('chassis-system-and-module', 3, () => 1, 'trade-caravan')
+    expect(caravan.map(w => w.kind)).toEqual(['chassis', 'system', 'module'])
+    // The Savvy Trader's price, while it stores at its full size (p.217).
+    for (const w of caravan) expect(w.price).toBe(Math.max(1, w.salvageValue - 1))
     expect(tradeOffers('chassis', 2, () => 1)[0]?.kind).toBe('chassis')
   })
 })

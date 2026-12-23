@@ -103,6 +103,7 @@ export function SlotGrid({
               <span
                 key={i}
                 aria-hidden="true"
+                data-pip={state === 'empty' ? 'off' : 'on'}
                 style={{
                   ...CELL,
                   ...(mini ? MINI_CELL : {}),

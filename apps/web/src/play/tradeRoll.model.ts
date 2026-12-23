@@ -16,6 +16,48 @@ export type TradeRoll = {
   bought: readonly string[]
 }
 
+/**
+ * The Downtimes whose Research Engineer's one craft (Core Book p.216) is
+ * claimed from the room but not made: refused, or taken back with Undo. This
+ * tab may make it; after a reload the crawler's own Crafting Bay still can,
+ * which counts nothing. By run, so it outlasts leaving Play and never reaches the
+ * next Downtime. `lost` are the ones this tab claimed and heard no answer to:
+ * the craft stays offered here until the room says whose the claim is. `making`
+ * are the ones whose craft is out now, wherever the panel that sent it has gone,
+ * and `spent` those whose one craft is made, before the room's word of it is read.
+ */
+export const useResearchBack = create<{
+  back: ReadonlySet<string>
+  lost: ReadonlySet<string>
+  making: ReadonlySet<string>
+  spent: ReadonlySet<string>
+  /** Note the craft as out (`true`) or answered. */
+  make: (runId: string, out: boolean) => void
+  lose: (runId: string) => void
+  give: (runId: string, back: boolean) => void
+}>(set => ({
+  back: new Set(),
+  lost: new Set(),
+  making: new Set(),
+  spent: new Set(),
+  make: (runId, out) =>
+    set(was => {
+      const next = new Set(was.making)
+      if (out) next.add(runId)
+      else next.delete(runId)
+      return { making: next }
+    }),
+  lose: runId => set(was => ({ lost: new Set(was.lost).add(runId) })),
+  give: (runId, back) =>
+    set(was => {
+      const less = (ids: ReadonlySet<string>) => [...ids].filter(id => id !== runId)
+      const [held, gone] = [less(was.back), less(was.spent)]
+      if (back) held.push(runId)
+      else gone.push(runId)
+      return { back: new Set(held), spent: new Set(gone), lost: new Set(less(was.lost)) }
+    })
+}))
+
 export const useTradeRolls = create<{
   byCrawler: Readonly<Record<string, TradeRoll>>
   put: (crawlerId: string, roll: TradeRoll) => void

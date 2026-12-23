@@ -31,6 +31,7 @@ import {
 import { unitRowModel } from '../../lib/units/unitModel'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { AssignedSlot, AssignedUnit } from './assignedUnits.model'
+import { usePrinting } from './printing.model'
 import { FoldEmptyRelated } from './relatedUnitsFold.model'
 
 const KIND_NAME: Record<SheetKind, string> = {
@@ -48,23 +49,33 @@ const noneOf = (kind: SheetKind): string =>
       : buildSheetCopy('noCrawler')
 
 export function RelatedUnits({
-  units,
+  units: linked,
   slots = [],
   editable,
-  writes = editable
+  writes = editable,
+  companionsOnPaper = false
 }: {
   units: readonly AssignedUnit[]
   slots?: readonly AssignedSlot[]
   editable: boolean
   /** The viewer may write the sheet, in Read as in Edit: each empty place offers Assign and + Create. */
   writes?: boolean
+  /** On paper only the companions print: a Mech's own drones, not its Pilot and Crawler. */
+  companionsOnPaper?: boolean
 }) {
   // The unit whose Change picker its ⋯ opened.
   const [changing, setChanging] = useState<string | null>(null)
   // A place of many (a crawler's bay) that holds some reads by its units alone
   // to a viewer who cannot add one.
-  const open = slots.filter(slot => writes || (!slot.many?.filled && !slot.writerOnly))
+  // On paper a place to fill has nothing to press, so it is not drawn.
+  const printing = usePrinting()
+  const units =
+    printing && companionsOnPaper ? linked.filter(unit => unit.kind === 'companion') : linked
+  const open = printing
+    ? []
+    : slots.filter(slot => writes || (!slot.many?.filled && !slot.writerOnly))
   const fold = useContext(FoldEmptyRelated) && units.length === 0 && open.length > 0
+  if (printing && units.length === 0) return null
   return (
     <SlabSection
       id="linked-units"

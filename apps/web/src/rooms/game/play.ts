@@ -2,11 +2,11 @@ import type { DowntimeClaim } from 'game-domain/ops/downtimeStep'
 import { isSeatFreeStep } from 'game-domain/rules/downtime'
 import { DOWNTIME_RULINGS } from 'game-domain/rules/downtimeRulings'
 import type { ScrapByTl } from 'game-domain/rules/tallyScrap'
-import type { Running } from '../downtime'
+import type { ClaimState, Running } from '../downtime'
 import {
   beginDowntime,
-  claimed,
   claimInStep,
+  claimState,
   doneSteps,
   moveDowntime,
   moveScrapInStep,
@@ -25,7 +25,7 @@ import type { GameUnits } from './units'
  */
 
 /** The Game's Downtime as every member reads it (`downtime.state`), and each pilot's steps taken. */
-export type DowntimeRead = {
+export type DowntimeRead = ClaimState & {
   running: boolean
   runId: string | null
   stepIndex: number | null
@@ -36,7 +36,6 @@ export type DowntimeRead = {
    * seat-free step (`isSeatFreeStep`). Read, never stored.
    */
   completedBy: { userId: string; displayName: string }[]
-  upkeepSpent: boolean
   /** Each pilot's steps taken this Downtime, by pilot id. */
   doneSteps: Record<string, number[]>
   /** The pilots whose carried Scrap is moved to the crawler this Downtime (r6 D1). */
@@ -93,7 +92,7 @@ export class GamePlay extends SeatTable {
     return {
       running: true,
       ...running,
-      upkeepSpent: claimed(this.store, running, 'upkeep'),
+      ...claimState(this.store, running),
       completedBy: this.store
         .members()
         .filter(m => {
@@ -128,7 +127,7 @@ export class GamePlay extends SeatTable {
     this.asMediator(actor, () => this.place.write(null))
   }
 
-  /** Pay the crawler's Upkeep or process its Nanites (`claimInStep`): the Mediator's, as the Downtime is. */
+  /** Make one of the Downtime's claims on its crawler (`claimInStep`): the Mediator's, as the Downtime is. */
   claim(actor: string, claim: DowntimeClaim, op: OpInput): boolean {
     return this.asMediator(actor, () => {
       const crawler = this.store.requireUnit(op.unitId)

@@ -37,9 +37,17 @@ export function ruleBreakLine(made: RuleBreak): string {
 
 const toastId = (unitId: string, stat: RuleBreakStat) => `rule-break:${unitId}:${stat}`
 
-/** Say each break an edit made, on the document's one toaster. */
-export function ruleBreakToast(unitId: string, made: readonly RuleBreak[]) {
-  for (const one of made) toast.warning(ruleBreakLine(one), { id: toastId(unitId, one.stat) })
+/**
+ * Say each break an edit made, on the document's one toaster; `besideActions`
+ * where the edit has just posted its own Undo, which stays.
+ */
+export function ruleBreakToast(
+  unitId: string,
+  made: readonly RuleBreak[],
+  options: { besideActions?: boolean } = {}
+) {
+  for (const one of made)
+    toast.warning(ruleBreakLine(one), { id: toastId(unitId, one.stat), ...options })
 }
 
 const buildToastId = (unitId: string) => `rule-break:${unitId}:build`

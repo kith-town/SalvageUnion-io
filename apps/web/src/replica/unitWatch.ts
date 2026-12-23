@@ -11,7 +11,7 @@ import type { EntityType } from './types'
 const writeWatchers = new Set<(id: string) => void>()
 
 /**
- * Hear every write to a unit as it starts (`update`, `delete`), by the unit's
+ * Hear every write to a unit as it starts (`update`, `transfer`, `delete`), by the unit's
  * id: a notice that stands "until the next change to that sheet" leaves on it
  * (`undoToast`). Answers the way to stop hearing.
  */

@@ -5,6 +5,7 @@
  * skippable).
  */
 import { describe, expect, test } from 'bun:test'
+import { downtimeMechPatch, UPKEEP_STEP_NAME } from 'game-domain/rules/downtime'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import { crawlerFixture, mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import type { StepPlanInput } from '../playDowntime.model'
@@ -16,8 +17,10 @@ import {
   passesByItself,
   restoreAgainLine,
   restoreLead,
+  skippedSteps,
   stepPlan,
-  stepsFor
+  stepsFor,
+  untickedLines
 } from '../playDowntime.model'
 
 const RESTORE = 'Restore your Mech & Pilot'
@@ -62,6 +65,46 @@ describe('the restore step', () => {
         blocked: 'Mech Bay damaged: no restore or repair this Downtime'
       }
     ])
+  })
+
+  test('with no crawler record the Tech Level the Pilot names repairs the Chassis', () => {
+    const mech = mechFixture({ id: 'm', name: 'Atlas', chassisRef: 'colossus', currentSP: 0 })
+    const keys = (pilotCrawlerTl: number) =>
+      plan({ mech, crawler: null, pilotCrawlerTl }).map(line => line.key)
+    expect(keys(1)).toContain('chassis')
+    expect(keys(4)).not.toContain('chassis')
+  })
+
+  test('a Chassis above the crawler waits, unticked, on what its repair costs, and the rest of Restore goes on (p.221)', () => {
+    const colossus = mechFixture({
+      id: 'm',
+      name: 'Atlas',
+      chassisRef: 'colossus',
+      currentSP: 0,
+      currentHeat: 3,
+      conditions: ['Chassis Damaged']
+    })
+    const lines = plan({ mech: colossus, crawler: crawler(3) })
+    expect(lines[0]).toMatchObject({ key: 'mech', chips: [{ label: 'Heat', value: '3→0' }] })
+    expect(lines[1]).toMatchObject({ key: 'chassis', startsOff: true, skippable: true })
+    expect(lines[1]?.note).toContain('8 Scrap of Tech 4 or higher')
+    const patchWith = (toggled: string[]) =>
+      downtimeMechPatch(
+        colossus,
+        undefined,
+        3,
+        stepsFor(lines, untickedLines(lines, new Set(toggled)))
+      )
+    expect(patchWith([])).toEqual({ currentHeat: 0 })
+    // Paid for: whole again, and not asked for a second time.
+    const paid = patchWith(['chassis'])
+    expect(paid.currentSP).toBeGreaterThan(0)
+    expect(paid.conditions).toEqual([])
+    // A crawler of its Tech Level repairs it for free; so does one with SP left.
+    const keys = (mech: typeof colossus, tl: number) =>
+      plan({ mech, crawler: crawler(tl) }).map(line => line.key)
+    expect(keys(colossus, 4)).not.toContain('chassis')
+    expect(keys({ ...colossus, currentSP: 1, conditions: [] }, 1)).not.toContain('chassis')
   })
 
   test('a Med Bay that heals the injury counts it healed', () => {
@@ -246,9 +289,11 @@ describe('the other steps', () => {
       const short = upkeep({ spent: false, canPay }, crawler(2))
       expect(short?.chips[1]?.label).toBe('Short by 5')
       expect(short?.skippable).toBe(false)
-      expect(short?.note).toBe('Unpaid Upkeep: Workshop Manual · p.218.')
+      expect(short?.note).toBe('Unpaid Upkeep: Workshop Manual · pp.218-219.')
     }
     expect(upkeep({ spent: true, canPay: true }, crawler(2))?.chips[1]?.label).toBe('Paid')
+    const rolled = upkeep({ spent: true, canPay: true, deteriorated: true }, crawler(2))
+    expect(rolled?.chips[1]?.label).toBe('Unpaid')
     // No crawler, no Upkeep to plan.
     expect(plan({ stepName: 'Upkeep & Upgrade' })).toEqual([])
   })
@@ -305,6 +350,24 @@ describe('the craft step: Process Nanites (False Flag p.66)', () => {
   })
 })
 
+test('an Upkeep the pool cannot pay is left unfinished until its Deterioration is rolled', () => {
+  const at = (spent: boolean, canPay = true) =>
+    skippedSteps({
+      steps: [{ name: UPKEEP_STEP_NAME }],
+      upTo: 0,
+      taken: [0],
+      pilot: null,
+      mech: null,
+      crawler: { ...crawler(2), scrapPool: {} },
+      pilotCrawlerTl: 2,
+      upkeep: { spent, canPay }
+    })
+  expect(at(false)).toEqual([0])
+  expect(at(true)).toEqual([])
+  // The Mediator's to settle, not this player's.
+  expect(at(false, false)).toEqual([])
+})
+
 describe('leftOnMove (r5 A3)', () => {
   test('moved on, the skipped steps from where the table stood are the ones left unfinished', () => {
     expect(leftOnMove(0, 3, [0, 2])).toEqual([0, 2])
@@ -327,7 +390,7 @@ describe('a step that passes by itself (r7 D3)', () => {
     of: 2,
     crawler: true,
     carried: 0,
-    upkeepUnpaid: false,
+    upkeepOpen: false,
     nanitesWaiting: false
   }
 
@@ -357,7 +420,7 @@ describe('a step that passes by itself (r7 D3)', () => {
     const all = { ...base, done: 2 }
     expect(passesByItself({ ...all, last: true })).toBe(false)
     expect(passesByItself({ ...all, held: true })).toBe(false)
-    expect(passesByItself({ ...all, stepName: 'Upkeep & Upgrade', upkeepUnpaid: true })).toBe(false)
+    expect(passesByItself({ ...all, stepName: 'Upkeep & Upgrade', upkeepOpen: true })).toBe(false)
     expect(passesByItself({ ...all, stepName: 'Upkeep & Upgrade' })).toBe(true)
     expect(
       passesByItself({

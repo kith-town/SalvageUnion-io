@@ -25,6 +25,7 @@ import { poolShortfall } from '../../lib/rules/crawlerEconomy'
 import { BAY_REPAIR_COST, bayRepairPatch } from '../../lib/rules/crawlerItems'
 import { runWrite } from '../../lib/runWrite'
 import { expansionCrawlerBays } from '../../lib/wizard/crawlerFormState'
+import { scrapTurn, writeInTurn } from '../../lib/writeInTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL, LIVE_SHEET_TXN } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
@@ -119,11 +120,17 @@ export function CrawlerSheet({
    */
   function repairBay(entry: CrawlerBayEntry, index: number) {
     if (readOnly) return
-    const fresh = storeState.get('crawler', crawler.id) ?? crawler
-    const { crawlerPatch, bayPatch } = bayRepairPatch(fresh.scrapPool ?? {}, tl)
-    runWrite(() => storeState.update('crawler', crawler.id, crawlerPatch, LIVE_SHEET_TXN))
     runWrite(() =>
-      storeState.updateCrawlerBay(crawler.id, entry.bayRef, bayPatch, index, LIVE_SHEET_TXN)
+      writeInTurn(scrapTurn(crawler.id), async () => {
+        const fresh = storeState.get('crawler', crawler.id) ?? crawler
+        // Pressed twice, or repaired elsewhere meanwhile: paid for once.
+        if (fresh.crawlerBays?.[index]?.condition !== 'damaged') return
+        const { crawlerPatch, bayPatch } = bayRepairPatch(fresh.scrapPool ?? {}, tl)
+        await Promise.all([
+          storeState.update('crawler', crawler.id, crawlerPatch, LIVE_SHEET_TXN),
+          storeState.updateCrawlerBay(crawler.id, entry.bayRef, bayPatch, index, LIVE_SHEET_TXN)
+        ])
+      })
     )
   }
 

@@ -103,6 +103,7 @@ function noSteps(): DowntimeSteps {
   return {
     restoreMechs: false,
     repairItems: false,
+    repairChassis: false,
     healPilots: false,
     healInjuries: false,
     trainPilots: false,

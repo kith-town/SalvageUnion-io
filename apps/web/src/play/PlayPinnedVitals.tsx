@@ -12,6 +12,7 @@
  * column holds them, so nothing is pinned.
  */
 
+import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { SHEET_VITALS } from '../build/sheet/sheetVitals.model'
 import { heatDangerFrom, PhoneVitals, PhoneVitalsGlance } from '../components/app'
@@ -39,7 +40,8 @@ const tone = (kind: PinnedUnit['kind']) => ({ '--tone': `var(--color-${kind})` }
 export function PlayPinnedVitals({
   units,
   live,
-  onWrite
+  onWrite,
+  pilotFoot
 }: {
   units: readonly PinnedUnit[]
   /** Which units take writes (`usePlayUnits().live`). */
@@ -53,6 +55,8 @@ export function PlayPinnedVitals({
     label: string,
     note?: string
   ) => void
+  /** Under the pilot's open rows: its Motto, Keepsake and Background, for the re-roll. */
+  pilotFoot?: ReactNode
 }) {
   const [open, setOpen] = useState<string | null>(null)
   // "Take 3 damage" in one write: an open row's number asks for the amount.
@@ -131,6 +135,7 @@ export function PlayPinnedVitals({
         <PhoneVitals
           label={playCopy('sVitals', { name: picked.unit.name })}
           style={tone(picked.unit.kind)}
+          foot={picked.unit.kind === 'pilot' ? pilotFoot : undefined}
           vitals={picked.unit.vitals.map(v => ({
             key: v.label.toLowerCase(),
             label: v.label,

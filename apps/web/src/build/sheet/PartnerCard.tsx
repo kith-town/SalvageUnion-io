@@ -30,10 +30,11 @@ import type { UnitsStore } from '../../replica/units'
  * Superseded the partner live sheet; see ADR-028.
  */
 
+import { addCopy, copyKeys, sameCopies } from 'game-domain/itemCopies'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { ItemCondition } from 'game-domain/schemas/itemCondition'
 import type { PartnerInstance } from 'game-domain/schemas/partner'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { nameToSlug } from 'salvageunion-reference'
 import {
   installedSlots,
@@ -50,7 +51,8 @@ import {
   MiniGrid,
   ReferenceEntityCard,
   SlabSection,
-  Stack
+  Stack,
+  toast
 } from '../../components/index'
 import { usePartnerCargo } from '../../lib/cargo/usePartnerCargo'
 import { occurrenceKeys } from '../../lib/occurrenceKeys'
@@ -67,14 +69,16 @@ import {
   partnerTechLevel,
   resolvePartnerStatBlock
 } from '../../lib/rules/partnerStats'
-import { runWrite } from '../../lib/runWrite'
+import { askWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import { libCargoCopy } from '../../messages/lib-cargo'
 import type { ChangeMeta } from '../../replica/provenance'
 import { LIVE_SHEET_MANUAL, LIVE_SHEET_OVERRIDE } from '../../replica/provenance'
 import { useUnits } from '../../replica/units'
 import { MechItemMini } from './MechItemMini'
 import { PartnerHold } from './PartnerHold'
 import { partnerDisplayName } from './partnerDisplay.model'
+import { removalsOut } from './removals.model'
 import { SheetPickerModal } from './SheetPickerModal'
 import { SheetVitalGauge } from './SheetVitalGauge'
 import type { SheetVital } from './sheetVitals.model'
@@ -133,6 +137,7 @@ export function PartnerCard({
   const editable = !readOnly
   // Which loadout picker is open: a partner installs Systems and Modules by the
   // same rules as a mech (Core Book p.68), so it gets the mech sheet's picker.
+  const removals = useRef(removalsOut())
   const [picker, setPicker] = useState<'system' | 'module' | null>(null)
 
   const statBlock = resolvePartnerStatBlock(partner)
@@ -167,17 +172,27 @@ export function PartnerCard({
   const heat = resolveGauge(partner.currentHeat)
 
   /** Write through the HOST, in turn and on it as it then is: a partner has no store row of its own. */
-  const patch = (fields: Partial<PartnerInstance>, meta: ChangeMeta = LIVE_SHEET_MANUAL): void => {
-    if (readOnly) return
-    runWrite(() =>
-      inPartnerTurn(host.id, () => {
+  const patch = (
+    change: Partial<PartnerInstance> | ((now: PartnerInstance) => Partial<PartnerInstance> | null),
+    meta: ChangeMeta = LIVE_SHEET_MANUAL
+  ): Promise<boolean> => {
+    if (readOnly) return Promise.resolve(false)
+    return askWrite(() =>
+      inPartnerTurn(host.id, async () => {
         const now = storeState.get(hostKind, host.id) ?? host
-        return storeState.update(
+        const mine = now.partners?.find(each => each.id === partner.id) ?? partner
+        const fields = typeof change === 'function' ? change(mine) : change
+        if (fields === null) {
+          toast(libCargoCopy('partIsGone'))
+          return false
+        }
+        await storeState.update(
           hostKind,
           host.id,
           { partners: replacePartner(now.partners, partner.id, fields) },
           meta
         )
+        return true
       })
     )
   }
@@ -189,7 +204,7 @@ export function PartnerCard({
   const overrideMax = (key: keyof typeof PARTNER_MAX_OVERRIDE, pin: number | undefined): void => {
     const field = PARTNER_MAX_OVERRIDE[key]
     if (partner[field] === pin) return
-    patch({ [field]: pin }, LIVE_SHEET_OVERRIDE)
+    void patch({ [field]: pin }, LIVE_SHEET_OVERRIDE)
   }
 
   // The mech's vitals, gauge for gauge (`mechVitalRows`): Edit pins a max with
@@ -213,7 +228,7 @@ export function PartnerCard({
         value={value}
         max={parts.total}
         danger={vital === 'heat' && parts.total > 0 ? heatDangerFrom(parts.total) : undefined}
-        onChange={editable ? next => patch(write(floor(next))) : undefined}
+        onChange={editable ? next => void patch(write(floor(next))) : undefined}
         onMaxChange={editable ? next => overrideMax(key, pinFor(next, parts)) : undefined}
         breakdown={editable ? parts : undefined}
         provenance={
@@ -304,20 +319,31 @@ export function PartnerCard({
   const conditionsFor = (kind: 'system' | 'module') =>
     (kind === 'system' ? partner.systemConditions : partner.moduleConditions) ?? {}
 
-  const setItemCondition = (kind: 'system' | 'module', slug: string, next: ItemCondition): void => {
-    patch(
-      kind === 'system'
-        ? { systemConditions: { ...conditionsFor('system'), [slug]: next } }
-        : { moduleConditions: { ...conditionsFor('module'), [slug]: next } }
-    )
+  /** A change to one installed copy, made only while its key still names it (`sameCopies`). */
+  const patchPart = (itemKey: string, change: (now: PartnerInstance) => Partial<PartnerInstance>) =>
+    void patch(now => (sameCopies(now, partner, itemKey) ? change(now) : null))
+
+  const setItemCondition = (
+    kind: 'system' | 'module',
+    itemKey: string,
+    next: (current: ItemCondition) => ItemCondition
+  ): void => {
+    const field = kind === 'system' ? 'systemConditions' : 'moduleConditions'
+    patchPart(itemKey, now => ({
+      [field]: { ...now[field], [itemKey]: next(now[field]?.[itemKey] ?? 'intact') }
+    }))
+  }
+
+  /** Take one copy off, by its place among its own kind: others may have gone since. */
+  const removeItem = (kind: 'system' | 'module', index: number): void => {
+    void removals.current(partner, kind, index, make => patch(make))
   }
 
   /** The status badge CYCLES: Intact → Damaged → Destroyed → Intact. */
-  const cycleItemCondition = (kind: 'system' | 'module', slug: string): void => {
-    const current = conditionsFor(kind)[slug] ?? 'intact'
-    const next: ItemCondition =
+  const cycleItemCondition = (kind: 'system' | 'module', itemKey: string): void => {
+    setItemCondition(kind, itemKey, current =>
       current === 'intact' ? 'damaged' : current === 'damaged' ? 'destroyed' : 'intact'
-    setItemCondition(kind, slug, next)
+    )
   }
 
   const renderItems = (kind: 'system' | 'module') => {
@@ -327,6 +353,7 @@ export function PartnerCard({
     const conditions = conditionsFor(kind)
     // Keyed by occurrence, not index — see occurrenceKeys.
     const keys = occurrenceKeys(slugs)
+    const itemKeys = copyKeys(slugs)
     return (
       <SlabSection
         as="h4"
@@ -350,35 +377,31 @@ export function PartnerCard({
             )}
             edit={!readOnly}
           >
-            {slugs.map((slug, index) => (
-              <li key={keys[index]}>
-                <MechItemMini
-                  slug={slug}
-                  entity={kind === 'system' ? resolveSystem(slug) : resolveModule(slug)}
-                  condition={conditions[slug] ?? 'intact'}
-                  usesRemaining={partner.itemUses?.[slug]}
-                  scrapPool={null}
-                  readOnly={readOnly}
-                  onStatusCycle={() => cycleItemCondition(kind, slug)}
-                  onUsesChange={next =>
-                    patch({ itemUses: { ...(partner.itemUses ?? {}), [slug]: next } })
-                  }
-                  // Repair means REPAIR: straight to Intact, not the next step of
-                  // the cycle (which would destroy a Damaged item).
-                  onRepair={() => setItemCondition(kind, slug, 'intact')}
-                  onRemove={
-                    editable
-                      ? () =>
-                          patch(
-                            kind === 'system'
-                              ? { systems: partner.systems.filter((_, i) => i !== index) }
-                              : { modules: partner.modules.filter((_, i) => i !== index) }
-                          )
-                      : undefined
-                  }
-                />
-              </li>
-            ))}
+            {slugs.map((slug, index) => {
+              const itemKey = itemKeys[index] ?? slug
+              return (
+                <li key={keys[index]}>
+                  <MechItemMini
+                    slug={slug}
+                    entity={kind === 'system' ? resolveSystem(slug) : resolveModule(slug)}
+                    condition={conditions[itemKey] ?? 'intact'}
+                    usesRemaining={partner.itemUses?.[itemKey]}
+                    scrapPool={null}
+                    readOnly={readOnly}
+                    onStatusCycle={() => cycleItemCondition(kind, itemKey)}
+                    onUsesChange={next =>
+                      patchPart(itemKey, now => ({
+                        itemUses: { ...now.itemUses, [itemKey]: next }
+                      }))
+                    }
+                    // Repair means REPAIR: straight to Intact, not the next step of
+                    // the cycle (which would destroy a Damaged item).
+                    onRepair={() => setItemCondition(kind, itemKey, () => 'intact')}
+                    onRemove={editable ? () => removeItem(kind, index) : undefined}
+                  />
+                </li>
+              )
+            })}
           </MiniGrid>
         )}
       </SlabSection>
@@ -389,7 +412,6 @@ export function PartnerCard({
   const renderPicker = (kind: 'system' | 'module') => {
     const isSystem = kind === 'system'
     const slugs = isSystem ? partner.systems : partner.modules
-    const write = (next: string[]) => patch(isSystem ? { systems: next } : { modules: next })
     return (
       <SheetPickerModal
         open={picker === kind}
@@ -402,8 +424,8 @@ export function PartnerCard({
           mode="count"
           selected={slugs}
           idOf={item => nameToSlug(item.name)}
-          onAdd={slug => write([...slugs, slug])}
-          onRemove={index => write(slugs.filter((_, i) => i !== index))}
+          onAdd={slug => void patch(now => addCopy(now, kind, slug))}
+          onRemove={index => removeItem(kind, index)}
           railName={partnerDisplayName(partner)}
           chosenLabel={buildSheetCopy('installed')}
           emptyMessage={
@@ -445,14 +467,14 @@ export function PartnerCard({
                 value={partner.name ?? ''}
                 placeholder={statBlock?.name ?? buildSheetCopy('unnamed')}
                 ariaLabel={buildSheetCopy('editName')}
-                onSave={editable ? next => patch({ name: next }) : undefined}
+                onSave={editable ? next => void patch({ name: next }) : undefined}
               />
               <Field
                 label={buildSheetCopy('aIPersonality')}
                 value={partner.aiPersonality ?? ''}
                 placeholder={buildSheetCopy('rollOnTheAI')}
                 ariaLabel={buildSheetCopy('editAIPersonality')}
-                onSave={editable ? next => patch({ aiPersonality: next }) : undefined}
+                onSave={editable ? next => void patch({ aiPersonality: next }) : undefined}
               />
               <Field
                 label={buildSheetCopy('appearance')}
@@ -461,7 +483,7 @@ export function PartnerCard({
                 fill
                 placeholder={buildSheetCopy('howeverYouWish')}
                 ariaLabel={buildSheetCopy('editAppearance')}
-                onSave={editable ? next => patch({ appearance: next }) : undefined}
+                onSave={editable ? next => void patch({ appearance: next }) : undefined}
               />
             </Stack>
 

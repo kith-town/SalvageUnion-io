@@ -46,3 +46,14 @@ export const ACTION_ROW = {
   alignItems: 'center',
   gap: tokens.space[12]
 } satisfies CSSProperties
+
+/** An economy dialog's body. */
+export const BODY = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: tokens.space[16],
+  backgroundColor: tokens.color.paper,
+  padding: tokens.space[20]
+} satisfies CSSProperties
+
+export const MUTED = { ...TEXT, color: tokens.color.wkMuted } satisfies CSSProperties

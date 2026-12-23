@@ -24,7 +24,6 @@ import type { ReactNode } from 'react'
 import type { RefAbility, RefMetaEntity } from 'salvageunion-reference'
 import { CONDITION_LABELS, toEntityModel } from 'salvageunion-reference'
 import {
-  Conditions,
   Prose,
   RuleBreakMark,
   SlotGrid,
@@ -39,6 +38,7 @@ import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import { cn } from '../../lib/cn'
 import { classArt } from '../../lib/photos/defaultArt'
 import { copiesOf, copyCondition } from '../../lib/rules/equipmentCopies'
+import { injuryLines } from '../../lib/rules/injuries'
 import { cycleCondition } from '../../lib/rules/mechItems'
 import { isPartnerEquipment } from '../../lib/rules/partnerGrants'
 import {
@@ -51,8 +51,6 @@ import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
-import { ChipListEditor } from '../sheet/ChipListEditor'
-import { CONDITION_DRAFT } from '../sheet/chipWell.model'
 import { AbilityMenu, GenericEntryAdder, PilotAbilityItem } from '../sheet/PilotSheetItems'
 import type { PilotPicker } from '../sheet/PilotSheetPickers'
 import type { AbilityEntry, AbilityTreeGroup, PilotSheetModel } from '../sheet/pilotSheet.model'
@@ -67,6 +65,7 @@ import { unmadeChoiceChip } from '../wizard/pickColumns'
 import { Cost } from './Cost'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
 import { itemFact } from './itemFact.model'
+import { AilmentsEditor, PilotAilments } from './PilotAilments'
 import { pilotVitalRows } from './pilotVitalRows.model'
 import { RowRules } from './RowRules'
 import { useStoryMore } from './useStoryMore'
@@ -181,12 +180,10 @@ export function PilotDash({
   const writes = live || edit
   const vitals = pilotVitalRows({ pilot, model, actions, writes, edit })
   const used = pilot.usedAbilities ?? []
+  const injuries = injuryLines(pilot)
   const foot =
-    pilot.conditions.length > 0 ? (
-      <>
-        <span className={cn('su-strip__foot-label', CAPS)}>{buildSheetCopy('conditions')}</span>
-        <Conditions conditions={[...pilot.conditions]} />
-      </>
+    pilot.conditions.length + injuries.length > 0 ? (
+      <PilotAilments conditions={pilot.conditions} injuries={injuries} />
     ) : undefined
   const portrait = {
     photo: pilot.photo,
@@ -428,18 +425,7 @@ export function PilotDash({
       )}
     </div>
   )
-  /** Edit writes what ails them here; the strip shows it, in Read and Edit alike. */
-  const ailments = edit && (
-    <DashGroup title={buildSheetCopy('conditions')}>
-      <ChipListEditor
-        items={pilot.conditions}
-        onChange={actions.handleConditionsChange}
-        noun="condition"
-        draftWidth={CONDITION_DRAFT}
-        unique
-      />
-    </DashGroup>
-  )
+  const ailments = edit && <AilmentsEditor pilot={pilot} actions={actions} />
   return (
     <>
       <Strip

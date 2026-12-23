@@ -90,6 +90,7 @@ export const buildAccountCopy = messages({
   refusedIntact: 'Intact',
   refusedDamaged: 'Damaged',
   refusedDestroyed: 'Destroyed',
+  refusedCopy: '{name} #{copy}',
   refusedYes: 'Yes',
   refusedNo: 'No',
   refusedApply: 'Apply again',

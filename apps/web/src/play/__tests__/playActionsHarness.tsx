@@ -14,7 +14,7 @@ import type { rollForTable } from '../../components/index'
 import type { BoardOption } from '../boardMenu.model'
 import { PlayActionsColumn } from '../PlayActionsColumn'
 import type { PlayStore } from '../play.model'
-import type { Play, Situation } from '../situation.model'
+import type { ClaimAnswer, Play, Situation } from '../situation.model'
 import type { SceneState } from '../useScene'
 import { CLEAR_SCENE } from '../useScene'
 import { DEFAULT_SEAT } from '../useSeat'
@@ -41,9 +41,11 @@ type HarnessProps = {
     done?: Member[]
     /** The steps the server already records taken for this pilot (as after a reload). */
     doneSteps?: number[]
+    /** The Deterioration roll left a Bay to pick. */
+    bayOwed?: boolean
   }
   /** The room's answer to the Upkeep op: true when this press paid it. */
-  payUpkeep?: () => Promise<boolean>
+  payUpkeep?: () => Promise<ClaimAnswer>
   canWrite?: boolean
   /** The Game's Scene conditions; clear by default. */
   scene?: SceneState
@@ -68,7 +70,7 @@ export function useHarnessPlay({
   initialResolving = null,
   boardedMechId: boardedOverride,
   downtime,
-  payUpkeep = async () => true,
+  payUpkeep = async () => 'made',
   canWrite = true,
   scene = CLEAR_SCENE,
   writes
@@ -137,7 +139,8 @@ export function useHarnessPlay({
         running: situation === 'downtime',
         stepIndex: situation === 'downtime' ? stepIndex : null,
         completedBy: done,
-        upkeepSpent: false,
+        upkeepSpent: downtime?.bayOwed === true,
+        ...(downtime?.bayOwed ? { deteriorated: true, bayOwed: true } : {}),
         members
       },
       locked: !solo && !mediator,
@@ -177,7 +180,7 @@ export function useHarnessPlay({
       // The Upkeep or Nanites op on the crawler (`downtime.claim`).
       claim: async (claim, crawlerId, patch) => {
         record('downtime.claim', { claim, crawlerId, patch })
-        return claim === 'upkeep' ? payUpkeep() : true
+        return claim === 'upkeep' ? payUpkeep() : 'made'
       },
       // Tally Salvage's move into the crawler (`downtime.moveScrap`, r6 D1); it takes the step.
       moveScrap: async move => {

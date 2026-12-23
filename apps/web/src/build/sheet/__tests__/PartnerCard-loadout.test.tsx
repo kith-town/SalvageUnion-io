@@ -8,10 +8,12 @@
  */
 
 import { describe, expect, mock, test } from 'bun:test'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { PartnerInstance } from 'game-domain/schemas/partner'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
+import { toast } from '../../../components/index'
+import { inPartnerTurn } from '../../../lib/partnerTurn'
 import { PartnerCard } from '../PartnerCard'
 
 const companion: PartnerInstance = {
@@ -58,5 +60,67 @@ describe('PartnerCard — loadout editing', () => {
     renderCard(true)
     expect(screen.queryByRole('button', { name: /manage systems/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /manage modules/i })).toBeNull()
+  })
+})
+
+describe('PartnerCard — a change waiting behind another', () => {
+  /** Rex with two Red Lasers, the second Damaged, a write to them still out: `land` it as `after`. */
+  function waiting(after: Partial<PartnerInstance>) {
+    const armed = {
+      ...companion,
+      systems: ['red-laser', 'red-laser', 'escape-hatch'],
+      systemConditions: { 'red-laser#2': 'damaged' }
+    } as PartnerInstance
+    let host = pilotFixture({ id: 'pilot-2', equipment: ['mecha-companion'], partners: [armed] })
+    const update = mock(async (_type: string, _id: string, patch: object) => {
+      host = { ...host, ...patch }
+      return host
+    })
+    const store = makeSingleUnitStore('pilot', host, { get: () => host, update } as never)
+    render(<PartnerCard found={{ partner: armed, hostKind: 'pilot', host }} store={store} />)
+    let done = () => {}
+    void inPartnerTurn('pilot-2', () => new Promise<void>(resolve => (done = resolve)))
+    const land = () =>
+      act(async () => {
+        host = { ...host, partners: [{ ...armed, ...after }] }
+        done()
+      })
+    return { land, rex: () => host.partners?.[0], update }
+  }
+  const oneOff = {
+    systems: ['red-laser', 'escape-hatch'],
+    systemConditions: { 'red-laser': 'damaged' as const }
+  }
+  const status = (at: number) => {
+    const badge = screen.getAllByRole('button', { name: /intact|damaged/i })[at]
+    if (!badge) throw new Error('no status')
+    fireEvent.click(badge)
+  }
+
+  test('is made on what that one left, and keeps the copies under their new keys', async () => {
+    const { land, rex } = waiting(oneOff)
+    status(2)
+    await land()
+    expect(rex()?.systemConditions).toEqual({ 'red-laser': 'damaged', 'escape-hatch': 'damaged' })
+  })
+
+  test('two copies of one part taken off before either is answered both go', async () => {
+    const { land, rex } = waiting({})
+    const [first, second] = screen.getAllByRole('button', { name: /remove red laser/i })
+    if (!first || !second) throw new Error('no remove')
+    fireEvent.click(first)
+    fireEvent.click(second)
+    await land()
+    await act(async () => Bun.sleep(5))
+    expect(rex()?.systems).toEqual(['escape-hatch'])
+  })
+
+  test('for a copy whose key is another’s by then changes nothing, and says so', async () => {
+    const { land, update } = waiting(oneOff)
+    status(1)
+    await land()
+    expect(update).not.toHaveBeenCalled()
+    expect(toast.getToasts().length).toBeGreaterThan(0)
+    toast.dismiss()
   })
 })

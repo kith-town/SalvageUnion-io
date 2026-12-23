@@ -1769,6 +1769,28 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
     justify-content: flex-end;
   }
 
+  /* Chips fitted to the screen stand on one line there; paper is narrower. */
+  .su-entity-mini[data-contentful] .su-entity-mini__chips.su-entity-mini__chips {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  /* An open ability's chips are fitted to the screen's width, and a tree is
+     narrower on paper: there they take the line under the name, so none covers
+     it and the cost is never cut off. */
+  .su-entity-mini[data-contentful]
+    > .su-entity-mini__head
+    > .su-entity-mini__pill[data-whole-name]
+    > .su-entity-mini__chips.su-entity-mini__chips {
+    grid-column: 1 / -1;
+  }
+
+  /* The link's stretch over the whole head takes the paper's paint like any
+     box (`print.css`), so it would cover the name. */
+  [data-acts] :is(a, [role='button']).su-entity-mini__link::after {
+    content: none;
+  }
+
   /* Three classes: past a whole name's and a names-whole list's own rules. */
   .su-entity-mini .su-entity-mini__notch.su-entity-mini__notch,
   .su-entity-mini .su-entity-mini__name.su-entity-mini__name {

@@ -348,6 +348,10 @@
         {
           "type": "paragraph",
           "value": "A Wasteland Explorer is part of your Union Crawler."
+        },
+        {
+          "type": "paragraph",
+          "value": "Once per Downtime you may ask them two questions about an area of the map and they will provide true answers to both questions about the area."
         }
       ]
     },

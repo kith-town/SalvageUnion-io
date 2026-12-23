@@ -101,3 +101,10 @@ export async function askWrite(write: () => Promise<boolean>): Promise<boolean> 
     return false
   }
 }
+
+/** Run a write, its refusal said to the player: whether it landed. */
+export const landed = (run: () => Promise<unknown>): Promise<boolean> =>
+  askWrite(async () => {
+    await run()
+    return true
+  })
