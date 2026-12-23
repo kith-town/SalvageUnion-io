@@ -339,9 +339,9 @@
  * ink, its chips beside it, its text under it, zebra between.
  * ══════════════════════════════════════════════════════════════════════ */
 
-/* A roll table under a strip or in an opened row names itself in plain
-   text on its strip: the cut-out above it is the block's one. */
-:is([data-rows], .su-open__detail) .su-roll__title {
+/* A roll table under a strip, in an opened row or in a rule card names itself
+   in plain text on its strip: the cut-out above it is the block's one. */
+:is([data-rows], .su-open__detail, .su-rule-card) .su-roll__title {
   align-self: center;
   background: none;
   color: var(--su-on-kind, var(--color-paper));

@@ -2,8 +2,9 @@
  * RuleCards — a section of what a unit has, each thing a card with its rules
  * printed: a mech's Weapons, Systems and Modules, a crawler's bays, a pilot's
  * gear. It takes the open Ledger's props, so a section words its rows once: the
- * Damage (or a crew lead's HP) and the cost stand big in the card's head beside
- * its way into the Roll, the rules under them, and the other figures, its
+ * card's head is a band in the unit's colour with the name cut out of it (R45),
+ * the Damage (or a crew lead's HP) and the cost big on the band beside its way
+ * into the Roll, the rules under them, and the other figures, its
  * condition and Edit's controls close it. Range and the kind of action are the
  * rules' own line (`RowRules`), so a card with rules leaves their columns out.
  * Paper prints the Ledger itself, its rules open where the section says `whole`:
@@ -13,13 +14,17 @@
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 import type { LedgerColumn, LedgerOpenProps, LedgerRow } from '../../components/index'
-import { InlineRef, Ledger, Mention, SlabSection } from '../../components/index'
+import { capsLabel, InlineRef, Ledger, Mention, SlabSection } from '../../components/index'
+import { cn } from '../../lib/cn'
 import { usePrinting } from '../sheet/printing.model'
 
 /** What a card's head sets big, on the right. */
 const HEAD = new Set(['damage', 'hp', 'cost'])
 /** What a card's own rules already say. */
 const SAID = new Set(['action', 'range'])
+
+/** The name on its cut-out, in the caps every cut-out wears. */
+const NAME = cn('su-rule-card__name', capsLabel({ weight: 'inherit' }))
 
 const isBlank = (cell: ReactNode): boolean => cell === undefined || cell === null || cell === ''
 
@@ -49,7 +54,7 @@ function RuleCard({
     <li>
       <article className="su-rule-card" aria-labelledby={id} data-dim={row.dim ? '' : undefined}>
         <header className="su-rule-card__head">
-          <h3 id={id} className="su-rule-card__name">
+          <h3 id={id} className={NAME}>
             {row.entityRef ? (
               <Mention entityRef={row.entityRef} goes>
                 {row.name}

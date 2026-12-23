@@ -67,6 +67,12 @@ type SlabSectionProps = {
   /** What this section heads are rows (`RowDress`), as on a Page. */
   rows?: boolean
   /**
+   * On a Page: what it heads are cards on the ground (an action grid), each with
+   * its own cut-out, never rows. Its head is then a ruled label (R1), so no
+   * cut-out stacks on another.
+   */
+  cards?: boolean
+  /**
    * Its body is a paper panel under the band, whatever it starts with (a list
    * of people, a field): a management page's sections read as one set of
    * panels, not a band over words and a ruled label over the rest (R1).
@@ -113,6 +119,7 @@ export function SlabSection({
   foldLabel,
   page = false,
   rows = false,
+  cards = false,
   panel = false,
   size,
   'aria-label': ariaLabel,
@@ -124,6 +131,7 @@ export function SlabSection({
   children
 }: SlabSectionProps) {
   const inherited = useContext(RowDress)
+  const asRows = (page || rows) && !cards
   const disclosure = useDisclosure(fold !== 'closed')
   const open = fold === undefined || disclosure.open
   const name = foldLabel ?? (typeof title === 'string' ? title : '')
@@ -197,9 +205,9 @@ export function SlabSection({
           style={open ? bodyStyle : undefined}
           // On a Page what a strip heads are rows,
           // never a second cut-out (`RowDress`).
-          data-rows={page || rows ? '' : undefined}
+          data-rows={asRows ? '' : undefined}
         >
-          <RowDress.Provider value={page || rows || inherited}>{children}</RowDress.Provider>
+          <RowDress.Provider value={!cards && (asRows || inherited)}>{children}</RowDress.Provider>
         </div>
       )}
     </section>

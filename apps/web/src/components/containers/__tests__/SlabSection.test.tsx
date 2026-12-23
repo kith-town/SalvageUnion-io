@@ -36,6 +36,19 @@ describe('SlabSection', () => {
     expect(container.querySelector('section')?.className).toContain('su-slab-section--page')
   })
 
+  test('on a Page its body is rows, and `cards` leaves it cards on the ground', () => {
+    const body = (cards: boolean) => {
+      const { container } = render(
+        <SlabSection title="Actions" page cards={cards}>
+          <p>Act</p>
+        </SlabSection>
+      )
+      return container.querySelector('.su-slab-section__body')
+    }
+    expect(body(false)?.hasAttribute('data-rows')).toBe(true)
+    expect(body(true)?.hasAttribute('data-rows')).toBe(false)
+  })
+
   test('an empty body is left out, gap and all', () => {
     const { container } = render(
       <SlabSection title="Systems" count="None">

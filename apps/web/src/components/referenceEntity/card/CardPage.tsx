@@ -205,13 +205,16 @@ export function CardPage({
     const line = pageStatLine(entity)
     // The app's action Minis (`MiniGrid`: two or three across by the room),
     // each its own rules text alone. An action's options are the Page's: they
-    // stand under the list, as a choice stands in a body.
+    // stand under the list, as a choice stands in a body. Several are cards on
+    // the ground, each with its own cut-out: decided for the Page, not the
+    // list, so the tracks `splitActions` deals them to match.
+    const actionCards = otherActions.length > 1
     const actionList = (list: ReferenceCardEntity[]) => (
       <>
         <ActionMinis
           actions={list}
           size="compact"
-          grid={list.length > 1}
+          grid={actionCards}
           hostName={action.hostName}
           chassisName={action.chassisName}
           hostDown={action.hostDown}
@@ -347,6 +350,7 @@ export function CardPage({
           as={sectionAs}
           title={actionSeal ? actionSeal.label : referenceEntityCopy('actions')}
           page
+          cards={actionCards}
           className={className}
           bodyClassName="su-entity-page__section-body"
         >

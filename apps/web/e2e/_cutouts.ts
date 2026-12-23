@@ -13,6 +13,7 @@ import { fromFaults } from './_findings'
  * - a sheet table's painted head: its title tab and each column's label;
  * - a section's band (`.su-rule-head`): its label, where the label is a
  *   hole in the band (a guide's phase is a plain ruled label, no cut-out);
+ * - a sheet's rule card (`RuleCards`): the name on its band;
  * - the home's slideshow: the site's name hangs from its top edge, a slide's
  *   plate stands on its foot.
  *
@@ -25,7 +26,7 @@ import { fromFaults } from './_findings'
  */
 
 export type CutoutRead = {
-  /** What the cut-out is: `ledger tab`, `ledger col`, `table tab`, `table col`, `band`, `home`. */
+  /** What the cut-out is: `ledger tab`, `ledger col`, `table tab`, `table col`, `rule card`, `band`, `home`. */
   what: string
   /** Its words, as drawn (cut short). */
   label: string
@@ -113,6 +114,10 @@ function readCutouts(page: Page): Promise<CutoutRead[]> {
       for (const tab of row.querySelectorAll('.su-open__title > .su-rule-head__label'))
         foot(row, tab, 'table tab')
       for (const col of row.querySelectorAll('.su-open__col-tab')) foot(row, col, 'table col')
+    }
+    for (const head of document.querySelectorAll('.su-rule-card__head')) {
+      const name = head.querySelector(':scope > .su-rule-card__name')
+      if (name) foot(head, name, 'rule card')
     }
     for (const band of document.querySelectorAll('.su-rule-head:not(.su-rule-head--sub)')) {
       if (band.closest('thead')) continue

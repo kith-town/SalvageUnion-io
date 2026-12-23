@@ -97,12 +97,14 @@
   }
 }
 
-/* The paint round a section band's cut-out or a Ledger's tab: one box 100vmax
+/* The paint round a section band's cut-out, a Ledger's tab or a rule card's
+   name (`RuleCards`): one box 100vmax
    larger above and to each side, its shape cut out round the tab. */
 .su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label::before,
 .su-open:not(.su-open--sub)
   thead
-  :is(.su-open__col-tab, .su-open__title > .su-rule-head__label)::before {
+  :is(.su-open__col-tab, .su-open__title > .su-rule-head__label)::before,
+.su-rule-card__name::before {
   background-color: var(--su-strip);
   background-image: var(--su-strip-grain);
   background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
