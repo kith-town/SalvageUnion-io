@@ -20,7 +20,6 @@ import type { SheetKind } from 'game-domain/entityKinds'
 import { sameValue } from 'game-domain/itemCopies'
 import type { Mech } from 'game-domain/schemas/mech'
 import { useEffect, useRef, useState } from 'react'
-import type { HeaderMenuItem } from '../../components/index'
 import { toast } from '../../components/index'
 import { mountMadeAgain, mountTakenBack } from '../../lib/cargo/mountsBack'
 import { runWrite } from '../../lib/runWrite'
@@ -29,12 +28,21 @@ import { holdHistory } from '../../lib/sheetHistory'
 import { inUnitTurns } from '../../lib/writeInTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { libCargoCopy } from '../../messages/lib-cargo'
+import { madeAnyInThisTab, madeInThisTab } from '../../replica/madeHere'
+import { allSent, onOutboxFlushed, onRefusedEdits, refusedEdits } from '../../replica/outbox'
 import { sheetRedo, sheetUndo } from '../../replica/provenance'
-import { roomOrStandIn as roomOf } from '../../replica/roomSocket'
+import { onRoomOpen, roomOrStandIn as roomOf } from '../../replica/roomSocket'
+import { WritesBlockedOffline } from '../../replica/sync'
 import type { TransferPart, UnitsState } from '../../replica/units'
-import { madeInThisTab, transferPartsOf } from '../../replica/units'
+import { transferPartsOf } from '../../replica/units'
 import { unitsSettled } from '../../replica/unitTurns'
-import { onUnitWrite } from '../../replica/unitWatch'
+import {
+  onUnitWrite,
+  onUnitWriteRefused,
+  onUnitWritesSettled,
+  writesSettled,
+  writesUnder
+} from '../../replica/unitWatch'
 import type { EntityLogRow } from '../../rooms/ops'
 import type { LogChange, LogDefaults, Reversal } from './changeLog.model'
 import {
@@ -53,6 +61,7 @@ import {
   mountedIsGone,
   partsPutOn
 } from './partsTakenBack.model'
+import { sheetKey, typing } from './sheetKey.model'
 import { undoToast } from './undoToast.model'
 
 type SheetUndoInput = {
@@ -66,37 +75,28 @@ type SheetUndoInput = {
   blocked: boolean
 }
 
-/**
- * A key press that belongs to a text field's own undo, never the sheet's. A
- * picker's search box with nothing in it has nothing of its own to undo, so
- * there Ctrl+Z takes back the part just added (r5 C1, C5).
- */
-const typing = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) &&
-  !(
-    target instanceof HTMLInputElement &&
-    target.value === '' &&
-    target.closest('.su-searcher__search') !== null
-  )
-
-/** What a key press asks of the sheet: Ctrl+Z undo, Ctrl+Shift+Z or Ctrl+Y redo. */
-export function sheetKey(
-  event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>
-): 'undo' | 'redo' | null {
-  if (!(event.ctrlKey || event.metaKey) || event.altKey) return null
-  const key = event.key.toLowerCase()
-  if (key === 'z') return event.shiftKey ? 'redo' : 'undo'
-  if (key === 'y' && !event.shiftKey) return 'redo'
-  return null
-}
-
 /** The change this tab's Undo takes back next: the newest it made that still stands. */
 export const lastUndoableHere = (
   changes: readonly LogChange[],
   taken: ReadonlySet<string> = new Set()
 ): LogChange | undefined =>
   lastUndoable(changes.filter(each => !taken.has(each.id) && madeInThisTab(each.id)))
+
+/** What Undo offers from a refused write until the log has named a change. */
+const UNSAVED = 'unsaved'
+
+/** How long a press of Undo waits for the sheet's writes to be answered. */
+const UNDO_WAIT_MS = 5_000
+
+/** Whether every edit of the unit is in its room, waiting a little for those on their way. */
+const roomHasAll = (id: string): Promise<boolean> => {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<boolean>(resolve => {
+    timer = setTimeout(() => resolve(false), UNDO_WAIT_MS)
+  })
+  const all = writesSettled(id).then(() => allSent(id))
+  return Promise.race([all, late]).finally(() => clearTimeout(timer))
+}
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -154,6 +154,9 @@ const asKept = (value: unknown): unknown => {
   return kept !== null && typeof kept === 'object' && Object.keys(kept).length === 0 ? null : kept
 }
 
+/** The changes a line of the log is: several where it merged them. */
+const partsOf = (change: LogChange) => change.id.split(MERGED)
+
 /** The fields of `now` a patch is about to move: what its Redo puts back. */
 const priorOf = (back: Record<string, unknown>, now: Record<string, unknown>) =>
   Object.fromEntries(Object.keys(back).map(field => [field, now[field]]))
@@ -166,25 +169,67 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
   // on the log's own button) is nothing, where a move refused may be asked again.
   const undoing = useRef(new Set<string>())
   const busy = useRef(false)
+  // What the next Undo takes back, in words, once asked (`look`): the ⋯ menu names it (r6 E15).
+  const [next, setNext] = useState<string | undefined>(undefined)
+  // That change, by its id: taken back elsewhere, a press takes back none before it.
+  const offered = useRef<string | undefined>(undefined)
   // What Redo puts back, newest last; the sheet's next change (not ours) clears it.
   const redos = useRef<Undone[]>([])
   // What the next Redo puts back, in words where the log has them; null with
   // nothing to redo. The ⋯ menu offers it by name (r7 G8).
   const [redoNext, setRedoNext] = useState<{ what: string | undefined } | null>(null)
+  // Undos that may not have landed: the log says whether each landed (`look`).
+  const unsure = useRef(new Set<Undone>())
+  // Those whose parts are counted as off their Mech (`mountsBack`): one that did not land is put right.
+  const counted = useRef(new Set<Undone>())
   const setRedos = (list: Undone[]): void => {
     redos.current = list
     const top = list.at(-1)
     setRedoNext(top ? { what: changeWhat(top.change) } : null)
   }
+  // Whether this tab has a change here to take back, as far as it knows: the
+  // floating Undo stands only then.
+  const [standing, setStanding] = useState(false)
   const ours = useRef(false)
+  // The sheet was left: a press still waiting is dropped.
+  const left = useRef(false)
+  // Counts this sheet's writes, and those refused, so an answer the log gave before one is not
+  // taken for how things stand after it (`look`).
+  const writes = useRef(0)
+  // As the latest render has them: `look` is called from older effects, and a press waits past renders.
+  const stands = useRef(defaults)
+  stands.current = defaults
+  // Whether the next answer may take the floating Undo away: owed after a write,
+  // a refusal or a move, any of which may leave no change to take back.
+  const owed = useRef(false)
   // biome-ignore lint/correctness/useExhaustiveDependencies: `setRedos` writes a ref and a state setter
-  useEffect(
-    () =>
-      onUnitWrite(written => {
-        if (written === id && !ours.current && redos.current.length > 0) setRedos([])
-      }),
-    [id]
-  )
+  useEffect(() => {
+    left.current = false
+    writes.current += 1
+    owed.current = false
+    setStanding(false)
+    const stop = onUnitWrite(written => {
+      if (written !== id) return
+      writes.current += 1
+      setStanding(true)
+      setNext(undefined)
+      offered.current = undefined
+      if (!ours.current && redos.current.length > 0) setRedos([])
+    })
+    return () => {
+      left.current = true
+      stop()
+    }
+  }, [id])
+
+  /** Count an undo's parts as off their Mech, or as on it again; once each way. */
+  const countOff = (undone: Undone, off: boolean): void => {
+    if (counted.current.has(undone) === off) return
+    if (off) counted.current.add(undone)
+    else counted.current.delete(undone)
+    for (const { mechId, slug, copy } of undone.off)
+      (off ? mountTakenBack : mountMadeAgain)(mechId, slug, copy)
+  }
 
   /** `write` as this history's own, which leaves what Redo puts back standing. */
   const asOurs = <T>(write: () => T): T => {
@@ -248,7 +293,7 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
         const done = writeAll(undone.prior, undone.others, sheetRedo, undone.change.id)
         undoToast(buildSheetCopy('changeRedone'), () => void reverse(undone.change, undone.did), id)
         await done
-        for (const { mechId, slug, copy } of undone.off) mountMadeAgain(mechId, slug, copy)
+        countOff(undone, false)
       })
     )
   }
@@ -261,6 +306,10 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
   const reverse = async (change: LogChange, did: Reversal): Promise<void> => {
     const ids = idsOf(change)
     if (ids.some(each => undoing.current.has(each))) return
+    // One tried before says no more of it than this one will.
+    for (const each of [...unsure.current])
+      if (partsOf(each.change).some(made => partsOf(change).includes(made)))
+        unsure.current.delete(each)
     for (const each of ids) {
       taken.current.add(each)
       undoing.current.add(each)
@@ -274,7 +323,11 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
         return reverseNow(change, did)
       })
     } finally {
-      if (!stands) for (const each of ids) undoing.current.delete(each)
+      if (!stands) {
+        for (const each of ids) undoing.current.delete(each)
+        // With nothing written, nothing else asks what the next Undo takes back.
+        recheck()
+      }
     }
   }
 
@@ -342,10 +395,20 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
       off
     }
     setRedos([...redos.current, undone])
+    void done.then(recheck, err => {
+      // Refused, the change still stands: neither taken back nor to be redone.
+      // Unanswered, it may have landed, so its Redo stays until the log says.
+      taken.current.delete(change.id)
+      for (const { part } of others) taken.current.delete(part.opId)
+      if (err instanceof WritesBlockedOffline && err.reason === 'unanswered')
+        unsure.current.add(undone)
+      else setRedos(redos.current.filter(each => each !== undone))
+      recheck()
+    })
     undoToast(did.done, () => redo(undone), id, { label: buildSheetCopy('redo') })
     return done.then(
       () => {
-        for (const { mechId, slug, copy } of off) mountTakenBack(mechId, slug, copy)
+        countOff(undone, true)
         return true
       },
       () => false
@@ -359,46 +422,149 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     else toast(buildSheetCopy('nothingToRedo'), { id: `undo-none:${id}` })
   }
 
-  // What the next Undo takes back, in words, once asked (`look`): the ⋯ menu names it (r6 E15).
-  const [next, setNext] = useState<string | undefined>(undefined)
+  /**
+   * An unsure undo whose change the log has standing did not land: no Redo. It
+   * is asked of again, as it may be applied again; one past the log's end too.
+   */
+  const settleUnsure = (changes: readonly LogChange[]): void => {
+    const missed: Undone[] = []
+    for (const undone of [...unsure.current]) {
+      const logged = changes.filter(({ id: made }) => partsOf(undone.change).includes(made))
+      if (logged.length === 0) continue
+      const stands = logged.some(({ state, reversed }) => state === 'applied' && !reversed)
+      countOff(undone, !stands)
+      if (stands) missed.push(undone)
+      else unsure.current.delete(undone)
+    }
+    for (const each of missed.flatMap(({ change }) => idsOf(change))) {
+      taken.current.delete(each)
+      undoing.current.delete(each)
+    }
+    if (missed.length > 0) setRedos(redos.current.filter(each => !missed.includes(each)))
+  }
+
+  /**
+   * Ask the log what the next Undo takes back. An answer raises the floating
+   * Undo and, where one is `owed`, takes it away. None counts while a write is
+   * under way, waits to go up or was started since: the log cannot have it yet.
+   */
   const look = async (): Promise<void> => {
     const room = blocked ? null : roomOf(gameId)
     if (room === null) return
+    const asked = writes.current
     try {
+      if (!(await allSent(id))) return
       const rows = (await room.act('changeLog.forEntity', { entityId: id })) as EntityLogRow[]
-      const change = lastUndoableHere(logChanges(rows, defaults), taken.current)
+      if (writes.current !== asked || writesUnder(id) > 0) return
+      const changes = logChanges(rows, stands.current)
+      settleUnsure(changes)
+      const change = lastUndoableHere(changes, taken.current)
       setNext(change ? changeWhat(change) : undefined)
+      offered.current = change?.id
+      if (change || owed.current) setStanding(change !== undefined)
+      owed.current = false
     } catch {
       setNext(undefined)
     }
   }
+  const recheck = (): void => {
+    owed.current = true
+    void look()
+  }
+  // A sheet come back to in the same tab still has its changes to take back:
+  // asked on arrival, and again as its room opens (a lost connection, back).
+  const home = useRef({ id, gameId })
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `look` reads these three
+  useEffect(() => {
+    const moved = home.current.id === id && home.current.gameId !== gameId
+    home.current = { id, gameId }
+    if (moved) owed.current = true
+    const ask = () => {
+      if (owed.current || madeAnyInThisTab()) void look()
+    }
+    ask()
+    const refused = new Set(refusedEdits().map(({ op }) => op.id))
+    const stops = [
+      onRoomOpen(ask),
+      onUnitWriteRefused(unit => {
+        if (unit !== id) return
+        writes.current += 1
+        offered.current = UNSAVED
+        recheck()
+      }),
+      onRefusedEdits(() => {
+        const fresh = refusedEdits().filter(({ op }) => op.unitId === id && !refused.has(op.id))
+        if (fresh.length === 0) return
+        for (const { op } of fresh) refused.add(op.id)
+        // An undo may be among them, or folded into one: the log says which landed.
+        for (const undone of [...redos.current, ...counted.current]) unsure.current.add(undone)
+        writes.current += 1
+        offered.current = UNSAVED
+        recheck()
+      }),
+      onUnitWritesSettled(settled => {
+        if (settled === id) recheck()
+      }),
+      onOutboxFlushed(() => {
+        if (owed.current || madeAnyInThisTab()) recheck()
+      })
+    ]
+    return () => {
+      for (const stop of stops) stop()
+    }
+  }, [id, gameId, blocked])
 
   // A toast's Undo on this sheet steps this history (r8 E1).
   const stepBack = async (marks: readonly HistoryMark[]): Promise<boolean> => {
     const room = blocked ? null : roomOf(gameId)
     if (room === null) return false
     const rows = (await room.act('changeLog.forEntity', { entityId: id })) as EntityLogRow[]
-    const change = changeForMarks(logChanges(rows, defaults), marks, taken.current, defaults)
+    const change = changeForMarks(
+      logChanges(rows, stands.current),
+      marks,
+      taken.current,
+      stands.current
+    )
     if (!change) return false
-    await reverse(change, reversal(change, defaults))
+    await reverse(change, reversal(change, stands.current))
     return true
   }
 
   const undoLast = async (): Promise<void> => {
     if (blocked || busy.current) return
+    const say = (why: string) => void toast(why, { id: `undo-none:${id}` })
     const room = roomOf(gameId)
-    if (room === null) return
+    if (room === null) return say(buildSheetCopy('undoNeedsConnection'))
     busy.current = true
     try {
+      // The log has a change once its write is answered.
+      const asked = writes.current
+      const meant = offered.current
+      const all = await roomHasAll(id)
+      if (left.current) return
+      if (!all) return say(buildSheetCopy('undoNeedsConnection'))
       const rows = (await room.act('changeLog.forEntity', { entityId: id })) as EntityLogRow[]
-      const change = lastUndoableHere(logChanges(rows, defaults), taken.current)
-      if (!change) {
-        toast(buildSheetCopy('nothingToUndo'), { id: `undo-none:${id}` })
-        return
+      if (left.current) return
+      // One made since the press is not the change it meant, nor one before a refused one.
+      if (writes.current !== asked || meant === UNSAVED) {
+        recheck()
+        return say(buildSheetCopy('undoOvertaken'))
       }
-      await reverse(change, reversal(change, defaults))
+      const changes = logChanges(rows, stands.current)
+      const change = lastUndoableHere(changes, taken.current)
+      if (!change) {
+        setStanding(false)
+        return say(buildSheetCopy('nothingToUndo'))
+      }
+      // Nor is one before the change it offers, which another screen took back or built on.
+      if (meant !== undefined && change.id !== meant && !taken.current.has(meant)) {
+        recheck()
+        const back = changes.some(each => each.id === meant && each.reversed)
+        return say(back ? buildSheetCopy('undoElsewhere') : buildSheetCopy('undoOvertaken'))
+      }
+      await reverse(change, reversal(change, stands.current))
     } catch {
-      toast(buildSheetCopy('undoNeedsConnection'), { id: `undo-none:${id}` })
+      if (!left.current) say(buildSheetCopy('undoNeedsConnection'))
     } finally {
       busy.current = false
     }
@@ -425,36 +591,5 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     return () => document.removeEventListener('keydown', onKey)
   }, [blocked])
 
-  return { reverse, undoLast, redoLast, next, redoNext, look }
-}
-
-/**
- * The More actions menu's Undo and Redo: one change back at a time, as Ctrl+Z
- * does (r4 E3), naming what it takes back once the log has said (r6 E15);
- * what was just undone stays in reach until the next change (r7 G8).
- */
-export function undoMenuItems(
-  undo: Pick<ReturnType<typeof useSheetUndo>, 'next' | 'redoNext' | 'undoLast' | 'redoLast'>,
-  blocked: boolean
-): HeaderMenuItem[] {
-  return [
-    {
-      id: 'undo',
-      label: undo.next
-        ? buildSheetCopy('undoNamed', { what: undo.next })
-        : buildSheetCopy('undoLastChange'),
-      onSelect: blocked ? undefined : () => void undo.undoLast()
-    },
-    ...(undo.redoNext
-      ? [
-          {
-            id: 'redo',
-            label: undo.redoNext.what
-              ? buildSheetCopy('redoNamed', { what: undo.redoNext.what })
-              : buildSheetCopy('redoLastChange'),
-            onSelect: blocked ? undefined : () => undo.redoLast()
-          }
-        ]
-      : [])
-  ]
+  return { reverse, undoLast, redoLast, next, redoNext, look, standing: standing && !blocked }
 }

@@ -34,6 +34,7 @@ import type { SoftLink } from 'game-domain/schemas/softLink'
 import { useCallback, useSyncExternalStore } from 'react'
 import { linksClearedByMove } from '../lib/links/clearedByMove'
 import { LinkRefused } from '../lib/links/linkRefused'
+import { noteMade } from './madeHere'
 import type { Applied } from './outbox'
 import { queues, sendLink, sendOp, sendRow, sendTransfer } from './outbox'
 import type { ChangeMeta } from './provenance'
@@ -203,18 +204,12 @@ function opOf(
     patch: changed,
     ...(unset.length === 0 ? {} : { unset })
   }
-  madeHere.add(op.id)
+  noteMade(op)
   // Under the rooms every container change is a handoff between rooms (`sendOp`).
   if (!('gameId' in patch)) return { op }
   delete changed.gameId
   return { op, move: (patch as { gameId?: string | null }).gameId ?? null }
 }
-
-/** The ops this tab made, by id: what its sheets' Ctrl+Z may take back (r5 C2). */
-const madeHere = new Set<string>()
-
-/** Whether this tab made the op (a Change Log change's id). */
-export const madeInThisTab = (opId: string): boolean => madeHere.has(opId)
 
 /**
  * Stamp a new build with its container (ADR-030 §2): an input that names its
@@ -474,7 +469,8 @@ export const units: UnitsApi = {
       return
     }
     const existing = units.get(type, id)
-    await sendRow(type, { kind: 'delete', appId: id, gameId: existing?.gameId ?? null })
+    const op = { kind: 'delete', appId: id, gameId: existing?.gameId ?? null } as const
+    await hearRefusal([{ id, patch: {} }], sendRow(type, op))
     // The server cascades its own side (`pruneLinksOfRow`); this sends the
     // deletes for the links only this tab holds, before dropping them here.
     for (const link of listOf('softLink')) {

@@ -57,12 +57,14 @@ import { typeNameOnArrival } from './nameOnArrival.model'
 import { PilotLiveSheet } from './PilotLiveSheet'
 import { usePrinting } from './printing.model'
 import { SheetFallback } from './SheetFallback'
+import { SheetFloats } from './SheetFloats'
 import { SheetLog } from './SheetLog'
 import { SheetModeToggle } from './SheetModeToggle'
 import { sheetDeleteItem } from './sheetDelete.model'
 import { useSheetMode } from './sheetMode.model'
-import { undoMenuItems, useSheetUndo } from './sheetUndo.model'
+import { useSheetUndo } from './sheetUndo.model'
 import type { SheetBand, SheetPatch, WithheldUnit } from './sheetViewProps.model'
+import { undoMenuItems } from './undoMenu.model'
 import { leaveSheet } from './undoToast.model'
 import type { OwnerOf } from './unitOwners.model'
 
@@ -561,12 +563,8 @@ export function Sheet({
       </SheetLog>
       {!readOnlyProp && (
         <>
-          {/*
-            Mounted here, beside the Change Log, for the same reason: the dialog
-            must outlive the control that opens it. Its contents (and the
-            public-sheet query inside them) render only while it is open, so an
-            always-mounted dialog costs nothing on a sheet nobody shares.
-          */}
+          <SheetFloats undo={status === 'live' ? undo : null} />
+          {/* Outlives the control that opens it; its contents render only while it is open. */}
           <ShareStatusDialog
             kind={kind}
             id={id}

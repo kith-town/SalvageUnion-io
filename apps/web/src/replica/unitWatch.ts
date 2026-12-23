@@ -11,7 +11,7 @@ import type { EntityType } from './types'
 const writeWatchers = new Set<(id: string) => void>()
 
 /**
- * Hear every write to a unit as it starts (`update`, `transfer`, `delete`), by the unit's
+ * Hear every write to a unit as it starts (`update`, `delete`, each half of a `transfer`), by the unit's
  * id: a notice that stands "until the next change to that sheet" leaves on it
  * (`undoToast`). Answers the way to stop hearing.
  */
@@ -41,6 +41,31 @@ export function onUnitWriteRefused(watch: RefusalWatcher): () => void {
 /** The last write under way to each field, by `<unit id>:<field>`. */
 const lastWrite = new Map<string, Promise<unknown>>()
 
+/** How many writes to each unit are under way, by its id. */
+const under = new Map<string, number>()
+
+/** How many writes to a unit have not been answered yet, those waiting their turn too. */
+export const writesUnder = (id: string): number => under.get(id) ?? 0
+
+const settleWatchers = new Set<(id: string) => void>()
+
+/** Hear each time a unit has no write left under way, saved or refused, by its id. */
+export function onUnitWritesSettled(watch: (id: string) => void): () => void {
+  settleWatchers.add(watch)
+  return () => settleWatchers.delete(watch)
+}
+
+/** Once a unit has no write under way: at once where it has none. */
+export const writesSettled = (id: string): Promise<void> =>
+  new Promise(resolve => {
+    if (writesUnder(id) === 0) return resolve()
+    const stop = onUnitWritesSettled(settled => {
+      if (settled !== id) return
+      stop()
+      resolve()
+    })
+  })
+
 /** Tell the refusal watchers if `write`, of these patches, is not saved. Answers `write`. */
 export function hearRefusal<R>(
   patches: readonly { id: string; patch: object }[],
@@ -62,6 +87,15 @@ export function hearRefusal<R>(
     for (const { id, fields } of settle())
       if (fields.length > 0) for (const refused of refusalWatchers) refused(id, fields)
   })
+  for (const { id } of patches) under.set(id, writesUnder(id) + 1)
+  const landed = () => {
+    for (const { id } of patches) {
+      const left = writesUnder(id) - 1
+      if (left > 0) under.set(id, left)
+      else if (under.delete(id)) for (const settled of settleWatchers) settled(id)
+    }
+  }
+  write.then(landed, landed)
   return write
 }
 

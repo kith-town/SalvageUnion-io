@@ -124,6 +124,12 @@ export const LIVE_SHEET_OVERRIDE: ChangeMeta = { kind: 'override', source: 'live
 export const LIVE_SHEET_TXN: ChangeMeta = { kind: 'transaction', source: 'live-sheet' }
 
 /**
+ * A write the app makes by itself as a sheet opens (a missing companion):
+ * nobody pressed anything, so no Undo of this tab's offers it; the Change Log does.
+ */
+export const SHEET_AUTO: ChangeMeta = { kind: 'transaction', source: 'live-sheet-auto' }
+
+/**
  * Moving an entity between containers — a Game or the Shelf (ADR-030 §2).
  *
  * A transaction rather than a manual edit: `gameId` is not a field somebody

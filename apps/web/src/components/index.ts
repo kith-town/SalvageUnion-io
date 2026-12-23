@@ -160,6 +160,8 @@ export {
 // the SRD roll-table page's bands and the app's Play tables, banded in the
 // surface tone
 export { RollTableInstrument } from './compositions/RollTableInstrument'
+// rollRangeLabel — a row's key as a roll's toast prints it ("11–19").
+export { rollRangeLabel } from './compositions/rollTableBands'
 export { SearchBox } from './compositions/SearchBox'
 // SearchListbox — the one list a search's results hang in (Minis or Compacts, `form`).
 export { SearchListbox } from './compositions/SearchListbox'

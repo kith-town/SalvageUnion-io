@@ -10,7 +10,8 @@ import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import { LIVE_SHEET_MANUAL, PLAY_TXN } from '../../../replica/provenance'
 import { useUnits } from '../../../replica/units'
 import type { LogChange } from '../changeLog.model'
-import { lastUndoableHere, sheetKey } from '../sheetUndo.model'
+import { sheetKey } from '../sheetKey.model'
+import { lastUndoableHere } from '../sheetUndo.model'
 
 withSignedInBackend()
 
@@ -456,12 +457,16 @@ describe('a Fit whose part is gone', () => {
         })
       )
       const fit = { systems: ['red-laser'], cargoLots: [] }
-      await units.update('mech', 'm-gone', { currentSP: 6 }, LIVE_SHEET_MANUAL)
-      await units.update('mech', 'm-gone', fit, LIVE_SHEET_MANUAL)
+      await act(
+        async () => void (await units.update('mech', 'm-gone', { currentSP: 6 }, LIVE_SHEET_MANUAL))
+      )
+      await act(async () => void (await units.update('mech', 'm-gone', fit, LIVE_SHEET_MANUAL)))
       // Marked Destroyed on another screen, whose change is not this tab's.
       const sent = roomOps.length
       const destroyed = { systemConditions: { 'red-laser': 'destroyed' as const } }
-      await units.update('mech', 'm-gone', destroyed, LIVE_SHEET_MANUAL)
+      await act(
+        async () => void (await units.update('mech', 'm-gone', destroyed, LIVE_SHEET_MANUAL))
+      )
       roomOps.splice(sent)
       const press = () => act(async () => void (await result.current.undoLast()))
       await press()
