@@ -39,7 +39,12 @@ export const SIGN_IN_PAGES = {
 } as const
 
 /** Kith, where this site's accounts sign in (`handOff`), and its hand-off address. */
-export const KITH = { name: 'kith', handOff: `${KITH_SITE}/auth/hand-off/` } as const
+export const KITH = {
+  name: 'kith',
+  handOff: `${KITH_SITE}/auth/hand-off/`,
+  /** Answers well while Kith.town works: asked before a visitor is sent there to sign in. */
+  health: '/healthz'
+} as const
 
 /** The one host Kith hands visitors back to: a local build signs in with Discord. */
 export const SITE_HOST: string = new URL(SITE_URL).host

@@ -30,7 +30,7 @@ import { createAuth } from 'kithtown/worker/auth'
 import type { Sql } from 'kithtown/worker/d1'
 import { d1Sql } from 'kithtown/worker/d1'
 import { AUTH_PATHS, KITH, SIGN_IN_PAGES } from '../../lib/auth/paths'
-import { SIGN_IN_FAILED } from '../../lib/auth/signInMark'
+import { SIGN_IN_AWAY, SIGN_IN_FAILED } from '../../lib/auth/signInMark'
 import type { SharedDb } from '../shared/db'
 import type { Named } from '../shared/people'
 import { named } from '../shared/people'
@@ -104,6 +104,8 @@ function authFor(deps: AuthDeps): Auth {
     paths: AUTH_PATHS,
     frontDoor: `${APP_BASE}/`,
     failedMark: SIGN_IN_FAILED,
+    // Nor one that Kith.town can't be asked for just now: they stay here, told so.
+    awayMark: SIGN_IN_AWAY,
     adminIds: deps.adminIds,
     removeAccount: who => deps.removeAccount(narrow(who)),
     ...exportOf(deps.exportAccount),
@@ -112,6 +114,7 @@ function authFor(deps: AuthDeps): Auth {
       ...HAND_OFF,
       // Signed out of Kith.town, Sign in lands on this site's own page.
       ownSignIn: SIGN_IN_PAGES.signIn,
+      health: KITH.health,
       ...(deps.kith ? { relay: deps.kith } : {})
     },
     ...(deps.now ? { now: deps.now } : {})
