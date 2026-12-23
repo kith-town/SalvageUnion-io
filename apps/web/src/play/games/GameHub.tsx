@@ -61,6 +61,7 @@ import { FormerNotes } from './FormerNotes'
 import { GameBand } from './GameBand'
 import { GameKith } from './GameKith'
 import { GameRoster } from './GameRoster'
+import { GameSafety } from './GameSafety'
 import { GameTabs } from './GameTabs'
 import type { GameTab } from './gameTabs.model'
 import { HUB_BODY, HUB_MAIN, HUB_SIDEBAR } from './hubStyles.model'
@@ -126,6 +127,7 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
   const alone = members !== undefined && members.length < 2
   const settled = useSettled(
     tab === 'table' ||
+      tab === 'safety' ||
       ((tab !== 'overview' || record !== undefined) && (!game.mediator || members !== undefined))
   )
 
@@ -200,6 +202,7 @@ function GameSections({ game, tab }: { game: Game; tab: GameTab }) {
               {game.mediator && <ProposalsSent gameId={gameId} />}
             </>
           )}
+          {tab === 'safety' && <GameSafety gameId={gameId} mediator={game.mediator} />}
         </div>,
         <div key="rail" slot="rail" style={HUB_SIDEBAR}>
           <TheGame

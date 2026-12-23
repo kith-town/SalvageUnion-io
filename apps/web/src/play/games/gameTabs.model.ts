@@ -1,6 +1,6 @@
 /**
  * A Game page's tabs: the one tab row every campaign page shares across the
- * Kith Framework family (Overview, the party, the game's own Table), drawn in SU's
+ * Kith Framework family (Overview, the party, the game's own Table, Safety), drawn in SU's
  * own look on the band, right of the name. Each tab is its own address
  * (`?tab=crew`), so a tab can be linked and the browser's Back walks them.
  * The page with no `tab` is Overview, so every old link to a Game still lands
@@ -10,7 +10,7 @@
 
 import { gamePath } from 'game-domain/entityKinds'
 
-export const GAME_TABS = ['overview', 'crew', 'table'] as const
+export const GAME_TABS = ['overview', 'crew', 'table', 'safety'] as const
 
 export type GameTab = (typeof GAME_TABS)[number]
 

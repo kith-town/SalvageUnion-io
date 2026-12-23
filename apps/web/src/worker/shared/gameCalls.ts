@@ -39,12 +39,12 @@ import { gameBindingView, rollChannel, soloBindingView } from './channelBindings
 import type { SharedDb } from './db'
 import { CALL_ARGS } from './gameCallArgs'
 import { gameOfInvite, gamesOf, memberAccountNames, membershipOf } from './games'
-import type { KithIntent } from './kith'
-import { answerKith, hideKith, kithCharacter, kithTable, linkKith, setUpAfter } from './kith'
+import { setUpAfter } from './kith'
 import * as kithAway from './kithAway'
+import { KITH_CALLS } from './kithCalls'
 import { throughKith } from './kithChange'
 import { dismissed, invitedIn, noteCameIn } from './kithLeaves'
-import { kithStart, START_REFUSALS, startOnKith } from './kithStart'
+import { START_REFUSALS, startOnKith } from './kithStart'
 import { bindablePlaces, bindHere, bindPicked, launchAnswer } from './launchBinding'
 import type { Named } from './people'
 import { bringBack } from './rejoin'
@@ -153,14 +153,6 @@ async function rollerName(
   }
   return (await profileOf(deps, who)).displayName ?? 'Crewmate'
 }
-
-/** What Kith's calls reach of a call's deps. */
-const kithDeps = (deps: CallDeps) => ({
-  db: deps.db,
-  game: (gameId: string) => deps.game(gameId) as never,
-  kith: deps.kith,
-  bot: deps.bot
-})
 
 const CALLS = {
   'games.listMine': async (who: Caller, _: object, deps: CallDeps) => {
@@ -490,21 +482,7 @@ const CALLS = {
     const read = await act(deps.game(a.gameId), who.person, 'read', undefined as never)
     return read === null ? null : rollChannel(deps.db, who.person, a.gameId)
   },
-  // A Game run on Kith (ADR-070, `./kith.ts`).
-  'kith.start': async (who: Caller, a: { link?: true }, deps: CallDeps) => kithStart(deps, who, a),
-  'kith.table': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
-    kithTable(kithDeps(deps), who, a),
-  'kith.character': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
-    kithCharacter(kithDeps(deps), who, a),
-  'kith.link': async (who: Caller, a: { gameId: string; link: string | null }, deps: CallDeps) =>
-    linkKith(kithDeps(deps), who, a),
-  'kith.hide': async (who: Caller, a: { gameId: string; hidden: boolean }, deps: CallDeps) =>
-    hideKith(kithDeps(deps), who, a),
-  'kith.answer': async (
-    who: Caller,
-    a: { gameId: string; sessionId: string; intent: KithIntent },
-    deps: CallDeps
-  ) => answerKith(kithDeps(deps), who, a),
+  ...KITH_CALLS,
   'channelBindings.postRoll': async (
     who: Caller,
     a: {

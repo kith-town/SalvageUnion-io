@@ -185,3 +185,9 @@ Game is made, so one it won't take, or twice never answers about, makes nothing;
 `adopt` has Kith ask again while the Game is being made, and a start that failed
 is offered and tried again under the same id (`kith_picks`). A Game Kith asked for passes. Games from before stand as they are. A
 test build (`TEST_AUTH`) has no Kith and asks nothing.
+13. **Safety.** The Safety tab (`GameSafety`, the kit's `<st-safety>`) shows
+every member the Game's lines and veils, the codes of conduct and, for a
+player, a suggestion box. Kith.town keeps them all and this site keeps nothing:
+`kith.safety` (`worker/shared/kithSafety.ts`) passes on who asks. Never log one:
+nobody, the Mediator included, is told who added a line. Codes of conduct are
+written on Kith.town.

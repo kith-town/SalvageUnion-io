@@ -1539,20 +1539,21 @@ describe('Kith (ADR-070)', () => {
 })
 
 describe('the tabs under the band (the Kith Framework family’s campaign layout)', () => {
-  test('Overview, Crew and Table sit under the band, the open one marked, each its own address', async () => {
+  test('Overview, Crew, Table and Safety sit under the band, the open one marked, each its own address', async () => {
     await renderHub({}, 'crew')
     expect(
       screen.getByRole('navigation', { name: 'This Campaign' }).closest('.su-chapter-band')
     ).toBeNull()
     const row = within(screen.getByRole('navigation', { name: 'This Campaign' }))
     const links = row.getAllByRole('link')
-    expect(links.map(link => link.textContent)).toEqual(['Overview', 'Crew', 'Table'])
+    expect(links.map(link => link.textContent)).toEqual(['Overview', 'Crew', 'Table', 'Safety'])
     expect(links.map(link => link.getAttribute('href'))).toEqual([
       '/campaigns/g1?tab=overview',
       '/campaigns/g1?tab=crew',
-      '/campaigns/g1?tab=table'
+      '/campaigns/g1?tab=table',
+      '/campaigns/g1?tab=safety'
     ])
-    expect(links.map(link => link.getAttribute('aria-current'))).toEqual([null, 'page', null])
+    expect(links.map(link => link.getAttribute('aria-current'))).toEqual([null, 'page', null, null])
   })
 
   test('a player’s Table says what lands there, with no Prep and no proposals sent', async () => {

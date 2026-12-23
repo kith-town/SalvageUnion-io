@@ -21,6 +21,7 @@ import { GAME_TABS, gameTabPath } from './gameTabs.model'
 function tabLabel(tab: GameTab): string {
   if (tab === 'crew') return playGamesCopy('tabCrew')
   if (tab === 'table') return playGamesCopy('tabTable')
+  if (tab === 'safety') return playGamesCopy('tabSafety')
   return playGamesCopy('tabOverview')
 }
 
