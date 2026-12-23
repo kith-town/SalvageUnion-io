@@ -18,8 +18,8 @@ describe('selection', () => {
     expect(ids([])).toEqual(CHECKS.filter(c => c.profiles.join() !== 'nightly').map(c => c.id))
   })
 
-  test("nightly runs only the checks too slow, or too dependent on others' services, for a PR", () => {
-    expect(ids(['--profile=nightly'])).toEqual(['activity-mappings-live', 'test-order'])
+  test('nightly runs only the checks too slow for a PR', () => {
+    expect(ids(['--profile=nightly'])).toEqual(['test-order'])
     for (const p of ['full', 'fast', 'pre-push', 'ci'])
       expect(ids([`--profile=${p}`])).not.toContain('test-order')
   })

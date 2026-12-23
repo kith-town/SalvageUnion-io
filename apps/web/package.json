@@ -21,7 +21,6 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
-    "@discord/embedded-app-sdk": "2.5.0",
     "@fontsource/barlow": "catalog:",
     "@fontsource/barlow-semi-condensed": "catalog:",
     "@fontsource/caveat": "catalog:",

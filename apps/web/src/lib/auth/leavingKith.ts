@@ -1,5 +1,4 @@
 import { kithSignOutHref } from 'kithtown/kith/core'
-import { inActivityFrame } from 'kithtown/worker/activity/browser'
 import { KITH, SITE_HOST } from './paths'
 
 /** How long signing out waits to hear that Kith.town is there. */
@@ -29,13 +28,12 @@ function holdPage(): () => void {
  * `to`, a path on this site (`left`), or says `away`. `settingOff` is called
  * as the page is told to go, Kith.town having answered. With `replace`, the page
  * left isn't one Back returns to. Null where there is
- * nothing to end: a local build, or the Discord Activity's frame.
+ * nothing to end: a local build.
  */
 export function leavingKith():
   | ((to: string, how?: { replace: boolean; settingOff?: () => void }) => Promise<'left' | 'away'>)
   | null {
-  const { hostname } = window.location
-  if (hostname !== SITE_HOST || inActivityFrame(hostname)) return null
+  if (window.location.hostname !== SITE_HOST) return null
   // Whether it is well, not only there: its page would leave the player on an error of its own.
   const ask = () =>
     fetch(new URL('/healthz', kithSignOutHref(KITH.self)), {

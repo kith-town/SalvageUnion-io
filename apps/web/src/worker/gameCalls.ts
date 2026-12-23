@@ -25,7 +25,6 @@ export async function serveGameCall(
     KITH?: KithBinding
     SHARED: SharedDb
     ADMIN_DISCORD_IDS?: string
-    DISCORD_CLIENT_ID?: string
     TEST_AUTH?: string
   },
   identify: (request: Request, env: { SHARED: SharedDb }) => Promise<Identity | null> = identityOf,
@@ -34,7 +33,7 @@ export async function serveGameCall(
   const headers = { 'content-type': 'application/json', 'cache-control': 'no-store' }
   if (request.method !== 'POST') return new Response(null, { status: 405 })
   // The cookie alone must not make a call for another site's page.
-  if (crossOrigin(request, env.DISCORD_CLIENT_ID)) return new Response(null, { status: 403 })
+  if (crossOrigin(request)) return new Response(null, { status: 403 })
   const said = (await request.json().catch(() => null)) as { name?: unknown; args?: unknown } | null
   if (typeof said?.name !== 'string') return new Response(null, { status: 400 })
   const who = await identify(request, env)

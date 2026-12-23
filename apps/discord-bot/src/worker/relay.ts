@@ -5,8 +5,8 @@
  * (`stopSignContainer`), the Mediator's alert to the table
  * (`tableAlertContainer`) and the table's events (`tableEventsContainer`).
  * This game adds a Play roll (`channelBindings.postRoll`, wire shapes in
- * `game-domain/botWire`) and two reads with the token: a channel's place and
- * the places a person may bind.
+ * `game-domain/botWire`) and one read with the token: the places a person may
+ * bind.
  *
  * The bot is the one place holding both the bot token and the roll card, so
  * the site sends the roll and the bot renders it with `buildPostedRollMessage`:
@@ -22,17 +22,14 @@
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers'
-import { Routes } from 'discord-api-types/v10'
-import type { ChannelPlace, PostRollRelayRequest } from 'game-domain/botWire'
+import type { PostRollRelayRequest } from 'game-domain/botWire'
 import {
-  BOT_RELAY_CHANNEL_PATH,
   BOT_RELAY_PLACES_PATH,
   BOT_RELAY_POST_ROLL_PATH,
   isPostableRoll
 } from 'game-domain/botWire'
 import type { RelayDesign, RelayMessage, RelayRoute } from 'kithtown/bot/relay'
 import { createRelay, isChannelId, relayAnswer } from 'kithtown/bot/relay'
-import { discordRest } from 'kithtown/bot/rest'
 import { buildPostedRollMessage } from '../commands/roll'
 import { v2Reply } from '../container'
 import { encodeRollResult } from '../customId'
@@ -42,7 +39,6 @@ import { tableAlertContainer } from '../tableAlertContainer'
 import { tableEventsContainer } from '../tableEventsContainer'
 import type { MessagePayload } from '../wire'
 import type { Env } from './env'
-import { isRefusal } from './isRefusal'
 import { handlePlaces } from './places'
 
 /** A built message as the relay posts it: only the keys Discord reads (`toWire` adds the rest). */
@@ -99,72 +95,6 @@ const postRoll: RelayRoute = async (body, post) => {
 }
 
 /**
- * Handle `POST BOT_RELAY_CHANNEL_PATH`: the category and server of a channel
- * (ADR-068 §6), read with the bot token. A channel the bot cannot see, or a
- * refusal, is nulls: the site then falls back to the channel or the server.
- */
-async function handleChannel(request: Request, env: Env): Promise<Response> {
-  const body = (await request.json().catch(() => null)) as {
-    channelId?: unknown
-    instanceId?: unknown
-    discordId?: unknown
-  } | null
-  const none: ChannelPlace = { categoryId: null, guildId: null, name: null }
-  if (!isChannelId(body?.channelId)) return Response.json(none, { status: 400 })
-  // Staging holds no token to ask with.
-  if (!env.DISCORD_TOKEN) return Response.json(none)
-  const { channelId, instanceId, discordId } = body
-  try {
-    const channel = await discordRest(env.DISCORD_TOKEN).get<{
-      parent_id?: string | null
-      guild_id?: string
-      name?: string | null
-    }>(Routes.channel(channelId))
-    const place: ChannelPlace = {
-      categoryId: channel.parent_id ?? null,
-      guildId: channel.guild_id ?? null,
-      name: channel.name ?? null
-    }
-    if (typeof instanceId === 'string' && typeof discordId === 'string') {
-      place.present = await presentIn(env, env.DISCORD_TOKEN, instanceId, channelId, discordId)
-    }
-    return Response.json(place)
-  } catch (error) {
-    if (!isRefusal(error)) {
-      reportError(error, { fn: 'handleChannel' })
-    }
-    return Response.json(none)
-  }
-}
-
-/**
- * Whether Discord says the Activity instance `instanceId` runs in `channelId`
- * with `discordId` in it: what lets the site trust a launch channel the
- * Activity names. Any refusal is no.
- */
-async function presentIn(
-  env: Env,
-  token: string,
-  instanceId: string,
-  channelId: string,
-  discordId: string
-): Promise<boolean> {
-  if (!/^[\w-]{1,100}$/.test(instanceId)) return false
-  try {
-    const instance = await discordRest(token).get<{
-      location?: { channel_id?: string }
-      users?: unknown[]
-    }>(`/applications/${env.DISCORD_APPLICATION_ID}/activity-instances/${instanceId}`)
-    return instance.location?.channel_id === channelId && (instance.users ?? []).includes(discordId)
-  } catch (error) {
-    if (!isRefusal(error)) {
-      reportError(error, { fn: 'presentIn' })
-    }
-    return false
-  }
-}
-
-/**
  * Staging's one way out (`DISCORD_WEBHOOK_URL`): whatever channel a post names, it lands in the
  * Staging channel. Unset in production, which posts with the bot token.
  */
@@ -177,8 +107,6 @@ const stagingWebhook = (env: Env) =>
 export class Relay extends WorkerEntrypoint<Env> {
   override fetch(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url)
-    if (request.method === 'POST' && pathname === BOT_RELAY_CHANNEL_PATH)
-      return handleChannel(request, this.env)
     if (request.method === 'POST' && pathname === BOT_RELAY_PLACES_PATH)
       return handlePlaces(request, this.env)
     return createRelay({

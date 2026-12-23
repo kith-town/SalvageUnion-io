@@ -18,13 +18,6 @@ export const AUTH_PATHS = {
   /** `GET`: everything the account holds, as one JSON download (`AccountExport` under `data`). */
   exportAccount: '/auth/export-account',
   /**
-   * The Discord Activity's sign-in (`src/activity/`): `GET` answers the
-   * application's client id; `POST {code}` trades the code the Embedded App
-   * SDK's `authorize` gave for a session and the access token its
-   * `authenticate` takes (`{ accessToken }`, read by the kit's `signInActivity`).
-   */
-  activity: '/auth/activity',
-  /**
    * Sign in with Kith (`kithtown/worker/auth` `handOff`): `GET ?from=kith&to=<site path>`
    * (with `sign-in=1` for the button) asks Kith who is signed in there and
    * lands on `to` signed in; Kith redeems nothing here, this site only takes.

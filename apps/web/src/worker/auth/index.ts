@@ -13,9 +13,6 @@
  *   - `POST /auth/sign-out` → the session closed.
  *   - `POST /auth/delete-account` → everything the account holds, then its sign-in, gone.
  *   - `GET /auth/export-account` → everything it holds, as one JSON download.
- *   - `GET /auth/activity` → the Discord application's client id, for the
- *     Activity's Embedded App SDK; `POST /auth/activity {code}` → that SDK's
- *     code traded for a session and Discord's access token (`{ accessToken }`).
  *   - `GET /auth/hand-off?from=kith&to=` → Sign in with Kith: Kith is asked who
  *     is signed in there and the visitor lands on `to` signed in, their account
  *     here tied to their Kith account (`migrations/0017_sign_in_with_kith.sql`).
@@ -110,7 +107,6 @@ function authFor(deps: AuthDeps): Auth {
     adminIds: deps.adminIds,
     removeAccount: who => deps.removeAccount(narrow(who)),
     ...exportOf(deps.exportAccount),
-    activity: true,
     testSignIn: deps.testAuth,
     handOff: {
       ...HAND_OFF,

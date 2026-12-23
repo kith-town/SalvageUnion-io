@@ -29,14 +29,7 @@ const COLUMNS = [
   { key: 'game', label: playCopy('game'), kind: 'text' }
 ] as const
 
-export function YourPilots({
-  games,
-  makes = true
-}: {
-  games: readonly ShelfGame[] | undefined
-  /** Offers "+ New Pilot" and the Starter Set; the Discord Activity, which only plays, does not. */
-  makes?: boolean
-}) {
+export function YourPilots({ games }: { games: readonly ShelfGame[] | undefined }) {
   const loaded = useHydrateEntities(['pilot', 'mech', 'softLink'])
   const { canWrite } = useSync()
   const pilots = useOwnUnits('pilot')
@@ -51,7 +44,7 @@ export function YourPilots({
       tone="pilot"
       columns={COLUMNS}
       action={
-        canWrite && makes ? (
+        canWrite ? (
           <Button href="/pilots/new" variant="default" size="compact">
             {playCopy('newPilot')}
           </Button>
@@ -61,7 +54,7 @@ export function YourPilots({
         loaded ? (
           <>
             {playCopy('noPilotsPlayWorksSolo')}{' '}
-            {makes && <InlineRef href="/starter">{playCopy('openTheStarterSet')}</InlineRef>}
+            <InlineRef href="/starter">{playCopy('openTheStarterSet')}</InlineRef>
           </>
         ) : (
           <Pending as="span" label={playCopy('yourPilots')} />

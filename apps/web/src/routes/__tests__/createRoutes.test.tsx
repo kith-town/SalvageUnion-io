@@ -12,7 +12,7 @@
  */
 
 import { afterAll, describe, expect, test } from 'bun:test'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { createElement } from 'react'
 import { installServerMocks, setQueryAnswers } from '../../components/__tests__/serverMock'
@@ -114,9 +114,6 @@ const serverMocks = await installServerMocks({
     '../../play/PlayGate': () => ({
       PlayGate: (p: Props) => h('p', null, `Play gate for ${String(p.id)}`)
     }),
-    '../../activity/ActivityHome': () => ({
-      ActivityHome: (p: Props) => h('p', null, `Activity home ${String(p.only ?? 'all')}`)
-    }),
     '../../play/games/GamePage': () => ({
       GamePage: (p: Props) => h('p', null, `Campaign page for ${String(p.gameId)}`)
     }),
@@ -129,7 +126,6 @@ afterAll(() => serverMocks.restore())
 
 const { createMemoryHistory, createRouter, RouterProvider } = await import('@tanstack/react-router')
 const { routeTree } = await import('../../routeTree.gen')
-const { activityStore } = await import('../../activity/activityStore')
 
 type AppRouter = ReturnType<typeof createRouter>
 
@@ -390,23 +386,6 @@ describe('/campaigns/$gameId', () => {
   test("hands the Campaign's id to its page", async () => {
     await mountAt('/campaigns/g1')
     expect(await screen.findByText('Campaign page for g1')).toBeTruthy()
-  })
-})
-
-describe('/campaigns/ and a Campaign in the Discord Activity', () => {
-  const me = { id: '1', name: 'Rae', avatarUrl: 'a' }
-  test("the Activity's home and the Campaign's line in place of the hub and the Campaign's page", async () => {
-    activityStore.start({ me, people: [me], layout: 'focused', openOutside: () => {} })
-    try {
-      await mountAt('/campaigns/')
-      expect(await screen.findByText('Activity home all')).toBeTruthy()
-      cleanup()
-      await mountAt('/campaigns/g1')
-      expect(await screen.findByText('Activity home g1')).toBeTruthy()
-      cleanup()
-    } finally {
-      activityStore.stop()
-    }
   })
 })
 

@@ -60,16 +60,6 @@ export const CALL_ARGS = {
   'entities.move': z.object({ kind: KIND, appId: z.string(), gameId: z.string().nullable() }),
   'channelBindings.mine': z.object({}),
   'channelBindings.current': z.object({ gameId: z.string().optional() }),
-  'channelBindings.launch': z.object({ channelId: z.string().min(1) }),
-  'channelBindings.bindHere': z.object({
-    channelId: z.string().min(1),
-    gameId: z.string(),
-    instanceId: z.string().min(1),
-    discordId: z
-      .string()
-      .regex(/^\d{1,25}$/)
-      .optional()
-  }),
   'channelBindings.places': z.object({}),
   'channelBindings.bindPicked': z.object({ gameId: z.string(), channelId: z.string().min(1) }),
   'kith.start': z.object({ link: z.literal(true).optional() }),

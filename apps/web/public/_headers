@@ -59,30 +59,6 @@
   Content-Security-Policy-Report-Only: require-trusted-types-for 'script'
   Content-Security-Policy: default-src 'self'; script-src 'self' https://storage.ko-fi.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://assets.salvageunion.io https://cdn.discordapp.com https://storage.ko-fi.com; font-src 'self'; connect-src 'self' https://kith.town https://staging.kith.town https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self';
 
-# The Discord Activity is the app (`/build`, `/campaigns`; src/activity/), the
-# pages another site may frame. Discord shows them in a frame on discord.com
-# (the desktop and web clients) from <client id>.discordsays.com, its proxy,
-# whose root URL Mapping is this site's root (the Worker answers its launch at
-# `/` with the app's shell, `/build/`). `! X-Frame-Options` takes back the DENY above for these
-# paths only, and this second policy adds frame-ancestors, which the site's
-# policy leaves unset: Discord may frame them, and no one else. Two policies
-# are both enforced, so everything else the site's allows stays as it is.
-/build
-  ! X-Frame-Options
-  Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://*.discordsays.com
-
-/build/*
-  ! X-Frame-Options
-  Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://*.discordsays.com
-
-/campaigns
-  ! X-Frame-Options
-  Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://*.discordsays.com
-
-/campaigns/*
-  ! X-Frame-Options
-  Content-Security-Policy: frame-ancestors https://discord.com https://*.discord.com https://*.discordsays.com
-
 # The production Worker's own workers.dev address serves the same pages as
 # salvageunion.io (it stays on for the smoke check). Its canonicals already name
 # salvageunion.io; noindex keeps the duplicate out of search outright. PR

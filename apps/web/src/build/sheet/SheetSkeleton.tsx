@@ -3,7 +3,7 @@
  * hydrates: the kind's own band, the paper strip the vitals stand on, then two
  * panels headed in the kind's colour, at the sizes the sheet takes, so the
  * swap to the real one doesn't shift the page. The kind is the address's
- * (`useLoadingBand`), as the shell's own band before the app boots; an address
+ * (`loadingBandAt`), as the shell's own band before the app boots; an address
  * that doesn't tell it (a companion's) waits without a band.
  *
  * The band holds still; what is under it is the pulsing status.
@@ -11,7 +11,7 @@
 
 import { Ghost, SkeletonFrame } from '../../components/index'
 import { LoadingBand } from '../../components/shared/LoadingBand'
-import { useLoadingBand } from '../../components/shared/useLoadingBand'
+import { loadingBandAt } from '../../components/shared/loadingBand.model'
 import { buildSheetCopy } from '../../messages/build-sheet'
 
 function PanelGhost() {
@@ -23,7 +23,7 @@ function PanelGhost() {
 }
 
 export function SheetSkeleton() {
-  const band = useLoadingBand()
+  const band = loadingBandAt(window.location.pathname)
   return (
     <main aria-busy="true">
       {band && (

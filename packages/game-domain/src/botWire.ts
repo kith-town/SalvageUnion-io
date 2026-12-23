@@ -237,30 +237,9 @@ export type UnbindChannelResult = { unbound: ChannelBindingSummary | null }
  * binding to the bot's `Relay` (`apps/discord-bot/src/worker/relay.ts`). The
  * kit's relay (`kithtown/bot/relay`) carries the stop sign, the alert and the
  * events, and declares their wire; the paths below are this game's own
- * additions to it: the roll card, and reading channels with the bot token.
+ * additions to it: the roll card, and the places a person may bind.
  */
 export type BotRelay = RelayBinding
-
-/**
- * Where a channel sits (ADR-068 §6): the site asks the bot, which holds the
- * token to read it, for the category and server of the channel the Activity
- * was launched in, and its name. POST `{ channelId }`; nulls for what Discord
- * does not say.
- */
-export const BOT_RELAY_CHANNEL_PATH = '/relay/channel'
-
-/** The answer of `BOT_RELAY_CHANNEL_PATH`. */
-export type ChannelPlace = {
-  categoryId: string | null
-  guildId: string | null
-  /** The channel's name, kept beside a binding so Play can show it. */
-  name: string | null
-  /**
-   * Asked with an Activity's `instanceId` and a `discordId`: whether Discord
-   * says that instance runs in this channel with that person in it.
-   */
-  present?: boolean
-}
 
 /**
  * Relay path: the servers the bot is in where `discordId` is a member, each

@@ -32,7 +32,6 @@ export type PhotoBucket = KitPhotoBucket
 export type PhotosEnv = {
   SHARED: SharedDb
   ADMIN_DISCORD_IDS?: string
-  DISCORD_CLIENT_ID?: string
   PHOTOS?: PhotoBucket
 }
 
@@ -70,8 +69,7 @@ export async function servePhotos(
   const url = new URL(request.url)
 
   if (request.method === 'POST' && url.pathname === PHOTOS_PATH) {
-    if (crossOrigin(request, env.DISCORD_CLIENT_ID))
-      return json(403, { refusal: REFUSALS.crossOrigin })
+    if (crossOrigin(request)) return json(403, { refusal: REFUSALS.crossOrigin })
     const who = await identify(request, env)
     if (who === null) return json(401, { refusal: REFUSALS.signIn })
     const photo = await readPhoto(request, MAX_PHOTO_BYTES)

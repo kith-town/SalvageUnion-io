@@ -377,7 +377,7 @@ export const pagesCopy = messages({
     'Short version: reading the reference needs no account. If you sign in to SalvageUnion.io, we store your account and what you make with it: sheets, Campaigns and photos. We store only what those features need, and you can export or delete it from Your account.',
   yourAccount: 'Your account',
   sitePrivacyAccountIs:
-    'You sign in here with your Kith.town account (by email and password, Google or Discord), or with Discord inside the Discord Activity. This site’s sign-in page passes your email and password straight to Kith.town, which checks them; this site never stores a password. Your account here keeps your sheets and Campaigns; Kith.town only tells us who you are. Signing in inside the Activity with a Discord that has no account here, or running a Campaign in a channel from it, asks Kith.town whether that Discord user ID is attached to an account there.',
+    'You sign in here with your Kith.town account (by email and password, Google or Discord). This site’s sign-in page passes your email and password straight to Kith.town, which checks them; this site never stores a password. Your account here keeps your sheets and Campaigns; Kith.town only tells us who you are.',
   sitePrivacyAccountKeeps:
     'Your account keeps your Discord user ID, name, avatar and the email address Discord gives us, when you have them. When you sign in with Kith, it also keeps your Kith.town account ID, so the two stay tied, and takes your name and avatar from Kith.town. The name and avatar are refreshed each time you sign in.',
   sitePrivacySession:

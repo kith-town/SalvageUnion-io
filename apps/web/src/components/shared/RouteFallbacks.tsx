@@ -26,7 +26,7 @@ import { DidYouMeanIsland } from '../islands/DidYouMeanIsland'
 import { SearchIsland } from '../islands/SearchIsland'
 import { NotFound } from '../NotFound'
 import { LoadingBand } from './LoadingBand'
-import { useLoadingBand } from './useLoadingBand'
+import { loadingBandAt } from './loadingBand.model'
 
 const SHELL = {
   alignItems: 'center',
@@ -134,10 +134,10 @@ export function RouteNotFound() {
  * The router's default pending component (no subject: "Loading the page…"),
  * and the app's wait on the reference data (`GameDataReady`) and on a Play
  * gate's session or Game. Where the address says what band the page wears, the
- * wait wears it (`useLoadingBand`), so the page's colour stands from the start.
+ * wait wears it (`loadingBandAt`), so the page's colour stands from the start.
  */
 export function RoutePending({ label = sharedCopy('thePage') }: { label?: string }) {
-  const band = useLoadingBand()
+  const band = loadingBandAt(window.location.pathname)
   if (band !== null) {
     return (
       <main aria-busy="true">

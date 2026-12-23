@@ -6,11 +6,10 @@
  * Sign keeps its own corner, so they never lift it. `sheet.css` imports it.
  */
 
-/* The window's own insets, or Discord's in its Activity (`play/activity.css`). */
 :root:has(.su-sheet-floats) {
   --su-floats-foot: calc(
     min(var(--su-table-notices-h, 0px), 50dvh) +
-    max(env(safe-area-inset-bottom, 0px), var(--discord-safe-area-inset-bottom, 0px))
+    env(safe-area-inset-bottom, 0px)
   );
   --su-floats-room: calc(var(--size-full) + var(--space-24));
   --su-toast-bottom: calc(
@@ -38,10 +37,7 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)):has(.su-sheet-floats) {
   display: flex;
   gap: var(--space-8);
   inset-block-end: calc(var(--space-16) + var(--su-floats-foot));
-  inset-inline-end: calc(
-    var(--space-16) +
-    max(env(safe-area-inset-right, 0px), var(--discord-safe-area-inset-right, 0px))
-  );
+  inset-inline-end: calc(var(--space-16) + env(safe-area-inset-right, 0px));
   position: fixed;
   z-index: calc(var(--z-sticky) - 1);
 }
@@ -60,19 +56,13 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)):has(.su-sheet-floats) {
   inset-block-end: var(--su-toast-bottom);
 }
 
-/* The page's last lines; the Activity's shell has no footer, so its own end. */
+/* The page's last lines. */
 @media screen {
   :root:has(.su-sheet-floats) .su-footer > .su-chapter-foot {
     padding-block-end: calc(
       max(var(--su-floats-room), var(--su-stop-room, 0px)) +
       env(safe-area-inset-bottom, 0px)
     );
-  }
-
-  :root:has(.su-sheet-floats) .su-activity-shell::after {
-    block-size: max(var(--su-floats-room), var(--su-stop-room, 0px));
-    content: '';
-    flex: none;
   }
 }
 

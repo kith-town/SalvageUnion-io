@@ -88,11 +88,6 @@ describe('navigations', () => {
     expect(config.shell.slice(0, SHELL_PAGES.length)).toEqual(['/', APP_SHELL, OFFLINE_PAGE])
   })
 
-  test('a Discord Activity launch at / is left to the browser, never kept as the home page', () => {
-    expect(strategy('/?frame_id=1&instance_id=2', 'navigate')).toBe('bypass')
-    expect(strategy('/?utm_source=x', 'navigate')).toBe('page')
-  })
-
   test('a write or another origin is left to the browser', () => {
     expect(strategy('/chassis/', 'navigate', 'POST')).toBe('bypass')
     expect(

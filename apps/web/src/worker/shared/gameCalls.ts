@@ -45,8 +45,8 @@ import { KITH_CALLS } from './kithCalls'
 import { throughKith } from './kithChange'
 import { dismissed, invitedIn, noteCameIn } from './kithLeaves'
 import { START_REFUSALS, startOnKith } from './kithStart'
-import { bindablePlaces, bindHere, bindPicked, launchAnswer } from './launchBinding'
 import type { Named } from './people'
+import { bindablePlaces, bindPicked } from './pickedChannel'
 import { bringBack } from './rejoin'
 import { act, findUnit, homeOf } from './unitHomes'
 
@@ -462,14 +462,6 @@ const CALLS = {
     }
     return { personal: await soloBindingView(deps.db, who.person), games }
   },
-  // The Activity's launch: the Game bound where it opened, or the one-tap bind (ADR-068 §6).
-  'channelBindings.launch': async (who: Caller, a: { channelId: string }, deps: CallDeps) =>
-    launchAnswer(deps.db, deps.bot, who.person, a.channelId),
-  'channelBindings.bindHere': async (
-    who: Caller,
-    a: { channelId: string; gameId: string; instanceId: string; discordId?: string },
-    deps: CallDeps
-  ) => bindHere(deps.db, deps.bot, who, a, deps.kith),
   'channelBindings.places': async (who: Caller, _a: object, deps: CallDeps) =>
     bindablePlaces(deps.bot, who.discordId),
   'channelBindings.bindPicked': async (
