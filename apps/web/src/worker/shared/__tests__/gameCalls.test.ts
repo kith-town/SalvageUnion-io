@@ -624,6 +624,7 @@ describe("Discord's channels", () => {
  */
 function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
   const writes: { viewer: string | null; method: string; path: string; body: unknown }[] = []
+  let channelId: string | null = '222222222222222222'
   const entry = {
     sessionId: 's-1',
     title: 'Session 4',
@@ -669,7 +670,8 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
             id: 'hollow',
             listing: {
               name: 'The Hollow Crown',
-              channelUrl: 'https://discord.com/channels/111111111111111111/222222222222222222'
+              channelUrl:
+                channelId && `https://discord.com/channels/111111111111111111/${channelId}`
             },
             member: viewer === PLAYER.discordId,
             canEdit: viewer === ORG.discordId
@@ -702,7 +704,11 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
       return Response.json({ error: { code: 'not_found', message: 'No.' } }, { status: 404 })
     }
   }
-  return { binding, writes }
+  /** The channel its GM picks on Kith.town. */
+  const channel = (id: string | null) => {
+    channelId = id
+  }
+  return { binding, writes, channel }
 }
 
 /** The bot, saying the Organiser can see the Kith table's channel and one other. */
@@ -719,6 +725,18 @@ const KITH_BOT = {
               name: 'hollow',
               categoryId: 'cat',
               categoryName: 'Campaigns'
+            },
+            {
+              channelId: '333333333333333333',
+              name: 'moved',
+              categoryId: null,
+              categoryName: null
+            },
+            {
+              channelId: '444444444444444444',
+              name: 'again',
+              categoryId: null,
+              categoryName: null
             },
             { channelId: 'c-war', name: 'war-room', categoryId: null, categoryName: null },
             { channelId: 'c-cat', name: 'other', categoryId: 'cat', categoryName: 'Campaigns' }
@@ -921,6 +939,79 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     await deps.db.prepare('delete from channel_bindings where game_id = ?1').bind(gameId).run()
     await call('kith.link', { gameId, link: 'https://kith.town/table/campaign/hollow' })
     expect(await call('channelBindings.current', { gameId })).toBeNull()
+  })
+
+  test('a channel picked later on Kith.town becomes the Campaign’s; one unbound here stays so until Kith.town’s changes', async () => {
+    const { call, deps, gameId, kith } = await linkedWorld()
+    const current = () => call('channelBindings.current', { gameId })
+    kith.channel(null)
+    await call('kith.link', { gameId, link: 'hollow' })
+    await call('kith.table', { gameId })
+    expect(await current()).toBeNull()
+
+    kith.channel('222222222222222222')
+    // A player looking binds nothing.
+    await call('kith.table', { gameId }, PLAYER)
+    expect(await current()).toBeNull()
+    await call('kith.table', { gameId })
+    expect(await current()).toMatchObject({ channelId: '222222222222222222' })
+
+    kith.channel('333333333333333333')
+    await call('kith.table', { gameId })
+    expect(await current()).toMatchObject({ channelId: '333333333333333333' })
+
+    await deps.db.prepare('delete from channel_bindings where game_id = ?1').bind(gameId).run()
+    await call('kith.table', { gameId })
+    expect(await current()).toBeNull()
+    kith.channel('444444444444444444')
+    await call('kith.table', { gameId })
+    expect(await current()).toMatchObject({ channelId: '444444444444444444' })
+  })
+
+  test('of two Campaigns linked to one Kith.town campaign, neither takes the channel from the other', async () => {
+    const { call, gameId, kith } = await linkedWorld()
+    const other = (await call('games.create', { name: 'Other', mediator: true })) as string
+    await call('kith.link', { gameId, link: 'hollow' })
+    await call('kith.link', { gameId: other, link: 'hollow' })
+    kith.channel('333333333333333333')
+    await call('kith.table', { gameId: other })
+    expect(await call('channelBindings.current', { gameId: other })).toBeNull()
+    expect(await call('channelBindings.current', { gameId })).toMatchObject({
+      channelId: '222222222222222222'
+    })
+  })
+
+  test('one picked by hand, or an unlink, while the bot is asked wins over Kith.town’s', async () => {
+    for (const meanwhile of ['pick', 'unlink'] as const) {
+      const kith = fakeKith()
+      let asked: (() => Promise<unknown>) | null = null
+      const slow = {
+        fetch: async () => {
+          const first = asked
+          asked = null
+          await first?.()
+          return KITH_BOT.fetch()
+        }
+      }
+      const { call, deps } = world({ kith: kith.binding, bot: slow as never })
+      const gameId = (await call('games.create', { name: 'Tenacity', mediator: true })) as string
+      kith.channel(null)
+      await call('kith.link', { gameId, link: 'hollow' })
+      kith.channel('222222222222222222')
+      asked = () =>
+        meanwhile === 'pick'
+          ? call('channelBindings.bindPicked', { gameId, channelId: 'c-war' })
+          : deps.db.prepare('delete from kith_links where game_id = ?1').bind(gameId).run()
+      await call('kith.table', { gameId })
+      const now = await call('channelBindings.current', { gameId })
+      const noted = await deps.db
+        .prepare('select tried_id from kith_channels where game_id = ?1')
+        .bind(gameId)
+        .first<{ tried_id: string | null }>()
+      expect(noted?.tried_id ?? null).toBe(meanwhile === 'pick' ? '222222222222222222' : null)
+      if (meanwhile === 'pick') expect(now).toMatchObject({ channelId: 'c-war' })
+      else expect(now).toBeNull()
+    }
   })
 
   test('a category another Campaign holds stays that Campaign’s', async () => {

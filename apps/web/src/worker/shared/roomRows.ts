@@ -232,6 +232,7 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
       db.prepare('delete from kith_joins where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_unlinked where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_hidden where game_id = ?1').bind(gameId),
+      db.prepare('delete from kith_channels where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_hand_backs where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_names_owed where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_picks where game_id = ?1').bind(gameId),

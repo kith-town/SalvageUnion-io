@@ -5,7 +5,7 @@ import { d1Sql } from 'kithtown/worker/d1'
 import { NATIVE_FETCH_GLOBALS } from '../../../test/env'
 import type { SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS, KITH } from '../../lib/auth/paths'
-import { SIGN_IN_FAILED } from '../../lib/auth/signInMark'
+import { SIGN_IN_AWAY, SIGN_IN_FAILED } from '../../lib/auth/signInMark'
 import type { AuthDeps } from '../auth/index'
 import { discordAvatar, handleAuth, identityOf } from '../auth/index'
 import type { Env } from '../env'
@@ -38,8 +38,11 @@ afterAll(() => {
 let calls: Call[]
 let discordUser: Record<string, unknown>
 
+const kithHealth = new URL(KITH.health, KITH.handOff).href
+let kithWell = true
 beforeEach(() => {
   calls = []
+  kithWell = true
   discordUser = { id: '80351110224678912', username: 'rae', global_name: 'Rae Voss', avatar: null }
   spyOn(globalThis, 'fetch').mockImplementation((async (
     input: string | URL | Request,
@@ -52,6 +55,7 @@ beforeEach(() => {
     if (url === 'https://discord.com/api/oauth2/token')
       return Response.json({ access_token: 'discord-token', token_type: 'Bearer' })
     if (url === 'https://discord.com/api/v10/users/@me') return Response.json(discordUser)
+    if (url === kithHealth) return new Response(null, { status: kithWell ? 200 : 503 })
     return new Response('unexpected', { status: 500 })
   }) as unknown as typeof fetch)
 })
@@ -214,6 +218,21 @@ describe('Sign in with Kith', () => {
     expect(kith.origin + kith.pathname).toBe(KITH.handOff)
     expect(kith.searchParams.get('for')).toBe('salvageunion')
     expect(kith.searchParams.get('sign-in')).toBe('here')
+  })
+
+  it('keeps the visitor here, told so, while Kith.town isn’t answering', async () => {
+    kithWell = false
+    const errors = spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      const res = await answer(
+        new Request(`${ORIGIN}${AUTH_PATHS.handOff}?from=kith&sign-in=1&to=%2Fbuild%2F`),
+        deps()
+      )
+      expect(res.headers.get('location')).toBe('/sign-in/?to=%2Fbuild%2F')
+      expect(failedMarkOf(res)).toStartWith(SIGN_IN_AWAY)
+    } finally {
+      errors.mockRestore()
+    }
   })
 
   it('signed out here, asks nothing of Kith.town’s own session: another account can be chosen', async () => {

@@ -69,11 +69,16 @@ function signOutNoticeOwed(): boolean {
 
 // A sign-in that did not finish and came back to this page, or a sign-out with something
 // still to say: its one notice, in a toaster drawn for it (`signInNoticeDoor.ts`, a chunk only
-// that page loads). The marks are `SIGN_IN_FAILED` (lib/auth/signInMark.ts) and
+// that page loads). The marks are `SIGN_IN_FAILED` and `SIGN_IN_AWAY` (lib/auth/signInMark.ts) and
 // `signOutNotice.ts`'s, spelled out so no module rides every page for them.
 const drawNotice = () =>
   void import('./signInNoticeDoor').then(m => m.drawSignInNotice()).catch(() => undefined)
-if (document.cookie.includes('su_sign_in=failed') || signOutNoticeOwed()) drawNotice()
+if (
+  document.cookie.includes('su_sign_in=failed') ||
+  document.cookie.includes('su_sign_in=away') ||
+  signOutNoticeOwed()
+)
+  drawNotice()
 // Back may bring this page as it was, without running it again.
 window.addEventListener('pageshow', event => {
   if (event.persisted && signOutNoticeOwed()) drawNotice()

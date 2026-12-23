@@ -12,7 +12,7 @@ import { act, cleanup, render, screen } from '@testing-library/react'
 import { ToasterMount } from '../../components/containers/Toaster'
 import { toast as toasts } from '../../components/containers/toast'
 import { signInFailed, takeSignInFailed } from '../../lib/auth/signInFailed'
-import { SIGN_IN_FAILED } from '../../lib/auth/signInMark'
+import { SIGN_IN_AWAY, SIGN_IN_FAILED } from '../../lib/auth/signInMark'
 import { saySignInNotice } from '../signInNotice'
 import { drawSignInNotice } from '../signInNoticeDrawn'
 
@@ -37,8 +37,8 @@ afterAll(() => {
   // The document's own `cookie` again, for the files that share this document.
   Reflect.deleteProperty(document, 'cookie')
 })
-const mark = () => {
-  const [name = '', value = ''] = SIGN_IN_FAILED.split('=')
+const mark = (which = SIGN_IN_FAILED) => {
+  const [name = '', value = ''] = which.split('=')
   jar.set(name, value)
 }
 const settle = () => act(async () => new Promise<void>(done => setTimeout(done, 50)))
@@ -55,21 +55,22 @@ afterEach(async () => {
 describe('the mark', () => {
   test('is spelled the same where the page script names it without importing it', () => {
     const script = readFileSync(join(import.meta.dir, '../islands.client.ts'), 'utf8')
-    expect(script).toContain(`document.cookie.includes('${SIGN_IN_FAILED}')`)
+    for (const mark of [SIGN_IN_FAILED, SIGN_IN_AWAY])
+      expect(script).toContain(`document.cookie.includes('${mark}')`)
   })
 
   test('is read among other cookies, once', () => {
     const doc = { cookie: `theme=dark; ${SIGN_IN_FAILED}; other=1` }
-    expect(signInFailed(doc)).toBe(true)
-    expect(takeSignInFailed(doc)).toBe(true)
+    expect(signInFailed(doc)).toBe('failed')
+    expect(takeSignInFailed(doc)).toBe('failed')
     // What the page writes to take it away.
     expect(doc.cookie).toBe('su_sign_in=; Path=/; Max-Age=0')
   })
 
   test('is not there after a sign-in that finished, or one never tried', () => {
-    expect(signInFailed({ cookie: '' })).toBe(false)
-    expect(signInFailed({ cookie: 'su_sign_in=; su_session=abc' })).toBe(false)
-    expect(takeSignInFailed({ cookie: 'x_su_sign_in=failed' })).toBe(false)
+    expect(signInFailed({ cookie: '' })).toBeNull()
+    expect(signInFailed({ cookie: 'su_sign_in=; su_session=abc' })).toBeNull()
+    expect(takeSignInFailed({ cookie: 'x_su_sign_in=failed' })).toBeNull()
   })
 })
 
@@ -84,7 +85,15 @@ describe('the notice', () => {
     // A failed act is `toast.error` (K8).
     expect(notice.closest('[part="toast"]')?.getAttribute('data-tone')).toBe('danger')
     expect(regions()).toHaveLength(1)
-    expect(signInFailed()).toBe(false)
+    expect(signInFailed()).toBeNull()
+  })
+
+  test('Kith.town away, it says that instead', async () => {
+    mark(SIGN_IN_AWAY)
+    render(<ToasterMount />)
+    saySignInNotice()
+    expect(await screen.findByText(/Kith\.town isn’t answering/)).toBeTruthy()
+    expect(signInFailed()).toBeNull()
   })
 
   test('with no mark, it says nothing', async () => {
@@ -104,7 +113,7 @@ describe('the notice', () => {
     })
     expect(await screen.findByText(NOTICE)).toBeTruthy()
     expect(regions()).toHaveLength(1)
-    expect(signInFailed()).toBe(false)
+    expect(signInFailed()).toBeNull()
     // Its mount would otherwise stay the document's first for every later file.
     toasts.dismiss()
     await settle()

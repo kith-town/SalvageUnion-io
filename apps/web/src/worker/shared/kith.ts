@@ -11,9 +11,8 @@
  *     (its name, and its sheet's address when shared), asked by the page after
  *     it draws the table.
  *   - `kith.link` `{gameId, link}`: the Mediator links a Kith table they run
- *     (its kith.town address), or unlinks it (`link` blank or null). Linking
- *     binds its Discord channel to the Game when the Game has none (as
- *     `/su bind` would).
+ *     (its kith.town address), or unlinks it (`link` blank or null). The Game
+ *     then has its Discord channel (`./kithChannel.ts`).
  *   - `kith.hide` `{gameId, hidden}`: the Mediator hides the Game's Kith.town
  *     section from its page, or shows it again; the Game stays run there.
  *   - `kith.answer` `{gameId, sessionId, intent}`: in, maybe or out for the
@@ -38,16 +37,15 @@ import {
 import type { GameActAnswer } from '../../rooms/game/acts'
 import { RoomRefusal } from '../../rooms/refusal'
 import { reportError } from '../errorReports'
-import { bindChannel, bindingBy } from './channelBindings'
 import type { SharedDb } from './db'
 import { membershipOf } from './games'
+import { bindKithChannel, followKithChannel } from './kithChannel'
 import { seatOnKith } from './kithLeaves'
 import { isRefused, mediatorNow, nameOwed, nameSettled, sayNow } from './kithSay'
 import { invitedAt, inviteSeenTo, seatRefusal } from './kithSeats'
 import { linkedSoon } from './kithStart'
 import { later } from './later'
 import type { Named } from './people'
-import { bindablePlaces } from './pickedChannel'
 
 /** What linking, or answering, refuses with: the player's words. */
 const KITH_REFUSALS = {
@@ -131,54 +129,6 @@ export async function member(db: SharedDb, gameId: string, who: Caller) {
   const found = await membershipOf(db, gameId, who.person)
   if (found === null) throw new RoomRefusal(KITH_REFUSALS.notInGame)
   return found
-}
-
-/**
- * Bind the Kith table's Discord channel to the Game as its Mediator links it,
- * once: the binding `/su bind` writes, so an unbind afterwards holds. Only into a gap: never
- * over a channel the Game already has (one the Mediator picked by hand stays),
- * never taking a channel (or its category) another Game or somebody's solo
- * play holds, and only
- * a channel the bot says, now, the Mediator can see (`bindablePlaces`, as the
- * picker asks). Best effort: a Game plays on whether or not it is bound.
- */
-async function bindKithChannel(
-  deps: KithDeps,
-  who: Caller,
-  gameId: string,
-  table: ManagedTable | null
-): Promise<void> {
-  if (table === null || !table.runs || table.channel === null) return
-  const { channelId } = table.channel
-  try {
-    if ((await bindingBy(deps.db, 'game', gameId)) !== null) return
-    if ((await bindingBy(deps.db, 'channel', channelId)) !== null) return
-    const { servers } = await bindablePlaces(deps.bot, who.discordId)
-    for (const server of servers) {
-      const channel = server.channels.find(c => c.channelId === channelId)
-      if (channel === undefined) continue
-      // Binding into a category another Game holds would take it from that Game.
-      if (channel.categoryId !== null) {
-        const held = await deps.db
-          .prepare(
-            'select 1 as yes from channel_bindings where category_id = ?1 and game_id is not null and game_id != ?2'
-          )
-          .bind(channel.categoryId, gameId)
-          .first<{ yes: number }>()
-        if (held !== null) return
-      }
-      await bindChannel(deps.db, who.person, {
-        channelId,
-        gameId,
-        channelName: channel.name,
-        categoryId: channel.categoryId,
-        guildId: server.guildId
-      })
-      return
-    }
-  } catch (error) {
-    console.warn('[kith] binding the Kith table’s channel failed', error)
-  }
 }
 
 /** A Game newly linked: Kith.town has heard of none of its pilots. A miss waits for each player's page. */
@@ -295,7 +245,10 @@ async function kithSideOf(
     if (typeof got !== 'string' && got.member)
       await inviteSeenTo(deps.db, gameId, who.person, asked)
   }
-  if (typeof got !== 'string') return { campaignId, table: got }
+  if (typeof got !== 'string') {
+    if (mayBindChannel(seat)) await later(deps, followKithChannel(deps, who, gameId, got))
+    return { campaignId, table: got }
+  }
   if (got === 'away') return { campaignId, table: null, why: 'away' }
   const says = await seatRefusal(deps.db, gameId, who.person, campaignId)
   return { campaignId, table: null, why: 'unseated', ...(says !== null && { says }) }

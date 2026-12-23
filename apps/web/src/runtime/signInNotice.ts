@@ -1,5 +1,5 @@
 /**
- * signInNotice — the app's one notice of a sign-in that did not finish
+ * signInNotice — the app's one notice of a sign-in that did not finish, or could not start
  * (`lib/auth/signInFailed.ts`), in the document's one toaster (`toast.ts`).
  *
  * The app's entry imports it outright: a chunk of its own would split the
@@ -19,9 +19,10 @@ const SIGN_IN_NOTICE_MS = 8000
  * notice is read out.
  */
 export function saySignInNotice(doc: Document = document): void {
-  if (!takeSignInFailed(doc)) return
+  const why = takeSignInFailed(doc)
+  if (why === null) return
   // A failed act is `toast.error` (K8).
-  toast.error(containersCopy('signInDidNotFinish'), {
+  toast.error(containersCopy(why === 'away' ? 'signInKithAway' : 'signInDidNotFinish'), {
     id: 'sign-in-failed',
     duration: SIGN_IN_NOTICE_MS
   })
