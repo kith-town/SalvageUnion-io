@@ -1,5 +1,5 @@
 /**
- * useKithSide — a Game's Kith.town side (ADR-070), for `GameKith` on its home.
+ * useKithSide — a Game's Kith.town side (ADR-070), for its Kith.town tab (`GameKith`).
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -22,17 +22,20 @@ const SET_UP_BY_MS = 8_000
  * (the schedule changes on Kith.town meanwhile), never on every room change:
  * each read asks Kith, and a table at play changes its rooms many times a
  * minute. One not on Kith yet is read once more, shortly: a Game just made is linked
- * after New Game has answered. Undefined until read, null when the read failed. The page
+ * after New Game has answered. Undefined until read, null when the read failed;
+ * asked nothing while `gameId` is null. The page
  * reads it above its tabs, so a player's Kith seat is kept on every tab and
- * coming back to Overview asks Kith nothing.
+ * opening Kith.town's asks Kith nothing.
  */
-export function useKithSide(gameId: string) {
+export function useKithSide(gameId: string | null) {
   const [side, setSide] = useState<KithSide | null | undefined>(undefined)
   // Opened with no connection, the page asks once it is back.
   const away = useSync().status === 'offline'
   const read = useRef<string | null>(null)
+  const [tries, setTries] = useState(0)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `tries` asks again after a failed read
   useEffect(() => {
-    if (read.current === gameId) return
+    if (gameId === null || read.current === gameId) return
     read.current = null
     if (away) {
       setSide(null)
@@ -48,13 +51,27 @@ export function useKithSide(gameId: string) {
         // A seated player's pilot goes on their Kith seat, after the table is drawn.
         if (answer.table?.member) void roomCall('kith.character', { gameId }).catch(() => undefined)
       },
-      // Not in the Game, or the call failed: no section to show.
+      // Not in the Game, or the call failed: it is asked again below.
       () => live && setSide(null)
     )
     return () => {
       live = false
     }
-  }, [gameId, away])
+  }, [gameId, away, tries])
+  // A read that failed is made again on the same clock, and as the reader comes back.
+  const failed = side === null && gameId !== null && !away
+  useEffect(() => {
+    if (!failed) return
+    const again = () => {
+      if (document.visibilityState === 'visible') setTries(n => n + 1)
+    }
+    const timer = setInterval(again, ASKED_AGAIN_MS)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [failed])
   // The side on the page, so one read before an answer was saved never replaces that answer.
   const held = useRef(side)
   held.current = side
@@ -66,7 +83,7 @@ export function useKithSide(gameId: string) {
   const settingUp = side?.why === 'setup'
   useEffect(() => {
     if (away && isRead) wasAway.current = true
-    if (!isRead || away) return
+    if (gameId === null || !isRead || away) return
     let live = true
     const again = () => {
       if (document.visibilityState !== 'visible') return

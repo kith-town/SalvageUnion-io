@@ -129,6 +129,8 @@ const ROSTER = {
     'ToneStrip',
     'Speckle', // §3.5.1 the speckle on a band or an ink ground
     'PageShell',
+    'SplitPage', // the split view every sheet and campaign page wears
+    'sideNameSize', // its name's size, by how much of it there is
     'KofiButton',
     'Text',
     // Layout: a column, a wrapping row, equal columns, masonry

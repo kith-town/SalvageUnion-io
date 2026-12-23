@@ -53,8 +53,8 @@ export function SheetWho({
   return (
     <>
       <Facts
-        className="su-sheet-who"
-        itemClassName="su-sheet-who__fact"
+        className="su-split-who"
+        itemClassName="su-split-who__fact"
         facts={[
           stamp && {
             key: 'stamp',
@@ -74,7 +74,7 @@ export function SheetWho({
         ]}
       />
       <Chips
-        className="su-sheet-who__marks"
+        className="su-split-who__marks"
         size="compact"
         chips={NO_CHIPS}
         marks={

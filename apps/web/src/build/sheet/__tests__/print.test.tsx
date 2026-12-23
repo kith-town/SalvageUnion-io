@@ -197,7 +197,7 @@ describe('Print markup — PilotSheet', () => {
     )
     const button = within(container).getByRole('button', { name: 'Change Class' })
     expect(button.getAttribute('data-print')).toBeNull()
-    const name = [...container.querySelectorAll('.su-sheet-who *')].find(
+    const name = [...container.querySelectorAll('.su-split-who *')].find(
       el => el.textContent === 'Engineer'
     )
     expect(name).toBeTruthy()

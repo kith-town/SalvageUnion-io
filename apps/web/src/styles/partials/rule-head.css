@@ -118,12 +118,14 @@
 /* A page's sections are named at the title's rung, as its Ledgers are, on a
    strip as tall as theirs; a side column's, a Peek's, a sheet's and Play's
    keep the readout's (ruleset §4.9). */
-.su-page-body {
+.su-page-body,
+.su-split-page__page {
   --su-head-line: 1.8125rem; /* design-tokens-ignore(size-literal): a Ledger's title tab */
   --su-head-size: var(--text-title);
   --su-head-top: var(--space-8);
 }
 
+.su-split-page__side,
 .su-page-body
   :is(
     .su-manual__side,
@@ -131,7 +133,6 @@
     .su-entity-page__side,
     .su-entity-page__neighbour-row,
     .su-doc-page__sidebar,
-    .su-play-game > [slot='rail'],
     [role='dialog']
   ) {
   --su-head-line: var(--space-24);

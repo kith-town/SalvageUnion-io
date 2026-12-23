@@ -55,7 +55,7 @@ const PAGES = [
   ['/build/npcs/a1', 'adversary-true'],
   ['/build/p/npc/a1', 'adversary-false'],
   ['/campaigns/', 'play-false'],
-  ['/campaigns/a1', 'play-true'],
+  ['/campaigns/a1', 'play-false-split'],
   ['/campaigns/invite/t0', 'play-false'],
   ['/campaigns/a1/mediate', null],
   ['/campaigns-elsewhere', null],
