@@ -91,7 +91,9 @@ export class KithSite
    * its own invite link seats them. Answered as `provision` is.
    */
   seat(input: SeatInput): Promise<KithSiteAnswer> {
-    return kithSiteAnswer(this.ctx.props, 'seat', () => seat(input, depsOf(this.env)))
+    return kithSiteAnswer(this.ctx.props, 'seat', () =>
+      seat(input, { ...depsOf(this.env), waitUntil: work => this.ctx.waitUntil(work) })
+    )
   }
 
   /** Take a player who came off the Kith table off the Game here linked to it (`shared/kithLeaves.ts`). */
@@ -105,7 +107,16 @@ export class KithSite
    */
   seated(input: SeatedInput): Promise<Seated> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
-    return seated(this.env.SHARED, d1Sql(this.env.SHARED), input)
+    // Somebody seated on Kith who played here already: `seat` isn't asked then, and their pilot,
+    // said while they had no seat there, went nowhere.
+    const plays = (gameId: string, person: string) =>
+      this.ctx.waitUntil(
+        depsOf(this.env)
+          .game(gameId)
+          .tellKith(person)
+          .catch(error => console.warn('[kith] a pilot was not told to Kith.town', error))
+      )
+    return seated(this.env.SHARED, d1Sql(this.env.SHARED), input, plays)
   }
 
   /** Hide the Games linked to a Kith campaign, or show them again, as Kith does (`shared/kithAway.ts`). */

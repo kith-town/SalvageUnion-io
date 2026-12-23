@@ -11,7 +11,8 @@ const kithDeps = (deps: CallDeps) => ({
   db: deps.db,
   game: (gameId: string) => deps.game(gameId) as never,
   kith: deps.kith,
-  bot: deps.bot
+  bot: deps.bot,
+  waitUntil: deps.waitUntil
 })
 
 export const KITH_CALLS = {

@@ -53,6 +53,7 @@ function deps(overrides: Partial<AccountDeletionDeps> = {}): AccountDeletionDeps
   return {
     db,
     game: gameId => ({
+      tellKith: async () => true,
       forget: async userId => {
         calls.push(`forget ${gameId} ${userId}`)
       },

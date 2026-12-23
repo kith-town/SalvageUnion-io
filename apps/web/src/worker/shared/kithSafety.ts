@@ -49,7 +49,14 @@ export async function safetyOnKith(
     // Seated here before a seat here was a seat on Kith.town, as `kith.table` mends.
     if (!unseated(error) || mayBindChannel(seat)) return refusalOf(error)
     // Asked again whatever it says: the page's own `kith.table` may have just seated them.
-    await seatOnKith(deps, a.gameId, who)
+    if (await seatOnKith(deps, a.gameId, who)) {
+      // Said while they had no seat there, their pilot went nowhere. Not waited for.
+      const told = deps
+        .game(a.gameId)
+        .tellKith(who.person)
+        .catch(() => undefined)
+      await (deps.waitUntil ?? (work => work))(told)
+    }
   }
   return ask().catch(stillRefused)
 }

@@ -1,6 +1,9 @@
 import type { DurableObject } from 'cloudflare:workers'
 import type { WebSocket as RoomSocket } from '@cloudflare/workers-types'
 import { isHere, presentMembers } from 'kithtown/kith/worker/rooms'
+import { readerOf } from '../rooms/game/readers'
+import type { GameStore } from '../rooms/game/store'
+import type { PresenceMessage } from '../rooms/presence'
 import type { ServerMessage } from '../rooms/protocol'
 import { ROOM_GONE } from '../rooms/protocol'
 
@@ -35,6 +38,31 @@ export function sendEach(
     if (member === undefined || !hears(member)) continue
     for (const text of texts) sendQuietly(ws as RoomSocket, text)
   }
+}
+
+/**
+ * The same messages to every member's open socket; a unit's `applied` only
+ * to the members the room serves that unit (`readerOf`, r3 A3).
+ */
+export function sendToCrew(
+  ctx: RoomState,
+  store: GameStore,
+  messages: readonly ServerMessage[]
+): void {
+  for (const message of messages) {
+    const unit = message.type === 'applied' ? store.unit(message.unit.appId) : null
+    const hears = (m: string) =>
+      store.member(m) !== null && (unit === null || readerOf(store, m)(unit))
+    sendEach(ctx, [message], hears)
+  }
+}
+
+/** Who is here, to every open socket but `gone` (the one closing). */
+export function sendPresence(ctx: RoomState, gone?: RoomSocket): void {
+  const message: PresenceMessage = { type: 'presence', here: membersHere(ctx, gone) }
+  const text = JSON.stringify(message)
+  for (const ws of ctx.getWebSockets())
+    if ((ws as RoomSocket) !== gone) sendQuietly(ws as RoomSocket, text)
 }
 
 /** Close for good (`ROOM_GONE`) every open socket whose member no longer `belongs` in the room. */

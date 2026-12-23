@@ -500,6 +500,11 @@ export async function seat(
     )
   if (member !== null && !(await offAlready(deps, { gameId: game.gameId, person }))) {
     await seatedThere(person)
+    // Said while they had no seat there, their pilot went nowhere.
+    const told = deps.game(game.gameId).tellKith(person)
+    await (deps.waitUntil ?? (work => work))(
+      told.catch(error => console.warn('[kith] a pilot was not told to Kith.town', error))
+    )
     return answer
   }
   // Not a refusal, which Kith would keep: asked again, once the Game shows.
@@ -565,9 +570,14 @@ export async function seat(
 /**
  * Whether somebody plays (not mediates) in the Game here linked to the Kith
  * table, and its Mediator on Discord: how Kith checks this site's word before
- * it seats somebody there because they joined here.
+ * it seats somebody there because they joined here. `plays` hears of one who does.
  */
-export async function seated(db: SharedDb, sql: Sql, raw: SeatedInput): Promise<Seated> {
+export async function seated(
+  db: SharedDb,
+  sql: Sql,
+  raw: SeatedInput,
+  plays?: (gameId: string, person: string) => void
+): Promise<Seated> {
   const asked = seatedOf(raw)
   if (asked === null) return { seated: false, gm: null }
   const { names, kithCampaignId } = asked
@@ -583,5 +593,6 @@ export async function seated(db: SharedDb, sql: Sql, raw: SeatedInput): Promise<
     .prepare('select 1 from memberships where game_id = ?1 and discord_id = ?2 and mediator = 0')
     .bind(game.gameId, here.person)
     .first()
+  if (row !== null) plays?.(game.gameId, here.person)
   return { seated: row !== null, gm }
 }

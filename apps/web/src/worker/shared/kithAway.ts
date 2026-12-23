@@ -147,7 +147,12 @@ export async function shown(
   // Never hidden here: nothing went home, so nothing comes back.
   if (away === null) return { ok: true }
   const gameIds = await linked()
-  for (const gameId of gameIds) await returnAll(deps.game(gameId), gameId, deps)
+  for (const gameId of gameIds) {
+    await returnAll(deps.game(gameId), gameId, deps)
+    // What changed about their pilots while it was hidden: Kith.town heard none of it. Before the
+    // doors open, so a try that stops short is made again.
+    await deps.game(gameId).tellKithAll()
+  }
   const opened = await deps.db
     .prepare('delete from kith_away where kith_campaign_id = ?1 and away_at = ?2 returning 1')
     .bind(kithCampaignId, away.away_at)

@@ -45,7 +45,11 @@ linked. Unlinked Games and solo play bind by hand as before.
 pilot on it (Jrvs, for Duality: "name auto, sheet link if shared"): its
 callsign or name, and its `/p/pilot/` address only while they share it. It is
 written only when the seat Kith holds says otherwise, and a description
-written there is kept.
+written there is kept. Their first living pilot with a name is the one shown.
+The Game's room says it as it changes there (`worker/pilotsOnKith.ts`):
+brought, renamed, shared or not, and off again once they play none. What Kith did
+not take the room keeps and says again from its alarm, and so does opening the Game's page. Of several Games
+linked to the one table, only the one Kith seats its players in speaks.
 
 5. **Play never waits on Kith.** Only starting a Game needs it (§12). The crew, seats, Downtime and play stay this site's, and the Stop Sign works without it (§10); Kith never
 writes a Game. Unbound, unreachable or answering nothing, the

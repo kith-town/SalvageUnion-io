@@ -40,6 +40,15 @@ export async function unitVitals(store: GameStore, unitId: string): Promise<Shee
     : { kind: 'mech', ...derive.deriveMech(crewUnit(unit)) }
 }
 
+/** Whether a pilot is dead; one whose body does not derive is not. Sync, as {@link unsetVital}. */
+export function pilotIsDead(store: GameStore, pilot: UnitRow): boolean {
+  try {
+    return deriverOf(store).derivePilot(crewUnit(pilot)).status.dead
+  } catch {
+    return false
+  }
+}
+
 /**
  * What a vital reads before it was ever written (the table's events say
  * "from"): a pool starts at its derived maximum, Heat at 0. Null for a unit

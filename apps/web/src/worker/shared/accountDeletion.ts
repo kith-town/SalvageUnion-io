@@ -33,7 +33,7 @@ import { tellLeftBefore } from './kithLeaves'
 /** The shared database and the rooms by name: `rooms().GameRoom` / `.AccountRoom.getByName`. */
 export type AccountDeletionDeps = {
   db: SharedDb
-  game(gameId: string): Pick<GameRoomStub, 'forget' | 'republish'> & {
+  game(gameId: string): Pick<GameRoomStub, 'forget' | 'republish' | 'tellKith'> & {
     act(actor: string, name: 'units' | 'membership', args: never): Promise<GameActAnswer<unknown>>
   }
   account(person: string): {

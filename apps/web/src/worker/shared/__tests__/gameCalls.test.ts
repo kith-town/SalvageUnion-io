@@ -14,12 +14,14 @@ import { GameRoomLogic } from '../../../rooms/game/gameRoomLogic'
 import { gamePublished } from '../../../rooms/publish'
 import { RoomRefusal } from '../../../rooms/refusal'
 import { GAME_ROOM } from '../../../rooms/schemas'
+import { pilotShown } from '../../pilotsOnKith'
 import type { GameRoomStub } from '../../roomStubs'
 import type { CallDeps } from '../gameCalls'
 import { gameCall } from '../gameCalls'
 import { invitePreview, memberAccountNames } from '../games'
 import { setUpAfter } from '../kith'
 import { tellLeavings, tellLeftBefore, unseat } from '../kithLeaves'
+import { tellPilot } from '../kithPilot'
 import { gameFor } from '../kithSeats'
 import { adopt, ProvisionRefusal, provision, seat, seated } from '../kithSite'
 import { START_REFUSALS } from '../kithStart'
@@ -57,6 +59,13 @@ function world(over: Partial<CallDeps> = {}) {
       act: async (actor: string, name: GameActName, args: never) =>
         runAct({ room: logic, actor, gameId, at: Date.now() }, name, args),
       republish: () => publisher.republish(),
+      tellKithAll: async () => {},
+      tellKith: (person: string) =>
+        tellPilot(
+          { db, kith: over.kith, linked: async () => {} },
+          { gameId, person },
+          pilotShown(logic.store, person)
+        ),
       renamed: async (name: string) => {
         logic.roster.renamed(name)
         await publisher.republish()
