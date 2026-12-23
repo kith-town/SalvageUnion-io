@@ -54,7 +54,7 @@ st-toaster[native] [part='toast'] {
   padding: var(--space-16);
   border: var(--border-hairline, 1px) solid var(--color-ink-2);
   border-radius: var(--radius-card);
-  background: var(--color-ink);
+  background: var(--color-stamp);
   box-shadow: var(--shadow-lift);
   color: var(--color-paper);
   font-family: var(--font-body);
@@ -98,7 +98,7 @@ st-toaster[native] [data-tone='success'] [part='icon'] {
 }
 
 st-toaster[native] [data-tone='danger'] [part='icon'] {
-  color: var(--color-status-bad);
+  color: var(--color-bad-ink);
 }
 
 st-toaster[native] [part='content'] {
@@ -155,7 +155,7 @@ st-toaster[native] [part='close'] {
   padding: 0;
   border: var(--border-hairline, 1px) solid var(--color-ink-15);
   border-radius: 50%;
-  background: var(--color-paper);
+  background: var(--color-surface);
   color: var(--color-ink);
   translate: -35% -35%;
   cursor: pointer;

@@ -40,7 +40,7 @@ export const CHAPTER_BAND_COLOR: Record<ChapterTone, string> = {
   crawler: color.crawler,
   adversary: color.adversary,
   denizen: color.denizenBand,
-  ink: color.ink,
+  ink: 'var(--color-stamp)',
   build: color.pilot,
   play: color.crawlerBand
 }

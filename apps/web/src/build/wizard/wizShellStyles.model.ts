@@ -5,7 +5,7 @@ import { capsLabel, tokens } from '../../components/index'
 
 /** Its direction, alignment, gap and padding change at sm (`.su-wiz-pill`). */
 export const pillStyle = {
-  backgroundColor: tokens.color.ink,
+  backgroundColor: tokens.themed.stamp,
   display: 'flex',
   pointerEvents: 'auto'
 } satisfies CSSProperties
@@ -68,7 +68,7 @@ export const stepNumberStyle = {
 export const stepTitleStyle = {
   fontWeight: tokens.weight.extrabold,
   lineHeight: 1.05,
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   margin: 0,
   minWidth: 0,
   overflowWrap: 'break-word'
@@ -83,8 +83,8 @@ export const STEP_BODY = 'su-wiz-step-body'
 
 /** The gate's reason (`footerNote`) under the step's content, ruled off from it. */
 export const stepNoteStyle = {
-  borderTop: `${tokens.borderWidth.hairline} solid ${tokens.color.ink15}`,
-  color: tokens.color.ink,
+  borderTop: `${tokens.borderWidth.hairline} solid ${tokens.themed.ink15}`,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   fontWeight: tokens.weight.semibold,
@@ -94,14 +94,14 @@ export const stepNoteStyle = {
 
 /** The Review step's keep-as-a-file row, ruled off under the build. */
 export const keepRowStyle = {
-  borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.color.ink15}`,
+  borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.themed.ink15}`,
   margin: `0 0 ${tokens.space[16]}`,
   paddingBottom: tokens.space[12]
 } satisfies CSSProperties
 
 /** The line under a step's title (signed out: saving needs a sign-in). */
 export const tryNoteStyle = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   margin: `0 0 ${tokens.space[12]}`
@@ -119,6 +119,6 @@ export const signedInStyle = {
 /** The action bar's prompt: one line over the bar, the footer's width. */
 export const promptStyle = {
   alignSelf: 'stretch',
-  borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.color.ink15}`,
+  borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.themed.ink15}`,
   justifyContent: 'center'
 } satisfies CSSProperties

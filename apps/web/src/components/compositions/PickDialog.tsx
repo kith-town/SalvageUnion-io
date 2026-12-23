@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { color, space } from '../../design/tokens'
+import { space, themed } from '../../design/tokens'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { Button } from '../atoms/Button'
 import { FieldError } from '../atoms/FieldError'
@@ -73,7 +73,7 @@ type PickDialogProps = {
 }
 
 const BODY = {
-  backgroundColor: color.paper,
+  backgroundColor: themed.surface,
   display: 'flex',
   flexDirection: 'column',
   gap: space[16],

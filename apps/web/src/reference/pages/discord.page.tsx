@@ -11,7 +11,7 @@
 import { PRODUCT } from 'game-domain/product'
 import type { CSSProperties, ReactNode } from 'react'
 import { Button, InlineRef, Slab, SlabSection, Stack } from '../../components/index'
-import { borderWidth, color, font, fontSize, space } from '../../design/tokens'
+import { borderWidth, color, font, fontSize, space, themed } from '../../design/tokens'
 import type { DiscordCommand } from '../../generated/discordCommands'
 import { DISCORD_COMMANDS } from '../../generated/discordCommands'
 import { DISCORD_SAMPLES } from '../../generated/discordSamples'
@@ -72,7 +72,7 @@ const LIST_8 = bulletList(space[8], 'margin')
 /** The site's search shortcut, as a key cap in prose. */
 const KEY_CAP = {
   ...inlineCode(),
-  borderColor: color.wkFaint,
+  borderColor: themed.wkFaint,
   borderStyle: 'solid',
   borderWidth: borderWidth.hairline,
   fontFamily: font.body,
@@ -82,7 +82,7 @@ const KEY_CAP = {
 } satisfies CSSProperties
 
 const LEGAL = {
-  color: color.wkMuted, // design-tokens-ignore(muted-note): the legal line
+  color: themed.wkMuted, // design-tokens-ignore(muted-note): the legal line
   fontSize: fontSize.chip,
   lineHeight: 'calc(1 / 0.75)',
   textAlign: 'center'
@@ -90,13 +90,13 @@ const LEGAL = {
 
 const ATTRIBUTION = {
   ...LEGAL,
-  borderColor: color.wkFaint,
+  borderColor: themed.wkFaint,
   borderStyle: 'solid',
   borderWidth: `${borderWidth.hairline} 0 0`,
   paddingTop: space[24]
 } satisfies CSSProperties
 
-const LEGAL_DOT = { color: color.wkFaint, paddingInline: space[6] } satisfies CSSProperties
+const LEGAL_DOT = { color: themed.wkFaint, paddingInline: space[6] } satisfies CSSProperties
 
 /** A command as Discord's picker spells it: optional options in brackets, every option italic. */
 function Usage({ command }: { command: DiscordCommand }) {

@@ -366,7 +366,7 @@
    numeral in ink, never on the TL blue (ruleset §3.8). */
 .su-tl {
   align-items: center;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-chrome) solid var(--tl, var(--color-ink-40));
   border-radius: var(--radius-badge);
   color: var(--color-ink);

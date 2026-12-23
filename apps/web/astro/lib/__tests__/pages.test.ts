@@ -14,6 +14,7 @@ import { ACCOUNT_HINT_SCRIPT } from '../../../src/lib/accountHintScript'
 import { APP_BASE } from '../../../src/lib/appBase'
 import { listingEntries } from '../../../src/lib/listingEntries'
 import { listingPendingScript } from '../../../src/lib/listingPending'
+import { THEME_SCRIPT } from '../../../src/lib/themeScript'
 import { inSitemap } from '../../build/sitemap'
 import { shells } from './pages'
 
@@ -55,13 +56,13 @@ describe('the page shells', () => {
     const html = first?.render() ?? ''
     expect(html).toStartWith('<!doctype html>')
     // A page's only inline scripts are its speculation rules, the account hint's
-    // (`accountHintScript`) and, on a listing, the one that holds the served rows back (`listingPending`); the
+    // (`accountHintScript`, after the look's, `themeScript`) and, on a listing, the one that holds the served rows back (`listingPending`); the
     // build hashes both into the CSP with Astro's island scripts
     // (`csp` in astro.config.ts, the kit's).
     const own = executableInlineScripts(html).filter(body => !body.startsWith('{"prerender"'))
     expect(own).toEqual([
       // The preview card's shell has no bar.
-      ...(pattern === '/og-card' ? [] : [ACCOUNT_HINT_SCRIPT]),
+      ...(pattern === '/og-card' ? [] : [`${THEME_SCRIPT}${ACCOUNT_HINT_SCRIPT}`]),
       ...(pattern === '/[schemaId]' ? [listingPendingScript()] : [])
     ])
   })

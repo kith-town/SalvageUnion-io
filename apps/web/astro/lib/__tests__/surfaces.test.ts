@@ -402,7 +402,7 @@ describe('a pattern page names and links its base chassis', () => {
     // Nothing but the page's trail sits above the title, on its plate (EDL E20).
     expect(html).not.toContain('su-chapter-band__eyebrow')
     expect(html).toContain(
-      '<div class="su-chapter-band__plate" data-fill-name="" style="color:rgb(40, 32, 25);display:flex;flex-direction:column;max-width:100%;min-width:0"><div class="su-chapter-band__trail">'
+      '<div class="su-chapter-band__plate" data-fill-name="" style="color:var(--color-ink);display:flex;flex-direction:column;max-width:100%;min-width:0"><div class="su-chapter-band__trail">'
     )
     // The ancestors, each followed by `//`; the title names the page.
     const trail = html.slice(html.indexOf('su-crumbs--band'), html.indexOf('<h1'))
@@ -484,7 +484,7 @@ describe('a class page links its abilities', () => {
  * A roll-table page is in the Rules chapter, so its table bands in the rules
  * band's colour cut into paper (`rollBandColor`), as the instrument writes it.
  */
-const RULES_ROLL_BAND = `--su-roll-band:color-mix(in srgb, ${CHAPTER_BAND_COLOR.rules} 25%, var(--color-paper))`
+const RULES_ROLL_BAND = `--su-roll-band:color-mix(in srgb, ${CHAPTER_BAND_COLOR.rules} 25%, var(--color-surface))`
 
 describe('a roll table rolls on its own page', () => {
   const html = page('/roll-tables/core-mechanic')

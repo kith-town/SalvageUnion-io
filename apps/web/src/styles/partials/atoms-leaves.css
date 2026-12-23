@@ -33,7 +33,7 @@
  * both by className (`containerClassName`, `className`), so neither is inline. */
 .su-search-field {
   align-items: center;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--color-ink);
   border-radius: var(--radius-card);
   border-style: solid;
@@ -166,7 +166,7 @@
  * clears AA as text on paper; on an ink ground (the frame's `data-ground`,
  * chrome K1), where it would not hold contrast, it prints in paper. */
 .su-message--bad {
-  color: var(--color-status-bad);
+  color: var(--color-bad-ink);
 }
 
 [data-ground='ink'] .su-message--bad {

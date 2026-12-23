@@ -14,7 +14,7 @@
 .su-no-art {
   align-items: center;
   align-self: stretch;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink-2);
   display: flex;
   flex: 1 1 auto;
@@ -51,7 +51,9 @@
 }
 
 .su-ec-art {
-  background-color: var(--color-paper);
+  background-color: var(
+    --color-paper
+  ); /* design-tokens-ignore(one-look-ground): line art is printed for paper in both looks */
   flex: none;
   margin-inline: auto;
   vertical-align: top;

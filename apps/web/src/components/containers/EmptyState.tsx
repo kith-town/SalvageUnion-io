@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { borderWidth, color, font, fontSize, radius, space } from '../../design/tokens'
+import { borderWidth, font, fontSize, radius, space, themed } from '../../design/tokens'
 import { Badge } from '../atoms/Badge'
 import { State } from './State'
 
@@ -74,7 +74,7 @@ const QUIET = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: space[14],
-  borderColor: color.wkFaint,
+  borderColor: themed.wkFaint,
   padding: space[24],
   textAlign: 'center'
 } satisfies CSSProperties
@@ -83,8 +83,8 @@ const STAMP = {
   ...FRAME,
   alignItems: 'flex-start',
   gap: space[12],
-  borderColor: color.ink40,
-  backgroundColor: color.paper,
+  borderColor: themed.ink40,
+  backgroundColor: themed.surface,
   padding: space[16],
   textAlign: 'left'
 } satisfies CSSProperties
@@ -98,7 +98,7 @@ const GLYPH = {
 const BODY = {
   fontFamily: font.body,
   fontSize: fontSize.caption,
-  color: color.wkMuted
+  color: themed.wkMuted
 } satisfies CSSProperties
 
 /** `bodyInk="inherit"`: the message takes the ground's ink. */

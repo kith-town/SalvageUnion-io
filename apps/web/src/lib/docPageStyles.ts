@@ -9,7 +9,7 @@
  */
 
 import type { CSSProperties } from 'react'
-import { borderWidth, color, fontSize, radius, space, weight } from '../design/tokens'
+import { borderWidth, fontSize, radius, space, themed, weight } from '../design/tokens'
 
 /** The page column: fills `<main>`, the band on top; the body's foot is the room over the footer. */
 export const DOC_PAGE = {
@@ -58,7 +58,7 @@ export function bulletList(gap: string, indent: 'padding' | 'margin'): CSSProper
 /** Inline code on the page ground (`onPaper` for code inside a ground-coloured block). */
 export function inlineCode(onPaper = false): CSSProperties {
   return {
-    backgroundColor: onPaper ? color.paper : color.wkBg,
+    backgroundColor: onPaper ? themed.surface : themed.wkBg,
     borderRadius: radius.card,
     // A long path breaks rather than pushing a phone-width page sideways.
     overflowWrap: 'anywhere',
@@ -70,7 +70,7 @@ export function inlineCode(onPaper = false): CSSProperties {
 /** The "last updated" stamp and small print of the policies, in `wkMuted`:
  *  12px text needs 4.5:1, which `ink60` misses on the page ground. */
 export const SMALL_PRINT = {
-  color: color.wkMuted, // design-tokens-ignore(muted-note): the policies' small print
+  color: themed.wkMuted, // design-tokens-ignore(muted-note): the policies' small print
   fontSize: fontSize.chip,
   lineHeight: 'calc(1 / 0.75)'
 } satisfies CSSProperties
@@ -87,8 +87,8 @@ export const ITALIC = { fontStyle: 'italic' } satisfies CSSProperties
 /** A tip or aside: a framed callout on the page ground — a full chrome-weight
  *  ink frame, never a left rail (ruleset §3.10). */
 export const ASIDE = {
-  backgroundColor: color.wkBg,
-  borderColor: color.ink,
+  backgroundColor: themed.wkBg,
+  borderColor: themed.ink,
   borderRadius: radius.card,
   borderStyle: 'solid',
   borderWidth: borderWidth.chrome,

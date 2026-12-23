@@ -12,9 +12,8 @@
  * unstyled.
  * There is no compiler backstop for this class of mistake. This rule set is it.
  *
- * Every rule maps to a law in docs/design-system/ruleset.md; the `rule` field
- * cites the section so a failure tells you which law you broke, not just which
- * regex you tripped.
+ * Every rule maps to a law in docs/design-system/ruleset.md, whose section its
+ * `rule` field cites.
  *
  * ## Every rule is zero
  *
@@ -64,9 +63,8 @@ const SCAN_DIRS = [
   'packages/game-domain/src'
 ]
 
-// greembeem (a MediaWiki-palette novelty page) ships as a static file under
-// apps/web/public/, which this check does not scan, so it needs no raw-color
-// exemption here.
+// greembeem (a novelty page) is a static file under apps/web/public/, which this
+// check does not scan, so it needs no raw-color exemption here.
 const SCAN_EXTENSIONS = ['.ts', '.tsx', '.css', '.json', '.astro']
 
 type TokenRule = Rule & {
@@ -125,7 +123,7 @@ const TEXTURE_FORBIDDEN: readonly RegExp[] = [
 
 /** A paper GROUND on the same line — the speckle never sits on paper. */
 const PAPER_GROUND =
-  /(?<![\w-])bg-paper(?![\w-])|background(?:-color|Color)?\s*:\s*(?:var\(--color-paper\)|color\.paper\b)/
+  /(?<![\w-])bg-paper(?![\w-])|background(?:-color|Color)?\s*:\s*(?:var\(--color-(?:paper|surface)\)|color\.paper\b|themed\.surface\b)/
 
 /** Local stacking (chrome K4): a literal z-index up to this is a page's own. */
 const LOCAL_Z_MAX = 3
@@ -329,18 +327,24 @@ const TOKEN_RULES: TokenRule[] = [
     id: 'ink-mix',
     mode: 'zero',
     rule: 'ruleset §4.1 — the ink ramp is warm ink at opacity, one rung per shade (§4.4)',
-    // A `color-mix()` of ink is a shade the ramp does not list: a second
-    // spelling of `--color-ink-NN`, or an opaque grey, which §4.1 rules out.
+    // A second spelling of `--color-ink-NN`, or an opaque grey, which §4.1 rules out.
     fix: 'Use a rung of the ink ramp: `color.ink<NN>` / `var(--color-ink-<NN>)` (85, 75, 60, 55, 50, 40, 35, 30, 20, 15, 10, 8, 5). It is translucent over whatever ground it sits on; a shade with no rung takes the nearest one.',
     pattern:
       /color-mix\(\s*in\s+[a-z]+\s*,\s*(?:var\(--color-ink(?:-[a-z0-9]+)?\)|\$\{(?:tokens\.)?color\.ink\w*\})/g
   },
   {
+    id: 'one-look-ground',
+    mode: 'zero',
+    rule: 'ruleset §4.1 — a ground follows the look: `ink` is text, `paper` print on a band',
+    fix: 'As a ground use `--color-surface` (paper) or `--color-stamp` / `--color-stamp-hi` (the ink block): `var(--color-…)` in a stylesheet, `themed.surface` / `themed.stamp` in a style object. Text on a ground is `themed.ink` there.',
+    pattern:
+      /(?<![\w-])background(?:-color|Color)?\s*:\s*['"`]?(?:var\(--color-(?:paper|ink|ink-2)\)|(?:\$\{)?color\.(?:paper|ink|ink2)\b)|(?<![\w-])color\s*:\s*color\.(?:ink\d*|wkMuted)\b/g
+  },
+  {
     id: 'raw-border-width',
     mode: 'zero',
     rule: 'ruleset §4.3 — the border map, one meaning per weight (§4.4)',
-    // Outlines are not on the map: the forced-colours fallback is a
-    // transparent outline, and focus is K9's ring.
+    // Not outlines: the forced-colours fallback is a transparent one, and focus is K9's ring.
     fix: 'Use the weight for the role: `borderWidth.entity` / `var(--bw-entity)` (3px, a full card), `entityCompact` / `--bw-entity-compact` (2px, a Card below full, a Compact), `pill` / `--bw-pill` (2px), `chrome` / `--bw-chrome` (1.5px, controls), `hairline` / `--bw-hairline` (1px, value-cell frames and table rules).',
     pattern: declaration(
       'border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-width)?',

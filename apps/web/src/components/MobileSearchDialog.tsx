@@ -2,7 +2,7 @@ import { Drawer } from '@base-ui/react/drawer'
 import { Search } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useRef, useState } from 'react'
-import { color, fontSize, iconSize, layer, radius, space } from '../design/tokens'
+import { fontSize, iconSize, layer, radius, space, themed } from '../design/tokens'
 import { componentsCopy } from '../messages/components'
 import { capsLabel } from './atoms/capsLabel'
 import { POPUP_SURFACE } from './atoms/popupSurface'
@@ -42,7 +42,7 @@ const TITLE_ROW = {
 } satisfies CSSProperties
 
 const TITLE = {
-  color: color.ink,
+  color: themed.ink,
   fontSize: fontSize.body,
   lineHeight: 'calc(1.25 / 0.875)'
 } satisfies CSSProperties

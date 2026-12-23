@@ -62,7 +62,7 @@ const SESSIONS = {
 } satisfies CSSProperties
 
 const SESSION = {
-  borderTop: `${tokens.borderWidth.hairline} solid ${tokens.color.ink20}`,
+  borderTop: `${tokens.borderWidth.hairline} solid ${tokens.themed.ink20}`,
   display: 'flex',
   flexDirection: 'column',
   gap: space[8],

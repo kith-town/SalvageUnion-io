@@ -63,7 +63,7 @@ const { space } = tokens
 
 /** Why Hand over rests, said under the roles. */
 const REASON = {
-  color: tokens.color.ink2,
+  color: tokens.themed.ink2,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
   margin: 0

@@ -22,7 +22,7 @@ st-select[native]:not([data-chevron]) {
  * sm:min-h-9`) and by `style` (a dashed `borderStyle`), and an inline style
  * would beat the one and be replaced wholesale by the other. */
 .su-text-input {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--color-ink);
   border-radius: var(--radius-card);
   border-style: solid;
@@ -105,7 +105,7 @@ select.su-text-input--compact {
  * dashed and `fill` stretches it. */
 .su-field__box {
   align-items: center;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--color-ink);
   border-radius: var(--radius-card);
   border-style: solid;
@@ -117,7 +117,7 @@ select.su-text-input--compact {
 
 /* `atoms/Field.tsx`. The picker value box fills on hover. */
 .su-field__picker {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 @media (hover: hover) {
@@ -158,7 +158,7 @@ select.su-text-input--compact {
  * thickens its border (padding paying the difference) once checked, unless it
  * is bare inside a frame that already does (`WhoCanSee`'s open answer). */
 .su-choice {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-width: var(--bw-chrome);
   padding: var(--space-8);
 }

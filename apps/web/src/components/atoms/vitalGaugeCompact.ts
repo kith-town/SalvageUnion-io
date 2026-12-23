@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { borderWidth, color, font, fontSize, radius, space, weight } from '../../design/tokens'
+import { borderWidth, font, fontSize, radius, space, themed, weight } from '../../design/tokens'
 
 /** VitalGauge's compact-form style objects (one row of pips under a caption). */
 
@@ -37,7 +37,7 @@ export const C_VALUE_LIVE = {
   fontWeight: weight.extrabold
 } satisfies CSSProperties
 export const C_MAX_LIVE = {
-  color: color.ink75,
+  color: themed.ink75,
   fontSize: fontSize.caption,
   fontWeight: weight.bold
 } satisfies CSSProperties

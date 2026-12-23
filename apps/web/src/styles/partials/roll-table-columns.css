@@ -22,7 +22,7 @@
 }
 
 .su-roll__table thead th {
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
   font-family: var(--font-cond);
   font-size: var(--su-roll-label-size);
@@ -33,7 +33,7 @@
 }
 
 .su-roll__table thead th[data-rolled] {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   box-shadow: inset 0 0 0 var(--bw-chrome) var(--color-ink);
   color: var(--color-ink);
 }
@@ -54,8 +54,8 @@
 }
 
 .su-roll__cell[data-rolled] {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -67,7 +67,7 @@
 }
 
 .su-roll__stack-head {
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
   font-family: var(--font-cond);
   font-size: var(--su-roll-label-size);
@@ -78,7 +78,7 @@
 }
 
 .su-roll__stack-head[data-rolled] {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   box-shadow: inset 0 0 0 var(--bw-chrome) var(--color-ink);
   color: var(--color-ink);
 }
@@ -120,7 +120,7 @@
 }
 
 .su-roll__stack-entry[data-rolled] {
-  color: var(--color-paper);
+  color: var(--color-on-picked);
   font-weight: var(--font-weight-semibold);
 }
 

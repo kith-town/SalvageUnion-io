@@ -23,10 +23,10 @@
   --su-roll-label-size: var(--text-readout);
   --su-roll-value-size: var(--text-lede);
   --su-roll-title-size: var(--text-readout);
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   min-width: 0;
-  --su-roll-band: color-mix(in srgb, var(--su-kind, var(--color-ink)) 26%, var(--color-paper));
+  --su-roll-band: color-mix(in srgb, var(--su-kind, var(--color-stamp)) 26%, var(--color-surface));
   --su-roll-range: 4rem;
   --su-roll-reading-size: var(--text-display-lg);
 }
@@ -54,7 +54,7 @@
 
 .su-roll__bar {
   align-items: center;
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
   display: flex;
   flex-wrap: wrap;
@@ -71,7 +71,7 @@
 
 /* The book's "ROLL THE DIE:" (ruleset, "The source"): an underlined ink stamp. */
 .su-roll__stamp {
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
   flex: none;
   font-size: var(--text-caption);
@@ -105,7 +105,7 @@
 }
 
 [data-ground='ink'] .su-roll__stamp {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
 }
 
@@ -150,7 +150,7 @@
    table's first, paper row, as every titled head's name does. */
 .su-roll__title {
   align-self: flex-end;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   flex: 0 1 auto;
   font-size: var(--su-roll-title-size);
@@ -250,7 +250,7 @@
    rolled, large, over the range it fell in. Each fits the room its row already
    has, and the outcome keeps its size, so rolling moves nothing under it. */
 .su-roll__row[data-rolled] {
-  color: var(--color-paper);
+  color: var(--color-on-picked);
 }
 
 .su-roll__reading {
@@ -258,7 +258,7 @@
 }
 
 .su-roll__within {
-  color: var(--color-paper-85);
+  color: color-mix(in srgb, var(--color-on-picked) 85%, transparent);
   font-size: var(--text-chip);
   font-weight: var(--font-weight-semibold);
 }
@@ -274,7 +274,7 @@
 
 .su-roll .su-roll__bar {
   align-items: center;
-  background-color: var(--su-kind, var(--color-ink));
+  background-color: var(--su-kind, var(--color-stamp));
   color: var(--su-on-kind, var(--color-paper));
   min-height: 2.5rem;
   padding-block: 0;
@@ -324,7 +324,11 @@
 /* A grid roll table's (a d20 by d20 matrix's) column heads are a lighter band
    of the same colour, like any sub-head. */
 .su-roll .su-roll__table thead :is(.su-roll__col, .su-roll__edge) {
-  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 55%, var(--color-paper));
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) var(--su-sub-head-share),
+    var(--color-surface)
+  );
   color: var(--color-ink);
 }
 

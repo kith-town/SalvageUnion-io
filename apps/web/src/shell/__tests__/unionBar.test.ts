@@ -67,6 +67,7 @@ describe('the shell’s Union bar', () => {
     ])
     expect(boxes.map(el => el.className || el.getAttribute('data-union-slot'))).toEqual([
       'su-union-bar__search',
+      'su-union-bar__theme',
       'su-union-bar__actions'
     ])
     expect(end?.querySelector('.su-union-bar__search > [data-union-slot="search"]')).not.toBeNull()

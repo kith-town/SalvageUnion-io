@@ -13,7 +13,7 @@ import { mediatorCopy } from '../../messages/play-mediator'
 import { usePlayWide } from '../usePlayWide'
 
 const PROSE = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   lineHeight: 1.45,

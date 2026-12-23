@@ -10,7 +10,7 @@
  */
 
 import type { CSSProperties } from 'react'
-import { foregroundOn } from '../../../design/contrast'
+import { BAND_FOREGROUND, foregroundOn } from '../../../design/contrast'
 import type { Down } from '../../referenceEntity/card/cardChrome'
 import { downBand } from '../../referenceEntity/card/cardChrome'
 import type { CardGrain } from '../../referenceEntity/card/cardGrain'
@@ -23,8 +23,6 @@ export type Paint = {
   /** An ink band (a thing you do): its stamps go inverse. */
   ink: boolean
 }
-
-const FOREGROUND = { ink: 'var(--color-ink)', paper: 'var(--color-paper)' } as const
 
 /**
  * The frame's colour, the band's (R38): `--su-band` on the frame, read by its
@@ -45,18 +43,20 @@ export function paintFor(
   const ink = tone === 'ink'
   // A tone that carries neither foreground at 4.5:1 paints its deeper text
   // band (ruleset §3.8): crawler pink becomes the crawler band.
-  const band = textBand(`var(--color-${tone})`) ?? 'var(--color-ink)'
+  const band = ink
+    ? 'var(--color-stamp)'
+    : (textBand(`var(--color-${tone})`) ?? 'var(--color-stamp)')
   if (down) {
     const dulled = downBand(band, down)
     return {
       background: dulled,
-      color: FOREGROUND[foregroundOn(dulled, 'ink')],
+      color: BAND_FOREGROUND[foregroundOn(dulled, 'ink')],
       ink
     }
   }
   return {
     background: band,
-    color: FOREGROUND[foregroundOn(band, 'paper')],
+    color: BAND_FOREGROUND[foregroundOn(band, 'paper')],
     ink,
     ...(texture ? { grain: ink ? ('paper' as const) : ('ink' as const) } : {})
   }

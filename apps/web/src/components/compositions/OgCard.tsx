@@ -89,7 +89,7 @@ const CARD = {
   borderColor: color.ink,
   borderWidth: FRAME_WIDTH,
   boxSizing: 'border-box',
-  color: color.ink,
+  color: color.ink, // design-tokens-ignore(one-look-ground): a share image has the light look alone
   display: 'flex',
   flexDirection: 'column',
   height: OG_CARD_HEIGHT,
@@ -155,7 +155,7 @@ const FOOT_BYLINE = {
 } satisfies CSSProperties
 
 const PROSE = {
-  color: color.ink,
+  color: color.ink, // design-tokens-ignore(one-look-ground): a share image has the light look alone
   display: '-webkit-box',
   fontFamily: font.body,
   fontSize: '38px',
@@ -223,7 +223,7 @@ const PARTS = {
 } satisfies CSSProperties
 
 const ART = {
-  backgroundColor: color.paper,
+  backgroundColor: color.paper, // design-tokens-ignore(one-look-ground): a link preview has the light look alone
   boxSizing: 'border-box',
   display: 'block',
   flex: 'none',

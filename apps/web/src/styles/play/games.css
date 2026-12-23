@@ -45,7 +45,7 @@
 }
 
 .su-game-tabs .su-game-tab {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-pill) solid var(--color-ink);
   border-block-end: 0;
   border-radius: var(--radius-card) var(--radius-card) 0 0;

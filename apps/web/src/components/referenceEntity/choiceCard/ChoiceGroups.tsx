@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useCallback, useContext, useId, useState } from 'react'
 import type { RefEntity, RefObjectChoice } from 'salvageunion-reference'
 import { isSchemaName, SalvageUnionReference } from 'salvageunion-reference'
-import { color, font, fontSize, space, weight } from '../../../design/tokens'
+import { BAND_FOREGROUND } from '../../../design/contrast'
+import { color, font, fontSize, space, themed, weight } from '../../../design/tokens'
 import { cn } from '../../../lib/cn'
 import { useParseTraitReferences } from '../../../lib/useProseRefs'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
@@ -110,7 +111,7 @@ const chosenValueStyle = {
   fontSize: fontSize.chip,
   lineHeight: '1rem',
   fontWeight: weight.bold,
-  color: color.ink
+  color: themed.ink
 } satisfies CSSProperties
 
 /** One option's cell: room above for the top rail. */
@@ -118,14 +119,14 @@ const optionCellStyle = { paddingTop: space[12] } satisfies CSSProperties
 
 /** An editable option's name off a Page, over its text in the plain box. */
 const optionNameStyle = {
-  color: color.ink,
+  color: themed.ink,
   fontSize: fontSize.caption,
   lineHeight: 1.15
 } satisfies CSSProperties
 
 /** Off a Page, an option's text at the card body's size. */
 const optionTextStyle = {
-  color: color.ink,
+  color: themed.ink,
   fontSize: fontSize.chip,
   lineHeight: 1.5,
   margin: 0
@@ -238,10 +239,10 @@ function ChoiceOption({
 /** A Page option's band: its entity's tone, as its text band, else ink. */
 function optionPaint(toneColor: string | undefined): Paint {
   const band = textBand(toneColor)
-  if (!band) return { background: 'var(--color-ink)', color: color.paper, ink: true }
+  if (!band) return { background: 'var(--color-stamp)', color: color.paper, ink: true }
   return {
     background: band,
-    color: onTone(band, 'ink') === 'paper' ? color.paper : color.ink,
+    color: BAND_FOREGROUND[onTone(band, 'ink')],
     ink: false
   }
 }
@@ -301,7 +302,7 @@ function ChoiceOptionGroup({
 }): ReactNode {
   // Terminal in a tooltip popup (ruleset §1): the table's Roll/Show controls go.
   const insidePeek = useContext(InsidePeekContext)
-  const toneVar: CSSVarStyle = { '--tone-deep': toneColor }
+  const toneVar: CSSVarStyle = { '--su-choice-tone': toneColor }
   const kind = getChoiceSourceKind(choice)
   const value = selected[0] ?? ''
 
@@ -376,11 +377,11 @@ function ChoiceOptionGroup({
   // Bionic Senses), so one column.
   const split = !compact && !(onPage && entities.some(Boolean))
   return (
-    <div style={toneVar}>
+    <div className={toneColor && 'su-choice-tone'} style={toneVar}>
       {counter && !readOnly && (
         <div
           style={{
-            color: color.wkMuted, // design-tokens-ignore(muted-note): the choice counter
+            color: themed.wkMuted, // design-tokens-ignore(muted-note): the choice counter
             fontFamily: font.body,
             fontSize: fontSize.badge,
             marginBottom: space[4]

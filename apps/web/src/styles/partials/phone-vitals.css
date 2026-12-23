@@ -6,7 +6,7 @@
  * every value is a token, the fill the kind's `--tone`.
  */
 .su-phone-vitals {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-hairline) solid var(--color-ink-20);
   border-radius: var(--radius-card);
   column-gap: var(--space-12);
@@ -78,7 +78,7 @@
 
 /* The redline reads before the value reaches it (ruleset §4.5). */
 .su-phone-vitals__seg[data-state='redline'] {
-  background-color: color-mix(in srgb, var(--color-status-bad) 28%, var(--color-paper));
+  background-color: color-mix(in srgb, var(--color-status-bad) 28%, var(--color-surface));
 }
 
 .su-phone-vitals__value {
@@ -118,7 +118,7 @@ button.su-phone-vitals__value {
 }
 
 .su-phone-vitals__value[data-over] > b {
-  color: var(--color-status-bad);
+  color: var(--color-bad-ink);
 }
 
 /* − | +: one joined control, each half a 44px target. */
@@ -175,7 +175,7 @@ button.su-phone-vitals__value {
  * them, each a button in its unit's `--tone` that opens its rows.
  */
 .su-phone-glance {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-hairline) solid var(--color-ink-20);
   border-radius: var(--radius-card);
   display: grid;
@@ -262,7 +262,7 @@ button.su-phone-vitals__value {
 }
 
 .su-phone-glance__cell[data-hot] .su-phone-glance__value > b {
-  color: var(--color-status-bad);
+  color: var(--color-bad-ink);
 }
 
 .su-phone-glance__cell[aria-expanded='true'] {

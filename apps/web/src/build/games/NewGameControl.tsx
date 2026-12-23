@@ -55,7 +55,7 @@ const NAME_LIMIT = 80
 type TemplateId = GameCallArgs<'templates.createGame'>['templateId']
 
 const BODY = {
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.themed.surface,
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[24],

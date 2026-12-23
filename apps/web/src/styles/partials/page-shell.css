@@ -56,7 +56,7 @@
 }
 
 .su-crumbs--row {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-bottom: var(--bw-hairline) solid var(--color-ink-15);
   color: var(--color-ink);
   display: flex;

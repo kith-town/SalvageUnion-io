@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { color } from '../../../design/tokens'
+import { color, themed } from '../../../design/tokens'
 import { ChapterBand } from '../ChapterBand'
 import { ChapterBandTrail } from '../ChapterBandTrail'
 
@@ -13,7 +13,7 @@ describe('ChapterBand', () => {
   test('is the page h1 by default, in ink on the page ground — never a knockout', () => {
     render(<ChapterBand>Changelog</ChapterBand>)
     const title = screen.getByRole('heading', { level: 1, name: 'Changelog' })
-    expect(title.style.color).toBe(color.ink)
+    expect(title.style.color).toBe(themed.ink)
     // The cut-out is a hole (`cutout.css`): it paints nothing of its own.
     expect(title.style.backgroundColor).toBe('')
   })
@@ -58,7 +58,7 @@ describe('ChapterBand', () => {
 
   test('the ink band (Training Bay) wears paper flecks, not ink speckle', () => {
     const html = renderToStaticMarkup(<ChapterBand tone="ink">Shelves</ChapterBand>)
-    expect(html).toContain(`--su-strip:${color.ink}`)
+    expect(html).toContain(`--su-strip:${themed.stamp}`)
     // The paper flecks (`grain/paper.svg`, drawn by the cut-out); no ink speckle.
     expect(html).toContain('data-band-grain="paper"')
     const og = renderToStaticMarkup(
@@ -135,7 +135,7 @@ describe('ChapterBand', () => {
     expect(plate?.firstElementChild?.className).toBe('su-chapter-band__trail')
     expect(plate?.lastElementChild?.tagName).toBe('H1')
     // On the cut-out, so in ink whatever the band: never the band's foreground.
-    expect((plate as HTMLElement).style.color).toBe(color.ink)
+    expect((plate as HTMLElement).style.color).toBe(themed.ink)
     expect(container.querySelector('.su-chapter-band__eyebrow')).toBeNull()
   })
 

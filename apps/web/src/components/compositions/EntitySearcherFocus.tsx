@@ -9,7 +9,7 @@
  */
 
 import type { CSSProperties, ReactNode, Ref } from 'react'
-import { borderWidth, color, fontSize, space } from '../../design/tokens'
+import { borderWidth, fontSize, space, themed } from '../../design/tokens'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { BackLabel } from '../atoms/BackLabel'
 import { Badge } from '../atoms/Badge'
@@ -173,8 +173,8 @@ export function FocusPane({
 const BACK_BAR_STYLE = {
   display: 'flex',
   padding: `${space[12]} ${space[16]}`,
-  borderBottom: `${borderWidth.hairline} solid ${color.ink20}`,
-  backgroundColor: color.paper
+  borderBottom: `${borderWidth.hairline} solid ${themed.ink20}`,
+  backgroundColor: themed.surface
 } satisfies CSSProperties
 
 const ACTION_BAR_STYLE = {
@@ -183,8 +183,8 @@ const ACTION_BAR_STYLE = {
   alignItems: 'center',
   gap: space[8],
   padding: `${space[12]} ${space[16]}`,
-  borderTop: `${borderWidth.chrome} solid ${color.ink}`,
-  backgroundColor: color.paper
+  borderTop: `${borderWidth.chrome} solid ${themed.ink}`,
+  backgroundColor: themed.surface
 } satisfies CSSProperties
 
 const GROW_STYLE = { flex: '1 1 auto' } satisfies CSSProperties
@@ -196,5 +196,5 @@ const UNMET_STYLE = {
   padding: 0,
   listStyle: 'none',
   fontSize: fontSize.caption,
-  color: color.ink
+  color: themed.ink
 } satisfies CSSProperties

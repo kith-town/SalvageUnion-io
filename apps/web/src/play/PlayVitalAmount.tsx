@@ -29,7 +29,7 @@ const AMOUNT = {
 
 /** What the amount typed will come to, or why it is no amount: its own line under the row. */
 const HINT = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   flexBasis: '100%',
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.chip,

@@ -2,7 +2,7 @@ import { Drawer } from '@base-ui/react/drawer'
 import { ExternalLink, Menu } from 'lucide-react'
 import type { CSSProperties, ElementType, ReactNode } from 'react'
 import { useState } from 'react'
-import { color, iconSize, layer, radius, space } from '../../design/tokens'
+import { iconSize, layer, radius, space, themed } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { Button } from '../atoms/Button'
@@ -80,7 +80,7 @@ const TRIGGER = { ...TRANSITION_COLORS, borderRadius: radius.card } satisfies CS
 
 // The panel. Its width is on `.su-nav-drawer__panel`.
 const PANEL = {
-  backgroundColor: color.paper,
+  backgroundColor: themed.surface,
   display: 'flex',
   flexDirection: 'column',
   height: '100%',

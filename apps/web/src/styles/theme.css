@@ -136,6 +136,18 @@
   --color-ink-2: rgb(70, 61, 49); /* #463d31 secondary ink */
   --color-ink-deep: rgb(27, 23, 18); /* #1b1712 — the chrome: header and footer (K13) */
 
+  /* Ink where it is a FILL (a chip, a dark button, an ink band), carrying paper;
+     its hover; and ink printed on a coloured band. Ink's own values, apart
+     because the dark look turns `--color-ink` light and leaves these dark. */
+  --color-stamp: rgb(40, 32, 25);
+  --color-stamp-hi: rgb(70, 61, 49);
+  --color-tone-ink: rgb(40, 32, 25);
+
+  /* What is chosen (a picked row, the open tab, a pressed option) and its print:
+     an ink block, which the dark look turns to paper so it still stands out. */
+  --color-picked: rgb(40, 32, 25);
+  --color-on-picked: rgb(251, 250, 247);
+
   /* Ink-opacity ramp (ruleset.md, foundations) — hairlines,
      placeholders, ghosts, disabled fills. Not neutral greys, which fight the
      warm paper: warm ink at opacity reads as the same material at distance. */
@@ -160,13 +172,16 @@
      on ink). The one #ffffff is the @media print sheet (physical paper).
      Play's canvas is warm paper too (ruleset §1). */
   --color-paper: rgb(251, 250, 247); /* #fbfaf7 */
+  /* Paper as a SURFACE: cards, fields, plates. The one that goes dark in the
+     dark look; `--color-paper` is then only the light print on a tone. */
+  --color-surface: rgb(251, 250, 247);
   /* Paper-opacity ramp — the mirror of the ink ramp above, for the surfaces
      where paper is the FOREGROUND (text and hairlines printed onto a tone or a
      dark ground) rather than the surface.
      `-60` is the supporting-label tone and `-30` the hairline / inset bevel
      highlight (never pure white: the paper law, §4.1), so a softer paper never
      reaches for an arbitrary `paper/NN` alpha. Both are FOREGROUND rungs — paper as a
-     background is always the flat `--color-paper`. */
+     background is always the flat `--color-surface`. */
   --color-paper-85: rgb(251 250 247 / 0.85);
   --color-paper-70: rgb(251 250 247 / 0.7);
   --color-paper-60: rgb(251 250 247 / 0.6);
@@ -178,6 +193,10 @@
      banding — and nowhere else. */
   --color-band-cream: rgb(243, 237, 226); /* #f3ede2 */
   --color-rust-hi: rgb(138, 64, 25); /* #8a4019 primary hover */
+  /* Rust and the state red where they are TEXT or a line on the page's ground,
+     not a fill: the dark look lightens these two and leaves the fills. */
+  --color-rust-ink: rgb(168, 82, 34); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
+  --color-bad-ink: rgb(176, 67, 43);
   /* One red for state: destructive/error surfaces resolve to
      `--color-status-bad` (ruleset §3.3). `--color-adversary` is an ONTOLOGY hue
      (creature/faction/NPC headers) and never does state's job. */
@@ -227,6 +246,8 @@
      is ink — frames and deep chrome on a pilot
      sheet stay ink — so this holds ink's value, spelled out: the role is the
      sheet's deep tone, not "ink". */
+  /* The adversary brown as text or a frame. */
+  --color-adversary-ink: rgb(140, 75, 56);
   --color-sheet-pilot-deep: rgb(40, 32, 25); /* #282019 */
   --color-sheet-mech: var(--color-mech); /* #7a978a */
   --color-sheet-mech-deep: rgb(47, 67, 56); /* #2f4338 */
@@ -268,9 +289,9 @@
      one action colour, Barlow. Roles only, read by the kit's elements; no
      component here styles with them. */
   --st-ground: var(--color-wk-bg);
-  --st-raised: var(--color-paper);
+  --st-raised: var(--color-surface);
   --st-sunken: var(--color-desk);
-  --st-overlay: var(--color-ink-50);
+  --st-overlay: color-mix(in srgb, var(--color-tone-ink) 50%, transparent);
   --st-line: var(--color-ink-20);
   --st-line-strong: var(--color-ink-40);
   --st-ink: var(--color-ink);
@@ -278,15 +299,78 @@
   --st-ink-subtle: var(--color-wk-muted);
   --st-brand: var(--color-rust);
   --st-on-brand: var(--color-paper);
-  --st-accent: var(--color-rust);
-  --st-danger: var(--color-status-bad);
+  --st-accent: var(--color-rust-ink);
+  --st-danger: var(--color-bad-ink);
   --st-success: var(--color-status-ok);
   --st-warning: var(--color-status-warn);
-  --st-focus: var(--color-rust);
+  --st-focus: var(--color-rust-ink);
   --st-font-body: var(--font-body);
   --st-font-display: var(--font-cond);
   --st-radius: var(--radius-card);
   --st-motion: var(--dur-fast);
+}
+
+/*
+ * The dark look (`<html data-theme="dark">`, which the header's button and the
+ * head script set): only the grounds and what is printed straight on them
+ * change. The bands, tones and stamps keep their colours and carry the same
+ * print. `darkColor` in tokens.ts mirrors this block. Screen only: paper is
+ * always light.
+ */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-ink: rgb(238, 232, 222);
+    --color-ink-2: rgb(208, 199, 185);
+    --color-ink-85: rgb(238 232 222 / 0.85);
+    --color-ink-75: rgb(238 232 222 / 0.75);
+    --color-ink-60: rgb(238 232 222 / 0.6);
+    --color-ink-50: rgb(238 232 222 / 0.5);
+    --color-ink-40: rgb(238 232 222 / 0.4);
+    --color-ink-35: rgb(238 232 222 / 0.35);
+    --color-ink-30: rgb(238 232 222 / 0.3);
+    --color-ink-20: rgb(238 232 222 / 0.2);
+    --color-ink-15: rgb(238 232 222 / 0.15);
+    --color-ink-10: rgb(238 232 222 / 0.1);
+    --color-ink-8: rgb(238 232 222 / 0.08);
+    --color-ink-5: rgb(238 232 222 / 0.05);
+    --color-picked: rgb(238, 232, 222);
+    --color-on-picked: rgb(40, 32, 25);
+    --color-stamp: rgb(62, 53, 43);
+    --color-stamp-hi: rgb(97, 84, 69);
+    --color-surface: rgb(37, 31, 25);
+    --color-rust-ink: rgb(226, 134, 82);
+    --color-bad-ink: rgb(232, 128, 104);
+    --color-band-cream: rgb(52, 44, 35);
+    --color-wk-bg: rgb(24, 20, 16);
+    --color-wk-bg-2: rgb(30, 46, 55);
+    --color-wk-muted: rgb(190, 180, 166);
+    --color-band-muted: rgb(238 232 222 / 0.78);
+    --color-wk-faint: rgb(92, 84, 74);
+    --color-desk: rgb(16, 13, 10);
+    --color-sheet-pilot-deep: rgb(248, 168, 122);
+    --color-sheet-mech-deep: rgb(163, 195, 178);
+    --color-sheet-crawler-deep: rgb(226, 140, 190);
+    --color-adversary-ink: rgb(222, 152, 130);
+    --su-sub-head-share: 40%;
+    --su-tone-print: 50%;
+  }
+
+  /* Each sheet's tinted ground, and the navy as text or a frame. */
+  :root[data-theme='dark']
+    :is(
+      .su-sheet--pilot,
+      .su-sheet--mech,
+      .su-sheet--crawler,
+      .su-sheet--npc,
+      .su-sheet--encounter
+    ) {
+    --ground: oklch(from var(--tone) 0.22 0.02 h);
+  }
+
+  :root[data-theme='dark'] .su-sheet--encounter {
+    --tone-deep: oklch(from var(--tone) 0.78 c h);
+  }
 }
 
 /*
@@ -338,6 +422,12 @@
  */
 :root {
   --foreground: var(--color-ink);
+
+  /* How much of its kind's colour a sub-table's head mixes into the surface. */
+  --su-sub-head-share: 55%;
+  /* How much of a band's tone its label keeps where it is text on the ground:
+     all of it, and half in the dark look, lifted by the light ink. */
+  --su-tone-print: 100%;
 
   /* Border-weight semantic tokens (design-spec §1.3 — load-bearing system):
      entity = entity cards + hero header;
@@ -432,7 +522,7 @@
   --tone-deep: var(--color-sheet-pilot-deep);
   --ground: oklch(from var(--tone) 0.955 0.03 h);
   --tone-band: var(--tone);
-  --on-tone-band: var(--color-ink);
+  --on-tone-band: var(--color-tone-ink);
 }
 
 .su-sheet--mech {
@@ -440,7 +530,7 @@
   --tone-deep: var(--color-sheet-mech-deep);
   --ground: oklch(from var(--tone) 0.955 0.022 h);
   --tone-band: var(--tone);
-  --on-tone-band: var(--color-ink);
+  --on-tone-band: var(--color-tone-ink);
 }
 
 /* AA on a tinted band: quiet text on a banded row (the muted ink and the
@@ -467,7 +557,7 @@
    reads them. */
 .su-sheet--npc {
   --tone-default: var(--color-adversary);
-  --tone-deep: var(--color-adversary);
+  --tone-deep: var(--color-adversary-ink);
   --ground: oklch(from var(--tone) 0.955 0.02 h);
   --tone-band: var(--tone);
   --on-tone-band: var(--color-paper);

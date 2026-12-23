@@ -1,4 +1,4 @@
-import { color } from '../../design/tokens'
+import { themed } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { FOCUS_RING } from './interaction'
 import { C_MAX_LIVE, C_VALUE, C_VALUE_LIVE } from './vitalGaugeCompact'
@@ -25,7 +25,7 @@ export function VitalGaugeValue({
 }) {
   const style = {
     ...(large ? C_VALUE_LIVE : C_VALUE),
-    color: shown > max ? color.statusBad : color.ink
+    color: shown > max ? themed.badInk : themed.ink
   }
   const text = (
     <>

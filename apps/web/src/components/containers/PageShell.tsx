@@ -1,16 +1,16 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { color, space } from '../../design/tokens'
+import { space, themed } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import type { LayoutGap } from './layoutGap'
 
 // The page is as tall as its content; `#root`'s
 // column keeps a short page's foot on the window's edge.
-const GROUND = { backgroundColor: color.wkBg } satisfies CSSProperties
+const GROUND = { backgroundColor: themed.wkBg } satisfies CSSProperties
 
 const COLUMN = { display: 'flex', flexDirection: 'column' } satisfies CSSProperties
 
 /** A measured page's ground: no gutters, so its band runs full-bleed. */
-const MEASURED_GROUND = { backgroundColor: color.wkBg, minHeight: '100%' } satisfies CSSProperties
+const MEASURED_GROUND = { backgroundColor: themed.wkBg, minHeight: '100%' } satisfies CSSProperties
 
 /** A measured page's body: under the band; its foot is `.su-page-body`'s, the room over the footer on every page. */
 const MEASURED_BODY = { paddingBlockStart: space[20] } satisfies CSSProperties

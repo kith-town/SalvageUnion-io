@@ -41,7 +41,7 @@ export function labelChips(
         key="seal"
         shape="stamp"
         size={STAMP_RUNG[size]}
-        style={seal.tone === 'var(--color-ink)' ? undefined : { backgroundColor: seal.tone }}
+        style={seal.tone === 'var(--color-stamp)' ? undefined : { backgroundColor: seal.tone }}
       >
         {seal.label}
       </Badge>

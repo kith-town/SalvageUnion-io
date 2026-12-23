@@ -34,7 +34,7 @@ describe('Peek footer', () => {
     render(<PeekCard entity={frost()} />)
     const footer = footerOf()
     expect(footer.style.background).not.toBe('')
-    expect(footer.style.color).toMatch(/var\(--color-(ink|paper)\)/)
+    expect(footer.style.color).toMatch(/var\(--color-(tone-ink|paper)\)/)
   })
 
   test('names no kind (E9); the cite stays text', () => {
@@ -48,7 +48,7 @@ describe('Peek footer', () => {
     const { container } = render(<ReferenceEntityCard data={frost()} size="mini" texture />)
     const foot = footerOf()
     expect(foot.style.background).not.toBe('')
-    expect(foot.style.color).toMatch(/var\(--color-(ink|paper)\)/)
+    expect(foot.style.color).toMatch(/var\(--color-(tone-ink|paper)\)/)
     const head = container.querySelector<HTMLElement>('[data-grain]:not([data-foot-band])')
     expect(foot.getAttribute('data-grain')).toBe(head?.getAttribute('data-grain') ?? null)
     expect(foot.getAttribute('data-grain')).not.toBeNull()

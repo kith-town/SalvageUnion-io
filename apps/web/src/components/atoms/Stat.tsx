@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactElement } from 'react'
-import { color, fontSize, space, weight } from '../../design/tokens'
+import { fontSize, space, themed, weight } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { atomsCopy } from '../../messages/components-atoms'
 import type { Size } from '../../styles/sizing'
@@ -74,7 +74,7 @@ const STATE_RING_CLASS = 'su-stat--modified'
 
 /** The inherited `text-xs` / `text-sm` rungs carry their paired line-height. */
 /** The muted `/max` after a plate's value. */
-const MAX_SUFFIX = { color: color.wkMuted, fontWeight: weight.normal } satisfies CSSProperties
+const MAX_SUFFIX = { color: themed.wkMuted, fontWeight: weight.normal } satisfies CSSProperties
 
 const LINE_HEIGHT_XS = 'calc(1 / 0.75)'
 const LINE_HEIGHT_SM = 'calc(1.25 / 0.875)'

@@ -16,6 +16,7 @@ import {
   resolveGrantedEntities,
   resolveProvenance
 } from 'salvageunion-reference'
+import { BAND_FOREGROUND } from '../../../design/contrast'
 import { space } from '../../../design/tokens'
 import { artUrlFor, isBookCover } from '../../../lib/sourceCovers'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
@@ -334,8 +335,7 @@ function ReferenceEntityCardInner({
     </Badge>
   ) : undefined
 
-  // HINT — an ability's description or the titanic meta-action's intro: the
-  // body's lead.
+  // HINT — an ability's description or the titanic meta-action's intro: the body's lead.
   const { hintText, titanicBodyContent } = resolveHeaderHint(entity, { isTitanicMeta })
 
   // The "//" LINE — an action's facets, then entity traits, then the
@@ -387,7 +387,7 @@ function ReferenceEntityCardInner({
       fill={fill}
       titleAs={titleAs}
       bandColor={bandColor}
-      titleColor={onBand === 'ink' ? 'var(--color-ink)' : 'var(--color-paper)'}
+      titleColor={bandColor ? BAND_FOREGROUND[onBand] : undefined}
       numeral={numeral}
       chips={
         <Chips

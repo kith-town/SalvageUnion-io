@@ -35,7 +35,7 @@
 
 /* The amount form, in the open rows' place: the same quiet card. */
 .su-play-pins__amount {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-hairline) solid var(--color-ink-20);
   border-radius: var(--radius-card);
   padding: var(--space-6) var(--space-8);

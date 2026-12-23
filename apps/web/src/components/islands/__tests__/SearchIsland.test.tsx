@@ -87,7 +87,8 @@ describe('SearchIsland', () => {
     expect(screen.getByRole('listbox').textContent).toContain('Searching…')
 
     await act(async () => {
-      resolveIndex(new Response(JSON.stringify(index)))
+      // Read at once: parsing the real body outlasts this flush on a busy machine.
+      resolveIndex(Object.assign(new Response(), { json: () => Promise.resolve(index) }))
     })
     await act(async () => {
       jest.advanceTimersByTime(DEBOUNCE_MS)

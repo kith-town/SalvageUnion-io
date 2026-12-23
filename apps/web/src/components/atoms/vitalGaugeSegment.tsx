@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { color } from '../../design/tokens'
+import { color, themed } from '../../design/tokens'
 import type { trackSegmentState } from './pipRows'
 import { segmentLit } from './pipRows'
 
@@ -17,15 +17,15 @@ const PIP_EDITABLE = {
 
 // An empty segment is paper, outlined.
 const EMPTY_FILL = {
-  borderColor: color.ink50,
-  backgroundColor: color.paper
+  borderColor: themed.ink50,
+  backgroundColor: themed.surface
 } satisfies CSSProperties
 // An unlit pip past the redline keeps the empty ground and takes the
 // status-bad outline (ruleset §4.5): the redline reads before the value
 // reaches it — on the sheet and in Play alike, since both draw this gauge.
 const REDLINE_FILL = {
   borderColor: color.statusBad,
-  backgroundColor: color.paper
+  backgroundColor: themed.surface
 } satisfies CSSProperties
 
 function segFill(state: SegmentState): CSSProperties {

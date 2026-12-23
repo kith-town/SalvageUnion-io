@@ -32,6 +32,7 @@ import {
 } from '../lib/documentHead'
 import { areaTitle } from '../lib/pageTitle'
 import { appUrl, originOf } from '../lib/site'
+import { THEME_SCRIPT } from '../lib/themeScript'
 import { shellCopy } from '../messages/shell'
 import { renderUnionBar } from './unionBar'
 
@@ -129,12 +130,15 @@ export function shellParts(root = ''): { head: string; body: string } {
   return { head: `${headTags()}${META_START}${previewTags()}${META_END}`, body: bodyMarkup(root) }
 }
 
-/** The shell as the dev server serves it, its entry from source (`appShellInDev`). */
+/**
+ * The shell as the dev server serves it, its entry from source (`appShellInDev`).
+ * The build's page writes the look's script (`THEME_SCRIPT`) in its own first script.
+ */
 export function renderShell(): string {
   return [
     '<!doctype html>',
     '<html lang="en">',
-    `<head>${headTags()}${META_START}${previewTags()}${META_END}</head>`,
+    `<head>${headTags()}<script>${THEME_SCRIPT}</script>${META_START}${previewTags()}${META_END}</head>`,
     `<body>${bodyTags()}</body>`,
     '</html>',
     ''

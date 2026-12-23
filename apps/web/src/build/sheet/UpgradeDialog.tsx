@@ -23,7 +23,7 @@ import { freshEntity } from './freshEntity.model'
 const CONTRIBUTE_LABEL = {
   fontSize: tokens.fontSize.chip,
   lineHeight: 1 / 0.75,
-  color: tokens.color.ink
+  color: tokens.themed.ink
 } satisfies CSSProperties
 const CONTRIBUTE_LABEL_CAPS = capsLabel({ tracking: 'snug' })
 

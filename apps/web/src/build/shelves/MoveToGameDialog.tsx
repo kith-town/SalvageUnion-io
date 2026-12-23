@@ -41,7 +41,7 @@ import { NewGameControl } from '../games/NewGameControl'
 const NOT_IN_A_GAME = buildShelvesCopy('notInAGame')
 
 const BODY = {
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.themed.surface,
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],

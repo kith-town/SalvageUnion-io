@@ -19,7 +19,7 @@ import { unitName } from './keptHere.model'
 import { refusedLines, refusedPatch } from './refusedEdits.model'
 
 const BODY = {
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.themed.surface,
   display: 'grid',
   gap: tokens.space[16],
   padding: tokens.space[20]

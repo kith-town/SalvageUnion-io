@@ -67,7 +67,7 @@
 
 .su-stat-column__stat > .su-stat-plate--label {
   align-items: center;
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
   display: flex;
   flex: 1 1 auto;
@@ -181,7 +181,7 @@
   font-size: var(--text-readout);
   gap: var(--space-12);
   line-height: 1.6;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   padding: var(--space-12) var(--su-column-pad, var(--space-16));
 }
 
@@ -234,7 +234,7 @@
 
 /* An entity's own table stands on the page in a frame of its own. */
 .su-entity-page__table {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-chrome) solid var(--color-ink);
   border-radius: var(--radius-card);
   overflow: hidden;
@@ -373,7 +373,7 @@
 .su-entity-page .su-stat-column:not(.su-stat-column--compact) .su-stat-column__stat {
   align-items: flex-start;
   /* The head strip: a band of the kind's paint over the tile's paper. */
-  background: var(--color-paper);
+  background: var(--color-surface);
   box-shadow: inset 0 calc(var(--su-tile-label) + var(--space-6)) 0 0
     var(--su-kind, var(--color-ink));
   /* A stat value's frame is the hairline (page rhythm, ruleset §3.7). */
@@ -394,7 +394,7 @@
   .su-stat-column:not(.su-stat-column--compact)
   .su-stat-column__stat
   > .su-stat-plate--label {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--su-tile-label-size, var(--text-body));
   height: var(--su-tile-label);

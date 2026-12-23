@@ -46,7 +46,7 @@ const footStyle = {
 } satisfies CSSProperties
 
 const ruleStyle = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   lineHeight: 1.625,

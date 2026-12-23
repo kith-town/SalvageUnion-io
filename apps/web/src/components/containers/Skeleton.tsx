@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { borderWidth, color, radius, space } from '../../design/tokens'
+import { borderWidth, radius, space, themed } from '../../design/tokens'
 import { Ghost } from '../atoms/Ghost'
 import { loadingCopy } from './loadingCopy'
 import { Stack } from './Stack'
@@ -12,15 +12,15 @@ const CARD = {
   borderRadius: radius.card,
   borderStyle: 'solid',
   borderWidth: borderWidth.pill,
-  borderColor: color.ink15,
-  backgroundColor: color.paper
+  borderColor: themed.ink15,
+  backgroundColor: themed.surface
 } satisfies CSSProperties
 
 const CARD_BAND = {
   display: 'flex',
   alignItems: 'center',
   gap: space[8],
-  backgroundColor: color.ink10,
+  backgroundColor: themed.ink10,
   minHeight: '60px',
   padding: `${space[8]} ${space[12]}`
 } satisfies CSSProperties
@@ -30,8 +30,8 @@ const ROW = {
   borderRadius: radius.card,
   borderStyle: 'solid',
   borderWidth: borderWidth.chrome,
-  borderColor: color.ink15,
-  backgroundColor: color.paper,
+  borderColor: themed.ink15,
+  backgroundColor: themed.surface,
   padding: space[12]
 } satisfies CSSProperties
 
@@ -41,7 +41,7 @@ const ROW_SUB = {
   marginTop: space[8],
   height: space[12],
   width: '60%',
-  backgroundColor: color.ink5
+  backgroundColor: themed.ink5
 } satisfies CSSProperties
 
 const ROWS = {
@@ -109,8 +109,8 @@ function CardGhost() {
   return (
     <>
       <div style={CARD_BAND}>
-        <Ghost style={{ width: '40%', height: space[16], backgroundColor: color.ink20 }} />
-        <Ghost style={{ width: '25%', height: space[12], backgroundColor: color.ink15 }} />
+        <Ghost style={{ width: '40%', height: space[16], backgroundColor: themed.ink20 }} />
+        <Ghost style={{ width: '25%', height: space[12], backgroundColor: themed.ink15 }} />
       </div>
       <Stack gap={8} style={CARD_BODY}>
         {BODY_LINES.map(width => (

@@ -56,7 +56,7 @@ const MUTED_NOTE = { ...MUTED, margin: 0 } satisfies CSSProperties
 
 /** The running encounter's notes (ADR-059), as the Mediator wrote them. */
 const NOTES = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   lineHeight: 1.45,

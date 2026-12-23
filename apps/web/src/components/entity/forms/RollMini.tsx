@@ -10,7 +10,7 @@ import { usePeekAttrs } from '../peekContext'
 const PILL = cn('su-entity-mini__pill', capsLabel())
 
 /** The roll table's pill: ink, a thing you do, as an action's Mini, its paint round its name's hole. */
-const TOKEN_PILL = { ...holeBand('var(--color-ink)'), color: 'var(--color-paper)' }
+const TOKEN_PILL = { ...holeBand('var(--color-stamp)'), color: 'var(--color-paper)' }
 
 /** The name on the cut-out, its kind for screen readers. */
 function Name({ name }: { name: string }) {

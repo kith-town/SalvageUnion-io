@@ -107,7 +107,7 @@
 /* The tier's hue, and the "or" stamp's foreground on it (§3.8). */
 .su-ability-track[data-track='core'] {
   --su-track-color: var(--color-pilot);
-  --su-track-on: var(--color-ink);
+  --su-track-on: var(--color-tone-ink);
 }
 
 .su-ability-track[data-track='advanced'],
@@ -163,7 +163,7 @@
 }
 
 .su-ability-track[data-track] > .su-ability-track__tier > .su-ability-open[open] {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-bottom: var(--bw-entity-compact) solid var(--su-track-color);
 }
 
@@ -174,7 +174,7 @@
 
 .su-ability-open__summary {
   align-items: center;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-chrome) solid var(--su-track-color);
   bottom: calc(100% + var(--space-6));
   cursor: pointer;

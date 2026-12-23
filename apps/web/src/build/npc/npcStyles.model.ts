@@ -9,7 +9,7 @@ import type { CSSProperties } from 'react'
 import { capsLabel, tokens } from '../../components/index'
 
 export const PAGE = {
-  backgroundColor: tokens.color.wkBg,
+  backgroundColor: tokens.themed.wkBg,
   minHeight: '100%',
   paddingBottom: tokens.space[48]
 } satisfies CSSProperties
@@ -31,7 +31,7 @@ export const COLUMN = {
 
 /** Condensed caps over a field or a region ("LIVE PREVIEW · …", "TEMPLATE"). */
 export const CAPS = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   margin: 0
 } satisfies CSSProperties
 /** The caps label those regions wear (`capsLabel`). */
@@ -68,10 +68,10 @@ export const LIST = {
 
 /** A dashed note: the rule, said once where the player is about to make something. */
 export const NOTE = {
-  borderColor: tokens.color.ink,
+  borderColor: tokens.themed.ink,
   borderStyle: 'dashed',
   borderWidth: tokens.borderWidth.chrome,
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
   margin: 0,
@@ -79,7 +79,7 @@ export const NOTE = {
 } satisfies CSSProperties
 
 export const HINT = {
-  color: tokens.color.ink2,
+  color: tokens.themed.ink2,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
   margin: 0

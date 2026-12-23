@@ -127,11 +127,11 @@ describe('CardRollTable', () => {
     )
     const fills = screen.getAllByRole('listitem').map(row => row.style.backgroundColor)
     expect(fills).toEqual([
-      'var(--color-paper)',
+      'var(--color-surface)',
       'var(--su-roll-band)',
-      'var(--color-paper)',
+      'var(--color-surface)',
       'var(--su-roll-band)',
-      'var(--color-paper)'
+      'var(--color-surface)'
     ])
     const instrument = screen.getAllByRole('listitem')[0]?.closest('.su-roll') as HTMLElement
     expect(instrument.style.getPropertyValue('--su-roll-band')).toBe('var(--color-band-cream)')
@@ -148,11 +148,11 @@ describe('CardRollTable', () => {
       />
     )
     const fills = screen.getAllByRole('listitem').map(row => row.style.backgroundColor)
-    expect(fills[0]).toBe('var(--color-paper)')
+    expect(fills[0]).toBe('var(--color-surface)')
     expect(fills[1]).toBe('var(--su-roll-band)')
     const instrument = screen.getAllByRole('listitem')[0]?.closest('.su-roll') as HTMLElement
     expect(instrument.style.getPropertyValue('--su-roll-band')).toBe(
-      'color-mix(in srgb, var(--color-pilot) 25%, var(--color-paper))'
+      'color-mix(in srgb, var(--color-pilot) 25%, var(--color-surface))'
     )
   })
 

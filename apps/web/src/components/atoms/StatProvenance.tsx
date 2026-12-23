@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { borderWidth, color, fontSize, space, weight } from '../../design/tokens'
+import { borderWidth, color, fontSize, space, themed, weight } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { atomsCopy } from '../../messages/components-atoms'
 import { PopoverPanel } from '../containers/PopoverPanel'
@@ -164,7 +164,7 @@ export function StatProvenance({
             <span
               style={{
                 fontWeight: weight.semibold,
-                ...(line.amount < 0 ? { color: color.statusBad } : {})
+                ...(line.amount < 0 ? { color: themed.badInk } : {})
               }}
             >
               {line.kind === 'base' || line.kind === 'derived' || line.kind === 'override'

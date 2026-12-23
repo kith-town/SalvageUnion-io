@@ -13,7 +13,7 @@
 /* The import result: its own line on the band above the title, never a flex
    item beside the button, so the button keeps its intrinsic width. */
 .su-shelves-band__status {
-  color: var(--color-ink);
+  color: var(--color-tone-ink);
   flex: 1 1 100%;
   font-family: var(--font-body);
   font-size: var(--text-chip);

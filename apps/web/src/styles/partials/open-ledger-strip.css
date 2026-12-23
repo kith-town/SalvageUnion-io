@@ -16,7 +16,7 @@
 }
 
 .su-open thead th {
-  --su-head-cut: var(--color-paper);
+  --su-head-cut: var(--color-surface);
 }
 
 .su-open:not(.su-open--sub) .su-open__title > .su-rule-head__label {
@@ -49,7 +49,7 @@
 }
 
 .su-open:not(.su-open--sub) thead th {
-  background-color: var(--su-kind, var(--color-ink));
+  background-color: var(--su-kind, var(--color-stamp));
   border-bottom: 0;
   padding-bottom: 0;
 }
@@ -110,7 +110,7 @@
 }
 
 .su-open tbody > tr {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 .su-open tbody > tr[data-band] {
@@ -120,7 +120,7 @@
 .su-open {
   /* The band: the Ledger's cream, a step deeper so a row tracks across a
      1440 page. */
-  --su-zebra: color-mix(in srgb, var(--su-kind, var(--color-ink)) 26%, var(--color-paper));
+  --su-zebra: color-mix(in srgb, var(--su-kind, var(--color-stamp)) 26%, var(--color-surface));
 }
 
 .su-open__row > :is(th, td) {
@@ -216,19 +216,23 @@
 
 @media (hover: hover) {
   .su-open__toggle:hover {
-    background-color: var(--color-ink);
+    background-color: var(--color-stamp);
     color: var(--color-paper);
   }
 }
 
 .su-open__toggle:active {
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
 }
 
 /* A sub-group's line inside a painted ledger: a quiet band of its own. */
 .su-open .su-open__group > th {
-  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 34%, var(--color-paper));
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) 34%,
+    var(--color-surface)
+  );
   border-bottom: 0;
   color: var(--color-ink);
   padding: var(--space-4) var(--space-12);
@@ -421,7 +425,11 @@
 /* A sub-table (a tree, what is stored) heads itself with a lighter band of
    the same colour instead of an ink rule. */
 .su-open.su-open--sub thead th {
-  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 55%, var(--color-paper));
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) var(--su-sub-head-share),
+    var(--color-surface)
+  );
   border-bottom: 0;
   padding-block: var(--space-4);
 }

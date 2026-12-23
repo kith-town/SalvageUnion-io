@@ -15,7 +15,7 @@
  */
 
 .su-open-cite {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   display: inline-block;
   padding: var(--space-4) var(--space-8);
 }
@@ -124,7 +124,7 @@
 }
 
 .su-strip__num[data-over] > b {
-  color: var(--color-status-bad);
+  color: var(--color-bad-ink);
 }
 
 .su-strip__num > small {
@@ -165,7 +165,7 @@
 }
 
 .su-strip__seg[data-state='redline'] {
-  background-color: color-mix(in srgb, var(--color-status-bad) 28%, var(--color-paper));
+  background-color: color-mix(in srgb, var(--color-status-bad) 28%, var(--color-surface));
 }
 
 /* − | +: one joined control beside the numeral. */
@@ -176,7 +176,7 @@
 
 .su-strip__stepper > button {
   align-items: center;
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   border: 0;
   color: var(--color-paper);
   cursor: pointer;
@@ -199,12 +199,12 @@
 
 @media (hover: hover) {
   .su-strip__stepper > button:hover:not(:disabled) {
-    background-color: var(--color-ink-75);
+    background-color: color-mix(in srgb, var(--color-stamp) 75%, transparent);
   }
 }
 
 .su-strip__stepper > button:active:not(:disabled) {
-  background-color: var(--color-ink-75);
+  background-color: color-mix(in srgb, var(--color-stamp) 75%, transparent);
 }
 
 .su-strip__stepper > button:disabled {
@@ -297,7 +297,7 @@
 }
 
 .su-strip__vitals .su-vital-max__why {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   inset-block-start: var(--space-8);
   inset-inline-end: var(--space-8);
   position: absolute;
@@ -640,7 +640,7 @@
    hairline in ink-20, between parts of one surface; the 2px ink rule is the
    band's and a Ledger's strip foot only. The masthead's foot is a divider. */
 .su-mast {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-bottom: var(--bw-hairline) solid var(--color-ink-20);
   column-gap: var(--space-20);
   display: grid;
@@ -1069,7 +1069,7 @@
 }
 
 .su-chassis-plate {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-pill) solid var(--color-ink-20);
   color: var(--color-ink);
   cursor: pointer;
@@ -1092,7 +1092,11 @@
 
 .su-chassis-plate__art {
   aspect-ratio: 4 / 3;
-  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 14%, var(--color-paper));
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) 14%,
+    var(--color-paper)
+  ); /* design-tokens-ignore(one-look-ground): line art is printed for paper in both looks */
   display: block;
   overflow: hidden;
 }
@@ -1107,7 +1111,7 @@
 
 .su-chassis-plate__name {
   align-items: baseline;
-  background-color: var(--su-kind, var(--color-ink));
+  background-color: var(--su-kind, var(--color-stamp));
   color: var(--su-on-kind, var(--color-paper));
   display: flex;
   font-family: var(--font-cond);
@@ -1119,8 +1123,8 @@
 }
 
 .su-chassis-plate[data-picked] .su-chassis-plate__name {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 .su-chassis-plate__cost {
@@ -1176,7 +1180,7 @@
 
 /* ── The Storage Bay's Scrap board ─────────────── */
 .su-scrap {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 
   gap: 0;
   border-bottom: 0;
@@ -1198,7 +1202,11 @@
 }
 
 .su-scrap .su-scrap__cell:nth-child(even) {
-  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 26%, var(--color-paper));
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) 26%,
+    var(--color-surface)
+  );
 }
 
 /* Adjust (r5 B5): each Tech Level's stepper under its chip, the cells

@@ -2,7 +2,7 @@ import type { CSSProperties, ElementType, ReactNode } from 'react'
 import { Children, isValidElement, useContext, useId, useRef } from 'react'
 import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { foregroundOn } from '../../design/contrast'
-import { color, font, space, weight } from '../../design/tokens'
+import { color, font, space, themed, weight } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { Tagline } from '../Tagline'
 import { ChapterBandTrail } from './ChapterBandTrail'
@@ -208,13 +208,13 @@ const OG_DASH = '4px'
 const userMadeTitle = (dash: string) =>
   ({
     borderBottomWidth: 0,
-    borderLeftColor: color.ink,
+    borderLeftColor: themed.ink,
     borderLeftStyle: 'dashed',
     borderLeftWidth: dash,
-    borderRightColor: color.ink,
+    borderRightColor: themed.ink,
     borderRightStyle: 'dashed',
     borderRightWidth: dash,
-    borderTopColor: color.ink,
+    borderTopColor: themed.ink,
     borderTopStyle: 'dashed',
     borderTopWidth: dash
   }) satisfies CSSProperties
@@ -248,7 +248,7 @@ const ASIDE = {
 // The notch: a hole, ink condensed caps, flush with the band's foot.
 // Size and padding change at `sm`, so they are `.su-chapter-band__title`'s.
 const TITLE = {
-  color: color.ink,
+  color: themed.ink,
   fontWeight: weight.extrabold,
   lineHeight: 0.92,
   maxWidth: '100%',
@@ -263,7 +263,7 @@ const TITLE_CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 // The plate: the notch's cut-out around the trail and the title, so the two
 // read as one label at the wider one's width. Its padding is the parts'.
 const PLATE = {
-  color: color.ink,
+  color: themed.ink,
   display: 'flex',
   flexDirection: 'column',
   maxWidth: '100%',
@@ -274,6 +274,9 @@ const PLATE = {
 // itself and shows whatever the band stands on. A link preview is a picture
 // drawn by a renderer with no masks, so its cut-out is painted the page ground.
 const OG_CUT = { backgroundColor: color.wkBg } satisfies CSSProperties
+// Over a painting, or on a band that does not bleed, the cut is painted too: in
+// the page's own ground, which turns with the look.
+const PAGE_CUT = { backgroundColor: themed.wkBg } satisfies CSSProperties
 
 // The lead: the notch's type, on the band, its foot on the band's foot.
 const LEAD = {
@@ -331,7 +334,7 @@ export function ChapterBand({
   const titleStyle = {
     ...TITLE,
     // Over a painting there is no paint to draw round a hole.
-    ...(bleed && !art ? {} : OG_CUT),
+    ...(bleed && !art ? {} : scale === 'og' ? OG_CUT : PAGE_CUT),
     ...(dashes && !trail ? dashes : {})
   }
   // The book's crawler pink carries neither ink nor paper at 4.5:1: a band on

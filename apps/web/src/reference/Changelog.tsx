@@ -50,7 +50,7 @@ type ChangelogProps = {
 /** The band: the changelog's chapter, rules blue (the page's own band), ink speckled. */
 const BAND = {
   background: CHAPTER_BAND_COLOR.rules,
-  color: 'var(--color-ink)',
+  color: 'var(--color-tone-ink)',
   grain: 'ink',
   ink: false
 } as const

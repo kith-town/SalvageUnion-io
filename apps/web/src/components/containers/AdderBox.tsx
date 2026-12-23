@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { borderWidth, color, radius, space } from '../../design/tokens'
+import { borderWidth, radius, space, themed } from '../../design/tokens'
 import { Eyebrow } from '../atoms/Eyebrow'
 
 const BOX = {
   alignItems: 'center',
-  border: `${borderWidth.chrome} dashed ${color.wkFaint}`,
+  border: `${borderWidth.chrome} dashed ${themed.wkFaint}`,
   borderRadius: radius.card,
   display: 'flex',
   flexWrap: 'wrap',

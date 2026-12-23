@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react'
 import type { ComponentPropsWithRef, CSSProperties } from 'react'
-import { borderWidth, color, font, fontSize, iconSize, radius, space } from '../../design/tokens'
+import { borderWidth, font, fontSize, iconSize, radius, space, themed } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { FOCUS_WITHIN } from './interaction'
 
@@ -35,11 +35,11 @@ const GLYPH = { flexShrink: 0, opacity: 0.6 } satisfies CSSProperties
 const SHORTCUT = { flexShrink: 0 } satisfies CSSProperties
 
 const KEY_CAP = {
-  borderColor: color.ink30,
+  borderColor: themed.ink30,
   borderRadius: radius.badge,
   borderStyle: 'solid',
   borderWidth: borderWidth.hairline,
-  color: color.wkMuted,
+  color: themed.wkMuted,
   fontFamily: font.body,
   fontSize: fontSize.badge,
   lineHeight: 1,

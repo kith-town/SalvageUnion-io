@@ -47,7 +47,7 @@ describe('the area rail wears the band (K13)', () => {
   test('its words are the band’s foreground', () => {
     const rail = rule('.su-union-bar[data-mode] .su-union-bar__rail[data-area]')
     for (const step of ['fg', 'fg-85', 'fg-70', 'fg-60']) {
-      expect(rail).toContain(`--su-bar-${step}: var(--su-on-kind, var(--color-ink))`)
+      expect(rail).toContain(`--su-bar-${step}: var(--su-on-kind, var(--color-tone-ink))`)
     }
   })
 

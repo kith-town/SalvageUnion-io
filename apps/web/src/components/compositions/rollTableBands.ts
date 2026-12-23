@@ -12,5 +12,5 @@ export const rollRangeLabel = (key: string) => key.replace('-', '–')
  * cream, the book's d20 band, where the surface has no tone.
  */
 export function rollBandColor(tone: string | undefined): string {
-  return tone ? `color-mix(in srgb, ${tone} 25%, var(--color-paper))` : 'var(--color-band-cream)'
+  return tone ? `color-mix(in srgb, ${tone} 25%, var(--color-surface))` : 'var(--color-band-cream)'
 }

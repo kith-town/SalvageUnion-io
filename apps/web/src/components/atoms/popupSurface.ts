@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { borderWidth, color, radius, shadow, space } from '../../design/tokens'
+import { borderWidth, color, radius, shadow, space, themed } from '../../design/tokens'
 
 /**
  * The one surface every floating panel stands on, in its two grounds.
@@ -18,16 +18,16 @@ import { borderWidth, color, radius, shadow, space } from '../../design/tokens'
  */
 export const POPUP_SURFACE = {
   paper: {
-    backgroundColor: color.paper,
-    borderColor: color.ink,
+    backgroundColor: themed.surface,
+    borderColor: themed.ink,
     borderRadius: radius.card,
     borderStyle: 'solid',
     borderWidth: borderWidth.pill,
     boxShadow: shadow.lift,
-    color: color.ink
+    color: themed.ink
   },
   ink: {
-    backgroundColor: color.ink,
+    backgroundColor: themed.stamp,
     borderRadius: radius.card,
     boxShadow: shadow.lift,
     color: color.paper

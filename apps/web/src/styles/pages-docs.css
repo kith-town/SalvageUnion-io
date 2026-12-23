@@ -15,7 +15,7 @@
 /* `/about`: the map lightbox (a native `<dialog>`) — its scrim, its close
    button's ground, its credit link's underline. */
 .su-about-lightbox::backdrop {
-  background-color: var(--color-ink-75);
+  background-color: color-mix(in srgb, var(--color-tone-ink) 75%, transparent);
 }
 
 @media (hover: hover) {
@@ -401,13 +401,13 @@
 /* The How to use pages' links (the kit's HTML, so no `InlineRef`): its look, on
    every link but the topic list's and the button (the one with a class). */
 .su-how-to a:not([class], nav a) {
-  --su-ref-rust: var(--color-rust); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
+  --su-ref-rust: var(--color-rust-ink); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
   text-decoration: underline var(--bw-chrome) var(--su-ref-rust);
   text-underline-offset: 0.2em;
 }
 
 @media (hover: hover) {
   .su-how-to a:not([class], nav a):hover {
-    color: var(--color-rust); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
+    color: var(--color-rust-ink); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
   }
 }

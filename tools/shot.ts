@@ -4,7 +4,7 @@
  * no browser preview.
  *
  *   bun run shot </route|app:/route|:seeded> [--width phone|column|page] [--out <dir>]
- *                [--signed-in]
+ *                [--signed-in] [--dark]
  *
  * `.claude/launch.json`'s previews exist only in the Desktop app, so a cloud
  * agent restyling a component could not see what it changed (a design audit
@@ -28,8 +28,7 @@
  *   what a gate measured; `column` (480) is shot's own. The capture is the full
  *   page, scrolled through first so lazy images (`loading="lazy"` art) have
  *   loaded.
- * - There is no `--dark`: neither app has a dark theme, so the capture is
- *   always the paper one.
+ * - `--dark` takes the dark look, as a device set to dark sees it.
  * - `--signed-in` signs in (`gates/lib/testSignIn.ts`) as the account
  *   `bun run dev:backend` (`tools/dev-backend.ts`) seeded, on the dev server
  *   that command runs (it is never started here: a signed-out boot has no
@@ -68,7 +67,13 @@ export const WIDTHS = {
 } as const
 type Width = keyof typeof WIDTHS
 
-export type ShotArgs = { target: string; width: Width; out: string; signedIn: boolean }
+export type ShotArgs = {
+  target: string
+  width: Width
+  out: string
+  signedIn: boolean
+  dark: boolean
+}
 
 /** How to start a server: the command, where, and what it adds to the environment. */
 export type Server = {
@@ -95,7 +100,7 @@ const DEV: Server = {
 }
 
 const USAGE =
-  'usage: bun run shot </route|app:/route|:seeded> [--width phone|column|page] [--out <dir>] [--signed-in]'
+  'usage: bun run shot </route|app:/route|:seeded> [--width phone|column|page] [--out <dir>] [--signed-in] [--dark]'
 
 /** Short names for two seeded Play screens. */
 const ALIASES: Readonly<Record<string, SeedKey>> = {
@@ -121,6 +126,7 @@ export function parseArgs(argv: readonly string[]): ShotArgs {
   let width: Width = 'page'
   let out = join(REPO, '.shots')
   let signedIn = false
+  let dark = false
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] ?? ''
     const [flag, inline] = arg.startsWith('--') ? arg.split('=', 2) : [arg, undefined]
@@ -135,6 +141,7 @@ export function parseArgs(argv: readonly string[]): ShotArgs {
       if (!dir) throw new Error(`--out needs a directory\n${USAGE}`)
       out = resolve(dir)
     } else if (flag === '--signed-in') signedIn = true
+    else if (flag === '--dark') dark = true
     else if (arg.startsWith('--')) throw new Error(`unknown flag ${arg}\n${USAGE}`)
     else if (target === undefined) target = arg
     else throw new Error(`one target only, got "${target}" and "${arg}"\n${USAGE}`)
@@ -148,7 +155,7 @@ export function parseArgs(argv: readonly string[]): ShotArgs {
     throw new Error(
       `a target is /route, app:/route or ${SEEDED.join('|')}, not "${target}"\n${USAGE}`
     )
-  return { target, width, out, signedIn }
+  return { target, width, out, signedIn, dark }
 }
 
 /** Which server answers for the target, and the path to load on it. */
@@ -170,14 +177,18 @@ export function planShot(
   return { server: DEV, path: target }
 }
 
-/** `<target>-<width>.png`, the target reduced to a safe file name. */
-export function fileName({ target, width }: Pick<ShotArgs, 'target' | 'width'>): string {
+/** `<target>-<width>.png` (`-dark` for the dark look), the target reduced to a safe file name. */
+export function fileName({
+  target,
+  width,
+  dark
+}: Pick<ShotArgs, 'target' | 'width'> & Partial<Pick<ShotArgs, 'dark'>>): string {
   const slug =
     target
       .replace(/[^A-Za-z0-9-]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .toLowerCase() || 'home'
-  return `${slug}-${width}.png`
+  return `${slug}-${width}${dark ? '-dark' : ''}.png`
 }
 
 /**
@@ -336,7 +347,8 @@ export async function main(
     const browser = await launch()
     try {
       const page = await browser.newPage({
-        viewport: { width: WIDTHS[args.width], height: 800 }
+        viewport: { width: WIDTHS[args.width], height: 800 },
+        colorScheme: args.dark ? 'dark' : 'light'
       })
       // A sandbox's Chromium reports itself offline, and the app then waits on nothing.
       await page.addInitScript(FORCE_ONLINE)

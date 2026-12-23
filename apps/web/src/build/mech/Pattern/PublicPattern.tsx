@@ -92,14 +92,14 @@ export type PublicPatternAnswer = {
 }
 
 /** A page's ground, as the book's pages wear it. */
-const PAGE = { backgroundColor: tokens.color.wkBg } satisfies CSSProperties
+const PAGE = { backgroundColor: tokens.themed.wkBg } satisfies CSSProperties
 
 /** The maker's photo: the hero's box, its edge dashed (their picture, not the book's art). */
 const PHOTO_FRAME = {
   alignItems: 'center',
   aspectRatio: '4 / 3',
-  backgroundColor: tokens.color.paper,
-  borderColor: tokens.color.ink40,
+  backgroundColor: tokens.themed.surface,
+  borderColor: tokens.themed.ink40,
   borderStyle: 'dashed',
   borderWidth: tokens.borderWidth.hairline,
   display: 'flex',

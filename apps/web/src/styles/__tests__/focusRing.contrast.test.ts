@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { contrastRatio as contrast } from '../../design/contrast'
-import { color } from '../../design/tokens'
+import { color, darkColor } from '../../design/tokens'
 import { readPackageStylesheet } from './packageStylesheet'
 
 /**
@@ -48,7 +48,14 @@ const GROUNDS = {
   wkBg: parseRgb(color.wkBg),
   bandCream: parseRgb(color.bandCream),
   ink: parseRgb(color.ink),
-  inkDeep: parseRgb(color.inkDeep)
+  inkDeep: parseRgb(color.inkDeep),
+  // The dark look's grounds, and the bands in either look.
+  darkSurface: parseRgb(darkColor.surface),
+  darkWkBg: parseRgb(darkColor.wkBg),
+  darkStamp: parseRgb(darkColor.stamp),
+  pilot: parseRgb(color.pilot),
+  rules: parseRgb(color.wkLine),
+  mech: parseRgb(color.mech)
 } as const
 
 /** The two rings `--focus-ring-shadow` is built from, innermost first. */

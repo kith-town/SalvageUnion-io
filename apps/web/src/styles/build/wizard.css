@@ -458,7 +458,7 @@
 }
 
 .su-wiz-rule-brief__foot {
-  --su-foot-ground: var(--color-paper);
+  --su-foot-ground: var(--color-surface);
 
   display: flex;
 }
@@ -672,7 +672,9 @@
 }
 
 .su-wiz-meter__cells > [data-filled] {
-  background-color: var(--color-ink);
+  background-color: var(
+    --color-ink
+  ); /* design-tokens-ignore(one-look-ground): a mark, not a ground */
   border-color: var(--color-ink);
 }
 

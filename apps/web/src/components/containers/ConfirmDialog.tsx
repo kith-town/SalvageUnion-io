@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { useRef, useState } from 'react'
-import { color, font, fontSize, space } from '../../design/tokens'
+import { font, fontSize, space, themed } from '../../design/tokens'
 import { containersCopy } from '../../messages/components-containers'
 import { Button } from '../atoms/Button'
 import { FieldError } from '../atoms/FieldError'
@@ -87,7 +87,7 @@ const panelStyle = {
   flexDirection: 'column',
   gap: space[16],
   padding: space[20],
-  backgroundColor: color.paper
+  backgroundColor: themed.surface
 } satisfies CSSProperties
 
 // The body's paragraphs sit on the panel's own 16px rhythm, which is the gap
@@ -102,7 +102,7 @@ const bodyStyle = {
   // `text-sm`'s paired line height. The hand-rolled confirms this replaces
   // got it from the utility; an inline font-size carries none of its own.
   lineHeight: '20px',
-  color: color.wkMuted
+  color: themed.wkMuted
 } satisfies CSSProperties
 
 /** The one-line fields whose Enter confirms: typed text, never a tick or a choice. */

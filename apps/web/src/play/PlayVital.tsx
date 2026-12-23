@@ -37,7 +37,7 @@ const TONES: Record<VitalTone, CSSVarStyle> = {
   mech: { '--tone': 'var(--color-mech)', '--tone-deep': 'var(--color-sheet-mech-deep)' },
   crawler: { '--tone': 'var(--color-crawler)', '--tone-deep': 'var(--color-sheet-crawler-deep)' },
   // The Opposition, on the Mediator's screen: the adversary tone its Compacts wear.
-  adversary: { '--tone': 'var(--color-adversary)', '--tone-deep': 'var(--color-adversary)' }
+  adversary: { '--tone': 'var(--color-adversary)', '--tone-deep': 'var(--color-adversary-ink)' }
 }
 
 const ROW = {

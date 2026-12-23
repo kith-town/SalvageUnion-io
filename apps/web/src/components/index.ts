@@ -2,7 +2,7 @@
  * The styling foundation: tokens, style objects and one
  * stylesheet (ADR-046). Namespaced rather than spread flat into this
  * barrel, because the token names are deliberately generic (`color`, `space`,
- * `radius`) and read correctly only when qualified: `tokens.color.ink`.
+ * `radius`) and read correctly only when qualified: `tokens.color.pilot`.
  *
  * `tokens` is the values. The other two halves are `styles/index.css`
  * (the stateful half — `:hover`, `:focus-visible`, `:disabled`, `@media` —

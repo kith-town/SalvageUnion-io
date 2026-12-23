@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react'
-import { color, fontSize } from '../../../design/tokens'
+import { fontSize, themed } from '../../../design/tokens'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import { SlabSection } from '../../containers/SlabSection'
 import { TraitProse } from '../../TraitProse'
 
 const EFFECT = {
-  color: color.ink,
+  color: themed.ink,
   lineHeight: 1.5,
   margin: 0
 } satisfies CSSProperties

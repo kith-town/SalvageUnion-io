@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { color, fontSize, space, weight } from '../../design/tokens'
+import { fontSize, space, themed, weight } from '../../design/tokens'
 import { schemaLabel } from '../../lib/schemaLabels'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { Highlight } from '../atoms/Highlight'
@@ -80,10 +80,10 @@ const CATEGORY = {
 
 const CATEGORY_ACT = { ...CATEGORY, cursor: 'pointer' } satisfies CSSProperties
 
-const CATEGORY_TITLE = { color: color.ink, fontWeight: weight.medium } satisfies CSSProperties
+const CATEGORY_TITLE = { color: themed.ink, fontWeight: weight.medium } satisfies CSSProperties
 
 const CATEGORY_GROUP = {
-  color: color.wkMuted, // design-tokens-ignore(muted-note): a category group label
+  color: themed.wkMuted, // design-tokens-ignore(muted-note): a category group label
   fontSize: fontSize.chip,
   lineHeight: 'calc(1 / 0.75)',
   marginTop: space[2]
@@ -263,7 +263,7 @@ function factOf(model: EntityFormModel, key: string): string {
 
 /** Chrome's paint: the dropdown mixes kinds, so its band is ink. */
 const INK_PAINT: Paint = {
-  background: 'var(--color-ink)',
+  background: 'var(--color-stamp)',
   color: 'var(--color-paper)',
   grain: 'paper',
   ink: true

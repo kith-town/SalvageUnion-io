@@ -1,7 +1,7 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { color } from '../../../design/tokens'
+import { themed } from '../../../design/tokens'
 import { EmptyState } from '../../containers/EmptyState'
 import { Badge } from '../Badge'
 import { Button } from '../Button'
@@ -175,7 +175,7 @@ describe('EmptyState', () => {
     )
     const root = rootEl(container)
     expect(root.style.borderStyle).toBe('dashed')
-    expect(root.style.borderColor).toBe('rgb(167, 180, 189)')
+    expect(root.style.borderColor).toBe(themed.wkFaint)
     expect(root.style.textAlign).toBe('center')
     expect(screen.getByText('No pilots yet')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Create' })).toBeTruthy()
@@ -183,7 +183,7 @@ describe('EmptyState', () => {
 
   test('the quiet message is muted, or takes the ground ink with bodyInk="inherit"', () => {
     render(<EmptyState variant="quiet" body="Muted" />)
-    expect(screen.getByText('Muted').style.color).toBe(color.wkMuted)
+    expect(screen.getByText('Muted').style.color).toBe(themed.wkMuted)
     render(<EmptyState variant="quiet" body="On the card" bodyInk="inherit" />)
     expect(screen.getByText('On the card').style.color).toBe('currentcolor')
   })
@@ -215,7 +215,7 @@ describe('Slab', () => {
 
   test('the count is muted, or takes the ground ink with countInk="inherit"', () => {
     inStamp(<Slab label="Classes" count="Choose 1" />)
-    expect(screen.getByText('Choose 1').style.color).toBe(color.wkMuted)
+    expect(screen.getByText('Choose 1').style.color).toBe(themed.wkMuted)
     inStamp(<Slab label="Types" count="Pick one" countInk="inherit" />)
     expect(screen.getByText('Pick one').style.color).toBe('currentcolor')
   })
@@ -239,7 +239,7 @@ describe('Slab', () => {
       />
     )
     expect(container.querySelector('.su-stat-cell--critical')).not.toBeNull()
-    expect(screen.getByText('as printed').style.color).toBe(color.wkMuted)
+    expect(screen.getByText('as printed').style.color).toBe(themed.wkMuted)
   })
 })
 

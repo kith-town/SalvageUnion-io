@@ -15,8 +15,8 @@ import { faceCrop } from '../../lib/photos/faceCrop'
 import { tokens } from '../index'
 
 const FRAME = {
-  backgroundColor: tokens.color.paper,
-  border: `${tokens.borderWidth.hairline} solid ${tokens.color.ink}`,
+  backgroundColor: tokens.themed.surface,
+  border: `${tokens.borderWidth.hairline} solid ${tokens.themed.ink}`,
   boxSizing: 'border-box',
   height: tokens.space[40],
   overflow: 'hidden',

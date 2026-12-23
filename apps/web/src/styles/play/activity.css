@@ -9,7 +9,7 @@
  */
 
 .su-activity-shell {
-  background: var(--color-paper);
+  background: var(--color-surface);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -40,7 +40,7 @@
 
 .su-activity-face {
   align-items: center;
-  background: var(--color-ink);
+  background: var(--color-stamp);
   box-shadow: 0 0 0 2px var(--color-ink-deep);
   clip-path: circle(50%);
   display: flex;

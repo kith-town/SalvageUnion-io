@@ -53,7 +53,7 @@ describe('TitledBox', () => {
       ink
         .querySelector<HTMLElement>('.su-entity-compact__frame')
         ?.style.getPropertyValue('--su-compact-frame')
-    ).toBe('var(--color-ink)')
+    ).toBe('var(--color-stamp)')
     const bare = render(<TitledBox title="Alone" tone="mech" />).container
     expect(
       bare

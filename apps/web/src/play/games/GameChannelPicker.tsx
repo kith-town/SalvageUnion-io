@@ -23,7 +23,7 @@ const ROW = {
   gap: tokens.space[8]
 } satisfies CSSProperties
 
-const NOTE = { color: tokens.color.ink75, margin: 0 } satisfies CSSProperties
+const NOTE = { color: tokens.themed.ink75, margin: 0 } satisfies CSSProperties
 
 type Places = GameCallResult<'channelBindings.places'>
 

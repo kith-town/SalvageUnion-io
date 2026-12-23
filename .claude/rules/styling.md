@@ -15,6 +15,8 @@ prefixes, rust allowlist and entry; its messages say the fix.
   stylesheet, `@import`ing `styles/partials/` in cascade order. Play's
   `.su-play-*` rules live in `apps/web/src/styles/play/`; any
   other app- or page-only rule lives in that half's stylesheets.
+- **Two looks:** theme.css's dark block and `darkColor` (parity-tested) change the grounds and their ink. In an inline
+  style a colour the dark look changes is `themed.ink`, never the literal `color.ink`.
 - **One spelling each:** static → `const NAME = { … } satisfies CSSProperties`
   at module scope (never `const NAME: CSSProperties =`); varies by instance → an
   inline literal of only the varying values spreading the static one, or a

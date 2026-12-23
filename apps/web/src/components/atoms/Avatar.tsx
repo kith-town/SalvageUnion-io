@@ -66,7 +66,7 @@ export function Avatar({ src, name, size = 28 }: AvatarProps) {
     borderStyle: 'solid',
     borderWidth: borderWidth.hairline,
     boxSizing: 'border-box',
-    color: color.ink,
+    color: color.toneInk,
     display: 'inline-flex',
     flexShrink: 0,
     fontFamily: font.cond,

@@ -18,7 +18,7 @@ import { usePickerHistory } from './usePickerHistory'
 // ---------------------------------------------------------------------------
 
 const PICKER_BODY = {
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.themed.surface,
   padding: tokens.space[20]
 } satisfies CSSProperties
 

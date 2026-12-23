@@ -26,7 +26,7 @@ import { tokens } from '../index'
 
 const DOT = {
   backgroundColor: tokens.color.statusWarn,
-  border: `${tokens.borderWidth.chrome} solid ${tokens.color.ink}`,
+  border: `${tokens.borderWidth.chrome} solid ${tokens.themed.ink}`,
   borderRadius: tokens.radius.badge,
   height: tokens.space[12],
   pointerEvents: 'none',

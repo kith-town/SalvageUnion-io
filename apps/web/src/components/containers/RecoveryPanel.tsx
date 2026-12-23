@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { color, font, fontSize, space } from '../../design/tokens'
+import { font, fontSize, space, themed } from '../../design/tokens'
 import { Button } from '../atoms/Button'
 import { TitledBox } from './TitledBox'
 
@@ -42,7 +42,7 @@ const MESSAGE = {
   fontFamily: font.body,
   fontSize: fontSize.body,
   lineHeight: '20px',
-  color: color.wkMuted
+  color: themed.wkMuted
 } satisfies CSSProperties
 
 /**

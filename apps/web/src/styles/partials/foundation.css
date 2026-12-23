@@ -11,7 +11,7 @@
      composite derived FROM them. Every ring rung reads it; none repeats the
      literal, so they cannot drift apart. Ink, not rust: rust means "do
      something" and is painted only by Button and InlineRef (ruleset §3.1). */
-  --focus-ring-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-ink);
+  --focus-ring-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-tone-ink);
 }
 
 /* ══ Base ═══════════════════════════════════════════════════════════════════
@@ -90,7 +90,7 @@ button {
   top: 0;
   z-index: var(--z-skip);
   padding: var(--space-8) var(--space-16);
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--text-lede);
   border: var(--bw-entity) solid var(--color-ink);
@@ -138,7 +138,7 @@ html {
 }
 
 body {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-lede);
@@ -170,7 +170,7 @@ figcaption {
    site's. */
 ::selection {
   background-color: var(--color-caution);
-  color: var(--color-ink);
+  color: var(--color-tone-ink);
 }
 
 /* ══ The stateful half ══════════════════════════════════════════════════════

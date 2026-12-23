@@ -1,6 +1,6 @@
 import type { CSSProperties, ElementType, ReactNode, Ref } from 'react'
 import { isValidElement } from 'react'
-import { borderWidth, color, font, fontSize, space, weight } from '../../design/tokens'
+import { borderWidth, font, fontSize, space, themed, weight } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import type { ChipSet } from '../entity'
 import { Chips } from '../entity'
@@ -115,7 +115,7 @@ const ROW = {
 const ROW_FLUSH = { ...ROW, marginBottom: 0 } satisfies CSSProperties
 
 const COUNT = {
-  color: color.wkMuted,
+  color: themed.wkMuted,
   flexShrink: 0,
   fontFamily: font.body,
   fontSize: fontSize.chip,
@@ -177,7 +177,7 @@ const LABEL_MINI = {
 const ROW_MINI = { ...ROW_FLUSH, gap: space[6] } satisfies CSSProperties
 
 const RULE = {
-  borderTopColor: color.ink50,
+  borderTopColor: themed.ink50,
   borderTopStyle: 'solid',
   borderTopWidth: borderWidth.hairline,
   flex: '1 1 0%',

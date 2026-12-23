@@ -1,7 +1,16 @@
 import type { LucideIcon } from 'lucide-react'
 import { Info, TriangleAlert } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { borderWidth, color, font, fontSize, iconSize, radius, space } from '../../design/tokens'
+import {
+  borderWidth,
+  color,
+  font,
+  fontSize,
+  iconSize,
+  radius,
+  space,
+  themed
+} from '../../design/tokens'
 
 type BannerSeverity = 'info' | 'warn'
 
@@ -25,14 +34,14 @@ type BannerProps = {
  * these are advisory strips, never the rust action colour.
  */
 const SEVERITY_PILL: Record<BannerSeverity, CSSProperties> = {
-  info: { borderColor: color.wkLine, backgroundColor: color.wkBg, color: color.ink },
-  warn: { borderColor: color.statusWarn, backgroundColor: color.caution25, color: color.ink }
+  info: { borderColor: color.wkLine, backgroundColor: themed.wkBg, color: themed.ink },
+  warn: { borderColor: color.statusWarn, backgroundColor: color.caution25, color: themed.ink }
 }
 
 const ROOT = {
   fontFamily: font.body,
   fontSize: fontSize.caption,
-  color: color.ink
+  color: themed.ink
 } satisfies CSSProperties
 
 const LIST = { display: 'flex', flexDirection: 'column', gap: space[6] } satisfies CSSProperties

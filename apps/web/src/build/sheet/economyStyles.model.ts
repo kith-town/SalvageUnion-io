@@ -11,7 +11,7 @@ export const TEXT = {
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   lineHeight: 1.25 / 0.875,
-  color: tokens.color.ink
+  color: tokens.themed.ink
 } satisfies CSSProperties
 
 export const TEXT_TIGHT = { ...TEXT, margin: 0 } satisfies CSSProperties
@@ -52,8 +52,8 @@ export const BODY = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[16],
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.themed.surface,
   padding: tokens.space[20]
 } satisfies CSSProperties
 
-export const MUTED = { ...TEXT, color: tokens.color.wkMuted } satisfies CSSProperties
+export const MUTED = { ...TEXT, color: tokens.themed.wkMuted } satisfies CSSProperties

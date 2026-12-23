@@ -110,6 +110,11 @@ type AppBarProps = {
    * Desktop only: the `mobile` slot carries whatever the app wants below `lg`.
    */
   actions?: ReactNode
+  /**
+   * The light and dark button (`ThemeButton`): between the search and the
+   * account on a desktop, first in the phone cluster.
+   */
+  theme?: ReactNode
   /** Mobile cluster (search trigger + hamburger drawer), shown below `lg`. */
   mobile?: ReactNode
   breadcrumbs?: BreadcrumbItem[]
@@ -151,6 +156,7 @@ export function AppBar({
   search,
   buyHref,
   actions,
+  theme,
   mobile,
   breadcrumbs,
   noCurrent = false,
@@ -269,11 +275,17 @@ export function AppBar({
               {DOC_PAGES.howToUse.label}
             </a>
             {search && <div className="su-union-bar__search">{search}</div>}
+            {theme}
             {actions && <div className="su-union-bar__actions">{actions}</div>}
           </div>
 
           {/* Mobile: search trigger + hamburger, below `lg`. */}
-          {mobile && <div className="su-union-bar__mobile">{mobile}</div>}
+          {mobile && (
+            <div className="su-union-bar__mobile">
+              {theme}
+              {mobile}
+            </div>
+          )}
         </div>
         {/* The area's own contents, one row under the
             bar from `lg`. Not ADR-066's second nav (which repeated the tabs):

@@ -1,7 +1,8 @@
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 import type { Provenance } from 'salvageunion-reference'
 import { citeLine, provenancePrintings } from 'salvageunion-reference'
-import { color, fontSize, space, weight } from '../../../design/tokens'
+import { BAND_FOREGROUND } from '../../../design/contrast'
+import { fontSize, space, themed, weight } from '../../../design/tokens'
 import { bookHrefs } from '../../../lib/bookHref'
 import { cn } from '../../../lib/cn'
 import type { Size } from '../../../styles/sizing'
@@ -155,7 +156,7 @@ export function EntityCardIdentityFooter({
       style={{
         // No ink rule over a card's foot, a user-made one's too.
         background: band?.bandColor,
-        color: onBand ? `var(--color-${band?.onBand})` : color.ink2,
+        color: onBand ? BAND_FOREGROUND[band.onBand] : themed.ink2,
         alignItems: 'baseline',
         display: 'flex',
         // Reversed, the first line (the meta) is the lower one.

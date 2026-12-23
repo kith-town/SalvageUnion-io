@@ -25,6 +25,7 @@ import { routeTree } from './routeTree.gen'
 import { watchInstall } from './runtime/installPrompt'
 import { trackScrollbarWidth } from './runtime/scrollbarWidth'
 import { saySignInNotice } from './runtime/signInNotice'
+import { themeKit } from './runtime/themeKit'
 
 // Discord's launch of the Activity (`worker/activityLaunch.ts`): the app runs
 // as the Activity (`activity/`), on a router that keeps its place in memory,
@@ -167,6 +168,9 @@ if (activityLaunch === null && document.documentElement.hasAttribute(SIGNED_OUT_
 } else {
   renderApp(rootEl)
 }
+
+// The Union bar's light and dark button.
+void themeKit()
 
 // The one service-worker registration (lib/sw/register.ts). A new worker
 // installs and then waits while an app tab is open, rather than taking over

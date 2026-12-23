@@ -47,7 +47,7 @@ import { CrawlerIdentityStep } from './CrawlerIdentityStep'
 import { CrawlerReviewStep } from './CrawlerReviewStep'
 
 /** The RuleBrief's muted aside (the saved pilot/mech count). */
-const MUTED = { color: tokens.color.wkMuted } satisfies CSSProperties
+const MUTED = { color: tokens.themed.wkMuted } satisfies CSSProperties
 
 /**
  * The wizard's four steps, each one a decision. The book's six (pp.212–213)

@@ -23,11 +23,11 @@ import { HUB_BODY } from './hubStyles.model'
  * it be, and no timer that would make waiting cost the player anything.
  */
 
-const { color, space, weight } = tokens
+const { space, themed, weight } = tokens
 
 const HEAD = { display: 'block', fontWeight: weight.bold } satisfies CSSProperties
 
-const REASON = { display: 'block', color: color.wkMuted } satisfies CSSProperties
+const REASON = { display: 'block', color: themed.wkMuted } satisfies CSSProperties
 
 const ACTIONS = { display: 'flex', gap: space[6] } satisfies CSSProperties
 

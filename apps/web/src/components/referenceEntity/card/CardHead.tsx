@@ -61,7 +61,7 @@ export function CardHead({
       kind={kind}
       titleAs={titleAs}
       paint={{
-        background: bandColor ?? 'var(--color-paper)',
+        background: bandColor ?? 'var(--color-surface)',
         color: titleColor ?? 'var(--color-ink)',
         ink: fill === 'ink',
         ...(grain ? { grain } : {})

@@ -164,7 +164,7 @@ const railTabStyle = {
  *  from sm. Its lg pull-left is `.su-wiz-rail-tab--active`. */
 const railTabActiveStyle = {
   ...railTabStyle,
-  backgroundColor: tokens.color.ink,
+  backgroundColor: tokens.themed.stamp,
   boxShadow: '0 0 0 4px var(--tone)',
   color: tokens.color.paper,
   lineHeight: 1
@@ -172,15 +172,15 @@ const railTabActiveStyle = {
 
 const railTabDoneStyle = {
   ...railTabStyle,
-  backgroundColor: tokens.color.ink,
+  backgroundColor: tokens.themed.stamp,
   color: tokens.color.pilot
 } satisfies CSSProperties
 
 const railTabFutureStyle = {
   ...railTabStyle,
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.themed.surface,
   boxShadow: 'inset 0 0 0 2.5px var(--color-ink)',
-  color: tokens.color.ink
+  color: tokens.themed.ink
 } satisfies CSSProperties
 
 /**
@@ -188,7 +188,7 @@ const railTabFutureStyle = {
  * its line height, and that is the rendered look. Don't add one.
  */
 const railLabelStyle = {
-  color: tokens.color.ink
+  color: tokens.themed.ink
 } satisfies CSSProperties
 const railLabelCaps = capsLabel({ tracking: 'snug' })
 
@@ -253,12 +253,12 @@ function RailStep({
 }
 
 /** The phone's step line over the notch track: `STEP 2 OF 9 · CLASS & ABILITY`. */
-const railLineStyle = { color: tokens.color.ink, margin: 0 } satisfies CSSProperties
+const railLineStyle = { color: tokens.themed.ink, margin: 0 } satisfies CSSProperties
 const railLineCaps = capsLabel({ size: 'caption', tracking: 'snug' })
 
 /** Shown from lg (`.su-wiz-rail-pipe`). */
 const pipeStyle = {
-  backgroundColor: tokens.color.ink,
+  backgroundColor: tokens.themed.stamp,
   // The pipe is a drawn shape, not a frame (ruleset §4.4's 3px is for frames).
   borderTopLeftRadius: '0.75rem', // design-tokens-ignore(raw-radius): the rail pipe's drawn end
   borderTopRightRadius: '0.75rem', // design-tokens-ignore(raw-radius): the rail pipe's drawn end
@@ -271,7 +271,7 @@ const pipeStyle = {
 
 /** Shown from lg (`.su-wiz-rail-stub`). */
 const pipeStubStyle = {
-  backgroundColor: tokens.color.ink,
+  backgroundColor: tokens.themed.stamp,
   borderBottomLeftRadius: '0.5rem', // design-tokens-ignore(raw-radius): the rail pipe's drawn end
   borderBottomRightRadius: '0.5rem', // design-tokens-ignore(raw-radius): the rail pipe's drawn end
   bottom: tokens.space[12],

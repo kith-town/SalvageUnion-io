@@ -30,7 +30,7 @@ const PANEL = {
 } satisfies CSSProperties
 
 const CREDIT = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.lede,
   margin: 0
