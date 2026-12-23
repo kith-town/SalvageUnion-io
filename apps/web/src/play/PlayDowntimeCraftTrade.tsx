@@ -30,6 +30,7 @@ import { useState } from 'react'
 import { CrawlerEconomyControl } from '../build/sheet/CrawlerEconomyControl'
 import { Button, capsLabel, Mention, SearchField, Stat, toast } from '../components/index'
 import { mountTakenBack } from '../lib/cargo/mountsBack'
+import { rollDie } from '../lib/dice'
 import { bayGate } from '../lib/rules/crawlerEconomy'
 import { performTradingRoll, TRADING_AVAILABILITY_LABEL } from '../lib/rules/tradingBay'
 import { askWrite, runWrite } from '../lib/runWrite'
@@ -418,13 +419,9 @@ function TradingBay({ crawler, store, rollFor, canWrite }: TradeProps) {
         label: result.rerolled ? `${libRulesCopy('tradeRerolled')} ${label}` : label,
         tl: result.sourceTl
       },
-      // What is for sale is picked at random at the rolled Tech Level (p.223).
-      offers: tradeOffers(
-        result.availability,
-        result.sourceTl,
-        n => Math.ceil(Math.random() * n),
-        typeRef
-      ),
+      // What is for sale is picked at random at the rolled Tech Level (p.223),
+      // on Randsum's dice like every other roll.
+      offers: tradeOffers(result.availability, result.sourceTl, rollDie, typeRef),
       bought: []
     })
   }
