@@ -1,6 +1,6 @@
 /**
- * CrewSheetBanner — a crewmate's sheet, read-only, under the caution banner
- * that says why (`SheetView`, `NpcSheetView`).
+ * CrewSheetBanner — a crewmate's sheet, read-only, with the caution banner
+ * over its name that says why (`SheetView`, `NpcSheetView`).
  *
  * Saying WHY it is read-only matters more than saying that it is: a player
  * who cannot edit a crewmate's pilot should read that as the rule of the
@@ -10,7 +10,7 @@
 import type { EntityKind } from 'game-domain/entityKinds'
 import type { ReactNode } from 'react'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import { READ_ONLY_BANNER } from './readOnlyBanner.model'
+import { BANNER_LINE, READ_ONLY_BANNER, SheetBannerContext } from './readOnlyBanner.model'
 
 const WHY: Record<EntityKind, string> = {
   pilot: buildSheetCopy('whyCrewmateSheet'),
@@ -33,18 +33,23 @@ export function CrewSheetBanner({
   children: ReactNode
 }) {
   return (
-    <div className="su-page-gutters">
-      <div
-        role="note"
-        aria-label={buildSheetCopy('readOnlyCrewSheet')}
-        // Its gutter is `.su-sheet-gutter`.
-        className="su-sheet-gutter"
-        style={READ_ONLY_BANNER}
-      >
-        {unassigned ? buildSheetCopy('readOnlyUnassignedSheet') : WHY[kind]}
-        {unassigned && assign ? <> {assign}</> : null}
-      </div>
+    <SheetBannerContext.Provider
+      value={
+        <div
+          role="note"
+          aria-label={buildSheetCopy('readOnlyCrewSheet')}
+          // Its gutter is `.su-sheet-gutter`.
+          className="su-sheet-gutter"
+          style={READ_ONLY_BANNER}
+        >
+          <div style={BANNER_LINE}>
+            <span>{unassigned ? buildSheetCopy('readOnlyUnassignedSheet') : WHY[kind]}</span>
+            {unassigned && assign}
+          </div>
+        </div>
+      }
+    >
       {children}
-    </div>
+    </SheetBannerContext.Provider>
   )
 }

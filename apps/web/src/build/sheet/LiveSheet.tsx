@@ -205,6 +205,8 @@ type LiveSheetProps = {
   quoted?: boolean
   /** Its pages, Sheet · Story · Log, right of the name: a unit whose dash draws each one. */
   pages?: boolean
+  /** The Party page, for a unit in a Game: its tab shows only where there is one. */
+  party?: ReactNode
 }
 
 /** As tall as its content; `#root`'s column keeps the foot on the window's edge. */
@@ -239,7 +241,8 @@ export function LiveSheet({
   out,
   userMade,
   quoted = false,
-  pages = false
+  pages = false,
+  party
 }: LiveSheetProps) {
   // The shared sheet layout (kithtown's st-sheet): the band, the strip as its
   // stats row (drawn there by `Strip`, a portal), the sticky bar and the body.
@@ -248,10 +251,12 @@ export function LiveSheet({
   const [stats, setStats] = useState<HTMLElement | null>(null)
   // The one sticky bar, at every width: the name and the vitals in brief.
   const condensed = useCompact(sheet)
-  // Sheet · Story · Log; Log only where the viewer may write (`Sheet` gives it).
+  // Sheet · Story · Log, and Party in a Game; Log only where the viewer may write (`Sheet` gives it).
   const log = useContext(SheetLogContext)
   const { tab: asked, path } = useSheetTabFromAddress()
-  const tabs = SHEET_TABS.filter(tab => tab !== 'log' || log !== null)
+  const tabs = SHEET_TABS.filter(
+    tab => (tab !== 'log' || log !== null) && (tab !== 'party' || party !== undefined)
+  )
   const embed = useSheetEmbed()
   const ownsPage = useContext(SheetOwnsPage)
   // Its pages: on a unit's own page each is an address; inside Play's (the
@@ -388,6 +393,9 @@ export function LiveSheet({
         </section>,
 
         <div slot="head" className="su-sheet-head su-page-gutters">
+          {/* A sheet the reader cannot change says so first: a strip on the band's
+              top edge, over the name, at every width. */}
+          {banner && <div className="su-sheet-lead">{banner}</div>}
           <ChapterBand
             tone={BAND_TONE[variant]}
             // Written in place, the heading still goes by the name.
@@ -542,11 +550,9 @@ export function LiveSheet({
           </ChapterBand>
         </div>,
 
-        // A public sheet's read-only banner, under the band at every width (r7 G1),
-        // then the strip, which `Strip` draws here, and the tabs on the section
-        // under it. Inside Play the cockpit owns the address: they swap in place.
+        // The strip, which `Strip` draws here, and the tabs on the section under
+        // it. Inside Play the cockpit owns the address: they swap in place.
         <div slot="stats" className="su-sheet-stats">
-          {banner}
           <div ref={setStats} className="su-sheet-stats__strip" />
           {pages && <SheetPages {...tabNav} />}
         </div>,
@@ -570,9 +576,10 @@ export function LiveSheet({
                   <SheetTabContext.Provider value={shown}>
                     <SheetTabGoContext.Provider value={pages ? tabNav : null}>
                       {/* Once the stats row is there, so the strip mounts in it once. */}
-                      {/* On Log the body draws its strip alone, and the log goes under it. */}
+                      {/* On Log and Party the body draws its strip alone, and the page goes under it. */}
                       {stats && renderBody()}
                       {stats && shown === 'log' && log}
+                      {stats && shown === 'party' && party}
                     </SheetTabGoContext.Provider>
                   </SheetTabContext.Provider>
                 </StripSlot.Provider>

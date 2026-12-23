@@ -20,9 +20,19 @@ export const READ_ONLY_BANNER = {
   paddingBlock: tokens.space[8]
 } satisfies CSSProperties
 
+/** Its one row: what it says, and what the reader can do about it at the far end. */
+export const BANNER_LINE = {
+  alignItems: 'center',
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: `${tokens.space[8]} ${tokens.space[16]}`,
+  justifyContent: 'space-between'
+} satisfies CSSProperties
+
 /**
- * A public sheet's read-only banner (r7 G1), drawn by `LiveSheet` under its
- * chapter band in the page flow at every width: above it, the desktop band,
- * which runs up behind the area rail, covered the banner and took its clicks.
+ * A read-only sheet's banner (a crewmate's, a public one), drawn by `LiveSheet`
+ * over its chapter band at every width. The desktop band runs up behind the
+ * area rail, so under a banner it stays in the flow (`.su-sheet-lead`):
+ * otherwise it covers the banner and takes its clicks.
  */
 export const SheetBannerContext = createContext<ReactNode>(null)

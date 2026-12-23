@@ -9,7 +9,7 @@
  * live as they play. Nothing is adopted into the entity store (ADR-037).
  *
  * The overlay is level 0 (play.md §12); the note is an unlabelled Callout,
- * under the sheet's band (the shared sheet layout's read-only note).
+ * over the sheet's name (the shared sheet layout's read-only note).
  */
 
 import { useMemo } from 'react'
@@ -60,7 +60,7 @@ function CrewSheetBody({ gameId, pilotId }: { gameId: string; pilotId: string })
     // Laid out for the dialog, not the window (`styles/play/sheet.css`).
     <div className="su-play-sheet">
       {/* Inside Play's page: its pages swap in place, Play's address untouched;
-          the note sits under the band, where a read-only sheet says so. */}
+          the note sits over the name, where a read-only sheet says so. */}
       <SheetOwnsPage.Provider value={false}>
         <SheetBannerContext.Provider
           value={

@@ -2,7 +2,7 @@
  * A pilot's Party in a Game: everyone else at the table, each as their pilot
  * and the Mech or Mechs they bring. The one thing a pilot's sheet in a Game
  * has that the same sheet outside one does not: the layout is otherwise the
- * same sheet (R11), the Party one more section in its side column.
+ * same sheet (R11), the Party one more tab.
  *
  * Pure over the Game's listing (`useGameListing`): every owned pilot but the
  * sheet's own, each with the mech assigned to carry it (`mech-to-pilot`)

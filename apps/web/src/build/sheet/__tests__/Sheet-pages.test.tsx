@@ -14,7 +14,7 @@ import {
   makeSingleUnitStore,
   makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
-import { installServerMocks } from '../../../components/__tests__/serverMock'
+import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 
 // Module scope, before the imports below — see `serverMock.ts`.
 const serverMocks = await installServerMocks()
@@ -94,6 +94,42 @@ describe('the sheet pages', () => {
     at('')
     showPilot(true)
     expect(pages().queryByRole('link', { name: 'Log' })).toBeNull()
+  })
+
+  test('a pilot in a Campaign has one more tab, the Party, last; the Sheet is the same without it', () => {
+    const show = (gameId?: string) =>
+      render(
+        <Sheet
+          kind="pilot"
+          id={pilot.id}
+          entityStore={makeEntityLookupMock([gameId ? { ...pilot, gameId } : pilot])}
+          softLinkStore={makeSoftLinkStoreMock([])}
+          readOnly
+        />
+      )
+    const tabs = () =>
+      pages()
+        .getAllByRole('link')
+        .map(link => link.textContent)
+    at('')
+    const alone = show()
+    expect(tabs()).toEqual(['Sheet', 'Story'])
+    const body = alone.container.querySelector('.su-sheet-live-body')?.textContent
+    alone.unmount()
+    setQueryAnswers({ 'games.listing': undefined })
+    const crewed = show('game-1')
+    expect(tabs()).toEqual(['Sheet', 'Story', 'Party'])
+    expect(crewed.container.querySelector('.su-sheet-live-body')?.textContent).toBe(body)
+    crewed.unmount()
+    at('?tab=party')
+    show('game-1')
+    expect(pages().getByRole('link', { name: 'Party' }).getAttribute('aria-current')).toBe('page')
+  })
+
+  test('the Party’s address on a pilot in no Campaign is the Sheet', () => {
+    at('?tab=party')
+    showPilot()
+    expect(pages().getByRole('link', { name: 'Sheet' }).getAttribute('aria-current')).toBe('page')
   })
 
   test('the Story page shows what was written in full', () => {

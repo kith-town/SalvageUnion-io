@@ -105,12 +105,13 @@ describe('a public sheet’s assignments', () => {
     expect(screen.queryByRole('button', { name: 'Sign in to build with this' })).toBeNull()
   })
 
-  test('its banner stands under the chapter band, in the page flow (r7 G1)', () => {
+  test('its banner stands over the name, inside the sheet', () => {
     render(<PublicSheet appId="p1" answer={answer()} />)
     const note = screen.getByRole('note', { name: 'Read-only sheet' })
     const title = screen.getByRole('heading', { level: 1 })
-    // On a desktop the band runs up behind the area rail: a banner above it was covered.
-    expect(title.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // `.su-sheet-lead` keeps the desktop band from running up behind the rail over it.
+    expect(note.closest('.su-sheet-lead')).not.toBeNull()
+    expect(note.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(note.closest('main')).not.toBeNull()
   })
 

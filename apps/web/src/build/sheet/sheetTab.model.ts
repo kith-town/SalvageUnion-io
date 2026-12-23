@@ -2,20 +2,23 @@
  * A Live Sheet's pages (the shared sheet layout's tabs, on the section they switch):
  * Sheet, Story and Log, each a real address, `?tab=story`. The Sheet page is
  * the dashboard; Story is the unit's words (its strip keeps its short lines
- * too); Log is the Change Log, for a sheet the viewer may write.
+ * too); Log is the Change Log, for a sheet the viewer may write. A pilot in a
+ * Game has one more, the Party: all a Game adds to the sheet, so it is the
+ * same sheet in a Game and out of one.
  */
 
 import { useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { createContext, useContext, useEffect, useState } from 'react'
 
-export type SheetTab = 'sheet' | 'story' | 'log'
+export type SheetTab = 'sheet' | 'story' | 'log' | 'party'
 
-export const SHEET_TABS: readonly SheetTab[] = ['sheet', 'story', 'log']
+/** In order, the Party last: joining a Game moves no other tab. */
+export const SHEET_TABS: readonly SheetTab[] = ['sheet', 'story', 'log', 'party']
 
 /** A raw `?tab=` as a page, the Sheet for anything else. */
 function sheetTab(raw: unknown): SheetTab {
-  return raw === 'story' || raw === 'log' ? raw : 'sheet'
+  return raw === 'story' || raw === 'log' || raw === 'party' ? raw : 'sheet'
 }
 
 /**

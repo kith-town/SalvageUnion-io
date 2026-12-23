@@ -451,7 +451,7 @@ export function PilotDash({
           ) : undefined
         }
       />
-      {tab === 'log' ? null : tab === 'story' ? (
+      {tab === 'log' || tab === 'party' ? null : tab === 'story' ? (
         <DashStory
           picture={
             edit ? (
