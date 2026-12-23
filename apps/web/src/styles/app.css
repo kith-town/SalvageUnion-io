@@ -42,6 +42,14 @@ body {
   flex: 1 0 auto;
 }
 
+/* The foot waits with a page that is still coming in (`Together`, a route's
+   wait, a sheet's skeleton): under a half-empty page it stood high, then fell
+   as the page filled. Its room is kept; a wait past 4s shows it. */
+body:has(#main-content [data-held]) .su-footer,
+body:has(#main-content > main[aria-busy='true']) .su-footer {
+  animation: su-comes 0s 4s both; /* design-tokens-ignore(raw-duration, raw-easing): a wait, not a motion */
+}
+
 /* The workshop ground across the whole window: each route's <main> is
    width-capped and centred, so the body paints the rest. The face is the
    package's (foundation.css). */

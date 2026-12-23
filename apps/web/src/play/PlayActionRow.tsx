@@ -36,6 +36,7 @@
 
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { EntityModel } from 'salvageunion-reference'
 import { Button, Content, Entity, Stat, TokenChips, TraitProse } from '../components/index'
 import { isReadOnlyAction } from '../lib/rules/actionList'
@@ -43,6 +44,7 @@ import { actionRow } from '../lib/rules/actionRow'
 import { atomsCopy } from '../messages/components-atoms'
 import { playCopy } from '../messages/play'
 import type { ResolveModel } from './actionsDeck.model'
+import { afterKit } from './afterKit.model'
 import { focusActionRow } from './focusActionRow.model'
 import { beatTrack } from './moment.model'
 import { PlayMoment } from './PlayMoment'
@@ -97,7 +99,15 @@ function RowEffect({ text, name }: { text: string; name: string }) {
   // Measured after every render: the text, and the width it wraps in, decide.
   useLayoutEffect(() => {
     const p = box.current?.firstElementChild
-    setCut(p instanceof HTMLElement && p.scrollHeight > p.clientHeight + 1)
+    if (!(p instanceof HTMLElement)) return
+    const isCut = () => p.scrollHeight > p.clientHeight + 1
+    // In a pane the kit has not laid out yet it has no height: measured once it
+    // has, still ahead of the paint, so no More arrives under a drawn list.
+    if (p.clientHeight === 0 && p.closest('st-live') !== null) {
+      afterKit(p, () => {
+        if (isCut()) queueMicrotask(() => flushSync(() => setCut(true)))
+      })
+    } else setCut(isCut())
   })
   return (
     <div ref={box} className="su-play-act__effect-box" data-full={full || undefined}>

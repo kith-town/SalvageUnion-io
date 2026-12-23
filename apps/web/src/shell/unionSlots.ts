@@ -9,6 +9,9 @@ export const UNION_SLOTS = ['search', 'actions', 'mobile'] as const
 
 export type UnionSlot = (typeof UNION_SLOTS)[number]
 
+/** Marks what stands in a slot until the app fills it. */
+export const SLOT_HOLD_ATTRIBUTE = 'data-slot-hold'
+
 /** The selector for one slot. */
 export const slotSelector = (slot: UnionSlot): string => `[data-union-slot="${slot}"]`
 

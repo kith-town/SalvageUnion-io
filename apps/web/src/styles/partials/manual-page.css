@@ -175,7 +175,7 @@
   font-size: var(--text-lede);
   font-style: italic;
   line-height: 1.5;
-  max-width: 66ch;
+  max-width: 39.6em; /* 66ch in Barlow; `ch` would follow the stand-in too */
 }
 
 /* ── The chassis ability in the side column ─────── */

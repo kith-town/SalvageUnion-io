@@ -181,18 +181,14 @@ st-state.su-state::part(actions) {
 
 /* The chapters wait for the guesses above them, so they are drawn once, where
    they stay; after four seconds, or with no script, they are drawn anyway. */
-.su-not-found__chapters {
-  transition: none;
-}
-
 @media (scripting: enabled) {
   .su-not-found__body:has([data-guesses-pending], [data-island='DidYouMeanIsland'][data-standin])
-    .su-not-found__chapters {
-    transition: visibility 0s linear 4s; /* design-tokens-ignore(raw-duration, raw-easing): a wait, not a motion */
-
-    @starting-style {
-      visibility: hidden;
-    }
+    .su-not-found__chapters,
+  /* And the foot under them, which the guesses push off the screen. */
+  body:has(
+    .su-not-found__body :is([data-guesses-pending], [data-island='DidYouMeanIsland'][data-standin])
+  ) .su-footer {
+    animation: su-comes 0s 4s both; /* design-tokens-ignore(raw-duration, raw-easing): a wait, not a motion */
   }
 }
 

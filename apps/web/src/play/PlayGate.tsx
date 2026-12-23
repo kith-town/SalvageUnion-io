@@ -45,6 +45,7 @@ import { useSync } from '../replica/syncContext'
 import { useUnits } from '../replica/units'
 import { PlayCockpit } from './PlayCockpit'
 import { PlayRefusal } from './PlayRefusal'
+import { useSettled } from './useSettled'
 
 /**
  * The signed-out trial of a book pilot (r6 F1): the owner's ruling, on. False
@@ -85,6 +86,9 @@ export function PlayGate({ id }: { id: string }) {
   return <SignedInPlayGate id={id} offline={status === 'offline'} />
 }
 
+/** How long a pilot the server says is yours has to reach this browser. */
+const COMING_MS = 10_000
+
 function SignedInPlayGate({ id, offline }: { id: string; offline: boolean }) {
   const storeState = useUnits()
   const navigate = useNavigate()
@@ -109,6 +113,21 @@ function SignedInPlayGate({ id, offline }: { id: string; offline: boolean }) {
   if (pilot !== null && game) playing.current = { id, game: game.name }
   const removedFrom = playing.current?.id === id ? playing.current.game : null
 
+  // Not held here yet: on a new device it comes with your room, after the
+  // session. "Not found" is the server's to say, or two seconds' silence.
+  const unheld = pilot === null && mech === null
+  const asks = unheld && !offline
+  const asPilot = useGamesQuery('entities.locate', asks ? { kind: 'pilot', id } : 'skip')
+  // An old link's id is a mech's.
+  const asMech = useGamesQuery(
+    'entities.locate',
+    asks && asPilot === null ? { kind: 'mech', id } : 'skip'
+  )
+  const yours = asPilot?.mayEdit === true || asMech?.mayEdit === true
+  const answered = useSettled(!asks || asMech === null, `${id} ${asks}`)
+  // The server holds it: it is on its way, and given longer.
+  const given = useSettled(!yours, `${id} ${yours}`, COMING_MS)
+
   useEffect(() => {
     if (flownBy !== null) {
       void navigate({ to: '/pilots/$id/play', params: { id: flownBy }, replace: true })
@@ -126,6 +145,7 @@ function SignedInPlayGate({ id, offline }: { id: string; offline: boolean }) {
     )
   }
 
+  if (asks && (!answered || !given)) return <RoutePending label={playCopy('yourSession')} />
   if (pilot === null) {
     return (
       <PlayRefusal

@@ -27,6 +27,7 @@ import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { SignInControl } from '../account/SignInControl'
+import { showsSignedOutView } from '../account/signedOutView.model'
 import { serializeContainer } from '../entityContainer/containerKey.model'
 import { confirmCopyCrew, copyCrewSearch } from './useCopyCrewOnArrival'
 
@@ -57,7 +58,8 @@ function ConnectedCopyCrew({ confirm, roster = 'starter-set' }: CopyCrewProps) {
 }
 
 /**
- * The control's room while the session settles: a Button at its Size,
+ * The control's room while the session settles: a Button at its Size, with
+ * the words the reader this browser remembers will likely get,
  * unseen and off, so it is as tall as either control wherever this sits (a band's
  * acts, a section's head). On a phone the control is a row of its own over
  * the band's title, which opening late pushed the whole page down by.
@@ -67,7 +69,11 @@ const HOLD = { visibility: 'hidden' } satisfies CSSProperties
 export function CopyCrew({ confirm, roster = 'starter-set' }: CopyCrewProps) {
   const { status } = useSync()
   if (status === 'syncing')
-    return <Button size="compact" disabled aria-hidden="true" tabIndex={-1} style={HOLD} />
+    return (
+      <Button size="compact" disabled aria-hidden="true" tabIndex={-1} style={HOLD}>
+        {buildStarterSetCopy(showsSignedOutView(status) ? 'signInToCopyTheCrew' : 'copyTheCrewTo')}
+      </Button>
+    )
   if (status === 'signedOut') {
     return (
       <SignInControl

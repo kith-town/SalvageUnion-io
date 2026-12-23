@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, useParams } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
 import { useCallback } from 'react'
 import { PublicSheetView } from '../../../build/sheet/PublicSheetView'
+import { kitSheet } from '../../../lib/kitSheet'
 import { areaTitle } from '../../../lib/pageTitle'
 import { routesCopy } from '../../../messages/routes'
 
@@ -28,6 +29,7 @@ import { routesCopy } from '../../../messages/routes'
  * tree out of the entry chunk (see `routes/__tests__/routeExports.test.ts`).
  */
 export const Route = createFileRoute('/p/$kind/$appId')({
+  loader: kitSheet,
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.build, routesCopy('sharedSheet')) }] }),
   component: PublicSheetRoute
 })

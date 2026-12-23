@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import { useAwaited, useIsHeld } from '../../replica/awaited'
 import { RoomDeclined } from '../../replica/roomSocket'
 import { lostOnTheWay } from '../../replica/sync'
 import { ACCOUNT_PATHS } from '../../rooms/routes'
@@ -130,6 +131,16 @@ function useWorkerRead<T>(path: string, enabled: boolean): T | undefined {
     entryOf(key).failures = 0
     load(key, path)
   }, [key, path])
+  const held = useIsHeld()
+  // Failed once, it is asked again, and what shows it stops waiting.
+  useAwaited(
+    useSyncExternalStore(
+      subscribe,
+      () =>
+        held && key !== null && entries.get(key)?.loaded !== true && !entries.get(key)?.failures,
+      () => false
+    )
+  )
   return value as T | undefined
 }
 

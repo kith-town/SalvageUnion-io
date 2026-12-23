@@ -122,7 +122,10 @@ beforeEach(async () => {
 
   toast.dismiss()
   resetStores()
-  setQueryAnswers({ 'games.listMine': [{ _id: 'g1', name: 'Tenacity', tableRunner: false }] })
+  setQueryAnswers({
+    'games.listing': undefined,
+    'games.listMine': [{ _id: 'g1', name: 'Tenacity', tableRunner: false }]
+  })
   // The account room's snapshot: nothing shared yet.
   serveTableState('account', { sharing: [] })
   holdSharedByLink('account', [])
@@ -276,6 +279,7 @@ describe('Crawlers', () => {
 
   test('as the table runner, the Campaign’s crawler is yours to keep; its crew’s units still are not', async () => {
     setQueryAnswers({
+      'games.listing': undefined,
       'games.listMine': [
         { _id: 'g1', name: 'Tenacity', tableRunner: false },
         { _id: 'g2', name: 'Long Haul', tableRunner: true }
@@ -478,7 +482,7 @@ describe('a unit’s ⋯ menu', () => {
   })
 
   test('Move to a Campaign… with no Campaign offers + New Campaign, never a dead end (r4 E15)', async () => {
-    setQueryAnswers({ 'games.listMine': [] })
+    setQueryAnswers({ 'games.listing': undefined, 'games.listMine': [] })
     await renderShelves()
     await choose(await openMenu('Iron Jaw'), 'Move to a Campaign…')
     const dialog = await screen.findByRole('dialog')

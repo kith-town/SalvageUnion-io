@@ -3,7 +3,7 @@ import { unionHere } from '../../lib/barLinks'
 import { markUnionRoute } from '../../worker/shellMeta'
 import { renderShell } from '../shell'
 import { renderUnionBar } from '../unionBar'
-import { slotSelector, UNION_SLOTS } from '../unionSlots'
+import { SLOT_HOLD_ATTRIBUTE, slotSelector, UNION_SLOTS } from '../unionSlots'
 
 /** The bar's markup in a document of its own. */
 function bar(): Document {
@@ -153,5 +153,20 @@ describe('the shell’s Union bar, marked for its route', () => {
     // A shell built with a page's own title keeps it.
     const starter = shell.replace(/<title>[^<]*<\/title>/, '<title>Starter Set</title>')
     expect(titleOf(markUnionRoute(starter, '/campaigns/'))).toBe('Starter Set')
+  })
+})
+
+/** The build stands a picture of each control in its slot (`astro/build/barHolds.tsx`). */
+describe('what stands in the slots until the app fills them', () => {
+  test('is out of reach, and in a box the app takes away', () => {
+    const html = renderUnionBar('build', { actions: 'Sign in' })
+    const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html')
+    const slot = doc.querySelector(slotSelector('actions'))
+    const [hold, ...rest] = Array.from(slot?.children ?? [])
+    expect(rest).toEqual([])
+    expect(hold?.hasAttribute(SLOT_HOLD_ATTRIBUTE)).toBe(true)
+    expect(hold?.hasAttribute('inert')).toBe(true)
+    expect(hold?.textContent).toBe('Sign in')
+    expect(doc.querySelector(slotSelector('search'))?.innerHTML).toBe('')
   })
 })

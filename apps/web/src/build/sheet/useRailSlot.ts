@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { widthAtLeast } from '../../design/tokens'
 
 const RAIL_QUERY = widthAtLeast('lg')
@@ -15,7 +15,8 @@ function findSlot(): HTMLElement | null {
 export function useRailSlot(): HTMLElement | null {
   const [slot, setSlot] = useState<HTMLElement | null>(null)
 
-  useEffect(() => {
+  // Before the paint: drawn in the band first, the acts pushed the page's name down a row.
+  useLayoutEffect(() => {
     const media = window.matchMedia(RAIL_QUERY)
     let frame = 0
     let tries = 0
