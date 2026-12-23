@@ -51,6 +51,7 @@ import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
+import { useRollShortcut } from '../roll/rollContext.model'
 import { AbilityMenu, GenericEntryAdder, PilotAbilityItem } from '../sheet/PilotSheetItems'
 import type { PilotPicker } from '../sheet/PilotSheetPickers'
 import type { AbilityEntry, AbilityTreeGroup, PilotSheetModel } from '../sheet/pilotSheet.model'
@@ -64,6 +65,7 @@ import { UsedChip } from '../sheet/UsedChip'
 import { unmadeChoiceChip } from '../wizard/pickColumns'
 import { Cost } from './Cost'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
+import { actionWord, gearLine, underLine } from './gearLine'
 import { itemFact } from './itemFact.model'
 import { AilmentsEditor, PilotAilments } from './PilotAilments'
 import { pilotVitalRows } from './pilotVitalRows.model'
@@ -91,22 +93,6 @@ const GEAR_COLUMNS: readonly LedgerColumn[] = [
   // A Uses count is a column, not a chip on the name (L4); Edit steps it in place.
   { key: 'uses', label: buildSheetCopy('uses'), phone: true }
 ]
-
-/** The line under an item's name: its action, and how many slots it fills unless that is one. */
-const gearLine = (action: string, slots: number): string =>
-  [
-    action,
-    slots === 1 && action !== ''
-      ? ''
-      : slots === 1
-        ? buildSheetCopy('oneSlot')
-        : buildSheetCopy('slotCount', { count: slots })
-  ]
-    .filter(Boolean)
-    .join(' · ')
-
-const actionWord = (type: string | undefined): string =>
-  type === 'DownTime' ? 'Downtime' : (type ?? '')
 
 /**
  * One tree on its track under a slab naming it, as the class page draws it
@@ -180,6 +166,7 @@ export function PilotDash({
   const tab = useSheetTab()
   const printing = usePrinting()
   const storyMore = useStoryMore()
+  const shortcut = useRollShortcut()
   const writes = live || edit
   const vitals = pilotVitalRows({ pilot, model, actions, writes, edit, learn })
   const used = pilot.usedAbilities ?? []
@@ -207,6 +194,7 @@ export function PilotDash({
         onToggleUsed={next => actions.handleAbilityUsedChange(slug, next)}
         readOnly={!edit || !!unlearned}
         full={!unlearned}
+        act={unlearned ? undefined : shortcut({ slug })}
       />
     </div>
   )
@@ -233,7 +221,9 @@ export function PilotDash({
           onSpend={actions.handleSpendAP}
           onToggleUsed={next => actions.handleAbilityUsedChange(entry.slug, next)}
         />
-      ) : undefined,
+      ) : (
+        shortcut({ slug: entry.slug })
+      ),
       cells: [action, ability.cost ? <Cost key="cost" cost={ability.cost} /> : ''],
       detail: <RowRules entity={entry.ability} />
     }
@@ -335,7 +325,10 @@ export function PilotDash({
           itemFact(entity, item, 'damage'),
           !edit && maxUses !== null ? `${usesLeft ?? maxUses}/${maxUses}` : ''
         ],
-        under: gearLine(actionWord(item?.actionType), equipmentSlotCost(entity)),
+        under: underLine(
+          gearLine(actionWord(item?.actionType), equipmentSlotCost(entity)),
+          condition === 'intact' ? shortcut({ slug }) : undefined
+        ),
         dim: condition === 'destroyed',
         detail: entity && !granted ? <RowRules entity={entity} instance={instance} /> : undefined
       }

@@ -28,7 +28,7 @@ import { holdHistory } from '../../lib/sheetHistory'
 import { inUnitTurns } from '../../lib/writeInTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { libCargoCopy } from '../../messages/lib-cargo'
-import { madeAnyInThisTab, madeInThisTab } from '../../replica/madeHere'
+import { madeAnyInThisTab, madeInThisTab, stoodBack } from '../../replica/madeHere'
 import { allSent, onOutboxFlushed, onRefusedEdits, refusedEdits } from '../../replica/outbox'
 import { sheetRedo, sheetUndo } from '../../replica/provenance'
 import { onRoomOpen, roomOrStandIn as roomOf } from '../../replica/roomSocket'
@@ -175,8 +175,7 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
   const offered = useRef<string | undefined>(undefined)
   // What Redo puts back, newest last; the sheet's next change (not ours) clears it.
   const redos = useRef<Undone[]>([])
-  // What the next Redo puts back, in words where the log has them; null with
-  // nothing to redo. The ⋯ menu offers it by name (r7 G8).
+  // What the next Redo puts back, in words where the log has them; null with none (r7 G8).
   const [redoNext, setRedoNext] = useState<{ what: string | undefined } | null>(null)
   // Undos that may not have landed: the log says whether each landed (`look`).
   const unsure = useRef(new Set<Undone>())
@@ -187,8 +186,7 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     const top = list.at(-1)
     setRedoNext(top ? { what: changeWhat(top.change) } : null)
   }
-  // Whether this tab has a change here to take back, as far as it knows: the
-  // floating Undo stands only then.
+  // Whether this tab has a change here to take back, as far as it knows (the floating Undo).
   const [standing, setStanding] = useState(false)
   const ours = useRef(false)
   // The sheet was left: a press still waiting is dropped.
@@ -222,13 +220,14 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     }
   }, [id])
 
-  /** Count an undo's parts as off their Mech, or as on it again; once each way. */
+  /** An undo landed (`off`: its parts are off their Mech), or was itself undone or refused; once each way. */
   const countOff = (undone: Undone, off: boolean): void => {
     if (counted.current.has(undone) === off) return
     if (off) counted.current.add(undone)
     else counted.current.delete(undone)
     for (const { mechId, slug, copy } of undone.off)
       (off ? mountTakenBack : mountMadeAgain)(mechId, slug, copy)
+    stoodBack(idsOf(undone.change).join(MERGED).split(MERGED), off)
   }
 
   /** `write` as this history's own, which leaves what Redo puts back standing. */
@@ -303,9 +302,9 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
    * writes whole fields. Claimed as it is pressed, not when its turn comes, so
    * a press meanwhile neither takes it back again nor picks it.
    */
-  const reverse = async (change: LogChange, did: Reversal): Promise<void> => {
+  const reverse = async (change: LogChange, did: Reversal): Promise<boolean> => {
     const ids = idsOf(change)
-    if (ids.some(each => undoing.current.has(each))) return
+    if (ids.some(each => undoing.current.has(each))) return false
     // One tried before says no more of it than this one will.
     for (const each of [...unsure.current])
       if (partsOf(each.change).some(made => partsOf(change).includes(made)))
@@ -329,6 +328,7 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
         recheck()
       }
     }
+    return stands
   }
 
   /** Whether the change was taken back: not one that could not be, nor a write refused. */
@@ -530,21 +530,25 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     return true
   }
 
-  const undoLast = async (): Promise<void> => {
-    if (blocked || busy.current) return
-    const say = (why: string) => void toast(why, { id: `undo-none:${id}` })
+  /** Undo the last change (none but `only`, by its op): whether it was taken back; what stops it is said. */
+  const undoLast = async (only?: string): Promise<boolean> => {
+    if (blocked || busy.current) return false
+    const say = (why: string) => {
+      toast(why, { id: `undo-none:${id}` })
+      return false
+    }
     const room = roomOf(gameId)
     if (room === null) return say(buildSheetCopy('undoNeedsConnection'))
     busy.current = true
     try {
       // The log has a change once its write is answered.
       const asked = writes.current
-      const meant = offered.current
+      const meant = only ?? offered.current
       const all = await roomHasAll(id)
-      if (left.current) return
+      if (left.current) return false
       if (!all) return say(buildSheetCopy('undoNeedsConnection'))
       const rows = (await room.act('changeLog.forEntity', { entityId: id })) as EntityLogRow[]
-      if (left.current) return
+      if (left.current) return false
       // One made since the press is not the change it meant, nor one before a refused one.
       if (writes.current !== asked || meant === UNSAVED) {
         recheck()
@@ -557,14 +561,15 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
         return say(buildSheetCopy('nothingToUndo'))
       }
       // Nor is one before the change it offers, which another screen took back or built on.
-      if (meant !== undefined && change.id !== meant && !taken.current.has(meant)) {
+      if (meant && change.id !== meant && (only || !taken.current.has(meant))) {
         recheck()
         const back = changes.some(each => each.id === meant && each.reversed)
+        if (back) stoodBack([meant], true)
         return say(back ? buildSheetCopy('undoElsewhere') : buildSheetCopy('undoOvertaken'))
       }
-      await reverse(change, reversal(change, stands.current))
+      return await reverse(change, reversal(change, stands.current))
     } catch {
-      if (!left.current) say(buildSheetCopy('undoNeedsConnection'))
+      return !left.current && say(buildSheetCopy('undoNeedsConnection'))
     } finally {
       busy.current = false
     }

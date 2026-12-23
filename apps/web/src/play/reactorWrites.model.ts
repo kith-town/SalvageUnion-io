@@ -17,6 +17,7 @@ import { mechPush, pilotOverloadPatch } from '../lib/rules/actionPatches'
 import { runWrite } from '../lib/runWrite'
 import { pilotTurn, writeInTurn } from '../lib/writeInTurn'
 import { playCopy } from '../messages/play'
+import type { ChangeMeta } from '../replica/provenance'
 import { PLAY_TXN } from '../replica/provenance'
 import { noteLoss, overloadLoss } from './partLoss.model'
 import type { PlayStore } from './play.model'
@@ -31,13 +32,18 @@ type Crew = { pilot: Pilot | null; crawler: Pick<Crawler, 'techLevel'> | null }
 export type Pushed = NonNullable<ReturnType<typeof mechPush>>
 
 /** A Bio-Chassis overload's harm to the pilot aboard, written to the pilot. */
-export function hurtPilot(store: Store, { pilot, crawler }: Crew, effect: HeatCheckEffect): void {
+export function hurtPilot(
+  store: Store,
+  { pilot, crawler }: Crew,
+  effect: HeatCheckEffect,
+  meta: ChangeMeta = PLAY_TXN
+): void {
   if (pilot === null) return
   // In turn with the injuries the sheet and the Injury roll write.
   runWrite(() =>
     writeInTurn(pilotTurn(pilot.id), async () => {
       const patch = pilotOverloadPatch(store.get('pilot', pilot.id) ?? pilot, crawler, effect)
-      if (patch !== null) await store.update('pilot', pilot.id, patch, PLAY_TXN)
+      if (patch !== null) await store.update('pilot', pilot.id, patch, meta)
     })
   )
 }
@@ -46,7 +52,9 @@ export function hurtPilot(store: Store, { pilot, crawler }: Crew, effect: HeatCh
  * Push `mech` as the store holds it now (Core Book p.234): write it, then,
  * once that lands, the pilot's harm and `onApplied`. Returns what it came to
  * at once (a roll log's outcome reads it in the same tick), or null where the
- * Push would pass the Heat Cap and nothing is written.
+ * Push would pass the Heat Cap and nothing is written. `as` is a surface other
+ * than Play (the sheet's Roll): its own name in the Change Log, and nothing on
+ * Play's Feed or strip, nor a lost part for Play to ask about. `pilotIsTheirs` false leaves the pilot's harm unwritten.
  */
 export function pushMech(
   {
@@ -55,20 +63,33 @@ export function pushMech(
     pilot,
     crawler,
     roll,
-    heatScale
-  }: Crew & { store: Store; mech: Mech; roll: Roll; heatScale: number },
-  onApplied: (pushed: Pushed) => void
+    heatScale,
+    as,
+    pilotIsTheirs = true
+  }: Crew & {
+    store: Store
+    mech: Mech
+    roll: Roll
+    heatScale: number
+    as?: ChangeMeta
+    pilotIsTheirs?: boolean
+  },
+  onApplied: (pushed: Pushed) => void,
+  onRefused?: () => void
 ): Pushed | null {
   const pushed = mechPush(store.get('mech', mech.id) ?? mech, pilot?.abilities, roll, heatScale)
   if (pushed === null) return null
   runWrite(
-    () => store.update('mech', mech.id, pushed.patch, PLAY_TXN),
+    () => store.update('mech', mech.id, pushed.patch, as ?? PLAY_TXN),
     () => {
-      hurtPilot(store, { pilot, crawler }, pushed.effect)
-      if (pushed.effect.shutdown) noteShutdown(mech.name)
-      noteLoss(mech.id, overloadLoss(pushed.effect))
+      if (pilotIsTheirs) hurtPilot(store, { pilot, crawler }, pushed.effect, as)
+      if (!as) {
+        if (pushed.effect.shutdown) noteShutdown(mech.name)
+        noteLoss(mech.id, overloadLoss(pushed.effect))
+      }
       onApplied(pushed)
-    }
+    },
+    onRefused
   )
   return pushed
 }
@@ -118,14 +139,24 @@ export function powerBackOn(store: Store, mech: Pick<Mech, 'id' | 'name' | 'cond
 }
 
 /** The player's half of a Meltdown: mark the mech Destroyed (ADR-007). */
-export function confirmMeltdown(store: Store, mechId: string, onApplied: () => void): void {
-  runWrite(() => {
-    const conditions = store.get('mech', mechId)?.conditions ?? []
-    return store.update(
-      'mech',
-      mechId,
-      { conditions: withCondition(conditions, 'Destroyed', true) },
-      PLAY_TXN
-    )
-  }, onApplied)
+export function confirmMeltdown(
+  store: Store,
+  mechId: string,
+  onApplied: () => void,
+  meta: ChangeMeta = PLAY_TXN,
+  onRefused?: () => void
+): void {
+  runWrite(
+    () => {
+      const conditions = store.get('mech', mechId)?.conditions ?? []
+      return store.update(
+        'mech',
+        mechId,
+        { conditions: withCondition(conditions, 'Destroyed', true) },
+        meta
+      )
+    },
+    onApplied,
+    onRefused
+  )
 }

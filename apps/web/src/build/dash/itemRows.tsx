@@ -17,6 +17,7 @@ import {
   resolveSystem
 } from '../../lib/rules/mechItems'
 import { buildDashCopy } from '../../messages/build-dash'
+import type { RollShortcut } from '../roll/rollContext.model'
 import type { ItemKind } from '../sheet/mechSheetActions.model'
 import { ConditionStep } from '../sheet/rowControls'
 import { choicesOf, chosenChips, unmadeChoiceChip } from '../wizard/pickColumns'
@@ -70,7 +71,9 @@ export function itemRows(
    */
   spend?: (name: string, ep: number) => void,
   /** Step an item's condition from its row, for whoever may write it; absent, its stamp only reads. */
-  onCondition?: (itemKey: string) => void
+  onCondition?: (itemKey: string) => void,
+  /** An item's way into the sheet's Roll (`useRollShortcut`); absent, its row has none. */
+  shortcut?: RollShortcut
 ): LedgerRow[] {
   const slugs = kind === 'system' ? mech.systems : mech.modules
   const conditions = (kind === 'system' ? mech.systemConditions : mech.moduleConditions) ?? {}
@@ -127,6 +130,7 @@ export function itemRows(
             )}
           </>
         ) : undefined,
+      controls: shortcut?.({ slug, itemKey }),
       cells: [
         entity ? <TechLevel key="tl" level={entity.techLevel} /> : '',
         entity?.slotsRequired ?? '',

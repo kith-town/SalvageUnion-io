@@ -185,8 +185,8 @@
   padding-inline-start: calc(var(--space-12) + var(--space-24) + var(--space-2));
 }
 
-/* Opened, the two-line summary gives way to the text in full. */
-.su-open__row[data-open] + .su-open__under {
+/* Opened, the two-line summary gives way to the text in full, but for one that holds Attack or Use. */
+.su-open__row[data-open] + .su-open__under:not(:has(.su-steps-act)) {
   display: none;
 }
 

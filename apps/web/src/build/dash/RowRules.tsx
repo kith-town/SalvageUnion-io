@@ -13,6 +13,7 @@ import type { EntityInstance, RefMetaEntity } from 'salvageunion-reference'
 import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { Content, capsLabel, EntityRollMini } from '../../components/index'
 import { cn } from '../../lib/cn'
+import { useRollsInOnePlace } from '../roll/rollContext.model'
 import { Cost } from './Cost'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
@@ -34,6 +35,10 @@ function marksOf(model: ReturnType<typeof toEntityModel>, skip: readonly string[
   ]
 }
 
+/** The table an entity names as its own. */
+const tableNameOf = (entity: RefMetaEntity): string | undefined =>
+  'tableName' in entity && typeof entity.tableName === 'string' ? entity.tableName : undefined
+
 export function RowRules({
   entity,
   instance,
@@ -45,6 +50,8 @@ export function RowRules({
   /** A chassis ability names its chassis by a token; this fills it. */
   chassisName?: string
 }) {
+  // A table the sheet's own Roll rolls only reads here.
+  const inOnePlace = useRollsInOnePlace()
   const model = toEntityModel(entity, instance)
   const actions = (SalvageUnionReference.resolveActions(entity) ?? []).filter(
     action => !action.hidden
@@ -70,13 +77,14 @@ export function RowRules({
           />
         </div>
       )}
-      <EntityRollMini entity={entity} full />
+      <EntityRollMini entity={entity} full disabled={inOnePlace(tableNameOf(entity))} />
       {/* The table an own action rolls on (Escape Hatch) rides in the row too. */}
       {own.map(action => (
         <EntityRollMini
           key={`roll-${action.id ?? action.name}`}
           entity={action as RefMetaEntity}
           full
+          disabled={inOnePlace(action.tableName)}
         />
       ))}
       {others.map(action => {
@@ -98,7 +106,11 @@ export function RowRules({
                 {...(chassisName ? { chassisName } : {})}
               />
             </div>
-            <EntityRollMini entity={action as RefMetaEntity} full />
+            <EntityRollMini
+              entity={action as RefMetaEntity}
+              full
+              disabled={inOnePlace(action.tableName)}
+            />
           </div>
         )
       })}

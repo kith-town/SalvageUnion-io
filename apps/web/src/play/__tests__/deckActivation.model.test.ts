@@ -416,3 +416,34 @@ test('what an action heals is read off its own text', () => {
   expect(says('It heals a creature within Range up to 10 HP. Then more.')).toBe(10)
   expect(says('Deals 3 HP damage.')).toBeNull()
 })
+
+describe('another surface spends by the same rules, in its own name', () => {
+  afterEach(() => {
+    toast.dismiss()
+    clearPlayRolls()
+  })
+
+  test("the pilot's AP: its tag on the write, no toast and nothing in Play's Feed", async () => {
+    const spender = { ...pilot, id: 'p-sheet', currentAP: 3 } as Pilot
+    const { store, calls, metas } = stubStore(spender)
+    const said = mock(() => {})
+    const stop = onPlayRoll(said)
+    const as = (did: string) => ({ kind: 'manual', source: `live-sheet:${did}` }) as const
+    const paid = mock(() => {})
+    payActivation(
+      { store, pilot: spender, mech: null, crawler: null, as },
+      action(),
+      'AP',
+      { epCost: 2, heat: 0, maxUses: 0 },
+      paid
+    )
+    await Promise.resolve()
+    await Promise.resolve()
+    stop()
+    expect(paid).toHaveBeenCalledTimes(1)
+    expect(calls.map(call => call.patch)).toEqual([{ currentAP: 1 }])
+    expect(metas).toEqual([as('Hold Fast')])
+    expect(toast.getToasts()).toEqual([])
+    expect(said).not.toHaveBeenCalled()
+  })
+})

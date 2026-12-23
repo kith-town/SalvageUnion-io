@@ -75,16 +75,21 @@ export function reportWriteFailure(err: unknown): void {
  * was written to fix, because one of them is a false claim about game state.
  * Passing the readout as `onApplied` keeps the handler synchronous (no
  * `async`/`await` at ~12 call sites) while making the claim conditional on the
- * write it describes.
+ * write it describes. `onRefused` runs where it did not land, once that is said.
  */
-export function runWrite(write: () => Promise<unknown>, onApplied?: () => void): void {
-  try {
-    void write().then(
-      () => onApplied?.(),
-      (err: unknown) => reportWriteFailure(err)
-    )
-  } catch (err) {
+export function runWrite(
+  write: () => Promise<unknown>,
+  onApplied?: () => void,
+  onRefused?: () => void
+): void {
+  const refused = (err: unknown) => {
     reportWriteFailure(err)
+    onRefused?.()
+  }
+  try {
+    void write().then(() => onApplied?.(), refused)
+  } catch (err) {
+    refused(err)
   }
 }
 

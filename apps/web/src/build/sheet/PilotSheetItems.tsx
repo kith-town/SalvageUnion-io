@@ -5,7 +5,7 @@
  */
 
 import type { GenericInventoryEntry } from 'game-domain/schemas/pilot'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useId, useState } from 'react'
 import type { RefAbility } from 'salvageunion-reference'
 import { extractVisibleActions } from 'salvageunion-reference'
@@ -37,6 +37,8 @@ type PilotAbilityItemProps = {
   readOnly: boolean
   /** Trained: its body reads its full rules, every action's text. Untaken, header-only (R48). */
   full?: boolean
+  /** Its way into the sheet's Roll, at the foot of its rules. */
+  act?: ReactNode
 }
 
 /**
@@ -44,9 +46,9 @@ type PilotAbilityItemProps = {
  * one that is not the ability's own name under its name. Text, never a
  * nested entity (a Mini nests nothing, E6).
  */
-function AbilityRules({ ability }: { ability: RefAbility }) {
+function AbilityRules({ ability, act }: { ability: RefAbility; act: ReactNode }) {
   const actions = (extractVisibleActions(ability) ?? []).filter(action => action.content?.length)
-  if (actions.length === 0) return null
+  if (actions.length === 0) return act ?? null
   return (
     <>
       {actions.map(action => (
@@ -55,6 +57,7 @@ function AbilityRules({ ability }: { ability: RefAbility }) {
           <Content body={action.content ?? []} compact />
         </div>
       ))}
+      {act}
     </>
   )
 }
@@ -74,7 +77,8 @@ export function PilotAbilityItem({
   onSpend,
   onToggleUsed,
   readOnly,
-  full = false
+  full = false,
+  act
 }: PilotAbilityItemProps) {
   return (
     <SheetItemLine
@@ -88,7 +92,7 @@ export function PilotAbilityItem({
           entity={ability}
           mode={{ kind: 'link' }}
           wholeName
-          {...(full ? { body: { children: <AbilityRules ability={ability} /> } } : {})}
+          {...(full ? { body: { children: <AbilityRules ability={ability} act={act} /> } } : {})}
         />
       }
       name={ability.name}

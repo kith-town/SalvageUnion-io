@@ -48,6 +48,7 @@ import { runWrite } from '../lib/runWrite'
 import { loadoutTurn, writeInTurn } from '../lib/writeInTurn'
 import { playCopy } from '../messages/play'
 import { playActionsCopy } from '../messages/play-actions'
+import type { ChangeMeta } from '../replica/provenance'
 import { PLAY_TXN, PLAY_UNDO, playTxn } from '../replica/provenance'
 import { companionVitalNow, writeCompanion } from './companionWrites.model'
 import type { PlayStore } from './play.model'
@@ -61,6 +62,12 @@ export type ActivationUnits = {
   mech: Mech | null
   /** The pilot's crawler: its Tech Level raises max AP and a companion's maxima. */
   crawler: Crawler | null | undefined
+  /**
+   * A surface other than Play that spends (the sheet's Roll): how the Change
+   * Log names its writes, by the action. It says the spend itself, so there is
+   * no toast and no line on Play's Feed.
+   */
+  as?: ((did: string) => ChangeMeta) | undefined
 }
 
 /**
@@ -107,21 +114,6 @@ export function payActivation(
   else if (action.companion)
     payCompanion(units, action, action.companion, economy, onPaid, onRefused)
   else payMech(units, action, economy, onPaid, onRefused)
-}
-
-/** The spend's write: `onPaid` once it has landed, `onRefused` where it did not. */
-function spend(write: () => Promise<unknown>, onPaid: () => void, onRefused: () => void) {
-  runWrite(() => {
-    try {
-      const written = write()
-      // Its own branch: `runWrite` still says the refusal, on the write itself.
-      written.catch(onRefused)
-      return written
-    } catch (err) {
-      onRefused()
-      throw err
-    }
-  }, onPaid)
 }
 
 /** Where an EP action's item keeps its Uses: its own copy's key. */
@@ -216,7 +208,7 @@ export function healsHp(action: PlayAction): number | null {
 }
 
 function payPilot(
-  { store, pilot, crawler }: ActivationUnits,
+  { store, pilot, crawler, as }: ActivationUnits,
   action: PlayAction,
   economy: MechItemEconomy,
   onPaid: () => void,
@@ -243,7 +235,9 @@ function payPilot(
     return
   }
   // The resolve moves on to Roll only once the spend has landed.
-  spend(() => store.update('pilot', pilot.id, patch, playTxn(action.name)), onPaid, onRefused)
+  const meta = (as ?? playTxn)(action.name)
+  runWrite(() => store.update('pilot', pilot.id, patch, meta), onPaid, onRefused)
+  if (as) return
   const changes: UndoChange[] = []
   if (typeof patch.currentAP === 'number' && patch.currentAP !== before)
     changes.push({ key: 'currentAP', label: 'AP', from: before, to: patch.currentAP })
@@ -325,8 +319,9 @@ function payCompanion(
   }
   // Each write reads the host again, so a refund never drops a later change.
   const write = (fields: typeof patch) =>
-    writeCompanion(() => units.store, companion, fields, PLAY_TXN)
-  spend(() => write(patch), onPaid, onRefused)
+    writeCompanion(() => units.store, companion, fields, units.as?.(action.name) ?? PLAY_TXN)
+  runWrite(() => write(patch), onPaid, onRefused)
+  if (units.as) return
   activationUndo({
     // Its host's row holds it, in `partners`.
     id: `${companion.host.kind}:${companion.host.id}:partners:${companion.id}`,
@@ -419,7 +414,7 @@ function activationUndo({
 }
 
 function payMech(
-  { store, mech }: ActivationUnits,
+  { store, mech, as }: ActivationUnits,
   action: PlayAction,
   economy: MechItemEconomy,
   onPaid: () => void,
@@ -454,9 +449,9 @@ function payMech(
     inTurn((now, stands) => {
       const { itemUses, ...rest } = spentOff(now)
       const patch = stands && itemUses !== undefined ? { ...rest, itemUses } : rest
-      const written = store.update('mech', mech.id, patch, playTxn(action.name))
+      const written = store.update('mech', mech.id, patch, (as ?? playTxn)(action.name))
       // Said as it is paid, from what it was paid off: a press before it may have moved the numbers.
-      sayWithUndo(patch, readsOf(now))
+      if (!as) sayWithUndo(patch, readsOf(now))
       return written
     })
   const sayWithUndo = (patch: Partial<Mech>, before: ActivationBefore) =>
@@ -472,5 +467,5 @@ function payMech(
           store.update('mech', mech.id, fields(stands ? now.itemUses : null), PLAY_UNDO)
         )
     })
-  spend(pay, onPaid, onRefused)
+  runWrite(pay, onPaid, onRefused)
 }

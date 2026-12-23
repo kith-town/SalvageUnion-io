@@ -10,7 +10,8 @@ import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 
 type Reach = 'range' | 'damage'
 
-function stated(model: EntityModel, key: Reach): string {
+/** A model's own Range or Damage: its fact, or the keyword its text states it by. */
+export function stated(model: EntityModel, key: Reach): string {
   const fact = model.facts.find(entry => entry.key === key)
   if (fact) return String(fact.shortValue ?? fact.value)
   const keyword = model.traits.find(trait => trait.name.toLowerCase() === key)
