@@ -44,7 +44,7 @@ export function SheetPages({
 }) {
   return (
     <nav
-      aria-label={buildSheetCopy('sheetPages')}
+      aria-label={buildSheetCopy(inBar ? 'sheetPagesInBar' : 'sheetPages')}
       className={cn(inBar ? 'su-sheet-bar__tabs' : 'su-sheet-tabs')}
       data-print="hide"
     >
