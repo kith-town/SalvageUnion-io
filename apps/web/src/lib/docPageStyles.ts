@@ -11,14 +11,6 @@
 import type { CSSProperties } from 'react'
 import { borderWidth, fontSize, radius, space, themed, weight } from '../design/tokens'
 
-/** The page column: fills `<main>`, the band on top; the body's foot is the room over the footer. */
-export const DOC_PAGE = {
-  display: 'flex',
-  flex: 1,
-  flexDirection: 'column',
-  width: '100%'
-} satisfies CSSProperties
-
 /** The reading column inside the page body — 48rem (the policies), 64rem, or
  *  the page's whole measure (a list of results) — on the page's one gutter,
  *  as a guide's prose column is. */

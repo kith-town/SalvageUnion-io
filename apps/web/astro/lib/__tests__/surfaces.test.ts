@@ -354,7 +354,7 @@ describe('a sparse Page fills its side track (EDL form 5)', () => {
 describe('Rolled on stands in the side column, a compact box (r7 review)', () => {
   it('a chassis’s, under its art: no full-width Ledger', () => {
     const html = page('/chassis/mule')
-    const side = html.slice(html.indexOf('su-manual__side--after'), html.indexOf('<footer'))
+    const side = html.slice(html.indexOf('su-manual__aside'), html.indexOf('<footer'))
     expect(side).toMatch(/>Rolled on<[\s\S]*Mech Pattern Names/)
     expect(html).not.toContain('aria-label="Rolled on"')
   })
@@ -401,8 +401,8 @@ describe('a pattern page names and links its base chassis', () => {
     expect(link).toBeGreaterThan(html.indexOf('<h1'))
     // Nothing but the page's trail sits above the title, on its plate (EDL E20).
     expect(html).not.toContain('su-chapter-band__eyebrow')
-    expect(html).toContain(
-      '<div class="su-chapter-band__plate" data-fill-name="" style="color:var(--color-ink);display:flex;flex-direction:column;max-width:100%;min-width:0"><div class="su-chapter-band__trail">'
+    expect(html).toMatch(
+      /<div class="su-chapter-band__plate"[^>]*><div class="su-chapter-band__trail">/
     )
     // The ancestors, each followed by `//`; the title names the page.
     const trail = html.slice(html.indexOf('su-crumbs--band'), html.indexOf('<h1'))

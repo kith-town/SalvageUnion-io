@@ -3,14 +3,13 @@ import { invitePath } from 'game-domain/entityKinds'
 import type { CSSProperties } from 'react'
 import { useEffect, useRef } from 'react'
 import { SignInControl } from '../../build/account/SignInControl'
-import { FieldError, PageShell } from '../../components/app'
-import { Button, Callout, ChapterBand, Text, TitledBox, tokens } from '../../components/index'
+import { FieldError, SplitPage } from '../../components/app'
+import { Button, Callout, Text, TitledBox, tokens } from '../../components/index'
 import { Together } from '../../components/shared/Together'
 import { readAccountHint } from '../../lib/accountHint'
 import { browserStorage } from '../../lib/accountState'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import type { InvitePreviewAnswer } from '../../lib/linkPreview/previewSummary'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { useInvitePreview } from '../../lib/sharing/reads'
 import { playGamesCopy } from '../../messages/play-games'
 import { useAwaited } from '../../replica/awaited'
@@ -69,7 +68,7 @@ const COLUMN = {
   width: '100%'
 } satisfies CSSProperties
 
-/** How invites work, for a dead link and for a typed code from before links. */
+/** How invites work, beside whatever the link turns out to be. */
 const HOW_INVITES_WORK = playGamesCopy('howInvitesWork')
 
 const DEAD_HEADLINE = playGamesCopy('inviteLinkDoesNotWork')
@@ -111,9 +110,6 @@ function DeadLink({
     <TitledBox title={headline}>
       <Text variant="hint" style={WORDS}>
         {ask}
-      </Text>
-      <Text variant="hint" style={WORDS}>
-        {HOW_INVITES_WORK}
       </Text>
       <Back signIn={signIn} />
     </TitledBox>
@@ -257,17 +253,15 @@ export function InviteScreen({ token, joinOnArrival = false }: InviteProps) {
   }
 
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      band={
-        <ChapterBand tone="play" measure={PAGE_MEASURE}>
-          {playGamesCopy('joinAGame')}
-        </ChapterBand>
-      }
+    <SplitPage
+      tone="play"
+      name={playGamesCopy('joinAGame')}
+      sideLabel={playGamesCopy('joinAGame')}
+      facts={<p className="su-split-page__lede">{HOW_INVITES_WORK}</p>}
     >
       <div style={COLUMN}>
         <Together>{body()}</Together>
       </div>
-    </PageShell>
+    </SplitPage>
   )
 }

@@ -36,7 +36,7 @@ type RhythmFinding = {
 type RhythmSelectors = {
   /** A Page's body, under its band. */
   body: string
-  /** The band a body starts under. */
+  /** The band a body starts under; a split page's body starts at its own top, under the header's row. */
   band: string
   /** The band's overflow row, between the band and the body when it holds chips. */
   overflow: string
@@ -61,7 +61,7 @@ type RhythmSelectors = {
 }
 
 const RHYTHM_SELECTORS: RhythmSelectors = {
-  body: '.su-entity__body, .su-entity-dialog__body',
+  body: '.su-halves--spans > .su-halves__page, .su-entity-dialog__body',
   band: '.su-chapter-band',
   overflow: '.su-chapter-band__overflow',
   head: NESTING_SELECTORS.head,

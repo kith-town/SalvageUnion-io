@@ -12,9 +12,7 @@
  * and the 404 — at the one measure (`--page-measure`, `lib/pageMeasure.ts`),
  * centred, its side padding the gutter: 16px on a phone, 24px from `sm`. The
  * band's row and the foot's share the measure and the padding, so the notch,
- * the content and the citation start on one line. An app screen's body
- * under a measured band (`PageShell`'s `measure`) wears it too, setting its
- * own measure and block padding inline.
+ * the content and the citation start on one line.
  */
 :root {
   /* The room between a page's content and the foot, the one place it is set:
@@ -157,12 +155,10 @@ st-state.su-state::part(actions) {
   gap: var(--space-12);
 }
 
-/* The band's search: an index's width beside the title, wide enough that its
-   placeholder's examples are read whole. */
+/* The side half's search, the half's width. */
 .su-not-found__search {
-  flex: 1 1 22rem;
   max-width: 32rem;
-  min-width: 0;
+  width: 100%;
 }
 
 .su-not-found__body {

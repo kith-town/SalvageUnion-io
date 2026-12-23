@@ -3,11 +3,11 @@
  * sent to (short enough for a QR code in Leyline Press's materials).
  *
  * Laid out as the home page is, the manual's Contents page (`su-home__*`): the
- * band, then a sidebar of steps and an index of chapters. The steps
+ * split view, a side half of steps and an index of chapters. The steps
  * (`StartHere`, with this page's own) open the box's crew in the app, copy the
  * whole crew into the player's Training Bay in one tap (the app's
  * `/starter?copy=crew`, which signs in first), and jump to the first session's
- * rules. On a phone the steps lead; a desktop pins them to the right.
+ * rules. On a phone the steps lead.
  *
  * The index maps the box's books to this site. "Your first session" is the
  * rules *Reclamation of the Wastes* asks the Mediator to explain before play
@@ -25,11 +25,10 @@ import type { RefEnumSchemaName } from 'salvageunion-reference'
 import { findEntityBySlug } from 'salvageunion-reference'
 import { StartHere } from '../../components/app'
 import type { ContentsRow, StartHereStep } from '../../components/index'
-import { ChapterBand, ContentsChapter } from '../../components/index'
+import { ContentsChapter, SplitFrame } from '../../components/index'
 import { appPath } from '../../lib/appBase'
 import { itemHref, schemaHref } from '../../lib/entityHref'
 import { PARAM_SOURCE } from '../../lib/listingParams'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
 import type { PageModule, PageResult } from '../types'
@@ -274,17 +273,11 @@ function page(): PageResult {
   return {
     meta: { title: TITLE, description: DESCRIPTION },
     children: (
-      <div className="su-home">
-        <div className="su-home__band">
-          <ChapterBand
-            tone="build"
-            measure={PAGE_MEASURE}
-            aside={<p className="su-home__lede">{pagesCopy('starterLede')}</p>}
-          >
-            {pagesCopy('starterTitle')}
-          </ChapterBand>
-        </div>
-        <div className="su-home__body su-page-body">
+      <SplitFrame
+        name={pagesCopy('starterTitle')}
+        tone="build"
+        facts={<p className="su-halves__lede">{pagesCopy('starterLede')}</p>}
+        side={
           <aside className="su-home__aside" aria-label={pagesCopy('starterYourCrew')}>
             <StartHere
               id="your-crew"
@@ -293,19 +286,20 @@ function page(): PageResult {
               hrefs={hrefs}
             />
           </aside>
-          <div className="su-home__index">
-            {maps.map(map => (
-              <ContentsChapter
-                key={map.id}
-                id={map.id}
-                title={map.title}
-                tone={map.tone}
-                rows={map.lines.flatMap(line => rowOf(line, map) ?? [])}
-              />
-            ))}
-          </div>
+        }
+      >
+        <div className="su-home__index">
+          {maps.map(map => (
+            <ContentsChapter
+              key={map.id}
+              id={map.id}
+              title={map.title}
+              tone={map.tone}
+              rows={map.lines.flatMap(line => rowOf(line, map) ?? [])}
+            />
+          ))}
         </div>
-      </div>
+      </SplitFrame>
     )
   }
 }

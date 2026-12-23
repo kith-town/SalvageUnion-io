@@ -28,9 +28,10 @@ export const LOADING_BANDS = [
   // A companion's band is its own colour; the NPC designer's follows its query.
   ['/companions/', null],
   ['^/npcs/new/?$', null],
-  // The builders and the pattern index: a title alone.
+  ['^/patterns/?$', { tone: 'mech', acts: false, split: true }],
+  // The builders: a title alone.
   ['^/pilots/new/?$', { tone: 'pilot', acts: false }],
-  ['^/(?:mechs/new|patterns)/?$', { tone: 'mech', acts: false }],
+  ['^/mechs/new/?$', { tone: 'mech', acts: false }],
   ['^/crawlers/new/?$', { tone: 'crawler', acts: false }],
   ['^/npcs/[^/]+/design/?$', { tone: 'adversary', acts: false }],
   // The sheets: yours and the Starter Set's have acts, a shared one has none.
@@ -39,14 +40,16 @@ export const LOADING_BANDS = [
   ['^/(?:mechs|starter/mech)/', { tone: 'mech', acts: true, split: true }],
   ['^/starter/pattern/', { tone: 'mech', acts: true }],
   ['^/p/mech/', { tone: 'mech', acts: false, split: true }],
-  ['^/p/pattern/', { tone: 'mech', acts: false }],
+  ['^/p/pattern/', { tone: 'mech', acts: false, split: true }],
   ['^/(?:crawlers|starter/crawler)/', { tone: 'crawler', acts: true, split: true }],
   ['^/p/crawler/', { tone: 'crawler', acts: false, split: true }],
   ['^/npcs/', { tone: 'adversary', acts: true }],
   ['^/p/npc/', { tone: 'adversary', acts: false }],
-  ['^/campaigns(?:/invite/.*)?/?$', { tone: 'play', acts: false }],
+  // The hub has Join and New Campaign; a Campaign's own acts are for its Mediator alone.
+  ['^/campaigns/?$', { tone: 'play', acts: true, split: true }],
   ['^/campaigns/', { tone: 'play', acts: false, split: true }],
-  ['^/(?:starter/?)?$', { tone: 'build', acts: true }]
+  // Backups, and the crew's copy.
+  ['^/(?:starter/?)?$', { tone: 'build', acts: true, split: true }]
 ] as const satisfies readonly (readonly [pattern: string, band: Band | null])[]
 
 /** A band of the list's: the tones alone keep the page's types to the bands there are. */

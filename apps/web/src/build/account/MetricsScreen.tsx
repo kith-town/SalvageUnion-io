@@ -1,18 +1,9 @@
 import type { CSSProperties } from 'react'
-import { Cluster, PageShell } from '../../components/app'
-import {
-  ChapterBand,
-  EmptyState,
-  Pending,
-  SlabSection,
-  Stack,
-  Stat,
-  tokens
-} from '../../components/index'
+import { Cluster, SplitPage } from '../../components/app'
+import { EmptyState, Pending, SlabSection, Stack, Stat, tokens } from '../../components/index'
 import type { AdminMetrics as AdminMetricsRead } from '../../lib/account/accountApi'
 import { useAdminMetrics } from '../../lib/account/accountApi'
 import { formatWeek } from '../../lib/formatDate'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { buildAccountCopy } from '../../messages/build-account'
 import { useSync } from '../../replica/syncContext'
 
@@ -140,16 +131,12 @@ function MetricsBody() {
 
 export function MetricsScreen() {
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      stack={false}
-      band={
-        <ChapterBand tone="ink" measure={PAGE_MEASURE}>
-          {buildAccountCopy('metrics')}
-        </ChapterBand>
-      }
+    <SplitPage
+      tone="ink"
+      name={buildAccountCopy('metrics')}
+      sideLabel={buildAccountCopy('metrics')}
     >
       <MetricsBody />
-    </PageShell>
+    </SplitPage>
   )
 }

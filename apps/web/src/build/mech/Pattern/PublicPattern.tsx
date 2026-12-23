@@ -31,24 +31,24 @@ import { getAssetUrl, toEntityModel } from 'salvageunion-reference'
 import {
   BreadcrumbTrail,
   Button,
-  ChapterBand,
   ChapterBandTrail,
   EntityPageStamps,
   KindLabel,
   quotePatternName,
   ReferenceEntityCard,
   resolveEntityPageMeta,
+  SplitFrame,
   Text,
   toast,
   tokens
 } from '../../../components/index'
+import { LoadoutLedger } from '../../../components/LoadoutLedger'
 import { AppLink } from '../../../components/shared/AppLink'
 import { EntityPhoto } from '../../../components/shared/EntityPhoto'
 import { chapterForSchema } from '../../../lib/chapters'
 import { playerMessage } from '../../../lib/connection/useServerAction'
 import { madeToast } from '../../../lib/copiedToast'
 import { hereInApp } from '../../../lib/hereInApp'
-import { PAGE_MEASURE } from '../../../lib/pageMeasure'
 import { areaTitle } from '../../../lib/pageTitle'
 import type { PatternVisibility } from '../../../lib/patterns/patterns'
 import {
@@ -65,7 +65,6 @@ import { mechCopy } from '../../../messages/build-mech'
 import { buildShelvesCopy } from '../../../messages/build-shelves'
 import { componentsCopy } from '../../../messages/components'
 import { routesCopy } from '../../../messages/routes'
-import { PatternLoadout } from '../../../reference/PatternLoadout'
 import { usePatterns } from '../../../replica/collections'
 import { useSync } from '../../../replica/syncContext'
 import { useUnits } from '../../../replica/units'
@@ -92,7 +91,7 @@ export type PublicPatternAnswer = {
 }
 
 /** A page's ground, as the book's pages wear it. */
-const PAGE = { backgroundColor: tokens.themed.wkBg } satisfies CSSProperties
+const PAGE = { display: 'flex', flex: '1 0 auto', flexDirection: 'column' } satisfies CSSProperties
 
 /** The maker's photo: the hero's box, its edge dashed (their picture, not the book's art). */
 const PHOTO_FRAME = {
@@ -223,65 +222,56 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
     count: builtCount
   })
 
+  const mechsFromIt = writable && fromIt && (
+    <Suspense fallback={null}>
+      <PatternMechs pattern={pattern} />
+    </Suspense>
+  )
+
   return (
     <main style={PAGE}>
-      <article className="su-entity">
-        <ChapterBandTrail.Provider
-          value={
-            chassis ? (
-              // The trail matches the top nav: Training Bay // Patterns (r7 G7).
-              <BreadcrumbTrail
-                breadcrumbs={patternsTrail(pattern.name)}
-                placement="band"
-                link={AppLink}
-              />
-            ) : null
+      <ChapterBandTrail.Provider
+        value={
+          chassis ? (
+            // The trail matches the top nav: Training Bay // Patterns (r7 G7).
+            <BreadcrumbTrail
+              breadcrumbs={patternsTrail(pattern.name)}
+              placement="band"
+              link={AppLink}
+            />
+          ) : null
+        }
+      >
+        <SplitFrame
+          as="article"
+          spans
+          name={quotePatternName(pattern.name)}
+          title={
+            <>
+              {quotePatternName(pattern.name)}
+              <KindLabel kind="Pattern" />
+            </>
           }
-        >
-          <ChapterBand
-            tone={chapterForSchema('chassis').tone}
-            measure={PAGE_MEASURE}
-            asideAt="notch"
-            aside={
-              meta && chassis ? (
-                <EntityPageStamps
-                  meta={meta}
-                  homebrew
-                  // A public pattern names its maker in sight (r6 E11).
-                  madeBy={credited ? madeBy : undefined}
-                  parent={{
-                    label: mechCopy('patternOf'),
-                    ref: toEntityModel(chassis).ref
-                  }}
-                />
-              ) : undefined
-            }
-            // The page's actions are its head's: Build With This (or Sign in,
-            // signed out) is the band's one action; Make a copy and the maker's
-            // Share sit in its corner, as on a sheet.
-            action={
-              writable ? (
-                <Button
-                  variant="primary"
-                  size="compact"
-                  className="su-page-action"
-                  // One press: the mech it makes is ordinary, and its notice has Undo (r4 E23).
-                  onClick={() => void build()}
-                  disabled={busy !== null}
-                  aria-label={mechCopy('buildWithThisAMech', { name: pattern.name })}
-                >
-                  {busy === 'build' ? mechCopy('building') : mechCopy('buildWithThis')}
-                </Button>
-              ) : signedOut ? (
-                <SignInControl
-                  className="su-page-action"
-                  label={mechCopy('signInToBuildWithThis')}
-                  redirectTo={hereInApp()}
-                />
-              ) : undefined
-            }
-            corner={
-              writable ? (
+          tone={chapterForSchema('chassis').tone}
+          facts={
+            meta && chassis ? (
+              <EntityPageStamps
+                meta={meta}
+                homebrew
+                // A public pattern names its maker in sight (r6 E11).
+                madeBy={credited ? madeBy : undefined}
+                parent={{
+                  label: mechCopy('patternOf'),
+                  ref: toEntityModel(chassis).ref
+                }}
+              />
+            ) : undefined
+          }
+          // Build With This (or Sign in, signed out) is the page's one filled
+          // act; Make a copy and the maker's Share ride the area rail.
+          acts={
+            <>
+              {writable ? (
                 // The acts ride the area rail.
                 <RailActs>
                   <Button
@@ -303,25 +293,29 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
                   {editable && <PatternEditControls pattern={pattern} />}
                   <HomebrewControls appId={pattern.id} name={pattern.name} />
                 </RailActs>
-              ) : undefined
-            }
-          >
-            {quotePatternName(pattern.name)}
-            <KindLabel kind="Pattern" />
-          </ChapterBand>
-        </ChapterBandTrail.Provider>
-
-        <div className="su-entity__body su-page-body">
-          {/* The viewer's Mechs built from it, and Bring all up to date, at
-              the page's head, over the loadout (r8 E2). */}
-          {writable && fromIt && (
-            <Suspense fallback={null}>
-              <PatternMechs pattern={pattern} />
-            </Suspense>
-          )}
-          {/* Its loadout at a glance, with what it uses and costs, as a book
-              pattern's page opens (r2 G4). */}
-          {chassis && <PatternLoadout chassis={chassis} pattern={countedLoadout(pattern)} />}
+              ) : undefined}
+              {writable ? (
+                <Button
+                  variant="primary"
+                  size="compact"
+                  className="su-page-action"
+                  // One press: the mech it makes is ordinary, and its notice has Undo (r4 E23).
+                  onClick={() => void build()}
+                  disabled={busy !== null}
+                  aria-label={mechCopy('buildWithThisAMech', { name: pattern.name })}
+                >
+                  {busy === 'build' ? mechCopy('building') : mechCopy('buildWithThis')}
+                </Button>
+              ) : signedOut ? (
+                <SignInControl
+                  className="su-page-action"
+                  label={mechCopy('signInToBuildWithThis')}
+                  redirectTo={hereInApp()}
+                />
+              ) : undefined}
+            </>
+          }
+        >
           {chassis ? (
             <ReferenceEntityCard
               data={chassis}
@@ -345,11 +339,22 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
                   />
                 ) : undefined
               }
+              // The viewer's Mechs built from it (r8 E2), over its loadout at a
+              // glance, as a book pattern's page opens (r2 G4).
+              mainLeadExtraContent={
+                <>
+                  {mechsFromIt}
+                  <LoadoutLedger chassis={chassis} pattern={countedLoadout(pattern)} />
+                </>
+              }
               userMade
               madeBy={madeBy}
             />
           ) : (
-            <Text variant="hint">{mechCopy('theChassisThisPatternIs')}</Text>
+            <>
+              <Text variant="hint">{mechCopy('theChassisThisPatternIs')}</Text>
+              {mechsFromIt}
+            </>
           )}
 
           <section style={NOTES} aria-label={mechCopy('aboutThisPattern')}>
@@ -357,8 +362,8 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
             <Text variant="hint">{builtLine}</Text>
             {mine && visibility && <Text variant="hint">{VISIBILITY_COPY[visibility]}</Text>}
           </section>
-        </div>
-      </article>
+        </SplitFrame>
+      </ChapterBandTrail.Provider>
       {mine && (
         <ShareStatusDialog
           kind="pattern"

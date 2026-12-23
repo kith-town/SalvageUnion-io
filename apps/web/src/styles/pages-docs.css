@@ -83,13 +83,13 @@
 /* This site's own sign-in pages (`sign-in.page.tsx`; the header's Sign in wears `su-sign-in` too): the form on one panel at
    the page's edge, what an account is for under it. The band names the page,
    so the form's heading shows only on a step the band does not name. */
-.su-page-body.su-sign-in {
+.su-halves__page > .su-sign-in {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
 }
 
-.su-page-body.su-sign-in > * {
+.su-halves__page > .su-sign-in > * {
   max-width: 28rem;
 }
 
@@ -134,60 +134,11 @@
   max-width: 43.2em; /* 72ch in Barlow; `ch` would follow the stand-in too */
 }
 
-/* A document page with a sidebar (`DocPage`'s `sidebar`: the Discord page's
-   screenshots): beside the reading column from 64rem, after it below. */
-.su-doc-page__grid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-32);
-}
-
-.su-doc-page__sidebar {
-  min-width: 0;
-  padding-top: var(--space-8);
-}
-
-/* A document's "On this page" (`DocContents`): the rail beside it from `lg`;
-   narrower, the page's contents button stands for it, so its aside goes too. */
-.su-doc-page__sidebar:has(> .su-doc-page__contents) {
-  display: none;
-}
-
-@media (width >= 64rem) {
-  .su-doc-page__grid {
-    align-items: flex-start;
-    flex-direction: row;
-    /* A narrow reading column still puts its sidebar at the page's edge. */
-    justify-content: space-between;
-  }
-
-  .su-doc-page__grid > :first-child {
-    flex: 1 1 auto;
-  }
-
-  .su-doc-page__sidebar {
-    flex: 0 0 24rem;
-    position: sticky;
-    top: var(--space-24);
-  }
-
-  .su-doc-page__sidebar:has(> .su-doc-page__contents) {
-    display: block;
-    flex-basis: 16rem;
-  }
-}
-
 /*
  * A Union Crawler Tech Level's Page (`reference/CrawlerTechLevelPage.tsx`):
  * the book's block of text on its TitledBox, and the ladder of levels in the
  * sidebar beside it from `lg`, under it on a phone.
  */
-.su-tech-level {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
-}
-
 /* The level's facts side by side where they fit, each under a crawler-pink
    rule: its label in caps, its figure in the condensed display face (R47). */
 .su-tech-level__lines {
@@ -243,20 +194,19 @@
   box-shadow: 0 0 0 3px var(--color-ink);
 }
 
+/* In the colour the rungs keep their cut-outs: each stands on paper. */
 @media (width >= 64rem) {
-  .su-tech-level {
-    align-items: flex-start;
-    flex-direction: row;
-    gap: var(--space-40);
+  .su-tech-level__rungs {
+    --su-compact-title-size: var(--text-body);
   }
 
-  .su-tech-level > :first-child {
-    flex: 1 1 0;
-    min-width: 0;
+  .su-tech-level__rungs > li {
+    background-color: var(--color-surface);
   }
 
-  .su-tech-level__ladder {
-    flex: 0 0 24rem;
+  .su-tech-level__ladder > .su-rule-head > .su-rule-head__label {
+    border-color: currentcolor;
+    color: var(--on-tone-band);
   }
 }
 

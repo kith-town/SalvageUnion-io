@@ -413,7 +413,6 @@ export const playCopy = messages({
   noGamesYet:
     'You’re in no Campaigns yet. Start one with + New Campaign, or join one with its invite link. Play works solo too: your Pilots are below.',
   yourPilots: 'Your Pilots',
-  pilotClass: 'Class',
   newPilot: '+ New Pilot',
   noPilotsPlayWorksSolo:
     'No Pilots yet. Play works solo: build a Pilot, or copy a ready-made one, and play it from here with no Campaign.',

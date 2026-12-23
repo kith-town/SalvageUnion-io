@@ -148,14 +148,14 @@ describe('EntityPageFrame', () => {
     expect(parent.querySelector('.su-stat-plate--label')?.textContent).toBe('Pattern of')
   })
 
-  test('the body is the one page body, on the one measure', () => {
+  test('the page is the split frame, its body running under both halves', () => {
     const item = guide('Heat')
     const { container } = render(
       <EntityPageFrame title="Heat" tone="rules" meta={resolveEntityPageMeta(item)}>
         <p>Heat body</p>
       </EntityPageFrame>
     )
-    const body = container.querySelector<HTMLElement>('.su-entity__body')
-    expect(body?.classList.contains('su-page-body')).toBe(true)
+    const body = container.querySelector<HTMLElement>('.su-halves--spans > .su-halves__page')
+    expect(body?.textContent).toBe('Heat body')
   })
 })

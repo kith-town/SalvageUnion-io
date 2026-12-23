@@ -1,8 +1,10 @@
 import type { RefEntity, RefObjectAnyPattern } from 'salvageunion-reference'
+import { isBioTitanPattern, isChassis } from 'salvageunion-reference'
 import { ClassAbilityTree, ClassAdvancement, ClassContents } from './ClassAbilityTree'
 import { classOf } from './classContents.model'
 import type { NameRefIndex, PageRefIndex } from './index'
 import { ReferenceEntityCard } from './index'
+import { LoadoutLedger } from './LoadoutLedger'
 import { ReferenceSurface } from './ReferenceSurface'
 import type { SideLinkList } from './SideLinks'
 import { SideLinks } from './SideLinks'
@@ -48,14 +50,6 @@ export function EntityCardStatic({
   sideLinks
 }: EntityCardStaticProps) {
   const classEntity = classOf(item)
-  const aside =
-    classEntity || sideLinks ? (
-      <>
-        {classEntity && <ClassAdvancement classEntity={classEntity} />}
-        {sideLinks && <SideLinks list={sideLinks} />}
-      </>
-    ) : undefined
-
   return (
     <ReferenceSurface pageRefs={pageRefs} nameRefs={nameRefs}>
       <ReferenceEntityCard
@@ -65,11 +59,23 @@ export function EntityCardStatic({
         presentation="page"
         // On this page leads a class's Page, over its art (RR-13).
         leadExtraContent={classEntity ? <ClassContents classEntity={classEntity} /> : undefined}
-        afterExtraContent={classEntity ? <ClassAbilityTree classEntity={classEntity} /> : undefined}
-        // A class's Advancement stands under its art, in the room a tall
-        // painting leaves beside the Core trees; so do the tables an entry
-        // is rolled on, a compact box in the side column.
-        asideExtraContent={aside}
+        // A mech pattern opens on its loadout at a glance, with its totals.
+        mainLeadExtraContent={
+          pattern && isChassis(item) && !isBioTitanPattern(pattern) ? (
+            <LoadoutLedger chassis={item} pattern={pattern} />
+          ) : undefined
+        }
+        // A class's trees, then its Advancement: the page's reading, in its main track.
+        afterExtraContent={
+          classEntity ? (
+            <>
+              <ClassAbilityTree classEntity={classEntity} />
+              <ClassAdvancement classEntity={classEntity} />
+            </>
+          ) : undefined
+        }
+        // The tables an entry is rolled on: a compact box under its art.
+        asideExtraContent={sideLinks && <SideLinks list={sideLinks} />}
         asideLead={!!classEntity}
       />
     </ReferenceSurface>

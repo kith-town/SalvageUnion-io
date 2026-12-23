@@ -1,9 +1,8 @@
 import { PRODUCT } from 'game-domain/product'
 import { APP_BASE } from '../lib/appBase'
-import { PAGE_MEASURE } from '../lib/pageMeasure'
 import { componentsCopy } from '../messages/components'
 import { State } from './containers/State'
-import { Button, ChapterBand } from './index'
+import { Button, SplitFrame } from './index'
 import { GREY_HEADER } from './referenceEntity/card/cardChrome'
 
 /**
@@ -20,13 +19,10 @@ import { GREY_HEADER } from './referenceEntity/card/cardChrome'
  */
 export function Offline() {
   return (
-    <div className="su-not-found">
-      <ChapterBand measure={PAGE_MEASURE} fill={GREY_HEADER}>
-        {componentsCopy('offline')}
-      </ChapterBand>
+    <SplitFrame name={componentsCopy('offline')} fill={GREY_HEADER}>
       <State
         kind="offline"
-        className="su-not-found__body su-page-body"
+        className="su-not-found__body"
         actionsClassName="su-offline__exits"
         actions={
           <>
@@ -47,6 +43,6 @@ export function Offline() {
           {componentsCopy('offlineNoSavedCopy')}
         </p>
       </State>
-    </div>
+    </SplitFrame>
   )
 }

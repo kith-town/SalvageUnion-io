@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
 import { CHAPTER_REFS } from '../lib/chapters'
-import { PAGE_MEASURE } from '../lib/pageMeasure'
 import { componentsCopy } from '../messages/components'
 import { State } from './containers/State'
-import { CHAPTER_BAND_COLOR, ChapterBand, Slab, ToneStrip } from './index'
+import { CHAPTER_BAND_COLOR, Slab, SplitFrame, ToneStrip } from './index'
 import { GREY_HEADER } from './referenceEntity/card/cardChrome'
 
 type NotFoundProps = {
@@ -20,8 +19,8 @@ type NotFoundProps = {
 
 /**
  * The not-found content, one for the whole site: the null band (grey: the
- * page is no chapter's) with its title alone; in the body, the message at
- * body size and the search, then the "did you mean" (the missed slug run against
+ * page is no chapter's) and the search in its side half; on the page, the
+ * message at body size, then the "did you mean" (the missed slug run against
  * the SRD's search index) and the book's five chapters, each a link to its
  * section of the Contents. Every link is ink on paper: a chapter's colour is
  * its top band, as on the home index, never a text ground (ruleset §3.8) or a
@@ -33,19 +32,13 @@ type NotFoundProps = {
  */
 export function NotFound({ search, didYouMean, back }: NotFoundProps) {
   return (
-    <div className="su-not-found">
-      {/* The search is the band's control, as an index's is (C2b); on a
-          phone it leads the body, full
-          width, above the 404's words. */}
-      <ChapterBand
-        measure={PAGE_MEASURE}
-        fill={GREY_HEADER}
-        aside={<div className="su-not-found__search">{search}</div>}
-        asideAt="controls"
-      >
-        {componentsCopy('pageNotFound')}
-      </ChapterBand>
-      <State kind="not-found" className="su-not-found__body su-page-body">
+    // The search leads: under the name, over the 404's words on a phone.
+    <SplitFrame
+      name={componentsCopy('pageNotFound')}
+      fill={GREY_HEADER}
+      side={<div className="su-not-found__search">{search}</div>}
+    >
+      <State kind="not-found" className="su-not-found__body">
         <p className="su-not-found__lede">
           <strong>{componentsCopy('n404SalvageOperationFailed')}</strong>{' '}
           {componentsCopy('thisPageWasBrokenDown')}
@@ -69,6 +62,6 @@ export function NotFound({ search, didYouMean, back }: NotFoundProps) {
           </ul>
         </nav>
       </State>
-    </div>
+    </SplitFrame>
   )
 }

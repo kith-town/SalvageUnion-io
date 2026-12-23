@@ -39,7 +39,7 @@ export function StarterAside({ signedIn }: { signedIn: boolean }) {
     { key: 'play', text: buildStarterSetCopy('stepPlay') }
   ]
   return (
-    <aside className="su-starter-aside" aria-label={buildStarterSetCopy('fromCrewToTable')}>
+    <div className="su-starter-aside">
       <TitledBox title={buildStarterSetCopy('fromCrewToTable')} titleAs="h2" tone="pilot">
         <ol className="su-starter-aside__steps">
           {steps.map(step => (
@@ -82,6 +82,6 @@ export function StarterAside({ signedIn }: { signedIn: boolean }) {
           </p>
         </div>
       </TitledBox>
-    </aside>
+    </div>
   )
 }

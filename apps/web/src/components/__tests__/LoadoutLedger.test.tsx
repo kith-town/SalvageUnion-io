@@ -7,16 +7,16 @@ import { describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { RefChassis } from 'salvageunion-reference'
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { PatternLoadout } from '../PatternLoadout'
+import { LoadoutLedger } from '../LoadoutLedger'
 
 function loadout(chassisName: string, patternName: string): string {
   const chassis = SalvageUnionReference.Chassis.getByName(chassisName) as RefChassis
   const pattern = chassis.patterns.find(p => p.name === patternName)
   if (!pattern) throw new Error(`${patternName} fixture missing`)
-  return renderToStaticMarkup(<PatternLoadout chassis={chassis} pattern={pattern} />)
+  return renderToStaticMarkup(<LoadoutLedger chassis={chassis} pattern={pattern} />)
 }
 
-describe('PatternLoadout', () => {
+describe('LoadoutLedger', () => {
   test('a printed over-slot pattern’s total says it is as printed in the book', () => {
     const html = loadout('Atlas', 'Evantis')
     expect(html).toContain('4/2')

@@ -5,7 +5,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
 ## The source: the Workshop Manual
 
 1. **The book is the visual source of truth** — paper pages, colour only in bands, ink banners, framed numbers.
-2. **Chapter band** — a band in the section colour across a page, the title notched in on a paper cut-out, in ink. The foot band is text, never chips: citations on one line, book first, each by its one short name, linked to its page, a bold `//` between, no kind, cut out top right in its body's ground; a Page's is its one footer, app links under it, and stands under its title too (`PlateCite`).
+2. **Chapter band** — a band in the section colour across a page's head; from 64rem it runs on down a side half (the split: a white page beside it, down to the footer), and the title stands on the colour. The foot band is text, never chips: citations on one line, book first, each by its one short name, linked to its page, a bold `//` between, no kind, cut out top right in its body's ground; a Page's is its one footer, app links under it, and stands under its title too (`PlateCite`).
 3. **Ink stamp + framed numeral** — the stat column (`STRUCTURE POINTS | 14`), label 14px, stat order (§2.6), four a row on a Page, two on a phone (R68); full words on a Page, short labels smaller (prose: Tech Level).
 4. **The ink banner** — tier numeral, title, cost pennant, metadata on ink with a rounded tail; on screen, the card's ink header.
 5. **"ROLL THE DIE:" and "//" lines** — an underlined ink stamp over banded d20 tables; italic trait lines split by "//"; on screen, one chip group (E17).
@@ -24,10 +24,10 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    4. **Use opens the action** — in Play an on-hand action's Mini carries a rust Use after its cost, which resolves it in place (ADR-051 §6). A sheet lists no actions but in its Roll (R8).
    5. **Compact — one entity, one click** — `<Entity size="compact">`, a level-1 list item ([E6](entity-display-language.md)): one-row head, chip group (E17); nothing edits or expands in place but a read-only prep card.
    6. **Peek — the glance** — a Compact contentful (`PeekCard`) on a lifted plate, opened from a `data-peek` Mention or Tag by one `PeekHost` per app; terminal (E16).
-   7. **Page — the entity's own route** — the Description first, plain; a chassis's stats as tiles, every other's on the band (E20); then rules, the art in a side column (EDL Forms 5).
+   7. **Page — the entity's own route** — the Description first, plain; a chassis's stats as tiles, every other's on the band (E20); then rules, the art, tiles and what follows it on the side half (EDL Forms 5).
       The body starts under the band; level-1 blocks sit 12px apart; nothing is centred in spare height.
    8. **Front door — the cover** — `/`, `/build/` and `/campaigns/` signed out, sell the product in the site's own dress: one rust action, one outline beside it; Leyline Press credited by name, one ink link to buy the game; no price, banner or pop-up. `/build/` and `/campaigns/` cut their name out of a painting from the book, under a rail in the area's colour: the one place a band wears art. Signed in, `/` swaps name and actions for Welcome back.
-   9. **Manage — the owner's desk** — Training Bay, Play hub, a Game, invites: paper under the area's band, level 0, Slab sections, Compacts that link.
+   9. **Manage — the owner's desk** — Training Bay, Play hub, a Game, the account, invites: `SplitPage`: the area's colour across the head and down a side half (what the page is of, what is marked), the page beside it: level 0, Slab sections, Compacts that link.
       No stepper or in-place edit; acts are Buttons in a chip group or under a Slab, destruction `confirm`. Rust is the role's door (Play, Mediate); a make (+ New) is outlined (§3.14); Open and filters are ink.
    10. **Two measures** — Reference and Manage sit on `--page-measure` (a band title's words on it); a Live Sheet and Play fill the window. A phone page's first content is on its first screen.
 2. **§2 The rendering matrix** — one primitive per role on every surface; the surface picks its skin.

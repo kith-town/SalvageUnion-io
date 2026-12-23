@@ -48,12 +48,11 @@ import { FrontDoor } from '../build/roster/FrontDoor'
 import { Shelf } from '../build/shelves/Shelf'
 import { Shelves } from '../build/shelves/Shelves'
 import { ShelvesPart } from '../build/shelves/shelvesPart.model'
-import { FieldError, PageShell, StartHere } from '../components/app'
+import { FieldError, SplitPage, StartHere } from '../components/app'
 import type { StartHereStep } from '../components/index'
 import {
   assetSrcSetFor,
   Button,
-  ChapterBand,
   Entity,
   Input,
   ModalShell,
@@ -74,7 +73,6 @@ import { formatAgo, todayDay } from '../lib/formatDate'
 import { gameRowModel } from '../lib/games/containerRow.model'
 import { MEDIATORS_KIT_ANCHOR } from '../lib/games/gameRoster'
 import { inviteTokenFrom } from '../lib/games/inviteLink'
-import { PAGE_MEASURE } from '../lib/pageMeasure'
 import { playCopy } from '../messages/play'
 import { playGamesCopy } from '../messages/play-games'
 import { useAwaited } from '../replica/awaited'
@@ -96,7 +94,7 @@ import { gameChips, gameCrew, gameDoors } from './playHub.model'
 import { useGamePresence } from './useGamePresence'
 import { useGameSession } from './useGameSession'
 import { useSettled } from './useSettled'
-import { YourPilots } from './YourPilots'
+import { PilotsAwaited, YourPilots } from './YourPilots'
 
 type GameSummary = GameCallResult<'games.listMine'>[number]
 
@@ -106,15 +104,6 @@ const BODY = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[32]
-} satisfies CSSProperties
-
-/** The Your Games shelf's controls, at its rule's end. */
-const CONTROLS = {
-  alignItems: 'center',
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: tokens.space[8],
-  justifyContent: 'flex-end'
 } satisfies CSSProperties
 
 const JOIN = {
@@ -286,89 +275,97 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
   )
 
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      band={
-        <ChapterBand tone="play" measure={PAGE_MEASURE} asideAt="notch" aside={<Tagline />}>
-          {PRODUCT.play}
-        </ChapterBand>
+    <SplitPage
+      tone="play"
+      name={PRODUCT.play}
+      facts={<Tagline />}
+      sideLabel={playCopy('yourPilots')}
+      // What the header's Play can always play: your pilots, solo or in a Game.
+      side={
+        <Together>
+          {/* A pilot's line names its Campaign, so it waits for the list too. */}
+          {connected && <CampaignsAwaited />}
+          <YourPilots games={games} />
+        </Together>
+      }
+      acts={
+        <>
+          <JoinGame connected={connected} />
+          <NewGameControl />
+        </>
       }
     >
-      <div style={BODY}>
-        <Together>
-          {connected && <CampaignsAwaited />}
-          <Shelf
-            title={playCopy('yourGames')}
-            id="play-games"
-            action={
-              <div style={CONTROLS}>
-                <NewGameControl />
-                <JoinGame connected={connected} />
-              </div>
-            }
-            isEmpty={games === undefined || games.length === 0}
-            empty={
-              games !== undefined ? (
-                playCopy('noGamesYet')
-              ) : connected ? (
-                <Pending as="span" label={playCopy('yourGames2')} />
-              ) : (
-                playCopy('gamesListOffline')
-              )
-            }
-          >
-            {games?.map(game => (
-              <PlayGameItem
-                key={game._id}
-                game={game}
-                // The seat's door is told apart by callsign when there are several (`gameDoors`).
-                pilots={gamePilots(pilots, game._id).map(p => ({
-                  id: p.id,
-                  name: pilotCallsign(p)
-                }))}
-                channel={channelOf.get(game._id) ?? null}
-              />
-            ))}
-          </Shelf>
-          {connected && <AwayGames />}
-          {/* What the header's Play can always play: your pilots, solo or in a Game. */}
-          <YourPilots games={games} />
-          {/* The Mediator's Kit lives with the tables
-            it is for. */}
-          {/* A plain player's Kit is its one line, the sub-nav's target (r8 C8). */}
-          {connected && !showsKit && (
-            <SlabSection
-              id={MEDIATORS_KIT_ANCHOR}
-              as="h2"
-              title={playCopy('mediatorsKit')}
-              actions={
-                <Button href="/npcs/new" variant="default" size="compact">
-                  {playGamesCopy('designAnNpc')}
-                </Button>
+      {boxes => (
+        <div style={BODY}>
+          <Together>
+            {connected && <CampaignsAwaited />}
+            <PilotsAwaited />
+            <Shelf
+              title={playCopy('yourGames')}
+              id="play-games"
+              isEmpty={games === undefined || games.length === 0}
+              empty={
+                games !== undefined ? (
+                  playCopy('noGamesYet')
+                ) : connected ? (
+                  <Pending as="span" label={playCopy('yourGames2')} />
+                ) : (
+                  playCopy('gamesListOffline')
+                )
               }
             >
-              <Text variant="hint">{playGamesCopy('kitIsTheMediators')}</Text>
-            </SlabSection>
-          )}
-          {kitShown && (
-            // A band with its title's cut-out, as Your Games wears.
-            <SlabSection
-              id={MEDIATORS_KIT_ANCHOR}
-              as="h2"
-              title={playCopy('mediatorsKit')}
-              className="su-mediator-kit-section"
-              // The Kit's two lists, each under its own tab, side by side: the
-              // section names the pair, never one list alone (Ledger law).
-              bodyClassName={cn('su-shelf-ledgers', 'su-mediator-kit')}
-            >
-              <ShelvesPart.Provider value="kit">
-                <Shelves />
-              </ShelvesPart.Provider>
-            </SlabSection>
-          )}
-        </Together>
-      </div>
-    </PageShell>
+              {games?.map(game => (
+                <PlayGameItem
+                  key={game._id}
+                  game={game}
+                  // The seat's door is told apart by callsign when there are several (`gameDoors`).
+                  pilots={gamePilots(pilots, game._id).map(p => ({
+                    id: p.id,
+                    name: pilotCallsign(p)
+                  }))}
+                  channel={channelOf.get(game._id) ?? null}
+                />
+              ))}
+            </Shelf>
+            {connected && <AwayGames />}
+            {boxes}
+            {/* The Mediator's Kit lives with the tables
+            it is for, after your pilots on a phone. */}
+            {/* A plain player's Kit is its one line, the sub-nav's target (r8 C8). */}
+            {connected && !showsKit && (
+              <SlabSection
+                id={MEDIATORS_KIT_ANCHOR}
+                as="h2"
+                title={playCopy('mediatorsKit')}
+                actions={
+                  <Button href="/npcs/new" variant="default" size="compact">
+                    {playGamesCopy('designAnNpc')}
+                  </Button>
+                }
+              >
+                <Text variant="hint">{playGamesCopy('kitIsTheMediators')}</Text>
+              </SlabSection>
+            )}
+            {kitShown && (
+              // A band with its title's cut-out, as Your Games wears.
+              <SlabSection
+                id={MEDIATORS_KIT_ANCHOR}
+                as="h2"
+                title={playCopy('mediatorsKit')}
+                className="su-mediator-kit-section"
+                // The Kit's two lists, each under its own tab, side by side: the
+                // section names the pair, never one list alone (Ledger law).
+                bodyClassName={cn('su-shelf-ledgers', 'su-mediator-kit')}
+              >
+                <ShelvesPart.Provider value="kit">
+                  <Shelves />
+                </ShelvesPart.Provider>
+              </SlabSection>
+            )}
+          </Together>
+        </div>
+      )}
+    </SplitPage>
   )
 }
 

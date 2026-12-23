@@ -9,13 +9,12 @@
 import type { RefEnumSchemaName } from 'salvageunion-reference'
 import { bookName, getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
 import type { ContentsRow } from '../../components/index'
-import { ChapterBand, ContentsChapter } from '../../components/index'
+import { ContentsChapter, SplitFrame } from '../../components/index'
 import { Tagline } from '../../components/Tagline'
 import { buildChapters } from '../../lib/chapters'
 import { SITE_URL, WEBSITE } from '../../lib/constants'
 import { itemHref } from '../../lib/entityHref'
 import { listingPages, MAIN_BOOK } from '../../lib/listingEntries'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
 import type { PageModule, PageResult } from '../types'
@@ -78,44 +77,46 @@ function page(): PageResult {
       }
     },
     children: (
-      <div className="su-front">
-        <ChapterBand measure={PAGE_MEASURE} asideAt="notch" aside={<Tagline />}>
-          {pagesCopy('referenceHome')}
-        </ChapterBand>
-        <div className="su-front__body su-page-body">
-          <section id="contents" aria-label={pagesCopy('contents')}>
-            <div className="su-home__index su-front__index">
-              {/* What a phone is opened for mid-session: ahead of the book's own order. */}
+      <SplitFrame
+        name={pagesCopy('referenceHome')}
+        facts={
+          <>
+            <Tagline />
+            <p className="su-halves__lede">{imprint()}</p>
+          </>
+        }
+      >
+        <section id="contents" aria-label={pagesCopy('contents')}>
+          <div className="su-home__index su-front__index">
+            {/* What a phone is opened for mid-session: ahead of the book's own order. */}
+            <ContentsChapter
+              id="at-the-table"
+              title={pagesCopy('atTheTable')}
+              tone="ink"
+              rows={atTheTable}
+            />
+            {chapters.map(chapter => (
               <ContentsChapter
-                id="at-the-table"
-                title={pagesCopy('atTheTable')}
-                tone="ink"
-                rows={atTheTable}
+                key={chapter.id}
+                id={chapter.id}
+                title={chapter.title}
+                tone={chapter.tone}
+                rows={chapter.rows.map(row => ({
+                  ...row,
+                  stat: String(listingPages(row.schemaId).length)
+                }))}
               />
-              {chapters.map(chapter => (
-                <ContentsChapter
-                  key={chapter.id}
-                  id={chapter.id}
-                  title={chapter.title}
-                  tone={chapter.tone}
-                  rows={chapter.rows.map(row => ({
-                    ...row,
-                    stat: String(listingPages(row.schemaId).length)
-                  }))}
-                />
-              ))}
-              {/* Players' own patterns, not the book's (ADR-061). */}
-              <ContentsChapter
-                id="homebrew"
-                title={pagesCopy('homebrew')}
-                tone="mech"
-                rows={[{ label: pagesCopy('homebrewPatternsRow'), href: '/homebrew/' }]}
-              />
-              <p className="su-front__imprint">{imprint()}</p>
-            </div>
-          </section>
-        </div>
-      </div>
+            ))}
+            {/* Players' own patterns, not the book's (ADR-061). */}
+            <ContentsChapter
+              id="homebrew"
+              title={pagesCopy('homebrew')}
+              tone="mech"
+              rows={[{ label: pagesCopy('homebrewPatternsRow'), href: '/homebrew/' }]}
+            />
+          </div>
+        </section>
+      </SplitFrame>
     )
   }
 }

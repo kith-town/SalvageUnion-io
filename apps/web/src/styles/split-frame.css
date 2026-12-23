@@ -1,0 +1,330 @@
+/* A static page in the split view
+ * (`components/containers/SplitFrame.tsx`). The colour runs across the header
+ * and down the side half as one L shape, the name on it with no cut-out; the
+ * page beside it is white paper. `base.css` imports it, unlayered, over the parts
+ * it composes.
+ */
+.su-halves {
+  --su-side: 20rem;
+  --su-side-gap: var(--space-28);
+  background-color: var(--tone-band);
+  background-image: var(--su-split-hatch, none), var(--su-grain-ink);
+  /* A player's page wears its hatch as a strip over the name, clear of every word. */
+  background-position:
+    0 var(--su-split-hatch-top, 0),
+    0 0;
+  background-repeat: no-repeat, repeat;
+  background-size:
+    100% var(--space-12),
+    calc(6 * var(--space-64)) calc(6 * var(--space-64));
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  print-color-adjust: exact;
+}
+
+.su-halves[data-grain-on='ink'] {
+  background-image: var(--su-split-hatch, none), var(--su-grain-paper);
+}
+
+.su-halves__head {
+  color: var(--on-tone-band);
+  min-width: 0;
+  padding: var(--space-16) var(--su-page-gutter-inline) var(--space-8);
+}
+
+/* The name on the colour, with no cut-out: the band paints nothing here. */
+.su-halves__head > .su-chapter-band.su-chapter-band {
+  background: none;
+  clip-path: none;
+  overflow: visible;
+}
+
+.su-halves__head .su-chapter-band__row.su-chapter-band__row.su-chapter-band__row {
+  padding: 0;
+}
+
+/* The app insets a full-width band's rows itself (`build/`); here the head has the gutter. */
+.su-halves__head.su-halves__head.su-halves__head
+  > .su-chapter-band
+  > :is(.su-chapter-band__row, .su-chapter-band__eyebrow, .su-chapter-band__corner) {
+  padding-inline: 0;
+}
+
+.su-halves__head.su-halves__head
+  > .su-chapter-band.su-chapter-band
+  :is(.su-chapter-band__plate, .su-chapter-band__title)::before {
+  content: none;
+}
+
+.su-halves__head .su-chapter-band__plate.su-chapter-band__plate {
+  color: inherit;
+}
+
+.su-halves__head .su-chapter-band .su-chapter-band__title.su-chapter-band__title {
+  background: none;
+  border: 0;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  padding: var(--space-4) 0;
+  text-wrap: balance;
+}
+
+.su-halves__head
+  .su-chapter-band
+  :is(.su-chapter-band__trail, .su-plate-cite):is(.su-chapter-band__trail, .su-plate-cite) {
+  color: inherit;
+  padding: 0;
+}
+
+.su-halves__head
+  :is(.su-chapter-band__trail, .su-plate-cite, .su-halves__facts)
+  :is(a, .su-inline-ref):is(a, .su-inline-ref) {
+  border-color: currentcolor;
+  color: inherit;
+}
+
+.su-halves__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-block-start: var(--space-8);
+}
+
+.su-halves__facts .su-tagline.su-tagline {
+  align-items: flex-start;
+  color: inherit;
+  text-align: start;
+}
+
+.su-halves__lede {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.su-halves__acts {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: 0 var(--su-page-gutter-inline) var(--space-12);
+}
+
+.su-halves__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: 0 var(--su-page-gutter-inline) var(--space-16);
+}
+
+.su-halves__page {
+  background-color: var(--color-surface);
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-20) var(--su-page-gutter-inline) var(--su-page-foot);
+}
+
+/* Words straight on the colour are its own ink, which never turns with the
+   look: a page's sections, a guide's steps, the filters' count. */
+.su-halves__head .su-chapter-band.su-chapter-band :is(.su-crumbs__link, .su-crumbs__separator),
+.su-halves__side > .su-page-sections,
+.su-halves__side > .su-page-sections :is(.su-guide__toc-title, .su-guide__toc-link),
+.su-halves__side > .su-listing-page__filters .su-rail__tally,
+.su-halves__side > * > .su-rule-head.su-rule-head > .su-rule-head__label,
+.su-halves__side > * > section > .su-rule-head.su-rule-head > .su-rule-head__label {
+  border-color: currentcolor;
+  color: var(--on-tone-band);
+}
+
+/* A narrow screen has the page's contents button in their place (`PageJump`). */
+@media not (width >= 64rem) {
+  .su-halves__side:has(> .su-page-sections:only-child) {
+    display: none;
+  }
+
+  .su-halves__side > .su-page-sections {
+    display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  .su-halves--spans .su-guide__rail :is(.su-guide__toc-title, .su-guide__toc-link),
+  .su-halves--spans .su-manual__side :is(.su-entity-hero__caption, .su-entity-hero__caption a),
+  .su-halves--spans
+    .su-manual__side:not(.su-entity__railed-main *)
+    > *
+    > .su-rule-head.su-rule-head
+    > .su-rule-head__label {
+    border-color: currentcolor;
+    color: var(--on-tone-band);
+  }
+
+  .su-halves--spans .su-guide__rail .su-guide__toc-num {
+    box-shadow: inset 0 0 0 var(--bw-chrome) currentcolor;
+  }
+}
+
+@media (width >= 64rem) {
+  .su-halves {
+    display: grid;
+    grid-template-columns: /* design-tokens-ignore(item-grid): the two halves, a layout */
+      calc(var(--su-page-gutter-inline) + var(--su-side) + var(--su-side-gap))
+      minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    /* The colour runs up behind the area rail. */
+    --su-split-hatch-top: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+    margin-block-start: -2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+    padding-block-start: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+  }
+
+  .su-halves__head {
+    padding: var(--space-20) var(--su-side-gap) var(--space-12) var(--su-page-gutter-inline);
+  }
+
+  .su-halves__acts {
+    align-self: end;
+    grid-area: 1 / 2;
+    justify-content: flex-end;
+    padding-inline-start: var(--su-side-gap);
+  }
+
+  /* A long page's sections stay in view beside it. */
+  .su-halves__side > .su-page-sections {
+    position: sticky;
+    top: var(--space-24);
+  }
+
+  .su-halves__side {
+    grid-area: 2 / 1;
+    padding: var(--space-4) var(--su-side-gap) var(--space-32) var(--su-page-gutter-inline);
+  }
+
+  .su-halves__page {
+    grid-area: 2 / 2;
+    padding: var(--space-24) var(--su-page-gutter-inline) var(--su-page-foot) var(--su-side-gap);
+  }
+
+  /* An entity's page runs under both halves, its paper painted by the frame. */
+  .su-halves--spans::before {
+    background-color: var(--color-surface);
+    content: '';
+    grid-area: 2 / 2;
+  }
+
+  .su-halves--spans > .su-halves__page {
+    --su-half: calc(var(--su-side) + 2 * var(--su-side-gap));
+    background: none;
+    grid-area: 2 / 1 / auto / -1;
+    padding-inline-start: calc(var(--su-page-gutter-inline) + var(--su-half));
+    position: relative;
+  }
+
+  /* The page is one grid on the two halves: its side boxes stack down the
+     colour, and the last of them runs on beside whatever follows the main
+     track, so a tall picture never opens a gap under a short text. What it
+     has to spare goes to the last row, the one that stretches. */
+  .su-halves--spans > .su-halves__page:has(.su-manual):not(:has(> .su-entity__railed)) {
+    align-content: start;
+    column-gap: calc(2 * var(--su-side-gap));
+    display: grid;
+    grid-template-columns: /* design-tokens-ignore(item-grid): the two halves, a layout */
+      var(--su-side)
+      minmax(0, 1fr);
+    grid-template-rows: repeat(8, auto) 1fr;
+    padding-inline-start: var(--su-page-gutter-inline);
+  }
+
+  .su-halves--spans > .su-halves__page:not(:has(> .su-entity__railed)) :has(.su-manual),
+  .su-halves--spans > .su-halves__page:not(:has(> .su-entity__railed)) .su-manual {
+    display: contents;
+  }
+
+  .su-halves--spans > .su-halves__page:has(.su-manual) > *,
+  .su-halves--spans .su-manual > .su-manual__main {
+    grid-column: 2;
+  }
+
+  .su-halves--spans .su-manual > .su-manual__main {
+    grid-row: 1;
+  }
+
+  .su-halves--spans .su-manual:has(> .su-manual__side ~ .su-manual__side) > .su-manual__main {
+    grid-row: 1 / span 2;
+  }
+
+  .su-halves--spans .su-manual > .su-manual__side.su-manual__side {
+    align-self: start;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    margin-block-start: calc(-1 * var(--space-20));
+  }
+
+  .su-halves--spans .su-manual > .su-manual__side:has(~ .su-manual__side) {
+    grid-row: 1;
+  }
+
+  /* Only the first box rises to the colour's top: the art and what follows
+     stand clear of the figures over them. */
+  .su-halves--spans .su-manual > .su-manual__side ~ .su-manual__side.su-manual__side {
+    grid-row: 2 / -1;
+    margin-block-start: var(--space-12);
+  }
+
+  .su-halves--spans .su-stat-column.su-manual__stats {
+    --su-grid-max: 2;
+  }
+
+  /* A guide's contents. */
+  .su-halves--spans .su-entity-page--guide {
+    column-gap: calc(2 * var(--su-side-gap));
+    grid-template-columns: var(--su-side) minmax(0, 52rem);
+    justify-content: start;
+    margin-inline-start: calc(-1 * var(--su-half));
+  }
+
+  .su-halves--spans .su-entity-page--guide > *,
+  .su-halves--spans .su-entity-page--guide .su-guide__flow {
+    grid-column: 2;
+  }
+
+  .su-halves--spans .su-guide--page .su-guide__rail {
+    grid-column: 1;
+    margin-block-start: calc(-1 * var(--space-20));
+  }
+
+  /* What uses the entry, and the rules that explain it. */
+  .su-halves--spans > .su-halves__page > .su-entity__railed {
+    column-gap: calc(2 * var(--su-side-gap));
+    grid-template-columns: var(--su-side) minmax(0, 1fr);
+    margin-inline-start: calc(-1 * var(--su-half));
+  }
+
+  .su-halves--spans .su-entity__railed > .su-entity__railed-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .su-halves--spans .su-entity__railed > .su-sparse-rail {
+    grid-column: 1;
+    grid-row: 1;
+    margin-block-start: calc(-1 * var(--space-20));
+  }
+
+  .su-halves--spans .su-entity__railed-main .su-manual {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline-start: 0;
+  }
+
+  .su-halves--spans .su-entity__railed-main .su-manual > :is(.su-manual__main, .su-manual__side) {
+    grid-column: 1;
+    margin-block-start: 0;
+  }
+
+  .su-halves--spans .su-entity__railed-main .su-manual:has(> .su-manual__side) > .su-manual__main {
+    grid-row: 2;
+  }
+}

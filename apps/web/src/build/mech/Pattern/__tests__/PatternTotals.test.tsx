@@ -6,8 +6,8 @@
 
 import { describe, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
+import { LoadoutLedger } from '../../../../components/LoadoutLedger'
 import { countedLoadout, patternChassis } from '../../../../lib/patterns/patterns'
-import { PatternLoadout } from '../../../../reference/PatternLoadout'
 import { PatternTotals } from '../PatternTotals'
 
 const MARK = '[data-rule-break]'
@@ -49,10 +49,7 @@ describe("a saved pattern's loadout Ledger", () => {
     const chassis = patternChassis(past)
     if (!chassis) throw new Error('no scrapper')
     const { container } = render(
-      <PatternLoadout
-        chassis={chassis}
-        pattern={countedLoadout({ ...past, name: 'Mortar Wall' })}
-      />
+      <LoadoutLedger chassis={chassis} pattern={countedLoadout({ ...past, name: 'Mortar Wall' })} />
     )
     expect(container.textContent).toContain('Mini Mortar ×12')
     expect(container.querySelectorAll(`tfoot ${MARK}`)).toHaveLength(1)

@@ -6,8 +6,17 @@
  */
 
 import type { CSSProperties } from 'react'
-import type { RefMetaEntity, RefObjectContentBlock } from 'salvageunion-reference'
-import { headerFill, isAbility, parseContentBlockString } from 'salvageunion-reference'
+import type {
+  RefMetaEntity,
+  RefObjectAnyPattern,
+  RefObjectContentBlock
+} from 'salvageunion-reference'
+import {
+  headerFill,
+  isAbility,
+  isBioTitanPattern,
+  parseContentBlockString
+} from 'salvageunion-reference'
 import type { Foreground } from '../../../design/contrast'
 import { foregroundOn } from '../../../design/contrast'
 import { cn } from '../../../lib/cn'
@@ -28,8 +37,9 @@ export const madeByCredit = (madeBy: string | undefined) =>
   referenceEntityCopy('madeBy', { name: madeBy ?? referenceEntityCopy('aPlayer') })
 
 /** What a pattern's page calls its host's body: the chassis by name, or the Bio-Titan. */
-export const patternBodyLabel = (name: string, bioTitan: boolean) =>
-  referenceEntityCopy(bioTitan ? 'bioTitanBody' : 'chassisBody', { name })
+export const patternBodyLabel = (name: string, pattern: RefObjectAnyPattern | undefined) =>
+  pattern &&
+  referenceEntityCopy(isBioTitanPattern(pattern) ? 'bioTitanBody' : 'chassisBody', { name })
 
 /** What the stamp every player-made thing wears says (`HomebrewStamp`, ruleset §3.9). */
 export const HOMEBREW = 'Homebrew'

@@ -114,7 +114,7 @@ export async function findDeadLinks(page: Page, within = 'body'): Promise<Findin
       const notFound =
         status >= 400 ||
         (await probe
-          .locator('.su-not-found')
+          .locator('.su-not-found__chapters')
           .first()
           .waitFor({ timeout: 2_000 })
           .then(() => true)

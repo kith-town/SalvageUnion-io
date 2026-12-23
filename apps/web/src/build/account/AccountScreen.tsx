@@ -1,10 +1,9 @@
 import { kithAccountSettings } from 'kithtown/kith/core'
 import type { CSSProperties, ReactNode } from 'react'
 import { useRef, useState } from 'react'
-import { Cluster, ConfirmDialog, FieldError, PageShell } from '../../components/app'
+import { Cluster, ConfirmDialog, FieldError, SplitPage } from '../../components/app'
 import {
   Button,
-  ChapterBand,
   EmptyState,
   Input,
   Pending,
@@ -17,7 +16,6 @@ import { Together } from '../../components/shared/Together'
 import { useMe, useUpdateProfile } from '../../lib/account/accountApi'
 import { deleteAccount, exportAccount } from '../../lib/auth/session'
 import { useServerAction } from '../../lib/connection/useServerAction'
-import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { buildAccountCopy } from '../../messages/build-account'
 import { useAwaited } from '../../replica/awaited'
 import { isSignedIn } from '../../replica/sync'
@@ -262,20 +260,41 @@ function AccountBody() {
   )
 }
 
+/** The page's sections, for its side half: each a jump to one, once there are any. */
+function AccountContents() {
+  const { status } = useSync()
+  const me = useMe(isSignedIn(status))
+  if (!me) return null
+  const sections = [
+    { id: 'account-name', label: buildAccountCopy('displayName') },
+    { id: 'account-kith', label: KITH.heading },
+    { id: 'account-data', label: buildAccountCopy('yourData') },
+    { id: 'account-delete', label: buildAccountCopy('deleteAccount') }
+  ]
+  return (
+    <nav aria-label={buildAccountCopy('yourAccountTitle')}>
+      <ul className="su-split-page__jumps">
+        {sections.map(({ id, label }) => (
+          <li key={id}>
+            <a href={`#${id}`}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
 export function AccountScreen() {
   return (
-    <PageShell
-      measure={PAGE_MEASURE}
-      stack={false}
-      band={
-        <ChapterBand tone="ink" measure={PAGE_MEASURE}>
-          {buildAccountCopy('yourAccountTitle')}
-        </ChapterBand>
-      }
+    <SplitPage
+      tone="ink"
+      name={buildAccountCopy('yourAccountTitle')}
+      sideLabel={buildAccountCopy('yourAccountTitle')}
+      facts={<AccountContents />}
     >
       <Together>
         <AccountBody />
       </Together>
-    </PageShell>
+    </SplitPage>
   )
 }

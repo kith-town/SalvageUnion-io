@@ -24,7 +24,7 @@ const headBand = (card: Element) =>
     .querySelector<HTMLElement>('.su-entity-compact__frame')
     ?.style.getPropertyValue('--su-compact-frame')
 
-/** A class Page's trees: the Core trees, then its Advancement (the side track). */
+/** A class Page's trees: the Core trees, then its Advancement. */
 function ClassPage({
   classEntity
 }: {
@@ -272,20 +272,16 @@ describe('ClassAbilityTree training brief', () => {
   })
 })
 
-describe('ClassAdvancement under the art', () => {
-  test('a class with no path (Salvager) hands its later Core trees, a pair at a time, to the side track', () => {
+describe('ClassAdvancement', () => {
+  test('a class with no path (Salvager) has every Core tree in one section and no Advancement', () => {
     const salvager = classNamed('Salvager')
-    const main = render(<ClassAbilityTree classEntity={salvager} />).container
-    const mainTrees = main.querySelectorAll('.su-class-path__trees > *').length
-    main.remove()
-    const side = render(<ClassAdvancement classEntity={salvager} />).container
-    const sideTrees = side.querySelectorAll('.su-class-path__trees > *').length
-    expect(mainTrees % 2).toBe(0)
-    expect(sideTrees).toBeGreaterThan(0)
-    expect(mainTrees).toBeGreaterThanOrEqual(sideTrees)
+    const trees = render(<ClassAbilityTree classEntity={salvager} />).container
+    expect(trees.querySelectorAll('.su-class-path__trees > *').length).toBeGreaterThan(4)
+    const advancement = render(<ClassAdvancement classEntity={salvager} />).container
+    expect(advancement.childElementCount).toBe(0)
   })
 
-  test('a class with paths keeps every Core tree in the main track', () => {
+  test('a class with paths has its paths here and no Core tree', () => {
     const hacker = classNamed('Hacker')
     const side = render(<ClassAdvancement classEntity={hacker} />).container
     expect(side.querySelector('.su-class-path__trees--pair')).toBeNull()
@@ -324,15 +320,10 @@ describe("a class Page's markup reads in the order a phone draws it", () => {
     const { container } = render(<EntityCardStatic item={classNamed('Hacker')} />)
     const page = container.querySelector('.su-manual')
     const tracks = [...(page?.children ?? [])].map(track => track.className)
-    // Two side tracks: the art before the main track, what stands under it after.
+    // The art is the side track, before the main one, which ends on Advancement.
     // On this page leads them, at every width (RR-13): a phone reader meets
     // it over the art, before the long scroll, and a desktop one over both tracks.
-    expect(tracks).toEqual([
-      'su-manual__lead',
-      'su-manual__side',
-      'su-manual__main',
-      'su-manual__side su-manual__side--after'
-    ])
+    expect(tracks).toEqual(['su-manual__lead', 'su-manual__side', 'su-manual__main'])
     expect(page?.children[0]?.querySelector('nav')?.getAttribute('aria-label')).toBe('On this page')
     expect(page?.children[1]?.querySelector('.su-manual__art')).not.toBeNull()
     const headings = [...container.querySelectorAll('h2')].map(h => h.textContent)

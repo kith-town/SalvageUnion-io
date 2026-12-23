@@ -4,11 +4,10 @@ import type { EntityRef } from 'salvageunion-reference'
 import { NextLabel } from '../components/app'
 import type { PageContentsEntry } from '../components/classContents.model'
 import type { ChapterTone, EntityPageMeta } from '../components/index'
-import { Button, ChapterBand, EntityPageStamps, KindLabel, PlateCite } from '../components/index'
+import { Button, EntityPageStamps, KindLabel, PlateCite, SplitFrame } from '../components/index'
 import { ReferenceSurface } from '../components/ReferenceSurface'
 import { iconSize } from '../design/tokens'
 import type { BuildLink, GuideExits, MediatorLinks } from '../lib/buildLink'
-import { PAGE_MEASURE } from '../lib/pageMeasure'
 import { newIssueUrl } from '../lib/reportIssue'
 import { referenceCopy } from '../messages/reference'
 import { PageContentsMenu } from './PageContentsMenu'
@@ -87,7 +86,7 @@ function MediatorActsFoot({ add, design }: MediatorLinks) {
 
 type EntityPageFrameProps = {
   /** The page title: the entity's name, or a pattern's quoted name. */
-  title: ReactNode
+  title: string
   tone: ChapterTone
   /** The band colour when the page wears its own rather than its chapter's (`bandFillFor`). */
   fill?: string
@@ -133,102 +132,100 @@ export function EntityPageFrame({
   children
 }: EntityPageFrameProps) {
   return (
-    <article className="su-entity">
-      {/* The band and the foot are server-rendered outside the body's island:
-          the SRD's routes make their chips and neighbours links. */}
-      <ReferenceSurface>
-        <ChapterBand
-          tone={tone}
-          fill={fill}
-          measure={PAGE_MEASURE}
-          // A book is not cited to itself.
-          cite={meta.printings[0]?.source !== title && <PlateCite printings={meta.printings} />}
-          aside={
-            <EntityPageStamps
-              meta={meta}
-              legalStartingPattern={legalStartingPattern}
-              parent={parent && { label: parent.label, ref: parent.entityRef, href: parent.href }}
-            />
-          }
-          asideAt="notch"
-          action={
-            // The page's acts stand on the entity's header row, at its right
-            // end: Share, then its one call to action (Build With This, Buy
-            // this book), each a button in the band's control group (C8).
+    // The header is server-rendered outside the body's island: the SRD's routes
+    // make its chips links.
+    <ReferenceSurface>
+      <SplitFrame
+        as="article"
+        spans
+        tone={tone}
+        fill={fill}
+        name={title}
+        title={
+          <>
+            {title}
+            <KindLabel kind={meta.typeLabel} />
+          </>
+        }
+        // A book is not cited to itself.
+        cite={meta.printings[0]?.source !== title && <PlateCite printings={meta.printings} />}
+        lead={
+          // An ability's level, left of its title as its Compact sets it: just the number.
+          meta.numeral && (
             <>
-              {contents && <PageContentsMenu entries={contents} />}
-              <SharePageButton />
-              {typeof title === 'string' && (
-                // A quiet way to say the page is wrong: its glyph alone, a
-                // new public issue naming the page (`lib/reportIssue.ts`).
-                <Button
-                  href={newIssueUrl({
-                    title: referenceCopy('correctionTitle', { name: title }),
-                    body: referenceCopy('correctionBody', {
-                      name: title,
-                      kind: meta.typeLabel ?? ''
-                    })
-                  })}
-                  linkAs="a"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="default"
-                  size="iconOnly"
-                  title={referenceCopy('reportACorrection')}
-                  aria-label={`${referenceCopy('reportACorrection')} ${referenceCopy('opensInNewTab')}`}
-                  className="su-page-action"
-                >
-                  <Flag aria-hidden="true" size={iconSize.compact} />
-                </Button>
-              )}
-              {buy && (
-                // The store is off the site: a new tab, outlined on the band
-                // (§3.13), never the page's rust.
-                <Button
-                  href={buy}
-                  linkAs="a"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="default"
-                  size="compact"
-                  className="su-page-action"
-                >
-                  {referenceCopy('buyThisBook')}
-                  <ArrowUpRight aria-hidden="true" size={iconSize.compact} />
-                  <span className="su-sr-only"> {referenceCopy('opensInNewTab')}</span>
-                </Button>
-              )}
-              {build && (
-                // A link drawn as the shared Button (`Button href`): same tab, no
-                // off-site arrow — the Reference and Build are one union
-                // (ruleset §3.11).
-                <Button
-                  href={build.href}
-                  aria-label={build.ariaLabel}
-                  variant="primary"
-                  size="compact"
-                  className="su-page-action"
-                >
-                  {build.label}
-                </Button>
-              )}
+              <span className="su-sr-only">{referenceCopy('level')} </span>
+              {meta.numeral}
             </>
-          }
-          lead={
-            // An ability's level, left of its title as its Compact sets it: just the number.
-            meta.numeral && (
-              <>
-                <span className="su-sr-only">{referenceCopy('level')} </span>
-                {meta.numeral}
-              </>
-            )
-          }
-        >
-          {title}
-          <KindLabel kind={meta.typeLabel} />
-        </ChapterBand>
-      </ReferenceSurface>
-      <div className="su-entity__body su-page-body">
+          )
+        }
+        facts={
+          <EntityPageStamps
+            meta={meta}
+            legalStartingPattern={legalStartingPattern}
+            parent={parent && { label: parent.label, ref: parent.entityRef, href: parent.href }}
+          />
+        }
+        acts={
+          <>
+            {contents && <PageContentsMenu entries={contents} />}
+            <SharePageButton />
+            {
+              // A quiet way to say the page is wrong: its glyph alone, a
+              // new public issue naming the page (`lib/reportIssue.ts`).
+              <Button
+                href={newIssueUrl({
+                  title: referenceCopy('correctionTitle', { name: title }),
+                  body: referenceCopy('correctionBody', {
+                    name: title,
+                    kind: meta.typeLabel ?? ''
+                  })
+                })}
+                linkAs="a"
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="default"
+                size="iconOnly"
+                title={referenceCopy('reportACorrection')}
+                aria-label={`${referenceCopy('reportACorrection')} ${referenceCopy('opensInNewTab')}`}
+                className="su-page-action"
+              >
+                <Flag aria-hidden="true" size={iconSize.compact} />
+              </Button>
+            }
+            {buy && (
+              // The store is off the site: a new tab, outlined on the band
+              // (§3.13), never the page's rust.
+              <Button
+                href={buy}
+                linkAs="a"
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="default"
+                size="compact"
+                className="su-page-action"
+              >
+                {referenceCopy('buyThisBook')}
+                <ArrowUpRight aria-hidden="true" size={iconSize.compact} />
+                <span className="su-sr-only"> {referenceCopy('opensInNewTab')}</span>
+              </Button>
+            )}
+            {build && (
+              // A link drawn as the shared Button (`Button href`): same tab, no
+              // off-site arrow — the Reference and Build are one union
+              // (ruleset §3.11).
+              <Button
+                href={build.href}
+                aria-label={build.ariaLabel}
+                variant="primary"
+                size="compact"
+                className="su-page-action"
+              >
+                {build.label}
+              </Button>
+            )}
+          </>
+        }
+      >
         {rail ? (
           <div className="su-entity__railed">
             <div className="su-entity__railed-main">{children}</div>
@@ -237,14 +234,10 @@ export function EntityPageFrame({
         ) : (
           children
         )}
-        {foot && (
-          <ReferenceSurface>
-            <div className="su-entity__foot">{foot}</div>
-          </ReferenceSurface>
-        )}
+        {foot && <div className="su-entity__foot">{foot}</div>}
         {exits && <GuideExitsFoot {...exits} />}
         {mediator && <MediatorActsFoot {...mediator} />}
-      </div>
-    </article>
+      </SplitFrame>
+    </ReferenceSurface>
   )
 }
