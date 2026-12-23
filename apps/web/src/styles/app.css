@@ -19,6 +19,8 @@
 @import './build/sheet.css';
 /* The sheet dashboard's grammar. */
 @import './build/dash.css';
+/* What floats over a page, and the room it needs: over the split pages' own. */
+@import './afloat.css';
 /* src/components classes handed back their own type over this file's heading
    rule. */
 @import './build/libHandback.css';

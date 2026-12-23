@@ -1,12 +1,13 @@
 /**
  * A sheet's floating Undo and Roll, at the window's bottom right on its own
- * page (`SheetRoll`): Undo takes this tab's last change back (as Ctrl+Z does)
+ * page (`SheetRoll`), over the footer at the page's end (`Afloat`): Undo takes this tab's last change back (as Ctrl+Z does)
  * and stands only while there is one; Roll opens the three steps.
  */
 
 import { useCallback, useRef } from 'react'
 import { Button } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import { Afloat } from '../../shell/Afloat'
 import type { useSheetUndo } from './sheetUndo.model'
 
 export type SheetFloatsProps = {
@@ -24,24 +25,26 @@ export function SheetFloats({ undo, onRoll }: SheetFloatsProps & { onRoll: () =>
     }
   }, [])
   return (
-    <div className="su-sheet-floats" data-print="hide">
-      {undo?.standing && (
-        <Button
-          ref={handOver}
-          className="su-sheet-float"
-          title={
-            undo.next
-              ? buildSheetCopy('undoNamed', { what: undo.next })
-              : buildSheetCopy('undoLastChange')
-          }
-          onClick={() => void undo.undoLast()}
-        >
-          {buildSheetCopy('undo')}
+    <Afloat>
+      <div className="su-sheet-floats" data-print="hide">
+        {undo?.standing && (
+          <Button
+            ref={handOver}
+            className="su-sheet-float"
+            title={
+              undo.next
+                ? buildSheetCopy('undoNamed', { what: undo.next })
+                : buildSheetCopy('undoLastChange')
+            }
+            onClick={() => void undo.undoLast()}
+          >
+            {buildSheetCopy('undo')}
+          </Button>
+        )}
+        <Button ref={roll} variant="primary" className="su-sheet-float" onClick={onRoll}>
+          {buildSheetCopy('roll')}
         </Button>
-      )}
-      <Button ref={roll} variant="primary" className="su-sheet-float" onClick={onRoll}>
-        {buildSheetCopy('roll')}
-      </Button>
-    </div>
+      </div>
+    </Afloat>
   )
 }

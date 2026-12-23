@@ -25,6 +25,7 @@ import { preloadGameData } from '../lib/useGameData'
 import { ReplicaSync } from '../replica/ReplicaSync'
 import { useViewerId } from '../replica/roomCalls'
 import { SyncProvider } from '../replica/SyncProvider'
+import { AfloatStrip } from '../shell/Afloat'
 import { BAR_HIDDEN_ATTRIBUTE, hidesUnionBar, pageShowsBar } from '../shell/unionSlots'
 import '../styles/app.css'
 
@@ -169,6 +170,8 @@ function RootComponent() {
           {/* The shared page foot, on every route that draws the Union
                 bar: a Play screen fills the viewport and the page never
                 scrolls (play.md), so it has no foot, as it has no masthead. */}
+          {/* What floats over the page comes to rest here, over the foot. */}
+          <AfloatStrip />
           {barHidden ? null : <SiteFooter />}
         </EntityPageHost>
         <ToasterMount />

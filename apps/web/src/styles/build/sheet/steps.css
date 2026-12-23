@@ -15,10 +15,16 @@
   flex-direction: column;
   font-family: var(--font-body);
   font-size: var(--text-body);
-  /* Over a table's notices, as the floats it stands for are (`--su-floats-foot`, `floats.css`). */
+  /* Over a table's notices, as the floats it stands for are (`afloat.css`). */
   inset-block-end: min(var(--su-table-notices-h, 0px), 50dvh);
   inset-inline: 0;
-  max-block-size: min(78dvh, 100dvh - var(--su-floats-foot, 0px) - var(--space-32));
+  max-block-size: min(
+    78dvh,
+    100dvh -
+    var(--su-afloat-foot) -
+    env(safe-area-inset-bottom, 0px) -
+    var(--space-32)
+  );
   overflow: hidden;
   position: fixed;
   z-index: var(--z-popover);
@@ -37,7 +43,11 @@
     border: var(--bw-chrome) solid var(--color-ink);
     border-radius: var(--radius-card);
     inline-size: min(25rem, 100vw - var(--space-32));
-    inset-block-end: calc(var(--space-16) + var(--su-floats-foot, 0px));
+    inset-block-end: calc(
+      var(--space-16) +
+      var(--su-afloat-foot) +
+      env(safe-area-inset-bottom, 0px)
+    );
     inset-inline: auto calc(var(--space-16) + env(safe-area-inset-right, 0px));
   }
 }

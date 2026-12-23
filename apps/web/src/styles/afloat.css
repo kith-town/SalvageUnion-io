@@ -1,0 +1,157 @@
+/*
+ * What floats over a page of the app (`shell/Afloat.tsx`): the Stop Sign at the
+ * lower left, Undo and Roll at the lower right. They hang from a strip of no
+ * height before the footer, which keeps to the window's foot and comes to rest
+ * over the footer. A toast stands over them, at the window's foot wherever the
+ * page is: it is the body's own, so that a dialog can take it. `app.css` imports it.
+ *
+ * A bar in the page's own foot (a wizard's, Play's tab row: `--su-foot-clear`)
+ * is under them wherever the page stands, so they are always lifted over it; so
+ * are a table's notices that stand on one. Notices at the window's foot are
+ * under the footer too at the page's end, so there the strip itself stops short.
+ */
+:root {
+  --su-afloat-foot: 0px;
+  --su-afloat-lift: calc(var(--su-foot-clear, 0px) + var(--su-table-notices-h, 0px));
+  --su-afloat-edge: max(var(--space-16), env(safe-area-inset-bottom, 0px));
+}
+
+/* A long list of them opened is over everything, the strip with it. */
+html:has(.su-table-notices[data-at-foot]:not(:empty)) {
+  --su-afloat-foot: min(var(--su-table-notices-h, 0px), 50dvh);
+  --su-afloat-lift: var(--su-foot-clear, 0px);
+}
+
+.su-afloat {
+  block-size: 0;
+  inset-block-end: var(--su-afloat-foot);
+  position: sticky;
+  z-index: calc(var(--z-sticky) - 1);
+}
+
+@media print {
+  .su-afloat {
+    display: none;
+  }
+}
+
+/* ── The Stop Sign (`play/StopSign.tsx`, the kit's red button) ── */
+
+.su-afloat st-stop-sign {
+  inset-block-end: calc(var(--su-afloat-edge) + var(--su-afloat-lift));
+  position: absolute;
+}
+
+:root:has(st-stop-sign) {
+  --su-stop-room: calc(3.5rem + 2 * var(--space-16));
+  --su-toast-bottom: calc(
+    var(--su-afloat-foot) +
+    var(--su-afloat-lift) +
+    var(--su-stop-room) +
+    env(safe-area-inset-bottom, 0px)
+  );
+}
+
+/* ── Undo and Roll (`build/sheet/SheetFloats.tsx`), gone while a dialog asks something ── */
+
+:root:has(.su-sheet-floats) {
+  --su-floats-room: calc(var(--size-full) + 2 * var(--space-16));
+  --su-toast-bottom: calc(
+    var(--su-afloat-foot) +
+    var(--su-afloat-lift) +
+    max(var(--su-floats-room), var(--su-stop-room, 0px)) +
+    env(safe-area-inset-bottom, 0px)
+  );
+}
+
+.su-sheet-floats {
+  display: flex;
+  gap: var(--space-8);
+  inset-block-end: calc(var(--su-afloat-edge) + var(--su-afloat-lift));
+  inset-inline-end: calc(var(--space-16) + env(safe-area-inset-right, 0px));
+  position: absolute;
+}
+
+.su-sheet-floats .su-sheet-float {
+  box-shadow: var(--shadow-lift);
+  min-block-size: var(--size-full);
+  padding-inline: var(--space-20);
+}
+
+.su-sheet-floats .su-sheet-float:focus-visible {
+  box-shadow: var(--focus-ring-shadow);
+}
+
+:root:has([role='dialog'], [role='alertdialog']) .su-sheet-floats {
+  display: none;
+}
+
+/* ── The toasts (`partials/toaster.css`), over what stands in their corner ── */
+
+:root:has(.su-sheet-floats) st-toaster[native][position='bottom-right'] {
+  inset-block-end: var(--su-toast-bottom);
+}
+
+/* ── The room they need: what the keyboard reaches scrolls clear of them, and
+   the page's last lines stand clear over the footer ── */
+
+:root {
+  --su-afloat-room: max(var(--su-stop-room, 0px), var(--su-floats-room, 0px));
+}
+
+/* A table's notices up too (over `screens.css`'s own rule). */
+:root:has(st-stop-sign, .su-sheet-floats),
+html:has(.su-table-notices[data-at-foot]:not(:empty)):has(st-stop-sign, .su-sheet-floats) {
+  scroll-padding-bottom: calc(
+    var(--su-afloat-room) +
+    var(--su-afloat-foot) +
+    var(--su-afloat-lift) +
+    env(safe-area-inset-bottom, 0px)
+  );
+}
+
+@media screen {
+  /* In one column both corners are over the page; beside the side half, only Undo and Roll are.
+     The page's own foot is part of the room. */
+  :root:has(st-stop-sign, .su-sheet-floats) .su-split-page__frame[halves]::part(body),
+  :root:has(st-stop-sign, .su-sheet-floats) .su-kit-sheet[halves]::part(light) {
+    padding-block-end: calc(var(--su-afloat-room) - var(--space-32));
+  }
+
+  @media (width >= 60rem) {
+    /* design-tokens-ignore(raw-breakpoint): where the kit sets the halves side by side */
+    :root:has(st-stop-sign, .su-sheet-floats)
+      .su-split-page__frame[halves]:not([stacked])::part(body),
+    :root:has(st-stop-sign, .su-sheet-floats) .su-kit-sheet[halves]:not([stacked])::part(light) {
+      padding-block-end: max(0px, var(--su-floats-room, 0px) - var(--space-32));
+    }
+  }
+
+  /* From 90rem the Stop Sign stands in the page's margin, beside everything on it. */
+  @media (60rem <= width < 90rem) {
+    /* design-tokens-ignore(raw-breakpoint): the margin's own fit */
+    :root:has(st-stop-sign) .su-split[halves]:not([stacked])::part(rail),
+    :root:has(st-stop-sign) .su-split[halves]:not([stacked])::part(side) {
+      padding-block-end: var(--su-stop-room);
+    }
+  }
+
+  /* A page that is not split. */
+  :root:has(st-stop-sign, .su-sheet-floats)
+    #main-content:not(:has(.su-split[halves], .su-play-frame)) {
+    padding-block-end: var(--su-afloat-room);
+  }
+}
+
+/* Play's panes scroll themselves: every one below `lg`, the bottom row's first from it. */
+@media not (width >= 64rem) {
+  :root:has(st-stop-sign) .su-play-pane {
+    padding-block-end: var(--su-stop-room);
+  }
+}
+
+@media (width >= 64rem) {
+  :root:has(st-stop-sign) .su-play-frame__end > .su-play-pane:first-child {
+    padding-block-end: var(--su-stop-room);
+  }
+}
