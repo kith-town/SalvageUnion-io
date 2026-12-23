@@ -207,7 +207,7 @@ describe('PlayFrame — a skip link is the screen’s first Tab stop', () => {
       onTab={onTab}
       foot={null}
       labels={['Units', 'Actions', 'Side']}
-      skip={{ pane: 'centre', label: 'Skip to actions', first: '[data-first]' }}
+      skip={{ pane: 'centre', label: 'Skip to actions', first: ['[data-none]', '[data-first]'] }}
     />
   )
 

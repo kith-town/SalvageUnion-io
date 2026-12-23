@@ -118,11 +118,14 @@ const RULES = { margin: `calc(-1 * ${tokens.space[8]})` } satisfies CSSPropertie
 /** From `lg` the Reference closes the end column, under the Tables. */
 const RULES_PANE = { value: 'rules', label: playCopy('rules'), column: 'end' } as const
 
-/** The screen's first Tab stop: past the bar and the Units, onto the first action's Use (r4 A3). */
+/** The screen's first Tab stop: past the bar and the Units, onto the open action's controls, else the first action's Use (r4 A3). */
 const SKIP_TO_ACTIONS = {
   pane: 'act',
   label: playCopy('skipToActions'),
-  first: '[data-action-key] button:not([disabled])'
+  first: [
+    '[data-play-moment] [data-action-key] button:not([disabled])',
+    '[data-action-key] button:not([disabled])'
+  ]
 } as const
 
 /** The Feed section's id (`PlayFeedSection`, `idPrefix` "play"): where the bar's mark jumps. */
