@@ -243,6 +243,27 @@ describe('a Manage page in Play (ADR-052 §5, §7)', () => {
     )
   })
 
+  test('on Kith.town, the next session is the day Kith.town has, not Prep’s', async () => {
+    const at = Date.now() + 5 * 86_400_000
+    await renderHub({
+      'games.get': { ...GAME, sessionDays: ['2999-01-01'] },
+      'kith.table': {
+        campaignId: 'hollow',
+        table: { ...HOLLOW, next: { ...HOLLOW.next, startsAt: Math.floor(at / 1000) } }
+      }
+    })
+    const day = new Date(at).toLocaleDateString(undefined, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short'
+    })
+    await waitFor(() =>
+      expect(
+        within(theRail()).getByText('Next session').closest('.su-stat-cell')?.textContent
+      ).toContain(day)
+    )
+  })
+
   test('a Campaign with no day set says nothing of a next session', async () => {
     await renderHub()
     expect(screen.queryByText('Next session')).toBeNull()
@@ -1341,6 +1362,7 @@ const HOLLOW = {
   member: true,
   runs: false,
   channel: null,
+  upcoming: [],
   recent: [
     { sessionId: 's-2', number: 2, startsAt: 1_700_100_000, title: null, recaps: [] },
     {

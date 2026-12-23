@@ -85,6 +85,7 @@ export function TheGame({
   viewerId,
   mediates,
   game,
+  kithDay,
   onDelete,
   onLeft,
   onLinkReset
@@ -98,6 +99,8 @@ export function TheGame({
     /** The pilots and mechs a template Game came with: they stay when their holder goes. */
     templateUnitIds?: readonly string[] | undefined
   }
+  /** The day Kith.town has it next meeting, which stands over the one from Prep. */
+  kithDay?: string | undefined
   /** After the viewer has left the Game. */
   onLeft: () => void
   viewerId: string | null
@@ -146,7 +149,8 @@ export function TheGame({
   const candidates = members?.filter(m => !m.mediator) ?? []
   // The next day the table meets, by the viewer's own clock (the room answers from yesterday on).
   const today = todayDay()
-  const nextSession = game.sessionDays?.find(day => day >= today)
+  const planned = game.sessionDays?.find(day => day >= today)
+  const nextSession = planned && (kithDay ?? planned)
 
   return (
     <SlabSection
