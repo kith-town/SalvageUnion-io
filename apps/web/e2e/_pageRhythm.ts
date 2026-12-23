@@ -13,7 +13,8 @@ import { NESTING_SELECTORS } from './_nestingDepth'
  * - **gap** a block whose nearest block above it (the one with the lowest foot
  *   above its top, across its width) is not `gap` px away: level-1 blocks sit
  *   one 12px gap apart, a Slab and the block it heads included.
- * - **stat-frame** a stat column value cell whose frame is not 1px (§7.1).
+ * - **stat-frame** a stat column value cell whose frame is not 1px (§7.1), but
+ *   in a coloured side half, where a cream box with no line holds it.
  * - **stat-label** a stat column label not set at 14px, a short label at 12px
  *   (Source 3).
  *
@@ -222,8 +223,10 @@ function scanRhythm(a: RhythmSelectors): RhythmFinding[] {
 
     for (const v of body.querySelectorAll(a.statValue)) {
       if (!visible(v)) continue
-      const w = getComputedStyle(v).borderTopWidth
-      if (w !== '1px') found.push({ rule: 'stat-frame', detail: `a stat value framed at ${w}` })
+      const { borderTopWidth: w, borderTopLeftRadius: corner } = getComputedStyle(v)
+      const boxed = w === '0px' && corner === '8px' && !!v.closest('.su-manual__side')
+      if (w !== '1px' && !boxed)
+        found.push({ rule: 'stat-frame', detail: `a stat value framed at ${w}` })
     }
     for (const l of body.querySelectorAll(a.statLabel)) {
       if (!visible(l)) continue

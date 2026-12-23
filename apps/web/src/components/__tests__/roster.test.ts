@@ -213,6 +213,8 @@ const ROSTER = {
     'StatMeaning', // one such label alone: the mech wizard's chassis legend (r6 F3)
     'ScrapSplit', // a build's Scrap in a narrow cell, broken between Tech Levels (r6 E4)
     'MarkdownSection',
+    'RowSection',
+    'PageTabs',
     'InlineMarkdown',
     'TraitProse',
     'Conditions',

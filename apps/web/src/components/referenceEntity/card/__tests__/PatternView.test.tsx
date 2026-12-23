@@ -449,15 +449,15 @@ describe('legal starting pattern stamp', () => {
     expect(screen.getAllByText('Legal Starting Pattern').length).toBe(tagged.length)
   })
 
-  test("a chassis PAGE's pattern lines stamp exactly its tagged patterns, Starting", () => {
+  test("a chassis PAGE's pattern cards stamp exactly its tagged patterns, Starting", () => {
     const chassis = mule()
     render(<ReferenceEntityCard data={chassis} presentation="page" />)
     const tagged = (chassis.patterns ?? []).filter(p => p.legalStarting === true)
-    const ledger = screen.getByRole('table', { name: 'Mule patterns' })
-    const stamped = [...ledger.querySelectorAll('tbody tr')].filter(row =>
-      within(row as HTMLElement).queryByText('Starting')
+    const list = screen.getByRole('list', { name: 'Mule patterns' })
+    const stamped = [...list.children].filter(card =>
+      within(card as HTMLElement).queryByText('Starting')
     )
-    expect(stamped.map(row => row.querySelector('.su-ledger__name')?.textContent)).toEqual(
+    expect(stamped.map(card => card.querySelector('.su-rule-head__label')?.textContent)).toEqual(
       tagged.map(p => `“${p.name}”`)
     )
   })
@@ -493,7 +493,7 @@ describe('legal starting pattern stamp', () => {
  * difference: a mech pattern's loadout by name, the actions a Bio-Titan
  * pattern adds. The line's one link is the pattern's name.
  */
-describe('pattern lines say what each pattern changes', () => {
+describe('pattern cards say what each pattern changes', () => {
   const typhon = () => {
     const titan = SalvageUnionReference.BioTitans.getByName('Typhon')
     if (!titan) throw new Error('Typhon fixture missing')
@@ -501,28 +501,28 @@ describe('pattern lines say what each pattern changes', () => {
   }
   const testHref = (ref: EntityRef) =>
     ref.pattern ? `/${nameToSlug(ref.name)}/pattern/${nameToSlug(ref.pattern)}` : undefined
-  const lineOf = (table: HTMLElement, pattern: string) => {
-    const link = within(table).getByRole('link', { name: `“${pattern}”` })
-    const row = link.closest('tr')
-    if (!row) throw new Error(`no line for ${pattern}`)
-    return { link, row }
+  const cardOf = (list: HTMLElement, pattern: string) => {
+    const link = within(list).getByRole('link', { name: `“${pattern}”` })
+    const card = link.closest('li')
+    if (!card) throw new Error(`no card for ${pattern}`)
+    return { link, card }
   }
 
-  test('a mech pattern line on the Page lists its loadout by name', () => {
+  test('a mech pattern card on the Page lists its loadout by name', () => {
     render(withRoutes(testHref, <ReferenceEntityCard data={mule()} presentation="page" />))
-    const { link, row } = lineOf(screen.getByRole('table', { name: 'Mule patterns' }), 'Hauler')
+    const { link, card } = cardOf(screen.getByRole('list', { name: 'Mule patterns' }), 'Hauler')
     expect(link.getAttribute('href')).toBe('/mule/pattern/hauler')
-    expect(row.textContent).toContain('Transport Hold')
-    expect(row.textContent).toContain('Reactor Flare')
+    expect(card.textContent).toContain('Transport Hold')
+    expect(card.textContent).toContain('Reactor Flare')
   })
 
-  test('a Bio-Titan pattern line on the Page names the action it adds', () => {
+  test('a Bio-Titan pattern card on the Page names the action it adds', () => {
     render(withRoutes(testHref, <ReferenceEntityCard data={typhon()} presentation="page" />))
-    const table = screen.getByRole('table', { name: 'Typhon patterns' })
-    expect(within(table).getByRole('columnheader', { name: 'Actions' })).toBeTruthy()
-    const { link, row } = lineOf(table, 'Hill Worm')
-    expect(row.textContent).toContain('Metallic Reconstitution')
-    // It is not inside the line's link.
+    const list = screen.getByRole('list', { name: 'Typhon patterns' })
+    const { link, card } = cardOf(list, 'Hill Worm')
+    expect(card.querySelector('.su-pattern-card__kind')?.textContent).toBe('Actions')
+    expect(card.textContent).toContain('Metallic Reconstitution')
+    // It is not inside the card's link.
     expect(link.textContent).not.toContain('Metallic Reconstitution')
   })
 

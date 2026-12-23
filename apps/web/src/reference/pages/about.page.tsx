@@ -31,13 +31,13 @@ import type { CSSProperties } from 'react'
 import { Fragment } from 'react'
 import { getEntitySlug } from 'salvageunion-reference'
 import { Colophon } from '../../components/Colophon'
-import { Button, capsLabel, cn, InlineRef, SlabSection } from '../../components/index'
+import { Button, capsLabel, cn, InlineRef, RowSection } from '../../components/index'
 import { KofiIsland } from '../../components/islands/KofiIsland'
 import { color, fontSize, iconSize, space, weight } from '../../design/tokens'
 import { appPath } from '../../lib/appBase'
 import { builtAssetUrl, ELDRIDGE_COAST_MAP } from '../../lib/builtAssets'
 import { SITE_URL, WEBSITE } from '../../lib/constants'
-import { BOLD, PROSE } from '../../lib/docPageStyles'
+import { BOLD } from '../../lib/docPageStyles'
 import { itemHref } from '../../lib/entityHref'
 import { artists } from '../../lib/illustrators'
 import { pageTitle } from '../../lib/pageTitle'
@@ -358,7 +358,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
           </div>
 
           {/* What is this? */}
-          <SlabSection as="h2" title={pagesCopy('whatIsThis')} bodyStyle={PROSE} page>
+          <RowSection title={pagesCopy('whatIsThis')}>
             <p style={PARAGRAPH}>{pagesCopy('freeAndTheBooks')}</p>
             <p style={PARAGRAPH}>
               {pagesCopy('thisIsAnUnofficialCommunity')}{' '}
@@ -411,10 +411,10 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
               </InlineRef>
               {pagesCopy('artworkIsNotCoveredBy')}
             </p>
-          </SlabSection>
+          </RowSection>
 
           {/* Artists: who illustrated the books, each with the books that credit them */}
-          <SlabSection as="h2" title={pagesCopy('artists')} bodyStyle={PROSE} page>
+          <RowSection title={pagesCopy('artists')}>
             <p style={PARAGRAPH}>{pagesCopy('artistsIntro')}</p>
             <ul className="su-grid su-artists">
               {artists().map(({ name, books }) => (
@@ -432,9 +432,9 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
                 </li>
               ))}
             </ul>
-          </SlabSection>
+          </RowSection>
 
-          {/* Colophon: About the Dev + support + Special Thanks | LLM Statement.
+          {/* Colophon: About the Dev + support + Special Thanks + LLM Statement.
                 Static prose; the Ko-fi button is the island (DESIGN.md's table). */}
           <Colophon
             aboutMarkdown={aboutJrvsMd}

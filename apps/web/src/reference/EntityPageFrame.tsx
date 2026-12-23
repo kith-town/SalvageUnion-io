@@ -3,8 +3,15 @@ import type { ReactNode } from 'react'
 import type { EntityRef } from 'salvageunion-reference'
 import { NextLabel } from '../components/app'
 import type { PageContentsEntry } from '../components/classContents.model'
-import type { ChapterTone, EntityPageMeta } from '../components/index'
-import { Button, EntityPageStamps, KindLabel, PlateCite, SplitFrame } from '../components/index'
+import type { ChapterTone, EntityPageMeta, PageTab } from '../components/index'
+import {
+  Button,
+  EntityPageStamps,
+  KindLabel,
+  PageTabs,
+  PlateCite,
+  SplitFrame
+} from '../components/index'
 import { ReferenceSurface } from '../components/ReferenceSurface'
 import { iconSize } from '../design/tokens'
 import type { BuildLink, GuideExits, MediatorLinks } from '../lib/buildLink'
@@ -105,6 +112,8 @@ type EntityPageFrameProps = {
   exits?: GuideExits | null
   /** A denizen's Mediator links (`mediatorLinksFor`), under the body, signed in only. */
   mediator?: MediatorLinks | null
+  /** The page's own parts, one shown at a time (`public/page-tabs.js`): a chassis's Patterns and Homebrew. */
+  tabs?: readonly PageTab[] | undefined
   /** A sparse Page's side column (`SparseRail`, EDL form 5), beside its body. */
   rail?: ReactNode
   /**
@@ -127,6 +136,7 @@ export function EntityPageFrame({
   buy,
   exits,
   mediator,
+  tabs,
   rail,
   foot,
   children
@@ -164,6 +174,14 @@ export function EntityPageFrame({
             legalStartingPattern={legalStartingPattern}
             parent={parent && { label: parent.label, ref: parent.entityRef, href: parent.href }}
           />
+        }
+        tabs={
+          tabs && (
+            <>
+              <PageTabs label={title} tabs={tabs} />
+              <script defer src="/page-tabs.js" />
+            </>
+          )
         }
         acts={
           <>

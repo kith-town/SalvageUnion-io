@@ -6,7 +6,6 @@
  * the served list came back unfiltered after the pending limit (r3 C1).
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { SHOW_HOMEBREW_KEY } from '../../../lib/homebrew/endpoint'
 import interaction from '../interaction'
 
 /** An observer that never reports: the island's first box is out of view. */
@@ -49,9 +48,9 @@ describe('client:interaction', () => {
     expect(NeverSeen.watched).toBe(0)
   })
 
-  test('a chassis’s Homebrew left on still waits to be in view', () => {
-    window.localStorage.setItem(SHOW_HOMEBREW_KEY, 'on')
-    const counted = mount('HomebrewIsland', {})
+  test('the results page’s bar waits to be in view', () => {
+    window.location.href = 'http://localhost/search/?q=mule'
+    const counted = mount('SearchIsland', { variant: 'hero' })
     expect(counted.loads).toBe(0)
     expect(NeverSeen.watched).toBe(1)
   })

@@ -536,18 +536,20 @@ describe('SchemaViewerIsland', () => {
       const all = chassisEntities().length
       const tally = () => container.querySelector('.su-rail__tally')?.textContent
       const status = required(container.querySelector('.su-rail__status'), 'the status line')
-      expect(tally()).toBe(`${all} of ${all}`)
-      expect(status.textContent).toBe(`${all} of ${all}`)
+      expect(tally()).toBe(`${all} of ${all} shown`)
+      expect(status.textContent).toBe(`${all} of ${all} shown`)
       fireEvent.click(screen.getByRole('button', { name: 'Tech Level 2' }))
       const matching = chassisEntities().filter(e => getTechLevel(e) === 2)
-      expect(tally()).toBe(`${matching.length} of ${all}`)
+      expect(tally()).toBe(`${matching.length} of ${all} shown`)
       expect(container.querySelector('.su-rail__status')?.textContent).toContain('TL 2')
       expect(container.querySelectorAll('tbody:not(.su-ledger__sizer) > tr').length).toBe(
         matching.length
       )
       fireEvent.click(screen.getByRole('button', { name: 'Remove Tech Level 2' }))
-      expect(tally()).toBe(`${all} of ${all}`)
-      expect(container.querySelector('.su-rail__status')?.textContent).toBe(`${all} of ${all}`)
+      expect(tally()).toBe(`${all} of ${all} shown`)
+      expect(container.querySelector('.su-rail__status')?.textContent).toBe(
+        `${all} of ${all} shown`
+      )
     })
 
     it(

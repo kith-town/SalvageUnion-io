@@ -77,6 +77,8 @@ export function EntityCardStatic({
         // The tables an entry is rolled on: a compact box under its art.
         asideExtraContent={sideLinks && <SideLinks list={sideLinks} />}
         asideLead={!!classEntity}
+        // The frame's tabs: a chassis's Patterns and Homebrew.
+        patternsTab={!pattern && isChassis(item)}
       />
     </ReferenceSurface>
   )

@@ -6,7 +6,7 @@
  * the page itself is beside it on white paper.
  *
  * One order at every width, the markup's: the name, the acts, the side half,
- * the page. A phone reads it as one column, the side half on the colour under
+ * the tabs, the page. A phone reads it as one column, the side half on the colour under
  * the name.
  *
  * `spans` is an entity's page, whose own body holds what stands in the side
@@ -43,6 +43,8 @@ type SplitFrameProps = {
   facts?: ReactNode
   /** The page's acts, at the header's far end. */
   acts?: ReactNode
+  /** The pages beside this one, over the page (`PageTabs`). */
+  tabs?: ReactNode
   /** The side half's boxes: over the page on a narrow screen. */
   side?: ReactNode
   /** The side half's boxes when the page is read first: under it on a narrow screen. */
@@ -64,6 +66,7 @@ export function SplitFrame({
   userMade = false,
   facts,
   acts,
+  tabs,
   side,
   aside,
   spans = false,
@@ -105,6 +108,7 @@ export function SplitFrame({
         </div>
       )}
       {side && <div className="su-halves__side">{side}</div>}
+      {tabs && <div className="su-halves__tabs">{tabs}</div>}
       <div className="su-halves__page">{children}</div>
       {aside && <div className="su-halves__side">{aside}</div>}
     </Root>

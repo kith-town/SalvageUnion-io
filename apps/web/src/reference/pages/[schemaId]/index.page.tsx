@@ -19,13 +19,14 @@
  */
 
 import type { EnhancedSchemaMetadata, RefEntity, RefMetaEntity } from 'salvageunion-reference'
+import { listingColumnKeys } from '../../../components/islands/indexColumns.model'
 import type { ListingBand } from '../../../components/islands/ListingFrame'
 import { SchemaViewerListing } from '../../../components/islands/SchemaViewerIsland'
-import { chapterForSchema, listingBandFillFor } from '../../../lib/chapters'
+import { chapterForSchema, chapterListings, listingBandFillFor } from '../../../lib/chapters'
 import { PUBLISHER, SITE_URL, SRD_CRUMB, WEBSITE } from '../../../lib/constants'
 import { schemaHref } from '../../../lib/entityHref'
 import { getUniqueSources, getUniqueTechLevels, getUniqueTrees } from '../../../lib/gameData'
-import { listingEntries } from '../../../lib/listingEntries'
+import { listingEntries, listingPages } from '../../../lib/listingEntries'
 import { listingFieldFacets } from '../../../lib/listingFacets'
 import type { ListingGroup, ListingShape } from '../../../lib/listingGroups'
 import { catalogGroupBy, groupEntities } from '../../../lib/listingGroups'
@@ -81,7 +82,14 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
     trail: [
       { name: SRD_CRUMB.name, url: '/reference/' },
       { name: pluralName, url: schemaHref(schemaId) }
-    ]
+    ],
+    tabs: chapterListings(schemaId).map(row => ({
+      label: row.label,
+      href: row.href,
+      count: listingPages(row.schemaId).length,
+      here: row.schemaId === schemaId
+    })),
+    columns: listingColumnKeys(schemaId, data)
   }
   const shape: ListingShape = {
     count: data.length,

@@ -127,6 +127,8 @@ for (const width of ['page', 'phone'] as const) {
         // A column's sort, back to the book's order after.
         const sort = page.locator('#srd-listing-results thead button:visible').nth(1)
         if (await sort.count()) {
+          // Its press must not be what scrolls it into view.
+          await sort.scrollIntoViewIfNeeded()
           const before = await settled(page)
           await sort.click()
           const after = await settled(page)

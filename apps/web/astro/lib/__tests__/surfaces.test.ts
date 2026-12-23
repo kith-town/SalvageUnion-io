@@ -178,11 +178,11 @@ describe('the Reference’s home: the manual’s Contents', () => {
     expect(html).toContain('href="/chassis/"')
   })
 
-  it('sets "At the table" as a section of the index', () => {
-    const index = html.slice(html.indexOf('su-home__index'), html.indexOf('<footer'))
-    expect(index).toContain('<span>At the table</span>')
-    expect(index).toContain('href="/roll-tables/core-mechanic/"')
-    expect(index).not.toContain('On Discord')
+  it('sets "At the table" in the side half, ahead of the index', () => {
+    const side = html.slice(html.indexOf('su-halves__side'), html.indexOf('su-home__index'))
+    expect(side).toContain('<span>At the table</span>')
+    expect(side).toContain('href="/roll-tables/core-mechanic/"')
+    expect(html).not.toContain('On Discord')
   })
 
   it('opens each chapter on its band alone, with no artwork', () => {
@@ -380,8 +380,7 @@ describe('an entity page', () => {
     expect(ldCrumbs(html)).toEqual(['Reference', 'Chassis', 'Gopher'])
   })
 
-  it('lists its patterns as one Ledger, each a link, and cites its page on the foot band', () => {
-    expect(html.match(/su-ledger__table/g)).toHaveLength(1)
+  it('lists its patterns as cards, each a link, and cites its page on the foot band', () => {
     expect(html).toContain('aria-label="Gopher patterns"')
     expect(html.match(/href="\/chassis\/gopher\/pattern\/[a-z-]+\/"/g)).toHaveLength(5)
     expect(html).toContain('su-chapter-foot')

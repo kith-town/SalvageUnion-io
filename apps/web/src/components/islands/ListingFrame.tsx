@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { islandsCopy } from '../../messages/components-islands'
 import type { BreadcrumbItem } from '../atoms/BreadcrumbTrail'
 import type { ChapterTone } from '../atoms/chapterBandColor'
-import { BreadcrumbTrail, ChapterBandTrail, SplitFrame } from '../index'
+import type { PageTab } from '../index'
+import { BreadcrumbTrail, ChapterBandTrail, PageTabs, SplitFrame } from '../index'
 
 /**
  * The page's header, drawn by the island so the view toggle can sit in
@@ -18,6 +20,30 @@ export type ListingBand = {
   fill?: string
   /** The page's breadcrumbs, root-relative, the page itself last. */
   trail: BreadcrumbItem[]
+  /** The chapter's listings, this one among them: the page's tabs. */
+  tabs?: readonly PageTab[]
+  /** What the List's short column names stand for (`SV`, Salvage Value). */
+  columns?: readonly ListingColumnKey[]
+}
+
+type ListingColumnKey = { label: string; title: string }
+
+/** The List's short column names in full, in the side half; a phone has no room to spare for them. */
+function ListingColumns({ columns }: { columns: readonly ListingColumnKey[] }) {
+  return (
+    <section className="su-listing-key" aria-labelledby="listing-key">
+      <h2 id="listing-key" className="su-listing-key__title">
+        {islandsCopy('theColumns')}
+      </h2>
+      <ul className="su-listing-key__list">
+        {columns.map(({ label, title }) => (
+          <li key={label}>
+            <b>{label}</b> <span>{title}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 /**
@@ -49,7 +75,16 @@ export function ListingFrame({
         tone={band.tone}
         fill={band.fill}
         acts={view}
-        side={filters && <div className="su-listing-page__filters">{filters}</div>}
+        tabs={
+          band.tabs &&
+          band.tabs.length > 1 && <PageTabs label={islandsCopy('inThisChapter')} tabs={band.tabs} />
+        }
+        side={
+          <>
+            {filters && <div className="su-listing-page__filters">{filters}</div>}
+            {band.columns && band.columns.length > 0 && <ListingColumns columns={band.columns} />}
+          </>
+        }
       >
         {children}
       </SplitFrame>

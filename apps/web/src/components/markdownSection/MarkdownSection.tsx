@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { createElement } from 'react'
 import { fontSize, space } from '../../design/tokens'
-import { SlabSection } from '../containers/SlabSection'
+import { RowSection } from '../containers/RowSection'
 import { InlineMarkdown } from './InlineMarkdown'
 import { parseMarkdownSection } from './parseMarkdownSection'
 
@@ -35,8 +35,7 @@ const LIST = {
 
 /**
  * MarkdownSection — a `#` heading plus its blocks, rendered from a raw markdown
- * string, the blocks in the kit's `st-prose`. The heading is a solid `Slab`, the canonical section head on the
- * about/back pages. Blocks are paragraphs and `- ` bullet lists;
+ * string, the blocks in the kit's `st-prose`. Its section is a `RowSection`. Blocks are paragraphs and `- ` bullet lists;
  * `[label](href)` links are the only inline markdown interpreted.
  *
  * The prose is NOT held here: it lives in a repo-root document
@@ -70,9 +69,5 @@ export function MarkdownSection({ markdown }: MarkdownSectionProps) {
   // over the site's.
   const prose = createElement('st-prose', { style: SECTION }, body)
   if (!heading) return <section>{prose}</section>
-  return (
-    <SlabSection as="h2" title={heading} page bodyStyle={SECTION}>
-      {prose}
-    </SlabSection>
-  )
+  return <RowSection title={heading}>{prose}</RowSection>
 }
