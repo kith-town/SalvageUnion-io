@@ -28,7 +28,7 @@
   padding: var(--space-8);
   border: var(--bw-chrome) solid var(--color-ink);
   border-radius: var(--radius-card);
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 @media (hover: hover) {
@@ -102,7 +102,7 @@
   padding: 0 var(--space-12);
   border: var(--bw-chrome) solid var(--color-ink);
   border-radius: var(--radius-card);
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-cond);
   font-size: var(--text-chip);
@@ -123,6 +123,6 @@
 }
 
 .su-share::part(error) {
-  color: var(--color-status-bad);
+  color: var(--color-bad-ink);
   font-size: var(--text-chip);
 }

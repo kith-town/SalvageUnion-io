@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { borderWidth, color, font, fontSize, radius, space } from '../../design/tokens'
+import { borderWidth, font, fontSize, radius, space, themed } from '../../design/tokens'
 import { capsLabel } from './capsLabel'
 
 /**
@@ -47,7 +47,7 @@ export const ITEM_LABEL = {
 } satisfies CSSProperties
 
 export const SEPARATOR = {
-  backgroundColor: color.ink15,
+  backgroundColor: themed.ink15,
   height: borderWidth.hairline,
   margin: `${space[4]} 0`
 } satisfies CSSProperties

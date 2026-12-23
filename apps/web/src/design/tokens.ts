@@ -246,6 +246,8 @@ const base = {
    *  meld, squads — and the Denizens chapter's band. NOT the action rust,
    *  despite the tone. */
   adversary: 'rgb(140, 75, 56)',
+  /** The adversary brown as text or a frame. */
+  adversaryInk: 'rgb(140, 75, 56)',
 
   // — Class ability-tier ramp (owner's call): Advanced and Hybrid rust, and
   //   the Hybrid Classes with them. Core and Legendary reuse pilot/crawler. —
@@ -267,12 +269,28 @@ const base = {
   statusOk: 'rgb(111, 138, 74)',
   statusWarn: 'rgb(192, 122, 47)',
   statusBad: 'rgb(176, 67, 43)',
+  /** `statusBad` where it is TEXT on the page's ground, not a fill. */
+  badInk: 'rgb(176, 67, 43)',
 
   // — Ink / paper / action —
   ink: 'rgb(40, 32, 25)',
   ink2: 'rgb(70, 61, 49)',
   /** The dark header ground: the chrome's, header and footer alike (K13). */
   inkDeep: 'rgb(27, 23, 18)',
+
+  /** Ink where it is a FILL: a chip, a dark button, an ink band, all carrying paper.
+   *  Ink's own value, but it stays dark in the dark look, where `ink` turns light. */
+  stamp: 'rgb(40, 32, 25)',
+  /** A stamp under the pointer. */
+  stampHi: 'rgb(70, 61, 49)',
+  /** Ink printed on a coloured band. A band keeps its colour in the dark look, so
+   *  this stays dark there too. */
+  toneInk: 'rgb(40, 32, 25)',
+  /** What is chosen (a picked row, the open tab, a pressed option): an ink block,
+   *  which the dark look turns to paper so it still stands out. */
+  picked: 'rgb(40, 32, 25)',
+  /** Printed on `picked`. */
+  onPicked: 'rgb(251, 250, 247)',
 
   /** Ink at opacity — hairlines, placeholders, ghosts, disabled fills and
    *  shadows. Warm ink at opacity reads as the same material at distance,
@@ -299,8 +317,11 @@ const base = {
   /** The ONE light surface (ruleset §4.1) — a near-white warm paper. Pure
    *  white is retired from the UI; the only survivor is the print sheet. */
   paper: 'rgb(251, 250, 247)',
+  /** Paper as a SURFACE: cards, fields, plates. `paper` itself is the light print
+   *  on a tone or a stamp, so only this one goes dark in the dark look. */
+  surface: 'rgb(251, 250, 247)',
   /** Paper as a FOREGROUND — text and hairlines printed onto a tone or a dark
-   *  ground. Paper as a background is always the flat `paper`. */
+   *  ground. Paper as a background is always the flat `surface`. */
   paper60: 'rgb(251 250 247 / 0.6)',
   /** The de-emphasised rung ON a tone or dark ground — the inverse counterpart
    *  of `wkMuted`, which only clears AA on the light grounds: `Stat`'s
@@ -315,6 +336,8 @@ const base = {
   /** THE single action colour. */
   rust: 'rgb(168, 82, 34)',
   rustHi: 'rgb(138, 64, 25)',
+  /** The action colour where it is TEXT or a line on the page's ground, not a fill. */
+  rustInk: 'rgb(168, 82, 34)',
   /** The one sanctioned cream — RollTable banding, and nowhere else. */
   bandCream: 'rgb(243, 237, 226)',
 
@@ -371,6 +394,61 @@ export const color = {
    *  the crawler row next to it. */
   sheetGame: base.wkAccent
 } as const
+
+/**
+ * The dark look: the tokens that change under `<html data-theme="dark">`, and
+ * what to. Every other token (the bands, the tones, paper as print) is the same
+ * in both looks. theme.css's dark block mirrors this (`tokens.parity.test.ts`),
+ * and `contrast.test.ts` measures both looks.
+ */
+export const darkColor = {
+  ink: 'rgb(238, 232, 222)',
+  ink2: 'rgb(208, 199, 185)',
+  ink85: 'rgb(238 232 222 / 0.85)',
+  ink75: 'rgb(238 232 222 / 0.75)',
+  ink60: 'rgb(238 232 222 / 0.6)',
+  ink50: 'rgb(238 232 222 / 0.5)',
+  ink40: 'rgb(238 232 222 / 0.4)',
+  ink35: 'rgb(238 232 222 / 0.35)',
+  ink30: 'rgb(238 232 222 / 0.3)',
+  ink20: 'rgb(238 232 222 / 0.2)',
+  ink15: 'rgb(238 232 222 / 0.15)',
+  ink10: 'rgb(238 232 222 / 0.1)',
+  ink8: 'rgb(238 232 222 / 0.08)',
+  ink5: 'rgb(238 232 222 / 0.05)',
+  picked: 'rgb(238, 232, 222)',
+  onPicked: 'rgb(40, 32, 25)',
+  stamp: 'rgb(62, 53, 43)',
+  stampHi: 'rgb(97, 84, 69)',
+  surface: 'rgb(37, 31, 25)',
+  rustInk: 'rgb(226, 134, 82)',
+  badInk: 'rgb(232, 128, 104)',
+  bandCream: 'rgb(52, 44, 35)',
+  wkBg: 'rgb(24, 20, 16)',
+  wkBg2: 'rgb(30, 46, 55)',
+  wkMuted: 'rgb(190, 180, 166)',
+  bandMuted: 'rgb(238 232 222 / 0.78)',
+  wkFaint: 'rgb(92, 84, 74)',
+  desk: 'rgb(16, 13, 10)',
+  sheetPilotDeep: 'rgb(248, 168, 122)',
+  sheetMechDeep: 'rgb(163, 195, 178)',
+  sheetCrawlerDeep: 'rgb(226, 140, 190)',
+  adversaryInk: 'rgb(222, 152, 130)'
+} as const satisfies Partial<Record<keyof typeof color, string>>
+
+const property = (key: string) =>
+  `--color-${key
+    .replace(/([A-Z])/g, '-$1')
+    .replace(/([a-zA-Z])(\d+)/g, '$1-$2')
+    .toLowerCase()}`
+
+/**
+ * The tokens the dark look changes, as `var()` references: what an inline style
+ * uses, since a literal there would keep its light value in both looks.
+ */
+export const themed = Object.fromEntries(
+  Object.keys(darkColor).map(key => [key, `var(${property(key)})`])
+) as { readonly [K in keyof typeof darkColor]: string }
 
 /**
  * The light speckle (ruleset §3.5 "Texture") — the printed book's

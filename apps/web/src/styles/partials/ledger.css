@@ -6,7 +6,7 @@
  * cream, hairline-ruled, as the roll table's.
  */
 .su-ledger__table {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-collapse: collapse;
   font-size: var(--text-body);
   line-height: 1.3;
@@ -22,7 +22,7 @@
 
 /* The foot's cite cut-out wears the table's paper, as a card's does. */
 .su-ledger {
-  --su-foot-ground: var(--color-paper);
+  --su-foot-ground: var(--color-surface);
 }
 
 /* The head strip: the band, its labels stamps. It stays at the top of the
@@ -308,7 +308,7 @@
 }
 
 .su-ledger__action {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   display: inline-flex;
   padding: var(--space-4) var(--space-4) var(--space-2);
 }
@@ -320,7 +320,7 @@
 
 /* The sums: a last line set in ink, as a picked row is. */
 .su-ledger__table .su-ledger__total > * {
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
   font-family: var(--font-cond);
   font-size: var(--text-readout);
@@ -381,19 +381,19 @@
 
 .su-ledger__table tbody tr[data-picked],
 .su-ledger__table tbody tr[data-picked]:hover {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 .su-ledger__table tbody tr[data-picked] .su-ledger__name {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   margin-inline-start: calc(-1 * var(--space-4));
   padding: var(--space-2) var(--space-4) 0;
 }
 
 .su-ledger__table tbody tr[data-picked] :is([data-empty], [data-kind='quiet']) {
-  color: var(--color-paper);
+  color: var(--color-on-picked);
 }
 
 /* A count picker's selected row (the one the detail shows) is lined in ink;
@@ -404,7 +404,7 @@
 }
 
 .su-ledger__table tbody tr[data-picked][data-focused] {
-  outline-color: var(--color-paper);
+  outline-color: var(--color-on-picked);
   outline-offset: calc(-2 * var(--bw-pill));
 }
 
@@ -427,11 +427,11 @@
 /* A picked row is an ink ground: its count's stepper (`Stat` in edit) takes
    the on-ink plate, as under `[data-ground='ink']` (chrome K1). */
 .su-ledger__table tbody tr[data-picked] .su-stat-cell {
-  border-color: var(--color-paper);
+  border-color: var(--color-on-picked);
 }
 
 .su-ledger__table tbody tr[data-picked] .su-step-btn {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
 }
 
@@ -446,8 +446,8 @@
 }
 
 .su-ledger__table tbody tr[data-picked] .su-step-btn:disabled {
-  background-color: var(--color-paper-15);
-  color: var(--color-paper-60);
+  background-color: color-mix(in srgb, var(--color-on-picked) 15%, transparent);
+  color: color-mix(in srgb, var(--color-on-picked) 60%, transparent);
 }
 
 /* A count's steps (a wizard's pick) are a pointer's target too: each draws
@@ -924,16 +924,16 @@
    otherwise sits under the paper words, and the highlight reads as a grey. */
 .su-search-ledger .su-ledger__table tbody tr:has([aria-selected='true']),
 .su-search-ledger .su-ledger__table tbody tr[data-band]:has([aria-selected='true']) {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 .su-search-ledger .su-ledger__table tbody tr:has([aria-selected='true']) [data-empty] {
-  color: var(--color-paper-60);
+  color: color-mix(in srgb, var(--color-on-picked) 60%, transparent);
 }
 
 .su-search-ledger .su-ledger__name [aria-selected='true'] {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   padding: 0 var(--space-6);
 }

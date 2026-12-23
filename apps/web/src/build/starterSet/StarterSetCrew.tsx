@@ -11,7 +11,7 @@ import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { StarterCrewLedger } from './StarterCrewLedger'
 
 const CREDIT = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.lede,
   margin: 0

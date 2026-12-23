@@ -25,7 +25,7 @@
   block-size: var(--size-mini);
   border: var(--bw-chrome) solid var(--color-ink);
   border-radius: var(--radius-badge);
-  background: var(--color-paper);
+  background: var(--color-surface);
   transition: background-color var(--dur-fast) var(--ease);
 }
 
@@ -34,20 +34,20 @@
   inline-size: var(--space-12);
   block-size: var(--space-12);
   border-radius: var(--radius-pip);
-  background: var(--color-ink);
+  background: var(--color-ink); /* design-tokens-ignore(one-look-ground): a mark, not a ground */
   transition:
     inset-inline-start var(--dur-fast) var(--ease),
     background-color var(--dur-fast) var(--ease);
 }
 
 .su-switch[checked]::part(track) {
-  background: var(--color-ink);
+  background: var(--color-ink); /* design-tokens-ignore(one-look-ground): a mark, not a ground */
   border-color: var(--color-ink);
 }
 
 .su-switch[checked]::part(thumb) {
   inset-inline-start: calc(100% - var(--space-2) - var(--space-12));
-  background: var(--color-paper);
+  background: var(--color-surface);
 }
 
 /* Until the element loads (it comes with the first switch, not with the app),

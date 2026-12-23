@@ -39,7 +39,7 @@
    page's band. */
 .su-entity-compact__frame {
   background-clip: padding-box;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--su-compact-frame, var(--su-band, var(--color-ink-40)));
   border-style: solid;
   border-width: var(--bw-entity-compact);
@@ -243,7 +243,7 @@
    numeral in paper, as tall as the cut-out and butted against it, so the two
    read as one two-cell head (`1 | FILL OUT YOUR STATS`), a guide step's slab. */
 .su-entity-compact__head[data-notch] .su-entity-compact__line > .su-entity-compact__tier--chip {
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
   display: block;
   /* Less the line's gap and the cut-out's own 2px pull to the left. */
@@ -253,7 +253,7 @@
 
 .su-entity-compact__notch {
   align-items: baseline;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   column-gap: var(--space-8);
   display: flex;
@@ -280,7 +280,7 @@
   [data-peek-popup],
   dialog
 ) {
-  --su-ground: var(--color-paper);
+  --su-ground: var(--color-surface);
 }
 
 [data-peek-popup] .su-entity-compact__notch {
@@ -592,8 +592,8 @@
 .su-entity-compact__chip-group .su-ec-labels__stamps > .su-badge-stamp,
 .su-entity-compact__heading > .su-chips .su-ec-labels__stamps > .su-badge-stamp,
 .su-entity-compact__heading > .su-chips > .su-chip-lane > .su-badge-stamp:not(.su-badge--dashed) {
-  background-color: var(--color-ink);
-  border: var(--bw-hairline) solid var(--color-ink);
+  background-color: var(--color-stamp);
+  border: var(--bw-hairline) solid var(--color-stamp);
   box-shadow: none;
   color: var(--color-paper);
   font-size: var(--text-chip);
@@ -604,7 +604,7 @@
 /* On an ink ground (the band's `data-ground`, chrome K1) a label stamp takes
    the paper plate, so it still reads (`CardLabels`). */
 [data-ground='ink'] .su-ec-labels__stamps > .su-badge--stamp-solid {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   box-shadow: inset 0 0 0 1px var(--color-ink);
   color: var(--color-ink);
 }
@@ -623,7 +623,7 @@
   .su-entity-compact__heading
   > .su-chips
   > .su-badge-stamp:not(.su-badge--dashed) {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--color-paper);
   color: var(--color-ink);
 }
@@ -708,7 +708,9 @@
    Compact's surface. */
 .su-entity-compact__art {
   align-self: flex-end;
-  background-color: var(--color-paper);
+  background-color: var(
+    --color-paper
+  ); /* design-tokens-ignore(one-look-ground): line art printed on white, multiplied onto paper in both looks */
   display: none;
   flex: none;
   height: var(--su-head-art-min, 4.75rem);
@@ -801,7 +803,7 @@
 
 .su-entity-index__frame {
   background-clip: padding-box;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   /* The band's paint (R38) round a CompactIndex with its lead under the
      band, none round a band alone, as a Compact's frame. */
   border: var(--bw-entity-compact) solid transparent;
@@ -817,7 +819,10 @@
 
 .su-entity-index__art {
   aspect-ratio: 1;
-  background-color: var(--color-paper);
+  background-color: var(
+    --color-paper
+  ); /* design-tokens-ignore(one-look-ground): line art printed on white, multiplied onto paper in both looks */
+  color: var(--color-tone-ink);
   container-type: size;
   display: flex;
   overflow: hidden;
@@ -917,7 +922,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
    (under `wrap-reverse`, `flex-start` is the foot). */
 .su-entity-index__notch {
   align-self: flex-start;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   min-width: 0;
   /* The hole's margin (last in the file) undoes this padding: change both. */
   padding: var(--space-4) var(--space-8) var(--space-2);
@@ -981,7 +986,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
    tab is cut from, on any ground, as a Compact's frame is. */
 .su-entity-mini__body {
   background-clip: padding-box;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--su-compact-frame, var(--su-band, var(--color-ink-40)));
   border-style: solid;
   border-top: 0;
@@ -1006,7 +1011,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
    the band's foot (inside its side borders, painting nothing else), so the
    tab always opens into the paper. */
 .su-entity-mini[data-contentful] > .su-entity-mini__body {
-  box-shadow: 0 calc(-1px - var(--bw-chrome)) 0 calc(-1 * var(--bw-chrome)) var(--color-paper);
+  box-shadow: 0 calc(-1px - var(--bw-chrome)) 0 calc(-1 * var(--bw-chrome)) var(--color-surface);
   position: relative;
 }
 
@@ -1080,8 +1085,8 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 }
 
 .su-roll-choice[aria-pressed='true'] {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 @media (hover: hover) {
@@ -1381,7 +1386,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 
 .su-entity-mini__notch {
   align-items: center;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   display: flex;
   flex: 0 1 auto;
@@ -1731,17 +1736,51 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   background-color: var(--color-band-cream);
 }
 
+/* A Compact's or a Mini's band is coloured in both looks: an outlined control on
+   it ("Sheet") stays the band's ink. A row has no band. */
+:is(.su-entity-compact__head, .su-entity-mini__pill):not([data-row])
+  .su-btn--ghost:not(.su-btn--instrument, [data-ground='ink'] *) {
+  color: var(--color-tone-ink);
+}
+
+/* Its edge too, but in a chip lane: there the edge is the outline above, and the
+   border is the clear room round it. */
+:is(.su-entity-compact__head, .su-entity-mini__pill):not([data-row])
+  .su-btn--ghost:not(.su-btn--instrument, [data-ground='ink'] *, .su-chip-lane *) {
+  border-color: var(--color-tone-ink);
+}
+
+/* So does a quiet one: a box's own × on its band. */
+.su-entity-compact__head:not([data-row]) .su-btn--quiet:not([data-ground='ink'] *) {
+  color: color-mix(in srgb, var(--color-tone-ink) 75%, transparent);
+}
+
+@media (hover: hover) {
+  .su-entity-compact__head:not([data-row])
+    .su-btn--quiet:not([data-ground='ink'] *):hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-tone-ink) 10%, transparent);
+    color: var(--color-tone-ink);
+  }
+}
+
+.su-entity-compact__head:not([data-row])
+  .su-btn--quiet[aria-pressed='true']:not([data-ground='ink'] *),
+.su-entity-compact__head:not([data-row])
+  .su-btn--quiet:not([data-ground='ink'] *):active:not(:disabled) {
+  color: var(--color-tone-ink);
+}
+
 /* A rust button on a Compact's head band wears the ink keyline too (a Game's
    door on the Play hub). */
 .su-entity-compact__head .su-btn--primary:not(:disabled) {
-  outline: var(--bw-chrome) solid var(--color-ink);
+  outline: var(--bw-chrome) solid var(--color-tone-ink);
   outline-offset: calc(-1 * var(--bw-chrome));
 }
 
 /* A rust button on a Mini's band wears its ink keyline (ruleset §3.13) as an
    outline on its plate's edge, a strip's Mini control as the outlined one does. */
 .su-entity-mini__pill .su-btn--primary:not(:disabled) {
-  outline: var(--bw-chrome) solid var(--color-ink);
+  outline: var(--bw-chrome) solid var(--color-tone-ink);
   outline-offset: calc(-1 * (var(--su-mini-inset, 0px) + var(--bw-chrome)));
 }
 
@@ -1869,7 +1908,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 
 [data-rows] .su-entity-mini,
 [data-rows] .su-entity-compact__frame {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 [data-rows] :is(li, .su-grid > *):nth-child(even) > .su-entity-mini,
@@ -1877,7 +1916,11 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 [data-rows]
   :is(li, .su-grid > *):nth-child(even):is(.su-entity-compact)
   > .su-entity-compact__frame {
-  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 26%, var(--color-paper));
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) 26%,
+    var(--color-surface)
+  );
 }
 
 [data-rows] .su-entity-mini :is(.su-entity-mini__body, .su-entity-mini__head) {
@@ -2093,7 +2136,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 /* A contentful Mini's tab opens into its body's paper: the pill is the paper
    under its hole. */
 .su-entity-mini[data-contentful] .su-entity-mini__pill[data-notch] {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 .su-entity-mini__pill[data-notch] > .su-entity-mini__notch {

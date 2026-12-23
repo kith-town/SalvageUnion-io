@@ -35,14 +35,14 @@ import { UnknownItemLine } from './UnknownItemLine'
 
 /** The small body size and its own line-height. */
 const BODY_SM = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   lineHeight: 'calc(1.25 / 0.875)'
 } satisfies CSSProperties
 
 const CONFIRM = {
-  backgroundColor: tokens.color.paper,
+  backgroundColor: tokens.themed.surface,
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],

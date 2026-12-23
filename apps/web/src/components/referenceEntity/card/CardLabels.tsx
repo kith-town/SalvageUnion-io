@@ -45,7 +45,7 @@ export function CardLabels({
             shape="stamp"
             size="mini"
             className={LEAD}
-            style={seal.tone === 'var(--color-ink)' ? undefined : { backgroundColor: seal.tone }}
+            style={seal.tone === 'var(--color-stamp)' ? undefined : { backgroundColor: seal.tone }}
           >
             {seal.label}
           </Badge>

@@ -36,7 +36,8 @@ describe('parseArgs', () => {
       target: '/about',
       width: 'phone',
       out: resolve('tmp/x'),
-      signedIn: false
+      signedIn: false,
+      dark: false
     })
     expect(parseArgs(['--width=column', '/']).width).toBe('column')
   })
@@ -47,8 +48,6 @@ describe('parseArgs', () => {
     [['/a', '--width', 'tablet']],
     [['/a', '--out']],
     [['/a', '--full']],
-    // Neither app has a dark theme, so there is no flag to emulate one.
-    [['/a', '--dark']],
     [['app:starter']],
     // A target is a route: a bare name is neither a reference route nor an app one.
     [['atoms--button--primary']],
@@ -58,6 +57,12 @@ describe('parseArgs', () => {
   ])('rejects %p with the usage line', argv => {
     expect(() => parseArgs(argv)).toThrow('usage: bun run shot')
   })
+})
+
+test('--dark takes the dark look, in a file of its own', () => {
+  const args = parseArgs(['/about', '--dark'])
+  expect(args.dark).toBe(true)
+  expect(fileName(args)).toBe('about-page-dark.png')
 })
 
 test('--signed-in takes a route or a seeded page', () => {

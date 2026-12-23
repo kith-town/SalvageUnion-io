@@ -27,7 +27,7 @@ import type { ChannelOwner, PlayBinding } from './channels.model'
 import { GameChannelPicker } from './games/GameChannelPicker'
 
 const BODY = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   display: 'flex',
   flexDirection: 'column',
   fontFamily: tokens.font.body,
@@ -37,7 +37,7 @@ const BODY = {
 
 const P = { margin: 0 } satisfies CSSProperties
 
-const NOTE = { color: tokens.color.ink75, margin: 0 } satisfies CSSProperties
+const NOTE = { color: tokens.themed.ink75, margin: 0 } satisfies CSSProperties
 
 const ACTIONS = {
   alignItems: 'center',

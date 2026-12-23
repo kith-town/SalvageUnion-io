@@ -141,6 +141,15 @@ export function resolveColorOver(css: string, ground: Rgb): Rgb | undefined {
 /** The two foregrounds a band may print in, by token name. */
 export type Foreground = 'ink' | 'paper'
 
+/**
+ * Each foreground as a band prints it. A band keeps its colour in the dark
+ * look, so its ink is `tone-ink`, which stays dark there; `ink` itself turns light.
+ */
+export const BAND_FOREGROUND = {
+  ink: 'var(--color-tone-ink)',
+  paper: 'var(--color-paper)'
+} as const satisfies Record<Foreground, string>
+
 const FOREGROUND: Record<Foreground, Rgb> = {
   ink: resolveColor(color.ink) as Rgb,
   paper: resolveColor(color.paper) as Rgb

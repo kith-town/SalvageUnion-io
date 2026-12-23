@@ -42,7 +42,7 @@ import { useOpenSheet } from './useOpenSheet'
 import { useScene } from './useScene'
 
 const RESOLVING = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.chip,
   margin: 0

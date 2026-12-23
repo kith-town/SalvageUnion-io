@@ -32,7 +32,7 @@
 
 .su-sheet-bar__name {
   align-items: baseline;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   column-gap: var(--space-8);
   display: inline-flex;
@@ -66,7 +66,7 @@
 
 .su-sheet-bar__vital {
   align-items: baseline;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-chrome) solid var(--color-ink);
   column-gap: var(--space-6);
   display: grid;
@@ -127,7 +127,7 @@
 
 /* The fill, its share of the meter in the unit's paint. */
 .su-sheet-bar__meter::before {
-  background-color: var(--su-kind, var(--color-ink));
+  background-color: var(--su-kind, var(--color-stamp));
   content: '';
   inset: 0 auto 0 0;
   position: absolute;
@@ -139,7 +139,7 @@
 }
 
 .su-sheet-bar__vital[data-state='critical'] .su-sheet-bar__figure > b {
-  color: var(--color-status-bad);
+  color: var(--color-bad-ink);
 }
 
 /* The linked units: beside the acts, or on a phone a row of their own,

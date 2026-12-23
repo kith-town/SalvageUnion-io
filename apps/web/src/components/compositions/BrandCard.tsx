@@ -36,7 +36,7 @@ const CARD = {
   borderStyle: 'solid',
   borderWidth: FRAME_WIDTH,
   boxSizing: 'border-box',
-  color: color.ink,
+  color: color.ink, // design-tokens-ignore(one-look-ground): a share image has the light look alone
   display: 'flex',
   flexDirection: 'column',
   height: OG_CARD_HEIGHT,

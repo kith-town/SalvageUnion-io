@@ -24,7 +24,7 @@ import { useRouter } from '@tanstack/react-router'
 import { ArrowUpRight, ClipboardCopy } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
-import { color, fontSize, iconSize, space } from '../../design/tokens'
+import { fontSize, iconSize, space, themed } from '../../design/tokens'
 import { crashDetails, newIssueUrl } from '../../lib/reportIssue'
 import { savedWorkCopy } from '../../lib/routeErrorCopy'
 import { sharedCopy } from '../../messages/components-shared'
@@ -48,7 +48,7 @@ function currentStatus(): SyncStatus | null {
 
 /** The error text in the Box's body: small, scrolling sideways when long. */
 const ERROR_DUMP = {
-  color: color.ink,
+  color: themed.ink,
   fontSize: fontSize.chip,
   lineHeight: '1rem',
   margin: 0,

@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
-import { color, fontSize } from '../../../design/tokens'
+import { fontSize, themed } from '../../../design/tokens'
 
 /** The lead: three lines of ink-2 prose, clamped with "…". */
 const LEAD = {
-  color: color.ink2,
+  color: themed.ink2,
   display: '-webkit-box',
   flexBasis: '100%',
   fontSize: fontSize.body,

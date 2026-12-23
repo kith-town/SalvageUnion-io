@@ -10,7 +10,7 @@ import {
   useState
 } from 'react'
 import { createPortal } from 'react-dom'
-import { color, fontSize, layer, space } from '../../design/tokens'
+import { fontSize, layer, space, themed } from '../../design/tokens'
 import { CloseButton } from '../atoms/CloseButton'
 import { capsLabel } from '../atoms/capsLabel'
 import { paintFor } from '../entity'
@@ -138,7 +138,7 @@ const SUBTITLE = {
   padding: `${space[12]} ${space[20]} 0`,
   fontSize: fontSize.chip,
   lineHeight: 1.2,
-  color: color.wkMuted
+  color: themed.wkMuted
 } satisfies CSSProperties
 const SUBTITLE_CAPS = capsLabel()
 
@@ -312,7 +312,7 @@ export function ModalShell({
                 body="flush"
                 controls={
                   <span
-                    data-ground={paint.color === 'var(--color-paper)' ? 'ink' : undefined}
+                    data-ground={paint.color === 'var(--color-paper)' ? 'ink' : 'paper'}
                     style={CONTROL_SLOT}
                   >
                     <DialogClose render={<CloseButton />} />

@@ -23,7 +23,7 @@ describe('the global dress', () => {
   test('selected text is ink on the caution yellow, never the browser blue', () => {
     const rule = ruleOf(css, '::selection')
     expect(rule).toContain('background-color: var(--color-caution);')
-    expect(rule).toContain('color: var(--color-ink);')
+    expect(rule).toContain('color: var(--color-tone-ink);')
   })
 
   test('the window’s scrollbar is an ink thumb on the desk, set once', () => {

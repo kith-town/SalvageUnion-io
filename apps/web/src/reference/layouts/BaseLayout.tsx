@@ -16,7 +16,7 @@ import { createElement } from 'react'
 import { Footer, SkipLink } from '../../components/app'
 import type { FooterFoot } from '../../components/index'
 import { BreadcrumbTrail, ChapterBandTrail } from '../../components/index'
-import { color } from '../../design/tokens'
+import { themed } from '../../design/tokens'
 import { ACCOUNT_HINT_SCRIPT } from '../../lib/accountHintScript'
 import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, SITE_URL } from '../../lib/constants'
 import { SITE_LINKS } from '../../lib/docPages'
@@ -24,6 +24,7 @@ import { metaTags, SITE_ICONS, THEME_COLOR } from '../../lib/documentHead'
 import { escapeJsonForScript } from '../../lib/escapeJsonForScript'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { pageTitle } from '../../lib/pageTitle'
+import { THEME_SCRIPT } from '../../lib/themeScript'
 import { SITE_MANIFEST } from '../../pwa'
 import { Island } from '../../runtime/Island'
 import { PageJump } from '../PageJump'
@@ -64,13 +65,13 @@ const VIEW_TRANSITION_OPT_IN =
  * box. An inline `display` here would beat it.
  */
 const PAGE = {
-  backgroundColor: color.paper,
+  backgroundColor: themed.surface,
   position: 'relative'
 } satisfies CSSProperties
 
 /** The content, on the book's page ground. */
 const MAIN = {
-  backgroundColor: color.wkBg
+  backgroundColor: themed.wkBg
 } satisfies CSSProperties
 
 /**
@@ -127,13 +128,14 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        {/* Before the stylesheet: the site is light-only (`reset.css`). */}
+        {/* Before the stylesheet: light, until the script below reads otherwise. */}
         <meta name="color-scheme" content="light" />
         <meta name="text-scale" content="scale" />
-        {/* Before the stylesheet, so it waits for nothing: who is signed in. */}
+        {/* Before the stylesheet, so it waits for nothing: the light or dark look, and
+            who is signed in. One script, since the CSP names each by its hash. */}
         <script
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: the build's own constant script
-          dangerouslySetInnerHTML={{ __html: ACCOUNT_HINT_SCRIPT }}
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: the build's own constant scripts
+          dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT}${ACCOUNT_HINT_SCRIPT}` }}
         />
         <style>{VIEW_TRANSITION_OPT_IN}</style>
         <title>{title}</title>

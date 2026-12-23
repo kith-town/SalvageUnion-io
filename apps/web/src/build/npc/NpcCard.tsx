@@ -19,7 +19,7 @@ import type { NpcView } from '../../lib/npcs/npcModel'
 import { npcAsReferenceEntity, npcIdentityLine, npcKicker } from '../../lib/npcs/npcModel'
 
 const IDENTITY_LINE = {
-  color: tokens.color.ink2,
+  color: tokens.themed.ink2,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
   fontStyle: 'italic',

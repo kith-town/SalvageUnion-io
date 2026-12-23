@@ -57,7 +57,7 @@ const CHIPS = {
 const PROBLEM = { ...NOTE, fontWeight: tokens.weight.bold } satisfies CSSProperties
 
 /** The ▲ is the one mark in the bad hue; the words stay ink. */
-const MARK = { color: tokens.color.statusBad } satisfies CSSProperties
+const MARK = { color: tokens.themed.badInk } satisfies CSSProperties
 
 type PlayMediatorSeatProps = {
   seat: MediatorSeat

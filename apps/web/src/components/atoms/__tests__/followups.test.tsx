@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { cleanup, render, screen } from '@testing-library/react'
-import { color } from '../../../design/tokens'
+import { themed } from '../../../design/tokens'
 import { EmptyState } from '../../containers/EmptyState'
 import { Badge } from '../Badge'
 import { InlineRef } from '../InlineRef'
@@ -39,7 +39,7 @@ describe('Badge (unified) + presets', () => {
     expect(screen.getByText('Mule').className).toContain('su-badge--tone-mech')
     cleanup()
     render(<Badge surface="quiet">Uses</Badge>)
-    expect(screen.getByText('Uses').style.backgroundColor).toBe(color.wkBg)
+    expect(screen.getByText('Uses').style.backgroundColor).toBe(themed.wkBg)
   })
 })
 

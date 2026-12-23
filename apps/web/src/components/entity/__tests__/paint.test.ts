@@ -8,9 +8,9 @@ import { paintFor } from '../parts/paint'
  */
 describe("paintFor: the name's foreground", () => {
   test('ink on TL1 to TL3, paper from TL4 up', () => {
-    expect(paintFor('tl-1', { texture: false }).color).toBe('var(--color-ink)')
-    expect(paintFor('tl-2', { texture: false }).color).toBe('var(--color-ink)')
-    expect(paintFor('tl-3', { texture: false }).color).toBe('var(--color-ink)')
+    expect(paintFor('tl-1', { texture: false }).color).toBe('var(--color-tone-ink)')
+    expect(paintFor('tl-2', { texture: false }).color).toBe('var(--color-tone-ink)')
+    expect(paintFor('tl-3', { texture: false }).color).toBe('var(--color-tone-ink)')
     expect(paintFor('tl-4', { texture: false }).color).toBe('var(--color-paper)')
   })
 
@@ -59,7 +59,7 @@ describe('paintFor: a destroyed band', () => {
     for (const tone of ['ink', 'pilot', 'tl-1', 'tl-6']) {
       const down = paintFor(tone, { down: 'destroyed', texture: false })
       expect(down.background).toBe(GREY_HEADER)
-      expect(down.color).toBe('var(--color-ink)')
+      expect(down.color).toBe('var(--color-tone-ink)')
     }
   })
 })

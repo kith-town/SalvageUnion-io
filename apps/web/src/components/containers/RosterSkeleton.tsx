@@ -8,7 +8,7 @@
  */
 
 import type { CSSProperties } from 'react'
-import { borderWidth, color, radius, space } from '../../design/tokens'
+import { borderWidth, radius, space, themed } from '../../design/tokens'
 import { containersCopy } from '../../messages/components-containers'
 import { Ghost } from '../atoms/Ghost'
 import { GhostRow, SkeletonFrame } from './Skeleton'
@@ -23,7 +23,7 @@ const COLUMN_HEAD = {
 const COLUMN_TITLE = {
   height: space[20],
   width: '96px',
-  backgroundColor: color.ink20
+  backgroundColor: themed.ink20
 } satisfies CSSProperties
 
 const COLUMN_ACTION = {
@@ -32,8 +32,8 @@ const COLUMN_ACTION = {
   borderRadius: radius.card,
   borderStyle: 'solid',
   borderWidth: borderWidth.chrome,
-  borderColor: color.ink10,
-  backgroundColor: color.paper
+  borderColor: themed.ink10,
+  backgroundColor: themed.surface
 } satisfies CSSProperties
 
 const ROWS = { display: 'flex', flexDirection: 'column', gap: space[12] } satisfies CSSProperties

@@ -102,6 +102,10 @@
     align-items: flex-end;
     text-align: right;
   }
+
+  .su-chapter-band[data-ground='paper'] .su-tagline {
+    color: var(--color-tone-ink);
+  }
 }
 
 /* On the home show's ink-deep plate the tagline is paper, as every plate's

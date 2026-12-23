@@ -36,13 +36,13 @@
    a column's) stops painting and its tab paints it instead. The Ledger is a
    paper panel (its rows are paper), so the holes show that paper. */
 .su-open:not(.su-open--sub) {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 .su-open:not(.su-open--sub)
   thead
   th:has(.su-open__col-tab, .su-open__title > .su-rule-head__label) {
-  --su-strip: var(--su-kind, var(--color-ink));
+  --su-strip: var(--su-kind, var(--color-stamp));
   --su-strip-grain: var(--su-kind-grain);
   background-color: transparent;
   isolation: isolate;
@@ -67,7 +67,7 @@
 .su-slab-section--panel,
 .su-manual__ability,
 .su-class-brief:has(> .su-class-brief__cards[data-rows]) {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 /* The panel closes in its band's paint (hard rule R38): its sides, and a foot

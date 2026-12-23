@@ -145,7 +145,7 @@ body:has(.su-front--show) main {
 /* The slides clip their own art as it turns, never the show. */
 .su-front__show {
   --su-show-step: 7s;
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   flex: 1 1 auto;
   isolation: isolate;
   /* The screen between the Union bar and the footer: the home is never taller

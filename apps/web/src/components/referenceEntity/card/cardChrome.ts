@@ -39,12 +39,12 @@ export const HOMEBREW = 'Homebrew'
  * light one and a band that prints paper toward the dark one, so a dulled band
  * keeps its foreground and its contrast (5.2:1 at worst across the palette). */
 const DULL_GREY = {
-  ink: 'color-mix(in srgb, var(--color-ink) 30%, var(--color-paper))',
-  paper: 'color-mix(in srgb, var(--color-ink) 70%, var(--color-paper))'
+  ink: 'color-mix(in srgb, var(--color-tone-ink) 30%, var(--color-paper))',
+  paper: 'color-mix(in srgb, var(--color-tone-ink) 70%, var(--color-paper))'
 } as const
 
 /** A DESTROYED band: flat grey, ink half-mixed into paper, whatever its tone. */
-export const GREY_HEADER = 'color-mix(in srgb, var(--color-ink) 50%, var(--color-paper))'
+export const GREY_HEADER = 'color-mix(in srgb, var(--color-tone-ink) 50%, var(--color-paper))'
 
 /** A DAMAGED band: its own colour dulled toward grey, not
  * replaced by it, so it still reads as the same entity. Every form (Mini,
@@ -115,7 +115,7 @@ export type CardColors = {
  *   are retired: an action is an ink banner, not a faded relative of its host.)
  *   Crawler pink carries neither ink nor paper at 4.5:1, so a crawler header
  *   paints the deeper crawler band and prints paper (ruleset §3.8, `textBand`).
- * - INK fill: `--color-ink`, paper text.
+ * - INK fill: `--color-stamp`, paper text.
  * - DAMAGED (write layer): the band dulls toward grey (`dullBand`), keeping its
  *   foreground. DESTROYED: flat grey (`GREY_HEADER`), whatever the fill.
  *
@@ -133,8 +133,8 @@ export function resolveCardColors({
   fill: HeaderFill
 }): CardColors {
   if (fill === 'ink') {
-    if (!isDown) return { onBand: 'paper', bandColor: 'var(--color-ink)' }
-    const dulled = downBand('var(--color-ink)', isDown)
+    if (!isDown) return { onBand: 'paper', bandColor: 'var(--color-stamp)' }
+    const dulled = downBand('var(--color-stamp)', isDown)
     return { onBand: onTone(dulled, 'paper'), bandColor: dulled }
   }
   // A tone that carries neither foreground at 4.5:1 paints its deeper text

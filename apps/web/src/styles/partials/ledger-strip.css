@@ -15,7 +15,11 @@
 /* A picked row keeps its ink (ledger.css): the band's tint under paper words
    reads as a disabled row. */
 .su-ledger__table tbody tr[data-band]:not([data-picked]) {
-  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 26%, var(--color-paper));
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) 26%,
+    var(--color-surface)
+  );
 }
 
 /* From `sm` a row stands taller, its fill cells too (`ledger.css` zeroes
@@ -94,7 +98,7 @@
 
 .su-ledger__head :is(th:not(:first-child), .su-ledger__rank) .su-badge--stamp-solid {
   align-items: center;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   display: inline-flex;
   gap: var(--space-2);

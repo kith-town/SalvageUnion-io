@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 import { createElement } from 'react'
-import { color, font, fontSize, radius, space, weight } from '../../design/tokens'
+import { font, fontSize, radius, space, themed, weight } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { INPUT_FOCUS } from './interaction'
 
@@ -33,7 +33,7 @@ type RadioProps = Omit<ComponentPropsWithRef<'input'>, 'type'> & {
  */
 const CHOICE_ROW = {
   alignItems: 'center',
-  borderColor: color.ink,
+  borderColor: themed.ink,
   borderRadius: radius.card,
   borderStyle: 'solid',
   cursor: 'pointer',
@@ -45,11 +45,11 @@ const CHOICE_ROW = {
 const CHOICE_ROW_STACKED = { ...CHOICE_ROW, alignItems: 'flex-start' } satisfies CSSProperties
 
 /** The native input in the form vocabulary: an ink fill. */
-const CHOICE_INPUT = { accentColor: color.ink } satisfies CSSProperties
+const CHOICE_INPUT = { accentColor: themed.ink } satisfies CSSProperties
 const CHOICE_INPUT_STACKED = { ...CHOICE_INPUT, marginTop: space[2] } satisfies CSSProperties
 
 const LABEL_TEXT = {
-  color: color.ink,
+  color: themed.ink,
   fontFamily: font.body,
   fontSize: fontSize.body,
   fontWeight: weight.medium,
@@ -58,7 +58,7 @@ const LABEL_TEXT = {
 const LABEL_TEXT_STACKED = { ...LABEL_TEXT, fontWeight: weight.bold } satisfies CSSProperties
 
 const DESCRIPTION = {
-  color: color.wkMuted,
+  color: themed.wkMuted,
   fontFamily: font.body,
   fontSize: fontSize.chip,
   lineHeight: 'calc(1 / 0.75)'

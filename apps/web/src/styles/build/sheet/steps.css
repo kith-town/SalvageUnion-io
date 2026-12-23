@@ -7,7 +7,7 @@
 
 .su-steps {
   --su-steps-tone: var(--color-mech);
-  background: var(--color-paper);
+  background: var(--color-surface);
   border-block-start: var(--bw-chrome) solid var(--color-ink);
   box-shadow: var(--shadow-lift);
   color: var(--color-ink);
@@ -66,7 +66,7 @@
 }
 
 .su-steps__title {
-  background: var(--color-paper);
+  background: var(--color-surface);
   font-family: var(--font-cond);
   font-size: var(--text-title);
   font-weight: var(--font-weight-bold);
@@ -215,8 +215,8 @@
 }
 
 .su-steps__die {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-picked);
+  color: var(--color-on-picked);
   display: grid;
   font-family: var(--font-cond);
   font-size: var(--text-hero);

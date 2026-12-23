@@ -95,7 +95,7 @@ export function ContentsChapter({
   )
   return (
     <section id={id} className="su-contents__chapter" aria-labelledby={headingId}>
-      <ToneStrip color={tone === 'ink' ? 'var(--color-ink)' : CHAPTER_BAND_COLOR[tone]} />
+      <ToneStrip color={tone === 'ink' ? 'var(--color-stamp)' : CHAPTER_BAND_COLOR[tone]} />
       <h2 id={headingId} className="su-contents__heading">
         {href ? (
           <a href={href} className="su-contents__title-link" onClick={() => onFollow?.()}>

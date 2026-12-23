@@ -18,7 +18,7 @@ import { COLUMN, LIST } from './npcStyles.model'
 const RESULT_BUTTON = { justifyContent: 'space-between', width: '100%' } satisfies CSSProperties
 
 /** The quiet line a search with no match reads. */
-const NONE = { color: tokens.color.ink75, margin: 0 } satisfies CSSProperties
+const NONE = { color: tokens.themed.ink75, margin: 0 } satisfies CSSProperties
 
 /**
  * Where an action is printed: the entry that carries it ("Combat Pilot",

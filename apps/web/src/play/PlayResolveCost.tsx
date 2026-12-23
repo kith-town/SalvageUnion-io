@@ -9,7 +9,7 @@
 import type { CSSProperties } from 'react'
 import { Radio } from '../components/app'
 import { ActivationCost, capsLabel, cn, Stat } from '../components/index'
-import { color, font, fontSize, space, weight } from '../design/tokens'
+import { font, fontSize, space, themed, weight } from '../design/tokens'
 import { playCopy } from '../messages/play'
 import type { ResolveModel } from './actionsDeck.model'
 
@@ -26,7 +26,7 @@ const NO_COST = {
   fontFamily: font.cond,
   fontWeight: weight.bold,
   fontSize: fontSize.chip,
-  color: color.wkMuted // design-tokens-ignore(muted-note): a condensed label
+  color: themed.wkMuted // design-tokens-ignore(muted-note): a condensed label
 } satisfies CSSProperties
 
 /**

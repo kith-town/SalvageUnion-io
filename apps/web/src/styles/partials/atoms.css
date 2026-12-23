@@ -77,13 +77,17 @@
 .su-eyebrow--tone-deep {
   color: var(--tone-deep, var(--color-ink));
 }
+/* A choice's labels print in its entity's tone (`ChoiceGroups.tsx`). */
+.su-choice-tone {
+  --tone-deep: color-mix(in srgb, var(--su-choice-tone) var(--su-tone-print), var(--color-ink));
+}
 
 /* `POSTER_STAMP` (`atoms/posterStamp.ts`), after `capsLabel`: the wrapping
  * ink label whose ground repeats on every line. */
 .su-poster-stamp {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
   display: inline;
 }
@@ -126,7 +130,7 @@
    the inked highlighted one too. Nothing else about the name changes. */
 .su-mark {
   background-color: var(--color-caution);
-  color: var(--color-ink);
+  color: var(--color-tone-ink);
 }
 
 /* ── Stat ── */

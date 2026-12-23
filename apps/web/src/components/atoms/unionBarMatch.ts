@@ -1,4 +1,5 @@
 import type { Foreground } from '../../design/contrast'
+import { BAND_FOREGROUND } from '../../design/contrast'
 
 /**
  * A page-scale band's kind colour (`kindMatchCss`), keyed on the band whose
@@ -33,7 +34,7 @@ export const BAND_KEY_ATTRIBUTE = 'data-band'
 export function kindMatchCss(key: string, band: string, foreground: Foreground): string {
   // The area rail stands on the band itself and writes in its foreground
   // (`--su-on-kind`): one colour from the header's foot to the band's.
-  const vars = `{--su-kind:${band};--su-on-kind:var(--color-${foreground});--su-kind-grain:var(--su-grain-${foreground})}`
+  const vars = `{--su-kind:${band};--su-on-kind:${BAND_FOREGROUND[foreground]};--su-kind-grain:var(--su-grain-${foreground})}`
   return (
     `:root:has(${LEADING_BAND}[${BAND_KEY_ATTRIBUTE}='${key}'])${vars}` +
     `:has(> ${BAND}[${BAND_KEY_ATTRIBUTE}='${key}'])${vars}`

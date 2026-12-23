@@ -24,9 +24,10 @@
 
 html,
 :host {
-  /* The site has one palette, a light one. Saying so keeps the browser's own
-     parts (scrollbars, native controls, the canvas before CSS) light in a dark
-     OS, and stops a browser's auto-dark from repainting the page. */
+  /* Light unless the reader's choice says dark (theme.css's dark block, which is
+     unlayered and so wins). Saying so keeps the browser's own parts (scrollbars,
+     native controls, the canvas before CSS) in the page's look, and stops a
+     browser's auto-dark from repainting it. */
   color-scheme: light;
   /* A native control no component dresses (a range, a progress bar, a date
      picker's highlight) fills in ink, never the browser's blue. */

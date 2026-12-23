@@ -38,9 +38,9 @@ import { WhenDamaged } from './WhenDamaged'
  */
 export const CRAWLER_ABILITY_SEAL = {
   label: referenceEntityCopy('crawlerAbility'),
-  tone: 'var(--color-ink)'
+  tone: 'var(--color-stamp)'
 }
-const CRAWLER_NPC_SEAL = { label: referenceEntityCopy('npc'), tone: 'var(--color-ink)' }
+const CRAWLER_NPC_SEAL = { label: referenceEntityCopy('npc'), tone: 'var(--color-stamp)' }
 
 const BODY_PAD: Record<Size, { ruled: string; open: string }> = {
   full: { ruled: `${space[2]} ${space[14]} ${space[12]}`, open: `${space[12]} ${space[14]}` },

@@ -28,7 +28,7 @@ const LIST = {
 } satisfies CSSProperties
 
 const REASONS = {
-  color: tokens.color.ink2,
+  color: tokens.themed.ink2,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   margin: 0,

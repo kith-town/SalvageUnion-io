@@ -6,13 +6,13 @@
 import type { CSSProperties } from 'react'
 import { tokens } from '../../components/index'
 
-const { borderWidth, color, radius, size, space } = tokens
+const { borderWidth, radius, size, space, themed } = tokens
 
 /** The one well around the chip row: §4.4's scale, never the 10px rung. */
 export const CHIP_WELL = {
   alignItems: 'center',
-  backgroundColor: color.paper,
-  border: `${borderWidth.chrome} solid ${color.ink}`,
+  backgroundColor: themed.surface,
+  border: `${borderWidth.chrome} solid ${themed.ink}`,
   borderRadius: radius.card,
   display: 'flex',
   flexWrap: 'wrap',

@@ -47,7 +47,7 @@
    on the slab's ink, the name on a paper cell that runs to the stamp's edges,
    inside its ink rule (`GuideSteps`'s `StepHead`). */
 .su-guide__step-name {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   box-shadow: inset 0 0 0 var(--bw-chrome) var(--color-ink);
   color: var(--color-ink);
   display: inline-block;
@@ -226,7 +226,7 @@
 
 /* The pipe: from under the tab to the next step's tab, across the gap. */
 .su-guide--page .su-guide__step::before {
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   bottom: calc(-1 * var(--space-12));
   content: '';
   left: calc((var(--su-guide-tab) - var(--su-guide-pipe)) / 2);
@@ -249,7 +249,7 @@
 
 .su-guide--page .su-guide__step > .su-guide__tab {
   align-self: start;
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   border-radius: var(--radius-badge);
   color: var(--color-paper);
   display: grid;
@@ -267,7 +267,7 @@
 }
 
 .su-guide--page .su-guide__step[data-optional] > .su-guide__tab {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   box-shadow: inset 0 0 0 var(--bw-pill) var(--color-ink);
   color: var(--color-ink);
 }
@@ -382,8 +382,8 @@
 }
 
 .su-guide__toc-link[aria-current] > .su-guide__toc-num {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 /*
@@ -519,7 +519,9 @@
 }
 
 .su-entity-hero__plate {
-  background-color: var(--color-paper);
+  background-color: var(
+    --color-paper
+  ); /* design-tokens-ignore(one-look-ground): line art printed on white, multiplied onto paper in both looks */
   border: var(--bw-hairline) solid var(--color-ink-20);
   padding: var(--su-hero-inset);
 }
@@ -541,6 +543,12 @@
 .su-entity-hero--bare > .su-entity-hero__plate {
   background-color: transparent;
   border: 0;
+}
+
+/* It has no paper to print on, so it is drawn as it is: multiplied on to the
+   dark look's ground it would be black. */
+[data-theme='dark'] .su-entity-hero--bare .su-entity-hero__img {
+  mix-blend-mode: normal;
 }
 
 .su-entity-hero__img {

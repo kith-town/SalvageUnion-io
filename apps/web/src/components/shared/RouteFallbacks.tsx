@@ -15,7 +15,7 @@
  */
 
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
-import { color, space } from '../../design/tokens'
+import { space, themed } from '../../design/tokens'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { sharedCopy } from '../../messages/components-shared'
 import { PageShell } from '../app'
@@ -30,7 +30,7 @@ import { useLoadingBand } from './useLoadingBand'
 
 const SHELL = {
   alignItems: 'center',
-  backgroundColor: color.wkBg,
+  backgroundColor: themed.wkBg,
   display: 'flex',
   justifyContent: 'center',
   padding: space[24]

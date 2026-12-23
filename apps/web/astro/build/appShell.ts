@@ -16,12 +16,18 @@ import { BASE_STYLESHEET } from '../lib/assets'
 export function appShell(
   siteOrigin: string | undefined,
   root = ''
-): { head: string; body: string } {
+): { lead: string; head: string; body: string } {
   const { head, body } = shellParts(root)
   const links = `<link rel="stylesheet" href="${BASE_STYLESHEET.href}"><link rel="manifest" href="${SITE_MANIFEST}">`
   const named = head.replaceAll(
     `${originOf()}${appPath('/')}`,
     `${originOf(siteOrigin)}${appPath('/')}`
   )
-  return { head: named.replace('</title>', `</title>${links}`), body }
+  // The look's script marks the color-scheme meta, so the head opens with it.
+  const at = named.indexOf('>', named.indexOf('name="color-scheme"')) + 1
+  return {
+    lead: named.slice(0, at),
+    head: named.slice(at).replace('</title>', `</title>${links}`),
+    body
+  }
 }

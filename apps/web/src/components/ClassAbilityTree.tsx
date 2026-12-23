@@ -198,7 +198,7 @@ const TIER_BAND: Record<TreeTrack, string> = {
 const tierPaint = (tier: TreeTrack) =>
   ({
     background: TIER_BAND[tier],
-    color: 'var(--color-ink)',
+    color: 'var(--color-tone-ink)',
     ink: false
   }) as const
 

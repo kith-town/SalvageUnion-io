@@ -302,7 +302,7 @@ summary.su-table-notice__text::-webkit-details-marker {
 
 /* Offline, the word to say it aloud is a row of its own above the strip (r8 A1). */
 .su-table-notices__offline {
-  background: var(--color-ink);
+  background: var(--color-stamp);
   color: var(--color-paper);
   font-family: var(--font-body);
   font-size: var(--text-caption);
@@ -354,6 +354,9 @@ summary.su-table-notice__text::-webkit-details-marker {
   border-radius: 0;
 }
 .su-link-dialog::part(header) {
+  /* The kit's × has no part of its own: its ink is set here, the band's in both looks. */
+  --_ink-muted: var(--color-tone-ink);
+
   align-items: flex-end;
   padding: var(--space-8) var(--space-6) 0 var(--space-12);
   border-block-end: 0;
@@ -363,7 +366,7 @@ summary.su-table-notice__text::-webkit-details-marker {
   flex: 0 1 auto;
   margin-inline-end: auto;
   padding: var(--space-6) var(--space-12) var(--space-4);
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   font-size: var(--text-title);
   line-height: 1.15;
   text-transform: uppercase; /* design-tokens-ignore(hand-caps): inside the kit's element */

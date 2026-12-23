@@ -3,13 +3,13 @@ import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
 import { createElement } from 'react'
 import {
   borderWidth,
-  color,
   font,
   fontSize,
   iconSize,
   radius,
   size,
   space,
+  themed,
   weight
 } from '../../design/tokens'
 import { cn } from '../../lib/cn'
@@ -118,7 +118,7 @@ const LABEL_LINE = {
 const LABEL_LINE_OVER_BOX = { ...LABEL_LINE, marginBottom: space[4] } satisfies CSSProperties
 
 const TYPESET_VALUE = {
-  color: color.ink,
+  color: themed.ink,
   fontFamily: font.body,
   fontSize: fontSize.readout,
   lineHeight: 1.5,
@@ -145,11 +145,11 @@ const TYPESET_NODE = {
  */
 const PICKER_BOX = {
   alignItems: 'center',
-  borderColor: color.ink,
+  borderColor: themed.ink,
   borderRadius: radius.card,
   borderStyle: 'dashed',
   borderWidth: borderWidth.chrome,
-  color: color.ink,
+  color: themed.ink,
   cursor: 'pointer',
   display: 'flex',
   fontFamily: font.body,
@@ -182,7 +182,7 @@ const VALUE_TEXT = {
   whiteSpace: 'nowrap'
 } satisfies CSSProperties
 const VALUE_FILLED = { ...VALUE_TEXT, fontWeight: weight.medium } satisfies CSSProperties
-const VALUE_EMPTY = { ...VALUE_TEXT, color: color.wkMuted } satisfies CSSProperties
+const VALUE_EMPTY = { ...VALUE_TEXT, color: themed.wkMuted } satisfies CSSProperties
 
 /**
  * The ONE label (hard rule R16): the `Eyebrow` over its control or value, the
@@ -385,7 +385,7 @@ type SelectProps = ComponentPropsWithRef<'select'> & {
 const CHEVRON_WRAP = { display: 'inline-block', position: 'relative' } satisfies CSSProperties
 
 const CHEVRON = {
-  color: color.wkMuted,
+  color: themed.wkMuted,
   pointerEvents: 'none',
   position: 'absolute',
   right: space[12],

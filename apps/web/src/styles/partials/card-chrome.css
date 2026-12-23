@@ -48,8 +48,8 @@
  * this INNER clipping element; its weight, dash and selection ring are the
  * card's own. Its foot's source cut-out wears its paper (`--su-foot-ground`). */
 .su-ec-frame {
-  --su-foot-ground: var(--color-paper);
-  background-color: var(--color-paper);
+  --su-foot-ground: var(--color-surface);
+  background-color: var(--color-surface);
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;

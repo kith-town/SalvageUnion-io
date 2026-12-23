@@ -67,7 +67,7 @@ const NOTE = {
   margin: 0,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.caption,
-  color: tokens.color.ink
+  color: tokens.themed.ink
 } satisfies CSSProperties
 
 const HELD = { ...NOTE, visibility: 'hidden' } satisfies CSSProperties

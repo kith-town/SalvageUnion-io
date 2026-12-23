@@ -11,7 +11,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { EntitySchemaName } from 'salvageunion-reference'
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { borderWidth, color, iconSize, space } from '../../design/tokens'
+import { borderWidth, iconSize, space, themed } from '../../design/tokens'
 import { useDisclosure } from '../../lib/useDisclosure'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { Button } from '../atoms/Button'
@@ -299,7 +299,7 @@ export function SelectionRail({
   )
 }
 
-const RAIL_STYLE = { backgroundColor: color.paper, color: color.ink } satisfies CSSProperties
+const RAIL_STYLE = { backgroundColor: themed.surface, color: themed.ink } satisfies CSSProperties
 
 /** Wide: the heading over the budget chips, pinned above the list. */
 const HEAD_STYLE = {
@@ -307,7 +307,7 @@ const HEAD_STYLE = {
   flexDirection: 'column',
   gap: space[8],
   padding: `${space[12]} ${space[16]}`,
-  borderBottom: `${borderWidth.hairline} solid ${color.ink20}`
+  borderBottom: `${borderWidth.hairline} solid ${themed.ink20}`
 } satisfies CSSProperties
 
 /** Narrow: the disclosure, the at-a-glance budgets and the actions, on one
@@ -346,5 +346,5 @@ const ACTIONS_STYLE = {
   justifyContent: 'flex-end',
   gap: space[8],
   padding: `${space[12]} ${space[16]}`,
-  borderTop: `${borderWidth.hairline} solid ${color.ink20}`
+  borderTop: `${borderWidth.hairline} solid ${themed.ink20}`
 } satisfies CSSProperties

@@ -216,7 +216,7 @@ const BODY_FRAME = { position: 'relative' } satisfies CSSProperties
 
 /** The unit-out line sits over the body, a block's gap above its first region. */
 const OUT_NOTE = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   margin: `0 0 ${tokens.space[16]}`

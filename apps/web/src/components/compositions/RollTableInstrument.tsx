@@ -115,10 +115,10 @@ const BAND_VAR = '--su-roll-band'
 /** Compact `index`'s fill: paper, then the band, in turn; the rolled row is ink. */
 const rowFill = (index: number, marked: boolean): CSSProperties => ({
   backgroundColor: marked
-    ? 'var(--color-ink)'
+    ? 'var(--color-picked)'
     : index % 2 === 1
       ? `var(${BAND_VAR})`
-      : 'var(--color-paper)'
+      : 'var(--color-surface)'
 })
 
 export function RollTableInstrument({

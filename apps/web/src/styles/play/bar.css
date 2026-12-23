@@ -236,7 +236,7 @@
 }
 
 .su-play-session__hint {
-  background: var(--color-ink);
+  background: var(--color-stamp);
   color: var(--color-paper);
   font-family: var(--font-body);
   font-size: var(--text-caption);

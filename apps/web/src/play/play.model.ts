@@ -12,7 +12,7 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import type { CSSProperties } from 'react'
 import type { ChapterTone } from '../components/index'
 import { CHAPTER_BAND_COLOR, tokens } from '../components/index'
-import { foregroundOn } from '../design/contrast'
+import { BAND_FOREGROUND, foregroundOn } from '../design/contrast'
 import { sharedCopy } from '../messages/components-shared'
 import { playCopy } from '../messages/play'
 import { mediatorCopy } from '../messages/play-mediator'
@@ -87,7 +87,7 @@ export function pausedBand() {
   const foreground = foregroundOn(background, 'paper')
   return {
     ground: foreground === 'paper' ? ('ink' as const) : ('paper' as const),
-    style: { background, color: `var(--color-${foreground})` } satisfies CSSProperties
+    style: { background, color: BAND_FOREGROUND[foreground] } satisfies CSSProperties
   }
 }
 
@@ -230,6 +230,6 @@ export function phaseBand(tone: ChapterTone) {
   const foreground = foregroundOn(background, 'ink')
   return {
     ground: foreground === 'paper' ? ('ink' as const) : ('paper' as const),
-    style: { background, color: `var(--color-${foreground})` } satisfies CSSProperties
+    style: { background, color: BAND_FOREGROUND[foreground] } satisfies CSSProperties
   }
 }

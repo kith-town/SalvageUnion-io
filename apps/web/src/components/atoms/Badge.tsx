@@ -1,5 +1,5 @@
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode, Ref } from 'react'
-import { borderWidth, color, radius, space } from '../../design/tokens'
+import { borderWidth, radius, space, themed } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import type { Size } from '../../styles/sizing'
 import { DEFAULT_SIZE, SIZE_INLINE_PADDING, SIZE_TYPE } from '../../styles/sizing'
@@ -61,7 +61,7 @@ const BADGE_SURFACE: Record<BadgeSurface, string> = {
  * the cool `wk-bg-2` until the brand refresh warmed the page; the `cool-ground`
  * token rule keeps that tone out.
  */
-const QUIET_GROUND = { backgroundColor: color.wkBg } satisfies CSSProperties
+const QUIET_GROUND = { backgroundColor: themed.wkBg } satisfies CSSProperties
 
 /**
  * Stamp geometry per rung, COMPOSED from the ladder rather than restated, so a
@@ -83,7 +83,7 @@ const STAMP_SURFACE: Record<StampSurface, string> = {
 
 /** The tech-level swatch: a 14px ink-ruled square before the label. */
 const SWATCH = {
-  borderColor: color.ink,
+  borderColor: themed.ink,
   borderRadius: radius.pip,
   borderStyle: 'solid',
   borderWidth: borderWidth.hairline,

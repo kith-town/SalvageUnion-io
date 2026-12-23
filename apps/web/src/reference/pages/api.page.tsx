@@ -10,7 +10,16 @@
 import type { CSSProperties } from 'react'
 import { getEntitySlug } from 'salvageunion-reference'
 import { Chips, capsLabel, InlineRef, Slab, SlabSection, Stack } from '../../components/index'
-import { borderWidth, color, font, fontSize, radius, space, weight } from '../../design/tokens'
+import {
+  borderWidth,
+  color,
+  font,
+  fontSize,
+  radius,
+  space,
+  themed,
+  weight
+} from '../../design/tokens'
 import { apiSampleChassis } from '../../lib/apiSample'
 import { API_V1_PATH } from '../../lib/apiV1Paths'
 import { cn } from '../../lib/cn'
@@ -47,7 +56,7 @@ const GET = <Chips chips={{ durations: ['GET'], facts: [], tags: [] }} size="min
 
 /** A `<pre>` code sample; the padding is per sample. */
 const CODE_SAMPLE = {
-  backgroundColor: color.wkBg,
+  backgroundColor: themed.wkBg,
   borderRadius: radius.card,
   fontSize: fontSize.chip,
   lineHeight: 1.625,
@@ -62,15 +71,15 @@ const TABLE = {
 } satisfies CSSProperties
 
 const TABLE_HEAD = {
-  backgroundColor: color.ink,
-  borderColor: color.wkFaint,
+  backgroundColor: themed.stamp,
+  borderColor: themed.wkFaint,
   borderStyle: 'solid',
   borderWidth: `0 0 ${borderWidth.pill}`,
   color: color.paper
 } satisfies CSSProperties
 
 const TABLE_ROW = {
-  borderColor: color.wkFaint,
+  borderColor: themed.wkFaint,
   borderStyle: 'solid',
   borderWidth: `0 0 ${borderWidth.hairline}`
 } satisfies CSSProperties
@@ -89,7 +98,7 @@ const TH_END = { ...TH, textAlign: 'right' } satisfies CSSProperties
 
 const TD_NAME = { ...TD, fontWeight: weight.medium } satisfies CSSProperties
 
-const TD_DESCRIPTION = { ...TD, color: color.wkMuted } satisfies CSSProperties
+const TD_DESCRIPTION = { ...TD, color: themed.wkMuted } satisfies CSSProperties
 
 const TD_COUNT = { ...TD, fontFamily: font.body, textAlign: 'right' } satisfies CSSProperties
 
@@ -389,7 +398,7 @@ function page(): PageResult {
                     key={schema.id}
                     style={{
                       ...TABLE_ROW,
-                      backgroundColor: i % 2 === 0 ? color.paper : color.wkBg
+                      backgroundColor: i % 2 === 0 ? themed.surface : themed.wkBg
                     }}
                   >
                     <td style={TD}>

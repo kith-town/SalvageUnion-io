@@ -139,7 +139,7 @@ describe('ModalShell', () => {
     expect(screen.getByRole('dialog').className).toBe('su-modal')
   })
 
-  test('the danger band declares an ink ground for its ×; the pilot band does not (K1)', () => {
+  test('the danger band declares an ink ground for its ×, the pilot band a paper one (K1)', () => {
     const { unmount } = render(
       <ModalShell open={true} onOpenChange={() => {}} title="Delete" tone="danger">
         <p>Content</p>
@@ -153,7 +153,8 @@ describe('ModalShell', () => {
         <p>Content</p>
       </ModalShell>
     )
-    expect(screen.getByRole('button', { name: 'Close' }).closest('[data-ground]')).toBeNull()
+    const edit = screen.getByRole('button', { name: 'Close' })
+    expect(edit.closest('[data-ground]')?.getAttribute('data-ground')).toBe('paper')
   })
 
   test('a backdrop press that closes a menu opened inside it leaves the dialog open', async () => {

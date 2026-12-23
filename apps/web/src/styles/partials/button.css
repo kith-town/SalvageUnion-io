@@ -54,7 +54,7 @@ st-button[native] {
       here rather than inline — see the per-property note at the top of the
       stateful section. ── */
 .su-btn--default {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--color-ink);
   color: var(--color-ink);
 }
@@ -111,26 +111,35 @@ st-button[native] {
 /* A section's strip is a band's colour too: a rust control on it keys the same. */
 :is(.su-chapter-band, .su-play-bar, .su-rule-head, .su-open thead, .su-ledger)
   .su-btn--primary:not(:disabled) {
-  border-color: var(--color-ink);
+  border-color: var(--color-tone-ink);
 }
 
 /* Filled ink: the close stamp on a lifted plate (the detail dialog, the /about
    lightbox) and every other ink-plate control. Paper text; the fill lifts to
    the second ink step under the pointer. */
 .su-btn--ink {
-  background-color: var(--color-ink);
-  border-color: var(--color-ink);
+  background-color: var(--color-stamp);
+  border-color: var(--color-stamp);
   color: var(--color-paper);
 }
 
 @media (hover: hover) {
   .su-btn--ink:hover:not(:disabled) {
-    background-color: var(--color-ink-2);
+    background-color: var(--color-stamp-hi);
   }
 }
 
 .su-btn--ink:active:not(:disabled) {
-  background-color: var(--color-ink-2);
+  background-color: var(--color-stamp-hi);
+}
+
+/* A Toggle switched on, or the sheet you are on (Pilot | Mech): what is chosen,
+   not one more ink plate. */
+.su-btn--ink:is([aria-pressed='true'], [aria-current]),
+.su-btn--ink:is([aria-pressed='true'], [aria-current]):is(:hover, :active):not(:disabled) {
+  background-color: var(--color-picked);
+  border-color: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 /* Frameless: an icon control in a header that already frames it (a dialog's
@@ -165,7 +174,7 @@ st-button[native] {
    inverts to ink under the pointer, and stays inverted while pressed (an
    ability marked Used). */
 .su-btn--pencil {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--color-ink);
   border-style: dashed;
   color: var(--color-ink);
@@ -173,13 +182,13 @@ st-button[native] {
 
 .su-btn--pencil:active:not(:disabled),
 .su-btn--pencil[aria-pressed='true'] {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 @media (hover: hover) {
   .su-btn--pencil:hover:not(:disabled) {
-    background-color: var(--color-ink);
+    background-color: var(--color-stamp);
     color: var(--color-paper);
   }
 }
@@ -215,14 +224,32 @@ st-button[native] {
 
 @media (hover: hover) {
   .su-btn--instrument.su-btn--ghost:hover:not(:disabled) {
-    background-color: var(--color-paper);
+    background-color: var(--color-surface);
     border-color: var(--color-ink-50);
   }
 }
 
 .su-btn--instrument.su-btn--ghost:active:not(:disabled) {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--color-ink);
+}
+
+/* On Play's coloured band it prints as the band does, until its fill. */
+.su-play-band:not([data-ground='ink']) .su-btn--instrument.su-btn--ghost {
+  border-color: color-mix(in srgb, var(--color-tone-ink) 30%, transparent);
+  color: var(--color-tone-ink);
+}
+
+@media (hover: hover) {
+  .su-play-band:not([data-ground='ink']) .su-btn--instrument.su-btn--ghost:hover:not(:disabled) {
+    border-color: var(--color-ink-50);
+    color: var(--color-ink);
+  }
+}
+
+.su-play-band:not([data-ground='ink']) .su-btn--instrument.su-btn--ghost:active:not(:disabled) {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
 }
 
 /*
@@ -252,7 +279,7 @@ st-button[native] {
 /* A plate: a paper button on every band, an ink one too (the Mediator's
    two controls), so no stamp and no tab looks like it. */
 .su-btn.su-btn--default.su-btn--plate {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-color: var(--color-ink);
   color: var(--color-ink);
 }

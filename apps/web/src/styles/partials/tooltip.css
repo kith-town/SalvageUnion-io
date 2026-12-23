@@ -13,7 +13,7 @@
   max-inline-size: 500px;
   padding: var(--space-6) var(--space-12);
   border-radius: var(--radius-card);
-  background: var(--color-ink);
+  background: var(--color-stamp);
   box-shadow: var(--shadow-lift);
   color: var(--color-paper);
   font-family: var(--font-body);

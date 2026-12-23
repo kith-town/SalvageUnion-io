@@ -13,7 +13,7 @@ describe('EmptyState variant="inline"', () => {
 
   test('prints in the muted ink, or the ground’s with bodyInk="inherit"', () => {
     render(<EmptyState variant="inline" body="Muted" />)
-    expect(screen.getByText('Muted').style.color).toBe('rgb(107, 98, 87)')
+    expect(screen.getByText('Muted').style.color).toBe('var(--color-wk-muted)')
     render(<EmptyState variant="inline" body="Inherited" bodyInk="inherit" />)
     expect(screen.getByText('Inherited').style.color).toBe('currentcolor')
   })

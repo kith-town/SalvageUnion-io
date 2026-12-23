@@ -15,7 +15,7 @@ describe('AdderBox', () => {
     )
     const field = screen.getByLabelText('Slots')
     const box = screen.getByRole('button', { name: 'Add' }).parentElement
-    expect(box?.style.borderStyle).toBe('dashed')
+    expect(box?.getAttribute('style')).toContain('dashed')
     expect(box?.style.flexWrap).toBe('wrap')
     expect(box?.style.marginTop).toBe('12px')
     expect(box?.contains(field)).toBe(true)

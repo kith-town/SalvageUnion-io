@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import {
   borderWidth,
   color,
+  darkColor,
   duration,
   ease,
   font,
@@ -159,6 +160,20 @@ describe('design token parity', () => {
       .filter(name => !expected.has(name))
       .map(name => `--${name} is declared in styles/theme.css but is not a token`)
     expect(orphans, 'delete the property, or add the token it belongs to').toEqual([])
+  })
+
+  test('the dark look declares what `darkColor` holds, on a screen only', () => {
+    const css = readFileSync(CSS_PATH, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const block = css.match(/@media screen \{\s*:root\[data-theme='dark'\] \{([^}]*)\}/)?.[1]
+    const declared = Object.fromEntries(
+      [...(block ?? '').matchAll(/--(color-[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(m => [m[1], m[2]])
+    )
+    expect(declared).toEqual(
+      Object.fromEntries(
+        Object.entries(darkColor).map(([key, value]) => [`color-${kebab(key)}`, value])
+      )
+    )
+    expect(block).toContain('color-scheme: dark;')
   })
 
   // Ruleset §4.8: the ladder is in rem, so a reader's own text size (the

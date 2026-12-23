@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react'
 import {
   borderWidth,
-  color,
   font,
   fontSize,
   radius,
   space,
+  themed,
   tracking,
   weight
 } from '../../design/tokens'
@@ -34,7 +34,7 @@ export const STAMP = {
 // The caption wraps between words, never ends in "…" (R11: full words).
 export const SUB_LABEL = {
   lineHeight: 1.1,
-  color: color.wkMuted
+  color: themed.wkMuted
 } satisfies CSSProperties
 export const NUMERAL = {
   ...TABULAR,
@@ -47,7 +47,7 @@ export const SLASH = {
   paddingInline: space[2],
   fontStyle: 'normal',
   fontSize: fontSize.readout,
-  color: color.ink75
+  color: themed.ink75
 } satisfies CSSProperties
 export const MAX_INPUT = {
   ...TABULAR,
@@ -55,12 +55,12 @@ export const MAX_INPUT = {
   borderRadius: radius.card,
   borderStyle: 'solid',
   borderWidth: borderWidth.hairline,
-  borderColor: color.ink40,
-  backgroundColor: color.paper,
+  borderColor: themed.ink40,
+  backgroundColor: themed.surface,
   paddingInline: space[4],
   textAlign: 'center',
   fontSize: fontSize.readout,
-  color: color.ink
+  color: themed.ink
 } satisfies CSSProperties
 export const MAX_BUTTON = {
   cursor: 'pointer',
@@ -71,7 +71,7 @@ export const MAX_BUTTON = {
   textDecorationStyle: 'dotted',
   textUnderlineOffset: '2px'
 } satisfies CSSProperties
-export const MAX_TEXT = { fontSize: fontSize.readout, color: color.ink75 } satisfies CSSProperties
+export const MAX_TEXT = { fontSize: fontSize.readout, color: themed.ink75 } satisfies CSSProperties
 export const OVERRIDE_SUP = {
   marginLeft: space[2],
   fontSize: fontSize.badge,
@@ -140,7 +140,7 @@ export const CAPTION = {
   justifyContent: 'flex-end',
   gap: space[4],
   lineHeight: 1,
-  color: color.ink75
+  color: themed.ink75
 } satisfies CSSProperties
 export const CAPTION_OVERRIDE = {
   marginRight: 'auto',

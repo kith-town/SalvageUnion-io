@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { color, fontSize } from '../../design/tokens'
+import { fontSize, themed } from '../../design/tokens'
 import { Box } from './Box'
 
 /**
@@ -33,7 +33,7 @@ type CalloutProps = {
 const NOTE_BODY = {
   fontSize: fontSize.body,
   lineHeight: 1.375,
-  color: color.ink
+  color: themed.ink
 } satisfies CSSProperties
 
 /**

@@ -1,7 +1,7 @@
 /** EntitySearcher's static styles and its one width query. */
 
 import type { CSSProperties } from 'react'
-import { color, fontSize, space, widthAtLeast } from '../../design/tokens'
+import { fontSize, space, themed, widthAtLeast } from '../../design/tokens'
 import { capsLabel } from '../atoms/capsLabel'
 
 /**
@@ -34,7 +34,7 @@ export const SUBTITLE_STYLE = {
   padding: `${space[12]} ${space[16]} 0`,
   fontSize: fontSize.chip,
   lineHeight: 1.2,
-  color: color.wkMuted // design-tokens-ignore(muted-note): the dialog subtitle, in caps
+  color: themed.wkMuted // design-tokens-ignore(muted-note): the dialog subtitle, in caps
 } satisfies CSSProperties
 export const SUBTITLE_CAPS = capsLabel()
 
@@ -51,7 +51,7 @@ export const SUMMARY_ROW_STYLE = {
 } satisfies CSSProperties
 export const SUMMARY_STYLE = {
   margin: 0,
-  color: color.wkMuted
+  color: themed.wkMuted
 } satisfies CSSProperties
 /** A row's "Above Tech N" tag: beside the Mini, never shrinking or taking its press. */
 export const ROW_TAG_STYLE = {

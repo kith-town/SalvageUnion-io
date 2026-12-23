@@ -123,7 +123,7 @@
 
 /* A card under its button: paper, an ink rule, the lift a menu floats on. */
 .su-page-contents-menu {
-  background: var(--color-paper);
+  background: var(--color-surface);
   border: var(--bw-entity-compact) solid var(--color-ink);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-lift);
@@ -390,7 +390,7 @@
 }
 
 .su-class-path__cite {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--text-caption);
   padding: var(--space-4) var(--space-8);
@@ -398,7 +398,7 @@
 
 /* The Training tiers as rows: one line each, name then what opens it. */
 .su-class-brief__cards[data-rows] {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   align-items: stretch;
   display: flex;
   flex-flow: column nowrap;
@@ -423,7 +423,11 @@
 }
 
 .su-class-brief__cards[data-rows] > .su-class-brief__card:nth-child(even) {
-  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 26%, var(--color-paper));
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) 26%,
+    var(--color-surface)
+  );
 }
 
 /* A tablet sets a class's art beside its flavour text, so the trees start in

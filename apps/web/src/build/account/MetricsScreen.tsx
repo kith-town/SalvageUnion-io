@@ -59,7 +59,7 @@ const TABLE = {
 } satisfies CSSProperties
 
 const CELL = {
-  borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.color.wkFaint}`,
+  borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.themed.wkFaint}`,
   padding: `${tokens.space[4]} ${tokens.space[8]}`,
   textAlign: 'right',
   fontVariantNumeric: 'tabular-nums'

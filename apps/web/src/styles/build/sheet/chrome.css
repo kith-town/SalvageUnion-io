@@ -109,11 +109,11 @@
 /* SheetSkeleton: under the band, the paper strip at the height a pilot's
    vitals take, on its rule, then the panels in the page's column. */
 .su-sheet-skeleton__band {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 .su-sheet-skeleton__strip {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-block-end: var(--bw-pill) solid var(--color-ink-20);
   display: flex;
   gap: var(--space-16);
@@ -136,14 +136,18 @@
 
 /* Two panels a row where both fit, one on a phone (R68). */
 .su-sheet-skeleton__panel {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-hairline) solid var(--color-ink-15);
   flex: 1 1 18rem;
   min-height: 12rem;
 }
 
 .su-sheet-skeleton__head {
-  background-color: color-mix(in srgb, var(--su-kind, var(--color-ink)) 26%, var(--color-paper));
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) 26%,
+    var(--color-surface)
+  );
   height: var(--space-40);
 }
 
@@ -221,14 +225,14 @@
 /* A sheet's band heads its masthead's paper: it stands on that paper, so its
    cut-out (a hole, `cutout.css`) opens into the masthead. */
 .su-page-gutters:has(.su-mast) > .su-chapter-band {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 /* On a phone the band's overflow chips (Starter Set) stand between the plate
    and the masthead: they take the masthead's paper, so the plate still opens
    into one body. */
 .su-page-gutters:has(.su-mast) > .su-chapter-band__overflow {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 /* …and the sheet's first block gap under them (a phone's pinned vitals sit
@@ -237,7 +241,7 @@
    banner under them keeps its own ground (r7 G1). */
 @media not (width >= 40rem) {
   .su-page-gutters:has(.su-mast) > .su-chapter-band__overflow + :not(.su-sheet-public-banner) {
-    box-shadow: inset 0 var(--space-24) 0 0 var(--color-paper);
+    box-shadow: inset 0 var(--space-24) 0 0 var(--color-surface);
   }
 }
 
@@ -274,7 +278,7 @@
    now that the strip is the stats row beside it), and the strip keeps the
    body's gutters, which its own bleed undoes. */
 .su-kit-sheet:has(.su-mast) > .su-sheet-head > :is(.su-chapter-band, .su-chapter-band__overflow) {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
 }
 
 .su-sheet-stats__strip {
@@ -290,7 +294,7 @@
    own column, on the strip's paper; the open one takes the ground of the
    section under it and covers its rule, so the two read as one. */
 .su-sheet-tabs {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-block-end: var(--bw-pill) solid var(--color-ink);
   display: flex;
   gap: var(--space-6);
@@ -298,7 +302,7 @@
 }
 
 .su-sheet-tabs .su-sheet-tab {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-pill) solid var(--color-ink);
   border-block-end: 0;
   border-radius: var(--radius-card) var(--radius-card) 0 0;

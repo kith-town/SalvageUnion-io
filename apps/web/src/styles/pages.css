@@ -54,7 +54,9 @@
     flex: none;
   }
 
+  /* Beside the title the lede stands on the coloured band: the band's ink. */
   .su-home__band .su-chapter-band__aside {
+    color: var(--color-tone-ink);
     flex: 0 1 38rem;
     min-width: 0;
   }
@@ -332,7 +334,7 @@ html[data-srd-signed-in] .su-mediator-acts {
 }
 
 .su-listing__lines > li {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   min-height: var(--size-compact);
 }
 
@@ -449,7 +451,7 @@ html[data-srd-signed-in] .su-mediator-acts {
    tiles fall short of that stretches to it. The
    server-rendered names below take the same shape. */
 .su-listing__tile-skeleton {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-entity-compact) solid var(--color-ink-20);
   border-radius: var(--radius-card);
   padding-bottom: var(--srd-tile-band);
@@ -530,7 +532,9 @@ html[data-srd-signed-in] .su-mediator-acts {
 .su-rail input[type='search']::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
-  background-color: var(--color-ink);
+  background-color: var(
+    --color-ink
+  ); /* design-tokens-ignore(one-look-ground): a mark, not a ground */
   cursor: pointer;
   height: 14px;
   mask:
@@ -563,14 +567,14 @@ html[data-srd-signed-in] .su-mediator-acts {
 }
 
 .su-rail .su-rail__menu[data-on] {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 /* The TL badge: its ink stamp leads the Tech Level `Segmented`, as `[TL | 2]` reads on a card. */
 .su-rail__stamp {
   align-items: center;
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
   display: flex;
   flex: none;
@@ -654,7 +658,7 @@ html[data-srd-signed-in] .su-mediator-acts {
   }
 
   .su-rail[data-open] .su-rail__facets {
-    background-color: var(--color-paper);
+    background-color: var(--color-surface);
     border: var(--bw-chrome) solid var(--color-ink);
     border-radius: var(--radius-card);
     display: flex;
@@ -757,7 +761,7 @@ html[data-srd-signed-in] .su-mediator-acts {
   }
 
   .su-chapter-band[data-ground='ink'] .su-rail .su-seg {
-    background-color: var(--color-paper);
+    background-color: var(--color-surface);
     outline-color: var(--color-ink);
   }
 
@@ -784,8 +788,8 @@ html[data-srd-signed-in] .su-mediator-acts {
     .su-rail
     .su-seg
     > .su-seg__option[aria-pressed='true']:hover {
-    background-color: var(--color-ink);
-    color: var(--color-paper);
+    background-color: var(--color-picked);
+    color: var(--color-on-picked);
   }
 }
 
@@ -962,7 +966,7 @@ main [id] {
 }
 
 .su-page-jump__sheet {
-  background: var(--color-paper);
+  background: var(--color-surface);
   border: 0;
   border-block-start: var(--bw-entity-compact) solid var(--color-ink);
   color: var(--color-ink);
@@ -983,7 +987,7 @@ main [id] {
 }
 
 .su-page-jump__sheet::backdrop {
-  background: var(--color-ink-50);
+  background: color-mix(in srgb, var(--color-tone-ink) 50%, transparent);
 }
 
 .su-page-jump__search {

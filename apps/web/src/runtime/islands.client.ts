@@ -28,6 +28,7 @@ import { PAGE_CONTENTS_MENU_ID } from './pageContentsMenuId'
 import { trackScrollbarWidth } from './scrollbarWidth'
 import { shrinkWrap } from './shrinkWrap'
 import { watchSlideshow } from './slideshow'
+import { themeKit } from './themeKit'
 import { whenShown } from './whenShown'
 
 // A page opened from search: the next Tab starts in its content, the page at its top (r8 G3).
@@ -107,6 +108,8 @@ document.addEventListener('click', event => {
   if (event instanceof MouseEvent && (event.metaKey || event.ctrlKey || event.shiftKey)) return
   if (focusSearch()) event.preventDefault()
 })
+// The header's light and dark button: its place is held until the element draws.
+void themeKit()
 // The served key caps say "⌘K"; off a Mac they say "Ctrl K" from the start.
 correctShortcutHints(document, navigator.platform)
 watchSharePage(document)

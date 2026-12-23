@@ -198,14 +198,14 @@ describe('cardChrome', () => {
   test('an ink header is the ink banner whatever the tone; a damaged one dulls its band', () => {
     expect(resolveCardColors({ tone, isDown: false, fill: 'ink' })).toEqual({
       onBand: 'paper',
-      bandColor: 'var(--color-ink)'
+      bandColor: 'var(--color-stamp)'
     })
     // Damaged dulls the band toward grey, never replacing it: the ink banner
     // stays dark and keeps paper text.
     const inkDown = resolveCardColors({ tone, isDown: true, fill: 'ink' })
     expect(inkDown.onBand).toBe('paper')
-    expect(inkDown.bandColor).toBe(dullBand('var(--color-ink)'))
-    expect(inkDown.bandColor).toContain('var(--color-ink) 50%')
+    expect(inkDown.bandColor).toBe(dullBand('var(--color-stamp)'))
+    expect(inkDown.bandColor).toContain('var(--color-stamp) 50%')
   })
 
   test("a damaged tone header is that tone dulled, with the tone's own foreground", () => {

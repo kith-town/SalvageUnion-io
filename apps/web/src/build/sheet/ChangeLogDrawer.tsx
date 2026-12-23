@@ -89,7 +89,7 @@ function KindChip({ label, tone }: { label: string; tone?: BadgeTone | undefined
 /** The time keeps to the head line's far end. */
 const PUSH = { marginLeft: 'auto' } satisfies CSSProperties
 
-const MUTED = { color: tokens.color.wkMuted } satisfies CSSProperties
+const MUTED = { color: tokens.themed.wkMuted } satisfies CSSProperties
 
 /**
  * The change's arrow, muted and centred on the values: inline, so the old
@@ -99,10 +99,10 @@ const GLYPH = { ...MUTED, display: 'inline-block', verticalAlign: 'middle' } sat
 
 const BEFORE = { ...MUTED, textDecorationLine: 'line-through' } satisfies CSSProperties
 
-const AFTER = { fontWeight: tokens.weight.medium, color: tokens.color.ink } satisfies CSSProperties
+const AFTER = { fontWeight: tokens.weight.medium, color: tokens.themed.ink } satisfies CSSProperties
 
 /** The drawer body's fill; its padding steps up at `sm` (`.su-sheet-changelog-body`). */
-const BODY = { backgroundColor: tokens.color.paper } satisfies CSSProperties
+const BODY = { backgroundColor: tokens.themed.surface } satisfies CSSProperties
 
 /** The log's two runs ("Just now", then what the dialog opened with), and each run. */
 const RUNS = { display: 'grid', gap: tokens.space[16] } satisfies CSSProperties

@@ -45,12 +45,12 @@ describe('the roll-table page, before a roll (the server markup)', () => {
     const table = screen.getByRole('list', { name: 'Core Mechanic table' })
     const instrument = table.closest('.su-roll') as HTMLElement
     expect(instrument.style.getPropertyValue('--su-roll-band')).toBe(
-      'color-mix(in srgb, var(--color-wk-line) 25%, var(--color-paper))'
+      'color-mix(in srgb, var(--color-wk-line) 25%, var(--color-surface))'
     )
     const fills = within(table)
       .getAllByRole('listitem')
       .map(row => row.style.backgroundColor)
-    expect(fills.slice(0, 2)).toEqual(['var(--color-paper)', 'var(--su-roll-band)'])
+    expect(fills.slice(0, 2)).toEqual(['var(--color-surface)', 'var(--su-roll-band)'])
   })
 
   test('has no button until the island mounts: the stamp is a plain label', () => {

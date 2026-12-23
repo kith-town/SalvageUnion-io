@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { borderWidth, color, radius, space } from '../../design/tokens'
+import { borderWidth, color, radius, space, themed } from '../../design/tokens'
 import { atomsCopy } from '../../messages/components-atoms'
 import { statBlockRowStarts } from './pipRows'
 
@@ -67,9 +67,9 @@ const MINI_GAP = { gap: space[2] } satisfies CSSProperties
 const CELL_STATE = {
   filled: { backgroundColor: color.cargo, borderColor: color.cargo },
   /** Fillable: a dashed ink-40 outline on paper. */
-  empty: { backgroundColor: color.paper, borderColor: color.ink40, borderStyle: 'dashed' },
+  empty: { backgroundColor: themed.surface, borderColor: themed.ink40, borderStyle: 'dashed' },
   /** Read-only: a plain outline at ink 30%, a step under the fillable one's 40. */
-  emptyReadOnly: { backgroundColor: color.paper, borderColor: color.ink30 },
+  emptyReadOnly: { backgroundColor: themed.surface, borderColor: themed.ink30 },
   over: { backgroundColor: color.statusBad, borderColor: color.statusBad }
 } satisfies Record<string, CSSProperties>
 

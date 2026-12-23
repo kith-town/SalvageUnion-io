@@ -57,8 +57,9 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    13. **§3.13 The emphasis ladder** — rust is what you came to do: a region's one door (Play, Build With This, a step's Next) and every Use (a sheet row's Attack or Use, which only opens its Roll, is outlined: that Roll is the rust); then ink, outline, ghost. On a band a rust button wears a keyline (ink, paper on a dark band), any other is outlined, so no read stamp looks like a button (L2's sorter apart).
    14. **§3.14 One act, one emphasis** — an act (every + New one act) wears one variant on every screen (bar §1.9's door); a make is outlined.
 4. **§4 Foundations** — tokens, one home: `apps/web/src/styles/theme.css`.
-   1. **§4.1 Colour roles** — `--color-paper` is the one light surface, `--color-wk-bg` the page ground, `--color-desk` the margin, `--color-band-cream` the one cream.
+   1. **§4.1 Colour roles** — `--color-surface` is the one raised surface, `--color-wk-bg` the page ground, `--color-desk` the margin, `--color-band-cream` the one cream.
       The ink ramp is warm ink at opacity, never a grey; rules blue is a band, never a ground.
+      Two looks, light and dark (`<html data-theme>`): grounds and the ink on them change; bands, and the print on them (`--color-paper`, `--color-tone-ink`), never do. An ink block is `--color-stamp`.
    2. **§4.2 The tracking ladder** — tokens only (`--tracking-*`): tight the label default, snug at the 11px floor, caps for chips, wide for header stamps, eyebrow the brand caption.
    3. **§4.3 The border map** — 3px `--bw-entity` full card, 2px `--bw-entity-compact` (contentful below Full, `Box`), 1.5px `--bw-chrome` controls, 1px `--bw-hairline` value cells, table rules, sheet Identity/Vitals. A Compact, Mini or Box is inked only with content under its head.
    4. **§4.4 Radius and spacing** — entity frames and stamps are square; all else that frames or floats is 3px, `calc(3px − frame)` inside; only the ink-banner tail is rounder.

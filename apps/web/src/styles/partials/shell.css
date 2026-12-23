@@ -31,7 +31,7 @@
      (chrome K1). */
   --su-bar-bg: var(--color-ink-deep);
   --su-bar-fg: var(--color-paper);
-  --su-bar-on-fg: var(--color-ink);
+  --su-bar-on-fg: var(--color-tone-ink);
   --su-bar-fg-85: var(--color-paper-85);
   --su-bar-fg-70: var(--color-paper-70);
   --su-bar-fg-60: var(--color-paper-60);
@@ -292,8 +292,10 @@
     letter-spacing: var(--tracking-caps-snug);
     padding-inline: var(--space-6);
   }
+}
 
-  /* Buy the game wraps past the row on a phone; the drawer carries it. */
+/* On a phone or a small tablet Buy the game would wrap the row; the drawer carries it. */
+@media not (width >= 48rem) {
   .su-union-bar__buy {
     display: none;
   }
@@ -349,6 +351,49 @@
   }
 
   .su-union-bar .su-union-bar__end .su-union-bar__sign-up {
+    display: none;
+  }
+}
+
+/* The light and dark button (`ThemeButton`), a square of the bar's control
+   height in its words' colour. It keeps that square before its element has
+   drawn; with no script nothing marks a look, so there is no button. */
+.su-union-bar__theme {
+  --st-tap: var(--su-union-bar-control);
+  flex: none;
+  height: var(--su-union-bar-control);
+  width: var(--su-union-bar-control);
+}
+
+:root:not([data-theme]) .su-union-bar__theme {
+  display: none;
+}
+
+.su-union-bar__theme::part(control) {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--su-bar-fg-70);
+  height: var(--su-union-bar-control);
+  min-height: 0;
+  min-width: 0;
+  width: var(--su-union-bar-control);
+}
+
+.su-union-bar__theme::part(control):active {
+  color: var(--su-bar-fg);
+}
+
+@media (hover: hover) {
+  .su-union-bar__theme::part(control):hover {
+    color: var(--su-bar-fg);
+  }
+}
+
+/* A screen under 360px has no room for the button beside the areas; the look
+   there is the device's, or the one last chosen. */
+@media not (width >= 22.5rem) {
+  /* design-tokens-ignore(raw-breakpoint): the narrowest screen the phone's row fits with the button */
+  .su-union-bar .su-union-bar__theme {
     display: none;
   }
 }
@@ -468,10 +513,10 @@
      foreground (`--su-on-kind`), never a wash over the band. Where a page
      has no band the rail is a paper strip with ink words. */
   .su-union-bar[data-mode] .su-union-bar__rail[data-area] {
-    --su-bar-fg: var(--su-on-kind, var(--color-ink));
-    --su-bar-fg-70: var(--su-on-kind, var(--color-ink));
-    --su-bar-fg-85: var(--su-on-kind, var(--color-ink));
-    --su-bar-fg-60: var(--su-on-kind, var(--color-ink));
+    --su-bar-fg: var(--su-on-kind, var(--color-tone-ink));
+    --su-bar-fg-70: var(--su-on-kind, var(--color-tone-ink));
+    --su-bar-fg-85: var(--su-on-kind, var(--color-tone-ink));
+    --su-bar-fg-60: var(--su-on-kind, var(--color-tone-ink));
     background-color: var(--color-paper-85);
     border-bottom: 0;
     border-top: 0;

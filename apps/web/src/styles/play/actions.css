@@ -100,7 +100,7 @@
 /* Apply and Start over hold the pane's foot while the open action's table
    runs past it: an open action keeps its ways forward on screen. */
 .su-play-resolve__forward {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   bottom: 0;
   padding-block: var(--space-6);
   position: sticky;
@@ -132,7 +132,7 @@
 
 .su-play-dt-track__step {
   align-items: center;
-  background: var(--color-paper);
+  background: var(--color-surface);
   border: var(--bw-chrome) solid var(--color-ink);
   border-radius: var(--radius-card);
   box-sizing: border-box;
@@ -165,8 +165,8 @@ button.su-play-dt-track__step:disabled {
 }
 
 .su-play-dt-track [data-state='now'] .su-play-dt-track__step {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 /* The Mediator's Crew board: a row per pilot, a column per step, grouped as
@@ -228,7 +228,7 @@ button.su-play-dt-track__step:disabled {
 
 .su-play-dt-board__step {
   align-items: center;
-  background: var(--color-paper);
+  background: var(--color-surface);
   border: var(--bw-chrome) solid var(--color-ink);
   border-radius: var(--radius-card);
   box-sizing: border-box;
@@ -266,8 +266,8 @@ button.su-play-dt-board__step:disabled {
 }
 
 .su-play-dt-board [data-state='now'] .su-play-dt-board__step {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-picked);
+  color: var(--color-on-picked);
 }
 
 .su-play-dt-board td[data-now] {
@@ -284,7 +284,7 @@ button.su-play-dt-board__step:disabled {
 }
 
 .su-play-dt-board td[data-cell='unpaid'] {
-  color: var(--color-status-bad);
+  color: var(--color-bad-ink);
   font-weight: var(--font-weight-bold);
 }
 
@@ -460,7 +460,7 @@ button.su-play-dt-board__step:disabled {
 }
 
 .su-play-moment__track > li {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-right: var(--bw-hairline) solid var(--color-ink-40);
   color: var(--color-ink-60);
   flex: 1 1 0;
@@ -476,12 +476,12 @@ button.su-play-dt-board__step:disabled {
 }
 
 .su-play-moment__track > li[data-state='done'] {
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
 }
 
 .su-play-moment__track > li[data-state='on'] {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   box-shadow: inset 0 calc(-1 * var(--space-4)) 0 var(--color-ink);
   color: var(--color-ink);
 }
@@ -512,7 +512,7 @@ button.su-play-dt-board__step:disabled {
    the pane's foot while the beat's table runs past it. */
 .su-play-moment__dock {
   align-items: center;
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border-top: var(--bw-hairline) solid var(--color-ink);
   /* Into the pane's own padding, so nothing shows under it. */
   bottom: calc(-1 * var(--space-8));

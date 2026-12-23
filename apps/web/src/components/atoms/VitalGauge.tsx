@@ -1,7 +1,7 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { StatBreakdown } from 'salvageunion-reference/rules'
-import { color, fontSize, space, weight } from '../../design/tokens'
+import { fontSize, space, themed, weight } from '../../design/tokens'
 import { atomsCopy } from '../../messages/components-atoms'
 import type { Size } from '../../styles/sizing'
 import { capsLabel } from './capsLabel'
@@ -329,11 +329,11 @@ export function VitalGauge({
         className={className}
         style={{ ...M_SHELL, ...style }}
       >
-        <span className={capsLabel({ size: 'badge' })} style={{ ...M_LABEL, color: color.ink }}>
+        <span className={capsLabel({ size: 'badge' })} style={{ ...M_LABEL, color: themed.ink }}>
           {label}
         </span>
         {editable ? slider(gridStyle, cells) : <div style={gridStyle}>{cells}</div>}
-        <span style={{ ...M_VALUE, color: isOver ? color.statusBad : color.ink }}>
+        <span style={{ ...M_VALUE, color: isOver ? themed.badInk : themed.ink }}>
           {shown}/{max}
         </span>
       </div>
@@ -358,7 +358,7 @@ export function VitalGauge({
       <div style={stepper ? C_READOUT_LIVE : C_READOUT}>
         {/* The label and the value share one row, the pips sit below. */}
         <div style={C_HEAD}>
-          <span className={capsLabel({ size: 'badge' })} style={{ ...C_LABEL, color: color.ink }}>
+          <span className={capsLabel({ size: 'badge' })} style={{ ...C_LABEL, color: themed.ink }}>
             {label}
           </span>
           <VitalGaugeValue
@@ -452,7 +452,7 @@ export function VitalGauge({
           <b
             style={{
               fontWeight: weight.bold,
-              color: isOver ? color.statusBad : color.ink,
+              color: isOver ? themed.badInk : themed.ink,
               fontSize: isDense ? fontSize.displayLg : fontSize.displayLg
             }}
           >
@@ -484,7 +484,7 @@ export function VitalGauge({
               onClick={beginEditMax}
               aria-label={atomsCopy('overrideMaxCurrently', { label, max })}
               className="su-vital-gauge__mini"
-              style={{ ...MAX_BUTTON, color: isOverridden ? 'var(--tone-deep)' : color.ink75 }}
+              style={{ ...MAX_BUTTON, color: isOverridden ? 'var(--tone-deep)' : themed.ink75 }}
             >
               {max}
             </button>

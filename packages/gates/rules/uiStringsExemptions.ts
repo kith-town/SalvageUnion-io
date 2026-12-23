@@ -306,9 +306,9 @@ export const EXEMPTIONS: readonly StringExemption[] = [
   {
     file: 'apps/web/src/components/referenceEntity/card/cardChrome.ts',
     strings: [
-      'color-mix(in srgb, var(--color-ink) 30%, var(--color-paper))',
-      'color-mix(in srgb, var(--color-ink) 70%, var(--color-paper))',
-      'color-mix(in srgb, var(--color-ink) 50%, var(--color-paper))',
+      'color-mix(in srgb, var(--color-tone-ink) 30%, var(--color-paper))',
+      'color-mix(in srgb, var(--color-tone-ink) 70%, var(--color-paper))',
+      'color-mix(in srgb, var(--color-tone-ink) 50%, var(--color-paper))',
       'color-mix(in srgb,'
     ],
     reason: 'CSS `color-mix()` values: band colours, never drawn as words.'

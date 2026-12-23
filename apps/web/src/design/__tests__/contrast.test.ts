@@ -22,7 +22,7 @@ import {
   resolveColorOver,
   TEXT_CONTRAST
 } from '../contrast'
-import { color, fontSize, weight } from '../tokens'
+import { color, darkColor, fontSize, weight } from '../tokens'
 
 /**
  * Card-band contrast guard.
@@ -501,4 +501,72 @@ describe('badge tone contrast', () => {
       expect(contrastRatio(fill, text)).toBeGreaterThanOrEqual(TEXT_CONTRAST)
     })
   }
+})
+
+describe('both looks: what is printed on the grounds and the stamps reads', () => {
+  const LOOKS = { light: color, dark: { ...color, ...darkColor } } as const
+  const GROUNDS = ['surface', 'wkBg', 'bandCream'] as const
+  const PRINT = ['ink', 'ink2', 'ink85', 'ink75', 'wkMuted', 'rustInk', 'badInk'] as const
+
+  test.each(Object.entries(LOOKS))('%s: text on every ground', (_look, tokens) => {
+    const under: string[] = []
+    for (const ground of GROUNDS) {
+      const back = opaque(tokens[ground])
+      for (const print of PRINT) {
+        const ratio = contrastRatio(resolveColorOver(tokens[print], back) ?? back, back)
+        if (ratio < TEXT_CONTRAST) under.push(`${print} on ${ground}: ${ratio.toFixed(2)}`)
+      }
+    }
+    expect(under).toEqual([])
+  })
+
+  // `--su-sub-head-share` (theme.css): a sub-table's head, the kind's colour mixed into the surface.
+  test.each([
+    ['light', 55],
+    ['dark', 40]
+  ] as const)('%s: ink on a sub-table head of each band’s colour', (look, share) => {
+    const tokens = LOOKS[look]
+    const css = readFileSync(join(import.meta.dir, '../../styles/theme.css'), 'utf8')
+    expect(css).toContain(`--su-sub-head-share: ${share}%;`)
+    const under: string[] = []
+    for (const kind of ['wkLine', 'pilot', 'mech', 'tl1', 'crawler', 'crawlerBand'] as const) {
+      const head = opaque(`color-mix(in srgb, ${color[kind]} ${share}%, ${tokens.surface})`)
+      const ratio = contrastRatio(opaque(tokens.ink), head)
+      if (ratio < TEXT_CONTRAST) under.push(`${kind}: ${ratio.toFixed(2)}`)
+    }
+    expect(under).toEqual([])
+  })
+
+  test.each(Object.entries(LOOKS))('%s: the deep tones, as text on a surface', (_look, tokens) => {
+    for (const deep of [
+      tokens.sheetPilotDeep,
+      tokens.sheetMechDeep,
+      tokens.sheetCrawlerDeep,
+      tokens.adversaryInk
+    ])
+      expect(contrastRatio(opaque(deep), opaque(tokens.surface))).toBeGreaterThanOrEqual(
+        TEXT_CONTRAST
+      )
+  })
+
+  test.each(Object.entries(LOOKS))('%s: paper on a stamp', (_look, tokens) => {
+    for (const fill of [tokens.stamp, tokens.stampHi])
+      expect(contrastRatio(PAPER, opaque(fill))).toBeGreaterThanOrEqual(TEXT_CONTRAST)
+  })
+
+  test.each(Object.entries(LOOKS))('%s: what is chosen stands out, and reads', (_look, tokens) => {
+    expect(contrastRatio(opaque(tokens.onPicked), opaque(tokens.picked))).toBeGreaterThanOrEqual(
+      TEXT_CONTRAST
+    )
+    for (const ground of [tokens.surface, tokens.wkBg, tokens.bandCream])
+      expect(contrastRatio(opaque(tokens.picked), opaque(ground))).toBeGreaterThanOrEqual(3)
+  })
+
+  // A toast's icon and a wizard's finished step, on the ink block.
+  test.each(Object.entries(LOOKS))('%s: green and orange on a stamp', (_look, tokens) => {
+    expect(contrastRatio(opaque(tokens.statusOk), opaque(tokens.stamp))).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(opaque(tokens.pilot), opaque(tokens.stamp))).toBeGreaterThanOrEqual(
+      TEXT_CONTRAST
+    )
+  })
 })

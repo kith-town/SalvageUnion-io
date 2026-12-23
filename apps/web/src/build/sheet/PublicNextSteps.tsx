@@ -15,7 +15,7 @@ import { playTrialCopy } from '../../messages/play-trial'
 
 /** Its side gutter is the page's (`.su-sheet-public-next`). */
 const STEPS = {
-  backgroundColor: tokens.color.wkBg,
+  backgroundColor: tokens.themed.wkBg,
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[12],

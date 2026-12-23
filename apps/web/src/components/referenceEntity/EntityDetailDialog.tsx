@@ -2,7 +2,7 @@ import type { CSSProperties, ElementType, ReactNode } from 'react'
 import type { RefEntity, RefMetaEntity, RefObjectAnyPattern } from 'salvageunion-reference'
 import { resolveProvenance, toEntityModel } from 'salvageunion-reference'
 import { foregroundOn } from '../../design/contrast'
-import { borderWidth, color, layer, shadow, space } from '../../design/tokens'
+import { borderWidth, color, layer, shadow, space, themed } from '../../design/tokens'
 import { entityHref } from '../../lib/entityHref'
 import { referenceEntityCopy } from '../../messages/components-reference-entity'
 import type { CSSVarStyle } from '../../styles/cssVars'
@@ -65,8 +65,8 @@ const closeStyle = {
 const pageStyle = {
   // The foot's source cut-out wears this ground too (Source 2).
   '--su-foot-ground': 'var(--color-wk-bg)',
-  backgroundColor: color.wkBg,
-  borderColor: color.ink,
+  backgroundColor: themed.wkBg,
+  borderColor: themed.ink,
   borderStyle: 'solid',
   borderWidth: borderWidth.chrome,
   display: 'flex',

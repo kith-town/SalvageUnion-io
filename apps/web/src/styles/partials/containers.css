@@ -61,7 +61,7 @@
 }
 
 .su-feed-line {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   border: var(--bw-chrome) solid var(--color-ink-20);
   border-radius: var(--radius-card);
   display: flex;
@@ -119,6 +119,21 @@
    paper (the frame's `data-ground='ink'`, chrome K1: the danger rust) its ink
    turns paper. The ground and both classes out-rank the quiet variant's
    resting and hover ink. */
+[data-ground='paper'] .su-btn--quiet.su-close-button {
+  color: color-mix(in srgb, var(--color-tone-ink) 75%, transparent);
+}
+
+@media (hover: hover) {
+  [data-ground='paper'] .su-btn--quiet.su-close-button:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-tone-ink) 10%, transparent);
+    color: var(--color-tone-ink);
+  }
+}
+
+[data-ground='paper'] .su-btn--quiet.su-close-button:active:not(:disabled) {
+  color: var(--color-tone-ink);
+}
+
 [data-ground='ink'] .su-btn--quiet.su-close-button {
   color: var(--color-paper-60);
 }
@@ -400,8 +415,8 @@
 }
 
 .su-header-menu-item[data-highlighted]:not([data-disabled]) {
-  background-color: var(--color-ink);
-  color: var(--color-paper);
+  background-color: var(--color-picked);
+  color: var(--color-on-picked);
   outline: 2px solid transparent;
   outline-offset: -2px;
 }
@@ -413,7 +428,7 @@
   color: var(--color-wk-muted);
 }
 .su-header-menu-item[data-highlighted]:not([data-disabled]) .su-header-menu-item__hint {
-  color: var(--color-paper-70);
+  color: color-mix(in srgb, var(--color-on-picked) 70%, transparent);
 }
 
 /* The account menu (`compositions/AccountMenu.tsx`): the kit's
@@ -466,7 +481,7 @@ html[data-srd-signed-in] .su-account-hold {
   padding: var(--space-4) 0;
   border: var(--bw-pill) solid var(--color-ink);
   border-radius: var(--radius-card);
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   box-shadow: var(--shadow-lift);
   color: var(--color-ink);
 }
@@ -480,14 +495,14 @@ html[data-srd-signed-in] .su-account-hold {
   padding: 0 var(--space-6);
 }
 .su-header-menu-trigger--overflow[data-popup-open] {
-  background-color: var(--color-ink);
+  background-color: var(--color-stamp);
   color: var(--color-paper);
 }
 
 /* A row that destroys something (Delete…) reads in the danger colour, and
    highlights to the danger plate rather than the ink one. */
 .su-header-menu-item--danger {
-  color: var(--color-status-bad);
+  color: var(--color-bad-ink);
 }
 .su-header-menu-item--danger[data-highlighted]:not([data-disabled]) {
   background-color: var(--color-status-bad);
@@ -525,6 +540,6 @@ html[data-srd-signed-in] .su-account-hold {
   )
   > .su-slab-section__body,
 .su-slab-section--panel > .su-slab-section__body {
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   padding: var(--space-12) var(--su-column-pad, var(--space-16));
 }

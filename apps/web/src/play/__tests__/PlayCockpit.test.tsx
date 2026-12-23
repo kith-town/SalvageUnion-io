@@ -128,7 +128,7 @@ describe('the Cockpit frame', () => {
     expect(bar.style.getPropertyValue('--su-strip')).toBe(CHAPTER_BAND_COLOR.pilot)
     expect(screen.getByRole('contentinfo').style.background).toBe(CHAPTER_BAND_COLOR.pilot)
     for (const band of [bar, screen.getByRole('contentinfo')]) {
-      expect(band.style.color).toBe('var(--color-ink)')
+      expect(band.style.color).toBe('var(--color-tone-ink)')
       expect(band.classList.contains('su-play-band')).toBe(true)
     }
     expect(screen.getByRole('banner').dataset.ground).toBe('paper')

@@ -34,7 +34,7 @@
 import { ChevronDown } from 'lucide-react'
 import type { CSSProperties, ElementType, ReactNode } from 'react'
 import { Children, useContext } from 'react'
-import { color, ease, iconSize } from '../../design/tokens'
+import { ease, iconSize } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { useDisclosure } from '../../lib/useDisclosure'
 import { containersCopy } from '../../messages/components-containers'
@@ -87,12 +87,8 @@ type SlabSectionProps = {
   children?: ReactNode
 }
 
-/** The fold's square: Compact, as the Manage buttons it shares the rail with (§4.7). */
-const FOLD_BUTTON = { borderColor: color.ink35 } satisfies CSSProperties
-
 /** The Mini Size's fold: an 18px square. */
 const FOLD_BUTTON_MINI = {
-  ...FOLD_BUTTON,
   paddingInline: 0,
   width: 'var(--size-mini)'
 } satisfies CSSProperties
@@ -143,7 +139,8 @@ export function SlabSection({
         ? containersCopy('collapse', { name })
         : containersCopy('expand', { name })
       ).trim()}
-      style={size === 'mini' ? FOLD_BUTTON_MINI : FOLD_BUTTON}
+      className="su-slab__fold"
+      style={size === 'mini' ? FOLD_BUTTON_MINI : undefined}
     >
       <ChevronDown
         aria-hidden="true"

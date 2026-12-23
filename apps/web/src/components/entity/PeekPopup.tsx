@@ -9,7 +9,7 @@ import {
   resolveTable,
   SalvageUnionReference
 } from 'salvageunion-reference'
-import { borderWidth, color, layer, space, widthAtLeast } from '../../design/tokens'
+import { borderWidth, layer, space, themed, widthAtLeast } from '../../design/tokens'
 import { captureException } from '../../lib/observability'
 import { entityCopy } from '../../messages/components-entity'
 import { CloseButton } from '../atoms/CloseButton'
@@ -32,8 +32,8 @@ import { PEEK_PLATE } from './peekPlate'
 
 /** The Peek's way out, under its card: a paper strip in the card's frame. */
 const PEEK_OUT = {
-  background: color.paper,
-  border: `${borderWidth.entityCompact} solid ${color.ink}`,
+  background: themed.surface,
+  border: `${borderWidth.entityCompact} solid ${themed.ink}`,
   borderTop: 'none',
   padding: `${space[4]} ${space[8]}`
 } satisfies CSSProperties
@@ -55,8 +55,8 @@ const PEEK_SHEET = {
   display: 'flex',
   flexDirection: 'column',
   maxHeight: '80dvh',
-  borderTop: `${borderWidth.entityCompact} solid ${color.ink}`,
-  background: color.paper
+  borderTop: `${borderWidth.entityCompact} solid ${themed.ink}`,
+  background: themed.surface
 } satisfies CSSProperties
 
 /**

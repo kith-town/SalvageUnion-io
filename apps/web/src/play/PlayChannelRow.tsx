@@ -23,7 +23,7 @@ const ROW = {
 } satisfies CSSProperties
 
 const TEXT = {
-  color: tokens.color.ink,
+  color: tokens.themed.ink,
   display: 'flex',
   flex: '1 1 12rem',
   flexDirection: 'column',
@@ -32,7 +32,7 @@ const TEXT = {
   minWidth: 0
 } satisfies CSSProperties
 
-const LABEL = { color: tokens.color.ink75 } satisfies CSSProperties
+const LABEL = { color: tokens.themed.ink75 } satisfies CSSProperties
 
 type PlayChannelRowProps = {
   owner: ChannelOwner
