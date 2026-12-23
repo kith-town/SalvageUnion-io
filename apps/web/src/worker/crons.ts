@@ -5,7 +5,8 @@
  *   - `FEEDBACK_CRON`, hourly: waiting feedback filed as GitHub issues, and
  *     old rows deleted (`sweepFeedback`); and hand-overs still to be handed back
  *     on Kith.town (`payHandBacks`), and leavings it has not heard (`tellLeavings`).
- *   - `BACKUP_CRON`, daily: every room's storage into R2 (`backUpRooms`).
+ *   - `BACKUP_CRON`, daily: every room's storage into R2 (`backUpRooms`), and the
+ *     Campaigns missing on Kith.town counted (`sayMissing`).
  *
  * A failure throws, so it reaches Workers Issues as the run's exception: for
  * feedback, notes GitHub refused, or one it filed that could not be marked filed.
@@ -17,6 +18,7 @@ import type { ArchiveBucket, BackupRooms } from './shared/backups'
 import { backUpRooms } from './shared/backups'
 import type { SharedDb } from './shared/db'
 import { sweepFeedback } from './shared/feedback'
+import { sayMissing } from './shared/kithDay'
 import { payHandBacks } from './shared/kithHandBack'
 import { tellLeavings } from './shared/kithLeaves'
 
@@ -66,6 +68,7 @@ export async function runCron(
     return
   }
   if (cron === BACKUP_CRON) {
+    if (env.KITH) await sayMissing(env.SHARED, now)
     if (!env.ARCHIVE) throw new Error('cron: no archive bucket bound for the room backup')
     await backUpRooms(env.SHARED, env.ARCHIVE, rooms(), now)
     return
