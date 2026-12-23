@@ -14,7 +14,7 @@
  * Conventions: toBeTruthy() not toBeInTheDocument(), no mock.module().
  */
 
-import { beforeAll, describe, expect, test } from 'bun:test'
+import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
 import {
   crawlerFixture,
@@ -28,6 +28,7 @@ import {
   makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { Sheet } from '../Sheet'
+import { atTab } from './sheetTabs'
 
 beforeAll(hydrateStores)
 
@@ -70,6 +71,10 @@ const fakeCrawler = crawlerFixture({
 // Scenario A — pilot + crawler (no mech)
 // kind=pilot with pilot-to-crawler outgoing link, no mech-to-pilot link
 // ---------------------------------------------------------------------------
+
+// The units it is assigned to are a page of the sheet.
+beforeEach(() => atTab('related'))
+afterEach(() => atTab(''))
 
 describe('Sheet — pilot+crawler wired composition (no mech)', () => {
   const pilotToCrawlerLink = softLinkFixture('pilot-to-crawler', 'pilot-comp-1', 'crawler-comp-1')

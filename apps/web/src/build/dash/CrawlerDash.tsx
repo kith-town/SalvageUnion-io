@@ -4,19 +4,19 @@
  *
  *   The strip, the same on every tab, in Read and in Edit: the art, SP and the
  *     Upgrade Pool live; Tech Level, then Upkeep with Pay Upkeep and Upgrade; the
- *     Scrap Pool with Trade; beside them the weapons and what its type does.
- *   The bays: ONE crew manifest, a line a bay in the sheet's own order: who
- *     leads it, their Keepsake and Motto, their HP, and a stamp only where
- *     the bay is Damaged. A line opens the bay's rules, what it does when
- *     damaged, its choices and its crew lead in full.
- *   What is Stored, a line a lot; the type's crew; the units assigned to it.
+ *     Scrap Pool with Trade; and what its type does.
+ *   Sheet: its Weapons, then its bays in the sheet's own order, each a card
+ *     (`RuleCards`): its rules, what it does when Damaged, its choices, who
+ *     leads it, their Keepsake, Motto and HP, and a stamp only where the bay is
+ *     Damaged; then the type's crew.
+ *   Cargo: what is Stored, a line a lot. Related units: who is assigned to it.
  *   Story: what was written about it, and Edit's field and picture.
  *
  * Edit is the same dashboard with its controls in place (R11): SP's max where
- * it is read, each bay's condition, Repair and remove on its row, its choices
- * and crew lead's fields in its opened line, + Bay and Crew on the manifest's
- * head, the pool's Adjust and the hold's moves and intake, the weapons' Mount
- * and remove, and the type's crew lead's fields.
+ * it is read, each bay's condition, Repair, remove, choices and crew lead's
+ * fields on its card, + Bay and Crew on the bays' head, the pool's Adjust and
+ * the hold's moves and intake, the weapons' Mount and remove, and the type's
+ * crew lead's fields. On paper it is one page, the bays a table.
  */
 
 import type { Crawler } from 'game-domain/schemas/crawler'
@@ -31,7 +31,6 @@ import {
   capsLabel,
   embeddedPeekAddress,
   HeaderMenu,
-  Ledger,
   Mention,
   Stat
 } from '../../components/index'
@@ -65,8 +64,11 @@ import { leadOf } from './bayLead.model'
 import { CrawlerAtZero } from './CrawlerAtZero'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
 import { itemFact } from './itemFact.model'
+import { RowRules } from './RowRules'
+import { RuleCards } from './RuleCards'
 import { ScrapBoard } from './ScrapBoard'
 import { StorageBay } from './StorageBay'
+import { StripAbility } from './StripAbility'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
 const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
@@ -165,13 +167,18 @@ export function CrawlerDash({
       ) : undefined,
       controls: edit ? (
         <SheetRemoveButton name={model?.title ?? slug} onRemove={() => edit.removeWeapon(slug)} />
-      ) : undefined,
-      // Traits are the open row's, not the line's.
-      cells: [itemFact(system, model, 'range'), itemFact(system, model, 'damage')]
+      ) : printing ? undefined : (
+        shortcut({ slug })
+      ),
+      // Traits are the rules', not the line's.
+      cells: [itemFact(system, model, 'range'), itemFact(system, model, 'damage')],
+      detail: system ? <RowRules entity={system} /> : undefined
     }
   })
-  const weaponsLedger = (
-    <Ledger
+  const mounted = (weapons.length > 0 || edit) && (
+    <RuleCards
+      whole={printing}
+      edit={editing}
       open
       as="h2"
       title={buildSheetCopy('weapons')}
@@ -216,20 +223,24 @@ export function CrawlerDash({
           edit={edit}
         />
       ) : undefined,
-      cells: [
-        lead.name || lead.position ? (
-          <LeadCell
-            key="lead"
-            lead={lead}
-            peekAt={bay?.npc ? embeddedPeekAddress('crawler-bays', bay.id, 'npc') : undefined}
-          />
-        ) : (
-          ''
-        ),
-        lead.keepsake,
-        lead.motto,
-        lead.hp
-      ],
+      // On screen Edit's crew lead card says all of it.
+      cells:
+        edit && !printing
+          ? []
+          : [
+              lead.name || lead.position ? (
+                <LeadCell
+                  key="lead"
+                  lead={lead}
+                  peekAt={bay?.npc ? embeddedPeekAddress('crawler-bays', bay.id, 'npc') : undefined}
+                />
+              ) : (
+                ''
+              ),
+              lead.keepsake,
+              lead.motto,
+              lead.hp
+            ],
       ...(bay
         ? {
             detailLabel: buildSheetCopy('bayRulesOf', { name: bay.name }),
@@ -312,26 +323,18 @@ export function CrawlerDash({
       frame={STRIP_ART}
     />
   )
+  const stored = (
+    <StorageBay
+      crawler={crawler}
+      mech={mech}
+      cargo={cargo}
+      store={store}
+      edit={editing}
+      writes={liveCondition || editing}
+    />
+  )
   const aside = (
     <>
-      {weapons.length > 0 && (
-        <Ledger
-          open
-          as="h2"
-          className="su-open--strip"
-          title={buildSheetCopy('weapons')}
-          columns={WEAPON_COLUMNS}
-          groups={[
-            {
-              key: 'weapons',
-              rows: weapons.map(({ controls: _, ...row }) => {
-                const act = printing ? undefined : shortcut({ slug: row.id })
-                return act ? { ...row, under: <span className="su-mast__under">{act}</span> } : row
-              })
-            }
-          ]}
-        />
-      )}
       {abilities.map(ability => {
         const model = toEntityModel(ability)
         return (
@@ -340,12 +343,19 @@ export function CrawlerDash({
               <Mention entityRef={model.ref}>{model.title}</Mention>
               <small>{buildSheetCopy('typeAbility')}</small>
             </p>
-            <div className="su-dash-prose">
-              <Content
-                body={(ability.content ?? []) as ComponentProps<typeof Content>['body']}
-                fontSize="sm"
+            {printing ? (
+              <div className="su-dash-prose">
+                <Content
+                  body={(ability.content ?? []) as ComponentProps<typeof Content>['body']}
+                  fontSize="sm"
+                />
+              </div>
+            ) : (
+              <StripAbility
+                entityRef={model.ref}
+                content={(ability.content ?? []) as ComponentProps<typeof Content>['body']}
               />
-            </div>
+            )}
           </div>
         )
       })}
@@ -371,10 +381,14 @@ export function CrawlerDash({
             </>
           ) : undefined
         }
-        aside={weapons.length + abilities.length > 0 ? aside : undefined}
+        aside={abilities.length > 0 ? aside : undefined}
       />
       <CrawlerAtZero crawler={crawler} />
-      {tab === 'log' ? null : tab === 'story' ? (
+      {tab === 'log' ? null : tab === 'cargo' ? (
+        stored
+      ) : tab === 'related' ? (
+        linkedUnits
+      ) : tab === 'story' ? (
         <DashStory
           picture={
             edit ? (
@@ -404,9 +418,12 @@ export function CrawlerDash({
           ]}
         />
       ) : (
-        <Dash>
+        <Dash side={printing}>
           <DashColumn label={buildSheetCopy('bays')}>
-            <Ledger
+            {!printing && mounted}
+            <RuleCards
+              whole={printing}
+              edit={editing}
               open
               as="h2"
               title={buildSheetCopy('bays')}
@@ -449,16 +466,8 @@ export function CrawlerDash({
             />
           </DashColumn>
           <DashColumn label={buildSheetCopy('whatCarries', { name: crawler.name })}>
-            <StorageBay
-              crawler={crawler}
-              mech={mech}
-              cargo={cargo}
-              store={store}
-              edit={editing}
-              writes={liveCondition || editing}
-            />
-            {/* Mounted and taken off here; the strip shows what it fires. */}
-            {edit && weaponsLedger}
+            {printing && stored}
+            {printing && mounted}
             {/* The type's crew lead is a section of its own. */}
             {edit && crawler.type && (
               <DashGroup title={buildSheetCopy('typeCrew')}>
@@ -471,7 +480,8 @@ export function CrawlerDash({
               </DashGroup>
             )}
             {!edit && typeLead && type && (typeLead.name || typeLead.position) && (
-              <Ledger
+              <RuleCards
+                whole={printing}
                 open
                 as="h2"
                 title={buildSheetCopy('typeCrew')}
@@ -512,7 +522,7 @@ export function CrawlerDash({
                 <Prose text={crawler.description} lines="all" />
               </DashGroup>
             )}
-            {linkedUnits}
+            {printing && linkedUnits}
           </DashColumn>
         </Dash>
       )}

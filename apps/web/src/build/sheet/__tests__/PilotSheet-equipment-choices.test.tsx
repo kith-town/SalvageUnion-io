@@ -14,7 +14,7 @@
  */
 
 import { beforeAll, describe, expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
 import { expandCards } from '../../../components/__tests__/expandCards'
@@ -23,6 +23,7 @@ import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
 import { PilotSheet } from '../PilotSheet'
+import { ruleCard } from './sheetTabs'
 
 beforeAll(hydrateStores)
 
@@ -81,37 +82,6 @@ function makePilot(overrides?: Partial<Pilot>): Pilot {
     equipment: [SNIPER_ID],
     ...overrides
   })
-}
-
-/**
- * Read is the sheet dashboard: a carried item is a row of its Inventory
- * Ledger, its rules opening under it. The row and, once opened, its rules.
- */
-async function readRow(name: string, open = true): Promise<HTMLElement> {
-  const inventory = screen
-    .getAllByRole('table')
-    .find(table => table.querySelector('.su-rule-head__label')?.textContent === 'Inventory')
-  if (!inventory) throw new Error('no Inventory ledger')
-  const row = within(inventory)
-    .getAllByRole('rowheader')
-    .find(cell => cell.textContent?.includes(name))
-    ?.closest<HTMLElement>('tr')
-  if (!row) throw new Error(`no ${name} row`)
-  const toggle = within(row).queryByRole('button', { name: `${name} rules` })
-  if (open && toggle) {
-    await act(async () => {
-      fireEvent.click(toggle)
-    })
-  }
-  return row
-}
-
-/** A row's text with its opened rules. */
-function rowText(row: HTMLElement): string {
-  let next = row.nextElementSibling
-  if (next?.classList.contains('su-open__under')) next = next.nextElementSibling
-  const detail = next?.classList.contains('su-open__detail') ? (next.textContent ?? '') : ''
-  return `${row.textContent ?? ''}${detail}`
 }
 
 // ---------------------------------------------------------------------------
@@ -201,13 +171,13 @@ describe('PilotSheet — equipment choice cards', () => {
     })
     const { store } = makePilotStubStore(pilot)
     render(<PilotSheet pilot={pilot} store={store} readOnly />)
-    const text = rowText(await readRow(SNIPER_NAME))
+    const text = ruleCard(SNIPER_NAME).textContent
     // 2 SP + 1 per Tech Level after the first + 1 High Calibre = 5 SP.
     expect(text).toContain('5 SP')
     expect(text).toContain('Far')
     expect(text).toContain('Energy')
     // Its marks read the player's rifle: Far, not the book's Long.
-    const marks = document.querySelector('.su-open__detail .su-row-rules__marks')?.textContent ?? ''
+    const marks = ruleCard(SNIPER_NAME).querySelector('.su-row-rules__marks')?.textContent ?? ''
     expect(marks).toContain('Far')
     expect(marks).not.toContain('Long')
   })
@@ -224,7 +194,7 @@ describe('PilotSheet — equipment choice cards', () => {
     })
     const { store } = makePilotStubStore(pilot)
     render(<PilotSheet pilot={pilot} store={store} readOnly />)
-    const line = await readRow(SNIPER_NAME, false)
+    const line = ruleCard(SNIPER_NAME)
     const chosen = [...line.querySelectorAll('.su-stat-cell')]
       .map(cell => cell.textContent ?? '')
       .filter(text => text.startsWith('Chosen'))
@@ -235,18 +205,16 @@ describe('PilotSheet — equipment choice cards', () => {
     const pilot = makePilot({ abilities: ['custom-sniper-rifle'], equipment: [], crawlerLevel: 4 })
     const { store } = makePilotStubStore(pilot)
     render(<PilotSheet pilot={pilot} store={store} readOnly />)
-    const line = await readRow(SNIPER_NAME)
-    // The row names it; its rules do not open under it.
-    expect(within(line).queryByRole('button', { name: `${SNIPER_NAME} rules` })).toBeNull()
-    expect(rowText(line)).not.toContain('You acquire and train')
+    const line = ruleCard(SNIPER_NAME)
+    // The card names it, without its rules.
+    expect(line.textContent).not.toContain('You acquire and train')
   })
 
   test('an item the ability grants is on the sheet, its picks saved, with no Remove of its own', async () => {
     const pilot = makePilot({ abilities: ['custom-sniper-rifle'], equipment: [], crawlerLevel: 4 })
     const { store, updateMock } = makePilotStubStore(pilot)
-    const { container } = render(<PilotSheet pilot={pilot} store={store} />)
-    const line = container.querySelector('[data-sheet-carried] .su-open__row')
-    expect(line?.textContent ?? '').toContain(SNIPER_NAME)
+    render(<PilotSheet pilot={pilot} store={store} />)
+    expect(ruleCard(SNIPER_NAME)).toBeTruthy()
     expect(
       screen.queryByRole('button', { name: new RegExp(`remove ${SNIPER_NAME}`, 'i') })
     ).toBeNull()
@@ -282,7 +250,7 @@ describe('PilotSheet — equipment choice cards', () => {
     const first = render(
       <PilotSheet pilot={unmade} store={makePilotStubStore(unmade).store} readOnly />
     )
-    expect(rowText(await readRow(SNIPER_NAME, false))).toContain('Choice not made')
+    expect(ruleCard(SNIPER_NAME).textContent).toContain('Choice not made')
     first.unmount()
     const made = makePilot({
       equipmentChoices: {
@@ -293,6 +261,6 @@ describe('PilotSheet — equipment choice cards', () => {
       }
     })
     render(<PilotSheet pilot={made} store={makePilotStubStore(made).store} readOnly />)
-    expect(rowText(await readRow(SNIPER_NAME, false))).not.toContain('Choice not made')
+    expect(ruleCard(SNIPER_NAME).textContent).not.toContain('Choice not made')
   })
 })

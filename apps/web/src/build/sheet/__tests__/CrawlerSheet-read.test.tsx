@@ -11,6 +11,7 @@ import { makeUnitLot } from 'game-domain/schemas/cargoLot'
 import { crawlerFixture } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
 import { CrawlerSheet } from '../CrawlerSheet'
+import { onTab, ruleCard } from './sheetTabs'
 
 const crawler = crawlerFixture({
   id: 'crawler-read-1',
@@ -28,16 +29,16 @@ const crawler = crawlerFixture({
 
 describe('CrawlerSheet, read', () => {
   test('weapons, the type’s crew, the hold and the Scrap each have their place', () => {
-    render(
+    const body = (
       <CrawlerSheet crawler={crawler} store={makeSingleUnitStore('crawler', crawler)} readOnly />
     )
+    const { rerender } = render(onTab('sheet', body))
 
-    const weapons = screen.getByRole('table', { name: /Weapons/ })
-    expect(within(weapons).getByText(/120mm Cannon/)).toBeTruthy()
+    expect(ruleCard('120mm Cannon').textContent).toContain('Damage')
+    expect(ruleCard('Old Brann')).toBeTruthy()
+    expect(screen.queryByText('Sealed Crate')).toBeNull()
 
-    const typeCrew = screen.getByRole('table', { name: /crew/i })
-    expect(within(typeCrew).getByText('Old Brann')).toBeTruthy()
-
+    rerender(onTab('cargo', body))
     const stored = screen.getByRole('table', { name: /Stored/ })
     expect(within(stored).getByText('Sealed Crate')).toBeTruthy()
     expect(screen.getAllByText(/Chimerium/).length).toBeGreaterThan(0)

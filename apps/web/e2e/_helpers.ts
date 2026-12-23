@@ -528,6 +528,16 @@ export async function openSheetFor(page: Page, name: string): Promise<void> {
   await waitForReady(page)
 }
 
+/** Open the sheet's Related units, a page of its own. */
+async function openRelatedUnits(page: Page): Promise<void> {
+  await page
+    .getByRole('navigation', { name: 'Sheet pages' })
+    .first()
+    .getByRole('link', { name: 'Related units' })
+    .click()
+  await expect(page.locator('#linked-units')).toBeVisible()
+}
+
 /**
  * A linked unit on the open sheet's Related units: its relation chip
  * (`PILOT | Bonesaw`, C11), a link to its sheet.
@@ -542,6 +552,7 @@ export function assignedUnit(page: Page, name: string) {
  */
 export async function assignPilotOnMechSheet(page: Page, pilotName: string): Promise<void> {
   await editSheet(page)
+  await openRelatedUnits(page)
   await page.getByRole('button', { name: /assign pilot to mech/i }).click()
   await page.getByRole('dialog').getByText(pilotName).click()
   await page.getByRole('button', { name: /confirm pilot assignment/i }).click()
@@ -554,6 +565,7 @@ export async function assignPilotOnMechSheet(page: Page, pilotName: string): Pro
  */
 export async function assignCrawlerOnPilotSheet(page: Page, crawlerName: string): Promise<void> {
   await editSheet(page)
+  await openRelatedUnits(page)
   await page.getByRole('button', { name: /assign crawler to pilot/i }).click()
   await page.getByRole('dialog').getByText(crawlerName).click()
   await page.getByRole('button', { name: /confirm crawler assignment/i }).click()

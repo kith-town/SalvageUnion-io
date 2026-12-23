@@ -17,7 +17,7 @@
  */
 
 import type { SheetKind } from 'game-domain/entityKinds'
-import { Fragment, useContext, useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Cluster } from '../../components/app'
 import {
   Button,
@@ -32,7 +32,6 @@ import { unitRowModel } from '../../lib/units/unitModel'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { AssignedSlot, AssignedUnit } from './assignedUnits.model'
 import { usePrinting } from './printing.model'
-import { FoldEmptyRelated } from './relatedUnitsFold.model'
 
 const KIND_NAME: Record<SheetKind, string> = {
   pilot: 'Pilot',
@@ -74,16 +73,12 @@ export function RelatedUnits({
   const open = printing
     ? []
     : slots.filter(slot => writes || (!slot.many?.filled && !slot.writerOnly))
-  const fold = useContext(FoldEmptyRelated) && units.length === 0 && open.length > 0
   if (printing && units.length === 0) return null
   return (
     <SlabSection
       id="linked-units"
       title={buildSheetCopy('relatedUnits')}
       bodyClassName="su-sheet-linked"
-      {...(fold
-        ? { fold: 'closed' as const, count: open.map(slot => noneOf(slot.kind)).join(' · ') }
-        : {})}
     >
       {units.length > 0 && (
         <MiniGrid label={buildSheetCopy('relatedUnits')} edit={editable}>

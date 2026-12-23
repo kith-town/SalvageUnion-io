@@ -7,6 +7,8 @@ import { sheetTabHref } from './sheetTab.model'
 
 const TAB_LABEL: Record<SheetTab, string> = {
   sheet: buildSheetCopy('sheetTab'),
+  cargo: buildSheetCopy('cargo'),
+  related: buildSheetCopy('relatedUnits'),
   story: buildSheetCopy('storyTab'),
   log: buildSheetCopy('logTab'),
   party: buildSheetCopy('party')
@@ -18,9 +20,9 @@ function TabLink(props: ComponentProps<typeof AppLink>) {
 }
 
 /**
- * The sheet's tabs, on the section they switch (the shared sheet layout):
- * under the strip, from the page's own column, the open one joined to the
- * section below it. Each is a link that names its tab. The condensed bar draws
+ * The sheet's tabs, in its header over the page they switch (the shared sheet
+ * layout's split view; under the strip on a phone), the open one joined to the
+ * page below it. Each is a link that names its tab. The condensed bar draws
  * them again (`inBar`), where `onPick` brings the section's start into view.
  * Inside another page (Play's crewmate sheet and sheet pane) the host owns the
  * address, so `pick` swaps the page in place: buttons, the shown one pressed.

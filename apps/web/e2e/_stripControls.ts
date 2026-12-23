@@ -57,10 +57,13 @@ export type StripControlSelectors = {
   body: string
   /** A Mention in an entity's text: its prose, not a control. */
   mention: string
-  /** A Card's frame: an entity nested in it is the Card's, its controls the Card's. */
+  /**
+   * A Card's frame (or a sheet's rule card): an entity nested in it is the
+   * Card's, its controls the Card's.
+   */
   card: string
   /**
-   * A `MiniGroup`: an entity's Mini and the Minis that belong to it in one
+   * A `MiniGroup` (or a sheet's rule card): an entity's Mini and the Minis that belong to it in one
    * border. A control in it outside every Mini (its When Damaged's fold, a
    * choice) is the group's own section, as a Card's body is the Card's.
    */
@@ -100,8 +103,8 @@ export const STRIP_CONTROL_SELECTORS: StripControlSelectors = {
   check: '.su-entity-compact__head input[type="checkbox"]',
   body: '.su-entity-mini[data-contentful] > .su-entity-mini__body',
   mention: '.su-inline-ref',
-  card: '.su-ec-frame',
-  tokenGroup: '.su-mini-group',
+  card: '.su-ec-frame, .su-rule-card',
+  tokenGroup: '.su-mini-group, .su-rule-card',
   section:
     'section, article, aside, nav, main, header, footer, form, dialog, fieldset, [role="group"], [role="region"], [role="tabpanel"], [role="dialog"]',
   prepCard: '[data-prep-card]',

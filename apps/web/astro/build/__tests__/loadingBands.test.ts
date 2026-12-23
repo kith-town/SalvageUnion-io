@@ -25,12 +25,9 @@ function scriptDraws(pathname: string, signedOutView = false): string | null {
   const root = shellAt(pathname, signedOutView)
   const drawn = root.querySelectorAll('#main-content > main')
   expect(drawn.length).toBeLessThan(2)
-  const band = drawn[0]?.querySelector('.su-chapter-band')
-  if (!band) return null
-  const key = band.getAttribute('data-band')
-  const template = [...root.querySelectorAll('template')].find(
-    t => t.content.querySelector('.su-chapter-band')?.getAttribute('data-band') === key
-  )
+  const shown = drawn[0]
+  if (!shown) return null
+  const template = [...root.querySelectorAll('template')].find(t => t.innerHTML === shown.outerHTML)
   return template?.getAttribute('data-loading-band') ?? null
 }
 
@@ -39,18 +36,20 @@ const PAGES = [
   ['/build', 'build-true'],
   ['/build/', 'build-true'],
   ['/build/starter', 'build-true'],
-  ['/build/pilots/a1', 'pilot-true'],
+  ['/build/pilots/a1', 'pilot-true-split'],
   ['/build/pilots/new', 'pilot-false'],
   ['/build/pilots/a1/companions/b2', null],
   ['/build/pilots/a1/play', null],
-  ['/build/mechs/a1/', 'mech-true'],
+  ['/build/mechs/a1/', 'mech-true-split'],
   ['/build/patterns', 'mech-false'],
-  ['/build/p/pilot/a1', 'pilot-false'],
-  ['/build/p/mech/a1', 'mech-false'],
+  ['/build/p/pilot/a1', 'pilot-false-split'],
+  ['/build/p/mech/a1', 'mech-false-split'],
   ['/build/p/pattern/a1', 'mech-false'],
-  ['/build/p/crawler/a1', 'crawler-false'],
-  ['/build/crawlers/a1', 'crawler-true'],
-  ['/build/starter/crawler/a1', 'crawler-true'],
+  ['/build/p/crawler/a1', 'crawler-false-split'],
+  ['/build/crawlers/a1', 'crawler-true-split'],
+  ['/build/starter/crawler/a1', 'crawler-true-split'],
+  ['/build/starter/mech/a1', 'mech-true-split'],
+  ['/build/starter/pattern/a1', 'mech-true'],
   ['/build/npcs/new', null],
   ['/build/npcs/a1/design', 'adversary-false'],
   ['/build/npcs/a1', 'adversary-true'],
@@ -68,7 +67,7 @@ describe('the band a loading page wears', () => {
   for (const [path, name] of PAGES) {
     test(`${path} wears ${name ?? 'none'}, in the shell and in the app`, () => {
       const band = loadingBandAt(path)
-      expect(band && `${band.tone}-${band.acts}`).toBe(name)
+      expect(band && `${band.tone}-${band.acts}${band.split ? '-split' : ''}`).toBe(name)
       expect(scriptDraws(path)).toBe(name)
     })
   }

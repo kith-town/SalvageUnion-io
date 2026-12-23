@@ -20,7 +20,7 @@ import { APP_BASE, RETIRED_ROOTS, SITE_ROOTS } from '../../src/lib/appBase'
 import { scriptLiteral } from '../../src/lib/scriptLiteral'
 
 /** A band's template name, which the script builds the same way. */
-const nameOf = (band: LoadingBandShape) => `${band.tone}-${band.acts}`
+const nameOf = (band: LoadingBandShape) => `${band.tone}-${band.acts}${band.split ? '-split' : ''}`
 
 const BANDS = [
   ...new Map(LOADING_BANDS.flatMap(([, band]) => (band ? [[nameOf(band), band] as const] : [])))
@@ -52,4 +52,4 @@ export function loadingBandsMarkup(): string {
  * shell never passes for the page.
  * `__tests__/loadingBands.test.ts` holds the two equal.
  */
-export const LOADING_BAND_SCRIPT = `(function(){var d=document,p=location.pathname,b=${scriptLiteral(APP_BASE)},l=${scriptLiteral(LOADING_BANDS)},r=p===b?"/":p.indexOf(b+"/")===0?p.slice(b.length):${scriptLiteral([...SITE_ROOTS, ...RETIRED_ROOTS])}.some(function(s){return p===s||p.indexOf(s+"/")===0})?p:null,i=0;if(r===null||d.documentElement.hasAttribute(${scriptLiteral(SIGNED_OUT_VIEW_ATTRIBUTE)}))return;while(i<l.length&&!new RegExp(l[i][0]).test(r))i++;var w=l[i]&&l[i][1];d.addEventListener("readystatechange",function(){var m=d.getElementById("main-content"),t=w&&d.querySelector('template[data-loading-band="'+w.tone+"-"+w.acts+'"]');if(t)m.appendChild(t.content.cloneNode(true));else m.setAttribute("aria-busy","true")},{once:true})})()`
+export const LOADING_BAND_SCRIPT = `(function(){var d=document,p=location.pathname,b=${scriptLiteral(APP_BASE)},l=${scriptLiteral(LOADING_BANDS)},r=p===b?"/":p.indexOf(b+"/")===0?p.slice(b.length):${scriptLiteral([...SITE_ROOTS, ...RETIRED_ROOTS])}.some(function(s){return p===s||p.indexOf(s+"/")===0})?p:null,i=0;if(r===null||d.documentElement.hasAttribute(${scriptLiteral(SIGNED_OUT_VIEW_ATTRIBUTE)}))return;while(i<l.length&&!new RegExp(l[i][0]).test(r))i++;var w=l[i]&&l[i][1];d.addEventListener("readystatechange",function(){var m=d.getElementById("main-content"),t=w&&d.querySelector('template[data-loading-band="'+w.tone+"-"+w.acts+(w.split?"-split":"")+'"]');if(t)m.appendChild(t.content.cloneNode(true));else m.setAttribute("aria-busy","true")},{once:true})})()`

@@ -35,7 +35,7 @@ function figuresMarked(container: HTMLElement): string[] {
     mark =>
       // A figure's label, or the head of the list whose slots it counts.
       mark.closest('.su-strip__cell')?.querySelector('dt')?.textContent ??
-      mark.closest('.su-open__title')?.textContent ??
+      mark.closest('.su-rule-head')?.textContent ??
       '(outside a figure)'
   )
 }

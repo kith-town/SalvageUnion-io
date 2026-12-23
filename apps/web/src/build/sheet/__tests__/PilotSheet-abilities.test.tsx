@@ -205,13 +205,13 @@ describe('PilotSheet — abilities readOnly (Slice D)', () => {
   })
 })
 
-/** The Generic Abilities, a Ledger of the side column. */
-function genericLedger(): HTMLElement {
-  const table = screen
-    .getAllByRole('table')
-    .find(t => t.querySelector('.su-rule-head__label')?.textContent === 'Generic Abilities')
-  if (!table) throw new Error('no Generic Abilities ledger')
-  return table
+/** The Generic Abilities, a section of cards. */
+function genericCards(): HTMLElement {
+  const section = [...document.querySelectorAll<HTMLElement>('.su-rule-cards')].find(each =>
+    each.querySelector('.su-rule-head')?.textContent?.includes('Generic Abilities')
+  )
+  if (!section) throw new Error('no Generic Abilities')
+  return section
 }
 
 /** The class's trees: each on its track, the trees side by side. */
@@ -239,10 +239,10 @@ const abilityLine = (name: string): HTMLElement => {
   return line
 }
 
-describe('PilotSheet — one form in Read and Edit: the trees on their tracks, the Generic a Ledger', () => {
+describe('PilotSheet — one form in Read and Edit: the trees on their tracks, the Generic its cards', () => {
   for (const readOnly of [true, false]) {
     const mode = readOnly ? 'Read' : 'Edit'
-    test(`${mode}: each class tree a track of Minis; the Generic abilities a Ledger of the side column`, () => {
+    test(`${mode}: each class tree a track of Minis; the Generic abilities cards`, () => {
       const pilot = makePilot({ abilities: ['mech-acquisition', 'tip-top-shape'] })
       render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} readOnly={readOnly} />)
 
@@ -253,8 +253,8 @@ describe('PilotSheet — one form in Read and Edit: the trees on their tracks, t
         expect(tier.tagName).toBe('LI')
         expect(tier.querySelector('.su-entity-mini')).toBeTruthy()
       }
-      const generic = genericLedger()
-      expect(generic.dataset.form).toBe('ledger')
+      const generic = genericCards()
+      expect(generic.querySelector('[data-form="cards"]')).toBeTruthy()
       // The Generic tree is never one of the class's trees.
       expect(treesOf().contains(generic)).toBe(false)
     })
@@ -267,8 +267,8 @@ describe('PilotSheet — the Generic tree is intrinsic', () => {
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
 
     // Never stored, never picked: every pilot carries the whole tree, in its
-    // own Ledger beside the trees the pilot chose, which say none are learned.
-    const names = Array.from(genericLedger().querySelectorAll('.su-open__name')).map(
+    // own cards under the trees the pilot chose, which say none are learned.
+    const names = Array.from(genericCards().querySelectorAll('.su-rule-card__name')).map(
       n => n.textContent ?? ''
     )
     for (const name of ['Repair', 'Area Salvage', 'Mech Salvage', 'Patch Up']) {

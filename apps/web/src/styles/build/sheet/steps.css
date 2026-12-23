@@ -236,15 +236,6 @@
   font-weight: var(--font-weight-bold);
 }
 
-.su-mast__under:has(.su-steps-act) {
-  display: flex;
-  inline-size: 100%;
-}
-
-.su-mast__under .su-steps-act {
-  margin-inline-start: auto;
-}
-
 /* The opener keeps the name's height (§4.7) beside a taller shortcut. */
 .su-open__name-line:has(.su-steps-act) {
   align-items: center;

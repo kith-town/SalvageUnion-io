@@ -25,6 +25,8 @@ import { usePilotSheetActions } from './pilotSheetActions.model'
 import type { SheetViewCommonProps } from './sheetViewProps.model'
 import { useShownSheet } from './useShownSheet'
 
+const PILOT_PAGES = ['sheet', 'related', 'story', 'log', 'party'] as const
+
 type PilotLiveSheetProps = SheetViewCommonProps & { pilot: Pilot }
 
 export function PilotLiveSheet({
@@ -102,7 +104,7 @@ export function PilotLiveSheet({
   return (
     <LiveSheet
       variant="pilot"
-      pages
+      pages={PILOT_PAGES}
       party={party}
       name={callsign}
       nameAside={realName}

@@ -57,6 +57,8 @@ type FormSelectors = {
   title: string
   tokenName: string
   lead: string
+  /** A carried thing on the sheet's page with its rules printed (`RuleCards`). */
+  ruleCard: string
   /** A Peek's plate: never an index, whatever the page under it. */
   peek: string
   /** The mech sheet's hero, where a chassis ability is a level-1 Compact (E19). */
@@ -85,6 +87,7 @@ const FORM_SELECTORS: FormSelectors = {
   title: NESTING_SELECTORS.title,
   tokenName: NESTING_SELECTORS.tokenName,
   lead: '.su-entity-lead',
+  ruleCard: '.su-rule-card',
   peek: '[data-peek-popup]',
   mechHero: '.su-sheet-mech-hero-chassis',
   playList: '[data-play-list]',
@@ -150,15 +153,15 @@ function scanForms({
     }
   }
 
-  // E2, on a Live Sheet: every item of its lists is a Mini or a Compact.
-  const line = [a.row, a.token].join(', ')
+  // E2, on a Live Sheet: every item of its lists is a Mini, a Compact or a rule card.
+  const line = [a.row, a.token, a.ruleCard].join(', ')
   for (const item of document.querySelectorAll(a.sheetItem)) {
     if (!visible(item)) continue
     if (item.matches(line) || item.closest(line)) continue
     if ([...item.querySelectorAll(line)].some(visible)) continue
     found.push({
       rule: 'E2',
-      detail: `a sheet list item (${nameOf(item)}) that is no Mini or Compact`
+      detail: `a sheet list item (${nameOf(item)}) that is no Mini, Compact or rule card`
     })
   }
 

@@ -132,7 +132,12 @@ function Row({
           data-band={banded}
         >
           <td colSpan={span}>
-            {open ? <div className="su-open__detail-body">{row.detail}</div> : null}
+            {open ? (
+              <div className="su-open__detail-body">
+                {row.mark}
+                {row.detail}
+              </div>
+            ) : null}
           </td>
         </tr>
       )}

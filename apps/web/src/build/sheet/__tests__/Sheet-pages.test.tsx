@@ -1,6 +1,6 @@
 /**
- * A unit's sheet pages (the shared sheet layout): Sheet · Story · Log right of
- * the name, each a `?tab=` address on the unit's own page. Story is the unit's
+ * A unit's sheet pages (the shared sheet layout): Sheet, Cargo, Related units, Story and Log
+ * at the head of the page half, each a `?tab=` address on the unit's own page. Story is the unit's
  * words in full, Log the Change Log for a sheet the viewer may write, and a
  * sheet opened inside another page (Play's) swaps its pages in place.
  */
@@ -113,12 +113,12 @@ describe('the sheet pages', () => {
         .map(link => link.textContent)
     at('')
     const alone = show()
-    expect(tabs()).toEqual(['Sheet', 'Story'])
+    expect(tabs()).toEqual(['Sheet', 'Related units', 'Story'])
     const body = alone.container.querySelector('.su-sheet-live-body')?.textContent
     alone.unmount()
     setQueryAnswers({ 'games.listing': undefined })
     const crewed = show('game-1')
-    expect(tabs()).toEqual(['Sheet', 'Story', 'Party'])
+    expect(tabs()).toEqual(['Sheet', 'Related units', 'Story', 'Party'])
     expect(crewed.container.querySelector('.su-sheet-live-body')?.textContent).toBe(body)
     crewed.unmount()
     at('?tab=party')

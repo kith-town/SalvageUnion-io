@@ -67,7 +67,9 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
 
   // title-size: each form's title on its rung (E24).
   const titles: [string, number[]][] = [
-    ['.su-chapter-band__title', phone ? [38] : [64]],
+    ['.su-chapter-band__title:not([data-on-band] *)', phone ? [38] : [64]],
+    // A split sheet's name is sized to its side half (`sideNameSize`).
+    ['[data-on-band] .su-chapter-band__title', phone ? [31, 38] : [31, 38, 64]],
     ['.su-entity-compact__title', [22, 31]],
     ['.su-entity-index__name', [22]],
     ['.su-entity-mini__name', [13]]
@@ -117,7 +119,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
       srOnly(h) ||
       h.closest('[data-slab]') ||
       h.matches(
-        '.su-chapter-band__title, .su-contents__heading, .su-entity-compact__title, .su-entity-index__name, .su-entity-mini__name, .su-play-bar__notch'
+        '.su-chapter-band__title, .su-contents__heading, .su-entity-compact__title, .su-entity-index__name, .su-entity-mini__name, .su-play-bar__notch, .su-rule-card__name'
       )
     if (!known && drawn(h)) out.push(`stray-head: ${name(h)}`)
   }

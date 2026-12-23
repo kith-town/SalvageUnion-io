@@ -45,7 +45,7 @@ function forms(view: ReactElement): Map<string, string> {
     const labelledBy = el.getAttribute('aria-labelledby')
     const title = labelledBy
       ? container.querySelector(`[id="${labelledBy}"]`)?.textContent
-      : el.closest('.su-dash-group')?.querySelector('h2, h3, h4')?.textContent
+      : el.closest('.su-rule-cards, .su-dash-group')?.querySelector('h2, h3, h4')?.textContent
     found.set((title ?? '?').trim(), el.dataset.form ?? '')
   }
   cleanup()

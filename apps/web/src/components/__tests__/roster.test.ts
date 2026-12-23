@@ -208,6 +208,7 @@ const ROSTER = {
     'StartHere',
     'StatMeanings', // a sheet's stat labels open what the number means (r4 E21)
     'StripSlot', // a Live Sheet draws its strip in the shared sheet layout's stats row
+    'StripWho', // the same row's head: who the unit is, from the sheet to its strip
     'StatMeaning', // one such label alone: the mech wizard's chassis legend (r6 F3)
     'ScrapSplit', // a build's Scrap in a narrow cell, broken between Tech Levels (r6 E4)
     'MarkdownSection',

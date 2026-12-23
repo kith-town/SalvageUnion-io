@@ -1,5 +1,5 @@
 /**
- * A crawler bay's line on the dashboard: its opened detail (`BayDetail`) and
+ * A crawler bay's card on the dashboard: its rules (`BayDetail`) and
  * its Edit controls on the row (`BayControls`).
  */
 
@@ -30,7 +30,7 @@ import { LinkedUnitLink } from '../sheet/LinkedUnitLink'
 import { ConditionStep, SheetRemoveButton } from '../sheet/rowControls'
 import type { CrawlerDashEdit } from './CrawlerDash'
 
-/** A bay's line opened: its rules, what a Damaged bay does, its choices and its crew lead. */
+/** A bay's card: its rules, what a Damaged bay does, its choices and its crew lead. */
 export function BayDetail({
   crawler,
   entry,
@@ -76,11 +76,9 @@ export function BayDetail({
   return (
     <div className="su-bay-detail">
       <div className="su-bay-detail__part">
-        <SlabSection title={buildSheetCopy('bayRules')} size="mini" as="h4">
-          <div className="su-dash-prose">
-            <Content body={normal as ComponentProps<typeof Content>['body']} fontSize="sm" />
-          </div>
-        </SlabSection>
+        <div className="su-dash-prose">
+          <Content body={normal as ComponentProps<typeof Content>['body']} fontSize="sm" />
+        </div>
         <EntityChoices
           entity={bay}
           selections={selections}
@@ -106,9 +104,8 @@ export function BayDetail({
             <LinkedUnitLink kind="mech" name={dockedMech.name} href={dockedMech.href} />
           </p>
         )}
-        {/* The crew lead prints once, on the bay's own
-            line (name, Keepsake, Motto, HP); opened, the line adds what the
-            table wrote about them, which the line has no room for. */}
+        {/* The crew lead prints once, on the bay's own columns (name,
+            Keepsake, Motto, HP); here, what the table wrote about them. */}
         {edit ? (
           // Edit writes the crew lead's fields in place.
           <CrawlerCrewLead

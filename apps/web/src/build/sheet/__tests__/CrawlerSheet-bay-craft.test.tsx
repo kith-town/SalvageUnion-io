@@ -1,6 +1,6 @@
 /**
- * The Crafting Bay crafts from the crawler sheet (r7 D7, SB7-16): opened, its
- * line has Craft, which opens the craft panel Play's Downtime uses. A Damaged
+ * The Crafting Bay crafts from the crawler sheet (r7 D7, SB7-16): its card
+ * has Craft, which opens the craft panel Play's Downtime uses. A Damaged
  * bay, or a sheet the viewer may not write, has none.
  */
 
@@ -24,9 +24,6 @@ const crawler = (condition: 'intact' | 'damaged' = 'intact'): Crawler => ({
   updatedAt: FIXTURE_NOW
 })
 
-const openBay = () =>
-  fireEvent.click(screen.getByRole('button', { name: 'Crafting Bay rules and crew' }))
-
 describe('the Crafting Bay on the crawler sheet', () => {
   test('Read, writable: Craft opens the craft panel', async () => {
     const unit = crawler()
@@ -38,7 +35,6 @@ describe('the Crafting Bay on the crawler sheet', () => {
         liveCondition
       />
     )
-    openBay()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Craft' }))
     })
@@ -57,12 +53,10 @@ describe('the Crafting Bay on the crawler sheet', () => {
         liveCondition
       />
     )
-    openBay()
     expect(screen.queryByRole('button', { name: 'Craft' })).toBeNull()
     unmount()
     const unit = crawler()
     render(<CrawlerSheet crawler={unit} store={makeSingleUnitStore('crawler', unit)} readOnly />)
-    openBay()
     expect(screen.queryByRole('button', { name: 'Craft' })).toBeNull()
   })
 })

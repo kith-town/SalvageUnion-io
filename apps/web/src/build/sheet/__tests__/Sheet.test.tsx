@@ -7,7 +7,7 @@
  * Uses toBeTruthy() not toBeInTheDocument() (Wave 4 workaround).
  */
 
-import { beforeAll, describe, expect, test } from 'bun:test'
+import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import { render, screen, within } from '@testing-library/react'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
@@ -20,6 +20,7 @@ import {
 } from '../../../components/__tests__/mockEntityStore'
 import { Sheet } from '../Sheet'
 import { fakeCrawler, fakeMech, fakePilot, mechToPilot, pilotToCrawler } from './sheetFixtures'
+import { atTab } from './sheetTabs'
 
 beforeAll(hydrateStores)
 
@@ -56,6 +57,8 @@ const editButtons = () =>
 // Unwired: each kind alone
 // ---------------------------------------------------------------------------
 
+afterEach(() => atTab(''))
+
 describe('Sheet — one unit, no links', () => {
   // Each sheet prints its name, and an unresolved ref (class, system) as its slug.
   test.each([
@@ -69,25 +72,22 @@ describe('Sheet — one unit, no links', () => {
   })
 
   test('a mech with no pilot offers its Assign control (C11), not a role stamp', () => {
+    atTab('related')
     renderSheet('mech')
     expect(screen.getByRole('button', { name: 'Assign Pilot to Mech' })).toBeTruthy()
     expect(screen.queryByText(/Yara Voss/)).toBeNull()
   })
 
   test('the Pilots slot renders empty when no pilots are wired', () => {
+    atTab('related')
     renderSheet('crawler')
     // The slot is "Pilots" now, not a single lead.
     expect(screen.getByRole('button', { name: /add crew/i })).toBeTruthy()
   })
 
-  test("crawler tech level is the band's TL chip, not identity's", () => {
+  test("Edit steps a crawler's Tech Level by its name", () => {
     renderSheet('crawler')
-    // Tech Level is the chapter band's `TL | n` chip, ahead of its type, and
-    // nowhere in the body.
-    const band = screen.getByRole('heading', { level: 1 }).closest('.su-chapter-band__row')
-    expect(within(band as HTMLElement).getByText('TL')).toBeTruthy()
-    const strip = document.querySelector<HTMLElement>('.su-mast')
-    expect(within(strip as HTMLElement).queryByText('TL')).toBeNull()
+    expect(screen.getByText('TL').closest('.su-sheet-who__marks')).toBeTruthy()
   })
 })
 
@@ -96,7 +96,7 @@ describe('Sheet — one unit, no links', () => {
 // ---------------------------------------------------------------------------
 
 describe('Sheet — a mech band', () => {
-  test("its chassis's Tech Level rides the band; its Scrap is the Cost tiles' alone (C10, r7 G7)", () => {
+  test("its chassis's Tech Level is by its name; its Scrap is the Cost tiles' alone (C10, r7 G7)", () => {
     const spectrum: Mech = { ...fakeMech, chassisRef: 'spectrum' }
     render(
       <Sheet
@@ -106,15 +106,16 @@ describe('Sheet — a mech band', () => {
         softLinkStore={makeSoftLinkStoreMock([])}
       />
     )
-    const band = screen.getByRole('heading', { level: 1 }).closest('.su-chapter-band__row')
-    expect(within(band as HTMLElement).getByText('TL')).toBeTruthy()
-    expect(within(band as HTMLElement).queryByText('Scrap')).toBeNull()
-    expect(within(band as HTMLElement).queryByText('SV')).toBeNull()
+    const marks = document.querySelector<HTMLElement>('.su-sheet-who__marks')
+    expect(within(marks as HTMLElement).getByText('TL')).toBeTruthy()
+    expect(within(marks as HTMLElement).queryByText('Scrap')).toBeNull()
+    expect(within(marks as HTMLElement).queryByText('SV')).toBeNull()
   })
 })
 
 describe('Sheet — wired (mech WITH pilot link)', () => {
   test('renders both units, and no Assign pilot control', () => {
+    atTab('related')
     renderSheet('mech', { others: [fakePilot], links: [mechToPilot] })
     // The pilot, by its callsign on the mech's Related units (r8 F1).
     expect(screen.getAllByText(/Ghost/).length).toBeGreaterThan(0)
@@ -135,6 +136,7 @@ describe('Sheet — mech RailEmpty on the pilot sheet', () => {
     ['a crawler but no mech', [fakeCrawler], [pilotToCrawler], true],
     ['mech and crawler (full wired)', [fakeMech, fakeCrawler], [mechToPilot, pilotToCrawler], false]
   ] as const)('with %s, Assign mech shows: %p', (_case, others, links, shown) => {
+    atTab('related')
     renderSheet('pilot', { others: [...others], links: [...links] })
     const assign = screen.queryByRole('button', { name: 'Assign Mech to Pilot' })
     expect(assign !== null).toBe(shown)

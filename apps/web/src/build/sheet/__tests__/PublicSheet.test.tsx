@@ -8,11 +8,12 @@
  * `/p/` page; a private one fills its slot as "Not shared", and nothing more.
  */
 
-import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
+import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
 import { render, screen, within } from '@testing-library/react'
 import { crawlerFixture, mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import { PublicSheet } from '../PublicSheet'
+import { atTab, ruleCard } from './sheetTabs'
 
 beforeAll(hydrateStores)
 
@@ -31,6 +32,9 @@ function answer(over: Partial<Answer> = {}): Answer {
 }
 
 describe('a public sheet’s assignments', () => {
+  beforeEach(() => atTab('related'))
+  afterEach(() => atTab(''))
+
   test('a private mech and crawler fill their slots as "Not shared", unnamed', () => {
     render(
       <PublicSheet
@@ -158,7 +162,7 @@ describe('a shared mech on a phone (r5 C18)', () => {
       const { container, unmount } = render(
         <PublicSheet appId="m1" answer={answer({ kind: 'mech', body: mech })} />
       )
-      const systems = screen.getByRole('table', { name: /^Systems/ })
+      const systems = ruleCard('Floodlights')
       const mast = container.querySelector('.su-mast') as Element
       expect(before(mast, systems)).toBe(true)
       unmount()

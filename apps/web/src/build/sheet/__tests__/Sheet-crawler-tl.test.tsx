@@ -5,7 +5,7 @@
  */
 
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
 
 const serverMocks = await installServerMocks()
@@ -32,13 +32,6 @@ beforeEach(() => {
   resetStores()
 })
 
-/** The band's chips, beside the name (the sheet's one h1). */
-function bandOf(): HTMLElement {
-  const band = screen.getByRole('heading', { level: 1 }).closest('.su-chapter-band__row')
-  if (!(band instanceof HTMLElement)) throw new Error('no chapter band')
-  return band
-}
-
 describe('Crawler sheet — TL in the head', () => {
   test('Read: the band carries TL, the identity body does not', async () => {
     const crawler = await useUnits.getState().create('crawler', crawlerInput)
@@ -59,7 +52,7 @@ describe('Crawler sheet — TL in the head', () => {
     })
 
     await act(async () => {
-      fireEvent.click(within(bandOf()).getByRole('button', { name: 'Increase Tech Level' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Increase Tech Level' }))
     })
     await waitFor(() => expect(useUnits.getState().get('crawler', crawler.id)?.techLevel).toBe(3))
   })

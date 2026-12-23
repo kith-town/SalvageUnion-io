@@ -38,6 +38,8 @@ import { PatternCatchUp } from './PatternCatchUp'
 import type { SheetViewCommonProps } from './sheetViewProps.model'
 import { useShownSheet } from './useShownSheet'
 
+const MECH_PAGES = ['sheet', 'cargo', 'related', 'story', 'log'] as const
+
 type MechLiveSheetProps = SheetViewCommonProps & {
   mech: Mech
   /**
@@ -131,7 +133,7 @@ export function MechLiveSheet({
   return (
     <LiveSheet
       variant="mech"
-      pages
+      pages={MECH_PAGES}
       name={mech.name}
       quoted
       rename={

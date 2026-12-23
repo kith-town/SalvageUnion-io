@@ -8,6 +8,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
+import { atTab } from '../../sheet/__tests__/sheetTabs'
 
 // The signed-out "Make a copy" is the sign-in button, whose real `signIn`
 // leaves the page. Module scope, before the imports below.
@@ -51,7 +52,9 @@ describe('a Starter Set sheet', () => {
   })
 
   test('its crewmates open as Starter Set sheets too', () => {
+    atTab('related')
     render(<StarterSheetView kind="pilot" id="starter-pilot-bonesaw" />)
+    atTab('')
 
     const mech = screen.getByRole('link', { name: /Scrapper/ })
     expect(mech.getAttribute('href')).toBe('/starter/mech/starter-mech-scrapper')

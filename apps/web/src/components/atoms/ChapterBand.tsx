@@ -182,6 +182,12 @@ export type ChapterBandProps = {
   /** The notched title's font size, when the scale's own does not fit the name. */
   titleSize?: string
   /**
+   * The title stands on the band's own colour, in the ink that reads there,
+   * with no cut-out: a split sheet's, whose colour runs on down beside the page
+   * (`LiveSheet`), as the book's own sheets print it.
+   */
+  onBand?: boolean
+  /**
    * The title's accessible name, when it holds a control beside its words (a
    * Game's Rename, r8 C4, LG8-22): the heading reads the name alone.
    */
@@ -322,6 +328,7 @@ export function ChapterBand({
   grain,
   scale = 'page',
   titleSize,
+  onBand = false,
   titleLabel
 }: ChapterBandProps) {
   // A link preview is a picture at one size: it never bleeds.
@@ -335,7 +342,10 @@ export function ChapterBand({
     ...TITLE,
     // Over a painting there is no paint to draw round a hole.
     ...(bleed && !art ? {} : scale === 'og' ? OG_CUT : PAGE_CUT),
-    ...(dashes && !trail ? dashes : {})
+    ...(dashes && !trail ? dashes : {}),
+    ...(onBand
+      ? { color: color[foregroundOn(kindPaint(fill ?? CHAPTER_BAND_COLOR[tone]), 'ink')] }
+      : {})
   }
   // The book's crawler pink carries neither ink nor paper at 4.5:1: a band on
   // it wears the deeper crawler band, so rail, band and tables are one paint.
@@ -395,6 +405,7 @@ export function ChapterBand({
       className="su-chapter-band"
       data-chip-overflow-owner={fills ? '' : undefined}
       data-user-made={userMade || undefined}
+      data-on-band={onBand ? '' : undefined}
       data-scale={scale === 'og' ? 'og' : undefined}
       data-layout={bleed ? 'bleed' : undefined}
       data-measured={measure ? '' : undefined}

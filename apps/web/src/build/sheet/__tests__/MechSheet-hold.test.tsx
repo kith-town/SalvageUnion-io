@@ -1,5 +1,5 @@
 /**
- * MechSheet — The Hold: the dashboard's Cargo Ledger, its moves on each row in
+ * MechSheet — The Hold: the Cargo page's Ledger, its moves on each row in
  * Edit and its intake under it.
  *
  * The hold renders the mech's cargo lots over the useCargo boundary:
@@ -22,6 +22,7 @@ import { crawlerFixture, mechFixture } from '../../../components/__tests__/fixtu
 import { makeEntityStoreMock } from '../../../components/__tests__/mockEntityStore'
 import { must } from '../../../components/__tests__/must'
 import { MechSheet } from '../MechSheet'
+import { onTab } from './sheetTabs'
 
 function makeMech(overrides: Partial<Mech>): Mech {
   return mechFixture({
@@ -83,7 +84,12 @@ describe('MechSheet — The Hold (Stow)', () => {
     const lot = makeUnitLot('Sealed Crate', { units: 2 })
     const mech = makeMech({ cargoLots: [lot] })
     const crawler = makeCrawler()
-    render(<MechSheet mech={mech} store={makeStore(mech, captured, crawler)} crawler={crawler} />)
+    render(
+      onTab(
+        'cargo',
+        <MechSheet mech={mech} store={makeStore(mech, captured, crawler)} crawler={crawler} />
+      )
+    )
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /stow sealed crate/i }))
@@ -104,7 +110,12 @@ describe('MechSheet — The Hold (Stow)', () => {
     const scrap = makeScrapLot(2, 3)
     const mech = makeMech({ cargoLots: [scrap] })
     const crawler = makeCrawler({ scrapPool: { tl2: 1 } })
-    render(<MechSheet mech={mech} store={makeStore(mech, captured, crawler)} crawler={crawler} />)
+    render(
+      onTab(
+        'cargo',
+        <MechSheet mech={mech} store={makeStore(mech, captured, crawler)} crawler={crawler} />
+      )
+    )
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /stow .*scrap/i }))
@@ -124,7 +135,7 @@ describe('MechSheet — The Hold (Stow)', () => {
   test('Stow is disabled with a reason when no crawler is linked', () => {
     const lot = makeUnitLot('Sealed Crate', { units: 2 })
     const mech = makeMech({ cargoLots: [lot] })
-    render(<MechSheet mech={mech} store={makeStore(mech, [])} />)
+    render(onTab('cargo', <MechSheet mech={mech} store={makeStore(mech, [])} />))
 
     const stow = screen.getByRole('button', { name: /stow sealed crate/i })
     expect((stow as HTMLButtonElement).disabled).toBe(true)
@@ -137,12 +148,15 @@ describe('MechSheet — The Hold (Stow)', () => {
     const mech = makeMech({ cargoLots: [lot] })
     const crawler = makeCrawler()
     render(
-      <MechSheet
-        mech={mech}
-        store={makeStore(mech, captured, crawler)}
-        crawler={crawler}
-        crawlerReadOnly
-      />
+      onTab(
+        'cargo',
+        <MechSheet
+          mech={mech}
+          store={makeStore(mech, captured, crawler)}
+          crawler={crawler}
+          crawlerReadOnly
+        />
+      )
     )
 
     const stow = screen.getByRole('button', { name: /stow sealed crate/i })
@@ -163,7 +177,9 @@ describe('MechSheet — The Hold (Stow)', () => {
     const mech = makeMech({
       cargoLots: [makeUnitLot('Big Thing', { units: 8 })]
     })
-    const { container } = render(<MechSheet mech={mech} store={makeStore(mech, [])} />)
+    const { container } = render(
+      onTab('cargo', <MechSheet mech={mech} store={makeStore(mech, [])} />)
+    )
     const tally = must(holdTally(container))
     expect(tally.textContent).toBe('8/6Slots')
     expect(tally.dataset.state).toBe('critical')
@@ -175,7 +191,9 @@ describe('MechSheet — The Hold (Stow)', () => {
     const mech = makeMech({
       cargoLots: [makeUnitLot('Sealed Crate', { units: 2 }), makeScrapLot(1, 1)]
     })
-    const { container } = render(<MechSheet mech={mech} store={makeStore(mech, [])} />)
+    const { container } = render(
+      onTab('cargo', <MechSheet mech={mech} store={makeStore(mech, [])} />)
+    )
 
     expect(must(holdTally(container)).textContent).toBe('3/6Slots')
     expect(screen.queryByText(/2 lots/i)).toBeNull()
@@ -191,7 +209,10 @@ describe('MechSheet — The Hold panel', () => {
     const mech = makeMech({ cargoLots: [makeUnitLot('Sealed Crate', { units: 2 })] })
     const crawler = makeCrawler()
     const { container } = render(
-      <MechSheet mech={mech} crawler={crawler} store={makeStore(mech, [], crawler)} />
+      onTab(
+        'cargo',
+        <MechSheet mech={mech} crawler={crawler} store={makeStore(mech, [], crawler)} />
+      )
     )
     const manifest = must(container.querySelector<HTMLElement>('[data-storage-side="mech"]'))
     expect(manifest.querySelector('table.su-open')?.getAttribute('data-form')).toBe('ledger')
@@ -207,7 +228,7 @@ describe('MechSheet — The Hold (standalone Load / Unload, no crawler)', () => 
   test('Load adds a new lot to a standalone mech hold (no crawler linked)', async () => {
     const captured: CapturedUpdate[] = []
     const mech = makeMech({ cargoLots: [] })
-    render(<MechSheet mech={mech} store={makeStore(mech, captured)} />)
+    render(onTab('cargo', <MechSheet mech={mech} store={makeStore(mech, captured)} />))
 
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/new cargo name/i), {
@@ -231,7 +252,7 @@ describe('MechSheet — The Hold (standalone Load / Unload, no crawler)', () => 
   test('the Scrap kind adds a tech-level scrap lot (cat SCRAP + tl + qty)', async () => {
     const captured: CapturedUpdate[] = []
     const mech = makeMech({ cargoLots: [] })
-    render(<MechSheet mech={mech} store={makeStore(mech, captured)} />)
+    render(onTab('cargo', <MechSheet mech={mech} store={makeStore(mech, captured)} />))
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /^scrap$/i }))
@@ -257,7 +278,7 @@ describe('MechSheet — The Hold (standalone Load / Unload, no crawler)', () => 
     // no feedback. It must round down and still save.
     const captured: CapturedUpdate[] = []
     const mech = makeMech({ cargoLots: [] })
-    render(<MechSheet mech={mech} store={makeStore(mech, captured)} />)
+    render(onTab('cargo', <MechSheet mech={mech} store={makeStore(mech, captured)} />))
 
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/new cargo name/i), {
@@ -281,7 +302,7 @@ describe('MechSheet — The Hold (standalone Load / Unload, no crawler)', () => 
     const captured: CapturedUpdate[] = []
     const lot = makeUnitLot('Old Junk', { units: 2 })
     const mech = makeMech({ cargoLots: [lot] })
-    render(<MechSheet mech={mech} store={makeStore(mech, captured)} />)
+    render(onTab('cargo', <MechSheet mech={mech} store={makeStore(mech, captured)} />))
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /unload old junk/i }))

@@ -1,6 +1,5 @@
-/** The line under a pilot's item: what it takes to use, its slots, its way into the sheet's Roll. */
+/** The line under a pilot's item: what it takes to use, its slots. */
 
-import type { ReactNode } from 'react'
 import { buildSheetCopy } from '../../messages/build-sheet'
 
 /** The line under an item's name: its action, and how many slots it fills unless that is one. */
@@ -15,17 +14,6 @@ export const gearLine = (action: string, slots: number): string =>
   ]
     .filter(Boolean)
     .join(' · ')
-
-/** A gear line with its way into the sheet's Roll at its end. */
-export const underLine = (line: string, act: ReactNode): ReactNode =>
-  act ? (
-    <span className="su-mast__under">
-      {line}
-      {act}
-    </span>
-  ) : (
-    line
-  )
 
 export const actionWord = (type: string | undefined): string =>
   type === 'DownTime' ? 'Downtime' : (type ?? '')

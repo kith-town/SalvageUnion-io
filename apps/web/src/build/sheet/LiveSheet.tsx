@@ -4,9 +4,15 @@
  *
  * The page starts with the chapter band: there is no back link and no bar
  * above it at rest. The sheet's controls — Edit, "Make a copy", Share,
- * "⋯" — sit in the band's top-right corner; the type stamp sits right of the
- * name, and the Pilot | Mech switch at the line's far end. Under the band the
- * strip, the same on every tab, then the tabs on the section they switch.
+ * "⋯" — sit in the band's top-right corner.
+ *
+ * A unit's sheet (`pages`) is split, as the book prints its own: the band's
+ * colour runs on down a side half that stays in view, with the name, who the
+ * unit is and everything marked on it (the strip) in pale boxes; the tabs stand
+ * in the header over the page beside it, the Pilot | Mech switch at the line's
+ * far end. On a phone the halves stack, the tabs between them. A built NPC's
+ * and an encounter's sheet has no pages: the strip under the band, the type
+ * stamp right of the name.
  *
  * Condense: the top bar is sticky and takes no room at rest; when the hero
  * scrolls out of view (an IntersectionObserver threshold, not a scroll
@@ -24,26 +30,20 @@
 import type { SheetKind } from 'game-domain/entityKinds'
 import type { CSSProperties, ReactNode } from 'react'
 import { createElement, useContext, useRef, useState } from 'react'
-import { StatMeanings, StripSlot } from '../../components/app'
+import { StatMeanings, StripSlot, StripWho } from '../../components/app'
 import type { EntitySurfaceValue } from '../../components/index'
 import {
   Button,
   ChapterBand,
-  Chips,
   cn,
   EntitySurfaceProvider,
-  HomebrewStamp,
   KindLabel,
   LinkedUnits,
-  relation,
-  Stat,
-  Tag,
   Text,
   tokens
 } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { BandStamp, PatternStamp } from './bandStamps.model'
-import { patternName } from './bandStamps.model'
 import {
   BAR_END,
   BAR_HIDDEN,
@@ -59,6 +59,8 @@ import { SheetBarStrip } from './SheetBarStrip'
 import { SheetPages } from './SheetPages'
 import type { SheetRename } from './SheetTitle'
 import { SheetTitle } from './SheetTitle'
+import type { SheetUnitOut } from './SheetWho'
+import { SheetBandStamps, SheetWho } from './SheetWho'
 import { swapHere, useSheetEmbed } from './sheetEmbed.model'
 import type { SheetTab } from './sheetTab.model'
 import {
@@ -73,17 +75,11 @@ import type { SheetBand } from './sheetViewProps.model'
 import { useCompact, useKitSheet } from './useKitSheet'
 import { useRailSlot } from './useRailSlot'
 
-/** The band's strip draws only the host's stamps: the unit's own chips are its body's. */
-const NO_CHIPS = { durations: [], facts: [], tags: [] }
-
 /** No links out to the Reference in a sheet's body (the surface's `referenceLinks`, E13). */
 const NO_REFERENCE_LINK: Partial<EntitySurfaceValue> = { referenceLinks: false }
 
 /** The sheets that share this shell (hard rule R11): a unit's, a built NPC's and an encounter's. */
 type SheetVariant = SheetKind | 'npc' | 'encounter'
-
-/** A unit that is out of play: its stamp ("Killed in Action") and what that means. */
-type SheetUnitOut = { stamp: string; note: string }
 
 /** Each sheet's kind, for its h1's screen-reader text (never a stamp, EDL E9). */
 const KIND_LABEL: Record<SheetVariant, string> = {
@@ -203,14 +199,24 @@ type LiveSheetProps = {
    * `fromPattern` relation's alone: with no pattern to name there is no chip.
    */
   quoted?: boolean
-  /** Its pages, Sheet · Story · Log, right of the name: a unit whose dash draws each one. */
-  pages?: boolean
+  /** Its pages, of `SHEET_TABS`: a unit whose dash draws each one. With them the sheet is split. */
+  pages?: readonly SheetTab[]
   /** The Party page, for a unit in a Game: its tab shows only where there is one. */
   party?: ReactNode
 }
 
 /** As tall as its content; `#root`'s column keeps the foot on the window's edge. */
 const ROOT = { background: 'var(--color-wk-bg)' } satisfies CSSProperties
+
+/**
+ * The name's size on the side half, by how much there is of it: one line at the
+ * band's own size, else two of the hero size, else the display size.
+ */
+function sideNameSize(title: string): string | undefined {
+  const longest = Math.max(...title.split(/\s+/).map(word => word.length))
+  if (title.length <= 10) return undefined
+  return title.length <= 34 && longest <= 17 ? tokens.fontSize.hero : tokens.fontSize.displayLg
+}
 
 const BODY_FRAME = { position: 'relative' } satisfies CSSProperties
 
@@ -241,7 +247,7 @@ export function LiveSheet({
   out,
   userMade,
   quoted = false,
-  pages = false,
+  pages,
   party
 }: LiveSheetProps) {
   // The shared sheet layout (kithtown's st-sheet): the band, the strip as its
@@ -251,37 +257,83 @@ export function LiveSheet({
   const [stats, setStats] = useState<HTMLElement | null>(null)
   // The one sticky bar, at every width: the name and the vitals in brief.
   const condensed = useCompact(sheet)
-  // Sheet · Story · Log, and Party in a Game; Log only where the viewer may write (`Sheet` gives it).
+  // Its tabs, and Party in a Game; Log only where the viewer may write (`Sheet` gives it).
   const log = useContext(SheetLogContext)
   const { tab: asked, path } = useSheetTabFromAddress()
   const tabs = SHEET_TABS.filter(
-    tab => (tab !== 'log' || log !== null) && (tab !== 'party' || party !== undefined)
+    tab =>
+      pages?.includes(tab) &&
+      (tab !== 'log' || log !== null) &&
+      (tab !== 'party' || party !== undefined)
   )
+  const printing = usePrinting()
+  // Paper is one page, its strip across the top under the name.
+  const split = pages !== undefined && !printing
   const embed = useSheetEmbed()
   const ownsPage = useContext(SheetOwnsPage)
   // Its pages: on a unit's own page each is an address; inside Play's (the
   // crewmate sheet, the sheet pane) Play owns the address, so they swap in place.
-  const paged = pages && ownsPage && !embed
-  const inPlace = pages && !paged
+  const paged = split && ownsPage && !embed
+  const inPlace = split && !paged
   // With a rail, Edit's own chips stand there, so pressing Edit moves nothing on the band.
   const editInRail = useRailSlot() !== null
   const [picked, setPicked] = useState<SheetTab>('sheet')
   const want = paged ? asked : picked
-  const tab: SheetTab = pages && tabs.includes(want) ? want : 'sheet'
+  const tab: SheetTab = split && tabs.includes(want) ? want : 'sheet'
   const section = useRef<HTMLDivElement>(null)
   const tabNav = { tabs, here: tab, path, pick: inPlace ? setPicked : undefined }
   // The band's switch is Pilot | Mech: a crawler homes a whole crew, and Related units has it.
   const pair = (segments ?? []).filter(segment => segment.key !== 'crawler')
   // Paper is always the Sheet page, whichever page Print was pressed on.
-  const shown: SheetTab = usePrinting() ? 'sheet' : tab
+  const shown: SheetTab = printing ? 'sheet' : tab
 
   // A name the player already typed in quotes is not quoted twice.
   const bare = name.replace(/^["“”']+|["“”']+$/g, '')
   const title = quoted ? `“${bare === '' ? name : bare}”` : name
+  const nameSize = split ? sideNameSize(title) : undefined
   const game = band?.game
   // Inside another screen (Play's sheet pane): no `<main>`, and the phone switch swaps there.
   const Root = embed ? 'div' : 'main'
   const banner = useContext(SheetBannerContext)
+
+  // Pilot | Mech, at the header's far end at every width. The active segment is
+  // the sheet being viewed (an ink plate, never rust: a here-state is ink); the
+  // other is its wired counterpart's sheet.
+  const unitSwitch = pair.length > 1 && (
+    <nav
+      aria-label={buildSheetCopy('assignedSheets')}
+      className="su-sheet-live-segments"
+      data-print="hide"
+    >
+      {pair.map(segment =>
+        segment.active ? (
+          // The sheet you are on: marked, and no link (there is
+          // nowhere to go); an ink plate, as a here-state is ink.
+          <Button
+            key={segment.key}
+            aria-current="page"
+            variant="ink"
+            size="compact"
+            className="su-page-action"
+          >
+            {segment.label}
+          </Button>
+        ) : (
+          <Button
+            key={segment.key}
+            {...(swapHere(embed, segment.key, segment.id) ?? { href: segment.href })}
+            size="compact"
+            className="su-page-action"
+          >
+            {segment.label}
+          </Button>
+        )
+      )}
+    </nav>
+  )
+  // Who the unit is: at the head of the side half beside its art, or stamped on the band.
+  const about = { stamp, fromPattern, game, source, out, rank, kindAction, inRail: editInRail }
+  const doorNote = band?.doorNote && <Text variant="note">{band.doorNote}</Text>
 
   return (
     // The page's one `<main>` landmark, on every surface that draws a sheet
@@ -310,9 +362,10 @@ export function LiveSheet({
           mech or pilot tone over paper made a pale blue-grey or pink bar that
           sat off the closed palette (ruleset §4.1). The entity's tone stays in
           the hero below. */}
+      {split && banner && <div className="su-sheet-lead">{banner}</div>}
       {createElement(
         'st-sheet',
-        { ref: setSheet, class: 'su-kit-sheet' },
+        { ref: setSheet, class: 'su-kit-sheet', halves: split },
         <section
           slot="bar"
           aria-label={buildSheetCopy('sheetControls')}
@@ -357,7 +410,7 @@ export function LiveSheet({
             {/* The tabs and Edit, the ways round a long sheet: a tab pressed
               here lands at its section's start. A sheet with no tabs keeps the
               band's acts. */}
-            {condensed && pages && (
+            {condensed && split && (
               <>
                 <SheetPages
                   {...tabNav}
@@ -367,7 +420,7 @@ export function LiveSheet({
                 {band?.edit && <div className="su-sheet-bar__acts">{band.edit}</div>}
               </>
             )}
-            {condensed && !pages && (band?.actions || actions) && (
+            {condensed && !split && (band?.actions || actions) && (
               <div className="su-sheet-bar__acts">
                 {band?.actions}
                 {actions}
@@ -395,7 +448,7 @@ export function LiveSheet({
         <div slot="head" className="su-sheet-head su-page-gutters">
           {/* A sheet the reader cannot change says so first: a strip on the band's
               top edge, over the name, at every width. */}
-          {banner && <div className="su-sheet-lead">{banner}</div>}
+          {!split && banner && <div className="su-sheet-lead">{banner}</div>}
           <ChapterBand
             tone={BAND_TONE[variant]}
             // Written in place, the heading still goes by the name.
@@ -419,120 +472,16 @@ export function LiveSheet({
                 </RailActs>
               ) : undefined
             }
+            onBand={split}
+            {...(nameSize ? { titleSize: nameSize } : {})}
             aside={
-              <>
-                {/* One `Chips` strip (C2), each stamp in its class's lane: the
-                marks, the rank, what it is built as and who made it (the
-                relations), then the unit-out state. Nothing to stamp, none. */}
-                <Chips
-                  className="su-entity-stamps su-sheet-band-stamps"
-                  size="compact"
-                  chips={NO_CHIPS}
-                  marks={
-                    <>
-                      {(userMade || source === 'homebrew') && <HomebrewStamp size="full" />}
-                      {source === 'starter' && <Stat label={buildSheetCopy('starterKit')} />}
-                    </>
-                  }
-                  nodes={{
-                    rank: editInRail ? undefined : rank,
-                    relation: (
-                      <>
-                        {stamp &&
-                          (stamp.entityRef ? (
-                            <Tag
-                              tag={relation('stamp', stamp.label, stamp.entityRef.name, {
-                                ref: stamp.entityRef
-                              })}
-                              linkable
-                              wrap
-                            />
-                          ) : (
-                            <Stat label={stamp.label} value={stamp.name} wrap />
-                          ))}
-                        {/* With no rail (a phone) it follows the stamp it changes to the
-                          page's first row, and the name keeps the switch beside it. */}
-                        {!editInRail && kindAction}
-                        {fromPattern &&
-                          (fromPattern.href || fromPattern.page ? (
-                            <Tag
-                              tag={relation(
-                                'pattern',
-                                buildSheetCopy('pattern'),
-                                patternName(fromPattern),
-                                {
-                                  href: fromPattern.href,
-                                  page: fromPattern.page
-                                }
-                              )}
-                              linkable
-                              wrap
-                            />
-                          ) : (
-                            <Stat
-                              label={buildSheetCopy('pattern')}
-                              value={patternName(fromPattern)}
-                              wrap
-                            />
-                          ))}
-                        {/* What differs is the body's first line, with what to do about it (r6 E2). */}
-                        {userMade && (
-                          <Stat label={buildSheetCopy('madeBy')} value={userMade.madeBy} wrap />
-                        )}
-                        {game && (
-                          <Tag
-                            tag={relation('game', buildSheetCopy('game'), game.name, game)}
-                            linkable
-                            wrap
-                          />
-                        )}
-                      </>
-                    )
-                  }}
-                  state={out && <Stat label={out.stamp} state="critical" wrap />}
-                />
-                {band?.doorNote && <Text variant="note">{band.doorNote}</Text>}
-                {/* Pilot | Mech, at the far end of the name's line at every
-                width. The active segment is the sheet being viewed (an ink
-                plate, never rust: a here-state is ink); the other is its
-                wired counterpart's sheet. */}
-                {pair.length > 1 && (
-                  <nav
-                    aria-label={buildSheetCopy('assignedSheets')}
-                    className="su-sheet-live-segments"
-                    // Its copy works as it does (links; the here-state is inert),
-                    // so where it leaves the name too little it takes the page's
-                    // first row, under the name (`chipFill.ts`).
-                    data-fill-copy=""
-                    data-print="hide"
-                  >
-                    {pair.map(segment =>
-                      segment.active ? (
-                        // The sheet you are on: marked, and no link (there is
-                        // nowhere to go); an ink plate, as a here-state is ink.
-                        <Button
-                          key={segment.key}
-                          aria-current="page"
-                          variant="ink"
-                          size="compact"
-                          className="su-page-action"
-                        >
-                          {segment.label}
-                        </Button>
-                      ) : (
-                        <Button
-                          key={segment.key}
-                          {...(swapHere(embed, segment.key, segment.id) ?? { href: segment.href })}
-                          size="compact"
-                          className="su-page-action"
-                        >
-                          {segment.label}
-                        </Button>
-                      )
-                    )}
-                  </nav>
-                )}
-              </>
+              split ? undefined : (
+                <>
+                  <SheetBandStamps {...about} userMade={userMade} />
+                  {doorNote}
+                  {unitSwitch}
+                </>
+              )
             }
           >
             {rename ? <SheetTitle rename={rename} /> : title}
@@ -550,12 +499,23 @@ export function LiveSheet({
           </ChapterBand>
         </div>,
 
-        // The strip, which `Strip` draws here, and the tabs on the section under
-        // it. Inside Play the cockpit owns the address: they swap in place.
+        // The strip, which `Strip` draws here: a split sheet's side half.
         <div slot="stats" className="su-sheet-stats">
           <div ref={setStats} className="su-sheet-stats__strip" />
-          {pages && <SheetPages {...tabNav} />}
         </div>,
+
+        // The tabs, in the header over the page. Inside Play the cockpit owns
+        // the address: they swap in place.
+        split && (
+          <div slot="pages" className="su-sheet-pages">
+            <SheetPages {...tabNav} />
+          </div>
+        ),
+        split && pair.length > 1 && (
+          <div slot="actions" className="su-sheet-switch">
+            {unitSwitch}
+          </div>
+        ),
 
         // Body slabs. The body owns the hero, so it takes the hero's top padding.
         <div ref={section} className="su-sheet-section-start" style={BODY_FRAME}>
@@ -573,15 +533,26 @@ export function LiveSheet({
               {/* A stat's label opens what the number means (r4 E21). */}
               <StatMeanings>
                 <StripSlot.Provider value={stats}>
-                  <SheetTabContext.Provider value={shown}>
-                    <SheetTabGoContext.Provider value={pages ? tabNav : null}>
-                      {/* Once the stats row is there, so the strip mounts in it once. */}
-                      {/* On Log and Party the body draws its strip alone, and the page goes under it. */}
-                      {stats && renderBody()}
-                      {stats && shown === 'log' && log}
-                      {stats && shown === 'party' && party}
-                    </SheetTabGoContext.Provider>
-                  </SheetTabContext.Provider>
+                  <StripWho.Provider
+                    value={
+                      split && (
+                        <>
+                          <SheetWho {...about} />
+                          {doorNote}
+                        </>
+                      )
+                    }
+                  >
+                    <SheetTabContext.Provider value={shown}>
+                      <SheetTabGoContext.Provider value={split ? tabNav : null}>
+                        {/* Once the stats row is there, so the strip mounts in it once. */}
+                        {/* On Log and Party the body draws its strip alone, and the page goes under it. */}
+                        {stats && renderBody()}
+                        {stats && shown === 'log' && log}
+                        {stats && shown === 'party' && party}
+                      </SheetTabGoContext.Provider>
+                    </SheetTabContext.Provider>
+                  </StripWho.Provider>
                 </StripSlot.Provider>
               </StatMeanings>
             </EntitySurfaceProvider>

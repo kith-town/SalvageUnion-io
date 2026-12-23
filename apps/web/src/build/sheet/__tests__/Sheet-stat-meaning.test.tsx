@@ -40,13 +40,13 @@ test('each stat label on a Pilot sheet is the control that opens its meaning', (
     )
     expect(label.querySelector('[data-peek], [data-term]')).not.toBeNull()
   }
-  const inventory = [...container.querySelectorAll('.su-open__title')].find(label =>
+  const inventory = [...container.querySelectorAll('.su-rule-cards .su-rule-head')].find(label =>
     label.textContent?.includes('Inventory')
   )
   expect(must(inventory).querySelector('[data-term]')).not.toBeNull()
 })
 
-test("a Mech sheet's SYS, MODS and Cargo, and an item's Cost, open their meaning too (r5 C8)", () => {
+test("a Mech sheet's SYS, MODS and Cargo open their meaning too (r5 C8)", () => {
   const mech = mechFixture({
     id: 'mech-meaning-1',
     name: 'Scuttler',
@@ -67,6 +67,4 @@ test("a Mech sheet's SYS, MODS and Cargo, and an item's Cost, open their meaning
     const label = figures.find(each => each.textContent?.toUpperCase().includes(word.toUpperCase()))
     expect(must(label).querySelector('[data-peek], [data-term]')).not.toBeNull()
   }
-  const cost = [...container.querySelectorAll('[title="Activation cost"]')]
-  expect(cost.some(each => each.querySelector('[data-peek], [data-term]') !== null)).toBe(true)
 })

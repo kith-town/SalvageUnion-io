@@ -13,6 +13,7 @@ import type { Mech } from 'game-domain/schemas/mech'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
 import { MechSheet } from '../MechSheet'
+import { onTab } from './sheetTabs'
 
 const fakeMech: Mech = {
   id: 'mech-unresolved-1',
@@ -40,7 +41,7 @@ describe('MechSheet — unresolved chassis (chassis=null)', () => {
     expect(screen.getByRole('alert').textContent).toContain('nonexistent-chassis-xyz')
   })
 
-  test('the body still renders: Identity/Vitals regions, item fallback, hold', () => {
+  test('the body still renders: Identity/Vitals regions, item fallback', () => {
     render(
       <MechSheet mech={fakeMech} chassis={null} store={makeSingleUnitStore('mech', fakeMech)} />
     )
@@ -50,7 +51,15 @@ describe('MechSheet — unresolved chassis (chassis=null)', () => {
     expect(screen.getAllByText('Structure Points').length).toBeGreaterThan(0)
     // The unresolvable system slug falls back to the one unknown-item line.
     expect(screen.getByText('mystery-system')).toBeTruthy()
-    // The Hold renders against a zero cargo cap, its intake open in Edit.
+  })
+
+  test('its hold still renders, against a zero cargo cap, its intake open in Edit', () => {
+    render(
+      onTab(
+        'cargo',
+        <MechSheet mech={fakeMech} chassis={null} store={makeSingleUnitStore('mech', fakeMech)} />
+      )
+    )
     expect(document.querySelector('[data-storage-side="mech"]')?.textContent).toContain('Cargo')
     expect(screen.getByLabelText(/new cargo name/i)).toBeTruthy()
   })

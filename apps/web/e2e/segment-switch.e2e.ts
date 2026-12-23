@@ -51,7 +51,9 @@ test.describe('wired sheet segment switch', () => {
     await expect(pilotNav.getByRole('link', { name: 'Mech' })).toBeVisible()
   })
 
-  test('stands on the band on desktop too, beside Related units', async ({ page }) => {
+  test('stands on the header on desktop too, on Related units as on every page', async ({
+    page
+  }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
 
     const nav = page.getByRole('navigation', { name: /assigned sheets/i })
