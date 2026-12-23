@@ -257,6 +257,8 @@ export type KithSide = {
   table: ManagedTable | null
   off?: true
   hidden?: true
+  /** Kith.town could not be asked just now, so `table` is null whoever asks. */
+  away?: true
 }
 
 /** Whether the Game's Mediator hid its Kith.town section. */
@@ -307,16 +309,17 @@ async function kithSideOf(
     const got = await readKithTable(client, campaignId)
     return typeof got === 'string' ? { why: got, table: null } : { why: null, table: got }
   }
-  const { why, table } = await read()
+  const sideOf = ({ why, table }: Awaited<ReturnType<typeof read>>): KithSide =>
+    why === 'away' ? { campaignId, table, away: true } : { campaignId, table }
+  const first = await read()
   // Only a player Kith.town answered "no such table" (not one it never answered).
-  if (why !== 'refused' || mayBindChannel(seat)) return { campaignId, table }
+  if (first.why !== 'refused' || mayBindChannel(seat)) return sideOf(first)
   // A player seated here whom Kith.town won't show the table to yet (they joined
   // before a seat here was a seat there, or that seat missed): seated there now,
   // so the section shows for every player as for the Mediator, then read again.
   // Kith seats nobody its GM took off the table.
-  if (!(await seatAt(deps.db, deps.kith, a.gameId, who, { unasked: true })))
-    return { campaignId, table }
-  return { campaignId, table: (await read()).table }
+  if (!(await seatAt(deps.db, deps.kith, a.gameId, who, { unasked: true }))) return sideOf(first)
+  return sideOf(await read())
 }
 
 /** Run `work` after the answer where the Worker can, else now. Never throws. */

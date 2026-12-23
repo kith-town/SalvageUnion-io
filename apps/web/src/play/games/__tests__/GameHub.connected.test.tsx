@@ -1387,7 +1387,7 @@ describe('Kith (ADR-070)', () => {
     expect(mutations.filter(m => m.name === 'games.update')).toEqual([])
   })
 
-  test('opened offline, the Kith section is asked for once the connection is back, and once', async () => {
+  test('opened offline, the Kith section is asked for once the connection is back, and again after each loss', async () => {
     kithReads = 0
     const { SyncContext } = await import('../../../replica/syncContext')
     const as = (status: 'offline' | 'live') => (
@@ -1403,8 +1403,30 @@ describe('Kith (ADR-070)', () => {
     for (const status of ['live', 'offline', 'live'] as const) {
       view.rerender(as(status))
       await waitFor(() => kithCard())
+      if (status === 'offline') expect(kithReads).toBe(1)
     }
-    expect(kithReads).toBe(1)
+    await waitFor(() => expect(kithReads).toBe(2))
+  })
+
+  test('a page left open reads its Kith section again as the reader comes back, and keeps it while Kith.town is away', async () => {
+    await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
+    await waitFor(() => kithCard())
+    const comeBack = () =>
+      act(async () => void document.dispatchEvent(new Event('visibilitychange')))
+    kithSide = { campaignId: 'hollow', table: { ...HOLLOW, name: 'The Hollow, Renamed' } }
+    await comeBack()
+    await waitFor(() => expect(kithCard().campaign?.name).toBe('The Hollow, Renamed'))
+
+    kithSide = { campaignId: 'hollow', table: null, away: true }
+    kithReads = 0
+    await comeBack()
+    await waitFor(() => expect(kithReads).toBe(1))
+    expect(kithCard().campaign?.name).toBe('The Hollow, Renamed')
+
+    // Refused, it goes: this player has no seat there any more.
+    kithSide = { campaignId: 'hollow', table: null }
+    await comeBack()
+    await waitFor(() => expect(document.querySelector('st-campaign-card')).toBeNull())
   })
 
   test('a Campaign taken off Kith.town before says so, with nothing to hide', async () => {

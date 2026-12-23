@@ -823,7 +823,8 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     up = false
     expect(await w.call('kith.table', { gameId }, RILEY)).toEqual({
       campaignId: 'hollow',
-      table: null
+      table: null,
+      away: true
     })
     expect(whileAway.filter(x => x.startsWith('PUT'))).toEqual([])
     // Back: the seat Kith never answered is asked again.
